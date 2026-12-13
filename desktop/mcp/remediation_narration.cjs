@@ -22,10 +22,153 @@ function resolveNarrationAssets(assetsRoot) {
     assets: ASSETS.map(f => f === 'document_exporters_module.js' ? exp.fileName : f),
   };
 }
-// React/ReactDOM are satisfied offline by OFFLINE_REACT_STUB; only lamejs is loaded for MP3 synthesis.
-const DEPENDENCIES = [
-  'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js',
-];
+// React/ReactDOM are satisfied offline by OFFLINE_REACT_STUB; lamejs is loaded locally
+// from the vendored asset (or fetched as a last resort) and strictly SHA-256 verified
+// before executing inside the narration browser context.
+const LAMEJS_URL = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';
+const LAMEJS_SHA256 = 'e6c8ed1c4855deb6705d167a819d4bdeec9a90b250962f7c8ffbcfb8a6adcde8';
+const DEPENDENCIES = [LAMEJS_URL];
+const CLIP_CACHE_DEFAULT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+const CLIP_CACHE_DEFAULT_MAX_BYTES = 512 * 1024 * 1024;
+let _verifiedLameJsSource = null;
+
+async function loadVerifiedLameJs(assetsRoot, fetchImpl = fetch) {
+  if (_verifiedLameJsSource) return _verifiedLameJsSource;
+  const localCandidates = [
+    assetsRoot && path.join(assetsRoot, 'lame.min.js'),
+    path.resolve(__dirname, '..', '..', 'lame.min.js'),
+    path.resolve(__dirname, '..', 'assets', 'lame.min.js'),
+  ].filter(Boolean);
+  for (const candidate of localCandidates) {
+    try {
+      if (!fs.existsSync(candidate)) continue;
+      const bytes = readRegularBounded(candidate, 2 * 1024 * 1024);
+      const actual = hash(bytes);
+      if (actual !== LAMEJS_SHA256) {
+        throw Error('Local lame.min.js failed SHA-256 verification (expected ' + LAMEJS_SHA256.slice(0, 12) + ', got ' + actual.slice(0, 12) + ').');
+      }
+      _verifiedLameJsSource = bytes.toString('utf8');
+      return _verifiedLameJsSource;
+    } catch (err) {
+      if (/SHA-256 verification/.test(String(err && err.message || ''))) throw err;
+    }
+  }
+  const MAX_LAMEJS_BYTES = 2 * 1024 * 1024;
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(new Error('lamejs download timed out')), 30000) : null;
+  if (timer && typeof timer.unref === 'function') timer.unref();
+  let buf;
+  try {
+    const res = await fetchImpl(LAMEJS_URL, Object.assign({ redirect: 'error', credentials: 'omit' }, controller ? { signal: controller.signal } : {}));
+    if (!res || !res.ok) throw Error('Could not fetch lamejs dependency (HTTP ' + (res ? res.status : 0) + ').');
+    const contentLen = res.headers && typeof res.headers.get === 'function' ? Number(res.headers.get('content-length') || 0) : 0;
+    if (Number.isFinite(contentLen) && contentLen > MAX_LAMEJS_BYTES) {
+      throw Error('Downloaded lame.min.js exceeds 2 MiB size limit (' + contentLen + ' bytes).');
+    }
+    if (res.body && typeof res.body.getReader === 'function') {
+      const reader = res.body.getReader();
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const piece = Buffer.from(value);
+        total += piece.length;
+        if (total > MAX_LAMEJS_BYTES) {
+          try { await reader.cancel(); } catch (_) {}
+          throw Error('Downloaded lame.min.js exceeds 2 MiB size limit.');
+        }
+        chunks.push(piece);
+      }
+      buf = Buffer.concat(chunks, total);
+    } else {
+      buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length > MAX_LAMEJS_BYTES) {
+        throw Error('Downloaded lame.min.js exceeds 2 MiB size limit (' + buf.length + ' bytes).');
+      }
+    }
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+  const actual = hash(buf);
+  if (actual !== LAMEJS_SHA256) {
+    throw Error('Downloaded lame.min.js failed SHA-256 verification (expected ' + LAMEJS_SHA256.slice(0, 12) + ', got ' + actual.slice(0, 12) + ').');
+  }
+  _verifiedLameJsSource = buf.toString('utf8');
+  return _verifiedLameJsSource;
+}
+
+function pruneClipCache(stateDir, options = {}) {
+  const result = { removedClips: 0, removedBytes: 0, remainingBytes: 0 };
+  if (!stateDir) return result;
+  const cacheRoot = path.join(stateDir, 'narration-cache', 'clips-v1');
+  if (!fs.existsSync(cacheRoot)) return result;
+  const maxAgeMs = Number.isFinite(options.maxAgeMs) ? Math.max(0, options.maxAgeMs) : CLIP_CACHE_DEFAULT_MAX_AGE_MS;
+  const maxTotalBytes = Number.isFinite(options.maxTotalBytes) ? Math.max(0, options.maxTotalBytes) : CLIP_CACHE_DEFAULT_MAX_BYTES;
+  const now = Number.isFinite(options.now) ? options.now : Date.now();
+  const entries = [];
+  let namespaces = [];
+  try { namespaces = fs.readdirSync(cacheRoot, { withFileTypes: true }); } catch (_) { return result; }
+  for (const ns of namespaces) {
+    if (!ns.isDirectory()) continue;
+    const nsDir = path.join(cacheRoot, ns.name);
+    let files = [];
+    try { files = fs.readdirSync(nsDir, { withFileTypes: true }); } catch (_) { continue; }
+    const stems = new Map();
+    for (const f of files) {
+      if (!f.isFile()) continue;
+      const full = path.join(nsDir, f.name);
+      if (/\.tmp$/i.test(f.name)) {
+        try {
+          const stTmp = fs.lstatSync(full);
+          if (!stTmp.isSymbolicLink() && stTmp.isFile() && (now - stTmp.mtimeMs) > 3600000) {
+            fs.unlinkSync(full);
+            result.removedBytes += stTmp.size;
+          }
+        } catch (_) {}
+        continue;
+      }
+      const m = /^([a-f0-9]{64})\.(json|wav|mp3)$/i.exec(f.name);
+      if (!m) continue;
+      const stem = path.join(nsDir, m[1]);
+      let st;
+      try { st = fs.lstatSync(full); } catch (_) { continue; }
+      if (st.isSymbolicLink() || !st.isFile()) continue;
+      let rec = stems.get(stem);
+      if (!rec) { rec = { stem, files: [], bytes: 0, mtimeMs: 0 }; stems.set(stem, rec); }
+      rec.files.push(full);
+      rec.bytes += st.size;
+      if (st.mtimeMs > rec.mtimeMs) rec.mtimeMs = st.mtimeMs;
+    }
+    for (const rec of stems.values()) entries.push(rec);
+  }
+  const removeRec = (rec) => {
+    for (const f of rec.files) { try { fs.unlinkSync(f); } catch (_) {} }
+    result.removedClips += 1;
+    result.removedBytes += rec.bytes;
+  };
+  const kept = [];
+  for (const rec of entries) {
+    if (maxAgeMs > 0 && now - rec.mtimeMs > maxAgeMs) removeRec(rec);
+    else kept.push(rec);
+  }
+  let totalBytes = kept.reduce((acc, r) => acc + r.bytes, 0);
+  if (totalBytes > maxTotalBytes) {
+    kept.sort((a, b) => a.mtimeMs - b.mtimeMs);
+    while (kept.length && totalBytes > maxTotalBytes) {
+      const oldest = kept.shift();
+      totalBytes -= oldest.bytes;
+      removeRec(oldest);
+    }
+  }
+  for (const ns of namespaces) {
+    if (!ns.isDirectory()) continue;
+    const nsDir = path.join(cacheRoot, ns.name);
+    try { if (fs.readdirSync(nsDir).length === 0) fs.rmdirSync(nsDir); } catch (_) {}
+  }
+  result.remainingBytes = totalBytes;
+  return result;
+}
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 const IMPLEMENTATION_HASH = hash(fs.readFileSync(__filename));
 const PLAN_HASH = hash(fs.readFileSync(require.resolve('./remediation_narration_plan.cjs')));
@@ -84,7 +227,8 @@ function wavInfo(bytes) {
   }
   const sampleRate = fmt ? fmt.readUInt32LE(4) : 0;
   const byteRate = fmt ? fmt.readUInt32LE(8) : 0;
-  if(!fmt || !length || (length % 2 !== 0) || fmt.readUInt16LE(0)!==1 || fmt.readUInt16LE(2)!==1 || fmt.readUInt16LE(14)!==16 || !sampleRate || byteRate !== sampleRate * 2) throw Error('Unsupported or empty narration WAV');
+  const blockAlign = fmt ? fmt.readUInt16LE(12) : 0;
+  if(!fmt || fmt.length < 16 || !length || (length % 2 !== 0) || fmt.readUInt16LE(0)!==1 || fmt.readUInt16LE(2)!==1 || blockAlign !== 2 || fmt.readUInt16LE(14)!==16 || !sampleRate || byteRate !== sampleRate * 2) throw Error('Unsupported or empty narration WAV');
   return {fmt,start,length,duration:length/byteRate};
 }
 function mergeWavs(files, target) {
@@ -96,7 +240,16 @@ function mergeWavs(files, target) {
   if(total>0xffffffff-36) throw Error('Narration exceeds WAV size limit; split the document');
   const header=Buffer.alloc(44); header.write('RIFF');header.writeUInt32LE(total+36,4);header.write('WAVEfmt ',8);header.writeUInt32LE(16,16);first.fmt.copy(header,20,0,16);header.write('data',36);header.writeUInt32LE(total,40);
   const fd=fs.openSync(target,'wx',0o600);
-  try {writeAllSync(fd,header); for(let k=0;k<files.length;k++) {const bytes=fs.readFileSync(files[k]);writeAllSync(fd,bytes.subarray(infos[k].start,infos[k].start+infos[k].length));} fs.fsyncSync(fd);}
+  try {
+    writeAllSync(fd,header);
+    for(let k=0;k<files.length;k++) {
+      const bytes=fs.readFileSync(files[k]);
+      const slice=bytes.subarray(infos[k].start,infos[k].start+infos[k].length);
+      if (slice.length !== infos[k].length) throw Error('Narration WAV changed or truncated during merge');
+      writeAllSync(fd,slice);
+    }
+    fs.fsyncSync(fd);
+  }
   finally {fs.closeSync(fd);}
   return infos.reduce((n,i)=>n+i.duration,0);
 }
@@ -107,10 +260,61 @@ function hashFile(file) {
   const fd=fs.openSync(file,'r'),digest=crypto.createHash('sha256'),buffer=Buffer.alloc(1024*1024);
   try{let size;while((size=fs.readSync(fd,buffer,0,buffer.length,null))>0)digest.update(buffer.subarray(0,size));return digest.digest('hex');}finally{fs.closeSync(fd);}
 }
+function mp3DurationFromBytes(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 4) return 0;
+  let i = 0;
+  if (buf.length >= 10 && buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) {
+    const tagSize = ((buf[6] & 0x7f) << 21) | ((buf[7] & 0x7f) << 14) | ((buf[8] & 0x7f) << 7) | (buf[9] & 0x7f);
+    i = 10 + tagSize + ((buf[5] & 0x10) ? 10 : 0);
+  }
+  const MPEG1_BR = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0];
+  const MPEG2_BR = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0];
+  const SR_TABLE = {
+    3: [44100, 48000, 32000, 0], // MPEG 1
+    2: [22050, 24000, 16000, 0], // MPEG 2
+    0: [11025, 12000, 8000, 0],  // MPEG 2.5
+  };
+  let totalSec = 0;
+  let frames = 0;
+  while (i + 4 <= buf.length) {
+    if (buf[i] !== 0xff || (buf[i + 1] & 0xe0) !== 0xe0) { i++; continue; }
+    const ver = (buf[i + 1] >> 3) & 0x03;
+    const layer = (buf[i + 1] >> 1) & 0x03;
+    const brIdx = (buf[i + 2] >> 4) & 0x0f;
+    const srIdx = (buf[i + 2] >> 2) & 0x03;
+    const pad = (buf[i + 2] >> 1) & 0x01;
+    const channelMode = (buf[i + 3] >> 6) & 0x03;
+    if (ver === 1 || layer !== 1 || brIdx === 0 || brIdx === 15 || srIdx === 3) { i++; continue; }
+    const sr = SR_TABLE[ver][srIdx];
+    const kbps = ver === 3 ? MPEG1_BR[brIdx] : MPEG2_BR[brIdx];
+    if (!sr || !kbps) { i++; continue; }
+    const samplesPerFrame = ver === 3 ? 1152 : 576;
+    const frameSize = Math.floor(((samplesPerFrame / 8) * kbps * 1000) / sr) + pad;
+    if (frameSize < 4 || i + frameSize > buf.length) { i++; continue; }
+    const nextPos = i + frameSize;
+    if (frames === 0 && nextPos + 2 <= buf.length) {
+      const nextSync = buf[nextPos] === 0xff && (buf[nextPos + 1] & 0xe0) === 0xe0;
+      const nextTag = (nextPos + 3 <= buf.length) && (buf.toString('ascii', nextPos, nextPos + 3) === 'TAG' || buf.toString('ascii', nextPos, nextPos + 3) === 'ID3');
+      if (!nextSync && !nextTag) { i++; continue; }
+    }
+    const sideInfoLen = ver === 3 ? (channelMode === 3 ? 17 : 32) : (channelMode === 3 ? 9 : 17);
+    const xingOff = i + 4 + sideInfoLen;
+    const xingTag = (xingOff + 4 <= i + frameSize) ? buf.toString('ascii', xingOff, xingOff + 4) : '';
+    const vbriTag = (i + 36 + 4 <= i + frameSize) ? buf.toString('ascii', i + 36, i + 40) : '';
+    const isMetaFrame = frames === 0 && (xingTag === 'Xing' || xingTag === 'Info' || vbriTag === 'VBRI');
+    if (!isMetaFrame) {
+      totalSec += samplesPerFrame / sr;
+      frames++;
+    }
+    i += frameSize;
+  }
+  return frames > 0 && Number.isFinite(totalSec) ? totalSec : 0;
+}
+
 function completionFingerprint(o, sourceHash, runtimeHash) {
   return hash(JSON.stringify({sourceHash,runtimeHash,implementationHash:IMPLEMENTATION_HASH,planHash:PLAN_HASH,epubValidationHash:o.epub!==false?EpubValidation.fingerprint():null,
     sourceCoverage:o.sourceCoverage||null,sourcePath:path.resolve(o.filePath),outputDir:path.resolve(o.outputDir),mode:o.mode||'accessible',
-    language:Planner.normalizeLanguage(o.language),provider:o.provider||'auto',voice:o.voice||'auto',epub:o.epub!==false}));
+    language:Planner.normalizeLanguage(o.language),provider:o.provider||'auto',voice:o.voice||'auto',epub:o.epub!==false,repeatTableHeaders:Boolean(o.repeatTableHeaders||o.announceTableHeaders)}));
 }
 function loadCompletion(file, fingerprint, outputDir, epub) {
   try {
@@ -147,8 +351,17 @@ function clipCachePath(stateDir,runtimeHash,mode,segment,route) {
 function readClipCache(stem) {
   try{
     const m=JSON.parse(readRegularBounded(stem+'.json',MAX_CLIP_META_BYTES).toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }),wav=readRegularBounded(stem+'.wav',MAX_CLIP_AUDIO_BYTES),mp3=readRegularBounded(stem+'.mp3',MAX_CLIP_AUDIO_BYTES);
-    if(m.wav!==hash(wav)||m.mp3!==hash(mp3)||mp3.length<32)return null;
-    const info=wavInfo(wav);return info.fmt.readUInt32LE(4)===24000?info:null;
+    if(m.wav!==hash(wav)||m.mp3!==hash(mp3)||mp3.length<32||!(mp3DurationFromBytes(mp3)>0))return null;
+    const info=wavInfo(wav);
+    if (info.fmt.readUInt32LE(4)!==24000) return null;
+    try {
+      const st = fs.lstatSync(stem + '.json');
+      if (Date.now() - st.mtimeMs > 6 * 3600 * 1000) {
+        const nowDate = new Date();
+        for (const ext of ['.json', '.wav', '.mp3']) { try { fs.utimesSync(stem + ext, nowDate, nowDate); } catch (_) {} }
+      }
+    } catch (_) {}
+    return info;
   }catch(_){return null;}
 }
 function narrationRuntimeHash(assetsRoot){const { assets } = resolveNarrationAssets(assetsRoot); return hash(assets.map(f=>hash(fs.readFileSync(path.join(assetsRoot,f)))).join(':'));}
@@ -179,6 +392,7 @@ async function preflight(o) {
           mode: o.mode || 'accessible',
           language: Planner.normalizeLanguage(o.language),
           labels: Planner.LABELS,
+          repeatTableHeaders: Boolean(o.repeatTableHeaders || o.announceTableHeaders),
           assetsRoot: o.assetsRoot,
         });
         if (!planned || !planned.supported) { rows.length = 0; break; }
@@ -196,34 +410,39 @@ async function preflight(o) {
       }
     }
     if (rows.length === o.filePaths.length) {
-      return { epubVerification: EpubValidation.capabilities(), executionEngine: 'node-fast', files: rows, total: rows.length, ready: rows.filter(row => row.ready).length, blocked: rows.filter(row => !row.ready).length, note: 'Local planning only: no model downloads, synthesis or accessibility certification. Language selection relies on document metadata, not automatic language detection. Processing time is not estimated.' };
+      return { epubVerification: await EpubValidation.capabilitiesAsync({ signal: o.signal }), executionEngine: 'node-fast', files: rows, total: rows.length, ready: rows.filter(row => row.ready).length, blocked: rows.filter(row => !row.ready).length, note: 'Local planning only: no model downloads, synthesis or accessibility certification. Language selection relies on document metadata, not automatic language detection. Processing time is not estimated.' };
     }
   }
   let browser=null,ownsBrowser=false,context=null;
-  if(typeof o.getBrowser==='function'){
-    browser=await o.getBrowser(o.signal);
-  }else{
-    const res=o.resolveChromium();if(!res.installed)throw Error('Chromium is not installed; run remediation_setup');
-    browser=await res.chromium.launch({headless:true,args:CHROMIUM_PRIVACY_ARGS.slice()});
-    ownsBrowser=true;
-  }
   const abort=()=>{(ownsBrowser?browser?.close():context?.close())?.catch(()=>{});};o.signal?.addEventListener('abort',abort,{once:true});
   try {
-    context=await browser.newContext({serviceWorkers:'block'});await context.route('**/*',route=>route.abort());
+    if(o.signal?.aborted)throw Error('Narration cancelled');
+    if(typeof o.openManagedContext==='function'){
+      context=await o.openManagedContext(o.signal,{serviceWorkers:'block'});
+    }else if(typeof o.getBrowser==='function'){
+      browser=await o.getBrowser(o.signal);
+      context=await browser.newContext({serviceWorkers:'block'});
+    }else{
+      const res=o.resolveChromium();if(!res.installed)throw Error('Chromium is not installed; run remediation_setup');
+      browser=await res.chromium.launch({headless:true,args:CHROMIUM_PRIVACY_ARGS.slice()});
+      ownsBrowser=true;
+      context=await browser.newContext({serviceWorkers:'block'});
+    }
+    await context.route('**/*',route=>route.abort());
     const page=await context.newPage();await page.goto('about:blank');
     for(const file of ['accessibility_evidence_module.js','verification_policy_module.js','doc_builder_renderer_module.js','doc_pipeline_module.js','document_narration_text_module.js'])await page.addScriptTag({path:path.join(o.assetsRoot,file)});
     for(const file of o.filePaths) {
       if(o.signal?.aborted)throw Error('Narration cancelled');
       try {
         const bytes=typeof o.readSource==='function'?o.readSource(file):readRegularBounded(file,MAX_SOURCE_HTML_BYTES);const sourceSha256=hash(bytes);
-        const plan=await page.evaluate(Planner.planDocument,{html:bytes.toString('utf8'),mode:o.mode||'accessible',language:Planner.normalizeLanguage(o.language),labels:Planner.LABELS});
+        const plan=await page.evaluate(Planner.planDocument,{html:bytes.toString('utf8'),mode:o.mode||'accessible',language:Planner.normalizeLanguage(o.language),labels:Planner.LABELS,repeatTableHeaders:Boolean(o.repeatTableHeaders||o.announceTableHeaders)});
         if(plan.contentCoverage.status==='blocked'){rows.push({file,ready:false,sourceSha256,contentCoverage:plan.contentCoverage,error:'Narration coverage is incomplete: '+plan.contentCoverage.missingUnits+' text units omitted; '+plan.contentCoverage.unresolvedVisuals+' visuals need spoken descriptions. Check contentCoverage.issues.',modelsTested:false});continue;}
         const routing=Planner.routePlan(plan,o,catalog,voices);
         const cachedSections=o.stateDir?plan.segments.filter((segment,index)=>readClipCache(clipCachePath(o.stateDir,runtimeHash,o.mode||'accessible',segment,routing.routes[index]))).length:null;
         rows.push({file,ready:true,sourceSha256,contentCoverage:plan.contentCoverage,cachedSections,sectionsToSynthesize:cachedSections===null?null:plan.segments.length-cachedSections,language:plan.lang,languages:plan.languages,sections:plan.segments.length,characters:routing.characters,voices:routing.voices,estimatedSpokenMinutes:routing.estimatedSpokenMinutes,warnings:plan.warnings,modelsTested:false,downloadsMayBeRequired:true,...(o.includePlan?{plan,routing}:{})});
       }catch(error){if(o.signal?.aborted)throw Error('Narration cancelled');rows.push({file,ready:false,error:error.message||String(error),modelsTested:false});}
     }
-    return {epubVerification:EpubValidation.capabilities(),files:rows,total:rows.length,ready:rows.filter(row=>row.ready).length,blocked:rows.filter(row=>!row.ready).length,note:'Local planning only: no model downloads, synthesis or accessibility certification. Language selection relies on document metadata, not automatic language detection. Processing time is not estimated.'};
+    return {epubVerification:await EpubValidation.capabilitiesAsync({signal:o.signal}),files:rows,total:rows.length,ready:rows.filter(row=>row.ready).length,blocked:rows.filter(row=>!row.ready).length,note:'Local planning only: no model downloads, synthesis or accessibility certification. Language selection relies on document metadata, not automatic language detection. Processing time is not estimated.'};
   }finally{o.signal?.removeEventListener('abort',abort);if(context)await context.close().catch(()=>{});if(ownsBrowser&&browser)await browser.close().catch(()=>{});}
 }
 // Runs in Chromium. Web Audio resamples each provider's PCM to a common rate.
@@ -290,9 +509,11 @@ async function narrate(o) {
       const wav = stem + '.wav', mp3 = stem + '.mp3';
       const info = readClipCache(stem);
       if (!info) throw Error('Cached narration clip disappeared during assembly; retry');
-      completed.push(wav); mp3s.push(mp3); durations.push(info.duration);
-      coverage.push({ segmentId: seg.segmentId, targetId: seg.id, startSeconds: elapsedSeconds, language: route.language, provider: route.provider, voice: route.voice, durationSeconds: info.duration, reused: true });
-      elapsedSeconds += info.duration;
+      const clipMp3Bytes = fs.readFileSync(mp3);
+      const mp3Dur = mp3DurationFromBytes(clipMp3Bytes) || info.duration;
+      completed.push(wav); mp3s.push(mp3); durations.push(mp3Dur);
+      coverage.push({ segmentId: seg.segmentId, targetId: seg.id, startSeconds: elapsedSeconds, language: route.language, provider: route.provider, voice: route.voice, durationSeconds: mp3Dur, wavDurationSeconds: info.duration, mp3DurationSeconds: mp3Dur, reused: true });
+      elapsedSeconds += mp3Dur;
       o.onProgress?.({ total: plan.segments.length, completed: completed.length, mode, language: route.language, provider: route.provider });
       log('narration: ' + completed.length + '/' + plan.segments.length + ' (reused)');
     }
@@ -328,29 +549,33 @@ async function narrate(o) {
     result.artifacts = Object.entries(files).filter(([role]) => role !== 'narrationReport').map(([role, file]) => ({ role, path: file, sizeBytes: fs.statSync(file).size, sha256: hashFile(file) }));
     atomic(files.narrationReport, JSON.stringify(result, null, 2));
     if (completionFile) saveCompletion(completionFile, fingerprint, result);
+    if (o.stateDir) { try { pruneClipCache(o.stateDir); } catch (_) {} }
     return result;
   }
   const res=o.resolveChromium();
   if(!res.installed) throw Error('Chromium is not installed; run remediation_setup');
   let browser=null,ownsBrowser=false,context=null;
-  if(needsSynthesis){
-    const profile=path.join(o.stateDir,'kokoro-browser'); fs.mkdirSync(profile,{recursive:true});
-    context=await res.chromium.launchPersistentContext(profile,{headless:true,serviceWorkers:'block',args:CHROMIUM_PRIVACY_ARGS.slice()});
-  }else{
-    // All clips already hit the verified local cache: skip persistent profile and remote CDN dependencies.
-    if(typeof o.getBrowser==='function'){
-      browser=await o.getBrowser(o.signal);
-    }else{
-      browser=await res.chromium.launch({headless:true,args:CHROMIUM_PRIVACY_ARGS.slice()});
-      ownsBrowser=true;
-    }
-    context=await browser.newContext({serviceWorkers:'block'});
-  }
   const wallController=typeof AbortController==='function'?new AbortController():null;
-  const abort=()=>{try{wallController?.abort();}catch(_){}(ownsBrowser&&browser?browser.close():context.close()).catch(()=>{});};
+  const abort=()=>{try{wallController?.abort();}catch(_){}(ownsBrowser&&browser?browser.close():context?.close())?.catch(()=>{});};
   o.signal?.addEventListener('abort',abort,{once:true});
   const wallTimer=setTimeout(abort,Math.min(180,Math.max(1,Number(o.maxRunMinutes)||180))*60000);wallTimer.unref?.();
   try {
+    if(o.signal?.aborted) throw Error('Narration cancelled');
+    if(needsSynthesis){
+      const profile=path.join(o.stateDir,'kokoro-browser'); fs.mkdirSync(profile,{recursive:true});
+      context=await res.chromium.launchPersistentContext(profile,{headless:true,serviceWorkers:'block',args:CHROMIUM_PRIVACY_ARGS.slice()});
+    }else if(typeof o.openManagedContext==='function'){
+      context=await o.openManagedContext(o.signal,{serviceWorkers:'block'});
+    }else{
+      // All clips already hit the verified local cache: skip persistent profile and remote CDN dependencies.
+      if(typeof o.getBrowser==='function'){
+        browser=await o.getBrowser(o.signal);
+      }else{
+        browser=await res.chromium.launch({headless:true,args:CHROMIUM_PRIVACY_ARGS.slice()});
+        ownsBrowser=true;
+      }
+      context=await browser.newContext({serviceWorkers:'block'});
+    }
     if(o.signal?.aborted) throw Error('Narration cancelled');
     const boot='http://127.0.0.1/__alloflow_narration__';
     // Only dependency GETs can leave this browser (and none at all when all clips are cached).
@@ -372,7 +597,8 @@ async function narrate(o) {
     const resolvedNar = resolveNarrationAssets(o.assetsRoot);
     if (resolvedNar.exportMod.needsReactStub) await page.addScriptTag({content:OFFLINE_REACT_STUB});
     if(needsSynthesis){
-      for(const url of DEPENDENCIES) await page.addScriptTag({url});
+      const lameSource = await loadVerifiedLameJs(o.assetsRoot);
+      await page.addScriptTag({ content: lameSource });
       for(const asset of resolvedNar.assets) await page.addScriptTag({path:path.join(o.assetsRoot,asset)});
       await page.evaluate(fn=>{window.normalizeNarrationClip=(0,eval)('('+fn+')');},normalizeClip.toString());
     }else if(o.epub!==false){
@@ -416,7 +642,8 @@ async function narrate(o) {
         }
         if(last)throw Error('Narration incomplete at section '+(i+1)+'/'+plan.segments.length+'. Completed sections are saved; resume to retry. '+last.message);
       }
-      completed.push(wav);mp3s.push(mp3);durations.push(info.duration);coverage.push({segmentId:seg.segmentId,targetId:seg.id,startSeconds:elapsedSeconds,language:route.language,provider:route.provider,voice:route.voice,durationSeconds:info.duration,reused});elapsedSeconds+=info.duration;
+      const clipMp3Dur = mp3DurationFromBytes(fs.readFileSync(mp3)) || info.duration;
+      completed.push(wav);mp3s.push(mp3);durations.push(clipMp3Dur);coverage.push({segmentId:seg.segmentId,targetId:seg.id,startSeconds:elapsedSeconds,language:route.language,provider:route.provider,voice:route.voice,durationSeconds:info.duration,wavDurationSeconds:info.duration,mp3DurationSeconds:clipMp3Dur,reused});elapsedSeconds+=info.duration;
       o.onProgress?.({total:plan.segments.length,completed:completed.length,mode,language:route.language,provider:route.provider});
       log('narration: '+completed.length+'/'+plan.segments.length+(reused?' (reused)':''));
     }
@@ -431,7 +658,48 @@ async function narrate(o) {
     try{duration=mergeWavs(completed,temp);fs.renameSync(temp,wavOut);}catch(err){try{fs.unlinkSync(temp);}catch(_){}throw err;}
     const mp3Out=o.claimPath(title+'-'+mode+'-audio.mp3');
     const mp3Temp=mp3Out+'.'+crypto.randomUUID()+'.tmp';
-    try{const fd=fs.openSync(mp3Temp,'wx',0o600);try{for(const f of mp3s)writeAllSync(fd,fs.readFileSync(f));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}fs.renameSync(mp3Temp,mp3Out);}catch(err){try{fs.unlinkSync(mp3Temp);}catch(_){}throw err;}
+    // When lamejs is loaded in the synthesis page and the merged WAV fits comfortably in IPC,
+    // encode ONE contiguous MP3 from the merged WAV to eliminate cumulative per-clip LAME encoder delay.
+    let singlePassMp3 = false;
+    try {
+      const wavStat = fs.statSync(wavOut);
+      if (needsSynthesis && wavStat.size > 44 && wavStat.size <= 48 * 1024 * 1024) {
+        const mergedWavB64 = fs.readFileSync(wavOut).toString('base64');
+        const encodedB64 = await page.evaluate(async (b64) => {
+          const A = window.AlloModules;
+          if (!A || !A.DocumentNarrationExports || typeof A.DocumentNarrationExports.epubAudio !== 'function') return null;
+          const bin = atob(b64);
+          const u8 = new Uint8Array(bin.length);
+          for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+          const mp3Blob = await A.DocumentNarrationExports.epubAudio(new Blob([u8], { type: 'audio/wav' }));
+          if (!mp3Blob) return null;
+          const outU8 = new Uint8Array(await mp3Blob.arrayBuffer());
+          let s = '';
+          for (let k = 0; k < outU8.length; k += 8192) s += String.fromCharCode(...outU8.subarray(k, k + 8192));
+          return btoa(s);
+        }, mergedWavB64);
+        if (encodedB64) {
+          const buf = Buffer.from(encodedB64, 'base64');
+          if (buf.length >= 32) {
+            const fd = fs.openSync(mp3Temp, 'wx', 0o600);
+            try { writeAllSync(fd, buf); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+            fs.renameSync(mp3Temp, mp3Out);
+            singlePassMp3 = true;
+          }
+        }
+      }
+    } catch (_) { try { fs.unlinkSync(mp3Temp); } catch (_) {} singlePassMp3 = false; }
+    if (!singlePassMp3) {
+      // Fallback: concatenate clip MP3s and realign coverage startSeconds/durationSeconds to actual MP3 frame timing.
+      let mp3Cursor = 0;
+      for (let idx = 0; idx < coverage.length; idx++) {
+        coverage[idx].startSeconds = mp3Cursor;
+        const d = durations[idx] || coverage[idx].durationSeconds;
+        coverage[idx].durationSeconds = d;
+        mp3Cursor += d;
+      }
+      try{const fd=fs.openSync(mp3Temp,'wx',0o600);try{for(const f of mp3s)writeAllSync(fd,fs.readFileSync(f));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}fs.renameSync(mp3Temp,mp3Out);}catch(err){try{fs.unlinkSync(mp3Temp);}catch(_){}throw err;}
+    }
     const htmlOut=o.claimPath(title+'-'+mode+'-readalong.html');
     await page.route('**/*',r=>(/^(?:about|blob|data):/i.test(r.request().url())?r.continue():r.abort()));
     const langKey=String(plan.lang||'').split('-')[0];
@@ -465,7 +733,37 @@ async function narrate(o) {
         // Clean plan.bodyHtml for XHTML/EPUB3 while preserving every narration segment id,
         // then sync nav.xhtml links against the exact heading ids present in content.xhtml.
         const bodyDoc=new DOMParser().parseFromString('<!doctype html><html><body>'+plan.bodyHtml+'</body></html>','text/html');
-        bodyDoc.querySelectorAll('script,iframe,object,embed,base,template,meta[http-equiv="refresh" i],annotation,annotation-xml,button,select,input,textarea').forEach(el=>el.remove());
+        bodyDoc.querySelectorAll('script,iframe,object,embed,base,template,meta[http-equiv="refresh" i],annotation,annotation-xml').forEach(el=>el.remove());
+        bodyDoc.querySelectorAll('input,select,textarea,button').forEach(el=>{
+          const tag=String(el.tagName||'').toLowerCase();
+          const type=String(el.getAttribute('type')||'').toLowerCase();
+          if(tag==='input'&&type==='hidden'){el.remove();return;}
+          let text='';
+          if(tag==='input'&&(type==='checkbox'||type==='radio')){
+            text=el.hasAttribute('checked')?(type==='checkbox'?'[x]':'(x)'):(type==='checkbox'?'[ ]':'( )');
+          }else if(tag==='select'){
+            const sel=el.querySelector('option[selected]')||el.querySelector('option');
+            text=sel?String(sel.textContent||'').trim():'';
+          }else if(tag==='textarea'){
+            text=String(el.textContent||el.getAttribute('placeholder')||'').trim();
+          }else if(tag==='button'){
+            text=String(el.textContent||el.getAttribute('aria-label')||'').trim();
+          }else{
+            text=String(el.getAttribute('value')||el.getAttribute('placeholder')||'_____').trim();
+          }
+          const span=bodyDoc.createElement('span');
+          span.setAttribute('class','allo-static-control');
+          if(el.getAttribute('id'))span.setAttribute('id',el.getAttribute('id'));
+          span.textContent=text;
+          if(el.parentNode)el.parentNode.replaceChild(span,el);
+        });
+        bodyDoc.querySelectorAll('label').forEach(lbl=>{
+          const span=bodyDoc.createElement('span');
+          span.setAttribute('class','allo-static-label');
+          if(lbl.getAttribute('id'))span.setAttribute('id',lbl.getAttribute('id'));
+          while(lbl.firstChild)span.appendChild(lbl.firstChild);
+          if(lbl.parentNode)lbl.parentNode.replaceChild(span,lbl);
+        });
         bodyDoc.querySelectorAll('*').forEach(el=>{
           for(const attr of Array.from(el.attributes)){
             const n=attr.name.toLowerCase();
@@ -474,13 +772,40 @@ async function narrate(o) {
             if((n==='href'||n==='src'||n==='xlink:href'||n==='formaction'||n==='action')&&(/^(?:javascript|vbscript|file):/i.test(norm)||/^data:(?!image\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm)))el.removeAttribute(attr.name);
           }
         });
+        bodyDoc.querySelectorAll('form').forEach(fm=>{
+          const div=bodyDoc.createElement('div');
+          div.setAttribute('class','allo-static-form');
+          if(fm.getAttribute('id'))div.setAttribute('id',fm.getAttribute('id'));
+          while(fm.firstChild)div.appendChild(fm.firstChild);
+          if(fm.parentNode)fm.parentNode.replaceChild(div,fm);
+        });
         bodyDoc.querySelectorAll('svg').forEach(svg=>{
           if((!svg.namespaceURI||svg.namespaceURI==='http://www.w3.org/1999/xhtml')&&!svg.getAttribute('xmlns'))svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
         });
-        const usedIds=new Set(Array.from(bodyDoc.querySelectorAll('[id]')).map(el=>el.getAttribute('id')).filter(Boolean));
+        bodyDoc.querySelectorAll('math').forEach(m=>{
+          if((!m.namespaceURI||m.namespaceURI==='http://www.w3.org/1999/xhtml')&&!m.getAttribute('xmlns'))m.setAttribute('xmlns','http://www.w3.org/1998/Math/MathML');
+        });
+        const pinnedSegIds=new Set((Array.isArray(plan.segments)?plan.segments:[]).map(s=>s&&s.id).filter(Boolean));
+        const seenIds=new Set();
+        const dupEls=[];
+        bodyDoc.querySelectorAll('[id]').forEach(el=>{
+          const curId=el.getAttribute('id');
+          if(!curId)return;
+          if(!seenIds.has(curId)){seenIds.add(curId);return;}
+          dupEls.push(el);
+        });
+        let dupSeq=0;
+        dupEls.forEach(el=>{
+          const base=el.getAttribute('id')||'id';
+          let cand;
+          do{cand=base+'-dup-'+(++dupSeq);}while(seenIds.has(cand)||pinnedSegIds.has(cand));
+          el.setAttribute('id',cand);
+          seenIds.add(cand);
+        });
+        const usedIds=new Set(seenIds);
         let secSeq=0;
-        bodyDoc.querySelectorAll('h1,h2,h3').forEach(h=>{
-          if(!h.getAttribute('id')){let cand;do{cand='sec-'+(++secSeq);}while(usedIds.has(cand));h.setAttribute('id',cand);usedIds.add(cand);}
+        bodyDoc.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h=>{
+          if(!h.getAttribute('id')){let cand;do{cand='sec-'+(++secSeq);}while(usedIds.has(cand)||pinnedSegIds.has(cand));h.setAttribute('id',cand);usedIds.add(cand);}
         });
         const cleanBody=Array.from(bodyDoc.body.childNodes).map(n=>new XMLSerializer().serializeToString(n)).join('').replace(/\sxmlns="([^"]+)"(?=[^<>]*\sxmlns="\1")/g,'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'');
         pkg.files['OEBPS/content.xhtml']=pkg.files['OEBPS/content.xhtml'].replace(/<body([^>]*)>[\s\S]*<\/body>/i, (_m, attrs) => '<body'+(attrs||'')+'>'+cleanBody+'</body>');
@@ -516,7 +841,9 @@ async function narrate(o) {
     const result={status:'completed',deliveryStatus:epubValidation?.status||'complete-for-tested-scope',reviewRequired:epubValidation?.reviewRequired||false,audioAuditVerified:false,sourceCoverage:o.sourceCoverage||null,contentCoverage:plan.contentCoverage,reusedSections:coverage.filter(section=>section.reused).length,generatedSections:coverage.filter(section=>!section.reused).length,provider:provider==='mixed-local'?provider:provider+'-browser',mode,voice,language:plan.lang,languages:plan.languages,voices:selected,sampleRate:24000,coverage,warnings:plan.warnings,sourceSha256:sourceHash,totalSections:plan.segments.length,completedSections:completed.length,durationSeconds:duration,files,epubValidation};
     files.narrationReport=o.claimPath(title+'-'+mode+'-narration.json');
     result.artifacts=Object.entries(files).filter(([role])=>role!=='narrationReport').map(([role,file])=>({role,path:file,sizeBytes:fs.statSync(file).size,sha256:hashFile(file)}));
-    atomic(files.narrationReport,JSON.stringify(result,null,2));if(completionFile)saveCompletion(completionFile,fingerprint,result);return result;
-  } finally {clearTimeout(wallTimer);o.signal?.removeEventListener('abort',abort);await context.close().catch(()=>{});if(ownsBrowser&&browser)await browser.close().catch(()=>{});}
+    atomic(files.narrationReport,JSON.stringify(result,null,2));if(completionFile)saveCompletion(completionFile,fingerprint,result);
+    if(o.stateDir){try{pruneClipCache(o.stateDir);}catch(_){}}
+    return result;
+  } finally {clearTimeout(wallTimer);o.signal?.removeEventListener('abort',abort);if(context)await context.close().catch(()=>{});if(ownsBrowser&&browser)await browser.close().catch(()=>{});}
 }
-module.exports={narrate,preflight,clipCachePath,readClipCache,narrationRuntimeHash,completionFingerprint,loadCompletion,saveCompletion,normalizeClip,ASSETS,wavInfo,mergeWavs,voiceCatalog:Planner.voiceCatalog,normalizeLanguage:Planner.normalizeLanguage,accessibleLanguages:Object.keys(Planner.LABELS)};
+module.exports={narrate,preflight,clipCachePath,readClipCache,pruneClipCache,loadVerifiedLameJs,LAMEJS_SHA256,narrationRuntimeHash,completionFingerprint,loadCompletion,saveCompletion,normalizeClip,ASSETS,wavInfo,mergeWavs,mp3DurationFromBytes,voiceCatalog:Planner.voiceCatalog,normalizeLanguage:Planner.normalizeLanguage,accessibleLanguages:Object.keys(Planner.LABELS)};

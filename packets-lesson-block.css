@@ -1,0 +1,161 @@
+/* AlloFlow Packets: Daily Small-Group Lesson Block Runner (strict CSP, zero inline styles) */
+.lb-runner-card {
+  border: 2px solid var(--line, #c6d6d0);
+  border-radius: 16px;
+  padding: 1.5rem;
+  background: var(--card, #fff);
+  margin: 1rem 0;
+}
+.lb-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.lb-badge {
+  display: inline-block;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent, #124e45);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.lb-badge-soft {
+  background: var(--soft, #e8f3ef);
+}
+.lb-timer-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: var(--soft, #e8f3ef);
+  border: 2px solid var(--accent, #124e45);
+  margin: 0.85rem 0;
+}
+.lb-clock {
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.lb-clock-meta {
+  font-size: 0.94rem;
+  opacity: 0.88;
+}
+.lb-active-title {
+  font-size: clamp(1.35rem, 3.5vw, 1.9rem);
+  font-weight: 800;
+  margin: 0.45rem 0 0.25rem;
+}
+.lb-active-note {
+  font-size: 1.05rem;
+  margin: 0.25rem 0 0.75rem;
+}
+.lb-progress {
+  width: 100%;
+  height: 12px;
+  margin: 0.5rem 0 0.9rem;
+}
+.lb-step-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 0.65rem;
+}
+.lb-step-item {
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  background: var(--card, #fff);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.65rem;
+}
+.lb-step-active {
+  border-color: var(--accent, #124e45);
+  border-width: 2.5px;
+  background: var(--soft, #e8f3ef);
+}
+.lb-step-done {
+  opacity: 0.72;
+  border-style: dashed;
+}
+.lb-step-main {
+  flex: 1 1 16rem;
+}
+.lb-step-meta {
+  font-size: 0.88rem;
+  opacity: 0.85;
+  margin-top: 0.2rem;
+}
+.lb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+}
+.lb-controls .btn {
+  min-height: 44px;
+}
+.lb-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.7rem;
+  margin: 0.85rem 0;
+}
+.lb-stat {
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  background: var(--soft, #e8f3ef);
+  text-align: center;
+}
+.lb-stat strong {
+  display: block;
+  font-size: 1.45rem;
+}
+.lb-kbd-hint {
+  font-size: 0.84rem;
+  opacity: 0.82;
+  margin-top: 0.9rem;
+}
+.lb-radar-box {
+  margin: 0.75rem 0 1.1rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 12px;
+  border: 2px solid var(--accent, #124e45);
+  background: var(--soft, #e8f3ef);
+}
+.lb-radar-list {
+  margin: 0.45rem 0 0.75rem;
+  padding-left: 1.25rem;
+  font-size: 0.95rem;
+}
+body.lb-board-mode header.top,
+body.lb-board-mode footer.foot,
+body.lb-board-mode .lb-hide-board {
+  display: none;
+}
+body.lb-board-mode main.maker .wrap {
+  max-width: 1040px;
+}
+body.lb-board-mode .lb-clock {
+  font-size: clamp(3rem, 8vw, 4.6rem);
+}
+.lb-step-item .btn:focus-visible {
+  outline: 3px solid var(--accent, #124e45);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .lb-runner-card, .lb-timer-panel, .lb-step-item, .lb-radar-box, .lb-stat {
+    border: 2px solid CanvasText;
+  }
+}

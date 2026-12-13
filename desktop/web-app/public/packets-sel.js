@@ -81,7 +81,7 @@
       if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var entry = {};
       parts.slice(1).forEach(function (seg) {
-        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)\s*:\s*(.+)$/i.exec(seg);
+        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)\s*:\s*(.+)$/i.exec(seg);
         if (m) entry[m[1].toLowerCase()] = m[2].trim();
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -218,7 +218,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : '',
+        bilingualLang: /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(bi) ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -254,7 +254,7 @@
       if (parsed.calm && typeof parsed.calm === 'object') Object.assign(base.calm, parsed.calm);
       if (parsed.reflect && typeof parsed.reflect === 'object') Object.assign(base.reflect, parsed.reflect);
       if (Array.isArray(parsed.homeLanguages)) {
-        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
+        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c); });
       }
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.wsFont = normalizePrintFont(parsed.wsFont);
@@ -368,10 +368,10 @@
     var box = $('bilingual-langs');
     if (!box) return;
     box.textContent = '';
-    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+    var langs = (bilingualMod && (bilingualMod.ALL_LANGUAGES || bilingualMod.SUPPORTED_LANGUAGES)) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
     var packs = (bilingualMod && bilingualMod.LANGUAGES) || {};
     langs.forEach(function (code) {
-      var pack = packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
+      var pack = (bilingualMod && typeof bilingualMod.getLanguagePack === 'function' ? bilingualMod.getLanguagePack(code) : null) || packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
       var lbl = el('label', 'pill');
       var cb = document.createElement('input');
       cb.type = 'checkbox';
@@ -383,7 +383,7 @@
         else if (!cb.checked && idx >= 0) state.homeLanguages.splice(idx, 1);
         remember();
         updateSupportsSummary();
-        if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
+        if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages, { allLanguages: true });
         if (built && builtCfg) {
           builtCfg.homeLanguages = state.homeLanguages.slice();
           drawPaperSheet(builtCfg, built);
@@ -393,7 +393,7 @@
       lbl.appendChild(el('span', 'pill-name', pack.name + ' (' + pack.nativeName + ')'));
       box.appendChild(lbl);
     });
-    if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
+    if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages, { allLanguages: true });
   }
 
   function updateSupportsSummary() {
@@ -742,6 +742,14 @@
     rw: { dir: 'ltr', heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kurikiza buri gice ku muvuduko wawe, ushyire akamenyetso kuri buri ntambwe warangije, kandi uhitemo akaruhuko gatuje igihe ugakeneye. Ibyo wanditse ni ibanga ryawe.' },
     rn: { dir: 'ltr', heading: 'Amabwirizwa (Ikirundi)', text: 'Kurikiza igice cose ku muvuduko wawe, ushire akamenyetso ku ntambwe yose wahejeje, kandi uhitemo akaruhuko gatekanye igihe ugakeneye. Ivyo wanditse ni ibanga ryawe.' },
     ps: { dir: 'rtl', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u067e\u0647 \u062e\u067e\u0644 \u0631\u0641\u062a\u0627\u0631 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0693\u0626\u060c \u0647\u0631 \u0628\u0634\u067e\u0693 \u0634\u0648\u06cc \u06ab\u0627\u0645 \u0646\u069a\u0647 \u06a9\u0693\u0626\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0627\u0693\u062a\u06cc\u0627 \u0648\u064a \u06cc\u0648\u0647 \u0627\u0631\u0627\u0645\u0647 \u062f\u0645\u0647 \u063a\u0648\u0631\u0647 \u06a9\u0693\u0626. \u0633\u062a\u0627\u0633\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0647 \u0634\u062e\u0635\u064a \u062f\u064a.' },
+    uk: { dir: 'ltr', heading: "Вказівки (Українська)", text: "Виконуй кожен розділ у власному темпі, позначай завершені кроки та роби спокійну перерву за потреби. Твої нотатки особисті." },
+    ru: { dir: 'ltr', heading: "Инструкции (Русский)", text: "Выполняй каждый раздел в своём темпе, отмечай завершённые шаги и делай спокойный перерыв при необходимости. Твои записи личные." },
+    hi: { dir: 'ltr', heading: "निर्देश (हिन्दी)", text: "हर भाग अपनी गति से पूरा करो, हर पूरा चरण चिह्नित करो और ज़रूरत हो तो शांत विराम लो। तुम्हारे नोट्स निजी हैं।" },
+    bn: { dir: 'ltr', heading: "নির্দেশনা (বাংলা)", text: "প্রতিটি অংশ নিজের গতিতে করো, সম্পন্ন ধাপে চিহ্ন দাও এবং প্রয়োজনে শান্ত বিরতি নাও। তোমার নোটগুলো ব্যক্তিগত।" },
+    ur: { dir: 'rtl', heading: "ہدایات (اردو)", text: "ہر حصہ اپنی رفتار سے مکمل کرو، ہر مکمل قدم پر نشان لگاؤ اور ضرورت ہو تو پرسکون وقفہ لو۔ تمہارے نوٹس نجی ہیں۔" },
+    ne: { dir: 'ltr', heading: "निर्देशन (नेपाली)", text: "हरेक खण्ड आफ्नै गतिमा गर, सकिएको चरणमा चिन्ह लगाऊ र आवश्यक परे शान्त विश्राम लेऊ। तिम्रा टिपोट निजी हुन्।" },
+    ko: { dir: 'ltr', heading: "안내 (한국어)", text: "자신의 속도에 맞춰 각 부분을 진행하고, 마친 단계에 표시하며 필요할 때 조용히 쉬어 가세요. 작성한 내용은 비공개입니다." },
+    tl: { dir: 'ltr', heading: "Mga tagubilin (Tagalog)", text: "Sundan ang bawat bahagi sa sarili mong bilis, lagyan ng tsek ang bawat natapos na hakbang, at magpahinga nang tahimik kung kailangan. Pribado ang iyong mga tala." },
   };
 
   function selBilingualDirectionPacks(langs) {
@@ -754,11 +762,12 @@
       if (!code || seen[code] || !Object.prototype.hasOwnProperty.call(SEL_BILINGUAL_FALLBACK, code)) continue;
       seen[code] = true;
       var fb = SEL_BILINGUAL_FALLBACK[code];
-      var mp = modPacks[code] || null;
+      var modObj = bilingualMod || window.AlloPacketStationBilingual || null;
+      var mp = (modObj && typeof modObj.getLanguagePack === 'function' ? modObj.getLanguagePack(code) : null) || modPacks[code] || null;
       var str = mp && mp.strings ? mp.strings : null;
       out.push({
         code: code,
-        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa' || code === 'ps') ? 'rtl' : 'ltr'),
+        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa' || code === 'ps' || code === 'ur') ? 'rtl' : 'ltr'),
         directionsHeading: (str && str.directions_heading) || fb.heading,
         directionsText: fb.text || (str && str.intro) || '',
       });
@@ -779,6 +788,8 @@
       sheet.hidden = true;
       if (docxBtn) docxBtn.hidden = true;
       if (printHtmlBtn) printHtmlBtn.hidden = true;
+      if ($('view-di-script')) $('view-di-script').hidden = true;
+      if ($('download-di-script')) $('download-di-script').hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
@@ -999,6 +1010,8 @@
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
     if (printHtmlBtn) printHtmlBtn.hidden = false;
+    if ($('view-di-script')) $('view-di-script').hidden = false;
+    if ($('download-di-script')) $('download-di-script').hidden = false;
     if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
   }
 
@@ -1405,6 +1418,35 @@
     });
   }
 
+  function buildSelCoachingCfg(cfg) {
+    var active = cfg || builtCfg || (state ? buildLessonConfig() : null) || {};
+    var blocks = active.activity === 'mixed' && Array.isArray(active.blocks)
+      ? active.blocks
+      : [{ activity: active.activity, items: Array.isArray(active.items) ? active.items : [] }];
+    var acts = [];
+    var steps = [];
+    blocks.forEach(function (blk) {
+      if (!blk) return;
+      if (blk.activity && acts.indexOf(blk.activity) < 0) acts.push(blk.activity);
+      var it = Array.isArray(blk.items) && blk.items[0];
+      if (!it) return;
+      if (it.firstLabel && it.thenLabel) steps.push('First: ' + it.firstLabel + ' -> Then: ' + it.thenLabel);
+      if (Array.isArray(it.steps)) {
+        it.steps.forEach(function (st) {
+          var t = typeof st === 'string' ? st : (st && (st.text || st.label));
+          if (t) steps.push(t);
+        });
+      }
+      if (it.breakCardTitle) steps.push('Practice using "' + it.breakCardTitle + '" calmly');
+    });
+    return {
+      title: active.title || (state && state.title) || 'Focus, Calm & UDL Toolkit',
+      activities: acts,
+      steps: steps,
+      homeLanguages: active.homeLanguages || (state && state.homeLanguages) || [],
+    };
+  }
+
   function downloadSelClassroomBundle(overrides) {
     if (!built || !builtCfg) buildNow();
     var opts = getPrintOpts(overrides);
@@ -1434,6 +1476,13 @@
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
           bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word toolkit handout (.docx)' });
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildSelCoachingScriptHtml === 'function') {
+          var selScriptHtml = window.AlloPacketHandoff.buildSelCoachingScriptHtml(buildSelCoachingCfg(builtCfg));
+          if (selScriptHtml) {
+            zip.add('04-Teacher-Coaching-Script.html', enc.encode(selScriptHtml));
+            bundleFiles.push({ name: '04-Teacher-Coaching-Script.html', role: 'Teacher coaching', note: 'Teach-When-Calm Direct Instruction coaching script' });
+          }
         }
         if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
           zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
@@ -1819,7 +1868,7 @@
     if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.trim().slice(0, 80);
     else if (st && st.title) state.title = st.title;
     if (Array.isArray(draft.homeLanguages)) {
-      state.homeLanguages = draft.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
+      state.homeLanguages = draft.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c); });
     }
     if (draft.bilingualGlossary && typeof draft.bilingualGlossary === 'object' && !Array.isArray(draft.bilingualGlossary)) {
       state.glossaryText = formatGlossaryText(draft.bilingualGlossary);
@@ -1851,6 +1900,10 @@
       handoff.takeDraft().then(function (draft) {
         if (draft && (draft.kind === 'sel' || draft.kind === 'sel_toolkit')) applySelDraft(draft);
       }, function () {});
+    } else if (/(?:^#|&)script=1(?:&|$)/i.test(h)) {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      gotoStep(3, false);
+      if ($('view-di-script') && !$('view-di-script').hidden) $('view-di-script').click();
     }
   }
 
@@ -1965,6 +2018,41 @@
         sheet.hidden = false;
         announce('Opening print dialog for the desk toolkit sheet.');
         try { window.print(); } catch (_) {}
+      });
+    }
+    var viewSelDiBtn = $('view-di-script');
+    if (viewSelDiBtn) {
+      viewSelDiBtn.addEventListener('click', function () {
+        if (!built || !builtCfg) buildNow();
+        var ho = window.AlloPacketHandoff;
+        var payload = buildSelCoachingCfg(builtCfg);
+        var openWith = function (pc) {
+          if (pc && typeof pc.openSelCoachingScript === 'function') { pc.openSelCoachingScript(payload); return true; }
+          return false;
+        };
+        if (openWith(window.AlloPacketPrintCards)) return;
+        if (ho && typeof ho.ensurePrintCards === 'function') {
+          ho.ensurePrintCards(document, window).then(function (pc) {
+            if (!openWith(pc) && $('download-di-script')) $('download-di-script').click();
+          }, function () {
+            if ($('download-di-script')) $('download-di-script').click();
+          });
+        } else if ($('download-di-script')) {
+          $('download-di-script').click();
+        }
+      });
+    }
+    var dlSelDiBtn = $('download-di-script');
+    if (dlSelDiBtn) {
+      dlSelDiBtn.addEventListener('click', function () {
+        if (!built || !builtCfg) buildNow();
+        var ho = window.AlloPacketHandoff;
+        if (!ho || typeof ho.buildSelCoachingScriptHtml !== 'function') return;
+        var html = ho.buildSelCoachingScriptHtml(buildSelCoachingCfg(builtCfg));
+        if (!html) return;
+        var stem = String((builtCfg && builtCfg.title) || 'sel-toolkit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'sel-toolkit';
+        downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), stem + '-coaching-script.html');
+        announce('Downloaded Teach-When-Calm coaching script.');
       });
     }
     var docxBtn = $('download-docx');

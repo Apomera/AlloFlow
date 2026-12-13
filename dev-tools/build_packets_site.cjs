@@ -42,8 +42,10 @@ const RUNTIME = [
     'word_sounds_phonemes_en.js', 'word_sounds_pronunciations.js', 'word_sounds_wordlist_en.js'] },
   { from: 'packets_class_reading.js', how: 'reads an optional saved Read-Along file', files: ['packets_verify_core.js'] },
   { from: 'packets_class_scan.js', how: 'renders a private student link locally on request', files: ['qrcode.js'] },
+  { from: 'packets-lesson.js', how: 'loads the single activity builder needed by the opened student link', files: [
+    'word_sounds_core.js', 'packet_math_practice_builder.js', 'packet_read_along_builder.js', 'packets_class_recordings.js'] },
   { from: 'packets-symbol-runner.js', how: 'fetch / adds a script (sound banks, word store index, Word export)', files: ['audio_bank/phonemes.json', 'audio_bank/letters.json', 'audio_bank/words.json', 'word_audio_shards/index.json', 'packets_docx.js'] },
-  { from: 'packets-present-export.js', how: 'fetch / adds a script', files: ['audio_bank/phonemes.json', 'vendor/pptxgenjs-3.12.0.bundle.js', 'packets_zip.js', 'packets_docx.js'] },
+  { from: 'packets-present-export.js', how: 'fetch / adds a script', files: ['audio_bank/phonemes.json', 'vendor/pptxgenjs-3.12.0.bundle.js', 'packets_zip.js', 'packets_docx.js', 'packets_handoff.js'] },
   { from: 'packets_vocab_media.js', how: 'fetch / adds a script', files: ['word_audio_shards/index.json', 'packets_audio_kit.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js'] },
   { from: 'packets-read-along.js', how: 'adds a script', files: ['word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'packets_my_words.js', 'packets_vocab_bank_en.js', 'packets_docx.js', 'packets-print-cards.css', 'packets-print-cards.js'] },
   { from: 'packets-vocab.js', how: 'adds a script', files: ['packets_audio_kit.js', 'syllable_table_en.js'] },
@@ -53,22 +55,26 @@ const RUNTIME = [
   { from: 'packets_audio_kit.js', how: 'adds a script (MP3 encoder)', files: ['lame.min.js'] },
   { from: 'word_sounds_core.js', how: 'adds a script', files: ['word_sounds_pronunciations.js', 'word_sounds_phonemes_en.js'] },
   { from: 'packets_voice_engine.js', how: 'adds a script / fetch (computer voice)', files: ['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js', 'piper_tts_loader.js'] },
-  { from: 'packets_handoff.js', how: 'adds a script (one-toggle sealed QR)', files: ['packets_qr_crypto.js'] },
+  { from: 'packets_handoff.js', how: 'adds a script / stylesheet (one-toggle sealed QR and printable cards)', files: ['packets_qr_crypto.js', 'packets-print-cards.css', 'packets-print-cards.js'] },
   { from: 'packets-cat.js', how: 'fetch / adds a script (CAT audio pool index, Word export)', files: ['packets_cat_pools/index.json', 'packets_docx.js'] },
   { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips and Word export on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_docx.js'] },
   { from: 'packets-playlist.js', how: 'adds a script (Read aloud clips, Word export, and optional imported-stage helpers on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'word_sounds_core.js', 'packet_aac_builder.js', 'packets_docx.js'] },
   { from: 'packets-aac.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
   { from: 'packets-choice.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
   { from: 'packets-compile.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
-  { from: 'packets-life-skills.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
-  { from: 'packets-manipulatives.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-life-skills.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_life_skills.js'] },
+  { from: 'packets-manipulatives.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_manipulatives.js'] },
   { from: 'packets-math-practice.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
-  { from: 'packets-maze.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-maze.js', how: 'adds a script (Word worksheet export and Direct Instruction Teacher script)', files: ['packets_docx.js', 'packets-print-cards.js'] },
+  { from: 'packets-open.js', how: 'registers an opt-in offline launcher service worker for packets-open.html shell files only', files: ['packets-open-sw.js'] },
+  { from: 'packets-class.js', how: 'adds optional passphrase vault scripts on demand when locking or unlocking class files', files: ['packets_qr_crypto.js', 'packets_rti_vault.js'] },
+  { from: 'packets-class.js', how: 'adds a script (Class Mailbox setup wizard on demand)', files: ['mailbox_script_source_module.js'] },
+  { from: 'packets_drive_deliver.js', how: 'adds a script (DOMAIN-locked School Portal setup wizard on demand)', files: ['packets_domain_portal_source.js'] },
   { from: 'packets-qr.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
-  { from: 'packets-results.js', how: 'adds a script (Word/ZIP exports and L1 phonology on demand)', files: ['packets_zip.js', 'packets_docx.js', 'word_sounds_phonemes_en.js', 'packets_l1_phonology.js'] },
+  { from: 'packets-results.js', how: 'adds a script (Word/ZIP exports, L1 phonology, language goals, and optional passphrase vault on demand)', files: ['packets_zip.js', 'packets_docx.js', 'word_sounds_phonemes_en.js', 'packets_l1_phonology.js', 'packets_language_goals.js', 'packets_qr_crypto.js', 'packets_rti_vault.js'] },
   { from: 'packets-sel.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
-  { from: 'packets-sound-check.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
-  { from: 'packets-stem-lab.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
+  { from: 'packets-sound-check.js', how: 'adds a script (Word worksheet export and on-demand prompt recordings)', files: ['packets_docx.js', 'packets_sound_check_audio.js'] },
+  { from: 'packets-stem-lab.js', how: 'adds a script (Word worksheet export and on-demand Read aloud clips)', files: ['packets_docx.js', 'packets_read_aloud_stem_lab.js'] },
 ];
 // Lists the pages read, and the files they name.
 const INDEXES = [
@@ -96,7 +102,7 @@ const OTHER_SITES = [
   { site: 'alloflow-cdn.pages.dev', pages: ['packets-voice.html', 'packets-read-along.html'], when: 'only if this site\'s copy of the voice runtime does not arrive (runtime_graph_delivery_policy.js tries this site first)' },
   { site: 'globalsymbols.com, api.openverse.org, commons/thumb/upload.wikimedia.org', pages: ['packets-pictures.html'], when: 'a picture search the teacher starts (packets-pictures.js, word_picture_matcher.js)' },
   { site: 'api.dictionaryapi.dev', pages: ['packets-vocab-lookup.html'], when: 'a word the teacher looks up (packets-vocab-lookup.js)' },
-  { site: 'script.google.com, script.googleusercontent.com', pages: ['packets-open.html', 'packets-class.html', 'packets-lesson.html'], when: 'a student file made with a Class Mailbox sends its results, or a teacher uses private links to deliver practice and collect results automatically' },
+  { site: 'script.google.com, script.googleusercontent.com', pages: ['packets-open.html', 'packets-class.html', 'packets-lesson.html', 'packets-drive.html'], when: 'a student file made with a Class Mailbox sends its results, a teacher uses private links to deliver practice and collect results automatically, or a teacher sends a saved file to Google Drive / Docs / Slides / Sheets / Forms' },
   { site: 'api.alloflow.dev', pages: ['packets-feedback.html'], when: 'a teacher ticks the confirmation box and presses Send on Send feedback (packets-feedback.js)' },
   { site: 'github.com', pages: ['packets.html', 'packets-about.html', 'packets-it.html'], when: 'plain links, followed only when pressed' },
 ];
@@ -110,6 +116,8 @@ const ALLOW = {
 // Never copied, whatever names it.
 const EXCLUDED = [/(^|\/)\.env(\.|$)/i, /\.(key|pem|p12|pfx)$/i, /credential/i, /secret/i, /(^|\/)tests?\//i, /(^|\/)reports\//i,
   /(^|\/)docs\/drafts\//i, /(^|\/)node_modules\//i, /(^|\/)\.git(\/|$)/i, /(^|\/)\.claude\//i, /\.(map|log)$/i];
+// Optional outbound-network helper pages omitted by --offline-only for air-gapped district hosting.
+const OUTBOUND_OPTIONAL_PAGES = ['packets-pictures.html', 'packets-vocab-lookup.html', 'packets-voice.html', 'packets-feedback.html', 'packets-drive.html'];
 const LICENSES = ['LICENSE', 'THIRD_PARTY_LICENSES.md'];
 
 const rel = (p) => p.split(path.sep).join('/');
@@ -125,12 +133,15 @@ function fail(msg) { const e = new Error(msg); e.packetsSite = true; throw e; }
 function plan(options) {
   const opt = options || {};
   const allPages = fs.readdirSync(ROOT).filter((f) => /^packets[\w-]*\.html$/.test(f)).sort();
-  const pages = opt.pages ? allPages.filter((p) => opt.pages.includes(p)) : allPages;
+  let pages = opt.pages ? allPages.filter((p) => opt.pages.includes(p)) : allPages;
+  if (opt.offlineOnly) pages = pages.filter((p) => !OUTBOUND_OPTIONAL_PAGES.includes(p));
+  const isSubset = !!opt.pages || !!opt.offlineOnly;
   if (!pages.includes('packets.html')) fail('packets.html (the front door, copied as index.html) must be among the pages.');
   const files = new Map();
   const runtime = [];
   const external = new Map();
   const missing = [];
+  let mathStudioRequested = false;
   const add = (p, why) => { if (!files.has(p)) files.set(p, []); files.get(p).push(why); };
   const want = (p, why) => { if (isFile(p)) add(p, why); else missing.push(p + ' (' + why + ')'); };
   for (const page of pages) {
@@ -142,7 +153,8 @@ function plan(options) {
         if (!isLocal(v)) { if (/^https?:/i.test(v)) { const host = new URL(v).host; external.set(host + ' <- ' + page, { host, page, how: m[1] + ' ' + m[2] }); } continue; }
         const p = clean(v);
         if (p === '' || p === './') continue; // "./": the folder's own front door (index.html)
-        if (/^packets[\w-]*\.html$/.test(p) && !pages.includes(p) && opt.pages) continue; // a subset build leaves other pages out
+        if (p.startsWith('math-studio/')) { mathStudioRequested = true; continue; } // generated bundle built by dev-tools/math-di-studio/build.cjs
+        if (/^packets[\w-]*\.html$/.test(p) && !pages.includes(p) && isSubset) continue; // a subset build leaves other pages out
         want(p, page + ':' + (i + 1) + ' <' + m[1].toLowerCase() + ' ' + m[2] + '>');
       }
     });
@@ -224,7 +236,7 @@ function plan(options) {
       for (const m of ln.matchAll(/['"`]([A-Za-z0-9_][\w\-./]*\.(?:js|json|css|svg|png|webp|jpe?g|gif|woff2?|ttf|mp3|wav|ogg|wasm|mjs|data|onnx|txt))['"`]/g)) {
         const v = m[1];
         if (v.includes('//') || files.has(v) || !isFile(v)) continue;
-        if (opt.pages && /^packets[\w-]*\.html$/.test(v)) continue; // a subset build leaves other pages out
+        if (isSubset && /^packets[\w-]*\.html$/.test(v)) continue; // a subset build leaves other pages out
         if (NOT_LOADED[v] || NOT_LOADED[v + '@' + p]) continue;
         // Inside a comment at the end of a line.
         const before = ln.slice(0, m.index);
@@ -234,7 +246,7 @@ function plan(options) {
     });
   }
   if (unknown.length) fail('A copied script names a repository file that is not copied. Add it to RUNTIME if a page loads it, or to NOT_LOADED with the reason:\n  ' + unknown.join('\n  '));
-  return { pages, files, runtime, external: [...external.values()] };
+  return { pages, files, runtime, external: [...external.values()], mathStudio: mathStudioRequested && pages.includes('packets-math-studio.html') };
 }
 
 function headersText(pages) {
@@ -250,10 +262,11 @@ function headersText(pages) {
     "  Content-Security-Policy: frame-ancestors 'none'",
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: no-referrer',
+    '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
     '# Device features: all off, but the camera on Collect by sealed QR and the microphone on the two pages that record.',
     '# Cloudflare serves /packets-qr.html at /packets-qr, so each page has both rules; "/" is index.html (the front door).',
   ];
-  const rule = (route, allow) => { out.push(route, '  Permissions-Policy: ' + off(allow)); };
+  const rule = (route, allow) => { out.push(route, '  Permissions-Policy: ' + off(allow), '  Cache-Control: no-cache'); };
   for (const page of pages) {
     const allow = ALLOW[page];
     if (allow) Object.keys(allow).forEach((f) => out.push('# ' + page + ' ' + f + ': ' + allow[f]));
@@ -262,6 +275,34 @@ function headersText(pages) {
   }
   rule('/', null);
   rule('/index.html', null);
+  if (pages.includes('packets-math-studio.html')) rule('/math-studio/*', null);
+  out.push(
+    '# Static asset caching: immutable content/audio shards and verified runtimes; revalidated page scripts and styles.',
+    '/word_audio_shards/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/packets_vocab/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/packets_vocab_ext/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/packets_cat_pools/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/word_sounds_symbols/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/packets_meaning_audio/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/vendor/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/runtime_assets/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/*.js',
+    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+    '/*.css',
+    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+    '/audio_bank/*',
+    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+    '/audio_bank*.json',
+    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800'
+  );
   return out.join('\n') + '\n';
 }
 
@@ -332,11 +373,100 @@ function copyMeaningAudio(dir, out, entries, log) {
   log('  Meaning recordings: ' + clips + ' in ' + names.length + ' files, from ' + src + '.');
 }
 
+function validateDistrictRtiKey(raw) {
+  const key = String(raw || '').trim();
+  if (!key) fail('--district-rti-key requires a valid AFPK1 public key (generate one with node dev-tools/make_rti_district_key.cjs).');
+  const qr = require(path.join(ROOT, 'packets_qr_crypto.js'));
+  const parsed = qr.parsePublicKey(key);
+  if (!parsed || parsed.kdf) fail('--district-rti-key is not a valid AFPK1 X25519 public key.');
+  return key;
+}
+
+const DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+const OAUTH_CLIENT_ID_RE = /^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/;
+const ACCOUNT_ID_RE = /^[A-Za-z0-9_-]{1,160}$/;
+const DISTRICT_CONFIG_KEYS = new Set(['kind', 'version', 'districtName', 'rtiDistrictPublicKey', 'allowedMailboxDomain', 'classroomOAuth']);
+const CLASSROOM_OAUTH_KEYS = new Set(['enabled', 'reviewedDeployment', 'clientId', 'allowedOrigins', 'allowedAccountIds']);
+
+function loadDistrictConfig(source) {
+  let raw = source;
+  if (typeof source === 'string') {
+    const abs = path.resolve(source);
+    if (!fs.existsSync(abs)) fail('--district-config file not found: ' + abs);
+    try {
+      raw = JSON.parse(fs.readFileSync(abs, 'utf8').replace(/^\uFEFF/, ''), (k, v) =>
+        (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v
+      );
+    } catch (e) {
+      fail('--district-config could not be parsed as JSON: ' + (e && e.message ? e.message : String(e)));
+    }
+  }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    fail('--district-config must be a JSON object.');
+  }
+  for (const key of Object.keys(raw)) {
+    if (!DISTRICT_CONFIG_KEYS.has(key)) fail('--district-config has an unrecognized key: ' + key);
+  }
+  const out = { rtiDistrictPublicKey: null, allowedMailboxDomain: null, classroomOAuth: null };
+  if (raw.rtiDistrictPublicKey != null && String(raw.rtiDistrictPublicKey).trim() !== '') {
+    out.rtiDistrictPublicKey = validateDistrictRtiKey(raw.rtiDistrictPublicKey);
+  }
+  if (raw.allowedMailboxDomain != null && String(raw.allowedMailboxDomain).trim() !== '') {
+    const dom = String(raw.allowedMailboxDomain).trim().toLowerCase();
+    if (!DOMAIN_RE.test(dom)) fail('--district-config allowedMailboxDomain must be a valid domain name (e.g. school.edu).');
+    out.allowedMailboxDomain = dom;
+  }
+  if (raw.classroomOAuth != null) {
+    const oa = raw.classroomOAuth;
+    if (!oa || typeof oa !== 'object' || Array.isArray(oa)) fail('--district-config classroomOAuth must be an object.');
+    for (const k of Object.keys(oa)) {
+      if (!CLASSROOM_OAUTH_KEYS.has(k)) fail('--district-config classroomOAuth has an unrecognized key: ' + k);
+    }
+    if (oa.enabled === true) {
+      if (oa.reviewedDeployment !== true) fail('--district-config classroomOAuth.reviewedDeployment must be true when enabled is true.');
+      if (typeof oa.clientId !== 'string' || !OAUTH_CLIENT_ID_RE.test(oa.clientId)) {
+        fail('--district-config classroomOAuth.clientId must be a valid Google OAuth client ID (*.apps.googleusercontent.com).');
+      }
+      if (!Array.isArray(oa.allowedOrigins) || !oa.allowedOrigins.length) {
+        fail('--district-config classroomOAuth.allowedOrigins must list at least one HTTPS (or localhost) origin.');
+      }
+      const origins = oa.allowedOrigins.map((o) => {
+        if (typeof o !== 'string') fail('--district-config classroomOAuth.allowedOrigins must contain strings.');
+        let parsed;
+        try { parsed = new URL(o); } catch (_) { fail('--district-config classroomOAuth.allowedOrigins has an invalid URL: ' + o); }
+        const safe = parsed.protocol === 'https:' || (parsed.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname));
+        if (!safe || parsed.origin !== o) fail('--district-config classroomOAuth.allowedOrigins must use bare HTTPS (or localhost) origins without trailing slashes: ' + o);
+        return o;
+      });
+      let accountIds = [];
+      if (oa.allowedAccountIds !== undefined) {
+        if (!Array.isArray(oa.allowedAccountIds) || oa.allowedAccountIds.length > 250 ||
+            !oa.allowedAccountIds.every((id) => typeof id === 'string' && ACCOUNT_ID_RE.test(id))) {
+          fail('--district-config classroomOAuth.allowedAccountIds must be an array of up to 250 valid account ID strings.');
+        }
+        accountIds = oa.allowedAccountIds.slice();
+      }
+      out.classroomOAuth = {
+        enabled: true,
+        reviewedDeployment: true,
+        clientId: oa.clientId,
+        allowedOrigins: origins,
+        allowedAccountIds: accountIds,
+      };
+    }
+  }
+  return out;
+}
+
 function build(options) {
   const opt = options || {};
   const out = checkOut(opt.out);
+  const dc = opt.districtConfig ? loadDistrictConfig(opt.districtConfig) : null;
+  const districtRtiKey = opt.districtRtiKey ? validateDistrictRtiKey(opt.districtRtiKey) : (dc && dc.rtiDistrictPublicKey ? dc.rtiDistrictPublicKey : null);
+  const allowedMailboxDomain = dc && dc.allowedMailboxDomain ? dc.allowedMailboxDomain : null;
+  const classroomOAuth = (!opt.offlineOnly && dc && dc.classroomOAuth && dc.classroomOAuth.enabled === true) ? dc.classroomOAuth : null;
   const log = opt.quiet ? () => {} : (s) => console.log(s);
-  const p = plan({ pages: opt.pages });
+  const p = plan({ pages: opt.pages, offlineOnly: !!opt.offlineOnly });
   if (fs.existsSync(out)) {
     const there = fs.readdirSync(out);
     if (there.length) {
@@ -361,8 +491,79 @@ function build(options) {
   };
   for (const f of [...p.files.keys()].sort()) copy(f, f);
   copy('packets.html', 'index.html');
+  if (districtRtiKey && p.pages.includes('packets-rti.html')) {
+    const rtiPath = path.join(out, 'packets-rti.html');
+    const rtiHtml = fs.readFileSync(rtiPath, 'utf8');
+    const metaRe = /<meta\s+name="alloflow-rti-district-key"\s+content="[^"]*">/;
+    if (!metaRe.test(rtiHtml)) fail('packets-rti.html is missing the alloflow-rti-district-key meta tag.');
+    const updated = rtiHtml.replace(metaRe, '<meta name="alloflow-rti-district-key" content="' + districtRtiKey + '">');
+    const buf = Buffer.from(updated, 'utf8');
+    fs.writeFileSync(rtiPath, buf);
+    const idx = entries.findIndex((e) => e.path === 'packets-rti.html');
+    if (idx >= 0) entries[idx] = { path: 'packets-rti.html', bytes: buf.length, sha256: sha256(buf) };
+    log('  District RTI recovery public key configured in built packets-rti.html.');
+  }
+  if (allowedMailboxDomain) {
+    const lockedPages = [];
+    for (const page of ['packets-class.html', 'packets-lesson.html', 'packets-drive.html']) {
+      if (!p.pages.includes(page)) continue;
+      const pagePath = path.join(out, page);
+      const html = fs.readFileSync(pagePath, 'utf8');
+      const metaRe = /<meta\s+name="alloflow-mailbox-domain"\s+content="[^"]*">/;
+      if (!metaRe.test(html)) fail(page + ' is missing the alloflow-mailbox-domain meta tag.');
+      const updated = html.replace(metaRe, '<meta name="alloflow-mailbox-domain" content="' + allowedMailboxDomain + '">');
+      const buf = Buffer.from(updated, 'utf8');
+      fs.writeFileSync(pagePath, buf);
+      const idx = entries.findIndex((e) => e.path === page);
+      if (idx >= 0) entries[idx] = { path: page, bytes: buf.length, sha256: sha256(buf) };
+      lockedPages.push(page);
+    }
+    if (lockedPages.length) log('  School mailbox domain locked to ' + allowedMailboxDomain + ' in: ' + lockedPages.join(', ') + '.');
+  }
+  const extraHeaderPages = [];
+  if (classroomOAuth) {
+    for (const f of ['classroom-import.html', 'classroom_import_service.js', 'classroom_import_app.js']) copy(f, f);
+    const cfgJs = [
+      '/* Generated by dev-tools/build_packets_site.cjs --district-config for this district deployment. */',
+      '(function () {',
+      "  'use strict';",
+      '  const config = Object.freeze({',
+      '    enabled: true,',
+      '    reviewedDeployment: true,',
+      '    clientId: ' + JSON.stringify(classroomOAuth.clientId) + ',',
+      '    allowedOrigins: Object.freeze(' + JSON.stringify(classroomOAuth.allowedOrigins) + '),',
+      '    allowedAccountIds: Object.freeze(' + JSON.stringify(classroomOAuth.allowedAccountIds) + ')',
+      '  });',
+      "  if (typeof window === 'object' && window) window.ALLOFLOW_CLASSROOM_IMPORT_CONFIG = config;",
+      '}());',
+      ''
+    ].join('\n');
+    const cfgBuf = Buffer.from(cfgJs, 'utf8');
+    fs.writeFileSync(path.join(out, 'classroom_import_config.js'), cfgBuf);
+    entries.push({ path: 'classroom_import_config.js', bytes: cfgBuf.length, sha256: sha256(cfgBuf) });
+    extraHeaderPages.push('classroom-import.html');
+    log('  Teacher-only Google Classroom import helper configured in build output (repo copy untouched).');
+  }
+  if (p.mathStudio && opt.mathStudio !== false) {
+    const studioOut = path.join(out, 'math-studio');
+    execFileSync(process.execPath, [path.join(ROOT, 'dev-tools', 'math-di-studio', 'build.cjs'), studioOut], { cwd: ROOT, stdio: 'pipe' });
+    const walkStudio = (dir, prefix) => {
+      for (const ent of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+        const full = path.join(dir, ent.name);
+        const relPath = prefix + '/' + ent.name;
+        if (ent.isDirectory()) walkStudio(full, relPath);
+        else if (ent.isFile()) {
+          const b = fs.readFileSync(full);
+          if (b.length > MAX_FILE_BYTES) fail(relPath + ' is ' + b.length + ' bytes; Cloudflare Pages takes at most 25 MiB for one file.');
+          entries.push({ path: relPath, bytes: b.length, sha256: sha256(b) });
+        }
+      }
+    };
+    walkStudio(studioOut, 'math-studio');
+    log('  Math Intervention Studio bundle built into math-studio/.');
+  }
   if (opt.meaningAudio) copyMeaningAudio(String(opt.meaningAudio), out, entries, log);
-  const headers = headersText(p.pages);
+  const headers = headersText(p.pages.concat(extraHeaderPages));
   fs.writeFileSync(path.join(out, '_headers'), headers);
   entries.push({ path: '_headers', bytes: Buffer.byteLength(headers), sha256: sha256(Buffer.from(headers)) });
   const redirects = redirectsText(p.pages);
@@ -410,7 +611,12 @@ if (require.main === module) {
   const arg = (name) => { const hit = process.argv.slice(2).find((a) => a === '--' + name || a.startsWith('--' + name + '=')); return hit ? (hit.includes('=') ? hit.slice(hit.indexOf('=') + 1) : true) : null; };
   try {
     if (arg('plan')) {
-      const p = plan({ pages: arg('pages') ? String(arg('pages')).split(',').filter(Boolean) : undefined });
+      const p = plan({
+        pages: arg('pages') ? String(arg('pages')).split(',').filter(Boolean) : undefined,
+        offlineOnly: !!arg('offline-only'),
+      });
+      if (arg('district-rti-key')) validateDistrictRtiKey(arg('district-rti-key'));
+      if (arg('district-config')) loadDistrictConfig(String(arg('district-config')));
       let repoBytes = 0;
       for (const f of p.files.keys()) repoBytes += fs.statSync(path.join(ROOT, f)).size;
       repoBytes += fs.statSync(path.join(ROOT, 'packets.html')).size;
@@ -425,8 +631,14 @@ if (require.main === module) {
       if (mean) console.log('  Meaning audio: ' + mean.clips + ' clips in ' + mean.files + ' files (' + (mean.bytes / 1048576).toFixed(1) + ' MiB; largest shard ' + (mean.maxBytes / 1024).toFixed(1) + ' KB)');
       console.log('  Total: ' + totalFiles + ' / ' + MAX_FILES + ' Cloudflare Pages file limit (' + (totalBytes / 1048576).toFixed(1) + ' MiB)');
     } else {
-      build({ out: arg('out'), meaningAudio: arg('meaning-audio') });
+      build({
+        out: arg('out'),
+        meaningAudio: arg('meaning-audio'),
+        offlineOnly: !!arg('offline-only'),
+        districtRtiKey: arg('district-rti-key') || undefined,
+        districtConfig: arg('district-config') ? String(arg('district-config')) : undefined,
+      });
     }
   } catch (e) { console.error(e.packetsSite ? 'build_packets_site: ' + e.message : e); process.exitCode = 1; }
 }
-module.exports = { plan, build, headersText, redirectsText, checkOut, copyMeaningAudio, inspectMeaningAudio, MEANING_DIR, RUNTIME, INDEXES, OTHER_SITES, PERMISSIONS, ALLOW, EXCLUDED, MANIFEST, MAX_FILES, MAX_FILE_BYTES };
+module.exports = { plan, build, headersText, redirectsText, checkOut, copyMeaningAudio, inspectMeaningAudio, validateDistrictRtiKey, loadDistrictConfig, OUTBOUND_OPTIONAL_PAGES, MEANING_DIR, RUNTIME, INDEXES, OTHER_SITES, PERMISSIONS, ALLOW, EXCLUDED, MANIFEST, MAX_FILES, MAX_FILE_BYTES };

@@ -15,6 +15,26 @@ async function examine(browser,url){
   const p=await ctx.newPage();
   p.setDefaultTimeout(18000);
   await p.goto(new URL('#district-tour',url).href);
+  if(await p.evaluate(()=>document.documentElement.dataset.pilot)!=='on'){
+    // A public build has no pilot pages. School setup opens on Branding and the tour link does nothing.
+    assert(await p.isVisible('#settings'));
+    assert(await p.isHidden('#panel'));
+    assert.equal(await p.locator('#team').textContent(),'');
+    assert.equal(await p.evaluate(()=>window.labPilot),null);
+    assert(await p.isHidden('#tour'));
+    await p.click('#settings');
+    assert(await p.isVisible('#panel[open] #branding'));
+    assert(await p.getByRole('dialog',{name:'Set up a student site'}).isVisible());
+    assert(await p.isHidden('#sections button:first-child'));
+    for(const id of ['#staffPrint','#pilotPrint','#tour','#team'])assert(await p.isHidden(id));
+    await p.locator('#sections button').last().click();
+    assert(await p.isVisible('#updates'));
+    assert(await p.isHidden('#tour'));
+    assert.deepEqual(errors,[]);
+    console.log('PASS',new URL(url).protocol,'public build without pilot pages');
+    await ctx.close();
+    return;
+  }
   assert(await p.isVisible('#panel[open] #tour'));
   assert.equal(await p.isVisible('#tourReview'),review);
   await p.evaluate(()=>{window.print=()=>{}});
@@ -28,8 +48,8 @@ async function examine(browser,url){
     await p.click('#pilotPrint');
     await p.evaluate(()=>Promise.all([...document.querySelectorAll('#sheet img')].map(i=>i.decode())));
     const text=await p.innerText('#sheet');
-    assert.match(text,/Aaron Pomeranz, PsyD/);
-    assert.match(text,/Michael Boyd/);
+    const names=await p.evaluate(()=>window.labPilot.team.map(person=>person.name));
+    assert.deepEqual(await p.locator('#sheet .pilotCredits strong').allTextContents(),names);
     assert.match(text,/22 home languages/);
     if(await p.isVisible('#tourMath'))assert.match(text,/W07 with blocks/);
     assert.match(text,review?/32 − 5/:/Make ten to add/);

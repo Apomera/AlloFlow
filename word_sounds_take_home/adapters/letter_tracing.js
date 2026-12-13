@@ -690,12 +690,12 @@ module.exports = {
     var stepLine = ctx.el('p', { class: 'muted', 'data-trace-part': '', style: 'margin:0;font-size:0.9rem' });
     var how = ctx.el('p', { class: 'muted', 'data-trace-how': '', style: 'margin:4px 0 0;font-size:0.9rem' });
     var note = ctx.el('p', { class: 'letters', 'data-trace-note': '', 'aria-live': 'polite', style: 'margin:4px 0 0;min-height:1.2em' });
-    var skipLower = ctx.el('button', { type: 'button', 'data-trace-skip-lowercase': '', hidden: true, on: { click: function () {
+    var skipLower = ctx.el('button', { type: 'button', 'data-trace-skip-lowercase': '', 'data-bi-key': 'skip', hidden: true, on: { click: function () {
       if (ctx.isDone()) return;
       ctx.support('lowercaseSkipped');
       ctx.practice('traced', L.letter_tracing_traced);
     } }, text: L.letter_tracing_skip_lowercase });
-    var demoBtn = ctx.el('button', { type: 'button', 'data-trace-demo': '', 'data-ws-hint': 'true', on: { click: playDemo }, text: L.letter_tracing_demo || 'Show how' });
+    var demoBtn = ctx.el('button', { type: 'button', 'data-trace-demo': '', 'data-ws-hint': 'true', 'data-bi-key': 'show_how', on: { click: playDemo }, text: L.letter_tracing_demo || 'Show how' });
     var traceStep = function () {
       if (ctx.isDone() || !shape || !shape.strokes.length) return;
       stopDemo();
@@ -736,10 +736,10 @@ module.exports = {
       wipe();
     };
     var buttons = [];
-    if (item.letterAudio) buttons.push(ctx.el('button', { type: 'button', on: { click: function () { ctx.support('letterReplays'); ctx.play(item.letterAudio); } }, text: L.letter_tracing_hear_letter }));
+    if (item.letterAudio) buttons.push(ctx.el('button', { type: 'button', 'data-bi-key': 'hear_letter', on: { click: function () { ctx.support('letterReplays'); ctx.play(item.letterAudio); } }, text: L.letter_tracing_hear_letter }));
     if (item.wordAudio || item.promptAudio) buttons.push(ctx.el('button', { type: 'button', class: 'primary', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio || item.promptAudio); } }, text: L.hear_word }));
     buttons.push(demoBtn);
-    var done = ctx.el('button', { type: 'button', class: 'primary', 'data-trace-done': '', on: { click: function () {
+    var done = ctx.el('button', { type: 'button', class: 'primary', 'data-trace-done': '', 'data-bi-key': 'done', on: { click: function () {
       if (ctx.isDone()) return;
       stopDemo();
       var m = measure();
@@ -761,7 +761,7 @@ module.exports = {
       note.textContent = '';
       ctx.practice('traced', L.letter_tracing_traced);
     } }, text: L.letter_tracing_done });
-    undo = ctx.el('button', { type: 'button', 'data-trace-undo': '', hidden: true, disabled: true, 'aria-disabled': 'true', on: { click: function () {
+    undo = ctx.el('button', { type: 'button', 'data-trace-undo': '', 'data-bi-key': 'undo', hidden: true, disabled: true, 'aria-disabled': 'true', on: { click: function () {
       if (ctx.isDone() || !strokes.length) return;
       stopDemo();
       missedHighlight = null;
@@ -771,8 +771,8 @@ module.exports = {
       drawGuide();
       updateUndo();
     } }, text: L.letter_tracing_undo || 'Undo stroke' });
-    var clear = ctx.el('button', { type: 'button', on: { click: function () { if (ctx.isDone()) return; wipe(); note.textContent = ''; } }, text: L.letter_tracing_clear });
-    var skip = ctx.el('button', { type: 'button', on: { click: function () { if (ctx.isDone()) return; stopDemo(); ctx.practice('skipped', L.letter_tracing_skipped); } }, text: L.letter_tracing_skip });
+    var clear = ctx.el('button', { type: 'button', 'data-bi-key': 'clear', on: { click: function () { if (ctx.isDone()) return; wipe(); note.textContent = ''; } }, text: L.letter_tracing_clear });
+    var skip = ctx.el('button', { type: 'button', 'data-bi-key': 'skip', on: { click: function () { if (ctx.isDone()) return; stopDemo(); ctx.practice('skipped', L.letter_tracing_skipped); } }, text: L.letter_tracing_skip });
     ctx.root.appendChild(question);
     var metaKids = [];
     if (item.word) metaKids.push(ctx.el('p', { class: 'letters', 'data-trace-word': '', style: 'font-size:1.1rem;margin:0' }, String(L.letter_tracing_word || '{word}').split('{word}').reduce(function (out, bit, i) { if (i) out.push(ctx.el('span', { lang: 'en', dir: 'ltr', text: item.word })); if (bit) out.push(bit); return out; }, [])));

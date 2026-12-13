@@ -347,3 +347,34 @@ __pycache__/
 /docs/reflective_journal_chatgpt_entry_2026-07-04.md
 /_journal_paths.txt
 /_skill_journal.txt
+
+# Pilot branding stays on the builder's machine (see dev-tools/learning-bridge/README.md, Pilot pages)
+dev-tools/learning-bridge/brands.local.json
+dev-tools/learning-bridge/README.pilot.local.md
+
+# Local phoneme & Word Sounds listening-review scratch artifacts (keep on disk, never in git / Pages)
+/B-voice-review.html
+/B3-comparison.html
+/Blind-phoneme-test.html
+/Clearer-slow-sounds.html
+/English phoneme retakes.json
+/English-phoneme-picks.zip
+/Flag-a-sound.html
+/Gemini retakes.html
+/Glides-and-vowels.html
+/Phoneme-review-2026-12-11/
+/Phoneme-review-2026-12-11.zip
+/Release length.html
+/Release-player.html
+/Round*-clips.zip
+/Round*-listening.html
+/Round*-preview.zip
+/Round*-review.zip
+/Round*-timing.csv
+/Sustained-sounds.html
+/TH-listening.html
+/Word Sounds listening review.html
+/Word beginnings comparison.html
+/Word-Sounds-audio-review.zip
+/Word-Sounds-speed-review.html
+.hermes-tmp.*

@@ -685,6 +685,7 @@ function OutlineView(props) {
     type: "button",
     style: controlSize,
     "data-outline-layout-toggle": true,
+    "data-help-key": "outline_layout_toggle",
     "aria-pressed": !!(isInteractiveMap || isInteractiveVenn || isVennPlaying),
     onClick: () => {
       if (generatedContent?.data?.structureType === 'Venn Diagram') {
@@ -710,6 +711,7 @@ function OutlineView(props) {
     type: "button",
     style: controlSize,
     "data-outline-listen": true,
+    "data-help-key": "outline_listen",
     "aria-pressed": outlineListenActive,
     onClick: handleListenOutline,
     className: `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${outlineListenActive ? 'bg-rose-100 text-rose-900 border border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-800 border border-indigo-200 hover:bg-indigo-50'}`,
@@ -725,6 +727,7 @@ function OutlineView(props) {
     type: "button",
     style: controlSize,
     "data-outline-download-study": "true",
+    "data-help-key": "outline_download_study",
     disabled: typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function',
     onClick: () => {
       try {
@@ -765,6 +768,7 @@ function OutlineView(props) {
   }, "📄"), " ", tl('outline.download_study', 'Study Sheet HTML')), !isInteractiveMap && !isInteractiveVenn && !isVennPlaying && generatedContent?.data?.structureType !== '3D Concept Space' && generatedContent?.data?.structureType !== 'Memory Palace' && Array.isArray(generatedContent?.data?.branches) && generatedContent.data.branches.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     style: controlSize,
+    "data-help-key": "outline_view_3d",
     onClick: () => {
       var vr = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.ViewRenderers;
       if (vr && typeof vr.openConceptMap3D === 'function') {
@@ -791,6 +795,7 @@ function OutlineView(props) {
     type: "button",
     style: controlSize,
     "data-outline-freeforms-copy": true,
+    "data-help-key": "outline_freeforms_copy",
     onClick: () => {
       // gradual release: AI-authored organizer → student remixes it as their own
       // Free Forms composition. The host (AlloFlowANTI) listens for this event,
@@ -813,6 +818,7 @@ function OutlineView(props) {
     type: "button",
     style: controlSize,
     "data-outline-edit-text": true,
+    "data-help-key": "outline_edit_text",
     "aria-pressed": !!isEditingOutline,
     title: isEditingOutline ? tl('outline.done_editing_text', 'Done editing text') : tl('outline.edit_text_hint', 'Change the wording in this organizer.'),
     onClick: () => {

@@ -676,7 +676,7 @@
     if ($('sc-done-title')) $('sc-done-title').textContent = hideTeacher ? 'All done!' : 'Check summary';
     if ($('sc-student-done-msg')) $('sc-student-done-msg').hidden = !hideTeacher;
     if ($('sc-teacher-summary')) $('sc-teacher-summary').open = !hideTeacher;
-    ['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice'].forEach(function (id) {
+    ['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice', 'sc-open-script', 'sc-open-teach', 'sc-word-cards', 'sc-copy-missed'].forEach(function (id) {
       if ($(id)) $(id).hidden = hideTeacher;
     });
     $('sc-done-lead').textContent = codeName + ' · Form ' + sum.form + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick, under 2.5 seconds).';
@@ -693,18 +693,129 @@
 
     var nextBox = $('sc-next-box');
     nextBox.textContent = '';
+    var scLangVal = ($('sc-lang') && $('sc-lang').value) ? String($('sc-lang').value).trim().toLowerCase() : '';
+    var scL1Param = /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(scLangVal) ? ('&l1=' + encodeURIComponent(scLangVal)) : '';
+    var scMissedWords = [];
+    if (Array.isArray(sum.history)) {
+      var seenScMissed = Object.create(null);
+      sum.history.forEach(function (it) {
+        if (!it || it.correct) return;
+        var clean = String(it.word || '').trim();
+        var low = clean.toLowerCase();
+        if (!clean || !/^[A-Za-z][A-Za-z'-]{1,23}$/.test(clean) || seenScMissed[low] || scMissedWords.length >= 16) return;
+        seenScMissed[low] = true;
+        scMissedWords.push(clean);
+      });
+    }
+    var scRehearsePrefix = scMissedWords.length ? ('rehearse=' + encodeURIComponent(scMissedWords.join(',')) + '&') : '';
+    var SC_DI_CUES = {
+      1: 'I do: Clap each syllable beat clearly (cow · boy). We do: Clap and drop one part together. You do: Student claps and says the remaining part.',
+      2: 'I do: Emphasize the shared ending rime aloud on both words. We do: Say the rhyming pair together. You do: Student picks the matching rhyme.',
+      3: 'I do: Say the word and clip the first sound cleanly (no extra "uh"). We do: Say the first sound together. You do: Student gives the first sound alone.',
+      4: 'I do: Stretch the word slowly and spotlight the middle or ending sound. We do: Say the target sound together. You do: Student names the sound alone.',
+      5: 'I do: Slide continuous sounds together without pausing, or tap one finger per sound. We do: Blend or tap together. You do: Student blends or taps solo.',
+      6: 'I do: Tap both consonant sounds in the blend clearly so neither drops. We do: Say and map every sound together. You do: Student maps all sounds independently.',
+      7: 'I do: Show which sound moves out and which sound moves in. We do: Make the sound swap together. You do: Student says the new word cleanly.',
+    };
     if (sum.teachNext) {
       var info = sum.teachNext.info;
       nextBox.appendChild(el('h3', '', 'Suggested next step: Level ' + info.level + ' — ' + info.name));
       nextBox.appendChild(el('p', '', info.description + ' Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.'));
+      var scCue = SC_DI_CUES[info.level] || '';
+      if (scCue) {
+        var scCueP = el('p', 'hint', 'Direct Instruction routine (I do, we do, you do): ' + scCue);
+        scCueP.setAttribute('data-sc-di-cue', '1');
+        nextBox.appendChild(scCueP);
+      }
       var link = $('sc-make-practice');
+      var scriptLink = $('sc-open-script');
+      var teachLink = $('sc-open-teach');
+      var wantsWordsTeach = scMissedWords.length > 0 || (Array.isArray(info.activities) && info.activities.some(function (a) {
+        return a === 'blending' || a === 'segmentation' || a === 'decoding' || a === 'word_families';
+      }));
       // 2026-12-07: a level that names a help mode (level 7: Dynamic practice) opens the maker with it chosen.
-      if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + (info.helpMode === 'dynamic' ? '&help=dynamic' : '');
+      if (link) link.href = 'packets-make.html#' + scRehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + (info.helpMode === 'dynamic' ? '&help=dynamic' : '') + scL1Param;
+      if (scriptLink) scriptLink.href = 'packets-make.html#' + scRehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + (info.helpMode === 'dynamic' ? '&help=dynamic' : '') + scL1Param + '&script=1';
+      if (teachLink) teachLink.href = 'packets-make.html#' + scRehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + scL1Param + (wantsWordsTeach ? '&teach=words' : '&teach=1');
     } else {
       nextBox.appendChild(el('h3', '', 'All checked levels were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower sound skill was missed in this check. Continue with decoding, spelling, or reading practice.'));
+      if (!hideTeacher) {
+        var scAdvWrap = el('p', 'actions');
+        var scVocabLink = el('a', 'btn btn-small', 'Open Vocabulary Teacher script');
+        scVocabLink.setAttribute('data-sc-vocab-script', '1');
+        scVocabLink.href = scMissedWords.length
+          ? ('packets-vocab.html#rehearse=' + encodeURIComponent(scMissedWords.slice(0, 12).join(',')) + '&script=1')
+          : 'packets-vocab.html#practice-mode&script=1';
+        scAdvWrap.appendChild(scVocabLink);
+        var scMazeLink = el('a', 'btn btn-small', 'Open Maze Reading Teacher script');
+        scMazeLink.setAttribute('data-sc-maze-script', '1');
+        scMazeLink.href = 'packets-maze.html#practice-mode&script=1';
+        scAdvWrap.appendChild(scMazeLink);
+        nextBox.appendChild(scAdvWrap);
+      }
       var resetLink = $('sc-make-practice');
-      if (resetLink) resetLink.href = 'packets-make.html';
+      var resetScriptLink = $('sc-open-script');
+      var resetTeachLink = $('sc-open-teach');
+      if (resetLink) resetLink.href = scRehearsePrefix ? ('packets-make.html#' + scRehearsePrefix.slice(0, -1) + scL1Param) : (scL1Param ? ('packets-make.html#' + scL1Param.slice(1)) : 'packets-make.html');
+      if (resetScriptLink) resetScriptLink.href = 'packets-make.html#' + scRehearsePrefix + 'script=1' + scL1Param;
+      if (resetTeachLink) resetTeachLink.href = 'packets-make.html#' + scRehearsePrefix + (scMissedWords.length ? 'teach=words' : 'teach=1') + scL1Param;
+    }
+    // 2026-12-13 (Wave 21): Mount teacher-only Word-Card DI drill and Copy missed words beside #sc-open-teach
+    // whenever missed words are present (hidden when hideTeacher is true or zero words were missed).
+    var scHostAnchor = $('sc-open-teach') || $('sc-open-script') || $('sc-make-practice');
+    if (scHostAnchor && scHostAnchor.parentNode) {
+      var scWordCards = $('sc-word-cards');
+      if (!scWordCards) {
+        scWordCards = document.createElement('a');
+        scWordCards.id = 'sc-word-cards';
+        scWordCards.className = 'btn btn-small';
+        scWordCards.target = '_blank';
+        scWordCards.rel = 'noopener';
+        scWordCards.setAttribute('data-sc-word-cards', '1');
+        scWordCards.textContent = 'Word-Card DI drill';
+        scHostAnchor.parentNode.insertBefore(scWordCards, scHostAnchor.nextSibling);
+      }
+      scWordCards.href = scMissedWords.length
+        ? ('packets-present-export.html#words=' + encodeURIComponent(scMissedWords.join(',')) + '&script=1')
+        : 'packets-present-export.html#script=1';
+      scWordCards.hidden = hideTeacher || !scMissedWords.length;
+
+      var scCopyMissed = $('sc-copy-missed');
+      if (!scCopyMissed) {
+        scCopyMissed = document.createElement('button');
+        scCopyMissed.type = 'button';
+        scCopyMissed.id = 'sc-copy-missed';
+        scCopyMissed.className = 'btn btn-text btn-small';
+        scCopyMissed.setAttribute('data-sc-copy-missed', '1');
+        scCopyMissed.textContent = 'Copy missed words';
+        scCopyMissed.addEventListener('click', function () {
+          var payload = scCopyMissed.getAttribute('data-words') || '';
+          if (!payload) return;
+          var okDone = function () {
+            scCopyMissed.textContent = 'Copied';
+            window.setTimeout(function () { scCopyMissed.textContent = 'Copy missed words'; }, 2000);
+          };
+          var fb = function () {
+            try {
+              var ta = document.createElement('textarea');
+              ta.value = payload; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.focus(); ta.select();
+              var copied = document.execCommand && document.execCommand('copy');
+              document.body.removeChild(ta);
+              if (copied) okDone();
+            } catch (_) {}
+          };
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(payload).then(okDone, fb);
+          } else {
+            fb();
+          }
+        });
+        scHostAnchor.parentNode.insertBefore(scCopyMissed, scWordCards.nextSibling);
+      }
+      scCopyMissed.setAttribute('data-words', scMissedWords.join(', '));
+      scCopyMissed.hidden = hideTeacher || !scMissedWords.length;
     }
     syncBiUi();
     renderSummaryQr();
@@ -987,6 +1098,38 @@
         syncBiUi();
       });
     }
+    var scAudioPromise = null;
+    function ensureSoundCheckAudio() {
+      if (window.AlloSoundCheckAudio && window.AlloSoundCheckAudio.clips) return Promise.resolve(window.AlloSoundCheckAudio);
+      if (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''))) return Promise.resolve(null);
+      if (scAudioPromise) return scAudioPromise;
+      scAudioPromise = new Promise(function (resolve) {
+        var settled = false, sc = null, timer = 0;
+        var clearT = function () { if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; } };
+        var finish = function () {
+          if (settled) return;
+          settled = true;
+          clearT();
+          var mod = window.AlloSoundCheckAudio && window.AlloSoundCheckAudio.clips ? window.AlloSoundCheckAudio : null;
+          if (!mod) { scAudioPromise = null; try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {} }
+          resolve(mod);
+        };
+        try {
+          sc = document.createElement('script');
+          sc.src = 'packets_sound_check_audio.js';
+          sc.async = true;
+          sc.setAttribute('data-allo-sc-audio', '1');
+          sc.onload = finish;
+          sc.onerror = finish;
+          (document.head || document.body || document.documentElement).appendChild(sc);
+          if (typeof window.setTimeout === 'function') timer = window.setTimeout(finish, 12000);
+        } catch (_) {
+          finish();
+        }
+      });
+      return scAudioPromise;
+    }
+
     $('sc-begin').addEventListener('click', function () {
       if (!selectedCodeName()) {
         if ($('sc-setup-said')) $('sc-setup-said').textContent = 'Pick both words of the student code name before starting.';
@@ -994,24 +1137,32 @@
         if (targetSel && typeof targetSel.focus === 'function') targetSel.focus();
         return;
       }
-      if ($('sc-setup-said')) $('sc-setup-said').textContent = '';
-      var form = ($('sc-form') && $('sc-form').value) || 'A';
-      var start = Number(($('sc-start') && $('sc-start').value) || 3);
-      var modeEl = document.querySelector('input[name="sc-mode"]:checked');
-      currentMode = modeEl ? modeEl.value : 'adult';
-      if ($('sc-autoplay-setup')) autoPlayVoice = !!$('sc-autoplay-setup').checked;
-      replays = 0;
-      audioFailures = 0;
-      voiceFallbacks = 0;
-      choiceListens = 0;
-      slowAudioUsed = slowAudio;
-      if ($('sc-speak')) $('sc-speak').textContent = currentMode === 'student' ? 'Hear it again (R)' : 'Read prompt aloud (R)';
-      engine = api.createAdaptiveEngine({ form: form, startLevel: start, mode: currentMode });
-      startedAt = Date.now();
-      showScreen('sc-run');
-      syncBiUi();
-      renderItem();
-      try { $('sc-run-level').focus({ preventScroll: true }); } catch (_) { try { $('sc-run-level').focus(); } catch (_) {} }
+      var beginCheckNow = function () {
+        if ($('sc-setup-said')) $('sc-setup-said').textContent = '';
+        var form = ($('sc-form') && $('sc-form').value) || 'A';
+        var start = Number(($('sc-start') && $('sc-start').value) || 3);
+        var modeEl = document.querySelector('input[name="sc-mode"]:checked');
+        currentMode = modeEl ? modeEl.value : 'adult';
+        if ($('sc-autoplay-setup')) autoPlayVoice = !!$('sc-autoplay-setup').checked;
+        replays = 0;
+        audioFailures = 0;
+        voiceFallbacks = 0;
+        choiceListens = 0;
+        slowAudioUsed = slowAudio;
+        if ($('sc-speak')) $('sc-speak').textContent = currentMode === 'student' ? 'Hear it again (R)' : 'Read prompt aloud (R)';
+        engine = api.createAdaptiveEngine({ form: form, startLevel: start, mode: currentMode });
+        startedAt = Date.now();
+        showScreen('sc-run');
+        syncBiUi();
+        renderItem();
+        try { $('sc-run-level').focus({ preventScroll: true }); } catch (_) { try { $('sc-run-level').focus(); } catch (_) {} }
+      };
+      if ((window.AlloSoundCheckAudio && window.AlloSoundCheckAudio.clips) || (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || '')))) {
+        beginCheckNow();
+      } else {
+        if ($('sc-setup-said')) $('sc-setup-said').textContent = 'Loading sound recordings\u2026';
+        ensureSoundCheckAudio().then(beginCheckNow);
+      }
     });
     if ($('sc-open-btn') && $('sc-open-file')) {
       $('sc-open-btn').addEventListener('click', function () { $('sc-open-file').click(); });
@@ -1024,33 +1175,41 @@
     }
     if ($('sc-save-offline')) {
       $('sc-save-offline').addEventListener('click', function () {
-        var form = ($('sc-form') && $('sc-form').value) || 'A';
-        var start = Number(($('sc-start') && $('sc-start').value) || 3);
-        var modeEl = document.querySelector('input[name="sc-mode"]:checked');
-        var mode = modeEl ? modeEl.value : 'adult';
-        var homeLang = selectedHomeLang();
-        var qrPub = autoQr && autoQr.isOn() ? autoQr.getPublicKey() : '';
-        var stationOn = !!($('sc-station-mode') && $('sc-station-mode').checked);
-        var built = api.buildOfflineHtml({
-          form: form,
-          startLevel: start,
-          mode: mode,
-          autoPlayVoice: $('sc-autoplay-setup') ? !!$('sc-autoplay-setup').checked : autoPlayVoice,
-          slowAudio: slowAudio,
-          homeLang: homeLang,
-          studentCode: stationOn ? '' : selectedCodeName(),
-          qrPublicKey: qrPub,
-          qrCrypto: window.AlloPacketQrCrypto,
-          stationMode: stationOn,
-          includeAttribution: !$('sc-include-attribution') || !!$('sc-include-attribution').checked,
-        });
-        downloadFile(built.filename, built.html, 'text/html;charset=utf-8');
-        syncReadinessBar(built.bytes);
-        var extras = [];
-        if (homeLang) extras.push('bilingual notes (' + homeLang + ')');
-        if (qrPub && autoQr) extras.push('sealed QR key ' + autoQr.getFingerprint());
-        if (!qrPub && autoQr && typeof autoQr.isWaiting === 'function' && autoQr.isWaiting()) extras.push('no QR code, because the QR password is not set yet');
-        $('sc-setup-said').textContent = 'Saved ' + built.filename + ' (' + Math.max(1, Math.round(built.bytes / 1024)) + ' KB' + (extras.length ? ', ' + extras.join(' + ') : '') + '). It runs offline in any browser.';
+        var saveOfflineNow = function () {
+          var form = ($('sc-form') && $('sc-form').value) || 'A';
+          var start = Number(($('sc-start') && $('sc-start').value) || 3);
+          var modeEl = document.querySelector('input[name="sc-mode"]:checked');
+          var mode = modeEl ? modeEl.value : 'adult';
+          var homeLang = selectedHomeLang();
+          var qrPub = autoQr && autoQr.isOn() ? autoQr.getPublicKey() : '';
+          var stationOn = !!($('sc-station-mode') && $('sc-station-mode').checked);
+          var built = api.buildOfflineHtml({
+            form: form,
+            startLevel: start,
+            mode: mode,
+            autoPlayVoice: $('sc-autoplay-setup') ? !!$('sc-autoplay-setup').checked : autoPlayVoice,
+            slowAudio: slowAudio,
+            homeLang: homeLang,
+            studentCode: stationOn ? '' : selectedCodeName(),
+            qrPublicKey: qrPub,
+            qrCrypto: window.AlloPacketQrCrypto,
+            stationMode: stationOn,
+            includeAttribution: !$('sc-include-attribution') || !!$('sc-include-attribution').checked,
+          });
+          downloadFile(built.filename, built.html, 'text/html;charset=utf-8');
+          syncReadinessBar(built.bytes);
+          var extras = [];
+          if (homeLang) extras.push('bilingual notes (' + homeLang + ')');
+          if (qrPub && autoQr) extras.push('sealed QR key ' + autoQr.getFingerprint());
+          if (!qrPub && autoQr && typeof autoQr.isWaiting === 'function' && autoQr.isWaiting()) extras.push('no QR code, because the QR password is not set yet');
+          $('sc-setup-said').textContent = 'Saved ' + built.filename + ' (' + Math.max(1, Math.round(built.bytes / 1024)) + ' KB' + (extras.length ? ', ' + extras.join(' + ') : '') + '). It runs offline in any browser.';
+        };
+        if ((window.AlloSoundCheckAudio && window.AlloSoundCheckAudio.clips) || (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || '')))) {
+          saveOfflineNow();
+        } else {
+          if ($('sc-setup-said')) $('sc-setup-said').textContent = 'Loading sound recordings\u2026';
+          ensureSoundCheckAudio().then(saveOfflineNow);
+        }
       });
     }
     $('sc-speak').addEventListener('click', function () {
@@ -1321,9 +1480,19 @@
           lines.push('- Level ' + row.level + ': ' + row.info.name + ' \u2014 ' + statusLabel(row.status) + ' (' + row.right + '/' + row.given + ' right, ' + row.automatic + ' quick)');
         });
       }
+      var SC_DI_COPY_CUES = {
+        1: 'I do: Clap each syllable beat clearly. We do: Clap and drop one part together. You do: Student says the remaining part.',
+        2: 'I do: Emphasize the shared ending rime aloud. We do: Say the rhyming pair together. You do: Student names the matching rhyme.',
+        3: 'I do: Clip the first sound cleanly (no extra "uh"). We do: Say it together. You do: Student gives the first sound alone.',
+        4: 'I do: Stretch the word and spotlight the middle or ending sound. We do: Say it together. You do: Student names the sound alone.',
+        5: 'I do: Slide sounds together smoothly or tap one finger per sound. We do: Blend or tap together. You do: Student blends or taps solo.',
+        6: 'I do: Tap both consonants in the blend clearly. We do: Map every sound together. You do: Student maps all sounds solo.',
+        7: 'I do: Show which sound swaps out and in. We do: Make the swap together. You do: Student says the new word cleanly.',
+      };
       if (sum.teachNext && sum.teachNext.info) {
         var info = sum.teachNext.info;
         lines.push('Suggested next step: Level ' + info.level + ' \u2014 ' + info.name + '. Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.');
+        if (SC_DI_COPY_CUES[info.level]) lines.push('Direct Instruction (I do, we do, you do): ' + SC_DI_COPY_CUES[info.level]);
       } else {
         lines.push('Suggested next step: All checked levels were solid and quick.');
       }
@@ -1439,10 +1608,34 @@
         var strengths = (Array.isArray(sum.levelsChecked) ? sum.levelsChecked : [])
           .filter(function (r) { return r.status === 'solid' || r.status === 'automatic'; })
           .map(function (r) { return 'Level ' + r.level + ': ' + r.info.name + ' (' + statusLabel(r.status) + ')'; });
+        var SC_DOCX_DI_CUES = {
+          1: 'I do: Clap each syllable beat clearly. We do: Clap and drop one part together. You do: Student says the remaining part.',
+          2: 'I do: Emphasize the shared ending rime aloud. We do: Say the rhyming pair together. You do: Student names the matching rhyme.',
+          3: 'I do: Clip the first sound cleanly (no extra "uh"). We do: Say it together. You do: Student gives the first sound alone.',
+          4: 'I do: Stretch the word and spotlight the middle or ending sound. We do: Say it together. You do: Student names the sound alone.',
+          5: 'I do: Slide sounds together smoothly or tap one finger per sound. We do: Blend or tap together. You do: Student blends or taps solo.',
+          6: 'I do: Tap both consonants in the blend clearly. We do: Map every sound together. You do: Student maps all sounds solo.',
+          7: 'I do: Show which sound swaps out and in. We do: Make the swap together. You do: Student says the new word cleanly.',
+        };
+        var missedList = [];
+        if (Array.isArray(sum.history)) {
+          var seenDocxMissed = Object.create(null);
+          sum.history.forEach(function (it) {
+            if (!it || it.correct) return;
+            var clean = String(it.word || '').trim();
+            var low = clean.toLowerCase();
+            if (!clean || !/^[A-Za-z][A-Za-z'-]{1,23}$/.test(clean) || seenDocxMissed[low] || missedList.length >= 12) return;
+            seenDocxMissed[low] = true;
+            missedList.push(clean);
+          });
+        }
         var focusNotes = [];
         if (sum.teachNext && sum.teachNext.info) {
           var info = sum.teachNext.info;
           focusNotes.push('Suggested next step: Level ' + info.level + ' \u2014 ' + info.name + '. Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.');
+          if (SC_DOCX_DI_CUES[info.level]) {
+            focusNotes.push('Direct Instruction (I do, we do, you do): ' + SC_DOCX_DI_CUES[info.level]);
+          }
         } else {
           focusNotes.push('All checked sound levels were solid and quick. Continue with decoding, spelling, or reading practice.');
         }
@@ -1461,7 +1654,7 @@
           studentFocus: [{
             learner: who,
             strengths: strengths,
-            missedItems: [],
+            missedItems: missedList,
             supports: slowAudioUsed ? ['Slower audio (0.75x)'] : [],
             notes: focusNotes.join(' '),
           }],

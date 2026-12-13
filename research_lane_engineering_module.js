@@ -1687,7 +1687,7 @@ function _alloE2T(key, fallback, params) {
   function TextareaCard(props) {
     var val = String(props.value || "");
     var maxLen = props.max || 800;
-    return /* @__PURE__ */ React.createElement("div", { className: "rle-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", fontWeight: 700, color: "#1e293b", display: "block" } }, /* @__PURE__ */ React.createElement("span", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" } }, /* @__PURE__ */ React.createElement("span", null, props.label), /* @__PURE__ */ React.createElement("span", { "data-textarea-char-count": "true", style: { fontSize: "11px", fontWeight: 600, color: "#475569", fontVariantNumeric: "tabular-nums" } }, val.length, " / ", maxLen)), props.help && /* @__PURE__ */ React.createElement("span", { style: { display: "block", margin: "4px 0", fontSize: "11px", fontWeight: 400, color: "#475569", lineHeight: 1.5 } }, props.help), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "rle-card", "data-help-key": "research_lane_textarea", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", fontWeight: 700, color: "#1e293b", display: "block" } }, /* @__PURE__ */ React.createElement("span", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "8px" } }, /* @__PURE__ */ React.createElement("span", null, props.label), /* @__PURE__ */ React.createElement("span", { "data-textarea-char-count": "true", style: { fontSize: "11px", fontWeight: 600, color: "#475569", fontVariantNumeric: "tabular-nums" } }, val.length, " / ", maxLen)), props.help && /* @__PURE__ */ React.createElement("span", { style: { display: "block", margin: "4px 0", fontSize: "11px", fontWeight: 400, color: "#475569", lineHeight: 1.5 } }, props.help), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         className: "rle-input",
@@ -1936,7 +1936,7 @@ function _alloE2T(key, fallback, params) {
       } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F465} "), tr(t, "engineering.stakeholder_missing_readonly", "No stakeholder named yet \u2014 loop back to Define to name one."));
     }
     if (!editing && sp && sp.name) {
-      return /* @__PURE__ */ React.createElement("div", { className: "rle-badge-warn", style: {
+      return /* @__PURE__ */ React.createElement("div", { className: "rle-badge-warn", "data-help-key": "engineering_stakeholder_card", style: {
         padding: "8px 12px",
         borderRadius: "10px",
         background: "#fff7ed",
@@ -1990,7 +1990,7 @@ function _alloE2T(key, fallback, params) {
       ));
     }
     if (!editable) return null;
-    return /* @__PURE__ */ React.createElement("div", { className: "rle-badge-warn", style: {
+    return /* @__PURE__ */ React.createElement("div", { className: "rle-badge-warn", "data-help-key": "engineering_stakeholder_card", style: {
       padding: "14px",
       borderRadius: "14px",
       background: "#fff7ed",
@@ -2057,6 +2057,7 @@ function _alloE2T(key, fallback, params) {
       "select",
       {
         className: "rle-input",
+        "data-help-key": "engineering_stakeholder_access",
         value: draft.accessNote || "",
         onChange: function(e) {
           setDraft(Object.assign({}, draft, { accessNote: e.target.value }));
@@ -2082,6 +2083,7 @@ function _alloE2T(key, fallback, params) {
       "select",
       {
         className: "rle-input",
+        "data-help-key": "engineering_stakeholder_epistemic",
         value: draft.epistemicStatus || "",
         onChange: function(e) {
           setDraft(Object.assign({}, draft, { epistemicStatus: e.target.value }));
@@ -2108,6 +2110,7 @@ function _alloE2T(key, fallback, params) {
       "textarea",
       {
         className: "rle-input",
+        "data-help-key": "engineering_stakeholder_why",
         value: draft.whyThisStakeholderJustification || "",
         rows: 3,
         maxLength: 800,
@@ -2154,6 +2157,7 @@ function _alloE2T(key, fallback, params) {
       "button",
       {
         type: "button",
+        "data-help-key": "engineering_stakeholder_save",
         disabled: !canSave,
         onClick: save,
         style: {
@@ -2725,7 +2729,7 @@ function _alloE2T(key, fallback, params) {
         return x !== m;
       }) }));
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "rle-card", style: {
+    return /* @__PURE__ */ React.createElement("div", { className: "rle-card", "data-help-key": "engineering_candidate_card", style: {
       padding: "12px",
       borderRadius: "12px",
       background: "#fff",
@@ -2762,6 +2766,7 @@ function _alloE2T(key, fallback, params) {
       "textarea",
       {
         className: "rle-input",
+        "data-help-key": "engineering_candidate_sketch",
         value: draft.sketchText || "",
         rows: 3,
         maxLength: 800,
@@ -2834,6 +2839,7 @@ function _alloE2T(key, fallback, params) {
       "input",
       {
         className: "rle-input",
+        "data-help-key": "engineering_candidate_materials",
         type: "text",
         value: matInput,
         maxLength: 40,
@@ -2881,7 +2887,7 @@ function _alloE2T(key, fallback, params) {
         }
       },
       "+"
-    ))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#7c2d12" } }, tr(t, "engineering.candidate_satisfies", "Constraints this concept satisfies")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, constraints.map(function(c) {
+    ))), /* @__PURE__ */ React.createElement("div", { "data-help-key": "engineering_candidate_satisfies" }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: "#7c2d12" } }, tr(t, "engineering.candidate_satisfies", "Constraints this concept satisfies")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, constraints.map(function(c) {
       var on = (draft.constraintsSatisfied || []).indexOf(c.id) !== -1;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -2907,7 +2913,7 @@ function _alloE2T(key, fallback, params) {
         on && /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2713 "),
         c.criterion
       );
-    }))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: puntsValid ? "#7c2d12" : "#b91c1c" } }, tr(t, "engineering.candidate_punts", "Constraints this concept PUNTS"), " ", tr(t, "engineering.ui.1_what_does_it_give_up", "* (\u22651 \u2014 what does it give up?)")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, constraints.map(function(c) {
+    }))), /* @__PURE__ */ React.createElement("div", { "data-help-key": "engineering_candidate_punts" }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "11px", fontWeight: 700, color: puntsValid ? "#7c2d12" : "#b91c1c" } }, tr(t, "engineering.candidate_punts", "Constraints this concept PUNTS"), " ", tr(t, "engineering.ui.1_what_does_it_give_up", "* (\u22651 \u2014 what does it give up?)")), /* @__PURE__ */ React.createElement("div", { style: { marginTop: "4px", display: "flex", flexWrap: "wrap", gap: "4px" } }, constraints.map(function(c) {
       var on = (draft.constraintsPunted || []).indexOf(c.id) !== -1;
       return /* @__PURE__ */ React.createElement(
         "button",
@@ -2937,6 +2943,7 @@ function _alloE2T(key, fallback, params) {
       "textarea",
       {
         className: "rle-input",
+        "data-help-key": "engineering_candidate_assumption",
         value: draft.riskiestAssumption || "",
         rows: 2,
         maxLength: 400,
@@ -2981,6 +2988,7 @@ function _alloE2T(key, fallback, params) {
       "button",
       {
         type: "button",
+        "data-help-key": "engineering_candidate_save",
         disabled: !canSave,
         onClick: function() {
           if (!canSave) return;

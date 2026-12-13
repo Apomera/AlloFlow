@@ -3,6 +3,7 @@ import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import FIXTURE from './roadready_cn31_sources.json';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 // Round 31, lane content (cn31). Five plain-language guides and the license dates:
 //  1. each guide renders, in the light, dark and high-contrast themes, with no text under WCAG AA;
@@ -70,13 +71,16 @@ afterEach(async () => {
 // Host palette per theme is read from app_styles_source.jsx, the tool's inks from the tool's own CSS.
 function themeVars(theme) {
   const hostSel = { light: ':root, .theme-default {', dark: '.theme-dark {', contrast: '.theme-contrast {' }[theme];
-  const anchor = HOST_CSS.indexOf('--allo-stem-canvas', HOST_CSS.indexOf(hostSel, HOST_CSS.indexOf('--allo-stem-canvas') - 400));
-  const block = HOST_CSS.slice(HOST_CSS.lastIndexOf('{', anchor), HOST_CSS.indexOf('}', anchor));
+  const firstCanvas = indexOfOrThrow(HOST_CSS, '--allo-stem-canvas', { file: 'app_styles_source.jsx', label: '--allo-stem-canvas' });
+  const selAt = indexOfOrThrow(HOST_CSS, hostSel, { from: Math.max(0, firstCanvas - 400), file: 'app_styles_source.jsx', label: hostSel });
+  const anchor = indexOfOrThrow(HOST_CSS, '--allo-stem-canvas', { from: selAt, file: 'app_styles_source.jsx', label: theme + ' --allo-stem-canvas' });
+  const openBrace = HOST_CSS.lastIndexOf('{', anchor);
+  if (openBrace === -1) throw new Error('Opening brace not found for ' + theme);
+  const block = HOST_CSS.slice(openBrace, indexOfOrThrow(HOST_CSS, '}', { from: anchor, file: 'app_styles_source.jsx', label: theme + ' block end' }));
   const vars = {};
   for (const m of block.matchAll(/(--allo-stem-[a-z-]+):\s*(#[0-9a-fA-F]{3,8})/g)) vars[m[1]] = m[2];
   const toolSel = { light: ':root, .theme-default{', dark: '.theme-dark{', contrast: '.theme-contrast{' }[theme];
-  const at = SRC.indexOf(toolSel + '--rr-cyan');
-  const toolBlock = SRC.slice(at, SRC.indexOf('}', at));
+  const toolBlock = sliceBetween(SRC, toolSel + '--rr-cyan', '}', { file: TOOL, label: theme + ' tool vars' });
   for (const m of toolBlock.matchAll(/(--rr-[a-z-]+):(#[0-9a-fA-F]{3,8})/g)) vars[m[1]] = m[2];
   return vars;
 }
@@ -92,7 +96,7 @@ function resolveColor(value, vars) {
   if (rgb) return [+rgb[1], +rgb[2], +rgb[3]];
   return 'unknown:' + value;
 }
-const styleMap = (el) => { const out = {}; for (const part of (el.getAttribute('style') || '').split(';')) { const i = part.indexOf(':'); if (i > 0) out[part.slice(0, i).trim().toLowerCase()] = part.slice(i + 1).trim(); } return out; };
+const styleMap = (el) => { const out = {}; for (const part of (el.getAttribute('style') || '').split(';')) { const i = part.indexOf(':'); if (i !== -1 && i > 0) out[part.slice(0, i).trim().toLowerCase()] = part.slice(i + 1).trim(); } return out; };
 const lum = (c) => { const a = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2]; };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 function contrastFailures(html, theme, scopeSel) {

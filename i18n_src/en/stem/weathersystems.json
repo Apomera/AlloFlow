@@ -206,6 +206,15 @@
     "narrate_arrival_colder": "{value1}: {value2}° colder in an hour, wind {value3} → {value4}.",
     "narrate_arrival_warmer": "{value1}: {value2}° warmer in an hour, wind {value3} → {value4}.",
     "subject_badge": "Earth Science · Meteorology",
-    "quick_scenarios_group": "Starter weather scenarios"
+    "quick_scenarios_group": "Starter weather scenarios",
+    "parcel_lift_head": "The parcel rose {value1} km above {value2} and cooled from {value3}°C to {value4}°C.",
+    "parcel_lift_at_ground": "It was already at its dew point at the ground, so the whole climb is saturated.",
+    "parcel_lift_reached": "It reached its dew point at {value5} km, the estimated cloud base. Above that height the parcel is saturated.",
+    "parcel_lift_not_reached": "It did not reach its dew point in the lowest {value1} km, so it stayed unsaturated in this view.",
+    "parcel_lift_saturated": "saturated",
+    "parcel_lift_gap": "gap {value1}°C",
+    "parcel_lift_again": "Lift the parcel again",
+    "parcel_lift_button": "Lift the parcel",
+    "parcel_lift_hint": "Watch the gap between the parcel and its dew point close as it rises and cools."
   }
 }

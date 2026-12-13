@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 // Owner decision 2026-11-04: when student AI is off (window.__alloStudentAiDisabled),
 // learners get no cloud voice (Gemini TTS, AIProvider/Edge/OpenAI speech, Google
@@ -170,9 +171,7 @@ describe('student AI off: an on-device voice already on this device may read', (
 
 describe('student AI off: device voice is never switched off for learners', () => {
   const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const start = anti.indexOf('    const _browserFallbackAllowed = () => {');
-  const end = anti.indexOf('    let _attemptCleanup = null;', start);
-  const body = start >= 0 && end > start ? anti.slice(start, end) : '';
+  const body = sliceBetween(anti, '    const _browserFallbackAllowed = () => {', '    let _attemptCleanup = null;', { file: 'AlloFlowANTI.txt', label: '_browserFallbackAllowed' });
   const allowed = new Function('localStorage', 'window', body + '\nreturn _browserFallbackAllowed;');
   const store = cfg => ({ getItem: () => JSON.stringify(cfg) });
   it('host shared player overrides an unticked fallback box for a student-off learner', () => {
@@ -183,18 +182,16 @@ describe('student AI off: device voice is never switched off for learners', () =
   });
   it('phase K read-aloud helpers apply the same override', () => {
     const src = readFileSync('phase_k_helpers_module.js', 'utf8');
-    const s = src.indexOf('const _pkReadTtsConfig = () => {');
-    const e = src.indexOf('const _pkBrowserLanguageTag', s);
-    const read = new Function('localStorage', 'window', src.slice(s, e) + '\nreturn _pkReadTtsConfig;');
+    const read = new Function('localStorage', 'window', sliceBetween(src, 'const _pkReadTtsConfig = () => {', 'const _pkBrowserLanguageTag', { file: 'phase_k_helpers_module.js', label: '_pkReadTtsConfig' }) + '\nreturn _pkReadTtsConfig;');
     expect(read(store({ browserTtsFallback: false }), {})().browserFallback).toBe(false);
     expect(read(store({ browserTtsFallback: false }), { __alloStudentAiDisabled: true })().browserFallback).toBe(true);
   });
   it('STEM ctx.callTTS falls back to the device voice instead of silence for a student-off learner', () => {
     const stem = readFileSync('stem_lab/stem_lab_module.js', 'utf8');
     // Sliced from the mute helper (_stemGlobalMuted) through the device-voice function, which uses it.
-    const s = stem.indexOf('      function _stemGlobalMuted() {');
-    const d = stem.indexOf('      function _stemStudentDeviceVoice(text, rate) {', s);
-    const fnSrc = stem.slice(s, stem.indexOf('\n      }\n', d) + 8);
+    const s = indexOfOrThrow(stem, '      function _stemGlobalMuted() {', { file: 'stem_lab/stem_lab_module.js', label: '_stemGlobalMuted' });
+    const d = indexOfOrThrow(stem, '      function _stemStudentDeviceVoice(text, rate) {', { from: s, file: 'stem_lab/stem_lab_module.js', label: '_stemStudentDeviceVoice' });
+    const fnSrc = stem.slice(s, indexOfOrThrow(stem, '\n      }\n', { from: d, file: 'stem_lab/stem_lab_module.js', label: '_stemStudentDeviceVoice end' }) + 8);
     const spoken = [];
     const win = { speechSynthesis: { cancel() {}, speak(u) { spoken.push(u); } } };
     const ref = { current: { gen: 0, audios: [], ctls: [], utters: [], tool: null } };
@@ -211,8 +208,7 @@ describe('student AI off: device voice is never switched off for learners', () =
     expect(stem).toContain("if (url) _stemPlayTTSUrl(url);\n                else _stemStudentDeviceVoice(text, speed);");
   });
   it('host AI usability answers the tts kind as cloud-voice availability', () => {
-    const s = anti.indexOf('function _alloAiUsable(kind, fn) {');
-    const fnSrc = anti.slice(s, anti.indexOf('\n}\n', s) + 2);
+    const fnSrc = sliceBetween(anti, 'function _alloAiUsable(kind, fn) {', '\n}\n', { file: 'AlloFlowANTI.txt', label: '_alloAiUsable', includeEnd: true });
     const make = (win, cap) => new Function('window', 'resolveAiCapability', '_alloResolveGeminiAudioCapability', '_alloHasAnyStudentEntry', '_alloStudentAiCapabilities', '_readAlloAiUserConfig',
       fnSrc + '\nreturn _alloAiUsable;')(win, () => cap, () => ({ available: false }), () => false, () => ({}), () => null);
     expect(make({ __alloStudentAiDisabled: true }, { text: true, tts: 'full' })('tts')).toBe(false);

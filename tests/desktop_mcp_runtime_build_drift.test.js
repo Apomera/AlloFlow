@@ -15,13 +15,14 @@ function startDisposableServer(root) {
   mkdirSync(serverDir, { recursive: true });
   for (const name of [
     'alloflow-remediation-mcp-stdio.cjs',
+    'agent_core_stdio_security.cjs',
     'remediation_headless_driver.cjs',
     'remediation_chromium_pdf.cjs',
     'remediation_pdf_core.cjs',
     'offline_export_shims.cjs',
     'remediation_node_exporters.cjs',
     'zip_writer.cjs',
-    'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_ace_worker.cjs',
+    'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_ace_worker.cjs',
     'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs',
     'connector_version.cjs',
   ]) copyFileSync(join(MCP_DIR, name), join(serverDir, name));

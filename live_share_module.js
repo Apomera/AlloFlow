@@ -375,6 +375,158 @@ function getLiveShareRtcConfig(customTurnJson = '') {
     iceServers: [...base.iceServers, ...extraServers]
   } : base;
 }
+
+// ── District relay fallback (TURN), off by default ──────────────────────────
+// Some school networks block the direct connection Live Share uses. A district's own relay worker can then hand
+// out short-lived TURN credentials, only for a class that is open on it, so the encrypted data can travel through
+// the district's relay over ordinary secure web traffic. Teachers set nothing: it rides on the relay link IT already
+// gave them. AlloFlow's shared test relay is never asked, and nothing here reaches a server AlloFlow runs.
+const _LS_DISTRICT_ICE_OFF = Object.freeze({
+  servers: [],
+  final: true
+});
+function _lsDistrictIceUrl(matchmakerUrl) {
+  const clean = sanitizeLiveShareMatchmakerUrl(matchmakerUrl);
+  if (!clean) return '';
+  try {
+    const u = new URL(clean);
+    const shared = [LIVE_SHARE_DEFAULT_MATCHMAKER_URL, LIVE_SHARE_LEGACY_DEFAULT_MATCHMAKER_URL].some(d => {
+      try {
+        return new URL(d).hostname === u.hostname.replace(/\.+$/, '');
+      } catch (_) {
+        return true;
+      }
+    });
+    if (shared || u.protocol !== 'wss:') return '';
+    u.protocol = 'https:';
+    u.pathname = u.pathname.replace(/\/ws$/, '') + '/ice';
+    u.search = '';
+    u.hash = '';
+    return u.toString();
+  } catch (_) {
+    return '';
+  }
+}
+function _lsValidTurnUrl(value) {
+  if (typeof value !== 'string' || value.length > 256) return false;
+  const match = /^turns?:(?:[a-z0-9.-]+|\[[0-9a-f:]+\])(?::(\d{1,5}))?(?:\?transport=(?:tcp|udp))?$/i.exec(value);
+  if (!match || match[1] && (+match[1] < 1 || +match[1] === 53 || +match[1] > 65535)) return false;
+  return !(/^turns:/i.test(value) && /transport=udp$/i.test(value));
+}
+function _lsCleanIceServers(list) {
+  const out = [];
+  for (const entry of Array.isArray(list) ? list : list && typeof list === 'object' ? [list] : []) {
+    if (!entry || typeof entry !== 'object' || out.length >= 4) continue;
+    const urls = (Array.isArray(entry.urls) ? entry.urls : [entry.urls]).filter(_lsValidTurnUrl).slice(0, 8);
+    if (!urls.length || typeof entry.username !== 'string' || !entry.username || entry.username.length > 512 || typeof entry.credential !== 'string' || !entry.credential || entry.credential.length > 512) continue;
+    out.push({
+      urls,
+      username: entry.username,
+      credential: entry.credential
+    });
+  }
+  return out;
+}
+// Resolves { servers, final }. final false means "try again later" (the class was not open yet, or the
+// network failed); final true with no servers means the district has not turned the fallback on.
+async function _lsFetchDistrictIce(matchmakerUrl, relayRoom, relayToken, fetchImpl, timeoutMs = 3000) {
+  const url = _lsDistrictIceUrl(matchmakerUrl);
+  if (!url || !relayRoom || !relayToken || typeof fetchImpl !== 'function' || typeof AbortController !== 'function') return _LS_DISTRICT_ICE_OFF;
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => {
+    try {
+      controller.abort();
+    } catch (_) {}
+  }, timeoutMs) : null;
+  try {
+    const resp = await fetchImpl(url, {
+      method: 'POST',
+      cache: 'no-store',
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
+      credentials: 'omit',
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        room: relayRoom,
+        secret: relayToken
+      }),
+      ...(controller ? {
+        signal: controller.signal
+      } : {})
+    });
+    if (resp && resp.status === 404) return _LS_DISTRICT_ICE_OFF; // An older relay without the fallback.
+    if (!resp?.ok || resp.redirected || !resp.body?.getReader) return {
+      servers: [],
+      final: false
+    };
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let size = 0,
+      text = '';
+    for (;;) {
+      const {
+        done,
+        value
+      } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 16384) {
+        controller.abort();
+        return {
+          servers: [],
+          final: false
+        };
+      }
+      text += decoder.decode(value, {
+        stream: true
+      });
+    }
+    const body = JSON.parse(text + decoder.decode());
+    if (body.turn === false) return _LS_DISTRICT_ICE_OFF;
+    if (body.turn !== true || !Number.isInteger(body.ttl) || body.ttl <= 0 || body.ttl > 21600) return {
+      servers: [],
+      final: false
+    };
+    const servers = _lsCleanIceServers(body.iceServers);
+    return {
+      servers,
+      final: servers.length > 0,
+      renewAt: Date.now() + Math.max(0, body.ttl - 60) * 1000
+    };
+  } catch (_) {
+    return {
+      servers: [],
+      final: false
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+// Waits briefly for the district's relay servers and adds them after the usual ones, so a direct link is still
+// tried first and the relay is used only when it is needed.
+async function _lsWithDistrictIce(rtcConfig, icePromise, waitMs = 3000) {
+  if (!icePromise) return rtcConfig;
+  let got = null;
+  let waitTimer = null;
+  try {
+    got = await Promise.race([icePromise, new Promise(resolve => {
+      waitTimer = setTimeout(() => resolve(null), waitMs);
+    })]);
+  } catch (_) {
+    got = null;
+  } finally {
+    if (waitTimer) clearTimeout(waitTimer);
+  }
+  const extra = got && Array.isArray(got.servers) ? got.servers : [];
+  if (!extra.length) return rtcConfig;
+  const base = rtcConfig && Array.isArray(rtcConfig.iceServers) ? rtcConfig.iceServers : [];
+  return {
+    ...(rtcConfig || {}),
+    iceServers: [...base, ...extra]
+  };
+}
 function _lsIsUnreachableStudentHost(urlObj) {
   if (!urlObj) return true;
   const proto = String(urlObj.protocol || '').toLowerCase();
@@ -2277,6 +2429,9 @@ function createLiveShareTeacherHub(options = {}) {
   const teacherAuthPromise = _lsCreateTeacherAuthKeypair(initialTeacherAuthJwk);
   let relayToken = '';
   let relayRoom = '';
+  let districtIcePromise = null,
+    districtTurn = false,
+    renewIceAt = 0;
   let teacherPublicKey = '';
   let teacherAuthJwk = null;
   let signalSendChain = Promise.resolve();
@@ -2786,6 +2941,24 @@ function createLiveShareTeacherHub(options = {}) {
       });
     }
   };
+
+  // Asked once the class is open on the relay. A temporary failure is asked again for the next student.
+  const districtIce = () => {
+    if (!districtTurn) return null;
+    if (renewIceAt && Date.now() >= renewIceAt) districtIcePromise = null;
+    if (!districtIcePromise && relayRoom && relayToken) {
+      renewIceAt = 0;
+      const pending = _lsFetchDistrictIce(matchmakerUrl, relayRoom, relayToken, fetchImpl).then(r => {
+        if (districtIcePromise === pending) {
+          renewIceAt = r.renewAt || 0;
+          if (!r.final) districtIcePromise = null;
+        }
+        return r;
+      });
+      districtIcePromise = pending;
+    }
+    return districtIcePromise;
+  };
   const attachPeer = async peerId => {
     if (!RTCPeerConnectionImpl) {
       lastError = tx('live_share.hub_rtc', 'WebRTC is not available in this browser.');
@@ -2810,7 +2983,16 @@ function createLiveShareTeacherHub(options = {}) {
       } catch (_) {}
       peers.delete(peerId);
     }
-    const pc = new RTCPeerConnectionImpl(rtcConfig);
+    const activeSocket = ws;
+    const pcConfig = districtTurn ? await _lsWithDistrictIce(rtcConfig, districtIce()) : rtcConfig;
+    if (ended || activeSocket !== ws || roomLocked) return;
+    let pc;
+    try {
+      pc = new RTCPeerConnectionImpl(pcConfig);
+    } catch (error) {
+      if (pcConfig === rtcConfig) throw error;
+      pc = new RTCPeerConnectionImpl(rtcConfig);
+    }
     const dc = pc.createDataChannel('alloflow-live-share', {
       ordered: true
     });
@@ -3190,6 +3372,9 @@ function createLiveShareTeacherHub(options = {}) {
         }
         if (!msg || typeof msg !== 'object') return;
         if (msg.type === 'welcome' && msg.role === 'teacher') {
+          districtTurn = msg.districtTurn === true && !!_lsDistrictIceUrl(cleanMm);
+          districtIcePromise = null;
+          renewIceAt = 0;
           hostToken = msg.hostToken || hostToken;
           expiresAt = msg.expiresAt || 0;
           status = 'live';
@@ -4445,6 +4630,7 @@ function createLiveShareStudentClient(options = {}) {
       }, ms);
     };
     armConnectTimer(connectTimeoutMs, false);
+    let districtIcePromise = null;
     const localPc = new RTCPeerConnectionImpl(rtcConfig);
     pc = localPc;
     attemptLink = localPc;
@@ -4547,6 +4733,9 @@ function createLiveShareStudentClient(options = {}) {
           }
           if (!msg || typeof msg !== 'object') return;
           if (msg.type === 'welcome' && msg.role === 'student') {
+            if (msg.districtTurn === true && _lsDistrictIceUrl(cleanMm) && !districtIcePromise) {
+              districtIcePromise = Promise.all([relayRoomPromise, relayTokenPromise]).then(([room, token]) => _lsFetchDistrictIce(cleanMm, room, token, fetchImpl)).catch(() => _LS_DISTRICT_ICE_OFF);
+            }
             return;
           }
           if (msg.type === 'sealed') {
@@ -4562,6 +4751,13 @@ function createLiveShareStudentClient(options = {}) {
                 type: 'offer',
                 sdp: msg.sdp
               });
+              const withRelay = districtIcePromise ? await _lsWithDistrictIce(rtcConfig, districtIcePromise) : rtcConfig;
+              if (localPc !== pc || localWs !== ws || manuallyEnded) return;
+              if (withRelay !== rtcConfig && typeof localPc.setConfiguration === 'function') {
+                try {
+                  localPc.setConfiguration(withRelay);
+                } catch (_) {}
+              }
               const answer = await localPc.createAnswer();
               await localPc.setLocalDescription(answer);
               sendSignal({
@@ -4972,6 +5168,7 @@ function LiveSharePanel(props) {
     t = () => ''
   } = props || {};
   const tx = _lsTranslate(t);
+  const tr = tx;
   const [matchmakerInput, setMatchmakerInput] = React.useState(() => getStoredLiveShareMatchmakerUrl());
   const [pendingRelaySetup, setPendingRelaySetup] = React.useState(() => {
     const parsed = parseLiveShareRelaySetupParam();
@@ -5166,7 +5363,7 @@ function LiveSharePanel(props) {
     setPendingRelaySetup(null);
     lastCheckedRelayRef.current = '';
     triggerRelayBlurCheck(nextUrl);
-    addToast(tx('live_share.relay_setup_saved', 'Live Class Share relay set to {host}.', {
+    addToast(tr('live_share.relay_setup_saved', 'Live Class Share relay set to {host}.', {
       host
     }), 'success');
   };
@@ -5226,15 +5423,15 @@ function LiveSharePanel(props) {
     } catch (_) {}
     const defaultMmDisabled = isDefaultMatchmakerDisabled();
     if (defaultMmDisabled && (!cleanMm || isCommunityDefaultMatchmakerUrl(cleanMm))) {
-      addToast(tx('live_share.default_mm_disabled_toast', 'District policy disables the default community matchmaker. Enter your district\'s self-hosted Matchmaker URL (wss://...) first.'), 'warning');
+      addToast(tr('live_share.default_mm_disabled_toast', 'District policy disables the default community matchmaker. Enter your district\'s self-hosted Matchmaker URL (wss://...) first.'), 'warning');
       return;
     }
     if (!cleanMm && String(matchmakerInput || '').trim()) {
-      addToast(tx('live_share.bad_relay_link', 'That relay link does not look right. It should look like wss://signal.yourdistrict.org/ws. Nothing was started.'), 'error');
+      addToast(tr('live_share.bad_relay_link', 'That relay link does not look right. It should look like wss://signal.yourdistrict.org/ws. Nothing was started.'), 'error');
       return;
     }
     if (!cleanMm) {
-      addToast(tx('live_share.need_worker', 'Enter a Live Share Matchmaker WebSocket URL (wss://...) first — or self-host services/live-share-matchmaker.'), 'warning');
+      addToast(tr('live_share.need_worker', 'Enter a Live Share Matchmaker WebSocket URL (wss://...) first — or self-host services/live-share-matchmaker.'), 'warning');
       return;
     }
     const hub = createHub({
@@ -5246,9 +5443,9 @@ function LiveSharePanel(props) {
       getStudentSafeResources,
       onSafetyFlag,
       onStateChange: snap => setHubState(snap),
-      onResponse: entry => addToast(entry.safetyFlag ? tx('live_share.safety_held', '⚠️ Safety review needed: a response from {name} was held privately.', {
+      onResponse: entry => addToast(entry.safetyFlag ? tr('live_share.safety_held', '⚠️ Safety review needed: a response from {name} was held privately.', {
         name: entry.codename
-      }) : tx('live_share.response_received', '{name} submitted a response', {
+      }) : tr('live_share.response_received', '{name} submitted a response', {
         name: entry.codename
       }), entry.safetyFlag ? 'warning' : 'info')
     });
@@ -5283,9 +5480,9 @@ function LiveSharePanel(props) {
       getStudentSafeResources,
       onSafetyFlag,
       onStateChange: snap => setHubState(snap),
-      onResponse: entry => addToast(entry.safetyFlag ? tx('live_share.safety_held', '⚠️ Safety review needed: a response from {name} was held privately.', {
+      onResponse: entry => addToast(entry.safetyFlag ? tr('live_share.safety_held', '⚠️ Safety review needed: a response from {name} was held privately.', {
         name: entry.codename
-      }) : tx('live_share.response_received', '{name} submitted a response', {
+      }) : tr('live_share.response_received', '{name} submitted a response', {
         name: entry.codename
       }), entry.safetyFlag ? 'warning' : 'info')
     });
@@ -5295,7 +5492,7 @@ function LiveSharePanel(props) {
     setHidePulseNames(Boolean(savedRoom.allowFirstNames));
     setHubState(hub.getSnapshot());
     await hub.start();
-    addToast(tx('live_share.resumed_ram_notice', 'Reconnected room code. Earlier responses from before reload are not stored on the server — re-push lesson items if needed.'), 'info');
+    addToast(tr('live_share.resumed_ram_notice', 'Reconnected room code. Earlier responses from before reload are not stored on the server — re-push lesson items if needed.'), 'info');
   };
   const handleLaunchPulse = preset => {
     if (!hubRef.current || typeof hubRef.current.sendPulsePrompt !== 'function') return;
@@ -5342,7 +5539,7 @@ function LiveSharePanel(props) {
       open: true
     });
     if (res && res.blocked) {
-      addToast(tx('live_share.blocked_teacher_resource', 'Teacher-only guides and private student submissions cannot be broadcast to students.'), 'warning');
+      addToast(tr('live_share.blocked_teacher_resource', 'Teacher-only guides and private student submissions cannot be broadcast to students.'), 'warning');
       setPushStatus(tx('live_share.private_blocked', 'Blocked teacher-only or private submission item from student broadcast.'));
       return;
     }
@@ -5442,7 +5639,7 @@ function LiveSharePanel(props) {
   const handleClearData = () => {
     if (!hubRef.current) return;
     hubRef.current.clearClassData();
-    addToast(tx('live_share.cleared', 'Class responses cleared from this browser.'), 'success');
+    addToast(tr('live_share.cleared', 'Class responses cleared from this browser.'), 'success');
   };
   const _downloadBlob = (content, mime, filename) => {
     try {
@@ -5612,7 +5809,10 @@ function LiveSharePanel(props) {
     if (isLive && minimized && newlyRaised.length > 0) {
       const names = newlyRaised.map(p => p.codename).slice(0, 3).join(', ');
       const suffix = newlyRaised.length > 3 ? ` +${newlyRaised.length - 3}` : '';
-      addToast(`✋ ${names}${suffix} ${tx('live_share.hand_raised_toast', 'raised a hand')}`, 'info');
+      addToast(tr('live_share.hand_raised_banner', '✋ {names}{suffix} raised a hand', {
+        names,
+        suffix
+      }), 'info');
       if (handAlertSound) _lsPlayHandChime();
     }
   }, [isLive, minimized, handAlertSound, hubState?.peers]);
@@ -5636,6 +5836,7 @@ function LiveSharePanel(props) {
       }, /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-live-share-dock-uncollapse": true,
+        "data-help-key": "live_share_dock",
         "aria-expanded": "false",
         onClick: () => setDockCollapsed(false),
         title: tx('live_share.expand_dock_title', 'Expand Live Class Share controls'),
@@ -5665,6 +5866,7 @@ function LiveSharePanel(props) {
     }
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("style", null, LIVE_SHARE_THEME_CSS), /*#__PURE__*/React.createElement("div", {
       "data-live-share-dock": true,
+      "data-help-key": "live_share_dock",
       role: "region",
       "aria-label": tx('live_share.dock_aria', 'Live Class Share active controls'),
       className: "allo-live-share-dialog fixed bottom-20 right-4 z-[10040] flex flex-wrap items-center gap-2 rounded-2xl border-2 border-emerald-500 bg-white px-3.5 py-2.5 shadow-2xl no-print"
@@ -5694,11 +5896,13 @@ function LiveSharePanel(props) {
     }, "\u23F1 ", hubState.activeTimer.endsAt <= timerNow ? tx('live_share.times_up', "Time's up") : _lsFormatCountdown(hubState.activeTimer.endsAt, timerNow)), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-live-share-dock-copy": true,
+      "data-help-key": "live_share_copy_link",
       onClick: copyJoinUrl,
       className: "allo-live-share-soft-btn min-h-9 rounded-xl border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-50"
     }, copied ? tx('live_share.copied_short', '✓ Copied') : tx('live_share.copy_link_short', 'Copy link')), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-live-share-dock-qr": true,
+      "data-help-key": "live_share_project_qr",
       onClick: () => {
         projectorFromDockRef.current = true;
         setMinimized(false);
@@ -5709,6 +5913,7 @@ function LiveSharePanel(props) {
     }, tx('live_share.dock_qr_short', 'QR')), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-live-share-dock-attention": true,
+      "data-help-key": "live_share_attention_pause",
       disabled: verifiedCount === 0,
       "aria-pressed": Boolean(hubState.attentionPaused),
       onClick: () => hubRef.current && hubRef.current.setAttentionPause && hubRef.current.setAttentionPause(!hubState.attentionPaused),
@@ -5716,6 +5921,7 @@ function LiveSharePanel(props) {
     }, hubState.attentionPaused ? tx('live_share.resume_screens_short', '▶ Resume') : tx('live_share.pause_screens_short', '⏸ Eyes up')), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-live-share-dock-follow": true,
+      "data-help-key": "live_share_follow_teacher",
       "aria-pressed": Boolean(hubState.followTeacher),
       onClick: () => hubRef.current && hubRef.current.setFollowTeacher && hubRef.current.setFollowTeacher(!hubState.followTeacher, targetAlreadySent ? targetResource?.id : ''),
       title: tx('live_share.follow_teacher_title', 'Lock students to the page you push or focus'),
@@ -5723,6 +5929,7 @@ function LiveSharePanel(props) {
     }, hubState.followTeacher ? tx('live_share.following_short', '📌 Following') : tx('live_share.follow_short', '🧭 Follow')), targetAlreadySent && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-live-share-dock-focus": true,
+      "data-help-key": "live_share_push_resource",
       disabled: verifiedCount === 0,
       onClick: handleFocusTarget,
       title: tx('live_share.dock_focus_title', 'Switch all students back to this already-sent page (instant, zero re-send)'),
@@ -5730,6 +5937,7 @@ function LiveSharePanel(props) {
     }, "\uD83C\uDFAF ", tx('live_share.bring_here_short', 'Focus here')), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-live-share-dock-push": true,
+      "data-help-key": "live_share_push_resource",
       "data-live-share-follow-nudge": targetNeedsPushForFollow ? 'true' : undefined,
       disabled: !targetResource || verifiedCount === 0,
       onClick: handlePushTarget,
@@ -5764,6 +5972,7 @@ function LiveSharePanel(props) {
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-live-share-projector-close": true,
+      "data-help-key": "live_share_project_qr",
       onClick: closeProjector,
       className: "absolute right-5 top-5 min-h-11 rounded-xl border border-white/30 bg-white/10 px-4 py-2 text-sm font-bold text-white hover:bg-white/20"
     }, tx('live_share.projector_close', 'Close projector view (Esc)')), /*#__PURE__*/React.createElement("div", {
@@ -5797,6 +6006,7 @@ function LiveSharePanel(props) {
     }, /*#__PURE__*/React.createElement("span", null, "\uD83D\uDD12 ", tx('live_share.projector_locked_warn', 'Room is locked — unlock so new students can scan')), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-live-share-projector-unlock": true,
+      "data-help-key": "live_share_lock_room",
       onClick: () => hubRef.current && hubRef.current.setRoomLocked && hubRef.current.setRoomLocked(false),
       className: "min-h-8 rounded-lg bg-amber-700 px-3 py-1 font-bold text-white hover:bg-amber-800"
     }, tx('live_share.unlock_now', 'Unlock room'))))));
@@ -5806,6 +6016,7 @@ function LiveSharePanel(props) {
     "aria-modal": "true",
     "aria-labelledby": "live-share-title",
     "data-live-share-panel": true,
+    "data-help-key": "live_share_panel",
     className: "fixed inset-0 z-[10050] flex items-center justify-center bg-black/70 p-4 no-print"
   }, /*#__PURE__*/React.createElement("div", {
     className: "allo-docsuite allo-live-share-dialog relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl space-y-4"
@@ -5814,6 +6025,7 @@ function LiveSharePanel(props) {
   }, isLive && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-minimize": true,
+    "data-help-key": "live_share_minimize",
     onClick: () => setMinimized(true),
     className: "allo-live-share-soft-btn min-h-10 rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100"
   }, tx('live_share.minimize_keep_live', 'Minimize & keep live')), /*#__PURE__*/React.createElement("button", {
@@ -5845,6 +6057,7 @@ function LiveSharePanel(props) {
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-resume-room": true,
+    "data-help-key": "live_share_resume_room",
     onClick: handleResumeSavedRoom,
     className: "min-h-9 rounded-lg bg-emerald-700 px-3 py-1 font-bold text-white hover:bg-emerald-800"
   }, tx('live_share.resume_action', 'Resume'), " ", /*#__PURE__*/React.createElement("bdi", {
@@ -5893,6 +6106,7 @@ function LiveSharePanel(props) {
     dir: "ltr",
     type: "url",
     "data-live-share-matchmaker-input": true,
+    "data-help-key": "live_share_relay_url",
     value: matchmakerInput,
     onChange: e => {
       const nextVal = e.target.value;
@@ -5905,7 +6119,7 @@ function LiveSharePanel(props) {
       }
     },
     onBlur: () => triggerRelayBlurCheck(matchmakerInput),
-    placeholder: "wss://signal.yourdistrict.org/ws",
+    placeholder: tr('live_share.relay_url_placeholder', 'wss://signal.yourdistrict.org/ws'),
     "aria-invalid": Boolean(String(matchmakerInput || '').trim() && !sanitizeLiveShareMatchmakerUrl(matchmakerInput)),
     className: "allo-live-share-input mt-1 w-full min-h-11 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
   })), String(matchmakerInput || '').trim() && !sanitizeLiveShareMatchmakerUrl(matchmakerInput) && /*#__PURE__*/React.createElement("p", {
@@ -5932,13 +6146,14 @@ function LiveSharePanel(props) {
   }, /*#__PURE__*/React.createElement("span", null, tx('live_share.copy_relay_link_hint', 'District IT: share a 1-click setup link so teachers can switch to this relay without typing the URL.')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-copy-relay-link": true,
+    "data-help-key": "live_share_relay_url",
     onClick: async () => {
       const setupUrl = buildLiveShareRelaySetupUrl({
         matchmakerUrl: matchmakerInput
       });
       if (setupUrl && (await _lsCopyText(setupUrl))) {
         setRelayLinkCopied(true);
-        addToast(tx('live_share.relay_link_copied_toast', 'Copied 1-click teacher relay setup link.'), 'success');
+        addToast(tr('live_share.relay_link_copied_toast', 'Copied 1-click teacher relay setup link.'), 'success');
         setTimeout(() => setRelayLinkCopied(false), 2000);
       }
     },
@@ -5946,6 +6161,7 @@ function LiveSharePanel(props) {
   }, relayLinkCopied ? tx('live_share.relay_link_copied', '✓ Setup link copied') : tx('live_share.copy_relay_link', 'Copy teacher setup link'))), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 gap-2 sm:grid-cols-2"
   }, /*#__PURE__*/React.createElement("label", {
+    "data-help-key": "live_share_privacy_options",
     className: "allo-live-share-card flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
@@ -5954,12 +6170,14 @@ function LiveSharePanel(props) {
   }), /*#__PURE__*/React.createElement("span", null, tx('live_share.require_pin', 'Require 4-digit join PIN ({pin})', {
     pin: pinCode
   }))), /*#__PURE__*/React.createElement("label", {
+    "data-help-key": "live_share_privacy_options",
     className: "allo-live-share-card flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: allowFirstNames,
     onChange: e => setAllowFirstNames(e.target.checked)
   }), /*#__PURE__*/React.createElement("span", null, tx('live_share.allow_first_names', 'Allow first names (default: codenames only)')))), targetResource && /*#__PURE__*/React.createElement("label", {
+    "data-help-key": "live_share_privacy_options",
     className: "allo-live-share-card flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/50 px-3 py-2 text-xs font-semibold text-slate-800"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
@@ -5979,6 +6197,7 @@ function LiveSharePanel(props) {
   }, tx('live_share.check_description', 'Tests WebRTC DataChannel, Cloudflare STUN, and your relay link — zero student data sent.'))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-selftest": true,
+    "data-help-key": "live_share_selftest",
     disabled: selfTestState.running,
     onClick: handleRunSelfTest,
     className: "allo-live-share-soft-btn min-h-10 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
@@ -6010,6 +6229,7 @@ function LiveSharePanel(props) {
   }, selfTestState.result.summary), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-copy-selftest": true,
+    "data-help-key": "live_share_selftest",
     onClick: async () => {
       if (await _lsCopyText(formatLiveShareSelfTestReport(selfTestState.result, matchmakerInput))) {
         setSelfTestCopied(true);
@@ -6045,16 +6265,18 @@ function LiveSharePanel(props) {
     dir: "ltr",
     rows: 2,
     "data-live-share-turn-input": true,
+    "data-help-key": "live_share_turn_config",
     "aria-label": tx('live_share.turn_config_label', 'District relay (TURN) JSON ICE server config'),
     value: turnInput,
     onChange: e => setTurnInput(e.target.value),
-    placeholder: "{\"urls\":\"turns:turn.school.org:443\",\"username\":\"...\",\"credential\":\"...\"}",
+    placeholder: tr('live_share.turn_config_placeholder', '{"urls":"turns:turn.school.org:443","username":"...","credential":"..."}'),
     className: "allo-live-share-input w-full rounded-lg border border-slate-300 bg-white p-2 font-mono text-[11px] text-slate-900"
   }))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2 pt-1"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-start": true,
+    "data-help-key": "live_share_start_btn",
     onClick: handleStartLiveShare,
     className: "min-h-11 flex-1 rounded-xl bg-indigo-700 px-4 py-2 text-sm font-black text-white hover:bg-indigo-800"
   }, tx('live_share.start_btn', 'Start Live Class Share')), typeof onOpenMailbox === 'function' && /*#__PURE__*/React.createElement("button", {
@@ -6093,6 +6315,7 @@ function LiveSharePanel(props) {
     type: "button",
     className: "min-h-11 font-bold underline",
     "data-recovery-toggle": true,
+    "data-help-key": "live_share_recovery",
     "aria-expanded": Boolean(recoveryOpen),
     onClick: () => setRecovery(recoveryOpen ? 'closed' : 'help')
   }, tx('live_share.recovery_help', 'Trouble joining?'), " ", recoveryOpen ? '−' : '+'), recoveryOpen && /*#__PURE__*/React.createElement("div", {
@@ -6148,21 +6371,25 @@ function LiveSharePanel(props) {
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-copy-url": true,
+    "data-help-key": "live_share_copy_link",
     onClick: copyJoinUrl,
     className: "allo-live-share-soft-btn min-h-10 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
   }, copied ? tx('live_share.link_copied', '✓ Link copied') : tx('live_share.copy_student_link', 'Copy student link')), hubState.pin && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-copy-invite": true,
+    "data-help-key": "live_share_copy_link",
     onClick: copyClassInvite,
     className: "allo-live-share-soft-btn min-h-10 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100"
   }, inviteCopied ? tx('live_share.invite_copied', '✓ Invite copied') : tx('live_share.copy_invite_pin', 'Copy invite (link + PIN)')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-project-qr": true,
+    "data-help-key": "live_share_project_qr",
     onClick: () => setProjectorOpen(true),
     className: "allo-live-share-soft-btn min-h-10 rounded-xl border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-900 hover:bg-indigo-100"
   }, tx('live_share.project_qr', 'Project QR')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-attention-toggle": true,
+    "data-help-key": "live_share_attention_pause",
     disabled: verifiedCount === 0,
     "aria-pressed": Boolean(hubState.attentionPaused),
     onClick: () => hubRef.current && hubRef.current.setAttentionPause && hubRef.current.setAttentionPause(!hubState.attentionPaused),
@@ -6170,6 +6397,7 @@ function LiveSharePanel(props) {
   }, hubState.attentionPaused ? tx('live_share.resume_screens', '▶ Resume student screens') : tx('live_share.pause_screens', '⏸ Pause screens (Eyes up)')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-follow-teacher": true,
+    "data-help-key": "live_share_follow_teacher",
     "aria-pressed": Boolean(hubState.followTeacher),
     onClick: () => hubRef.current && hubRef.current.setFollowTeacher && hubRef.current.setFollowTeacher(!hubState.followTeacher, targetAlreadySent ? targetResource?.id : ''),
     title: tx('live_share.follow_lock_detail', 'Lock students to the page you push or focus (prevents switching to other resources)'),
@@ -6177,12 +6405,14 @@ function LiveSharePanel(props) {
   }, hubState.followTeacher ? tx('live_share.following_teacher', '📌 Following teacher screen') : tx('live_share.follow_teacher', '🧭 Follow teacher screen')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-lock-toggle": true,
+    "data-help-key": "live_share_lock_room",
     "aria-pressed": Boolean(hubState.roomLocked),
     onClick: () => hubRef.current && hubRef.current.setRoomLocked && hubRef.current.setRoomLocked(!hubState.roomLocked),
     className: `min-h-10 rounded-xl border px-3 py-1.5 text-xs font-bold ${hubState.roomLocked ? 'border-rose-400 bg-rose-100 text-rose-950 hover:bg-rose-200' : 'allo-live-share-soft-btn border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`
   }, hubState.roomLocked ? tx('live_share.unlock_room', '🔒 Room locked') : tx('live_share.lock_room', '🔓 Lock room')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-hand-sound-toggle": true,
+    "data-help-key": "live_share_hand_chime",
     "aria-pressed": Boolean(handAlertSound),
     onClick: () => setHandAlertSound(v => !v),
     title: handAlertSound ? tx('live_share.hand_chime_on_title', 'Soft hand-raise chime is ON when minimized (click to mute)') : tx('live_share.hand_chime_off_title', 'Hand-raise chime is muted (click to turn on)'),
@@ -6197,6 +6427,7 @@ function LiveSharePanel(props) {
     className: "block font-bold"
   }, tx('live_share.resource_label', 'Resource to push:'), /*#__PURE__*/React.createElement("select", {
     "data-live-share-resource-select": true,
+    "data-help-key": "live_share_push_resource",
     value: targetResource?.id || '',
     onChange: e => setSelectedResourceId(e.target.value),
     className: "allo-live-share-input mt-1 w-full min-h-9 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-900"
@@ -6216,6 +6447,7 @@ function LiveSharePanel(props) {
   }, targetAlreadySent && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-focus-here": true,
+    "data-help-key": "live_share_push_resource",
     disabled: verifiedCount === 0,
     onClick: handleFocusTarget,
     title: tx('live_share.dock_focus_title', 'Switch all students back to this already-sent page (instant, zero re-send)'),
@@ -6235,12 +6467,14 @@ function LiveSharePanel(props) {
   }, tx('live_share.send_to_selected', 'Send to selected'), " (", selectedVerifiedPeerIds.length, ")"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-push": true,
+    "data-help-key": "live_share_push_resource",
     disabled: !targetResource || verifiedCount === 0,
     onClick: handlePushTarget,
     className: "min-h-10 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
   }, tx('live_share.push_page_directly', 'Push page directly')), safeHistory.length > 1 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-push-all": true,
+    "data-help-key": "live_share_push_resource",
     disabled: verifiedCount === 0,
     onClick: handlePushAll,
     className: "allo-live-share-soft-btn min-h-10 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-900 hover:bg-emerald-50 disabled:opacity-50"
@@ -6248,6 +6482,7 @@ function LiveSharePanel(props) {
     count: safeHistory.length
   }))))), /*#__PURE__*/React.createElement("div", {
     "data-live-share-timer-box": true,
+    "data-help-key": "live_share_timer",
     className: "allo-live-share-card flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2 font-bold text-slate-800"
@@ -6281,6 +6516,7 @@ function LiveSharePanel(props) {
     className: "allo-live-share-soft-btn min-h-8 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-900 hover:bg-rose-100"
   }, tx('live_share.clear_timer', 'Clear'))))), /*#__PURE__*/React.createElement("div", {
     "data-live-share-pulse-box": true,
+    "data-help-key": "live_share_pulse_checkin",
     className: "allo-live-share-card space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 px-3.5 py-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2"
@@ -6410,6 +6646,7 @@ function LiveSharePanel(props) {
     className: "allo-live-share-soft-btn min-h-9 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
   }, "\uD83D\uDCAC ", tx('live_share.short_answer_preset', 'Short answer'))))), /*#__PURE__*/React.createElement("div", {
     "data-live-share-groups-box": true,
+    "data-help-key": "live_share_groups",
     className: "allo-live-share-card space-y-2.5 rounded-xl border border-indigo-200 bg-indigo-50/40 px-3.5 py-3 text-xs"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2"
@@ -6520,6 +6757,7 @@ function LiveSharePanel(props) {
     className: `min-h-8 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${effectiveGroupFilter === 'unassigned' ? 'border-amber-700 bg-amber-700 text-white' : 'allo-live-share-soft-btn border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'}`
   }, tx('live_share.unassigned_label', 'Unassigned'), " (", unassignedPeerCount, ")")), /*#__PURE__*/React.createElement("div", {
     "data-live-share-workspace-box": true,
+    "data-help-key": "live_share_group_workspace",
     className: "space-y-2 border-t border-indigo-200/80 pt-2.5"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2"
@@ -6633,6 +6871,7 @@ function LiveSharePanel(props) {
     className: "rounded-lg border border-emerald-200 bg-emerald-50/70 px-2 py-1.5 text-[11px] text-emerald-950"
   }, /*#__PURE__*/React.createElement("strong", null, tx('live_share.group_draft_label', 'Shared draft:')), " ", gb.draft))))))), /*#__PURE__*/React.createElement("div", {
     "data-live-share-roster": true,
+    "data-help-key": "live_share_roster",
     className: "space-y-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2"
@@ -6778,23 +7017,27 @@ function LiveSharePanel(props) {
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-export-csv": true,
+    "data-help-key": "live_share_export_data",
     disabled: hubState.responses.length === 0,
     onClick: handleExportResponsesCsv,
     className: "allo-live-share-soft-btn min-h-10 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
   }, tx('live_share.export_csv', 'Export CSV'), " (", hubState.responses.length, ")"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-export-responses": true,
+    "data-help-key": "live_share_export_data",
     disabled: hubState.responses.length === 0,
     onClick: handleExportResponsesJson,
     className: "allo-live-share-soft-btn min-h-10 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
   }, tx('live_share.save_json', 'Save JSON')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-clear-data": true,
+    "data-help-key": "live_share_export_data",
     onClick: handleClearData,
     className: "min-h-10 rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100"
   }, tx('live_share.clear_class_data', 'Clear class data'))), !confirmEndClass ? /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-share-end": true,
+    "data-help-key": "live_share_end_class",
     onClick: () => {
       if (verifiedCount > 0 || hubState.responses.length > 0) setConfirmEndClass(true);else handleEnd();
     },
@@ -6836,6 +7079,7 @@ function LiveShareStudentJoin(props) {
   const ctxVal = langCtx && typeof React.useContext === 'function' ? React.useContext(langCtx) : null;
   const t = typeof propT === 'function' ? propT : ctxVal && typeof ctxVal.t === 'function' ? ctxVal.t : () => '';
   const tx = _lsTranslate(t);
+  const tr = tx;
   const rememberedJoin = React.useMemo(() => _lsLoadStudentJoinMemory(params?.code), [params?.code]);
   const codenameLists = React.useMemo(() => {
     let rawAdj = null;

@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 // ALLO_PIPELINE_SOURCE lets a mutation run point at a private copy instead of the shared file.
@@ -56,14 +56,12 @@ describe('2. pure symbols do not withhold the scanned PDF', () => {
 // The aiFixChunked harness of tests/aifix_chunk_gates.test.js, with a deterministic routing stub
 // (entry.chunk = the chunk index it is routed to; absent = global).
 function region(begin, end) {
-  const a = SRC.indexOf(begin), b = SRC.indexOf(end, a + begin.length);
-  if (a < 0 || b < 0) throw new Error('Missing source anchor: ' + begin);
-  return SRC.slice(a, b);
+  return sliceBetween(SRC, begin, end, F);
 }
 function arrow(name) {
-  const at = SRC.indexOf('const ' + name + ' = ');
-  if (at < 0) throw new Error('Missing source function: ' + name);
-  const open = SRC.indexOf('{', SRC.indexOf('=>', at));
+  const at = indexOfOrThrow(SRC, 'const ' + name + ' = ', { ...F, label: name });
+  const arrowAt = indexOfOrThrow(SRC, '=>', { ...F, from: at, label: name + ' =>' });
+  const open = indexOfOrThrow(SRC, '{', { ...F, from: arrowAt, label: name + ' {' });
   let depth = 0;
   for (let i = open; i < SRC.length; i++) {
     if (SRC[i] === '{') depth++;
@@ -226,8 +224,7 @@ describe('5. the page title skips a subtitle after a sentence or in parentheses'
 });
 
 describe('6. audit sections are disjoint', () => {
-  const start = SRC.indexOf('  const _AUDIT_BLOCK_CLOSE = ');
-  const split = new Function(SRC.slice(start, SRC.indexOf('\n  };', start) + 5) + '\nreturn splitHtmlForAudit;')();
+  const split = new Function(sliceBetween(SRC, '  const _AUDIT_BLOCK_CLOSE = ', '\n  };', { ...F, label: 'splitHtmlForAudit', includeEnd: true }) + '\nreturn splitHtmlForAudit;')();
   const overlap = Number((SRC.match(/const AUDIT_CHUNK_OVERLAP = (\d+);/) || [])[1]);
   const para = (i, words) => `<p id="p${i}">${('word ').repeat(words).trim()}</p>\n`;
 
@@ -327,8 +324,8 @@ describe('7. structure elements no tree reaches are not written', () => {
   });
 
   it('runs on the tagged PDF just before it is saved', () => {
-    const at = SRC.indexOf('const _prunedStructElems = _alloPruneUnreachableStructElems(context, PDFName);');
-    const save = SRC.indexOf('const _bytes = await doc.save({ useObjectStreams: false, addDefaultPage: false');
+    const at = indexOfOrThrow(SRC, 'const _prunedStructElems = _alloPruneUnreachableStructElems(context, PDFName);', { ...F, label: 'prune call' });
+    const save = indexOfOrThrow(SRC, 'const _bytes = await doc.save({ useObjectStreams: false, addDefaultPage: false', { ...F, from: at, label: 'pdf save' });
     expect(at).toBeGreaterThan(0);
     expect(save - at).toBeGreaterThan(0);
     expect(save - at).toBeLessThan(400);

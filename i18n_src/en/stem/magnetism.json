@@ -438,6 +438,13 @@
     "starter_motor": "DC Motor",
     "starter_induce": "Faraday Generator",
     "starter_grid": "Power Grid",
-    "starter_earth": "Earth's Shield"
+    "starter_earth": "Earth's Shield",
+    "audio_muted": "Audio is muted in top bar",
+    "sr_report_copied": "Mission lab report copied to clipboard.",
+    "report_copied": "Mission lab report copied to clipboard",
+    "sr_report_copy_failed": "Could not copy report. Try Save JSON report or Save CSV data.",
+    "copy_failed": "Copy failed — try Save JSON or CSV",
+    "listen_report": "🔊 Listen",
+    "copy_report": "📋 Copy report"
   }
 }

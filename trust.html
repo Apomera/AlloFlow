@@ -4,18 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="description" content="Start with the activity your school wants to use. Follow the work from the first click to the last saved copy.">
     <link rel="canonical" href="https://apomera.github.io/AlloFlow/trust.html">
     <title>District trust center | AlloFlow</title>
     <link rel="stylesheet" href="promo-guides.css">
+    <script defer src="promo-print.js"></script>
 </head>
 <body>
+    <a class="skip" href="#main">Skip to main content</a>
     <nav aria-label="Guide navigation">
         <a href="./">AlloFlow</a>
         <a href="for-districts.html">For districts</a>
-        <button type="button" onclick="window.print()">Print / Save PDF</button>
+        <button type="button" data-print>Print / Save PDF</button>
     </nav>
-    <main>
+    <main id="main" tabindex="-1">
         <header>
             <strong>AlloFlow &nbsp; / &nbsp; District trust center</strong>
             <h1>What happens when a student opens a lesson?</h1>

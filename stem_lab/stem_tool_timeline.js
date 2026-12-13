@@ -696,8 +696,7 @@
     render: function (ctx) {
       var React = ctx.React;
       var h = React.createElement;
-      var t = ctx.t || function (k, fb) { return fb != null ? fb : k; };
-      function tr(k, fb) { return t(k, fb); }
+      var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === '' || v === k) ? (fb != null ? fb : k) : v; };
       var announceToSR = ctx.announceToSR;
       var setLabToolData = ctx.setToolData;
       var activeProfileId = (ctx && ctx.activeProfileId) ? String(ctx.activeProfileId) : 'default';
@@ -801,22 +800,22 @@
       function awardLabXp(labId, amount, isCorrect, setNotice) {
         var already = _tlHasXpAward(activeProfileId, labId, ctx && ctx.toolData);
         if (already) {
-          setNotice(tr('stem.timeline.xp_already', 'Forecast recorded (first-reveal XP lock already settled for this profile).'));
+          setNotice(__alloT('stem.timeline.xp_already', 'Forecast recorded (first-reveal XP lock already settled for this profile).'));
           return;
         }
         // Always lock on first reveal regardless of correctness so wrong -> reveal -> retry cannot farm XP.
         _tlMarkXpAward(activeProfileId, labId, setLabToolData);
         if (!isCorrect) {
-          setNotice(tr('stem.timeline.xp_zero_wrong', '0 XP — great forecast to test! Review the explanation above; XP unlocks only on a correct first forecast.'));
+          setNotice(__alloT('stem.timeline.xp_zero_wrong', '0 XP — great forecast to test! Review the explanation above; XP unlocks only on a correct first forecast.'));
           return;
         }
-        if (typeof ctx.addXP === 'function') {
-          try { ctx.addXP(amount, 'timelineStudio:' + labId); } catch (_) {}
+        if (typeof ctx.awardXP === 'function') {
+          try { ctx.awardXP('timelineStudio:' + labId, amount, 'Timeline Studio forecast'); } catch (_) {}
         }
-        if (!_tlIsGlobalMuted() && typeof ctx.playSound === 'function') {
-          try { ctx.playSound('success'); } catch (_) {}
+        if (!_tlIsGlobalMuted() && typeof ctx.beep === 'function') {
+          try { ctx.beep('success'); } catch (_) {}
         }
-        setNotice(tr('stem.timeline.xp_earned', '+15 XP earned for making a correct forecast before reveal!'));
+        setNotice(__alloT('stem.timeline.xp_earned', '+15 XP earned for making a correct forecast before reveal!'));
       }
 
       function sendData() {
@@ -855,13 +854,13 @@
         try { w = window.open(TIMELINE_STUDIO_URL + '&lang=' + encodeURIComponent(ctx.lang || 'en') + '&theme=' + encodeURIComponent(ctx.theme || 'dark'), 'alloflow-timeline-studio', 'width=1200,height=800'); } catch (_) { w = null; }
         if (!w) {
           if (mountedRef.current) setStatus('blocked');
-          if (announceToSR) announceToSR(t('stem.timeline.popup_blocked', 'The Timeline window was blocked. Allow pop-ups for this page, then try again.'));
+          if (announceToSR) announceToSR(__alloT('stem.timeline.popup_blocked', 'The Timeline window was blocked. Allow pop-ups for this page, then try again.'));
           return null;
         }
         _win.current = w;
         _timelinePopup = w;
         bumpSlice('openedCount');
-        if (announceToSR) announceToSR(t('stem.timeline.opened_sr', 'Opened Timeline Studio in a new window.'));
+        if (announceToSR) announceToSR(__alloT('stem.timeline.opened_sr', 'Opened Timeline Studio in a new window.'));
         return w;
       }
 
@@ -983,7 +982,7 @@
         }
         return h('svg', {
           viewBox: '0 0 640 108', width: '100%', role: 'img',
-          'aria-label': t('stem.timeline.rail_aria', 'Interactive chronology studio preview showing layered era bands, a calibrated timeline rail, and milestone event markers'),
+          'aria-label': __alloT('stem.timeline.rail_aria', 'Interactive chronology studio preview showing layered era bands, a calibrated timeline rail, and milestone event markers'),
           style: { display: 'block', borderRadius: 12, maxHeight: 118 }
         },
           !isContrast ? h('defs', null,
@@ -1085,13 +1084,13 @@
       var statusLine = null;
       var statusIsError = typeof status === 'string' && status.indexOf('error:') === 0;
       var statusA11y = { role: statusIsError ? 'alert' : 'status', 'aria-live': statusIsError ? 'assertive' : 'polite' };
-      if (status === 'thinking') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-indigo-300') }, statusA11y), t('stem.timeline.thinking', '✨ Reading the text and finding dated events…'));
-      else if (status === 'needtext') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-amber-300') }, statusA11y), t('stem.timeline.needtext', 'Paste at least a short paragraph of text with some dates in it.'));
-      else if (status === 'noevents') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-amber-300') }, statusA11y), t('stem.timeline.noevents', 'No clear dated events were found in that text. Try a passage with years or dates.'));
-      else if (status === 'needsai') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-amber-300') }, statusA11y), t('stem.timeline.needsai', 'AI hints are off, so opening the manual timeline builder instead — add events by hand.'));
-      else if (status === 'blocked') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-amber-300') }, statusA11y), t('stem.timeline.blocked', 'Pop-up blocked — allow pop-ups for this page and try again.'));
-      else if (status === 'ready' || status === 'open') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-emerald-300') }, statusA11y), t('stem.timeline.ready', 'Timeline is open in a new window. Keep this window open to send it new timelines.'));
-      else if (statusIsError && !activeCrisis.flagged) statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-rose-300') }, statusA11y), t('stem.timeline.error', 'Something went wrong generating the timeline: ') + status.slice(6));
+      if (status === 'thinking') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-indigo-300') }, statusA11y), __alloT('stem.timeline.thinking', '✨ Reading the text and finding dated events…'));
+      else if (status === 'needtext') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-amber-300') }, statusA11y), __alloT('stem.timeline.needtext', 'Paste at least a short paragraph of text with some dates in it.'));
+      else if (status === 'noevents') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-amber-300') }, statusA11y), __alloT('stem.timeline.noevents', 'No clear dated events were found in that text. Try a passage with years or dates.'));
+      else if (status === 'needsai') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-amber-300') }, statusA11y), __alloT('stem.timeline.needsai', 'AI hints are off, so opening the manual timeline builder instead — add events by hand.'));
+      else if (status === 'blocked') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-amber-300') }, statusA11y), __alloT('stem.timeline.blocked', 'Pop-up blocked — allow pop-ups for this page and try again.'));
+      else if (status === 'ready' || status === 'open') statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-emerald-300') }, statusA11y), __alloT('stem.timeline.ready', 'Timeline is open in a new window. Keep this window open to send it new timelines.'));
+      else if (statusIsError && !activeCrisis.flagged) statusLine = h('p', Object.assign({ className: 'text-xs ' + (isContrast ? 'text-yellow-300' : 'text-rose-300') }, statusA11y), __alloT('stem.timeline.error', 'Something went wrong generating the timeline: ') + status.slice(6));
 
       // Strictly 1 theme-aware role="alert" safety banner when crisis/nudge is active
       var crisisBanner = activeCrisis.flagged ? h('div', {
@@ -1106,11 +1105,11 @@
       },
         h('div', { className: 'font-bold ' + (isContrast ? 'text-yellow-300' : 'text-rose-200') },
           activeCrisis.crisis
-            ? tr('stem.timeline.safety_title', 'You matter — support is available right now')
-            : tr('stem.timeline.nudge_title', 'Check-in & support reminder')),
+            ? __alloT('stem.timeline.safety_title', 'You matter — support is available right now')
+            : __alloT('stem.timeline.nudge_title', 'Check-in & support reminder')),
         h('p', null, activeCrisis.message || _TL_CRISIS_MSG),
         h('p', { className: 'font-semibold ' + (isContrast ? 'text-cyan-300' : 'text-amber-200') },
-          tr('stem.timeline.safety_hotlines', 'Call or text 988 (Suicide & Crisis Lifeline) • Text HOME to 741741 • Call 911 in an emergency'))
+          __alloT('stem.timeline.safety_hotlines', 'Call or text 988 (Suicide & Crisis Lifeline) • Text HOME to 741741 • Call 911 in an emergency'))
       ) : null;
 
       // Non-default Chronology Labs & Offline Date Coach (never rendered in default idle + empty state)
@@ -1154,7 +1153,7 @@
           var xBoundary = mapX(0.5);
           var bceSvg = h('svg', {
             viewBox: '0 0 600 120', width: '100%', role: 'img',
-            'aria-label': tr('stem.timeline.bce_svg_aria', 'Calibrated BCE to CE number line showing elapsed years and the missing Year 0 boundary between 1 BCE and 1 CE'),
+            'aria-label': __alloT('stem.timeline.bce_svg_aria', 'Calibrated BCE to CE number line showing elapsed years and the missing Year 0 boundary between 1 BCE and 1 CE'),
             style: { display: 'block', borderRadius: 10, maxHeight: 128 }
           },
             h('rect', { x: 1, y: 1, width: 598, height: 118, rx: 9, fill: isContrast ? '#000000' : '#090f1d', stroke: isContrast ? '#ffff00' : '#334155', strokeWidth: isContrast ? 2 : 1 }),
@@ -1168,7 +1167,7 @@
             // Missing Year-0 boundary marker (between 1 BCE and 1 CE)
             (xBoundary >= 28 && xBoundary <= 572) ? h('g', null,
               h('line', { x1: xBoundary, y1: 24, x2: xBoundary, y2: 96, stroke: isContrast ? '#00ffff' : '#f43f5e', strokeWidth: 2, strokeDasharray: '4 3' }),
-              h('text', { x: xBoundary, y: 16, textAnchor: 'middle', fontSize: 10, fontWeight: 'bold', fill: isContrast ? '#00ffff' : '#fda4af' }, tr('stem.timeline.no_year_zero_svg', 'No Year 0 (1 BCE → 1 CE)'))
+              h('text', { x: xBoundary, y: 16, textAnchor: 'middle', fontSize: 10, fontWeight: 'bold', fill: isContrast ? '#00ffff' : '#fda4af' }, __alloT('stem.timeline.no_year_zero_svg', 'No Year 0 (1 BCE → 1 CE)'))
             ) : null,
             // Start marker
             h('circle', { cx: xStart, cy: 68, r: 6, fill: isContrast ? '#ffff00' : '#fb7185', stroke: '#000000', strokeWidth: 1.5 }),
@@ -1178,19 +1177,26 @@
             h('text', { x: xEnd, y: 92, textAnchor: 'middle', fontSize: 10.5, fontWeight: 'bold', fill: isContrast ? '#00ffff' : '#bae6fd' }, span.endYear + ' ' + span.endEra),
             // Span badge
             h('text', { x: 300, y: 110, textAnchor: 'middle', fontSize: 11, fontWeight: 'bold', fill: isContrast ? '#ffffff' : '#fde68a' },
-              tr('stem.timeline.elapsed_svg', 'Exact elapsed span: ') + span.elapsedYears + ' ' + tr('stem.timeline.years_unit', 'years') + (span.crossesZeroBoundary ? ' (' + tr('stem.timeline.minus_one_note', '−1 for no Year 0') + ')' : ''))
+              __alloT('stem.timeline.elapsed_svg', 'Exact elapsed span: ') + span.elapsedYears + ' ' + __alloT('stem.timeline.years_unit', 'years') + (span.crossesZeroBoundary ? ' (' + __alloT('stem.timeline.minus_one_note', '−1 for no Year 0') + ')' : ''))
           );
 
           var bceChoices = [
-            { id: '20', label: tr('stem.timeline.bce_opt_20', '20 years') },
-            { id: '19', label: tr('stem.timeline.bce_opt_19', '19 years') },
-            { id: '21', label: tr('stem.timeline.bce_opt_21', '21 years') },
-            { id: '10', label: tr('stem.timeline.bce_opt_10', '10 years') }
+            { id: '20', label: __alloT('stem.timeline.bce_opt_20', '20 years') },
+            { id: '19', label: __alloT('stem.timeline.bce_opt_19', '19 years') },
+            { id: '21', label: __alloT('stem.timeline.bce_opt_21', '21 years') },
+            { id: '10', label: __alloT('stem.timeline.bce_opt_10', '10 years') }
           ];
+
+          var bcePresetLabels = {
+            'ten-to-ten': __alloT('stem.timeline.preset_ten_to_ten', '10 BCE to 10 CE'),
+            'caesar-vesuvius': __alloT('stem.timeline.preset_caesar_vesuvius', '44 BCE to 79 CE'),
+            'eratosthenes-galileo': __alloT('stem.timeline.preset_eratosthenes_galileo', '240 BCE to 1609 CE'),
+            'euclid-hypatia': __alloT('stem.timeline.preset_euclid_hypatia', '300 BCE to 400 CE')
+          };
 
           labBody = h('div', { className: 'space-y-3' },
             h('p', { className: 'text-xs leading-relaxed ' + (isContrast ? 'text-white' : 'text-slate-200') },
-              tr('stem.timeline.bce_intro', 'Historical calendars jump straight from 1 BCE to 1 CE with no Year 0. Crossing that boundary subtracts 1 year from the naive sum: Δy = y_CE + y_BCE − 1.')),
+              __alloT('stem.timeline.bce_intro', 'Historical calendars jump straight from 1 BCE to 1 CE with no Year 0. Crossing that boundary subtracts 1 year from the naive sum: Δy = y_CE + y_BCE − 1.')),
             h('div', { className: 'flex flex-wrap gap-2' },
               _BCE_CE_PRESETS.map(function (p) {
                 return h('button', {
@@ -1200,66 +1206,66 @@
                   className: isContrast
                     ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-black text-cyan-300 border-2 border-cyan-300'
                     : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-slate-200 border border-slate-600 hover:bg-slate-700'
-                }, p.label);
+                }, bcePresetLabels[p.id] || p.label);
               })
             ),
             h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
               h('div', { className: 'rounded-lg p-2.5 space-y-2 ' + subCardBg },
                 h('div', { className: 'flex items-center justify-between text-xs font-bold' },
-                  h('span', null, tr('stem.timeline.start_date', 'Start date: ') + span.startYear + ' ' + span.startEra),
+                  h('span', null, __alloT('stem.timeline.start_date', 'Start date: ') + span.startYear + ' ' + span.startEra),
                   h('button', {
                     type: 'button',
                     onClick: function () { setBceStartEra(bceStartEra === 'BCE' ? 'CE' : 'BCE'); },
                     className: isContrast ? 'px-2 py-0.5 rounded bg-yellow-300 text-black font-bold' : 'px-2 py-0.5 rounded bg-rose-700 text-white font-bold'
-                  }, tr('stem.timeline.toggle_era', 'Switch era'))
+                  }, __alloT('stem.timeline.toggle_era', 'Switch era'))
                 ),
                 h('input', {
                   type: 'range', min: 1, max: 1500, value: bceStartY,
                   onChange: function (e) { setBceStartY(Number(e.target.value)); },
-                  'aria-label': tr('stem.timeline.start_year_slider', 'Start year magnitude'),
-                  'aria-valuetext': tr('stem.timeline.start_year_vt', span.startYear + ' ' + span.startEra),
+                  'aria-label': __alloT('stem.timeline.start_year_slider', 'Start year magnitude'),
+                  'aria-valuetext': __alloT('stem.timeline.start_year_vt', '{year} {era}').replace('{year}', String(span.startYear)).replace('{era}', String(span.startEra)),
                   className: 'w-full'
                 })
               ),
               h('div', { className: 'rounded-lg p-2.5 space-y-2 ' + subCardBg },
                 h('div', { className: 'flex items-center justify-between text-xs font-bold' },
-                  h('span', null, tr('stem.timeline.end_date', 'End date: ') + span.endYear + ' ' + span.endEra),
+                  h('span', null, __alloT('stem.timeline.end_date', 'End date: ') + span.endYear + ' ' + span.endEra),
                   h('button', {
                     type: 'button',
                     onClick: function () { setBceEndEra(bceEndEra === 'CE' ? 'BCE' : 'CE'); },
                     className: isContrast ? 'px-2 py-0.5 rounded bg-cyan-300 text-black font-bold' : 'px-2 py-0.5 rounded bg-sky-700 text-white font-bold'
-                  }, tr('stem.timeline.toggle_era', 'Switch era'))
+                  }, __alloT('stem.timeline.toggle_era', 'Switch era'))
                 ),
                 h('input', {
                   type: 'range', min: 1, max: 2026, value: bceEndY,
                   onChange: function (e) { setBceEndY(Number(e.target.value)); },
-                  'aria-label': tr('stem.timeline.end_year_slider', 'End year magnitude'),
-                  'aria-valuetext': tr('stem.timeline.end_year_vt', span.endYear + ' ' + span.endEra),
+                  'aria-label': __alloT('stem.timeline.end_year_slider', 'End year magnitude'),
+                  'aria-valuetext': __alloT('stem.timeline.end_year_vt', '{year} {era}').replace('{year}', String(span.endYear)).replace('{era}', String(span.endEra)),
                   className: 'w-full'
                 })
               )
             ),
             bceSvg,
             h('div', { className: 'sr-only' },
-              h('table', { 'aria-label': tr('stem.timeline.bce_table_aria', 'BCE to CE span calculation summary') },
+              h('table', { 'aria-label': __alloT('stem.timeline.bce_table_aria', 'BCE to CE span calculation summary') },
                 h('thead', null, h('tr', null,
-                  h('th', { scope: 'col' }, tr('stem.timeline.col_metric', 'Metric')),
-                  h('th', { scope: 'col' }, tr('stem.timeline.col_value', 'Value'))
+                  h('th', { scope: 'col' }, __alloT('stem.timeline.col_metric', 'Metric')),
+                  h('th', { scope: 'col' }, __alloT('stem.timeline.col_value', 'Value'))
                 )),
                 h('tbody', null,
-                  h('tr', null, h('th', { scope: 'row' }, tr('stem.timeline.row_start', 'Start date')), h('td', null, span.startYear + ' ' + span.startEra)),
-                  h('tr', null, h('th', { scope: 'row' }, tr('stem.timeline.row_end', 'End date')), h('td', null, span.endYear + ' ' + span.endEra)),
-                  h('tr', null, h('th', { scope: 'row' }, tr('stem.timeline.row_elapsed', 'Exact elapsed years')), h('td', null, String(span.elapsedYears))),
-                  h('tr', null, h('th', { scope: 'row' }, tr('stem.timeline.row_zero_offset', 'Year-0 adjustment')), h('td', null, span.crossesZeroBoundary ? '-1 year (no Year 0)' : '0 (same era)'))
+                  h('tr', null, h('th', { scope: 'row' }, __alloT('stem.timeline.row_start', 'Start date')), h('td', null, span.startYear + ' ' + span.startEra)),
+                  h('tr', null, h('th', { scope: 'row' }, __alloT('stem.timeline.row_end', 'End date')), h('td', null, span.endYear + ' ' + span.endEra)),
+                  h('tr', null, h('th', { scope: 'row' }, __alloT('stem.timeline.row_elapsed', 'Exact elapsed years')), h('td', null, String(span.elapsedYears))),
+                  h('tr', null, h('th', { scope: 'row' }, __alloT('stem.timeline.row_zero_offset', 'Year-0 adjustment')), h('td', null, span.crossesZeroBoundary ? __alloT('stem.timeline.zero_offset_minus_one', '-1 year (no Year 0)') : __alloT('stem.timeline.zero_offset_same_era', '0 (same era)')))
                 )
               )
             ),
             // Forecast-before-Reveal challenge
             h('div', { className: 'rounded-lg p-3 space-y-2 ' + subCardBg },
               h('div', { className: 'text-xs font-bold ' + (isContrast ? 'text-yellow-300' : 'text-amber-200') },
-                tr('stem.timeline.bce_forecast_q', 'Forecast check: How many years pass from 10 BCE to 10 CE?')),
+                __alloT('stem.timeline.bce_forecast_q', 'Forecast check: How many years pass from 10 BCE to 10 CE?')),
               h('p', { className: 'text-xs ' + (isContrast ? 'text-white' : 'text-slate-300') },
-                tr('stem.timeline.bce_forecast_hint', 'Choose your forecast first to unlock the full explanation and +15 XP.')),
+                __alloT('stem.timeline.bce_forecast_hint', 'Choose your forecast first to unlock the full explanation and +15 XP.')),
               h('div', { className: 'flex flex-wrap gap-2' },
                 bceChoices.map(function (opt) {
                   var selected = bcePick === opt.id;
@@ -1284,82 +1290,89 @@
                 className: isContrast
                   ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-300 text-black border-2 border-cyan-300 disabled:opacity-50'
                   : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white border border-emerald-500 hover:bg-emerald-700 disabled:opacity-50'
-              }, tr('stem.timeline.reveal_btn', 'Check my forecast')),
+              }, __alloT('stem.timeline.reveal_btn', 'Check my forecast')),
               bceRevealed ? h('div', { className: 'text-xs space-y-1 pt-1 border-t ' + (isContrast ? 'border-yellow-300 text-white' : 'border-slate-700 text-slate-200') },
                 h('p', { className: 'font-bold ' + (isContrast ? 'text-yellow-300' : 'text-emerald-300') },
                   bcePick === '19'
-                    ? tr('stem.timeline.bce_correct', 'Spot on! Exactly 19 years pass from 10 BCE to 10 CE.')
-                    : tr('stem.timeline.bce_reveal', 'Answer: 19 years — not 20!')),
-                h('p', null, tr('stem.timeline.bce_whynot', 'Why not 20 years? People often assume "from 10 BCE to 10 CE is 20 years" by adding 10 + 10, which secretly inserts a Year 0. Because 1 BCE goes straight into 1 CE, 10 + 10 − 1 = 19 years.')),
+                    ? __alloT('stem.timeline.bce_correct', 'Spot on! Exactly 19 years pass from 10 BCE to 10 CE.')
+                    : __alloT('stem.timeline.bce_reveal', 'Answer: 19 years — not 20!')),
+                h('p', null, __alloT('stem.timeline.bce_whynot', 'Why not 20 years? People often assume "from 10 BCE to 10 CE is 20 years" by adding 10 + 10, which secretly inserts a Year 0. Because 1 BCE goes straight into 1 CE, 10 + 10 − 1 = 19 years.')),
                 bceXpNotice ? h('p', { className: 'font-semibold ' + (isContrast ? 'text-cyan-300' : 'text-amber-200') }, bceXpNotice) : null
               ) : null
             )
           );
         } else if (labTab === 'deeptime') {
           var scaled = computeDeepTimeScale(_DEEP_TIME_EVENTS, 540);
+          var deepEventLabels = {
+            history: __alloT('stem.timeline.deep_event_history', 'Recorded history'),
+            agriculture: __alloT('stem.timeline.deep_event_agriculture', 'Early agriculture'),
+            sapiens: __alloT('stem.timeline.deep_event_sapiens', 'Homo sapiens'),
+            dinosaurs: __alloT('stem.timeline.deep_event_dinosaurs', 'Dinosaurs extinction'),
+            earth: __alloT('stem.timeline.deep_event_earth', 'Earth formation')
+          };
           var focusYears = Math.pow(10, deepFocusExp);
           var deepSvg = h('svg', {
             viewBox: '0 0 600 164', width: '100%', role: 'img',
-            'aria-label': tr('stem.timeline.deep_svg_aria', 'Dual timeline comparing linear deep-time scale against logarithmic log10 years-ago scale from Earth formation to recorded history'),
+            'aria-label': __alloT('stem.timeline.deep_svg_aria', 'Dual timeline comparing linear deep-time scale against logarithmic log10 years-ago scale from Earth formation to recorded history'),
             style: { display: 'block', borderRadius: 10, maxHeight: 172 }
           },
             h('rect', { x: 1, y: 1, width: 598, height: 162, rx: 9, fill: isContrast ? '#000000' : '#090f1d', stroke: isContrast ? '#ffff00' : '#334155', strokeWidth: isContrast ? 2 : 1 }),
             // Top strip: Linear scale
-            h('text', { x: 30, y: 22, fontSize: 10.5, fontWeight: 'bold', fill: isContrast ? '#ffff00' : '#fda4af' }, tr('stem.timeline.linear_strip_lbl', 'Linear scale (4.54 billion yr → Present): human history < 0.001 px at right edge')),
+            h('text', { x: 30, y: 22, fontSize: 10.5, fontWeight: 'bold', fill: isContrast ? '#ffff00' : '#fda4af' }, __alloT('stem.timeline.linear_strip_lbl', 'Linear scale (4.54 billion yr → Present): human history < 0.001 px at right edge')),
             h('line', { x1: 30, y1: 44, x2: 570, y2: 44, stroke: isContrast ? '#ffffff' : '#64748b', strokeWidth: 4, strokeLinecap: 'round' }),
             scaled.map(function (ev) {
               var cx = 30 + ev.linearX;
               return h('circle', { key: 'lin-' + ev.id, cx: cx, cy: 44, r: 5, fill: isContrast ? '#ffff00' : ev.color, stroke: '#000000', strokeWidth: 1.2 });
             }),
             // Bottom strip: Log10 scale
-            h('text', { x: 30, y: 92, fontSize: 10.5, fontWeight: 'bold', fill: isContrast ? '#00ffff' : '#7dd3fc' }, tr('stem.timeline.log_strip_lbl', 'Logarithmic scale (log₁₀ years ago): each equal step is 10× more time')),
+            h('text', { x: 30, y: 92, fontSize: 10.5, fontWeight: 'bold', fill: isContrast ? '#00ffff' : '#7dd3fc' }, __alloT('stem.timeline.log_strip_lbl', 'Logarithmic scale (log₁₀ years ago): each equal step is 10× more time')),
             h('line', { x1: 30, y1: 118, x2: 570, y2: 118, stroke: isContrast ? '#ffffff' : '#64748b', strokeWidth: 4, strokeLinecap: 'round' }),
             scaled.map(function (ev, idx) {
               var cx = 30 + ev.logX;
               var labelY = (idx % 2 === 0) ? 108 : 140;
               return h('g', { key: 'log-' + ev.id },
                 h('circle', { cx: cx, cy: 118, r: 5.5, fill: isContrast ? '#00ffff' : ev.color, stroke: '#000000', strokeWidth: 1.2 }),
-                h('text', { x: cx, y: labelY, textAnchor: 'middle', fontSize: 9.2, fontWeight: 'bold', fill: isContrast ? '#ffffff' : '#e2e8f0' }, ev.label)
+                h('text', { x: cx, y: labelY, textAnchor: 'middle', fontSize: 9.2, fontWeight: 'bold', fill: isContrast ? '#ffffff' : '#e2e8f0' }, deepEventLabels[ev.id] || ev.label)
               );
             }),
             h('text', { x: 300, y: 156, textAnchor: 'middle', fontSize: 9.5, fill: isContrast ? '#ffff00' : '#cbd5e1' },
-              tr('stem.timeline.focus_decade_lbl', 'Focus decade: 10^') + deepFocusExp + ' (' + focusYears.toLocaleString() + ' ' + tr('stem.timeline.years_ago', 'years ago') + ')')
+              __alloT('stem.timeline.focus_decade_lbl', 'Focus decade: 10^') + deepFocusExp + ' (' + focusYears.toLocaleString() + ' ' + __alloT('stem.timeline.years_ago', 'years ago') + ')')
           );
 
           var deepChoices = [
-            { id: 'middle', label: tr('stem.timeline.deep_opt_mid', 'Near the middle of Earth’s history') },
-            { id: 'right_sliver', label: tr('stem.timeline.deep_opt_edge', 'In the final 1.5% sliver at the Present edge') },
-            { id: 'left', label: tr('stem.timeline.deep_opt_left', 'Near the beginning right after Earth formed') }
+            { id: 'middle', label: __alloT('stem.timeline.deep_opt_mid', 'Near the middle of Earth’s history') },
+            { id: 'right_sliver', label: __alloT('stem.timeline.deep_opt_edge', 'In the final 1.5% sliver at the Present edge') },
+            { id: 'left', label: __alloT('stem.timeline.deep_opt_left', 'Near the beginning right after Earth formed') }
           ];
 
           labBody = h('div', { className: 'space-y-3' },
             h('p', { className: 'text-xs leading-relaxed ' + (isContrast ? 'text-white' : 'text-slate-200') },
-              tr('stem.timeline.deep_intro', 'When a timeline spans 10¹ to 10⁹ years, a linear scale squashes all of recorded history into less than 0.001 px. A log₁₀ scale reveals order-of-magnitude spacing.')),
+              __alloT('stem.timeline.deep_intro', 'When a timeline spans 10¹ to 10⁹ years, a linear scale squashes all of recorded history into less than 0.001 px. A log₁₀ scale reveals order-of-magnitude spacing.')),
             h('div', { className: 'rounded-lg p-2.5 space-y-1.5 ' + subCardBg },
               h('label', { htmlFor: 'tl-deep-exp', className: 'text-xs font-bold block' },
-                tr('stem.timeline.deep_slider_lbl', 'Inspect power-of-ten decade: 10^') + deepFocusExp + ' ' + tr('stem.timeline.years_ago', 'years ago')),
+                __alloT('stem.timeline.deep_slider_lbl', 'Inspect power-of-ten decade: 10^') + deepFocusExp + ' ' + __alloT('stem.timeline.years_ago', 'years ago')),
               h('input', {
                 id: 'tl-deep-exp',
                 type: 'range', min: 1, max: 9, step: 1, value: deepFocusExp,
                 onChange: function (e) { setDeepFocusExp(Number(e.target.value)); },
-                'aria-label': tr('stem.timeline.deep_slider_aria', 'Log10 years ago focus decade'),
-                'aria-valuetext': tr('stem.timeline.deep_slider_vt', '10 to the power of ' + deepFocusExp + ' years ago'),
+                'aria-label': __alloT('stem.timeline.deep_slider_aria', 'Log10 years ago focus decade'),
+                'aria-valuetext': __alloT('stem.timeline.deep_slider_vt', '10 to the power of {exp} years ago').replace('{exp}', String(deepFocusExp)),
                 className: 'w-full'
               })
             ),
             deepSvg,
             h('div', { className: 'sr-only' },
-              h('table', { 'aria-label': tr('stem.timeline.deep_table_aria', 'Linear versus logarithmic deep-time positions') },
+              h('table', { 'aria-label': __alloT('stem.timeline.deep_table_aria', 'Linear versus logarithmic deep-time positions') },
                 h('thead', null, h('tr', null,
-                  h('th', { scope: 'col' }, tr('stem.timeline.col_event', 'Milestone')),
-                  h('th', { scope: 'col' }, tr('stem.timeline.col_ya', 'Years ago')),
-                  h('th', { scope: 'col' }, tr('stem.timeline.col_lin_px', 'Linear px from Present')),
-                  h('th', { scope: 'col' }, tr('stem.timeline.col_log10', 'log10(years ago)'))
+                  h('th', { scope: 'col' }, __alloT('stem.timeline.col_event', 'Milestone')),
+                  h('th', { scope: 'col' }, __alloT('stem.timeline.col_ya', 'Years ago')),
+                  h('th', { scope: 'col' }, __alloT('stem.timeline.col_lin_px', 'Linear px from Present')),
+                  h('th', { scope: 'col' }, __alloT('stem.timeline.col_log10', 'log10(years ago)'))
                 )),
                 h('tbody', null,
                   scaled.map(function (ev) {
                     return h('tr', { key: 'row-' + ev.id },
-                      h('th', { scope: 'row' }, ev.label),
+                      h('th', { scope: 'row' }, deepEventLabels[ev.id] || ev.label),
                       h('td', null, ev.yearsAgo.toLocaleString()),
                       h('td', null, ev.linearPxFromPresent + ' px'),
                       h('td', null, String(ev.log10Years))
@@ -1371,9 +1384,9 @@
             // Forecast-before-Reveal challenge
             h('div', { className: 'rounded-lg p-3 space-y-2 ' + subCardBg },
               h('div', { className: 'text-xs font-bold ' + (isContrast ? 'text-yellow-300' : 'text-amber-200') },
-                tr('stem.timeline.deep_forecast_q', 'Forecast check: On a true linear 4.54-billion-year timeline, where do dinosaur extinction (66 Ma) and early humans (0.3 Ma) sit?')),
+                __alloT('stem.timeline.deep_forecast_q', 'Forecast check: On a true linear 4.54-billion-year timeline, where do dinosaur extinction (66 Ma) and early humans (0.3 Ma) sit?')),
               h('p', { className: 'text-xs ' + (isContrast ? 'text-white' : 'text-slate-300') },
-                tr('stem.timeline.deep_forecast_hint', 'Choose your forecast first to unlock the explanation and +15 XP.')),
+                __alloT('stem.timeline.deep_forecast_hint', 'Choose your forecast first to unlock the explanation and +15 XP.')),
               h('div', { className: 'flex flex-wrap gap-2' },
                 deepChoices.map(function (opt) {
                   var selected = deepPick === opt.id;
@@ -1398,13 +1411,13 @@
                 className: isContrast
                   ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-cyan-300 text-black border-2 border-cyan-300 disabled:opacity-50'
                   : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-800 text-white border border-emerald-500 hover:bg-emerald-700 disabled:opacity-50'
-              }, tr('stem.timeline.reveal_btn', 'Check my forecast')),
+              }, __alloT('stem.timeline.reveal_btn', 'Check my forecast')),
               deepRevealed ? h('div', { className: 'text-xs space-y-1 pt-1 border-t ' + (isContrast ? 'border-yellow-300 text-white' : 'border-slate-700 text-slate-200') },
                 h('p', { className: 'font-bold ' + (isContrast ? 'text-yellow-300' : 'text-emerald-300') },
                   deepPick === 'right_sliver'
-                    ? tr('stem.timeline.deep_correct', 'Exactly right! Both sit in the final 1.5% sliver at the Present edge.')
-                    : tr('stem.timeline.deep_reveal', 'Answer: Both sit in the final 1.5% sliver at the Present edge!')),
-                h('p', null, tr('stem.timeline.deep_whynot', 'Why not near the middle? Textbook diagrams often stretch recent eras so readers think "dinosaurs and early humans sit close together near the middle of Earth\'s history." In reality, 66 million years is only 1.45% of 4.54 billion years — and recorded history (5,000 yr) is 0.0001%!')),
+                    ? __alloT('stem.timeline.deep_correct', 'Exactly right! Both sit in the final 1.5% sliver at the Present edge.')
+                    : __alloT('stem.timeline.deep_reveal', 'Answer: Both sit in the final 1.5% sliver at the Present edge!')),
+                h('p', null, __alloT('stem.timeline.deep_whynot', 'Why not near the middle? Textbook diagrams often stretch recent eras so readers think "dinosaurs and early humans sit close together near the middle of Earth\'s history." In reality, 66 million years is only 1.45% of 4.54 billion years — and recorded history (5,000 yr) is 0.0001%!')),
                 deepXpNotice ? h('p', { className: 'font-semibold ' + (isContrast ? 'text-cyan-300' : 'text-amber-200') }, deepXpNotice) : null
               ) : null
             )
@@ -1415,7 +1428,7 @@
           function sendOfflineTimeline() {
             if (activeCrisis.crisis) return;
             _data.current = {
-              title: { text: { headline: tr('stem.timeline.offline_tl_title', 'Offline Extracted Timeline'), text: tr('stem.timeline.offline_tl_desc', 'Chronologically sorted dates extracted offline.') } },
+              title: { text: { headline: __alloT('stem.timeline.offline_tl_title', 'Offline Extracted Timeline'), text: __alloT('stem.timeline.offline_tl_desc', 'Chronologically sorted dates extracted offline.') } },
               events: extracted.events.map(function (ev) {
                 return { start_date: { year: ev.timelineYear }, text: { headline: ev.displayYear + ': ' + ev.headline, text: ev.text } };
               })
@@ -1428,18 +1441,18 @@
           }
           labBody = h('div', { className: 'space-y-3' },
             h('p', { className: 'text-xs leading-relaxed ' + (isContrast ? 'text-white' : 'text-slate-200') },
-              tr('stem.timeline.coach_intro', 'Offline Chronology Coach extracts BCE/CE and 4-digit years directly in your browser (0 AI calls), sorts candidate milestones chronologically, and flags undated claims to verify.')),
+              __alloT('stem.timeline.coach_intro', 'Offline Chronology Coach extracts BCE/CE and 4-digit years directly in your browser (0 AI calls), sorts candidate milestones chronologically, and flags undated claims to verify.')),
             h('div', { className: 'rounded-lg p-3 space-y-2 ' + subCardBg },
               h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
                 h('span', { className: 'text-xs font-bold ' + (isContrast ? 'text-yellow-300' : 'text-emerald-300') },
-                  tr('stem.timeline.extracted_hdr', 'Sorted dated milestones found: ') + extracted.events.length),
+                  __alloT('stem.timeline.extracted_hdr', 'Sorted dated milestones found: ') + extracted.events.length),
                 extracted.events.length > 0 ? h('button', {
                   type: 'button',
                   onClick: sendOfflineTimeline,
                   className: isContrast
                     ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-yellow-300 text-black border-2 border-yellow-300'
                     : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-800 text-white border border-emerald-500 hover:bg-emerald-700'
-                }, tr('stem.timeline.send_offline_btn', 'Send to Timeline Window (Offline)')) : null
+                }, __alloT('stem.timeline.send_offline_btn', 'Send to Timeline Window (Offline)')) : null
               ),
               extracted.events.length > 0
                 ? h('ol', { className: 'list-decimal pl-4 space-y-1 text-xs' },
@@ -1449,23 +1462,23 @@
                         ev.headline);
                     }))
                 : h('p', { className: 'text-xs ' + (isContrast ? 'text-white' : 'text-slate-300') },
-                    tr('stem.timeline.no_extracted', 'Paste sentences with years (like "44 BCE", "1609 CE", or "1969") in the passage box above to preview sorted milestones offline.')),
+                    __alloT('stem.timeline.no_extracted', 'Paste sentences with years (like "44 BCE", "1609 CE", or "1969") in the passage box above to preview sorted milestones offline.')),
               extracted.undatedClaims.length > 0 ? h('div', { className: 'pt-2 border-t ' + (isContrast ? 'border-yellow-300' : 'border-slate-700') },
                 h('div', { className: 'text-xs font-bold ' + (isContrast ? 'text-yellow-300' : 'text-amber-300') },
-                  tr('stem.timeline.undated_hdr', 'Undated claims to check or date manually (') + extracted.undatedClaims.length + '):'),
+                  __alloT('stem.timeline.undated_hdr', 'Undated claims to check or date manually (') + extracted.undatedClaims.length + '):'),
                 h('ul', { className: 'list-disc pl-4 mt-1 space-y-1 text-xs ' + (isContrast ? 'text-white' : 'text-slate-300') },
                   extracted.undatedClaims.map(function (u, idx) { return h('li', { key: 'und-' + idx }, u); }))
               ) : null
             ),
             h('div', { className: 'space-y-1.5' },
               h('label', { htmlFor: 'tl-coach-note', className: 'text-xs font-bold block ' + (isContrast ? 'text-yellow-300' : 'text-slate-200') },
-                tr('stem.timeline.coach_note_lbl', 'Offline chronology scratchpad (stays in memory, safety-screened)')),
+                __alloT('stem.timeline.coach_note_lbl', 'Offline chronology scratchpad (stays in memory, safety-screened)')),
               h('textarea', {
                 id: 'tl-coach-note',
                 rows: 2,
                 value: coachNote,
                 onChange: function (e) { setCoachNote(e.target.value); },
-                placeholder: tr('stem.timeline.coach_note_ph', 'Jot down a missing date to verify or an event order note…'),
+                placeholder: __alloT('stem.timeline.coach_note_ph', 'Jot down a missing date to verify or an event order note…'),
                 className: isContrast
                   ? 'w-full rounded-lg bg-black border-2 border-yellow-300 p-2 text-xs text-white placeholder-slate-300'
                   : 'w-full rounded-lg bg-slate-950/80 border border-slate-700 p-2 text-xs text-slate-100 placeholder-slate-400'
@@ -1475,16 +1488,16 @@
         }
 
         chronologyLabsPanel = h('section', {
-          'aria-label': tr('stem.timeline.labs_region_aria', 'Interactive Chronology Labs and Offline Date Coach'),
+          'aria-label': __alloT('stem.timeline.labs_region_aria', 'Interactive Chronology Labs and Offline Date Coach'),
           className: 'rounded-xl p-3.5 space-y-3 ' + panelBg
         },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
             h('h3', { className: 'text-sm font-bold ' + (isContrast ? 'text-yellow-300' : 'text-rose-200') },
-              tr('stem.timeline.labs_title', '🧭 Chronology Scale Labs & Offline Coach')),
-            h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.timeline.labs_tabs_aria', 'Chronology lab selector') },
-              h('button', { type: 'button', onClick: function () { setLabTab('bce'); }, 'aria-pressed': labTab === 'bce' ? 'true' : 'false', className: tabBtnCls(labTab === 'bce') }, tr('stem.timeline.tab_bce', 'BCE/CE Span')),
-              h('button', { type: 'button', onClick: function () { setLabTab('deeptime'); }, 'aria-pressed': labTab === 'deeptime' ? 'true' : 'false', className: tabBtnCls(labTab === 'deeptime') }, tr('stem.timeline.tab_deep', 'Deep-Time Log')),
-              h('button', { type: 'button', onClick: function () { setLabTab('coach'); }, 'aria-pressed': labTab === 'coach' ? 'true' : 'false', className: tabBtnCls(labTab === 'coach') }, tr('stem.timeline.tab_coach', 'Offline Coach'))
+              __alloT('stem.timeline.labs_title', '🧭 Chronology Scale Labs & Offline Coach')),
+            h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': __alloT('stem.timeline.labs_tabs_aria', 'Chronology lab selector') },
+              h('button', { type: 'button', onClick: function () { setLabTab('bce'); }, 'aria-pressed': labTab === 'bce' ? 'true' : 'false', className: tabBtnCls(labTab === 'bce') }, __alloT('stem.timeline.tab_bce', 'BCE/CE Span')),
+              h('button', { type: 'button', onClick: function () { setLabTab('deeptime'); }, 'aria-pressed': labTab === 'deeptime' ? 'true' : 'false', className: tabBtnCls(labTab === 'deeptime') }, __alloT('stem.timeline.tab_deep', 'Deep-Time Log')),
+              h('button', { type: 'button', onClick: function () { setLabTab('coach'); }, 'aria-pressed': labTab === 'coach' ? 'true' : 'false', className: tabBtnCls(labTab === 'coach') }, __alloT('stem.timeline.tab_coach', 'Offline Coach'))
             )
           ),
           labBody
@@ -1518,19 +1531,19 @@
             className: isContrast
               ? 'text-lg font-bold text-yellow-300'
               : 'text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-300 via-pink-300 to-amber-200'
-          }, t('stem.timeline.title', '🕰️ Timeline Studio — turn a reading into a timeline'))
+          }, __alloT('stem.timeline.title', '🕰️ Timeline Studio — turn a reading into a timeline'))
         ),
         renderChronologyRailSvg(),
         h('p', { className: 'text-sm leading-relaxed ' + (isContrast ? 'text-white' : 'text-slate-300') },
-          t('stem.timeline.blurb', 'Paste a reading — a history handout, a biography, the story of a scientific discovery — and the AI finds the dated events and lays them out as an interactive timeline you can scroll and step through. Great for turning dense text into a clear sequence.')),
+          __alloT('stem.timeline.blurb', 'Paste a reading — a history handout, a biography, the story of a scientific discovery — and the AI finds the dated events and lays them out as an interactive timeline you can scroll and step through. Great for turning dense text into a clear sequence.')),
         h('label', { className: 'text-xs font-bold ' + (isContrast ? 'text-yellow-300' : 'text-slate-300'), htmlFor: 'tl-src' },
-          t('stem.timeline.source_label', 'Paste the text to turn into a timeline')),
+          __alloT('stem.timeline.source_label', 'Paste the text to turn into a timeline')),
         h('textarea', {
           id: 'tl-src',
           value: sourceText,
           onChange: function (e) { setSourceText(e.target.value); },
           rows: 8,
-          placeholder: t('stem.timeline.placeholder', 'Paste a passage with dates — e.g. a chapter on the Space Race, a scientist’s biography, the events of a novel…'),
+          placeholder: __alloT('stem.timeline.placeholder', 'Paste a passage with dates — e.g. a chapter on the Space Race, a scientist’s biography, the events of a novel…'),
           className: isContrast
             ? 'w-full rounded-xl bg-black border-2 border-yellow-300 p-3 text-sm text-white placeholder-slate-300 focus:border-cyan-300 focus:outline-none resize-y'
             : 'w-full rounded-xl bg-slate-900/70 border border-slate-700 p-3 text-sm text-slate-100 placeholder-slate-400 focus:border-rose-500 focus:outline-none resize-y'
@@ -1538,7 +1551,7 @@
         crisisBanner,
         h('div', { className: 'flex flex-wrap items-center gap-3' },
           h('label', { className: 'text-xs flex items-center gap-2 ' + (isContrast ? 'text-white' : 'text-slate-300') },
-            t('stem.timeline.reading_level', 'Reading level'),
+            __alloT('stem.timeline.reading_level', 'Reading level'),
             h('select', {
               value: grade,
               onChange: function (e) { setGrade(e.target.value); },
@@ -1546,10 +1559,10 @@
                 ? 'rounded-lg bg-black border-2 border-yellow-300 px-2 py-1 text-xs text-white'
                 : 'rounded-lg bg-slate-900/70 border border-slate-700 px-2 py-1 text-xs text-slate-100'
             },
-              h('option', { value: 'early-elementary' }, t('stem.timeline.lvl_early', 'Early elementary')),
-              h('option', { value: 'upper-elementary' }, t('stem.timeline.lvl_upper', 'Upper elementary')),
-              h('option', { value: 'middle-school' }, t('stem.timeline.lvl_middle', 'Middle school')),
-              h('option', { value: 'high-school' }, t('stem.timeline.lvl_high', 'High school')))),
+              h('option', { value: 'early-elementary' }, __alloT('stem.timeline.lvl_early', 'Early elementary')),
+              h('option', { value: 'upper-elementary' }, __alloT('stem.timeline.lvl_upper', 'Upper elementary')),
+              h('option', { value: 'middle-school' }, __alloT('stem.timeline.lvl_middle', 'Middle school')),
+              h('option', { value: 'high-school' }, __alloT('stem.timeline.lvl_high', 'High school')))),
           h('button', {
             type: 'button',
             onClick: generate,
@@ -1557,16 +1570,16 @@
             className: isContrast
               ? 'px-4 py-2.5 rounded-xl text-sm font-bold text-yellow-300 bg-black border-2 border-yellow-300 disabled:opacity-60 transition-all'
               : 'px-4 py-2.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 disabled:opacity-60 shadow-md shadow-rose-600/20 transition-all',
-            'aria-label': t('stem.timeline.generate_title', 'Generate an interactive timeline from the pasted text')
-          }, busy ? t('stem.timeline.generating', '✨ Building…') : t('stem.timeline.generate', '✨ Build the timeline')),
+            'aria-label': __alloT('stem.timeline.generate_title', 'Generate an interactive timeline from the pasted text')
+          }, busy ? __alloT('stem.timeline.generating', '✨ Building…') : __alloT('stem.timeline.generate', '✨ Build the timeline')),
           h('button', {
             type: 'button',
             onClick: function () { openPopup(); },
             className: isContrast
               ? 'px-3 py-2.5 rounded-xl text-xs font-bold text-yellow-300 bg-black border-2 border-yellow-300 transition-all'
               : 'px-3 py-2.5 rounded-xl text-xs font-bold text-slate-200 bg-slate-700 hover:bg-slate-600 transition-all',
-            'aria-label': t('stem.timeline.build_title', 'Open the timeline window to build one by hand')
-          }, t('stem.timeline.build', '✍️ Build by hand'))),
+            'aria-label': __alloT('stem.timeline.build_title', 'Open the timeline window to build one by hand')
+          }, __alloT('stem.timeline.build', '✍️ Build by hand'))),
         statusLine,
         chronologyLabsPanel,
         h('div', {
@@ -1574,11 +1587,11 @@
             ? 'bg-black rounded-xl p-3 border-2 border-yellow-300 text-xs text-white space-y-1.5'
             : 'bg-slate-800/60 rounded-xl p-3 border border-slate-700 text-xs text-slate-300 space-y-1.5'
         },
-          h('div', null, (aiOn ? '✨ ' + t('stem.timeline.ai_on', 'AI is ON — it reads your text and pulls out the dated events.')
-            : '🌱 ' + t('stem.timeline.ai_off', 'AI hints are off — use “Build by hand” to add events yourself in the timeline window.'))),
-          h('div', null, '🔒 ' + t('stem.timeline.privacy', 'Your text and the timeline stay in memory — nothing is saved or graded.'))),
+          h('div', null, (aiOn ? '✨ ' + __alloT('stem.timeline.ai_on', 'AI is ON — it reads your text and pulls out the dated events.')
+            : '🌱 ' + __alloT('stem.timeline.ai_off', 'AI hints are off — use “Build by hand” to add events yourself in the timeline window.'))),
+          h('div', null, '🔒 ' + __alloT('stem.timeline.privacy', 'Your text and the timeline stay in memory — nothing is saved or graded.'))),
         h('p', { className: 'text-[0.6875rem] leading-relaxed ' + (isContrast ? 'text-white' : 'text-slate-300') },
-          t('stem.timeline.credit', 'Timeline rendering: TimelineJS by Northwestern University Knight Lab (timeline.knightlab.com), free and open source under the Mozilla Public License. The timeline library loads from Knight Lab’s CDN, so this tool needs internet.'))
+          __alloT('stem.timeline.credit', 'Timeline rendering: TimelineJS by Northwestern University Knight Lab (timeline.knightlab.com), free and open source under the Mozilla Public License. The timeline library loads from Knight Lab’s CDN, so this tool needs internet.'))
       );
     }
   });

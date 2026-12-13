@@ -233,6 +233,8 @@
       starters: starters,
       checklist: checklist,
       defaultLevel: r.defaultLevel === 'starters' || r.defaultLevel === 'independent' ? r.defaultLevel : 'frames',
+      fadeStep: Number(r.fadeStep) > 0 ? Math.floor(Number(r.fadeStep)) : 0,
+      fadeTotal: Number(r.fadeTotal) > 0 ? Math.floor(Number(r.fadeTotal)) : 0,
       maxAttempts: 2,
     };
   }
@@ -746,6 +748,24 @@
             retryText: fmt(L.cs_try_again || '{right} of {total} cards match.', { right: right, total: cards.length }),
             missedText: L.cs_revealed || 'Here is where each card belongs.',
           });
+          if (outcome === 'retry' && !isCheck && csRuleCueBox) {
+            var seenCats = Object.create(null);
+            var ruleLines = [];
+            cards.forEach(function (c) {
+              if (grades[c.id] === 'wrong' && c.category && !seenCats[c.category]) {
+                seenCats[c.category] = true;
+                var catObj = catById[c.category];
+                if (catObj) {
+                  ruleLines.push(catObj.label + (catObj.description ? ': ' + catObj.description : ''));
+                }
+              }
+            });
+            csRuleCueBox.textContent = ruleLines.length
+              ? ('Category rule check — ' + ruleLines.slice(0, 3).join(' | '))
+              : 'Category rule check: compare each highlighted card against the category headings before trying again.';
+            csRuleCueBox.hidden = false;
+            if (typeof ctx.support === 'function') ctx.support('diag_sort_rule');
+          }
           if (outcome === 'correct' || outcome === 'missed') {
             locked = true;
             checkBtn.disabled = true;
@@ -774,12 +794,21 @@
       text: L.cs_reset || 'Reset sort',
     });
 
+    var csRuleCueBox = !isCheck ? el('p', {
+      class: 'muted',
+      'data-cs-rule-cue': '1',
+      role: 'status',
+      'aria-live': 'polite',
+      style: 'margin:8px 0;padding:8px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+    }) : null;
     root.appendChild(promptEl);
     if (dirEl.textContent) root.appendChild(dirEl);
     var csTools = [hintBtn, exBtn].filter(Boolean);
     if (csTools.length) root.appendChild(el('div', { class: 'row sw-tools-row' }, csTools));
     if (hintBox) root.appendChild(hintBox);
     if (exBox) root.appendChild(exBox);
+    if (csRuleCueBox) root.appendChild(csRuleCueBox);
     root.appendChild(selNote);
     root.appendChild(trayWrap);
     root.appendChild(binsWrap);
@@ -1042,9 +1071,11 @@
           text: grade === 'right' ? (L.sq_badge_right || 'In place') : (L.sq_badge_wrong || 'Check position'),
         }) : null;
 
+        var anchorOk = !isCheck && grade === 'right' && (idx === 0 || idx === current.length - 1);
         listEl.appendChild(el('li', {
-          class: 'sq-row' + (isPicked ? ' is-selected' : '') + (grade === 'right' ? ' is-right' : grade === 'wrong' ? ' is-wrong' : ''),
+          class: 'sq-row' + (isPicked ? ' is-selected' : '') + (grade === 'right' ? ' is-right' : grade === 'wrong' ? ' is-wrong' : '') + (anchorOk ? ' is-anchor-ok' : ''),
           'data-sq-step': step.id,
+          'data-seq-anchor-ok': anchorOk ? '1' : null,
         }, [
           el('span', { class: 'sq-num', 'aria-hidden': 'true', text: String(idx + 1) }),
           el('div', { class: 'sq-body' }, [
@@ -1088,6 +1119,17 @@
             retryText: fmt(L.sq_try_again || '{right} of {total} steps are in the right place.', { right: right, total: current.length }),
             missedText: L.sq_revealed || 'Here is the order from first to last.',
           });
+          if (outcome === 'retry' && !isCheck && seqAnchorCue) {
+            var firstOk = current.length > 0 && Number(current[0].order) === 0;
+            var lastOk = current.length > 1 && Number(current[current.length - 1].order) === current.length - 1;
+            seqAnchorCue.textContent = (firstOk && lastOk)
+              ? 'First and last anchors are locked in place! Now order the middle steps (Next / Then).'
+              : (firstOk ? 'Step 1 is locked in! Find what happens last, then arrange the middle steps.'
+                : (lastOk ? 'The last step is locked in! Find what happens first, then arrange the middle steps.'
+                  : 'Anchor strategy: lock Step 1 (First) and the final step (Finally) first, then check Next / Then.'));
+            seqAnchorCue.hidden = false;
+            if (typeof ctx.support === 'function') ctx.support('diag_seq_anchor');
+          }
           if (outcome === 'correct' || outcome === 'missed') {
             locked = true;
             checkBtn.disabled = true;
@@ -1116,12 +1158,21 @@
       text: L.sq_reset || 'Reset order',
     });
 
+    var seqAnchorCue = !isCheck ? el('p', {
+      class: 'muted',
+      'data-seq-anchor-cue': '1',
+      role: 'status',
+      'aria-live': 'polite',
+      style: 'margin:8px 0;padding:8px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+    }) : null;
     root.appendChild(promptEl);
     if (dirEl.textContent) root.appendChild(dirEl);
     var sqTools = [hintBtn, exBtn].filter(Boolean);
     if (sqTools.length) root.appendChild(el('div', { class: 'row sw-tools-row' }, sqTools));
     if (hintBox) root.appendChild(hintBox);
     if (exBox) root.appendChild(exBox);
+    if (seqAnchorCue) root.appendChild(seqAnchorCue);
     root.appendChild(listEl);
     root.appendChild(el('div', { class: 'row sw-actions' }, [checkBtn, resetBtn]));
     root.appendChild(revealBox);
@@ -1576,6 +1627,14 @@
     if (twTools.length) root.appendChild(el('div', { class: 'row sw-tools-row' }, twTools));
     if (hintBox) root.appendChild(hintBox);
     if (exBox) root.appendChild(exBox);
+    if (Number(item.fadeStep) > 0 && Number(item.fadeTotal) > 1) {
+      root.appendChild(el('p', {
+        class: 'muted',
+        'data-tw-fade-badge': String(item.fadeStep),
+        style: 'margin:6px 0;padding:6px 10px;border-radius:8px;border:1px solid var(--accent);background:var(--soft);font-weight:600;font-size:0.9rem',
+        text: 'Gradual release — Prompt ' + item.fadeStep + ' of ' + item.fadeTotal + ': starts at ' + levelLabelOf(activeLevel) + ' (you can adjust anytime).',
+      }));
+    }
     root.appendChild(switcher);
     root.appendChild(framesPanel);
     root.appendChild(editorPanel);

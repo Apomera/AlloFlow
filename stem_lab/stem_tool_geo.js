@@ -1664,10 +1664,10 @@ window.StemLab = window.StemLab || {
         placeA: { name: 'Alaska (USA)', city: 'Anchorage', lat: 61.22, lng: -149.90, repLat: 64.2, areaKm2: 1723337 },
         placeB: { name: 'Mexico', city: 'Mexico City', lat: 19.43, lng: -99.13, repLat: 23.6, areaKm2: 1964375 },
         forecastQuestion: 'Alaska looks far larger than Mexico on most classroom flat maps. Which actually covers more real land area?',
-        choices: ['Mexico is slightly larger (~1.14\u00d7)', 'Alaska is about 3\u00d7 larger', 'Alaska is about 5\u00d7 larger', 'They differ by more than 10\u00d7'],
+        choices: ['Mexico is slightly larger (~1.14\u00d7)', 'Alaska is about 3\u00d7 larger in land area', 'Alaska is about 5\u00d7 larger', 'They differ by more than 10\u00d7'],
         answer: 'Mexico is slightly larger (~1.14\u00d7)',
         whyNot: _toNullMap({
-          'Alaska is about 3\u00d7 larger': 'Alaska only looks 3\u20134\u00d7 larger on Mercator because sec\u00b2(64.2\u00b0) \u2248 5.27\u00d7 inflates Alaska while Mexico at 23.6\u00b0 N is only stretched 1.19\u00d7.',
+          'Alaska is about 3\u00d7 larger in land area': 'Alaska only looks 3\u20134\u00d7 larger on Mercator because sec\u00b2(64.2\u00b0) \u2248 5.27\u00d7 inflates Alaska while Mexico at 23.6\u00b0 N is only stretched 1.19\u00d7.',
           'Alaska is about 5\u00d7 larger': '5.27\u00d7 is Alaska\u2019s Mercator area inflation factor, not its real size advantage — Mexico (1.96M km\u00b2) actually beats Alaska (1.72M km\u00b2)!',
           'They differ by more than 10\u00d7': 'Their true areas are close (1.96M vs 1.72M km\u00b2), with lower-latitude Mexico actually larger.'
         }),

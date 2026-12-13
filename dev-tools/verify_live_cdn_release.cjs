@@ -158,7 +158,7 @@ function evaluateSecurityHeaders({ rootHeaders = {}, engineHeaders = {} }) {
 function evaluateVeraPdfHtml(status, body) {
   const text = String(body || '');
   if (status !== 200 || !text.length) return { ok: false, reason: `HTTP ${status} / empty` };
-  const hasMarkers = text.includes('Independent PDF/UA-1 validator')
+  const hasMarkers = text.includes('Independent PDF/UA validator')
     && text.includes("type: 'verapdf-ready'")
     && text.includes('boot();');
   if (!hasMarkers) {

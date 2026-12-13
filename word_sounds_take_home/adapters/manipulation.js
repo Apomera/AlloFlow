@@ -93,6 +93,7 @@ module.exports = {
     if (missing.length) return { missing: missing };
     var phonemes = (Array.isArray(w.phonemes) ? w.phonemes : []).map(function (p) { return env.label(p); }).filter(Boolean);
     var phonemeClips = phonemes.map(function (lbl) { return env.phonemeClip(lbl) || null; });
+    var targetPhonemeClips = targetPhonemes.map(function (lbl) { return env.phonemeClip(lbl) || null; });
     var changeIndex = 0;
     for (var ci = 0; ci < phonemes.length; ci++) {
       if (targetPhonemes[ci] !== phonemes[ci]) { changeIndex = ci; break; }
@@ -102,6 +103,7 @@ module.exports = {
       phonemes: phonemes, changeIndex: changeIndex };
     if (targetPhonemes.length) outItem.targetPhonemes = targetPhonemes;
     if (phonemeClips.some(Boolean)) outItem.phonemeClips = phonemeClips;
+    if (targetPhonemeClips.some(Boolean)) outItem.targetPhonemeClips = targetPhonemeClips;
     return { item: outItem };
   },
   helpSteps: function (item, ctx) {
@@ -120,23 +122,25 @@ module.exports = {
     if (wrongIdx < 0) { for (var j = 0; j < choices.length; j++) if (j !== rightIdx) { wrongIdx = j; break; } }
     var keepChoices = rightIdx >= 0 && wrongIdx >= 0 ? [rightIdx, wrongIdx].sort(function (a, b) { return a - b; }) : null;
     var newWordClip = Array.isArray(item.answerAudio) ? item.answerAudio[0] : null;
+    var targetClips = (Array.isArray(item.targetPhonemeClips) ? item.targetPhonemeClips : []).filter(Boolean);
+    var modelClips = targetClips.length ? targetClips : clips;
     return [
       { id: 'again', label: 'Listen again', announce: 'Listen again', audio: (item.instruction || []).slice(), gapMs: 120 },
       { id: 'slower', label: 'Slower', announce: 'Slower',
         audio: item.wordAudio ? [item.wordAudio] : (item.instruction || []).slice(),
         rate: timings.slowRate || 0.7, fallbackAudio: clips.slice(), fallbackGapMs: timings.slowFallbackGapMs || 250 },
-      { id: 'cue', label: 'Here is the first sound', announce: 'Here is the first sound',
+      { id: 'cue', label: 'Listen to the sound that changes', announce: 'Listen to the sound that changes', cuePosition: 'change',
         audio: (item.phonemeClips && item.phonemeClips[changeIdx]) ? [item.phonemeClips[changeIdx]] : (item.wordAudio ? [item.wordAudio] : []),
-        boxes: phonemes.map(function (p, idx) { return { index: idx, lit: idx === changeIdx, filled: idx === changeIdx, label: idx === changeIdx ? p : '', clip: (item.phonemeClips && item.phonemeClips[idx]) || null }; }),
+        boxes: phonemes.map(function (p, idx) { return { index: idx, lit: idx === changeIdx, filled: idx === changeIdx, swapped: idx === changeIdx, label: idx === changeIdx ? p : '', clip: (item.phonemeClips && item.phonemeClips[idx]) || null }; }),
         keepChoices: keepChoices },
       { id: 'model', label: 'Watch and listen', announce: 'Watch and listen',
-        audio: clips.slice().concat(newWordClip ? [newWordClip] : []), gapMs: timings.modelBoxGapMs || 380,
+        audio: modelClips.slice().concat(newWordClip ? [newWordClip] : []), gapMs: timings.modelBoxGapMs || 380,
         boxes: phonemes.map(function (p, idx) {
           return { index: idx, lit: true, filled: true, swapped: idx === changeIdx, label: p,
             nextLabel: idx === changeIdx ? (item.type === 'deletion' ? '' : (targetPhonemes[idx] || '')) : p,
-            clip: (item.phonemeClips && item.phonemeClips[idx]) || null };
+            clip: (item.targetPhonemeClips && item.targetPhonemeClips[idx]) || (item.phonemeClips && item.phonemeClips[idx]) || null };
         }),
-        swap: { index: changeIdx, type: item.type || 'substitution' }, clearAfter: true },
+        swap: { index: changeIdx, type: item.type || 'substitution' }, fillInOrder: true, clearAfter: true },
     ];
   },
   render: function (item, ctx) {
@@ -257,7 +261,8 @@ module.exports = {
     }
     // Opening sequence (word_sounds_module.js:16890-16937): the instruction,
     // 400 ms, then every choice in turn with 350 ms between.
-    if (!ctx.isDone()) {
+    // Deferred when Guided practice models the item first (ctx.willModelFirst) so the two audio streams never collide.
+    if (!ctx.isDone() && !ctx.willModelFirst) {
       run(instructionSteps(400).concat(item.choices.map(function (c, i) { return { id: c.audio, gap: 350, hi: i }; })));
     }
     return {

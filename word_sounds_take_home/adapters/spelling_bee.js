@@ -40,6 +40,8 @@ module.exports = {
     spelling_bee_letter_keys: 'Letter keys',
     spelling_bee_delete: 'Delete the last letter',
     spelling_bee_clear: 'Clear',
+    spelling_bee_di_retry: 'Stretch the word into {total} letter slots. Tap Hear it slowly, then fix only the highlighted boxes.',
+    spelling_bee_di_ccc: 'Copy and compare: say each letter aloud in order — {letters}.',
   },
   prepare: function (w, env) {
     var word = String(env.word || '').trim();
@@ -117,7 +119,23 @@ module.exports = {
         : ctx.el('span', { class: 'slot', style: 'min-width:clamp(34px,10vw,52px);min-height:clamp(44px,12vw,56px)' });
     });
     var boxRow = ctx.el('div', { class: 'slots', 'aria-hidden': 'true', dir: 'ltr' }, boxes);
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
     var countLine = ctx.el('p', { role: 'status', 'aria-live': 'polite', hidden: true });
+    var retryCue = !isCheck ? ctx.el('p', {
+      class: 'muted',
+      'data-spelling-boxes': '1',
+      'data-di-retry-cue': '1',
+      style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+      text: ctx.fmt(L.spelling_bee_di_retry || 'Stretch the word into {total} letter slots. Tap Hear it slowly, then fix only the highlighted boxes.', { total: total }),
+    }) : null;
+    var cccCue = !isCheck ? ctx.el('p', {
+      class: 'letters',
+      'data-spelling-ccc': '1',
+      style: 'margin:8px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--ok);background:var(--ok-bg);font-weight:700',
+      hidden: true,
+      text: ctx.fmt(L.spelling_bee_di_ccc || 'Copy and compare: say each letter aloud in order — {letters}.', { letters: written.split('').join(' - ') }),
+    }) : null;
     var draw = function () {
       var typed = value();
       var shown = ctx.attempts() > 0;
@@ -135,6 +153,7 @@ module.exports = {
       countLine.hidden = !(shown && typed);
       countLine.textContent = ctx.fmt(L.spelling_bee_letters_correct, { count: right, total: total });
       moreBtn.textContent = typed.indexOf('_') >= 0 ? L.spelling_bee_hint_more : L.spelling_bee_hint_vowels;
+      moreBtn.setAttribute('data-bi-key', typed.indexOf('_') >= 0 ? 'show_more' : 'show_vowels');
       if (checkBtn) checkBtn.setAttribute('aria-disabled', ctx.isDone() || !typed.trim() || (hasFixed && !own(typed)) ? 'true' : 'false');
       var hintsUnlocked = !ctx.check && shown;
       firstBtn.hidden = !hintsUnlocked;
@@ -162,16 +181,18 @@ module.exports = {
       lastSubmitted = answer;
       // wsSpellSame: a word with a fixed slot is judged on its letters.
       told = true;
-      ctx.answer(answer, hasFixed ? own(answer) === own(word) : answer === word.trim().toLowerCase(), {
+      var outcome = ctx.answer(answer, hasFixed ? own(answer) === own(word) : answer === word.trim().toLowerCase(), {
         correctText: ctx.fmt(L.spelling_bee_correct, { word: written }),
         missedText: ctx.fmt(L.spelling_bee_missed, { word: written }),
       });
-      // A first miss keeps the spelling; the boxes now mark each letter.
+      if (retryCue && outcome === 'retry') retryCue.hidden = false;
+      if (cccCue && outcome === 'missed') cccCue.hidden = false;
+      // A first miss keeps the spelling; the boxes now show each letter.
       draw();
     };
     // "Slow" plays at the unified 0.75x slow rate (clamps to 0.5x when global Slower 0.75x is also active).
     var playSlow = function () { ctx.play(item.wordAudio, 0.75); };
-    var firstBtn = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', on: { click: function () {
+    var firstBtn = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', 'data-bi-key': 'first_letter_hint', hidden: true, 'aria-disabled': 'true', on: { click: function () {
       if (ctx.isDone() || ctx.check || ctx.attempts() <= 0) return;
       // The first LETTER, after any fixed slot in front of it.
       var at = 0;
@@ -182,7 +203,7 @@ module.exports = {
       edit(next, 'spelling_first_letter');
     } }, text: L.spelling_bee_first_letter });
     // "Show Vowels", then "Show More" one letter at a time (:19846-19863).
-    var moreBtn = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', on: { click: function () {
+    var moreBtn = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', 'data-bi-key': 'show_vowels', hidden: true, 'aria-disabled': 'true', on: { click: function () {
       if (ctx.isDone() || ctx.check || ctx.attempts() <= 0) return;
       var current = value().toLowerCase();
       var letters = written.split('');
@@ -201,10 +222,12 @@ module.exports = {
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: L.hear_question }),
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: L.hear_word }),
-      ctx.el('button', { type: 'button', on: { click: function () { ctx.support('slowReplays'); playSlow(); } }, text: L.spelling_bee_slow }),
+      ctx.el('button', { type: 'button', 'data-bi-key': 'tools_slower', on: { click: function () { ctx.support('slowReplays'); playSlow(); } }, text: L.spelling_bee_slow }),
     ]));
     ctx.root.appendChild(boxRow);
     ctx.root.appendChild(countLine);
+    if (retryCue) ctx.root.appendChild(retryCue);
+    if (cccCue) ctx.root.appendChild(cccCue);
     ctx.root.appendChild(ctx.el('label', { for: inputId, text: L.spelling_bee_input }));
     ctx.root.appendChild(input);
     // On-screen letters for students without a keyboard (2026-11-07 parity audit). Typing still works.

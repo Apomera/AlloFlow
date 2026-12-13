@@ -34195,7 +34195,7 @@ Use professional language. Refer to "the student" (not the codename).`;
             if (!selectedStudent) return;
             const behaviorText = String(quickAbcDraft.behavior || '').trim();
             if (!behaviorText) {
-                if (addToast) addToast('Choose or type a behavior first', 'info');
+                if (addToast) addToast(tt('behavior_lens.quick_abc.choose_behavior_first', 'Choose or type a behavior first'), 'info');
                 return;
             }
             const now = new Date();
@@ -34220,7 +34220,7 @@ Use professional language. Refer to "the student" (not the codename).`;
             setLastQuickAbcEntry(entry);
             setQuickAbcDraft({ behavior: '', antecedent: '', consequence: '', setting: '', fn: '', intensity: 3, notes: '' });
             blAnnounceToSR(`Quick ABC observation saved for ${selectedStudent}: ${behaviorText}.`);
-            if (addToast) addToast(`Quick ABC saved: ${behaviorText}`, 'success');
+            if (addToast) addToast(tt('behavior_lens.quick_abc.saved_toast', 'Quick ABC saved: {behavior}', { behavior: behaviorText }), 'success');
         };
         const undoQuickAbcEntry = () => {
             if (!lastQuickAbcEntry) return;
@@ -34228,7 +34228,7 @@ Use professional language. Refer to "the student" (not the codename).`;
             setAbcEntries(prev => prev.filter(item => item && item.id !== removeId));
             setLastQuickAbcEntry(null);
             blAnnounceToSR('Removed last quick ABC observation.');
-            if (addToast) addToast('Quick ABC entry undone', 'info');
+            if (addToast) addToast(tt('behavior_lens.quick_abc.undone_toast', 'Quick ABC entry undone'), 'info');
         };
         const renderQuickAbcComposer = (opts = {}) => {
             const topFieldValues = (field, limit) => {
@@ -35701,7 +35701,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                         className: 'shrink-0 ms-auto min-h-10 px-3 py-1.5 rounded-full border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 transition-colors flex items-center gap-1.5',
                         title: tt('behavior_lens.quick_jump.title_hint', 'Jump to any tool (Ctrl+K)')
                     }, '🔍 ', h('span', { className: 'hidden sm:inline' }, tt('behavior_lens.quick_jump.button', 'Jump')), h('kbd', { className: 'hidden md:inline-block px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-mono text-slate-600' }, 'Ctrl+K')),
-                    h('button', { type: 'button', ref: behaviorLensCloseRef, 'aria-label': 'Close BehaviorLens', onClick: onClose,
+                    h('button', { type: 'button', ref: behaviorLensCloseRef, 'aria-label': tt('behavior_lens.header.close_aria', 'Close BehaviorLens'), onClick: onClose,
                         className: 'shrink-0 min-w-11 min-h-11 p-2 rounded-full text-slate-600 hover:bg-slate-100 transition-colors' }, h(X, { size: 24, 'aria-hidden': 'true' })),
                     h('div', { className: 'w-full flex flex-wrap items-center gap-2' },
                         // Data Quality Badge (shown only when a student has logged ABC data)
@@ -35709,21 +35709,21 @@ Use professional language. Refer to "the student" (not the codename).`;
                         // Active workspace warnings stay immediately visible
                         workspaceCapacityWarning && h('div', {
                             role: 'status',
-                            'aria-label': 'BehaviorLens browser storage nearing capacity',
+                            'aria-label': tt('behavior_lens.header.storage_near_capacity_aria', 'BehaviorLens browser storage nearing capacity'),
                             className: 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-amber-50 border-amber-300 text-amber-900',
-                            title: 'Export a workspace backup before browser storage fills up'
+                            title: tt('behavior_lens.header.storage_near_capacity_title', 'Export a workspace backup before browser storage fills up')
                         }, 'Storage near limit'),
                         localTabConflict && h('div', {
                             role: 'status',
-                            'aria-label': 'Workspace conflict with another browser tab',
+                            'aria-label': tt('behavior_lens.header.tab_conflict_aria', 'Workspace conflict with another browser tab'),
                             className: 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-violet-50 border-violet-300 text-violet-800',
-                            title: 'Another tab changed this workspace; choose which browser copy to keep'
+                            title: tt('behavior_lens.header.tab_conflict_title', 'Another tab changed this workspace; choose which browser copy to keep')
                         }, 'Tab conflict'),
                         pendingLocalSync && !localTabConflict && !cloudSync.cloudConflict && h('div', {
                             role: 'status',
-                            'aria-label': 'Local changes pending cloud synchronization',
+                            'aria-label': tt('behavior_lens.header.pending_sync_aria', 'Local changes pending cloud synchronization'),
                             className: 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border bg-amber-50 border-amber-300 text-amber-800',
-                            title: 'Local workspace changes are waiting for cloud synchronization'
+                            title: tt('behavior_lens.header.pending_sync_title', 'Local workspace changes are waiting for cloud synchronization')
                         }, 'Local changes pending'),
                         // Active cloud sync issues stay immediately visible
                         !sensitiveWorkspace && !isCanvasEnv && ['syncing', 'conflict', 'too-large', 'offline'].includes(cloudSync.syncStatus) && h('div', {
@@ -35823,7 +35823,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                             }, tt('behavior_lens.role.specialist', 'Specialist')),
                             h('button', {
                                 type: 'button',
-                                'aria-label': 'Family Mode',
+                                'aria-label': tt('behavior_lens.family_mode', 'Family Mode'),
                                 'aria-pressed': isParentMode,
                                 onClick: () => setUserRole(isParentMode ? lastStaffRoleRef.current : 'parent'),
                                 className: `px-2.5 py-1 rounded-full text-xs font-bold transition-all ${isParentMode ? 'bg-blue-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`
@@ -35831,7 +35831,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                         ),
                         // Per-tool export button (all non-hub panels)
                         activePanel !== 'hub' && !isParentMode && h('div', { className: 'relative' },
-                            h('button', { type: 'button', 'aria-label': 'Export this tool', 'aria-expanded': showExportMenu,
+                            h('button', { type: 'button', 'aria-label': tt('behavior_lens.export.export_tool_aria', 'Export this tool'), 'aria-expanded': showExportMenu,
                                 onClick: () => setShowExportMenu(v => !v),
                                 className: 'p-2 rounded-full text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 transition-colors',
                                 title: (t('behavior_lens.raw.export_this_tool') || "Export this tool's data")
@@ -35840,11 +35840,11 @@ Use professional language. Refer to "the student" (not the codename).`;
                                 className: 'absolute right-0 top-10 z-50 bg-white border border-slate-400 rounded-xl shadow-xl py-1 min-w-[180px] animate-in fade-in',
                                 onClick: e => e.stopPropagation()
                             },
-                                h('button', { type: 'button', "aria-label": "Copy as Text",
+                                h('button', { type: 'button', 'aria-label': tt('behavior_lens.export.copy_as_text_aria', 'Copy as Text'),
                                     onClick: handleCopyToolText,
                                     className: 'w-full px-4 py-2 text-start text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2'
                                 }, '📋 Copy as Text'),
-                                h('button', { type: 'button', "aria-label": "Download CSV",
+                                h('button', { type: 'button', 'aria-label': tt('behavior_lens.export.download_csv_aria', 'Download CSV'),
                                     onClick: handleDownloadToolCsv,
                                     className: 'w-full px-4 py-2 text-start text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2'
                                 }, '📁 Download CSV'),
@@ -35879,7 +35879,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                                     h('label', { htmlFor: 'bl-inpanel-student-switch', className: 'text-[11px] font-bold uppercase tracking-wide text-slate-600 shrink-0' }, 'Student:'),
                                     h('select', {
                                         id: 'bl-inpanel-student-switch',
-                                        'aria-label': 'Switch active student',
+                                        'aria-label': tt('behavior_lens.header.switch_active_student_aria', 'Switch active student'),
                                         value: selectedStudent,
                                         onChange: (e) => switchToStudent(e.target.value, { keepPanel: true }),
                                         className: 'min-h-8 max-w-[180px] rounded-lg border border-slate-300 bg-white px-2 py-0.5 text-xs font-bold text-slate-900'
@@ -35892,14 +35892,14 @@ Use professional language. Refer to "the student" (not the codename).`;
                                 type: 'button',
                                 'data-bl-global-quick-abc-trigger': true,
                                 onClick: () => setShowGlobalQuickAbc(true),
-                                title: 'Quick ABC capture from any tool (Ctrl+Shift+L)',
+                                title: tt('behavior_lens.quick_abc.capture_title', 'Quick ABC capture from any tool (Ctrl+Shift+L)'),
                                 className: 'px-2.5 py-1 rounded-full border border-indigo-300 bg-indigo-50 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition-colors flex items-center gap-1'
                             }, '⚡ Quick ABC')
                         ),
                         quickTools.length > 0 && h('div', {
                             className: 'flex items-center gap-1.5 overflow-x-auto',
                             'data-bl-recent-bar': true,
-                            'aria-label': 'Recent and favorite BehaviorLens tools'
+                            'aria-label': tt('behavior_lens.header.recent_favorite_tools_aria', 'Recent and favorite BehaviorLens tools')
                         },
                             h('span', { className: 'text-[11px] font-bold text-slate-600 uppercase tracking-wide shrink-0 me-1' }, 'Switch:'),
                             quickTools.map(tool => h('button', {
@@ -35921,7 +35921,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                 h('div', {
                     role: 'dialog',
                     'aria-modal': 'true',
-                    'aria-label': 'Quick Classroom ABC Capture',
+                    'aria-label': tt('behavior_lens.quick_abc.dialog_aria', 'Quick Classroom ABC Capture'),
                     'data-bl-global-quick-abc-modal': true,
                     className: 'w-full max-w-2xl rounded-2xl border border-indigo-300 bg-white p-4 sm:p-5 shadow-2xl space-y-3',
                     onKeyDown: (event) => {
@@ -35932,7 +35932,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                         h('span', { className: 'text-xs font-bold uppercase tracking-wide text-indigo-800' }, 'Instant Capture · Shortcut Ctrl+Shift+L'),
                         h('button', {
                             type: 'button',
-                            'aria-label': 'Close Quick ABC capture',
+                            'aria-label': tt('behavior_lens.quick_abc.close_aria', 'Close Quick ABC capture'),
                             onClick: () => setShowGlobalQuickAbc(false),
                             className: 'px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100'
                         }, 'Esc ✕')
@@ -36049,12 +36049,12 @@ Use professional language. Refer to "the student" (not the codename).`;
                             }),
                             h('button', {
                                 type: 'button',
-                                'aria-label': 'Close tool jumper',
+                                'aria-label': tt('behavior_lens.quick_jump.close_aria', 'Close tool jumper'),
                                 onClick: () => setShowQuickJump(false),
                                 className: 'px-2 py-1 rounded-md border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-100'
                             }, 'Esc')
                         ),
-                        h('div', { className: 'max-h-[55vh] overflow-y-auto p-2 space-y-1', role: 'listbox', 'aria-label': 'Matching BehaviorLens tools' },
+                        h('div', { className: 'max-h-[55vh] overflow-y-auto p-2 space-y-1', role: 'listbox', 'aria-label': tt('behavior_lens.quick_jump.matching_tools_aria', 'Matching BehaviorLens tools') },
                             !q && h('div', { className: 'px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-500' },
                                 recentToolIds.length > 0 ? 'Quick Actions, Recent & Students' : 'Quick Actions & Launch'
                             ),
@@ -36077,7 +36077,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                                         h('div', { className: 'flex items-center gap-2.5 min-w-0 flex-1' },
                                             h('span', { className: 'text-lg shrink-0', 'aria-hidden': 'true' }, item.icon),
                                             h('div', { className: 'min-w-0' },
-                                                h('div', { className: 'text-sm font-bold truncate' }, item.title, isFav && h('span', { className: 'ms-1.5 text-amber-600', 'aria-label': 'Favorite' }, '★')),
+                                                h('div', { className: 'text-sm font-bold truncate' }, item.title, isFav && h('span', { className: 'ms-1.5 text-amber-600', 'aria-label': tt('behavior_lens.quick_jump.favorite_aria', 'Favorite') }, '★')),
                                                 (item.plain || item.desc) && h('div', { className: 'text-xs text-slate-600 truncate' }, item.plain || item.desc),
                                                 prereq && h('div', { className: 'text-[11px] font-bold text-amber-800 truncate' }, prereq)
                                             )
@@ -36146,7 +36146,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                     h('span', { className: 'font-bold' }, `✓ Quick ABC saved for ${lastQuickAbcEntry.student || selectedStudent}: "${lastQuickAbcEntry.behavior}" (${lastQuickAbcEntry.antecedent} → ${lastQuickAbcEntry.consequence}, Intensity ${lastQuickAbcEntry.intensity}/5)`),
                     h('div', { className: 'flex items-center gap-1.5' },
                         h('button', { type: 'button', onClick: undoQuickAbcEntry, className: 'rounded-md border border-emerald-400 bg-white px-2.5 py-1 font-bold text-emerald-900 hover:bg-emerald-100' }, 'Undo'),
-                        h('button', { type: 'button', 'aria-label': 'Dismiss Quick ABC notice', onClick: () => setLastQuickAbcEntry(null), className: 'rounded-md px-1.5 py-1 font-bold text-emerald-900 hover:bg-emerald-100' }, '✕')
+                        h('button', { type: 'button', 'aria-label': tt('behavior_lens.quick_abc.dismiss_notice_aria', 'Dismiss Quick ABC notice'), onClick: () => setLastQuickAbcEntry(null), className: 'rounded-md px-1.5 py-1 font-bold text-emerald-900 hover:bg-emerald-100' }, '✕')
                     )
                 ),
                 (() => {

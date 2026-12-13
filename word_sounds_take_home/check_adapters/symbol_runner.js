@@ -152,7 +152,9 @@ module.exports = {
       }, [L.symbol_runner_hear])
       : null;
 
+    var dotNodes = [];
     function buildDotGrid(count) {
+      dotNodes = [];
       var wrap = ctx.el('span', {
         'data-sr-dots': String(count),
         'aria-hidden': 'true',
@@ -172,9 +174,11 @@ module.exports = {
       var active = layouts[count] || layouts[1];
       for (var d = 0; d < 9; d++) {
         var on = active.indexOf(d) >= 0;
-        wrap.appendChild(ctx.el('span', {
+        var dn = ctx.el('span', {
           style: 'width:12px;height:12px;border-radius:50%;display:block;' + (on ? 'background:currentColor;' : 'opacity:0;'),
-        }));
+        });
+        if (on) dotNodes.push(dn);
+        wrap.appendChild(dn);
       }
       return wrap;
     }
@@ -449,6 +453,103 @@ module.exports = {
     var isRehearsalRetry = (item.role === 'new' || item.role === 'known' || item.study === true || /^(letter|letters|rehearsal|alphabet|phoneme)/i.test(String(item.mode || '')))
       && !(item.dots > 0 || item.stroopInk || item.sizePair || item.flankerCenter >= 0 || /math|fact|subit|flanker|stroop|quantity|size|number|digit/i.test(String(item.mode || '')) || /[+\-\u00d7\u00f7=]/.test(String(item.word || '')));
 
+    var mathScaffoldBox = !ctx.check
+      ? ctx.el('div', {
+        'data-sr-math-scaffold': '',
+        role: 'status',
+        'aria-live': 'polite',
+        hidden: true,
+        style: 'margin:8px auto 10px;max-width:440px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);text-align:center;font-size:.94rem;line-height:1.4',
+      })
+      : null;
+    var mathScaffoldShown = false;
+    function showMathRetryScaffold() {
+      if (ctx.check || !mathScaffoldBox || mathScaffoldShown) return;
+      var modeKey = String(item.mode || '');
+      while (mathScaffoldBox.firstChild) mathScaffoldBox.removeChild(mathScaffoldBox.firstChild);
+      if (modeKey === 'math_make_10') {
+        var m10 = /^(\d{1,2})\b/.exec(String(item.word || '').trim());
+        var filled = m10 ? Math.max(0, Math.min(10, Number(m10[1]))) : -1;
+        if (filled >= 0 && filled <= 10) {
+          var tf = ctx.el('div', {
+            'data-sr-tenframe': String(filled),
+            'aria-hidden': 'true',
+            style: 'display:inline-grid;grid-template-columns:repeat(5,22px);gap:4px;padding:6px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);margin:0 auto 6px',
+          });
+          for (var ti = 0; ti < 10; ti++) {
+            var isOn = ti < filled;
+            tf.appendChild(ctx.el('span', {
+              'data-tf-cell': isOn ? 'filled' : 'empty',
+              style: 'width:22px;height:22px;border-radius:50%;box-sizing:border-box;display:block;'
+                + (isOn ? 'background:var(--accent);border:2px solid var(--accent);' : 'background:transparent;border:2px dashed var(--muted);'),
+            }));
+          }
+          mathScaffoldBox.setAttribute('data-sr-math-scaffold', 'make10');
+          mathScaffoldBox.appendChild(tf);
+          mathScaffoldBox.appendChild(ctx.el('p', { style: 'margin:0;font-weight:600', text: filled + ' filled in the ten-frame. Count the empty spaces to make 10.' }));
+          mathScaffoldBox.hidden = false;
+          mathScaffoldShown = true;
+          if (typeof ctx.support === 'function') ctx.support('mathScaffold');
+          return;
+        }
+      }
+      if (item.dots >= 5 && dotNodes.length >= 5) {
+        for (var di = 0; di < 5; di++) {
+          dotNodes[di].setAttribute('data-sr-dot-group', '5');
+          dotNodes[di].style.boxShadow = '0 0 0 2px var(--accent)';
+        }
+        mathScaffoldBox.setAttribute('data-sr-math-scaffold', 'subitize5');
+        mathScaffoldBox.appendChild(ctx.el('p', { style: 'margin:0;font-weight:600', text: 'Spot the outlined group of 5 dots first, then count on the extra dots.' }));
+        mathScaffoldBox.hidden = false;
+        mathScaffoldShown = true;
+        if (typeof ctx.support === 'function') ctx.support('mathScaffold');
+        return;
+      }
+      var stratCue = modeKey === 'math_doubles'
+        ? 'Strategy: Double the smaller number first. For a near double, add 1 more.'
+        : modeKey === 'math_mult_2_5_10'
+          ? 'Strategy: \u00D72 doubles the number, \u00D75 skip-counts by 5s, and \u00D710 places a 0 in the ones place.'
+          : modeKey === 'math_squares'
+            ? 'Strategy: Picture equal rows and columns (anchor with 5 \u00D7 5 = 25 or 10 \u00D7 10 = 100).'
+            : modeKey === 'digits_teen_decade'
+              ? 'Strategy: Check the tens place first \u2014 teens start with 1 ten (13\u201319); decade tens end in 0 (30\u201390).'
+              : '';
+      if (stratCue) {
+        mathScaffoldBox.setAttribute('data-sr-math-scaffold', 'strategy');
+        mathScaffoldBox.appendChild(ctx.el('p', { style: 'margin:0;font-weight:600', text: stratCue }));
+        mathScaffoldBox.hidden = false;
+        mathScaffoldShown = true;
+        if (typeof ctx.support === 'function') ctx.support('mathScaffold');
+        return;
+      }
+      // 2026-12-13 (P4b): Practice-only visual/articulatory anchor cues for classic confusable literacy letters/sounds.
+      var isNonMathLit = !(item.dots > 0 || item.stroopInk || item.sizePair || item.flankerCenter >= 0 || /math|fact|subit|flanker|stroop|quantity|size|number|digit/i.test(modeKey) || /[0-9+\-\u00d7\u00f7=]/.test(String(item.word || '')));
+      if (isNonMathLit) {
+        var letterKey = String(item.word || item.answer || '').replace(/[^a-z]/gi, '').toLowerCase();
+        var LIT_CUES = {
+          b: 'Visual cue: "b" has its belly facing right (like the start of "bed"); "d" faces left.',
+          d: 'Visual cue: "d" has its circle on the left (like the end of "bed"); "b" faces right.',
+          p: 'Visual cue: "p" points right with its stick on the left; "q" hooks left.',
+          q: 'Visual cue: "q" has its circle on the left and stick on the right; "p" points right.',
+          m: 'Visual cue: "m" has two humps (like two mountains); "n" has one hump.',
+          n: 'Visual cue: "n" has one hump opening down; "m" has two humps and "u" opens up like a cup.',
+          u: 'Visual cue: "u" opens up like a cup (short /u/ as in "up"); "n" opens down.',
+          e: 'Sound cue: short /e/ as in "egg" opens wider; short /i/ as in "igloo" smiles tight.',
+          i: 'Sound cue: short /i/ as in "igloo" has a tight smile; short /e/ as in "egg" opens wider.',
+          a: 'Sound cue: short /a/ as in "apple" opens wide; short /u/ as in "up" drops gently.',
+        };
+        var litCue = letterKey.length === 1 ? LIT_CUES[letterKey] : '';
+        if (litCue) {
+          mathScaffoldBox.setAttribute('data-sr-math-scaffold', 'letter');
+          mathScaffoldBox.setAttribute('data-sr-letter-scaffold', letterKey);
+          mathScaffoldBox.appendChild(ctx.el('p', { style: 'margin:0;font-weight:600', text: litCue }));
+          mathScaffoldBox.hidden = false;
+          mathScaffoldShown = true;
+          if (typeof ctx.support === 'function') ctx.support('diag_sr_letter_cue');
+        }
+      }
+    }
+
     function submitAnswer(raw) {
       if (phase !== 'play' || !lockedOn || ctx.isDone() || sealedPick) return;
       var clean = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim().toLowerCase();
@@ -472,6 +573,7 @@ module.exports = {
       if (res === 'retry') {
         tried[clean] = true;
         textInput.value = '';
+        showMathRetryScaffold();
         redraw();
         if (!ctx.check && item.audio && !item.stroopInk && typeof ctx.play === 'function') {
           ctx.play(item.audio);
@@ -567,6 +669,7 @@ module.exports = {
     ctx.root.appendChild(say);
     if (hearButton) ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [hearButton]));
     ctx.root.appendChild(laneTrack);
+    if (mathScaffoldBox) ctx.root.appendChild(mathScaffoldBox);
     ctx.root.appendChild(coverButton);
     ctx.root.appendChild(padWrap);
     if (!ctx.check) {

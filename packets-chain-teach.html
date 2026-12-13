@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Word Chaining &amp; Sound Swaps</title>
+<meta name="description" content="On-screen Direct Instruction studio for structured literacy word chaining and minimal-pair sound swaps. Shows grapheme letter tiles, highlights the single changed sound, supports build-first hidden mode, Small-Group scoring, printable cut-apart letter tiles, Phonics Maker draft handoff, and standard Results export. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-chain-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_chain_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Every word chain, tile swap, and mark stays on your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every grapheme diff, letter tile display, printable tile sheet, and Results CSV runs completely offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>No accounts, no browser storage, and no student PII. Use code names only.</li>
+      <li>Saved CSV records use the standard Packets format (<code>manipulation</code>) so <a href="packets-results.html">Add up results</a> tracks sound-swap chaining alongside independent practice.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="wc-hide-board">Teach Word Chaining &amp; Sound Swaps</h1>
+    <p class="lead wc-hide-board">Explicit 3-minute structured literacy chaining routine: change <strong>one sound or grapheme at a time</strong> (<code>cat &rarr; chat &rarr; chap &rarr; chip &rarr; ship</code>) while students build on letter tiles or whiteboards, then reveal and blend together.</p>
+
+    <section class="strand" id="wc-setup" aria-labelledby="wc-setup-title">
+      <h2 id="wc-setup-title">1. Choose a word chain</h2>
+      <div class="field">
+        <label for="wc-preset">Ready structured-literacy word chain</label>
+        <select id="wc-preset"></select>
+      </div>
+      <div class="field">
+        <label for="wc-words">Word chain (comma-separated or one per line, 3–16 words in sequence)</label>
+        <textarea id="wc-words" rows="3" spellcheck="true" placeholder="cat, chat, chap, chip, ship, shop, chop, chin"></textarea>
+        <p id="wc-words-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="wc-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
+        <input type="text" id="wc-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+      </div>
+      <div class="field">
+        <label for="wc-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
+        <select id="wc-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="wc-build-first" checked> <span><strong>Build-first mode:</strong> keep the new tile hidden while students swap on whiteboards/tiles, then press Reveal (R)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="wc-start">Start live word chain</button>
+        <button type="button" class="btn" id="wc-print-sheet">Download printable chain script &amp; tiles (.html)</button>
+      </div>
+      <p id="wc-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="wc-live" aria-labelledby="wc-live-title" hidden>
+      <div class="wc-stage-top">
+        <h2 id="wc-live-title">Live Word Chain</h2>
+        <div>
+          <span id="wc-progress" class="wc-badge">Step 1 of 8</span>
+          <span id="wc-mode-tag" class="wc-badge wc-badge-soft">Start word</span>
+        </div>
+        <button type="button" class="btn" id="wc-board-toggle" aria-pressed="false">Board mode (B)</button>
+      </div>
+
+      <div class="wc-stage-card" role="region" aria-live="polite" aria-label="Active word chain step">
+        <p id="wc-prompt" class="wc-prompt"></p>
+        <div id="wc-bilingual-bar" class="wc-bilingual-bar" hidden></div>
+        <div id="wc-diff-banner" class="wc-diff-banner" hidden></div>
+        <div id="wc-tiles" class="wc-tiles" aria-label="Grapheme letter tiles"></div>
+        <p id="wc-trail" class="wc-trail"></p>
+
+        <div id="wc-group-marks" class="wc-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+
+        <div class="wc-controls">
+          <button type="button" class="btn btn-primary" id="wc-reveal" hidden>Reveal &amp; blend together (R / Space)</button>
+          <button type="button" class="btn btn-primary" id="wc-got-it" hidden>Got it &rarr; Next word (G / Space)</button>
+          <button type="button" class="btn" id="wc-not-yet" hidden>Not yet (N)</button>
+          <button type="button" class="btn btn-primary" id="wc-save-group-turn" hidden>Record group marks &amp; next</button>
+        </div>
+
+        <div id="wc-correction" class="wc-correction" hidden>
+          <p><strong>Fix a sound-swap miss right away (3 steps):</strong></p>
+          <ol>
+            <li><strong>Compare old &rarr; new:</strong> <span id="wc-fix-compare"></span></li>
+            <li><strong>Touch &amp; blend:</strong> Point to each tile from left to right and blend smoothly together.</li>
+            <li><strong>Students fix &amp; read:</strong> Students update only the highlighted tile on their board and read the new word aloud.</li>
+          </ol>
+          <div class="wc-controls">
+            <button type="button" class="btn btn-primary" id="wc-fix-continue">Continue to next word (Space)</button>
+          </div>
+        </div>
+
+        <p class="wc-kbd-hint">Keys: <code>R</code> reveal · <code>G</code> / <code>Space</code> Got it &amp; next · <code>N</code> Not yet · <code>B</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="wc-finish-early">Finish chain &amp; save marks</button>
+        <button type="button" class="btn" id="wc-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="wc-done" aria-labelledby="wc-done-title" hidden>
+      <h2 id="wc-done-title">Word chain complete</h2>
+      <p id="wc-done-lead" class="sheet-intro"></p>
+      <div class="wc-summary-grid" id="wc-stats"></div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="wc-save-csv">Save word-chain record (.csv)</button>
+        <button type="button" class="btn" id="wc-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="wc-send-drive">Send to Google Drive / Sheets</button>
+      </div>
+
+      <h3>Teach first, practice &amp; dictate after</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="wc-open-phonics-maker">Open these words in Phonics Practice Maker</button>
+        <a class="btn" id="wc-to-spelling" href="packets-spelling-teach.html">Dictate chain words in Spelling Studio</a>
+        <button type="button" class="btn" id="wc-done-sheet">Download printable chain script &amp; tiles (.html)</button>
+      </div>
+      <p id="wc-done-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="wc-teach-again">Run another word chain</button>
+      </div>
+    </section>
+
+    <p class="actions wc-hide-board">
+      <a class="btn" href="packets-make.html">Phonics &amp; Sounds Maker</a>
+      <a class="btn" href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+      <a class="btn" href="packets-lesson-block.html">Small-Group Lesson Block</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-chain-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

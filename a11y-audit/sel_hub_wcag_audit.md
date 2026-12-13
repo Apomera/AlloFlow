@@ -1,17 +1,17 @@
 # SEL Hub WCAG AA and Theme Audit
 
-Generated: 2026-12-11T05:15:15.681Z
+Generated: 2026-12-13T19:06:21.814Z
 
 ## Summary
 
 - Hub shell views audited: 4 across light, dark, high-contrast, mobile-high-contrast
 - Hub shell issues: 0 error(s), 0 warning(s)
-- Tool audit: 72 tools, 0 error(s), 18 warning(s)
+- Tool audit: 72 tools, 0 error(s), 0 warning(s)
 - Standard tool shell gaps: 0
 
 ## Coverage (read this before the counts)
 
-- Tool contrast: 18945 text node(s) graded; 660 skipped (gradient background), 777 skipped (colour set by a CSS class)
+- Tool contrast: 18933 text node(s) graded; 660 skipped (gradient background), 777 skipped (colour set by a CSS class)
 - **Skipped is not passed.** Gradient-backed text has no single background to measure, and a colour set by a utility class cannot be resolved from server-rendered markup.
 - Hub shell entry points found this run: light=recent+sharePacket+teacherLaunch+privacyCopy, dark=recent+sharePacket+teacherLaunch+privacyCopy, high-contrast=recent+sharePacket+teacherLaunch+privacyCopy, mobile-high-contrast=recent+sharePacket+teacherLaunch+privacyCopy
 - Tool interiors render on the host dark shell (`needsDarkShell` in sel_hub_module.js), so a tool that ignores `ctx.theme` produces identical markup in light and dark. Byte-identical renders across themes below mean the tool is theme-blind, not that it passed three audits.

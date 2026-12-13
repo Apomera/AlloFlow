@@ -47,6 +47,8 @@ module.exports = {
     word_scramble_retry: 'Not quite. The letters are back. Listen and try once more.',
     word_scramble_correct: 'Yes! The word is {word}.',
     word_scramble_missed: 'The word is {word}. Listen.',
+    word_scramble_slow: 'Hear it slowly',
+    word_scramble_di_retry: 'Green boxes are in the right spot. Say the word slowly to place the remaining letters.',
   },
   prepare: function (w, env) {
     var written = String(env.word || '').trim();
@@ -222,7 +224,7 @@ module.exports = {
       tray.appendChild(li);
       return { li: li, btn: btn };
     });
-    var putBackBtn = ctx.el('button', { type: 'button', 'data-ws-put-back': '', 'aria-label': L.word_scramble_put_back_label || 'Put back in letter pool',
+    var putBackBtn = ctx.el('button', { type: 'button', 'data-ws-put-back': '', 'data-bi-key': 'put_back', 'aria-label': L.word_scramble_put_back_label || 'Put back in letter pool',
       style: 'min-width:var(--ws-tile,56px);min-height:var(--ws-tile,56px);padding:0 16px;border-radius:16px;font-size:1.05rem;font-weight:800;border:3px dashed var(--accent);background:var(--soft);color:var(--accent);box-shadow:0 0 0 3px var(--accent)',
       on: { click: function (e) {
         if (locked() || picked == null || pickedFrom < 0) return;
@@ -244,8 +246,17 @@ module.exports = {
       boxList.appendChild(ctx.el('li', {}, [btn]));
       boxEls.push(btn);
     });
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
     var wordLine = ctx.el('p', { class: 'letters', hidden: true, text: ctx.fmt(L.word_scramble_word, { word: written }) });
-    var showWord = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
+    var retryCue = !isCheck ? ctx.el('div', {
+      'data-di-retry-cue': '1',
+      style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;gap:8px',
+      hidden: true,
+    }, [
+      ctx.el('p', { class: 'muted', style: 'margin:0;font-weight:600', text: L.word_scramble_di_retry || 'Green boxes are in the right spot. Say the word slowly to place the remaining letters.' }),
+      ctx.el('button', { type: 'button', 'data-ws-hint': 'true', on: { click: function () { if (locked() || isCheck) return; ctx.support('slowReplays'); ctx.play(item.wordAudio, 0.75); } }, text: L.word_scramble_slow || 'Hear it slowly' }),
+    ]) : null;
+    var showWord = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', 'data-bi-key': 'show_word', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
       if (locked() || ctx.check || ctx.attempts() <= 0) return;
       var on = wordLine.hidden;
       if (on) ctx.support('wordShown');
@@ -365,6 +376,7 @@ module.exports = {
       });
       // Keep matched letters in place (per-letter coaching) and return only mismatched tiles to the tray.
       if (outcome === 'retry') {
+        if (retryCue && !isCheck) retryCue.hidden = false;
         picked = null; pickedFrom = -1; matchedBoxes = [];
         for (var bi = 0; bi < n; bi++) {
           var placedTi = boxes[bi];
@@ -449,6 +461,7 @@ module.exports = {
       showWord,
     ]));
     ctx.root.appendChild(wordLine);
+    if (retryCue) ctx.root.appendChild(retryCue);
     ctx.root.appendChild(tray);
     ctx.root.appendChild(boxList);
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [clearBtn, checkBtn]));

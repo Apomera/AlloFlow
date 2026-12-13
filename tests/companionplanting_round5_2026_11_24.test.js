@@ -11,6 +11,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadTool, renderTool, resetStemLab, newStore, makeCtx, React } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const FILE = process.env.CP_TOOL_FILE || 'stem_lab/stem_tool_companionplanting.js';
 const TOOL_ID = 'companionPlanting';
@@ -56,24 +57,22 @@ function render(data) {
   return renderTool(TOOL_ID, { companionPlanting: data || {} });
 }
 function model() {
-  const start = SOURCE.indexOf('  var CP_PREDATOR_EAT_RATE');
-  const end = SOURCE.indexOf('  function companionWeakestEvidence');
-  if (start < 0 || end < start) throw new Error('model block missing');
   // eslint-disable-next-line no-new-func
-  return new Function(SOURCE.slice(start, end) + '\nreturn { CP_PREDATOR_EAT_RATE, CP_LADYBUG_RELEASE, CP_LADYBUG_COLONY, CP_IPM_MODEL, CP_REPEL_BY_EVIDENCE, companionReleasedBeetlesStep, companionLadybugColonyEffect, companionIPMEffect, companionLadybugPredictionOptions, companionRepelGrade, companionRepelShare };')();
+  return new Function(sliceBetween(SOURCE, '  var CP_PREDATOR_EAT_RATE', '  function companionWeakestEvidence', { file: FILE, label: 'model' }) + '\nreturn { CP_PREDATOR_EAT_RATE, CP_LADYBUG_RELEASE, CP_LADYBUG_COLONY, CP_IPM_MODEL, CP_REPEL_BY_EVIDENCE, companionReleasedBeetlesStep, companionLadybugColonyEffect, companionIPMEffect, companionLadybugPredictionOptions, companionRepelGrade, companionRepelShare };')();
 }
 function extractArray(name) {
-  const start = SOURCE.indexOf('var ' + name + ' = [');
-  if (start < 0) throw new Error('missing ' + name);
-  let depth = 0, i = SOURCE.indexOf('[', start), end = -1;
+  const start = indexOfOrThrow(SOURCE, 'var ' + name + ' = [', { file: FILE, label: name });
+  const bracketAt = indexOfOrThrow(SOURCE, '[', { from: start, file: FILE, label: name + ' [' });
+  let depth = 0, i = bracketAt, end = -1;
   for (; i < SOURCE.length; i++) {
     const ch = SOURCE[i];
     if (ch === '\'' || ch === '"') { const q = ch; i++; while (i < SOURCE.length && SOURCE[i] !== q) { if (SOURCE[i] === '\\') i++; i++; } continue; }
     if (ch === '[') depth++;
     if (ch === ']') { depth--; if (depth === 0) { end = i; break; } }
   }
+  if (end < 0) throw new Error('unterminated ' + name);
   // eslint-disable-next-line no-new-func
-  return new Function('__alloT', 'return ' + SOURCE.slice(SOURCE.indexOf('[', start), end + 1))((k, t) => t);
+  return new Function('__alloT', 'return ' + SOURCE.slice(bracketAt, end + 1))((k, t) => t);
 }
 const releaseWith = (app, id) => { app.click('aria-label', 'Release ladybugs ($1.50)'); app.click('data-ladybug-predict-choice', id); };
 
@@ -87,7 +86,7 @@ describe('Ladybug Colony follows the Penn State source and the shared predator m
   });
 
   it('event lesson, visitor clue, visitor evidence and dill text no longer say dill (or nasturtium) draws ladybugs', () => {
-    const ev = SOURCE.slice(SOURCE.indexOf('var CG_GOOD_EVENTS'), SOURCE.indexOf("{ id: 'rain'"));
+    const ev = sliceBetween(SOURCE, 'var CG_GOOD_EVENTS', "{ id: 'rain'", { file: FILE, label: 'CG_GOOD_EVENTS' });
     expect(ev).not.toMatch(/dill and yarrow give them/);
     expect(ev).toContain('Flowers in the aster family, such as yarrow, sunflower, and marigold, draw lady beetles (Penn State Extension).');
     expect(CODE).not.toContain('Grow dill, yarrow, marigold, or nasturtium.');
@@ -313,9 +312,10 @@ describe('Small cleanups', () => {
   it('the four IPM buttons are at least 44 px tall', () => {
     const html = render({ gardenMode: 'community', communityGarden: garden() });
     for (const label of ['Release ladybugs ($1.50)', 'Neem spray ($1.00)', 'Hand-pick pests (free)', 'Row covers ($2.00)']) {
-      const at = html.indexOf('aria-label="' + label + '"');
-      expect(at).toBeGreaterThan(0);
-      const tag = html.slice(html.lastIndexOf('<button', at), html.indexOf('>', at));
+      const at = indexOfOrThrow(html, 'aria-label="' + label + '"', { file: FILE, label });
+      const openBtn = html.lastIndexOf('<button', at);
+      expect(openBtn).toBeGreaterThanOrEqual(0);
+      const tag = html.slice(openBtn, indexOfOrThrow(html, '>', { from: at, file: FILE, label: label + ' >' }));
       expect(tag).toContain('min-h-[44px]');
     }
   });

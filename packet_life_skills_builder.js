@@ -42,6 +42,8 @@
     '.lm-budget-item[aria-pressed=true]{border-color:var(--accent);background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent);outline:none}',
     '.lm-budget-item:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
     '.lm-price{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent)}',
+    '.lm-countup{padding:10px 12px;border-radius:10px;border:1.5px dashed var(--accent);background:var(--soft);font-size:.94rem;line-height:1.45;font-variant-numeric:tabular-nums}',
+    '.lm-countup[hidden]{display:none}',
     /* Transit Schedule */
     '.lt-route-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:12px;background:var(--soft);border:2px solid var(--line)}',
     '.lt-route-badge{padding:4px 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.9rem}',
@@ -425,6 +427,27 @@
       if (cells.length) wrap.appendChild(ctx.el('div', { class: 'lm-receipt' }, cells));
     }
     wrap.appendChild(readout);
+    var countUpBox = (!ctx.check && task === 'make_change' && item.costCents != null && item.paidCents != null && Number(item.paidCents) > Number(item.costCents))
+      ? ctx.el('p', { class: 'lm-countup', 'data-lm-countup': '', role: 'status', hidden: true })
+      : null;
+    if (countUpBox) wrap.appendChild(countUpBox);
+    var countUpShown = false;
+    var buildCountUpGuide = function (costC, paidC) {
+      var cur = Math.round(Number(costC) || 0);
+      var goal = Math.round(Number(paidC) || 0);
+      var stops = [fmtCents(cur) + ' (cost)'];
+      var pushStop = function (nextC, note) {
+        if (nextC > cur && nextC < goal) {
+          cur = nextC;
+          stops.push(fmtCents(cur) + (note ? ' (' + note + ')' : ''));
+        }
+      };
+      if (cur % 5 !== 0) pushStop(cur + (5 - (cur % 5)), 'next 5\u00a2');
+      if (cur % 25 !== 0) pushStop(cur + (25 - (cur % 25)), 'next 25\u00a2');
+      if (cur % 100 !== 0) pushStop(cur + (100 - (cur % 100)), 'next dollar');
+      stops.push(fmtCents(goal) + ' (paid)');
+      return 'Count-up guide: start at ' + stops.join(' \u2192 ') + '. Add coins to reach the next whole dollar first, then add bills up to ' + fmtCents(goal) + '.';
+    };
 
     var grid = ctx.el('div', { class: 'lm-grid', role: 'group', 'aria-label': 'US bills and coins' });
     var refs = {};
@@ -483,6 +506,12 @@
         var retryMsg = sum < targetCents
           ? ('Your tray shows ' + formatted + ', which is ' + fmtCents(targetCents - sum) + ' short. Add bills or coins and try again.')
           : ('Your tray shows ' + formatted + ', which is ' + fmtCents(sum - targetCents) + ' too much. Remove bills or coins and try again.');
+        if (!ok && countUpBox && !countUpShown) {
+          countUpShown = true;
+          countUpBox.textContent = buildCountUpGuide(item.costCents, item.paidCents);
+          countUpBox.hidden = false;
+          if (typeof ctx.support === 'function') ctx.support('diag_change_countup');
+        }
         showTotal = true;
         ctx.answer(formatted, ok, {
           correctText: 'Exact match. Your tray equals ' + formatted + '.',
@@ -723,10 +752,11 @@
         }
         if (ctx.check) { ctx.answer(chosen); return; }
         var ok = chosen === String(item.targetId || item.target);
+        if (!ok && typeof ctx.support === 'function') ctx.support('diag_transit_schedule');
         var rightObj = btns.find(function (r) { return r.id === String(item.targetId || item.target); });
         ctx.answer(chosen, ok, {
           correctText: item.explain || ('Correct. ' + (rightObj ? rightObj.label : chosen) + ' fits the schedule.'),
-          retryText: item.retryHint || 'Check the arrival and departure times in the table, then try again.',
+          retryText: item.retryHint || 'Match the route row first, check departure and arrival times left-to-right (including AM/PM), then try again.',
           missedText: item.explain || ('Matching choice: ' + (rightObj ? rightObj.label : item.target) + '.'),
         });
       } },
@@ -861,6 +891,7 @@
           for (var wi = 0; wi < order.length; wi++) {
             if (order[wi].id === wantIds[wi]) rightSlots++;
           }
+          if (!ok && typeof ctx.support === 'function') ctx.support('diag_kitchen_safety');
           ctx.answer(got, ok, {
             correctText: item.explain || 'Every step is in the right order.',
             retryText: rightSlots + ' of ' + order.length + ' steps in the right slot. Check which step must happen first and last, adjust the order, and try again.',
@@ -1096,6 +1127,7 @@
           if (ctx.check) { ctx.answer(chosenSet); return; }
           var want = String(item.targetId || item.target);
           var ok = chosenSet === want;
+          if (!ok && typeof ctx.support === 'function') ctx.support('diag_laundry_symbol');
           var rightObj = optBtns.find(function (r) { return r.id === want; });
           ctx.answer(chosenSet, ok, {
             correctText: item.explain || 'That setting matches every care tag on the garment.',
@@ -1207,6 +1239,7 @@
         }
         var wrong = garments.filter(function (g) { return assigned[String(g.id)] !== g.basket; });
         var ok = wrong.length === 0;
+        if (!ok && typeof ctx.support === 'function') ctx.support('diag_laundry_symbol');
         ctx.answer(resp, ok, {
           correctText: item.explain || 'Every garment is in the matching laundry load.',
           retryText: wrong.length + (wrong.length === 1 ? ' garment needs' : ' garments need') + ' a different load. Check colors and delicate/cold tags, then try again.',
@@ -1326,6 +1359,7 @@
         if (ctx.check) { ctx.answer(chosen); return; }
         var want = String(item.targetId || item.target);
         var ok = chosen === want;
+        if (!ok && typeof ctx.support === 'function') ctx.support('diag_safety_sign');
         var rightObj = btns.find(function (r) { return r.id === want; });
         ctx.answer(chosen, ok, {
           correctText: item.explain || 'Correct. That matches what this sign tells you to do.',
@@ -1504,10 +1538,11 @@
         if (ctx.check) { ctx.answer(chosen); return; }
         var want = String(item.targetId || item.target);
         var ok = chosen === want;
+        if (!ok && typeof ctx.support === 'function') ctx.support('diag_calendar_grid');
         var rightObj = btns.find(function (r) { return r.id === want; });
         ctx.answer(chosen, ok, {
           correctText: item.explain || ('Correct. ' + (rightObj ? rightObj.label : chosen) + ' fits the calendar.'),
-          retryText: item.retryHint || 'Review the dates, times, and any travel or prep notes on the calendar, then try again.',
+          retryText: item.retryHint || 'Find the day column first, count full weeks down (+7 days per row), and review dates, times, and prep notes, then try again.',
           missedText: item.explain || ('Matching choice: ' + (rightObj ? rightObj.label : want) + '.'),
         });
       } },

@@ -65,6 +65,7 @@
     "pill_wheel": "Wheel",
     "pill_coils": "Seams",
     "a11y_studio_presets": "Quick studio presets",
-    "presets_label": "Starter studies:"
+    "presets_label": "Starter studies:",
+    "pill_maturity_v2": "Typical maturity"
   }
 }

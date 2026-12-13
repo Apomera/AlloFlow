@@ -1268,6 +1268,15 @@
     "xray_summary": "X-ray summary for the next step. Born: {born}. Stay alive: {stay}. Die: {died}.",
     "pr_out_flies_v2": "It flies: the same shape came back somewhere else. Generations it took: {p}. Rows moved: {rows}. Columns moved: {cols}.",
     "pr_out_flies_wall": "The edges are fixed, so this shape will hit a wall when it gets there, and that will change what it does.",
-    "zoom_note": "Zoomed in so you can read the numbers. Swipe to move around; tap a square to change it."
+    "zoom_note": "Zoomed in so you can read the numbers. Swipe to move around; tap a square to change it.",
+    "rule_matrix_aria": "Neighbor count rule strip for B{b}/S{s}: counts 0 through 8 showing Birth, Survive, or Both.",
+    "rm_birth": "B = Born",
+    "rm_survive": "S = Survive",
+    "rm_both": "B+S = Both",
+    "subject_badge": "Technology · Math",
+    "telemetry_aria": "Active automaton parameters",
+    "hero_rule_1d": "Rule {n}",
+    "hero_topo_ring": "Toroidal wrap",
+    "hero_topo_fixed": "Fixed edges"
   }
 }

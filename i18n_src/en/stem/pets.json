@@ -118,6 +118,15 @@
     "domain_telemetry_title": "Clinical & Ethology Domain Readiness",
     "completed_of": "of",
     "modules_completed_label": "modules completed",
-    "domain_readiness_svg_aria": "Horizontal progress chart across five veterinary and companion-animal science domains showing completed and started modules"
+    "domain_readiness_svg_aria": "Horizontal progress chart across five veterinary and companion-animal science domains showing completed and started modules",
+    "audio_muted": "Audio is muted in top bar",
+    "copied": "Copied to clipboard",
+    "copy_failed": "Copy failed — try Download .txt",
+    "downloaded": "Downloaded ",
+    "download_failed": "Could not download file",
+    "listen_plan": "🔊 Listen",
+    "plan_copied": "Action plan copied to clipboard",
+    "copy_plan": "📋 Copy plan",
+    "download_plan": "⬇ Download .txt"
   }
 }

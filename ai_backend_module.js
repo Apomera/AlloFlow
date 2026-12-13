@@ -1964,7 +1964,7 @@ class AIProvider {
             Object.defineProperty(this, '_imageConnection', { get: () => sanaSessionConnection });
         }
         this.apiKey = config.apiKey ?? '';
-        const normalizedBaseUrl = _normalizeHttpEndpoint(config.baseUrl, { allowLocalHttp: true });
+        const normalizedBaseUrl = _normalizeHttpEndpoint(config.baseUrl, { allowHttp: config.allowHttp === true, allowLocalHttp: true });
         this.baseUrl = normalizedBaseUrl || (config.baseUrl ? '' : this._defaultBaseUrl());
         this.isCanvasEnv = config.isCanvasEnv || false;
         const providerTextDefault = this.backend === 'openai'

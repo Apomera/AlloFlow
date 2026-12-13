@@ -12891,7 +12891,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       a: ['Yes, it\'s above the minimum size', 'No, it\'s above the slot upper limit', 'Yes, but only if it\'s a male', 'Only if you have a commercial license'], correct: 1,
       explain: 'Maine\'s striper slot is typically 28–31 inches. A 33-inch fish is above the slot upper limit and must be released. Slot limits protect the largest breeders.' },
     { q: 'What does slack water describe?',
-      a: ['The highest water level of the day', 'A period when tidal current is weak or near zero', 'A whole day without a change in water level', 'The lowest water level at every location'], correct: 1,
+      a: ['The highest water level of the day', 'A period when tidal current is weak or near zero', 'A whole day without any change in the water level', 'The lowest water level at every location'], correct: 1,
       sourceLabel: 'NOAA: tides and tidal currents', sourceUrl: 'https://oceanservice.noaa.gov/education/tutorial_tides/tides01_intro.html',
       explain: 'Slack water refers to the weakest tidal currents between flood and ebb. It describes current strength, rather than the height of the water. Water level and current are different observations.' },
     { q: 'What is dead reckoning?',

@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261213T042436Z_v1_37",
+    "version": "1.37",
+    "canvas_url": "https://share.gemini.google/nnbSK0YvG7jX",
+    "released": "2026-12-13T04:24:36.538Z",
+    "notes": "AlloPacks quality pass (0 flags across 101 packs), Document Remediation P1/P2 & impact review, 29-language refresh, Packets 22-language & RTI vault, Word Sounds T6 strokes, PD/CI/Raptor polish"
+  },
+  {
     "id": "rel_20261211T000406Z_v1_36",
     "version": "1.36",
     "canvas_url": "https://share.gemini.google/tw47kiJ7XnHc",

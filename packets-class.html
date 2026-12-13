@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="alloflow-mailbox-domain" content="">
 <title>Make for my class</title>
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
 <link rel="stylesheet" href="packets.css">
@@ -23,6 +24,7 @@
 <script src="packets_class_reading.js" defer></script>
 <script src="packet_math_practice_builder.js" defer></script>
 <script src="packets_zip.js" defer></script>
+<script src="packets_handoff.js" defer></script>
 <script src="packets_results_reader.js" defer></script>
 <script src="packets_class_levels.js" defer></script>
 <script src="packets_class.js" defer></script>
@@ -48,6 +50,24 @@
     <a class="brand" href="packets.html"><img src="packets-mark.svg" width="26" height="26" alt=""><span id="product-name">AlloFlow Packets</span></a>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Class files stay in this tab unless you choose to connect a Class Mailbox.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Downloaded student files work offline and send nothing anywhere.</li>
+      <li>Your class settings, materials and results stay in this tab's memory and any files you save to your device. Nothing is sent to AlloFlow.</li>
+      <li>Optional private class links connect only to the Google Apps Script Class Mailbox address you enter (<code>script.google.com</code> and <code>script.googleusercontent.com</code>), after you connect and publish. See <a href="packets-it.html#class-links">Guide for school IT</a>.</li>
+      <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
 </header>
 <main class="wrap wrap-narrow classroom" id="main">
   <div class="class-head">
@@ -62,8 +82,9 @@
     <h2 tabindex="-1" id="class-title">Choose your class</h2>
     <p id="class-boot" role="status" class="small">Opening class tools… <a href="packets-class.html">Reload</a></p>
     <div id="empty" hidden>
+      <p id="qr-handoff-note" class="brief" role="status" hidden></p>
       <p>Open a saved class or lesson draft. You can also start with up to 40 code names.</p>
-      <div class="actions"><button class="btn btn-primary" id="open">Open class file</button><button class="btn" id="sample">Try a sample class</button></div>
+      <div class="actions"><button class="btn btn-primary" id="open">Open class file</button><button type="button" class="btn" id="open-folder" hidden>Open my Class Folder</button><button type="button" class="bare" id="classroom-import-btn" hidden>Import from Google Classroom</button><button class="btn" id="sample">Try a sample class</button></div>
       <details>
         <summary>Start with code names</summary>
         <label for="codes">One code name per line. Leave out real names.</label>
@@ -106,7 +127,17 @@
       <div class="actions"><button class="btn btn-primary" id="next">Add materials</button><button class="btn" id="progress-open">Review progress</button></div>
       <div class="class-tools"><button class="bare" id="save-class">Save class settings</button><button class="bare" id="clear">Change class</button></div>
       <label class="ack" id="class-totals-option" hidden><input type="checkbox" id="class-totals">Include earlier first-try totals when I save class settings</label>
+      <label class="ack" id="class-lock-option"><input type="checkbox" id="class-lock">Lock saved class file with a passphrase (optional)</label>
       <p class="small" id="class-save-note" role="status">Save class settings to reuse them next time.</p>
+      <div class="vault-recovery-card" id="class-recovery-box" hidden role="region" aria-labelledby="class-recovery-title">
+        <p class="vault-recovery-title" id="class-recovery-title">Save your one-time recovery code</p>
+        <p class="small">Write down or copy this code and store it in your teaching notes. If you forget your passphrase later, this is the only way to unlock your saved class file.</p>
+        <p class="vault-recovery-code-row"><code id="class-recovery-code" class="vault-recovery-code"></code></p>
+        <div class="class-tools">
+          <button type="button" class="btn" id="class-recovery-copy">Copy recovery code</button>
+          <button type="button" class="bare" id="class-recovery-done">I saved this code</button>
+        </div>
+      </div>
     </div>
   </section>
   <section class="sheet" id="progress" hidden aria-labelledby="progress-title">
@@ -182,7 +213,10 @@
         <p id="choices-hint" class="small">Leave this blank to use the word bank. These extra words never become questions.</p>
       </details>
       <p class="small material-status" id="words-status" role="status"></p>
-      <button class="bare" id="from-passage" hidden>Start with words from the passage</button>
+      <div class="class-tools">
+        <button type="button" class="bare" id="from-passage" hidden>Start with words from the passage</button>
+        <button type="button" class="bare" id="fill-stage-words" hidden>Fill words for class word stage</button>
+      </div>
     </div>
     <div id="fact-box" hidden>
       <label for="facts" id="facts-label">Math facts</label>
@@ -194,6 +228,7 @@
       <p class="small">Open a code name to edit the list or use class materials instead. A retry list stays with its original activity.</p>
     </details>
     <p class="small" id="targeted-note" hidden>This lesson tracks individual items. Difficulty suggestions use regular lessons.</p>
+    <label class="ack" id="guided-di-wrap" hidden><input type="checkbox" id="guided-di-warmups"> <span>Include Direct Instruction warm-up for Guided students (model first 2 sound items, preview vocabulary words, re-check missed math facts at end)</span></label>
     <div class="actions"><button class="btn btn-primary" id="make">Review lessons</button><button class="bare" id="back">Back to class</button></div>
     <details id="draft-tools">
       <summary id="draft-summary">Save for later or reuse materials</summary>
@@ -218,9 +253,39 @@
     <label id="version-search" hidden>Find a student’s lesson<input type="search" id="version-find" autocomplete="off" spellcheck="false"></label>
     <p id="version-missing" class="small" hidden>No matching student in this lesson.</p>
     <p id="version-status" class="small" role="status" hidden></p>
+    <div id="class-teach-first" class="class-teach-first no-print" hidden>
+      <p class="ctf-title"><strong>Teach first (optional)</strong></p>
+      <p class="small">Teach these items live before handing out practice files, or skip straight to sharing.</p>
+      <div class="actions">
+        <button type="button" class="btn" id="class-teach-script" hidden>Teacher script</button>
+        <a class="btn" id="class-teach-screen" href="packets-try.html" target="_blank" rel="noopener" hidden>Teach together on screen <span class="sr-only">(opens in a new tab)</span></a>
+        <a class="btn" id="class-teach-sounds" href="packets-make.html#teach=words" target="_blank" rel="noopener" hidden>Teach sounds &amp; blending <span class="sr-only">(opens in a new tab)</span></a>
+        <button type="button" class="bare" id="class-log-toggle">Log that I taught this</button>
+      </div>
+      <div id="class-log-panel" class="ctf-log" hidden>
+        <label for="class-log-method">How did you teach this?</label>
+        <select id="class-log-method"></select>
+        <button type="button" class="btn" id="class-log-save">Save to class log</button>
+        <p id="class-log-status" class="small" role="status"></p>
+      </div>
+    </div>
     <div id="versions"></div>
     <label class="ack" hidden id="approval"><input type="checkbox" id="approve"> <span id="acknowledge">I reviewed these lessons.</span></label>
-    <div class="actions"><button class="btn btn-primary" id="share">Choose how to share</button><button class="bare" id="revise">Change materials</button><button class="bare" id="revise-students">Change settings</button></div>
+    <div class="actions"><button class="btn btn-primary" id="share">Choose how to share</button><button type="button" class="btn" id="class-di-script" hidden>Teacher script</button><button class="bare" id="revise">Change materials</button><button class="bare" id="revise-students">Change settings</button></div>
+  </section>
+  <section class="sheet class-script-panel" id="class-script-panel" hidden aria-labelledby="class-script-title">
+    <h2 id="class-script-title" tabindex="-1">Class Teacher Script (I do, we do, you do)</h2>
+    <p class="small">For the teacher — keep apart from student copies.</p>
+    <div class="actions no-print">
+      <button type="button" class="btn btn-primary" id="class-script-print">Print</button>
+      <button type="button" class="btn" id="class-script-copy">Copy text</button>
+      <button type="button" class="btn" id="class-script-download">Download HTML</button>
+      <button type="button" class="btn" id="class-script-drive">Send to Google Drive</button>
+      <button type="button" class="bare" id="class-script-back">Back to review</button>
+    </div>
+    <p class="small" id="class-script-status" role="status" aria-live="polite"></p>
+    <div id="class-script-body"></div>
+    <div class="cs-missed-bar no-print" id="class-script-missed" data-di-missed-bar="1" role="status" aria-live="polite" hidden></div>
   </section>
   <section class="sheet" id="share-panel" hidden>
     <h2 tabindex="-1">Share with students</h2>
@@ -238,6 +303,24 @@
         <button class="btn" id="download-one">Save this file</button>
       </details>
       <p class="small" id="offline-tip">Unzip the folder. Give each student only their own file. They can work offline and return a results file.</p>
+      <details id="class-qr-fold">
+        <summary>Include sealed QR code at end (optional)</summary>
+        <p class="small">Students can show an encrypted results QR code on their finish screen, which you scan in <a href="packets-qr.html" target="_blank" rel="noopener">Collect by sealed QR</a> with zero internet.</p>
+        <label for="class-qr-input">QR password (3–4 words) or teacher public key (<code>AFPK1…</code> / <code>AFPK2…</code>)</label>
+        <input id="class-qr-input" type="password" autocomplete="off" spellcheck="false" maxlength="200" placeholder="Leave blank for normal file saves">
+        <p id="class-qr-status" class="small" role="status"></p>
+      </details>
+      <details id="class-cards-fold">
+        <summary>Print Student &amp; Family Quick-Start Cards (multilingual)</summary>
+        <p class="small">Cut-apart cards with each student’s code name, file name, Chromebook steps, and home-language family note (code names only, zero internet).</p>
+        <label class="ack"><input type="checkbox" id="include-cards-in-zip"> <span>Also include <code>00-Student-Quick-Start-Cards.html</code> inside the student ZIP</span></label>
+        <div class="actions">
+          <button type="button" class="btn" id="download-quick-cards">Download Quick-Start Cards (.html)</button>
+          <button type="button" class="btn" id="download-station-poster">Download Station Poster (.html)</button>
+          <button type="button" class="bare" id="send-quick-cards-drive">Send cards to Google Drive</button>
+        </div>
+        <p id="class-cards-status" class="small" role="status" aria-live="polite"></p>
+      </details>
       <details id="file-tracking">
         <summary>Track returned files</summary>
         <p id="file-plan" class="small"></p>
@@ -262,6 +345,28 @@
         <input id="owner" type="password" autocomplete="off" spellcheck="false">
         <p class="small">Paste the address and admin token from your AlloFlow Mailbox Lite or Full Class Mailbox (v29+). Check both the Packets site and mailbox address before entering the token. This connection lasts only in this tab.</p>
         <button class="btn" id="connect">Connect to my mailbox</button>
+        <details id="mailbox-setup-wizard">
+          <summary>Need a school Class Mailbox? 2-minute setup</summary>
+          <p class="small">This runs inside your own Google account at <code>script.google.com</code>. AlloFlow never hosts your files or sees your admin token.</p>
+          <ol class="small">
+            <li>Click <strong>Generate private mailbox script</strong> below to create a fresh private admin token.</li>
+            <li>Open <code>script.google.com</code>, create a new Apps Script project, paste the script into <code>Code.gs</code>, and in <strong>Project Settings → Show appsscript.json</strong> paste the manifest below.</li>
+            <li>Click <strong>Deploy → New deployment → Web app</strong> (Execute as: <strong>Me</strong>; Who has access: <strong>Anyone</strong> for private student links). Copy the <code>/exec</code> URL — both <code>/macros/s/…/exec</code> and Google Workspace <code>/a/macros/&lt;domain&gt;/s/…/exec</code> work.</li>
+            <li>Paste the <code>/exec</code> URL above and click <strong>Connect to my mailbox</strong>. Optional: save a private connection file so you can reconnect next time without pasting.</li>
+          </ol>
+          <p class="small">Need student links restricted strictly to signed-in school accounts (<code>DOMAIN</code> access, no public web app)? See <code>apps_script/packets_domain_portal/README.md</code> in the district playbook.</p>
+          <div class="actions">
+            <button type="button" class="btn" id="mb-gen-script">Generate private mailbox script</button>
+            <button type="button" class="btn" id="mb-copy-code" disabled>Copy private script code (Code.gs)</button>
+            <button type="button" class="btn" id="mb-copy-manifest" disabled>Copy appsscript.json manifest</button>
+          </div>
+          <div class="class-tools">
+            <button type="button" class="bare" id="mb-save-conn">Save private connection file (.json)</button>
+            <button type="button" class="bare" id="mb-load-conn">Open private connection file (.json)</button>
+            <input type="file" id="mb-conn-file" accept=".json,application/json" hidden aria-label="Class Mailbox private connection file">
+          </div>
+          <p class="small" id="mb-wizard-status" role="status"></p>
+        </details>
       </div>
       <div id="publishing" hidden>
         <p id="mailbox-mode-note" class="small" hidden></p>
@@ -271,6 +376,7 @@
         <div class="actions"><button class="btn btn-primary" id="publish">Create student links</button><button class="bare" id="cancel">Disconnect</button></div>
       </div>
     </details>
+    <p class="small">Want to copy saved files into Google Drive, Docs, Slides, Sheets, or Forms? Open <a href="packets-drive.html" target="_blank" rel="noopener">Send to Google Drive</a> (optional, uses your own school Class Mailbox).</p>
     <button class="bare" id="return">Back</button>
   </section>
   <section class="sheet" id="dashboard" hidden>
@@ -292,7 +398,10 @@
         <p id="keep" class="small">Share each private link or QR code before you leave. The tracking file lets you check returns later, but it cannot reopen links.</p>
         <div class="class-tools">
           <button class="bare" id="import-fallback">Add saved results</button>
+          <button class="bare" id="download-link-slips" hidden>Print QR link slips (.html)</button>
+          <button class="bare" id="download-link-csv" hidden>Save open links (.csv)</button>
           <button class="bare" id="results" hidden>Save mailbox results (.zip)</button>
+          <button class="bare" id="open-in-results" hidden>Open in Add up results</button>
         </div>
       </details>
     </div>

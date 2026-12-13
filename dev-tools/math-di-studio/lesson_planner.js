@@ -4,7 +4,7 @@ const WorksheetPlanner=(()=>{
  const L=sheets.lessons,$=id=>el('lesson-'+id),dialog=$('planner'),launch=el('open-lesson');
  const number=n=>$(n).valueAsNumber,append=()=>$('destination').value==='append';
  const counts=['together','turn','total-review','exit'];
- const patterns={teach:[2,2,0,1],mix:[2,2,2,1],check:[0,0,0,3]};
+ const patterns={teach:[2,2,1,1],mix:[2,2,2,1],check:[0,0,0,3]};
  const names=id=>operandNames[id].concat(id==='compareHalf'?'Comparison':id==='tenths'?'Answer in percent':'Answer');
  const newNode=(tag,text,className)=>{
   const node=document.createElement(tag);

@@ -533,6 +533,15 @@
     "save_named_branch": "Save named branch",
     "trend_key_label": "Line key",
     "subject_badge": "Life Science · Ecology",
-    "energy_pathway": "Energy pathway"
+    "energy_pathway": "Energy pathway",
+    "longrun_title": "Look further ahead",
+    "longrun_intro": "Your run covered a short time. The same equations, with the same numbers, can keep going. Predict first, then watch the longer run.",
+    "longrun_rerun": "This saved graph does not match the current settings. Plan and run the model again to look further ahead.",
+    "longrun_predict": "Predict: over a much longer time, what will ",
+    "longrun_show": "Show the longer run",
+    "longrun_pick_first": "Pick a prediction to see the longer run",
+    "phase_replay_step": "Replay step",
+    "longrun_time_aria": "Longer run time",
+    "toast_wolves_already_reintroduced": "Wolves have already been reintroduced."
   }
 }

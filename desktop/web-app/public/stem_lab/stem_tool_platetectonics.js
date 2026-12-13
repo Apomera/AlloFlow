@@ -12128,7 +12128,10 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
   };
 
   // ═══ 🔬 plateTectonics (plateTectonics) ═══
-  var _ptToolDef = {
+  if (typeof window !== 'undefined') {
+    try { window.__plateTectonicsPure = _ptPureEngine; } catch (_) {}
+  }
+  if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') window.StemLab.registerTool('plateTectonics', {
     icon: '\uD83C\uDF0B',
     label: 'Plate Tectonics',
     desc: 'Explore tectonic plates, earthquakes, volcanoes, and continental drift.',
@@ -37082,10 +37085,4 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
           );
       })();
     }
-  };
-  if (typeof window !== 'undefined') {
-    try { window.__plateTectonicsPure = _ptToolDef._engine; } catch (_) {}
-    if (window.StemLab && typeof window.StemLab.registerTool === 'function') {
-      window.StemLab.registerTool('plateTectonics', _ptToolDef);
-    }
-  }
+  });

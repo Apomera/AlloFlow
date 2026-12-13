@@ -25,13 +25,15 @@ describe('verify:gate split', () => {
     expect(parts('verify:gate:backlog').filter((c) => blocking.has(c))).toEqual([]);
   });
 
-  it('every crash, load and privacy check stays in the blocking half', () => {
+  it('every crash, load, privacy and promoted check stays in the blocking half', () => {
     const blocking = scripts['verify:gate:blocking'];
     const backlog = scripts['verify:gate:backlog'];
     for (const check of [
       'check_anti_canvas_compile.cjs', 'check_render_refs.cjs', 'check_keyless_map.cjs', 'check_stem_render.cjs',
-      'check_stem_reachability.cjs', 'check_sel_render.cjs', 'check_module_render.cjs', 'check_lang_json.cjs',
+      'check_stem_reachability.cjs', 'check_stem_i18n_registration.cjs', 'check_sel_render.cjs', 'check_sel_a11y.cjs',
+      'check_module_render.cjs', 'check_lang_json.cjs', 'check_cmd_i18n.cjs',
       'check_build_smoke.cjs', 'verify_module_registry.cjs', 'check_view_props.cjs', 'check_iife_lazy_lookup.cjs',
+      'scan_fn_in_tool_state.cjs', 'scan_answer_length_bias.cjs',
       'check_free_vars.cjs', 'check_tdz_render.cjs', 'check_pii_logging.cjs', 'check_student_ai_gating.cjs',
     ]) {
       expect(blocking.includes(check), check + ' must be in verify:gate:blocking').toBe(true);
@@ -39,11 +41,11 @@ describe('verify:gate split', () => {
     }
   });
 
-  it('the backlog half may shrink but not grow past the 13 checks moved on 2026-11-29', () => {
+  it('the backlog half may shrink but not grow past the 8 remaining checks (down from 13 on 2026-11-29)', () => {
     const allowed = [
-      'check_stem_i18n_registration.cjs', 'check_sel_a11y.cjs', 'check_hardcoded_aria_text.cjs', 'check_hardcoded_toast_text.cjs',
-      'check_cmd_i18n.cjs', 'merge_cmd_ui_translations.cjs', 'check_cmd_value_staleness.cjs', 'audit_runtime_pack_coverage.cjs',
-      'audit_ui_pack_coverage.cjs', 'scan_fn_in_tool_state.cjs', 'scan_answer_length_bias.cjs', 'scan_shell_i18n.cjs', 'check_anchored_slices.cjs',
+      'check_hardcoded_aria_text.cjs', 'check_hardcoded_toast_text.cjs',
+      'merge_cmd_ui_translations.cjs', 'check_cmd_value_staleness.cjs', 'audit_runtime_pack_coverage.cjs',
+      'audit_ui_pack_coverage.cjs', 'scan_shell_i18n.cjs', 'check_anchored_slices.cjs',
     ];
     const strangers = parts('verify:gate:backlog').filter((c) => !allowed.some((a) => c.includes(a)));
     expect(strangers, 'a check was moved out of the blocking half; fix it instead').toEqual([]);

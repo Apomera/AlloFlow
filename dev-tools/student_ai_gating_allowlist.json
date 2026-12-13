@@ -244,6 +244,13 @@
       "reason": "Teacher generation pipeline (resource generation is a teacher action). [2026-11-04 line 9798]"
     },
     {
+      "file": "doc_pipeline_browser_module.js",
+      "rule": "typeof-ai-gate",
+      "snippet": "const canCallModel=typeof callGemini===\"function\"&&!o.skipModelCalls;const chunks=_chunkProseForFactCheck(docText,6e3);",
+      "class": "fine",
+      "reason": "Browser build of DocPipelineModule (doc_pipeline_module.js is in skipFiles as the teacher remediation pipeline behind the PDF audit). This is the remediation fact-check pass, reachable only from the teacher document workflow. [2026-12-13 release preflight]"
+    },
+    {
       "file": "lesson_board_module.js",
       "rule": "typeof-ai-gate",
       "snippet": "if (typeof callImagen !== \"function\") throw Error(\"board-image-provider\");",

@@ -10,6 +10,10 @@
 //    observability is disabled in wrangler.jsonc.
 // 4. Strict star topology: students can signal ONLY the teacher (never each other).
 // 5. Random join secret + 6-hour hard expiry + immediate teardown when teacher ends class.
+// 6. Optional district relay fallback (TURN), off unless this district sets its own TURN secrets.
+//    /ice hands out short-lived credentials only to a device that proves it belongs to a class open
+//    on this worker. The relayed data stays end-to-end encrypted by WebRTC; the TURN server sees only
+//    encrypted packets.
 
 import {
   DEFAULT_MAX_PEERS_PER_ROOM,
@@ -115,6 +119,7 @@ export class LiveShareRoom {
     // sessions for hosts that block WebSockets (e.g., Gemini Canvas sandbox or strict firewalls).
     // Nothing here is ever persisted.
     this._recentJoins = [];
+    this._recentIce = [];
     this._httpTeacher = null;
     this._httpStudents = new Map();
   }
@@ -267,6 +272,7 @@ export class LiveShareRoom {
       this._wakeHttpSession(t);
     }
     this._recentJoins = [];
+    this._recentIce = [];
   }
 
   _checkExpiry(now = Date.now()) {
@@ -382,7 +388,8 @@ export class LiveShareRoom {
           peerId: 'teacher',
           hostToken: activeHostToken,
           expiresAt,
-          sealedSupported: true
+          sealedSupported: true,
+          ...(turnSettings(this.env) ? { districtTurn: true } : {})
         }, 200);
       }
 
@@ -420,7 +427,8 @@ export class LiveShareRoom {
         role: 'student',
         peerId,
         expiresAt: teacher.att.expiresAt,
-        sealedSupported: true
+        sealedSupported: true,
+        ...(turnSettings(this.env) ? { districtTurn: true } : {})
       }, 200);
     }
 
@@ -547,6 +555,20 @@ export class LiveShareRoom {
     if (url.pathname.startsWith('/signal/')) {
       return this._handleHttpSignal(request, url);
     }
+    if (url.pathname === '/ice-check') {
+      if (request.method !== 'POST') return jsonResponse({ ok: false }, 405);
+      const { text: secret } = await readBoundedText(request, 128);
+      const now = Date.now();
+      const teacher = this._getActiveTeacher(now);
+      if (!teacher || !isValidSecret(secret) || !constantTimeEqual(secret, teacher.att.secret || '')) {
+        return jsonResponse({ ok: false }, 403);
+      }
+      // Keep relay traffic separate from the class join rate limit.
+      this._recentIce = this._recentIce.filter(t => t > now - 60_000);
+      if (this._recentIce.length >= 2 * (this._maxPeers() + 1)) return jsonResponse({ ok: false }, 429);
+      this._recentIce.push(now);
+      return jsonResponse({ ok: true }, 200, { 'x-room-expires': String(teacher.att.expiresAt) });
+    }
     const role = url.searchParams.get('role');
     const secret = url.searchParams.get('secret') || '';
     const hostToken = url.searchParams.get('hostToken') || '';
@@ -609,7 +631,8 @@ export class LiveShareRoom {
         peerId: 'teacher',
         hostToken: activeHostToken,
         expiresAt,
-        sealedSupported: true
+        sealedSupported: true,
+        ...(turnSettings(this.env) ? { districtTurn: true } : {})
       });
 
       // Inform any already-waiting students (WS or HTTP) on teacher reconnect.
@@ -654,7 +677,8 @@ export class LiveShareRoom {
       role: 'student',
       peerId,
       expiresAt: teacher.att.expiresAt,
-      sealedSupported: true
+      sealedSupported: true,
+      ...(turnSettings(this.env) ? { districtTurn: true } : {})
     });
     this._deliverToTeacher({ type: 'peer-joined', peerId });
 
@@ -746,6 +770,86 @@ export class LiveShareRoom {
   }
 }
 
+// ── Optional district relay fallback (TURN) ─────────────────────────────────
+// Off unless the district sets secrets on its own worker:
+//   Cloudflare TURN: TURN_KEY_ID and TURN_KEY_API_TOKEN (from the district's own Cloudflare Realtime TURN key)
+//   Any TURN server using the standard shared-secret scheme (for example coturn's use-auth-secret):
+//     TURN_SHARED_SECRET and TURN_URLS (comma-separated turn: or turns: addresses)
+// TURN_TTL_SECONDS (optional) sets how long credentials last: default 7200, between 600 and 21600.
+const DEFAULT_TURN_TTL_SECONDS = 7200;
+
+function validTurnUrl(value) {
+  if (typeof value !== 'string' || value.length > 256) return false;
+  const match = /^turns?:(?:[a-z0-9.-]+|\[[0-9a-f:]+\])(?::(\d{1,5}))?(?:\?transport=(?:tcp|udp))?$/i.exec(value);
+  if (!match || (match[1] && (+match[1] < 1 || +match[1] === 53 || +match[1] > 65535))) return false;
+  return !(/^turns:/i.test(value) && /transport=udp$/i.test(value));
+}
+
+function communityRelay(url) {
+  const host = url.hostname.toLowerCase().replace(/\.+$/, '');
+  return host === 'signal.alloflow.dev' || host === 'alloflow-live-share-matchmaker.aaron-pomeranz.workers.dev';
+}
+
+function turnSettings(env) {
+  const ttlRaw = Number(env?.TURN_TTL_SECONDS);
+  const ttl = Number.isFinite(ttlRaw) ? Math.min(21600, Math.max(600, Math.floor(ttlRaw))) : DEFAULT_TURN_TTL_SECONDS;
+  if (env?.TURN_KEY_ID && env?.TURN_KEY_API_TOKEN) {
+    return { kind: 'cloudflare', ttl };
+  }
+  if (env?.TURN_SHARED_SECRET && env?.TURN_URLS) {
+    const urls = String(env.TURN_URLS).split(',').map(u => u.trim())
+      .filter(validTurnUrl).slice(0, 8);
+    if (urls.length) return { kind: 'shared', ttl, urls };
+  }
+  return null;
+}
+
+// Browsers can stall on port 53, so those addresses are left out.
+function cleanIceServerList(raw) {
+  const list = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? [raw] : []);
+  const out = [];
+  for (const entry of list) {
+    if (!entry || typeof entry !== 'object') continue;
+    if (typeof entry.username !== 'string' || !entry.username || entry.username.length > 512 ||
+        typeof entry.credential !== 'string' || !entry.credential || entry.credential.length > 512) continue;
+    const urls = (Array.isArray(entry.urls) ? entry.urls : [entry.urls]).filter(validTurnUrl).slice(0, 8);
+    if (urls.length) out.push({ urls, username: entry.username, credential: entry.credential });
+    if (out.length === 4) break;
+  }
+  return out;
+}
+
+async function issueIceServers(env, settings, fetchImpl = fetch) {
+  if (settings.kind === 'cloudflare') {
+    const resp = await fetchImpl(
+      'https://rtc.live.cloudflare.com/v1/turn/keys/' + encodeURIComponent(String(env.TURN_KEY_ID)) + '/credentials/generate-ice-servers',
+      {
+        method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(2500),
+        headers: {
+          authorization: 'Bearer ' + String(env.TURN_KEY_API_TOKEN),
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify({ ttl: settings.ttl })
+      }
+    );
+    if (!resp || !resp.ok) return [];
+    const payload = await readBoundedText(resp, 16_384);
+    if (!payload.ok || !payload.text) return [];
+    return cleanIceServerList(JSON.parse(payload.text)?.iceServers);
+  }
+  // Standard time-limited TURN credentials: username "<expiry>:alloflow", password = base64(HMAC-SHA1(secret, username)).
+  const username = Math.floor(Date.now() / 1000) + settings.ttl + ':' + randomHex(12);
+  const key = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(String(env.TURN_SHARED_SECRET)), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']
+  );
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(username)));
+  let bin = '';
+  for (const b of mac) bin += String.fromCharCode(b);
+  return [{ urls: settings.urls, username, credential: btoa(bin) }];
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -772,16 +876,67 @@ export default {
     }
 
     if (url.pathname === '/health') {
+      const turnOn = !communityRelay(url) && Boolean(turnSettings(env));
       return jsonResponse({
         ok: true,
         service: 'alloflow-live-share-matchmaker',
         storage: 'none',
         logging: false,
         protocolVersion: 2,
-        features: ['sealed-e2ee', 'post-body-signal', 'opaque-bucket'],
+        features: turnOn ? ['sealed-e2ee', 'post-body-signal', 'opaque-bucket', 'district-turn'] : ['sealed-e2ee', 'post-body-signal', 'opaque-bucket'],
         transports: ['ws', 'http'],
         maxRoomTtlMs: Number(env?.MAX_ROOM_TTL_MS) || DEFAULT_MAX_ROOM_TTL_MS
       }, 200, corsHeaders);
+    }
+
+    if (url.pathname === '/ice') {
+      if (request.method !== 'POST') {
+        return jsonResponse({ error: 'method_not_allowed' }, 405, corsHeaders);
+      }
+      // Relay usage can incur costs. A broad signalling wildcard or Canvas
+      // host pattern alone is not authorization to issue TURN credentials.
+      const allowed = String(env?.ALLOWED_ORIGINS || '').split(',').map(s => s.trim().toLowerCase());
+      if (!corsOrigin || !allowed.includes(origin.toLowerCase())) {
+        return jsonResponse({ error: 'origin_not_allowed' }, 403);
+      }
+      const settings = communityRelay(url) ? null : turnSettings(env);
+      if (!settings) {
+        return jsonResponse({ turn: false, iceServers: [] }, 200, corsHeaders);
+      }
+      const bodyRes = await readBoundedText(request, 2048);
+      if (bodyRes.tooLarge) {
+        return jsonResponse({ error: 'payload_too_large' }, 413, corsHeaders);
+      }
+      let parsed = null;
+      try {
+        parsed = JSON.parse(bodyRes.text || '{}', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v));
+      } catch (_) {}
+      const roomRaw = parsed && typeof parsed.room === 'string' ? parsed.room : '';
+      const secret = parsed && typeof parsed.secret === 'string' ? parsed.secret : '';
+      const room = roomRaw.startsWith('b_') ? roomRaw : roomRaw.toUpperCase();
+      if (!isValidRoomCode(room) || !isValidSecret(secret)) {
+        return jsonResponse({ error: 'invalid_request' }, 400, corsHeaders);
+      }
+      if (!env?.LIVE_SHARE_ROOMS) {
+        return jsonResponse({ error: 'binding_unavailable' }, 503, corsHeaders);
+      }
+      let iceServers = [];
+      try {
+        const stub = env.LIVE_SHARE_ROOMS.get(env.LIVE_SHARE_ROOMS.idFromName(room));
+        const check = await stub.fetch(new Request('https://room.internal/ice-check', { method: 'POST', body: secret }));
+        if (check.status === 429) return jsonResponse({ error: 'rate_limited' }, 429, corsHeaders);
+        if (check.status !== 200) return jsonResponse({ error: 'class_not_open' }, 403, corsHeaders);
+        const remaining = Math.floor((Number(check.headers.get('x-room-expires')) - Date.now()) / 1000);
+        if (!Number.isFinite(remaining) || remaining < 1) return jsonResponse({ error: 'class_not_open' }, 403, corsHeaders);
+        settings.ttl = Math.min(settings.ttl, remaining);
+        iceServers = await issueIceServers(env, settings);
+      } catch (_) {
+        iceServers = [];
+      }
+      if (!iceServers.length) {
+        return jsonResponse({ error: 'turn_unavailable' }, 502, corsHeaders);
+      }
+      return jsonResponse({ turn: true, ttl: settings.ttl, iceServers }, 200, corsHeaders);
     }
 
     if (url.pathname === '/ws' || url.pathname === '/signal/open' || url.pathname === '/signal/poll' || url.pathname === '/signal/send') {

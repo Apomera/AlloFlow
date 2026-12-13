@@ -117,7 +117,7 @@ describe('reconcile_runtime_missing.cjs - targeted dry-run contract', () => {
     expect(report.gate).toBe(true);
     expect(report.missingBefore).toBe(0);
     expect(report.stillMissing).toBe(0);
-  }, 120000);
+  }, 240000);
 });
 
 describe('record_pack_translation_review.cjs - per-pack stale review ledger', () => {

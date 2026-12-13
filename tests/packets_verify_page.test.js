@@ -874,8 +874,8 @@ describe('the pages as files', () => {
 
   it('say "AI" only to say that none runs here', () => {
     const allowed = { [PAGE]: ['This page runs without AI.', 'This page runs without AI.', 'Runs without AI.'], [GUIDE]: ['This page runs without AI.',
-      // 2026-11-16 (updated 2026-12-07 Wave 164): the guide names the TWO pages that use AI (packets-voice.html and packets-read-along.html) and all CSP hosts (alloflow-cdn.pages.dev + huggingface.co, *.huggingface.co and *.hf.co).
-      "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro, about 88 MB) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device.",
+      // 2026-11-16 (updated 2026-12-07 Wave 164; 2026-12-12 pilot-readiness audit): the guide names the TWO pages that use AI (packets-voice.html and packets-read-along.html), both voice engines (Kokoro English + Piper Read-Along non-English), and all CSP hosts (alloflow-cdn.pages.dev + huggingface.co, *.huggingface.co and *.hf.co).
+      "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro for English, about 88 MB, or Piper in Read-Along for Arabic, Chinese, French, German, Portuguese, Spanish, Swahili and Vietnamese) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device.",
       // 2026-12-07: one more sentence holds the word, and says there is none: Dynamic practice (Word Sounds) teaches from fixed text and recordings in the file.
       'Dynamic check in phonics and sound practice needs no account and runs without AI, and the student file still connects to nothing: its teaching is fixed text and recordings stored inside the file.', // 2026-12-09: Dynamic check name (owner)
       'Runs without AI.'] };
@@ -1176,8 +1176,8 @@ describe('the guide for school IT', () => {
       + 'It sends them the word searched for and asks them for the pictures it shows. '
       // 2026-11-12, deliberately: the vocabulary lookup page (packets-vocab-lookup.html, tests/packets_vocab_pictures.test.js).
       + 'One more page, Look up a word online (packets-vocab-lookup.html), can send one word that is not in the vocabulary word list to the Free Dictionary API (api.dictionaryapi.dev), after the teacher allows it and presses Look it up. '
-      // 2026-11-16 (updated 2026-12-07 Wave 164): disclose alloflow-cdn.pages.dev alongside huggingface.co, *.huggingface.co and *.hf.co, plus opt-in local Read-Along Device Voice and Student Voice Practice.
-      + "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro, about 88 MB) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device. "
+      // 2026-11-16 (updated 2026-12-07 Wave 164; 2026-12-12 pilot sync): disclose alloflow-cdn.pages.dev, Kokoro and Piper voices on Hugging Face, sandboxed Open-page mic boundary, and 14 core + 8 draft Word Sounds languages.
+      + "Two more pages, Make recordings with a computer voice (packets-voice.html) and Make a read-along (packets-read-along.html), are the only pages of this site that use AI: after the teacher presses Get the voice, the page downloads the voice runtime from AlloFlow's CDN (alloflow-cdn.pages.dev) and a voice (Kokoro for English, about 88 MB, or Piper in Read-Along for Arabic, Chinese, French, German, Portuguese, Spanish, Swahili and Vietnamese) from Hugging Face (huggingface.co, *.huggingface.co and *.hf.co) and runs it on the device. "
       + 'They send no words: those hosts see only that the browser asked for the runtime and the voice. '
       // 2026-11-23: Send feedback (packets-feedback.html), the one more page that can reach an address, and what it sends.
       + "And one page, Send feedback (packets-feedback.html), sends a teacher's short feedback message to AlloFlow's feedback inbox (api.alloflow.dev), only when the teacher checks the box saying they have read it and presses Send. "
@@ -1186,23 +1186,24 @@ describe('the guide for school IT', () => {
       + 'The inbox refuses a message that still looks personal, stores no IP address, browser details or location, and deletes each message after 14 days. '
       + 'A read-along file that a teacher saves holds recordings and plays them: it runs no voice and reaches no site. '
       + 'If a teacher turns on optional Device Voice in a read-along file, it reads aloud only with a voice that runs on the device. '
-      + "If a teacher turns on optional Student Voice Practice in a read-along file, the student's microphone stays in browser memory only for local playback and is never saved or sent. "
+      + "If a teacher turns on optional Student Voice Practice in a read-along file, the student's microphone stays in browser memory only for local playback and is never saved or sent; it asks for the microphone only when opened directly in a browser, not inside the sandboxed frame on Open a practice file or check (packets-open.html). "
       + 'Standard practice files and checks never use the microphone. '
       // 2026-11-17: a check for the youngest students may carry a recording of its directions.
       + 'A check for the youngest students (Quantity Discrimination or Missing Number) holds a recording of its directions, made ahead of time with the same computer voice and stored on this site with the page; it plays only when the student presses Hear the directions, and the results say how often that was. '
       + 'Every other page of this site reaches only this site. '
       // 2026-11-13 (teacher-journey pass): the device voice of a vocabulary file is only ever one that runs on the device.
       // 2026-11-23: it also plays the recordings stored in it (words, and meanings where this site has them).
-      // 2026-11-26 (Wave K): AAC boards, Compile Activity sanitization, 6-language static directions, and strictly localService Read Aloud across makers.
+      // 2026-11-26 (Wave K; updated 2026-12-12): AAC boards, Compile Activity sanitization, 14-language (+8 draft Word Sounds) static directions, and strictly localService Read Aloud across makers.
       + 'A vocabulary file plays the recordings stored in it (words, and meanings where this site has them, made ahead of time with the same computer voice) and otherwise reads aloud only with a voice that runs on the device: it does not use a voice that sends the text to a speech service. '
       + 'An AAC communication board file likewise plays only audio clips stored inside the file or a voice installed on the device, never calling a cloud voice service. '
       + 'Compile Activity (packets-compile.html) removes external web addresses, remote image links, email addresses, markup tags, and prompt metadata in the browser before writing the offline student file. '
-      + 'Optional 10-language offline home-language directions are bundled static strings inside the file and call no translation API. '
+      + 'Optional 14-language offline home-language directions (plus 8 additional Word Sounds draft languages) are bundled static strings inside the file and call no translation API. '
       + 'Read Aloud across makers uses strictly on-device voices (localService === true) with no cloud-TTS fallback.');
     expect(read('word_sounds_take_home_loader.js')).toContain('localService === true');
     const reaches = (page) => (parse(page).querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '').match(/https?:\/\/[^\s;]+/g) || [];
     // 2026-11-12: Open a practice file allows the class mailbox for the file it runs (and says so in the mailbox row); the page sends nothing.
-    const mailboxPages = ['packets-open.html', 'packets-class.html', 'packets-lesson.html'];
+    // 2026-12-13: packets-drive.html is the opt-in teacher helper that delivers saved files via the teacher's own Class Mailbox (script.google.com).
+    const mailboxPages = ['packets-open.html', 'packets-class.html', 'packets-lesson.html', 'packets-drive.html'];
     const connected = new Set([...mailboxPages, 'packets-pictures.html', 'packets-vocab-lookup.html',
       'packets-voice.html', 'packets-read-along.html', 'packets-feedback.html']);
     for (const page of pages.filter(name => !connected.has(name))) expect(reaches(page), page).toEqual([]);

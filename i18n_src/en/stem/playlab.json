@@ -334,6 +334,14 @@
     "word_blitz_t": "Blitz",
     "word_blitz": "Extra defenders rush the quarterback, so the pocket lasts a shorter time.",
     "word_sack_t": "Sack",
-    "word_sack": "The rush tackles the quarterback before he can throw."
+    "word_sack": "The rush tackles the quarterback before he can throw.",
+    "audio_muted": "Audio is muted in top bar",
+    "gameplan_copied": "Gameplan notes copied to clipboard",
+    "copy_failed": "Copy failed — try Download .txt",
+    "gameplan_downloaded": "Downloaded gameplan file",
+    "download_failed": "Could not download file",
+    "listen_film": "🔊 Listen",
+    "copy_gameplan": "📋 Copy gameplan",
+    "download_gameplan": "⬇ Download .txt"
   }
 }

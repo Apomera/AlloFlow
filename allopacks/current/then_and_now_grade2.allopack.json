@@ -113,7 +113,7 @@
       "type": "simplified",
       "title": "Life Was Different Then",
       "timestamp": "2026-09-06T03:20:01.000Z",
-      "data": "## Life Was Different Then\n\nLook around your room. Some things may look different from things people used long ago. Other things may look familiar.\n\nThat is **history**. It is the story of how things got to be the way they are. The **past** is the time that already went by. The **present** is right now.\n\nThink about talking to someone far away. People have sent letters in many ways, including by horse and train. Later, people **invented** telephones that carried voices over a distance. Today, many phones can show a face too. People still send letters; not everyone uses the same tools.\n\nThink about getting places. People have walked, ridden horses, and traveled by train, car or plane. Those ways began at different times, and many are still used together.\n\nA **timeline** puts all of that in **order**. It shows what came first and what came next.\n\nSome things did **change** a lot. Kitchens changed. Schools changed. What people did for work changed.\n\nBut some things stayed the **same**. Kids still play. Families still eat together. People still tell stories and make music and want friends.\n\nHere is something to notice. Some changes take many small steps. Other changes happen quickly. A new invention can build on older ideas without making all the older ways disappear. A timeline shows the order of our examples; it does not prove that one caused the next.\n\nSo how do we know any of this? We look for **clues**. Old photos. Old tools. Things kept in a museum. And people. A person may share a **memory** of a time you never saw. A memory is one kind of evidence, and we can compare it with photos, objects and other accounts.\n\nYou may study a source your teacher provides, or choose to ask a trusted adult with permission. You do not have to share your family history. Ask before recording or sharing someone's words, and respect what they choose to keep private.",
+      "data": "## Life Was Different Then\n\nLook around your room. Some things look new. Other things look much like what people used long ago.\n\nThat is **history**. It is the story of how life got to be the way it is. The **past** is the time before now. The **present** is right now.\n\nThink about talking to someone far away. People sent letters by horse and train. Later, people **invented** phones that sent voices down a wire. Today, many phones show a face too. People still send letters. Old and new tools can exist side by side.\n\nTravel changed too. People walked, rode horses, and used trains, cars, or planes. A **timeline** puts those events in **order**. It shows what came first and next, though order alone does not prove one caused the next.\n\nSome things did **change** a lot, like kitchens, tools, and jobs. Some changes are slow and some are fast. Yet much stayed the **same**. Kids still play. Families still share meals, tell stories, make music, and want friends.\n\nHow do we know? We check **clues** like old photos, museum tools, and a person's **memory**. We compare memories with other clues too. You can study a class source or ask a trusted adult who says yes. You never have to share home facts, and always ask before sharing someone's words.",
       "meta": "2nd Grade • Leveled reading",
       "imageSlot": "tw-img-then-now"
     },
@@ -433,8 +433,8 @@
             "factVerified": false,
             "type": "sequence-cue",
             "mode": "scaffolded",
-            "aiExample": "Picture a display shelf with an older telephone and a newer phone. Both can help people communicate. A timeline beside the shelf shows when the tools appeared, while the shelf reminds us that old and new ways may still exist together.",
-            "mapping": "The timeline represents order. The shared shelf represents continuity: a newer object does not make an older one vanish. Neither picture alone proves cause or better living.",
+            "aiExample": "Think of a shelf with an old phone and a new phone. Both help people talk. A line next to the shelf shows when each phone came out. The shelf shows that old and new tools can live side by side.",
+            "mapping": "The line shows the order. The shelf shows that a new tool does not make an old one go away. Neither picture proves one caused the next or which time was best.",
             "scaffoldStarter": "One thing that changed is ____. One older way that may still be used is ____. My source shows ____.",
             "scaffoldSteps": [
               "Choose one teacher-provided pair of older and newer objects.",
@@ -476,8 +476,8 @@
             "factVerified": false,
             "type": "visual-association",
             "mode": "scaffolded",
-            "aiExample": "Picture a shoebox with three things inside. A photo. An old tool. And a chair, for the person who tells you about it. Those three things are how we know.",
-            "mapping": "One box you can picture, holding all three kinds of clue. The empty chair is the reminder that people are evidence too.",
+            "aiExample": "Think of a shoebox with three things inside. A photo. An old tool. And a chair for the person who tells you what they saw. Those three clues help us know.",
+            "mapping": "One box holds all three kinds of clues. The chair helps you recall that people and what they saw are clues too.",
             "scaffoldStarter": "I could find out by looking at ____ or by asking ____.",
             "scaffoldSteps": [
               "Picture the box.",
@@ -709,10 +709,10 @@
             "type": "mcq",
             "question": "What does the reading say about how things change?",
             "options": [
-              "All at once",
-              "Only when someone is famous",
+              "Everything changes fast at the exact same time",
+              "Things only change when a famous person helps",
               "Some changes are slow and others are quick",
-              "Only in big cities"
+              "Tools only change inside very big cities"
             ],
             "correctAnswer": "Some changes are slow and others are quick",
             "conceptLabel": "change can happen at different speeds"
@@ -855,11 +855,11 @@
         "scope": "compact",
         "brief": {
           "family": "investigate",
-          "context": "Your teacher can provide an older photo, object description or recorded account to compare with today. You may instead choose a trusted-adult interview arranged with permission. An interview is optional; you do not need to share family information.",
+          "context": "Your teacher can give you an old photo, an old tool note, or a voice clip to check with today. Or you may ask a grown-up you trust, if they say yes. You do not have to ask or share about your home.",
           "role": "History source explorers",
           "audience": "The class, who will put every answer together into one big then-and-now wall",
-          "drivingQuestion": "What was different in the older source compared with today, and what stayed much the same?",
-          "seedDirection": "Choose one ordinary activity, such as school, meals, play or music. Study the teacher-provided source, or prepare up to three optional interview questions with a trusted adult. Compare what the source shows with an example from today.",
+          "drivingQuestion": "What looks new now when you check an old clue, and what stayed much the same?",
+          "seedDirection": "Pick one daily thing, like school, meals, play, or songs. Look at your class clue. Or write up to three short questions to ask a grown-up who says yes. Then tell how it looks today.",
           "lockedLessonFacts": [
             "History is the story of how things got to be the way they are.",
             "Some things changed a lot and some things stayed the same.",
@@ -867,9 +867,9 @@
             "Some changes are slow and others are quick; older and newer ways can exist together."
           ],
           "openQuestions": [
-            "What surprised you most in the source or interview?",
-            "Was the change helpful, tricky, or a bit of both?",
-            "What would you want to still be the same when you are older?"
+            "What made you stop and wonder most?",
+            "Did the change make life easy, hard, or both?",
+            "What do you hope stays the same when you grow up?"
           ],
           "stakeholders": [
             "The person you interview, who is trusting you with a memory",
@@ -877,17 +877,17 @@
             "Kids in the future who might read this wall"
           ],
           "criteria": [
-            "Names the teacher-provided source or uses an approved nonprivate label for an interview speaker",
-            "You write down one thing that changed",
-            "You write down one thing that stayed the same",
-            "You say one thing that surprised you"
+            "Name the class clue or use an okay name for the speaker.",
+            "Write one thing that changed.",
+            "Write one thing that stayed the same.",
+            "Tell one thing that made you wonder."
           ],
           "constraints": [
             "Use one teacher-provided source or one optional trusted-adult interview",
             "For an interview, ask permission and prepare three questions or fewer; a person may skip a question",
             "Keep quoted words exact, identify paraphrases as your words, and share only permission-approved information"
           ],
-          "deliverable": "One page with a drawing or description, the source title or a permission-approved speaker label, one change, one thing that continued and one sentence about what the evidence shows. Do not include private details.",
+          "deliverable": "One page with a sketch or note, the clue name, one change, one thing that stayed the same, and one line on what the clue shows. Do not share private facts.",
           "factLocked": true,
           "factVerified": false,
           "factReview": {

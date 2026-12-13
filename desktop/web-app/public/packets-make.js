@@ -250,7 +250,7 @@
       mix: true, questionOrder: null, mixSeed: null,
       // 2026-12-09: splitWords: with two or more activities, each gets its own words (off: they share the same words).
       splitWords: false,
-      helpMode: 'standard', dynamicFormat: 'graduated', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, l1Bridge: false, phase: '',
+      helpMode: 'standard', dynamicFormat: 'graduated', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, helpFade: false, soundWarmup: false, l1Bridge: false, phase: '',
       stationMode: false, includeAttribution: true, homeLanguages: [], bilingualGlossary: {},
       // The home language the spoken directions are in ('pt'), or '' for English (DIRECTION_BANKS).
       spokenDirections: '',
@@ -265,14 +265,22 @@
   function currentHelpPlan() {
     if (!state || !state.helpMode || state.helpMode === 'standard') return null;
     var ladder = state.helpShort ? 'short' : 'full';
-    if (state.helpMode === 'practice') return { mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: ladder };
+    if (state.helpMode === 'practice') {
+      var pPlan = { mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: ladder };
+      if (state.helpFade) pPlan.fadeAfter = 2;
+      return pPlan;
+    }
     if (state.helpMode === 'dynamic') {
       var dynPlan = { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, ladder: ladder };
       if (state.dynamicFormat === 'sandwich') dynPlan.format = 'sandwich';
       return dynPlan;
     }
     if (state.helpMode === 'check') return { mode: 'check', before: false, afterMiss: false, afterItem: false, ladder: 'none' };
-    if (state.helpMode === 'custom') return { mode: 'custom', before: !!state.helpBefore, afterMiss: !!state.helpAfterMiss, afterItem: !!state.helpAfterItem, ladder: state.helpAfterMiss ? ladder : 'none' };
+    if (state.helpMode === 'custom') {
+      var cPlan = { mode: 'custom', before: !!state.helpBefore, afterMiss: !!state.helpAfterMiss, afterItem: !!state.helpAfterItem, ladder: state.helpAfterMiss ? ladder : 'none' };
+      if (cPlan.before && state.helpFade) cPlan.fadeAfter = 2;
+      return cPlan;
+    }
     return null;
   }
   // ---------------------------------------------------------------------------
@@ -410,6 +418,12 @@
     if ($('f-help-after-miss')) $('f-help-after-miss').checked = state.helpAfterMiss !== false;
     if ($('f-help-after-item')) $('f-help-after-item').checked = state.helpAfterItem !== false;
     if ($('f-help-short')) $('f-help-short').checked = !!state.helpShort;
+    if ($('f-help-fade')) $('f-help-fade').checked = !!state.helpFade;
+    if ($('f-sound-warmup')) {
+      $('f-sound-warmup').checked = !!state.soundWarmup;
+      $('f-sound-warmup').disabled = mode === 'check';
+    }
+    show('sound-warmup-box', mode !== 'check');
     if ($('f-l1-bridge')) {
       var canBridge = mode === 'practice' || mode === 'dynamic' || (mode === 'custom' && state.helpAfterMiss !== false);
       $('f-l1-bridge').checked = !!state.l1Bridge;
@@ -419,11 +433,16 @@
     if ($('f-phase') && $('f-phase').value !== String(state.phase || '')) $('f-phase').value = String(state.phase || '');
     show('dynamic-format-box', mode === 'dynamic');
     show('help-custom-box', mode === 'custom');
+    show('help-fade-box', mode === 'practice' || (mode === 'custom' && !!state.helpBefore));
     show('help-ladder-length-box', mode === 'practice' || (mode === 'dynamic' && state.dynamicFormat !== 'sandwich') || (mode === 'custom' && state.helpAfterMiss !== false));
     show('make-second-form', mode === 'check');
     if ($('print-di-script')) $('print-di-script').hidden = mode === 'check';
     // The line that says what the Teacher script is shows only while its button does.
     if ($('di-script-hint')) $('di-script-hint').hidden = !$('print-di-script') || $('print-di-script').hidden;
+    var hasTeachStudio = !!(window.AlloSoundTeachStudio && typeof window.AlloSoundTeachStudio.open === 'function');
+    if ($('open-sound-teach')) $('open-sound-teach').hidden = !hasTeachStudio || mode === 'check';
+    if ($('sound-teach-hint')) $('sound-teach-hint').hidden = !$('open-sound-teach') || $('open-sound-teach').hidden;
+    if ($('open-sound-teach-step1')) $('open-sound-teach-step1').hidden = !hasTeachStudio || mode === 'check';
     // Open the teacher script options once per teaching mode. Respect a teacher closing them.
     var paperFold = $('paper-more');
     if (paperFold) {
@@ -793,6 +812,8 @@
       if (state.helpAfterMiss === false) payload.helpAfterMiss = false;
       if (state.helpAfterItem === false) payload.helpAfterItem = false;
       if (state.helpShort) payload.helpShort = true;
+      if (state.helpFade) payload.helpFade = true;
+      if (state.soundWarmup) payload.soundWarmup = true;
       if (state.l1Bridge) payload.l1Bridge = true;
       keepExtraOptions(payload);
       if (state.phase && String(state.phase).trim()) payload.phase = String(state.phase).trim().slice(0, 60);
@@ -875,6 +896,8 @@
     if (saved.helpAfterMiss === false) fresh.helpAfterMiss = false;
     if (saved.helpAfterItem === false) fresh.helpAfterItem = false;
     if (saved.helpShort === true) fresh.helpShort = true;
+    if (saved.helpFade === true) fresh.helpFade = true;
+    if (saved.soundWarmup === true) fresh.soundWarmup = true;
     if (saved.l1Bridge === true) fresh.l1Bridge = true;
     if (typeof saved.phase === 'string' && saved.phase.trim()) fresh.phase = saved.phase.trim().slice(0, 60);
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
@@ -1013,6 +1036,7 @@
     if (!spec) return;
     var acts = order.filter(function (act) { return spec.activities.indexOf(act) >= 0; });
     if (!acts.length) return;
+    wordStartPacket = null;
     state.activities = acts;
     state.mode = 'pick';
     state.hand = false;
@@ -1086,6 +1110,48 @@
   }
   // How many words the picker lists: enough for a Long file, or for Custom when that is more.
   function pickTarget() { return Math.max(fileCount('long'), state.length === 'custom' ? fileCount('custom') : 0); }
+  // Deliberately outside saved settings, links and student files. A fresh packet
+  // (including one reopened from a file) always starts with the filter on.
+  var wordStartPacket = null, filterWordStarts = true, reviewedStarts = '';
+  function filterStartsOn() { return wordStartPacket !== state || filterWordStarts; }
+  function pickSettings(asked) {
+    asked.activities = state.activities;
+    asked.filterWordStarts = filterStartsOn();
+    return asked;
+  }
+  function screenWordStarts() { return filterStartsOn() && builder.wordStartActivities(state.activities).length > 0; }
+  function allowAutomaticWord(word) {
+    return !screenWordStarts() || !builder.wordsToReview([word]).length;
+  }
+  function wordStartReview() {
+    var acts = builder.wordStartActivities(state.activities);
+    var manual = state.mode === 'own' || state.hand;
+    var on = filterStartsOn();
+    var words = !acts.length || (on && !manual) ? [] : builder.wordsToReview(manual ? chosenWords() : fileWords());
+    var key = words.length && on ? JSON.stringify([state.mode, acts, words]) : '';
+    var kept = !!key && wordStartPacket === state && reviewedStarts === key;
+    return { acts: acts, words: words, key: key, kept: kept, pending: !!key && !kept };
+  }
+  function drawWordStartReview() {
+    var review = wordStartReview();
+    if (!review.kept) reviewedStarts = '';
+    if (wordStartPacket && wordStartPacket !== state) wordStartPacket = null;
+    show('word-start-filter', !!review.acts.length);
+    var active = $('f-word-start-filter'), keep = $('f-keep-word-starts');
+    if (active) active.checked = filterStartsOn();
+    if (keep) keep.checked = review.kept;
+    show('word-start-review', !!review.words.length);
+    show('word-start-keep', !!review.key);
+    if (review.acts.length) {
+      setText('word-start-hint', 'Applies to ' + listed(review.acts.map(core.activityLabel)) +
+        '. You can type or select a word and review it here. Turning this off affects only this packet. Checks on blocked words, shuffled tiles and wrong answers stay on.');
+    }
+    var message = review.words.length ? 'As students spell ' + listed(review.words) +
+      ', the first letters may briefly form a vulgar word. ' +
+      (review.key ? 'Keep the listed words below or change your selection.' : 'The filter is off for this packet.') : '';
+    if ($('word-start-warning') && $('word-start-warning').textContent !== message) setText('word-start-warning', message);
+    return review;
+  }
   function criteria(change) {
     var now = { sound: state.sound, position: state.position, shapes: activeShapes(), stages: activeStages() };
     Object.keys(change || {}).forEach(function (key) {
@@ -1096,7 +1162,7 @@
       else now[key] = change[key];
     });
     // The words the teacher removed are NOT handed to the picker (see pick): a few more words are asked for instead.
-    var asked = { count: pickTarget() + state.removed.length, exclude: recordedOnly.slice() };
+    var asked = pickSettings({ count: pickTarget() + state.removed.length, exclude: recordedOnly.slice() });
     if (now.sound) { asked.targetSound = now.sound; asked.position = now.position; }
     if (now.shapes.length >= 2) asked.shapes = now.shapes.slice();
     else if (now.shapes.length === 1) asked.shape = now.shapes[0];
@@ -1143,7 +1209,7 @@
   }
   function groupsOn() { return state.mode === 'pick' && !state.hand && state.groups.length > 0; }
   function pickGroup(group, taken, index) {
-    var asked = { count: MAX_GROUP_WORDS + state.removed.length + taken.length, exclude: recordedOnly.concat(taken) };
+    var asked = pickSettings({ count: MAX_GROUP_WORDS + state.removed.length + taken.length, exclude: recordedOnly.concat(taken) });
     if (group.sound) { asked.targetSound = group.sound; asked.position = 'any'; }
     if (group.shape) asked.shape = group.shape;
     if (levelRow(group.stage)) asked.level = levelRow(group.stage).level; else if (group.stage) asked.stage = group.stage;
@@ -1207,10 +1273,10 @@
       return union;
     }
     if (!stage) return null;
-    var key = stage + '|' + recordedOnly.length;
+    var key = stage + '|' + recordedOnly.length + '|' + screenWordStarts();
     if (!soundsAtStage[key]) {
       var have = {};
-      var ask = { count: 100000, exclude: recordedOnly };
+      var ask = pickSettings({ count: 100000, exclude: recordedOnly });
       if (levelRow(stage)) ask.level = levelRow(stage).level; else ask.stage = stage;
       builder.pickWords(ask, { wordlist: wordlist, core: core, dictionary: dictionary, seed: 1 }).words.forEach(function (word) {
         var taught = dictionary.lookup(word)[0];
@@ -1376,7 +1442,7 @@
         sbNote.setAttribute('data-mix', 'syllable_blending');
         sbNote.appendChild(el('span', '', core.activityLabel('syllable_blending') + ' uses two-part compound words (like sunset, cupcake, starfish). '
           + (compReady ? compReady + ' of ' + words.length + ' words here fit.' : 'None of the words here are compound words.')));
-        var compPool = (typeof core.compoundWords === 'function' ? core.compoundWords() : []).filter(function (w) { return usable(w); });
+        var compPool = (typeof core.compoundWords === 'function' ? core.compoundWords() : []).filter(function (w) { return allowAutomaticWord(w) && usable(w); });
         if (compPool.length >= 2) {
           var sbFix = el('button', 'btn btn-small', 'Use compound words');
           sbFix.type = 'button';
@@ -1407,7 +1473,7 @@
         scNote.setAttribute('data-mix', 'syllable_counting');
         scNote.appendChild(el('span', '', core.activityLabel('syllable_counting') + ': every word here has ' + count(sylNums[0], 'syllable') + ', so the answer is always ' + sylNums[0] + '.'));
         var longerPool = (typeof core.longerSyllableWords === 'function' ? core.longerSyllableWords() : []).filter(function (w) {
-          if (!usable(w)) return false;
+          if (!allowAutomaticWord(w) || !usable(w)) return false;
           var sc = core.resolveSyllableCount(w, { language: 'en' });
           return !!(sc && sc.supported && sc.count >= 2);
         });
@@ -1452,7 +1518,7 @@
           });
           if (pictured.length < Math.min(4, wantCount)) {
             try {
-              var broader = builder.pickWords({ count: 60, exclude: recordedOnly.slice() }, { wordlist: wordlist, core: core, dictionary: dictionary, seed: seed() }).words;
+              var broader = builder.pickWords(pickSettings({ count: 60, exclude: recordedOnly.slice() }), { wordlist: wordlist, core: core, dictionary: dictionary, seed: seed() }).words;
               broader.forEach(function (w) {
                 if (pictured.length < wantCount && pictured.indexOf(w) < 0 && usable(w) && !noPicture(w) && (ownPicture(w) || indexHasPicture(w))) pictured.push(w);
               });
@@ -1482,7 +1548,7 @@
     delete asked.spread; delete asked.mix;
     asked.count = 100000;
     asked.exclude = recordedOnly.slice();
-    var key = JSON.stringify([asked.targetSound || '', asked.position || '', asked.stage || '', asked.level || '', asked.stages || [], recordedOnly.length]);
+    var key = JSON.stringify([asked.targetSound || '', asked.position || '', asked.stage || '', asked.level || '', asked.stages || [], recordedOnly.length, asked.activities, asked.filterWordStarts]);
     if (key !== mixPoolKey) {
       var seen = {};
       try { builder.pickWords(asked, { wordlist: wordlist, core: core, dictionary: dictionary, seed: 1 }).words.forEach(function (word) { var n = soundsIn(word); if (n >= 2 && n <= 6) seen[n] = true; }); } catch (_) { /* no words: no numbers */ }
@@ -1828,6 +1894,7 @@
     // What also matched and why it is not offered: counted, never dropped silently.
     var reasons = picked.reasons, also = [];
     var silent = reasons.noRecording + reasons.excluded;
+    if (reasons.wordStarts) also.push(count(reasons.wordStarts, 'word') + ' skipped by the spelling word filter');
     if (reasons.notFamiliarEnough) also.push(count(reasons.notFamiliarEnough, 'less common word'));
     if (silent) also.push(silent + ' with no recording yet');
     if (reasons.britishSpellingOrWord) also.push(count(reasons.britishSpellingOrWord, 'British spelling or word', 'British spellings or words'));
@@ -1836,6 +1903,7 @@
     // The counts wait, closed, behind "Why not more words?".
     setText('pick-out', also.length ? 'Also matched, but not offered: ' + also.join(', ') + '.' : '');
     show('pick-out-box', also.length > 0);
+    if (state.mode === 'pick') drawWordStartReview();
     if (state.mode === 'pick' && (state.hand ? handWords().length > 0 : fit > 0)) setText('step-2-problem', '');
     if (step === 2) soundsNote();
     drawWordList();
@@ -2168,6 +2236,7 @@
       }).map(function (row) { return row.word; }).slice(0, 40);
       voiceLink.setAttribute('href', needVoice.length ? 'packets-voice.html#words=' + needVoice.join(',') : 'packets-voice.html');
     }
+    if (state.mode === 'own') drawWordStartReview();
     if (ready && state.mode === 'own') setText('step-2-problem', '');
     if (step === 2) soundsNote();
     remember();
@@ -2222,6 +2291,9 @@
   // Every word the picker would offer now, A to Z (the picker's rules, not its count). Worked out again only when a choice changes.
   function poolWords() {
     var asked = criteria();
+    // This is the teacher's searchable checklist. An explicit selection gets
+    // the same review as a typed word, even with automatic filtering on.
+    asked.filterWordStarts = false;
     var key = JSON.stringify([asked.targetSound || '', asked.position || '', asked.shape || '', asked.shapes || [], asked.stage || '', asked.level || '', asked.stages || []]);
     if (key !== listKey) {
       listKey = key;
@@ -2367,6 +2439,7 @@
     // The chips and the lines follow; the list itself is not drawn again, so the focus stays on the box.
     drawChips();
     drawListSaid();
+    drawWordStartReview();
     if (handWords().length) setText('step-2-problem', '');
     if (step === 2) soundsNote();
   }
@@ -2976,7 +3049,7 @@
   }
   // 2026-12-07: what a results link or a hand-off asked to teach next: the target sound, the sound picked instead, and
   // whether to open the Teacher script once the file is made. Not kept between visits.
-  var teachFocus = { sound: '', confused: '', script: false };
+  var teachFocus = { sound: '', confused: '', script: false, teach: false };
   // A sound name the page knows (one of the sounds of step 2), or ''.
   function knownSound(raw) {
     var clean = String(raw == null ? '' : raw).trim().replace(/^\/+|\/+$/g, '').trim();
@@ -3002,12 +3075,7 @@
     return teachFocus.sound || '';
   }
   var teachSounds = null, teachSoundsLoading = null;
-  function getTeachSounds() {
-    var hp = currentHelpPlan();
-    if (!hp || hp.mode === 'check') return Promise.resolve(null);
-    // Show how first needs the recorded handoff even without teaching after a miss.
-    var modelFirst = hp.before && state.activities.some(loader.HELP_LADDER.supportsLadder);
-    if (!modelFirst && (!hp.afterMiss || !hasTeachableActivity())) return Promise.resolve(null);
+  function loadTeachSoundsDirect() {
     if (teachSounds) return Promise.resolve(teachSounds);
     if (!teachSoundsLoading) {
       teachSoundsLoading = openCache().then(function (cache) {
@@ -3024,6 +3092,14 @@
       });
     }
     return teachSoundsLoading;
+  }
+  function getTeachSounds() {
+    var hp = currentHelpPlan();
+    if (!hp || hp.mode === 'check') return Promise.resolve(null);
+    // Show how first needs the recorded handoff even without teaching after a miss.
+    var modelFirst = hp.before && state.activities.some(loader.HELP_LADDER.supportsLadder);
+    if (!modelFirst && (!hp.afterMiss || !hasTeachableActivity())) return Promise.resolve(null);
+    return loadTeachSoundsDirect();
   }
   var nonwordSounds = null, nonwordSoundsLoading = null;
   function getNonwordSounds() {
@@ -4576,7 +4652,9 @@
         }
       });
     }
-    var options = { words: plan.words, activities: plan.activities, seed: plan.seed, title: plan.title, core: core, dictionary: dictionary, banks: withWords, loader: activeLoader,
+    var review = wordStartReview();
+    var options = { filterWordStarts: filterStartsOn(), reviewedWordStarts: review.kept ? review.words : [],
+      words: plan.words, activities: plan.activities, seed: plan.seed, title: plan.title, core: core, dictionary: dictionary, banks: withWords, loader: activeLoader,
       wordlist: wordlist, toWav: toWav, toMp3: toMp3, clipsAtOnce: 3, picked: plan.picked, pictures: pictures, symbols: pictures && symbols && symbols.ready() ? symbols : null, matcher: pictures ? getStrictMatcher() : null };
     if (own) options.own = own;
     if (learner) options.learnerLabel = learner;
@@ -4631,6 +4709,7 @@
     if (state.splitWords && plan.activities.length >= 2) options.splitWords = state.mode === 'pick' && !state.hand ? { perActivity: wordsFor(state.length), groups: splitGroupsOf(plan.picked) }
       : state.mode === 'own' && state.splitFor && state.splitFor.own === state.own ? { perActivity: state.splitFor.per, groups: state.splitFor.groups || {} } : true;
     if (state.repeatMissed && !(helpPlan && helpPlan.mode === 'check')) options.repeatMissed = true;
+    if (state.soundWarmup && !(helpPlan && helpPlan.mode === 'check')) options.soundWarmup = true;
     // 2026-12-07 (round 4): no score at the end, extra chips in Break it Down, matched second try: each only where offered.
     addExtraOptions(options, plan.activities);
     // The questions' order: the teacher's own, else a mix (another one after "Mix again"), else one activity at a time.
@@ -4658,6 +4737,11 @@
     clearTimeout(buildTimer);
     clearBuilt();
     var run = buildRun;
+    if (wordStartReview().pending) {
+      goTo(2);
+      setText('step-2-problem', 'Review the listed words before making your file.');
+      return Promise.resolve({ html: null, said: 'Review your words first.' });
+    }
     var words = fileWords();
     var activities = order.filter(function (id) { return state.activities.indexOf(id) >= 0; });
     var title = titleNow();
@@ -4712,6 +4796,7 @@
       if (!sounds) problem('The sounds could not be downloaded. Check the connection, then try again. Your choices are still here.', 'retry');
       else if (error && error.wordSounds) problem(WORD_SOUNDS_FAILED, 'retry');
       else problem('The file could not be put together (' + (text || 'no reason was given') + '). Your choices are still here.', 'retry');
+      if (teachFocus.script && state.helpMode !== 'check' && words.length) openPendingScript();
       return { html: null, said: text || 'Could not put the file together.' };
     });
   }
@@ -4719,6 +4804,11 @@
     var text = String(reason || '');
     if (/answer choice is on the blocklist/.test(text)) return 'an answer choice is on the list of words this tool does not use';
     if (/answer choice is a word the picker does not offer/.test(text)) return 'an answer choice is a word the picker does not offer';
+    if (/answer choice sounds like a word this tool does not use/.test(text)) return 'an answer choice sounds like a blocked word';
+    if (/answer choice has letters that read as a rude word/.test(text)) return 'an answer choice contains a blocked combination of letters';
+    if (/its first letters spell a word this tool does not show/.test(text)) return 'the first letters would briefly show a rude word as the student spells it';
+    if (/no suitable alternative letter/.test(text)) return 'none of the other letters gives a safe, distinct answer';
+    if (/no suitable tile order/.test(text)) return 'the tiles could not be shuffled safely without giving away the answer';
     if (/answer choice/.test(text)) return 'an answer choice has no recording yet';
     if (/could not be converted to WAV|WebM and no converter/.test(text)) return 'this browser could not prepare a recording';
     if (text === 'no recording for this word') return 'no recording yet';
@@ -6488,6 +6578,7 @@
       if (result.exceptions.some(function (e) { return /converted to WAV|no converter/.test(e.reason); })) {
         problem('This browser could not prepare the recordings, so no file was made. Open this page in a current version of Chrome, Edge, Firefox or Safari. Your choices are kept.', 'retry');
       } else problem('No question could be made from these words and activities. ' + out.join(' ') + ' Change the words or the activities.', 'change');
+      if (teachFocus.script && state.helpMode !== 'check' && Array.isArray(words) && words.length) openPendingScript();
       return;
     }
     var baseHtml = typeof builder.withCodeName === 'function' ? builder.withCodeName(result.html, '') : result.html;
@@ -6619,6 +6710,7 @@
     drawBatch();
   }
   function makeBatch() {
+    if (wordStartReview().pending) { goTo(2); return; }
     var list = batchList(), zipKit = window.AlloPacketZip;
     setText('batch-problem', '');
     if (list.names.length < 2) { setText('batch-problem', 'Type at least two code names for a .zip file, or press Save the file above for one student.'); $('f-batch-names').focus(); return; }
@@ -6887,6 +6979,7 @@
     if (result.showLetters === true) fresh.showLetters = true;
     if (result.directionsOnce === true) fresh.directionsOnce = true;
     if (result.repeatMissed === true) fresh.repeatMissed = true;
+    if (result.soundWarmup === true) fresh.soundWarmup = true;
     recallExtraOptions(fresh, result);
     if (result.helpPlan && typeof result.helpPlan === 'object' && ['practice', 'dynamic', 'check', 'custom'].indexOf(result.helpPlan.mode) >= 0) {
       fresh.helpMode = result.helpPlan.mode;
@@ -6895,6 +6988,7 @@
       fresh.helpAfterMiss = result.helpPlan.afterMiss !== false;
       fresh.helpAfterItem = result.helpPlan.afterItem !== false;
       fresh.helpShort = result.helpPlan.ladder === 'short';
+      fresh.helpFade = Number(result.helpPlan.fadeAfter) > 0;
     }
     if (result.l1Bridge && typeof result.l1Bridge === 'object' && typeof result.l1Bridge.lang === 'string' && result.l1Bridge.lang) {
       fresh.l1Bridge = true;
@@ -7038,8 +7132,15 @@
     if (handoff && typeof handoff.take === 'function' && window.location.hash === handoff.HASH) {
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
       handoff.take().then(function (file) {
-        if (file) reopenFile({ name: file.name, arrayBuffer: function () { return Promise.resolve(file.bytes); } });
-        else showReopen('The file is not here any more. Choose it with Open a file I made.', [], null);
+        if (file) {
+          var wantHandedScript = file.openScript === true;
+          Promise.resolve(reopenFile({ name: file.name, arrayBuffer: function () { return Promise.resolve(file.bytes); } })).then(function () {
+            if (wantHandedScript && state.helpMode !== 'check') {
+              teachFocus.script = true;
+              goTo(3, true);
+            }
+          });
+        } else showReopen('The file is not here any more. Choose it with Open a file I made.', [], null);
       }, function () { showReopen('This browser could not hand the file over. Choose it with Open a file I made.', [], null); });
     }
   }
@@ -7197,6 +7298,7 @@
       batchNamesChanged();
     }
     var readyWords = chosenWords();
+    if (draft.openScript === true && state.helpMode !== 'check') teachFocus.script = true;
     goTo(readyWords.length ? 3 : 2, true);
     var items = [];
     if (wsCodes.length) items.push('Students (' + wsCodes.length + ' pre-filled in batch list): ' + wsCodes.join(', ') + '.');
@@ -7276,7 +7378,12 @@
     syncHelpUi();
     remember();
     if (myWords) readMine();
-    goTo(2, true);
+    if (draft.openScript === true && state.helpMode !== 'check') {
+      teachFocus.script = true;
+      goTo(3, true);
+    } else {
+      goTo(2, true);
+    }
 
     var studentCodes = [];
     if (Array.isArray(draft.studentCodes)) {
@@ -7330,7 +7437,10 @@
     }
     if (target === 3) {
       if (state.mode === 'own') drawOwn(); else drawPick();
-      if (!chosenWords().length) {
+      if (drawWordStartReview().pending) {
+        target = 2;
+        setText('step-2-problem', 'Review the listed words and choose whether to keep them before making your file.');
+      } else if (!chosenWords().length) {
         target = 2;
         setText('step-2-problem', state.mode === 'own' ? 'None of your words can be used yet. The note beside each word says why.'
           : state.hand ? 'None of the words you chose can be used yet. Check words in Choose the words yourself, or press Pick for me again there.'
@@ -7352,7 +7462,9 @@
     if (step === 1) { syncActivities(); openStrands(); }
     if (step === 2) { drawWords(); soundsNote(); }
     if (step === 3) { drawPictures(); drawLengths(); syncStationBilingualUi(); makeSoon(0); drawBatch(); }
-    if (!quiet && !stayed) {
+    if (target === 2 && wanted === 3 && wordStartReview().pending && !quiet) {
+      $('f-keep-word-starts').focus();
+    } else if (!quiet && !stayed) {
       var heading = $('step-' + step + '-title');
       if (heading) { heading.focus(); if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' }); }
     }
@@ -7365,6 +7477,22 @@
     $('next-1').addEventListener('click', function () { goTo(2); });
     $('back-2').addEventListener('click', function () { goTo(1); });
     $('next-2').addEventListener('click', function () { goTo(3); });
+    $('f-word-start-filter').addEventListener('change', function () {
+      wordStartPacket = state;
+      filterWordStarts = this.checked;
+      reviewedStarts = '';
+      setText('step-2-problem', '');
+      drawPick();
+      drawWordStartReview();
+    });
+    $('f-keep-word-starts').addEventListener('change', function () {
+      var review = wordStartReview();
+      filterWordStarts = filterStartsOn();
+      wordStartPacket = state;
+      reviewedStarts = this.checked ? review.key : '';
+      setText('step-2-problem', '');
+      drawWordStartReview();
+    });
     $('back-3').addEventListener('click', function () { goTo(2); });
     $('fix-words').addEventListener('click', function () { goTo(2); });
     $('fix-activities').addEventListener('click', function () { goTo(1); });
@@ -7391,10 +7519,12 @@
       });
     });
     if ($('f-l1-bridge')) $('f-l1-bridge').addEventListener('change', function () { state.l1Bridge = this.checked; syncHelpUi(); remember(); if (step === 3) makeSoon(0); });
-    if ($('f-help-before')) $('f-help-before').addEventListener('change', function () { state.helpBefore = this.checked; remember(); if (step === 3) makeSoon(0); });
+    if ($('f-help-before')) $('f-help-before').addEventListener('change', function () { state.helpBefore = this.checked; syncHelpUi(); remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-after-miss')) $('f-help-after-miss').addEventListener('change', function () { state.helpAfterMiss = this.checked; syncHelpUi(); remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-after-item')) $('f-help-after-item').addEventListener('change', function () { state.helpAfterItem = this.checked; remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-short')) $('f-help-short').addEventListener('change', function () { state.helpShort = this.checked; remember(); if (step === 3) makeSoon(0); });
+    if ($('f-help-fade')) $('f-help-fade').addEventListener('change', function () { state.helpFade = this.checked; remember(); if (step === 3) makeSoon(0); });
+    if ($('f-sound-warmup')) $('f-sound-warmup').addEventListener('change', function () { state.soundWarmup = this.checked; remember(); if (step === 3) makeSoon(0); });
     if ($('f-phase')) $('f-phase').addEventListener('input', function () { state.phase = this.value.slice(0, 60); remember(); if (step === 3) makeSoon(400); });
     if ($('make-second-form')) $('make-second-form').addEventListener('click', function () {
       var orderVer = ['A', 'B', 'C'];
@@ -7675,6 +7805,7 @@
         tracing: state.tracing,
         mode: state.helpMode === 'check' ? 'probe' : 'practice',
         helpMode: state.helpMode || 'standard',
+        helpFadeAfter: (state.helpFade && (state.helpMode === 'practice' || (state.helpMode === 'custom' && state.helpBefore))) ? 2 : 0,
         dynamicFormat: state.dynamicFormat === 'sandwich' ? 'sandwich' : 'graduated',
         // 2026-12-07: the sound these words are for, and the sound a student picked instead (from a results link or
         // hand-off) while that is still the sound. The built lesson is "lesson" above: a second "lesson" key here
@@ -7683,11 +7814,53 @@
         confused: teachFocus.confused && teachFocus.sound && teachFocus.sound === teachSoundNow() ? teachFocus.confused : '',
         l1Lang: ($('f-l1-lang') && $('f-l1-lang').value) || '',
         homeLanguages: cleanHomeLanguages(state.homeLanguages),
-        bilingualGlossary: state.helpMode !== 'check' ? cleanGlossaryObj(state.bilingualGlossary) : null
+        bilingualGlossary: state.helpMode !== 'check' ? cleanGlossaryObj(state.bilingualGlossary) : null,
+        loadTeachClips: loadTeachSoundsDirect,
+        loadPhonemeClip: function (label) { return phonemeClip(label); },
+        loadWordClip: function (word) { return bankClip(word); }
       };
     };
     if (cards && typeof cards.wireWorksheet === 'function') cards.wireWorksheet($('print-worksheet'), wordSoundsWorksheetState);
     if (cards && typeof cards.wireDirectInstructionScript === 'function') cards.wireDirectInstructionScript($('print-di-script'), wordSoundsWorksheetState);
+    var soundTeachStudioState = function () {
+      var ws = wordSoundsWorksheetState();
+      var studioWords = Array.isArray(ws.words) ? ws.words.slice() : [];
+      if (!studioWords.length && state.mode !== 'own') {
+        try {
+          var previewPick = picked || pick();
+          if (previewPick && Array.isArray(previewPick.words)) {
+            studioWords = previewPick.words.slice(0, fileCount(state.length));
+          }
+        } catch (_) {}
+      }
+      return {
+        lesson: ws.lesson,
+        blocks: ws.blocks,
+        words: studioWords,
+        images: ws.images,
+        title: ws.title,
+        core: core,
+        dictionary: dictionary,
+        symbols: symbols,
+        readingSymbolsExt: getReadingSymbolsExt(),
+        loadPictures: (symbols || getReadingSymbolsExt()) ? loadPictures : null,
+        sound: ws.sound,
+        confused: ws.confused,
+        l1Lang: ws.l1Lang,
+        loadTeachClips: loadTeachSoundsDirect,
+        loadPhonemeClip: function (label) { return phonemeClip(label); },
+        loadWordClip: function (word) { return bankClip(word); },
+        canOpenScript: state.helpMode !== 'check',
+        onOpenScript: function () {
+          var btn = $('print-di-script');
+          if (btn && !btn.hidden && typeof btn.click === 'function') btn.click();
+        }
+      };
+    };
+    if (window.AlloSoundTeachStudio && typeof window.AlloSoundTeachStudio.wireButton === 'function') {
+      window.AlloSoundTeachStudio.wireButton($('open-sound-teach'), soundTeachStudioState);
+      window.AlloSoundTeachStudio.wireButton($('open-sound-teach-step1'), soundTeachStudioState);
+    }
     // Wiring shows the button. In Check mode it is hidden again, and its one-line explanation follows it.
     syncHelpUi();
     if (cards && typeof cards.wireWorksheetAudio === 'function') cards.wireWorksheetAudio($('worksheet-audio'), wordSoundsWorksheetState);
@@ -7750,7 +7923,7 @@
       var ext = '.html';
       var docxExt = '.docx';
       var isWsCheckBundle = !!(wsState && (wsState.mode === 'probe' || wsState.mode === 'check')) || !!(state && state.helpMode === 'check');
-      var finishZip = function (extraEntries) {
+      var finishZip = function (extraEntries, teachDeckHtml) {
         try {
           var zip = zipKit.create();
           var bundleFiles = [
@@ -7796,6 +7969,10 @@
               }
             } catch (_) {}
           }
+          if (!isWsCheckBundle && typeof teachDeckHtml === 'string' && teachDeckHtml) {
+            zip.add('10-Sound-Teaching-Sequences' + ext, teachDeckHtml);
+            bundleFiles.push({ name: '10-Sound-Teaching-Sequences' + ext, role: 'Teacher teaching deck', note: 'Offline interactive 3-beat sound & word teaching sequences (Watch & listen, Say it with me, Your turn)' });
+          }
           if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
             zip.add('00-README.txt', window.AlloPacketHandoff.buildBundleReadme({
               title: titleNow() || 'Phonics and Sound Practice Packet',
@@ -7835,7 +8012,7 @@
           if (preModel && Array.isArray(preModel.words)) preModel.words.forEach(addOwnWord);
         } catch (_) {}
       }
-      var resolveOwn, loadDocx;
+      var resolveOwn, loadDocx, loadTeachDeck;
       try {
         resolveOwn = typeof wsState.own === 'function'
           ? Promise.resolve().then(function () { return wsState.own(ownWords); }).then(function (found) {
@@ -7845,15 +8022,19 @@
         loadDocx = typeof cards.ensureDocx === 'function'
           ? Promise.resolve().then(function () { return cards.ensureDocx(); }).catch(function () { return null; })
           : Promise.resolve(window.AlloPacketDocx || window.AlloPacketsDocx || null);
+        loadTeachDeck = (!isWsCheckBundle && window.AlloSoundTeachStudio && typeof window.AlloSoundTeachStudio.buildBundleTeachHtml === 'function')
+          ? Promise.resolve().then(function () { return window.AlloSoundTeachStudio.buildBundleTeachHtml(soundTeachStudioState()); }).catch(function () { return ''; })
+          : Promise.resolve('');
       } catch (_) {
         restore();
         return;
       }
-      Promise.all([resolveOwn, loadDocx]).then(function (parts) {
+      Promise.all([resolveOwn, loadDocx, loadTeachDeck]).then(function (parts) {
         var resolvedOwn = parts[0];
         var docxMod = parts[1];
+        var teachDeckHtml = typeof parts[2] === 'string' ? parts[2] : '';
         wsState = Object.assign({}, wsState, { own: resolvedOwn });
-        if (!docxMod) { finishZip([]); return; }
+        if (!docxMod) { finishZip([], teachDeckHtml); return; }
         var prep = function (m) {
           if (typeof cards.prepareDocxModelAsync === 'function') return cards.prepareDocxModelAsync(docxMod, m);
           if (typeof docxMod.prepareImagesAsync === 'function') {
@@ -7929,12 +8110,12 @@
           } catch (_) {}
         }
         return Promise.all(jobs).then(function (entries) {
-          finishZip(entries.filter(Boolean));
+          finishZip(entries.filter(Boolean), teachDeckHtml);
         }).catch(function () {
-          finishZip([]);
+          finishZip([], teachDeckHtml);
         });
       }).catch(function () {
-        finishZip([]);
+        finishZip([], '');
       });
     });
     $('forget').addEventListener('click', function () {
@@ -7947,7 +8128,7 @@
       Object.keys(ownOpen).forEach(function (word) { ownOpen[word].destroy(); delete ownOpen[word]; });
       closeListPanel(false);
       state = defaults();
-      teachFocus = { sound: '', confused: '', script: false };
+      teachFocus = { sound: '', confused: '', script: false, teach: '' };
       picked = null;
       picturesChoice = '';
       picturesNote = '';
@@ -8129,7 +8310,7 @@
       var val = part.slice(eq + 1);
       // 2026-12-07: confused, activity and script are the newer parts of a link from Results. Any other part is ignored.
       if (key === 'rehearse' || key === 'activities' || key === 'sound' || key === 'help' || key === 'format'
-        || key === 'confused' || key === 'activity' || key === 'script' || key === 'l1') out[key] = val;
+        || key === 'confused' || key === 'activity' || key === 'script' || key === 'l1' || key === 'teach') out[key] = val;
       // 2026-12-07 (round 4): three choices about the file (applyOptionsHash).
       if (key === 'hidescore' || key === 'chips' || key === 'matched' || key === 'fewer') out[key] = val;
     });
@@ -8228,7 +8409,7 @@
     // 2026-12-07: confused (the sound picked instead), activities (ids to select) and script (open the Teacher script
     // when the file is made) are read here too. Every part is checked against what this page knows; none of it is
     // written into the page as HTML.
-    var res = { sound: '', help: '', format: '', confused: '', activities: [], script: false, l1Wanted: '', l1: '' };
+    var res = { sound: '', help: '', format: '', confused: '', activities: [], script: false, teach: false, l1Wanted: '', l1: '' };
     // 2026-12-07 (round 3): l1 is the student's home language as a code (es, zh). It is only noted here: the list of
     // home languages is filled later in start(), and applyHomeLanguage checks the code against that list.
     if (segs.l1) {
@@ -8237,7 +8418,7 @@
       decodedL1 = String(decodedL1 || '').trim().toLowerCase();
       if (/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(decodedL1)) res.l1Wanted = decodedL1;
     }
-    if (!segs.sound && !segs.help && !segs.format && !segs.activity && !segs.script) return res;
+    if (!segs.sound && !segs.help && !segs.format && !segs.activity && !segs.script && !segs.teach) return res;
     var changed = false;
     if (segs.sound && $('f-sound')) {
       var decodedSound = '';
@@ -8314,7 +8495,9 @@
       if (confusedSound && confusedSound !== res.sound) res.confused = confusedSound;
     }
     res.script = String(segs.script || '').trim() === '1';
-    if (res.sound || res.script) teachFocus = { sound: res.sound, confused: res.confused, script: res.script };
+    var teachSeg = String(segs.teach || '').trim().toLowerCase();
+    res.teach = (teachSeg === '1' || teachSeg === 'words') ? teachSeg : '';
+    if (res.sound || res.script || res.teach) teachFocus = { sound: res.sound, confused: res.confused, script: res.script, teach: res.teach };
     if (changed) {
       if (res.sound) syncMode();
       remember();
@@ -8353,7 +8536,7 @@
     var soundHelp = applySoundHelpHash(initialHash, true);
     var optionLink = applyOptionsHash(initialHash);
     if (optionLink.any) { try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {} }
-    if (rehearseWords.length || preselectedActivities.length || soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.l1Wanted) {
+    if (rehearseWords.length || preselectedActivities.length || soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.teach || soundHelp.l1Wanted) {
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     }
     if (loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_work) setText('csv-label', loader.DEFAULT_LABELS.save_work);
@@ -8380,13 +8563,22 @@
     if (soundHelp.l1Wanted) soundHelp.l1 = applyHomeLanguage(soundHelp.l1Wanted);
     show('loading', false);
     goTo(rehearseWords.length || soundHelp.sound ? 2 : 1, true);
-    // 2026-12-07: a link that asks for the Teacher script goes on to step 3 when the words are ready there (goTo
-    // stays on step 2, and says why, when they are not). The script opens when the file is made.
-    if (teachFocus.script && soundHelp.sound && !rehearseWords.length && state.helpMode !== 'check') goTo(3, true);
+    // 2026-12-07 / 2026-12-13 (Wave 17): a link that asks for the Teacher script goes on to step 3 when the words
+    // are ready there (including #rehearse=...&script=1 missed-word reteach links; goTo stays on step 2, and says why,
+    // when they are not). The script opens when the file is made (never in Check mode).
+    if (teachFocus.script && state.helpMode !== 'check') goTo(3, true);
     if (rehearseWords.length) {
       var previewList = rehearseWords.slice(0, 8).join(', ') + (rehearseWords.length > 8 ? ', ...' : '');
-      showReopen('Loaded ' + count(rehearseWords.length, 'missed word') + ': ' + previewList + '.',
-        soundHelp.l1 ? ['Home language: ' + soundHelp.l1 + '. The home-language sound bridge is used in teaching moments (Guided practice and Dynamic check).'] : [], null);
+      var rehItems = [];
+      if (teachFocus.script) {
+        rehItems.push(state.helpMode === 'check'
+          ? 'There is no Teacher script with Check. Choose another kind of help in step 1 to get one.'
+          : 'The Teacher script opens when the file is made (step 3).');
+      }
+      if (soundHelp.l1) {
+        rehItems.push('Home language: ' + soundHelp.l1 + '. The home-language sound bridge is used in teaching moments (Guided practice and Dynamic check).');
+      }
+      showReopen('Loaded ' + count(rehearseWords.length, 'missed word') + ': ' + previewList + '.', rehItems, null);
     } else if (initialHash !== '#help=standard' && (soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.l1)) {
       // 2026-12-07: the note names each thing the link set, in the names step 1 uses. All of it is plain text.
       var shParts = [];
@@ -8427,6 +8619,47 @@
     }
     takeHandedDraft();
     checkSavedSounds();
+    // 2026-12-12: Direct launch (#teach=1 or sound + teach hash options) opens the interactive 3-beat Sound Teaching Sequences
+    // studio immediately, outside Dynamic check, unless the link explicitly requested #help=check.
+    if (teachFocus.teach) {
+      var teachMode = teachFocus.teach === 'words' ? 'words' : 'sounds';
+      teachFocus.teach = '';
+      if (soundHelp.help !== 'check' && window.AlloSoundTeachStudio && typeof window.AlloSoundTeachStudio.open === 'function') {
+        var teachWords = fileWords();
+        if (!teachWords.length && state.mode !== 'own') {
+          try {
+            var directPick = picked || pick();
+            if (directPick && Array.isArray(directPick.words)) {
+              teachWords = directPick.words.slice(0, fileCount(state.length));
+            }
+          } catch (_) {}
+        }
+        window.AlloSoundTeachStudio.open({
+          lesson: lastLesson,
+          blocks: lastLesson && Array.isArray(lastLesson.blocks) ? lastLesson.blocks : null,
+          words: teachWords,
+          images: lastLesson && lastLesson.images ? lastLesson.images : null,
+          title: titleNow(),
+          core: core,
+          dictionary: dictionary,
+          symbols: symbols,
+          readingSymbolsExt: getReadingSymbolsExt(),
+          loadPictures: (symbols || getReadingSymbolsExt()) ? loadPictures : null,
+          initialMode: teachMode,
+          sound: teachSoundNow(),
+          confused: teachFocus.confused && teachFocus.sound && teachFocus.sound === teachSoundNow() ? teachFocus.confused : '',
+          l1Lang: ($('f-l1-lang') && $('f-l1-lang').value) || '',
+          loadTeachClips: loadTeachSoundsDirect,
+          loadPhonemeClip: function (label) { return phonemeClip(label); },
+          loadWordClip: function (word) { return bankClip(word); },
+          canOpenScript: state.helpMode !== 'check',
+          onOpenScript: function () {
+            var btn = $('print-di-script');
+            if (btn && !btn.hidden && typeof btn.click === 'function') btn.click();
+          }
+        });
+      }
+    }
     window.addEventListener('pagehide', function () {
       if (fileUrl) { try { URL.revokeObjectURL(fileUrl); } catch (_) {} fileUrl = ''; }
       try { dropBatchFile(); } catch (_) {}

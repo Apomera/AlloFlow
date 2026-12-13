@@ -14,6 +14,85 @@
     read_along: [['vocab_meaning', 'Preview unfamiliar words from the passage.'], ['missing_letter', 'Practice spelling key words.']]
   };
 
+  const PHONICS_FOCUSES = {
+    isolation: 1, blending: 1, segmentation: 1, rhyming: 1,
+    syllable_counting: 1, missing_letter: 1, mapping: 1, spelling_bee: 1
+  };
+  function literacyDiLinks(focus, items, opts) {
+    const f = String(focus || '').trim();
+    if (!f || f === 'math_ccc' || f === 'math_rehearsal') return [];
+    const rawLang = opts && typeof opts.lang === 'string' ? opts.lang.trim().toLowerCase() : '';
+    const l1Param = rawLang && rawLang !== 'en' && /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(rawLang)
+      ? '&l1=' + encodeURIComponent(rawLang)
+      : '';
+    if (f === 'read_along') {
+      return [{
+        kind: 'script',
+        attr: 'data-class-di-script',
+        label: 'Open Read-Along Teacher script',
+        href: 'packets-read-along.html#practice-mode&script=1'
+      }];
+    }
+    const cleanWords = [];
+    const seen = Object.create(null);
+    for (const raw of (Array.isArray(items) ? items : [])) {
+      const wTxt = String(raw || '').trim().replace(/\s+/g, ' ');
+      const low = wTxt.toLowerCase();
+      if (!wTxt || seen[low] || cleanWords.length >= 20) continue;
+      seen[low] = true;
+      cleanWords.push(wTxt);
+    }
+    if (!cleanWords.length) return [];
+    const singleWords = cleanWords.filter(wTxt => /^[A-Za-z][A-Za-z'-]{0,23}$/.test(wTxt)).slice(0, 12);
+    const links = [];
+    if (f === 'vocab_meaning') {
+      links.push({
+        kind: 'script',
+        attr: 'data-class-di-script',
+        label: 'Open Vocabulary Teacher script',
+        href: 'packets-vocab.html#rehearse=' + encodeURIComponent(cleanWords.join(',')) + '&script=1'
+      });
+    } else if (PHONICS_FOCUSES[f]) {
+      links.push({
+        kind: 'script',
+        attr: 'data-class-di-script',
+        label: 'Open Phonics Teacher script',
+        href: 'packets-make.html#rehearse=' + encodeURIComponent(cleanWords.join(',')) + '&activities=' + encodeURIComponent(f) + l1Param + '&script=1'
+      });
+    } else {
+      return [];
+    }
+    links.push({
+      kind: 'cards',
+      attr: 'data-class-di-cards',
+      label: 'Word-Card DI drill',
+      href: 'packets-present-export.html#words=' + encodeURIComponent(cleanWords.slice(0, 16).join(',')) + '&script=1'
+    });
+    if (singleWords.length) {
+      links.push({
+        kind: 'blend',
+        attr: 'data-class-di-blend',
+        label: 'Teach & blend words',
+        href: 'packets-make.html#rehearse=' + encodeURIComponent(singleWords.join(',')) + l1Param + '&teach=words'
+      });
+    }
+    return links;
+  }
+  function appendDiLinks(add, parent, links, scopeAttr, scopeLabel) {
+    if (!links || !links.length) return null;
+    const bar = add(parent, 'div', '', 'actions');
+    if (scopeAttr) bar.setAttribute(scopeAttr, '1');
+    for (const item of links) {
+      const a = add(bar, 'a', item.label, 'bare');
+      a.href = item.href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute(item.attr, '1');
+      a.setAttribute('aria-label', item.label + (scopeLabel ? ' for ' + scopeLabel : '') + ' (opens in a new tab)');
+    }
+    return bar;
+  }
+
   function create({add, button, many, label, followup, preparePersonal}) {
     function pathways(parent, current, choose) {
       const box = add(parent, 'details', '', 'pathways');
@@ -116,6 +195,7 @@
         add(panel, 'p', 'The word bank can supply possible answers. Only the practice words become questions.', 'small');
       const draft = button(panel, 'Review group in a new tab', () => followup(idea, idea.items, chosen()));
       tools.onchange = () => { draft.disabled = !chosen().length; };
+      appendDiLinks(add, panel, literacyDiLinks(idea.focus, idea.items), 'data-class-group-di', kit.focus[idea.focus] || idea.focus);
       add(panel, 'p', 'Edit the items in the new tab. Your class stays the same.', 'small');
     }
     function overview(parent, week, rows, reveal) {
@@ -137,6 +217,7 @@
           button(line, row.code, () => reveal(row.code)).className = 'bare';
           add(line, 'span', date(row.date) + ' · No score', 'small');
         }
+        appendDiLinks(add, reading, literacyDiLinks('read_along', []), 'data-class-reading-di', 'completed readers');
       }
       if (personal.length) {
         const panel = add(box, 'div', '', 'weekly-practice');
@@ -206,5 +287,5 @@
     }
     return { pathways, comparison, trialComparison, overview };
   }
-  w.AlloPacketClassPlanning = { create };
+  w.AlloPacketClassPlanning = { create, literacyDiLinks, appendDiLinks };
 })(window);

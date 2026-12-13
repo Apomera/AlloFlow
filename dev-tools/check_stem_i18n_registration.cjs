@@ -96,15 +96,24 @@ function unregisteredCount(src, stemRegistry) {
  */
 function collidingKeys(src) {
   const byKey = new Map();
-  const re = /(.{0,40})__allo(?:[A-Z][A-Za-z0-9]*)?T\((['"])stem\.([A-Za-z0-9_]+)\.([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)\2,\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g;
+  // Match __allo...T directly rather than leading with `(.{0,40})`, which forced
+  // O(40 * N) regex work across ~40 MB of STEM tool sources (~34 s -> ~0.2 s).
+  // Slice up to 40 same-line chars after the prior match to preserve exact prefix matching.
+  const re = /__allo(?:[A-Z][A-Za-z0-9]*)?T\((['"])stem\.([A-Za-z0-9_]+)\.([A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*)\1,\s*('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")/g;
+  let prevEnd = 0;
   for (let m = re.exec(src); m; m = re.exec(src)) {
-    const key = m[3] + '.' + m[4];
+    const key = m[2] + '.' + m[3];
     let val;
-    try { val = JSON.parse(toJsonLiteral(m[5])); } catch (e) { continue; }
+    try { val = JSON.parse(toJsonLiteral(m[4])); } catch (e) { prevEnd = re.lastIndex; continue; }
+    const windowStart = Math.max(prevEnd, m.index - 40);
+    let prefix = src.slice(windowStart, m.index);
+    const nl = Math.max(prefix.lastIndexOf('\n'), prefix.lastIndexOf('\r'));
+    if (nl >= 0) prefix = prefix.slice(nl + 1);
+    prevEnd = re.lastIndex;
     if (!byKey.has(key)) byKey.set(key, { vals: new Set(), aria: false });
     const rec = byKey.get(key);
     rec.vals.add(val);
-    if (/aria-label|aria-description|title:/.test(m[1])) rec.aria = true;
+    if (/aria-label|aria-description|title:/.test(prefix)) rec.aria = true;
   }
   const out = [];
   for (const [key, rec] of byKey) {

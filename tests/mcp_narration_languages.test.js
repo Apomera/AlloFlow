@@ -21,8 +21,9 @@ it('rejects unsupported language, mismatched voice and untranslated structure cu
  expect(()=>selectVoice({language:'xx',mode:'natural'},catalog)).toThrow(/No local Piper voice/);
  expect(()=>selectVoice({language:'es',provider:'kokoro'},catalog)).toThrow(/supports English/);
  expect(()=>selectVoice({language:'es',voice:'af_heart'},catalog)).toThrow(/must match/);
- expect(()=>selectVoice({language:'ar',mode:'accessible'},catalog)).toThrow(/not localized/);
- expect(selectVoice({language:'ar',mode:'natural'},catalog).voice).toBe('ar_JO-kareem-medium');
+ expect(()=>selectVoice({language:'kk',mode:'accessible'},catalog)).toThrow(/not localized/);
+ expect(selectVoice({language:'kk',mode:'natural'},catalog).voice).toBe('kk_KZ-iseke-x_low');
+ expect(selectVoice({language:'ar',mode:'accessible'},catalog).voice).toBe('ar_JO-kareem-medium');
  expect(()=>normalizeLanguage('../../etc')).toThrow(/BCP-47/);
 });
 it('localizes structural narration, preserves bare text and gives each block a stable target',()=>{
@@ -64,4 +65,56 @@ it('preserves descriptions, caption languages and author notes without English i
 it('keeps disclosure announcements in the surrounding language and its summary in the tagged language',()=>{
  const plan=planDocument({html:'<html lang="en"><body><details><summary lang="es">Más información</summary><p lang="fr">Bonjour.</p></details></body></html>',mode:'accessible',labels:LABELS},helpers);
  expect(plan.segments.map(s=>[s.language,s.text])).toEqual([['en','Disclosure section,'],['es','Más información.'],['fr','Bonjour.']]);
+});
+
+it('announces row and column headers per data cell when repeatTableHeaders or announceTableHeaders is enabled',()=>{
+ const html='<html lang="en"><body><table><caption>Garden temperatures</caption><thead><tr><th scope="col">Time</th><th scope="col">Temperature</th><th scope="col">Condition</th></tr></thead><tbody><tr><th scope="row">Sunrise</th><td>-5 °C</td><td>Frost</td></tr><tr><th scope="row">Midday</th><td>3 °C</td><td>Clear</td></tr></tbody></table></body></html>';
+ const defaultPlan=planDocument({html,mode:'accessible',labels:LABELS},helpers);
+ const defaultText=defaultPlan.segments.map(s=>s.text).join(' ');
+ expect(defaultText).not.toContain('Sunrise, Temperature:');
+
+ for (const flag of [{repeatTableHeaders:true},{announceTableHeaders:true}]) {
+  const plan=planDocument({html,mode:'accessible',labels:LABELS,...flag},helpers);
+  expect(plan.contentCoverage).toMatchObject({status:'matched',missingUnits:0});
+  const spoken=plan.segments.map(s=>s.text).join(' ');
+  expect(spoken).toContain('Time: Sunrise.');
+  expect(spoken).toContain('Sunrise, Temperature: -5 °C.');
+  expect(spoken).toContain('Sunrise, Condition: Frost.');
+  expect(spoken).toContain('Midday, Temperature: 3 °C.');
+  expect(spoken).toContain('Midday, Condition: Clear.');
+ }
+
+ const naturalPlan=planDocument({html,mode:'natural',labels:LABELS,repeatTableHeaders:true},helpers);
+ expect(naturalPlan.contentCoverage).toMatchObject({status:'matched',missingUnits:0});
+ const naturalSpoken=naturalPlan.segments.map(s=>s.text).join(' ');
+ expect(naturalSpoken).toContain('Time: Sunrise, Sunrise, Temperature: -5 °C, Sunrise, Condition: Frost.');
+ expect(naturalSpoken).not.toContain('Time: Sunrise, Temperature:');
+ expect(naturalSpoken).not.toContain('Time: Sunrise, Condition:');
+ const naturalPlain=shared.naturalText(html,{repeatTableHeaders:true});
+ expect(naturalPlain).toContain('Time: Sunrise, Sunrise, Temperature: -5 °C, Sunrise, Condition: Frost.');
+ expect(naturalPlain).not.toContain('Time: Sunrise, Temperature:');
+ expect(naturalPlain).not.toContain('Time: Sunrise, Condition:');
+
+ // Explicit headers="" + colspan multi-level column headers preserve inline language runs.
+ const complex='<html lang="en"><body><table><thead><tr><th id="g1" colspan="2" lang="es">Clima</th></tr><tr><th id="c1">Min</th><th id="c2">Max</th></tr></thead><tbody><tr><td headers="g1 c1">-5</td><td headers="g1 c2">3</td></tr></tbody></table></body></html>';
+ const complexPlan=planDocument({html:complex,mode:'accessible',labels:LABELS,repeatTableHeaders:true},helpers);
+ expect(complexPlan.contentCoverage).toMatchObject({status:'matched',missingUnits:0});
+ expect(complexPlan.segments.some(s=>s.language==='es'&&s.text.includes('Clima'))).toBe(true);
+ expect(complexPlan.segments.map(s=>s.text).join(' ')).toMatch(/Clima.*Min:\s*-5/);
+ expect(complexPlan.segments.map(s=>s.text).join(' ')).toMatch(/Clima.*Max:\s*3/);
+});
+
+it('localizes structural narration across all 14 non-English languages without English cue leakage',()=>{
+ const localizedLangs=Object.keys(LABELS).filter(k=>k!=='en');
+ expect(localizedLangs).toEqual(expect.arrayContaining(['es','fr','de','pt','it','ar','ru','uk','vi','zh','nl','pl','tr','sv']));
+ for (const lang of localizedLangs) {
+  expect(selectVoice({language:lang,mode:'accessible'},catalog).provider).toBe('piper');
+  const html=`<html lang="${lang}"><body><main><h1>Doc</h1><ul><li>One</li></ul><table><tr><td>Val</td></tr></table></main></body></html>`;
+  const plan=planDocument({html,mode:'accessible',labels:LABELS},helpers);
+  expect(plan.contentCoverage).toMatchObject({status:'matched',missingUnits:0});
+  const text=plan.segments.map(s=>s.text).join(' ');
+  expect(text,lang).not.toMatch(/Heading level|List end|Table end|Row 1\./);
+  expect(text,lang).toContain(LABELS[lang].tableEnd);
+  expect(text,lang).toContain(LABELS[lang].listEnd);
+ }
 });

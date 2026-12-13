@@ -352,6 +352,105 @@ var AlloNarrationText = (() => {
       }
     });
   }
+  function _alloCollectTableHeaderContext(tableEl) {
+    const rows = Array.from(tableEl.querySelectorAll("tr")).filter((tr) => !tr.closest || tr.closest("table") === tableEl);
+    const idMap = /* @__PURE__ */ new Map();
+    tableEl.querySelectorAll("th[id], td[id]").forEach((cell) => {
+      if (cell.closest && cell.closest("table") !== tableEl) return;
+      const id = String(cell.getAttribute("id") || "").trim();
+      if (id && !idMap.has(id)) idMap.set(id, cell);
+    });
+    const busy = [];
+    const colHeaders = [];
+    const rowHeaders = [];
+    const placements = [];
+    let cols = 0;
+    let inLeadingHeaderRows = true;
+    for (let ri = 0; ri < rows.length; ri++) {
+      const tr = rows[ri];
+      const directCells = Array.from(tr.children || []).filter((c) => {
+        const t = String(c.tagName || "").toLowerCase();
+        return t === "td" || t === "th";
+      });
+      const inThead = Boolean(tr.parentElement && String(tr.parentElement.tagName || "").toLowerCase() === "thead");
+      const allTh = directCells.length > 0 && directCells.every((c) => String(c.tagName || "").toLowerCase() === "th");
+      if (!inThead && !allTh) inLeadingHeaderRows = false;
+      let col = 0;
+      const rowEntries = [];
+      for (let ci = 0; ci < directCells.length; ci++) {
+        const cell = directCells[ci];
+        while (busy[ri] && busy[ri][col]) col++;
+        const colSpan = Math.min(100, Math.max(1, parseInt(cell.getAttribute && cell.getAttribute("colspan"), 10) || 1));
+        const rowSpan = Math.min(100, Math.max(1, parseInt(cell.getAttribute && cell.getAttribute("rowspan"), 10) || 1));
+        for (let r = ri; r < ri + rowSpan; r++) {
+          busy[r] = busy[r] || [];
+          for (let k = col; k < col + colSpan; k++) busy[r][k] = true;
+        }
+        const isTh = String(cell.tagName || "").toLowerCase() === "th";
+        const scope = String(cell.getAttribute && cell.getAttribute("scope") || "").trim().toLowerCase();
+        const isExplicitRowHeader = isTh && (scope === "row" || scope === "rowgroup");
+        const isExplicitColHeader = isTh && (scope === "col" || scope === "colgroup");
+        const isColHeader = isExplicitColHeader || isTh && !isExplicitRowHeader && (inThead || allTh && inLeadingHeaderRows || allTh && colSpan > 1);
+        const isRowHeader = isExplicitRowHeader || isTh && !isColHeader;
+        if (isColHeader) {
+          for (let k = col; k < col + colSpan; k++) {
+            colHeaders[k] = colHeaders[k] || [];
+            if (!colHeaders[k].includes(cell)) colHeaders[k].push(cell);
+          }
+        }
+        if (isRowHeader) {
+          for (let r = ri; r < ri + rowSpan; r++) {
+            rowHeaders[r] = rowHeaders[r] || [];
+            if (!rowHeaders[r].includes(cell)) rowHeaders[r].push(cell);
+          }
+        }
+        rowEntries.push({ cell, ri, col, colSpan, rowSpan, isColHeader, isRowHeader });
+        col += colSpan;
+      }
+      if (col > cols) cols = col;
+      if (busy[ri] && busy[ri].length > cols) cols = busy[ri].length;
+      placements.push(rowEntries);
+    }
+    const rowInfo = /* @__PURE__ */ new Map();
+    const dedupeHeaders = (list, selfCell) => {
+      const out = [];
+      const seen = /* @__PURE__ */ new Set();
+      for (const h of list) {
+        if (!h || h === selfCell || seen.has(h)) continue;
+        const txt = String(h.textContent || "").replace(/\s+/g, " ").trim();
+        if (!txt) continue;
+        seen.add(h);
+        out.push(h);
+        if (out.length >= 4) break;
+      }
+      return out;
+    };
+    for (let ri = 0; ri < rows.length; ri++) {
+      const entries = placements[ri];
+      const isHeaderOnlyRow = entries.length > 0 && entries.every((e) => e.isColHeader);
+      const cellHeaders = /* @__PURE__ */ new Map();
+      for (const e of entries) {
+        const explicitIds = String(e.cell.getAttribute && e.cell.getAttribute("headers") || "").trim().split(/\s+/).filter(Boolean);
+        let headers = [];
+        if (explicitIds.length) {
+          for (const id of explicitIds) {
+            const ref = idMap.get(id);
+            if (ref) headers.push(ref);
+          }
+        } else if (!isHeaderOnlyRow) {
+          const rList = e.isRowHeader ? [] : rowHeaders[ri] || [];
+          const cList = [];
+          for (let k = e.col; k < e.col + e.colSpan; k++) {
+            for (const ch of colHeaders[k] || []) cList.push(ch);
+          }
+          headers = [...rList, ...cList];
+        }
+        cellHeaders.set(e.cell, dedupeHeaders(headers, e.cell));
+      }
+      rowInfo.set(rows[ri], { isHeaderOnlyRow, cellHeaders });
+    }
+    return { rows, cols, rowInfo };
+  }
   function _audioReadyText(html, narrationOptions) {
     const options = narrationOptions || {};
     const Parser = typeof DOMParser === "function" ? DOMParser : typeof window !== "undefined" && typeof window.DOMParser === "function" ? window.DOMParser : null;
@@ -436,6 +535,41 @@ var AlloNarrationText = (() => {
       img.replaceWith(options.languageRuns ? imageText(img, null, alt) : doc.createTextNode(alt ? "Image: " + alt + ". " : ""));
     });
     _alloPrefixPlainListNumbers(root);
+    if (options.repeatTableHeaders || options.announceTableHeaders) {
+      root.querySelectorAll("table").forEach((table) => {
+        const ctx = _alloCollectTableHeaderContext(table);
+        const pendingInsertions = [];
+        ctx.rows.forEach((tr) => {
+          const info = ctx.rowInfo.get(tr);
+          if (!info || info.isHeaderOnlyRow) return;
+          const cells = Array.from(tr.children || []).filter((c) => {
+            const t = String(c.tagName || "").toLowerCase();
+            return t === "td" || t === "th";
+          });
+          cells.forEach((cell) => {
+            const hdrs = info.cellHeaders.get(cell) || [];
+            if (!hdrs.length || !(cell.textContent || "").trim()) return;
+            const frag = doc.createDocumentFragment();
+            hdrs.forEach((h, hIdx) => {
+              if (hIdx > 0) frag.appendChild(doc.createTextNode(", "));
+              if (options.languageRuns) {
+                const span = doc.createElement("span");
+                span.lang = _narrationLanguageOf(h, options.language);
+                span.append(...Array.from(h.cloneNode(true).childNodes));
+                frag.appendChild(span);
+              } else {
+                frag.appendChild(doc.createTextNode((h.textContent || "").replace(/\s+/g, " ").trim()));
+              }
+            });
+            frag.appendChild(doc.createTextNode(": "));
+            pendingInsertions.push({ cell, frag });
+          });
+        });
+        pendingInsertions.forEach(({ cell, frag }) => {
+          cell.insertBefore(frag, cell.firstChild);
+        });
+      });
+    }
     root.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip").forEach((el) => {
       el.appendChild(doc.createTextNode(". "));
     });
@@ -473,7 +607,15 @@ var AlloNarrationText = (() => {
       de: ["ausgew\xE4hlt", "nicht ausgew\xE4hlt", "leer", "hochgestellt", "tiefgestellt"],
       it: ["selezionato", "non selezionato", "vuoto", "apice", "pedice"],
       pt: ["marcado", "desmarcado", "em branco", "sobrescrito", "subscrito"],
-      ar: ["\u0645\u062D\u062F\u062F", "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F", "\u0641\u0627\u0631\u063A", "\u0631\u0645\u0632 \u0639\u0644\u0648\u064A", "\u0631\u0645\u0632 \u0633\u0641\u0644\u064A"]
+      ar: ["\u0645\u062D\u062F\u062F", "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F", "\u0641\u0627\u0631\u063A", "\u0631\u0645\u0632 \u0639\u0644\u0648\u064A", "\u0631\u0645\u0632 \u0633\u0641\u0644\u064A"],
+      ru: ["\u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043E", "\u043D\u0435 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043E", "\u043F\u0443\u0441\u0442\u043E", "\u0432\u0435\u0440\u0445\u043D\u0438\u0439 \u0438\u043D\u0434\u0435\u043A\u0441", "\u043D\u0438\u0436\u043D\u0438\u0439 \u0438\u043D\u0434\u0435\u043A\u0441"],
+      uk: ["\u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E", "\u043D\u0435 \u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E", "\u043F\u043E\u0440\u043E\u0436\u043D\u044C\u043E", "\u0432\u0435\u0440\u0445\u043D\u0456\u0439 \u0456\u043D\u0434\u0435\u043A\u0441", "\u043D\u0438\u0436\u043D\u0456\u0439 \u0456\u043D\u0434\u0435\u043A\u0441"],
+      vi: ["\u0111\xE3 ch\u1ECDn", "ch\u01B0a ch\u1ECDn", "tr\u1ED1ng", "ch\u1EC9 s\u1ED1 tr\xEAn", "ch\u1EC9 s\u1ED1 d\u01B0\u1EDBi"],
+      zh: ["\u5DF2\u9009\u4E2D", "\u672A\u9009\u4E2D", "\u7A7A\u767D", "\u4E0A\u6807", "\u4E0B\u6807"],
+      nl: ["aangevinkt", "niet aangevinkt", "leeg", "superscript", "subscript"],
+      pl: ["zaznaczone", "niezaznaczone", "puste", "indeks g\xF3rny", "indeks dolny"],
+      tr: ["i\u015Faretli", "i\u015Faretli de\u011Fil", "bo\u015F", "\xFCst simge", "alt simge"],
+      sv: ["markerad", "inte markerad", "tom", "upph\xF6jd", "neds\xE4nkt"]
     };
     let unsupported = 0;
     root.querySelectorAll("input,textarea,select,sup,sub").forEach((el) => {
@@ -489,7 +631,16 @@ var AlloNarrationText = (() => {
         return alt;
       };
       if (tag === "sup" || tag === "sub") {
-        if (!el.textContent.trim() || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+        const supText = (el.textContent || "").trim();
+        if (!supText || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+        if (tag === "sup" && base === "en" && /^(?:st|nd|rd|th)$/i.test(supText)) {
+          const prev = el.previousSibling;
+          const prevText = prev && prev.nodeType === 3 ? String(prev.nodeValue || "") : prev && prev.textContent ? String(prev.textContent) : "";
+          if (/\d\s*$/.test(prevText)) {
+            _alloStaticContainer(doc, el, "span");
+            return;
+          }
+        }
         const container = _alloStaticContainer(doc, el, "span");
         container.prepend(" " + (tag === "sup" ? cue(3, "^") : cue(4, "_")) + " ");
         container.append(" ");
@@ -556,7 +707,7 @@ var AlloNarrationText = (() => {
       p.textContent = (btn.textContent || "").replace(/\s+/g, " ").trim();
       btn.replaceWith(p);
     });
-    doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((node) => node.remove());
+    doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,.allo-skip-link,a.skip-link,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((node) => node.remove());
     doc.querySelectorAll("[style]").forEach((node) => {
       if (node.style.display === "none" || node.style.visibility === "hidden") node.remove();
     });
@@ -698,17 +849,37 @@ var AlloNarrationText = (() => {
           continue;
         }
         if (tag === "table") {
-          const rows = Array.from(node.querySelectorAll("tr")).filter((tr) => !tr.closest || tr.closest("table") === node);
-          let cols = 0;
-          for (let ri = 0; ri < rows.length; ri++) {
-            const rowCols = Array.from(rows[ri].children).reduce((sum, c) => sum + Math.min(100, Math.max(1, parseInt(c.getAttribute && c.getAttribute("colspan"), 10) || 1)), 0);
-            if (rowCols > cols) cols = rowCols;
+          const repeatHeaders = !!(options.repeatTableHeaders || options.announceTableHeaders);
+          const tableCtx = repeatHeaders && typeof _alloCollectTableHeaderContext === "function" ? _alloCollectTableHeaderContext(node) : null;
+          const rows = tableCtx ? tableCtx.rows : Array.from(node.querySelectorAll("tr")).filter((tr) => !tr.closest || tr.closest("table") === node);
+          let cols = tableCtx ? tableCtx.cols : 0;
+          if (!tableCtx) {
+            for (let ri = 0; ri < rows.length; ri++) {
+              const rowCols = Array.from(rows[ri].children).reduce((sum, c) => sum + Math.min(100, Math.max(1, parseInt(c.getAttribute && c.getAttribute("colspan"), 10) || 1)), 0);
+              if (rowCols > cols) cols = rowCols;
+            }
           }
           const cap = Array.from(node.children || []).find((c) => c.tagName && c.tagName.toLowerCase() === "caption") || null;
           add(node, say(node, "table", "Table"), ...cap && cap.textContent.trim() ? [", ", cap] : [], ", " + say(node, "rows", rows.length + " row" + (rows.length === 1 ? "" : "s"), rows.length) + ", " + say(node, "columns", cols + " column" + (cols === 1 ? "" : "s"), cols) + ".");
           rows.forEach((row, i) => {
             const cells = Array.from(row.children).filter((c) => readable(c));
-            if (cells.length) add(row, say(row, "row", "Row " + (i + 1), i + 1) + ". ", ...cells.flatMap((cell, index) => index ? [". ", cell] : [cell]), ".");
+            if (!cells.length) return;
+            const rInfo = tableCtx && tableCtx.rowInfo ? tableCtx.rowInfo.get(row) : null;
+            const cellParts = cells.flatMap((cell, index) => {
+              const hdrs = rInfo && !rInfo.isHeaderOnlyRow && rInfo.cellHeaders && rInfo.cellHeaders.get(cell) || [];
+              const parts = [];
+              if (index) parts.push(". ");
+              if (hdrs.length) {
+                hdrs.forEach((h, hIdx) => {
+                  if (hIdx) parts.push(", ");
+                  parts.push(h);
+                });
+                parts.push(": ");
+              }
+              parts.push(cell);
+              return parts;
+            });
+            add(row, say(row, "row", "Row " + (i + 1), i + 1) + ". ", ...cellParts, ".");
           });
           add(node, say(node, "tableEnd", "Table end") + ".");
           continue;

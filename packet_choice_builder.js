@@ -694,6 +694,17 @@
 
     var rawItems = Array.isArray(cfg.items) && cfg.items.length ? cfg.items : (cfg.item ? [cfg.item] : [cfg]);
     var items = normalizeItemsForActivity(activity, rawItems, adaptersMod);
+    // 2026-12-13 (P4b): Optional gradual scaffold fading for multi-prompt Tiered Writing practice packets.
+    if (activity === 'tiered_writing' && mode !== 'probe' && cfg.fadeScaffold === true && items.length >= 2) {
+      var fadeLevels = ['frames', 'starters', 'independent'];
+      items = items.map(function (it, fi) {
+        return Object.assign({}, it, {
+          defaultLevel: fadeLevels[Math.min(fi, fadeLevels.length - 1)],
+          fadeStep: fi + 1,
+          fadeTotal: items.length,
+        });
+      });
+    }
     if (!items.length) {
       if (activity === 'concept_sort') throw new Error('Concept Sort needs at least 2 categories and 2 cards.');
       if (activity === 'sequence_order') throw new Error('Sequence Order needs at least 3 steps.');

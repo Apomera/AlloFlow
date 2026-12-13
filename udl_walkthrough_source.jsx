@@ -627,6 +627,7 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
       <div className="flex items-start gap-2">
         <button
           type="button"
+          data-help-key="udlwalk_lookfor_rate"
           onClick={onCycle}
           aria-label={lookFor.guideline + '. ' + lookFor.prompt + (" " + _alloW2T("udlwalk.ui.current", "Current:") + " ") + stateLabel + _alloW2T("udlwalk.ui.activate_to_cycle_observed_partial_not", ". Activate to cycle observed, partial, not observed, unrated.")}
           className={'shrink-0 min-w-11 min-h-11 rounded-lg border-2 font-bold text-lg inline-flex items-center justify-center ' + (meta ? meta.chip : 'bg-slate-50 text-slate-600 border-slate-300')}
@@ -637,14 +638,14 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
           <p className="text-sm text-slate-800 leading-snug">{lookFor.prompt}</p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {meta && <span className={'text-xs font-bold px-1.5 py-0.5 rounded border ' + meta.chip}>{tt('udlwalk.rating_' + rating, meta.label)}</span>}
-            <button type="button" onClick={onNoOpp}
+            <button type="button" data-help-key="udlwalk_lookfor_no_opp" onClick={onNoOpp}
               aria-pressed={rating === 'no_opp'}
               className={'min-h-11 px-3 py-1.5 rounded border text-xs font-bold ' + (rating === 'no_opp' ? UDLWALK_RATING_META.no_opp.chip : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50')}
             >{tt('udlwalk.no_opp', 'No opportunity')}</button>
-            <button type="button" onClick={() => setShowExamples((v) => !v)} aria-expanded={showExamples}
+            <button type="button" data-help-key="udlwalk_lookfor_examples" onClick={() => setShowExamples((v) => !v)} aria-expanded={showExamples}
               className="min-h-11 px-3 py-1.5 rounded text-xs text-slate-600 underline decoration-dotted hover:text-slate-800"
             >{tt('udlwalk.examples', 'Examples')}</button>
-            <button type="button" onClick={() => setShowNote((v) => !v)} aria-expanded={showNote}
+            <button type="button" data-help-key="udlwalk_lookfor_note" onClick={() => setShowNote((v) => !v)} aria-expanded={showNote}
               className="min-h-11 px-3 py-1.5 rounded text-xs text-slate-600 underline decoration-dotted hover:text-slate-800"
             >{(entry && entry.note) ? tt('udlwalk.edit_note', 'Edit note') : tt('udlwalk.add_note', 'Add note')}</button>
           </div>
@@ -655,6 +656,7 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
           )}
           {showNote && (
             <textarea
+              data-help-key="udlwalk_lookfor_note"
               value={(entry && entry.note) || ''}
               onChange={(e) => onNote(e.target.value)}
               rows={2}
@@ -798,23 +800,24 @@ function UdlWalkFeedbackCard({ session, teacher, anonymize, addToast, tt, onBack
   return (
     <div>
       <div className="flex items-center justify-between gap-2 mb-3">
-        <button type="button" onClick={onBack} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50">
+        <button type="button" data-help-key="udlwalk_feedback_back" onClick={onBack} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50">
           <span aria-hidden="true">←</span> {tt('udlwalk.back_sessions', 'All visits')}
         </button>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => udlwalkCopyText(text, addToast)} className="min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">
+          <button type="button" data-help-key="udlwalk_feedback_copy" onClick={() => udlwalkCopyText(text, addToast)} className="min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">
             <span aria-hidden="true">📋</span> {tt('udlwalk.copy_feedback', 'Copy feedback')}
           </button>
-          <button type="button" onClick={downloadHtml} className="min-h-11 px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 text-sm font-bold hover:bg-indigo-50">
+          <button type="button" data-help-key="udlwalk_feedback_download" onClick={downloadHtml} className="min-h-11 px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 text-sm font-bold hover:bg-indigo-50">
             <span aria-hidden="true">⬇️</span> {tt('udlwalk.download_feedback', 'Download')}
           </button>
-          <button type="button" onClick={onEdit} className="min-h-11 px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 text-sm font-bold hover:bg-indigo-50">
+          <button type="button" data-help-key="udlwalk_feedback_edit" onClick={onEdit} className="min-h-11 px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 text-sm font-bold hover:bg-indigo-50">
             <span aria-hidden="true">✏️</span> {tt('udlwalk.edit_visit', 'Edit')}
           </button>
-          <button type="button" onClick={onToggleShared} aria-pressed={!!session.sharedWithTeacher}
+          <button type="button" data-help-key="udlwalk_feedback_mark_shared" onClick={onToggleShared} aria-pressed={!!session.sharedWithTeacher}
             className={'min-h-11 px-3 py-2 rounded-lg border text-sm font-bold ' + (session.sharedWithTeacher ? 'bg-green-700 text-white border-green-700' : 'bg-white text-green-700 border-green-300 hover:bg-green-50')}
           >{session.sharedWithTeacher ? tt('udlwalk.shared_yes', '✓ Shared') : tt('udlwalk.mark_shared', 'Mark shared')}</button>
           <button type="button"
+            data-help-key="udlwalk_feedback_delete"
             onClick={() => { if (armDelete) { onDelete(); } else { setArmDelete(true); udlwalkAnnounce(tt('udlwalk.delete_arm_announce', 'Activate delete again to permanently remove this visit.')); } }}
             className={'min-h-11 px-3 py-2 rounded-lg border text-sm font-bold ' + (armDelete ? 'bg-rose-600 text-white border-rose-700' : 'bg-white text-rose-700 border-rose-300 hover:bg-rose-50')}
           >{armDelete ? tt('udlwalk.delete_confirm', 'Tap again to delete') : tt('udlwalk.delete', 'Delete')}</button>
@@ -1522,7 +1525,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                 {filteredRoster.map((r) => {
                   const vCount = visitCountByTeacher[r.id] || 0;
                   return (
-                    <button key={r.id} type="button" onClick={() => startDraft(r.id)}
+                    <button key={r.id} type="button" data-help-key="udlwalk_pick_classroom" onClick={() => startDraft(r.id)}
                       className="min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-left focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none"
                     >
                       <span className="block font-bold text-sm text-indigo-800">{udlwalkTeacherDisplay(r, config.anonymizeTeachers)}</span>
@@ -1547,7 +1550,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   <label htmlFor="udlwalk-quick-grade" className="block text-xs font-bold text-slate-600 mb-0.5">{tt('udlwalk.quick_add_grade', 'Grade')}</label>
                   <input id="udlwalk-quick-grade" type="text" value={newTeacherGrade} onChange={(e) => setNewTeacherGrade(e.target.value)} className="w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
-                <button type="button" onClick={addTeacher} className="min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">{tt('udlwalk.quick_add', 'Add')}</button>
+                <button type="button" data-help-key="udlwalk_pick_classroom" onClick={addTeacher} className="min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">{tt('udlwalk.quick_add', 'Add')}</button>
               </div>
             </div>
           )}
@@ -1565,8 +1568,8 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={discardDraft} className={'min-h-11 px-3 py-2 rounded-lg border text-sm font-bold ' + (armDiscard ? 'bg-rose-600 text-white border-rose-700' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100')}>{armDiscard ? tt('udlwalk.discard_confirm', 'Tap again to discard') : (draft.editingId ? tt('udlwalk.discard_edits', 'Discard edits') : tt('udlwalk.discard', 'Discard'))}</button>
-                  <button type="button" onClick={saveDraft} className="min-h-11 px-3 py-2 rounded-lg bg-green-700 text-white text-sm font-bold hover:bg-green-800">{draft.editingId ? tt('udlwalk.save_edits', 'Save changes') : tt('udlwalk.save', 'Save visit')}</button>
+                  <button type="button" data-help-key="udlwalk_save_visit" onClick={discardDraft} className={'min-h-11 px-3 py-2 rounded-lg border text-sm font-bold ' + (armDiscard ? 'bg-rose-600 text-white border-rose-700' : 'border-slate-300 bg-white text-slate-600 hover:bg-slate-100')}>{armDiscard ? tt('udlwalk.discard_confirm', 'Tap again to discard') : (draft.editingId ? tt('udlwalk.discard_edits', 'Discard edits') : tt('udlwalk.discard', 'Discard'))}</button>
+                  <button type="button" data-help-key="udlwalk_save_visit" onClick={saveDraft} className="min-h-11 px-3 py-2 rounded-lg bg-green-700 text-white text-sm font-bold hover:bg-green-800">{draft.editingId ? tt('udlwalk.save_edits', 'Save changes') : tt('udlwalk.save', 'Save visit')}</button>
                 </div>
               </div>
               <div data-udlwalk-rate-progress="true" className="mb-3 h-2 w-full rounded-full bg-slate-200 overflow-hidden" aria-hidden="true">
@@ -1576,7 +1579,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
               <fieldset className="flex flex-wrap gap-1.5 mb-1.5">
                 <legend className="sr-only">{tt('udlwalk.grouping_legend', 'Grouping during this visit')}</legend>
                 {UDLWALK_GROUPINGS.map((g) => (
-                  <button key={g.id} type="button" aria-pressed={draft.context.grouping === g.id}
+                  <button key={g.id} type="button" data-help-key="udlwalk_context_tags" aria-pressed={draft.context.grouping === g.id}
                     onClick={() => setDraft((d) => ({ ...d, context: { ...d.context, grouping: g.id } }))}
                     className={'min-h-11 px-3 py-1.5 rounded-full border text-xs font-bold ' + (draft.context.grouping === g.id ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100')}
                   >{tt('udlwalk.grouping_' + g.id, g.label)}</button>
@@ -1585,7 +1588,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
               <fieldset className="flex flex-wrap gap-1.5 mb-3">
                 <legend className="sr-only">{tt('udlwalk.phase_legend', 'Lesson phase during this visit')}</legend>
                 {UDLWALK_PHASES.map((p) => (
-                  <button key={p.id} type="button" aria-pressed={draft.context.lessonPhase === p.id}
+                  <button key={p.id} type="button" data-help-key="udlwalk_context_tags" aria-pressed={draft.context.lessonPhase === p.id}
                     onClick={() => setDraft((d) => ({ ...d, context: { ...d.context, lessonPhase: p.id } }))}
                     className={'min-h-11 px-3 py-1.5 rounded-full border text-xs font-bold ' + (draft.context.lessonPhase === p.id ? 'bg-sky-700 text-white border-sky-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100')}
                   >{tt('udlwalk.phase_' + p.id, p.label)}</button>
@@ -1621,7 +1624,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
               })}
 
               <div className="mt-3">
-                <button type="button" aria-expanded={momentPickerOpen} onClick={() => setMomentPickerOpen((v) => !v)}
+                <button type="button" data-help-key="udlwalk_student_moments" aria-expanded={momentPickerOpen} onClick={() => setMomentPickerOpen((v) => !v)}
                   className="min-h-11 w-full px-3 py-2 rounded-xl bg-sky-700 text-white text-sm font-bold hover:bg-sky-800"
                 ><span aria-hidden="true">✨</span> {tt('udlwalk.student_moment', 'Student moment')} {draft.studentIndicators.length > 0 ? ('(' + draft.studentIndicators.length + ')') : ''}</button>
                 {momentPickerOpen && (
@@ -1640,7 +1643,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
 
               <div className="mt-3">
                 <label htmlFor="udlwalk-summary" className="block text-xs font-bold text-slate-600 mb-1">{tt('udlwalk.summary_label', 'Observer note (optional)')}</label>
-                <textarea id="udlwalk-summary" rows={2} value={draft.summaryNote}
+                <textarea id="udlwalk-summary" data-help-key="udlwalk_student_moments" rows={2} value={draft.summaryNote}
                   onChange={(e) => setDraft((d) => ({ ...d, summaryNote: e.target.value }))}
                   className="w-full text-sm border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
@@ -1977,7 +1980,7 @@ function UdlWalkthroughPanel(props) { if (props && typeof props.t === 'function'
                   <label htmlFor="udlwalk-new-grade" className="block text-xs font-bold text-slate-600 mb-0.5">{tt('udlwalk.quick_add_grade', 'Grade')}</label>
                   <input id="udlwalk-new-grade" type="text" value={newTeacherGrade} onChange={(e) => setNewTeacherGrade(e.target.value)} className="w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                 </div>
-                <button type="button" onClick={addTeacher} className="min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">{tt('udlwalk.quick_add', 'Add')}</button>
+                <button type="button" data-help-key="udlwalk_pick_classroom" onClick={addTeacher} className="min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">{tt('udlwalk.quick_add', 'Add')}</button>
               </div>
 
               <div className="flex flex-wrap gap-2">

@@ -391,6 +391,19 @@
     "predict_why_under": "The light refracts through because θ₁ is still under the critical angle for this pair. Raise the angle and it will eventually flip.",
     "predict_why_no_crit": "There is no critical angle here: n₁ ≤ n₂, so light entering the denser medium always refracts, at any angle.",
     "i_predict_that": "I predict that ...",
-    "i_observed_that_because_the_diagram_calculat": "I observed that ... because the diagram/calculation showed ..."
+    "i_observed_that_because_the_diagram_calculat": "I observed that ... because the diagram/calculation showed ...",
+    "regime_wave": "Wave Interference",
+    "regime_polar": "Transverse Polarization",
+    "regime_ray": "Geometric Ray Optics",
+    "badge_subject": "Physics · Geometric & Wave Optics",
+    "a11y_optical_regimes_diagram": "Optical physics regimes: geometric ray optics covers mirrors, refraction, and thin lenses; wave optics covers double-slit interference and diffraction; transverse polarization covers analyzer filters",
+    "a11y_quick_bench_starters": "Quick optical bench starters",
+    "quick_launch": "Quick benches:",
+    "starter_reflection": "Mirrors",
+    "starter_refraction": "Refraction",
+    "starter_lenses": "Thin Lenses",
+    "starter_interference": "Double-Slit",
+    "starter_diffraction": "Diffraction",
+    "starter_polarization": "Polarization"
   }
 }

@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlloFlow Packets — School Portal</title>
+<style>
+  :root { color-scheme: light; font: 16px/1.5 system-ui, -apple-system, sans-serif; color: #163531; background: #f5f8f6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: #124e45; color: #fff; padding: 0.75rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  header strong { font-size: 1.05rem; }
+  header span { font-size: 0.88rem; opacity: 0.9; }
+  main { flex: 1; display: flex; flex-direction: column; width: 100%; }
+  .panel { max-width: 44rem; width: calc(100% - 2rem); margin: 1.5rem auto; padding: 1.5rem; background: #fff; border: 1px solid #c6d6d0; border-radius: 14px; }
+  h1, h2 { margin-top: 0; }
+  h1 { font-size: 1.35rem; }
+  h2 { font-size: 1.1rem; margin-top: 1.25rem; }
+  label { display: block; font-weight: 600; margin: 0.85rem 0 0.25rem; }
+  input, select { width: 100%; padding: 0.65rem; font: inherit; border: 1px solid #7f9e95; border-radius: 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.75rem; }
+  button { min-height: 44px; padding: 0.55rem 1.05rem; font: inherit; font-weight: 650; border-radius: 8px; border: 1px solid #124e45; background: #124e45; color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: #124e45; }
+  button.small { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.9rem; }
+  button:disabled { opacity: 0.55; cursor: wait; }
+  .status { margin-top: 0.85rem; padding: 0.75rem; border-radius: 8px; background: #e8f3ef; font-size: 0.95rem; }
+  .receipt-bar { background: #166534; color: #fff; padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.95rem; }
+  .receipt-bar button { min-height: 34px; padding: 0.25rem 0.75rem; font-size: 0.88rem; border-color: #fff; background: #fff; color: #166534; }
+  .pack-list { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.65rem; }
+  .pack-item { border: 1px solid #d4e0dc; border-radius: 10px; padding: 0.8rem 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+  .pack-meta { font-size: 0.88rem; color: #47625c; }
+  .link-box { margin-top: 0.75rem; padding: 0.75rem; border: 1px solid #9dbbb1; border-radius: 8px; background: #f8fbfa; word-break: break-all; font-size: 0.9rem; }
+  iframe#player-frame { flex: 1; width: 100%; min-height: calc(100vh - 3.5rem); border: 0; display: block; background: #fff; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <strong>AlloFlow Packets · School Portal</strong>
+  <span>Domain locked: <?= schoolDomain ?></span>
+</header>
+<div id="turnin-bar" class="receipt-bar" role="status" aria-live="polite" hidden>
+  <span id="turnin-text"></span>
+  <button type="button" id="turnin-backup-dl" hidden>Save local copy</button>
+</div>
+<main id="main">
+  <section id="gate" class="panel">
+    <h1>Open your practice lesson</h1>
+    <p>Signed in through your school Google account. Your work goes only to your teacher's school Google Drive.</p>
+    <label for="pack-id">Lesson ID</label>
+    <input id="pack-id" type="text" autocomplete="off" spellcheck="false" value="<?= initialPackId ?>" placeholder="PK-...">
+    <label for="pack-key">Access key</label>
+    <input id="pack-key" type="password" autocomplete="off" spellcheck="false" value="<?= initialSecret ?>">
+    <div class="row">
+      <button type="button" id="open-btn">Open lesson</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite">Ready.</p>
+  </section>
+
+  <section id="teacher-panel" class="panel" hidden>
+    <h1>Teacher Console (Domain-Locked Portal)</h1>
+    <p>Upload one or more saved offline AlloFlow Packets <code>.html</code> files (up to 40 at once from an unzipped Class folder) to create links that only signed-in <strong><?= schoolDomain ?></strong> accounts can open. Student email addresses are checked for domain membership and never saved into results files.</p>
+    <label for="t-file">Offline Packets HTML file(s)</label>
+    <input id="t-file" type="file" multiple accept=".html,.htm,text/html">
+    <label for="t-title">Lesson title (or batch prefix for multiple files)</label>
+    <input id="t-title" type="text" maxlength="120" autocomplete="off" placeholder="Week 4 Short Vowels">
+    <label for="t-days">Keep link open for</label>
+    <select id="t-days">
+      <option value="1">1 day</option>
+      <option value="7" selected>7 days</option>
+      <option value="14">14 days</option>
+      <option value="30">30 days</option>
+    </select>
+    <div class="row">
+      <button type="button" id="t-publish">Create domain-locked student link(s)</button>
+      <button type="button" class="secondary" id="t-refresh">Refresh active links</button>
+      <button type="button" class="secondary" id="t-download-all-zip">Download all returns (.zip)</button>
+      <button type="button" class="secondary" id="t-purge-closed">Clean up closed links</button>
+    </div>
+    <p id="t-status" class="status" role="status" aria-live="polite">Ready to publish a Packet.</p>
+    <div id="t-link-box" class="link-box" hidden>
+      <div><strong>Share these domain-locked link(s) in Google Classroom:</strong></div>
+      <div id="t-link-text" style="margin:0.4rem 0;white-space:pre-wrap"></div>
+      <div class="row" style="margin-top:0.5rem">
+        <button type="button" class="small secondary" id="t-copy-link">Copy student link(s)</button>
+        <button type="button" class="small secondary" id="t-download-link-cards">Print student access cards (.html)</button>
+        <button type="button" class="small secondary" id="t-download-links-csv" hidden>Download Roster Links (.csv)</button>
+      </div>
+    </div>
+    <h2>Published lessons &amp; collected returns</h2>
+    <p class="pack-meta">Download a single returns <code>.zip</code> below and drop it straight onto AlloFlow Packets <strong>Add up results</strong> or <strong>Make for my class</strong>.</p>
+    <ul id="t-packs" class="pack-list"></ul>
+  </section>
+
+  <iframe id="player-frame" title="Practice lesson" sandbox="allow-scripts" hidden></iframe>
+</main>
+<script>
+(function () {
+  'use strict';
+  var gate = document.getElementById('gate');
+  var teacherPanel = document.getElementById('teacher-panel');
+  var frame = document.getElementById('player-frame');
+  var idInput = document.getElementById('pack-id');
+  var keyInput = document.getElementById('pack-key');
+  var openBtn = document.getElementById('open-btn');
+  var statusEl = document.getElementById('status');
+  var turninBar = document.getElementById('turnin-bar');
+  var turninText = document.getElementById('turnin-text');
+  var turninDlBtn = document.getElementById('turnin-backup-dl');
+  var activePackId = '';
+  var activeSecret = '';
+  var lastSavedLocal = null;
+
+  function say(msg) { statusEl.textContent = String(msg || ''); }
+  function showTurnin(msg, backup) {
+    turninText.textContent = String(msg || '');
+    lastSavedLocal = backup || null;
+    turninDlBtn.hidden = !lastSavedLocal;
+    turninBar.hidden = false;
+  }
+
+  turninDlBtn.addEventListener('click', function () {
+    if (!lastSavedLocal) return;
+    var blob = new Blob([lastSavedLocal.text], { type: lastSavedLocal.type || 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = lastSavedLocal.name || 'results.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+  });
+
+  function loadLesson() {
+    var id = String(idInput.value || '').trim();
+    var secret = String(keyInput.value || '').trim();
+    if (!id || !secret) { say('Enter the lesson ID and access key from your teacher.'); return; }
+    openBtn.disabled = true;
+    say('Loading your lesson from your school Drive…');
+    google.script.run
+      .withSuccessHandler(function (res) {
+        openBtn.disabled = false;
+        if (!res || !res.ok) {
+          say(res && res.e === 'expired' ? 'This lesson link has closed. Ask your teacher for a new one.'
+            : 'Could not open this lesson. Check the link with your teacher.');
+          return;
+        }
+        activePackId = id;
+        activeSecret = secret;
+        if (res.kind === 'html' && typeof res.data === 'string') {
+          gate.hidden = true;
+          teacherPanel.hidden = true;
+          frame.hidden = false;
+          frame.srcdoc = res.data;
+          return;
+        }
+        say('Lesson loaded (' + res.packId + '). Upload standalone HTML packets for direct playback in the Domain Portal.');
+      })
+      .withFailureHandler(function () {
+        openBtn.disabled = false;
+        say('Could not reach the school portal. Reload and try again.');
+      })
+      .getPortalPack(id, secret);
+  }
+
+  function submitPayload(payloadText, opts, localBackup) {
+    if (!activePackId || !activeSecret) return;
+    showTurnin('Turning in your work privately to your teacher\u2019s school Drive\u2026', localBackup);
+    google.script.run
+      .withSuccessHandler(function (res) {
+        var ok = !!(res && res.ok);
+        showTurnin(
+          ok ? 'Turned in privately to your teacher\u2019s school Drive. You can close this tab.'
+            : 'Could not turn in automatically (' + ((res && res.e) || 'error') + '). Use Save local copy.',
+          localBackup
+        );
+        try { frame.contentWindow.postMessage({ type: 'alloflow-portal-receipt', ok: ok }, '*'); } catch (_) {}
+      })
+      .withFailureHandler(function () {
+        showTurnin('Could not reach the school portal. Use Save local copy to keep your results.', localBackup);
+        try { frame.contentWindow.postMessage({ type: 'alloflow-portal-receipt', ok: false }, '*'); } catch (_) {}
+      })
+      .putPortalSubmission(activePackId, activeSecret, payloadText, opts || {});
+  }
+
+  window.addEventListener('message', function (ev) {
+    if (!frame || frame.hidden || ev.source !== frame.contentWindow) return;
+    var msg = ev.data;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'alloflow-portal-submit' && typeof msg.json === 'string') {
+      submitPayload(msg.json, { format: 'json' }, { name: 'results.json', text: msg.json, type: 'application/json;charset=utf-8' });
+      return;
+    }
+    // Standard offline Packets iframe save message (emitted when student presses Save my work)
+    if (msg.kind === 'alloflow-packet-save' && typeof msg.text === 'string' && typeof msg.name === 'string') {
+      var isCsv = /\.csv$/i.test(msg.name);
+      var isJson = /\.json$/i.test(msg.name);
+      if (!isCsv && !isJson) return;
+      submitPayload(msg.text, { format: isCsv ? 'csv' : 'json' }, { name: msg.name, text: msg.text, type: msg.type || 'text/plain;charset=utf-8' });
+    }
+  });
+
+  function downloadLocalText(fileName, text, ext) {
+    var mime = ext === 'csv' ? 'text/csv;charset=utf-8' : 'application/json;charset=utf-8';
+    var url = URL.createObjectURL(new Blob([text], { type: mime }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+  }
+
+  function downloadBase64Zip(fileName, b64) {
+    var bin = atob(String(b64 || ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName || 'Packets-returns.zip';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function escHtml(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function buildAccessCardsHtml(links, domainLabel) {
+    var cards = (links || []).map(function (r) {
+      return '<article class="card">' +
+        '<h2>' + escHtml(r.title || r.file || 'Practice Packet') + '</h2>' +
+        '<p class="note">Sign in with your <strong>' + escHtml(domainLabel || 'school') + '</strong> Google account.</p>' +
+        '<p class="kv"><strong>Lesson ID:</strong> <code>' + escHtml(r.packId || '') + '</code></p>' +
+        '<p class="kv"><strong>Access key:</strong> <code>' + escHtml(r.secret || '') + '</code></p>' +
+        '<p class="url">' + escHtml(r.studentUrl || '') + '</p>' +
+        '</article>';
+    }).join('\n');
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
+      '<title>School Portal Student Access Cards</title>\n' +
+      '<style>body{font-family:system-ui,-apple-system,sans-serif;color:#111;margin:16px}h1{font-size:1.2rem;margin:0 0 10px}' +
+      '.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{border:1.5px dashed #124e45;border-radius:10px;padding:12px;break-inside:avoid}' +
+      '.card h2{font-size:1.02rem;margin:0 0 6px}.note{font-size:.86rem;margin:0 0 6px;color:#333}.kv{font-size:.88rem;margin:3px 0}' +
+      '.url{font-size:.75rem;word-break:break-all;color:#124e45;margin:6px 0 0}@media print{body{margin:8px}}</style>\n' +
+      '</head>\n<body>\n<h1>AlloFlow Packets — School-Login Access Cards (Cut Apart)</h1>\n<div class="grid">\n' +
+      cards + '\n</div>\n</body>\n</html>\n';
+  }
+
+  function initTeacherConsole() {
+    var fileIn = document.getElementById('t-file');
+    var titleIn = document.getElementById('t-title');
+    var daysIn = document.getElementById('t-days');
+    var pubBtn = document.getElementById('t-publish');
+    var refBtn = document.getElementById('t-refresh');
+    var allZipBtn = document.getElementById('t-download-all-zip');
+    var purgeBtn = document.getElementById('t-purge-closed');
+    var tStatus = document.getElementById('t-status');
+    var linkBox = document.getElementById('t-link-box');
+    var linkText = document.getElementById('t-link-text');
+    var copyBtn = document.getElementById('t-copy-link');
+    var cardsBtn = document.getElementById('t-download-link-cards');
+    var csvBtn = document.getElementById('t-download-links-csv');
+    var packsUl = document.getElementById('t-packs');
+    var latestUrl = '';
+    var latestBatchLinks = [];
+
+    function tsay(m) { tStatus.textContent = String(m || ''); }
+
+    function downloadReturnsIndividually(packId, titleLabel, btn) {
+      google.script.run.withSuccessHandler(function (listRes) {
+        if (!listRes || !listRes.ok || !listRes.submissions.length) {
+          btn.disabled = false;
+          tsay('No submission files found for ' + titleLabel + '.');
+          return;
+        }
+        var queue = listRes.submissions.slice();
+        var done = 0;
+        function nextFile() {
+          if (!queue.length) {
+            btn.disabled = false;
+            tsay('Downloaded ' + done + ' submission file(s). Drop them onto Add up results.');
+            return;
+          }
+          var item = queue.shift();
+          google.script.run.withSuccessHandler(function (fRes) {
+            if (fRes && fRes.ok && typeof fRes.text === 'string') {
+              downloadLocalText(fRes.fileName, fRes.text, fRes.ext);
+              done++;
+            }
+            nextFile();
+          }).withFailureHandler(nextFile).getPortalSubmission(item.fileName);
+        }
+        nextFile();
+      }).withFailureHandler(function () {
+        btn.disabled = false;
+        tsay('Could not list submissions.');
+      }).listPortalSubmissions(packId);
+    }
+
+    function downloadReturnsAsZip(packId, titleLabel, btn) {
+      btn.disabled = true;
+      tsay('Zipping returns for ' + titleLabel + '\u2026');
+      google.script.run.withSuccessHandler(function (zRes) {
+        if (zRes && zRes.ok && zRes.dataB64) {
+          downloadBase64Zip(zRes.fileName, zRes.dataB64);
+          btn.disabled = false;
+          tsay('Downloaded ' + zRes.fileName + ' (' + zRes.count + ' return file(s)). Drop it onto Add up results or Make for my class.');
+          return;
+        }
+        if (zRes && zRes.e === 'no-submissions') {
+          btn.disabled = false;
+          tsay('No returned submissions found yet.');
+          return;
+        }
+        downloadReturnsIndividually(packId, titleLabel, btn);
+      }).withFailureHandler(function () {
+        downloadReturnsIndividually(packId, titleLabel, btn);
+      }).downloadPortalReturnsZip(packId || '');
+    }
+
+    function loadPacks() {
+      packsUl.replaceChildren();
+      google.script.run
+        .withSuccessHandler(function (res) {
+          if (!res || !res.ok || !Array.isArray(res.packs)) return;
+          if (!res.packs.length) {
+            var empty = document.createElement('li');
+            empty.className = 'pack-meta';
+            empty.textContent = 'No published lessons yet.';
+            packsUl.appendChild(empty);
+            return;
+          }
+          res.packs.forEach(function (p) {
+            var li = document.createElement('li');
+            li.className = 'pack-item';
+            var left = document.createElement('div');
+            var strong = document.createElement('strong');
+            strong.textContent = p.title || p.packId;
+            left.appendChild(strong);
+            var meta = document.createElement('div');
+            meta.className = 'pack-meta';
+            meta.textContent = (p.closed ? 'Closed' : 'Open') + ' · ' + p.submissions + ' submission(s) · ' + p.packId;
+            left.appendChild(meta);
+            li.appendChild(left);
+
+            var btns = document.createElement('div');
+            btns.className = 'row';
+            btns.style.marginTop = '0';
+            if (p.submissions > 0) {
+              var dlBtn = document.createElement('button');
+              dlBtn.type = 'button';
+              dlBtn.className = 'small secondary';
+              dlBtn.textContent = 'Download returns ZIP (' + p.submissions + ')';
+              dlBtn.addEventListener('click', function () {
+                downloadReturnsAsZip(p.packId, p.title || p.packId, dlBtn);
+              });
+              btns.appendChild(dlBtn);
+            }
+            if (!p.closed) {
+              var closeBtn = document.createElement('button');
+              closeBtn.type = 'button';
+              closeBtn.className = 'small secondary';
+              closeBtn.textContent = 'Close link';
+              closeBtn.addEventListener('click', function () {
+                closeBtn.disabled = true;
+                google.script.run.withSuccessHandler(function () {
+                  tsay('Closed link for ' + p.title + '.');
+                  loadPacks();
+                }).withFailureHandler(function () {
+                  closeBtn.disabled = false;
+                  tsay('Could not close link.');
+                }).revokePortalPack(p.packId);
+              });
+              btns.appendChild(closeBtn);
+            }
+            li.appendChild(btns);
+            packsUl.appendChild(li);
+          });
+        })
+        .listPortalPacks();
+    }
+
+    pubBtn.addEventListener('click', function () {
+      var files = fileIn.files ? Array.prototype.slice.call(fileIn.files, 0, 40) : [];
+      if (!files.length) { tsay('Choose one or more offline Packets .html files first.'); return; }
+      pubBtn.disabled = true;
+      latestBatchLinks = [];
+      var days = Number(daysIn.value || 7);
+      var prefix = String(titleIn.value || '').trim();
+      var idx = 0;
+      var failed = 0;
+
+      function nextPublish() {
+        if (idx >= files.length) {
+          pubBtn.disabled = false;
+          fileIn.value = '';
+          loadPacks();
+          if (!latestBatchLinks.length) {
+            tsay('Could not publish any of the selected files. Confirm they are offline AlloFlow Packets HTML files.');
+            return;
+          }
+          if (latestBatchLinks.length === 1) {
+            latestUrl = latestBatchLinks[0].studentUrl;
+            linkText.textContent = latestUrl;
+            csvBtn.hidden = true;
+            linkBox.hidden = false;
+            tsay('Published "' + latestBatchLinks[0].title + '" (domain locked). Share the link below with your students.');
+          } else {
+            latestUrl = latestBatchLinks.map(function (r) { return r.title + ': ' + r.studentUrl; }).join('\n');
+            linkText.textContent = latestUrl;
+            csvBtn.hidden = false;
+            linkBox.hidden = false;
+            tsay('Published ' + latestBatchLinks.length + ' of ' + files.length + ' domain-locked student links' + (failed ? (' (' + failed + ' skipped).') : '.') + ' Download the Roster Links CSV below.');
+          }
+          return;
+        }
+        var f = files[idx++];
+        var stem = String(f.name || ('Packet-' + idx)).replace(/\.html?$/i, '');
+        var itemTitle = files.length === 1
+          ? (prefix || stem || 'Practice Packet')
+          : (prefix ? (prefix + ' — ' + stem) : stem);
+        tsay('Publishing ' + idx + ' of ' + files.length + ': ' + itemTitle + '\u2026');
+        f.text().then(function (html) {
+          google.script.run
+            .withSuccessHandler(function (res) {
+              if (res && res.ok) {
+                var u = res.studentUrl || ('?id=' + encodeURIComponent(res.packId) + '&k=' + encodeURIComponent(res.secret));
+                latestBatchLinks.push({
+                  file: f.name,
+                  title: res.title || itemTitle,
+                  packId: res.packId,
+                  secret: res.secret || '',
+                  studentUrl: u,
+                  expiresAt: res.expiresAt || ''
+                });
+              } else {
+                failed++;
+              }
+              nextPublish();
+            })
+            .withFailureHandler(function () { failed++; nextPublish(); })
+            .publishPortalHtmlPack(html, itemTitle, days);
+        }, function () { failed++; nextPublish(); });
+      }
+      nextPublish();
+    });
+
+    copyBtn.addEventListener('click', function () {
+      if (!latestUrl) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(latestUrl).then(function () { tsay('Copied student link(s).'); }, function () { tsay('Select and copy the link(s) shown above.'); });
+      } else {
+        tsay('Select and copy the link(s) shown above.');
+      }
+    });
+
+    csvBtn.addEventListener('click', function () {
+      if (!latestBatchLinks.length) return;
+      var rows = [['"file","title","pack_id","student_url","expires_iso"']];
+      latestBatchLinks.forEach(function (r) {
+        rows.push([csvCell(r.file), csvCell(r.title), csvCell(r.packId), csvCell(r.studentUrl), csvCell(r.expiresAt)].join(','));
+      });
+      downloadLocalText('Packets-domain-portal-links.csv', '\uFEFF' + rows.join('\r\n') + '\r\n', 'csv');
+      tsay('Downloaded Packets-domain-portal-links.csv (' + latestBatchLinks.length + ' links).');
+    });
+
+    if (cardsBtn) {
+      cardsBtn.addEventListener('click', function () {
+        if (!latestBatchLinks.length) return;
+        var domainText = (document.querySelector('header span') && document.querySelector('header span').textContent || '').replace(/^Domain locked:\s*/i, '');
+        var html = buildAccessCardsHtml(latestBatchLinks, domainText);
+        var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'Packets-portal-access-cards.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+        tsay('Downloaded Packets-portal-access-cards.html (' + latestBatchLinks.length + ' cut-apart student card(s)).');
+      });
+    }
+
+    if (allZipBtn) {
+      allZipBtn.addEventListener('click', function () {
+        downloadReturnsAsZip('', 'all lessons', allZipBtn);
+      });
+    }
+
+    if (purgeBtn) {
+      purgeBtn.addEventListener('click', function () {
+        purgeBtn.disabled = true;
+        tsay('Cleaning up closed/expired lesson links\u2026');
+        google.script.run.withSuccessHandler(function (res) {
+          purgeBtn.disabled = false;
+          if (!res || !res.ok) { tsay('Could not clean up closed links.'); return; }
+          tsay(res.purged ? ('Moved ' + res.purged + ' closed link file(s) to Drive trash. Returned student submissions were kept.') : 'No closed or expired link files to clean up.');
+          loadPacks();
+        }).withFailureHandler(function () {
+          purgeBtn.disabled = false;
+          tsay('Could not clean up closed links.');
+        }).purgeClosedPortalPacks();
+      });
+    }
+
+    refBtn.addEventListener('click', loadPacks);
+    loadPacks();
+  }
+
+  openBtn.addEventListener('click', loadLesson);
+  if (idInput.value && keyInput.value) {
+    loadLesson();
+  } else {
+    google.script.run
+      .withSuccessHandler(function (st) {
+        if (st && st.ok && st.isOwner) {
+          teacherPanel.hidden = false;
+          initTeacherConsole();
+        }
+      })
+      .getTeacherPortalStatus();
+  }
+})();
+</script>
+</body>
+</html>

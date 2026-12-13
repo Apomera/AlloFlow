@@ -106,8 +106,9 @@
 
   // Classify the whole selection before changing any page state. Tracking files are
   // teacher bookmarks only. They supply neither a mailbox address nor credentials.
-  async function openSelection(files, kit, reader) {
+  async function openSelection(files, kit, reader, opts) {
     if (files.length > 101) throw Error('Open one class and up to 100 other files at once.');
+    const unlockVault = opts && typeof opts.unlockVault === 'function' ? opts.unlockVault : null;
     let group = null, checklist = null, mailboxHash = '', assignments = 0;
     const lessons = new Map(), results = [];
     const alone = () => {
@@ -122,12 +123,12 @@
         alone();
         return {draft:await openDraft(file)};
       }
-      if (!isText && (!/\.json$/i.test(file.name) || file.size > 65536)) {
+      if (!isText && (!/\.json$/i.test(file.name) || file.size > 131072)) {
         results.push(file);
         continue;
       }
-      if (file.size > 65536) throw Error('Choose a smaller class file with up to 40 code names.');
-      const raw = await load(file, false);
+      if (isText && file.size > 65536) throw Error('Choose a smaller class file with up to 40 code names.');
+      let raw = await load(file, false);
       let data;
       if (!isText || /^\s*\{/.test(raw)) {
         try { data = JSON.parse(raw.trimStart()); }
@@ -136,6 +137,13 @@
           results.push(file);
           continue;
         }
+      }
+      if (data?.kind === 'packets-rti-locked/1') {
+        if (!unlockVault) throw Error('This class file is locked with a passphrase. Open it on Make for my class to unlock it.');
+        const unlocked = await unlockVault(data, file.name);
+        if (!unlocked || typeof unlocked !== 'object') throw Error('Unlock canceled.');
+        data = unlocked;
+        raw = JSON.stringify(unlocked);
       }
       if (drafts && data?.kind === drafts.kind) {
         alone();

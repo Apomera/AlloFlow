@@ -75,7 +75,9 @@ describe('Wave 37: Streamlined Switch Maker, Decluttered Results Exports & Compa
     const dom = new JSDOM(fs.readFileSync(path.join(ROOT, 'packets-vocab.html'), 'utf8'), { runScripts: 'outside-only', url: 'https://packets.test/site/packets-vocab.html' });
     dom.window.eval(fs.readFileSync(path.join(ROOT, 'packets-page.js'), 'utf8'));
     expect(check(dom.window.document, 'packets-vocab.html, run')).toEqual(['Reading & sounds', 'Vocabulary & writing', 'Math & STEM', 'Life skills, communication & focus', 'Packs & playlists', 'Results']);
-    expect(dom.window.document.querySelectorAll('details.top-menu nav a[href]')).toHaveLength(22);
+    // 2026-12-12: RTI studies and local norms (packets-rti.html, 22 -> 23) and Make for my class (packets-class.html, 23 -> 24) joined the menu.
+    // 2026-12-13: Math Intervention Studio (packets-math-studio.html, 24 -> 25) joined Math & STEM.
+    expect(dom.window.document.querySelectorAll('details.top-menu nav a[href]')).toHaveLength(25);
     expect([...dom.window.document.querySelectorAll('details.top-menu a[aria-current="page"]')].map((a) => a.textContent)).toEqual(['Vocabulary']);
     dom.window.close();
     // The group has no box of its own, so the menu's one or two columns are laid out as before.

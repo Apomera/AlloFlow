@@ -79,6 +79,7 @@
     var collectedCount = $('collected-count');
     var collectedBody = $('collected-body');
     var openResultsBtn = $('open-results');
+    var openClassBtn = $('open-class');
     var downloadZipBtn = $('download-zip');
     var clearCollectedBtn = $('clear-collected');
 
@@ -970,6 +971,94 @@
       });
     }
 
+    var QR_PHONICS_ACTS = {
+      isolation: 1, blending: 1, segmentation: 1, rhyming: 1, syllable_counting: 1,
+      syllable_blending: 1, word_families: 1, sound_sort: 1, counting: 1, manipulation: 1,
+      mapping: 1, letter_tracing: 1, missing_letter: 1, orthography: 1, word_scramble: 1,
+      spelling_bee: 1, decoding: 1, word_reading_cat: 1, sound_skills_check: 1,
+      sound_check: 1, cbm_nwf: 1,
+    };
+    var QR_VOCAB_ACTS = {
+      vocab_meaning: 1, vocab_cloze: 1, vocab_context: 1, vocab_example: 1,
+      vocab_match: 1, vocab_definition: 1, vocab_teach: 1, vocab: 1,
+    };
+    var QR_QN_ACTS = { symbol_runner: 1, quick_naming: 1, letter_naming: 1, cbm_lnf: 1 };
+    var QR_MAZE_ACTS = { maze: 1, maze_reading: 1, cbm_maze: 1 };
+
+    function qrLiteracyDiLinks(res) {
+      if (!res || typeof res !== 'object') return [];
+      if (readAlongStatsOf(res)) {
+        return [{
+          kind: 'script',
+          attr: 'data-qr-di-script',
+          label: 'Read-Along DI script',
+          href: 'packets-read-along.html#practice-mode&script=1',
+        }];
+      }
+      var items = Array.isArray(res.items) ? res.items : [];
+      var measure = String((res.score && res.score.measure) || '').trim().toLowerCase();
+      var hasPhonics = /word_reading|sound_skills|cbm_nwf/.test(measure);
+      var hasVocab = false;
+      var hasQn = /cbm_lnf|quick_naming|symbol_runner/.test(measure);
+      var hasMaze = /cbm_maze|maze/.test(measure);
+      items.forEach(function (it) {
+        var act = String((it && it.activity) || '').trim().toLowerCase();
+        if (!act) return;
+        if (QR_VOCAB_ACTS[act]) hasVocab = true;
+        else if (QR_QN_ACTS[act]) hasQn = true;
+        else if (QR_MAZE_ACTS[act]) hasMaze = true;
+        else if (QR_PHONICS_ACTS[act]) hasPhonics = true;
+      });
+      if (!hasPhonics && !hasVocab && !hasQn && !hasMaze) return [];
+
+      var focus = focusItemsOf(res);
+      var words = [];
+      var seenW = Object.create(null);
+      var symbols = [];
+      var seenS = Object.create(null);
+      focus.forEach(function (it) {
+        var raw = String((it && it.word) || '').trim().replace(/^Blank\s*#\d+\s*:\s*/i, '').replace(/\s+/g, ' ').trim();
+        if (!raw) return;
+        var low = raw.toLowerCase();
+        if (/^[A-Za-z][A-Za-z' -]{0,30}$/.test(raw) && !seenW[low] && words.length < 16) {
+          seenW[low] = true;
+          words.push(raw);
+        }
+        if (/^[A-Za-z0-9][A-Za-z0-9' -]{0,11}$/.test(raw) && !seenS[low] && symbols.length < 16) {
+          seenS[low] = true;
+          symbols.push(raw);
+        }
+      });
+      var singleWords = words.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(wTxt); }).slice(0, 12);
+      var links = [];
+      if (hasVocab && words.length) {
+        links.push({ kind: 'script', attr: 'data-qr-di-script', label: 'Vocab DI script', href: 'packets-vocab.html#rehearse=' + encodeURIComponent(words.join(',')) + '&script=1' });
+        links.push({ kind: 'cards', attr: 'data-qr-di-cards', label: 'Word-Card DI drill', href: 'packets-present-export.html#words=' + encodeURIComponent(words.join(',')) + '&script=1' });
+        if (singleWords.length) {
+          links.push({ kind: 'blend', attr: 'data-qr-di-blend', label: 'Teach & blend', href: 'packets-make.html#rehearse=' + encodeURIComponent(singleWords.join(',')) + '&teach=words' });
+        }
+        return links;
+      }
+      if (hasQn && symbols.length) {
+        return [{ kind: 'script', attr: 'data-qr-di-script', label: 'Quick Naming DI script', href: 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(symbols.join(',')) + '&script=1' }];
+      }
+      if (hasMaze) {
+        links.push({ kind: 'script', attr: 'data-qr-di-script', label: 'Maze DI script', href: 'packets-maze.html#practice-mode&script=1' });
+        if (words.length) {
+          links.push({ kind: 'cards', attr: 'data-qr-di-cards', label: 'Word-Card DI drill', href: 'packets-present-export.html#words=' + encodeURIComponent(words.join(',')) + '&script=1' });
+        }
+        return links;
+      }
+      if (hasPhonics && words.length) {
+        links.push({ kind: 'script', attr: 'data-qr-di-script', label: 'Phonics DI script', href: 'packets-make.html#rehearse=' + encodeURIComponent(words.join(',')) + '&script=1' });
+        links.push({ kind: 'cards', attr: 'data-qr-di-cards', label: 'Word-Card DI drill', href: 'packets-present-export.html#words=' + encodeURIComponent(words.join(',')) + '&script=1' });
+        if (singleWords.length) {
+          links.push({ kind: 'blend', attr: 'data-qr-di-blend', label: 'Teach & blend', href: 'packets-make.html#rehearse=' + encodeURIComponent(singleWords.join(',')) + '&teach=words' });
+        }
+      }
+      return links;
+    }
+
     function focusSummary(res) {
       var ra = readAlongStatsOf(res);
       if (ra) {
@@ -1645,6 +1734,63 @@
         if (clearBtn && clearBtn.parentNode === actions) actions.insertBefore(zipBtn, clearBtn);
         else actions.appendChild(zipBtn);
       }
+      if (!$('send-qr-sheets') && HANDOFF && typeof HANDOFF.redirect === 'function') {
+        var sheetsBtn = makeEl('button', {
+          type: 'button',
+          id: 'send-qr-sheets',
+          class: 'btn',
+          'data-send-qr-sheets': '1',
+          on: { click: function () { sendCollectedSummaryToDrive(); } },
+          text: 'Send summary to Google Sheets',
+        });
+        if (clearBtn && clearBtn.parentNode === actions) actions.insertBefore(sheetsBtn, clearBtn);
+        else actions.appendChild(sheetsBtn);
+      }
+    }
+
+    function qrCsvEsc(val) {
+      var s = val == null ? '' : String(val);
+      if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+
+    function buildCollectedSummaryCsv() {
+      var header = ['student', 'packet', 'kind', 'summary', 'finished_at'].map(qrCsvEsc).join(',');
+      var lines = [header];
+      collected.forEach(function (row) {
+        var r = (row && row.result) || {};
+        var student = r.learnerName || r.learner || '';
+        var packet = r.lessonTitle || r.lessonId || (r.packet && r.packet.id) || '';
+        var kind = isQrCheckResult(r) ? 'check' : 'practice';
+        var summary = summarizeResult(r);
+        var finished = r.finishedLocal || r.finishedAt || '';
+        lines.push([student, packet, kind, summary, finished].map(qrCsvEsc).join(','));
+      });
+      return '\uFEFF' + lines.join('\r\n') + '\r\n';
+    }
+
+    function sendCollectedSummaryToDrive() {
+      if (!collected.length) return;
+      if (!HANDOFF || typeof HANDOFF.redirect !== 'function') {
+        setStatus(collectStatus, 'Press Download results (.zip) and upload the CSV files on Send to Google Drive.', 'warn');
+        return;
+      }
+      var csvText = buildCollectedSummaryCsv();
+      var enc = typeof root.TextEncoder === 'function' ? new root.TextEncoder() : null;
+      if (!enc) {
+        setStatus(collectStatus, 'Press Download results (.zip) instead.', 'warn');
+        return;
+      }
+      var today = new Date().toISOString().slice(0, 10);
+      var bytes = enc.encode(csvText);
+      resultsExported = true;
+      HANDOFF.redirect(
+        { name: 'sealed-qr-summary__' + today + '.csv', bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+        'packets-drive.html',
+        '#deliver-file'
+      ).catch(function () {
+        setStatus(collectStatus, 'Could not hand off to Send to Google Drive. Use Download results (.zip) instead.', 'warn');
+      });
     }
 
     function renderCollected() {
@@ -1675,9 +1821,21 @@
         var detailLines = detailLinesOf(res);
         if (leftOutLine(res)) detailLines.push(leftOutLine(res));
         var rowSupList = qrSupportSummaryItems(res);
+        var rowDiLinks = qrLiteracyDiLinks(res);
         var focusCell = makeEl('td', {}, [
           makeEl('span', { text: focusSummary(res) }),
           rowSupList.length ? makeEl('div', { class: 'qr-row-supports hint', 'data-qr-row-supports': '1', text: 'Supports: ' + rowSupList.join(', ') }) : null,
+          rowDiLinks.length ? makeEl('div', { class: 'qr-row-di no-print', 'data-qr-di-links': '1' }, rowDiLinks.map(function (dl) {
+            var attrs = {
+              class: 'btn btn-small',
+              href: dl.href,
+              target: '_blank',
+              rel: 'noopener',
+              text: dl.label,
+            };
+            attrs[dl.attr] = '1';
+            return makeEl('a', attrs);
+          })) : null,
           detailLines.length ? makeEl('details', { class: 'qr-row-details' }, [
             makeEl('summary', { text: 'Details (' + detailLines.length + ')' }),
             makeEl('ul', { class: 'qr-row-detail-list' }, detailLines.map(function (ln) { return makeEl('li', { text: ln }); })),
@@ -2241,6 +2399,22 @@
       redirectToResults(bytes);
     });
 
+    if (openClassBtn) {
+      openClassBtn.addEventListener('click', function () {
+        if (!collected.length) return;
+        var bytes = concatUint8(buildResultsZipParts());
+        if (!HANDOFF || typeof HANDOFF.redirect !== 'function') {
+          setStatus(collectStatus, 'Press Download results (.zip) and open it with your class file in Make for my class.', 'warn');
+          return;
+        }
+        resultsExported = true;
+        HANDOFF.redirect({ name: 'sealed-qr-results.zip', bytes: bytes.buffer }, 'packets-class.html', '#import-class-results').catch(function () {
+          resultsExported = false;
+          setStatus(collectStatus, 'This browser blocked temporary tab handoff. Press Download results (.zip) and open it in Make for my class.', 'warn');
+        });
+      });
+    }
+
     clearCollectedBtn.addEventListener('click', function () {
       collected = [];
       resultsExported = false;
@@ -2301,6 +2475,7 @@
         }
       }).catch(function () {});
     }
+    root.AlloPacketQrTools = { qrLiteracyDiLinks: qrLiteracyDiLinks };
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);

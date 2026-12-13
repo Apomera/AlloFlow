@@ -5,12 +5,13 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, it, expect } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 const THREE = createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
-const source = readFileSync('stem_lab/stem_tool_raptorhunt.js', 'utf8');
+const FILE = 'stem_lab/stem_tool_raptorhunt.js';
+const source = readFileSync(FILE, 'utf8');
 function grab(start) {
-  const begin = source.indexOf(start);
-  if (begin < 0) throw new Error('Missing ' + start);
-  let depth = 0, end = source.indexOf('{', begin);
+  const begin = indexOfOrThrow(source, start, { file: FILE, label: start });
+  let depth = 0, end = indexOfOrThrow(source, '{', { from: begin, file: FILE, label: start + ' {' });
   for (; end < source.length; end++) { if (source[end] === '{') depth++; else if (source[end] === '}' && --depth === 0) break; }
   return source.slice(begin, end + 1) + (start.startsWith('var') ? ';' : '');
 }
@@ -82,7 +83,7 @@ describe('Raptor Lab escape jinks', () => {
 });
 
 describe('Raptor Lab prey loop wiring', () => {
-  const loop = source.slice(source.indexOf('// ── Prey AI ──'), source.indexOf('updateWaterWakes(now,dt);'));
+  const loop = sliceBetween(source, '// ── Prey AI ──', 'updateWaterWakes(now,dt);', { file: FILE, label: 'Prey AI loop' });
   it('alarms the neighbors of a prey that first notices the raptor, and settles calmed prey', () => {
     expect(loop).toContain('if (!pm2.alerted) raisePreyAlarm(pm2);');
     expect(loop).toContain("if (!pm2.alerted && (pm2.data.behavior === 'flee-on-sight' || pm2.animation.kind === 'insect')) {");
@@ -118,7 +119,7 @@ describe('Raptor Lab prey loop wiring', () => {
 
 describe('Raptor Lab kettle hawks', () => {
   const update = Function('kettleBirds', 'thermalGroup', 'thermalOrigin', 'state',
-    'var _rmFX=false;' + source.slice(source.indexOf('var KETTLE_TRAVEL'), source.indexOf('var hunterGroup = null')) +
+    'var _rmFX=false;' + sliceBetween(source, 'var KETTLE_TRAVEL', 'var hunterGroup = null', { file: FILE, label: 'kettle birds' }) +
     ';return function(dt,reduced){_rmFX=reduced;updateKettleBirds(dt);};');
   function hawk(index) {
     return { root: new THREE.Object3D(), phase: index * .9, radius: 16 + (index % 3) * 6, height: 62 + index * 34, direction: index % 2 ? 1 : -1,
@@ -159,7 +160,7 @@ describe('Raptor Lab kettle hawks', () => {
 
 describe('Raptor Lab prey notice a hunter later when feeding or approached from behind', () => {
   const notice = Function('var PREY_BLIND_SPOT,PREY_FEEDS_HEAD_DOWN;' +
-    source.slice(source.indexOf('var PREY_BLIND_SPOT='), source.indexOf('var CALM_PREY_ROUTINES=')) +
+    sliceBetween(source, 'var PREY_BLIND_SPOT=', 'var CALM_PREY_ROUTINES=', { file: FILE, label: 'prey awareness' }) +
     ';return {awareness:preyAwareness,feeding:preyFeedingHeadDown};')();
   const heads = Function([grab('function advanceGroundPreyHead('), grab('function advanceBirdPreyHead(')].join('\n') +
     ';return {ground:advanceGroundPreyHead,bird:advanceBirdPreyHead};')();
@@ -212,7 +213,7 @@ describe('Raptor Lab prey notice a hunter later when feeding or approached from 
 });
 
 describe('Raptor Lab crows mob a hawk that sits too long', () => {
-  const slice = source.slice(source.indexOf('        // Crows mob a hawk that sits too long'), source.indexOf('        function updateHunterCue() {'));
+  const slice = sliceBetween(source, '        // Crows mob a hawk that sits too long', '        function updateHunterCue() {', { file: FILE, label: 'mobbing crows' });
   const make = (missionId, night = false) => {
     const scene = new THREE.Scene(), raptor = { x: 0, y: 10, z: 0, landed: true, crashed: false }, log = [], said = [];
     const api = Function('THREE', 'scene', 'mission', 'isNight', 'raptor', 'energyEventLog', 'rhAnnounce',
@@ -262,9 +263,9 @@ describe('Raptor Lab crows mob a hawk that sits too long', () => {
 
 describe('Raptor Lab prey hide in cover, then come back out', () => {
   const cover = Function('var PREY_COVER_REACHED_M,PREY_HIDDEN_DETECTION,PREY_HIDE_WATCH_M,PREY_HIDE_MAX_MS;' +
-    source.slice(source.indexOf('var PREY_COVER_REACHED_M='), source.indexOf('// Calm prey keep a routine')) + grab('var CALM_PREY_ROUTINES=') + grab('function advanceCalmPrey(') +
+    sliceBetween(source, 'var PREY_COVER_REACHED_M=', '// Calm prey keep a routine', { file: FILE, label: 'prey cover' }) + grab('var CALM_PREY_ROUTINES=') + grab('function advanceCalmPrey(') +
     ';return {take:preyTakesCover,hold:holdPreyInCover,calm:advanceCalmPrey,hidden:PREY_HIDDEN_DETECTION,watch:PREY_HIDE_WATCH_M,max:PREY_HIDE_MAX_MS};')();
-  const loop = source.slice(source.indexOf('// ── Prey AI ──'), source.indexOf('updateWaterWakes(now,dt);'));
+  const loop = sliceBetween(source, '// ── Prey AI ──', 'updateWaterWakes(now,dt);', { file: FILE, label: 'Prey AI loop' });
   // Runs a hidden rabbit; hawkAt(t) gives the hunter's distance. Reports when it came out.
   function hide(hawkAt, seed = 5) {
     const random = seeded(seed), dt = 1 / 60, prey = { vx: 6, vz: 0, alerted: true, fleeBoost: 1.6, coverTarget: { x: 0, z: 0 }, alarmAt: 9, data: { speedMps: 7 } };
@@ -368,7 +369,7 @@ describe('Raptor Lab squirrels, rabbits and hares sit up to look around', () => 
 });
 
 describe('Raptor Lab prey that escaped a missed strike stay jumpy for a while', () => {
-  const wary = Function(source.slice(source.indexOf('var PREY_WARY_MS='), source.indexOf('function advanceCalmPrey(')) + grab('var CALM_PREY_ROUTINES=') + grab('function advanceCalmPrey(') +
+  const wary = Function(sliceBetween(source, 'var PREY_WARY_MS=', 'function advanceCalmPrey(', { file: FILE, label: 'prey wary' }) + grab('var CALM_PREY_ROUTINES=') + grab('function advanceCalmPrey(') +
     ';return {mark:markPreyWary,calm:advanceCalmPrey,ms:PREY_WARY_MS,range:PREY_WARY_RANGE_M};')();
   // Seconds feeding and looking up in two minutes of calm routine.
   function budget(kind, isWary, seed) {

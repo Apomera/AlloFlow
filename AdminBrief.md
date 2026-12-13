@@ -144,7 +144,7 @@ If it works, expand. If it does not, the district has not bought into a subscrip
 ## Who Is Behind It
 
 **Aaron Pomeranz, PsyD**
-School Psychologist, Portland Public Schools (ME) and developer
+School Psychologist in Maine and developer
 
 - Clinical focus: students with executive-function, attention, and learning differences
 - Automated tests cover clinical logic, scoring, PII scrubbing, RTI classification, and assessment presets

@@ -6,17 +6,18 @@
 // BIKELAB_SRC points the suite at another copy for the fail-first check.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
-const src = readFileSync(process.env.BIKELAB_SRC || 'stem_lab/stem_tool_bikelab.js', 'utf8').replace(/\r\n/g, '\n');
+const FILE = process.env.BIKELAB_SRC || 'stem_lab/stem_tool_bikelab.js';
+const src = readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
 const model = () => {
-  const a = src.indexOf('  var BIKES = ['), e = src.indexOf('  // SECTION 3');
-  if (a < 0 || e < 0) throw new Error('model anchors missing');
-  return new Function('window', src.slice(a, src.lastIndexOf('\n', e)) +
+  const raw = sliceBetween(src, '  var BIKES = [', '  // SECTION 3', { file: FILE, label: 'model' });
+  return new Function('window', raw.slice(0, raw.lastIndexOf('\n')) +
     '\nreturn { BIKES, TERRAINS, G, gearRatioFor, bikeGearRange, steadyClimbSpeed, rideForces, sandboxStep, SANDBOX_DT, SANDBOX_EXPERIMENTS, sandboxExperimentDone, sandboxExperimentRun, sandboxExperimentRead, sandboxExperimentResult, canvasLogicalSize, fitCanvasLogical, reducedMotionNow, drawHouse, drawTree, drawCarFront };')({});
 };
 const bike = (M, id) => M.BIKES.find((x) => x.id === id);
 const terrain = (M, id) => M.TERRAINS.find((x) => x.id === id);
-const slice = (from, to) => { const a = src.indexOf(from), b = src.indexOf(to, a + 1); if (a < 0 || b < 0) throw new Error('slice anchors missing: ' + from); return src.slice(a, b); };
+const slice = (from, to) => sliceBetween(src, from, to, { file: FILE });
 const sandbox = () => slice('      function PhysicsSandbox() {', '      function GearingLab() {');
 const ride = () => slice('      function NeighborhoodRide() {', '      function PartsInspector() {');
 const menu = () => slice('      function MainMenu() {', '      function BackBar(props) {');
@@ -187,8 +188,8 @@ describe('canvases stay readable on a phone', () => {
   it('fitCanvasLogical sets the drawing size and the aspect ratio, with or without the host helper', () => {
     const calls = [];
     const win = { StemLab: { setupHiDPI: (c, w, h) => calls.push([w, h]) } };
-    const a = src.indexOf('  var BIKES = ['), e = src.indexOf('  // SECTION 3');
-    const mk = (w) => new Function('window', src.slice(a, src.lastIndexOf('\n', e)) + '\nreturn fitCanvasLogical;')(w);
+    const raw = sliceBetween(src, '  var BIKES = [', '  // SECTION 3', { file: FILE, label: 'fitCanvasLogical' });
+    const mk = (w) => new Function('window', raw.slice(0, raw.lastIndexOf('\n')) + '\nreturn fitCanvasLogical;')(w);
     const cvs = { getBoundingClientRect: () => ({ width: 364 }), style: {}, width: 1000, height: 380 };
     expect(mk(win)(cvs, 1000, 380, 0.62)).toEqual({ w: 364, h: 226, narrow: true });
     expect(calls).toEqual([[364, 226]]); expect(cvs.style.aspectRatio).toBe('364 / 226');
@@ -243,7 +244,8 @@ describe('Neighborhood Ride: the stop sign has a reason, and the ride has a rati
     expect(view).toContain("if (newV > WET_ENTRY_MAX) { s.wetTooFast = true; say('Too fast for a wet road: half the grip here.'); }");
     expect(view).toContain("if (!s.wetWarned && newX >= 405 && newX < 450) { s.wetWarned = true; say('Wet road ahead. Slow to 12 mph while it is dry.'); }");
     expect(view).toContain("var brakeF = braking ? m * Math.min(5.0, (t.kind === 'wet' ? 0.45 : 0.8) * G * 0.9) : 0;");
-    const full = new Function('window', src.slice(src.indexOf('  var BIKES = ['), src.lastIndexOf('\n', src.indexOf('  // SECTION 3'))) + '\nreturn { RHO_AIR, SURFACE_CRR_MULT, pedalDriveForce };')({});
+    const rawFull = sliceBetween(src, '  var BIKES = [', '  // SECTION 3', { file: FILE, label: 'full model' });
+    const full = new Function('window', rawFull.slice(0, rawFull.lastIndexOf('\n')) + '\nreturn { RHO_AIR, SURFACE_CRR_MULT, pedalDriveForce };')({});
     const elev = (x) => x < 280 ? 0 : x < 380 ? (x - 280) * 0.07 : x < 450 ? 7 - (x - 380) * 0.03 : x < 520 ? 4.9 - (x - 450) * 0.04 : 2.1 - (x - 520) * 0.026;
     const kind = (x) => (x >= 450 && x <= 520) ? 'wet' : 'pavement';
     const rideIt = (policy) => {
@@ -292,7 +294,7 @@ describe('Neighborhood Ride: the stop sign has a reason, and the ride has a rati
 
 describe('menu: riding is one tap from the top', () => {
   it('the ride buttons come first, then the suggested order, then the bike chart behind a disclosure, then the cards', () => {
-    const m = menu(), ret = m.slice(m.indexOf("return h('div', { className: 'p-6 max-w-6xl mx-auto' },"));
+    const m = menu(), ret = sliceBetween(m, "return h('div', { className: 'p-6 max-w-6xl mx-auto' },", null, { file: FILE, label: 'MainMenu return' });
     const at = (s) => { const i = ret.indexOf(s); expect(i, s).toBeGreaterThan(0); return i; };
     const quick = at("'data-bikelab-quickstart': 'true'"), path = at("'data-bikelab-path': 'true'"), fleet = at("h('details', { 'data-bikelab-fleet-strip': 'true'"), cards = at("t('stem.bikelab.core_modules', 'Core Modules')");
     expect(quick).toBeLessThan(path); expect(path).toBeLessThan(fleet); expect(fleet).toBeLessThan(cards);
@@ -304,7 +306,7 @@ describe('menu: riding is one tap from the top', () => {
   it('menu text is in plain words', () => {
     const m = menu();
     for (const jargon of ['Cd·A', '(Crr)', "'Crr 0", 'Aero Drag Area', 'endo-limit', 'Applied-physics', 'Vector decomposition', 'Fleet Physics Map', 'procedural practice']) expect(m, jargon).not.toContain(jargon);
-    const tips = new Function(src.slice(src.indexOf('  var BIKES = ['), src.indexOf('  // SECTION 2: TERRAINS')).replace(/\n\s*\/\/[^\n]*$/, '') + '\nreturn BIKES;')().map((b) => b.tip).join(' ');
+    const tips = new Function(sliceBetween(src, '  var BIKES = [', '  // SECTION 2: TERRAINS', { file: FILE, label: 'BIKES tips' }).replace(/\n\s*\/\/[^\n]*$/, '') + '\nreturn BIKES;')().map((b) => b.tip).join(' ');
     for (const jargon of ['Crr', 'Cd', 'cross-chain', 'psi']) expect(tips, jargon).not.toContain(jargon);     // the tip is shown under the Sandbox scene
     for (const key of ['sandbox_card_desc_v2', 'repair_card_desc_v2', 'ride_card_desc_v2', 'braking_card_desc_v2', 'drill_card_desc_v2']) expect(m, key).toContain("t('stem.bikelab." + key + "', '");
   });

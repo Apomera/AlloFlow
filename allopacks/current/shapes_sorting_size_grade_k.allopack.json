@@ -40,7 +40,7 @@
       "timestamp": "2026-12-07T03:45:00.000Z",
       "meta": "Kindergarten • Math guide • 4 auto-checking goals",
       "data": {
-        "body": "**Goal:** Name flat 2D shapes and solid 3D shapes, sort objects by a clear rule, and compare which object is taller, shorter, heavier, or lighter!\n\n1. Read or listen to **Shapes All Around Us: Flat Shapes, Solid Shapes, Sorting & Size!**\n2. Look at the **Shapes & Sorting Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Tap labels on the **Lesson Diagrams** (*Flat 2D & Solid 3D Shapes* and *Sorting Rules & Size Comparisons*).\n4. Keep the **Shape & Size Helper Chart** nearby when exploring your classroom.\n5. Play **Sort It: Flat 2D Shape, Solid 3D Shape, or Sorting & Comparing?**\n6. Try **Check What You Know About Shapes & Size!**\n7. Practice talking about shapes with **Shape Detective Sentence Starters** and **Memory Aids**.\n8. Go on a real **Explore Challenge: Classroom Shape & Size Hunt!**\n\nYou may point, draw, count blocks, or record your voice.",
+        "body": "Goal: Name flat 2D shapes and solid 3D shapes, sort objects by a clear rule, and compare which object is taller, shorter, heavier, or lighter!\n\n1. Read or listen to **Shapes All Around Us: Flat Shapes, Solid Shapes, Sorting & Size!**\n2. Look at **Shapes & Sorting Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Tap labels on **Flat 2D Shapes & Solid 3D Shapes** and **Sorting by Attribute & Comparing Height and Weight**.\n4. Keep **Shape & Size Helper Chart** nearby when exploring your classroom.\n5. Play **Sort It: Flat 2D Shape, Solid 3D Shape, or Sorting & Comparing?**\n6. Try **Check What You Know About Shapes & Size!**\n7. Practice talking about shapes with **Shape Detective Sentence Starters**, **Remember Flat 2D vs. Solid 3D, Sides & Balance Scales!**, and **Fun Kindergarten Questions About Shapes!**\n8. Go on **Explore Challenge: Classroom Shape & Size Detective Hunt!**\n\nYou may point, draw, count blocks, or record your voice.",
         "objectives": [
           {
             "id": "sss-goal-crossword",
@@ -83,7 +83,7 @@
       "title": "Shapes All Around Us: Flat Shapes, Solid Shapes, Sorting & Size!",
       "timestamp": "2026-12-07T03:45:01.000Z",
       "meta": "Kindergarten • Read-aloud friendly core math reading",
-      "data": "## Shapes All Around Us: Flat Shapes, Solid Shapes, Sorting & Size!\n\nLook around your room right now! Shapes are everywhere—in clocks, blocks, balls, books, and party hats.\n\n### 1. Flat 2D Shapes (Flat Like Paper!)\n\nA **flat 2D shape** lies completely flat on a table, like a sticker or a piece of paper:\n- **Circle:** Round all the way around with **0 straight sides** and **0 corners**!\n- **Triangle:** Has **3 straight sides** and **3 corners**—even if you turn it upside down!\n- **Square:** Has **4 equal straight sides** and **4 square corners**.\n- **Rectangle:** Has **4 straight sides** and **4 square corners** (often 2 long sides and 2 short sides!).\n- **Hexagon:** Has **6 straight sides** and **6 corners**, just like a honeycomb cell!\n\n### 2. Solid 3D Shapes (Fat Like a Toy You Can Hold!)\n\nA **solid 3D shape** is thick and takes up space so you can hold it in your hand:\n- **Sphere:** Round like a ball! It rolls in every direction and has no flat faces.\n- **Cube:** Shaped like a wooden block or gift box, with **6 flat square faces** that stack nicely!\n- **Cylinder:** Has **2 flat round ends** (like a drum or soup can) so it can stack OR roll!\n- **Cone:** Has **1 flat round bottom** and **1 pointy tip** (like a party hat or ice cream cone)!\n\n### 3. Sorting and Comparing Size\n\nWe can sort objects into groups by following a **sorting rule**:\n- Sort by **color** (all red together, all blue together),\n- Sort by **shape** (all circles together, all triangles together), or\n- Sort by **size** (big vs. small)!\n\nWe can also compare two objects! Line up both bottoms on the **same starting line** to see which is **taller** or **shorter**. Put two objects on a **balance scale** to see which is **heavier** (pushes the pan DOWN) or **lighter** (lifts UP)!"
+      "data": "## Shapes All Around Us: Flat Shapes, Solid Shapes, Sorting & Size!\n\nLook around your room right now! Shapes are everywhere—in clocks, blocks, balls, books, and party hats.\n\n### 1. Flat 2D Shapes (Flat Like Paper!)\n\nA **flat 2D shape** lies completely flat on a table, like a sticker or a piece of paper:\n- **Circle:** Round all the way around with **0 straight sides** and **0 corners**!\n- **Triangle:** Has **3 straight sides** and **3 corners**—even if you turn it upside down!\n- **Square:** Has **4 equal straight sides** and **4 square corners**.\n- **Rectangle:** Has **4 straight sides** and **4 square corners** (often 2 long sides and 2 short sides!).\n- **Hexagon:** Has **6 straight sides** and **6 corners**, just like a honeycomb cell!\n\n### 2. Solid 3D Shapes (Fat Like a Toy You Can Hold!)\n\nA **solid 3D shape** is thick and takes up space so you can hold it in your hand:\n- **Sphere:** Round like a ball! It rolls in every direction and has no flat faces.\n- **Cube:** Shaped like a wooden block or gift box, with **6 flat square faces** that stack nicely!\n- **Cylinder:** Has **2 flat round ends** (like a drum or soup can) so it can stack OR roll!\n- **Cone:** Has **1 flat round bottom** and **1 pointy tip** (like a party hat or ice cream cone)!\n\n### 3. Sorting and Comparing Size\n\nWe can sort objects into groups by following a **sorting rule**:\n- Sort by **color** (all red together, all blue together),\n- Sort by **shape** (all circles together, all triangles together), or\n- Sort by **size** (big vs. small)!\n\nWe can also compare two objects! Line up both bottoms on the **same starting line** to see which is **taller** or **shorter**. Put two objects on a **balance scale** to see which is **heavier** (pushes the pan DOWN) or **lighter** (lifts UP)!\n\n### 4. Shape Detective Check!\n\nTry two fun checks in your room! First, turn a paper triangle upside down—count the straight sides again (1, 2, 3)—it is STILL a triangle! Next, compare a big fluffy balloon with a small gray rock. Bigger is not always heavier, so check with your hands or a balance scale!"
     },
     {
       "id": "sss-glossary",
@@ -154,7 +154,7 @@
         },
         {
           "term": "Cylinder and Cone",
-          "def": "Solid 3D shapes with round faces: a cylinder has 2 flat round ends like a drum, and a cone has 1 flat round base and 1 pointy tip like a party hat.",
+          "def": "Solid 3D shapes with round faces: a cylinder has 2 round ends like a drum; a cone has 1 round base and 1 pointy tip.",
           "tier": "Domain-Specific",
           "image": "data:image/webp;base64,UklGRjgMAABXRUJQVlA4ICwMAADQewCdASrgAeABPolEnEslJCMno/Xo8PARCWdu4XJxJ9/LnD8f7zl+e/ejLpZECdvPar76vT9toPMB+yXq3+hHeg/RV6aLIle+WS7Ofszly8NLmUEYG3Xp04aLydF5Oi8nReTovJ0Xk6LydF5Oi8nReTovJ0Xk6LydF5Oi8nReTovJ0Xk6LydF5Oi8nReTovJ0Xk6LydF5Oi8nReTovJ0Xk6LydF5Oi8nReTohwhr/qRh07hyTDxrx+oEYUjclzWFCbKh+ROGi4YmBGTovJ0PmU/WeP/+h9vYr+yND7AK1NYeBKA/DrrAKAHPJn6WHDReTlWKfqIY02NaNSjuUWscgF1gSGq9UWS8T1wiVHdoXJw0XkvMrzxy22TJ+x3UhhnFnkhsE48Jx2ok+glh7sot0P3irhQSXJ10rxhVHjWT93Cy4J/ckcEw1wbdehiBVXojZ1cq6txHWqrQLxPwFqHEKAt33rqIaxGUhjuHW+wrctebqrqialtYtm/oNQ4TKVz0Ooxoa+FlwJhPYHa6oUCt9hV1AoIeW8NX4QUXhuanBA01ogl4QPMQiHdvp3klmCcNELHh/2yzCsEVHpyqmBPU1Uj7oGRULR69yD9byiAu14hgbovJy4gEUAgmwl1bJVjvHVICHOil0pzIFjhS9OU9TDwk/HCt9d37aOgbsNDvpX+7LJHMxPyaImAayWNrmOba7Oh5w7dehiARQCAaRBLwXQH2sTxBHEK/cAc6ycgKX551GYNRZ51vsI2ktQ6yA4JNqQOj+G/bPzwsijMGUjmutABpQpSlNVv58nLiAQ+NCfeyjVLroTfE+J+HG89Wx2+4A/h1tBe6ueGEobe8hMZ1UsWkqdTrzalolWRCJT0XNtCkVSIcxnnnRvn0E0RVZhQAaHkrSkChKAhll2zKgdUOK+RjdwC3eUmu+uwJDQ+M/7/Xri4CXnIcN4mWM75HQf0DJ1B3qVCm7ORlKX//uM82nLyWoYvNKqz/0C+VNLTPJ9bEOUvFBDkbb7dhtXz9NUj0l/ckrwse5rDAXIixTEYjOZ+QW7J+EIrDgIWryGlzPb5PE+mREevRn+t8OgnYOPzzzhvzUxdaToAZ3/vgfNZRXJFJRhJM6V0XEOCUHvISVli1IqCD/+jRz8U1Dbr0+CgdrTxjA5jNUzC879trCmMzjxuumdD6n9ufZDlBVZWixO9vuYHL3EKm5gHtaN3ATnXp05GUsnCt+wrfYV3XcpANF5Oi8nReTovJ0Xk6LydF5Oi8nReTovJ0Xk6LydF5Oi8nReTovJ0Xk6LydF5Oi8nReTovJ0Xk6LydF5Oi8nReTovJ0Xk6LyXAA/v8woAAAAAAAAAAAAAAACN6zzTrqKP40ZjmamUQdzhl5szDkUFlAvXn6RLNO2AIbwfNie18ryHEXluepabELV4WukmxBquNh5dyLLoWMn8Qv9/hByUbQm3D5UztWOZ43+gCEBG7+tS2RE0V5KTzez+9pY419WrQsLkCg4B+CLn1K7hIIQDkZkQSKMIy0kYEhC8x265l4TPDZRTO8EV+dAkNvsIcIfujifx6t5/zdGX0W/2BdNn85qvXwx9t40iNBD8yIaaPA+lUG9hiB12KMCrRP9hd7eHOB0ns0hXeVHToMnsk1WZT05crRm49aYl1lA0dB3q+e1UWMxlsO1INujQ5ZyA+CyPAJBsRhwM07SwA13kYvue82WZ1yQ3j1CSyJ0mtpCQuHGeAll91oJV6wDBVg/m0QmJjT3MRxg74WkRIsjGbicknZwhbky/brw5anoBZeB2qugqzpe5sVYVqwrz6WO3PoCLOFgJ3aODIsqv8TY25bDxj929qGncOOg+yGBMr4VmnzJ5m6t2ktrIw89CpJ0vl3XO7OKAFHtLY9ZeGj7sB2GMw5f8I0Hs2UVBVb9QQtzog0ALVbpdDE1bxQB1qQOQaWdE/MO3R4uozS9HCl50cGgham+Evwmqd+/jccl2cEvv21HvUr2vqPdzfSbcyj1OujPlULGK5FRQp081jyaTMmzPXye+BZLWpvn+iFCCSbrGyOhCuutLusK9wrIlOn/1ZfHu4nuwKdi4lNpTWfYhzbG2UFWR0bgxlOfc2zCerungo2mGGvmiz82E8wp6xm311XNuLip0Ww+/iX6fjKp1kT04hG854sxeicnPvnXpS8kNeort0hNyzHxxVyRirapbFR0DR93Ff5qNveOkBF8Fzr56GDOykb0XU/ySyOp0f/zqHqbQ4n059mT4Y48W3XJVki9AxC3EQg+2GAefdI57pR59a9AD1ag0zTzU3s0MHmogmzF5uuWM40S5gdYykNvY570fkPov/8AeYvtuWM6V5JlPsaWiCBTadQZuVdovl9cMrQ0sFgz5xCgWZR0FnyIcEn46phFPnMTlxapvveNSaJdGUTbfe7hgMRG+UwQFpQ4P/itXPH1oBEo0m6uxrd/1IMcBKYzWPt/w71WNdLDvEI8mCw+/7h3UMk2VzJ166+cV6MenoRQfbb63YnT0k5zV0SICTJN9VDkDW1vUcgloJX6GQUI8PXqt/frHVfIQRkfp8y8hb1/oU3SfRhjO4ZsBYnaXGVphhdgYRUfzEEaESWiuWoUFKzvw3HuAiQEzoP3E725YEVbn+W+vHiiqZrCtT8mecwaO7FriVNiwv9G3Y/k3eKfF3TU7Ptg5UcSHC3dKZywiAy7ABuEZi01av6TLaCQ283yQpf4oAnOcyOWpbrIu8t5wpK9NdqEKAObsbbBGcn3CqkFlnkXZjXwbRqc+1nZMdZIeh7KNr6DFhpFDBgGihQJZXVev/8JStVgXtTa8qtuYkPovQpAkxwp3XOWNjfo3c5Dw2ayPig4gohSQdvaD/ZvIPq7T2dNNhhURQVooKz6oiu1IFuLSh2LJa0FET+2VD0lNTyADS5kZSxOdAnP3ZLWqx/CeKM9Hv6lOKZ5qOd+bVy18BxPHE35fiIdTH7fEq8rUxBuEMhQZPC9lQRyVXONhxuWsPuEL6atD/8kBq4s4oGp9Hrs3UaB6tpWaXR0jeqVKJnUOI1Jlj9S2ADTByfQVjn4ZFhWvDr/uMDp2eZLyCJQXR+R7U2A2pmMKdXc2FoB2S1UrHPAv/S3dKzYIhUzaG0SeeJMScYEB/hZzulmo98xFNNCuc4SugWsFTtp1AuZhnhscdbh7DQpz8oZVCaxEWLN4NPMVJHxdjJQp03eamAHHU987pIRpOrn9F4YO0U/xQQeWrPTiFXLlR1OM0W1oJWgW1oL++QCly08eObvewJehj+vTZ/zgQB6R/PvC/54BdCLg2Qb2/SY3h9eBkIZZv0agnSoN5tHHpR3O0z4Yr2vFzI0akTO2fgHzrX1G/bEm1KJ5+ogO+Yi0mxYmwj0fHyjR8lr3/pm60JEGBqd7ETdYgS+ALxiCxJLSEjsBYZNwSzNz712DxQwPWBHlI98AyfzSKaQ19UPY/wnH8Pqz23IFKH/EWgUMo5qHRo4q88atehpbONgKE/+DLqKa3jSuoHGLTKOV2K82mhVRY/V19VGGxbLLx2rYJOKlklddI8c6MTh2wWl4BhdkqFmm4beil6TQjMiB4DrnZVMeebiOhaeYDeY5d5QAHHUkJYIKIQN89aUGwKJv5Iah0N6XThD2eU2y0zH4+zmtw0hbtZ4J0Nc1BeoqfTtvrShPMsOLDyQJ/P6hsPienJB75DjwcbBmEdO2eWV3I04JJp4Q0NWKcR4l0lFFmQb9OWLvTQD1l6jIDhhNdomyp7Hu11qs6109/glSV4fbG7HU7KAD1+TjLwgMOltzSo1MTS/OJ//3THyHJKcX8DVMKk35mFG/t40S5pVRSAL/gLR1MPYyKySrIS0RUXiGK74GaZ82CWI4C+TandMKezJddsSXx8NRsBeSc78ip/UPTDK9D770S1+IakyJpCk6XO/QR8u7Jh403XBDpyA7yivM0rFAL83gsaVo/9D2NS8Xqeyu7TaBvBTvc5zReW29lLbuLAjv5EjOFlIjKMnLhwSIh5E/O2blX7HjQSEnxobvZA0EzvCiU5WdBK/Q3jMpfSfgptcBPf7gJzsc1fhVscl+qqQUIlFAvNmO2XsFstnL2FhwKZJBC6y9DD0xguCYgZYwc2xtwd6VDfDqJnB9BZAHc/67H4AAAAAAAAAAAAAAAAAAAAAA==",
           "imageAlt": "A glossy rose-magenta tube with two flat round ends standing beside a mint-green solid tapering smoothly from a circular base to one pointed tip.",
@@ -546,9 +546,9 @@
     {
       "id": "sss-sort",
       "type": "concept-sort",
-      "title": "Sort It: Flat 2D Shape, Solid 3D Shape, or Sorting Rule?",
+      "title": "Sort It: Flat 2D Shape, Solid 3D Shape, or Sorting & Comparing?",
       "timestamp": "2026-12-07T03:45:06.000Z",
-      "meta": "3 categories • 8 illustrated cards",
+      "meta": "3 categories • 9 illustrated cards",
       "data": {
         "categories": [
           {
@@ -563,7 +563,7 @@
           },
           {
             "id": "c-sort",
-            "label": "Sorting & Grouping",
+            "label": "Sorting & Comparing Size",
             "color": "bg-indigo-500"
           }
         ],
@@ -647,6 +647,16 @@
             "imageAltSource": "vision",
             "imageAltHash": "img-5kf-82316177",
             "imageDecorative": false
+          },
+          {
+            "id": "ssss9",
+            "content": "Lining up two plants on one starting line for height, or checking heavier vs. lighter on a balance scale",
+            "categoryId": "c-sort",
+            "image": "data:image/webp;base64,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",
+            "imageAlt": "Split comparison: left shows a tall sunflower beside a short sprout sharing one horizontal soil baseline; right shows a balance scale tipped down by a watermelon and lifted up by a strawberry.",
+            "imageAltSource": "vision",
+            "imageAltHash": "img-a0b-238b9c51",
+            "imageDecorative": false
           }
         ]
       }
@@ -656,31 +666,31 @@
       "type": "quiz",
       "title": "Check What You Know About Shapes & Size!",
       "timestamp": "2026-12-07T03:45:07.000Z",
-      "meta": "6 MCQ + 2 talking prompts • CCSS K.G & K.MD",
+      "meta": "6 MCQ + 2 oral/short answer • CCSS K.G & K.MD",
       "data": {
         "questions": [
           {
             "type": "mcq",
             "question": "If you turn a triangle upside down so its point faces the floor, what shape is it now?",
             "options": [
-              "It turns into a circle",
-              "It is STILL a triangle because it has 3 straight sides and 3 corners",
-              "It turns into a hexagon with 6 sides",
-              "It stops being a shape when turned"
+              "It changes into a round circle with zero sides",
+              "It turns into a big hexagon with six sides",
+              "It stops being a real shape once it turns",
+              "It stays a triangle with 3 sides and 3 corners"
             ],
-            "correctAnswer": "It is STILL a triangle because it has 3 straight sides and 3 corners",
+            "correctAnswer": "It stays a triangle with 3 sides and 3 corners",
             "conceptLabel": "shape constancy regardless of orientation"
           },
           {
             "type": "mcq",
             "question": "Which object is shaped like a SOLID 3D SPHERE?",
             "options": [
-              "A flat paper bookmark",
-              "A soccer ball you can roll across the grass",
-              "A flat triangle sticker",
+              "A flat paper bookmark for a book",
+              "A soccer ball you can roll on grass",
+              "A flat triangle paper sticker",
               "A square gift box with 6 flat faces"
             ],
-            "correctAnswer": "A soccer ball you can roll across the grass",
+            "correctAnswer": "A soccer ball you can roll on grass",
             "conceptLabel": "identifying 3d sphere objects"
           },
           {
@@ -699,37 +709,49 @@
             "type": "mcq",
             "question": "Which 3D shape has 1 flat round bottom and 1 pointy tip like a party hat?",
             "options": [
-              "A cube",
-              "A sphere",
-              "A cone",
-              "A flat square"
+              "A solid cube",
+              "A solid sphere",
+              "A flat square",
+              "A solid cone"
             ],
-            "correctAnswer": "A cone",
+            "correctAnswer": "A solid cone",
             "conceptLabel": "identifying 3d cone attributes"
           },
           {
             "type": "mcq",
             "question": "You put a big watermelon on one side of a balance scale and a small strawberry on the other side. Which side goes DOWN?",
             "options": [
-              "The watermelon side goes DOWN because it is heavier",
-              "The strawberry side goes DOWN because it is lighter",
-              "Both sides fly up into the air",
-              "Neither side moves at all"
+              "The watermelon side goes down because it is heavier",
+              "The strawberry side goes down because it is lighter",
+              "Both scale pans float straight up into the air",
+              "Neither scale pan moves because fruit has no weight"
             ],
-            "correctAnswer": "The watermelon side goes DOWN because it is heavier",
+            "correctAnswer": "The watermelon side goes down because it is heavier",
             "conceptLabel": "comparing heavier vs lighter on a balance scale"
           },
           {
             "type": "mcq",
             "question": "Maya puts all red circles, red squares, and red triangles into Basket 1, and all blue shapes into Basket 2. What is Maya’s sorting rule?",
             "options": [
-              "Sorting by color",
-              "Sorting by how heavy they are",
-              "Sorting by how many corners they have",
-              "Sorting by whether they roll"
+              "Sorting shapes by their weight",
+              "Sorting shapes by their color",
+              "Sorting shapes by their corners",
+              "Sorting shapes by if they roll"
             ],
-            "correctAnswer": "Sorting by color",
+            "correctAnswer": "Sorting shapes by their color",
             "conceptLabel": "identifying a sorting rule"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Look around your room! Name ONE flat 2D shape and ONE solid 3D shape you can spot right now.",
+            "expectedAnswer": "Accept any valid flat 2D shape (such as a circle clock face, rectangle door or book cover, square tile) paired with any solid 3D shape (such as a sphere ball, cube block, cylinder cup, or cone).",
+            "conceptLabel": "identifying 3d sphere objects"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Why can a small rock push a balance scale pan down lower than a giant fluffy balloon?",
+            "expectedAnswer": "Because bigger is not always heavier—the small rock weighs more (is heavier), so it pushes its side of the balance scale down while the lighter balloon rises up.",
+            "conceptLabel": "comparing heavier vs lighter on a balance scale"
           }
         ],
         "reflections": [

@@ -591,14 +591,14 @@ var GAME_HOVER_CSS = [
   '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-game-review="true"] [data-review-row="incorrect"]{background-color:color-mix(in srgb,var(--allo-rt-err) 16%,var(--allo-rt-surface-raised)) !important;border-color:var(--allo-rt-err) !important;}',
   "  /* Wave 24C: ConceptSortGame full Reading Theme, Dark & High Contrast parity */",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"]{background-color:var(--allo-rt-bg,#fff1e6) !important;color:var(--allo-rt-fg,#432714) !important;}",
-  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where([data-cs-score-pill=\"true\"],[data-help-key=\"concept_sort_bucket\"],[data-help-key=\"concept_sort_deck\"],[data-concept-sort-unplayable=\"true\"],[data-cs-add-card=\"true\"],[data-cs-scale-pill=\"true\"],[data-help-key=\"concept_sort_authored_explanation\"]){background-image:none !important;background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where([data-cs-score-pill=\"true\"],[data-help-key=\"concept_sort_bucket\"],[data-help-key=\"concept_sort_deck\"],[data-concept-sort-unplayable=\"true\"],[data-cs-add-card=\"true\"],[data-cs-scale-pill=\"true\"],[data-help-key=\"concept_sort_authored_explanation\"],[data-concept-sort-reason-panel],[data-concept-sort-reason-summary]){background-image:none !important;background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where([data-cs-bucket-header=\"true\"],[data-help-key=\"concept_sort_deck\"] .rounded-full:not(button)){background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
-  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where(h1,h2,h3,h4,p,span,summary){color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where(h1,h2,h3,h4,p,span,summary,label){color:var(--allo-rt-fg,#432714) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"idle\"]{background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"selected\"]{background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:var(--allo-rt-fg,#432714) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where([data-cs-card-state=\"correct\"],[data-cs-card-state=\"locked\"]){background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-ok,#126836) !important;color:var(--allo-rt-ok,#126836) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"]{background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-err,#b21f24) !important;color:var(--allo-rt-err,#b21f24) !important;}",
-  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where(button,input:not([type=range])){background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"] :where(button,input:not([type=range]),textarea){background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button:is([data-help-key=\"concept_sort_check_answers\"],[data-help-key=\"concept_sort_retry_incorrect\"],[data-move-here=\"true\"]):not(:disabled){background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"]{color-scheme:dark;background-color:#0f172a !important;color:#f8fafc !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-game-header=\"true\"]{background-image:none !important;background-color:#1e1b4b !important;border-bottom:1px solid #475569 !important;color:#f8fafc !important;}",
@@ -607,10 +607,10 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-help-key=\"concept_sort_bucket\"],[data-concept-sort-unplayable=\"true\"],[data-cs-add-card=\"true\"]){background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-bucket-header=\"true\"]{background-color:#312e81 !important;border-color:#818cf8 !important;color:#e0e7ff !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-help-key=\"concept_sort_deck\"]{background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important;}",
-  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-cs-scale-pill=\"true\"],[data-help-key=\"concept_sort_authored_explanation\"],[data-help-key=\"concept_sort_deck\"] .rounded-full:not(button)){background-color:#1e293b !important;border-color:#64748b !important;color:#e2e8f0 !important;}",
-  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(h1,h2,h3,h4,p,summary){color:#f1f5f9 !important;}",
-  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(.text-slate-600,.text-slate-800){color:#e2e8f0 !important;}",
-  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(.text-indigo-700,.text-indigo-900){color:#c7d2fe !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-cs-scale-pill=\"true\"],[data-help-key=\"concept_sort_authored_explanation\"],[data-concept-sort-reason-panel],[data-concept-sort-reason-summary],[data-help-key=\"concept_sort_deck\"] .rounded-full:not(button)){background-color:#1e293b !important;border-color:#64748b !important;color:#e2e8f0 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(h1,h2,h3,h4,p,summary,label){color:#f1f5f9 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(.text-slate-600,.text-slate-700,.text-slate-800){color:#e2e8f0 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(.text-indigo-700,.text-indigo-800,.text-indigo-900){color:#c7d2fe !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(.text-amber-700,.text-amber-800,.text-orange-700){color:#fde68a !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"idle\"]{background-color:#0f172a !important;border-color:#64748b !important;color:#f8fafc !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"selected\"]{background-color:#312e81 !important;border-color:#fde047 !important;color:#f8fafc !important;}",
@@ -620,13 +620,13 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"] .text-red-800{color:#fecaca !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"] .bg-indigo-50{background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button{background-color:#1e293b !important;border:1px solid #64748b !important;color:#f8fafc !important;}",
-  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] input:not([type=range]){background-color:#0b1220 !important;border-color:#64748b !important;color:#f8fafc !important;}",
-  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] input::placeholder{color:#94a3b8 !important;opacity:1 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(input:not([type=range]),textarea){background-color:#0b1220 !important;border-color:#64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(input,textarea)::placeholder{color:#94a3b8 !important;opacity:1 !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button:is([data-help-key=\"concept_sort_check_answers\"],[data-help-key=\"concept_sort_retry_incorrect\"],[data-move-here=\"true\"]):not(:disabled){background-color:#4338ca !important;border-color:#a5b4fc !important;color:#ffffff !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button:disabled{border-style:dashed !important;opacity:0.72 !important;color:#cbd5e1 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"]{color-scheme:dark;background-color:#000000 !important;color:#ffff00 !important;}",
-  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-game-header=\"true\"],[data-cs-score-pill=\"true\"],[data-help-key=\"concept_sort_bucket\"],[data-cs-bucket-header=\"true\"],[data-help-key=\"concept_sort_deck\"],[data-concept-sort-unplayable=\"true\"],[data-cs-add-card=\"true\"],[data-cs-scale-pill=\"true\"],[data-help-key=\"concept_sort_authored_explanation\"],[data-help-key=\"concept_sort_deck\"] .rounded-full:not(button),[data-cs-card-state=\"idle\"]){background-image:none !important;background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
-  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(h1,h2,h3,h4,p,span,summary,div){color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-game-header=\"true\"],[data-cs-score-pill=\"true\"],[data-help-key=\"concept_sort_bucket\"],[data-cs-bucket-header=\"true\"],[data-help-key=\"concept_sort_deck\"],[data-concept-sort-unplayable=\"true\"],[data-cs-add-card=\"true\"],[data-cs-scale-pill=\"true\"],[data-help-key=\"concept_sort_authored_explanation\"],[data-concept-sort-reason-panel],[data-concept-sort-reason-summary],[data-help-key=\"concept_sort_deck\"] .rounded-full:not(button),[data-cs-card-state=\"idle\"]){background-image:none !important;background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(h1,h2,h3,h4,p,span,summary,div,label){color:#ffff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"selected\"]{background-color:#ffff00 !important;border:3px solid #ffff00 !important;color:#000000 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"selected\"] :where(p,span){color:#000000 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where([data-cs-card-state=\"correct\"],[data-cs-card-state=\"locked\"]){background-color:#000000 !important;border:3px solid #00ff00 !important;color:#00ff00 !important;}",
@@ -634,8 +634,8 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"]{background-color:#000000 !important;border:3px dashed #ff8080 !important;color:#ff8080 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"] :where(p,div,span){color:#ff8080 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] [data-cs-card-state=\"wrong\"] .bg-indigo-50{background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
-  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(button,input:not([type=range])){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
-  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] input::placeholder{color:#cbd5e1 !important;opacity:1 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(button,input:not([type=range]),textarea){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] :where(input,textarea)::placeholder{color:#cbd5e1 !important;opacity:1 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button:is([data-help-key=\"concept_sort_check_answers\"],[data-help-key=\"concept_sort_retry_incorrect\"],[data-move-here=\"true\"]):not(:disabled){background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-help-key=\"concept_sort_game\"][data-help-key=\"concept_sort_game\"] button:disabled{background-color:#000000 !important;border:2px dashed #94a3b8 !important;color:#cbd5e1 !important;opacity:1 !important;}",
   "  /* Wave 25: Shared DiagramSortTip, GameReviewScreen, SpeakButton & all Organizer/Sort Games (Timeline, Venn, Cause-Effect, T-Chart, ConceptMap/ProblemSolution/Fishbone/Outline, Pipeline, MultiZone/Frayer/STW/StoryMap, SyntaxScramble) */",
@@ -654,13 +654,14 @@ var GAME_HOVER_CSS = [
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game]:not([data-organizer-game=\"multi-zone\"]),[data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-modal=\"true\"]{background-color:var(--allo-rt-bg,#fff1e6) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-canvas=\"true\"]{background-color:var(--allo-rt-bg,#fff1e6) !important;color:var(--allo-rt-fg,#432714) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-dots=\"true\"]{opacity:0 !important;}",
-  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where([data-org-bank=\"true\"],[data-org-zone=\"true\"],[data-org-subdialog=\"true\"],[data-org-pill=\"true\"],[data-org-banner=\"true\"],[data-org-explain=\"true\"],[data-org-divider=\"true\"],[data-org-move-pill=\"true\"]){background-image:none !important;background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where([data-org-bank=\"true\"],[data-org-zone=\"true\"],[data-org-subdialog=\"true\"],[data-org-pill=\"true\"],[data-org-banner=\"true\"],[data-org-explain=\"true\"],[data-org-divider=\"true\"],[data-org-move-pill=\"true\"],[data-sequence-reason-panel],[data-sequence-reason-summary],[data-seq-cycle-loop=\"true\"]){background-image:none !important;background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-zone=\"venn\"]{background-image:none !important;background-color:color-mix(in srgb,var(--allo-rt-surface-raised,#fffaf5) 86%,transparent) !important;border-color:var(--allo-rt-border,#a85b2f) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-zone-active=\"true\"]{border-color:var(--allo-rt-link,#1e4ed2) !important;}",
-  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where([data-org-zone-header=\"true\"],[data-org-badge=\"true\"],[data-org-track=\"true\"]){background-image:none !important;background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where([data-org-zone-header=\"true\"],[data-org-badge=\"true\"],[data-org-track=\"true\"],[data-seq-branch-badge],[data-seq-parallel-badge=\"true\"],[data-seq-fork-badge=\"true\"],[data-seq-merge-badge=\"true\"],[data-seq-next-connector=\"true\"],[data-seq-cycle-connector=\"true\"]){background-image:none !important;background-color:var(--allo-rt-surface-muted,#f6dcc9) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where([data-org-score=\"true\"],[data-org-status-pill=\"true\"]){background-color:var(--allo-rt-control,#fffaf5) !important;border:1px solid var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where(h1,h2,h3,h4,p,span,strong,li,div){color:inherit;}",
-  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where(h1,h2,h3,h4,p,strong,li){color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where(h1,h2,h3,h4,p,strong,li,label){color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-seq-reason-crisis=\"true\"]{background-color:var(--allo-rt-surface-raised,#fffaf5) !important;border-color:var(--allo-rt-err,#b21f24) !important;color:var(--allo-rt-err,#b21f24) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-score=\"true\"] span{color:var(--allo-rt-link,#1e4ed2) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-accent-pill=\"true\"]{background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-accent-pill=\"true\"] :where(div,span,svg){color:#ffffff !important;}",
@@ -673,7 +674,7 @@ var GAME_HOVER_CSS = [
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-complete-status=\"true\"]{color:var(--allo-rt-ok,#126836) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-dot=\"idle\"]{background-color:var(--allo-rt-border,#a85b2f) !important;border-color:var(--allo-rt-bg,#fff1e6) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] [data-org-dot=\"won\"]{background-color:var(--allo-rt-ok,#126836) !important;border-color:var(--allo-rt-bg,#fff1e6) !important;}",
-  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where(button,select){background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
+  "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] :where(button,select,textarea){background-color:var(--allo-rt-control,#fffaf5) !important;border-color:var(--allo-rt-border,#a85b2f) !important;color:var(--allo-rt-fg,#432714) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] button[data-org-card-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:inherit !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] button[data-org-inline-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:var(--allo-rt-link,#1e4ed2) !important;}",
   "  [data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) [data-organizer-game] button[data-org-primary-btn=\"true\"]:not(:disabled){background-image:none !important;background-color:var(--allo-rt-link,#1e4ed2) !important;border-color:var(--allo-rt-link,#1e4ed2) !important;color:#ffffff !important;}",
@@ -706,7 +707,8 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-score=\"true\"] span{color:#e0e7ff !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-canvas=\"true\"]{background-color:#0f172a !important;color:#f8fafc !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-dots=\"true\"]{opacity:0 !important;}",
-  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where([data-org-bank=\"true\"],[data-org-zone=\"true\"],[data-org-subdialog=\"true\"],[data-org-pill=\"true\"],[data-org-banner=\"true\"],[data-org-explain=\"true\"],[data-org-divider=\"true\"],[data-org-move-pill=\"true\"]){background-image:none !important;background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where([data-org-bank=\"true\"],[data-org-zone=\"true\"],[data-org-subdialog=\"true\"],[data-org-pill=\"true\"],[data-org-banner=\"true\"],[data-org-explain=\"true\"],[data-org-divider=\"true\"],[data-org-move-pill=\"true\"],[data-sequence-reason-panel],[data-sequence-reason-summary],[data-seq-cycle-loop=\"true\"]){background-image:none !important;background-color:#1e293b !important;border-color:#475569 !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where([data-seq-branch-badge],[data-seq-parallel-badge=\"true\"],[data-seq-fork-badge=\"true\"],[data-seq-merge-badge=\"true\"],[data-seq-next-connector=\"true\"],[data-seq-cycle-connector=\"true\"]){background-image:none !important;background-color:#312e81 !important;border-color:#818cf8 !important;color:#e0e7ff !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-zone=\"venn\"]{background-image:none !important;background-color:rgba(30,41,59,0.78) !important;border-color:#818cf8 !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-help-key=\"venn_drop_zone_a\"]{border-color:#f472b6 !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-help-key=\"venn_drop_zone_b\"]{border-color:#60a5fa !important;}",
@@ -717,7 +719,7 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-status-pill=\"true\"]{background-color:#1e293b !important;border-color:#fbbf24 !important;color:#fde68a !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-accent-pill=\"true\"]{background-color:#4338ca !important;border:1px solid #a5b4fc !important;color:#ffffff !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-accent-pill=\"true\"] :where(div,span,svg){color:#ffffff !important;}",
-  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(h1,h2,h3,h4,p,strong,li){color:#f1f5f9 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(h1,h2,h3,h4,p,strong,li,label){color:#f1f5f9 !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(.text-slate-600,.text-slate-700,.text-slate-800,.text-orange-800,.text-teal-800){color:#e2e8f0 !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(.text-indigo-600,.text-indigo-700,.text-indigo-900){color:#a5b4fc !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(.text-amber-700,.text-amber-800){color:#fde68a !important;}",
@@ -731,6 +733,11 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-dot=\"idle\"]{background-color:#6366f1 !important;border-color:#0f172a !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-dot=\"won\"]{background-color:#22c55e !important;border-color:#0f172a !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] :where(button,select){background-color:#1e293b !important;border:1px solid #64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] textarea{background-color:#0b1220 !important;border-color:#64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] textarea::placeholder{color:#94a3b8 !important;opacity:1 !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-seq-reason-crisis=\"true\"]{background-color:#450a0a !important;border-color:#f87171 !important;color:#fecaca !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-state=\"won\"] [data-sequence-reason-summary]{background-color:#1e293b !important;border-color:#64748b !important;color:#f8fafc !important;}",
+  "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] [data-org-state=\"won\"] [data-sequence-reason-summary] span{color:#c7d2fe !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-card-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:inherit !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-inline-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:#93c5fd !important;}",
   "  :is(.theme-dark,html.dark,[data-reading-theme=\"dark\"]) [data-organizer-game][data-organizer-game] button[data-org-dest-btn=\"true\"]{background-color:#1e1b4b !important;border-color:#818cf8 !important;color:#e0e7ff !important;}",
@@ -758,12 +765,12 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game]:not([data-organizer-game=\"multi-zone\"]),:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-modal=\"true\"]{color-scheme:dark;background-color:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-canvas=\"true\"]{background-color:#000000 !important;color:#ffff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-dots=\"true\"]{opacity:0 !important;}",
-  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :where([data-game-header=\"true\"],[data-org-score=\"true\"],[data-org-bank=\"true\"],[data-org-zone=\"true\"],[data-org-zone-header=\"true\"],[data-org-subdialog=\"true\"],[data-org-pill=\"true\"],[data-org-accent-pill=\"true\"],[data-org-status-pill=\"true\"],[data-org-banner=\"true\"],[data-org-explain=\"true\"],[data-org-divider=\"true\"],[data-org-move-pill=\"true\"],[data-org-badge=\"true\"],[data-org-card=\"true\"]){background-image:none !important;background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :where([data-game-header=\"true\"],[data-org-score=\"true\"],[data-org-bank=\"true\"],[data-org-zone=\"true\"],[data-org-zone-header=\"true\"],[data-org-subdialog=\"true\"],[data-org-pill=\"true\"],[data-org-accent-pill=\"true\"],[data-org-status-pill=\"true\"],[data-org-banner=\"true\"],[data-org-explain=\"true\"],[data-org-divider=\"true\"],[data-org-move-pill=\"true\"],[data-org-badge=\"true\"],[data-org-card=\"true\"],[data-sequence-reason-panel],[data-sequence-reason-summary],[data-seq-branch-badge],[data-seq-parallel-badge=\"true\"],[data-seq-fork-badge=\"true\"],[data-seq-merge-badge=\"true\"],[data-seq-next-connector=\"true\"],[data-seq-cycle-connector=\"true\"],[data-seq-cycle-loop=\"true\"]){background-image:none !important;background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-zone=\"venn\"]{background-image:none !important;background-color:rgba(0,0,0,0.84) !important;border:3px solid #ffff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-help-key=\"venn_drop_zone_b\"]{border-style:dashed !important;border-color:#00ffff !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-zone-active=\"true\"]{border-color:#00ff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-track=\"true\"]{background-color:#ffff00 !important;}",
-  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :where(h1,h2,h3,h4,p,span,strong,li,div,svg){color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :where(h1,h2,h3,h4,p,span,strong,li,div,svg,label){color:#ffff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"][data-game-review=\"true\"] [data-review-row=\"correct\"]{background-color:#000000 !important;border:2px solid #00ff00 !important;color:#00ff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"][data-game-review=\"true\"] [data-review-row=\"incorrect\"]{background-color:#000000 !important;border:2px dashed #ff8080 !important;color:#ff8080 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-game-review=\"true\"][data-game-review=\"true\"] [data-review-row] :where(div,p,span):not([data-review-badge]){color:inherit !important;}",
@@ -778,7 +785,10 @@ var GAME_HOVER_CSS = [
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-complete-status=\"true\"]{color:#00ff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-dot=\"idle\"]{background-color:#ffff00 !important;border-color:#000000 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-dot=\"won\"]{background-color:#00ff00 !important;border-color:#000000 !important;}",
-  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :where(button,select){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] :where(button,select,textarea){background-color:#000000 !important;border:2px solid #ffff00 !important;color:#ffff00 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] textarea::placeholder{color:#cbd5e1 !important;opacity:1 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-seq-reason-crisis=\"true\"]{background-color:#000000 !important;border:2px dashed #ff8080 !important;color:#ff8080 !important;}",
+  "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-card=\"true\"][data-org-state=\"selected\"] :where(button[data-sequence-reason-toggle],[data-seq-branch-badge],[data-seq-parallel-badge=\"true\"],[data-seq-fork-badge=\"true\"],[data-seq-merge-badge=\"true\"],[data-sequence-reason-summary]),:is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] [data-org-card=\"true\"][data-org-state=\"selected\"] :where(button[data-sequence-reason-toggle],[data-seq-branch-badge],[data-seq-parallel-badge=\"true\"],[data-seq-fork-badge=\"true\"],[data-seq-merge-badge=\"true\"],[data-sequence-reason-summary]) :where(span,p){color:#ffff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button[data-org-card-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:inherit !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button[data-org-inline-btn=\"true\"]{background-color:transparent !important;border:0 !important;color:#ffff00 !important;}",
   "  :is(.theme-contrast,[data-reading-theme=\"highContrast\"]) [data-organizer-game][data-organizer-game] button[data-org-primary-btn=\"true\"]:not(:disabled){background-image:none !important;background-color:#ffff00 !important;border:2px solid #ffff00 !important;color:#000000 !important;}",
@@ -2051,6 +2061,73 @@ const gamePointsLabel = (t, n) => {
   const s = t('games.points_value', { score: n });
   return s && s !== 'games.points_value' ? s : `${n} pts`;
 };
+const normalizeSequenceStepReasons = (raw) => {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  Object.keys(raw).forEach((k) => {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+    if (typeof raw[k] === 'string') {
+      const clipped = raw[k].slice(0, 500);
+      if (clipped.trim()) out[String(k)] = clipped;
+    }
+  });
+  return out;
+};
+const _resolveSequenceRefIndex = (ref, rawIdToIdx, canonicalIdToIdx, n) => {
+  if (typeof ref === 'number' && Number.isInteger(ref) && ref >= 0 && ref < n) return ref;
+  if (typeof ref === 'string') {
+    const trimmed = ref.trim();
+    if (!trimmed) return -1;
+    if (canonicalIdToIdx.has(trimmed)) return canonicalIdToIdx.get(trimmed);
+    if (rawIdToIdx.has(trimmed)) return rawIdToIdx.get(trimmed);
+    if (/^\d+$/.test(trimmed)) {
+      const num = parseInt(trimmed, 10);
+      if (num >= 0 && num < n) return num;
+    }
+  }
+  return -1;
+};
+const normalizeSequenceStructureType = (rawType, rawItems, rawData) => {
+  const cleaned = String(rawType || '').trim().toLowerCase();
+  if (cleaned === 'cycle' || cleaned === 'cyclic') return 'cycle';
+  if (cleaned === 'branching' || cleaned === 'branch' || cleaned === 'branched' || cleaned === 'parallel' || cleaned === 'decision') return 'branching';
+  if (cleaned === 'linear') return 'linear';
+  const list = Array.isArray(rawItems) ? rawItems : [];
+  if (list.length === 0) return 'linear';
+  const n = list.length;
+  const rawIdToIdx = new Map();
+  const canonicalIdToIdx = new Map();
+  list.forEach((it, i) => {
+    const rawId = it && typeof it === 'object' && typeof (it.id ?? it.stepId) === 'string' ? String(it.id ?? it.stepId).trim() : '';
+    if (rawId && !rawIdToIdx.has(rawId)) rawIdToIdx.set(rawId, i);
+    canonicalIdToIdx.set(rawId || `evt-${i}`, i);
+  });
+  let hasBranchMeta = false;
+  let hasWrapBack = false;
+  let hasNonLinearEdge = false;
+  list.forEach((it, i) => {
+    if (!it || typeof it !== 'object') return;
+    if (typeof (it.branchGroup ?? it.parallelGroup) === 'string' && String(it.branchGroup ?? it.parallelGroup).trim()) hasBranchMeta = true;
+    if (typeof (it.branchLabel ?? it.branchCondition ?? it.condition) === 'string' && String(it.branchLabel ?? it.branchCondition ?? it.condition).trim()) hasBranchMeta = true;
+    if (Array.isArray(it.parallelWith) && it.parallelWith.length > 0) hasBranchMeta = true;
+    if (Array.isArray(it.dependsOn) && it.dependsOn.length > 0) hasBranchMeta = true;
+    if (Array.isArray(it.prevStepIds) && it.prevStepIds.length > 0) hasBranchMeta = true;
+    const rawNext = Array.isArray(it.nextStepIds) ? it.nextStepIds : (Array.isArray(it.nextSteps) ? it.nextSteps : null);
+    if (rawNext && rawNext.length > 0) {
+      const targets = [...new Set(rawNext
+        .map(ref => _resolveSequenceRefIndex(ref, rawIdToIdx, canonicalIdToIdx, n))
+        .filter(idx => idx >= 0 && idx !== i))];
+      if (targets.length > 1) hasNonLinearEdge = true;
+      else if (targets.length === 1) {
+        if (i === n - 1 && targets[0] === 0 && n >= 2) hasWrapBack = true;
+        else if (targets[0] !== i + 1) hasNonLinearEdge = true;
+      }
+    }
+  });
+  if (hasBranchMeta || hasNonLinearEdge) return 'branching';
+  if ((rawData && typeof rawData === 'object' && (rawData.isCycle === true || rawData.cyclesBack === true)) || hasWrapBack) return 'cycle';
+  return 'linear';
+};
 const createTimelineDerangement = (arr) => {
   const n = arr.length;
   if (n <= 1) return arr;
@@ -2071,22 +2148,515 @@ const createTimelineDerangement = (arr) => {
   return rotated;
 };
 const normalizeTimelineData = (data, fallbackLabel) => {
-  if (!data) return { itemsArray: [], label: fallbackLabel, labelEn: '' };
+  if (!data) return { itemsArray: [], label: fallbackLabel, labelEn: '', structureType: 'linear' };
   if (Array.isArray(data)) {
-    return { itemsArray: data, label: fallbackLabel, labelEn: '' };
+    return {
+      itemsArray: data,
+      label: fallbackLabel,
+      labelEn: '',
+      structureType: normalizeSequenceStructureType('', data, null),
+    };
   }
+  const itemsArray = Array.isArray(data.items)
+    ? data.items
+    : (Array.isArray(data.steps) ? data.steps : []);
   return {
-    itemsArray: Array.isArray(data.items) ? data.items : [],
+    itemsArray,
     label: data.progressionLabel || fallbackLabel,
-    labelEn: data.progressionLabel_en || ''
+    labelEn: data.progressionLabel_en || '',
+    structureType: normalizeSequenceStructureType(data.structureType, itemsArray, data),
   };
 };
-const indexTimelineItems = (itemsArray) => itemsArray.map((item, i) => ({
-    ...item,
-    originalIndex: i,
-    id: `evt-${i}`,
-    colorIdx: Math.floor(Math.random() * TIMELINE_PASTEL_COLORS.length)
-}));
+const indexTimelineItems = (itemsArray) => {
+  const list = Array.isArray(itemsArray) ? itemsArray : [];
+  const n = list.length;
+  const usedIds = new Set();
+  const rawIdToIdx = new Map();
+  const canonicalIdToIdx = new Map();
+  const canonicalIds = list.map((item, i) => {
+    const rawId = item && typeof item === 'object' && typeof (item.id ?? item.stepId) === 'string'
+      ? String(item.id ?? item.stepId).trim()
+      : '';
+    if (rawId && !rawIdToIdx.has(rawId)) rawIdToIdx.set(rawId, i);
+    let cid = rawId || `evt-${i}`;
+    if (usedIds.has(cid)) cid = `${cid}-${i}`;
+    usedIds.add(cid);
+    canonicalIdToIdx.set(cid, i);
+    return cid;
+  });
+  const indexed = list.map((rawItem, i) => {
+    const item = rawItem && typeof rawItem === 'object' ? rawItem : { event: String(rawItem ?? '') };
+    const resolveList = (arr) => {
+      if (!Array.isArray(arr)) return [];
+      const seen = new Set();
+      const out = [];
+      arr.forEach((ref) => {
+        const targetIdx = _resolveSequenceRefIndex(ref, rawIdToIdx, canonicalIdToIdx, n);
+        if (targetIdx >= 0 && targetIdx !== i && !seen.has(targetIdx)) {
+          seen.add(targetIdx);
+          out.push(canonicalIds[targetIdx]);
+        }
+      });
+      return out;
+    };
+    const branchGroupRaw = item.branchGroup ?? item.parallelGroup;
+    const branchLabelRaw = item.branchLabel ?? item.branchCondition ?? item.condition;
+    return {
+      ...item,
+      event: item.event != null ? String(item.event) : String(item.title ?? item.label ?? item.text ?? ''),
+      originalIndex: i,
+      id: canonicalIds[i],
+      branchGroup: typeof branchGroupRaw === 'string' ? branchGroupRaw.trim() : '',
+      branchLabel: typeof branchLabelRaw === 'string' ? branchLabelRaw.trim() : '',
+      nextStepIds: resolveList(Array.isArray(item.nextStepIds) ? item.nextStepIds : item.nextSteps),
+      dependsOn: resolveList(Array.isArray(item.dependsOn) ? item.dependsOn : item.prevStepIds),
+      parallelWith: resolveList(item.parallelWith),
+      colorIdx: Math.floor(Math.random() * TIMELINE_PASTEL_COLORS.length),
+    };
+  });
+  // Symmetrize parallelWith so declaring parallelWith on either peer links both.
+  indexed.forEach((item) => {
+    item.parallelWith.forEach((peerId) => {
+      const peerIdx = canonicalIdToIdx.get(peerId);
+      if (peerIdx != null && !indexed[peerIdx].parallelWith.includes(item.id)) {
+        indexed[peerIdx].parallelWith.push(item.id);
+      }
+    });
+  });
+  return indexed;
+};
+const buildSequenceGraph = (indexedItems, structureType) => {
+  const list = Array.isArray(indexedItems) ? indexedItems : [];
+  const n = list.length;
+  const mode = structureType === 'cycle' || structureType === 'branching' ? structureType : 'linear';
+  const idToIdx = new Map();
+  list.forEach((it, i) => idToIdx.set(it.id, i));
+  const parallelPeers = Array.from({ length: n }, () => new Set());
+  list.forEach((it, i) => {
+    (Array.isArray(it.parallelWith) ? it.parallelWith : []).forEach((pid) => {
+      const j = idToIdx.get(pid);
+      if (j != null && j !== i) {
+        parallelPeers[i].add(j);
+        parallelPeers[j].add(i);
+      }
+    });
+  });
+
+  if (mode === 'linear' || n === 0) {
+    return {
+      structureType: 'linear',
+      n,
+      ancestors: Array.from({ length: n }, (_, i) => new Set(Array.from({ length: i }, (__, k) => k))),
+      descendants: Array.from({ length: n }, (_, i) => new Set(Array.from({ length: Math.max(0, n - i - 1) }, (__, k) => i + 1 + k))),
+      incomingCount: Array.from({ length: n }, (_, i) => (i > 0 ? 1 : 0)),
+      outgoingIds: Array.from({ length: n }, (_, i) => (i < n - 1 ? [list[i + 1].id] : [])),
+      parallelPeers,
+      hasIncomparablePeer: Array.from({ length: n }, () => false),
+      topoRank: Array.from({ length: n }, (_, i) => i),
+      cycleStages: [],
+    };
+  }
+
+  if (mode === 'cycle') {
+    const cycleStages = [];
+    const visited = new Set();
+    for (let i = 0; i < n; i++) {
+      if (visited.has(i)) continue;
+      if (parallelPeers[i].size > 0) {
+        const comp = new Set();
+        const queue = [i];
+        visited.add(i);
+        while (queue.length) {
+          const cur = queue.shift();
+          comp.add(cur);
+          parallelPeers[cur].forEach((nb) => {
+            if (!visited.has(nb)) {
+              visited.add(nb);
+              queue.push(nb);
+            }
+          });
+        }
+        cycleStages.push(comp);
+      } else if (list[i].branchGroup) {
+        const grp = list[i].branchGroup;
+        const comp = new Set([i]);
+        visited.add(i);
+        let j = i + 1;
+        while (j < n && !visited.has(j) && list[j].branchGroup === grp && parallelPeers[j].size === 0) {
+          comp.add(j);
+          visited.add(j);
+          j++;
+        }
+        cycleStages.push(comp);
+      } else {
+        visited.add(i);
+        cycleStages.push(new Set([i]));
+      }
+    }
+    const stageCount = cycleStages.length;
+    const incomingCount = Array.from({ length: n }, () => 1);
+    const outgoingIds = Array.from({ length: n }, () => []);
+    const hasIncomparablePeer = Array.from({ length: n }, () => false);
+    cycleStages.forEach((stage, sIdx) => {
+      const prevStage = cycleStages[(sIdx - 1 + stageCount) % stageCount];
+      const nextStage = cycleStages[(sIdx + 1) % stageCount];
+      const nextIds = [...nextStage].map(idx => list[idx].id);
+      stage.forEach((idx) => {
+        incomingCount[idx] = prevStage.size;
+        outgoingIds[idx] = nextIds;
+        hasIncomparablePeer[idx] = stage.size > 1;
+      });
+    });
+    return {
+      structureType: 'cycle',
+      n,
+      ancestors: Array.from({ length: n }, () => new Set()),
+      descendants: Array.from({ length: n }, () => new Set()),
+      incomingCount,
+      outgoingIds,
+      parallelPeers,
+      hasIncomparablePeer,
+      topoRank: Array.from({ length: n }, (_, i) => i),
+      cycleStages,
+    };
+  }
+
+  // Branching / parallel DAG
+  const outgoing = Array.from({ length: n }, () => new Set());
+  const incoming = Array.from({ length: n }, () => new Set());
+  const canReach = (start, target) => {
+    if (start === target) return true;
+    const seen = new Set([start]);
+    const stack = [start];
+    while (stack.length) {
+      const cur = stack.pop();
+      for (const nxt of outgoing[cur]) {
+        if (nxt === target) return true;
+        if (!seen.has(nxt)) {
+          seen.add(nxt);
+          stack.push(nxt);
+        }
+      }
+    }
+    return false;
+  };
+  const tryAddEdge = (u, v) => {
+    if (u === v || u < 0 || v < 0 || u >= n || v >= n) return false;
+    if (parallelPeers[u].has(v)) return false;
+    if (outgoing[u].has(v)) return true;
+    if (canReach(v, u)) return false; // Prevent cycles so board is always solvable
+    outgoing[u].add(v);
+    incoming[v].add(u);
+    return true;
+  };
+
+  const explicitEdges = [];
+  list.forEach((it, i) => {
+    (Array.isArray(it.nextStepIds) ? it.nextStepIds : []).forEach((tid) => {
+      const v = idToIdx.get(tid);
+      if (v != null && v !== i && !parallelPeers[i].has(v)) explicitEdges.push([i, v]);
+    });
+    (Array.isArray(it.dependsOn) ? it.dependsOn : []).forEach((pid) => {
+      const u = idToIdx.get(pid);
+      if (u != null && u !== i && !parallelPeers[u].has(i)) explicitEdges.push([u, i]);
+    });
+  });
+
+  if (explicitEdges.length > 0) {
+    // Prefer forward edges first to preserve authored direction if an accidental cycle exists.
+    explicitEdges.filter(([u, v]) => u < v).forEach(([u, v]) => tryAddEdge(u, v));
+    explicitEdges.filter(([u, v]) => u > v).forEach(([u, v]) => tryAddEdge(u, v));
+    // Anchor completely isolated nodes (e.g. partial nextStepIds where a trailing merge step omitted edges).
+    const isolated = [];
+    for (let i = 0; i < n; i++) {
+      if (incoming[i].size === 0 && outgoing[i].size === 0) isolated.push(i);
+    }
+    isolated.forEach((x) => {
+      for (let u = 0; u < x; u++) {
+        if ((incoming[u].size > 0 || outgoing[u].size > 0) && outgoing[u].size === 0 && !parallelPeers[u].has(x)) {
+          tryAddEdge(u, x);
+        }
+      }
+      for (let v = x + 1; v < n; v++) {
+        if ((incoming[v].size > 0 || outgoing[v].size > 0) && incoming[v].size === 0 && !parallelPeers[x].has(v)) {
+          tryAddEdge(x, v);
+        }
+      }
+    });
+  } else {
+    // Derive DAG regions from parallelWith and/or branchGroup metadata.
+    const regions = [];
+    const visited = new Set();
+    for (let i = 0; i < n; i++) {
+      if (visited.has(i)) continue;
+      if (parallelPeers[i].size > 0) {
+        const members = [];
+        const queue = [i];
+        visited.add(i);
+        while (queue.length) {
+          const cur = queue.shift();
+          members.push(cur);
+          parallelPeers[cur].forEach((nb) => {
+            if (!visited.has(nb)) {
+              visited.add(nb);
+              queue.push(nb);
+            }
+          });
+        }
+        members.sort((a, b) => a - b);
+        regions.push({ entries: members, exits: members });
+      } else if (list[i].branchGroup) {
+        const run = [];
+        let j = i;
+        while (j < n && !visited.has(j) && list[j].branchGroup && parallelPeers[j].size === 0) {
+          run.push(j);
+          visited.add(j);
+          j++;
+        }
+        const byGroup = new Map();
+        run.forEach((idx) => {
+          const g = list[idx].branchGroup;
+          if (!byGroup.has(g)) byGroup.set(g, []);
+          byGroup.get(g).push(idx);
+        });
+        if (byGroup.size === 1) {
+          // Single shared branchGroup in this region -> mutually interchangeable parallel peers.
+          run.forEach((a) => run.forEach((b) => { if (a !== b) parallelPeers[a].add(b); }));
+          regions.push({ entries: run, exits: run });
+        } else {
+          // Multiple named branch lanes -> ordered within each lane, parallel across lanes.
+          const entries = [];
+          const exits = [];
+          byGroup.forEach((lane) => {
+            entries.push(lane[0]);
+            exits.push(lane[lane.length - 1]);
+            for (let k = 0; k < lane.length - 1; k++) {
+              tryAddEdge(lane[k], lane[k + 1]);
+            }
+          });
+          regions.push({ entries, exits });
+        }
+      } else {
+        visited.add(i);
+        regions.push({ entries: [i], exits: [i] });
+      }
+    }
+    for (let r = 0; r < regions.length - 1; r++) {
+      regions[r].exits.forEach((u) => {
+        regions[r + 1].entries.forEach((v) => {
+          tryAddEdge(u, v);
+        });
+      });
+    }
+  }
+
+  // Transitive closure (ancestors & descendants)
+  const ancestors = Array.from({ length: n }, () => new Set());
+  const descendants = Array.from({ length: n }, () => new Set());
+  for (let i = 0; i < n; i++) {
+    const stack = [...outgoing[i]];
+    while (stack.length) {
+      const cur = stack.pop();
+      if (!descendants[i].has(cur)) {
+        descendants[i].add(cur);
+        ancestors[cur].add(i);
+        outgoing[cur].forEach((nxt) => stack.push(nxt));
+      }
+    }
+  }
+  const hasIncomparablePeer = Array.from({ length: n }, (_, i) => {
+    for (let j = 0; j < n; j++) {
+      if (j !== i && !ancestors[i].has(j) && !descendants[i].has(j)) return true;
+    }
+    return false;
+  });
+  // Deterministic Kahn topological rank (tie-broken by originalIndex)
+  const inDeg = incoming.map(s => s.size);
+  const avail = [];
+  for (let i = 0; i < n; i++) if (inDeg[i] === 0) avail.push(i);
+  const topoOrder = [];
+  while (avail.length) {
+    avail.sort((a, b) => a - b);
+    const cur = avail.shift();
+    topoOrder.push(cur);
+    outgoing[cur].forEach((nxt) => {
+      inDeg[nxt] -= 1;
+      if (inDeg[nxt] === 0) avail.push(nxt);
+    });
+  }
+  for (let i = 0; i < n; i++) if (!topoOrder.includes(i)) topoOrder.push(i);
+  const topoRank = Array.from({ length: n }, () => 0);
+  topoOrder.forEach((origIdx, r) => { topoRank[origIdx] = r; });
+
+  return {
+    structureType: 'branching',
+    n,
+    ancestors,
+    descendants,
+    incomingCount: incoming.map(s => s.size),
+    outgoingIds: outgoing.map(s => [...s].sort((a, b) => a - b).map(idx => list[idx].id)),
+    parallelPeers,
+    hasIncomparablePeer,
+    topoRank,
+    cycleStages: [],
+  };
+};
+const evaluateSequenceOrder = (currentItems, graph) => {
+  const items = Array.isArray(currentItems) ? currentItems : [];
+  const n = items.length;
+  const mode = graph && graph.structureType ? graph.structureType : 'linear';
+  if (n === 0) {
+    return { isCorrect: false, correctCount: 0, stepCorrect: [], bestRotation: 0, expectedStageAtPos: [] };
+  }
+  if (mode === 'linear') {
+    const stepCorrect = items.map((item, idx) => item.originalIndex === idx);
+    const correctCount = stepCorrect.filter(Boolean).length;
+    return { isCorrect: correctCount === n, correctCount, stepCorrect, bestRotation: 0, expectedStageAtPos: [] };
+  }
+  if (mode === 'cycle' && Array.isArray(graph.cycleStages) && graph.cycleStages.length > 0) {
+    const stages = graph.cycleStages;
+    const k = stages.length;
+    let bestCount = -1;
+    let bestRot = 0;
+    let bestStepCorrect = items.map(() => false);
+    let bestExpectedStages = [];
+    for (let rot = 0; rot < k; rot++) {
+      const expectedAtPos = [];
+      for (let s = 0; s < k; s++) {
+        const st = stages[(rot + s) % k];
+        for (let c = 0; c < st.size; c++) expectedAtPos.push(st);
+      }
+      const matched = items.map((item, idx) => Boolean(expectedAtPos[idx] && expectedAtPos[idx].has(item.originalIndex)));
+      const count = matched.filter(Boolean).length;
+      if (count > bestCount) {
+        bestCount = count;
+        bestRot = rot;
+        bestStepCorrect = matched;
+        bestExpectedStages = expectedAtPos;
+      }
+    }
+    return {
+      isCorrect: bestCount === n,
+      correctCount: bestCount,
+      stepCorrect: bestStepCorrect,
+      bestRotation: bestRot,
+      expectedStageAtPos: bestExpectedStages,
+    };
+  }
+  // Branching / parallel DAG: every ancestor must precede the step, every descendant must follow it.
+  const posOf = new Map();
+  items.forEach((item, idx) => posOf.set(item.originalIndex, idx));
+  const stepCorrect = items.map((item, idx) => {
+    const u = item.originalIndex;
+    const anc = graph.ancestors && graph.ancestors[u];
+    const desc = graph.descendants && graph.descendants[u];
+    if (anc) {
+      for (const a of anc) {
+        const p = posOf.get(a);
+        if (p != null && p >= idx) return false;
+      }
+    }
+    if (desc) {
+      for (const d of desc) {
+        const p = posOf.get(d);
+        if (p != null && p <= idx) return false;
+      }
+    }
+    return true;
+  });
+  const correctCount = stepCorrect.filter(Boolean).length;
+  return { isCorrect: correctCount === n, correctCount, stepCorrect, bestRotation: 0, expectedStageAtPos: [] };
+};
+const createSequenceDerangement = (arr, graph) => {
+  const mode = graph && graph.structureType ? graph.structureType : 'linear';
+  if (mode === 'linear') return createTimelineDerangement(arr);
+  const n = arr.length;
+  if (n <= 1) return arr;
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const next = [...arr];
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+    if (next.every((item, idx) => item.originalIndex !== idx) && !evaluateSequenceOrder(next, graph).isCorrect) {
+      return next;
+    }
+  }
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const next = [...arr];
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+    if (!evaluateSequenceOrder(next, graph).isCorrect) return next;
+  }
+  const reversed = [...arr].reverse();
+  if (!evaluateSequenceOrder(reversed, graph).isCorrect) return reversed;
+  for (let i = 0; i < n - 1; i++) {
+    const swapped = [...reversed];
+    [swapped[i], swapped[i + 1]] = [swapped[i + 1], swapped[i]];
+    if (!evaluateSequenceOrder(swapped, graph).isCorrect) return swapped;
+  }
+  const rotated = [...arr];
+  rotated.push(rotated.shift());
+  return rotated;
+};
+const computeSequenceHintMove = (currentItems, graph, evalResult) => {
+  const items = Array.isArray(currentItems) ? currentItems : [];
+  const n = items.length;
+  if (n <= 1) return null;
+  const mode = graph && graph.structureType ? graph.structureType : 'linear';
+  const ev = evalResult || evaluateSequenceOrder(items, graph);
+  if (ev.isCorrect) return null;
+  if (mode === 'linear') {
+    const wrongIdx = items.findIndex((it, i) => it.originalIndex !== i);
+    if (wrongIdx === -1) return null;
+    return { fromIdx: wrongIdx, toIdx: items[wrongIdx].originalIndex };
+  }
+  if (mode === 'cycle' && Array.isArray(ev.expectedStageAtPos) && ev.expectedStageAtPos.length === n) {
+    const wrongIdx = ev.stepCorrect.findIndex(ok => !ok);
+    if (wrongIdx === -1) return null;
+    const orig = items[wrongIdx].originalIndex;
+    let targetIdx = ev.expectedStageAtPos.findIndex((st, slot) => st.has(orig) && !ev.stepCorrect[slot]);
+    if (targetIdx === -1) targetIdx = ev.expectedStageAtPos.findIndex(st => st.has(orig));
+    if (targetIdx === -1 || targetIdx === wrongIdx) return null;
+    return { fromIdx: wrongIdx, toIdx: targetIdx };
+  }
+  // Branching DAG: pick misplaced step with lowest topological rank and place before its leftmost violated descendant (or after its rightmost violated ancestor).
+  const posOf = new Map();
+  items.forEach((it, idx) => posOf.set(it.originalIndex, idx));
+  let pickIdx = -1;
+  let bestRank = Infinity;
+  items.forEach((it, idx) => {
+    if (!ev.stepCorrect[idx]) {
+      const r = Array.isArray(graph.topoRank) ? graph.topoRank[it.originalIndex] : it.originalIndex;
+      if (r < bestRank) {
+        bestRank = r;
+        pickIdx = idx;
+      }
+    }
+  });
+  if (pickIdx === -1) return null;
+  const u = items[pickIdx].originalIndex;
+  let minViolatedDesc = Infinity;
+  if (graph.descendants && graph.descendants[u]) {
+    for (const d of graph.descendants[u]) {
+      const p = posOf.get(d);
+      if (p != null && p < pickIdx && p < minViolatedDesc) minViolatedDesc = p;
+    }
+  }
+  if (minViolatedDesc < Infinity) return { fromIdx: pickIdx, toIdx: minViolatedDesc };
+  let maxViolatedAnc = -1;
+  if (graph.ancestors && graph.ancestors[u]) {
+    for (const a of graph.ancestors[u]) {
+      const p = posOf.get(a);
+      if (p != null && p > pickIdx && p > maxViolatedAnc) maxViolatedAnc = p;
+    }
+  }
+  if (maxViolatedAnc >= 0) return { fromIdx: pickIdx, toIdx: maxViolatedAnc };
+  const fallbackTarget = Math.min(n - 1, Math.max(0, bestRank));
+  return fallbackTarget !== pickIdx ? { fromIdx: pickIdx, toIdx: fallbackTarget } : null;
+};
 // AI-off sweep: "Explain why" needs usable text AI (host capability + student policy).
 const gamesTextAiOff = () => {
   if (typeof window === 'undefined') return true;
@@ -2140,10 +2710,13 @@ const _gamesCheckCrisisText = (rawText) => {
     || /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)
     || /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s);
 };
-const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, onExplainIncorrect, initialImageSize, hideTranslations }) => {
+const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, onExplainIncorrect, initialImageSize, hideTranslations, stepReasons: initialStepReasons, onStepReasonsChange }) => {
   const { t } = useContext(LanguageContext);
+  const tr = (key, fallback) => gameMessage(t, key, fallback);
   const reducedMotion = useReducedMotion();
   const [items, setItems] = useState([]);
+  const [structureType, setStructureType] = useState('linear');
+  const [sequenceGraph, setSequenceGraph] = useState(() => buildSequenceGraph([], 'linear'));
   const [isWon, setIsWon] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const [draggingIdx, setDraggingIdx] = useState(null);
@@ -2165,6 +2738,19 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const [hintHidden, setHintHidden] = useState(false);
   const [answerRevealed, setAnswerRevealed] = useState(false);
   const [confirmReveal, setConfirmReveal] = useState(false);
+  // Optional per-step justification ("Why does this step come here?").
+  // Persisted via stepReasons/onStepReasonsChange and never blocks sequencing or score.
+  const [stepReasons, setStepReasons] = useState(() => normalizeSequenceStepReasons(initialStepReasons));
+  const [openReasonStepId, setOpenReasonStepId] = useState(null);
+  const [reasonCrisisMsg, setReasonCrisisMsg] = useState('');
+  const stepReasonsRef = useRef(stepReasons);
+  stepReasonsRef.current = stepReasons;
+  const initialStepReasonsRef = useRef(initialStepReasons);
+  initialStepReasonsRef.current = initialStepReasons;
+  const onStepReasonsChangeRef = useRef(onStepReasonsChange);
+  onStepReasonsChangeRef.current = onStepReasonsChange;
+  const reasonPanelRef = useRef(null);
+  const pendingTimelineFocusRef = useRef(null);
   // Sticky for this data: a later scored round still reports the earlier reveal.
   const revealedThisSessionRef = useRef(false);
   const itemRefs = useRef([]);
@@ -2174,13 +2760,47 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   const timelineCloseRef = useRef(null);
   useGameDialogFocus(timelineDialogRef, timelineCloseRef, onClose);
   useEffect(() => {
+    const pending = pendingTimelineFocusRef.current;
+    if (!pending) return;
+    pendingTimelineFocusRef.current = null;
+    const dialog = timelineDialogRef.current;
+    const findByAttr = (attr, val) =>
+      Array.from(dialog?.querySelectorAll(`[${attr}]`) || []).find(el => el.getAttribute(attr) === String(val));
+    const target = pending.reasonInputId != null
+      ? findByAttr('data-sequence-reason-input', pending.reasonInputId)
+      : pending.reasonToggleId != null
+        ? findByAttr('data-sequence-reason-toggle', pending.reasonToggleId)
+        : null;
+    (target || timelineCloseRef.current || dialog)?.focus();
+  }, [openReasonStepId, items, isWon]);
+  useEffect(() => {
+    const panel = reasonPanelRef.current;
+    if (!panel || openReasonStepId == null) return undefined;
+    const onPanelKeyDown = (event) => {
+      if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        const closingId = openReasonStepId;
+        setOpenReasonStepId(null);
+        pendingTimelineFocusRef.current = { reasonToggleId: closingId };
+      }
+    };
+    panel.addEventListener('keydown', onPanelKeyDown);
+    return () => panel.removeEventListener('keydown', onPanelKeyDown);
+  }, [openReasonStepId]);
+  useEffect(() => {
     if (!data) return;
     const fallback = t('timeline.progression_label_default') || 'Sequential Order';
-    const { itemsArray, label, labelEn } = normalizeTimelineData(data, fallback);
-    normalizedItemsRef.current = itemsArray;
+    const { itemsArray, label, labelEn, structureType: nextStructure } = normalizeTimelineData(data, fallback);
+    const indexed = indexTimelineItems(itemsArray);
+    const graph = buildSequenceGraph(indexed, nextStructure);
+    normalizedItemsRef.current = indexed;
+    setStructureType(graph.structureType);
+    setSequenceGraph(graph);
     setProgressionLabel(label);
     setProgressionLabelEn(labelEn);
-    setItems(createTimelineDerangement(indexTimelineItems(itemsArray)));
+    setItems(createSequenceDerangement(indexed, graph));
     setIsWon(false);
     setAttempts(0);
     setScore(0);
@@ -2190,10 +2810,42 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     setExplanations({});
     setHintHidden(false);
     setAnswerRevealed(false);
+    setConfirmReveal(false);
+    const seedReasons = normalizeSequenceStepReasons(initialStepReasonsRef.current);
+    stepReasonsRef.current = seedReasons;
+    setStepReasons(seedReasons);
+    setOpenReasonStepId(null);
+    setReasonCrisisMsg('');
     revealedThisSessionRef.current = false;
     setAnnouncement(t('timeline.game.start_announcement'));
     setKeyboardLiftedIdx(null);
   }, [data]);
+  const handleStepReasonChange = (stepId, rawValue) => {
+    const key = String(stepId);
+    const nextText = String(rawValue == null ? '' : rawValue).slice(0, 500);
+    if (_gamesCheckCrisisText(nextText)) {
+      const crisisMsg = tr('timeline.game.crisis_support', 'You matter, and help is available right now. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency. Please reach out to a trusted adult.');
+      setReasonCrisisMsg(crisisMsg);
+      setAnnouncement(crisisMsg);
+      try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Sequence Builder', contentSnippet: nextText.slice(0, 200) }); } catch (_) {}
+    } else if (reasonCrisisMsg) {
+      setReasonCrisisMsg('');
+    }
+    const next = { ...stepReasonsRef.current };
+    if (nextText) next[key] = nextText;
+    else delete next[key];
+    stepReasonsRef.current = next;
+    setStepReasons(next);
+    if (typeof onStepReasonsChangeRef.current === 'function') {
+      onStepReasonsChangeRef.current(normalizeSequenceStepReasons(next));
+    }
+  };
+  const currentEvaluation = useMemo(() => evaluateSequenceOrder(items, sequenceGraph), [items, sequenceGraph]);
+  const stepTitleById = useMemo(() => {
+    const map = new Map();
+    items.forEach((it) => map.set(it.id, it.event));
+    return map;
+  }, [items]);
   useEffect(() => {
     if (keyboardLiftedIdx === null) return;
     const el = itemButtonRefs.current[keyboardLiftedIdx];
@@ -2274,6 +2926,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   };
   const toggleKeyboardLift = (index) => {
       if (isWon) return;
+      setOpenReasonStepId(null);
       if (keyboardLiftedIdx === index) {
           setKeyboardLiftedIdx(null);
           setAnnouncement(t('timeline.game.dropped', { item: items[index].event }));
@@ -2310,17 +2963,22 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   };
   const checkOrder = () => {
     if (!items.length) return;
-    let correctCount = 0;
-    items.forEach((item, i) => {
-        if (item.originalIndex === i) correctCount++;
-    });
-    const isCorrect = correctCount === items.length;
+    const evalResult = evaluateSequenceOrder(items, sequenceGraph);
+    const correctCount = evalResult.correctCount;
+    const isCorrect = evalResult.isCorrect;
     const hintPenalty = hintsUsed * 15;
     // Tuned bonus: linear decay 100 → 10 across attempts, no long plateau.
     const attemptBonus = Math.max(10, 100 - (attempts * 12));
     let currentScore = Math.max(0, (correctCount * 20) - hintPenalty);
     setLastCorrectCount(correctCount);
+    const cleanedStepReasons = {};
+    items.forEach((it) => {
+      const note = String(stepReasonsRef.current[String(it.id)] || '').trim();
+      if (note) cleanedStepReasons[String(it.id)] = note;
+    });
+    const hasStepReasons = Object.keys(cleanedStepReasons).length > 0;
     if (isCorrect) {
+        setOpenReasonStepId(null);
         setIsWon(true);
         const totalPoints = Math.max(0, currentScore + attemptBonus);
         setScore(totalPoints);
@@ -2335,7 +2993,9 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
             attempts: attempts + 1,
             hintsUsed,
             answerRevealed: revealedThisSessionRef.current,
-            bestScore: Math.max(bestScore, totalPoints)
+            bestScore: Math.max(bestScore, totalPoints),
+            ...(structureType !== 'linear' ? { structureType } : {}),
+            ...(hasStepReasons ? { stepReasons: cleanedStepReasons } : {}),
           });
         }
         if (playSound) playSound('correct');
@@ -2371,13 +3031,11 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   };
   const useHint = () => {
       if (isWon) return;
-      // Find the first item that is NOT in its correct position; move it to where it belongs.
-      const wrongIdx = items.findIndex((it, i) => it.originalIndex !== i);
-      if (wrongIdx === -1) return;
-      const target = items[wrongIdx].originalIndex;
+      const move = computeSequenceHintMove(items, sequenceGraph, currentEvaluation);
+      if (!move) return;
       const next = [...items];
-      const [moved] = next.splice(wrongIdx, 1);
-      next.splice(target, 0, moved);
+      const [moved] = next.splice(move.fromIdx, 1);
+      next.splice(move.toIdx, 0, moved);
       setItems(next);
       setHintsUsed(prev => prev + 1);
       setAnnouncement(t('timeline.game.hint_used', { item: moved.event }) || `Hint: "${moved.event}" moved to its correct spot.`);
@@ -2385,9 +3043,13 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   };
   const revealAnswer = () => {
       if (isWon) return;
-      // Sort items into their correct order by originalIndex. Reveal = no points.
-      const sorted = [...items].sort((a, b) => a.originalIndex - b.originalIndex);
+      // Sort items into a valid canonical order. Reveal = no points.
+      const rankOf = (it) => (structureType === 'branching' && Array.isArray(sequenceGraph.topoRank)
+        ? sequenceGraph.topoRank[it.originalIndex]
+        : it.originalIndex);
+      const sorted = [...items].sort((a, b) => rankOf(a) - rankOf(b));
       setItems(sorted);
+      setOpenReasonStepId(null);
       setAnswerRevealed(true);
       revealedThisSessionRef.current = true;
       setIsWon(true);
@@ -2397,16 +3059,24 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
   };
   const reset = () => {
      const itemsArray = normalizedItemsRef.current || [];
-     setItems(createTimelineDerangement(indexTimelineItems(itemsArray)));
+     setItems(createSequenceDerangement(itemsArray, sequenceGraph));
      setIsWon(false);
      // A new round can score again, as the reveal banner promises; the reveal
      // itself is still reported with the completion (revealedThisSessionRef).
      setAnswerRevealed(false);
+     setConfirmReveal(false);
      setAttempts(prev => prev + 1);
      setScore(0);
      setHintsUsed(0);
      setLastCorrectCount(null);
      setExplanations({});
+     stepReasonsRef.current = {};
+     setStepReasons({});
+     setOpenReasonStepId(null);
+     setReasonCrisisMsg('');
+     if (typeof onStepReasonsChangeRef.current === 'function') {
+       onStepReasonsChangeRef.current({});
+     }
      setAnnouncement(t('timeline.game.reset_announcement'));
      setKeyboardLiftedIdx(null);
      // bestScore intentionally preserved across resets within the same game session.
@@ -2466,6 +3136,16 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                            </div>
                        )}
                        <div className="flex flex-wrap gap-2 justify-center">
+                           {structureType !== 'linear' && (
+                               <div data-sequence-structure={structureType} data-org-status-pill="true" className="bg-indigo-50 text-indigo-800 border border-indigo-300 px-3 py-1 rounded-full text-xs font-bold shadow-sm inline-flex items-center gap-1.5">
+                                   <span aria-hidden="true">{structureType === 'cycle' ? '↻' : '⑂'}</span>
+                                   <span>
+                                       {structureType === 'cycle'
+                                           ? tr('timeline.game.structure_cycle_badge', 'Cycle — any valid starting stage works in order')
+                                           : tr('timeline.game.structure_branching_badge', 'Branching — parallel steps can be ordered either way')}
+                                   </span>
+                               </div>
+                           )}
                            {lastCorrectCount !== null && !isWon && (
                                <div data-org-status-pill="true" className="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-xs font-bold shadow-sm">
                                    {lastCorrectCount} / {items.length} {t('timeline.game.in_correct_position') || 'in correct position'}
@@ -2498,13 +3178,27 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                            const isLeft = idx % 2 === 0;
                            const isDragging = draggingIdx === idx;
                            const isLifted = keyboardLiftedIdx === idx;
+                           const isStepCorrect = currentEvaluation.stepCorrect[idx] === true;
+                           const outgoingIds = Array.isArray(sequenceGraph.outgoingIds?.[item.originalIndex]) ? sequenceGraph.outgoingIds[item.originalIndex] : [];
+                           const incomingCount = Number(sequenceGraph.incomingCount?.[item.originalIndex] || 0);
+                           const isParallelStep = structureType === 'branching' && ((Array.isArray(item.parallelWith) && item.parallelWith.length > 0) || Boolean(sequenceGraph.hasIncomparablePeer?.[item.originalIndex]));
+                           const showBranchMeta = structureType !== 'linear' && Boolean(item.branchGroup || item.branchLabel || isParallelStep || (structureType === 'branching' && (outgoingIds.length > 1 || incomingCount > 1)));
+                           const stepReasonRaw = typeof stepReasons[String(item.id)] === 'string' ? stepReasons[String(item.id)] : '';
+                           const stepReasonTrimmed = stepReasonRaw.trim();
+                           const isReasonOpen = !isWon && openReasonStepId === item.id;
+                           const safeStepDomId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+                           const reasonPanelId = `sequence-reason-panel-${safeStepDomId}`;
+                           const reasonInputId = `sequence-reason-input-${safeStepDomId}`;
+                           const nextTargetTitles = structureType === 'branching'
+                               ? outgoingIds.map(tid => stepTitleById.get(tid)).filter(Boolean)
+                               : [];
                            return (
                            <div
                                key={item.id}
                                ref={el => itemRefs.current[idx] = el}
                                role="listitem"
                                aria-roledescription={_alloW2DT("games.ui.draggable_timeline_item", "draggable timeline item")}
-                               draggable={!isWon}
+                               draggable={!isWon && !isReasonOpen}
                                onDragStart={(e) => handleDragStart(e, idx)}
                                onDragOver={(e) => handleDragOver(e, idx)}
                                onDragEnd={handleDragEnd}
@@ -2513,10 +3207,12 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                onTouchEnd={handleTouchEnd}
                                className={`relative z-10 sm:flex sm:items-center sm:justify-between group rounded-2xl ${reducedMotion ? '' : 'transition-all duration-300'} ${isDragging ? `opacity-20 ${reducedMotion ? '' : 'scale-95'}` : 'opacity-100'} ${isLifted ? `z-50 ring-4 ring-yellow-400 ring-offset-4 shadow-2xl ${reducedMotion ? '' : 'scale-105'}` : ''}`}
                                data-help-key="timeline_draggable_item"
+                               data-sequence-step-id={item.id}
+                               data-sequence-branch-group={item.branchGroup || undefined}
                            >
                                <div className={`hidden sm:block sm:w-1/2 ${!isLeft ? 'order-1' : 'order-2'}`}></div>
-                               <div data-org-dot={isWon && item.originalIndex === idx ? 'won' : 'idle'} style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`absolute left-3 sm:left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-4 border-white shadow-sm z-20 ${reducedMotion ? '' : 'transition-all duration-300'} ${isWon && item.originalIndex === idx ? `bg-green-500 ${reducedMotion ? '' : 'scale-110'}` : 'bg-indigo-300 group-hover:bg-indigo-500'}`}>
-                                   {isWon && item.originalIndex === idx && (
+                               <div data-org-dot={isWon && isStepCorrect ? 'won' : 'idle'} style={isWon && !reducedMotion ? { transitionDelay: `${Math.min(idx * 60, 600)}ms` } : undefined} className={`absolute left-3 sm:left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 w-6 h-6 rounded-full border-4 border-white shadow-sm z-20 ${reducedMotion ? '' : 'transition-all duration-300'} ${isWon && isStepCorrect ? `bg-green-500 ${reducedMotion ? '' : 'scale-110'}` : 'bg-indigo-300 group-hover:bg-indigo-500'}`}>
+                                   {isWon && isStepCorrect && (
                                        <div className={`absolute -right-1 -top-1 text-green-500 opacity-75${reducedMotion ? '' : ' animate-ping motion-reduce:animate-none'}`}><CheckCircle2 size={24} aria-hidden="true"/></div>
                                    )}
                                </div>
@@ -2535,6 +3231,49 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                            {isWon && (item.date || item.date_en) && (
                                                <div data-org-date="true" className={`inline-block px-2 py-0.5 rounded-md text-xs font-black uppercase tracking-wider mb-2 bg-green-100 text-green-800 ${reducedMotion ? '' : 'animate-in motion-reduce:animate-none zoom-in'}`}>
                                                    {item.date}
+                                               </div>
+                                           )}
+                                           {showBranchMeta && (
+                                               <div className={`flex flex-wrap gap-1.5 mb-2 ${isLeft ? 'sm:justify-end' : 'justify-start'}`}>
+                                                   {(item.branchGroup || item.branchLabel) && (
+                                                       <span
+                                                           data-seq-branch-badge={item.branchGroup || item.branchLabel}
+                                                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-300"
+                                                       >
+                                                           <span aria-hidden="true">⑂</span>
+                                                           <span>
+                                                               {item.branchGroup
+                                                                   ? `${tr('timeline.game.branch_label', 'Branch')}: ${item.branchGroup}${item.branchLabel && item.branchLabel !== item.branchGroup ? ` — ${item.branchLabel}` : ''}`
+                                                                   : item.branchLabel}
+                                                           </span>
+                                                       </span>
+                                                   )}
+                                                   {isParallelStep && (
+                                                       <span
+                                                           data-seq-parallel-badge="true"
+                                                           className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-white/90 text-indigo-900 border border-indigo-300"
+                                                       >
+                                                           {tr('timeline.game.parallel_step_badge', 'Parallel (either order)')}
+                                                       </span>
+                                                   )}
+                                                   {structureType === 'branching' && outgoingIds.length > 1 && (
+                                                       <span
+                                                           data-seq-fork-badge="true"
+                                                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-300"
+                                                       >
+                                                           <span aria-hidden="true">⑂</span>
+                                                           <span>{tr('timeline.game.fork_step_badge', 'Splits into {n} paths').replace('{n}', String(outgoingIds.length))}</span>
+                                                       </span>
+                                                   )}
+                                                   {structureType === 'branching' && incomingCount > 1 && (
+                                                       <span
+                                                           data-seq-merge-badge="true"
+                                                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-300"
+                                                       >
+                                                           <span aria-hidden="true">⇥</span>
+                                                           <span>{tr('timeline.game.merge_step_badge', 'Joins {n} paths').replace('{n}', String(incomingCount))}</span>
+                                                       </span>
+                                                   )}
                                                </div>
                                            )}
                                            {item.image && (
@@ -2572,7 +3311,25 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                    {item.event_en}
                                                </div>
                                            )}
-                                           {onExplainIncorrect && !studentAiOff && !isWon && lastCorrectCount !== null && item.originalIndex !== idx && (
+                                           {isWon && structureType === 'branching' && nextTargetTitles.length > 0 && (
+                                               <div
+                                                   data-seq-next-connector="true"
+                                                   className="mt-2 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-900 text-start"
+                                               >
+                                                   <span aria-hidden="true">→ </span>
+                                                   {tr('timeline.game.leads_to_label', 'Leads to')}: {nextTargetTitles.join(' / ')}
+                                               </div>
+                                           )}
+                                           {isWon && structureType === 'cycle' && idx === items.length - 1 && items.length >= 2 && (
+                                               <div
+                                                   data-seq-cycle-connector="true"
+                                                   className="mt-2 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-xs font-semibold text-indigo-900 text-start"
+                                               >
+                                                   <span aria-hidden="true">↻ </span>
+                                                   {tr('timeline.game.cycles_back_to', 'Cycles back to')}: {items[0].event}
+                                               </div>
+                                           )}
+                                           {onExplainIncorrect && !studentAiOff && !isWon && lastCorrectCount !== null && !isStepCorrect && (
                                                <>
                                                    <button
                                                        type="button"
@@ -2595,6 +3352,124 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                    )}
                                                </>
                                            )}
+                                           {!isWon && (
+                                               <div
+                                                   className="mt-2 w-full min-w-0 text-start"
+                                                   onDragStart={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                                                   onTouchStart={(e) => e.stopPropagation()}
+                                                   onMouseDown={(e) => e.stopPropagation()}
+                                               >
+                                                   <button
+                                                       type="button"
+                                                       data-sequence-reason-toggle={item.id}
+                                                       aria-expanded={isReasonOpen}
+                                                       aria-controls={reasonPanelId}
+                                                       aria-label={`${stepReasonTrimmed ? tr('timeline.game.edit_step_reason', 'Edit why this step comes here') : tr('timeline.game.step_reason_prompt', 'Why does this step come here?')} — ${item.event}`}
+                                                       onClick={(e) => {
+                                                           e.stopPropagation();
+                                                           if (isReasonOpen) {
+                                                               setOpenReasonStepId(null);
+                                                           } else {
+                                                               setKeyboardLiftedIdx(null);
+                                                               setOpenReasonStepId(item.id);
+                                                               pendingTimelineFocusRef.current = { reasonInputId: item.id };
+                                                           }
+                                                       }}
+                                                       className="w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white/90 hover:bg-indigo-50 text-xs font-semibold text-indigo-800 text-start flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
+                                                   >
+                                                       <span className="truncate">
+                                                           <span aria-hidden="true">{stepReasonTrimmed ? '✓ ' : '✎ '}</span>
+                                                           {stepReasonTrimmed
+                                                               ? tr('timeline.game.step_reason_saved_toggle', 'Why does this step come here? (Note added)')
+                                                               : tr('timeline.game.step_reason_prompt', 'Why does this step come here?')}
+                                                       </span>
+                                                       {!stepReasonTrimmed && (
+                                                           <span className="text-xs font-normal text-slate-600 shrink-0">
+                                                               {tr('common.optional', 'Optional')}
+                                                           </span>
+                                                       )}
+                                                   </button>
+                                                   {!isReasonOpen && stepReasonTrimmed && (
+                                                       <p
+                                                           data-sequence-reason-summary={item.id}
+                                                           className="mt-1 px-2.5 py-1.5 rounded-lg bg-white/90 border border-indigo-100 text-xs text-slate-800 text-start leading-snug break-words"
+                                                       >
+                                                           <span className="font-bold text-indigo-900">{tr('timeline.game.your_reason_label', 'Your note')}: </span>
+                                                           {stepReasonTrimmed}
+                                                       </p>
+                                                   )}
+                                                   {isReasonOpen && (
+                                                       <div
+                                                           ref={reasonPanelRef}
+                                                           id={reasonPanelId}
+                                                           data-sequence-reason-panel={item.id}
+                                                           className="mt-1.5 p-2.5 rounded-lg border border-indigo-300 bg-white text-start space-y-2"
+                                                       >
+                                                           <label
+                                                               htmlFor={reasonInputId}
+                                                               className="block text-xs font-bold text-indigo-900"
+                                                           >
+                                                               {tr('timeline.game.step_reason_prompt', 'Why does this step come here?')} ({tr('timeline.game.step_position_short', 'Step')} {idx + 1})
+                                                           </label>
+                                                           <textarea
+                                                               id={reasonInputId}
+                                                               data-sequence-reason-input={item.id}
+                                                               rows={2}
+                                                               maxLength={500}
+                                                               value={stepReasonRaw}
+                                                               onChange={(e) => handleStepReasonChange(item.id, e.target.value)}
+                                                               placeholder={tr('timeline.game.step_reason_placeholder', 'Optional: explain what causes this step or why it belongs here...')}
+                                                               className="w-full text-xs border border-slate-300 rounded-md p-2 text-slate-800 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                                           />
+                                                           {reasonCrisisMsg && (
+                                                               <div role="alert" data-seq-reason-crisis="true" className="rounded border border-rose-300 bg-rose-50 p-2 text-xs font-semibold text-rose-900">
+                                                                   {reasonCrisisMsg}
+                                                               </div>
+                                                           )}
+                                                           <div className="flex flex-wrap items-center justify-between gap-2">
+                                                               <span className="text-xs text-slate-600">
+                                                                   {tr('timeline.game.step_reason_optional_hint', 'Optional note — never required to check order')}
+                                                               </span>
+                                                               <div className="flex items-center gap-1.5">
+                                                                   {stepReasonTrimmed && (
+                                                                       <button
+                                                                           type="button"
+                                                                           data-sequence-reason-clear={item.id}
+                                                                           onClick={() => handleStepReasonChange(item.id, '')}
+                                                                           aria-label={`${tr('common.clear', 'Clear')} — ${item.event}`}
+                                                                           className="min-h-11 px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                                                       >
+                                                                           {tr('common.clear', 'Clear')}
+                                                                       </button>
+                                                                   )}
+                                                                   <button
+                                                                       type="button"
+                                                                       data-sequence-reason-done={item.id}
+                                                                       data-org-primary-btn="true"
+                                                                       onClick={() => {
+                                                                           setOpenReasonStepId(null);
+                                                                           pendingTimelineFocusRef.current = { reasonToggleId: item.id };
+                                                                       }}
+                                                                       aria-label={`${tr('common.done', 'Done')} — ${item.event}`}
+                                                                       className="min-h-11 px-3 py-1 rounded bg-indigo-700 hover:bg-indigo-800 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                                                   >
+                                                                       {tr('common.done', 'Done')}
+                                                                   </button>
+                                                               </div>
+                                                           </div>
+                                                       </div>
+                                                   )}
+                                               </div>
+                                           )}
+                                           {isWon && stepReasonTrimmed && (
+                                               <div
+                                                   data-sequence-reason-summary={item.id}
+                                                   className="mt-2 w-full min-w-0 px-2.5 py-1.5 rounded-lg bg-white/90 border border-indigo-200 text-xs text-slate-800 text-start leading-snug break-words"
+                                               >
+                                                   <span className="font-bold text-indigo-900">{tr('timeline.game.your_reason_label', 'Your note')}: </span>
+                                                   {stepReasonTrimmed}
+                                               </div>
+                                           )}
                                        </div>
                                        {!isWon && (
                                            <div className="absolute top-1/2 -translate-y-1/2 right-2 text-black/15 p-1 group-hover:text-black/30">
@@ -2612,6 +3487,18 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                            </div>
                        )})}
                    </div>
+                   {structureType === 'cycle' && items.length >= 2 && (
+                       <div className="mt-6 flex justify-center relative z-10">
+                           <div
+                               data-seq-cycle-loop="true"
+                               data-org-pill="true"
+                               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-indigo-300 bg-white text-indigo-800 text-xs font-bold shadow-sm"
+                           >
+                               <span aria-hidden="true">↻</span>
+                               <span>{tr('timeline.game.cycle_wraps_connector', 'Loops back to Step 1 (Cycle)')}</span>
+                           </div>
+                       </div>
+                   )}
                </div>
            </div>
            {isWon && (
@@ -2619,11 +3506,23 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                <GameReviewScreen
                  score={score}
                  title={t('timeline.game.header')}
-                 items={items.map((item, idx) => ({
-                   label: `${idx + 1}. ${item.event}`,
-                   detail: item.originalIndex === idx ? null : (t('timeline.game.correct_position', { pos: item.originalIndex + 1 }) || `Correct position: ${item.originalIndex + 1}`),
-                   status: item.originalIndex === idx ? 'correct' : 'incorrect'
-                 }))}
+                 items={items.map((item, idx) => {
+                   const ok = currentEvaluation.stepCorrect[idx] === true;
+                   const noteText = String(stepReasons[String(item.id)] || '').trim();
+                   const detail = !ok
+                     ? (t('timeline.game.correct_position', { pos: item.originalIndex + 1 }) || `Correct position: ${item.originalIndex + 1}`)
+                     : item.branchGroup
+                       ? `${tr('timeline.game.branch_label', 'Branch')}: ${item.branchGroup}${item.branchLabel && item.branchLabel !== item.branchGroup ? ` — ${item.branchLabel}` : ''}`
+                       : (structureType === 'cycle' && idx === items.length - 1 && items.length >= 2)
+                         ? `${tr('timeline.game.cycles_back_to', 'Cycles back to')}: ${items[0].event}`
+                         : null;
+                   return {
+                     label: `${idx + 1}. ${item.event}`,
+                     detail,
+                     note: noteText ? `${tr('timeline.game.your_reason_label', 'Your note')}: ${noteText}` : undefined,
+                     status: ok ? 'correct' : 'incorrect',
+                   };
+                 })}
                  onPlayAgain={reset}
                  onClose={onClose}
                  t={t}
@@ -2694,12 +3593,25 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
     </div>
   );
 });
-const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, onScoreUpdate, onGameComplete, onExplainIncorrect, imageScale, onImageScaleChange, allowAddItems = true }) => {
+const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, onScoreUpdate, onGameComplete, onExplainIncorrect, imageScale, onImageScaleChange, allowAddItems = true, placementReasons: initialPlacementReasons, onPlacementReasonsChange }) => {
   // Image scale: defaults to 2.0 if host doesn't pass one. Bounded 0.5–3.0 to
   // match the host's slider range. Used to scale card visuals during play.
   const _imgScale = (typeof imageScale === 'number' && imageScale >= 0.5 && imageScale <= 3.0) ? imageScale : 2.0;
   const _imgPx = Math.round(64 * _imgScale); // base 64px (w-16 h-16)
   const { t } = useContext(LanguageContext);
+  const tr = (key, fallback) => gameMessage(t, key, fallback);
+  const normalizePlacementReasons = (raw) => {
+    const out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach((k) => {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+      if (typeof raw[k] === 'string') {
+        const clipped = raw[k].slice(0, 500);
+        if (clipped.trim()) out[String(k)] = clipped;
+      }
+    });
+    return out;
+  };
   const [items, setItems] = useState([]);
   const [buckets, setBuckets] = useState([]);
   const [isChecked, setIsChecked] = useState(false);
@@ -2717,6 +3629,18 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
   // work that was already right.
   const [lockedIds, setLockedIds] = useState(() => new Set());
   const [explanations, setExplanations] = useState({}); // itemId -> text | 'loading'
+  // Optional per-placed-card placement reasoning ("Why does this fit here?").
+  // Persisted with placement state and never blocks drag/click sorting or score.
+  const [placementReasons, setPlacementReasons] = useState(() => normalizePlacementReasons(initialPlacementReasons));
+  const [openReasonItemId, setOpenReasonItemId] = useState(null);
+  const [reasonCrisisMsg, setReasonCrisisMsg] = useState('');
+  const placementReasonsRef = useRef(placementReasons);
+  placementReasonsRef.current = placementReasons;
+  const initialPlacementReasonsRef = useRef(initialPlacementReasons);
+  initialPlacementReasonsRef.current = initialPlacementReasons;
+  const onPlacementReasonsChangeRef = useRef(onPlacementReasonsChange);
+  onPlacementReasonsChangeRef.current = onPlacementReasonsChange;
+  const reasonPanelRef = useRef(null);
   const [imageFailCount, setImageFailCount] = useState(0);
   const [announcement, setAnnouncement] = useState('');
   // Cards whose categoryId names no category are left out (they made every
@@ -2768,13 +3692,35 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       if (!pending) return;
       pendingConceptFocusRef.current = null;
       const dialog = conceptSortDialogRef.current;
+      const findByAttr = (attr, val) =>
+          Array.from(dialog?.querySelectorAll(`[${attr}]`) || []).find(el => el.getAttribute(attr) === String(val));
       // Placement/retry controls unmount and Check becomes disabled. Restore
       // focus after that DOM update so the next key remains inside this game.
       const target = pending.itemId != null
-          ? Array.from(dialog?.querySelectorAll('[data-concept-sort-item-id]') || []).find(el => el.getAttribute('data-concept-sort-item-id') === String(pending.itemId))
-          : dialog?.querySelector(pending.selector);
+          ? findByAttr('data-concept-sort-item-id', pending.itemId)
+          : pending.reasonInputId != null
+              ? findByAttr('data-concept-sort-reason-input', pending.reasonInputId)
+              : pending.reasonToggleId != null
+                  ? findByAttr('data-concept-sort-reason-toggle', pending.reasonToggleId)
+                  : dialog?.querySelector(pending.selector);
       (target || conceptSortCloseRef.current || dialog)?.focus();
-  }, [items, isChecked, keyboardSelectedItemId]);
+  }, [items, isChecked, keyboardSelectedItemId, openReasonItemId]);
+  useEffect(() => {
+      const panel = reasonPanelRef.current;
+      if (!panel || openReasonItemId == null) return undefined;
+      const onPanelKeyDown = (event) => {
+          if (event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.key === 'Escape') {
+              event.preventDefault();
+              event.stopPropagation();
+              const closingId = openReasonItemId;
+              setOpenReasonItemId(null);
+              pendingConceptFocusRef.current = { reasonToggleId: closingId };
+          }
+      };
+      panel.addEventListener('keydown', onPanelKeyDown);
+      return () => panel.removeEventListener('keydown', onPanelKeyDown);
+  }, [openReasonItemId]);
   const isWon = isChecked && items.length > 0 && items.every(i => i.currentContainer === i.categoryId);
   const pastelColors = [
     'bg-blue-50 border-blue-200 hover:border-blue-300',
@@ -2813,9 +3759,11 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     scoreTrackerRef.current = makeSortScoreTracker();
     sessionMissRef.current = false;
     firstMissesRef.current = null;
+    const seedReasons = normalizePlacementReasons(initialPlacementReasonsRef.current);
     const initItems = rawItems.map((item, i) => ({
         ...item,
         currentContainer: 'deck',
+        placementReason: seedReasons[String(item.id)] || '',
         colorIdx: Math.floor(Math.random() * pastelColors.length)
     }));
     for (let i = initItems.length - 1; i > 0; i--) {
@@ -2833,9 +3781,33 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     setBestScore(0);
     setAttempts(0);
     setExplanations({});
+    setPlacementReasons(seedReasons);
+    setOpenReasonItemId(null);
+    setReasonCrisisMsg('');
     setKeyboardSelectedItemId(null);
     setHasUsedKeyboardCard(false);
   }, [data]);
+  const handlePlacementReasonChange = (itemId, rawValue) => {
+    const key = String(itemId);
+    const nextText = String(rawValue == null ? '' : rawValue).slice(0, 500);
+    if (_gamesCheckCrisisText(nextText)) {
+      const crisisMsg = tr('concept_sort.crisis_support', 'You matter, and help is available right now. Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, or call 911 in an emergency. Please reach out to a trusted adult.');
+      setReasonCrisisMsg(crisisMsg);
+      setAnnouncement(crisisMsg);
+      try { if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Concept Sort', contentSnippet: nextText.slice(0, 200) }); } catch (_) {}
+    } else if (reasonCrisisMsg) {
+      setReasonCrisisMsg('');
+    }
+    setItems(prev => prev.map(it => (String(it.id) === key ? { ...it, placementReason: nextText } : it)));
+    const next = { ...placementReasonsRef.current };
+    if (nextText) next[key] = nextText;
+    else delete next[key];
+    placementReasonsRef.current = next;
+    setPlacementReasons(next);
+    if (typeof onPlacementReasonsChangeRef.current === 'function') {
+      onPlacementReasonsChangeRef.current(normalizePlacementReasons(next));
+    }
+  };
   const handleDragStart = (e, item) => {
     setDraggedItem(item);
     e.dataTransfer.effectAllowed = "move";
@@ -2847,6 +3819,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
   const handleDrop = (e, targetContainerId) => {
     e.preventDefault();
     if (isChecked || !draggedItem || lockedIds.has(draggedItem.id)) return;
+    if (targetContainerId === 'deck' && openReasonItemId === draggedItem.id) setOpenReasonItemId(null);
     setItems(prev => prev.map(item =>
       item.id === draggedItem.id ? { ...item, currentContainer: targetContainerId } : item
     ));
@@ -2873,6 +3846,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
   const handleKeyboardMove = (targetContainerId) => {
       if (!keyboardSelectedItemId) return;
       const movedItem = items.find(it => it.id === keyboardSelectedItemId);
+      if (targetContainerId === 'deck' && openReasonItemId === keyboardSelectedItemId) setOpenReasonItemId(null);
       pendingConceptFocusRef.current = { itemId: keyboardSelectedItemId };
       setItems(prev => prev.map(item =>
         item.id === keyboardSelectedItemId ? { ...item, currentContainer: targetContainerId } : item
@@ -2956,7 +3930,16 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     pendingConceptFocusRef.current = { selector: correctCount === total ? '[role="region"] h3' : '[data-help-key="concept_sort_retry_incorrect"]' };
     setScore(earnedPoints);
     setBestScore(prev => Math.max(prev, earnedPoints));
+    setOpenReasonItemId(null);
     setIsChecked(true);
+    const cleanedPlacementReasons = {};
+    items.forEach(it => {
+      if (it.currentContainer !== 'deck') {
+        const note = String(placementReasons[String(it.id)] || it.placementReason || '').trim();
+        if (note) cleanedPlacementReasons[String(it.id)] = note;
+      }
+    });
+    const hasPlacementReasons = Object.keys(cleanedPlacementReasons).length > 0;
     if (correctCount === total) {
       setAnnouncement(t('concept_sort.announce.checked_perfect') || `All ${total} sorted correctly. Activity complete.`);
     } else {
@@ -3004,6 +3987,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
             attempts: attempts + 1,
             bestScore: Math.max(bestScore, earnedPoints),
             incorrectPlacements: firstMissesRef.current || [],
+            ...(hasPlacementReasons ? { placementReasons: cleanedPlacementReasons } : {}),
           });
         }
     } else {
@@ -3020,6 +4004,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
             attempts: attempts + 1,
             bestScore: Math.max(bestScore, earnedPoints),
             incorrectPlacements,
+            ...(hasPlacementReasons ? { placementReasons: cleanedPlacementReasons } : {}),
           });
         }
     }
@@ -3042,7 +4027,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
       }
   };
   const reset = () => {
-    const resetItems = items.map(i => ({ ...i, currentContainer: 'deck' }));
+    const resetItems = items.map(i => ({ ...i, currentContainer: 'deck', placementReason: '' }));
     for (let i = resetItems.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [resetItems[i], resetItems[j]] = [resetItems[j], resetItems[i]];
@@ -3055,6 +4040,13 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     scoreTrackerRef.current = makeSortScoreTracker();
     setAttempts(prev => prev + 1);
     setExplanations({});
+    placementReasonsRef.current = {};
+    setPlacementReasons({});
+    setOpenReasonItemId(null);
+    setReasonCrisisMsg('');
+    if (typeof onPlacementReasonsChangeRef.current === 'function') {
+      onPlacementReasonsChangeRef.current({});
+    }
     setLockedIds(new Set());
     setAnnouncement(t('concept_sort.announce.reset') || 'Board reset. All items returned to deck.');
   };
@@ -3072,6 +4064,7 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
     setItems(nextItems);
     setLockedIds(correctIds);
     setIsChecked(false);
+    setOpenReasonItemId(null);
     setAttempts(prev => prev + 1);
     setExplanations(prev => { const next = { ...prev }; returned.forEach(i => { delete next[i.id]; }); return next; });
     setKeyboardSelectedItemId(null);
@@ -3111,6 +4104,18 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
         ? `${cardDescription}. ${item.currentContainer === item.categoryId ? gameMessage(t, 'common.correct', 'Correct') : gameMessage(t, 'common.incorrect', 'Incorrect')}. ${gameMessage(t, 'concept_sort.sorted_aria', 'Sorted')}: ${buckets.find(b => b.id === item.currentContainer)?.label || item.currentContainer}.`
         : `${cardDescription}. ${item.currentContainer === 'deck' ? t('concept_sort.unsorted_aria') : t('concept_sort.sorted_aria')}. ${t('concept_sort.move_aria')}`;
     const isInteractiveCard = !isChecked && !locked;
+    const isPlaced = item.currentContainer !== 'deck';
+    const cardReasonRaw = typeof placementReasons[String(item.id)] === 'string'
+      ? placementReasons[String(item.id)]
+      : (typeof item.placementReason === 'string' ? item.placementReason : '');
+    const cardReasonTrimmed = cardReasonRaw.trim();
+    const isReasonOpen = isPlaced && isInteractiveCard && openReasonItemId === item.id;
+    const placedBucketLabel = isPlaced
+      ? (buckets.find(b => b.id === item.currentContainer)?.label || item.currentContainer)
+      : '';
+    const safeItemDomId = String(item.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+    const reasonPanelId = `concept-sort-reason-panel-${safeItemDomId}`;
+    const reasonInputId = `concept-sort-reason-input-${safeItemDomId}`;
     const toggleCardPick = () => {
       if (keyboardSelectedItemId === item.id) { setKeyboardSelectedItemId(null); }
       else { setKeyboardSelectedItemId(item.id); if (playSound) playSound('click'); }
@@ -3182,6 +4187,118 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
             <div className="flex items-center justify-center gap-1.5" style={isLongTextCard ? { flexDirection: 'column' } : undefined}>
                 <p className="text-sm font-bold text-slate-800 text-center leading-snug" style={isLongTextCard ? { textAlign: 'start', overflowWrap: 'anywhere', width: '100%' } : undefined}>{item.content}</p>
                 <SpeakButton text={item.content} size={11} />
+            </div>
+        )}
+        {isPlaced && isInteractiveCard && (
+            <div className="mt-2 w-full min-w-0">
+                <button
+                    type="button"
+                    data-concept-sort-reason-toggle={item.id}
+                    aria-expanded={isReasonOpen}
+                    aria-controls={reasonPanelId}
+                    aria-label={`${cardReasonTrimmed ? tr('concept_sort.edit_placement_reason', 'Edit why this fits here') : tr('concept_sort.placement_reason_prompt', 'Why does this fit here?')} — ${item.content}`}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        if (isReasonOpen) {
+                            setOpenReasonItemId(null);
+                        } else {
+                            setOpenReasonItemId(item.id);
+                            pendingConceptFocusRef.current = { reasonInputId: item.id };
+                        }
+                    }}
+                    className="w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white/90 hover:bg-indigo-50 text-xs font-semibold text-indigo-800 text-start flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
+                >
+                    <span className="truncate">
+                        <span aria-hidden="true">{cardReasonTrimmed ? '✓ ' : '✎ '}</span>
+                        {cardReasonTrimmed
+                            ? tr('concept_sort.placement_reason_saved_toggle', 'Why does this fit here? (Note added)')
+                            : tr('concept_sort.placement_reason_prompt', 'Why does this fit here?')}
+                    </span>
+                    {!cardReasonTrimmed && (
+                        <span className="text-xs font-normal text-slate-600 shrink-0">
+                            {tr('common.optional', 'Optional')}
+                        </span>
+                    )}
+                </button>
+                {!isReasonOpen && cardReasonTrimmed && (
+                    <p
+                        data-concept-sort-reason-summary={item.id}
+                        className="mt-1 px-2.5 py-1.5 rounded-lg bg-white/90 border border-indigo-100 text-xs text-slate-800 text-start leading-snug break-words"
+                    >
+                        <span className="font-bold text-indigo-900">{tr('concept_sort.your_reason_label', 'Your note')}: </span>
+                        {cardReasonTrimmed}
+                    </p>
+                )}
+                {isReasonOpen && (
+                    <div
+                        ref={reasonPanelRef}
+                        id={reasonPanelId}
+                        data-concept-sort-reason-panel={item.id}
+                        className="mt-1.5 p-2.5 rounded-lg border border-indigo-300 bg-white text-start space-y-2"
+                    >
+                        <label
+                            htmlFor={reasonInputId}
+                            className="block text-xs font-bold text-indigo-900"
+                        >
+                            {tr('concept_sort.placement_reason_prompt', 'Why does this fit here?')}
+                            {placedBucketLabel ? ` (${placedBucketLabel})` : ''}
+                        </label>
+                        <textarea
+                            id={reasonInputId}
+                            data-concept-sort-reason-input={item.id}
+                            rows={2}
+                            maxLength={500}
+                            value={cardReasonRaw}
+                            onChange={(e) => handlePlacementReasonChange(item.id, e.target.value)}
+                            placeholder={tr('concept_sort.placement_reason_placeholder', 'Optional: connect a clue from this card to the category rule...')}
+                            className="w-full text-xs border border-slate-300 rounded-md p-2 text-slate-800 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                        />
+                        {reasonCrisisMsg && (
+                            <div role="alert" data-cs-reason-crisis="true" className="rounded border border-rose-300 bg-rose-50 p-2 text-xs font-semibold text-rose-900">
+                                {reasonCrisisMsg}
+                            </div>
+                        )}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs text-slate-600">
+                                {tr('concept_sort.placement_reason_optional_hint', 'Optional note — never required to sort')}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                                {cardReasonTrimmed && (
+                                    <button
+                                        type="button"
+                                        data-concept-sort-reason-clear={item.id}
+                                        onClick={() => handlePlacementReasonChange(item.id, '')}
+                                        aria-label={`${tr('common.clear', 'Clear')} — ${item.content}`}
+                                        className="min-h-11 px-2.5 py-1 rounded border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                    >
+                                        {tr('common.clear', 'Clear')}
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    data-concept-sort-reason-done={item.id}
+                                    onClick={() => {
+                                        setOpenReasonItemId(null);
+                                        pendingConceptFocusRef.current = { reasonToggleId: item.id };
+                                    }}
+                                    aria-label={`${tr('common.done', 'Done')} — ${item.content}`}
+                                    className="min-h-11 px-3 py-1 rounded bg-indigo-700 hover:bg-indigo-800 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                >
+                                    {tr('common.done', 'Done')}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+        )}
+        {isPlaced && !isInteractiveCard && cardReasonTrimmed && (
+            <div
+                data-concept-sort-reason-summary={item.id}
+                className="mt-2 w-full min-w-0 px-2.5 py-1.5 rounded-lg bg-white/90 border border-indigo-200 text-xs text-slate-800 text-start leading-snug break-words"
+            >
+                <span className="font-bold text-indigo-900">{tr('concept_sort.your_reason_label', 'Your note')}: </span>
+                {cardReasonTrimmed}
             </div>
         )}
         {isChecked && item.currentContainer !== 'deck' && item.currentContainer !== item.categoryId && (
@@ -3350,11 +4467,15 @@ const ConceptSortGame = React.memo(({ data, onClose, playSound, onGenerateItem, 
              <GameReviewScreen
                score={score}
                title={t('concept_sort.title')}
-               items={items.map(i => ({
-                 label: i.content,
-                 detail: buckets.find(b => b.id === i.categoryId)?.label || i.categoryId,
-                 status: i.currentContainer === i.categoryId ? 'correct' : 'incorrect'
-               }))}
+               items={items.map(i => {
+                 const noteText = String(placementReasons[String(i.id)] || i.placementReason || '').trim();
+                 return {
+                   label: i.content,
+                   detail: buckets.find(b => b.id === i.categoryId)?.label || i.categoryId,
+                   note: noteText ? `${tr('concept_sort.your_reason_label', 'Your note')}: ${noteText}` : undefined,
+                   status: i.currentContainer === i.categoryId ? 'correct' : 'incorrect'
+                 };
+               })}
                onPlayAgain={reset}
                onClose={onClose}
                t={t}
@@ -9335,4 +10456,14 @@ window.AlloModules.VocabDistractorChecks = {
   vocabBlankArticle,
   vocabBalancedPick,
   selectDetectiveDistractors,
+};
+window.AlloModules.SequenceBuilderUtils = {
+  normalizeSequenceStructureType,
+  normalizeTimelineData,
+  indexTimelineItems,
+  buildSequenceGraph,
+  evaluateSequenceOrder,
+  createSequenceDerangement,
+  computeSequenceHintMove,
+  normalizeSequenceStepReasons,
 };

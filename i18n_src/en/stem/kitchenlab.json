@@ -388,6 +388,13 @@
     "mh_preset_toast": "Golden Toast",
     "mh_preset_sear": "Steak Sear",
     "mh_preset_caramel": "Sugar Caramel",
-    "mh_preset_char": "Charred"
+    "mh_preset_char": "Charred",
+    "audio_muted": "Audio is muted in top bar.",
+    "sr_download_failed": "Could not download text file.",
+    "download_portfolio": "⬇ Download .txt",
+    "listen_report": "🔊 Listen",
+    "sr_report_downloaded": "Cook report downloaded as text.",
+    "download_cook_report": "⬇ Download .txt",
+    "jump_to_lab": "Or jump directly to a hands-on lab"
   }
 }

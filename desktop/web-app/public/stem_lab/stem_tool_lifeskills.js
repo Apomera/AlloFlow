@@ -9819,8 +9819,11 @@ window.StemLab = window.StemLab || {
 
   window.StemLab.registerTool('lifeSkills', { color: 'teal',
     title: 'Life Skills Lab',
+    label: 'Life Skills Lab',
     icon: '\uD83E\uDDF0',
     description: 'Essential knowledge for adulting \u2014 taxes, data literacy, contracts, records, transportation, job readiness, resume building, portfolio proof organization, interview practice, communication, time management, dental care, body care, sleep routines, medication labels, appointments, home safety, digital safety, food confidence, car care, laundry science, home systems, and critical thinking.',
+    desc: 'Essential knowledge for adulting \u2014 taxes, data literacy, contracts, records, transportation, job readiness, resume building, portfolio proof organization, interview practice, communication, time management, dental care, body care, sleep routines, medication labels, appointments, home safety, digital safety, food confidence, car care, laundry science, home systems, and critical thinking.',
+    color: 'cyan',
     category: 'Life Skills',
     gradeRange: 'K-12',
     render: function(ctx) {

@@ -6213,7 +6213,7 @@
     "faq_title": "FAQ ya Utabiri",
     "faq_text": "Tabiri mkanganyiko wa wanafunzi kabla haujatokea. Hutengeneza kiotomatiki FAQ ya utabiri kulingana na ugumu wa maandishi, ikishughulikia mapema dhana potofu za kawaida.\n### Chaguo za Paneli\n• **Idadi ya Maswali**: Chagua jozi 3, 5, 8, au 10 za Maswali na Majibu za kutengeneza.\n• **Maelekezo Maalum**: Ongoza utengenezaji kwa maeneo mahususi (k.m., \"zingatia msamiati\" au \"lenga makosa ya kawaida\").\n### Vipengele Vikuu\n• **Utengenezaji Otomatiki**: Huunda Maswali na Majibu papo hapo kulingana na uchambuzi wa maandishi.\n• **Usaidizi wa Sauti**: Maandishi-kwa-Sauti (TTS) kwa maswali na majibu yote; bofya swali au jibu lolote kulisikia kwa sauti.\n• **Usaidizi wa Lugha Mbili**: Tazama tafsiri ikiwa lugha lengwa imechaguliwa.\n### Kidokezo cha Kitaalamu\nTumia kipengele cha sauti kuunda kituo cha kusikiliza ambapo wanafunzi hukagua uelewa wao — kinafaa sana kwa vituo vya kujifunzia!\n### Uhusiano na UDL\n• **Uwasilishaji**: Huangazia ruwaza na sifa muhimu (Guideline 3) kwa kushughulikia waziwazi dhana potofu za kawaida.",
     "scaffolds_title": "Kuandika Scaffolds",
-    "scaffolds_text": "Mfumo kamili wa usaidizi wa uandishi wenye utoaji alama wa AI na miundo ya sentensi inayoweza kurekebishwa. Bora sana kwa ufundishaji tofautishi wa uandishi.\n### Aina za Misaada\n• **Vianzishi vya Sentensi**: Vidokezo vya orodha kuwasaidia wanafunzi kuanza mawazo yao.\n• **Miundo ya Aya**: Aya za kujaza nafasi wazi kwa hoja zilizopangwa.\n• **Vidokezo vya Majadiliano**: Vianzishi vya mazungumzo kwa majadiliano ya ushirikiano.\n• **Maelekezo Maalum**: Rekebisha miundo kwa kazi mahususi za lugha (k.m., 'kukubaliana/kutokubaliana', 'sababu na athari').\n### Mfumo wa Rubriki na Tathmini\n• **Rubriki Zilizotengenezwa Kiotomatiki**: AI huunda rubriki zinazotegemea vigezo zinazolingana na maudhui yako.\n• **Orodha za Kujitathmini**: Vigezo vya mafanikio kwa wanafunzi vya kujifuatilia wenyewe.\n• **Tathmini ya Umahiri**: Tathmini uelewa wa mwanafunzi kwa utoaji alama uliopangwa wa rubriki.\n• **Tosheleza Jedwali**: Punguza maandishi ya rubriki ili jedwali lote litoshee, au rudi kwenye Kawaida.\n### Kitoa Alama Kiotomatiki cha AI\n• **Mrejesho wa Papo Hapo**: Wasilisha rasimu za wanafunzi kwa tathmini ya haraka ya AI.\n• **Utoaji Alama kwa Vigezo**: Hupa alama kila jibu dhidi ya pointi za vigezo vya rubriki.\n• **Sifa na Ukuaji**: Hutoa pongezi mahususi (\"sifa\") na mapendekezo ya maboresho (\"ukuaji\").\n• **Mrejesho wa TTS**: AlloBot husoma matokeo ya alama kwa sauti kwa ufikivu.\n• **Zawadi za XP**: Wanafunzi hupata XP 100 za Umahiri rasimu inapofikia kiwango cha umahiri, mara moja kwa kila nyenzo.\n### Chaguo za Kuingiza\n• **Kuandika kwa Sauti**: Wanafunzi wanaweza kutamka majibu kwa kutumia kitufe cha maikrofoni kinachoelea.\n• **Hali ya Kuhariri**: Walimu wanaweza kurekebisha vianzishi vya sentensi na vidokezo.\n• **Weka Upya na Jaribu Tena**: Futa kazi ya mwanafunzi kwa majaribio mapya.\n### Kidokezo cha Kitaalamu\nTumia kitufe cha 'Pata mrejesho kuhusu rasimu yangu' kuanza mzunguko wa mrejesho wa AI — wanafunzi wanaweza kuboresha kulingana na mrejesho na kuwasilisha tena!\n### Uhusiano na UDL\n• **Utendaji na Uelezaji**: Imeboreshwa kwa ujenzi na utunzi (Guideline 5), ikitoa viwango vinavyoongezeka vya usaidizi kwa mazoezi na utendaji.",
+    "scaffolds_text": "Mfumo kamili wa kusaidia uandishi wenye ukaguzi wa rubriki kwa AI na miundo ya sentensi inayoweza kurekebishwa. Unafaa sana kwa ufundishaji wa uandishi kulingana na mahitaji tofauti.\n### Aina za Misaada ya Uandishi\n• **Vianzio vya Sentensi**: Vidokezo vya orodha vya kuwasaidia wanafunzi kuanza kuandika mawazo yao.\n• **Miundo ya Aya**: Aya zenye nafasi za kujaza kwa ajili ya hoja zilizopangwa.\n• **Vidokezo vya Majadiliano**: Vianzio vya mazungumzo kwa majadiliano ya ushirikiano.\n• **Maelekezo Maalum**: Rekebisha miundo kulingana na malengo mahususi ya uandishi (k.m. 'kukubali/kukataa', 'sababu na athari').\n### Mfumo wa Rubriki na Tathmini\n• **Rubriki Zilizotengenezwa Kiotomatiki**: AI huunda rubriki zenye vigezo zinazolingana na maudhui yako.\n• **Orodha za Kujitathmini**: Vigezo vya mafanikio kwa wanafunzi ili kujifuatilia wenyewe.\n• **Tathmini ya Umahiri**: Tathmini uelewa wa mwanafunzi kwa upimaji uliopangwa wa rubriki.\n• **Tosheleza Jedwali**: Punguza maandishi ya rubriki ili jedwali zima lionekane, au rudi kwenye hali ya Kawaida.\n### Ukaguzi wa Rubriki kwa AI\n• **Mtazamo wa Haraka wa Awali**: Ona jinsi rasimu ya mwanafunzi inavyolingana na rubriki. AI inaweza kukosea, kwa hivyo soma kazi mwenyewe kabla ya kuamua alama.\n• **Kigezo kwa Kigezo**: Hupendekeza alama na sababu kwa kila kigezo cha rubriki.\n• **Mafanikio na Uboreshaji**: Hutoa pongezi mahususi (\"mafanikio\") na mapendekezo ya kuboresha (\"uboreshaji\").\n• **Maoni kwa Sauti (TTS)**: Allobot husoma matokeo kwa sauti kwa ajili ya ufikivu.\n• **Zawadi za XP**: Wanafunzi hupata 100 Mastery XP rasimu inapopimwa kufikia umahiri, mara moja kwa kila nyenzo.\n### Chaguo za Kuingiza Maandishi\n• **Imla ya Sauti**: Wanafunzi wanaweza kutamka majibu kwa kutumia kitufe cha maikrofoni cha FAB.\n• **Hali ya Kuhariri**: Walimu wanaweza kubadilisha vianzio vya sentensi na vidokezo.\n• **Weka Upya na Jaribu Tena**: Futa kazi ya mwanafunzi kwa jaribio jipya.\n### Kidokezo Muhimu\nTumia kitufe cha 'Pata maoni juu ya rasimu yangu' kuanzisha mzunguko wa maoni ya AI — wanafunzi wanaweza kurekebisha kulingana na maoni na kuwasilisha tena!\n### Uhusiano na UDL\n• **Hatua na Uwasilishaji**: Imeboreshwa kwa ujenzi na utungaji (Mwongozo wa 5), ikitoa viwango vya hatua kwa hatua vya msaada kwa mazoezi na utendaji.",
     "quiz_title": "Gamified jaribio",
     "quiz_text": "Unda tathmini, ionyeshe kwa majadiliano, au chagua Michezo ili kufanya mazoezi kwa nyenzo hiyohiyo.\n### Njia za Mchezo\n• **Jaribio la Moja kwa Moja**: Vipindi vilivyosawazishwa kwa wakati halisi vyenye ufuatiliaji wa alama na misimbo ya kipindi kwa wanafunzi kujiunga.\n• **Pambano la Timu**: Mashindano ya timu yenye makundi yenye rangi na alama za ushirikiano.\n• **Vita vya Bosi**: Darasa dhidi ya bosi wa AI — jibu kwa usahihi ili kupunguza nguvu na kumshinda bosi pamoja!\n• **Changamoto ya Vitendawili**: Tatua vitendawili vya maswali, ikiwemo kuoanisha, kupanga mfuatano, na misimbo ya siri, pamoja na vidokezo na changamoto ya mwisho.\n• **Chumba cha Kutoroka**: Chunguza vitu vilivyounganishwa, kusanya ushahidi na zana, na unganisha ugunduzi ili kufungua mlango wa kutokea. Cheza peke yako au pamoja.\n• **Mchezo wa Ubao**: Chunguza maeneo ya somo na tatua shughuli, peke yako au pamoja.\n• **Mchezo wa Marudio**: Chagua maswali kutoka ubao wa makundi na utoe pointi za timu.\n• **Safari ya Dhana**: Safari ya kuigiza majukumu yenye mapambano na bosi wa mwisho, peke yako au na darasa.\n### Aina za Maswali\n• **Chaguo Nyingi**: Maswali ya kawaida ya kuchagua yenye idadi inayoweza kubadilishwa.\n• **Maswali ya Tafakari**: Majibu huru kwa fikra za kina zaidi.\n• **Jaza Nafasi Wazi**: Kamilisha sentensi kwa maneno makuu yaliyokosekana.\n• **Kuoanisha**: Unganisha dhana zinazohusiana katika Changamoto ya Vitendawili.\n• **Vitendawili vya Misimbo**: Tambua ujumbe uliosimbwa katika Changamoto ya Vitendawili.\n### Vipengele vya Mchezo\n• **Orodha za Vinara**: Mpangilio wa alama kwa wakati halisi wakati wa vipindi vya moja kwa moja.\n• **Rangi za Timu**: Utambulisho wa timu unaopangwa kiotomatiki kwa mashindano ya makundi.\n• **Mfumo wa Vidokezo**: Tumia tokeni za vidokezo kupata dondoo katika Changamoto ya Vitendawili (idadi ni ndogo!).\n• **Ufuatiliaji wa Ukamilishaji**: Fuatilia ukamilishaji wa Changamoto ya Vitendawili na alama za majaribio katika vipindi vyote.\n### Kitoa Alama Kiotomatiki cha AI\n• **Utoaji Alama wa Majibu ya Kuandika**: AI hutathmini Majibu Mafupi ya Kuandika na Eleza Sababu Yako dhidi ya rubriki yako au jibu linalotarajiwa.\n• **Alama za Papo Hapo**: Utoaji alama otomatiki wenye mrejesho uliobinafsishwa kwa kila jibu.\n### Uwasilishaji Tofautishi wa Moja kwa Moja\n• **Marekebisho ya Makundi**: Wape vikundi mahususi vya wanafunzi nyenzo tofauti au matoleo ya lugha katikati ya kipindi.\n• **Utumaji Lengwa**: Tuma jaribio lenye mwongozo kwa wanafunzi wa Ngazi 3 wakati wengine wanafanya kazi na nyenzo za kawaida.\n• **Kubadilisha kwa Wakati Halisi**: Hakuna haja ya kumaliza kipindi — tofautisha papo hapo kutoka kwenye dashibodi ya mwalimu.\n### Vipengele vya Mwalimu\n• **Hali ya Uwasilishaji**: Onyesha ubao mkubwa wa maswali kwa majadiliano ya darasa zima. Chagua jibu ili kulikagua au kuonyesha mwongozo wa majibu; majibu ya uwasilishaji hayawasilishi tathmini za wanafunzi.\n• **Misimbo ya Kipindi**: Tengeneza misimbo ya kujiunga ili wanafunzi waunganishe kutoka kifaa chochote.\n• **Onyesha/Ficha Majibu**: Badilisha mwonekano wa ufunguo wa majibu wakati wa marudio.\n• **Viwango vya DOK**: Oanisha maswali na viwango vya Kina cha Maarifa (DOK).\n### Kidokezo cha Kitaalamu\nChagua Changamoto ya Vitendawili kwa mazoezi ya maswali au Chumba cha Kutoroka kwa uchunguzi unaounganisha vidokezo kutoka kwenye somo.\n### Uhusiano na UDL\n• **Ushirikishaji**: Boresha changamoto (Guideline 8.2) kupitia ugumu unaoongezeka taratibu na mizunguko ya mrejesho wa kimchezo.",
     "brainstorm_title": "Mbunifu wa Shughuli",
@@ -6239,7 +6239,7 @@
     "dashboard_title": "Mwonekano wa mwanafunzi na dashibodi",
     "dashboard_text": "### Mwonekano wa mwanafunzi\nOna kile wanafunzi wanachokiona. Mipangilio ya mwalimu pekee, zana za kutoa alama na vidhibiti vya kipindi hufichwa. Tumia kitufe hichohicho kurudi nyuma.\n### Dashibodi ya Mwalimu\nKagua kazi za wanafunzi: ingiza faili za kazi ambazo wanafunzi huhifadhi, ona muhtasari wa darasa na shughuli na matokeo ya majaribio ya kila mwanafunzi, fuatilia muhtasari wa ufuatiliaji wa maendeleo na alama za usalama, na uhamishe data kama lahajedwali (CSV).\n### Kidokezo cha Kitaalamu\nWaombe wanafunzi wahifadhi faili lao la kazi mwishoni mwa kipindi, kisha uingize faili zote kwa pamoja.",
     "actions_title": "Action baa",
-    "actions_text": "Tumia upau wa juu kubadilisha lugha, kuzindua shughuli za moja kwa moja, kufungua vituo vikuu vya kazi, na kuhamisha masomo yaliyokamilika.\n### Wasilisha na shiriki\n• **Kiunda Hati na Uhamishaji**: Unganisha nyenzo zilizochaguliwa, hakikisha ufikivu na tafsiri, na hakiki kabla ya kupakua au kuchapisha.\n• **Vipindi vya Moja kwa Moja na Viungo vya Kazi ya Nyumbani**: Anzisha msimbo wa kujiunga moja kwa moja kwa majaribio, kura, au vyumba vya kutoroka, au shiriki kiungo cha kazi huru.\n• **Tafsiri**: Tafsiri nyenzo zilizotengenezwa kwa familia na wanafunzi wa lugha nyingi, kisha kagua maana na mtindo.\n### Chunguza jukwaa zima\n• **Zana za Mwalimu**: Ufikivu wa PDF kwa wingi, wasaidizi wa IEP/MTSS na rubriki, mawasiliano ya familia, na zana za uongozi.\n• **Zana za Kujifunzia na STEAM Lab**: Zaidi ya zana mia moja shirikishi za hisabati, sayansi, kusoma na kuandika, SEL, na Maktaba ya Usomaji zilizo tayari kwa mazoezi.",
+    "actions_text": "Tumia upau wa juu kubadilisha lugha, kuanzisha shughuli za moja kwa moja, kufungua vituo vikuu vya kazi, na kuhamisha masomo yaliyokamilika.\n### Wasilisha na shiriki\n• **Kiunda Hati na Uhamishaji**: Unganisha nyenzo ulizochagua, hakiki ufikivu na tafsiri, na angalia onyesho la awali kabla ya kupakua au kuchapisha.\n• **Vipindi vya Moja kwa Moja na Viungo vya Kazi za Nyumbani**: Anzisha msimbo wa kujiunga darasani moja kwa moja kwa chemsha bongo, kura za maoni au vyumba vya kutoroka, au shiriki kiungo cha kazi ya kujitegemea.\n• **Tafsiri**: Tafsiri nyenzo zilizotengenezwa kwa familia na wanafunzi wa lugha nyingi, kisha kagua maana na sauti.\n### Gundua jukwaa zima\n• **Zana za Walimu**: Ufikivu wa PDF kwa makundi, wasaidizi wa IEP/MTSS na rubriki, mawasiliano na familia, na zana za uongozi.\n• **Zana za Kujifunzia na STEAM Lab**: Zaidi ya zana mia moja shirikishi za hisabati, sayansi, kusoma na kuandika, SEL, na Maktaba ya Usomaji zilizo tayari kwa mazoezi ya vitendo.",
     "history_title": "kipindi Historia",
     "history_text": "Historia huhifadhi rasilimali zilizo kwenye eneo lako la kazi la sasa. Fungua kipengee kilichohifadhiwa ili kukikagua au kurudi kwenye matokeo ya awali.\n### Weka nakala rudufu\n• Hifadhi nakala rudufu ya mradi ili uendelee kwenye kifaa kingine au urejeshe kazi yako baadaye. Hali ya Kuongozwa pia huonyesha kama maendeleo yalihifadhiwa kwenye kifaa hiki.\n• Eneo la kazi linaweza kuwa na nyenzo kutoka masomo kadhaa. Kagua rasilimali zilizochaguliwa kabla ya kuhamisha nje au kushiriki.\n### Vifurushi vya masomo yaliyoongozwa\nFungua Document Builder kutoka Hali ya Kuongozwa ili kufanya kazi na rasilimali zilizochaguliwa za somo hilo. Builder ya jumla inaweza kutumia eneo pana zaidi la kazi, kwa hivyo kagua yaliyomo kabla ya kuwasilisha.",
     "spotlight_title": "Mwangaza",
@@ -6279,7 +6279,8 @@
     "student_step_reading_tools": "Fungua kitufe cha **Zana za Kusoma** kwa Rula ya Kusoma, Umakini wa Mstari, Hali ya Umakini isiyo na usumbufu, Kipima Muda cha Masomo, na Imla.",
     "student_step_save_work": "Hifadhi faili yako ya kazi unapomaliza ili uweze kuifungua tena baadaye au kumkabidhi mwalimu wako.",
     "student_step_study_helper": "Omba vidokezo na maswali elekezi bila kutoa jibu wakati wowote unapokwama.",
-    "view_in_guided_tour": "Tazama katika Ziara ya Mwongozo"
+    "view_in_guided_tour": "Tazama katika Ziara ya Mwongozo",
+    "load_error": "Msaada haukuweza kupakiwa. Tafadhali jaribu tena."
   },
   "launch_pad": {
     "subtitle": "Chagua njia yako ya kujifunza.",
@@ -9793,7 +9794,16 @@
     "worksheet_building": "Inaandaa karatasi ya kazi…",
     "worksheet_downloaded": "Imepakua {file}. Ifungue kwenye kivinjari chochote ili kuchapisha.",
     "worksheet_failed": "Karatasi ya kazi ya shughuli haikuweza kuandaliwa. Tafadhali jaribu tena.",
-    "check_results": "Matokeo ya Ukaguzi wa Sauti za Maneno"
+    "check_results": "Matokeo ya Ukaguzi wa Sauti za Maneno",
+    "print_popup_downloaded": "Dirisha ibukizi lilizuiwa — faili ya HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+    "di_script_print_downloaded": "Uchapishaji umezuiwa hapa — faili ya HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+    "probe_csv_failed": "Imeshindwa kupakua faili ya CSV ya uchunguzi katika kivinjari hiki.",
+    "syllable_compound_topup_note": "Neno ambatano lililojumuishwa kwa kuunganisha silabi (washa 'Tumia maneno yangu pekee' katika Mipangilio ili kuruka haya)",
+    "expand_header_controls": "Onyesha vidhibiti vya kichwa, maendeleo na zana za mwalimu",
+    "collapse_header_controls": "Kunja vidhibiti vya kichwa ili kuokoa nafasi ya skrini",
+    "header_controls_show": "Vidhibiti na zana",
+    "header_controls_hide": "Ficha vidhibiti",
+    "adaptive_summary_pill": "Usaidizi otomatiki · {count} ya hivi karibuni"
   },
   "common": {
     "audio_device_voice_no_file": "Sauti ya kifaa husoma kwa sauti, lakini haiwezi kuhifadhiwa kama faili. Ili kupakua sauti, chagua sauti ya wingu au sauti ya ndani katika mipangilio ya msimuliaji.",
@@ -10819,7 +10829,7 @@
     "concept_sort_generated": "Dhana panga imetengenezwa!",
     "quiz_generated": "jaribio imetengenezwa!",
     "lesson_plan_generated": "somo mpango imetengenezwa!",
-    "alignment_generated": "Mpangilio ripoti imetengenezwa!",
+    "alignment_generated": "Ukaguzi wa somo uko tayari!",
     "math_solved": "Tatizo la hisabati limetatuliwa!",
     "resource_pack_generated": "Kifurushi cha nyenzo kimetengenezwa!",
     "adventure_started": "Safari imeanza!",
@@ -11884,7 +11894,12 @@
     "create_adapted_copy_first": "Unda nakala iliyorekebishwa kwanza ili kubadilisha maneno ya nakala asili.",
     "citation_safe_retained": "Marekebisho yalibadilisha nukuu ya chanzo, hivyo toleo asili linalolinda nukuu limehifadhiwa.",
     "project_file_too_large_64mb": "Faili hii ya mradi ni kubwa kuliko kikomo cha usalama cha MB 64.",
-    "original_reading_restored": "Andiko lako la awali limerudi. Toleo lililoandikwa upya sasa ni andiko tofauti."
+    "original_reading_restored": "Andiko lako la awali limerudi. Toleo lililoandikwa upya sasa ni andiko tofauti.",
+    "remediation_copy_unavailable": "Tokeo hili halikuweza kuhifadhiwa katika Kazi za hivi karibuni. Pakua mradi kabla ya kufunga kichupo.",
+    "remediation_recent_cleared": "Matokeo ya hivi karibuni yamefutwa. Akiba za ukaguzi, maendeleo ya mafungu na kurasa, na faili zilizohamishwa ni tofauti.",
+    "remediation_recent_clear_failed": "Baadhi ya matokeo ya hivi karibuni hayakuweza kuondolewa. Kagua ruhusa ya hifadhi kisha ujaribu tena.",
+    "remediation_recent_deleted": "Tokeo hili limeondolewa kwenye Kazi za hivi karibuni.",
+    "remediation_no_recovery_download": "Hali ya «Kichupo hiki pekee» imewashwa. Hakuna faili ya urejeshaji iliyopakuliwa. Acha kichupo wazi ili ujaribu tena."
   },
   "large_file": {
     "modal_title": "Leta Large sauti faili",
@@ -13069,7 +13084,7 @@
     "toggle_theme_full": "Geuza mandhari (mwanga / giza / utofautishaji wa juu)",
     "edit_math_problems": "Hariri matatizo ya hisabati",
     "report_problem": "Ripoti tatizo au tuma maoni kwa Aaron",
-    "curriculum_audit_summary": "Muhtasari wa Ukaguzi wa Somo",
+    "curriculum_audit_summary": "Muhtasari wa ukaguzi wa somo",
     "close_critique_mode": "Funga hali ya uhakiki",
     "regenerate_icon": "Tengeneza upya aikoni",
     "section_label": "Lebo ya sehemu",
@@ -15131,7 +15146,13 @@
     "placeholder_essential_question": "Andika swali kubwa ambalo wanafunzi watachunguza...",
     "placeholder_guided_practice": "Eleza jinsi wanafunzi watakavyofanya mazoezi pamoja kwa usaidizi...",
     "placeholder_hook": "Utaanzishaje somo na kuamsha shauku ya kujifunza?",
-    "placeholder_independent_practice": "Eleza kile wanafunzi watakachounda au kufanya mazoezi peke yao..."
+    "placeholder_independent_practice": "Eleza kile wanafunzi watakachounda au kufanya mazoezi peke yao...",
+    "added_kept_one": "Rasilimali 1 imeongezwa baada ya mpango huu",
+    "added_kept_many": "Rasilimali {count} zimeongezwa baada ya mpango huu",
+    "added_show": "Onyesha",
+    "added_show_label": "Onyesha rasilimali zilizoongezwa baada ya mpango huu",
+    "keep_as_is": "Weka kama ilivyo",
+    "keep_as_is_label": "Weka kama ilivyo: ficha rasilimali zilizoongezwa baada ya mpango huu"
   },
   "memory": {
     "title": "Memory Linganisha",
@@ -16789,7 +16810,30 @@
     "turn_off": "Zima",
     "word_bank_filter_aria": "Chuja hazina ya maneno",
     "word_bank_filter_placeholder": "Chuja maneno...",
-    "word_bank_no_matches": "Hakuna maneno yanayolingana katika hazina ya maneno."
+    "word_bank_no_matches": "Hakuna maneno yanayolingana katika hazina ya maneno.",
+    "word_pics_cancelled": "Utayarishaji wa picha za maneno muhimu umesimamishwa.",
+    "word_pics_loading": "Zana za picha bado zinapakiwa. Tafadhali jaribu tena.",
+    "word_pics_none": "Hakuna maneno muhimu yaliyopatikana ya kutayarisha.",
+    "word_pics_offline_only": "Maneno muhimu {covered} kati ya {total} tayari yana picha za nje ya mtandao. Ongeza ufunguo wa AI ili kutengeneza {remaining} zilizobaki.",
+    "word_pics_ready": "Picha {added} mpya za maneno muhimu zimetayarishwa ({covered} tayari zina picha za nje ya mtandao). Wanafunzi wanaweza kugusa maneno ili kuziona bila AI ya moja kwa moja.",
+    "word_pics_all_covered": "Maneno yote {total} muhimu tayari yana picha za nje ya mtandao au zilizotayarishwa — hakuna picha za AI zinazohitajika.",
+    "word_pics_error": "Imeshindwa kutayarisha picha za maneno muhimu kwa sasa.",
+    "crisis_support": "Wewe ni muhimu, na msaada unapatikana sasa hivi. Tafadhali zungumza na mtu mzima unayemwamini, piga simu au tuma ujumbe kwa 988 (Mstari wa Msaada wa Dharura na Kuzuia Kujiua), tuma HOME kwa 741741 (Crisis Text Line), au piga 911 wakati wa dharura.",
+    "word_help_off": "Imezimwa (hakuna msaada wa maneno)",
+    "loading_offline_picture": "Inapakia picha ya nje ya mtandao…",
+    "no_offline_picture": "Hakuna picha ya nje ya mtandao kwa neno hili.",
+    "word_pics_stop": "Simamisha utayarishaji wa picha za maneno muhimu",
+    "word_pics_tip": "Angalia alama za nje ya mtandao kwanza na tengeneza picha mapema kwa maneno muhimu yasiyo na picha ili wanafunzi wazione bila AI ya moja kwa moja",
+    "pregen_word_pictures": "Tengeneza picha mapema kwa maneno muhimu",
+    "lookup_more_meanings": "Maana zaidi",
+    "lookup_select_to_hear": "Chagua sentensi yoyote ili kuisikiliza.",
+    "lookup_select_to_hear_this": "Sikiliza hii",
+    "compare_original_choice": "Linganisha na",
+    "compare_original_used": "Nakala asili iliyotumika kwa toleo hili",
+    "compare_language_shown": "Lugha inayoonyeshwa",
+    "compare_scroll_matched": "Sogeza maandishi yote mawili pamoja kwenye visanduku vinavyolingana",
+    "compare_more_options": "Chaguo zaidi",
+    "side_by_side_languages": "{first} + {second} bega kwa bega"
   },
   "quiz": {
     "live_student": {
@@ -18049,7 +18093,13 @@
       "your_pick_2": "Chaguo lako",
       "your_response": "Jibu lako",
       "your_response_to_question": "Jibu lako kwa swali",
-      "your_teacher_will_release_feedback_after": "Mwalimu wako atatoa maoni baada ya uwasilishaji."
+      "your_teacher_will_release_feedback_after": "Mwalimu wako atatoa maoni baada ya uwasilishaji.",
+      "hide_translations_from_students": "Ficha tafsiri kwa wanafunzi",
+      "hide_translations_from_students_help": "Wanafunzi hawataweza kuwasha tafsiri, ikijumuisha kwenye maswali ya moja kwa moja, Concept Quest, na nakala za wanafunzi unazochapisha au kupakua. Acha hili limezimwa ikiwa mwanafunzi anategemea tafsiri. Ikiwa tayari umeshiriki tathmini hii, ishiriki tena.",
+      "translations_hidden_from_students": "Tafsiri zimefichwa kwa wanafunzi",
+      "coop_mystery": "Fumbo la ushirikiano",
+      "sprint_or_race": "Mbio za peke yako au shindano la moja kwa moja",
+      "solo_or_class": "Peke yako au darasa zima"
     },
     "a11y_retry": "Jaribu tena kazi. Weka upya majibu yote na uanze kazi upya.",
     "a11y_show_solution": "Onyesha suluhu. Kazi itawekewa alama na suluhu yake sahihi.",
@@ -18789,7 +18839,18 @@
     "undo_remove": "Tendua kuondoa",
     "your_recall": "Kumbukumbu yako",
     "add_first_question": "Ongeza swali lako la kwanza",
-    "empty_edit_hint": "Anza kuunda kadi zako za Maswali na Majibu hapa chini."
+    "empty_edit_hint": "Anza kuunda kadi zako za Maswali na Majibu hapa chini.",
+    "show_supporting_text": "Onyesha maandishi yanayounga mkono",
+    "hide_supporting_text": "Ficha maandishi yanayounga mkono",
+    "show_supporting_tip": "Onyesha vifungu vya chanzo vinavyounga mkono kila jibu lililopanuliwa",
+    "hide_supporting_tip": "Ficha vifungu vya chanzo vinavyounga mkono kwenye majibu yaliyopanuliwa",
+    "supporting_shown_sr": "Maandishi yanayounga mkono yamewashwa kwa majibu yaliyopanuliwa.",
+    "supporting_hidden_sr": "Maandishi yanayounga mkono yamefichwa.",
+    "supporting_verified": "Imelingana na chanzo (Aya {n})",
+    "supporting_suggested": "Kifungu cha chanzo kinacholingana (Aya {n} — hakiki na usomaji)",
+    "supporting_unmatched": "Kumbukumbu ya ushahidi iliyorekodiwa (maneno halisi hayakupatikana kwenye chanzo kilichotolewa)",
+    "supporting_recorded_only": "Rejea ya chanzo iliyorekodiwa (ambatanisha maandishi ya chanzo ili kuhakiki katika muktadha)",
+    "supporting_none": "Hakuna kifungu kinacholingana kilichopatikana kwenye maandishi ya chanzo yaliyotolewa."
   },
   "analysis": {
     "passage_versions_not_needed": "Haihitajiki",
@@ -18959,7 +19020,7 @@
     "type": "Scaffold Aina",
     "generate": "Tengeneza Frames",
     "rubric": "Kigezo cha Kupanga Madaraja",
-    "auto_grader": "AI Otomatiki-Grader",
+    "auto_grader": "Ukaguzi wa Rubriki kwa AI",
     "grade_work": "darasa Kazi",
     "starters": "sentensi Starters",
     "frame": "aya Frame",
@@ -18976,10 +19037,10 @@
     "clear_all": "Clear yote majibu kwa hii shughuli",
     "sentence_placeholder": "Kamilisha sentensi...",
     "rubric_placeholder": "Rubric maudhui...",
-    "grading_complete": "Grading kamilisha!",
-    "grading_failed": "Upangaji madaraja umeshindikana.",
-    "grading_error": "Failed kwa darasa kazi.",
-    "grading_speech": "Grading kamilisha. wewe scored {score}. {glow}",
+    "grading_complete": "Ukaguzi wa rubriki umekamilika!",
+    "grading_failed": "Ukaguzi wa rubriki haukukamilika.",
+    "grading_error": "Ukaguzi wa rubriki haukukamilika.",
+    "grading_speech": "Ukaguzi wa rubriki umekamilika. AI inapendekeza {score}. {glow}",
     "paragraph_frame": "aya Frame",
     "edit_item": "Hariri kipengele",
     "edit_item_translation": "Hariri kipengele tafsiri",
@@ -19039,7 +19100,12 @@
     "mode_switched_paragraph_sr": "Imebadilishwa hadi hali ya Fremu ya Aya.",
     "mode_toggle_aria": "Muundo wa usaidizi",
     "remove_prompt": "Ondoa kidokezo",
-    "removed_prompt_sr": "Kidokezo cha uandishi kimeondolewa."
+    "removed_prompt_sr": "Kidokezo cha uandishi kimeondolewa.",
+    "rubric_check_note": "Mtazamo wa haraka wa awali wa jinsi uandishi huu unavyolingana na rubriki. AI inaweza kukosea, kwa hivyo soma kazi mwenyewe kabla ya kuamua alama.",
+    "hide_translations_from_students_help": "Wanafunzi hawataweza kuwasha tafsiri, ikijumuisha kwenye nakala za wanafunzi unazochapisha au kupakua. Acha hili limezimwa ikiwa mwanafunzi anategemea tafsiri. Ikiwa tayari umeshiriki rasilimali hii, ishiriki tena.",
+    "supported_draft_label": "Maendeleo ya rasimu yenye usaidizi:",
+    "supported_draft_disclaimer": "Maoni yanaakisi rasimu yako iliyoandikwa kwa mifumo na vianzio vya sentensi. Kutimiza vigezo vya rasimu kunaonyesha maendeleo mazuri kwa usaidizi na hakuthibitishi pekee umahiri wa kujitegemea.",
+    "unmet_criteria_note": "Vigezo ambavyo bado viko chini ya lengo (70%+ kwa kila kimoja kinahitajika ili kutimiza vigezo vya rasimu yenye usaidizi):"
   },
   "brainstorm": {
     "title": "Shughuli",
@@ -19300,14 +19366,14 @@
       "all_fixed": "Matatizo yote ya uthibitishaji yamerekebishwa.",
       "partial_fix": "Baadhi ya matatizo yamerekebishwa, {remaining} bado yapo.",
       "fix_failed": "Imeshindwa kurekebisha kiotomatiki. Tafadhali rekebisha kwa mkono.",
-      "verify": "Verify usahihi",
-      "verify_tooltip": "Endesha ukaguzi wa usahihi wa AI kwa kila kipengee",
-      "verifying": "Inathibitisha…",
-      "verified_clean": "Imethibitishwa: vipengee vyote vinaonekana sahihi.",
-      "verified_concerns": "Imethibitishwa: vipengee {count} vimetiwa alama. Angalia beji kwa maelezo.",
-      "verify_failed": "Haikuweza kuendesha ukaguzi wa usahihi. Jaribu tena baadaye.",
+      "verify": "Endesha ukaguzi wa AI",
+      "verify_tooltip": "Endesha ukaguzi wa AI kwa kila kipengee (si uthibitishaji wa ukweli unaotegemea ushahidi)",
+      "verifying": "Inaendesha ukaguzi wa AI…",
+      "verified_clean": "Ukaguzi wa AI haukubaini matatizo yoyote. Huu si uthibitishaji wa ukweli unaotegemea ushahidi.",
+      "verified_concerns": "Ukaguzi wa AI uliweka alama kwenye kipengee/vipengee {count} kwa ajili ya mapitio yako. Linganisha maelezo na vyanzo vyako.",
+      "verify_failed": "Imeshindwa kuendesha ukaguzi wa AI. Jaribu tena baadaye.",
       "flagged": "Imewekwa alama",
-      "verified": "Imethibitishwa",
+      "verified": "Imekaguliwa na AI",
       "dismiss": "Ondoa",
       "factual_concern": "Wasiwasi wa ukweli",
       "position_concern": "Tatizo la nafasi",
@@ -19332,7 +19398,8 @@
       "no_issue": "Ukaguzi wa AI: hakuna tatizo lililotiwa alama",
       "partial": "AI ilikagua vipengele {checked} kati ya {total}; {count} vimetiwa alama. Vipengele vilivyosalia havikukaguliwa.",
       "running": "Inaendesha ukaguzi wa AI",
-      "tooltip": "Omba AI ikague vipengele hivi. Hakuna vyanzo vya nje vinavyokaguliwa."
+      "tooltip": "Omba AI ikague vipengele hivi. Hakuna vyanzo vya nje vinavyokaguliwa.",
+      "failed": "Imeshindwa kuendesha ukaguzi wa AI kwa sasa. Jaribu tena baadaye, au angalia vipengee dhidi ya vyanzo vyako."
     },
     "all_hidden_sr": "Hatua zote zimefichwa.",
     "all_revealed_sr": "Hatua zote zimeonyeshwa.",
@@ -22323,7 +22390,13 @@
     "unable_to_read_image": "Imeshindwa kusoma picha",
     "words_short": "maneno {n}",
     "links_hint": "Bandika URL za hati, moja kwa kila mstari",
-    "sources_hint": "Bandika vyanzo vya msingi ukivitenganisha kwa ---"
+    "sources_hint": "Bandika vyanzo vya msingi ukivitenganisha kwa ---",
+    "reliability_for_question_label": "Inaaminika kwa swali au dai gani?",
+    "reliability_for_question_hint": "Chanzo chenye upendeleo au maoni kinaweza kutokuwa cha kuaminika sana kwa ukweli halisi, lakini bado ni ushahidi wa kuaminika wa kile mwandishi au kundi lake liliamini.",
+    "reliability_for_question_placeholder": "Mf., Cha kuaminika kuonyesha mtazamo wa mwandishi, hakiaminiki sana kwa takwimu sahihi...",
+    "from_lesson_glossary": "Kutoka Faharasa ya Somo",
+    "excerpt_scope_cut_note": "AI ilikagua herufi {kept} za kwanza kati ya {total} za kifungu hiki. Angalia maandishi yaliyoachwa moja kwa moja.",
+    "excerpt_scope_multi_cut_note": "Kifungu kimoja au zaidi kirefu kilifupishwa kwa ukaguzi wa AI. Angalia maandishi yaliyoachwa moja kwa moja."
   },
   "concept_map": {
     "toolbar": {
@@ -24158,11 +24231,11 @@
     "grading": {
       "glow_label": "Uzuri:",
       "grow_label": "Ukuaji:",
-      "grade_another": "darasa Another Jibu",
-      "total_score": "Total alama",
-      "grade_work_btn": "darasa Kazi",
-      "grade_work_loading": "Inakadiria...",
-      "work_placeholder": "Bandika kazi ya mwanafunzi hapa ili kuipa alama kulingana na rubriki iliyo hapo juu...",
+      "grade_another": "Kagua Jibu Jingine",
+      "total_score": "Alama Iliyopendekezwa",
+      "grade_work_btn": "Kagua Kwa Rubriki",
+      "grade_work_loading": "Inakagua...",
+      "work_placeholder": "Bandika kazi ya mwanafunzi hapa ili kuikagua dhidi ya rubriki hapo juu...",
       "student_work_input": "Bandika kazi ya mwanafunzi hapa…"
     },
     "detail": {
@@ -25371,7 +25444,7 @@
     "glossary_image_style": "Huchagua mtindo wa picha za kamusi. Tumia mtindo mmoja unaofaa umri, na kagua usahihi wa kila picha kabla wanafunzi hawajaiona.",
     "glossary_terms_table": "Tazama na manage yote msamiati istilahi, fasili, tafsiri, na picha.",
     "glossary_image_size": "Rekebisha size ya picha displayed katika kamusi.",
-    "glossary_filter_all": "Onyesha yote istilahi katika kamusi.",
+    "glossary_filter_all": "Chagua maneno ya kuonyesha: yote, maneno ya Kitaaluma pekee (yanayotumika katika masomo mengi), au maneno ya Somo pekee (mahususi kwa mada hii). Walimu pekee ndio wanaona menyu hii.",
     "glossary_filter_tier2": "Chuja Glossary kuonyesha maneno ya Tier 2 tu, yaani maneno ya kitaaluma yanayotumika katika masomo mengi.",
     "glossary_filter_tier3": "Chuja Glossary kuonyesha maneno ya Tier 3 tu, yaani istilahi maalum za somo zinazohitaji ufafanuzi wazi.",
     "glossary_search": "Chuja faharasa unapoandika. Maneno hubaki kwenye orodha maandishi yako yanapoonekana kwenye neno, maana yake au tafsiri yoyote; utafutaji haujali herufi kubwa wala lafudhi na hufanya kazi hata kwa sehemu ya neno. Idadi ya matokeo husasishwa chini. Futa kisanduku (au tumia X) kuonyesha maneno yote tena. Michezo inaweza kuwekwa kutumia maneno yaliyochujwa pekee.",
@@ -25383,7 +25456,7 @@
     "tool_quiz": "Hutengeneza seti ya maswali kutoka matini yako. Unaweza kutumia chaguo nyingi, jaza pengo, jibu fupi, panga kwa mpangilio, tafuta jozi isiyo sahihi, na maswali ya kutafakari. Chagua hali: Tiketi ya Kutoka kukagua mwishoni, Ukaguzi wa Awali kabla ya kufundisha, Ukaguzi Endelevu katikati, au Marudio ya Muda Mrefu kuona kilichobaki. AlloFlow husahihisha majibu ya wazi na wewe unaweza kubadilisha alama yoyote. Pia huonyesha vichaguzi visivyo sahihi vilivyo dhaifu mno na hupendekeza kuandika upya. Katika darasa la moja kwa moja unaweza kuona ramani ya joto ya kila swali, daftari la alama kwa kila mwanafunzi, na kutuma maelezo mafupi kwa wote. Unaweza kusafirisha daftari la alama la CSV, faili la QTI kwa Canvas au Moodle, PDF, au ukurasa wa wavuti.",
     "tool_lesson_plan": "Huandika mpango kamili wa somo uliojengwa kwenye UDL. Unapata malengo, viwango, kichocheo cha mwanzo, maelezo ya ufundishaji, mazoezi ya pamoja na ya kujitegemea, njia za kurekebisha kazi kwa wanafunzi tofauti, ukaguzi wa haraka, hitimisho, vifaa na mpangilio wa muda. Hutumia darasa na viwango kutoka Mipangilio ya Jumla. Ongeza chochote kingine, kama urefu wa somo, kwenye kisanduku cha nyongeza maalum. Unaweza kuhariri, kuchapisha au kushiriki kiungo.",
     "tool_fullpack": "Huunda seti nzima ya nyenzo kwa mkupuo mmoja. Kwanza hupanga orodha ya maandishi yako (kwa mfano maandishi yaliyorekebishwa, faharasa, jaribio, mpango wa somo, muhtasari, visaidizi vya uandishi, au mstari wa wakati kama maandishi yanahusu matukio kwa mfuatano), unakagua orodha hiyo, kisha huvitengeneza. Unaweza kuhariri kila kipande baadaye, kisha ufungue kwenye Document Builder, utume nje kama ukurasa wa wavuti shirikishi au karatasi ya kuchapisha, au ushiriki msimbo wa QR wa kazi ya nyumbani. Ni haraka zaidi kuliko kutengeneza kipande kimoja kimoja.",
-    "tool_alignment": "Huendesha Ukaguzi wa Somo wa nyenzo ulizounda dhidi ya viwango lengwa katika Mipangilio ya Jumla. Kwa kila kiwango hupima jinsi maandishi, shughuli na tathmini zako zinavyoendana, hutaja nyenzo zinazoonyesha hilo, huorodhesha mapengo na hutoa Pitisha au Rekebisha pamoja na hatua zinazofuata. Bila viwango vilivyowekwa, bado hukagua somo kwa upana zaidi. Ongeza viwango kwanza kwa ripoti yenye manufaa zaidi.",
+    "tool_alignment": "Hufanya Ukaguzi wa Somo kwa nyenzo ulizotengeneza dhidi ya viwango lengwa katika Mipangilio ya jumla. Kwa kila kiwango, hukadiria jinsi maandishi yako, shughuli na tathmini zinavyolingana, hunukuu nyenzo zinazothibitisha hilo, huorodhesha mapengo na kutoa uamuzi wa Imefaulu au Rekebisha pamoja na hatua zinazofuata. Hata bila viwango vilivyowekwa, bado hukagua somo kwa upana zaidi. Ongeza viwango kwanza kwa ripoti yenye manufaa zaidi.",
     "tool_analysis": "Husoma maandishi yako na kukuambia yaliyomo. Unapata mawazo makuu, maneno muhimu pamoja na maana, kiwango cha kusoma, jinsi maandishi yalivyojengwa, sehemu ambazo zinaweza kuegemea upande mmoja, na mambo yanayostahili kuhakikiwa. Huchukua takribani nusu dakika. Tumia kabla ya kutengeneza kitu kingine chochote, ili ujue unafanya kazi na nini.",
     "tool_glossary": "Hujenga orodha ya maneno yenye picha kutoka kwenye maandishi yako. AlloFlow huchagua maneno ambayo wanafunzi huenda hawayajui. Kila neno hupata maana ya kiwango chao, picha, sauti ya kulisikia, sentensi linamopatikana, na mizizi ya maneno ya hiari. Maana hufuata Lugha yako ya Matokeo; safu za tafsiri hufuata mpangilio wako wa Tafsiri. Maneno hayo kisha hulisha kadi za kujifunzia, mchezo wa kumbukumbu, kutafuta maneno, chemshabongo, Bingo na mengineyo. Tengeneza faharasa kwanza.",
     "tool_wordsounds": "Hufungua Studio ya Sauti za Maneno kwa mazoezi ya sauti na herufi. Tengeneza orodha za maneno kwa familia ya sauti, kwa idadi ya silabi za neno, kwa familia ya maneno kama -at au -an, au andika zako mwenyewe. Wanafunzi wanaweza kuvunja maneno kuwa sauti, kutafuta vina, na kufuatisha herufi. Kila neno hupata picha na sauti. Imejengwa kwa usomaji wa awali, msaada wa kikundi kidogo, na wanaojifunza lugha. Inafuata mawazo ya Orton-Gillingham na Sayansi ya Usomaji.",
@@ -25410,8 +25483,8 @@
     "header_settings_text_spacing": "Rekebisha horizontal space kati letters.",
     "header_settings_text_bionic": "Huwasha au kuzima Usomaji wa Bionic. Hukoleza mwanzo wa kila neno: maneno mafupi ya herufi tatu au chache hukolezwa yote, na maneno marefu hukolezwa nusu yake ya kwanza. Baadhi ya wasomaji huona hili linawasaidia kutopoteza mahali walipofika; wengine huona linawavuruga. Hutumika kwa vifungu vya kusoma vinavyoungwa mkono, si kila skrini. Chaguo lako hukumbukwa kwenye kifaa hiki. Kidokezo: lijaribu kwenye kifungu halisi na ulibakishe tu ikiwa linasaidia.",
     "header_settings_text_reset": "Huweka upya ukubwa wa maandishi, nafasi ya mistari na nafasi ya herufi kurudi kwenye chaguo-msingi. Fonti yako, Usomaji wa Bionic, mandhari ya kusoma na safu ya rangi hubaki kama zilivyo.",
-    "header_settings_voice": "Hufungua mipangilio ya sauti na sikizi. Chagua injini ya kuingiza kwa sauti ili kuzungumza na AlloFlow, na sauti ya kusoma: sauti ya wingu ya Gemini, sauti ya kifaa ya Kokoro, au sauti za kifaa chako mwenyewe, kulingana na mahali AlloFlow inapoendeshwa. Weka kasi na sauti, kisha tumia Jaribu sauti kuisikia. Chaguo mbadala husoma sentensi zilizoshindwa kwa sauti ya mfumo. Mipangilio hii inatumika kwa usomaji wa sauti, simulizi, sauti ya kadi za kumbukumbu na msaidizi wa AI.",
-    "header_settings_voice_select": "Chagua sauti inayosoma maandishi kwa sauti. Kulingana na mahali AlloFlow inapoendeshwa, orodha ina sauti za wingu za Gemini (zinahitaji intaneti), sauti ya Kokoro (inapakuliwa mara moja, takriban 88 MB, kisha inasoma bila mtandao) na sauti za kifaa chako mwenyewe.",
+    "header_settings_voice": "Hufungua mipangilio ya sauti na redio. Chagua injini ya kuingiza sauti kwa kuzungumza na AlloFlow, na sauti ya kusoma kwa sauti: sauti ya wingu ya Gemini, Kokoro ya kwenye kifaa (Kiingereza), Piper ya kwenye kifaa (sauti za lugha nyingi nje ya mtandao pamoja na chaguo la hiari la Kiingereza chenye kasi zaidi na ucheleweshaji mdogo), au sauti za kifaa chako mwenyewe, kutegemea mahali AlloFlow inapoendeshwa. Weka kasi na sauti, kisha sikiliza onyesho la awali la sauti. Chaguo mbadala husoma sentensi zilizoshindwa kwa sauti ya mfumo. Mipangilio hii inatumika kwa usomaji kwa sauti, simulizi, sauti ya kadi za kujifunzia, na msaidizi wa AI.",
+    "header_settings_voice_select": "Chagua sauti inayosoma maandishi kwa sauti. Kutegemea mahali AlloFlow inapoendeshwa, orodha ina sauti za wingu za Gemini (zinahitaji intaneti), sauti za Kokoro za kwenye kifaa (Kiingereza; hupakuliwa mara moja, takriban 88 MB, kisha husoma nje ya mtandao), sauti za Piper za kwenye kifaa (hupakuliwa mara moja kwa kila lugha kwa usomaji wa lugha nyingi nje ya mtandao, pamoja na chaguo la hiari la Kiingereza chenye kasi zaidi na ucheleweshaji mdogo) na sauti za kifaa chako mwenyewe.",
     "header_settings_voice_speed": "Rekebisha speaking kasi.",
     "header_settings_voice_volume": "Rekebisha ujazo.",
     "header_settings_anim": "Geuza animations kwa reduce mwendo sensitivity.",
@@ -25616,7 +25689,7 @@
     "simplified_length": "Weka urefu wa maandishi yaliyorekebishwa ukilinganishwa na chanzo. Chaguo: Sawa na Chanzo, Fupisha (50%), Punguza (75%), Panua (125%), Refusha (150%), na Mara Mbili (200%). Matoleo mafupi zaidi huhifadhi mawazo makuu na kuacha maelezo ya ziada; matoleo marefu huongeza ufafanuzi, mifano na usuli. Urefu hufanya kazi pamoja na kiwango cha darasa ulichoweka. Kidokezo: panua wakati wanafunzi wanahitaji usuli zaidi kabla ya maandishi asilia.",
     "simplified_language": "Chagua lugha ambayo AlloFlow inaandika nyenzo ndani yake. Tumia lugha ya programu hufuata lugha ambayo programu imewekwa; unaweza pia kuchagua mojawapo ya lugha zako ulizoongeza, au Programu na lugha zilizoongezwa kutengeneza toleo katika kila moja pale nyenzo inapoiunga mkono. Ongeza lugha kwenye orodha iliyo chini. Ikiwa toleo la lugha ya pili linajumuishwa huwekwa kwenye kisanduku cha Tafsiri. Ripoti za mwalimu, kama ukaguzi wa chanzo, hubaki katika lugha ya programu.",
     "simplified_dok": "Huweka kiwango cha mahitaji ya kufikiri (Kina cha Maarifa cha Webb) kinachoombwa na rasilimali. DOK 1 (Kukumbuka): ukweli na fasili. DOK 2 (Ujuzi/Dhana): ainisha, linganisha, panga. DOK 3 (Fikra za Kimkakati): thibitisha, tathmini, jenga hoja kwa ushahidi. DOK 4 (Fikra Pana): unganisha vyanzo vingi. Mchanganyiko hujenga ngazi inayopanda kutoka kukumbuka hadi fikra za kimkakati. Hutumika zaidi ya majaribio: vipangaji, vidokezo vya madokezo, kazi za kupanga na maswali ya kujifunza hurekebisha hapa mahitaji yake. Huunda kina cha kufikiri; haichomeki maswali ya jaribio kwenye rasilimali zisizo za tathmini.",
-    "simplified_standards": "Hulinganisha rasilimali na viwango mahususi vya elimu (ulinganishaji wa AI au uingizaji wa mkono, hadi 3). Aina nyingi za rasilimali hufuma mkazo wa ujuzi wa viwango katika zinachotengeneza; Ripoti ya Ulinganifu kisha hukagua somo zima dhidi yake.",
+    "simplified_standards": "Linganisha nyenzo zinazotengenezwa na viwango mahususi vya elimu (ulinganisho wa AI au kuingiza kwa mkono, hadi 3). Aina nyingi za nyenzo hujumuisha lengo la ujuzi wa viwango hivyo katika kile zinachotengeneza; kisha Ukaguzi wa Somo hukagua somo lote dhidi ya viwango hivyo.",
     "simplified_interests": "Ongeza mada ambazo wanafunzi wako wanazipenda, kama mpira wa miguu, dinosauri au mchezo wanaoupenda. Andika moja kisha ubonyeze Enter au kitufe cha kuongeza; unaweza kuongeza hadi 5, na kuondoa yoyote kwa alama yake ya x. AI huzitumia katika mifano, ulinganisho na maswali ya maneno huku ikihifadhi maudhui ya somo yaleyale. Kidokezo: mapendeleo moja hadi matatu kawaida huingiliana kwa uhalisia zaidi kuliko matano.",
     "simplified_emojis": "Huongeza emoji za msaada kwenye vipengee na vichwa muhimu vya rasilimali: vichwa vya sehemu za matini ya viwango, istilahi za kamusi, vidokezo vya madokezo, matukio ya ratiba na zaidi (UDL 2.5, msaada wa kuona). Faida: kuskani kwa macho, kushirikisha na nanga za uelewa kwa wasomaji wanaoanza na wanafunzi wa lugha nyingi. Emoji haziguzi kamwe sehemu nyeti kama funguo za majibu, majina ya sauti za wahusika au alama za hisabati.",
     "simplified_citations": "Imewashwa kwa chaguo-msingi. Huhifadhi nukuu na viungo vya chanzo katika maandishi yaliyorekebishwa jinsi vilivyoandikwa haswa; AlloFlow hukagua kuwa hakuna kilichoachwa wala kubadilishwa na kukuonya ikiwa ililazimika kuhifadhi toleo la awali salama kwa nukuu. Orodha ya marejeleo huongezwa na programu, haiandikwi upya na AI. Izime kuondoa viungo na nukuu zote, kwa mfano katika simulizi bunifu. Kidokezo: iache imewashwa kwa maandishi ya ukweli.",
@@ -25762,7 +25835,7 @@
     "role_student": "Mwonekano wa mwanafunzi kwa wanafunzi. Kuuchagua hufungua skrini ya jina la siri: chagua jina la siri la maneno mawili (kamwe si jina lako halisi), kisha Anza, au pakia faili iliyohifadhiwa. Mwonekano wa mwanafunzi huficha zana na mipangilio ya mwalimu, na hauhitaji msimbo wa ufikiaji. Kidokezo: Kamilisha shughuli ili kupata XP huku ukijifunza.",
     "role_parent": "Hali ya familia ya kusaidia ujifunzaji nyumbani. Kuchagua Mzazi hufungua eneo-kazi la uundaji likiwa na zana rafiki kwa familia tayari: Kuweka chanzo, Safari (katika hali ya hadithi), Faharasa na Maandishi Yaliyorekebishwa. Itumie kuunda shughuli za kusoma, msamiati na hadithi pamoja na mtoto wako. Ikiwa msimbo wa mwalimu umewekwa kwenye kifaa hiki, utahitajika kuingia. Kidokezo: Tumia hali ya mzazi kushiriki kikamilifu katika elimu ya mtoto wako nyumbani.",
     "role_independent": "Hali ya mwanafunzi mtu mzima au anayejiongoza mwenyewe. Ufikiaji kamili wa vipengele vyote bila vikwazo. Ufuatiliaji wa maendeleo ni wa kibinafsi na haushirikiwi nje. Inafaa watu wazima, masomo binafsi, na matumizi ya nyumbani bila usimamizi. Haisawazishwi na dashibodi yoyote ya mwalimu; XP na mafanikio ni yako binafsi. Kiwango cha darasa kikiwa bado cha chaguo-msingi, hubadilika kuwa Chuo (unaweza kukibadilisha). Tumia kwa maendeleo ya kitaaluma, kujiongezea maarifa, na ugunduzi huru.",
-    "ui_language_select": "Huweka lugha ya kiolesura cha AlloFlow: vitufe, menyu, lebo, ujumbe na maandishi ya msaada. Orodha inaonyesha Kiingereza pamoja na kila lugha yenye kifurushi kilichochapishwa, kila moja ikiitwa kwa lugha yake; nyingine zimewekwa alama kuwa bado hazijatafsiriwa au zinahitaji mkaguzi mwenyeji. Chagua Maalum... na andika jina kwenye kisanduku cha kando kwa lugha isiyo kwenye orodha. Lugha ya maudhui inaweza kuwekwa kando kwenye zana. Chaguo lako hukumbukwa kwenye kifaa hiki. Baadhi ya istilahi za kiufundi hubaki kwa Kiingereza wakati tafsiri haipo.",
+    "ui_language_select": "Huweka lugha ya kiolesura cha AlloFlow (vitufe, menyu, lebo, ujumbe, maandishi ya usaidizi) na ripoti za uchunguzi za mwalimu (ukaguzi wa vyanzo, ukaguzi wa ufikivu wa PDF, na ukaguzi wa ulinganifu wa viwango). Wakati Lugha ya Toleo katika Mipangilio ya jumla imewekwa kuwa Tumia lugha ya programu, nyenzo mpya za wanafunzi na tafsiri za kiotomatiki za usaidizi pia hufuata chaguo hili; chagua Lugha mahususi ya Toleo katika Mipangilio ya jumla ili kuweka maudhui ya wanafunzi katika lugha tofauti. Orodha inaonyesha Kiingereza pamoja na kila lugha yenye kifurushi kilichochapishwa, kila moja ikitajwa kwa lugha yake yenyewe; baadhi zina alama kuwa bado hazijatafsiriwa au zinahitaji mkaguzi mzawa. Chagua Maalum... kisha andika jina kwenye kisanduku cha pembeni kwa lugha isiyokuwepo kwenye orodha. Chaguo lako hukumbukwa kwenye kifaa hiki. Baadhi ya istilahi za kiufundi hubaki kwa Kiingereza wakati hakuna tafsiri.",
     "ui_lang_regenerate_btn": "Hujenga upya lugha ya sasa ya kiolesura baada ya kuthibitisha. AlloFlow huruka nakala iliyohifadhiwa kwenye kifaa hiki na kupakua tena kifurushi kilichochapishwa kama kipo; la sivyo, AI hutafsiri tungo ambazo bado zinakosekana pamoja na upau wa maendeleo. Tumia wakati sasisho limeongeza maandishi yasiyotafsiriwa au nakala iliyohifadhiwa inaonekana ya zamani. Haibadilishi maudhui yako wala mipangilio mingine. Huonekana tu wakati kiolesura si Kiingereza.",
     "ui_lang_import_btn": "Leta tafsiri faili kwa badiliko kiolesura lugha. Accepts: kiwango JSON muundo na ufunguo-thamani pairs. Tumia kwa: community-contributed tafsiri, school-provided lugha packs, ya kibinafsi edits wewe made, na restoring backed-up tafsiri. Baada leta: yote UI maandishi updates kwa mpya lugha, yoyote missing keys fall rudi kwa English, na leta ni validated kabla applying. Shiriki yako tafsiri na colleagues by exporting na sending faili. Community tafsiri inaweza be incomplete—missing strings kuonekana katika English. mwalimu inaweza unda specialized lugha packs kwa maalum mwanafunzi populations au curriculum needs.",
     "ui_lang_export_btn": "Hifadhi sasa kiolesura tafsiri as JSON faili. Exported faili contains: yote UI strings katika sasa lugha, ufunguo identifiers kwa editing, na kamilisha muundo kwa reimporting. Tumia exported faili kwa: shiriki na nyingine mwalimu kutumia sawa lugha, hariri offline na reimport improved toleo, unda backups ya preferred tafsiri, na contribute kwa community tafsiri efforts. Hariri exported JSON katika yoyote maandishi editor (Notepad inafanya kazi fine—be careful na quotes na commas). Baada editing, reimport kwa apply mabadiliko. yako ya kibinafsi tafsiri persist kuvuka kipindi. Exporting inasaidia preserve tafsiri kazi.",
@@ -26649,7 +26722,7 @@
     "adventure_setting_execution_mode": "Uwekaji Alama wa Hatua Mbili (Inapendekezwa) huendesha Mkaguzi maalum wa Rubriki na Ushahidi wa joto-0 kabla ya kusimulia matokeo ili wanafunzi waweze kurekebisha rasimu dhaifu; Hatua Moja ya Haraka huchanganya uwekaji alama na usimulizi katika mwito mmoja kwa miunganisho ya polepole.",
     "adventure_setting_rigor_mode": "Wasifu wa umakini wa uandishi kwa Jibu Huru. Warsha Inayolingana na Viwango (chaguo-msingi) hutoa kazi za ushahidi zilizofungwa zenye marekebisho ya hiari; Ukaguzi wa Umahiri huhitaji marekebisho moja kwa rasimu dhaifu; Mchezo wa Ubunifu wa Kawaida / Kichunguzi huruhusu majibu wazi ya kibunifu bila vizingiti vya rubriki.",
     "adventure_setting_rubric_preset": "Chagua rubriki ya uchambuzi ya uandishi ya 1–4 inayotumika kutathmini majibu ya wanafunzi: Kiotomatiki (viwango vya uandishi na ushahidi vya CCSS vya kiwango cha darasa), CER, RACE, Hoja na Hoja Kinzani, Memo ya Mbadilishano wa Mifumo, au Rubriki Maalum ya Mwalimu.",
-    "alignment_report_panel": "Ripoti ya Ukaguzi wa Somo inayotathmini uwiano wa somo katika viwango na vipimo vya ubora, ikiwa na alama ya utayari, mchanganuo wa ushahidi, na zana za haraka za urekebishaji.",
+    "alignment_report_panel": "Ripoti ya Ukaguzi wa Somo inayotathmini ulinganifu wa somo na viwango vya elimu na vigezo vya ubora, ikiwa na alama ya utayari, uchanganuzi wa ushahidi, na zana za haraka za uboreshaji.",
     "analysis_complexity": "Kiwango cha darasa cha usomaji kilichokadiriwa, mchanganuo wa usomekaji wa Flesch-Kincaid (maneno, sentensi, silabi), dhana kuu, na msamiati muhimu uliotolewa kwenye maandishi chanzo.",
     "analysis_panel": "Ripoti ya Uchambuzi wa Chanzo kwa waelimishaji. Hukagua usomekaji wa maandishi, dhana kuu, msamiati muhimu, uthibitishaji wa ukweli, na maelezo ya sarufi, na hukuruhusu kuhariri chanzo au kuanzisha nyenzo za ufuatiliaji. Wanafunzi huona tu maandishi ya kusoma pamoja na visaidizi vya usomaji.",
     "analysis_verification": "Muhtasari wa uthibitishaji wa ukweli unaolinganisha madai katika maandishi yako chanzo na marejeleo yaliyokaguliwa. Kagua tofauti zozote zilizoainishwa, chagua zipi za kushughulikia, na hakiki mabadiliko kabla ya kuyatumia.",
@@ -30431,23 +30504,23 @@
     "need_history_reason": "Unda au fungua nyenzo ya somo kwanza ili kuzalisha mawazo ya nyongeza."
   },
   "mastery": {
-    "start_check": "Mastery Angalia",
+    "start_check": "Ukaguzi wa Vigezo vya Rasimu",
     "start_tooltip": "Anza Guided Kuandika Draft",
     "draft_label": "Rasimu #{count}",
     "submit_feedback": "Wasilisha kwa Maoni",
     "analyzing": "Inachambua Rasimu...",
     "criteria_check": "Inakagua dhidi ya vigezo vya rubriki",
     "revision_required": "Revision inahitajika",
-    "revision_desc": "Kagua maoni hapa chini na uboreshe rasimu yako ili ufikie umahiri.",
+    "revision_desc": "Kagua maoni hapa chini na uimarishe rasimu yako yenye msaada ili kukidhi vigezo vya rubriki.",
     "current_progress": "Sasa maendeleo",
     "locked_draft": "Rasimu {count} (Imefungwa)",
     "new_draft": "Draft {count} (mpya)",
     "rewrite_placeholder": "Andika upya rasimu yako hapa ukizingatia maoni...",
     "submit_revision": "Wasilisha Marekebisho",
-    "mastery_achieved": "UMAHIRI!",
+    "mastery_achieved": "Vigezo vya Rasimu Vimefikiwa",
     "excellent_work": "Excellent Kazi!",
-    "mastery_desc": "Umeonyesha umahiri wa vigezo. Alama yako ya mwisho inaonyesha bidii yako na marekebisho uliyofanya.",
-    "final_score": "Final alama",
+    "mastery_desc": "Rasimu yako yenye msaada inakidhi vigezo vya rubriki kwa kazi hii. Maendeleo katika rasimu yenye msaada yanaonyesha kazi imara kwa kutumia mifumo ya mwongozo na pekee hayathibitishi umahiri huru.",
+    "final_score": "Alama ya Rasimu",
     "drafts": "Rasimu",
     "xp_earned": "XP Iliyopatikana",
     "teacher_feedback": "mwalimu Maoni",
@@ -30814,7 +30887,7 @@
     "activities_week": "Shughuli",
     "words_this_week": "maneno Hii Week",
     "words_correct": "maneno Sahihi",
-    "phonemes_touched": "Fonimu Zilizoguswa",
+    "phonemes_touched": "Fonimu Zilizofanyiwa Mazoezi",
     "sessions": "kipindi",
     "label_challenges": "Label changamoto",
     "recent_activity": "Recent Shughuli",
@@ -34676,7 +34749,17 @@
       "the_protected_report_could_not_be": "Ripoti inayolindwa haikuweza kuhifadhiwa. Weka nafasi hii ya kazi wazi na ujaribu tena.",
       "the_protected_workspace_could_not_approve": "Nafasi ya kazi inayolindwa haikuweza kuidhinisha uhamishaji huu.",
       "the_protected_workspace_could_not_load": "Nafasi ya kazi inayolindwa haikuweza kupakia. Rekodi za kitabibu zinabaki zimefungwa."
-    }
+    },
+    "toast_translated_html_downloaded": "Rasimu ya HTML iliyotafsiriwa imepakuliwa.",
+    "toast_could_not_download_translated_draft": "Imeshindwa kupakua rasimu iliyotafsiriwa.",
+    "toast_popup_blocked_downloaded_html": "Dirisha ibukizi lilizuiwa — faili ya HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+    "toast_print_fallback_html_downloaded": "Uchapishaji haukuweza kuanza — faili ya HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+    "safety_disclosure_heading": "Uwezekano wa taarifa ya usalama au dharura umegunduliwa katika maelezo ya kliniki",
+    "safety_disclosure_body": "Kagua mara moja itifaki ya usalama wa shule yako na utoaji taarifa wa lazima. Msaada wa haraka wa dharura: piga simu au tuma ujumbe kwa 988 (Mstari wa Msaada wa Dharura na Kuzuia Kujiua), tuma HOME kwa 741741 (Crisis Text Line), au piga 911 wakati wa dharura.",
+    "aria_print_unreviewed_translated_draft": "Chapisha rasimu iliyotafsiriwa ambayo haijakaguliwa",
+    "print_translated": "Chapisha",
+    "aria_download_unreviewed_translated_html": "Pakua HTML iliyotafsiriwa ambayo haijakaguliwa",
+    "download_html": "HTML"
   },
   "learning_hub": {
     "title": "Kujifunza zana",
@@ -37664,7 +37747,7 @@
     "previous_read_this_page_hint": "Hamia kwenye kipengele kilichotangulia cha ukurasa na ukisome",
     "previous_read_this_page_start": "Tayari uko kwenye kipengele cha kwanza cha kusoma.",
     "read_this_page_no_content": "Hakuna maudhui yanayoweza kusomwa kwenye skrini hii.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " kati ya ",
     "read_this_page_opened": "Msomaji wa ukurasa umefunguliwa. Chagua pa kuanzia.",
     "repeat_last_response": "Rudia jibu la mwisho",
     "repeat_last_response_done": "Jibu la mwisho limerudiwa.",
@@ -38439,7 +38522,8 @@
       "value1_tab_stop": "Kituo cha tabo cha {value1}",
       "word_count_goal_progress": "Maendeleo ya lengo la idadi ya maneno",
       "zoom_in": "Kuza",
-      "zoom_out": "Punguza ukubwa"
+      "zoom_out": "Punguza ukubwa",
+      "dismiss_brand_tip": "Funga kidokezo cha chapa ya shule"
     },
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
     "23_or_chap_2": "23 au sura ya 2",
@@ -39656,7 +39740,25 @@
     "glossary_display_quick": "Hali ya kuonyesha faharasa",
     "preview_interaction_mode": "Hali ya mwingiliano wa hakikisho",
     "test_interactive_mode_title": "Jaribu vipengele shirikishi kama majaribio na sauti",
-    "timeline_display_quick": "Hali ya kuonyesha ratiba ya matukio"
+    "timeline_display_quick": "Hali ya kuonyesha ratiba ya matukio",
+    "vp_adjust_dialog": "Rekebisha lebo za picha",
+    "vp_adjust_instructions": "Buruta lebo au nukta yake ya nanga. Vitufe vya mishale husogeza kipengee kilicholengwa; shikilia Shift kwa hatua kubwa zaidi. Tumia husasisha hati hii na kuhifadhi nafasi kwenye rasilimali.",
+    "vp_adjust_status_anchor": "Nanga ya “{label}”: {x}% mlalo, {y}% wima",
+    "vp_adjust_status_label": "Lebo “{label}”: {x}% mlalo, {y}% wima",
+    "vp_adjust_anchor_aria": "Nukta ya nanga ya “{label}”. Tumia vitufe vya mishale kuisogeza.",
+    "vp_adjust_unnamed": "Lebo",
+    "vp_adjust_label_aria": "Lebo “{label}”. Tumia vitufe vya mishale kuisogeza.",
+    "vp_adjust_load_failed": "Picha imeshindwa kupakia. Funga hii na ujaribu tena.",
+    "vp_adjust_apply": "Tumia",
+    "vp_adjust_add_anchor": "Ongeza nukta ya nanga",
+    "vp_adjust_reset": "Rudisha hali ya awali",
+    "vp_adjust_cancel": "Ghairi",
+    "vp_adjust_anchor_added": "Nukta ya nanga imeongezwa kwa “{label}”. Iburute juu ya sehemu inayoitaja.",
+    "vp_adjust_reset_done": "Lebo zimerudi mahali zilipokuwa wakati dirisha hili lilipofunguliwa.",
+    "vp_adjust_saved": "Nafasi za lebo zimehifadhiwa kwenye rasilimali hii.",
+    "vp_adjust_document_only": "Lebo zimesogezwa kwenye hati hii pekee. Hazikuhifadhiwa kwenye rasilimali.",
+    "vp_adjust_button": "Rekebisha lebo",
+    "vp_adjust_button_title": "Sogeza lebo na nukta za nanga kwenye picha hii"
   },
   "math_fluency": {
     "sr_aloud_title": "Soma gridi kwa sauti",
@@ -42805,7 +42907,9 @@
     "solo_your_order": "Mpangilio wako",
     "undo_boundary": "Kutendua kunapatikana hadi zamu ijayo ya mwanafunzi iliyokamilishwa au mabadiliko ya chumba.",
     "unnamed_learner": "Mwanafunzi",
-    "waiting_submissions": "{done}/{total} wako tayari"
+    "waiting_submissions": "{done}/{total} wako tayari",
+    "encounter_questions_remaining": "Mpinzani huyu analinda maswali {count} zaidi, kwa hivyo pigo limefika kwa sehemu tu.",
+    "shared_turn_note": "Darasa lako linashiriki kila zamu: mapigo, uponyaji na ngao hutegemea uwiano wa majibu sahihi."
   },
   "share_collect": {
     "about_survey_label": "Kuhusu utafiti huu (hiari, huonyeshwa kwa wajibuji)",
@@ -47791,7 +47895,8 @@
     "replace_starter": "Katika Code.gs, chagua msimbo wote wa awali kwa Ctrl+A (Cmd+A kwenye Mac). Bandika hati ya programu uliyonakili na uihifadhi. Badilisha jina la mradi kuwa “AlloFlow Class Mailbox”.",
     "admin_from_properties": "Katika Mipangilio ya mradi → Sifa za hati ya programu, nakili thamani ya admin kwenye sehemu ya tokeni ya msimamizi hapa chini. Iweke siri. Maombi ya umma ya wavuti hayawezi kuunda tokeni.",
     "admin_autofill": "Tokeni ya msimamizi (hujazwa unaponakili hati ya programu au unaweza kubandika tokeni iliyopo)",
-    "update_setup_notice": "Sasisha hadi v{version} ili kurahisisha usanidi wa msimamizi na kurekebisha matatizo ya usalama na faragha. Tokeni zilizopo, faili za Drive na data ya darasa zitahifadhiwa. Tumia URL ileile ya usambazaji."
+    "update_setup_notice": "Sasisha hadi v{version} ili kurahisisha usanidi wa msimamizi na kurekebisha matatizo ya usalama na faragha. Tokeni zilizopo, faili za Drive na data ya darasa zitahifadhiwa. Tumia URL ileile ya usambazaji.",
+    "live_retry": "Sanduku la Barua la Moja kwa Moja halikuweza kupakiwa. Inajaribu tena kiotomatiki."
   },
   "standards_finder": {
     "ambiguous_framework": "Matokeo mengi sahihi. Chagua mfumo unaokusudiwa.",
@@ -50459,7 +50564,14 @@
     "transfer_practice_help": "Unda mfano wako mwenyewe kwa mojawapo ya dhana hizi. Eleza kinachobaki sawa na kinachobadilika. Hili ni jibu la matumizi mapya lisilopewa alama; matokeo ya mchezo hayabadiliki.",
     "transfer_practice_review": "Nimeeleza muunganisho na kuukagua dhidi ya ushahidi wa somo.",
     "transfer_practice_reviewed": "Ukaguzi binafsi umerekodiwa. Mwalimu anaweza kujadili hoja nawe; hakuna alama ya usahihi iliyotolewa.",
-    "transfer_practice_title": "Tumia wazo katika hali mpya"
+    "transfer_practice_title": "Tumia wazo katika hali mpya",
+    "err_invalid_puzzle_activity": "Shughuli ya fumbo si sahihi",
+    "err_invalid_allocate_activity": "Shughuli ya mgawanyo si sahihi",
+    "err_invalid_challenge_activity": "Shughuli ya changamoto si sahihi",
+    "err_missing_location_or_icon": "Mahali au aikoni inakosekana",
+    "err_provide_three_projects_choose_two": "Toa miradi mitatu; wachezaji wanachagua angalau miwili.",
+    "err_return_launch_device_restart": "Rudi kwenye kifaa kilichozindua ubao huu kabla ya kuuanzisha upya.",
+    "err_answer_key_on_launch_device": "Ufunguo wa majibu wa ubao huu wa moja kwa moja umehifadhiwa kwenye kifaa kilichouzindua. Rudi kwenye kifaa hicho au anzisha ubao upya."
   },
   "word_practice": {
     "title": "Wasilisha na Hamisha",
@@ -51010,7 +51122,10 @@
       "workspace": "Nafasi ya kazi ya mwanafunzi ya kutatua matatizo",
       "writing_space": "Nafasi ya kuandikia",
       "download_html": "📄 Pakua nakala ya HTML",
-      "html_downloaded": "Jalada la HTML la Changamoto ya Vitendo limepakuliwa."
+      "html_downloaded": "Jalada la HTML la Changamoto ya Vitendo limepakuliwa.",
+      "html_failed": "Imeshindwa kupakua jalada la HTML la Changamoto ya Matumizi.",
+      "popup_fallback": "Dirisha ibukizi limezuiwa — HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+      "print_failed": "Imeshindwa kufungua mwonekano wa awali wa uchapishaji."
     },
     "family": {
       "decide": {
@@ -51077,7 +51192,9 @@
       "question": "Fikiria kuhusu",
       "request": "Pata mrejesho wa AI unaoanza na uimara",
       "return": "Rudi kwenye mrejesho",
-      "strength": "Uimara"
+      "strength": "Uimara",
+      "originality_title": "Ukaguzi wa uhalisi:",
+      "originality_note": "Sehemu kubwa zililingana neno kwa neno na maandishi ya somo bila alama za nukuu. Weka nukuu fupi ndani ya alama za nukuu na ueleze uhusiano kwa maneno yako mwenyewe."
     },
     "feedback_status": {
       "developing": "Inakua",
@@ -52762,7 +52879,18 @@
     "target_worked": "Imefanyiwa mazoezi au kubinafsishwa",
     "visual_remove_confirm": "Ndiyo, ondoa",
     "visual_remove_confirm_prompt": "Ondoa kielelezo hiki cha kuona?",
-    "pictures_progress": "Picha"
+    "pictures_progress": "Picha",
+    "stop_reading": "Simamisha",
+    "export_popup_fallback": "Dirisha ibukizi limezuiwa — HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+    "export_print_failed": "Imeshindwa kufungua mwonekano wa awali wa uchapishaji.",
+    "feedback_verbatim_notice": "Rasimu yako imenakili ukweli wa somo neno kwa neno badala ya kuugeuza kuwa kidokezo cha kukumbuka. Jaribu ufupisho, mfano linganishi, au maelezo kwa maneno yako mwenyewe.",
+    "export_apply_heading": "Tumia hili",
+    "export_apply_lines": "Jibu la matumizi",
+    "export_coach_hint_label": "Kidokezo cha kocha:",
+    "export_check_apply_heading": "Angalia na Tumia",
+    "export_recall_prompt_label": "Ukaguzi wa kukumbuka:",
+    "export_apply_prompt_label": "Matumizi:",
+    "export_apply_guidance_label": "Mwongozo:"
   },
   "studio_response": {
     "conflict": "Mabadiliko ambayo hayajahifadhiwa yanahitaji ukaguzi",
@@ -55748,7 +55876,8 @@
       "updated_preset": "Mpangilio wa awali umesasishwa \"",
       "value_matches_numeric_key_but_expected": "Thamani inalingana na ufunguo wa nambari, lakini kipimo kinachotarajiwa",
       "value_matches_numeric_key_but_the": "Thamani inalingana na ufunguo wa nambari, lakini kipimo kinachohitajika (",
-      "view": "Tazama"
+      "view": "Tazama",
+      "notes_ai_grading": "Jumuisha maelezo ya masomo yaliyoandikwa katika usahihishaji wa AI (ikiwa imezimwa: unakagua maelezo mwenyewe)"
     }
   },
   "canvas_recovery": {

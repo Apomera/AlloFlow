@@ -1164,6 +1164,11 @@
     "create_adapted_copy_first": "Create an adapted copy to change the wording of an original.",
     "original_reading_restored": "Your original reading is back. The rewritten version is now a separate reading.",
     "citation_safe_retained": "The adjustment changed a source citation, so the original citation-safe version was retained.",
-    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit."
+    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit.",
+    "remediation_copy_unavailable": "This result could not be saved to Recent work. Download a project before closing the tab.",
+    "remediation_recent_cleared": "Recent results cleared. Audit caches, batch and page progress, and exported files are separate.",
+    "remediation_recent_clear_failed": "Some recent results could not be removed. Check storage access and try again.",
+    "remediation_recent_deleted": "Removed this result from Recent work.",
+    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry."
   }
 }

@@ -67,23 +67,96 @@
 .awp .awp-symbol-grid button{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.35rem;font-size:.75rem}
 .awp-symbol-grid img{width:28px;height:28px;object-fit:contain}
 /* In-app and standalone presentation. Keep the card itself available to reading themes and annotations. */
-.awp-player>.awp-head{margin-bottom:.45rem;gap:.5rem 1rem}
-.awp-player>.awp-head h1:not(.allo-anno-scope *){margin:0;display:flex;align-items:center;gap:.8rem;min-width:0;font-size:clamp(1.25rem,2.2vw,1.7rem);line-height:1.22}
+.awp-player>.awp-head{margin-bottom:.55rem;gap:.5rem 1rem}
+.awp-player>.awp-head h1:not(.allo-anno-scope *){margin:0;display:flex;align-items:center;gap:.8rem;min-width:0;font-size:clamp(1.25rem,2.2vw,1.7rem);line-height:1.22;letter-spacing:-.015em}
 .awp-player>.awp-head h1::before{content:"";flex:none;width:.95em;height:.72em;border:2px solid currentColor;border-radius:.17em;box-shadow:-.12em .12em 0 -.045em #a5b4fc;transform:rotate(-7deg);margin-inline-start:.14em}
-.awp-player .awp-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem}
-.awp-meta .awp-appearance-panel{margin:0;font-size:.93rem}
-.awp-meta .awp-appearance-panel>summary{display:flex;align-items:center;gap:.6em}
+.awp-player .awp-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem}
+.awp-meta .awp-appearance-panel{margin:0;font-size:.92rem}
+.awp-meta .awp-appearance-panel>summary{display:inline-flex;align-items:center;gap:.55em;padding:0 .95rem;border:1px solid #cbd5e1;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgb(15 23 42 / 6%);transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease}
+.awp-meta .awp-appearance-panel>summary:hover{border-color:#94a3b8;background:#f8fafc}
 .awp-meta .awp-appearance-panel>summary::-webkit-details-marker{display:none}
-.awp-meta .awp-appearance-panel>summary::before{content:"";width:.46em;height:.46em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-.14em)}
-.awp-meta .awp-appearance-panel[open]{flex:1 0 100%;max-width:100%;padding-bottom:1rem}
-.awp-meta .awp-appearance-panel[open]>summary::before{transform:rotate(225deg)}
-.awp .awp-meta p.awp-progress:not(.allo-anno-scope *){display:flex;align-items:center;flex:1 1 11rem;gap:1rem;margin:0;font-weight:650;font-size:.95rem}
-.awp-progress::after{content:"";flex:1;min-width:2rem;height:.45rem;border-radius:1rem;background:linear-gradient(to right,#4164cc,#0a9384) left center/var(--awp-progress,0%) 100% no-repeat,rgba(126,143,174,.26);transition:background-size .2s}
+.awp-meta .awp-appearance-panel>summary::before{content:"";width:.44em;height:.44em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-.14em);transition:transform .16s ease}
+.awp-meta .awp-appearance-panel[open]{flex:1 0 100%;max-width:100%;margin-top:.5rem;padding:.95rem 1.05rem 1.05rem;border:1px solid #cbd5e1;border-radius:1.1rem;background:#fffffffa;box-shadow:0 14px 32px -18px rgb(20 33 61 / 22%)}
+.awp-meta .awp-appearance-panel[open]>summary{margin-bottom:.75rem;border-color:#294fc3;background:#eef3ff;color:#1e3a8a}
+.awp-meta .awp-appearance-panel[open]>summary::before{transform:rotate(225deg) translateY(-.08em)}
+.awp-theme-swatches{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin-top:.1rem}
+.awp .awp-theme-swatches button:not(.allo-anno-scope *){display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.35rem .8rem;border-radius:999px;border:1.5px solid #cbd5e1;background:#fff;color:#1e293b;font-size:.88rem;font-weight:600;box-shadow:0 1px 2px rgb(15 23 42 / 5%);transition:transform .12s ease,border-color .14s ease,box-shadow .14s ease,background-color .14s ease}
+.awp .awp-theme-swatches button:hover:not(:disabled):not(.allo-anno-scope *){border-color:#64748b;background:#f8fafc;transform:translateY(-1px)}
+.awp .awp-theme-swatches button[aria-pressed=true]:not(.allo-anno-scope *){border-color:#294fc3;background:#eef3ff;color:#172554;box-shadow:0 0 0 2px rgb(41 79 195 / 18%)}
+.awp-swatch-dot{width:1.1rem;height:1.1rem;border-radius:50%;flex:none;border:2px solid #94a3b8;box-shadow:inset 0 0 0 2px transparent}
+.awp-swatch-dot[data-awp-swatch=paper]{background:#fff;border-color:#1e3a8a}
+.awp-swatch-dot[data-awp-swatch=cream]{background:#fff8e8;border-color:#775120}
+.awp-swatch-dot[data-awp-swatch=mist]{background:#edf6f6;border-color:#1e5960}
+.awp-swatch-dot[data-awp-swatch=sage]{background:#eff7f1;border-color:#166534}
+.awp-swatch-dot[data-awp-swatch=midnight]{background:#0f172a;border-color:#60a5fa}
+.awp .awp-meta p.awp-progress:not(.allo-anno-scope *){display:flex;align-items:center;flex:1 1 12rem;gap:.85rem;margin:0;font-weight:700;font-size:.93rem;color:#334155}
+.awp-progress::after{content:"";flex:1;min-width:2.5rem;height:.55rem;border-radius:999px;background:linear-gradient(90deg,#3b5bdb 0%,#0ca678 100%) left center/var(--awp-progress,0%) 100% no-repeat,rgba(148,163,184,.26);box-shadow:inset 0 1px 2px rgb(15 23 42 / 14%);transition:background-size .28s cubic-bezier(.22,1,.36,1)}
 .awp-progress:dir(rtl)::after{background-position:right center}
-.awp-player>.awp-stage{margin:.5rem 0 1.25rem;border-radius:1.35rem;box-shadow:0 4px 0 var(--awp-card-border,#d2dcef),0 10px 20px -10px rgb(26 49 97 / 18%);scrollbar-gutter:stable both-edges}
-.awp-player .awp-stage .awp-card>.awp-definition+.awp-example{border-inline-start:.12em solid var(--awp-card-accent,#4164cc);padding-inline-start:.55em}
-.awp-player .awp-controls{gap:.5rem;align-items:center}
-.awp-player .awp-controls button{display:inline-flex;align-items:center;justify-content:center;gap:.65em;font-weight:600;min-height:3rem;border-radius:.8rem}
+.awp-player>.awp-stage{margin:.75rem 0 1.45rem;max-height:64dvh;padding:clamp(2.5rem,5vw,3.6rem) clamp(1.35rem,4.5vw,3rem) clamp(2rem,4.5vw,3.15rem);border:1.5px solid var(--awp-card-border,#c7d2e4);border-radius:1.65rem;background:linear-gradient(165deg,color-mix(in srgb,#fff 52%,var(--awp-card-background,#fff)) 0%,var(--awp-card-background,#fff) 58%,color-mix(in srgb,var(--awp-card-accent,#1e3a8a) 5%,var(--awp-card-background,#fff)) 100%);box-shadow:inset 0 6px 0 0 var(--awp-card-accent,#294fc3),inset 0 1px 0 0 rgb(255 255 255 / 60%),0 2px 0 var(--awp-card-border,#cfd9ea),0 10px 0 -4px var(--awp-card-background,#fff),0 10px 0 -2.5px var(--awp-card-border,#cfd9ea),0 19px 0 -8px color-mix(in srgb,var(--awp-card-background,#fff) 92%,var(--awp-card-border,#cfd9ea)),0 19px 0 -6.5px color-mix(in srgb,var(--awp-card-border,#cfd9ea) 75%,transparent),0 26px 48px -20px rgb(15 23 42 / 26%);scrollbar-gutter:stable both-edges}
+.awp-player>.awp-stage[data-awp-card-theme=midnight]{background:radial-gradient(circle at 50% 0%,#1e293b 0%,#0f172a 72%);box-shadow:inset 0 6px 0 0 var(--awp-card-accent,#60a5fa),inset 0 1px 0 0 rgb(255 255 255 / 12%),0 2px 0 #334155,0 10px 0 -4px #162033,0 10px 0 -2.5px #334155,0 26px 52px -18px rgb(2 6 23 / 62%)}
+.awp-player>.awp-stage[data-awp-reading-theme=dark],.awp-player>.awp-stage[data-awp-reading-theme=highContrast]{background:var(--awp-card-background,#000)}
+.awp-player>.awp-stage[data-awp-card-badge]:not([data-position^="top"])::before{content:attr(data-awp-card-badge);position:absolute;top:.95rem;inset-inline-start:1.25rem;padding:.2rem .72rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--awp-card-accent,#294fc3) 22%,var(--awp-card-border,#cbd5e1));background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 8%,var(--awp-card-background,#fff));color:var(--awp-card-muted,#475569);font-size:.76rem;font-weight:700;letter-spacing:.03em;line-height:1.3;pointer-events:none}
+.awp-player>.awp-stage[data-awp-scrollable=true]::after{content:"More below ↓";position:absolute;bottom:.8rem;inset-inline-end:1.15rem;padding:.22rem .7rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--awp-card-accent,#294fc3) 30%,var(--awp-card-border,#cbd5e1));background:color-mix(in srgb,var(--awp-card-background,#fff) 92%,var(--awp-card-accent,#294fc3) 8%);color:var(--awp-card-accent,#1e3a8a);font-size:.76rem;font-weight:700;box-shadow:0 4px 12px -4px rgb(15 23 42 / 24%);pointer-events:none}
+.awp-card-preview{border-radius:1.1rem;border-width:1.5px;box-shadow:inset 0 4px 0 0 var(--awp-card-accent,#294fc3),0 8px 20px -14px rgb(15 23 42 / 24%)}
+.awp-card-preview[data-awp-card-theme=midnight]{background:radial-gradient(circle at 50% 0%,#1e293b 0%,#0f172a 72%);box-shadow:inset 0 4px 0 0 var(--awp-card-accent,#60a5fa),0 10px 24px -14px rgb(2 6 23 / 58%)}
+.awp-card-preview[data-awp-reading-theme=dark],.awp-card-preview[data-awp-reading-theme=highContrast]{background:var(--awp-card-background,#000)}
+.awp-card-preview .awp-preview-sound{min-width:1.65em;padding:.18em .55em;border:2px solid color-mix(in srgb,var(--awp-card-accent,#294fc3) 26%,var(--awp-card-border,#bac6d9));border-bottom:3px solid var(--awp-card-accent,#294fc3);border-radius:.4em;background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 6%,var(--awp-card-background,#fff));box-shadow:0 3px 0 var(--awp-card-accent,#294fc3)}
+.awp-card-preview .awp-preview-definition{margin-top:.7rem;padding-top:.6rem;border-top:1.5px solid color-mix(in srgb,var(--awp-card-accent,#294fc3) 20%,var(--awp-card-border,#cbd5e1))}
+.awp-card-preview .awp-preview-example{margin-top:.5rem;background:color-mix(in srgb,var(--awp-card-accent,#4164cc) 8%,transparent);border-inline-start:.24em solid var(--awp-card-accent,#4164cc);padding:.45em .78em;border-radius:.22rem .75rem .75rem .22rem}
+.awp-card-preview .awp-preview-origin{margin-top:.5rem;padding:.38em .72em;border-radius:.65rem;border:1px dashed color-mix(in srgb,var(--awp-card-border,#cbd5e1) 88%,transparent);background:color-mix(in srgb,var(--awp-card-muted,#64748b) 7%,transparent)}
+.awp-card-preview .awp-picture{padding:.35rem;border-radius:.85rem;background:#fff;border:1px solid color-mix(in srgb,var(--awp-card-border,#bac6d9) 75%,transparent);box-shadow:0 8px 20px -12px rgb(15 23 42 / 24%);width:fit-content}
+.awp-card-preview .awp-picture img{border-radius:.55rem}
+.awp-card-preview .awp-picture figcaption{color:#475569}
+.awp-stage .awp-spelling-prompt,.awp-card-preview .awp-spelling-prompt{display:inline-flex;flex-direction:column;align-items:center;gap:.4rem;padding:.95em 1.35em;border:1.5px dashed color-mix(in srgb,var(--awp-card-accent,#294fc3) 48%,var(--awp-card-border,#bac6d9));border-radius:1.1rem;background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 7%,var(--awp-card-background,#fff));color:var(--awp-card-heading,#14213d);font-weight:650;box-shadow:0 10px 24px -18px rgb(15 23 42 / 22%);animation:awpCardEnter .2s cubic-bezier(.22,1,.36,1)}
+.awp-stage .awp-meaning-prompt,.awp-card-preview .awp-meaning-prompt{display:inline-block;margin:0 auto .55rem!important;padding:.32em .95em;border-radius:999px;border:1px solid color-mix(in srgb,var(--awp-card-accent,#294fc3) 28%,var(--awp-card-border,#cbd5e1));background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 8%,var(--awp-card-background,#fff));color:var(--awp-card-heading,#14213d);font-weight:650;letter-spacing:.01em}
+.awp-stage[data-awp-reading-theme=highContrast] .awp-spelling-prompt,.awp-card-preview[data-awp-reading-theme=highContrast] .awp-spelling-prompt,.awp-stage[data-awp-reading-theme=highContrast] .awp-meaning-prompt,.awp-card-preview[data-awp-reading-theme=highContrast] .awp-meaning-prompt{background:#000;border-color:#ff0;color:#ff0;box-shadow:none}
+.awp-player .awp-word{text-wrap:balance;letter-spacing:var(--allo-reader-letter-spacing,-.022em);-webkit-font-smoothing:antialiased;animation:awpCardEnter .2s cubic-bezier(.22,1,.36,1)}
+.awp-player .awp-stage .awp-card>.awp-definition{margin-top:.95rem;padding-top:.8rem;border-top:1.5px solid color-mix(in srgb,var(--awp-card-accent,#294fc3) 20%,var(--awp-card-border,#cbd5e1));text-wrap:pretty;animation:awpFadeIn .2s ease-out}
+.awp-player .awp-stage .awp-card>.awp-definition+.awp-example,.awp-player .awp-stage .awp-card>.awp-example{margin-top:.65rem;background:color-mix(in srgb,var(--awp-card-accent,#4164cc) 8%,transparent);border-inline-start:.24em solid var(--awp-card-accent,#4164cc);padding:.52em .88em;border-radius:.25rem .85rem .85rem .25rem;animation:awpFadeIn .24s ease-out}
+.awp-player .awp-stage .awp-card>.awp-origin{margin-top:.65rem;padding:.45em .82em;border-radius:.75rem;border:1px dashed color-mix(in srgb,var(--awp-card-border,#cbd5e1) 88%,transparent);background:color-mix(in srgb,var(--awp-card-muted,#64748b) 7%,transparent);animation:awpFadeIn .26s ease-out}
+.awp-player .awp-stage .awp-card>.awp-detail:has(>.awp-translation){margin-top:.7rem;padding:.55em .88em;border:1px solid color-mix(in srgb,var(--awp-card-border,#bac6d9) 82%,transparent);border-radius:.85rem;background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 4%,var(--awp-card-background,#fff));animation:awpFadeIn .26s ease-out}
+.awp-player .awp-stage .awp-language-name{letter-spacing:.035em;text-transform:uppercase;opacity:.92}
+.awp-player .awp-picture{padding:.45rem;border-radius:1.05rem;background:#fff;border:1px solid color-mix(in srgb,var(--awp-card-border,#bac6d9) 75%,transparent);box-shadow:0 12px 28px -14px rgb(15 23 42 / 26%);width:fit-content;animation:awpFadeIn .2s ease-out}
+.awp-player .awp-picture img{border-radius:.7rem;border:none;box-shadow:none}
+.awp-player .awp-picture figcaption{padding:.25rem .35rem .05rem;font-style:italic;color:#475569}
+.awp-player .awp-phonemes{gap:clamp(.65rem,1.8vw,1.15rem);margin-top:.75rem;animation:awpCardEnter .2s cubic-bezier(.22,1,.36,1)}
+.awp-player .awp-phonemes:first-child{margin-top:0}
+.awp-player .awp-phonemes+.awp-note{margin-top:1.5rem!important}
+.awp-player .awp-phonemes+.awp-note[data-awp-blend-ready=true]{color:#15803d;font-weight:700}
+.awp-player .awp-stage[data-awp-card-theme=midnight] .awp-phonemes+.awp-note[data-awp-blend-ready=true]{color:#4ade80}
+.awp-player .awp-phoneme{min-width:1.85em;padding:.22em .62em;border:2px solid color-mix(in srgb,var(--awp-card-accent,#294fc3) 26%,var(--awp-card-border,#bac6d9));border-bottom:3px solid var(--awp-card-accent,#294fc3);border-radius:.42em;background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 6%,var(--awp-card-background,#fff));box-shadow:0 4px 0 var(--awp-card-accent,#294fc3),0 8px 16px -10px rgb(15 23 42 / 26%);transition:transform .15s ease,background-color .15s ease,color .15s ease,box-shadow .15s ease,border-color .15s ease}
+.awp-player button.awp-phoneme-btn:not(.allo-anno-scope *){position:relative;font:inherit;color:inherit;min-height:1.65em;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.awp-player button.awp-phoneme-btn[data-awp-sound-num]::after{content:attr(data-awp-sound-num);position:absolute;bottom:.14em;inset-inline-end:.28em;font-size:.25em;font-weight:700;line-height:1;opacity:.62;pointer-events:none;font-variant-numeric:tabular-nums}
+.awp-player button.awp-phoneme-btn[data-awp-active=true]::after{opacity:.9}
+.awp-player button.awp-phoneme-btn:hover:not(:disabled):not(.allo-anno-scope *){border-color:var(--awp-card-accent,#294fc3);background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 14%,var(--awp-card-background,#fff));transform:translateY(-2px);box-shadow:0 6px 0 var(--awp-card-accent,#294fc3),0 12px 20px -10px rgb(15 23 42 / 30%)}
+.awp-player button.awp-phoneme-btn:active:not(:disabled):not(.allo-anno-scope *){transform:translateY(2px);box-shadow:0 2px 0 var(--awp-card-accent,#294fc3)}
+.awp-player .awp-phoneme[data-awp-tapped=true]:not([data-awp-active=true]){border-color:#15803d;border-bottom-color:#15803d;background:color-mix(in srgb,#15803d 13%,var(--awp-card-background,#fff));box-shadow:0 4px 0 #15803d,0 8px 14px -10px rgb(21 128 61 / 35%)}
+.awp-player .awp-phoneme[data-awp-active=true]{background:var(--awp-card-accent,#294fc3);color:#fff;border-color:var(--awp-card-accent,#294fc3);transform:translateY(-5px) scale(1.07);box-shadow:0 8px 0 color-mix(in srgb,var(--awp-card-accent,#294fc3) 72%,#000),0 14px 26px -8px rgb(29 78 216 / 48%)}
+.awp-player .awp-stage[data-awp-card-theme=midnight] .awp-phoneme[data-awp-active=true]{color:#0f172a}
+.awp-player .awp-choices button{border-radius:.85rem;border-width:1.5px;box-shadow:0 3px 0 color-mix(in srgb,var(--awp-card-border,#bac6d9) 85%,transparent);transition:transform .12s ease,border-color .14s ease,box-shadow .14s ease}
+.awp-player .awp-choices button[data-awp-choice-num],.awp-card-preview .awp-preview-choice[data-awp-choice-num]{display:inline-flex;align-items:center;justify-content:center;gap:.48em}
+.awp-player .awp-choices button[data-awp-choice-num]::before,.awp-card-preview .awp-preview-choice[data-awp-choice-num]::before{content:attr(data-awp-choice-num);display:inline-flex;align-items:center;justify-content:center;min-width:1.45em;height:1.45em;padding:0 .25em;border-radius:.4em;border:1px solid color-mix(in srgb,var(--awp-card-accent,#294fc3) 28%,var(--awp-card-border,#bac6d9));background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 10%,var(--awp-card-background,#fff));color:var(--awp-card-accent,#1e3a8a);font-size:.66em;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;flex:none}
+.awp-player .awp-choices button:hover:not(:disabled):not([aria-disabled=true]){transform:translateY(-1px);box-shadow:0 4px 0 var(--awp-card-accent,#294fc3),inset 0 0 0 1px var(--awp-card-accent,#294fc3)}
+.awp-player .awp-choices button[data-awp-correct=true]{border-color:#15803d;background:color-mix(in srgb,#15803d 14%,var(--awp-card-background,#fff));color:#14532d;font-weight:750;box-shadow:0 3px 0 #15803d}
+.awp-player .awp-choices button[data-awp-correct=true]::before{background:#15803d;border-color:#15803d;color:#fff}
+.awp-player .awp-stage[data-awp-card-theme=midnight] .awp-choices button[data-awp-correct=true]{border-color:#4ade80;background:color-mix(in srgb,#22c55e 22%,#0f172a);color:#dcfce7;box-shadow:0 3px 0 #22c55e}
+.awp-player .awp-stage[data-awp-card-theme=midnight] .awp-choices button[data-awp-correct=true]::before{background:#4ade80;border-color:#4ade80;color:#0f172a}
+.awp-player .awp-feedback[data-awp-solved=true]{color:#15803d;font-weight:700}
+.awp-player .awp-stage[data-awp-card-theme=midnight] .awp-feedback[data-awp-solved=true]{color:#4ade80}
+@keyframes awpFadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes awpCardEnter{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+.awp-player .awp-controls{gap:.42rem;align-items:center;padding:.5rem .6rem;border-radius:1.15rem;border:1px solid #d5deeb;background:#fff;box-shadow:0 10px 24px -16px rgb(15 23 42 / 22%)}
+.awp-player .awp-controls button{display:inline-flex;align-items:center;justify-content:center;gap:.45em;font-weight:650;font-size:.94rem;min-height:2.85rem;padding:.46rem .76rem;border-radius:.8rem;border-color:#cbd5e1;box-shadow:0 1px 2px rgb(20 33 61 / 6%);transition:transform .12s ease,box-shadow .14s ease,background-color .14s ease,border-color .14s ease}
+.awp-player .awp-controls button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 12px -6px rgb(20 33 61 / 24%)}
+.awp-player .awp-controls button:active:not(:disabled){transform:translateY(0)}
+.awp-player .awp-controls button.awp-audio:not([data-awp-playing=true]):not([data-awp-blend-ready=true]){background:#f0f5ff;border-color:#bfd0f5;color:#1d3b94}
+.awp-player .awp-controls button.awp-audio:hover:not(:disabled):not([data-awp-playing=true]):not([data-awp-blend-ready=true]){background:#e3ecff;border-color:#8faef0}
+.awp-player .awp-controls button.awp-audio[data-awp-blend-ready=true]:not([data-awp-playing=true]),.awp-player .awp-controls button.awp-reveal[data-awp-blend-ready=true]:enabled{background:#15803d;background-image:linear-gradient(180deg,#16a34a 0%,#15803d 100%);border-color:#15803d;color:#fff;box-shadow:0 4px 12px -4px rgb(21 128 61 / 45%)}
+.awp-player .awp-controls button.awp-audio[data-awp-playing=true]{background:#dbe7ff;border-color:#294fc3;color:#1b3896;box-shadow:0 0 0 3px rgb(41 79 195 / 20%)}
+.awp-player .awp-controls button.awp-timer[data-awp-running=true]{background:#ecfdf5;border-color:#15803d;color:#14532d;box-shadow:0 0 0 2px rgb(21 128 61 / 16%)}
+.awp-player .awp-controls button.awp-timer[data-awp-running=true]::before{content:"";width:.55em;height:.55em;border-radius:50%;background:#15803d;flex:none;animation:awpTimerPulse 1.4s ease-in-out infinite}
+@keyframes awpTimerPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+.awp-player>.awp-stage[data-awp-timer-active=true]{border-bottom-color:var(--awp-card-accent,#294fc3)}
 .awp-player .awp-controls button.awp-audio:disabled,.awp-player .awp-round-controls button:disabled{display:none}
 .awp-player .awp-controls .awp-review{margin-inline-start:auto}
 .awp-player .awp-controls .awp-review::before{content:"";width:.72em;height:.95em;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%,0 0,14% 14%,14% 76%,50% 60%,86% 76%,86% 14%,14% 14%)}
@@ -91,27 +164,33 @@
 .awp-player .awp-controls .awp-prev::before,.awp-player .awp-controls .awp-next::after{content:"";width:.48em;height:.48em;flex:none;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
 .awp-player .awp-controls .awp-prev::before,.awp-player[dir=rtl] .awp-controls .awp-next::after{transform:rotate(225deg)}
 .awp-player[dir=rtl] .awp-controls .awp-prev::before{transform:rotate(45deg)}
-.awp-player button.awp-primary:enabled{background:#314fc2;color:#fff;border-color:#314fc2;box-shadow:0 2px 4px #19367f26}
-.awp-player button.awp-primary:enabled:hover{background:#203d9c}
-.awp-player .awp-footer{align-items:center;border-top:1px solid #8495b250;padding-top:.6rem}
-.awp-player .awp-footer button:not(.awp-primary),.awp-player .awp-head button{font-size:.93rem;font-weight:600}
-.awp-player .awp-footer button:not(.awp-primary):enabled{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:.2em}
-.awp-player .awp-key-help>summary{cursor:pointer;min-height:44px;line-height:44px}
+.awp-player button.awp-primary:enabled{background:#314fc2;background-image:linear-gradient(180deg,#3d60de 0%,#2442b2 100%);color:#fff;border-color:#2442b2;box-shadow:0 5px 14px -4px rgb(25 54 127 / 44%)}
+.awp-player button.awp-primary:enabled:hover{background:#203d9c;background-image:linear-gradient(180deg,#2f51ca 0%,#1b3593 100%)}
+.awp-player .awp-footer{align-items:center;border-top:1px solid #cbd5e188;padding-top:.75rem;margin-top:.95rem}
+.awp-player .awp-round-actions.awp-surface{border-color:#86efac;border-inline-start:4px solid #15803d;border-radius:1.1rem;background:linear-gradient(135deg,#f0fdf4 0%,#ffffff 72%);box-shadow:0 12px 28px -18px rgb(21 128 61 / 30%);padding:1rem 1.2rem;animation:awpFadeIn .2s ease-out}
+.awp-player .awp-round-actions.awp-surface h2{color:#14532d;font-size:1.25rem;display:flex;align-items:center;gap:.45rem}
+.awp-player .awp-round-actions.awp-surface h2::before{content:"✓";display:inline-flex;align-items:center;justify-content:center;width:1.45rem;height:1.45rem;border-radius:50%;background:#15803d;color:#fff;font-size:.85rem;font-weight:800;flex:none}
+.awp-player .awp-round-stats{margin:0 0 .5rem!important;font-size:.93rem;font-weight:600;color:#166534}
+.awp-player .awp-footer button:not(.awp-primary),.awp-player .awp-head button{font-size:.92rem;font-weight:600}
+.awp-player .awp-footer button:not(.awp-primary):enabled{background:transparent;border-color:transparent;color:#475569;border-radius:.65rem;padding:.45rem .7rem;text-decoration:none}
+.awp-player .awp-footer button:not(.awp-primary):enabled:hover{background:#e9effa;color:#172554}
+.awp-player .awp-key-help>summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600;color:#475569}
 .awp-player .awp-key-help[open]{flex:1 0 100%}
 .awp-player .awp-footer p.awp-note{margin:0;max-width:100%}
 @media(max-width:640px){
 .awp-player .awp-head .awp-row,.awp-player .awp-controls{gap:.4rem}
+.awp-player .awp-controls{padding:.45rem;border-radius:.95rem}
 .awp-player .awp-controls button,.awp-player .awp-head button{flex:auto;font-size:.94rem;padding:.45rem .6rem;gap:.4em}
-.awp-player .awp-meta{gap:.3rem .75rem}
+.awp-player .awp-meta{gap:.35rem .75rem}
 .awp .awp-meta p.awp-progress:not(.allo-anno-scope *){flex-basis:8rem;gap:.45rem}
-.awp-player>.awp-stage{scrollbar-gutter:auto;border-radius:1rem}
+.awp-player>.awp-stage{scrollbar-gutter:auto;border-radius:1.15rem;padding:2.25rem .85rem 1.5rem}
 .awp-player .awp-controls .awp-prev::before,.awp-player .awp-controls .awp-next::after{display:none}
 }
 @media(prefers-reduced-motion:reduce){.awp *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])){color:var(--allo-rt-fg,#432714);background:var(--allo-rt-bg,#fff1e6)}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp-inline{background:transparent}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp .awp-dialog,:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp:fullscreen{background:var(--allo-rt-bg,#fff1e6);color:var(--allo-rt-fg,#432714);border:1px solid var(--allo-rt-border,#a85b2f)}
-:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-surface,.awp-appearance,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices){background:var(--allo-rt-surface-raised,#fffaf5);color:var(--allo-rt-fg,#432714);border-color:var(--allo-rt-border,#a85b2f)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-surface,.awp-appearance,.awp-appearance-panel[open],.awp-controls,.awp-meta .awp-appearance-panel>summary,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices){background:var(--allo-rt-surface-raised,#fffaf5);color:var(--allo-rt-fg,#432714);border-color:var(--allo-rt-border,#a85b2f)}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:var(--allo-rt-surface-muted,#f6dcc9);color:var(--allo-rt-fg,#432714);border-color:var(--allo-rt-border,#a85b2f)}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-note,.awp-meaning-number,.awp-meaning-excerpt):not(.awp-stage *):not(.awp-card-preview *){color:var(--allo-rt-muted,#6f4d3a)}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-status,.awp-audio-mode,.awp-plan-note):not(.awp-stage *):not(.awp-card-preview *){color:var(--allo-rt-fg,#432714)}
@@ -127,7 +206,13 @@
 :is(.theme-dark .awp.awp-inline,html.dark .awp.awp-inline,[data-reading-theme="dark"] .awp.awp-inline,.awp.awp-inline[data-reading-theme="dark"],.awp.awp-inline[data-awp-app-theme="dark"],.awp.awp-inline[data-awp-shell-theme="dark"]){background:transparent}
 :is(.theme-dark .awp-overlay,html.dark .awp-overlay,[data-reading-theme="dark"] .awp-overlay,.awp-overlay[data-reading-theme="dark"],.awp-overlay[data-awp-app-theme="dark"],.awp-overlay[data-awp-shell-theme="dark"]){background:rgba(2,6,23,.82)}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-dialog,:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]):fullscreen{background:#0f172a;color:#f1f5f9;border:1px solid #334155}
-:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-surface,.awp-appearance,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices){background:#1e293b;color:#f1f5f9;border-color:#475569}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-surface,.awp-appearance,.awp-appearance-panel[open],.awp-controls,.awp-meta .awp-appearance-panel>summary,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices){background:#1e293b;color:#f1f5f9;border-color:#475569}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-meta p.awp-progress,.awp-footer button:not(.awp-primary),.awp-key-help>summary){color:#cbd5e1}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-theme-swatches button[aria-pressed=true]:not(.allo-anno-scope *){background:#1e3a8a;border-color:#93c5fd;color:#eff6ff}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-controls button.awp-audio:not([data-awp-playing=true]):not([data-awp-blend-ready=true]){background:#162544;border-color:#4769a8;color:#dbeafe}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-player .awp-round-actions.awp-surface{background:linear-gradient(135deg,#0f2419 0%,#1e293b 72%);border-color:#22c55e;border-inline-start-color:#4ade80}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-player .awp-round-actions.awp-surface h2{color:#86efac}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-player .awp-round-stats{color:#bbf7d0}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:#162033;color:#f1f5f9;border-color:#475569}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-note,.awp-meaning-number,.awp-meaning-excerpt):not(.awp-stage *):not(.awp-card-preview *){color:#cbd5e1}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-status,.awp-audio-mode):not(.awp-stage *):not(.awp-card-preview *){color:#93c5fd}
@@ -139,7 +224,9 @@
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) button.awp-primary:not(.awp-stage *):not(.awp-card-preview *){background:#1d4ed8;border-color:#93c5fd;color:#fff}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) button.awp-primary:hover:not(:disabled):not(.awp-stage *):not(.awp-card-preview *){background:#1e40af}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-review[aria-pressed=true]{background:#451a03;border-color:#f59e0b;color:#fde68a}
-:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-translation-actions button[aria-pressed=true]{background:#1e3a8a;border-color:#93c5fd;color:#eff6ff}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-translation-actions button[aria-pressed=true],button.awp-audio[data-awp-playing=true]){background:#1e3a8a;border-color:#93c5fd;color:#eff6ff}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-controls button.awp-timer[data-awp-running=true]{background:#052e16;border-color:#4ade80;color:#dcfce7}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-controls button.awp-timer[data-awp-running=true]::before{background:#4ade80}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),textarea:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),select:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *)){background:#0b1220;color:#f8fafc;border-color:#64748b}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(input,textarea)::placeholder{color:#94a3b8;opacity:1}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-translation-row,.awp-set-actions,.awp-meaning-language){border-color:#475569}
@@ -149,12 +236,23 @@
 :is(.theme-contrast .awp.awp-inline,[data-reading-theme="highContrast"] .awp.awp-inline,.awp.awp-inline[data-reading-theme="highContrast"],.awp.awp-inline[data-awp-app-theme="contrast"],.awp.awp-inline[data-awp-shell-theme="highContrast"]){background:transparent}
 :is(.theme-contrast .awp-overlay,[data-reading-theme="highContrast"] .awp-overlay,.awp-overlay[data-reading-theme="highContrast"],.awp-overlay[data-awp-app-theme="contrast"],.awp-overlay[data-awp-shell-theme="highContrast"]){background:rgba(0,0,0,.92)}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-dialog,:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]):fullscreen{background:#000;color:#ff0;border:2px solid #ff0}
-:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(.awp-surface,.awp-appearance,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices,.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:#000;color:#ff0;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(.awp-surface,.awp-appearance,.awp-appearance-panel[open],.awp-controls,.awp-meta .awp-appearance-panel>summary,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices,.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:#000;color:#ff0;border:2px solid #ff0;box-shadow:none}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-player>.awp-stage{background:var(--awp-card-background,#000);box-shadow:none;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-theme-swatches button[aria-pressed=true]:not(.allo-anno-scope *){background:#ff0;color:#000;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-player .awp-round-actions.awp-surface{background:#000;border:2px solid #ff0;box-shadow:none}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-player .awp-round-actions.awp-surface h2{color:#ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-player .awp-round-stats{color:#ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-player .awp-choices button[data-awp-correct=true]{background:#ff0;color:#000;border:2px solid #ff0;box-shadow:none}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-player .awp-choices button[data-awp-choice-num]::before,:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-card-preview .awp-preview-choice[data-awp-choice-num]::before{background:#000;border-color:#ff0;color:#ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-player .awp-choices button[data-awp-correct=true]::before{background:#000;border-color:#000;color:#ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(.awp-note,.awp-meaning-number,.awp-meaning-excerpt,.awp-status,.awp-audio-mode,.awp-plan .awp-plan-note):not(.awp-stage *):not(.awp-card-preview *){color:#ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) button:not(.awp-primary):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#000;color:#ff0;border:2px solid #ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) button:hover:not(.awp-primary):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#ff0;color:#000}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(button:disabled,button[aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#000;color:#cbd5e1;border:1px dashed #94a3b8}
-:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(button.awp-primary,button.awp-review[aria-pressed=true],.awp-translation-actions button[aria-pressed=true]):not(.awp-stage *):not(.awp-card-preview *){background:#ff0;color:#000;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(button.awp-primary,button.awp-review[aria-pressed=true],button.awp-audio[data-awp-playing=true],.awp-translation-actions button[aria-pressed=true]):not(.awp-stage *):not(.awp-card-preview *){background:#ff0;color:#000;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-controls button.awp-timer[data-awp-running=true]{background:#ff0;border:2px solid #ff0;color:#000}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-controls button.awp-timer[data-awp-running=true]::before{background:#000}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-stage .awp-phoneme[data-awp-active=true]{background:#ff0;color:#000;border-color:#ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) button.awp-primary:hover:not(:disabled):not(.awp-stage *):not(.awp-card-preview *){background:#fff;color:#000}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),textarea:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),select:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *)){background:#000;color:#ff0;border:2px solid #ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(input,textarea)::placeholder{color:#cbd5e1;opacity:1}
@@ -178,8 +276,9 @@
     if (appearance.fontWeight) surface.style.setProperty('--awp-reader-weight', appearance.fontWeight);
     else surface.style.removeProperty('--awp-reader-weight');
     surface.dataset.awpReaderSpacing = String(Number.isFinite(Number(reader.lineHeight)) || Number.isFinite(Number(reader.letterSpacing)));
+    surface.dataset.awpCardTheme = options.cardTheme || 'paper';
     surface.dataset.awpReadingTheme = options.cardTheme === 'paper' ? reader.readingTheme || 'default' : 'default';
-    surface.style.colorScheme = options.cardTheme === 'paper' && ['dark', 'highContrast'].includes(reader.readingTheme) ? 'dark' : 'light';
+    surface.style.colorScheme = (options.cardTheme === 'midnight' || (options.cardTheme === 'paper' && ['dark', 'highContrast'].includes(reader.readingTheme))) ? 'dark' : 'light';
     if (Number.isFinite(Number(reader.lineHeight))) surface.style.setProperty('--allo-reader-line-height', Math.max(1, Math.min(4, Number(reader.lineHeight))));
     if (Number.isFinite(Number(reader.letterSpacing))) surface.style.setProperty('--allo-reader-letter-spacing', Math.max(-0.05, Math.min(0.5, Number(reader.letterSpacing))) + 'em');
     surface.style.setProperty('--awp-card-font-family', appearance.fontFamily);
@@ -292,7 +391,45 @@
     ]);
     const percentages = [0.85, 1, 1.2, 1.4].map(scale => [String(scale), sizeLabel(scale)]);
     add('cardTextScale', 'card_text_size', 'Card text size', percentages);
-    add('cardTheme', 'card_style', 'Card style', [['paper', 'Plain', 'style_paper'], ['cream', 'Warm', 'style_cream'], ['mist', 'Blue tint', 'style_mist']]);
+    const themeChoices = [
+      ['paper', 'Plain', 'style_paper'],
+      ['cream', 'Warm', 'style_cream'],
+      ['mist', 'Blue tint', 'style_mist'],
+      ['sage', 'Calm sage', 'style_sage'],
+      ['midnight', 'Projector dark', 'style_midnight'],
+    ];
+    add('cardTheme', 'card_style', 'Card style', themeChoices);
+    const swatchBar = doc.createElement('div');
+    swatchBar.className = 'awp-theme-swatches';
+    swatchBar.setAttribute('role', 'group');
+    swatchBar.setAttribute('aria-label', 'Quick card style swatches');
+    const swatchButtons = themeChoices.map(([value, fallback, translationKey]) => {
+      const btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.dataset.awpThemeSwatch = value;
+      btn.setAttribute('aria-pressed', 'false');
+      const dot = doc.createElement('span');
+      dot.className = 'awp-swatch-dot';
+      dot.dataset.awpSwatch = value;
+      dot.setAttribute('aria-hidden', 'true');
+      const text = doc.createElement('span');
+      label(text, translationKey, fallback);
+      btn.append(dot, text);
+      btn.addEventListener('click', () => {
+        if (controls.cardTheme.value === value) return;
+        controls.cardTheme.value = value;
+        syncSwatches();
+        controls.cardTheme.dispatchEvent(new doc.defaultView.Event('change', { bubbles: true }));
+      });
+      swatchBar.appendChild(btn);
+      return btn;
+    });
+    parent.appendChild(swatchBar);
+    const syncSwatches = () => {
+      const currentTheme = controls.cardTheme.value || 'paper';
+      swatchButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.awpThemeSwatch === currentTheme)));
+    };
+    controls.cardTheme.addEventListener('change', syncSwatches);
     const details = doc.createElement('details'), summary = doc.createElement('summary'), grid = doc.createElement('div');
     const summaryCaption = doc.createElement('bdi'); summary.appendChild(summaryCaption);
     details.className = 'awp-size-details'; grid.className = 'awp-appearance-controls'; details.append(summary, grid); parent.appendChild(details);
@@ -328,6 +465,7 @@
         select.value = scale;
       }
       updateReset();
+      syncSwatches();
     };
     controls.setOptions(options); return controls;
   }
@@ -541,7 +679,8 @@
     const setLabel = (node, key, fallback, params) => { node.textContent = L(key, fallback, params); return language(node, resolvedLabels.get(node.textContent)); };
     const fieldLanguage = (item, field) => core.fieldLanguage(item, field, pack.language);
     let sequence = initialSequence.slice(), index = 0, revealed = false, running = false, timer = null, dead = false, finished = false;
-    let audio = null, audioRun = 0, finishAudio = null;
+    let audio = null, audioRun = 0, finishAudio = null, audioTimer = null;
+    const tappedPhonemes = new Set();
     const review = hooks.review || new Set(pack.reviewItemIds);
     const items = new Map(pack.items.map(item => [item.id, item]));
     const playable = core.playableItems(pack, options);
@@ -571,7 +710,7 @@
     make('summary', L('appearance', 'Card appearance'), '', appearancePanel);
     const appearanceFields = make('div', null, 'awp-appearance-controls', appearancePanel);
     let appearancePrefix = 'awp-player-appearance-'; while (doc.getElementById(appearancePrefix + 'cardFont')) appearancePrefix += 'x';
-    appearanceControls(appearanceFields, options, setLabel, patch => {
+    const playerAppearance = appearanceControls(appearanceFields, options, setLabel, patch => {
       options = core.normalizeOptions({ ...options, ...patch }); styleCardSurface(stage, options, core);
       if (typeof hooks.onAppearanceChange === 'function') hooks.onAppearanceChange(patch);
     }, appearancePrefix, uiLanguage, core);
@@ -596,8 +735,22 @@
     const reveal = button(L('reveal_answer', 'Reveal answer'), () => { revealed = true; renderCard(); schedule(); }, toolbar, 'awp-reveal');
     const next = button(L('next', 'Next'), () => move(1), toolbar, 'awp-next');
     const wordButton = button(L('hear_word', 'Hear word'), () => playClips([current().wordAudio]), toolbar, 'awp-audio');
-    const soundsButton = button(L('hear_sounds', 'Hear sounds'), () => playClips(current().phonemes.map(sound => sound.audio)), toolbar, 'awp-audio');
+    const soundsButton = button(L('hear_sounds', 'Hear sounds'), () => {
+      const it = current();
+      if (!it) return;
+      it.phonemes.forEach((_, i) => tappedPhonemes.add(i));
+      syncPhonemeTapState(it);
+      playClips(it.phonemes.map(sound => sound.audio), { sequence: true });
+    }, toolbar, 'awp-audio');
+    const blendButton = button(L('blend_to_word', 'Blend → word'), () => {
+      const it = current();
+      if (!it) return;
+      it.phonemes.forEach((_, i) => tappedPhonemes.add(i));
+      syncPhonemeTapState(it);
+      playClips(it.phonemes.map(sound => sound.audio).concat([it.wordAudio]), { sequence: true, blendEnd: true, trigger: blendButton });
+    }, toolbar, 'awp-audio');
     const timerButton = button(L('start_timer', 'Start timer'), () => { running = !running; updateTimer(); schedule(); }, toolbar);
+    timerButton.className = 'awp-timer';
     timerButton.hidden = !options.autoAdvance;
     const reviewButton = button(L('add_to_review', 'Add to review'), () => { const id = current().id; if (review.has(id)) review.delete(id); else review.add(id); updateReview(); }, toolbar, 'awp-review');
     // Share the same suite in the app and in the bundled offline player.
@@ -748,6 +901,8 @@
     const roundPanel = make('div', null, 'awp-round-actions', roundButtons);
     const roundHeading = make('h2', L('round_finished', 'Round complete'), '', roundPanel);
     roundHeading.tabIndex = -1; roundHeading.hidden = true;
+    const roundStats = make('p', '', 'awp-round-stats', roundPanel);
+    roundStats.hidden = true;
     const noMarks = make('p', L('no_marked_words', 'No words marked for review.'), 'awp-note', roundPanel);
     noMarks.hidden = true;
     const roundActions = make('div', null, 'awp-row awp-round-controls', roundPanel);
@@ -755,7 +910,7 @@
     const reviewRound = button(L('start_review', 'Start review ({count})', { count: 0 }), () => startRound({ items: markedCards() }, { ...options, repetitions: 1 }), roundActions);
     const keyHelp = make('details', null, 'awp-key-help awp-note', footer);
     make('summary', L('keyboard_shortcuts', 'Keyboard shortcuts'), '', keyHelp);
-    make('p', options.autoAdvance ? L('keys_help_timed', 'Arrow keys or Page Up/Down: move · Space: start or pause timer · R: reveal · H/S: audio · M: review · F: full screen') : L('keys_help_manual', 'Arrow keys or Page Up/Down: move · Space: next card · R: reveal · H/S: audio · M: review · F: full screen'), 'awp-note', keyHelp);
+    make('p', options.autoAdvance ? L('keys_help_timed', 'Arrow keys or Page Up/Down: move · Space: start or pause timer · R: reveal · H/S/B: word/sounds/blend · T/1–9: tap sound · C: card style · M: review · F: full screen') : L('keys_help_manual', 'Arrow keys or Page Up/Down: move · Space: next card · R: reveal · H/S/B: word/sounds/blend · T/1–9: tap sound · C: card style · M: review · F: full screen'), 'awp-note', keyHelp);
     const coarse = (() => { try { return !!(win.matchMedia && win.matchMedia('(any-pointer: coarse)').matches); } catch (_) { return false; } })();
     if (coarse) make('p', L('touch_help', 'Touch screens: tap the card to reveal, tap again for the next card, or swipe to move.'), 'awp-note awp-touch-help', footer);
     const status = make('p', '', 'awp-status'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
@@ -768,11 +923,42 @@
       reveal.classList.toggle('awp-primary', canReveal);
       next.classList.toggle('awp-primary', !canReveal);
     }
+    function syncPhonemeTapState(item) {
+      const tiles = card.querySelectorAll('.awp-phoneme-btn');
+      tiles.forEach((tile, i) => {
+        const idxAttr = Number(tile.dataset.awpPhonemeIndex);
+        const pos = Number.isFinite(idxAttr) ? idxAttr : i;
+        tile.dataset.awpTapped = tappedPhonemes.has(pos) ? 'true' : 'false';
+      });
+      const allPhonemesTapped = !!(item && item.phonemes.length && item.phonemes.every((_, i) => tappedPhonemes.has(i)));
+      const allTapped = allPhonemesTapped && !blendButton.hidden && !blendButton.disabled;
+      if (allTapped) blendButton.dataset.awpBlendReady = 'true';
+      else blendButton.removeAttribute('data-awp-blend-ready');
+      if (blendPrompt() && allPhonemesTapped && !reveal.hidden && !reveal.disabled) reveal.dataset.awpBlendReady = 'true';
+      else reveal.removeAttribute('data-awp-blend-ready');
+      const blendNote = blendPrompt() ? card.querySelector('.awp-note') : null;
+      if (blendNote && item && item.phonemes.length) {
+        const tappedCnt = item.phonemes.reduce((sum, _, i) => sum + (tappedPhonemes.has(i) ? 1 : 0), 0);
+        if (allPhonemesTapped) {
+          blendNote.textContent = L('blend_ready', 'All {total} sounds tapped — press Show word or T to blend!', { total: item.phonemes.length });
+          blendNote.dataset.awpBlendReady = 'true';
+        } else if (tappedCnt > 0) {
+          blendNote.textContent = L('blend_tap_progress', '{done} of {total} sounds tapped', { done: tappedCnt, total: item.phonemes.length });
+          blendNote.removeAttribute('data-awp-blend-ready');
+        } else {
+          blendNote.textContent = L('blend_help', 'Say the sounds, then blend the word.');
+          blendNote.removeAttribute('data-awp-blend-ready');
+        }
+      }
+    }
     function updateAudioControls() {
       const item = current(), hideAnswer = (options.mode === 'sentence' || meaningFirst()) && !revealed;
       wordButton.hidden = !options.includeAudio || hideAnswer || blendPrompt(); soundsButton.hidden = !options.includeAudio || hideAnswer;
       wordButton.disabled = !item || !core.safeAudio(item.wordAudio);
       soundsButton.disabled = !item || !item.phonemes.length || item.phonemes.some(sound => !core.safeAudio(sound.audio));
+      blendButton.hidden = !options.includeAudio || hideAnswer || blendPrompt();
+      blendButton.disabled = wordButton.disabled || soundsButton.disabled;
+      syncPhonemeTapState(item);
     }
     function restoreToolbarFocus(focused) {
       if (focused && toolbar.contains(focused) && (focused.disabled || focused.hidden)) {
@@ -788,30 +974,112 @@
       } catch (_) {}
       return false;
     }
-    function stopAudio() { audioRun++; if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null; } if (finishAudio) { finishAudio(); finishAudio = null; } }
-    async function playClips(clips) {
+    function setActivePhoneme(activeIndex) {
+      const nodes = card.querySelectorAll('.awp-phoneme');
+      for (let i = 0; i < nodes.length; i++) {
+        if (activeIndex === 'all' || i === activeIndex) nodes[i].setAttribute('data-awp-active', 'true');
+        else nodes[i].removeAttribute('data-awp-active');
+      }
+    }
+    function clearPlayingButtons() {
+      wordButton.removeAttribute('data-awp-playing');
+      soundsButton.removeAttribute('data-awp-playing');
+      blendButton.removeAttribute('data-awp-playing');
+    }
+    function stopAudio() {
+      audioRun++;
+      if (audioTimer) { win.clearTimeout(audioTimer); audioTimer = null; }
+      if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null; }
+      if (finishAudio) { finishAudio(); finishAudio = null; }
+      setActivePhoneme(-1);
+      clearPlayingButtons();
+    }
+    async function playClips(clips, playOptions = {}) {
       stopAudio();
       if (isGlobalMuted()) return;
       if (!clips.length || clips.some(clip => !core.safeAudio(clip))) { setLabel(status, 'recording_unavailable', 'The complete recording is not available for this word.'); return; }
       const run = audioRun;
-      for (const clip of clips) {
+      const isSequence = playOptions.sequence === true || clips.length > 1;
+      const slow = host.getAttribute('data-awp-slow') === 'true';
+      // Even-beat phoneme cadence: short stop consonants (/b/, /d/, /t/, /k/) pad up to a steady beat
+      // slot while longer continuants (/s/, /m/, /sh/) still keep a clean breathing gap before the next sound.
+      const minSlotMs = slow ? 960 : 720;
+      const minGapMs = slow ? 420 : 300;
+      const triggerButton = playOptions.trigger || (isSequence ? soundsButton : wordButton);
+      if (triggerButton) triggerButton.setAttribute('data-awp-playing', 'true');
+      const elements = isSequence ? clips.map(clip => {
+        const el = new win.Audio(clip);
+        try { el.preload = 'auto'; if (typeof el.load === 'function') el.load(); } catch (_) {}
+        return el;
+      }) : null;
+      for (let i = 0; i < clips.length; i++) {
         if (dead || run !== audioRun) return;
-        const sound = new win.Audio(clip); audio = sound;
+        const sound = elements ? elements[i] : new win.Audio(clips[i]);
+        audio = sound;
+        try { sound.preservesPitch = true; sound.playbackRate = slow ? 0.75 : 1; } catch (_) {}
+        if (isSequence) setActivePhoneme(playOptions.blendEnd && i === clips.length - 1 ? 'all' : i);
+        else if (typeof playOptions.activeIndex === 'number' && playOptions.activeIndex >= 0) setActivePhoneme(playOptions.activeIndex);
+        const startedAt = Date.now();
         const ok = await new Promise(resolve => {
           let settled = false;
-          const done = value => { if (settled) return; settled = true; sound.onended = null; sound.onerror = null; resolve(value); };
-          finishAudio = () => done(false); sound.onended = () => done(true); sound.onerror = () => done(false);
-          try { const promise = sound.play(); if (promise && promise.catch) promise.catch(() => done(false)); } catch (_) { done(false); }
+          let wd = null;
+          const clearWd = () => { if (wd !== null) { try { win.clearTimeout(wd); } catch (_) {} wd = null; } };
+          const done = value => { if (settled) return; settled = true; clearWd(); sound.onended = null; sound.onerror = null; sound.onloadedmetadata = null; resolve(value); };
+          const armWd = () => {
+            clearWd();
+            const rate = slow ? 0.75 : 1;
+            const dur = Number.isFinite(sound.duration) && sound.duration > 0 ? sound.duration : 4;
+            const ms = Math.max(4500, Math.min(20000, Math.ceil((dur / rate) * 1000) + 1800));
+            wd = win.setTimeout(() => { if (!settled) { try { sound.pause(); } catch (_) {} done(run === audioRun); } }, ms);
+          };
+          finishAudio = () => done(false);
+          sound.onended = () => done(true);
+          sound.onerror = () => done(false);
+          sound.onloadedmetadata = () => { if (!settled) armWd(); };
+          try {
+            const promise = sound.play();
+            if (promise && promise.catch) promise.catch(() => done(false));
+            if (!settled) armWd();
+          } catch (_) { done(false); }
         });
-        if (!ok) { if (!dead && run === audioRun) setLabel(status, 'recording_failed', 'This browser could not play the recording.'); return; }
+        if (!ok) {
+          if (!dead && run === audioRun) { setActivePhoneme(-1); clearPlayingButtons(); setLabel(status, 'recording_failed', 'This browser could not play the recording.'); }
+          return;
+        }
+        if (isSequence && i < clips.length - 1) {
+          const wallMs = Math.max(0, Date.now() - startedAt);
+          const mediaMs = Number.isFinite(sound.duration) && sound.duration > 0 && sound.duration < 30
+            ? sound.duration * 1000
+            : (Number.isFinite(sound.currentTime) && sound.currentTime > 0 && sound.currentTime < 30 ? sound.currentTime * 1000 : 0);
+          const elapsedMs = Math.max(wallMs, mediaMs);
+          const isPreBlendGap = playOptions.blendEnd && i === clips.length - 2;
+          const waitMs = isPreBlendGap
+            ? Math.max(slow ? 620 : 460, Math.round(minSlotMs - elapsedMs))
+            : Math.max(minGapMs, Math.round(minSlotMs - elapsedMs));
+          const kept = await new Promise(resolve => {
+            let settled = false;
+            const doneWait = value => { if (settled) return; settled = true; if (audioTimer) { win.clearTimeout(audioTimer); audioTimer = null; } resolve(value); };
+            finishAudio = () => doneWait(false);
+            audioTimer = win.setTimeout(() => doneWait(true), waitMs);
+          });
+          if (!kept || dead || run !== audioRun) return;
+        }
       }
-      if (run === audioRun) { audio = null; finishAudio = null; }
+      if (run === audioRun) { audio = null; finishAudio = null; setActivePhoneme(-1); clearPlayingButtons(); }
     }
-    function updateTimer() { setLabel(timerButton, running ? 'pause_timer' : 'start_timer', running ? 'Pause timer' : 'Start timer'); timerButton.setAttribute('aria-pressed', String(running)); }
+    function updateTimer() {
+      setLabel(timerButton, running ? 'pause_timer' : 'start_timer', running ? 'Pause timer' : 'Start timer');
+      timerButton.setAttribute('aria-pressed', String(running));
+      timerButton.dataset.awpRunning = String(running);
+      if (!running) stage.removeAttribute('data-awp-timer-active');
+    }
     function schedule() {
       if (timer) win.clearTimeout(timer); timer = null;
+      stage.removeAttribute('data-awp-timer-active');
       if (!running || dead) return;
       if ((options.mode === 'sentence' || options.mode === 'spelling') && !revealed) return;
+      stage.style.setProperty('--awp-timer-ms', (options.intervalSeconds * 1000) + 'ms');
+      stage.dataset.awpTimerActive = 'true';
       // Timed meaning-first cards show the word before moving on.
       timer = win.setTimeout(() => { if ((meaningFirst() && !revealed) || blendPrompt()) { revealed = true; renderCard(); schedule(); } else move(1); }, options.intervalSeconds * 1000);
     }
@@ -824,6 +1092,14 @@
       else setLabel(reviewRound, 'start_review', 'Start review ({count})', { count });
       reviewRound.disabled = !count; reviewRound.hidden = finished && !count;
       roundPanel.classList.toggle('awp-surface', finished); roundHeading.hidden = !finished;
+      roundStats.hidden = !finished;
+      if (finished) {
+        const practicedCount = sequence.length;
+        const cardNoun = practicedCount === 1 ? 'card' : 'cards';
+        roundStats.textContent = count > 0
+          ? ('Practiced ' + practicedCount + ' ' + cardNoun + ' · ' + count + ' marked for review')
+          : ('Practiced ' + practicedCount + ' ' + cardNoun + ' — all clear.');
+      }
       noMarks.hidden = !finished || count > 0;
       newRound.classList.toggle('awp-primary', finished && !count);
       reviewRound.classList.toggle('awp-primary', finished && count > 0);
@@ -897,18 +1173,55 @@
       visibleDocument = annotationDocument(item.id, !!clue);
       card.replaceChildren();
       stage.dataset.position = frame.position;
+      const modeBadges = { vocabulary: 'Vocabulary', blend: 'Blend sounds', spelling: 'Spelling', sentence: 'Sentence', popup: 'Word pop-up' };
+      const badgeMode = modeBadges[options.mode] || 'Practice';
+      stage.dataset.awpCardBadge = badgeMode + ' · ' + (index + 1) + ' / ' + sequence.length;
       const showWord = () => { const word = passage(card, item.word, fieldLanguage(item, 'term'), 'awp-word', 'div'); word.dataset.awpWordScale = String(frame.scale); };
+      const appendPhonemeStrip = () => {
+        if (!item.phonemes.length) return;
+        const sounds = language(make('div', null, 'awp-phonemes', card), fieldLanguage(item, 'term'));
+        item.phonemes.forEach((sound, soundIndex) => {
+          if (options.includeAudio && core.safeAudio(sound.audio)) {
+            const tile = language(make('button', null, 'awp-phoneme awp-phoneme-btn', sounds), fieldLanguage(item, 'term'));
+            tile.type = 'button';
+            tile.textContent = sound.label;
+            tile.dataset.awpPhonemeIndex = String(soundIndex);
+            if (soundIndex < 9) tile.dataset.awpSoundNum = String(soundIndex + 1);
+            tile.dataset.awpTapped = tappedPhonemes.has(soundIndex) ? 'true' : 'false';
+            tile.setAttribute('aria-label', L('hear_sound_tile', 'Hear sound {sound}').replace('{sound}', sound.label));
+            tile.addEventListener('click', event => {
+              event.stopPropagation();
+              tappedPhonemes.add(soundIndex);
+              syncPhonemeTapState(item);
+              playClips([sound.audio], { activeIndex: soundIndex, trigger: soundsButton });
+            });
+          } else {
+            passage(sounds, sound.label, fieldLanguage(item, 'term'), 'awp-phoneme');
+          }
+        });
+      };
       if (options.mode === 'sentence') {
         const activity = item.sentenceActivity;
         let wrongTries = 0;
         passage(card, activity.prompt, fieldLanguage(item, 'sentence'), 'awp-detail awp-sentence-prompt', 'p');
         const choices = make('div', null, 'awp-choices', card);
         const feedback = make('p', '', 'awp-feedback', card); feedback.setAttribute('role', 'status');
-        if (revealed) labeledPassage(feedback, 'answer', 'Answer: {answer}', 'answer', activity.answer, fieldLanguage(item, 'term'));
-        activity.choices.forEach(choice => {
+        if (revealed) {
+          labeledPassage(feedback, 'answer', 'Answer: {answer}', 'answer', activity.answer, fieldLanguage(item, 'term'));
+          feedback.dataset.awpSolved = 'true';
+        }
+        activity.choices.forEach((choice, choiceIndex) => {
+          const isAnswer = core.key(choice) === core.key(activity.answer);
           const choiceButton = language(button(choice, () => {
             if (revealed) return;
-            if (core.key(choice) === core.key(activity.answer)) { labeledPassage(feedback, 'sentence_correct', 'Yes. {answer} completes the sentence.', 'answer', activity.answer, fieldLanguage(item, 'term')); revealed = true; reveal.disabled = true; updatePrimaryAction(); choices.querySelectorAll('button').forEach(node => node.setAttribute('aria-disabled', 'true')); updateAudioControls(); schedule(); }
+            if (isAnswer) {
+              labeledPassage(feedback, 'sentence_correct', 'Yes. {answer} completes the sentence.', 'answer', activity.answer, fieldLanguage(item, 'term'));
+              feedback.dataset.awpSolved = 'true';
+              choiceButton.dataset.awpCorrect = 'true';
+              revealed = true; reveal.disabled = true; updatePrimaryAction();
+              choices.querySelectorAll('button').forEach(node => node.setAttribute('aria-disabled', 'true'));
+              updateAudioControls(); schedule();
+            }
             else {
               wrongTries += 1;
               choiceButton.setAttribute('aria-disabled', 'true');
@@ -920,15 +1233,18 @@
               feedback.appendChild(doc.createTextNode(' — ' + base + (wrongTries > 1 ? ' (' + wrongTries + ')' : '')));
             }
           }, choices), fieldLanguage(item, 'term'));
+          if (choiceIndex < 9) choiceButton.dataset.awpChoiceNum = String(choiceIndex + 1);
           // Keep a solved choice focusable for arrow-key navigation, while
           // exposing that further guesses no longer change this card.
-          if (revealed) choiceButton.setAttribute('aria-disabled', 'true');
+          if (revealed) {
+            choiceButton.setAttribute('aria-disabled', 'true');
+            if (isAnswer) choiceButton.dataset.awpCorrect = 'true';
+          }
         });
       } else if (options.mode === 'spelling' && !revealed) {
-        make('p', item.wordAudio && options.includeAudio ? L('spell_listen', 'Listen, then spell the word.') : L('spell_teacher', 'Ask your teacher to say the word, then spell it.'), 'awp-detail', card);
+        make('p', item.wordAudio && options.includeAudio ? L('spell_listen', 'Listen, then spell the word.') : L('spell_teacher', 'Ask your teacher to say the word, then spell it.'), 'awp-detail awp-spelling-prompt', card);
       } else if (blendPrompt()) {
-        const sounds = language(make('div', null, 'awp-phonemes', card), fieldLanguage(item, 'term'));
-        item.phonemes.forEach(sound => passage(sounds, sound.label, fieldLanguage(item, 'term'), 'awp-phoneme'));
+        appendPhonemeStrip();
         make('p', L('blend_help', 'Say the sounds, then blend the word.'), 'awp-note awp-gap', card);
       } else if (clue) {
         make('p', L('meaning_first_prompt', 'Which word matches this meaning?'), 'awp-note awp-meaning-prompt', card);
@@ -938,6 +1254,7 @@
         clue.translations.forEach(translation => appendTranslation(make('p', null, 'awp-detail', card), translation, item.word));
       } else {
         showWord();
+        if (options.mode === 'blend' && revealed) appendPhonemeStrip();
         if (options.mode === 'vocabulary' && revealed) {
           if (options.includePictures && item.picture) appendPicture(card, item.picture);
           if (item.definition) passage(card, item.definition, fieldLanguage(item, 'definition'), 'awp-detail awp-gap awp-definition', 'p');
@@ -990,6 +1307,7 @@
       if (parts.length === 2) announcement.appendChild(doc.createTextNode(parts[1]));
       updateAudioControls();
       styleCardSurface(stage, options, core);
+      syncStageScrollCue();
       if (annotationFaceHelp) annotationFaceHelp.hidden = !annotateOpen || !meaningFirst();
       if (annotate) annotate.update({ annotations: faceNotes(visibleDocument), documentKey: visibleDocument.key });
       if (hadCardFocus) {
@@ -1001,10 +1319,10 @@
     }
     function render() {
       const focused = doc.activeElement;
-      stopAudio(); revealed = false; finished = false; status.textContent = '';
+      stopAudio(); revealed = false; finished = false; tappedPhonemes.clear(); status.textContent = '';
       stage.scrollTop = 0; stage.scrollLeft = 0;
       const item = current();
-      if (!item) { stage.textContent = L('add_words', 'Add words to begin practice.'); [previous, next, reveal, wordButton, soundsButton, timerButton, reviewButton, newRound, reviewRound].forEach(button => button.disabled = true); return; }
+      if (!item) { stage.textContent = L('add_words', 'Add words to begin practice.'); [previous, next, reveal, wordButton, soundsButton, blendButton, timerButton, reviewButton, newRound, reviewRound].forEach(button => button.disabled = true); return; }
       setLabel(progress, 'card_progress', 'Card {n} of {total}', { n: index + 1, total: sequence.length });
       progress.style.setProperty('--awp-progress', (index + 1) * 100 / sequence.length + '%');
       const last = index === sequence.length - 1;
@@ -1032,16 +1350,44 @@
       if (index + direction < 0) return;
       index += direction; render();
     }
+    function cycleCardTheme() {
+      const themeOrder = ['paper', 'cream', 'mist', 'sage', 'midnight'];
+      const themeNames = { paper: L('style_paper', 'Plain'), cream: L('style_cream', 'Warm'), mist: L('style_mist', 'Blue tint'), sage: L('style_sage', 'Calm sage'), midnight: L('style_midnight', 'Projector dark') };
+      const nextTheme = themeOrder[(themeOrder.indexOf(options.cardTheme) + 1) % themeOrder.length];
+      options = core.normalizeOptions({ ...options, cardTheme: nextTheme });
+      playerAppearance.setOptions(options);
+      styleCardSurface(stage, options, core);
+      if (typeof hooks.onAppearanceChange === 'function') hooks.onAppearanceChange({ cardTheme: nextTheme });
+      status.textContent = L('card_style', 'Card style') + ': ' + (themeNames[nextTheme] || nextTheme);
+    }
     function keydown(event) {
-      if (dead || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || (event.target && event.target.isContentEditable)) return;
+      if (dead || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
       // A panel opened inside the full-screen player keeps its own keys.
       const panel = event.target.closest && event.target.closest('[role="dialog"]'); if (panel && host.contains(panel)) return;
+      if (event.key === 'Escape') {
+        const openDisclosure = (appearancePanel.open && (appearancePanel.contains(event.target) || !keyHelp.open))
+          ? appearancePanel
+          : (keyHelp.open ? keyHelp : null);
+        if (openDisclosure) {
+          event.preventDefault();
+          event.stopPropagation();
+          openDisclosure.open = false;
+          const sum = openDisclosure.querySelector('summary');
+          if (sum && sum.focus) sum.focus();
+          return;
+        }
+      }
+      if (/INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || (event.target && event.target.isContentEditable)) return;
       if (event.target.closest && event.target.closest('.awp-appearance-panel, .awp-key-help')) return;
       if (event.target.closest && event.target.closest('.allo-anno-scope')) return;
       if (!current()) return;
       const lower = typeof event.key === 'string' ? event.key.toLowerCase() : '';
       if (finished) {
         if (lower === 'f' && !fullscreen.hidden && !fullscreen.disabled) { event.preventDefault(); fullscreen.click(); }
+        else if ((event.key === 'ArrowLeft' && host.dir !== 'rtl') || (event.key === 'ArrowRight' && host.dir === 'rtl')) { event.preventDefault(); render(); stage.focus(); }
+        else if (lower === 'n' && !newRound.hidden && !newRound.disabled) { event.preventDefault(); newRound.click(); }
+        else if (lower === 'r' && !reviewRound.hidden && !reviewRound.disabled) { event.preventDefault(); reviewRound.click(); }
+        else if (lower === 'c') { event.preventDefault(); cycleCardTheme(); }
         return;
       }
       if (event.key === 'ArrowRight') { event.preventDefault(); move(host.dir === 'rtl' ? -1 : 1); }
@@ -1050,6 +1396,23 @@
       else if (lower === 'r' && !reveal.hidden && !reveal.disabled) { event.preventDefault(); revealed = true; renderCard(); schedule(); }
       else if (lower === 'h' && !wordButton.hidden && !wordButton.disabled) { event.preventDefault(); wordButton.click(); }
       else if (lower === 's' && !soundsButton.hidden && !soundsButton.disabled) { event.preventDefault(); soundsButton.click(); }
+      else if (lower === 'b' && !blendButton.hidden && !blendButton.disabled) { event.preventDefault(); blendButton.click(); }
+      else if (lower === 't') {
+        const phonemeBtns = Array.from(card.querySelectorAll('.awp-phonemes button.awp-phoneme-btn'));
+        if (phonemeBtns.length) {
+          event.preventDefault();
+          const nextTile = phonemeBtns.find(b => b.dataset.awpTapped !== 'true' && !b.disabled);
+          if (nextTile) { nextTile.click(); }
+          else {
+            if (!revealed && !reveal.hidden && !reveal.disabled) { revealed = true; renderCard(); schedule(); }
+            if (!blendButton.hidden && !blendButton.disabled) blendButton.click();
+          }
+        }
+      }
+      else if (lower === 'c') {
+        event.preventDefault();
+        cycleCardTheme();
+      }
       else if (lower === 'f' && !fullscreen.hidden && !fullscreen.disabled) { event.preventDefault(); fullscreen.click(); }
       else if (lower === 'm' && !reviewButton.hidden && !reviewButton.disabled) { event.preventDefault(); reviewButton.click(); }
       else if ((event.key === 'PageDown' || event.key === 'PageUp') && stage.scrollHeight <= stage.clientHeight + 2) { event.preventDefault(); move(event.key === 'PageDown' ? 1 : -1); }
@@ -1057,6 +1420,11 @@
         const choices = card.querySelectorAll('.awp-choices button');
         const target = choices[Number(event.key) - 1];
         if (target && !target.disabled && target.getAttribute('aria-disabled') !== 'true') { event.preventDefault(); target.click(); }
+      }
+      else if (/^[1-9]$/.test(event.key)) {
+        const phonemeBtns = card.querySelectorAll('.awp-phonemes button.awp-phoneme-btn');
+        const pTarget = phonemeBtns[Number(event.key) - 1];
+        if (pTarget && !pTarget.disabled) { event.preventDefault(); pTarget.click(); }
       }
     }
     // Touch and pen only (a mouse keeps its buttons and keys): a tap on the card reveals,
@@ -1067,24 +1435,35 @@
     function pointerDown(event) { touchStart = event.isPrimary === false || annotateOpen || stage.dataset.awpAnnotating === 'true' || event.target.closest?.('.allo-anno-scope') ? null : { x: event.clientX, y: event.clientY, at: Date.now() }; }
     function pointerUp(event) {
       const start = touchStart; touchStart = null;
-      if (!start || dead || finished || !current() || event.pointerType === 'mouse') return;
+      if (!start || dead || !current() || event.pointerType === 'mouse') return;
       if (event.target && event.target.closest && event.target.closest('button,a,input,select,textarea,[role="button"]')) return;
       const dx = event.clientX - start.x, dy = event.clientY - start.y;
-      if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - start.at < 1000) { move((dx < 0) !== (host.dir === 'rtl') ? 1 : -1); return; }
+      const isSwipe = Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - start.at < 1000;
+      if (finished) {
+        if (isSwipe && ((dx < 0) === (host.dir === 'rtl'))) { render(); stage.focus(); }
+        return;
+      }
+      if (isSwipe) { move((dx < 0) !== (host.dir === 'rtl') ? 1 : -1); return; }
       if (Math.abs(dx) > 10 || Math.abs(dy) > 10) return;
       if (!reveal.hidden && !reveal.disabled) { revealed = true; renderCard(); schedule(); }
       else move(1);
     }
     function pointerCancel() { touchStart = null; }
+    function syncStageScrollCue() {
+      const moreBelow = stage.scrollHeight > stage.clientHeight + 10 && (stage.scrollTop + stage.clientHeight) < (stage.scrollHeight - 10);
+      if (moreBelow) stage.dataset.awpScrollable = 'true';
+      else stage.removeAttribute('data-awp-scrollable');
+    }
+    stage.addEventListener('scroll', syncStageScrollCue, { passive: true });
     stage.addEventListener('pointerdown', pointerDown); stage.addEventListener('pointerup', pointerUp); stage.addEventListener('pointercancel', pointerCancel);
     function visibility() { if (doc.hidden) { running = false; stopAudio(); updateTimer(); schedule(); } }
-    function fullscreenChange() { setLabel(fullscreen, doc.fullscreenElement ? 'exit_full_screen' : 'full_screen', doc.fullscreenElement ? 'Exit full screen' : 'Full screen'); }
+    function fullscreenChange() { setLabel(fullscreen, doc.fullscreenElement ? 'exit_full_screen' : 'full_screen', doc.fullscreenElement ? 'Exit full screen' : 'Full screen'); syncStageScrollCue(); }
     const unwatchReading = watchCardReading(stage, () => options, core);
     function warnUnsavedExit(event) { if (editGuard.dirty()) { event.preventDefault(); event.returnValue = ''; } }
     function onMuteChanged() { if (isGlobalMuted()) stopAudio(); }
     win.addEventListener('beforeunload', warnUnsavedExit);
     win.addEventListener('alloflow-mute-changed', onMuteChanged);
-    function destroy() { if (dead) return; savingSet?.abort(); win.removeEventListener('beforeunload', warnUnsavedExit); win.removeEventListener('alloflow-mute-changed', onMuteChanged); openingSet?.abort(); captureCardGeometry(); dead = true; unwatchReading(); if (timer) win.clearTimeout(timer); stopAudio(); if (annotate) { annotate.destroy(); annotate = null; } host.removeEventListener('keydown', keydown); doc.removeEventListener('visibilitychange', visibility); doc.removeEventListener('fullscreenchange', fullscreenChange); win.removeEventListener('pagehide', destroy); if (doc.fullscreenElement === host && doc.exitFullscreen) doc.exitFullscreen().catch(() => {}); }
+    function destroy() { if (dead) return; savingSet?.abort(); win.removeEventListener('beforeunload', warnUnsavedExit); win.removeEventListener('alloflow-mute-changed', onMuteChanged); stage.removeEventListener('scroll', syncStageScrollCue); openingSet?.abort(); captureCardGeometry(); dead = true; unwatchReading(); if (timer) win.clearTimeout(timer); stopAudio(); if (annotate) { annotate.destroy(); annotate = null; } host.removeEventListener('keydown', keydown); doc.removeEventListener('visibilitychange', visibility); doc.removeEventListener('fullscreenchange', fullscreenChange); win.removeEventListener('pagehide', destroy); if (doc.fullscreenElement === host && doc.exitFullscreen) doc.exitFullscreen().catch(() => {}); }
     host.tabIndex = -1; host.addEventListener('keydown', keydown); doc.addEventListener('visibilitychange', visibility); doc.addEventListener('fullscreenchange', fullscreenChange); win.addEventListener('pagehide', destroy);
     try { render(); host.focus(); } catch (error) { destroy(); throw error; }
     return { destroy, captureCardGeometry };
@@ -1127,7 +1506,7 @@
 
   // The player's strings, translated once per dialog and handed to the player (and
   // to the offline file). English stays inline in the player as the fallback.
-  const PLAYER_STRINGS = [["word_practice.back_to_setup","Back to setup"],["word_practice.annotate","Annotate"],["word_practice.word_origin","Word origin: {origin}"],["word_practice.full_screen","Full screen"],["word_practice.exit_full_screen","Exit full screen"],["word_practice.full_screen_unavailable","Full screen is unavailable in this browser."],["word_practice.practice_card","Practice card"],["word_practice.previous","Previous"],["word_practice.next","Next"],["word_practice.reveal_answer","Reveal answer"],["word_practice.hear_word","Hear word"],["word_practice.hear_sounds","Hear sounds"],["word_practice.start_timer","Start timer"],["word_practice.pause_timer","Pause timer"],["word_practice.add_to_review","Add to review"],["word_practice.remove_from_review","Remove from review"],["word_practice.new_round","New round"],["word_practice.start_review","Start review ({count})"],["word_practice.keys_help_timed","Arrow keys or Page Up/Down: move · Space: start or pause timer · R: reveal · H/S: audio · M: review · F: full screen"],["word_practice.keys_help_manual","Arrow keys or Page Up/Down: move · Space: next card · R: reveal · H/S: audio · M: review · F: full screen"],["word_practice.recording_unavailable","The complete recording is not available for this word."],["word_practice.recording_failed","This browser could not play the recording."],["word_practice.answer","Answer: {answer}"],["word_practice.sentence_correct","Yes. {answer} completes the sentence."],["word_practice.sentence_try_again","Try another word. Read the whole sentence again."],["word_practice.spell_listen","Listen, then spell the word."],["word_practice.spell_teacher","Ask your teacher to say the word, then spell it."],["word_practice.blend_help","Say the sounds, then blend the word."],["word_practice.no_meaning","No meaning or example has been prepared for this word."],["word_practice.show_meaning","Show meaning"],["word_practice.show_word","Show word"],["word_practice.card_announce","Card {n} of {total}. {visible}"],["word_practice.card_progress","Card {n} of {total}"],["word_practice.add_words","Add words to begin practice."],["word_practice.round_complete","Round complete. Start a new round or review the words you marked."],["word_practice.practice_label","Word practice"]];
+  const PLAYER_STRINGS = [["word_practice.back_to_setup","Back to setup"],["word_practice.annotate","Annotate"],["word_practice.word_origin","Word origin: {origin}"],["word_practice.full_screen","Full screen"],["word_practice.exit_full_screen","Exit full screen"],["word_practice.full_screen_unavailable","Full screen is unavailable in this browser."],["word_practice.practice_card","Practice card"],["word_practice.previous","Previous"],["word_practice.next","Next"],["word_practice.reveal_answer","Reveal answer"],["word_practice.hear_word","Hear word"],["word_practice.hear_sounds","Hear sounds"],["word_practice.start_timer","Start timer"],["word_practice.pause_timer","Pause timer"],["word_practice.add_to_review","Add to review"],["word_practice.remove_from_review","Remove from review"],["word_practice.new_round","New round"],["word_practice.start_review","Start review ({count})"],["word_practice.keys_help_timed","Arrow keys or Page Up/Down: move · Space: start or pause timer · R: reveal · H/S/B: word/sounds/blend · T/1–9: tap sound · C: card style · M: review · F: full screen"],["word_practice.keys_help_manual","Arrow keys or Page Up/Down: move · Space: next card · R: reveal · H/S/B: word/sounds/blend · T/1–9: tap sound · C: card style · M: review · F: full screen"],["word_practice.recording_unavailable","The complete recording is not available for this word."],["word_practice.recording_failed","This browser could not play the recording."],["word_practice.answer","Answer: {answer}"],["word_practice.sentence_correct","Yes. {answer} completes the sentence."],["word_practice.sentence_try_again","Try another word. Read the whole sentence again."],["word_practice.spell_listen","Listen, then spell the word."],["word_practice.spell_teacher","Ask your teacher to say the word, then spell it."],["word_practice.blend_help","Say the sounds, then blend the word."],["word_practice.style_paper","Plain"],["word_practice.style_cream","Warm"],["word_practice.style_mist","Blue tint"],["word_practice.style_sage","Calm sage"],["word_practice.style_midnight","Projector dark"],["word_practice.no_meaning","No meaning or example has been prepared for this word."],["word_practice.show_meaning","Show meaning"],["word_practice.show_word","Show word"],["word_practice.card_announce","Card {n} of {total}. {visible}"],["word_practice.card_progress","Card {n} of {total}"],["word_practice.add_words","Add words to begin practice."],["word_practice.round_complete","Round complete. Start a new round or review the words you marked."],["word_practice.practice_label","Word practice"]];
   PLAYER_STRINGS.push(['word_practice.keyboard_shortcuts', 'Keyboard shortcuts']);
   PLAYER_STRINGS.push(['word_practice.download_started', 'Download started'], ['word_practice.confirm_download_help', 'Check that the word set file is in your downloads before confirming. If the download was cancelled or blocked, keep editing and try again.'], ['word_practice.confirm_download_saved', 'I saved the file'], ['word_practice.keep_editing', 'Keep editing'], ['word_practice.download_newer_changes', 'More changes were made after this download. Download the updated word set before confirming it is saved.'], ['word_practice.download_confirmed', 'Download confirmed. Your current word set changes are marked as saved.'], ['word_practice.download_unconfirmed', 'Download not confirmed. Your unsaved changes are still protected.']);
   PLAYER_STRINGS.push(['word_practice.audio_language_omitted', '{count} saved recordings use a different language and are not played. Prepare replacement audio in Present & Export.']);
@@ -1627,7 +2006,10 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
         } else if (opts.mode === 'sentence') {
           passage(item.sentenceActivity.prompt, 'sentence', 'awp-preview-detail awp-preview-prompt');
           const choices = make('ul', null, preview, 'awp-preview-choices');
-          item.sentenceActivity.choices.forEach(choice => passage(choice, 'term', 'awp-preview-choice', choices, 'li'));
+          item.sentenceActivity.choices.forEach((choice, choiceIndex) => {
+            const node = passage(choice, 'term', 'awp-preview-choice', choices, 'li');
+            if (choiceIndex < 9) node.dataset.awpChoiceNum = String(choiceIndex + 1);
+          });
           if (previewRevealed) {
             const marker = '\ufff0', template = tx('word_practice.answer', 'Answer: {answer}', { answer: marker }), parts = template.split(marker);
             const answer = make('p', '', preview, 'awp-preview-feedback'); setLanguage(answer, dialogTextLanguages.get(template) || 'English');
@@ -1636,8 +2018,8 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
             if (parts.length === 2) answer.appendChild(doc.createTextNode(parts[1]));
           }
         } else if (opts.mode === 'spelling' && !previewRevealed) {
-          if (opts.includeAudio && item.wordAudio) label('spell_listen', 'Listen, then spell the word.');
-          else label('spell_teacher', 'Ask your teacher to say the word, then spell it.');
+          if (opts.includeAudio && item.wordAudio) label('spell_listen', 'Listen, then spell the word.', 'awp-preview-detail awp-spelling-prompt');
+          else label('spell_teacher', 'Ask your teacher to say the word, then spell it.', 'awp-preview-detail awp-spelling-prompt');
         } else if (opts.mode === 'blend' && !previewRevealed && item.phonemes.length) {
           const sounds = setLanguage(make('div', null, preview, 'awp-preview-sounds'), fieldLanguage('term'));
           item.phonemes.forEach(sound => passage(sound.label, 'term', 'awp-preview-sound', sounds, 'span'));

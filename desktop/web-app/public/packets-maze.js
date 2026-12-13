@@ -485,6 +485,7 @@
     var paperTitle = document.querySelector('#paper-maze-fold > summary');
     if (paperTitle) paperTitle.textContent = isProbe ? 'Print paper check & answer key' : 'Print practice & answer key';
     setText('print-paper-maze', isProbe ? 'Print paper check' : 'Print practice sheet');
+    if ($('print-maze-di-script') && isProbe) $('print-maze-di-script').hidden = true;
     $('check-opts').hidden = !isProbe;
     if ($('practice-opts')) $('practice-opts').hidden = isProbe;
     if ($('f-read-aloud')) $('f-read-aloud').checked = !isProbe && !!state.readAloud;
@@ -503,10 +504,10 @@
   function drawBilingualPills() {
     var host = $('bilingual-langs');
     if (!host || !bilingualMod || !bilingualMod.LANGUAGES) return;
-    var codes = Array.isArray(bilingualMod.SUPPORTED_LANGUAGES) ? bilingualMod.SUPPORTED_LANGUAGES : Object.keys(bilingualMod.LANGUAGES);
+    var codes = Array.isArray(bilingualMod.ALL_LANGUAGES) ? bilingualMod.ALL_LANGUAGES : (Array.isArray(bilingualMod.SUPPORTED_LANGUAGES) ? bilingualMod.SUPPORTED_LANGUAGES : Object.keys(bilingualMod.LANGUAGES));
     host.textContent = '';
     codes.forEach(function (code) {
-      var lang = bilingualMod.LANGUAGES[code];
+      var lang = (typeof bilingualMod.getLanguagePack === 'function' ? bilingualMod.getLanguagePack(code) : null) || bilingualMod.LANGUAGES[code];
       if (!lang) return;
       var on = state.homeLanguages.indexOf(lang.code) >= 0;
       var lbl = el('label', 'pill' + (on ? ' is-on' : ''));
@@ -522,7 +523,7 @@
         lbl.className = 'pill' + (cb.checked ? ' is-on' : '');
         remember();
         updateSupportsSummary();
-        if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages);
+        if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages, { allLanguages: true });
         if (built) drawPaperSheet(currentGenerated(), built);
       });
       lbl.appendChild(cb);
@@ -530,7 +531,7 @@
       lbl.appendChild(el('span', 'pill-ex', lang.name + (lang.dir === 'rtl' ? ' (RTL)' : '')));
       host.appendChild(lbl);
     });
-    if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages);
+    if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages, { allLanguages: true });
   }
 
   function drawStep2PreviewAndTargets() {
@@ -787,6 +788,7 @@
     $('try').hidden = true;
     if ($('download-docx')) $('download-docx').hidden = true;
     if ($('download-bundle')) $('download-bundle').hidden = true;
+    if ($('print-maze-di-script')) $('print-maze-di-script').hidden = true;
     $('after-save').hidden = true;
     $('making').hidden = false;
     setText('making-line', 'Building the Maze file in this browser tab...');
@@ -931,6 +933,7 @@
       }
       drawBatch();
       drawPaperSheet(gen, res);
+      openPendingMazeScript();
     } catch (err) {
       $('making').hidden = true;
       buildProblem(err);
@@ -945,7 +948,7 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
   var WS_BILINGUAL_FALLBACK = {
     es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee el pasaje en silencio. En cada grupo entre par\u00e9ntesis, encierra en un c\u00edrculo la palabra que tiene m\u00e1s sentido en la oraci\u00f3n.' },
     fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis le passage en silence. Pour chaque groupe entre parenth\u00e8ses, entoure le mot qui a le plus de sens dans la phrase.' },
@@ -960,7 +963,15 @@
     ln: { code: 'ln', name: 'Lingala', nativeName: 'Ling\u00e1la', dir: 'ltr', directionsHeading: 'Malako (Ling\u00e1la)', directionsText: 'T\u00e1ng\u00e1 lisolo na motema. Na lisanga mokomoko ya maloba oyo ezali na kati ya ( ), sal\u00e1 mol\u0254ng\u0254 zingazinga ya liloba oyo ebongi mal\u00e1mu koleka na fraze.' },
     rw: { code: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr', directionsHeading: 'Amabwiriza (Ikinyarwanda)', directionsText: 'Soma umwandiko bucece. Muri buri tsinda ry\'amagambo riri hagati ya ( ), zengurutsa ijambo rijyanye neza n\'interuro kurusha ayandi.' },
     rn: { code: 'rn', name: 'Kirundi', nativeName: 'Ikirundi', dir: 'ltr', directionsHeading: 'Amabwirizwa (Ikirundi)', directionsText: 'Soma igisomwa ucecetse. Mu mugwi w\'amajambo wose uri hagati ya ( ), shira uruziga ku jambo rihuye neza n\'interuro kuruta ayandi.' },
-    ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', directionsText: '\u0645\u062a\u0646 \u067e\u0647 \u0686\u0648\u067e\u062a\u06cc\u0627 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626. \u062f \u0642\u0648\u0633\u0648\u0646\u0648 \u067e\u0647 \u0647\u0631\u0647 \u0689\u0644\u0647 \u06a9\u06d0\u060c \u062f \u0647\u063a\u06d0 \u06a9\u0644\u0645\u06d0 \u0634\u0627\u0648\u062e\u0648\u0627 \u06a9\u0693\u06cd \u0648\u06a9\u0627\u0696\u0626 \u0686\u06d0 \u067e\u0647 \u062c\u0645\u0644\u0647 \u06a9\u06d0 \u062a\u0631 \u067c\u0648\u0644\u0648 \u069a\u0647 \u0645\u0639\u0646\u0627 \u0648\u0631\u06a9\u0648\u064a.' }
+    ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', directionsText: '\u0645\u062a\u0646 \u067e\u0647 \u0686\u0648\u067e\u062a\u06cc\u0627 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626. \u062f \u0642\u0648\u0633\u0648\u0646\u0648 \u067e\u0647 \u0647\u0631\u0647 \u0689\u0644\u0647 \u06a9\u06d0\u060c \u062f \u0647\u063a\u06d0 \u06a9\u0644\u0645\u06d0 \u0634\u0627\u0648\u062e\u0648\u0627 \u06a9\u0693\u06cd \u0648\u06a9\u0627\u0696\u0626 \u0686\u06d0 \u067e\u0647 \u062c\u0645\u0644\u0647 \u06a9\u06d0 \u062a\u0631 \u067c\u0648\u0644\u0648 \u069a\u0647 \u0645\u0639\u0646\u0627 \u0648\u0631\u06a9\u0648\u064a.' },
+    uk: { code: 'uk', name: "Ukrainian", nativeName: "Українська", dir: 'ltr', directionsHeading: "Вказівки (Українська)", directionsText: "Прочитай уривок про себе. У кожній групі в дужках обведи слово, яке найкраще підходить за змістом речення." },
+    ru: { code: 'ru', name: "Russian", nativeName: "Русский", dir: 'ltr', directionsHeading: "Инструкции (Русский)", directionsText: "Прочитай отрывок про себя. В каждой группе в скобках обведи слово, которое лучше всего подходит по смыслу предложения." },
+    hi: { code: 'hi', name: "Hindi", nativeName: "हिन्दी", dir: 'ltr', directionsHeading: "निर्देश (हिन्दी)", directionsText: "अनुच्छेद को मन में पढ़ो। कोष्ठक के हर समूह में उस शब्द पर गोला लगाओ जो वाक्य में सबसे सही बैठता है।" },
+    bn: { code: 'bn', name: "Bengali", nativeName: "বাংলা", dir: 'ltr', directionsHeading: "নির্দেশনা (বাংলা)", directionsText: "অনুচ্ছেদটি মনে মনে পড়ো। বন্ধনীর প্রতিটি দলের মধ্যে বাক্যের অর্থের সঙ্গে সবচেয়ে ভালো মেলে এমন শব্দটিতে গোল দাগ দাও।" },
+    ur: { code: 'ur', name: "Urdu", nativeName: "اردو", dir: 'rtl', directionsHeading: "ہدایات (اردو)", directionsText: "عبارت کو دل میں پڑھو۔ قوسین کے ہر گروپ میں اس لفظ پر دائرہ لگاؤ جو جملے کے مفہوم کے مطابق سب سے بہتر ہو۔" },
+    ne: { code: 'ne', name: "Nepali", nativeName: "नेपाली", dir: 'ltr', directionsHeading: "निर्देशन (नेपाली)", directionsText: "अनुच्छेद मनमनै पढ। कोष्ठकभित्रको हरेक समूहमा वाक्यको अर्थसँग सबैभन्दा मिल्ने शब्दमा गोलो लगाऊ।" },
+    ko: { code: 'ko', name: "Korean", nativeName: "한국어", dir: 'ltr', directionsHeading: "안내 (한국어)", directionsText: "글을 눈으로 읽으세요. 괄호 안의 각 묶음에서 문장의 뜻에 가장 잘 맞는 낱말에 동그라미를 치세요." },
+    tl: { code: 'tl', name: "Tagalog", nativeName: "Tagalog", dir: 'ltr', directionsHeading: "Mga tagubilin (Tagalog)", directionsText: "Basahin nang tahimik ang talata. Sa bawat pangkat sa loob ng panaklong, bilugan ang salitang pinakaangkop sa diwa ng pangungusap." }
   };
 
   function wsEsc(val) {
@@ -1000,7 +1011,7 @@
     if (!code) return null;
     var fb = WS_BILINGUAL_FALLBACK[code];
     var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
-    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var src = mod && ((typeof mod.getLanguagePack === 'function' && mod.getLanguagePack(code)) || (mod.LANGUAGES && mod.LANGUAGES[code])) || null;
     var str = src && src.strings ? src.strings : null;
     var isCheck = typeof isCheckArg === 'boolean' ? isCheckArg : !!(state && (state.mode === 'probe' || state.mode === 'check'));
     var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
@@ -1152,6 +1163,7 @@
       host.hidden = true;
       if ($('download-docx')) $('download-docx').hidden = true;
       if ($('download-bundle')) $('download-bundle').hidden = true;
+      if ($('print-maze-di-script')) $('print-maze-di-script').hidden = true;
       return;
     }
     var opts = getPaperPrintOpts();
@@ -1268,6 +1280,7 @@
     }
 
     host.setAttribute('data-ready', '1');
+    if ($('print-maze-di-script')) $('print-maze-di-script').hidden = !(res && res.mode === 'practice' && gen.items.length > 0);
     if ($('download-docx')) $('download-docx').hidden = false;
     if ($('download-bundle')) $('download-bundle').hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
     var fold = $('paper-maze-fold');
@@ -1409,6 +1422,82 @@
 
   var zipLoadPromise = null;
   var docxLoadPromise = null;
+  var printCardsLoadPromise = null;
+
+  function ensurePrintCards() {
+    if (document && document.head && !document.querySelector('link[href="packets-print-cards.css"]')) {
+      var lk = document.createElement('link');
+      lk.rel = 'stylesheet';
+      lk.href = 'packets-print-cards.css';
+      document.head.appendChild(lk);
+    }
+    if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openMazeDiScript === 'function') {
+      return Promise.resolve(window.AlloPacketPrintCards);
+    }
+    if (printCardsLoadPromise) return printCardsLoadPromise;
+    printCardsLoadPromise = new Promise(function (resolve, reject) {
+      var settled = false;
+      var sc = null;
+      var timer = 0;
+      var clearT = function () { if (timer && typeof window.clearTimeout === 'function') { window.clearTimeout(timer); timer = 0; } };
+      var fail = function (msg) {
+        if (settled) return;
+        settled = true;
+        clearT();
+        try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        printCardsLoadPromise = null;
+        reject(new Error(msg));
+      };
+      var finish = function () {
+        if (settled) return;
+        settled = true;
+        clearT();
+        if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openMazeDiScript === 'function') {
+          resolve(window.AlloPacketPrintCards);
+        } else {
+          try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+          printCardsLoadPromise = null;
+          reject(new Error('Teacher script helper did not load'));
+        }
+      };
+      var existing = document.querySelector('script[data-allo-print-cards="1"]');
+      if (existing) {
+        sc = existing;
+        if (existing.getAttribute('data-loaded') === '1') { finish(); return; }
+        existing.addEventListener('load', finish, { once: true });
+        existing.addEventListener('error', function () { fail('could not load packets-print-cards.js'); }, { once: true });
+        if (typeof window.setTimeout === 'function') timer = window.setTimeout(function () { fail('timed out loading packets-print-cards.js'); }, 12000);
+        return;
+      }
+      var s = document.createElement('script');
+      sc = s;
+      s.src = 'packets-print-cards.js';
+      s.async = true;
+      s.setAttribute('data-allo-print-cards', '1');
+      s.addEventListener('load', function () { s.setAttribute('data-loaded', '1'); finish(); }, { once: true });
+      s.addEventListener('error', function () { fail('could not load packets-print-cards.js'); }, { once: true });
+      (document.head || document.body || document.documentElement).appendChild(s);
+      if (typeof window.setTimeout === 'function') timer = window.setTimeout(function () { fail('timed out loading packets-print-cards.js'); }, 12000);
+    });
+    return printCardsLoadPromise;
+  }
+
+  function mazeDiScriptState(genArg, resArg) {
+    var gen = genArg || currentGenerated();
+    var res = resArg || built;
+    var mode = (res && res.mode) || (state && state.mode) || 'probe';
+    return {
+      kind: 'maze_di_script',
+      title: (res && res.lesson && res.lesson.title) || (state && state.title) || 'Reading Maze Practice',
+      mode: mode,
+      passage: (state && state.passage) || '',
+      everyN: (gen && gen.everyN) || (state && state.everyN) || 7,
+      items: gen && Array.isArray(gen.items) ? gen.items : [],
+      readAloud: mode === 'practice' && !!(state && state.readAloud),
+      homeLanguages: state && Array.isArray(state.homeLanguages) ? state.homeLanguages.slice() : [],
+      bilingualGlossary: mode === 'practice' ? parseGlossaryText(state && state.glossaryText) : null
+    };
+  }
 
   function ensureZip() {
     if (window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function') {
@@ -1641,7 +1730,7 @@
     var btn = $('download-bundle');
     if (btn) btn.disabled = true;
     announce('Preparing classroom bundle (.zip)...');
-    var finishBundle = function (docxEntry) {
+    var finishBundle = function (docxEntry, scriptHtml) {
       try {
         var zip = window.AlloPacketZip.create();
         var enc = new TextEncoder();
@@ -1668,6 +1757,10 @@
           zip.add(docxEntry.name, docxEntry.bytes);
           bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: isCheckBundle ? 'Editable Word Maze check (.docx)' : 'Editable Word Maze worksheet (.docx)' });
         }
+        if (!isCheckBundle && scriptHtml) {
+          zip.add('05-Maze-Teacher-Script.html', enc.encode(scriptHtml));
+          bundleFiles.push({ name: '05-Maze-Teacher-Script.html', role: 'Teacher only', note: 'Direct Instruction Teacher script (I do, we do, you do) — keep separate from students' });
+        }
         if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
           zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
             title: (gen && gen.title) || (state && state.title) || (isCheckBundle ? 'Reading Maze Check' : 'Reading Maze Practice'),
@@ -1691,15 +1784,28 @@
         return false;
       }
     };
-    return Promise.all([ensureZip(), ensureDocx()]).then(function (mods) {
-      var zipMod = mods[0], docxMod = mods[1];
-      var builtDocx = buildMazeDocxModelAndOpts(gen, built, Object.assign({}, overrides || {}, { filename: '04-Maze-Editable.docx' }));
-      if (!builtDocx || !docxMod) return finishBundle(null);
-      builtDocx.options.zip = zipMod;
-      var docxRes = docxMod.buildMazeWorksheetDocx(builtDocx.payload, builtDocx.options);
-      return finishBundle(docxRes && docxRes.bytes ? { name: '04-Maze-Editable.docx', bytes: docxRes.bytes } : null);
+    var wantScript = !(state && state.mode === 'probe');
+    var scriptPromise = wantScript
+      ? ensurePrintCards().then(function (pc) {
+        if (pc && typeof pc.buildMazeDiScriptHtml === 'function') {
+          var mzOptsForScript = getPaperPrintOpts(overrides);
+          return pc.buildMazeDiScriptHtml(mazeDiScriptState(gen, built), { pageSize: mzOptsForScript ? mzOptsForScript.pageSize : 'letter' });
+        }
+        return '';
+      }).catch(function () { return ''; })
+      : Promise.resolve('');
+    return Promise.all([ensureZip(), ensureDocx().catch(function () { return null; }), scriptPromise]).then(function (mods) {
+      var zipMod = mods[0], docxMod = mods[1], scriptHtml = mods[2] || '';
+      var builtDocx = docxMod ? buildMazeDocxModelAndOpts(gen, built, Object.assign({}, overrides || {}, { filename: '04-Maze-Editable.docx' })) : null;
+      var docxEntry = null;
+      if (builtDocx && docxMod) {
+        builtDocx.options.zip = zipMod;
+        var docxRes = docxMod.buildMazeWorksheetDocx(builtDocx.payload, builtDocx.options);
+        if (docxRes && docxRes.bytes) docxEntry = { name: '04-Maze-Editable.docx', bytes: docxRes.bytes };
+      }
+      return finishBundle(docxEntry, scriptHtml);
     }).catch(function () {
-      return finishBundle(null);
+      return finishBundle(null, '');
     }).then(function (ok) {
       if (btn) btn.disabled = false;
       return ok;
@@ -1841,6 +1947,18 @@
   }
 
   var reopenPending = null;
+  var pendingAutoScript = false;
+
+  function openPendingMazeScript() {
+    if (!pendingAutoScript) return;
+    pendingAutoScript = false;
+    if (!built || !state || state.mode === 'probe') return;
+    ensurePrintCards().then(function (pc) {
+      if (built && state && state.mode !== 'probe' && pc && typeof pc.openMazeDiScript === 'function') {
+        pc.openMazeDiScript(mazeDiScriptState(currentGenerated(), built));
+      }
+    }).catch(function () {});
+  }
 
   function showReopenNote(line, notes, page) {
     setText('reopen-line', line);
@@ -1971,7 +2089,13 @@
     state.title = cleanTitle;
     if ($('f-title')) $('f-title').value = state.title;
     remember();
-    gotoStep(1, false);
+    var wantScript = draft.openScript === true && state.mode !== 'probe';
+    if (wantScript) {
+      pendingAutoScript = true;
+      gotoStep(3, false);
+    } else {
+      gotoStep(1, false);
+    }
     syncPaperControls();
 
     var studentCodes = [];
@@ -2020,7 +2144,14 @@
     if (typeof handoff.take !== 'function' || h !== (handoff.HASH || '#open-file')) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     handoff.take().then(function (file) {
-      if (file && file.bytes) handleReopenBytes(file.bytes, file.name);
+      if (file && file.bytes) {
+        var wantHandedScript = file.openScript === true;
+        handleReopenBytes(file.bytes, file.name);
+        if (wantHandedScript && state && state.mode !== 'probe' && state.mode !== 'check' && !validateStep1()) {
+          pendingAutoScript = true;
+          gotoStep(3, false);
+        }
+      }
     }, function () {});
   }
 
@@ -2173,6 +2304,18 @@
         if (typeof window.print === 'function') window.print();
       });
     }
+    if ($('print-maze-di-script')) {
+      $('print-maze-di-script').addEventListener('click', function () {
+        if (!built || (state && state.mode === 'probe')) return;
+        ensurePrintCards().then(function (pc) {
+          if (pc && typeof pc.openMazeDiScript === 'function') {
+            pc.openMazeDiScript(mazeDiScriptState(currentGenerated(), built));
+          }
+        }).catch(function () {
+          announce('Could not open the Teacher script on this browser.');
+        });
+      });
+    }
     if ($('download-docx')) {
       $('download-docx').addEventListener('click', function () { downloadDocx(); });
     }
@@ -2296,15 +2439,38 @@
     state = recall();
     // A specific choice on the home page takes precedence over the last mode.
     // Direct visits, files and follow-up drafts keep their own settings.
-    var startMode = /^#(practice|check)-mode$/.exec(window.location.hash);
-    if (startMode) {
-      state.mode = startMode[1] === 'practice' ? 'practice' : 'probe';
+    var rawStartHash = String(window.location.hash || '');
+    var startKind = '', hasScriptFlag = false;
+    if (rawStartHash && rawStartHash.charAt(0) === '#') {
+      rawStartHash.slice(1).split('&').forEach(function (seg) {
+        var low = String(seg || '').trim().toLowerCase();
+        if (low === 'check-mode') startKind = 'check';
+        else if ((low === 'practice-mode' || low === 'mode=practice') && startKind !== 'check') startKind = 'practice';
+        else if (low === 'script=1') hasScriptFlag = true;
+      });
+    }
+    var startWithScript = false;
+    if (startKind || hasScriptFlag) {
+      state.mode = startKind === 'check' ? 'probe' : 'practice';
+      if (state.mode === 'practice' && hasScriptFlag) startWithScript = true;
       remember(); // Keep the chosen mode on reload after removing the fragment.
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     }
     wireEvents();
     window.addEventListener('pagehide', resetPreview);
-    gotoStep(1, false);
+    if (startWithScript) {
+      pendingAutoScript = true;
+      if (validateStep1()) {
+        pendingAutoScript = false;
+        gotoStep(1, false);
+        setText('step-1-problem', 'Pick a starter passage or paste a reading passage first, then open the Teacher script in step 3.');
+      } else {
+        drawStep1();
+        gotoStep(3, false);
+      }
+    } else {
+      gotoStep(1, false);
+    }
     syncPaperControls();
     drawBilingualPills();
     updateSupportsSummary();
@@ -2318,6 +2484,7 @@
     buildDocxModelAndOpts: buildMazeDocxModelAndOpts,
     downloadDocx: downloadDocx,
     downloadClassroomBundle: downloadMazeClassroomBundle,
+    mazeDiScriptState: mazeDiScriptState,
     applyDraft: applyCbmMazeDraft,
     checkHandoff: checkHandoff,
     getState: function () { return state; }

@@ -4186,7 +4186,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     { id: 'g5', opts: ['tig', 'stick', 'mig', 'fcaws'], answer: 0, job: { mat: 'aluminum', thk: 'sheet', loc: 'shop', look: 'visible', vol: 'one' } },
     { id: 'g6', opts: ['mig', 'spot', 'tig', 'stick'], answer: 1, job: { mat: 'steel', thk: 'sheet', loc: 'shop', vol: 'line', budget: 'high' } },
     { id: 'g7', opts: ['stick', 'tig', 'fcawg', 'oxy'], answer: 2, job: { mat: 'steel', thk: 'heavy', loc: 'shop', vol: 'batch' } },
-    { id: 'g8', opts: ['mig', 'tig', 'oxy', 'fcaws'], answer: 3, job: { mat: 'steel', thk: 'plate', loc: 'field', surf: 'dirty', vol: 'one' } }
+    { id: 'g8', opts: ['mig', 'tig', 'fcawg', 'fcaws'], answer: 3, job: { mat: 'steel', thk: 'plate', loc: 'field', surf: 'dirty', vol: 'one' } }
   ];
 
   // ── Process Sleuth ──
@@ -6858,8 +6858,10 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
   window.StemLab.registerTool('weldLab', { color: 'orange',
     name: 'WeldLab — Welding & Metal Joining',
+    label: 'WeldLab — Welding & Metal Joining',
     icon: '\u2692\uFE0F',
     desc: 'Vocational welding simulator covering MIG / TIG / Stick / Oxy-Fuel processes, heat-input physics, weld bead geometry, defect identification, AWS welding symbols, OSHA-aligned PPE, and Maine career pathways (Bath Iron Works, EMCC welding program, AWS certification ladder). Real procedural and conceptual content for skilled-trades exploration — not a watered-down toy.',
+    color: 'orange',
     category: 'engineering',
     aliases: ['welding', 'MIG TIG', 'weld defects', 'skilled trades'],
     _engine: WeldLabPure,
@@ -14758,7 +14760,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             why: __alloT('stem.weldlab.proc2_g8_why', 'Self-shielded flux-core: no gas cylinder needed, it tolerates light rust, and small flux-core welders are made for exactly this job.'),
             whyNot: { mig: __alloT('stem.weldlab.proc2_g8_no_mig', 'Solid-wire MIG needs a shielding-gas cylinder, and there is none.'),
               tig: __alloT('stem.weldlab.proc2_g8_no_tig', 'TIG needs gas and clean metal: neither is available here.'),
-              oxy: __alloT('stem.weldlab.proc2_g8_no_oxy', 'Oxy-fuel needs two gas cylinders and is very slow on 3/16 in steel.') } }
+              oxy: __alloT('stem.weldlab.proc2_g8_no_oxy', 'Oxy-fuel needs two gas cylinders and is very slow on 3/16 in steel.'),
+              fcawg: __alloT('stem.weldlab.proc2_g3_no_fcawg', 'Gas-shielded flux-core still depends on gas from a cylinder, so the wind strips it too. (Self-shielded flux-core would work.)') } }
         };
       }
 

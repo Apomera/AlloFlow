@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const FILE = process.env.NUTRITIONLAB_FILE || 'stem_lab/stem_tool_nutritionlab.js';
@@ -11,11 +12,8 @@ const src = fs.readFileSync(FILE, 'utf8');
 const T = (key, fallback) => fallback;
 
 function arrayVar(name) {
-  const a = src.indexOf('var ' + name + ' = [');
-  if (a < 0) throw new Error('missing ' + name);
-  const b = src.indexOf('\n  ];', a);
   // eslint-disable-next-line no-new-func
-  return new Function('__alloT', src.slice(a, b) + '\n  ];\nreturn ' + name + ';')(T);
+  return new Function('__alloT', sliceBetween(src, 'var ' + name + ' = [', '\n  ];', { file: FILE, label: name }) + '\n  ];\nreturn ' + name + ';')(T);
 }
 
 let cfg, mounted;
@@ -165,11 +163,9 @@ describe('allergens and Maine calendar', () => {
 describe('organ energy shares come from one sourced table', () => {
   // Ko & Jung, Nutrients 2021;13:4556, Table 2 (% of resting energy, men / women).
   const table = { liver: [17, 18], brain: [19, 21], heart: [9, 8], kidneys: [8, 8], muscles: [24, 20] };
-  const a = src.indexOf('var BODY_ENERGY_SHARE = {');
-  const b = src.indexOf('\n  };', a);
   const other = src.match(/var BODY_ENERGY_OTHER_PCT = (\d+);/);
   // eslint-disable-next-line no-new-func
-  const share = new Function(src.slice(a, b) + '\n  };\nreturn BODY_ENERGY_SHARE;')();
+  const share = new Function(sliceBetween(src, 'var BODY_ENERGY_SHARE = {', '\n  };', { file: FILE, label: 'BODY_ENERGY_SHARE' }) + '\n  };\nreturn BODY_ENERGY_SHARE;')();
   it('each named organ is the rounded mean of the men and women columns; the rest makes 100', () => {
     let sum = 0;
     for (const id of Object.keys(table)) {
@@ -213,10 +209,8 @@ describe('Macro Inquiry labels its scores as a made-up classroom model', () => {
 
 describe('Food Label Reader: every wrong answer has its own why', () => {
   it('each question carries one why per wrong choice, kept aligned through the rotation', () => {
-    const a = src.indexOf('var LABELS = [');
-    const b = src.indexOf('function NutritionFactsPanel', a);
     // eslint-disable-next-line no-new-func
-    const labels = new Function('__alloT', src.slice(a, b) + '\nreturn LABELS;')(T);
+    const labels = new Function('__alloT', sliceBetween(src, 'var LABELS = [', 'function NutritionFactsPanel', { file: FILE, label: 'LABELS' }) + '\nreturn LABELS;')(T);
     let n = 0;
     for (const lab of labels) for (const q of lab.questions) {
       expect(Array.isArray(q.why), q.q).toBe(true);

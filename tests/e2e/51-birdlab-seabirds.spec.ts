@@ -31,7 +31,7 @@ async function walk(page: Page) {
   await page.waitForFunction(() => !!(window as any).StemLab?._registry?.birdLab, null, { timeout: 30000 });
   await page.evaluate(() => (window as any).__mount({ birdLab: { view: 'seabirds' } }));
   await page.waitForSelector('[data-seabird-plate]');
-  const chips = page.locator('button[aria-pressed]');
+  const chips = page.locator('div.flex.gap-2.flex-wrap.mb-3 > button[aria-pressed]');
   const n = await chips.count();
   const out: Record<string, Bird | null> = {};
   for (let i = 0; i < n; i++) {

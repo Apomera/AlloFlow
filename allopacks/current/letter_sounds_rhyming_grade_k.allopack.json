@@ -40,7 +40,7 @@
       "timestamp": "2026-12-05T19:35:00.000Z",
       "meta": "Kindergarten • Read-aloud guide • 4 auto-checking goals",
       "data": {
-        "body": "**Teacher & Family Note:** Use **Read Aloud** and say every word slowly out loud! All pictures are completely letter-free so children listen closely with their ears first.\n\n1. Listen to **Listen Close: Sounds, Rhymes & Claps!** and clap along with every word.\n2. Explore the **Sound Picture Glossary** and try the **Crossword** or **Word Scramble** with a helper.\n3. Open the **Lesson Pictures** (*Beginning Sounds & Rhyming Meadow* and *Clap the Beats & Sound Train*) and toggle the labels after guessing aloud.\n4. Keep the **Sound Detective Poster** nearby for quick practice.\n5. Play **Sort It: Which Sound Skill Are We Using?** and say each picture’s name out loud.\n6. Try **Check Your Sound Ears** together.\n7. Share your ideas using **Sound Talk Starters** and **Fun Sound Tricks**.\n8. Go on the **Neighborhood Sound & Rhyme Scavenger Hunt**!\n\nChildren can speak, point, clap, draw, or tap answers with a partner or helper.",
+        "body": "Teacher & Family Note: Use *Read Aloud* and say every word slowly out loud! All pictures are completely letter-free so children listen closely with their ears first.\n\n1. Listen to **Listen Close: Sounds, Rhymes & Claps!** and clap along with every word.\n2. Explore **Sound & Rhyme Picture Glossary** and try the **Crossword** or **Word Scramble** with a helper.\n3. Open **Beginning Sounds & Rhyming Meadow** and **Clap the Beats & The Sound Train**, and toggle the labels after guessing aloud.\n4. Keep **Sound Detective Classroom Poster** nearby for quick practice.\n5. Play **Sort It: Which Sound Skill Are We Using?** and say each picture’s name out loud.\n6. Try **Check Your Sound Ears** together.\n7. Share your ideas using **Sound Talk Starters**, **Fun Sound & Rhyme Tricks**, and **Curious Questions About Sounds & Rhymes**.\n8. Go on **Explore Challenge: Sound & Rhyme Scavenger Hunt!**\n\nChildren can speak, point, clap, draw, or tap answers with a partner or helper.",
         "objectives": [
           {
             "id": "ke-goal-crossword",
@@ -83,7 +83,7 @@
       "title": "Listen Close: Sounds, Rhymes & Claps!",
       "timestamp": "2026-12-05T19:35:01.000Z",
       "meta": "Kindergarten • Read-aloud phonics & rhyming guide",
-      "data": "## Listen Close: Sounds, Rhymes & Claps!\n\n*(Read Aloud Tip: Say every sound out loud slowly together! Tap your knees, clap the beats, and listen closely with your ears.)*\n\n### 1. Listen for the Beginning Sound\n\nEvery spoken word starts with a **beginning sound**—the very first sound your mouth makes!\n\n- Say **sun**, **sock**, and **seal** out loud. All three begin with the smooth **/s/** sound!\n- Say **ball**, **banana**, and **boat**. All three begin with the popping **/b/** sound!\n- Say **moon**, **monkey**, and **mitten**. All three begin with the humming **/m/** sound!\n\n### 2. Rhyming Words Match at the End\n\nTwo words **rhyme** when their **ending sounds** match—even though their beginning sounds are different!\n\n- **cat** and **hat** both end with **-at**.\n- **frog** and **log** both end with **-og**.\n- **bee** and **tree** both end with **-ee**.\n- A whole group of rhyming words that share the same ending—like **bug**, **mug**, and **rug**—is called a **word family**!\n\nWatch out for a common trick: **cat** and **car** start with the same sound, so they share a beginning sound, **not** a rhyme!\n\n### 3. Clap the Beats (Syllables)\n\nWords have musical beats called **syllables**. Place a hand gently under your chin and say each word slowly—every time your chin drops, clap one beat!\n\n- **dog** → 1 clap (*dog*)\n- **tiger** → 2 claps (*ti-ger*)\n- **elephant** → 3 claps (*el-e-phant*)\n- **butterfly** → 3 claps (*but-ter-fly*)\n\n### 4. Stretch and Blend Sounds Into Words\n\nYou can stretch a short word like a three-car train—first sound, middle sound, last sound—and then **blend** the sounds smoothly together without stopping:\n\n- **/c/ … /a/ … /t/** → slide them together → **cat!**\n- Every word needs a **vowel** sound (*a, e, i, o, u*—as in *apple, egg, igloo, octopus, umbrella*) that lets your voice open up and sing, teamed with **consonants** (like *b, d, f, m, s, t*) that shape the start and end of the word!"
+      "data": "## Listen Close: Sounds, Rhymes & Claps!\n\n*(Read Aloud Tip: Say every sound out loud slowly together! Tap your knees, clap the beats, and listen closely with your ears.)*\n\n### 1. Listen for the Beginning Sound and Ending Sound\n\nEvery spoken word starts with a **beginning sound**—the very first sound your mouth makes—and finishes with an **ending sound** at the tail end!\n\n- Say **sun**, **sock**, and **seal** out loud. All three begin with the smooth **/s/** sound!\n- Say **ball**, **banana**, and **boat**. All three begin with the popping **/b/** sound!\n- Say **moon**, **monkey**, and **mitten**. All three begin with the humming **/m/** sound!\n- Now listen to the tail end of **cat** and **hat**—both finish with the crisp **/t/** ending sound!\n\n### 2. Rhyming Words Match at the End\n\nTwo words **rhyme** when their **ending sounds** match—even though their beginning sounds are different!\n\n- **cat** and **hat** both end with **-at**.\n- **frog** and **log** both end with **-og**.\n- **bee** and **tree** both end with **-ee**.\n- A whole group of rhyming words that share the same ending—like **bug**, **mug**, and **rug**—is called a **word family**!\n\nWatch out for a common trick: **cat** and **car** start with the same sound, so they share a beginning sound, **not** a rhyme!\n\n### 3. Clap the Beats (Syllables)\n\nWords have musical beats called **syllables**. Place a hand gently under your chin and say each word slowly—every time your chin drops, clap one beat!\n\n- **dog** → 1 clap (*dog*)\n- **tiger** → 2 claps (*ti-ger*)\n- **elephant** → 3 claps (*el-e-phant*)\n- **butterfly** → 3 claps (*but-ter-fly*)\n\n### 4. Stretch and Blend Sounds Into Words\n\nYou can stretch a short word like a three-car train—first sound, middle sound, last sound—and then **blend** the sounds smoothly together without stopping:\n\n- **/c/ … /a/ … /t/** → slide them together → **cat!**\n- **/s/ … /u/ … /n/** → slide them together → **sun!**\n- Every word needs a **vowel** sound (*a, e, i, o, u*—as in *apple, egg, igloo, octopus, umbrella*) that lets your voice open up and sing, teamed with **consonants** (like *b, d, f, m, s, t*) that shape the start and end of the word!\n\n*(Try It Together: Clap the beats in your own first name, then think of a silly word that rhymes with bug!)*"
     },
     {
       "id": "ke-glossary",
@@ -633,7 +633,7 @@
       "type": "quiz",
       "title": "Check Your Sound Ears",
       "timestamp": "2026-12-05T19:35:07.000Z",
-      "meta": "6 MCQ + 2 oral reflections • read-aloud friendly",
+      "meta": "6 MCQ + 2 oral/short answer • read-aloud friendly",
       "data": {
         "questions": [
           {
@@ -707,6 +707,18 @@
             ],
             "correctAnswer": "No, rhyming words must match at the ending sound",
             "conceptLabel": "rhyme vs beginning sound"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Say ONE real word or ONE silly made-up word that rhymes with CAT, and tell how you know they rhyme.",
+            "expectedAnswer": "Accept any real or silly word ending in -at (such as hat, bat, mat, sat, or zat) with the explanation that both words share the same -at ending sound.",
+            "conceptLabel": "recognizing rhymes"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Put your hand under your chin and say BUTTERFLY slowly. How many syllables (claps) do you hear?",
+            "expectedAnswer": "3 syllables (but-ter-fly), because your chin drops and you clap 3 beats.",
+            "conceptLabel": "counting syllables"
           }
         ],
         "reflections": [

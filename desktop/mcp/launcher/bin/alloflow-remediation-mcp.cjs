@@ -79,7 +79,7 @@ function parseArgs(argv) {
     sha256: null,
     cacheDir: null,
     host: 'auto',
-    allowedRoots: null,
+    allowedRoots: [],
     workspace: null,
     dryRun: false,
     uninstall: false,
@@ -112,8 +112,8 @@ function parseArgs(argv) {
     else if (token.startsWith('--cache-dir=')) opts.cacheDir = token.slice('--cache-dir='.length);
     else if (token === '--host') opts.host = nextVal();
     else if (token.startsWith('--host=')) opts.host = token.slice('--host='.length);
-    else if (token === '--allowed-roots') opts.allowedRoots = nextVal();
-    else if (token.startsWith('--allowed-roots=')) opts.allowedRoots = token.slice('--allowed-roots='.length);
+    else if (token === '--allowed-roots') opts.allowedRoots.push(nextVal());
+    else if (token.startsWith('--allowed-roots=')) opts.allowedRoots.push(token.slice('--allowed-roots='.length));
     else if (token === '--workspace') opts.workspace = nextVal();
     else if (token.startsWith('--workspace=')) opts.workspace = token.slice('--workspace='.length);
     else if (token === '--dry-run') opts.dryRun = true;
@@ -121,7 +121,15 @@ function parseArgs(argv) {
     else if (token === '--force') opts.force = true;
     else if (token === '--no-download') opts.noDownload = true;
     else if (token === '--json') opts.json = true;
-    else if (command === 'run' && token.startsWith('--http')) serverArgs.push(token);
+    else if (command === 'run' && token === '--http') {
+      if (i + 1 < args.length && /^\d+$/.test(args[i + 1])) {
+        i += 1;
+        serverArgs.push('--http=' + args[i]);
+      } else {
+        serverArgs.push('--http');
+      }
+    }
+    else if (command === 'run' && token.startsWith('--http=')) serverArgs.push(token);
     else throw new Error('Unknown option: ' + token);
   }
 
@@ -202,7 +210,7 @@ async function cmdRun(opts, serverArgs) {
   if (process.env.ALLOFLOW_MCP_NO_KEY_FILES !== undefined) {
     env.ALLOFLOW_MCP_NO_KEY_FILES = process.env.ALLOFLOW_MCP_NO_KEY_FILES;
   }
-  if (!opts.allowedRoots && process.env.ALLOFLOW_MCP_ALLOWED_ROOTS !== undefined) {
+  if ((!opts.allowedRoots || !opts.allowedRoots.length) && process.env.ALLOFLOW_MCP_ALLOWED_ROOTS !== undefined) {
     env.ALLOFLOW_MCP_ALLOWED_ROOTS = process.env.ALLOFLOW_MCP_ALLOWED_ROOTS;
   }
 
@@ -325,6 +333,7 @@ function cmdDoctor(opts) {
   const configured = inspectConfiguredHosts(homeDir, opts.workspace || process.cwd());
 
   let substituteFonts = { present: false, ttfCount: 0 };
+  let chromium = { checked: false, installed: null, executablePath: null };
   if (cached && cached.bundleDir) {
     const fontsDir = path.join(cached.bundleDir, 'assets', 'vendor', 'fonts', 'substitutes');
     try {
@@ -333,12 +342,23 @@ function cmdDoctor(opts) {
         substituteFonts = { present: ttfCount > 0, ttfCount };
       }
     } catch (_) {}
+    try {
+      const driverPath = path.join(cached.bundleDir, 'server', 'remediation_headless_driver.cjs');
+      if (fs.existsSync(driverPath)) {
+        const drv = require(driverPath);
+        if (drv && typeof drv.resolveChromium === 'function') {
+          const c = drv.resolveChromium();
+          chromium = { checked: true, playwrightAvailable: Boolean(c && c.chromium), installed: Boolean(c && c.installed), executablePath: (c && c.executablePath) || null };
+        }
+      }
+    } catch (_) {}
   }
 
   const report = {
     launcherVersion: PKG.version,
     node: { version: process.version, supported: isNodeSupported() },
     java,
+    chromium,
     cacheRoot,
     cachedBundle: cached
       ? { present: true, version: cached.version, bundleDir: cached.bundleDir, sha256: cached.sha256, substituteFonts }
@@ -356,6 +376,7 @@ function cmdDoctor(opts) {
   process.stdout.write(`AlloFlow Remediation MCP Doctor (launcher v${PKG.version})\n`);
   process.stdout.write(`- Node.js: ${report.node.version} (${report.node.supported ? 'OK' : 'UPGRADE REQUIRED: >=22.12.0'})\n`);
   process.stdout.write(`- Java (veraPDF PDF/UA-1 & PDF/UA-2 / EPUBCheck): ${java.available ? 'OK (' + java.detail + ')' : 'NOT FOUND (' + java.detail + ')'}\n`);
+  process.stdout.write(`- Chromium: ${chromium.checked ? (chromium.installed ? 'OK (' + (chromium.executablePath || 'installed') + ')' : 'NOT INSTALLED (run remediation_setup)') : 'not checked (bundle not cached yet)'}\n`);
   process.stdout.write(`- Cached bundle v${opts.version}: ${cached ? 'OK (' + cached.bundleDir + '; offline substitute fonts: ' + substituteFonts.ttfCount + ' TTFs)' : 'not cached yet (will fetch on first run/setup)'}\n`);
   process.stdout.write(`- Detected hosts: ${detectedHosts.length ? detectedHosts.join(', ') : 'none auto-detected'}\n`);
   process.stdout.write(`- Configured: ${Object.entries(configured).map(([k, v]) => `${k}=${v}`).join(', ')}\n`);

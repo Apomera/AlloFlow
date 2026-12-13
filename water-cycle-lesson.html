@@ -4,18 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="description" content="Explain how sunlight helps water move through the water cycle. Use the same science goal for every response.">
     <link rel="canonical" href="https://apomera.github.io/AlloFlow/water-cycle-lesson.html">
     <title>Classroom lesson · 10 minutes | AlloFlow</title>
     <link rel="stylesheet" href="promo-guides.css">
+    <script defer src="promo-print.js"></script>
 </head>
 <body>
+    <a class="skip" href="#main">Skip to main content</a>
     <nav aria-label="Guide navigation">
         <a href="./">AlloFlow</a>
         <a href="for-districts.html">For districts</a>
-        <button type="button" onclick="window.print()">Print / Save PDF</button>
+        <button type="button" data-print>Print / Save PDF</button>
     </nav>
-    <main>
+    <main id="main" tabindex="-1">
         <header>
             <strong>AlloFlow &nbsp; / &nbsp; Classroom lesson · 10 minutes</strong>
             <h1>Where did the puddle go?</h1>
@@ -24,7 +27,7 @@
         <section>
             <h2>Read or listen together · 3 minutes</h2>
             <p>Energy from the Sun warms water in lakes and oceans. During evaporation, liquid water changes into water vapor, a gas. As moist air cools, water vapor can condense into tiny liquid droplets that form clouds. When droplets grow large enough, they fall as rain, a form of precipitation. Water collects in lakes, rivers, and oceans, where it can evaporate again. This describes one possible path through the water cycle.</p>
-            <img src="assets/examples/water-cycle.svg" alt="Water rises from a sunny lake, forms droplets in clouds, falls as rain and gathers again." style="display:block;width:72%;max-width:370px;margin:14px auto">
+            <img src="assets/examples/water-cycle.svg" alt="Water rises from a sunny lake, forms droplets in clouds, falls as rain and gathers again." class="lesson-diagram">
         </section>
         <section>
             <h2>Trace one drop with a partner · 4 minutes</h2>

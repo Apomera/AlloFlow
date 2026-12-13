@@ -7,15 +7,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // Host files are read through the helper so handlers moved to host_handlers_source.jsx
 // (wave 6, 2026-11-16) are found where they used to be.
 import { readFileSync } from './helpers/host_source.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import vm from 'node:vm';
 
 const ROOT = process.cwd().replace(/\\/g, '/');
 const source = readFileSync(`${ROOT}/AlloFlowANTI.txt`, 'utf8').replace(/\r\n/g, '\n');
 function between(start, end) {
-  const from = source.indexOf(start);
-  const to = source.indexOf(end, from + start.length);
-  if (from < 0 || to <= from) throw new Error(`Missing host anchors: ${start} -> ${end}`);
-  return source.slice(from, to);
+  return sliceBetween(source, start, end, { file: 'AlloFlowANTI.txt' });
 }
 function lineWith(marker) {
   const lines = source.split('\n').filter((l) => l.includes(marker));
@@ -66,9 +64,9 @@ function evalExpr(expr, scope) {
   const names = Object.keys(scope);
   return new Function(...names, 'return (' + expr + ');')(...names.map((n) => scope[n]));
 }
-const introExpr = (() => { const l = lineWith('canPlayIntro={'); return l.slice(l.indexOf('canPlayIntro={') + 'canPlayIntro={'.length, l.lastIndexOf('}')); })();
-const wizardExpr = (() => { const l = lineWith('isOpen={showWizard && hasSelectedRole'); return l.slice(l.indexOf('isOpen={') + 'isOpen={'.length, l.lastIndexOf('}')); })();
-const wizardMirrorExpr = (() => { const l = lineWith('_guidedWizardOpenRef.current = showWizard'); return l.slice(l.indexOf('=') + 1, l.indexOf(';')).trim(); })();
+const introExpr = (() => { const l = lineWith('canPlayIntro={'); const s = indexOfOrThrow(l, 'canPlayIntro={', { file: 'AlloFlowANTI.txt', label: 'canPlayIntro' }) + 'canPlayIntro={'.length; return l.slice(s, l.lastIndexOf('}')); })();
+const wizardExpr = (() => { const l = lineWith('isOpen={showWizard && hasSelectedRole'); const s = indexOfOrThrow(l, 'isOpen={', { file: 'AlloFlowANTI.txt', label: 'wizardExpr' }) + 'isOpen={'.length; return l.slice(s, l.lastIndexOf('}')); })();
+const wizardMirrorExpr = (() => { const l = lineWith('_guidedWizardOpenRef.current = showWizard'); return sliceBetween(l, '=', ';', { file: 'AlloFlowANTI.txt', label: 'wizardMirrorExpr' }).slice(1).trim(); })();
 // 2026-11-17 one guide at a time: the host derives the guide on screen; the tip waits for it, and the
 // AlloBot intro also waits for the tip to have had its turn.
 const guideExpr = between('  const _alloGuideOnScreen =', ";\n").slice('  const _alloGuideOnScreen ='.length);
@@ -81,8 +79,8 @@ const cues = (ctx, tip) => ({
 });
 
 // The real first-run help-tip effect, run with React's dependency rule.
-const tipAt = source.indexOf('  // One guide at a time: the guide on screen now.');
-const tipSrc = source.slice(source.indexOf('useEffect(', tipAt), source.indexOf(']);', source.indexOf('useEffect(', tipAt)) + 3);
+const tipAt = indexOfOrThrow(source, '  // One guide at a time: the guide on screen now.', { file: 'AlloFlowANTI.txt', label: 'tipAt' });
+const tipSrc = sliceBetween(source.slice(tipAt), 'useEffect(', ']);', { file: 'AlloFlowANTI.txt', label: 'tipEffect', includeEnd: true });
 function tipEffect() {
   // shown records visible changes only (React ignores setting the same value).
   const store = {}; const shown = []; let prevDeps = null; let cleanup; let current = false;

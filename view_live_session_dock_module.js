@@ -342,6 +342,7 @@ function LiveSessionDockView(props) {
   return /*#__PURE__*/React.createElement("div", {
     ref: resolvedDockRef,
     "data-live-session-dock": "true",
+    "data-help-key": "live_session_dock",
     tabIndex: -1,
     role: "dialog",
     "aria-modal": "true",
@@ -389,6 +390,7 @@ function LiveSessionDockView(props) {
   }, t('live_dock.title') || 'Live Dashboard'), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-dock-show-qr": "true",
+    "data-help-key": "live_session_dock_code",
     onClick: () => {
       setShowLiveDock(false);
       setShowSessionModal(true);
@@ -420,6 +422,7 @@ function LiveSessionDockView(props) {
   }, typeof requestEndLiveSession === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-live-dock-end-session": "true",
+    "data-help-key": "live_session_dock_end",
     onClick: () => {
       setShowLiveDock(false);
       requestEndLiveSession();
@@ -472,6 +475,7 @@ function LiveSessionDockView(props) {
       const ageSec = lastSync && Number.isFinite(syncAtMs) ? Math.max(0, Math.round((Date.now() - syncAtMs) / 1000)) : null;
       return /*#__PURE__*/React.createElement("button", {
         type: "button",
+        "data-help-key": "live_session_dock_health",
         onClick: () => {
           try {
             var rep = window.AlloModules && window.AlloModules.ErrorReporter;

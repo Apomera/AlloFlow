@@ -1,24 +1,52 @@
 {
   "schema": "feature-registry-inventory/v1",
   "counts": {
-    "commands": 204,
+    "commands": 416,
     "panels": 34,
     "resourceTypes": 25,
-    "sidebarControls": 19,
+    "sidebarControls": 18,
     "stemTools": 152,
     "selTools": 72,
-    "alloPacks": 67,
-    "hubCards": 77,
+    "alloPacks": 101,
+    "hubCards": 82,
     "appsScripts": 6,
-    "modules": 222,
+    "modules": 246,
     "langPacks": 63,
-    "unitTestFiles": 9654,
-    "e2eSpecs": 1956
+    "unitTestFiles": 10710,
+    "e2eSpecs": 1964
   },
   "commands": [
     {
       "id": "advice",
       "label": "",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "ai_setup_close",
+      "label": "Close AI setup",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "ai_setup_describe",
+      "label": "Read AI setup status",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "ai_setup_list_actions",
+      "label": "List AI setup actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "ai_setup_open_recovery",
+      "label": "Open Canvas recovery manager",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -39,7 +67,42 @@
     },
     {
       "id": "assumptions",
-      "label": "Assumptions and uncertainties",
+      "label": "",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "audit_close_cancel",
+      "label": "Cancel and keep editing audit",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "audit_close_describe",
+      "label": "Describe unsaved audit dialog",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "audit_close_discard",
+      "label": "Discard audit work and close",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "audit_close_list_actions",
+      "label": "List unsaved audit actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "audit_close_save",
+      "label": "Save project and close audit",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -80,6 +143,34 @@
       "gated": false
     },
     {
+      "id": "confirm_dialog_accept",
+      "label": "Confirm dialog action",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "confirm_dialog_cancel",
+      "label": "Cancel confirmation dialog",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "confirm_dialog_describe",
+      "label": "Read confirmation dialog",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "confirm_dialog_list_actions",
+      "label": "List confirmation dialog actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
       "id": "create_activity_rubric",
       "label": "Create a rubric for this activity",
       "roles": "teacher",
@@ -94,9 +185,114 @@
       "gated": false
     },
     {
+      "id": "creator_save_cancel",
+      "label": "Cancel save",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "creator_save_confirm",
+      "label": "Save lesson file to this device",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "creator_save_describe",
+      "label": "Describe save lesson dialog",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "creator_save_list_actions",
+      "label": "List save dialog actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "creator_save_read_filename",
+      "label": "Read filename",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "creator_save_set_filename",
+      "label": "Set filename",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "creator_save_set_scope",
+      "label": "Choose lesson only or full project",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
       "id": "cycle_reading_theme",
       "label": "Change the reading theme",
       "roles": "all",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "delivery_cancel",
+      "label": "Close delivery review",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "delivery_describe",
+      "label": "Describe live delivery review options",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "delivery_launch_live",
+      "label": "Open a student-facing live sharing option",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "delivery_list_actions",
+      "label": "List delivery review actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "delivery_open_export",
+      "label": "Open Print, PDF, or Lesson File export",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "delivery_open_options",
+      "label": "Return to live connection options",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "delivery_open_prep",
+      "label": "Open private live lesson preparation",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "delivery_start_walkthrough",
+      "label": "Preview private spoken walkthrough",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -115,6 +311,69 @@
       "gated": false
     },
     {
+      "id": "directions_add_goal",
+      "label": "Add a student goal",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "directions_auto_draft",
+      "label": "Auto-draft directions and goals",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "directions_cancel",
+      "label": "Close assignment directions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "directions_describe",
+      "label": "Read assignment directions draft",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "directions_list_actions",
+      "label": "List assignment directions actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "directions_save",
+      "label": "Save directions to lesson",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "directions_set_body",
+      "label": "Dictate directions text",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "directions_set_due",
+      "label": "Set directions due date",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "directions_set_title",
+      "label": "Set directions title",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
       "id": "edit_assignment_directions",
       "label": "Edit assignment directions",
       "roles": "teacher",
@@ -122,8 +381,134 @@
       "gated": true
     },
     {
+      "id": "educator_hub_close",
+      "label": "Close Educator Hub",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "educator_hub_describe",
+      "label": "Describe Educator Hub tools",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "educator_hub_list_actions",
+      "label": "List Educator Hub actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "educator_hub_open_tool",
+      "label": "Open an Educator Hub tool",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "end_session_confirm",
+      "label": "End live session now",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "end_session_describe",
+      "label": "Describe end-session review",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "end_session_keep_open",
+      "label": "Keep live session open",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "end_session_list_actions",
+      "label": "List end-session actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
       "id": "evidence",
-      "label": "Evidence and lesson connections",
+      "label": "",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_cancel",
+      "label": "Close Print and Export review",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_confirm",
+      "label": "Print or download the reviewed export",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_describe",
+      "label": "Describe Print and Export review",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_list_actions",
+      "label": "List Print and Export actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_menu_close",
+      "label": "Close export menu",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_menu_describe",
+      "label": "Describe export menu",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_menu_ims",
+      "label": "Download IMS Common Cartridge package",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_menu_list_actions",
+      "label": "List export menu choices",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_menu_preview",
+      "label": "Open Document Builder preview mode",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_menu_qti",
+      "label": "Download QTI package",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -132,6 +517,27 @@
       "id": "export_pack",
       "label": "Download the lesson pack",
       "roles": "all",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_set_mode",
+      "label": "Switch export format (Print, Worksheet, HTML, or Slides)",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_set_theme",
+      "label": "Switch export visual theme",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "export_toggle_answer_key",
+      "label": "Include or hide the teacher answer key",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -173,7 +579,7 @@
     {
       "id": "generate_full_pack",
       "label": "Generate the Full Pack",
-      "roles": "teacher",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -227,6 +633,111 @@
       "gated": false
     },
     {
+      "id": "group_session_close",
+      "label": "Close class groups",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "group_session_create",
+      "label": "Create a new class group",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "group_session_describe",
+      "label": "List class groups and member counts",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "group_session_list_actions",
+      "label": "List class group actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "hints_modal_apply_hint",
+      "label": "Apply a hint by number",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "hints_modal_clear_messages",
+      "label": "Clear recent messages",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "hints_modal_close",
+      "label": "Close hints and messages",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "hints_modal_describe",
+      "label": "Summarize hints and recent messages",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "hints_modal_list_actions",
+      "label": "List hints and messages actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "hints_modal_read_hints",
+      "label": "Read available hints",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "hints_modal_read_messages",
+      "label": "Read recent messages",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "info_modal_close",
+      "label": "Close info dialog",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "info_modal_describe",
+      "label": "Describe info dialog",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "info_modal_list_actions",
+      "label": "List info dialog actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "info_modal_tab",
+      "label": "Switch info tab",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
       "id": "jump_to_lesson_plan",
       "label": "Jump to my lesson plan",
       "roles": "",
@@ -237,6 +748,34 @@
       "id": "launch_flashcards",
       "label": "Study with flashcards",
       "roles": "all",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "learning_hub_close",
+      "label": "Close Learning Hub",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "learning_hub_describe",
+      "label": "Describe Learning Hub studios",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "learning_hub_list_actions",
+      "label": "List Learning Hub actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "learning_hub_open_tool",
+      "label": "Open a Learning Hub studio",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -279,6 +818,41 @@
       "id": "next_read_this_page",
       "label": "Read the next item",
       "roles": "all",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "notebook_close",
+      "label": "Close notebook",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "notebook_describe",
+      "label": "Describe notebook",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "notebook_list_actions",
+      "label": "List notebook actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "notebook_list_entries",
+      "label": "List notebook entries",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "notebook_open_entry",
+      "label": "Open notebook entry",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -466,7 +1040,7 @@
     },
     {
       "id": "open_educator_hub",
-      "label": "Open the Educator Hub",
+      "label": "Open Educator Tools",
       "roles": "teacher",
       "opensPanel": "educatorHub",
       "gated": false
@@ -539,6 +1113,13 @@
       "label": "Open Learning Web: Explore",
       "roles": "all",
       "opensPanel": "learningWebExplorer",
+      "gated": false
+    },
+    {
+      "id": "open_lesson_map",
+      "label": "Open Lesson Map",
+      "roles": "",
+      "opensPanel": "",
       "gated": false
     },
     {
@@ -901,13 +1482,13 @@
     {
       "id": "plan_full_pack",
       "label": "Plan a Full Pack",
-      "roles": "teacher",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
     {
       "id": "possibilities",
-      "label": "Possibilities",
+      "label": "",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -923,6 +1504,83 @@
       "id": "previous_read_this_page",
       "label": "Read the previous item",
       "roles": "all",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "project_settings_close",
+      "label": "Close project settings",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "project_settings_describe",
+      "label": "Read project settings",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "project_settings_list_actions",
+      "label": "List project settings actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "project_settings_preset",
+      "label": "Apply learner preset",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "project_settings_toggle",
+      "label": "Toggle a learner permission or support",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "prompt_dialog_accept_default",
+      "label": "Accept current prompt value",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "prompt_dialog_cancel",
+      "label": "Cancel prompt dialog",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "prompt_dialog_choose",
+      "label": "Choose a prompt option",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "prompt_dialog_describe",
+      "label": "Read prompt dialog",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "prompt_dialog_list_actions",
+      "label": "List prompt dialog actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "prompt_dialog_submit",
+      "label": "Enter prompt value",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -950,7 +1608,7 @@
     {
       "id": "rebuild_lesson_step",
       "label": "Rebuild one step of the plan",
-      "roles": "teacher",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -1047,7 +1705,7 @@
     },
     {
       "id": "response",
-      "label": "Draft deliverable",
+      "label": "",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -1082,7 +1740,77 @@
     },
     {
       "id": "revision",
-      "label": "Revision",
+      "label": "",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "rtp_close",
+      "label": "Close Read This Page",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "rtp_describe",
+      "label": "Describe Read This Page",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "rtp_list_actions",
+      "label": "List reader actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "rtp_next",
+      "label": "Next reader item",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "rtp_pause",
+      "label": "Pause reader",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "rtp_play",
+      "label": "Start reading this page",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "rtp_previous",
+      "label": "Previous reader item",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "rtp_repeat",
+      "label": "Repeat current item",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "rtp_resume",
+      "label": "Resume reader",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "rtp_stop",
+      "label": "Stop reading",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -1090,7 +1818,7 @@
     {
       "id": "run_lesson_blueprint",
       "label": "Generate the lesson plan",
-      "roles": "teacher",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -1105,6 +1833,48 @@
       "id": "send_teacher_signal",
       "label": "Ask my teacher for help",
       "roles": "student",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "session_modal_close",
+      "label": "Close live session dialog",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "session_modal_describe",
+      "label": "Read live class session status",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "session_modal_list_actions",
+      "label": "List live session actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "session_modal_open_groups",
+      "label": "Open class groups",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "session_modal_request_end",
+      "label": "Review ending live session",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "session_modal_toggle_mode",
+      "label": "Switch teacher or student pacing mode",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -1179,8 +1949,99 @@
       "gated": false
     },
     {
+      "id": "signal_clear",
+      "label": "Clear active signal",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "signal_close",
+      "label": "Close teacher signal panel",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "signal_describe",
+      "label": "Describe teacher signal panel",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "signal_list_actions",
+      "label": "List teacher signal choices",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "signal_send",
+      "label": "Send a teacher signal",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "source_gen_close",
+      "label": "Close source generator",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "source_gen_describe",
+      "label": "Describe source generator",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "source_gen_generate",
+      "label": "Generate source passage",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "source_gen_list_actions",
+      "label": "List source generator actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "source_gen_set_length",
+      "label": "Set passage length",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "source_gen_set_level",
+      "label": "Set reading level",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "source_gen_set_tone",
+      "label": "Set passage tone",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "source_gen_set_topic",
+      "label": "Set passage topic",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
       "id": "stakeholders",
-      "label": "People, systems, and constraints",
+      "label": "",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -1188,7 +2049,14 @@
     {
       "id": "start_lesson_blueprint",
       "label": "Blueprint Mode — build a lesson",
-      "roles": "teacher",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "start_lesson_walkthrough",
+      "label": "Preview walkthrough of this lesson",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -1203,6 +2071,34 @@
       "id": "stop_reading",
       "label": "Stop reading aloud",
       "roles": "all",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "storybook_export_close",
+      "label": "Close Storybook Export",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "storybook_export_describe",
+      "label": "Describe Adventure Storybook export",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "storybook_export_list_actions",
+      "label": "List storybook export actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "storybook_export_run",
+      "label": "Export Adventure Storybook",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -1242,6 +2138,118 @@
       "gated": false
     },
     {
+      "id": "text_settings_close",
+      "label": "Close text settings",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "text_settings_describe",
+      "label": "Read text settings",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "text_settings_font",
+      "label": "Change reading font",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "text_settings_list_actions",
+      "label": "List text settings actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "text_settings_size",
+      "label": "Adjust text size",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "text_settings_spacing",
+      "label": "Adjust line spacing",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "text_settings_theme",
+      "label": "Change reading theme",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "text_settings_toggle",
+      "label": "Toggle reading support",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "timer_close",
+      "label": "Close study timer",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "timer_describe",
+      "label": "Read study timer status",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "timer_list_actions",
+      "label": "List study timer actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "timer_pause",
+      "label": "Pause study timer",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "timer_reset",
+      "label": "Reset study timer",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "timer_set_minutes",
+      "label": "Set study timer duration",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "timer_set_task",
+      "label": "Set study timer task label",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "timer_start",
+      "label": "Start study timer",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
       "id": "toggle_animations",
       "label": "Turn animations off (reduced motion)",
       "roles": "all",
@@ -1278,7 +2286,7 @@
     },
     {
       "id": "toggle_focus_mode",
-      "label": "Toggle focus mode",
+      "label": "Toggle Bionic Reading",
       "roles": "all",
       "opensPanel": "",
       "gated": false
@@ -1292,7 +2300,7 @@
     },
     {
       "id": "toggle_line_focus",
-      "label": "Toggle line focus",
+      "label": "Toggle Paragraph Spotlight",
       "roles": "all",
       "opensPanel": "",
       "gated": false
@@ -1327,7 +2335,28 @@
     },
     {
       "id": "tradeoffs",
-      "label": "Tradeoffs and alternatives",
+      "label": "",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "translate_cancel",
+      "label": "Close translation dialog",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "translate_confirm",
+      "label": "Start translation",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "translate_describe",
+      "label": "Describe translation dialog",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -1336,6 +2365,27 @@
       "id": "translate_document",
       "label": "Translate this document (say a language)",
       "roles": "teacher",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "translate_list_actions",
+      "label": "List translation actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "translate_set_language",
+      "label": "Choose target language",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "translate_set_scope",
+      "label": "Choose translation scope",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -1396,9 +2446,114 @@
       "gated": false
     },
     {
+      "id": "udl_guide_ask",
+      "label": "Ask AI Guide a question",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "udl_guide_close",
+      "label": "Close AI Guide",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "udl_guide_describe",
+      "label": "Describe AI Guide and Assistant",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "udl_guide_list_actions",
+      "label": "List AI Guide actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "udl_guide_read_reply",
+      "label": "Read last assistant reply",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "udl_guide_save_chat",
+      "label": "Save guide advice or chat",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "udl_guide_toggle_expand",
+      "label": "Expand or collapse AI Guide",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
       "id": "undo_settings",
       "label": "Undo my last settings change",
       "roles": "teacher",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "url_source_close",
+      "label": "Close resource finder",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "url_source_describe",
+      "label": "Describe resource finder",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "url_source_fetch",
+      "label": "Import article from URL",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "url_source_list_actions",
+      "label": "List resource finder actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "url_source_pick_result",
+      "label": "Select a search result",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "url_source_run_search",
+      "label": "Search online for educational resources",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "url_source_set_query",
+      "label": "Set online search topic",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "url_source_set_url",
+      "label": "Set URL to import",
+      "roles": "",
       "opensPanel": "",
       "gated": false
     },
@@ -1412,6 +2567,167 @@
     {
       "id": "use_gemini_canvas",
       "label": "Use AlloFlow inside Gemini Canvas",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "viewer_back_to_map",
+      "label": "Return to Lesson Map",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "viewer_deliver",
+      "label": "Save, export, share, or open live review",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "viewer_describe",
+      "label": "Describe the open Lesson Map resource",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "viewer_list_actions",
+      "label": "List Lesson Viewer voice actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "viewer_next",
+      "label": "Open next built resource",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "viewer_previous",
+      "label": "Open previous built resource",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "viewer_read",
+      "label": "Read this resource aloud",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "viewer_start_walkthrough",
+      "label": "Start private spoken walkthrough preview",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "visual_supports_close",
+      "label": "Close visual supports",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "visual_supports_describe",
+      "label": "Describe visual supports",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "visual_supports_list_actions",
+      "label": "List visual supports actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "visual_supports_tab",
+      "label": "Switch visual supports tab",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_help_close",
+      "label": "Close Voice Commands guide",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_help_describe",
+      "label": "Read Voice Commands guide",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_help_list_actions",
+      "label": "List guide actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_settings_close",
+      "label": "Close voice settings",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_settings_describe",
+      "label": "Read voice settings",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_settings_list_actions",
+      "label": "List voice settings actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_settings_set_engine",
+      "label": "Switch voice input engine",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_settings_speed",
+      "label": "Adjust read-aloud speed",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_settings_toggle_patient",
+      "label": "Toggle patient listening mode",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_settings_toggle_replies",
+      "label": "Toggle spoken replies",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "voice_settings_volume",
+      "label": "Adjust voice volume",
       "roles": "",
       "opensPanel": "",
       "gated": false
@@ -1431,15 +2747,183 @@
       "gated": false
     },
     {
+      "id": "walkthrough_autoplay",
+      "label": "Play or pause continuous auto-preview walkthrough",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_clear_cue",
+      "label": "Clear private presenter cue on this step",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_deliver",
+      "label": "Save, export, share, or prepare live delivery",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_describe",
+      "label": "Describe current walkthrough step",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_exit",
+      "label": "Exit preview walkthrough",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_jump",
+      "label": "Jump to a specific walkthrough step",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_list_cues",
+      "label": "Review all private presenter cues",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_list_steps",
+      "label": "List all steps in this walkthrough",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_move_step",
+      "label": "Reorder the current step in this lesson",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_next",
+      "label": "Move to the next walkthrough step",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_previous",
+      "label": "Move to the previous walkthrough step",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_read",
+      "label": "Read the current step aloud",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_readiness_check",
+      "label": "Run a spoken lesson readiness check",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_regenerate_current",
+      "label": "Regenerate the current resource",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_remove_current",
+      "label": "Remove the current step from this lesson",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_set_cue",
+      "label": "Add a private presenter transition cue",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_stop_build",
+      "label": "Stop remaining background pack build",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_student_filter",
+      "label": "Toggle student-facing view or full teacher deck",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "walkthrough_tweak_current",
+      "label": "Adjust grade or language for this step",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "whiteboard",
+      "label": "",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "xp_modal_close",
+      "label": "Close XP progress",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "xp_modal_describe",
+      "label": "Read level and XP progress",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "xp_modal_list_actions",
+      "label": "List XP dialog actions",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
+      "id": "xp_modal_read_history",
+      "label": "Read recent XP activities",
+      "roles": "",
+      "opensPanel": "",
+      "gated": false
+    },
+    {
       "id": "zen_off",
-      "label": "Exit focus view",
+      "label": "Exit full-page reading",
       "roles": "all",
       "opensPanel": "",
       "gated": false
     },
     {
       "id": "zen_on",
-      "label": "Enter focus view",
+      "label": "Enter full-page reading",
       "roles": "all",
       "opensPanel": "",
       "gated": false
@@ -1504,7 +2988,7 @@
     {
       "panel": "educatorHub",
       "openers": [
-        "Open the Educator Hub",
+        "Open Educator Tools",
         "Repeat the last response"
       ]
     },
@@ -1876,7 +3360,8 @@
         "Expand (125%)",
         "Extend (150%)",
         "Same as Source",
-        "Shorten (75%)"
+        "Shorten (75%)",
+        "__custom__"
       ]
     },
     {
@@ -1908,6 +3393,7 @@
       "options": [
         "3D Render",
         "Comic Book Style",
+        "Default",
         "Isometric Diagram",
         "Line Art",
         "Pixel Art",
@@ -1925,13 +3411,6 @@
         "labeled-diagram",
         "sequence",
         "single"
-      ]
-    },
-    {
-      "control": "visuals.image_style_source_aria",
-      "options": [
-        "inherit",
-        "override"
       ]
     }
   ],
@@ -2488,8 +3967,8 @@
     },
     {
       "id": "platetectonics",
-      "name": "Plate Tectonics",
-      "nameSource": "registerTool"
+      "name": "Plate Tectonics Earth Lab hero workbench, opaque starter chips & High-Contrast parity",
+      "nameSource": "first-line"
     },
     {
       "id": "playlab",
@@ -3073,6 +4552,18 @@
       "standards": "CCSS.ELA-LITERACY.SL.6.1 (engage effectively in a range of collaborative discussions with diverse partners on grade 6 topics, texts and issues, building on othe"
     },
     {
+      "file": "acids_bases_buffers_titration_grade10_12",
+      "title": "Acids, Bases, Buffers & Titration Curves — Illustrated Edition",
+      "grade": "Grades 10-12",
+      "standards": "NGSS HS-PS1-6 (refine the design of a chemical system by specifying a change in conditions that would produce increased amounts of products at equilibrium); NGS"
+    },
+    {
+      "file": "ai_literacy_verification_grade7_12",
+      "title": "AI Literacy, Verification & Lateral Reading — Illustrated Edition",
+      "grade": "Grades 7-12",
+      "standards": "CCSS.ELA-LITERACY.RI.8.8 (delineate and evaluate the argument and specific claims in a text, assessing whether the reasoning is sound and the evidence is releva"
+    },
+    {
       "file": "american_revolution_causes_grade5",
       "title": "Causes of the American Revolution — How a Fight Becomes a War — Illustrated Edition",
       "grade": "5th Grade",
@@ -3097,6 +4588,12 @@
       "standards": "CCSS.ELA-LITERACY.RI.6.8 (trace and evaluate the argument and specific claims in a text, distinguishing claims that are supported by reasons and evidence from c"
     },
     {
+      "file": "argumentative_writing_counterclaims_grade10_12",
+      "title": "Argumentative Writing: Claims, Counterclaims & Synthesis — Illustrated Edition",
+      "grade": "Grades 10-12",
+      "standards": "CCSS.ELA-LITERACY.W.11-12.1 (write arguments to support claims in an analysis of substantive topics or texts, using valid reasoning and relevant and sufficient "
+    },
+    {
       "file": "body_systems_grade6",
       "title": "Body Systems — The Team That Keeps You Alive — Illustrated Edition",
       "grade": "6th Grade",
@@ -3115,10 +4612,28 @@
       "standards": "CCSS.ELA-LITERACY.RI.7.2 (determine two or more central ideas in a text and analyze their development over the course of the text); CCSS.ELA-LITERACY.RI.7.1 (ci"
     },
     {
+      "file": "checks_balances_constitution_grade9_12",
+      "title": "Checks, Balances & Constitutional Interpretation — Illustrated Edition",
+      "grade": "Grades 9-12",
+      "standards": "C3 Framework D2.Civ.1.9-12 (distinguish the powers and responsibilities of local, state, tribal, national, and international civic and political institutions); "
+    },
+    {
       "file": "chemical_reactions_grade8",
       "title": "Did Anything New Actually Form? — Reactions and Conservation of Mass — Illustrated Edition",
       "grade": "8th Grade",
       "standards": "NGSS MS-PS1-2 (analyze and interpret data on the properties of substances before and after the substances interact to determine if a chemical reaction has occur"
+    },
+    {
+      "file": "chemistry_stoichiometry_reactions_grade10_12",
+      "title": "Chemical Reactions, Conservation of Mass & Stoichiometry — Illustrated Edition",
+      "grade": "Grades 10-12",
+      "standards": "NGSS HS-PS1-7 (use mathematical representations to support the claim that atoms, and therefore mass, are conserved during a chemical reaction); NGSS HS-PS1-2 (c"
+    },
+    {
+      "file": "community_helpers_grade_k",
+      "title": "Community Helpers, Goods & Services — Illustrated Edition",
+      "grade": "Kindergarten",
+      "standards": "C3 Framework D2.Civ.2.K-2 (explain how all people, not just official leaders, play important roles in a community); C3 Framework D2.Eco.3.K-2 (describe the good"
     },
     {
       "file": "constitution_grade8",
@@ -3133,76 +4648,82 @@
       "standards": "CCSS.ELA-LITERACY.L.3.4.A (use sentence-level context as a clue to the meaning of a word or phrase); CCSS.ELA-LITERACY.L.3.4.B (determine the meaning of a new w"
     },
     {
+      "file": "counting_making_ten_grade_k",
+      "title": "Counting, Comparing & Making Ten — Illustrated Edition",
+      "grade": "Kindergarten",
+      "standards": "CCSS.MATH.CONTENT.K.CC.B.4 (understand the relationship between numbers and quantities; connect counting to cardinality); CCSS.MATH.CONTENT.K.CC.C.6 (identify w"
+    },
+    {
       "file": "crew_ask_grade6_8",
       "title": "Crew Launch Week 5: Asking for What You Need — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Perseverance (advocate for learning through questions); CASEL Relationship Skills (communicating effectively; seeking or offering suppor"
+      "standards": "EL Education HOWL Perseverance (advocate for learning through questions); CASEL Relationship Skills (communicating effectively; seeking or offering support and "
     },
     {
       "file": "crew_attention_grade6_8",
       "title": "Crew Launch Week 9: Where Your Attention Goes — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Responsibility (participate fully and mindfully); CASEL Self-Management (managing one's emotions; using planning and organizational skil"
+      "standards": "EL Education HOWL Responsibility (participate fully and mindfully); CASEL Self-Management (managing one's emotions; using planning and organizational skills; ex"
     },
     {
       "file": "crew_feedback_grade6_8",
       "title": "Crew Launch Week 6: Feedback Is Information, Not a Verdict — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Perseverance (self-assess work using targets and rubrics; learn from feedback and revise); CASEL Self-Awareness (having a growth mindset"
+      "standards": "EL Education HOWL Perseverance (self-assess work using targets and rubrics; learn from feedback and revise); CASEL Self-Awareness (having a growth mindset; exam"
     },
     {
       "file": "crew_halfway_grade6_8",
       "title": "Crew Launch Week 10: The Six-Week Check — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Responsibility (arrive prepared for class; complete assignments thoughtfully and timely); CASEL Self-Management (setting personal goals;"
+      "standards": "EL Education HOWL Responsibility (arrive prepared for class; complete assignments thoughtfully and timely); CASEL Self-Management (setting personal goals; using"
     },
     {
       "file": "crew_norms_grade6_8",
       "title": "Crew Launch Week 1: Norms We Can Name and Keep — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Respect (work cooperatively with others); CASEL Relationship Skills (teamwork and collaborative problem-solving; communicating effective"
+      "standards": "EL Education HOWL Respect (work cooperatively with others); CASEL Relationship Skills (teamwork and collaborative problem-solving; communicating effectively); E"
     },
     {
       "file": "crew_perspective_grade6_8",
       "title": "Crew Launch Week 7: Two Sides of One Story — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Respect (work cooperatively with others); CASEL Social Awareness (taking others' perspectives; recognizing situational demands); CASEL R"
+      "standards": "EL Education HOWL Respect (work cooperatively with others); CASEL Social Awareness (taking others' perspectives; recognizing situational demands); CASEL Relatio"
     },
     {
       "file": "crew_repair_grade6_8",
       "title": "Crew Launch Week 2: Repair When Something Goes Wrong — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Respect (steward community resources and materials); CASEL Responsible Decision-Making (evaluating consequences of actions; contributing"
+      "standards": "EL Education HOWL Respect (steward community resources and materials); CASEL Responsible Decision-Making (evaluating consequences of actions; contributing to th"
     },
     {
       "file": "crew_story_grade6_8",
-      "title": "Crew Launch Week 12: The Story of Your Trimester — Illustrated Edition",
+      "title": "Crew Launch Week 12: The Story of Your Term — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Perseverance (self-assess work using targets and rubrics; learn from feedback and revise); CASEL Self-Awareness (integrating personal an"
+      "standards": "EL Education HOWL Perseverance (self-assess work using targets and rubrics; learn from feedback and revise); CASEL Self-Awareness (integrating personal and soci"
     },
     {
       "file": "crew_system_grade6_8",
       "title": "Crew Launch Week 4: One System for the Week — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Responsibility (arrive prepared for class; complete assignments thoughtfully and timely); CASEL Self-Management (planning and organizati"
+      "standards": "EL Education HOWL Responsibility (arrive prepared for class; complete assignments thoughtfully and timely); CASEL Self-Management (planning and organizational s"
     },
     {
       "file": "crew_teamwork_grade6_8",
       "title": "Crew Launch Week 11: Your Part of the Whole — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Perseverance (produce high quality work; advocate for learning through questions); CASEL Relationship Skills (teamwork and collaborative"
+      "standards": "EL Education HOWL Perseverance (produce high quality work; advocate for learning through questions); CASEL Relationship Skills (teamwork and collaborative probl"
     },
     {
       "file": "crew_upstander_grade6_8",
       "title": "Crew Launch Week 8: Small Moves, Not Big Speeches — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Respect (respectful member of the King community); CASEL Social Awareness (demonstrating empathy and compassion; understanding and expre"
+      "standards": "EL Education HOWL Respect (respectful member of the school community); CASEL Social Awareness (demonstrating empathy and compassion; understanding and expressin"
     },
     {
       "file": "crew_zones_grade6_8",
       "title": "Crew Launch Week 3: Where Am I Right Now? — Illustrated Edition",
       "grade": "6th-8th Grade",
-      "standards": "King Middle School HOWL Responsibility (participate fully and mindfully); CASEL Self-Awareness (identifying one's emotions; linking feelings, values, and though"
+      "standards": "EL Education HOWL Responsibility (participate fully and mindfully); CASEL Self-Awareness (identifying one's emotions; linking feelings, values, and thoughts); C"
     },
     {
       "file": "data_and_typical_grade6",
@@ -3221,6 +4742,12 @@
       "title": "Same Digits, Different Values — Decimals — Illustrated Edition",
       "grade": "5th Grade",
       "standards": "CCSS.MATH.CONTENT.5.NBT.A.3 (read, write, and compare decimals to thousandths using place-value reasoning)"
+    },
+    {
+      "file": "dna_protein_synthesis_grade9_10",
+      "title": "DNA, Transcription & Protein Synthesis — Illustrated Edition",
+      "grade": "Grades 9-10",
+      "standards": "NGSS HS-LS1-1 (construct an explanation based on evidence for how the structure of DNA determines the structure of proteins); NGSS HS-LS3-1 (ask questions to cl"
     },
     {
       "file": "ecosystems_food_webs_grade5",
@@ -3259,16 +4786,46 @@
       "standards": "CCSS.MATH.CONTENT.3.NF.A.2 (understand a fraction as a number on the number line); CCSS.MATH.CONTENT.3.NF.A.3 (explain equivalence of fractions and compare frac"
     },
     {
+      "file": "gas_laws_kinetics_equilibrium_grade10_12",
+      "title": "Gas Laws, Collision Kinetics & Chemical Equilibrium — Illustrated Edition",
+      "grade": "Grades 10-12",
+      "standards": "NGSS HS-PS1-5 (apply scientific principles and evidence to explain the effects of changing temperature or concentration on reaction rate); NGSS HS-PS1-6 (refine"
+    },
+    {
       "file": "habitats_diversity_grade2",
       "title": "Who Lives Here? — Comparing Habitats — Illustrated Edition",
       "grade": "2nd Grade",
       "standards": "NGSS 2-LS4-1 (observe plants and animals to compare the diversity of life in different habitats)"
     },
     {
+      "file": "industrial_revolution_urbanization_grade9_12",
+      "title": "The Industrial Revolution: Steam Power, Urbanization & Reform — Illustrated Edition",
+      "grade": "Grades 9-12",
+      "standards": "C3 D2.His.1.9-12 (evaluate how historical events and developments were shaped by unique circumstances of time and place as well as broader historical contexts);"
+    },
+    {
+      "file": "informational_text_features_grade1_3",
+      "title": "Reading Nonfiction: Main Idea, Key Details & Text Features — Illustrated Edition",
+      "grade": "Grades 1-3",
+      "standards": "CCSS.ELA-LITERACY.RI.1.2 (identify the main topic and retell key details of a text); CCSS.ELA-LITERACY.RI.1.5 (know and use various text features such as headin"
+    },
+    {
+      "file": "letter_sounds_rhyming_grade_k",
+      "title": "Letter Sounds, Rhyming & Syllables — Illustrated Edition",
+      "grade": "Kindergarten",
+      "standards": "CCSS.ELA-LITERACY.RF.K.2.A (recognize and produce rhyming words); CCSS.ELA-LITERACY.RF.K.2.B (count, pronounce, blend, and segment syllables in spoken words); C"
+    },
+    {
       "file": "linear_equations_grade8",
       "title": "Linear Equations — Slope, Start, and the Story a Line Tells — Illustrated Edition",
       "grade": "8th Grade",
       "standards": "CCSS.MATH.CONTENT.8.EE.B.5 (graph proportional relationships, interpreting the unit rate as the slope); CCSS.MATH.CONTENT.8.EE.B.6 (use similar triangles to exp"
+    },
+    {
+      "file": "living_things_needs_grade_k",
+      "title": "Living Things & What They Need — Illustrated Edition",
+      "grade": "Kindergarten",
+      "standards": "NGSS K-LS1-1 (use observations to describe patterns of what plants and animals, including humans, need to survive); NGSS K-ESS3-1 (use a model to represent the "
     },
     {
       "file": "local_government_grade4",
@@ -3301,6 +4858,12 @@
       "standards": "C3 Framework D2.Geo.1.3-5 (construct maps and other graphic representations of both familiar and unfamiliar places); C3 Framework D2.Geo.2.3-5 (use maps and oth"
     },
     {
+      "file": "maps_globes_places_grade_k",
+      "title": "Maps, Globes & Where We Live — Illustrated Edition",
+      "grade": "Kindergarten",
+      "standards": "NCSS C3 D2.Geo.1.K-2 (construct maps, graphs, and other representations of familiar places); NCSS C3 D2.Geo.2.K-2 (use maps, graphs, photographs, and other repr"
+    },
+    {
       "file": "materials_grade2",
       "title": "Why Windows Are Not Wool — Illustrated Edition",
       "grade": "2nd Grade",
@@ -3319,16 +4882,34 @@
       "standards": "NGSS MS-LS4-4 (construct an explanation based on evidence that describes how genetic variations of traits in a population increase some individuals' probability"
     },
     {
+      "file": "needs_wants_economics_grade1_3",
+      "title": "Needs, Wants, Goods, Services & Smart Choices — Illustrated Edition",
+      "grade": "Grades 1-3",
+      "standards": "NCSS C3 D2.Eco.1.K-2 (explain how scarcity necessitates decision making); NCSS C3 D2.Eco.2.K-2 (identify the benefits and costs of making various personal decis"
+    },
+    {
       "file": "paper_bridge_fair_test_grade5_6",
       "title": "Which Paper Bridge Holds More? Plan a Fair Test",
       "grade": "5th–6th Grade",
-      "standards": "No formal standards alignment asserted; educator mapping pending."
+      "standards": "NGSS 3-5-ETS1-3 (plan and carry out fair tests in which variables are controlled and failure points are considered to identify aspects of a model or prototype t"
+    },
+    {
+      "file": "personal_finance_budgeting_grade8_12",
+      "title": "Personal Finance, Budgeting & Compound Interest — Illustrated Edition",
+      "grade": "Grades 8-12",
+      "standards": "CCSS.MATH.CONTENT.HSF-LE.A.1 (distinguish between situations modeled with linear functions and with exponential functions); CCSS.MATH.CONTENT.HSA-CED.A.1 (creat"
     },
     {
       "file": "photosynthesis_grade7",
       "title": "Photosynthesis — How Plants Eat Sunlight — Illustrated Edition",
       "grade": "7th Grade",
       "standards": "NGSS MS-LS1-6 (construct an explanation for how photosynthesis cycles matter and flows energy); NGSS MS-LS1-7 (develop a model to describe how food is rearrange"
+    },
+    {
+      "file": "physics_forces_energy_circuits_grade9_12",
+      "title": "Newton’s Laws, Energy Conservation & Electric Circuits — Illustrated Edition",
+      "grade": "Grades 9-12",
+      "standards": "NGSS HS-PS2-1 (analyze data to support the claim that Newton’s second law of motion describes the mathematical relationship among the net force on a macroscopic"
     },
     {
       "file": "place_value_grade2",
@@ -3340,7 +4921,7 @@
       "file": "plant_needs_grade3",
       "title": "What Plants Need — Illustrated Edition",
       "grade": "3rd Grade",
-      "standards": "NGSS 2-LS2-1 (plan and conduct an investigation to determine if plants need sunlight and water to grow); NGSS 3-LS1-1 (develop models to describe that organisms"
+      "standards": "NGSS 2-LS2-1 (plan and conduct an investigation to determine if plants need sunlight and water to grow); NGSS 5-LS1-1 (support an argument that plants get the m"
     },
     {
       "file": "plate_tectonics_grade6",
@@ -3367,6 +4948,12 @@
       "standards": "CCSS.MATH.CONTENT.7.RP.A.2 (recognize and represent proportional relationships between quantities); CCSS.MATH.CONTENT.7.RP.A.2.B (identify the constant of propo"
     },
     {
+      "file": "quadratic_functions_grade9_10",
+      "title": "Quadratic Functions & Parabolas — Illustrated Edition",
+      "grade": "Grades 9-10",
+      "standards": "CCSS.MATH.CONTENT.HSA-REI.B.4 (solve quadratic equations in one variable); CCSS.MATH.CONTENT.HSF-IF.C.7a (graph quadratic functions and show intercepts, maxima,"
+    },
+    {
       "file": "ratios_real_life_grade6",
       "title": "Ratios in Real Life — Recipes, Maps, and Best Buys — Illustrated Edition",
       "grade": "6th Grade",
@@ -3379,6 +4966,18 @@
       "standards": "CCSS.ELA-LITERACY.SL.6.1 (engage effectively in a range of collaborative discussions with diverse partners on grade 6 topics, texts and issues, building on othe"
     },
     {
+      "file": "rhetorical_analysis_grade9_10",
+      "title": "Rhetorical Analysis & Persuasion — Illustrated Edition",
+      "grade": "Grades 9-10",
+      "standards": "CCSS.ELA-LITERACY.RI.9-10.6 (determine an author’s point of view or purpose and analyze how an author uses rhetoric to advance it); CCSS.ELA-LITERACY.RI.9-10.8 "
+    },
+    {
+      "file": "right_triangle_trigonometry_grade9_11",
+      "title": "Right-Triangle Trigonometry, Similarity & the Unit Circle — Illustrated Edition",
+      "grade": "Grades 9-11",
+      "standards": "CCSS.MATH.HSG.SRT.C.6 (understand that by similarity, side ratios in right triangles are properties of the angles in the triangle, leading to definitions of tri"
+    },
+    {
       "file": "rules_and_fairness_grade1",
       "title": "Why We Have Rules — Fair, Safe, and Together — Illustrated Edition",
       "grade": "1st Grade",
@@ -3389,6 +4988,54 @@
       "title": "Everything Has a Cost — Scarcity, Choice, and What You Gave Up — Illustrated Edition",
       "grade": "7th Grade",
       "standards": "C3 Framework D2.Eco.1.6-8 (explain how economic decisions affect the well-being of individuals, businesses, and society); C3 Framework D2.Eco.2.6-8 (evaluate al"
+    },
+    {
+      "file": "sel_asking_help_upstander_grade3_5",
+      "title": "Asking for Help & Being an Upstander — Illustrated Edition",
+      "grade": "Grades 3-5",
+      "standards": "CASEL-SA (Social Awareness: identifying diverse social norms, showing concern for others' feelings, and recognizing group needs); CASEL-RS (Relationship Skills:"
+    },
+    {
+      "file": "sel_big_feelings_tools_grade_k_3",
+      "title": "Big Feelings & Calm-Down Tools — Illustrated Edition",
+      "grade": "Grades K-3",
+      "standards": "CASEL-SA (Self-Awareness: naming your own feelings and linking feelings, values, and thoughts); CASEL-SM (Self-Management: handling big feelings and using calm-"
+    },
+    {
+      "file": "sel_classroom_agreements_grade_k_2",
+      "title": "Classroom Agreements & Kindness Promises — Illustrated Edition",
+      "grade": "Grades K-2",
+      "standards": "CASEL Relationship Skills (communicating effectively; developing positive relationships; practicing teamwork and collaborative problem-solving); CASEL Responsib"
+    },
+    {
+      "file": "sel_executive_function_stress_grade9_12",
+      "title": "Executive Function, Study Systems & Stress Management — Illustrated Edition",
+      "grade": "Grades 9-12",
+      "standards": "CASEL-SM (Self-Management: managing stress, setting personal and collective goals, using planning and organizational skills); CASEL-SA (Self-Awareness: identify"
+    },
+    {
+      "file": "sel_healthy_boundaries_conflict_grade9_12",
+      "title": "Healthy Boundaries, Peer Pressure & Conflict Resolution — Illustrated Edition",
+      "grade": "Grades 9-12",
+      "standards": "CASEL-RS (Relationship Skills: communicating clearly, listening actively, resisting negative social pressure, and resolving conflicts constructively in high sch"
+    },
+    {
+      "file": "sel_repair_mistakes_grade2_5",
+      "title": "Repairing Mistakes & Real Apologies — Illustrated Edition",
+      "grade": "Grades 2-5",
+      "standards": "CASEL-RS (Relationship Skills: solving conflicts with care, speaking clearly, and building strong friendships); CASEL-SA (Social Awareness: seeing others' point"
+    },
+    {
+      "file": "shapes_sorting_size_grade_k",
+      "title": "2D & 3D Shapes, Sorting & Comparing Size — Illustrated Edition",
+      "grade": "Kindergarten",
+      "standards": "CCSS.MATH.CONTENT.K.G.A.2 (correctly name shapes regardless of their orientations or overall size); CCSS.MATH.CONTENT.K.G.A.3 (identify shapes as two-dimensiona"
+    },
+    {
+      "file": "silk_road_trade_networks_grade6_8",
+      "title": "The Silk Road, Trade Networks & Cultural Exchange — Illustrated Edition",
+      "grade": "Grades 6-8",
+      "standards": "NCSS C3 D2.His.1.6-8 (analyze connections among events and developments in broader historical contexts); NCSS C3 D2.Geo.7.6-8 (explain how changes in transporta"
     },
     {
       "file": "simple_machines_grade5",
@@ -3406,13 +5053,25 @@
       "file": "source_media_literacy_grade7_8",
       "title": "Before You Share: Follow the Source, Check the Claim — Illustrated Edition",
       "grade": "7th–8th Grade",
-      "standards": "No formal standards alignment asserted; educator mapping pending."
+      "standards": "CCSS.ELA-LITERACY.RI.7.8 (trace and evaluate the argument and specific claims in a text, assessing whether the reasoning is sound and the evidence is relevant a"
     },
     {
       "file": "states_of_matter_grade4",
       "title": "States of Matter — Illustrated Edition",
       "grade": "4th-5th Grade",
       "standards": "NGSS 5-PS1-1 (develop a model to describe that matter is made of particles too small to be seen); NGSS 5-PS1-2 (measure and graph quantities to provide evidence"
+    },
+    {
+      "file": "statistics_correlation_causation_grade9_12",
+      "title": "Statistics, Distributions & Correlation vs. Causation — Illustrated Edition",
+      "grade": "Grades 9-12",
+      "standards": "CCSS.MATH.CONTENT.HSS-ID.A.1 (represent data with plots on the real number line); CCSS.MATH.CONTENT.HSS-ID.A.3 (interpret differences in shape, center, and spre"
+    },
+    {
+      "file": "story_characters_setting_grade_k",
+      "title": "Story Characters, Setting & Key Details — Illustrated Edition",
+      "grade": "Kindergarten",
+      "standards": "CCSS.ELA-LITERACY.RL.K.1 (with prompting and support, ask and answer questions about key details in a text); CCSS.ELA-LITERACY.RL.K.2 (with prompting and suppor"
     },
     {
       "file": "story_retell_grade2",
@@ -3427,10 +5086,28 @@
       "standards": "CCSS.ELA-LITERACY.RL.8.2 (determine a theme or central idea of a text and analyze its development over the course of the text, including its relationship to the"
     },
     {
+      "file": "theme_plot_character_grade6",
+      "title": "Theme, Plot Structure & Character Change in Fiction — Illustrated Edition",
+      "grade": "Grade 6",
+      "standards": "CCSS.ELA-LITERACY.RL.6.2 (determine a theme or central idea of a text and how it is conveyed through particular details; provide a summary of the text distinct "
+    },
+    {
       "file": "then_and_now_grade2",
       "title": "Then and Now — How Life Changes Over Time — Illustrated Edition",
       "grade": "2nd Grade",
       "standards": "C3 Framework D2.His.1.K-2 (create a chronological sequence of multiple events); C3 Framework D2.His.2.K-2 (compare life in the past to life today); C3 Framework"
+    },
+    {
+      "file": "time_money_measurement_grade1_3",
+      "title": "Telling Time, Counting Coins & Measuring Length — Illustrated Edition",
+      "grade": "Grades 1-3",
+      "standards": "CCSS.MATH.CONTENT.1.MD.A.2 (express length as a whole number of length units with no gaps or overlaps); CCSS.MATH.CONTENT.1.MD.B.3 (tell and write time in hours"
+    },
+    {
+      "file": "us_regions_geography_grade4_5",
+      "title": "U.S. Regions, Landforms & Geographic Resources — Illustrated Edition",
+      "grade": "Grades 4-5",
+      "standards": "NCSS C3 D2.Geo.2.3-5 (use maps and visual representations to explain relationships between locations of places and regions and their environmental characteristi"
     },
     {
       "file": "volume_grade5",
@@ -3445,10 +5122,16 @@
       "standards": "NGSS MS-ESS2-4 (water cycling through Earth systems driven by sunlight and gravity); CCSS.ELA-LITERACY.RST.6-8.4 (determine the meaning of symbols, key terms, a"
     },
     {
+      "file": "weather_seasons_sunlight_grade_k",
+      "title": "Weather, Seasons & Sunlight Warmth — Illustrated Edition",
+      "grade": "Kindergarten",
+      "standards": "NGSS K-ESS2-1 (use and share observations of local weather conditions to describe patterns over time); NGSS K-PS3-1 (make observations to determine the effect o"
+    },
+    {
       "file": "weather_vs_climate_grade5",
       "title": "Weather vs. Climate — Illustrated Edition",
       "grade": "5th-6th Grade",
-      "standards": "NGSS 3-ESS2-2 (obtain and combine information to describe climates in different world regions); NGSS MS-ESS2-5 (collect data to provide evidence for how the mot"
+      "standards": "NGSS 3-ESS2-2 (obtain and combine information to describe climates in different world regions); CCSS.ELA-LITERACY.RI.5.9 (integrate information from several tex"
     },
     {
       "file": "weathering_erosion_grade4",
@@ -3460,7 +5143,7 @@
       "file": "word_families_grade1",
       "title": "Learn One, Read Many — Word Families — Illustrated Edition",
       "grade": "1st Grade",
-      "standards": "CCSS.ELA-LITERACY.RF.1.2.A (distinguish long from short vowel sounds in spoken single-syllable words); CCSS.ELA-LITERACY.RF.1.2.C (isolate and pronounce initial"
+      "standards": "CCSS.ELA-LITERACY.RF.1.2.C (isolate and pronounce initial, medial vowel, and final sounds in spoken single-syllable words); CCSS.ELA-LITERACY.RF.1.3.A (know the"
     }
   ],
   "hubs": [
@@ -3695,40 +5378,60 @@
       "hub": "Research Hub",
       "cards": [
         {
+          "id": "ai_authorship",
+          "title": ""
+        },
+        {
           "id": "civic_policy",
-          "title": "Civic & Policy Inquiry"
+          "title": ""
         },
         {
           "id": "community_qualitative",
-          "title": "Community & Qualitative Inquiry"
+          "title": ""
+        },
+        {
+          "id": "counter_perspectives",
+          "title": ""
         },
         {
           "id": "creative_cultural",
-          "title": "Creative & Cultural Inquiry"
+          "title": ""
         },
         {
           "id": "engineering",
-          "title": "Engineering Design"
+          "title": ""
         },
         {
           "id": "engineering_design",
-          "title": "Engineering Design"
+          "title": ""
         },
         {
           "id": "humanistic_interpretation",
-          "title": "Humanistic Interpretation"
+          "title": ""
         },
         {
           "id": "humanities",
-          "title": "Humanities & Social Research"
+          "title": ""
+        },
+        {
+          "id": "learner_interpretation",
+          "title": ""
+        },
+        {
+          "id": "privacy_respect",
+          "title": ""
         },
         {
           "id": "scientific",
-          "title": "Scientific Inquiry"
+          "title": ""
         },
         {
           "id": "scientific_investigation",
-          "title": "Scientific Investigation"
+          "title": ""
+        },
+        {
+          "id": "source_attribution",
+          "title": ""
         }
       ]
     },
@@ -3745,7 +5448,7 @@
         },
         {
           "id": "general",
-          "title": "General"
+          "title": ""
         },
         {
           "id": "id",
@@ -3850,7 +5553,7 @@
     },
     {
       "script": "session_mailbox",
-      "version": "32",
+      "version": "35",
       "actions": [
         "activityupsert",
         "auth",
@@ -3932,11 +5635,13 @@
     "adaptive_controller_module.js",
     "adventure_handlers_module.js",
     "adventure_module.js",
+    "adventure_rubric_module.js",
     "adventure_session_handlers_module.js",
     "agent_core_blueprint_service_module.js",
     "agent_core_contracts_module.js",
     "agent_core_ui_adapter_module.js",
     "allo_command_context_module.js",
+    "allo_commands_module.js",
     "allo_crypto_module.js",
     "allo_data_module.js",
     "allo_device_vault_module.js",
@@ -3953,6 +5658,7 @@
     "audio_banks_module.js",
     "audio_helpers_module.js",
     "audit_remediator_module.js",
+    "behavior_lens_learning_module.js",
     "behavior_lens_module.js",
     "behavior_lens_workspace_module.js",
     "brand_profile_editor_module.js",
@@ -3969,7 +5675,8 @@
     "content_engine_module.js",
     "device_access_code_module.js",
     "doc_builder_renderer_module.js",
-    "doc_pipeline_module.js",
+    "doc_pipeline_browser_module.js",
+    "document_exporters_module.js",
     "educator_evaluation_module.js",
     "escape_room_module.js",
     "export_handlers_module.js",
@@ -3985,16 +5692,20 @@
     "glossary_helpers_module.js",
     "guided_mode_config_module.js",
     "host_handlers_module.js",
+    "hub_plugin_loader_module.js",
     "image_asset_editor_module.js",
     "immersive_reader_module.js",
     "instructional_context_module.js",
     "karaoke_audio_store_module.js",
+    "karaoke_encoder_module.js",
     "key_concept_map_module.js",
     "label_positions_module.js",
     "landmark_module.js",
     "large_file_module.js",
     "learning_web_explorer_module.js",
     "learning_web_registry_module.js",
+    "lesson_file_envelope_module.js",
+    "lesson_file_handoff_module.js",
     "lesson_teaching_research_module.js",
     "lesson_teaching_script_host_module.js",
     "lesson_teaching_script_module.js",
@@ -4002,7 +5713,12 @@
     "lingua_practice_module.js",
     "live_aac_module.js",
     "live_polling_module.js",
+    "live_session_routing_module.js",
+    "live_share_module.js",
+    "mailbox_lite_codec_module.js",
+    "mailbox_live_module.js",
     "mailbox_script_source_module.js",
+    "mailbox_transport_module.js",
     "maine_sld_practice_module.js",
     "math_create_module.js",
     "math_fluency_module.js",
@@ -4016,7 +5732,11 @@
     "module_scope_extras_module.js",
     "note_taking_templates_module.js",
     "own_sources_module.js",
+    "packet_exports_module.js",
     "pd_core_module.js",
+    "pdf_remediation_module.js",
+    "pdf_tagging_module.js",
+    "persona_rigor_module.js",
     "persona_session_artifact_module.js",
     "persona_ui_module.js",
     "personas_module.js",
@@ -4047,6 +5767,7 @@
     "sensitive_workspace_module.js",
     "session_transport_module.js",
     "shared_activity_module.js",
+    "socratic_rigor_module.js",
     "speech_setup_module.js",
     "standards_context_module.js",
     "standards_provider_module.js",
@@ -4106,6 +5827,7 @@
     "view_kokoro_offer_modal_module.js",
     "view_launch_pad_module.js",
     "view_learning_hub_modal_module.js",
+    "view_lesson_map_module.js",
     "view_lesson_plan_module.js",
     "view_lesson_teaching_script_module.js",
     "view_live_lesson_run_module.js",
@@ -4121,10 +5843,13 @@
     "view_prompt_dialog_module.js",
     "view_quiz_module.js",
     "view_renderers_module.js",
+    "view_resource_context_module.js",
     "view_sentence_frames_module.js",
     "view_session_modal_module.js",
     "view_share_session_surfaces_module.js",
+    "view_sidebar_activities_module.js",
     "view_sidebar_panels_module.js",
+    "view_sidebar_practice_module.js",
     "view_sidebar_tabs_nav_module.js",
     "view_simplified_module.js",
     "view_socratic_chat_module.js",
@@ -4140,11 +5865,13 @@
     "view_video_library_module.js",
     "view_video_ref_player_module.js",
     "view_visual_supports_modal_module.js",
+    "view_voice_commands_module.js",
     "view_word_sounds_preview_module.js",
     "view_xp_modal_module.js",
     "visual_panel_module.js",
     "voice_config_module.js",
     "voice_module.js",
+    "word_audio_shard_module.js",
     "word_practice_module.js",
     "word_sounds_module.js",
     "word_sounds_setup_module.js",
@@ -4216,7 +5943,7 @@
     "yoruba"
   ],
   "tests": {
-    "unit": 9654,
-    "e2e": 1956
+    "unit": 10710,
+    "e2e": 1964
   }
 }

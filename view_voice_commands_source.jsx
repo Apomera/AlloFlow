@@ -152,6 +152,7 @@
           return (
             <div
               data-voice-help-modal="true"
+              data-help-key="voice_commands_modal"
               role="dialog"
               aria-modal="true"
               aria-labelledby="allo-voice-help-title"
@@ -182,6 +183,7 @@
                           <button
                             key={act}
                             type="button"
+                            data-help-key="voice_commands_screen_action"
                             onClick={() => _vhRun(act)}
                             className="min-h-11 rounded-full border border-emerald-400/60 bg-emerald-950/70 px-3 py-1 font-bold text-emerald-100 hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                           >
@@ -206,6 +208,7 @@
                         <button
                           key={item}
                           type="button"
+                          data-help-key="voice_commands_reading_action"
                           onClick={() => _vhRun(item)}
                           className="min-h-11 rounded-full border border-indigo-400/50 bg-indigo-950/70 px-3 py-1 font-bold text-indigo-100 hover:bg-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
@@ -221,6 +224,7 @@
                         <button
                           key={item}
                           type="button"
+                          data-help-key="voice_commands_study_action"
                           onClick={() => _vhRun(item)}
                           className="min-h-11 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 font-bold text-slate-100 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
@@ -245,6 +249,7 @@
           return (
             <div
               data-voice-review-strip="true"
+              data-help-key="voice_commands_review_strip"
               role="region"
               aria-label={tr('voice.review_strip_aria', "Active voice review controls")}
               style={dockStyle}
@@ -267,6 +272,7 @@
                     key={chip}
                     type="button"
                     data-review-voice-chip={chip}
+                    data-help-key="voice_commands_screen_action"
                     title={tr('voice.click_or_say', "Choose this action or say “{command}”.", { command: chip })}
                     onClick={() => handleVoiceQuickCommand(chip)}
                     className="min-h-11 rounded-full border border-indigo-300/70 bg-indigo-900 px-3 py-1 text-[11px] font-bold text-indigo-100 hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
@@ -296,6 +302,7 @@
           return (
             <div
               data-voice-global-dock="true"
+              data-help-key="voice_commands_global_dock"
               role="region"
               aria-label={tr('voice.global_dock_aria', "Live Voice Access dock")}
               style={dockStyle}
@@ -321,6 +328,7 @@
                 <button
                   type="button"
                   data-voice-dock-patient="true"
+                  data-help-key="voice_commands_patient_mode"
                   aria-pressed={_gdPatient}
                   onClick={() => handleVoiceQuickCommand('patient listening mode')}
                   className={`min-h-11 rounded-full border px-3 py-1 text-[11px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${_gdPatient ? 'border-amber-300 bg-amber-400 text-amber-950' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'}`}
@@ -330,6 +338,7 @@
                 <button
                   type="button"
                   data-voice-dock-help="true"
+                  data-help-key="voice_commands_what_can_i_say"
                   onClick={() => handleVoiceQuickCommand('what can I say')}
                   className="min-h-11 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-[11px] font-bold text-slate-100 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
@@ -338,6 +347,7 @@
                 <button
                   type="button"
                   data-voice-dock-commands="true"
+                  data-help-key="voice_commands_open_guide"
                   onClick={() => setShowVoiceHelpModal(true)}
                   className="min-h-11 rounded-full border border-indigo-400/70 bg-indigo-900/80 px-3 py-1 text-[11px] font-bold text-indigo-100 hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
@@ -346,6 +356,7 @@
                 <button
                   type="button"
                   data-voice-dock-pause="true"
+                  data-help-key="voice_commands_pause"
                   onClick={() => {
                     const lp = typeof window !== 'undefined' ? window.__alloVoiceLoop : null;
                     if (!lp) return;
@@ -359,6 +370,7 @@
                 <button
                   type="button"
                   data-voice-dock-stop="true"
+                  data-help-key="voice_commands_stop"
                 onClick={stopVoice}
                   className="min-h-11 rounded-full border border-rose-400/70 bg-rose-900/80 px-3 py-1 text-[11px] font-bold text-rose-100 hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >

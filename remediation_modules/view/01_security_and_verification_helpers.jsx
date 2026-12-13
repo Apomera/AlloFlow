@@ -203,6 +203,27 @@ function _alloExecutableActiveContentFindings(result) {
   const executable = { 'open-action': true, javascript: true, launch: true, 'additional-actions': true, 'other-actions': true, multimedia: true };
   return findings.filter((finding) => finding && executable[finding.type]);
 }
+function _alloActiveContentDecision(activeContentOrResult) {
+  const shared = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.createDocPipeline;
+  if (shared && typeof shared.activeContentDecision === 'function') {
+    return shared.activeContentDecision(activeContentOrResult);
+  }
+  const scan = (activeContentOrResult && typeof activeContentOrResult === 'object' && Object.prototype.hasOwnProperty.call(activeContentOrResult, 'activeContent'))
+    ? activeContentOrResult.activeContent
+    : activeContentOrResult;
+  const activeTypes = { 'open-action': true, javascript: true, launch: true, 'embedded-files': true, 'additional-actions': true, 'other-actions': true, multimedia: true };
+  const executable = { 'open-action': true, javascript: true, launch: true, 'additional-actions': true, 'other-actions': true, multimedia: true };
+  const findings = scan && Array.isArray(scan.findings) ? scan.findings : null;
+  const findingsValid = !!(findings && findings.every((f) => f && typeof f === 'object' && activeTypes[f.type] && Number.isSafeInteger(f.count) && f.count > 0 && typeof f.label === 'string'));
+  const execFindings = findingsValid ? findings.filter((f) => !!executable[f.type]) : [];
+  if (scan && scan.schema === 1 && scan.any === true && findingsValid && findings.length > 0) {
+    return { ok: false, code: 'active_content_requires_review', detected: true, scanVerified: scan.complete === true && scan.pageScanFailures === 0 && scan.unexaminedStructures === 0, findings: findings.slice(), executableFindings: execFindings };
+  }
+  if (!scan || scan.schema !== 1 || scan.complete !== true || scan.pageScanFailures !== 0 || scan.unexaminedStructures !== 0 || typeof scan.any !== 'boolean' || !findingsValid || scan.any !== (findings.length > 0) || !Number.isSafeInteger(scan.externalLinks) || scan.externalLinks < 0) {
+    return { ok: false, code: 'active_content_scan_unavailable', detected: false, scanVerified: false, findings: findingsValid ? findings.slice() : [], executableFindings: execFindings };
+  }
+  return { ok: true, code: 'clean', detected: false, scanVerified: true, findings: [], executableFindings: [] };
+}
 
 // One owner for every view-local remediation operation. A React loading flag is
 // not an ownership primitive: a watchdog or document reset can clear it while
@@ -587,6 +608,18 @@ function _viewWithReviewAttestations(result, reviewedFindings, pipeline, reviewD
   if (!result || typeof result !== 'object') return result;
   const next = { ...result, reviewedFindings };
   if (reviewDecisions !== undefined) next.reviewDecisions = reviewDecisions;
+  if (_viewIsLiveVerificationHtmlBound(result, result.accessibleHtml, pipeline)) {
+    _viewAttachRuntimeBindingProof(next, result.accessibleHtml, 'verificationHtmlBinding', '_verificationHtmlSnapshot', '_verificationHtmlBindingDigest');
+  }
+  return next;
+}
+// Whole-document human review sign-off and fact-review tally are metadata attached
+// without mutating accessibleHtml; keep live proof only for the exact, already-bound HTML.
+function _viewWithHumanReviewSignOff(result, patch, pipeline) {
+  if (!result || typeof result !== 'object') return result;
+  const safePatch = (patch && typeof patch === 'object') ? { ...patch } : {};
+  delete safePatch.accessibleHtml;
+  const next = { ...result, ...safePatch };
   if (_viewIsLiveVerificationHtmlBound(result, result.accessibleHtml, pipeline)) {
     _viewAttachRuntimeBindingProof(next, result.accessibleHtml, 'verificationHtmlBinding', '_verificationHtmlSnapshot', '_verificationHtmlBindingDigest');
   }
@@ -1204,7 +1237,7 @@ function _viewFoundationEvidence(foundations, result) {
           : _finding('not-applicable', item.detail || 'This pattern does not apply.', []),
       ai: engineEvidence(item, 'ai', aiComplete, ai, (ai && ai.issues) || [], [], (ai && ai.passes) || []),
       axe: engineEvidence(item, 'axe', axeComplete, axe, axeViolations, (axe && axe.incomplete) || [], (axe && axe.passes) || []),
-      equalAccess: engineEvidence(item, 'equalAccess', eaComplete, ea, (ea && ea.fails) || [], [].concat((ea && ea.potentialFindings) || [], (ea && ea.manualFindings) || []), []),
+      equalAccess: engineEvidence(item, 'equalAccess', eaComplete, ea, (ea && ea.fails) || [], [].concat((ea && ea.potentialFindings) || [], (ea && ea.manualFindings) || []), (ea && ea.passes) || []),
     },
   }));
   return { ...foundations, evidenceVersion: 1, items };

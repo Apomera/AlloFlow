@@ -3035,9 +3035,9 @@
       const value = typeof props.t === 'function' ? props.t(key) : '';
       return typeof value === 'string' && value && value !== key ? value : fallback;
     };
-    return <div data-reader-dependency-state={loadState} role={loadState === 'failed' ? 'alert' : 'status'} className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-slate-800">
+    return <div data-reader-dependency-state={loadState} data-help-key="simplified_reader_loading" role={loadState === 'failed' ? 'alert' : 'status'} className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-slate-800">
       <p>{loadState === 'failed' ? text('errors.load_failed', 'The reading tools could not load.') : text('common.loading', 'Loading…')}</p>
-      {loadState === 'failed' && <button type="button" onClick={() => retryLoadRef.current?.()} className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white">{text('common.retry', 'Retry')}</button>}
+      {loadState === 'failed' && <button type="button" data-help-key="simplified_reader_retry" onClick={() => retryLoadRef.current?.()} className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-bold text-white">{text('common.retry', 'Retry')}</button>}
     </div>;
   }
 

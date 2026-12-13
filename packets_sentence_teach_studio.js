@@ -1,0 +1,962 @@
+// AlloFlow Packets: On-Screen Sentence Expansion & Combining Direct Instruction Studio (2026-12-13).
+// Zero AI, zero accounts, zero external hosts (connect-src 'none').
+// Routines: Because / But / So (TWR), Sentence Expansion (When/Where/Why), Sentence Combining.
+// Exports standard alloflow-packet-result/1 CSV (activity: tiered_writing) readable by packets_results_reader.js.
+(function (root) {
+  'use strict';
+
+  var FIRMUP_KIND = 'alloflow-sentence-firmup/1';
+  var STORE_KEY = 'alloflow-sentence-teach-firmup/1';
+  var DEFAULT_MOVE_ON_DAYS = 2;
+  var WAIT_MS = 5000;
+  var MAX_STEMS = 18;
+  var MAX_RECHECKS = 2;
+
+  var MODE_LABELS = {
+    bbs: 'Because / But / So',
+    expand: 'Sentence Expansion',
+    combine: 'Sentence Combining'
+  };
+
+  var PRESETS = [
+    {
+      id: 'bbs_habitats',
+      title: 'Because / But / So · Habitats & Science (Grades 2–5)',
+      entries: [
+        { mode: 'bbs', stem: 'Frogs live near ponds because ___', cues: ['because (reason / cause)'], model: 'Frogs live near ponds because they need water to keep their skin moist and lay eggs.' },
+        { mode: 'bbs', stem: 'Frogs live near ponds, but ___', cues: ['but (change of direction)'], model: 'Frogs live near ponds, but they must watch closely for hungry birds and snakes.' },
+        { mode: 'bbs', stem: 'Frogs live near ponds, so ___', cues: ['so (result / effect)'], model: 'Frogs live near ponds, so protecting clean wetlands helps frog populations stay healthy.' }
+      ]
+    },
+    {
+      id: 'expand_kernels',
+      title: 'Sentence Expansion · When / Where / Why (Grades 1–4)',
+      entries: [
+        { mode: 'expand', stem: 'The bear slept.', cues: ['When? (in winter)', 'Where? (inside a dark cave)', 'Why? (to save energy)'], model: 'In winter, the bear slept inside a dark cave to save energy.' },
+        { mode: 'expand', stem: 'The students cheered.', cues: ['When? (after the final bell)', 'Where? (in the gym)', 'Why? (their robot worked)'], model: 'After the final bell, the students cheered in the gym because their robot worked.' },
+        { mode: 'expand', stem: 'The seeds sprouted.', cues: ['When? (after five days)', 'Where? (on the sunny windowsill)', 'How? (quickly)'], model: 'After five days, the seeds sprouted quickly on the sunny windowsill.' }
+      ]
+    },
+    {
+      id: 'combine_clauses',
+      title: 'Sentence Combining · Smooth Academic Syntax (Grades 3–8)',
+      entries: [
+        { mode: 'combine', stem: 'Honeybees collect nectar. Honeybees make honey. They store it in the hive.', cues: ['Combine smoothly', 'Use "and"'], model: 'Honeybees collect nectar to make honey and store it safely inside the hive.' },
+        { mode: 'combine', stem: 'The river rose quickly. Heavy rain fell all night.', cues: ['Use "because" or "after"'], model: 'The river rose quickly because heavy rain fell all night.' },
+        { mode: 'combine', stem: 'Glaciers look frozen solid. Glaciers slowly move downhill.', cues: ['Use "Although"'], model: 'Although glaciers look frozen solid, they slowly move downhill under gravity.' }
+      ]
+    }
+  ];
+
+  function todayIso(now) {
+    var d = now instanceof Date ? now : new Date(now || Date.now());
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function localIso(now) {
+    var d = now instanceof Date ? now : new Date(now || Date.now());
+    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+  }
+
+  function cleanStr(v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 260);
+  }
+
+  function escHtml(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function safeParseJson(raw) {
+    try {
+      return JSON.parse(String(raw || ''), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function stemKey(entry) {
+    var m = entry && entry.mode ? String(entry.mode).toLowerCase() : 'bbs';
+    var s = cleanStr(entry && entry.stem, 140).toLowerCase();
+    return m + '|' + s;
+  }
+
+  function parseLearnerCodes(raw) {
+    var parts = String(raw || '').split(/[\r\n,;]+/).map(function (s) {
+      return s.replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    }).filter(Boolean);
+    var out = [];
+    for (var i = 0; i < parts.length && out.length < 6; i++) {
+      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
+    }
+    return out.length ? out : ['SmallGroup'];
+  }
+
+  function normalizeMode(raw) {
+    var m = String(raw || '').trim().toLowerCase();
+    if (m === 'expand' || m === 'expansion') return 'expand';
+    if (m === 'combine' || m === 'combining') return 'combine';
+    return 'bbs';
+  }
+
+  function parseSentenceLines(text) {
+    var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var out = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < lines.length && out.length < MAX_STEMS; i++) {
+      var parts = lines[i].split('|').map(function (s) { return cleanStr(s, 280); });
+      var mode = 'bbs', stem = '', cuesRaw = '', model = '';
+      if (parts.length >= 2 && /^(?:bbs|expand|expansion|combine|combining)$/i.test(parts[0])) {
+        mode = normalizeMode(parts[0]);
+        stem = parts[1];
+        cuesRaw = parts[2] || '';
+        model = parts[3] || '';
+      } else {
+        stem = parts[0];
+        cuesRaw = parts[1] || '';
+        model = parts[2] || '';
+      }
+      if (!stem) continue;
+      var cues = cuesRaw
+        ? cuesRaw.split(/[,;]+/).map(function (c) { return cleanStr(c, 80); }).filter(Boolean).slice(0, 6)
+        : [mode === 'expand' ? 'Add When / Where / Why' : (mode === 'combine' ? 'Combine into one smooth sentence' : 'Complete logically with capital & end mark')];
+      var entry = { mode: mode, stem: stem, cues: cues, model: model || 'Check: complete thought, accurate logic, capital letter, and end punctuation.' };
+      var k = stemKey(entry);
+      if (seen[k]) continue;
+      seen[k] = true;
+      out.push(entry);
+    }
+    return out;
+  }
+
+  function formatSentenceLines(entries) {
+    return (Array.isArray(entries) ? entries : []).map(function (e) {
+      return [e.mode || 'bbs', e.stem, (Array.isArray(e.cues) ? e.cues : []).join(', '), e.model || ''].join(' | ');
+    }).join('\n');
+  }
+
+  function normalizeFirmUpStore(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    var moveDays = Math.max(1, Math.min(3, Math.floor(Number(src.moveOnDays) || DEFAULT_MOVE_ON_DAYS)));
+    var items = Object.create(null);
+    if (src.items && typeof src.items === 'object') {
+      Object.keys(src.items).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        var it = src.items[k];
+        if (!it || typeof it !== 'object' || !it.stem) return;
+        var entry = {
+          mode: normalizeMode(it.mode),
+          stem: cleanStr(it.stem, 240),
+          cues: Array.isArray(it.cues) ? it.cues.map(function (c) { return cleanStr(c, 80); }).filter(Boolean).slice(0, 6) : [],
+          model: cleanStr(it.model || '', 280)
+        };
+        var key = stemKey(entry);
+        var days = Array.isArray(it.firstTryDays)
+          ? it.firstTryDays.filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); })
+          : [];
+        items[key] = {
+          mode: entry.mode,
+          stem: entry.stem,
+          cues: entry.cues,
+          model: entry.model,
+          firstTryDays: Array.from(new Set(days)).sort(),
+          active: it.active !== false
+        };
+      });
+    }
+    return { kind: FIRMUP_KIND, moveOnDays: moveDays, items: items };
+  }
+
+  function activeFirmUpEntries(store) {
+    var st = normalizeFirmUpStore(store);
+    return Object.keys(st.items).map(function (k) { return st.items[k]; })
+      .filter(function (it) { return it.active; })
+      .map(function (it) { return { mode: it.mode, stem: it.stem, cues: it.cues.slice(), model: it.model }; });
+  }
+
+  function applyOutcomesToFirmUp(store, outcomes, opts) {
+    var st = normalizeFirmUpStore(store);
+    var o = opts || {};
+    var day = /^\d{4}-\d{2}-\d{2}$/.test(String(o.day || '')) ? String(o.day) : todayIso();
+    var moveDays = Math.max(1, Math.min(3, Math.floor(Number(o.moveOnDays || st.moveOnDays) || DEFAULT_MOVE_ON_DAYS)));
+    st.moveOnDays = moveDays;
+    (Array.isArray(outcomes) ? outcomes : []).forEach(function (out) {
+      if (!out || !out.entry || !out.entry.stem) return;
+      var key = stemKey(out.entry);
+      if (out.firstTryGotIt === false) {
+        st.items[key] = {
+          mode: out.entry.mode,
+          stem: out.entry.stem,
+          cues: (out.entry.cues || []).slice(),
+          model: out.entry.model || '',
+          firstTryDays: [],
+          active: true
+        };
+      } else if (out.firstTryGotIt === true && st.items[key] && st.items[key].active) {
+        var days = st.items[key].firstTryDays.slice();
+        if (days.indexOf(day) < 0) days.push(day);
+        days.sort();
+        st.items[key].firstTryDays = days;
+        if (days.length >= moveDays) st.items[key].active = false;
+      }
+    });
+    return st;
+  }
+
+  function createSentenceSession(entries, opts) {
+    var o = opts || {};
+    var learners = Array.isArray(o.learners) && o.learners.length ? o.learners.slice(0, 6) : parseLearnerCodes(o.learner);
+    var queue = [];
+    var seen = Object.create(null);
+    (Array.isArray(o.firmUpEntries) ? o.firmUpEntries : []).forEach(function (e) {
+      var k = stemKey(e);
+      if (!e || !e.stem || seen[k]) return;
+      seen[k] = true;
+      queue.push({ key: k, entry: e, isFirmUp: true, isRecheck: false, recheckNum: 0 });
+    });
+    (Array.isArray(entries) ? entries : []).forEach(function (e) {
+      var k = stemKey(e);
+      if (!e || !e.stem || seen[k]) return;
+      seen[k] = true;
+      queue.push({ key: k, entry: e, isFirmUp: false, isRecheck: false, recheckNum: 0 });
+    });
+
+    var idx = 0;
+    var phase = 'model'; // model -> rehearse -> check -> fix
+    var revealed = false;
+    var recheckCount = Object.create(null);
+    var perItem = Object.create(null);
+    var perLearner = Object.create(null);
+    learners.forEach(function (c) { perLearner[c] = Object.create(null); });
+    var startedAt = Date.now();
+    var itemStartedAt = startedAt;
+
+    function current() { return idx < queue.length ? queue[idx] : null; }
+
+    function advancePhase() {
+      if (!current()) return 'done';
+      if (phase === 'model') {
+        phase = 'rehearse';
+      } else if (phase === 'rehearse') {
+        phase = 'check';
+        revealed = false;
+        itemStartedAt = Date.now();
+      } else if (phase === 'fix') {
+        idx++;
+        revealed = false;
+        phase = current() && current().isRecheck ? 'check' : 'model';
+        itemStartedAt = Date.now();
+      }
+      return phase;
+    }
+
+    function reveal() {
+      revealed = true;
+      return revealed;
+    }
+
+    var undoStack = [];
+    function cloneMap(obj) {
+      var out = Object.create(null);
+      Object.keys(obj).forEach(function (k) { out[k] = Object.assign({}, obj[k]); });
+      return out;
+    }
+    function pushUndo() {
+      var learnersCopy = Object.create(null);
+      learners.forEach(function (c) { learnersCopy[c] = cloneMap(perLearner[c]); });
+      undoStack.push({
+        idx: idx, phase: phase, revealed: revealed,
+        queue: queue.slice(),
+        recheckCount: Object.assign(Object.create(null), recheckCount),
+        perItem: cloneMap(perItem),
+        perLearner: learnersCopy
+      });
+      if (undoStack.length > 40) undoStack.shift();
+    }
+    function undo() {
+      if (!undoStack.length) return false;
+      var snap = undoStack.pop();
+      idx = snap.idx; phase = snap.phase; revealed = snap.revealed;
+      queue = snap.queue; recheckCount = snap.recheckCount; perItem = snap.perItem; perLearner = snap.perLearner;
+      itemStartedAt = Date.now();
+      return true;
+    }
+
+    function markGroup(marksByLearner, nowMs) {
+      var item = current();
+      if (!item) return { action: 'done' };
+      pushUndo();
+      var now = typeof nowMs === 'number' ? nowMs : Date.now();
+      var elapsed = Math.max(0, now - itemStartedAt);
+      var allRight = true;
+      learners.forEach(function (code) {
+        var gotIt = !marksByLearner || marksByLearner[code] !== false;
+        if (!gotIt) allRight = false;
+        var lr = perLearner[code][item.key];
+        if (!lr) {
+          lr = {
+            key: item.key,
+            stem: item.entry.stem,
+            entry: item.entry,
+            isFirmUp: item.isFirmUp,
+            firstTryGotIt: gotIt,
+            finalGotIt: gotIt,
+            tries: 0,
+            timeMs: elapsed
+          };
+          perLearner[code][item.key] = lr;
+        }
+        lr.tries += 1;
+        lr.finalGotIt = gotIt;
+        lr.timeMs = elapsed;
+      });
+
+      var rec = perItem[item.key];
+      if (!rec) {
+        rec = {
+          key: item.key,
+          stem: item.entry.stem,
+          entry: item.entry,
+          isFirmUp: item.isFirmUp,
+          firstTryGotIt: allRight,
+          finalGotIt: allRight,
+          tries: 0,
+          rechecked: false
+        };
+        perItem[item.key] = rec;
+      }
+      rec.tries += 1;
+      if (item.isRecheck) rec.rechecked = true;
+      rec.finalGotIt = allRight;
+
+      if (allRight) {
+        idx++;
+        revealed = false;
+        phase = current() && current().isRecheck ? 'check' : 'model';
+        itemStartedAt = Date.now();
+        return { action: 'next', done: idx >= queue.length };
+      }
+      var prevChecks = recheckCount[item.key] || 0;
+      var scheduled = false;
+      if (prevChecks < MAX_RECHECKS) {
+        recheckCount[item.key] = prevChecks + 1;
+        queue.splice(Math.min(queue.length, idx + 3), 0, {
+          key: item.key,
+          entry: item.entry,
+          isFirmUp: item.isFirmUp,
+          isRecheck: true,
+          recheckNum: recheckCount[item.key]
+        });
+        scheduled = true;
+      }
+      phase = 'fix';
+      revealed = true;
+      return { action: 'fix', scheduledReturn: scheduled, done: false };
+    }
+
+    function mark(gotIt, nowMs) {
+      var map = Object.create(null);
+      learners.forEach(function (c) { map[c] = !!gotIt; });
+      return markGroup(map, nowMs);
+    }
+
+    function summary() {
+      var outcomes = Object.keys(perItem).map(function (k) { return perItem[k]; });
+      var outcomesByLearner = {};
+      learners.forEach(function (c) {
+        outcomesByLearner[c] = Object.keys(perLearner[c]).map(function (k) { return perLearner[c][k]; });
+      });
+      return {
+        startedAt: startedAt,
+        finishedAt: Date.now(),
+        learners: learners.slice(),
+        outcomes: outcomes,
+        outcomesByLearner: outcomesByLearner,
+        firstTryRight: outcomes.filter(function (o) { return o.firstTryGotIt === true; }),
+        recheckRight: outcomes.filter(function (o) { return o.firstTryGotIt === false && o.finalGotIt === true; }),
+        needFirmUp: outcomes.filter(function (o) { return o.firstTryGotIt === false; }),
+        taughtEntries: outcomes.map(function (o) { return o.entry; })
+      };
+    }
+
+    return {
+      learners: function () { return learners.slice(); },
+      queue: function () { return queue.slice(); },
+      index: function () { return idx; },
+      phase: function () { return phase; },
+      revealed: function () { return revealed; },
+      current: current,
+      isDone: function () { return idx >= queue.length; },
+      advancePhase: advancePhase,
+      reveal: reveal,
+      mark: mark,
+      markGroup: markGroup,
+      canUndo: function () { return undoStack.length > 0; },
+      undo: undo,
+      summary: summary
+    };
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function buildSentenceResultCsv(summary, opts) {
+    var o = opts || {};
+    var sum = summary || {};
+    var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : parseLearnerCodes(o.learner);
+    var title = cleanStr(o.title || 'Sentence Building', 80);
+    var now = o.now instanceof Date ? o.now : new Date();
+    var started = localIso(new Date(sum.startedAt || now.getTime()));
+    var finished = localIso(new Date(sum.finishedAt || now.getTime()));
+    var durationS = Math.max(1, Math.round(((sum.finishedAt || now.getTime()) - (sum.startedAt || now.getTime())) / 1000));
+    var baseSessId = 'sentence-teach-' + todayIso(now).replace(/-/g, '') + '-' + Math.floor(now.getTime() % 1000000);
+    var packetId = 'sentence-teach-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+
+    var header = [
+      'format', 'session_id', 'packet_id', 'packet_version', 'form', 'mode', 'learner',
+      'started_local', 'finished_local', 'duration_s',
+      'item_n', 'item_id', 'activity', 'activity_title', 'scored', 'word', 'target',
+      'responses', 'correct', 'first_try', 'tries', 'time_ms', 'supports', 'flag'
+    ];
+    var lines = [header.join(',')];
+
+    learners.forEach(function (code, li) {
+      var sid = learners.length > 1 ? (baseSessId + '-s' + (li + 1)) : baseSessId;
+      var items = (sum.outcomesByLearner && Array.isArray(sum.outcomesByLearner[code]))
+        ? sum.outcomesByLearner[code]
+        : (Array.isArray(sum.outcomes) ? sum.outcomes : []);
+      items.forEach(function (it, idx) {
+        var modeName = (it.entry && MODE_LABELS[it.entry.mode]) || 'Sentence Building';
+        lines.push([
+          'alloflow-packet-result/1', sid, packetId, '1', 'sentence-teach', 'practice', code,
+          started, finished, durationS,
+          idx + 1, 'tiered_writing-' + String(idx + 1).padStart(2, '0'), 'tiered_writing', 'Sentence Building', '1',
+          cleanStr(it.stem, 80), modeName,
+          it.finalGotIt ? 'got_it' : 'not_yet',
+          it.finalGotIt ? '1' : '0',
+          it.firstTryGotIt ? '1' : '0',
+          Math.max(1, Number(it.tries) || 1),
+          Math.max(0, Math.round(Number(it.timeMs) || 0)),
+          it.isFirmUp ? 'sentence_routine;firm_up' : 'sentence_routine',
+          ''
+        ].map(csvCell).join(','));
+      });
+    });
+
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function buildSentenceWorksheetHtml(entries, opts) {
+    var o = opts || {};
+    var list = Array.isArray(entries) ? entries : [];
+    var title = cleanStr(o.title || 'Sentence Building & Combining Worksheet', 120);
+    var learners = parseLearnerCodes(o.learners).join(', ');
+    var studentBlocks = list.map(function (e, idx) {
+      var cueBadges = (Array.isArray(e.cues) ? e.cues : []).map(function (c) {
+        return '<span class="pill">' + escHtml(c) + '</span>';
+      }).join(' ');
+      return '<div class="item"><p class="stem"><strong>' + (idx + 1) + '. [' + escHtml(MODE_LABELS[e.mode] || 'Sentence') + ']</strong> ' + escHtml(e.stem) + '</p>' +
+        (cueBadges ? '<p class="cues">' + cueBadges + '</p>' : '') +
+        '<div class="line"></div><div class="line"></div></div>';
+    }).join('\n');
+    var keyRows = list.map(function (e, idx) {
+      return '<tr><td class="num">' + (idx + 1) + '</td><td>' + escHtml(e.stem) + '</td><td>' + escHtml(e.model || '') + '</td></tr>';
+    }).join('\n');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
+      '<title>' + escHtml(title) + '</title>\n' +
+      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      'h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1.05rem;margin:16px 0 6px}.meta{font-size:.88rem;color:#333;margin:0 0 12px}' +
+      '.item{border:1px solid #333;border-radius:8px;padding:10px 12px;margin-bottom:12px}.stem{margin:0 0 6px;font-size:1.02rem}' +
+      '.cues{margin:0 0 8px}.pill{display:inline-block;padding:2px 8px;border:1px solid #124e45;border-radius:999px;font-size:.84rem;background:#eef6f3}' +
+      '.line{border-bottom:1px solid #444;height:28px;margin-top:6px}.cut{border-top:2px dashed #666;margin:18px 0 10px;padding-top:10px}' +
+      'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:7px 9px;text-align:left;vertical-align:top}th{background:#eef3f1}.num{width:2.2rem;text-align:center;font-weight:700}' +
+      '@media print{body{margin:10px}.cut{page-break-before:always;border-top:none}}</style>\n' +
+      '</head>\n<body>\n' +
+      '<h1>' + escHtml(title) + '</h1>\n' +
+      '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Say your sentence aloud first, then write with a capital letter and end mark.</p>\n' +
+      studentBlocks + '\n' +
+      '<div class="cut"><h2>Teacher Model Answer Key (Code names: ' + escHtml(learners) + ')</h2>\n' +
+      '<table><thead><tr><th class="num">#</th><th>Prompt / Stem</th><th>Strong Model Sentence</th></tr></thead><tbody>\n' +
+      keyRows + '\n</tbody></table></div>\n' +
+      '<p class="meta">AlloFlow Packets · Offline printable sentence-building worksheet · Zero scripts · Code names only.</p>\n' +
+      '</body>\n</html>\n';
+  }
+
+  function parseHashLearners(hashStr) {
+    var m = /(?:^|[#&])learners=([^&]+)/.exec(String(hashStr || ''));
+    if (!m) return [];
+    var decoded = '';
+    try { decoded = decodeURIComponent(m[1]); } catch (_) { return []; }
+    var raw = parseLearnerCodes(decoded);
+    return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
+  }
+
+  function downloadBlob(doc, win, fileName, text, mime) {
+    var url = win.URL && typeof win.URL.createObjectURL === 'function'
+      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
+    if (!url) return false;
+    var a = doc.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.hidden = true;
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    return true;
+  }
+
+  function mount(doc, win) {
+    if (!doc || !doc.getElementById('se-start')) return;
+    var $ = function (id) { return doc.getElementById(id); };
+    var firmUpStore = normalizeFirmUpStore(null);
+    try {
+      var saved = win.localStorage && win.localStorage.getItem(STORE_KEY);
+      if (saved) {
+        firmUpStore = normalizeFirmUpStore(safeParseJson(saved));
+        if ($('se-remember-firmup')) $('se-remember-firmup').checked = true;
+      }
+    } catch (_) {}
+
+    var presetSel = $('se-preset');
+    PRESETS.forEach(function (p) {
+      var opt = doc.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.title + ' (' + p.entries.length + ' stems)';
+      presetSel.appendChild(opt);
+    });
+    var customOpt = doc.createElement('option');
+    customOpt.value = '__custom__';
+    customOpt.textContent = 'Custom sentence stems (edit below)';
+    presetSel.appendChild(customOpt);
+
+    var langSelect = $('se-home-lang');
+    var bi = win.AlloPacketStationBilingual;
+    function getLangPack(code) {
+      if (!code || !bi) return null;
+      if (typeof bi.getLanguagePack === 'function') {
+        var got = bi.getLanguagePack(code);
+        if (got && got.strings) return got;
+      }
+      return (bi.LANGUAGES && bi.LANGUAGES[code]) || (bi.WORD_SOUND_TEXT_PACKS && bi.WORD_SOUND_TEXT_PACKS[code]) || null;
+    }
+    if (langSelect && bi && Array.isArray(bi.ALL_LANGUAGES)) {
+      bi.ALL_LANGUAGES.forEach(function (lc) {
+        var pk = getLangPack(lc);
+        if (!pk) return;
+        var opt = doc.createElement('option');
+        opt.value = pk.code || lc;
+        opt.textContent = pk.name + (pk.nativeName && pk.nativeName !== pk.name ? ' (' + pk.nativeName + ')' : '');
+        langSelect.appendChild(opt);
+      });
+    }
+
+    function updateHint() {
+      var list = parseSentenceLines($('se-stems').value);
+      $('se-stems-hint').textContent = list.length
+        ? (list.length + (list.length === 1 ? ' sentence stem ready.' : ' sentence stems ready.'))
+        : 'Enter at least one sentence stem.';
+    }
+
+    function renderFirmUpBanner() {
+      var active = activeFirmUpEntries(firmUpStore);
+      var box = $('se-firmup-banner');
+      if (!box) return;
+      box.hidden = !active.length;
+      if (!active.length) return;
+      $('se-firmup-heading').textContent = '1-minute firm-up ready (' + active.length + (active.length === 1 ? ' stem' : ' stems') + ')';
+      $('se-firmup-list').textContent = active.map(function (e) { return e.stem; }).join(' · ');
+      if ($('se-move-days')) $('se-move-days').value = String(firmUpStore.moveOnDays || DEFAULT_MOVE_ON_DAYS);
+    }
+
+    function persistFirmUpIfOptedIn() {
+      try {
+        if (!win.localStorage) return;
+        if ($('se-remember-firmup') && $('se-remember-firmup').checked) {
+          win.localStorage.setItem(STORE_KEY, JSON.stringify(firmUpStore));
+        } else {
+          win.localStorage.removeItem(STORE_KEY);
+        }
+      } catch (_) {}
+    }
+
+    presetSel.addEventListener('change', function () {
+      var found = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      if (!found) return;
+      $('se-stems').value = formatSentenceLines(found.entries);
+      updateHint();
+    });
+    $('se-stems').addEventListener('input', updateHint);
+    presetSel.value = PRESETS[0].id;
+    $('se-stems').value = formatSentenceLines(PRESETS[0].entries);
+    var handedLearners = parseHashLearners(win.location && win.location.hash);
+    if (handedLearners.length && $('se-learner')) {
+      $('se-learner').value = handedLearners.join(', ');
+      try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
+    }
+    updateHint();
+    renderFirmUpBanner();
+
+    if ($('se-remember-firmup')) $('se-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
+    if ($('se-move-days')) {
+      $('se-move-days').addEventListener('change', function () {
+        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('se-move-days').value) || DEFAULT_MOVE_ON_DAYS));
+        persistFirmUpIfOptedIn();
+      });
+    }
+    if ($('se-load-firmup') && $('se-firmup-file')) {
+      $('se-load-firmup').addEventListener('click', function () { $('se-firmup-file').click(); });
+      $('se-firmup-file').addEventListener('change', function () {
+        var f = $('se-firmup-file').files && $('se-firmup-file').files[0];
+        $('se-firmup-file').value = '';
+        if (!f) return;
+        f.text().then(function (txt) {
+          var parsed = safeParseJson(txt);
+          if (!parsed || parsed.kind !== FIRMUP_KIND) {
+            $('se-setup-status').textContent = 'That file is not a saved Sentence Building firm-up file.';
+            return;
+          }
+          firmUpStore = normalizeFirmUpStore(parsed);
+          persistFirmUpIfOptedIn();
+          renderFirmUpBanner();
+          $('se-setup-status').textContent = 'Loaded ' + activeFirmUpEntries(firmUpStore).length + ' active firm-up stem(s).';
+        }, function () { $('se-setup-status').textContent = 'Could not read that file.'; });
+      });
+    }
+
+    var session = null;
+    var activeTitle = 'Sentence Building';
+    var waitTimer = null;
+    var lastSummary = null;
+    var pendingGroupMarks = Object.create(null);
+
+    function resetGroupMarks() {
+      pendingGroupMarks = Object.create(null);
+      if (session) session.learners().forEach(function (c) { pendingGroupMarks[c] = true; });
+    }
+
+    function stopWaitTimer() {
+      if (waitTimer) { win.clearInterval(waitTimer); waitTimer = null; }
+    }
+
+    function startWaitTimer() {
+      stopWaitTimer();
+      var bar = $('se-wait-bar'), lbl = $('se-wait-label');
+      if (!bar || !lbl) return;
+      var t0 = Date.now();
+      bar.value = 0;
+      lbl.textContent = 'Write or share your complete sentence (5-second guide)…';
+      waitTimer = win.setInterval(function () {
+        var dt = Math.min(WAIT_MS, Date.now() - t0);
+        bar.value = dt;
+        if (dt >= WAIT_MS) {
+          stopWaitTimer();
+          lbl.textContent = 'Ready — press Show model sentence (R) or mark Got it / Not yet.';
+        }
+      }, 100);
+    }
+
+    function renderBilingualBar(ph) {
+      var bar = $('se-bilingual-bar');
+      if (!bar) return;
+      var code = langSelect ? String(langSelect.value || '') : '';
+      var pack = getLangPack(code);
+      if (!pack || !pack.strings) { bar.hidden = true; bar.textContent = ''; return; }
+      var s = pack.strings;
+      bar.dir = pack.dir === 'rtl' ? 'rtl' : 'ltr';
+      bar.lang = pack.code || code;
+      var msg = ph === 'fix' ? (s.try_again || s.intro || '') : (s.intro || s.directions_heading || '');
+      bar.textContent = (pack.nativeName || pack.name) + ' — ' + msg;
+      bar.hidden = !msg;
+    }
+
+    function renderGroupChips(showGroup) {
+      var host = $('se-group-marks');
+      if (!host) return;
+      host.replaceChildren();
+      host.hidden = !showGroup;
+      if (!showGroup || !session) return;
+      session.learners().forEach(function (code) {
+        var btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'se-student-chip';
+        var ok = pendingGroupMarks[code] !== false;
+        btn.setAttribute('data-learner-chip', code);
+        btn.setAttribute('aria-pressed', String(ok));
+        btn.textContent = code + ': ' + (ok ? 'Got it' : 'Not yet');
+        btn.addEventListener('click', function () {
+          pendingGroupMarks[code] = !(pendingGroupMarks[code] !== false);
+          renderGroupChips(true);
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    function renderLive() {
+      if (!session) return;
+      if (session.isDone()) { finishSession(); return; }
+      var item = session.current();
+      var q = session.queue();
+      var ph = session.phase();
+      var rev = session.revealed();
+      var isMulti = session.learners().length > 1;
+      var modeLabel = MODE_LABELS[item.entry.mode] || 'Sentence Building';
+
+      $('se-progress').textContent = (session.index() + 1) + ' of ' + q.length;
+      var tag = $('se-tag');
+      if (item.isRecheck) { tag.textContent = 'Delayed return #' + item.recheckNum; tag.hidden = false; }
+      else if (item.isFirmUp) { tag.textContent = '1-minute firm-up'; tag.hidden = false; }
+      else { tag.textContent = modeLabel; tag.hidden = false; }
+
+      renderBilingualBar(ph);
+      $('se-kernel').textContent = item.entry.stem;
+
+      var cuesRow = $('se-cues');
+      cuesRow.replaceChildren();
+      (item.entry.cues || []).forEach(function (c) {
+        var pill = doc.createElement('span');
+        pill.className = 'se-cue-pill';
+        pill.textContent = c;
+        cuesRow.appendChild(pill);
+      });
+
+      var mBox = $('se-model-box');
+      if (ph === 'check' && !rev) {
+        mBox.classList.add('se-model-hidden');
+        $('se-model-text').textContent = 'Model sentence hidden while students build and write their own.';
+      } else if (ph === 'rehearse') {
+        mBox.classList.add('se-model-hidden');
+        $('se-model-text').textContent = 'Turn to a partner and say your complete sentence aloud before writing.';
+      } else {
+        mBox.classList.remove('se-model-hidden');
+        $('se-model-text').textContent = 'Strong model: ' + item.entry.model;
+      }
+
+      $('se-correction').hidden = ph !== 'fix';
+      $('se-wait-wrap').hidden = ph !== 'check' || rev;
+      if ($('se-undo')) $('se-undo').hidden = !session.canUndo();
+
+      if (ph === 'model') {
+        stopWaitTimer(); renderGroupChips(false);
+        $('se-step-label').textContent = 'Step 1 · Model (' + modeLabel + ' — I do)';
+        $('se-prompt').textContent = 'Read the stem aloud, highlight the cue, and think aloud how the connector or detail changes the meaning.';
+        $('se-next-phase').hidden = false; $('se-next-phase').textContent = 'Oral rehearsal together (Space)';
+        $('se-reveal').hidden = true; $('se-got-it').hidden = true; $('se-not-yet').hidden = true;
+        $('se-save-group-turn').hidden = true;
+      } else if (ph === 'rehearse') {
+        stopWaitTimer(); renderGroupChips(false);
+        $('se-step-label').textContent = 'Step 2 · Oral rehearsal & partner talk (We do)';
+        $('se-prompt').textContent = 'Say a strong complete sentence aloud together, then let pairs rehearse their own version orally.';
+        $('se-next-phase').hidden = false; $('se-next-phase').textContent = 'Write & check (Space)';
+        $('se-reveal').hidden = true; $('se-got-it').hidden = true; $('se-not-yet').hidden = true;
+        $('se-save-group-turn').hidden = true;
+      } else if (ph === 'check') {
+        $('se-step-label').textContent = item.isRecheck ? 'Delayed return · Write & check (You do)' : 'Step 3 · Write & check (You do)';
+        $('se-prompt').textContent = rev
+          ? 'Compare student sentences against the logic of the connector/cues, capital letter, and end punctuation.'
+          : 'Students write their complete sentence while the model stays hidden.';
+        $('se-next-phase').hidden = true;
+        $('se-reveal').hidden = rev;
+        if (isMulti) {
+          renderGroupChips(true);
+          $('se-got-it').hidden = false; $('se-got-it').textContent = 'All Got it (G)';
+          $('se-not-yet').hidden = true;
+          $('se-save-group-turn').hidden = false;
+        } else {
+          renderGroupChips(false);
+          $('se-got-it').hidden = false; $('se-got-it').textContent = 'Got it (G)';
+          $('se-not-yet').hidden = false;
+          $('se-save-group-turn').hidden = true;
+        }
+        if (!rev) startWaitTimer(); else stopWaitTimer();
+      } else if (ph === 'fix') {
+        stopWaitTimer(); renderGroupChips(false);
+        $('se-step-label').textContent = 'Correction · Fix a sentence miss right away';
+        $('se-prompt').textContent = 'Guide students to fix the connector logic or missing detail, say it aloud, and revise once.';
+        $('se-fix-cue').textContent = (item.entry.cues || []).join(' · ');
+        $('se-fix-model').textContent = item.entry.model;
+        $('se-next-phase').hidden = true; $('se-reveal').hidden = true;
+        $('se-got-it').hidden = true; $('se-not-yet').hidden = true;
+        $('se-save-group-turn').hidden = true;
+      }
+    }
+
+    function finishSession() {
+      stopWaitTimer();
+      doc.body.classList.remove('se-board-mode');
+      if ($('se-board-toggle')) $('se-board-toggle').setAttribute('aria-pressed', 'false');
+      lastSummary = session.summary();
+      firmUpStore = applyOutcomesToFirmUp(firmUpStore, lastSummary.outcomes, { moveOnDays: firmUpStore.moveOnDays });
+      persistFirmUpIfOptedIn();
+      renderFirmUpBanner();
+
+      $('se-live').hidden = true;
+      $('se-done').hidden = false;
+      var total = lastSummary.outcomes.length;
+      $('se-done-lead').textContent = 'Taught ' + total + (total === 1 ? ' sentence stem' : ' sentence stems') + ' (' + activeTitle + '). Save the record for Add up results or print the worksheet.';
+      var stats = $('se-stats');
+      stats.replaceChildren();
+      [
+        [String(lastSummary.firstTryRight.length) + ' / ' + total, 'Got it on first try'],
+        [String(lastSummary.recheckRight.length), 'Fixed on delayed return'],
+        [String(lastSummary.needFirmUp.length), 'Queued for next firm-up']
+      ].forEach(function (pair) {
+        var box = doc.createElement('div');
+        box.className = 'se-stat';
+        var st = doc.createElement('strong'); st.textContent = pair[0];
+        var sp = doc.createElement('span'); sp.textContent = pair[1];
+        box.appendChild(st); box.appendChild(sp);
+        stats.appendChild(box);
+      });
+      if (lastSummary.needFirmUp.length) {
+        $('se-still-box').hidden = false;
+        $('se-still-list').textContent = lastSummary.needFirmUp.map(function (o) { return o.stem; }).join(' · ');
+      } else {
+        $('se-still-box').hidden = true;
+      }
+      $('se-done-status').textContent = '';
+    }
+
+    $('se-start').addEventListener('click', function () {
+      var entries = parseSentenceLines($('se-stems').value);
+      var useFirmUp = $('se-include-firmup') && $('se-include-firmup').checked ? activeFirmUpEntries(firmUpStore) : [];
+      if (!entries.length && !useFirmUp.length) {
+        $('se-setup-status').textContent = 'Enter at least one sentence stem or choose a ready routine first.';
+        return;
+      }
+      var selPreset = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      activeTitle = selPreset ? selPreset.title : 'Sentence Building';
+      session = createSentenceSession(entries, { firmUpEntries: useFirmUp, learners: parseLearnerCodes($('se-learner').value) });
+      resetGroupMarks();
+      $('se-setup-status').textContent = '';
+      $('se-setup').hidden = true;
+      $('se-done').hidden = true;
+      $('se-live').hidden = false;
+      renderLive();
+    });
+
+    function downloadSheet(list, statusEl) {
+      var entries = list && list.length ? list : parseSentenceLines($('se-stems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one stem first.'; return; }
+      var html = buildSentenceWorksheetHtml(entries, { title: activeTitle, learners: $('se-learner').value });
+      var name = 'Packets-sentence-building-sheet-' + todayIso() + '.html';
+      downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
+      if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (print-ready worksheet & model key).';
+    }
+    if ($('se-print-sheet')) $('se-print-sheet').addEventListener('click', function () { downloadSheet(null, $('se-setup-status')); });
+    if ($('se-done-sheet')) $('se-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('se-done-status')); });
+
+    $('se-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('se-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
+    $('se-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
+    $('se-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('se-save-group-turn').addEventListener('click', function () {
+      if (!session) return;
+      session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
+    });
+    $('se-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    if ($('se-undo')) {
+      $('se-undo').addEventListener('click', function () {
+        if (session && session.undo()) { resetGroupMarks(); renderLive(); }
+      });
+    }
+    $('se-finish-early').addEventListener('click', function () { if (session) finishSession(); });
+    $('se-cancel').addEventListener('click', function () {
+      stopWaitTimer(); doc.body.classList.remove('se-board-mode');
+      $('se-live').hidden = true; $('se-setup').hidden = false;
+    });
+    $('se-teach-again').addEventListener('click', function () {
+      $('se-done').hidden = true; $('se-setup').hidden = false;
+    });
+    $('se-board-toggle').addEventListener('click', function () {
+      var on = doc.body.classList.toggle('se-board-mode');
+      $('se-board-toggle').setAttribute('aria-pressed', String(on));
+    });
+
+    doc.addEventListener('keydown', function (ev) {
+      if ($('se-live').hidden || !session) return;
+      var tag = ev.target && ev.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      var k = String(ev.key || '').toLowerCase();
+      var ph = session.phase();
+      if (k === 'escape' && doc.body.classList.contains('se-board-mode')) { ev.preventDefault(); $('se-board-toggle').click(); return; }
+      if (k === 'b') { ev.preventDefault(); $('se-board-toggle').click(); return; }
+      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
+      if (k === ' ' || k === 'enter') {
+        if (ph === 'model' || ph === 'rehearse' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
+      } else if (k === 'r' && ph === 'check' && !session.revealed()) {
+        ev.preventDefault(); session.reveal(); renderLive();
+      } else if (k === 'g' && ph === 'check') {
+        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
+      } else if (k === 'n' && ph === 'check') {
+        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+      }
+    });
+
+    function currentCsv() { return buildSentenceResultCsv(lastSummary, { title: activeTitle }); }
+    $('se-save-csv').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var name = 'Packets-sentence-building-' + todayIso() + '.csv';
+      downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
+      $('se-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+    });
+    $('se-open-results').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var csv = currentCsv(), name = 'Packets-sentence-building-' + todayIso() + '.csv';
+      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirect === 'function') {
+        var bytes = new (win.TextEncoder || TextEncoder)().encode(csv);
+        win.AlloPacketHandoff.redirect(
+          { name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+          'packets-results.html', '#import-results'
+        ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
+      } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
+    });
+    $('se-send-sheets').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var csv = currentCsv(), name = 'Packets-sentence-building-' + todayIso() + '.csv';
+      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirect === 'function') {
+        var bytes = new (win.TextEncoder || TextEncoder)().encode(csv);
+        win.AlloPacketHandoff.redirect(
+          { name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+          'packets-drive.html', '#deliver-file'
+        ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
+      } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
+    });
+    $('se-save-firmup').addEventListener('click', function () {
+      var name = 'Packets-sentence-firmup-' + todayIso() + '.json';
+      downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
+      $('se-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up stems).';
+    });
+  }
+
+  var api = {
+    FIRMUP_KIND: FIRMUP_KIND,
+    PRESETS: PRESETS,
+    MODE_LABELS: MODE_LABELS,
+    parseLearnerCodes: parseLearnerCodes,
+    parseSentenceLines: parseSentenceLines,
+    formatSentenceLines: formatSentenceLines,
+    normalizeFirmUpStore: normalizeFirmUpStore,
+    activeFirmUpEntries: activeFirmUpEntries,
+    applyOutcomesToFirmUp: applyOutcomesToFirmUp,
+    createSentenceSession: createSentenceSession,
+    buildSentenceResultCsv: buildSentenceResultCsv,
+    buildSentenceWorksheetHtml: buildSentenceWorksheetHtml,
+    mount: mount
+  };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else {
+    root.AlloPacketSentenceTeach = api;
+    if (typeof document !== 'undefined') mount(document, root);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

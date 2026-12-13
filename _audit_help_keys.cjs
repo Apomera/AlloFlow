@@ -65,6 +65,20 @@ const files = listFiles(ROOT);
 // earlier audit run.
 const refRe = /['"]?data-help-key['"]?\s*[=:]\s*(?:\{?\s*['"]([a-z][\w-]*)['"]\s*\}?)/g;
 
+// Ternary data-help-key expressions in JSX and compiled React.createElement output:
+//   - view_header_source.jsx:      data-help-key={isTeacherMode ? "header_view_student" : "header_view_teacher"}
+//   - view_simplified_source.jsx:  data-help-key={mode === 'add-glossary' ? 'simplified_add_term' : 'simplified_' + mode + '_mode'}
+//   - games_source.jsx:            data-help-key={isInteractiveCard ? undefined : 'concept_sort_card_item'}
+//   - walkthrough_copilot_source.jsx: 'data-help-key': hasModalShell ? undefined : 'wcop_panel'
+const ternaryRe = /['"]?data-help-key['"]?\s*[=:]\s*\{?\s*[^?{}\n,;]+\?\s*([^:{}\n,;]+?)\s*:\s*([^}\n,;]+)/g;
+
+// Components that forward a literal `helpKey` prop straight into `data-help-key`:
+//   - view_sidebar_panels_source.jsx: <ResourceCustomInstructions helpKey="..." /> -> <div data-help-key={helpKey}>
+//   - research_hub_educator_source.jsx: <Panel helpKey="..." /> -> <section data-help-key={props.helpKey || undefined}>
+// Scoped to these forwarding components so unrelated metadata objects with a `helpKey` field are not misread.
+const propJsxRe = /<(?:ResourceCustomInstructions|Panel)\b[^>]*?\bhelpKey\s*=\s*(?:\{\s*)?['"]([a-z][\w-]*)['"]/g;
+const propCompiledRe = /React\.createElement\(\s*(?:ResourceCustomInstructions|Panel)\s*,\s*\{[^}]*?\bhelpKey\s*:\s*['"]([a-z][\w-]*)['"]/g;
+
 // Finite runtime families: check every complete key, not a non-existent prefix.
 // Unknown concatenations still fail as missing instead of silently escaping coverage.
 const dynamicFamilies = {
@@ -73,9 +87,31 @@ const dynamicFamilies = {
   adventure_permission_: ['allowCloudImageStorage', 'allowCustomInstructions', 'allowDifficultySwitch', 'allowLanguageSwitch', 'allowModeSwitch', 'allowVisualsToggle', 'lockAllSettings'].map(k => `adventure_permission_${k}`),
   adventure_setting_: ['art_style', 'difficulty', 'input_mode', 'language', 'protagonist_age', 'adventureChanceMode', 'adventureConsistentCharacters', 'adventureFluencyEnabled', 'adventureTypingPaceEnabled', 'isAdventureStoryMode', 'isSocialStoryMode', 'useLowQualityVisuals'].map(k => `adventure_setting_${k}`),
   dbq_mode_: ['standard', 'perspectives', 'search', 'links', 'custom'].map(mode => `dbq_mode_${mode}`),
+  // view_simplified_source.jsx renderReadingModeButton():
+  //   ['read', 'define', 'phonics', 'explain'] + teacherReadingModes ['add-glossary' (handled by ternary literal), 'revise']
+  simplified_: ['read', 'define', 'phonics', 'explain', 'revise'].map(mode => `simplified_${mode}_mode`),
 };
 
+function expandTernaryBranch(rawBranch) {
+  let b = rawBranch.trim();
+  if (b.endsWith(')') && !b.includes('(')) b = b.slice(0, -1).trim();
+  if (/^(?:undefined|void\s+0|null)$/.test(b)) return [];
+  const lit = b.match(/^['"]([a-z][\w-]*)['"]$/);
+  if (lit) return [lit[1]];
+  const concat = b.match(/^['"]([a-z][\w-]*)['"]\s*\+/);
+  if (concat) {
+    return dynamicFamilies[concat[1]] ? dynamicFamilies[concat[1]] : [concat[1]];
+  }
+  return [];
+}
+
 const refsByKey = new Map();   // key -> { count, files: Set }
+function recordRef(k, rel) {
+  if (!refsByKey.has(k)) refsByKey.set(k, { count: 0, files: new Set() });
+  const e = refsByKey.get(k);
+  e.count++;
+  e.files.add(rel);
+}
 for (const file of files) {
   let txt;
   try { txt = fs.readFileSync(file, 'utf8'); } catch (_) { continue; }
@@ -85,13 +121,16 @@ for (const file of files) {
   while ((m = refRe.exec(txt))) {
     const keys = /^\s*\+/.test(txt.slice(refRe.lastIndex)) && dynamicFamilies[m[1]]
       ? dynamicFamilies[m[1]] : [m[1]];
-    for (const k of keys) {
-      if (!refsByKey.has(k)) refsByKey.set(k, { count: 0, files: new Set() });
-      const e = refsByKey.get(k);
-      e.count++;
-      e.files.add(rel);
-    }
+    for (const k of keys) recordRef(k, rel);
   }
+  ternaryRe.lastIndex = 0;
+  while ((m = ternaryRe.exec(txt))) {
+    for (const k of [...expandTernaryBranch(m[1]), ...expandTernaryBranch(m[2])]) recordRef(k, rel);
+  }
+  propJsxRe.lastIndex = 0;
+  while ((m = propJsxRe.exec(txt))) recordRef(m[1], rel);
+  propCompiledRe.lastIndex = 0;
+  while ((m = propCompiledRe.exec(txt))) recordRef(m[1], rel);
 }
 
 const referencedKeys = new Set(refsByKey.keys());

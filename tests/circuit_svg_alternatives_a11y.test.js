@@ -87,7 +87,12 @@ describe('Circuit Lab SVG alternatives', () => {
         expect(property('tabIndex')?.value).toBe(0);
         expect(property('onPointerDown')).toBeDefined();
         expect(property('onPointerUp')).toBeDefined();
-        expect(label.value).toContain('connections list');
+        const labelText = label.type === 'Literal'
+          ? label.value
+          : (label.type === 'CallExpression' && label.callee?.name === '__alloT' && label.arguments?.[1]?.type === 'Literal'
+            ? label.arguments[1].value
+            : undefined);
+        expect(labelText).toContain('connections list');
       }
       const interactive = construction || source.slice(label.start, label.end).includes("'Interactive ' + mode");
       expect(property('role')?.value).toBe(interactive ? 'group' : 'img');

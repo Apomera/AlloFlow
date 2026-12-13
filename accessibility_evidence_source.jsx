@@ -216,7 +216,7 @@ function createEvidenceProvenance(input) {
     lanes[lane] = {
       executed: raw.executed === false ? false : (raw.executed === true || _provenanceFinite(raw.score) || !!raw.runAt || !!raw.completedAt),
       status: String(raw.status || raw.verificationStatus || raw.execution || '') || null,
-      findingCount: Array.isArray(raw.issues) ? raw.issues.length : _provenanceCount(raw.findingCount !== undefined ? raw.findingCount : (raw.violationRules !== undefined ? raw.violationRules : (raw.totalViolations !== undefined ? raw.totalViolations : (raw.issueCount !== undefined ? raw.issueCount : raw.failViolations)))),
+      findingCount: Array.isArray(raw.issues) ? raw.issues.length : _provenanceCount(raw.findingCount !== undefined ? raw.findingCount : (raw.totalViolations !== undefined ? raw.totalViolations : (raw.violationRules !== undefined ? raw.violationRules : (raw.issueCount !== undefined ? raw.issueCount : (raw.totalIssues !== undefined ? raw.totalIssues : raw.failViolations))))),
       reviewCount: laneReviewCount,
       engine: String(raw.engine || lane) || lane,
       version: String(raw.version || raw.engineVersion || '') || null,
@@ -395,14 +395,15 @@ function canonicalizeFinding(finding, defaults) {
 }
 
 function findingKey(issue) {
-  var ruleId = String((issue && issue.ruleId) || '').toLowerCase().trim();
+  var ruleId = String((issue && (issue.ruleId || issue.id)) || '').toLowerCase().trim();
   if (Object.prototype.hasOwnProperty.call(ACCESSIBILITY_RULE_FAMILY, ruleId)) {
     return 'family:' + ACCESSIBILITY_RULE_FAMILY[ruleId];
   }
   if (/^(?:manual|axe):/.test(ruleId)) {
     return 'rule:' + ruleId;
   }
-  var text = String((issue && (issue.issue || issue.description || issue.text)) || '').slice(0, 2000).toLowerCase();
+  var rawText = String((issue && (issue.issue || issue.description || issue.text)) || '').slice(0, 2000);
+  var text = rawText.toLowerCase();
   var wcag = String((issue && issue.wcag) || '').toLowerCase().replace(/[^0-9.]/g, '');
   text = text
     .replace(/alternative\s+text/g, 'alt text')
@@ -413,7 +414,7 @@ function findingKey(issue) {
     .replace(/\bno\s+(alt\s+text|image\s+description)(?:\s+is)?\s*(?:provided|supplied|available)?/g, 'missing $1')
     .replace(/colour/g, 'color')
     .replace(/does\s+not\s+have|do\s+not\s+have|has\s+no|have\s+no|not\s+provided|lacks?|without|absent/g, 'missing')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
   var families = [
     ['decorative-alt', /decorative.*alt|alt.*decorative/],
@@ -451,7 +452,9 @@ function findingKey(issue) {
   }
   var stop = Object.assign(Object.create(null), { the: 1, a: 1, an: 1, and: 1, or: 1, to: 1, of: 1, for: 1, in: 1, on: 1, is: 1, are: 1, be: 1, should: 1, document: 1, element: 1, elements: 1 });
   var tokens = Array.from(new Set(text.split(/\s+/).filter(function (token) { return token.length > 1 && !Object.prototype.hasOwnProperty.call(stop, token); }))).sort().slice(0, 12);
-  return tokens.length ? ((wcag || 'wcag-unknown') + '|tokens:' + tokens.join('-')) : '';
+  if (tokens.length) return (wcag || 'wcag-unknown') + '|tokens:' + tokens.join('-');
+  var fallbackText = rawText.trim();
+  return fallbackText ? ((wcag || 'wcag-unknown') + '|hash:' + sha256Hex(fallbackText.toLowerCase()).slice(0, 12)) : '';
 }
 
 function diffFindings(baseline, current) {
@@ -600,20 +603,18 @@ function deriveDocumentVerificationState(input) {
   var aiIssues = !aiNotExecuted && Array.isArray(ai && ai.issues)
     ? ai.issues.filter(function (issue) { return issue != null && issue !== ''; })
     : null;
-  var aiFindingCount = aiNotExecuted
-    ? null
-    : (aiIssues
-      ? aiIssues.length
-      : (_count(ai && ai.issueCount) !== null ? _count(ai && ai.issueCount) : _count(ai && ai.totalIssues)));
-  var aiReviewCount = aiNotExecuted
-    ? 0
-    : (aiIssues
-      ? aiIssues.filter(function (issue) { return !!(issue && issue.requiresManualReview === true); }).length
-      : (_count(ai && ai.reviewCount) !== null ? _count(ai && ai.reviewCount) : (_count(ai && ai.needsReview) !== null ? _count(ai && ai.needsReview) : 0)));
-  if (aiReviewCount > 0) reasons.push('ai-manual-review:' + aiReviewCount);
+  var aiFindingCount = null;
+  var aiReviewCount = 0;
   if (aiNotExecuted || !_finite(ai && ai.score)) {
     reasons.push('ai-unavailable');
   } else {
+    aiFindingCount = aiIssues
+      ? aiIssues.length
+      : (_count(ai && ai.issueCount) !== null ? _count(ai && ai.issueCount) : _count(ai && ai.totalIssues));
+    aiReviewCount = aiIssues
+      ? aiIssues.filter(function (issue) { return !!(issue && issue.requiresManualReview === true); }).length
+      : (_count(ai && ai.reviewCount) !== null ? _count(ai && ai.reviewCount) : (_count(ai && ai.needsReview) !== null ? _count(ai && ai.needsReview) : 0));
+    if (aiReviewCount > 0) reasons.push('ai-manual-review:' + aiReviewCount);
     var _aiPartial = !!(input.aiIncomplete || input.aiVerificationIncomplete || ai._partialAudit || ai.partial || ai._scoreDegraded || ai.scoreDegraded || ai.synthesized);
     if (_aiPartial) {
       aiStatus = 'partial';
@@ -633,10 +634,11 @@ function deriveDocumentVerificationState(input) {
 
   var axeStatus = 'unavailable';
   var axeReviewCount = 0;
-  var axeFindingCount = _count(axe && axe.totalViolations);
+  var axeFindingCount = null;
   if ((axe && axe.executed === false) || !_finite(axe && axe.score)) {
     reasons.push('axe-unavailable');
   } else {
+    axeFindingCount = _count(axe && axe.totalViolations);
     var _axeIncomplete = _count(axe.totalIncomplete);
     if (axeFindingCount === null || _axeIncomplete === null) {
       axeStatus = 'partial';
@@ -657,10 +659,11 @@ function deriveDocumentVerificationState(input) {
 
   var eaStatus = 'unavailable';
   var eaReviewCount = 0;
-  var eaFindingCount = _count(ea && ea.failViolations);
+  var eaFindingCount = null;
   if ((ea && ea.executed === false) || !_finite(ea && ea.score)) {
     reasons.push('equal-access-unavailable');
   } else {
+    eaFindingCount = _count(ea && ea.failViolations);
     var _eaPotential = _count(ea.potentialViolations);
     var _eaManual = _count(ea.manualViolations);
     var _eaAggregate = _count(ea.reviewFindingCount);
@@ -705,45 +708,8 @@ function deriveDocumentVerificationState(input) {
   var knownFindingCount = (aiFindingCount || 0) + (axeFindingCount || 0) + (eaFindingCount || 0);
   var hasKnownFailures = knownFindingCount > 0;
   var hasReviewEvidence = reviewCount > 0 || aiStatus === 'complete-with-review' || axeStatus === 'complete-with-review' || eaStatus === 'complete-with-review';
-  // Execution coverage and outcome are deliberately separate. An engine can
-  // finish successfully and report barriers; that is a complete execution, not
-  // a fully verified success.
-  var outcomeState = hasKnownFailures
-    ? 'fail'
-    : (hasReviewEvidence ? 'review-required' : (engineExecutionComplete ? 'pass' : 'unknown'));
-  var testedScopeComplete = engineExecutionComplete && !hasKnownFailures && !hasReviewEvidence;
-  var verificationState = allUnavailable
-    ? 'unavailable'
-    : (!engineExecutionComplete
-      ? 'partial'
-      : (hasKnownFailures || hasReviewEvidence
-        ? 'review-required'
-        : (staticSourceScope ? 'complete-for-tested-scope' : 'complete')));
-  var coverage = {
-    standard: 'WCAG 2.2 AA',
-    ai: aiStatus,
-    axe: axeStatus,
-    equalAccess: eaStatus,
-    pdfUaSelfCheck: input.pdfUaSelfCheck || 'not-run'
-  };
-  var scoreEvidence = {
-    ai: _finite(ai && ai.score) ? ai.score : null,
-    axe: _finite(axe && axe.score) ? axe.score : null,
-    equalAccess: _finite(ea && ea.score) ? ea.score : null
-  };
-  var knownFindings = {
-    aiIssues: aiFindingCount,
-    axeViolations: axeFindingCount,
-    equalAccessFailures: eaFindingCount,
-    total: knownFindingCount
-  };
-  var fullyVerifiedSuccess = verificationState === 'complete'
-    && executionState === 'complete'
-    && outcomeState === 'pass';
-  // Build the result in a var (rather than a two-space `return {`) because the
-  // pipeline-integrity checker locates the factory export through that token.
   var wcag22Layout = null;
-  var rawWcag22 = axe && axe.wcag22LayoutChecks && typeof axe.wcag22LayoutChecks === 'object' ? axe.wcag22LayoutChecks : null;
+  var rawWcag22 = (axeStatus !== 'unavailable' && axe && axe.wcag22LayoutChecks && typeof axe.wcag22LayoutChecks === 'object') ? axe.wcag22LayoutChecks : null;
   if (rawWcag22 && rawWcag22.skipped === false) {
     var reflowFailed = rawWcag22.reflow320 && rawWcag22.reflow320.passed === false;
     var spacingFailed = rawWcag22.textSpacing && rawWcag22.textSpacing.passed === false;
@@ -761,6 +727,45 @@ function deriveDocumentVerificationState(input) {
       if (targetFailed) reasons.push('wcag22-target-size-undersized');
     }
   }
+  var layoutChecksPassed = !wcag22Layout || wcag22Layout.failureCount === 0;
+  // Execution coverage and outcome are deliberately separate. An engine can
+  // finish successfully and report barriers; that is a complete execution, not
+  // a fully verified success.
+  var outcomeState = hasKnownFailures
+    ? 'fail'
+    : (hasReviewEvidence ? 'review-required' : (engineExecutionComplete ? (layoutChecksPassed ? 'pass' : 'pass-with-layout-caution') : 'unknown'));
+  var testedScopeComplete = engineExecutionComplete && !hasKnownFailures && !hasReviewEvidence && layoutChecksPassed;
+  var verificationState = allUnavailable
+    ? 'unavailable'
+    : (!engineExecutionComplete
+      ? 'partial'
+      : (hasKnownFailures || hasReviewEvidence
+        ? 'review-required'
+        : (staticSourceScope ? 'complete-for-tested-scope' : 'complete')));
+  var coverage = {
+    standard: 'WCAG 2.2 AA',
+    ai: aiStatus,
+    axe: axeStatus,
+    equalAccess: eaStatus,
+    pdfUaSelfCheck: input.pdfUaSelfCheck || 'not-run'
+  };
+  var scoreEvidence = {
+    ai: aiStatus !== 'unavailable' && _finite(ai && ai.score) ? ai.score : null,
+    axe: axeStatus !== 'unavailable' && _finite(axe && axe.score) ? axe.score : null,
+    equalAccess: eaStatus !== 'unavailable' && _finite(ea && ea.score) ? ea.score : null
+  };
+  var knownFindings = {
+    aiIssues: aiFindingCount,
+    axeViolations: axeFindingCount,
+    equalAccessFailures: eaFindingCount,
+    total: knownFindingCount
+  };
+  var fullyVerifiedSuccess = verificationState === 'complete'
+    && executionState === 'complete'
+    && outcomeState === 'pass'
+    && layoutChecksPassed;
+  // Build the result in a var (rather than a two-space `return {`) because the
+  // pipeline-integrity checker locates the factory export through that token.
   var result = {
     evidenceSchemaVersion: ACCESSIBILITY_EVIDENCE_SCHEMA_VERSION,
     evidenceProfile: 'document-remediation',
@@ -772,6 +777,7 @@ function deriveDocumentVerificationState(input) {
     verificationScope: staticSourceScope ? 'static-source' : 'full-output',
     testedScopeComplete: testedScopeComplete,
     engineExecutionComplete: engineExecutionComplete,
+    layoutChecksPassed: layoutChecksPassed,
     fullyVerifiedSuccess: fullyVerifiedSuccess,
     success: fullyVerifiedSuccess,
     afterScoreVerified: fullyVerifiedSuccess,
@@ -835,27 +841,31 @@ function unavailableDocumentVerificationState(reason) {
   return state;
 }
 
+var _accessibilityEvidenceApi = {
+  schemaVersion: ACCESSIBILITY_EVIDENCE_SCHEMA_VERSION,
+  profiles: ACCESSIBILITY_EVIDENCE_PROFILES,
+  stableSerialize: stableSerializeEvidence,
+  sha256Hex: sha256Hex,
+  createArtifactBinding: createArtifactBinding,
+  bindingFingerprint: bindingFingerprint,
+  canonicalizeFinding: canonicalizeFinding,
+  findingKey: findingKey,
+  diffFindings: diffFindings,
+  normalizeProfile: normalizeProfile,
+  deriveProfileVerificationState: deriveProfileVerificationState,
+  createEvidenceProvenance: createEvidenceProvenance,
+  attachEvidenceProvenance: attachEvidenceProvenance,
+  compareEvidenceProvenance: compareEvidenceProvenance,
+  createEvidenceManifest: createEvidenceManifest,
+  verifyEvidenceManifest: verifyEvidenceManifest,
+  deriveVerificationState: deriveDocumentVerificationState,
+  unavailableVerificationState: unavailableDocumentVerificationState,
+};
+if (typeof module === 'object' && module && module.exports) {
+  module.exports = _accessibilityEvidenceApi;
+}
 if (typeof window !== 'undefined') {
   window.AlloModules = window.AlloModules || {};
-  window.AlloModules.AccessibilityEvidence = {
-    schemaVersion: ACCESSIBILITY_EVIDENCE_SCHEMA_VERSION,
-    profiles: ACCESSIBILITY_EVIDENCE_PROFILES,
-    stableSerialize: stableSerializeEvidence,
-    sha256Hex: sha256Hex,
-    createArtifactBinding: createArtifactBinding,
-    bindingFingerprint: bindingFingerprint,
-    canonicalizeFinding: canonicalizeFinding,
-    findingKey: findingKey,
-    diffFindings: diffFindings,
-    normalizeProfile: normalizeProfile,
-    deriveProfileVerificationState: deriveProfileVerificationState,
-    createEvidenceProvenance: createEvidenceProvenance,
-    attachEvidenceProvenance: attachEvidenceProvenance,
-    compareEvidenceProvenance: compareEvidenceProvenance,
-    createEvidenceManifest: createEvidenceManifest,
-    verifyEvidenceManifest: verifyEvidenceManifest,
-    deriveVerificationState: deriveDocumentVerificationState,
-    unavailableVerificationState: unavailableDocumentVerificationState,
-  };
+  window.AlloModules.AccessibilityEvidence = _accessibilityEvidenceApi;
   window.AlloModules.AccessibilityEvidenceModule = true;
 }

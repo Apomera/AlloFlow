@@ -50,6 +50,8 @@
   var saveCccBtn = $('sr-save-ccc');
   var saveDocxBtn = $('sr-save-docx');
   var downloadBundleBtn = $('download-bundle');
+  var diScriptBtn = $('sr-di-script');
+  var teachMathLiveBtn = $('sr-teach-math-live');
   var stationModeCheck = $('f-station-mode');
   var bilingualHost = $('bilingual-langs');
   var glossaryBlock = $('sr-glossary-block');
@@ -701,6 +703,8 @@
     var picsPanel = doc.querySelector('.sr-pics-panel');
     if (picsPanel) picsPanel.hidden = isCheck;
     if (glossaryBlock) glossaryBlock.hidden = isCheck;
+    if (diScriptBtn) diScriptBtn.hidden = isCheck;
+    syncMathTeachLiveLink();
     markChoices();
     syncMissingAudioLink();
   }
@@ -889,9 +893,32 @@
     field.hidden = !isCustom;
     drawCustomChips();
   }
+  var SR_MATH_TEACH_HREFS = {
+    digits_single: 'packets-math-teach.html',
+    digits_teen_decade: 'packets-math-teach.html',
+    subitize_dots: 'packets-math-teach.html',
+    math_make_10: 'packets-math-teach.html#family=add-make-10',
+    math_doubles: 'packets-math-teach.html#family=add-doubles',
+    math_mult_2_5_10: 'packets-math-teach.html#family=mul-5',
+    math_squares: 'packets-math-teach.html#family=mul-squares',
+    quantity_stroop: 'packets-math-teach.html',
+    number_size_stroop: 'packets-math-teach.html',
+  };
+  function syncMathTeachLiveLink() {
+    if (!teachMathLiveBtn) return;
+    var isCheck = packetModeValue() === 'check';
+    var hasCustom = !!(customInput && customInput.value && customInput.value.trim());
+    var modeId = !hasCustom && modeSelect ? String(modeSelect.value || '') : '';
+    var href = modeId && Object.prototype.hasOwnProperty.call(SR_MATH_TEACH_HREFS, modeId)
+      ? SR_MATH_TEACH_HREFS[modeId]
+      : '';
+    teachMathLiveBtn.hidden = isCheck || !href;
+    teachMathLiveBtn.href = href || 'packets-math-teach.html';
+  }
   function drawModeLine() {
     syncSetChooser();
     syncCustomField();
+    syncMathTeachLiveLink();
     if (!modeLineEl || !modeSelect) return;
     var opt = modeSelect.options && modeSelect.selectedIndex >= 0 ? modeSelect.options[modeSelect.selectedIndex] : null;
     modeLineEl.textContent = opt ? String(opt.getAttribute('data-line') || '') : '';
@@ -2217,18 +2244,74 @@
     return out;
   }
 
-  function srWorkedExamplesForSheet(sheetKind) {
+  var SR_MATH_MODE_EXAMPLES = {
+    digits_single: [
+      { label: 'Digit Recognition & Direction', text: 'Parallel example: Sweep left to right and name each digit clearly ("4 -> 7 -> 2 -> 9"). Check look-alike shapes calmly (6 sits on a round belly; 9 sits on a top loop).' },
+      { label: 'Steady Self-Paced Naming', text: 'Parallel example: Keep an even pace across each row. If you slip on a digit, name it cleanly once and keep moving.' }
+    ],
+    digits_teen_decade: [
+      { label: 'Teen vs. Decade Contrast', text: 'Parallel example: Check the tens digit first and stress the ending aloud — 13 ("thir-TEEN", 1 ten and 3 ones) vs. 30 ("thir-TY", 3 tens and 0 ones); 14 vs. 40.' },
+      { label: 'Calm Contrast Reset', text: 'Parallel example: If you say "forty" for 14, pause, point to the 1 in the tens place, say "four-TEEN", and continue.' }
+    ],
+    subitize_dots: [
+      { label: '5-Group Subitizing', text: 'Parallel example: Spot a group of 5 first, then add the extra dots without counting by ones (5 dots and 2 more = 7).' },
+      { label: 'Visual Pattern Check', text: 'Parallel example: Picture a ten-frame: 2 full rows of 4 make 8; 1 empty box on a ten-frame makes 9.' }
+    ],
+    math_make_10: [
+      { label: 'Ten-Frame Partner Strategy', text: 'Parallel example (Make 10): Picture 6 filled spots on a ten-frame — 4 empty spots remain, so 6 + 4 = 10.' },
+      { label: 'Quick Missing-Partner Check', text: 'Parallel example: Ask "How many more to reach 10?" Say the partner aloud within 2 seconds.' }
+    ],
+    math_doubles: [
+      { label: 'Equal-Groups Doubles', text: 'Parallel example (Doubles): Picture two matching rows — 4 + 4 = 8; 6 + 6 = 12.' },
+      { label: 'Fast Recall Routine', text: 'Parallel example: Say the whole double aloud ("double 4 is 8") so the sound pattern sticks.' }
+    ],
+    math_mult_2_5_10: [
+      { label: 'Friendly Anchor Strategies', text: 'Parallel example: ×2 doubles the number (2 × 6 = 12); ×5 skip-counts by 5s (5 × 4 -> 5, 10, 15, 20); ×10 places a 0 in the ones place (10 × 4 = 40).' },
+      { label: 'Steady Row Pacing', text: 'Parallel example: Name the product aloud as you point left to right across each row.' }
+    ],
+    math_squares: [
+      { label: 'Equal-Rows Square Array', text: 'Parallel example (Squares): Picture equal rows and columns — 4 × 4 builds 4 rows of 4 = 16.' },
+      { label: 'Anchor Between Squares', text: 'Parallel example: Use friendly squares you already know (5 × 5 = 25, 10 × 10 = 100) to anchor nearby squares.' }
+    ],
+    quantity_stroop: [
+      { label: 'Count Items, Ignore the Printed Digit', text: 'Parallel example (Quantity Stroop): If you see "5  5  5", count HOW MANY symbols appear (3) rather than reading the numeral 5.' },
+      { label: 'Pause Before Naming', text: 'Parallel example: Touch-count with your eyes first ("1, 2, 3 symbols"), then say the count clearly.' }
+    ],
+    number_size_stroop: [
+      { label: 'Compare Value, Ignore Font Size', text: 'Parallel example (Number Size Stroop): Pick the greater mathematical VALUE even when printed small (a tiny 9 is greater than a giant 2).' },
+      { label: 'Value-First Check', text: 'Parallel example: Ask "Which number is larger on a number line?" before pointing.' }
+    ],
+  };
+
+  function srWorkedExamplesForSheet(sheetKind, explicitModeId) {
+    var hasCustom = !!(customInput && customInput.value && customInput.value.trim());
+    var activeMode = explicitModeId || (!hasCustom && modeSelect ? String(modeSelect.value || '') : '');
     if (sheetKind === 'cards') {
+      if (activeMode && Object.prototype.hasOwnProperty.call(SR_MATH_MODE_EXAMPLES, activeMode)) {
+        return [
+          SR_MATH_MODE_EXAMPLES[activeMode][0],
+          { label: 'Two-Pile Mastery Sort', text: 'Parallel example: Place fast, accurate cards in a "Know It" pile and repeat the "Practice Again" pile twice before shuffling.' }
+        ];
+      }
       return [
         { label: 'Flashcard Rapid-Check Routine', text: 'Parallel example: Fold along the center line, look at the front symbol, say its name aloud within 2 seconds, then flip to check the back.' },
         { label: 'Two-Pile Mastery Sort', text: 'Parallel example: Place fast, accurate cards in a "Know It" pile and repeat the "Practice Again" pile twice before shuffling.' }
       ];
     }
     if (sheetKind === 'ccc') {
+      if (activeMode && Object.prototype.hasOwnProperty.call(SR_MATH_MODE_EXAMPLES, activeMode)) {
+        return [
+          SR_MATH_MODE_EXAMPLES[activeMode][0],
+          { label: 'Cover, Copy, Compare Steps', text: 'Parallel example: Look closely at the model, fold the left strip to cover it, write the answer from memory, then unfold to compare.' }
+        ];
+      }
       return [
         { label: 'Cover, Copy, Compare Steps', text: 'Parallel example: Look closely at the model symbol, fold the left strip to cover it, write the symbol from memory, then unfold to compare every stroke.' },
         { label: 'Fix & Repeat', text: 'Parallel example: If a letter or digit faces the wrong way, cross it out once calmly and rewrite it correctly on the second line while saying its name.' }
       ];
+    }
+    if (activeMode && Object.prototype.hasOwnProperty.call(SR_MATH_MODE_EXAMPLES, activeMode)) {
+      return SR_MATH_MODE_EXAMPLES[activeMode];
     }
     return [
       { label: 'Left-to-Right Row Tracking', text: 'Parallel example: Point under each box as you sweep left to right across Row 1 ("m -> s -> a -> t"), then drop smoothly to Row 2 without skipping a box.' },
@@ -2469,6 +2552,93 @@
     });
   }
 
+  var printCardsWait = null;
+  function ensurePrintCards() {
+    if (doc && doc.head && !doc.querySelector('link[href="packets-print-cards.css"]')) {
+      var lk = doc.createElement('link');
+      lk.rel = 'stylesheet';
+      lk.href = 'packets-print-cards.css';
+      doc.head.appendChild(lk);
+    }
+    if (root.AlloPacketPrintCards && typeof root.AlloPacketPrintCards.openSymbolRunnerDiScript === 'function') {
+      return Promise.resolve(root.AlloPacketPrintCards);
+    }
+    if (printCardsWait) return printCardsWait;
+    printCardsWait = new Promise(function (resolve, reject) {
+      var settled = false, sc = null, timer = 0;
+      var clearT = function () { if (timer && typeof root.clearTimeout === 'function') { root.clearTimeout(timer); timer = 0; } };
+      var fail = function (msg) {
+        if (settled) return;
+        settled = true; clearT();
+        try { if (sc && sc.parentNode) sc.parentNode.removeChild(sc); } catch (_) {}
+        printCardsWait = null;
+        reject(new Error(msg));
+      };
+      var finish = function () {
+        if (settled) return;
+        settled = true; clearT();
+        if (root.AlloPacketPrintCards && typeof root.AlloPacketPrintCards.openSymbolRunnerDiScript === 'function') resolve(root.AlloPacketPrintCards);
+        else fail('Teacher script helper did not load');
+      };
+      var existing = doc.querySelector('script[data-allo-print-cards="1"]');
+      if (existing) {
+        sc = existing;
+        if (existing.getAttribute('data-loaded') === '1') { finish(); return; }
+        existing.addEventListener('load', finish, { once: true });
+        existing.addEventListener('error', function () { fail('could not load packets-print-cards.js'); }, { once: true });
+        if (typeof root.setTimeout === 'function') timer = root.setTimeout(function () { fail('timed out loading packets-print-cards.js'); }, 12000);
+        return;
+      }
+      var s = doc.createElement('script');
+      sc = s;
+      s.src = 'packets-print-cards.js';
+      s.async = true;
+      s.setAttribute('data-allo-print-cards', '1');
+      s.addEventListener('load', function () { s.setAttribute('data-loaded', '1'); finish(); }, { once: true });
+      s.addEventListener('error', function () { fail('could not load packets-print-cards.js'); }, { once: true });
+      (doc.head || doc.body || doc.documentElement).appendChild(s);
+      if (typeof root.setTimeout === 'function') timer = root.setTimeout(function () { fail('timed out loading packets-print-cards.js'); }, 12000);
+    });
+    return printCardsWait;
+  }
+
+  function symbolRunnerDiScriptState() {
+    var pMode = packetModeValue();
+    var modeId = modeSelect ? modeSelect.value : 'confusable_letters';
+    var customVal = customInput ? customInput.value.trim() : '';
+    var titleTxt = (titleInput && titleInput.value.trim()) || (customVal ? 'My own list' : modeName(modeId)) || 'Quick Naming Practice';
+    var pool = currentPool();
+    var plan = null;
+    if (builder && typeof builder.planSymbolRunner === 'function') {
+      try {
+        plan = builder.planSymbolRunner({
+          mode: customVal ? 'custom' : modeId,
+          items: customVal || undefined,
+          packetMode: pMode,
+          control: controlValue(),
+          viewMode: viewValue(),
+          rehearsal: pMode === 'check' ? false : !!(rehearsalCheck && rehearsalCheck.checked),
+          known: pMode === 'check' ? undefined : (knownInput && knownInput.value.trim() ? knownInput.value.trim() : undefined),
+        });
+      } catch (_) { plan = null; }
+    }
+    return {
+      kind: 'symbol_runner_di_script',
+      title: titleTxt,
+      modeId: customVal ? 'custom' : modeId,
+      modeName: customVal ? 'My own list' : modeName(modeId),
+      packetMode: pMode,
+      mode: pMode === 'check' ? 'probe' : 'practice',
+      symbols: pool,
+      rehearsal: pMode !== 'check' && !!(plan && plan.rehearsal),
+      newSymbols: plan && Array.isArray(plan.newSymbols) ? plan.newSymbols : [],
+      knownSymbols: plan && Array.isArray(plan.knownSymbols) ? plan.knownSymbols : [],
+      audioMode: audioModeValue(),
+      control: controlValue(),
+      homeLanguages: cleanHomeLanguages(selectedHomeLangs),
+    };
+  }
+
   function downloadClassroomBundle(overrides) {
     if (!builder || !loader || !runnerCore) {
       say('Classroom bundle export is unavailable on this page.');
@@ -2530,9 +2700,36 @@
       }).catch(function () { return null; });
     };
 
-    return Promise.all([getInteractiveHtml(), getDocxEntry()]).then(function (results) {
+    var wantScript = packetModeValue() !== 'check';
+    var getScriptHtml = function () {
+      if (!wantScript) return Promise.resolve('');
+      var srState = symbolRunnerDiScriptState();
+      var mathFallback = function () {
+        if (handoff && typeof handoff.buildQuickNamingMathDiScriptHtml === 'function'
+          && srState.modeId && Object.prototype.hasOwnProperty.call(SR_MATH_MODE_EXAMPLES, srState.modeId)) {
+          return handoff.buildQuickNamingMathDiScriptHtml({
+            title: srState.title,
+            modeId: srState.modeId,
+            mode: 'practice',
+            symbols: srState.symbols,
+            homeLanguages: cleanHomeLanguages(selectedHomeLangs),
+          });
+        }
+        return '';
+      };
+      return ensurePrintCards().then(function (pc) {
+        if (pc && typeof pc.buildSymbolRunnerDiScriptHtml === 'function') {
+          var builtScript = pc.buildSymbolRunnerDiScriptHtml(srState, { pageSize: opts.pageSize });
+          if (builtScript) return builtScript;
+        }
+        return mathFallback();
+      }).catch(mathFallback);
+    };
+
+    return Promise.all([getInteractiveHtml(), getDocxEntry(), getScriptHtml()]).then(function (results) {
       var interactiveHtml = results[0];
       var docxEntry = results[1];
+      var scriptHtml = results[2] || '';
       var cardsHtml = buildPrintableCardsHtml(overrides);
       var ranHtml = typeof buildPrintableRanHtml === 'function' ? buildPrintableRanHtml(overrides) : '';
       var cccHtml = typeof buildPrintableCccHtml === 'function' ? buildPrintableCccHtml(overrides) : '';
@@ -2555,6 +2752,10 @@
       if (cccHtml) {
         zip.add('05-Cover-Copy-Compare.html', enc ? enc.encode(cccHtml) : cccHtml);
         bundleFiles.push({ name: '05-Cover-Copy-Compare.html', role: 'Student paper', note: 'Printable Cover, Copy, Compare (CCC) fluency sheet' });
+      }
+      if (wantScript && scriptHtml) {
+        zip.add('06-Teacher-Script.html', enc ? enc.encode(scriptHtml) : scriptHtml);
+        bundleFiles.push({ name: '06-Teacher-Script.html', role: 'Teacher only', note: 'Direct Instruction Teacher script (I do, we do, you do) — keep separate from students' });
       }
       if (root.AlloPacketHandoff && typeof root.AlloPacketHandoff.buildBundleReadme === 'function') {
         var readmeTxt = root.AlloPacketHandoff.buildBundleReadme({
@@ -2860,6 +3061,15 @@
     var bannerText = parts.join(' ');
     setReopenStatus(bannerText);
     say(bannerText);
+    if (draft.openScript === true && packetModeValue() !== 'check') {
+      goTo(3, true);
+      if ($('sr-more')) $('sr-more').open = true;
+      ensurePrintCards().then(function (pc) {
+        if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+          pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+        }
+      }).catch(function () {});
+    }
     return true;
   }
 
@@ -2898,7 +3108,19 @@
       var text = typeof root.TextDecoder === 'function'
         ? new root.TextDecoder('utf-8').decode(file.bytes)
         : '';
-      return applyReopenHtml(text, file.name, file.bytes);
+      var wantHandedScript = file.openScript === true;
+      return Promise.resolve(applyReopenHtml(text, file.name, file.bytes)).then(function (ok) {
+        if (ok && wantHandedScript && packetModeValue() !== 'check') {
+          goTo(3, true);
+          if ($('sr-more')) $('sr-more').open = true;
+          ensurePrintCards().then(function (pc) {
+            if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+              pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+            }
+          }).catch(function () {});
+        }
+        return ok;
+      });
     }).catch(function () {
       setReopenStatus('This browser could not hand the file over. Choose it with Open a file I made.');
       return false;
@@ -3109,6 +3331,16 @@
     if (saveCccBtn) saveCccBtn.addEventListener('click', function () { exportCccSheet(); });
     if (saveDocxBtn) saveDocxBtn.addEventListener('click', function () { exportSymbolRunnerDocx(); });
     if (downloadBundleBtn) downloadBundleBtn.addEventListener('click', function () { downloadClassroomBundle(); });
+    if (diScriptBtn) {
+      diScriptBtn.addEventListener('click', function () {
+        if (packetModeValue() === 'check') return;
+        ensurePrintCards().then(function (pc) {
+          if (pc && typeof pc.openSymbolRunnerDiScript === 'function') pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+        }).catch(function () {
+          say('Could not open the Teacher script on this browser.');
+        });
+      });
+    }
     if (wsFontSelect) wsFontSelect.addEventListener('change', savePreferences);
     if (wsPageSizeSelect) wsPageSizeSelect.addEventListener('change', savePreferences);
     if (stationModeCheck) {
@@ -3333,12 +3565,36 @@
     } catch (_) {}
   }
 
+  function parseSrHashParts(rawHash) {
+    var h = String(rawHash || '');
+    var out = { kind: '', rehearse: '', mode: '', symbols: '', script: false };
+    if (!h || h.charAt(0) !== '#') return out;
+    h.slice(1).split('&').forEach(function (part) {
+      var trimmed = String(part || '').trim();
+      if (!trimmed) return;
+      var low = trimmed.toLowerCase();
+      if (low === 'check-mode') { out.kind = 'check'; return; }
+      if (low === 'practice-mode') { if (out.kind !== 'check') out.kind = 'practice'; return; }
+      var eq = trimmed.indexOf('=');
+      if (eq <= 0) return;
+      var k = trimmed.slice(0, eq).trim().toLowerCase();
+      var v = trimmed.slice(eq + 1);
+      if (k === 'rehearse' && !out.rehearse) out.rehearse = v;
+      else if (k === 'mode' && !out.mode) out.mode = v;
+      else if (k === 'symbols' && !out.symbols) out.symbols = v;
+      else if (k === 'script' && String(v).trim() === '1') out.script = true;
+    });
+    return out;
+  }
+
   function applyRehearseHash() {
     var hash = root.location ? String(root.location.hash || '') : '';
-    var match = /^#rehearse=(.+)$/i.exec(hash);
-    if (!match) return false;
+    var parts = parseSrHashParts(hash);
+    if (!parts.rehearse) return false;
+    var isCheck = parts.kind === 'check';
+    var wantScript = parts.script && !isCheck;
     var raw = '';
-    var sliced = match[1].slice(0, 4000);
+    var sliced = parts.rehearse.slice(0, 4000);
     try { raw = decodeURIComponent(sliced); } catch (_) { raw = sliced; }
     var seen = Object.create(null);
     var missed = [];
@@ -3358,9 +3614,9 @@
     if (modeSelect) modeSelect.value = 'custom';
     if (customInput) customInput.value = missed.concat(anchors).join(', ');
     if (knownInput) knownInput.value = anchors.join(', ');
-    var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
-    if (pmPractice) pmPractice.checked = true;
-    if (rehearsalCheck) rehearsalCheck.checked = true;
+    var pmTarget = doc.querySelector('input[name="sr-packet-mode"][value="' + (isCheck ? 'check' : 'practice') + '"]');
+    if (pmTarget) pmTarget.checked = true;
+    if (rehearsalCheck) rehearsalCheck.checked = !isCheck;
     drawCustomChips();
     choicesChanged();
     syncPacketModeUi();
@@ -3373,17 +3629,30 @@
         root.history.replaceState(null, '', (root.location.pathname || '') + (root.location.search || ''));
       }
     } catch (_) {}
-    goTo(2, true);
-    say('Loaded ' + missed.length + ' missed symbols for Rehearsal with known facts. They are in step 1, under My own list.');
+    if (wantScript) {
+      goTo(3, true);
+      if ($('sr-more')) $('sr-more').open = true;
+      say('Loaded ' + missed.length + ' missed symbols for Rehearsal with known facts and opened the Teacher script.');
+      ensurePrintCards().then(function (pc) {
+        if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+          pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+        }
+      }).catch(function () {});
+    } else {
+      goTo(2, true);
+      say('Loaded ' + missed.length + ' missed symbols for Rehearsal with known facts. They are in step 1, under My own list.');
+    }
     return true;
   }
 
   function applyModeHash() {
     if (!modeSelect) return false;
     var hash = root.location ? String(root.location.hash || '') : '';
-    var match = /^#mode=([a-z0-9_]+)$/i.exec(hash);
-    if (!match) return false;
-    var targetMode = match[1].toLowerCase();
+    var parts = parseSrHashParts(hash);
+    if (!parts.mode || !/^[a-z0-9_]+$/i.test(parts.mode)) return false;
+    var targetMode = parts.mode.toLowerCase();
+    var isCheck = parts.kind === 'check';
+    var wantScript = parts.script && !isCheck;
     var hasOption = Array.prototype.some.call(modeSelect.options || [], function (opt) {
       return opt && opt.value === targetMode;
     });
@@ -3395,25 +3664,64 @@
     } catch (_) {}
     modeSelect.value = targetMode;
     if (customInput) customInput.value = '';
+    var pmTarget = doc.querySelector('input[name="sr-packet-mode"][value="' + (isCheck ? 'check' : 'practice') + '"]');
+    if (pmTarget) pmTarget.checked = true;
+    syncPacketModeUi();
+    savePreferences();
+    drawModeLine();
+    syncAutoTitle(false);
+    renderPictureList();
+    if (wantScript) {
+      goTo(3, true);
+      if ($('sr-more')) $('sr-more').open = true;
+      say('Loaded "' + modeName(targetMode) + '" in Practice mode. Your Teacher script button is open under More things to make.');
+      ensurePrintCards().then(function (pc) {
+        if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+          pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+        }
+      }).catch(function () {});
+    } else {
+      goTo(1, true);
+      say('Loaded "' + modeName(targetMode) + '" for ' + (isCheck ? 'check.' : 'practice.'));
+    }
+    if (targetMode === 'sight_words') loadWordAudio();
+    return true;
+  }
+
+  function applyScriptHash() {
+    var hash = root.location ? String(root.location.hash || '') : '';
+    var parts = parseSrHashParts(hash);
+    if (!parts.script || parts.kind === 'check') return false;
+    try {
+      if (root.history && typeof root.history.replaceState === 'function' && root.location) {
+        root.history.replaceState(null, '', (root.location.pathname || '') + (root.location.search || ''));
+      }
+    } catch (_) {}
     var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
     if (pmPractice) pmPractice.checked = true;
     syncPacketModeUi();
     savePreferences();
     drawModeLine();
     syncAutoTitle(false);
-    renderPictureList();
-    goTo(1, true);
-    if (targetMode === 'sight_words') loadWordAudio();
-    say('Loaded "' + modeName(targetMode) + '" for practice.');
+    goTo(3, true);
+    if ($('sr-more')) $('sr-more').open = true;
+    say('Opened Practice mode with the Teacher script.');
+    ensurePrintCards().then(function (pc) {
+      if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+        pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+      }
+    }).catch(function () {});
     return true;
   }
 
   function applySymbolsHash() {
     var hash = root.location ? String(root.location.hash || '') : '';
-    var match = /^#symbols=(.+)$/i.exec(hash);
-    if (!match) return false;
+    var parts = parseSrHashParts(hash);
+    if (!parts.symbols) return false;
+    var isCheck = parts.kind === 'check';
+    var wantScript = parts.script && !isCheck;
     var raw = '';
-    var sliced = match[1].slice(0, 4000);
+    var sliced = parts.symbols.slice(0, 4000);
     try { raw = decodeURIComponent(sliced); } catch (_) { raw = sliced; }
     var seen = Object.create(null);
     var items = [];
@@ -3434,8 +3742,8 @@
     if (modeSelect) modeSelect.value = 'custom';
     if (customInput) customInput.value = items.join(', ');
     if (rehearsalCheck) rehearsalCheck.checked = false;
-    var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
-    if (pmPractice) pmPractice.checked = true;
+    var pmTarget = doc.querySelector('input[name="sr-packet-mode"][value="' + (isCheck ? 'check' : 'practice') + '"]');
+    if (pmTarget) pmTarget.checked = true;
     drawCustomChips();
     choicesChanged();
     syncPacketModeUi();
@@ -3443,8 +3751,19 @@
     syncAutoTitle(false);
     savePreferences();
     renderPictureList();
-    goTo(1, true);
-    say('Loaded ' + items.length + ' items into quick-naming practice. They are in step 1, under My own list.');
+    if (wantScript) {
+      goTo(3, true);
+      if ($('sr-more')) $('sr-more').open = true;
+      say('Loaded ' + items.length + ' items into quick-naming practice and opened the Teacher script.');
+      ensurePrintCards().then(function (pc) {
+        if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+          pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+        }
+      }).catch(function () {});
+    } else {
+      goTo(1, true);
+      say('Loaded ' + items.length + ' items into quick-naming practice. They are in step 1, under My own list.');
+    }
     return true;
   }
 
@@ -3490,9 +3809,10 @@
   // "#check-mode" / "#practice-mode" (the front door's cards) start on that kind of file, whatever was remembered.
   (function applyKindHash() {
     var hash = root.location ? String(root.location.hash || '') : '';
-    var kind = /^#(check|practice)-mode$/i.exec(hash);
-    if (!kind) return;
-    var radio = doc.querySelector('input[name="sr-packet-mode"][value="' + kind[1].toLowerCase() + '"]');
+    var parts = parseSrHashParts(hash);
+    if (!parts.kind || parts.rehearse || parts.mode || parts.symbols) return;
+    if (parts.kind === 'practice' && parts.script) return;
+    var radio = doc.querySelector('input[name="sr-packet-mode"][value="' + parts.kind + '"]');
     if (!radio) return;
     try { if (root.history && typeof root.history.replaceState === 'function') root.history.replaceState(null, '', (root.location.pathname || '') + (root.location.search || '')); } catch (_) {}
     radio.checked = true;
@@ -3508,7 +3828,7 @@
       onChange: function () { if (typeof choicesChanged === 'function') choicesChanged(); },
     });
   }
-  var initializedFromHash = applyRehearseHash() || applyModeHash() || applySymbolsHash();
+  var initializedFromHash = applyRehearseHash() || applyModeHash() || applySymbolsHash() || applyScriptHash();
   function formatSrExaminerDirections() {
     var checkRadio = doc.querySelector('input[name="sr-packet-mode"][value="check"]');
     var isCheck = !!(checkRadio && checkRadio.checked);
@@ -3616,6 +3936,7 @@
     exportCccSheet: exportCccSheet,
     exportSymbolRunnerDocx: exportSymbolRunnerDocx,
     downloadClassroomBundle: downloadClassroomBundle,
+    symbolRunnerDiScriptState: symbolRunnerDiScriptState,
     openInPresentExport: openInPresentExport,
     reopenFromText: applyReopenHtml,
     takeHanded: takeHanded,

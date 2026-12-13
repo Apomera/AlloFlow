@@ -897,6 +897,56 @@
   //   partsOfSpeech: true (uses built-in deterministic posText) or function(sentence) -> "i:tag,...".
   //   dictionary: lookup(word) -> { word, pos, def, example } | null for offline Word meanings.
   //   studentMic: true to enable opt-in local-only student voice recording inside the saved file (default false).
+  function cleanPreviewWords(raw, bilingualGlossary) {
+    var glossMap = bilingualGlossary && typeof bilingualGlossary === 'object' && !Array.isArray(bilingualGlossary) ? bilingualGlossary : null;
+    var glossByLower = Object.create(null);
+    if (glossMap) {
+      Object.keys(glossMap).forEach(function (term) {
+        var lk = clipKey(term).toLowerCase();
+        var m = glossMap[term];
+        if (!lk || !m || typeof m !== 'object' || Array.isArray(m)) return;
+        var pairs = Object.keys(m).map(function (c) {
+          var v = clipKey(m[c]).slice(0, 80);
+          return v ? (c.toUpperCase() + ': ' + v) : '';
+        }).filter(Boolean).slice(0, 3);
+        if (pairs.length) glossByLower[lk] = pairs.join(' · ').slice(0, 160);
+      });
+    }
+    var list = [];
+    if (typeof raw === 'string') {
+      raw.replace(/\r\n?/g, '\n').split('\n').forEach(function (ln) {
+        var trimmed = ln.trim();
+        if (!trimmed) return;
+        var sep = trimmed.indexOf('|');
+        if (sep < 0) sep = trimmed.indexOf(':');
+        if (sep < 0) sep = trimmed.indexOf(' - ');
+        if (sep < 0) return;
+        var w = clipKey(trimmed.slice(0, sep)).slice(0, 60);
+        var d = clipKey(trimmed.slice(sep + (trimmed.slice(sep, sep + 3) === ' - ' ? 3 : 1))).slice(0, 200);
+        if (w && d) list.push({ w: w, d: d });
+      });
+    } else if (Array.isArray(raw)) {
+      raw.forEach(function (row) {
+        if (!row || typeof row !== 'object') return;
+        var w = clipKey(row.w || row.word).slice(0, 60);
+        var d = clipKey(row.d || row.meaning || row.def).slice(0, 200);
+        var bg = clipKey(row.bg || row.gloss).slice(0, 160);
+        if (w && d) list.push(bg ? { w: w, d: d, bg: bg } : { w: w, d: d });
+      });
+    }
+    var seen = Object.create(null), out = [];
+    list.forEach(function (entry) {
+      var lk = entry.w.toLowerCase();
+      if (seen[lk] || out.length >= 8) return;
+      seen[lk] = true;
+      var item = { w: entry.w, d: entry.d };
+      var bg = entry.bg || glossByLower[lk] || '';
+      if (bg) item.bg = bg;
+      out.push(item);
+    });
+    return out;
+  }
+
   function lessonFromReadAlong(input) {
     var o = input || {};
     var loader = o.loader;
@@ -931,6 +981,11 @@
     var studentMic = o.studentMic === true;
     var deviceVoice = o.deviceVoice === true;
     var simpleBar = o.simpleBar === true;
+    var echoRead = o.echoRead === true;
+    var isCheckMode = !!(helpPlan && helpPlan.mode === 'check');
+    var fluencyPath = !isCheckMode && o.fluencyPath === true;
+    var gistPrompt = !isCheckMode ? (o.gistFrame === true ? 'This part is mostly about...' : (typeof o.gistFrame === 'string' ? clipKey(o.gistFrame).slice(0, 180) : (typeof o.gistPrompt === 'string' ? clipKey(o.gistPrompt).slice(0, 180) : ''))) : '';
+    var previewWords = !isCheckMode ? cleanPreviewWords(o.previewWords, o.bilingualGlossary) : [];
     var clips = o.clips && typeof o.clips === 'object' ? o.clips : {};
     var timingsIn = o.timings && typeof o.timings === 'object' ? o.timings : {};
     var sourcesIn = o.clipSources && typeof o.clipSources === 'object' ? o.clipSources : {};
@@ -1065,6 +1120,10 @@
       }), page: i + 1, pages: pages.length, lang: lang };
       if (pageMode !== 'auto') raw.pageMode = pageMode;
       if (simpleBar) raw.simpleBar = true;
+      if (echoRead) raw.echoRead = true;
+      if (i === 0 && previewWords.length) raw.previewWords = previewWords;
+      if (i === pages.length - 1 && fluencyPath) raw.fluencyPath = true;
+      if (i === pages.length - 1 && gistPrompt) raw.gistPrompt = gistPrompt;
       if (posFn) {
         if (posScheme !== 'default') raw.posScheme = posScheme;
         if (posStyle !== 'underline') raw.posStyle = posStyle;
@@ -1116,6 +1175,10 @@
       if (raw.posPalette && !finalItem.posPalette) finalItem.posPalette = raw.posPalette;
       if (raw.questions && !finalItem.questions) finalItem.questions = raw.questions;
       if (raw.lineOffset > 0 && !finalItem.lineOffset) finalItem.lineOffset = raw.lineOffset;
+      if (raw.echoRead && !finalItem.echoRead) finalItem.echoRead = true;
+      if (raw.fluencyPath && !finalItem.fluencyPath) finalItem.fluencyPath = true;
+      if (raw.gistPrompt && !finalItem.gistPrompt) finalItem.gistPrompt = raw.gistPrompt;
+      if (raw.previewWords && !finalItem.previewWords) finalItem.previewWords = raw.previewWords;
       if (raw.glossary && typeof raw.glossary === 'object') {
         if (!finalItem.glossary || typeof finalItem.glossary !== 'object') finalItem.glossary = {};
         Object.keys(raw.glossary).forEach(function (gk) {
@@ -1144,7 +1207,13 @@
     if (helpPlan) lesson.helpPlan = helpPlan;
     if (phase) lesson.phase = phase;
     lesson.activityTitles[ACTIVITY] = adapter.title;
-    lesson.revision = 'r' + fnv(JSON.stringify([lesson.title, lesson.blocks, Object.keys(audio).map(function (id) { return audio[id].length; }), Object.keys(images).map(function (id) { return images[id].length; }), studentMic ? 1 : 0, deviceVoice ? 1 : 0, simpleBar ? 1 : 0, lang, defaultTools || null, posScheme, posStyle, posPalette || null, posExtended ? 1 : 0, questions.length ? questions : null, helpPlan || null, phase || '']));
+    var revExtras = [];
+    if (fluencyPath) revExtras.push('fl:1');
+    if (gistPrompt) revExtras.push('gist:' + gistPrompt);
+    if (previewWords.length) revExtras.push(previewWords);
+    var revArr = [lesson.title, lesson.blocks, Object.keys(audio).map(function (id) { return audio[id].length; }), Object.keys(images).map(function (id) { return images[id].length; }), studentMic ? 1 : 0, deviceVoice ? 1 : 0, simpleBar ? 1 : 0, lang, defaultTools || null, posScheme, posStyle, posPalette || null, posExtended ? 1 : 0, questions.length ? questions : null, helpPlan || null, phase || ''];
+    if (revExtras.length) revArr.push(revExtras);
+    lesson.revision = 'r' + fnv(JSON.stringify(revArr));
     var dictCount = Object.keys(dictSeen).length;
     var picCount = Object.keys(images).length;
     return { lesson: lesson, sentences: sentences.length, pages: pages.length, pageMode: pageMode, lang: lang, recorded: recorded, missing: sentences.length - recorded,
@@ -1167,7 +1236,11 @@
       timingsCount: timedCount,
       studentMic: studentMic,
       deviceVoice: deviceVoice,
-      simpleBar: simpleBar };
+      simpleBar: simpleBar,
+      echoRead: echoRead,
+      fluencyPath: fluencyPath,
+      gistPrompt: gistPrompt,
+      previewWords: previewWords };
   }
 
   // Nothing in a read-along is graded: the file's answer matcher is never a match.
@@ -1283,6 +1356,9 @@
     if (made.posStyle && made.posStyle !== 'underline') readAlongMeta.posStyle = made.posStyle;
     if (made.posExtended) readAlongMeta.posExtended = true;
     if (made.defaultTools) readAlongMeta.defaultTools = true;
+    if (made.fluencyPath) readAlongMeta.fluencyPath = true;
+    if (made.gistPrompt) readAlongMeta.gistFrame = true;
+    if (Array.isArray(made.previewWords) && made.previewWords.length) readAlongMeta.previewWords = made.previewWords.length;
     if (Array.isArray(made.questions) && made.questions.length) readAlongMeta.questions = made.questions.length;
     if (teacherRec > 0 && computerRec > 0 && Array.isArray(made.teacherClips) && made.teacherClips.length) readAlongMeta.teacherClips = made.teacherClips.slice();
     html = withManifest(html, {
@@ -1469,6 +1545,18 @@
       studentMic: Boolean(lesson.studentMic === true || raMeta.studentMic === true),
       deviceVoice: Boolean(lesson.deviceVoice === true || raMeta.deviceVoice === true),
       simpleBar: Boolean(raMeta.simpleBar === true || items.some(function (it) { return it && it.simpleBar === true; })),
+      echoRead: Boolean(raMeta.echoRead === true || items.some(function (it) { return it && it.echoRead === true; })),
+      fluencyPath: Boolean(raMeta.fluencyPath === true || items.some(function (it) { return it && it.fluencyPath === true; })),
+      gistPrompt: (function () {
+        for (var gi = items.length - 1; gi >= 0; gi--) {
+          if (items[gi] && typeof items[gi].gistPrompt === 'string' && items[gi].gistPrompt.trim()) return items[gi].gistPrompt.trim();
+        }
+        return '';
+      })(),
+      previewWords: (function () {
+        var firstItem = items[0];
+        return firstItem && Array.isArray(firstItem.previewWords) ? cleanPreviewWords(firstItem.previewWords) : [];
+      })(),
       stationMode: Boolean(lesson.stationMode === true || manifest.stationMode === true),
       homeLanguages: (function () {
         var b = lesson.bilingual;
@@ -1540,7 +1628,7 @@
   var api = { VERSION: VERSION, ACTIVITY: ACTIVITY, MAX_CHARS: MAX_CHARS, MAX_SENTENCES: MAX_SENTENCES, MAX_SENTENCE_CHARS: MAX_SENTENCE_CHARS, PAGE_SENTENCES: PAGE_SENTENCES, PAGE_CHARS: PAGE_CHARS, MAX_CLIP_CHARS: MAX_CLIP_CHARS, MAX_QUESTIONS: MAX_QUESTIONS,
     QUESTION_SKILLS: QUESTION_SKILLS, QUESTION_STARTERS: QUESTION_STARTERS,
     SPANISH_GLOSSES: SPANISH_GLOSSES, esGlossFor: esGlossFor,
-    cleanPageMode: cleanPageMode, cleanLang: cleanLang, isRtlLang: isRtlLang, cleanPosScheme: cleanPosScheme, cleanPosStyle: cleanPosStyle, cleanPosPalette: cleanPosPalette, cleanDefaultTools: cleanDefaultTools, cleanQuestions: cleanQuestions, cleanSkill: cleanSkill, cleanReadAlongHelpPlan: cleanReadAlongHelpPlan,
+    cleanPageMode: cleanPageMode, cleanLang: cleanLang, isRtlLang: isRtlLang, cleanPosScheme: cleanPosScheme, cleanPosStyle: cleanPosStyle, cleanPosPalette: cleanPosPalette, cleanDefaultTools: cleanDefaultTools, cleanQuestions: cleanQuestions, cleanSkill: cleanSkill, cleanReadAlongHelpPlan: cleanReadAlongHelpPlan, cleanPreviewWords: cleanPreviewWords,
     splitPassage: splitPassage, sentenceCount: sentenceCount, syllabifySpanish: syllabifySpanish, syllabifyLine: syllabifyLine, syllableText: syllableText, posText: posText, computeWordTimings: computeWordTimings, glossaryFor: glossaryFor, pagesOf: pagesOf, clipKey: clipKey, supportSpeechText: supportSpeechText, lessonFromReadAlong: lessonFromReadAlong, buildReadAlongPacket: buildReadAlongPacket, readBack: readBack, codeName: codeName, withCodeName: withCodeName };
   root.AlloPacketReadAlong = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

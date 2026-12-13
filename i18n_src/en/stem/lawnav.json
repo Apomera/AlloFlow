@@ -108,6 +108,14 @@
     "quick_terms": "Starter search terms",
     "try_term": "Try:",
     "paragraphs": "paragraphs",
-    "svg_state_l1": "Ingested: {done} of {total}"
+    "svg_state_l1": "Ingested: {done} of {total}",
+    "stop_reading": "Stop",
+    "reading_stopped_sr": "Read aloud stopped.",
+    "copied_sr": "Verbatim regulation text copied.",
+    "copy_fail_sr": "Clipboard unavailable. Use Download .txt instead.",
+    "copy_verbatim": "Copy verbatim",
+    "downloaded_sr": "Verbatim section downloaded (.txt).",
+    "download_fail_sr": "Download unavailable in this environment.",
+    "download_verbatim": "Download .txt"
   }
 }

@@ -200,6 +200,7 @@ describe('Wave 123: Results summary CSV filter parity, STEM CER HTML + bundle pa
       '04-Worksheet-Editable.docx',
       '05-CER-Lab-Report.html',
       '06-CER-Lab-Report.docx',
+      '07-Teacher-DI-Script.html',
     ]);
     const bundledPracCerHtml = pracZip['05-CER-Lab-Report.html'].toString('utf8');
     expect(bundledPracCerHtml).toContain('data-paper-glossary="1"');

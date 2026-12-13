@@ -28,7 +28,7 @@
     return {
       practice: subjects('Make practice', 'What should students practice?', '#reading', '#math-practice', ['Browse ready-made activities', 'packets-packs.html']),
       progress: subjects('Check progress', 'What would you like to check?', '#reading-checks', 'packets-check.html', ['Check quick naming', 'packets-symbol-runner.html#check-mode']),
-      teach: subjects('Teach together', 'What are you teaching?', '#reading-together', 'packets-manipulatives.html', ['Other classroom tools', '#tools']),
+      teach: subjects('Teach together', 'What are you teaching?', '#reading-together', '#math-together', ['Other classroom tools', '#tools']),
       reading: { parent: 'practice', title: 'What should students work on?', choices: [
         ['Letter sounds, rhyming or spelling', 'packets-make.html#help=standard'],
         ['Vocabulary', 'packets-vocab.html#practice-mode'],
@@ -38,8 +38,23 @@
       ] },
       'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
         ['Practice math facts', 'packets-math-practice.html'],
-        ['Name numbers from 0 to 9', 'packets-symbol-runner.html#mode=digits_single'],
-        ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10']
+        ['Build with visual math manipulatives', 'packets-manipulatives.html'],
+        ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10'],
+        ['Explore STEM math quick checks', 'packets-stem-lab.html'],
+        ['Practice money, schedules and life skills', 'packets-life-skills.html']
+      ] },
+      'math-together': { parent: 'teach', title: 'What math skill are you teaching?', choices: [
+        ['Teach a math fact step by step (on screen)', 'packets-math-teach.html'],
+        ['Teach place value & regrouping (on screen)', 'packets-place-value-teach.html'],
+        ['Teach word-problem schemas & bar models (on screen)', 'packets-word-problem-teach.html'],
+        ['Teach fraction comparison & equivalence (on screen)', 'packets-fraction-teach.html'],
+        ['Run a timed small-group lesson block', 'packets-lesson-block.html'],
+        ['Model with visual math manipulatives', 'packets-manipulatives.html'],
+        ['Open Math Intervention Studio (18 lessons)', 'packets-math-studio.html'],
+        ['Teach math facts with a teacher script', 'packets-math-practice.html#script=1'],
+        ['Warm up make-10 or number sense', 'packets-symbol-runner.html#mode=math_make_10'],
+        ['Model a STEM quick check lab', 'packets-stem-lab.html'],
+        ['Model money, schedules or life skills', 'packets-life-skills.html']
       ] },
       'reading-checks': { parent: 'progress', title: 'Which skill would you like to check?', choices: [
         ['Hearing sounds in words', 'packets-sound-check.html'],
@@ -49,6 +64,13 @@
         ['Understanding a passage', 'packets-maze.html#check-mode']
       ] },
       'reading-together': { parent: 'teach', title: 'What would help your class?', choices: [
+        ['Run a timed small-group lesson block', 'packets-lesson-block.html'],
+        ['Teach sounds step by step', 'packets-make.html#teach=1'],
+        ['Teach word chaining & sound swaps (on screen)', 'packets-chain-teach.html'],
+        ['Teach spelling & sound-box dictation (on screen)', 'packets-spelling-teach.html'],
+        ['Teach vocabulary step by step (on screen)', 'packets-vocab-teach.html'],
+        ['Teach fluency & echo reading (on screen)', 'packets-fluency-teach.html'],
+        ['Teach sentence building & combining (on screen)', 'packets-sentence-teach.html'],
         ['Present or print word cards', 'packets-present-export.html'],
         ['Read a passage aloud', 'packets-read-along.html'],
         ['Make a choice board or writing activity', 'packets-choice.html'],
@@ -141,12 +163,17 @@
         ['packets-symbol-runner.html', 'Quick Naming'],
         ['packets-maze.html', 'Maze Reading'],
         ['packets-read-along.html', 'Read-Along'],
+        ['packets-chain-teach.html', 'Teach Word Chaining'],
+        ['packets-fluency-teach.html', 'Teach Fluency & Echo Reading'],
       ],
     },
     {
       label: 'Vocabulary & writing',
       links: [
         ['packets-vocab.html', 'Vocabulary'],
+        ['packets-vocab-teach.html', 'Teach Vocabulary (On Screen)'],
+        ['packets-spelling-teach.html', 'Teach Spelling & Dictation'],
+        ['packets-sentence-teach.html', 'Teach Sentence Building'],
         ['packets-choice.html', 'Choice, Sort & Write'],
         ['packets-present-export.html', 'Present & print'],
       ],
@@ -155,8 +182,13 @@
       label: 'Math & STEM',
       links: [
         ['packets-math-practice.html', 'Math Fact Practice'],
+        ['packets-math-teach.html', 'Teach Math Facts (On Screen)'],
+        ['packets-place-value-teach.html', 'Teach Place Value & Regrouping'],
+        ['packets-word-problem-teach.html', 'Teach Word-Problem Schemas'],
+        ['packets-fraction-teach.html', 'Teach Fraction Comparison'],
         ['packets-check.html', 'Math Check'],
         ['packets-manipulatives.html', 'Visual Math Manipulatives'],
+        ['packets-math-studio.html', 'Math Intervention Studio'],
         ['packets-stem-lab.html', 'STEM Quick Checks'],
       ],
     },
@@ -171,6 +203,8 @@
     {
       label: 'Packs & playlists',
       links: [
+        ['packets-class.html', 'Make for my class'],
+        ['packets-lesson-block.html', 'Small-Group Lesson Block'],
         ['packets-packs.html', 'Starter Pack Library'],
         ['packets-playlist.html', 'Unit Playlists'],
         ['packets-compile.html', 'Bring In from AlloFlow'],
@@ -192,7 +226,11 @@
     var routes = guideSteps(), heading = document.querySelector('main h1');
     if (!heading || !Object.prototype.hasOwnProperty.call(routes, id)) return;
     var step = routes[id], goal = step.parent || id;
-    function opensHere(choice) { return choice[1].split('#')[0] === currentFile; }
+    function opensHere(choice) {
+      if (choice[1].split('#')[0] === currentFile) return true;
+      if (id === 'teach' && choice[1] === '#math-together' && currentFile === 'packets-manipulatives.html') return true;
+      return false;
+    }
     if (!step.choices.some(opensHere) && !(step.shortcut && opensHere(step.shortcut))) return;
     var subject = routes[goal].choices.find(function (choice) {
       return step.parent ? choice[1] === '#' + id : opensHere(choice);
@@ -230,7 +268,7 @@
     var paper = sheet.querySelector('#paper-choices, #paper, #sr-more, #ra-paper-exports, #print-options, details[id^="paper-"][id$="-fold"]');
     if (!preview || !paper || typeof window.MutationObserver !== 'function') return;
     var names = sheet.querySelector('#f-batch-names, #sr-learners');
-    var teaching = via && (via[1] === 'teach' || via[1] === 'reading-together') && document.querySelector('.guide-trail');
+    var teaching = via && (via[1] === 'teach' || via[1] === 'reading-together' || via[1] === 'math-together') && document.querySelector('.guide-trail');
     function node(tag, cls, label) {
       var el = document.createElement(tag);
       if (cls) el.className = cls;
@@ -271,11 +309,97 @@
       var action = document.getElementById(id);
       if (action) buttons.appendChild(action);
     });
+    // 2026-12-12: Keep the maker's Teacher script reachable in Together and On a device modes
+    // without moving it out of On paper (and after `share`, which stays the first button in Together).
+    var scriptSrc = sheet.querySelector('#view-di-script, #print-di-script, #print-vocab-di-script, #print-maze-di-script, #print-choice-di-script, #sr-di-script, #print-pl-di-script, #preview-script, #download-script, #download-di-script, #download-routine');
+    var scriptLabel = scriptSrc && (scriptSrc.id === 'download-script' || scriptSrc.id === 'preview-script')
+      ? 'Teacher script (read-aloud)'
+      : scriptSrc && scriptSrc.id === 'download-routine'
+        ? 'Teacher routine (1 page)'
+        : 'Teacher script';
+    var togetherScript = null, deviceScript = null, teachFirstBar = null, teachFirstScript = null, teachFirstSounds = null;
+    if (scriptSrc) {
+      togetherScript = node('button', 'btn', scriptLabel);
+      togetherScript.id = 'together-teacher-script';
+      togetherScript.setAttribute('data-together-script', '1');
+      togetherScript.hidden = !!scriptSrc.hidden || !!scriptSrc.disabled;
+      togetherScript.addEventListener('click', function () {
+        if (!scriptSrc.hidden && !scriptSrc.disabled) scriptSrc.click();
+      });
+      buttons.appendChild(togetherScript);
+    }
+    // 2026-12-12: Surface direct Sound Teaching Sequences (Watch · Say · Try) in Together and On a device modes
+    // outside of Dynamic check, keeping `share` first in .output-together.
+    var teachSrc = sheet.querySelector('#open-sound-teach');
+    var togetherTeach = null, deviceTeach = null;
+    if (teachSrc) {
+      var teachLabel = String(teachSrc.textContent || 'Teach sounds (Watch \u00b7 Say \u00b7 Try)').trim();
+      togetherTeach = node('button', 'btn', teachLabel);
+      togetherTeach.id = 'together-teach-sounds';
+      togetherTeach.setAttribute('data-together-sound-teach', '1');
+      togetherTeach.hidden = !!teachSrc.hidden || !!teachSrc.disabled;
+      togetherTeach.addEventListener('click', function () {
+        if (!teachSrc.hidden && !teachSrc.disabled) teachSrc.click();
+      });
+      buttons.appendChild(togetherTeach);
+    }
+    if (scriptSrc || teachSrc) {
+      teachFirstBar = node('div', 'teach-first-bar no-print');
+      teachFirstBar.id = 'teach-first-bar';
+      teachFirstBar.setAttribute('data-teach-first', '1');
+      var tfHead = node('p', 'teach-first-title');
+      tfHead.appendChild(node('strong', '', 'Teach first'));
+      var tfNote = node('p', 'hint', 'Teach these items first. A page for you: what to say and do.');
+      var tfBtns = node('div', 'teach-first-actions');
+      if (scriptSrc) {
+        teachFirstScript = node('button', 'btn', scriptLabel);
+        teachFirstScript.id = 'teach-first-script';
+        teachFirstScript.setAttribute('data-teach-first-script', '1');
+        teachFirstScript.hidden = !!scriptSrc.hidden || !!scriptSrc.disabled;
+        teachFirstScript.addEventListener('click', function () {
+          if (!scriptSrc.hidden && !scriptSrc.disabled) scriptSrc.click();
+        });
+        tfBtns.appendChild(teachFirstScript);
+      }
+      if (teachSrc) {
+        teachFirstSounds = node('button', 'btn', String(teachSrc.textContent || 'Teach sounds (Watch \u00b7 Say \u00b7 Try)').trim());
+        teachFirstSounds.id = 'teach-first-sounds';
+        teachFirstSounds.setAttribute('data-teach-first-sounds', '1');
+        teachFirstSounds.hidden = !!teachSrc.hidden || !!teachSrc.disabled;
+        teachFirstSounds.addEventListener('click', function () {
+          if (!teachSrc.hidden && !teachSrc.disabled) teachSrc.click();
+        });
+        tfBtns.appendChild(teachFirstSounds);
+      }
+      teachFirstBar.append(tfHead, tfNote, tfBtns);
+      teachFirstBar.hidden = save.hidden || ((!scriptSrc || !!scriptSrc.hidden || !!scriptSrc.disabled) && (!teachSrc || !!teachSrc.hidden || !!teachSrc.disabled));
+      sheet.insertBefore(teachFirstBar, picker);
+    }
     together.append(message, buttons);
     sheet.insertBefore(together, row);
     var more = node('details', 'output-more');
     more.appendChild(node('summary', '', 'More file options'));
     var extras = node('div', 'output-buttons');
+    if (scriptSrc) {
+      deviceScript = node('button', 'btn btn-small', scriptLabel);
+      deviceScript.id = 'device-teacher-script';
+      deviceScript.setAttribute('data-device-script', '1');
+      deviceScript.hidden = !!scriptSrc.hidden || !!scriptSrc.disabled;
+      deviceScript.addEventListener('click', function () {
+        if (!scriptSrc.hidden && !scriptSrc.disabled) scriptSrc.click();
+      });
+      extras.appendChild(deviceScript);
+    }
+    if (teachSrc) {
+      deviceTeach = node('button', 'btn btn-small', String(teachSrc.textContent || 'Teach sounds (Watch \u00b7 Say \u00b7 Try)').trim());
+      deviceTeach.id = 'device-teach-sounds';
+      deviceTeach.setAttribute('data-device-sound-teach', '1');
+      deviceTeach.hidden = !!teachSrc.hidden || !!teachSrc.disabled;
+      deviceTeach.addEventListener('click', function () {
+        if (!teachSrc.hidden && !teachSrc.disabled) teachSrc.click();
+      });
+      extras.appendChild(deviceTeach);
+    }
     var quickNaming = sheet.querySelector('#open-symbol-runner');
     if (quickNaming) extras.appendChild(quickNaming);
     more.appendChild(extras);
@@ -297,6 +421,21 @@
       share.hidden = !named || !toggle || toggle.hidden;
       buttons.classList.toggle('needs-shared-file', !!named);
       present.hidden = !!named || !ready;
+      var hideScript = !scriptSrc || !!scriptSrc.hidden || !!scriptSrc.disabled;
+      var hideTeach = !teachSrc || !!teachSrc.hidden || !!teachSrc.disabled;
+      if (scriptSrc) {
+        if (togetherScript) togetherScript.hidden = hideScript;
+        if (deviceScript) deviceScript.hidden = hideScript;
+        if (teachFirstScript) teachFirstScript.hidden = hideScript;
+      }
+      if (teachSrc) {
+        if (togetherTeach) togetherTeach.hidden = hideTeach;
+        if (deviceTeach) deviceTeach.hidden = hideTeach;
+        if (teachFirstSounds) teachFirstSounds.hidden = hideTeach;
+      }
+      if (teachFirstBar) {
+        teachFirstBar.hidden = save.hidden || (hideScript && hideTeach);
+      }
       if (!runner) {
         if (present.hidden) present.removeAttribute('href');
         else present.href = url.replace('.html#', '.html?present=1#');
@@ -325,6 +464,8 @@
     var availability = new window.MutationObserver(sync);
     availability.observe(preview, { attributes: true, attributeFilter: ['href', 'hidden', 'disabled'] });
     availability.observe(save, { attributes: true, attributeFilter: ['hidden'] });
+    if (scriptSrc) availability.observe(scriptSrc, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
+    if (teachSrc) availability.observe(teachSrc, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
     if (names) names.addEventListener('input', function () {
       // The maker and class-list controls update from this same event.
       Promise.resolve().then(sync);
@@ -342,6 +483,19 @@
     }
   }
   setupOutput();
+  // Quiet link to "What Packets is based on" inside maker "About this page" folds.
+  var aboutBody = document.querySelector('#about-page .about-body');
+  if (aboutBody && !aboutBody.querySelector('a[href="packets-research.html"]')) {
+    var researchNote = document.createElement('p');
+    researchNote.className = 'hint';
+    researchNote.appendChild(document.createTextNode('Published teaching guides and limits: '));
+    var researchLink = document.createElement('a');
+    researchLink.href = 'packets-research.html';
+    researchLink.textContent = 'What Packets is based on';
+    researchNote.appendChild(researchLink);
+    researchNote.appendChild(document.createTextNode('.'));
+    aboutBody.appendChild(researchNote);
+  }
   // 2026-12-10: each subject is a real group (role="group", named by its label), so a screen reader says the subject a link
   // belongs to. The label was hidden from assistive technology before, which left 22 links in one unbroken list.
   Array.prototype.forEach.call(document.querySelectorAll('details.top-menu > nav'), function (nav, navIndex) {

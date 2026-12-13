@@ -60,8 +60,66 @@
   }
 
   // Strictly in-memory tab state: consent is never persisted across visits or tabs.
-  var allowed = false, queue = [], savedWords = [];
+  var allowed = false, queue = [], savedWords = [], savedLabels = [], savedEntries = [];
   var found = null, asked = '';
+  function drawSavedDiActions() {
+    var backEl = $('back');
+    if (!backEl || !backEl.parentNode) return;
+    var host = doc.querySelector('[data-lookup-di-actions="1"]');
+    if (!savedLabels.length) {
+      if (host) host.hidden = true;
+      return;
+    }
+    if (!host) {
+      host = el('p', 'actions');
+      host.setAttribute('data-lookup-di-actions', '1');
+      if (backEl.parentNode.nextSibling) backEl.parentNode.parentNode.insertBefore(host, backEl.parentNode.nextSibling);
+      else backEl.parentNode.parentNode.appendChild(host);
+    }
+    host.hidden = false;
+    host.textContent = '';
+    var encoded = encodeURIComponent(savedLabels.slice(0, 20).join(','));
+    var cardsA = el('a', 'btn', 'Open Word-Card DI drill script');
+    cardsA.setAttribute('data-lookup-di-cards', '1');
+    cardsA.href = 'packets-present-export.html#words=' + encoded + '&script=1';
+    var vocabA = el('a', 'btn', 'Open Vocabulary Teacher script');
+    vocabA.setAttribute('data-lookup-di-vocab', '1');
+    vocabA.href = 'packets-vocab.html#rehearse=' + encoded + '&script=1';
+    host.appendChild(cardsA);
+    host.appendChild(vocabA);
+    var singleWords = savedLabels.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(String(w || '').trim()); }).slice(0, 12);
+    if (singleWords.length) {
+      var blendA = el('a', 'btn', 'Teach & blend saved words');
+      blendA.setAttribute('data-lookup-di-blend', '1');
+      blendA.href = 'packets-make.html#rehearse=' + encodeURIComponent(singleWords.join(',')) + '&teach=words';
+      host.appendChild(blendA);
+    }
+    var copyBtn = el('button', 'btn', 'Copy DI intro lines');
+    copyBtn.type = 'button';
+    copyBtn.setAttribute('data-lookup-di-copy', '1');
+    copyBtn.addEventListener('click', function () {
+      var lines = savedEntries.slice(0, 20).map(function (entry, idx) {
+        var bits = [
+          (idx + 1) + '. ' + entry.word + ' — Say: "Our word is ' + entry.word + '. Say it with me: ' + entry.word + '."',
+          'Plain meaning: "' + entry.word + ' means ' + (entry.def || '') + '."'
+        ];
+        if (entry.example) bits.push('Example: "' + entry.example + '"');
+        bits.push('Partner check: "Tell a partner one example of ' + entry.word + '."');
+        return bits.join(' ');
+      });
+      var out = lines.join('\n');
+      if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+        win.navigator.clipboard.writeText(out).then(function () {
+          setText('use-line', 'Copied Direct Instruction intro lines for ' + savedEntries.length + (savedEntries.length === 1 ? ' word.' : ' words.'));
+        }, function () {
+          setText('use-line', out);
+        });
+      } else {
+        setText('use-line', out);
+      }
+    });
+    host.appendChild(copyBtn);
+  }
   function syncConsent() {
     var box = $('online-on');
     if (box && box.parentNode && box.parentNode.classList) box.parentNode.classList.toggle('is-on', !!box.checked);
@@ -253,7 +311,15 @@
     w.at = Date.now();
     edits.words[key] = w;
     try { win.localStorage.setItem(EDITS_KEY, JSON.stringify(edits)); } catch (_) { if ($('not-keeping')) $('not-keeping').hidden = false; setText('use-line', 'This browser could not keep it.'); return; }
-    if (savedWords.indexOf(key) < 0) savedWords.push(key);
+    var existingIdx = savedWords.indexOf(key);
+    var entryObj = { word: found.word || key, def: m.def || '', example: m.example || '' };
+    if (existingIdx < 0) {
+      savedWords.push(key);
+      savedLabels.push(entryObj.word);
+      savedEntries.push(entryObj);
+    } else {
+      savedEntries[existingIdx] = entryObj;
+    }
     queue = queue.filter(function (item) { return keyOf(item) !== key; });
     var nextWord = queue.length ? queue.shift() : '';
     var savedNote = savedWords.length > 1 ? ' (' + savedWords.length + ' saved this visit)' : '';
@@ -265,6 +331,7 @@
       : 'Saved for ' + savedWord + savedNote + '. Type another word above to look it up on this tab, or go back to the vocabulary maker.';
     if ($('word')) $('word').value = nextWord || '';
     drawQueue();
+    drawSavedDiActions();
     setText('use-line', doneText);
     setText('look-line', doneText);
     try { if ($('word')) $('word').focus(); } catch (_) {}

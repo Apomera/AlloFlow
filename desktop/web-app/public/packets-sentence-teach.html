@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Sentence Building &amp; Combining</title>
+<meta name="description" content="On-screen Direct Instruction studio for structured sentence writing and comprehension: Because/But/So stems, Who/When/Where/Why sentence expansion, and Sentence Combining. Includes oral rehearsal, 5-second write guide, Small-Group scoring, delayed return after 2 stems, 1-minute firm-up, printable student worksheet, and standard Results export. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-sentence-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_sentence_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Nothing you teach or mark leaves your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every Because/But/So stem, expansion cue, combining prompt, printable sheet, and Results CSV runs completely offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>Nothing is saved to this browser unless you turn on optional local firm-up recall below or press Save. Use code names only.</li>
+      <li>Saved teaching records use the standard Packets CSV format (<code>tiered_writing</code>) so <a href="packets-results.html">Add up results</a> tracks live sentence building alongside practice and checks.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="se-hide-board">Teach Sentence Building &amp; Combining</h1>
+    <p class="lead se-hide-board">Explicit on-screen syntax and comprehension routine: <strong>Because / But / So</strong> stems, <strong>Sentence Expansion (When / Where / Why)</strong>, and <strong>Sentence Combining</strong> — moving smoothly from <strong>Model (I do)</strong> &rarr; <strong>Oral Rehearsal (We do)</strong> &rarr; <strong>Write &amp; Check (You do)</strong>.</p>
+
+    <section class="strand" id="se-setup" aria-labelledby="se-setup-title">
+      <h2 id="se-setup-title">1. Choose a sentence-building deck</h2>
+
+      <div id="se-firmup-banner" class="se-firmup-box" hidden>
+        <p><strong id="se-firmup-heading">1-minute firm-up ready</strong></p>
+        <p id="se-firmup-list" class="small"></p>
+        <label class="ack"><input type="checkbox" id="se-include-firmup" checked> <span>Start with this 1-minute firm-up before new stems</span></label>
+        <p class="small">Move-on rule: a firm-up stem graduates after <strong>Got it on the first try</strong> on <select id="se-move-days" aria-label="Days needed to graduate a firm-up stem"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+      </div>
+
+      <div class="field">
+        <label for="se-preset">Ready sentence-building routine</label>
+        <select id="se-preset"></select>
+      </div>
+      <div class="field">
+        <label for="se-stems">Stems to teach (one per line: <code>mode | stem or short sentences | cues (comma-separated) | model answer</code>)</label>
+        <textarea id="se-stems" rows="6" spellcheck="true" placeholder="bbs | Frogs live near ponds because ___ | because (cause) | Frogs live near ponds because they need water to stay moist and lay eggs."></textarea>
+        <p id="se-stems-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="se-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
+        <input type="text" id="se-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+      </div>
+      <div class="field">
+        <label for="se-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
+        <select id="se-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="se-remember-firmup"> <span>Remember <strong>Not yet</strong> stems on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="se-start">Start live sentence lesson</button>
+        <button type="button" class="btn" id="se-print-sheet">Download printable worksheet &amp; key (.html)</button>
+        <button type="button" class="btn" id="se-load-firmup">Open saved firm-up file (.json)</button>
+        <input type="file" id="se-firmup-file" accept=".json,application/json" hidden aria-label="Saved Sentence Building firm-up file">
+      </div>
+      <p id="se-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="se-live" aria-labelledby="se-live-title" hidden>
+      <div class="se-stage-top">
+        <h2 id="se-live-title">Live Sentence Building</h2>
+        <div>
+          <span id="se-progress" class="se-badge">1 of 3</span>
+          <span id="se-tag" class="se-badge se-badge-soft" hidden></span>
+        </div>
+        <button type="button" class="btn" id="se-board-toggle" aria-pressed="false">Board mode (B)</button>
+      </div>
+
+      <div class="se-stage-card" role="region" aria-live="polite" aria-label="Active sentence building card">
+        <p id="se-step-label" class="se-badge">Step 1 · Introduce &amp; Model (I do)</p>
+        <p id="se-prompt" class="se-prompt"></p>
+        <div id="se-bilingual-bar" class="se-bilingual-bar" hidden></div>
+
+        <div id="se-kernel" class="se-kernel-box"></div>
+        <div id="se-cues" class="se-cues-row"></div>
+        <div id="se-model-box" class="se-model-box">
+          <p id="se-model-text"></p>
+        </div>
+
+        <div id="se-wait-wrap" class="se-wait-wrap" hidden>
+          <p id="se-wait-label" class="small">Say it to a partner, then write your sentence (5-second guide)…</p>
+          <progress id="se-wait-bar" class="se-wait-bar" value="0" max="5000"></progress>
+        </div>
+
+        <div id="se-group-marks" class="se-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+
+        <div class="se-controls">
+          <button type="button" class="btn btn-primary" id="se-next-phase">Oral rehearsal together (Space)</button>
+          <button type="button" class="btn" id="se-reveal" hidden>Show model sentence (R)</button>
+          <button type="button" class="btn btn-primary" id="se-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="se-not-yet" hidden>Not yet (N)</button>
+          <button type="button" class="btn btn-primary" id="se-save-group-turn" hidden>Record group marks</button>
+        </div>
+
+        <div id="se-correction" class="se-correction" hidden>
+          <p><strong>Fix a sentence miss right away (4 steps):</strong></p>
+          <ol>
+            <li><strong>Check the connector or cue:</strong> <span id="se-fix-cue"></span></li>
+            <li><strong>Model cleanly:</strong> <span id="se-fix-model"></span></li>
+            <li><strong>Oral fix &amp; rewrite:</strong> Have students say the full complete sentence aloud, then revise one part (capital, connector logic, or end mark).</li>
+            <li><strong>Come back later:</strong> Scheduled automatically after 2 stems.</li>
+          </ol>
+          <div class="se-controls">
+            <button type="button" class="btn btn-primary" id="se-fix-continue">Continue (Space)</button>
+          </div>
+        </div>
+
+        <p class="se-kbd-hint">Keys: <code>Space</code> next · <code>R</code> show model · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="se-undo" hidden>Undo last mark (Z)</button>
+        <button type="button" class="btn" id="se-finish-early">Finish &amp; save marks</button>
+        <button type="button" class="btn" id="se-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="se-done" aria-labelledby="se-done-title" hidden>
+      <h2 id="se-done-title">Sentence lesson complete</h2>
+      <p id="se-done-lead" class="sheet-intro"></p>
+      <div class="se-summary-grid" id="se-stats"></div>
+      <div id="se-still-box" class="se-firmup-box" hidden>
+        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p id="se-still-list"></p>
+      </div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="se-save-csv">Save writing record (.csv)</button>
+        <button type="button" class="btn" id="se-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="se-send-sheets">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="se-save-firmup">Save firm-up file (.json)</button>
+      </div>
+
+      <h3>Next classroom steps</h3>
+      <div class="actions">
+        <a class="btn" href="packets-choice.html">Make independent Tiered Writing activity</a>
+        <a class="btn" href="packets-vocab-teach.html">Teach unit Vocabulary</a>
+        <a class="btn" href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
+        <button type="button" class="btn" id="se-done-sheet">Download printable worksheet &amp; key (.html)</button>
+      </div>
+      <p id="se-done-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="se-teach-again">Teach another sentence deck</button>
+      </div>
+    </section>
+
+    <p class="actions se-hide-board">
+      <a class="btn" href="packets-choice.html">Choice, Sort &amp; Write Maker</a>
+      <a class="btn" href="packets-vocab-teach.html">Teach Vocabulary</a>
+      <a class="btn" href="packets-spelling-teach.html">Teach Spelling &amp; Dictation</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-sentence-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

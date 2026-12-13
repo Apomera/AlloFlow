@@ -1,6 +1,6 @@
 # Adventure Mode: a story your lesson can carry
 
-Adventure Mode turns a lesson into a short interactive story. Students make choices, answer questions drawn from your source material, and earn XP as they go. It is optional, and as of the August 2026 update it only appears when you want it to.
+Adventure Mode turns a lesson into a short interactive story. Students make choices, answer questions drawn from your source material, and earn XP as they go. It is optional and only appears when you want it to.
 
 If you have not built a lesson yet, start with [Prepare a lesson](02-prepare-a-lesson.md).
 
@@ -17,13 +17,13 @@ Two things must both be true before the Adventure panel appears for students:
 | **You left Adventure on for this assignment.** | Project Settings has an "Include Adventure in this assignment" switch. Turn it off and the panel disappears from the student view entirely. |
 | **There is a lesson to build a story from.** | Adventure needs source material or an analysis to work with. An empty workspace does not advertise it. |
 
-The switch defaults to on, so lessons you shared before this update behave exactly as they did.
+The switch defaults to on, so existing lessons keep their default behavior.
 
 ## Resume is tied to the lesson now
 
 A student's saved adventure belongs to the lesson it was made from. If they open a different lesson, they are not offered "Resume Adventure" from last week's story, and choosing an old save from a different lesson politely refuses rather than pulling them out of today's work. This closes a real classroom problem: students quietly resuming a past adventure instead of attending to the current lesson.
 
-One honest note: adventures saved before this update carry no lesson tag, so the very first resume after the update may still offer an older story. Every save made from now on is tagged.
+One honest note: older saves created before lesson-scoped resume carry no lesson tag, so the first resume of an older save may still offer an earlier story. Every new save is tagged.
 
 ## Language
 

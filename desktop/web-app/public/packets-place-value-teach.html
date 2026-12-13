@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Place Value &amp; Regrouping</title>
+<meta name="description" content="On-screen Direct Instruction studio for place value, expanded form, and addition/subtraction regrouping: Decompose &amp; check regrouping (I do), Model Base-10 blocks &amp; 10-for-1 trades on a live SVG place-value chart (We do), Solve &amp; explain (You do), Small-Group scoring, delayed return after 2 problems, 1-minute firm-up, printable Base-10 mat, Google Form quiz export, and standard Results CSV. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-place-value-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_place_value_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Every Base-10 block model, regrouping trade, and mark stays on your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every Base-10 place-value chart, expanded-form breakdown, regrouping trade, printable worksheet, and Results CSV runs offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>Nothing is saved to this browser unless you turn on optional local firm-up recall below or press Save. Use code names only.</li>
+      <li>Saved teaching records use the standard Packets CSV format (<code>manip_base_ten</code>) so <a href="packets-results.html">Add up results</a> tracks place-value mastery alongside practice and checks.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="pv-hide-board">Teach Place Value &amp; Regrouping</h1>
+    <p class="lead pv-hide-board">Explicit visual routine that builds true base-10 understanding: <strong>Decompose &amp; check regrouping (I do)</strong> &rarr; <strong>Model Base-10 blocks &amp; 10-for-1 trades on screen (We do)</strong> &rarr; <strong>Solve on boards &amp; explain (You do)</strong>.</p>
+
+    <section class="strand" id="pv-setup" aria-labelledby="pv-setup-title">
+      <h2 id="pv-setup-title">1. Choose place-value &amp; regrouping problems</h2>
+
+      <div id="pv-firmup-banner" class="pv-firmup-box" hidden>
+        <p><strong id="pv-firmup-heading">1-minute firm-up ready</strong></p>
+        <p id="pv-firmup-list" class="small"></p>
+        <label class="ack"><input type="checkbox" id="pv-include-firmup" checked> <span>Start with this 1-minute firm-up before new problems</span></label>
+        <p class="small">Move-on rule: a firm-up problem graduates after <strong>Got it on the first try</strong> on <select id="pv-move-days" aria-label="Days needed to graduate a firm-up problem"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+      </div>
+
+      <div class="field">
+        <label for="pv-preset">Ready place-value progression deck</label>
+        <select id="pv-preset"></select>
+      </div>
+      <div class="field">
+        <label for="pv-problems">Problems (one per line: <code>27 + 15</code> or <code>42 - 17</code> — sums up to 999; Base-10 trades are computed automatically)</label>
+        <textarea id="pv-problems" rows="6" spellcheck="false" placeholder="27 + 15&#10;38 + 24&#10;42 - 17&#10;304 - 127"></textarea>
+        <p id="pv-problems-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="pv-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
+        <input type="text" id="pv-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+      </div>
+      <div class="field">
+        <label for="pv-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
+        <select id="pv-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="pv-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="pv-start">Start live place-value lesson</button>
+        <button type="button" class="btn" id="pv-print-sheet">Download printable Base-10 worksheet (.html)</button>
+        <button type="button" class="btn" id="pv-copy-form-lines">Copy Google Form quiz lines</button>
+        <button type="button" class="btn" id="pv-load-firmup">Open saved firm-up file (.json)</button>
+        <input type="file" id="pv-firmup-file" accept=".json,application/json" hidden aria-label="Saved Place Value Studio firm-up file">
+      </div>
+      <p id="pv-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="pv-live" aria-labelledby="pv-live-title" hidden>
+      <div class="pv-stage-top">
+        <h2 id="pv-live-title">Live Place Value &amp; Regrouping</h2>
+        <div>
+          <span id="pv-progress" class="pv-badge">1 of 5</span>
+          <span id="pv-tag" class="pv-badge pv-badge-soft">Regrouping</span>
+        </div>
+        <button type="button" class="btn" id="pv-board-toggle" aria-pressed="false">Board mode (B)</button>
+      </div>
+
+      <div class="pv-stage-card" role="region" aria-live="polite" aria-label="Active place-value problem card">
+        <p id="pv-step-label" class="pv-badge">Step 1 · Decompose &amp; Check Regrouping (I do)</p>
+        <p id="pv-prompt" class="pv-prompt"></p>
+        <div id="pv-bilingual-bar" class="pv-bilingual-bar" hidden></div>
+
+        <div class="pv-equation-row" id="pv-equation-display">
+          <span id="pv-expr-text"></span>
+          <span class="pv-eq-sign">=</span>
+          <span id="pv-ans-box" class="pv-ans-box" aria-label="Answer box">?</span>
+        </div>
+
+        <div id="pv-expanded-box" class="pv-expanded-box"></div>
+        <div id="pv-cue-box" class="pv-cue-box"></div>
+
+        <div id="pv-visual" class="pv-visual-wrap" hidden></div>
+
+        <div id="pv-wait-wrap" class="pv-wait-wrap" hidden>
+          <p id="pv-wait-label" class="small">Write the answer on boards and explain any 10-for-1 trade (5-second guide)…</p>
+          <progress id="pv-wait-bar" class="pv-wait-bar" value="0" max="5000"></progress>
+        </div>
+
+        <div id="pv-group-marks" class="pv-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+
+        <div class="pv-controls">
+          <button type="button" class="btn" id="pv-toggle-trade" hidden>Show 10-for-1 trade (V)</button>
+          <button type="button" class="btn btn-primary" id="pv-next-phase">Model with Base-10 chart (Space)</button>
+          <button type="button" class="btn" id="pv-reveal" hidden>Reveal answer &amp; trade proof (R)</button>
+          <button type="button" class="btn btn-primary" id="pv-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="pv-not-yet" hidden>Not yet (N)</button>
+          <button type="button" class="btn btn-primary" id="pv-save-group-turn" hidden>Record group marks</button>
+        </div>
+
+        <div id="pv-correction" class="pv-correction" hidden>
+          <p><strong>Fix a regrouping error right away (4 steps):</strong></p>
+          <ol>
+            <li><strong>Start in the ones place:</strong> Compare or add the ones blocks first before touching tens.</li>
+            <li><strong>Show the 10-for-1 trade:</strong> <span id="pv-fix-trade"></span></li>
+            <li><strong>Check every place value together:</strong> <strong id="pv-fix-equation"></strong>.</li>
+            <li><strong>Come back later:</strong> Scheduled automatically after 2 problems.</li>
+          </ol>
+          <div class="pv-controls">
+            <button type="button" class="btn btn-primary" id="pv-fix-continue">Continue (Space)</button>
+          </div>
+        </div>
+
+        <p class="pv-kbd-hint">Keys: <code>Space</code> next · <code>V</code> toggle trade · <code>R</code> reveal answer · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="pv-undo" hidden>Undo last mark (Z)</button>
+        <button type="button" class="btn" id="pv-finish-early">Finish &amp; save marks</button>
+        <button type="button" class="btn" id="pv-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="pv-done" aria-labelledby="pv-done-title" hidden>
+      <h2 id="pv-done-title">Place-value lesson complete</h2>
+      <p id="pv-done-lead" class="sheet-intro"></p>
+      <div class="pv-summary-grid" id="pv-stats"></div>
+      <div id="pv-still-box" class="pv-firmup-box" hidden>
+        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p id="pv-still-list"></p>
+      </div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="pv-save-csv">Save place-value record (.csv)</button>
+        <button type="button" class="btn" id="pv-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="pv-send-drive">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="pv-save-firmup">Save firm-up file (.json)</button>
+      </div>
+
+      <h3>Next math classroom steps</h3>
+      <div class="actions">
+        <a class="btn" href="packets-manipulatives.html">Explore Interactive Base-10 Blocks</a>
+        <a class="btn" href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+        <a class="btn" href="packets-lesson-block.html">Back to Lesson Block Runner</a>
+        <button type="button" class="btn" id="pv-done-sheet">Download printable Base-10 worksheet (.html)</button>
+        <button type="button" class="btn" id="pv-done-copy-form">Copy Google Form quiz lines</button>
+      </div>
+      <p id="pv-done-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="pv-teach-again">Teach another place-value deck</button>
+      </div>
+    </section>
+
+    <p class="actions pv-hide-board">
+      <a class="btn" href="packets-math-teach.html">Teach Math Facts</a>
+      <a class="btn" href="packets-word-problem-teach.html">Word-Problem Schemas</a>
+      <a class="btn" href="packets-fraction-teach.html">Teach Fractions</a>
+      <a class="btn" href="packets-manipulatives.html">Visual Math Manipulatives</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-place-value-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

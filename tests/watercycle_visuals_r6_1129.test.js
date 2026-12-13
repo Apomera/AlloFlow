@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const FILE = 'stem_lab/stem_tool_watercycle.js';
 const source = readFileSync(FILE, 'utf8');
@@ -73,7 +74,7 @@ describe('"Where will your drop be?" cross-section', () => {
 
   it('draws no textures or gradients in high contrast', () => {
     const html = render({ wcMode: 'explorer', wcSection: 'journey', wcDrop: { start: 'gulf', n: 1, seed: 7, pick: 'yes', locked: true, tIdx: 2 } }, { isContrast: true });
-    const pic = html.slice(html.indexOf('data-wcdt-picture'), html.indexOf('</svg>', html.indexOf('data-wcdt-picture')));
+    const pic = sliceBetween(html, 'data-wcdt-picture', '</svg>', { file: FILE, label: 'wcdt picture' });
     expect(pic).not.toContain('url(#wcdt');
     expect(html).toContain('The dot is your drop.');
   });
@@ -90,7 +91,8 @@ describe('Be the Water mission board route strips', () => {
       expect(card).toContain('data-mission="' + id + '"');
       const start = K.missionStartForm(id), route = K.missionRoute(id);
       const expected = route[0] === start ? route : [start].concat(route);
-      expect(attrs(card.slice(0, card.indexOf('</div>', card.indexOf('wc-art-route')) + 6), 'data-wc-form-glyph')).toEqual(expected);
+      const routeEnd = indexOfOrThrow(card, '</div>', { from: indexOfOrThrow(card, 'wc-art-route', { file: FILE, label: 'wc-art-route' }), file: FILE, label: 'wc-art-route end' });
+      expect(attrs(card.slice(0, routeEnd + 6), 'data-wc-form-glyph')).toEqual(expected);
       const joins = attrs(card, 'data-wc-route-join');
       expect(joins.length).toBe(expected.length - 1);
       expect(joins[0]).toBe(route[0] === start ? 'step' : 'free');
@@ -102,17 +104,14 @@ describe('Storm challenges scenes', () => {
   const last = { id: 'freezingRain', solved: false, usedPreset: false, visualType: 'sleet', lightning: false, label: 'Sleet', description: '', hintKind: '', hintKeys: [], setup: '' };
   it('shows only the goal before a check, and the model result type after one', () => {
     const fresh = render({ wcMode: 'precipHunt', precipHunt: { stormChallenge: { id: 'hail' } } });
-    const card = fresh.slice(fresh.indexOf('id="wcStormChallenges"'));
-    expect(attrs(card.slice(0, card.indexOf('</section>')), 'data-wc-precip-glyph')).toEqual(['hail']);
+    expect(attrs(sliceBetween(fresh, 'id="wcStormChallenges"', '</section>', { file: FILE, label: 'storm challenge fresh' }), 'data-wc-precip-glyph')).toEqual(['hail']);
     const checked = render({ wcMode: 'precipHunt', precipHunt: { stormChallenge: { id: 'freezingRain', last } } });
-    const card2 = checked.slice(checked.indexOf('id="wcStormChallenges"'));
-    expect(attrs(card2.slice(0, card2.indexOf('</section>')), 'data-wc-precip-glyph')).toEqual(['freezing-rain', 'sleet']);
+    expect(attrs(sliceBetween(checked, 'id="wcStormChallenges"', '</section>', { file: FILE, label: 'storm challenge checked' }), 'data-wc-precip-glyph')).toEqual(['freezing-rain', 'sleet']);
   });
 
   it('marks the lightning goal with a bolt and draws a hostile saved type as no precipitation', () => {
     const html = render({ wcMode: 'precipHunt', precipHunt: { stormChallenge: { id: 'lightning', last: { ...last, id: 'lightning', visualType: '<img src=x>', lightning: 'yes' } } } });
-    const card = html.slice(html.indexOf('id="wcStormChallenges"'));
-    expect(attrs(card.slice(0, card.indexOf('</section>')), 'data-wc-precip-glyph')).toEqual(['rain+bolt', 'clear']);
+    expect(attrs(sliceBetween(html, 'id="wcStormChallenges"', '</section>', { file: FILE, label: 'storm challenge lightning' }), 'data-wc-precip-glyph')).toEqual(['rain+bolt', 'clear']);
   });
 
   it('records the model lightning flag with each check', () => {
@@ -131,7 +130,7 @@ describe('Mystery case scenes', () => {
       const scenes = html.split('data-wc-mystery-scene="').slice(1);
       expect(scenes.map((s) => s[0])).toEqual(['a', 'b']);
       ['a', 'b'].forEach((side, i) => {
-        const s = scenes[i].slice(0, scenes[i].indexOf('</svg>'));
+        const s = scenes[i].slice(0, indexOfOrThrow(scenes[i], '</svg>', { file: FILE, label: 'mystery scene svg' }));
         if (c.model === 'land') {
           expect(attrs(s, 'data-scene-runoff')[0]).toBe(String(run[side].runoff));
           expect(attrs(s, 'data-scene-soak')[0]).toBe(String(run[side].infiltration));

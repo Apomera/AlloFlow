@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <link rel="alternate" hreflang="en" href="https://apomera.github.io/AlloFlow/families.html">
     <script defer src="promo-family.js"></script>
     <meta name="description" content="Su hijo o hija puede escuchar una lectura, practicar palabras o explicar una idea con un dibujo. El docente elige la actividad.">
@@ -12,6 +13,7 @@
     <link rel="stylesheet" href="promo-guides.css">
 </head>
 <body class="family-sheet">
+    <a class="skip" href="#main">Ir al contenido principal</a>
     <nav aria-label="Navegación">
         <a href="es.html">AlloFlow</a>
         <a href="families.html" lang="en" hreflang="en">English</a>
@@ -28,7 +30,7 @@
         <button type="button" id="clear-note">Borrar instrucciones</button>
     </details>
     </aside>
-    <main>
+    <main id="main" tabindex="-1">
         <header>
             <strong>AlloFlow &nbsp; / &nbsp; Guía para familias</strong>
             <h1>Una lección, muchas formas de participar</h1>

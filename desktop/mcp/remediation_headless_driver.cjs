@@ -963,11 +963,13 @@ function resolveChromium() {
 // Download the Chromium binary via the bundled Playwright CLI (the supported installer).
 // ~150-250MB, 1-5 minutes on school wifi. Resolves {installed, log} — never throws for a
 // failed install; the caller reports honestly.
-function installChromium(onLog) {
+function installChromium(onLog, options) {
   const rlog = typeof onLog === 'function' ? onLog : defaultLog;
+  const signal = options && options.signal ? options.signal : null;
   const res = resolveChromium();
   if (res.installed) return Promise.resolve({ installed: true, alreadyInstalled: true });
   if (!res.cliPath) return Promise.resolve({ installed: false, error: 'Playwright CLI not found — the playwright package is missing entirely.' });
+  if (signal && signal.aborted) return Promise.resolve({ installed: false, error: 'Chromium install cancelled.' });
   return new Promise((resolve) => {
     const { spawn } = require('child_process');
     rlog('Downloading Chromium via Playwright (' + res.pkg + ') — this is a one-time ~150-250MB download...');
@@ -981,7 +983,22 @@ function installChromium(onLog) {
     const child = spawn(process.execPath, [res.cliPath, 'install', 'chromium'], { env: installEnv, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     let tail = '';
     let settled = false;
-    const done = (val) => { if (settled) return; settled = true; clearTimeout(timer); resolve(val); };
+    const onAbort = () => {
+      try { child.kill(); } catch (_) {}
+      done({ installed: false, error: 'Chromium install cancelled.' });
+    };
+    const done = (val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (signal && typeof signal.removeEventListener === 'function') {
+        try { signal.removeEventListener('abort', onAbort); } catch (_) {}
+      }
+      resolve(val);
+    };
+    if (signal && typeof signal.addEventListener === 'function') {
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
     const timer = setTimeout(() => {
       try { child.kill(); } catch (_) {}
       done({ installed: false, error: 'Chromium installer timed out after 10 minutes.' });
@@ -1021,8 +1038,15 @@ function readKeyFromEnvFile(p) {
   return null;
 }
 
+function _cleanMcpEnvVal(v) {
+  const s = typeof v === 'string' ? v.trim() : '';
+  if (!s || /^\$\{user_config\.[^}]+\}$/.test(s)) return '';
+  return s;
+}
+
 function resolveGeminiApiKey() {
-  if (process.env.GEMINI_API_KEY) return { key: process.env.GEMINI_API_KEY, source: 'env:GEMINI_API_KEY' };
+  const envKey = _cleanMcpEnvVal(process.env.GEMINI_API_KEY);
+  if (envKey) return { key: envKey, source: 'env:GEMINI_API_KEY' };
   if (process.env.ALLOFLOW_MCP_NO_KEY_FILES === '1') return { key: null, source: 'none' };
   const candidates = [];
   if (process.env.ALLOFLOW_MCP_ENV_PATH) candidates.push(path.resolve(process.env.ALLOFLOW_MCP_ENV_PATH));
@@ -1080,9 +1104,10 @@ function providerRetryAfterMs(headers, bodyText, now = Date.now()) {
 
 function classifyHttpFailure(status, bodyText, headers) {
   const raw = 'HTTP ' + status + ': ' + String(bodyText || '').slice(0, 2000);
-  if (status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(bodyText || '')) {
-    const perDay = /per\s*day|daily|PerDay/i.test(bodyText || '');
-    const retryAfterMs = providerRetryAfterMs(headers, bodyText);
+  const billingExhausted = /insufficient_quota|billing_hard_limit_reached|credit balance is too low|exceeded your current quota/i.test(bodyText || '');
+  if (billingExhausted || status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(bodyText || '')) {
+    const perDay = billingExhausted || /per\s*day|daily|PerDay/i.test(bodyText || '');
+    const retryAfterMs = billingExhausted ? null : providerRetryAfterMs(headers, bodyText);
     return {
       message: 'API_QUOTA_EXHAUSTED', originalMessage: raw,
       isQuota: true, code: perDay ? 'model_quota_exhausted' : 'model_throttled',
@@ -1404,23 +1429,24 @@ function resolveModelTransportConfig(env) {
   if (PROVIDER_BACKENDS.indexOf(backend) === -1) {
     throw new Error('ALLOFLOW_MCP_MODEL_BACKEND must be one of gemini, ' + PROVIDER_BACKENDS.join(', ') + ' (got "' + backend + '").');
   }
-  let key = String(source.ALLOFLOW_MCP_MODEL_KEY || '').trim();
+  let key = _cleanMcpEnvVal(source.ALLOFLOW_MCP_MODEL_KEY);
   let keySource = key ? 'env:ALLOFLOW_MCP_MODEL_KEY' : 'none';
   const providerEnv = PROVIDER_KEY_ENV[backend];
-  if (!key && providerEnv && source[providerEnv]) {
-    key = String(source[providerEnv]).trim();
+  const providerVal = providerEnv ? _cleanMcpEnvVal(source[providerEnv]) : '';
+  if (!key && providerVal) {
+    key = providerVal;
     keySource = 'env:' + providerEnv;
   }
   const cloud = backend === 'claude' || backend === 'openai';
   if (cloud && !key) {
     throw new Error('ALLOFLOW_MCP_MODEL_BACKEND=' + backend + ' needs a key: set ALLOFLOW_MCP_MODEL_KEY' + (providerEnv ? ' (or ' + providerEnv + ')' : '') + '.');
   }
-  const model = String(source.ALLOFLOW_MCP_MODEL_NAME || PROVIDER_DEFAULT_MODELS[backend] || '').trim();
+  const model = _cleanMcpEnvVal(source.ALLOFLOW_MCP_MODEL_NAME) || String(PROVIDER_DEFAULT_MODELS[backend] || '').trim();
   if (!model) {
     throw new Error('ALLOFLOW_MCP_MODEL_BACKEND=' + backend + ' needs ALLOFLOW_MCP_MODEL_NAME (the model tag the server should run).');
   }
-  const visionModel = String(source.ALLOFLOW_MCP_VISION_MODEL || '').trim() || model;
-  const baseUrl = String(source.ALLOFLOW_MCP_MODEL_BASE || '').trim() || null;
+  const visionModel = _cleanMcpEnvVal(source.ALLOFLOW_MCP_VISION_MODEL) || model;
+  const baseUrl = _cleanMcpEnvVal(source.ALLOFLOW_MCP_MODEL_BASE) || null;
   return { backend, key, keySource, model, visionModel, baseUrl, cloud };
 }
 
@@ -1454,7 +1480,8 @@ function createProviderTransport(config, options) {
   // A non-2xx response surfaces as an error carrying status and body, so the classifier
   // the Gemini transport uses decides quota / auth / config / transient for every provider.
   const fetchWithRetry = async (url, init) => {
-    const res = await fetchImpl(url, init);
+    const reqInit = Object.assign({}, init || {}, { redirect: 'error', credentials: 'omit' });
+    const res = await fetchImpl(url, reqInit);
     if (!res || !res.ok) {
       const bodyText = res ? await res.text().catch(() => '') : '';
       throw Object.assign(new Error('HTTP ' + (res ? res.status : 0)), { httpStatus: res ? res.status : 0, bodyText, headers: res ? res.headers : null });
@@ -1469,16 +1496,43 @@ function createProviderTransport(config, options) {
     debugLog: () => {},
     warnLog: (...args) => log(args.map((value) => String(value)).join(' ')),
   };
-  if (config.baseUrl) providerConfig.baseUrl = config.baseUrl;
+  if (config.baseUrl) {
+    let parsedBaseUrl;
+    try { parsedBaseUrl = new URL(String(config.baseUrl)); } catch (_) { parsedBaseUrl = null; }
+    if (!parsedBaseUrl || !/^https?:$/i.test(parsedBaseUrl.protocol)) {
+      throw new Error('Invalid AI provider baseUrl "' + String(config.baseUrl) + '" — expected an http:// or https:// URL.');
+    }
+    providerConfig.baseUrl = parsedBaseUrl.toString();
+    providerConfig.allowHttp = true;
+  }
   const ai = new AIProvider(providerConfig);
   const visionModel = config.visionModel || config.model;
   const label = config.backend + ' / ' + config.model + (visionModel !== config.model ? ' (vision: ' + visionModel + ')' : '');
 
   async function call(request) {
-    const { kind, prompt, parts, signal } = request;
+    const { kind, prompt, parts, signal, generationConfig } = request;
     const state = request.transportState || null;
     if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
-    return withTransportGate(state, signal, async () => {
+    const inlineParts = providerImagesFromParts(parts);
+    const nonImageMedia = inlineParts.find((p) => /^(?:audio|video)\//i.test(p.mimeType)
+      || (config.backend !== 'claude' && /^application\/pdf$/i.test(p.mimeType)));
+    if (nonImageMedia) {
+      return {
+        ok: false,
+        error: {
+          message: 'Media modality "' + nonImageMedia.mimeType + '" is not supported on non-Gemini backend "' + config.backend + '". Use Gemini or an external transcription tool.',
+          code: 'unsupported_modality',
+          classification: { kind: 'config' },
+        },
+      };
+    }
+    const genCfg = generationConfig && typeof generationConfig === 'object' ? generationConfig : null;
+    const wantJson = Boolean(genCfg && (genCfg.jsonMode === true || genCfg.json === true || /^application\/json/i.test(String(genCfg.responseMimeType || ''))));
+    const temperature = genCfg && typeof genCfg.temperature === 'number' && Number.isFinite(genCfg.temperature) ? genCfg.temperature : null;
+    const rawMaxTokens = genCfg ? Number(genCfg.maxOutputTokens !== undefined ? genCfg.maxOutputTokens : genCfg.maxTokens) : NaN;
+    const maxTokens = Number.isFinite(rawMaxTokens) && rawMaxTokens > 0 ? Math.max(1, Math.min(65536, Math.floor(rawMaxTokens))) : null;
+    try {
+      return await withTransportGate(state, signal, async () => {
       if (state && state.throttled) {
         if (state.retryBudgetRemaining <= 0) {
           return {
@@ -1498,11 +1552,20 @@ function createProviderTransport(config, options) {
         }
       }
       try {
-        const images = providerImagesFromParts(parts);
+        const images = inlineParts;
+        const providerCallOpts = Object.assign(
+          { signal, json: wantJson },
+          temperature !== null ? { temperature } : {},
+          maxTokens !== null ? { maxTokens } : {}
+        );
         const reply = images.length
-          ? await ai.analyzeImages(String(prompt), images, { signal })
-          : await ai.generateText(String(prompt), { signal });
-        const text = typeof reply === 'string' ? reply : String((reply && reply.text) || '');
+          ? await ai.analyzeImages(String(prompt), images, providerCallOpts)
+          : await ai.generateText(String(prompt), providerCallOpts);
+        const text = typeof reply === 'string'
+          ? reply
+          : (reply && typeof reply.text === 'string'
+            ? reply.text
+            : (reply !== null && reply !== undefined && typeof reply === 'object' ? JSON.stringify(reply) : String(reply || '')));
         if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
         if (state) { state.throttled = false; state.retryAfterMs = null; state.notBeforeAt = 0; }
         if (!text) log(label + ' returned an empty reply (kind=' + kind + ')');
@@ -1526,6 +1589,10 @@ function createProviderTransport(config, options) {
         };
       }
     });
+    } catch (gateErr) {
+      if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
+      throw gateErr;
+    }
   }
   return { call, label, backend: config.backend, model: config.model, visionModel };
 }
@@ -1535,9 +1602,30 @@ function createProviderTransport(config, options) {
 // Shared with remediation_epub_validation.cjs, which owns the cached `java -version` probe. If that
 // module is not packaged beside the driver (older staging layouts), fall back to the previous
 // behavior of trusting the spawn to fail on its own rather than refusing validation outright.
+function resolveJavaBin() {
+  if (process.env.ALLOFLOW_MCP_JAVA_BIN && String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim()) {
+    return String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim();
+  }
+  if (process.env.JAVA_HOME && String(process.env.JAVA_HOME).trim()) {
+    return path.join(String(process.env.JAVA_HOME).trim(), 'bin', process.platform === 'win32' ? 'java.exe' : 'java');
+  }
+  return 'java';
+}
+
 function probeJavaRuntime(javaBin) {
   try { return require('./remediation_epub_validation.cjs').javaRuntime(javaBin); }
   catch (_) { return { present: true, version: null, error: null, unprobed: true }; }
+}
+
+async function probeJavaRuntimeAsync(javaBin, signal) {
+  try {
+    const mod = require('./remediation_epub_validation.cjs');
+    if (typeof mod.javaRuntimeAsync === 'function') return await mod.javaRuntimeAsync(javaBin, { signal });
+    return mod.javaRuntime(javaBin);
+  } catch (err) {
+    if ((signal && signal.aborted) || (err && err.code === 'ALLOFLOW_VALIDATION_CANCELLED')) throw err;
+    return { present: true, version: null, error: null, unprobed: true };
+  }
 }
 
 // (2026-11-08) The caution a run adds when a scan's hidden text fell to the tagger's block layout on some pages (ocrTextLayer),
@@ -1625,9 +1713,12 @@ function createDriver(options) {
   const log = typeof o.log === 'function' ? o.log : defaultLog;
   const spawnProcess = typeof o.spawnProcess === 'function' ? o.spawnProcess : require('child_process').spawn;
   let browser = null;
+  let browserLaunchPromise = null;
+  let browserLaunchWaiters = 0;
   let activeRun = null; // context + abortable Node transports for the single in-flight run
   let browserPagesOpened = 0;
   let idleCloseTimer = null;
+  let activeBrowserContexts = 0;
   const BROWSER_IDLE_CLOSE_MS = Math.max(5000, Number(process.env.ALLOFLOW_MCP_BROWSER_IDLE_MS) || 300000);
   const BROWSER_MAX_PAGES = Math.max(5, Number(process.env.ALLOFLOW_MCP_BROWSER_MAX_PAGES) || 80);
   const BROWSER_MAX_RSS_MB = Math.max(256, Number(process.env.ALLOFLOW_MCP_BROWSER_MAX_RSS_MB) || 1536);
@@ -1638,7 +1729,7 @@ function createDriver(options) {
 
   function scheduleBrowserHousekeeping() {
     clearIdleBrowserTimer();
-    if (!browser || activeRun) return;
+    if (!browser || activeRun || activeBrowserContexts > 0) return;
     const rssMb = Math.round(process.memoryUsage().rss / (1024 * 1024));
     if (browserPagesOpened >= BROWSER_MAX_PAGES || rssMb >= BROWSER_MAX_RSS_MB) {
       const stale = browser;
@@ -1650,7 +1741,7 @@ function createDriver(options) {
     }
     idleCloseTimer = setTimeout(() => {
       idleCloseTimer = null;
-      if (!browser || activeRun) return;
+      if (!browser || activeRun || activeBrowserContexts > 0) return;
       const idleBrowser = browser;
       browser = null;
       browserPagesOpened = 0;
@@ -1658,6 +1749,39 @@ function createDriver(options) {
       Promise.resolve(idleBrowser.close()).catch(() => {});
     }, BROWSER_IDLE_CLOSE_MS);
     if (typeof idleCloseTimer.unref === 'function') idleCloseTimer.unref();
+  }
+
+  async function openManagedContext(signal, contextOpts) {
+    const b = await getBrowser(signal);
+    const context = await abortablePromise(
+      b.newContext(Object.assign({ serviceWorkers: 'block' }, contextOpts || {})),
+      signal,
+      (lateContext) => lateContext && lateContext.close && lateContext.close(),
+    );
+    activeBrowserContexts += 1;
+    let closed = false;
+    const origClose = context.close.bind(context);
+    const closeOnce = async () => {
+      if (closed) return;
+      closed = true;
+      activeBrowserContexts = Math.max(0, activeBrowserContexts - 1);
+      try { return await origClose(); } finally { scheduleBrowserHousekeeping(); }
+    };
+    if (signal) {
+      const onAbort = () => { closeOnce().catch(() => {}); };
+      if (signal.aborted) {
+        await closeOnce().catch(() => {});
+        throw signal.reason || new Error('Run cancelled');
+      }
+      signal.addEventListener('abort', onAbort, { once: true });
+      context.close = async () => {
+        try { signal.removeEventListener('abort', onAbort); } catch (_) {}
+        return closeOnce();
+      };
+    } else {
+      context.close = closeOnce;
+    }
+    return context;
   }
 
   // (2026-08-16) The last completed run's diagnostic snapshot — the same numbers-only instrument
@@ -1679,30 +1803,51 @@ function createDriver(options) {
       return browser;
     }
     if (signal && signal.aborted) throw signal.reason || new Error('Run cancelled');
-    if (typeof o.browserFactory === 'function') {
-      browser = await abortablePromise(
-        o.browserFactory(),
-        signal,
-        (lateBrowser) => lateBrowser && lateBrowser.close && lateBrowser.close(),
-      );
-      browserPagesOpened = 1;
-      browser.on?.('disconnected', () => { clearIdleBrowserTimer(); browser = null; browserPagesOpened = 0; });
-      return browser;
+    browserLaunchWaiters += 1;
+    try {
+      if (!browserLaunchPromise) {
+        const startLaunch = async () => {
+          let launched;
+          if (typeof o.browserFactory === 'function') {
+            launched = await o.browserFactory();
+          } else {
+            // resolveChromium prefers @playwright/test (the repo e2e's browser revision) and falls
+            // back to the plain playwright package (what the MCPB bundle ships).
+            const res = resolveChromium();
+            if (!res.chromium) throw new Error('Playwright is not installed. From the AlloFlow repo run: npm install && npx playwright install chromium');
+            if (!res.installed) throw new Error('The Chromium browser binary is not installed yet. Call the remediation_setup tool (one-time ~200MB download), or run: npx playwright install chromium');
+            const chromium = res.chromium;
+            launched = await chromium.launch({
+              headless: process.env.ALLOFLOW_MCP_HEADFUL !== '1',
+              // Unified Chromium privacy/anti-telemetry + timer-throttling flags from remediation_pdf_core.cjs.
+              args: ChromiumPdf.CHROMIUM_PRIVACY_ARGS.slice(),
+            });
+          }
+          if (browserLaunchWaiters <= 0) {
+            try { await launched?.close?.(); } catch (_) {}
+            throw new Error('Run cancelled');
+          }
+          browser = launched;
+          browserPagesOpened = 0;
+          launched.on?.('disconnected', () => {
+            if (browser === launched) {
+              clearIdleBrowserTimer();
+              browser = null;
+              browserPagesOpened = 0;
+            }
+          });
+          return launched;
+        };
+        browserLaunchPromise = startLaunch().finally(() => {
+          browserLaunchPromise = null;
+        });
+      }
+      const b = await abortablePromise(browserLaunchPromise, signal);
+      browserPagesOpened += 1;
+      return b;
+    } finally {
+      browserLaunchWaiters = Math.max(0, browserLaunchWaiters - 1);
     }
-    // resolveChromium prefers @playwright/test (the repo e2e's browser revision) and falls
-    // back to the plain playwright package (what the MCPB bundle ships).
-    const res = resolveChromium();
-    if (!res.chromium) throw new Error('Playwright is not installed. From the AlloFlow repo run: npm install && npx playwright install chromium');
-    if (!res.installed) throw new Error('The Chromium browser binary is not installed yet. Call the remediation_setup tool (one-time ~200MB download), or run: npx playwright install chromium');
-    const chromium = res.chromium;
-    browser = await abortablePromise(chromium.launch({
-      headless: process.env.ALLOFLOW_MCP_HEADFUL !== '1',
-      // Unified Chromium privacy/anti-telemetry + timer-throttling flags from remediation_pdf_core.cjs.
-      args: ChromiumPdf.CHROMIUM_PRIVACY_ARGS.slice(),
-    }), signal, (lateBrowser) => lateBrowser && lateBrowser.close && lateBrowser.close());
-    browserPagesOpened = 1;
-    browser.on('disconnected', () => { clearIdleBrowserTimer(); browser = null; browserPagesOpened = 0; });
-    return browser;
   }
 
   function trackRunContext(runState, context) {
@@ -1766,15 +1911,7 @@ function createDriver(options) {
     const rlog = typeof o.onLog === 'function' ? o.onLog : log;
     const signal = o.signal;
     const runState = o.runState;
-    const b = await getBrowser(signal);
-    const context = trackRunContext(
-      runState,
-      await abortablePromise(
-        b.newContext({ serviceWorkers: 'block' }),
-        signal,
-        (lateContext) => lateContext && lateContext.close && lateContext.close(),
-      ),
-    );
+    const context = trackRunContext(runState, await openManagedContext(signal));
     try {
       const page = await abortablePromise(context.newPage(), signal);
       await abortablePromise(installVendorRuntime(page, { loadPdfjs: true }), signal);
@@ -1866,15 +2003,7 @@ function createDriver(options) {
       }
       return pending;
     };
-    const b = await getBrowser(signal);
-    const context = trackRunContext(
-      runState,
-      await abortablePromise(
-        b.newContext({ serviceWorkers: 'block' }),
-        signal,
-        (lateContext) => lateContext && lateContext.close && lateContext.close(),
-      ),
-    );
+    const context = trackRunContext(runState, await openManagedContext(signal));
     if (runState) runState.context = context;
     const page = await abortablePromise(context.newPage(), signal);
     if (runState) runState.page = page;
@@ -2180,7 +2309,7 @@ function createDriver(options) {
     // A provider other than Gemini answers the document audit from rendered pages: only Gemini
     // accepts a whole PDF as an inline part, so image mode is forced (and logged) rather than
     // sending the other providers a blob they would reject.
-    if (visionMode !== 'images' && !runOpts.modelBridge && !runOpts.geminiBase && /\.pdf$/i.test(runOpts.fileName || '')) {
+    if (visionMode !== 'images' && !runOpts.modelBridge && !runOpts.geminiBase && !(typeof runOpts.apiKey === 'string' && runOpts.apiKey.trim()) && /\.pdf$/i.test(runOpts.fileName || '')) {
       const transport = resolveModelTransportConfig();
       if (transport.backend !== 'gemini') {
         (runOpts.onLog || log)('vision mode forced to "images": ' + transport.backend + ' receives rendered pages, not inline PDFs');
@@ -2393,7 +2522,7 @@ function createDriver(options) {
     const _isPdfInput = /\.pdf$/i.test(fileName);
     (opts.onLog || log)('remediate: ' + fileName + ' (' + Math.round(b64.length * 0.75 / 1024) + ' KB, target ' + (opts.targetScore || 95) + ')');
     const runOut = await withRunPage(Object.assign({ fileName, base64ForRender: b64 }, opts), (page) =>
-      page.evaluate(async ({ b64: _rawB64, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
+      page.evaluate(async ({ b64: _rawB64, scanReadingFn, scanLayerCautionFn, fileName, targetScore, fixPasses, polishPasses, wantTaggedPdf, isPdfInput, pdfuaPart, wantAutoContinue, autoContinueRounds, pdfLibCdn, auditorCount, resumeCheckpoint, pageRange, textFamily, sourceCoverageFn, candidateRejectionFn, candidateRejectionSchema, verificationEvidenceFn }) => {
         const pipeline = window.__mcpPipeline;
         // Text-family conversion — same mirror of the browser intake as audit()'s evaluate.
         let b64 = _rawB64;
@@ -2752,6 +2881,41 @@ function createDriver(options) {
         let coverageHold = false, correctionsHold = false, wordingHold = false, wordingDifferences = [], wordingDifferenceCount = 0, taggedPdfHeld = null, taggedPdfHeldUnavailable = null;
         let activeContentDetected = false;
         let activeContentScanVerified = false;
+        const _inspectActiveContent = () => {
+          const activeScan = cur && cur.activeContent;
+          const activeTypes = new Set([
+            'open-action',
+            'javascript',
+            'launch',
+            'embedded-files',
+            'additional-actions',
+            'other-actions',
+            'multimedia',
+          ]);
+          const scanFindings = activeScan && activeScan.findings;
+          const findingsValid = Array.isArray(scanFindings) && scanFindings.every((finding) =>
+            finding && typeof finding === 'object'
+            && activeTypes.has(finding.type)
+            && Number.isSafeInteger(finding.count)
+            && finding.count > 0
+            && typeof finding.label === 'string');
+          if (activeScan && activeScan.schema === 1 && activeScan.any === true && findingsValid && scanFindings.length > 0) {
+            return { verified: activeScan.complete === true && activeScan.pageScanFailures === 0 && activeScan.unexaminedStructures === 0, detected: true, code: 'active_content_requires_review' };
+          }
+          if (!activeScan || activeScan.schema !== 1 || activeScan.complete !== true
+            || activeScan.pageScanFailures !== 0 || typeof activeScan.any !== 'boolean'
+            || activeScan.unexaminedStructures !== 0
+            || !findingsValid || activeScan.any !== (scanFindings.length > 0)
+            || !Number.isSafeInteger(activeScan.externalLinks) || activeScan.externalLinks < 0) {
+            return { verified: false, detected: false, code: 'active_content_scan_unavailable' };
+          }
+          return { verified: true, detected: activeScan.any, code: activeScan.any ? 'active_content_requires_review' : 'clean' };
+        };
+        if (isPdfInput && !wantTaggedPdf) {
+          const inspected = _inspectActiveContent();
+          activeContentScanVerified = inspected.verified;
+          activeContentDetected = inspected.detected;
+        }
         if (wantTaggedPdf) {
           try {
             if (typeof pipeline.taggedPdfDeliveryVerdict !== 'function') {
@@ -2765,39 +2929,20 @@ function createDriver(options) {
               && !(Number(pageRange[0]) <= 1 && _fullPages && Number(pageRange[1]) >= _fullPages)) {
               throw new Error('page_range_tagged_pdf_unsupported');
             }
-            const activeScan = cur && cur.activeContent;
-            const activeTypes = new Set([
-              'open-action',
-              'javascript',
-              'launch',
-              'embedded-files',
-              'additional-actions',
-              'other-actions',
-              'multimedia',
-            ]);
-            const scanFindings = activeScan && activeScan.findings;
-            const findingsValid = Array.isArray(scanFindings) && scanFindings.every((finding) =>
-              finding && typeof finding === 'object'
-              && activeTypes.has(finding.type)
-              && Number.isSafeInteger(finding.count)
-              && finding.count > 0
-              && typeof finding.label === 'string');
             // (2026-10-28) A finding the scan DID make decides the outcome even when another part could not be
             // walked: IRS i1040 has an embedded file (a nested name tree) and was reported "scan unavailable,
             // no active content" beside a note naming the attachment. Withheld either way; now for the reason found.
-            if (activeScan && activeScan.schema === 1 && activeScan.any === true && findingsValid && scanFindings.length > 0) {
+            const inspected = _inspectActiveContent();
+            if (inspected.code === 'active_content_requires_review') {
+              activeContentScanVerified = inspected.verified;
               activeContentDetected = true;
               throw new Error('active_content_requires_review');
             }
-            if (!activeScan || activeScan.schema !== 1 || activeScan.complete !== true
-              || activeScan.pageScanFailures !== 0 || typeof activeScan.any !== 'boolean'
-              || activeScan.unexaminedStructures !== 0
-              || !findingsValid || activeScan.any !== (scanFindings.length > 0)
-              || !Number.isSafeInteger(activeScan.externalLinks) || activeScan.externalLinks < 0) {
+            if (!inspected.verified) {
               throw new Error('active_content_scan_unavailable');
             }
             activeContentScanVerified = true;
-            activeContentDetected = activeScan.any;
+            activeContentDetected = inspected.detected;
             if (activeContentDetected) throw new Error('active_content_requires_review');
             coverageHold = !!contentCoverage.reviewRequired;
             taggedPdfExportMode = 'original_layout';
@@ -3000,6 +3145,7 @@ function createDriver(options) {
         // 'clean_rebuild', skip in-place createTaggedPdf so the Node-side Chromium/typeset
         // builder produces the tagged PDF for both PDF and non-PDF inputs.
         wantTaggedPdf: opts.taggedPdf !== false && _isPdfInput && opts.exportMode !== 'clean_rebuild',
+        isPdfInput: _isPdfInput,
         pdfuaPart: opts.pdfuaPart === 2 ? 2 : 1,
         wantAutoContinue: !!opts.autoContinue,
         autoContinueRounds: Math.max(1, Math.min(5, Number(opts.autoContinueRounds) || 3)),
@@ -3017,41 +3163,82 @@ function createDriver(options) {
       && runOut
       && !runOut.taggedPdfB64
       && typeof runOut.accessibleHtml === 'string'
-      && runOut.accessibleHtml.trim()
-      && !runOut.activeContentDetected
-      && !(runOut.verdict && runOut.verdict.level === 'review')
-      && !(runOut.contentCoverage && runOut.contentCoverage.reviewRequired)) {
-      try {
-        const stemTitle = fileName.replace(/\.(pdf|docx|pptx|png|jpe?g|webp|md|markdown|txt|csv|tsv|xlsx|xlsm|xls|xlsb|ods)$/i, '');
-        const htmlTitle = ChromiumPdf.extractHtmlTitle(runOut.accessibleHtml);
-        const title = (htmlTitle && !/^Accessible Document\b/i.test(htmlTitle)) ? htmlTitle : stemTitle;
-        const lang = ChromiumPdf.extractHtmlLang(runOut.accessibleHtml) || 'en';
-        const ts = await renderTypesetTaggedPdf({
-          html: runOut.accessibleHtml,
-          title,
-          lang,
-          pdfuaPart: opts.pdfuaPart === 2 ? 2 : 1,
-          preferChromium: opts.preferChromium === true,
-          signal: opts.signal,
-          onLog: opts.onLog,
-        });
-        if (ts && ts.b64 && ts.delivery && ts.delivery.ok) {
-          runOut.taggedPdfB64 = ts.b64;
-          runOut.taggedPdfExportMode = 'clean_rebuild';
-          runOut.taggedPdfDelivery = { ok: true, code: ts.delivery.code || 'verified' };
-          runOut.taggedPdfError = null;
-          runOut.taggedPdfEngine = ts.engine;
-        } else {
-          const code = (ts && ts.delivery && ts.delivery.code) || 'validator-failed';
-          const why = (ts && ts.delivery && ts.delivery.reason) ? ': ' + String(ts.delivery.reason).slice(0, 300) : '';
-          runOut.taggedPdfExportMode = 'clean_rebuild';
-          runOut.taggedPdfDelivery = { ok: false, code };
-          runOut.taggedPdfError = 'tagged_pdf_delivery_unverified (' + code + why + ')';
-        }
-      } catch (tsErr) {
+      && runOut.accessibleHtml.trim()) {
+      const reviewHold = Boolean(runOut.verdict && runOut.verdict.level === 'review');
+      const coverageHold = Boolean(runOut.contentCoverage && runOut.contentCoverage.reviewRequired);
+      const isPdfSource = /\.pdf$/i.test(fileName);
+      if (opts.pageRange) {
         runOut.taggedPdfExportMode = 'clean_rebuild';
-        runOut.taggedPdfDelivery = { ok: false, code: 'validator-error' };
-        runOut.taggedPdfError = (tsErr && tsErr.message) || String(tsErr);
+        runOut.taggedPdfDelivery = { ok: false, code: 'page_range_tagged_pdf_unsupported' };
+        runOut.taggedPdfError = 'page_range_tagged_pdf_unsupported';
+      } else if (runOut.activeContentDetected) {
+        runOut.taggedPdfExportMode = 'clean_rebuild';
+        runOut.taggedPdfDelivery = { ok: false, code: 'active_content_requires_review' };
+        runOut.taggedPdfError = 'active_content_requires_review';
+      } else if (isPdfSource && runOut.activeContentScanVerified === false) {
+        runOut.taggedPdfExportMode = 'clean_rebuild';
+        runOut.taggedPdfDelivery = { ok: false, code: 'active_content_scan_unavailable' };
+        runOut.taggedPdfError = 'active_content_scan_unavailable';
+      } else if (!runOut.verdict) {
+        runOut.taggedPdfExportMode = 'clean_rebuild';
+        runOut.taggedPdfDelivery = { ok: false, code: 'distribution_verdict_unavailable' };
+        runOut.taggedPdfError = 'distribution_verdict_unavailable';
+      } else {
+        try {
+          const stemTitle = fileName.replace(/\.(pdf|docx|pptx|png|jpe?g|webp|md|markdown|txt|csv|tsv|xlsx|xlsm|xls|xlsb|ods)$/i, '');
+          const htmlTitle = ChromiumPdf.extractHtmlTitle(runOut.accessibleHtml);
+          const title = (htmlTitle && !/^Accessible Document\b/i.test(htmlTitle)) ? htmlTitle : stemTitle;
+          const lang = ChromiumPdf.extractHtmlLang(runOut.accessibleHtml) || 'en';
+          const ts = await renderTypesetTaggedPdf({
+            html: runOut.accessibleHtml,
+            title,
+            lang,
+            pdfuaPart: opts.pdfuaPart === 2 ? 2 : 1,
+            preferChromium: opts.preferChromium === true,
+            signal: opts.signal,
+            onLog: opts.onLog,
+          });
+          if (ts && ts.b64 && ts.delivery && ts.delivery.ok) {
+            const delivery = { ok: true, code: ts.delivery.code || 'verified' };
+            runOut.taggedPdfEngine = ts.engine;
+            if (coverageHold || reviewHold) {
+              const holdReason = coverageHold ? 'content_coverage_requires_review' : 'distribution_review_required';
+              runOut.taggedPdfHeld = { b64: ts.b64, exportMode: 'clean_rebuild', delivery, readingNotes: [] };
+              runOut.taggedPdfB64 = null;
+              runOut.taggedPdfExportMode = 'clean_rebuild';
+              runOut.taggedPdfDelivery = { ok: false, code: holdReason };
+              runOut.taggedPdfError = holdReason;
+            } else {
+              runOut.taggedPdfB64 = ts.b64;
+              runOut.taggedPdfExportMode = 'clean_rebuild';
+              runOut.taggedPdfDelivery = delivery;
+              runOut.taggedPdfError = null;
+            }
+          } else {
+            const code = (ts && ts.delivery && ts.delivery.code) || 'validator-failed';
+            const why = (ts && ts.delivery && ts.delivery.reason) ? ': ' + String(ts.delivery.reason).slice(0, 300) : '';
+            const buildErr = 'tagged_pdf_delivery_unverified (' + code + why + ')';
+            runOut.taggedPdfExportMode = 'clean_rebuild';
+            runOut.taggedPdfDelivery = { ok: false, code };
+            if (coverageHold || reviewHold) {
+              runOut.taggedPdfHeldUnavailable = buildErr;
+              runOut.taggedPdfError = coverageHold ? 'content_coverage_requires_review' : 'distribution_review_required';
+            } else {
+              runOut.taggedPdfError = buildErr;
+            }
+          }
+        } catch (tsErr) {
+          if (opts.signal && opts.signal.aborted) throw tsErr;
+          const errMsg = (tsErr && tsErr.message) || String(tsErr);
+          runOut.taggedPdfExportMode = 'clean_rebuild';
+          runOut.taggedPdfDelivery = { ok: false, code: 'validator-error' };
+          if (coverageHold || reviewHold) {
+            runOut.taggedPdfHeldUnavailable = errMsg;
+            runOut.taggedPdfError = coverageHold ? 'content_coverage_requires_review' : 'distribution_review_required';
+          } else {
+            runOut.taggedPdfError = errMsg;
+          }
+        }
       }
     }
     return runOut;
@@ -3059,15 +3246,17 @@ function createDriver(options) {
 
   // Loopback static server for verapdf/ with REAL Range (206) support — see VERAPDF_URL_OVERRIDE.
   let verapdfServer = null;
+  let verapdfServerPromise = null;
   function getVerapdfUrl() {
     if (VERAPDF_URL_OVERRIDE) return Promise.resolve(VERAPDF_URL_OVERRIDE);
     if (verapdfServer) return Promise.resolve('http://127.0.0.1:' + verapdfServer.address().port + '/verapdf/verapdf_validator.html');
+    if (verapdfServerPromise) return verapdfServerPromise;
     const http = require('http');
     const rootDir = path.join(ASSETS_ROOT, 'verapdf');
     if (!fs.existsSync(path.join(rootDir, 'verapdf_validator.html'))) {
       return Promise.reject(new Error('verapdf/verapdf_validator.html not found in the repo — cannot serve the validator locally.'));
     }
-    return new Promise((resolve, reject) => {
+    verapdfServerPromise = new Promise((resolve, reject) => {
       const srv = http.createServer((req, res) => {
         try {
           const u = decodeURIComponent((req.url || '/').split('?')[0]);
@@ -3096,7 +3285,10 @@ function createDriver(options) {
         verapdfServer = srv;
         resolve('http://127.0.0.1:' + srv.address().port + '/verapdf/verapdf_validator.html');
       });
+    }).finally(() => {
+      verapdfServerPromise = null;
     });
+    return verapdfServerPromise;
   }
 
   const VALIDATION_HEARTBEAT_MS = 12000;
@@ -3205,12 +3397,14 @@ function createDriver(options) {
       // veraPDF is normally much faster, but cold JVM/classloading on a busy CI or synced Windows
       // profile can exceed two minutes. Progress pulses keep the wider fail-safe observable.
       const timeoutMs = Math.max(1000, Math.min(300000, Number(o.timeoutMs) || 300000));
-      const javaBin = process.env.ALLOFLOW_MCP_JAVA_BIN || 'java';
+      const javaBin = resolveJavaBin();
       // A missing runtime used to surface as "veraPDF CLI returned no valid JSON (exit 1)" because the
-      // macOS java stub starts, prints to stderr (ignored) and exits. Probe first so the tool says
-      // what is actually wrong. Skipped when a test injects its own spawner: that fake never runs Java.
+      // macOS java stub starts, prints to stderr (ignored) and exits. Probe asynchronously first so the
+      // tool says what is actually wrong without blocking the Node.js MCP event loop. Skipped when a
+      // test injects its own spawner: that fake never runs Java.
       if (typeof (options && options.spawnProcess) !== 'function') {
-        const java = probeJavaRuntime(javaBin);
+        const java = await probeJavaRuntimeAsync(javaBin, signal);
+        if (signal && signal.aborted) throw validationCancelledError(signal);
         if (!java.present && java.timedOut) {
           // A slow `java -version` on a busy machine is not a missing runtime: do not tell the user to
           // install Java they already have.
@@ -3358,7 +3552,6 @@ function createDriver(options) {
     const rlog = typeof o.onProgress === 'function' ? o.onProgress
       : (typeof o.onLog === 'function' ? o.onLog : log);
     try {
-      const b = await getBrowser(signal);
       const validatorUrl = await abortablePromise(getVerapdfUrl(), signal);
       // CheerpJ's boot occasionally races itself ("Java code still running") — observed ~1 in 3
       // cold boots headless. A fresh page reliably recovers, so one retry is part of the contract.
@@ -3366,7 +3559,7 @@ function createDriver(options) {
       for (let attempt = 1; attempt <= 2; attempt++) {
         if (attempt > 1) rlog('veraPDF: boot hiccup (' + String(lastErr && lastErr.message).slice(0, 120) + ') — retrying on a fresh page');
         try {
-          const result = await _validateOnFreshPage(b, validatorUrl, b64, rlog, signal);
+          const result = await _validateOnFreshPage(validatorUrl, b64, rlog, signal);
           const bound = bindValidationResult(result, snapshot, telemetry.startedAt, {
             status: result && result.compliant ? 'compliant' : 'noncompliant',
             validator: 'veraPDF browser',
@@ -3391,15 +3584,12 @@ function createDriver(options) {
     }
   }
 
-  async function _validateOnFreshPage(b, validatorUrl, b64, rlog, signal) {
+  async function _validateOnFreshPage(validatorUrl, b64, rlog, signal) {
     let context = null;
-    let closeOnAbort = null;
     try {
-      context = await abortablePromise(b.newContext({ serviceWorkers: 'block' }), signal, (lateContext) => lateContext?.close?.());
+      context = await openManagedContext(signal);
       const page = await abortablePromise(context.newPage(), signal);
       if (process.env.ALLOFLOW_MCP_VERBOSE === '1') page.on('console', (m) => rlog('verapdf console: ' + m.text().slice(0, 300)));
-      closeOnAbort = () => { try { context.close().catch(() => {}); } catch (_) {} };
-      signal?.addEventListener?.('abort', closeOnAbort, { once: true });
       await abortablePromise(page.goto(validatorUrl, { waitUntil: 'domcontentloaded' }), signal);
       const result = await abortablePromise(page.evaluate(({ b64, bootMs, validateMs }) => new Promise((resolve, reject) => {
         const t0 = Date.now();
@@ -3428,7 +3618,6 @@ function createDriver(options) {
       rlog('veraPDF: ' + (result && result.compliant ? 'COMPLIANT' : (result ? result.failedChecks + ' failed check(s) across ' + (result.failedRules || []).length + ' rule(s)' : 'no result')));
       return result;
     } finally {
-      if (closeOnAbort) signal?.removeEventListener?.('abort', closeOnAbort);
       try { if (context) await context.close(); } catch (_) {}
     }
   }
@@ -3748,10 +3937,9 @@ function createDriver(options) {
         rlog('office export: node-fast failed (' + String((nodeErr && nodeErr.message) || nodeErr).slice(0, 160) + '), falling back to Chromium');
       }
     }
-    const b = await getBrowser();
-    const context = await b.newContext({ serviceWorkers: 'block' });
+    const context = await openManagedContext(o.signal);
     try {
-      const page = await context.newPage();
+      const page = await abortablePromise(context.newPage(), o.signal);
       const pageErrors = [];
       page.on('pageerror', (e) => pageErrors.push(String(e).slice(0, 200)));
       await page.route('**/*', (route) => {
@@ -3851,6 +4039,10 @@ function createDriver(options) {
               grade: nodeOut.grade,
               code: nodeOut.code,
               droppedCharacters: nodeOut.droppedCharacters,
+              droppedScripts: nodeOut.droppedScripts || [],
+              nonLatinOmitted: nodeOut.nonLatinOmitted === true,
+              omissionSummary: nodeOut.omissionSummary || null,
+              recommendedAlternatives: nodeOut.recommendedAlternatives || [],
               reviewRequired: nodeOut.reviewRequired,
               deliveryStatus: nodeOut.deliveryStatus,
               sourceCharacters: nodeOut.sourceCharacters,
@@ -3886,15 +4078,21 @@ function createDriver(options) {
       }
     }
 
-    const b = await getBrowser();
-    const context = await b.newContext({ serviceWorkers: 'block' });
+    const context = await openManagedContext(o.signal);
     try {
-      const { page, pageErrors } = await loadViewModulePage(context, rlog, format);
+      const { page, pageErrors } = await abortablePromise(loadViewModulePage(context, rlog, format), o.signal);
       const built = await page.evaluate(({ html, title: ttl, format: fmt }) => {
         const A = window.AlloModules.AltFormatExports;
         if (fmt === 'brf') {
           const r = A.braille(html);
-          return { kind: 'text', brf: r.brf, dropped: r.dropped, grade: r.grade, code: r.code, chars: r.text.length };
+          const summary = r.omissionSummary || (typeof A.brailleOmissionSummary === 'function' ? A.brailleOmissionSummary(html) : null);
+          return {
+            kind: 'text', brf: r.brf, dropped: r.dropped, grade: r.grade, code: r.code, chars: r.text.length,
+            droppedScripts: (summary && summary.scripts) || [],
+            nonLatinOmitted: Boolean(summary && summary.hasNonLatinOmissions),
+            omissionSummary: summary || null,
+            recommendedAlternatives: (summary && summary.recommendedAlternatives) || [],
+          };
         }
         const pkg = fmt === 'epub' ? A.epub(html, { title: ttl }) : A.daisy(html, { title: ttl });
         const toBase64 = (bytes) => {
@@ -3935,6 +4133,10 @@ function createDriver(options) {
           reviewRequired: built.dropped > 0,
           deliveryStatus: built.dropped > 0 ? 'review_required' : 'generated',
           grade: built.grade, code: built.code, droppedCharacters: built.dropped,
+          droppedScripts: built.droppedScripts || [],
+          nonLatinOmitted: built.nonLatinOmitted === true,
+          omissionSummary: built.omissionSummary || null,
+          recommendedAlternatives: built.recommendedAlternatives || [],
           sourceCharacters: built.chars, modelFree: true,
           // Surfaced rather than swallowed: characters with no Grade-1 equivalent are gone from
           // the braille, and a reader has no way to know unless the caller is told.
@@ -4001,10 +4203,9 @@ function createDriver(options) {
       return withRunPage(Object.assign({ fileName: o.fileName || 'document.html' }, o), fn);
     }
     requireModuleFiles();
-    const b = await getBrowser();
-    const context = await b.newContext({ serviceWorkers: 'block' });
+    const context = await openManagedContext(o.signal);
     try {
-      const page = await context.newPage();
+      const page = await abortablePromise(context.newPage(), o.signal);
       await installVendorRuntime(page, { loadAxe: true, loadPdfLib: o.loadPdfLib === true, loadCore: o.loadCore === true });
       for (const f of MODULE_FILES) await page.addScriptTag({ path: path.join(ASSETS_ROOT, f) });
       await page.waitForFunction(() => !!(window.AlloModules && window.AlloModules.createDocPipeline), null, { timeout: 30000 });
@@ -4128,6 +4329,12 @@ function createDriver(options) {
 
   async function transcribeMedia(opts) {
     const o = opts || {};
+    if (!o.modelBridge) {
+      const transportCfg = resolveModelTransportConfig();
+      if (transportCfg && transportCfg.backend && transportCfg.backend !== 'gemini') {
+        throw new Error('transcribe_media requires a multimodal audio/video backend (Gemini). Configured backend "' + transportCfg.backend + '" does not support audio/video transcription.');
+      }
+    }
     const fileName = path.basename(o.filePath);
     const ext = path.extname(fileName).toLowerCase();
     const mime = o.mimeType || MEDIA_MIME[ext];
@@ -4316,12 +4523,14 @@ function createDriver(options) {
       const fast = runAccessibleHtmlToolNode(o);
       if (fast && fast.supported) return fast.result;
     } catch (_) { /* fall through to Chromium */ }
-    const b = await getBrowser();
-    const context = await b.newContext({ serviceWorkers: 'block' });
+    const context = await openManagedContext(o.signal);
     try {
-      const page = await context.newPage();
+      const page = await abortablePromise(context.newPage(), o.signal);
       await page.route('**/*', (route) => (/^(?:about|blob|data):/i.test(route.request().url()) ? route.continue() : route.abort()));
-      return await page.evaluate(({ src, args }) => (0, eval)('(' + src + ')')(...args), { src: AccessibleHtmlEdit.accessibleHtmlTool.toString(), args: [String(o.html || ''), o.mode, o.payload || {}] });
+      return await abortablePromise(
+        page.evaluate(({ src, args }) => (0, eval)('(' + src + ')')(...args), { src: AccessibleHtmlEdit.accessibleHtmlTool.toString(), args: [String(o.html || ''), o.mode, o.payload || {}] }),
+        o.signal,
+      );
     } finally { try { await context.close(); } catch (_) {} }
   }
 
@@ -4340,7 +4549,14 @@ function createDriver(options) {
       // hoping an engine flags it.
       let skips = 0;
       for (let i = 1; i < heads.length; i++) if (heads[i] > heads[i - 1] + 1) skips++;
-      return { text, characters: text.length, headingCounts: counts, headingSkips: skips, headingIssue };
+      let reviewStatus = 'not-reviewed';
+      try {
+        const FR = (window.AlloModules && window.AlloModules.FactReview) || window.AlloFactReview || (p && p.factReview);
+        if (FR && typeof FR.checkReviewed === 'function') {
+          reviewStatus = FR.checkReviewed(new DOMParser().parseFromString(html, 'text/html'));
+        }
+      } catch (_) {}
+      return { text, characters: text.length, headingCounts: counts, headingSkips: skips, headingIssue, reviewStatus };
     }, o.html), o);
   }
 
@@ -4363,6 +4579,11 @@ function createDriver(options) {
         const checks=(0,eval)('('+checksSource+')')({ai,axe,equalAccess,includeAi});
         const verification=window.AlloModules.VerificationPolicy.deriveVerificationState({ai,axe,equalAccess,verificationScope:'static-source'});
         const issues=(Array.isArray(ai?.issues)?ai.issues:[]).slice(0,60).map(i=>({issue:i?.issue||i?.description||'',wcag:i?.wcag||'',severity:i?.severity||''}));
+        let reviewStatus='not-reviewed';
+        try{
+          const FR=(window.AlloModules&&window.AlloModules.FactReview)||window.AlloFactReview||(p&&p.factReview);
+          if(FR&&typeof FR.checkReviewed==='function')reviewStatus=FR.checkReviewed(new DOMParser().parseFromString(html,'text/html'));
+        }catch(_){}
         return {fileName,score:Number.isFinite(ai?.score)?ai.score:null,
           sectionsAudited:ai?.chunksAudited??null,sectionsRequested:ai?.chunksRequested??null,
           issueCount:Array.isArray(ai?.issues)?ai.issues.length:null,issues,
@@ -4372,7 +4593,7 @@ function createDriver(options) {
           equalAccessReviewFindings:checks.equalAccess.reviewFindings,checks,engineErrors:errors,
           verificationState:verification.verificationState,executionState:verification.executionState,
           outcomeState:verification.outcomeState,requiresManualReview:verification.requiresManualReview,
-          verificationCoverage:verification.verificationCoverage,
+          verificationCoverage:verification.verificationCoverage,reviewStatus,
           note:'AI, axe-core and IBM Equal Access findings cover static HTML. Complete live interaction, keyboard and assistive-technology checks before making conformance claims.'};
       },{html:String(o.html||''),fileName:o.fileName||'document.html',checksSource:Verification.auditChecks.toString(),includeAi}),Object.assign({fileName:o.fileName||'document.html'},o));
   }
@@ -4396,7 +4617,7 @@ function createDriver(options) {
     const noModel = async () => { throw new Error('This step uses no AI model.'); };
     const exportMode = o.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
     const out = await withRunPage(Object.assign({}, o, { fileName, modelBridge: noModel }), (page) =>
-      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, furniture, reviewer, scanReading, carryFn, pdfLibCdn, sourceCoverageFn, verificationEvidenceFn, activeContentFn }) => {
+      page.evaluate(async ({ b64, fileName, html, pdfuaPart, exportMode, pdfSubject, wordingCorrections, furniture, reviewer, scanReading, carryFn, pdfLibCdn, sourceCoverageFn, verificationEvidenceFn, activeContentFn }) => {
         const pipeline = window.__mcpPipeline;
         const progress = (stage, msg) => { try { window.__mcpProgress(stage + ' — ' + msg); } catch (_) {} };
         const bin = atob(b64);
@@ -4429,8 +4650,46 @@ function createDriver(options) {
         // 3. Word coverage of the original, crediting what the pipeline took out or a figure carries on purpose.
         let figureText = [];
         if (!scanned) { try { figureText = (await pipeline.figureRegionText(b64, html)) || []; } catch (_) { figureText = []; } }
+        const sourceTextForCheck = scanned ? readingText : det.fullText;
+        // Apply hash-verified human wording corrections (apply_text_correction -> -edits.json) to the clean_rebuild
+        // coverage baseline so an intentional human fix (e.g. correcting a wrong ZIP code or time) is not falsely held
+        // as a lost source token/number, while every other word and number is still checked against the original PDF.
+        const _confirmedEdits = (exportMode === 'clean_rebuild' && Array.isArray(wordingCorrections))
+          ? wordingCorrections.filter((c) => c && typeof c.before === 'string' && c.before && typeof c.after === 'string')
+          : [];
+        const _applyConfirmedEdits = (txt) => {
+          let s = String(txt || '');
+          for (const c of _confirmedEdits) {
+            if (s.includes(c.before)) {
+              s = s.replace(c.before, () => c.after);
+              continue;
+            }
+            const toks = String(c.before).match(/[\p{L}\p{N}]+/gu);
+            if (toks && toks.length) {
+              const pat = toks.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[^\\p{L}\\p{N}]+');
+              const re = new RegExp(pat, 'u');
+              if (re.test(s)) s = s.replace(re, () => c.after);
+            }
+          }
+          return s;
+        };
+        const coverageSourceText = _confirmedEdits.length ? _applyConfirmedEdits(sourceTextForCheck) : sourceTextForCheck;
+        const basePages = scanned ? scanReading.pages : (Array.isArray(det && det.pages) ? det.pages : null);
+        const coveragePages = (_confirmedEdits.length && Array.isArray(basePages))
+          ? basePages.map((pg) => (pg && typeof pg.text === 'string' ? Object.assign({}, pg, { text: _applyConfirmedEdits(pg.text) }) : pg))
+          : basePages;
+        const plainHtmlText = (typeof pipeline.htmlToPlainText === 'function' ? pipeline.htmlToPlainText(html) : '') || '';
+        let numericLossValues = [];
+        try {
+          if (typeof pipeline.numericFidelityLosses === 'function' && coverageSourceText) {
+            const observed = new Map();
+            const losses = pipeline.numericFidelityLosses(coverageSourceText, plainHtmlText, html, plainHtmlText, observed, coveragePages, { creditFolioAndLists: true, figureText, furniture });
+            numericLossValues = Array.from(losses || []);
+          }
+        } catch (_) { numericLossValues = []; }
         const contentCoverage = (0, eval)('(' + sourceCoverageFn + ')')({
-          sourceText: scanned ? readingText : det.fullText, outputHtml: html, pages: scanned ? scanReading.pages : (Array.isArray(det && det.pages) ? det.pages : null), method: scanned ? (scanReading.method || 'ocr') : 'pdf-text-layer',
+          numericReviewRequired: numericLossValues.length > 0,
+          sourceText: coverageSourceText, outputHtml: html, pages: coveragePages, method: scanned ? (scanReading.method || 'ocr') : 'pdf-text-layer',
           pageErrors: [], lowConfidencePages: [], pageRange: null, figureText, furniture,
         });
         // 4. Gates, in the order a run applies them.
@@ -4464,7 +4723,7 @@ function createDriver(options) {
             const tagOptions = {
               title: (htmlTitle && !/^Accessible Document\b/i.test(htmlTitle)) ? htmlTitle : (srcTitle || fileName.replace(/\.pdf$/i, '')),
               lang: htmlLang || 'en',
-              subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance',
+              subject: (typeof pdfSubject === 'string' && pdfSubject.trim()) ? pdfSubject.trim() : 'Prepared with AlloFlow accessibility tools; not a certification of conformance',
               ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}),
             };
             // A scan: the person's corrections go onto the reading's word boxes too, so search and copy find them. The word check
@@ -4608,6 +4867,8 @@ function createDriver(options) {
         b64, fileName, html,
         pdfuaPart: o.pdfuaPart === 2 ? 2 : 1,
         exportMode,
+        pdfSubject: typeof o.pdfSubject === 'string' ? o.pdfSubject : '',
+        wordingCorrections: Array.isArray(o.wordingCorrections) ? o.wordingCorrections.filter((c) => c && typeof c.before === 'string' && typeof c.after === 'string').slice(0, 100).map((c) => ({ before: c.before, after: c.after })) : [],
         furniture: Array.isArray(o.furnitureTexts) ? o.furnitureTexts.filter((t) => typeof t === 'string').slice(0, 2000) : null,
         reviewer: String(o.reviewer || 'a person').slice(0, 200),
         scanReading: o.scanReading && Array.isArray(o.scanReading.pages) ? { method: o.scanReading.method || null, sourceText: typeof o.scanReading.sourceText === 'string' ? o.scanReading.sourceText : null, pages: o.scanReading.pages } : null,
@@ -4628,6 +4889,7 @@ function createDriver(options) {
           html,
           title,
           lang,
+          subject: typeof o.pdfSubject === 'string' ? o.pdfSubject : '',
           pdfuaPart: o.pdfuaPart === 2 ? 2 : 1,
           preferChromium: o.preferChromium === true,
           signal: o.signal,
@@ -4661,6 +4923,7 @@ function createDriver(options) {
           }
         }
       } catch (tsErr) {
+        if (o.signal && o.signal.aborted) throw tsErr;
         out.taggedPdfExportMode = 'clean_rebuild';
         out.taggedPdfDelivery = { ok: false, code: 'validator-error' };
         out.taggedPdfError = (tsErr && tsErr.message) || String(tsErr);
@@ -4738,14 +5001,15 @@ function createDriver(options) {
 
     if (!o.preferChromium && !scriptInfo.needsChromium && pdfuaId !== 2) {
       try {
-        const pdflibOut = await withHtmlPage(false, async (page) => page.evaluate(async ({ html: h, title: t, lang: l }) => {
+        const typesetSubject = (typeof o.subject === 'string' && o.subject.trim()) ? o.subject.trim() : 'Prepared with AlloFlow accessibility tools; not a certification of conformance';
+        const pdflibOut = await withHtmlPage(false, async (page) => page.evaluate(async ({ html: h, title: t, lang: l, subject: subj }) => {
           const p = window.__mcpPipeline;
           if (!p || typeof p.createTypesetTaggedPdf !== 'function') {
             return { error: 'createTypesetTaggedPdf unavailable' };
           }
           const tagged = await p.createTypesetTaggedPdf(
             { accessibleHtml: h },
-            { title: t, lang: l, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance' },
+            { title: t, lang: l, subject: subj },
           );
           const outBytes = tagged && (tagged.bytes || tagged);
           const delivery = typeof p.taggedPdfDeliveryVerdict === 'function'
@@ -4770,7 +5034,7 @@ function createDriver(options) {
             postExportValidator: tagged && tagged.postExportValidator ? tagged.postExportValidator : null,
             summary: tagged && tagged.summary ? tagged.summary : null,
           };
-        }, { html, title, lang }), Object.assign({}, o, { loadCore: true }));
+        }, { html, title, lang, subject: typesetSubject }), Object.assign({}, o, { loadCore: true }));
 
         if (pdflibOut && pdflibOut.b64 && pdflibOut.delivery && pdflibOut.delivery.ok && !pdflibOut.dropped) {
           const bytes = Buffer.from(pdflibOut.b64, 'base64');
@@ -4797,14 +5061,22 @@ function createDriver(options) {
     }
 
     const b = await getBrowser(o.signal);
-    const rendered = await ChromiumPdf.renderHtmlToTaggedPdf(b, html, {
-      title,
-      lang,
-      pdfuaId,
-      signal: o.signal,
-      timeoutMs: o.timeoutMs,
-    });
-    const validator = await validatePdfBytesWithModule(rendered.bytes, { onLog: rlog });
+    activeBrowserContexts += 1;
+    let rendered;
+    try {
+      rendered = await ChromiumPdf.renderHtmlToTaggedPdf(b, html, {
+        title,
+        lang,
+        subject: typeof o.subject === 'string' ? o.subject : '',
+        pdfuaId,
+        signal: o.signal,
+        timeoutMs: o.timeoutMs,
+      });
+    } finally {
+      activeBrowserContexts = Math.max(0, activeBrowserContexts - 1);
+      scheduleBrowserHousekeeping();
+    }
+    const validator = await validatePdfBytesWithModule(rendered.bytes, { onLog: rlog, signal: o.signal });
     let delivery;
     if (!validator || validator.error) {
       delivery = {
@@ -4844,8 +5116,52 @@ function createDriver(options) {
   async function close() {
     clearIdleBrowserTimer();
     if (activeRun) await cancelActiveRun();
+    verapdfServerPromise = null;
     if (verapdfServer) { try { verapdfServer.close(); } catch (_) {} verapdfServer = null; }
     if (browser) { try { await browser.close(); } catch (_) {} browser = null; browserPagesOpened = 0; }
+  }
+
+  async function factReviewAction(opts) {
+    const o = opts || {};
+    return withHtmlPage(false, async (page) => page.evaluate(({ action, html, referenceHtml, payload }) => {
+      const FR = (window.AlloModules && window.AlloModules.FactReview) || window.AlloFactReview || (window.__mcpPipeline && window.__mcpPipeline.factReview);
+      if (!FR) throw new Error('FactReview module is unavailable in browser context');
+      const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+      if (action === 'inspect') {
+        const visibleProse = FR.extractVisibleProse(doc);
+        const blocks = FR.extractNumberedBlocks(doc);
+        const sensitivity = FR.classifyFactCheckSensitivity(visibleProse);
+        const deterministicFlags = FR.runDeterministicFactChecks(doc);
+        const reviewStatus = FR.checkReviewed(doc);
+        let referenceProse = '';
+        if (referenceHtml) {
+          referenceProse = FR.extractVisibleProse(new DOMParser().parseFromString(String(referenceHtml), 'text/html'));
+        }
+        return { visibleProse, blocks, sensitivity, deterministicFlags, reviewStatus, referenceProse };
+      }
+      if (action === 'apply') {
+        const rootEl = doc.querySelector('main') || doc.body;
+        const flag = {
+          id: (payload && payload.flagId) || 'mcp-correction',
+          quote: payload && payload.quote,
+          suggestion: payload && payload.replacement,
+          basis: 'your-reference',
+          canApply: true,
+        };
+        const res = FR.applySuggestion(rootEl, flag);
+        if (!res || !res.ok) return res || { ok: false, reason: 'not-appliable' };
+        return { ok: true, change: res.change, html: '<!DOCTYPE html>\n' + doc.documentElement.outerHTML };
+      }
+      if (action === 'markReviewed') {
+        const res = FR.markReviewed(doc, Object.assign({ createFooterIfMissing: true }, payload || {}));
+        if (!res || !res.ok) return res || { ok: false, reason: 'mark-reviewed-failed' };
+        return Object.assign({}, res, { html: '<!DOCTYPE html>\n' + doc.documentElement.outerHTML });
+      }
+      if (action === 'checkReviewed') {
+        return { reviewStatus: FR.checkReviewed(doc) };
+      }
+      throw new Error('Unknown factReviewAction: ' + action);
+    }, { action: o.action, html: o.html, referenceHtml: o.referenceHtml || '', payload: o.payload || {} }), o);
   }
 
   return {
@@ -4853,7 +5169,7 @@ function createDriver(options) {
     fixContrast, buildConformanceReport, generateResourcePack, describeImages, transcribeMedia, translateHtml,
     redactDocumentHtml, extractDocumentText, inspectFormFields, applyFormFields, simplifyHtml,
     auditWithBothEngines, htmlDerivatives, accessibleHtmlTool, exportAltFormat, auditHtml, finalizeEdited, readPdfAnnotations,
-    renderTypesetTaggedPdf, getBrowser,
+    renderTypesetTaggedPdf, factReviewAction, getBrowser, openManagedContext,
     cancelActiveRun, close,
     takeLastRunDiagnostics: () => lastRunDiagnostics,
     // Test-only surfaces for the agent-bridge end-to-end test: the same scripted replies and

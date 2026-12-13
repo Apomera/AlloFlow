@@ -2360,13 +2360,13 @@ window.StemLab = window.StemLab || {
         'Split into two sharper peaks at 25 and 75, leaving a valley at 50.',
         'Spread evenly from 0 to 100 because extreme draws cancel out.',
         'Clustered in a single bell-shaped peak centered near μ = 50 with SE = σ / √30 ≈ 4.69.',
-        'Pushed toward 75 because higher numbers have greater weight in the average.'
+        'Shifted strongly toward 75 because larger values carry greater weight in the sample mean.'
       ],
       correct: 2,
       whyNot: {
         'Split into two sharper peaks at 25 and 75, leaving a valley at 50.': 'Only n = 1 mirrors the two-peaked parent population. Once each sample averages 30 random draws, most samples contain roughly half low and half high values, putting x̄ near 50.',
         'Spread evenly from 0 to 100 because extreme draws cancel out.': 'Canceling high and low draws concentrates averages near the middle (50) rather than spreading them uniformly.',
-        'Pushed toward 75 because higher numbers have greater weight in the average.': 'Every observation gets equal weight 1/n, and since both peaks have equal probability (50/50), the expected mean stays symmetrically at 50.'
+        'Shifted strongly toward 75 because larger values carry greater weight in the sample mean.': 'Every observation gets equal weight 1/n, and since both peaks have equal probability (50/50), the expected mean stays symmetrically at 50.'
       },
       explain: 'Averaging independent draws from a bimodal population fills in the middle! Even though individual scores rarely equal 50, sample means at n = 30 form a single bell curve centered right at μ = 50.'
     },
@@ -2484,13 +2484,13 @@ window.StemLab = window.StemLab || {
       choices: [
         'Assuming H₀ is true, random sampling would produce a test statistic at least this extreme 4% of the time.',
         'p = 0.04 means there is a 4% chance that the null hypothesis H₀ is true.',
-        'There is a 96% probability that an identical replication study will also find p < 0.05.',
+        'There is a 96% probability that an exact replication of this study will also produce a statistically significant result.',
         'Exactly 4% of the individual participants failed to benefit from the treatment.'
       ],
       correct: 0,
       whyNot: {
         'p = 0.04 means there is a 4% chance that the null hypothesis H₀ is true.': 'Classic inverse-probability fallacy: p = P(data this extreme | H₀ is true), NOT P(H₀ is true | data). Turning that around requires Bayes\' theorem and a prior probability.',
-        'There is a 96% probability that an identical replication study will also find p < 0.05.': 'A p-value is not a replication rate — replication depends on statistical power (1 − β) and the true effect size.',
+        'There is a 96% probability that an exact replication of this study will also produce a statistically significant result.': 'A p-value is not a replication rate — replication depends on statistical power (1 − β) and the true effect size.',
         'Exactly 4% of the individual participants failed to benefit from the treatment.': 'A p-value summarizes sampling surprise under H₀, never the percentage of individual responders in a study.'
       },
       explain: 'p = 0.04 is a conditional probability about the DATA assuming H₀ holds — never the probability that H₀ itself is true.'
@@ -2518,14 +2518,14 @@ window.StemLab = window.StemLab || {
       topic: 'Confidence vs. Precision',
       q: 'Holding sample size n = 25 constant, you raise the confidence level from 90% to 99%. What changes?',
       choices: [
-        'Each interval gets narrower because 99% confidence is more accurate.',
+        'Each interval gets narrower because 99% confidence demands higher accuracy and therefore tighter bounds around x̄.',
         'The sample means shift closer to μ so fewer intervals miss.',
         'Each interval gets wider (larger critical value t*), capturing μ more often at the cost of less precision.',
         'The standard error s / √n increases because α got smaller.'
       ],
       correct: 2,
       whyNot: {
-        'Each interval gets narrower because 99% confidence is more accurate.': 'Higher confidence requires casting a WIDER net (larger t*), trading away precision for higher capture probability.',
+        'Each interval gets narrower because 99% confidence demands higher accuracy and therefore tighter bounds around x̄.': 'Higher confidence requires casting a WIDER net (larger t*), trading away precision for higher capture probability.',
         'The sample means shift closer to μ so fewer intervals miss.': 'Changing the confidence level does not change the sampled data or sample means x̄ — it only widens the margin of error around each x̄.',
         'The standard error s / √n increases because α got smaller.': 'SE depends only on s and n; changing confidence level changes the critical multiplier t*, not SE.'
       },
@@ -2538,14 +2538,14 @@ window.StemLab = window.StemLab || {
       choices: [
         'You get p > 0.05 and commit a Type II error (false negative).',
         'You get p > 0.05 because the true mean really is 50.',
-        'You cannot tell anything about p without knowing the population variance.',
+        'You cannot determine whether p < 0.05 without first knowing the true population variance σ².',
         'You get p < 0.05 and commit a Type I error (false positive) by rejecting a true H₀.'
       ],
       correct: 3,
       whyNot: {
         'You get p > 0.05 and commit a Type II error (false negative).': 'A Type II error only occurs when H₀ is FALSE and you fail to reject it; here H₀ (μ = 50) is TRUE, and excluding 50 from the 95% CI means p < 0.05.',
         'You get p > 0.05 because the true mean really is 50.': 'Even when H₀ is true, sampling chance produces an unlucky sample ~5% of the time whose 95% CI misses 50 and yields p < 0.05.',
-        'You cannot tell anything about p without knowing the population variance.': 'The one-sample t-test and t-interval use the exact same sample s and t* critical value, so "μ₀ outside the (1−α) CI" is mathematically identical to "two-sided p < α".'
+        'You cannot determine whether p < 0.05 without first knowing the true population variance σ².': 'The one-sample t-test and t-interval use the exact same sample s and t* critical value, so "μ₀ outside the (1−α) CI" is mathematically identical to "two-sided p < α".'
       },
       explain: 'A two-sided (1 − α) CI misses true μ₀ if and only if the two-sided t-test gives p < α — so every red missed interval under a true H₀ is a concrete Type I error!'
     },
@@ -2557,13 +2557,13 @@ window.StemLab = window.StemLab || {
         'Type I error risk (α) drops, while Type II error risk (β) rises and statistical power (1 − β) drops.',
         'Both Type I error (α) and Type II error (β) decrease together.',
         'Statistical power increases because the test uses a stricter standard.',
-        'Neither β nor power changes because they depend only on sample size n.'
+        'Neither Type II error risk (β) nor statistical power changes because both depend solely on sample size n.'
       ],
       correct: 0,
       whyNot: {
         'Both Type I error (α) and Type II error (β) decrease together.': 'At fixed n, α and β move in opposite directions! Only increasing sample size n (or reducing measurement noise) lowers both errors simultaneously.',
         'Statistical power increases because the test uses a stricter standard.': 'A stricter cutoff pushes the critical threshold farther into the tail, making true effects HARDER to detect — which lowers power.',
-        'Neither β nor power changes because they depend only on sample size n.': 'Power depends on all three levers: effect size d, sample size n, AND significance threshold α.'
+        'Neither Type II error risk (β) nor statistical power changes because both depend solely on sample size n.': 'Power depends on all three levers: effect size d, sample size n, AND significance threshold α.'
       },
       explain: 'Lowering α from .05 to .01 protects against false positives (Type I) at the direct cost of more false negatives (higher β, lower power) unless you also raise n.'
     }

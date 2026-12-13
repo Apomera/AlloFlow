@@ -26,15 +26,43 @@ function carryCorrectionsOntoReading(pages, editedText, align) {
     }
     return pairs;
   };
+  // Expand any previously merged multi-word OCR boxes ("New York") into single-word boxes
+  // proportionally across [x0, x1] so Pass 1 LCS and Pass 2 align() token keys line up 1:1.
+  const expandMultiWordBoxes = (wordList) => {
+    const expanded = [];
+    for (const w of wordList) {
+      if (!w || typeof w.t !== 'string') { expanded.push(w); continue; }
+      const toks = w.t.trim().split(/\s+/).filter(Boolean);
+      if (toks.length <= 1) { expanded.push(w); continue; }
+      const totalChars = toks.reduce((s, tk) => s + Math.max(1, tk.length), 0);
+      const hasGeom = Number.isFinite(w.x0) && Number.isFinite(w.x1) && w.x1 > w.x0;
+      const width = hasGeom ? (w.x1 - w.x0) : 0;
+      let acc = 0;
+      for (const tk of toks) {
+        const len = Math.max(1, tk.length);
+        const startFrac = acc / totalChars;
+        acc += len;
+        const endFrac = acc / totalChars;
+        expanded.push(Object.assign({}, w, {
+          t: tk,
+          ...(hasGeom ? { x0: w.x0 + width * startFrac, x1: w.x0 + width * endFrac } : {}),
+        }));
+      }
+    }
+    return expanded;
+  };
   const pageNo = (page, pi) => (page && Number.isInteger(page.pageNum) ? page.pageNum : pi + 1);
   // Pass 1: where each page's words sit in the edited text (in order; a page that does not line up is skipped).
   const placed = [];
+  const expandedByPage = new Map();
   let cursor = 0;
   let skippedBudget = 0;
   pages.forEach((page, pi) => {
     if (!page || !Array.isArray(page.words) || !page.words.length) return;
     stats.pagesWithBoxes++;
-    const pk = page.words.map((w) => key(w && w.t)).filter(Boolean);
+    const pageWords = expandMultiWordBoxes(page.words);
+    expandedByPage.set(pi, pageWords);
+    const pk = pageWords.map((w) => key(w && w.t)).filter(Boolean);
     if (!pk.length) return;
     const maxSpanForDp = Math.max(0, Math.floor(12e6 / (pk.length + 1)) - 1);
     const desiredSpan = pk.length * 2 + 400 + skippedBudget * 2;
@@ -69,17 +97,18 @@ function carryCorrectionsOntoReading(pages, editedText, align) {
   const out = pages.slice();
   placed.forEach((p, k) => {
     const page = pages[p.pi];
+    const pageWords = expandedByPage.get(p.pi) || page.words;
     const lo = Math.max(k > 0 ? placed[k - 1].last + 1 : 0, p.first - 20);
     const hi = Math.min(k + 1 < placed.length ? placed[k + 1].first - 1 : ek.length - 1, p.last + 20);
-    const w0 = page.words[0], wn = page.words[page.words.length - 1];
-    const words = [Object.assign({}, w0, { t: S0, c: 100, _carrySentinel: true })].concat(page.words, [Object.assign({}, wn, { t: S1, c: 100, _carrySentinel: true })]);
+    const w0 = pageWords[0], wn = pageWords[pageWords.length - 1];
+    const words = [Object.assign({}, w0, { t: S0, c: 100, _carrySentinel: true })].concat(pageWords, [Object.assign({}, wn, { t: S1, c: 100, _carrySentinel: true })]);
     let res = null;
     // The aligner rewrites its "OCR text" around the boxes, so it is given the box words themselves: a saved page text is
     // often another reading (the vision transcription) whose words are not the boxes' words.
     try { res = align(words, words.map((w) => w.t).join(' '), [S0].concat(edited.slice(lo, hi + 1), [S1]).join(' ')); } catch (_) { res = null; }
     if (!res || !Array.isArray(res.words)) { stats.skipped.push({ page: pageNo(page, p.pi), reason: 'the aligner did not trust the match' }); return; }
     const newWords = res.words.filter((w) => !(w && w._carrySentinel)).map((w) => { const c = Object.assign({}, w); delete c._carrySentinel; return c; });
-    const changed = newWords.length !== page.words.length || newWords.some((w, i) => !page.words[i] || w.t !== page.words[i].t);
+    const changed = newWords.length !== pageWords.length || newWords.some((w, i) => !pageWords[i] || w.t !== pageWords[i].t);
     if (!changed) return;
     const list = (res.stats && Array.isArray(res.stats.corrections)) ? res.stats.corrections : [];
     stats.pagesCorrected++;

@@ -734,6 +734,19 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
 .try-problem { padding: 2rem clamp(1rem, 4vw, 2rem); max-width: 40rem; }
 .try-problem h2 { font-size: 1.5rem; }
 .try-problem p { margin-top: 0.75rem; }
+.try-di-btn[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.try-di-drawer { padding: 0.65rem clamp(1rem, 4vw, 2rem); background: var(--surface); border-bottom: 2px solid var(--accent); color: var(--ink); font-size: 0.92rem; max-height: 42vh; overflow-y: auto; }
+.try-di-drawer[hidden] { display: none; }
+.try-di-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.75rem; margin-bottom: 0.45rem; }
+.try-di-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.55rem; }
+.try-di-card { padding: 0.5rem 0.65rem; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--note); }
+.try-di-card h3 { margin: 0 0 0.25rem; font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent); }
+.try-di-card p { margin: 0; line-height: 1.4; }
+.try-di-tally { display: inline-flex; gap: 0.3rem; align-items: center; }
+.try-di-tally button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.try-di-summary { font-size: 0.84rem; font-weight: 600; color: var(--accent); padding: 0.15rem 0.45rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--note); }
+.try-di-missed { margin-top: 0.45rem; padding: 0.35rem 0.6rem; border-left: 3px solid var(--accent); background: var(--note); font-size: 0.88rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.try-di-jump-pill { padding: 0.15rem 0.45rem; font-size: 0.82rem; }
 
 @media (max-width: 29.99rem) {
   .actions .btn-primary { flex: 1 1 100%; }
@@ -867,7 +880,32 @@ code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere; }
   .output-more summary { margin-inline: 0; }
 }
 @media print {
-  .output-picker, .output-together, .output-more, .output-review { display: none !important; }
+  .output-picker, .output-together, .output-more, .output-review, .teach-first-bar { display: none !important; }
+}
+
+/* 2026-12-13 (Spec 1 & 10): Visible "Teach first" card above Step 3 output picker and Research basis tables. */
+.teach-first-bar {
+  margin: 1rem 0 .25rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--accent);
+  border-inline-start-width: 4px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.teach-first-title { margin: 0 0 .25rem; color: var(--ink); font-size: 1rem; }
+.teach-first-bar > .hint { margin: 0 0 .65rem; }
+.teach-first-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+@media (max-width: 37rem) {
+  .teach-first-actions .btn { width: 100%; }
+}
+.table-wrap { overflow-x: auto; max-width: 100%; margin: .75rem 0; }
+.research-table { width: 100%; border-collapse: collapse; font-size: .95rem; background: var(--surface); }
+.research-table th, .research-table td { padding: .6rem .75rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.research-table thead th { background: var(--note); color: var(--ink); font-weight: 650; }
+.research-limits { border-inline-start: 4px solid var(--accent); padding-inline-start: 1rem; }
+.research-print-summary { padding: 1rem; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--note); }
+@media print {
+  .research-print-summary { background: #fff; border: 1.5px solid #000; break-inside: avoid; }
 }
 
 /* Optional teacher tools in the maker and Add up results. */

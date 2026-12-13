@@ -3129,7 +3129,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       miss: ['0.6 km × 30°C per km only adds about 18°C, so the rock would be about 28°C.', 'At 3 km the rock is about 10 + 3 × 30 = 100°C, only half of what is needed.', null, 'At 30 km the rock would be about 910°C — far hotter than needed and far deeper than anyone drills.'] },
     { id: 'q7', icon: '🌋',
       stem: 'A ground-source heat pump (GSHP) for a Maine home does NOT generate electricity — it MOVES heat. In winter, where does the heat come from?',
-      choices: ['It is created inside the heat pump itself by resistance heating from electricity', 'It is pulled from the ground a few meters down, which stays at a steady temperature', 'It is pulled from sunlight hitting the panels', 'It is recycled from the home’s exhaust air'],
+      choices: ['It is created inside the heat pump cabinet itself by electric resistance heating coils', 'It is pulled from the ground a few meters down, which stays at a steady temperature', 'It is pulled from sunlight hitting the panels', 'It is recycled from the home’s exhaust air'],
       correct: 1, why: 'A few meters down, the ground stays about 10–16°C all year (NREL). A GSHP uses electricity to RUN a refrigeration cycle that moves that ground heat into the house. The US Department of Energy says these systems reach 300%–600% efficiency (COP 3–6).',
       miss: ['Resistance heating turns 1 unit of electricity into 1 unit of heat. A heat pump moves extra heat in from outside, so it gets several units out.', null, 'A GSHP has no panels. Its pipes are buried in the ground.', 'Some systems recover heat from exhaust air, but a GSHP gets its heat from the ground loop.'] },
     { id: 'q8', icon: '🔆',
@@ -3184,7 +3184,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       miss: ['An engineering degree leads to designing turbines. Technicians who fix them usually train for a year or two.', null, 'A PhD is for research. Technician work is hands-on repair and maintenance.', 'BLS says technicians usually need training after high school, plus on-the-job training.'] },
     { id: 'q18', icon: '🔆',
       stem: 'A Concentrated Solar Power (CSP) tower can keep running for hours after sunset on stored heat. How is that heat stored?',
-      choices: ['In giant banks of lithium-ion batteries', 'In insulated tanks of very hot molten salt', 'In compressed air underground', 'In a large reservoir of hot water'],
+      choices: ['In giant utility banks of lithium-ion batteries', 'In insulated tanks of very hot molten salt', 'In compressed air underground', 'In a large reservoir of hot water'],
       correct: 1, why: 'In a CSP tower the working fluid, molten salt, IS the storage. Insulated tanks hold the hot salt (about 565°C, NREL); when power is needed it flows through a heat exchanger to make steam for the same turbine used in the daytime.',
       miss: ['Batteries store electricity. A CSP plant stores heat, which it later turns into steam.', null, 'Compressed-air storage exists, but CSP plants keep their energy as heat in salt.', 'Water would boil away at these temperatures unless kept under very high pressure; molten salt stays liquid.'] }
   ];
@@ -9796,9 +9796,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   window.StemLab.registerTool('renewablesLab', { color: 'emerald',
     name: 'Renewables Lab',
+    label: 'Renewables Lab',
     icon: '⚡',
+    color: 'green',
     category: 'physics-chemistry',
     description: 'Explore a 3D US energy transition sandbox with hourly regional dispatch, storage, and weather stress tests. Learn how each renewable energy source works — the physics and engineering. Solar PV, wind (Betz limit), hydro (head + flow), geothermal, CSP, wave/tidal, biomass, and storage. Live sliders driven by the real formulas. Cited to NREL, IEA, IRENA, DOE.',
+    desc: 'Explore a 3D US energy transition sandbox with hourly regional dispatch, storage, and weather stress tests. Learn how each renewable energy source works — the physics and engineering. Solar PV, wind (Betz limit), hydro (head + flow), geothermal, CSP, wave/tidal, biomass, and storage. Live sliders driven by the real formulas. Cited to NREL, IEA, IRENA, DOE.',
     tags: ['energy', 'physics', 'engineering', 'climate', 'renewables', 'solar', 'wind', 'hydro', 'geothermal', 'maine'],
 
     render: function(ctx) {

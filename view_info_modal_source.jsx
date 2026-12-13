@@ -1966,7 +1966,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
   };
 
   return (
-    <details open={forceOpen || undefined} className="group/area rounded-xl border border-slate-200 bg-slate-50/70 shadow-sm">
+    <details open={forceOpen || undefined} data-help-key="atlas_area_card" className="group/area rounded-xl border border-slate-200 bg-slate-50/70 shadow-sm">
       <summary className="min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden p-3 hover:bg-white/70 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-600">
         <span className="flex items-start gap-2.5">
           <span aria-hidden="true" className={'w-7 h-7 shrink-0 rounded-lg ' + visual.accent + ' text-white flex items-center justify-center text-xs font-black shadow-sm'}>
@@ -2007,6 +2007,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
               aria-expanded={showAllLinks}
               aria-controls={allLinksListId}
               data-atlas-area-links-toggle="true"
+              data-help-key="atlas_area_links_toggle"
               className="min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-sky-200 bg-white px-2.5 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
             >
               {showAllLinks
@@ -2039,6 +2040,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
                   <button
                     type="button"
                     data-atlas-guide={guideId}
+                    data-help-key="atlas_tool_guide_btn"
                     onClick={() => guides.open(guideId, hubId)}
                     className="min-h-11 inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1.5 border bg-white text-slate-700 border-indigo-200 hover:border-indigo-500 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
                   >
@@ -2064,6 +2066,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
                   aria-pressed={isSelected}
                   aria-label={fmtInfo(t('about.atlas_link_view_aria') || '{tool}: show its direct link', { tool: label })}
                   data-atlas-steam-tool={tool}
+                  data-help-key="atlas_steam_tool_link_btn"
                   className={'min-h-11 inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1.5 border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (isSelected ? 'bg-sky-700 text-white border-sky-700 shadow-sm' : 'bg-white text-slate-700 border-sky-200 hover:border-sky-500 hover:bg-sky-50')}
                 >
                   <AtlasHighlight text={label} query={query} />
@@ -2101,6 +2104,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                data-help-key="atlas_copy_direct_link"
                 onClick={() => handleCopyToolLink(selectedTool, activeUrl)}
                 aria-label={fmtInfo(t('about.atlas_link_copy_aria') || 'Copy the link for {tool}', { tool: labelOf(selectedTool) })}
                 className="min-h-11 inline-flex items-center justify-center rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white hover:bg-sky-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
@@ -2135,6 +2139,7 @@ function AtlasAreaCard({ cat, index, visual, forceOpen, query, t, hubId, guides 
                     <div className="flex flex-wrap gap-1.5 shrink-0">
                       <button
                         type="button"
+                        data-help-key="atlas_copy_direct_link"
                         onClick={() => handleCopyToolLink(tool, url)}
                         aria-label={fmtInfo(t('about.atlas_link_copy_aria') || 'Copy the link for {tool}', { tool: label })}
                         className="min-h-11 inline-flex items-center justify-center rounded-lg border border-sky-300 bg-white px-3 py-1.5 text-xs font-bold text-sky-900 hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -2182,6 +2187,7 @@ function AtlasHubCard({ hub, isOpen, onToggle, cardRef, isFiltered, query, onLau
       id={atlasHubId(hub.hub)}
       ref={cardRef}
       open={isOpen}
+      data-help-key="atlas_hub_card"
       onToggle={(event) => onToggle(hub.hub, event.currentTarget.open)}
       className={'scroll-mt-4 bg-white rounded-xl border ' + visual.border + ' shadow-sm group'}
     >
@@ -2206,6 +2212,7 @@ function AtlasHubCard({ hub, isOpen, onToggle, cardRef, isFiltered, query, onLau
             </div>
             <button
               type="button"
+              data-help-key="atlas_hub_launch_btn"
               onClick={() => onLaunch(visual.launchQuery)}
               aria-label={fmtInfo(t('about.atlas_launch_aria') || '{label} in the command palette', { label: visual.launchLabel })}
               className={'min-h-11 shrink-0 rounded-lg px-4 py-2 text-xs font-black text-white shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600 ' + visual.accent}

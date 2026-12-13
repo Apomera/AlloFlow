@@ -1442,7 +1442,7 @@
           'A closed 50×50 square',
           'A 50px line followed by a 90px perpendicular line',
           'One straight 200px line, then the turtle turns 90° at the end',
-          'Nothing, because repeat needs at least two blocks inside'
+          'Nothing draws, because repeat(4) needs at least two blocks inside'
         ],
         correct: 2,
         explanation: 'Only commands inside the braces repeat. Here forward(50) runs 4 times in a straight line (200px total), and right(90) executes just once after the loop finishes.',
@@ -1514,7 +1514,7 @@
           'Draws a regular 6-sided hexagon',
           'Draws an equilateral triangle twice, retracing the same 3 sides',
           'Draws a 6-pointed star because 6 × 120° = 720°',
-          'Stops automatically after 3 sides once the shape closes'
+          'Stops executing automatically after 3 sides as soon as the shape closes'
         ],
         correct: 1,
         explanation: 'A regular hexagon requires exterior turns of 360° / 6 = 60°. Turning 120° closes an equilateral triangle after 3 iterations (3 × 120° = 360°), so iterations 4–6 retrace the exact same triangle.',
@@ -1557,7 +1557,7 @@
         choices: [
           'The robot skips ifWall and turns left instead',
           'The blocked moveForward pushes the robot backward one cell',
-          'Nothing goes wrong—it behaves identically to checking ifWall first',
+          'Nothing goes wrong—the robot behaves identically to checking ifWall before moving',
           'It bumps walls first AND moves 2 cells per clear loop pass, risking overshoot'
         ],
         correct: 3,
@@ -2430,7 +2430,7 @@
         prompt: 'Why does this square stay open on one side?',
         choices: [
           'Off-by-one loop count: repeat(3) only draws 3 sides (270° total) — change it to repeat(4)',
-          'right(90) is too small — change it to right(120) so 3 sides close',
+          'Turn angle bug: right(90) is too small for 3 sides (270° total) — change right(90) to right(120)',
           'forward(80) needs to be forward(100) to reach the start corner',
           'A repeat loop cannot draw closed shapes without home() at the end'
         ],
@@ -2455,7 +2455,7 @@
         choices: [
           'The loop needs repeat(6) to draw a triangle',
           'The turtle turns the exterior angle (180° − 60° = 120°), not the interior 60° angle',
-          'The turtle must use left(60) instead of right(60) to close a triangle',
+          'The turn direction is reversed — the turtle must use left(60) instead of right(60) to close',
           'forward(100) must come AFTER right(60) or corners stay open'
         ],
         correct: 1,
@@ -2486,7 +2486,7 @@
           'changeVar("size", 20) cannot run inside a repeat loop',
           'The variable is named "size", but forward($step) reads an uninitialized $step that evaluates to 0',
           'right(90) cancels out forward() when a variable is used',
-          'setVar("size", 30) must be placed INSIDE the repeat loop'
+          'setVar("size", 30) sits outside the loop, so $size goes out of scope unless placed INSIDE repeat(3)'
         ],
         correct: 1,
         fixSummary: 'Use $size in forward($size) so it reads the initialized and incremented variable.',
@@ -2523,7 +2523,7 @@
         prompt: 'Only the left bar appears on the canvas even though the turtle moves down the right side. What is missing?',
         choices: [
           'penUp() stays active until penDown() is called — insert penDown() before the final forward(60)',
-          'The second right(90) should be left(90) so the pen drops automatically',
+          'The second right(90) turns the wrong way — replace it with left(90) so the pen drops automatically',
           'forward(40) moved off the canvas edge',
           'You need setColor() after penUp() to re-enable ink'
         ],
@@ -2551,8 +2551,8 @@
         ],
         prompt: 'Instead of a hexagon, the turtle shoots straight up 360px and turns once at the very end. Why?',
         choices: [
-          '60° is the wrong angle for a hexagon',
-          'repeat(6) can only execute 1 block inside its body',
+          '60° is the wrong turn angle for a 6-sided hexagon — change right(60) to right(120) to match interior corners',
+          'repeat(6) can only execute a single block inside its body, so turns must be written after the closing brace',
           'right(60) sits OUTSIDE the repeat(6) block — nest right(60) inside repeat(6) so it turns after each side',
           'forward(60) must be replaced by circle(60)'
         ],
@@ -2593,9 +2593,9 @@
         prompt: 'All 4 sides are 70px and all turns are 90°, yet the turtle zigzags upward into a staircase. What went wrong?',
         choices: [
           'The 2nd turn is left(90) instead of right(90), canceling the previous clockwise turn instead of summing to 360°',
-          'Squares require alternating right(90) and left(90) turns',
+          'The 3rd turn should also be left(90), because closed squares require alternating right(90) and left(90) corner turns',
           '70px is too short to form a closed square',
-          'You cannot draw a square without a repeat block'
+          'Sequential forward(70) and turn blocks cannot close a 4-sided square unless they are wrapped inside a repeat(4) block'
         ],
         correct: 0,
         fixSummary: 'Replace left(90) with right(90) so every corner turns consistently clockwise (+90° × 4 = 360°).',

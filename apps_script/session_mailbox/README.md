@@ -273,28 +273,39 @@ and retry guidance protect the teacher's Apps Script execution capacity.
 ## Capacity notes
 
 Designed for classroom-scale testing. Each connected device makes two kinds of
-request: a **message poll** (new pushes, hand-raises, signaling) and a
-**session-document poll** (roster, groups, quiz and poll state). The message
-poll runs about every 2.5 seconds, stretching when the session is idle and
-parking while the tab is hidden.
+request: a **message poll** (`recv`, carrying new pushes, hand-raises, and
+signaling) and a **session-document poll** (`dget`, carrying roster, groups,
+quiz, and poll state). For polling-only students and teachers, the message poll
+runs about every 2.5 seconds active, stretching to 4 seconds after 2 minutes
+idle, 30 seconds (students) / 15 seconds (teacher) after 10 minutes idle, and
+parking at 60 seconds (students) / 15 seconds (teacher) while the tab is
+hidden.
 
-**WebRTC buys latency, not quota.** The session-document poll normally rides
-along on the message poll's response and skips its own request, but only while
-the message poll is arriving faster than every 4 seconds. Once a device
-upgrades to WebRTC its message poll backs off to roughly 8 seconds, which is
-slower than that window, so the document poll resumes making its own request
-(about every 1.8 seconds in an actively changing class). Plan for an upgraded
-device to cost at least as many Apps Script requests as a device that stayed on
-polling — the upgrade is what makes pushes instant, not what protects the
-teacher's execution capacity.
+**WebRTC buys both latency and read quota.** The session-document watch list
+(`ps`) rides along on every `recv` poll so the standalone `dget` pump stays
+idle whenever `recv` fed docs within the piggyback window (4 seconds while
+polling-only). As soon as a student's WebRTC data channel opens (`dc.onopen`),
+the client immediately marks the session bridge `rtcOpen = true`, widens the
+piggyback feed window to `1.4 × 20s` (28 seconds), and backs off the student's
+`recv` safety-net poll to roughly 20 seconds (~3 reads/min). Because `recv`
+arrives inside that 28-second window, upgraded students do **not** fall back to
+1.8-second standalone `dget` polling: steady-state document updates ride on the
+20-second `recv` safety net, while active teacher writes arrive immediately over
+WebRTC as `sdocv` nudges (and contiguous resource-pointer advances apply locally
+without an extra `dget` read). If the data channel closes or fails, the student
+immediately clears `rtcOpen` and wakes fast 2.5-second mailbox polling so no
+device stays stranded on the 20-second cadence.
 
 Server-side ceilings, per rolling minute: **120 reads and 120 writes per
 participant**, and **1,800 reads per session** across all devices and both poll
-types. A class of 30 typically lands somewhere between 700 and 1,200 reads per
-minute depending on how many devices upgraded, so roughly 40-70% of the
-per-session ceiling. Past about 45 devices in one session, expect students to
-start meeting rate-limit backoff (AlloFlow retries with the server's own
-`retryAfterMs`, so the class degrades to slower updates rather than failing).
+types. A class of 30 students mostly upgraded to WebRTC typically lands around
+**120–300 steady-state reads per minute** (plus short jittered bursts when
+nudged on interactive poll/quiz writes), well within the 1,800/min session
+ceiling. A class of 30 kept entirely on mailbox polling uses roughly **740
+reads per minute** (~41% of the per-session ceiling), with rate-limit backoff
+starting past ~70 polling-only devices or earlier during simultaneous
+interactive bursts (AlloFlow retries with the server's own `retryAfterMs`, so
+the class degrades to slower updates rather than failing).
 
 Google also limits **simultaneous** Apps Script executions per user, and quotas
 can change; request rate is not the same as concurrency, and neither figure

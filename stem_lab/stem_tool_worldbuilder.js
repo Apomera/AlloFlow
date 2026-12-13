@@ -3443,7 +3443,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
         });
       };
       var activeProfileId = String(
-        (ctx && (ctx.activeProfileId || ctx.profileId || (ctx.activeProfile && ctx.activeProfile.id))) ||
+        (ctx && ctx.activeProfileId) ||
         (typeof window !== 'undefined' && window.__alloActiveProfileId) ||
         'default'
       );

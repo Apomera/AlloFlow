@@ -1,4 +1,4 @@
-// Portland family copies use the same offline practice player as the Maze maker.
+// Family copies use the same offline practice player as the Maze maker.
 (() => {
   const bridge = window.AlloPacketStationBilingual;
   const maze = window.AlloPacketMaze;

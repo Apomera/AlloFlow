@@ -43,7 +43,7 @@
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this), function (win, hasModuleExports) {
   'use strict';
 
-  var LEAF_ROLES = ['H1','H2','H3','H4','H5','H6','Title','P','Figure','Formula','Caption','BlockQuote','Lbl','LBody','TH','TD','Span','Link','Note','FENote','Code','Sub','Em','Strong'];
+  var LEAF_ROLES = ['H1','H2','H3','H4','H5','H6','Title','P','Figure','Formula','Caption','BlockQuote','Lbl','LBody','TH','TD','Span','Link','Note','FENote','Code','Sub','Em','Strong','Form'];
   var CONTAINER_ROLES = ['Document','DocumentFragment','Part','Article','Sect','Section','Aside','Div','NonStruct','Private','Artifact','Table','TR','TBody','THead','TFoot','L','LI'];
 
   // ── Walk the StructTreeRoot once, collecting per-element facts ──
@@ -150,8 +150,9 @@
         if (!(obj instanceof PDFDict)) return false;
         var S = obj.get(nm('S'));
         if (!S) {
-          var _t0 = String(obj.get(nm('Type')) || '');
-          if (_t0 === '/MCR' || _t0 === '/OBJR') return true;
+          var _t0 = String(resolve(obj.get(nm('Type'))) || '');
+          if (_t0 === '/MCR') return obj.get(nm('MCID')) != null;
+          if (_t0 === '/OBJR') return obj.get(nm('Obj')) != null;
           var k0 = obj.get(nm('K'));
           if (k0 != null) return walk(k0, depth + 1, parentRole);
           return false;
@@ -174,11 +175,15 @@
             var it = items[x];
             if (it instanceof PDFNumber) hasContent = true; // integer MCID = marked content on the page (audit #22: was a constructor-NAME duck-type that mis-classed under the minified bundle → false-FAIL orphan)
             else if (it instanceof PDFDict) {
-              var t = it.get(nm('Type'));
+              var t = resolve(it.get(nm('Type')));
               var ts = t ? String(t) : '';
-              if (ts === '/MCR' || ts === '/OBJR') { hasContent = true; if (ts === '/MCR' && !pgRef) pgRef = it.get(nm('Pg')); }
-              else if (it.get(nm('S'))) hasChild = true;
-              else hasContent = true;
+              if (ts === '/MCR') {
+                if (it.get(nm('MCID')) != null) { hasContent = true; if (!pgRef) pgRef = it.get(nm('Pg')); }
+              } else if (ts === '/OBJR') {
+                if (it.get(nm('Obj')) != null) hasContent = true;
+              } else if (it.get(nm('S'))) {
+                hasChild = true;
+              }
             }
           }
         }
@@ -428,7 +433,7 @@
     var MAX_FONT_WALK_VISITS = 5000;
     function _fontEmbedded(font) {
       if (!font || !font.get) return false;
-      var sub = String(font.get(nm('Subtype')) || '');
+      var sub = String(resolve(font.get(nm('Subtype'))) || '');
       if (sub === '/Type3') return true; // glyphs are CharProcs content streams — embedded by definition
       var fd = resolve(font.get(nm('FontDescriptor')));
       if (!fd && sub === '/Type0') {
@@ -436,8 +441,28 @@
         var cid = (desc instanceof PDFLib.PDFArray && desc.size() > 0) ? resolve(desc.get(0)) : null;
         if (cid && cid.get) fd = resolve(cid.get(nm('FontDescriptor')));
       }
-      if (fd && fd.get) return !!(fd.get(nm('FontFile')) || fd.get(nm('FontFile2')) || fd.get(nm('FontFile3')));
+      if (fd && fd.get) return !!(resolve(fd.get(nm('FontFile'))) || resolve(fd.get(nm('FontFile2'))) || resolve(fd.get(nm('FontFile3'))));
       return false;
+    }
+    function _walkAppearanceEntry(apEntry, depth) {
+      if (!apEntry || depth > 4 || ++_fontWalkVisits > MAX_FONT_WALK_VISITS) return;
+      var resolved = resolve(apEntry);
+      if (!resolved) return;
+      var dict = resolved.dict ? resolved.dict : (resolved.get ? resolved : null);
+      if (dict && dict.get && String(resolve(dict.get(nm('Subtype'))) || '') === '/Form') {
+        _walkFonts(resolve(dict.get(nm('Resources'))), depth + 1);
+      } else if (resolved.entries) {
+        try {
+          for (var apSub of resolved.entries()) {
+            if (_fontWalkVisits > MAX_FONT_WALK_VISITS) break;
+            var subObj = resolve(apSub[1]);
+            var subDict = subObj && subObj.dict ? subObj.dict : (subObj && subObj.get ? subObj : null);
+            if (subDict && subDict.get && String(resolve(subDict.get(nm('Subtype'))) || '') === '/Form') {
+              _walkFonts(resolve(subDict.get(nm('Resources'))), depth + 1);
+            }
+          }
+        } catch (_) {}
+      }
     }
     function _walkFonts(resources, depth) {
       if (!resources || !resources.get || depth > 4 || ++_fontWalkVisits > MAX_FONT_WALK_VISITS) return;
@@ -458,7 +483,7 @@
           if (_fontWalkVisits > MAX_FONT_WALK_VISITS) break;
           var xo = resolve(xp[1]);
           var xdict = xo && xo.dict ? xo.dict : (xo && xo.get ? xo : null);
-          if (xdict && xdict.get && String(xdict.get(nm('Subtype')) || '') === '/Form') {
+          if (xdict && xdict.get && String(resolve(xdict.get(nm('Subtype'))) || '') === '/Form') {
             _walkFonts(resolve(xdict.get(nm('Resources'))), depth + 1);
           }
         } } catch (_) {}
@@ -466,7 +491,21 @@
     }
     try {
       for (var p = 0; p < pages.length; p++) {
-        _walkFonts(resolve(pages[p].node.get(nm('Resources'))), 0);
+        var pageRes = (typeof pages[p].node.Resources === 'function' ? pages[p].node.Resources() : null) || resolve(pages[p].node.get(nm('Resources')));
+        _walkFonts(pageRes, 0);
+        var pAnnots = resolve(pages[p].node.get(nm('Annots')));
+        if (pAnnots && typeof pAnnots.size === 'function') {
+          var pAnnotsLen = Math.min(pAnnots.size(), 2000);
+          for (var pa = 0; pa < pAnnotsLen; pa++) {
+            var pAnnot = resolve(pAnnots.get(pa));
+            var apDict = pAnnot && pAnnot.get ? resolve(pAnnot.get(nm('AP'))) : null;
+            if (apDict && apDict.get) {
+              _walkAppearanceEntry(apDict.get(nm('N')), 0);
+              _walkAppearanceEntry(apDict.get(nm('R')), 0);
+              _walkAppearanceEntry(apDict.get(nm('D')), 0);
+            }
+          }
+        }
       }
     } catch (_) { /* best-effort */ }
 
@@ -479,13 +518,16 @@
     var internalLinksTotal = 0, internalLinksWithSd = 0;
     var widgetAnnotsTotal = 0, widgetAnnotsWithTu = 0, widgetAnnotsWithContents = 0, widgetAnnotsWithStructParent = 0;
     var pagesWithAnnots = 0, pagesWithAnnotsTabsS = 0;
-    var _hasValidSd = function (actionObj) {
-      if (!actionObj || !actionObj.get) return false;
-      if (String(resolve(actionObj.get(nm('S'))) || '') !== '/GoTo') return false;
-      var sd = resolve(actionObj.get(nm('SD')));
+    var _isValidSdArray = function (sdObj) {
+      var sd = resolve(sdObj);
       if (!(sd instanceof PDFLib.PDFArray) || sd.size() < 2) return false;
       var target = resolve(sd.get(0));
       return !!(target && target.get && (String(resolve(target.get(nm('Type'))) || '') === '/StructElem' || target.get(nm('S')) != null));
+    };
+    var _hasValidSd = function (actionObj) {
+      if (!actionObj || !actionObj.get) return false;
+      if (String(resolve(actionObj.get(nm('S'))) || '') !== '/GoTo') return false;
+      return _isValidSdArray(actionObj.get(nm('SD')));
     };
     try {
       for (var lp = 0; lp < pages.length; lp++) {
@@ -503,11 +545,12 @@
             if (decodeCatalogStr(annot.get(nm('Contents'))).trim().length > 0) linkAnnotsWithContents++;
             if (annot.get(nm('StructParent')) != null) linkAnnotsWithStructParent++;
             var linkDest = annot.get(nm('Dest'));
+            var linkDirectSd = annot.get(nm('SD'));
             var linkAct = resolve(annot.get(nm('A')));
             var isGoToAct = !!(linkAct && linkAct.get && String(resolve(linkAct.get(nm('S'))) || '') === '/GoTo');
-            if (linkDest != null || isGoToAct) {
+            if (linkDest != null || linkDirectSd != null || isGoToAct) {
               internalLinksTotal++;
-              if (linkDest == null && _hasValidSd(linkAct)) internalLinksWithSd++;
+              if (_hasValidSd(linkAct) || _isValidSdArray(linkDirectSd)) internalLinksWithSd++;
             }
           } else if (annotSub === '/Widget') {
             widgetAnnotsTotal++;
@@ -567,11 +610,12 @@
           while (cur && cur.get && ++_outlineWalkCount <= 5000) {
             if (_seenOutlines) { if (_seenOutlines.has(cur)) break; _seenOutlines.add(cur); }
             var oDest = cur.get(nm('Dest'));
+            var oDirectSd = cur.get(nm('SD'));
             var oAct = resolve(cur.get(nm('A')));
             var oIsGoTo = !!(oAct && oAct.get && String(resolve(oAct.get(nm('S'))) || '') === '/GoTo');
-            if (oDest != null || oIsGoTo) {
+            if (oDest != null || oDirectSd != null || oIsGoTo) {
               outlineItemsTotal++;
-              if (oDest == null && _hasValidSd(oAct)) outlineItemsWithSd++;
+              if (_hasValidSd(oAct) || _isValidSdArray(oDirectSd)) outlineItemsWithSd++;
             }
             var firstChild = cur.get(nm('First'));
             if (firstChild) _walkOutline(firstChild, depth + 1);
@@ -586,6 +630,19 @@
     // XMP metadata text — for the declaration-consistency rule + §7.1 t8/t10 checks.
     // Supports uncompressed XMP as well as bounded FlateDecode XMP (via pdf-lib's
     // built-in FlateStream so browser UMD and Node CLI stay 100% identical).
+    var _decodeXmpBytes = function (bytes) {
+      if (!bytes || !bytes.byteLength) return '';
+      var u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+      if (u8.byteLength >= 2) {
+        if (u8[0] === 0xFF && u8[1] === 0xFE) {
+          try { return new TextDecoder('utf-16le').decode(u8); } catch (_) {}
+        }
+        if (u8[0] === 0xFE && u8[1] === 0xFF) {
+          try { return new TextDecoder('utf-16be').decode(u8); } catch (_) {}
+        }
+      }
+      return new TextDecoder('utf-8').decode(u8);
+    };
     var xmpText = '', xmpUnreadable = false, xmpCompressed = false, hasMetadataStream = false;
     try {
       var metaStream = resolve(catalog.get(nm('Metadata')));
@@ -603,7 +660,7 @@
                 ? decodedStream.getBytes(MAX_XMP_BYTES + 1)
                 : decodedStream.decode();
               if (inflated && inflated.byteLength > 0 && inflated.byteLength <= MAX_XMP_BYTES) {
-                var candidateXmp = new TextDecoder('utf-8').decode(inflated);
+                var candidateXmp = _decodeXmpBytes(inflated);
                 if (/<(?:x:xmpmeta|rdf:RDF|dc:|pdfuaid:|\?xpacket)/i.test(candidateXmp)) {
                   xmpText = candidateXmp;
                   xmpCompressed = true;
@@ -622,13 +679,13 @@
         } else if (metaBytes && metaBytes.byteLength > MAX_XMP_BYTES) {
           xmpUnreadable = true;
         } else if (metaBytes) {
-          xmpText = new TextDecoder('utf-8').decode(metaBytes);
+          xmpText = _decodeXmpBytes(metaBytes);
         }
       }
     } catch (_) { xmpUnreadable = true; }
-    var uaPartMatch = xmpText.match(/<pdfuaid:part>\s*([12])\s*<\/pdfuaid:part>|\bpdfuaid:part\s*=\s*["']([12])["']/i);
+    var uaPartMatch = xmpText.match(/<pdfuaid:part\b[^>]*>\s*([12])\s*<\/pdfuaid:part>|\bpdfuaid:part\s*=\s*["']([12])["']/i);
     var pdfuaPart = uaPartMatch ? Number(uaPartMatch[1] || uaPartMatch[2]) : null;
-    var uaRevMatch = xmpText.match(/<pdfuaid:rev>\s*([^<\s]+)\s*<\/pdfuaid:rev>|\bpdfuaid:rev\s*=\s*["']([^"']+)["']/i);
+    var uaRevMatch = xmpText.match(/<pdfuaid:rev\b[^>]*>\s*([^<\s]+)\s*<\/pdfuaid:rev>|\bpdfuaid:rev\s*=\s*["']([^"']+)["']/i);
     var pdfuaRev = uaRevMatch ? String(uaRevMatch[1] || uaRevMatch[2]) : null;
     var uaDeclaredInXmp = pdfuaPart === 1 || pdfuaPart === 2;
     var xmpDcTitleMatch = xmpText.match(/<dc:title\b[^>]*>([\s\S]*?)<\/dc:title>/i);
@@ -665,7 +722,8 @@
       if (el.role === 'TH' || el.role === 'TD') want = ['TR'];
       else if (el.role === 'TR') want = ['Table', 'THead', 'TBody', 'TFoot'];
       else if (el.role === 'LI') want = ['L'];
-      else if (el.role === 'Lbl' || el.role === 'LBody') want = ['LI'];
+      else if (el.role === 'LBody') want = ['LI'];
+      else if (el.role === 'Lbl') want = ['LI', 'Note', 'FENote', 'Caption', 'BibEntry', 'TOCI', 'P', 'Div', 'Sect'];
       if (!want) continue;
       containment.checked++;
       if (want.indexOf(el.parentRole) === -1 && containment.bad.length < 8) containment.bad.push(el.role + ' in ' + (el.parentRole || '(root)'));
@@ -684,7 +742,9 @@
 
     pass('StructTreeRoot present', !!stRoot);
     pass('StructTreeRoot has /ParentTree', hasParentTree, hasParentTree ? 'present' : '(missing)');
-    pass('MarkInfo /Marked true', String(markedRaw) === 'true');
+    pass('MarkInfo /Marked true',
+      String(markedRaw) === 'true' || (pdfuaPart === 2 && pdfVersion === '2.0' && markedRaw == null),
+      String(markedRaw) === 'true' ? '' : (pdfuaPart === 2 && pdfVersion === '2.0' && markedRaw == null ? 'not required in PDF/UA-2 (PDF 2.0)' : String(markedRaw || '(missing)')));
     if (String(suspectsRaw) === 'true') {
       pass('MarkInfo /Suspects is not true', false, '/MarkInfo /Suspects=true flags an untrusted structure tree');
     }
@@ -701,12 +761,14 @@
     pass('Every TH has /Scope', thElems.length === 0 || thElems.every(function (e) { return e.hasScope; }), thElems.length + ' TH cells');
     var _cellNoText = cellElems.filter(function (e) { return !e.hasActualText && !e.hasContent && !e.hasDescContent && !isEmptyCell(e); });
     pass('Every TH/TD has /ActualText', _cellNoText.length === 0, _cellNoText.length + '/' + cellElems.length + ' cells with neither linked content nor /ActualText');
-    pass('Every Figure has /Alt', figures.length === 0 || figures.every(function (e) { return e.hasAlt; }), figures.length + ' figures');
+    pass('Every Figure has /Alt', figures.length === 0 || figures.every(function (e) { return e.hasAlt || e.hasActualText; }), figures.length + ' figures');
     if (formulas.length > 0) {
       pass('Every Formula has /Alt or /ActualText', formulas.every(function (e) { return e.hasAlt || e.hasActualText; }), formulas.length + ' formulas');
     }
     pass('Document is NOT encrypted (AT requires read access)', !isEncrypted);
-    pass('Document title set in metadata (/Info /Title)', !!docTitle, docTitle ? String(docTitle).slice(0, 80) : '');
+    pass('Document title set in metadata (/Info /Title)',
+      !!docTitle || (pdfuaPart === 2 && !!xmpDcTitleText),
+      docTitle ? String(docTitle).slice(0, 80) : (pdfuaPart === 2 && xmpDcTitleText ? 'PDF/UA-2 XMP dc:title: ' + xmpDcTitleText.slice(0, 60) : ''));
     pass('ViewerPreferences /DisplayDocTitle = true', String(displayDocTitle) === 'true', displayDocTitle ? String(displayDocTitle) : '(missing)');
     pass('All page fonts embedded', fontsTotal === 0 || fontsEmbedded === fontsTotal, fontsEmbedded + '/' + fontsTotal + ' fonts embedded');
     // Bookmarks come from headings, so a page with none (a letter) has none to list. (2026-12-10: since the AI-written title
@@ -751,6 +813,9 @@
         pass('PDF/UA-2 requires PDF 2.0 (/Version 2.0)',
           pdfVersion === '2.0',
           pdfVersion ? 'PDF ' + pdfVersion : '(unknown version)');
+        pass('PDF/UA-2 revision is 2024 (pdfuaid:rev)',
+          pdfuaRev === '2024',
+          pdfuaRev ? 'pdfuaid:rev=' + pdfuaRev : '(missing pdfuaid:rev)');
         pass('PDF/UA-2 standard structure namespace (ISO 14289-2 8.2.5.2)',
           hasPdf2SsnNamespace && rootDocumentHasPdf2Namespace,
           hasPdf2SsnNamespace

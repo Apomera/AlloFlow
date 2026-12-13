@@ -40,7 +40,7 @@
       "timestamp": "2026-12-07T03:48:00.000Z",
       "meta": "Kindergarten • Geography guide • 4 auto-checking goals",
       "data": {
-        "body": "**Goal:** Tell flat maps apart from round globes, spot blue water and green/brown land, read map symbols with a map key, and draw your very own bird’s-eye map of a familiar room or playground!\n\n1. Read or listen to **Maps, Globes & Where We Live: Exploring Our World!**\n2. Study the **Maps & Globes Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore the **Lesson Diagrams** (*Flat Map vs. Round Globe & Neighborhood Map Key* and *Bird’s-Eye Classroom Map & Near vs. Far*).\n4. Keep the **Kindergarten Map Explorer Chart** handy when reading maps.\n5. Play **Sort It: Earth Models, Land & Water, or Reading & Making Maps?**\n6. Try **Check Your Map Explorer Skills!**\n7. Practice giving directions with **Map Talk Sentence Starters** and **Memory Aids**.\n8. Create your own map in **Design Challenge: Draw a Bird’s-Eye Map of My Favorite Place!**\n\nYou may draw with crayons, place toy blocks on paper to build a 3D map, point to symbols, or record your voice.",
+        "body": "Goal: Tell flat maps apart from round globes, spot blue water and green or brown land, read map symbols with a map key, and draw your very own bird’s-eye map of a familiar room or playground!\n\n1. Read or listen to **Maps, Globes & Where We Live: Exploring Our World!**\n2. Study **Maps & Globes Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore **Flat Map vs. Round Globe & Neighborhood Map with Key** and **Bird’s-Eye Classroom Map & Using Position Words**.\n4. Keep **Kindergarten Map Explorer Chart** handy when reading maps.\n5. Play **Sort It: Models of Earth, Land & Water, or Map Tools & Places?**\n6. Try **Check Your Map Explorer Skills!**\n7. Practice giving directions with **Map Talk Sentence Starters**, **Remember Flat Map vs. Round Globe, Blue Water & Map Keys!**, and **Curious Kindergarten Questions About Maps & Globes!**\n8. Create your own map in **Design Challenge: Draw a Bird’s-Eye Map of My Favorite Place!**\n\nYou may draw with crayons, place toy blocks on paper to build a 3D map, point to symbols, or record your voice.",
         "objectives": [
           {
             "id": "mgp-goal-crossword",
@@ -83,7 +83,7 @@
       "title": "Maps, Globes & Where We Live: Exploring Our World!",
       "timestamp": "2026-12-07T03:48:01.000Z",
       "meta": "Kindergarten • Read-aloud friendly geography reading",
-      "data": "## Maps, Globes & Where We Live: Exploring Our World!\n\nImagine you are a little bird flying high above your school and neighborhood! Looking straight down from the sky lets you see where buildings, parks, roads, and rivers are—just like a **map**!\n\n### 1. Flat Map vs. Round Globe\n\nBoth **maps** and **globes** are models that show Earth’s places:\n- A **map** is a **flat** drawing of a place seen from above (like your bedroom, classroom, neighborhood, or the whole world!). You can fold a map and carry it in your backpack!\n- A **globe** is a **round 3D ball (sphere)** model of the whole planet Earth! It shows Earth’s true round shape and lets you spin it to see all the **land** (usually shown in green or brown) and **water** (usually shown in blue)!\n\n### 2. Map Symbols and the Map Key\n\nMaps are too small to draw every single real tree or schoolhouse in full detail. Instead, mapmakers draw simple little pictures called **map symbols** (like a tiny green tree for a park, a little house for homes, or a blue wavy line for a river!).\n\nHow do we know what each symbol means? Check the **map key** (legend)—a neat box on the side of the map that matches every picture symbol to what it stands for!\n\n### 3. Finding Places with Position Words\n\nPosition words help us give clear directions on a map of our classroom or **neighborhood**:\n- **Near** (close by!) vs. **Far** (a long way away!),\n- **Next to / Beside**, **Between**, **In front of / Behind**, and **Left / Right**!\n\nUsing maps, globes, and map keys helps us explore our classroom, our neighborhood, and our whole blue-and-green planet!"
+      "data": "## Maps, Globes & Where We Live: Exploring Our World!\n\nImagine you are a little bird flying high above your school and neighborhood! Looking straight down from the sky lets you see where buildings, parks, roads, and rivers are—just like a **map**!\n\n### 1. Flat Map vs. Round Globe\n\nBoth **maps** and **globes** are models that show Earth’s places:\n- A **map** is a **flat** drawing of a place seen from above (like your bedroom, classroom, neighborhood, or the whole world!). You can fold a map and carry it in your backpack!\n- A **globe** is a **round 3D ball (sphere)** model of the whole planet Earth! It shows Earth’s true round shape and lets you spin it to see all the **land** (usually shown in green or brown) and **water** (usually shown in blue)!\n\n### 2. Map Symbols and the Map Key\n\nMaps are too small to draw every single real tree or schoolhouse in full detail. Instead, mapmakers draw simple little pictures called **map symbols** (like a tiny green tree for a park, a little house for homes, or a blue wavy line for a river!).\n\nHow do we know what each symbol means? Check the **map key** (legend)—a neat box on the side of the map that matches every picture symbol to what it stands for!\n\n### 3. Finding Places with Position Words\n\nPosition words help us give clear directions on a map of our classroom or **neighborhood**:\n- **Near and far** tell if a spot is close by or a long way away.\n- **Next to**, **between**, **in front of**, **behind**, **left**, and **right** tell where each spot sits!\n\n### 4. Try Looking Like a Bird!\n\nStand up and look straight down at a desk or a reading rug. From above, a table looks like a flat rectangle and a round rug looks like a bright circle! On a classroom map, you might see the bookshelf **next to** the rug and the hallway door **far** across the room. Using maps, globes, and map keys helps us explore our room, our neighborhood, and our whole blue-and-green planet!"
     },
     {
       "id": "mgp-glossary",
@@ -614,29 +614,29 @@
       "type": "quiz",
       "title": "Check Your Map Explorer Skills!",
       "timestamp": "2026-12-07T03:48:07.000Z",
-      "meta": "6 MCQ + 2 map talk prompts • NCSS C3 D2.Geo.1–3.K-2",
+      "meta": "6 MCQ + 2 oral/short answer • NCSS C3 D2.Geo.1–3.K-2",
       "data": {
         "questions": [
           {
             "type": "mcq",
             "question": "How is a GLOBE different from a paper MAP?",
             "options": [
-              "A globe is round like a 3D ball (just like Earth), while a map is flat",
-              "A globe only shows inside bedrooms and never shows oceans",
-              "A map is always shaped like a giant round ball",
-              "Globes never show any blue water"
+              "A globe only shows inside rooms and never shows blue oceans",
+              "A globe is round like Earth, while a paper map is flat",
+              "A paper map is always shaped like a giant spinning ball",
+              "A globe never shows dry green land or blue ocean water"
             ],
-            "correctAnswer": "A globe is round like a 3D ball (just like Earth), while a map is flat",
+            "correctAnswer": "A globe is round like Earth, while a paper map is flat",
             "conceptLabel": "comparing flat maps vs round globes"
           },
           {
             "type": "mcq",
             "question": "On most maps and globes, what does the color BLUE show?",
             "options": [
-              "Water such as oceans, lakes, and rivers",
-              "Tall dry mountains and deserts",
-              "School desks and chairs",
-              "Sidewalks and brick walls"
+              "Tall rocky mountains and warm sandy deserts",
+              "Classroom wooden desks and reading chairs",
+              "Paved city sidewalks and brick school walls",
+              "Water such as oceans, lakes, and rivers"
             ],
             "correctAnswer": "Water such as oceans, lakes, and rivers",
             "conceptLabel": "identifying water vs land on maps and globes"
@@ -646,9 +646,9 @@
             "question": "You spot a tiny green pine-tree picture on a neighborhood map and want to know what it stands for. Where should you look?",
             "options": [
               "In the Map Key box on the side of the map",
-              "Under your chair",
-              "On the back of a crayon box",
-              "Inside a lunchbox"
+              "On the back of a plastic classroom ruler",
+              "Inside the empty blank corner of the page",
+              "Under the wooden stand beneath a globe"
             ],
             "correctAnswer": "In the Map Key box on the side of the map",
             "conceptLabel": "using a map key to read symbols"
@@ -657,37 +657,49 @@
             "type": "mcq",
             "question": "When a map shows a classroom from a \"bird’s-eye view,\" which direction are you looking?",
             "options": [
-              "Straight DOWN from high above, like a bird flying overhead",
-              "Up from underneath the floor",
-              "With your eyes closed",
-              "Sideways through a keyhole"
+              "Straight up from underneath the wooden floor",
+              "Sideways while peeking through a tiny doorway",
+              "Straight down from high above, like a bird",
+              "Backward while standing outside on the grass"
             ],
-            "correctAnswer": "Straight DOWN from high above, like a bird flying overhead",
+            "correctAnswer": "Straight down from high above, like a bird",
             "conceptLabel": "understanding birds-eye map perspective"
           },
           {
             "type": "mcq",
-            "question": "On a classroom map, the reading rug sits right beside the bookshelf, while the door is all the way across the room. Which word describes the bookshelf compared to the rug?",
+            "question": "On a classroom map, the reading rug sits right beside the bookshelf, while the door is all the way across the room. Which phrase describes the bookshelf compared to the rug?",
             "options": [
-              "NEAR (or NEXT TO) the reading rug",
-              "FAR away in another country",
-              "Up in the clouds",
-              "Under the ocean"
+              "Far away in a different town",
+              "High above the roof in clouds",
+              "Near and next to the reading rug",
+              "Deep below the classroom floor"
             ],
-            "correctAnswer": "NEAR (or NEXT TO) the reading rug",
+            "correctAnswer": "Near and next to the reading rug",
             "conceptLabel": "using positional words near far next to"
           },
           {
             "type": "mcq",
             "question": "Why do mapmakers use simple SYMBOLS (like a tiny house or tree) instead of drawing giant detailed photos?",
             "options": [
-              "Small symbols are quick to spot and fit neatly so the whole place fits on one map",
-              "Because real trees are invisible",
-              "Because paper maps cannot hold more than one color",
-              "So nobody can figure out where the park is"
+              "Small symbols fit neatly so the whole place fits on one map",
+              "Real trees and neighborhood houses are completely invisible",
+              "Paper maps can only hold one single color on every page",
+              "Mapmakers want to hide where parks and schools are located"
             ],
-            "correctAnswer": "Small symbols are quick to spot and fit neatly so the whole place fits on one map",
+            "correctAnswer": "Small symbols fit neatly so the whole place fits on one map",
             "conceptLabel": "purpose of map symbols"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Would you pack a FLAT MAP or a ROUND GLOBE in your backpack for a walk to a nearby park? Tell why.",
+            "expectedAnswer": "A flat map, because it folds up neatly to fit in a backpack and shows neighborhood streets and parks up close, while a globe is a round 3D ball showing the whole Earth.",
+            "conceptLabel": "comparing flat maps vs round globes"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Use TWO position words (like near, far, next to, or between) to tell where one object in your room sits.",
+            "expectedAnswer": "Accept any accurate description using at least two positional words (for example, 'The bookshelf is next to the reading rug and far from the door').",
+            "conceptLabel": "using positional words near far next to"
           }
         ],
         "reflections": [

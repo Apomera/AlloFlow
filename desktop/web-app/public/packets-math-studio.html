@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Math Intervention Studio</title>
+<meta name="description" content="Explicit step-by-step math intervention lessons, concrete visual models, paired practice, story problems, worksheet planner, small-group boards, and delayed checks. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<script src="packets-page.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-math-practice.html">Math Fact Practice</a>
+  </div>
+<details class="proof">
+  <summary class="wrap">
+    <span class="proof-line">This page runs without AI. No account. Nothing you choose leaves your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap proof-body">
+    <ul>
+      <li>This page loads four files, all from this site: the page itself, one stylesheet (<code>packets.css</code>), one small script (<code>packets-page.js</code>) and the icon in the browser tab. It loads no fonts, no trackers and nothing from another site.</li>
+      <li>It sets no cookies and stores nothing on your device.</li>
+      <li>The Math Intervention Studio files linked below run completely offline inside your browser with no student accounts and no network requests.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1>Math Intervention Studio</h1>
+    <p class="lead">Explicit, visual elementary math intervention lessons designed to be taught live first: worked examples, guided prompting, faded supports, paired practice, story problems, worksheet planning, and delayed independent checks.</p>
+
+    <section class="strand" aria-labelledby="launch-title">
+      <h2 id="launch-title">Open a Studio workspace</h2>
+      <p class="sheet-intro">Keep <strong>Teacher Studio</strong> private on your screen. Share only the individual student files saved from inside it (or project the <strong>Class Board</strong>).</p>
+      <p class="actions">
+        <a class="btn btn-primary" href="math-studio/Start.html">Open Teacher Studio</a>
+        <a class="btn" href="math-studio/Worksheets.html">Worksheet &amp; Lesson Planner</a>
+        <a class="btn" href="math-studio/Groups.html">Small-Group Mode</a>
+        <a class="btn" href="math-studio/Board.html">Class Board</a>
+      </p>
+      <p class="hint">Want a quick walkthrough with a sample lesson? Open <a href="math-studio/Example.html">Worked example walkthrough</a>. Running directly from a local source checkout? Build the offline folder first with <code>node dev-tools/math-di-studio/build.cjs &lt;out-folder&gt;</code> (built automatically when packaging the Packets site).</p>
+    </section>
+
+    <section class="strand" aria-labelledby="inside-title">
+      <h2 id="inside-title">What is inside</h2>
+      <ul class="plain-list">
+        <li><strong>Structured teaching routine:</strong> Readiness check, I do (worked model), We do (guided choral steps with repair prompts), Fresh try (prompt faded), Apply (story problem), and Spaced review.</li>
+        <li><strong>Concrete-to-abstract representations:</strong> Ten-frames, counters, place-value blocks, number lines, arrays, equal-group models, and fraction strips that fade as independence grows.</li>
+        <li><strong>Cumulative review by default:</strong> The lesson planner starts with a Teach preset that includes guided problems, independent turns, cumulative review from a prior skill, and an exit check (every count is editable).</li>
+        <li><strong>Separate practice and informal checks:</strong> Practice files give immediate visual help without changing check scores. Independent check and delayed review forms use different items on separate days, with an editable ready-to-move-on threshold (default 4 of 5 on two independent checks plus a strategy explanation).</li>
+        <li><strong>Results compatibility:</strong> Saved Studio worksheet returns (<code>math-work/1</code> JSON or saved worksheet HTML) can be opened in <a href="packets-results.html">Add up results</a> alongside standard Packets check files.</li>
+      </ul>
+    </section>
+
+    <section class="strand research-limits" aria-labelledby="scope-title">
+      <h2 id="scope-title">Important limits</h2>
+      <p class="sheet-intro">Informal checks. Not a standardized test. These lessons draw on the What Works Clearinghouse elementary math intervention practice guide, but Math Intervention Studio itself has not been studied or evaluated by the Clearinghouse. Inspect actual student errors and strategy explanations before deciding to move on. See <a href="packets-research.html">What Packets is based on</a>.</p>
+    </section>
+
+    <p class="actions">
+      <a class="btn" href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
+      <a class="btn" href="packets-fraction-teach.html">Teach Fractions (On Screen)</a>
+      <a class="btn" href="packets-word-problem-teach.html">Teach Word Problems (On Screen)</a>
+      <a class="btn" href="packets-math-practice.html">Math Fact Practice</a>
+      <a class="btn" href="packets-manipulatives.html">Visual Math Manipulatives</a>
+      <a class="btn" href="packets-symbol-runner.html#mode=math_make_10">Quick Naming Math</a>
+      <a class="btn" href="packets-check.html">Math Check</a>
+      <a class="btn" href="packets-results.html">Add up results</a>
+      <a class="btn" href="packets-class.html">Class practice</a>
+      <a class="btn" href="packets.html">Back to Packets</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-math-studio">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

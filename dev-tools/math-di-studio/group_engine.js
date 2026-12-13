@@ -4,7 +4,8 @@ function createGroupEngine(lessons,bank,ev){
  const version='alloflow-math-group/1',turns=[2,4,5],first=['alone','teach','access','missed'];
  const outcomes=['after','help','unclearAfter'];
  const check=ok=>{if(!ok)throw Error('Invalid group session')};
- function suggest(l,p){
+ function suggest(l,p,target=4){
+  const ready=ev.cleanReadyTarget?ev.cleanReadyTarget(target):4;
   if(p.probes.includes(3)||p.check?.skips||p.review?.skips)return 'access';
   if(p.probes.includes(2))return 'prior';
   if(p.round)return 'resume';
@@ -12,15 +13,15 @@ function createGroupEngine(lessons,bank,ev){
   if(!p.check||p.review&&!ev.canConfirm(p))return 'observe';
   if(p.review&&(!p.check.date||!p.review.date))return 'observe';
   // When a later review is strong, do not group by older misses.
-  if((p.review||p.check).right>=4)return 'none';
-  const counts=ev.patterns(l,p).hits.map(list=>list.filter(h=>p[h.form].right<4).length);
+  if((p.review||p.check).right>=ready)return 'none';
+  const counts=ev.patterns(l,p).hits.map(list=>list.filter(h=>p[h.form].right<ready).length);
   const path=counts.findIndex(n=>n>=2);
   return path>=0&&!counts[1-path]?path:'observe';
  }
  function summarize(record,others){
-  const {series,match}=record.profile;
+  const {series,match,readyTarget}=record.profile;
   check(!others.some(o=>o&&(o.series===series||match&&match===o.match)));
-  return {series,match,signals:lessons.map((l,i)=>suggest(l,record.progress[i]))};
+  return {series,match,signals:lessons.map((l,i)=>suggest(l,record.progress[i],readyTarget))};
  }
  function shared(records){
   return lessons.flatMap((l,i)=>l.paths.flatMap((_,path)=>{

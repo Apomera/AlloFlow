@@ -1,292 +1,286 @@
 {
   "slug": "family-mode",
+  "sourceLastVerified": "2026-12-12",
+  "translationReviewStatus": "draft-pending-fluent-review",
+  "translationReviewNote": "Draft translations updated on 2026-12-12 to align with docs/teacher-guide/chapters/16-family-mode.md; fluent-speaker review is pending for final sign-off.",
   "languages": [
     {
       "code": "es",
       "dir": "ltr",
       "endonym": "Español",
-      "title": "Modo Familiar: AlloFlow para padres y cuidadores en casa",
-      "summary": "Qué puede usar una familia al crear materiales en casa, qué permanece exclusivo de la escuela y cómo coordinan los docentes.",
+      "reviewStatus": "draft-pending-fluent-review",
+      "sourceVerified": "2026-12-12",
+      "title": "Modo Familiar: AlloFlow para madres, padres y cuidadores en casa",
+      "summary": "Abre una tarea escolar, crea una actividad de práctica en casa y elige cómo guardar o entregar el trabajo.",
       "blocks": [
-        { "type": "p", "runs": [{ "text": "El Modo Familiar es la forma pensada para madres, padres y cuidadores que usan AlloFlow en casa para crear apoyos de aprendizaje para su propio hijo o hija. Se revisó y ajustó en la actualización de agosto de 2026 para que lo que puede hacer una familia sea claro e intencional." }] },
-        { "type": "p", "runs": [{ "text": "Si eres docente y vas a enviar trabajo a casa, consulta " }, { "link": "prepare-a-lesson.html", "text": "Preparar una lección" }, { "text": "; este capítulo trata sobre familias que usan AlloFlow por su cuenta." }] },
+        { "type": "p", "runs": [{ "strong": "¿Tu escuela envió una tarea?" }, { "text": " Comienza con el enlace o el archivo de práctica que compartió el docente. Puedes omitir el Modo Familiar. Si aparece una solicitud de pago, una clave de IA o un inicio de sesión desconocido, consulta con el docente antes de continuar." }] },
+        { "type": "ul", "items": [
+          [{ "strong": "Enlace o código de clase." }, { "text": " Abre el enlace más reciente y usa el código si el docente dio uno. Si ya no funciona, pregunta si la sesión sigue abierta." }],
+          [{ "strong": "Archivo de práctica sin conexión." }, { "text": " Descarga el archivo y abre la copia guardada en un navegador. Si tu dispositivo lo bloquea, pide una actividad en papel u otro formato." }],
+          [{ "strong": "Entrega del trabajo." }, { "text": " Revisa las instrucciones antes de cerrar la actividad. Algunas actividades envían respuestas durante la clase y otras piden guardar un archivo de resultados. Si tienes dudas, pregunta al docente qué debes entregar y cómo hacerlo." }]
+        ] },
+        { "type": "p", "runs": [{ "text": "Imprime la hoja informativa para familias en inglés (families.html) o en español (familias.html) en apomera.github.io/AlloFlow/. Los docentes pueden agregar la actividad, las instrucciones de entrega y el contacto de la escuela antes de imprimir. Para planificar lecciones, consulta " }, { "link": "prepare-a-lesson.html", "text": "Preparar una lección" }, { "text": "." }] },
         { "type": "h2", "text": "Lo que incluye el Modo Familiar" },
-        { "type": "p", "runs": [{ "text": "El Modo Familiar ofrece las herramientas de creación con un lenguaje cercano para el hogar. Una madre, padre o cuidador puede crear textos adaptados, glosarios, cuestionarios, apoyos visuales y actividades para su hijo o hija, usar STEAM Lab y el Centro de Aprendizaje, y gestionar todo lo guardado en su propio dispositivo. Varias herramientas usan nombres pensados para el hogar: el glosario se presenta como ayuda de palabras, el plan de lección como guía familiar y las herramientas de alineación en lenguaje sencillo." }] },
-        { "type": "p", "runs": [{ "text": "Dos opciones se mantienen deliberadamente disponibles:" }] },
-        { "type": "ul", "items": [
-          [{ "strong": "El análisis de progreso sigue disponible." }, { "text": " Su propósito aquí es permitir que una familia que enseña en casa siga la práctica y el avance de su propio hijo o hija. Desde agosto de 2026, solo muestra el lado de práctica y progreso: la importación de listas de clase y el módulo de estudios de investigación son exclusivos de la escuela y no aparecen en el Modo Familiar." }],
-          [{ "strong": "El panel de Aventura aparece abierto desde el inicio" }, { "text": " en la barra lateral, ya que muchas sesiones familiares se centran en él." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "Elige el rol de madre, padre o cuidador cuando quieras crear una actividad por tu cuenta. El Modo Familiar incluye apoyos de lectura, listas de palabras, cuestionarios y simulaciones." }] },
+        { "type": "p", "runs": [{ "strong": "Prueba una actividad de cinco minutos." }, { "text": " Lean juntos un texto breve. Pide a tu hijo o hija que elija una palabra nueva. Usen la oración para adivinar su significado y luego comparen sus ideas con la ayuda de palabras si está disponible. Invita a tu hijo o hija a dibujar un ejemplo o usar la palabra en una oración nueva." }] },
+        { "type": "p", "runs": [{ "text": "El panel " }, { "strong": "Análisis de la clase" }, { "text": " puede mostrar práctica y progreso. El panel " }, { "strong": "Aventura" }, { "text": " ofrece actividades con historias. Revisa siempre una actividad antes de que tu hijo o hija comience, especialmente si puede generar respuestas nuevas." }] },
         { "type": "h2", "text": "Lo que no está disponible en el Modo Familiar" },
-        { "type": "p", "runs": [{ "text": "Estas herramientas son exclusivas del rol escolar y permanecen cerradas en el Modo Familiar por diseño:" }] },
-        { "type": "ul", "items": [
-          [{ "text": "iniciar una sesión de clase en vivo (desde cualquier acceso, incluido el Modo Guiado);" }],
-          [{ "text": "listas de clase, exportaciones QTI y LMS, y la sección de integración con LMS;" }],
-          [{ "text": "envíos de Puente Familiar y controles de sesión de clase;" }],
-          [{ "text": "las Herramientas para Educadores protegidas con contraseña siguen protegidas como en el resto de la aplicación." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "El Modo Familiar deja la administración escolar al personal de la escuela. Excluye la conducción de clases en vivo, la importación de listas de clase, las herramientas de investigación y las exportaciones a plataformas escolares de aprendizaje. Para una tarea escolar, comunícate con el docente si necesitas un enlace nuevo, un código o una actividad distinta." }] },
         { "type": "h2", "text": "Guía práctica" },
         { "type": "ul", "items": [
-          [{ "strong": "El trabajo independiente se guarda por defecto en el dispositivo de la familia." }, { "text": " No aparece automáticamente en otro dispositivo. Guardar proyecto crea un archivo portátil que la familia debe proteger como cualquier otro registro educativo. Los flujos alojados por un proveedor, con LMS, enlaces compartidos, IA o conexiones opcionales pueden tener un comportamiento diferente de cuenta y almacenamiento; sigue siempre el aviso de la ruta que utilices." }],
-          [{ "strong": "La configuración de IA la elige la familia:" }, { "text": " su propia clave gratuita de Gemini, usar AlloFlow dentro de Gemini Canvas o un modelo local. La pantalla de configuración guía paso a paso por las tres opciones. Consulta " }, { "link": "troubleshooting.html", "text": "Solución de problemas" }, { "text": "." }],
-          [{ "strong": "Para docentes que coordinan con familias:" }, { "text": " la entrega más sencilla sigue siendo enviar una actividad preparada o un enlace a una sola herramienta, en lugar de pedir a la familia que configure el entorno completo. El Modo Familiar funciona mejor cuando la familia lidera el uso en casa." }]
-        ] }
+          [{ "strong": "Guarda el trabajo que quieras conservar." }, { "text": " Un borrador puede quedar en el perfil del navegador de este dispositivo y otras personas que usen el mismo perfil podrían verlo. Usa " }, { "strong": "Guardar proyecto" }, { "text": " para guardar una copia aparte en una carpeta privada, y mantenla separada de cualquier archivo de resultados que pida el docente." }],
+          [{ "strong": "Verifica antes de conectar IA." }, { "text": " Un servicio puede pedir una cuenta, recibir lo que envíes o cobrar por su uso. No ingreses información privada de un niño o niña. Si prefieres una actividad ya preparada, prueba la práctica sin IA en vivo (without-ai.html en apomera.github.io/AlloFlow/)." }],
+          [{ "strong": "Si algo sale mal," }, { "text": " indica al docente a qué paso llegaste y qué mostró la pantalla. No incluyas contraseñas, códigos de clase ni información de otros niños. Consulta " }, { "link": "troubleshooting.html", "text": "Solución de problemas" }, { "text": " para obtener más ayuda." }]
+        ] },
+        { "type": "p", "runs": [{ "strong": "Nota de traducción (borrador):" }, { "text": " Esta traducción se actualizó para coincidir con la guía en inglés del 12 de diciembre de 2026 y está pendiente de revisión por una persona hablante fluida." }] }
       ]
     },
     {
       "code": "ht",
       "dir": "ltr",
       "endonym": "Kreyòl Ayisyen",
-      "title": "Mòd Fanmi: AlloFlow pou paran lakay yo",
-      "summary": "Sa yon paran ka itilize lè l ap kreye sipò lakay li, sa ki rete pou lekòl sèlman, ak kijan pwofesè yo pataje travay san pwoblèm.",
+      "reviewStatus": "draft-pending-fluent-review",
+      "sourceVerified": "2026-12-12",
+      "title": "Mòd Fanmi: AlloFlow pou paran ak responsab lakay yo",
+      "summary": "Louvri yon devwa lekòl, kreye yon aktivite pratik lakay ou, epi chwazi kijan pou anrejistre oswa voye travay la tounen.",
       "blocks": [
-        { "type": "p", "runs": [{ "text": "Mòd Fanmi se fason pou paran oswa responsab itilize AlloFlow pou kreye sipò aprantisaj pou pwòp pitit yo lakay yo. Yo te revize li epi rann li pi klè nan mizajou Out 2026 la pou sa yon paran ka itilize rete klè epi fè sans." }] },
-        { "type": "p", "runs": [{ "text": "Si ou se yon pwofesè k ap voye travay lakay pito, gade " }, { "link": "prepare-a-lesson.html", "text": "Prepare yon leson" }, { "text": "; chapit sa a pale de fanmi k ap itilize AlloFlow yo menm." }] },
+        { "type": "p", "runs": [{ "strong": "Èske lekòl ou te voye yon devwa?" }, { "text": " Kòmanse ak lyen pwofesè a oswa fichye pratik la. Ou ka pase sou Mòd Fanmi. Si ou wè yon demann pou peman, yon kle IA oswa yon koneksyon ou pa rekonèt, tcheke ak pwofesè a anvan ou kontinye." }] },
+        { "type": "ul", "items": [
+          [{ "strong": "Lyen oswa kòd klas." }, { "text": " Louvri dènye lyen an epi itilize kòd la si pwofesè a te bay youn. Si li pa mache ankò, mande si sesyon an toujou louvri." }],
+          [{ "strong": "Fichye pratik san entènèt." }, { "text": " Telechaje fichye a epi louvri kopi ki anrejistre a nan yon navigatè. Si aparèy ou bloke li, mande yon aktivite sou papye oswa yon lòt fòma." }],
+          [{ "strong": "Voye travay la tounen." }, { "text": " Tcheke enstriksyon yo anvan ou fèmen aktivite a. Gen aktivite ki voye repons yo pandan klas la, epi gen lòt ki mande w anrejistre yon fichye rezilta. Si ou pa sèten, mande pwofesè a kisa pou voye tounen ak kijan." }]
+        ] },
+        { "type": "p", "runs": [{ "text": "Enprime fèy enfòmasyon pou fanmi an nan lang Anglè (families.html) oswa Panyòl (familias.html) sou apomera.github.io/AlloFlow/. Pwofesè yo ka ajoute aktivite a, enstriksyon pou remèt travay la, ak kontak lekòl la anvan yo enprime. Pou planifye leson, gade " }, { "link": "prepare-a-lesson.html", "text": "Prepare yon leson" }, { "text": "." }] },
         { "type": "h2", "text": "Sa yon paran jwenn" },
-        { "type": "p", "runs": [{ "text": "Mòd Fanmi bay zouti kreyasyon yo ak yon langaj senp ki adapte pou lakay. Yon paran ka kreye tèks adapte, glosè, kwiz, imaj ak aktivite pou pitit li, itilize STEAM Lab ak Sant Aprantisaj la, epi jere tout sa ki anrejistre sou pwòp aparèy li. Plizyè zouti prezante tèt yo ak mo ki fasil pou fanmi: glosè a parèt kòm èd pou mo, plan leson an kòm gid fanmi, epi zouti aliyman yo an langaj klè." }] },
-        { "type": "p", "runs": [{ "text": "De bagay rete disponib volontèman:" }] },
-        { "type": "ul", "items": [
-          [{ "strong": "Analiz pwogrè a rete disponib." }, { "text": " Objektif li se ede yon paran k ap anseye pitit li lakay swiv pratik ak pwogrè pitit la. Depi Out 2026, li montre pati pratik ak pwogrè a sèlman. Enpòtasyon lis klas ak zouti rechèch yo se pou lekòl sèlman epi yo pa parèt nan Mòd Fanmi." }],
-          [{ "strong": "Pano Avanti a louvri deja" }, { "text": " nan ba kote a, paske anpil leson fanmi kòmanse ak li." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "Chwazi wòl paran oswa responsab lè ou vle kreye yon aktivite pou kont ou. Mòd Fanmi gen ladan sipò pou lekti, lis mo, kwiz, ak similasyon." }] },
+        { "type": "p", "runs": [{ "strong": "Eseye yon aktivite senk minit." }, { "text": " Li yon ti tèks kout ansanm. Mande pitit ou chwazi yon mo li pa konnen. Itilize fraz la pou devine sans li, epi konpare lide nou ak èd pou mo a si li disponib. Envite pitit ou desine yon egzanp oswa itilize mo a nan yon nouvo fraz." }] },
+        { "type": "p", "runs": [{ "text": "Pano " }, { "strong": "Analiz Klas" }, { "text": " la ka montre pratik ak pwogrè. Pano " }, { "strong": "Avanti" }, { "text": " a ofri aktivite istwa. Gade yon aktivite anvan pitit ou kòmanse, sitou si li ka jenere nouvo repons." }] },
         { "type": "h2", "text": "Sa yon paran pa ka fè" },
-        { "type": "p", "runs": [{ "text": "Zouti sa yo fèt pou wòl lekòl sèlman epi yo fèmen nan Mòd Fanmi:" }] },
-        { "type": "ul", "items": [
-          [{ "text": "kòmanse yon sesyon klas an dirèk (nan tout pwen aksè, enkli Mòd Gide);" }],
-          [{ "text": "lis klas, ekspòtasyon QTI ak LMS, ak seksyon entegrasyon LMS la;" }],
-          [{ "text": "voye mesaj Pon Fanmi ak zouti sesyon klas;" }],
-          [{ "text": "Zouti Edikatè ki pwoteje ak modpas yo rete pwoteje menm jan ak tout lòt kote." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "Mòd Fanmi kite administrasyon lekòl la pou anplwaye lekòl yo. Li pa gen ladan òganize klas an dirèk, enpòte lis klas, zouti rechèch, ni ekspòtasyon nan platfòm aprantisaj lekòl. Pou yon devwa lekòl, kontakte pwofesè a si ou bezwen yon nouvo lyen, yon kòd, oswa yon lòt aktivite." }] },
         { "type": "h2", "text": "Konsèy pratik" },
         { "type": "ul", "items": [
-          [{ "strong": "Travay ki fèt pou kont ou anrejistre sou aparèy fanmi an pa defo." }, { "text": " Li pa parèt otomatikman sou yon lòt aparèy. Anrejistre Pwojè kreye yon fichye pòtab fanmi an dwe pwoteje menm jan ak tout lòt dosye edikatif. Lè w itilize yon sèvis konekte, LMS, lyen pataje, oswa IA, konpòtman kont ak depo a ka diferan; swiv enfòmasyon ki parèt pou metòd w ap itilize a." }],
-          [{ "strong": "Chwa IA a se desizyon fanmi an:" }, { "text": " pwòp kle Gemini gratis yo, itilize AlloFlow nan Gemini Canvas, oswa yon modèl lokal. Ekran konfigirasyon an gide w atravè tout twa opsyon yo. Gade " }, { "link": "troubleshooting.html", "text": "Rezoud pwoblèm" }, { "text": "." }],
-          [{ "strong": "Pou pwofesè k ap kolabore ak fanmi:" }, { "text": " pi bon fason pou pataje travay rete voye yon devwa pare oswa yon lyen pou yon sèl zouti, olye mande fanmi an repwodui tout konfigirasyon w. Mòd Fanmi pi efikas lè se fanmi an k ap dirije aktivite a." }]
-        ] }
+          [{ "strong": "Anrejistre travay ou vle kenbe." }, { "text": " Yon bouyon ka rete nan pwofil navigatè sou aparèy sa a epi lòt moun k ap itilize menm pwofil la ka wè li. Itilize " }, { "strong": "Anrejistre Pwojè" }, { "text": " pou yon kopi separe nan yon dosye prive. Kenbe fichye pwojè sa a separe ak nenpòt fichye rezilta pwofesè a te mande." }],
+          [{ "strong": "Tcheke anvan ou konekte IA." }, { "text": " Yon sèvis ka mande yon kont, resevwa sa ou voye, oswa mande lajan pou itilizasyon li. Pa antre enfòmasyon prive yon timoun. Si ou prefere yon aktivite ki deja pare, eseye pratik san IA an dirèk (without-ai.html sou apomera.github.io/AlloFlow/)." }],
+          [{ "strong": "Si yon bagay pa mache," }, { "text": " di pwofesè a ki etap ou te rive ak sa ekran an te montre. Pa mete modpas, kòd klas, ni enfòmasyon lòt timoun. Gade " }, { "link": "troubleshooting.html", "text": "Rezoud pwoblèm" }, { "text": " pou plis èd." }]
+        ] },
+        { "type": "p", "runs": [{ "strong": "Nòt tradiksyon (bouyon):" }, { "text": " Tradiksyon sa a te mete ajou pou koresponn ak gid Anglè 12 Desanm 2026 la epi l ap tann revizyon yon moun ki pale lang nan byen." }] }
       ]
     },
     {
       "code": "so",
       "dir": "ltr",
       "endonym": "Soomaali",
+      "reviewStatus": "draft-pending-fluent-review",
+      "sourceVerified": "2026-12-12",
       "title": "Habka Qoyska: AlloFlow ee waalidka guriga jooga",
-      "summary": "Waxa waalidku ka heli karo marka uu guriga wax ku diyaarinayo, waxa dugsiga u gaarka ah, iyo sida macallimiintu ula wadaagaan qoysaska.",
+      "summary": "Fur layli dugsi, guriga ku samee hawl tababar, kana dooro sida loo kaydiyo ama loo celiyo shaqada.",
       "blocks": [
-        { "type": "p", "runs": [{ "text": "Habka Qoyska waa qaabka waalidiinta iyo daryeelayaashu ugu isticmaalaan AlloFlow si ay guriga ugu diyaariyaan taageero waxbarasho oo u gaar ah ilmahooda. Waxaa dib loo eegay oo la caddeeyay cusboonaysiintii Agoosto 2026 si waxa waalidku geli karo ay u ahaadaan go’aan cad." }] },
-        { "type": "p", "runs": [{ "text": "Haddii aad tahay macallin shaqo guriga u diraya, eeg " }, { "link": "prepare-a-lesson.html", "text": "Diyaari cashar" }, { "text": "; cutubkani wuxuu ku saabsan yahay qoysaska iyagu AlloFlow isticmaalaya." }] },
+        { "type": "p", "runs": [{ "strong": "Dugsigu ma soo diray layli?" }, { "text": " Ku bilow xiriiriyaha macallinka ama faylka tababarka. Waad ka boodi kartaa Habka Qoyska. Haddii aad aragto codsi lacag-bixin, fure AI, ama galitaan aadan garanayn, la tasho macallinka ka hor inta aadan sii wadin." }] },
+        { "type": "ul", "items": [
+          [{ "strong": "Xiriiriye ama koodh fasal." }, { "text": " Fur xiriiriyaha ugu dambeeyay oo isticmaal koodhka haddii macallinku bixiyay. Haddii uusan shaqaynayn, weydii in fadhigu weli furan yahay." }],
+          [{ "strong": "Fayl tababar oo internet la'aan ah." }, { "text": " Soo dejiso faylka oo ku fur nuqulka kaydsan biraawsar. Haddii qalabkaagu xiro, weydii hawl warqad ah ama qaab kale." }],
+          [{ "strong": "Celinta shaqada." }, { "text": " Hubi tilmaamaha ka hor inta aadan xirin hawsha. Hawlaha qaar waxay jawaabaha diraan inta fasalku socdo; qaar kale waxay kaa codsanayaan inaad kaydiso fayl natiijooyin ah. Haddii aadan hubin, weydii macallinka waxa la celinayo iyo sida loo celinayo." }]
+        ] },
+        { "type": "p", "runs": [{ "text": "Daabac warqadda hagaha qoyska ee Ingiriisiga (families.html) ama Isbaanishka (familias.html) oo ku taal apomera.github.io/AlloFlow/. Macallimiintu waxay ku dari karaan hawsha, tilmaamaha celinta, iyo xiriirka dugsiga ka hor daabacaadda. Qorshaynta casharka, eeg " }, { "link": "prepare-a-lesson.html", "text": "Diyaari cashar" }, { "text": "." }] },
         { "type": "h2", "text": "Waxa waalidku helayo" },
-        { "type": "p", "runs": [{ "text": "Habka Qoyska wuxuu bixiyaa qalabka diyaarinta iyadoo la adeegsanayo luqad guriga ku habboon. Waalidku wuxuu u samayn karaa ilmihiisa qoraallo la fududeeyay, qaamuusyo ereyo, kedisyo, sawirro taageero, iyo hawlo waxbarasho, wuxuu isticmaali karaa STEAM Lab iyo Xarunta Waxbarashada, wuuna maamuli karaa wax kasta oo ku kaydsan qalabkiisa. Qalabka qaar waxay isticmaalaan magacyo qoyska u fudud: qaamuusku wuxuu u muuqdaa caawiyaha ereyada, qorshaha casharkuna waa hagaha qoyska." }] },
-        { "type": "p", "runs": [{ "text": "Laba shay ayaa si ula kac ah loogu hayaa:" }] },
-        { "type": "ul", "items": [
-          [{ "strong": "Falanqaynta horumarka way furan tahay." }, { "text": " Ujeedkeedu waa in waalidka guriga wax ku baraa la socdo tababarka iyo horumarka ilmihiisa. Laga bilaabo Agoosto 2026, waxay muujisaa dhinaca tababarka iyo horumarka oo keliya; liisaska fasalka iyo qalabka cilmi-baaristu waa kuwa dugsiga oo keliya kumana soo baxaan Habka Qoyska." }],
-          [{ "strong": "Qaybta Adventure horay ayay u furan tahay" }, { "text": " dhinaca shaashadda, maadaama casharrada qoysku inta badan iyada ku salaysan yihiin." }]
-        ] },
-        { "type": "h2", "text": "Waxa aan ka furnayn Habka Qoyska" },
-        { "type": "p", "runs": [{ "text": "Qaybahan waxaa loogu talagalay doorka dugsiga oo keliya, wayna ka xiran yihiin Habka Qoyska:" }] },
-        { "type": "ul", "items": [
-          [{ "text": "bilaabidda fadhi fasal oo toos ah (meel kasta, oo uu ku jiro Habka La Hagayo);" }],
-          [{ "text": "liisaska fasalka, dhoofinta QTI iyo LMS, iyo qaybta isku-xirka LMS;" }],
-          [{ "text": "dirista Family Bridge iyo qalabka fadhiyada fasalka;" }],
-          [{ "text": "Qalabka Macallimiinta ee erayga sirta leh ku xiran sidoodii ayay u xiran yihiin." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "Dooro doorka waalidka ama daryeelaha marka aad rabto inaad adigu hawl abuurto. Habka Qoyska waxaa ku jira taageero akhris, liisas ereyo, kedisyo, iyo jilitaan waxbarasho." }] },
+        { "type": "p", "runs": [{ "strong": "Tijaabi hawl shan daqiiqo ah." }, { "text": " Si wada jir ah u akhriya qoraal gaaban. Ka codso ilmahaaga inuu doorto hal erey oo aanu aqoon. Isticmaala jumladda si aad u qiyaastaan macnihiisa, dabadeed fikradihiinna la barbar dhiga caawiyaha ereyada haddii la heli karo. Ku dhiirrigeli ilmahaaga inuu sawiro tusaale ama ereyga ku isticmaalo jumlad cusub." }] },
+        { "type": "p", "runs": [{ "text": "Qaybta " }, { "strong": "Falanqaynta Fasalka" }, { "text": " waxay muujin kartaa tababarka iyo horumarka. Qaybta " }, { "strong": "Adventure" }, { "text": " waxay bixisaa hawlo sheeko ah. Horay u eeg hawsha ka hor inta uusan ilmahaagu bilaabin, gaar ahaan haddii ay soo saari karto jawaabo cusub." }] },
+        { "type": "h2", "text": "Waxa uusan waalidku samayn karin" },
+        { "type": "p", "runs": [{ "text": "Habka Qoyska wuxuu maamulka dugsiga u daayaa shaqaalaha dugsiga. Kuma jiraan martigelinta fasal toos ah, soo dejinta liisaska fasalka, qalabka cilmi-baarista, iyo u dhoofinta nidaamyada waxbarashada dugsiga. Layli dugsi dartii, la xiriir macallinka haddii aad u baahan tahay xiriiriye cusub, koodh, ama hawl kale." }] },
         { "type": "h2", "text": "Talooyin wax ku ool ah" },
         { "type": "ul", "items": [
-          [{ "strong": "Shaqada gaarka ah waxay si caadi ah ugu kaydsantaa qalabka qoyska." }, { "text": " Si otomaatig ah ugama muuqato qalab kale. Kaydi Mashruuca wuxuu sameeyaa fayl la qaadi karo oo ay tahay in qoysku u ilaaliyo sida diiwaan kasta oo waxbarasho. Hababka ku xiran adeegyo kale, LMS, xiriiriyeyaal la wadaago, ama AI waxay yeelan karaan hab kaydin ka duwan — raac ogeysiiska habka aad adeegsanayso." }],
-          [{ "strong": "Dejinta AI waa doorashada qoyska:" }, { "text": " furahooda Gemini ee bilaashka ah, ku isticmaalidda AlloFlow gudaha Gemini Canvas, ama moodel qalabka ku shaqeeya. Shaashadda dejintu waxay kugu hagaysaa saddexdaba. Eeg " }, { "link": "troubleshooting.html", "text": "Xallinta dhibaatooyinka" }, { "text": "." }],
-          [{ "strong": "Macallimiinta la shaqaynaya qoysaska:" }, { "text": " habka ugu sahlan weli waa in la diro layli diyaarsan ama xiriiriye hal qalab ah, halkii qoyska laga codsan lahaa inay dejintaada oo dhan dib u sameeyaan. Habka Qoyska wuxuu ugu fiican yahay marka qoysku hoggaaminayo waxbarashada guriga." }]
-        ] }
+          [{ "strong": "Kaydi shaqada aad rabto inaad hayso." }, { "text": " Qabyo-qoraal wuxuu ku harayaa astaanta biraawsarka qalabkan, dadka kale ee isticmaala astaantaasna way arki karaan. Isticmaal " }, { "strong": "Kaydi Mashruuca" }, { "text": " si aad nuqul gaar ah ugu kaydiso gal gaar ah. Faylkaas mashruuca ka fogee fayl kasta oo natiijooyin ah oo macallinku codsaday." }],
+          [{ "strong": "Hubi ka hor inta aadan ku xirin AI." }, { "text": " Adeeg wuxuu u baahan karaa akoon, wuxuu heli karaa waxa aad dirto, ama wuxuu qaadi karaa kharash. Ha gelin macluumaadka gaarka ah ee ilmaha. Haddii aad door bidayso hawl diyaarsan, tijaabi tababar AI toos ah la'aan (without-ai.html oo ku taal apomera.github.io/AlloFlow/)." }],
+          [{ "strong": "Haddii wax qaldamaan," }, { "text": " u sheeg macallinka tallaabada aad gaartay iyo waxa shaashaddu tiri. Ka tag erayada sirta ah, koodhadhka fasalka, iyo macluumaadka carruurta kale. Eeg " }, { "link": "troubleshooting.html", "text": "Xallinta dhibaatooyinka" }, { "text": " si aad u hesho caawimaad dheeraad ah." }]
+        ] },
+        { "type": "p", "runs": [{ "strong": "Ogeysiis tarjumaad (qabyo):" }, { "text": " Tarjumaaddan waxaa la cusboonaysiiyay si ay ula jaanqaaddo hagaha Ingiriisiga ee 12 Diseembar 2026 waxayna sugaysaa dib-u-eegista qof afka si fiican ugu hadla." }] }
       ]
     },
     {
       "code": "ar",
       "dir": "rtl",
       "endonym": "العربية",
+      "reviewStatus": "draft-pending-fluent-review",
+      "sourceVerified": "2026-12-12",
       "title": "الوضع العائلي: AlloFlow لأولياء الأمور في المنزل",
-      "summary": "ما يمكن لولي الأمر الوصول إليه عند إعداد الدعم التعليمي في المنزل، وما يبقى خاصاً بالمدرسة، وكيف يتعاون المعلمون مع الأسر بسلاسة.",
+      "summary": "افتح واجباً مدرسياً، وأنشئ نشاط تدريب في المنزل، واختر كيفية حفظ العمل أو إعادته إلى المعلم.",
       "blocks": [
-        { "type": "p", "runs": [{ "text": "الوضع العائلي هو الطريقة المخصصة لأولياء الأمور ومقدمي الرعاية لاستخدام AlloFlow في إعداد مواد دعم تعليمي لأطفالهم في المنزل. وقد جرت مراجعته وتوضيحه في تحديث أغسطس 2026 بحيث تكون الأدوات المتاحة للأسرة واضحة ومقصودة." }] },
-        { "type": "p", "runs": [{ "text": "إذا كنت معلماً ترسل واجبات إلى المنزل، راجع " }, { "link": "prepare-a-lesson.html", "text": "إعداد درس" }, { "text": "؛ أما هذا الفصل فمخصص للأسر التي تستخدم AlloFlow بنفسها." }] },
+        { "type": "p", "runs": [{ "strong": "هل أرسلت مدرستك واجباً؟" }, { "text": " ابدأ بالرابط أو ملف التدريب الذي أرسله المعلم. يمكنك تجاوز الوضع العائلي. إذا رأيت طلباً للدفع أو مفتاح ذكاء اصطناعي أو تسجيل دخول غير مألوف، فاستفسر من المعلم قبل المتابعة." }] },
+        { "type": "ul", "items": [
+          [{ "strong": "رابط أو رمز الصف." }, { "text": " افتح أحدث رابط واستخدم الرمز إذا زوّدك المعلم به. إذا لم يعد يعمل، فاسأل ما إذا كانت الجلسة لا تزال مفتوحة." }],
+          [{ "strong": "ملف تدريب دون إنترنت." }, { "text": " نزّل الملف وافتح النسخة المحفوظة في المتصفح. إذا منعه جهازك، فاطلب نشاطاً ورقياً أو صيغة أخرى." }],
+          [{ "strong": "إعادة العمل." }, { "text": " راجع التعليمات قبل إغلاق النشاط. بعض الأنشطة ترسل الإجابات أثناء الحصة، وبعضها يطلب منك حفظ ملف نتائج. إذا لم تكن متأكداً، فاسأل المعلم عمّا يجب إعادته وكيف." }]
+        ] },
+        { "type": "p", "runs": [{ "text": "اطبع نشرة الأسرة بالإنجليزية (families.html) أو الإسبانية (familias.html) على apomera.github.io/AlloFlow/. ويمكن للمعلمين إضافة النشاط وتعليمات التسليم وجهة الاتصال المدرسية قبل الطباعة. لتخطيط الدروس، راجع " }, { "link": "prepare-a-lesson.html", "text": "إعداد درس" }, { "text": "." }] },
         { "type": "h2", "text": "ما يحصل عليه ولي الأمر" },
-        { "type": "p", "runs": [{ "text": "يوفر الوضع العائلي أدوات الإعداد بلغة مناسبة للمنزل. يمكن لولي الأمر إنشاء نصوص مبسطة، ومسارد مفردات، واختبارات قصيرة، ووسائل بصرية، وأنشطة لطفله، واستخدام أدوات STEAM Lab ومركز التعلم، وإدارة كل ما يُحفظ على جهازه الخاص. وتظهر عدة أدوات بأسماء واضحة للأسر: فالمسرد يظهر كمساعد كلمات، وخطة الدرس كدليل عائلي، وأدوات المواءمة بلغة مبسطة." }] },
-        { "type": "p", "runs": [{ "text": "تم الإبقاء على ميزتين عن قصد:" }] },
-        { "type": "ul", "items": [
-          [{ "strong": "يبقى تحليل التقدم متاحاً." }, { "text": " الهدف منه مساعدة ولي الأمر الذي يدرّس في المنزل على متابعة تدريب طفله وتقدمه. ومنذ أغسطس 2026، يعرض جانب التدريب والتقدم فقط؛ أما استيراد قوائم الصفوف ومجموعة الدراسات البحثية فهي أدوات مدرسية ولا تظهر في الوضع العائلي." }],
-          [{ "strong": "تظهر لوحة المغامرة مفتوحة مسبقاً" }, { "text": " في الشريط الجانبي لأن كثيراً من دروس المنزل تتمحور حولها." }]
-        ] },
-        { "type": "h2", "text": "ما لا يتوفر في الوضع العائلي" },
-        { "type": "p", "runs": [{ "text": "هذه الأدوات مخصصة لدور المدرسة ومغلقة في الوضع العائلي عن قصد:" }] },
-        { "type": "ul", "items": [
-          [{ "text": "بدء جلسة صفية مباشرة (من جميع نقاط الدخول، بما في ذلك الوضع الموجّه)؛" }],
-          [{ "text": "قوائم الصفوف، وتصدير QTI وLMS، وقسم التكامل مع أنظمة إدارة التعلم (LMS)؛" }],
-          [{ "text": "إرسال جسر العائلة وأدوات الجلسات الصفية؛" }],
-          [{ "text": "تبقى أدوات المعلمين المحمية بكلمة مرور محمية كما في سائر التطبيق." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "اختر دور ولي الأمر أو مقدم الرعاية عندما تريد إنشاء نشاط بنفسك. يشمل الوضع العائلي أدوات دعم القراءة، وقوائم المفردات، والاختبارات القصيرة، والمحاكاة." }] },
+        { "type": "p", "runs": [{ "strong": "جرّب نشاطاً مدته خمس دقائق." }, { "text": " اقرآ معاً نصاً قصيراً. اطلب من طفلك اختيار كلمة غير مألوفة. استخدما الجملة لتخمين معناها، ثم قارنا أفكاركما مع مساعد الكلمات إن توفر. ادعُ طفلك إلى رسم مثال أو استخدام الكلمة في جملة جديدة." }] },
+        { "type": "p", "runs": [{ "text": "يمكن للوحة " }, { "strong": "تحليلات الصف" }, { "text": " عرض التدريب والتقدم. وتوفر لوحة " }, { "strong": "المغامرة" }, { "text": " أنشطة قصصية. عاين النشاط قبل أن يبدأ طفلك، خصوصاً إذا كان يستطيع توليد ردود جديدة." }] },
+        { "type": "h2", "text": "ما لا يستطيع ولي الأمر فعله" },
+        { "type": "p", "runs": [{ "text": "يترك الوضع العائلي إدارة المدرسة لموظفيها. فهو يستثني استضافة الحصص المباشرة، واستيراد قوائم الصفوف، وأدوات البحث، والتصدير إلى منصات التعلم المدرسية. وبالنسبة للواجب المدرسي، تواصل مع المعلم إذا احتجت إلى رابط جديد أو رمز أو نشاط بديل." }] },
         { "type": "h2", "text": "إرشادات عملية" },
         { "type": "ul", "items": [
-          [{ "strong": "يُحفظ العمل المستقل افتراضياً على جهاز الأسرة." }, { "text": " ولا يظهر تلقائياً على جهاز آخر. ينشئ خيار «حفظ المشروع» ملفاً محمولاً ينبغي للأسرة حفظه كأي سجل تعليمي آخر. وقد تختلف طريقة الحسابات والتخزين في مسارات المزودين أو LMS أو الروابط المشتركة أو الذكاء الاصطناعي، لذا يُرجى اتباع الإفصاح الخاص بالمسار المستخدم." }],
-          [{ "strong": "إعداد الذكاء الاصطناعي اختيار للأسرة:" }, { "text": " استخدام مفتاح Gemini المجاني الخاص بها، أو تشغيل AlloFlow داخل Gemini Canvas، أو نموذج محلي. وترشدك شاشة الإعداد خلال الخيارات الثلاثة. راجع " }, { "link": "troubleshooting.html", "text": "استكشاف الأخطاء وإصلاحها" }, { "text": "." }],
-          [{ "strong": "للمعلمين المنسقين مع الأسر:" }, { "text": " تظل أفضل طريقة للتسليم هي إرسال واجب جاهز أو رابط لأداة واحدة، بدلاً من مطالبة الأسرة بإعادة إعداد نظامك بالكامل. يبرز الوضع العائلي عندما تقود الأسرة الاستخدام بنفسها." }]
-        ] }
+          [{ "strong": "احفظ العمل الذي تريد الاحتفاظ به." }, { "text": " قد تبقى المسودة في ملف تعريف المتصفح على هذا الجهاز، وقد يراها آخرون يستخدمون الملف نفسه. استخدم " }, { "strong": "حفظ المشروع" }, { "text": " لحفظ نسخة منفصلة في مجلد خاص، واحتفظ بها منفصلة عن أي ملف نتائج يطلبه المعلم." }],
+          [{ "strong": "تحقق قبل ربط الذكاء الاصطناعي." }, { "text": " قد يتطلب مزود الخدمة حساباً، أو يتلقى ما ترسله، أو يفرض رسوماً. لا تُدخل معلومات خاصة عن أي طفل. وإذا كنت تفضل نشاطاً جاهزاً، فجرّب التدريب دون ذكاء اصطناعي مباشر (without-ai.html على apomera.github.io/AlloFlow/)." }],
+          [{ "strong": "إذا حدث خطأ،" }, { "text": " أخبر المعلم بالخطوة التي وصلت إليها وما ظهر على الشاشة. استبعد كلمات المرور ورموز الصفوف ومعلومات الأطفال الآخرين. راجع " }, { "link": "troubleshooting.html", "text": "استكشاف الأخطاء وإصلاحها" }, { "text": " لمزيد من المساعدة." }]
+        ] },
+        { "type": "p", "runs": [{ "strong": "ملاحظة ترجمة (مسودة):" }, { "text": " جرى تحديث هذه الترجمة لتوافق الدليل الإنجليزي الصادر في 12 ديسمبر 2026، وهي بانتظار مراجعة متحدث متقن للغة للاعتماد." }] }
       ]
     },
     {
       "code": "pt-BR",
       "dir": "ltr",
       "endonym": "Português (Brasil)",
+      "reviewStatus": "draft-pending-fluent-review",
+      "sourceVerified": "2026-12-12",
       "title": "Modo Família: AlloFlow para mães, pais e responsáveis em casa",
-      "summary": "O que uma família pode usar ao criar materiais em casa, o que permanece exclusivo da escola e como professores fazem o repasse com clareza.",
+      "summary": "Abra uma atividade da escola, crie uma prática em casa e escolha como salvar ou devolver o trabalho.",
       "blocks": [
-        { "type": "p", "runs": [{ "text": "O Modo Família é a forma pensada para mães, pais e responsáveis usarem o AlloFlow em casa para criar apoios de aprendizagem para o próprio filho ou filha. Ele foi revisado e refinado na atualização de agosto de 2026 para deixar claro o que cada perfil pode acessar." }] },
-        { "type": "p", "runs": [{ "text": "Se você é docente e quer enviar atividades para casa, veja " }, { "link": "prepare-a-lesson.html", "text": "Preparar uma aula" }, { "text": "; este capítulo trata de famílias usando o AlloFlow por conta própria." }] },
+        { "type": "p", "runs": [{ "strong": "Sua escola enviou uma atividade?" }, { "text": " Comece pelo link ou arquivo de prática do professor. Você pode pular o Modo Família. Se aparecer um pedido de pagamento, chave de IA ou login desconhecido, confirme com o professor antes de continuar." }] },
+        { "type": "ul", "items": [
+          [{ "strong": "Link ou código da turma." }, { "text": " Abra o link mais recente e use o código se o professor tiver fornecido um. Se não funcionar mais, pergunte se a sessão ainda está aberta." }],
+          [{ "strong": "Arquivo de prática offline." }, { "text": " Baixe o arquivo e abra a cópia salva em um navegador. Se o dispositivo bloquear o arquivo, peça uma atividade em papel ou outro formato." }],
+          [{ "strong": "Devolução do trabalho." }, { "text": " Leia as instruções antes de fechar a atividade. Algumas atividades enviam as respostas durante a aula; outras pedem que você salve um arquivo de resultados. Em caso de dúvida, pergunte ao professor o que devolver e como." }]
+        ] },
+        { "type": "p", "runs": [{ "text": "Imprima o folheto para famílias em inglês (families.html) ou espanhol (familias.html) em apomera.github.io/AlloFlow/. Professores podem incluir a atividade, as orientações de entrega e o contato da escola antes de imprimir. Para planejar aulas, veja " }, { "link": "prepare-a-lesson.html", "text": "Preparar uma aula" }, { "text": "." }] },
         { "type": "h2", "text": "O que está disponível para a família" },
-        { "type": "p", "runs": [{ "text": "O Modo Família oferece os recursos de criação com linguagem acessível para o dia a dia em casa. Mães, pais e responsáveis podem criar textos adaptados, glossários, questionários, recursos visuais e atividades para a criança, usar o STEAM Lab e o Centro de Aprendizagem e gerenciar tudo o que fica salvo no próprio dispositivo. Várias ferramentas usam nomes mais simples para o lar: o glossário aparece como ajuda de palavras, o plano de aula como guia familiar e os recursos de alinhamento em linguagem direta." }] },
-        { "type": "p", "runs": [{ "text": "Dois recursos são mantidos de propósito:" }] },
-        { "type": "ul", "items": [
-          [{ "strong": "As análises de progresso continuam disponíveis." }, { "text": " O objetivo é permitir que famílias que acompanham o estudo em casa vejam a prática e o avanço da criança. Desde agosto de 2026, o painel mostra apenas prática e progresso — a importação de listas de turma e o módulo de estudos de pesquisa são exclusivos da escola e não aparecem no Modo Família." }],
-          [{ "strong": "O painel Aventura já vem expandido" }, { "text": " na barra lateral, pois muitas atividades em família começam por ele." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "Escolha o papel de mãe, pai ou responsável quando quiser criar uma atividade por conta própria. O Modo Família inclui apoios de leitura, listas de palavras, questionários e simulações." }] },
+        { "type": "p", "runs": [{ "strong": "Experimente uma atividade de cinco minutos." }, { "text": " Leiam juntos um trecho curto. Peça à criança para escolher uma palavra desconhecida. Usem a frase para adivinhar o significado e comparem suas ideias com a ajuda de palavras, se disponível. Convide a criança a desenhar um exemplo ou usar a palavra em uma nova frase." }] },
+        { "type": "p", "runs": [{ "text": "O painel " }, { "strong": "Análises da Turma" }, { "text": " pode mostrar prática e progresso. O painel " }, { "strong": "Aventura" }, { "text": " oferece atividades em forma de história. Revise a atividade antes de a criança começar, especialmente se ela puder gerar novas respostas." }] },
         { "type": "h2", "text": "O que não está disponível no Modo Família" },
-        { "type": "p", "runs": [{ "text": "Estes recursos são exclusivos do papel escolar e permanecem fechados no Modo Família:" }] },
-        { "type": "ul", "items": [
-          [{ "text": "iniciar uma sessão de turma ao vivo (em todos os pontos de entrada, incluindo o Modo Guiado);" }],
-          [{ "text": "listas de turma, exportações QTI e LMS e a seção de integração com LMS;" }],
-          [{ "text": "envios da Ponte Família e ferramentas de sessão de turma;" }],
-          [{ "text": "as Ferramentas para Educadores protegidas por senha continuam protegidas como no restante do app." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "O Modo Família deixa a administração escolar para a equipe da escola. Ele exclui aulas ao vivo, importação de listas de turma, ferramentas de pesquisa e exportações para plataformas escolares de aprendizagem. Para uma tarefa da escola, fale com o professor se precisar de um novo link, código ou atividade diferente." }] },
         { "type": "h2", "text": "Orientações práticas" },
         { "type": "ul", "items": [
-          [{ "strong": "O trabalho local fica salvo no dispositivo da família por padrão." }, { "text": " Ele não aparece automaticamente em outro aparelho. Salvar Projeto cria um arquivo portátil que a família deve guardar com cuidado, como qualquer outro registro educacional. Fluxos hospedados por provedores, LMS, links compartilhados ou IA podem ter regras diferentes de conta e armazenamento; siga sempre o aviso exibido na opção usada." }],
-          [{ "strong": "A configuração de IA fica a critério da família:" }, { "text": " chave gratuita própria do Gemini, uso do AlloFlow dentro do Gemini Canvas ou modelo local. A tela inicial explica as três opções. Veja " }, { "link": "troubleshooting.html", "text": "Solução de problemas" }, { "text": "." }],
-          [{ "strong": "Para docentes que coordenam com famílias:" }, { "text": " a forma mais simples continua sendo enviar uma atividade pronta ou um link direto para uma ferramenta, sem pedir que a família reproduza toda a sua configuração. O Modo Família funciona melhor quando a família conduz o estudo em casa." }]
-        ] }
+          [{ "strong": "Salve o trabalho que deseja guardar." }, { "text": " Um rascunho pode permanecer no perfil do navegador neste dispositivo, e outras pessoas que usam o mesmo perfil podem vê-lo. Use " }, { "strong": "Salvar Projeto" }, { "text": " para manter uma cópia separada em uma pasta privada, distinta de qualquer arquivo de resultados pedido pelo professor." }],
+          [{ "strong": "Verifique antes de conectar IA." }, { "text": " Um serviço pode exigir conta, receber o conteúdo enviado ou cobrar pelo uso. Não insira informações privadas de uma criança. Se preferir uma atividade pronta, experimente a prática sem IA ao vivo (without-ai.html em apomera.github.io/AlloFlow/)." }],
+          [{ "strong": "Se algo der errado," }, { "text": " informe ao professor em qual etapa você chegou e o que a tela mostrou. Deixe de fora senhas, códigos de turma e dados de outras crianças. Veja " }, { "link": "troubleshooting.html", "text": "Solução de problemas" }, { "text": " para mais ajuda." }]
+        ] },
+        { "type": "p", "runs": [{ "strong": "Nota de tradução (rascunho):" }, { "text": " Esta tradução foi atualizada para acompanhar o guia em inglês de 12 de dezembro de 2026 e aguarda revisão de uma pessoa falante fluente." }] }
       ]
     },
     {
       "code": "fr",
       "dir": "ltr",
       "endonym": "Français",
+      "reviewStatus": "draft-pending-fluent-review",
+      "sourceVerified": "2026-12-12",
       "title": "Mode Famille : AlloFlow pour les parents à la maison",
-      "summary": "Ce qu’un parent peut utiliser à la maison, ce qui reste réservé à l’école et comment les enseignants partagent le travail simplement.",
+      "summary": "Ouvrir un devoir scolaire, créer une activité d’entraînement à la maison et choisir comment enregistrer ou rendre le travail.",
       "blocks": [
-        { "type": "p", "runs": [{ "text": "Le Mode Famille est la manière dédiée aux parents et responsables légaux d’utiliser AlloFlow à la maison pour préparer des supports adaptés à leur propre enfant. Il a été revu et précisé dans la mise à jour d’août 2026 afin que les fonctionnalités accessibles restent claires et intentionnelles." }] },
-        { "type": "p", "runs": [{ "text": "Si vous êtes enseignant et souhaitez envoyer du travail à la maison, consultez " }, { "link": "prepare-a-lesson.html", "text": "Préparer une leçon" }, { "text": " ; ce chapitre concerne les familles qui utilisent AlloFlow de manière autonome." }] },
+        { "type": "p", "runs": [{ "strong": "Votre école a-t-elle envoyé un devoir ?" }, { "text": " Commencez par le lien ou le fichier d’exercice fourni par l’enseignant. Vous pouvez ignorer le Mode Famille. Si une page demande un paiement, une clé d’IA ou une connexion inhabituelle, vérifiez auprès de l’enseignant avant de continuer." }] },
+        { "type": "ul", "items": [
+          [{ "strong": "Lien ou code de classe." }, { "text": " Ouvrez le lien le plus récent et saisissez le code si l’enseignant en a fourni un. S’il ne fonctionne plus, demandez si la session est toujours ouverte." }],
+          [{ "strong": "Fichier d’exercice hors ligne." }, { "text": " Téléchargez le fichier et ouvrez la copie enregistrée dans un navigateur. Si votre appareil le bloque, demandez une activité sur papier ou un autre format." }],
+          [{ "strong": "Rendre le travail." }, { "text": " Vérifiez les consignes avant de fermer l’activité. Certaines activités envoient les réponses pendant le cours ; d’autres demandent d’enregistrer un fichier de résultats. En cas de doute, demandez à l’enseignant quoi remettre et comment." }]
+        ] },
+        { "type": "p", "runs": [{ "text": "Imprimez la fiche pour les familles en anglais (families.html) ou en espagnol (familias.html) sur apomera.github.io/AlloFlow/. Les enseignants peuvent ajouter l’activité, les consignes de remise et le contact de l’école avant d’imprimer. Pour préparer une leçon, consultez " }, { "link": "prepare-a-lesson.html", "text": "Préparer une leçon" }, { "text": "." }] },
         { "type": "h2", "text": "Ce que comprend le Mode Famille" },
-        { "type": "p", "runs": [{ "text": "Le Mode Famille offre les outils de création avec un vocabulaire adapté à la maison. Un parent peut créer des textes adaptés, des glossaires, des quiz, des supports visuels et des activités pour son enfant, utiliser STEAM Lab et le Centre d’apprentissage, et gérer tout ce qui est enregistré sur son propre appareil. Plusieurs outils adoptent un libellé familial : le glossaire devient une aide aux mots, le plan de leçon un guide familial, et les outils d’alignement utilisent un langage simple." }] },
-        { "type": "p", "runs": [{ "text": "Deux éléments sont volontairement conservés :" }] },
-        { "type": "ul", "items": [
-          [{ "strong": "Le suivi des progrès reste disponible." }, { "text": " Il permet aux parents qui accompagnent ou instruisent leur enfant à la maison de suivre la pratique et les progrès. Depuis août 2026, seuls la pratique et les progrès s’affichent : l’importation de listes de classe et la suite d’études de recherche restent réservées à l’école et n’apparaissent pas en Mode Famille." }],
-          [{ "strong": "Le panneau Aventure est ouvert par défaut" }, { "text": " dans la barre latérale, car de nombreuses activités familiales s’appuient dessus." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "Choisissez le rôle de parent ou de responsable légal lorsque vous souhaitez créer une activité vous-même. Le Mode Famille comprend des aides à la lecture, des listes de mots, des quiz et des simulations." }] },
+        { "type": "p", "runs": [{ "strong": "Essayez une activité de cinq minutes." }, { "text": " Lisez ensemble un court passage. Demandez à votre enfant de choisir un mot inconnu. Servez-vous de la phrase pour deviner son sens, puis comparez vos idées avec l’aide aux mots si elle est disponible. Invitez votre enfant à dessiner un exemple ou à utiliser le mot dans une nouvelle phrase." }] },
+        { "type": "p", "runs": [{ "text": "Le panneau " }, { "strong": "Suivi de classe" }, { "text": " peut afficher la pratique et les progrès. Le panneau " }, { "strong": "Aventure" }, { "text": " propose des activités sous forme d’histoires. Prévisualisez une activité avant que votre enfant ne commence, surtout si elle peut générer de nouvelles réponses." }] },
         { "type": "h2", "text": "Ce qui n’est pas accessible en Mode Famille" },
-        { "type": "p", "runs": [{ "text": "Ces espaces sont réservés au rôle scolaire et volontairement fermés en Mode Famille :" }] },
-        { "type": "ul", "items": [
-          [{ "text": "lancer une session de classe en direct (depuis tous les points d’entrée, y compris le Mode Guidé) ;" }],
-          [{ "text": "les listes de classe, les exports QTI et LMS, ainsi que la section d’intégration LMS ;" }],
-          [{ "text": "l’envoi via Pont Famille et les outils de session de classe ;" }],
-          [{ "text": "les Outils Éducateurs protégés par mot de passe restent verrouillés comme partout ailleurs." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "Le Mode Famille laisse l’administration scolaire au personnel de l’école. Il exclut l’animation de sessions en direct, l’importation de listes de classe, les outils de recherche et les exports vers les plateformes scolaires. Pour un devoir scolaire, contactez l’enseignant si vous avez besoin d’un nouveau lien, d’un code ou d’une autre activité." }] },
         { "type": "h2", "text": "Conseils pratiques" },
         { "type": "ul", "items": [
-          [{ "strong": "Le travail autonome est enregistré par défaut sur l’appareil de la famille." }, { "text": " Il n’apparaît pas automatiquement sur un autre appareil. Enregistrer le projet crée un fichier portable que la famille doit protéger comme tout dossier éducatif. Les parcours hébergés, LMS, liens partagés ou IA peuvent impliquer d’autres règles de compte et de stockage : suivez toujours l’avis affiché pour le parcours choisi." }],
-          [{ "strong": "Le choix de l’IA appartient à la famille :" }, { "text": " sa propre clé Gemini gratuite, l’utilisation d’AlloFlow dans Gemini Canvas ou un modèle local. L’écran de configuration présente les trois options. Voir " }, { "link": "troubleshooting.html", "text": "Dépannage" }, { "text": "." }],
-          [{ "strong": "Pour les enseignants qui collaborent avec les familles :" }, { "text": " la transmission la plus simple reste un devoir prêt à l’emploi ou un lien vers un seul outil, sans demander à la famille de reproduire toute votre configuration. Le Mode Famille donne le meilleur de lui-même lorsque la famille pilote l’activité." }]
-        ] }
+          [{ "strong": "Enregistrez le travail que vous souhaitez conserver." }, { "text": " Un brouillon peut rester dans le profil du navigateur sur cet appareil et d’autres personnes utilisant ce profil peuvent le voir. Utilisez " }, { "strong": "Enregistrer le projet" }, { "text": " pour garder une copie distincte dans un dossier privé, séparée de tout fichier de résultats demandé par l’enseignant." }],
+          [{ "strong": "Vérifiez avant de connecter une IA." }, { "text": " Un service peut exiger un compte, recevoir ce que vous envoyez ou facturer son utilisation. N’entrez pas d’informations privées concernant un enfant. Si vous préférez une activité prête à l’emploi, essayez la pratique sans IA en direct (without-ai.html sur apomera.github.io/AlloFlow/)." }],
+          [{ "strong": "Si quelque chose ne fonctionne pas," }, { "text": " indiquez à l’enseignant à quelle étape vous étiez et ce que l’écran affichait. N’incluez ni mots de passe, ni codes de classe, ni informations sur d’autres enfants. Voir " }, { "link": "troubleshooting.html", "text": "Dépannage" }, { "text": " pour plus d’aide." }]
+        ] },
+        { "type": "p", "runs": [{ "strong": "Note de traduction (brouillon) :" }, { "text": " Cette traduction a été mise à jour pour correspondre au guide en anglais du 12 décembre 2026 et attend une relecture par une personne parlant couramment la langue." }] }
       ]
     },
     {
       "code": "vi",
       "dir": "ltr",
       "endonym": "Tiếng Việt",
+      "reviewStatus": "draft-pending-fluent-review",
+      "sourceVerified": "2026-12-12",
       "title": "Chế độ Gia đình: AlloFlow cho phụ huynh tại nhà",
-      "summary": "Những gì phụ huynh có thể sử dụng khi tạo tài liệu học tập tại nhà, những phần chỉ dành cho trường học và cách giáo viên phối hợp gọn gàng.",
+      "summary": "Mở bài tập từ trường, tạo hoạt động luyện tập tại nhà và chọn cách lưu hoặc nộp lại bài làm.",
       "blocks": [
-        { "type": "p", "runs": [{ "text": "Chế độ Gia đình là cách sử dụng AlloFlow dành riêng cho phụ huynh hoặc người chăm sóc khi tự chuẩn bị hỗ trợ học tập cho con em mình tại nhà. Chế độ này đã được rà soát và tinh gọn trong bản cập nhật tháng 8 năm 2026 để phạm vi sử dụng luôn rõ ràng và có chủ đích." }] },
-        { "type": "p", "runs": [{ "text": "Nếu bạn là giáo viên đang gửi bài về nhà, hãy xem " }, { "link": "prepare-a-lesson.html", "text": "Chuẩn bị bài học" }, { "text": "; chương này dành cho các gia đình tự vận hành AlloFlow tại nhà." }] },
+        { "type": "p", "runs": [{ "strong": "Trường học có gửi bài tập về nhà không?" }, { "text": " Hãy bắt đầu từ liên kết hoặc tệp luyện tập do giáo viên gửi. Bạn có thể bỏ qua Chế độ Gia đình. Nếu màn hình yêu cầu thanh toán, khóa AI hoặc đăng nhập lạ, hãy hỏi lại giáo viên trước khi tiếp tục." }] },
+        { "type": "ul", "items": [
+          [{ "strong": "Liên kết hoặc mã lớp." }, { "text": " Mở liên kết mới nhất và nhập mã nếu giáo viên cung cấp. Nếu không còn truy cập được, hãy hỏi xem buổi học có còn mở không." }],
+          [{ "strong": "Tệp luyện tập ngoại tuyến." }, { "text": " Tải tệp xuống và mở bản đã lưu trong trình duyệt. Nếu thiết bị chặn tệp, hãy xin bài làm trên giấy hoặc định dạng khác." }],
+          [{ "strong": "Nộp lại bài làm." }, { "text": " Kiểm tra hướng dẫn trước khi đóng hoạt động. Một số hoạt động gửi câu trả lời ngay trong giờ học, còn số khác yêu cầu lưu tệp kết quả. Nếu chưa rõ, hãy hỏi giáo viên cần nộp gì và nộp bằng cách nào." }]
+        ] },
+        { "type": "p", "runs": [{ "text": "In tờ hướng dẫn dành cho gia đình bằng tiếng Anh (families.html) hoặc tiếng Tây Ban Nha (familias.html) tại apomera.github.io/AlloFlow/. Giáo viên có thể ghi thêm tên hoạt động, hướng dẫn nộp bài và thông tin liên hệ của trường trước khi in. Để soạn bài học, xem " }, { "link": "prepare-a-lesson.html", "text": "Chuẩn bị bài học" }, { "text": "." }] },
         { "type": "h2", "text": "Phụ huynh nhận được gì" },
-        { "type": "p", "runs": [{ "text": "Chế độ Gia đình cung cấp trải nghiệm tạo học liệu với ngôn ngữ gần gũi cho gia đình. Phụ huynh có thể tạo bài đọc điều chỉnh, bảng từ vựng, câu hỏi trắc nghiệm, hình ảnh minh họa và hoạt động cho con, sử dụng STEAM Lab và Trung tâm Học tập, đồng thời quản lý mọi thứ được lưu trên thiết bị của mình. Nhiều công cụ được gọi tên thân thiện hơn: bảng thuật ngữ hiển thị là trợ giúp từ vựng, giáo án là hướng dẫn gia đình, và các công cụ đối chiếu dùng ngôn ngữ dễ hiểu." }] },
-        { "type": "p", "runs": [{ "text": "Hai phần được giữ lại có chủ đích:" }] },
-        { "type": "ul", "items": [
-          [{ "strong": "Phân tích tiến độ vẫn sẵn dùng." }, { "text": " Phụ huynh dạy học tại nhà có thể theo dõi phần luyện tập và tiến bộ của con. Từ tháng 8 năm 2026, bảng này chỉ hiển thị phần luyện tập và tiến độ; tính năng nhập danh sách lớp và bộ công cụ nghiên cứu chỉ dành cho trường học và không hiển thị trong Chế độ Gia đình." }],
-          [{ "strong": "Bảng Phiêu lưu (Adventure) được mở sẵn" }, { "text": " ở thanh bên vì nhiều buổi học tại nhà xoay quanh hoạt động này." }]
-        ] },
-        { "type": "h2", "text": "Những gì không có trong Chế độ Gia đình" },
-        { "type": "p", "runs": [{ "text": "Các phần sau dành riêng cho vai trò trường học và được đóng theo thiết kế trong Chế độ Gia đình:" }] },
-        { "type": "ul", "items": [
-          [{ "text": "bắt đầu phiên lớp học trực tiếp (ở mọi điểm truy cập, kể cả trong Chế độ Hướng dẫn);" }],
-          [{ "text": "danh sách lớp học, xuất tệp QTI và LMS, và mục tích hợp LMS;" }],
-          [{ "text": "gửi Cầu nối Gia đình và các công cụ phiên lớp học;" }],
-          [{ "text": "Công cụ Giáo viên được bảo vệ bằng mật khẩu vẫn được khóa như ở mọi nơi khác." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "Chọn vai trò phụ huynh hoặc người chăm sóc khi bạn muốn tự tạo một hoạt động. Chế độ Gia đình gồm công cụ hỗ trợ đọc, danh sách từ vựng, câu hỏi trắc nghiệm và mô phỏng." }] },
+        { "type": "p", "runs": [{ "strong": "Thử một hoạt động năm phút." }, { "text": " Cùng đọc một đoạn văn ngắn. Nhờ con chọn một từ chưa quen. Dùng ngữ cảnh câu để đoán nghĩa, rồi so sánh với trợ giúp từ vựng nếu có. Mời con vẽ một ví dụ hoặc đặt một câu mới với từ đó." }] },
+        { "type": "p", "runs": [{ "text": "Bảng " }, { "strong": "Phân tích Lớp học" }, { "text": " có thể hiển thị quá trình luyện tập và tiến bộ. Bảng " }, { "strong": "Phiêu lưu (Adventure)" }, { "text": " cung cấp hoạt động dạng câu chuyện. Hãy xem trước hoạt động trước khi con bắt đầu, nhất là khi hoạt động có thể tạo câu trả lời mới." }] },
+        { "type": "h2", "text": "Những gì phụ huynh không làm trong Chế độ Gia đình" },
+        { "type": "p", "runs": [{ "text": "Chế độ Gia đình dành phần quản trị trường học cho nhân sự nhà trường. Chế độ này không bao gồm tổ chức lớp học trực tiếp, nhập danh sách lớp, công cụ nghiên cứu hay xuất sang nền tảng học tập của trường. Với bài tập của trường, hãy liên hệ giáo viên nếu cần liên kết mới, mã mới hoặc hoạt động thay thế." }] },
         { "type": "h2", "text": "Hướng dẫn thực tế" },
         { "type": "ul", "items": [
-          [{ "strong": "Tài liệu làm việc độc lập được lưu mặc định trên thiết bị của gia đình." }, { "text": " Dữ liệu không tự động xuất hiện trên thiết bị khác. Lưu Dự án sẽ tạo một tệp di động mà gia đình nên bảo vệ như mọi hồ sơ học tập khác. Các quy trình qua nhà cung cấp lưu trữ, LMS, liên kết chia sẻ hoặc AI có thể có quy tắc tài khoản và lưu trữ riêng — hãy làm theo thông báo của phương thức bạn chọn." }],
-          [{ "strong": "Thiết lập AI do gia đình tự quyết định:" }, { "text": " dùng khóa Gemini miễn phí của riêng mình, chạy AlloFlow trong Gemini Canvas, hoặc dùng mô hình chạy cục bộ. Màn hình thiết lập hướng dẫn cả ba lựa chọn. Xem " }, { "link": "troubleshooting.html", "text": "Khắc phục sự cố" }, { "text": "." }],
-          [{ "strong": "Dành cho giáo viên phối hợp với gia đình:" }, { "text": " cách bàn giao gọn nhất vẫn là gửi một bài tập đã chuẩn bị sẵn hoặc liên kết đến một công cụ đơn lẻ, thay vì yêu cầu gia đình tự thiết lập lại toàn bộ. Chế độ Gia đình phát huy tốt nhất khi gia đình chủ động sử dụng tại nhà." }]
-        ] }
+          [{ "strong": "Lưu lại bài làm muốn giữ." }, { "text": " Bản nháp có thể lưu trong hồ sơ trình duyệt trên thiết bị này và người khác dùng chung hồ sơ có thể thấy. Dùng " }, { "strong": "Lưu Dự án" }, { "text": " để lưu một bản riêng trong thư mục cá nhân, tách biệt với mọi tệp kết quả mà giáo viên yêu cầu." }],
+          [{ "strong": "Kiểm tra trước khi kết nối AI." }, { "text": " Một dịch vụ có thể yêu cầu tài khoản, nhận nội dung bạn gửi hoặc tính phí sử dụng. Không nhập thông tin riêng tư của trẻ em. Nếu muốn hoạt động có sẵn, hãy thử luyện tập không dùng AI trực tiếp (without-ai.html tại apomera.github.io/AlloFlow/)." }],
+          [{ "strong": "Nếu có sự cố," }, { "text": " hãy cho giáo viên biết bạn đang ở bước nào và màn hình hiển thị thông báo gì. Không gửi kèm mật khẩu, mã lớp hay thông tin của trẻ khác. Xem " }, { "link": "troubleshooting.html", "text": "Khắc phục sự cố" }, { "text": " để được hỗ trợ thêm." }]
+        ] },
+        { "type": "p", "runs": [{ "strong": "Ghi chú bản dịch (bản nháp):" }, { "text": " Bản dịch này đã được cập nhật theo hướng dẫn tiếng Anh ngày 12 tháng 12 năm 2026 và đang chờ người thông thạo ngôn ngữ rà soát." }] }
       ]
     },
     {
       "code": "zh-CN",
       "dir": "ltr",
       "endonym": "简体中文",
+      "reviewStatus": "draft-pending-fluent-review",
+      "sourceVerified": "2026-12-12",
       "title": "家庭模式：家长在家使用 AlloFlow 指南",
-      "summary": "说明家长在家创建学习支持时可用的功能、仅限学校使用的模块，以及教师与家庭清晰衔接的方式。",
+      "summary": "打开学校布置的作业、在家制作练习活动，并选择保存或提交作品的方式。",
       "blocks": [
-        { "type": "p", "runs": [{ "text": "家庭模式是面向家长和照护者的 AlloFlow 使用方式，便于在家中为自己的孩子创建学习支持材料。该模式已在 2026 年 8 月的更新中经过梳理与明确，让家长可访问的功能边界清晰透明。" }] },
-        { "type": "p", "runs": [{ "text": "如果您是向家庭布置学习任务的教师，请参阅 " }, { "link": "prepare-a-lesson.html", "text": "准备课程" }, { "text": "；本章介绍家庭自主运行 AlloFlow 的使用方式。" }] },
+        { "type": "p", "runs": [{ "strong": "学校布置了作业吗？" }, { "text": " 请先从教师发送的链接或练习文件开始，您无需启用家庭模式。如果页面要求付款、填写 AI 密钥或使用不熟悉的账号登录，请先向教师确认再继续。" }] },
+        { "type": "ul", "items": [
+          [{ "strong": "课堂链接或代码。" }, { "text": " 打开最新链接，并在教师提供代码时输入代码。如果链接已失效，请询问课堂会话是否仍处于开启状态。" }],
+          [{ "strong": "离线练习文件。" }, { "text": " 下载文件并用浏览器打开已保存的副本。如果设备阻止打开，请向教师索取纸质活动或其他格式。" }],
+          [{ "strong": "提交作业。" }, { "text": " 关闭活动前请查看说明。有些活动会在课堂期间提交答案，另一些活动则要求保存结果文件。如有疑问，请向教师确认需要提交什么以及如何提交。" }]
+        ] },
+        { "type": "p", "runs": [{ "text": "可在 apomera.github.io/AlloFlow/ 打印英文（families.html）或西班牙文（familias.html）家庭宣传页。教师可在打印前填写活动名称、提交说明和学校联系方式。如需备课，请参阅 " }, { "link": "prepare-a-lesson.html", "text": "准备课程" }, { "text": "。" }] },
         { "type": "h2", "text": "家长可以使用的功能" },
-        { "type": "p", "runs": [{ "text": "家庭模式采用贴近家庭场景的表述，提供完整的学习材料创建体验。家长可以为孩子制作分级阅读文本、词汇表、测验、视觉图卡和练习活动，使用 STEAM Lab 和学习中心工具，并管理保存在自己设备上的全部资料。多项工具会以更易懂的家庭术语呈现：词汇表显示为“词语助手”，教案显示为“家庭指南”，对齐工具也使用通俗语言说明。" }] },
-        { "type": "p", "runs": [{ "text": "以下两项功能被刻意保留：" }] },
-        { "type": "ul", "items": [
-          [{ "strong": "学习进度分析保持可用。" }, { "text": " 在家辅导的家长可以借此跟踪孩子的练习与进步。自 2026 年 8 月起，该面板仅显示练习和进度部分；班级名单导入与研究分析套件属于学校功能，不再出现在家庭模式中。" }],
-          [{ "strong": "侧边栏中的“探索冒险”面板默认展开，" }, { "text": " 因为许多家庭学习活动会围绕它展开。" }]
-        ] },
+        { "type": "p", "runs": [{ "text": "当您想自己制作练习活动时，请选择家长或照护者角色。家庭模式包含阅读支持、词汇表、测验和互动模拟。" }] },
+        { "type": "p", "runs": [{ "strong": "试试五分钟小活动。" }, { "text": " 一起阅读一段短文，请孩子挑出一个不熟悉的词语。结合句子猜测词义，再与词语助手（如有）对照想法，并邀请孩子画一个例子或用这个词造一个新句子。" }] },
+        { "type": "p", "runs": [{ "strong": "课堂分析" }, { "text": "面板可以查看练习与进步情况，" }, { "strong": "探索冒险" }, { "text": "面板提供故事类活动。请在孩子开始前先预览活动内容，尤其是可能生成新回复的活动。" }] },
         { "type": "h2", "text": "家庭模式不包含的功能" },
-        { "type": "p", "runs": [{ "text": "以下属于学校角色专用界面，在家庭模式中按设计关闭：" }] },
-        { "type": "ul", "items": [
-          [{ "text": "发起实时课堂会话（包括引导模式在内的所有入口）；" }],
-          [{ "text": "班级名册、QTI 与 LMS 导出，以及 LMS 集成区域；" }],
-          [{ "text": "家校桥梁发送功能和课堂会话工具；" }],
-          [{ "text": "受密码保护的教师工具与其他模式一样保持锁定。" }]
-        ] },
+        { "type": "p", "runs": [{ "text": "家庭模式将学校管理职能留给校方人员，不包含主持实时课堂、导入班级名册、研究工具以及导出至学校学习平台。涉及学校作业时，如需新链接、代码或替代活动，请联系教师。" }] },
         { "type": "h2", "text": "实用建议" },
         { "type": "ul", "items": [
-          [{ "strong": "独立使用时的资料默认保存在家庭本地设备上，" }, { "text": " 不会自动同步到其他设备。“保存项目”会生成一个可携带的文件，家庭应像保管其他学习记录一样妥善保护。如果使用托管服务、LMS、共享链接、AI 或可选连接流程，账户和存储方式可能不同，请以实际使用路径上的说明为准。" }],
-          [{ "strong": "AI 配置由家庭自主决定：" }, { "text": " 可使用自己的免费 Gemini 密钥、在 Gemini Canvas 中运行 AlloFlow，或使用本地模型。设置界面会逐步引导这三种方式。请参阅 " }, { "link": "troubleshooting.html", "text": "故障排除" }, { "text": "。" }],
-          [{ "strong": "给与家庭协作的教师：" }, { "text": " 最简洁的衔接方式仍是发送一份准备好的作业或单个工具链接，而不是要求家长复现您的完整配置。当家庭自主主导在家学习时，家庭模式最能发挥作用。" }]
-        ] }
+          [{ "strong": "保存您想保留的内容。" }, { "text": " 草稿可能会留在此设备的浏览器配置文件中，共用该配置文件的其他人可能会看到。使用" }, { "strong": "保存项目" }, { "text": "可将独立副本存入私人文件夹，并请与教师要求的结果文件分开保管。" }],
+          [{ "strong": "连接 AI 前先核实。" }, { "text": " 外部服务可能需要账号、接收您发送的内容或收取使用费用。切勿输入孩子的隐私信息。如果您更偏好现成活动，可尝试无需实时 AI 的练习（apomera.github.io/AlloFlow/ 上的 without-ai.html）。" }],
+          [{ "strong": "如果遇到问题，" }, { "text": " 请告知教师您操作到哪一步以及屏幕提示了什么，不要包含密码、课堂代码或其他孩子的信息。更多帮助请参阅 " }, { "link": "troubleshooting.html", "text": "故障排除" }, { "text": "。" }]
+        ] },
+        { "type": "p", "runs": [{ "strong": "翻译说明（草稿）：" }, { "text": " 本译文已按 2026 年 12 月 12 日的英文指南更新，目前正等待母语或流利审校人员最终核对。" }] }
       ]
     },
     {
       "code": "ru",
       "dir": "ltr",
       "endonym": "Русский",
+      "reviewStatus": "draft-pending-fluent-review",
+      "sourceVerified": "2026-12-12",
       "title": "Семейный режим: AlloFlow для родителей дома",
-      "summary": "Какие инструменты доступны родителям дома, что остаётся только для школы и как учителям удобно передавать задания семьям.",
+      "summary": "Откройте школьное задание, создайте тренировочное занятие дома и выберите, как сохранить или вернуть работу.",
       "blocks": [
-        { "type": "p", "runs": [{ "text": "Семейный режим создан для родителей и опекунов, которые используют AlloFlow дома, чтобы готовить учебную поддержку для своего ребёнка. В обновлении августа 2026 года его границы были пересмотрены и уточнены, чтобы доступные функции были понятными и продуманными." }] },
-        { "type": "p", "runs": [{ "text": "Если вы учитель и отправляете задания домой, см. " }, { "link": "prepare-a-lesson.html", "text": "Подготовка урока" }, { "text": "; эта глава посвящена семьям, которые работают в AlloFlow самостоятельно." }] },
+        { "type": "p", "runs": [{ "strong": "Школа прислала задание?" }, { "text": " Начните со ссылки или файла для практики от учителя. Семейный режим можно пропустить. Если появляется запрос на оплату, ключ ИИ или незнакомый вход в аккаунт, сначала уточните у учителя, прежде чем продолжать." }] },
+        { "type": "ul", "items": [
+          [{ "strong": "Ссылка или код класса." }, { "text": " Откройте последнюю ссылку и введите код, если учитель его дал. Если ссылка больше не работает, уточните, открыта ли ещё сессия." }],
+          [{ "strong": "Офлайн-файл для практики." }, { "text": " Скачайте файл и откройте сохранённую копию в браузере. Если устройство его блокирует, попросите бумажное задание или другой формат." }],
+          [{ "strong": "Сдача работы." }, { "text": " Проверьте инструкции перед закрытием задания. Одни задания отправляют ответы во время урока, другие просят сохранить файл с результатами. Если не уверены, спросите учителя, что и как нужно вернуть." }]
+        ] },
+        { "type": "p", "runs": [{ "text": "Распечатайте памятку для семей на английском (families.html) или испанском (familias.html) на apomera.github.io/AlloFlow/. Учителя могут дописать задание, правила сдачи и контакт школы перед печатью. О планировании уроков см. " }, { "link": "prepare-a-lesson.html", "text": "Подготовка урока" }, { "text": "." }] },
         { "type": "h2", "text": "Что доступно родителям" },
-        { "type": "p", "runs": [{ "text": "Семейный режим открывает инструменты создания материалов с понятными формулировками для дома. Родитель может создавать адаптированные тексты, словари, викторины, наглядные пособия и задания для ребёнка, пользоваться STEAM Lab и Центром обучения, а также управлять всеми сохранёнными материалами на своём устройстве. Несколько инструментов используют более простые названия: глоссарий отображается как помощник по словам, план урока — как семейное руководство, а инструменты соответствия стандартам описаны простым языком." }] },
-        { "type": "p", "runs": [{ "text": "Две возможности сохранены намеренно:" }] },
-        { "type": "ul", "items": [
-          [{ "strong": "Аналитика прогресса остаётся доступной." }, { "text": " Она помогает родителям при домашнем обучении отслеживать практику и успехи ребёнка. С августа 2026 года здесь показывается только сторона практики и прогресса: импорт списков класса и исследовательский модуль предназначены только для школ и не отображаются в Семейном режиме." }],
-          [{ "strong": "Панель «Приключение» открыта заранее" }, { "text": " на боковой панели, так как многие домашние занятия строятся вокруг неё." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "Выберите роль родителя или опекуна, если хотите создать задание самостоятельно. Семейный режим включает поддержку чтения, списки слов, викторины и симуляции." }] },
+        { "type": "p", "runs": [{ "strong": "Попробуйте пятиминутное занятие." }, { "text": " Прочитайте вместе короткий отрывок. Попросите ребёнка выбрать одно незнакомое слово. Попробуйте угадать его значение по предложению, затем сравните свои идеи с помощником по словам, если он доступен. Предложите ребёнку нарисовать пример или составить с этим словом новое предложение." }] },
+        { "type": "p", "runs": [{ "text": "Панель " }, { "strong": "Аналитика класса" }, { "text": " может показывать практику и прогресс. Панель " }, { "strong": "Приключение" }, { "text": " предлагает сюжетные задания. Просматривайте задание до того, как ребёнок начнёт, особенно если оно может создавать новые ответы." }] },
         { "type": "h2", "text": "Что недоступно в Семейном режиме" },
-        { "type": "p", "runs": [{ "text": "Эти разделы предназначены только для школьной роли и закрыты в Семейном режиме по замыслу:" }] },
-        { "type": "ul", "items": [
-          [{ "text": "запуск живого урока для класса (все точки входа, включая Пошаговый режим);" }],
-          [{ "text": "списки классов, экспорт QTI и LMS, а также раздел интеграции с LMS;" }],
-          [{ "text": "отправка через «Семейный мост» и инструменты классных сессий;" }],
-          [{ "text": "защищённые паролем инструменты для педагогов остаются закрытыми, как и везде." }]
-        ] },
+        { "type": "p", "runs": [{ "text": "Семейный режим оставляет школьное администрирование сотрудникам школы. В нём нет проведения живых уроков, импорта списков класса, исследовательских инструментов и экспорта на школьные учебные платформы. По школьному заданию обратитесь к учителю, если нужна новая ссылка, код или другое задание." }] },
         { "type": "h2", "text": "Практические рекомендации" },
         { "type": "ul", "items": [
-          [{ "strong": "Автономная работа по умолчанию сохраняется на устройстве семьи." }, { "text": " Она не появляется автоматически на другом устройстве. «Сохранить проект» создаёт переносимый файл, который семье стоит беречь как любую учебную запись. Облачные провайдеры, LMS, общие ссылки, ИИ или дополнительные подключения могут иметь иные правила хранения и учётных записей — ориентируйтесь на уведомление выбранного маршрута." }],
-          [{ "strong": "Настройка ИИ остаётся на выбор семьи:" }, { "text": " собственный бесплатный ключ Gemini, запуск AlloFlow внутри Gemini Canvas или локальная модель. Экран настройки пошагово объясняет все три варианта. См. " }, { "link": "troubleshooting.html", "text": "Устранение неполадок" }, { "text": "." }],
-          [{ "strong": "Учителям, взаимодействующим с семьями:" }, { "text": " самый удобный способ передачи — отправить готовое задание или ссылку на один инструмент, а не просить родителей воспроизводить всю вашу настройку. Семейный режим лучше всего работает, когда семья сама ведёт занятия дома." }]
-        ] }
+          [{ "strong": "Сохраняйте работу, которую хотите оставить." }, { "text": " Черновик может оставаться в профиле браузера на этом устройстве, и другие пользователи этого профиля смогут его увидеть. Используйте " }, { "strong": "Сохранить проект" }, { "text": ", чтобы сохранить отдельную копию в личной папке, и храните её отдельно от файла с результатами, который запросил учитель." }],
+          [{ "strong": "Проверьте перед подключением ИИ." }, { "text": " Сервис может требовать учётную запись, получать отправленные данные или взимать плату за использование. Не вводите личную информацию ребёнка. Если вы предпочитаете готовое задание, попробуйте практику без живого ИИ (without-ai.html на apomera.github.io/AlloFlow/)." }],
+          [{ "strong": "Если что-то пошло не так," }, { "text": " сообщите учителю, на каком шаге это произошло и что было на экране. Не указывайте пароли, коды класса и данные других детей. См. " }, { "link": "troubleshooting.html", "text": "Устранение неполадок" }, { "text": " для дополнительной помощи." }]
+        ] },
+        { "type": "p", "runs": [{ "strong": "Примечание о переводе (черновик):" }, { "text": " Этот перевод обновлён в соответствии с английским руководством от 12 декабря 2026 года и ожидает проверки носителем или свободно владеющим языком специалистом." }] }
       ]
     }
   ]

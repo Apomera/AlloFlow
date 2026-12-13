@@ -529,7 +529,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: frm,
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : '',
+        bilingualLang: /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(bi) ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -762,10 +762,10 @@
   function drawBilingualPills() {
     var host = $('bilingual-langs');
     if (!host || !bilingualMod || !bilingualMod.LANGUAGES) return;
-    var codes = Array.isArray(bilingualMod.SUPPORTED_LANGUAGES) ? bilingualMod.SUPPORTED_LANGUAGES : Object.keys(bilingualMod.LANGUAGES);
+    var codes = Array.isArray(bilingualMod.ALL_LANGUAGES) ? bilingualMod.ALL_LANGUAGES : (Array.isArray(bilingualMod.SUPPORTED_LANGUAGES) ? bilingualMod.SUPPORTED_LANGUAGES : Object.keys(bilingualMod.LANGUAGES));
     host.textContent = '';
     codes.forEach(function (code) {
-      var lang = bilingualMod.LANGUAGES[code];
+      var lang = (typeof bilingualMod.getLanguagePack === 'function' ? bilingualMod.getLanguagePack(code) : null) || bilingualMod.LANGUAGES[code];
       if (!lang) return;
       var on = state.homeLanguages.indexOf(lang.code) >= 0;
       var lbl = el('label', 'pill' + (on ? ' is-on' : ''));
@@ -781,14 +781,14 @@
         lbl.className = 'pill' + (cb.checked ? ' is-on' : '');
         remember();
         updateLiveCalculations();
-        if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages);
+        if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages, { allLanguages: true });
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', 'pill-name', lang.nativeName));
       lbl.appendChild(el('span', 'pill-ex', lang.name + (lang.dir === 'rtl' ? ' (RTL)' : '')));
       host.appendChild(lbl);
     });
-    if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages);
+    if (typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, host, state.homeLanguages, { allLanguages: true });
   }
 
   function drawStep2() {
@@ -941,7 +941,7 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
   var WS_BILINGUAL_FALLBACK = {
     es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee con atenci\u00f3n los datos del laboratorio y responde cada pregunta. Puedes tomar tu tiempo y revisar tu trabajo.', familyNoteHeading: 'Nota para la familia', familyNote: 'Practiquen juntos en casa revisando cada paso del laboratorio.' },
     fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis attentivement les donn\u00e9es du laboratoire et r\u00e9ponds \u00e0 chaque question. Tu peux prendre ton temps et v\u00e9rifier ton travail.', familyNoteHeading: 'Note pour la famille', familyNote: 'Pratiquez ensemble \u00e0 la maison en revoyant chaque \u00e9tape.' },
@@ -956,7 +956,15 @@
     ln: { code: 'ln', name: 'Lingala', nativeName: 'Ling\u00e1la', dir: 'ltr', directionsHeading: 'Malako (Ling\u00e1la)', directionsText: 'T\u00e1ng\u00e1 mal\u00e1mu mit\u00e1ngo mpe makambo ya laboratware, mpe yanol\u00e1 motuna mokomoko. Okoki kozwa nt\u00e1ngo na yo mpe kotala mosala na yo lisusu.', familyNoteHeading: 'Maloba mpo na libota', familyNote: 'B\u00f3mesana elongo na nd\u00e1ko na kotalaka lisusu eteni mokomoko ya laboratware.' },
     rw: { code: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr', directionsHeading: 'Amabwiriza (Ikinyarwanda)', directionsText: 'Soma witonze amakuru yavuye muri laboratwari, maze usubize buri kibazo. Ushobora gufata umwanya wawe no gusubiramo umukoro wawe.', familyNoteHeading: 'Ubutumwa bugenewe umuryango', familyNote: 'Mwitoze hamwe mu rugo musubiramo buri ntambwe ya laboratwari.' },
     rn: { code: 'rn', name: 'Kirundi', nativeName: 'Ikirundi', dir: 'ltr', directionsHeading: 'Amabwirizwa (Ikirundi)', directionsText: 'Soma witonze amakuru avuye muri laboratware, maze wishure ikibazo cose. Urashobora gufata umwanya wawe no gusubiramwo igikorwa cawe.', familyNoteHeading: 'Ubutumwa bwagenewe umuryango', familyNote: 'Mwimenyereze hamwe muhira musubiramwo intambwe yose ya laboratware.' },
-    ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', directionsText: '\u062f \u0644\u0627\u0628\u0631\u0627\u062a\u0648\u0627\u0631 \u0645\u0639\u0644\u0648\u0645\u0627\u062a \u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626. \u062a\u0627\u0633\u0648 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u0626 \u0627\u0648 \u062e\u067e\u0644 \u06a9\u0627\u0631 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.', familyNoteHeading: '\u06a9\u0648\u0631\u0646\u06cd \u062a\u0647 \u06cc\u0627\u062f\u069a\u062a', familyNote: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u06cc\u0648\u0681\u0627\u06cc \u062a\u0645\u0631\u06cc\u0646 \u0648\u06a9\u0693\u0626 \u0627\u0648 \u062f \u0644\u0627\u0628\u0631\u0627\u062a\u0648\u0627\u0631 \u0647\u0631 \u06ab\u0627\u0645 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.' }
+    ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', directionsText: '\u062f \u0644\u0627\u0628\u0631\u0627\u062a\u0648\u0627\u0631 \u0645\u0639\u0644\u0648\u0645\u0627\u062a \u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626. \u062a\u0627\u0633\u0648 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u0626 \u0627\u0648 \u062e\u067e\u0644 \u06a9\u0627\u0631 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.', familyNoteHeading: '\u06a9\u0648\u0631\u0646\u06cd \u062a\u0647 \u06cc\u0627\u062f\u069a\u062a', familyNote: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u06cc\u0648\u0681\u0627\u06cc \u062a\u0645\u0631\u06cc\u0646 \u0648\u06a9\u0693\u0626 \u0627\u0648 \u062f \u0644\u0627\u0628\u0631\u0627\u062a\u0648\u0627\u0631 \u0647\u0631 \u06ab\u0627\u0645 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.' },
+    uk: { code: 'uk', name: "Ukrainian", nativeName: "Українська", dir: 'ltr', directionsHeading: "Вказівки (Українська)", directionsText: "Уважно прочитай лабораторні дані й відповідай на кожне запитання. Можеш не поспішати й перевірити роботу.", familyNoteHeading: "Примітка для родини", familyNote: "Тренуйтеся разом удома, крок за кроком перевіряючи лабораторну роботу." },
+    ru: { code: 'ru', name: "Russian", nativeName: "Русский", dir: 'ltr', directionsHeading: "Инструкции (Русский)", directionsText: "Внимательно прочитай лабораторные данные и ответь на каждый вопрос. Можно не спешить и проверить работу.", familyNoteHeading: "Заметка для семьи", familyNote: "Занимайтесь вместе дома, шаг за шагом проверяя лабораторную работу." },
+    hi: { code: 'hi', name: "Hindi", nativeName: "हिन्दी", dir: 'ltr', directionsHeading: "निर्देश (हिन्दी)", directionsText: "प्रयोगशाला के आँकड़ों को ध्यान से पढ़ो और हर सवाल का जवाब दो। तुम अपना समय ले सकते हो और काम जाँच सकते हो।", familyNoteHeading: "परिवार के लिए नोट", familyNote: "घर पर प्रयोग के हर चरण को साथ मिलकर दोहराएँ।" },
+    bn: { code: 'bn', name: "Bengali", nativeName: "বাংলা", dir: 'ltr', directionsHeading: "নির্দেশনা (বাংলা)", directionsText: "পরীক্ষাগারের তথ্য মন দিয়ে পড়ো এবং প্রতিটি প্রশ্নের উত্তর দাও। তুমি সময় নিয়ে কাজ যাচাই করতে পারো।", familyNoteHeading: "পরিবারের জন্য বার্তা", familyNote: "বাড়িতে পরীক্ষার প্রতিটি ধাপ একসঙ্গে পর্যালোচনা করুন।" },
+    ur: { code: 'ur', name: "Urdu", nativeName: "اردو", dir: 'rtl', directionsHeading: "ہدایات (اردو)", directionsText: "تجربہ گاہ کا ڈیٹا غور سے پڑھو اور ہر سوال کا جواب دو۔ تم اپنا وقت لے سکتے ہو اور کام جانچ سکتے ہو۔", familyNoteHeading: "خاندان کے لیے نوٹ", familyNote: "گھر پر تجربے کے ہر مرحلے کو ساتھ مل کر دہرائیں۔" },
+    ne: { code: 'ne', name: "Nepali", nativeName: "नेपाली", dir: 'ltr', directionsHeading: "निर्देशन (नेपाली)", directionsText: "प्रयोगशालाका तथ्याङ्क ध्यान दिएर पढ अनि हरेक प्रश्नको उत्तर देऊ। तिमी आफ्नै समय लिएर काम जाँच्न सक्छौ।", familyNoteHeading: "परिवारका लागि सन्देश", familyNote: "घरमा प्रयोगका हरेक चरण सँगै मिलेर दोहोर्याउनुहोस्।" },
+    ko: { code: 'ko', name: "Korean", nativeName: "한국어", dir: 'ltr', directionsHeading: "안내 (한국어)", directionsText: "실험 자료를 주의 깊게 읽고 각 질문에 답해 보세요. 천천히 풀고 답을 확인해도 됩니다.", familyNoteHeading: "가족 안내", familyNote: "가정에서 실험 단계를 함께 살펴보며 연습해 보세요." },
+    tl: { code: 'tl', name: "Tagalog", nativeName: "Tagalog", dir: 'ltr', directionsHeading: "Mga tagubilin (Tagalog)", directionsText: "Basahin nang mabuti ang datos ng laboratoryo at sagutin ang bawat tanong. Maaari kang maglaan ng oras at suriin ang gawa mo.", familyNoteHeading: "Paalala para sa pamilya", familyNote: "Magsanay nang magkasama sa bahay sa pagrepaso ng bawat hakbang ng laboratoryo." }
   };
   var ANGLE_CLASS_CHOICES = ['Acute (< 90 deg)', 'Right (90 deg)', 'Obtuse (91-179 deg)', 'Straight (180 deg)'];
 
@@ -1006,7 +1014,7 @@
     if (!code) return null;
     var fb = WS_BILINGUAL_FALLBACK[code];
     var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
-    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var src = mod && ((typeof mod.getLanguagePack === 'function' && mod.getLanguagePack(code)) || (mod.LANGUAGES && mod.LANGUAGES[code])) || null;
     var str = src && src.strings ? src.strings : null;
     var isCheck = typeof isCheckArg === 'boolean' ? isCheckArg : !!(state && (state.mode === 'probe' || state.mode === 'check'));
     var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
@@ -1206,6 +1214,9 @@
     var wsBtn = $('download-worksheet');
     var cerBtn = $('download-cer');
     var cerDocxBtn = $('download-cer-docx');
+    var viewDiBtn = $('view-di-script');
+    var diBtn = $('download-di-script');
+    var stemMathLive = $('stem-teach-math-live');
     var bundleBtn = $('download-bundle');
     if (!sheet) return;
     sheet.textContent = '';
@@ -1216,6 +1227,9 @@
       if (wsBtn) wsBtn.hidden = true;
       if (cerBtn) cerBtn.hidden = true;
       if (cerDocxBtn) cerDocxBtn.hidden = true;
+      if (viewDiBtn) viewDiBtn.hidden = true;
+      if (diBtn) diBtn.hidden = true;
+      if (stemMathLive) stemMathLive.hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
@@ -1499,6 +1513,22 @@
     if (wsBtn) wsBtn.hidden = false;
     if (cerBtn) cerBtn.hidden = false;
     if (cerDocxBtn) cerDocxBtn.hidden = false;
+    var hideStemDi = stemIsCheck || !(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildStemMathDiScriptHtml === 'function');
+    if (viewDiBtn) viewDiBtn.hidden = hideStemDi;
+    if (diBtn) diBtn.hidden = hideStemDi;
+    if (stemMathLive) {
+      stemMathLive.hidden = hideStemDi;
+      if (!hideStemDi) {
+        var sAct = (cfg && cfg.activity) || '';
+        if (sAct === 'stem_geometry_grid') {
+          stemMathLive.href = 'packets-math-teach.html#family=mul-6';
+          stemMathLive.textContent = 'Teach multiplication facts live';
+        } else {
+          stemMathLive.href = 'packets-word-problem-teach.html';
+          stemMathLive.textContent = 'Teach word-problem schemas live';
+        }
+      }
+    }
     if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
   }
 
@@ -1811,6 +1841,18 @@
       }
     });
     return lazyScriptPromises[file];
+  }
+
+  var readAloudLoadTried = false;
+  function ensureReadAloudClips() {
+    var hasClips = function () {
+      return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.stem_lab);
+    };
+    if (hasClips()) return Promise.resolve(true);
+    if (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''))) {
+      return Promise.resolve(false);
+    }
+    return loadLocalScript('packets_read_aloud_stem_lab.js', 'data-allo-ra-stem', hasClips);
   }
 
   function ensureDocxTools() {
@@ -2160,6 +2202,27 @@
     });
   }
 
+  function downloadStemDiScript() {
+    if (!built || !builtCfg) buildNow();
+    if (!builtCfg) return false;
+    var mode = (builtCfg && builtCfg.mode) || (state && state.mode) || 'practice';
+    if (mode === 'probe' || mode === 'check') {
+      announce('Teacher DI scripts are available in Practice mode only.');
+      return false;
+    }
+    if (!window.AlloPacketHandoff || typeof window.AlloPacketHandoff.buildStemMathDiScriptHtml !== 'function') {
+      announce('Teacher DI script builder did not load.');
+      return false;
+    }
+    var html = window.AlloPacketHandoff.buildStemMathDiScriptHtml(builtCfg);
+    if (!html) return false;
+    var slugBase = (built && built.plain ? built.plain.replace(/\.html$/i, '') : 'stem-lab');
+    var fname = slugBase + '-teacher-di-script.html';
+    downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+    announce('Downloaded ' + fname + '.');
+    return true;
+  }
+
   function downloadStemClassroomBundle() {
     if (!built || !builtCfg || builtCfg.allowReadAloudInCheck !== readAloudForBuild()) buildNow();
     if (!built || !built.html || !builtCfg) {
@@ -2200,6 +2263,14 @@
         if (cerDocxEntry && cerDocxEntry.bytes) {
           zip.add(cerDocxEntry.name, cerDocxEntry.bytes);
           bundleFiles.push({ name: cerDocxEntry.name, role: 'Editable Word', note: 'Editable Word CER Lab Report (.docx)' });
+        }
+        var stemModeNow = (builtCfg && builtCfg.mode) || (state && state.mode) || 'practice';
+        if (stemModeNow !== 'probe' && stemModeNow !== 'check' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildStemMathDiScriptHtml === 'function') {
+          var stemDiHtml = window.AlloPacketHandoff.buildStemMathDiScriptHtml(builtCfg);
+          if (stemDiHtml) {
+            zip.add('07-Teacher-DI-Script.html', enc.encode(stemDiHtml));
+            bundleFiles.push({ name: '07-Teacher-DI-Script.html', role: 'Teacher script', note: 'Printable Teacher Direct Instruction script (Practice mode)' });
+          }
         }
         if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
           zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
@@ -2746,6 +2817,15 @@
   }
 
   function buildNow() {
+    if ((state.mode !== 'probe' || readAloudForBuild() !== false) && !(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.stem_lab) && !readAloudLoadTried) {
+      readAloudLoadTried = true;
+      if (!(typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || '')))) {
+        $('making').hidden = false;
+        setText('making-line', 'Loading read-aloud recordings...');
+        ensureReadAloudClips().then(function () { buildNow(); });
+        return;
+      }
+    }
     resetPreview();
     built = null;
     builtCfg = null;
@@ -3098,9 +3178,44 @@
     return true;
   }
 
+  function applyHashRoute() {
+    var h = window.location ? String(window.location.hash || '') : '';
+    if (!h || h.charAt(0) !== '#' || h.indexOf('=') < 0) return false;
+    var params = Object.create(null);
+    h.slice(1).split('&').forEach(function (pair) {
+      var at = pair.indexOf('=');
+      if (at < 1) return;
+      var k = pair.slice(0, at).trim().toLowerCase();
+      var v = pair.slice(at + 1).trim();
+      try { v = decodeURIComponent(v); } catch (_) {}
+      if (k) params[k] = v;
+    });
+    var wantScriptOnly = (params.script === '1' || params.script === 'true') && !params.activity && !params.starter;
+    if (!params.activity && !params.starter && !wantScriptOnly) return false;
+    var allSt = stem.starters();
+    var chosen = (params.starter && stem.starterById(params.starter))
+      || (params.activity && allSt.filter(function (s) { return s.activity === params.activity; })[0])
+      || (wantScriptOnly && allSt.length ? allSt[0] : null)
+      || null;
+    if (!chosen) return false;
+    applyStarter(chosen);
+    state.mode = 'practice';
+    remember();
+    try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    if (params.script === '1') {
+      gotoStep(3, false);
+      if ($('paper-stem-fold')) $('paper-stem-fold').open = true;
+      showReopenNote('Loaded "' + (state.title || chosen.title) + '" in Practice mode. Your Teacher DI script is ready under Print lab recording sheet.', [], null);
+    } else {
+      gotoStep(2, false);
+      showReopenNote('Loaded "' + (state.title || chosen.title) + '" in Practice mode.', [], null);
+    }
+    return true;
+  }
+
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
-    if (!handoff) return;
+    if (!handoff) { applyHashRoute(); return; }
     var h = window.location ? window.location.hash : '';
     if (h === (handoff.DRAFT_HASH || '#import-draft') && typeof handoff.takeDraft === 'function') {
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
@@ -3109,7 +3224,10 @@
       }, function () {});
       return;
     }
-    if (typeof handoff.take !== 'function' || h !== (handoff.HASH || '#open-file')) return;
+    if (typeof handoff.take !== 'function' || h !== (handoff.HASH || '#open-file')) {
+      applyHashRoute();
+      return;
+    }
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     handoff.take().then(function (file) {
       if (file && file.bytes) handleReopenBytes(file.bytes, file.name);
@@ -3275,6 +3393,38 @@
     var cerDocxBtn = $('download-cer-docx');
     if (cerDocxBtn) {
       cerDocxBtn.addEventListener('click', function () { downloadStemCerDocx(); });
+    }
+    var viewDiBtn = $('view-di-script');
+    if (viewDiBtn) {
+      viewDiBtn.addEventListener('click', function () {
+        if (!built) buildNow();
+        var cfg = builtCfg || buildLessonConfig();
+        if (!cfg || cfg.mode === 'probe' || cfg.mode === 'check') return;
+        var st = {
+          activity: cfg.activity,
+          title: cfg.title,
+          mode: cfg.mode,
+          items: cfg.items,
+          stretchItems: cfg.stretchItems,
+          homeLanguages: Array.isArray(cfg.homeLanguages) ? cfg.homeLanguages.slice() : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []),
+        };
+        if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openStemDiScript === 'function') {
+          window.AlloPacketPrintCards.openStemDiScript(st);
+          return;
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.ensurePrintCards === 'function') {
+          window.AlloPacketHandoff.ensurePrintCards(document, window).then(function (pc) {
+            if (pc && typeof pc.openStemDiScript === 'function') pc.openStemDiScript(st);
+            else downloadStemDiScript();
+          }).catch(function () { downloadStemDiScript(); });
+        } else {
+          downloadStemDiScript();
+        }
+      });
+    }
+    var diBtn = $('download-di-script');
+    if (diBtn) {
+      diBtn.addEventListener('click', function () { downloadStemDiScript(); });
     }
     var bundleBtn = $('download-bundle');
     if (bundleBtn) {

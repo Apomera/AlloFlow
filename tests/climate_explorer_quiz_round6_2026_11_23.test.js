@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const TOOL = process.env.CLIMATE_TOOL_FILE || 'stem_lab/stem_tool_climateExplorer.js';
 const SRC = fs.readFileSync(TOOL, 'utf8');
@@ -16,12 +17,10 @@ const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").rep
 
 // The shipped bank after its load-time rotation, with the why / why-not tables applied (no re-implementation).
 function bank() {
-  const i = SRC.indexOf('      var QUIZ = [');
-  const rot = SRC.indexOf('})();', i) + 5;
-  const w = SRC.indexOf('      var QUIZ_WHY = [');
-  const tail = SRC.slice(w, SRC.indexOf('// ═══ CANVAS: Donut Chart', w));
+  const quizBlock = sliceBetween(SRC, '      var QUIZ = [', '})();', { file: TOOL, label: 'QUIZ', includeEnd: true });
+  const tail = sliceBetween(SRC, '      var QUIZ_WHY = [', '// ═══ CANVAS: Donut Chart', { file: TOOL, label: 'QUIZ_WHY' });
   const pre = 'var CARBON_BUDGETS=[{gtRemaining:170},{gtRemaining:525},{gtRemaining:1055}];var GLOBAL_EMISSIONS_RATE=42;';
-  return new Function('t', pre + SRC.slice(i, rot) + ';' + tail + '; return QUIZ;')((k, fb) => fb || k);
+  return new Function('t', pre + quizBlock + ';' + tail + '; return QUIZ;')((k, fb) => fb || k);
 }
 const ALL_OPEN = { transport: true, food: true, energy: true, digital: true, shopping: true, waste: true };
 const UNCOUNTED = ['stream_4k', 'gaming', 'videocall', 'pc_work', 'ai_video', 'ai_voice', 'ai_code', 'tshirt', 'online_order', 'fastfashion', 'bottled_water'];

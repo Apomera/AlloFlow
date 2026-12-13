@@ -869,18 +869,20 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
   });
 
   it('Workstream D: IT Privacy Guide & About page accuracy, full and subset site plans, and 100% SHA-256 desktop mirror parity across all 22 Wave 154 deliverables', () => {
-    // 1. packets-it.html & packets-about.html factual alignment
+    // 1. packets-it.html & packets-about.html factual alignment (updated 2026-12-12: 14 core + 8 draft Word Sounds languages, Piper voices, RTI vault, Class/RTI pages)
     const itHtml = read('packets-it.html');
     expect(itHtml).toContain('14 days');
     expect(itHtml).not.toContain('30 days');
-    expect(itHtml).toContain('10-language');
+    expect(itHtml).toContain('14-language');
     expect(itHtml).not.toContain('6-language');
     expect(itHtml).toContain('Maze Reading in <code>packets-maze.html</code> and AAC Boards in <code>packets-aac.html</code>');
+    expect(itHtml).toContain('packets-rti.html');
+    expect(itHtml).toContain('packets-cat.html');
 
     const aboutHtml = read('packets-about.html');
     expect(aboutHtml).toContain('Send feedback');
-    // 2026-12-07: the About page gained "Dynamic practice and the Teacher script", so its date moved.
-    expect(aboutHtml).toContain('2026-12-07');
+    // 2026-12-12: About page updated to include Make for my class and RTI studies and local norms.
+    expect(aboutHtml).toContain('2026-12-12');
 
     // 2. Full Packets site plan and all per-page subset plans
     const fullPlan = SITE_BUILD.plan();

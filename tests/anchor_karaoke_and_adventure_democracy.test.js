@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { readHostSource } from './helpers/host_source.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const require = createRequire(import.meta.url);
@@ -160,9 +161,10 @@ describe('Anchor Chart Unified Karaoke TTS & P2P Adventure Democracy Mode 2.0', 
   it('all 3 hosts and PhaseKHelpers wire anchor-chart audio retention and closed-loop P2P Adventure Democracy 2.0', () => {
     const pk = fs.readFileSync(path.join(ROOT, 'phase_k_helpers_source.jsx'), 'utf8');
     expect(pk).toContain("'anchor-chart-active'");
+    const readAloudService = fs.readFileSync(path.join(ROOT, 'read_aloud_audio_service_source.jsx'), 'utf8');
+    expect(readAloudService).toContain("if (resource.type === 'anchor-chart')");
     for (const rel of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
-      const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-      expect(src).toContain("if (resource.type === 'anchor-chart')");
+      const src = readHostSource(rel);
       expect(src).toContain("kind: 'adv_proposal'");
       expect(src).toContain("kind: 'adv_ballot'");
       expect(src).toContain("kind: 'adv_ballot_vote'");

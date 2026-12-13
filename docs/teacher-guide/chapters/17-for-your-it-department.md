@@ -81,7 +81,7 @@ Use fictional material for testing. The public browser app can save an API key i
 1. Open the app on a managed device with your standard filtering and confirm it loads and a sample tool runs.
 2. Watch the network tab during generation, live delivery, exports, and any connected tool. Compare every destination with the deployment's approved allowlist and investigate unexpected traffic.
 3. Review the repository if your process requires code review; the license permits it and the build is reproducible from source.
-4. If you deploy the evaluation portal, inspect its `Code.gs` for network-capable services such as `UrlFetchApp` before approval. The source reviewed for this guide on 22 August 2026 contains zero `UrlFetchApp` references; repeat the check against the exact commit you deploy, and separately review Google services the script intentionally uses inside your tenant.
+4. If you deploy the evaluation portal, inspect its `Code.gs` for network-capable services such as `UrlFetchApp` before approval. The source reviewed for this guide on 12 December 2026 contains zero `UrlFetchApp` references; repeat the check against the exact commit you deploy, and separately review Google services the script intentionally uses inside your tenant.
 
 ## The two-sentence version for a busy director
 

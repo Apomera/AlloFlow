@@ -21982,7 +21982,7 @@ var i = 0;
                   h('div', { className: 'iss-dock-inspector-heading' },
                     h('label', { htmlFor: 'iss-dock-forecast-time' }, __alloT('stem.spacestation.dock_forecast_inspect', 'Inspect the coast')),
                     h('span', null, __alloT('stem.spacestation.dock_forecast_prediction_only', 'PREDICTION ONLY'))),
-                  h('input', { id: 'iss-dock-forecast-time', 'data-dock-forecast-time': true, type: 'range', min: 0, max: 60, step: 'any', defaultValue: 60, 'aria-valuetext': '+60.0 s', 'aria-describedby': 'iss-dock-forecast-inspect-help',
+                  h('input', { id: 'iss-dock-forecast-time', 'data-dock-forecast-time': true, type: 'range', min: 0, max: 60, step: 'any', defaultValue: 60, 'aria-valuetext': __alloT('stem.spacestation.dock_forecast_time_initial', '+60.0 s'), 'aria-describedby': 'iss-dock-forecast-inspect-help',
                     onChange: function (e) { flightControl(e, '_dockSetForecastTime', e.target.value); },
                     onKeyDown: function (e) {
                       if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -26459,7 +26459,7 @@ var i = 0;
             h('div', { className: 'iss-arm-preview-key' }, h('span', null, text('key_future', 'Violet · future arm and hand path')), h('span', null, text('key_actual', 'White · current hand')), h('span', null, text('key_dots', 'Dots · 10 seconds apart'))),
             renderMapArmSpeedChart(),
             h('label', { className: 'iss-arm-preview-time', htmlFor: 'iss-arm-preview-time' }, h('span', null, text('time_label', 'Preview time'), h('strong', { 'data-iss-arm-preview-reading': 'time' }, '+30.00 s')),
-              h('input', { id: 'iss-arm-preview-time', type: 'range', min: 0, max: 120, step: .25, defaultValue: 30, 'aria-valuetext': '+30.00 s', 'data-iss-arm-preview-time': '', 'aria-describedby': 'iss-arm-preview-help', onChange: function (event) { call('_issSeekArmPreview', Number(event.target.value)); } })),
+              h('input', { id: 'iss-arm-preview-time', type: 'range', min: 0, max: 120, step: .25, defaultValue: 30, 'aria-valuetext': __alloT('stem.spacestation.map_light_arm_preview_time_initial', '+30.00 s'), 'data-iss-arm-preview-time': '', 'aria-describedby': 'iss-arm-preview-help', onChange: function (event) { call('_issSeekArmPreview', Number(event.target.value)); } })),
             h('div', { className: 'iss-arm-preview-actions' },
               h('button', { type: 'button', 'data-iss-arm-preview-play': '', 'aria-pressed': false, onClick: function () { call('_issPlayArmPreview'); } }, text('play', 'Play preview 10×')),
               h('button', { type: 'button', 'data-iss-arm-preview-apply': '', 'aria-describedby': 'iss-arm-preview-advance-help', onClick: function () { call('_issApplyArmPreview'); } }, text('advance', 'Advance') + ' +30.00 s'),
@@ -26803,7 +26803,7 @@ var i = 0;
               h('span', { 'data-iss-arm-preview-stage-reading': '' }, ''),
               h('button', { type: 'button', 'data-iss-arm-preview-stage-play': '', 'aria-pressed': false, onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issPlayArmPreview) cv._issPlayArmPreview(); } }, __alloT('stem.spacestation.map_light_arm_preview_play', 'Play preview 10×')),
               h('button', { type: 'button', 'data-iss-arm-preview-stage-close': '', 'aria-label': __alloT('stem.spacestation.map_light_arm_preview_close', 'Close arm preview'), onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issToggleArmPreview) cv._issToggleArmPreview(false); } }, '×'),
-              h('input', { type: 'range', min: 0, max: 120, step: .25, defaultValue: 30, 'aria-valuetext': '+30.00 s', 'data-iss-arm-preview-stage-time': '', 'aria-label': __alloT('stem.spacestation.map_light_arm_preview_stage_time', '3D arm preview time'), onChange: function (event) { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSeekArmPreview) cv._issSeekArmPreview(Number(event.target.value)); } }),
+              h('input', { type: 'range', min: 0, max: 120, step: .25, defaultValue: 30, 'aria-valuetext': __alloT('stem.spacestation.map_light_arm_preview_time_initial', '+30.00 s'), 'data-iss-arm-preview-stage-time': '', 'aria-label': __alloT('stem.spacestation.map_light_arm_preview_stage_time', '3D arm preview time'), onChange: function (event) { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issSeekArmPreview) cv._issSeekArmPreview(Number(event.target.value)); } }),
               h('button', { type: 'button', 'data-iss-arm-preview-stage-apply': '', 'aria-describedby': 'iss-arm-preview-advance-help', onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issApplyArmPreview) cv._issApplyArmPreview(); } }, __alloT('stem.spacestation.map_light_arm_preview_advance', 'Advance'))),
             h('div', { className: 'iss-forecast-stage', 'data-iss-forecast-stage': '', hidden: true },
               h('span', { 'data-iss-forecast-time': '' }, 'Preview +5:00'),

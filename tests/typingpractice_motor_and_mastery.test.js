@@ -1,17 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const root = process.cwd();
+const FILE = 'stem_lab/stem_tool_typingpractice.js';
 const source = fs.readFileSync(
-  path.join(root, 'stem_lab/stem_tool_typingpractice.js'),
+  path.join(root, FILE),
   'utf8'
 );
 
 function extractFunction(name) {
-  const start = source.indexOf('function ' + name + '(');
-  if (start < 0) throw new Error('Function not found: ' + name);
-  const brace = source.indexOf('{', start);
+  const start = indexOfOrThrow(source, 'function ' + name + '(', { file: FILE, label: name });
+  const brace = indexOfOrThrow(source, '{', { from: start, file: FILE, label: name + ' {' });
   let depth = 0;
   let quote = null;
   let escaped = false;
@@ -45,10 +46,8 @@ const keyFilter = compileFunction('typingPracticeKeyFilter');
 // Sticky Shift follows the real layout, so it needs the keyboard model
 // (SECTION 2b) and the lesson section that holds the layout helpers (2d).
 const stickyShift = (() => {
-  const start = source.indexOf('  // SECTION 2b: KEYBOARD LAYOUT');
-  const end = source.indexOf('  // SECTION 2c: AUDIO CUES');
   const helpers = ['fingerLabel', 'typingPracticeKeyName'].map((n) => extractFunction(n)).join('\n');
-  const core = Function('__alloTPT', source.slice(start, end) + '\n' + helpers + '\nreturn { typingPracticeLayoutStickyShift: typingPracticeLayoutStickyShift };')((k, fb) => fb);
+  const core = Function('__alloTPT', sliceBetween(source, '  // SECTION 2b: KEYBOARD LAYOUT', '  // SECTION 2c: AUDIO CUES', { file: FILE, label: 'keyboard layout' }) + '\n' + helpers + '\nreturn { typingPracticeLayoutStickyShift: typingPracticeLayoutStickyShift };')((k, fb) => fb);
   return compileFunction('typingPracticeApplyStickyShift', core);
 })();
 const textSignature = compileFunction('typingPracticeTextSignature');
@@ -106,15 +105,13 @@ describe('Typing Practice motor timing windows', () => {
   });
 
   it('applies motor windows only in the physical-keyboard keydown path', () => {
-    const start = source.indexOf('var onKeyDown = useCallback');
-    const end = source.indexOf('var onAssistiveInput = function', start);
-    const block = source.slice(start, end);
+    const block = sliceBetween(source, 'var onKeyDown = useCallback', 'var onAssistiveInput = function', { file: FILE, label: 'onKeyDown' });
     expect(block).toContain("var physicalKey = typeof e.code === 'string' && e.code !== '' && e.code !== 'Unidentified';");
     expect(block).toContain('if (physicalKey) {');
     expect(block).toContain('typingPracticeKeyFilter(motor, keyFilterMemoryRef.current, key, !!e.repeat, Date.now())');
     expect(block).toContain('var onKeyUp = function(e)');
     expect(source).toContain('onKeyDown: onKeyDown, onKeyUp: onKeyUp,');
-    const assistive = source.slice(end, source.indexOf('var onTypingPaste', end));
+    const assistive = sliceBetween(source, 'var onAssistiveInput = function', 'var onTypingPaste', { file: FILE, label: 'onAssistiveInput' });
     expect(assistive).not.toContain('typingPracticeKeyFilter');
   });
 });

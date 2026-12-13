@@ -1,0 +1,267 @@
+/* AlloFlow Packets: On-Screen Math Fact Teaching Studio (zero inline styles, strict CSP) */
+.mt-stage-card {
+  border: 2px solid var(--line-strong, #64748b);
+  border-radius: 16px;
+  padding: 1.5rem;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #0f172a);
+  text-align: center;
+  margin: 1rem 0;
+}
+.mt-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.92rem;
+}
+.mt-badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent, #124e45);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.mt-badge-firmup {
+  background: var(--accent-soft, #eef0fb);
+}
+.mt-equation {
+  font-size: clamp(2.4rem, 7vw, 4.2rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  margin: 0.75rem 0;
+  line-height: 1.15;
+}
+.mt-answer-cover {
+  display: inline-block;
+  min-width: 1.8ch;
+  padding: 0 0.25em;
+  border-radius: 10px;
+  border: 2.5px dashed var(--accent, #3730a3);
+  background: var(--accent-soft, #eef0fb);
+}
+.mt-prompt {
+  font-size: 1.18rem;
+  font-weight: 600;
+  margin: 0.5rem auto;
+  max-width: 40rem;
+}
+.mt-cue {
+  margin: 0.65rem auto;
+  max-width: 40rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border-left: 4px solid var(--accent, #3730a3);
+  background: var(--accent-soft, #eef0fb);
+  color: var(--ink, #0f172a);
+  text-align: left;
+  font-size: 1rem;
+}
+.mt-wait-wrap {
+  margin: 0.85rem auto 0.5rem;
+  max-width: 24rem;
+}
+.mt-wait-bar {
+  width: 100%;
+  height: 12px;
+}
+.mt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 1.15rem;
+}
+.mt-controls .btn {
+  min-height: 48px;
+  padding: 0.65rem 1.25rem;
+  font-size: 1.05rem;
+}
+.mt-correction {
+  margin: 1rem auto 0;
+  max-width: 42rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  border: 2px solid var(--accent, #3730a3);
+  background: var(--accent-soft, #eef0fb);
+  color: var(--ink, #0f172a);
+  text-align: left;
+}
+.mt-correction ol {
+  margin: 0.45rem 0 0;
+  padding-left: 1.35rem;
+}
+.mt-kbd-hint {
+  margin-top: 0.85rem;
+  font-size: 0.86rem;
+  opacity: 0.85;
+}
+.mt-firmup-box {
+  margin: 0.9rem 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong, #64748b);
+  background: var(--note, #f1f5f9);
+  color: var(--ink, #0f172a);
+}
+.mt-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.mt-stat {
+  border: 1.5px solid var(--line-strong, #64748b);
+  border-radius: 12px;
+  padding: 0.85rem;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #0f172a);
+  text-align: center;
+}
+.mt-stat strong {
+  display: block;
+  font-size: 1.8rem;
+  line-height: 1.2;
+}
+.mt-group-summary {
+  margin: 0.9rem 0;
+  overflow-x: auto;
+}
+.mt-group-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.mt-group-table th,
+.mt-group-table td {
+  border: 1px solid var(--line, #c6d6d0);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: middle;
+}
+.mt-group-table th {
+  background: var(--soft, #e8f3ef);
+}
+.mt-group-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.mt-group-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.85rem auto 0.25rem;
+  max-width: 40rem;
+}
+.mt-student-chip {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid var(--accent, #3730a3);
+  background: var(--surface, #ffffff);
+  color: var(--ink, #0f172a);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mt-student-chip[aria-pressed="false"] {
+  border-style: dashed;
+  background: #fef2f2;
+  border-color: #991b1b;
+  color: #991b1b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .mt-student-chip[aria-pressed="false"] {
+    background: #450a0a;
+    border-color: #fca5a5;
+    color: #fecaca;
+  }
+}
+.mt-bilingual-bar {
+  margin: 0.6rem auto;
+  max-width: 40rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong, #64748b);
+  background: var(--note, #f1f5f9);
+  color: var(--ink, #0f172a);
+  font-size: 0.98rem;
+}
+.mt-bilingual-bar[dir="rtl"] {
+  text-align: right;
+}
+.mt-visual {
+  margin: 0.45rem auto 0.65rem;
+  max-width: 34rem;
+  display: flex;
+  justify-content: center;
+}
+.mt-visual[hidden] {
+  display: none;
+}
+.mt-visual-svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.mt-dot-a {
+  fill: var(--accent, #124e45);
+}
+.mt-dot-b {
+  fill: var(--card, #ffffff);
+  stroke: var(--accent, #124e45);
+  stroke-width: 2.5;
+}
+.mt-dot-sub {
+  fill: var(--soft, #e8f3ef);
+  stroke: var(--accent, #124e45);
+  stroke-width: 1.5;
+}
+.mt-cross {
+  stroke: #991b1b;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.mt-split-line {
+  stroke: var(--accent, #124e45);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  opacity: 0.65;
+}
+.mt-group-box {
+  fill: var(--soft, #e8f3ef);
+  stroke: var(--accent, #124e45);
+  stroke-width: 1.5;
+}
+.mt-ten-frame {
+  fill: none;
+  stroke: var(--accent, #124e45);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+  opacity: 0.55;
+}
+body.mt-board-mode .mt-visual-svg {
+  transform: scale(1.12);
+  transform-origin: center top;
+}
+body.mt-board-mode .top,
+body.mt-board-mode .foot,
+body.mt-board-mode .mt-hide-board {
+  display: none;
+}
+body.mt-board-mode .wrap-narrow {
+  max-width: 60rem;
+}
+body.mt-board-mode .mt-equation {
+  font-size: clamp(3.4rem, 11vw, 6.2rem);
+}
+@media (forced-colors: active) {
+  .mt-stage-card, .mt-cue, .mt-correction, .mt-stat, .mt-firmup-box {
+    border: 2px solid CanvasText;
+  }
+}

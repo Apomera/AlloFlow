@@ -6016,9 +6016,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   window.StemLab.registerTool('typingPractice', { color: 'sky',
     name: 'Typing Practice',
+    label: 'Typing Practice',
     icon: '⌨️',
+    color: 'violet',
     category: 'life-skills',
     description: 'Keyboarding designed for students with disabilities — accommodations are the product, not a menu. AI-personalized passages, IEP-ready progress, no ads or racing.',
+    desc: 'Keyboarding designed for students with disabilities — accommodations are the product, not a menu. AI-personalized passages, IEP-ready progress, no ads or racing.',
     tags: ['typing', 'keyboarding', 'life-skills', 'accessibility', 'dyslexia', 'dysgraphia', 'motor-planning', 'iep'],
 
     render: function(ctx) {

@@ -17,6 +17,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const TOOL = process.env.ROADREADY_SOURCE || 'stem_lab/stem_tool_roadready.js';
 let loadTool, resetStemLab, renderTool, SRC, HOST, SHEETS = [];
@@ -65,13 +66,13 @@ const firstColour = (s) => { const m = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|\b(?:
 const WANT = /^(color|background|background-color|background-image|font-size|font-weight|--[\w-]+)$/;
 function parseDecls(text) {
   const out = []; let depth = 0, cur = '';
-  for (const ch of text + ';') { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ';' && depth === 0) { const i = cur.indexOf(':'); if (i > 0) { const prop = cur.slice(0, i).trim().toLowerCase(); let value = cur.slice(i + 1).trim(); const important = /!important\s*$/.test(value); value = value.replace(/\s*!important\s*$/, ''); if (WANT.test(prop)) out.push({ prop, value, important }); } cur = ''; } else cur += ch; }
+  for (const ch of text + ';') { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ';' && depth === 0) { const i = cur.indexOf(':'); if (i !== -1 && i > 0) { const prop = cur.slice(0, i).trim().toLowerCase(); let value = cur.slice(i + 1).trim(); const important = /!important\s*$/.test(value); value = value.replace(/\s*!important\s*$/, ''); if (WANT.test(prop)) out.push({ prop, value, important }); } cur = ''; } else cur += ch; }
   return out;
 }
 function parseSheet(css, origin) {
   const rules = []; let i = 0; css = css.replace(/\/\*[\s\S]*?\*\//g, '');
   while (i < css.length) {
-    const open = css.indexOf('{', i); if (open < 0) break;
+    const open = css.indexOf('{', i); if (open === -1) break;
     let depth = 1, j = open + 1; for (; j < css.length && depth; j++) { if (css[j] === '{') depth++; else if (css[j] === '}') depth--; }
     const sel = css.slice(i, open).trim(), body = css.slice(open + 1, j - 1); i = j;
     if (/^@media\s+screen$/.test(sel)) { parseSheet(body, origin).forEach((r) => rules.push(r)); continue; } // on screen: applies
@@ -131,7 +132,7 @@ function buildModel(html, theme) {
       let s = String(v), n = 0;
       while (/var\(/.test(s) && n++ < 20) {
         const a = s.lastIndexOf('var('); let depth = 0, b = a + 3; for (; b < s.length; b++) { if (s[b] === '(') depth++; else if (s[b] === ')') { depth--; if (depth === 0) break; } }
-        const innerText = s.slice(a + 4, b); const c = innerText.indexOf(','); const name = (c < 0 ? innerText : innerText.slice(0, c)).trim(); const fb = c < 0 ? '' : innerText.slice(c + 1).trim();
+        const innerText = s.slice(a + 4, b); const c = innerText.indexOf(','); const name = (c === -1 ? innerText : innerText.slice(0, c)).trim(); const fb = c === -1 ? '' : innerText.slice(c + 1).trim();
         s = s.slice(0, a) + (vars[name] != null ? vars[name] : fb) + s.slice(b + 1);
       }
       return s.trim();
@@ -213,7 +214,7 @@ const STATES = {
     STATES[view + (correct ? ':all right' : ':all wrong')] = () => { const st = {}; idsOf(view).forEach((id) => { st[id] = { answered: correct ? 1 : 0, correct }; }); const d = { view }; d[key] = st; return d; };
   });
 });
-function viewBlock(view) { const a = SRC.indexOf("if (view === '" + view + "')"); const b = SRC.indexOf("\n      if (view === '", a + 10); return a < 0 ? '' : SRC.slice(a, b < 0 ? a + 30000 : b); }
+function viewBlock(view) { const a = indexOfOrThrow(SRC, "if (view === '" + view + "')", { file: TOOL, label: 'view ' + view }); const b = SRC.indexOf("\n      if (view === '", a + 10); return SRC.slice(a, b === -1 ? a + 30000 : b); }
 function idsOf(view) { return Array.from(new Set((viewBlock(view).match(/\{ id: '([a-z0-9_]+)'/g) || []).map((m) => /'(.+)'/.exec(m)[1]))); }
 const render = (d) => renderTool('roadReady', { roadReady: Object.assign({ tourCompleted: true, pendingScenario: 'residential' }, d) });
 const THEMES = ['light', 'dark', 'contrast'];
@@ -266,7 +267,7 @@ describe('ct31: every text node meets AA on the surface under it', () => {
 
 describe('ct31: the surface / ink pairs', () => {
   const pairs = () => { const el = document.getElementById('allo-rr-pairs-css'); return el ? el.textContent : ''; };
-  const vars = (css, sel) => { const i = css.indexOf(sel + '{'); if (i < 0) return {}; const body = css.slice(i + sel.length + 1, css.indexOf('}', i)); const o = {}; parseDecls(body).forEach((d) => { o[d.prop] = d.value; }); return o; };
+  const vars = (css, sel) => { const body = sliceBetween(css, sel + '{', '}', { file: TOOL, label: sel }).slice(sel.length + 1); const o = {}; parseDecls(body).forEach((d) => { o[d.prop] = d.value; }); return o; };
   const hex = (h) => parseColour(h).slice(0, 3);
   const hexL = (h) => lum(hex(h));
 
@@ -289,7 +290,7 @@ describe('ct31: the surface / ink pairs', () => {
     const bad = []; let nDk = 0, nLt = 0;
     SRC.split('\n').forEach((line, i) => {
       const m = /className: '(?:[\w -]*\s)?(rr-dk|rr-lt)'/.exec(line); if (!m) return;
-      const bi = line.indexOf('background: '); if (bi < 0) return;
+      const bi = line.indexOf('background: '); if (bi === -1) return;
       // the background value only: read to the next comma outside quotes and brackets
       let end = bi + 12, depth = 0, q = null;
       for (; end < line.length; end++) { const c = line[end]; if (q) { if (c === q) q = null; continue; } if (c === "'") q = c; else if (c === '(') depth++; else if (c === ')') { if (!depth) break; depth--; } else if (c === '}' && !depth) break; else if (c === ',' && !depth) break; }
@@ -359,7 +360,7 @@ describe('ct31: a chosen option is not shown by colour alone', () => {
       if (!/(?:background|border): (?:'[^']*' \+ )?\(?(?:sel|isActive) \? /.test(line)) return;
       if (/view === '(permitStart|permitCategory|permit|permitFlashcards|debrief|driveDebrief)'/.test(view || '')) return; // other lanes
       let start = i, tag = null;
-      const before = line.slice(0, line.indexOf('style: {')); const hs = Array.from(before.matchAll(/h\('([a-z0-9]+)', \{/g));
+      const before = line.slice(0, indexOfOrThrow(line, 'style: {', { file: TOOL, label: 'button style' })); const hs = Array.from(before.matchAll(/h\('([a-z0-9]+)', \{/g));
       if (hs.length) tag = hs[hs.length - 1][1];
       else for (let j = i - 1; j >= i - 14 && j >= 0; j--) { const all = Array.from(lines[j].matchAll(/h\('([a-z0-9]+)', \{/g)); if (!all.length) continue; const om = all[all.length - 1]; if (openDepth(lines[j].slice(om.index + om[0].length) + '\n' + lines.slice(j + 1, i).join('\n')) === 1) { tag = om[1]; start = j; } break; }
       if (tag !== 'button') return; n++;

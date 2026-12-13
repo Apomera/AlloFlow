@@ -7,6 +7,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadTool, renderTool, resetStemLab, newStore, makeCtx, React } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const FILE = process.env.CP_TOOL_FILE || 'stem_lab/stem_tool_companionplanting.js';
 const TOOL_ID = 'companionPlanting';
@@ -49,31 +50,29 @@ function render(data) {
 }
 // The ladybug model lives at module level; evaluate that block on its own.
 function ladybugModel() {
-  const start = SOURCE.indexOf('  var CP_PREDATOR_EAT_RATE');
-  const end = SOURCE.indexOf('  // Evidence grades shared');
-  if (start < 0 || end < start) throw new Error('ladybug model block missing');
   // eslint-disable-next-line no-new-func
-  return new Function(SOURCE.slice(start, end) + '\nreturn { CP_PREDATOR_EAT_RATE, CP_LADYBUG_RELEASE, companionReleasedBeetlesStep, companionLadybugReleaseForecast };')();
+  return new Function(sliceBetween(SOURCE, '  var CP_PREDATOR_EAT_RATE', '  // Evidence grades shared', { file: FILE, label: 'ladybug model' }) + '\nreturn { CP_PREDATOR_EAT_RATE, CP_LADYBUG_RELEASE, companionReleasedBeetlesStep, companionLadybugReleaseForecast };')();
 }
 function extractArray(name) {
-  const start = SOURCE.indexOf('var ' + name + ' = [');
-  if (start < 0) throw new Error('missing ' + name);
-  let depth = 0, i = SOURCE.indexOf('[', start), end = -1;
+  const start = indexOfOrThrow(SOURCE, 'var ' + name + ' = [', { file: FILE, label: name });
+  const bracketAt = indexOfOrThrow(SOURCE, '[', { from: start, file: FILE, label: name + ' [' });
+  let depth = 0, i = bracketAt, end = -1;
   for (; i < SOURCE.length; i++) {
     const ch = SOURCE[i];
     if (ch === '\'' || ch === '"') { const q = ch; i++; while (i < SOURCE.length && SOURCE[i] !== q) { if (SOURCE[i] === '\\') i++; i++; } continue; }
     if (ch === '[') depth++;
     if (ch === ']') { depth--; if (depth === 0) { end = i; break; } }
   }
+  if (end < 0) throw new Error('unterminated ' + name);
   // eslint-disable-next-line no-new-func
-  return new Function('__alloT', 'return ' + SOURCE.slice(SOURCE.indexOf('[', start), end + 1))((k, t) => t);
+  return new Function('__alloT', 'return ' + SOURCE.slice(bracketAt, end + 1))((k, t) => t);
 }
 
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('Released ladybugs follow the UC IPM finding that most fly away', () => {
   it('sources the dispersal claim with the exact UC IPM quote', () => {
-    const at = SOURCE.indexOf('var CP_LADYBUG_RELEASE');
+    const at = indexOfOrThrow(SOURCE, 'var CP_LADYBUG_RELEASE', { file: FILE, label: 'CP_LADYBUG_RELEASE' });
     const notes = SOURCE.slice(Math.max(0, at - 1200), at);
     expect(notes).toContain('https://ipm.ucanr.edu/natural-enemies/convergent-lady-beetle/');
     expect(notes).toContain('Most will');
@@ -188,18 +187,12 @@ describe('Workshop soil panel: 12 px text and a phone layout for the checkpoint 
   const hist = (n) => Array.from({ length: n }, (_, i) => ({ day: i + 2, season: 'Spring', nitrogen: 40 + (i % 3), phosphorus: 30 - i * 0.8, potassium: 35, ph: 6.4, organic: 3.1 + i * 0.02, event: null, forecast: i > 0 ? { nitrogen: 41, phosphorus: 30 - i * 0.7, potassium: 35.4, ph: 6.4, organic: 3.1 } : undefined }));
 
   it('has no sub-12 px text classes anywhere in the soil panel source', () => {
-    const a = SOURCE.indexOf('// \u2500\u2500 Soil Chemistry + Economics + Pest HUD');
-    const b = SOURCE.indexOf('// \u2500\u2500 Year indicator + AI Advisor');
-    expect(a).toBeGreaterThan(0);
-    expect(b).toBeGreaterThan(a);
-    expect(SOURCE.slice(a, b)).not.toMatch(/text-\[0\.(4375|5|5625|625|6875)rem\]/);
+    expect(sliceBetween(SOURCE, '// \u2500\u2500 Soil Chemistry + Economics + Pest HUD', '// \u2500\u2500 Year indicator + AI Advisor', { file: FILE, label: 'soil panel' })).not.toMatch(/text-\[0\.(4375|5|5625|625|6875)rem\]/);
   });
 
   it('the Whole-soil checkpoint stacks each pool below 460 px of panel width, with value labels and 44 px Map buttons', () => {
     const html = render({ gardenMode: 'community', communityGarden: { playView: 'workshop', phase: 'grow', grid: emptyGrid(), soilDiagramFocus: 'phosphorus', soilHistory: hist(6), phosphorus: 26 } });
-    const at = html.indexOf('data-soil-history-checkpoint-matrix');
-    expect(at).toBeGreaterThan(0);
-    const block = html.slice(at, html.indexOf('</table>', at));
+    const block = sliceBetween(html, 'data-soil-history-checkpoint-matrix', '</table>', { file: FILE, label: 'checkpoint table' });
     expect(block).toContain('data-soil-checkpoint-layout');
     expect(block).toContain('class="cp-ckpt mt-1 overflow-x-auto"');
     expect(html.includes('@container (max-width: 460px)')).toBe(true);

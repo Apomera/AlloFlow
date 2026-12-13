@@ -75,7 +75,9 @@
     "tests/portable_pdfua_identifier.test.js",
     "tests/remediation_verapdf_java_honesty.test.js",
     "tests/fixture_subprocess.test.js",
-    "tests/remediation_postdeploy_architecture.test.js"
+    "tests/remediation_postdeploy_architecture.test.js",
+    "tests/remediation_wave1_fidelity.test.js",
+    "tests/remediation_wave2_review_telemetry.test.js"
   ],
   "browser": [
     "tests/e2e/document_dependency_parity.spec.ts",

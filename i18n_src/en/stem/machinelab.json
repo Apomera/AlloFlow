@@ -1974,6 +1974,15 @@
     "hero_station": "Station",
     "hero_engine": "Engine",
     "hero_presets_aria": "Quick workshop presets",
-    "hero_presets_label": "Quick start"
+    "hero_presets_label": "Quick start",
+    "fig_effort_hidden": "Check your answer in Prove it to see the effort arrow.",
+    "fig_effort_tiny": "The effort arrow is too short to see at this scale.",
+    "fig_load_tiny": "The load arrow is too short to see at this scale.",
+    "fig_strand_each": "Each up arrow is one strand holding ",
+    "fig_screw_views": "Left: the handle seen from above. Right: the screw pressing down.",
+    "fig_scale_force": "All arrows use one force scale.",
+    "fig_scale_both": "All arrows use one force scale. All lengths use one distance scale.",
+    "fig_aria": "Forces drawn to scale. ",
+    "fig_title": "Forces drawn to scale"
   }
 }

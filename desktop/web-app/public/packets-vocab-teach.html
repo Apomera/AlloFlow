@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Vocabulary Step by Step</title>
+<meta name="description" content="On-screen Direct Instruction studio for teaching unit vocabulary: Say and See (I do), Say together and Turn-and-Talk (We do), Meaning Check with 3-second wait (You do), automatic delayed return after 2 words, 1-minute firm-up, and standard Results export. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-vocab-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_vocab_bank_en.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="word_sounds_take_home_loader.js" defer></script>
+<script src="packet_vocab_builder.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_vocab_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Nothing you teach or mark leaves your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Definitions come from the static offline word bank bundled with this site (<code>connect-src 'self'</code>) or your own typed lines — zero AI and zero external websites.</li>
+      <li>Nothing is saved to this browser unless you turn on optional local firm-up recall below or press Save. Use code names only.</li>
+      <li>Saved teaching records use the standard Packets CSV format so <a href="packets-results.html">Add up results</a> reads live vocabulary teaching alongside practice and checks.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="vt-hide-board">Teach Vocabulary Step by Step</h1>
+    <p class="lead vt-hide-board">Explicit on-screen vocabulary routine before independent practice: <strong>Say &amp; see (I do)</strong>, <strong>Say together &amp; partner talk (We do)</strong>, <strong>Meaning check (You do, 3-second wait)</strong>, and automatic delayed return after 2 words.</p>
+
+    <section class="strand" id="vt-setup" aria-labelledby="vt-setup-title">
+      <h2 id="vt-setup-title">1. Choose vocabulary words to teach</h2>
+
+      <div id="vt-firmup-banner" class="vt-firmup-box" hidden>
+        <p><strong id="vt-firmup-heading">1-minute firm-up ready</strong></p>
+        <p id="vt-firmup-list" class="small"></p>
+        <label class="ack"><input type="checkbox" id="vt-include-firmup" checked> <span>Start with this 1-minute firm-up before new words</span></label>
+        <p class="small">Move-on rule: a firm-up word graduates after <strong>Got it on the first try</strong> on <select id="vt-move-days" aria-label="Days needed to graduate a firm-up word"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+      </div>
+
+      <div class="field">
+        <label for="vt-preset">Ready starter word set</label>
+        <select id="vt-preset"></select>
+      </div>
+      <div class="field">
+        <label for="vt-words">Words to teach (one per line: <code>word | plain meaning | example sentence</code>, or bare words to look up offline)</label>
+        <textarea id="vt-words" rows="6" spellcheck="true" placeholder="habitat | the natural home of a plant or animal | A pond is a habitat for frogs."></textarea>
+        <div class="actions">
+          <button type="button" class="btn" id="vt-lookup-bank">Fill missing meanings from offline word bank</button>
+        </div>
+        <p id="vt-words-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="vt-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
+        <input type="text" id="vt-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+      </div>
+      <div class="field">
+        <label for="vt-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
+        <select id="vt-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="vt-remember-firmup"> <span>Remember <strong>Not yet</strong> words on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="vt-start">Start live teaching</button>
+        <button type="button" class="btn" id="vt-print-script">Download printable desk script (.html)</button>
+        <button type="button" class="btn" id="vt-load-firmup">Open saved firm-up file (.json)</button>
+        <input type="file" id="vt-firmup-file" accept=".json,application/json" hidden aria-label="Saved Vocabulary Teaching firm-up file">
+      </div>
+      <p id="vt-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="vt-live" aria-labelledby="vt-live-title" hidden>
+      <div class="vt-stage-top">
+        <h2 id="vt-live-title">Live Vocabulary Teaching</h2>
+        <div>
+          <span id="vt-progress" class="vt-badge">1 of 5</span>
+          <span id="vt-tag" class="vt-badge vt-badge-soft" hidden></span>
+        </div>
+        <button type="button" class="btn" id="vt-board-toggle" aria-pressed="false">Board mode (B)</button>
+      </div>
+
+      <div class="vt-stage-card" role="region" aria-live="polite" aria-label="Active vocabulary card">
+        <p id="vt-step-label" class="vt-badge">Step 1 · Say &amp; see (I do)</p>
+        <div id="vt-word" class="vt-word"></div>
+        <p id="vt-pos" class="vt-pos" hidden></p>
+        <p id="vt-prompt" class="vt-prompt"></p>
+        <div id="vt-bilingual-bar" class="vt-bilingual-bar" hidden></div>
+        <div id="vt-meaning-box" class="vt-meaning-box">
+          <p id="vt-meaning"></p>
+          <p id="vt-example" class="vt-example" hidden></p>
+        </div>
+
+        <div id="vt-wait-wrap" class="vt-wait-wrap" hidden>
+          <p id="vt-wait-label" class="small">3-second wait…</p>
+          <progress id="vt-wait-bar" class="vt-wait-bar" value="0" max="3000"></progress>
+        </div>
+
+        <div id="vt-group-marks" class="vt-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+
+        <div class="vt-controls">
+          <button type="button" class="btn btn-primary" id="vt-next-phase">Next step (Space)</button>
+          <button type="button" class="btn" id="vt-reveal" hidden>Reveal meaning (R)</button>
+          <button type="button" class="btn btn-primary" id="vt-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="vt-not-yet" hidden>Not yet (N)</button>
+          <button type="button" class="btn btn-primary" id="vt-save-group-turn" hidden>Record group marks</button>
+        </div>
+
+        <div id="vt-correction" class="vt-correction" hidden>
+          <p><strong>Fix a miss right away (4 steps):</strong></p>
+          <ol>
+            <li><strong>My turn:</strong> <span id="vt-fix-model"></span></li>
+            <li><strong>Together:</strong> Say the word and its plain meaning together clearly.</li>
+            <li><strong>Your turn:</strong> Ask the student to tell what it means in their own words.</li>
+            <li><strong>Come back later:</strong> Scheduled automatically after 2 words.</li>
+          </ol>
+          <div class="vt-controls">
+            <button type="button" class="btn btn-primary" id="vt-fix-continue">Continue (Space)</button>
+          </div>
+        </div>
+
+        <p class="vt-kbd-hint">Keys: <code>Space</code> next · <code>R</code> reveal · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="vt-undo" hidden>Undo last mark (Z)</button>
+        <button type="button" class="btn" id="vt-finish-early">Finish &amp; save marks</button>
+        <button type="button" class="btn" id="vt-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="vt-done" aria-labelledby="vt-done-title" hidden>
+      <h2 id="vt-done-title">Teaching session complete</h2>
+      <p id="vt-done-lead" class="sheet-intro"></p>
+      <div class="vt-summary-grid" id="vt-stats"></div>
+      <div id="vt-still-box" class="vt-firmup-box" hidden>
+        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p id="vt-still-list"></p>
+      </div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="vt-save-csv">Save teaching record (.csv)</button>
+        <button type="button" class="btn" id="vt-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="vt-send-sheets">Send to Google Sheets</button>
+        <button type="button" class="btn" id="vt-save-firmup">Save firm-up file (.json)</button>
+      </div>
+
+      <h3>Teach first, practice &amp; check after</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="vt-build-practice">Download offline Practice file (.html)</button>
+        <button type="button" class="btn" id="vt-practice-drive">Send Practice file to Google Drive</button>
+        <button type="button" class="btn" id="vt-copy-words">Copy taught words for Vocabulary Maker</button>
+        <a class="btn" href="packets-vocab.html#practice-mode">Open Vocabulary Practice Maker</a>
+        <a class="btn" href="packets-vocab.html#check-mode">Open Vocabulary Check Maker</a>
+        <button type="button" class="btn" id="vt-done-script">Download printable desk script (.html)</button>
+      </div>
+      <p id="vt-done-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="vt-teach-again">Teach another word set</button>
+      </div>
+    </section>
+
+    <p class="actions vt-hide-board">
+      <a class="btn" href="packets-vocab.html">Vocabulary Maker</a>
+      <a class="btn" href="packets-present-export.html">Present &amp; Print Word Cards</a>
+      <a class="btn" href="packets-read-along.html">Read-Along</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-vocab-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

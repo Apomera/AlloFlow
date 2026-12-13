@@ -6213,7 +6213,7 @@
     "faq_title": "FAQ Iteganya",
     "faq_text": "Menya mbere aho abanyeshuri bashobora kujijwa bitaraba. Ikora mu buryo bwikora urutonde rwa FAQ ruteza imbere imyumvire rishingiye ku buremere bw’umwandiko, rugakemura mbere imyumvire itari yo ikunze kugaragara.\n### Amahitamo y’Igice\n• **Umubare w’Ibibazo**: Hitamo ibibazo n’ibisubizo 3, 5, 8, cyangwa 10 byo gukora.\n• **Amabwiriza Wihariye**: Yobora ikorwa ukoresheje ibice byihariye byo kwibandaho (urugero: \"ibande ku magambo\" cyangwa \"wibande ku makosa akunze kubaho\").\n### Ibiranga by’Ingenzi\n• **Ikorwa Ryikora**: Bihita bikora Ibibazo & Ibisubizo bishingiye ku isesengura ry’umwandiko.\n• **Ubufasha bw’Amajwi**: Gusoma inyandiko mu ijwi (Text-to-Speech) ku bibazo no ku bisubizo; kanda ku kibazo cyangwa igisubizo icyo ari cyo cyose ngo ucyumve mu ijwi riranguruye.\n• **Ubufasha bw’Indimi Ebyiri**: Reba ubuhinduzi niba ururimi rugamijwe rwahiswemo.\n### Inama y’Ubuhanga\nKoresha uburyo bw’amajwi kugira ngo ukore igikorwa cyo kumva aho abanyeshuri bagenzura imyumvire yabo—ni byiza cyane ku matsinda yo mu ishuri!\n### Isano na UDL\n• **Imigaragarire**: Yerekana imiterere n’ibintu by’ingenzi (Guideline 3) binyuze mu gukemura yeruye imyumvire itari yo ikunze kubaho.",
     "scaffolds_title": "Inkunga z'Ubwanditsi",
-    "scaffolds_text": "Sisitemu yuzuye y’inkunga yo kwandika ifite itanga amanota rya AI n’imiterere y’interuro ishobora guhindurwa. Ni nziza cyane ku kwigisha kwandika kwita ku bushobozi bwa buri mwana.\n### Ubwoko bw’Inkunga\n• **Intangiriro z’Interuro**: Amabwiriza y’urutonde afasha abanyeshuri gutangira ibitekerezo byabo.\n• **Imbonerahamwe z’Ibika**: Ibika byo kuzuza ahari ubusa byo kubaka impaka ziteguwe neza.\n• **Amabwiriza y’Ibiganiro**: Intangiriro z’ibiganiro ku biganiro by’ubufatanye.\n• **Amabwiriza Wihariye**: Tunganya imbonerahamwe ku ntego zihariye z’imvugo (urugero: 'kwemeranya/kutemeranya', 'impamvu n’ingaruka').\n### Sisitemu y’Ibipimo by’Amanota & Isuzumabumenyi\n• **Ibipimo by’Amanota Byikora**: AI ikora ibipimo by’amanota bishingiye ku ngingo zihuye n’ibikubiyemo byawe.\n• **Urutonde rwo Kwisuzuma**: Ibipimo by’intsinzi bigaragarira abanyeshuri byo kwigenzura.\n• **Isuzuma ry’Ubuhanga Bwuzuye**: Suzuma imyumvire y’umunyeshuri ukoresheje amanota y’ibipimo biteguwe.\n• **Huza Imbonerahamwe**: Gabanya ubunini bw’inyandiko y’ibipimo kugira ngo imbonerahamwe yose ikwirwemo, cyangwa usubire kuri Bisanzwe.\n### Umutanga Amanota Wikora wa AI\n• **Ibitekerezo Ako Kanya**: Ohereza imishinga y’abanyeshuri ngo ihite isuzumwa na AI.\n• **Amanota Ashingiye ku Bipimo**: Itanga amanota kuri buri gisubizo ukurikije amanota y’ibipimo.\n• **Ibyiza & Ibyo Kunoza (Glow & Grow)**: Itanga ishimwe ryihariye (\"ibyiza\") n’inama zo kunoza (\"ibyo kunoza\").\n• **Ibitekerezo bya TTS**: AlloBot asoma ibisubizo by’amanota mu ijwi riranguruye kugira ngo bigerweho na bose.\n• **Ibihembo bya XP**: Abanyeshuri babona 100 Mastery XP iyo umushinga uhawe amanota y’ubuhanga bwuzuye, rimwe kuri buri mfashanyigisho.\n### Amahitamo yo Kwinjiza\n• **Kwandika Ukoresheje Ijwi**: Abanyeshuri bashobora kuvuga ibisubizo bakoresheje buto ya mikoro ya FAB.\n• **Uburyo bwo Guhindura**: Abarimu bashobora guhindura intangiriro z’interuro n’amabwiriza.\n• **Subiza ku Ntangiriro & Ongera Ugerageze**: Siba umurimo w’umunyeshuri kugira ngo atangire bushya.\n### Inama y’Ubuhanga\nKoresha buto ya 'Bona ibitekerezo ku mushinga wanjye' kugira ngo utangize uruziga rw’ibitekerezo bya AI — abanyeshuri bashobora kunonosora bashingiye ku nama bakongera kohereza!\n### Isano na UDL\n• **Igikorwa & Imivugire**: Yatunganyijwe ku iyubaka n’imyandikire (Guideline 5), itanga inzego z’inkunga zigenda zizamuka ku myitozo n’imikorere.",
+    "scaffolds_text": "Sisitemu yuzuye ifasha kwandika irimo igenzura ry'ibipimo rya AI n'imyubakire y'interuro ihindurwa. Ikwiriye neza kwigisha kwandika hakurikijwe ubushobozi butandukanye.\n### Ubwoko bw'Inyunganizi\n• **Intangiriro z'Interuro**: Urutonde rw'ibitekerezo bitangira bifasha abanyeshuri gutangira kwandika.\n• **Inyubako z'Ibika**: Ibika bifite aho kuzuza bifasha kubaka ibitekerezo ku murongo.\n• **Ibibazo by'Ikiganiro**: Intangiriro z'ibiganiro bifasha abanyeshuri kuganira hamwe.\n• **Amabwiriza Wihitiyemo**: Huza inyubako n'intego yihariye y'imyandikire (urugero: 'kwemera/guhakana', 'impamvu n'ingaruka').\n### Sisitemu y'Ibipimo n'Isuzuma\n• **Ibipimo Bikorwa na AI**: AI ikora ibipimo by'isuzuma bijyanye n'isomo ryawe.\n• **Urutonde rwo Kwisuzuma**: Ibipimo by'intsinzi bigenewe abanyeshuri kugira ngo bisuzume.\n• **Isuzuma ry'Ubumenyi**: Suzuma imyumvire y'umunyeshuri ukoresheje amanota asobanutse y'ibipimo.\n• **Huza Imbonerahamwe**: Gabanya ubunini bw'inyuguti kugira ngo imbonerahamwe yose ikwire, cyangwa usubire ku busanzwe.\n### Igenzura ry'Ibipimo na AI\n• **Isuzuma ry'Ibanze Ryihuse**: Reba uko inyandiko y'ibanze y'umunyeshuri ihura n'ibipimo. AI ishobora kwibeshya, bityo soma igikorwa wowe ubwawe mbere yo gufata umwanzuro w'amanota.\n• **Igipimo ku kindi**: Isaba amanota n'impamvu kuri buri gipimo.\n• **Ibyiza n'Ibyo Gukosora**: Itanga ishimwe risobanutse (\"ibyiza\") n'inama zo kunoza (\"ibyo gukosora\").\n• **Ibitekerezo Bisomwa mu Ijwi (TTS)**: Allobot isoma ibisubizo mu ijwi riranguruye kugira ngo byorohere bose.\n• **Ibihembo bya XP**: Abanyeshuri babona 100 Mastery XP iyo inyandiko y'ibanze ibonye urwego rwo hejuru, rimwe kuri buri gikoresho.\n### Uburyo bwo Kwandika\n• **Kwandika Uvuga**: Abanyeshuri bashobora kuvuga ibisubizo bakoresheje buto ya mikorofone (FAB).\n• **Uburyo bwo Guhindura**: Abarimu bashobora guhindura intangiriro z'interuro n'ibibazo.\n• **Subiramo kandi Ugerageze**: Siba igikorwa cy'umunyeshuri kugira ngo atangire bundi bushya.\n### Inama y'Ingenzi\nKoresha buto ya 'Bona inama ku nyandiko yanjye y'ibanze' kugira ngo utangize uruhererekane rw'inama za AI — abanyeshuri bashobora kuvugurura inyandiko bakongera bakayohereza!\n### Ihuzwa na UDL\n• **Igikorwa no Kugaragaza**: Byateguwe neza ku kubaka no guhanga inyandiko (Inama ya 5), bitanga ubufasha bw'intambwe ku ntambwe mu myitozo no mu mikorere.",
     "quiz_title": "Iya umukino Quiz",
     "quiz_text": "Kora isuzumabumenyi, ryerekane mu kiganiro, cyangwa uhitemo Imikino kugira ngo witoze ukoresheje imfashanyigisho imwe.\n### Uburyo bw’Imikino\n• **Ikizamini Gikorwa Ako Kanya**: Amasomo ahujwe ako kanya afite ikurikirana ry’amanota na kode zo kwinjira ku banyeshuri.\n• **Irushanwa ry’Amatsinda**: Irushanwa ry’amatsinda rifite amatsinda agaragazwa n’amabara n’amanota ahuriweho.\n• **Urugamba n’Umuyobozi Mukuru**: Ishuri vs umuyobozi mukuru wa AI — subiza neza kugira ngo mukomeretse kandi mutsinde umuyobozi mukuru hamwe!\n• **Irushanwa ry’Ibibazo**: Kemura ibibazo by’ubwenge bishingiye ku bibazo, harimo guhuza, gutondeka, n’imibare ihishe, hamwe n’ibimenyetso n’ikigeragezo cya nyuma.\n• **Icyumba cyo Gusohokamo**: Shakisha ibintu bihuye, kusanya ibimenyetso n’ibikoresho, kandi uhuze ibyo wavumbuye ngo ufungure umuryango wo gusohoka. Kina wenyine cyangwa hamwe.\n• **Umukino w’Ikibaho**: Shakisha ahantu h’isomo kandi ukemure ibikorwa, wenyine cyangwa hamwe.\n• **Umukino wo Gusubiramo**: Hitamo ibibazo ku kibaho cy’ibyiciro maze uhe amatsinda amanota.\n• **Urugendo rw’Ibitekerezo**: Urugendo rwo gukina imyanya rufite ibyo uhura nabyo n’umuyobozi mukuru wa nyuma, wenyine cyangwa hamwe n’ishuri.\n### Ubwoko bw’Ibibazo\n• **Guhitamo Muri Byinshi**: MCQ isanzwe ifite umubare w’ibibazo uhindurwa.\n• **Ibibazo byo Kwitekerezaho**: Ibisubizo bifunguye byo gutekereza byimbitse.\n• **Uzuza Ahari Ubusa**: Uzuza interuro ukoresheje amagambo y’ingenzi abura.\n• **Guhuza**: Huza ibitekerezo bifitanye isano mu Irushanwa ry’Ibibazo.\n• **Ibibazo by’Amagambo Ahishe**: Sobanura ubutumwa buhishe mu Irushanwa ry’Ibibazo.\n### Ibiranga Imikino\n• **Urutonde rw’Abayoboye**: Itondeka ry’ako kanya mu masomo akorwa ako kanya.\n• **Amabara y’Amatsinda**: Amazina y’amatsinda atangwa byikora ku marushanwa y’amatsinda.\n• **Sisitemu y’Ibimenyetso**: Koresha uducupa tw’ibimenyetso ngo ubone ubufasha mu Irushanwa ry’Ibibazo (ni bike!).\n• **Gukurikirana Ibirangiye**: Kurikirana Amarushanwa y’Ibibazo yarangiye n’amanota y’ibizamini mu masomo yose.\n### Umutanga Amanota Wikora wa AI\n• **Gutanga Amanota ku Bisubizo Byanditse**: AI isuzuma ibisubizo bya Igisubizo Kigufi Cyanditse na Sobanura Impamvu Yawe ibigereranya n’ibipimo byawe by’amanota cyangwa igisubizo cyitezwe.\n• **Amanota Ako Kanya**: Gutanga amanota byikora hamwe n’ibitekerezo byihariye kuri buri gisubizo.\n### Gutanga Amasomo Atandukanye Ako Kanya\n• **Impinduka z’Amatsinda**: Ha amatsinda yihariye y’abanyeshuri imfashanyigisho cyangwa indimi zitandukanye hagati mu isomo.\n• **Kohereza Bwihariye**: Ohereza ikizamini gifite inkunga ku banyeshuri ba Tier 3 mu gihe abandi bakora ku bisanzwe.\n• **Guhindura Ako Kanya**: Ntibisaba guhagarika isomo — tandukanya ako kanya uvuye ku mbonerahamwe ya mwarimu.\n### Ibiranga Mwarimu\n• **Uburyo bwo Kwerekana**: Erekana ikibaho kinini cy’ibibazo ku kiganiro cy’ishuri ryose. Hitamo igisubizo ngo ukigenzure cyangwa ugaragaze inyobora y’ibisubizo; ibisubizo byo kwerekana ntibyohereza isuzuma ry’uwiga.\n• **Kode z’Isomo**: Kora kode zo kwinjira kugira ngo abanyeshuri bahuze banyuze ku gikoresho icyo ari cyo cyose.\n• **Erekana/Hisha Ibisubizo**: Hindura ukugaragara kw’urufunguzo rw’ibisubizo mu gihe cyo gusubiramo.\n• **Inzego za DOK**: Huza ibibazo n’amahame ya Depth of Knowledge.\n### Inama y’Ubuhanga\nHitamo Irushanwa ry’Ibibazo ku myitozo y’ibibazo cyangwa Icyumba cyo Gusohokamo ku iperereza rihuza ibimenyetso bivuye mu isomo.\n### Isano na UDL\n• **Kwitabira**: Kunoza ikigeragezo (Guideline 8.2) binyuze mu buremere buzamuka gahoro gahoro n’ibisubizo by’imikino.",
     "brainstorm_title": "Umuhanzi w'Ibikorwa",
@@ -6239,7 +6239,7 @@
     "dashboard_title": "Uko umunyeshuri abibona n’imbonerahamwe",
     "dashboard_text": "### Uko umunyeshuri abibona\nReba ibyo abanyeshuri babona. Igenamiterere rya mwarimu gusa, ibikoresho byo gutanga amanota n’ibigenzura isomo biba bihishe. Koresha buto imwe kugira ngo usubire inyuma.\n### Imbonerahamwe ya Mwarimu\nSuzuma imirimo y’abanyeshuri: injiza dosiye z’imirimo abanyeshuri babitse, reba incamake y’ishuri n’ibikorwa bya buri munyeshuri n’amanota y’ibizamini, kurikirana incamake z’iterambere n’ibimenyetso by’umutekano, kandi usohore amakuru nka mbonerahamwe (CSV).\n### Inama y’Ubuhanga\nSaba abanyeshuri kubika dosiye y’imirimo yabo ku musozo w’isomo, hanyuma winjize dosiye zose icyarimwe.",
     "actions_title": "Umurongo w'Ibikorwa",
-    "actions_text": "Koresha umurongo wo hejuru kugira ngo uhindure indimi, utangize ibikorwa bitaziguye, ufungure ibigo bikuru by'imirimo, kandi wohereze amasomo yarangiye.\n### Gutanga no gusangiza\n• **Muhanga w'Inyandiko no Kohereza**: Huza ibikoresho wahisemo, suzuma uburyo bigerwaho n'ubusemuzi, kandi urebe mbere yo gukuramo cyangwa gusohora ku rupapuro.\n• **Amasomo ataziguye n'Amahuza y'Umukoro**: Tangiza kode yo kwinjira ako kanya ku bibazo, amatora, cyangwa ibyumba byo gusohokamo, cyangwa usangize ihuza ry'umukoro wikora.\n• **Semura**: Semura ibikoresho byakozwe ku miryango n'abanyeshuri bavuga indimi nyinshi, hanyuma usuzume ubusobanuro n'imvugo.\n### Shakisha urubuga rwose\n• **Ikigo cy'Abarimu**: Uburyo bwo kubona PDF mu kivunge, abafasha ba IEP/MTSS n'ibipimo by'amanota, itumanaho n'imiryango, n'ibikoresho by'ubuyobozi.\n• **Ibikoresho by'Imyigire na Laboratwari ya STEAM**: Ibikoresho birenga ijana byo gukorana mu mibare, siyansi, gusoma no kwandika, SEL, n'Isomero ryo Gusoma byiteguye kwitoza.",
+    "actions_text": "Koresha umurongo wo hejuru kugira ngo uhindure ururimi, utangize ibikorwa bishyushye mu ishuri, ufungure ibigo bikuru by'imirimo, kandi wohereze amasomo yarangiye.\n### Tanga kandi usangire\n• **Ubwubatsi bw'Inyandiko no Kohereza**: Huza ibikoresho wahisemo, ugenzure uburyo byoroshye kubonwa n'ubusemuzi, kandi ubanze urebe uko bigaragara mbere yo gukurura cyangwa gucapa.\n• **Amahuriro y'Ako Kanya n'Imiyoboro y'Umukoro**: Tangiza kode yo kwinjira mu ishuri ako kanya ku bibazo, amatora cyangwa imikino yo gusohoka mu cyumba, cyangwa usangire umuyoboro w'igikorwa umunyeshuri akora wenyine.\n• **Semura**: Semura imfashanyigisho zakozwe ku miryango n'abanyeshuri bakoresha indimi nyinshi, maze ugenzure igisobanuro n'imvugo.\n### Shakisha ibindi byinshi ku rubuga\n• **Ibikoresho by'Abarimu**: Kugenzura PDF nyinshi rimwe, abafasha ba IEP/MTSS n'ibipimo by'amanota, itumanaho n'imiryango, n'ibikoresho by'ubuyobozi.\n• **Ibikoresho byo Kwiga na STEAM Lab**: Ibikoresho bisaga ijana bikorana mu mibare, siyansi, gusoma no kwandika, SEL, n'Isomero ryo Gusoma byiteguye imyitozo ifatika.",
     "history_title": "Amateka y'Igikorwa",
     "history_text": "Amateka afata ibikoresho biri mu mwanya wawe w'akazi ugezweho. Fungura ikintu wabitse kugira ngo ukirebere cyangwa usubire ku gisubizo cya mbere.\n### Bika kopi y'ubwizigame\n• Bika kopi y'ubwizigame y'umushinga kugira ngo ukomereze ku kindi gikoresho cyangwa ugarure akazi kawe nyuma. Uburyo Buyobora bunerekana niba iterambere ryabitswe kuri iki gikoresho.\n• Umwanya w'akazi ushobora kuba urimo ibikoresho by'amasomo menshi. Reba ibikoresho byatoranyijwe mbere yo kohereza cyangwa gusangira.\n### Ipaki z'amasomo ayobowe\nFungura Umwubatsi w'Inyandiko uhereye mu Buryo Buyobora kugira ngo ukoreshe ibikoresho byatoranyijwe by'iryo somo. Umwubatsi rusange ashobora gukoresha umwanya w'akazi wagutse, bityo reba ibirimo mbere yo gutanga.",
     "spotlight_title": "Itara",
@@ -6279,7 +6279,8 @@
     "student_step_reading_tools": "Fungura buto ya **Ibikoresho byo Gusoma** kugira ngo ubone Umurongo wo Gusoma, Kwibanda ku Murongo, Uburyo bwo Kwibanda butarangaza, Isaha yo Kwiga, no Kwandika ukoresheje Ijwi.",
     "student_step_save_work": "Bika dosiye y'umurimo wawe urangije kugira ngo uzongere uyifungure nyuma cyangwa uyishyikirize umwarimu wawe.",
     "student_step_study_helper": "Saba inama n'ibibazo biyobora bidatanga igisubizo igihe cyose ugize ingorane.",
-    "view_in_guided_tour": "Reba mu Rugendo Ruyobowe"
+    "view_in_guided_tour": "Reba mu Rugendo Ruyobowe",
+    "load_error": "Ubufasha ntibwashoboye gufunguka. Nyamuneka ongera ugerageze."
   },
   "launch_pad": {
     "subtitle": "Hitamo inzira yawe yo kwiga",
@@ -9793,7 +9794,16 @@
     "worksheet_building": "Gutegura urupapuro rw'imyitozo…",
     "worksheet_downloaded": "{file} yakuwemo. Yifungure muri mushakisha iyo ari yo yose kugira ngo uyisohore ku rupapuro.",
     "worksheet_failed": "Urupapuro rw'imyitozo ntirwashoboye gutegurwa. Nyamuneka ongera ugerageze.",
-    "check_results": "Ibisubizo by'Isuzuma ry'Amajwi y'Amagambo"
+    "check_results": "Ibisubizo by'Isuzuma ry'Amajwi y'Amagambo",
+    "print_popup_downloaded": "Amadirishya yifungura yabujijwe — aho gucapa hamanuwe dosiye ya HTML icapwa.",
+    "di_script_print_downloaded": "Gucapa byabujijwe hano — aho gucapa hamanuwe dosiye ya HTML icapwa.",
+    "probe_csv_failed": "Ntibyashobotse kumanura dosiye ya CSV y'isuzuma muri iyi mushakisha.",
+    "syllable_compound_topup_note": "Ijambo rihujwe ryashyizwemo mu buryo bwikora ryo guhuza imigemo (fungura 'Koresha amagambo yanjye gusa' muri Gahunda kugira ngo ucisheho aya)",
+    "expand_header_controls": "Erekana ibigenzura byo hejuru, aho bigeze n'ibikoresho by'umwarimu",
+    "collapse_header_controls": "Hina ibigenzura byo hejuru kugira ngo ubike umwanya kuri ekarani",
+    "header_controls_show": "Ibigenzura n'ibikoresho",
+    "header_controls_hide": "Hisha ibigenzura",
+    "adaptive_summary_pill": "Ubufasha bwikora · {count} biheruka"
   },
   "common": {
     "audio_device_voice_no_file": "Ijwi ry'igikoresho rirasoma mu ijwi riranguruye, ariko ntirishobora kubikwa nka dosiye. Kugira ngo umanure amajwi, hitamo ijwi ryo kuri interineti cyangwa ijwi ryo hafi (local) mu igenamiterere ry'umuvugizi.",
@@ -10819,7 +10829,7 @@
     "concept_sort_generated": "Igutondeka ry'ibitekerezo cyatunganijwe!",
     "quiz_generated": "Ikizamini cyatunganijwe!",
     "lesson_plan_generated": "Gahunda y'isomo yatunganijwe!",
-    "alignment_generated": "Raporo y'igutondekanya yatunganijwe!",
+    "alignment_generated": "Isuzuma ry'isomo rirabonetse!",
     "math_solved": "Ikibazo cy'imibare cyakemutse!",
     "resource_pack_generated": "Umurambararo w'ibikoresho watunganijwe!",
     "adventure_started": "Urugendo rwatangiye!",
@@ -11884,7 +11894,12 @@
     "create_adapted_copy_first": "Banza ukore kopi yahinduwe kugira ngo uhindure amagambo y'umwimerere.",
     "citation_safe_retained": "Ihinduka ryahinduye inkomoko y'amagambo yavuzwe, bityo umwimerere utangije inkomoko wagumishijweho.",
     "project_file_too_large_64mb": "Iyi dosiye y'umushinga ni nini kurusha urugero rw'umutekano rwa 64 MB.",
-    "original_reading_restored": "Umwandiko wawe w’umwimerere wagarutse. Uwanditswe bundi bushya ubu ni umwandiko wihariye."
+    "original_reading_restored": "Umwandiko wawe w’umwimerere wagarutse. Uwanditswe bundi bushya ubu ni umwandiko wihariye.",
+    "remediation_copy_unavailable": "Iki gisubizo nticyashoboye kubikwa mu Mirimo iheruka. Manura umushinga mbere yo gufunga iyi tab.",
+    "remediation_recent_cleared": "Ibisubizo biheruka byasibwe. Ububiko bw’igenzura, aho ibyiciro n’amapaji bigeze, n’amadosiye yoherejwe hanze biratandukanye.",
+    "remediation_recent_clear_failed": "Ibisubizo bimwe biheruka ntibyashoboye kuvanwaho. Genzura uburenganzira bw’ububiko maze wongere ugerageze.",
+    "remediation_recent_deleted": "Iki gisubizo cyakuwe mu Mirimo iheruka.",
+    "remediation_no_recovery_download": "Uburyo bwa « Iyi tab gusa » burafunguye. Nta dosiye yo kugarura yamanuwe. Sigaza iyi tab ifunguye kugira ngo wongere ugerageze."
   },
   "large_file": {
     "modal_title": "Inyinjiza Idosiye Nini ya Audio",
@@ -12933,7 +12948,7 @@
     "letter_spacing": "Intera y'Inyuguti",
     "word_spacing": "Intera y'Amagambo",
     "syllables": "Imigemo",
-    "line_focus": "Garagaza igika usoma",
+    "line_focus": "Itara ry'igika",
     "parts_of_speech": "Ikibonezamvugo",
     "nouns": "Amazina",
     "verbs": "Inshinga",
@@ -13069,7 +13084,7 @@
     "toggle_theme_full": "Hindura insanganyamatsiko (urumuri / umwijima / itandukaniro ryinshi)",
     "edit_math_problems": "Hindura ibibazo by'imibare",
     "report_problem": "Tanga raporo y'ikibazo cyangwa ohereza inama kuri Aaron",
-    "curriculum_audit_summary": "Incamake y'Isuzuma ry'Isomo",
+    "curriculum_audit_summary": "Incamake y'isuzuma ry'isomo",
     "close_critique_mode": "Funga uburyo bwo kunenga",
     "regenerate_icon": "Ongera ukore ikimenyetso",
     "section_label": "Izina ry'igice",
@@ -15131,7 +15146,13 @@
     "placeholder_essential_question": "Andika ikibazo gikomeye abanyeshuri bazasesengura...",
     "placeholder_guided_practice": "Sobanura uko abanyeshuri bazakorera imyitozo hamwe bafite ubufasha...",
     "placeholder_hook": "Uzatangira ute isomo kandi utere abanyeshuri amatsiko?",
-    "placeholder_independent_practice": "Sobanura icyo abanyeshuri bazakora cyangwa bakitoreza ku giti cyabo..."
+    "placeholder_independent_practice": "Sobanura icyo abanyeshuri bazakora cyangwa bakitoreza ku giti cyabo...",
+    "added_kept_one": "Igikoresho 1 cyongeweho nyuma y'iyi gahunda y'isomo",
+    "added_kept_many": "Ibikoresho {count} byongeweho nyuma y'iyi gahunda y'isomo",
+    "added_show": "Erekana",
+    "added_show_label": "Erekana ibikoresho byongeweho nyuma y'iyi gahunda y'isomo",
+    "keep_as_is": "Bireke uko biri",
+    "keep_as_is_label": "Bireke uko biri: hisha ibikoresho byongeweho nyuma y'iyi gahunda y'isomo"
   },
   "memory": {
     "title": "Guhuza mu Bwenge",
@@ -16789,7 +16810,30 @@
     "turn_off": "Funga",
     "word_bank_filter_aria": "Shungura ububiko bw'amagambo",
     "word_bank_filter_placeholder": "Shungura amagambo...",
-    "word_bank_no_matches": "Nta magambo ahuye ari mu bubiko bw'amagambo."
+    "word_bank_no_matches": "Nta magambo ahuye ari mu bubiko bw'amagambo.",
+    "word_pics_cancelled": "Gutegura amashusho y'amagambo y'ingenzi byahagaritswe.",
+    "word_pics_loading": "Ibikoresho by'amashusho biracyafunguka. Ongera ugerageze.",
+    "word_pics_none": "Nta magambo y'ingenzi yabonetse yo gutegura.",
+    "word_pics_offline_only": "{covered} ku magambo y'ingenzi {total} asanzwe afite amashusho atari kuri murandasi. Ongeramo urufunguzo rwa AI kugira ngo ukore {remaining} asigaye.",
+    "word_pics_ready": "Hateguwe amashusho mashya {added} y'amagambo y'ingenzi ({covered} asanzwe abaho nta murandasi). Abanyeshuri bashobora gukanda ku magambo bakayareba nta AI yo kuri murandasi.",
+    "word_pics_all_covered": "Amagambo y'ingenzi yose {total} asanzwe afite amashusho atari kuri murandasi cyangwa yateguwe — nta mashusho ya AI akenewe.",
+    "word_pics_error": "Ntibyashobotse gutegura amashusho y'amagambo y'ingenzi ubu.",
+    "crisis_support": "Ufite agaciro, kandi ubufasha burahari ubu ngubu. Nyamuneka vugana n'umuntu mukuru wizera, hamagara cyangwa wohereze ubutumwa kuri 988 (Umurongo w'Ubufasha mu Bibazo Bikomeye no Kurwanya Kwiyahura), ohereza HOME kuri 741741 (Crisis Text Line), cyangwa uhamagare 911 mu bihe byihutirwa.",
+    "word_help_off": "Bifunze (nta bufasha bw'amagambo)",
+    "loading_offline_picture": "Gufungura ishusho itari kuri murandasi…",
+    "no_offline_picture": "Nta shusho itari kuri murandasi iboneka kuri iri jambo.",
+    "word_pics_stop": "Hagarika gutegura amashusho y'amagambo y'ingenzi",
+    "word_pics_tip": "Banza usuzume ibimenyetso bitari kuri murandasi kandi utegure mbere amashusho y'amagambo y'ingenzi atayafite kugira ngo abanyeshuri bayabone nta AI yo kuri murandasi",
+    "pregen_word_pictures": "Tegura mbere amashusho y'amagambo y'ingenzi",
+    "lookup_more_meanings": "Izindi busobanuro",
+    "lookup_select_to_hear": "Hitamo interuro iyo ari yo yose kugira ngo uyumve.",
+    "lookup_select_to_hear_this": "Umva iyi",
+    "compare_original_choice": "Gereranya na",
+    "compare_original_used": "Umwandiko w'umwimerere wakoreshejwe muri iyi verisiyo",
+    "compare_language_shown": "Ururimi rugaragazwa",
+    "compare_scroll_matched": "Zamura cyangwa manura imyandiko yombi hamwe mu tuzu duhwanye",
+    "compare_more_options": "Izindi mahitamo",
+    "side_by_side_languages": "{first} + {second} byegeranye"
   },
   "quiz": {
     "live_student": {
@@ -18049,7 +18093,13 @@
       "your_pick_2": "Icyo wahisemo",
       "your_response": "Igisubizo cyawe",
       "your_response_to_question": "Igisubizo cyawe ku kibazo",
-      "your_teacher_will_release_feedback_after": "Mwarimu wawe azatangaza ibitekerezo nyuma yo kohereza."
+      "your_teacher_will_release_feedback_after": "Mwarimu wawe azatangaza ibitekerezo nyuma yo kohereza.",
+      "hide_translations_from_students": "Hisha ubusemuzi ku banyeshuri",
+      "hide_translations_from_students_help": "Abanyeshuri ntibazashobora gufungura ubusemuzi, harimo mu masuzuma ya ako kanya, Concept Quest, no muri kopi z'abanyeshuri ucapa cyangwa umanura. Bireke bifunze niba hari umunyeshuri ukenera ubusemuzi. Niba waramaze gusangiza iri suzuma, ongera urisangize.",
+      "translations_hidden_from_students": "Ubusemuzi buhishwe ku banyeshuri",
+      "coop_mystery": "Ubufatanye mu gukemura ikibazo",
+      "sprint_or_race": "Isiganwa rya wenyine cyangwa rya ako kanya",
+      "solo_or_class": "Wenyine cyangwa ishuri ryose"
     },
     "a11y_retry": "Ongera ugerageze igikorwa. Subiza ibisubizo byose kuri zero maze wongere utangire igikorwa.",
     "a11y_show_solution": "Erekana igisubizo cy'ukuri. Igikorwa kizashyirwaho ikimenyetso cy'igisubizo cyacyo cy'ukuri.",
@@ -18789,7 +18839,18 @@
     "undo_remove": "Subiza inyuma gukuraho",
     "your_recall": "Ibyo wibutse",
     "add_first_question": "Ongeraho ikibazo cyawe cya mbere",
-    "empty_edit_hint": "Tangira kubaka amakarita yawe y'Ibibazo n'Ibisubizo hasi aha."
+    "empty_edit_hint": "Tangira kubaka amakarita yawe y'Ibibazo n'Ibisubizo hasi aha.",
+    "show_supporting_text": "Erekana umwandiko ushyigikira",
+    "hide_supporting_text": "Hisha umwandiko ushyigikira",
+    "show_supporting_tip": "Erekana ibice by'isoko bishyigikira buri gisubizo gifunguwe",
+    "hide_supporting_tip": "Hisha ibice by'isoko bishyigikira mu bisubizo bifunguwe",
+    "supporting_shown_sr": "Umwandiko ushyigikira wafunguwe ku bisubizo bifunguwe.",
+    "supporting_hidden_sr": "Umwandiko ushyigikira wahishwe.",
+    "supporting_verified": "Byahuye mu isoko (Igika cya {n})",
+    "supporting_suggested": "Igice gihuye mu isoko (Igika cya {n} — genzura ku mwandiko)",
+    "supporting_unmatched": "Icyitonderwa cy'ikimenyetso cyanditswe (amagambo nyayo ntiyabonetse mu isoko ryatanzwe)",
+    "supporting_recorded_only": "Isoko ryanditswe (omekaho umwandiko w'isoko kugira ngo ugenzure mu nteruro)",
+    "supporting_none": "Nta gice gihuye cyabonetse mu mwandiko w'isoko watanzwe."
   },
   "analysis": {
     "passage_versions_not_needed": "Ntibikenewe",
@@ -18959,7 +19020,7 @@
     "type": "Ubwoko bw'Inkunga",
     "generate": "Tunganya Imitwe",
     "rubric": "Rubric y'Amanota",
-    "auto_grader": "AI Itanga Amanota Ubwiriza",
+    "auto_grader": "Igenzura ry'Ibipimo na AI",
     "grade_work": "Tanga Amanota ku Mirimo",
     "starters": "Intango z'Interuro",
     "frame": "Umutwe w'Igika",
@@ -18976,10 +19037,10 @@
     "clear_all": "Siba ibisubizo byose by'iki gikorwa",
     "sentence_placeholder": "Uzuza interuro...",
     "rubric_placeholder": "Ibikubiyemo bya Rubric...",
-    "grading_complete": "Itangwa ry'amanota ryararangiye!",
-    "grading_failed": "Itangwa ry'amanota ryatsinzwe.",
-    "grading_error": "Sinashoboye gutanga amanota ku mirimo.",
-    "grading_speech": "Itangwa ry'amanota ryararangiye. Wabonye {score}. {glow}",
+    "grading_complete": "Igenzura ry'ibipimo rirangiye!",
+    "grading_failed": "Igenzura ry'ibipimo ntiryarangiye.",
+    "grading_error": "Igenzura ry'ibipimo ntiryarangiye.",
+    "grading_speech": "Igenzura ry'ibipimo rirangiye. AI isaba {score}. {glow}",
     "paragraph_frame": "Umutwe w'Igika",
     "edit_item": "Hindura ikintu",
     "edit_item_translation": "Hindura igihindurwa cy'ikintu",
@@ -19039,7 +19100,12 @@
     "mode_switched_paragraph_sr": "Byahinduriwe mu buryo bw'Igishushanyo cy'Igika.",
     "mode_toggle_aria": "Imiterere y'ubufasha",
     "remove_prompt": "Kuraho intangiriro",
-    "removed_prompt_sr": "Intangiriro yo kwandika yakuweho."
+    "removed_prompt_sr": "Intangiriro yo kwandika yakuweho.",
+    "rubric_check_note": "Isuzuma rya mbere ryihuse ry'uko iyi nyandiko ihura n'ibipimo by'amanota. AI ishobora kwibeshya, bityo banza usome umukoro wenyine mbere yo kwemeza inota.",
+    "hide_translations_from_students_help": "Abanyeshuri ntibazashobora gufungura ubusemuzi, harimo no muri kopi z'abanyeshuri ucapa cyangwa umanura. Bireke bifunze niba hari umunyeshuri ukenera ubusemuzi. Niba waramaze gusangiza iki gikoresho, ongera ugisangize.",
+    "supported_draft_label": "Intambwe y'inyandiko y'ibanze ifashijwe:",
+    "supported_draft_disclaimer": "Ibisubizo bishingiye ku nyandiko yawe y'ibanze yanditswe hifashishijwe imbonerahamwe n'intangiriro z'interuro. Kuzuza ibisabwa by'inyandiko y'ibanze bigaragaza iterambere ryiza ufashijwe ariko ntibyonyine byemeza ubumenyi bwigenga.",
+    "unmet_criteria_note": "Ibipimo bikiri munsi y'intego (hakenewe 70%+ kuri buri kimwe kugira ngo wuzuze ibisabwa by'inyandiko y'ibanze ifashijwe):"
   },
   "brainstorm": {
     "title": "Ibikorwa",
@@ -19300,14 +19366,14 @@
       "all_fixed": "Ibibazo byose by'igenzura byakosowe.",
       "partial_fix": "Bimwe byakosowe, {remaining} bisigaye.",
       "fix_failed": "Sinashoboye gukosora ubwiriza. Subira uhindure ku mboni.",
-      "verify": "Genzura ukuri",
-      "verify_tooltip": "Kora igenzura ry'ukuri rya AI ku buri kintu",
-      "verifying": "Bigenzurwa…",
-      "verified_clean": "Byagenzuwe: ibintu byose bigaragara byukuri.",
-      "verified_concerns": "Byagenzuwe: {count} ibintu byagaragajwe. Suzuma utubati twikomeza.",
-      "verify_failed": "Sinashoboye gukora igenzura ry'ukuri. Wongere ugerageze nyuma.",
+      "verify": "Tangiza isuzuma rya AI",
+      "verify_tooltip": "Tangiza isuzuma rya AI kuri buri kintu (si igenzura ry'ukuri rishingiye ku bimenyetso)",
+      "verifying": "Isuzuma rya AI riri gukorwa…",
+      "verified_clean": "Isuzuma rya AI ntiryagaragaje ikibazo. Iri si igenzura ry'ukuri rishingiye ku bimenyetso.",
+      "verified_concerns": "Isuzuma rya AI ryashyize ikimenyetso ku bintu {count} kugira ngo ubigenerere. Genzura amakuru uyagereranya n'amasoko yawe.",
+      "verify_failed": "Ntibishobotse gutangiza isuzuma rya AI. Ongera ugerageze nyuma.",
       "flagged": "Cyagaragajwe",
-      "verified": "Cyagenzuwe",
+      "verified": "Byagenzuwe na AI",
       "dismiss": "Reka",
       "factual_concern": "Igihembo cy'ukuri",
       "position_concern": "Igihembo cy'aho biri",
@@ -19332,7 +19398,8 @@
       "no_issue": "Isuzuma rya AI: nta kibazo cyashyizweho ikimenyetso",
       "partial": "AI yasuzumye ibintu {checked} muri {total}; {count} byashyizweho ikimenyetso. Ibintu bisigaye ntibyagenzuwe.",
       "running": "Birimo gukora isuzuma rya AI",
-      "tooltip": "Saba AI gusuzuma ibi bintu. Nta nkomoko zo hanze zigenzurwa."
+      "tooltip": "Saba AI gusuzuma ibi bintu. Nta nkomoko zo hanze zigenzurwa.",
+      "failed": "Ntibyashobotse gukora isuzuma rya AI ubu. Ongera ugerageze nyuma, cyangwa ugenzure ibintu uhereye ku masoko yawe."
     },
     "all_hidden_sr": "Intambwe zose zahishwe.",
     "all_revealed_sr": "Intambwe zose zagaragajwe.",
@@ -22323,7 +22390,13 @@
     "unable_to_read_image": "Ntibyashoboye gusoma ishusho",
     "words_short": "amag. {n}",
     "links_hint": "Shyira URL imwe y’inyandiko kuri buri murongo",
-    "sources_hint": "Shyiramo inyandiko z’umwimerere uzitandukanye na ---"
+    "sources_hint": "Shyiramo inyandiko z’umwimerere uzitandukanye na ---",
+    "reliability_for_question_label": "Yizewe ku kihe kibazo cyangwa ingingo?",
+    "reliability_for_question_hint": "Isoko ibogamye cyangwa ifite ibitekerezo byihariye ishobora kutizerwa cyane ku kuri nyako, ariko ikaba igihamya cyizewe cy'ibyo umwanditsi wayo cyangwa itsinda rye bizeraga.",
+    "reliability_for_question_placeholder": "Urugero: Yizewe mu kugaragaza imyumvire y'umwanditsi, ntiyizewe cyane ku mibare nyayo...",
+    "from_lesson_glossary": "Bivuye mu nkoranyamagambo y'isomo",
+    "excerpt_scope_cut_note": "AI yasuzumye inyuguti {kept} za mbere kuri {total} z'iki gice. Genzura wenyine umwandiko wasizwe.",
+    "excerpt_scope_multi_cut_note": "Igice kimwe cyangwa byinshi birebire byagabanyijwe kugira ngo AI ibisuzume. Genzura wenyine umwandiko wasizwe."
   },
   "concept_map": {
     "toolbar": {
@@ -22984,7 +23057,7 @@
   },
   "alignment": {
     "title": "Isuzuma ry'Isomo",
-    "generate": "Tunganya Isuzuma ry'Isomo",
+    "generate": "Kora Isuzuma ry'Isomo",
     "warning": "Ongera nibura umurongo umwe ugamijwe mu igenamiterere.",
     "audit_report": "Raporo y'Igenzura",
     "cognitive_demand": "Ibyifuzwa by'Ubwenge (DOK)",
@@ -24158,11 +24231,11 @@
     "grading": {
       "glow_label": "Akamaro:",
       "grow_label": "Kuzamuka:",
-      "grade_another": "Tanga Amanota ku Gisubizo Cyindi",
-      "total_score": "Amanota Yose",
-      "grade_work_btn": "Tanga Amanota ku Murimo",
-      "grade_work_loading": "Itangwa ry'amanota...",
-      "work_placeholder": "Komeka umurimo w'umunyeshuri hano ngo uhabwe amanota ku rubric hejuru...",
+      "grade_another": "Genzura Ikindi Gisubizo",
+      "total_score": "Amanota Asabwa",
+      "grade_work_btn": "Genzura Ukurikije Ibisabwa",
+      "grade_work_loading": "Birimo kugenzurwa...",
+      "work_placeholder": "Shyira hano igikorwa cy'umunyeshuri kugira ngo kigenzurwe hakurikijwe ibipimo byo hejuru...",
       "student_work_input": "Komeka umurimo w'umunyeshuri hano…"
     },
     "detail": {
@@ -25371,7 +25444,7 @@
     "glossary_image_style": "Ihitamo imisusire y'amashusho y'inkoranyamagambo. Koresha imisusire imwe ikwiranye n'imyaka, kandi ugenzure ukuri kwa buri shusho mbere y'uko abanyeshuri bayibona.",
     "glossary_terms_table": "Reba ugenzure amagambo yose y'inkoranyamagambo, ibisobanuro, ibihindurwa, n'amashusho.",
     "glossary_image_size": "Hindura ingano y'amashusho agaragara mu nkoranyamagambo.",
-    "glossary_filter_all": "Erekana amagambo yose mu nkoranyamagambo.",
+    "glossary_filter_all": "Hitamo amagambo yerekanwa: yose, amagambo y'ubumenyi rusange gusa (akoreshwa mu masomo menshi), cyangwa amagambo yihariye y'isomo gusa (ajyanye n'iyi nsanganyamatsiko). Abarimu gusa ni bo babona iri menu.",
     "glossary_filter_tier2": "Filter glossary kugira ngo werekane gusa imvugo ya Tier 2 — amagambo y'amasomo afite umumaro mwinshi akoreshwa hagati y'ingingo (urugero: analyze, contrast, evidence, significant). Ari nay'ingenzi cyane ku mabwiriza asobanutse kuko: agaragara kenshi mu nyandiko z'amasomo, ahererekanwa hagati y'ingingo, kandi ntiyiga kenshi binyuze mu kiganiro cy'umunsi. Tier 2 words zitandukanya abanyeshuri biteguye amasomo n'abasomyi bafite ibibazo. Yibanze amabwiriza y'imvugo hano ku ngaruka nini. Ingero: hypothesis, perspective, relevant, sequence. Aya magambo afungura gusobanukirwa hagati y'ingingo z'ibikubiyemo.",
     "glossary_filter_tier3": "Filter glossary kugira ngo werekane gusa imvugo ya Tier 3 — amagambo ya tekiniki yihariye ku gace (urugero: photosynthesis, democracy, denominator). Aya magambo ari: ay'ingenzi ku gusobanukirwa ibikubiyemo byihariye, kenshi asobanura mu bitabo, kandi akoreshwa make hanze y'agace. Tier 3 words zigomba kwigishwa mu mimerere mu mabwiriza y'ibikubiyemo. Ari ay'ingenzi ku gice ariko atari ahererekanwa nka Tier 2 words. Filter hano kugira ngo ubone amagambo ya tekiniki asaba ibisobanuro bisobanutse mbere yuko abanyeshuri bashobora kubona ibikubiyemo. Tanga visual supports n'imbonere nyinshi ku kubika.",
     "glossary_search": "Shungura inkoranyamagambo uko wandika. Amagambo aguma ku rutonde igihe inyandiko yawe igaragara mu jambo, igisobanuro cyaryo cyangwa ubuhinduzi ubwo ari bwo bwose; guhuza ntikwita ku nyuguti nkuru cyangwa utumenyetso tw’inyuguti kandi gukora ku gice cy’ijambo. Umubare w’ibisubizo uhinduka hasi. Siba agasanduku (cyangwa ukoreshe X) kugira ngo wongere werekane buri jambo. Imikino ishobora gutegurwa gukoresha amagambo yashunguwe gusa.",
@@ -25383,7 +25456,7 @@
     "tool_quiz": "Ikora urutonde rw'ibibazo bikomoka ku mwandiko wawe. Ushobora gukoresha guhitamo mu byatanzwe, kuzuza icyuho, igisubizo kigufi, gushyira mu murongo, gushaka ipaki itaribyo, n'ibibazo bitera gutekereza. Hitamo uburyo: Itike yo Gusohoka kugira ngo usuzume ku iherezo, Isuzuma Ribanza mbere yo kwigisha, Isuzuma Rikurikirana hagati, cyangwa Isubiramo Ritandukanyijwe kugira ngo urebe icyagumye. AlloFlow itanga amanota ku bisubizo bifunguye kandi ushobora guhindura inota iryo ari ryo ryose. Yerekana kandi amahitamo atari yo adafite ireme maze igasaba kuyandika bundi bushya. Mu ishuri ribera kuri interineti ako kanya, ushobora kureba ikarita y'ubushyuhe ya buri kibazo, igitabo cy'amanota kuri buri munyeshuri, no kohereza ku bose ubusobanuro bugufi. Ushobora gusohora igitabo cy'amanota cya CSV, dosiye ya QTI ya Canvas cyangwa Moodle, PDF, cyangwa urupapuro rwa interineti.",
     "tool_lesson_plan": "Byandika gahunda y’isomo yuzuye yubakiye kuri UDL. Ubona intego, amahame, intangiriro ikurura, inyandiko zo kwigisha, imyitozo iyobowe n’iy’umunyeshuri wenyine, uburyo bwo guhindura umurimo ku banyeshuri batandukanye, isuzuma ryihuse, umusozo, ibikoresho n’igihe. Bikoresha umwaka w’ishuri n’amahame bivuye mu Igenamiterere Rusange. Ongeraho ikindi kintu icyo ari cyo cyose, nk’uburebure bw’isomo, mu gasanduku k’inyongera zihariye. Ushobora kuyihindura, kuyicapa cyangwa gusangiza umurongo.",
     "tool_fullpack": "Bikora urutonde rwose rw’imfashanyigisho icyarimwe. Bibanza gutegura urutonde ku mwandiko wawe (urugero umwandiko wahujwe, inkoranyamagambo, ikizamini, gahunda y’isomo, imbonerahamwe, abafasha mu kwandika, cyangwa urutonde rw’ibihe niba umwandiko uvuga ibyabaye bikurikirana), ugasuzuma urutonde, hanyuma bikabikora. Ushobora guhindura buri gice nyuma. Hanyuma ubifungure muri Document Builder, usohore urupapuro rwa web rukorerwa hamwe cyangwa urupapuro rw’umukoro rucapwa, cyangwa usangize QR y’umukoro wo mu rugo. Birihuta cyane kurusha gukora buri gice ukwacyo.",
-    "tool_alignment": "Bikora Igenzura ry’Integanyanyigisho ry’imfashanyigisho wakoze, bigereranyijwe n’amahame ugamije mu Igenamiterere Rusange. Kuri buri hame bigena amanota y’uko umwandiko, ibikorwa n’amasuzuma byawe bihuye, bikavuga imfashanyigisho zibigaragaza, bigatondeka ibyuho kandi bigatanga Yatsinze cyangwa Vugurura hamwe n’intambwe zikurikira. Nta mahame yashyizweho, biracyasuzuma isomo mu buryo rusange. Banza wongereho amahame kugira ngo ubone raporo ifite akamaro cyane.",
+    "tool_alignment": "Rikora Isuzuma ry'Isomo ku bikoresho wakoze rikurikije amabwiriza agamijwe ari mu Igenamiterere rusange. Kuri buri bwiriza risuzuma uburyo umwandiko wawe, imyitozo n'amasuzuma bihuye, rikagaragaza ibikoresho bibishimangira, rikandika ibibura kandi rigatanga icyemezo cya Byemewe cyangwa Subiramo hamwe n'intambwe zikurikira. N'iyo nta mabwiriza yashyizweho, risuzuma isomo mu buryo bwagutse. Banza wongereho amabwiriza kugira ngo ubone raporo y'ingirakamaro cyane.",
     "tool_analysis": "Isoma umwandiko wawe ikakubwira ibiwurimo. Uhabwa ibitekerezo by'ingenzi, amagambo y'ingenzi n'ibisobanuro byayo, urwego rwo gusoma, uko umwandiko wubatse, ahantu hashobora kuba habogamye, n'amakuru akwiye kugenzurwa. Bifata nk'igice cy'umunota. Ikoreshe mbere yo gukora ikindi cyose, kugira ngo umenye icyo ukoraho.",
     "tool_glossary": "Byubaka urutonde rw’amagambo rufite amashusho uvuye ku mwandiko wawe. AlloFlow ihitamo amagambo abanyeshuri bashobora kutamenya. Buri jambo ribona igisobanuro ku rwego rwabo, ishusho, amajwi yo kuryumva, interuro rigaragaramo, n’imizi y’amagambo ku bushake. Ibisobanuro bikurikiza Ururimi rwawe rw’Ibisohoka; inkingi z’ubuhinduzi zikurikiza igenamiterere ryawe ry’Ubuhinduzi. Amagambo hanyuma agaburira amakarita yo kwiga, kwibuka, ishakisha ry’amagambo, amagambo ahurirana, Bingo n’ibindi. Banza ukore inkoranyamagambo.",
     "tool_wordsounds": "Ifungura Sitidiyo y'Amajwi y'Amagambo yo kwitoza amajwi n'inyuguti. Kora intonde z'amagambo ukurikije umuryango w'amajwi, ukurikije umubare w'ingingo z'ijambo, ukurikije umuryango w'amagambo nka -at cyangwa -an, cyangwa wandike izawe. Abanyeshuri bashobora gucamo ijambo amajwi, gushaka amagambo ahuza mu mpera, no gukurikiza inyuguti. Buri jambo rihabwa ishusho n'ijwi. Yubakiwe gusoma mu ntangiriro, gufasha mu matsinda mato, n'abiga ururimi. Ikurikiza ibitekerezo bya Orton-Gillingham n'ubumenyi bwo gusoma.",
@@ -25410,8 +25483,8 @@
     "header_settings_text_spacing": "Hindura intera y'inyuguti.",
     "header_settings_text_bionic": "Bifungura cyangwa bigafunga Bionic Reading. Itsindagira intangiriro ya buri jambo: amagambo magufi y’inyuguti eshatu cyangwa munsi atsindagirwa yose, naho amagambo maremare igice cyayo cya mbere kigatsindagirwa. Abasomyi bamwe babona ibi bibafasha kuguma aho bageze; abandi babona bibarangaza. Bikora ku myandiko yo gusoma yemewe, si kuri buri ecran. Ihitamo ryawe ryibukwa kuri iki gikoresho. Inama: bigerageze ku mwandiko w’ukuri kandi ubigumane gusa niba bifasha.",
     "header_settings_text_reset": "Bisubiza ubunini bw’inyandiko, intera hagati y’imirongo n’intera hagati y’inyuguti ku bisanzwe. Ubwoko bwawe bw’inyuguti, Bionic Reading, insanganyamatsiko yo gusoma n’ibara ry’urubuga biguma uko biri.",
-    "header_settings_voice": "Bifungura igenamiterere ry’ijwi n’amajwi. Hitamo moteri yo kwinjiza ijwi yo kuvugana na AlloFlow, n’ijwi risohoka: ijwi rya cloud rya Gemini, ijwi rya Kokoro ryo ku gikoresho, cyangwa amajwi y’igikoresho cyawe ubwacyo, bitewe n’aho AlloFlow iri gukorera. Shyiraho umuvuduko n’ubukana bw’ijwi, hanyuma ukoreshe Gerageza ijwi kugira ngo uryumve. Amahitamo yo gufasha asoma interuro zananiwe akoresheje ijwi rya sisitemu. Iri genamiterere rikora ku gusoma mu ijwi riranguruye, isoma ry’inkuru, amajwi y’amakarita yo kwiga n’umufasha wa AI.",
-    "header_settings_voice_select": "Hitamo ijwi risoma inyandiko mu ijwi riranguruye. Bitewe n’aho AlloFlow ikorera, urutonde rurimo amajwi ya cloud ya Gemini (asaba interineti), ijwi rya Kokoro (rimanurwa rimwe, hafi 88 MB, hanyuma rigasoma nta interineti) n’amajwi y’igikoresho cyawe ubwacyo.",
+    "header_settings_voice": "Ifungura igenamiterere ry'ijwi n'amajwi. Hitamo uburyo bwo kuvuga uganira na AlloFlow, n'ijwi risoma mu ijwi riranguruye: ijwi rya Gemini ryo kuri murandasi, Kokoro yo ku gikoresho (Icyongereza), Piper yo ku gikoresho (amajwi y'indimi nyinshi akora nta murandasi hamwe n'ijwi ry'Icyongereza ryihuta kandi ritinda gake wahitamo), cyangwa amajwi y'igikoresho cyawe ubwacyo, bitewe n'aho AlloFlow iri gukorera. Shyiraho umuvuduko n'ubunini bw'ijwi, maze wumve igerageza ry'ijwi. Uburyo bw'inyunganizi busoma interuro zananiwe hakoreshejwe ijwi rya sisitemu. Iri genamiterere rikoreshwa mu gusoma mu ijwi riranguruye, kubara inkuru, amajwi y'amakarita y'imyitozo, n'umufasha wa AI.",
+    "header_settings_voice_select": "Hitamo ijwi risoma umwandiko mu ijwi riranguruye. Bitewe n'aho AlloFlow ikorera, urutonde ruba rurimo amajwi ya Gemini yo kuri murandasi (asaba interineti), amajwi ya Kokoro yo ku gikoresho (Icyongereza; akururwa rimwe, agera kuri 88 MB, ubundi agasoma nta murandasi), amajwi ya Piper yo ku gikoresho (akururwa rimwe kuri buri rurimi kugira ngo asome indimi nyinshi nta murandasi, hamwe n'uburyo bwahitwamo bw'Icyongereza bwihuta kandi butinda gake) n'amajwi asanzwe y'igikoresho cyawe.",
     "header_settings_voice_speed": "Hindura umuvuduko wo kuvuga.",
     "header_settings_voice_volume": "Hindura ijwi.",
     "header_settings_anim": "Hindura inyandiko zigenda kugira ngo ugabanye imikorere y'amaso.",
@@ -25616,7 +25689,7 @@
     "simplified_length": "Shyiraho uburebure bw’umwandiko wahujwe ugereranyije n’inkomoko. Amahitamo: Bimwe n’Inkomoko, Hinira (50%), Gabanya (75%), Agura (125%), Ongera Uburebure (150%), na Kuba Kabiri (200%). Verisiyo ngufi zigumisha ibitekerezo shingiro zikareka ibisobanuro birambuye; verisiyo ndende zongeraho ibisobanuro, ingero n’amateka y’ibanze. Uburebure bukorana n’umwaka w’ishuri washyizeho. Inama: agura igihe abanyeshuri bakeneye ubumenyi bw’ibanze bwinshi mbere y’umwimerere.",
     "simplified_language": "Hitamo ururimi AlloFlow yandikamo imfashanyigisho. Koresha ururimi rwa porogaramu rukurikiza ururimi porogaramu ishyizweho; ushobora no guhitamo rumwe mu ndimi zawe wongeyeho, cyangwa Porogaramu n’indimi zongeweho kugira ngo ukore verisiyo muri buri imwe aho imfashanyigisho ibyemera. Ongeraho indimi ku rutonde hasi. Niba verisiyo y’ururimi rwa kabiri irimo bishyirwaho mu gasanduku k’Ubuhinduzi. Raporo za mwarimu, nk’igenzura ry’inkomoko, ziguma mu rurimi rwa porogaramu.",
     "simplified_dok": "Ishyiraho urugero rw'ibisabwa mu gutekereza (Ubujyakuzimu bw'Ubumenyi bwa Webb) igikoresho gisaba. DOK 1 (Kwibuka): ukuri n'ibisobanuro. DOK 2 (Ubuhanga/Igitekerezo): gushyira mu byiciro, kugereranya, gutunganya. DOK 3 (Gutekereza mu buryo bw'ingamba): gushimangira, gusuzuma, kujya impaka ukoresheje ibimenyetso. DOK 4 (Gutekereza kwaguye): guhuza ibivuye mu masoko menshi. Uruvange rubaka urwego ruzamuka kuva ku kwibuka kugera ku gutekereza kw'ingamba. Birenga ibizamini: ibitunganya, utumenyetso tw'inyandiko, imirimo yo gushyira mu byiciro n'ibibazo by'ubushakashatsi byose bifata ibisabwa hano. Bigena ubujyakuzimu bwo gutekereza; ntibyongera ibibazo by'ikizamini ku bikoresho bitari iby'isuzuma.",
-    "simplified_standards": "Ihuza ibikoresho byakozwe n'amahame y'uburezi yihariye (guhuza kwa AI cyangwa kwinjiza n'intoki, kugeza kuri 3). Ubwoko bwinshi bw'ibikoresho buboha intego z'ubuhanga z'amahame mu byo bukora; hanyuma Raporo y'Ihuza igenzura isomo ryose ikurikije ayo mahame.",
+    "simplified_standards": "Huza ibikoresho byakozwe n'amabwiriza yihariye y'uburezi (guhuza na AI cyangwa kwandika intoki, kugeza kuri 3). Ubwoko bwinshi bw'ibikoresho bwinjiza ubumenyi bukubiye muri ayo mabwiriza mu byo bikora; ubundi Isuzuma ry'Isomo rikagenzura isomo ryose hakurikijwe ayo mabwiriza.",
     "simplified_interests": "Ongeraho insanganyamatsiko abanyeshuri bawe bakunda, nk’umupira w’amaguru, za dinosaur cyangwa umukino bakunda. Andika imwe maze ukande Enter cyangwa buto yo kongera; ushobora kongeraho kugeza kuri 5, kandi ugakuraho iyo ari yo yose ukoresheje x yayo. AI izikoresha mu ngero, ibigereranyo n’ibibazo by’amagambo mugihe igumisha ibikubiyemo by’isomo uko biri. Inama: ibyo bakunda bimwe kugeza kuri bitatu akenshi bihura neza kurusha bitanu.",
     "simplified_emojis": "Yongeraho emoji zifasha ku bintu by'ingenzi n'imitwe mu bikoresho: imitwe y'ibice by'umwandiko w'inzego, amagambo y'inkoranyamagambo, utumenyetso tw'inyandiko, ibyabaye ku murongo w'igihe n'ibindi (UDL 2.5, ubufasha bwo kureba). Inyungu: kureba vuba, gushishikara n'ibyanzu by'ubumenyi ku basomyi batangira n'abanyeshuri bavuga indimi nyinshi. Emoji ntizigera zikora ku bice by'ingenzi nk'urufunguzo rw'ibisubizo, amazina y'amajwi y'abakinnyi cyangwa ibimenyetso by'imibare.",
     "simplified_citations": "Bifunguye bisanzwe. Bigumisha inkomoko n’imirongo y’inkomoko mu mwandiko wahujwe uko byanditswe neza; AlloFlow igenzura ko nta na kimwe cyakuweho cyangwa cyahinduwe kandi ikakuburira niba yaragombye kugumisha verisiyo yabanje irinda inkomoko. Urutonde rw’inkomoko rwongerwaho na porogaramu, ntirwongera kwandikwa na AI. Bifunge kugira ngo ukureho imirongo n’inkomoko byose, urugero mu kongera kubara inkuru mu buryo bwo guhanga. Inama: bigumishe bifunguye ku myandiko y’ukuri.",
@@ -25762,7 +25835,7 @@
     "role_student": "Imyirebere y’umunyeshuri ku biga. Kuyihitamo bifungura ecran y’izina ry’igihimbano: hitamo izina ry’igihimbano ry’ibanga ry’amagambo abiri (ntuzigere ukoresha izina ryawe ry’ukuri), hanyuma ukande Tangira, cyangwa ufungure dosiye yabitswe. Imyirebere y’umunyeshuri ihisha ibikoresho n’igenamiterere bya mwarimu, kandi nta kode yo kwinjira ikenewe. Inama: Rangiza ibikorwa kugira ngo ubone XP mugihe wiga ibikubiyemo.",
     "role_parent": "Uburyo bw’umuryango bwo gushyigikira kwiga mu rugo. Guhitamo Umubyeyi bifungura ahakorerwa hiteguye ibikoresho byorohera umuryango: Kwinjiza inkomoko, Urugendo (mu buryo bw’inkuru), Inkoranyamagambo na Byoroshye (umwandiko w’urwego). Bikoreshe kugira ngo ukore ibikorwa byo gusoma, amagambo n’inkuru hamwe n’umwana wawe. Niba kode yo kwinjira y’umurezi yarashyizwe kuri iki gikoresho, irakenewe kugira ngo winjire. Inama: Koresha uburyo bw’umubyeyi kugira ngo ukomeze kugira uruhare mu burezi bw’umwana wawe kandi ushyigikire kwiga mu rugo.",
     "role_independent": "Uburyo bw’uwiga mukuru cyangwa wiyobora ubwe. Kugera byuzuye ku bikorwa byose nta mbogamizi. Gukurikirana iterambere ni ibyawe bwite kandi ntibisangizwa hanze. Bibereye: abiga bakuze, kwiga wigenga, no gukoresha mu rugo nta mugenzuzi. Ntibihuzwa n’imbonerahamwe iyo ari yo yose ya mwarimu. XP n’intsinzi ni ibyawe bwite. Niba umwaka w’ishuri ukiri uwa mbere, uhinduka Kaminuza; ushobora kuwuhindura. Koresha ku: iterambere ry’umwuga, kwiyungura ubumenyi bwite, no gushakashaka nta mupaka. Ubu buryo bwizera ukoresha ko agenzura uburambe bwe bwo kwiga kandi agashyiraho imipaka ikwiye.",
-    "ui_language_select": "Bishyiraho ururimi rw’urubuga rwa AlloFlow: buto, menu, uturango, ubutumwa n’inyandiko z’ubufasha. Urutonde rugaragaza Icyongereza kongeraho buri rurimi rufite paki yasohowe, buri rumwe rwitwa mu rurimi rwarwo; zimwe ziriho ikimenyetso ko zitarahindurwa cyangwa zikeneye umugenzuzi w’umwimerere. Hitamo Urwo Wihitiyemo... maze wandike izina mu gasanduku kari iruhande rwayo ku rurimi rutari ku rutonde. Ururimi rw’ibikubiyemo rushobora gushyirwaho ukwaryo mu bikoresho. Ihitamo ryawe ryibukwa kuri iki gikoresho. Amagambo amwe ya tekiniki aguma mu Cyongereza igihe nta buhinduzi buhari.",
+    "ui_language_select": "Ihitamo ururimi rw'igaragara rya AlloFlow (amabuto, amamenu, ibirango, ubutumwa, ubufasha) na raporo z'isuzuma z'abarimu (igenzura ry'isoko y'amakuru, isuzuma ry'uburyo PDF yoroshye kubonwa, n'isuzuma ry'ihuzwa n'amabwiriza). Igihe Ururimi rwo Gusohoka mu Igenamiterere rusange ruri kuri Koresha ururimi rwa porogaramu, ibikoresho bishya by'abanyeshuri n'ubusemuzi bwikora na byo bikurikira iri hitamo; hitamo Ururimi rwo Gusohoka ruzwi mu Igenamiterere rusange kugira ngo iby'abanyeshuri bigume mu rundi rurimi. Urutonde rwerekana Icyongereza n'izindi ndimi zose zifite porogaramu yasohotse, buri rurimi rwanditswe mu rurimi rwarwo; zimwe zifite ikimenyetso ko zitarasobanurwa cyangwa zikeneye umugenzuzi uvuka kuri urwo rurimi. Hitamo Ururimi wihitiyemo... wandike izina mu gasanduku kari iruhande ku rurimi rutari ku rutonde. Ihitamo ryawe ribikwa kuri iki gikoresho. Amagambo amwe y'ikoranabuhanga aguma mu Cyongereza igihe nta busemuzi buhari.",
     "ui_lang_regenerate_btn": "Byongera kubaka ururimi rwa porogaramu ruriho ubu nyuma yo kwemeza kwawe. AlloFlow isimbuka kopi yabitswe kuri iki gikoresho kandi ikongera kumanura paki yasohowe niba ihari; niba nta ihari, AI ihindura interuro zikibura, hamwe n’umurongo w’iterambere. Bikoreshe igihe ivugurura ryongeyeho inyandiko zitahinduwe cyangwa kopi yabitswe igaragara ko ishaje. Ntibihindura ibikubiyemo byawe cyangwa irindi genamiterere. Bigaragara gusa igihe urubuga rutari mu Cyongereza.",
     "ui_lang_import_btn": "Tora idosiye ya translation ku guhindura ururimi rwa interface. Yakira: imiterere isanzwe ya JSON ifite key-value pairs. Bikoreshwe ku: translations zatanzwe na community, language packs zatanzwe n'ishuri, edits zihariye wakoze, no kugarura backed-up translations. Nyuma yo kwinjiza: UI inyandiko yose ihinduka ku rurimi rushya, imfunguzo iyo ari yo yose ibura ihindukira ku Cyongereza, na import ikemerwa mbere yo gukoresha. Sangira translations zawe na bagenzi mu kohereza no kohereza idosiye. Community translations zishobora kuba ntizishize — imfunguzo zibura zigaragara mu Cyongereza. Abarimu bashobora gukora language packs zihariye ku tsinda ry'abanyeshuri runaka cyangwa amabwiriza yihariye.",
     "ui_lang_export_btn": "Bika translations za interface za none nk'idosiye ya JSON. Idosiye yoherejwe irimo: UI strings zose mu rurimi rwa none, key identifiers ku guhindura, n'imiterere yuzuye ku kongera kwinjiza. Koresha idosiye yoherejwe ku: gusangira na bandi barimu bakoresha ururimi rumwe, guhindura offline no kongera kwinjiza verisiyo yavugurujwe, gukora backups ku translations ukunda, no kugira uruhare mu mihigo ya community translation. Hindura JSON yoherejwe muri inyandiko editor iyo ari yo yose (Notepad ikora neza — fata neza na quotes na koma). Nyuma yo guhindura, kongera kwinjiza ku gukurikiza impinduka. Translations zihariye zigumana hagati y'imbonezamubano. Kohereza bifasha kubika akazi ka translation.",
@@ -26649,7 +26722,7 @@
     "adventure_setting_execution_mode": "Gutanga Amanota mu Byiciro Bibiri (Birasabwa) bikoresha Umusuzumi wihariye w'Icyitegererezo n'Ibimenyetso wa temperature-0 mbere yo gusobanura ibyavuyemo kugira ngo abanyeshuri basubiremo inyandiko zidakomeye; Icyiciro Kimwe Cyihuse gihuza gutanga amanota n'inkuru mu nshuro imwe ku muyoboro ugenda buhoro.",
     "adventure_setting_rigor_mode": "Imiterere y'ubukomere bw'imyandikire ku Gisubizo Cyisanzuye. Amahugurwa Ajyanye n'Ibipimo (ibisanzwe) atanga imyitozo y'ibimenyetso ifite ibisubizo byihariye hamwe no gusubiramo bitari itegeko; Isuzuma ry'Ubuhanga risaba gusubiramo rimwe ku nyandiko zidakomeye; Umukino w'Ubuhanzi Usanzwe / Ubushakashatsi wemera ibisubizo by'ubuhanzi bifunguye nta mbogamizi z'icyitegererezo.",
     "adventure_setting_rubric_preset": "Hitamo icyitegererezo cy'imyandikire cyo gusesengura cya 1–4 gikoreshwa mu gusuzuma ibisubizo by'abanyeshuri: Byikoresha (ibipimo by'imyandikire n'ibimenyetso bya CCSS bijyanye n'urwego rw'ishuri), CER, RACE, Igitekerezo n'Igitekerezo Kivuguruza, Inyandiko y'Ihiganwa ry'Inzego, cyangwa Icyitegererezo Cyihariye cy'Umwarimu.",
-    "alignment_report_panel": "Raporo y'Isuzuma ry'Isomo isuzuma uko isomo rihura n'ibipimo ndetse n'ireme, ifite inota ry'ukwitegura, isesengura ry'ibimenyetso, n'ibikoresho byihuse byo gukosora.",
+    "alignment_report_panel": "Raporo y'Isuzuma ry'Isomo isuzuma uburyo isomo rihura n'amabwiriza y'uburezi n'ibipimo by'ireme, irimo amanota y'imyiteguro, isesengura ry'ibimenyetso, n'ibikoresho byihuse byo gukosora.",
     "analysis_complexity": "Urwego rw'ishuri rwo gusoma rugereranywa, isesengura ryo gusomeka rya Flesch-Kincaid (amagambo, interuro, imigemo), ibitekerezo nyamukuru, n'amagambo y'ingenzi yakuwe mu mwandiko shingiro.",
     "analysis_panel": "Raporo y'Isesengura ry'Isoko igenewe abarimu. Isuzuma uko umwandiko usomeka, ibitekerezo nyamukuru, amagambo y'ingenzi, igenzura ry'ukuri, n'inyandiko z'ikibonezamvugo, kandi ikakwemerera guhindura isoko cyangwa gutangiza ibindi bikoresho bikurikira. Abanyeshuri babona gusa umwandiko wo gusoma hamwe n'ibifasha gusoma.",
     "analysis_verification": "Incamake y'igenzura ry'ukuri igereranya ibyatangajwe mu mwandiko wawe shingiro n'amasoko yagenzuwe. Suzuma itandukaniro ryagaragajwe, uhitemo ibyo wakosora, kandi urebe impinduka mbere yo kuzishyira mu bikorwa.",
@@ -30431,23 +30504,23 @@
     "need_history_reason": "Banza ukore cyangwa ufungure igikoresho cy'isomo kugira ngo ukore ibitekerezo by'inyongera."
   },
   "mastery": {
-    "start_check": "Igenzura ry'Ubuhanga",
+    "start_check": "Igenzura ry'Ibipimo by'Inyandiko y'Ibanze",
     "start_tooltip": "Tangira Draft yo Kwandika Yoborwa",
     "draft_label": "Inyandiko #{count}",
     "submit_feedback": "Ohereza ku Gisubizo",
     "analyzing": "Bisesengurwa Draft...",
     "criteria_check": "Bigenzurwa ku byagenwe bya rubric",
     "revision_required": "Isubiramo Risabwa",
-    "revision_desc": "Suzuma igisubizo hasi unsobanure draft yawe ngo ugere ku buhanga.",
+    "revision_desc": "Reba inama ziri hasi maze unonosore inyandiko yawe y'ibanze irimo ubufasha kugira ngo yuzuze ibipimo bisabwa.",
     "current_progress": "Iterambere rya None",
     "locked_draft": "Draft {count} (Yafunzwe)",
     "new_draft": "Draft {count} (Nshya)",
     "rewrite_placeholder": "Subira wandike draft yawe hano ushyiremo igisubizo...",
     "submit_revision": "Ohereza Isubiramo",
-    "mastery_achieved": "UBUHANGA!",
+    "mastery_achieved": "Ibipimo by'Inyandiko y'Ibanze Byagezweho",
     "excellent_work": "Umurimo Mwiza Cyane!",
-    "mastery_desc": "Werekanye ubuhanga ku byagenwe. Amanota yawe ya nyuma yerekana imbaraga n'isubiramo ryawe.",
-    "final_score": "Amanota ya Nyuma",
+    "mastery_desc": "Inyandiko yawe y'ibanze irimo ubufasha yujuje ibipimo by'iki gikorwa. Iterambere mu nyandiko y'ibanze irimo ubufasha rigaragaza umusaruro mwiza ukoresheje inyunganizi, kandi ubwaryo ntiryemeza ubumenyi bwigenga bwuzuye.",
+    "final_score": "Amanota y'Inyandiko y'Ibanze",
     "drafts": "Inyandiko",
     "xp_earned": "XP Yabonetse",
     "teacher_feedback": "Igisubizo cya Mwarimu",
@@ -30814,7 +30887,7 @@
     "activities_week": "Ibikorwa",
     "words_this_week": "ijambo Iki Week",
     "words_correct": "ijambo Correct",
-    "phonemes_touched": "Amajwi yakozweho",
+    "phonemes_touched": "Amajwi y'Imvugo Yimenyerejwe",
     "sessions": "igihe",
     "label_challenges": "Label imbogamizi",
     "recent_activity": "Ibikorwa biheruka",
@@ -34675,7 +34748,17 @@
       "the_protected_report_could_not_be": "Raporo irinzwe ntiyashoboye kubikwa. Gumisha aho gukorera hafunguye maze wongere ugerageze.",
       "the_protected_workspace_could_not_approve": "Aho gukorera harinzwe ntihashoboye kwemeza iri yohereza.",
       "the_protected_workspace_could_not_load": "Aho gukorera harinzwe ntihashoboye gufunguka. Inyandiko z'isuzuma ziguma zifunze."
-    }
+    },
+    "toast_translated_html_downloaded": "Inyandiko y'ibanze ya HTML yasemuwe yamanuwe.",
+    "toast_could_not_download_translated_draft": "Ntibyashobotse kumanura inyandiko y'ibanze yasemuwe.",
+    "toast_popup_blocked_downloaded_html": "Amadirishya yifungura yabujijwe — aho gucapa hamanuwe dosiye ya HTML icapwa.",
+    "toast_print_fallback_html_downloaded": "Gucapa ntibyashobotse gutangira — aho gucapa hamanuwe dosiye ya HTML icapwa.",
+    "safety_disclosure_heading": "Hagaragaye amakuru ashobora kuba arebana n'umutekano cyangwa ikibazo gikomeye mu nyandiko z'ubuvuzi",
+    "safety_disclosure_body": "Suzuma ako kanya amabwiriza y'ishuri ryawe arebana n'umutekano no gutanga raporo itegetswe. Ubufasha bwihutirwa mu bihe bikomeye: hamagara cyangwa wohereze ubutumwa kuri 988 (Umurongo w'Ubufasha mu Bibazo Bikomeye no Kurwanya Kwiyahura), ohereza HOME kuri 741741 (Crisis Text Line), cyangwa uhamagare 911 mu bihe byihutirwa.",
+    "aria_print_unreviewed_translated_draft": "Capa inyandiko y'ibanze yasemuwe itarasuzumwa",
+    "print_translated": "Capa",
+    "aria_download_unreviewed_translated_html": "Manura HTML yasemuwe itarasuzumwa",
+    "download_html": "HTML"
   },
   "learning_hub": {
     "title": "Kwiga ibikoresho",
@@ -37663,7 +37746,7 @@
     "previous_read_this_page_hint": "Subira ku gice cyabanje cy’urupapuro maze ugisome",
     "previous_read_this_page_start": "Usanzwe uri ku gice cya mbere cyo gusoma.",
     "read_this_page_no_content": "Nta bikubiyemo bisomeka biri kuri iyi ecran.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " kuri ",
     "read_this_page_opened": "Umusomyi w’urupapuro yafunguwe. Hitamo aho utangirira.",
     "repeat_last_response": "Subiramo igisubizo giheruka",
     "repeat_last_response_done": "Igisubizo giheruka cyasubiwemo.",
@@ -38438,7 +38521,8 @@
       "value1_tab_stop": "Aho tab ihagarara {value1}",
       "word_count_goal_progress": "Iterambere ry'intego y'umubare w'amagambo",
       "zoom_in": "Zamura ingano",
-      "zoom_out": "Gabanya ingano"
+      "zoom_out": "Gabanya ingano",
+      "dismiss_brand_tip": "Funga inama y'ikirango cy'ishuri"
     },
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
     "23_or_chap_2": "23 cyangwa igic. 2",
@@ -39655,7 +39739,25 @@
     "glossary_display_quick": "Uburyo bwo kwerekana inkoranyamagambo",
     "preview_interaction_mode": "Uburyo bwo gukoresha kureba mbere",
     "test_interactive_mode_title": "Gerageza ibice nyabiganiro nk'ibizamini n'amajwi",
-    "timeline_display_quick": "Uburyo bwo kwerekana umurongo w'ibihe"
+    "timeline_display_quick": "Uburyo bwo kwerekana umurongo w'ibihe",
+    "vp_adjust_dialog": "Tunganya uturango tw'ishusho",
+    "vp_adjust_instructions": "Kurura akarango cyangwa akadomo karyo gahuzaho. Utubuto tw'imyambi twimura igihiswemo; kanda ugumane Shift ku ntambwe nini. Koresha ivugurura iyi nyandiko kandi ikabika aho bihagaze mu gikoresho.",
+    "vp_adjust_status_anchor": "Agahuzaho ka “{label}”: {x}% mu butambike, {y}% mu buhagarike",
+    "vp_adjust_status_label": "Akarango “{label}”: {x}% mu butambike, {y}% mu buhagarike",
+    "vp_adjust_anchor_aria": "Akadomo gahuzaho ka “{label}”. Koresha utubuto tw'imyambi kugira ngo ukimure.",
+    "vp_adjust_unnamed": "Akarango",
+    "vp_adjust_label_aria": "Akarango “{label}”. Koresha utubuto tw'imyambi kugira ngo ukimure.",
+    "vp_adjust_load_failed": "Ishusho yananiwe gufunguka. Funga ibi maze wongere ugerageze.",
+    "vp_adjust_apply": "Koresha",
+    "vp_adjust_add_anchor": "Ongeraho akadomo gahuzaho",
+    "vp_adjust_reset": "Subiza ku mwimerere",
+    "vp_adjust_cancel": "Hagarika",
+    "vp_adjust_anchor_added": "Akadomo gahuzaho kongewe kuri “{label}”. Gakurure ugashyire ku gice gisobanura.",
+    "vp_adjust_reset_done": "Uturango twasubiye aho twari turi igihe ibi byafungurwaga.",
+    "vp_adjust_saved": "Aho uturango duherereye habikiwe muri iki gikoresho.",
+    "vp_adjust_document_only": "Uturango twimuwe muri iyi nyandiko gusa. Ntitwabitswe mu gikoresho.",
+    "vp_adjust_button": "Tunganya uturango",
+    "vp_adjust_button_title": "Imura uturango n'utudomo duhuzaho kuri iyi shusho"
   },
   "math_fluency": {
     "sr_aloud_title": "Soma imbonerahamwe mu ijwi riranguruye",
@@ -42804,7 +42906,9 @@
     "solo_your_order": "Urutonde rwawe",
     "undo_boundary": "Gusubiza inyuma biraboneka kugeza ku nshuro itaha y'umunyeshuri yakemuwe cyangwa ihinduka ry'icyumba.",
     "unnamed_learner": "Umunyeshuri",
-    "waiting_submissions": "{done}/{total} bariteguye"
+    "waiting_submissions": "{done}/{total} bariteguye",
+    "encounter_questions_remaining": "Uyu mwanzi aracyarinze ibindi bibazo {count}, bityo ikubita ryakoze igice gusa.",
+    "shared_turn_note": "Ishuri ryawe risangira buri cyiciro: gukubita, gukiza n'ingabo biterwa n'igipimo cy'ibisubizo nyabyo."
   },
   "share_collect": {
     "about_survey_label": "Ibyerekeye iri kusanyabitekerezo (si itegeko, byerekwa abasubiza)",
@@ -47790,7 +47894,8 @@
     "replace_starter": "Muri Code.gs, hitamo kode yose y'ibanze ukoresheje Ctrl+A (Cmd+A kuri Mac). Omeka inyandiko ya porogaramu wakoporoye maze uyibike. Hindura izina ry'umushinga ribe “AlloFlow Class Mailbox”.",
     "admin_from_properties": "Mu Igenamiterere ry'umushinga → Ibiranga inyandiko ya porogaramu, koporora agaciro ka admin mu mwanya wa jetoni y'umuyobozi uri hasi. Kagire ibanga. Ubusabe rusange bwo ku rubuga ntibushobora gukora jetoni.",
     "admin_autofill": "Jetoni y'umuyobozi (yuzuzwa iyo ukoporoye inyandiko ya porogaramu cyangwa womekemo jetoni usanganywe)",
-    "update_setup_notice": "Vugurura ujye kuri v{version} kugira ngo woroshye igenamiterere ry'umuyobozi kandi ukosore ibibazo by'umutekano n'ibanga. Jetoni usanganywe, dosiye za Drive n'amakuru y'ishuri bizagumaho. Gumana ya URL yo gushyira ku rubuga."
+    "update_setup_notice": "Vugurura ujye kuri v{version} kugira ngo woroshye igenamiterere ry'umuyobozi kandi ukosore ibibazo by'umutekano n'ibanga. Jetoni usanganywe, dosiye za Drive n'amakuru y'ishuri bizagumaho. Gumana ya URL yo gushyira ku rubuga.",
+    "live_retry": "Agasanduku k’ubutumwa ko ako kanya ntigashoboye gufunguka. Birimo kongera kugeragezwa byikora."
   },
   "standards_finder": {
     "ambiguous_framework": "Ibintu byinshi bihura neza. Hitamo urwego rw'ibipimo rugamijwe.",
@@ -48706,7 +48811,10 @@
       "workspace": "Aho umunyeshuri akemurira ibibazo",
       "writing_space": "Umwanya wo kwandika",
       "download_html": "📄 Manura kopi ya HTML",
-      "html_downloaded": "Dosiye ya HTML y'Umukoro Ngiro yamanuwe."
+      "html_downloaded": "Dosiye ya HTML y'Umukoro Ngiro yamanuwe.",
+      "html_failed": "Ntibyashobotse kumanura dosiye ya HTML ya Applied Challenge.",
+      "popup_fallback": "Idirishya ryifungura ryabujijwe — hamanuwe HTML icapwa aho gucapa.",
+      "print_failed": "Ntibyashobotse gufungura isuzuma ryo gucapa."
     },
     "family": {
       "decide": {
@@ -48773,7 +48881,9 @@
       "question": "Tekereza kuri",
       "request": "Bona ibitekerezo bya AI bibanza kugaragaza ibyiza",
       "return": "Subira ku bitekerezo",
-      "strength": "Ikintu cyiza"
+      "strength": "Ikintu cyiza",
+      "originality_title": "Isuzuma ry'umwimerere:",
+      "originality_note": "Ibice binini byahuye ijambo ku rindi n'umwandiko w'isomo nta tushusho tw'amagambo asubirwamo. Shyira amagambo magufi asubirwamo mu tushusho maze usobanure isano mu magambo yawe bwite."
     },
     "feedback_status": {
       "developing": "Birimo gutera imbere",
@@ -51796,7 +51906,14 @@
     "transfer_practice_help": "Hanga urugero rwawe bwite kuri kimwe muri ibi bitekerezo. Sobanura ikiguma uko kiri n'igihinduka. Iki ni igisubizo cyo gukoresha ubumenyi ahandi kidatangirwa amanota; ibisubizo by'umukino biguma uko biri.",
     "transfer_practice_review": "Nasobanuye iryo sano kandi ndarigenzura ndigereranyije n'ibimenyetso by'isomo.",
     "transfer_practice_reviewed": "Kwisuzuma kwabitswe. Umwarimu ashobora kuganira nawe ku mitekerereze yawe; nta manota y'ukuri yatanzwe.",
-    "transfer_practice_title": "Koresha igitekerezo mu kibazo gishya"
+    "transfer_practice_title": "Koresha igitekerezo mu kibazo gishya",
+    "err_invalid_puzzle_activity": "Igikorwa cy'igisakuzo kitemewe",
+    "err_invalid_allocate_activity": "Igikorwa cyo kugabanya kitemewe",
+    "err_invalid_challenge_activity": "Igikorwa cy'ikibazo kitemewe",
+    "err_missing_location_or_icon": "Habuze aho biherereye cyangwa agashusho",
+    "err_provide_three_projects_choose_two": "Tanga imishinga itatu; abakinnyi bahitamo nibura ibiri.",
+    "err_return_launch_device_restart": "Subira ku gikoresho cyatangije iyi tabulo mbere yo kuyisubiramo.",
+    "err_answer_key_on_launch_device": "Urufunguzo rw'ibisubizo rw'iyi tabulo ya ako kanya rubitswe ku gikoresho cyayitangije. Subira kuri icyo gikoresho cyangwa wongere utangire tabulo."
   },
   "lesson_script": {
     "edit_with_plan": "Kugira ngo uhindure iyi nyandiko y'amagambo, kanda Hindura hejuru ya gahunda y'isomo.",
@@ -52761,7 +52878,18 @@
     "target_worked": "Byimenyerejwe cyangwa byahinduwe ku giti cyawe",
     "visual_remove_confirm": "Yego, kuraho",
     "visual_remove_confirm_prompt": "Ukuraho iyi shusho?",
-    "pictures_progress": "Amashusho"
+    "pictures_progress": "Amashusho",
+    "stop_reading": "Hagarika",
+    "export_popup_fallback": "Idirishya ryifungura ryabujijwe — hamanuwe HTML icapwa aho gucapa.",
+    "export_print_failed": "Ntibyashobotse gufungura isuzuma ryo gucapa.",
+    "feedback_verbatim_notice": "Inyandiko yawe y'ibanze yakopiye ibiri mu isomo ijambo ku rindi aho kubihindura akamenyetso ko kwibuka. Gerageza impine, urugero rugereranya, cyangwa amagambo yawe bwite.",
+    "export_apply_heading": "Bishyire mu bikorwa",
+    "export_apply_lines": "Igisubizo cyo gushyira mu bikorwa",
+    "export_coach_hint_label": "Inama y'umutoza:",
+    "export_check_apply_heading": "Suzuma kandi Ushyire mu bikorwa",
+    "export_recall_prompt_label": "Isuzuma ryo kwibuka:",
+    "export_apply_prompt_label": "Gushyira mu bikorwa:",
+    "export_apply_guidance_label": "Ubuyobozi:"
   },
   "studio_response": {
     "conflict": "Impinduka zitarabikwa zikeneye gusuzumwa",
@@ -55747,7 +55875,8 @@
       "updated_preset": "Imiterere yavuguruwe \"",
       "value_matches_numeric_key_but_expected": "Agaciro gahuye n'igisubizo cy'umubare, ariko igipimo giteganyijwe",
       "value_matches_numeric_key_but_the": "Agaciro gahuye n'igisubizo cy'umubare, ariko igipimo gisabwa (",
-      "view": "Reba"
+      "view": "Reba",
+      "notes_ai_grading": "Ongeramo inyandiko z'amasomo zanditswe mu itangwa ry'amanota rya AI (bifunze: usuzuma inyandiko wenyine)"
     }
   },
   "canvas_recovery": {

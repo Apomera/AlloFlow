@@ -19213,8 +19213,10 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
 
   window.StemLab.registerTool('nutritionLab', { color: 'green',
     name: 'NutritionLab — Nutrition Science',
+    label: 'NutritionLab — Nutrition Science',
     icon: '🥗',
     desc: 'Adolescent-safe nutrition science: macronutrients, micronutrients, food labels, metabolism, digestion, common myths, food + mental health, eating-disorder awareness, Maine food reality, and registered-dietitian career pathways. Frame is physiology-first ("what your body uses food for"), not weight-loss. Sources cited inline: USDA FoodData Central, NIH ODS, Harvard T.H. Chan, AAP, NEDA.',
+    color: 'green',
     category: 'biology',
     aliases: ['nutrition', 'food labels', 'macros', 'micronutrients'],
     render: function(ctx) {

@@ -86,7 +86,7 @@ async function makeFiles(dir) {
   put('check-mn', check(form('missing_number', '1')), 'Missing Number check');
   put('check-mc', check(form('math_computation', '3'), { teacherCode: 'tulip-47' }), 'Math Fluency check with a teacher code');
   put('check-qd-untimed', check(form('quantity_discrimination', 'K', { untimed: true })), 'Quantity Discrimination check, untimed (an accommodation)');
-  put('check-own', check(checks.lessonFromMathProblems({ title: 'Facts to 20', problems: checks.parseProblems('7+8,12-5,6x4,20/4'), timeLimitS: 90 })), 'A check of the teacher\'s own problems');
+  put('check-own', check(checks.lessonFromMathProblems({ title: 'Facts to 20', problems: checks.parseProblems('7+8,12-5,6x4,20/4'), practice: [{ a: 1, b: 1, op: 'add' }], timeLimitS: 90 })), 'A check of the teacher\'s own problems');
   put('facts-ccc', mfile('ccc'), 'Math fact practice: cover, copy, compare');
   put('facts-rehearsal', mfile('rehearsal'), 'Math fact practice: rehearsal with known facts');
   put('vocab', vfile('practice', ['meaning', 'word', 'blank']), 'Vocabulary practice');
@@ -413,8 +413,13 @@ async function clickVisible(page, selector) {
 }
 // The first choice of a group of radios/checkboxes inside a container (clicked through its label).
 async function pickFirst(page, container) {
-  // 2026-11-17: the maker's activities sit in closed groups since 2026-11-16; open the first one, as a teacher does.
-  await page.evaluate((sel) => { const d = document.querySelector(sel + ' details:not([open])'); if (d && d.querySelector('input')) d.open = true; }, container);
+  // 2026-11-17: the maker's activities sit in closed groups since 2026-11-16 (and inside #activity-choices since 2026-12); open enclosing and first inner details, as a teacher does.
+  await page.evaluate((sel) => {
+    const root = document.querySelector(sel);
+    for (let p = root && root.closest('details'); p; p = p.parentElement && p.parentElement.closest('details')) p.open = true;
+    const d = document.querySelector(sel + ' details:not([open])');
+    if (d && d.querySelector('input')) d.open = true;
+  }, container);
   const input = page.locator(container + ' input[type=radio], ' + container + ' input[type=checkbox]').first();
   const label = page.locator(container + ' label').filter({ has: input }).first();
   if (await label.count()) await label.click({ timeout: 4000 }); else await input.check({ timeout: 4000, force: true });
@@ -452,7 +457,7 @@ const file = {
     }
     const choice = page.locator('#app [data-choice]:not([disabled]):not([aria-disabled=true]), #app [data-sr-choice]:not([disabled]):not([aria-disabled=true]), #app [data-key]:not([disabled])').filter({ visible: true }).first();
     if (await choice.count()) { await choice.click(); await wait(page, 350); return; }
-    const any = page.locator('#app .card button:not([disabled]):not([data-say]):not([data-read-aloud]):not([data-sr-hear]):not([data-read-along-play]):not([data-read-along-syllables]):not([data-read-along-line])').filter({ visible: true }).first();
+    const any = page.locator('#app .card button:not([disabled]):not([data-say]):not([data-read-aloud]):not([data-sr-hear]):not([data-check-hear]):not([data-read-along-play]):not([data-read-along-syllables]):not([data-read-along-line])').filter({ visible: true }).first();
     if (await any.count()) { await any.click(); await wait(page, 350); }
   },
 };
@@ -852,7 +857,7 @@ function siteStates() {
   site('vocab: step 2, meanings', '/packets-vocab.html', v2, true);
   const v3 = async (p) => { await v2(p); await p.click('#next-2'); await p.waitForSelector('#step-3:not([hidden])', { timeout: 8000 }); await wait(p, 500); };
   site('vocab: step 3', '/packets-vocab.html', v3);
-  site('vocab: step 3, check chosen, options open', '/packets-vocab.html', async (p) => { await v3(p); const radios = p.locator('#modes label'); if (await radios.count() > 1) await radios.nth(1).click(); await wait(p, 600); await p.evaluate(() => document.querySelectorAll('#step-3 details, #about-page').forEach((d) => { d.open = true; })); }, true);
+  site('vocab: step 3, check chosen, options open', '/packets-vocab.html', async (p) => { await v3(p); await p.evaluate(() => { const d = document.getElementById('mode-choices'); if (d) d.open = true; }); const radios = p.locator('#modes label'); if (await radios.count() > 1) await radios.nth(1).click(); await wait(p, 600); await p.evaluate(() => document.querySelectorAll('#step-3 details, #about-page').forEach((d) => { d.open = true; })); }, true);
   // Results
   site('RTI: study setup', '/packets-rti.html', async p => {
     await p.waitForSelector('#measure option[value="maze"]', { state: 'attached' });
@@ -930,8 +935,8 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
     await wait(p, 300);
   }, true);
   // Collect by sealed QR (2026-11-23: this page had no state, so it passed by being absent).
-  site('qr: start', '/packets-qr.html', async (p) => { await p.waitForSelector('#make-key', { timeout: 15000 }); });
-  site('qr: proof open', '/packets-qr.html', async (p) => { await p.waitForSelector('#make-key', { timeout: 15000 }); await p.locator('details.proof > summary').first().click(); });
+  site('qr: start', '/packets-qr.html', async (p) => { await p.waitForSelector('#unlock-password', { timeout: 15000 }); });
+  site('qr: proof open', '/packets-qr.html', async (p) => { await p.waitForSelector('#unlock-password', { timeout: 15000 }); await p.locator('details.proof > summary').first().click(); });
   site('qr: sample key, three sample results collected', '/packets-qr.html', async (p) => {
     await p.waitForSelector('#demo-start', { timeout: 15000 });
     await p.click('#demo-start'); await p.click('#demo-unlock');
@@ -939,6 +944,8 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
     await p.evaluate(() => document.querySelectorAll('#collected-body details').forEach((d) => { d.open = true; }));
   }, true);
   site('qr: own key, a file attached, a warning shown', '/packets-qr.html', async (p, gen) => {
+    await p.waitForSelector('#qr-keyfile-fold > summary', { timeout: 15000 });
+    await p.click('#qr-keyfile-fold > summary');
     await p.waitForSelector('#make-key', { timeout: 15000 });
     await p.click('#make-key');
     await p.setInputFiles('#seal-files', path.join(gen.dir, 'check-mc.html'));
@@ -979,13 +986,47 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
   site('compile: sample compiled', '/packets-compile.html', async (p) => { await p.waitForSelector('#step-1:not([hidden])', { timeout: 15000 }); const s = p.locator('[data-sample]').first(); if (await s.count()) { await s.click(); await wait(p, 250); } }, true);
   // 2026-11-27 (Item 2.9): Adaptive Sound Skills Check and How sound skills grow guide (Light + Dark).
   site('sound check: setup', '/packets-sound-check.html', async (p) => { await p.waitForSelector('#sc-begin', { timeout: 15000 }); }, true);
-  site('sound check: active question', '/packets-sound-check.html', async (p) => { await p.waitForSelector('#sc-begin', { timeout: 15000 }); await p.selectOption('#sc-adj', 'Amber'); await p.selectOption('#sc-animal', 'Otter'); await p.click('#sc-begin'); await p.waitForSelector('#sc-run:not([hidden])', { timeout: 8000 }); }, true);
+  site('sound check: active question', '/packets-sound-check.html', async (p) => { await p.waitForSelector('#sc-begin', { timeout: 15000 }); await p.selectOption('#sc-adj', 'Alpine'); await p.selectOption('#sc-animal', 'Otter'); await p.click('#sc-begin'); await p.waitForSelector('#sc-run:not([hidden])', { timeout: 8000 }); }, true);
   site('sound skills guide: main', '/packets-sound-skills-guide.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
   // 2026-11-28: Adaptive Word Reading Check (CAT) (Light + Dark).
   site('cat: setup', '/packets-cat.html', async (p) => { await p.waitForSelector('#cat-begin:not([disabled])', { timeout: 15000 }); }, true);
-  site('cat: active question', '/packets-cat.html', async (p) => { await p.waitForSelector('#cat-begin:not([disabled])', { timeout: 15000 }); await p.selectOption('#cat-adj', 'Amber'); await p.selectOption('#cat-animal', 'Otter'); await p.click('#cat-begin'); await p.waitForSelector('#cat-run:not([hidden])', { timeout: 8000 }); }, true);
+  site('cat: active question', '/packets-cat.html', async (p) => { await p.waitForSelector('#cat-begin:not([disabled])', { timeout: 15000 }); await p.selectOption('#cat-adj', 'Alpine'); await p.selectOption('#cat-animal', 'Otter'); await p.click('#cat-begin'); await p.waitForSelector('#cat-run:not([hidden])', { timeout: 8000 }); }, true);
   // 2026-12-07 (Wave 164): Literacy CBM check maker (Light + Dark).
   site('literacy cbm: main', '/packets-literacy-cbm.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
+  // 2026-12-13 (Wave 6): Cover remaining Packets pages (District Setup, Drive, Math Studio, Math Teach, Research).
+  site('district setup: default', '/packets-district-setup.html', async (p) => { await p.waitForSelector('#ds-download-config', { timeout: 15000 }); }, true);
+  site('district setup: oauth and preview open', '/packets-district-setup.html', async (p) => {
+    await p.waitForSelector('#ds-mode-c', { timeout: 15000 });
+    await p.locator('label').filter({ has: p.locator('#ds-mode-c') }).click();
+    await p.waitForSelector('#ds-oauth-wrap:not([hidden])', { timeout: 8000 });
+    await p.click('#ds-json-fold > summary');
+    await wait(p, 150);
+  }, true);
+  site('drive: start', '/packets-drive.html', async (p) => { await p.waitForSelector('#drive-connect', { timeout: 15000 }); }, true);
+  site('drive: portal and readiness open', '/packets-drive.html', async (p) => {
+    await p.waitForSelector('#domain-portal-wizard > summary', { timeout: 15000 });
+    await p.click('#domain-portal-wizard > summary');
+    await p.click('#readiness-panel > summary');
+    await wait(p, 150);
+  }, true);
+  site('math studio: main', '/packets-math-studio.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
+  site('math teach: setup', '/packets-math-teach.html', async (p) => { await p.waitForSelector('#mt-start', { timeout: 15000 }); }, true);
+  site('math teach: live teaching', '/packets-math-teach.html', async (p) => {
+    await p.waitForSelector('#mt-start', { timeout: 15000 });
+    await p.click('#mt-start');
+    await p.waitForSelector('#mt-live:not([hidden])', { timeout: 8000 });
+    await wait(p, 150);
+  }, true);
+  site('math teach: session complete', '/packets-math-teach.html', async (p) => {
+    await p.waitForSelector('#mt-start', { timeout: 15000 });
+    await p.click('#mt-start');
+    await p.waitForSelector('#mt-live:not([hidden])', { timeout: 8000 });
+    await p.click('#mt-finish-early');
+    await p.waitForSelector('#mt-done:not([hidden])', { timeout: 8000 });
+    await wait(p, 150);
+  }, true);
+  site('research: main', '/packets-research.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
+  site('vocab teach: setup', '/packets-vocab-teach.html', async (p) => { await p.waitForSelector('#vt-start', { timeout: 15000 }); }, true);
   return S;
 }
 
@@ -1118,8 +1159,8 @@ function fileStates(gen) {
   const scQuestion = async (p) => { await p.waitForSelector('#b-start', { timeout: 8000 }); await p.click('#b-start'); await p.waitForSelector('#r-choices button', { timeout: 8000 }); };
   scFile('sound check file: start', async (p) => { await p.waitForSelector('#b-start', { timeout: 8000 }); });
   scFile('sound check file: question', scQuestion);
-  scFile('sound check file: end', async (p) => { await scQuestion(p); await p.click('#b-stop'); await p.waitForSelector('#s-done:not([hidden])', { timeout: 8000 }); await p.evaluate(() => { document.getElementById('d-teacher-wrap').open = true; }); });
-  catFile('cat file: end', async (p) => { await catQuestion(p); await p.click('#b-stop'); await p.waitForSelector('#s-done:not([hidden])', { timeout: 8000 }); await p.evaluate(() => { document.getElementById('d-teacher-wrap').open = true; }); });
+  scFile('sound check file: end', async (p) => { await scQuestion(p); await p.click('#b-stop'); await wait(p, 800); await p.click('#b-stop'); await p.waitForSelector('#s-done:not([hidden])', { timeout: 8000 }); await p.evaluate(() => { document.getElementById('d-teacher-wrap').open = true; }); });
+  catFile('cat file: end', async (p) => { await catQuestion(p); await p.click('#b-stop'); await wait(p, 800); await p.click('#b-stop'); await p.waitForSelector('#s-done:not([hidden])', { timeout: 8000 }); await p.evaluate(() => { document.getElementById('d-teacher-wrap').open = true; }); });
   return S;
 }
 

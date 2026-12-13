@@ -1,0 +1,1084 @@
+// AlloFlow Packets: On-Screen Spelling & Sound-Box Dictation Studio (2026-12-13).
+// Zero AI, zero accounts, zero external hosts (connect-src 'none').
+// Say & Tap Elkonin Boxes (I do -> We do) -> Write & Spell hidden (You do, 5s guide) -> Reveal & Check
+// with Small-Group chips (1-6 code names), automatic delayed return after 2 words,
+// 2-distinct-day 1-minute firm-up queue (alloflow-spelling-firmup/1), standard alloflow-packet-result/1 CSV
+// (activity: spelling_bee), and printable zero-script Elkonin student/teacher sheet.
+(function (root) {
+  'use strict';
+
+  var FIRMUP_KIND = 'alloflow-spelling-firmup/1';
+  var STORE_KEY = 'alloflow-spelling-teach-firmup/1';
+  var DEFAULT_MOVE_ON_DAYS = 2;
+  var WRITE_MS = 5000;
+  var MAX_WORDS = 20;
+  var MAX_RECHECKS = 2;
+
+  var PRESETS = [
+    {
+      id: 'cvc_digraphs',
+      title: 'Short Vowels & Digraphs (Grades K–2)',
+      entries: [
+        { word: 'ship', boxes: ['sh', 'i', 'p'], sentence: 'The big ship sailed across the bay.' },
+        { word: 'chat', boxes: ['ch', 'a', 't'], sentence: 'We had a quick chat before lunch.' },
+        { word: 'thin', boxes: ['th', 'i', 'n'], sentence: 'He cut a thin slice of apple.' },
+        { word: 'when', boxes: ['wh', 'e', 'n'], sentence: 'Tell me when the bell rings.' },
+        { word: 'frog', boxes: ['f', 'r', 'o', 'g'], sentence: 'A green frog sat on the log.' },
+        { word: 'shop', boxes: ['sh', 'o', 'p'], sentence: 'They stopped at the bike shop.' }
+      ]
+    },
+    {
+      id: 'vce_long',
+      title: 'Silent-E / VCe Long Vowels (Grades 1–3)',
+      entries: [
+        { word: 'shine', boxes: ['sh', 'i_e', 'n'], sentence: 'The bright stars shine at night.' },
+        { word: 'globe', boxes: ['g', 'l', 'o_e', 'b'], sentence: 'Find the ocean on the classroom globe.' },
+        { word: 'slide', boxes: ['s', 'l', 'i_e', 'd'], sentence: 'The kids waited in line for the slide.' },
+        { word: 'flute', boxes: ['f', 'l', 'u_e', 't'], sentence: 'Maya practiced a song on her flute.' },
+        { word: 'brave', boxes: ['b', 'r', 'a_e', 'v'], sentence: 'The brave puppy stepped into the yard.' },
+        { word: 'crane', boxes: ['c', 'r', 'a_e', 'n'], sentence: 'A tall crane lifted steel beams.' }
+      ]
+    },
+    {
+      id: 'vowel_teams_r',
+      title: 'Vowel Teams & R-Controlled (Grades 2–4)',
+      entries: [
+        { word: 'train', boxes: ['t', 'r', 'ai', 'n'], sentence: 'The morning train arrived right on time.' },
+        { word: 'float', boxes: ['f', 'l', 'oa', 't'], sentence: 'Dry leaves float down the quiet stream.' },
+        { word: 'shark', boxes: ['sh', 'ar', 'k'], sentence: 'A hammerhead shark swam past the reef.' },
+        { word: 'storm', boxes: ['s', 't', 'or', 'm'], sentence: 'Dark clouds warned us of a summer storm.' },
+        { word: 'cloud', boxes: ['c', 'l', 'ou', 'd'], sentence: 'One puffy cloud drifted across the sky.' },
+        { word: 'green', boxes: ['g', 'r', 'ee', 'n'], sentence: 'Fresh green sprouts pushed through the soil.' }
+      ]
+    },
+    {
+      id: 'morphology_rules',
+      title: 'Prefixes & Suffix Spelling Rules (Grades 3–6)',
+      entries: [
+        { word: 'unlocked', boxes: ['un', 'lock', 'ed'], sentence: 'She unlocked the supply closet before class.' },
+        { word: 'hopping', boxes: ['hop', 'p', 'ing'], sentence: 'The rabbit kept hopping toward the garden.' },
+        { word: 'careful', boxes: ['care', 'ful'], sentence: 'Be careful when measuring hot water.' },
+        { word: 'replaying', boxes: ['re', 'play', 'ing'], sentence: 'The coach kept replaying the final pass.' },
+        { word: 'happiest', boxes: ['happ', 'i', 'est'], sentence: 'That was the happiest moment of the trip.' },
+        { word: 'helpless', boxes: ['help', 'less'], sentence: 'The tiny chick looked helpless in the nest.' }
+      ]
+    }
+  ];
+
+  var GRAPHEME_RE = /(?:igh|tch|dge|eigh|ough|qu|sh|ch|th|wh|ph|ck|ng|ai|ay|ee|ea|oa|oe|oo|ou|ow|oi|oy|au|aw|ar|er|ir|or|ur|kn|wr|mb|[a-z])/gi;
+
+  function todayIso(now) {
+    var d = now instanceof Date ? now : new Date(now || Date.now());
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function localIso(now) {
+    var d = now instanceof Date ? now : new Date(now || Date.now());
+    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+  }
+
+  function escHtml(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function cleanStr(v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 200);
+  }
+
+  function safeParseJson(raw) {
+    try {
+      return JSON.parse(String(raw || ''), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function wordKey(word) {
+    return String(word == null ? '' : word).trim().toLowerCase();
+  }
+
+  function parseLearnerCodes(raw) {
+    var parts = String(raw || '').split(/[\r\n,;]+/).map(function (s) {
+      return s.replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    }).filter(Boolean);
+    var out = [];
+    for (var i = 0; i < parts.length && out.length < 6; i++) {
+      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
+    }
+    return out.length ? out : ['SmallGroup'];
+  }
+
+  function autoSplitSoundBoxes(word) {
+    var clean = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (!clean) return [];
+    // Split common digraphs & vowel teams cleanly; preserve VCe e as separate or final grapheme
+    var chunks = clean.match(GRAPHEME_RE) || clean.split('');
+    if (chunks.length >= 3 && chunks[chunks.length - 1] === 'e' && /^[aeiou]$/.test(chunks[chunks.length - 3]) && /^[bcdfghjklmnpqrstvwxyz]+$/.test(chunks[chunks.length - 2])) {
+      chunks[chunks.length - 3] = chunks[chunks.length - 3] + '_e';
+      chunks.pop();
+    }
+    return chunks.slice(0, 12);
+  }
+
+  function parseSpellingLines(text) {
+    var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var out = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < lines.length && out.length < MAX_WORDS; i++) {
+      var parts = lines[i].split('|').map(function (s) { return cleanStr(s, 220); });
+      var word = cleanStr(parts[0], 48).replace(/[^A-Za-z'-]/g, '');
+      if (!word) continue;
+      var k = wordKey(word);
+      if (seen[k]) continue;
+      seen[k] = true;
+      var boxes = [];
+      if (parts[1]) {
+        boxes = parts[1].split(/[-/\s]+/).map(function (b) { return cleanStr(b, 16); }).filter(Boolean).slice(0, 12);
+      }
+      if (!boxes.length) boxes = autoSplitSoundBoxes(word);
+      out.push({
+        word: word,
+        boxes: boxes,
+        sentence: parts[2] || ''
+      });
+    }
+    return out;
+  }
+
+  function formatSpellingLines(entries) {
+    return (Array.isArray(entries) ? entries : []).map(function (e) {
+      var boxStr = Array.isArray(e.boxes) ? e.boxes.join('-') : '';
+      var bits = [e.word, boxStr];
+      if (e.sentence) bits.push(e.sentence);
+      return bits.join(' | ');
+    }).join('\n');
+  }
+
+  function normalizeFirmUpStore(raw) {
+    var src = raw && typeof raw === 'object' ? raw : {};
+    var moveDays = Math.max(1, Math.min(3, Math.floor(Number(src.moveOnDays) || DEFAULT_MOVE_ON_DAYS)));
+    var items = Object.create(null);
+    if (src.items && typeof src.items === 'object') {
+      Object.keys(src.items).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        var it = src.items[k];
+        if (!it || typeof it !== 'object' || !it.word) return;
+        var cleanWord = cleanStr(it.word, 48).replace(/[^A-Za-z'-]/g, '');
+        if (!cleanWord) return;
+        var key = wordKey(cleanWord);
+        var boxes = Array.isArray(it.boxes) && it.boxes.length
+          ? it.boxes.map(function (b) { return cleanStr(b, 16); }).filter(Boolean).slice(0, 12)
+          : autoSplitSoundBoxes(cleanWord);
+        var days = Array.isArray(it.firstTryDays)
+          ? it.firstTryDays.filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); })
+          : [];
+        items[key] = {
+          word: cleanWord,
+          boxes: boxes,
+          sentence: cleanStr(it.sentence || '', 220),
+          firstTryDays: Array.from(new Set(days)).sort(),
+          active: it.active !== false
+        };
+      });
+    }
+    return { kind: FIRMUP_KIND, moveOnDays: moveDays, items: items };
+  }
+
+  function activeFirmUpEntries(store) {
+    var st = normalizeFirmUpStore(store);
+    return Object.keys(st.items).map(function (k) { return st.items[k]; })
+      .filter(function (it) { return it.active; })
+      .map(function (it) { return { word: it.word, boxes: it.boxes.slice(), sentence: it.sentence }; });
+  }
+
+  function applyOutcomesToFirmUp(store, outcomes, opts) {
+    var st = normalizeFirmUpStore(store);
+    var o = opts || {};
+    var day = /^\d{4}-\d{2}-\d{2}$/.test(String(o.day || '')) ? String(o.day) : todayIso();
+    var moveDays = Math.max(1, Math.min(3, Math.floor(Number(o.moveOnDays || st.moveOnDays) || DEFAULT_MOVE_ON_DAYS)));
+    st.moveOnDays = moveDays;
+    (Array.isArray(outcomes) ? outcomes : []).forEach(function (out) {
+      if (!out || !out.entry || !out.entry.word) return;
+      var key = wordKey(out.entry.word);
+      if (!key) return;
+      if (out.firstTryGotIt === false) {
+        st.items[key] = {
+          word: out.entry.word,
+          boxes: (out.entry.boxes || autoSplitSoundBoxes(out.entry.word)).slice(),
+          sentence: out.entry.sentence || '',
+          firstTryDays: [],
+          active: true
+        };
+      } else if (out.firstTryGotIt === true && st.items[key] && st.items[key].active) {
+        var days = st.items[key].firstTryDays.slice();
+        if (days.indexOf(day) < 0) days.push(day);
+        days.sort();
+        st.items[key].firstTryDays = days;
+        if (days.length >= moveDays) st.items[key].active = false;
+      }
+    });
+    return st;
+  }
+
+  function createSpellingSession(entries, opts) {
+    var o = opts || {};
+    var learners = Array.isArray(o.learners) && o.learners.length ? o.learners.slice(0, 6) : parseLearnerCodes(o.learner);
+    var queue = [];
+    var seen = Object.create(null);
+    (Array.isArray(o.firmUpEntries) ? o.firmUpEntries : []).forEach(function (e) {
+      var k = wordKey(e && e.word);
+      if (!k || seen[k]) return;
+      seen[k] = true;
+      queue.push({ key: k, entry: e, isFirmUp: true, isRecheck: false, recheckNum: 0 });
+    });
+    (Array.isArray(entries) ? entries : []).forEach(function (e) {
+      var k = wordKey(e && e.word);
+      if (!k || seen[k]) return;
+      seen[k] = true;
+      queue.push({ key: k, entry: e, isFirmUp: false, isRecheck: false, recheckNum: 0 });
+    });
+
+    var idx = 0;
+    var phase = 'tap'; // tap -> write -> check -> fix
+    var tappedCount = 0;
+    var revealed = false;
+    var recheckCount = Object.create(null);
+    var perWord = Object.create(null);
+    var perLearner = Object.create(null);
+    learners.forEach(function (c) { perLearner[c] = Object.create(null); });
+    var startedAt = Date.now();
+    var itemStartedAt = startedAt;
+
+    function current() { return idx < queue.length ? queue[idx] : null; }
+
+    function tapBox(boxIdx) {
+      var item = current();
+      if (!item || phase !== 'tap') return tappedCount;
+      var total = item.entry.boxes.length;
+      if (typeof boxIdx === 'number' && boxIdx >= 0 && boxIdx < total) {
+        tappedCount = Math.max(tappedCount, boxIdx + 1);
+      } else {
+        tappedCount = Math.min(total, tappedCount + 1);
+      }
+      return tappedCount;
+    }
+
+    function advancePhase() {
+      if (!current()) return 'done';
+      if (phase === 'tap') {
+        phase = 'write';
+        revealed = false;
+        itemStartedAt = Date.now();
+      } else if (phase === 'write') {
+        phase = 'check';
+        revealed = true;
+      } else if (phase === 'fix') {
+        idx++;
+        tappedCount = 0;
+        revealed = false;
+        phase = current() && current().isRecheck ? 'write' : 'tap';
+        itemStartedAt = Date.now();
+      }
+      return phase;
+    }
+
+    function reveal() {
+      if (phase === 'write') {
+        phase = 'check';
+        revealed = true;
+      }
+      return revealed;
+    }
+
+    var undoStack = [];
+    function cloneMap(obj) {
+      var out = Object.create(null);
+      Object.keys(obj).forEach(function (k) { out[k] = Object.assign({}, obj[k]); });
+      return out;
+    }
+    function pushUndo() {
+      var learnersCopy = Object.create(null);
+      learners.forEach(function (c) { learnersCopy[c] = cloneMap(perLearner[c]); });
+      undoStack.push({
+        idx: idx, phase: phase, tappedCount: tappedCount, revealed: revealed,
+        queue: queue.slice(),
+        recheckCount: Object.assign(Object.create(null), recheckCount),
+        perWord: cloneMap(perWord),
+        perLearner: learnersCopy
+      });
+      if (undoStack.length > 40) undoStack.shift();
+    }
+    function undo() {
+      if (!undoStack.length) return false;
+      var snap = undoStack.pop();
+      idx = snap.idx; phase = snap.phase; tappedCount = snap.tappedCount; revealed = snap.revealed;
+      queue = snap.queue; recheckCount = snap.recheckCount; perWord = snap.perWord; perLearner = snap.perLearner;
+      itemStartedAt = Date.now();
+      return true;
+    }
+
+    function markGroup(marksByLearner, nowMs) {
+      var item = current();
+      if (!item) return { action: 'done' };
+      pushUndo();
+      var now = typeof nowMs === 'number' ? nowMs : Date.now();
+      var elapsed = Math.max(0, now - itemStartedAt);
+      var allRight = true;
+      learners.forEach(function (code) {
+        var gotIt = !marksByLearner || marksByLearner[code] !== false;
+        if (!gotIt) allRight = false;
+        var lr = perLearner[code][item.key];
+        if (!lr) {
+          lr = {
+            key: item.key,
+            word: item.entry.word,
+            entry: item.entry,
+            isFirmUp: item.isFirmUp,
+            firstTryGotIt: gotIt,
+            finalGotIt: gotIt,
+            tries: 0,
+            timeMs: elapsed
+          };
+          perLearner[code][item.key] = lr;
+        }
+        lr.tries += 1;
+        lr.finalGotIt = gotIt;
+        lr.timeMs = elapsed;
+      });
+
+      var rec = perWord[item.key];
+      if (!rec) {
+        rec = {
+          key: item.key,
+          word: item.entry.word,
+          entry: item.entry,
+          isFirmUp: item.isFirmUp,
+          firstTryGotIt: allRight,
+          finalGotIt: allRight,
+          tries: 0,
+          rechecked: false
+        };
+        perWord[item.key] = rec;
+      }
+      rec.tries += 1;
+      if (item.isRecheck) rec.rechecked = true;
+      rec.finalGotIt = allRight;
+
+      if (allRight) {
+        idx++;
+        tappedCount = 0;
+        revealed = false;
+        phase = current() && current().isRecheck ? 'write' : 'tap';
+        itemStartedAt = Date.now();
+        return { action: 'next', done: idx >= queue.length };
+      }
+      var prevChecks = recheckCount[item.key] || 0;
+      var scheduled = false;
+      if (prevChecks < MAX_RECHECKS) {
+        recheckCount[item.key] = prevChecks + 1;
+        queue.splice(Math.min(queue.length, idx + 3), 0, {
+          key: item.key,
+          entry: item.entry,
+          isFirmUp: item.isFirmUp,
+          isRecheck: true,
+          recheckNum: recheckCount[item.key]
+        });
+        scheduled = true;
+      }
+      phase = 'fix';
+      revealed = true;
+      return { action: 'fix', scheduledReturn: scheduled, done: false };
+    }
+
+    function mark(gotIt, nowMs) {
+      var map = Object.create(null);
+      learners.forEach(function (c) { map[c] = !!gotIt; });
+      return markGroup(map, nowMs);
+    }
+
+    function summary() {
+      var outcomes = Object.keys(perWord).map(function (k) { return perWord[k]; });
+      var outcomesByLearner = {};
+      learners.forEach(function (c) {
+        outcomesByLearner[c] = Object.keys(perLearner[c]).map(function (k) { return perLearner[c][k]; });
+      });
+      return {
+        startedAt: startedAt,
+        finishedAt: Date.now(),
+        learners: learners.slice(),
+        outcomes: outcomes,
+        outcomesByLearner: outcomesByLearner,
+        firstTryRight: outcomes.filter(function (o) { return o.firstTryGotIt === true; }),
+        recheckRight: outcomes.filter(function (o) { return o.firstTryGotIt === false && o.finalGotIt === true; }),
+        needFirmUp: outcomes.filter(function (o) { return o.firstTryGotIt === false; }),
+        taughtWords: outcomes.map(function (o) { return o.word; }),
+        taughtEntries: outcomes.map(function (o) { return o.entry; })
+      };
+    }
+
+    return {
+      learners: function () { return learners.slice(); },
+      queue: function () { return queue.slice(); },
+      index: function () { return idx; },
+      phase: function () { return phase; },
+      tappedCount: function () { return tappedCount; },
+      revealed: function () { return revealed; },
+      current: current,
+      isDone: function () { return idx >= queue.length; },
+      tapBox: tapBox,
+      advancePhase: advancePhase,
+      reveal: reveal,
+      mark: mark,
+      markGroup: markGroup,
+      canUndo: function () { return undoStack.length > 0; },
+      undo: undo,
+      summary: summary
+    };
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function buildSpellingResultCsv(summary, opts) {
+    var o = opts || {};
+    var sum = summary || {};
+    var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : parseLearnerCodes(o.learner);
+    var title = cleanStr(o.title || 'Sound-Box Dictation', 80);
+    var now = o.now instanceof Date ? o.now : new Date();
+    var started = localIso(new Date(sum.startedAt || now.getTime()));
+    var finished = localIso(new Date(sum.finishedAt || now.getTime()));
+    var durationS = Math.max(1, Math.round(((sum.finishedAt || now.getTime()) - (sum.startedAt || now.getTime())) / 1000));
+    var baseSessId = 'spelling-teach-' + todayIso(now).replace(/-/g, '') + '-' + Math.floor(now.getTime() % 1000000);
+    var packetId = 'spelling-teach-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+
+    var header = [
+      'format', 'session_id', 'packet_id', 'packet_version', 'form', 'mode', 'learner',
+      'started_local', 'finished_local', 'duration_s',
+      'item_n', 'item_id', 'activity', 'activity_title', 'scored', 'word', 'target',
+      'responses', 'correct', 'first_try', 'tries', 'time_ms', 'supports', 'flag'
+    ];
+    var lines = [header.join(',')];
+
+    learners.forEach(function (code, li) {
+      var sid = learners.length > 1 ? (baseSessId + '-s' + (li + 1)) : baseSessId;
+      var items = (sum.outcomesByLearner && Array.isArray(sum.outcomesByLearner[code]))
+        ? sum.outcomesByLearner[code]
+        : (Array.isArray(sum.outcomes) ? sum.outcomes : []);
+      items.forEach(function (it, idx) {
+        var boxesStr = it.entry && Array.isArray(it.entry.boxes) ? it.entry.boxes.join('-') : it.word;
+        lines.push([
+          'alloflow-packet-result/1', sid, packetId, '1', 'spelling-teach', 'practice', code,
+          started, finished, durationS,
+          idx + 1, 'spelling_bee-' + String(idx + 1).padStart(2, '0'), 'spelling_bee', 'Sound-Box Dictation', '1',
+          it.word, boxesStr,
+          it.finalGotIt ? 'got_it' : 'not_yet',
+          it.finalGotIt ? '1' : '0',
+          it.firstTryGotIt ? '1' : '0',
+          Math.max(1, Number(it.tries) || 1),
+          Math.max(0, Math.round(Number(it.timeMs) || 0)),
+          it.isFirmUp ? 'elkonin_boxes;firm_up' : 'elkonin_boxes',
+          ''
+        ].map(csvCell).join(','));
+      });
+    });
+
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function buildElkoninSheetHtml(entries, opts) {
+    var o = opts || {};
+    var list = Array.isArray(entries) ? entries : [];
+    var title = cleanStr(o.title || 'Sound-Box Dictation Sheet', 120);
+    var learners = parseLearnerCodes(o.learners).join(', ');
+    var studentRows = list.map(function (e, idx) {
+      var boxes = (Array.isArray(e.boxes) && e.boxes.length ? e.boxes : autoSplitSoundBoxes(e.word))
+        .map(function () { return '<span class="box"></span>'; }).join('');
+      return '<tr><td class="num">' + (idx + 1) + '</td><td class="boxes">' + boxes + '</td><td class="write"></td></tr>';
+    }).join('\n');
+    var teacherRows = list.map(function (e, idx) {
+      var boxStr = (Array.isArray(e.boxes) ? e.boxes : []).join(' · ');
+      return '<tr><td class="num">' + (idx + 1) + '</td><td><strong>' + escHtml(e.word) + '</strong></td><td>' + escHtml(boxStr) + '</td><td>' + escHtml(e.sentence || '') + '</td></tr>';
+    }).join('\n');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
+      '<title>' + escHtml(title) + '</title>\n' +
+      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      'h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1.02rem;margin:16px 0 6px}.meta{font-size:.88rem;color:#333;margin:0 0 12px}' +
+      'table{width:100%;border-collapse:collapse;margin-bottom:14px}th,td{border:1px solid #333;padding:8px;vertical-align:middle;text-align:left}' +
+      'th{background:#eef3f1}.num{width:2.2rem;text-align:center;font-weight:700}' +
+      '.boxes{white-space:nowrap}.box{display:inline-block;width:30px;height:30px;border:2px solid #111;border-radius:4px;margin-right:4px;vertical-align:middle}' +
+      '.write{min-width:170px}.cut{border-top:2px dashed #666;margin:18px 0 10px;padding-top:10px}' +
+      '@media print{body{margin:10px}.cut{page-break-before:always;border-top:none}}</style>\n' +
+      '</head>\n<body>\n' +
+      '<h1>' + escHtml(title) + ' — Student Sound-Box Sheet</h1>\n' +
+      '<p class="meta"><strong>Code name:</strong> ______________________ &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Tap one sound per box, then write the whole word.</p>\n' +
+      '<table><thead><tr><th class="num">#</th><th>Tap &amp; Map the Sounds</th><th>Write the Whole Word</th></tr></thead><tbody>\n' +
+      studentRows + '\n</tbody></table>\n' +
+      '<div class="cut"><h2>Teacher Dictation Key (Code names: ' + escHtml(learners) + ')</h2>\n' +
+      '<table><thead><tr><th class="num">#</th><th>Word</th><th>Sound Boxes</th><th>Dictation Sentence</th></tr></thead><tbody>\n' +
+      teacherRows + '\n</tbody></table></div>\n' +
+      '<p class="meta">AlloFlow Packets · Offline printable Elkonin dictation sheet · Zero scripts · Code names only.</p>\n' +
+      '</body>\n</html>\n';
+  }
+
+  function parseHashWords(hashStr) {
+    var m = /(?:^|[#&])words=([^&]+)/.exec(String(hashStr || ''));
+    if (!m) return [];
+    var decoded = '';
+    try { decoded = decodeURIComponent(m[1]); } catch (_) { return []; }
+    var out = [];
+    var seen = Object.create(null);
+    decoded.split(/[,;\r\n]+/).forEach(function (raw) {
+      var w = cleanStr(raw, 48).replace(/[^A-Za-z'-]/g, '');
+      var k = wordKey(w);
+      if (!k || seen[k] || out.length >= MAX_WORDS) return;
+      seen[k] = true;
+      out.push(w);
+    });
+    return out;
+  }
+
+  function parseHashLearners(hashStr) {
+    var m = /(?:^|[#&])learners=([^&]+)/.exec(String(hashStr || ''));
+    if (!m) return [];
+    var decoded = '';
+    try { decoded = decodeURIComponent(m[1]); } catch (_) { return []; }
+    var raw = parseLearnerCodes(decoded);
+    return (raw.length === 1 && raw[0] === 'SmallGroup' && !/smallgroup/i.test(decoded)) ? [] : raw;
+  }
+
+  function downloadBlob(doc, win, fileName, text, mime) {
+    var url = win.URL && typeof win.URL.createObjectURL === 'function'
+      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
+    if (!url) return false;
+    var a = doc.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.hidden = true;
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    return true;
+  }
+
+  function mount(doc, win) {
+    if (!doc || !doc.getElementById('st-start')) return;
+    var $ = function (id) { return doc.getElementById(id); };
+    var firmUpStore = normalizeFirmUpStore(null);
+    try {
+      var saved = win.localStorage && win.localStorage.getItem(STORE_KEY);
+      if (saved) {
+        firmUpStore = normalizeFirmUpStore(safeParseJson(saved));
+        if ($('st-remember-firmup')) $('st-remember-firmup').checked = true;
+      }
+    } catch (_) {}
+
+    var presetSel = $('st-preset');
+    PRESETS.forEach(function (p) {
+      var opt = doc.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.title + ' (' + p.entries.length + ' words)';
+      presetSel.appendChild(opt);
+    });
+    var customOpt = doc.createElement('option');
+    customOpt.value = '__custom__';
+    customOpt.textContent = 'Custom word list (paste or type below)';
+    presetSel.appendChild(customOpt);
+
+    var langSelect = $('st-home-lang');
+    var bi = win.AlloPacketStationBilingual;
+    function getLangPack(code) {
+      if (!code || !bi) return null;
+      if (typeof bi.getLanguagePack === 'function') {
+        var got = bi.getLanguagePack(code);
+        if (got && got.strings) return got;
+      }
+      return (bi.LANGUAGES && bi.LANGUAGES[code]) || (bi.WORD_SOUND_TEXT_PACKS && bi.WORD_SOUND_TEXT_PACKS[code]) || null;
+    }
+    if (langSelect && bi && Array.isArray(bi.ALL_LANGUAGES)) {
+      bi.ALL_LANGUAGES.forEach(function (lc) {
+        var pk = getLangPack(lc);
+        if (!pk) return;
+        var opt = doc.createElement('option');
+        opt.value = pk.code || lc;
+        opt.textContent = pk.name + (pk.nativeName && pk.nativeName !== pk.name ? ' (' + pk.nativeName + ')' : '');
+        langSelect.appendChild(opt);
+      });
+    }
+
+    function updateWordsHint() {
+      var list = parseSpellingLines($('st-words').value);
+      $('st-words-hint').textContent = list.length
+        ? (list.length + (list.length === 1 ? ' word ready.' : ' words ready with Elkonin sound boxes.'))
+        : 'Enter at least one word to dictate.';
+    }
+
+    function renderFirmUpBanner() {
+      var active = activeFirmUpEntries(firmUpStore);
+      var box = $('st-firmup-banner');
+      if (!box) return;
+      box.hidden = !active.length;
+      if (!active.length) return;
+      $('st-firmup-heading').textContent = '1-minute firm-up ready (' + active.length + (active.length === 1 ? ' word' : ' words') + ')';
+      $('st-firmup-list').textContent = active.map(function (e) { return e.word; }).join(', ');
+      if ($('st-move-days')) $('st-move-days').value = String(firmUpStore.moveOnDays || DEFAULT_MOVE_ON_DAYS);
+    }
+
+    function persistFirmUpIfOptedIn() {
+      try {
+        if (!win.localStorage) return;
+        if ($('st-remember-firmup') && $('st-remember-firmup').checked) {
+          win.localStorage.setItem(STORE_KEY, JSON.stringify(firmUpStore));
+        } else {
+          win.localStorage.removeItem(STORE_KEY);
+        }
+      } catch (_) {}
+    }
+
+    presetSel.addEventListener('change', function () {
+      var found = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      if (!found) return;
+      $('st-words').value = formatSpellingLines(found.entries);
+      updateWordsHint();
+    });
+    $('st-words').addEventListener('input', updateWordsHint);
+
+    // Pre-fill from #learners= & #words= handoffs, clearing hash immediately
+    var rawHash = win.location && win.location.hash;
+    var handedLearners = parseHashLearners(rawHash);
+    if (handedLearners.length && $('st-learner')) {
+      $('st-learner').value = handedLearners.join(', ');
+    }
+    var handedWords = parseHashWords(rawHash);
+    if (handedWords.length) {
+      presetSel.value = '__custom__';
+      $('st-words').value = handedWords.map(function (w) {
+        return w + ' | ' + autoSplitSoundBoxes(w).join('-');
+      }).join('\n');
+      $('st-setup-status').textContent = 'Loaded ' + handedWords.length + ' flagged words from your reading session. Review sound boxes and press Start live dictation.';
+    } else {
+      presetSel.value = PRESETS[0].id;
+      $('st-words').value = formatSpellingLines(PRESETS[0].entries);
+    }
+    if (handedLearners.length || handedWords.length) {
+      try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
+    }
+    updateWordsHint();
+    renderFirmUpBanner();
+
+    if ($('st-remember-firmup')) $('st-remember-firmup').addEventListener('change', persistFirmUpIfOptedIn);
+    if ($('st-move-days')) {
+      $('st-move-days').addEventListener('change', function () {
+        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('st-move-days').value) || DEFAULT_MOVE_ON_DAYS));
+        persistFirmUpIfOptedIn();
+      });
+    }
+    if ($('st-load-firmup') && $('st-firmup-file')) {
+      $('st-load-firmup').addEventListener('click', function () { $('st-firmup-file').click(); });
+      $('st-firmup-file').addEventListener('change', function () {
+        var f = $('st-firmup-file').files && $('st-firmup-file').files[0];
+        $('st-firmup-file').value = '';
+        if (!f) return;
+        f.text().then(function (txt) {
+          var parsed = safeParseJson(txt);
+          if (!parsed || parsed.kind !== FIRMUP_KIND) {
+            $('st-setup-status').textContent = 'That file is not a saved Spelling Dictation firm-up file.';
+            return;
+          }
+          firmUpStore = normalizeFirmUpStore(parsed);
+          persistFirmUpIfOptedIn();
+          renderFirmUpBanner();
+          $('st-setup-status').textContent = 'Loaded ' + activeFirmUpEntries(firmUpStore).length + ' active firm-up word(s).';
+        }, function () { $('st-setup-status').textContent = 'Could not read that file.'; });
+      });
+    }
+
+    var session = null;
+    var activeTitle = 'Sound-Box Dictation';
+    var waitTimer = null;
+    var lastSummary = null;
+    var pendingGroupMarks = Object.create(null);
+
+    function resetGroupMarks() {
+      pendingGroupMarks = Object.create(null);
+      if (session) session.learners().forEach(function (c) { pendingGroupMarks[c] = true; });
+    }
+
+    function stopWaitTimer() {
+      if (waitTimer) { win.clearInterval(waitTimer); waitTimer = null; }
+    }
+
+    function startWaitTimer() {
+      stopWaitTimer();
+      var bar = $('st-wait-bar'), lbl = $('st-wait-label');
+      if (!bar || !lbl) return;
+      var t0 = Date.now();
+      bar.value = 0;
+      lbl.textContent = 'Write the word (5-second guide)…';
+      waitTimer = win.setInterval(function () {
+        var dt = Math.min(WRITE_MS, Date.now() - t0);
+        bar.value = dt;
+        if (dt >= WRITE_MS) {
+          stopWaitTimer();
+          lbl.textContent = 'Boards up — press Reveal spelling (R) to check.';
+        }
+      }, 100);
+    }
+
+    function renderBilingualBar(ph) {
+      var bar = $('st-bilingual-bar');
+      if (!bar) return;
+      var code = langSelect ? String(langSelect.value || '') : '';
+      var pack = getLangPack(code);
+      if (!pack || !pack.strings) { bar.hidden = true; bar.textContent = ''; return; }
+      var s = pack.strings;
+      bar.dir = pack.dir === 'rtl' ? 'rtl' : 'ltr';
+      bar.lang = pack.code || code;
+      var msg = ph === 'fix' ? (s.try_again || s.intro || '') : (s.intro || s.directions_heading || '');
+      bar.textContent = (pack.nativeName || pack.name) + ' — ' + msg;
+      bar.hidden = !msg;
+    }
+
+    function renderGroupChips(showGroup) {
+      var host = $('st-group-marks');
+      if (!host) return;
+      host.replaceChildren();
+      host.hidden = !showGroup;
+      if (!showGroup || !session) return;
+      session.learners().forEach(function (code) {
+        var btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'st-student-chip';
+        var ok = pendingGroupMarks[code] !== false;
+        btn.setAttribute('data-learner-chip', code);
+        btn.setAttribute('aria-pressed', String(ok));
+        btn.textContent = code + ': ' + (ok ? 'Got it' : 'Not yet');
+        btn.addEventListener('click', function () {
+          pendingGroupMarks[code] = !(pendingGroupMarks[code] !== false);
+          renderGroupChips(true);
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    function renderBoxes(item, ph, rev) {
+      var host = $('st-boxes');
+      host.replaceChildren();
+      var tapped = session.tappedCount();
+      item.entry.boxes.forEach(function (chunk, biIdx) {
+        var btn = doc.createElement('button');
+        btn.type = 'button';
+        var cls = 'st-box';
+        if (rev) cls += ' st-box-revealed';
+        else if (biIdx < tapped) cls += ' st-box-tapped';
+        if (rev && chunk.length > 1) cls += ' st-box-multi';
+        btn.className = cls;
+        btn.setAttribute('data-box-idx', String(biIdx));
+        btn.setAttribute('aria-label', rev ? ('Sound box ' + (biIdx + 1) + ': ' + chunk) : ('Sound box ' + (biIdx + 1)));
+        btn.textContent = rev ? chunk : (biIdx < tapped ? String(biIdx + 1) : '');
+        btn.addEventListener('click', function () {
+          if (ph === 'tap') { session.tapBox(biIdx); renderLive(); }
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    function renderLive() {
+      if (!session) return;
+      if (session.isDone()) { finishSession(); return; }
+      var item = session.current();
+      var q = session.queue();
+      var ph = session.phase();
+      var rev = session.revealed();
+      var isMulti = session.learners().length > 1;
+      $('st-progress').textContent = (session.index() + 1) + ' of ' + q.length;
+      var tag = $('st-tag');
+      if (item.isRecheck) { tag.textContent = 'Delayed return #' + item.recheckNum; tag.hidden = false; }
+      else if (item.isFirmUp) { tag.textContent = '1-minute firm-up'; tag.hidden = false; }
+      else { tag.textContent = ''; tag.hidden = true; }
+
+      renderBilingualBar(ph);
+      renderBoxes(item, ph, rev);
+
+      var revWord = $('st-word-reveal');
+      revWord.textContent = item.entry.word;
+      revWord.hidden = !rev;
+
+      $('st-teacher-cue').textContent = rev
+        ? ('Word: "' + item.entry.word + '" (' + item.entry.boxes.length + ' sound ' + (item.entry.boxes.length === 1 ? 'box' : 'boxes') + ')')
+        : ('Dictate aloud (spelling hidden on screen): ' + item.entry.boxes.length + ' sound ' + (item.entry.boxes.length === 1 ? 'box' : 'boxes') + ' — tap each box as students say each sound.');
+      $('st-sentence-cue').textContent = item.entry.sentence ? ('Context sentence: ' + item.entry.sentence) : '';
+      $('st-sentence-cue').hidden = !item.entry.sentence;
+
+      $('st-correction').hidden = ph !== 'fix';
+      $('st-wait-wrap').hidden = ph !== 'write';
+      if ($('st-undo')) $('st-undo').hidden = !session.canUndo();
+
+      if (ph === 'tap') {
+        stopWaitTimer(); renderGroupChips(false);
+        $('st-step-label').textContent = 'Step 1 · Say & tap the sounds (I do → We do)';
+        $('st-prompt').textContent = 'Say the word clearly, use the sentence, and tap each sound box together while students count the sounds.';
+        $('st-tap-next-box').hidden = false;
+        $('st-next-phase').hidden = false; $('st-next-phase').textContent = 'Write on boards (Space)';
+        $('st-reveal').hidden = true; $('st-got-it').hidden = true; $('st-not-yet').hidden = true;
+        $('st-save-group-turn').hidden = true;
+      } else if (ph === 'write') {
+        renderGroupChips(false);
+        $('st-step-label').textContent = item.isRecheck ? 'Delayed return · Write & spell (You do)' : 'Step 2 · Write & spell (You do)';
+        $('st-prompt').textContent = 'Students write one sound per box on whiteboards or paper while the spelling stays hidden.';
+        $('st-tap-next-box').hidden = true;
+        $('st-next-phase').hidden = true;
+        $('st-reveal').hidden = false;
+        $('st-got-it').hidden = true; $('st-not-yet').hidden = true;
+        $('st-save-group-turn').hidden = true;
+        startWaitTimer();
+      } else if (ph === 'check') {
+        stopWaitTimer();
+        $('st-step-label').textContent = 'Step 3 · Reveal & check spelling';
+        $('st-prompt').textContent = 'Compare each student’s spelling sound-box by sound-box. Mark Got it or Not yet.';
+        $('st-tap-next-box').hidden = true;
+        $('st-next-phase').hidden = true;
+        $('st-reveal').hidden = true;
+        if (isMulti) {
+          renderGroupChips(true);
+          $('st-got-it').hidden = false; $('st-got-it').textContent = 'All Got it (G)';
+          $('st-not-yet').hidden = true;
+          $('st-save-group-turn').hidden = false;
+        } else {
+          renderGroupChips(false);
+          $('st-got-it').hidden = false; $('st-got-it').textContent = 'Got it (G)';
+          $('st-not-yet').hidden = false;
+          $('st-save-group-turn').hidden = true;
+        }
+      } else if (ph === 'fix') {
+        stopWaitTimer(); renderGroupChips(false);
+        $('st-step-label').textContent = 'Correction · Fix a spelling miss right away';
+        $('st-prompt').textContent = 'Map the tricky grapheme together and rewrite once cleanly.';
+        $('st-fix-boxes').textContent = item.entry.boxes.join(' · ');
+        $('st-fix-word').textContent = item.entry.word;
+        $('st-tap-next-box').hidden = true;
+        $('st-next-phase').hidden = true; $('st-reveal').hidden = true;
+        $('st-got-it').hidden = true; $('st-not-yet').hidden = true;
+        $('st-save-group-turn').hidden = true;
+      }
+    }
+
+    function finishSession() {
+      stopWaitTimer();
+      doc.body.classList.remove('st-board-mode');
+      if ($('st-board-toggle')) $('st-board-toggle').setAttribute('aria-pressed', 'false');
+      lastSummary = session.summary();
+      firmUpStore = applyOutcomesToFirmUp(firmUpStore, lastSummary.outcomes, { moveOnDays: firmUpStore.moveOnDays });
+      persistFirmUpIfOptedIn();
+      renderFirmUpBanner();
+
+      $('st-live').hidden = true;
+      $('st-done').hidden = false;
+      var total = lastSummary.outcomes.length;
+      $('st-done-lead').textContent = 'Dictated ' + total + (total === 1 ? ' word' : ' words') + ' (' + activeTitle + '). Save the standard CSV for Add up results or print the Elkonin sheet.';
+      var stats = $('st-stats');
+      stats.replaceChildren();
+      [
+        [String(lastSummary.firstTryRight.length) + ' / ' + total, 'Got it on first try'],
+        [String(lastSummary.recheckRight.length), 'Fixed on delayed return'],
+        [String(lastSummary.needFirmUp.length), 'Queued for next firm-up']
+      ].forEach(function (pair) {
+        var box = doc.createElement('div');
+        box.className = 'st-stat';
+        var st = doc.createElement('strong'); st.textContent = pair[0];
+        var sp = doc.createElement('span'); sp.textContent = pair[1];
+        box.appendChild(st); box.appendChild(sp);
+        stats.appendChild(box);
+      });
+      if (lastSummary.needFirmUp.length) {
+        $('st-still-box').hidden = false;
+        $('st-still-list').textContent = lastSummary.needFirmUp.map(function (o) { return o.word + ' (' + o.entry.boxes.join('-') + ')'; }).join(' · ');
+      } else {
+        $('st-still-box').hidden = true;
+      }
+      $('st-done-status').textContent = '';
+    }
+
+    $('st-start').addEventListener('click', function () {
+      var entries = parseSpellingLines($('st-words').value);
+      var useFirmUp = $('st-include-firmup') && $('st-include-firmup').checked ? activeFirmUpEntries(firmUpStore) : [];
+      if (!entries.length && !useFirmUp.length) {
+        $('st-setup-status').textContent = 'Enter at least one spelling word or choose a starter set first.';
+        return;
+      }
+      var selPreset = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      activeTitle = selPreset ? selPreset.title : 'Sound-Box Dictation';
+      session = createSpellingSession(entries, { firmUpEntries: useFirmUp, learners: parseLearnerCodes($('st-learner').value) });
+      resetGroupMarks();
+      $('st-setup-status').textContent = '';
+      $('st-setup').hidden = true;
+      $('st-done').hidden = true;
+      $('st-live').hidden = false;
+      renderLive();
+    });
+
+    function downloadSheet(list, statusEl) {
+      var entries = list && list.length ? list : parseSpellingLines($('st-words').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one word first.'; return; }
+      var html = buildElkoninSheetHtml(entries, { title: activeTitle, learners: $('st-learner').value });
+      var name = 'Packets-elkonin-dictation-sheet-' + todayIso() + '.html';
+      downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
+      if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (print-ready Elkonin sound-box sheet).';
+    }
+    if ($('st-print-sheet')) $('st-print-sheet').addEventListener('click', function () { downloadSheet(null, $('st-setup-status')); });
+    if ($('st-done-sheet')) $('st-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('st-done-status')); });
+
+    $('st-tap-next-box').addEventListener('click', function () { if (session) { session.tapBox(); renderLive(); } });
+    $('st-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('st-reveal').addEventListener('click', function () { if (session) { session.reveal(); resetGroupMarks(); renderLive(); } });
+    $('st-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
+    $('st-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('st-save-group-turn').addEventListener('click', function () {
+      if (!session) return;
+      session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
+    });
+    $('st-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    if ($('st-undo')) {
+      $('st-undo').addEventListener('click', function () {
+        if (session && session.undo()) { resetGroupMarks(); renderLive(); }
+      });
+    }
+    $('st-finish-early').addEventListener('click', function () { if (session) finishSession(); });
+    $('st-cancel').addEventListener('click', function () {
+      stopWaitTimer(); doc.body.classList.remove('st-board-mode');
+      $('st-live').hidden = true; $('st-setup').hidden = false;
+    });
+    $('st-teach-again').addEventListener('click', function () {
+      $('st-done').hidden = true; $('st-setup').hidden = false;
+    });
+    $('st-board-toggle').addEventListener('click', function () {
+      var on = doc.body.classList.toggle('st-board-mode');
+      $('st-board-toggle').setAttribute('aria-pressed', String(on));
+    });
+
+    doc.addEventListener('keydown', function (ev) {
+      if ($('st-live').hidden || !session) return;
+      var tag = ev.target && ev.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      var k = String(ev.key || '').toLowerCase();
+      var ph = session.phase();
+      if (k === 'escape' && doc.body.classList.contains('st-board-mode')) { ev.preventDefault(); $('st-board-toggle').click(); return; }
+      if (k === 'b') { ev.preventDefault(); $('st-board-toggle').click(); return; }
+      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
+      if (k === 't' && ph === 'tap') { ev.preventDefault(); session.tapBox(); renderLive(); return; }
+      if (k === ' ' || k === 'enter') {
+        if (ph === 'tap' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
+      } else if (k === 'r' && ph === 'write') {
+        ev.preventDefault(); session.reveal(); resetGroupMarks(); renderLive();
+      } else if (k === 'g' && ph === 'check') {
+        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
+      } else if (k === 'n' && ph === 'check') {
+        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+      }
+    });
+
+    function currentCsv() { return buildSpellingResultCsv(lastSummary, { title: activeTitle }); }
+    $('st-save-csv').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var name = 'Packets-spelling-dictation-' + todayIso() + '.csv';
+      downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
+      $('st-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+    });
+    $('st-open-results').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var csv = currentCsv(), name = 'Packets-spelling-dictation-' + todayIso() + '.csv';
+      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirect === 'function') {
+        var bytes = new (win.TextEncoder || TextEncoder)().encode(csv);
+        win.AlloPacketHandoff.redirect(
+          { name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+          'packets-results.html', '#import-results'
+        ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
+      } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
+    });
+    $('st-send-sheets').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var csv = currentCsv(), name = 'Packets-spelling-dictation-' + todayIso() + '.csv';
+      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirect === 'function') {
+        var bytes = new (win.TextEncoder || TextEncoder)().encode(csv);
+        win.AlloPacketHandoff.redirect(
+          { name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+          'packets-drive.html', '#deliver-file'
+        ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
+      } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
+    });
+    $('st-save-firmup').addEventListener('click', function () {
+      var name = 'Packets-spelling-firmup-' + todayIso() + '.json';
+      downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
+      $('st-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up words).';
+    });
+    $('st-copy-words').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var list = lastSummary.taughtWords.length ? lastSummary.taughtWords : parseSpellingLines($('st-words').value).map(function (e) { return e.word; });
+      var txt = list.join(', ');
+      if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+        win.navigator.clipboard.writeText(txt).then(function () {
+          $('st-done-status').textContent = 'Copied dictated words (' + txt + ').';
+        }, function () { $('st-done-status').textContent = 'Words: ' + txt; });
+      } else $('st-done-status').textContent = 'Words: ' + txt;
+    });
+    if ($('st-open-phonics-maker')) {
+      $('st-open-phonics-maker').addEventListener('click', function () {
+        if (!lastSummary) return;
+        var words = lastSummary.taughtWords.length ? lastSummary.taughtWords : parseSpellingLines($('st-words').value).map(function (e) { return e.word; });
+        var hl = langSelect ? String(langSelect.value || '') : '';
+        var draft = {
+          kind: 'word_sounds',
+          title: activeTitle + ' — Practice',
+          lang: 'en',
+          words: Array.from(new Set(words)),
+          activities: ['mapping', 'spelling_bee', 'word_scramble'],
+          studentCodes: (lastSummary.learners || []).filter(function (c) { return c !== 'SmallGroup'; }),
+          homeLanguages: hl ? [hl] : [],
+          helpMode: 'practice'
+        };
+        if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirectDraft === 'function') {
+          win.AlloPacketHandoff.redirectDraft(draft, 'packets-make.html').then(function () {
+            $('st-done-status').textContent = 'Opened Phonics & Spelling Maker with your dictated words.';
+          }, function () {
+            $('st-done-status').textContent = 'Open packets-make.html and paste: ' + draft.words.join(', ');
+          });
+        } else {
+          $('st-done-status').textContent = 'Open packets-make.html and paste: ' + draft.words.join(', ');
+        }
+      });
+    }
+  }
+
+  var api = {
+    FIRMUP_KIND: FIRMUP_KIND,
+    PRESETS: PRESETS,
+    parseLearnerCodes: parseLearnerCodes,
+    autoSplitSoundBoxes: autoSplitSoundBoxes,
+    parseSpellingLines: parseSpellingLines,
+    formatSpellingLines: formatSpellingLines,
+    parseHashWords: parseHashWords,
+    normalizeFirmUpStore: normalizeFirmUpStore,
+    activeFirmUpEntries: activeFirmUpEntries,
+    applyOutcomesToFirmUp: applyOutcomesToFirmUp,
+    createSpellingSession: createSpellingSession,
+    buildSpellingResultCsv: buildSpellingResultCsv,
+    buildElkoninSheetHtml: buildElkoninSheetHtml,
+    mount: mount
+  };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else {
+    root.AlloPacketSpellingTeach = api;
+    if (typeof document !== 'undefined') mount(document, root);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

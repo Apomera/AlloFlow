@@ -257,6 +257,7 @@ function CanvasRecoveryDialogView(props) {
     const mode = canvasRecoveryVaultForm.mode;
     return /*#__PURE__*/React.createElement("section", {
       "aria-labelledby": "recovery-protection-title",
+      "data-help-key": "canvas_recovery_vault_protection",
       className: "mb-5 rounded-2xl border border-violet-200 bg-violet-50 p-4"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-start justify-between gap-3"
@@ -317,19 +318,23 @@ function CanvasRecoveryDialogView(props) {
       className: "flex flex-wrap gap-2"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_vault_lock",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => void lockCanvasRecoveryVault(),
       className: "min-h-11 rounded-lg bg-violet-700 px-3 py-2 text-sm font-black text-white hover:bg-violet-800 disabled:opacity-60"
     }, t('storage.lock_this_tab') || 'Lock this tab'), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_vault_backup",
       onClick: () => void exportCanvasRecoveryVaultBackup(),
       className: "min-h-11 rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-100"
     }, t('storage.export_encrypted_backup') || 'Export encrypted backup'), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_vault_backup",
       onClick: () => canvasRecoveryImportInputRef.current?.click(),
       className: "min-h-11 rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-100"
     }, t('storage.import_encrypted_backup') || 'Import encrypted backup'), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_vault_password",
       onClick: () => {
         clearCanvasRecoveryVaultSecrets('change-password');
         setCanvasRecoveryError('');
@@ -337,6 +342,7 @@ function CanvasRecoveryDialogView(props) {
       className: "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100"
     }, t('storage.change_password') || 'Change password'), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_vault_password",
       onClick: () => {
         clearCanvasRecoveryVaultSecrets('rotate-recovery');
         setCanvasRecoveryError('');
@@ -417,6 +423,7 @@ function CanvasRecoveryDialogView(props) {
     const removing = educatorAccessState.mode === 'remove';
     return /*#__PURE__*/React.createElement("section", {
       "aria-labelledby": "educator-access-code-title",
+      "data-help-key": "canvas_recovery_educator_code",
       className: "mb-5 rounded-2xl border border-slate-200 p-4"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-start justify-between gap-3"
@@ -657,6 +664,7 @@ function CanvasRecoveryDialogView(props) {
       className: "mt-1 min-h-12 w-full rounded-xl border border-slate-300 px-3 py-2"
     })), /*#__PURE__*/React.createElement("button", {
       type: "submit",
+      "data-help-key": "canvas_recovery_vault_unlock",
       disabled: Boolean(canvasRecoveryBusyId),
       className: "mt-3 min-h-12 w-full rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60"
     }, canvasRecoveryBusyId === 'vault-unlock' ? t('storage.unlocking_and_verifying') || 'Unlocking and verifying…' : t('storage.unlock_protected_saved_work') || 'Unlock protected saved work')), /*#__PURE__*/React.createElement("div", {
@@ -675,6 +683,7 @@ function CanvasRecoveryDialogView(props) {
       className: "min-h-11 rounded-lg border border-violet-300 px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-50"
     }, t('storage.import_encrypted_backup') || 'Import encrypted backup'), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_work_without",
       onClick: continueWithoutCanvasRecovery,
       className: "min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100"
     }, t('storage.work_without_unlocking') || 'Work without unlocking')), /*#__PURE__*/React.createElement("p", {
@@ -967,6 +976,7 @@ function CanvasRecoveryDialogView(props) {
   }, /*#__PURE__*/React.createElement("div", {
     ref: activeRecoveryDialogRef,
     "data-canvas-recovery-dialog": "true",
+    "data-help-key": "canvas_recovery_dialog_panel",
     role: "dialog",
     "aria-modal": "true",
     "aria-labelledby": "canvas-recovery-title",
@@ -1007,11 +1017,13 @@ function CanvasRecoveryDialogView(props) {
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-recovery-autofocus": "true",
+    "data-help-key": "canvas_recovery_retry_storage",
     disabled: Boolean(canvasRecoveryBusyId),
     onClick: needsStorageApproval ? () => void approveAndRetryCanvasRecoveryStorage() : retryCanvasRecoveryStorage,
     className: `min-h-12 rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60 ${_focusRing}`
   }, canvasRecoveryBusyId === 'storage-retry' ? _alloS2T("canvas_recovery.ui.checking", "Checking…") : needsStorageApproval ? _alloS2T("canvas_recovery.ui.open_device_storage", "Open device storage") : _alloS2T("canvas_recovery.ui.retry_device_recovery", "Retry device recovery")), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "canvas_recovery_work_without",
     disabled: Boolean(canvasRecoveryBusyId),
     onClick: continueWithoutCanvasRecovery,
     className: `min-h-12 rounded-xl border-2 border-slate-300 px-4 py-3 font-black text-slate-800 hover:bg-slate-100 disabled:opacity-60 ${_focusRing}`
@@ -1044,16 +1056,19 @@ function CanvasRecoveryDialogView(props) {
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-recovery-autofocus": "true",
+      "data-help-key": "canvas_recovery_continue_work",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => restoreCanvasWorkspaceSnapshot(latest),
       className: `min-h-12 rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60 ${_focusRing}`
     }, canvasRecoveryBusyId === latest.id ? _alloS2T("canvas_recovery.ui.restoring", "Restoring…") : _alloS2T("canvas_recovery.ui.continue_previous_work", "Continue previous work")), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_start_fresh",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: startFreshCanvasWorkspace,
       className: `min-h-12 rounded-xl border-2 border-slate-300 px-4 py-3 font-black text-slate-800 hover:bg-slate-100 ${_focusRing}`
     }, t('storage.start_fresh') || 'Start a fresh workspace'), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_manage_saved",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: openCanvasRecoveryManager,
       className: `min-h-12 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 font-bold text-indigo-800 hover:bg-indigo-100 ${_focusRing}`
@@ -1062,6 +1077,7 @@ function CanvasRecoveryDialogView(props) {
       max: choiceRetention.maxSnapshots
     }) || 'Manage saved work (' + safeRecoverySnapshots.length + ' of ' + choiceRetention.maxSnapshots + ')'), isCanvas && /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_import_project",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => canvasRecoveryImportInputRef?.current?.click(),
       className: `min-h-12 rounded-xl border border-slate-300 px-4 py-3 text-center font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-60 ${_focusRing}`
@@ -1105,6 +1121,7 @@ function CanvasRecoveryDialogView(props) {
     const capacityNearLimit = retention.overTarget || capacityCurrent >= capacityMax;
     return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
       "aria-labelledby": "storage-status-title",
+      "data-help-key": "canvas_recovery_storage_status",
       className: "mb-5 rounded-2xl border border-slate-200 p-4"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-center justify-between gap-3"
@@ -1198,6 +1215,7 @@ function CanvasRecoveryDialogView(props) {
       className: "shrink-0 rounded-md bg-emerald-50 px-2 py-1 text-xs font-black text-emerald-800"
     }, '✓ ', t('storage.model_on_device') || 'On this device') : /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_speech_models",
       onClick: m.onGet,
       disabled: !!safeModelStatus.busy,
       className: `shrink-0 min-h-11 rounded-md border border-indigo-300 bg-white px-3 py-2 text-xs font-black text-indigo-800 hover:bg-indigo-50 disabled:opacity-50 ${_focusRing}`
@@ -1259,6 +1277,7 @@ function CanvasRecoveryDialogView(props) {
     }, t('common.cancel') || 'Cancel')) : /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-storage-dictionary-delete": "true",
+      "data-help-key": "canvas_recovery_dictionary_cache",
       onClick: () => setDictionaryDeleteConfirm(true),
       className: `min-h-11 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-bold text-red-800 hover:bg-red-50 ${_focusRing}`
     }, t('storage.remediation_delete') || 'Delete')))), dictionaryDeleteConfirm && /*#__PURE__*/React.createElement("p", {
@@ -1284,6 +1303,7 @@ function CanvasRecoveryDialogView(props) {
       className: "mt-3 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs font-semibold text-amber-900"
     }, safeStorageInventory.error)), /*#__PURE__*/React.createElement("section", {
       "aria-labelledby": "storage-policy-title",
+      "data-help-key": "canvas_recovery_retention_policy",
       className: "mb-5 rounded-2xl border border-indigo-100 bg-indigo-50 p-4"
     }, /*#__PURE__*/React.createElement("h3", {
       id: "storage-policy-title",
@@ -1322,6 +1342,7 @@ function CanvasRecoveryDialogView(props) {
     className: `mt-2 min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-60 ${_focusRing}`
   }, canvasRecoveryBusyId === 'storage-retry' ? t('storage.checking_short') || 'Checking…' : t('storage.retry_device_storage') || 'Retry device storage')), !pdfAuditResult && (safePdfCacheEntries.length > 0 || pdfFixResult || safeLastPdfAudit || safeRecoverySnapshots.some(snapshot => snapshot?.workspace?.builderDraft)) && /*#__PURE__*/React.createElement("section", {
     "aria-labelledby": "storage-local-documents-title",
+    "data-help-key": "canvas_recovery_local_documents",
     className: "mb-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-start justify-between gap-3"
@@ -1456,6 +1477,7 @@ function CanvasRecoveryDialogView(props) {
       className: "sr-only"
     }, _alloS2T("canvas_recovery.ui.search_saved_workspaces", "Search saved workspaces")), /*#__PURE__*/React.createElement("input", {
       id: "canvas-recovery-workspace-search",
+      "data-help-key": "canvas_recovery_workspace_filter",
       type: "search",
       value: snapshotQuery,
       onChange: event => setSnapshotQuery(event.target.value),
@@ -1532,6 +1554,7 @@ function CanvasRecoveryDialogView(props) {
     }, snapshot.resourceCount, " ", snapshot.resourceCount === 1 ? 'resource' : 'resources', " \xB7 ", _formatSavedDate(snapshot.savedAt, 'Saved on this device'), snapshot.approximateBytes > 0 && ' · ' + _alloFormatWorkspaceBytes(snapshot.approximateBytes)), /*#__PURE__*/React.createElement("div", {
       className: 'mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ' + (snapshot.assetPolicy === 'full' ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')
     }, snapshot.assetPolicy === 'full' ? _alloS2T("canvas_recovery.ui.resource_pack_saved_with_supported_media", "Resource pack saved with supported media") : _alloS2T("canvas_recovery.ui.resource_history_and_settings_saved_omission", "Resource history and settings saved; omissions recorded"))), /*#__PURE__*/React.createElement("div", {
+      "data-help-key": "canvas_recovery_workspace_actions",
       className: "flex flex-wrap gap-2"
     }, snapshot?.workspace?.builderDraft && /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -1542,11 +1565,13 @@ function CanvasRecoveryDialogView(props) {
     }, _alloS2T("canvas_recovery.ui.open_document", "Open document")), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-recovery-autofocus": index === 0 && !snapshot?.workspace?.builderDraft ? 'true' : undefined,
+      "data-help-key": "canvas_recovery_workspace_actions",
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => restoreCanvasWorkspaceSnapshot(snapshot),
       className: `min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-60 ${_focusRing}`
     }, _alloS2T("canvas_recovery.ui.restore", "Restore")), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "canvas_recovery_workspace_actions",
       "aria-pressed": snapshot.pinned === true,
       disabled: Boolean(canvasRecoveryBusyId),
       onClick: () => void setCanvasRecoverySnapshotPinned(snapshot.id, !snapshot.pinned),

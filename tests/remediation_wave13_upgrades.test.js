@@ -147,7 +147,7 @@ describe('Wave 13 Track A — Local MCP token diet, toolset filtering, and proto
 
       const list = await srv.call('tools/list', {});
       const tools = list.result.tools;
-      expect(tools).toHaveLength(47);
+      expect(tools).toHaveLength(49);
       const serializedBytes = Buffer.byteLength(JSON.stringify(tools), 'utf8');
       expect(serializedBytes).toBeLessThan(65_000);
     } finally {

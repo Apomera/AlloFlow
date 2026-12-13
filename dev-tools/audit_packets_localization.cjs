@@ -17,6 +17,7 @@ const starter = require('../packets_starter_packs');
 require('../word_sounds_take_home_loader');
 const loader = globalThis.AlloWordSoundsTakeHome;
 const codes = sb.SUPPORTED_LANGUAGES;
+const allCodes = Array.isArray(sb.ALL_LANGUAGES) ? sb.ALL_LANGUAGES : codes;
 const read = f => fs.readFileSync(f, 'utf8');
 const files = fs.readdirSync('.').sort();
 const inventory = [];
@@ -65,21 +66,28 @@ function sourceAudit() {
 async function checkPacks() {
   for (const factSet of ['add-make-10','mul-3']) {
     const pack = {buildKind:'math_practice',buildConfig:{factSet}};
-    const {glossary} = starter.resolvePackGlossary(pack,codes);
+    const {glossary} = starter.resolvePackGlossary(pack,allCodes);
     assert.equal(Object.keys(glossary).length,6);
-    for (const row of Object.values(glossary)) for (const c of codes) assert.ok(row[c]?.trim(),c+' '+factSet);
+    for (const row of Object.values(glossary)) for (const c of allCodes) assert.ok(row[c]?.trim(),c+' '+factSet);
   }
   const keys = new Set(Object.values(sb.LANGUAGES).flatMap(p=>Object.keys(p.strings)));
   const kinds = Object.keys(handoff.BILINGUAL_PRINT_DIRECTIONS);
-  for (const code of codes) {
-    const dir = ['ar','fa','ps'].includes(code) ? 'rtl' : 'ltr';
-    const pack = sb.LANGUAGES[code];
+  for (const code of allCodes) {
+    const dir = ['ar','fa','ps','ur'].includes(code) ? 'rtl' : 'ltr';
+    const pack = sb.getLanguagePack ? sb.getLanguagePack(code) : sb.LANGUAGES[code];
+    assert.ok(pack, 'missing pack '+code);
     assert.equal(pack.dir,dir);
     for (const k of keys) assert.ok(pack.strings[k]?.trim(),code+' '+k);
-    for (const get of [cat.bilingualPack,sound.bilingualPack,c=>handoff.FAMILY_SUMMARY_COPY[c]]) {
-      const row = get(code);
-      assert.equal(row.dir,dir);
-      for (const k of Object.keys(get('es'))) assert.ok(row[k]?.trim(),code+' '+k);
+    const fam = handoff.FAMILY_SUMMARY_COPY[code];
+    assert.ok(fam, 'missing FAMILY_SUMMARY_COPY '+code);
+    assert.equal(fam.dir,dir);
+    for (const k of Object.keys(handoff.FAMILY_SUMMARY_COPY.es)) assert.ok(fam[k]?.trim(),code+' fam '+k);
+    if (codes.includes(code)) {
+      for (const get of [cat.bilingualPack,sound.bilingualPack]) {
+        const row = get(code);
+        assert.equal(row.dir,dir);
+        for (const k of Object.keys(get('es'))) assert.ok(row[k]?.trim(),code+' '+k);
+      }
     }
     for (const kind of kinds) {
       const html = handoff.renderBilingualDirectionsHtml([code],kind);
@@ -100,7 +108,7 @@ async function checkPacks() {
     assert.equal(!!rtl && rtl.getAttribute('w:val')!=='0',dir==='rtl');
     d.defaultView.close();
   }
-  console.log({languages:codes.length,keys:keys.size,printBoxes:kinds.length*codes.length,docx:codes.length});
+  console.log({languages:allCodes.length,universalLanguages:codes.length,keys:keys.size,printBoxes:kinds.length*allCodes.length,docx:allCodes.length});
 }
 
 async function browserAudit() {
@@ -148,10 +156,20 @@ async function browserAudit() {
         const start=page.locator('#app button').filter({hasText:/^Start$/}).first();
         assert.equal(await start.getAttribute('data-bi-label'),pack.strings.start);
         assert.equal(await start.getAttribute('data-bi-dir'),pack.dir);
+        if (code === 'es' && width === 320) {
+          // Priority #2: verify CSS ::after empty alt-text prevents "StartComenzar" word-smash in Chrome's accessibility tree.
+          const cdp = await page.context().newCDPSession(page);
+          try {
+            const { nodes: axNodes } = await cdp.send('Accessibility.getFullAXTree');
+            const startAx = axNodes.find(n => n.role && n.role.value === 'button' && n.name && n.name.value === 'Start');
+            assert.ok(startAx, 'AX button Start must keep clean English accessible name without ::after concatenation');
+            assert.equal(startAx.description && startAx.description.value, pack.strings.start, 'AX description should carry translated Start label');
+          } finally { await cdp.detach(); }
+        }
         await inspect('start',code,width);
         await toggle.press('Space');
         assert.equal(await toggle.getAttribute('aria-pressed'),'false');
-        assert.equal(await page.locator('[data-bi-label],.bi-banner:visible').count(),0);
+        assert.equal(await page.locator('[data-bi-label],.bi-banner:visible,[data-bi-companion="1"]').count(),0);
         await toggle.press('Enter');
         assert.equal(await toggle.getAttribute('aria-pressed'),'true');
         assert.equal(await toggle.evaluate(n=>n===document.activeElement),true);
@@ -159,6 +177,10 @@ async function browserAudit() {
         for (const id of ['look','read','access']) {
           assert.equal(await page.locator('[data-lt-tab-btn="'+id+'"]').getAttribute('data-bi-label'),pack.strings['tools_'+id]);
         }
+        // Priority #2: ARIA 1.2 group descriptions + font names untouched
+        assert.equal(await page.locator('#lt-size').getAttribute('aria-description'), null);
+        assert.equal(await page.locator('[role="group"][aria-labelledby="lt-size"]').getAttribute('aria-description'), pack.strings.tools_size);
+        assert.equal(await page.locator('[data-tool="font-1"]').getAttribute('data-bi-label'), null);
         await inspect('reading tools',code,width);
         await page.locator('[data-tools-open]').first().click();
         await page.evaluate(()=>{document.getElementById('learner-name').value='Sample'});
@@ -176,13 +198,26 @@ async function browserAudit() {
         await page.locator('[data-key="next"]').click();
         const finish = page.locator('#app button').filter({hasText:/^(See my results|Next)$/}).first();
         await finish.waitFor();
+        // Priority #1: companion note appears for dynamic feedback and meets size/overflow checks
+        assert.equal(await page.locator('[data-bi-companion="1"][data-bi-msg-key="correct"]').count(), 1);
         await inspect('feedback',code,width);
         await finish.click();
         const save = page.locator('#app button').filter({hasText:/^Save my work$/}).first();
         assert.equal(await save.getAttribute('data-bi-label'),pack.strings.save_work);
+        // Priority #1: Practice again confirmation panel + buttons localize cleanly
+        const againBtn = page.locator('[data-practice-again]');
+        if (await againBtn.count()) {
+          await againBtn.click();
+          await page.locator('#practice-again-text').waitFor();
+          assert.equal(await page.locator('[data-bi-companion="1"][data-bi-msg-key="confirm_practice_again"]').count(), 1);
+          assert.equal(await page.locator('[data-practice-keep]').getAttribute('data-bi-label'), pack.strings.keep_results);
+          await inspect('practice confirm',code,width);
+          await page.locator('[data-practice-keep]').click();
+        }
         await inspect('finish',code,width);
         await toggle.click();
         assert.equal(await save.getAttribute('data-bi-label'),null);
+        assert.equal(await page.locator('[data-bi-companion="1"]').count(), 0);
       }
       await page.setViewportSize({width:320,height:800});
       for (const [name,builder,options] of [
@@ -220,7 +255,7 @@ async function browserAudit() {
     await page.goto('about:blank');
     await page.setContent(kit.html);
     const menu=page.locator('.bi-menu summary');
-    for (const code of codes) {
+    for (const code of allCodes) {
       await menu.click();
       await page.locator('[data-bilingual-lang="'+code+'"]').click();
       assert.equal(await menu.evaluate(n=>n===document.activeElement),true);
@@ -235,7 +270,7 @@ async function browserAudit() {
     }
     await menu.click();
     await page.locator('[data-bilingual-lang=""]').click();
-    assert.equal(await page.locator('.bi-banner:visible,.bi-gloss-row:visible').count(),0);
+    assert.equal(await page.locator('.bi-banner:visible,.bi-gloss-row:visible,[data-bi-companion="1"]').count(),0);
     console.log('Controls to review', [...gaps]);
     console.log('Layout issues',issues.length,issues.slice(0,6));
     assert.deepEqual(errors,[]);

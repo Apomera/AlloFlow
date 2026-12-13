@@ -224,6 +224,24 @@
     "img_chicago_1892_describe": "A very large hand-drawn aerial view of a city, printed in brown and black ink on tan paper, looking across the city from high above. Lake Michigan fills the lower right corner, pale and open, dotted with sailing ships and steamers trailing smoke. The rest of the sheet is packed with a street grid running away to a hazy horizon at the top, and within the grid many thousands of individual buildings are drawn in tiny detail, becoming smaller and denser toward the top. A river and rail lines cut diagonally through the blocks, and a pier reaches into the lake near the middle of the shoreline. A small oval inset at the right shows a much emptier \"View of Chicago in 1857\". A numbered key runs along the bottom edge above the title \"Bird’s Eye View of Chicago, 1892\".",
     "fullscreen_enter": "View the zoom gallery full screen",
     "fullscreen_exit": "Exit full screen zoom gallery",
-    "fullscreen_label": "Fullscreen"
+    "fullscreen_label": "Fullscreen",
+    "scale_comparison_aria": "Scale comparison: estimate, measurement, and accepted value",
+    "notes_downloaded": "Downloaded .txt!",
+    "notes_download_failed": "Download unavailable",
+    "coll_all": "All Artifacts",
+    "coll_space": "Space & Cosmos",
+    "coll_museum": "Museum & Maps",
+    "coll_micro": "Micro & Nature",
+    "coll_scale": "Scale Challenges",
+    "filter_collection": "Filter gallery by collection",
+    "badge_scale": "scale",
+    "badge_noted": "noted",
+    "coach_ready": "Notice → Wonder → Coach",
+    "download_notes": "Download .txt",
+    "custom_badge": "Custom Image",
+    "observatory_badge": "Deep-Zoom Observatory",
+    "metric_observed": "observed",
+    "metric_pins": "pins",
+    "metric_notes": "notes"
   }
 }

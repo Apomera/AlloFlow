@@ -3639,6 +3639,9 @@
     "field_station_telemetry": "Field station telemetry and quick jump stations",
     "ornithology_badge": "Avian Ecology · Field Station",
     "life_list_pill": "Life List: ",
-    "quick_field_stations": "Quick-launch field stations"
+    "quick_field_stations": "Quick-launch field stations",
+    "a11y_pupil_graph": "Horizontal eye offset on alignment graph",
+    "vt_authored_half_span": "of authored half-span",
+    "vt_separation": "separation"
   }
 }

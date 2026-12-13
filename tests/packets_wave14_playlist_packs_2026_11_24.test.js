@@ -256,8 +256,8 @@ describe('Wave 5A — Multi-Activity Unit Playlists ("Arc Builder") Runtime & Se
   });
 
   it('builds and verifies all 4 curated Starter Unit Arcs with verifyPacket closed verdict and validates 2-5 stage bounds', async () => {
-    // 2026-12-02 Wave 70: expanded from 4 to 7 starter arcs (added Early Elem, STEM Engineering, Transition Independence).
-    expect(PL.STARTER_ARCS).toHaveLength(7);
+    // 2026-12-02 Wave 70: expanded from 4 to 7 starter arcs; 2026-12-13 DI breadth waves added 5 explicit K-8 DI arcs (total 12).
+    expect(PL.STARTER_ARCS).toHaveLength(12);
     for (const arc of PL.STARTER_ARCS) {
       const made = PL.buildPlaylistPacket({ loader: TH, builders: ALL_BUILDERS, arcId: arc.id, stationBilingual: SB });
       await expectClosedVerified(made.html);

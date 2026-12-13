@@ -597,6 +597,15 @@
     "entry_reference_preset": "Reference −6.5°",
     "entry_steep_preset": "Steep −9.0°",
     "entry_plan_model_note": "Educational model: a spherical, non-rotating Earth, an approximate atmosphere, fixed capsule mass and drag area. Lift-to-drag is 0.3 above 3 km/s, then lift switches off. Bank responds instantly; crossrange, winds and attitude dynamics are omitted. Parachutes deploy when the model meets altitude and speed conditions. Heating estimates convective energy transfer; shield temperature, ablation and crew survival require additional models.",
-    "entry_waiting_splashdown": "Splashdown required to complete mission"
+    "entry_waiting_splashdown": "Splashdown required to complete mission",
+    "vt_seconds": "seconds",
+    "hero_badge": "Aerospace · Apollo Orbital Mechanics",
+    "cislunar_profile_aria": "Earth-to-Moon 10-phase orbital mission trajectory showing completed and active legs",
+    "svg_earth": "Earth",
+    "svg_moon": "Moon",
+    "svg_distance_scale": "384,400 km cislunar trajectory",
+    "quick_profiles_aria": "Quick mission difficulty profiles",
+    "quick_profiles_label": "Flight Profile:",
+    "vt_percent_throttle": "percent throttle"
   }
 }

@@ -156,7 +156,7 @@
       add(box, 'p', 'Lessons made from past retries help track individual words and facts. They stay out of level suggestions and before-and-after totals. For each item, the latest result that day counts.');
       add(box, 'p', 'A one-lesson trial is separate. Compare it with the last regular lesson at the usual setting before the trial. Only regular practice contributes to suggestions and follow-up totals.');
       add(box, 'p', 'Keep current practice clears the current suggestion or trial after you confirm. The results stay available. New regular practice can prompt another suggestion. A new trial opens a new review.');
-      add(box, 'p', 'At 85% or more correct on the first try each day, consider more challenge. At 50% or less each day, consider more support. At the end of a range, a related activity may be useful. These are starting points for your judgment.');
+      add(box, 'p', '85% or more first-try accuracy each day (more challenge) and 50% or less (more support) are sensible starting defaults, not tested cutoffs. Your live teaching observations and informal checks matter more than any single threshold.');
       add(box, 'p', 'Only checked results matching the code name, practice and level count. Older formats and summaries can help with manual review. Reading passages, tests, modeled answers and unfinished work cannot trigger a suggestion.');
       const causes = [['unmatched', 'other code names'], ['wrongActivity', 'different or mixed practice'],
         ['unusable', 'ineligible results'], ['duplicate', 'duplicates'], ['old', 'outside the date range'],
@@ -194,7 +194,7 @@
         (row.followUp || row.trial) ? morePractice(row) : 'Only the latest matching lesson on a day counts.';
       add(box,'p',text,'small');
       if (row.basis.repeated || row.decision === 'more') {
-        const noun = row.profile.focus === 'math_ccc' ? 'facts' : 'words';
+        const noun = (row.profile.focus === 'math_ccc' || row.profile.focus === 'math_rehearsal') ? 'facts' : 'words';
         const next = button(box,'Try different ' + noun,() => differentList(row));
         next.className = 'bare';
         next.setAttribute('aria-label',next.textContent + ' for ' + row.code + ' in a new tab');
@@ -229,9 +229,15 @@
       }
       if (items.length) {
         add(box, 'p', 'Still to practice · ' + items.join(', '));
-        button(box, 'Practice ' + many(items.length, focus === 'math_ccc' ? 'fact' : 'word') + ' again in a new tab',
+        button(box, 'Practice ' + many(items.length, (focus === 'math_ccc' || focus === 'math_rehearsal') ? 'fact' : 'word') + ' again in a new tab',
           () => focus === 'vocab_meaning' ? preparePersonal([{code:row.code,focus,items,choices}]) :
             followup({code:row.code,focus}, items)).className = 'bare';
+        if (w.AlloPacketClassPlanning && typeof w.AlloPacketClassPlanning.literacyDiLinks === 'function' && typeof w.AlloPacketClassPlanning.appendDiLinks === 'function') {
+          const diLinks = w.AlloPacketClassPlanning.literacyDiLinks(focus, items, { lang: row.profile && row.profile.language });
+          w.AlloPacketClassPlanning.appendDiLinks(add, box, diLinks, 'data-class-student-di', row.code);
+        }
+      } else if (focus === 'read_along' && row.readings && row.readings.length && w.AlloPacketClassPlanning && typeof w.AlloPacketClassPlanning.literacyDiLinks === 'function' && typeof w.AlloPacketClassPlanning.appendDiLinks === 'function') {
+        w.AlloPacketClassPlanning.appendDiLinks(add, box, w.AlloPacketClassPlanning.literacyDiLinks('read_along', []), 'data-class-student-di', row.code);
       }
       for (const e of row.attempts) {
         const line = add(box, 'div', '', 'day-result');
@@ -327,7 +333,7 @@
       if (count && !row.followUp && !row.trial)
         add(card, 'p', right + ' of ' + count + ' correct on the first try over ' + many(n, 'day') + '.');
       if (row.basis.repeated && !row.trial) {
-        const noun = p.focus === 'math_ccc' ? 'fact' : 'word';
+        const noun = (p.focus === 'math_ccc' || p.focus === 'math_rehearsal') ? 'fact' : 'word';
         const repeated = row.basis.repeated === 1 ? noun : many(row.basis.repeated,noun);
         add(card,'p','The same ' + repeated + ' appeared on ' + (n === 2 ? 'both days.' : 'all three days.'),'small list-repeat');
       }
@@ -442,7 +448,83 @@
         update();
       }
       if (!singleReading) evidence(card, row, edit);
+      informalChecks(card, row);
       refresh(false);
+    }
+    function informalChecks(parent, row) {
+      const cls = getClass();
+      const packetChecks = Array.isArray(row.checks) ? row.checks : [];
+      const outside = Array.isArray(row.outsideChecks) ? row.outsideChecks : [];
+      const combined = [
+        ...packetChecks.map(c => ({ at: c.start, date: c.date, label: c.measureName, score: c.value != null ? String(c.value) + (c.unit ? ' ' + c.unit : '') : (c.correct + ' of ' + c.given), source: 'Packets informal check' })),
+        ...outside.map(oc => {
+          const meta = kit.outsideMeasures && kit.outsideMeasures[oc.measure];
+          return { at: oc.at, date: oc.date, label: meta ? meta.label : oc.measure, score: String(oc.score) + (meta ? ' ' + meta.unit : ''), source: 'Outside check' };
+        })
+      ].sort((a, b) => b.at - a.at);
+      const hasLog = (row.decisions && row.decisions.length) || outside.length ||
+        (cls && Array.isArray(cls.teachingLog) && cls.teachingLog.some(t => t.codes.includes(row.code)));
+      const box = add(parent, 'details', '', 'informal-checks');
+      const countTxt = combined.length ? ' (' + combined.length + ')' : '';
+      const dueTxt = row.checkDue && row.checkDue.status === 'due' ? ' · Check due' : '';
+      add(box, 'summary', 'Informal checks (separate from practice)' + countTxt + dueTxt);
+      add(box, 'p', 'These are informal checks. Do not use them alone for placement or eligibility. They stay separate from practice level suggestions.', 'small');
+      if (row.checkDue) {
+        const meta = kit.outsideMeasures && kit.outsideMeasures[row.checkDue.measure];
+        const mLabel = meta ? meta.label : row.checkDue.measure;
+        add(box, 'p', row.checkDue.status === 'due'
+          ? 'Reminder: ' + mLabel + ' is due (last check ' + row.checkDue.daysSince + ' days ago; plan is every ' + row.checkDue.everyWeeks + ' weeks).'
+          : row.checkDue.status === 'none'
+            ? 'Plan: ' + mLabel + ' every ' + row.checkDue.everyWeeks + ' weeks (no check recorded yet).'
+            : 'Plan: ' + mLabel + ' every ' + row.checkDue.everyWeeks + ' weeks (last check ' + row.checkDue.daysSince + ' days ago).', 'small');
+      }
+      if (combined.length) {
+        const ul = add(box, 'ul', '', 'check-list');
+        for (const item of combined.slice(0, 3)) {
+          add(ul, 'li', item.date + ' · ' + item.label + ': ' + item.score + ' (' + item.source + ')');
+        }
+      } else {
+        add(box, 'p', 'No informal checks loaded for ' + row.code + ' yet. You can open check files here, view full charts on Add up results, or log a numeric outside check below.', 'small');
+      }
+      const links = add(box, 'p', '', 'small');
+      const resLink = add(links, 'a', 'Open Add up results');
+      resLink.href = 'packets-results.html';
+      resLink.target = '_blank';
+      resLink.rel = 'noopener';
+      if (!demo.length && kit.outsideMeasures) {
+        const form = add(box, 'details', '', 'outside-check-form');
+        add(form, 'summary', 'Record an outside check (number only)');
+        const mLabel = add(form, 'label', 'Measure');
+        const mSel = add(mLabel, 'select');
+        Object.entries(kit.outsideMeasures).forEach(([k, v]) => mSel.add(new Option(v.label, k)));
+        const sLabel = add(form, 'label', 'Score');
+        const sInp = add(sLabel, 'input');
+        sInp.type = 'number'; sInp.min = 0; sInp.max = 10000; sInp.step = '0.01';
+        const dLabel = add(form, 'label', 'Date');
+        const dInp = add(dLabel, 'input');
+        dInp.type = 'date'; dInp.value = new Date().toISOString().slice(0, 10);
+        const status = add(form, 'p', '', 'small');
+        status.setAttribute('role', 'status');
+        button(form, 'Add check score', () => {
+          const scoreVal = Number(sInp.value);
+          const dateVal = dInp.value;
+          if (!Number.isFinite(scoreVal) || scoreVal < 0 || scoreVal > 10000 || !/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+            status.textContent = 'Enter a valid non-negative number and date.';
+            return;
+          }
+          const copy = kit.roster(getClass());
+          const list = Array.isArray(copy.outsideChecks) ? copy.outsideChecks.slice() : [];
+          list.push({ at: Date.now(), date: dateVal, code: row.code, measure: mSel.value, score: Math.round(scoreVal * 100) / 100 });
+          copy.outsideChecks = list.slice(-200);
+          renderClass(kit.roster(copy));
+          draw(false, row.code);
+        }).className = 'btn';
+      }
+      if (hasLog && typeof kit.decisionRecordCsv === 'function') {
+        button(box, 'Save decision record for ' + row.code + ' (.csv)', () => {
+          save('Packets-decisions-' + row.code + '.csv', kit.decisionRecordCsv(getClass(), row.code), 'text/csv;charset=utf-8');
+        }).className = 'bare';
+      }
     }
     // Keep the same cards and editors when moving between students. Navigation
     // alone never chooses a change or completes a follow-up.
@@ -562,6 +644,52 @@
       add(host, 'p', introduction(), 'progress-intro');
       const toolbar = add(host, 'div', '', 'class-tools');
       importButtons(toolbar, !sessions.length, received);
+      const clsNow = getClass();
+      const hasRecords = clsNow && ((clsNow.teachingLog && clsNow.teachingLog.length) || (clsNow.decisions && clsNow.decisions.length) || (clsNow.outsideChecks && clsNow.outsideChecks.length));
+      function handoffDecisionCsv() {
+        const csv = kit.decisionRecordCsv(getClass());
+        const name = 'Packets-class-decisions-' + new Date().toISOString().slice(0, 10) + '.csv';
+        const handoff = w.AlloPacketHandoff;
+        if (!handoff || typeof handoff.redirect !== 'function') {
+          save(name, csv, 'text/csv;charset=utf-8');
+          return;
+        }
+        const enc = typeof w.TextEncoder === 'function' ? new w.TextEncoder() : new TextEncoder();
+        const bytes = enc.encode(csv);
+        handoff.redirect(
+          { name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+          'packets-drive.html',
+          '#deliver-file'
+        ).catch(() => save(name, csv, 'text/csv;charset=utf-8'));
+      }
+      if (hasRecords && typeof kit.decisionRecordCsv === 'function') {
+        action(toolbar, 'Save decision record (.csv)', () => {
+          save('Packets-class-decisions-' + new Date().toISOString().slice(0, 10) + '.csv', kit.decisionRecordCsv(getClass()), 'text/csv;charset=utf-8');
+        }, 'save-decision-csv', 'bare');
+        if (w.AlloPacketHandoff && typeof w.AlloPacketHandoff.redirect === 'function') {
+          action(toolbar, 'Send decisions to Google Sheets', handoffDecisionCsv, 'send-decision-drive', 'bare');
+        }
+      }
+      if (!demo.length && kit.outsideMeasures) {
+        const planFold = add(toolbar, 'details', '', 'check-plan-fold');
+        add(planFold, 'summary', clsNow && clsNow.checkPlan ? 'Check plan · every ' + clsNow.checkPlan.everyWeeks + ' weeks' : 'Informal check reminder');
+        const mLab = add(planFold, 'label', 'Measure to remind on');
+        const mSel = add(mLab, 'select');
+        Object.entries(kit.outsideMeasures).forEach(([k, v]) => mSel.add(new Option(v.label, k)));
+        const wLab = add(planFold, 'label', 'Reminder interval');
+        const wSel = add(wLab, 'select');
+        wSel.add(new Option('Off', '0'));
+        [2, 3, 4].forEach(n => wSel.add(new Option('Every ' + n + ' weeks', String(n))));
+        if (clsNow && clsNow.checkPlan) { mSel.value = clsNow.checkPlan.measure; wSel.value = String(clsNow.checkPlan.everyWeeks); }
+        button(planFold, 'Save reminder', () => {
+          const copy = kit.roster(getClass());
+          const wks = Number(wSel.value);
+          if ([2, 3, 4].includes(wks)) copy.checkPlan = { measure: mSel.value, everyWeeks: wks };
+          else delete copy.checkPlan;
+          renderClass(kit.roster(copy));
+          draw();
+        }).className = 'btn';
+      }
       if (!demo.length && !readingOnly && matched !== rows.length) {
         add(toolbar, 'span', matched + ' of ' + rows.length + ' with matching practice', 'small');
       }
@@ -691,6 +819,16 @@
         if (someKept) add(row, 'strong', changing ? 'Change practice' : 'Keep current practice', 'small');
         add(row, 'p', changing ? difference(c.before, c.after) : label(c.after));
         add(row, 'p', changing ? describe(c.after) : keepNote(c), 'small');
+        if (kit.decisionReasons) {
+          const rWrap = add(row, 'label', 'Reason for this decision', 'decision-reason');
+          const rSel = add(rWrap, 'select');
+          rSel.setAttribute('data-decision-reason', c.code);
+          Object.entries(kit.decisionReasons).forEach(([k, v]) => rSel.add(new Option(v, k)));
+          const initial = c.reason || (changing ? 'practice_results' : 'kept_steady');
+          c.reason = initial;
+          rSel.value = initial;
+          rSel.onchange = () => { c.reason = rSel.value; };
+        }
       }
       if (changes.length) {
         const trial = add(host, 'div', '', 'trial-choice');
@@ -729,6 +867,24 @@
         }
         const tools = cluster(host);
         action(tools, 'Save updated class', saveClass, 'save-updated', 'btn btn-primary');
+        if (typeof kit.decisionRecordCsv === 'function') {
+          action(tools, 'Save decision record (.csv)', () => {
+            save('Packets-class-decisions-' + new Date().toISOString().slice(0, 10) + '.csv', kit.decisionRecordCsv(getClass()), 'text/csv;charset=utf-8');
+          }, 'save-decisions-post', 'btn');
+          if (w.AlloPacketHandoff && typeof w.AlloPacketHandoff.redirect === 'function') {
+            action(tools, 'Send to Google Sheets', () => {
+              const csv = kit.decisionRecordCsv(getClass());
+              const name = 'Packets-class-decisions-' + new Date().toISOString().slice(0, 10) + '.csv';
+              const enc = typeof w.TextEncoder === 'function' ? new w.TextEncoder() : new TextEncoder();
+              const bytes = enc.encode(csv);
+              w.AlloPacketHandoff.redirect(
+                { name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+                'packets-drive.html',
+                '#deliver-file'
+              ).catch(() => save(name, csv, 'text/csv;charset=utf-8'));
+            }, 'send-decisions-post-drive', 'bare');
+          }
+        }
         if (paused.size) action(tools, 'Review ' + many(paused.size,'choice') + ' on hold',
           () => draw(false,paused.keys().next().value), 'review-held');
         if (file.changes.length) {

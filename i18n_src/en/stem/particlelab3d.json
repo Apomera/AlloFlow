@@ -301,6 +301,17 @@
     "si_calc_region": "SI Ideal and Van der Waals molar gas state calculator",
     "lessons_region": "Standards-aligned NGSS and AP lesson launchpads",
     "csv_import_placeholder": "x, y (one pair per line, optional header)...",
-    "sr_audio_cues_muted": "Sound is currently muted."
+    "sr_audio_cues_muted": "Sound is currently muted.",
+    "sr_support_resources": "Support resources are shown.",
+    "aria_clipboard_buffer": "Clipboard copy buffer",
+    "aria_quick_temp_setpoints": "Quick temperature setpoints",
+    "offline_coach_empty": "Write a short particle-model claim with at least one measurement (for example: temperature, pressure, or collision rate) to receive deterministic feedback.",
+    "offline_coach_strong": "Strong claim-evidence-reasoning (3/3): your explanation connects particle motion, quantitative evidence, and a clear causal link.",
+    "offline_coach_tips": "Claim-evidence check",
+    "aria_offline_coach": "Offline particle-model claim-evidence coach",
+    "offline_coach_placeholder": "Example: Raising T from 300 K to 600 K increased wall collision rate because particles moved faster...",
+    "aria_bench_a": "Phase-transition and latent-heat energy budget simulator",
+    "aria_bench_b": "Maxwell-Boltzmann kinetic speed and pressure scaling lab",
+    "crisis_banner_heading": "Support Resources Available"
   }
 }

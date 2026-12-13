@@ -1091,7 +1091,7 @@ function DisproAnalyzerPanel(props) {
           {tab === 'analyze' && (
             <div>
               <div className="bg-white border border-slate-300 rounded-xl p-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-help-key="dispro_outcome_setup">
                   <div>
                     <label htmlFor="dispro-outcome" className="block text-xs font-bold text-slate-600 mb-1">{tt('dispro.outcome_label', 'Outcome being analyzed')}</label>
                     <input id="dispro-outcome" type="text" list="dispro-outcome-presets" value={draft.outcomeLabel}
@@ -1110,7 +1110,7 @@ function DisproAnalyzerPanel(props) {
                   </div>
                 </div>
 
-                <div className="mt-3 overflow-x-auto">
+                <div className="mt-3 overflow-x-auto" data-help-key="dispro_group_counts">
                   <table className="w-full text-xs border-collapse">
                     <caption className="sr-only">{tt('dispro.entry_caption', 'Group counts entry')}</caption>
                     <thead>
@@ -1149,7 +1149,7 @@ function DisproAnalyzerPanel(props) {
                     </tbody>
                   </table>
                 </div>
-                <div className="mt-1.5 flex flex-wrap gap-2">
+                <div className="mt-1.5 flex flex-wrap gap-2" data-help-key="dispro_draft_actions">
                   <button type="button" onClick={addRow} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100">+ {tt('dispro.add_row', 'Add group')}</button>
                   <button type="button" aria-expanded={pasteOpen} onClick={() => setPasteOpen((v) => !v)} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100"><span aria-hidden="true">📋</span> {tt('dispro.paste_toggle', 'Paste rows')}</button>
                   {!hasDraftData && (
@@ -1182,7 +1182,7 @@ function DisproAnalyzerPanel(props) {
                     <button type="button" onClick={applyPaste} className="mt-1 min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">{tt('dispro.paste_apply', 'Load rows')}</button>
                   </div>
                 )}
-                <details className="mt-2">
+                <details className="mt-2" data-help-key="dispro_alt_comparison">
                   <summary className="text-xs text-slate-600 underline decoration-dotted cursor-pointer min-h-11 inline-flex items-center">{tt('dispro.alt_toggle', 'Alternate comparison (optional — for small comparison groups)')}</summary>
                   <div className="mt-1 flex flex-wrap gap-2 items-end">
                     <div className="flex-1 min-w-40">
@@ -1219,7 +1219,7 @@ function DisproAnalyzerPanel(props) {
                 <p className="mt-2 text-xs text-slate-600">{tt('dispro.need_rows', 'Enter at least two groups (e.g. the group of interest and everyone else, or every demographic group) — results appear automatically.')}</p>
               )}
               {result.valid && (
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-2 flex flex-wrap gap-2" data-help-key="dispro_export_actions">
                   <button
                     type="button"
                     data-dispro-copy-summary="draft"
@@ -1273,7 +1273,7 @@ function DisproAnalyzerPanel(props) {
           {tab === 'trends' && (() => {
             const trends = disproTrendSeries(analyses);
             return (
-              <div>
+              <div data-help-key="dispro_trends_view">
                 <h3 className="text-sm font-bold text-slate-700 mb-1">{tt('dispro.trends_title', 'Risk ratios over time')}</h3>
                 <p className="text-xs text-slate-600 mb-2">{tt('dispro.trends_hint', 'Save analyses of the same outcome across periods (semesters, years) with matching group names — each outcome with two or more saved analyses charts here. States typically evaluate significant disproportionality over multiple years, so a single elevated point is a prompt to keep measuring, not a pattern.')}</p>
                 {trends.length === 0 && <p className="text-sm text-slate-600 bg-white border border-slate-300 rounded-xl p-3">{tt('dispro.trends_empty', 'No outcome has two or more saved analyses yet. Save at least two (same outcome label, different dates) on the Analyze tab.')}</p>}

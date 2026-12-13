@@ -725,6 +725,7 @@ function SpotlightTourView(props) {
   }, /*#__PURE__*/React.createElement("div", {
     id: "spotlight-message-panel",
     ref: panelRef,
+    "data-help-key": "spotlight_tour_panel",
     "data-spotlight-theme": resolvedTheme,
     "data-spotlight-dock": spotlightDock,
     "data-reading-theme": hasReadingTheme ? readingTheme : undefined,
@@ -837,6 +838,7 @@ function SpotlightTourView(props) {
     size: 20
   })))), /*#__PURE__*/React.createElement("div", {
     id: "spotlight-message-body",
+    "data-help-key": "spotlight_tour_body",
     className: `text-sm leading-relaxed space-y-3 relative z-10 max-h-[60vh] overflow-y-auto pr-2 ${isDark ? 'text-slate-200 custom-scrollbar-dark' : isContrast ? 'text-yellow-200' : 'text-slate-700'}`
   }, _msgText.split(/\r?\n/).map((line, i) => {
     const cleanLine = line.trim();

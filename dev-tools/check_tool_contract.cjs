@@ -70,6 +70,10 @@ const CTX_SURFACE = new Set(CONTRACT.ctxSurface);
 const REQUIRED_FIELDS = CONTRACT.requiredFields;
 const THEME_COLORS = new Set(CONTRACT.themeColors);
 
+// Companion helper sidecar files loaded alongside a parent tool (do not call registerTool).
+// Mirrors HELPERS in tests/tool_registry_sees_every_tool.test.js.
+const HELPER_FILES = new Set(['stem_tool_geometryworld_builder.js']);
+
 function gatherFiles() {
   if (fileArgs.length) return fileArgs.map(f => path.resolve(ROOT, f));
   const out = [];
@@ -77,7 +81,7 @@ function gatherFiles() {
     const d = path.join(ROOT, dir);
     if (!fs.existsSync(d)) continue;
     for (const f of fs.readdirSync(d)) {
-      if (/^(stem|sel)_tool_.+\.js$/.test(f) && !f.endsWith('.bak')) out.push(path.join(d, f));
+      if (/^(stem|sel)_tool_.+\.js$/.test(f) && !f.endsWith('.bak') && !HELPER_FILES.has(f)) out.push(path.join(d, f));
     }
   }
   return out;
@@ -171,9 +175,14 @@ function scanFile(file) {
   else res.id = idArg.value;
 
   // config
-  const cfg = call.arguments[1];
+  let cfg = call.arguments[1];
   if (!cfg) { res.errors.push('config (arg 2) is missing'); return res; }
   if (cfg.type === 'Identifier') { res.warns.push('config is a variable reference (fields not statically checked)'); return res; }
+  if (cfg.type === 'CallExpression' && cfg.arguments && cfg.arguments[0] && cfg.arguments[0].type === 'ObjectExpression') {
+    const wrapName = cfg.callee && cfg.callee.type === 'Identifier' ? cfg.callee.name + '(...)' : 'wrapper(...)';
+    res.warns.push('config is wrapped in ' + wrapName + ' (wrapper mutations not statically checked)');
+    cfg = cfg.arguments[0];
+  }
   if (cfg.type !== 'ObjectExpression') { res.errors.push('config (arg 2) is not an object literal or variable'); return res; }
   const props = {}; const kinds = {}; let hasSpread = false;
   for (const p of cfg.properties) {

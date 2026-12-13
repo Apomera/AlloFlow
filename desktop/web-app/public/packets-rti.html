@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
+<!-- District-hosted copies only: paste the district RTI recovery public key (AFPK1...) to let district IT open locked studies. Leave empty for none. -->
+<meta name="alloflow-rti-district-key" content="">
 <title>RTI studies and local norms</title>
 <meta name="description" content="Run supervised fixed checks, review participation, monitor interventions and study local reference scores on this device.">
 <link rel="icon" type="image/svg+xml" href="packets-mark.svg">
@@ -23,6 +25,8 @@
 <script src="packets_rti_forms.js" defer></script>
 <script src="packets_rti_stats.js" defer></script>
 <script src="packets_rti_study.js" defer></script>
+<script src="packets_qr_crypto.js" defer></script>
+<script src="packets_rti_vault.js" defer></script>
 <script src="packets-rti.js" defer></script>
 </head>
 <body>
@@ -128,9 +132,9 @@
       <button type="button" class="btn" id="generate">Save new roster CSV</button>
     </details>
     <details><summary>How to handle these files</summary>
-      <p>This page runs without AI, accounts or uploads. It keeps your work in memory until you close the study. The school controls storage and access. Saved files are unencrypted, and codes can still identify students. Use approved devices and restricted storage. Keep names, IDs, diagnoses and personal details out of all fields.</p>
+      <p>This page runs without AI, accounts or uploads. It keeps your work in memory until you close the study. The school controls storage and access. Your first save locks the study with a passphrase. Store the recovery code separately. It opens every copy saved under that lock. Earlier unencrypted files remain readable. Fictional rehearsal copies and aggregate references also remain readable. Spreadsheets, staff packets and student forms are not encrypted, and codes can still identify students. Use approved devices and restricted storage. Keep names, IDs, diagnoses and personal details out of all fields.</p>
       <p>Give students only the individual check HTML. A student file can store progress in its browser. Use separate profiles and clear local copies under the school’s retention plan. Return files through the approved school channel. Do not share staff files with students.</p>
-      <p>After each save, choose <strong>Verify saved copy</strong> and select the downloaded staff JSON. Packets checks that it reopens and matches this tab without replacing your work. File checksums detect accidental changes. Confirm file sources and reviewer authority separately. A frozen reference contains aggregate landmarks only.</p>
+      <p>After each save, choose <strong>Verify saved copy</strong> and select the downloaded staff JSON. Packets opens a locked copy with the key in this tab, so you do not type the passphrase again. Packets checks that it reopens and matches this tab without replacing your work. File checksums detect accidental changes. Confirm file sources and reviewer authority separately. A frozen reference contains aggregate landmarks only.</p>
     </details>
   </section>
   <section class="sheet" id="checks" aria-labelledby="checks-title" hidden>
@@ -291,7 +295,7 @@
     </details>
     <label>Student code<select id="student"></select></label>
     <div id="progress"></div>
-    <div class="rti-actions"><button type="button" id="print-progress" class="btn">Print student review</button><button type="button" id="next-probe" class="btn">Find next unused form</button></div>
+    <div class="rti-actions"><button type="button" id="print-progress" class="btn">Print student review</button><button type="button" id="next-probe" class="btn">Find next unused form</button><a class="btn" id="rti-di-script-link" href="packets-make.html#script=1">Open Teacher DI script</a><a class="btn" id="rti-teach-sounds-link" href="packets-make.html#teach=1" hidden>Teach sounds (Watch &middot; Say &middot; Try)</a><a class="btn" id="rti-teach-math-link" href="packets-math-teach.html" hidden>Teach math facts live</a><a class="btn" id="rti-class-link" href="packets-class.html">Open Make for my class</a></div>
     <p class="sub">Use codes only. Keep names, diagnoses and identifying details out of notes.</p>
     <details id="plan-fold"><summary>Start a plan or change instruction</summary>
       <p>A new start date begins a separate phase. Use a baseline from comparable work in the same units. Document the source and the evidence behind the goal.</p>

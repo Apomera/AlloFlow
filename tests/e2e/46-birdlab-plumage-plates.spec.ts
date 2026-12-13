@@ -66,7 +66,7 @@ function check(figs: Fig[], name: string, fn: (f: Fig) => void) {
 
 async function allPlumageFigures(page: Page) {
   await mount(page, 'plumage');
-  const chips = page.locator('button[aria-pressed]').filter({ hasNotText: /Menu/ });
+  const chips = page.locator('div.flex.gap-2.flex-wrap.mb-3 > button[aria-pressed]').filter({ hasNotText: /Menu/ });
   const n = await chips.count();
   expect(n).toBe(14);
   const out: Record<string, Fig[]> = {};

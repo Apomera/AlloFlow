@@ -82,6 +82,14 @@
   var useRef = React.useRef;
   var useMemo = React.useMemo;
   var h = React.createElement;
+  var tr = function (tFn, key, fallback, params) {
+    var val = typeof tFn === 'function' ? (params ? tFn(key, params) : tFn(key)) : '';
+    if (typeof val === 'string' && val && val !== key) return val;
+    if (!params || typeof fallback !== 'string') return fallback;
+    return fallback.replace(/\{([^{}\r\n]+)\}/g, function (tok, k) {
+      return Object.prototype.hasOwnProperty.call(params, k) ? String(params[k]) : tok;
+    });
+  };
   // Puzzle text uses the Assess view's light markdown (**bold**, *italic*) when loaded; plain text otherwise.
   var _erMd = function () {
     var shared = window.AlloModules && window.AlloModules.QuizView && window.AlloModules.QuizView.markdown;
@@ -1109,7 +1117,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
         return;
       }
       if (!_aiUsable('text', callGemini)) {
-        addToast(t('errors.ai_unavailable') || 'AI is currently unavailable.', 'error');
+        addToast(tr(t, 'errors.ai_unavailable', 'AI is currently unavailable.'), 'error');
         return;
       }
       var requestId = newEscapeRequestId();
@@ -1251,7 +1259,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
         });
       });
       playSound('correct');
-      addToast(isCoop ? (t('escape_room.coop_launched') || 'Whole-class Puzzle Challenge launched!') : t('escape_room.team_race'), 'success');
+      addToast(isCoop ? tr(t, 'escape_room.coop_launched', 'Whole-class Puzzle Challenge launched!') : t('escape_room.team_race'), 'success');
       return true;
     };
 
@@ -1276,16 +1284,16 @@ ESCAPE_TYPE_CONTRACT + '\n' +
       var live = state.sessionData || {};
       var user = state.user;
       if (!activeSessionCode) {
-        addToast(t('errors.no_session') || 'Start a live session first.', 'error');
+        addToast(tr(t, 'errors.no_session', 'Start a live session first.'), 'error');
         return;
       }
       if ((live.escapeRoomState && live.escapeRoomState.isActive) || (live.quizState && live.quizState.isActive)) {
-        addToast(t('escape_room.end_live_activity_first') || 'End the active live activity before launching Concept Quest.', 'error');
+        addToast(tr(t, 'escape_room.end_live_activity_first', 'End the active live activity before launching Concept Quest.'), 'error');
         return;
       }
       var questEngine = window.AlloModules && window.AlloModules.ConceptQuestEngine;
       if (!questEngine || typeof questEngine.createSession !== 'function') {
-        addToast(translateQuest('loading_retry', 'Concept Quest is still loading. Try again in a moment.'), 'error');
+        addToast(tr(t, 'concept_quest.loading_retry', 'Concept Quest is still loading. Try again in a moment.'), 'error');
         return;
       }
       if (conceptQuestLaunching) return;
@@ -1350,7 +1358,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
                 cacheLocalHostQuest(quest);
               } else {
                 warnLog('Concept Quest private host sync failed:', hostErr);
-                addToast(translateQuest('launch_failed', 'Concept Quest could not launch. Please check your connection and try again.'), 'error');
+                addToast(tr(t, 'concept_quest.launch_failed', 'Concept Quest could not launch. Please check your connection and try again.'), 'error');
                 return;
               }
             }
@@ -1385,10 +1393,10 @@ ESCAPE_TYPE_CONTRACT + '\n' +
           });
         });
         playSound('correct');
-        addToast(translateQuest('launched', 'Concept Quest launched. You are the co-GM.'), 'success');
+        addToast(tr(t, 'concept_quest.launched', 'Concept Quest launched. You are the co-GM.'), 'success');
       } catch (e) {
         warnLog('Concept Quest launch failed:', e);
-        addToast(e && e.message || translateQuest('launch_failed', 'Concept Quest could not launch.'), 'error');
+        addToast(e && e.message || tr(t, 'concept_quest.launch_failed', 'Concept Quest could not launch.'), 'error');
       } finally {
         conceptQuestLaunching = false;
       }
@@ -1583,7 +1591,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
           : 0;
         handleWrongAnswer(puzzleId);
         if (Array.isArray(puzzle.correctOrder) && puzzle.correctOrder.length > 0) {
-          addToast(correctPositions + ' of ' + puzzle.correctOrder.length + ' items are in the right position.', 'info');
+          addToast(tr(t, 'escape_room.sequence_positions_correct', '{correct} of {total} items are in the right position.', { correct: correctPositions, total: puzzle.correctOrder.length }), 'info');
         }
       }
     };
@@ -1606,7 +1614,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
         handlePuzzleSolved(puzzleId);
       } else if (!(Array.isArray(puzzle.wordbank) && puzzle.wordbank.length > 0) && isNearMissEscapeAnswer(userAnswer, acceptedRaw)) {
         playSound('click');
-        addToast(t('escape_room.check_spelling_nudge') || 'Close! Check your spelling or accents and try again (no life lost).', 'info');
+        addToast(tr(t, 'escape_room.check_spelling_nudge', 'Close! Check your spelling or accents and try again (no life lost).'), 'info');
       } else {
         handleWrongAnswer(puzzleId);
       }
@@ -1713,7 +1721,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
         setState.setIsEscapeTimerRunning(false);
       } else if (!(Array.isArray(finalPuzzle.wordbank) && finalPuzzle.wordbank.length > 0) && isNearMissEscapeAnswer(userAnswer, acceptableRaw)) {
         playSound('click');
-        addToast(t('escape_room.check_spelling_nudge') || 'Close! Check your spelling or accents and try again (no life lost).', 'info');
+        addToast(tr(t, 'escape_room.check_spelling_nudge', 'Close! Check your spelling or accents and try again (no life lost).'), 'info');
       } else {
         handleWrongAnswer();
       }
@@ -1790,12 +1798,12 @@ ESCAPE_TYPE_CONTRACT + '\n' +
         return;
       }
       if (level === 0 && (escapeRoomState.hintsRemaining || 0) <= 0) {
-        addToast(t('escape_room.no_hints_remaining') || 'No hints remaining!', 'warning');
+        addToast(tr(t, 'escape_room.no_hints_remaining', 'No hints remaining!'), 'warning');
         return;
       }
       var hintText2 = ladder[level];
       if (!hintText2) {
-        addToast(t('escape_room.no_hint_available') || 'No hint available for this puzzle', 'info');
+        addToast(tr(t, 'escape_room.no_hint_available', 'No hint available for this puzzle'), 'info');
         return;
       }
       // One support budget per puzzle; later scaffold steps never change its
@@ -2166,12 +2174,12 @@ ESCAPE_TYPE_CONTRACT + '\n' +
       try {
         var saved = safeGetItem('allo_saved_escape_room');
         if (!saved) {
-          addToast(t('escape_room.no_saved') || 'No saved Puzzle Challenge found', 'info');
+          addToast(tr(t, 'escape_room.no_saved', 'No saved Puzzle Challenge found'), 'info');
           return;
         }
         var saveData = _erSafeJsonParse(saved);
         if (!isPlainObject(saveData)) {
-          addToast(t('escape_room.invalid_save') || 'Invalid saved Puzzle Challenge', 'error');
+          addToast(tr(t, 'escape_room.invalid_save', 'Invalid saved Puzzle Challenge'), 'error');
           return;
         }
         if (_hydrateConfig(saveData.config, saveData.difficulty)) {
@@ -2180,7 +2188,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
         }
       } catch (e) {
         warnLog('Failed to load saved escape room:', e);
-        addToast(t('errors.load_failed') || 'Failed to load saved config', 'error');
+        addToast(tr(t, 'errors.load_failed', 'Failed to load saved config'), 'error');
       }
     };
 

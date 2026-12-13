@@ -36,7 +36,7 @@ afterEach(() => {
 
 // In-memory simulated Matchmaker WebSocket + WebRTC PeerConnection pair so we can verify
 // the full Teacher <-> Student P2P protocol end-to-end and assert ZERO PII crosses signaling!
-function createSimulatedNetwork(transportKind = 'host') {
+function createSimulatedNetwork(transportKind = 'host', districtTurn = false) {
   const signalLog = [];
   const sockets = new Map(); // role/peerId -> ws
   let nextPeerSeq = 1;
@@ -53,7 +53,7 @@ function createSimulatedNetwork(transportKind = 'host') {
       this.peerId = this.role === 'teacher' ? 'teacher' : `p_0000000${nextPeerSeq++}`;
       sockets.set(this.peerId, this);
       queueMicrotask(() => {
-        this.onmessage?.({ data: JSON.stringify({ type: 'welcome', role: this.role, peerId: this.peerId, hostToken: 'hosttok1234567890', expiresAt: Date.now() + 3600_000 }) });
+        this.onmessage?.({ data: JSON.stringify({ type: 'welcome', role: this.role, peerId: this.peerId, districtTurn, hostToken: 'hosttok1234567890', expiresAt: Date.now() + 3600_000 }) });
         if (this.role === 'student') {
           sockets.get('teacher')?.onmessage?.({ data: JSON.stringify({ type: 'peer-joined', peerId: this.peerId }) });
         }
@@ -91,6 +91,7 @@ function createSimulatedNetwork(transportKind = 'host') {
       this._remoteDc = null;
       peerPairs.push(this);
     }
+    setConfiguration(cfg) { this.cfg = cfg; }
     createDataChannel(label) {
       const [teacherDc, studentDc] = makeChannelPair();
       this._dc = teacherDc;
@@ -126,7 +127,7 @@ function createSimulatedNetwork(transportKind = 'host') {
     close() { this.iceConnectionState = 'closed'; }
   }
 
-  return { FakeWebSocket, FakeRTCPeerConnection, signalLog, sockets };
+  return { FakeWebSocket, FakeRTCPeerConnection, signalLog, sockets, peerPairs };
 }
 
 describe('Live Class Share — URL privacy, STUN default, and district TURN', () => {
@@ -165,6 +166,45 @@ describe('Live Class Share — URL privacy, STUN default, and district TURN', ()
     });
     expect(withFirstNames).toContain('fn=1');
     expect(LS.parseLiveShareParams(new URL(withFirstNames))?.allowFirstNames).toBe(true);
+  });
+
+  it.each([
+    ['wss://relay.district.example/ws', true, 2],
+    ['wss://relay.district.example/ws', false, 0],
+    ['wss://signal.alloflow.dev/ws', true, 0]
+  ])('negotiates optional TURN on both peers for %s (advertised %s)', async (matchmakerUrl, advertised, calls) => {
+    const net = createSimulatedNetwork('host', advertised);
+    const extra = { urls: ['turns:district.example:443?transport=tcp'], username: 'synthetic', credential: 'session-only' };
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ turn: true, ttl: 600, iceServers: [extra] })));
+    const options = {
+      code: 'P7Q2X', secret: 'SecretTokenValue12345678', matchmakerUrl, fetchImpl,
+      WebSocketImpl: net.FakeWebSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection, registerGlobalAdapter: false
+    };
+    const hub = LS.createLiveShareTeacherHub(options);
+    const student = LS.createLiveShareStudentClient({ ...options, codename: 'Bright Lynx' });
+    try {
+      await hub.start();
+      student.connect();
+      await vi.waitFor(() => {
+        expect(net.peerPairs).toHaveLength(2);
+        expect(net.peerPairs.some(p => p.localDescription?.type === 'answer')).toBe(true);
+      }, { timeout: 3000 });
+      expect(fetchImpl).toHaveBeenCalledTimes(calls);
+      for (const [url, init] of fetchImpl.mock.calls) {
+        expect(url).toBe('https://relay.district.example/ice');
+        expect(init).toMatchObject({ method: 'POST', credentials: 'omit', redirect: 'error', cache: 'no-store' });
+        expect(Object.keys(JSON.parse(init.body)).sort()).toEqual(['room', 'secret']);
+        expect(init.body.includes(options.secret)).toBe(false);
+      }
+      for (const peer of net.peerPairs) {
+        expect(peer.cfg.iceServers.length).toBe(calls ? 2 : 1);
+        if (calls) expect(peer.cfg.iceServers[1]).toEqual(extra);
+      }
+      expect(JSON.stringify(net.signalLog)).not.toContain(extra.credential);
+    } finally {
+      hub.endSession();
+      student.disconnect();
+    }
   });
 
   it('defaults to Cloudflare STUN only (no AlloFlow TURN) and merges optional district TURN', () => {

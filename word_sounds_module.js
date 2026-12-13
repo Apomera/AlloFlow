@@ -5543,6 +5543,8 @@ const WS_CORE = createWordSoundsCore();
         ctx.closePath();
         ctx.fill();
       });
+      // Always number every stroke dot (including dot 1 on single-stroke letters)
+      // so start cues never rely on color alone (WCAG 1.4.1; parity with Packets letter_tracing.js).
       for (let n = guides.dots.length - 1; n >= 0; n--) {
         const p = guides.dots[n].p;
         ctx.beginPath();
@@ -5552,15 +5554,377 @@ const WS_CORE = createWordSoundsCore();
         ctx.lineWidth = 2;
         ctx.strokeStyle = "#ffffff";
         ctx.stroke();
-        if (guides.many) {
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "bold 14px system-ui, sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(String(n + 1), p[0], p[1] + 1);
-        }
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 14px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(n + 1), p[0], p[1] + 1);
       }
       return guides;
+    };
+    const buildLetterTraceParts = (rawLetter, rawCases, size = 320) => {
+      const letter = String(rawLetter || "").trim();
+      const first = Array.from(letter)[0] || "";
+      if (!first) return [];
+      const mode = normalizeLetterTraceCases(rawCases);
+      const up = first.toUpperCase();
+      const low = first.toLowerCase();
+      const cased = up !== low && Array.from(up).length === 1 && Array.from(low).length === 1;
+      const makePart = (ch, kind) => {
+        const spec = Object.prototype.hasOwnProperty.call(LETTER_TRACE_STROKES, ch) ? LETTER_TRACE_STROKES[ch] : null;
+        const shape = spec ? layoutLetterTraceShape(ch, size) : null;
+        const guides = shape ? solveLetterTraceGuides(shape, size) : null;
+        return {
+          letter: ch,
+          kind,
+          strokes: spec,
+          strokeCount: shape ? shape.strokes.length : 0,
+          shape,
+          guides,
+        };
+      };
+      if (!cased) return [makePart(first, "")];
+      if (mode === "capital") return [makePart(up, "capital")];
+      if (mode === "lowercase") return [makePart(low, "lowercase")];
+      return [makePart(up, "capital"), makePart(low, "lowercase")];
+    };
+    const describeLetterTraceStrokes = (letter, size = 320) => {
+      const shape = layoutLetterTraceShape(letter, size);
+      if (!shape) return null;
+      const guides = solveLetterTraceGuides(shape, size);
+      const steps = shape.strokes.map((st, idx) => {
+        const start = st.pts[0];
+        const end = st.pts[st.pts.length - 1];
+        const dotGuide = guides && guides.dots[idx] ? guides.dots[idx] : null;
+        let direction = "dot";
+        if (!st.dot && st.pts.length >= 2) {
+          const dx = end[0] - start[0];
+          const dy = end[1] - start[1];
+          const chord = Math.hypot(dx, dy);
+          let pathLen = 0;
+          for (let i = 1; i < st.pts.length; i++) {
+            pathLen += Math.hypot(st.pts[i][0] - st.pts[i - 1][0], st.pts[i][1] - st.pts[i - 1][1]);
+          }
+          if (pathLen > 40 && chord < pathLen * 0.45) direction = "curve";
+          else if (Math.abs(dy) >= Math.abs(dx) * 1.25) direction = dy >= 0 ? "down" : "up";
+          else if (Math.abs(dx) >= Math.abs(dy) * 1.25) direction = dx >= 0 ? "right" : "left";
+          else direction = "diagonal";
+        }
+        return {
+          number: idx + 1,
+          isDot: !!st.dot,
+          start,
+          end,
+          dotPosition: dotGuide ? dotGuide.p : start,
+          arrow: dotGuide ? dotGuide.a : null,
+          direction,
+        };
+      });
+      return { letter: shape.letter, strokeCount: steps.length, strokes: steps };
+    };
+
+    // ── PACKETS T6 VOCAB & WORD DISTRACTOR HYGIENE GUARD ──
+    // Ported from dev-tools/build_packets_vocab_bank.cjs & word_sounds_core.js
+    // so main-app Word Sounds blocks duplicate, homophone, morphological-duplicate,
+    // too-similar, circular-definition, article-clued, and offensive/unsafe distractors.
+    const WS_DISTRACTOR_HARD_RE = /\b(sex|sexy|sexual|sexually|intercourse|naked|nude|nudity|genital\w*|penis|vagina|vulva|testicle\w*|scrotum|anus|prostitut\w*|porn\w*|rape\w*|raping|rapist|masturbat\w*|orgasm\w*|erotic\w*|condom\w*|cocaine|heroin|marijuana|cannabis|meth|narcotic\w*|drunk\w*|stoned|fuck\w*|shit\w*|bitch\w*|bastard\w*|whore\w*|slut\w*|cunt\w*|dick|cock|pussy|nigg\w*|negro\w*|fag\w*|retard(?:s|ed)?|dyke\w*|suicide\w*|torture\w*|lynch\w*|brothel\w*|lust(?:s|ful|y|ed|ing)?|seduc\w*|semen|sperm|ejaculat\w*|crotch|buttock\w*|bosom|nipple\w*|bra|underwear|pimp\w*|kinky|horny|arse|ass|asses|asshole\w*|piss\w*|wank\w*|bollock\w*|damn\w*|hell|crap\w*|mom's|your mom|spank\w*|master ?bait\w*|fart(?:s|ed|ing|y)?|butt|butts|bum|bums|pee|effeminate|blow ?jobs?|hand ?jobs?|boners?|dildo\w*|hookers?|tits|titties|boob\w*|jizz|cum|twat\w*|foreskin|clitor\w*|labia|pubic|pubes|anal|wet dream|make out|making out|69|hymen\w*)\b/i;
+    const WS_DISTRACTOR_SOFT_RE = /\b(gay|gays|lesbian\w*|homosexual\w*|heterosexual\w*|bisexual\w*|transgender\w*|girlfriend\w*|boyfriend\w*|dating|virgin\w*|obscen\w*|profan\w*|swear\w*|curse\w*|pregnan\w*|nazi\w*|corpse\w*|embalm\w*|burial|funeral\w*|coffin\w*|grave|graves|ovum|ova|ovary|ovaries|ovulat\w*|reproduct\w*|menstru\w*|uterus|womb|puberty|hormone\w*|kill\w*|murder\w*|die|dies|died|dying|death|deaths|dead|blood\w*|bleed\w*|gun\w*|weapon\w*|bomb\w*|war|wars|warfare|shoot\w*|stab\w*|alcohol\w*|beer|wine|liquor|cigarette\w*|tobacco|smok\w*|drug\w*|poison\w*|god|gods|religio\w*|church\w*|pray\w*|devil|satan|demon\w*|fat|stupid|idiot\w*|ugly|slave\w*|enemy|violent\w*|violence|hurt\w*|injur\w*|attack\w*|fight\w*|crime\w*|criminal\w*|prison\w*|jail\w*|steal\w*|stole\w*|thief|thieves|gamble\w*|gambling|disease\w*|vomit\w*|toilet\w*|urine|feces|faeces|poo|breast\w*|marriage|married|marry|wife|husband|lover\w*|kiss\w*|race|racial|racist\w*|births?|give birth|gives birth|gave birth|giving birth|have babies|has babies|having babies|produce (?:eggs|children|offspring|babies)|offspring|fertil\w*|fetal|fetus\w*|foetus\w*|embryo\w*|mate|mates|mating|mated|castrat\w*|female's body|male cell|egg cell|underpants|knickers|panties|minimal attire|photographer's model|excret\w*|perspir\w*|papilloma\w*|internal organs|contents of the stomach|slang|informal(?! terms? for an? (?:father|mother|grandfather|grandmother|parent)\b))\b/i;
+    const WS_DISTRACTOR_NOT_OFFERED = new Set(["fat", "gob", "knob", "nun", "psalm", "pub", "shot", "sod", "zen", "bang", "bar", "kick", "knife", "mark", "pot", "rob", "slap", "whip"]);
+    const WS_IRREGULAR_LEMMAS = Object.assign(Object.create(null), {
+      ran: "run", went: "go", gone: "go", ate: "eat", eaten: "eat", saw: "see", seen: "see",
+      made: "make", took: "take", taken: "take", children: "child", feet: "foot", teeth: "tooth",
+      mice: "mouse", geese: "goose", men: "man", women: "woman", better: "good", best: "good",
+      worse: "bad", worst: "bad", flew: "fly", flown: "fly", grew: "grow", grown: "grow",
+      swam: "swim", swum: "swim", sang: "sing", sung: "sing", wrote: "write", written: "write",
+      rode: "ride", ridden: "ride", gave: "give", given: "give", came: "come", began: "begin",
+      begun: "begin", drank: "drink", drunk: "drink", broke: "break", broken: "break",
+      spoke: "speak", spoken: "speak", drew: "draw", drawn: "draw", knew: "know", known: "know",
+      threw: "throw", thrown: "throw", slept: "sleep", kept: "keep", felt: "feel", found: "find",
+      built: "build", bought: "buy", caught: "catch", taught: "teach", thought: "think",
+      brought: "bring", told: "tell", sold: "sell", held: "hold", stood: "stand", sat: "sit",
+      won: "win", dug: "dig", hung: "hang", fell: "fall", fallen: "fall", drove: "drive",
+      driven: "drive", chose: "choose", chosen: "choose", froze: "freeze", frozen: "freeze",
+      woke: "wake", woken: "wake", wore: "wear", worn: "wear", tore: "tear", torn: "tear",
+      hid: "hide", hidden: "hide", bit: "bite", bitten: "bite", shook: "shake", shaken: "shake",
+      leaves: "leaf", wolves: "wolf", knives: "knife", lives: "life", shelves: "shelf",
+      loaves: "loaf", calves: "calf", halves: "half", people: "person", oxen: "ox",
+    });
+    const WS_DEF_STOPWORDS = new Set([
+      "a", "an", "the", "of", "to", "in", "on", "at", "for", "by", "with", "from", "as", "or", "and",
+      "but", "is", "are", "was", "were", "be", "been", "being", "that", "which", "who", "whom", "this",
+      "these", "those", "it", "its", "something", "someone", "somebody", "thing", "things", "person",
+      "people", "very", "used", "into", "onto", "about", "like", "such", "one", "can", "when", "where",
+    ]);
+    const normalizeDistractorToken = (raw) =>
+      String(raw == null ? "" : raw)
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase()
+        .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+    const normalizeDistractorText = (raw) =>
+      String(raw == null ? "" : raw)
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9'\s]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const checkDistractorSafety = (raw) => {
+      const text = String(raw == null ? "" : raw).trim();
+      if (!text) return "";
+      if (WS_DISTRACTOR_HARD_RE.test(text)) return "hard";
+      if (WS_DISTRACTOR_SOFT_RE.test(text)) return "soft";
+      const token = normalizeDistractorToken(text);
+      if (token && !/\s/.test(text) && WS_DISTRACTOR_NOT_OFFERED.has(token)) return "not_offered";
+      return "";
+    };
+    const isUnsafeDistractor = (raw) => checkDistractorSafety(raw) !== "";
+    const formsOfWord = (raw) => {
+      const w = normalizeDistractorToken(raw);
+      const out = new Set();
+      if (!w) return out;
+      const base = WS_IRREGULAR_LEMMAS[w] || w;
+      out.add(w);
+      out.add(base);
+      const seeds = w === base ? [w] : [w, base];
+      for (const s0 of seeds) {
+        for (const s of ["s", "es", "ed", "d", "ing", "er", "est", "ly", "ness", "ful", "less"]) out.add(s0 + s);
+        if (/e$/.test(s0) && s0.length >= 3) {
+          for (const s of ["ing", "er", "est", "ed", "able", "ation"]) out.add(s0.slice(0, -1) + s);
+        }
+        if (/y$/.test(s0) && s0.length >= 3) {
+          for (const s of ["ies", "ied", "ier", "iest", "ily", "iness"]) out.add(s0.slice(0, -1) + s);
+        }
+        if (/[^aeiou][aeiou][bdgklmnprt]$/.test(s0) && s0.length >= 3) {
+          const dbl = s0 + s0.slice(-1);
+          for (const s of ["ed", "ing", "er", "est"]) out.add(dbl + s);
+        }
+      }
+      return out;
+    };
+    const ruleBasesOfWord = (raw) => {
+      const w = normalizeDistractorToken(raw);
+      const out = [];
+      const add = (x) => { if (x && x.length >= 2 && !out.includes(x)) out.push(x); };
+      if (!w) return out;
+      add(w);
+      if (WS_IRREGULAR_LEMMAS[w]) add(WS_IRREGULAR_LEMMAS[w]);
+      if (/ies$/.test(w)) add(w.slice(0, -3) + "y");
+      if (/(s|x|z|ch|sh|o)es$/.test(w)) add(w.slice(0, -2));
+      if (/[^s]s$/.test(w) && w.length >= 3) add(w.slice(0, -1));
+      if (/ied$/.test(w)) add(w.slice(0, -3) + "y");
+      if (/ed$/.test(w) && w.length >= 4) {
+        add(w.slice(0, -2));
+        add(w.slice(0, -1));
+        if (/([bdgklmnprt])\1ed$/.test(w)) add(w.slice(0, -3));
+      }
+      if (/ing$/.test(w) && w.length >= 5) {
+        add(w.slice(0, -3));
+        add(w.slice(0, -3) + "e");
+        if (/([bdgklmnprt])\1ing$/.test(w)) add(w.slice(0, -4));
+      }
+      if (/ier$/.test(w) && w.length >= 5) add(w.slice(0, -3) + "y");
+      if (/iest$/.test(w) && w.length >= 6) add(w.slice(0, -4) + "y");
+      if (/([bdgklmnprt])\1er$/.test(w) && w.length >= 5) add(w.slice(0, -3));
+      if (/([bdgklmnprt])\1est$/.test(w) && w.length >= 6) add(w.slice(0, -4));
+      if (/est$/.test(w) && w.length >= 5) { add(w.slice(0, -3)); add(w.slice(0, -2)); }
+      if (/ily$/.test(w) && w.length >= 5) add(w.slice(0, -3) + "y");
+      if (/ly$/.test(w) && w.length >= 5) add(w.slice(0, -2));
+      if (/iness$/.test(w) && w.length >= 7) add(w.slice(0, -5) + "y");
+      if (/ness$/.test(w) && w.length >= 6) add(w.slice(0, -4));
+      if (/ful$/.test(w) && w.length >= 6) add(w.slice(0, -3));
+      if (/less$/.test(w) && w.length >= 7) add(w.slice(0, -4));
+      return out;
+    };
+    const commonPrefixLen = (a, b) => {
+      let i = 0;
+      while (i < a.length && i < b.length && a[i] === b[i]) i++;
+      return i;
+    };
+    const areMorphologicallyRelated = (rawA, rawB) => {
+      const a = normalizeDistractorToken(rawA);
+      const b = normalizeDistractorToken(rawB);
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const baseA = WS_IRREGULAR_LEMMAS[a] || a;
+      const baseB = WS_IRREGULAR_LEMMAS[b] || b;
+      if (baseA === baseB) return true;
+      if (formsOfWord(a).has(b) || formsOfWord(b).has(a)) return true;
+      const stemsA = ruleBasesOfWord(a);
+      const stemsB = new Set(ruleBasesOfWord(b));
+      for (const st of stemsA) {
+        if (st.length >= 3 && stemsB.has(st)) return true;
+      }
+      return false;
+    };
+    const editDistanceAtMost1 = (a, b) => {
+      if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0, j = 0, edits = 0;
+      while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        if (++edits > 1) return false;
+        if (a.length > b.length) i++;
+        else if (a.length < b.length) j++;
+        else { i++; j++; }
+      }
+      return edits + (a.length - i) + (b.length - j) <= 1;
+    };
+    const isTooSimilarWord = (rawA, rawB) => {
+      const a = normalizeDistractorToken(rawA);
+      const b = normalizeDistractorToken(rawB);
+      if (!a || !b) return false;
+      if (a === b || areMorphologicallyRelated(a, b)) return true;
+      const shortLen = Math.min(a.length, b.length);
+      if (shortLen >= 4 && (a.startsWith(b) || b.startsWith(a))) return true;
+      const cp = commonPrefixLen(a, b);
+      if (cp >= 6) return true;
+      if (cp >= 5 && shortLen <= 7) return true;
+      if (shortLen >= 5 && editDistanceAtMost1(a, b)) return true;
+      return false;
+    };
+    const containsWordForm = (text, targetWord) => {
+      const target = normalizeDistractorToken(targetWord);
+      if (!target) return false;
+      const forms = formsOfWord(target);
+      const tokens = (String(text || "").toLowerCase().match(/[a-z]+/g) || []);
+      return tokens.some((tok) => forms.has(tok) || (tok.length >= 4 && target.length >= 4 && isTooSimilarWord(tok, target)));
+    };
+    const definitionContentStems = (text) => {
+      const out = new Set();
+      const tokens = (normalizeDistractorText(text).match(/[a-z]+/g) || []);
+      for (const tok of tokens) {
+        if (tok.length < 3 || WS_DEF_STOPWORDS.has(tok)) continue;
+        const bases = ruleBasesOfWord(tok);
+        out.add(bases[bases.length - 1] || tok);
+      }
+      return out;
+    };
+    const definitionJaccard = (textA, textB) => {
+      const A = definitionContentStems(textA);
+      const B = definitionContentStems(textB);
+      if (!A.size || !B.size) return 0;
+      let shared = 0;
+      for (const s of A) if (B.has(s)) shared++;
+      return shared / (A.size + B.size - shared);
+    };
+    const hasArticleMismatch = (blankBefore, candidateWord) => {
+      const before = String(blankBefore || "").trim();
+      const w = normalizeDistractorToken(candidateWord);
+      if (!before || !w) return false;
+      const silentHOrVowel = /^(?:[aeiou]|h(?:our|onest|onor|eir))/i;
+      const consonantSoundU = /^(?:uni[a-z]|use|user|useful|usual|euro|one|once)/i;
+      const needsAn = silentHOrVowel.test(w) && !consonantSoundU.test(w);
+      if (/\ban$/i.test(before) && !needsAn) return true;
+      if (/\ba$/i.test(before) && needsAn) return true;
+      return false;
+    };
+    const isLengthOutlier = (candidateText, targetText) => {
+      const cWords = (String(candidateText || "").match(/[A-Za-z']+/g) || []).length;
+      const tWords = (String(targetText || "").match(/[A-Za-z']+/g) || []).length;
+      if (tWords < 4 || cWords === 0) return false;
+      return cWords > tWords * 2.5 || cWords < tWords * 0.35;
+    };
+    const evaluateWordDistractor = (candidate, target, opts = {}) => {
+      const raw = typeof candidate === "string" ? candidate.trim() : "";
+      if (!raw) return { ok: false, reason: "empty" };
+      const safetyLevel = checkDistractorSafety(raw);
+      if (safetyLevel) return { ok: false, reason: "unsafe_" + safetyLevel };
+      const normCand = normalizeDistractorToken(raw);
+      const normTarget = normalizeDistractorToken(target);
+      if (!normCand) return { ok: false, reason: "empty" };
+      if (normTarget && normCand === normTarget) return { ok: false, reason: "duplicate_target" };
+      const checkHomophones = opts.checkHomophones !== false;
+      if (checkHomophones && normTarget && isHomophone(normTarget, normCand)) return { ok: false, reason: "homophone" };
+      if (normTarget && areMorphologicallyRelated(normTarget, normCand)) return { ok: false, reason: "morphological_duplicate" };
+      if (opts.mode === "vocab" || opts.disallowTooSimilar) {
+        if (normTarget && isTooSimilarWord(normTarget, normCand)) return { ok: false, reason: "too_similar" };
+      }
+      if (opts.blankBefore && hasArticleMismatch(opts.blankBefore, normCand)) return { ok: false, reason: "article_mismatch" };
+      const existing = Array.isArray(opts.selected) ? opts.selected : [];
+      for (const prev of existing) {
+        const normPrev = normalizeDistractorToken(prev);
+        if (!normPrev) continue;
+        if (normPrev === normCand) return { ok: false, reason: "duplicate" };
+        if (checkHomophones && isHomophone(normPrev, normCand)) return { ok: false, reason: "homophone_pair" };
+        if (areMorphologicallyRelated(normPrev, normCand)) return { ok: false, reason: "morphological_duplicate_pair" };
+        if ((opts.mode === "vocab" || opts.disallowTooSimilar) && isTooSimilarWord(normPrev, normCand)) {
+          return { ok: false, reason: "too_similar_pair" };
+        }
+      }
+      return { ok: true, reason: "" };
+    };
+    const filterWordDistractors = (candidates, target, opts = {}) => {
+      const limit = Number.isInteger(opts.count) && opts.count > 0 ? opts.count : Infinity;
+      const preserveCase = opts.preserveCase === true;
+      const out = [];
+      const tryList = (list) => {
+        for (const item of Array.isArray(list) ? list : []) {
+          if (out.length >= limit) break;
+          const raw = typeof item === "string" ? item.trim() : "";
+          if (!raw) continue;
+          const res = evaluateWordDistractor(raw, target, Object.assign({}, opts, { selected: out }));
+          if (res.ok) out.push(preserveCase ? raw : raw.toLowerCase());
+        }
+      };
+      tryList(candidates);
+      if (out.length < limit && Array.isArray(opts.fallbacks)) tryList(opts.fallbacks);
+      return out;
+    };
+    const evaluateVocabDistractor = (candidateDef, { targetWord = "", targetDefinition = "", selected = [], blankBefore = "", maxOverlap = 0.55, checkLengthBalance = false } = {}) => {
+      const raw = typeof candidateDef === "string" ? candidateDef.trim() : "";
+      if (!raw) return { ok: false, reason: "empty" };
+      const safetyLevel = checkDistractorSafety(raw);
+      if (safetyLevel) return { ok: false, reason: "unsafe_" + safetyLevel };
+      const normCand = normalizeDistractorText(raw);
+      if (!normCand) return { ok: false, reason: "empty" };
+      const normTargetDef = normalizeDistractorText(targetDefinition);
+      if (normTargetDef && normCand === normTargetDef) return { ok: false, reason: "duplicate_target" };
+      if (targetWord && containsWordForm(raw, targetWord)) return { ok: false, reason: "contains_target_word" };
+      if (normTargetDef && definitionJaccard(raw, targetDefinition) >= maxOverlap) return { ok: false, reason: "too_similar" };
+      if (checkLengthBalance && targetDefinition && isLengthOutlier(raw, targetDefinition)) return { ok: false, reason: "length_outlier" };
+      if (blankBefore && hasArticleMismatch(blankBefore, raw)) return { ok: false, reason: "article_mismatch" };
+      for (const prev of Array.isArray(selected) ? selected : []) {
+        const normPrev = normalizeDistractorText(prev);
+        if (!normPrev) continue;
+        if (normPrev === normCand) return { ok: false, reason: "duplicate" };
+        if (definitionJaccard(raw, prev) >= Math.min(0.65, maxOverlap + 0.05)) return { ok: false, reason: "too_similar_pair" };
+      }
+      return { ok: true, reason: "" };
+    };
+    const filterVocabDistractors = (candidates, opts = {}) => {
+      const limit = Number.isInteger(opts.count) && opts.count > 0 ? opts.count : Infinity;
+      const out = [];
+      for (const item of Array.isArray(candidates) ? candidates : []) {
+        if (out.length >= limit) break;
+        const raw = typeof item === "string" ? item.trim() : "";
+        if (!raw) continue;
+        const res = evaluateVocabDistractor(raw, Object.assign({}, opts, { selected: out }));
+        if (res.ok) out.push(raw);
+      }
+      return out;
+    };
+    const WS_DISTRACTOR_GUARD = {
+      HARD_SAFETY_RE: WS_DISTRACTOR_HARD_RE,
+      SOFT_SAFETY_RE: WS_DISTRACTOR_SOFT_RE,
+      NOT_OFFERED: WS_DISTRACTOR_NOT_OFFERED,
+      normalizeToken: normalizeDistractorToken,
+      normalizeText: normalizeDistractorText,
+      checkSafety: checkDistractorSafety,
+      isUnsafe: isUnsafeDistractor,
+      formsOf: formsOfWord,
+      ruleBases: ruleBasesOfWord,
+      areMorphologicallyRelated,
+      isTooSimilarWord,
+      containsWordForm,
+      definitionJaccard,
+      hasArticleMismatch,
+      isLengthOutlier,
+      evaluateWordDistractor,
+      filterWordDistractors,
+      evaluateVocabDistractor,
+      filterVocabDistractors,
     };
     if (typeof window !== "undefined") {
       window.AlloModules = window.AlloModules || {};
@@ -5571,6 +5935,9 @@ const WS_CORE = createWordSoundsCore();
         solveGuides: solveLetterTraceGuides,
         drawSchoolGuide: drawLetterTraceSchoolGuide,
         normalizeCases: normalizeLetterTraceCases,
+        buildParts: buildLetterTraceParts,
+        describeStrokes: describeLetterTraceStrokes,
+        distractors: WS_DISTRACTOR_GUARD,
       };
     }
 
@@ -6053,6 +6420,7 @@ const WS_CORE = createWordSoundsCore();
       for (const value of [...(preferred || []), ...shuffle([...(pool || [])])]) {
         const option = typeof value === "string" ? value.trim().toLowerCase() : "";
         if (!option || seen.has(option) || sameSound(answer, option)) continue;
+        if (isUnsafeDistractor(option) || areMorphologicallyRelated(answer, option) || distractors.some((prev) => areMorphologicallyRelated(prev, option))) continue;
         seen.add(option);
         distractors.push(option);
         if (distractors.length === 3) break;
@@ -17518,9 +17886,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                   const hashB = (seed * 31 + b.charCodeAt(0)) % 97;
                   return hashA - hashB;
                 });
-                rhymeDistractors = shuffled
-                  .filter((w) => w !== wordLower)
-                  .slice(0, 5);
+                rhymeDistractors = filterWordDistractors(shuffled, wordLower, { mode: "phonics", count: 5 });
                 break;
               }
             }
@@ -17543,10 +17909,13 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                 "t",
                 "w",
               ];
-              rhymeDistractors = consonants
-                .map((c) => c + rhymeEndingShort)
-                .filter((w) => w !== wordLower && w.length >= 2)
-                .slice(0, 3);
+              rhymeDistractors = filterWordDistractors(
+                consonants
+                  .map((c) => c + rhymeEndingShort)
+                  .filter((w) => w !== wordLower && w.length >= 2),
+                wordLower,
+                { mode: "phonics", count: 3 },
+              );
             }
             const blendingDistractors = [];
             const commonWords = [
@@ -17635,7 +18004,8 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                 w !== wordLower &&
                 !isHp &&
                 Math.abs(w.length - wordLower.length) <= 1 &&
-                blendingDistractors.length < 5
+                blendingDistractors.length < 5 &&
+                evaluateWordDistractor(w, wordLower, { mode: "phonics", selected: blendingDistractors }).ok
               ) {
                 blendingDistractors.push(w);
               }
@@ -17771,21 +18141,17 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
               right: ["write"],
               write: ["right"],
             };
-            let uniqueDistractors = [
-              ...new Set(
-                rawDistractors
-                  .map((d) => (d || "").toString().trim().toLowerCase())
-                  .filter(
-                    (d) =>
-                      d &&
-                      d !== targetToCheck &&
-                      !isHomophone(targetToCheck, d) &&
-                      !(
-                        hpMap[targetToCheck] && hpMap[targetToCheck].includes(d)
-                      ),
+            let uniqueDistractors = filterWordDistractors(
+              rawDistractors.filter(
+                (d) =>
+                  !(
+                    hpMap[targetToCheck] &&
+                    hpMap[targetToCheck].includes(String(d || "").trim().toLowerCase())
                   ),
               ),
-            ];
+              targetToCheck,
+              { mode: "phonics" },
+            );
             if (uniqueDistractors.length < 5 && wsAiUsable("text", callGemini)) {
               debugLog("⚠️ Insufficient unique distractors. Repairing...");
               try {
@@ -17797,26 +18163,28 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                   const fixed = JSON.parse(repairMatch[0]);
                   if (Array.isArray(fixed)) {
                     const merged = [...uniqueDistractors, ...fixed.filter((d) => typeof d === "string")];
-                    uniqueDistractors = [
-                      ...new Set(
-                        merged
-                          .map((d) => d.trim().toLowerCase())
-                          .filter((d) => d && d !== targetToCheck),
+                    uniqueDistractors = filterWordDistractors(
+                      merged.filter(
+                        (d) =>
+                          !(
+                            hpMap[targetToCheck] &&
+                            hpMap[targetToCheck].includes(String(d || "").trim().toLowerCase())
+                          ),
                       ),
-                    ];
+                      targetToCheck,
+                      { mode: "phonics" },
+                    );
                   }
                 }
               } catch (repairErr) {
                 warnLog("Blending repair failed", repairErr);
               }
             }
-            const finalDistractors = uniqueDistractors.slice(0, 5);
-            while (finalDistractors.length < 5) {
-              const fallbacks = ["cat", "dog", "run", "pig", "sun", "mat", "hat"];
-              const needed = fallbacks.find(f => !finalDistractors.includes(f) && f !== targetToCheck);
-              if (needed) finalDistractors.push(needed);
-              else break;
-            }
+            const finalDistractors = filterWordDistractors(uniqueDistractors, targetToCheck, {
+              mode: "phonics",
+              count: 5,
+              fallbacks: ["cat", "dog", "run", "pig", "sun", "mat", "hat"],
+            });
             const finalOptions = [targetToCheck, ...finalDistractors];
             const uniqueFinalOptions = [...new Set(finalOptions)];
             // Staleness guard: the Gemini repair can straddle a word advance;
@@ -17882,20 +18250,14 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           ...fisherYatesShuffle(sameBand.filter((w) => !isNeighbor(w))),
           ...fisherYatesShuffle(all.filter((w) => categorizeWordDifficulty(w) !== band)),
         ];
-        const picked = [];
-        for (const w of ordered) { if (picked.length >= 3) break; if (picked.indexOf(w) === -1) picked.push(w); }
-        if (picked.length < 3) {
-          // DECODING_BACKFILL is English words — never inject them into a
-          // non-English board; pad from the session's own words instead.
-          const backfill = wsLangCaps.isEnglish
-            ? DECODING_BACKFILL
-            : (preloadedWords || []).map((p) => String(p.targetWord || p.word || p.term || "").toLowerCase());
-          for (const w of fisherYatesShuffle(backfill)) {
-            if (picked.length >= 3) break;
-            if (w && w !== tgt && picked.indexOf(w) === -1 && !isHomophone(tgt, w)) picked.push(w);
-          }
-        }
-        return picked.slice(0, 3);
+        const backfill = wsLangCaps.isEnglish
+          ? DECODING_BACKFILL
+          : (preloadedWords || []).map((p) => String(p.targetWord || p.word || p.term || "").toLowerCase());
+        return filterWordDistractors(ordered, tgt, {
+          mode: "phonics",
+          count: 3,
+          fallbacks: fisherYatesShuffle(backfill),
+        });
       };
       // Read & Match (decoding): printed word (NOT spoken) -> tap/drag its picture.
       // Prefers the teacher-reviewed pack board + pack images; Imagen only
@@ -18531,15 +18893,15 @@ EXAMPLES:
                   const filterDistractors = (rawList) => {
                     if (!rawList || !Array.isArray(rawList)) return [];
                     const targetToCheck = targetWord.toLowerCase().trim();
-                    let unique = [...new Set(
-                      rawList.map(d => (d || "").toString().trim().toLowerCase())
-                        .filter(d => d && d !== targetToCheck && !isHomophone(targetToCheck, d) && !(hpMap[targetToCheck] && hpMap[targetToCheck].includes(d)))
-                    )];
-                    if (unique.length < 5) {
-                      const fallbacks = ["cat", "dog", "run", "sun", "big", "pig", "bug", "hop", "mad", "sip"];
-                      unique = [...new Set([...unique, ...fallbacks])].filter(d => d !== targetToCheck);
-                    }
-                    return unique.slice(0, 5);
+                    const cleaned = rawList.filter((d) => {
+                      const norm = (d || "").toString().trim().toLowerCase();
+                      return norm && !(hpMap[targetToCheck] && hpMap[targetToCheck].includes(norm));
+                    });
+                    return filterWordDistractors(cleaned, targetToCheck, {
+                      mode: "phonics",
+                      count: 5,
+                      fallbacks: ["cat", "dog", "run", "sun", "big", "pig", "bug", "hop", "mad", "sip"],
+                    });
                   };
 
                   const safeBlendingDistractors = filterDistractors(phonemeData?.blendingDistractors);
@@ -21072,7 +21434,10 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
             lastWordForSyllable.current = null;
             lastWordForBlending.current = null;
             setUsedScrambleIndices([]);
-            setTracingPhase("upper");
+            const nextTracingCases = normalizeLetterTraceCases(
+              tracingCasesOverride || runtimeSessionConfig?.tracingCases || preloadedWord?.activityItems?.letter_tracing?.cases,
+            );
+            setTracingPhase(nextTracingCases === "lowercase" ? "lower" : "upper");
             soundSortPreloadRef.current = null;
             wordFamilyRimeRef.current = null;
             if (matchingIdx >= 0) {
@@ -21093,18 +21458,12 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 setBlendingOptions(trimSoundChoices("blending", preparedBlendOptions, targetWord, activityId));
                 lastWordForBlending.current = targetWord;
               } else if (activityId === "blending" && preloadedWord.blendingDistractors) {
-                let distractors = preloadedWord.blendingDistractors.slice(
-                  0,
-                  5,
-                );
-                if (distractors.length < 5) {
-                  const pool = ["dog","cat","sun","bed","map","pig","run","hop","net","cup","hat","log","mop","pen","rug","van","zip","fox","jet","web"];
-                  const used = new Set([targetWord.toLowerCase(), ...distractors.map(d => d.toLowerCase())]);
-                  for (const w of [...pool].sort(() => Math.random() - 0.5)) {
-                    if (distractors.length >= 5) break;
-                    if (!used.has(w)) { distractors.push(w); used.add(w); }
-                  }
-                }
+                const pool = ["dog","cat","sun","bed","map","pig","run","hop","net","cup","hat","log","mop","pen","rug","van","zip","fox","jet","web"];
+                const distractors = filterWordDistractors(preloadedWord.blendingDistractors, targetWord, {
+                  mode: "phonics",
+                  count: 5,
+                  fallbacks: [...pool].sort(() => Math.random() - 0.5),
+                });
                 setBlendingOptions(
                   trimSoundChoices("blending", fisherYatesShuffle([targetWord, ...distractors]), targetWord, activityId),
                 );
@@ -26146,6 +26505,14 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                       const nextMode = normalizeLetterTraceCases(e.target.value);
                       setTracingCasesOverride(nextMode);
                       setTracingPhase(nextMode === "lowercase" ? "lower" : "upper");
+                      if (typeof wsAnnounce === "function") {
+                        const modeLabel = nextMode === "capital"
+                          ? (ts("word_sounds.tracing_cases_capital") || "Capital only")
+                          : nextMode === "lowercase"
+                            ? (ts("word_sounds.tracing_cases_lowercase") || "Lowercase only")
+                            : (ts("word_sounds.tracing_cases_both") || "Capital and lowercase");
+                        wsAnnounce(modeLabel);
+                      }
                     },
                     className: "min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-600",
                   },

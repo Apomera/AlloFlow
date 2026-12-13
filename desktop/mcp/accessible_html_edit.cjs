@@ -50,8 +50,8 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
   if (mode === 'outline') {
     const p = payload || {};
     const needle = typeof p.textContains === 'string' && p.textContains.trim() ? p.textContains.trim().toLowerCase() : '';
-    const wanted = new Set(Array.isArray(p.kinds) && p.kinds.length ? p.kinds : ['heading', 'image', 'table', 'landmark']);
-    if (needle) { wanted.add('heading'); wanted.add('paragraph'); wanted.add('list-item'); }
+    const wanted = new Set(Array.isArray(p.kinds) && p.kinds.length ? p.kinds : ['heading', 'image', 'table', 'landmark', 'math', 'svg']);
+    if (needle) { wanted.add('heading'); wanted.add('paragraph'); wanted.add('list-item'); wanted.add('math'); wanted.add('svg'); }
     const max = Math.max(1, Math.min(2000, Number(p.maxItems) || 300));
     const LANDMARK = new Set(['MAIN', 'NAV', 'HEADER', 'FOOTER', 'ASIDE', 'FORM']);
     const counts = {};
@@ -76,6 +76,19 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
         const fig = el.closest('figure');
         const cap = fig ? fig.querySelector('figcaption') : null;
         if (cap) item.caption = clip(textOf(cap), 100);
+      } else if (t === 'MATH') {
+        if (!el.parentElement || !el.parentElement.closest('math')) {
+          const mathLabel = el.getAttribute('aria-label') || el.getAttribute('alttext') || null;
+          item = { kind: 'math', label: mathLabel, text: clip(textOf(el), 160) };
+        }
+      } else if (t === 'SVG') {
+        if (!el.parentElement || !el.parentElement.closest('svg')) {
+          const role = String(el.getAttribute('role') || '').trim().toLowerCase();
+          const titleEl = el.querySelector('title');
+          const svgLabel = el.getAttribute('aria-label') || (titleEl ? clip(textOf(titleEl), 160) : null) || null;
+          const decorative = el.getAttribute('aria-hidden') === 'true' || role === 'presentation' || role === 'none';
+          item = { kind: 'svg', alt: svgLabel, label: svgLabel, decorative, text: clip(textOf(el), 120) };
+        }
       } else if (t === 'TABLE') {
         const rows = Array.from(el.rows || []);
         const cellsOf = (r) => Array.from(r.cells || []);
@@ -220,13 +233,24 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
             summary = 'Marked the image ' + (el.getAttribute('src') && !/^data:/i.test(el.getAttribute('src')) ? '"' + clip(el.getAttribute('src').split(/[?#]/)[0].split('/').pop(), 40) + '" ' : '') + 'as decorative (empty alternative text)';
           } else {
             el.setAttribute('alt', op.alt.trim());
+            el.removeAttribute('aria-label');
+            el.removeAttribute('aria-labelledby');
             if (/^(?:presentation|none)$/i.test(String(el.getAttribute('role') || '').trim())) el.removeAttribute('role');
             if (String(el.getAttribute('aria-hidden') || '').trim().toLowerCase() === 'true') el.removeAttribute('aria-hidden');
             summary = 'Set the image alternative text to "' + clip(op.alt, 80) + '"';
           }
-        } else if (el.getAttribute('role') === 'img') {
-          if (dec) throw new Error('"decorative" only works on an <img>; give "alt" for this ' + t.toLowerCase() + ' with role="img"');
+        } else if (t === 'MATH') {
+          if (dec) throw new Error('"decorative" cannot be used on a <math> expression; provide spoken "alt" text instead');
           el.setAttribute('aria-label', op.alt.trim());
+          el.setAttribute('alttext', op.alt.trim());
+          el.removeAttribute('aria-labelledby');
+          if (String(el.getAttribute('aria-hidden') || '').trim().toLowerCase() === 'true') el.removeAttribute('aria-hidden');
+          summary = 'Set the spoken label of the math expression to "' + clip(op.alt, 80) + '"';
+        } else if (t === 'SVG' || el.getAttribute('role') === 'img') {
+          if (dec) throw new Error('"decorative" only works on an <img>; give "alt" for this ' + t.toLowerCase() + (el.getAttribute('role') === 'img' ? ' with role="img"' : ''));
+          if (t === 'SVG' && el.getAttribute('role') !== 'img') el.setAttribute('role', 'img');
+          el.setAttribute('aria-label', op.alt.trim());
+          el.removeAttribute('aria-labelledby');
           if (String(el.getAttribute('aria-hidden') || '').trim().toLowerCase() === 'true') el.removeAttribute('aria-hidden');
           summary = 'Set the label of the ' + t.toLowerCase() + ' image to "' + clip(op.alt, 80) + '"';
         } else throw new Error('that is a ' + kindName(el) + ', not an image');
@@ -244,6 +268,34 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
         const said = [];
         if (typeof fr === 'boolean') {
           Array.from(rows[0].cells).forEach((c) => setCell(c, fr ? 'th' : 'td', fr ? 'col' : null));
+          const firstRowEl = rows[0];
+          const firstParent = firstRowEl.parentElement;
+          const firstParentTag = firstParent ? tag(firstParent) : '';
+          if (fr) {
+            if (firstParentTag !== 'THEAD') {
+              let thead = Array.from(el.children || []).find((c) => tag(c) === 'THEAD');
+              if (!thead) {
+                thead = doc.createElement('thead');
+                let anchor = el.firstElementChild;
+                while (anchor && (tag(anchor) === 'CAPTION' || tag(anchor) === 'COLGROUP')) anchor = anchor.nextElementSibling;
+                if (anchor) el.insertBefore(thead, anchor);
+                else el.appendChild(thead);
+              }
+              thead.insertBefore(firstRowEl, thead.firstChild);
+              if (firstParent && firstParent !== el && !firstParent.children.length) firstParent.remove();
+            }
+          } else if (firstParentTag === 'THEAD') {
+            let tbody = Array.from(el.children || []).find((c) => tag(c) === 'TBODY');
+            if (!tbody) {
+              tbody = doc.createElement('tbody');
+              firstParent.after(tbody);
+            }
+            const beforeNode = tbody.firstChild;
+            for (const headRow of Array.from(firstParent.children)) {
+              tbody.insertBefore(headRow, beforeNode);
+            }
+            if (!firstParent.children.length) firstParent.remove();
+          }
           said.push(fr ? 'the first row as column headers' : 'the first row as ordinary cells');
         }
         if (typeof fc === 'boolean') {
@@ -324,13 +376,21 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
         const list = doc.createElement(op.ordered === true ? 'ol' : 'ul');
         els[0].before(list);
         const marker = /^\s*(?:[•●○▪◦‣⁃·*–—-]|\(?\d{1,3}[.)]|\(?[A-Za-z][.)])\s+/;
+        const numStartRe = /^\s*\(?(\d{1,3})[.)]\s+/;
         let stripped = 0;
-        els.forEach((el) => {
+        els.forEach((el, idx) => {
           if (op.strip_markers === true) {
             const walker = doc.createTreeWalker(el, 4);
             let first = walker.nextNode();
             while (first && !String(first.nodeValue || '').trim()) first = walker.nextNode();
-            if (first && marker.test(first.nodeValue)) { const before = words(first.nodeValue); first.nodeValue = first.nodeValue.replace(marker, ''); stripped += before - words(first.nodeValue); }
+            if (first && marker.test(first.nodeValue)) {
+              if (idx === 0 && op.ordered === true) {
+                const nm = numStartRe.exec(first.nodeValue);
+                const startNum = nm ? parseInt(nm[1], 10) : NaN;
+                if (Number.isSafeInteger(startNum) && startNum > 1) list.setAttribute('start', String(startNum));
+              }
+              const before = words(first.nodeValue); first.nodeValue = first.nodeValue.replace(marker, ''); stripped += before - words(first.nodeValue);
+            }
           }
           const li = retag(el, 'li');
           list.appendChild(li);
@@ -384,5 +444,5 @@ module.exports = {
     move_element: ['op', 'id', 'before_id', 'after_id'],
     delete_element: ['op', 'id', 'allow_large'],
   }),
-  OUTLINE_KINDS: Object.freeze(['heading', 'image', 'table', 'landmark', 'paragraph', 'list-item', 'language']),
+  OUTLINE_KINDS: Object.freeze(['heading', 'image', 'table', 'landmark', 'paragraph', 'list-item', 'language', 'math', 'svg']),
 };

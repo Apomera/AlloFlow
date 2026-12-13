@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -468,7 +469,7 @@ describe('Wave 13 · Document Builder Markdown & DOCX Export Fidelity', () => {
   it('preserves Concept Sort/Venn selects and form controls in Markdown while stripping interactive chrome', () => {
     const viewSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
     const helpers = new Function(
-      viewSrc.slice(viewSrc.indexOf('const _BUILDER_STYLE_GALLERY'), viewSrc.indexOf('function ExportPreviewView')) +
+      sliceBetween(viewSrc, 'const _BUILDER_STYLE_GALLERY', 'function ExportPreviewView', { file: 'view_export_preview_source.jsx', label: 'builder markdown helpers' }) +
       '\nreturn { clean: _builderCleanMarkdownRoot, markdown: _builderMarkdownFromRoot };'
     )();
     const d = document.implementation.createHTMLDocument('Export');
@@ -507,8 +508,7 @@ describe('Wave 13 · Document Builder Markdown & DOCX Export Fidelity', () => {
 
   it('converts .alloflow-cs-strip into clean paragraphs and strips interactive chrome in _htmlToDocxSpec', () => {
     const pdfSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
-    const fnStart = pdfSrc.indexOf('function _htmlToDocxSpec(html) {');
-    const fnSrc = pdfSrc.slice(fnStart, pdfSrc.indexOf('// end _htmlToDocxSpec', fnStart));
+    const fnSrc = sliceBetween(pdfSrc, 'function _htmlToDocxSpec(html) {', '// end _htmlToDocxSpec', { file: 'view_pdf_audit_source.jsx', label: '_htmlToDocxSpec' });
     const _htmlToDocxSpec = new Function(fnSrc + '; return _htmlToDocxSpec;')();
     const html = `<!DOCTYPE html><html lang="en"><head><title>CS Test</title></head><body>
       <div class="alloflow-tl-controls"><button>Move Up</button></div>
@@ -657,10 +657,8 @@ describe('Wave 14 · Slides Graphic Organizers & Sentence Frames, H5P Cloze/Note
 
   it('converts relation-mismatch quiz items into two auto-graded Google Form items', () => {
     const viewSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
-    const start = viewSrc.indexOf('// __ALLO_DRIVE_DELIVERY_BEGIN__');
-    const end = viewSrc.indexOf('// __ALLO_DRIVE_DELIVERY_END__', start);
     const sandbox = {};
-    vm.runInNewContext(viewSrc.slice(start, end) + '\nthis.quizToFormItems = _alloQuizToFormItems;', sandbox);
+    vm.runInNewContext(sliceBetween(viewSrc, '// __ALLO_DRIVE_DELIVERY_BEGIN__', '// __ALLO_DRIVE_DELIVERY_END__', { file: 'view_export_preview_source.jsx', label: 'DriveDelivery' }) + '\nthis.quizToFormItems = _alloQuizToFormItems;', sandbox);
 
     const mcPair = sandbox.quizToFormItems({
       questions: [{

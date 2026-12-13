@@ -4,18 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="description" content="Elige una sola idea y ofrece dos formas de explicarla. Puedes probar esta lección sin una cuenta, sin IA y sin datos del alumnado.">
     <link rel="canonical" href="https://apomera.github.io/AlloFlow/primeros-pasos.html">
     <title>Primeros pasos | AlloFlow</title>
     <link rel="stylesheet" href="promo-guides.css">
+    <script defer src="promo-print.js"></script>
 </head>
 <body>
+    <a class="skip" href="#main">Ir al contenido principal</a>
     <nav aria-label="Navegación">
         <a href="es.html">AlloFlow</a>
         <a href="guide/start-here.html" lang="en" hreflang="en">English</a>
-        <button type="button" onclick="window.print()">Imprimir o guardar PDF</button>
+        <button type="button" data-print>Imprimir o guardar PDF</button>
     </nav>
-    <main>
+    <main id="main" tabindex="-1">
         <header>
             <strong>AlloFlow &nbsp; / &nbsp; Primeros pasos</strong>
             <h1>Prepara una actividad en diez minutos</h1>

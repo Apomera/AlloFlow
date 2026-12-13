@@ -6177,12 +6177,12 @@ window.StemLab = window.StemLab || {
                 'Disappears': __alloT('stem.wave.quiz1_fb_disappears', 'Sound only disappears when AMPLITUDE reaches zero. Frequency changes the pitch, not whether it exists.')
               } },
 
-            { q: __alloT('stem.wave.quiz2_q', 'What does amplitude control?'), a: 'Loudness / height', opts: ['Speed', 'Loudness / height', 'Color', 'Direction'],
+            { q: __alloT('stem.wave.quiz2_q', 'What does amplitude control?'), a: 'Loudness / height', opts: ['Speed', 'Loudness / height', 'Color', 'Wave travel direction'],
               demo: { waveMode: 'free' },
               wrongFeedback: {
                 'Speed': __alloT('stem.wave.quiz2_fb_speed', 'Wave speed is set by the MEDIUM (air, water, string tension) \u2014 a louder shout does not arrive any sooner.'),
                 'Color': __alloT('stem.wave.quiz2_fb_color', 'For light, FREQUENCY sets the color. Amplitude sets brightness \u2014 and for sound, loudness.'),
-                'Direction': __alloT('stem.wave.quiz2_fb_direction', 'Direction comes from the source and reflections. Amplitude is the wave\u2019s height \u2014 how much energy it carries.')
+                'Wave travel direction': __alloT('stem.wave.quiz2_fb_direction', 'Direction comes from the source and reflections. Amplitude is the wave\u2019s height \u2014 how much energy it carries.')
               } },
 
             { q: __alloT('stem.wave.quiz3_q', 'What is superposition?'), a: 'Waves combining', opts: ['Waves canceling', 'Waves reflecting', 'Waves combining', 'Waves stopping'],
@@ -6193,20 +6193,20 @@ window.StemLab = window.StemLab || {
                 'Waves stopping': __alloT('stem.wave.quiz3_fb_stopping', 'Waves pass straight through each other and continue unchanged \u2014 they never stop each other.')
               } },
 
-            { q: __alloT('stem.wave.quiz4_q', 'Destructive interference occurs when...'), a: 'Peaks meet troughs', opts: ['Peaks meet peaks', 'Peaks meet troughs', 'Waves stop', 'Amplitude doubles'],
+            { q: __alloT('stem.wave.quiz4_q', 'Destructive interference occurs when...'), a: 'Peaks meet troughs', opts: ['Peaks meet peaks', 'Peaks meet troughs', 'Waves stop', 'Wave amplitude doubles'],
               demo: { waveMode: 'free', showSecond: true, frequency: 3, frequency2: 3, amplitude: 45, amplitude2: 45, phase2: Math.PI },
               wrongFeedback: {
                 'Peaks meet peaks': __alloT('stem.wave.quiz4_fb_peaks', 'Peak-on-peak is CONSTRUCTIVE interference \u2014 the wave gets bigger. Destruction needs opposites: peak + trough = flat.'),
                 'Waves stop': __alloT('stem.wave.quiz4_fb_stop', 'The waves keep traveling \u2014 they only cancel at the spots where they overlap out of phase. Watch the dark bands in the Ripple Tank.'),
-                'Amplitude doubles': __alloT('stem.wave.quiz4_fb_doubles', 'Doubling is constructive interference. Destructive SUBTRACTS \u2014 a peak fills a trough.')
+                'Wave amplitude doubles': __alloT('stem.wave.quiz4_fb_doubles', 'Doubling is constructive interference. Destructive SUBTRACTS \u2014 a peak fills a trough.')
               } },
 
-            { q: __alloT('stem.wave.quiz5_q', 'Sound is what type of wave?'), a: 'Longitudinal', opts: ['Transverse', 'Circular', 'Longitudinal', 'Standing'],
+            { q: __alloT('stem.wave.quiz5_q', 'Sound is what type of wave?'), a: 'Longitudinal', opts: ['Transverse', 'Circular', 'Longitudinal', 'Standing wave'],
               demo: { waveMode: 'longitudinal' },
               wrongFeedback: {
                 'Transverse': __alloT('stem.wave.quiz5_fb_transverse', 'Transverse waves wiggle PERPENDICULAR to travel (light, a guitar string). Air molecules push and pull ALONG the direction of travel \u2014 switch to Longitudinal mode and watch the compressions.'),
                 'Circular': __alloT('stem.wave.quiz5_fb_circular', 'Water ripples spread in circles, but that describes the pattern on the surface, not the wave type.'),
-                'Standing': __alloT('stem.wave.quiz5_fb_standing', 'Standing waves are trapped between boundaries. Traveling sound is free \u2014 it only forms standing waves inside pipes and rooms.')
+                'Standing wave': __alloT('stem.wave.quiz5_fb_standing', 'Standing waves are trapped between boundaries. Traveling sound is free \u2014 it only forms standing waves inside pipes and rooms.')
               } },
 
             { q: __alloT('stem.wave.quiz6_q', 'At a node of a standing wave, the displacement is:'), a: 'Always zero', opts: ['Maximum', 'Half maximum', 'Random', 'Always zero'],

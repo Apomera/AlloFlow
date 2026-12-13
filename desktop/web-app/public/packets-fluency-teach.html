@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Fluency &amp; Echo Reading Step by Step</title>
+<meta name="description" content="On-screen Direct Instruction studio for reading fluency: Pre-teach tricky words, sentence-by-sentence Model and Echo Reading (I do / We do), 60-second timed Choral or Partner fluency read with local WCPM and accuracy, Prosody rubric, Gist and Look-Back comprehension, and standard Results export. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-fluency-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_fluency_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Nothing you teach, time, or mark leaves your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every passage, timer, WCPM calculation, prosody checklist, and printable desk sheet runs completely offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>No microphone recording, no AI scoring, and no browser storage. Use student code names only.</li>
+      <li>Saved CSV records use the standard Packets format so <a href="packets-results.html">Add up results</a> reads fluency teaching alongside independent practice and checks.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="ft-hide-board">Teach Fluency &amp; Echo Reading</h1>
+    <p class="lead ft-hide-board">Explicit on-screen repeated-reading routine for whole class or small groups: <strong>Preview words</strong>, <strong>Model &amp; Echo read sentence by sentence (I do &rarr; We do)</strong>, <strong>60-second timed fluency read with local WCPM &amp; prosody</strong>, and <strong>10-word Gist &amp; Look-Back check (You do)</strong>.</p>
+
+    <section class="strand" id="ft-setup" aria-labelledby="ft-setup-title">
+      <h2 id="ft-setup-title">1. Choose or paste a passage</h2>
+      <div class="field">
+        <label for="ft-preset">Ready starter passage</label>
+        <select id="ft-preset"></select>
+      </div>
+      <div class="field">
+        <label for="ft-title">Passage title</label>
+        <input type="text" id="ft-title" maxlength="120" autocomplete="off" placeholder="Sam at the Pond">
+      </div>
+      <div class="field">
+        <label for="ft-passage">Passage text (sentences split automatically for Model &amp; Echo reading)</label>
+        <textarea id="ft-passage" rows="6" spellcheck="true" placeholder="Paste or type a short reading passage (30 to 250 words works best for a 1-minute fluency read)."></textarea>
+        <p id="ft-passage-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="ft-preview-words">Optional tricky words to preview first (one per line: <code>word | plain meaning</code>, up to 6)</label>
+        <textarea id="ft-preview-words" rows="3" spellcheck="true" placeholder="marsh | soft wet land near water"></textarea>
+      </div>
+      <div class="field">
+        <label for="ft-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
+        <input type="text" id="ft-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+      </div>
+      <div class="field">
+        <label for="ft-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
+        <select id="ft-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ft-start">Start live fluency lesson</button>
+        <button type="button" class="btn" id="ft-print-script">Download printable desk sheet (.html)</button>
+      </div>
+      <p id="ft-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="ft-live" aria-labelledby="ft-live-title" hidden>
+      <div class="ft-stage-top">
+        <h2 id="ft-live-title">Live Fluency Lesson</h2>
+        <div>
+          <span id="ft-stage-badge" class="ft-badge">Step 1</span>
+          <span id="ft-sub-badge" class="ft-badge ft-badge-soft" hidden></span>
+        </div>
+        <button type="button" class="btn" id="ft-board-toggle" aria-pressed="false">Board mode (B)</button>
+      </div>
+
+      <div class="ft-stage-card" role="region" aria-live="polite" aria-label="Active fluency teaching stage">
+        <p id="ft-prompt" class="ft-prompt"></p>
+        <div id="ft-bilingual-bar" class="ft-bilingual-bar" hidden></div>
+
+        <div id="ft-stage-preview" hidden>
+          <div id="ft-preview-list" class="ft-preview-list"></div>
+          <div class="ft-controls">
+            <button type="button" class="btn btn-primary" id="ft-preview-next">Start Model &amp; Echo reading (Space)</button>
+          </div>
+        </div>
+
+        <div id="ft-stage-echo" hidden>
+          <div id="ft-sentence-box" class="ft-sentence-box" aria-label="Current echo-reading sentence"></div>
+          <p class="small">Tap any word students hesitate on to flag it for follow-up phonics or vocabulary practice.</p>
+          <div id="ft-echo-flagged" class="ft-flagged-tray" hidden></div>
+          <div class="ft-controls">
+            <button type="button" class="btn" id="ft-echo-prev">Previous sentence</button>
+            <button type="button" class="btn btn-primary" id="ft-echo-next">Next sentence (Space)</button>
+            <button type="button" class="btn" id="ft-echo-to-timed">Go to 60s fluency read</button>
+          </div>
+        </div>
+
+        <div id="ft-stage-timed" hidden>
+          <div class="ft-timer-bar">
+            <span id="ft-clock" class="ft-clock" aria-live="off">01:00</span>
+            <button type="button" class="btn btn-primary" id="ft-timer-toggle">Start 60s timer (T)</button>
+            <button type="button" class="btn" id="ft-timer-reset">Reset timer</button>
+            <span id="ft-elapsed-label" class="small">Elapsed: 0s</span>
+          </div>
+          <div class="ft-mode-toggle" role="group" aria-label="Word tap action">
+            <button type="button" class="btn" id="ft-tap-error" aria-pressed="true">Tap word: mark miscue</button>
+            <button type="button" class="btn" id="ft-tap-stop" aria-pressed="false">Tap word: set last word read</button>
+          </div>
+          <div id="ft-passage-box" class="ft-passage-box" aria-label="Full passage for fluency reading"></div>
+          <div id="ft-metrics" class="ft-metrics-grid"></div>
+          <div class="ft-prosody-box">
+            <p><strong>Quick prosody check (0–3):</strong></p>
+            <label><input type="checkbox" id="ft-pro-phrasing"> Smooth phrasing (2–4 word chunks, not word-by-word)</label>
+            <label><input type="checkbox" id="ft-pro-punct"> Pauses at commas and stops at periods</label>
+            <label><input type="checkbox" id="ft-pro-expr"> Expression and pitch match the meaning</label>
+          </div>
+          <div class="ft-controls">
+            <button type="button" class="btn btn-primary" id="ft-timed-next">Next: Gist &amp; Look-Back check (Space)</button>
+          </div>
+        </div>
+
+        <div id="ft-stage-gist" hidden>
+          <div id="ft-gist-ref" class="ft-gist-ref"></div>
+          <div id="ft-group-marks" class="ft-group-grid" role="group" aria-label="Per-student comprehension gist marks" hidden></div>
+          <div class="ft-controls">
+            <button type="button" class="btn btn-primary" id="ft-gist-got">Got the gist (G)</button>
+            <button type="button" class="btn" id="ft-gist-not">Not yet (N)</button>
+            <button type="button" class="btn btn-primary" id="ft-gist-save-group" hidden>Finish &amp; record group marks</button>
+          </div>
+        </div>
+
+        <p class="ft-kbd-hint">Keys: <code>Space</code> next · <code>T</code> start/pause 60s timer · <code>G</code> Got it · <code>N</code> Not yet · <code>B</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="ft-finish-early">Finish &amp; view summary</button>
+        <button type="button" class="btn" id="ft-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="ft-done" aria-labelledby="ft-done-title" hidden>
+      <h2 id="ft-done-title">Fluency session complete</h2>
+      <p id="ft-done-lead" class="sheet-intro"></p>
+      <div class="ft-metrics-grid" id="ft-done-stats"></div>
+      <div id="ft-done-flagged-box" class="ft-flagged-tray" hidden>
+        <p><strong>Tricky words flagged during reading:</strong> <span id="ft-done-flagged-list"></span></p>
+        <div class="actions">
+          <button type="button" class="btn" id="ft-copy-flagged">Copy flagged words</button>
+        </div>
+      </div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ft-save-csv">Save fluency record (.csv)</button>
+        <button type="button" class="btn" id="ft-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="ft-send-sheets">Send to Google Sheets</button>
+      </div>
+
+      <h3>Next classroom steps</h3>
+      <div class="actions">
+        <a class="btn" id="ft-teach-vocab" href="packets-vocab-teach.html">Teach tricky words in Vocabulary Studio</a>
+        <a class="btn" id="ft-teach-spelling" href="packets-spelling-teach.html">Dictate tricky words in Spelling Studio</a>
+        <a class="btn" href="packets-read-along.html">Make independent Read-Along file</a>
+        <a class="btn" href="packets-literacy-cbm.html">Run formal ORF Fluency Check</a>
+        <button type="button" class="btn" id="ft-done-script">Download printable desk sheet (.html)</button>
+      </div>
+      <p id="ft-done-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="ft-teach-again">Teach another passage</button>
+      </div>
+    </section>
+
+    <p class="actions ft-hide-board">
+      <a class="btn" href="packets-read-along.html">Read-Along Maker</a>
+      <a class="btn" href="packets-literacy-cbm.html">Reading Fluency Checks</a>
+      <a class="btn" href="packets-vocab-teach.html">Teach Vocabulary</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-fluency-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

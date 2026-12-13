@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Math Facts Step by Step</title>
+<meta name="description" content="On-screen Direct Instruction studio for teaching math facts: Show, Say together, Cover and ask (3-second wait), automatic return after 2 facts, 1-minute firm-up, standard results export, and instant follow-up quick check. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-math-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="word_sounds_take_home_loader.js" defer></script>
+<script src="packet_math_practice_builder.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_math_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Nothing you teach or mark leaves your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every math fact, strategy cue, and teaching mark is computed locally by plain arithmetic — zero AI and zero network requests (<code>connect-src 'none'</code>).</li>
+      <li>Nothing is saved to this browser unless you turn on optional local firm-up recall below or press Save. Use code names only.</li>
+      <li>Saved teaching records use the standard Packets CSV format so <a href="packets-results.html">Add up results</a> reads live teaching alongside independent practice and checks.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="mt-hide-board">Teach Math Facts Step by Step</h1>
+    <p class="lead mt-hide-board">Explicit on-screen teaching before independent practice: <strong>Show (I do)</strong>, <strong>Say together (We do)</strong>, <strong>Cover &amp; ask (You do, 3-second wait)</strong>, and automatic delayed return after 2 facts.</p>
+
+    <section class="strand" id="mt-setup" aria-labelledby="mt-setup-title">
+      <h2 id="mt-setup-title">1. Choose facts to teach</h2>
+
+      <div id="mt-firmup-banner" class="mt-firmup-box" hidden>
+        <p><strong id="mt-firmup-heading">1-minute firm-up ready</strong></p>
+        <p id="mt-firmup-list" class="small"></p>
+        <label class="ack"><input type="checkbox" id="mt-include-firmup" checked> <span>Start with this 1-minute firm-up before new facts</span></label>
+        <p class="small">Move-on rule: a firm-up fact graduates after <strong>Got it on the first try</strong> on <select id="mt-move-days" aria-label="Days needed to graduate a firm-up fact"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+        <p class="actions">
+          <button type="button" class="btn" id="mt-start-firmup-only">Run 1-minute firm-up only</button>
+          <button type="button" class="btn" id="mt-clear-firmup">Clear firm-up list</button>
+        </p>
+      </div>
+
+      <details id="mt-mastered-box" class="mt-firmup-box" hidden>
+        <summary><strong id="mt-mastered-heading">Mastered bank (0 facts)</strong></summary>
+        <p id="mt-mastered-list" class="small"></p>
+        <p class="actions">
+          <button type="button" class="btn" id="mt-start-maintenance">Run spaced maintenance review</button>
+        </p>
+      </details>
+
+      <div class="field">
+        <label for="mt-family">Ready fact family</label>
+        <select id="mt-family"></select>
+      </div>
+      <div class="field">
+        <label for="mt-family-count">How many facts to load from family</label>
+        <select id="mt-family-count">
+          <option value="4">4 facts (focused Tier 3 set)</option>
+          <option value="6">6 facts (small-group set)</option>
+          <option value="8" selected>8 facts (standard set)</option>
+          <option value="20">All facts in family (up to 20)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mt-facts">Facts to teach today (comma or new line, up to 20)</label>
+        <textarea id="mt-facts" rows="3" spellcheck="false" autocomplete="off" placeholder="6 + 7, 7 + 8, 5 + 6, 8 + 9"></textarea>
+        <p id="mt-facts-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="mt-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
+        <input type="text" id="mt-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+      </div>
+      <div class="field">
+        <label for="mt-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
+        <select id="mt-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mt-wait-seconds">Wait time on Cover &amp; ask (You do)</label>
+        <select id="mt-wait-seconds">
+          <option value="3" selected>3 seconds (standard fluency pace)</option>
+          <option value="5">5 seconds (extended processing time)</option>
+          <option value="0">Untimed (AAC / switch / calm pace)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="mt-include-turnarounds"> <span>Also pair commutative turnarounds (for example, 6 + 7 and 7 + 6, or 7 &times; 8 and 8 &times; 7)</span></label>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="mt-include-inverses"> <span>Also pair inverse fact-family partners (for example, 6 + 7 and 13 &minus; 7, or 7 &times; 8 and 56 &divide; 7)</span></label>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="mt-shuffle-facts"> <span>Shuffle fact order for mixed retrieval (prevents serial-order guessing)</span></label>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="mt-ask-only"> <span>Quick retrieval mode (start directly at Cover &amp; ask; show visual &amp; strategy only after a miss)</span></label>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="mt-remember-firmup"> <span>Remember <strong>Not yet</strong> facts on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="mt-start">Start live teaching</button>
+        <button type="button" class="btn" id="mt-print-script">Download printable desk script (.html)</button>
+        <button type="button" class="btn" id="mt-family-card">Download family take-home card (.html)</button>
+        <button type="button" class="btn" id="mt-load-firmup">Open saved firm-up file (.json)</button>
+        <input type="file" id="mt-firmup-file" accept=".json,application/json" hidden aria-label="Saved Math Teaching firm-up file">
+      </div>
+      <p id="mt-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="mt-live" aria-labelledby="mt-live-title" hidden>
+      <div class="mt-stage-top">
+        <h2 id="mt-live-title">Live Teaching</h2>
+        <div>
+          <span id="mt-progress" class="mt-badge">1 of 6</span>
+          <span id="mt-live-tally" class="mt-badge" hidden></span>
+          <span id="mt-tag" class="mt-badge mt-badge-firmup" hidden></span>
+        </div>
+        <div>
+          <span id="mt-timer-readout" class="mt-badge" aria-live="off">5:00</span>
+          <button type="button" class="btn" id="mt-timer-toggle" aria-pressed="false">Timer (T)</button>
+          <button type="button" class="btn" id="mt-visual-toggle" aria-pressed="true">Visual model: On (V)</button>
+          <button type="button" class="btn" id="mt-board-toggle" aria-pressed="false">Board mode (B)</button>
+        </div>
+      </div>
+
+      <div class="mt-stage-card" role="region" aria-live="polite" aria-label="Active math fact card">
+        <p id="mt-step-label" class="mt-badge">Step 1 · Show (I do)</p>
+        <div id="mt-equation" class="mt-equation"></div>
+        <div id="mt-visual" class="mt-visual" hidden></div>
+        <p id="mt-prompt" class="mt-prompt"></p>
+        <div id="mt-bilingual-bar" class="mt-bilingual-bar" hidden></div>
+        <div id="mt-cue" class="mt-cue"></div>
+
+        <div id="mt-wait-wrap" class="mt-wait-wrap" hidden>
+          <p id="mt-wait-label" class="small">3-second wait…</p>
+          <progress id="mt-wait-bar" class="mt-wait-bar" value="0" max="3000"></progress>
+        </div>
+
+        <div id="mt-group-marks" class="mt-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+
+        <div class="mt-controls">
+          <button type="button" class="btn btn-primary" id="mt-next-phase">Next step (Space)</button>
+          <button type="button" class="btn" id="mt-reveal" hidden>Reveal answer (R)</button>
+          <button type="button" class="btn btn-primary" id="mt-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="mt-not-yet" hidden>Not yet (N)</button>
+          <button type="button" class="btn btn-primary" id="mt-save-group-turn" hidden>Record group marks</button>
+          <button type="button" class="btn" id="mt-speak" hidden>Read aloud (S)</button>
+        </div>
+
+        <div id="mt-correction" class="mt-correction" hidden>
+          <p><strong>Fix a miss right away (4 steps):</strong></p>
+          <ol>
+            <li><strong>My turn:</strong> <span id="mt-fix-model"></span></li>
+            <li><strong>Together:</strong> Say the full fact and answer together cleanly.</li>
+            <li><strong>Your turn:</strong> Ask the student to say it alone right away.</li>
+            <li><strong>Come back later:</strong> Scheduled automatically after 2 facts.</li>
+          </ol>
+          <div class="mt-controls">
+            <button type="button" class="btn btn-primary" id="mt-fix-continue">Continue (Space)</button>
+          </div>
+        </div>
+
+        <p class="mt-kbd-hint">Keys: <code>Space</code> next · <code>R</code> reveal · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>V</code> visual model · <code>S</code> read aloud · <code>T</code> 5m timer · <code>B</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="mt-undo" hidden>Undo last mark (Z)</button>
+        <button type="button" class="btn" id="mt-finish-early">Finish &amp; save marks</button>
+        <button type="button" class="btn" id="mt-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="mt-done" aria-labelledby="mt-done-title" hidden>
+      <h2 id="mt-done-title">Teaching session complete</h2>
+      <p id="mt-done-lead" class="sheet-intro"></p>
+      <div class="mt-summary-grid" id="mt-stats"></div>
+      <div id="mt-group-summary" class="mt-group-summary" hidden></div>
+      <div id="mt-graduated-box" class="mt-firmup-box" hidden>
+        <p><strong>Graduated from firm-up today:</strong></p>
+        <p id="mt-graduated-list"></p>
+      </div>
+      <div id="mt-still-box" class="mt-firmup-box" hidden>
+        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p id="mt-still-list"></p>
+        <p class="actions"><button type="button" class="btn btn-primary" id="mt-reteach-missed-now">Re-teach missed facts now</button></p>
+      </div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="mt-save-csv">Save teaching record (.csv)</button>
+        <button type="button" class="btn" id="mt-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="mt-send-sheets">Send to Google Sheets</button>
+        <button type="button" class="btn" id="mt-save-firmup">Save firm-up file (.json)</button>
+        <button type="button" class="btn" id="mt-print-summary">Download 1-page session summary (.html)</button>
+        <button type="button" class="btn" id="mt-copy-summary">Copy session summary</button>
+      </div>
+
+      <h3>Teach first, check after</h3>
+      <p class="small">Follow right away with an independent check or offline practice file narrowed to the exact facts you just taught.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="mt-quick-check">Quick check on what we just taught</button>
+        <button type="button" class="btn" id="mt-build-practice">Download offline Practice file (.html)</button>
+        <button type="button" class="btn" id="mt-practice-drive">Send Practice file to Google Drive</button>
+        <button type="button" class="btn" id="mt-done-script">Download printable desk script (.html)</button>
+        <button type="button" class="btn" id="mt-done-family-card">Download family take-home card (.html)</button>
+        <a class="btn" id="mt-open-rehearse" href="packets-math-practice.html#script=1" target="_blank" rel="noopener" hidden>Rehearse missed facts in Math Fact Practice</a>
+        <a class="btn" id="mt-open-manip" href="packets-manipulatives.html#script=1" target="_blank" rel="noopener">Model visually in Manipulatives</a>
+      </div>
+      <p id="mt-done-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="mt-teach-again">Teach another set</button>
+      </div>
+    </section>
+
+    <p class="actions mt-hide-board">
+      <a class="btn" href="packets-fraction-teach.html">Teach Fractions Live</a>
+      <a class="btn" href="packets-word-problem-teach.html">Teach Word Problems Live</a>
+      <a class="btn" href="packets-math-practice.html">Math Fact Practice</a>
+      <a class="btn" href="packets-math-studio.html">Math Intervention Studio</a>
+      <a class="btn" href="packets-manipulatives.html">Visual Math Manipulatives</a>
+      <a class="btn" href="packets-check.html">Math Check</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-math-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

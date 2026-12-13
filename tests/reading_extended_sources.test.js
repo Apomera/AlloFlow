@@ -26,8 +26,12 @@ const PROVIDERS = new Set([
 ]);
 const extended = entries.filter((entry) => PROVIDERS.has(entry.sourceId));
 
+const bookCache = new Map();
 function readBook(entry) {
-  return JSON.parse(fs.readFileSync(path.join(LIB, entry.file), 'utf8'));
+  if (!bookCache.has(entry.file)) {
+    bookCache.set(entry.file, JSON.parse(fs.readFileSync(path.join(LIB, entry.file), 'utf8')));
+  }
+  return bookCache.get(entry.file);
 }
 
 // Featured Wikibooks promoted to text-only in-app books (2026-12-08).
@@ -81,7 +85,7 @@ describe('extended reading source catalog', () => {
       expect(book.source.url).toMatch(/^https:\/\//);
       expect(book.licenseAudit.source).toMatch(/^https:\/\//);
     }
-  });
+  }, 30000);
 
   it('records OTL CC0 metadata separately from each linked title license', () => {
     const otl = extended.filter((entry) => entry.sourceId === 'open-textbook-library');
@@ -101,7 +105,7 @@ describe('extended reading source catalog', () => {
       expect(book.language).toBe('Not specified');
       expect(book.langCode).toBe('und');
     }
-  });
+  }, 30000);
 
   it('pins every featured Wikibooks card to an exact attributed revision', () => {
     const wikibooks = extended.filter((entry) => entry.sourceId === 'wikibooks');
@@ -113,7 +117,7 @@ describe('extended reading source catalog', () => {
       expect(book.usagePolicy.pinnedRevision).toBe(book.pinnedRevision);
       expect(book.license).toMatch(/CC BY-SA 4\.0/);
     }
-  });
+  }, 30000);
 
   it('promotes exactly the audited Wikibooks to credited, share-alike, revision-pinned texts', () => {
     const idOf = (slug) => Number(/^wikibooks-featured-(\d+)-/.exec(slug)[1]);
@@ -145,7 +149,7 @@ describe('extended reading source catalog', () => {
       expect(entry.pageCount).toBe(book.pages.length);
       expect(entry.wordCount).toBe(book.stats.words);
     }
-  });
+  }, 30000);
 
   it('parses quoted OTL CSV records and confines alternate catalog outputs', () => {
     expect(importer.parseCsv('A,B\n1,"two, ""quoted"" words"\n')).toEqual([

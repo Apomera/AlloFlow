@@ -52,6 +52,10 @@ module.exports = {
     mapping_slot_filled_two: 'Slots {n} and {m}: {spelling}, two sounds',
     mapping_needs_two: '{spelling} spells two sounds. Choose a slot with another slot after it.',
     mapping_says: '{spelling} says /{sound}/ here.',
+    mapping_slot_ok: 'in the right spot',
+    mapping_hint_first: 'Hint: first sound',
+    mapping_hint_first_say: 'Listen to the first sound, then put its spelling in slot 1.',
+    mapping_di_retry: 'Green slots match. Tap a spelling tile to hear its sound, then match left to right.',
   },
   prepare: function (w, env) {
     var board = w && w.activityItems && w.activityItems.mapping;
@@ -143,6 +147,9 @@ module.exports = {
     var picked = null;
     var pickedFrom = -1;
     var errors = [];
+    var checkedOk = [];
+    var firstHintSlot = false;
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
     var defaultOldHow = 'Tap a spelling to pick it up, then tap a slot to put it there. Tap a filled slot to take it out.';
     var howText = (!L.mapping_how || L.mapping_how === defaultOldHow)
       ? 'Tap a spelling to pick it up, then tap a slot to put it there. Tap a filled slot to hear and move it, or tap Put back to return it.'
@@ -155,6 +162,13 @@ module.exports = {
     // Never in a check (ctx.check): there the note would give away what the check measures. In practice a
     // note shown while the child works counts as help (support 'spellingNotes'); the ones shown with the answer do not.
     var notesEl = ctx.el('div', { 'data-mapping-notes': '', 'aria-live': 'polite' }), noted = [];
+    var retryCue = !isCheck ? ctx.el('p', {
+      class: 'muted',
+      'data-di-retry-cue': '1',
+      style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+      text: L.mapping_di_retry || 'Green slots match. Tap a spelling tile to hear its sound, then match left to right.',
+    }) : null;
     var sayLine = ctx.el('p', { class: 'muted', 'data-map-say': '', style: 'min-height:1.5em;margin:4px 0 0;text-align:center;font-weight:600' });
     var tell = function (msg) { sayLine.textContent = msg; ctx.announce(msg); };
     var note = function (ci, help) {
@@ -239,7 +253,7 @@ module.exports = {
             for (var k = 0; k < span; k++) if (slots[to + k] != null) takeOut(slots[to + k]);
             for (var j = 0; j < span; j++) slots[to + j] = d.ci;
           }
-          picked = null; pickedFrom = -1; errors = [];
+          picked = null; pickedFrom = -1; errors = []; checkedOk = []; firstHintSlot = false;
           draw();
           afterPlace(d.ci, to, null);
         } else {
@@ -248,7 +262,7 @@ module.exports = {
       } else if (trayNode && d.from === 'slot') {
         var first = slots.indexOf(d.ci);
         takeOut(d.ci);
-        picked = null; pickedFrom = -1; errors = [];
+        picked = null; pickedFrom = -1; errors = []; checkedOk = []; firstHintSlot = false;
         draw();
         ctx.announce(ctx.fmt(L.mapping_removed, { spelling: text(d.ci), n: first + 1 }));
       } else {
@@ -271,13 +285,13 @@ module.exports = {
       tray.appendChild(li);
       return { li: li, pick: pick };
     });
-    var putBackBtn = ctx.el('button', { type: 'button', 'data-map-put-back': '', 'aria-label': L.mapping_put_back_label || 'Put back in spelling pool',
+    var putBackBtn = ctx.el('button', { type: 'button', 'data-map-put-back': '', 'data-bi-key': 'put_back', 'aria-label': L.mapping_put_back_label || 'Put back in spelling pool',
       style: 'min-width:var(--map-sz,72px);min-height:var(--map-h,56px);padding:0 16px;border-radius:16px;font-size:1.05rem;font-weight:800;border:3px dashed var(--accent);background:var(--soft);color:var(--accent);box-shadow:0 0 0 3px var(--accent)',
       on: { click: function (e) {
         if (locked() || picked == null || pickedFrom < 0) return;
         var out = picked, first = slots.indexOf(out);
         takeOut(out);
-        picked = null; pickedFrom = -1; errors = [];
+        picked = null; pickedFrom = -1; errors = []; checkedOk = []; firstHintSlot = false;
         draw();
         ctx.announce(ctx.fmt(L.mapping_removed, { spelling: text(out), n: (first >= 0 ? first : 0) + 1 }));
         sayLine.textContent = ctx.fmt(L.mapping_removed, { spelling: text(out), n: (first >= 0 ? first : 0) + 1 });
@@ -293,15 +307,46 @@ module.exports = {
       slotList.appendChild(li);
       return { btn: btn, li: li };
     });
-    var clearBtn = ctx.el('button', { type: 'button', on: { click: function () {
+    var clearBtn = ctx.el('button', { type: 'button', 'data-bi-key': 'clear', on: { click: function () {
       if (locked()) return;
       halt();
-      picked = null; pickedFrom = -1; errors = [];
+      picked = null; pickedFrom = -1; errors = []; checkedOk = []; firstHintSlot = false;
       for (var i = 0; i < n; i++) slots[i] = null;
       draw(); tell(L.mapping_cleared);
       if (!ctx.noFocus && chipEls[0] && chipEls[0].pick) { try { chipEls[0].pick.focus({ preventScroll: true }); } catch (_) { try { chipEls[0].pick.focus(); } catch (_) {} } }
     } }, text: L.mapping_clear });
-    var playSpellingsBtn = ctx.el('button', { type: 'button', 'data-map-play-spellings': '', on: { click: function () {
+    var firstHintBtn = !isCheck ? ctx.el('button', {
+      type: 'button',
+      'data-mapping-hint': '1',
+      'data-ws-hint': 'true',
+      hidden: true,
+      on: {
+        click: function () {
+          if (locked() || isCheck) return;
+          var firstTarget = item.graphemes && item.graphemes[0];
+          var firstSpan = (expSpans && expSpans[0]) || 1;
+          var matchCi = -1;
+          for (var k = 0; k < item.chips.length; k++) {
+            if (String(item.chips[k].text) === String(firstTarget) && spanOf(k) === firstSpan) { matchCi = k; break; }
+          }
+          if (matchCi < 0) {
+            for (var k2 = 0; k2 < item.chips.length; k2++) {
+              if (String(item.chips[k2].text) === String(firstTarget)) { matchCi = k2; break; }
+            }
+          }
+          firstHintSlot = true;
+          draw();
+          ctx.support('firstSoundHint');
+          if (matchCi >= 0) hear(matchCi);
+          tell(L.mapping_hint_first_say || 'Listen to the first sound, then put its spelling in slot 1.');
+          if (!ctx.noFocus && slotEls[0] && slotEls[0].btn) {
+            try { slotEls[0].btn.focus({ preventScroll: true }); } catch (_) { try { slotEls[0].btn.focus(); } catch (_) {} }
+          }
+        },
+      },
+      text: L.mapping_hint_first || 'Hint: first sound',
+    }) : null;
+    var playSpellingsBtn = ctx.el('button', { type: 'button', 'data-map-play-spellings': '', 'data-bi-key': 'play_my_sounds', on: { click: function () {
       ctx.support('sequenceReplays');
       halt();
       var mine = ++token, i = 0;
@@ -343,6 +388,7 @@ module.exports = {
         el.li.hidden = covered(si);
         var two = ci != null && spanOf(ci) > 1;
         var bad = errors.indexOf(si) >= 0 && ci != null;
+        var okSlot = !isCheck && checkedOk.indexOf(si) >= 0 && ci != null;
         var lifted = holdingFromSlot && ci != null && ci === picked;
         btn.textContent = '';
         if (ci == null) {
@@ -357,18 +403,23 @@ module.exports = {
             style: 'position:absolute;inset-inline:0;bottom:4px;display:flex;justify-content:space-around;font-size:0.7rem;line-height:1;opacity:0.75;pointer-events:none',
           }, [ctx.el('span', { text: '●' }), ctx.el('span', { text: '●' })]));
         } else {
-          btn.style.position = '';
+          btn.style.position = (!isCheck && (bad || okSlot)) ? 'relative' : '';
           btn.textContent = text(ci);
         }
         btn.style.minWidth = two ? 'var(--map-span-box,170px)' : 'var(--map-box,80px)';
         if (two) btn.setAttribute('data-span', String(spanOf(ci))); else btn.removeAttribute('data-span');
-        if (ci != null && !bad) btn.setAttribute('data-map-c', String(chipSlot(ci))); else btn.removeAttribute('data-map-c');
+        if (ci != null && !bad && !okSlot) btn.setAttribute('data-map-c', String(chipSlot(ci))); else btn.removeAttribute('data-map-c');
         if (bad) btn.setAttribute('data-mapping-error', 'true'); else btn.removeAttribute('data-mapping-error');
+        if (!isCheck && bad) btn.setAttribute('data-slot-status', 'check');
+        else if (okSlot) btn.setAttribute('data-slot-status', 'ok');
+        else btn.removeAttribute('data-slot-status');
+        if (!isCheck && firstHintSlot && si === 0 && !locked()) btn.setAttribute('data-slot-hint', '1');
+        else btn.removeAttribute('data-slot-hint');
         if (ci != null) btn.setAttribute('aria-pressed', lifted ? 'true' : 'false'); else btn.removeAttribute('aria-pressed');
         btn.style.borderStyle = ci == null ? 'dashed' : 'solid';
-        btn.style.borderColor = bad ? 'var(--warn)' : ci == null ? (holding ? 'var(--accent)' : 'var(--muted)') : chipBd(ci);
-        btn.style.background = lifted ? chipBd(ci) : bad ? 'var(--warn-bg)' : ci == null ? (holding ? 'var(--soft)' : '') : chipBg(ci);
-        btn.style.color = lifted ? 'var(--accent-ink)' : bad ? 'var(--warn)' : ci == null ? '' : 'var(--ink)';
+        btn.style.borderColor = bad ? 'var(--warn)' : okSlot ? 'var(--ok)' : ci == null ? (holding ? 'var(--accent)' : 'var(--muted)') : chipBd(ci);
+        btn.style.background = lifted ? chipBd(ci) : bad ? 'var(--warn-bg)' : okSlot ? 'var(--ok-bg)' : ci == null ? (holding ? 'var(--soft)' : '') : chipBg(ci);
+        btn.style.color = lifted ? 'var(--accent-ink)' : bad ? 'var(--warn)' : okSlot ? 'var(--ok)' : ci == null ? '' : 'var(--ink)';
         btn.style.transform = lifted ? 'translateY(-6px) scale(1.08)' : '';
         btn.style.boxShadow = lifted ? ('0 0 0 3px var(--card), 0 0 0 7px ' + chipBd(ci))
           : (ci == null && holding ? '0 0 0 3px var(--accent)' : (holdingFromSlot && ci != null ? '0 0 0 2px var(--accent)' : ''));
@@ -376,10 +427,13 @@ module.exports = {
         var baseLabel = ci == null ? ctx.fmt(L.mapping_slot_empty, { n: si + 1 })
           : two ? ctx.fmt(L.mapping_slot_filled_two, { n: si + 1, m: si + spanOf(ci), spelling: text(ci) })
           : ctx.fmt(L.mapping_slot_filled, { n: si + 1, spelling: text(ci) });
-        btn.setAttribute('aria-label', bad ? baseLabel + ', check this one' : baseLabel);
+        btn.setAttribute('aria-label', bad ? baseLabel + ', check this one' : okSlot ? baseLabel + ', ' + (L.mapping_slot_ok || 'in the right spot') : baseLabel);
         if (locked()) btn.setAttribute('aria-disabled', 'true');
       });
-      if (locked()) { clearBtn.setAttribute('aria-disabled', 'true'); }
+      if (locked()) {
+        clearBtn.setAttribute('aria-disabled', 'true');
+        if (firstHintBtn) firstHintBtn.setAttribute('aria-disabled', 'true');
+      }
     };
     var onChip = function (ci, e) {
       if (locked() || slots.indexOf(ci) >= 0) return;
@@ -401,7 +455,7 @@ module.exports = {
         return;
       }
       // The last slot filled: grade the chips in slot order.
-      var order = [], bad = [];
+      var order = [], bad = [], good = [];
       for (var i = 0; i < n; i++) {
         if (covered(i)) continue;
         var c2 = slots[i];
@@ -409,6 +463,7 @@ module.exports = {
         var expIdx = expStarts.indexOf(i);
         var okSlot = expIdx >= 0 && String(text(c2)) === String(item.graphemes[expIdx]) && spanOf(c2) === expSpans[expIdx];
         if (!okSlot) bad.push(i);
+        else good.push(i);
       }
       var right = order.length === item.graphemes.length && bad.length === 0;
       var outcome = ctx.answer(order.map(text).join(' '), right, {
@@ -416,9 +471,13 @@ module.exports = {
         retryText: L.mapping_retry,
         missedText: ctx.fmt(L.mapping_missed, { spellings: item.graphemes.join(' ') }),
       });
-      // A first miss stays on the board and marks wrong slots to check.
+      // A first miss stays on the board and shows which slots fit vs. need another look (practice only).
       if (outcome === 'retry') {
-        errors = bad; draw();
+        errors = bad;
+        checkedOk = isCheck ? [] : good;
+        if (retryCue && !isCheck) retryCue.hidden = false;
+        if (firstHintBtn && !isCheck) firstHintBtn.hidden = false;
+        draw();
         if (!ctx.noFocus && bad.length && slotEls[bad[0]] && slotEls[bad[0]].btn) {
           try { slotEls[bad[0]].btn.focus({ preventScroll: true }); } catch (_) { try { slotEls[bad[0]].btn.focus(); } catch (_) {} }
         }
@@ -428,7 +487,7 @@ module.exports = {
       var span = spanOf(ci);
       // A spanning chip cannot start in the last slot.
       if (si + span > n) { picked = null; pickedFrom = -1; draw(); ctx.announce(ctx.fmt(L.mapping_needs_two, { spelling: text(ci) })); return; }
-      picked = null; pickedFrom = -1; errors = [];
+      picked = null; pickedFrom = -1; errors = []; checkedOk = []; firstHintSlot = false;
       for (var k = 0; k < span; k++) if (slots[si + k] != null) takeOut(slots[si + k]); // chips already there go back to the tray
       for (var j = 0; j < span; j++) slots[si + j] = ci;
       draw();
@@ -442,7 +501,7 @@ module.exports = {
         var first = slots.indexOf(inSlot);
         picked = inSlot;
         pickedFrom = first >= 0 ? first : si;
-        errors = [];
+        errors = []; checkedOk = []; firstHintSlot = false;
         draw();
         var chip = item.chips[inSlot];
         if (chip && (chip.audios || chip.audio)) hear(inSlot);
@@ -468,7 +527,7 @@ module.exports = {
           for (var k = 0; k < span; k++) if (slots[si + k] != null) takeOut(slots[si + k]);
           for (var j = 0; j < span; j++) slots[si + j] = moved;
         }
-        picked = null; pickedFrom = -1; errors = [];
+        picked = null; pickedFrom = -1; errors = []; checkedOk = []; firstHintSlot = false;
         draw();
         afterPlace(moved, si, e);
         return;
@@ -499,7 +558,7 @@ module.exports = {
           if (picked != null && pickedFrom >= 0) {
             var selOut = picked, selFirst = slots.indexOf(selOut);
             takeOut(selOut);
-            picked = null; pickedFrom = -1; errors = [];
+            picked = null; pickedFrom = -1; errors = []; checkedOk = []; firstHintSlot = false;
             draw();
             ctx.announce(ctx.fmt(L.mapping_removed, { spelling: text(selOut), n: (selFirst >= 0 ? selFirst : 0) + 1 }));
             return true;
@@ -509,7 +568,7 @@ module.exports = {
               var out = slots[si];
               var first = slots.indexOf(out);
               takeOut(out);
-              picked = null; pickedFrom = -1; errors = [];
+              picked = null; pickedFrom = -1; errors = []; checkedOk = []; firstHintSlot = false;
               draw();
               ctx.announce(ctx.fmt(L.mapping_removed, { spelling: text(out), n: first + 1 }));
               return true;
@@ -559,9 +618,10 @@ module.exports = {
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: L.hear_word }),
     ]));
     ctx.root.appendChild(slotList);
+    if (retryCue) ctx.root.appendChild(retryCue);
     ctx.root.appendChild(sayLine);
     ctx.root.appendChild(notesEl);
-    ctx.root.appendChild(ctx.el('div', { class: 'row' }, [playSpellingsBtn, clearBtn]));
+    ctx.root.appendChild(ctx.el('div', { class: 'row' }, [playSpellingsBtn, clearBtn, firstHintBtn].filter(Boolean)));
     // Hear all (the player's ctx.hearAll): each spelling still in the tray, in turn, marked with its number.
     var hearing = typeof ctx.hearAll === 'function' ? ctx.hearAll({ ready: function () { return !locked(); },
       list: function () { return chipEls.map(function (c, ci) { return c.li.hidden ? null : { box: c.li, n: ci + 1, total: chipEls.length, say: function () { var chip = item.chips[ci]; return chip.audios ? ctx.playAll(chip.audios) : ctx.play(chip.audio); } }; }); } }) : null;
@@ -573,7 +633,7 @@ module.exports = {
       reveal: function (correct) {
         halt();
         sayLine.textContent = '';
-        picked = null; pickedFrom = -1; errors = [];
+        picked = null; pickedFrom = -1; errors = []; checkedOk = []; firstHintSlot = false;
         if (!correct) {
           var used = [];
           for (var i = 0; i < n; i++) slots[i] = null;
@@ -588,7 +648,7 @@ module.exports = {
         wordLine.hidden = false;
         draw();
         item.chips.forEach(function (chip, ci) { note(ci, false); });
-        slotEls.forEach(function (el) { el.btn.removeAttribute('data-map-c'); el.btn.style.borderColor = 'var(--ok)'; el.btn.style.background = 'var(--ok-bg)'; el.btn.style.color = ''; el.btn.style.boxShadow = ''; });
+        slotEls.forEach(function (el) { el.btn.removeAttribute('data-map-c'); el.btn.removeAttribute('data-slot-status'); el.btn.removeAttribute('data-slot-hint'); el.btn.style.borderColor = 'var(--ok)'; el.btn.style.background = 'var(--ok-bg)'; el.btn.style.color = ''; el.btn.style.boxShadow = ''; });
       },
     };
   },

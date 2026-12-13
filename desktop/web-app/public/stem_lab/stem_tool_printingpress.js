@@ -438,9 +438,12 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
   window.StemLab.registerTool('printingPress', { color: 'orange',
     name: 'PrintingPress',
+    label: 'PrintingPress',
     icon: '📜',
+    color: 'amber',
     category: 'history-engineering',
     description: 'The Gutenberg-style screw press as a working simulation, plus the materials science, mechanical engineering, economics, history, and typography it touches. Compose your own type, ink the forme, pull the bar, see the impression. Built for interdisciplinary middle-school work. Sources: Gutenberg Museum (Mainz), British Library, Library of Congress, Smithsonian, Aldine Press scholarship, Eisenstein, Johns, Bringhurst.',
+    desc: 'The Gutenberg-style screw press as a working simulation, plus the materials science, mechanical engineering, economics, history, and typography it touches. Compose your own type, ink the forme, pull the bar, see the impression. Built for interdisciplinary middle-school work. Sources: Gutenberg Museum (Mainz), British Library, Library of Congress, Smithsonian, Aldine Press scholarship, Eisenstein, Johns, Bringhurst.',
     tags: ['printing-press', 'gutenberg', 'history', 'engineering', 'mechanical-advantage', 'typography', 'literacy', 'renaissance', 'reformation', 'mass-media'],
 
     render: function(ctx) {

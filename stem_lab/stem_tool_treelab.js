@@ -1415,7 +1415,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       why: 'A comparison points at one cause only when one thing differs. Raise the light and the water together and any difference in growth cannot be pinned on either of them.' },
     { q: 'A tree\'s leaves droop when the soil becomes very dry. What does the tree need more of?', a: ['Water', 'Wind', 'Darkness', 'Cold air'], correct: 0, band: 'k2',
       why: 'Roots take up water from the soil. When the soil is too dry, the leaves lose water and may droop.' },
-    { q: 'Which part of a tree catches sunlight to help make sugar?', a: ['Leaves', 'Roots', 'Bark', 'Seeds'], correct: 0, band: 'k2',
+    { q: 'Which part of a tree catches sunlight to help make sugar?', a: ['Leaves', 'Roots', 'Bark', 'Branches'], correct: 0, band: 'k2',
       why: 'Leaves catch sunlight. They use light, water, and carbon dioxide from the air to help make sugar for the tree.' },
     { q: 'Mia wants to learn whether extra water helps a seedling grow. What is the fairest test?', a: ['Keep everything the same except the water', 'Give one tree more water and more sunlight', 'Use two different kinds of tree', 'Measure one tree now and another next year'], correct: 0, band: 'k2',
       why: 'A fair test changes one thing at a time. Then the result can show whether the extra water made the difference.' },

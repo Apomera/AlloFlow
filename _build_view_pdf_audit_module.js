@@ -154,6 +154,7 @@ window.AlloModules.AltFormatExports = {
   epub: _buildEpubPackageFiles,
   daisy: _buildDaisyPackageFiles,
   braille: _buildBrailleBrf,
+  brailleOmissionSummary: _inspectBrailleExport,
   plainText: _altFmtHtmlToPlainText,
   validateEpub: validateEpubStructure,
 };
@@ -181,18 +182,30 @@ new Script(narrationCode, { filename: TEXT_OUTPUT });
 const exportersCode = buildDocumentExportersModule(source);
 new Script(exportersCode, { filename: EXPORTERS_OUTPUT });
 
-// --check: verify source matches modular parts AND built modules + public mirrors
+// --check: verify source matches modular parts AND built modules + public/existing desktop build mirrors
 // are fresh without writing anything to disk.
 if (IS_CHECK) {
-    const stale = [];
-    for (const [targetFile, expected] of [
+    const optionalBuildDirs = [
+        path.join(ROOT, 'desktop', 'app-build'),
+        path.join(ROOT, 'desktop', 'web-app', 'build'),
+    ].filter((dir) => fs.existsSync(dir));
+    const checkTargets = [
         [OUTPUT, outputCode],
         [DEPLOY_OUT, outputCode],
         [TEXT_OUTPUT, narrationCode],
         [TEXT_DEPLOY_OUT, narrationCode],
         [EXPORTERS_OUTPUT, exportersCode],
         [EXPORTERS_DEPLOY_OUT, exportersCode],
-    ]) {
+    ];
+    for (const dir of optionalBuildDirs) {
+        checkTargets.push(
+            [path.join(dir, 'view_pdf_audit_module.js'), outputCode],
+            [path.join(dir, 'document_narration_text_module.js'), narrationCode],
+            [path.join(dir, 'document_exporters_module.js'), exportersCode],
+        );
+    }
+    const stale = [];
+    for (const [targetFile, expected] of checkTargets) {
         try {
             if (fs.readFileSync(targetFile, 'utf-8') !== expected) {
                 stale.push(path.relative(ROOT, targetFile));
@@ -205,7 +218,10 @@ if (IS_CHECK) {
         console.error('[ViewPdfAudit] STALE (rebuild with node _build_view_pdf_audit_module.js): ' + stale.join(', '));
         process.exit(1);
     }
-    console.log('[ViewPdfAudit] up to date: ' + path.relative(ROOT, SOURCE) + ', ' + path.relative(ROOT, OUTPUT) + ', ' + path.relative(ROOT, TEXT_OUTPUT) + ', ' + path.relative(ROOT, EXPORTERS_OUTPUT) + ', and public mirrors match remediation_modules/view/*');
+    const extraMirrorNote = optionalBuildDirs.length
+        ? ' + ' + optionalBuildDirs.map((d) => path.relative(ROOT, d)).join(', ')
+        : '';
+    console.log('[ViewPdfAudit] up to date: ' + path.relative(ROOT, SOURCE) + ', ' + path.relative(ROOT, OUTPUT) + ', ' + path.relative(ROOT, TEXT_OUTPUT) + ', ' + path.relative(ROOT, EXPORTERS_OUTPUT) + ', public mirrors' + extraMirrorNote + ' match remediation_modules/view/*');
     process.exit(0);
 }
 
@@ -321,7 +337,7 @@ function buildNarrationTextModule(src) {
 function buildDocumentExportersModule(src) {
     const helperSource = _collectReachableSource(src, [
         '_buildAccessibleOfficeExport', '_mathmlToOmmlXml', '_rasterizeSvgToPngDataUrl', '_resolveActiveBrandForOffice', '_htmlToDocxSpec',
-        '_buildEpubPackageFiles', '_buildDaisyPackageFiles', '_buildBrailleBrf', '_altFmtHtmlToPlainText', 'validateEpubStructure',
+        '_buildEpubPackageFiles', '_buildDaisyPackageFiles', '_buildBrailleBrf', '_inspectBrailleExport', '_altFmtHtmlToPlainText', 'validateEpubStructure',
         '_audioReadyText', '_srStyleTextFromHtml', '_viewSanitizeMarkupForExport', '_concatAudioBlobs', '_epubCoreAudioBlob', '_buildMoSmil', '_buildMoOpf', '_buildMoNavXhtml',
     ]);
     const transformed = esbuild.transformSync(helperSource, {
@@ -349,6 +365,7 @@ window.AlloModules.AltFormatExports = {
   epub: _buildEpubPackageFiles,
   daisy: _buildDaisyPackageFiles,
   braille: _buildBrailleBrf,
+  brailleOmissionSummary: _inspectBrailleExport,
   plainText: _altFmtHtmlToPlainText,
   validateEpub: validateEpubStructure,
 };

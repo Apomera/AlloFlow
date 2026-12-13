@@ -1275,17 +1275,17 @@ const OrganizerReviewPanel = ({ request, sessionCode, t }) => { if (typeof t ===
     const url = URL.createObjectURL(new Blob([JSON.stringify({ kind: 'alloflow-organizer-review', version: 1, sessionCode, exportedAt: new Date().toISOString(), reflections: inbox.records }, null, 2)], { type: 'application/json;charset=utf-8' }));
     const link = document.createElement('a'); link.href = url; link.download = 'organizer-reflections-' + String(sessionCode).replace(/[^a-z0-9_-]/gi, '_') + '.json'; document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  return <section data-view-renderer="true" aria-label={tr('review_title', 'Review organizer reflections')} className="my-4 rounded-2xl border border-indigo-300 bg-white p-4 text-slate-900" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+  return <section data-view-renderer="true" data-help-key="organizer_review_panel" aria-label={tr('review_title', 'Review organizer reflections')} className="my-4 rounded-2xl border border-indigo-300 bg-white p-4 text-slate-900" style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
     <h3 className="text-lg font-bold">{tr('review_title', 'Review organizer reflections')}</h3>
     <p className="mt-2 text-sm">{tr('review_intro', 'Read learner thinking beside the diagram, compare revisions, and send feedback. Reflections are not automatically scored.')}</p>
     <p className="mt-2 text-sm">{tr('export_reminder', 'Export before ending the class. This inbox is kept on the teacher’s device until the session expires, is deleted, or the desktop runtime closes.')}</p>
-    <div className="my-3 flex flex-wrap gap-2"><button type="button" onClick={inbox.refresh} className="min-h-11 rounded-lg border border-indigo-600 px-3 font-bold">{tr('refresh', 'Refresh')}</button><button type="button" disabled={!inbox.records.length} onClick={exportWork} className="min-h-11 rounded-lg border border-indigo-600 px-3 font-bold disabled:opacity-50">{tr('export', 'Export reflections')}</button></div>
+    <div className="my-3 flex flex-wrap gap-2"><button type="button" data-help-key="organizer_review_refresh" onClick={inbox.refresh} className="min-h-11 rounded-lg border border-indigo-600 px-3 font-bold">{tr('refresh', 'Refresh')}</button><button type="button" data-help-key="organizer_review_export" disabled={!inbox.records.length} onClick={exportWork} className="min-h-11 rounded-lg border border-indigo-600 px-3 font-bold disabled:opacity-50">{tr('export', 'Export reflections')}</button></div>
     {inbox.error && <p role="alert" className="my-2 text-red-800">{inbox.error}</p>}
     <p role="status" aria-live="polite" className="text-sm">{inbox.loading ? tr('loading', 'Loading reflections…') : !inbox.records.length ? tr('empty', 'No reflections submitted yet.') : ''}</p>
     {!!record && <>
       <div className="my-4 grid gap-3 sm:grid-cols-2">
-        <label className="font-bold">{tr('learner_activity', 'Learner and activity')}<select aria-label={tr('learner_activity', 'Learner and activity')} value={groupKey} onChange={event => { setSelected(event.target.value); setRevisionId(''); }} className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-slate-400 bg-white p-2 font-normal">{[...groups.entries()].map(([key, values]) => <option key={key} value={key}>{values[0].studentName} — {values[0].diagram.title} ({values[0].activityId.slice(-6)})</option>)}</select></label>
-        <label className="font-bold">{tr('revision', 'Revision')}<select aria-label={tr('revision', 'Revision')} value={record.id} onChange={event => setRevisionId(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 bg-white p-2 font-normal">{revisions.map(item => <option key={item.id} value={item.id}>{tr('revision', 'Revision')} {item.revision} — {new Date(item.submittedAt).toLocaleString()}</option>)}</select></label>
+        <label className="font-bold">{tr('learner_activity', 'Learner and activity')}<select data-help-key="organizer_review_learner" aria-label={tr('learner_activity', 'Learner and activity')} value={groupKey} onChange={event => { setSelected(event.target.value); setRevisionId(''); }} className="mt-1 min-h-11 w-full min-w-0 rounded-lg border border-slate-400 bg-white p-2 font-normal">{[...groups.entries()].map(([key, values]) => <option key={key} value={key}>{values[0].studentName} — {values[0].diagram.title} ({values[0].activityId.slice(-6)})</option>)}</select></label>
+        <label className="font-bold">{tr('revision', 'Revision')}<select data-help-key="organizer_review_revision" aria-label={tr('revision', 'Revision')} value={record.id} onChange={event => setRevisionId(event.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 bg-white p-2 font-normal">{revisions.map(item => <option key={item.id} value={item.id}>{tr('revision', 'Revision')} {item.revision} — {new Date(item.submittedAt).toLocaleString()}</option>)}</select></label>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="min-w-0 rounded-xl border border-slate-300 bg-slate-50 p-4" aria-label={tr('diagram_reference', 'Diagram when activity started')}>
@@ -7428,7 +7428,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
     };
 
     return (
-        <div ref={presentationRef} onPointerDownCapture={handleTourInteraction} onKeyDownCapture={handleTourInteraction} className={presenting ? 'fixed inset-0 z-[9999] flex h-[100dvh] max-w-none flex-col overflow-hidden bg-slate-950 p-2 sm:p-4 focus:outline-none focus:ring-2 focus:ring-cyan-300 focus:ring-offset-2 focus:ring-offset-slate-950' : 'max-w-6xl mx-auto'} role={presenting ? 'dialog' : undefined} aria-modal={presenting ? 'true' : undefined} tabIndex={presenting ? -1 : undefined} aria-label={presenting ? (t('memory_palace.presentation_aria') || 'Memory Palace presentation') : undefined}>
+        <div ref={presentationRef} data-help-key="memory_palace_panel" onPointerDownCapture={handleTourInteraction} onKeyDownCapture={handleTourInteraction} className={presenting ? 'fixed inset-0 z-[9999] flex h-[100dvh] max-w-none flex-col overflow-hidden bg-slate-950 p-2 sm:p-4 focus:outline-none focus:ring-2 focus:ring-cyan-300 focus:ring-offset-2 focus:ring-offset-slate-950' : 'max-w-6xl mx-auto'} role={presenting ? 'dialog' : undefined} aria-modal={presenting ? 'true' : undefined} tabIndex={presenting ? -1 : undefined} aria-label={presenting ? (t('memory_palace.presentation_aria') || 'Memory Palace presentation') : undefined}>
             <div className={(presenting ? 'hidden ' : 'flex ') + 'items-center justify-between gap-3 mb-3 flex-wrap rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-indigo-50/40 p-3 sm:p-4'}>
                 <div className="w-full text-xs leading-relaxed text-slate-600">
                     <div className="mb-1 flex items-center gap-2 text-sm font-extrabold text-slate-900"><span className="h-2 w-2 rounded-full bg-indigo-500" aria-hidden="true" />{recall ? (t('memory_palace.practice_heading') || 'Recall practice') : (t('memory_palace.study_heading') || 'Explore, picture, remember')}</div>
@@ -7466,7 +7466,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             >
                                 {t('memory_palace.recall_exit') || 'Exit recall'}
                             </button>
-                            {!finished && <div className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2" data-palace-recall-pace="true">
+                            {!finished && <div className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2" data-palace-recall-pace="true" data-help-key="memory_palace_recall_pace">
                                 <label className="flex min-h-[44px] cursor-pointer items-center gap-3 text-xs font-bold text-slate-800">
                                     <input type="checkbox" checked={recallAutoAdvance} onChange={(event) => _setRecallPace(event.target.checked)} className="h-4 w-4 shrink-0 accent-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600" />
                                     {t('memory_palace.auto_advance') || 'Move on automatically'}
@@ -7485,6 +7485,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                 <button
                                     type="button"
                                     data-palace-tour-control="true"
+                                    data-help-key="memory_palace_cinematic_tour"
                                     onClick={() => {
                                         if (tourOpen) closeCinematicTour();
                                         else { tourOpenRef.current = true; setTourOpen(true); setNearbyEmpty(null); setQuickCreate(null); }
@@ -7499,6 +7500,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             )}
                             {hasContent && !failed && (
                                 <button type="button"
+                                    data-help-key="memory_palace_study_sheet"
                                     onClick={handlePrintStudySheet}
                                     className="flex items-center gap-1 bg-white text-slate-700 border border-slate-300 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-slate-50 transition-colors"
                                     title={t('memory_palace.sheet_tooltip') || 'Open a printable study sheet: the route, loci and mnemonics in walking order'}
@@ -7508,6 +7510,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             )}
                             {hasContent && !failed && (
                                 <button type="button"
+                                    data-help-key="memory_palace_present"
                                     onClick={handlePresentation}
                                     disabled={routeEditing}
                                     className="flex items-center gap-1 bg-slate-900 text-white border border-slate-700 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-slate-800 transition-colors disabled:cursor-not-allowed disabled:opacity-40"
@@ -7518,6 +7521,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             )}
                             {hasContent && !failed && !noWalk && persist && (
                                 <button type="button"
+                                    data-help-key="memory_palace_customize_toggle"
                                     onClick={() => setCustomizeOpen((o) => !o)}
                                     aria-expanded={customizeOpen ? 'true' : 'false'}
                                     className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold transition-colors border ${customizeOpen ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50'}`}
@@ -7534,6 +7538,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                 <div className="flex flex-wrap gap-2">                            {hasContent && !failed && !noWalk && recallEligible && (
                                 <button type="button"
                                     data-recall-mode="bank"
+                                    data-help-key="memory_palace_recall_walk"
                                     onClick={() => startRecall('bank', false)}
                                     disabled={artBusy || routeEditing || (isTeacherMode && liveRecallReadiness?.ok === false)}
                                     className="flex items-center gap-1 bg-indigo-700 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-indigo-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
@@ -7545,6 +7550,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             {hasContent && !failed && !noWalk && recallEligible && (
                                 <button type="button"
                                     data-recall-mode="self"
+                                    data-help-key="memory_palace_self_check"
                                     onClick={() => startRecall('self', false)}
                                     disabled={artBusy || routeEditing || (isTeacherMode && liveRecallReadiness?.ok === false)}
                                     className="flex items-center gap-1 bg-white text-indigo-700 border border-indigo-300 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-indigo-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -7556,6 +7562,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             {hasContent && !failed && recallEligible && isTeacherMode && (
                                 <button type="button"
                                     data-recall-mode="type"
+                                    data-help-key="memory_palace_expert_recall"
                                     onClick={() => startRecall('type', false)}
                                     disabled={artBusy || routeEditing || (isTeacherMode && liveRecallReadiness?.ok === false)}
                                     className="flex items-center gap-1 bg-white text-amber-700 border border-amber-300 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-amber-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -7578,6 +7585,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                 <div className="flex flex-wrap gap-2">
                             {hasContent && !failed && !noWalk && persist && _alloRuntimeAiAvailable() && (
                                 <button type="button"
+                                    data-help-key="memory_palace_direct_ai"
                                     onClick={() => { setDirectMode((d) => !d); setDirectEval(null); }}
                                     aria-pressed={directMode}
                                     className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold transition-colors border ${directMode ? 'bg-fuchsia-600 text-white border-fuchsia-600' : 'bg-white text-fuchsia-700 border-fuchsia-300 hover:bg-fuchsia-50'}`}
@@ -7588,6 +7596,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             )}
                             {hasContent && !failed && !noWalk && persist && (
                                 <button type="button"
+                                    data-help-key="memory_palace_decorate"
                                     onClick={() => setDecorMode((d) => !d)}
                                     aria-pressed={decorMode ? 'true' : 'false'}
                                     className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold transition-colors border ${decorMode ? 'bg-emerald-700 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-300 hover:bg-emerald-50'}`}
@@ -7598,6 +7607,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             )}
                             {hasContent && !failed && !noWalk && persist && (
                                 <button type="button"
+                                    data-help-key="memory_palace_build"
                                     onClick={() => { setBuildMode((b) => !b); setPendingSpot(null); setDecorMode(false); setDirectMode(false); }}
                                     aria-pressed={buildMode ? 'true' : 'false'}
                                     className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold transition-colors border ${buildMode ? 'bg-sky-700 text-white border-sky-600' : 'bg-white text-sky-700 border-sky-300 hover:bg-sky-50'}`}
@@ -7608,6 +7618,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             )}
                             {hasContent && !failed && !noWalk && canImagen && persist && (
                                 <button type="button"
+                                    data-help-key="memory_palace_relief"
                                     onClick={() => setReliefOn((r) => !r)}
                                     disabled={artBusy}
                                     aria-pressed={reliefOn ? 'true' : 'false'}
@@ -7619,6 +7630,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             )}
                             {hasContent && !failed && !noWalk && canImagen && persist && (
                                 <button type="button"
+                                    data-help-key="memory_palace_furnish_ai"
                                     onClick={handleFurnish}
                                     disabled={artBusy}
                                     className="flex items-center gap-1 bg-gradient-to-r from-violet-600 to-indigo-600 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
@@ -7631,6 +7643,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             )}
                             {hasContent && !failed && !noWalk && persist && _alloRuntimeAiAvailable() && (
                                 <button type="button"
+                                    data-help-key="memory_palace_sculpt_3d"
                                     onClick={handleSculpt}
                                     disabled={artBusy || !window.AlloModules?.Prim3D}
                                     className="flex items-center gap-1 bg-gradient-to-r from-slate-600 to-slate-800 text-white px-3 py-1.5 rounded-full text-xs font-bold shadow-sm hover:shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
@@ -7653,6 +7666,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                             )}
                             {hasContent && !failed && !noWalk && persist && (imageCount > 0 || objectCount > 0) && !artBusy && (
                                 <button type="button"
+                                    data-help-key="memory_palace_clear_art"
                                     onClick={() => {
                                         // Drop ONLY the generated art — keep the spaced-repetition mastery
                                         // (which also lives in this store), so clearing images doesn't wipe review progress.
@@ -7671,7 +7685,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                 </div></div>
                             )}
 
-                            {hasContent && !failed && !noWalk && persist && (<div className="col-span-full flex flex-wrap items-center gap-3 px-1" data-palace-setting-row="true"><span className="text-xs font-extrabold uppercase tracking-wider text-slate-600">{t('memory_palace.theme_label') || 'Palace setting'}</span>                            {hasContent && !failed && !noWalk && persist && (
+                            {hasContent && !failed && !noWalk && persist && (<div className="col-span-full flex flex-wrap items-center gap-3 px-1" data-palace-setting-row="true" data-help-key="memory_palace_theme_setting"><span className="text-xs font-extrabold uppercase tracking-wider text-slate-600">{t('memory_palace.theme_label') || 'Palace setting'}</span>                            {hasContent && !failed && !noWalk && persist && (
                                 <div className="grid w-full grid-cols-3 items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1 sm:flex sm:w-auto" role="group" aria-label={t('memory_palace.theme_label') || 'Palace setting'}>
                                     {((window.AlloModules && window.AlloModules.MemoryPalace && window.AlloModules.MemoryPalace.THEME_KEYS) || ['gallery', 'pasture', 'space']).map((thm) => {
                                         const on = paletteTheme === thm;
@@ -7740,6 +7754,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                     </div>
                     {recallEligible && (
                         <button type="button"
+                            data-help-key="memory_palace_spaced_review"
                             onClick={() => startRecall('bank', false, 'forward', (dueInfo.due || []).concat(dueInfo.newIds || []))}
                             className="min-h-[44px] flex-shrink-0 flex items-center gap-1 bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm hover:bg-amber-800 transition-colors"
                         >
@@ -7772,7 +7787,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                     {(persist && progressStops.length > 1) && (
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                             {!routeEditing && (
-                                <button type="button" onClick={beginRouteEdit} disabled={!!furnishing || !!sculpting || !!directBusy || quickCreate?.status === 'generating'}
+                                <button type="button" data-help-key="memory_palace_route_editor" onClick={beginRouteEdit} disabled={!!furnishing || !!sculpting || !!directBusy || quickCreate?.status === 'generating'}
                                     className="min-h-11 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-extrabold text-indigo-800 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700">
                                     ↕ {t('memory_palace.route_arrange') || 'Arrange walking route'}
                                 </button>
@@ -8263,6 +8278,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                     {persist && !mnEditing && (
                         <button
                             type="button"
+                            data-help-key="memory_palace_own_mnemonic"
                             onClick={() => { setMnDraft(current.source === 'self' ? (current.mnemonic || '') : ''); setMnEditing(true); }}
                             className="mt-2 rounded-full border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-700 transition-colors hover:bg-indigo-100"
                             title={t('memory_palace.own_tooltip') || 'Write the picture in your own words — an image you invent yourself is easier to recall than one you were handed'}
@@ -8494,7 +8510,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                 </div>
             )}
             {!presenting && recall && (
-                <div ref={recallPanelRef} onClickCapture={(event) => { recallKeyboardRef.current = event.detail === 0; }} data-palace-recall-panel="true">
+                <div ref={recallPanelRef} onClickCapture={(event) => { recallKeyboardRef.current = event.detail === 0; }} data-palace-recall-panel="true" data-help-key="memory_palace_recall_answer">
             {!finished && recall.choiceFallback && (
                 <div className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-950" role="status" data-palace-choice-fallback="true">
                     <p className="font-bold">{t('memory_palace.repeated_answers_heading') || 'Guided self-check for repeated answers'}</p>

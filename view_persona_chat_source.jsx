@@ -728,7 +728,7 @@ function PersonaChatView(props) {
   };
   var renderSourcePassageDrawer = function () {
     if (!isSourceDrawerOpen || !_indexedPersonaSource.paragraphs.length) return null;
-    return <section data-persona-source-drawer aria-label="Lesson source passage" className="shrink-0 border-b border-teal-200 bg-teal-50/90 px-4 py-3 text-xs text-slate-800 max-h-52 overflow-y-auto custom-scrollbar">
+    return <section data-persona-source-drawer aria-label={inquiryLabel('source_passage_aria', 'Lesson source passage')} className="shrink-0 border-b border-teal-200 bg-teal-50/90 px-4 py-3 text-xs text-slate-800 max-h-52 overflow-y-auto custom-scrollbar">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <span className="font-black text-teal-900 uppercase tracking-wider">Lesson Source Passage (¶1–¶{_indexedPersonaSource.paragraphs.length})</span>
         <div className="flex items-center gap-2">
@@ -773,7 +773,7 @@ function PersonaChatView(props) {
         <span className="font-black uppercase tracking-wider text-indigo-800 mr-1.5">{tip.label || 'Inquiry tip'}:</span>
         <span>{tip.note}</span>
       </div>
-      <button type="button" aria-label="Dismiss tip" onClick={function () { setCoachingDismissed(true); }} className="shrink-0 rounded px-1.5 py-0.5 text-indigo-700 hover:bg-indigo-100 font-bold">×</button>
+      <button type="button" aria-label={inquiryLabel('dismiss_tip_aria', 'Dismiss tip')} onClick={function () { setCoachingDismissed(true); }} className="shrink-0 rounded px-1.5 py-0.5 text-indigo-700 hover:bg-indigo-100 font-bold">×</button>
     </div>;
   };
   var renderTeacherTierInspector = function (options) {
@@ -996,7 +996,7 @@ function PersonaChatView(props) {
         <div role="status" data-persona-preflight-nudge className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <p className="font-bold leading-relaxed">{personaState.preflightNudge.nudge}</p>
-            <button type="button" aria-label="Dismiss coaching nudge" onClick={function () { if (typeof setPersonaState === 'function') setPersonaState(function (p) { return Object.assign({}, p, { preflightNudge: null }); }); }} className="shrink-0 rounded px-1.5 py-0.5 font-bold text-amber-800 hover:bg-amber-100">×</button>
+            <button type="button" aria-label={inquiryLabel('dismiss_coaching_nudge_aria', 'Dismiss coaching nudge')} onClick={function () { if (typeof setPersonaState === 'function') setPersonaState(function (p) { return Object.assign({}, p, { preflightNudge: null }); }); }} className="shrink-0 rounded px-1.5 py-0.5 font-bold text-amber-800 hover:bg-amber-100">×</button>
           </div>
           {Array.isArray(personaState.preflightNudge.stems) && personaState.preflightNudge.stems.length > 0 && (
             <div className="flex flex-wrap gap-1.5">

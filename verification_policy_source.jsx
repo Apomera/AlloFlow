@@ -12,9 +12,10 @@ function _alloDeriveVerificationState(input) {
     if (v == null || typeof v === 'symbol') return '';
     try { return String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ''); } catch (_) { return ''; }
   };
-  var ai = input.ai || input.verificationAudit || null;
-  var axe = input.axe || input.axeAudit || null;
-  var ea = input.equalAccess || input.secondEngineAudit || null;
+  var rawEv = input.evidence && typeof input.evidence === 'object' ? input.evidence : null;
+  var ai = input.ai || input.verificationAudit || (rawEv && (rawEv.ai || rawEv.verificationAudit)) || null;
+  var axe = input.axe || input.axeAudit || (rawEv && (rawEv.axe || rawEv.axeAudit)) || null;
+  var ea = input.equalAccess || input.secondEngineAudit || (rawEv && (rawEv.equalAccess || rawEv.secondEngineAudit)) || null;
   var reasons = [];
   var _finite = function (v) { return typeof v === 'number' && Number.isFinite(v); };
   var _count = function (v) { return _finite(v) ? Math.max(0, Math.floor(v)) : null; };
@@ -36,12 +37,13 @@ function _alloDeriveVerificationState(input) {
     });
 
   var aiStatus = 'unavailable';
-  var aiIssues = Array.isArray(ai && ai.issues)
+  var aiNotExecuted = !!(ai && ai.executed === false);
+  var aiIssues = !aiNotExecuted && Array.isArray(ai && ai.issues)
     ? ai.issues.filter(function (issue) { return issue != null && issue !== ''; })
     : null;
   var aiFindingCount = null;
   var aiReviewCount = 0;
-  if (!_finite(ai && ai.score)) {
+  if (aiNotExecuted || !_finite(ai && ai.score)) {
     reasons.push('ai-unavailable');
   } else {
     aiFindingCount = aiIssues
@@ -49,7 +51,7 @@ function _alloDeriveVerificationState(input) {
       : (_count(ai && ai.issueCount) !== null ? _count(ai && ai.issueCount) : _count(ai && ai.totalIssues));
     aiReviewCount = aiIssues
       ? aiIssues.filter(function (issue) { return !!(issue && issue.requiresManualReview === true); }).length
-      : 0;
+      : (_count(ai && ai.reviewCount) !== null ? _count(ai && ai.reviewCount) : (_count(ai && ai.needsReview) !== null ? _count(ai && ai.needsReview) : 0));
     if (aiReviewCount > 0) reasons.push('ai-manual-review:' + aiReviewCount);
     var _aiPartial = !!(input.aiIncomplete || input.aiVerificationIncomplete || ai._partialAudit || ai.partial || ai._scoreDegraded || ai.scoreDegraded || ai.synthesized);
     if (_aiPartial) {
@@ -71,7 +73,7 @@ function _alloDeriveVerificationState(input) {
   var axeStatus = 'unavailable';
   var axeReviewCount = 0;
   var axeFindingCount = null;
-  if (!_finite(axe && axe.score)) {
+  if ((axe && axe.executed === false) || !_finite(axe && axe.score)) {
     reasons.push('axe-unavailable');
   } else {
     axeFindingCount = _count(axe && axe.totalViolations);
@@ -96,7 +98,7 @@ function _alloDeriveVerificationState(input) {
   var eaStatus = 'unavailable';
   var eaReviewCount = 0;
   var eaFindingCount = null;
-  if (!_finite(ea && ea.score)) {
+  if ((ea && ea.executed === false) || !_finite(ea && ea.score)) {
     reasons.push('equal-access-unavailable');
   } else {
     eaFindingCount = _count(ea && ea.failViolations);
@@ -147,13 +149,33 @@ function _alloDeriveVerificationState(input) {
   var knownFindingCount = (aiFindingCount || 0) + (axeFindingCount || 0) + (eaFindingCount || 0);
   var hasKnownFailures = knownFindingCount > 0;
   var hasReviewEvidence = reviewCount > 0 || aiStatus === 'complete-with-review' || axeStatus === 'complete-with-review' || eaStatus === 'complete-with-review';
+  var wcag22Layout = null;
+  var rawWcag22 = (axeStatus !== 'unavailable' && axe && axe.wcag22LayoutChecks && typeof axe.wcag22LayoutChecks === 'object') ? axe.wcag22LayoutChecks : null;
+  if (rawWcag22 && rawWcag22.skipped === false) {
+    var reflowFailed = rawWcag22.reflow320 && rawWcag22.reflow320.passed === false;
+    var spacingFailed = rawWcag22.textSpacing && rawWcag22.textSpacing.passed === false;
+    var targetFailed = rawWcag22.targetSize && rawWcag22.targetSize.passed === false;
+    var layoutFailureCount = (reflowFailed ? 1 : 0) + (spacingFailed ? 1 : 0) + (targetFailed ? 1 : 0);
+    wcag22Layout = {
+      reflow320Passed: !reflowFailed,
+      textSpacingPassed: !spacingFailed,
+      targetSizePassed: !targetFailed,
+      failureCount: layoutFailureCount,
+    };
+    if (layoutFailureCount > 0) {
+      if (reflowFailed) reasons.push('wcag22-reflow-320px-overflow');
+      if (spacingFailed) reasons.push('wcag22-text-spacing-clipping');
+      if (targetFailed) reasons.push('wcag22-target-size-undersized');
+    }
+  }
+  var layoutChecksPassed = !wcag22Layout || wcag22Layout.failureCount === 0;
   // Execution coverage and outcome are deliberately separate. An engine can
   // finish successfully and report barriers; that is a complete execution, not
   // a fully verified success.
   var outcomeState = hasKnownFailures
     ? 'fail'
-    : (hasReviewEvidence ? 'review-required' : (engineExecutionComplete ? 'pass' : 'unknown'));
-  var testedScopeComplete = engineExecutionComplete && !hasKnownFailures && !hasReviewEvidence;
+    : (hasReviewEvidence ? 'review-required' : (engineExecutionComplete ? (layoutChecksPassed ? 'pass' : 'pass-with-layout-caution') : 'unknown'));
+  var testedScopeComplete = engineExecutionComplete && !hasKnownFailures && !hasReviewEvidence && layoutChecksPassed;
   var verificationState = allUnavailable
     ? 'unavailable'
     : (!engineExecutionComplete
@@ -169,9 +191,9 @@ function _alloDeriveVerificationState(input) {
     pdfUaSelfCheck: typeof input.pdfUaSelfCheck === 'string' && input.pdfUaSelfCheck.trim() ? _stripCtl(input.pdfUaSelfCheck).trim().slice(0, 80) : 'not-run'
   };
   var scoreEvidence = {
-    ai: _finite(ai && ai.score) ? ai.score : null,
-    axe: _finite(axe && axe.score) ? axe.score : null,
-    equalAccess: _finite(ea && ea.score) ? ea.score : null
+    ai: aiStatus !== 'unavailable' && _finite(ai && ai.score) ? ai.score : null,
+    axe: axeStatus !== 'unavailable' && _finite(axe && axe.score) ? axe.score : null,
+    equalAccess: eaStatus !== 'unavailable' && _finite(ea && ea.score) ? ea.score : null
   };
   var knownFindings = {
     aiIssues: aiFindingCount,
@@ -181,7 +203,8 @@ function _alloDeriveVerificationState(input) {
   };
   var fullyVerifiedSuccess = verificationState === 'complete'
     && executionState === 'complete'
-    && outcomeState === 'pass';
+    && outcomeState === 'pass'
+    && layoutChecksPassed;
   // Build the result in a var (rather than a two-space `return {`) because the
   // pipeline-integrity checker locates the factory export through that token.
   var result = {
@@ -193,6 +216,7 @@ function _alloDeriveVerificationState(input) {
     verificationScope: staticSourceScope ? 'static-source' : 'full-output',
     testedScopeComplete: testedScopeComplete,
     engineExecutionComplete: engineExecutionComplete,
+    layoutChecksPassed: layoutChecksPassed,
     fullyVerifiedSuccess: fullyVerifiedSuccess,
     success: fullyVerifiedSuccess,
     afterScoreVerified: fullyVerifiedSuccess,
@@ -203,6 +227,7 @@ function _alloDeriveVerificationState(input) {
     scoreEvidence: scoreEvidence,
     reasons: reasons
   };
+  if (wcag22Layout) result.wcag22Layout = wcag22Layout;
   return result;
 }
 
@@ -240,6 +265,9 @@ function _alloFormatVerificationReason(reason) {
     match = value.match(/^equal-access-confirmed-failures:(\d+)$/);
     if (match) return match[1] + ' confirmed IBM Equal Access failure' + (Number(match[1]) === 1 ? '' : 's') + ' remain.';
     if (value === 'secondary-action-requires-canonical-verification') return 'This edit needs a fresh three-engine verification before its score can be certified.';
+    if (value === 'wcag22-reflow-320px-overflow') return 'Page overflows horizontally at 320px width (WCAG 1.4.10 Reflow).';
+    if (value === 'wcag22-text-spacing-clipping') return 'Text is clipped when WCAG 1.4.12 text spacing overrides are applied.';
+    if (value === 'wcag22-target-size-undersized') return 'One or more interactive controls are smaller than 24×24 CSS pixels (WCAG 2.5.8 Target Size).';
     if (/^[a-z0-9-]+(?::\d+)?$/i.test(value)) return 'Verification evidence needs manual review.';
     return value;
 }

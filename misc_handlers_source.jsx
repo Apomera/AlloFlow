@@ -1215,7 +1215,12 @@ const handleLoadProject = (e, deps) => {
             // when loading Student B's or a teacher's file.
             [
                 ['__alloflowSelEngagement', ['alloflow_sel_streak', 'alloflow_sel_tool_usage'], 'alloflow-sel-engagement-restored', !rawData.selEngagement],
-                ['__alloflowBirdLab', ['birdLab.lifeList.v1', 'birdLab.badges.v1'], 'alloflow-birdlab-restored', !rawData.birdLab],
+                ['__alloflowBirdLab', [
+                    'birdLab.lifeList.v1', 'birdLab.badges.v1', 'birdLab.progress.v1',
+                    'birdLab.rounds.v1', 'birdLab.evidence.v1', 'birdLab.reports.v1',
+                    'birdLab.session.v1', 'birdLab.sessions.v1', 'birdLab.habitatStyle.v1',
+                    'birdLab.fieldNotebook.v1', 'birdLab.fieldObsTimed.v1', 'birdLab.woodland3d.v1'
+                ], 'alloflow-birdlab-restored', !rawData.birdLab],
                 ['__alloflowOpticsLab', ['opticsLab.state.v1'], 'alloflow-opticslab-restored', !rawData.opticsLab],
                 ['__alloflowStatsLab', ['statsLab.state.v1'], 'alloflow-statslab-restored', !rawData.statsLab],
                 ['__alloflowWeldLab', ['weldLab.defectCatalog.v1', 'weldLab.badges.v1'], 'alloflow-weldlab-restored', !rawData.weldLab],
@@ -1280,6 +1285,21 @@ const handleLoadProject = (e, deps) => {
                     }
                     if (rawData.birdLab.badges) {
                         _mirrorWrite('birdLab.badges.v1', JSON.stringify(rawData.birdLab.badges));
+                    }
+                    if (rawData.birdLab.woodland && typeof rawData.birdLab.woodland === 'object') {
+                        _mirrorWrite('birdLab.woodland3d.v1', JSON.stringify(rawData.birdLab.woodland));
+                    }
+                    if (Array.isArray(rawData.birdLab.fieldNotebook)) {
+                        _mirrorWrite('birdLab.fieldNotebook.v1', JSON.stringify(rawData.birdLab.fieldNotebook));
+                    }
+                    if (rawData.birdLab.xp !== undefined || rawData.birdLab.xpLedger) {
+                        _mirrorWrite('birdLab.progress.v1', JSON.stringify({ xp: Number(rawData.birdLab.xp) || 0, ledger: rawData.birdLab.xpLedger || {} }));
+                    }
+                    if (rawData.birdLab.evidenceLog) {
+                        _mirrorWrite('birdLab.evidence.v1', JSON.stringify(rawData.birdLab.evidenceLog));
+                    }
+                    if (rawData.birdLab.reportHistory) {
+                        _mirrorWrite('birdLab.reports.v1', JSON.stringify(rawData.birdLab.reportHistory));
                     }
                     window.dispatchEvent(new CustomEvent('alloflow-birdlab-restored'));
                 } catch (e) { warnLog && warnLog('BirdLab restore failed:', _projectDiagnosticErrorSummary(e)); }

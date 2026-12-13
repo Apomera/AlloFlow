@@ -204,7 +204,7 @@ const revisions = [
   {
     id: 'eppp-b014-lifespan-2', expectedAnswerIndex: 3, expectedDifficulty: 'advanced', targetDifficulty: 'advanced',
     expectedPrompt: 'A trainee says Gilligan\'s critique established that women reason through care whereas men reason through justice. Which response best preserves the historical critique without overstating the evidence?',
-    prompt: 'A trainee asks how to teach Gilligan’s critique without stereotyping students by sex. Which summary is most defensible?',
+    prompt: 'A trainee asks how to teach Gilligan’s moral-development critique without stereotyping students by sex. Which summary is most defensible?',
     choices: [
       'Treat care reasoning as a biologically mature endpoint that replaces justice reasoning',
       'Describe care and justice as context-sensitive perspectives that can coexist in one person',

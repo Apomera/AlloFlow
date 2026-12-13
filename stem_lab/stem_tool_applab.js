@@ -18792,8 +18792,11 @@ test('no a11y violations', async () => {
 
   window.StemLab.registerTool('appLab', { color: 'indigo',
     title: 'AppLab',
+    label: 'AppLab',
     icon: '\uD83D\uDCF1',
     description: 'Describe an app or science demo and AI builds it instantly. Edit the code, iterate, and export.',
+    desc: 'Describe an app or science demo and AI builds it instantly. Edit the code, iterate, and export.',
+    color: 'violet',
     category: 'technology',
     gradeRange: 'K-12',
     questHooks: [

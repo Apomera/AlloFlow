@@ -145,7 +145,8 @@
     render: function (ctx) {
       var React = ctx.React;
       var h = React.createElement;
-      var t = ctx.t || function (k, fb) { return fb != null ? fb : k; };
+      var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === '' || v === k) ? (fb != null ? fb : k) : v; };
+      var t = __alloT;
       var announceToSR = ctx.announceToSR;
       var setLabToolData = ctx.setToolData;
       var setStemLabTool = ctx.setStemLabTool;
@@ -174,9 +175,25 @@
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _sel = React.useState(''); var selectedId = _sel[0], setSelectedId = _sel[1];
 
-      var selectedStarter = CIRCUIT_STARTERS[0];
-      for (var ci = 0; ci < CIRCUIT_STARTERS.length; ci++) {
-        if (CIRCUIT_STARTERS[ci].id === selectedId) { selectedStarter = CIRCUIT_STARTERS[ci]; break; }
+      var circuitStarters = [
+        { id: '', label: __alloT('stem.circuitShelf.starter_all_label', 'All 6 Builds'), topic: __alloT('stem.circuitShelf.starter_all_topic', 'Full Bench'), grades: __alloT('stem.circuitShelf.starter_all_grades', 'Gr 5–12'), mode: 'bench',
+          cue: __alloT('stem.circuitShelf.starter_all_cue', 'Choose from six real CircuitJS build-and-measure challenges with a Predict → Explore → Explain coach.') },
+        { id: 'series-parallel', label: __alloT('stem.circuitShelf.starter_series_parallel_label', 'Series vs. Parallel'), topic: __alloT('stem.circuitShelf.starter_series_parallel_topic', 'Lamp Brightness'), grades: __alloT('stem.circuitShelf.starter_series_parallel_grades', 'Gr 5–10'), mode: 'series-parallel',
+          cue: __alloT('stem.circuitShelf.starter_series_parallel_cue', 'Compare single-loop and branched bulb layouts — predict brightness and what happens if one lamp opens.') },
+        { id: 'ohms-law', label: __alloT('stem.circuitShelf.starter_ohms_law_label', 'Ohm’s Law'), topic: __alloT('stem.circuitShelf.starter_ohms_law_topic', 'V, I, R Meter Loop'), grades: __alloT('stem.circuitShelf.starter_ohms_law_grades', 'Gr 7–12'), mode: 'ohms-law',
+          cue: __alloT('stem.circuitShelf.starter_ohms_law_cue', 'Wire a voltage source, resistor, and ammeter to test how changing resistance shifts loop current.') },
+        { id: 'rc-charging', label: __alloT('stem.circuitShelf.starter_rc_charging_label', 'RC Charging'), topic: __alloT('stem.circuitShelf.starter_rc_charging_topic', 'Time Constant'), grades: __alloT('stem.circuitShelf.starter_rc_charging_grades', 'Gr 9–12'), mode: 'rc-charging',
+          cue: __alloT('stem.circuitShelf.starter_rc_charging_cue', 'Probe capacitor voltage on the scope after closing the switch and observe how R shapes the curve.') },
+        { id: 'voltage-divider', label: __alloT('stem.circuitShelf.starter_voltage_divider_label', 'Voltage Divider'), topic: __alloT('stem.circuitShelf.starter_voltage_divider_topic', 'Series Tap Node'), grades: __alloT('stem.circuitShelf.starter_voltage_divider_grades', 'Gr 8–12'), mode: 'voltage-divider',
+          cue: __alloT('stem.circuitShelf.starter_voltage_divider_cue', 'Tap the midpoint between two resistors to investigate how resistance ratio splits supply voltage.') },
+        { id: 'logic-gates', label: __alloT('stem.circuitShelf.starter_logic_gates_label', 'Logic Gates'), topic: __alloT('stem.circuitShelf.starter_logic_gates_topic', 'Digital AND / OR'), grades: __alloT('stem.circuitShelf.starter_logic_gates_grades', 'Gr 9–12'), mode: 'logic-gates',
+          cue: __alloT('stem.circuitShelf.starter_logic_gates_cue', 'Toggle digital inputs A and B to test gate outputs and verify truth-table behavior live.') },
+        { id: 'short-circuit', label: __alloT('stem.circuitShelf.starter_short_circuit_label', 'Short Circuit'), topic: __alloT('stem.circuitShelf.starter_short_circuit_topic', 'Low-R Bypass'), grades: __alloT('stem.circuitShelf.starter_short_circuit_grades', 'Gr 6–10'), mode: 'short-circuit',
+          cue: __alloT('stem.circuitShelf.starter_short_circuit_cue', 'Compare normal load current against an unintended low-resistance path and see why fuses matter.') }
+      ];
+      var selectedStarter = circuitStarters[0];
+      for (var ci = 0; ci < circuitStarters.length; ci++) {
+        if (circuitStarters[ci].id === selectedId) { selectedStarter = circuitStarters[ci]; break; }
       }
 
       var aiOn = !!(ctx.aiHintsEnabled && typeof ctx.callGemini === 'function');
@@ -247,20 +264,20 @@
         try { w = window.open(url, 'alloflow-circuit-shelf', 'width=1280,height=860'); } catch (_) { w = null; }
         if (!w) {
           setPopupState('blocked');
-          if (announceToSR) announceToSR(t('stem.circuitShelf.popup_blocked', 'The Circuit Shelf window was blocked. Allow pop-ups for this page, then try again.'));
+          if (announceToSR) announceToSR(__alloT('stem.circuitShelf.popup_blocked', 'The Circuit Shelf window was blocked. Allow pop-ups for this page, then try again.'));
           return;
         }
         _win.current = w;
         _circuitshelfPopup = w;
         setPopupState('opening');
         bumpSlice('openedCount');
-        if (announceToSR) announceToSR(t('stem.circuitShelf.opened_sr', 'Opened the Circuit Shelf in a new window.'));
+        if (announceToSR) announceToSR(__alloT('stem.circuitShelf.opened_sr', 'Opened the Circuit Shelf in a new window.'));
       }
 
       function returnToLab() {
         if (typeof setStemLabTool !== 'function') return;
         setStemLabTool(returnTool || null);
-        if (announceToSR) announceToSR(returnTool ? t('stem.circuitShelf.returned_sr', 'Returned to Circuit Builder.') : t('stem.circuitShelf.returned_catalog_sr', 'Returned to the STEAM Lab tools.'));
+        if (announceToSR) announceToSR(returnTool ? __alloT('stem.circuitShelf.returned_sr', 'Returned to Circuit Builder.') : __alloT('stem.circuitShelf.returned_catalog_sr', 'Returned to the STEAM Lab tools.'));
       }
 
       var pal = isContrast ? {
@@ -299,14 +316,14 @@
       };
 
       var statusMeta = popupState === 'open'
-        ? { color: isContrast ? '#66ff66' : (isLight ? '#047857' : '#6ee7b7'), dot: '#10b981', text: t('stem.circuitShelf.open_note', 'Circuit Shelf is open. Keep this AlloFlow window open too — it powers the AI coach.') }
+        ? { color: isContrast ? '#66ff66' : (isLight ? '#047857' : '#6ee7b7'), dot: '#10b981', text: __alloT('stem.circuitShelf.open_note', 'Circuit Shelf is open. Keep this AlloFlow window open too — it powers the AI coach.') }
         : popupState === 'opening'
-          ? { color: isContrast ? '#00ffff' : (isLight ? '#0369a1' : '#7dd3fc'), dot: '#38bdf8', text: t('stem.circuitShelf.opening_note', 'Opening Circuit Shelf. If it does not appear, check your pop-up settings.') }
+          ? { color: isContrast ? '#00ffff' : (isLight ? '#0369a1' : '#7dd3fc'), dot: '#38bdf8', text: __alloT('stem.circuitShelf.opening_note', 'Opening Circuit Shelf. If it does not appear, check your pop-up settings.') }
           : popupState === 'blocked'
-            ? { color: isContrast ? '#ffff00' : (isLight ? '#b45309' : '#fcd34d'), dot: '#f59e0b', text: t('stem.circuitShelf.blocked_note', 'Pop-up blocked — allow pop-ups for this page and try again.') }
+            ? { color: isContrast ? '#ffff00' : (isLight ? '#b45309' : '#fcd34d'), dot: '#f59e0b', text: __alloT('stem.circuitShelf.blocked_note', 'Pop-up blocked — allow pop-ups for this page and try again.') }
             : popupState === 'closed'
-              ? { color: pal.muted, dot: '#94a3b8', text: t('stem.circuitShelf.closed_note', 'Circuit Shelf was closed. You can reopen it whenever you are ready.') }
-              : { color: pal.muted, dot: aiOn ? '#fbbf24' : '#94a3b8', text: t('stem.circuitShelf.ready_note', 'Ready to wire — choose a challenge schematic below or launch the full bench.') };
+              ? { color: pal.muted, dot: '#94a3b8', text: __alloT('stem.circuitShelf.closed_note', 'Circuit Shelf was closed. You can reopen it whenever you are ready.') }
+              : { color: pal.muted, dot: aiOn ? '#fbbf24' : '#94a3b8', text: __alloT('stem.circuitShelf.ready_note', 'Ready to wire — choose a challenge schematic below or launch the full bench.') };
 
       // Build schematic preview SVG elements tailored to the selected CircuitJS challenge (zero answer spoilers!)
       var mode = selectedStarter.mode;
@@ -351,7 +368,7 @@
           h('line', { key: 'scg', x1: 348, y1: 98, x2: 602, y2: 98, stroke: '#475569', strokeWidth: 1 }),
           !isContrast && h('path', { key: 'sccg', d: 'M352 96 Q410 46 594 40', fill: 'none', stroke: pal.ok, strokeWidth: 6, opacity: 0.22 }),
           h('path', { key: 'scc', className: 'cs-scope-trace', d: 'M352 96 Q410 46 594 40', fill: 'none', stroke: pal.ok, strokeWidth: 2, strokeDasharray: '5 4' }),
-          h('text', { key: 'sct', x: 350, y: 38, fill: '#e2e8f0', fontSize: 11, fontWeight: 700 }, t('stem.circuitShelf.svg_scope_rc', 'SCOPE: Vc(t) = ?'))
+          h('text', { key: 'sct', x: 350, y: 38, fill: '#e2e8f0', fontSize: 11, fontWeight: 700 }, __alloT('stem.circuitShelf.svg_scope_rc', 'SCOPE: Vc(t) = ?'))
         );
       } else if (mode === 'voltage-divider') {
         schematicNodes.push(
@@ -367,8 +384,8 @@
           h('text', { key: 'vdl', x: 312, y: 82, textAnchor: 'middle', fill: pal.accent, fontSize: 11, fontWeight: 800 }, 'V?'),
           h('text', { key: 'r1t', x: 194, y: 65, fill: '#f8fafc', fontSize: 11, fontWeight: 700 }, 'R1'),
           h('text', { key: 'r2t', x: 194, y: 100, fill: '#f8fafc', fontSize: 11, fontWeight: 700 }, 'R2'),
-          h('text', { key: 'vdt2', x: 344, y: 74, fill: '#e2e8f0', fontSize: 11, fontWeight: 700 }, t('stem.circuitShelf.svg_vout', 'Tap node Vout')),
-          h('text', { key: 'vdt3', x: 344, y: 92, fill: '#cbd5e1', fontSize: 11 }, t('stem.circuitShelf.svg_vout_sub', 'Measure & compare ratio'))
+          h('text', { key: 'vdt2', x: 344, y: 74, fill: '#e2e8f0', fontSize: 11, fontWeight: 700 }, __alloT('stem.circuitShelf.svg_vout', 'Tap node Vout')),
+          h('text', { key: 'vdt3', x: 344, y: 92, fill: '#cbd5e1', fontSize: 11 }, __alloT('stem.circuitShelf.svg_vout_sub', 'Measure & compare ratio'))
         );
       } else if (mode === 'logic-gates') {
         schematicNodes.push(
@@ -391,8 +408,8 @@
           !isContrast && h('circle', { key: 'lqcg', className: 'cs-node-halo', cx: 332, cy: 71, r: 19, fill: pal.accent, opacity: 0.18 }),
           h('circle', { key: 'lqc', cx: 332, cy: 71, r: 14, fill: isContrast ? '#000000' : '#0f212b', stroke: pal.accent, strokeWidth: 2 }),
           h('text', { key: 'lqt', x: 332, y: 75, textAnchor: 'middle', fill: pal.accent, fontSize: 11, fontWeight: 800 }, 'Q?'),
-          h('text', { key: 'lgd', x: 368, y: 66, fill: '#e2e8f0', fontSize: 11, fontWeight: 700 }, t('stem.circuitShelf.svg_logic', 'Truth-Table Probe')),
-          h('text', { key: 'lgd2', x: 368, y: 84, fill: '#cbd5e1', fontSize: 11 }, t('stem.circuitShelf.svg_logic_sub', 'Toggle inputs (0 / 1)'))
+          h('text', { key: 'lgd', x: 368, y: 66, fill: '#e2e8f0', fontSize: 11, fontWeight: 700 }, __alloT('stem.circuitShelf.svg_logic', 'Truth-Table Probe')),
+          h('text', { key: 'lgd2', x: 368, y: 84, fill: '#cbd5e1', fontSize: 11 }, __alloT('stem.circuitShelf.svg_logic_sub', 'Toggle inputs (0 / 1)'))
         );
       } else if (mode === 'short-circuit') {
         schematicNodes.push(
@@ -408,9 +425,9 @@
           h('line', { key: 'scb', className: 'cs-scope-trace', x1: 168, y1: 36, x2: 168, y2: 112, stroke: pal.accent, strokeWidth: 2.5, strokeDasharray: '6 4' }),
           pinPad('scp1', 168, 36, pal.accent, 2),
           pinPad('scp2', 168, 112, pal.accent, 3),
-          h('text', { key: 'sct1', x: 178, y: 78, fill: pal.accent, fontSize: 11, fontWeight: 800 }, 'Bypass ?'),
-          h('text', { key: 'sct2', x: 320, y: 64, fill: '#e2e8f0', fontSize: 11, fontWeight: 700 }, t('stem.circuitShelf.svg_short', 'Compare branch current')),
-          h('text', { key: 'sct3', x: 320, y: 82, fill: '#cbd5e1', fontSize: 11 }, t('stem.circuitShelf.svg_short_sub', 'Predict meter spike I = ?'))
+          h('text', { key: 'sct1', x: 178, y: 78, fill: pal.accent, fontSize: 11, fontWeight: 800 }, __alloT('stem.circuitShelf.svg_bypass_q', 'Bypass ?')),
+          h('text', { key: 'sct2', x: 320, y: 64, fill: '#e2e8f0', fontSize: 11, fontWeight: 700 }, __alloT('stem.circuitShelf.svg_short', 'Compare branch current')),
+          h('text', { key: 'sct3', x: 320, y: 82, fill: '#cbd5e1', fontSize: 11 }, __alloT('stem.circuitShelf.svg_short_sub', 'Predict meter spike I = ?'))
         );
       } else {
         // Default / Series-Parallel / Ohm's Law interactive loop + meter bench
@@ -436,9 +453,9 @@
           // Bench POE readouts on right
           h('rect', { key: 'p1', x: 326, y: 24, width: 294, height: 92, rx: 10, fill: isContrast ? '#000000' : 'url(#cs-scope-bg)', stroke: isContrast ? '#ffff00' : 'rgba(56,189,248,0.34)', strokeWidth: 1.4 }),
           !isContrast && h('line', { key: 'p1sh', x1: 336, y1: 25.5, x2: 610, y2: 25.5, stroke: '#bae6fd', strokeWidth: 0.9, opacity: 0.3 }),
-          h('text', { key: 'p1t', x: 344, y: 46, fill: pal.accent, fontSize: 11, fontWeight: 800 }, '1. PREDICT  →  2. WIRE  →  3. MEASURE'),
-          h('text', { key: 'p1a', x: 344, y: 69, fill: '#f8fafc', fontSize: 11 }, t('stem.circuitShelf.svg_bench_line1', 'Commit your prediction before wiring.')),
-          h('text', { key: 'p1b', x: 344, y: 89, fill: '#cbd5e1', fontSize: 11 }, t('stem.circuitShelf.svg_bench_line2', 'Hover parts or open Scope to read V & I.'))
+          h('text', { key: 'p1t', x: 344, y: 46, fill: pal.accent, fontSize: 11, fontWeight: 800 }, __alloT('stem.circuitShelf.svg_bench_steps', '1. PREDICT  →  2. WIRE  →  3. MEASURE')),
+          h('text', { key: 'p1a', x: 344, y: 69, fill: '#f8fafc', fontSize: 11 }, __alloT('stem.circuitShelf.svg_bench_line1', 'Commit your prediction before wiring.')),
+          h('text', { key: 'p1b', x: 344, y: 89, fill: '#cbd5e1', fontSize: 11 }, __alloT('stem.circuitShelf.svg_bench_line2', 'Hover parts or open Scope to read V & I.'))
         );
       }
 
@@ -473,20 +490,20 @@
                 color: isContrast ? '#ffff00' : '#ffffff',
                 border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(253,230,138,0.4)')
               },
-              'aria-label': returnTool ? t('stem.circuitShelf.back_to_builder', 'Back to Circuit Builder') : t('stem.circuitShelf.back_to_tools', 'Back to STEAM Lab tools')
+              'aria-label': returnTool ? __alloT('stem.circuitShelf.back_to_builder', 'Back to Circuit Builder') : __alloT('stem.circuitShelf.back_to_tools', 'Back to STEAM Lab tools')
             },
               ArrowLeft ? h(ArrowLeft, { size: 16 }) : null,
-              h('span', null, returnTool ? t('stem.circuitShelf.back_to_builder', 'Back to Circuit Builder') : t('stem.circuitShelf.back_to_tools', 'Back to STEAM Lab tools'))
+              h('span', null, returnTool ? __alloT('stem.circuitShelf.back_to_builder', 'Back to Circuit Builder') : __alloT('stem.circuitShelf.back_to_tools', 'Back to STEAM Lab tools'))
             ),
             h('div', { className: 'flex flex-wrap items-center gap-2 ml-auto', style: { minWidth: 0 } },
               h('span', {
                 className: 'rounded-full px-2.5 py-1 text-xs font-bold tabular-nums',
                 style: { backgroundColor: pal.pillBg, color: pal.pillText, border: '1px solid ' + pal.pillBorder }
-              }, t('stem.circuitShelf.pill_builds', '6 CircuitJS Builds')),
+              }, __alloT('stem.circuitShelf.pill_builds', '6 CircuitJS Builds')),
               h('span', {
                 className: 'rounded-full px-2.5 py-1 text-xs font-bold',
                 style: { backgroundColor: pal.pillBg, color: isContrast ? '#ffffff' : (aiOn ? '#6ee7b7' : '#e2e8f0'), border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.28)') }
-              }, aiOn ? t('stem.circuitShelf.pill_ai_on', 'AI Coach Ready') : t('stem.circuitShelf.pill_ai_off', 'Self-Guided Prompts'))
+              }, aiOn ? __alloT('stem.circuitShelf.pill_ai_on', 'AI Coach Ready') : __alloT('stem.circuitShelf.pill_ai_off', 'Self-Guided Prompts'))
             )
           ),
           h('div', { className: 'mt-3.5 flex items-start gap-3.5' },
@@ -514,11 +531,11 @@
               h('span', {
                 className: 'inline-block rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider',
                 style: { backgroundColor: isContrast ? '#000000' : 'rgba(234,88,12,0.28)', color: isContrast ? '#ffff00' : '#ffedd5', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(253,186,116,0.45)') }
-              }, t('stem.circuitShelf.subject_badge', 'Electronics · CircuitJS1 Workbench')),
+              }, __alloT('stem.circuitShelf.subject_badge', 'Electronics · CircuitJS1 Workbench')),
               h('h2', { className: 'mt-1 text-lg sm:text-xl font-extrabold tracking-tight text-white' },
                 t('stem.circuitShelf.title', '🔌 Circuit Shelf — predict first, then wire it up')),
               h('p', { className: 'mt-1 text-xs sm:text-sm leading-relaxed', style: { color: isContrast ? '#ffffff' : '#ffedd5' } },
-                t('stem.circuitShelf.blurb', 'Build working electronic circuits in CircuitJS — Paul Falstad’s open-source simulator, used in classrooms worldwide — with a set of Predict → Explore → Explain challenges: series vs. parallel bulbs, Ohm’s law, RC charging, voltage dividers, logic gates and more. You lock in a guess BEFORE you wire anything; afterwards the coach compares your prediction with what the meters actually read and asks one good question.'))
+                __alloT('stem.circuitShelf.blurb', 'Build working electronic circuits in CircuitJS — Paul Falstad’s open-source simulator, used in classrooms worldwide — with a set of Predict → Explore → Explain challenges: series vs. parallel bulbs, Ohm’s law, RC charging, voltage dividers, logic gates and more. You lock in a guess BEFORE you wire anything; afterwards the coach compares your prediction with what the meters actually read and asks one good question.'))
             )
           )
         ),
@@ -533,17 +550,17 @@
           },
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2.5' },
               h('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : '#fdba74' } },
-                t('stem.circuitShelf.stage_heading', 'Schematic Topology Preview') + ' · ' + selectedStarter.label),
+                __alloT('stem.circuitShelf.stage_heading', 'Schematic Topology Preview') + ' · ' + selectedStarter.label),
               h('span', { className: 'text-xs font-semibold tabular-nums', style: { color: '#e2e8f0' } },
-                t('stem.circuitShelf.telemetry_open', 'Opened: ') + openedCount + ' · ' +
-                t('stem.circuitShelf.telemetry_pred', 'Predicted: ') + predictedCount + ' · ' +
-                t('stem.circuitShelf.telemetry_debrief', 'Debriefed: ') + debriefCount)
+                __alloT('stem.circuitShelf.telemetry_open', 'Opened: ') + openedCount + ' · ' +
+                __alloT('stem.circuitShelf.telemetry_pred', 'Predicted: ') + predictedCount + ' · ' +
+                __alloT('stem.circuitShelf.telemetry_debrief', 'Debriefed: ') + debriefCount)
             ),
             h('svg', {
               viewBox: '0 0 640 144',
               className: 'w-full h-auto block',
               role: 'img',
-              'aria-label': t('stem.circuitShelf.stage_svg_aria', 'Schematic circuit preview diagram for the selected electronics build challenge')
+              'aria-label': __alloT('stem.circuitShelf.stage_svg_aria', 'Schematic circuit preview diagram for the selected electronics build challenge')
             },
               h('defs', null,
                 h('radialGradient', { id: 'cs-pcb-bg', cx: '32%', cy: '50%', r: '66%' },
@@ -579,7 +596,7 @@
               h('line', { x1: 16, y1: 16, x2: 624, y2: 16, stroke: pal.grid, strokeWidth: 1, strokeDasharray: '4 4' }),
               schematicNodes,
               h('text', { x: 20, y: 140, fill: isContrast ? '#ffff00' : '#fdba74', fontSize: 11, fontWeight: 600 },
-                selectedStarter.topic + ' · ' + selectedStarter.grades + ' — ' + t('stem.circuitShelf.svg_footer', 'Predict meter readings before running'))
+                selectedStarter.topic + ' · ' + selectedStarter.grades + ' — ' + __alloT('stem.circuitShelf.svg_footer', 'Predict meter readings before running'))
             )
           ),
 
@@ -587,16 +604,16 @@
           !presetsLocked && h('div', { className: 'flex flex-col gap-2', style: { minWidth: 0 } },
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
               h('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: pal.accentText } },
-                t('stem.circuitShelf.starters_label', 'Choose a Starter Build Challenge')),
+                __alloT('stem.circuitShelf.starters_label', 'Choose a Starter Build Challenge')),
               h('span', { className: 'text-xs', style: { color: pal.muted } },
                 selectedStarter.topic + ' · ' + selectedStarter.grades)
             ),
             h('div', {
               role: 'group',
-              'aria-label': t('stem.circuitShelf.starters_group_aria', 'Circuit build challenge presets'),
+              'aria-label': __alloT('stem.circuitShelf.starters_group_aria', 'Circuit build challenge presets'),
               className: 'flex flex-wrap gap-2'
             },
-              CIRCUIT_STARTERS.map(function (item) {
+              circuitStarters.map(function (item) {
                 var active = item.id === selectedId;
                 return h('button', {
                   key: item.id || 'all',
@@ -637,10 +654,10 @@
                 border: (isContrast ? '2px' : '1px') + ' solid ' + pal.ctaBorder,
                 boxShadow: isContrast ? 'none' : '0 6px 16px -4px rgba(194, 65, 12, 0.45)'
               },
-              title: t('stem.circuitShelf.open_title', 'Open the Circuit Shelf in a new window (CircuitJS simulator with the Predict-Explore-Explain coach)')
+              title: __alloT('stem.circuitShelf.open_title', 'Open the Circuit Shelf in a new window (CircuitJS simulator with the Predict-Explore-Explain coach)')
             }, selectedId
-              ? (t('stem.circuitShelf.open_selected_prefix', '🔌 Launch Build: ') + selectedStarter.label)
-              : t('stem.circuitShelf.open', '🔌 Open Circuit Shelf')),
+              ? (__alloT('stem.circuitShelf.open_selected_prefix', '🔌 Launch Build: ') + selectedStarter.label)
+              : __alloT('stem.circuitShelf.open', '🔌 Open Circuit Shelf')),
             h('div', {
               role: 'status',
               'aria-live': 'polite',
@@ -661,23 +678,23 @@
               className: 'rounded-xl p-3 text-xs leading-relaxed',
               style: { backgroundColor: pal.cardBg, border: '1px solid ' + pal.cardBorder, color: pal.muted }
             },
-              h('div', { className: 'font-bold mb-1', style: { color: pal.ink } }, t('stem.circuitShelf.privacy_heading', '🔬 Private Lab Notebook')),
-              t('stem.circuitShelf.note1', 'Predictions and explanations stay in the lab window — nothing is saved or graded.')
+              h('div', { className: 'font-bold mb-1', style: { color: pal.ink } }, __alloT('stem.circuitShelf.privacy_heading', '🔬 Private Lab Notebook')),
+              __alloT('stem.circuitShelf.note1', 'Predictions and explanations stay in the lab window — nothing is saved or graded.')
             ),
             h('div', {
               className: 'rounded-xl p-3 text-xs leading-relaxed',
               style: { backgroundColor: pal.cardBg, border: '1px solid ' + pal.cardBorder, color: pal.muted }
             },
-              h('div', { className: 'font-bold mb-1', style: { color: pal.ink } }, aiOn ? t('stem.circuitShelf.coach_heading_on', '✨ Socratic Electronics Coach') : t('stem.circuitShelf.coach_heading_off', '🌱 Built-in Reflection Prompts')),
+              h('div', { className: 'font-bold mb-1', style: { color: pal.ink } }, aiOn ? __alloT('stem.circuitShelf.coach_heading_on', '✨ Socratic Electronics Coach') : __alloT('stem.circuitShelf.coach_heading_off', '🌱 Built-in Reflection Prompts')),
               aiOn
-                ? t('stem.circuitShelf.ai_on', 'AI coach is ON — it will compare your prediction with your observations while this window stays open.')
-                : t('stem.circuitShelf.ai_off', 'AI hints are off — the shelf still works, with built-in reflection prompts instead of the AI coach.')
+                ? __alloT('stem.circuitShelf.ai_on', 'AI coach is ON — it will compare your prediction with your observations while this window stays open.')
+                : __alloT('stem.circuitShelf.ai_off', 'AI hints are off — the shelf still works, with built-in reflection prompts instead of the AI coach.')
             )
           ),
 
           // Attribution Footer
           h('p', { className: 'text-xs leading-relaxed', style: { color: pal.muted } },
-            t('stem.circuitShelf.credit', 'Circuit simulator: CircuitJS1 by Paul Falstad and Iain Sharp (github.com/pfalstad/circuitjs1), free and open source under the GPL. The simulator loads from its host, so the shelf needs internet; offline use for School Box is on the roadmap (the GPL permits it).'))
+            __alloT('stem.circuitShelf.credit', 'Circuit simulator: CircuitJS1 by Paul Falstad and Iain Sharp (github.com/pfalstad/circuitjs1), free and open source under the GPL. The simulator loads from its host, so the shelf needs internet; offline use for School Box is on the roadmap (the GPL permits it).'))
         )
       );
     }

@@ -955,6 +955,21 @@
     });
   }
 
+  function collectAacCellsForScript() {
+    var cells = [];
+    (Array.isArray(state && state.folders) ? state.folders : []).forEach(function (f) {
+      var list = (f && (f.tiles || f.cells || f.buttons)) || [];
+      list.forEach(function (t) {
+        if (!t) return;
+        cells.push({
+          label: t.label || t.text || t.word || '',
+          category: t.category || t.pos || t.group || '',
+        });
+      });
+    });
+    return cells;
+  }
+
   function downloadAacClassroomBundle(overrides) {
     if (!builtResult) buildPacket();
     var opts = getPrintOpts(overrides);
@@ -985,6 +1000,17 @@
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
           bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word communication board (.docx)' });
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildAacPartnerScriptHtml === 'function') {
+          var alsHtml = window.AlloPacketHandoff.buildAacPartnerScriptHtml({
+            title: (state && state.title) || 'AAC Communication Board',
+            cells: collectAacCellsForScript(),
+            homeLanguages: (state && state.homeLanguages) || [],
+          });
+          if (alsHtml) {
+            zip.add('04-Partner-Modeling-Script.html', enc.encode(alsHtml));
+            bundleFiles.push({ name: '04-Partner-Modeling-Script.html', role: 'Partner script', note: 'Aided Language Stimulation (ALS) partner modeling guide' });
+          }
         }
         if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
           zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
@@ -1037,6 +1063,8 @@
     if (prob) prob.hidden = true;
     if (sum) sum.hidden = true;
     if ($('download-print-html')) $('download-print-html').hidden = true;
+    if ($('view-di-script')) $('view-di-script').hidden = true;
+    if ($('download-di-script')) $('download-di-script').hidden = true;
     if ($('download-docx')) $('download-docx').hidden = true;
     if ($('download-bundle')) $('download-bundle').hidden = true;
     if (making) {
@@ -1130,6 +1158,8 @@
       }
       if ($('print-board')) $('print-board').hidden = false;
       if ($('download-print-html')) $('download-print-html').hidden = false;
+      if ($('view-di-script')) $('view-di-script').hidden = false;
+      if ($('download-di-script')) $('download-di-script').hidden = false;
       if ($('download-docx')) $('download-docx').hidden = false;
       if ($('download-bundle')) $('download-bundle').hidden = !((window.AlloPacketZip || zipLib) && typeof (window.AlloPacketZip || zipLib).create === 'function');
 
@@ -1490,6 +1520,10 @@
       handoff.takeDraft().then(function (draft) {
         if (draft && (draft.kind === 'aac' || draft.kind === 'aac_board')) applyAacDraft(draft);
       }, function () {});
+    } else if (/(?:^#|&)script=1(?:&|$)/i.test(h)) {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      goStep(3, false);
+      if ($('view-di-script') && !$('view-di-script').hidden) $('view-di-script').click();
     }
   }
 
@@ -1836,6 +1870,38 @@
     };
     if ($('f-ws-font')) $('f-ws-font').addEventListener('change', refreshPrintOpts);
     if ($('f-ws-page-size')) $('f-ws-page-size').addEventListener('change', refreshPrintOpts);
+    if ($('view-di-script')) $('view-di-script').addEventListener('click', function () {
+      if (!builtResult) buildPacket();
+      var ho = window.AlloPacketHandoff;
+      var payload = {
+        title: (state && state.title) || 'AAC Communication Board',
+        cells: collectAacCellsForScript(),
+        homeLanguages: Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [],
+      };
+      var openWith = function (pc) {
+        if (pc && typeof pc.openAacPartnerScript === 'function') { pc.openAacPartnerScript(payload); return true; }
+        return false;
+      };
+      if (openWith(window.AlloPacketPrintCards)) return;
+      if (ho && typeof ho.ensurePrintCards === 'function') {
+        ho.ensurePrintCards(document, window).then(function (pc) {
+          if (!openWith(pc) && $('download-di-script')) $('download-di-script').click();
+        }, function () {
+          if ($('download-di-script')) $('download-di-script').click();
+        });
+      } else if ($('download-di-script')) {
+        $('download-di-script').click();
+      }
+    });
+    if ($('download-di-script')) $('download-di-script').addEventListener('click', function () {
+      if (!builtResult) buildPacket();
+      var ho = window.AlloPacketHandoff;
+      if (!ho || typeof ho.buildAacPartnerScriptHtml !== 'function') return;
+      var html = ho.buildAacPartnerScriptHtml({ title: (state && state.title) || 'AAC Communication Board', cells: collectAacCellsForScript(), homeLanguages: (state && state.homeLanguages) || [] });
+      if (!html) return;
+      triggerDownload(fileStem(state.title, '') + '-partner-modeling-script.html', html, 'text/html;charset=utf-8');
+      announce('Downloaded Aided Language Stimulation partner modeling script.');
+    });
     if ($('download-docx')) $('download-docx').addEventListener('click', function () {
       downloadAacDocx();
     });

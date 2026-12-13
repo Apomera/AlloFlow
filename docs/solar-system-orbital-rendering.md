@@ -1,14 +1,48 @@
 # Solar System orbital rendering
 
-The 3D orbital view uses the campaign's existing planet positions, axial tilts, and compressed distances. The September 2026 visual update adds sun-facing atmospheric limbs, radial ringlet textures, planetary shadows on rings, Earth land/ocean roughness separation and filamentary clouds, and sphere-based solar limb shading.
+The 3D Explorer uses the lab’s existing planetary positions, axial tilts and compressed distances. Select a label in the overview or use **Explore in 3D** to choose a world. The keyboard, world cards and direct canvas clicks all reach the same camera.
 
-Atmospheric shells depend on the view and Sun directions. Mercury has no atmospheric shell. Shell thicknesses, opacity, exposure, cloud patterns, and ringlet contrast are illustrative; this is not a radiative-transfer model or a live observation. NASA's [Earth atmosphere image](https://science.nasa.gov/earth/earth-observatory/the-top-of-the-atmosphere-7373/) illustrates the blue atmospheric limb.
+## Observing a world
 
-The ring shader traces toward the scene Sun in each ring mesh's local space and tests intersection with the planet's sphere before its inherited transforms. Edge softness is illustrative, and the Sun is treated as a point source. This produces the planet's shadow on its rings; it does not calculate the rings' shadows on the planet. Saturn uses one ring system with open major gaps, removing the old overlapping textured layer. NASA's [Cassini shadow image](https://science.nasa.gov/photojournal/short-shadow/) shows how the ring shadow changes with illumination geometry.
+**Sunlit view**, **Crescent view** and **Above orbit** move the camera without advancing the simulation. Above orbit looks down onto the system’s reference plane. The camera fits the outer rings of a giant planet by default. **Globe close-up** prioritizes the planet’s disk. Close views hide unrelated worlds and orbital guides to keep the model’s enlarged bodies from blocking the target. Reduced motion makes transitions immediate.
 
-Sunlit, Crescent, and Above Orbit controls change the observing camera without advancing time. Above Orbit is a view above the system's reference plane, not an alignment with every planet's spin pole. Focus framing accounts for the viewport's narrower field of view and the outer rings. Reduced-motion mode applies camera transitions immediately.
+Returning from Orrery Lab restores the selected world or moon and its active surface layers. A free camera rotation returns to the sunlit view. A shadow experiment reopens at its closest alignment.
 
-Textures are created once during scene initialization. Ring detail uses mipmapped strips instead of extra geometry. No additional shadow-map passes are used. Teardown disposes material maps and shader-uniform textures once, including shared resources. Browser coverage exercises real shader compilation, world selection, camera presets, phone layout, paused orbital positions, and texture disposal.
+The phase angle is measured at the target, between the Sun and the camera. The small disk illustrates the lit fraction under parallel projection and turns with the camera. The nearby perspective view can show a different apparent fraction. **Night side** points the camera toward Earth’s dark hemisphere. **Clouds** toggles both the drifting layer and the shadows it casts.
+
+**Image map** switches between a historical image and the generated surface. The lab requests only the images for a visited target. It uses the [bundled imagery and credits](../stem_lab/assets/astronomy/ATTRIBUTION.md) already shared by Astronomy and Scale Explorer.
+
+- Earth uses Blue Marble and the Black Marble 2016 composite. The shader brings out the night lights and fades them at sunrise. These lights do not show current conditions.
+- The Moon uses LROC surface color and LOLA-derived relief. The strength of surface relief is exaggerated.
+- Jupiter uses the 2015 Hubble map. The atlas covers approximately 79.9° north to 79.9° south. The polar caps are filled in. The camera and the map’s central longitude are arranged to show the Great Red Spot in the initial globe view.
+
+If an image is missing, the lab keeps its generated counterpart. Earth’s generated map uses a 1024 × 512 land mask and seven elevation classes from the local Natural Earth and NOAA ETOPO 2022 grids. Run `node dev-tools/build_solar_earth_relief.cjs --check` to verify the embedded data or use `--write` to regenerate it.
+
+## Moon orbits
+
+**Moon orbits** frames the selected family. The bright end of a track follows the moon, with a fading arc behind it. Select a moon by its name, label or mesh. The label and path toggles still apply. **Back to** returns to the parent. The focused moon is a camera choice, so the learner’s journal and visit history continue to use the parent world.
+
+The 19 displayed moons are a selection. Moon tracks are circular, with independently compressed radii and enlarged bodies. The satellite frame follows the parent’s position without inheriting the parent’s spin or flattening. The model keeps one face of each moon toward its parent. Charon follows Pluto’s rotation. Triton moves retrograde. The other groups use their innermost member’s period to slow down the animation and preserve relative periods within each group. The Earth-day clock and date presets refer to the planets. Moon positions and transits are illustrative, unsuitable for predicting events.
+
+The 3D controls reuse the lab’s moon-card measurements. Orbital periods, Triton’s inclination and the additional distances for Rhea, Umbriel and Oberon use [JPL’s mean elements](https://ssd.jpl.nasa.gov/sats/elem/). Their displayed diameters use twice the mean radii in [JPL’s physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/). A listed orbit radius is a representative center-to-center distance.
+
+## Shadow crossing
+
+Choose Earth or Jupiter, then select **Shadow crossing**. This pauses the model. Move the Moon or Io along its orbit with the slider or arrow keys. **Align** returns to the point nearest the planet–Sun line within the displayed orbital plane. The angle on the slider measures orbital displacement from that point. Its zero is separate from the camera's phase angle.
+
+The dashed guide traces the ray from the Sun through the moon's center. The readout reports whether this ray intersects the planet, taking its flattening into account. Part of the shadow can remain on the limb just after the center ray misses. Toggle **Light path** to inspect the surface alone. **Play** restores the orbit and resumes the model. Choosing another view also restores the orbit and leaves playback paused.
+
+This exercise temporarily places the moon near alignment at the current planet position. Sizes and distances use the demonstration scale. The shadow is a teaching approximation and has no predicted date or duration.
+
+## Lighting and resource use
+
+Mercury has no atmospheric shell. Atmospheric limbs depend on the view and Sun directions. Thickness, opacity, exposure, cloud patterns and ringlet contrast are illustrative. NASA’s [Earth atmosphere image](https://science.nasa.gov/earth/earth-observatory/the-top-of-the-atmosphere-7373/) shows the blue atmospheric limb.
+
+Each ring shader traces toward the scene Sun in ring-local coordinates to project the planet’s shadow. Saturn also projects its ring bands and gaps onto the planet. Within a family, soft sphere shadows let moons cross the planet’s disk and enter its shadow. An isolated moon is lit directly for study. These effects approximate the Sun as a point source and require no extra shadow-map passes. NASA’s [Cassini image](https://science.nasa.gov/photojournal/short-shadow/) illustrates how illumination changes the ring shadow.
+
+The wide view can add glow around the Sun. Close-ups skip the extra glow pass to preserve texture detail in shadows and on bright rings.
+
+In the overview the moons have a simple surface tint. Visiting a planet generates the surface textures for its moons once, using the same deterministic terrain field as the planets. The running scene reuses the same meshes, materials and labels. When paused, the loop checks for camera movement, changed controls or new image data before rendering again. Cleanup detaches pending image callbacks and releases shared and inactive textures. The browser checks in `tests/e2e/67-solar-system-orbital-materials.spec.ts` exercise WebGL, keyboard controls, phone framing, shadow crossings, fallback imagery and disposal.
 
 ## Drone geology pass
 

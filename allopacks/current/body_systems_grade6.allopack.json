@@ -1101,11 +1101,11 @@
         "scope": "compact",
         "brief": {
           "family": "investigate",
-          "context": "Fictional classroom dataset, invented for calculation practice; these are not measurements of real people or health targets. Three cases each have counts from matched 15-second windows at rest, just after one minute of gentle activity, and two minutes after activity ended. Each pair below is breaths / pulse beats. Case A: rest 4 / 18; just after 6 / 24; two minutes after 4 / 19. Case B: rest 3 / 17; just after 5 / 22; two minutes after 4 / 18. Case C: rest 4 / 20; just after 5 / 23; two minutes after 4 / 20. Multiply each count by four to estimate a rate per minute. These examples illustrate possible patterns, not predictions for every person.",
+          "context": "This is made-up class data for math practice. These numbers are not from real people and are not health goals. Three cases show counts from 15-second checks at rest, right after one minute of light movement, and two minutes after stopping. Each pair shows breaths / pulse beats. Case A: rest 4 / 18; right after 6 / 24; two minutes after 4 / 19. Case B: rest 3 / 17; right after 5 / 22; two minutes after 4 / 18. Case C: rest 4 / 20; right after 5 / 23; two minutes after 4 / 20. Multiply each count by 4 to find a rate per minute. These examples show sample patterns, not rules for every person.",
           "role": "Student evidence analysts",
           "audience": "Classmates comparing observations and explanations",
-          "drivingQuestion": "What changes appear in the fictional breathing and pulse counts, and how far can those observations support an explanation about interacting systems?",
-          "seedDirection": "Label the data fictional. Convert each 15-second count to a per-minute estimate, then compare each case with its own resting values.",
+          "drivingQuestion": "What changes show up in the fake breath and pulse counts, and how do those facts support a claim about body systems working together?",
+          "seedDirection": "Mark the data as made up. Turn each 15-second count into a per-minute rate, then compare each case to its own rest count.",
           "lockedLessonFacts": [
             "The respiratory system takes in oxygen and releases carbon dioxide through the lungs.",
             "The circulatory system delivers oxygen and nutrients to cells and carries waste away.",
@@ -1114,9 +1114,9 @@
             "Nervous, hormonal and local signals coordinate responses; these rate counts do not identify which signal came first."
           ],
           "openQuestions": [
-            "How much does each estimated rate change from rest to just after activity?",
-            "At the two-minute observation, which estimates match the resting value and which remain higher?",
-            "Why can three observation times not establish the exact time of recovery or the order of coordinating signals?"
+            "How much does each rate change from rest to right after movement?",
+            "Two minutes later, which rates are back at rest and which stay higher?",
+            "Why can three quick checks not tell us the exact time a body settles down or which signal came first?"
           ],
           "stakeholders": [
             "Students using different response formats",
@@ -1124,10 +1124,10 @@
             "The teacher supporting evidence-based explanations"
           ],
           "criteria": [
-            "A table of estimated breaths per minute and pulse beats per minute for all three fictional cases at all three times",
-            "A comparison of each case with its own resting values, with units shown",
-            "An explanation using respiratory and circulatory systems and their coordination, clearly separated from what was counted",
-            "One limit of the data and one follow-up question; explain relevant lesson vocabulary accurately"
+            "A table with breaths per minute and pulse beats per minute for all three fake cases at all three times",
+            "A comparison of each case to its own rest rates, with clear units",
+            "A short note using lung and blood systems, kept clear from the raw counts",
+            "One limit of this data and one next question, using lesson words clearly"
           ],
           "constraints": [
             "Use the supplied fictional data; no exercise or personal measurements are required.",
@@ -1136,7 +1136,7 @@
             "Do not claim the counts measure oxygen use, prove a causal mechanism, or reveal the first coordinating signal.",
             "Complete in one class period; respond in writing, speech, drawings with explanations, or a communication device."
           ],
-          "deliverable": "A labeled results table for the three fictional cases, a short explanation linking a pattern to lesson facts, and a statement of what remains unknown.",
+          "deliverable": "A neat table for the three fake cases, a short note linking one pattern to lesson facts, and one thing we still do not know.",
           "factLocked": true,
           "factVerified": false,
           "factReview": {

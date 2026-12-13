@@ -153,11 +153,17 @@ function toGrade1BRF(text, opts) {
   var brf = out.join('\r\n');
   return (opts && opts.withMeta) ? { brf: brf, dropped: dropped } : brf;
 }
+function countUntranslatedUEB(brfText) {
+  if (typeof brfText !== 'string' || !brfText) return 0;
+  var matches = brfText.match(/\\x[0-9a-fA-F]{4,6}\/|_\*x[0-9a-fA-F]{4,6}_\//gi);
+  return matches ? matches.length : 0;
+}
 if (typeof window === 'object' && window) {
   window.AlloBraille = window.AlloBraille || {};
   if (typeof window.AlloBraille.toGrade1BRF !== 'function') window.AlloBraille.toGrade1BRF = toGrade1BRF;
+  window.AlloBraille.countUntranslatedUEB = countUntranslatedUEB;
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = { toGrade1BRF: toGrade1BRF };
+if (typeof module !== 'undefined' && module.exports) module.exports = { toGrade1BRF: toGrade1BRF, countUntranslatedUEB: countUntranslatedUEB };
 
 // ── UEB Grade 2 (contracted) via liblouis — browser only, lazy ──────────────
 if (typeof window === 'object' && window) (function () {

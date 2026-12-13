@@ -359,6 +359,7 @@ describe('Wave 64 — Life Skills: Calendar, Schedule & Appointment Planning (li
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
       '04-Worksheet-Editable.docx',
+      '05-Teacher-DI-Script.html',
     ]);
   });
 });
@@ -524,7 +525,8 @@ describe('Wave 64 — Static CSP, Zero Inline Style, Zero Raw URLs & Page Size I
       const refs = [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/gi)].map((m) => m[1]);
       const loadedFiles = [page, ...refs];
       // 2026-11-30: packets-life-skills.html + packets_read_aloud_life_skills.js (15); packets-aac.html + picture symbol banks (17).
-      expect(loadedFiles.length, page + ' file count').toBe(page === 'packets-life-skills.html' ? 15 : 17);
+      // 2026-12-12: packets_read_aloud_life_skills.js (3.12 MB) moved to on-demand lazy load when Read aloud is built (14 initial files).
+      expect(loadedFiles.length, page + ' file count').toBe(page === 'packets-life-skills.html' ? 14 : 17);
       const totalBytes = loadedFiles.reduce((sum, f) => sum + fs.statSync(path.join(ROOT, f)).size, 0);
       const actualMb = totalBytes / (1024 * 1024);
       const mbMatch = html.match(/about\s+([0-9.]+)\s+MB/i);

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T05:15:15.681Z",
+  "generatedAt": "2026-12-13T19:06:21.814Z",
   "scope": [
     "SEL Hub shell/catalog",
     "Recent SEL work entry point",
@@ -25,9 +25,9 @@
       "dark",
       "high-contrast"
     ],
-    "toolIssueCount": 18,
+    "toolIssueCount": 0,
     "toolErrorCount": 0,
-    "toolWarningCount": 18,
+    "toolWarningCount": 0,
     "toolsWithoutStandardShell": []
   },
   "manualAuditNotes": [

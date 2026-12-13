@@ -1448,6 +1448,33 @@ function AdventureView(props) {
       </button>
     );
   };
+  var hasAdventureReasoningCue = function (raw) {
+    var s = String(raw || '').trim();
+    if (!s) return false;
+    var norm = s.normalize ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s;
+    if (/\b(because|since|therefore|thus|so that|that is why|this shows|which shows|this means|this proves|proves|demonstrates|suggests|supports|explains|means that|as a result|consequently|in order to|leads to|results in|which makes|for example|for instance|porque|ya que|por eso|por lo tanto|debido a|esto muestra|demuestra|significa que|por ejemplo|como resultado|parce que|puisque|donc|car|c'est pourquoi|cela montre|par exemple|en consequence|prouve|weil|deshalb|daher|denn|dadurch|zum beispiel|dies zeigt|pois|portanto|por isso|isso mostra|por exemplo|perche|quindi|percio|infatti|per esempio)\b/i.test(norm)) {
+      return true;
+    }
+    return /(因为|因為|所以|因此|由于|由於|这说明|這說明|这表明|這表明|例如|导致|導致|なぜなら|だから|そのため|例えば|つまり|これにより|لأن|لان|لذلك|بسبب|وهذا يدل|هذا يوضح|على سبيل المثال|علي سبيل المثال)/.test(s);
+  };
+  var foldAdventureSearchText = function (raw) {
+    var s = String(raw || '').toLowerCase();
+    if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/[０-９]/g, function (d) { return String(d.charCodeAt(0) - 0xFF10); });
+  };
+  var matchesSourceParagraphFilter = function (p, rawQuery) {
+    var q = foldAdventureSearchText(rawQuery).trim();
+    if (!q) return true;
+    var numMatch = q.match(/^(?:¶\s*|p\.?\s*|para(?:graph)?\.?\s*|parrafo\s*|paragraphe\s*|absatz\s*|paragrafo\s*|第\s*|الفقرة\s*)?(\d{1,3})\s*(?:段(?:落)?|段落目)?$/i);
+    if (numMatch && Number(numMatch[1]) === Number(p && p.num)) return true;
+    if (foldAdventureSearchText(p && p.text).includes(q)) return true;
+    if (foldAdventureSearchText(p && p.label).includes(q)) return true;
+    if (foldAdventureSearchText(p && p.heading).includes(q)) return true;
+    return false;
+  };
   var renderChoiceStudyTools = function (immersive) {
     if (usesWrittenResponse || isDebateSetup || isSocialStoryMode) return null;
     var rubricApi = typeof window !== 'undefined' ? window.AlloModules?.AdventureRubric : null;
@@ -1479,14 +1506,18 @@ function AdventureView(props) {
     var eliminatedCount = Object.values(eliminatedOptions).filter(Boolean).length;
     var showAdaptiveBanner = !!(adaptiveScaffold && (adaptiveScaffold.streakMode === 'escalate' || (adaptiveScaffold.streakMode === 'scaffold' && adaptiveScaffold.readingAnchorHint)));
     if (!hasSourceDrawer && !showRationaleBox && !hasTeacherKey && !showAdaptiveBanner && eliminatedCount === 0) return null;
-    var filterNorm = String(sourceFilter || '').trim().toLowerCase();
+    var filterNorm = String(sourceFilter || '').trim();
     var filteredParas = hasSourceDrawer
       ? (filterNorm
-        ? numberedSrc.paragraphs.filter(function (p) {
-            return String(p.text || '').toLowerCase().includes(filterNorm) || String(p.label || '').toLowerCase().includes(filterNorm);
-          })
+        ? numberedSrc.paragraphs.filter(function (p) { return matchesSourceParagraphFilter(p, filterNorm); })
         : numberedSrc.paragraphs)
       : [];
+    var choiceSourceBlocks = (hasSourceDrawer && !filterNorm && Array.isArray(numberedSrc.blocks) && numberedSrc.blocks.length > 0)
+      ? numberedSrc.blocks
+      : null;
+    var choiceDraftCitations = (hasSourceDrawer && showRationaleBox && rubricApi && typeof rubricApi.extractParagraphCitations === 'function')
+      ? rubricApi.extractParagraphCitations(adventureState.choiceRationaleDraft || '', numberedSrc.paragraphs.length)
+      : { allRefs: [], validRefs: [], outOfRangeRefs: [] };
     var rationaleId = 'adventure-choice-rationale-' + (immersive ? 'immersive' : 'standard');
     return (
       <div className="col-span-full space-y-2.5">
@@ -1588,9 +1619,16 @@ function AdventureView(props) {
         )}
         {hasSourceDrawer && (
           <details data-adventure-choice-source-drawer className="rounded-xl border border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)]">
-            <summary className="min-h-11 px-3 py-2 cursor-pointer text-xs font-bold flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-xl">
+            <summary className="min-h-11 px-3 py-2 cursor-pointer text-xs font-bold flex flex-wrap items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] rounded-xl">
               <span>📖 Source Reading ({numberedSrc.paragraphs.length} paragraph{numberedSrc.paragraphs.length === 1 ? '' : 's'} — check evidence before choosing)</span>
-              <span className="text-[var(--av-muted)] font-semibold">Show / hide</span>
+              <span className="flex items-center gap-2">
+                {choiceDraftCitations.validRefs.length > 0 && (
+                  <span data-adventure-choice-cited-summary className="rounded-full border border-[var(--av-accent)] bg-[var(--av-wash)] px-2 py-0.5 text-[11px] font-bold text-[var(--av-accent)]">
+                    ✓ Cited: {choiceDraftCitations.validRefs.map(function (n) { return '¶' + n; }).join(', ')}
+                  </span>
+                )}
+                <span className="text-[var(--av-muted)] font-semibold">Show / hide</span>
+              </span>
             </summary>
             <div className="border-t border-[var(--av-line)] p-3 space-y-2">
               {numberedSrc.paragraphs.length > 4 && (
@@ -1625,13 +1663,76 @@ function AdventureView(props) {
                 </div>
               )}
               <div className="max-h-52 overflow-y-auto space-y-2 pr-1">
-                {filteredParas.length === 0 ? (
+                {choiceSourceBlocks ? choiceSourceBlocks.map(function (block, bIdx) {
+                  if (block.kind === 'heading') {
+                    return (
+                      <div key={'ch-' + bIdx} data-adventure-source-heading className={(block.level <= 1 ? 'text-xs font-extrabold tracking-wide pt-1' : 'text-xs font-bold pt-1.5') + ' text-[var(--av-ink)] border-b border-[var(--av-line)] pb-1'}>
+                        {bt(block.text)}
+                      </div>
+                    );
+                  }
+                  var isChoiceCitedBlock = choiceDraftCitations.validRefs.indexOf(block.num) >= 0;
+                  return (
+                    <div key={'cp-' + block.num} className={'rounded-lg border p-2 text-xs leading-relaxed ' + (isChoiceCitedBlock ? 'border-[var(--av-accent)] bg-[var(--av-surface)]' : 'border-[var(--av-line)] bg-[var(--av-wash)]')}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="font-bold text-[var(--av-accent)] mr-1.5">{block.label}</span>
+                          {isChoiceCitedBlock && <span className="mr-1.5 rounded-full border border-[var(--av-accent)] bg-[var(--av-wash)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited</span>}
+                          <span>{bt(block.text)}</span>
+                        </div>
+                        {showRationaleBox && (
+                          <button
+                            type="button"
+                            data-adventure-choice-cite={block.label}
+                            onClick={function () {
+                              setAdventureState(function (prev) {
+                                var cur = String((prev && prev.choiceRationaleDraft) || '').trimEnd();
+                                var sep = cur ? ' ' : '';
+                                return { ...prev, choiceRationaleDraft: (cur + sep + block.label + ' ').slice(0, 400) };
+                              });
+                              setTimeout(function () {
+                                try { var inp = document.getElementById(rationaleId); if (inp) inp.focus(); } catch (_) {}
+                              }, 0);
+                            }}
+                            className="shrink-0 min-h-9 px-2 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-[11px] font-bold text-[var(--av-accent)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                            aria-label={'Cite ' + block.label + ' in your rationale'}
+                          >Cite {block.label}</button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                }) : filteredParas.length === 0 ? (
                   <p className="m-0 py-1 text-xs italic text-[var(--av-muted)]">No paragraphs match “{sourceFilter}”.</p>
                 ) : filteredParas.map(function (para) {
+                  var isChoiceCitedPara = choiceDraftCitations.validRefs.indexOf(para.num) >= 0;
                   return (
-                    <div key={para.num} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] p-2 text-xs leading-relaxed">
-                      <span className="font-bold text-[var(--av-accent)] mr-1.5">{para.label}</span>
-                      <span>{bt(para.text)}</span>
+                    <div key={para.num} className={'rounded-lg border p-2 text-xs leading-relaxed ' + (isChoiceCitedPara ? 'border-[var(--av-accent)] bg-[var(--av-surface)]' : 'border-[var(--av-line)] bg-[var(--av-wash)]')}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          {para.heading && <div className="text-[11px] font-bold text-[var(--av-muted)] mb-0.5">{bt(para.heading)}</div>}
+                          <span className="font-bold text-[var(--av-accent)] mr-1.5">{para.label}</span>
+                          {isChoiceCitedPara && <span className="mr-1.5 rounded-full border border-[var(--av-accent)] bg-[var(--av-wash)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited</span>}
+                          <span>{bt(para.text)}</span>
+                        </div>
+                        {showRationaleBox && (
+                          <button
+                            type="button"
+                            data-adventure-choice-cite={para.label}
+                            onClick={function () {
+                              setAdventureState(function (prev) {
+                                var cur = String((prev && prev.choiceRationaleDraft) || '').trimEnd();
+                                var sep = cur ? ' ' : '';
+                                return { ...prev, choiceRationaleDraft: (cur + sep + para.label + ' ').slice(0, 400) };
+                              });
+                              setTimeout(function () {
+                                try { var inp = document.getElementById(rationaleId); if (inp) inp.focus(); } catch (_) {}
+                              }, 0);
+                            }}
+                            className="shrink-0 min-h-9 px-2 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-[11px] font-bold text-[var(--av-accent)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                            aria-label={'Cite ' + para.label + ' in your rationale'}
+                          >Cite {para.label}</button>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -1654,6 +1755,42 @@ function AdventureView(props) {
               placeholder="Optional: In ¶__, the text explains..., so this choice avoids..."
               className="w-full min-h-10 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] px-3 py-2 text-xs text-[var(--av-ink)] placeholder:text-[var(--av-muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] disabled:opacity-50"
             />
+            {hasSourceDrawer && choiceDraftCitations.outOfRangeRefs.length > 0 && (
+              <p role="status" data-adventure-choice-invalid-citation className="m-0 rounded-lg border border-[var(--av-accent)] bg-[var(--av-wash)] px-2.5 py-1 text-[11px] font-semibold text-[var(--av-ink)]">
+                Check citation: {choiceDraftCitations.outOfRangeRefs.map(function (n) { return '¶' + n; }).join(', ')} is outside this reading (¶1–¶{numberedSrc.paragraphs.length}).
+              </p>
+            )}
+            {String(adventureState.choiceRationaleDraft || '').trim().length > 0 && (() => {
+              var cTrim = String(adventureState.choiceRationaleDraft || '').trim();
+              var hasChoiceCite = choiceDraftCitations.validRefs.length > 0;
+              var hasChoiceReason = hasAdventureReasoningCue(cTrim);
+              return (
+                <div data-adventure-choice-readiness className="flex flex-wrap items-center gap-1.5 text-[11px]" aria-label="Live rationale check">
+                  {hasSourceDrawer && (
+                    <button
+                      type="button"
+                      data-adventure-choice-ready-citation={hasChoiceCite ? 'ok' : 'tip'}
+                      aria-label={hasChoiceCite ? 'Open Source Reading to check cited paragraphs' : 'Open Source Reading to cite a paragraph'}
+                      onClick={function () {
+                        var drawer = document.querySelector('[data-adventure-choice-source-drawer]');
+                        if (drawer) {
+                          drawer.open = true;
+                          var sum = drawer.querySelector('summary');
+                          if (sum && typeof sum.focus === 'function') sum.focus();
+                          if (typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                      }}
+                      className={'cursor-pointer rounded-full border px-2 py-0.5 font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] ' + (hasChoiceCite ? 'border-[var(--av-accent)] bg-[var(--av-wash)] text-[var(--av-accent)]' : 'border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-muted)]')}
+                    >
+                      {hasChoiceCite ? ('✓ Cited ' + choiceDraftCitations.validRefs.map(function (n) { return '¶' + n; }).join(', ')) : ('Tip: cite ¶1–¶' + numberedSrc.paragraphs.length)}
+                    </button>
+                  )}
+                  <span data-adventure-choice-ready-reasoning={hasChoiceReason ? 'ok' : 'tip'} className={'rounded-full border px-2 py-0.5 font-semibold ' + (hasChoiceReason ? 'border-[var(--av-accent)] bg-[var(--av-wash)] text-[var(--av-accent)]' : 'border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-muted)]')}>
+                    {hasChoiceReason ? '✓ Explains why' : 'Tip: explain why'}
+                  </span>
+                </div>
+              );
+            })()}
           </div>
         )}
       </div>
@@ -1721,14 +1858,15 @@ function AdventureView(props) {
         } catch (_) {}
       }, 0);
     };
-    var sourceFilterNorm = String(sourceFilter || '').trim().toLowerCase();
+    var sourceFilterNorm = String(sourceFilter || '').trim();
     var filteredParagraphs = (numberedSource && Array.isArray(numberedSource.paragraphs))
       ? (sourceFilterNorm
-        ? numberedSource.paragraphs.filter(function (p) {
-            return String(p.text || '').toLowerCase().includes(sourceFilterNorm) || String(p.label || '').toLowerCase().includes(sourceFilterNorm);
-          })
+        ? numberedSource.paragraphs.filter(function (p) { return matchesSourceParagraphFilter(p, sourceFilterNorm); })
         : numberedSource.paragraphs)
       : [];
+    var composerSourceBlocks = (numberedSource && !sourceFilterNorm && Array.isArray(numberedSource.blocks) && numberedSource.blocks.length > 0)
+      ? numberedSource.blocks
+      : null;
     var draftCitations = (numberedSource && rubricApi && typeof rubricApi.extractParagraphCitations === 'function')
       ? rubricApi.extractParagraphCitations(adventureTextInput, numberedSource.paragraphs.length)
       : { allRefs: [], validRefs: [], outOfRangeRefs: [] };
@@ -1833,14 +1971,32 @@ function AdventureView(props) {
                   </div>
                 )}
                 <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
-                  {filteredParagraphs.length === 0 ? (
+                  {composerSourceBlocks ? composerSourceBlocks.map(function (block, bIdx) {
+                    if (block.kind === 'heading') {
+                      return <div key={'fh-' + bIdx} data-adventure-source-heading className={(block.level <= 1 ? 'text-xs font-extrabold tracking-wide pt-1' : 'text-xs font-bold pt-1.5') + ' text-[var(--av-ink)] border-b border-[var(--av-line)] pb-1'}>
+                        {bt(block.text)}
+                      </div>;
+                    }
+                    var isCitedBlock = draftCitations.validRefs.indexOf(block.num) >= 0;
+                    return <div key={'fp-' + block.num} className={'rounded-lg border p-2.5 text-xs leading-relaxed space-y-1.5 ' + (isCitedBlock ? 'border-[var(--av-accent)] bg-[var(--av-surface)]' : 'border-[var(--av-line)] bg-[var(--av-surface)]')}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5">
+                          <span className="font-black text-[var(--av-accent)]">{block.label}</span>
+                          {isCitedBlock && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
+                        </span>
+                        <button type="button" onClick={function () { insertIntoDraft('According to ' + block.label + ', '); }} className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {block.label}</button>
+                      </div>
+                      <p className="m-0 text-[var(--av-ink)]">{bt(block.text)}</p>
+                    </div>;
+                  }) : filteredParagraphs.length === 0 ? (
                     <p className="m-0 py-2 text-xs italic text-[var(--av-muted)]">No paragraphs match “{sourceFilter}”.</p>
                   ) : filteredParagraphs.map(function (para) {
                     var isCitedInDraft = draftCitations.validRefs.indexOf(para.num) >= 0;
                     return <div key={para.num} className={'rounded-lg border p-2.5 text-xs leading-relaxed space-y-1.5 ' + (isCitedInDraft ? 'border-[var(--av-accent)] bg-[var(--av-surface)]' : 'border-[var(--av-line)] bg-[var(--av-surface)]')}>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5">
+                        <span className="flex flex-wrap items-center gap-1.5">
                           <span className="font-black text-[var(--av-accent)]">{para.label}</span>
+                          {para.heading && <span className="text-[11px] font-semibold text-[var(--av-muted)]">{bt(para.heading)}</span>}
                           {isCitedInDraft && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
                         </span>
                         <button type="button" onClick={function () { insertIntoDraft('According to ' + para.label + ', '); }} className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {para.label}</button>
@@ -1908,9 +2064,28 @@ function AdventureView(props) {
           </div>
           <p className="m-0 text-xs leading-relaxed text-[var(--av-ink)]"><strong>Strength:</strong> {pendingReview.evaluation.strength}</p>
           <p className="m-0 text-xs leading-relaxed text-[var(--av-ink)]"><strong>How to strengthen:</strong> {pendingReview.evaluation.revisionDirective}</p>
-          {(pendingReview.evaluation.band === 'developing' || pendingReview.evaluation.band === 'not_yet') && (
-            <p className="m-0 text-xs font-semibold text-[var(--av-accent)]">Revise to reach Proficient (+50 XP) or Exemplary (+100 XP).</p>
-          )}
+          {(pendingReview.evaluation.band === 'developing' || pendingReview.evaluation.band === 'not_yet') && (() => {
+            var scoredCriteria = Array.isArray(pendingReview.evaluation.criteria)
+              ? pendingReview.evaluation.criteria.filter(function (c) { return c && !c.coachingOnly && Number.isFinite(Number(c.level)); })
+              : [];
+            var lowestCriterion = scoredCriteria.length
+              ? scoredCriteria.reduce(function (min, cur) { return Number(cur.level) < Number(min.level) ? cur : min; }, scoredCriteria[0])
+              : null;
+            return (
+              <div className="space-y-1">
+                <p className="m-0 text-xs font-semibold text-[var(--av-accent)]">
+                  {pendingReview.evaluation.xpBase > 0
+                    ? ('This draft earns +' + pendingReview.evaluation.xpBase + ' XP as-is — revise to reach Proficient (+50 XP) or Exemplary (+100 XP).')
+                    : 'Revise to reach Proficient (+50 XP) or Exemplary (+100 XP).'}
+                </p>
+                {lowestCriterion && Number(lowestCriterion.level) < 3 && (
+                  <p data-adventure-revision-target className="m-0 text-xs text-[var(--av-ink)]">
+                    <strong>Biggest lift to Proficient:</strong> strengthen <strong>{lowestCriterion.name}</strong> (currently {lowestCriterion.level}/4).
+                  </p>
+                )}
+              </div>
+            );
+          })()}
           {pendingReview.evaluation.draftComparison && <p className="m-0 text-xs leading-relaxed text-[var(--av-muted)]"><strong>Compared to previous draft:</strong> {pendingReview.evaluation.draftComparison}</p>}
           {Array.isArray(pendingReview.evaluation.criteria) && (
             <div className="flex flex-wrap gap-1.5">
@@ -2008,7 +2183,8 @@ function AdventureView(props) {
         <div className="flex items-center gap-2">
           {renderTypingPace(immersive || theme !== 'light')}
           {!adventureTypingPaceEnabled && String(adventureTextInput || '').trim().length > 0 && (() => {
-            var wc = String(adventureTextInput).trim().split(/\s+/).length;
+            var trimNow = String(adventureTextInput).trim();
+            var wc = (rubricApi && typeof rubricApi.countWords === 'function') ? rubricApi.countWords(trimNow, adventureLanguageMode) : trimNow.split(/\s+/).length;
             return <span data-adventure-composer-count="true" className="text-xs font-semibold tabular-nums text-[var(--av-muted)]">{wc} {wc === 1 ? 'word' : 'words'}{targetMinWords ? (' · ~' + targetMinWords + '+ target') : ''}</span>;
           })()}
           {String(adventureTextInput || '').trim().length > 0 && !adventureState.isLoading && typeof setAdventureTextInput === 'function' && (
@@ -2023,6 +2199,51 @@ function AdventureView(props) {
           )}
         </div>
       </div>
+      {isRigorous && numberedSource && draftCitations.outOfRangeRefs.length > 0 && (
+        <p role="status" data-adventure-inline-invalid-citation className="mt-2 m-0 rounded-lg border border-[var(--av-accent)] bg-[var(--av-wash)] px-3 py-1.5 text-xs font-semibold text-[var(--av-ink)]">
+          Check citation: {draftCitations.outOfRangeRefs.map(function (n) { return '¶' + n; }).join(', ')} is outside this reading (¶1–¶{numberedSource.paragraphs.length}). Open Source Reading above to check paragraph numbers.
+        </p>
+      )}
+      {isRigorous && String(adventureTextInput || '').trim().length > 0 && (() => {
+        var draftTrim = String(adventureTextInput || '').trim();
+        var wcNow = (rubricApi && typeof rubricApi.countWords === 'function') ? rubricApi.countWords(draftTrim, adventureLanguageMode) : draftTrim.split(/\s+/).length;
+        var hasMinLen = !targetMinWords || wcNow >= targetMinWords;
+        var hasSourceParas = !!(numberedSource && Array.isArray(numberedSource.paragraphs) && numberedSource.paragraphs.length > 0);
+        var hasValidCite = draftCitations.validRefs.length > 0;
+        var hasReasoning = hasAdventureReasoningCue(draftTrim);
+        return (
+          <div data-adventure-draft-readiness className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]" aria-label="Live draft check">
+            {targetMinWords && (
+              <span data-adventure-ready-length={hasMinLen ? 'ok' : 'tip'} className={'rounded-full border px-2 py-0.5 font-semibold ' + (hasMinLen ? 'border-[var(--av-accent)] bg-[var(--av-wash)] text-[var(--av-accent)]' : 'border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-muted)]')}>
+                {hasMinLen ? ('✓ Length (' + wcNow + ' words)') : (wcNow + ' / ' + targetMinWords + '+ words')}
+              </span>
+            )}
+            {hasSourceParas && (
+              <button
+                type="button"
+                data-adventure-ready-citation={hasValidCite ? 'ok' : 'tip'}
+                aria-label={hasValidCite ? 'Open Source Reading to check cited paragraphs' : 'Open Source Reading to cite a paragraph'}
+                onClick={function (e) {
+                  var sec = e.currentTarget && e.currentTarget.closest && e.currentTarget.closest('section');
+                  var drawer = (sec && sec.querySelector('[data-adventure-source-drawer]')) || document.querySelector('[data-adventure-source-drawer]');
+                  if (drawer) {
+                    drawer.open = true;
+                    var sum = drawer.querySelector('summary');
+                    if (sum && typeof sum.focus === 'function') sum.focus();
+                    if (typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                  }
+                }}
+                className={'cursor-pointer rounded-full border px-2 py-0.5 font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] ' + (hasValidCite ? 'border-[var(--av-accent)] bg-[var(--av-wash)] text-[var(--av-accent)]' : 'border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-muted)]')}
+              >
+                {hasValidCite ? ('✓ Cited ' + draftCitations.validRefs.map(function (n) { return '¶' + n; }).join(', ')) : ('Tip: cite ¶1–¶' + numberedSource.paragraphs.length)}
+              </button>
+            )}
+            <span data-adventure-ready-reasoning={hasReasoning ? 'ok' : 'tip'} className={'rounded-full border px-2 py-0.5 font-semibold ' + (hasReasoning ? 'border-[var(--av-accent)] bg-[var(--av-wash)] text-[var(--av-accent)]' : 'border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-muted)]')}>
+              {hasReasoning ? '✓ Explains why' : 'Tip: explain why'}
+            </span>
+          </div>
+        );
+      })()}
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-between">
         <button type="button" data-adventure-dictation
           aria-pressed={isDictationMode}

@@ -77,7 +77,7 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
       return ctx;
     });
     context = await raceBounded(contextPromise, 'context creation');
-    await context.route('**/*', async (route) => {
+    await raceBounded(context.route('**/*', async (route) => {
       const request = route.request();
       const url = request.url();
       if (url === 'about:blank' || (url.startsWith('data:') && request.resourceType() !== 'document')) {
@@ -86,10 +86,10 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
         blockedNetworkRequests += 1;
         await route.abort('blockedbyclient');
       }
-    });
+    }), 'route setup');
     const page = await raceBounded(context.newPage(), 'page creation');
     await raceBounded(page.setContent(mathInstrumented.html, { waitUntil: 'load', timeout }), 'setContent');
-    await page.emulateMedia({ media: 'print', colorScheme: 'light', reducedMotion: 'reduce' });
+    await raceBounded(page.emulateMedia({ media: 'print', colorScheme: 'light', reducedMotion: 'reduce' }), 'emulateMedia');
     rawPdf = await raceBounded(
       page.pdf({
         format: 'Letter',
@@ -118,9 +118,14 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
 
   const finalized = Core.finalizeTaggedPdfBytes(rawPdf, {
     title: prepared.title,
+    subject: typeof o.subject === 'string' ? o.subject : '',
     pdfuaPart,
+    direction: o.direction || (Core.isRtlLanguage(prepared.lang) ? 'rtl' : undefined),
+    withholdPdfuaId: o.withholdPdfuaId,
+    claimPdfuaId: o.claimPdfuaId,
     anchorTexts: prepared.anchorTexts,
     mathMlFragments: mathInstrumented.fragments,
+    mathSentinelPrefix: mathInstrumented.sentinelPrefix,
     attachMathMlAf,
   });
   markers = Core.structuralMarkersFromBuffer(finalized.bytes);

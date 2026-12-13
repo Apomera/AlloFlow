@@ -39,6 +39,7 @@ module.exports = {
     syllable_blending_missed: 'The syllables make {word}. Listen.',
     syllable_blending_missed_no_letters: 'Here is the word the syllables make. Listen.',
     syllable_blending_answer_mark: '(the answer)',
+    syllable_blending_di_retry: 'Tap Play the syllables and say the parts smoothly together without stopping.',
   },
   prepare: function (w, env) {
     var core = env.core;
@@ -97,6 +98,14 @@ module.exports = {
     var cards = [];
     var parts = [];
     var answerText = item.target;
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
+    var retryCue = !isCheck ? ctx.el('p', {
+      class: 'muted',
+      'data-di-retry-cue': '1',
+      style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+      text: ctx.L.syllable_blending_di_retry || 'Tap Play the syllables and say the parts smoothly together without stopping.',
+    }) : null;
     var note = ctx.el('p', { class: 'muted', text: ctx.L.syllable_blending_listen_first });
     var clearTimer = function () {
       if (timer != null) { try { win.clearTimeout(timer); } catch (_) {} timer = null; }
@@ -219,8 +228,9 @@ module.exports = {
             retryText: ctx.L.syllable_blending_try_again,
             missedText: ctx.showLetters ? ctx.fmt(ctx.L.syllable_blending_missed, { word: answerText }) : ctx.L.syllable_blending_missed_no_letters,
           });
-          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
+          if (outcome !== 'correct' && !isCheck) {
             card.tried = true; box.classList.add('tried'); setState();
+            if (outcome === 'retry' && retryCue) retryCue.hidden = false;
             if (outcome === 'retry' && !ctx.noFocus) {
               var nx = cards.filter(function (c) { return !c.tried; })[0];
               if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
@@ -245,6 +255,7 @@ module.exports = {
       hear ? hear.note : null,
     ]));
     ctx.root.appendChild(note);
+    if (retryCue) ctx.root.appendChild(retryCue);
     ctx.root.appendChild(list);
     if (typeof ctx.keys === 'function') {
       ctx.keys(function (key) {

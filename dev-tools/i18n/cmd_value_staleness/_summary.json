@@ -1,75 +1,75 @@
 {
   "generatedNote": "cmd/palette values byte-identical to English, outside the reviewed allowlist. English fallback presence is safe runtime coverage, not a reviewed translation.",
   "catalogNote": "For each identity value, catalogMissing means no catalog candidate exists; catalogEnglish means the catalog also carries English; catalogPlaceholderRejects means a candidate was rejected for token mismatch; catalogRecoverable means a non-English, token-safe candidate is ready for merge.",
-  "totalIdentical": 2053,
-  "totalCatalogMissing": 1973,
+  "totalIdentical": 1759,
+  "totalCatalogMissing": 1680,
   "totalCatalogEnglish": 14,
   "totalCatalogPlaceholderRejects": 0,
-  "totalCatalogRecoverable": 66,
+  "totalCatalogRecoverable": 65,
   "perPack": {
-    "acholi": 59,
-    "amharic": 2,
-    "arabic": 1,
-    "bengali": 2,
-    "burmese": 2,
-    "chinese_simplified": 1,
-    "chinese_traditional": 2,
-    "chin_falam": 379,
-    "chin_hakha": 378,
-    "dari": 2,
-    "dutch": 5,
-    "esperanto": 2,
-    "farsi": 2,
-    "french": 0,
-    "french_canadian": 1,
-    "german": 3,
-    "greek": 2,
-    "gujarati": 2,
-    "haitian_creole": 1,
-    "hausa": 3,
-    "hebrew": 2,
-    "hindi": 2,
-    "hmong": 2,
-    "igbo": 3,
-    "indonesian": 2,
-    "italian": 2,
-    "japanese": 2,
-    "kannada": 2,
-    "karen": 376,
-    "khmer": 2,
-    "kinyarwanda": 2,
-    "kirundi": 2,
-    "korean": 2,
-    "lao": 317,
-    "latin": 2,
-    "lingala": 2,
-    "maay_maay": 59,
-    "malayalam": 2,
-    "marathi": 2,
-    "marshallese": 378,
-    "nepali": 2,
-    "pashto": 2,
-    "polish": 2,
-    "portuguese_angola": 2,
-    "portuguese_brazil": 1,
-    "portuguese_portugal": 2,
-    "punjabi": 2,
-    "romanian": 2,
-    "russian": 1,
-    "somali": 1,
-    "spanish_castilian": 2,
-    "spanish_latin_america": 1,
-    "swahili": 2,
-    "tagalog": 2,
-    "tamil": 2,
-    "telugu": 2,
-    "thai": 2,
-    "tigrinya": 2,
-    "turkish": 2,
-    "ukrainian": 2,
-    "urdu": 2,
-    "vietnamese": 1,
-    "yoruba": 2
+    "acholi": 54,
+    "amharic": 3,
+    "arabic": 0,
+    "bengali": 3,
+    "burmese": 3,
+    "chinese_simplified": 0,
+    "chinese_traditional": 3,
+    "chin_falam": 372,
+    "chin_hakha": 371,
+    "dari": 3,
+    "dutch": 6,
+    "esperanto": 3,
+    "farsi": 3,
+    "french": 3,
+    "french_canadian": 3,
+    "german": 4,
+    "greek": 3,
+    "gujarati": 3,
+    "haitian_creole": 3,
+    "hausa": 4,
+    "hebrew": 3,
+    "hindi": 3,
+    "hmong": 3,
+    "igbo": 4,
+    "indonesian": 3,
+    "italian": 3,
+    "japanese": 3,
+    "kannada": 3,
+    "karen": 369,
+    "khmer": 3,
+    "kinyarwanda": 3,
+    "kirundi": 4,
+    "korean": 3,
+    "lao": 0,
+    "latin": 3,
+    "lingala": 4,
+    "maay_maay": 61,
+    "malayalam": 3,
+    "marathi": 3,
+    "marshallese": 371,
+    "nepali": 3,
+    "pashto": 3,
+    "polish": 3,
+    "portuguese_angola": 3,
+    "portuguese_brazil": 3,
+    "portuguese_portugal": 3,
+    "punjabi": 3,
+    "romanian": 3,
+    "russian": 0,
+    "somali": 0,
+    "spanish_castilian": 3,
+    "spanish_latin_america": 3,
+    "swahili": 3,
+    "tagalog": 3,
+    "tamil": 3,
+    "telugu": 3,
+    "thai": 3,
+    "tigrinya": 3,
+    "turkish": 3,
+    "ukrainian": 3,
+    "urdu": 3,
+    "vietnamese": 0,
+    "yoruba": 3
   },
   "keysPerPack": {
     "acholi": [
@@ -80,9 +80,12 @@
       "cmd.open_app_info_hint",
       "cmd.open_hints_messages",
       "cmd.open_hints_messages_hint",
-      "cmd.open_lesson_map",
       "cmd.open_lesson_map_done",
       "cmd.open_lesson_map_hint",
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none",
+      "cmd.open_stem_tool_unsupported",
       "cmd.open_voice_help",
       "cmd.open_voice_help_hint",
       "cmd.open_xp_progress",
@@ -90,11 +93,8 @@
       "cmd.read_this_page_of",
       "cmd.scroll_page_bottom",
       "cmd.scroll_page_bottom_hint",
-      "cmd.scroll_page_down",
       "cmd.scroll_page_down_hint",
-      "cmd.scroll_page_top",
       "cmd.scroll_page_top_hint",
-      "cmd.scroll_page_up",
       "cmd.scroll_page_up_hint",
       "cmd.start_lesson_walkthrough",
       "cmd.start_lesson_walkthrough_done",
@@ -102,7 +102,6 @@
       "cmd.toggle_focus_mode",
       "cmd.toggle_focus_mode_done",
       "cmd.toggle_focus_mode_hint",
-      "cmd.toggle_line_focus",
       "cmd.toggle_line_focus_done",
       "cmd.toggle_line_focus_hint",
       "cmd.toggle_patient_listening",
@@ -115,45 +114,41 @@
       "cmd.voice_engine_webspeech_hint",
       "cmd.voice_engine_whisper",
       "cmd.voice_engine_whisper_hint",
-      "cmd.voice_last_heard",
       "cmd.voice_last_heard_hint",
-      "cmd.voice_speed_reset",
       "cmd.voice_speed_reset_hint",
       "cmd.voice_status_summary",
       "cmd.voice_status_summary_hint",
       "cmd.voice_volume_done",
       "cmd.voice_volume_down",
       "cmd.voice_volume_down_hint",
-      "cmd.voice_volume_up",
       "cmd.voice_volume_up_hint",
       "cmd.zen_off",
       "cmd.zen_off_done",
       "cmd.zen_on",
       "cmd.zen_on_done",
-      "cmd.zen_on_hint",
-      "palette.escape_key"
+      "cmd.zen_on_hint"
     ],
     "amharic": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
-    "arabic": [
-      "palette.escape_key"
-    ],
+    "arabic": [],
     "bengali": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "burmese": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
-    "chinese_simplified": [
-      "palette.escape_key"
-    ],
+    "chinese_simplified": [],
     "chinese_traditional": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "chin_falam": [
       "cmd.close_current_surface",
@@ -285,7 +280,6 @@
       "cmd.open_it_coach_done",
       "cmd.open_it_coach_done_learner",
       "cmd.open_it_coach_hint",
-      "cmd.open_lesson_map",
       "cmd.open_lesson_map_done",
       "cmd.open_lesson_map_hint",
       "cmd.open_lesson_revision",
@@ -340,6 +334,10 @@
       "cmd.open_stem_tool_done",
       "cmd.open_stem_tool_hint",
       "cmd.open_stem_tool_miss",
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none",
+      "cmd.open_stem_tool_unsupported",
       "cmd.open_student_signal",
       "cmd.open_student_signal_done",
       "cmd.open_student_signal_hint",
@@ -402,11 +400,8 @@
       "cmd.run_lesson_blueprint_no_result",
       "cmd.scroll_page_bottom",
       "cmd.scroll_page_bottom_hint",
-      "cmd.scroll_page_down",
       "cmd.scroll_page_down_hint",
-      "cmd.scroll_page_top",
       "cmd.scroll_page_top_hint",
-      "cmd.scroll_page_up",
       "cmd.scroll_page_up_hint",
       "cmd.send_teacher_signal",
       "cmd.send_teacher_signal_failed",
@@ -501,21 +496,16 @@
       "cmd.voice_engine_webspeech_hint",
       "cmd.voice_engine_whisper",
       "cmd.voice_engine_whisper_hint",
-      "cmd.voice_last_heard",
       "cmd.voice_last_heard_hint",
       "cmd.voice_speed_done",
-      "cmd.voice_speed_down",
       "cmd.voice_speed_down_hint",
-      "cmd.voice_speed_reset",
       "cmd.voice_speed_reset_hint",
-      "cmd.voice_speed_up",
       "cmd.voice_speed_up_hint",
       "cmd.voice_status_summary",
       "cmd.voice_status_summary_hint",
       "cmd.voice_volume_done",
       "cmd.voice_volume_down",
       "cmd.voice_volume_down_hint",
-      "cmd.voice_volume_up",
       "cmd.voice_volume_up_hint",
       "cmd.working",
       "cmd.zen_off",
@@ -526,13 +516,11 @@
       "palette.aria",
       "palette.command_progress",
       "palette.dismiss_progress",
-      "palette.escape_key",
       "palette.group.frequent",
       "palette.group.live",
       "palette.group.recent",
       "palette.pin_favorite",
       "palette.pin_selected_favorite",
-      "palette.remove_favorite",
       "palette.remove_selected_favorite",
       "palette.run"
     ],
@@ -666,7 +654,6 @@
       "cmd.open_it_coach_done",
       "cmd.open_it_coach_done_learner",
       "cmd.open_it_coach_hint",
-      "cmd.open_lesson_map",
       "cmd.open_lesson_map_done",
       "cmd.open_lesson_map_hint",
       "cmd.open_lesson_revision",
@@ -721,6 +708,10 @@
       "cmd.open_stem_tool_done",
       "cmd.open_stem_tool_hint",
       "cmd.open_stem_tool_miss",
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none",
+      "cmd.open_stem_tool_unsupported",
       "cmd.open_student_signal",
       "cmd.open_student_signal_done",
       "cmd.open_student_signal_hint",
@@ -783,11 +774,8 @@
       "cmd.run_lesson_blueprint_no_result",
       "cmd.scroll_page_bottom",
       "cmd.scroll_page_bottom_hint",
-      "cmd.scroll_page_down",
       "cmd.scroll_page_down_hint",
-      "cmd.scroll_page_top",
       "cmd.scroll_page_top_hint",
-      "cmd.scroll_page_up",
       "cmd.scroll_page_up_hint",
       "cmd.send_teacher_signal",
       "cmd.send_teacher_signal_failed",
@@ -882,21 +870,16 @@
       "cmd.voice_engine_webspeech_hint",
       "cmd.voice_engine_whisper",
       "cmd.voice_engine_whisper_hint",
-      "cmd.voice_last_heard",
       "cmd.voice_last_heard_hint",
       "cmd.voice_speed_done",
-      "cmd.voice_speed_down",
       "cmd.voice_speed_down_hint",
-      "cmd.voice_speed_reset",
       "cmd.voice_speed_reset_hint",
-      "cmd.voice_speed_up",
       "cmd.voice_speed_up_hint",
       "cmd.voice_status_summary",
       "cmd.voice_status_summary_hint",
       "cmd.voice_volume_done",
       "cmd.voice_volume_down",
       "cmd.voice_volume_down_hint",
-      "cmd.voice_volume_up",
       "cmd.voice_volume_up_hint",
       "cmd.working",
       "cmd.zen_off",
@@ -907,91 +890,113 @@
       "palette.aria",
       "palette.command_progress",
       "palette.dismiss_progress",
-      "palette.escape_key",
       "palette.group.frequent",
       "palette.group.live",
       "palette.group.recent",
       "palette.pin_favorite",
       "palette.pin_selected_favorite",
-      "palette.remove_favorite",
       "palette.remove_selected_favorite"
     ],
     "dari": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "dutch": [
       "cmd.go_dashboard_done",
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none",
       "cmd.pipeline_score_done",
-      "cmd.read_this_page_of",
-      "palette.escape_key",
       "palette.group.recent"
     ],
     "esperanto": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "farsi": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
-    "french": [],
+    "french": [
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
+    ],
     "french_canadian": [
-      "cmd.read_this_page_of"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "german": [
       "cmd.go_dashboard_done",
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "greek": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "gujarati": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "haitian_creole": [
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "hausa": [
       "cmd.go_dashboard_done",
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "hebrew": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "hindi": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "hmong": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "igbo": [
       "cmd.go_dashboard_done",
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "indonesian": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "italian": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "japanese": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "kannada": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "karen": [
       "cmd.close_current_surface",
@@ -1123,7 +1128,6 @@
       "cmd.open_it_coach_done",
       "cmd.open_it_coach_done_learner",
       "cmd.open_it_coach_hint",
-      "cmd.open_lesson_map",
       "cmd.open_lesson_map_done",
       "cmd.open_lesson_map_hint",
       "cmd.open_lesson_revision",
@@ -1178,6 +1182,10 @@
       "cmd.open_stem_tool_done",
       "cmd.open_stem_tool_hint",
       "cmd.open_stem_tool_miss",
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none",
+      "cmd.open_stem_tool_unsupported",
       "cmd.open_student_signal",
       "cmd.open_student_signal_done",
       "cmd.open_student_signal_hint",
@@ -1239,11 +1247,8 @@
       "cmd.run_lesson_blueprint_no_result",
       "cmd.scroll_page_bottom",
       "cmd.scroll_page_bottom_hint",
-      "cmd.scroll_page_down",
       "cmd.scroll_page_down_hint",
-      "cmd.scroll_page_top",
       "cmd.scroll_page_top_hint",
-      "cmd.scroll_page_up",
       "cmd.scroll_page_up_hint",
       "cmd.send_teacher_signal",
       "cmd.send_teacher_signal_failed",
@@ -1338,21 +1343,16 @@
       "cmd.voice_engine_webspeech_hint",
       "cmd.voice_engine_whisper",
       "cmd.voice_engine_whisper_hint",
-      "cmd.voice_last_heard",
       "cmd.voice_last_heard_hint",
       "cmd.voice_speed_done",
-      "cmd.voice_speed_down",
       "cmd.voice_speed_down_hint",
-      "cmd.voice_speed_reset",
       "cmd.voice_speed_reset_hint",
-      "cmd.voice_speed_up",
       "cmd.voice_speed_up_hint",
       "cmd.voice_status_summary",
       "cmd.voice_status_summary_hint",
       "cmd.voice_volume_done",
       "cmd.voice_volume_down",
       "cmd.voice_volume_down_hint",
-      "cmd.voice_volume_up",
       "cmd.voice_volume_up_hint",
       "cmd.working",
       "cmd.zen_off",
@@ -1362,357 +1362,45 @@
       "cmd.zen_on_hint",
       "palette.command_progress",
       "palette.dismiss_progress",
-      "palette.escape_key",
       "palette.group.frequent",
       "palette.group.live",
       "palette.group.recent",
       "palette.pin_favorite",
       "palette.pin_selected_favorite",
-      "palette.remove_favorite",
       "palette.remove_selected_favorite"
     ],
     "khmer": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "kinyarwanda": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "kirundi": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none",
+      "cmd.open_stem_tool_unsupported"
     ],
     "korean": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
-    "lao": [
-      "cmd.close_current_surface",
-      "cmd.close_current_surface_done",
-      "cmd.close_current_surface_hint",
-      "cmd.close_read_this_page",
-      "cmd.close_read_this_page_done",
-      "cmd.close_read_this_page_hint",
-      "cmd.create_activity_rubric",
-      "cmd.create_activity_rubric_done",
-      "cmd.create_activity_rubric_failed",
-      "cmd.create_activity_rubric_hint",
-      "cmd.create_activity_rubric_working",
-      "cmd.create_lesson_done_source",
-      "cmd.cycle_color_overlay",
-      "cmd.cycle_color_overlay_done",
-      "cmd.cycle_color_overlay_hint",
-      "cmd.cycle_color_overlay_off",
-      "cmd.describe_current_screen",
-      "cmd.describe_current_screen_done",
-      "cmd.describe_current_screen_hint",
-      "cmd.download_voice_models",
-      "cmd.download_voice_models_hint",
-      "cmd.download_voice_models_ready",
-      "cmd.download_voice_models_ready2",
-      "cmd.edit_assignment_directions",
-      "cmd.edit_assignment_directions_done",
-      "cmd.edit_assignment_directions_hint",
-      "cmd.filter_glossary",
-      "cmd.filter_glossary_done",
-      "cmd.filter_glossary_hint",
-      "cmd.find_reading",
-      "cmd.find_reading_done",
-      "cmd.find_reading_hint",
-      "cmd.find_reading_none",
-      "cmd.generate_analysis_ready",
-      "cmd.generate_anchor_chart",
-      "cmd.generate_anchor_chart_hint",
-      "cmd.generate_anchor_chart_ready",
-      "cmd.generate_brainstorm",
-      "cmd.generate_brainstorm_hint",
-      "cmd.generate_brainstorm_ready",
-      "cmd.generate_concept_sort",
-      "cmd.generate_concept_sort_hint",
-      "cmd.generate_concept_sort_ready",
-      "cmd.generate_faq",
-      "cmd.generate_faq_hint",
-      "cmd.generate_faq_ready",
-      "cmd.generate_full_pack",
-      "cmd.generate_full_pack_done",
-      "cmd.generate_full_pack_failed",
-      "cmd.generate_full_pack_hint",
-      "cmd.generate_full_pack_review",
-      "cmd.generate_full_pack_working",
-      "cmd.generate_glossary_ready",
-      "cmd.generate_memory_aid",
-      "cmd.generate_memory_aid_hint",
-      "cmd.generate_memory_aid_ready",
-      "cmd.generate_note_taking",
-      "cmd.generate_note_taking_hint",
-      "cmd.generate_quiz_ready",
-      "cmd.generate_sentence_frames_ready",
-      "cmd.generate_simplified_ready",
-      "cmd.generate_source_text",
-      "cmd.generate_source_text_hint",
-      "cmd.generate_source_text_working",
-      "cmd.go_back",
-      "cmd.go_back_done",
-      "cmd.go_back_hint",
-      "cmd.list_current_actions",
-      "cmd.list_current_actions_done",
-      "cmd.list_current_actions_hint",
-      "cmd.list_current_actions_prefix",
-      "cmd.next_assignment_step",
-      "cmd.next_assignment_step_hint",
-      "cmd.next_read_this_page",
-      "cmd.next_read_this_page_done",
-      "cmd.next_read_this_page_end",
-      "cmd.next_read_this_page_hint",
-      "cmd.onboarding_educator_tools",
-      "cmd.onboarding_educator_tools_done",
-      "cmd.onboarding_educator_tools_hint",
-      "cmd.onboarding_full_platform",
-      "cmd.onboarding_full_platform_done",
-      "cmd.onboarding_full_platform_hint",
-      "cmd.onboarding_guided_setup",
-      "cmd.onboarding_guided_setup_done",
-      "cmd.onboarding_guided_setup_hint",
-      "cmd.onboarding_independent_role",
-      "cmd.onboarding_independent_role_hint",
-      "cmd.onboarding_learning_tools",
-      "cmd.onboarding_learning_tools_done",
-      "cmd.onboarding_learning_tools_hint",
-      "cmd.onboarding_parent_role",
-      "cmd.onboarding_parent_role_hint",
-      "cmd.onboarding_student_role",
-      "cmd.onboarding_student_role_done",
-      "cmd.onboarding_student_role_hint",
-      "cmd.onboarding_teacher_role",
-      "cmd.onboarding_teacher_role_hint",
-      "cmd.open_assessment_builder",
-      "cmd.open_assessment_builder_done",
-      "cmd.open_assessment_builder_hint",
-      "cmd.open_command_blueprints",
-      "cmd.open_command_blueprints_done",
-      "cmd.open_command_blueprints_hint",
-      "cmd.open_fluency_maze",
-      "cmd.open_fluency_maze_done",
-      "cmd.open_fluency_maze_hint",
-      "cmd.open_free_forms",
-      "cmd.open_free_forms_done",
-      "cmd.open_free_forms_hint",
-      "cmd.open_group_tools",
-      "cmd.open_group_tools_done",
-      "cmd.open_group_tools_hint",
-      "cmd.open_history",
-      "cmd.open_history_done",
-      "cmd.open_history_hint",
-      "cmd.open_it_coach",
-      "cmd.open_it_coach_blocked",
-      "cmd.open_it_coach_done",
-      "cmd.open_it_coach_done_learner",
-      "cmd.open_it_coach_hint",
-      "cmd.open_lesson_revision",
-      "cmd.open_lesson_revision_done",
-      "cmd.open_lesson_revision_hint",
-      "cmd.open_lesson_revision_unavailable",
-      "cmd.open_lit_lab",
-      "cmd.open_lit_lab_done",
-      "cmd.open_lit_lab_hint",
-      "cmd.open_live_poll",
-      "cmd.open_live_poll_done",
-      "cmd.open_live_poll_hint",
-      "cmd.open_live_session_center",
-      "cmd.open_live_session_center_done",
-      "cmd.open_live_session_center_hint",
-      "cmd.open_math_fluency",
-      "cmd.open_math_fluency_done",
-      "cmd.open_math_fluency_hint",
-      "cmd.open_mind_map",
-      "cmd.open_mind_map_done",
-      "cmd.open_mind_map_hint",
-      "cmd.open_pictionary_host",
-      "cmd.open_pictionary_host_done",
-      "cmd.open_pictionary_host_hint",
-      "cmd.open_poet_tree",
-      "cmd.open_poet_tree_done",
-      "cmd.open_poet_tree_hint",
-      "cmd.open_project_save",
-      "cmd.open_project_save_done",
-      "cmd.open_project_save_hint",
-      "cmd.open_project_save_unavailable",
-      "cmd.open_quick_check",
-      "cmd.open_quick_check_done",
-      "cmd.open_quick_check_hint",
-      "cmd.open_reading_library",
-      "cmd.open_reading_library_done",
-      "cmd.open_reading_library_hint",
-      "cmd.open_research_hub",
-      "cmd.open_research_hub_done",
-      "cmd.open_research_hub_hint",
-      "cmd.open_screen_coach",
-      "cmd.open_source_generator",
-      "cmd.open_source_generator_done",
-      "cmd.open_source_generator_hint",
-      "cmd.open_source_input",
-      "cmd.open_source_input_done",
-      "cmd.open_source_input_hint",
-      "cmd.open_source_url_done",
-      "cmd.open_source_url_hint",
-      "cmd.open_stem_tool",
-      "cmd.open_stem_tool_ambiguous",
-      "cmd.open_stem_tool_done",
-      "cmd.open_stem_tool_hint",
-      "cmd.open_stem_tool_miss",
-      "cmd.open_student_signal",
-      "cmd.open_student_signal_done",
-      "cmd.open_student_signal_hint",
-      "cmd.open_udl_guide",
-      "cmd.open_udl_guide_done",
-      "cmd.open_udl_guide_hint",
-      "cmd.pause_read_this_page",
-      "cmd.pause_read_this_page_done",
-      "cmd.pause_read_this_page_hint",
-      "cmd.pause_read_this_page_idle",
-      "cmd.plan_full_pack",
-      "cmd.plan_full_pack_done",
-      "cmd.plan_full_pack_failed",
-      "cmd.plan_full_pack_hint",
-      "cmd.plan_full_pack_working",
-      "cmd.preview_assignment_as_student",
-      "cmd.preview_assignment_as_student_done",
-      "cmd.preview_assignment_as_student_hint",
-      "cmd.previous_read_this_page",
-      "cmd.previous_read_this_page_done",
-      "cmd.previous_read_this_page_hint",
-      "cmd.previous_read_this_page_start",
-      "cmd.print_page",
-      "cmd.print_page_done",
-      "cmd.print_page_hint",
-      "cmd.read_assignment_directions",
-      "cmd.read_assignment_directions_done",
-      "cmd.read_assignment_directions_hint",
-      "cmd.read_page_aloud",
-      "cmd.read_page_aloud_done",
-      "cmd.read_page_aloud_opened",
-      "cmd.read_this_page_no_content",
-      "cmd.read_this_page_of",
-      "cmd.read_this_page_opened",
-      "cmd.rebuild_lesson_step_failed",
-      "cmd.rebuild_lesson_step_partial",
-      "cmd.repeat_last_response",
-      "cmd.repeat_last_response_done",
-      "cmd.repeat_last_response_hint",
-      "cmd.repeat_read_this_page",
-      "cmd.repeat_read_this_page_done",
-      "cmd.repeat_read_this_page_hint",
-      "cmd.resume_latest_work",
-      "cmd.resume_latest_work_done",
-      "cmd.resume_latest_work_hint",
-      "cmd.resume_latest_work_none",
-      "cmd.resume_read_this_page",
-      "cmd.resume_read_this_page_done",
-      "cmd.resume_read_this_page_hint",
-      "cmd.resume_read_this_page_idle",
-      "cmd.review_teacher_feedback",
-      "cmd.review_teacher_feedback_hint",
-      "cmd.review_teacher_feedback_none",
-      "cmd.run_lesson_blueprint_incomplete",
-      "cmd.run_lesson_blueprint_no_result",
-      "cmd.send_teacher_signal",
-      "cmd.send_teacher_signal_failed",
-      "cmd.send_teacher_signal_hint",
-      "cmd.set_grade_level",
-      "cmd.set_grade_level_done",
-      "cmd.set_grade_level_hint",
-      "cmd.set_grade_level_pick",
-      "cmd.set_model_download_policy",
-      "cmd.set_model_download_policy_done",
-      "cmd.set_model_download_policy_hint",
-      "cmd.set_output_language_hint",
-      "cmd.set_output_language_pick",
-      "cmd.set_source_length",
-      "cmd.set_source_length_done",
-      "cmd.set_source_length_done2",
-      "cmd.set_source_length_hint",
-      "cmd.set_source_length_pick",
-      "cmd.set_source_tone",
-      "cmd.set_source_tone_done",
-      "cmd.set_source_tone_hint",
-      "cmd.set_source_tone_pick",
-      "cmd.share_assignment",
-      "cmd.share_assignment_confirm",
-      "cmd.share_assignment_confirm_ai_byok",
-      "cmd.share_assignment_confirm_ai_off",
-      "cmd.share_assignment_done",
-      "cmd.share_assignment_failed",
-      "cmd.share_assignment_hint",
-      "cmd.share_assignment_working",
-      "cmd.show_success_criteria",
-      "cmd.show_success_criteria_hint",
-      "cmd.show_success_criteria_none",
-      "cmd.start_bingo_game",
-      "cmd.start_bingo_game_done",
-      "cmd.start_bingo_game_hint",
-      "cmd.start_blueprint_mode",
-      "cmd.start_blueprint_mode_done",
-      "cmd.start_blueprint_mode_done_topic",
-      "cmd.start_blueprint_mode_done_topic2",
-      "cmd.start_blueprint_mode_hint",
-      "cmd.start_crossword_game",
-      "cmd.start_crossword_game_hint",
-      "cmd.start_matching_game",
-      "cmd.start_matching_game_hint",
-      "cmd.start_memory_game",
-      "cmd.start_memory_game_hint",
-      "cmd.start_review_game",
-      "cmd.start_review_game_done",
-      "cmd.start_review_game_hint",
-      "cmd.start_test_prep_hands_free",
-      "cmd.start_test_prep_hands_free_hint",
-      "cmd.start_test_prep_hands_free_unavailable",
-      "cmd.start_word_scramble",
-      "cmd.start_word_scramble_done",
-      "cmd.start_word_scramble_hint",
-      "cmd.test_prep_hands_free_status",
-      "cmd.test_prep_hands_free_status_hint",
-      "cmd.test_prep_hands_free_status_unavailable",
-      "cmd.toggle_content_editing",
-      "cmd.toggle_content_editing_done",
-      "cmd.toggle_content_editing_hint",
-      "cmd.toggle_content_editing_miss",
-      "cmd.toggle_presentation_mode",
-      "cmd.toggle_presentation_mode_done",
-      "cmd.toggle_presentation_mode_hint",
-      "cmd.toggle_quiz_answers",
-      "cmd.toggle_quiz_answers_done",
-      "cmd.toggle_quiz_answers_hint",
-      "cmd.toggle_side_by_side",
-      "cmd.toggle_side_by_side_done",
-      "cmd.toggle_side_by_side_hint",
-      "cmd.toggle_voice_replies",
-      "cmd.toggle_voice_replies_hint",
-      "cmd.voice_confirm",
-      "cmd.voice_speed_done",
-      "cmd.voice_speed_down",
-      "cmd.voice_speed_down_hint",
-      "cmd.voice_speed_up",
-      "cmd.voice_speed_up_hint",
-      "cmd.working",
-      "palette.command_progress",
-      "palette.dismiss_progress",
-      "palette.escape_key",
-      "palette.group.frequent",
-      "palette.group.recent",
-      "palette.pin_favorite",
-      "palette.pin_selected_favorite",
-      "palette.remove_favorite",
-      "palette.remove_selected_favorite"
-    ],
+    "lao": [],
     "latin": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "lingala": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none",
+      "cmd.read_this_page_of"
     ],
     "maay_maay": [
       "cmd.onboarding_independent_role_done",
@@ -1722,9 +1410,12 @@
       "cmd.open_app_info_hint",
       "cmd.open_hints_messages",
       "cmd.open_hints_messages_hint",
-      "cmd.open_lesson_map",
       "cmd.open_lesson_map_done",
       "cmd.open_lesson_map_hint",
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none",
+      "cmd.open_stem_tool_unsupported",
       "cmd.open_voice_help",
       "cmd.open_voice_help_hint",
       "cmd.open_xp_progress",
@@ -1772,16 +1463,17 @@
       "cmd.zen_off_done",
       "cmd.zen_on",
       "cmd.zen_on_done",
-      "cmd.zen_on_hint",
-      "palette.escape_key"
+      "cmd.zen_on_hint"
     ],
     "malayalam": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "marathi": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "marshallese": [
       "cmd.close_current_surface",
@@ -1913,7 +1605,6 @@
       "cmd.open_it_coach_done",
       "cmd.open_it_coach_done_learner",
       "cmd.open_it_coach_hint",
-      "cmd.open_lesson_map",
       "cmd.open_lesson_map_done",
       "cmd.open_lesson_map_hint",
       "cmd.open_lesson_revision",
@@ -1968,6 +1659,10 @@
       "cmd.open_stem_tool_done",
       "cmd.open_stem_tool_hint",
       "cmd.open_stem_tool_miss",
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none",
+      "cmd.open_stem_tool_unsupported",
       "cmd.open_student_signal",
       "cmd.open_student_signal_done",
       "cmd.open_student_signal_hint",
@@ -2030,11 +1725,8 @@
       "cmd.run_lesson_blueprint_no_result",
       "cmd.scroll_page_bottom",
       "cmd.scroll_page_bottom_hint",
-      "cmd.scroll_page_down",
       "cmd.scroll_page_down_hint",
-      "cmd.scroll_page_top",
       "cmd.scroll_page_top_hint",
-      "cmd.scroll_page_up",
       "cmd.scroll_page_up_hint",
       "cmd.send_teacher_signal",
       "cmd.send_teacher_signal_failed",
@@ -2129,21 +1821,16 @@
       "cmd.voice_engine_webspeech_hint",
       "cmd.voice_engine_whisper",
       "cmd.voice_engine_whisper_hint",
-      "cmd.voice_last_heard",
       "cmd.voice_last_heard_hint",
       "cmd.voice_speed_done",
-      "cmd.voice_speed_down",
       "cmd.voice_speed_down_hint",
-      "cmd.voice_speed_reset",
       "cmd.voice_speed_reset_hint",
-      "cmd.voice_speed_up",
       "cmd.voice_speed_up_hint",
       "cmd.voice_status_summary",
       "cmd.voice_status_summary_hint",
       "cmd.voice_volume_done",
       "cmd.voice_volume_down",
       "cmd.voice_volume_down_hint",
-      "cmd.voice_volume_up",
       "cmd.voice_volume_up_hint",
       "cmd.working",
       "cmd.zen_off",
@@ -2154,109 +1841,123 @@
       "palette.aria",
       "palette.command_progress",
       "palette.dismiss_progress",
-      "palette.escape_key",
       "palette.group.frequent",
       "palette.group.live",
       "palette.group.recent",
       "palette.pin_favorite",
       "palette.pin_selected_favorite",
-      "palette.remove_favorite",
       "palette.remove_selected_favorite"
     ],
     "nepali": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "pashto": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "polish": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "portuguese_angola": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "portuguese_brazil": [
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "portuguese_portugal": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "punjabi": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "romanian": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
-    "russian": [
-      "palette.escape_key"
-    ],
-    "somali": [
-      "palette.escape_key"
-    ],
+    "russian": [],
+    "somali": [],
     "spanish_castilian": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "spanish_latin_america": [
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "swahili": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "tagalog": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "tamil": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "telugu": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "thai": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "tigrinya": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "turkish": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "ukrainian": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
     "urdu": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ],
-    "vietnamese": [
-      "palette.escape_key"
-    ],
+    "vietnamese": [],
     "yoruba": [
-      "cmd.read_this_page_of",
-      "palette.escape_key"
+      "cmd.open_stem_tool_miss_tail",
+      "cmd.open_stem_tool_no_index",
+      "cmd.open_stem_tool_none"
     ]
   },
   "catalogByPack": {
     "acholi": {
-      "catalogMissing": 48,
+      "catalogMissing": 44,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
-      "catalogRecoverable": 11,
+      "catalogRecoverable": 10,
       "keysByReason": {
         "missing": [
           "cmd.onboarding_independent_role_done",
@@ -2266,9 +1967,12 @@
           "cmd.open_app_info_hint",
           "cmd.open_hints_messages",
           "cmd.open_hints_messages_hint",
-          "cmd.open_lesson_map",
           "cmd.open_lesson_map_done",
           "cmd.open_lesson_map_hint",
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none",
+          "cmd.open_stem_tool_unsupported",
           "cmd.open_voice_help",
           "cmd.open_voice_help_hint",
           "cmd.open_xp_progress",
@@ -2276,11 +1980,8 @@
           "cmd.read_this_page_of",
           "cmd.scroll_page_bottom",
           "cmd.scroll_page_bottom_hint",
-          "cmd.scroll_page_down",
           "cmd.scroll_page_down_hint",
-          "cmd.scroll_page_top",
           "cmd.scroll_page_top_hint",
-          "cmd.scroll_page_up",
           "cmd.scroll_page_up_hint",
           "cmd.start_lesson_walkthrough",
           "cmd.start_lesson_walkthrough_done",
@@ -2295,18 +1996,14 @@
           "cmd.voice_engine_webspeech_hint",
           "cmd.voice_engine_whisper",
           "cmd.voice_engine_whisper_hint",
-          "cmd.voice_last_heard",
           "cmd.voice_last_heard_hint",
-          "cmd.voice_speed_reset",
           "cmd.voice_speed_reset_hint",
           "cmd.voice_status_summary",
           "cmd.voice_status_summary_hint",
           "cmd.voice_volume_done",
           "cmd.voice_volume_down",
           "cmd.voice_volume_down_hint",
-          "cmd.voice_volume_up",
-          "cmd.voice_volume_up_hint",
-          "palette.escape_key"
+          "cmd.voice_volume_up_hint"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -2314,7 +2011,6 @@
           "cmd.toggle_focus_mode",
           "cmd.toggle_focus_mode_done",
           "cmd.toggle_focus_mode_hint",
-          "cmd.toggle_line_focus",
           "cmd.toggle_line_focus_done",
           "cmd.toggle_line_focus_hint",
           "cmd.zen_off",
@@ -2326,14 +2022,15 @@
       }
     },
     "amharic": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -2341,28 +2038,27 @@
       }
     },
     "arabic": {
-      "catalogMissing": 1,
+      "catalogMissing": 0,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
-        "missing": [
-          "palette.escape_key"
-        ],
+        "missing": [],
         "english": [],
         "placeholderRejects": [],
         "recoverable": []
       }
     },
     "bengali": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -2370,14 +2066,15 @@
       }
     },
     "burmese": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -2385,28 +2082,27 @@
       }
     },
     "chinese_simplified": {
-      "catalogMissing": 1,
+      "catalogMissing": 0,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
-        "missing": [
-          "palette.escape_key"
-        ],
+        "missing": [],
         "english": [],
         "placeholderRejects": [],
         "recoverable": []
       }
     },
     "chinese_traditional": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -2414,7 +2110,7 @@
       }
     },
     "chin_falam": {
-      "catalogMissing": 364,
+      "catalogMissing": 357,
       "catalogEnglish": 4,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 11,
@@ -2548,7 +2244,6 @@
           "cmd.open_it_coach_done",
           "cmd.open_it_coach_done_learner",
           "cmd.open_it_coach_hint",
-          "cmd.open_lesson_map",
           "cmd.open_lesson_map_done",
           "cmd.open_lesson_map_hint",
           "cmd.open_lesson_revision",
@@ -2603,6 +2298,10 @@
           "cmd.open_stem_tool_done",
           "cmd.open_stem_tool_hint",
           "cmd.open_stem_tool_miss",
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none",
+          "cmd.open_stem_tool_unsupported",
           "cmd.open_student_signal",
           "cmd.open_student_signal_done",
           "cmd.open_student_signal_hint",
@@ -2664,11 +2363,8 @@
           "cmd.run_lesson_blueprint_no_result",
           "cmd.scroll_page_bottom",
           "cmd.scroll_page_bottom_hint",
-          "cmd.scroll_page_down",
           "cmd.scroll_page_down_hint",
-          "cmd.scroll_page_top",
           "cmd.scroll_page_top_hint",
-          "cmd.scroll_page_up",
           "cmd.scroll_page_up_hint",
           "cmd.send_teacher_signal",
           "cmd.send_teacher_signal_failed",
@@ -2757,32 +2453,25 @@
           "cmd.voice_engine_webspeech_hint",
           "cmd.voice_engine_whisper",
           "cmd.voice_engine_whisper_hint",
-          "cmd.voice_last_heard",
           "cmd.voice_last_heard_hint",
           "cmd.voice_speed_done",
-          "cmd.voice_speed_down",
           "cmd.voice_speed_down_hint",
-          "cmd.voice_speed_reset",
           "cmd.voice_speed_reset_hint",
-          "cmd.voice_speed_up",
           "cmd.voice_speed_up_hint",
           "cmd.voice_status_summary",
           "cmd.voice_status_summary_hint",
           "cmd.voice_volume_done",
           "cmd.voice_volume_down",
           "cmd.voice_volume_down_hint",
-          "cmd.voice_volume_up",
           "cmd.voice_volume_up_hint",
           "cmd.working",
           "palette.command_progress",
           "palette.dismiss_progress",
-          "palette.escape_key",
           "palette.group.frequent",
           "palette.group.live",
           "palette.group.recent",
           "palette.pin_favorite",
           "palette.pin_selected_favorite",
-          "palette.remove_favorite",
           "palette.remove_selected_favorite"
         ],
         "english": [
@@ -2808,7 +2497,7 @@
       }
     },
     "chin_hakha": {
-      "catalogMissing": 364,
+      "catalogMissing": 357,
       "catalogEnglish": 3,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 11,
@@ -2942,7 +2631,6 @@
           "cmd.open_it_coach_done",
           "cmd.open_it_coach_done_learner",
           "cmd.open_it_coach_hint",
-          "cmd.open_lesson_map",
           "cmd.open_lesson_map_done",
           "cmd.open_lesson_map_hint",
           "cmd.open_lesson_revision",
@@ -2997,6 +2685,10 @@
           "cmd.open_stem_tool_done",
           "cmd.open_stem_tool_hint",
           "cmd.open_stem_tool_miss",
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none",
+          "cmd.open_stem_tool_unsupported",
           "cmd.open_student_signal",
           "cmd.open_student_signal_done",
           "cmd.open_student_signal_hint",
@@ -3058,11 +2750,8 @@
           "cmd.run_lesson_blueprint_no_result",
           "cmd.scroll_page_bottom",
           "cmd.scroll_page_bottom_hint",
-          "cmd.scroll_page_down",
           "cmd.scroll_page_down_hint",
-          "cmd.scroll_page_top",
           "cmd.scroll_page_top_hint",
-          "cmd.scroll_page_up",
           "cmd.scroll_page_up_hint",
           "cmd.send_teacher_signal",
           "cmd.send_teacher_signal_failed",
@@ -3151,32 +2840,25 @@
           "cmd.voice_engine_webspeech_hint",
           "cmd.voice_engine_whisper",
           "cmd.voice_engine_whisper_hint",
-          "cmd.voice_last_heard",
           "cmd.voice_last_heard_hint",
           "cmd.voice_speed_done",
-          "cmd.voice_speed_down",
           "cmd.voice_speed_down_hint",
-          "cmd.voice_speed_reset",
           "cmd.voice_speed_reset_hint",
-          "cmd.voice_speed_up",
           "cmd.voice_speed_up_hint",
           "cmd.voice_status_summary",
           "cmd.voice_status_summary_hint",
           "cmd.voice_volume_done",
           "cmd.voice_volume_down",
           "cmd.voice_volume_down_hint",
-          "cmd.voice_volume_up",
           "cmd.voice_volume_up_hint",
           "cmd.working",
           "palette.command_progress",
           "palette.dismiss_progress",
-          "palette.escape_key",
           "palette.group.frequent",
           "palette.group.live",
           "palette.group.recent",
           "palette.pin_favorite",
           "palette.pin_selected_favorite",
-          "palette.remove_favorite",
           "palette.remove_selected_favorite"
         ],
         "english": [
@@ -3201,14 +2883,15 @@
       }
     },
     "dari": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3216,16 +2899,17 @@
       }
     },
     "dutch": {
-      "catalogMissing": 5,
+      "catalogMissing": 6,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
           "cmd.go_dashboard_done",
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none",
           "cmd.pipeline_score_done",
-          "cmd.read_this_page_of",
-          "palette.escape_key",
           "palette.group.recent"
         ],
         "english": [],
@@ -3234,14 +2918,15 @@
       }
     },
     "esperanto": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3249,14 +2934,15 @@
       }
     },
     "farsi": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3264,25 +2950,31 @@
       }
     },
     "french": {
-      "catalogMissing": 0,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
-        "missing": [],
+        "missing": [
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
+        ],
         "english": [],
         "placeholderRejects": [],
         "recoverable": []
       }
     },
     "french_canadian": {
-      "catalogMissing": 1,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3290,14 +2982,15 @@
       }
     },
     "german": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 1,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [
           "cmd.go_dashboard_done"
@@ -3307,14 +3000,15 @@
       }
     },
     "greek": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3322,14 +3016,15 @@
       }
     },
     "gujarati": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3337,13 +3032,15 @@
       }
     },
     "haitian_creole": {
-      "catalogMissing": 1,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3351,14 +3048,15 @@
       }
     },
     "hausa": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 1,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [
           "cmd.go_dashboard_done"
@@ -3368,14 +3066,15 @@
       }
     },
     "hebrew": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3383,14 +3082,15 @@
       }
     },
     "hindi": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3398,14 +3098,15 @@
       }
     },
     "hmong": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3413,14 +3114,15 @@
       }
     },
     "igbo": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 1,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [
           "cmd.go_dashboard_done"
@@ -3430,14 +3132,15 @@
       }
     },
     "indonesian": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3445,14 +3148,15 @@
       }
     },
     "italian": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3460,14 +3164,15 @@
       }
     },
     "japanese": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3475,14 +3180,15 @@
       }
     },
     "kannada": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3490,7 +3196,7 @@
       }
     },
     "karen": {
-      "catalogMissing": 364,
+      "catalogMissing": 357,
       "catalogEnglish": 1,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 11,
@@ -3624,7 +3330,6 @@
           "cmd.open_it_coach_done",
           "cmd.open_it_coach_done_learner",
           "cmd.open_it_coach_hint",
-          "cmd.open_lesson_map",
           "cmd.open_lesson_map_done",
           "cmd.open_lesson_map_hint",
           "cmd.open_lesson_revision",
@@ -3679,6 +3384,10 @@
           "cmd.open_stem_tool_done",
           "cmd.open_stem_tool_hint",
           "cmd.open_stem_tool_miss",
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none",
+          "cmd.open_stem_tool_unsupported",
           "cmd.open_student_signal",
           "cmd.open_student_signal_done",
           "cmd.open_student_signal_hint",
@@ -3740,11 +3449,8 @@
           "cmd.run_lesson_blueprint_no_result",
           "cmd.scroll_page_bottom",
           "cmd.scroll_page_bottom_hint",
-          "cmd.scroll_page_down",
           "cmd.scroll_page_down_hint",
-          "cmd.scroll_page_top",
           "cmd.scroll_page_top_hint",
-          "cmd.scroll_page_up",
           "cmd.scroll_page_up_hint",
           "cmd.send_teacher_signal",
           "cmd.send_teacher_signal_failed",
@@ -3833,32 +3539,25 @@
           "cmd.voice_engine_webspeech_hint",
           "cmd.voice_engine_whisper",
           "cmd.voice_engine_whisper_hint",
-          "cmd.voice_last_heard",
           "cmd.voice_last_heard_hint",
           "cmd.voice_speed_done",
-          "cmd.voice_speed_down",
           "cmd.voice_speed_down_hint",
-          "cmd.voice_speed_reset",
           "cmd.voice_speed_reset_hint",
-          "cmd.voice_speed_up",
           "cmd.voice_speed_up_hint",
           "cmd.voice_status_summary",
           "cmd.voice_status_summary_hint",
           "cmd.voice_volume_done",
           "cmd.voice_volume_down",
           "cmd.voice_volume_down_hint",
-          "cmd.voice_volume_up",
           "cmd.voice_volume_up_hint",
           "cmd.working",
           "palette.command_progress",
           "palette.dismiss_progress",
-          "palette.escape_key",
           "palette.group.frequent",
           "palette.group.live",
           "palette.group.recent",
           "palette.pin_favorite",
           "palette.pin_selected_favorite",
-          "palette.remove_favorite",
           "palette.remove_selected_favorite"
         ],
         "english": [
@@ -3881,14 +3580,15 @@
       }
     },
     "khmer": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3896,14 +3596,15 @@
       }
     },
     "kinyarwanda": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3911,14 +3612,16 @@
       }
     },
     "kirundi": {
-      "catalogMissing": 2,
+      "catalogMissing": 4,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none",
+          "cmd.open_stem_tool_unsupported"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3926,14 +3629,15 @@
       }
     },
     "korean": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -3941,344 +3645,27 @@
       }
     },
     "lao": {
-      "catalogMissing": 317,
+      "catalogMissing": 0,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
-        "missing": [
-          "cmd.close_current_surface",
-          "cmd.close_current_surface_done",
-          "cmd.close_current_surface_hint",
-          "cmd.close_read_this_page",
-          "cmd.close_read_this_page_done",
-          "cmd.close_read_this_page_hint",
-          "cmd.create_activity_rubric",
-          "cmd.create_activity_rubric_done",
-          "cmd.create_activity_rubric_failed",
-          "cmd.create_activity_rubric_hint",
-          "cmd.create_activity_rubric_working",
-          "cmd.create_lesson_done_source",
-          "cmd.cycle_color_overlay",
-          "cmd.cycle_color_overlay_done",
-          "cmd.cycle_color_overlay_hint",
-          "cmd.cycle_color_overlay_off",
-          "cmd.describe_current_screen",
-          "cmd.describe_current_screen_done",
-          "cmd.describe_current_screen_hint",
-          "cmd.download_voice_models",
-          "cmd.download_voice_models_hint",
-          "cmd.download_voice_models_ready",
-          "cmd.download_voice_models_ready2",
-          "cmd.edit_assignment_directions",
-          "cmd.edit_assignment_directions_done",
-          "cmd.edit_assignment_directions_hint",
-          "cmd.filter_glossary",
-          "cmd.filter_glossary_done",
-          "cmd.filter_glossary_hint",
-          "cmd.find_reading",
-          "cmd.find_reading_done",
-          "cmd.find_reading_hint",
-          "cmd.find_reading_none",
-          "cmd.generate_analysis_ready",
-          "cmd.generate_anchor_chart",
-          "cmd.generate_anchor_chart_hint",
-          "cmd.generate_anchor_chart_ready",
-          "cmd.generate_brainstorm",
-          "cmd.generate_brainstorm_hint",
-          "cmd.generate_brainstorm_ready",
-          "cmd.generate_concept_sort",
-          "cmd.generate_concept_sort_hint",
-          "cmd.generate_concept_sort_ready",
-          "cmd.generate_faq",
-          "cmd.generate_faq_hint",
-          "cmd.generate_faq_ready",
-          "cmd.generate_full_pack",
-          "cmd.generate_full_pack_done",
-          "cmd.generate_full_pack_failed",
-          "cmd.generate_full_pack_hint",
-          "cmd.generate_full_pack_review",
-          "cmd.generate_full_pack_working",
-          "cmd.generate_glossary_ready",
-          "cmd.generate_memory_aid",
-          "cmd.generate_memory_aid_hint",
-          "cmd.generate_memory_aid_ready",
-          "cmd.generate_note_taking",
-          "cmd.generate_note_taking_hint",
-          "cmd.generate_quiz_ready",
-          "cmd.generate_sentence_frames_ready",
-          "cmd.generate_simplified_ready",
-          "cmd.generate_source_text",
-          "cmd.generate_source_text_hint",
-          "cmd.generate_source_text_working",
-          "cmd.go_back",
-          "cmd.go_back_done",
-          "cmd.go_back_hint",
-          "cmd.list_current_actions",
-          "cmd.list_current_actions_done",
-          "cmd.list_current_actions_hint",
-          "cmd.list_current_actions_prefix",
-          "cmd.next_assignment_step",
-          "cmd.next_assignment_step_hint",
-          "cmd.next_read_this_page",
-          "cmd.next_read_this_page_done",
-          "cmd.next_read_this_page_end",
-          "cmd.next_read_this_page_hint",
-          "cmd.onboarding_educator_tools",
-          "cmd.onboarding_educator_tools_done",
-          "cmd.onboarding_educator_tools_hint",
-          "cmd.onboarding_full_platform",
-          "cmd.onboarding_full_platform_done",
-          "cmd.onboarding_full_platform_hint",
-          "cmd.onboarding_guided_setup",
-          "cmd.onboarding_guided_setup_done",
-          "cmd.onboarding_guided_setup_hint",
-          "cmd.onboarding_independent_role",
-          "cmd.onboarding_independent_role_hint",
-          "cmd.onboarding_learning_tools",
-          "cmd.onboarding_learning_tools_done",
-          "cmd.onboarding_learning_tools_hint",
-          "cmd.onboarding_parent_role",
-          "cmd.onboarding_parent_role_hint",
-          "cmd.onboarding_student_role",
-          "cmd.onboarding_student_role_done",
-          "cmd.onboarding_student_role_hint",
-          "cmd.onboarding_teacher_role",
-          "cmd.onboarding_teacher_role_hint",
-          "cmd.open_assessment_builder",
-          "cmd.open_assessment_builder_done",
-          "cmd.open_assessment_builder_hint",
-          "cmd.open_command_blueprints",
-          "cmd.open_command_blueprints_done",
-          "cmd.open_command_blueprints_hint",
-          "cmd.open_fluency_maze",
-          "cmd.open_fluency_maze_done",
-          "cmd.open_fluency_maze_hint",
-          "cmd.open_free_forms",
-          "cmd.open_free_forms_done",
-          "cmd.open_free_forms_hint",
-          "cmd.open_group_tools",
-          "cmd.open_group_tools_done",
-          "cmd.open_group_tools_hint",
-          "cmd.open_history",
-          "cmd.open_history_done",
-          "cmd.open_history_hint",
-          "cmd.open_it_coach",
-          "cmd.open_it_coach_blocked",
-          "cmd.open_it_coach_done",
-          "cmd.open_it_coach_done_learner",
-          "cmd.open_it_coach_hint",
-          "cmd.open_lesson_revision",
-          "cmd.open_lesson_revision_done",
-          "cmd.open_lesson_revision_hint",
-          "cmd.open_lesson_revision_unavailable",
-          "cmd.open_lit_lab",
-          "cmd.open_lit_lab_done",
-          "cmd.open_lit_lab_hint",
-          "cmd.open_live_poll",
-          "cmd.open_live_poll_done",
-          "cmd.open_live_poll_hint",
-          "cmd.open_live_session_center",
-          "cmd.open_live_session_center_done",
-          "cmd.open_live_session_center_hint",
-          "cmd.open_math_fluency",
-          "cmd.open_math_fluency_done",
-          "cmd.open_math_fluency_hint",
-          "cmd.open_mind_map",
-          "cmd.open_mind_map_done",
-          "cmd.open_mind_map_hint",
-          "cmd.open_pictionary_host",
-          "cmd.open_pictionary_host_done",
-          "cmd.open_pictionary_host_hint",
-          "cmd.open_poet_tree",
-          "cmd.open_poet_tree_done",
-          "cmd.open_poet_tree_hint",
-          "cmd.open_project_save",
-          "cmd.open_project_save_done",
-          "cmd.open_project_save_hint",
-          "cmd.open_project_save_unavailable",
-          "cmd.open_quick_check",
-          "cmd.open_quick_check_done",
-          "cmd.open_quick_check_hint",
-          "cmd.open_reading_library",
-          "cmd.open_reading_library_done",
-          "cmd.open_reading_library_hint",
-          "cmd.open_research_hub",
-          "cmd.open_research_hub_done",
-          "cmd.open_research_hub_hint",
-          "cmd.open_screen_coach",
-          "cmd.open_source_generator",
-          "cmd.open_source_generator_done",
-          "cmd.open_source_generator_hint",
-          "cmd.open_source_input",
-          "cmd.open_source_input_done",
-          "cmd.open_source_input_hint",
-          "cmd.open_source_url_done",
-          "cmd.open_source_url_hint",
-          "cmd.open_stem_tool",
-          "cmd.open_stem_tool_ambiguous",
-          "cmd.open_stem_tool_done",
-          "cmd.open_stem_tool_hint",
-          "cmd.open_stem_tool_miss",
-          "cmd.open_student_signal",
-          "cmd.open_student_signal_done",
-          "cmd.open_student_signal_hint",
-          "cmd.open_udl_guide",
-          "cmd.open_udl_guide_done",
-          "cmd.open_udl_guide_hint",
-          "cmd.pause_read_this_page",
-          "cmd.pause_read_this_page_done",
-          "cmd.pause_read_this_page_hint",
-          "cmd.pause_read_this_page_idle",
-          "cmd.plan_full_pack",
-          "cmd.plan_full_pack_done",
-          "cmd.plan_full_pack_failed",
-          "cmd.plan_full_pack_hint",
-          "cmd.plan_full_pack_working",
-          "cmd.preview_assignment_as_student",
-          "cmd.preview_assignment_as_student_done",
-          "cmd.preview_assignment_as_student_hint",
-          "cmd.previous_read_this_page",
-          "cmd.previous_read_this_page_done",
-          "cmd.previous_read_this_page_hint",
-          "cmd.previous_read_this_page_start",
-          "cmd.print_page",
-          "cmd.print_page_done",
-          "cmd.print_page_hint",
-          "cmd.read_assignment_directions",
-          "cmd.read_assignment_directions_done",
-          "cmd.read_assignment_directions_hint",
-          "cmd.read_page_aloud",
-          "cmd.read_page_aloud_done",
-          "cmd.read_page_aloud_opened",
-          "cmd.read_this_page_no_content",
-          "cmd.read_this_page_of",
-          "cmd.read_this_page_opened",
-          "cmd.rebuild_lesson_step_failed",
-          "cmd.rebuild_lesson_step_partial",
-          "cmd.repeat_last_response",
-          "cmd.repeat_last_response_done",
-          "cmd.repeat_last_response_hint",
-          "cmd.repeat_read_this_page",
-          "cmd.repeat_read_this_page_done",
-          "cmd.repeat_read_this_page_hint",
-          "cmd.resume_latest_work",
-          "cmd.resume_latest_work_done",
-          "cmd.resume_latest_work_hint",
-          "cmd.resume_latest_work_none",
-          "cmd.resume_read_this_page",
-          "cmd.resume_read_this_page_done",
-          "cmd.resume_read_this_page_hint",
-          "cmd.resume_read_this_page_idle",
-          "cmd.review_teacher_feedback",
-          "cmd.review_teacher_feedback_hint",
-          "cmd.review_teacher_feedback_none",
-          "cmd.run_lesson_blueprint_incomplete",
-          "cmd.run_lesson_blueprint_no_result",
-          "cmd.send_teacher_signal",
-          "cmd.send_teacher_signal_failed",
-          "cmd.send_teacher_signal_hint",
-          "cmd.set_grade_level",
-          "cmd.set_grade_level_done",
-          "cmd.set_grade_level_hint",
-          "cmd.set_grade_level_pick",
-          "cmd.set_model_download_policy",
-          "cmd.set_model_download_policy_done",
-          "cmd.set_model_download_policy_hint",
-          "cmd.set_output_language_hint",
-          "cmd.set_output_language_pick",
-          "cmd.set_source_length",
-          "cmd.set_source_length_done",
-          "cmd.set_source_length_done2",
-          "cmd.set_source_length_hint",
-          "cmd.set_source_length_pick",
-          "cmd.set_source_tone",
-          "cmd.set_source_tone_done",
-          "cmd.set_source_tone_hint",
-          "cmd.set_source_tone_pick",
-          "cmd.share_assignment",
-          "cmd.share_assignment_confirm",
-          "cmd.share_assignment_confirm_ai_byok",
-          "cmd.share_assignment_confirm_ai_off",
-          "cmd.share_assignment_done",
-          "cmd.share_assignment_failed",
-          "cmd.share_assignment_hint",
-          "cmd.share_assignment_working",
-          "cmd.show_success_criteria",
-          "cmd.show_success_criteria_hint",
-          "cmd.show_success_criteria_none",
-          "cmd.start_bingo_game",
-          "cmd.start_bingo_game_done",
-          "cmd.start_bingo_game_hint",
-          "cmd.start_blueprint_mode",
-          "cmd.start_blueprint_mode_done",
-          "cmd.start_blueprint_mode_done_topic",
-          "cmd.start_blueprint_mode_done_topic2",
-          "cmd.start_blueprint_mode_hint",
-          "cmd.start_crossword_game",
-          "cmd.start_crossword_game_hint",
-          "cmd.start_matching_game",
-          "cmd.start_matching_game_hint",
-          "cmd.start_memory_game",
-          "cmd.start_memory_game_hint",
-          "cmd.start_review_game",
-          "cmd.start_review_game_done",
-          "cmd.start_review_game_hint",
-          "cmd.start_test_prep_hands_free",
-          "cmd.start_test_prep_hands_free_hint",
-          "cmd.start_test_prep_hands_free_unavailable",
-          "cmd.start_word_scramble",
-          "cmd.start_word_scramble_done",
-          "cmd.start_word_scramble_hint",
-          "cmd.test_prep_hands_free_status",
-          "cmd.test_prep_hands_free_status_hint",
-          "cmd.test_prep_hands_free_status_unavailable",
-          "cmd.toggle_content_editing",
-          "cmd.toggle_content_editing_done",
-          "cmd.toggle_content_editing_hint",
-          "cmd.toggle_content_editing_miss",
-          "cmd.toggle_presentation_mode",
-          "cmd.toggle_presentation_mode_done",
-          "cmd.toggle_presentation_mode_hint",
-          "cmd.toggle_quiz_answers",
-          "cmd.toggle_quiz_answers_done",
-          "cmd.toggle_quiz_answers_hint",
-          "cmd.toggle_side_by_side",
-          "cmd.toggle_side_by_side_done",
-          "cmd.toggle_side_by_side_hint",
-          "cmd.toggle_voice_replies",
-          "cmd.toggle_voice_replies_hint",
-          "cmd.voice_confirm",
-          "cmd.voice_speed_done",
-          "cmd.voice_speed_down",
-          "cmd.voice_speed_down_hint",
-          "cmd.voice_speed_up",
-          "cmd.voice_speed_up_hint",
-          "cmd.working",
-          "palette.command_progress",
-          "palette.dismiss_progress",
-          "palette.escape_key",
-          "palette.group.frequent",
-          "palette.group.recent",
-          "palette.pin_favorite",
-          "palette.pin_selected_favorite",
-          "palette.remove_favorite",
-          "palette.remove_selected_favorite"
-        ],
+        "missing": [],
         "english": [],
         "placeholderRejects": [],
         "recoverable": []
       }
     },
     "latin": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4286,14 +3673,16 @@
       }
     },
     "lingala": {
-      "catalogMissing": 2,
+      "catalogMissing": 4,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none",
+          "cmd.read_this_page_of"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4301,7 +3690,7 @@
       }
     },
     "maay_maay": {
-      "catalogMissing": 48,
+      "catalogMissing": 50,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 11,
@@ -4314,9 +3703,12 @@
           "cmd.open_app_info_hint",
           "cmd.open_hints_messages",
           "cmd.open_hints_messages_hint",
-          "cmd.open_lesson_map",
           "cmd.open_lesson_map_done",
           "cmd.open_lesson_map_hint",
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none",
+          "cmd.open_stem_tool_unsupported",
           "cmd.open_voice_help",
           "cmd.open_voice_help_hint",
           "cmd.open_xp_progress",
@@ -4353,8 +3745,7 @@
           "cmd.voice_volume_down",
           "cmd.voice_volume_down_hint",
           "cmd.voice_volume_up",
-          "cmd.voice_volume_up_hint",
-          "palette.escape_key"
+          "cmd.voice_volume_up_hint"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4374,14 +3765,15 @@
       }
     },
     "malayalam": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4389,14 +3781,15 @@
       }
     },
     "marathi": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4404,7 +3797,7 @@
       }
     },
     "marshallese": {
-      "catalogMissing": 364,
+      "catalogMissing": 357,
       "catalogEnglish": 3,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 11,
@@ -4538,7 +3931,6 @@
           "cmd.open_it_coach_done",
           "cmd.open_it_coach_done_learner",
           "cmd.open_it_coach_hint",
-          "cmd.open_lesson_map",
           "cmd.open_lesson_map_done",
           "cmd.open_lesson_map_hint",
           "cmd.open_lesson_revision",
@@ -4593,6 +3985,10 @@
           "cmd.open_stem_tool_done",
           "cmd.open_stem_tool_hint",
           "cmd.open_stem_tool_miss",
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none",
+          "cmd.open_stem_tool_unsupported",
           "cmd.open_student_signal",
           "cmd.open_student_signal_done",
           "cmd.open_student_signal_hint",
@@ -4654,11 +4050,8 @@
           "cmd.run_lesson_blueprint_no_result",
           "cmd.scroll_page_bottom",
           "cmd.scroll_page_bottom_hint",
-          "cmd.scroll_page_down",
           "cmd.scroll_page_down_hint",
-          "cmd.scroll_page_top",
           "cmd.scroll_page_top_hint",
-          "cmd.scroll_page_up",
           "cmd.scroll_page_up_hint",
           "cmd.send_teacher_signal",
           "cmd.send_teacher_signal_failed",
@@ -4747,32 +4140,25 @@
           "cmd.voice_engine_webspeech_hint",
           "cmd.voice_engine_whisper",
           "cmd.voice_engine_whisper_hint",
-          "cmd.voice_last_heard",
           "cmd.voice_last_heard_hint",
           "cmd.voice_speed_done",
-          "cmd.voice_speed_down",
           "cmd.voice_speed_down_hint",
-          "cmd.voice_speed_reset",
           "cmd.voice_speed_reset_hint",
-          "cmd.voice_speed_up",
           "cmd.voice_speed_up_hint",
           "cmd.voice_status_summary",
           "cmd.voice_status_summary_hint",
           "cmd.voice_volume_done",
           "cmd.voice_volume_down",
           "cmd.voice_volume_down_hint",
-          "cmd.voice_volume_up",
           "cmd.voice_volume_up_hint",
           "cmd.working",
           "palette.command_progress",
           "palette.dismiss_progress",
-          "palette.escape_key",
           "palette.group.frequent",
           "palette.group.live",
           "palette.group.recent",
           "palette.pin_favorite",
           "palette.pin_selected_favorite",
-          "palette.remove_favorite",
           "palette.remove_selected_favorite"
         ],
         "english": [
@@ -4797,14 +4183,15 @@
       }
     },
     "nepali": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4812,14 +4199,15 @@
       }
     },
     "pashto": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4827,14 +4215,15 @@
       }
     },
     "polish": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4842,14 +4231,15 @@
       }
     },
     "portuguese_angola": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4857,13 +4247,15 @@
       }
     },
     "portuguese_brazil": {
-      "catalogMissing": 1,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4871,14 +4263,15 @@
       }
     },
     "portuguese_portugal": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4886,14 +4279,15 @@
       }
     },
     "punjabi": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4901,14 +4295,15 @@
       }
     },
     "romanian": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4916,42 +4311,39 @@
       }
     },
     "russian": {
-      "catalogMissing": 1,
+      "catalogMissing": 0,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
-        "missing": [
-          "palette.escape_key"
-        ],
+        "missing": [],
         "english": [],
         "placeholderRejects": [],
         "recoverable": []
       }
     },
     "somali": {
-      "catalogMissing": 1,
+      "catalogMissing": 0,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
-        "missing": [
-          "palette.escape_key"
-        ],
+        "missing": [],
         "english": [],
         "placeholderRejects": [],
         "recoverable": []
       }
     },
     "spanish_castilian": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4959,13 +4351,15 @@
       }
     },
     "spanish_latin_america": {
-      "catalogMissing": 1,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4973,14 +4367,15 @@
       }
     },
     "swahili": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -4988,14 +4383,15 @@
       }
     },
     "tagalog": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -5003,14 +4399,15 @@
       }
     },
     "tamil": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -5018,14 +4415,15 @@
       }
     },
     "telugu": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -5033,14 +4431,15 @@
       }
     },
     "thai": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -5048,14 +4447,15 @@
       }
     },
     "tigrinya": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -5063,14 +4463,15 @@
       }
     },
     "turkish": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -5078,14 +4479,15 @@
       }
     },
     "ukrainian": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -5093,14 +4495,15 @@
       }
     },
     "urdu": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],
@@ -5108,28 +4511,27 @@
       }
     },
     "vietnamese": {
-      "catalogMissing": 1,
+      "catalogMissing": 0,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
-        "missing": [
-          "palette.escape_key"
-        ],
+        "missing": [],
         "english": [],
         "placeholderRejects": [],
         "recoverable": []
       }
     },
     "yoruba": {
-      "catalogMissing": 2,
+      "catalogMissing": 3,
       "catalogEnglish": 0,
       "catalogPlaceholderRejects": 0,
       "catalogRecoverable": 0,
       "keysByReason": {
         "missing": [
-          "cmd.read_this_page_of",
-          "palette.escape_key"
+          "cmd.open_stem_tool_miss_tail",
+          "cmd.open_stem_tool_no_index",
+          "cmd.open_stem_tool_none"
         ],
         "english": [],
         "placeholderRejects": [],

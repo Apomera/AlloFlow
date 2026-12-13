@@ -863,10 +863,20 @@ function _htmlToDocxSpec(html) {
               cellRuns = [];
               const appendBlockRuns = (el) => {
                 if (/^(UL|OL)$/i.test(el.tagName || '')) {
-                  Array.from(el.children || []).filter((li) => li.tagName === 'LI').forEach((li, liIdx) => {
+                  const directLis = Array.from(el.children || []).filter((li) => li.tagName === 'LI');
+                  const isOrd = el.tagName === 'OL';
+                  const isRev = isOrd && el.hasAttribute('reversed');
+                  const startNum = isOrd ? parseInt(el.getAttribute('start') || '', 10) : NaN;
+                  let curNum = Number.isFinite(startNum) ? startNum : (isRev ? directLis.length : 1);
+                  directLis.forEach((li) => {
+                    if (isOrd) {
+                      const valAttr = parseInt(li.getAttribute('value') || '', 10);
+                      if (Number.isFinite(valAttr)) curNum = valAttr;
+                    }
                     if (cellRuns.length) cellRuns.push({ br: true });
-                    cellRuns.push({ text: (el.tagName === 'OL' ? (liIdx + 1) + '. ' : '• ') });
+                    cellRuns.push({ text: (isOrd ? curNum + '. ' : '• ') });
                     cellRuns.push(...inlineRuns(li, {}));
+                    if (isOrd) curNum += isRev ? -1 : 1;
                   });
                   return;
                 }
@@ -1067,7 +1077,22 @@ function _odtRuns(runs, footnotes) {
       return '<text:note text:id="' + _noteId + '" text:note-class="footnote"><text:note-citation>' + _fid + '</text:note-citation><text:note-body><text:p text:style-name="Standard">' + _body + '</text:p></text:note-body></text:note>';
     }
     if (r.br) return '<text:line-break/>';
-    if (r.img) return r.img.alt ? _expXmlEsc('[Image: ' + r.img.alt + ']') : '';
+    if (r.img) {
+      const _imgMap = _odtRuns._imageBySrc;
+      const _asset = _imgMap && r.img.src ? _imgMap.get(r.img.src) : null;
+      if (_asset) {
+        const _sz = _imageDisplayPx(_asset, r.img.width, r.img.height);
+        const _wIn = Math.min(4.5, Math.max(0.2, _sz.width / 96)).toFixed(2);
+        const _hIn = Math.min(4.5, Math.max(0.2, _sz.height / 96)).toFixed(2);
+        const _seq = (_odtRuns._inlineImgSeq = (_odtRuns._inlineImgSeq || 0) + 1);
+        const _isDeco = r.img.decorative === true || r.img.alt === '';
+        const _altXml = _isDeco ? '' : ('<svg:title>' + _expXmlEsc(r.img.alt || 'Image') + '</svg:title><svg:desc>' + _expXmlEsc(r.img.alt || 'Image') + '</svg:desc>');
+        return '<draw:frame draw:name="InlineImage' + _seq + '" text:anchor-type="as-char" svg:width="' + _wIn + 'in" svg:height="' + _hIn + 'in" draw:z-index="0">' +
+          '<draw:image xlink:href="' + _expXmlEsc(_asset.path) + '" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>' +
+          _altXml + '</draw:frame>';
+      }
+      return r.img.alt ? _expXmlEsc('[Image: ' + r.img.alt + ']') : '';
+    }
     const _rawText = typeof r.text === 'string' && r.text
       ? r.text
       : (r.latex ? String(r.latex) : (r.mathml ? String(r.mathml).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null));
@@ -1250,7 +1275,11 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
   }).join('');
   const imageBySrc = new Map((imageAssets || []).map((asset) => [asset.src, asset]));
   const _prevFnSeen = _odtRuns._fnSeen;
+  const _prevImgMap = _odtRuns._imageBySrc;
+  const _prevInlineImgSeq = _odtRuns._inlineImgSeq;
   _odtRuns._fnSeen = new Map();
+  _odtRuns._imageBySrc = imageBySrc;
+  _odtRuns._inlineImgSeq = 0;
   let tableSeq = 0, imageFrameSeq = 0;
   let _anyCellRtl = false;
   const _odtIsRtlLang = (lang) => !!(lang && /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(String(lang)));
@@ -1288,7 +1317,7 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
     } else if (b.type === 'list') {
       body.push(_buildNestedListXml(b.items,
         (it) => '<text:list text:style-name="' + ((it && it.ordered !== undefined ? it.ordered : b.ordered) ? 'L_Number' : 'L_Bullet') + '">',
-        (it) => '<text:list-item' + (Number.isSafeInteger(it.numberStart) && it.numberStart >= 0 && it.numberStart !== 1
+        (it) => '<text:list-item' + (Number.isSafeInteger(it.numberStart) && it.numberStart >= 1 && it.numberStart !== 1
           ? ' text:start-value="' + it.numberStart + '"' : '') + '><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + '</text:p>',
         '</text:list-item>', '</text:list>')); // nested by it.level & per-item ordered
     } else if (b.type === 'table') {
@@ -1320,7 +1349,7 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
         let col = 0, ci = 0;
         while (col < cols) {
           if ((_pend[col] || 0) > 0) { out += '<table:covered-table-cell/>'; _pend[col]--; col++; continue; }
-          if (ci >= cells.length) { col++; continue; }
+          if (ci >= cells.length) { out += '<table:table-cell table:style-name="TableCell"/>'; col++; continue; }
           const c = cells[ci++];
           if (!c) break;
           const cs = Math.max(1, c.colSpan || 1), rs = Math.max(1, c.rowSpan || 1);
@@ -1376,7 +1405,7 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
       body.push('<text:p text:style-name="P_PageBreak"/>');
     }
   }
-  } finally { _odtRuns._fnSeen = _prevFnSeen; }
+  } finally { _odtRuns._fnSeen = _prevFnSeen; _odtRuns._imageBySrc = _prevImgMap; _odtRuns._inlineImgSeq = _prevInlineImgSeq; }
   if (_odtBrandFtr) {
     body.push('<text:p text:style-name="' + _pStyle + '">' + _expXmlEsc(_odtBrandFtr) + '</text:p>');
   }
@@ -1433,13 +1462,26 @@ function _htmlToOdtPackageParts(html, opts) {
       seen.set(opts.brand.logoDataUrl, bAsset);
     }
   }
+  const _registerOdtImageSrc = (src) => {
+    if (!src || seen.has(src)) return;
+    const info = _dataImageInfo(src);
+    if (!info) return;
+    const asset = { src, path: 'Pictures/image-' + (images.length + 1) + '.' + info.ext, mime: info.mime, base64: info.base64, width: info.width, height: info.height };
+    images.push(asset);
+    seen.set(src, asset);
+  };
+  const _harvestRunsImages = (runs) => {
+    for (const r of (runs || [])) {
+      if (r && r.img && r.img.src) _registerOdtImageSrc(r.img.src);
+    }
+  };
   for (const block of (spec.blocks || [])) {
-    if (block.type !== 'image' || !block.src || seen.has(block.src)) continue;
-    const info = _dataImageInfo(block.src);
-    if (!info) continue;
-    const asset = { src: block.src, path: 'Pictures/image-' + (images.length + 1) + '.' + info.ext, mime: info.mime, base64: info.base64, width: info.width, height: info.height };
-    images.push(asset); seen.set(block.src, asset);
+    if (block.type === 'image' && block.src) _registerOdtImageSrc(block.src);
+    if (block.runs) _harvestRunsImages(block.runs);
+    if (Array.isArray(block.items)) block.items.forEach((it) => _harvestRunsImages(it && it.runs));
+    if (Array.isArray(block.rows)) block.rows.forEach((row) => (row && row.cells || []).forEach((c) => _harvestRunsImages(c && c.runs)));
   }
+  Object.keys(spec.footnotes || {}).forEach((k) => _harvestRunsImages(spec.footnotes[k]));
   return { contentXml: _htmlToOdtContentXml(html, images, opts), images };
 }
 function _buildOdtManifestXml(images) {

@@ -33,7 +33,17 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
+
+function runNpmTool(tool, args, opts = {}) {
+  const npmBinDir = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin');
+  const jsEntry = path.join(npmBinDir, tool === 'npx' ? 'npx-cli.js' : 'npm-cli.js');
+  if (fs.existsSync(jsEntry)) {
+    return execFileSync(process.execPath, [jsEntry, ...args], Object.assign({ windowsHide: true }, opts));
+  }
+  const cmd = process.platform === 'win32' ? tool + '.cmd' : tool;
+  return execFileSync(cmd, args, Object.assign({ shell: process.platform === 'win32', windowsHide: true }, opts));
+}
 
 const MCP_DIR = __dirname;
 const REPO_ROOT = path.resolve(MCP_DIR, '..', '..');
@@ -46,14 +56,14 @@ const MCPB_CLI_VERSION = '2.1.2';
 
 // zip_writer.cjs is required by the driver at load time — omitting it makes the packaged server
 // fail to start, not merely lose a feature.
-const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
+const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
 // The driver resolves this beside itself and verifies every byte against vendor/manifest.json.
 // Omitting it produces a bundle that starts but fails as soon as a browser-backed tool runs.
 const SERVER_DIRS = ['vendor'];
 // document_exporters_module.js is the React-free ~245 KB bundle carrying AccessibleOfficeExport
 // (DOCX/ODT), AltFormatExports (EPUB/DAISY/BRF), and DocumentNarrationExports. view_pdf_audit_module.js
 // remains included for legacy fallback/browser tooling parity.
-const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'document_exporters_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js'];
+const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'document_exporters_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js', 'lame.min.js'];
 const ASSET_DIRS = ['verapdf'];
 // Vendored Stage 7 substitute TTF fonts (LiberationSans, Tinos, DejaVuSerif, DejaVuSansMono).
 // Optional so narrow sparse checkouts that omit vendor/fonts/substitutes/ still stage cleanly,
@@ -150,7 +160,9 @@ function buildManifest() {
     {name:'remediation_agent_runs',description:'Find saved keyless and narration runs for recovery after restart.'},
     {name:'document_narrate_start',description:'Complete Kokoro/Piper narration: accessible or natural, with audio files, HTML playback and read-along EPUB.'},
     {name:'remediation_agent_resume',description:'Resume a saved keyless document, folder or narration run.'},
-    {name:'remediation_agent_respond_batch',description:'Answer several pending client-model requests and fetch the next work.'}
+    {name:'remediation_agent_respond_batch',description:'Answer several pending client-model requests and fetch the next work.'},
+    {name:'check_document_facts',description:'Extract numbered blocks, privacy sensitivity and arithmetic/date flags from accessible HTML, or validate and save candidate fact flags for human review. No API key.'},
+    {name:'apply_text_correction',description:'Apply one human-confirmed wording correction to accessible HTML and write a hash-bound edit log. Requires explicit person confirmation or elicitation. No API key.'}
   );
   return {
     $schema: 'https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json',
@@ -279,7 +291,8 @@ async function main() {
     // The official packer excludes conventional package-lock.json files. Keep
     // a byte-identical evidence copy that survives packing and is source-verified.
     fs.copyFileSync(path.join(MCP_DIR,'runtime','package-lock.json'),path.join(STAGING,'runtime-dependencies.lock.json'));
-    execSync('npm ci --omit=dev --ignore-scripts --install-links --no-audit --no-fund', { cwd: STAGING, stdio: ['ignore', 'inherit', 'inherit'] });
+    const npmCiArgs = 'npm ci --omit=dev --ignore-scripts --install-links --no-audit --no-fund'.split(' ').slice(1);
+    runNpmTool('npm', npmCiArgs, { cwd: STAGING, stdio: ['ignore', 'inherit', 'inherit'] });
   } else {
     log('--lean: skipping node_modules; the host must be able to require(\'playwright\')');
   }
@@ -291,7 +304,7 @@ async function main() {
   fs.rmSync(BUNDLE, { force: true });
   let packed = false;
   try {
-    execSync('npx --yes @anthropic-ai/mcpb@' + MCPB_CLI_VERSION + ' pack "' + STAGING + '" "' + BUNDLE + '"', { stdio: ['ignore', 'inherit', 'inherit'] });
+    runNpmTool('npx', ['--yes', '@anthropic-ai/mcpb@' + MCPB_CLI_VERSION, 'pack', STAGING, BUNDLE], { stdio: ['ignore', 'inherit', 'inherit'] });
     packed = fs.existsSync(BUNDLE);
   } catch (error) {
     if (!ALLOW_UNVALIDATED) {
@@ -307,13 +320,24 @@ async function main() {
     }
     const zipTmp = BUNDLE + '.zip';
     fs.rmSync(zipTmp, { force: true });
-    execSync('powershell -NoProfile -Command "Compress-Archive -Path \'' + STAGING + '\\*\' -DestinationPath \'' + zipTmp + '\' -Force"', { stdio: ['ignore', 'inherit', 'inherit'] });
+    if (process.platform === 'win32') {
+      const psExe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+      const psQuote = (s) => "'" + String(s).replace(/'/g, "''") + "'";
+      execFileSync(psExe, [
+        '-NoProfile', '-NonInteractive', '-Command',
+        'Compress-Archive -Path ' + psQuote(path.join(STAGING, '*')) + ' -DestinationPath ' + psQuote(zipTmp) + ' -Force',
+      ], { stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true });
+    } else {
+      execFileSync('zip', ['-qr', zipTmp, '.'], { cwd: STAGING, stdio: ['ignore', 'inherit', 'inherit'] });
+    }
     fs.renameSync(zipTmp, BUNDLE);
   }
   const mb = (fs.statSync(BUNDLE).size / 1024 / 1024).toFixed(1);
   log((packed ? 'VALIDATED' : 'UNVALIDATED DIAGNOSTIC') + ' → ' + BUNDLE + ' (' + mb + ' MB)');
   log('extracting and boot-checking the emitted artifact...');
-  execSync('node "' + path.join(MCP_DIR, 'verify_mcpb_artifact.cjs') + '" "' + BUNDLE + '"' + (LEAN ? '' : ' --require-playwright'), { stdio: ['ignore', 'inherit', 'inherit'] });
+  const verifyArgs = [path.join(MCP_DIR, 'verify_mcpb_artifact.cjs'), BUNDLE];
+  if (!LEAN) verifyArgs.push('--require-playwright');
+  execFileSync(process.execPath, verifyArgs, { stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true });
   const sums = writeSha256Sums(BUNDLE);
   log('SHA256SUMS.txt → ' + sums.path + ' (' + sums.sha256 + ')');
   log('Install: Claude Desktop → Settings → Extensions → drag the .mcpb in; the Gemini API key field is optional and can be left blank for no-account tools.');

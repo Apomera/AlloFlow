@@ -3,6 +3,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { SKILL_NAME } = require('./bundle_manager.cjs');
 
 const SERVER_NAME = 'alloflow-remediation';
@@ -16,14 +17,36 @@ const SUPPORTED_HOSTS = Object.freeze([
   'claude-desktop',
 ]);
 
+function normalizeAllowedRootsEnv(allowedRoots) {
+  const rawItems = Array.isArray(allowedRoots)
+    ? allowedRoots
+    : (typeof allowedRoots === 'string' && allowedRoots.trim() ? [allowedRoots] : []);
+  const out = [];
+  const seen = new Set();
+  for (const raw of rawItems) {
+    if (typeof raw !== 'string') continue;
+    for (const part of raw.split(path.delimiter)) {
+      const trimmed = part.trim();
+      if (!trimmed || /^\$\{user_config\.[^}]+\}$/.test(trimmed)) continue;
+      const resolved = path.resolve(trimmed);
+      const key = process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(resolved);
+    }
+  }
+  return out.length ? out.join(path.delimiter) : null;
+}
+
 function buildServerEnv(bundle, { allowedRoots = null } = {}) {
   const env = {
     ALLOFLOW_MCP_ASSETS_DIR: bundle.assetsDir,
     ALLOFLOW_MCP_SKILLS_DIR: bundle.skillsDir,
     ALLOFLOW_MCP_NO_KEY_FILES: '1',
   };
-  if (allowedRoots && String(allowedRoots).trim()) {
-    env.ALLOFLOW_MCP_ALLOWED_ROOTS = path.resolve(String(allowedRoots).trim());
+  const normalizedRoots = normalizeAllowedRootsEnv(allowedRoots);
+  if (normalizedRoots) {
+    env.ALLOFLOW_MCP_ALLOWED_ROOTS = normalizedRoots;
   }
   return env;
 }
@@ -64,17 +87,72 @@ function renderCodexTomlBlock(bundle, { allowedRoots = null, nodeCommand = null 
   return lines.join('\n') + '\n';
 }
 
+function parseTomlTableHeader(line) {
+  const trimmed = String(line || '').trim();
+  if (!trimmed.startsWith('[') || trimmed.startsWith('#')) return null;
+  const isArrayTable = trimmed.startsWith('[[');
+  const start = isArrayTable ? 2 : 1;
+  let quote = null;
+  let escaped = false;
+  let end = -1;
+  for (let i = start; i < trimmed.length; i += 1) {
+    const ch = trimmed[i];
+    if (quote) {
+      if (quote === '"' && escaped) { escaped = false; continue; }
+      if (quote === '"' && ch === '\\') { escaped = true; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === ']') {
+      if (isArrayTable) {
+        if (trimmed[i + 1] === ']') { end = i; break; }
+        return null;
+      }
+      end = i;
+      break;
+    }
+    if (ch === '[') return null;
+  }
+  if (end < 0) return null;
+  const trailing = trimmed.slice(end + (isArrayTable ? 2 : 1)).trim();
+  if (trailing && !trailing.startsWith('#')) return null;
+  const inner = trimmed.slice(start, end);
+  const segments = [];
+  let cur = '';
+  quote = null;
+  escaped = false;
+  for (let i = 0; i < inner.length; i += 1) {
+    const ch = inner[i];
+    if (quote) {
+      if (quote === '"' && escaped) { cur += ch; escaped = false; continue; }
+      if (quote === '"' && ch === '\\') { escaped = true; continue; }
+      if (ch === quote) { quote = null; continue; }
+      cur += ch;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '.') {
+      segments.push(cur.trim());
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  segments.push(cur.trim());
+  const normalized = segments.filter(Boolean).join('.');
+  return normalized ? { isArrayTable, header: normalized } : null;
+}
+
 function stripTomlTable(content, tableNames) {
-  const targetSet = new Set(tableNames);
+  const targets = Array.from(new Set(tableNames));
+  const matchesTarget = (header) => targets.some((t) => header === t || header.startsWith(t + '.'));
   const lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
   const kept = [];
   let skipping = false;
   for (const line of lines) {
-    const headerMatch = /^\s*\[(\[?)([^\[\]#]+?)\](\]?)\s*(?:#.*)?$/.exec(line);
-    if (headerMatch && (headerMatch[1] === '') === (headerMatch[3] === '')) {
-      const isArrayTable = headerMatch[1] === '[';
-      const header = headerMatch[2].trim();
-      skipping = !isArrayTable && targetSet.has(header);
+    const parsed = parseTomlTableHeader(line);
+    if (parsed) {
+      skipping = !parsed.isArrayTable && matchesTarget(parsed.header);
       if (skipping) continue;
     }
     if (!skipping) kept.push(line);
@@ -108,11 +186,69 @@ function backupFileIfExists(filePath) {
   return backupPath;
 }
 
+function stripJsonc(text) {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inString) {
+      out += ch;
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+    } else if (ch === '/' && next === '/') {
+      i += 1;
+      while (i + 1 < text.length && text[i + 1] !== '\n') i += 1;
+    } else if (ch === '/' && next === '*') {
+      i += 1;
+      while (i + 1 < text.length && !(text[i] === '*' && text[i + 1] === '/')) i += 1;
+      i += 1;
+    } else {
+      out += ch;
+    }
+  }
+  // Remove trailing commas before closing } or ] outside strings.
+  let cleaned = '';
+  inString = false;
+  escaped = false;
+  for (let i = 0; i < out.length; i += 1) {
+    const ch = out[i];
+    if (inString) {
+      cleaned += ch;
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      cleaned += ch;
+    } else if (ch === ',') {
+      let j = i + 1;
+      while (j < out.length && /\s/.test(out[j])) j += 1;
+      if (out[j] === '}' || out[j] === ']') continue;
+      cleaned += ch;
+    } else {
+      cleaned += ch;
+    }
+  }
+  return cleaned;
+}
+
 function readJsonObjectOrEmpty(filePath) {
   if (!fs.existsSync(filePath)) return {};
-  const raw = fs.readFileSync(filePath, 'utf8').trim();
+  const raw = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '').trim();
   if (!raw) return {};
-  const parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  const sanitized = stripJsonc(raw).trim();
+  if (!sanitized) return {};
+  const parsed = JSON.parse(sanitized, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error(`Expected JSON object in ${filePath}`);
   }
@@ -126,7 +262,20 @@ function writeFileSafe(filePath, content, { dryRun = false, backup = true } = {}
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   const backupPath = backup ? backupFileIfExists(filePath) : null;
   const existed = fs.existsSync(filePath);
-  fs.writeFileSync(filePath, content, 'utf8');
+  const tmpPath = filePath + '.alloflow-tmp-' + process.pid + '-' + crypto.randomUUID();
+  try {
+    const fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    try {
+      fs.writeFileSync(fd, content, 'utf8');
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(tmpPath, filePath);
+  } catch (err) {
+    try { fs.rmSync(tmpPath, { force: true }); } catch (_) {}
+    throw err;
+  }
   return { path: filePath, action: existed ? 'updated' : 'created', backupPath };
 }
 
@@ -384,10 +533,21 @@ function inspectConfiguredHosts(homeDir = os.homedir(), workspaceDir = null) {
     : process.platform === 'darwin'
       ? [path.join(homeDir, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')]
       : [path.join(homeDir, '.config', 'Claude', 'claude_desktop_config.json')];
+  const hasCodexEntry = (filePath) => {
+    try {
+      if (!fs.existsSync(filePath)) return false;
+      const lines = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n').split('\n');
+      return lines.some((line) => {
+        const parsed = parseTomlTableHeader(line);
+        return !!(parsed && !parsed.isArrayTable && parsed.header === `mcp_servers.${SERVER_NAME}`);
+      });
+    } catch (_) {
+      return false;
+    }
+  };
   return {
     antigravity: fs.existsSync(path.join(homeDir, '.gemini', 'config', 'plugins', SERVER_NAME, 'mcp_config.json')),
-    codex: fs.existsSync(path.join(homeDir, '.codex', 'config.toml'))
-      && fs.readFileSync(path.join(homeDir, '.codex', 'config.toml'), 'utf8').includes(`[mcp_servers.${SERVER_NAME}]`),
+    codex: hasCodexEntry(path.join(homeDir, '.codex', 'config.toml')),
     'gemini-cli': hasJsonEntry(path.join(homeDir, '.gemini', 'settings.json'), 'mcpServers'),
     cursor: hasJsonEntry(path.join(homeDir, '.cursor', 'mcp.json'), 'mcpServers'),
     'claude-code': fs.existsSync(path.join(homeDir, '.claude', 'skills', SKILL_NAME, 'SKILL.md'))

@@ -116,7 +116,7 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
   else if (proficiency >= 70) ratingLabel = t('adventure.mission_report.rating2_solid') || 'Solid Command';
   else if (proficiency >= 50) ratingLabel = t('adventure.mission_report.rating2_developing') || 'Developing';
   return (
-    <div ref={reportRef} role="dialog" aria-modal="true" aria-labelledby="adventure-mission-report-title" data-adventure-ui="dark" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in duration-700 motion-reduce:animate-none p-4">
+    <div ref={reportRef} role="dialog" aria-modal="true" aria-labelledby="adventure-mission-report-title" data-adventure-ui="dark" data-help-key="adventure_mission_report" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in duration-700 motion-reduce:animate-none p-4">
       <div className="bg-slate-900 w-full max-w-md rounded-3xl border-4 border-yellow-500 shadow-[0_0_50px_rgba(234,179,8,0.3)] overflow-hidden relative transform scale-100 animate-in zoom-in-95 duration-500 motion-reduce:animate-none flex flex-col max-h-[90vh]">
         <div className="bg-yellow-500 p-4 text-center shrink-0">
             <h2 id="adventure-mission-report-title" className="text-3xl font-black text-slate-900 uppercase tracking-widest drop-shadow-sm flex items-center justify-center gap-2">
@@ -220,6 +220,7 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
              ) : (
              <button
                 type="button"
+                data-help-key="adventure_mission_report_storybook"
                 onClick={onExport}
                 disabled={isProcessing}
                 className="w-full min-h-11 py-3 rounded-xl font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors motion-reduce:transition-none shadow-lg flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-800"
@@ -233,6 +234,7 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
              {(onContinue || onNewGame) && <div className={`grid ${onContinue && onNewGame ? 'grid-cols-2' : 'grid-cols-1'} gap-3`}>
                  {onContinue && <button
                     type="button"
+                    data-help-key="adventure_mission_report_continue"
                     onClick={() => { onClose(); if(onContinue) onContinue(); }}
                     className="w-full min-h-11 py-3 rounded-xl font-bold bg-green-700 text-white hover:bg-green-800 transition-colors motion-reduce:transition-none shadow-lg flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-800"
                  >
@@ -240,6 +242,7 @@ const MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, on
                  </button>}
                  {onNewGame && <button aria-label={t('adventure.new_game') || "New Game"}
                     type="button"
+                    data-help-key="adventure_mission_report_new_game"
                     onClick={() => { onClose(); if(onNewGame) onNewGame(); }}
                     className="w-full min-h-11 py-3 rounded-xl font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 hover:text-white transition-colors motion-reduce:transition-none border border-slate-500 flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-800"
                  >
@@ -2158,6 +2161,7 @@ const DiceOverlay = React.memo(({ result, onComplete }) => {
       ref={diceRef}
       data-adventure-dice=""
       data-adventure-ui="dark"
+      data-help-key="adventure_dice_overlay"
       role="dialog"
       aria-modal="true"
       aria-labelledby="adventure-dice-result"
@@ -2170,6 +2174,7 @@ const DiceOverlay = React.memo(({ result, onComplete }) => {
       </p>
       <button
         type="button"
+        data-help-key="adventure_dice_skip"
         onClick={(e) => { e.stopPropagation(); onCompleteRef.current(); }}
         className="absolute top-6 right-6 min-w-11 min-h-11 text-white hover:text-white bg-black/50 hover:bg-black/70 p-2 rounded-full transition-colors motion-reduce:transition-none z-[202] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         title={t('common.skip_animation')}

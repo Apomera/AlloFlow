@@ -197,6 +197,7 @@
     headingOutlineIssue: _headingOutlineIssue,
     runPdfAccessibilityAudit: _wrapAsync(runPdfAccessibilityAudit),
     clearPdfDocumentCaches: _wrapAsync(clearPdfDocumentCaches), // user-facing: force-forget cached audit/remediation results (2026-08-10)
+    clearAllRemediationData: _wrapAsync(() => clearPdfDocumentCaches({ includeSessions: true })),
     auditOutputAccessibility: _wrapAsync(auditOutputAccessibility),
     runAxeAudit: _wrapAsync(runAxeAudit),
     runEqualAccessAudit: _wrapAsync(runEqualAccessAudit),
@@ -205,6 +206,7 @@
     visionAltSpotCheck: _visionAltSpotCheck, // sampled alt-vs-image ground truth (fail-soft; 2026-07-13)
     describeAndClassifyImages: _wrapAsync(describeAndClassifyImages),
     executableActiveContentFindings: _alloExecutableActiveContentFindings,
+    activeContentDecision: _alloActiveContentDecision,
     // (2026-11-08) For a tagged PDF built from a person-edited accessible version (pdf_finalize_edited_html), which has no
     // audit run to carry these: the Document Safety scan of the source PDF (same scan the audit makes), and the words the
     // source prints inside the HTML's described figures. Neither calls a model.
@@ -338,6 +340,9 @@
     discardResumableBatch: _clearActiveBatch,
     // Tier A #2: Adobe-style accessibility report generator
     generateAccessibilityReportHtml: _wrap(generateAccessibilityReportHtml),
+    // Part 5: Opt-in flag-only fact check runner (never modifies the document)
+    runFactCheckReview: _wrapAsync(runFactCheckReview),
+    factReview: _alloFactReview,
   };
 };
 
@@ -389,10 +394,13 @@ window.AlloModules.createDocPipeline.helpDirectory = ALLO_HELP_DIRECTORY; // sta
 window.AlloModules.createDocPipeline.helpDirectorySorted = _alloHelpDirectorySorted; // static: name order within a group (no ranking)
 window.AlloModules.createDocPipeline.helpDirectoryHtml = _alloHelpDirectoryHtml; // static: English block for exported reports
 window.AlloModules.createDocPipeline.scanActiveContent = _alloScanActiveContent; // static: A1 Document Safety walk (needs a pdf-lib doc — exercised by the Playwright corpus)
+window.AlloModules.createDocPipeline.executableActiveContentFindings = _alloExecutableActiveContentFindings;
+window.AlloModules.createDocPipeline.activeContentDecision = _alloActiveContentDecision;
 window.AlloModules.createDocPipeline.latexToSpeakable = _alloLatexToSpeakable; // static: LaTeX→spoken English (2026-07-02, Item E), unit-tested
 window.AlloModules.createDocPipeline.detectRtlText = _alloDetectRtlText; // static: G1 (2026-09-28) RTL review notice, unit-tested
 window.AlloModules.createDocPipeline.rtlReviewNotice = _alloRtlReviewNotice;
 window.AlloModules.createDocPipeline.outputProvenanceFooterHtml = _alloOutputProvenanceFooterHtml; // static: G1 honest output footer, unit-tested
+window.AlloModules.createDocPipeline.factReview = _alloFactReview; // static: Part 5 shared fact-review & reviewed-line core
 window.AlloModules.createDocPipeline.orderTextItems = _alloOrderTextItems; // static: H12 (2026-07-26) — column + RTL reading-order repair; pure, so the direction fix is unit-testable without pdf.js
 window.AlloModules.createDocPipeline.resolveExtractionPageCount = _alloResolveExtractionPageCount; // static: M13 (2026-07-26) — guessed-page-count precedence + cap for the Vision fan-out
 window.AlloModules.createDocPipeline.selectCompletionToast = _alloSelectCompletionToast; // static: H3 (2026-07-26) — the completion-toast ladder, testable against the real decision

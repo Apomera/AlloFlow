@@ -30,6 +30,8 @@ module.exports = {
     orthography_missed: 'This is how to spell it: {word}. Listen.',
     orthography_answer: 'The word is spelled: {word}',
     orthography_letters_correct: '{count}/{total} letters correct',
+    orthography_di_retry: 'Check the highlighted boxes, tap Hear it slowly, and fix only the letters that need changing.',
+    orthography_di_ccc: 'Copy and compare: say each letter in order — {letters}.',
   },
   prepare: function (w, env) {
     var word = String(env.word || '').trim();
@@ -98,8 +100,23 @@ module.exports = {
           submit();
         },
       } });
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
     var diffRow = ctx.el('div', { class: 'slots', 'data-ortho-diff': '', 'aria-hidden': 'true', dir: 'ltr', hidden: true });
     var diffCount = ctx.el('p', { class: 'muted', 'data-ortho-count': '', role: 'status', 'aria-live': 'polite', hidden: true });
+    var retryCue = !isCheck ? ctx.el('p', {
+      class: 'muted',
+      'data-di-retry-cue': '1',
+      style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+      text: ctx.L.orthography_di_retry || 'Check the highlighted boxes, tap Hear it slowly, and fix only the letters that need changing.',
+    }) : null;
+    var cccCue = !isCheck ? ctx.el('p', {
+      class: 'letters',
+      'data-ortho-ccc': '1',
+      style: 'margin:8px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--ok);background:var(--ok-bg);font-weight:700',
+      hidden: true,
+      text: ctx.fmt(ctx.L.orthography_di_ccc || 'Copy and compare: say each letter in order — {letters}.', { letters: written.split('').join(' - ') }),
+    }) : null;
     var paintDiff = function () {
       var shownDiff = typeof ctx.attempts === 'function' && ctx.attempts() > 0 && !ctx.check;
       var typed = String(input.value || '').trim().toLowerCase();
@@ -146,10 +163,12 @@ module.exports = {
       // wsSpellSame: the letters decide, so "dont" spells "don't" and "icecream" spells "ice-cream".
       var letters = function (text) { var re = null; try { re = new RegExp('[^\\p{L}\\p{M}\\p{N}]', 'gu'); } catch (_) {} return String(text || '').replace(re || /['’\- .]/g, ''); };
       told = true;
-      ctx.answer(answer, letters(target) ? letters(answer) === letters(target) : answer === target, {
+      var outcome = ctx.answer(answer, letters(target) ? letters(answer) === letters(target) : answer === target, {
         correctText: ctx.fmt(ctx.L.orthography_correct, { word: written }),
         missedText: ctx.fmt(ctx.L.orthography_missed, { word: written }),
       });
+      if (retryCue && outcome === 'retry') retryCue.hidden = false;
+      if (cccCue && outcome === 'missed') cccCue.hidden = false;
       paintDiff();
       // On a retry the spelling stays in the box to be fixed, as in the app.
     };
@@ -169,10 +188,12 @@ module.exports = {
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: ctx.L.hear_question }),
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: ctx.L.hear_word }),
-      ctx.el('button', { type: 'button', on: { click: function () { ctx.support('slowReplays'); ctx.play(item.wordAudio, 0.75); } }, text: ctx.L.orthography_slow || 'Hear it slowly' }),
+      ctx.el('button', { type: 'button', 'data-bi-key': 'tools_slower', on: { click: function () { ctx.support('slowReplays'); ctx.play(item.wordAudio, 0.75); } }, text: ctx.L.orthography_slow || 'Hear it slowly' }),
     ]));
     ctx.root.appendChild(diffRow);
     ctx.root.appendChild(diffCount);
+    if (retryCue) ctx.root.appendChild(retryCue);
+    if (cccCue) ctx.root.appendChild(cccCue);
     ctx.root.appendChild(ctx.el('label', { for: inputId, text: ctx.L.orthography_input }));
     ctx.root.appendChild(input);
     ctx.root.appendChild(ctx.el('div', { role: 'group', 'aria-label': ctx.L.orthography_tiles, style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));margin:8px 0;gap:4px' }, tiles));

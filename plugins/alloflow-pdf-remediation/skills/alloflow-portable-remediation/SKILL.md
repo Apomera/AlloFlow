@@ -52,9 +52,12 @@ conversation working directory is the Skill directory.
      PDF so figures can be reused in the plan (copy the wanted files next to
      the plan and reference them via image `path`). Skipped images are listed
      with reasons; treat every skipped meaningful figure as a review note.
-   - `extract-office --source X` — paragraph/slide text from `.docx`/`.pptx`
-     so a plan can be authored without vision. Tables, images, and text boxes
-     are NOT extracted; read the document for them.
+   - `extract-office --source X [--out-dir D]` — structured `.docx`/`.pptx`
+     extraction: ordered paragraphs/headings/lists, tables (with header rows
+     and spans), text boxes, hyperlinks, footnotes/endnotes, presentation-order
+     slides, speaker notes, chart data, and embedded image alt text (plus raster
+     image extraction into `D` when `--out-dir` is given). Inspect complex
+     visual layout or SmartArt directly when present.
    - `extract-text --source X --ordered --include-text` — best-effort
      READING-ORDER text (lines grouped by position, top-down per page). The
      default (unordered) channel reports object order and stays the recall
@@ -83,8 +86,10 @@ conversation working directory is the Skill directory.
    where they do not, so styling can never add, drop, or alter content. This
    matters most where italics alone mark quoted external language with no
    quotation marks — without `runs` such a passage reads as ordinary narration.
-   Where a heading already conveys the emphasis, do not restate it. Table cells
-   cannot carry inline styling; disclose that if a styled cell matters.
+   Where a heading already conveys the emphasis, do not restate it. Table
+   data cells carry inline styling and links via `cell_runs` below; column
+   headers stay plain text. Pass `--pdfua-part 2` on `remediate`,
+   `batch-remediate`, or `validate-pdf` when targeting ISO 14289-2 (PDF/UA-2).
 
    Carry the source's **inline hyperlinks** the same way: a run may take an
    `href` (safe schemes only: `#`, `http(s):`, `mailto:`, `tel:`), and `style`

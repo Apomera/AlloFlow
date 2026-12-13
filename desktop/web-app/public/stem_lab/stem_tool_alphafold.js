@@ -468,7 +468,7 @@
     render: function (ctx) {
       var React = ctx.React;
       var h = React.createElement;
-      var t = ctx.t || function (k, fb) { return fb != null ? fb : k; };
+      var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === '' || v === k) ? (fb != null ? fb : k) : v; };
       var announceToSR = ctx.announceToSR;
       var setLabToolData = ctx.setToolData;
 
@@ -555,27 +555,27 @@
       // helix, with the chromophore forming from the central helix"). Low-scoring residues read from -confidence_v6.json.
       var SAMPLE_TEXT = {
         P69905: {
-          name: t('stem.alphaFold.sample_hba', 'Hemoglobin \u03b1'),
-          foldNote: t('stem.alphaFold.sample_hba_note_v2', 'One compact globin fold made of 7 helices. Almost every residue scores above 90.'),
-          why: t('stem.alphaFold.sample_hba_why', 'Hemoglobin \u03b1 folds into one compact globin shape, so nearly every residue has a well-defined place. Only the first residue scores lower.'),
+          name: __alloT('stem.alphaFold.sample_hba', 'Hemoglobin \u03b1'),
+          foldNote: __alloT('stem.alphaFold.sample_hba_note_v2', 'One compact globin fold made of 7 helices. Almost every residue scores above 90.'),
+          why: __alloT('stem.alphaFold.sample_hba_why', 'Hemoglobin \u03b1 folds into one compact globin shape, so nearly every residue has a well-defined place. Only the first residue scores lower.'),
           shape: 'M36 104 C56 36 108 34 134 86 C158 136 206 142 232 82 C256 28 304 28 332 84 C358 136 410 132 438 78 C458 44 494 52 518 76'
         },
         P42212: {
-          name: t('stem.alphaFold.sample_gfp', 'GFP Barrel'),
-          foldNote: t('stem.alphaFold.sample_gfp_note_v2', 'An 11-stranded \u03b2-barrel. A few residues score lower: the two ends and residues 65\u201368, where the glowing chromophore forms.'),
-          why: t('stem.alphaFold.sample_gfp_why', 'GFP is one sturdy barrel, so most residues score above 90. The ends and the chromophore residues (65\u201368) score a little lower.'),
+          name: __alloT('stem.alphaFold.sample_gfp', 'GFP Barrel'),
+          foldNote: __alloT('stem.alphaFold.sample_gfp_note_v2', 'An 11-stranded \u03b2-barrel. A few residues score lower: the two ends and residues 65\u201368, where the glowing chromophore forms.'),
+          why: __alloT('stem.alphaFold.sample_gfp_why', 'GFP is one sturdy barrel, so most residues score above 90. The ends and the chromophore residues (65\u201368) score a little lower.'),
           shape: 'M38 118 C64 42 118 42 142 112 C166 150 212 36 246 86 C276 132 314 38 352 92 C386 140 426 48 462 94 C484 122 504 114 520 88'
         },
         P01308: {
-          name: t('stem.alphaFold.sample_ins', 'Insulin Precursor'),
-          foldNote: t('stem.alphaFold.sample_ins_note_v2', 'The uncut precursor chain: signal peptide, B chain, C peptide, A chain. No residue scores above 90, and about half score below 50.'),
-          why: t('stem.alphaFold.sample_ins_why', 'This entry is the uncut one-chain precursor. The cell cuts out the signal peptide and C peptide, and the working hormone is the A and B chains held by disulfide bonds. AlphaFold is unsure about most of this single chain.'),
+          name: __alloT('stem.alphaFold.sample_ins', 'Insulin Precursor'),
+          foldNote: __alloT('stem.alphaFold.sample_ins_note_v2', 'The uncut precursor chain: signal peptide, B chain, C peptide, A chain. No residue scores above 90, and about half score below 50.'),
+          why: __alloT('stem.alphaFold.sample_ins_why', 'This entry is the uncut one-chain precursor. The cell cuts out the signal peptide and C peptide, and the working hormone is the A and B chains held by disulfide bonds. AlphaFold is unsure about most of this single chain.'),
           shape: 'M36 98 C66 36 122 40 148 92 C176 144 226 146 254 88 C282 32 330 28 362 72 C392 114 386 142 434 134 C478 126 488 64 520 56'
         },
         P04637: {
-          name: t('stem.alphaFold.sample_p53', 'p53 Suppressor'),
-          foldNote: t('stem.alphaFold.sample_p53_note_v2', 'A high-confidence DNA-binding core and a small oligomerization region, with long very-low-confidence tails that UniProt lists as disordered.'),
-          why: t('stem.alphaFold.sample_p53_why', 'p53 has a folded DNA-binding core, but long stretches at both ends are disordered. A disordered region has no single shape, so AlphaFold gives it very low scores.'),
+          name: __alloT('stem.alphaFold.sample_p53', 'p53 Suppressor'),
+          foldNote: __alloT('stem.alphaFold.sample_p53_note_v2', 'A high-confidence DNA-binding core and a small oligomerization region, with long very-low-confidence tails that UniProt lists as disordered.'),
+          why: __alloT('stem.alphaFold.sample_p53_why', 'p53 has a folded DNA-binding core, but long stretches at both ends are disordered. A disordered region has no single shape, so AlphaFold gives it very low scores.'),
           shape: 'M36 126 C64 138 92 78 134 94 C172 108 198 34 246 76 C284 110 314 36 352 84 C384 124 424 140 460 112 C486 92 504 54 522 46'
         }
       };
@@ -600,9 +600,9 @@
       // PAE meaning: EMBL-EBI AlphaFold course, "PAE: A measure of global confidence": "the expected positional error at
       // residue X, measured in Ångströms (Å)"; "a high PAE score means that AlphaFold2 is not confident in their relative position".
       var PAE_EXPLANATIONS = {
-        intra: t('stem.alphaFold.pae_low_detail', 'Under 5 Å: AlphaFold is confident about where these two stretches of the chain sit compared with each other.'),
-        boundary: t('stem.alphaFold.pae_mid_detail', '5 to 20 Å: AlphaFold only roughly knows how these two stretches line up. Treat their relative position with caution.'),
-        inter: t('stem.alphaFold.pae_high_detail', '20 Å or more: AlphaFold is not confident how these two stretches sit compared with each other. Check pLDDT too: a disordered part has no fixed place.')
+        intra: __alloT('stem.alphaFold.pae_low_detail', 'Under 5 Å: AlphaFold is confident about where these two stretches of the chain sit compared with each other.'),
+        boundary: __alloT('stem.alphaFold.pae_mid_detail', '5 to 20 Å: AlphaFold only roughly knows how these two stretches line up. Treat their relative position with caution.'),
+        inter: __alloT('stem.alphaFold.pae_high_detail', '20 Å or more: AlphaFold is not confident how these two stretches sit compared with each other. Check pLDDT too: a disordered part has no fixed place.')
       };
       var aiOn = !!(ctx.aiHintsEnabled && typeof ctx.callGemini === 'function');
       var progress = (ctx.toolData && ctx.toolData._alphaFoldExplorer) || {};
@@ -722,7 +722,7 @@
         var body = alphaFoldArtifactMarkdown(alphaFoldExportArtifact());
         var finish = function (ok) {
           setAfCopyStatus(ok ? 'copied' : 'copy-failed');
-          if (announceToSR) announceToSR(ok ? t('stem.alphaFold.record_copied_sr', 'Evidence record copied to clipboard.') : t('stem.alphaFold.record_copy_failed_sr', 'Copy unavailable; use download instead.'));
+          if (announceToSR) announceToSR(ok ? __alloT('stem.alphaFold.record_copied_sr', 'Evidence record copied to clipboard.') : __alloT('stem.alphaFold.record_copy_failed_sr', 'Copy unavailable; use download instead.'));
           clearTimeout(afCopyTimerRef.current);
           afCopyTimerRef.current = setTimeout(function () { setAfCopyStatus(''); }, 3200);
         };
@@ -772,19 +772,19 @@
         };
       }
       var confidenceBands = [
-        { id: 'very-high', color: '#1d4ed8', range: '>90', name: t('stem.alphaFold.confidence_very_high', 'Very high'), detail: t('stem.alphaFold.confidence_very_high_detail', 'The local backbone is predicted with very high confidence. Still compare it with experimental or biological evidence.') },
-        { id: 'confident', color: '#38bdf8', range: '70-90', name: t('stem.alphaFold.confidence_confident', 'Confident'), detail: t('stem.alphaFold.confidence_confident_detail', 'The local fold is generally reliable, though side chains and flexible boundaries may need closer inspection.') },
-        { id: 'low', color: '#facc15', range: '50-70', name: t('stem.alphaFold.confidence_low', 'Low'), detail: t('stem.alphaFold.confidence_low_detail', 'Treat this region cautiously. It may be flexible, disordered, or uncertain in this prediction.') },
-        { id: 'very-low', color: '#f97316', range: '<50', name: t('stem.alphaFold.confidence_very_low', 'Very low'), detail: t('stem.alphaFold.confidence_very_low_detail', 'This region should not be interpreted as a dependable structure without supporting evidence.') }
+        { id: 'very-high', color: '#1d4ed8', range: '>90', name: __alloT('stem.alphaFold.confidence_very_high', 'Very high'), detail: __alloT('stem.alphaFold.confidence_very_high_detail', 'The local backbone is predicted with very high confidence. Still compare it with experimental or biological evidence.') },
+        { id: 'confident', color: '#38bdf8', range: '70-90', name: __alloT('stem.alphaFold.confidence_confident', 'Confident'), detail: __alloT('stem.alphaFold.confidence_confident_detail', 'The local fold is generally reliable, though side chains and flexible boundaries may need closer inspection.') },
+        { id: 'low', color: '#facc15', range: '50-70', name: __alloT('stem.alphaFold.confidence_low', 'Low'), detail: __alloT('stem.alphaFold.confidence_low_detail', 'Treat this region cautiously. It may be flexible, disordered, or uncertain in this prediction.') },
+        { id: 'very-low', color: '#f97316', range: '<50', name: __alloT('stem.alphaFold.confidence_very_low', 'Very low'), detail: __alloT('stem.alphaFold.confidence_very_low_detail', 'This region should not be interpreted as a dependable structure without supporting evidence.') }
       ];
       // Band meanings checked against the EMBL-EBI AlphaFold course: pLDDT "is a per-residue measure of local confidence";
       // "a pLDDT above 70 usually corresponds to a correct backbone prediction with misplacement of some side chains";
       // a disordered region "does not have any well-defined structure" and typically gives "a pLDDT below 50".
       var selectedBand = confidenceBands.filter(function (band) { return band.id === confidenceBand; })[0];
       var predictionChoices = [
-        { id: 'most', label: t('stem.alphaFold.predict_most', 'Most of it (over 75%)') },
-        { id: 'some', label: t('stem.alphaFold.predict_some', 'Some of it (25% to 75%)') },
-        { id: 'little', label: t('stem.alphaFold.predict_little', 'Little of it (under 25%)') }
+        { id: 'most', label: __alloT('stem.alphaFold.predict_most', 'Most of it (over 75%)') },
+        { id: 'some', label: __alloT('stem.alphaFold.predict_some', 'Some of it (25% to 75%)') },
+        { id: 'little', label: __alloT('stem.alphaFold.predict_little', 'Little of it (under 25%)') }
       ];
       var activePrediction = previewPredictions[activeSample.accession] || '';
       var previewRevealed = !!activePrediction;
@@ -793,8 +793,8 @@
       function predictionResultText() {
         var pct = activeSample.pcts['very-high'];
         var right = activePrediction === activeSample.answer;
-        return (right ? t('stem.alphaFold.predict_right', 'Your prediction matches.') : t('stem.alphaFold.predict_wrong', 'Not this time. The answer is') + ' "' + predictionLabel(activeSample.answer) + '".') + ' ' +
-          t('stem.alphaFold.predict_share_prefix', 'AlphaFold DB scores') + ' ' + pct + ' ' + t('stem.alphaFold.predict_share_suffix', 'of the residues above 90.') + ' ' + activeSample.why;
+        return (right ? __alloT('stem.alphaFold.predict_right', 'Your prediction matches.') : __alloT('stem.alphaFold.predict_wrong', 'Not this time. The answer is') + ' "' + predictionLabel(activeSample.answer) + '".') + ' ' +
+          __alloT('stem.alphaFold.predict_share_prefix', 'AlphaFold DB scores') + ' ' + pct + ' ' + __alloT('stem.alphaFold.predict_share_suffix', 'of the residues above 90.') + ' ' + activeSample.why;
       }
       function makePrediction(choiceId) {
         if (previewPredictions[activeSample.accession]) return;
@@ -807,14 +807,14 @@
           previewPredictionCount: (progress.previewPredictionCount || 0) + 1,
           previewPredictionCorrect: (progress.previewPredictionCorrect || 0) + (right ? 1 : 0)
         });
-        if (announceToSR) announceToSR((right ? t('stem.alphaFold.predict_right', 'Your prediction matches.') : t('stem.alphaFold.predict_wrong', 'Not this time. The answer is') + ' "' + predictionLabel(activeSample.answer) + '".') + ' ' +
-          t('stem.alphaFold.predict_share_prefix', 'AlphaFold DB scores') + ' ' + activeSample.pcts['very-high'] + ' ' + t('stem.alphaFold.predict_share_suffix', 'of the residues above 90.'));
+        if (announceToSR) announceToSR((right ? __alloT('stem.alphaFold.predict_right', 'Your prediction matches.') : __alloT('stem.alphaFold.predict_wrong', 'Not this time. The answer is') + ' "' + predictionLabel(activeSample.answer) + '".') + ' ' +
+          __alloT('stem.alphaFold.predict_share_prefix', 'AlphaFold DB scores') + ' ' + activeSample.pcts['very-high'] + ' ' + __alloT('stem.alphaFold.predict_share_suffix', 'of the residues above 90.'));
       }
 
       function selectConfidenceBand(id) {
         var next = confidenceBand === id ? 'all' : id;
         setConfidenceBand(next);
-        if (announceToSR) announceToSR(next === 'all' ? t('stem.alphaFold.confidence_all_sr', 'Showing all prediction confidence bands.') : t('stem.alphaFold.confidence_selected_sr', 'Showing the selected prediction confidence band:') + ' ' + confidenceBands.filter(function (band) { return band.id === next; })[0].name + '.');
+        if (announceToSR) announceToSR(next === 'all' ? __alloT('stem.alphaFold.confidence_all_sr', 'Showing all prediction confidence bands.') : __alloT('stem.alphaFold.confidence_selected_sr', 'Showing the selected prediction confidence band:') + ' ' + confidenceBands.filter(function (band) { return band.id === next; })[0].name + '.');
       }
 
       function metric(label, value, note) {
@@ -828,8 +828,8 @@
       function routeCard(step, title, body, complete, state) {
         return h('article', { className: 'af-route-card', 'data-complete': complete ? 'true' : 'false' },
           h('div', { className: 'af-route-kicker' },
-            h('span', null, t('stem.alphaFold.step_label', 'Step') + ' ' + step),
-            h('span', { className: 'af-route-state' }, complete ? t('stem.alphaFold.complete', '\u2713 Complete') : state)),
+            h('span', null, __alloT('stem.alphaFold.step_label', 'Step') + ' ' + step),
+            h('span', { className: 'af-route-state' }, complete ? __alloT('stem.alphaFold.complete', '\u2713 Complete') : state)),
           h('h4', null, title),
           h('p', null, body));
       }
@@ -848,7 +848,7 @@
           crossScaleAnswer: answer,
           crossScaleReasoningCount: (progress.crossScaleReasoningCount || 0) + 1
         });
-        if (announceToSR) announceToSR(answer === 'separate' ? t('stem.alphaFold.cross_scale_recorded_sr', 'Cautious cross-scale conclusion recorded.') : t('stem.alphaFold.cross_scale_review_sr', 'Review the evidence boundaries between RNA, protein, structure, and function.'));
+        if (announceToSR) announceToSR(answer === 'separate' ? __alloT('stem.alphaFold.cross_scale_recorded_sr', 'Cautious cross-scale conclusion recorded.') : __alloT('stem.alphaFold.cross_scale_review_sr', 'Review the evidence boundaries between RNA, protein, structure, and function.'));
       }
 
       function saveCrossScaleEvidenceRecord() {
@@ -858,7 +858,7 @@
         var experiment = safeEvidenceText(nextTest, 600);
         var complete = crossScaleAnswer === 'separate' && observation.length >= 12 && modelEvidence.length >= 12 && claim.length >= 12 && experiment.length >= 12;
         if (!complete) {
-          if (announceToSR) announceToSR(t('stem.alphaFold.record_incomplete_sr', 'Complete the evidence-boundary check and all four evidence-record fields before saving.'));
+          if (announceToSR) announceToSR(__alloT('stem.alphaFold.record_incomplete_sr', 'Complete the evidence-boundary check and all four evidence-record fields before saving.'));
           return;
         }
         var record = {
@@ -896,7 +896,7 @@
           next.cellAtlasLab = Object.assign({}, next.cellAtlasLab || {}, { alphaFoldEvidenceRecord: record });
           return next;
         });
-        if (announceToSR) announceToSR(t('stem.alphaFold.record_saved_sr', 'Cross-scale evidence record saved for Cell Atlas.'));
+        if (announceToSR) announceToSR(__alloT('stem.alphaFold.record_saved_sr', 'Cross-scale evidence record saved for Cell Atlas.'));
       }
 
       function companionHandoffPayload() {
@@ -999,7 +999,7 @@
         setStructureEvidence(evidence);
         setCautiousClaim(claim);
         setNextTest(caution);
-        if (announceToSR) announceToSR(t('stem.alphaFold.companion_verified_sr', 'Verified AlphaFold companion evidence received for') + ' ' + accession + '.');
+        if (announceToSR) announceToSR(__alloT('stem.alphaFold.companion_verified_sr', 'Verified AlphaFold companion evidence received for') + ' ' + accession + '.');
       }
 
       function returnToCellAtlas() {
@@ -1013,7 +1013,7 @@
         });
         if (typeof ctx.setStemLabTab === 'function') ctx.setStemLabTab('explore');
         if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool('cellAtlasLab');
-        if (announceToSR) announceToSR(t('stem.alphaFold.return_cell_atlas_sr', 'Returning to the Cell Atlas evidence investigation.'));
+        if (announceToSR) announceToSR(__alloT('stem.alphaFold.return_cell_atlas_sr', 'Returning to the Cell Atlas evidence investigation.'));
       }
 
       function bumpSlice(key) {
@@ -1095,14 +1095,14 @@
         try { w = window.open(launchUrl, 'alloflow-alphafold-explorer', 'width=1360,height=900'); } catch (_) { w = null; }
         if (!w) {
           setPopupState('blocked');
-          if (announceToSR) announceToSR(t('stem.alphaFold.popup_blocked', 'The AlphaFold Explorer window was blocked. Allow pop-ups for this page, then try again.'));
+          if (announceToSR) announceToSR(__alloT('stem.alphaFold.popup_blocked', 'The AlphaFold Explorer window was blocked. Allow pop-ups for this page, then try again.'));
           return;
         }
         _win.current = w;
         _alphafoldPopup = w;
         setPopupState('opening');
         bumpSlice('openedCount');
-        if (announceToSR) announceToSR(t('stem.alphaFold.opened_sr', 'Opened AlphaFold Explorer in a new window.'));
+        if (announceToSR) announceToSR(__alloT('stem.alphaFold.opened_sr', 'Opened AlphaFold Explorer in a new window.'));
       }
 
       function renderCellAtlasBridge() {
@@ -1111,100 +1111,100 @@
         return h('section', { className: 'af-section af-cross-scale', 'aria-labelledby': 'af-cross-scale-title' },
           h('div', { className: 'af-section-head' },
             h('div', null,
-              h('p', { className: 'af-eyebrow' }, t('stem.alphaFold.bridge_label', 'Cell Atlas \u2192 AlphaFold evidence bridge')),
-              h('h3', { id: 'af-cross-scale-title' }, t('stem.alphaFold.bridge_title', 'One biological story, four different evidence levels')),
-              h('p', null, t('stem.alphaFold.bridge_intro', 'Carry the RNA observation forward without letting one tool answer a question measured by another.')))),
-          h('div', { className: 'af-cross-meta', role: 'list', 'aria-label': t('stem.alphaFold.handoff_context_aria', 'Cell Atlas handoff context') },
-            h('span', { className: 'af-cross-chip', role: 'listitem' }, prefillTissue || t('stem.alphaFold.tissue_atlas', 'Tissue atlas')),
-            h('span', { className: 'af-cross-chip', role: 'listitem' }, prefillCellType || t('stem.alphaFold.selected_cell', 'Selected cell')),
-            h('span', { className: 'af-cross-chip', role: 'listitem' }, prefillGene + ' ' + t('stem.alphaFold.gene_protein_arrow', '\u2192') + ' ' + (prefillProtein || prefillLabel)),
-            h('span', { className: 'af-cross-chip', role: 'listitem' }, prefillMetricLabel || t('stem.alphaFold.rna_evidence', 'RNA evidence'))),
+              h('p', { className: 'af-eyebrow' }, __alloT('stem.alphaFold.bridge_label', 'Cell Atlas \u2192 AlphaFold evidence bridge')),
+              h('h3', { id: 'af-cross-scale-title' }, __alloT('stem.alphaFold.bridge_title', 'One biological story, four different evidence levels')),
+              h('p', null, __alloT('stem.alphaFold.bridge_intro', 'Carry the RNA observation forward without letting one tool answer a question measured by another.')))),
+          h('div', { className: 'af-cross-meta', role: 'list', 'aria-label': __alloT('stem.alphaFold.handoff_context_aria', 'Cell Atlas handoff context') },
+            h('span', { className: 'af-cross-chip', role: 'listitem' }, prefillTissue || __alloT('stem.alphaFold.tissue_atlas', 'Tissue atlas')),
+            h('span', { className: 'af-cross-chip', role: 'listitem' }, prefillCellType || __alloT('stem.alphaFold.selected_cell', 'Selected cell')),
+            h('span', { className: 'af-cross-chip', role: 'listitem' }, prefillGene + ' ' + __alloT('stem.alphaFold.gene_protein_arrow', '\u2192') + ' ' + (prefillProtein || prefillLabel)),
+            h('span', { className: 'af-cross-chip', role: 'listitem' }, prefillMetricLabel || __alloT('stem.alphaFold.rna_evidence', 'RNA evidence'))),
           h('div', { className: 'af-cross-evidence' },
-            h('strong', null, t('stem.alphaFold.atlas_observation_label', 'Atlas observation:')), ' ', prefillEvidenceDetail,
-            prefillSource && h('span', null, ' ' + t('stem.alphaFold.source_context_prefix', 'Source context:') + ' ' + prefillSource + '.')),
+            h('strong', null, __alloT('stem.alphaFold.atlas_observation_label', 'Atlas observation:')), ' ', prefillEvidenceDetail,
+            prefillSource && h('span', null, ' ' + __alloT('stem.alphaFold.source_context_prefix', 'Source context:') + ' ' + prefillSource + '.')),
           h('div', { className: 'af-evidence-ladder' },
             h('article', { className: 'af-evidence-step' },
-              h('span', null, t('stem.alphaFold.observed_step', '01 Observed')),
-              h('h4', null, t('stem.alphaFold.rna_evidence', 'RNA evidence')),
-              h('p', null, prefillEvidenceMode + '. ' + (prefillEvidenceBoundary || t('stem.alphaFold.rna_abundance_boundary', 'RNA abundance does not directly measure protein.')))),
+              h('span', null, __alloT('stem.alphaFold.observed_step', '01 Observed')),
+              h('h4', null, __alloT('stem.alphaFold.rna_evidence', 'RNA evidence')),
+              h('p', null, prefillEvidenceMode + '. ' + (prefillEvidenceBoundary || __alloT('stem.alphaFold.rna_abundance_boundary', 'RNA abundance does not directly measure protein.')))),
             h('article', { className: 'af-evidence-step' },
-              h('span', null, t('stem.alphaFold.hypothesized_step', '02 Hypothesized')),
-              h('h4', null, t('stem.alphaFold.protein_presence', 'Protein presence')),
-              h('p', null, t('stem.alphaFold.protein_hypothesis', 'The transcript supports a hypothesis that the protein may be produced. Confirm abundance and cellular localization with proteomics, immunostaining, or another protein assay.'))),
+              h('span', null, __alloT('stem.alphaFold.hypothesized_step', '02 Hypothesized')),
+              h('h4', null, __alloT('stem.alphaFold.protein_presence', 'Protein presence')),
+              h('p', null, __alloT('stem.alphaFold.protein_hypothesis', 'The transcript supports a hypothesis that the protein may be produced. Confirm abundance and cellular localization with proteomics, immunostaining, or another protein assay.'))),
             h('article', { className: 'af-evidence-step' },
-              h('span', null, t('stem.alphaFold.predicted_step', '03 Predicted')),
-              h('h4', null, t('stem.alphaFold.protein_structure', 'Protein structure')),
-              h('p', null, t('stem.alphaFold.structure_prediction', 'AlphaFold predicts a sequence-compatible 3D model. Inspect pLDDT and PAE; structural confidence is not evidence that this cell produced an active protein.'))),
+              h('span', null, __alloT('stem.alphaFold.predicted_step', '03 Predicted')),
+              h('h4', null, __alloT('stem.alphaFold.protein_structure', 'Protein structure')),
+              h('p', null, __alloT('stem.alphaFold.structure_prediction', 'AlphaFold predicts a sequence-compatible 3D model. Inspect pLDDT and PAE; structural confidence is not evidence that this cell produced an active protein.'))),
             h('article', { className: 'af-evidence-step' },
-              h('span', null, t('stem.alphaFold.tested_step', '04 Tested')),
-              h('h4', null, t('stem.alphaFold.function_in_context', 'Function in context')),
-              h('p', null, t('stem.alphaFold.function_test', 'Use localization, perturbation, interaction, or functional assays to test whether the protein contributes to the proposed cell role.')))),
+              h('span', null, __alloT('stem.alphaFold.tested_step', '04 Tested')),
+              h('h4', null, __alloT('stem.alphaFold.function_in_context', 'Function in context')),
+              h('p', null, __alloT('stem.alphaFold.function_test', 'Use localization, perturbation, interaction, or functional assays to test whether the protein contributes to the proposed cell role.')))),
           prefillBiologicalRole && h('div', { className: 'af-confidence-caution' },
-            h('strong', null, t('stem.alphaFold.biological_hypothesis_label', 'Biological hypothesis from the atlas:')), ' ', prefillBiologicalRole),
+            h('strong', null, __alloT('stem.alphaFold.biological_hypothesis_label', 'Biological hypothesis from the atlas:')), ' ', prefillBiologicalRole),
           h('div', { style: { marginTop: '12px' } },
-            h('h3', null, t('stem.alphaFold.claim_question', 'Which conclusion respects every evidence boundary?')),
-            h('div', { className: 'af-claim-grid', role: 'group', 'aria-label': t('stem.alphaFold.claim_choices_aria', 'Cross-scale claim choices') },
-              h('button', { type: 'button', className: 'af-claim-choice', 'aria-pressed': crossScaleAnswer === 'proof' ? 'true' : 'false', onClick: function () { answerCrossScale('proof'); } }, t('stem.alphaFold.claim_overreach_v2', 'High RNA evidence plus a confident AlphaFold model proves the protein is abundant, sits in the right place in the cell, and is active there, so no further experiment is needed.')),
-              h('button', { type: 'button', className: 'af-claim-choice', 'aria-pressed': crossScaleAnswer === 'separate' ? 'true' : 'false', onClick: function () { answerCrossScale('separate'); } }, t('stem.alphaFold.claim_separate', 'The atlas supports a transcript-level hypothesis, while AlphaFold supplies separate structural-model evidence; protein abundance, localization, and function still require appropriate experiments.')),
-              h('button', { type: 'button', className: 'af-claim-choice', 'aria-pressed': crossScaleAnswer === 'expression' ? 'true' : 'false', onClick: function () { answerCrossScale('expression'); } }, t('stem.alphaFold.claim_expression_v2', 'A low-confidence AlphaFold region would show that the gene was not expressed in these atlas cells, so the RNA measurement and the structure model must disagree about this protein.'))),
+            h('h3', null, __alloT('stem.alphaFold.claim_question', 'Which conclusion respects every evidence boundary?')),
+            h('div', { className: 'af-claim-grid', role: 'group', 'aria-label': __alloT('stem.alphaFold.claim_choices_aria', 'Cross-scale claim choices') },
+              h('button', { type: 'button', className: 'af-claim-choice', 'aria-pressed': crossScaleAnswer === 'proof' ? 'true' : 'false', onClick: function () { answerCrossScale('proof'); } }, __alloT('stem.alphaFold.claim_overreach_v2', 'High RNA evidence plus a confident AlphaFold model proves the protein is abundant, sits in the right place in the cell, and is active there, so no further experiment is needed.')),
+              h('button', { type: 'button', className: 'af-claim-choice', 'aria-pressed': crossScaleAnswer === 'separate' ? 'true' : 'false', onClick: function () { answerCrossScale('separate'); } }, __alloT('stem.alphaFold.claim_separate', 'The atlas supports a transcript-level hypothesis, while AlphaFold supplies separate structural-model evidence; protein abundance, localization, and function still require appropriate experiments.')),
+              h('button', { type: 'button', className: 'af-claim-choice', 'aria-pressed': crossScaleAnswer === 'expression' ? 'true' : 'false', onClick: function () { answerCrossScale('expression'); } }, __alloT('stem.alphaFold.claim_expression_v2', 'A low-confidence AlphaFold region would show that the gene was not expressed in these atlas cells, so the RNA measurement and the structure model must disagree about this protein.'))),
             crossScaleAnswer && h('div', { className: 'af-cross-feedback', 'data-correct': correct ? 'true' : 'false', role: 'status' },
               correct
-                ? t('stem.alphaFold.claim_correct', 'Well separated: transcript, protein, structure, and function are connected hypotheses measured by different evidence.')
+                ? __alloT('stem.alphaFold.claim_correct', 'Well separated: transcript, protein, structure, and function are connected hypotheses measured by different evidence.')
                 : (crossScaleAnswer === 'expression'
-                  ? t('stem.alphaFold.claim_expression_why', 'pLDDT describes the model, not the cell. A low score means AlphaFold is unsure of that region\'s shape (it may be disordered). It says nothing about whether the gene was expressed.')
+                  ? __alloT('stem.alphaFold.claim_expression_why', 'pLDDT describes the model, not the cell. A low score means AlphaFold is unsure of that region\'s shape (it may be disordered). It says nothing about whether the gene was expressed.')
                   : crossScaleAnswer === 'proof'
-                    ? t('stem.alphaFold.claim_overreach_why', 'That claim crosses measurement levels. RNA shows a transcript and AlphaFold shows a predicted shape. Neither measures how much protein is made, where it goes, or whether it works.')
-                    : t('stem.alphaFold.claim_incorrect', 'That claim crosses measurement levels. AlphaFold confidence describes a structural model; it cannot establish RNA expression, protein abundance, localization, or activity.')))),
+                    ? __alloT('stem.alphaFold.claim_overreach_why', 'That claim crosses measurement levels. RNA shows a transcript and AlphaFold shows a predicted shape. Neither measures how much protein is made, where it goes, or whether it works.')
+                    : __alloT('stem.alphaFold.claim_incorrect', 'That claim crosses measurement levels. AlphaFold confidence describes a structural model; it cannot establish RNA expression, protein abundance, localization, or activity.')))),
           h('div', { className: 'af-evidence-notebook', 'aria-labelledby': 'af-evidence-notebook-title' },
-            h('h3', { id: 'af-evidence-notebook-title' }, t('stem.alphaFold.record_title', 'Build a cross-scale evidence record')),
-            h('p', null, t('stem.alphaFold.record_intro', 'Write only what you actually inspected. AlphaFold model evidence remains separate from the atlas RNA measurement, and no protein sequence is stored in this record.')),
+            h('h3', { id: 'af-evidence-notebook-title' }, __alloT('stem.alphaFold.record_title', 'Build a cross-scale evidence record')),
+            h('p', null, __alloT('stem.alphaFold.record_intro', 'Write only what you actually inspected. AlphaFold model evidence remains separate from the atlas RNA measurement, and no protein sequence is stored in this record.')),
             h('div', { className: 'af-note-grid' },
               h('div', { className: 'af-note-field' },
-                h('label', { htmlFor: 'af-cross-observation' }, t('stem.alphaFold.record_observation_label', '1. Structural observation')),
-                h('textarea', { id: 'af-cross-observation', rows: 3, maxLength: 600, value: structureObservation, placeholder: t('stem.alphaFold.record_observation_placeholder', 'I observed a compact region and a lower-confidence flexible segment...'), onChange: function (event) { setStructureObservation(event.target.value); } })),
+                h('label', { htmlFor: 'af-cross-observation' }, __alloT('stem.alphaFold.record_observation_label', '1. Structural observation')),
+                h('textarea', { id: 'af-cross-observation', rows: 3, maxLength: 600, value: structureObservation, placeholder: __alloT('stem.alphaFold.record_observation_placeholder', 'I observed a compact region and a lower-confidence flexible segment...'), onChange: function (event) { setStructureObservation(event.target.value); } })),
               h('div', { className: 'af-note-field' },
-                h('label', { htmlFor: 'af-cross-evidence' }, t('stem.alphaFold.record_model_label', '2. Model evidence')),
-                h('textarea', { id: 'af-cross-evidence', rows: 3, maxLength: 600, value: structureEvidence, placeholder: t('stem.alphaFold.record_model_placeholder', 'The pLDDT colors support local confidence in..., while PAE suggests uncertainty between...'), onChange: function (event) { setStructureEvidence(event.target.value); } })),
+                h('label', { htmlFor: 'af-cross-evidence' }, __alloT('stem.alphaFold.record_model_label', '2. Model evidence')),
+                h('textarea', { id: 'af-cross-evidence', rows: 3, maxLength: 600, value: structureEvidence, placeholder: __alloT('stem.alphaFold.record_model_placeholder', 'The pLDDT colors support local confidence in..., while PAE suggests uncertainty between...'), onChange: function (event) { setStructureEvidence(event.target.value); } })),
               h('div', { className: 'af-note-field' },
-                h('label', { htmlFor: 'af-cross-claim' }, t('stem.alphaFold.record_claim_label', '3. Cautious claim')),
-                h('textarea', { id: 'af-cross-claim', rows: 3, maxLength: 600, value: cautiousClaim, placeholder: t('stem.alphaFold.record_claim_placeholder', 'Together, the atlas and model support the hypothesis that..., but they do not establish...'), onChange: function (event) { setCautiousClaim(event.target.value); } })),
+                h('label', { htmlFor: 'af-cross-claim' }, __alloT('stem.alphaFold.record_claim_label', '3. Cautious claim')),
+                h('textarea', { id: 'af-cross-claim', rows: 3, maxLength: 600, value: cautiousClaim, placeholder: __alloT('stem.alphaFold.record_claim_placeholder', 'Together, the atlas and model support the hypothesis that..., but they do not establish...'), onChange: function (event) { setCautiousClaim(event.target.value); } })),
               h('div', { className: 'af-note-field' },
-                h('label', { htmlFor: 'af-cross-next-test' }, t('stem.alphaFold.record_next_label', '4. Missing evidence or next test')),
-                h('textarea', { id: 'af-cross-next-test', rows: 3, maxLength: 600, value: nextTest, placeholder: t('stem.alphaFold.record_next_placeholder', 'Next I would test protein abundance, localization, or function by...'), onChange: function (event) { setNextTest(event.target.value); } }))),
-            h('div', { className: 'af-record-checks', 'aria-label': t('stem.alphaFold.record_completion_aria', 'Evidence record completion') },
-              h('span', { className: 'af-record-check', 'data-done': correct ? 'true' : 'false' }, correct ? t('stem.alphaFold.record_separated', '\u2713 Evidence levels separated') : t('stem.alphaFold.record_not_separated', 'Evidence levels not yet separated')),
-              h('span', { className: 'af-record-check', 'data-done': safeClip(structureObservation, 600).length >= 12 ? 'true' : 'false' }, t('stem.alphaFold.record_observation_badge', 'Observation')),
-              h('span', { className: 'af-record-check', 'data-done': safeClip(structureEvidence, 600).length >= 12 ? 'true' : 'false' }, t('stem.alphaFold.record_model_badge', 'Model evidence')),
-              h('span', { className: 'af-record-check', 'data-done': safeClip(cautiousClaim, 600).length >= 12 ? 'true' : 'false' }, t('stem.alphaFold.record_claim_badge', 'Cautious claim')),
-              h('span', { className: 'af-record-check', 'data-done': safeClip(nextTest, 600).length >= 12 ? 'true' : 'false' }, t('stem.alphaFold.record_next_badge', 'Next test'))),
+                h('label', { htmlFor: 'af-cross-next-test' }, __alloT('stem.alphaFold.record_next_label', '4. Missing evidence or next test')),
+                h('textarea', { id: 'af-cross-next-test', rows: 3, maxLength: 600, value: nextTest, placeholder: __alloT('stem.alphaFold.record_next_placeholder', 'Next I would test protein abundance, localization, or function by...'), onChange: function (event) { setNextTest(event.target.value); } }))),
+            h('div', { className: 'af-record-checks', 'aria-label': __alloT('stem.alphaFold.record_completion_aria', 'Evidence record completion') },
+              h('span', { className: 'af-record-check', 'data-done': correct ? 'true' : 'false' }, correct ? __alloT('stem.alphaFold.record_separated', '\u2713 Evidence levels separated') : __alloT('stem.alphaFold.record_not_separated', 'Evidence levels not yet separated')),
+              h('span', { className: 'af-record-check', 'data-done': safeClip(structureObservation, 600).length >= 12 ? 'true' : 'false' }, __alloT('stem.alphaFold.record_observation_badge', 'Observation')),
+              h('span', { className: 'af-record-check', 'data-done': safeClip(structureEvidence, 600).length >= 12 ? 'true' : 'false' }, __alloT('stem.alphaFold.record_model_badge', 'Model evidence')),
+              h('span', { className: 'af-record-check', 'data-done': safeClip(cautiousClaim, 600).length >= 12 ? 'true' : 'false' }, __alloT('stem.alphaFold.record_claim_badge', 'Cautious claim')),
+              h('span', { className: 'af-record-check', 'data-done': safeClip(nextTest, 600).length >= 12 ? 'true' : 'false' }, __alloT('stem.alphaFold.record_next_badge', 'Next test'))),
             h('button', {
               type: 'button',
               className: 'af-primary',
               disabled: !(correct && safeClip(structureObservation, 600).length >= 12 && safeClip(structureEvidence, 600).length >= 12 && safeClip(cautiousClaim, 600).length >= 12 && safeClip(nextTest, 600).length >= 12),
               onClick: saveCrossScaleEvidenceRecord
-            }, t('stem.alphaFold.record_save_button', 'Save cross-scale evidence record')),
-            savedCrossScaleRecord.complete && h('div', { className: 'af-record-saved', role: 'status' }, t('stem.alphaFold.record_saved_message', 'Evidence record saved for return to Cell Atlas. Revise any field and save again to update it.'))),
-            savedCrossScaleRecord.complete && h('div', { className: 'af-actions', role: 'group', 'aria-label': t('stem.alphaFold.record_downloads_aria', 'Download evidence record') },
-              h('button', { type: 'button', className: 'af-secondary', onClick: copyAlphaFoldArtifact }, '📋 ' + t('stem.alphaFold.record_copy_md', 'Copy evidence record')),
-              h('button', { type: 'button', className: 'af-secondary', onClick: function () { downloadAlphaFoldArtifact('md'); } }, t('stem.alphaFold.record_download_md', 'Download evidence record (.md)')),
-              h('button', { type: 'button', className: 'af-secondary', onClick: function () { downloadAlphaFoldArtifact('json'); } }, t('stem.alphaFold.record_download_json', 'Download evidence record (.json)')),
-              afCopyStatus === 'copied' && h('span', { className: 'af-action-note', role: 'status' }, t('stem.alphaFold.record_copied_status', 'Copied evidence record to clipboard.')),
-              afCopyStatus === 'copy-failed' && h('span', { className: 'af-action-note', role: 'status' }, t('stem.alphaFold.record_copy_failed_status', 'Clipboard unavailable; use download instead.')),
-              progress.crossScaleExportStatus === 'downloaded' && h('span', { className: 'af-action-note', role: 'status' }, 'Downloaded cell-atlas-alphafold-evidence.md.'),
-              progress.crossScaleExportStatus === 'downloaded-json' && h('span', { className: 'af-action-note', role: 'status' }, 'Downloaded cell-atlas-alphafold-evidence.json.'),
-              progress.crossScaleExportStatus === 'download-failed' && h('span', { className: 'af-action-note', role: 'status' }, 'Download unavailable; select the evidence record manually.')),
+            }, __alloT('stem.alphaFold.record_save_button', 'Save cross-scale evidence record')),
+            savedCrossScaleRecord.complete && h('div', { className: 'af-record-saved', role: 'status' }, __alloT('stem.alphaFold.record_saved_message', 'Evidence record saved for return to Cell Atlas. Revise any field and save again to update it.'))),
+            savedCrossScaleRecord.complete && h('div', { className: 'af-actions', role: 'group', 'aria-label': __alloT('stem.alphaFold.record_downloads_aria', 'Download evidence record') },
+              h('button', { type: 'button', className: 'af-secondary', onClick: copyAlphaFoldArtifact }, '📋 ' + __alloT('stem.alphaFold.record_copy_md', 'Copy evidence record')),
+              h('button', { type: 'button', className: 'af-secondary', onClick: function () { downloadAlphaFoldArtifact('md'); } }, __alloT('stem.alphaFold.record_download_md', 'Download evidence record (.md)')),
+              h('button', { type: 'button', className: 'af-secondary', onClick: function () { downloadAlphaFoldArtifact('json'); } }, __alloT('stem.alphaFold.record_download_json', 'Download evidence record (.json)')),
+              afCopyStatus === 'copied' && h('span', { className: 'af-action-note', role: 'status' }, __alloT('stem.alphaFold.record_copied_status', 'Copied evidence record to clipboard.')),
+              afCopyStatus === 'copy-failed' && h('span', { className: 'af-action-note', role: 'status' }, __alloT('stem.alphaFold.record_copy_failed_status', 'Clipboard unavailable; use download instead.')),
+              progress.crossScaleExportStatus === 'downloaded' && h('span', { className: 'af-action-note', role: 'status' }, __alloT('stem.alphaFold.record_downloaded_md_status', 'Downloaded cell-atlas-alphafold-evidence.md.')),
+              progress.crossScaleExportStatus === 'downloaded-json' && h('span', { className: 'af-action-note', role: 'status' }, __alloT('stem.alphaFold.record_downloaded_json_status', 'Downloaded cell-atlas-alphafold-evidence.json.')),
+              progress.crossScaleExportStatus === 'download-failed' && h('span', { className: 'af-action-note', role: 'status' }, __alloT('stem.alphaFold.record_download_failed_status', 'Download unavailable; select the evidence record manually.'))),
           h('div', { className: 'af-actions' },
-            h('button', { type: 'button', className: 'af-primary', onClick: openExplorer }, t('stem.alphaFold.inspect_prefix', 'Inspect') + ' ' + (prefillProtein || prefillGene) + ' ' + t('stem.alphaFold.structure_suffix', 'structure \u2192')),
-            h('button', { type: 'button', className: 'af-secondary', onClick: returnToCellAtlas }, t('stem.alphaFold.return_cell_atlas_button', '\u2190 Return to Cell Atlas evidence'))));
+            h('button', { type: 'button', className: 'af-primary', onClick: openExplorer }, __alloT('stem.alphaFold.inspect_prefix', 'Inspect') + ' ' + (prefillProtein || prefillGene) + ' ' + __alloT('stem.alphaFold.structure_suffix', 'structure \u2192')),
+            h('button', { type: 'button', className: 'af-secondary', onClick: returnToCellAtlas }, __alloT('stem.alphaFold.return_cell_atlas_button', '\u2190 Return to Cell Atlas evidence'))));
       }
 
       var statusText = popupState === 'open'
-        ? t('stem.alphaFold.status_open', 'Explorer connected')
+        ? __alloT('stem.alphaFold.status_open', 'Explorer connected')
         : popupState === 'opening'
-          ? t('stem.alphaFold.status_opening', 'Opening companion window')
+          ? __alloT('stem.alphaFold.status_opening', 'Opening companion window')
           : popupState === 'blocked'
-            ? t('stem.alphaFold.status_blocked', 'Pop-up needs permission')
-            : t('stem.alphaFold.status_ready', 'Ready to investigate');
+            ? __alloT('stem.alphaFold.status_blocked', 'Pop-up needs permission')
+            : __alloT('stem.alphaFold.status_ready', 'Ready to investigate');
 
       var completedRouteSteps = (openedCount > 0 ? 1 : 0) + (lookupCount > 0 ? 1 : 0) + (guidanceCount > 0 ? 1 : 0) + (packetRouteComplete ? 1 : 0);
       // Dark green = low error, light = high error, as the AlphaFold DB PAE plot draws it.
@@ -1217,8 +1217,8 @@
       }
       var paeCellText = '';
       if (paeCell && paeCell.acc === activeSample.accession) {
-        paeCellText = t('stem.alphaFold.pae_cell_prefix', 'Residues') + ' ' + paeStretch(paeCell.r) + ' ' + t('stem.alphaFold.pae_cell_vs', 'vs') + ' ' + paeStretch(paeCell.c) + ': ' +
-          t('stem.alphaFold.pae_cell_avg', 'average') + ' ' + activeSample.pae[paeCell.r][paeCell.c].toFixed(1) + ' Å.';
+        paeCellText = __alloT('stem.alphaFold.pae_cell_prefix', 'Residues') + ' ' + paeStretch(paeCell.r) + ' ' + __alloT('stem.alphaFold.pae_cell_vs', 'vs') + ' ' + paeStretch(paeCell.c) + ': ' +
+          __alloT('stem.alphaFold.pae_cell_avg', 'average') + ' ' + activeSample.pae[paeCell.r][paeCell.c].toFixed(1) + ' Å.';
       }
       function barColorForScore(score) {
         var band = afBandForScore(score);
@@ -1238,7 +1238,7 @@
         }
       }
 
-      return h('section', { className: 'af-launcher', 'aria-label': t('stem.alphaFold.title', 'AlphaFold Explorer'), 'data-alphafold-mission': 'true', 'data-theme': afTheme },
+      return h('section', { className: 'af-launcher', 'aria-label': __alloT('stem.alphaFold.title', 'AlphaFold Explorer'), 'data-alphafold-mission': 'true', 'data-theme': afTheme },
         h('header', { className: 'af-mission' },
           h('div', { className: 'af-mission-top' },
             h('div', { className: 'af-mission-copy', style: { display: 'flex', alignItems: 'flex-start', gap: '12px' } },
@@ -1269,19 +1269,19 @@
               ),
               h('div', { style: { minWidth: 0, flex: 1 } },
                 h('div', { className: 'af-badge-row' },
-                  h('p', { className: 'af-eyebrow' }, t('stem.alphaFold.mission_label', 'Structural biology mission')),
+                  h('p', { className: 'af-eyebrow' }, __alloT('stem.alphaFold.mission_label', 'Structural biology mission')),
                   // AlphaFold predicts the final 3D structure, not the folding pathway (Nobel 2024 citation: "for protein structure prediction").
-                  h('span', { className: 'af-subject-pill' }, t('stem.alphaFold.subject_badge_v2', 'Protein Structure · pLDDT & PAE'))),
-                h('h2', { className: 'af-title' }, t('stem.alphaFold.title', 'AlphaFold Explorer')),
+                  h('span', { className: 'af-subject-pill' }, __alloT('stem.alphaFold.subject_badge_v2', 'Protein Structure · pLDDT & PAE'))),
+                h('h2', { className: 'af-title' }, __alloT('stem.alphaFold.title', 'AlphaFold Explorer')),
                 h('p', { className: 'af-subtitle' },
-                  t('stem.alphaFold.mission_blurb', 'Explore a public protein prediction, inspect confidence and shape, then build a cautious claim from visible evidence.')))),
+                  __alloT('stem.alphaFold.mission_blurb', 'Explore a public protein prediction, inspect confidence and shape, then build a cautious claim from visible evidence.')))),
             h('div', { className: 'af-status', 'data-state': popupState, role: 'status', 'aria-live': 'polite' },
               h('span', { className: 'af-status-dot', 'aria-hidden': 'true' }),
               h('span', null, statusText))),
 
           h('div', { className: 'af-stage-bar' },
-            h('div', { className: 'af-preset-strip', role: 'group', 'aria-label': t('stem.alphaFold.sample_presets_aria', 'Illustrative classroom protein models') },
-              h('span', { className: 'af-preset-label' }, t('stem.alphaFold.sample_presets_label', 'Model preview:')),
+            h('div', { className: 'af-preset-strip', role: 'group', 'aria-label': __alloT('stem.alphaFold.sample_presets_aria', 'Illustrative classroom protein models') },
+              h('span', { className: 'af-preset-label' }, __alloT('stem.alphaFold.sample_presets_label', 'Model preview:')),
               SAMPLE_PROTEINS.map(function (sample) {
                 var isCur = sample.accession === activeSample.accession;
                 return h('button', {
@@ -1293,11 +1293,11 @@
                     stopAfSpeech();
                     setSampleAcc(sample.accession);
                     setPaeCell(null);
-                    if (announceToSR) announceToSR(sample.name + ' (' + sample.accession + ') ' + (previewPredictions[sample.accession] ? sample.foldNote : t('stem.alphaFold.predict_sr_prompt', 'Make your prediction first.')));
+                    if (announceToSR) announceToSR(sample.name + ' (' + sample.accession + ') ' + (previewPredictions[sample.accession] ? sample.foldNote : __alloT('stem.alphaFold.predict_sr_prompt', 'Make your prediction first.')));
                   }
                 }, sample.name + ' (' + sample.accession + ')');
               })),
-            h('div', { className: 'af-stage-tabs', role: 'tablist', 'aria-label': t('stem.alphaFold.stage_view_aria', 'Structural preview view') },
+            h('div', { className: 'af-stage-tabs', role: 'tablist', 'aria-label': __alloT('stem.alphaFold.stage_view_aria', 'Structural preview view') },
               h('button', {
                 type: 'button', role: 'tab', id: 'af-stage-tab-ribbon',
                 className: 'af-stage-tab',
@@ -1306,7 +1306,7 @@
                 'aria-controls': 'af-stage-panel',
                 onKeyDown: handleStageTabKeyDown,
                 onClick: function () { setStageView('ribbon'); }
-              }, t('stem.alphaFold.tab_ribbon', 'pLDDT Ribbon')),
+              }, __alloT('stem.alphaFold.tab_ribbon', 'pLDDT Ribbon')),
               h('button', {
                 type: 'button', role: 'tab', id: 'af-stage-tab-pae',
                 className: 'af-stage-tab',
@@ -1315,19 +1315,19 @@
                 'aria-controls': 'af-stage-panel',
                 onKeyDown: handleStageTabKeyDown,
                 onClick: function () { setStageView('pae'); }
-              }, t('stem.alphaFold.tab_pae', 'PAE Error Matrix')))),
+              }, __alloT('stem.alphaFold.tab_pae', 'PAE Error Matrix')))),
 
           h('div', { className: 'af-predict', role: 'group', 'aria-labelledby': 'af-predict-question' },
             h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
               h('p', { className: 'af-predict-question', id: 'af-predict-question', style: { flex: '1 1 220px' } },
-                h('strong', null, t('stem.alphaFold.predict_label', 'Predict first:')), ' ',
-                t('stem.alphaFold.predict_question_prefix', 'how much of') + ' ' + activeSample.name + ' ' + t('stem.alphaFold.predict_question_suffix', 'will AlphaFold score above 90 (very high confidence)?')),
+                h('strong', null, __alloT('stem.alphaFold.predict_label', 'Predict first:')), ' ',
+                __alloT('stem.alphaFold.predict_question_prefix', 'how much of') + ' ' + activeSample.name + ' ' + __alloT('stem.alphaFold.predict_question_suffix', 'will AlphaFold score above 90 (very high confidence)?')),
               (function () {
                 var speakKey = 'predict-' + activeSample.accession;
                 var isSpeaking = afSpeakingKey === speakKey;
-                var promptSpeech = t('stem.alphaFold.predict_label', 'Predict first:') + ' ' +
-                  t('stem.alphaFold.predict_question_prefix', 'how much of') + ' ' + activeSample.name + ' ' +
-                  t('stem.alphaFold.predict_question_suffix', 'will AlphaFold score above 90 (very high confidence)?') +
+                var promptSpeech = __alloT('stem.alphaFold.predict_label', 'Predict first:') + ' ' +
+                  __alloT('stem.alphaFold.predict_question_prefix', 'how much of') + ' ' + activeSample.name + ' ' +
+                  __alloT('stem.alphaFold.predict_question_suffix', 'will AlphaFold score above 90 (very high confidence)?') +
                   (previewRevealed ? (' ' + predictionResultText()) : '');
                 return h('button', {
                   type: 'button',
@@ -1335,7 +1335,7 @@
                   style: { minHeight: '44px', padding: '8px 12px', fontSize: '12px', flexShrink: 0 },
                   'aria-pressed': isSpeaking ? 'true' : 'false',
                   onClick: function () { toggleAfSpeak(speakKey, promptSpeech); }
-                }, isSpeaking ? '⏹ ' + t('stem.alphaFold.stop_listen', 'Stop') : '🔊 ' + t('stem.alphaFold.listen', 'Listen'));
+                }, isSpeaking ? '⏹ ' + __alloT('stem.alphaFold.stop_listen', 'Stop') : '🔊 ' + __alloT('stem.alphaFold.listen', 'Listen'));
               })()),
             h('div', { className: 'af-predict-choices' },
               predictionChoices.map(function (choice) {
@@ -1343,9 +1343,9 @@
                 var isAnswer = choice.id === activeSample.answer;
                 // Non-color cue (text + border style) so right and wrong differ in high contrast and for color-blind readers.
                 var verdict = !previewRevealed ? undefined : (isAnswer ? (chosen ? 'match' : 'answer') : (chosen ? 'wrong' : 'other'));
-                var tag = verdict === 'match' ? '✓ ' + t('stem.alphaFold.predict_tag_match', 'Your pick matches')
-                  : verdict === 'answer' ? '✓ ' + t('stem.alphaFold.predict_tag_answer', 'AlphaFold DB answer')
-                  : verdict === 'wrong' ? '✗ ' + t('stem.alphaFold.predict_tag_wrong', 'Your pick') : '';
+                var tag = verdict === 'match' ? '✓ ' + __alloT('stem.alphaFold.predict_tag_match', 'Your pick matches')
+                  : verdict === 'answer' ? '✓ ' + __alloT('stem.alphaFold.predict_tag_answer', 'AlphaFold DB answer')
+                  : verdict === 'wrong' ? '✗ ' + __alloT('stem.alphaFold.predict_tag_wrong', 'Your pick') : '';
                 return h('button', {
                   key: choice.id,
                   type: 'button',
@@ -1364,14 +1364,14 @@
           h('div', { className: 'af-confidence-atlas', id: 'af-stage-panel', role: 'tabpanel', 'aria-labelledby': stageView === 'pae' ? 'af-stage-tab-pae' : 'af-stage-tab-ribbon' },
             stageView === 'ribbon'
               ? h('figure', { className: 'af-protein-viz', role: 'img', 'data-confidence-band': confidenceBand, 'aria-label': previewRevealed
-                ? activeSample.name + ': ' + t('stem.alphaFold.confidence_preview_aria_v2', 'drawn ribbon colored by AlphaFold DB pLDDT scores. Share of residues in each band:') + ' ' + confidenceBands.map(function (band) { return band.name + ' ' + activeSample.pcts[band.id]; }).join(', ') + '. ' + t('stem.alphaFold.confidence_preview_shape_note', 'The shape is a drawing; the colors and bars come from the real prediction.')
-                : activeSample.name + ': ' + t('stem.alphaFold.confidence_preview_hidden_aria', 'gray ribbon. Make your prediction to see the AlphaFold DB confidence colors.') },
+                ? activeSample.name + ': ' + __alloT('stem.alphaFold.confidence_preview_aria_v2', 'drawn ribbon colored by AlphaFold DB pLDDT scores. Share of residues in each band:') + ' ' + confidenceBands.map(function (band) { return band.name + ' ' + activeSample.pcts[band.id]; }).join(', ') + '. ' + __alloT('stem.alphaFold.confidence_preview_shape_note', 'The shape is a drawing; the colors and bars come from the real prediction.')
+                : activeSample.name + ': ' + __alloT('stem.alphaFold.confidence_preview_hidden_aria', 'gray ribbon. Make your prediction to see the AlphaFold DB confidence colors.') },
                   h('div', { className: 'af-viz-head' },
-                    h('span', { className: 'af-viz-label', 'aria-hidden': 'true' }, t('stem.alphaFold.confidence_preview_label', 'Prediction confidence preview')),
+                    h('span', { className: 'af-viz-label', 'aria-hidden': 'true' }, __alloT('stem.alphaFold.confidence_preview_label', 'Prediction confidence preview')),
                     h('span', { className: 'af-viz-acc' }, activeSample.name + ' \u00b7 ' + activeSample.accession + ' \u00b7 ' + activeSample.length)),
                   h('div', { className: 'af-ribbon-row', 'aria-hidden': 'true' },
-                    h('span', { className: 'af-ribbon-label af-ribbon-end' }, t('stem.alphaFold.ribbon_nterm', 'N-term (start)')),
-                    h('span', { className: 'af-ribbon-label af-ribbon-end' }, t('stem.alphaFold.ribbon_cterm', 'C-term (end)'))),
+                    h('span', { className: 'af-ribbon-label af-ribbon-end' }, __alloT('stem.alphaFold.ribbon_nterm', 'N-term (start)')),
+                    h('span', { className: 'af-ribbon-label af-ribbon-end' }, __alloT('stem.alphaFold.ribbon_cterm', 'C-term (end)'))),
                   h('svg', { viewBox: '0 0 560 202', 'aria-hidden': 'true', focusable: 'false' },
                     h('defs', null,
                       h('radialGradient', { id: 'af-stage-glow', cx: '46%', cy: '38%', r: '58%' },
@@ -1475,16 +1475,16 @@
                     afTheme !== 'contrast' && previewRevealed && h('g', { clipPath: 'url(#af-spectrum-clip)' },
                       h('rect', { className: 'af-spectrum-sheen', x: 56, y: 158, width: 72, height: 39, fill: 'url(#af-sheen-grad)' }))),
                   h('div', { className: 'af-ribbon-row af-ribbon-axis', 'aria-hidden': 'true' },
-                    h('span', { className: 'af-ribbon-label' }, t('stem.alphaFold.ribbon_axis_start', 'pLDDT bars: residue 1')),
-                    h('span', { className: 'af-ribbon-label' }, t('stem.alphaFold.ribbon_axis_end', 'residue') + ' ' + activeSample.residues)),
+                    h('span', { className: 'af-ribbon-label' }, __alloT('stem.alphaFold.ribbon_axis_start', 'pLDDT bars: residue 1')),
+                    h('span', { className: 'af-ribbon-label' }, __alloT('stem.alphaFold.ribbon_axis_end', 'residue') + ' ' + activeSample.residues)),
                   h('div', { className: 'af-viz-foot' },
-                    h('span', { className: 'af-viz-summary' }, previewRevealed ? activeSample.foldNote : t('stem.alphaFold.predict_hidden_note', 'Colors stay gray until you predict.')),
-                    h('span', { className: 'af-viz-note', 'aria-hidden': 'true' }, t('stem.alphaFold.confidence_preview_note_v2', 'Drawn shape, real AlphaFold DB scores | confidence is not correctness'))))
+                    h('span', { className: 'af-viz-summary' }, previewRevealed ? activeSample.foldNote : __alloT('stem.alphaFold.predict_hidden_note', 'Colors stay gray until you predict.')),
+                    h('span', { className: 'af-viz-note', 'aria-hidden': 'true' }, __alloT('stem.alphaFold.confidence_preview_note_v2', 'Drawn shape, real AlphaFold DB scores | confidence is not correctness'))))
               : h('figure', { className: 'af-protein-viz', role: 'group', 'aria-label': previewRevealed
-                  ? activeSample.name + ': ' + t('stem.alphaFold.pae_preview_aria_v2', 'Predicted Aligned Error map from AlphaFold DB, shown as 8 by 8 average squares.') + ' ' + paeCounts.intra + ' ' + t('stem.alphaFold.pae_count_low', 'of 64 squares are under 5 Å,') + ' ' + paeCounts.boundary + ' ' + t('stem.alphaFold.pae_count_mid', 'are 5 to 20 Å, and') + ' ' + paeCounts.inter + ' ' + t('stem.alphaFold.pae_count_high', 'are 20 Å or more.')
-                  : activeSample.name + ': ' + t('stem.alphaFold.pae_hidden_aria', 'gray Predicted Aligned Error map. Make your prediction to see the AlphaFold DB values.') },
+                  ? activeSample.name + ': ' + __alloT('stem.alphaFold.pae_preview_aria_v2', 'Predicted Aligned Error map from AlphaFold DB, shown as 8 by 8 average squares.') + ' ' + paeCounts.intra + ' ' + __alloT('stem.alphaFold.pae_count_low', 'of 64 squares are under 5 Å,') + ' ' + paeCounts.boundary + ' ' + __alloT('stem.alphaFold.pae_count_mid', 'are 5 to 20 Å, and') + ' ' + paeCounts.inter + ' ' + __alloT('stem.alphaFold.pae_count_high', 'are 20 Å or more.')
+                  : activeSample.name + ': ' + __alloT('stem.alphaFold.pae_hidden_aria', 'gray Predicted Aligned Error map. Make your prediction to see the AlphaFold DB values.') },
                   h('div', { className: 'af-viz-head' },
-                    h('span', { className: 'af-viz-label', 'aria-hidden': 'true' }, t('stem.alphaFold.pae_preview_label', 'Predicted Aligned Error (PAE)')),
+                    h('span', { className: 'af-viz-label', 'aria-hidden': 'true' }, __alloT('stem.alphaFold.pae_preview_label', 'Predicted Aligned Error (PAE)')),
                     h('span', { className: 'af-viz-acc' }, activeSample.name + ' · ' + activeSample.accession)),
                   h('div', { className: 'af-pae-layout' },
                   h('svg', { className: 'af-pae-matrix', viewBox: '0 0 250 210', 'aria-hidden': 'true', focusable: 'false' },
@@ -1504,8 +1504,8 @@
                     h('rect', { x: 4, y: 4, width: 242, height: 202, rx: 10, fill: afTheme === 'contrast' ? '#000000' : 'rgba(2,6,23,0.72)', stroke: afTheme === 'contrast' ? '#ffff00' : 'rgba(56,189,248,0.2)', strokeWidth: 1 }),
                     h('rect', { x: 74, y: 26, width: 167, height: 167, rx: 5, fill: '#020617', stroke: afTheme === 'contrast' ? '#ffff00' : 'rgba(94,234,212,0.38)', strokeWidth: 1.2 }),
                     // 8x8 block means of the AFDB PAE matrix (rows = aligned residue, columns = scored residue, as AFDB plots it)
-                    h('text', { x: 158, y: 20, textAnchor: 'middle', fill: afTheme === 'contrast' ? '#ffff00' : '#cbd5e1', fontSize: 12, fontWeight: 'bold' }, 'Scored residue'),
-                    h('text', { x: 30, y: 112, textAnchor: 'middle', fill: afTheme === 'contrast' ? '#ffff00' : '#cbd5e1', fontSize: 12, fontWeight: 'bold', transform: 'rotate(-90 30 112)' }, 'Aligned residue'),
+                    h('text', { x: 158, y: 20, textAnchor: 'middle', fill: afTheme === 'contrast' ? '#ffff00' : '#cbd5e1', fontSize: 12, fontWeight: 'bold' }, __alloT('stem.alphaFold.pae_axis_scored_residue', 'Scored residue')),
+                    h('text', { x: 30, y: 112, textAnchor: 'middle', fill: afTheme === 'contrast' ? '#ffff00' : '#cbd5e1', fontSize: 12, fontWeight: 'bold', transform: 'rotate(-90 30 112)' }, __alloT('stem.alphaFold.pae_axis_aligned_residue', 'Aligned residue')),
                     activeSample.pae.map(function (row, rIdx) {
                       return row.map(function (value, cIdx) {
                         var lvl = afPaeLevel(value);
@@ -1537,13 +1537,13 @@
                     h('line', { className: 'af-pae-diag', x1: 78, y1: 30, x2: 237, y2: 189, stroke: afTheme === 'contrast' ? '#ffffff' : 'rgba(255,255,255,0.38)', strokeWidth: 1.1, strokeDasharray: '3 3', pointerEvents: 'none' })),
                   // Legend in HTML so it stays readable on a phone (this tool's four teaching bins).
                   h('div', { className: 'af-pae-legend' },
-                    h('p', { className: 'af-pae-legend-title' }, t('stem.alphaFold.pae_legend_title', 'Expected position error (Å)')),
+                    h('p', { className: 'af-pae-legend-title' }, __alloT('stem.alphaFold.pae_legend_title', 'Expected position error (Å)')),
                     afTheme !== 'contrast' && h('div', { className: 'af-pae-scale', 'aria-hidden': 'true', style: { background: 'linear-gradient(90deg,' + paeColorScale[1] + ',' + paeColorScale[2] + ',' + paeColorScale[3] + ',' + paeColorScale[4] + ')' } }),
                     [
-                      { lvl: 1, text: t('stem.alphaFold.pae_legend_1', '0–5 Å: confident') },
-                      { lvl: 2, text: t('stem.alphaFold.pae_legend_2', '5–10 Å: fairly confident') },
-                      { lvl: 3, text: t('stem.alphaFold.pae_legend_3', '10–20 Å: uncertain') },
-                      { lvl: 4, text: t('stem.alphaFold.pae_legend_4', '20+ Å: position not known') }
+                      { lvl: 1, text: __alloT('stem.alphaFold.pae_legend_1', '0–5 Å: confident') },
+                      { lvl: 2, text: __alloT('stem.alphaFold.pae_legend_2', '5–10 Å: fairly confident') },
+                      { lvl: 3, text: __alloT('stem.alphaFold.pae_legend_3', '10–20 Å: uncertain') },
+                      { lvl: 4, text: __alloT('stem.alphaFold.pae_legend_4', '20+ Å: position not known') }
                     ].map(function (row) {
                       var swatch = afTheme === 'contrast' ? (row.lvl === 1 ? '#00ff00' : row.lvl === 2 ? '#ffff00' : row.lvl === 3 ? '#ffffff' : '#000000') : paeColorScale[row.lvl];
                       return h('div', { key: 'legend-' + row.lvl, className: 'af-pae-legend-row' },
@@ -1551,16 +1551,16 @@
                         h('span', null, row.text));
                     }),
                     // Teaching bins vs AFDB's continuous scale: see the EMBL-EBI quote at afPaeLevel.
-                    h('p', { className: 'af-pae-bins-note' }, t('stem.alphaFold.pae_bins_note', 'These 4 color steps are teaching bins made for this tool. AlphaFold DB uses a smooth scale of greens instead: the darker the green, the lower the error.')),
+                    h('p', { className: 'af-pae-bins-note' }, __alloT('stem.alphaFold.pae_bins_note', 'These 4 color steps are teaching bins made for this tool. AlphaFold DB uses a smooth scale of greens instead: the darker the green, the lower the error.')),
                     h('p', { className: 'af-pae-legend-note' },
-                      h('strong', null, t('stem.alphaFold.pae_legend_square', 'Each square: one stretch of the chain vs another.')), ' ',
-                      t('stem.alphaFold.pae_legend_diagonal', 'Diagonal squares compare a stretch with itself.')))),
+                      h('strong', null, __alloT('stem.alphaFold.pae_legend_square', 'Each square: one stretch of the chain vs another.')), ' ',
+                      __alloT('stem.alphaFold.pae_legend_diagonal', 'Diagonal squares compare a stretch with itself.')))),
                   h('div', { className: 'af-viz-foot', style: { flexDirection: 'column', alignItems: 'stretch', gap: '8px' } },
-                    h('div', { className: 'af-preset-strip', role: 'group', 'aria-label': t('stem.alphaFold.pae_region_aria', 'Inspect PAE error regions') },
+                    h('div', { className: 'af-preset-strip', role: 'group', 'aria-label': __alloT('stem.alphaFold.pae_region_aria', 'Inspect PAE error regions') },
                       [
-                        { id: 'intra', label: t('stem.alphaFold.pae_chip_low', 'Low error (under 5 Å)') },
-                        { id: 'boundary', label: t('stem.alphaFold.pae_chip_mid', 'Medium (5 to 20 Å)') },
-                        { id: 'inter', label: t('stem.alphaFold.pae_chip_high', 'High error (20 Å or more)') }
+                        { id: 'intra', label: __alloT('stem.alphaFold.pae_chip_low', 'Low error (under 5 Å)') },
+                        { id: 'boundary', label: __alloT('stem.alphaFold.pae_chip_mid', 'Medium (5 to 20 Å)') },
+                        { id: 'inter', label: __alloT('stem.alphaFold.pae_chip_high', 'High error (20 Å or more)') }
                       ].map(function (reg) {
                         return h('button', {
                           key: reg.id,
@@ -1571,20 +1571,20 @@
                           onClick: function () {
                             setPaeRegion(reg.id);
                             setPaeCell(null);
-                            if (announceToSR) announceToSR(PAE_EXPLANATIONS[reg.id] + ' ' + paeCounts[reg.id] + ' ' + t('stem.alphaFold.pae_count_of64', 'of 64 squares.'));
+                            if (announceToSR) announceToSR(PAE_EXPLANATIONS[reg.id] + ' ' + paeCounts[reg.id] + ' ' + __alloT('stem.alphaFold.pae_count_of64', 'of 64 squares.'));
                           }
                         }, reg.label + (previewRevealed ? ' · ' + paeCounts[reg.id] : ''));
                       })),
                     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
                       h('span', { className: 'af-viz-summary' }, !previewRevealed
-                        ? t('stem.alphaFold.predict_hidden_note', 'Colors stay gray until you predict.')
+                        ? __alloT('stem.alphaFold.predict_hidden_note', 'Colors stay gray until you predict.')
                         : (paeCellText ? paeCellText + ' ' : '') + PAE_EXPLANATIONS[paeRegion]),
-                      h('span', { className: 'af-viz-note', 'aria-hidden': 'true' }, t('stem.alphaFold.pae_note_v2', 'Low PAE = confident relative position'))))),
+                      h('span', { className: 'af-viz-note', 'aria-hidden': 'true' }, __alloT('stem.alphaFold.pae_note_v2', 'Low PAE = confident relative position'))))),
 
             h('aside', { className: 'af-confidence-key', 'aria-labelledby': 'af-confidence-heading' },
               h('div', null,
-                h('h3', { id: 'af-confidence-heading' }, t('stem.alphaFold.confidence_title', 'Read the confidence colors')),
-                h('p', null, t('stem.alphaFold.confidence_intro', 'pLDDT estimates local model confidence for each residue.')),
+                h('h3', { id: 'af-confidence-heading' }, __alloT('stem.alphaFold.confidence_title', 'Read the confidence colors')),
+                h('p', null, __alloT('stem.alphaFold.confidence_intro', 'pLDDT estimates local model confidence for each residue.')),
                 confidenceBands.map(function (band) {
                   return h('button', {
                     key: band.id, type: 'button', className: 'af-confidence-row',
@@ -1601,74 +1601,74 @@
                 h('div', { className: 'af-confidence-reading', role: 'status', 'aria-live': 'polite' },
                   stageView === 'pae'
                     ? PAE_EXPLANATIONS[paeRegion]
-                    : (selectedBand ? selectedBand.detail : t('stem.alphaFold.confidence_overview_detail', 'Select a confidence band to isolate that part of the illustrative fold and learn how cautiously to interpret it.'))),
-                h('div', { className: 'af-confidence-caution' }, t('stem.alphaFold.confidence_caution', 'High confidence supports the local fold. It does not prove function, binding, or biological relevance.'))))),
+                    : (selectedBand ? selectedBand.detail : __alloT('stem.alphaFold.confidence_overview_detail', 'Select a confidence band to isolate that part of the illustrative fold and learn how cautiously to interpret it.'))),
+                h('div', { className: 'af-confidence-caution' }, __alloT('stem.alphaFold.confidence_caution', 'High confidence supports the local fold. It does not prove function, binding, or biological relevance.'))))),
 
-          h('div', { className: 'af-metrics', role: 'list', 'aria-label': t('stem.alphaFold.progress_label', 'AlphaFold investigation progress') },
-            metric(t('stem.alphaFold.metric_launches', 'Explorer launches'), String(openedCount), t('stem.alphaFold.metric_launches_note', 'companion-window sessions')),
-            metric(t('stem.alphaFold.metric_structures', 'Public structures'), String(lookupCount), t('stem.alphaFold.metric_structures_note', 'database lookups')),
-            metric(t('stem.alphaFold.metric_prepared', 'Inputs prepared'), String(preparedCount), t('stem.alphaFold.metric_prepared_note', 'safe classroom samples')),
-            metric(t('stem.alphaFold.metric_guidance', 'Reasoning checks'), String(guidanceCount), aiOn ? t('stem.alphaFold.metric_ai_on', 'AI guidance available') : t('stem.alphaFold.metric_ai_off', 'built-in prompts active')),
-            metric(t('stem.alphaFold.metric_exports', 'Evidence exports'), String(exportedCount), t('stem.alphaFold.metric_exports_note', 'saved Markdown or JSON records'))),
+          h('div', { className: 'af-metrics', role: 'list', 'aria-label': __alloT('stem.alphaFold.progress_label', 'AlphaFold investigation progress') },
+            metric(__alloT('stem.alphaFold.metric_launches', 'Explorer launches'), String(openedCount), __alloT('stem.alphaFold.metric_launches_note', 'companion-window sessions')),
+            metric(__alloT('stem.alphaFold.metric_structures', 'Public structures'), String(lookupCount), __alloT('stem.alphaFold.metric_structures_note', 'database lookups')),
+            metric(__alloT('stem.alphaFold.metric_prepared', 'Inputs prepared'), String(preparedCount), __alloT('stem.alphaFold.metric_prepared_note', 'safe classroom samples')),
+            metric(__alloT('stem.alphaFold.metric_guidance', 'Reasoning checks'), String(guidanceCount), aiOn ? __alloT('stem.alphaFold.metric_ai_on', 'AI guidance available') : __alloT('stem.alphaFold.metric_ai_off', 'built-in prompts active')),
+            metric(__alloT('stem.alphaFold.metric_exports', 'Evidence exports'), String(exportedCount), __alloT('stem.alphaFold.metric_exports_note', 'saved Markdown or JSON records'))),
           h('div', { className: 'af-actions' },
             h('button', {
               type: 'button',
               onClick: function () { openExplorer(); },
               className: 'af-primary',
-              'aria-label': t('stem.alphaFold.open_title', 'Open AlphaFold Explorer in a new window')
-            }, prefillAccession ? t('stem.alphaFold.open_prefilled_prefix', 'Open') + ' ' + (prefillLabel || prefillAccession) + ' ' + t('stem.alphaFold.open_prefilled_suffix', 'in AlphaFold Explorer') : (popupState === 'open' ? t('stem.alphaFold.refocus', 'Return to AlphaFold Explorer') : t('stem.alphaFold.open', 'Open AlphaFold Explorer'))),
+              'aria-label': __alloT('stem.alphaFold.open_title', 'Open AlphaFold Explorer in a new window')
+            }, prefillAccession ? __alloT('stem.alphaFold.open_prefilled_prefix', 'Open') + ' ' + (prefillLabel || prefillAccession) + ' ' + __alloT('stem.alphaFold.open_prefilled_suffix', 'in AlphaFold Explorer') : (popupState === 'open' ? __alloT('stem.alphaFold.refocus', 'Return to AlphaFold Explorer') : __alloT('stem.alphaFold.open', 'Open AlphaFold Explorer'))),
             !prefillAccession && h('button', {
               type: 'button',
               onClick: function () { openExplorer(activeSample.accession); },
               className: 'af-sample-launch'
-            }, t('stem.alphaFold.launch_sample_prefix', 'Inspect') + ' ' + activeSample.name + ' (' + activeSample.accession + ') \u2192'),
+            }, __alloT('stem.alphaFold.launch_sample_prefix', 'Inspect') + ' ' + activeSample.name + ' (' + activeSample.accession + ') \u2192'),
             h('span', { className: 'af-action-note' },
-              prefillAccession ? t('stem.alphaFold.handoff_ready_prefix', 'Cell Atlas handoff ready:') + ' ' + (prefillLabel || t('stem.alphaFold.public_protein', 'public protein')) + ' (' + prefillAccession + '). ' + t('stem.alphaFold.handoff_ready_suffix', 'The public accession will load automatically.') : t('stem.alphaFold.action_note', 'Opens a companion window. Keep AlloFlow open for progress and optional guidance.')))),
+              prefillAccession ? __alloT('stem.alphaFold.handoff_ready_prefix', 'Cell Atlas handoff ready:') + ' ' + (prefillLabel || __alloT('stem.alphaFold.public_protein', 'public protein')) + ' (' + prefillAccession + '). ' + __alloT('stem.alphaFold.handoff_ready_suffix', 'The public accession will load automatically.') : __alloT('stem.alphaFold.action_note', 'Opens a companion window. Keep AlloFlow open for progress and optional guidance.')))),
 
         renderCellAtlasBridge(),
 
         popupState === 'blocked' && h('div', { className: 'af-alert', role: 'alert' },
-          t('stem.alphaFold.blocked_note', 'Pop-up blocked - allow pop-ups for this page and try again. '),
+          __alloT('stem.alphaFold.blocked_note', 'Pop-up blocked - allow pop-ups for this page and try again. '),
           h('a', {
             href: explorerLaunchUrl,
             target: '_blank',
             rel: 'noopener noreferrer'
-          }, t('stem.alphaFold.blocked_link', 'Open AlphaFold Explorer directly'))),
+          }, __alloT('stem.alphaFold.blocked_link', 'Open AlphaFold Explorer directly'))),
 
         h('section', { className: 'af-section', 'aria-labelledby': 'af-route-heading' },
           h('div', { className: 'af-section-head' },
             h('div', null,
-              h('h3', { id: 'af-route-heading' }, t('stem.alphaFold.route_title', 'Your investigation route')),
-              h('p', null, t('stem.alphaFold.route_subtitle', 'Move from model viewing to evidence-based explanation.'))),
+              h('h3', { id: 'af-route-heading' }, __alloT('stem.alphaFold.route_title', 'Your investigation route')),
+              h('p', null, __alloT('stem.alphaFold.route_subtitle', 'Move from model viewing to evidence-based explanation.'))),
             h('span', { className: 'af-route-state' }, completedRouteSteps + ' / 4')),
           h('div', { className: 'af-route-progress', 'aria-hidden': 'true' },
             h('div', { className: 'af-route-progress-fill', style: { width: (completedRouteSteps * 25) + '%' } })),
           h('div', { className: 'af-route' },
-            routeCard('01', t('stem.alphaFold.route_launch', 'Launch safely'), t('stem.alphaFold.route_launch_body', 'Use a public, synthetic, or teacher-approved sample—never personal genetic data.'), openedCount > 0, t('stem.alphaFold.route_launch_state', 'Start here')),
-            routeCard('02', t('stem.alphaFold.route_inspect', 'Inspect the model'), t('stem.alphaFold.route_inspect_body', 'Compare folds, domains, surfaces, pLDDT confidence, and PAE uncertainty.'), lookupCount > 0, t('stem.alphaFold.route_inspect_state', 'Observe next')),
-            routeCard('03', t('stem.alphaFold.route_explain', 'Explain cautiously'), t('stem.alphaFold.route_explain_body', 'Connect one visible feature to evidence, uncertainty, and a useful next test.'), guidanceCount > 0, t('stem.alphaFold.route_explain_state', 'Build a claim')),
-            routeCard('04', t('stem.alphaFold.route_package', 'Package the evidence'), t('stem.alphaFold.route_package_body', 'Save the completed cross-scale record as Markdown or JSON so another learner can audit the claim.'), packetRouteComplete, t('stem.alphaFold.route_package_state', 'Record + export')))),
+            routeCard('01', __alloT('stem.alphaFold.route_launch', 'Launch safely'), __alloT('stem.alphaFold.route_launch_body', 'Use a public, synthetic, or teacher-approved sample—never personal genetic data.'), openedCount > 0, __alloT('stem.alphaFold.route_launch_state', 'Start here')),
+            routeCard('02', __alloT('stem.alphaFold.route_inspect', 'Inspect the model'), __alloT('stem.alphaFold.route_inspect_body', 'Compare folds, domains, surfaces, pLDDT confidence, and PAE uncertainty.'), lookupCount > 0, __alloT('stem.alphaFold.route_inspect_state', 'Observe next')),
+            routeCard('03', __alloT('stem.alphaFold.route_explain', 'Explain cautiously'), __alloT('stem.alphaFold.route_explain_body', 'Connect one visible feature to evidence, uncertainty, and a useful next test.'), guidanceCount > 0, __alloT('stem.alphaFold.route_explain_state', 'Build a claim')),
+            routeCard('04', __alloT('stem.alphaFold.route_package', 'Package the evidence'), __alloT('stem.alphaFold.route_package_body', 'Save the completed cross-scale record as Markdown or JSON so another learner can audit the claim.'), packetRouteComplete, __alloT('stem.alphaFold.route_package_state', 'Record + export')))),
 
-        h('section', { className: 'af-support-grid', 'aria-label': t('stem.alphaFold.support_label', 'Tutorial and classroom data guidance') },
+        h('section', { className: 'af-support-grid', 'aria-label': __alloT('stem.alphaFold.support_label', 'Tutorial and classroom data guidance') },
           h('details', { className: 'af-details' },
-            h('summary', null, t('stem.alphaFold.tutorial_title', 'How AlphaFold investigations work (4 steps)')),
+            h('summary', null, __alloT('stem.alphaFold.tutorial_title', 'How AlphaFold investigations work (4 steps)')),
             h('ol', null,
               // nobelprize.org 2024 Chemistry press release: "predicting protein structures from their amino acid sequences".
-              h('li', null, t('stem.alphaFold.tutorial_1', 'AlphaFold predicts a protein 3D structure from an amino acid sequence; AlphaFold DB provides public predicted structures.')),
-              h('li', null, t('stem.alphaFold.tutorial_2', 'Start from a classroom preset or choose a grade-level tutorial, lesson length, biology context, assignment format, and support level.')),
-              h('li', null, t('stem.alphaFold.tutorial_3', 'Use cautious wording: the model suggests evidence, but it is not final proof by itself.')),
-              h('li', null, t('stem.alphaFold.tutorial_4', 'Only prepare JSON for public, synthetic, or teacher-approved classroom samples; the explorer does not automatically submit sequences.')))),
+              h('li', null, __alloT('stem.alphaFold.tutorial_1', 'AlphaFold predicts a protein 3D structure from an amino acid sequence; AlphaFold DB provides public predicted structures.')),
+              h('li', null, __alloT('stem.alphaFold.tutorial_2', 'Start from a classroom preset or choose a grade-level tutorial, lesson length, biology context, assignment format, and support level.')),
+              h('li', null, __alloT('stem.alphaFold.tutorial_3', 'Use cautious wording: the model suggests evidence, but it is not final proof by itself.')),
+              h('li', null, __alloT('stem.alphaFold.tutorial_4', 'Only prepare JSON for public, synthetic, or teacher-approved classroom samples; the explorer does not automatically submit sequences.')))),
           h('aside', { className: 'af-guardrail', 'aria-labelledby': 'af-guardrail-heading' },
-            h('h3', { id: 'af-guardrail-heading' }, t('stem.alphaFold.guardrail_title', 'Classroom data boundary')),
-            h('p', null, t('stem.alphaFold.guardrail1', 'Do not enter sequences from yourself, classmates, family members, patients, private genetic tests, or medical reports.')),
+            h('h3', { id: 'af-guardrail-heading' }, __alloT('stem.alphaFold.guardrail_title', 'Classroom data boundary')),
+            h('p', null, __alloT('stem.alphaFold.guardrail1', 'Do not enter sequences from yourself, classmates, family members, patients, private genetic tests, or medical reports.')),
             h('p', null, aiOn
-              ? t('stem.alphaFold.ai_on', 'AI guidance receives structure metadata, learner context, and student observations or claims—not full protein sequences.')
-              : t('stem.alphaFold.ai_off', 'AI hints are off. The explorer still works with built-in inspection prompts.')))),
+              ? __alloT('stem.alphaFold.ai_on', 'AI guidance receives structure metadata, learner context, and student observations or claims—not full protein sequences.')
+              : __alloT('stem.alphaFold.ai_off', 'AI hints are off. The explorer still works with built-in inspection prompts.')))),
 
         // Credit checked 2026-11-24: alphafold.ebi.ac.uk "Developed by" Google DeepMind + EMBL-EBI; github.com/molstar/molstar
         // license "MIT"; EMBL-EBI AlphaFold course: AlphaFold Server is "available for non-commercial use".
         h('p', { className: 'af-credit' },
-          t('stem.alphaFold.credit', 'Data/viewing: AlphaFold Protein Structure Database by Google DeepMind and EMBL-EBI; Mol* viewer under MIT license. AlphaFold Server opens separately for non-commercial research workflows. Internet is required for database lookup and web viewing.'))
+          __alloT('stem.alphaFold.credit', 'Data/viewing: AlphaFold Protein Structure Database by Google DeepMind and EMBL-EBI; Mol* viewer under MIT license. AlphaFold Server opens separately for non-commercial research workflows. Internet is required for database lookup and web viewing.'))
       );
     }
   });

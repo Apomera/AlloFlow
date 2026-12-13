@@ -991,7 +991,7 @@ function PersonaChatView(props) {
     if (!isSourceDrawerOpen || !_indexedPersonaSource.paragraphs.length) return null;
     return /*#__PURE__*/React.createElement("section", {
       "data-persona-source-drawer": true,
-      "aria-label": "Lesson source passage",
+      "aria-label": inquiryLabel('source_passage_aria', 'Lesson source passage'),
       className: "shrink-0 border-b border-teal-200 bg-teal-50/90 px-4 py-3 text-xs text-slate-800 max-h-52 overflow-y-auto custom-scrollbar"
     }, /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap items-center justify-between gap-2 mb-2"
@@ -1051,7 +1051,7 @@ function PersonaChatView(props) {
       className: "font-black uppercase tracking-wider text-indigo-800 mr-1.5"
     }, tip.label || 'Inquiry tip', ":"), /*#__PURE__*/React.createElement("span", null, tip.note)), /*#__PURE__*/React.createElement("button", {
       type: "button",
-      "aria-label": "Dismiss tip",
+      "aria-label": inquiryLabel('dismiss_tip_aria', 'Dismiss tip'),
       onClick: function () {
         setCoachingDismissed(true);
       },
@@ -1352,7 +1352,7 @@ function PersonaChatView(props) {
       className: "font-bold leading-relaxed"
     }, personaState.preflightNudge.nudge), /*#__PURE__*/React.createElement("button", {
       type: "button",
-      "aria-label": "Dismiss coaching nudge",
+      "aria-label": inquiryLabel('dismiss_coaching_nudge_aria', 'Dismiss coaching nudge'),
       onClick: function () {
         if (typeof setPersonaState === 'function') setPersonaState(function (p) {
           return Object.assign({}, p, {

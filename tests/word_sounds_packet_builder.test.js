@@ -628,52 +628,54 @@ describe('(i) the stage table is data, with its sources', () => {
     expect(table.claims.mustNot.length).toBeGreaterThan(5);
   });
 
-  it('a stage never returns a unit outside its row, or a word over its length limits', () => {
-    for (const stage of stages) {
-      const units = allowed(stage.id), limits = stage.limits;
-      const got = pick({ stage: stage.id, count: 100000, requireClip: false });
-      expect(got.words.length, stage.id).toBe(got.pool);
-      expect(got.pool, stage.id).toBeGreaterThan(150);
-      const outside = [];
-      for (const word of got.words) {
-        const row = wordlist.get(word), mine = unitsOf(word);
-        if (!units.has('*') && mine.some((unit) => !units.has(unit.key))) outside.push(word + ': unit');
-        if (limits.maxSyllables && row.syllables > limits.maxSyllables) outside.push(word + ': syllables');
-        if (limits.maxSounds && row.sounds > limits.maxSounds) outside.push(word + ': sounds');
-        if (!limits.clusters && mine.some((unit, i) => i > 0 && !unit.vowel && !mine[i - 1].vowel)) outside.push(word + ': cluster');
-        if (limits.longVowelsInLongerWords === false && row.syllables > 1 && mine.some((unit) => unit.sounds.some((s) => ['ay', 'ee', 'ie', 'oa', 'oo'].includes(s)))) outside.push(word + ': long vowel in a longer word');
-      }
-      expect(outside, stage.id).toEqual([]);
+  // Each full-dictionary scan has its own result and timeout. This also identifies
+  // the exact stage or pattern responsible for a regression on a busy CI shard.
+  it.each(stages)('$id respects its unit and word length limits', stage => {
+    const units = allowed(stage.id), limits = stage.limits;
+    const got = pick({ stage: stage.id, count: 100000, requireClip: false });
+    expect(got.words.length, stage.id).toBe(got.pool);
+    expect(got.pool, stage.id).toBeGreaterThan(150);
+    const outside = [];
+    for (const word of got.words) {
+      const row = wordlist.get(word), mine = unitsOf(word);
+      if (!units.has('*') && mine.some((unit) => !units.has(unit.key))) outside.push(word + ': unit');
+      if (limits.maxSyllables && row.syllables > limits.maxSyllables) outside.push(word + ': syllables');
+      if (limits.maxSounds && row.sounds > limits.maxSounds) outside.push(word + ': sounds');
+      if (!limits.clusters && mine.some((unit, i) => i > 0 && !unit.vowel && !mine[i - 1].vowel)) outside.push(word + ': cluster');
+      if (limits.longVowelsInLongerWords === false && row.syllables > 1 && mine.some((unit) => unit.sounds.some((s) => ['ay', 'ee', 'ie', 'oa', 'oo'].includes(s)))) outside.push(word + ': long vowel in a longer word');
     }
-    // Each row of a table holds the row before it.
-    for (const framework of table.frameworks) {
-      const pools = framework.stages.map((stage) => pick({ stage: stage.id, count: 100000, requireClip: false, british: false }).words);
-      for (let i = 1; i < pools.length; i++) {
-        const later = new Set(pools[i]);
-        expect(pools[i - 1].filter((word) => !later.has(word)), framework.stages[i].id).toEqual([]);
-        expect(pools[i].length, framework.stages[i].id).toBeGreaterThan(pools[i - 1].length);
-      }
-    }
+    expect(outside, stage.id).toEqual([]);
   });
 
-  it('grade 1 final e gives short words: no three-syllable word, and none of rotate, donate, locate', () => {
-    for (const vowel of ['a', 'i', 'o', 'u']) {
-      const got = pick({ spellingPattern: vowel + '_e', stage: 'G1 late', count: 100000, requireClip: false });
-      expect(got.pool, vowel).toBeGreaterThan(10);
-      for (const word of got.words) {
-        expect(wordlist.get(word).syllables, word).toBe(1);
-        expect(word, word).toMatch(new RegExp(vowel + '[^aeiou]{1,2}e'));
-      }
-      for (const word of ['rotate', 'donate', 'locate', 'membranes', 'hormones', 'timezone', 'homegrown']) expect(got.words, word).not.toContain(word);
+  const adjacentStages = table.frameworks.flatMap(({ stages }) =>
+    stages.slice(1).map((stage, i) => [stages[i].id, stage.id]));
+  it.each(adjacentStages)('the words in %s remain available in %s', (earlierId, laterId) => {
+    const pool = stage => pick({ stage, count: 100000, requireClip: false, british: false }).words;
+    const earlier = pool(earlierId), later = pool(laterId), available = new Set(later);
+    expect(earlier.filter(word => !available.has(word)), laterId).toEqual([]);
+    expect(later.length, laterId).toBeGreaterThan(earlier.length);
+  });
+
+  it.each(['a', 'i', 'o', 'u'])('grade 1 %s_e gives only short, single-syllable words', vowel => {
+    const got = pick({ spellingPattern: vowel + '_e', stage: 'G1 late', count: 100000, requireClip: false });
+    expect(got.pool, vowel).toBeGreaterThan(10);
+    for (const word of got.words) {
+      expect(wordlist.get(word).syllables, word).toBe(1);
+      expect(word, word).toMatch(new RegExp(vowel + '[^aeiou]{1,2}e'));
     }
-    expect(pick({ spellingPattern: 'a_e', stage: 'G1 late', count: 100000, requireClip: false }).words).toEqual(expect.arrayContaining(['cake', 'game', 'made', 'wave', 'maze']));
-    expect(pick({ spellingPattern: 'o_e', stage: 'G1 late', count: 100000, requireClip: false }).words).toEqual(expect.arrayContaining(['home', 'bone', 'nose', 'rose', 'woke']));
-    // No stage before grade 3 returns three syllables; two-syllable words with long vowels start at grade 2 (RF.2.3.c).
-    for (const id of ['K early', 'K late', 'G1 early', 'G1 late', 'G2']) {
-      expect(pick({ stage: id, count: 100000, requireClip: false }).words.filter((word) => wordlist.get(word).syllables > 2), id).toEqual([]);
-    }
-    expect(pick({ stage: 'G1 late', syllables: 2, count: 100000, requireClip: false }).words).toEqual(expect.arrayContaining(['rabbit', 'sunset', 'basket', 'winter']));
-    expect(pick({ stage: 'G1 late', syllables: 2, count: 100000, requireClip: false }).words).not.toContain('baby');
+    for (const word of ['rotate', 'donate', 'locate', 'membranes', 'hormones', 'timezone', 'homegrown']) expect(got.words, word).not.toContain(word);
+    if (vowel === 'a') expect(got.words).toEqual(expect.arrayContaining(['cake', 'game', 'made', 'wave', 'maze']));
+    if (vowel === 'o') expect(got.words).toEqual(expect.arrayContaining(['home', 'bone', 'nose', 'rose', 'woke']));
+  });
+
+  it.each(['K early', 'K late', 'G1 early', 'G1 late', 'G2'])('excludes three-syllable words at %s', id => {
+    expect(pick({ stage: id, count: 100000, requireClip: false }).words.filter(word => wordlist.get(word).syllables > 2)).toEqual([]);
+  });
+
+  it('starts two-syllable long vowels at grade 2 and three syllables at grade 3', () => {
+    const first = pick({ stage: 'G1 late', syllables: 2, count: 100000, requireClip: false }).words;
+    expect(first).toEqual(expect.arrayContaining(['rabbit', 'sunset', 'basket', 'winter']));
+    expect(first).not.toContain('baby');
     expect(pick({ stage: 'G2', syllables: 2, count: 100000, requireClip: false }).words).toEqual(expect.arrayContaining(['baby', 'open', 'happy', 'rabbit']));
     expect(pick({ stage: 'G3+', syllables: 3, count: 100000, requireClip: false }).pool).toBeGreaterThan(100);
   });

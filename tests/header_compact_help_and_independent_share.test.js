@@ -3,6 +3,7 @@
 // HEADER_HELP_SRC / HEADER_HELP_ANTI point at other copies for the fail-first check.
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const header = () => readFileSync(process.env.HEADER_HELP_SRC || 'view_header_source.jsx', 'utf8').replace(/\r\n/g, '\n');
 const anti = () => readFileSync(process.env.HEADER_HELP_ANTI || 'AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
@@ -10,9 +11,10 @@ const anti = () => readFileSync(process.env.HEADER_HELP_ANTI || 'AlloFlowANTI.tx
 describe('Help in the compact header bar', () => {
   it('has a labelled help toggle, shown only while the header is compact, placed before "Settings & more"', () => {
     const src = header();
-    const at = src.indexOf('data-compact-help-toggle');
-    expect(at).toBeGreaterThan(0);
-    const block = src.slice(src.lastIndexOf('{headerCollapsed && (', at), src.indexOf("{t('header.more_settings') || 'Settings & more'}", at));
+    const at = indexOfOrThrow(src, 'data-compact-help-toggle', { file: 'view_header_source.jsx', label: 'compact help toggle' });
+    const blockStart = src.lastIndexOf('{headerCollapsed && (', at);
+    expect(blockStart).toBeGreaterThanOrEqual(0);
+    const block = src.slice(blockStart, indexOfOrThrow(src, "{t('header.more_settings') || 'Settings & more'}", { from: at, file: 'view_header_source.jsx', label: 'more_settings' }));
     expect(block).toContain('onClick={handleHelpButton} aria-pressed={(!helpMenuAvailable || isHelpMode) ? isHelpMode : undefined}');
     expect(block).toContain('aria-label={helpButtonLabel}');
     expect(block).toContain('{helpMenu}');
@@ -52,10 +54,10 @@ describe('Help in the compact header bar', () => {
     expect(count(src, 'startAppTour(0)'), 'one way to start the tour').toBe(1);
     expect(count(src, 'startAppTour(tourResumeStep)'), 'one way to resume it').toBe(1);
     expect(count(src, 'data-help-key="header_tour_start"')).toBe(1);
-    const menu = src.slice(src.indexOf('const helpMenu = ('), src.indexOf('  ) : null;', src.indexOf('const helpMenu = (')));
+    const menu = sliceBetween(src, 'const helpMenu = (', '  ) : null;', { file: 'view_header_source.jsx', label: 'helpMenu' });
     expect(menu).toContain('data-help-key="header_tour_start" data-help-menu-tour="" onClick={() => { setShowHelpMenu(false); startAppTour(0); }}');
     expect(menu).toContain('data-help-menu-tour-resume="" onClick={() => { setShowHelpMenu(false); startAppTour(tourResumeStep); }}');
-    const setup = src.slice(src.indexOf('id="header-setup-options-title"'));
+    const setup = sliceBetween(src, 'id="header-setup-options-title"', null, { file: 'view_header_source.jsx', label: 'setup options' });
     for (const row of ['header_return_to_start', 'header_quickstart_setup', 'header_guided_mode_start']) expect(setup, row).toContain('data-help-key="' + row + '"');
     expect(setup).toContain('onClick={restartGuidedModeFromHeader}');
   });
@@ -69,10 +71,11 @@ describe('Help in the compact header bar', () => {
   it('the first-run tip waits for a role and is not spent behind the Launch Pad', () => {
     const src = anti();
     // 2026-11-17: the tip now waits for the one guide on screen (no role yet = the Launch Pad), not just the role.
-    const a = src.indexOf('  // One guide at a time: the guide on screen now.');
-    expect(a).toBeGreaterThan(src.indexOf('const [hasSelectedRole, setHasSelectedRole] = useState(false);'));
-    expect(src.slice(a, src.indexOf(';', a))).toContain("!hasSelectedRole ? 'launch-pad'");
-    const body = src.slice(src.indexOf('useEffect(() => {', a), src.indexOf('}, [_alloGuideOnScreen, guidedMode]);', a) + '}, [_alloGuideOnScreen, guidedMode]);'.length);
+    const a = indexOfOrThrow(src, '  // One guide at a time: the guide on screen now.', { file: 'AlloFlowANTI.txt', label: 'one guide comment' });
+    expect(a).toBeGreaterThan(indexOfOrThrow(src, 'const [hasSelectedRole, setHasSelectedRole] = useState(false);', { file: 'AlloFlowANTI.txt', label: 'hasSelectedRole' }));
+    expect(sliceBetween(src, '  // One guide at a time: the guide on screen now.', ';', { file: 'AlloFlowANTI.txt', label: '_alloGuideOnScreen' })).toContain("!hasSelectedRole ? 'launch-pad'");
+    const afterGuide = sliceBetween(src, '  // One guide at a time: the guide on screen now.', null, { file: 'AlloFlowANTI.txt', label: 'after guide comment' });
+    const body = sliceBetween(afterGuide, 'useEffect(() => {', '}, [_alloGuideOnScreen, guidedMode]);', { file: 'AlloFlowANTI.txt', label: 'help tip effect', includeEnd: true });
     vi.useFakeTimers();
     const store = {}; const shown = []; let current = false;
     const run = (hasSelectedRole) => { let cleanup; new Function('useEffect', '_alloGuideOnScreen', 'guidedMode', 'safeGetItem', 'safeSetItem', 'setShowHelpOnboarding', body)(
@@ -103,11 +106,7 @@ const count = (s, a) => s.split(a).length - 1;
 describe('Documents menu stays focused on document export (no class Student QR clutter)', () => {
   it('omits Student QR / Homework QR from the Documents popover for all roles', () => {
     const src = header();
-    const start = src.indexOf('aria-labelledby="header-documents-dialog-title"');
-    const end = src.indexOf('<div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowExportMenuToFalse}>', start);
-    expect(start).toBeGreaterThan(0);
-    expect(end).toBeGreaterThan(start);
-    const docs = src.slice(start, end);
+    const docs = sliceBetween(src, 'aria-labelledby="header-documents-dialog-title"', '<div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowExportMenuToFalse}>', { file: 'view_header_source.jsx', label: 'documents popover' });
     expect(docs).not.toContain("export_menu.section_student_qr");
     expect(docs).not.toContain("export_menu.homework_qr");
     expect(docs).toContain("export_menu.document_builder");

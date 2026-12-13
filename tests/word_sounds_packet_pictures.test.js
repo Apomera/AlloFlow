@@ -459,7 +459,9 @@ describe('the builder: pictures off', () => {
     // hides letters (as this one does), +2222 bytes; same 134 items. The loader before still gives 45cf376c.../459824.
     // 2026-12-09 (owner): Find Sounds icons, and the help line of the end screen in For grown-ups, +354 bytes.
     // 2026-12-11: Find Sounds markers, help cancellation and replayable words at the finish (+7175 bytes). Same 134 items.
-    all: { sha256: 'e5c68e7c8272a4d1d1382f924aeb9b7d99bc058ebc288ed42f2210c5352541e3', bytes: 469575, items: 134 },
+    // 2026-12-12: the shared player gained automatic-return and recovery handling
+    // (+3760 bytes). The filtered and unfiltered builders emit identical files for these cases.
+    all: { sha256: '306f0622d1f454fd983d1611b0ddba7df04362b2cc570b8dc38e1dedfadab873', bytes: 473335, items: 134 },
     // Re-pinned 2026-11-12 (evening), as "all" above; the loader before still gives b3221d74.../71353.
     // Re-pinned 2026-11-12 (night), as "all" above; the loader before still gives 202974c1.../79452.
     // Re-pinned 2026-11-13 (polish pass, as "all" above: the R key and the end screen's practice line, +977 bytes); the loader before still gives dc61bb4c.../84670.
@@ -484,13 +486,19 @@ describe('the builder: pictures off', () => {
     // 2026-12-09: Fewer words on screen (owner), as "all", +2461 bytes. The loader before still gives c552ceb0.../248219.
     // 2026-12-09 (owner): as "all", +354 bytes.
     // 2026-12-11: same player changes as "all" (+7175 bytes). Same 5 items.
-    isolation: { sha256: '6355990c4d82a71a5967c54cc5804806c936c01692d0cf50840b49804b367df6', bytes: 258209, items: 5 },
+    // 2026-12-12: same player changes as "all" (+3760 bytes), identical lesson data.
+    isolation: { sha256: 'f4a2f04457dcf4cd529a26d936691a042bf4d1be4c060ecb0ffa1f220774cb7d', bytes: 261969, items: 5 },
   };
   const CASES = { all: {}, isolation: { words: CVC.slice(0, 5), activities: ['isolation'], title: undefined } };
 
   it('the file is byte for byte what it was before pictures existed', async () => {
     for (const name of Object.keys(CASES)) {
       const plain = await build(CASES[name]);
+      // Keep the previous lesson payloads pinned independently of the player.
+      const lessonBytes = /var lesson=(.*);\nvar labels=/.exec(plain.html)[1];
+      expect(sha256(lessonBytes), name).toBe(name === 'all'
+        ? '3cc50eae4cebfa4036ac8163105e6017e266044b78dcfa3186c8d84fa2f4f6dc'
+        : '416a7223840acee2e792cb41caf6a7709b08c99e7729de0ac2af55673f2ec125');
       expect({ sha256: sha256(Buffer.from(plain.html, 'utf8')), bytes: Buffer.byteLength(plain.html), items: plain.manifest.items.total }, name).toEqual(BEFORE[name]);
       // Off said out loud, off with the symbols handed over, and on with nothing to show: the same file each time.
       const none = { credit: { version: '3.6.1' }, get: () => null };

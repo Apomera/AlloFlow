@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Fraction Comparison &amp; Equivalence</title>
+<meta name="description" content="On-screen Direct Instruction studio for fraction comparison and equivalence: Estimate first with benchmark reasoning (I do), Show aligned equal-whole SVG fraction strips and 0-1 number lines (We do), Choose < = > and justify (You do), Small-Group scoring, delayed return after 2 pairs, 1-minute firm-up, printable fraction strip worksheet, and standard Results export. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-fraction-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_fraction_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Every fraction visual, comparison, and mark stays on your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every aligned fraction bar, 0–1 number line, strategy justification, printable worksheet, and Results CSV runs offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>Nothing is saved to this browser unless you turn on optional local firm-up recall below or press Save. Use code names only.</li>
+      <li>Saved teaching records use the standard Packets CSV format (<code>manip_fraction_bars</code>) so <a href="packets-results.html">Add up results</a> tracks fraction reasoning alongside practice and checks.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="fr-hide-board">Teach Fraction Comparison &amp; Equivalence</h1>
+    <p class="lead fr-hide-board">Explicit visual routine that beats whole-number bias: <strong>Estimate with benchmark reasoning (I do)</strong> &rarr; <strong>Compare aligned equal-whole SVG fraction strips &amp; 0–1 number lines (We do)</strong> &rarr; <strong>Choose <code>&lt;</code>, <code>=</code>, or <code>&gt;</code> and justify (You do)</strong>.</p>
+
+    <section class="strand" id="fr-setup" aria-labelledby="fr-setup-title">
+      <h2 id="fr-setup-title">1. Choose fraction pairs to compare</h2>
+
+      <div id="fr-firmup-banner" class="fr-firmup-box" hidden>
+        <p><strong id="fr-firmup-heading">1-minute firm-up ready</strong></p>
+        <p id="fr-firmup-list" class="small"></p>
+        <label class="ack"><input type="checkbox" id="fr-include-firmup" checked> <span>Start with this 1-minute firm-up before new pairs</span></label>
+        <p class="small">Move-on rule: a firm-up pair graduates after <strong>Got it on the first try</strong> on <select id="fr-move-days" aria-label="Days needed to graduate a firm-up pair"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+      </div>
+
+      <div class="field">
+        <label for="fr-preset">Ready fraction progression deck</label>
+        <select id="fr-preset"></select>
+      </div>
+      <div class="field">
+        <label for="fr-pairs">Fraction pairs (one per line: <code>a/b vs c/d</code> — denominators 2 to 12; strategy cues are generated automatically)</label>
+        <textarea id="fr-pairs" rows="6" spellcheck="false" placeholder="1/4 vs 1/8&#10;2/3 vs 4/6&#10;3/8 vs 1/2"></textarea>
+        <p id="fr-pairs-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="fr-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
+        <input type="text" id="fr-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+      </div>
+      <div class="field">
+        <label for="fr-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
+        <select id="fr-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="fr-remember-firmup"> <span>Remember <strong>Not yet</strong> pairs on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="fr-start">Start live fraction lesson</button>
+        <button type="button" class="btn" id="fr-print-sheet">Download printable strip worksheet (.html)</button>
+        <button type="button" class="btn" id="fr-copy-form-lines">Copy Google Form quiz lines</button>
+        <button type="button" class="btn" id="fr-load-firmup">Open saved firm-up file (.json)</button>
+        <input type="file" id="fr-firmup-file" accept=".json,application/json" hidden aria-label="Saved Fraction Studio firm-up file">
+      </div>
+      <p id="fr-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="fr-live" aria-labelledby="fr-live-title" hidden>
+      <div class="fr-stage-top">
+        <h2 id="fr-live-title">Live Fraction Comparison</h2>
+        <div>
+          <span id="fr-progress" class="fr-badge">1 of 5</span>
+          <span id="fr-tag" class="fr-badge fr-badge-soft">Strategy</span>
+        </div>
+        <button type="button" class="btn" id="fr-board-toggle" aria-pressed="false">Board mode (B)</button>
+      </div>
+
+      <div class="fr-stage-card" role="region" aria-live="polite" aria-label="Active fraction comparison card">
+        <p id="fr-step-label" class="fr-badge">Step 1 · Estimate &amp; Reason First (I do)</p>
+        <p id="fr-prompt" class="fr-prompt"></p>
+        <div id="fr-bilingual-bar" class="fr-bilingual-bar" hidden></div>
+
+        <div class="fr-pair-row" id="fr-pair-display">
+          <span class="fr-frac" aria-label="First fraction"><span id="fr-num-a" class="fr-num"></span><span id="fr-den-a" class="fr-den"></span></span>
+          <span id="fr-rel-box" class="fr-rel-box" aria-label="Comparison symbol">?</span>
+          <span class="fr-frac" aria-label="Second fraction"><span id="fr-num-b" class="fr-num"></span><span id="fr-den-b" class="fr-den"></span></span>
+        </div>
+
+        <div id="fr-cue-box" class="fr-cue-box"></div>
+        <div id="fr-visual" class="fr-visual-wrap" hidden></div>
+
+        <div id="fr-wait-wrap" class="fr-wait-wrap" hidden>
+          <p id="fr-wait-label" class="small">Write &lt;, =, or &gt; on boards and explain why (5-second guide)…</p>
+          <progress id="fr-wait-bar" class="fr-wait-bar" value="0" max="5000"></progress>
+        </div>
+
+        <div id="fr-group-marks" class="fr-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+
+        <div class="fr-controls">
+          <button type="button" class="btn btn-primary" id="fr-next-phase">Show aligned strips &amp; number line (Space)</button>
+          <button type="button" class="btn" id="fr-reveal" hidden>Reveal symbol &amp; proof (R)</button>
+          <button type="button" class="btn btn-primary" id="fr-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="fr-not-yet" hidden>Not yet (N)</button>
+          <button type="button" class="btn btn-primary" id="fr-save-group-turn" hidden>Record group marks</button>
+        </div>
+
+        <div id="fr-correction" class="fr-correction" hidden>
+          <p><strong>Fix a fraction misconception right away (4 steps):</strong></p>
+          <ol>
+            <li><strong>Check equal wholes:</strong> Point out both bars have the exact same whole length (0 to 1).</li>
+            <li><strong>Compare piece sizes:</strong> <span id="fr-fix-reason"></span></li>
+            <li><strong>Read aloud together:</strong> <strong id="fr-fix-statement"></strong>.</li>
+            <li><strong>Come back later:</strong> Scheduled automatically after 2 pairs.</li>
+          </ol>
+          <div class="fr-controls">
+            <button type="button" class="btn btn-primary" id="fr-fix-continue">Continue (Space)</button>
+          </div>
+        </div>
+
+        <p class="fr-kbd-hint">Keys: <code>Space</code> next · <code>R</code> reveal symbol · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="fr-undo" hidden>Undo last mark (Z)</button>
+        <button type="button" class="btn" id="fr-finish-early">Finish &amp; save marks</button>
+        <button type="button" class="btn" id="fr-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="fr-done" aria-labelledby="fr-done-title" hidden>
+      <h2 id="fr-done-title">Fraction lesson complete</h2>
+      <p id="fr-done-lead" class="sheet-intro"></p>
+      <div class="fr-summary-grid" id="fr-stats"></div>
+      <div id="fr-still-box" class="fr-firmup-box" hidden>
+        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p id="fr-still-list"></p>
+      </div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="fr-save-csv">Save fraction record (.csv)</button>
+        <button type="button" class="btn" id="fr-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="fr-send-drive">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="fr-save-firmup">Save firm-up file (.json)</button>
+      </div>
+
+      <h3>Next math classroom steps</h3>
+      <div class="actions">
+        <a class="btn" href="packets-manipulatives.html">Explore Interactive Fraction Bars</a>
+        <a class="btn" href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+        <a class="btn" href="packets-lesson-block.html">Back to Lesson Block Runner</a>
+        <button type="button" class="btn" id="fr-done-sheet">Download printable strip worksheet (.html)</button>
+        <button type="button" class="btn" id="fr-done-copy-form">Copy Google Form quiz lines</button>
+      </div>
+      <p id="fr-done-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="fr-teach-again">Teach another fraction deck</button>
+      </div>
+    </section>
+
+    <p class="actions fr-hide-board">
+      <a class="btn" href="packets-manipulatives.html">Visual Math Manipulatives</a>
+      <a class="btn" href="packets-word-problem-teach.html">Word-Problem Schemas</a>
+      <a class="btn" href="packets-math-teach.html">Teach Math Facts</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-fraction-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

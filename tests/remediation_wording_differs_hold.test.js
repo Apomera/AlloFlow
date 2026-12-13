@@ -177,3 +177,77 @@ describe('what the report says', () => {
     expect(n.wordingDifferences[0].printed).toBe('a b');
   });
 });
+
+describe('Part 5 (Rowe handbook): fact flags, human wording correction, and review sign-off', () => {
+  const F = createRequire(import.meta.url)(resolve(process.cwd(), 'desktop/mcp/fact_review_core.cjs'));
+  const ROWE_HTML = [
+    '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Amanda C. Rowe Elementary School Family Handbook 2025-26</title></head>',
+    '<body><main id="main-content">',
+    '<h1>Amanda C. Rowe Elementary School Family Handbook 2025-26</h1>',
+    '<p>23 Orono Road, Portland, ME 04032</p>',
+    '<figure><figcaption>School contact details shown as a picture: 23 Orono Road, Portland, ME 04102. Phone: (207) 874-8205.</figcaption></figure>',
+    '<h2>Attendance</h2>',
+    '<p>Your child should be in their classroom by 8:55 am for a 9:00 am start.</p>',
+    '<h2>Special Education</h2>',
+    '<p>Students eligible for special education services are supported through special education evaluations and an IEP team.</p>',
+    '</main>',
+    '<footer role="contentinfo"><p>Prepared with AlloFlow accessibility tools on December 10, 2026. Original file: rowe-family-handbook-2025-26.pdf.</p></footer>',
+    '</body></html>',
+  ].join('\n');
+  const parseDoc = (html) => new DOMParser().parseFromString(html, 'text/html');
+
+  it('validates the real Rowe cover ZIP contradiction (04032 vs 04102) and applies a fail-safe privacy gate', () => {
+    const doc = parseDoc(ROWE_HTML);
+    const prose = F.extractVisibleProse(doc);
+    const sens = F.classifyFactCheckSensitivity(prose);
+    expect(sens.sensitive).toBe(true);
+    expect(sens.webSearchAllowed).toBe(false);
+    expect(sens.reasons).toContain('special-ed-eval');
+
+    const { flags, dropped } = F.validateFactFlags(prose, [{
+      quote: '23 Orono Road, Portland, ME 04032',
+      basis: 'inside-document',
+      reason: 'The cover address prints ZIP 04032, while the contact graphic on the same page prints ZIP 04102.',
+      otherQuote: '23 Orono Road, Portland, ME 04102',
+      suggestion: '23 Orono Road, Portland, ME 04102',
+    }]);
+    expect(dropped).toEqual([]);
+    expect(flags).toHaveLength(1);
+    expect(flags[0]).toMatchObject({
+      basis: 'inside-document',
+      label: 'Conflicts with another part of this document',
+      canApply: true,
+      suggestion: '23 Orono Road, Portland, ME 04102',
+    });
+    expect(flags[0].fingerprint).toMatch(/^[a-f0-9]{16}$/);
+  });
+
+  it('marks prior human sign-off changed-since-review after a wording fix and restores current status after re-signing', () => {
+    const doc = parseDoc(ROWE_HTML);
+    const prose = F.extractVisibleProse(doc);
+    const { flags } = F.validateFactFlags(prose, [{
+      quote: '23 Orono Road, Portland, ME 04032',
+      basis: 'inside-document',
+      reason: 'Cover ZIP 04032 disagrees with contact graphic ZIP 04102.',
+      otherQuote: '23 Orono Road, Portland, ME 04102',
+      suggestion: '23 Orono Road, Portland, ME 04102',
+    }]);
+
+    expect(F.markReviewed(doc, { reviewerName: 'PPS Communications', reviewedDate: new Date(2026, 11, 13) }).ok).toBe(true);
+    expect(F.checkReviewed(doc)).toBe('current');
+
+    const fixed = F.applySuggestion(doc.querySelector('main'), flags[0]);
+    expect(fixed.ok).toBe(true);
+    expect(doc.querySelector('main').textContent).toContain('23 Orono Road, Portland, ME 04102');
+    expect(doc.querySelector('main').textContent).not.toContain('04032');
+    expect(F.checkReviewed(doc)).toBe('changed-since-review');
+
+    expect(F.markReviewed(doc, { reviewerName: 'PPS Communications', reviewedDate: new Date(2026, 11, 13), correctionsApplied: 1 }).ok).toBe(true);
+    expect(F.checkReviewed(doc)).toBe('current');
+
+    const footerText = doc.querySelector('footer[role="contentinfo"]').textContent;
+    expect(footerText).toContain('Reviewed by a person (PPS Communications)');
+    expect(footerText).toContain('1 wording correction was made during review.');
+    expect(footerText.toLowerCase()).not.toMatch(/\b(verified|fact-checked|accurate|compliant|approved|certified)\b/);
+  });
+});

@@ -345,6 +345,22 @@
   max-width: 100%;
 }
 
+.qr-actions > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.qr-actions .btn {
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.qr-actions select.btn {
+  text-align: start;
+  text-overflow: ellipsis;
+}
+
 .qr-drop {
   padding: 1.4rem 1.15rem;
   border: 2px dashed var(--line-strong);
@@ -485,6 +501,11 @@
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
+}
+
+.qr-collected-head > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .qr-table-scroll {

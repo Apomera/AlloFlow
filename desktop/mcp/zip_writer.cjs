@@ -56,11 +56,11 @@ function validateArchiveEntryNames(names, caller) {
   for (const name of names) {
     if (typeof name !== 'string' || !name) throw new Error(caller + ': every entry needs a name');
     const nameBytes = Buffer.byteLength(name, 'utf8');
-    if (nameBytes > 1024 || name.startsWith('/') || /[\x00-\x1f\x7f<>:"\\|?*]/.test(name)) {
+    if (nameBytes > 1024 || name.startsWith('/') || /[\x00-\x1f\x7f<>:"\\|?*%]/.test(name) || name.normalize('NFC') !== name) {
       throw new Error(caller + ': unsafe archive entry path');
     }
     const segs = name.split('/');
-    if (segs.some((seg) => !seg || seg === '.' || seg === '..' || /[. ]$/.test(seg) || WINDOWS_RESERVED_SEG.test(seg))) {
+    if (segs.length > 32 || segs.some((seg) => !seg || seg === '.' || seg === '..' || /[. ]$/.test(seg) || WINDOWS_RESERVED_SEG.test(seg))) {
       throw new Error(caller + ': invalid relative path segment');
     }
     if (seenExact.has(name) || seenLower.has(name.toLowerCase())) {
@@ -164,7 +164,9 @@ function makeZip(entries, opts) {
   }
 
   const cdBuf = Buffer.concat(central);
-  if (cdBuf.length > MAX_ZIP32_UINT32) throw new Error('makeZip: central directory exceeds 4 GiB ZIP32 limit');
+  if (cdBuf.length > MAX_ZIP32_UINT32 || (offset + cdBuf.length + 22) > MAX_ZIP32_UINT32) {
+    throw new Error('makeZip: archive exceeds 4 GiB ZIP32 limit');
+  }
   const end = Buffer.alloc(22);
   end.writeUInt32LE(0x06054b50, 0);             // end of central directory
   end.writeUInt16LE(entries.length, 8);

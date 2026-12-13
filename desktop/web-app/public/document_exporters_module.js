@@ -708,10 +708,20 @@ function _htmlToDocxSpec(html) {
               cellRuns = [];
               const appendBlockRuns = (el2) => {
                 if (/^(UL|OL)$/i.test(el2.tagName || "")) {
-                  Array.from(el2.children || []).filter((li) => li.tagName === "LI").forEach((li, liIdx) => {
+                  const directLis = Array.from(el2.children || []).filter((li) => li.tagName === "LI");
+                  const isOrd = el2.tagName === "OL";
+                  const isRev = isOrd && el2.hasAttribute("reversed");
+                  const startNum = isOrd ? parseInt(el2.getAttribute("start") || "", 10) : NaN;
+                  let curNum = Number.isFinite(startNum) ? startNum : isRev ? directLis.length : 1;
+                  directLis.forEach((li) => {
+                    if (isOrd) {
+                      const valAttr = parseInt(li.getAttribute("value") || "", 10);
+                      if (Number.isFinite(valAttr)) curNum = valAttr;
+                    }
                     if (cellRuns.length) cellRuns.push({ br: true });
-                    cellRuns.push({ text: el2.tagName === "OL" ? liIdx + 1 + ". " : "\u2022 " });
+                    cellRuns.push({ text: isOrd ? curNum + ". " : "\u2022 " });
                     cellRuns.push(...inlineRuns(li, {}));
+                    if (isOrd) curNum += isRev ? -1 : 1;
                   });
                   return;
                 }
@@ -913,7 +923,20 @@ function _odtRuns(runs, footnotes) {
       return '<text:note text:id="' + _noteId + '" text:note-class="footnote"><text:note-citation>' + _fid + '</text:note-citation><text:note-body><text:p text:style-name="Standard">' + _body + "</text:p></text:note-body></text:note>";
     }
     if (r.br) return "<text:line-break/>";
-    if (r.img) return r.img.alt ? _expXmlEsc("[Image: " + r.img.alt + "]") : "";
+    if (r.img) {
+      const _imgMap = _odtRuns._imageBySrc;
+      const _asset = _imgMap && r.img.src ? _imgMap.get(r.img.src) : null;
+      if (_asset) {
+        const _sz = _imageDisplayPx(_asset, r.img.width, r.img.height);
+        const _wIn = Math.min(4.5, Math.max(0.2, _sz.width / 96)).toFixed(2);
+        const _hIn = Math.min(4.5, Math.max(0.2, _sz.height / 96)).toFixed(2);
+        const _seq = _odtRuns._inlineImgSeq = (_odtRuns._inlineImgSeq || 0) + 1;
+        const _isDeco = r.img.decorative === true || r.img.alt === "";
+        const _altXml = _isDeco ? "" : "<svg:title>" + _expXmlEsc(r.img.alt || "Image") + "</svg:title><svg:desc>" + _expXmlEsc(r.img.alt || "Image") + "</svg:desc>";
+        return '<draw:frame draw:name="InlineImage' + _seq + '" text:anchor-type="as-char" svg:width="' + _wIn + 'in" svg:height="' + _hIn + 'in" draw:z-index="0"><draw:image xlink:href="' + _expXmlEsc(_asset.path) + '" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>' + _altXml + "</draw:frame>";
+      }
+      return r.img.alt ? _expXmlEsc("[Image: " + r.img.alt + "]") : "";
+    }
     const _rawText = typeof r.text === "string" && r.text ? r.text : r.latex ? String(r.latex) : r.mathml ? String(r.mathml).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : null;
     if (typeof _rawText !== "string") return "";
     let t = _expXmlEsc(_rawText);
@@ -1071,7 +1094,11 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
   }).join("");
   const imageBySrc = new Map((imageAssets || []).map((asset) => [asset.src, asset]));
   const _prevFnSeen = _odtRuns._fnSeen;
+  const _prevImgMap = _odtRuns._imageBySrc;
+  const _prevInlineImgSeq = _odtRuns._inlineImgSeq;
   _odtRuns._fnSeen = /* @__PURE__ */ new Map();
+  _odtRuns._imageBySrc = imageBySrc;
+  _odtRuns._inlineImgSeq = 0;
   let tableSeq = 0, imageFrameSeq = 0;
   let _anyCellRtl = false;
   const _odtIsRtlLang = (lang) => !!(lang && /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(String(lang)));
@@ -1111,7 +1138,7 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
         body.push(_buildNestedListXml(
           b.items,
           (it) => '<text:list text:style-name="' + ((it && it.ordered !== void 0 ? it.ordered : b.ordered) ? "L_Number" : "L_Bullet") + '">',
-          (it) => "<text:list-item" + (Number.isSafeInteger(it.numberStart) && it.numberStart >= 0 && it.numberStart !== 1 ? ' text:start-value="' + it.numberStart + '"' : "") + '><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + "</text:p>",
+          (it) => "<text:list-item" + (Number.isSafeInteger(it.numberStart) && it.numberStart >= 1 && it.numberStart !== 1 ? ' text:start-value="' + it.numberStart + '"' : "") + '><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + "</text:p>",
           "</text:list-item>",
           "</text:list>"
         ));
@@ -1152,6 +1179,7 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
               continue;
             }
             if (ci >= cells.length) {
+              out += '<table:table-cell table:style-name="TableCell"/>';
               col++;
               continue;
             }
@@ -1199,6 +1227,8 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
     }
   } finally {
     _odtRuns._fnSeen = _prevFnSeen;
+    _odtRuns._imageBySrc = _prevImgMap;
+    _odtRuns._inlineImgSeq = _prevInlineImgSeq;
   }
   if (_odtBrandFtr) {
     body.push('<text:p text:style-name="' + _pStyle + '">' + _expXmlEsc(_odtBrandFtr) + "</text:p>");
@@ -1217,14 +1247,26 @@ function _htmlToOdtPackageParts(html, opts) {
       seen.set(opts.brand.logoDataUrl, bAsset);
     }
   }
-  for (const block of spec.blocks || []) {
-    if (block.type !== "image" || !block.src || seen.has(block.src)) continue;
-    const info = _dataImageInfo(block.src);
-    if (!info) continue;
-    const asset = { src: block.src, path: "Pictures/image-" + (images.length + 1) + "." + info.ext, mime: info.mime, base64: info.base64, width: info.width, height: info.height };
+  const _registerOdtImageSrc = (src) => {
+    if (!src || seen.has(src)) return;
+    const info = _dataImageInfo(src);
+    if (!info) return;
+    const asset = { src, path: "Pictures/image-" + (images.length + 1) + "." + info.ext, mime: info.mime, base64: info.base64, width: info.width, height: info.height };
     images.push(asset);
-    seen.set(block.src, asset);
+    seen.set(src, asset);
+  };
+  const _harvestRunsImages = (runs) => {
+    for (const r of runs || []) {
+      if (r && r.img && r.img.src) _registerOdtImageSrc(r.img.src);
+    }
+  };
+  for (const block of spec.blocks || []) {
+    if (block.type === "image" && block.src) _registerOdtImageSrc(block.src);
+    if (block.runs) _harvestRunsImages(block.runs);
+    if (Array.isArray(block.items)) block.items.forEach((it) => _harvestRunsImages(it && it.runs));
+    if (Array.isArray(block.rows)) block.rows.forEach((row) => (row && row.cells || []).forEach((c) => _harvestRunsImages(c && c.runs)));
   }
+  Object.keys(spec.footnotes || {}).forEach((k) => _harvestRunsImages(spec.footnotes[k]));
   return { contentXml: _htmlToOdtContentXml(html, images, opts), images };
 }
 function _buildOdtManifestXml(images) {
@@ -1281,7 +1323,7 @@ function _expDtbookRuns(runs) {
     if (!r) return "";
     if (r.footnoteId != null) {
       const _fid = _expXmlEsc(String(r.footnoteId));
-      return '<noteref idref="dtbfn' + _fid + '">' + _fid + "</noteref>";
+      return '<noteref idref="#dtbfn' + _fid + '">' + _fid + "</noteref>";
     }
     if (r.br) return "<br/>";
     if (r.img) return r.img.alt ? _expXmlEsc("[Image: " + r.img.alt + "]") : "";
@@ -1307,10 +1349,17 @@ function _htmlToDtbookXml(html, lang, uid, publisher) {
   let depth = 0;
   let headingSeq = 0;
   let _lastTableCaption = "";
+  const hasBlockHeadings = (spec.blocks || []).some((b) => b && b.type === "heading");
+  let _fallbackH1Used = false;
   const ensureContentLevel = () => {
     if (depth === 0) {
       out.push("<level1>");
-      out.push("<h1>" + title + "</h1>");
+      if (!hasBlockHeadings && !_fallbackH1Used) {
+        _fallbackH1Used = true;
+        out.push('<h1 id="h1">' + title + "</h1>");
+      } else {
+        out.push("<h1>" + title + "</h1>");
+      }
       depth = 1;
     }
   };
@@ -1357,7 +1406,7 @@ function _htmlToDtbookXml(html, lang, uid, publisher) {
       ensureContentLevel();
       out.push(_buildNestedListXml(
         b.items,
-        (it) => '<list type="' + ((it && it.ordered !== void 0 ? it.ordered : b.ordered) ? "ol" : "ul") + '"' + (Number.isSafeInteger(it?.numberStart) && it.numberStart !== 1 ? ' start="' + it.numberStart + '"' : "") + ">",
+        (it) => '<list type="' + ((it && it.ordered !== void 0 ? it.ordered : b.ordered) ? "ol" : "ul") + '"' + (Number.isSafeInteger(it?.numberStart) && it.numberStart >= 1 && it.numberStart !== 1 ? ' start="' + it.numberStart + '"' : "") + ">",
         (it) => "<li>" + _expDtbookRuns(it.runs),
         "</li>",
         "</list>"
@@ -1391,7 +1440,7 @@ function _htmlToDtbookXml(html, lang, uid, publisher) {
     }
     out.push("</level1>");
   }
-  const bodyInner = out.join("\n") || "<level1><h1>" + title + "</h1></level1>";
+  const bodyInner = out.join("\n") || '<level1><h1 id="h1">' + title + "</h1></level1>";
   return '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE dtbook PUBLIC "-//NISO//DTD dtbook 2005-3//EN" "http://www.daisy.org/z3986/2005/dtbook-2005-3.dtd">\n<dtbook xmlns="http://www.daisy.org/z3986/2005/dtbook/" version="2005-3" xml:lang="' + _expXmlEsc(L) + '"' + (spec.rtl ? ' dir="rtl"' : "") + '>\n<head><meta name="dc:Title" content="' + title + '"/><meta name="dc:Language" content="' + _expXmlEsc(L) + '"/><meta name="dc:Publisher" content="' + _expXmlEsc(publisher || "AlloFlow") + '"/><meta name="dc:Format" content="ANSI/NISO Z39.86-2005"/><meta name="dtb:uid" content="' + _expXmlEsc(uid || "alloflow-daisy") + '"/></head>\n<book><bodymatter>' + bodyInner + "</bodymatter></book>\n</dtbook>";
 }
 function _htmlToDaisyNcx(html, title, uid, lang) {
@@ -1426,7 +1475,7 @@ function _htmlToDaisyNcx(html, title, uid, lang) {
 function _htmlToDaisySmil(html, uid) {
   const spec = _htmlToDocxSpec(html);
   const heads = (spec.blocks || []).filter((b) => b.type === "heading");
-  const pars = heads.length ? heads.map((_, i) => '<par id="par' + (i + 1) + '"><text src="dtbook.xml#h' + (i + 1) + '"/></par>').join("\n") : '<par id="par1"><text src="dtbook.xml"/></par>';
+  const pars = heads.length ? heads.map((_, i) => '<par id="par' + (i + 1) + '"><text src="dtbook.xml#h' + (i + 1) + '"/></par>').join("\n") : '<par id="par1"><text src="dtbook.xml#h1"/></par>';
   return '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE smil PUBLIC "-//NISO//DTD dtbsmil 2005-2//EN" "http://www.daisy.org/z3986/2005/dtbsmil-2005-2.dtd">\n<smil xmlns="http://www.w3.org/2001/SMIL20/"><head><meta name="dtb:uid" content="' + _expXmlEsc(uid || "alloflow-daisy") + // seq id + dtb:generator: both flagged by ZedVal 2.1 (DTD/RNG requires
   // seq@id; generator is a Schematron recommendation). (zedval-2026-07-17)
   '"/><meta name="dtb:generator" content="AlloFlow"/><meta name="dtb:totalElapsedTime" content="0:00:00"/></head><body><seq id="seq1" dur="0:00:00">' + pars + "</seq></body></smil>";
@@ -2100,20 +2149,84 @@ function _buildEpubPackageFiles(html, opts) {
   const { labels: _navLabels, langAttr: _navLangAttr, dirAttr: _navDirAttr } = _getEpubNavMeta(lang, isRtl);
   let chapterEntries = null;
   if (o.splitChapters === true) {
-    const bodyM = String(contentXhtml).match(/<body([^>]*)>([\s\S]*)<\/body>/i);
-    if (bodyM) {
-      const chapMatches = [...bodyM[2].matchAll(/<section\b[^>]*\brole\s*=\s*["']doc-chapter["'][^>]*>[\s\S]*?<\/section>/gi)];
-      if (chapMatches.length >= 2) {
-        const headPrefix = contentXhtml.slice(0, contentXhtml.indexOf("<body"));
-        chapterEntries = chapMatches.map((cm, idx) => {
-          const id = "chapter-" + (idx + 1);
-          const href = id + ".xhtml";
-          const doc = headPrefix + "<body" + bodyM[1] + ">" + (/<main/i.test(cm[0]) ? cm[0] : "<main>" + cm[0] + "</main>") + "</body>\n</html>";
+    const headCloseIdx = String(contentXhtml).search(/<\/head>/i);
+    const bodySearchStart = headCloseIdx >= 0 ? headCloseIdx : 0;
+    const bodyRelM = String(contentXhtml).slice(bodySearchStart).match(/<body([^>]*)>([\s\S]*)<\/body>/i);
+    if (bodyRelM) {
+      let spineParts = [];
+      try {
+        if (typeof DOMParser === "function" && typeof XMLSerializer === "function") {
+          const parsedXhtml = new DOMParser().parseFromString("<!doctype html><html><body>" + bodyRelM[2] + "</body></html>", "text/html");
+          const rootChildren = Array.from(parsedXhtml.body.childNodes);
+          const topElChildren = Array.from(parsedXhtml.body.children);
+          const containerEl = topElChildren.length === 1 && String(topElChildren[0].tagName || "").toLowerCase() === "main" ? topElChildren[0] : parsedXhtml.body;
+          const directNodes = Array.from(containerEl.childNodes);
+          const isTopChapter = (n) => n && n.nodeType === 1 && String(n.tagName || "").toLowerCase() === "section" && String(n.getAttribute("role") || "").toLowerCase() === "doc-chapter";
+          const chapterNodes = directNodes.filter(isTopChapter);
+          if (chapterNodes.length >= 2) {
+            const xs = new XMLSerializer();
+            const serializeNode = (node) => {
+              const raw = xs.serializeToString(node);
+              return raw.replace(/^(<[a-zA-Z][\w:-]*\b[^>]*?)\sxmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/, "$1");
+            };
+            const firstChapIdx = directNodes.findIndex(isTopChapter);
+            let lastChapIdx = -1;
+            for (let k = directNodes.length - 1; k >= 0; k--) {
+              if (isTopChapter(directNodes[k])) {
+                lastChapIdx = k;
+                break;
+              }
+            }
+            const hasSubstantive = (nodes) => nodes.some((n) => n.nodeType === 1 || n.nodeType === 3 && String(n.textContent || "").trim().length > 0);
+            const frontNodes = directNodes.slice(0, firstChapIdx);
+            const backNodes = directNodes.slice(lastChapIdx + 1);
+            if (hasSubstantive(frontNodes)) {
+              spineParts.push({ id: "frontmatter", href: "frontmatter.xhtml", markup: frontNodes.map(serializeNode).join("") });
+            }
+            let chapNum = 0;
+            let betweenBuf = [];
+            for (let k = firstChapIdx; k <= lastChapIdx; k++) {
+              const node = directNodes[k];
+              if (isTopChapter(node)) {
+                chapNum++;
+                const prefix = hasSubstantive(betweenBuf) ? betweenBuf.map(serializeNode).join("") : "";
+                betweenBuf = [];
+                spineParts.push({ id: "chapter-" + chapNum, href: "chapter-" + chapNum + ".xhtml", markup: prefix + serializeNode(node) });
+              } else {
+                betweenBuf.push(node);
+              }
+            }
+            if (hasSubstantive(betweenBuf)) backNodes.unshift(...betweenBuf);
+            if (hasSubstantive(backNodes)) {
+              spineParts.push({ id: "backmatter", href: "backmatter.xhtml", markup: backNodes.map(serializeNode).join("") });
+            }
+            void rootChildren;
+          }
+        }
+      } catch (_) {
+        spineParts = [];
+      }
+      if (spineParts.length >= 2) {
+        const idToHref = /* @__PURE__ */ new Map();
+        for (const part of spineParts) {
+          part.markup.replace(/\bid="([^"]+)"/g, (_m, idVal) => {
+            if (idVal && !idToHref.has(idVal)) idToHref.set(idVal, part.href);
+            return _m;
+          });
+        }
+        const headPrefix = contentXhtml.slice(0, bodySearchStart + bodyRelM.index);
+        chapterEntries = spineParts.map((part) => {
+          const rewrittenMarkup = part.markup.replace(/\bhref="#([^"]+)"/g, (full, targetId) => {
+            const targetHref = idToHref.get(targetId);
+            if (!targetHref || targetHref === part.href) return full;
+            return 'href="' + targetHref + "#" + targetId + '"';
+          });
+          const doc = headPrefix + "<body" + bodyRelM[1] + ">" + (/<main[\s>]/i.test(rewrittenMarkup) ? rewrittenMarkup : "<main>" + rewrittenMarkup + "</main>") + "</body>\n</html>";
           const cProps = [];
           if (/<svg\b/i.test(doc)) cProps.push("svg");
           if (/<math\b/i.test(doc)) cProps.push("mathml");
           if (/<(?:img|audio|video|source|object|iframe)\b[^>]*(?:src|data)\s*=\s*["']?(?:https?:)?\/\//i.test(doc)) cProps.push("remote-resources");
-          return { id, href, doc, propAttr: cProps.length ? ' properties="' + cProps.join(" ") + '"' : "" };
+          return { id: part.id, href: part.href, doc, propAttr: cProps.length ? ' properties="' + cProps.join(" ") + '"' : "" };
         });
       }
     }
@@ -2281,6 +2394,21 @@ function _altFmtHtmlToPlainText(html, opts) {
       } catch (_) {
       }
     });
+    d.querySelectorAll("sup, sub").forEach((el) => {
+      try {
+        if (el.closest && el.closest('math, a[role="doc-noteref"], [data-allo-footnote-ref]')) return;
+        const txt = String(el.textContent || "").trim();
+        if (!txt) return;
+        const tag = String(el.tagName || "").toLowerCase();
+        if (tag === "sup" && /^(?:st|nd|rd|th)$/i.test(txt)) {
+          const prev = el.previousSibling;
+          const prevTxt = prev && prev.nodeType === 3 ? String(prev.nodeValue || "") : "";
+          if (/\d\s*$/.test(prevTxt)) return;
+        }
+        el.replaceWith(d.createTextNode((tag === "sup" ? "^" : "_") + txt));
+      } catch (_) {
+      }
+    });
     _alloSpeechMathSvg(d.body || d, { doc: d, includeTeacherOnly: !!(opts && opts.includeTeacherOnly) });
     d.querySelectorAll("img").forEach((img) => {
       try {
@@ -2327,7 +2455,7 @@ function _altFmtHtmlToPlainText(html, opts) {
       } catch (_) {
       }
     });
-    _alloPrefixPlainListNumbers(d);
+    if (typeof _alloPrefixPlainListNumbers === "function") _alloPrefixPlainListNumbers(d);
     d.querySelectorAll("p,li,tr,caption,figcaption,blockquote,div,dt,dd,pre,br").forEach((el) => {
       try {
         el.appendChild(d.createTextNode("\n"));
@@ -2359,7 +2487,7 @@ const _BRF_PUNCT = {
   "<": "@<",
   ">": "@>",
   "%": ".0",
-  "^": "^",
+  "^": "@5",
   "~": "@9",
   "[": ".<",
   "]": ".>",
@@ -2368,7 +2496,7 @@ const _BRF_PUNCT = {
   "_": "..-",
   "@": "@A",
   "#": "_?",
-  "$": "$",
+  "$": "@S",
   "\\": "_*",
   "|": "_\\"
 };
@@ -2557,16 +2685,76 @@ function _brfWrap(line, into, cells) {
   }
   if (cur) into.push(cur);
 }
+function _brfScriptForChar(ch) {
+  const cp = ch ? ch.codePointAt(0) : 0;
+  if (!cp) return "Other non-ASCII symbols";
+  if (cp >= 1536 && cp <= 1791 || cp >= 1872 && cp <= 1919 || cp >= 2208 && cp <= 2303 || cp >= 64336 && cp <= 65023 || cp >= 65136 && cp <= 65279) return "Arabic";
+  if (cp >= 1424 && cp <= 1535 || cp >= 64285 && cp <= 64335) return "Hebrew";
+  if (cp >= 1024 && cp <= 1327 || cp >= 11744 && cp <= 11775 || cp >= 42560 && cp <= 42655) return "Cyrillic";
+  if (cp >= 880 && cp <= 1023 || cp >= 7936 && cp <= 8191) return "Greek";
+  if (cp >= 19968 && cp <= 40959 || cp >= 13312 && cp <= 19903 || cp >= 63744 && cp <= 64255 || cp >= 12288 && cp <= 12351) return "CJK (Chinese/Japanese)";
+  if (cp >= 12352 && cp <= 12543 || cp >= 12784 && cp <= 12799) return "Japanese Kana";
+  if (cp >= 44032 && cp <= 55215 || cp >= 4352 && cp <= 4607 || cp >= 12592 && cp <= 12687) return "Hangul (Korean)";
+  if (cp >= 2304 && cp <= 2431) return "Devanagari";
+  if (cp >= 2432 && cp <= 2559) return "Bengali";
+  if (cp >= 2560 && cp <= 2687) return "Gurmukhi";
+  if (cp >= 2688 && cp <= 2815) return "Gujarati";
+  if (cp >= 2944 && cp <= 3071) return "Tamil";
+  if (cp >= 3072 && cp <= 3199) return "Telugu";
+  if (cp >= 3584 && cp <= 3711) return "Thai";
+  if (cp >= 6016 && cp <= 6143) return "Khmer";
+  if (cp >= 4096 && cp <= 4255) return "Myanmar";
+  if (cp >= 4608 && cp <= 4991) return "Ethiopic (Amharic/Tigrinya)";
+  if (cp >= 1328 && cp <= 1423) return "Armenian";
+  if (cp >= 4256 && cp <= 4351) return "Georgian";
+  if (cp >= 128 && cp <= 591 || cp >= 7680 && cp <= 7935) return "Extended Latin";
+  return "Other non-ASCII symbols";
+}
+function _summarizeBrailleOmissions(droppedCount, scriptCounts, extraMeta) {
+  const count = Math.max(0, Number(droppedCount) || 0);
+  const counts = scriptCounts && typeof scriptCounts === "object" ? scriptCounts : {};
+  const diacriticsSimplified = Math.max(0, Number(extraMeta && extraMeta.diacriticsSimplified) || 0);
+  const scripts = Object.entries(counts).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([script, dropped]) => ({
+    script,
+    count: dropped,
+    nonLatin: script !== "Extended Latin" && script !== "Other non-ASCII symbols"
+  }));
+  const nonLatinEntries = scripts.filter((s) => s.nonLatin);
+  const nonLatinDroppedCount = nonLatinEntries.reduce((sum, s) => sum + s.count, 0);
+  const recommendedAlternatives = count > 0 ? ["Tagged HTML", "Accessible Word (DOCX)", "EPUB 3", "Audio Narration"] : [];
+  const scriptList = scripts.map((s) => s.script + " (" + s.count + ")").join(", ");
+  const warningText = count > 0 ? "Grade-1 BRF omits " + count + " character(s)" + (scriptList ? " [" + scriptList + "]" : "") + " that have no uncontracted English braille equivalent. Review the -REVIEW.brf file with a braille specialist, or use " + recommendedAlternatives.join(", ") + " to preserve all scripts." : "";
+  const diacriticsNote = diacriticsSimplified > 0 ? "Grade-1 ASCII BRF simplified " + diacriticsSimplified + " Latin diacritic mark(s) to base letters; verify accented words with a braille transcriber." : "";
+  return {
+    hasOmissions: count > 0,
+    hasNonLatinOmissions: nonLatinDroppedCount > 0,
+    droppedCount: count,
+    nonLatinDroppedCount,
+    diacriticsSimplified,
+    diacriticsNote,
+    scripts,
+    nonLatinScripts: nonLatinEntries.map((s) => s.script),
+    recommendedAlternatives,
+    warningText
+  };
+}
 function _altFmtToBRF(src, opts) {
   const cells = opts && opts.cellsPerLine || 40;
   let norm = String(src == null ? "" : src).replace(/[\u201c\u00ab]/g, _BRF_OPEN_QUOTE).replace(/[\u201d\u00bb]/g, _BRF_CLOSE_QUOTE);
   norm = norm.replace(_BRF_SMART_RE, (c) => _BRF_SMART[c] || "");
+  let diacriticsSimplified = 0;
   try {
-    norm = norm.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const nfd = norm.normalize("NFD");
+    const stripped = nfd.replace(/([A-Za-z])([\u0300-\u036f]+)/g, (_, base, marks) => {
+      diacriticsSimplified += marks.length;
+      return base;
+    });
+    norm = stripped.normalize("NFC");
   } catch (_) {
   }
   const out = [];
   let dropped = 0;
+  const droppedScripts = /* @__PURE__ */ Object.create(null);
   for (const line of norm.replace(/\r\n?/g, "\n").split("\n")) {
     const chars = Array.from(line);
     let bl = "";
@@ -2596,8 +2784,9 @@ function _altFmtToBRF(src, opts) {
         while (end < chars.length && chars[end] >= "A" && chars[end] <= "Z") end++;
         const prevIsLetter = i > 0 && /[A-Za-z]/.test(chars[i - 1]);
         const nextIsLetter = end < chars.length && /[A-Za-z]/.test(chars[end]);
+        const nextIsAposLower = end + 1 < chars.length && chars[end] === "'" && chars[end + 1] >= "a" && chars[end + 1] <= "z";
         if (!prevIsLetter && !nextIsLetter && end - i >= 2) {
-          bl += ",," + chars.slice(i, end).join("");
+          bl += ",," + chars.slice(i, end).join("") + (nextIsAposLower ? ",'" : "");
           i = end - 1;
         } else bl += "," + ch;
         continue;
@@ -2624,16 +2813,33 @@ function _altFmtToBRF(src, opts) {
         continue;
       }
       dropped++;
+      const scriptName = _brfScriptForChar(ch);
+      droppedScripts[scriptName] = (droppedScripts[scriptName] || 0) + 1;
     }
     _brfWrap(bl, out, cells);
   }
   const brf = out.join("\r\n");
-  return opts && opts.withMeta ? { brf, dropped } : brf;
+  if (opts && opts.withMeta) {
+    const scriptsCopy = Object.assign({}, droppedScripts);
+    return { brf, dropped, diacriticsSimplified, droppedScripts: scriptsCopy, omissionSummary: _summarizeBrailleOmissions(dropped, scriptsCopy, { diacriticsSimplified }) };
+  }
+  return brf;
 }
 function _buildBrailleBrf(html, opts) {
   const text = _altFmtHtmlToPlainText(html, opts);
   const r = _altFmtToBRF(text, Object.assign({ withMeta: true }, opts || {}));
-  return { brf: r.brf, dropped: r.dropped, text, grade: 1, code: "North American Braille Computer Code (uncontracted)" };
+  return {
+    brf: r.brf,
+    dropped: r.dropped,
+    droppedScripts: r.droppedScripts,
+    omissionSummary: r.omissionSummary,
+    text,
+    grade: 1,
+    code: "North American Braille Computer Code (uncontracted)"
+  };
+}
+function _inspectBrailleExport(html, opts) {
+  return _buildBrailleBrf(html, opts).omissionSummary;
 }
 function _ommlEsc(s) {
   return String(s == null ? "" : s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -3313,8 +3519,10 @@ function _docxSpecToSlides(spec) {
         const links = extractLinks(item.runs);
         const parts = splitText(text, 480);
         const richRuns = parts.length === 1 ? extractRichRuns(item.runs) : null;
+        const itemOrdered = (item.ordered !== void 0 ? item.ordered : b.ordered) === true;
+        const numberStart = Number.isSafeInteger(item.numberStart) && item.numberStart >= 1 ? item.numberStart : void 0;
         parts.forEach((part, pi) => {
-          pushItem({ kind: "bullet", text: part, level: Math.min(item.level || 0, 4), ...richRuns ? { richRuns } : {}, ...pi === 0 && links.length ? { links } : {} }, estimateLines(part, 68 - Math.min(item.level || 0, 4) * 6));
+          pushItem({ kind: "bullet", text: part, level: Math.min(item.level || 0, 4), ordered: itemOrdered, ...pi === 0 && numberStart !== void 0 ? { numberStart } : {}, ...richRuns ? { richRuns } : {}, ...pi === 0 && links.length ? { links } : {} }, estimateLines(part, 68 - Math.min(item.level || 0, 4) * 6));
           if (pi === 0) noteFootnoteRefs(item.runs);
           logicalBullets++;
         });
@@ -3389,6 +3597,9 @@ function _sanitizePptxTheme(raw) {
   t.title = snapTo(t.title, t.bg);
   t.body = snapTo(t.body, t.bg);
   t.tableHeadText = snapTo(t.body, t.tableHeadFill);
+  t.linkColor = _pptxContrast("0563C1", t.bg) >= 4.5 ? "0563C1" : _pptxContrast("93C5FD", t.bg) >= 4.5 ? "93C5FD" : snapTo("0563C1", t.bg);
+  t.highlightBg = "FFF59D";
+  t.highlightText = snapTo(t.body, t.highlightBg);
   t.font = typeof t.font === "string" && t.font.trim() ? t.font.trim().slice(0, 40) : "Arial";
   return t;
 }
@@ -3480,9 +3691,9 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           ...seg.strike ? { strike: true } : {},
           ...seg.sup ? { superscript: true } : {},
           ...seg.sub ? { subscript: true } : {},
-          ...seg.highlight ? { highlight: "FFF59D" } : {},
+          ...seg.highlight ? { highlight: th.highlightBg } : {},
           ...seg.code ? { fontFace: "Courier New" } : {},
-          ...seg.link ? { hyperlink: { url: seg.link }, color: "0563C1" } : isQuote ? { color: th.title } : {},
+          ...seg.link ? { hyperlink: { url: seg.link }, color: seg.highlight ? th.highlightText : th.linkColor } : seg.highlight ? { color: th.highlightText } : isQuote ? { color: th.title } : {},
           breakLine: idx === lastIdx,
           ...idx === lastIdx && baseOpts.paraSpaceAfterPt ? { paraSpaceAfterPt: baseOpts.paraSpaceAfterPt } : {}
         };
@@ -3496,7 +3707,9 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
       const h = Math.min(available, Math.max(0.55, lineCount * 0.27 + 0.12));
       const textRunsPayload = [];
       for (const r of runs) {
-        const baseOpts = { bullet: r.kind === "bullet" ? { indent: 16 + Math.min(r.level || 0, 4) * 14 } : void 0, hanging: r.kind === "bullet" ? 4 : void 0, bold: r.kind === "subhead", ...r.caption ? { italic: true } : {}, fontSize: r.kind === "subhead" ? 19 : r.caption ? 12.5 : 15.5, breakLine: true, paraSpaceAfterPt: r.kind === "subhead" ? 5 : r.caption ? 4 : 3 };
+        const bulletIndent = 16 + Math.min(r.level || 0, 4) * 14;
+        const bulletSpec = r.kind === "bullet" ? r.ordered ? { type: "number", numberType: "arabicPeriod", ...Number.isSafeInteger(r.numberStart) && r.numberStart >= 1 ? { numberStartAt: r.numberStart } : {}, indent: bulletIndent } : { indent: bulletIndent } : void 0;
+        const baseOpts = { bullet: bulletSpec, hanging: r.kind === "bullet" ? 4 : void 0, bold: r.kind === "subhead", ...r.caption ? { italic: true } : {}, fontSize: r.kind === "subhead" ? 19 : r.caption ? 12.5 : 15.5, breakLine: true, paraSpaceAfterPt: r.kind === "subhead" ? 5 : r.caption ? 4 : 3 };
         if (Array.isArray(r.richRuns) && r.richRuns.length) {
           pushRichRuns(textRunsPayload, r.richRuns, baseOpts, !!r.caption);
         } else if (Array.isArray(r.links) && r.links.length === 1 && r.links[0].text === r.text) {
@@ -3505,7 +3718,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           textRunsPayload.push({ text: r.text, options: baseOpts });
           if (Array.isArray(r.links) && r.links.length) {
             for (const lk of r.links) {
-              textRunsPayload.push({ text: lk.text + " (" + lk.url + ")", options: { fontSize: 12.5, breakLine: true, hyperlink: { url: lk.url }, color: "0563C1", underline: true } });
+              textRunsPayload.push({ text: lk.text + " (" + lk.url + ")", options: { fontSize: 12.5, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
             }
           }
         }
@@ -3543,7 +3756,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           quotePayload.push({ text: it.text, options: qOpts });
           if (Array.isArray(it.links) && it.links.length) {
             for (const lk of it.links) {
-              quotePayload.push({ text: lk.text + " (" + lk.url + ")", options: { fontSize: 12.5, italic: true, breakLine: true, hyperlink: { url: lk.url }, color: "0563C1", underline: true } });
+              quotePayload.push({ text: lk.text + " (" + lk.url + ")", options: { fontSize: 12.5, italic: true, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
             }
           }
         }
@@ -3792,6 +4005,105 @@ function _replaceAccessibleMathAndSvgForSpeech(root, opts) {
     }
   });
 }
+function _alloCollectTableHeaderContext(tableEl) {
+  const rows = Array.from(tableEl.querySelectorAll("tr")).filter((tr) => !tr.closest || tr.closest("table") === tableEl);
+  const idMap = /* @__PURE__ */ new Map();
+  tableEl.querySelectorAll("th[id], td[id]").forEach((cell) => {
+    if (cell.closest && cell.closest("table") !== tableEl) return;
+    const id = String(cell.getAttribute("id") || "").trim();
+    if (id && !idMap.has(id)) idMap.set(id, cell);
+  });
+  const busy = [];
+  const colHeaders = [];
+  const rowHeaders = [];
+  const placements = [];
+  let cols = 0;
+  let inLeadingHeaderRows = true;
+  for (let ri = 0; ri < rows.length; ri++) {
+    const tr = rows[ri];
+    const directCells = Array.from(tr.children || []).filter((c) => {
+      const t = String(c.tagName || "").toLowerCase();
+      return t === "td" || t === "th";
+    });
+    const inThead = Boolean(tr.parentElement && String(tr.parentElement.tagName || "").toLowerCase() === "thead");
+    const allTh = directCells.length > 0 && directCells.every((c) => String(c.tagName || "").toLowerCase() === "th");
+    if (!inThead && !allTh) inLeadingHeaderRows = false;
+    let col = 0;
+    const rowEntries = [];
+    for (let ci = 0; ci < directCells.length; ci++) {
+      const cell = directCells[ci];
+      while (busy[ri] && busy[ri][col]) col++;
+      const colSpan = Math.min(100, Math.max(1, parseInt(cell.getAttribute && cell.getAttribute("colspan"), 10) || 1));
+      const rowSpan = Math.min(100, Math.max(1, parseInt(cell.getAttribute && cell.getAttribute("rowspan"), 10) || 1));
+      for (let r = ri; r < ri + rowSpan; r++) {
+        busy[r] = busy[r] || [];
+        for (let k = col; k < col + colSpan; k++) busy[r][k] = true;
+      }
+      const isTh = String(cell.tagName || "").toLowerCase() === "th";
+      const scope = String(cell.getAttribute && cell.getAttribute("scope") || "").trim().toLowerCase();
+      const isExplicitRowHeader = isTh && (scope === "row" || scope === "rowgroup");
+      const isExplicitColHeader = isTh && (scope === "col" || scope === "colgroup");
+      const isColHeader = isExplicitColHeader || isTh && !isExplicitRowHeader && (inThead || allTh && inLeadingHeaderRows || allTh && colSpan > 1);
+      const isRowHeader = isExplicitRowHeader || isTh && !isColHeader;
+      if (isColHeader) {
+        for (let k = col; k < col + colSpan; k++) {
+          colHeaders[k] = colHeaders[k] || [];
+          if (!colHeaders[k].includes(cell)) colHeaders[k].push(cell);
+        }
+      }
+      if (isRowHeader) {
+        for (let r = ri; r < ri + rowSpan; r++) {
+          rowHeaders[r] = rowHeaders[r] || [];
+          if (!rowHeaders[r].includes(cell)) rowHeaders[r].push(cell);
+        }
+      }
+      rowEntries.push({ cell, ri, col, colSpan, rowSpan, isColHeader, isRowHeader });
+      col += colSpan;
+    }
+    if (col > cols) cols = col;
+    if (busy[ri] && busy[ri].length > cols) cols = busy[ri].length;
+    placements.push(rowEntries);
+  }
+  const rowInfo = /* @__PURE__ */ new Map();
+  const dedupeHeaders = (list, selfCell) => {
+    const out = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const h of list) {
+      if (!h || h === selfCell || seen.has(h)) continue;
+      const txt = String(h.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt) continue;
+      seen.add(h);
+      out.push(h);
+      if (out.length >= 4) break;
+    }
+    return out;
+  };
+  for (let ri = 0; ri < rows.length; ri++) {
+    const entries = placements[ri];
+    const isHeaderOnlyRow = entries.length > 0 && entries.every((e) => e.isColHeader);
+    const cellHeaders = /* @__PURE__ */ new Map();
+    for (const e of entries) {
+      const explicitIds = String(e.cell.getAttribute && e.cell.getAttribute("headers") || "").trim().split(/\s+/).filter(Boolean);
+      let headers = [];
+      if (explicitIds.length) {
+        for (const id of explicitIds) {
+          const ref = idMap.get(id);
+          if (ref) headers.push(ref);
+        }
+      } else if (!isHeaderOnlyRow) {
+        const rList = e.isRowHeader ? [] : rowHeaders[ri] || [];
+        const cList = [];
+        for (let k = e.col; k < e.col + e.colSpan; k++) {
+          for (const ch of colHeaders[k] || []) cList.push(ch);
+        }
+        headers = [...rList, ...cList];
+      }
+      cellHeaders.set(e.cell, dedupeHeaders(headers, e.cell));
+    }
+    rowInfo.set(rows[ri], { isHeaderOnlyRow, cellHeaders });
+  }
+  return { rows, cols, rowInfo };
+}
 function _audioReadyText(html, narrationOptions) {
   const options = narrationOptions || {};
   const Parser = typeof DOMParser === "function" ? DOMParser : typeof window !== "undefined" && typeof window.DOMParser === "function" ? window.DOMParser : null;
@@ -3876,6 +4188,41 @@ function _audioReadyText(html, narrationOptions) {
     img.replaceWith(options.languageRuns ? imageText(img, null, alt) : doc.createTextNode(alt ? "Image: " + alt + ". " : ""));
   });
   _alloPrefixPlainListNumbers(root);
+  if (options.repeatTableHeaders || options.announceTableHeaders) {
+    root.querySelectorAll("table").forEach((table) => {
+      const ctx = _alloCollectTableHeaderContext(table);
+      const pendingInsertions = [];
+      ctx.rows.forEach((tr) => {
+        const info = ctx.rowInfo.get(tr);
+        if (!info || info.isHeaderOnlyRow) return;
+        const cells = Array.from(tr.children || []).filter((c) => {
+          const t = String(c.tagName || "").toLowerCase();
+          return t === "td" || t === "th";
+        });
+        cells.forEach((cell) => {
+          const hdrs = info.cellHeaders.get(cell) || [];
+          if (!hdrs.length || !(cell.textContent || "").trim()) return;
+          const frag = doc.createDocumentFragment();
+          hdrs.forEach((h, hIdx) => {
+            if (hIdx > 0) frag.appendChild(doc.createTextNode(", "));
+            if (options.languageRuns) {
+              const span = doc.createElement("span");
+              span.lang = _narrationLanguageOf(h, options.language);
+              span.append(...Array.from(h.cloneNode(true).childNodes));
+              frag.appendChild(span);
+            } else {
+              frag.appendChild(doc.createTextNode((h.textContent || "").replace(/\s+/g, " ").trim()));
+            }
+          });
+          frag.appendChild(doc.createTextNode(": "));
+          pendingInsertions.push({ cell, frag });
+        });
+      });
+      pendingInsertions.forEach(({ cell, frag }) => {
+        cell.insertBefore(frag, cell.firstChild);
+      });
+    });
+  }
   root.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip").forEach((el) => {
     el.appendChild(doc.createTextNode(". "));
   });
@@ -3981,7 +4328,15 @@ function _alloProjectSpeech(root, fallback) {
     de: ["ausgew\xE4hlt", "nicht ausgew\xE4hlt", "leer", "hochgestellt", "tiefgestellt"],
     it: ["selezionato", "non selezionato", "vuoto", "apice", "pedice"],
     pt: ["marcado", "desmarcado", "em branco", "sobrescrito", "subscrito"],
-    ar: ["\u0645\u062D\u062F\u062F", "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F", "\u0641\u0627\u0631\u063A", "\u0631\u0645\u0632 \u0639\u0644\u0648\u064A", "\u0631\u0645\u0632 \u0633\u0641\u0644\u064A"]
+    ar: ["\u0645\u062D\u062F\u062F", "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F", "\u0641\u0627\u0631\u063A", "\u0631\u0645\u0632 \u0639\u0644\u0648\u064A", "\u0631\u0645\u0632 \u0633\u0641\u0644\u064A"],
+    ru: ["\u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043E", "\u043D\u0435 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043E", "\u043F\u0443\u0441\u0442\u043E", "\u0432\u0435\u0440\u0445\u043D\u0438\u0439 \u0438\u043D\u0434\u0435\u043A\u0441", "\u043D\u0438\u0436\u043D\u0438\u0439 \u0438\u043D\u0434\u0435\u043A\u0441"],
+    uk: ["\u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E", "\u043D\u0435 \u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E", "\u043F\u043E\u0440\u043E\u0436\u043D\u044C\u043E", "\u0432\u0435\u0440\u0445\u043D\u0456\u0439 \u0456\u043D\u0434\u0435\u043A\u0441", "\u043D\u0438\u0436\u043D\u0456\u0439 \u0456\u043D\u0434\u0435\u043A\u0441"],
+    vi: ["\u0111\xE3 ch\u1ECDn", "ch\u01B0a ch\u1ECDn", "tr\u1ED1ng", "ch\u1EC9 s\u1ED1 tr\xEAn", "ch\u1EC9 s\u1ED1 d\u01B0\u1EDBi"],
+    zh: ["\u5DF2\u9009\u4E2D", "\u672A\u9009\u4E2D", "\u7A7A\u767D", "\u4E0A\u6807", "\u4E0B\u6807"],
+    nl: ["aangevinkt", "niet aangevinkt", "leeg", "superscript", "subscript"],
+    pl: ["zaznaczone", "niezaznaczone", "puste", "indeks g\xF3rny", "indeks dolny"],
+    tr: ["i\u015Faretli", "i\u015Faretli de\u011Fil", "bo\u015F", "\xFCst simge", "alt simge"],
+    sv: ["markerad", "inte markerad", "tom", "upph\xF6jd", "neds\xE4nkt"]
   };
   let unsupported = 0;
   root.querySelectorAll("input,textarea,select,sup,sub").forEach((el) => {
@@ -3997,7 +4352,16 @@ function _alloProjectSpeech(root, fallback) {
       return alt;
     };
     if (tag === "sup" || tag === "sub") {
-      if (!el.textContent.trim() || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+      const supText = (el.textContent || "").trim();
+      if (!supText || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+      if (tag === "sup" && base === "en" && /^(?:st|nd|rd|th)$/i.test(supText)) {
+        const prev = el.previousSibling;
+        const prevText = prev && prev.nodeType === 3 ? String(prev.nodeValue || "") : prev && prev.textContent ? String(prev.textContent) : "";
+        if (/\d\s*$/.test(prevText)) {
+          _alloStaticContainer(doc, el, "span");
+          return;
+        }
+      }
       const container = _alloStaticContainer(doc, el, "span");
       container.prepend(" " + (tag === "sup" ? cue(3, "^") : cue(4, "_")) + " ");
       container.append(" ");
@@ -4064,7 +4428,7 @@ function _narrationPrepareDocument(doc, options) {
     p.textContent = (btn.textContent || "").replace(/\s+/g, " ").trim();
     btn.replaceWith(p);
   });
-  doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((node) => node.remove());
+  doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,.allo-skip-link,a.skip-link,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((node) => node.remove());
   doc.querySelectorAll("[style]").forEach((node) => {
     if (node.style.display === "none" || node.style.visibility === "hidden") node.remove();
   });
@@ -4206,17 +4570,37 @@ function _srStyleTextFromHtml(html, spokenLabels, narrationOptions) {
         continue;
       }
       if (tag === "table") {
-        const rows = Array.from(node.querySelectorAll("tr")).filter((tr) => !tr.closest || tr.closest("table") === node);
-        let cols = 0;
-        for (let ri = 0; ri < rows.length; ri++) {
-          const rowCols = Array.from(rows[ri].children).reduce((sum, c) => sum + Math.min(100, Math.max(1, parseInt(c.getAttribute && c.getAttribute("colspan"), 10) || 1)), 0);
-          if (rowCols > cols) cols = rowCols;
+        const repeatHeaders = !!(options.repeatTableHeaders || options.announceTableHeaders);
+        const tableCtx = repeatHeaders && typeof _alloCollectTableHeaderContext === "function" ? _alloCollectTableHeaderContext(node) : null;
+        const rows = tableCtx ? tableCtx.rows : Array.from(node.querySelectorAll("tr")).filter((tr) => !tr.closest || tr.closest("table") === node);
+        let cols = tableCtx ? tableCtx.cols : 0;
+        if (!tableCtx) {
+          for (let ri = 0; ri < rows.length; ri++) {
+            const rowCols = Array.from(rows[ri].children).reduce((sum, c) => sum + Math.min(100, Math.max(1, parseInt(c.getAttribute && c.getAttribute("colspan"), 10) || 1)), 0);
+            if (rowCols > cols) cols = rowCols;
+          }
         }
         const cap = Array.from(node.children || []).find((c) => c.tagName && c.tagName.toLowerCase() === "caption") || null;
         add(node, say(node, "table", "Table"), ...cap && cap.textContent.trim() ? [", ", cap] : [], ", " + say(node, "rows", rows.length + " row" + (rows.length === 1 ? "" : "s"), rows.length) + ", " + say(node, "columns", cols + " column" + (cols === 1 ? "" : "s"), cols) + ".");
         rows.forEach((row, i) => {
           const cells = Array.from(row.children).filter((c) => readable(c));
-          if (cells.length) add(row, say(row, "row", "Row " + (i + 1), i + 1) + ". ", ...cells.flatMap((cell, index) => index ? [". ", cell] : [cell]), ".");
+          if (!cells.length) return;
+          const rInfo = tableCtx && tableCtx.rowInfo ? tableCtx.rowInfo.get(row) : null;
+          const cellParts = cells.flatMap((cell, index) => {
+            const hdrs = rInfo && !rInfo.isHeaderOnlyRow && rInfo.cellHeaders && rInfo.cellHeaders.get(cell) || [];
+            const parts = [];
+            if (index) parts.push(". ");
+            if (hdrs.length) {
+              hdrs.forEach((h, hIdx) => {
+                if (hIdx) parts.push(", ");
+                parts.push(h);
+              });
+              parts.push(": ");
+            }
+            parts.push(cell);
+            return parts;
+          });
+          add(row, say(row, "row", "Row " + (i + 1), i + 1) + ". ", ...cellParts, ".");
         });
         add(node, say(node, "tableEnd", "Table end") + ".");
         continue;
@@ -4253,12 +4637,13 @@ async function _epubCoreAudioBlob(blob) {
   }
   let fmt = null, dataStart = 0, dataLen = 0;
   for (let pos = 12; pos + 8 <= bytes.length; ) {
-    const size = bytes[pos + 4] | bytes[pos + 5] << 8 | bytes[pos + 6] << 16 | bytes[pos + 7] << 24;
+    const size = (bytes[pos + 4] | bytes[pos + 5] << 8 | bytes[pos + 6] << 16 | bytes[pos + 7] << 24) >>> 0;
+    if (pos + 8 + size > bytes.length) break;
     if (bytes[pos] === 102 && bytes[pos + 1] === 109 && bytes[pos + 2] === 116 && bytes[pos + 3] === 32 && size >= 16) {
       fmt = {
         format: bytes[pos + 8] | bytes[pos + 9] << 8,
         channels: bytes[pos + 10] | bytes[pos + 11] << 8,
-        sampleRate: bytes[pos + 12] | bytes[pos + 13] << 8 | bytes[pos + 14] << 16 | bytes[pos + 15] << 24,
+        sampleRate: (bytes[pos + 12] | bytes[pos + 13] << 8 | bytes[pos + 14] << 16 | bytes[pos + 15] << 24) >>> 0,
         bits: bytes[pos + 22] | bytes[pos + 23] << 8
       };
     }
@@ -4366,6 +4751,7 @@ window.AlloModules.AltFormatExports = {
   epub: _buildEpubPackageFiles,
   daisy: _buildDaisyPackageFiles,
   braille: _buildBrailleBrf,
+  brailleOmissionSummary: _inspectBrailleExport,
   plainText: _altFmtHtmlToPlainText,
   validateEpub: validateEpubStructure,
 };

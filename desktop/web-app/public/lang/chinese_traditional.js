@@ -11025,7 +11025,7 @@
     "concept_sort_generated": "概念分類已生成！",
     "quiz_generated": "測驗已生成！",
     "lesson_plan_generated": "教案已生成！",
-    "alignment_generated": "對齊報告已生成！",
+    "alignment_generated": "單課審核已就緒！",
     "math_solved": "數學題已求解！",
     "resource_pack_generated": "資源包已生成！",
     "adventure_started": "冒險已開始！",
@@ -12090,7 +12090,12 @@
     "create_adapted_copy_first": "請先建立改寫複本，再變更原文用字。",
     "citation_safe_retained": "此調整變更了來源引註，因此已保留原本符合引註規範的版本。",
     "project_file_too_large_64mb": "此專案檔案超過 64 MB 的安全上限。",
-    "original_reading_restored": "你的原始閱讀材料已恢復。改寫後的版本現在是一份獨立的閱讀材料。"
+    "original_reading_restored": "你的原始閱讀材料已恢復。改寫後的版本現在是一份獨立的閱讀材料。",
+    "remediation_copy_unavailable": "無法將此結果儲存至「最近工作」。請在關閉分頁前下載專案。",
+    "remediation_recent_cleared": "已清除最近結果。稽核快取、批次與頁面進度以及匯出的檔案各自獨立。",
+    "remediation_recent_clear_failed": "無法移除部分最近結果。請檢查儲存空間存取權限並再試一次。",
+    "remediation_recent_deleted": "已從「最近工作」中移除此結果。",
+    "remediation_no_recovery_download": "「僅限此分頁」已開啟，未下載復原檔案。請保持此分頁開啟以重試。"
   },
   "wizard": {
     "title": "快速開始",
@@ -12936,7 +12941,18 @@
     "undo_remove": "復原移除",
     "your_recall": "你的回憶內容",
     "add_first_question": "新增第一個問題",
-    "empty_edit_hint": "在下方開始建立您的問答卡片。"
+    "empty_edit_hint": "在下方開始建立您的問答卡片。",
+    "show_supporting_text": "顯示佐證原文",
+    "hide_supporting_text": "隱藏佐證原文",
+    "show_supporting_tip": "在展開的回答中顯示作為依據的來源段落",
+    "hide_supporting_tip": "隱藏展開回答中的佐證來源段落",
+    "supporting_shown_sr": "已為展開的回答啟用佐證原文。",
+    "supporting_hidden_sr": "已隱藏佐證原文。",
+    "supporting_verified": "已於來源中核對（第 {n} 段）",
+    "supporting_suggested": "相符的來源段落（第 {n} 段 — 請對照閱讀文本確認）",
+    "supporting_unmatched": "已記錄的依據備註（所提供來源中找不到完全相符的措辭）",
+    "supporting_recorded_only": "已記錄的來源參考（請附加來源文本以便於脈絡中查核）",
+    "supporting_none": "在提供的來源文本中找不到相符段落。"
   },
   "visual_director": {
     "multi_panel": "多面板({{count}} 個面板)",
@@ -13090,7 +13106,7 @@
     "type": "支架類型",
     "generate": "生成框架",
     "rubric": "評分表",
-    "auto_grader": "AI 自動評分員",
+    "auto_grader": "AI 評分規準檢查",
     "grade_work": "為作業評分",
     "starters": "句子起頭",
     "frame": "段落框架",
@@ -13107,10 +13123,10 @@
     "clear_all": "清除此活動的所有答案",
     "sentence_placeholder": "完成句子...",
     "rubric_placeholder": "評分表內容...",
-    "grading_complete": "評分完成！",
-    "grading_failed": "評分失敗。",
-    "grading_error": "為作業評分失敗。",
-    "grading_speech": "評分完成。你得到了 {score}。{glow}",
+    "grading_complete": "評分規準檢查完成！",
+    "grading_failed": "評分規準檢查未能完成。",
+    "grading_error": "評分規準檢查未能完成。",
+    "grading_speech": "評分規準檢查完成。AI 建議分數為 {score}。{glow}",
     "paragraph_frame": "段落框架",
     "edit_item": "編辑項目",
     "edit_item_translation": "編辑項目翻譯",
@@ -13170,7 +13186,12 @@
     "mode_switched_paragraph_sr": "已切換至段落架構模式。",
     "mode_toggle_aria": "寫作鷹架格式",
     "remove_prompt": "移除提示",
-    "removed_prompt_sr": "已移除寫作提示。"
+    "removed_prompt_sr": "已移除寫作提示。",
+    "rubric_check_note": "快速初步檢視這份寫作與評分規準的相符程度。AI 可能會出錯，請在決定成績前親自閱讀學生作品。",
+    "hide_translations_from_students_help": "學生將無法開啟翻譯功能，包括您列印或下載的學生副本。若有學生需要依靠翻譯，請保持關閉。若您已分享此資源，請重新分享。",
+    "supported_draft_label": "輔助草稿進度：",
+    "supported_draft_disclaimer": "此回饋是針對您使用句型框架與開頭提示撰寫的草稿。達到草稿標準表示在輔助下有良好進步，本身並不等同於獨立精熟。",
+    "unmet_criteria_note": "尚未達標的項目（每項需達 70% 以上才符合輔助草稿標準）："
   },
   "simplified": {
     "partner_check": "同伴檢查",
@@ -13966,7 +13987,30 @@
     "turn_off": "關閉",
     "word_bank_filter_aria": "篩選詞庫",
     "word_bank_filter_placeholder": "篩選詞彙...",
-    "word_bank_no_matches": "詞庫中沒有符合的詞彙。"
+    "word_bank_no_matches": "詞庫中沒有符合的詞彙。",
+    "word_pics_cancelled": "已停止準備關鍵詞圖片。",
+    "word_pics_loading": "圖片工具仍在載入中，請稍後再試。",
+    "word_pics_none": "找不到可準備的關鍵詞。",
+    "word_pics_offline_only": "共 {total} 個關鍵詞中，已有 {covered} 個具備離線圖片。新增 AI 金鑰即可產生其餘 {remaining} 個。",
+    "word_pics_ready": "已準備 {added} 張新的關鍵詞圖片（另有 {covered} 個已有離線圖片）。學生點選詞彙即可查看，不需即時 AI。",
+    "word_pics_all_covered": "全部 {total} 個關鍵詞都已有離線或預備圖片 — 不需要 AI 圖片。",
+    "word_pics_error": "目前無法準備關鍵詞圖片。",
+    "crisis_support": "你很重要，現在就能獲得協助。請找一位值得信任的大人談談，撥打或傳簡訊至 988（自殺與危機熱線），傳送 HOME 至 741741（Crisis Text Line），或在緊急情況下撥打 911。",
+    "word_help_off": "關閉（不顯示字詞提示）",
+    "loading_offline_picture": "正在載入離線圖片…",
+    "no_offline_picture": "此詞彙沒有離線圖片。",
+    "word_pics_stop": "停止準備關鍵詞圖片",
+    "word_pics_tip": "先檢查離線符號，再為尚未有圖的關鍵詞預先產生圖片，讓學生不需即時 AI 即可查看",
+    "pregen_word_pictures": "預先產生關鍵詞圖片",
+    "lookup_more_meanings": "更多字義",
+    "lookup_select_to_hear": "選取任一句子即可聆聽朗讀。",
+    "lookup_select_to_hear_this": "聆聽這句",
+    "compare_original_choice": "對照版本",
+    "compare_original_used": "此版本使用的原文",
+    "compare_language_shown": "顯示語言",
+    "compare_scroll_matched": "在對應框中同步捲動兩份文本",
+    "compare_more_options": "更多選項",
+    "side_by_side_languages": "{first} + {second} 並排顯示"
   },
   "outline": {
     "title": "可視化組織器",
@@ -14907,7 +14951,13 @@
     "placeholder_essential_question": "寫下學生將要探索的核心大問題...",
     "placeholder_guided_practice": "描述學生如何在引導與支援下共同練習...",
     "placeholder_hook": "您將如何開啟課程並引發好奇心？",
-    "placeholder_independent_practice": "描述學生將獨立創作或練習的內容..."
+    "placeholder_independent_practice": "描述學生將獨立創作或練習的內容...",
+    "added_kept_one": "此教案建立後新增了 1 項資源",
+    "added_kept_many": "此教案建立後新增了 {count} 項資源",
+    "added_show": "顯示",
+    "added_show_label": "顯示此教案建立後新增的資源",
+    "keep_as_is": "保持原樣",
+    "keep_as_is_label": "保持原樣：隱藏此教案建立後新增的資源"
   },
   "visuals": {
     "title": "視覺支持",
@@ -16596,7 +16646,13 @@
       "your_pick_2": "你的選擇",
       "your_response": "你的回答",
       "your_response_to_question": "你對此題的回答",
-      "your_teacher_will_release_feedback_after": "老師會在繳交後開放回饋。"
+      "your_teacher_will_release_feedback_after": "老師會在繳交後開放回饋。",
+      "hide_translations_from_students": "對學生隱藏翻譯",
+      "hide_translations_from_students_help": "學生將無法開啟翻譯功能，包括即時測驗、Concept Quest，以及您列印或下載的學生副本。若有學生需要依靠翻譯，請保持關閉。若您已分享此評量，請重新分享。",
+      "translations_hidden_from_students": "已對學生隱藏翻譯",
+      "coop_mystery": "合作解謎",
+      "sprint_or_race": "個人衝刺或即時競賽",
+      "solo_or_class": "個人或全班"
     },
     "a11y_retry": "重試任務。重設所有作答並重新開始此任務。",
     "a11y_show_solution": "顯示解答。系統將為此任務標示正確解答。",
@@ -16776,14 +16832,14 @@
       "all_fixed": "所有驗證問題已修復。",
       "partial_fix": "修復了部分問題,還剩 {remaining} 個。",
       "fix_failed": "無法自動修復。請手動修訂。",
-      "verify": "驗證準確性",
-      "verify_tooltip": "對每個項目運行 AI 準確性檢查",
-      "verifying": "驗證中……",
-      "verified_clean": "已驗證：所有項目看起來準確。",
-      "verified_concerns": "已驗證：{count} 個項目被標記。檢視徽章了解詳情。",
-      "verify_failed": "無法運行準確性檢查。請稍後再試。",
+      "verify": "執行 AI 檢視",
+      "verify_tooltip": "對每個項目執行 AI 檢視（並非以實證為依據的事實查核）",
+      "verifying": "正在執行 AI 檢視…",
+      "verified_clean": "AI 檢視未標記任何問題。這並非以實證為依據的事實查核。",
+      "verified_concerns": "AI 檢視標記了 {count} 個項目供你複查。請對照你的資料來源核對細節。",
+      "verify_failed": "無法執行 AI 檢視。請稍後再試。",
       "flagged": "已標記",
-      "verified": "已驗證",
+      "verified": "已由 AI 檢視",
       "dismiss": "忽略",
       "factual_concern": "事實問題",
       "position_concern": "位置問題",
@@ -16808,7 +16864,8 @@
       "no_issue": "AI 審閱：未標記問題",
       "partial": "AI 審閱了 {checked}／{total} 個項目；標記 {count} 項。其餘項目未檢查。",
       "running": "正在執行 AI 審閱",
-      "tooltip": "請 AI 審閱這些項目。不會檢查外部來源。"
+      "tooltip": "請 AI 審閱這些項目。不會檢查外部來源。",
+      "failed": "目前無法執行 AI 審查。請稍後再試，或自行對照來源資料檢查項目。"
     },
     "all_hidden_sr": "已隱藏所有步驟。",
     "all_revealed_sr": "已顯示所有步驟。",
@@ -18008,7 +18065,13 @@
     "unable_to_read_image": "無法讀取圖片",
     "words_short": "{n} 字",
     "links_hint": "貼上文件網址，每行一個",
-    "sources_hint": "貼上第一手資料，各份資料之間用 --- 分隔"
+    "sources_hint": "貼上第一手資料，各份資料之間用 --- 分隔",
+    "reliability_for_question_label": "這份來源對哪個問題或論點具有可靠性？",
+    "reliability_for_question_hint": "帶有偏見或個人觀點的來源在客觀事實上可能較不可靠，但仍可作為作者或其群體想法的可靠證據。",
+    "reliability_for_question_placeholder": "例如：可可靠呈現作者的觀點，但對精確數字較不可靠…",
+    "from_lesson_glossary": "來自課程詞彙表",
+    "excerpt_scope_cut_note": "AI 僅檢閱了此節錄共 {total} 字元中的前 {kept} 字元，請自行查閱省略的內容。",
+    "excerpt_scope_multi_cut_note": "有一段或多段較長節錄已縮短以進行 AI 檢閱，請自行查閱省略的內容。"
   },
   "pdf_audit": {
     "fidelity_delta": "保真度：{before}% → {after}%{detail}",
@@ -21586,7 +21649,17 @@
       "the_protected_report_could_not_be": "無法儲存受保護的報告。請保持此工作區開啟並再試一次。",
       "the_protected_workspace_could_not_approve": "受保護的工作區無法核准此次匯出。",
       "the_protected_workspace_could_not_load": "無法載入受保護的工作區。臨床紀錄維持關閉狀態。"
-    }
+    },
+    "toast_translated_html_downloaded": "已下載翻譯後的 HTML 草稿。",
+    "toast_could_not_download_translated_draft": "無法下載翻譯後的草稿。",
+    "toast_popup_blocked_downloaded_html": "快顯視窗已被封鎖 — 已改為下載可列印的 HTML 檔案。",
+    "toast_print_fallback_html_downloaded": "無法啟動列印 — 已改為下載可列印的 HTML 檔案。",
+    "safety_disclosure_heading": "在臨床紀錄中偵測到可能的安全或危機揭露訊息",
+    "safety_disclosure_body": "請立即檢視學校的安全與強制通報流程。即時危機支援：撥打或傳簡訊至 988（自殺與危機熱線），傳送 HOME 至 741741（Crisis Text Line），或在緊急情況下撥打 911。",
+    "aria_print_unreviewed_translated_draft": "列印未經審閱的翻譯草稿",
+    "print_translated": "列印",
+    "aria_download_unreviewed_translated_html": "下載未經審閱的翻譯 HTML",
+    "download_html": "HTML"
   },
   "sel_hub": {
     "loading": "正在載入 SEL 中心……",
@@ -23018,7 +23091,7 @@
   },
   "alignment": {
     "title": "單課審核",
-    "generate": "生成單課審核",
+    "generate": "產生單課審核",
     "warning": "請在設定中至少添加一個目標標準。",
     "audit_report": "審計報告",
     "cognitive_demand": "認知需求(DOK)",
@@ -23156,7 +23229,7 @@
     "glossary_image_style": "選擇詞彙表配圖的視覺風格。使用一致且適齡的風格，並在學生看到之前核對每張圖片是否正確。",
     "glossary_terms_table": "檢視和管理所有詞彙術語、定義、翻譯和圖片。",
     "glossary_image_size": "調整詞彙表中顯示的圖片大小。",
-    "glossary_filter_all": "在詞彙表中顯示所有術語。",
+    "glossary_filter_all": "選擇要顯示的詞彙：全部顯示、僅顯示跨學科的「學術詞彙」，或僅顯示本主題專用的「學科詞彙」。此選單僅教師可見。",
     "glossary_filter_tier2": "篩選詞彙表以僅顯示 Tier 2 詞彙 — 跨學科使用的高效用學術單詞(例如分析、對比、證據、顯著)。這些是明確教學的最高優先級,因為：它們經常出現在學術文本中、跨學科領域轉移,並且通常不通過日常對話學習。Tier 2 單詞區分學術準備好的學生和掙扎的讀者。在此聚焦詞彙教學以獲得最大影響。例子：假設、視角、相關、順序。這些單詞在內容領域解鎖理解。",
     "glossary_filter_tier3": "篩選詞彙表以僅顯示 Tier 3 詞彙 — 領域特定的技術術語(例如光合作用、民主、分母)。這些單詞：對理解特定內容至關重要、通常在教科書中定義,並且在學科領域之外使用有限。Tier 3 單詞應在內容教學期間在情境中教授。它們對單元重要,但比 Tier 2 單詞轉移性較差。在此篩選以檢視在學生能够訪問內容之前需要明確定義的技術術語。提供視覺支持和多次接觸以保留。",
     "glossary_search": "隨著輸入即時篩選詞彙表。只要輸入文字出現在術語、定義或任何翻譯中，該字詞便會保留於清單；比對不分大小寫與重音符號，並支援部分字詞比對。下方會即時更新結果數。清空欄位（或點選 X）即可再次顯示全部字詞。遊戲亦可設為僅使用篩選後的字詞。",
@@ -23168,7 +23241,7 @@
     "tool_quiz": "根據你的課文生成一組題目。可以用選擇題、填空題、簡答題、排序題、找出錯誤配對，以及思考題。選一種模式：出門條用於課末檢查，前測在講課之前，形成性檢查放在中間，間隔複習看看學生記住了多少。開放題由 AlloFlow 評分，任何分數你都可以改。它還會標出太弱的錯誤選項並提出改寫。在直播課堂上，你可以看每道題的熱區圖、每名學生的成績冊，並給全班發一段簡短講解。你可以匯出 CSV 成績冊、供 Canvas 或 Moodle 使用的 QTI 檔、PDF，或者網頁。",
     "tool_lesson_plan": "撰寫以 UDL 為基礎的完整教案，包含學習目標、課綱標準、引起動機、教學指引、引導練習與獨立練習、針對不同學生的差異化調整、快速檢核、總結、所需教材與時間分配。系統會採用「通用設定」中的年級與標準。可在「自訂補充」欄位加入課堂長度等需求。支援編輯、列印或分享連結。",
     "tool_fullpack": "一次製作整套課程資源。系統會先依據您的文本規劃一份資源清單（例如改編文本、詞彙表、測驗、教案、大綱、寫作輔助，若文本含順序事件則還會有時間軸），經您審閱清單後一次產生，之後每份資源都可個別編輯。接著可在 Document Builder 中開啟、匯出為互動網頁或可列印學習單，或分享作業 QR Code，比逐項製作省時許多。",
-    "tool_alignment": "依據「通用設定」中的目標課綱標準，對您製作的資源執行課程對齊稽核。針對每條標準評估文本、活動與評量的契合度、引述佐證資源、列出缺口，並給予「通過」或「需修訂」及後續步驟。未設定課綱標準時仍會進行較廣泛的課程審閱。建議先加入課綱標準以獲得最實用的報告。",
+    "tool_alignment": "針對你建立的資源，依「通用設定」中的目標標準執行「單課審核」。系統會為每項標準評估你的文本、活動與評量是否對齊，引用佐證資源、列出缺口，並給出「通過」或「待修訂」與後續步驟。即使未設定標準，系統仍會從較廣泛的角度檢視課程。先加入標準可獲得最有幫助的報告。",
     "tool_analysis": "讀取你的文本，並告訴你其中有什麼。你會得到主旨、帶釋義的關鍵詞、閱讀水準、文本的組織方式、可能帶有偏見的地方，以及值得查證的事實。大約需要半分鐘。請在製作其他內容之前使用，這樣你就知道自己在處理什麼。",
     "tool_glossary": "從您的文本建立圖文詞彙表。AlloFlow 會挑選學生可能不熟悉的字詞，為每個字詞附上符合程度的定義、圖片、發音音訊、原文例句與選用的字根分析。定義遵循您的「輸出語言」，翻譯欄位遵循「翻譯」設定。這些字詞還可直接用於學習卡、記憶配對、找字、填字、賓果等遊戲。建議最先製作詞彙表。",
     "tool_wordsounds": "開啟語音工作室，練習讀音和字母。可以按語音家族、按一個詞有幾拍、按 -at 或 -an 這樣的詞族來建詞表，也可以自己輸入。學生可以把詞拆成音、找押韻詞、描字母。每個詞都會配圖片和讀音。它是為初學閱讀、小組輔導和語言學習者做的，參考了奧頓-吉林厄姆法和閱讀科學的理念。",
@@ -23195,8 +23268,8 @@
     "header_settings_text_spacing": "調整字母之間的水平空間。",
     "header_settings_text_bionic": "開啟或關閉仿生閱讀（Bionic Reading），加粗每個字詞的開頭部分：三個字母以內的短字整體加粗，較長的字詞則加粗前半部。部分讀者覺得有助於維持閱讀位置，另一些則覺得分心。僅套用於支援的閱讀文章，而非所有畫面。此裝置會記住您的選擇。小秘訣：請在實際文章上試用，確有幫助再保留。",
     "header_settings_text_reset": "將字級、行距與字距重設為預設值。您的字型、仿生閱讀、閱讀佈景主題與色彩濾鏡則維持不變。",
-    "header_settings_voice": "開啟語音與音訊設定。選擇對 AlloFlow 說話的語音輸入引擎，以及朗讀輸出語音：依 AlloFlow 的執行環境而定，可選 Gemini 雲端語音、本機裝置 Kokoro 語音或裝置內建語音。調整語速與音量後，使用「測試語音」試聽。另有備援選項可在句子朗讀失敗時改用系統語音。這些設定套用於朗讀、旁白、學習卡音訊與 AI 助手。",
-    "header_settings_voice_select": "選擇朗讀文字的人聲。視 AlloFlow 執行環境而定，清單包含 Gemini 雲端語音（需要連網）、Kokoro 語音（僅需下載一次約 88 MB，之後即可離線朗讀）以及您裝置內建的語音。",
+    "header_settings_voice": "開啟語音與音訊設定。選擇與 AlloFlow 對話的語音輸入引擎，以及朗讀輸出的語音：Gemini 雲端語音、裝置端 Kokoro（英語）、裝置端 Piper（離線多語語音，另提供可選的更快速、低延遲英語語音）或裝置內建語音，視 AlloFlow 的執行環境而定。調整語速與音量後，可先試聽語音效果。備援選項會在句子朗讀失敗時改用系統語音。這些設定適用於朗讀、旁白、單字卡音訊與 AI 助手。",
+    "header_settings_voice_select": "選擇朗讀文字的語音。視 AlloFlow 的執行環境而定，清單包含 Gemini 雲端語音（需要網路連線）、裝置端 Kokoro 語音（英語；下載一次約 88 MB，之後即可離線朗讀）、裝置端 Piper 語音（各語言下載一次即可離線多語朗讀，另提供可自由啟用的更快速、低延遲英語選項），以及裝置內建語音。",
     "header_settings_voice_speed": "調整說話速度。",
     "header_settings_voice_volume": "調整音量。",
     "header_settings_anim": "切換動畫以減少運動敏感性。",
@@ -23401,7 +23474,7 @@
     "simplified_length": "設定改編文本相對於原文的篇幅。選項包含：與原文相同、精簡（50%）、縮短（75%）、擴充（125%）、延伸（150%）與加倍（200%）。較短版本保留核心重點並精簡細節；較長版本則增加解釋、實例與背景說明。篇幅會與所設年級程度協同作用。小秘訣：當學生在讀原文前需要更多背景鋪陳時，可選用擴充。",
     "simplified_language": "選擇 AlloFlow 撰寫資源所用的語言。「使用應用程式語言」會跟隨目前的介面語言；您也可以選擇已新增的某種語言，或選「應用程式與已新增語言」，在支援的資源中為每種語言各製作一份。可在下方清單新增語言。是否包含第二語言版本則於「翻譯」欄位設定。原始材料分析等教師報告一律維持應用程式語言。",
     "simplified_dok": "設定資源要求的思維深度（韋伯知識深度）。DOK 1（回憶）：事實與定義。DOK 2（技能/概念）：分類、比較、整理。DOK 3（策略性思維）：論證、評價、依據證據辯論。DOK 4（延伸思維）：跨來源統整。混合模式會搭建從回憶到策略性思維的漸進階梯。適用範圍超出測驗：圖形組織圖、筆記提示、分類活動和學習問題都在這裡調整思維要求。它塑造思考深度，不會給非測評資源硬加測驗題。",
-    "simplified_standards": "讓產生的資源對齊特定教育標準（AI 比對或手動輸入，最多 3 條）。大多數資源類型會把標準的技能重點織入產生內容；對齊報告隨後依據這些標準審核整節課。",
+    "simplified_standards": "將產生的學習資源對齊特定教育標準（可使用 AI 配對或手動輸入，最多 3 項）。大多數資源類型都會將這些標準的核心能力融入內容中，之後再由「單課審核」全面檢核整堂課的對齊情形。",
     "simplified_interests": "加入學生關心的話題，例如足球、恐龍或喜愛的遊戲。輸入一項後按 Enter 或新增按鈕，最多可加入 5 項，點選 × 可移除。AI 會將這些興趣融入舉例、類比與應用題中，同時維持課程核心知識不變。小秘訣：加入 1 至 3 個興趣通常比 5 個融入得更自然。",
     "simplified_emojis": "在資源的關鍵條目和標題上加入輔助表情符號：分級文本的小節標題、詞彙表術語、筆記提示、時間軸事件等（UDL 2.5，視覺支援）。好處：便於視覺瀏覽、提升參與度，為初學讀者和多語言學習者提供理解錨點。表情符號絕不會觸碰答案鍵、角色語音名稱或數學符號等關鍵欄位。",
     "simplified_citations": "預設開啟。在改編文本中完整原樣保留原始材料的引用與連結；AlloFlow 會檢查確認無任何遺漏或更動，若必須保留先前的引用安全版本也會提醒您。參考文獻清單由應用程式直接附加，不由 AI 改寫。若想移除所有超連結與引用（例如創意改寫），可將其關閉。小秘訣：知識與事實類文本建議維持開啟。",
@@ -23547,7 +23620,7 @@
     "role_student": "面向學習者的學生檢視。選取後會開啟代號畫面：挑選一個由兩個字組成的私密代號（切勿使用真實姓名），再點選「開始」或載入已儲存檔案。學生檢視會隱藏教師工具與設定，且無需存取碼。小秘訣：完成學習活動即可在學習同時賺取 XP。",
     "role_parent": "支援居家學習的家庭模式。選擇「家長」會開啟創作工作區並預先備好親子友善工具：原始材料輸入、冒險（故事模式）、詞彙表與精簡文本（分級閱讀）。可用來與孩子一同製作閱讀、詞彙與故事活動。若此裝置已設定教師存取碼，進入前需先輸入。小秘訣：善用家長模式積極參與孩子的學習並提供居家支援。",
     "role_independent": "成人學習者或自主學習模式。完整取用所有功能而不受限制。進度追蹤僅屬個人所有，不會對外分享。適合自學者、獨立進修與不需監督的居家學習。不同步至任何教師儀表板，XP 與成就均歸個人。若年級程度仍為預設值，系統會切換為大學程度，您仍可自行調整。適合專業進修、個人充實與自由探索，充分尊重使用者自主管理學習體驗與界線。",
-    "ui_language_select": "設定 AlloFlow 的介面語言，涵蓋按鈕、選單、標籤、訊息與說明文字。清單列出英語以及所有具備已發佈語言包的語言，皆以其母語名稱顯示；部分會標註尚未翻譯或需要母語審校。若清單中找不到所需語言，請選擇「自訂……」並在旁邊欄位輸入名稱。教材內容語言可在各工具內另外設定。此裝置會記住您的選擇。若缺乏對應譯詞，部分專業術語會維持英文。",
+    "ui_language_select": "設定 AlloFlow 介面（按鈕、選單、標籤、訊息、說明文字）與教師診斷報告（來源檢查、PDF 無障礙稽核與標準對齊稽核）的語言。當「通用設定」中的「輸出語言」設為「使用應用程式語言」時，新產生的學生資源與自動配套翻譯也會跟隨此選擇；若要讓學生內容維持其他語言，請在「通用設定」中指定特定「輸出語言」。清單顯示英語及所有已發布語言包的語言，且各語言皆以母語名稱標示；部分語言會標註為尚未翻譯或需要母語審校者。若清單中沒有所需語言，請選擇「自訂...」並在旁邊欄位輸入名稱。你的選擇會記住在此裝置上。若尚無對應翻譯，部分專業術語會保留英文。",
     "ui_lang_regenerate_btn": "經您確認後重建目前的介面語言。AlloFlow 會略過此裝置上儲存的複本，若已有官方發佈的語言包便重新下載；否則由 AI 補譯仍缺少的字串並顯示進度列。適合在版本更新新增了未翻譯文字，或本機複本看似過時時使用。不會影響您的課程內容或其他設定。僅在介面非英語時顯示。",
     "ui_lang_import_btn": "導入翻譯文件以更改介面語言。接受：帶鍵值對的標準 JSON 格式。用於：社區贡献的翻譯、學校提供的語言包、你做的自定義編辑,以及恢復備份的翻譯。導入後：所有 UI 文本更新到新語言、任何缺失的鍵回退到英語,以及在應用前驗證導入。通過導出並發送文件與同事分享你的翻譯。社區翻譯可能不完整 — 缺失的字符串以英語出現。教師可以為特定的學生人群或課程需求創建專門的語言包。",
     "ui_lang_export_btn": "將當前介面翻譯儲存為 JSON 文件。導出文件包含：當前語言中的所有 UI 字符串、用於編辑的鍵標識符,以及用於重新導入的完整結構。使用導出文件以：與使用相同語言的其他教師分享、離線編辑並重新導入改進版本、創建首選翻譯的備份,以及為社區翻譯努力做贡献。在任何文本編辑器中編辑導出的 JSON(記事本工作正常 — 小心引號和逗號)。編辑後,重新導入以應用更改。你的自定義翻譯跨會話保留。導出有助於保留翻譯工作。",
@@ -24434,7 +24507,7 @@
     "adventure_setting_execution_mode": "「兩階段評分」（建議）會在敘述結果前先執行專用的溫度 0 評分規準與證據評估器，讓學生能修改較弱的草稿；「單階段快速」則在單次呼叫中合併評分與敘述，適合較慢的網路連線。",
     "adventure_setting_rigor_mode": "自由作答的寫作嚴謹度設定。「課綱對齊工作坊」（預設）指派明確的文本證據任務並提供選填修訂；「精熟檢核」要求對較弱草稿至少修訂一次；「輕鬆 / 探索創意遊玩」允許開放式創意作答，不設評分規準門檻。",
     "adventure_setting_rubric_preset": "選擇用於評估學生作答的 1–4 級分析式寫作評分規準：自動（符合年級的 CCSS 寫作與證據標準）、CER、RACE、論點與反論、系統權衡備忘錄，或教師自訂評分規準。",
-    "alignment_report_panel": "課程檢核報告，從課綱對應與品質面向評估課程對齊度，提供就緒度分數、證據拆解與快速補強工具。",
+    "alignment_report_panel": "單課審核報告，依課綱標準與品質向度評估課程對齊度，提供準備度分數、證據分析與快速補強工具。",
     "analysis_complexity": "從來源文本擷取的預估閱讀年級、Flesch-Kincaid 可讀性分析（字詞數、句數、音節數）、核心概念與關鍵詞彙。",
     "analysis_panel": "專為教師設計的來源文本分析報告。可檢視文本可讀性、核心概念、關鍵詞彙、事實查核與文法備註，並編輯來源或啟動延伸資源。學生只會看到附帶閱讀輔助的文本內容。",
     "analysis_verification": "事實查核摘要，將來源文本中的陳述與已查證參考資料比對。您可檢視標記出的出入之處、挑選要處理的項目，並在套用變更前先預覽。",
@@ -24767,23 +24840,23 @@
     "resource_actions": "動作"
   },
   "mastery": {
-    "start_check": "精熟度檢查",
+    "start_check": "草稿標準檢查",
     "start_tooltip": "開始引導式寫作草稿",
     "draft_label": "草稿 #{count}",
     "submit_feedback": "提交以獲取回饋",
     "analyzing": "分析草稿中……",
     "criteria_check": "對照評分標準檢查",
     "revision_required": "需要修訂",
-    "revision_desc": "檢視下方回饋並改進你的草稿以達到精熟。",
+    "revision_desc": "檢視下方的回饋建議，並強化你的支持性草稿以符合評分規準。",
     "current_progress": "當前進度",
     "locked_draft": "草稿 {count}(已鎖定)",
     "new_draft": "草稿 {count}(新)",
     "rewrite_placeholder": "在此重寫你的草稿,融入回饋……",
     "submit_revision": "提交修訂",
-    "mastery_achieved": "精熟！",
+    "mastery_achieved": "已達成草稿標準",
     "excellent_work": "出色的工作！",
-    "mastery_desc": "你已展現對評分標準的精熟。你的最终得分反映你的努力和修訂。",
-    "final_score": "最终得分",
+    "mastery_desc": "你的鷹架支持草稿已符合這項任務的評分規準。在支持性草稿上的進展展現了運用句型架構的良好表現，但本身並不等同於獨立精熟。",
+    "final_score": "草稿分數",
     "drafts": "草稿數",
     "xp_earned": "獲得經驗",
     "teacher_feedback": "教師回饋",
@@ -25711,7 +25784,7 @@
     "activities_week": "活動",
     "words_this_week": "本周單詞",
     "words_correct": "正確單詞",
-    "phonemes_touched": "觸及音素",
+    "phonemes_touched": "已練習音素",
     "sessions": "會話",
     "label_challenges": "標簽挑戰",
     "recent_activity": "近期活動",
@@ -27744,7 +27817,7 @@
     "faq_title": "預測性常見問題",
     "faq_text": "在學生感到困惑之前先行化解疑問。系統會依據文本複雜度自動產生預測性常見問題（FAQ），主動釐清常見迷思概念。\n### 面板選項\n• **題數選擇**：選擇產生 3、5、8 或 10 組問答。\n• **自訂指示**：依特定聚焦方向引導產生（例如：「聚焦詞彙」或「針對常見錯誤」）。\n### 核心功能\n• **自動產生**：依據文本分析即時建立問答組。\n• **音訊支援**：問題與答案皆支援文字轉語音（TTS）；點擊任一問題或答案即可聆聽朗讀。\n• **雙語支援**：若已選擇目標語言，可同步檢視翻譯。\n### 實用小秘訣\n善用音訊功能打造聽力學習站，讓學生自行核對理解程度——非常適合分組輪站活動！\n### UDL 連結\n• **呈現方式**：透過明確指出並解析常見迷思，凸顯規律與關鍵特徵（Guideline 3）。",
     "scaffolds_title": "寫作支架",
-    "scaffolds_text": "結合 AI 評分與可自訂句型架構的全方位寫作支援系統，非常適合差異化寫作教學。\n### 鷹架類型\n• **句型開頭**：清單式引導句，幫助學生順利起筆表達想法。\n• **段落框架**：克漏字式填空段落，協助建立有條理的論述。\n• **討論提示**：適用於合作討論的對話起手式。\n• **自訂指示**：依據特定修辭功能量身打造句型框架（例如：'表達認同／反對'、'因果關係'）。\n### 評分規準與評量系統\n• **自動產生評分規準**：AI 依據您的教學內容建立分項評分規準。\n• **自我評量檢核表**：提供給學生的成功標準檢核表，培養自我監控能力。\n• **精熟度評量**：透過結構化評分規準衡量學生理解程度。\n• **符合版面表格**：縮小評分規準字體讓整張表格完整顯示，或切回正常尺寸。\n### AI 自動評分\n• **即時回饋**：送出學生草稿即可立刻獲得 AI 評估。\n• **依指標計分**：針對評分規準各項指標逐一評分。\n• **亮點與成長點**：給予具體肯定（「亮點」）與改進建議（「成長點」）。\n• **TTS 語音回饋**：AlloBot 可朗讀評分結果，提升無障礙體驗。\n• **XP 獎勵**：當草稿達到精熟等級時，學生可獲得 100 Mastery XP（每份資源限一次）。\n### 輸入選項\n• **語音聽寫**：學生可點選懸浮動作按鈕（FAB）麥克風進行語音輸入。\n• **編輯模式**：教師可自訂句型開頭與提示語。\n• **重設並重試**：清除學生作答以便重新練習。\n### 實用小秘訣\n使用「取得草稿回饋」按鈕啟動 AI 回饋循環——學生可依據建議修訂後再次送出！\n### UDL 連結\n• **行動與表達**：針對建構與寫作表達進行最佳化（Guideline 5），為練習與實作提供漸進式支援。",
+    "scaffolds_text": "整合 AI 評分規準檢查與可自訂句型結構的全方位寫作支援系統，特別適合差異化寫作教學。\n### 鷹架類型\n• **句首提示**：清單式開頭引導，協助學生展開想法。\n• **段落架構**：克漏字填空式段落，協助建構有條理的論述。\n• **討論引導**：促進合作討論的對話開場提示。\n• **自訂指示**：依特定修辭功能客製架構（例如「同意／不同意」、「因果關係」）。\n### 評分規準與評量系統\n• **自動產生評分規準**：AI 依你的課程內容建立具明確指標的評分規準。\n• **自我檢核表**：面向學生的成功指標，支援自我監控。\n• **精熟評量**：透過結構化評分規準評估學生理解程度。\n• **調整表格以符合版面**：縮小評分規準文字以完整顯示整張表格，或切回「正常」檢視。\n### AI 評分規準檢查\n• **快速初覽**：查看學生草稿與評分規準的對照情形。AI 可能會出錯，因此在決定正式分數前請務必親自審閱作品。\n• **逐項指標**：針對每項評分規準提出建議分數與理由。\n• **亮點與改進方向**：提供具體的肯定（「亮點」）與改進建議（「改進方向」）。\n• **語音朗讀回饋（TTS）**：Allobot 會朗讀檢查結果，提升無障礙體驗。\n• **XP 獎勵**：當草稿評定達精熟標準時，學生可獲得 100 精熟 XP（每份資源限領一次）。\n### 輸入方式\n• **語音聽寫**：學生可使用浮動麥克風按鈕（FAB）口述作答。\n• **編輯模式**：教師可自訂句首提示與引導題。\n• **重設並重試**：清除學生作答以便重新練習。\n### 實用提示\n使用「取得我的草稿回饋」按鈕啟動 AI 回饋循環——學生可依建議修訂後再次提交！\n### UDL 連結\n• **行動與表達**：專為建構與寫作表達最佳化（指引 5），為練習與展現學習成果提供循序漸進的支持層級。",
     "quiz_title": "遊戲化測驗",
     "quiz_text": "使用同一份資源即可建立評量、投影進行課堂討論，或切換為遊戲模式進行互動練習。\n### 遊戲模式\n• **即時測驗**：即時同步課堂作答，支援分數追蹤並提供代碼讓學生加入。\n• **團隊對決**：分色小組競賽模式，支援協作計分。\n• **Boss 戰**：全班齊心對抗 AI Boss——答對就能造成傷害，合力擊敗 Boss！\n• **解謎挑戰**：解答包含配對、排序與密碼解碼在內的問題型謎題，附帶提示與最終挑戰。\n• **密室逃脫**：探索相互關聯的物件、蒐集證據與工具，結合線索開啟出口。可單人遊玩或組隊合作。\n• **桌遊模式**：探索課程場景並完成各項活動，可單人或共同參與。\n• **複習競賽**：從分類題板挑選題目作答，為隊伍贏得積分。\n• **概念遠征**：包含遭遇戰與最終 Boss 的角色扮演冒險，可單人或與全班一同挑戰。\n### 題型選擇\n• **選擇題**：標準選擇題（MCQ），可自訂題數。\n• **反思問答題**：開放式作答，深化思考層次。\n• **填空題**：填入缺少的核心術語以完成句子。\n• **配對題**：在解謎挑戰中連結相關概念。\n• **密碼謎題**：在解謎挑戰中解開加密訊息。\n### 遊戲化功能\n• **排行榜**：即時課堂中的即時排名顯示。\n• **隊伍顏色**：小組競賽時自動指派隊伍色彩識別。\n• **提示系統**：在解謎挑戰中消耗提示代幣取得線索（數量有限！）。\n• **完成度追蹤**：跨堂課追蹤解謎挑戰完成紀錄與測驗成績。\n### AI 自動評分\n• **書面作答評分**：AI 會依據您的評分規準或預期答案，評閱簡短書面作答與「說明你的推理」題型。\n• **即時分數**：自動評分並針對每份作答提供個人化回饋。\n### 即時差異化派送\n• **分組覆寫**：課堂進行中即可為特定學生小組指派不同資源或不同語言版本。\n• **精準推播**：向 Tier 3 學生派送鷹架式測驗，其餘學生則使用標準教材。\n• **即時切換**：無需結束課堂——直接從教師儀表板即時調整差異化內容。\n### 教師功能\n• **簡報模式**：投影大字版題板進行全班討論。點選選項可檢查對錯或顯示解答說明；簡報模式中的作答不會送出為學習者評量成績。\n• **課堂代碼**：產生加入代碼，讓學生從任意裝置連線參與。\n• **顯示／隱藏解答**：檢討試卷時輕鬆切換標準答案的顯示狀態。\n• **DOK 層次**：使題目對齊知識深度（DOK）標準。\n### 實用小秘訣\n想進行題目練習可選「解謎挑戰」，想展開串聯課堂線索的探索解謎則選「密室逃脫」。\n### UDL 連結\n• **參與度**：透過循序漸進的難度設計與遊戲化回饋循環，最佳化挑戰程度（Guideline 8.2）。",
     "brainstorm_title": "活動設計器",
@@ -27770,7 +27843,7 @@
     "dashboard_title": "學生檢視與儀表板",
     "dashboard_text": "### 學生檢視\n直接看見學生的畫面。僅教師專用的設定、評分工具與課堂控制項皆會隱藏。點選同一按鈕即可切回。\n### 教師儀表板\n審閱學生作品：匯入學生儲存的作業檔案、檢視全班總覽及每位學生的活動與測驗結果、追蹤進度監測摘要與安全警示，並將資料匯出為試算表（CSV）。\n### 實用小秘訣\n下課前請提醒學生儲存作業檔案，接著一次將全部檔案批次匯入即可。",
     "actions_title": "操作欄",
-    "actions_text": "使用頂部標題列切換語言、啟動即時課堂活動、開啟主要工作中心，以及匯出完成的課程。\n### 發送與分享\n• **文件建置工具與匯出**：組合所選資源、檢查無障礙設計與翻譯，並在下載或列印前預覽。\n• **即時課程與作業連結**：為測驗、投票或密室逃脫啟動即時加入代碼，或分享獨立作業連結。\n• **翻譯**：為家長與多語學習者翻譯產生的教材，再檢視語意與語氣。\n### 探索完整平台\n• **教師中心**：批次 PDF 無障礙化、IEP/MTSS 與評分規準助手、親師溝通及教學領導工具。\n• **學習工具與 STEAM 實驗室**：超過百款數學、科學、讀寫、SEL 與閱讀圖書館互動工具，隨時投入實作練習。",
+    "actions_text": "使用頂部工具列切換語言、啟動即時互動活動、開啟主要工作中心，並匯出完成的課程。\n### 發布與分享\n• **文件建置與匯出**：整合所選資源、檢查無障礙設計與翻譯內容，並在下載或列印前先行預覽。\n• **即時課堂與回家作業連結**：建立即時課堂加入代碼以進行測驗、投票或密室逃脫，或分享自主作業連結。\n• **翻譯**：為家長與多語學習者翻譯產生的教材，並檢視語意與語氣。\n### 探索完整平台\n• **教師工具**：批次 PDF 無障礙處理、IEP/MTSS 與評分規準助手、親師溝通與行政領導工具。\n• **學習工具與 STEAM Lab**：超過百款互動式數學、自然科學、讀寫、SEL 與閱讀圖書館工具，隨時可供動手練習。",
     "history_title": "會話歷史",
     "history_text": "歷史記錄保存你目前工作區中的資源。開啟已儲存的項目即可檢視，或回到較早的結果。\n### 保留備份\n• 儲存專案備份，以便在其他裝置上繼續，或稍後復原你的工作。引導模式也會顯示進度是否已儲存在本裝置上。\n• 一個工作區可能包含多節課的材料。匯出或分享之前，請檢查已選取的資源。\n### 引導課程包\n從引導模式開啟文件產生器，即可處理該節課選取的資源。通用產生器可能使用範圍更廣的工作區，因此交付前請檢查其內容。",
     "spotlight_title": "聚光燈",
@@ -27810,7 +27883,8 @@
     "student_step_reading_tools": "開啟**閱讀工具**按鈕，即可使用閱讀尺、單行聚焦、無干擾專注模式、學習計時器及語音聽寫。",
     "student_step_save_work": "完成後請儲存您的作品檔案，方便日後重新開啟或繳交給老師。",
     "student_step_study_helper": "每當卡關時，隨時向學習小幫手索取提示與引導問題，不會直接洩漏答案。",
-    "view_in_guided_tour": "在引導導覽中檢視"
+    "view_in_guided_tour": "在引導導覽中檢視",
+    "load_error": "無法載入說明內容。請再試一次。"
   },
   "modals": {
     "student_welcome": "學生工作區",
@@ -27957,11 +28031,11 @@
     "grading": {
       "glow_label": "閃光：",
       "grow_label": "成長：",
-      "grade_another": "給另一個回答評分",
-      "total_score": "總分",
-      "grade_work_btn": "評分作業",
-      "grade_work_loading": "評分中……",
-      "work_placeholder": "在此黏貼學生作業以根據上面的評分標準評分……",
+      "grade_another": "檢查另一份作答",
+      "total_score": "建議分數",
+      "grade_work_btn": "依評分規準檢查",
+      "grade_work_loading": "檢查中...",
+      "work_placeholder": "在此貼上學生作品，以依上方評分規準檢查...",
       "student_work_input": "在此黏貼學生作業……"
     },
     "detail": {
@@ -32119,7 +32193,16 @@
     "worksheet_building": "正在準備學習單…",
     "worksheet_downloaded": "已下載 {file}。在任何瀏覽器中開啟即可列印。",
     "worksheet_failed": "無法準備活動學習單，請再試一次。",
-    "check_results": "字詞語音檢查結果"
+    "check_results": "字詞語音檢查結果",
+    "print_popup_downloaded": "快顯視窗已被封鎖 — 已改為下載可列印的 HTML 檔案。",
+    "di_script_print_downloaded": "此處無法列印 — 已改為下載可列印的 HTML 檔案。",
+    "probe_csv_failed": "無法在此瀏覽器中下載測驗 CSV 檔案。",
+    "syllable_compound_topup_note": "用於音節拼讀的內建複合詞（在設定中開啟「僅使用我的詞彙」即可略過）",
+    "expand_header_controls": "顯示頁首控制項、進度與教師工具",
+    "collapse_header_controls": "收合頁首控制項以節省螢幕空間",
+    "header_controls_show": "控制項與工具",
+    "header_controls_hide": "隱藏控制項",
+    "adaptive_summary_pill": "自動輔助 · 最近 {count} 次"
   },
   "escape_room": {
     "save_config": "儲存配置",
@@ -37349,7 +37432,7 @@
     "previous_read_this_page_hint": "移至並朗讀頁面的上一項",
     "previous_read_this_page_start": "你已經位於第一項朗讀內容。",
     "read_this_page_no_content": "此畫面上沒有可朗讀的內容。",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " / ",
     "read_this_page_opened": "已開啟頁面朗讀器。請選擇要從哪裡開始。",
     "repeat_last_response": "重複上一則回覆",
     "repeat_last_response_done": "已重複上一則回覆。",
@@ -38124,7 +38207,8 @@
       "value1_tab_stop": "{value1}定位停駐點",
       "word_count_goal_progress": "字數目標進度",
       "zoom_in": "放大",
-      "zoom_out": "縮小"
+      "zoom_out": "縮小",
+      "dismiss_brand_tip": "關閉學校品牌提示"
     },
     "2026_or_n_d": "2026 或 無日期",
     "23_or_chap_2": "23 或 第 2 章",
@@ -39341,7 +39425,25 @@
     "glossary_display_quick": "詞彙表顯示模式",
     "preview_interaction_mode": "預覽互動模式",
     "test_interactive_mode_title": "測試測驗與音訊等互動元件",
-    "timeline_display_quick": "時間軸顯示模式"
+    "timeline_display_quick": "時間軸顯示模式",
+    "vp_adjust_dialog": "調整圖片標籤",
+    "vp_adjust_instructions": "拖曳標籤或其錨點。使用方向鍵可移動目前選取的項目；按住 Shift 鍵可加大移動幅度。按「套用」會更新此文件並將位置儲存至資源。",
+    "vp_adjust_status_anchor": "「{label}」的錨點：橫向 {x}%、縱向 {y}%",
+    "vp_adjust_status_label": "標籤「{label}」：橫向 {x}%、縱向 {y}%",
+    "vp_adjust_anchor_aria": "「{label}」的錨點。請使用方向鍵移動。",
+    "vp_adjust_unnamed": "標籤",
+    "vp_adjust_label_aria": "標籤「{label}」。請使用方向鍵移動。",
+    "vp_adjust_load_failed": "圖片載入失敗，請關閉後再試一次。",
+    "vp_adjust_apply": "套用",
+    "vp_adjust_add_anchor": "新增錨點",
+    "vp_adjust_reset": "重設",
+    "vp_adjust_cancel": "取消",
+    "vp_adjust_anchor_added": "已為「{label}」新增錨點。請將它拖曳到所指的部位上。",
+    "vp_adjust_reset_done": "標籤已恢復到開啟時的位置。",
+    "vp_adjust_saved": "標籤位置已儲存至此資源。",
+    "vp_adjust_document_only": "標籤僅在此文件中移動，尚未儲存至資源。",
+    "vp_adjust_button": "調整標籤",
+    "vp_adjust_button_title": "移動這張圖片上的標籤與錨點"
   },
   "math_fluency": {
     "sr_aloud_title": "大聲讀出方格",
@@ -42490,7 +42592,9 @@
     "solo_your_order": "你的排序",
     "undo_boundary": "在下一位學生回合結算或切換房間前，皆可使用復原。",
     "unnamed_learner": "學習者",
-    "waiting_submissions": "{done}/{total} 人已就緒"
+    "waiting_submissions": "{done}/{total} 人已就緒",
+    "encounter_questions_remaining": "這位對手還守著 {count} 題，因此這次攻擊只命中了一部分。",
+    "shared_turn_note": "全班共享每一回合：攻擊、治療與護盾會依據答對比例決定。"
   },
   "share_collect": {
     "about_survey_label": "關於此問卷（選填，將顯示給填答者）",
@@ -47476,7 +47580,8 @@
     "replace_starter": "在 Code.gs 中按 Ctrl+A（Mac 上按 Cmd+A）選取所有起始程式碼。貼上已複製的指令碼並儲存。將專案重新命名為「AlloFlow Class Mailbox」。",
     "admin_from_properties": "在「專案設定 → 指令碼屬性」中，將 admin 的值複製到下方的「管理員權杖」欄位。請妥善保密。公開網路要求無法建立權杖。",
     "admin_autofill": "管理員權杖（複製指令碼時自動填入，也可貼上現有權杖）",
-    "update_setup_notice": "請更新至 v{version}，以簡化管理員設定並修正安全性及隱私權問題。現有權杖、Drive 檔案與課堂資料都會保留。請沿用原來的部署 URL。"
+    "update_setup_notice": "請更新至 v{version}，以簡化管理員設定並修正安全性及隱私權問題。現有權杖、Drive 檔案與課堂資料都會保留。請沿用原來的部署 URL。",
+    "live_retry": "無法載入即時收件匣。正在自動重試。"
   },
   "standards_finder": {
     "ambiguous_framework": "有多項精確相符。請選擇目標架構。",
@@ -50144,7 +50249,14 @@
     "transfer_practice_help": "為其中一個概念設計你自己的新例子，說明哪些部分相同、哪些部分不同。這是一項不計分的遷移練習，不會改變遊戲分數。",
     "transfer_practice_review": "我已說明其中的關聯，並與課程證據核對過。",
     "transfer_practice_reviewed": "已記錄自評。老師可以與你討論你的推理過程；系統未給予對錯評分。",
-    "transfer_practice_title": "在新情境中運用概念"
+    "transfer_practice_title": "在新情境中運用概念",
+    "err_invalid_puzzle_activity": "無效的拼圖活動",
+    "err_invalid_allocate_activity": "無效的分配活動",
+    "err_invalid_challenge_activity": "無效的挑戰活動",
+    "err_missing_location_or_icon": "缺少位置或圖示",
+    "err_provide_three_projects_choose_two": "請提供三個專題，讓玩家至少選擇兩個。",
+    "err_return_launch_device_restart": "重新啟動前，請先回到啟動此學習板的裝置。",
+    "err_answer_key_on_launch_device": "此即時學習板的解答儲存在啟動它的裝置上。請回到該裝置，或重新啟動學習板。"
   },
   "word_practice": {
     "title": "展示與匯出",
@@ -50677,7 +50789,10 @@
       "workspace": "學生問題解決工作區",
       "writing_space": "書寫空間",
       "download_html": "📄 下載 HTML 副本",
-      "html_downloaded": "已下載應用挑戰 HTML 學習歷程檔。"
+      "html_downloaded": "已下載應用挑戰 HTML 學習歷程檔。",
+      "html_failed": "無法下載應用挑戰的 HTML 學習歷程檔。",
+      "popup_fallback": "快顯視窗已被封鎖 — 已改為下載可列印的 HTML。",
+      "print_failed": "無法開啟列印預覽。"
     },
     "family": {
       "decide": {
@@ -50744,7 +50859,9 @@
       "question": "思考一下",
       "request": "取得優勢優先的 AI 回饋",
       "return": "返回回饋",
-      "strength": "一項亮點"
+      "strength": "一項亮點",
+      "originality_title": "原創性檢查：",
+      "originality_note": "有大片段落與課程文本逐字相同且未加引號。請將簡短引文加上引號，並用自己的話說明關聯。"
     },
     "feedback_status": {
       "developing": "發展中",
@@ -52447,7 +52564,18 @@
     "target_worked": "已練習或已個人化",
     "visual_remove_confirm": "是，移除",
     "visual_remove_confirm_prompt": "要移除這張圖像嗎？",
-    "pictures_progress": "配圖進度"
+    "pictures_progress": "配圖進度",
+    "stop_reading": "停止",
+    "export_popup_fallback": "快顯視窗已被封鎖 — 已改為下載可列印的 HTML。",
+    "export_print_failed": "無法開啟列印預覽。",
+    "feedback_verbatim_notice": "你的草稿逐字照抄了課程內容，而不是轉成幫助記憶的提示。試著用縮寫、類比或自己的話來記憶。",
+    "export_apply_heading": "實際應用",
+    "export_apply_lines": "應用作答",
+    "export_coach_hint_label": "引導提示：",
+    "export_check_apply_heading": "檢核與應用",
+    "export_recall_prompt_label": "回憶檢核：",
+    "export_apply_prompt_label": "應用題：",
+    "export_apply_guidance_label": "作答指引："
   },
   "studio_response": {
     "conflict": "未儲存的變更需要審閱",
@@ -55433,7 +55561,8 @@
       "updated_preset": "已更新預設「",
       "value_matches_numeric_key_but_expected": "數值符合標準答案，但預期單位",
       "value_matches_numeric_key_but_the": "數值符合標準答案，但必填單位（",
-      "view": "檢視"
+      "view": "檢視",
+      "notes_ai_grading": "將學生輸入的學習筆記納入 AI 評分（關閉時由您親自檢閱筆記）"
     }
   },
   "canvas_recovery": {

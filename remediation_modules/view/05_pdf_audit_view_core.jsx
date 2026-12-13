@@ -96,7 +96,142 @@ function PdfAuditView(props) {
   const _batchActionBusyRef = useRef(false);
   const [batchQueueFilter, setBatchQueueFilter] = useState('all');
   const [batchStopSignal, setBatchStopSignal] = useState(null);
+  const [srRepeatTableHeaders, setSrRepeatTableHeaders] = useState(false);
+  const [learnerTask, setLearnerTask] = useState('read');
+  const [taggedDeliveryRevision, setTaggedDeliveryRevision] = useState(0);
+  // Part 5 (2026-12-13): opt-in fact flags + whole-document "Reviewed by a person" sign-off.
+  // Kept strictly separate from accessibility verification & fidelity findings.
+  const [humanReviewChecked, setHumanReviewChecked] = useState(false);
+  const [humanReviewerName, setHumanReviewerName] = useState('');
+  const [editedSinceReview, setEditedSinceReview] = useState(false);
+  const [factCheckRunning, setFactCheckRunning] = useState(false);
+  const [factCheckStep, setFactCheckStep] = useState('');
+  const [factCheckResult, setFactCheckResult] = useState(null);
+  const [factFlagDecisions, setFactFlagDecisions] = useState({});
+  const [factReferenceText, setFactReferenceText] = useState('');
+  const [showFactRefBox, setShowFactRefBox] = useState(false);
+  const [showAiRecallFlags, setShowAiRecallFlags] = useState(false);
+  const factCheckAbortRef = useRef(null);
+  const _reviewedHtmlSnapshotRef = useRef(null);
+  const _getFactReview = () => (typeof window !== 'undefined' && ((window.AlloModules && window.AlloModules.FactReview) || window.AlloFactReview))
+    || (_docPipeline && _docPipeline.factReview)
+    || (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.createDocPipeline && window.AlloModules.createDocPipeline.factReview)
+    || null;
+  const _pdfSubjectForResult = (res, fallbackSubject) => {
+    const base = fallbackSubject || 'Prepared with AlloFlow accessibility tools; not a certification of conformance';
+    if (!res || !res.humanReviewSignOff || !res.humanReviewSignOff.reviewedAt || res.editedSinceReview) return base;
+    const FR = _getFactReview();
+    if (FR && typeof FR.reviewedPdfSubject === 'function') return FR.reviewedPdfSubject(res.humanReviewSignOff);
+    const who = res.humanReviewSignOff.reviewerName ? (' (' + String(res.humanReviewSignOff.reviewerName).slice(0, 80) + ')') : '';
+    const when = String(res.humanReviewSignOff.reviewedOn || res.humanReviewSignOff.reviewedAt || '').slice(0, 32);
+    return 'Reviewed by a person' + who + (when ? (' on ' + when) : '') + ' (AlloFlow — not a certification of conformance)';
+  };
+  const _countOpenReviewItemsForSignOff = (res) => {
+    let open = 0;
+    try {
+      const reviewed = (res && res.reviewedFindings && typeof res.reviewedFindings === 'object') ? res.reviewedFindings : {};
+      const totalReview = Math.max(0, Number(res && res.verificationReviewCount) || 0);
+      const doneReview = Object.keys(reviewed).filter((k) => !!reviewed[k]).length;
+      open += Math.max(0, totalReview - doneReview);
+    } catch (_) {}
+    try {
+      const flags = (factCheckResult && Array.isArray(factCheckResult.flags)) ? factCheckResult.flags : [];
+      for (let fi = 0; fi < flags.length; fi++) {
+        const fl = flags[fi];
+        if (!fl || fl.basis === 'ai-recall') continue;
+        const st = factFlagDecisions[fl.fingerprint || fl.id];
+        if (st !== 'applied' && st !== 'kept') open += 1;
+      }
+    } catch (_) {}
+    return open;
+  };
+  const _highlightQuoteInPreview = (quote) => {
+    const needle = String(quote || '').replace(/\s+/g, ' ').trim();
+    if (!needle) return false;
+    try {
+      const d = pdfPreviewRef.current && pdfPreviewRef.current.contentDocument;
+      const root = d && (d.querySelector('main') || d.body);
+      if (!root) return false;
+      const walker = d.createTreeWalker(root, typeof NodeFilter !== 'undefined' ? NodeFilter.SHOW_TEXT : 4);
+      let node = null;
+      let matchEl = null;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest('script,style,template,noscript,math,svg,[hidden],[aria-hidden="true"],[data-allo-review-chrome]')) continue;
+        const norm = String(node.nodeValue || '').replace(/\s+/g, ' ');
+        if (norm.indexOf(needle) !== -1) { matchEl = parent; break; }
+      }
+      if (!matchEl) {
+        const blocks = root.querySelectorAll('p,li,td,th,caption,figcaption,blockquote,dd,dt,h1,h2,h3,h4,h5,h6');
+        for (let bi = 0; bi < blocks.length; bi++) {
+          const blk = blocks[bi];
+          if (blk.closest('[hidden],[aria-hidden="true"],[data-allo-review-chrome]')) continue;
+          if (String(blk.textContent || '').replace(/\s+/g, ' ').indexOf(needle) !== -1) { matchEl = blk; break; }
+        }
+      }
+      if (matchEl) {
+        const reduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        matchEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+        const prevOutline = matchEl.style.outline;
+        const prevBg = matchEl.style.backgroundColor;
+        matchEl.style.outline = '3px solid #d97706';
+        matchEl.style.backgroundColor = 'rgba(254, 243, 199, 0.75)';
+        setTimeout(() => { try { matchEl.style.outline = prevOutline; matchEl.style.backgroundColor = prevBg; } catch (_) {} }, 2800);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  };
+  useEffect(() => {
+    try { if (factCheckAbortRef.current) factCheckAbortRef.current.abort(); } catch (_) {}
+    factCheckAbortRef.current = null;
+    _reviewedHtmlSnapshotRef.current = null;
+    setFactCheckRunning(false);
+    setFactCheckStep('');
+    setFactCheckResult(null);
+    setFactFlagDecisions({});
+    setFactReferenceText('');
+    setShowFactRefBox(false);
+    setShowAiRecallFlags(false);
+    setHumanReviewChecked(false);
+    setEditedSinceReview(false);
+  }, [pdfDocumentEpoch]);
+  // Invalidate any recorded human review sign-off if accessibleHtml changes via any edit path.
+  useEffect(() => {
+    const html = pdfFixResult && typeof pdfFixResult.accessibleHtml === 'string' ? pdfFixResult.accessibleHtml : '';
+    const signOff = pdfFixResult && pdfFixResult.humanReviewSignOff;
+    if (!html || !signOff || !signOff.reviewedAt) return;
+    if (_reviewedHtmlSnapshotRef.current && _reviewedHtmlSnapshotRef.current === html) return;
+    const FR = _getFactReview();
+    if (signOff.contentHash && FR && typeof FR.extractReviewedDigestInput === 'function' && typeof FR.sha256Hex === 'function' && typeof DOMParser !== 'undefined') {
+      try {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const currentHash = FR.sha256Hex(FR.extractReviewedDigestInput(doc));
+        if (currentHash === String(signOff.contentHash).replace(/^sha256-/i, '').toLowerCase()) {
+          _reviewedHtmlSnapshotRef.current = html;
+          return;
+        }
+      } catch (_) {}
+    }
+    _reviewedHtmlSnapshotRef.current = null;
+    setHumanReviewChecked(false);
+    setEditedSinceReview(true);
+    const token = _captureAsyncHtmlToken();
+    _commitAsyncHtmlIfCurrent(token, (prev) => {
+      if (!prev || prev.accessibleHtml !== html || !prev.humanReviewSignOff) return prev;
+      return _viewWithHumanReviewSignOff(prev, { humanReviewSignOff: null, editedSinceReview: true }, _docPipeline);
+    });
+  }, [pdfFixResult && pdfFixResult.accessibleHtml, pdfFixResult && pdfFixResult.humanReviewSignOff]);
+  const brailleOmissionSummary = useMemo(() => {
+    const html = pdfFixResult && typeof pdfFixResult.accessibleHtml === 'string' ? pdfFixResult.accessibleHtml : '';
+    if (!html || (!/[^\x00-\x7F]|&#/.test(html) && !/&(?!(?:amp|lt|gt|quot|apos|nbsp);)[a-zA-Z][a-zA-Z0-9]+;/.test(html))) return null;
+    try {
+      const summary = _inspectBrailleExport(html);
+      return summary && summary.hasOmissions ? summary : null;
+    } catch (_) { return null; }
+  }, [pdfFixResult && pdfFixResult.accessibleHtml]);
   useEffect(() => { setBatchQueueFilter('all'); }, [pdfDocumentEpoch, pdfBatchMode, pdfBatchQueue.length === 0]);
+  useEffect(() => { setSrRepeatTableHeaders(false); }, [pdfDocumentEpoch]);
   useEffect(() => { if (!pdfBatchProcessing) setBatchStopSignal(null); }, [pdfBatchProcessing]);
   // A person's stylesheet confirmations ride the saved result (2026-10-16). Re-register them so a
   // reopened project's next Equal Access run honours them; each still applies only to the exact
@@ -527,11 +662,15 @@ function PdfAuditView(props) {
     if (!_remediationOperationIsCurrent(operationTicket) || typeof nextHtml !== 'string') return false;
     const token = _captureAsyncHtmlToken();
     if (!token || token.documentEpoch !== operationTicket.documentEpoch) return false;
-    return _commitAsyncHtmlIfCurrent(token, (prev) => {
+    let _clearedPriorReview = false;
+    const committed = _commitAsyncHtmlIfCurrent(token, (prev) => {
       if (!prev || prev.accessibleHtml !== token.html) return prev;
+      const _hadReview = !!(prev.humanReviewSignOff && prev.humanReviewSignOff.reviewedAt);
+      if (_hadReview && nextHtml !== token.html) _clearedPriorReview = true;
       const pending = {
         ...prev,
         ...(metadata || {}),
+        ...(nextHtml !== token.html && _hadReview ? { humanReviewSignOff: null, editedSinceReview: true } : {}),
         accessibleHtml: nextHtml,
         htmlChars: nextHtml.length,
         verificationHtmlBinding: null,
@@ -573,6 +712,19 @@ function PdfAuditView(props) {
       };
       return _viewEnforceVerificationHtmlBinding(pending, null, _docPipeline);
     });
+    if (committed && nextHtml !== token.html) {
+      setLastTaggedValidation(null);
+      setVeraPdfResult(null);
+      setVeraPdfAutoSkipped(null);
+      _selectTaggedArtifact(null);
+      _setLastTaggedDelivery(null);
+      if (_clearedPriorReview) {
+        _reviewedHtmlSnapshotRef.current = null;
+        setHumanReviewChecked(false);
+        setEditedSinceReview(true);
+      }
+    }
+    return committed;
   };
   useEffect(() => {
     const cancelOwnedOperation = () => { _cancelRemediationOperation(); };
@@ -947,9 +1099,33 @@ function PdfAuditView(props) {
   // Input kind: tagged-PDF export only applies to PDF bytes — pdf-lib cannot
   // load Office zip containers, so the tagged buttons are gated on this.
   // 'JVBER' is base64 of '%PDF'.
-  const _inputIsPdf = !!((pendingPdfFile && (pendingPdfFile.type === 'application/pdf' || /\.pdf$/i.test(pendingPdfFile.name || ''))) || (typeof pendingPdfBase64 === 'string' && pendingPdfBase64.slice(0, 5) === 'JVBER'));
-  const _executableActiveContentFindings = _alloExecutableActiveContentFindings((pdfFixResult && pdfFixResult.activeContent) ? pdfFixResult : pdfAuditResult);
-  const _hasExecutableActiveContent = _executableActiveContentFindings.length > 0;
+  const _base64HasPdfHeader = (b64) => {
+    if (typeof b64 !== 'string' || !b64) return false;
+    if (b64.slice(0, 5) === 'JVBER') return true;
+    try {
+      const head = b64.slice(0, 1368).replace(/\s+/g, '');
+      const padLen = head.length - (head.length % 4);
+      if (padLen < 8) return false;
+      return atob(head.slice(0, padLen)).indexOf('%PDF-') !== -1;
+    } catch (_) { return false; }
+  };
+  const _inputIsPdf = !!((pendingPdfFile && (pendingPdfFile.type === 'application/pdf' || /\.pdf$/i.test(pendingPdfFile.name || ''))) || _base64HasPdfHeader(pendingPdfBase64));
+  const _activeContentRecord = (pdfFixResult && Object.prototype.hasOwnProperty.call(pdfFixResult, 'activeContent')) ? pdfFixResult : pdfAuditResult;
+  const _activeContentDecision = (_inputIsPdf && _activeContentRecord) ? _alloActiveContentDecision(_activeContentRecord) : { ok: true, code: 'clean', findings: [], executableFindings: [] };
+  const _executableActiveContentFindings = _activeContentDecision.executableFindings || [];
+  const _hasExecutableActiveContent = !_activeContentDecision.ok;
+  const learnerTaskPlan = useMemo(() => {
+    const api = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.RemediationReview;
+    if (!api || typeof api.evaluateLearnerTask !== 'function' || !pdfFixResult || !pdfFixResult.accessibleHtml) return null;
+    try {
+      return api.evaluateLearnerTask(learnerTask, pdfFixResult, {
+        inputIsPdf: _inputIsPdf,
+        hasExecutableActiveContent: _hasExecutableActiveContent,
+        brailleHasOmissions: !!(brailleOmissionSummary && brailleOmissionSummary.hasOmissions),
+        taggedPdfWithheld: !!(_lastTaggedDeliveryRef.current && _lastTaggedDeliveryRef.current.withheld),
+      });
+    } catch (_) { return null; }
+  }, [learnerTask, pdfFixResult, _inputIsPdf, _hasExecutableActiveContent, brailleOmissionSummary, taggedDeliveryRevision]);
   const _storagePolicy = typeof window !== 'undefined' && window.__alloRemediationStorage;
   const [pdfSessionOnly, setPdfSessionOnly] = useState(() => !!(_storagePolicy && _storagePolicy.sessionOnly()));
   useEffect(() => {
@@ -976,7 +1152,8 @@ function PdfAuditView(props) {
   // return — keep this above the !pdfAuditResult guard.
   const { saved: resumableBatch, setSaved: setResumableBatch, status: savedBatchLookupStatus, refresh: refreshSavedBatch } = _usePdfSavedBatch({
     pipeline: _docPipeline, batchMode: pdfBatchMode && !pdfSessionOnly, documentEpoch: pdfDocumentEpoch,
-    occupied: pdfBatchQueue.length > 0 || pdfBatchProcessing || batchActionBusy || pdfAuditLoading || _remediationBusy,
+    occupied: pdfBatchQueue.length > 0 || pdfBatchProcessing || pdfAuditLoading || _remediationBusy,
+    pauseLookup: batchActionBusy,
     ready: remediationReady,
   });
   const batchRecoveryState = _usePdfBatchRecovery(_docPipeline, pdfDocumentEpoch);
@@ -1319,6 +1496,10 @@ function PdfAuditView(props) {
   // shipped to readers" that no reader ever received. { withheld: true, reason } until a real
   // download delivers them (including the gate panels' explicit "download anyway").
   const _lastTaggedDeliveryRef = useRef(null);
+  const _setLastTaggedDelivery = (val) => {
+    _lastTaggedDeliveryRef.current = val;
+    setTaggedDeliveryRevision((n) => n + 1);
+  };
   // PDF/UA and veraPDF evidence belongs to the exact HTML used to generate the tagged bytes.
   // Gate reads synchronously and clear stale bytes/state after any content change, including
   // same-length and Unicode-only edits that character-count checks cannot detect.
@@ -1336,7 +1517,7 @@ function PdfAuditView(props) {
     setVeraPdfResult(null);
     setVeraPdfAutoSkipped(null);
     _selectTaggedArtifact(null);
-    _lastTaggedDeliveryRef.current = null;
+    _setLastTaggedDelivery(null);
   }, [lastTaggedValidation, pdfFixResult && pdfFixResult.accessibleHtml]);
   // Stable per-result modification timestamp (validate-what-you-ship, 2026-06-21): the auto-validate tags
   // one PDF and the download tags another; with a per-call new Date() they differ by timestamp so the
@@ -1356,22 +1537,39 @@ function PdfAuditView(props) {
   // active content (/OpenAction, /JavaScript, /Launch, embedded files) and original
   // metadata — so for a PDF input it doubles as the "clean, safe rebuild" option next
   // to the fidelity-preserving Tagged PDF. `opts.sanitized` only adjusts the messaging.
+  const _recordExportStageTelemetry = (status, startedAt, calls = 1) => {
+    try {
+      const monitor = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PdfRepairMonitor;
+      if (!monitor || typeof monitor.recordStageTelemetry !== 'function') return;
+      const now = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
+      const durationMs = typeof startedAt === 'number' ? Math.max(0, Math.round(now - startedAt)) : 0;
+      const pages = (pdfFixResultRef.current && pdfFixResultRef.current.pageCount) || (pdfAuditResult && pdfAuditResult.pageCount) || 0;
+      monitor.recordStageTelemetry('export', {
+        status,
+        durationMs,
+        calls,
+        inputType: _inputMimeType || (_inputIsPdf ? 'pdf' : 'unknown'),
+        pageCount: pages,
+      });
+    } catch (_) {}
+  };
   const _runTypesetExport = async (opts) => {
     const _sanitized = !!(opts && opts.sanitized);
     const _targetResult = (opts && opts.resultOverride) || pdfFixResultRef.current || pdfFixResult;
     if (!_targetResult || !_targetResult.accessibleHtml) return;
+    const _exportStartedAt = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
     try {
       const ok = await _ensurePdfLib();
       if (!ok) { addToast(t('toasts.couldn_load_pdf_tagging_library'), 'error'); return; }
       addToast(_sanitized
         ? ('🧼 ' + (t('toasts.typeset_sanitized') || 'Rebuilding a clean, tagged PDF from the remediated content — drops any embedded scripts, actions, or attachments from the original…'))
         : (t('toasts.typeset_tagging') || '📄 Generating a typeset tagged PDF from the accessible content… (clean layout, not the original design)'), 'info');
-      const _result = await createTypesetTaggedPdf(_targetResult, { title: _viewRemediationBaseName(pendingPdfFile?.name), lang: _deriveDocMeta(_targetResult.accessibleHtml, pendingPdfFile?.name).lang, subject: _sanitized ? 'Rebuilt clean + tagged for accessibility by AlloFlow (regenerated layout; original active content removed)' : 'Typeset and tagged for accessibility by AlloFlow (generated layout)' });
+      const _result = await createTypesetTaggedPdf(_targetResult, { title: _viewRemediationBaseName(pendingPdfFile?.name), lang: _deriveDocMeta(_targetResult.accessibleHtml, pendingPdfFile?.name).lang, subject: _pdfSubjectForResult(_targetResult, _sanitized ? 'Rebuilt clean + tagged for accessibility by AlloFlow (regenerated layout; original active content removed)' : 'Typeset and tagged for accessibility by AlloFlow (generated layout)') });
       const taggedBytes = _result && _result.bytes ? _result.bytes : _result;
       if (!taggedBytes) { addToast(t('toasts.tagged_pdf_generation_returned_bytes'), 'error'); return; }
       const _typesetSourceHtml = String((_targetResult && _targetResult.accessibleHtml) || '');
       const _typesetArtifact = _selectTaggedArtifact(taggedBytes); // selects a new generation and invalidates in-flight verdicts
-      _lastTaggedDeliveryRef.current = null; // M14: delivery state unknown until a download actually fires
+      _setLastTaggedDelivery(null); // M14: delivery state unknown until a download actually fires
       setLastTaggedValidation(null);
       setVeraPdfResult(null);
       // These typeset bytes were NOT validated by veraPDF — bind their self-checks to both
@@ -1399,13 +1597,13 @@ function PdfAuditView(props) {
       if (!_typesetVerdict.ok) {
         const _typesetUnverifiedName = _viewRemediationBaseName(pendingPdfFile?.name) + (_sanitized ? '-tagged-clean-UNVERIFIED.pdf' : '-tagged-typeset-UNVERIFIED.pdf');
         _taggedGateBytesRef.current = { bytes: taggedBytes, fileName: _typesetUnverifiedName };
-        _lastTaggedDeliveryRef.current = { withheld: true, reason: 'typeset verification unavailable/failed (' + _typesetVerdict.reason + ')' }; // M14
+        _setLastTaggedDelivery({ withheld: true, reason: 'typeset verification unavailable/failed (' + _typesetVerdict.reason + ')' }); // M14
         setTaggedGateIssue('Generated-layout export: ' + _typesetVerdict.reason);
         addToast(__t("pdf_audit.ui.the_generated_layout_tagged_pdf_could", "The generated-layout tagged PDF could not be verified. An explicitly marked download option is pinned in the Downloads section."), 'warning');
         return;
       }
       safeDownloadBlob(new Blob([taggedBytes], { type: 'application/pdf' }), _viewRemediationBaseName(pendingPdfFile?.name) + (_sanitized ? '-tagged-clean.pdf' : '-tagged-typeset.pdf'));
-      _lastTaggedDeliveryRef.current = { withheld: false }; // M14: actually handed over
+      _setLastTaggedDelivery({ withheld: false }); // M14: actually handed over
       const _s = (_result && _result.summary) || {};
       if (_s.typesetFont) {
         addToast('🈳 ' + (t('toasts.typeset_unicode_font') || 'Non-Latin text detected — embedded ') + _s.typesetFont.family + (t('toasts.typeset_unicode_font2') || ' so the PDF keeps the real characters (script: ') + _s.typesetFont.script + ').', 'info');
@@ -1422,7 +1620,11 @@ function PdfAuditView(props) {
       addToast((_s.uaDeclared ? '✅ ' : '📄 ') + (_sanitized
         ? (t('toasts.typeset_sanitized_done') || 'Clean tagged PDF ready — regenerated layout (not the original design), original active content removed, full structure tags.')
         : (t('toasts.typeset_tagged_done') || 'Typeset tagged PDF ready — clean regenerated layout (not the original design), full structure tags.')) + (_s.uaDeclared ? (" " + __t("pdf_audit.ui.pdf_ua_declared", "PDF/UA declared.")) : ''), 'success');
-    } catch (err) { addToast((t('toasts.typeset_failed') || 'Typeset tagging failed: ') + (err?.message || __t("pdf_audit.ui.unknown", "unknown")), 'error'); }
+      _recordExportStageTelemetry('completed', _exportStartedAt, 1);
+    } catch (err) {
+      _recordExportStageTelemetry('failed', _exportStartedAt, 1);
+      addToast((t('toasts.typeset_failed') || 'Typeset tagging failed: ') + (err?.message || __t("pdf_audit.ui.unknown", "unknown")), 'error');
+    }
   };
   // -- Shared tagged-PDF export (handoff 2026-08-03) -------------------------------------------
   // Extracted from the results-screen Tagged PDF button so every entry point (results button,
@@ -1445,12 +1647,18 @@ function PdfAuditView(props) {
       return;
     }
     _exportDiag('Tagged PDF export started');
+    const _origExportStartedAt = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
 
                             try {
                               const _fidelityOverride = _activeContentFidelityOverrideRef.current === true;
                               _activeContentFidelityOverrideRef.current = false;
                               if (_hasExecutableActiveContent && !_fidelityOverride) {
                                 await _runTypesetExport({ sanitized: true });
+                                return;
+                              }
+                              if (Array.isArray(_exportResult.factCorrections) && _exportResult.factCorrections.length > 0) {
+                                addToast(__t("pdf_audit.fact_review.redirect_clean_rebuild", "The accessible web page and the rebuilt PDF use the new wording. The original-layout PDF cannot reflect changed words, so AlloFlow exported the rebuilt PDF instead."), 'info');
+                                await _runTypesetExport({ sanitized: false, resultOverride: _exportResult });
                                 return;
                               }
                               if (_hasExecutableActiveContent) addToast(__t("pdf_audit.ui.advanced_fidelity_export_enabled_the_origina", "Advanced fidelity export enabled: the original executable actions and visual layout will be preserved. Redistribute only after a security review."), 'warning');
@@ -1471,7 +1679,7 @@ function PdfAuditView(props) {
                               const lang = (_ov.lang && _ov.lang.trim()) || _dm.lang || 'en';
                               const _author = (_ov.author && _ov.author.trim()) || undefined;
                               let _tagSourceHtml = _exportResult.accessibleHtml;
-                              let _result = await createTaggedPdf(bytes, _exportResult, { title, lang, author: _author, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_exportResult), ..._pdfUaOpt() });
+                              let _result = await createTaggedPdf(bytes, _exportResult, { title, lang, author: _author, subject: _pdfSubjectForResult(_exportResult), modDate: _stableModDate(_exportResult), ..._pdfUaOpt() });
                               // ── Auto-recovery on export (2026-07-01, Aaron: recovery should run without user
                               // intervention when it safely can) ── The manual "↻ Re-run with restoration" stages
                               // 1–2 are fully DETERMINISTIC (fuzzy word splice + sentence anchor/appendix — no AI,
@@ -1496,7 +1704,7 @@ function PdfAuditView(props) {
                                   if (_placed.length > 0 || _left.length < _td0.missingTokens.length) {
                                     const _txt = _h.replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
                                     const _fr2 = { ..._exportResult, accessibleHtml: _h, htmlChars: _h.length, finalText: _txt };
-                                    const _r2 = await createTaggedPdf(bytes, _fr2, { title, lang, author: _author, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_fr2), ..._pdfUaOpt() });
+                                    const _r2 = await createTaggedPdf(bytes, _fr2, { title, lang, author: _author, subject: _pdfSubjectForResult(_fr2), modDate: _stableModDate(_fr2), ..._pdfUaOpt() });
                                     const _td2 = _r2 && _r2.roundTrip && _r2.roundTrip.textDiff;
                                     const _res2 = _td2 && typeof _td2.residualMissingCount === 'number' ? _td2.residualMissingCount : null;
                                     if (_r2 && _r2.bytes && _alloTaggedPdfDeliveryVerdict(_r2).ok && _res2 != null && _res2 <= _res0) {
@@ -1539,7 +1747,7 @@ function PdfAuditView(props) {
                                 && _taggedArtifactTicketIsCurrent(_priorArtifact)
                                 && _newTaggedHash === _priorValidation.veraPdfBytesHash);
                               const _taggedArtifact = _selectTaggedArtifact(taggedBytes); // new bytes always start a new artifact generation
-                              _lastTaggedDeliveryRef.current = null; // M14: delivery state unknown until a download actually fires
+                              _setLastTaggedDelivery(null); // M14: delivery state unknown until a download actually fires
                               setLastTaggedValidation(null);
                               setVeraPdfResult(null);
                               // Bind even an unavailable self-check to the exact HTML + bytes so the manual
@@ -1576,7 +1784,7 @@ function PdfAuditView(props) {
                                     : _refusalSev ? 'AI refusal/meta text was detected in the output'
                                     : ('only ' + _exportResult.integrityCoverage + '% of the source text was preserved');
                                   _fidelityGateBytesRef.current = { bytes: taggedBytes, fileName: (pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '') + '-tagged-REVIEW-CONTENT.pdf' };
-                                  _lastTaggedDeliveryRef.current = { withheld: true, reason: 'content-fidelity gate (' + _why + ')' }; // M14
+                                  _setLastTaggedDelivery({ withheld: true, reason: 'content-fidelity gate (' + _why + ')' }); // M14
                                   _exportDiag('Tagged PDF export withheld: content-fidelity gate — ' + _why);
                                   setFidelityGateIssue(_why);
                                   addToast(t('toasts.fidelity_gate_pinned') || '⚠ This document may be missing source content — your options are pinned above the download buttons.', 'warning');
@@ -1599,7 +1807,7 @@ function PdfAuditView(props) {
                                 // flow could have. The bytes wait in a ref; the teacher
                                 // chooses calmly from the pinned panel.
                                 _taggedGateBytesRef.current = { bytes: taggedBytes, fileName: (pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '') + '-tagged-UNVERIFIED.pdf' };
-                                _lastTaggedDeliveryRef.current = { withheld: true, reason: 'post-save structure check failed (' + _rtMsg + ')' }; // M14
+                                _setLastTaggedDelivery({ withheld: true, reason: 'post-save structure check failed (' + _rtMsg + ')' }); // M14
                                 _exportDiag('Tagged PDF export withheld: post-save structure check failed — ' + _rtMsg);
                                 setTaggedGateIssue(_rtMsg);
                                 addToast(t('toasts.tagged_gate_pinned') || '⚠ The tagged PDF failed its post-save structure check — your options are pinned above the download buttons.', 'warning');
@@ -1607,7 +1815,7 @@ function PdfAuditView(props) {
                               }
                               const blob = new Blob([taggedBytes], { type: 'application/pdf' });
                               safeDownloadBlob(blob, (pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '') + '-tagged.pdf');
-                              _lastTaggedDeliveryRef.current = { withheld: false }; // M14: actually handed over
+                              _setLastTaggedDelivery({ withheld: false }); // M14: actually handed over
                               _exportDiag('Tagged PDF export delivered');
                               // ── Pinned report instead of a toast cascade ──
                               // All result lines collect into ONE dismissable panel
@@ -1711,7 +1919,9 @@ function PdfAuditView(props) {
                                 lines: _rpt,
                               });
                               addToast(t('toasts.tagged_pdf_saved_see_report') || '📄 Tagged PDF saved — the full report is pinned above the download buttons (✕ to dismiss).', 'success');
+                              _recordExportStageTelemetry('completed', _origExportStartedAt, 1);
                             } catch (err) {
+                              _recordExportStageTelemetry('failed', _origExportStartedAt, 1);
                               warnLog('[TaggedPDF] failed:', err);
                               _exportDiag('Tagged PDF export FAILED: ' + ((err && err.message) || 'unknown error'));
                               addToast(t('toasts.tagged_pdf_failed') + (err?.message || __t("pdf_audit.ui.unknown_error", "unknown error")) + __t("pdf_audit.ui.try_pdf_from_html_as_a", ". Try PDF (from HTML) as a fallback."), 'error');
@@ -1739,6 +1949,7 @@ function PdfAuditView(props) {
   // Fully deterministic (the clamp engine guarantees WCAG) → AI-free + throttle-immune. Snapshot the
   // pre-palette html for one-click revert; re-audit after each apply via _reauditAndScore.
   const _paletteSnapshotRef = useRef(null);                     // pre-palette accessibleHtml, for revert
+  const _paletteAppliedHtmlRef = useRef(null);                  // last HTML produced by _applyPalette, to detect intervening edits
   const [_appliedPalette, setAppliedPalette] = useState(null);  // { id, name, worst, allPass }
   const [_paletteBusy, setPaletteBusy] = useState(false);
   const [_paletteIntent, setPaletteIntent] = useState('');      // slice-3: AI palette intent (mood/brand text)
@@ -1810,10 +2021,14 @@ function PdfAuditView(props) {
       if (doc && doc.body) doc.body.style.cursor = _regionArmed ? 'crosshair' : '';
     } catch (_) {}
   }, [_regionArmed]);
+  let _veraReqSeq = 0;
+  const _nextVeraReqId = () => 'vera-' + Date.now() + '-' + (++_veraReqSeq);
   const runVeraPdfValidation = (bytes, profile) => new Promise((resolve, reject) => {
     const _reqProfile = profile === 'ua2' ? 'ua2' : (profile === 'ua1' ? 'ua1' : _pdfUaProfile());
+    const _reqId = _nextVeraReqId();
+    const _winName = 'alloflow-verapdf-val-' + Date.now() + '-' + _veraReqSeq;
     let win = null;
-    try { win = window.open(VERAPDF_VALIDATOR_URL, 'alloflow-verapdf', 'width=480,height=380'); } catch (e) {}
+    try { win = window.open(VERAPDF_VALIDATOR_URL, _winName, 'width=480,height=380'); } catch (e) {}
     if (!win) { reject(new Error('Popup blocked — allow pop-ups so AlloFlow can run veraPDF validation.')); return; }
     let done = false, gotReady = false, gotIdentity = false;
     const timer = setTimeout(() => { if (!done) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(new Error('veraPDF timed out (the document may be too large for in-browser validation)')); } }, 600000);
@@ -1829,8 +2044,8 @@ function PdfAuditView(props) {
       if (d.type === 'verapdf-loading') { gotIdentity = true; clearTimeout(identityTimer); return; }
       const reportedError = _veraPdfReportedError(d);
       if (reportedError) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(reportedError); }
-      else if (d.type === 'verapdf-ready') { gotIdentity = true; clearTimeout(identityTimer); gotReady = true; clearTimeout(readyTimer); try { win.postMessage({ type: 'verapdf-validate', bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) {} }
-      else if (d.type === 'verapdf-result') { done = true; cleanup(); try { win.close(); } catch (e) {} if (d.error) reject(new Error(d.error)); else resolve(d.result); }
+      else if (d.type === 'verapdf-ready') { gotIdentity = true; clearTimeout(identityTimer); gotReady = true; clearTimeout(readyTimer); try { win.postMessage({ type: 'verapdf-validate', requestId: _reqId, bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) {} }
+      else if (d.type === 'verapdf-result') { if (d.requestId != null && d.requestId !== _reqId) return; done = true; cleanup(); try { win.close(); } catch (e) {} if (d.error) reject(new Error(d.error)); else resolve(d.result); }
     }
     window.addEventListener('message', onMsg);
   });
@@ -1838,8 +2053,11 @@ function PdfAuditView(props) {
   // green (or best-effort), returning the repaired bytes (Transferable ArrayBuffer or repairedB64) + per-iteration log.
   const runVeraPdfRemediate = (bytes, opts) => new Promise((resolve, reject) => {
     const langHint = opts && typeof opts.lang === 'string' ? opts.lang.trim().slice(0, 32) : '';
+    const _reqProfile = (opts && opts.profile === 'ua2') ? 'ua2' : ((opts && opts.profile === 'ua1') ? 'ua1' : _pdfUaProfile());
+    const _reqId = _nextVeraReqId();
+    const _winName = 'alloflow-verapdf-rem-' + Date.now() + '-' + _veraReqSeq;
     let win = null;
-    try { win = window.open(VERAPDF_VALIDATOR_URL, 'alloflow-verapdf', 'width=480,height=380'); } catch (e) {}
+    try { win = window.open(VERAPDF_VALIDATOR_URL, _winName, 'width=480,height=380'); } catch (e) {}
     if (!win) { reject(new Error('Popup blocked — allow pop-ups so AlloFlow can run veraPDF remediation.')); return; }
     let done = false, gotReady = false, gotIdentity = false;
     const timer = setTimeout(() => { if (!done) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(new Error('veraPDF remediation timed out')); } }, 600000);
@@ -1855,8 +2073,8 @@ function PdfAuditView(props) {
       if (d.type === 'verapdf-loading') { gotIdentity = true; clearTimeout(identityTimer); return; }
       const reportedError = _veraPdfReportedError(d);
       if (reportedError) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(reportedError); }
-      else if (d.type === 'verapdf-ready') { gotIdentity = true; clearTimeout(identityTimer); gotReady = true; clearTimeout(readyTimer); try { win.postMessage({ type: 'verapdf-remediate', bytes: bytes, maxIters: 5, preferBytes: true, lang: langHint }, VERAPDF_ORIGIN); } catch (e) {} }
-      else if (d.type === 'verapdf-remediate-result') { done = true; cleanup(); try { win.close(); } catch (e) {} if (d.error) reject(new Error(d.error)); else resolve(d.result); }
+      else if (d.type === 'verapdf-ready') { gotIdentity = true; clearTimeout(identityTimer); gotReady = true; clearTimeout(readyTimer); try { win.postMessage({ type: 'verapdf-remediate', requestId: _reqId, bytes: bytes, maxIters: 5, preferBytes: true, lang: langHint, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) {} }
+      else if (d.type === 'verapdf-remediate-result') { if (d.requestId != null && d.requestId !== _reqId) return; done = true; cleanup(); try { win.close(); } catch (e) {} if (d.error) reject(new Error(d.error)); else resolve(d.result); }
     }
     window.addEventListener('message', onMsg);
   });
@@ -1872,12 +2090,13 @@ function PdfAuditView(props) {
     if (!win) return null; // popup blocked even within the gesture → caller falls back to the manual button
     const handle = { win, warmed: false, identified: false, error: null };
     handle.ready = new Promise((resolve) => {
-      let settled = false, readyTimer = null, identityTimer = null;
+      let settled = false, readyTimer = null, identityTimer = null, closePoll = null;
       const finish = (ok, error) => {
         if (settled) return;
         settled = true;
         clearTimeout(readyTimer);
         clearTimeout(identityTimer);
+        clearInterval(closePoll);
         window.removeEventListener('message', onReady);
         handle.warmed = !!ok;
         handle.error = error || null;
@@ -1892,6 +2111,7 @@ function PdfAuditView(props) {
         else if (d.type === 'verapdf-ready') { handle.identified = true; clearTimeout(identityTimer); finish(true, null); }
       };
       window.addEventListener('message', onReady);
+      closePoll = setInterval(() => { if (!settled && win.closed) finish(false, new Error('validator window closed')); }, 1000);
       identityTimer = setTimeout(() => finish(false, _veraPdfPageMismatchError()), _VERAPDF_IDENTITY_TIMEOUT_MS);
       readyTimer = setTimeout(() => finish(handle.warmed, null), 90000); // give up warming after 90s (boot/CDN fail)
     });
@@ -1902,8 +2122,9 @@ function PdfAuditView(props) {
     const _reqProfile = profile === 'ua2' ? 'ua2' : (profile === 'ua1' ? 'ua1' : _pdfUaProfile());
     if (!handle || !handle.win || handle.win.closed) { reject(new Error('validator window unavailable')); return; }
     const win = handle.win;
+    const _reqId = _nextVeraReqId();
     let done = false;
-    const timer = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('veraPDF timed out')); } }, 600000);
+    const timer = setTimeout(() => { if (!done) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(new Error('veraPDF timed out')); } }, 600000);
     const closePoll = setInterval(() => { if (!done && win.closed) { done = true; cleanup(); reject(new Error('validator window closed')); } }, 1000);
     function cleanup() { clearTimeout(timer); clearInterval(closePoll); window.removeEventListener('message', onMsg); }
     function onMsg(ev) {
@@ -1911,7 +2132,7 @@ function PdfAuditView(props) {
       const d = ev.data || {};
       const reportedError = _veraPdfReportedError(d);
       if (reportedError) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(reportedError); }
-      else if (d.type === 'verapdf-result') { done = true; cleanup(); try { win.close(); } catch (e) {} if (d.error) reject(new Error(d.error)); else resolve(d.result); }
+      else if (d.type === 'verapdf-result') { if (d.requestId != null && d.requestId !== _reqId) return; done = true; cleanup(); try { win.close(); } catch (e) {} if (d.error) reject(new Error(d.error)); else resolve(d.result); }
     }
     window.addEventListener('message', onMsg);
     // Fast-fail when warming failed (verapdf-closedloop-2): the warm popup resolves `ready` with
@@ -1921,7 +2142,7 @@ function PdfAuditView(props) {
     handle.ready.then(() => {
       if (done) return;
       if (!handle.warmed) { done = true; cleanup(); try { win.close(); } catch (e) {} reject(handle.error || new Error('veraPDF validator did not start (boot/CDN failure)')); return; }
-      try { win.postMessage({ type: 'verapdf-validate', bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
+      try { win.postMessage({ type: 'verapdf-validate', requestId: _reqId, bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
     });
   });
   // ── Embedded veraPDF, popup-free when possible (2026-06-21, Aaron's progressive-enhancement idea) ──
@@ -1933,8 +2154,24 @@ function PdfAuditView(props) {
   // don't re-probe every run. A cross-origin iframe runs in its own process (site isolation), so CheerpJ
   // boots there without blocking AlloFlow's main thread — same isolation the popup gave us, embedded.
   const _veraIframeRef = useRef(_sharedVeraIframeHandle); // module-level singleton handle so remounting PdfAuditView never leaks extra CheerpJ JVMs
-  const _veraEmbedPref = () => { try { return localStorage.getItem('alloflow_verapdf_embed'); } catch (_) { return null; } }; // 'ok' | 'blocked' | null
-  const _setVeraEmbedPref = (v) => { try { localStorage.setItem('alloflow_verapdf_embed', v); } catch (_) {} };
+  const _VERA_EMBED_BLOCKED_TTL_MS = 15 * 60 * 1000;
+  const _veraEmbedPref = () => {
+    try {
+      const v = localStorage.getItem('alloflow_verapdf_embed');
+      if (v === 'blocked') {
+        const ts = Number(localStorage.getItem('alloflow_verapdf_embed_blocked_at') || 0);
+        if (!ts || (Date.now() - ts) > _VERA_EMBED_BLOCKED_TTL_MS) return null;
+      }
+      return v;
+    } catch (_) { return null; }
+  }; // 'ok' | 'blocked' | null (blocked expires after 15m so transient CDN hiccups self-heal)
+  const _setVeraEmbedPref = (v) => {
+    try {
+      localStorage.setItem('alloflow_verapdf_embed', v);
+      if (v === 'blocked') localStorage.setItem('alloflow_verapdf_embed_blocked_at', String(Date.now()));
+      else localStorage.removeItem('alloflow_verapdf_embed_blocked_at');
+    } catch (_) {}
+  };
   const warmVeraPdfIframe = () => {
     if (_sharedVeraIframeHandle && _sharedVeraIframeHandle.frame && _sharedVeraIframeHandle.frame.isConnected && (_sharedVeraIframeHandle.warmed || !_sharedVeraIframeHandle.settled)) {
       _veraIframeRef.current = _sharedVeraIframeHandle;
@@ -1954,7 +2191,7 @@ function PdfAuditView(props) {
       frame.style.cssText = 'position:absolute;width:1px;height:1px;left:-9999px;top:-9999px;border:0;visibility:hidden;';
       document.body.appendChild(frame);
     } catch (_) { return null; }
-    const handle = { frame, warmed: false, identified: false, settled: false, error: null, dispose: null };
+    const handle = { frame, warmed: false, identified: false, settled: false, error: null, dispose: null, _opChain: Promise.resolve() };
     let readyTimer = null, identityTimer = null, onReady = null;
     const dispose = () => {
       clearTimeout(readyTimer);
@@ -2006,27 +2243,36 @@ function PdfAuditView(props) {
     return handle;
   };
   // Validate bytes on the warm iframe (no popup, no teardown — the iframe stays warm for reuse).
-  const validateOnIframe = (handle, bytes, profile) => new Promise((resolve, reject) => {
+  // Calls on the shared iframe are serialized and correlated by requestId so concurrent runs never cross replies.
+  const validateOnIframe = (handle, bytes, profile) => {
     const _reqProfile = profile === 'ua2' ? 'ua2' : (profile === 'ua1' ? 'ua1' : _pdfUaProfile());
-    if (!handle || !handle.frame || !handle.frame.contentWindow) { reject(new Error('validator iframe unavailable')); return; }
-    const cw = handle.frame.contentWindow;
-    let done = false;
-    const timer = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('veraPDF timed out')); } }, 600000);
-    function cleanup() { clearTimeout(timer); window.removeEventListener('message', onMsg); }
-    function onMsg(ev) {
-      if (!ev || ev.source !== cw || (VERAPDF_ORIGIN && VERAPDF_ORIGIN !== '*' && ev.origin !== VERAPDF_ORIGIN)) return;
-      const d = ev.data || {};
-      const reportedError = _veraPdfReportedError(d);
-      if (reportedError) { done = true; cleanup(); reject(reportedError); }
-      else if (d.type === 'verapdf-result') { done = true; cleanup(); if (d.error) reject(new Error(d.error)); else resolve(d.result); }
-    }
-    window.addEventListener('message', onMsg);
-    handle.ready.then((ok) => {
-      if (done) return;
-      if (!ok) { done = true; cleanup(); reject(handle.error || new Error('validator iframe not ready')); return; }
-      try { cw.postMessage({ type: 'verapdf-validate', bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
+    if (!handle || !handle.frame || !handle.frame.contentWindow) return Promise.reject(new Error('validator iframe unavailable'));
+    const runOne = () => new Promise((resolve, reject) => {
+      if (!handle.frame || !handle.frame.contentWindow) { reject(new Error('validator iframe unavailable')); return; }
+      const cw = handle.frame.contentWindow;
+      const _reqId = _nextVeraReqId();
+      let done = false;
+      const timer = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('veraPDF timed out')); } }, 600000);
+      function cleanup() { clearTimeout(timer); window.removeEventListener('message', onMsg); }
+      function onMsg(ev) {
+        if (!ev || ev.source !== cw || (VERAPDF_ORIGIN && VERAPDF_ORIGIN !== '*' && ev.origin !== VERAPDF_ORIGIN)) return;
+        const d = ev.data || {};
+        const reportedError = _veraPdfReportedError(d);
+        if (reportedError) { if (d.requestId != null && d.requestId !== _reqId) return; done = true; cleanup(); reject(reportedError); }
+        else if (d.type === 'verapdf-result') { if (d.requestId != null && d.requestId !== _reqId) return; done = true; cleanup(); if (d.error) reject(new Error(d.error)); else resolve(d.result); }
+      }
+      window.addEventListener('message', onMsg);
+      handle.ready.then((ok) => {
+        if (done) return;
+        if (!ok) { done = true; cleanup(); reject(handle.error || new Error('validator iframe not ready')); return; }
+        try { cw.postMessage({ type: 'verapdf-validate', requestId: _reqId, bytes: bytes, profile: _reqProfile }, VERAPDF_ORIGIN); } catch (e) { done = true; cleanup(); reject(e); }
+      });
     });
-  });
+    const prev = handle._opChain || Promise.resolve();
+    const next = prev.then(runOne, runOne);
+    handle._opChain = next.catch(() => {});
+    return next;
+  };
   // Pre-boot the embedded validator as soon as a PDF is loaded (not known-blocked) — so it's READY by
   // Make-Accessible time and the gesture can choose iframe (popup-free) vs popup deterministically,
   // instead of waiting for the ~14s boot mid-gesture. Skipped when the embed proved blocked before.
@@ -2258,7 +2504,7 @@ function PdfAuditView(props) {
     try {
       const token = _captureAsyncHtmlToken();
       if (!token || token.documentEpoch !== ticket.documentEpoch || token.html !== ticket.htmlToken.html) return false;
-      return _commitAsyncHtmlIfCurrent(token, (prev) => prev ? { ...prev, _audioJobMeta: complete ? null : { nextIdx: j.nextIdx, total: j.segments.length, srMode: !!j.srMode, variant: j.variant || 'main', langSuffix: j.langSuffix || '', companionAt: j.companionAt || null, savedAt: Date.now() } } : prev);
+      return _commitAsyncHtmlIfCurrent(token, (prev) => prev ? { ...prev, _audioJobMeta: complete ? null : { nextIdx: j.nextIdx, total: j.segments.length, srMode: !!j.srMode, repeatTableHeaders: !!j.repeatTableHeaders, variant: j.variant || 'main', langSuffix: j.langSuffix || '', companionAt: j.companionAt || null, savedAt: Date.now() } } : prev);
     } catch (_) { return false; }
   };
 
@@ -2385,7 +2631,7 @@ function PdfAuditView(props) {
     if (!window.JSZip) { addToast(t('toasts.zip_library_loading') || 'Compression library loading — try again in a moment.', 'info'); return; }
     if (typeof callTTS !== 'function') { addToast(t('toasts.mo_no_voice') || 'The voice service is unavailable, so read-along audio can’t be generated right now.', 'error'); return; }
     if (moExport && moExport.status === 'running') { addToast(t('toasts.mo_busy') || 'A read-along export is already running.', 'info'); return; }
-    const { segments, headings, bodyHtml, lang, rtl } = _collectMoSegments(html);
+    const { segments, headings, bodyHtml, lang, rtl } = _collectMoSegments(html, { repeatTableHeaders: !!srRepeatTableHeaders });
     if (!segments.length) { addToast(t('toasts.mo_no_text') || 'No readable text found to narrate.', 'error'); return; }
     const _confirm = (t('pdf_audit.mo.confirm') || 'Build a read-along ebook? This narrates {n} text sections with text-to-speech — about {n} voice calls, which can take a few minutes.').replace(/\{n\}/g, String(segments.length));
     if (!(await askPdfConfirmation({
@@ -2493,8 +2739,21 @@ function PdfAuditView(props) {
       const zip = new window.JSZip();
       const _containerXml = '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>';
       const _rtlAttr = rtl ? ' dir="rtl"' : '';
-      let xhtml = '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="' + _expXmlEsc(epubLang) + '" lang="' + _expXmlEsc(epubLang) + '"' + _rtlAttr + '><head><meta charset="utf-8"/><title>' + _expXmlEsc(title) + '</title></head><body>' + bodyHtml + '</body></html>';
-      xhtml = xhtml.replace(/<br>/g, '<br/>').replace(/<hr>/g, '<hr/>').replace(/<img([^>]*[^/])>/g, '<img$1/>').replace(/&nbsp;/g, '&#160;');
+      let xhtml = '';
+      try {
+        if (typeof DOMParser === 'function' && typeof XMLSerializer === 'function') {
+          const parsedBody = new DOMParser().parseFromString('<!doctype html><html><body>' + bodyHtml + '</body></html>', 'text/html');
+          const serializedBody = Array.from(parsedBody.body.childNodes)
+            .map((node) => new XMLSerializer().serializeToString(node))
+            .join('')
+            .replace(/\sxmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, '')
+            .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '');
+          xhtml = '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="' + _expXmlEsc(epubLang) + '" lang="' + _expXmlEsc(epubLang) + '"' + _rtlAttr + '><head><meta charset="utf-8"/><title>' + _expXmlEsc(title) + '</title><style type="text/css">.-epub-media-overlay-active{background-color:#ffea80;color:#111;}</style></head><body>' + serializedBody + '</body></html>';
+        }
+      } catch (_) {}
+      if (!xhtml) {
+        xhtml = '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="' + _expXmlEsc(epubLang) + '" lang="' + _expXmlEsc(epubLang) + '"' + _rtlAttr + '><head><meta charset="utf-8"/><title>' + _expXmlEsc(title) + '</title><style type="text/css">.-epub-media-overlay-active{background-color:#ffea80;color:#111;}</style></head><body>' + bodyHtml + '</body></html>';
+      }
       const _smilXml = _buildMoSmil(segments, durations, ext, _hasAudio);
       const _moContentProperties = [];
       if (/<svg\b/i.test(bodyHtml)) _moContentProperties.push('svg');
@@ -2661,13 +2920,13 @@ function PdfAuditView(props) {
       if (!companion || (meta.companionAt && companion.at !== meta.companionAt)) { addToast(__t("pdf_audit.ui.the_saved_plain_language_audio_source", "The saved plain-language audio source is no longer available. Start a new audio export."), 'error'); return; }
       sourceHtml = companion.html;
     }
-    const srcText = meta.srMode ? _srStyleTextFromHtml(sourceHtml).trim() : _audioReadyText(sourceHtml).trim();
+    const srcText = meta.srMode ? _srStyleTextFromHtml(sourceHtml, null, meta.repeatTableHeaders ? { repeatTableHeaders: true } : undefined).trim() : _audioReadyText(sourceHtml, meta.repeatTableHeaders ? { repeatTableHeaders: true } : undefined).trim();
     const segments = _splitMultilingualAudioSegments(srcText, 600);
     if (segments.length !== meta.total) {
       addToast(t('toasts.audio_resume_mismatch') || '⚠ The document changed since that audio job (section count differs) — starting fresh instead so nothing mismatches.', 'info');
-      audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, srMode: !!meta.srMode, variant: meta.variant || 'main', langSuffix: meta.langSuffix || '', companionAt: meta.companionAt || null };
+      audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, srMode: !!meta.srMode, repeatTableHeaders: !!meta.repeatTableHeaders, variant: meta.variant || 'main', langSuffix: meta.langSuffix || '', companionAt: meta.companionAt || null };
     } else {
-      audioJobRef.current = { segments, blobs: [], nextIdx: meta.nextIdx, failed: 0, pauseRequested: false, srMode: !!meta.srMode, variant: meta.variant || 'main', langSuffix: meta.langSuffix || '', companionAt: meta.companionAt || null, partOffset: meta.nextIdx };
+      audioJobRef.current = { segments, blobs: [], nextIdx: meta.nextIdx, failed: 0, pauseRequested: false, srMode: !!meta.srMode, repeatTableHeaders: !!meta.repeatTableHeaders, variant: meta.variant || 'main', langSuffix: meta.langSuffix || '', companionAt: meta.companionAt || null, partOffset: meta.nextIdx };
       addToast((t('toasts.audio_resuming_saved') || 'Resuming audio from section ') + (meta.nextIdx + 1) + '/' + meta.total + (t('toasts.audio_resuming_saved2') || ' — this session’s sections will download as the next part file (your earlier part file has sections 1–' + meta.nextIdx + ').'), 'info');
     }
     _runAudioJob();
@@ -3135,59 +3394,8 @@ function PdfAuditView(props) {
       if (!_batchIngestIsCurrent(session) || reader.error || !reader.result) { settle(null); return; }
       let base64 = String(reader.result).split(',')[1];
       try {
-        const isText = /\.(md|markdown|csv|tsv)$/i.test(file.name || '');
-        const isSheet = /\.(xlsx|xls|xlsb|ods)$/i.test(file.name || '');
-        if (isText || isSheet) {
-          let textValue;
-          if (isSheet) {
-            if (typeof convertXlsxToMarkdownTables !== 'function') throw new Error('spreadsheet support is still loading; try again in a moment');
-            const convertedSheet = await convertXlsxToMarkdownTables(base64, { fileName: file.name });
-            if (!_batchIngestIsCurrent(session)) { settle(null); return; }
-            textValue = '# ' + (file.name || 'Spreadsheet').replace(/\.(xlsx|xls|xlsb|ods)$/i, '') + '\n\n' + (convertedSheet.text || '');
-          } else {
-            textValue = new TextDecoder().decode(Uint8Array.from(atob(base64), (character) => character.charCodeAt(0)));
-            if (/\.(csv|tsv)$/i.test(file.name || '')) {
-              const delim = /\.tsv$/i.test(file.name || '') ? '\t' : ',';
-              const cleaned = textValue.replace(/^\uFEFF/, '');
-              const rows = [];
-              let row = [], cur = '', q = false;
-              for (let i = 0; i < cleaned.length; i++) {
-                const ch = cleaned[i];
-                if (q) {
-                  if (ch === '"' && cleaned[i + 1] === '"') { cur += '"'; i++; }
-                  else if (ch === '"') q = false;
-                  else cur += ch;
-                } else if (ch === '"' && cur === '') {
-                  q = true;
-                } else if (ch === delim) {
-                  row.push(cur); cur = '';
-                } else if (ch === '\r' || ch === '\n') {
-                  if (ch === '\r' && cleaned[i + 1] === '\n') i++;
-                  row.push(cur); cur = '';
-                  if (row.some((c) => c.trim())) rows.push(row);
-                  row = [];
-                } else {
-                  cur += ch;
-                }
-              }
-              row.push(cur);
-              if (row.some((c) => c.trim())) rows.push(row);
-              if (rows.length) {
-                const width = rows.reduce((m, r) => Math.max(m, r.length), 0);
-                const fmtCell = (c) => String(c == null ? '' : c).replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|');
-                textValue = '# ' + (file.name || 'Table').replace(/\.(csv|tsv)$/i, '') + '\n\n'
-                  + rows.map((r, i) => {
-                    const padded = Array.from({ length: width }, (_, ci) => fmtCell(r[ci]));
-                    return '| ' + padded.join(' | ') + ' |' + (i === 0 ? ('\n|' + padded.map(() => ' --- ').join('|') + '|') : '');
-                  }).join('\n');
-              }
-            }
-          }
-          if (!textValue || !textValue.trim()) throw new Error('file looks empty');
-          const converted = await transcribeMediaToPayload(null, 'text/plain', { preText: textValue, file });
-          if (!_batchIngestIsCurrent(session)) { settle(null); return; }
-          base64 = (converted && converted.payload) || base64;
-        }
+        base64 = await _alloConvertBatchTextOrSheetPayload(file.name, base64, file, session);
+        if (base64 == null) { settle(null); return; }
         settle({ id: Date.now() + Math.random(), fileName: file.name, fileSize: file.size || 0, base64, mimeType: _viewRemediationMimeType(file), status: 'pending', result: null });
       } catch (error) {
         if (_batchIngestIsCurrent(session)) addToast(__t("pdf_audit.ui.could_not_convert", "Could not convert \"") + file.name + '": ' + ((error && error.message) || __t("pdf_audit.ui.unknown", "unknown")) + (" " + __t("pdf_audit.ui.skipped_2", "- skipped.")), 'error');
@@ -3198,6 +3406,60 @@ function PdfAuditView(props) {
     reader.onabort = () => settle(null);
     try { reader.readAsDataURL(file); } catch (_) { reader.onerror(); }
   });
+  const _alloConvertBatchTextOrSheetPayload = async (fileName, base64, fileObj, session) => {
+    const isText = /\.(md|markdown|csv|tsv)$/i.test(fileName || '');
+    const isSheet = /\.(xlsx|xls|xlsb|ods)$/i.test(fileName || '');
+    if (!isText && !isSheet) return base64;
+    let textValue;
+    if (isSheet) {
+      if (typeof convertXlsxToMarkdownTables !== 'function') throw new Error('spreadsheet support is still loading; try again in a moment');
+      const convertedSheet = await convertXlsxToMarkdownTables(base64, { fileName });
+      if (session && !_batchIngestIsCurrent(session)) return null;
+      textValue = '# ' + (fileName || 'Spreadsheet').replace(/\.(xlsx|xls|xlsb|ods)$/i, '') + '\n\n' + (convertedSheet.text || '');
+    } else {
+      textValue = new TextDecoder().decode(Uint8Array.from(atob(base64), (character) => character.charCodeAt(0)));
+      if (/\.(csv|tsv)$/i.test(fileName || '')) {
+        const delim = /\.tsv$/i.test(fileName || '') ? '\t' : ',';
+        const cleaned = textValue.replace(/^\uFEFF/, '');
+        const rows = [];
+        let row = [], cur = '', q = false;
+        for (let i = 0; i < cleaned.length; i++) {
+          const ch = cleaned[i];
+          if (q) {
+            if (ch === '"' && cleaned[i + 1] === '"') { cur += '"'; i++; }
+            else if (ch === '"') q = false;
+            else cur += ch;
+          } else if (ch === '"' && cur === '') {
+            q = true;
+          } else if (ch === delim) {
+            row.push(cur); cur = '';
+          } else if (ch === '\r' || ch === '\n') {
+            if (ch === '\r' && cleaned[i + 1] === '\n') i++;
+            row.push(cur); cur = '';
+            if (row.some((c) => c.trim())) rows.push(row);
+            row = [];
+          } else {
+            cur += ch;
+          }
+        }
+        row.push(cur);
+        if (row.some((c) => c.trim())) rows.push(row);
+        if (rows.length) {
+          const width = rows.reduce((m, r) => Math.max(m, r.length), 0);
+          const fmtCell = (c) => String(c == null ? '' : c).replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|');
+          textValue = '# ' + (fileName || 'Table').replace(/\.(csv|tsv)$/i, '') + '\n\n'
+            + rows.map((r, i) => {
+              const padded = Array.from({ length: width }, (_, ci) => fmtCell(r[ci]));
+              return '| ' + padded.join(' | ') + ' |' + (i === 0 ? ('\n|' + padded.map(() => ' --- ').join('|') + '|') : '');
+            }).join('\n');
+        }
+      }
+    }
+    if (!textValue || !textValue.trim()) throw new Error('file looks empty');
+    const converted = await transcribeMediaToPayload(null, 'text/plain', { preText: textValue, file: fileObj || { name: fileName } });
+    if (session && !_batchIngestIsCurrent(session)) return null;
+    return (converted && converted.payload) || base64;
+  };
   const _alloEnqueueBatchFilesOwned = async (files) => {
     if (_modalHasActiveWork() || pdfAuditLoading) return 0;
     _cancelBatchIngest();
@@ -3316,6 +3578,15 @@ function PdfAuditView(props) {
         catch (_) { unreadable++; continue; }
         if (!_batchIngestIsCurrent(session)) return;
         if (!readResult || !readResult.base64) { unreadable++; continue; }
+        try {
+          const convertedBase64 = await _alloConvertBatchTextOrSheetPayload(descriptor.name, readResult.base64, { name: descriptor.name, size: readResult.sizeBytes || descriptor.size }, session);
+          if (convertedBase64 == null) return;
+          readResult = { ...readResult, base64: convertedBase64 };
+        } catch (convErr) {
+          unreadable++;
+          if (_batchIngestIsCurrent(session)) addToast(__t("pdf_audit.ui.could_not_convert", "Could not convert \"") + descriptor.name + '": ' + ((convErr && convErr.message) || __t("pdf_audit.ui.unknown", "unknown")) + (" " + __t("pdf_audit.ui.skipped_2", "- skipped.")), 'error');
+          continue;
+        }
         const actualSize = budget.admit(descriptor, readResult.base64, readResult.sizeBytes);
         if (!actualSize) continue;
         queue.push({ id: Date.now() + Math.random(), fileName: descriptor.name, fileSize: actualSize, base64: readResult.base64, mimeType: _viewRemediationMimeType({ name: descriptor.name, mimeType: readResult.mimeType || descriptor.mimeType }), status: 'pending', result: null });
@@ -3329,8 +3600,15 @@ function PdfAuditView(props) {
         if (typeof runPdfBatchRemediation !== 'function') addToast(__t("pdf_audit.ui.the_batch_remediation_engine_is_not", "The batch remediation engine is not available yet. Retry when it finishes loading."), 'error');
         return;
       }
+      _batchActionBusyRef.current = true;
+      setBatchActionBusy(true);
       setBatchIngesting(false);
-      await Promise.resolve(runPdfBatchRemediation({ resumeQueue: queue }));
+      try {
+        await Promise.resolve(runPdfBatchRemediation({ resumeQueue: queue }));
+      } finally {
+        _batchActionBusyRef.current = false;
+        setBatchActionBusy(false);
+      }
     } catch (error) {
       if (_batchIngestIsCurrent(session)) addToast((__t("pdf_audit.ui.folder_scan_failed", "Folder scan failed:") + " ") + ((error && error.message) || error), 'error');
     } finally {
@@ -3625,12 +3903,21 @@ function PdfAuditView(props) {
       // change? When neither proof is available, keep the evidence and let the binding-based
       // staleness checks elsewhere govern — deleting evidence on absence-of-proof is what caused
       // the loss.
-      const _htmlUnchangedByBytes = !!(pdfFixResultRef.current && pdfFixResultRef.current.accessibleHtml === newHtml);
-      if (_applied && !_sameBoundHtml && !_htmlUnchangedByBytes) {
+      // Compare newHtml against the HTML bound to the existing tagged-PDF validation (never against
+      // pdfFixResultRef.current.accessibleHtml, which already holds newHtml after edits committed!).
+      // Match either the live non-enumerable proof OR the serialized SHA-256 digest so restored
+      // projects keep their veraPDF verdict when HTML did not change while edits still invalidate it.
+      const _priorTaggedVal = _lastTaggedValidationRef.current;
+      const _priorTaggedDigest = _priorTaggedVal && _priorTaggedVal.sourceHtmlBinding && _priorTaggedVal.sourceHtmlBinding.digest;
+      const _freshDigest = _freshBinding && _freshBinding.digest;
+      const _taggedMatchesNewHtml = !_priorTaggedVal
+        || _viewValidationMatchesHtml(_priorTaggedVal, newHtml)
+        || Boolean(_priorTaggedDigest && _freshDigest && _priorTaggedDigest === _freshDigest);
+      if (_applied && !_sameBoundHtml && !_taggedMatchesNewHtml) {
         setLastTaggedValidation(null);
         setVeraPdfResult(null);
         _selectTaggedArtifact(null);
-        _lastTaggedDeliveryRef.current = null;
+        _setLastTaggedDelivery(null);
       }
       const _scoreLabel = Number.isFinite(_wscore) ? (_wscore + '/100') : 'score unavailable';
       if (onActivity && _reauditIsCurrent()) onActivity({ text: 'Updated: ' + _scoreLabel + ' - verification ' + _verification.verificationState, type: 'score', time: new Date().toLocaleTimeString() });
@@ -3885,15 +4172,28 @@ function PdfAuditView(props) {
         sp.reason === 'ambiguous' ? 'info' : 'error');
       return;
     }
+    const operationTicket = _beginRemediationOperation('manual-issue-edit', false, {
+      sourceHtml: html,
+      cancelUi: () => { _setIssueEdit(prev => prev[key] ? { ...prev, [key]: { ...prev[key], saving: false } } : prev); },
+    });
     _setIssueEdit(prev => ({ ...prev, [key]: { ...prev[key], saving: true } }));
     const newHtml = sp.html;
-    setPdfFixResult(prev => prev ? _withHtmlVerificationBinding({ ...prev, accessibleHtml: newHtml, _preCmdHtml: html, _lastCmdDiff: null }, 'manual-issue-edit-modified-html') : prev);
-    addToast(t('pdf_audit.issue.edit_saved') || '✏ Manual edit applied — re-checking…', 'info');
-    const res = await _reauditAndScore(newHtml, null);
-    _setIssueEdit(prev => { const n = { ...prev }; delete n[key]; return n; });   // close the editor
-    _setIssueSourceOpen(prev => ({ ...prev, [key]: false }));                      // collapse the source panel
-    if (res && res.ok) addToast((t('pdf_audit.issue.edit_rechecked') || '📊 Re-checked: ') + res.score + '/100 · ' + (Number.isFinite(res.issues) ? (res.issues + (" " + __t("pdf_audit.ui.issue_s_remaining", "issue(s) remaining"))) : __t("pdf_audit.ui.issue_recount_unavailable_ai_audit_throttled", "issue recount unavailable (AI audit throttled)")), 'success'); // C4: deterministic-only re-audit has issues=null — never render "null issue(s)"
-    else addToast(t('pdf_audit.issue.edit_applied_no_reaudit') || '✏ Edit applied. (Couldn’t re-score automatically — the preview is updated; re-run audit when ready.)', 'info');
+    try {
+      if (!_commitHtmlPendingVerification(operationTicket, newHtml, { _preCmdHtml: html, _lastCmdDiff: null })) {
+        _setIssueEdit(prev => prev[key] ? { ...prev, [key]: { ...prev[key], saving: false } } : prev);
+        return;
+      }
+      _toastForRemediationOperation(operationTicket, t('pdf_audit.issue.edit_saved') || '✏ Manual edit applied — re-checking…', 'info');
+      const res = await _reauditAndScore(newHtml, null, operationTicket);
+      if (_remediationOperationIsCurrent(operationTicket)) {
+        _setIssueEdit(prev => { const n = { ...prev }; delete n[key]; return n; });   // close the editor
+        _setIssueSourceOpen(prev => ({ ...prev, [key]: false }));                      // collapse the source panel
+        if (res && res.ok) _toastForRemediationOperation(operationTicket, (t('pdf_audit.issue.edit_rechecked') || '📊 Re-checked: ') + res.score + '/100 · ' + (Number.isFinite(res.issues) ? (res.issues + (" " + __t("pdf_audit.ui.issue_s_remaining", "issue(s) remaining"))) : __t("pdf_audit.ui.issue_recount_unavailable_ai_audit_throttled", "issue recount unavailable (AI audit throttled)")), 'success');
+        else _toastForRemediationOperation(operationTicket, t('pdf_audit.issue.edit_applied_no_reaudit') || '✏ Edit applied. (Couldn’t re-score automatically — the preview is updated; re-run audit when ready.)', 'info');
+      }
+    } finally {
+      _completeRemediationOperation(operationTicket);
+    }
   };
 
   // S1 (2026-06-23): scope → intent → AGENT apply. The expert describes a fix in words; the agent edits
@@ -3908,34 +4208,45 @@ function PdfAuditView(props) {
     if (typeof processExpertCommand !== 'function') { addToast(t('pdf_audit.issue.ai_unavailable') || 'The AI agent is unavailable right now — edit the HTML directly above instead.', 'info'); return; }
     const original = String((ed && ed.original) || '');
     if (!original) return;
-    const _commitToken = _captureAsyncHtmlToken();
-    const _sourceHtml = String((_commitToken && _commitToken.html) || '');
+    const _sourceHtml = String((pdfFixResultRef && pdfFixResultRef.current && pdfFixResultRef.current.accessibleHtml) || '');
+    const operationTicket = _beginRemediationOperation('scoped-intent-edit', false, {
+      sourceHtml: _sourceHtml,
+      cancelUi: () => { _setIssueEdit((prev) => prev[key] ? { ...prev, [key]: { ...prev[key], saving: false } } : prev); },
+    });
     _setIssueEdit((prev) => ({ ...prev, [key]: { ...prev[key], saving: true } }));
-    addToast(t('pdf_audit.issue.ai_running') || '✨ Asking the AI to apply that to this section…', 'info');
-    let result = null;
-    try { result = await processExpertCommand(intent, original, {}); } catch (_) {}
-    let edited = result && result.html ? result.html : null;
-    if (edited && /<body[\s>]/i.test(edited)) { const m = edited.match(/<body[^>]*>([\s\S]*?)<\/body>/i); if (m) edited = m[1].trim(); } // unwrap if the agent returned a full doc
-    if (!edited || edited === original) { _setIssueEdit((prev) => ({ ...prev, [key]: { ...prev[key], saving: false } })); addToast(t('pdf_audit.issue.ai_nochange') || 'The AI made no change here (or it was busy) — rephrase, or edit the HTML directly above.', 'info'); return; }
-    const sp = _spliceBlock(_sourceHtml, original, edited);
-    if (!sp.ok) {
-      _setIssueEdit((prev) => ({ ...prev, [key]: { ...prev[key], saving: false } }));
-      addToast(sp.reason === 'ambiguous'
-        ? (t('pdf_audit.issue.edit_ambiguous') || 'This exact markup appears more than once — use the Expert Workbench for a targeted fix instead.')
-        : (t('pdf_audit.issue.edit_moved') || 'That section changed since you opened it — close and reopen Source, then try again.'),
-        sp.reason === 'ambiguous' ? 'info' : 'error');
-      return;
+    _toastForRemediationOperation(operationTicket, t('pdf_audit.issue.ai_running') || '✨ Asking the AI to apply that to this section…', 'info');
+    try {
+      let result = null;
+      try { result = await processExpertCommand(intent, original, { signal: operationTicket.controller && operationTicket.controller.signal }); } catch (_) {}
+      if (!_remediationOperationSourceIsCurrent(operationTicket)) {
+        _setIssueEdit((prev) => prev[key] ? { ...prev, [key]: { ...prev[key], saving: false } } : prev);
+        return;
+      }
+      let edited = result && result.html ? result.html : null;
+      if (edited && /<body[\s>]/i.test(edited)) { const m = edited.match(/<body[^>]*>([\s\S]*?)<\/body>/i); if (m) edited = m[1].trim(); } // unwrap if the agent returned a full doc
+      if (!edited || edited === original) { _setIssueEdit((prev) => ({ ...prev, [key]: { ...prev[key], saving: false } })); _toastForRemediationOperation(operationTicket, t('pdf_audit.issue.ai_nochange') || 'The AI made no change here (or it was busy) — rephrase, or edit the HTML directly above.', 'info'); return; }
+      const sp = _spliceBlock(_sourceHtml, original, edited);
+      if (!sp.ok) {
+        _setIssueEdit((prev) => ({ ...prev, [key]: { ...prev[key], saving: false } }));
+        _toastForRemediationOperation(operationTicket, sp.reason === 'ambiguous'
+          ? (t('pdf_audit.issue.edit_ambiguous') || 'This exact markup appears more than once — use the Expert Workbench for a targeted fix instead.')
+          : (t('pdf_audit.issue.edit_moved') || 'That section changed since you opened it — close and reopen Source, then try again.'),
+          sp.reason === 'ambiguous' ? 'info' : 'error');
+        return;
+      }
+      const _before = _sourceHtml;
+      if (!_commitHtmlPendingVerification(operationTicket, sp.html, { _preCmdHtml: _before })) {
+        _setIssueEdit((prev) => ({ ...prev, [key]: { ...prev[key], saving: false } }));
+        _toastForRemediationOperation(operationTicket, t('pdf_audit.issue.edit_moved') || 'The document changed while the AI was working — its stale result was discarded.', 'info'); return;
+      }
+      _setIssueEdit((prev) => { const n = { ...prev }; delete n[key]; return n; });
+      _setIssueSourceOpen((prev) => ({ ...prev, [key]: false }));
+      _toastForRemediationOperation(operationTicket, t('pdf_audit.issue.ai_applied') || '✨ Applied to this section — re-checking…', 'success');
+      const _ra = await _reauditAndScore(sp.html, null, operationTicket);
+      if (_ra && _ra.ok === false) _toastForRemediationOperation(operationTicket, t('pdf_audit.issue.ai_norescore') || '✨ Applied. Couldn’t re-score automatically (the checker was busy) — the document is updated; re-run the audit when ready.', 'info');
+    } finally {
+      _completeRemediationOperation(operationTicket);
     }
-    const _before = _sourceHtml;
-    if (!_commitAsyncHtmlIfCurrent(_commitToken, (p) => ({ ...p, accessibleHtml: sp.html, _preCmdHtml: _before }))) {
-      _setIssueEdit((prev) => ({ ...prev, [key]: { ...prev[key], saving: false } }));
-      addToast(t('pdf_audit.issue.edit_moved') || 'The document changed while the AI was working — its stale result was discarded.', 'info'); return;
-    }
-    _setIssueEdit((prev) => { const n = { ...prev }; delete n[key]; return n; });
-    _setIssueSourceOpen((prev) => ({ ...prev, [key]: false }));
-    addToast(t('pdf_audit.issue.ai_applied') || '✨ Applied to this section — re-checking…', 'success');
-    const _ra = await _reauditAndScore(sp.html, null);
-    if (_ra && _ra.ok === false) addToast(t('pdf_audit.issue.ai_norescore') || '✨ Applied. Couldn’t re-score automatically (the checker was busy) — the document is updated; re-run the audit when ready.', 'info');
   };
 
   // S1 freehand region-select (2026-06-23). The user drags a box over the preview; this resolves it to the
@@ -4186,16 +4497,20 @@ function PdfAuditView(props) {
       if (ownsTicket) _completeRemediationOperation(operationTicket);
       return;
     }
-    const origin = _paletteSnapshotRef.current || sourceHtml;
+    // Apply onto live sourceHtml when edits intervened after the last palette so edits are never wiped;
+    // applyPaletteToHtml already strips its own /*__ALLO_PALETTE__*/ block before injecting the new palette.
+    const noInterveningEdits = !!(_paletteSnapshotRef.current && _paletteAppliedHtmlRef.current === sourceHtml);
+    const origin = noInterveningEdits ? _paletteSnapshotRef.current : sourceHtml;
     if (ownsTicket) setPaletteBusy(true);
     try {
       const built = (typeof _docPipeline.buildPaletteCss === 'function') ? _docPipeline.buildPaletteCss(preset.tokens) : null;
       const newHtml = _docPipeline.applyPaletteToHtml(origin, preset.tokens);
       if (newHtml && newHtml !== sourceHtml) {
-        if (!_paletteSnapshotRef.current) _paletteSnapshotRef.current = sourceHtml; // first apply → snapshot the pre-palette state
+        if (!noInterveningEdits) _paletteSnapshotRef.current = sourceHtml;
         const worst = (built && built.report && built.report.length) ? Math.round(Math.min.apply(null, built.report.map((r) => r.after)) * 10) / 10 : null;
         const _snap = _paletteSnapshotRef.current;
         if (!_commitHtmlPendingVerification(operationTicket, newHtml, { _preCmdHtml: _snap })) return;
+        _paletteAppliedHtmlRef.current = newHtml;
         setAppliedPalette({ id: preset.id, name: preset.name, worst: worst, allPass: built ? built.allPass : true });
         _toastForRemediationOperation(operationTicket, (t('pdf_audit.palette.applied') || '🎨 Applied palette:') + ' ' + preset.name + ' — re-checking contrast…', 'info');
         await _reauditAndScore(newHtml, null, operationTicket);
@@ -4249,11 +4564,18 @@ function PdfAuditView(props) {
     if (!sourceHtml || !_remediationOperationSourceIsCurrent(operationTicket)) { _completeRemediationOperation(operationTicket); return; }
     setPaletteBusy(true);
     try {
-      if (!_commitHtmlPendingVerification(operationTicket, snap, { _preCmdHtml: sourceHtml })) return;
+      // If edits happened after the palette was applied, strip only the injected palette markers
+      // from sourceHtml so intervening user edits are preserved instead of overwritten by stale snap.
+      const OPEN = '/*__ALLO_PALETTE__*/', CLOSE = '/*__ALLO_PALETTE_END__*/';
+      const targetHtml = (_paletteAppliedHtmlRef.current === sourceHtml)
+        ? snap
+        : sourceHtml.split(OPEN).map((seg, i) => i === 0 ? seg : seg.slice(seg.indexOf(CLOSE) === -1 ? 0 : seg.indexOf(CLOSE) + CLOSE.length)).join('');
+      if (!_commitHtmlPendingVerification(operationTicket, targetHtml, { _preCmdHtml: sourceHtml })) return;
       _paletteSnapshotRef.current = null;
+      _paletteAppliedHtmlRef.current = null;
       setAppliedPalette(null);
       _toastForRemediationOperation(operationTicket, t('pdf_audit.palette.reverted') || '↩ Reverted to the original colours.', 'info');
-      try { await _reauditAndScore(snap, null, operationTicket); } catch (_) {}
+      try { await _reauditAndScore(targetHtml, null, operationTicket); } catch (_) {}
     } finally {
       if (_completeRemediationOperation(operationTicket)) setPaletteBusy(false);
     }
@@ -4331,7 +4653,7 @@ function PdfAuditView(props) {
   useEffect(() => { setPdfMetaOverride(null); }, [pendingPdfFile && pendingPdfFile.name]);
 
 
-  const _auxiliaryWorkBusy = verificationRefreshBusy || veraPdfBusy || veraPdfFixing || _paletteBusy || _restyleProposalsBusy || smartTableBusy || glossaryAppendixBusy || legacyTransformBusy || easyReadBusy || !!previewAuditBusy || pdfTranslateBusy || plainLangBusy || pdfFieldBusy;
+  const _auxiliaryWorkBusy = verificationRefreshBusy || veraPdfBusy || veraPdfFixing || _paletteBusy || _restyleProposalsBusy || smartTableBusy || glossaryAppendixBusy || legacyTransformBusy || easyReadBusy || !!previewAuditBusy || pdfTranslateBusy || plainLangBusy || pdfFieldBusy || isAgentRunning;
   const _modalWorkBusy = batchActionBusy || oneClickRemediationBusy || _remediationBusy || pdfAutoContinueRunning || pdfBatchProcessing || batchIngesting || mediaDigesting || applyingRemarkup || !!webJobBusy || _auxiliaryWorkBusy;
   // Consult live owners as well as render flags: a click can precede React committing busy state.
   const _modalHasActiveWork = () => _modalWorkBusy || _batchActionBusyRef.current || _oneClickRemediationBusyRef.current
@@ -4501,6 +4823,7 @@ function PdfAuditView(props) {
       // _paletteSnapshotRef, whose stale snapshot lets palette Revert OVERWRITE
       // this freshly-loaded doc with the prior one. Reset every per-document holdover.
       _paletteSnapshotRef.current = null;
+      _paletteAppliedHtmlRef.current = null;
       _selectTaggedArtifact(null);
       _lastTaggedDeliveryRef.current = null;
       _taggedGateBytesRef.current = null;
@@ -4523,6 +4846,25 @@ function PdfAuditView(props) {
       setRestyleDropped(0);
       setRegionArmed(false);
       setTagOutline(null);
+      setVeraPdfAutoSkipped(null);
+      setAgentActivityLog([]);
+      setExpertCommandInput('');
+      setShowTranslationCompare(false);
+      setShowPlainCompare(false);
+      setDiffViewOpen(false);
+      setSmartTableOpen(false);
+      try { if (factCheckAbortRef.current) factCheckAbortRef.current.abort(); } catch (_) {}
+      factCheckAbortRef.current = null;
+      _reviewedHtmlSnapshotRef.current = null;
+      setFactCheckRunning(false);
+      setFactCheckStep('');
+      setFactCheckResult(null);
+      setFactFlagDecisions({});
+      setFactReferenceText('');
+      setShowFactRefBox(false);
+      setShowAiRecallFlags(false);
+      setHumanReviewChecked(false);
+      setEditedSinceReview(false);
     };
     const reader = new FileReader();
     reader.onload = async (ev) => {
@@ -4617,7 +4959,19 @@ function PdfAuditView(props) {
           verificationHtmlBinding: project.verificationHtmlBinding || null,
           verificationState: project.verificationState || 'unavailable',
           verificationReasons: Array.isArray(project.verificationReasons) ? project.verificationReasons : [],
+          verificationExtraReasons: Array.isArray(project.verificationExtraReasons) ? project.verificationExtraReasons : [],
+          verificationScope: project.verificationScope || null,
           verificationReviewCount: Number.isFinite(project.verificationReviewCount) ? project.verificationReviewCount : 0,
+          languageReviewRequired: !!project.languageReviewRequired,
+          languageReviewReason: project.languageReviewReason || null,
+          documentLanguage: project.documentLanguage || project.detectedLanguage || null,
+          activeContent: (project.activeContent && typeof project.activeContent === 'object') ? project.activeContent : null,
+          stylesheetSignoffs: Array.isArray(project.stylesheetSignoffs) ? project.stylesheetSignoffs : [],
+          reviewTriage: (project.reviewTriage && typeof project.reviewTriage === 'object') ? project.reviewTriage : null,
+          _scoreSource: project._scoreSource || null,
+          _scoreIsBlended: !!project._scoreIsBlended,
+          _verificationExpertReview: !!project._verificationExpertReview,
+          _expertReviewBeforeVerification: (project._expertReviewBeforeVerification && typeof project._expertReviewBeforeVerification === 'object') ? project._expertReviewBeforeVerification : null,
           afterScoreVerified: !!project.afterScoreVerified,
           requiresManualReview: !!project.requiresManualReview,
           verificationAudit: project.verificationAudit || null,
@@ -4637,12 +4991,36 @@ function PdfAuditView(props) {
           remainingIssues: project.remainingIssues != null ? project.remainingIssues : 0,
           autoFixPasses: project.autoFixPasses || 0,
           humanEditsAdopted: Number(project.humanEditsAdopted) || 0,
-          sourceStructure: window.AlloModules.RemediationReview.normalizeSourceModel(project.sourceStructure),
-          preservationAcknowledgments: window.AlloModules.RemediationReview.acknowledgments(project.preservationAcknowledgments),
+          sourceStructure: (window.AlloModules && window.AlloModules.RemediationReview && typeof window.AlloModules.RemediationReview.normalizeSourceModel === 'function') ? window.AlloModules.RemediationReview.normalizeSourceModel(project.sourceStructure) : (project.sourceStructure || null),
+          preservationAcknowledgments: (window.AlloModules && window.AlloModules.RemediationReview && typeof window.AlloModules.RemediationReview.acknowledgments === 'function') ? window.AlloModules.RemediationReview.acknowledgments(project.preservationAcknowledgments) : ((project.preservationAcknowledgments && typeof project.preservationAcknowledgments === 'object') ? project.preservationAcknowledgments : {}),
+          preservationReviewDecisions: (window.AlloModules && window.AlloModules.RemediationReview && typeof window.AlloModules.RemediationReview.normalizeReviewDecisions === 'function') ? window.AlloModules.RemediationReview.normalizeReviewDecisions(project.preservationReviewDecisions) : ((project.preservationReviewDecisions && typeof project.preservationReviewDecisions === 'object') ? project.preservationReviewDecisions : {}),
           candidateRejectionCount: Math.max(0, Number(project.candidateRejectionCount) || 0),
           candidateRejections: Array.isArray(project.candidateRejections) ? project.candidateRejections.slice(0, 100).filter(entry => entry && typeof entry === 'object').map(entry => ({ pass: Number(entry.pass) || 0, chunkId: String(entry.chunkId || '').slice(0, 80), phase: String(entry.phase || '').slice(0, 40), reason: String(entry.reason || '').slice(0, 120), ...(typeof entry.sourceLocation === 'string' ? { sourceLocation: entry.sourceLocation.slice(0, 100) } : {}) })) : [],
           reviewedFindings: (project.reviewedFindings && typeof project.reviewedFindings === 'object') ? project.reviewedFindings : null,
           reviewDecisions: (project.reviewDecisions && typeof project.reviewDecisions === 'object') ? project.reviewDecisions : null,
+          humanReviewSignOff: (project.humanReviewSignOff && typeof project.humanReviewSignOff === 'object' && project.humanReviewSignOff.reviewedAt) ? {
+            reviewedAt: String(project.humanReviewSignOff.reviewedAt || '').slice(0, 40),
+            reviewedOn: String(project.humanReviewSignOff.reviewedOn || '').slice(0, 32),
+            reviewerName: String(project.humanReviewSignOff.reviewerName || '').slice(0, 80),
+            openItems: Math.max(0, Number(project.humanReviewSignOff.openItems) || 0),
+            correctionsApplied: Math.max(0, Number(project.humanReviewSignOff.correctionsApplied) || 0),
+            contentHash: String(project.humanReviewSignOff.contentHash || '').slice(0, 80),
+          } : null,
+          editedSinceReview: !!project.editedSinceReview,
+          factCorrections: Array.isArray(project.factCorrections) ? project.factCorrections.slice(0, 200).filter(entry => entry && typeof entry === 'object').map(entry => ({
+            before: String(entry.before || '').slice(0, 400),
+            after: String(entry.after || '').slice(0, 400),
+            evidence: String(entry.evidence || '').slice(0, 40),
+            at: String(entry.at || '').slice(0, 40),
+          })) : [],
+          factReviewSummary: (project.factReviewSummary && typeof project.factReviewSummary === 'object') ? {
+            checkedAt: String(project.factReviewSummary.checkedAt || '').slice(0, 40),
+            flagged: Math.max(0, Number(project.factReviewSummary.flagged) || 0),
+            applied: Math.max(0, Number(project.factReviewSummary.applied) || 0),
+            kept: Math.max(0, Number(project.factReviewSummary.kept) || 0),
+            dismissed: Math.max(0, Number(project.factReviewSummary.dismissed) || 0),
+            webSearchStatus: String(project.factReviewSummary.webSearchStatus || '').slice(0, 32),
+          } : null,
           _audioJobMeta: project._audioJobMeta || null,
           _translation: project._translation || null,
           _plainLanguage: project._plainLanguage || null,
@@ -4670,6 +5048,13 @@ function PdfAuditView(props) {
         setRegionArmed(false);
         setTagOutline(null);
         _resetPerDocHoldovers();
+        if (_normalizedLoadedFixResult.humanReviewSignOff && _normalizedLoadedFixResult.humanReviewSignOff.reviewedAt && !_normalizedLoadedFixResult.editedSinceReview) {
+          _reviewedHtmlSnapshotRef.current = _normalizedLoadedFixResult.accessibleHtml;
+          setHumanReviewChecked(true);
+          if (_normalizedLoadedFixResult.humanReviewSignOff.reviewerName) setHumanReviewerName(_normalizedLoadedFixResult.humanReviewSignOff.reviewerName);
+        } else if (_normalizedLoadedFixResult.editedSinceReview) {
+          setEditedSinceReview(true);
+        }
         _restoreHistoryAndPrefs();
         if (project.multiSession && Array.isArray(project.multiSession.ranges) && project.multiSession.ranges.length > 0) {
           setPdfMultiSession(project.multiSession);
@@ -5059,6 +5444,7 @@ function PdfAuditView(props) {
                           if (_sourceLanguageReviewRequired) {
                             fixed = fixed.replace(/(<html\b[^>]*?)\s+lang\s*=\s*(["'])en\2([^>]*>)/i, (_m, before, _quote, after) => before + after);
                           }
+                          fixed = _viewSanitizeMarkupForExport(fixed, _docPipeline);
 
                           setPdfFixStep('Verifying static source with all engines...');
                           const [finalAi, finalAxe, finalEa] = await Promise.all([
@@ -5526,7 +5912,7 @@ tr:hover{background:#1e293b50}
   <div class="card"><div class="card-title">Need Expert Review</div><div class="card-value" style="color:${(summary?.needsExpert||0) > 0 ? '#f87171' : '#4ade80'}">${summary?.needsExpert || 0}</div><div class="card-sub">${summary?.reviewRequired ?? 0} verification review · ${needsWork.length} below 70 · ${good.length} between 70-89 · ${unknown.length} score unknown</div></div>
 </div>
 
-${summary && summary.verificationStates ? '<div class="section"><h2>WCAG Verification (AI + axe-core + Equal Access)</h2><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px">' + ['complete', 'review-required', 'partial', 'unavailable'].map((k) => '<span style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 14px"><strong style="color:' + (k === 'complete' ? '#4ade80' : k === 'review-required' ? '#fbbf24' : '#cbd5e1') + '">' + (summary.verificationStates[k] || 0) + '</strong> ' + k.replace('-', ' ') + '</span>').join('') + '</div><p style="font-size:11px;color:#cbd5e1;margin-top:8px">"Fully verified" needs every engine to complete with zero review findings — a review state is a checklist item, not a failure.</p></div>' : ''}
+${summary && summary.verificationStates ? '<div class="section"><h2>WCAG Verification (AI + axe-core + Equal Access)</h2><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:13px">' + ['complete', 'complete-for-tested-scope', 'review-required', 'partial', 'unavailable'].filter((k) => k !== 'complete-for-tested-scope' || (summary.verificationStates[k] || 0) > 0).map((k) => '<span style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 14px"><strong style="color:' + (k === 'complete' || k === 'complete-for-tested-scope' ? '#4ade80' : k === 'review-required' ? '#fbbf24' : '#cbd5e1') + '">' + (summary.verificationStates[k] || 0) + '</strong> ' + k.replace(/-/g, ' ') + '</span>').join('') + '</div><p style="font-size:11px;color:#cbd5e1;margin-top:8px">"Fully verified" needs every engine to complete with zero review findings — a review state is a checklist item, not a failure.</p></div>' : ''}
 
 <div class="section">
   <h2>Score Distribution</h2>
@@ -5551,15 +5937,15 @@ ${summary && summary.verificationStates ? '<div class="section"><h2>WCAG Verific
       </div>
       <div style="background:#dc262620;border:1px solid #dc262640;border-radius:8px;padding:12px;text-align:center">
         <div style="font-size:24px;font-weight:900;color:#f87171">${needsWork.length}</div>
-        <div style="font-size:10px;color:#f87171;font-weight:700">NEEDS WORK (<70)</div>
+        <div style="font-size:10px;color:#f87171;font-weight:700">NEEDS WORK (&lt;70)</div>
       </div>
-    </div>
-  </div>
-</div>
       <div style="background:#64748b20;border:1px solid #64748b40;border-radius:8px;padding:12px;text-align:center">
         <div style="font-size:24px;font-weight:900;color:#cbd5e1">${unknown.length}</div>
         <div style="font-size:10px;color:#cbd5e1;font-weight:700">UNKNOWN SCORE</div>
       </div>
+    </div>
+  </div>
+</div>
 
 <div class="section">
   <h2>Document Details</h2>
@@ -5570,7 +5956,8 @@ ${summary && summary.verificationStates ? '<div class="section"><h2>WCAG Verific
     const after = afterKnown ? r.afterScore : null;
     const cls = !afterKnown ? 'unknown' : after >= 90 ? 'excellent' : after >= 70 ? 'good' : 'needs-work';
     const gain = (r && r.afterScore != null && r.beforeScore != null) ? ((r.afterScore - r.beforeScore >= 0 ? '+' : '') + (r.afterScore - r.beforeScore)) : '—';
-    return '<tr><td>' + (i+1) + '</td><td>' + esc(f.fileName) + '</td><td>' + (Number.isFinite(r?.beforeScore) ? r.beforeScore : 'Unknown') + '</td><td><span class="score-badge ' + cls + '">' + (afterKnown ? after : 'Unknown') + '</span></td><td>' + gain + '</td><td>' + (r?.autoFixPasses ?? '—') + '</td><td>' + esc((r && r.verificationState) || '—') + '</td><td>' + (f.status === 'done' ? '✅' : '❌ ' + esc(f.error || '')) + '</td></tr>';
+    const statusCell = f.status === 'done' ? '✅' : (f.status === 'failed' ? ('❌ ' + esc(f.error || 'Failed')) : ('⏳ ' + esc(f.status || 'pending')));
+    return '<tr><td>' + (i+1) + '</td><td>' + esc(f.fileName) + '</td><td>' + (Number.isFinite(r?.beforeScore) ? r.beforeScore : 'Unknown') + '</td><td><span class="score-badge ' + cls + '">' + (afterKnown ? after : 'Unknown') + '</span></td><td>' + gain + '</td><td>' + (r?.autoFixPasses ?? '—') + '</td><td>' + esc((r && r.verificationState) || '—') + '</td><td>' + statusCell + '</td></tr>';
   }).join('')}
   </tbody></table>
 </div>
@@ -6104,7 +6491,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           for (let _i = 0; _i < _binV.length; _i++) _bytesV[_i] = _binV.charCodeAt(_i);
                           const _dmV = _deriveDocMeta(_autoSourceHtml, pendingPdfFile?.name);
                           const _ovV = pdfMetaOverride || {};
-                          const _resV = await createTaggedPdf(_bytesV, _fr, { title: (_ovV.title && _ovV.title.trim()) || _dmV.title, lang: (_ovV.lang && _ovV.lang.trim()) || _dmV.lang || 'en', author: (_ovV.author && _ovV.author.trim()) || undefined, subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(_fr), ..._pdfUaOpt() });
+                          const _resV = await createTaggedPdf(_bytesV, _fr, { title: (_ovV.title && _ovV.title.trim()) || _dmV.title, lang: (_ovV.lang && _ovV.lang.trim()) || _dmV.lang || 'en', author: (_ovV.author && _ovV.author.trim()) || undefined, subject: _pdfSubjectForResult(_fr), modDate: _stableModDate(_fr), ..._pdfUaOpt() });
                           if (!_oneClickDocumentIsCurrent()) return;
                           const _tbV = _resV && _resV.bytes ? _resV.bytes : _resV;
                           if (_tbV && _autoSetupOperation === _veraPdfValidationGenerationRef.current
@@ -6598,9 +6985,9 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         <button type="button"
                           onClick={async () => {
                             try {
-                              const _quickExec = _alloExecutableActiveContentFindings(pdfAuditResult);
-                              if (_quickExec.length > 0) {
-                                addToast(__t("pdf_audit.ui.quick_original_byte_tagging_is_disabled", "Quick original-byte tagging is disabled because this PDF contains executable actions. Run Make Accessible, then use the clean tagged-PDF export."), 'warning');
+                              const _quickDecision = _alloActiveContentDecision(pdfAuditResult);
+                              if (!_quickDecision.ok) {
+                                addToast(__t("pdf_audit.ui.quick_original_byte_tagging_is_disabled", "Quick original-byte tagging is disabled because this PDF contains active content, embedded files, or structures that could not be verified safely. Run Make Accessible, then use the clean tagged-PDF export."), 'warning');
                                 return;
                               }
                               const freshBase64 = await ensurePdfBase64();
@@ -6626,7 +7013,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                               const summary = (_result && _result.summary) || null;
                               if (!taggedBytes) { addToast(t('toasts.tagged_pdf_generation_returned_bytes'), 'error'); return; }
                               _selectTaggedArtifact(taggedBytes); // select a new artifact generation; baseline bytes have no veraPDF verdict
-                              _lastTaggedDeliveryRef.current = null; // M14: delivery state unknown until a download actually fires
+                              _setLastTaggedDelivery(null); // M14: delivery state unknown until a download actually fires
                               // These baseline bytes were NOT validated by veraPDF — drop any stale verdict so the
                               // live UI + signed audit trail never pair it with this (different) artifact.
                               setLastTaggedValidation(null);
@@ -6644,11 +7031,11 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   confirmLabel: __t("pdf_audit.ui.download_unverified_pdf", "Download unverified PDF"),
                                   tone: 'danger',
                                 });
-                                if (!_blProceed) { _lastTaggedDeliveryRef.current = { withheld: true, reason: 'baseline post-save structure check failed (declined)' }; addToast(__t("pdf_audit.ui.download_cancelled_the_baseline_tagged_pdf", "Download cancelled — the baseline tagged PDF did not pass verification."), 'info'); return; } // M14
+                                if (!_blProceed) { _setLastTaggedDelivery({ withheld: true, reason: 'baseline post-save structure check failed (declined)' }); addToast(__t("pdf_audit.ui.download_cancelled_the_baseline_tagged_pdf", "Download cancelled — the baseline tagged PDF did not pass verification."), 'info'); return; } // M14
                               }
                               const blob = new Blob([taggedBytes], { type: 'application/pdf' });
                               safeDownloadBlob(blob, baseTitle + '-tagged-baseline.pdf');
-                              _lastTaggedDeliveryRef.current = { withheld: false }; // M14: actually handed over
+                              _setLastTaggedDelivery({ withheld: false }); // M14: actually handed over
                               if (summary) {
                                   const parts = [];
                                   if (summary.headings) parts.push(summary.headings + (summary.headings === 1 ? ' heading' : ' headings'));
@@ -6897,9 +7284,21 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
             ) : pdfAuditResult && (
               <div className="pdf-workspace-results" role="region" aria-label={_auditScoreKnown ? (pdfAuditResult._isWebAudit ? __t("pdf_audit.ui.static_html_source_audit_evidence_score", "Static HTML source audit. Evidence score: {v1} out of 100. Verification: {v2}.", { v1: pdfAuditResult.score, v2: pdfAuditResult.verificationState || 'partial' }) : __t("pdf_audit.ui.pdf_accessibility_audit_complete_score_out", "PDF accessibility audit complete. Score: {v1} out of 100.", { v1: pdfAuditResult.score })) : __t("pdf_audit.ui.accessibility_audit_coverage_is_incomplete_n", "Accessibility audit coverage is incomplete; no numeric score is available.")}>
                 {pdfFixResult && (
-                  <div role="tablist" aria-label={t('pdf_audit.tabs.aria') || 'Audit view'} className="flex gap-1 mb-3 bg-slate-100 p-1 rounded-xl w-fit">
-                    <button type="button" data-help-key="pdf_audit_results_tab_remediation_btn" role="tab" aria-selected={pdfAuditTab === 'results'} onClick={() => setPdfAuditTab('results')} className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors ${pdfAuditTab === 'results' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>{t('pdf_audit.tabs.remediation_results') || 'Remediation Results'}</button>
-                    <button type="button" data-help-key="pdf_audit_results_tab_original_btn" role="tab" aria-selected={pdfAuditTab === 'original'} onClick={() => setPdfAuditTab('original')} className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors ${pdfAuditTab === 'original' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>{t('pdf_audit.tabs.original_audit') || 'Original Audit'}</button>
+                  <div
+                    role="tablist"
+                    aria-label={t('pdf_audit.tabs.aria') || 'Audit view'}
+                    onKeyDown={(e) => {
+                      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+                      e.preventDefault();
+                      const nextTab = e.key === 'Home' ? 'results' : e.key === 'End' ? 'original' : (pdfAuditTab === 'results' ? 'original' : 'results');
+                      setPdfAuditTab(nextTab);
+                      const nextBtn = e.currentTarget.querySelector(nextTab === 'results' ? '#pdf-audit-tab-results' : '#pdf-audit-tab-original');
+                      if (nextBtn && typeof nextBtn.focus === 'function') nextBtn.focus();
+                    }}
+                    className="flex gap-1 mb-3 bg-slate-100 p-1 rounded-xl w-fit"
+                  >
+                    <button id="pdf-audit-tab-results" type="button" data-help-key="pdf_audit_results_tab_remediation_btn" role="tab" aria-selected={pdfAuditTab === 'results'} aria-controls={pdfAuditTab === 'results' ? 'pdf-audit-tabpanel-active' : undefined} tabIndex={pdfAuditTab === 'results' ? 0 : -1} onClick={() => setPdfAuditTab('results')} className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors ${pdfAuditTab === 'results' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>{t('pdf_audit.tabs.remediation_results') || 'Remediation Results'}</button>
+                    <button id="pdf-audit-tab-original" type="button" data-help-key="pdf_audit_results_tab_original_btn" role="tab" aria-selected={pdfAuditTab === 'original'} aria-controls={pdfAuditTab === 'original' ? 'pdf-audit-tabpanel-active' : undefined} tabIndex={pdfAuditTab === 'original' ? 0 : -1} onClick={() => setPdfAuditTab('original')} className={`px-4 py-2 rounded-lg text-xs font-bold transition-colors ${pdfAuditTab === 'original' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'}`}>{t('pdf_audit.tabs.original_audit') || 'Original Audit'}</button>
                   </div>
                 )}
                 {!pdfFixResult && (
@@ -7037,7 +7436,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                 </div>
                 )}
 
-                <div role="group" className="p-5 space-y-4" aria-labelledby="pdf-audit-title">
+                <div id="pdf-audit-tabpanel-active" role={pdfFixResult ? 'tabpanel' : 'group'} className="p-5 space-y-4" aria-labelledby={pdfFixResult ? (pdfAuditTab === 'results' ? 'pdf-audit-tab-results' : 'pdf-audit-tab-original') : 'pdf-audit-title'}>
                   {(!pdfFixResult || pdfAuditTab === 'original') && (<>
                   {/* Document info */}
                   <div className="flex gap-2 flex-wrap" role="list" aria-label={t('pdf_audit.doc_props.aria') || 'Document properties'}>
@@ -9798,11 +10197,278 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                     );
                   })()}
 
-                  {pdfFixResult && pdfFixResult.accessibleHtml && <_PdfPreservationReview key={pdfDocumentEpoch} result={pdfFixResult} captureToken={_captureAsyncHtmlToken} commitMetadata={_commitAsyncHtmlIfCurrent} onWorkbench={command => {
+                  {pdfFixResult && pdfFixResult.accessibleHtml && <_PdfPreservationReview key={pdfDocumentEpoch} result={pdfFixResult} captureToken={_captureAsyncHtmlToken} commitMetadata={_commitAsyncHtmlIfCurrent} onReviewDecisionsChange={nextDecisions => {
+                    const token = _captureAsyncHtmlToken();
+                    _commitAsyncHtmlIfCurrent(token, prev => ({ ...prev, preservationReviewDecisions: nextDecisions }));
+                  }} onWorkbench={command => {
                     setExpertCommandInput(command);
                     const section = document.getElementById('allo-sec-workbench');
                     if (section) { section.open = true; section.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); }
                   }} />}
+                  {/* ── Part 5 (2026-12-13): Opt-in Fact Flags (strictly separate from accessibility & fidelity findings) ── */}
+                  {pdfFixResult && pdfFixResult.accessibleHtml && (() => {
+                    const _frAllFlags = (factCheckResult && Array.isArray(factCheckResult.flags)) ? factCheckResult.flags : [];
+                    const _frPrimary = _frAllFlags.filter((fl) => fl && fl.basis !== 'ai-recall');
+                    const _frRecall = _frAllFlags.filter((fl) => fl && fl.basis === 'ai-recall');
+                    const _frBasisLabel = {
+                      'arithmetic-check': 'Arithmetic / date check',
+                      'cited-source': 'Cited web source',
+                      'your-reference': 'Matches your reference text',
+                      'inside-document': 'Contradicts another part of this document',
+                      'agent-source': 'External source (open and check)',
+                      'ai-recall': 'Unverified AI hunch',
+                    };
+                    const _syncFactSummary = (nextDecisions) => {
+                      const applied = Object.values(nextDecisions).filter((v) => v === 'applied').length;
+                      const kept = Object.values(nextDecisions).filter((v) => v === 'kept').length;
+                      return {
+                        checkedAt: (factCheckResult && factCheckResult.checkedAt) || new Date().toISOString(),
+                        flagged: _frPrimary.length,
+                        applied,
+                        kept,
+                        dismissed: 0,
+                        webSearchStatus: (factCheckResult && factCheckResult.webSearchStatus) || 'unavailable',
+                      };
+                    };
+                    const _runFactCheck = async () => {
+                      if (!_docPipeline || typeof _docPipeline.runFactCheckReview !== 'function') {
+                        addToast(__t('pdf_audit.fact_review.unavailable', 'Fact check helper is still loading. Please retry in a moment.'), 'error');
+                        return;
+                      }
+                      try { if (factCheckAbortRef.current) factCheckAbortRef.current.abort(); } catch (_) {}
+                      const ctrl = new AbortController();
+                      factCheckAbortRef.current = ctrl;
+                      const startEpoch = pdfDocumentEpoch;
+                      const startHtml = String(pdfFixResultRef.current?.accessibleHtml || pdfFixResult.accessibleHtml || '');
+                      setFactCheckRunning(true);
+                      setFactCheckStep(__t('pdf_audit.fact_review.starting', 'Running local arithmetic, date, and consistency checks…'));
+                      setFactCheckResult(null);
+                      setFactFlagDecisions({});
+                      setShowAiRecallFlags(false);
+                      try {
+                        const res = await _docPipeline.runFactCheckReview(startHtml, {
+                          referenceText: factReferenceText || '',
+                          signal: ctrl.signal,
+                          onProgress: (info) => {
+                            if (ctrl.signal.aborted) return;
+                            if (info && info.label) setFactCheckStep(String(info.label));
+                          },
+                        });
+                        if (ctrl.signal.aborted || startEpoch !== pdfDocumentEpoch) return;
+                        if (String(pdfFixResultRef.current?.accessibleHtml || '') !== startHtml) {
+                          addToast(__t('pdf_audit.fact_review.doc_changed', 'The document changed while checking facts — run Check facts again on the current text.'), 'info');
+                          return;
+                        }
+                        const stamped = { ...(res || {}), checkedAt: new Date().toISOString() };
+                        setFactCheckResult(stamped);
+                        const token = _captureAsyncHtmlToken();
+                        _commitAsyncHtmlIfCurrent(token, (prev) => _viewWithHumanReviewSignOff(prev, {
+                          factReviewSummary: {
+                            checkedAt: stamped.checkedAt,
+                            flagged: Array.isArray(stamped.flags) ? stamped.flags.filter((f) => f && f.basis !== 'ai-recall').length : 0,
+                            applied: 0,
+                            kept: 0,
+                            dismissed: 0,
+                            webSearchStatus: stamped.webSearchStatus || 'unavailable',
+                          },
+                        }, _docPipeline));
+                      } catch (err) {
+                        if (!ctrl.signal.aborted) {
+                          addToast((__t('pdf_audit.fact_review.failed', 'Fact check could not finish: ') + ((err && err.message) || 'unknown error')), 'error');
+                        }
+                      } finally {
+                        if (factCheckAbortRef.current === ctrl) {
+                          factCheckAbortRef.current = null;
+                          setFactCheckRunning(false);
+                          setFactCheckStep('');
+                        }
+                      }
+                    };
+                    const _applyFactFlag = (flag) => {
+                      const FR = _getFactReview();
+                      if (!FR || typeof FR.applySuggestion !== 'function') {
+                        addToast(__t('pdf_audit.fact_review.unavailable', 'Fact check helper is still loading. Please retry in a moment.'), 'error');
+                        return;
+                      }
+                      if (!flag || !flag.canApply || !flag.suggestion || flag.basis === 'ai-recall') return;
+                      const currentHtml = String((pdfFixResultRef.current && pdfFixResultRef.current.accessibleHtml) || pdfFixResult.accessibleHtml || '');
+                      if (!currentHtml) return;
+                      const ticket = _beginRemediationOperation({ kind: 'fact-flag-replace', ownsPdfFixLoading: false });
+                      try {
+                        const doc = new DOMParser().parseFromString(currentHtml, 'text/html');
+                        const rootEl = doc.querySelector('main') || doc.body;
+                        const applied = FR.applySuggestion(rootEl, { ...flag });
+                        if (!applied || !applied.ok) {
+                          const why = applied && applied.reason === 'more-than-one-place'
+                            ? 'That wording appears more than once — use Preview & Edit to change the exact place yourself.'
+                            : (applied && applied.reason === 'crosses-formatting'
+                              ? 'That phrase crosses inline formatting or was not found unchanged — use Preview & Edit to change it yourself.'
+                              : 'That wording could not be replaced automatically — use Preview & Edit to update it yourself.');
+                          addToast(why, 'warning');
+                          return;
+                        }
+                        const nextHtml = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+                        const flagKey = flag.fingerprint || flag.id;
+                        const nextDecisions = { ...factFlagDecisions, [flagKey]: 'applied' };
+                        const prevCorrections = Array.isArray(pdfFixResultRef.current?.factCorrections) ? pdfFixResultRef.current.factCorrections : [];
+                        const ch = applied.change || {};
+                        const nextCorrections = prevCorrections.concat([{
+                          before: String(ch.before || flag.quote || '').slice(0, 400),
+                          after: String(ch.after || flag.suggestion || '').slice(0, 400),
+                          evidence: String(flag.basis || '').slice(0, 40),
+                          at: ch.at || new Date().toISOString(),
+                        }]);
+                        const okCommit = _commitHtmlPendingVerification(ticket, nextHtml, {
+                          _preCmdHtml: currentHtml,
+                          humanEditsAdopted: (Number(pdfFixResultRef.current?.humanEditsAdopted) || 0) + 1,
+                          factCorrections: nextCorrections,
+                          factReviewSummary: _syncFactSummary(nextDecisions),
+                        });
+                        if (!okCommit) {
+                          addToast(__t('pdf_audit.fact_review.doc_changed', 'The document changed before the replacement could be saved. Please try again.'), 'info');
+                          return;
+                        }
+                        setFactFlagDecisions(nextDecisions);
+                        try { if (typeof updatePdfPreview === 'function') updatePdfPreview(); } catch (_) {}
+                        addToast(_inputIsPdf
+                          ? __t('pdf_audit.fact_review.replaced_pdf_note', 'Wording updated. The accessible web page and the rebuilt PDF use the new wording. The original-layout PDF cannot reflect changed words.')
+                          : __t('pdf_audit.fact_review.replaced_note', 'Wording updated in the document. Re-run accessibility checks when ready.'), 'success');
+                      } finally {
+                        _completeRemediationOperation(ticket);
+                      }
+                    };
+                    const _keepFactFlag = (flag) => {
+                      const flagKey = flag.fingerprint || flag.id;
+                      const nextDecisions = { ...factFlagDecisions, [flagKey]: 'kept' };
+                      setFactFlagDecisions(nextDecisions);
+                      const token = _captureAsyncHtmlToken();
+                      _commitAsyncHtmlIfCurrent(token, (prev) => _viewWithHumanReviewSignOff(prev, { factReviewSummary: _syncFactSummary(nextDecisions) }, _docPipeline));
+                    };
+                    return (
+                      <section id="allo-fact-check-panel" aria-labelledby="allo-fact-check-heading" className="mt-4 rounded-2xl border border-sky-200 bg-sky-50/40 p-4 space-y-3 min-w-0 max-w-full">
+                        <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
+                          <div className="min-w-0 flex-1">
+                            <h4 id="allo-fact-check-heading" className="text-sm font-black text-sky-950">{__t('pdf_audit.fact_review.heading', 'Check facts')}</h4>
+                            <p className="text-xs text-slate-800 mt-0.5 break-words">{__t('pdf_audit.fact_review.disclosure', 'Looks for claims that may be wrong. It can miss errors and it can be wrong. Nothing changes unless you choose.')}</p>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+                            <button type="button" onClick={() => setShowFactRefBox((v) => !v)} aria-expanded={showFactRefBox} className="px-3 py-1.5 rounded-lg border border-sky-300 bg-white text-sky-900 text-xs font-bold hover:bg-sky-50 max-w-full">
+                              {showFactRefBox ? __t('pdf_audit.fact_review.hide_ref', 'Hide reference text') : __t('pdf_audit.fact_review.compare_ref', 'Compare with my text')}
+                            </button>
+                            {factCheckRunning ? (
+                              <button type="button" onClick={() => { try { if (factCheckAbortRef.current) factCheckAbortRef.current.abort(); } catch (_) {} }} className="px-3 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 max-w-full">
+                                {__t('pdf_audit.fact_review.cancel', 'Cancel check')}
+                              </button>
+                            ) : (
+                              <button type="button" onClick={_runFactCheck} className="px-3 py-1.5 rounded-lg bg-sky-800 text-white text-xs font-bold hover:bg-sky-900 max-w-full">
+                                {factCheckResult ? __t('pdf_audit.fact_review.run_again', 'Check facts again') : __t('pdf_audit.fact_review.run', 'Check facts')}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                        {showFactRefBox && (
+                          <div className="space-y-1 min-w-0">
+                            <label htmlFor="allo-fact-ref-input" className="block text-xs font-bold text-slate-800">{__t('pdf_audit.fact_review.ref_label', 'Reference text (optional — pasted syllabus, rubric, or source notes to compare against)')}</label>
+                            <textarea id="allo-fact-ref-input" rows={3} value={factReferenceText} onChange={(e) => setFactReferenceText(e.target.value)} placeholder={__t('pdf_audit.fact_review.ref_placeholder', 'Paste trusted reference text here…')} className="w-full min-w-0 max-w-full box-border rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                          </div>
+                        )}
+                        {factCheckRunning && (
+                          <p role="status" aria-live="polite" className="text-xs font-semibold text-sky-900">{factCheckStep || 'Checking…'}</p>
+                        )}
+                        {factCheckResult && (
+                          <div className="space-y-2.5 pt-1 border-t border-sky-200">
+                            {factCheckResult.sensitivity && factCheckResult.sensitivity.sensitive && (
+                              <div role="note" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                                <strong>{__t('pdf_audit.fact_review.privacy_title', 'Web search skipped for privacy:')}</strong> {__t('pdf_audit.fact_review.privacy_body', 'This document looks like a student record or family communication, so nothing was sent to web search. Only local arithmetic/date, inside-document, and pasted-reference checks ran.')}
+                              </div>
+                            )}
+                            {factCheckResult.webSearchNote && !(factCheckResult.sensitivity && factCheckResult.sensitivity.sensitive) && (
+                              <p className="text-[11px] text-slate-600">{factCheckResult.webSearchNote}</p>
+                            )}
+                            {_frPrimary.length === 0 ? (
+                              <p role="status" className="text-xs font-semibold text-slate-700">{__t('pdf_audit.fact_review.none_flagged', 'Nothing was flagged. This is not a check that everything is correct.')}</p>
+                            ) : (
+                              <div className="space-y-2">
+                                <h5 className="text-xs font-black text-sky-950">{__t('pdf_audit.fact_review.list_heading', 'Facts to check')} ({_frPrimary.length})</h5>
+                                <ul className="space-y-2 list-none p-0 m-0">
+                                  {_frPrimary.map((fl) => {
+                                    const flagKey = fl.fingerprint || fl.id;
+                                    const decision = factFlagDecisions[flagKey] || null;
+                                    const ev = (fl.evidence && typeof fl.evidence === 'object') ? fl.evidence : {};
+                                    const safeLinks = Array.isArray(ev.sources) ? ev.sources.map((s) => ({ title: String(s && s.title || s && s.url || 'Source'), url: _viewSafeHttpUrl(s && s.url), fetchedQuote: s && s.fetchedQuote ? String(s.fetchedQuote) : '' })).filter((s) => !!s.url) : [];
+                                    return (
+                                      <li key={flagKey} className={'rounded-xl border p-3 text-xs space-y-1.5 ' + (decision === 'applied' ? 'border-emerald-300 bg-emerald-50/70' : decision === 'kept' ? 'border-slate-300 bg-slate-50 opacity-80' : 'border-sky-200 bg-white')}>
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                          <span className="inline-block px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-bold text-[11px]">{fl.label || _frBasisLabel[fl.basis] || fl.basis}</span>
+                                          {decision === 'applied' && <span className="text-[11px] font-bold text-emerald-800">✓ Replaced in document</span>}
+                                          {decision === 'kept' && <span className="text-[11px] font-bold text-slate-600">Kept as written</span>}
+                                        </div>
+                                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                          <blockquote className="m-0 font-semibold text-slate-900">“{fl.quote}”</blockquote>
+                                          <button type="button" onClick={() => { if (!_highlightQuoteInPreview(fl.quote)) addToast('Open the Preview pane to see “' + String(fl.quote || '').slice(0, 80) + '” highlighted in place.', 'info'); }} className="shrink-0 px-2 py-1 rounded border border-slate-300 bg-white text-slate-700 text-[11px] font-bold hover:bg-slate-50">
+                                            Show in document
+                                          </button>
+                                        </div>
+                                        <p className="text-slate-700 m-0">{fl.reason}</p>
+                                        {ev.formula && <p className="m-0 font-mono text-[11px] bg-slate-100 px-2 py-1 rounded text-slate-800">{ev.formula}</p>}
+                                        {ev.otherQuote && <p className="m-0 text-[11px] text-slate-700"><strong>Elsewhere in document:</strong> “{ev.otherQuote}”</p>}
+                                        {ev.referenceQuote && <p className="m-0 text-[11px] text-slate-700"><strong>In your reference text:</strong> “{ev.referenceQuote}”</p>}
+                                        {safeLinks.length > 0 && (
+                                          <div className="text-[11px] text-slate-700 space-y-0.5">
+                                            <span className="font-semibold">{ev.openNotice || 'Open the source and read it.'} </span>
+                                            {safeLinks.map((src, si) => (
+                                              <span key={si}>{si > 0 ? ' · ' : ''}<a href={src.url} target="_blank" rel="noopener noreferrer" className="text-sky-700 underline hover:text-sky-900">{src.title}</a></span>
+                                            ))}
+                                          </div>
+                                        )}
+                                        {fl.suggestion && (
+                                          <p className="m-0 text-[11px] text-slate-800 bg-emerald-50 border border-emerald-200 rounded px-2 py-1"><strong>Suggested wording:</strong> {fl.suggestion}</p>
+                                        )}
+                                        {!decision && (
+                                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                                            {fl.suggestion && (
+                                              <button type="button" onClick={() => { try { navigator.clipboard.writeText(String(fl.suggestion)); addToast('Suggestion copied.', 'info'); } catch (_) { addToast('Copy is unavailable in this browser.', 'info'); } }} className="px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700 text-[11px] font-bold hover:bg-slate-50">
+                                                Copy suggestion
+                                              </button>
+                                            )}
+                                            {fl.canApply && fl.suggestion && (
+                                              <button type="button" onClick={() => _applyFactFlag(fl)} className="px-2.5 py-1 rounded bg-emerald-700 text-white text-[11px] font-bold hover:bg-emerald-800">
+                                                Replace in document
+                                              </button>
+                                            )}
+                                            <button type="button" onClick={() => _keepFactFlag(fl)} className="px-2.5 py-1 rounded border border-slate-300 bg-white text-slate-700 text-[11px] font-bold hover:bg-slate-50">
+                                              Keep as written
+                                            </button>
+                                          </div>
+                                        )}
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                              </div>
+                            )}
+                            {_frRecall.length > 0 && (
+                              <details open={showAiRecallFlags} onToggle={(e) => setShowAiRecallFlags(e.currentTarget.open)} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                                <summary className="cursor-pointer font-bold text-slate-700">Show unverified AI hunches ({_frRecall.length})</summary>
+                                <p className="text-[11px] text-slate-600 mt-1">Not checked against a source. Read and check yourself before changing anything. AlloFlow does not offer one-click replacements for unchecked hunches.</p>
+                                <ul className="mt-2 space-y-1.5 list-none p-0 m-0">
+                                  {_frRecall.map((fl) => (
+                                    <li key={fl.fingerprint || fl.id} className="rounded border border-slate-200 bg-slate-50 p-2 space-y-1">
+                                      <div className="flex items-baseline justify-between gap-2">
+                                        <span className="font-semibold text-slate-900">“{fl.quote}”</span>
+                                        <button type="button" onClick={() => { if (!_highlightQuoteInPreview(fl.quote)) addToast('Open the Preview pane to see “' + String(fl.quote || '').slice(0, 80) + '” highlighted in place.', 'info'); }} className="shrink-0 px-2 py-0.5 rounded border border-slate-300 bg-white text-slate-700 text-[10px] font-bold hover:bg-slate-50">Show in document</button>
+                                      </div>
+                                      <p className="m-0 text-slate-700">{fl.reason}</p>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </details>
+                            )}
+                          </div>
+                        )}
+                      </section>
+                    );
+                  })()}
                   {/* ── Fix & Verify Results Panel ── */}
                   {pdfFixResult && (
                     <div className="pdf-workspace-outcome mt-4 rounded-2xl border-2 p-5 space-y-4" data-tone={_workspaceState.tone}>
@@ -11416,7 +12082,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 if (!currentResult || !currentResult.accessibleHtml) return { error: 'current remediation content is unavailable' };
                                 const _dm = _deriveDocMeta(currentResult.accessibleHtml, pendingPdfFile?.name);
                                 const _ov = pdfMetaOverride || {};
-                                const _result = await createTaggedPdf(bytes, currentResult, { title: (_ov.title && _ov.title.trim()) || _dm.title, lang: (_ov.lang && _ov.lang.trim()) || _dm.lang || 'en', subject: 'Prepared with AlloFlow accessibility tools; not a certification of conformance', modDate: _stableModDate(currentResult), ..._pdfUaOpt() });
+                                const _result = await createTaggedPdf(bytes, currentResult, { title: (_ov.title && _ov.title.trim()) || _dm.title, lang: (_ov.lang && _ov.lang.trim()) || _dm.lang || 'en', subject: _pdfSubjectForResult(currentResult), modDate: _stableModDate(currentResult), ..._pdfUaOpt() });
                                 if (!_compareRequestMatches(request) || !_compareIsCurrent()) return { error: 'comparison belongs to a different or changed document' };
                                 const tBytes = _result && _result.bytes ? _result.bytes : _result;
                                 if (!tBytes) return { error: 'tagged PDF generation returned no bytes' };
@@ -12092,7 +12758,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             <div className="font-black mb-1">⚠ {t('pdf_audit.gate.heading') || 'This tagged PDF did not pass its own structure check'}</div>
                             <p className="mb-2">{t('pdf_audit.gate.body') || 'The accessibility structure may not have survived saving:'} <span className="font-mono text-[11px]">{taggedGateIssue}</span></p>
                             <div className="flex gap-2 flex-wrap">
-                              <button type="button" onClick={() => { try { const g = _taggedGateBytesRef.current; if (g) { safeDownloadBlob(new Blob([g.bytes], { type: 'application/pdf' }), g.fileName); _lastTaggedDeliveryRef.current = { withheld: false }; addToast(t('toasts.unverified_downloaded') || '⚠ Unverified tagged PDF downloaded (filename marked) — verify in PAC 2024 or a screen reader before distributing.', 'warning'); } } catch (_) {} setTaggedGateIssue(null); }} className="px-3 py-1.5 bg-white border border-amber-500 text-amber-800 rounded-lg font-bold hover:bg-amber-100">⬇ {t('pdf_audit.gate.anyway') || 'Download anyway (marked unverified)'}</button>
+                              <button type="button" onClick={() => { try { const g = _taggedGateBytesRef.current; if (g) { safeDownloadBlob(new Blob([g.bytes], { type: 'application/pdf' }), g.fileName); _setLastTaggedDelivery({ withheld: false }); addToast(t('toasts.unverified_downloaded') || '⚠ Unverified tagged PDF downloaded (filename marked) — verify in PAC 2024 or a screen reader before distributing.', 'warning'); } } catch (_) {} setTaggedGateIssue(null); }} className="px-3 py-1.5 bg-white border border-amber-500 text-amber-800 rounded-lg font-bold hover:bg-amber-100">⬇ {t('pdf_audit.gate.anyway') || 'Download anyway (marked unverified)'}</button>
                               <button type="button" onClick={() => { setTaggedGateIssue(null); try { const el = document.getElementById('allo-sec-downloads'); if (el) el.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); } catch (_) {} }} className="px-3 py-1.5 bg-emerald-700 text-white rounded-lg font-bold hover:bg-emerald-800">📝 {t('pdf_audit.gate.word_instead') || 'Use the Word or HTML download instead'}</button>
                               <button type="button" onClick={() => setTaggedGateIssue(null)} className="px-3 py-1.5 text-amber-700 font-bold hover:text-red-600">✕ {t('pdf_audit.gate.dismiss') || 'Dismiss'}</button>
                             </div>
@@ -12130,6 +12796,85 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             <p className="mt-2 text-[10px] text-slate-500">{t('pdf_audit.tagged_report.note') || 'This panel stays until you dismiss it. The same details ship inside the Adobe-style A11y Report download.'}</p>
                           </div>
                         )}
+                        {/* Learner-task export selector (Wave 2): recommend accessible formats
+                            matching what the student will actually do (Read / Fill / Edit /
+                            Listen / Print-aligned) and warn plainly on static/interactive loss. */}
+                        {learnerTaskPlan && (() => {
+                          const _reviewApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.RemediationReview;
+                          const _tasks = (_reviewApi && Array.isArray(_reviewApi.learnerTasks)) ? _reviewApi.learnerTasks : [];
+                          const _onTaskKeyDown = (event, idx) => {
+                            if (!_tasks.length) return;
+                            let nextIdx = -1;
+                            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIdx = (idx + 1) % _tasks.length;
+                            else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIdx = (idx - 1 + _tasks.length) % _tasks.length;
+                            else if (event.key === 'Home') nextIdx = 0;
+                            else if (event.key === 'End') nextIdx = _tasks.length - 1;
+                            if (nextIdx >= 0) {
+                              event.preventDefault();
+                              setLearnerTask(_tasks[nextIdx].id);
+                              try {
+                                const btn = event.currentTarget.parentElement && event.currentTarget.parentElement.querySelectorAll('button[data-learner-task]')[nextIdx];
+                                if (btn) btn.focus();
+                              } catch (_) {}
+                            }
+                          };
+                          return (
+                            <section id="allo-learner-task-selector" data-learner-task-selector="true" aria-label="Learner task export guidance" className="w-full rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 space-y-2 mt-1">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h4 className="text-xs font-black text-indigo-950">Learner task: what will students do with this file?</h4>
+                                <span className="text-[10px] font-semibold text-indigo-800">Recommended formats &amp; static-loss warnings</span>
+                              </div>
+                              <div role="group" aria-label="Choose learner task" className="flex flex-wrap gap-1.5">
+                                {_tasks.map((task, idx) => {
+                                  const active = learnerTaskPlan.taskId === task.id;
+                                  return (
+                                    <button
+                                      key={task.id}
+                                      type="button"
+                                      data-learner-task={task.id}
+                                      aria-pressed={active}
+                                      onClick={() => setLearnerTask(task.id)}
+                                      onKeyDown={(event) => _onTaskKeyDown(event, idx)}
+                                      title={task.shortHint}
+                                      className={'min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (active ? 'bg-indigo-700 text-white border-indigo-800' : 'bg-white text-indigo-900 border-indigo-300 hover:bg-indigo-100')}
+                                    >
+                                      {task.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              <div aria-live="polite" className="space-y-1.5 text-[11px] text-slate-800">
+                                <p className="font-semibold text-indigo-950">{learnerTaskPlan.summary}</p>
+                                <div data-learner-task-recommended="true" className="flex flex-wrap gap-1.5 items-center">
+                                  <span className="font-bold text-emerald-900">Best formats for {learnerTaskPlan.label}:</span>
+                                  {learnerTaskPlan.recommendedFormats.map((fmt) => (
+                                    <span key={fmt.id} title={fmt.reason} className={'px-2 py-0.5 rounded-full border font-semibold ' + (fmt.primary ? 'bg-emerald-100 border-emerald-400 text-emerald-950' : 'bg-white border-slate-300 text-slate-700')}>
+                                      {fmt.label}
+                                    </span>
+                                  ))}
+                                </div>
+                                {learnerTaskPlan.warnings.length > 0 && (
+                                  <div data-learner-task-warnings="true" role="note" className="rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-2 text-amber-950 space-y-1">
+                                    {learnerTaskPlan.warnings.map((w) => (
+                                      <p key={w.code} data-learner-task-warning={w.code} className={w.severity === 'high' ? 'font-bold text-rose-900' : 'font-medium'}>
+                                        ⚠ {w.message}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
+                                {learnerTaskPlan.staticOrLossFormats.length > 0 && (
+                                  <p data-learner-task-static-loss="true" className="text-[11px] text-slate-700">
+                                    <span className="font-bold">Static or limited for {learnerTaskPlan.label}:</span>{' '}
+                                    {learnerTaskPlan.staticOrLossFormats.map((f) => f.label + ' (' + f.lossReason + ')').join(' · ')}
+                                  </p>
+                                )}
+                                {learnerTaskPlan.derivativeNote && (
+                                  <p className="text-[11px] text-indigo-900 font-medium">{learnerTaskPlan.derivativeNote}</p>
+                                )}
+                              </div>
+                            </section>
+                          );
+                        })()}
                         {/* Which-format legend (2026-06-12): the cluster offers 6+
                             formats with tooltip-only guidance — format paralysis was
                             a ranked first-run friction. One visible line. */}
@@ -12191,10 +12936,11 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         </button>
                         )}
                         <button type="button" onClick={async () => {
+                          const _docxStartedAt = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
                           try {
                             addToast(t('toasts.building_accessible_docx') || 'Building accessible Word file…', 'info');
                             const d = await _ensureDocxLib();
-                            if (!d) { addToast(__t("pdf_audit.ui.could_not_load_the_word_export", "Could not load the Word export library from any CDN mirror — check the network, or use the HTML download."), 'error'); return; }
+                            if (!d) { _recordExportStageTelemetry('failed', _docxStartedAt, 1); addToast(__t("pdf_audit.ui.could_not_load_the_word_export", "Could not load the Word export library from any CDN mirror — check the network, or use the HTML download."), 'error'); return; }
                             const spec = _htmlToDocxSpec(pdfFixResult.accessibleHtml);
                             const blob = await _buildDocxBlobFromSpec(spec, d, DOC_MODES[docMode]);
                             safeDownloadBlob(blob, `${_viewRemediationBaseName(pendingPdfFile?.name)}-accessible.docx`);
@@ -12204,8 +12950,10 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             if (spec.counts.tables) bits.push(spec.counts.tables + ' table' + (spec.counts.tables === 1 ? '' : 's') + ' with header rows');
                             if (spec.counts.lists) bits.push(spec.counts.lists + ' real list' + (spec.counts.lists === 1 ? '' : 's'));
                             if (spec.counts.links) bits.push(spec.counts.links + ' working link' + (spec.counts.links === 1 ? '' : 's'));
+                            _recordExportStageTelemetry('completed', _docxStartedAt, 1);
                             addToast(__t("pdf_audit.ui.accessible_word_file_saved", "📝 Accessible Word file saved") + (bits.length ? ' — ' + bits.join(', ') : '') + __t("pdf_audit.ui.verify_in_word_review_check_accessibility", ". Verify in Word: Review → Check Accessibility."), 'success');
                           } catch (err) {
+                            _recordExportStageTelemetry('failed', _docxStartedAt, 1);
                             warnLog('[DocxExport] failed:', err);
                             addToast((__t("pdf_audit.ui.word_export_failed", "Word export failed:") + " ") + (err?.message || __t("pdf_audit.ui.unknown_error", "unknown error")) + __t("pdf_audit.ui.the_accessible_html_download_carries_the", ". The accessible HTML download carries the same content."), 'error');
                           }
@@ -12261,14 +13009,16 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           <option value="ai">{__t("pdf_audit.ui.ai_match_my_topic", "✨ AI: match my topic")}</option>
                         </select>
                         <button type="button" onClick={() => {
+                          const _htmlStartedAt = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
                           let _readerHtml;
-                          try { _readerHtml = _viewSanitizeMarkupForExport(pdfFixResult.accessibleHtml, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The accessible HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
+                          try { _readerHtml = _viewSanitizeMarkupForExport(pdfFixResult.accessibleHtml, _docPipeline); } catch (error) { _recordExportStageTelemetry('failed', _htmlStartedAt, 1); addToast((t('toasts.export_security_unavailable') || 'The accessible HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
                           const blob = new Blob([_wrapAsReaderApp(_readerHtml)], { type: 'text/html;charset=utf-8' });
                           const url = URL.createObjectURL(blob);
                           const a = document.createElement('a');
                           a.href = url; a.download = `${_viewRemediationBaseName(pendingPdfFile?.name)}-accessible.html`;
                           document.body.appendChild(a); a.click(); document.body.removeChild(a);
                           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                          _recordExportStageTelemetry('completed', _htmlStartedAt, 1);
                           addToast(t('toasts.accessible_html_downloaded'), 'success');
                         }} className="px-4 py-2.5 bg-emerald-50 text-emerald-700 rounded-xl font-bold text-sm hover:bg-emerald-100 transition-colors flex items-center gap-1.5">
                           📄 HTML
@@ -12665,7 +13415,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             })()}
                             <button type="button" onClick={() => {
                               const _rptAi = pdfFixResult.afterScore; const _rptAxe = pdfFixResult.axeAudit?.score ?? null; const _rptBlended = (_rptAi != null ? _rptAi : _rptAxe) /* canonical engine blend; no re-blend (audit 2026-06-13) */; const _rptVerification = _verificationForExport(pdfFixResult);
-                              const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _rptBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _rptBlended, afterScoreVerified: _rptVerification.afterScoreVerified, verificationState: _rptVerification.verificationState, verificationReasons: _rptVerification.reasons, verificationHtmlBinding: _rptVerification.verificationHtmlBinding, verificationResult: pdfFixResult, htmlFoundations: _foundationMatrix, summary: pdfAuditResult?.summary || '', integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _rptVerification.coverage, requiresManualReview: _rptVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, _estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, _estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null };
+                              const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _rptBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null, humanEditsAdopted: Number(pdfFixResult.humanEditsAdopted) || 0, factCorrections: pdfFixResult.factCorrections || [], factReviewSummary: pdfFixResult.factReviewSummary || null, humanReviewSignOff: pdfFixResult.humanReviewSignOff || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _rptBlended, afterScoreVerified: _rptVerification.afterScoreVerified, verificationState: _rptVerification.verificationState, verificationReasons: _rptVerification.reasons, verificationHtmlBinding: _rptVerification.verificationHtmlBinding, verificationResult: pdfFixResult, htmlFoundations: _foundationMatrix, humanEditsAdopted: Number(pdfFixResult.humanEditsAdopted) || 0, factCorrections: pdfFixResult.factCorrections || [], factReviewSummary: pdfFixResult.factReviewSummary || null, humanReviewSignOff: pdfFixResult.humanReviewSignOff || null, summary: pdfAuditResult?.summary || '', integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _rptVerification.coverage, requiresManualReview: _rptVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, _estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, _estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null };
                               let html;
                               try { html = _viewSanitizeMarkupForExport(generateAuditReportHtml(full, pendingPdfFile?.name || 'document.pdf', true), _docPipeline); }
                               catch (error) { addToast((t('toasts.export_security_unavailable') || 'The report could not be opened safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
@@ -12685,7 +13435,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             }} data-help-key="pdf_audit_view_formatted_report_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition-colors">{__t("pdf_audit.ui.formatted_report_pdf", "📄 Formatted Report (PDF)")}</button>
                             <button type="button" onClick={() => {
                               const _dlAi = pdfFixResult.afterScore; const _dlAxe = pdfFixResult.axeAudit?.score ?? null; const _dlBlended = (_dlAi != null ? _dlAi : _dlAxe); const _dlVerification = _verificationForExport(pdfFixResult);
-                              const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _dlBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _dlBlended, afterScoreVerified: _dlVerification.afterScoreVerified, verificationState: _dlVerification.verificationState, verificationReasons: _dlVerification.reasons, verificationHtmlBinding: _dlVerification.verificationHtmlBinding, verificationResult: pdfFixResult, htmlFoundations: _foundationMatrix, summary: pdfAuditResult?.summary || '', integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _dlVerification.coverage, requiresManualReview: _dlVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, _estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, _estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null };
+                              const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _dlBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null, humanEditsAdopted: Number(pdfFixResult.humanEditsAdopted) || 0, factCorrections: pdfFixResult.factCorrections || [], factReviewSummary: pdfFixResult.factReviewSummary || null, humanReviewSignOff: pdfFixResult.humanReviewSignOff || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _dlBlended, afterScoreVerified: _dlVerification.afterScoreVerified, verificationState: _dlVerification.verificationState, verificationReasons: _dlVerification.reasons, verificationHtmlBinding: _dlVerification.verificationHtmlBinding, verificationResult: pdfFixResult, htmlFoundations: _foundationMatrix, humanEditsAdopted: Number(pdfFixResult.humanEditsAdopted) || 0, factCorrections: pdfFixResult.factCorrections || [], factReviewSummary: pdfFixResult.factReviewSummary || null, humanReviewSignOff: pdfFixResult.humanReviewSignOff || null, summary: pdfAuditResult?.summary || '', integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _dlVerification.coverage, requiresManualReview: _dlVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, _estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, _estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null };
                               let html;
                               try { html = _viewSanitizeMarkupForExport(generateAuditReportHtml(full, pendingPdfFile?.name || 'document.pdf', true), _docPipeline); }
                               catch (error) { addToast((t('toasts.export_security_unavailable') || 'The report could not be downloaded safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
@@ -12698,7 +13448,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             }} data-help-key="pdf_audit_view_html_report_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-100">{__t("pdf_audit.ui.html_report", "🌐 HTML Report")}</button>
                             <button type="button" onClick={() => {
                               const _jsonAi = pdfFixResult.afterScore; const _jsonAxe = pdfFixResult.axeAudit?.score ?? null; const _jsonBlended = (_jsonAi != null ? _jsonAi : _jsonAxe); const _jsonVerification = _verificationForExport(pdfFixResult);
-                              const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _jsonBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _jsonBlended, afterScoreVerified: _jsonVerification.afterScoreVerified, verificationState: _jsonVerification.verificationState, verificationReasons: _jsonVerification.reasons, verificationHtmlBinding: _jsonVerification.verificationHtmlBinding, afterScoreBasis: _jsonVerification.afterScoreVerified ? 'min(content,automated) — weakest-layer governing score, NOT an average' : 'unverified (' + _jsonVerification.verificationState + '): ' + (_jsonVerification.reasons || []).join(' '), integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _jsonVerification.coverage, requiresManualReview: _jsonVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null, htmlFoundations: _foundationMatrix, fileName: pendingPdfFile?.name, date: new Date().toISOString(), tool: 'AlloFlow', standard: 'WCAG 2.2 AA', engines: (() => { const _p = pdfAuditResult && (pdfAuditResult.auditorCount || (pdfAuditResult.scores && pdfAuditResult.scores.length)); return ['AI (Gemini' + (_p ? ', ' + _p + '-pass self-consistency' : '') + ')'].concat((pdfFixResult.axeAudit && typeof pdfFixResult.axeAudit.score === 'number') ? ['axe-core (Deque WCAG 2.2 AA)'] : []).concat(pdfFixResult.secondEngineAudit ? ['IBM Equal Access (WCAG 2.2 AA)'] : []); })(), issueResolution: pdfFixResult.issueResolution || null, fidelityNotes: pdfFixResult.fidelityNotes || [], fidelityLimited: !!pdfFixResult.fidelityLimited, expertReview: { needed: !!pdfFixResult.needsExpertReview, reason: pdfFixResult.expertReviewReason || null }, ocrAccuracy: pdfFixResult.ocrAccuracy || null, groundTruth: { charCount: pdfFixResult.groundTruthCharCount || null, method: pdfFixResult.groundTruthMethod || null }, remainingIssues: pdfFixResult.remainingIssues ?? null, preservationReview: { ...window.AlloModules.RemediationReview.evidence(pdfFixResult), acknowledgments: window.AlloModules.RemediationReview.acknowledgments(pdfFixResult.preservationAcknowledgments) } };
+                              const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _jsonBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _jsonBlended, afterScoreVerified: _jsonVerification.afterScoreVerified, verificationState: _jsonVerification.verificationState, verificationReasons: _jsonVerification.reasons, verificationHtmlBinding: _jsonVerification.verificationHtmlBinding, afterScoreBasis: _jsonVerification.afterScoreVerified ? 'min(content,automated) — weakest-layer governing score, NOT an average' : 'unverified (' + _jsonVerification.verificationState + '): ' + (_jsonVerification.reasons || []).join(' '), integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _jsonVerification.coverage, requiresManualReview: _jsonVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null, htmlFoundations: _foundationMatrix, fileName: pendingPdfFile?.name, date: new Date().toISOString(), tool: 'AlloFlow', standard: 'WCAG 2.2 AA', engines: (() => { const _p = pdfAuditResult && (pdfAuditResult.auditorCount || (pdfAuditResult.scores && pdfAuditResult.scores.length)); return ['AI (Gemini' + (_p ? ', ' + _p + '-pass self-consistency' : '') + ')'].concat((pdfFixResult.axeAudit && typeof pdfFixResult.axeAudit.score === 'number') ? ['axe-core (Deque WCAG 2.2 AA)'] : []).concat(pdfFixResult.secondEngineAudit ? ['IBM Equal Access (WCAG 2.2 AA)'] : []); })(), issueResolution: pdfFixResult.issueResolution || null, fidelityNotes: pdfFixResult.fidelityNotes || [], fidelityLimited: !!pdfFixResult.fidelityLimited, expertReview: { needed: !!pdfFixResult.needsExpertReview, reason: pdfFixResult.expertReviewReason || null }, ocrAccuracy: pdfFixResult.ocrAccuracy || null, groundTruth: { charCount: pdfFixResult.groundTruthCharCount || null, method: pdfFixResult.groundTruthMethod || null }, remainingIssues: pdfFixResult.remainingIssues ?? null, humanReviewSignOff: pdfFixResult.humanReviewSignOff || null, factCorrections: pdfFixResult.factCorrections || [], factReviewSummary: pdfFixResult.factReviewSummary || null, preservationReview: { ...window.AlloModules.RemediationReview.evidence(pdfFixResult), acknowledgments: window.AlloModules.RemediationReview.acknowledgments(pdfFixResult.preservationAcknowledgments), decisions: typeof window.AlloModules.RemediationReview.normalizeReviewDecisions === 'function' ? window.AlloModules.RemediationReview.normalizeReviewDecisions(pdfFixResult.preservationReviewDecisions) : {} } };
                               const blob = new Blob([JSON.stringify(full, null, 2)], { type: 'application/json;charset=utf-8' });
                               const url = URL.createObjectURL(blob);
                               const a = document.createElement('a'); a.href = url; a.download = `a11y-before-after-${new Date().toISOString().split('T')[0]}.json`;
@@ -12827,6 +13577,9 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                       needed: !!pdfFixResult.needsExpertReview,
                                       reason: pdfFixResult.expertReviewReason || null,
                                     },
+                                    humanReviewSignOff: pdfFixResult.humanReviewSignOff || null,
+                                    factCorrections: pdfFixResult.factCorrections || [],
+                                    factReviewSummary: pdfFixResult.factReviewSummary || null,
                                     remainingIssues: pdfFixResult.remainingIssues ?? null,
                                     userEdits: {
                                       rejectedHunkCount: pdfFixResult._rejectedHunkCount || 0,
@@ -12925,6 +13678,129 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           </div>
                         </div>
                       </div>
+                      {/* ── Part 5 (2026-12-13): Human review sign-off & standalone review copy ── */}
+                      {pdfFixResult && pdfFixResult.accessibleHtml && (() => {
+                        const _curSignOff = (pdfFixResult.humanReviewSignOff && pdfFixResult.humanReviewSignOff.reviewedAt && !editedSinceReview && !pdfFixResult.editedSinceReview)
+                          ? pdfFixResult.humanReviewSignOff : null;
+                        const _wasEditedAfterReview = !!(editedSinceReview || pdfFixResult.editedSinceReview);
+                        const _downloadReviewedCopy = () => {
+                          if (!humanReviewChecked) return;
+                          const FR = _getFactReview();
+                          if (!FR || typeof FR.markReviewed !== 'function') {
+                            addToast(__t('pdf_audit.fact_review.unavailable', 'Review helper is still loading. Please retry in a moment.'), 'error');
+                            return;
+                          }
+                          let _cleanHtml;
+                          try { _cleanHtml = _viewSanitizeMarkupForExport(pdfFixResult.accessibleHtml, _docPipeline); } catch (error) {
+                            addToast((t('toasts.export_security_unavailable') || 'The accessible HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error');
+                            return;
+                          }
+                          try {
+                            const doc = new DOMParser().parseFromString(_cleanHtml, 'text/html');
+                            const correctionsApplied = Array.isArray(pdfFixResult.factCorrections) ? pdfFixResult.factCorrections.length : 0;
+                            const openItems = _countOpenReviewItemsForSignOff(pdfFixResult);
+                            const signOff = FR.markReviewed(doc, {
+                              reviewerName: String(humanReviewerName || '').trim().slice(0, 80),
+                              openItems,
+                              correctionsApplied,
+                              createFooterIfMissing: true,
+                            });
+                            if (!signOff || !signOff.ok) {
+                              addToast(__t('pdf_audit.fact_review.reviewed_failed', 'Could not stamp the review footer on this document.'), 'error');
+                              return;
+                            }
+                            const reviewedHtml = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+                            const blob = new Blob([_wrapAsReaderApp(reviewedHtml)], { type: 'text/html;charset=utf-8' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `${_viewRemediationBaseName(pendingPdfFile?.name)}-accessible-reviewed.html`;
+                            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                            _reviewedHtmlSnapshotRef.current = pdfFixResult.accessibleHtml;
+                            setEditedSinceReview(false);
+                            const reviewerClean = String(humanReviewerName || '').trim().slice(0, 80);
+                            const token = _captureAsyncHtmlToken();
+                            _commitAsyncHtmlIfCurrent(token, (prev) => _viewWithHumanReviewSignOff(prev, {
+                              humanReviewSignOff: {
+                                reviewedAt: new Date().toISOString(),
+                                reviewedOn: signOff.reviewedOn,
+                                reviewerName: reviewerClean,
+                                openItems,
+                                correctionsApplied,
+                                contentHash: signOff.digest,
+                              },
+                              editedSinceReview: false,
+                            }, _docPipeline));
+                            addToast(__t('pdf_audit.fact_review.reviewed_downloaded', 'Reviewed copy downloaded with a “Reviewed by a person” footer line. Reports and PDF exports now carry this review note until the document is edited.'), 'success');
+                          } catch (err) {
+                            addToast((__t('pdf_audit.fact_review.reviewed_failed', 'Could not prepare reviewed copy: ') + ((err && err.message) || 'unknown error')), 'error');
+                          }
+                        };
+                        const _downloadReviewCopy = () => {
+                          let _cleanHtml;
+                          try { _cleanHtml = _viewSanitizeMarkupForExport(pdfFixResult.accessibleHtml, _docPipeline); } catch (error) {
+                            addToast((t('toasts.export_security_unavailable') || 'The accessible HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error');
+                            return;
+                          }
+                          if (typeof _wrapAsReviewCopyHtml !== 'function') {
+                            addToast(__t('pdf_audit.fact_review.review_copy_unavailable', 'Review-copy exporter is still loading. Please retry in a moment.'), 'error');
+                            return;
+                          }
+                          try {
+                            const baseName = _viewRemediationBaseName(pendingPdfFile?.name);
+                            const wrapped = _wrapAsReviewCopyHtml(_cleanHtml, {
+                              baseName,
+                              title: baseName,
+                              flags: (factCheckResult && Array.isArray(factCheckResult.flags)) ? factCheckResult.flags : [],
+                              openItems: _countOpenReviewItemsForSignOff(pdfFixResult),
+                              reviewerName: String(humanReviewerName || '').trim().slice(0, 80),
+                            });
+                            const blob = new Blob([wrapped], { type: 'text/html;charset=utf-8' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `${baseName}-REVIEW-COPY.html`;
+                            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                            addToast(__t('pdf_audit.fact_review.review_copy_downloaded', 'Review copy downloaded. Open it in any browser to read, make wording fixes, and save a clean reviewed copy for students (do not share the REVIEW-COPY file itself).'), 'success');
+                          } catch (err) {
+                            addToast((__t('pdf_audit.fact_review.review_copy_failed', 'Could not build review copy: ') + ((err && err.message) || 'unknown error')), 'error');
+                          }
+                        };
+                        return (
+                          <div id="allo-human-review-panel" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 space-y-2 min-w-0 max-w-full">
+                            <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+                              <span className="text-xs font-black text-emerald-950">{__t('pdf_audit.fact_review.signoff_heading', 'Human review & reviewed copy')}</span>
+                              {_curSignOff && (
+                                <span className="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-950 text-[11px] font-bold break-words max-w-full">
+                                  Reviewed by a person{_curSignOff.reviewerName ? ' (' + _curSignOff.reviewerName + ')' : ''} on {_curSignOff.reviewedOn || _curSignOff.reviewedAt}
+                                </span>
+                              )}
+                              {_wasEditedAfterReview && !_curSignOff && (
+                                <span role="status" className="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-950 text-[11px] font-bold">
+                                  Edited since review
+                                </span>
+                              )}
+                            </div>
+                            <label className="flex items-start gap-2 text-xs text-slate-900 cursor-pointer min-w-0">
+                              <input type="checkbox" checked={humanReviewChecked} onChange={(e) => setHumanReviewChecked(e.target.checked)} className="mt-0.5 rounded shrink-0" />
+                              <span className="min-w-0 break-words">{__t('pdf_audit.fact_review.checkbox_label', 'I have read this document and checked it against the original.')}</span>
+                            </label>
+                            <div className="flex flex-wrap items-center gap-2 min-w-0">
+                              <label htmlFor="allo-reviewer-name" className="sr-only">{__t('pdf_audit.fact_review.name_aria', 'Optional reviewer name')}</label>
+                              <input id="allo-reviewer-name" type="text" maxLength={80} value={humanReviewerName} onChange={(e) => setHumanReviewerName(e.target.value)} placeholder={__t('pdf_audit.fact_review.name_placeholder', 'Your name (optional — shown in footer)')} className="px-2.5 py-1.5 rounded-lg border border-slate-400 bg-white text-xs text-slate-900 w-full sm:w-56 min-w-0 max-w-full box-border" />
+                              <button type="button" disabled={!humanReviewChecked} onClick={_downloadReviewedCopy} className="px-3.5 py-2 rounded-xl bg-emerald-800 text-white text-xs font-bold hover:bg-emerald-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors max-w-full">
+                                {__t('pdf_audit.fact_review.download_reviewed', '✓ Download reviewed copy')}
+                              </button>
+                              <button type="button" onClick={_downloadReviewCopy} className="px-3.5 py-2 rounded-xl border border-amber-500 bg-amber-50 text-amber-950 text-xs font-bold hover:bg-amber-100 transition-colors max-w-full" title={__t('pdf_audit.fact_review.review_copy_title', 'Download an offline working copy with a review bar so you can read, fix wording, and save a clean reviewed student copy.')}>
+                                {__t('pdf_audit.fact_review.download_review_copy', '📝 Download review copy')}
+                              </button>
+                            </div>
+                            <p className="text-[11px] text-slate-800 m-0 break-words">{__t('pdf_audit.fact_review.signoff_note', 'Adds a plain “Reviewed by a person” footer line with a content fingerprint. It is a human review note, not a certification of WCAG conformance.')}</p>
+                          </div>
+                        );
+                      })()}
                       {/* Re-scan with OCR (2026-06-20): recovery when the extracted text looks wrong —
                           a garbled embedded text layer (broken font encodings extract as gibberish) or
                           low-confidence OCR. Forces a fresh re-OCR of the whole document, or just the
@@ -13117,7 +13993,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           }} data-help-key="pdf_audit_alt_formats_epub_btn" className="w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.epub_e_readers_mobile_kindle", "📚 ePub (e-readers, mobile, Kindle)")}</button>
 
                           {/* Braille BRF */}
-                          <button type="button" onClick={() => {
+                          <button type="button" aria-describedby={brailleOmissionSummary ? 'allo-braille-omission-warning' : undefined} onClick={() => {
                             const html = pdfFixResult?.accessibleHtml;
                             if (!html) return;
                             // Text flattening and the Grade-1 fallback are module scope (_buildBrailleBrf), shared
@@ -13144,27 +14020,77 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 const _r = window.AlloBraille.toGrade1BRF(text, { withMeta: true });
                                 _grade1 = _r.brf; _g1Dropped = _r.dropped;
                               }
-                              const _warnDrop = () => { if (_g1Dropped > 0 && addToast) addToast(_g1Dropped + (" " + __t("pdf_audit.ui.character_s_had_no_grade_1", "character(s) had no Grade-1 braille equivalent and were skipped. Try the UEB option or check the source.")), 'info'); };
+                              const _omission = (_g1.omissionSummary && _g1Dropped === _g1.dropped)
+                                ? _g1.omissionSummary
+                                : _summarizeBrailleOmissions(_g1Dropped, _g1.droppedScripts);
+                              const _warnDrop = () => {
+                                if (_g1Dropped > 0 && addToast) {
+                                  const _msg = (_omission && _omission.warningText)
+                                    ? _omission.warningText
+                                    : (_g1Dropped + (" " + __t("pdf_audit.ui.character_s_had_no_grade_1", "character(s) had no Grade-1 braille equivalent and were skipped. Try the UEB option or check the source.")));
+                                  addToast(_msg, 'info');
+                                }
+                              };
+                              const _finishGrade1 = async () => {
+                                if (_g1Dropped > 0) {
+                                  const proceed = await askPdfConfirmation({
+                                    title: 'Braille export will omit characters',
+                                    description: (_omission && _omission.warningText) || (_g1Dropped + ' character(s) had no Grade-1 braille equivalent and will be omitted (-REVIEW.brf). Consider Tagged HTML, Accessible Word (DOCX), EPUB 3, or Audio Narration.'),
+                                    confirmLabel: 'Download -REVIEW.brf anyway',
+                                    cancelLabel: 'Cancel (choose another format)',
+                                  });
+                                  if (!proceed) return;
+                                }
+                                _downloadBRF(_grade1, _g1Dropped > 0);
+                                _warnDrop();
+                                if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                              };
                               if (window.AlloBraille && typeof window.AlloBraille.toUEB === 'function') {
                                 addToast(__t("pdf_audit.ui.preparing_contracted_braille_ueb_grade_2", "Preparing contracted braille (UEB Grade 2)..."), 'info');
-                                Promise.resolve(window.AlloBraille.toUEB(text)).then((ueb) => {
+                                Promise.resolve(window.AlloBraille.toUEB(text)).then(async (ueb) => {
                                   if (ueb && ueb.replace(/\s/g, '').length) {
-                                    _downloadBRF(ueb);
-                                    addToast(__t("pdf_audit.ui.electronic_braille_ueb_grade_2_downloaded", "Electronic Braille (UEB Grade 2) downloaded"), 'success');
+                                    const uebEscapes = (window.AlloBraille && typeof window.AlloBraille.countUntranslatedUEB === 'function')
+                                      ? window.AlloBraille.countUntranslatedUEB(ueb)
+                                      : (String(ueb).match(/\\x[0-9a-fA-F]{4,6}\/|_\*x[0-9a-fA-F]{4,6}_\//gi) || []).length;
+                                    const needsReview = uebEscapes > 0 || (_g1Dropped > 0 && _omission && _omission.hasNonLatinOmissions);
+                                    if (needsReview) {
+                                      const proceed = await askPdfConfirmation({
+                                        title: 'UEB Braille export contains untranslated symbols',
+                                        description: (uebEscapes > 0
+                                          ? ('liblouis emitted ' + uebEscapes + ' raw Unicode escape token(s) (\\xHHHH/) with no UEB Grade 2 table mapping. ')
+                                          : ((_omission && _omission.warningText) ? (_omission.warningText + ' ') : ''))
+                                          + 'The file will be saved as -REVIEW.brf for specialist review. Consider Tagged HTML, Accessible Word (DOCX), EPUB 3, or Audio Narration.',
+                                        confirmLabel: 'Download -REVIEW.brf anyway',
+                                        cancelLabel: 'Cancel (choose another format)',
+                                      });
+                                      if (!proceed) return;
+                                    }
+                                    _downloadBRF(ueb, needsReview);
+                                    addToast(needsReview
+                                      ? __t("pdf_audit.ui.electronic_braille_ueb_review_downloaded", "Electronic Braille (UEB Grade 2, -REVIEW.brf) downloaded — review untranslated symbols with a braille specialist.")
+                                      : __t("pdf_audit.ui.electronic_braille_ueb_grade_2_downloaded", "Electronic Braille (UEB Grade 2) downloaded"), needsReview ? 'info' : 'success');
                                   } else {
-                                    _downloadBRF(_grade1, _g1Dropped > 0); _warnDrop();
-                                    if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                                    _finishGrade1();
                                   }
                                 }).catch(() => {
-                                  _downloadBRF(_grade1, _g1Dropped > 0); _warnDrop();
-                                  if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                                  _finishGrade1();
                                 });
                               } else {
-                                _downloadBRF(_grade1, _g1Dropped > 0); _warnDrop();
-                                if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                                _finishGrade1();
                               }
                             });
                           }} data-help-key="pdf_audit_alt_formats_braille_btn" className="w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.electronic_braille_brf", "⠃⠗⠇ Electronic Braille (BRF)")}</button>
+                          {brailleOmissionSummary && brailleOmissionSummary.hasOmissions && (
+                            <div id="allo-braille-omission-warning" data-allo-braille-omission-warning="true" role="note" className="px-2.5 py-2 rounded-lg border border-amber-400 bg-amber-50 text-amber-950 text-[11px] leading-snug">
+                              <p className="font-semibold">
+                                Braille pre-download warning: Grade-1 BRF omits {brailleOmissionSummary.droppedCount} character(s)
+                                {brailleOmissionSummary.scripts.length ? ' (' + brailleOmissionSummary.scripts.map((s) => s.script + ': ' + s.count).join(', ') + ')' : ''} and saves as <code className="font-mono">-REVIEW.brf</code>.
+                              </p>
+                              <p className="mt-0.5 text-amber-900">
+                                Recommended alternatives to keep all scripts: {brailleOmissionSummary.recommendedAlternatives.join(', ')}.
+                              </p>
+                            </div>
+                          )}
 
                           {/* DAISY 3 full-text talking book */}
                           <button type="button" onClick={(e) => { _dlDaisy(); }} data-help-key="pdf_audit_alt_formats_daisy_btn" className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.daisy_title') || 'DAISY 3 (DTBook) full-text talking-book package. Open in a DAISY reader, which provides speech, braille, or large print. (For synced read-aloud audio, use Read-along below.)'}>
@@ -13310,17 +14236,18 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
 
                       {/* Expert Workbench — Advanced Remediation Command Bar (collapsible) */}
                       <details id="allo-sec-workbench" className="bg-gradient-to-r from-slate-800 to-slate-900 border border-slate-600 rounded-xl group">
-                        <summary className="cursor-pointer p-3 text-[11px] font-bold text-purple-700 uppercase tracking-widest flex items-center gap-2 list-none select-none hover:bg-slate-800/50 rounded-xl">
-                          <span className="inline-block transition-transform group-open:rotate-90 text-slate-600">▸</span>{__t("pdf_audit.ui.expert_workbench", "🤖 Expert Workbench")}{isAgentRunning && <span className="text-[11px] text-amber-700 animate-pulse motion-reduce:animate-none ml-1">Running...</span>}
-                          <span className="ml-auto text-[10px] text-slate-500 font-normal normal-case tracking-normal">{agentActivityLog.length > 0 ? `${agentActivityLog.length} event${agentActivityLog.length === 1 ? '' : 's'}` : 'idle'}</span>
+                        <summary className="cursor-pointer p-3 text-[11px] font-bold text-purple-200 uppercase tracking-widest flex items-center gap-2 list-none select-none hover:bg-slate-800/50 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300">
+                          <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90 text-slate-300">▸</span>{__t("pdf_audit.ui.expert_workbench", "🤖 Expert Workbench")}{isAgentRunning && <span className="text-[11px] text-amber-300 animate-pulse motion-reduce:animate-none ml-1">Running...</span>}
+                          <span className="ml-auto text-[10px] text-slate-300 font-normal normal-case tracking-normal">{agentActivityLog.length > 0 ? `${agentActivityLog.length} event${agentActivityLog.length === 1 ? '' : 's'}` : 'idle'}</span>
                         </summary>
                         <div className="px-3 pb-3 space-y-2">
                         <form className="flex gap-1" onSubmit={async (e) => {
                           e.preventDefault();
-                          if (!expertCommandInput.trim() || isAgentRunning || !pdfFixResult?.accessibleHtml) return;
+                          if (!expertCommandInput.trim() || isAgentRunning || _modalHasActiveWork() || !pdfFixResult?.accessibleHtml) return;
                           const cmd = expertCommandInput.trim();
                           const _commitToken = _captureAsyncHtmlToken();
                           const _commandSourceHtml = String((_commitToken && _commitToken.html) || '');
+                          const _workbenchTicket = _beginRemediationOperation('expert-workbench', false, { sourceHtml: _commandSourceHtml });
                           let _commandEvidence = { candidateRejectionCount: 0, candidateRejections: [] };
                           const _reviewApi = window.AlloModules && window.AlloModules.RemediationReview;
                           setExpertCommandInput('');
@@ -13337,6 +14264,11 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 setAgentActivityLog(prev => [...prev, entry]);
                               }
                             });
+                            if (!_remediationOperationIsCurrent(_workbenchTicket)) {
+                              setAgentActivityLog(prev => [...prev, { text: '⚠ Stale result discarded — document changed', type: 'info', time: new Date().toLocaleTimeString() }]);
+                              addToast(t('toasts.workbench_stale') || 'The document changed while Workbench was running — its stale result was discarded.', 'info');
+                              return;
+                            }
                             // The result contains cumulative evidence; callbacks are retained for failed commands. Never add both.
                             if (_reviewApi && result && Number.isSafeInteger(result.candidateRejectionCount)) _commandEvidence = _reviewApi.evidence(result);
                             if (result && result.html && result.html !== _commandSourceHtml) {
@@ -13358,21 +14290,19 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 if (!_retired || _retired.stale) {
                                   setAgentActivityLog(prev => [...prev, { text: 'Stale result discarded - document changed', type: 'info', time: new Date().toLocaleTimeString() }]);
                                   addToast(t('toasts.workbench_stale') || 'The document changed while Workbench was running, so its stale result was discarded.', 'info');
-                                  setIsAgentRunning(false); return;
+                                  return;
                                 }
                               }
-                              if (!_commitAsyncHtmlIfCurrent(_commitToken, (prev) => ({ ...prev, ...(_reviewApi ? _reviewApi.mergeEvidence(prev, _commandEvidence) : {}), accessibleHtml: result.html, chunkState: null, chunkWeightedScore: null, chunkReport: null, _lastCmdDiff: _cmdDiff, _preCmdHtml: _preCmdHtml, _lastMiniAudit: result.miniAudit || null, _lastTableReadback: result.tableReadback || null }))) {
+                              const _mergedWorkbenchEvidence = _reviewApi ? _reviewApi.mergeEvidence(pdfFixResultRef && pdfFixResultRef.current, _commandEvidence) : {};
+                              if (!_commitHtmlPendingVerification(_workbenchTicket, result.html, { ..._mergedWorkbenchEvidence, chunkState: null, chunkWeightedScore: null, chunkReport: null, _lastCmdDiff: _cmdDiff, _preCmdHtml: _preCmdHtml, _lastMiniAudit: result.miniAudit || null, _lastTableReadback: result.tableReadback || null })) {
                                 setAgentActivityLog(prev => [...prev, { text: '⚠ Stale result discarded — document changed', type: 'info', time: new Date().toLocaleTimeString() }]);
                                 addToast(t('toasts.workbench_stale') || 'The document changed while Workbench was running — its stale result was discarded.', 'info');
-                                setIsAgentRunning(false); return;
+                                return;
                               }
                               // Re-audit + recompute so the headline score, "Remaining Issues" count, and the
                               // Newly-Introduced list reflect THIS Workbench fix (the mini-audit only verifies
                               // axe STRUCTURE; the panel was otherwise stale until a full re-run). The fix is
-                              // already applied above, so any re-audit failure is non-fatal — keep prior numbers.
-                              // Re-audit + recompute via the shared mini-audit (same path the direct
-                              // expert-edit uses). Non-fatal: on failure keep the prior numbers + log the
-                              // command's own score if it returned one.
+                              // already applied above, so any re-audit failure is non-fatal — keep pending verification state.
                               const _ra = await _reauditAndScore(result.html, (entry) => setAgentActivityLog(prev => [...prev, entry]));
                               if (!_ra.ok && result.score !== undefined) setAgentActivityLog(prev => [...prev, { text: '📊 Score: ' + result.score + '/100', type: 'score', time: new Date().toLocaleTimeString() }]);
                               console.info('[ExpertWorkbench] complete command=' + JSON.stringify(cmd) + ' score=' + (result.score !== undefined ? result.score : 'n/a') + ' miniAudit=' + (result.miniAudit ? result.miniAudit.verdict : 'none'));
@@ -13392,8 +14322,10 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             console.error('[ExpertWorkbench] error command=' + JSON.stringify(cmd), err);
                             setAgentActivityLog(prev => [...prev, { text: '❌ ' + (err && (err.message || err)), type: 'error', time: new Date().toLocaleTimeString() }]);
                             addToast(t('toasts.workbench_failed') + (err && (err.message || err) || __t("pdf_audit.ui.unknown_error", "unknown error")), 'error');
+                          } finally {
+                            _completeRemediationOperation(_workbenchTicket);
+                            setIsAgentRunning(false);
                           }
-                          setIsAgentRunning(false);
                         }}>
                           <input
                             type="text"
@@ -13402,11 +14334,11 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             placeholder={isAgentRunning ? __t("pdf_audit.ui.agent_working", "Agent working...") : __t("pdf_audit.ui.audit_auto_or_describe_what_to", "audit, auto, or describe what to fix...")}
                             disabled={isAgentRunning}
                             aria-label={t('pdf_audit.expert.command_aria') || 'Expert remediation command'}
-                            className="flex-1 px-2 py-1.5 bg-slate-700 text-white text-[11px] rounded border border-slate-600 placeholder-slate-300 focus:ring-1 focus:ring-purple-400 focus:outline-none disabled:opacity-50"
+                            className="flex-1 px-2 py-1.5 bg-slate-700 text-white text-[11px] rounded border border-slate-500 placeholder-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300 disabled:opacity-50"
                           />
                           <button type="submit" disabled={isAgentRunning || !expertCommandInput.trim()}
                             aria-label={isAgentRunning ? __t("pdf_audit.ui.agent_working_2", "Agent working") : __t("pdf_audit.ui.run_expert_command", "Run expert command")}
-                            className="px-3 py-1.5 bg-purple-600 text-white text-[11px] font-bold rounded hover:bg-purple-700 disabled:opacity-30 transition-colors"
+                            className="px-3 py-1.5 bg-purple-600 text-white text-[11px] font-bold rounded hover:bg-purple-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300 disabled:opacity-30 transition-colors"
                           ><span aria-hidden="true">{isAgentRunning ? '⏳' : '▶'}</span></button>
                         </form>
                         {pdfFixResult._lastCmdDiff && (
@@ -13441,6 +14373,11 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         {pdfFixResult._preCmdHtml && !pdfFixResult._preBionicHtml && !pdfFixResult._preLineGuideHtml && (
                           <button type="button" onClick={() => {
                             setPdfFixResult(p => (p && p._preCmdHtml) ? _withHtmlVerificationBinding({ ...p, accessibleHtml: p._preCmdHtml, _preCmdHtml: null, _lastMiniAudit: null, _lastCmdDiff: null, _lastTableReadback: null }, 'revert-command-modified-html') : p);
+                            setLastTaggedValidation(null);
+                            setVeraPdfResult(null);
+                            setVeraPdfAutoSkipped(null);
+                            _selectTaggedArtifact(null);
+                            _setLastTaggedDelivery(null);
                             setAgentActivityLog(prev => [...prev, { text: '↩ Reverted last command', type: 'info', time: new Date().toLocaleTimeString() }]);
                             addToast(t('toasts.command_reverted') || 'Reverted the last command.', 'info');
                           }}
@@ -13450,16 +14387,16 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         )}
                         {agentActivityLog.length > 0 && (
                           <div>
-                            <div role="log" className={(agentLogFullView ? 'max-h-64' : 'max-h-20') + ' overflow-y-auto bg-slate-900 rounded-lg px-2 py-1 space-y-0.5 text-[11px] font-mono'} aria-live="polite" aria-atomic="true" aria-label={t('pdf_audit.expert.log_aria') || 'Agent activity log'}>
+                            <div role="log" className={(agentLogFullView ? 'max-h-64' : 'max-h-20') + ' overflow-y-auto bg-slate-900 rounded-lg px-2 py-1 space-y-0.5 text-[11px] font-mono'} aria-live="polite" aria-atomic="false" aria-label={t('pdf_audit.expert.log_aria') || 'Agent activity log'}>
                               {(agentLogFullView ? agentActivityLog : agentActivityLog.slice(-6)).map((entry, i) => (
-                                <div key={i} className={'flex items-start gap-1 ' + (entry.type === 'error' ? 'text-red-400' : entry.type === 'score' ? 'text-cyan-300' : entry.type === 'success' || entry.type === 'complete' ? 'text-green-400' : entry.type === 'tool' ? 'text-amber-300' : entry.type === 'command' ? 'text-purple-300' : 'text-slate-400')}>
-                                  <span className="text-slate-600 shrink-0">{entry.time}</span>
+                                <div key={i} className={'flex items-start gap-1 ' + (entry.type === 'error' ? 'text-red-300' : entry.type === 'score' ? 'text-cyan-300' : entry.type === 'success' || entry.type === 'complete' ? 'text-green-300' : entry.type === 'tool' ? 'text-amber-300' : entry.type === 'command' ? 'text-purple-200' : 'text-slate-200')}>
+                                  <span className="text-slate-400 shrink-0">{entry.time}</span>
                                   <span>{entry.text}</span>
                                 </div>
                               ))}
                             </div>
                             <div className="flex items-center gap-3 mt-1">
-                              <button type="button" onClick={() => setAgentLogFullView(v => !v)} className="text-[10px] text-purple-300 hover:text-purple-200 underline">
+                              <button type="button" onClick={() => setAgentLogFullView(v => !v)} className="text-[10px] text-purple-200 hover:text-purple-100 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-300">
                                 {agentLogFullView ? __t("pdf_audit.ui.show_recent_only", "Show recent only") : __t("pdf_audit.ui.show_full_log", "Show full log ({v1})", { v1: agentActivityLog.length })}
                               </button>
                               <button type="button" onClick={async () => {
@@ -13468,12 +14405,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 try { if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') ok = !!(await window.alloCopyText(text)); if (!ok && navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (_) { ok = false; }
                                 if (!ok) { try { const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('aria-label', 'Temporary field for copying the agent activity log'); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta); } catch (_) { ok = false; } }
                                 addToast(ok ? (__t("pdf_audit.ui.log_copied", "📋 Log copied (") + agentActivityLog.length + (" " + __t("pdf_audit.ui.events", "events)"))) : __t("pdf_audit.ui.could_not_copy_select_the_log", "Could not copy — select the log text manually."), ok ? 'success' : 'error');
-                              }} className="text-[10px] text-cyan-300 hover:text-cyan-200 underline" title={__t("pdf_audit.ui.copy_the_full_agent_pipeline_log", "Copy the full agent/pipeline log to the clipboard")}>{__t("pdf_audit.ui.copy_log", "📋 Copy log")}</button>
-                              <button type="button" onClick={() => { setAgentActivityLog([]); console.info('[ExpertWorkbench] log cleared'); }} className="text-[10px] text-slate-500 hover:text-slate-300 underline ml-auto">{__t("pdf_audit.diag.clear", "Clear")}</button>
+                              }} className="text-[10px] text-cyan-200 hover:text-cyan-100 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300" title={__t("pdf_audit.ui.copy_the_full_agent_pipeline_log", "Copy the full agent/pipeline log to the clipboard")}>{__t("pdf_audit.ui.copy_log", "📋 Copy log")}</button>
+                              <button type="button" onClick={() => { setAgentActivityLog([]); console.info('[ExpertWorkbench] log cleared'); }} className="text-[10px] text-slate-300 hover:text-white underline ml-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-300">{__t("pdf_audit.diag.clear", "Clear")}</button>
                             </div>
                           </div>
                         )}
-                        <p className="text-[11px] text-slate-400">{__t("pdf_audit.ui.commands", "Commands:")} <span className="text-slate-400">{__t("pdf_audit.ui.audit", "audit")}</span> · <span className="text-slate-400">{__t("pdf_audit.ui.auto", "auto")}</span> · <span className="text-slate-400">{__t("pdf_audit.ui.contrast", "contrast")}</span> · <span className="text-slate-400">{__t("pdf_audit.ui.rebuild_table_n", "rebuild table N: …")}</span> {__t("pdf_audit.ui.or_describe_what_to_fix_in", "· or describe what to fix in plain language")}</p>
+                        <p className="text-[11px] text-slate-300">{__t("pdf_audit.ui.commands", "Commands:")} <span className="text-slate-200">{__t("pdf_audit.ui.audit", "audit")}</span> · <span className="text-slate-200">{__t("pdf_audit.ui.auto", "auto")}</span> · <span className="text-slate-200">{__t("pdf_audit.ui.contrast", "contrast")}</span> · <span className="text-slate-200">{__t("pdf_audit.ui.rebuild_table_n", "rebuild table N: …")}</span> {__t("pdf_audit.ui.or_describe_what_to_fix_in", "· or describe what to fix in plain language")}</p>
                         </div>
                       </details>
 
@@ -13652,11 +14589,11 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {callTTS && !audioJob && <button type="button" id="allo-export-audio" data-help-key="pdf_audit_audio_download_btn" onClick={() => {
-                          const fullText = _audioReadyText(pdfFixResult.accessibleHtml);
+                          const fullText = _audioReadyText(pdfFixResult.accessibleHtml, srRepeatTableHeaders ? { repeatTableHeaders: true } : undefined);
                           if (!fullText) { addToast(t('toasts.text_content_convert'), 'error'); return; }
                           // Sentence-boundary segmentation (~600 chars/segment) with multilingual terminators.
                           const segments = _splitMultilingualAudioSegments(fullText, 600);
-                          audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false };
+                          audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, repeatTableHeaders: !!srRepeatTableHeaders };
                           addToast((t('toasts.generating') || 'Generating ') + segments.length + (" " + __t("pdf_audit.ui.audio_sections", "audio sections…") + " ") + (segments.length > 20 ? (t('toasts.audio_big_doc') || 'Big document — you can pause anytime and resume later; finished sections are kept.') : ''), 'info');
                           _runAudioJob();
                         }} className="px-4 py-2 bg-amber-50 text-amber-700 rounded-xl font-bold text-xs hover:bg-amber-100 transition-colors">
@@ -13667,15 +14604,26 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             reader would — heading levels, list counts, table
                             rows, image alts. */}
                         {callTTS && !audioJob && <button type="button" id="allo-export-audio-sr" data-help-key="pdf_audit_audio_sr_btn" onClick={() => {
-                          const srText = _srStyleTextFromHtml(pdfFixResult.accessibleHtml).trim();
+                          const srText = _srStyleTextFromHtml(pdfFixResult.accessibleHtml, null, srRepeatTableHeaders ? { repeatTableHeaders: true } : undefined).trim();
                           if (!srText) { addToast(t('toasts.text_content_convert'), 'error'); return; }
                           const segments = _splitMultilingualAudioSegments(srText, 600);
-                          audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, srMode: true };
+                          audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, srMode: true, repeatTableHeaders: !!srRepeatTableHeaders };
                           addToast((t('toasts.generating_sr') || 'Generating screen-reader-style audio — structure announced (headings, lists, tables): ') + segments.length + (" " + __t("pdf_audit.ui.sections", "sections…")), 'info');
                           _runAudioJob();
                         }} className="px-4 py-2 bg-amber-50 text-amber-700 rounded-xl font-bold text-xs hover:bg-amber-100 transition-colors" title={t('pdf_audit.audio.sr_title') || 'Same voice, but announcing the structure the way a screen reader would: "Heading level 2…", "List, 5 items…", "Table, 3 rows…", image descriptions. Hear the structural experience without running a screen reader.'}>
                           🦻 {t('pdf_audit.audio.sr_btn') || 'Audio (screen-reader style)'}
                         </button>}
+                        {callTTS && !audioJob && (
+                          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50/70 border border-amber-200 text-[11px] text-amber-900 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={srRepeatTableHeaders}
+                              onChange={(e) => setSrRepeatTableHeaders(e.target.checked)}
+                              className="accent-amber-600"
+                            />
+                            <span>Repeat table row &amp; column headers</span>
+                          </label>
+                        )}
                         {/* Glossary appendix (2026-06-11, approved synergy #4):
                             terms grounded in THIS document, appended as an
                             accessible <dl> section — every export (HTML, Word,
@@ -14920,11 +15868,11 @@ Return ONLY the plain-language summary.`, false));
                 panel.setAttribute('aria-label', 'Screen reader simulator');
                 panel.style.cssText = 'position:fixed;top:0;right:0;width:350px;height:100vh;background:rgba(15,23,42,0.97);color:#e2e8f0;overflow-y:auto;z-index:99999;padding:16px;font-family:monospace;font-size:12px;line-height:1.6;border-left:3px solid #7c3aed;';
                 window._srAnnouncements = announcements;
-                panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #334155"><strong style="color:#c4b5fd;font-size:14px">🔊 Screen Reader View</strong><div><button type="button" id="sr-read-all" aria-pressed="false" style="background:#7c3aed;color:white;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:bold;margin-right:4px">▶ Read All</button><button type="button" id="sr-stop" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:10px;margin-right:4px">⏹ Stop</button><button type="button" id="sr-close" aria-label="Close screen reader view" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">✕</button></div></div>'
+                panel.innerHTML = '<style>#sr-simulator-panel [data-sr-idx]:hover,#sr-simulator-panel [data-sr-idx]:focus-visible{background:#1e293b}</style><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #334155"><strong style="color:#c4b5fd;font-size:14px">🔊 Screen Reader View</strong><div><button type="button" id="sr-read-all" aria-pressed="false" style="background:#7c3aed;color:white;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:bold;margin-right:4px">▶ Read All</button><button type="button" id="sr-stop" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:10px;margin-right:4px">⏹ Stop</button><button type="button" id="sr-close" aria-label="Close screen reader view" style="background:#334155;color:white;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:11px">✕</button></div></div>'
                   + '<div style="font-size:10px;color:#cbd5e1;margin-bottom:8px">Select any item to hear it. "Read All" reads the entire document as a screen reader would.</div>'
                   + announcements.map((a, idx) => {
                     const colors = { landmark: '#c4b5fd', heading: '#fbbf24', text: '#cbd5e1', image: '#38bdf8', figure: '#38bdf8', table: '#34d399', link: '#93c5fd', list: '#fdba74', listitem: '#cbd5e1', interactive: '#f9a8d4' };
-                    return '<button type="button" data-sr-idx="' + idx + '" style="display:block;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid #1e293b;padding:4px 6px;font:inherit;color:' + (colors[a.type] || '#e2e8f0') + ';cursor:pointer;border-radius:4px" onmouseover="this.style.background=\'#1e293b\'" onmouseout="this.style.background=\'transparent\'">' + _viewEscapeGeneratedText(a.text) + '</button>';
+                    return '<button type="button" data-sr-idx="' + idx + '" style="display:block;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid #1e293b;padding:4px 6px;font:inherit;color:' + (colors[a.type] || '#e2e8f0') + ';cursor:pointer;border-radius:4px">' + _viewEscapeGeneratedText(a.text) + '</button>';
                   }).join('')
                   + '<div style="margin-top:12px;padding:8px;background:#1e293b;border-radius:6px;font-size:10px;color:#cbd5e1">Total: ' + announcements.length + ' announcements | ' + announcements.filter(a => a.type === 'heading').length + ' headings | ' + announcements.filter(a => a.type === 'image' || a.type === 'figure').length + ' images | ' + announcements.filter(a => a.type === 'table').length + ' tables | ' + announcements.filter(a => a.type === 'link').length + ' links | ' + announcements.filter(a => a.type === 'landmark').length + ' landmarks | ' + announcements.filter(a => a.type === 'interactive').length + ' interactive</div>';
                 doc.body.appendChild(panel);
@@ -15563,11 +16511,11 @@ Return ONLY the plain-language summary.`, false));
                         try {
                           const lr = doc.getElementById('allo-blocks-live');
                           if (lr) { lr.textContent = ''; setTimeout(() => { lr.textContent = msg; }, 30); }
-                          if (typeof window.parent.addToast === 'function') window.parent.addToast(msg, 'info');
+                          if (typeof addToast === 'function') addToast(msg, 'info');
                         } catch (_) {}
                       };
                       const persist = () => {
-                        try { if (typeof window.parent.__alloflowOnPdfPreviewMutated === 'function') window.parent.__alloflowOnPdfPreviewMutated(); } catch (_) {}
+                        try { if (typeof window !== 'undefined' && typeof window.__alloflowOnPdfPreviewMutated === 'function') window.__alloflowOnPdfPreviewMutated(); } catch (_) {}
                       };
                       const askBuilderConfirmation = (options) => new Promise((resolve) => {
                         if (!doc || !doc.body) { resolve(false); return; }
@@ -16889,8 +17837,11 @@ Return ONLY the plain-language summary.`, false));
                     if (statsEl) { statsEl.remove(); return; }
                     const overlay = doc.createElement('div');
                     overlay.id = 'alloflow-stats-overlay';
+                    overlay.setAttribute('role', 'region');
+                    overlay.setAttribute('aria-label', 'Document statistics');
+                    overlay.setAttribute('tabindex', '-1');
                     overlay.style.cssText = 'position:fixed;bottom:16px;inset-inline-end:16px;background:white;border:2px solid #6366f1;border-radius:12px;padding:16px;font-family:system-ui;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,0.15);z-index:99999;max-width:280px;';
-                    overlay.innerHTML = `<div style="font-weight:800;font-size:14px;color:#1e293b;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">📊 Document Stats <span onclick="this.parentElement.parentElement.remove()" style="cursor:pointer;color:#94a3b8;font-size:18px">&times;</span></div>` +
+                    overlay.innerHTML = `<div style="font-weight:800;font-size:14px;color:#1e293b;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">📊 Document Stats <button type="button" data-allo-close-overlay="1" aria-label="Close document statistics" style="cursor:pointer;color:#475569;font-size:18px;background:transparent;border:none;padding:0 4px;line-height:1">&times;</button></div>` +
                       `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px">` +
                       `<div style="background:#f1f5f9;padding:8px;border-radius:6px;text-align:center"><div style="font-size:18px;font-weight:800;color:#1e293b">${words.length.toLocaleString()}</div><div style="font-size:9px;color:#64748b;font-weight:700;text-transform:uppercase">Words</div></div>` +
                       `<div style="background:#f1f5f9;padding:8px;border-radius:6px;text-align:center"><div style="font-size:18px;font-weight:800;color:#1e293b">${sentences.length}</div><div style="font-size:9px;color:#64748b;font-weight:700;text-transform:uppercase">Sentences</div></div>` +
@@ -16906,6 +17857,9 @@ Return ONLY the plain-language summary.`, false));
                       `<div style="font-size:10px;color:#64748b;display:flex;flex-wrap:wrap;gap:6px">` +
                       `<span>📑 ${headings} headings</span><span>🖼️ ${images} images</span><span>📊 ${tables} tables</span><span>🔗 ${links} links</span>` +
                       `</div>`;
+                    const _statsCloseBtn = overlay.querySelector('[data-allo-close-overlay]');
+                    if (_statsCloseBtn) _statsCloseBtn.addEventListener('click', () => overlay.remove());
+                    overlay.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); overlay.remove(); } });
                     doc.body.appendChild(overlay);
                   }} className="w-full text-[11px] font-bold text-slate-600 py-1.5 bg-white border border-slate-400 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 transition-colors">{__t("pdf_audit.ui.toggle_reading_level_stats", "📊 Toggle Reading Level & Stats")}</button>
                   <button type="button" onClick={async () => {
@@ -16923,9 +17877,18 @@ Return ONLY the plain-language summary.`, false));
                     addToast(t('toasts.found') + fixable + (" " + __t("pdf_audit.ui.accessibility_issue", "accessibility issue")) + (fixable !== 1 ? 's' : ''), 'info');
                     const overlay = doc.getElementById('a11y-quick-report') || doc.createElement('div');
                     overlay.id = 'a11y-quick-report';
+                    overlay.setAttribute('role', 'region');
+                    overlay.setAttribute('aria-label', 'Quick accessibility check');
+                    overlay.setAttribute('tabindex', '-1');
                     overlay.style.cssText = 'position:fixed;top:16px;right:16px;background:white;border:2px solid #f59e0b;border-radius:12px;padding:16px;font-family:system-ui;font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,0.15);z-index:99999;max-width:320px;max-height:60vh;overflow-y:auto;';
-                    overlay.innerHTML = '<div style="font-weight:800;font-size:13px;color:#92400e;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">⚠️ A11y Quick Check (' + fixable + ') <span onclick="this.parentElement.parentElement.remove()" style="cursor:pointer;color:#94a3b8;font-size:18px">&times;</span></div>' +
+                    overlay.innerHTML = '<div style="font-weight:800;font-size:13px;color:#92400e;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center">⚠️ A11y Quick Check (' + fixable + ') <button type="button" data-allo-close-overlay="1" aria-label="Close quick accessibility check" style="cursor:pointer;color:#475569;font-size:18px;background:transparent;border:none;padding:0 4px;line-height:1">&times;</button></div>' +
                       issues.map(i => '<div style="padding:4px 0;border-bottom:1px solid #fef3c7;line-height:1.4">' + _viewEscapeGeneratedText(i) + '</div>').join('');
+                    const _a11yCloseBtn = overlay.querySelector('[data-allo-close-overlay]');
+                    if (_a11yCloseBtn) _a11yCloseBtn.addEventListener('click', () => overlay.remove());
+                    if (!overlay.dataset.alloEscBound) {
+                      overlay.dataset.alloEscBound = '1';
+                      overlay.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); overlay.remove(); } });
+                    }
                     doc.body.appendChild(overlay);
                   }} className="w-full text-[11px] font-bold text-slate-600 py-1.5 bg-white border border-slate-400 rounded-lg hover:bg-amber-50 hover:text-amber-700 transition-colors">{__t("pdf_audit.ui.quick_a11y_check", "♿ Quick A11y Check")}</button>
                   <button type="button" onClick={async () => {
@@ -16934,37 +17897,50 @@ Return ONLY the plain-language summary.`, false));
                     const needsAlt = images.filter(img => !img.alt || img.alt.trim() === '' || img.alt === 'undefined');
                     if (images.length === 0) { addToast(t('toasts.images_found_document'), 'info'); return; }
                     if (needsAlt.length === 0) { addToast(t('toasts.all') + images.length + (" " + __t("pdf_audit.ui.images_already_have_alt_text", "images already have alt text!")), 'success'); return; }
+                    const sourceHtml = String((pdfFixResultRef && pdfFixResultRef.current && pdfFixResultRef.current.accessibleHtml) || '');
+                    const operationTicket = _beginRemediationOperation('preview-auto-alt-text', false, { sourceHtml });
                     addToast(t('toasts.generating_alt_text') + needsAlt.length + (" " + __t("pdf_audit.ui.image_s", "image(s)...")), 'info');
                     let fixed = 0;
-                    for (const img of needsAlt) {
-                      try {
-                        if (!img.src || (!img.src.startsWith('data:') && !img.src.startsWith('blob:'))) {
-                          img.alt = 'Decorative image';
-                          fixed++;
-                          continue;
-                        }
-                        const base64 = img.src.split(',')[1];
-                        if (!base64 || !callGeminiVision) {
-                          img.alt = 'Image — description pending';
-                          fixed++;
-                          continue;
-                        }
-                        const mimeType = img.src.match(/data:([^;]+)/)?.[1] || 'image/png';
-                        const description = await callGeminiVision(
-                          'Describe this image in one concise sentence for a screen reader alt text attribute. Be specific and descriptive. Do not start with "Image of" or "Picture of". Just describe what is shown. Max 120 characters.',
-                          base64, mimeType
-                        );
-                        if (description) {
-                          img.alt = description.replace(/^["']|["']$/g, '').trim().substring(0, 150);
-                          const figcap = img.closest('figure')?.querySelector('figcaption');
-                          if (figcap && (!figcap.textContent || figcap.textContent.trim() === '' || figcap.textContent.includes('description'))) {
-                            figcap.textContent = img.alt;
+                    try {
+                      for (const img of needsAlt) {
+                        if (!_remediationOperationIsCurrent(operationTicket)) return;
+                        try {
+                          if (!img.src || (!img.src.startsWith('data:') && !img.src.startsWith('blob:'))) {
+                            img.alt = 'Image — description needed';
+                            fixed++;
+                            continue;
                           }
-                          fixed++;
+                          const base64 = img.src.split(',')[1];
+                          if (!base64 || !callGeminiVision) {
+                            img.alt = 'Image — description pending';
+                            fixed++;
+                            continue;
+                          }
+                          const mimeType = img.src.match(/data:([^;]+)/)?.[1] || 'image/png';
+                          const description = await callGeminiVision(
+                            'Describe this image in one concise sentence for a screen reader alt text attribute. Be specific and descriptive. Do not start with "Image of" or "Picture of". Just describe what is shown. Max 120 characters.',
+                            base64, mimeType
+                          );
+                          if (description) {
+                            img.alt = description.replace(/^["']|["']$/g, '').trim().substring(0, 150);
+                            const figcap = img.closest('figure')?.querySelector('figcaption');
+                            if (figcap && (!figcap.textContent || figcap.textContent.trim() === '' || figcap.textContent.includes('description'))) {
+                              figcap.textContent = img.alt;
+                            }
+                            fixed++;
+                          }
+                        } catch(e) { warnLog('[Alt Gen] Failed for image:', e); img.alt = 'Image — description needed'; fixed++; }
+                      }
+                      if (fixed > 0 && typeof getPdfPreviewHtml === 'function') {
+                        const syncedHtml = getPdfPreviewHtml();
+                        if (syncedHtml && syncedHtml !== sourceHtml) {
+                          _commitHtmlPendingVerification(operationTicket, syncedHtml, { _preCmdHtml: sourceHtml });
                         }
-                      } catch(e) { warnLog('[Alt Gen] Failed for image:', e); img.alt = 'Image'; fixed++; }
+                      }
+                      addToast(t('toasts.generated_alt_text') + fixed + '/' + needsAlt.length + (" " + __t("pdf_audit.ui.images_2", "images")), 'success');
+                    } finally {
+                      _completeRemediationOperation(operationTicket);
                     }
-                    addToast(t('toasts.generated_alt_text') + fixed + '/' + needsAlt.length + (" " + __t("pdf_audit.ui.images_2", "images")), 'success');
                   }} className="w-full text-[11px] font-bold text-slate-600 py-1.5 bg-white border border-slate-400 rounded-lg hover:bg-emerald-50 hover:text-emerald-700 transition-colors">{__t("pdf_audit.ui.auto_generate_alt_text_ai", "🖼️ Auto-Generate Alt Text (AI)")}</button>
                 </div>
               </details>
@@ -17029,10 +18005,17 @@ Return ONLY the plain-language summary.`, false));
                 const doc = pdfPreviewRef.current?.contentDocument;
                 if (!doc) return;
                 const existing = doc.getElementById('alloflow-toc');
-                if (existing) { existing.remove(); addToast(t('toasts.table_contents_removed'), 'info'); return; }
+                const existingStyle = doc.getElementById('alloflow-toc-style');
+                if (existing) { existing.remove(); if (existingStyle) existingStyle.remove(); addToast(t('toasts.table_contents_removed'), 'info'); return; }
                 const headings = Array.from(doc.querySelectorAll('h1,h2,h3,h4'));
                 if (headings.length < 2) { addToast(t('toasts.need_least_headings_generate_toc'), 'info'); return; }
                 headings.forEach((h, i) => { if (!h.id) h.id = 'toc-heading-' + i; });
+                if (!existingStyle && doc.head) {
+                  const tocStyle = doc.createElement('style');
+                  tocStyle.id = 'alloflow-toc-style';
+                  tocStyle.textContent = '#alloflow-toc a:hover,#alloflow-toc a:focus-visible{background:#f1f5f9}';
+                  doc.head.appendChild(tocStyle);
+                }
                 const tocItems = headings.map((h, i) => {
                   const level = parseInt(h.tagName[1]);
                   const indent = (level - 1) * 16;
@@ -17048,7 +18031,7 @@ Return ONLY the plain-language summary.`, false));
                   const safeId = String(h.id || '').replace(/[^A-Za-z0-9_-]/g, '') || ('toc-heading-' + i);
                   if (h.id !== safeId) h.id = safeId;
                   const text = _viewEscapeGeneratedText(h.textContent.trim().substring(0, 60) + (h.textContent.length > 60 ? '...' : ''));
-                  return '<a href="#' + safeId + '" style="display:flex;align-items:baseline;gap:6px;padding:4px 0 4px ' + indent + 'px;color:#1e293b;text-decoration:none;font-size:' + (level === 1 ? '13px' : '12px') + ';font-weight:' + (level === 1 ? '700' : '400') + ';border-bottom:1px dotted #e2e8f0;transition:background 0.15s" onmouseover="this.style.background=\'#f1f5f9\'" onmouseout="this.style.background=\'transparent\'"><span style="color:#6366f1;font-weight:600;font-size:11px;min-width:20px">' + num + '</span><span>' + text + '</span></a>';
+                  return '<a href="#' + safeId + '" style="display:flex;align-items:baseline;gap:6px;padding:4px 0 4px ' + indent + 'px;color:#1e293b;text-decoration:none;font-size:' + (level === 1 ? '13px' : '12px') + ';font-weight:' + (level === 1 ? '700' : '400') + ';border-bottom:1px dotted #e2e8f0;transition:background 0.15s"><span style="color:#6366f1;font-weight:600;font-size:11px;min-width:20px">' + num + '</span><span>' + text + '</span></a>';
                 }).join('');
                 const toc = doc.createElement('nav');
                 toc.id = 'alloflow-toc';
@@ -17120,7 +18103,16 @@ Return ONLY the plain-language summary.`, false));
               <button type="button" onClick={() => {
                 const doc = pdfPreviewRef.current?.contentDocument; if (!doc) return;
                 const existing = doc.getElementById('bilingual-style');
-                if (existing) { existing.remove(); addToast(t('toasts.bilingual_layout_removed_content_restored'), 'info'); return; }
+                if (existing) {
+                  existing.remove();
+                  doc.querySelectorAll('.bilingual-row').forEach((row) => row.remove());
+                  doc.querySelectorAll('[data-allo-bilingual-hidden="1"]').forEach((sec) => {
+                    sec.style.display = '';
+                    sec.removeAttribute('data-allo-bilingual-hidden');
+                  });
+                  addToast(t('toasts.bilingual_layout_removed_content_restored'), 'info');
+                  return;
+                }
                 const main = doc.querySelector('main') || doc.body;
                 const sections = Array.from(main.querySelectorAll('.section, section, article, [class*="resource"]'));
                 if (sections.length === 0) { addToast(t('toasts.content_sections_found_arrange'), 'info'); return; }
@@ -17160,6 +18152,7 @@ Return ONLY the plain-language summary.`, false));
                   wrapper.appendChild(leftCol);
                   wrapper.appendChild(rightCol);
                   section.parentNode.insertBefore(wrapper, section);
+                  section.setAttribute('data-allo-bilingual-hidden', '1');
                   section.style.display = 'none';
                 });
                 addToast(t('toasts.bilingual_layout_applied_paste_translations'), 'success');
@@ -17173,7 +18166,7 @@ Return ONLY the plain-language summary.`, false));
                   let previewHtml = pdfFixResult?.accessibleHtml || '';
                   if (doc?.documentElement) {
                     const previewClone = doc.documentElement.cloneNode(true);
-                    try { previewClone.querySelectorAll('.allo-img-controls, [data-alloflow-picker], [data-alloflow-nomsg], #allo-img-resize-style, #allo-table-refine-style').forEach((el) => el.remove()); } catch (_) {}
+                    try { previewClone.querySelectorAll('.allo-img-controls, [data-alloflow-picker], [data-alloflow-nomsg], #allo-img-resize-style, #allo-table-refine-style, #alloflow-stats-overlay, #a11y-quick-report, [data-allo-region-marquee], #allo-blocks-live').forEach((el) => el.remove()); } catch (_) {}
                     previewHtml = '<!DOCTYPE html>\n' + previewClone.outerHTML;
                   }
                   const fullText = (_audioReadyText(previewHtml) || '').trim();
@@ -17597,11 +18590,11 @@ Return ONLY the plain-language summary.`, false));
                     <div className="flex-1 grid grid-cols-2 gap-0 min-h-0">
                       <div className="flex flex-col min-h-0 border-r border-slate-200">
                         <div className="px-3 py-1.5 text-[11px] font-bold text-slate-600 bg-slate-50 border-b border-slate-200">{t('pdf_audit.translate.pane_original') || 'Remediated original'}</div>
-                        <iframe title={t('pdf_audit.translate.iframe_original') || 'Remediated original document'} sandbox="allow-same-origin" srcDoc={pdfFixResult.accessibleHtml} className="flex-1 w-full border-0" />
+                        <iframe title={t('pdf_audit.translate.iframe_original') || 'Remediated original document'} sandbox="" srcDoc={pdfFixResult.accessibleHtml} className="flex-1 w-full border-0" />
                       </div>
                       <div className="flex flex-col min-h-0">
                         <div className="px-3 py-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border-b border-slate-200">🪶 {t('pdf_audit.plain.pane_note') || 'Plain language — AI-simplified, original stays authoritative'}</div>
-                        <iframe title={t('pdf_audit.plain.iframe') || 'Plain-language version'} sandbox="allow-same-origin" srcDoc={pdfFixResult._plainLanguage.html} className="flex-1 w-full border-0" />
+                        <iframe title={t('pdf_audit.plain.iframe') || 'Plain-language version'} sandbox="" srcDoc={pdfFixResult._plainLanguage.html} className="flex-1 w-full border-0" />
                       </div>
                     </div>
                   </div>
@@ -17627,11 +18620,11 @@ Return ONLY the plain-language summary.`, false));
                     <div className="flex-1 grid grid-cols-2 gap-0 min-h-0">
                       <div className="flex flex-col min-h-0 border-r border-slate-200">
                         <div className="px-3 py-1.5 text-[11px] font-bold text-slate-600 bg-slate-50 border-b border-slate-200">{t('pdf_audit.translate.pane_original') || 'Remediated original'}</div>
-                        <iframe title={t('pdf_audit.translate.iframe_original') || 'Remediated original document'} sandbox="allow-same-origin" srcDoc={pdfFixResult.accessibleHtml} className="flex-1 w-full border-0" />
+                        <iframe title={t('pdf_audit.translate.iframe_original') || 'Remediated original document'} sandbox="" srcDoc={pdfFixResult.accessibleHtml} className="flex-1 w-full border-0" />
                       </div>
                       <div className="flex flex-col min-h-0">
                         <div className="px-3 py-1.5 text-[11px] font-bold text-sky-700 bg-sky-50 border-b border-slate-200">🌐 {pdfFixResult._translation.lang}{pdfFixResult._translation.rtl ? (" " + __t("pdf_audit.ui.rtl", "(RTL)")) : ''} — {t('pdf_audit.translate.pane_note') || 'AI-translated, review before official use'}</div>
-                        <iframe title={(t('pdf_audit.translate.iframe_translated') || 'Translated document — ') + pdfFixResult._translation.lang} sandbox="allow-same-origin" srcDoc={pdfFixResult._translation.html} className="flex-1 w-full border-0" />
+                        <iframe title={(t('pdf_audit.translate.iframe_translated') || 'Translated document — ') + pdfFixResult._translation.lang} sandbox="" srcDoc={pdfFixResult._translation.html} className="flex-1 w-full border-0" />
                       </div>
                     </div>
                   </div>
@@ -17706,12 +18699,14 @@ Return ONLY the plain-language summary.`, false));
                   const iframe = pdfPreviewRef.current;
                   const doc = iframe?.contentDocument;
                   const cw = iframe?.contentWindow;
-                  if (doc) {
+                  if (doc && doc.body) {
                     doc.body.spellcheck = true;
                     try {
                       if (cw) cw.__alloflowExtractedImages = extractedImagesList || [];
                       console.info('[AlloFlow] Pushed ' + (extractedImagesList || []).length + ' extracted images into preview iframe');
                     } catch(_) {}
+                    if (doc.__alloPreviewListenersBound) return;
+                    doc.__alloPreviewListenersBound = true;
                     doc.addEventListener('click', function(e) {
                       const target = e.target;
                       if (target && target.tagName === 'IMG') {
@@ -17757,6 +18752,12 @@ Return ONLY the plain-language summary.`, false));
                     // React handler (_regionHandlerRef.current). One-shot: it disarms itself on release.
                     try {
                       var _rsMarq = null, _rsX = 0, _rsY = 0, _rsDrag = false;
+                      var _rsAbort = function() {
+                        if (!_rsDrag && !_rsMarq) return;
+                        _rsDrag = false;
+                        if (_rsMarq) { try { _rsMarq.remove(); } catch (_) {} _rsMarq = null; }
+                        try { if (cw) cw.__alloflowRegionArmed = false; if (doc.body) doc.body.style.cursor = ''; } catch (_) {}
+                      };
                       doc.addEventListener('pointerdown', function(e) {
                         if (!cw || !cw.__alloflowRegionArmed) return;
                         _rsDrag = true; _rsX = e.clientX; _rsY = e.clientY;
@@ -17778,6 +18779,8 @@ Return ONLY the plain-language summary.`, false));
                         try { cw.__alloflowRegionArmed = false; doc.body.style.cursor = ''; } catch (_) {}
                         if (_regionHandlerRef && typeof _regionHandlerRef.current === 'function') { try { _regionHandlerRef.current(box); } catch (_) {} }
                       }, true);
+                      doc.addEventListener('pointercancel', _rsAbort, true);
+                      if (cw) cw.addEventListener('blur', _rsAbort);
                     } catch (_) {}
                   }
                 }} />

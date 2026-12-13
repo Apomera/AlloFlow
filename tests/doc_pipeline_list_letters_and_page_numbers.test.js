@@ -99,7 +99,7 @@ describe('the tagged PDF announces the letter too', () => {
     const isMarker = new Function(validator.slice(a, validator.indexOf('\n  }', a) + 4) + '\nreturn isMarkerLbl;')();
     for (const t of ['a.', 'B.', '3.', '\u2022']) expect(isMarker({ role: 'Lbl', actualText: t }), t).toBe(true);
     for (const t of ['Term', 'ab.', 'a', 'Appendix A.']) expect(isMarker({ role: 'Lbl', actualText: t }), t).toBe(false);
-    expect(PIPE.split('\d{1,3}[.)]|[A-Za-z][.)])').length - 1).toBe(2);
+    expect(PIPE.split('\\d{1,3}[.)]|[A-Za-z][.)])').length - 1).toBe(2);
   });
   it('list numbering and both label sites use it', () => {
     expect(PIPE).toContain("olType === 'a' ? 'LowerAlpha' : olType === 'A' ? 'UpperAlpha' : 'Decimal'");
@@ -138,5 +138,22 @@ describe('a name is never tied to somebody else\'s email address', () => {
   });
   it('the reworded-text match checks it', () => {
     expect(PIPE).toContain("if (_alloForeignEmail(rIdx.map((k) => blockStream[k].ntext).join(' ')");
+  });
+});
+
+describe('K-12 grade bands like K-5 are not mistaken for algebraic subtraction', () => {
+  it('accepts K-5 / PreK-5 grade bands while still flagging x-3 changed to x+3', () => {
+    const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>');
+    const modSrc = readFileSync(resolve(ROOT, 'doc_pipeline_module.js'), 'utf8');
+    // Verify source helper directly so test runs before or after module rebuild
+    const src = readFileSync(resolve(ROOT, 'remediation_modules/pipeline/01_pure_helpers_and_policies.js'), 'utf8');
+    expect(src).toContain('Do not treat uppercase code/grade-band hyphenation (K-5, K-12');
+    const w = dom.window; w.AlloModules = {};
+    new Function('window', 'document', 'DOMParser', modSrc)(w, w.document, w.DOMParser);
+    const pl = w.AlloModules.createDocPipeline({ callGemini: async () => '{}', callGeminiVision: async () => '{}', callImagen: async () => null, addToast: () => {}, t: (k) => k, isRtlLang: () => false, updateExportPreview: () => {}, getDefaultTitle: () => 'Doc', state: {} });
+    expect(pl.numericFidelityLosses('Morning recess for all K-5 students and PreK-5 ELL.', 'Morning recess for all K-5 students and PreK-5 ELL.')).toEqual([]);
+    expect(pl.numericFidelityLosses('Morning recess for all K–5 students.', 'Morning recess for all K-5 students.')).toEqual([]);
+    expect(pl.numericFidelityLosses('Solve x-3 = 0', 'Solve x+3 = 0').length).toBeGreaterThan(0);
+    dom.window.close();
   });
 });

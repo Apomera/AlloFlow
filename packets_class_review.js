@@ -61,7 +61,7 @@
     }
     return days;
   }
-  const itemKey = (word, focus) => focus === 'math_ccc' ? key(word).replace(/\s+/g, '')
+  const itemKey = (word, focus) => (focus === 'math_ccc' || focus === 'math_rehearsal') ? key(word).replace(/\s+/g, '')
     .replace(/−/g, '-').replace(/[×*]/g, 'x').replace(/÷/g, '/') : key(word).replace(/’/g,"'");
   // Explain the same daily decision the teacher sees. Count a repeated set
   // only when every scored item can be identified once on each matching day.
@@ -124,16 +124,37 @@
   function analyze(group, sessions, now = Date.now()) {
     const rows = group.students.map(s => {
       const profile = kit.resolve(group, s);
-      return { code: s.code, profile, attempts: [], earlier: [], excluded: 0, proposed: null,
+      return { code: s.code, profile, attempts: [], earlier: [], checks: [], outsideChecks: [], decisions: [], excluded: 0, proposed: null,
         checkIn: kit.checkInFor(s, profile), keptThrough: kit.keptFor(s,profile)?.through || 0 };
     });
     const byCode = new Map(rows.map(row => [key(row.code), row]));
-    const seen = new Map();
+    const seen = new Map(), seenChecks = new Set();
     const omissions = { unmatched: 0, wrongActivity: 0, unusable: 0, duplicate: 0, old: 0, previous: 0 };
     const today = dayNumber(now);
     for (const s of sessions) {
       const row = s && byCode.get(key(s.learner));
       if (!row) { omissions.unmatched++; continue; }
+      if ((s.mode === 'probe' || s.mode === 'check') && s.integrity !== 'changed' && s.sessionId &&
+          Number.isFinite(s.start) && s.start > 0 && s.start <= now + 5 * 60000) {
+        const cid = key(s.learner) + '|check|' + s.sessionId;
+        if (!seenChecks.has(cid)) {
+          seenChecks.add(cid);
+          const summary = s.summary && typeof s.summary === 'object' ? s.summary : {};
+          const scoreVal = s.value != null ? s.value : (s.score && s.score.value != null ? s.score.value : (summary.correct != null ? summary.correct : null));
+          row.checks.push({
+            start: s.start,
+            date: s.date || new Date(s.start).toISOString().slice(0, 10),
+            measure: String(s.measure || 'check'),
+            measureName: String(s.measureName || s.title || 'Informal check'),
+            value: scoreVal,
+            unit: String(s.unitName || s.unit || ''),
+            given: Number(summary.given) || 0,
+            correct: Number(summary.correct) || 0,
+            title: String(s.title || '')
+          });
+        }
+        continue;
+      }
       if (s.mode !== 'practice' || !Array.isArray(s.items) || !s.items.length ||
           s.integrity === 'changed' || !s.sessionId || !s.finishedLocal || s.dateFromFile ||
           !Number.isFinite(s.start) || s.start <= 0 || s.start > now + 5 * 60000 || s.qrShort) {
@@ -199,6 +220,16 @@
       (record.before ? row.earlier : row.attempts).push(record);
     }
     for (const row of rows) {
+      row.checks.sort((a, b) => b.start - a.start);
+      row.outsideChecks = (group.outsideChecks || []).filter(oc => oc.code === row.code).sort((a, b) => b.at - a.at);
+      row.decisions = (group.decisions || []).filter(d => d.code === row.code).sort((a, b) => b.at - a.at);
+      if (group.checkPlan) {
+        const latestCheckMs = Math.max(row.checks[0]?.start || 0, row.outsideChecks[0]?.at || 0);
+        const intervalDays = group.checkPlan.everyWeeks * 7;
+        const daysSince = latestCheckMs ? Math.max(0, today - dayNumber(latestCheckMs)) : null;
+        row.checkDue = daysSince === null ? { status: 'none', everyWeeks: group.checkPlan.everyWeeks, measure: group.checkPlan.measure }
+          : { status: daysSince >= intervalDays ? 'due' : 'ok', daysSince, everyWeeks: group.checkPlan.everyWeeks, measure: group.checkPlan.measure };
+      }
       row.days = recent(row.attempts);
       row.readings = row.attempts.filter(e => e.unscored && !e.trial && !e.conflict);
       row.trial = trialReview(row);
@@ -446,11 +477,16 @@
       const after = settings(c.after);
       const previous = s.checkIn && (s.checkIn.reviewed || s.checkIn.since);
       if (previous && previous > now) throw Error('Check the date on this device before updating practice.');
+      const cleanReason = (typeof c.reason === 'string' && kit.decisionReasons && Object.prototype.hasOwnProperty.call(kit.decisionReasons, c.reason))
+        ? c.reason : (c.keepThrough !== undefined || c.keepSince !== undefined ? 'kept_steady' : 'practice_results');
+      const decisionDate = new Date(now).toISOString().slice(0, 10);
+      if (!Array.isArray(copy.decisions)) copy.decisions = [];
       if (c.keepThrough !== undefined) {
         const expected = keep(rows.find(row => row.code === c.code));
         if (c.keepSince !== undefined || !equal(c.before,after) || c.keepThrough !== expected?.keepThrough)
           throw Error('The results have changed. Review this student again.');
         s.kept = { ...after, through:c.keepThrough };
+        copy.decisions.push({ at: now, date: decisionDate, code: c.code, action: 'keep', before: settings(c.before), after, reason: cleanReason });
         continue;
       }
       delete s.kept;
@@ -459,6 +495,7 @@
           throw Error('This follow-up has changed. Review it again.');
         s.checkIn.reviewed = now;
         delete s.checkIn.totals;
+        copy.decisions.push({ at: now, date: decisionDate, code: c.code, action: 'finish_followup', before: settings(c.before), after, reason: cleanReason });
         continue;
       }
       if (Object.keys(c.after).length !== 2 || typeof after.focus !== 'string' ||
@@ -468,7 +505,9 @@
       if (previous) s.checkIn.previous = previous;
       if (baseline && baseline.count <= 360) s.checkIn.totals = baseline;
       for (const k of ['focus', 'difficulty']) if (after[k] !== c.before[k]) s.profile[k] = after[k];
+      copy.decisions.push({ at: now, date: decisionDate, code: c.code, action: 'change', before: settings(c.before), after, reason: cleanReason });
     }
+    if (Array.isArray(copy.decisions) && copy.decisions.length > 400) copy.decisions = copy.decisions.slice(-400);
     return { group: kit.roster(copy), file: { kind: 'alloflow-packets-changes', version: 1,
       changes: changes.filter(settingChange)
         .map(c => ({ code: c.code, before: settings(c.before), after: settings(c.after) })) } };

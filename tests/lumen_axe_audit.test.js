@@ -1,19 +1,23 @@
 // Lumen — axe-core WCAG 2.1 A+AA self-audit across every meaningful UI state.
 //
-// Renders the REAL tool (SSR via the lumen harness) into a fresh jsdom document
-// and runs axe-core over it, exactly like the doc_pipeline export a11y gate.
+// Renders the REAL tool (SSR via the lumen harness) into a single reused headless
+// Chromium page with axe-core injected once, avoiding 18 separate jsdom VM +
+// axe-core eval cycles that previously timed out under full-suite load.
 // A state passes ONLY with zero violations at the WCAG A/AA rule tags.
 //
-// HONEST LIMITS (same as the export gate): jsdom has no layout engine, so the
-// color-contrast rule returns "incomplete" here — contrast is enforced by the
-// hand-computed ratios in the 2026-07-12 pass (slate-400 → slate-500) and by
-// real-browser audits. Click/async behavior is state-fed, not clicked.
+// HONEST LIMITS (same as the export gate): rendered SSR markup has no Tailwind
+// stylesheet loaded, so contrast is enforced separately by the hand-computed
+// ratios in the 2026-07-12 pass (slate-400 → slate-500) and real-browser audits.
+// Click/async behavior is state-fed, not clicked.
 
-import { describe, it, expect } from 'vitest';
-import axe from 'axe-core';
-import { JSDOM } from 'jsdom';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as LumenMod from '../stem_lab/stem_tool_lumen.js';
 import { renderState } from './helpers/lumen_harness.js';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
 
 const L = LumenMod.default || LumenMod;
 
@@ -73,16 +77,96 @@ const STATES = {
   'benchmark workspace open': { observations: REYNA, benchWorkspace: { open: true, seasons: ['winter'], percentiles: [50], cells: [], activePageIdx: 0 } }
 };
 
-async function audit(d) {
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+const AXE_SCAN_BUDGET_MS = 20000;
+
+let axeSource;
+let browser;
+let axePage;
+const renderedCache = new Map();
+
+function getRenderedState(key, state) {
+  if (!renderedCache.has(key)) {
+    renderedCache.set(key, renderState(state));
+  }
+  return renderedCache.get(key);
+}
+
+async function openAxePage() {
+  const page = await browser.newPage({ serviceWorkers: 'block' });
+  await page.setContent(
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lumen axe audit</title></head><body><main id="axe-target"></main></body></html>'
+  );
+  await page.addScriptTag({ content: axeSource });
+  return page;
+}
+
+async function ensureAxePage() {
+  if (!axePage || axePage.isClosed()) axePage = await openAxePage();
+  return axePage;
+}
+
+beforeAll(async () => {
+  axeSource = require(resolve(process.cwd(), 'desktop/web-app/node_modules', 'axe-core')).source;
+  browser = await chromium.launch({ headless: true });
+  axePage = await openAxePage();
+}, 60000);
+
+afterAll(async () => {
+  // On managed Windows runners Chromium exits, but Playwright's close promise
+  // can remain pending after the process is gone (see nuclearlab_axe_a11y.test.js).
+  const closingBrowser = browser;
+  axePage = null;
+  browser = null;
+  if (!closingBrowser) return;
+  let timer = null;
+  try {
+    await Promise.race([
+      closingBrowser.close().catch(() => {}),
+      new Promise((resolveTimer) => {
+        timer = setTimeout(resolveTimer, 3000);
+        timer.unref?.();
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}, 15000);
+
+async function audit(key, d) {
   // The tool is a COMPONENT inside the host app, so the page shell (lang, title,
   // main landmark) is supplied here the way the host supplies it in production.
-  const page = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Lumen axe audit</title></head><body><main>'
-    + renderState(d) + '</main></body></html>';
-  const dom = new JSDOM(page, { runScripts: 'outside-only' });
-  dom.window.eval(axe.source);
-  return dom.window.axe.run(dom.window.document, {
-    runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
-  });
+  const html = getRenderedState(key, d);
+  const page = await ensureAxePage();
+  let timer = null;
+  let timedOut = false;
+  try {
+    return await Promise.race([
+      page.evaluate(async ({ markup, tags }) => {
+        const target = document.getElementById('axe-target');
+        target.innerHTML = markup;
+        try {
+          return await window.axe.run(document, {
+            runOnly: { type: 'tag', values: tags },
+          });
+        } finally {
+          target.innerHTML = '';
+        }
+      }, { markup: html, tags: WCAG_TAGS }),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          timedOut = true;
+          reject(new Error('axe.run exceeded ' + AXE_SCAN_BUDGET_MS + 'ms on Lumen state: ' + key));
+        }, AXE_SCAN_BUDGET_MS);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+    if (timedOut) {
+      if (axePage === page) axePage = null;
+      page.close().catch(() => {});
+    }
+  }
 }
 
 function violationSummary(results) {
@@ -95,24 +179,23 @@ function violationSummary(results) {
 describe('Lumen — axe-core WCAG 2.1 A+AA audit (every UI state)', () => {
   for (const [name, state] of Object.entries(STATES)) {
     it(`${name}: zero axe violations`, async () => {
-      const results = await audit(state);
+      const results = await audit(name, state);
       expect(violationSummary(results)).toBe('');
       expect(results.violations.length).toBe(0);
-    });
+    }, 30000);
   }
 
   it('the audit is meaningful — axe actually evaluated a substantial rule set', async () => {
-    const results = await audit({ observations: REYNA, showTable: true });
+    const results = await audit('data table open', STATES['data table open']);
     expect(results.passes.length).toBeGreaterThan(20);
-  });
+  }, 30000);
 
-  // axe's aria-hidden-focus rule returns "incomplete" under jsdom (it needs layout to
-  // judge focusability), so enforce the stronger STATIC invariant here: no element in
-  // ANY state may combine aria-hidden="true" with a tabindex — a screen-reader user's
-  // focus must never be able to land on a node that is hidden from them (WCAG 4.1.2).
+  // Enforce the static invariant across every state: no element in ANY state may
+  // combine aria-hidden="true" with a tabindex — a screen-reader user's focus
+  // must never be able to land on a node that is hidden from them (WCAG 4.1.2).
   it('no state renders an aria-hidden element that can take focus', () => {
     for (const [name, state] of Object.entries(STATES)) {
-      const html = renderState(state);
+      const html = getRenderedState(name, state);
       const combos = html.match(/<[^>]*aria-hidden="true"[^>]*tabindex=|<[^>]*tabindex=[^>]*aria-hidden="true"/gi) || [];
       expect(combos, name + ' has aria-hidden focusable element(s): ' + combos.join(' ')).toEqual([]);
     }

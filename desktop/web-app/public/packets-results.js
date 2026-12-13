@@ -164,6 +164,7 @@
       asked: Object.create(null), goals: Object.create(null), sample: false, view: 'group', learner: '',
       // 2026-11-17: a goal's date (the same keys as goals) and the paper scores typed on this page.
       goalDates: Object.create(null), paper: [], openMarks: Object.create(null), adultRatings: Object.create(null),
+      languageGoals: [], languageChecks: [],
       // Each table of the group sorts on its own (2026-11-13: checks and practice are two tables).
       sort: { checks: { by: 'learner', down: false }, practice: { by: 'learner', down: false } }, keep: false,
       groupQuery: '', sessionNewest: false, sessionKind: 'all', sessionQuery: '' };
@@ -489,6 +490,14 @@
         if (!(k in state.adultRatings)) state.adultRatings[k] = bundle.adultRatings[k];
       });
     }
+    (bundle.languageGoals || []).forEach(function (row) {
+      if (state.languageGoals.length >= 400) return;
+      if (!state.languageGoals.some(function (g) { return g.id === row.id; })) state.languageGoals.push(row);
+    });
+    (bundle.languageChecks || []).forEach(function (row) {
+      if (state.languageChecks.length >= 2000) return;
+      if (!state.languageChecks.some(function (c) { return c.id === row.id; })) state.languageChecks.push(row);
+    });
   }
   var paperCount = 0;
   function addPaper(row) {
@@ -596,8 +605,19 @@
         budget--;
         if (Number(file.size) > reader.MAX_BYTES) result = reader.refuse('too_big', file.name);
         else {
-          try { result = await reader.read(await readText(file), { name: file.name, lastModified: file.lastModified }); }
-          catch (_) { result = reader.refuse('unreadable', file.name); }
+          try {
+            var rawText = await readText(file);
+            if (/\.json$/i.test(String(file.name || '')) && /^\s*\{/.test(rawText) && rawText.indexOf('"packets-rti-locked/1"') >= 0) {
+              var unlockedText = await unlockResultsBundleText(rawText, file.name);
+              if (unlockedText === null) {
+                result = reader.refuse('unreadable', file.name);
+              } else {
+                result = await reader.read(unlockedText, { name: file.name, lastModified: file.lastModified });
+              }
+            } else {
+              result = await reader.read(rawText, { name: file.name, lastModified: file.lastModified });
+            }
+          } catch (_) { result = reader.refuse('unreadable', file.name); }
         }
         absorb(result, drop);
       }
@@ -650,7 +670,9 @@
         return row;
       }),
       openMarks: state.openMarks,
-      adultRatings: state.adultRatings });
+      adultRatings: state.adultRatings,
+      languageGoals: state.languageGoals,
+      languageChecks: state.languageChecks });
   }
   function forgetStored() { try { storage().removeItem(STORE_KEY); } catch (_) { /* nothing was kept */ } }
   function persist() {
@@ -1326,7 +1348,54 @@
     pick.value = state.learner;
     drawView();
     syncLearnerControls();
+    drawLanguageGoals();
     drawKeep();
+  }
+  function ensureLanguageGoals() {
+    return loadLocalScript('packets_language_goals.js', 'data-lg-lib', function () {
+      return !!(window.AlloPacketLanguageGoals && typeof window.AlloPacketLanguageGoals.renderPanel === 'function');
+    });
+  }
+  function drawLanguageGoals() {
+    var fold = $('language-goals-fold');
+    var host = $('language-goals-body');
+    var hint = $('language-goals-count');
+    if (!fold || !host) return;
+    if (hint) {
+      var gCount = state.languageGoals.length;
+      var cCount = state.languageChecks.length;
+      hint.textContent = gCount
+        ? (count(gCount, 'language goal') + ', ' + count(cCount, 'check-in'))
+        : 'Track Reading, Writing, Listening & Speaking goals and scaffold independence';
+    }
+    if (!fold.open) return;
+    var renderNow = function () {
+      var api = window.AlloPacketLanguageGoals;
+      if (!api || typeof api.renderPanel !== 'function') return;
+      api.renderPanel(host, {
+        learners: model && Array.isArray(model.learners) ? model.learners : [],
+        goals: state.languageGoals,
+        checks: state.languageChecks,
+        today: today(),
+        say: say,
+        onChange: function () {
+          unsavedEdits = true;
+          persist();
+          drawLanguageGoals();
+        },
+        onExportCsv: function (csvText) {
+          var name = (state.sample ? 'sample-' : '') + 'language-goals__' + today() + '.csv';
+          if (saveFile(name, csvText, 'text/csv;charset=utf-8')) {
+            setText('take-said', 'Saved ' + name + '.');
+          }
+        }
+      });
+    };
+    if (window.AlloPacketLanguageGoals && typeof window.AlloPacketLanguageGoals.renderPanel === 'function') {
+      renderNow();
+    } else {
+      ensureLanguageGoals().then(function (ok) { if (ok) renderNow(); });
+    }
   }
   function syncFilteredActionButton(btn, isFiltered, filteredLabel, filteredAria) {
     if (!btn) return;
@@ -1836,6 +1905,9 @@
     }
 
     var learnerNow = '';
+    var groupManipCounts = Object.create(null);
+    var groupStemCounts = Object.create(null);
+    var groupLifeCounts = Object.create(null);
     activeLearners.forEach(function (learner) {
       var learnerSeen = Object.create(null);
       learnerNow = learner.label;
@@ -1880,14 +1952,17 @@
             if (!mnDisp) return;
             recordMiss(learnerSeen, 'mn:' + mnDisp.toLowerCase(), mnDisp, 'mn', it);
           } else if (/^manip_/i.test(act)) {
+            groupManipCounts[act] = (groupManipCounts[act] || 0) + 1;
             var mDisp = String(it.word || it.target || '').trim();
             if (!mDisp) return;
             recordMiss(learnerSeen, 'manip:' + act + ':' + mDisp.toLowerCase(), mDisp, 'manip', it);
           } else if (/^stem_/i.test(act)) {
+            groupStemCounts[act] = (groupStemCounts[act] || 0) + 1;
             var stDisp = String(it.word || it.target || '').trim();
             if (!stDisp) return;
             recordMiss(learnerSeen, 'stem:' + act + ':' + stDisp.toLowerCase(), stDisp, 'stem', it);
           } else if (/^life_/i.test(act)) {
+            groupLifeCounts[act] = (groupLifeCounts[act] || 0) + 1;
             var lsDisp = String(it.word || it.target || '').trim();
             if (!lsDisp) return;
             recordMiss(learnerSeen, 'life:' + act + ':' + lsDisp.toLowerCase(), lsDisp, 'life', it);
@@ -2023,7 +2098,12 @@
 
     var groupLinks = [];
     if (srList.length || srModes.length) {
-      if (srList.length) groupLinks.push(navButton('Practice group missed symbols in Quick Naming', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srList.join(','))));
+      if (srList.length) {
+        groupLinks.push(navButton('Practice group missed symbols in Quick Naming', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srList.join(','))));
+        var grpSrScript = navButton('Teacher script: group missed symbols', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srList.join(',')) + '&script=1');
+        grpSrScript.setAttribute('data-sr-script', '1');
+        groupLinks.push(grpSrScript);
+      }
       srModes.forEach(function (modeId) {
         groupLinks.push(navButton('Practice group ' + srModeLabel(modeId) + ' in Quick Naming', 'packets-symbol-runner.html#mode=' + encodeURIComponent(modeId)));
       });
@@ -2033,13 +2113,22 @@
         ? 'Practice group missed Maze words in Vocabulary'
         : 'Practice group missed words in Vocabulary';
       groupLinks.push(navButton(groupVocabLabel, 'packets-vocab.html#rehearse=' + encodeURIComponent(groupVocabAll.join(','))));
+      var grpVocScript = navButton('Teacher script: group missed vocabulary', 'packets-vocab.html#rehearse=' + encodeURIComponent(groupVocabAll.join(',')) + '&script=1');
+      grpVocScript.setAttribute('data-vocab-script', '1');
+      groupLinks.push(grpVocScript);
     }
     if (wsList.length) {
       groupLinks.push(navButton('Practice group missed words in Phonics & Sounds', 'packets-make.html#rehearse=' + encodeURIComponent(wsList.join(','))));
+      var grpTeachWords = navButton('Teach & blend group missed words', 'packets-make.html#rehearse=' + encodeURIComponent(wsList.join(',')) + '&teach=words');
+      grpTeachWords.setAttribute('data-group-teach-words', '1');
+      groupLinks.push(grpTeachWords);
     }
     var groupWordCards = mergeWordLists(groupVocabAll, wsList, 24);
     if (groupWordCards.length) {
       groupLinks.push(navButton('Open group missed words in Present & print word cards', 'packets-present-export.html#words=' + encodeURIComponent(groupWordCards.join(','))));
+      var grpWcScript = navButton('Teacher script: group word-card drill', 'packets-present-export.html#words=' + encodeURIComponent(groupWordCards.join(',')) + '&script=1');
+      grpWcScript.setAttribute('data-word-cards-script', '1');
+      groupLinks.push(grpWcScript);
     }
     if (mathList.length) {
       var groupKnown = [];
@@ -2050,6 +2139,7 @@
       var mathGroupHref = 'packets-math-practice.html#rehearse=' + encodeURIComponent(mathList.join(',')) + (groupKnown.length >= 3 ? '&known=' + encodeURIComponent(groupKnown.join(',')) : '');
       // 2026-11-17: the maker's own name ("Make math fact practice"), not "Math Facts".
       groupLinks.push(navButton('Practice group missed facts in Math fact practice', mathGroupHref));
+      groupLinks.push(navButton('Open group Math Fact Teacher script', mathGroupHref + '&script=1'));
       var gMental = mentalMathFlags(mathList);
       if (gMental.make10) groupLinks.push(navButton('Practice group make-10 partners in Quick Naming', 'packets-symbol-runner.html#mode=math_make_10'));
       if (gMental.doubles) groupLinks.push(navButton('Practice group doubles facts in Quick Naming', 'packets-symbol-runner.html#mode=math_doubles'));
@@ -2057,14 +2147,167 @@
       if (gMental.squares) groupLinks.push(navButton('Practice group multiplication squares in Quick Naming', 'packets-symbol-runner.html#mode=math_squares'));
     }
     if (hasQd || hasMn) {
-      if (hasQd) groupLinks.push(navButton('Practice group number comparison in Quick Naming', 'packets-symbol-runner.html#mode=number_size_stroop'));
-      if (hasMn) groupLinks.push(navButton('Practice group teen and decade numbers in Quick Naming', 'packets-symbol-runner.html#mode=digits_teen_decade'));
+      if (hasQd) {
+        groupLinks.push(navButton('Practice group number comparison in Quick Naming', 'packets-symbol-runner.html#mode=number_size_stroop'));
+        groupLinks.push(navButton('Practice group place value in Visual Math Manipulatives', 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_place_value_g2&script=1'));
+      }
+      if (hasMn) {
+        groupLinks.push(navButton('Practice group teen and decade numbers in Quick Naming', 'packets-symbol-runner.html#mode=digits_teen_decade'));
+        groupLinks.push(navButton('Practice group number line in Visual Math Manipulatives', 'packets-manipulatives.html#activity=manip_number_line&starter=nl_add_sub_g2&script=1'));
+      }
     }
-    if (hasManip) groupLinks.push(navButton('Practice group missed items in Visual Math Manipulatives', 'packets-manipulatives.html'));
-    if (hasStem) groupLinks.push(navButton('Practice group missed items in STEM Labs', 'packets-stem-lab.html'));
-    if (hasLife) groupLinks.push(navButton('Practice group missed scenarios in Life Skills & Transition', 'packets-life-skills.html'));
+    if (hasManip) {
+      var topGroupManip = Object.keys(groupManipCounts).sort(function (a, b) { return (groupManipCounts[b] - groupManipCounts[a]) || (a < b ? -1 : 1); })[0] || '';
+      var groupManipHref = topGroupManip ? ('packets-manipulatives.html#activity=' + encodeURIComponent(topGroupManip) + '&script=1') : 'packets-manipulatives.html';
+      groupLinks.push(navButton('Practice group missed items in Visual Math Manipulatives', groupManipHref));
+    }
+    if (hasStem) {
+      var topGroupStem = Object.keys(groupStemCounts).sort(function (a, b) { return (groupStemCounts[b] - groupStemCounts[a]) || (a < b ? -1 : 1); })[0] || '';
+      var groupStemHref = topGroupStem ? ('packets-stem-lab.html#activity=' + encodeURIComponent(topGroupStem) + '&script=1') : 'packets-stem-lab.html';
+      groupLinks.push(navButton('Practice group missed items in STEM Labs', groupStemHref));
+    }
+    if (hasLife) {
+      var topGroupLife = Object.keys(groupLifeCounts).sort(function (a, b) { return (groupLifeCounts[b] - groupLifeCounts[a]) || (a < b ? -1 : 1); })[0] || '';
+      var groupLifeHref = topGroupLife ? ('packets-life-skills.html#activity=' + encodeURIComponent(topGroupLife) + '&script=1') : 'packets-life-skills.html';
+      groupLinks.push(navButton('Practice group missed scenarios in Life Skills & Transition', groupLifeHref));
+    }
     if (hasChoice) groupLinks.push(navButton('Practice group missed items in Choice, Sort & Write', 'packets-choice.html'));
     add(host, nextPracticeCard(groupLinks));
+    var huddleRep = typeof reader.smallGroupDiHuddleReport === 'function' ? reader.smallGroupDiHuddleReport(activeLearners, state.openMarks) : null;
+    if (huddleRep && huddleRep.hasData) {
+      var huddleBtn = button('btn btn-small no-print', 'Open small-group DI huddle script (' + huddleRep.stations.length + (huddleRep.stations.length === 1 ? ' station' : ' stations') + ')');
+      huddleBtn.setAttribute('data-group-di-huddle', '1');
+      huddleBtn.addEventListener('click', function () {
+        var stItems = huddleRep.stations.map(function (st) {
+          return {
+            primary: st.domain + ': ' + st.title,
+            secondary: 'Students: ' + st.students.join(', ') + (st.items.length ? (' \u00b7 Targets: ' + st.items.slice(0, 5).join(', ')) : '') + ' \u00b7 Cue: ' + st.cue,
+            href: st.href || '',
+            hrefLabel: 'Open station',
+          };
+        });
+        var huddleSpec = {
+          kind: 'custom_di_script',
+          scriptTitle: 'Small-group DI huddle script',
+          packetTitle: 'Small-Group Intervention Huddle (' + today() + ')',
+          subtitle: huddleRep.stations.length + (huddleRep.stations.length === 1 ? ' focus station' : ' focus stations') + ' \u00b7 ' + activeLearners.length + ' students',
+          objective: 'Run a 10-minute targeted small-group re-teaching huddle using the top missed patterns and student code names from this group.',
+          parallelDemo: 'Start each station with a 60-second I-Do parallel model targeting that group\'s shared error pattern before guided practice.',
+          demoSay: 'Call students by station group, model once cleanly, guide 1 trial together, then check independence before releasing to practice.',
+          items: stItems,
+          misconceptions: huddleRep.stations.slice(0, 5).map(function (st) { return [st.domain + ' (' + st.students.join(', ') + ')', st.cue]; }),
+          closeSay: 'Mark + or \u2212 on each station above and carry any repeated misses into tomorrow\'s warm-up.',
+        };
+        var fallbackDl = function () {
+          var escH = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+          var rowsH = stItems.map(function (it, idx) {
+            return '<li><strong>' + (idx + 1) + '. ' + escH(it.primary) + '</strong><br><span>' + escH(it.secondary) + '</span> <code>[ + ] [ \u2212 ]</code></li>';
+          }).join('\n');
+          var htmlH = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'"><title>Small-Group DI Huddle Script</title><style>body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}</style></head><body><h1>Small-Group DI Huddle Script</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
+          saveFile('small-group-di-huddle__' + today() + '.html', htmlH, 'text/html;charset=utf-8');
+        };
+        if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openCustomDiScript === 'function') {
+          window.AlloPacketPrintCards.openCustomDiScript(huddleSpec);
+        } else if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.ensurePrintCards === 'function') {
+          window.AlloPacketHandoff.ensurePrintCards(doc, window).then(function (pc) {
+            if (pc && typeof pc.openCustomDiScript === 'function') pc.openCustomDiScript(huddleSpec);
+            else fallbackDl();
+          }).catch(fallbackDl);
+        } else {
+          fallbackDl();
+        }
+      });
+      var huddleRow = el('p', 'row no-print');
+      add(huddleRow, huddleBtn);
+      if (typeof reader.smallGroupDiHuddleHtml === 'function') {
+        var huddleDlBtn = button('btn btn-small no-print', 'Download 1-page DI huddle (.html)');
+        huddleDlBtn.setAttribute('data-group-di-huddle-dl', '1');
+        huddleDlBtn.addEventListener('click', function () {
+          var htmlH = reader.smallGroupDiHuddleHtml(activeLearners, { date: today(), openMarks: state.openMarks });
+          if (htmlH) {
+            saveFile('small-group-di-huddle__' + today() + '.html', htmlH, 'text/html;charset=utf-8');
+            say('Downloaded 1-page small-group DI huddle sheet.');
+          }
+        });
+        add(huddleRow, huddleDlBtn);
+      }
+      if (typeof reader.smallGroupDiHuddleText === 'function') {
+        var huddleCopyBtn = button('btn btn-small no-print', 'Copy huddle plan');
+        huddleCopyBtn.setAttribute('data-group-di-huddle-copy', '1');
+        huddleCopyBtn.addEventListener('click', function () {
+          var txtH = reader.smallGroupDiHuddleText(activeLearners, { openMarks: state.openMarks });
+          if (!txtH) return;
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(txtH).then(
+              function () { say('Copied small-group DI huddle plan.'); },
+              function () { say('Copy unavailable in this browser; use Download 1-page DI huddle.'); }
+            );
+          } else {
+            say('Copy unavailable in this browser; use Download 1-page DI huddle.');
+          }
+        });
+        add(huddleRow, huddleCopyBtn);
+      }
+      if (typeof reader.smallGroupDiHuddleCsv === 'function') {
+        var huddleCsvBtn = button('btn btn-small no-print', 'Download DI huddle (.csv)');
+        huddleCsvBtn.setAttribute('data-group-di-huddle-csv', '1');
+        huddleCsvBtn.addEventListener('click', function () {
+          var csvH = reader.smallGroupDiHuddleCsv(activeLearners, { openMarks: state.openMarks });
+          if (csvH) {
+            saveFile('small-group-di-huddle__' + today() + '.csv', csvH, 'text/csv;charset=utf-8');
+            say('Downloaded small-group DI huddle spreadsheet.');
+          }
+        });
+        add(huddleRow, huddleCsvBtn);
+      }
+      add(host, huddleRow);
+      var huddleFold = el('details', 'help-needed-section no-print');
+      huddleFold.setAttribute('data-group-di-huddle-card', '1');
+      add(huddleFold, el('summary', '', 'Preview small-group DI stations (' + huddleRep.stations.length + (huddleRep.stations.length === 1 ? ' station' : ' stations') + ')'));
+      var hTbl = el('table', 'plain-table');
+      var hThead = el('thead', '');
+      var hHeadRow = el('tr', '');
+      ['Station', 'Students', 'Targets', 'Action'].forEach(function (col) { add(hHeadRow, el('th', '', col)); });
+      add(hThead, hHeadRow);
+      add(hTbl, hThead);
+      var hTbody = el('tbody', '');
+      huddleRep.stations.forEach(function (st) {
+        var tr = el('tr', '');
+        tr.setAttribute('data-huddle-preview-station', st.key || '');
+        var tdTitle = el('td', '');
+        add(tdTitle, el('strong', '', st.domain + ': '), doc.createTextNode(st.title || ''));
+        var tdStudents = el('td', '', (st.students || []).join(', '));
+        var tdTargets = el('td', '', (st.items || []).slice(0, 5).join(', ') || st.cue || '');
+        var tdAct = el('td', '');
+        var safeHref = String(st.href || '');
+        if (safeHref === 'packets-maze.html#practice-mode&script=1') safeHref = 'packets-maze.html#mode=practice&script=1';
+        if (/^packets-[a-z-]+\.html#[a-z]+=/.test(safeHref)) {
+          var openStBtn = navButton('Open station', safeHref);
+          openStBtn.setAttribute('data-huddle-open-station', st.key || '');
+          add(tdAct, openStBtn);
+        }
+        if (st.key === 'math_facts' && st.items && st.items.length) {
+          var hLiveHref = 'packets-math-teach.html#rehearse=' + encodeURIComponent(st.items.slice(0, 8).join(','))
+            + (st.students && st.students.length ? ('&learners=' + encodeURIComponent(st.students.slice(0, 6).join(','))) : '');
+          var hLiveBtn = navButton('Teach facts live', hLiveHref);
+          hLiveBtn.setAttribute('data-huddle-teach-live', 'math_facts');
+          add(tdAct, doc.createTextNode(' '), hLiveBtn);
+        } else if (String(st.key || '').indexOf('misc:manip_fraction_bars:') === 0 && st.students && st.students.length) {
+          var hFracBtn = navButton('Teach fractions live', 'packets-fraction-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
+          hFracBtn.setAttribute('data-huddle-teach-live', 'fractions');
+          add(tdAct, doc.createTextNode(' '), hFracBtn);
+        } else if (st.key === 'word_problem_schemas' && st.students && st.students.length) {
+          var hWpBtn = navButton('Teach word problems live', 'packets-word-problem-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
+          hWpBtn.setAttribute('data-huddle-teach-live', 'word_problems');
+          add(tdAct, doc.createTextNode(' '), hWpBtn);
+        }
+        add(tr, tdTitle, tdStudents, tdTargets, tdAct);
+        add(hTbody, tr);
+      });
+      add(hTbl, hTbody);
+      add(huddleFold, hTbl);
+      add(host, huddleFold);
+    }
   }
 
   function drawGroupTables() {
@@ -2321,6 +2564,16 @@
       return link;
     }
 
+    function makeScriptBtn(groupLabel, acts, words) {
+      var scriptHref = 'packets-make.html#activities=' + encodeURIComponent(acts.join(','))
+        + (words && words.length ? '&rehearse=' + encodeURIComponent(words.slice(0, 20).join(',')) : '')
+        + '&script=1';
+      var link = navButton('Teacher script', scriptHref);
+      link.setAttribute('data-group-script', '1');
+      link.setAttribute('aria-label', 'Open Teacher script for ' + groupLabel);
+      return link;
+    }
+
     function renderAdaptiveSection(titleText, subtitleText, map, lookup, attrName) {
       var keys = Object.keys(map).sort(function (a, b) {
         if (a === 'solid') return 1;
@@ -2336,7 +2589,7 @@
         var b = map[k];
         var sorted = b.names.slice().sort(function (a, c) { return a.toLowerCase() < c.toLowerCase() ? -1 : a.toLowerCase() > c.toLowerCase() ? 1 : 0; });
         var info = lookup[Number(k)] || null;
-        var actionCell = info ? makePracticeBtn(b.label, info.acts, b.words, sorted) : 'Extension or vocabulary practice';
+        var actionCell = info ? [makePracticeBtn(b.label, info.acts, b.words, sorted), makeScriptBtn(b.label, info.acts, b.words)] : 'Extension or vocabulary practice';
         return [
           b.label,
           String(sorted.length),
@@ -2387,79 +2640,439 @@
       return;
     }
     var rows = typeof reader.groupHelpNeededReport === 'function' ? reader.groupHelpNeededReport(shown, state.openMarks) : [];
-    if (!rows.length) { host.hidden = true; return; }
-    host.hidden = false;
-    var sec = el('section', 'help-needed-section');
-    sec.setAttribute('data-group-help-needed', '');
-    add(sec, el('h4', 'learner-sub', 'Help needed across this group'));
-    add(sec, el('p', 'hint', 'Counts from these files only. Not compared with any published score. Use the student code names below to form a small group.'));
-    var copySaid = el('p', 'copy-names-said no-print', '');
-    copySaid.setAttribute('role', 'status');
-    var copyBox = el('div', 'copy-names-wrap no-print');
-    copyBox.hidden = true;
-    function makeCopyBtn(skillName, names) {
-      var btn = button('btn btn-text btn-small no-print copy-names', 'Copy names');
-      btn.setAttribute('data-group-help-copy', skillName);
-      btn.setAttribute('aria-label', 'Copy student names needing help for ' + skillName);
-      btn.addEventListener('click', function () {
-        var text = names.join('\n');
-        var manual = function () {
-          copyBox.textContent = '';
-          var area = el('textarea', 'copy-names-box');
-          area.readOnly = true;
-          area.rows = Math.min(6, Math.max(2, names.length));
-          area.setAttribute('aria-label', 'Student code names to copy');
-          area.value = text;
-          copyBox.appendChild(area);
-          copyBox.hidden = false;
-          var msg = 'Select and copy the ' + count(names.length, 'name') + ' below to paste into a batch file.';
-          copySaid.textContent = msg;
-          say(msg);
-          area.focus();
-          area.select();
-        };
-        var onCopied = function () {
-          copyBox.hidden = true;
-          var msg = 'Copied ' + count(names.length, 'name') + ' for ' + skillName + ' (one per line for batch files).';
-          copySaid.textContent = msg;
-          say(msg);
-        };
-        var execFallback = function () {
-          try {
-            if (document && document.body && typeof document.execCommand === 'function') {
-              var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta); ta.focus(); ta.select();
-              var ok = document.execCommand('copy'); document.body.removeChild(ta);
-              if (ok) { onCopied(); return; }
-            }
-          } catch (_) {}
-          manual();
-        };
-        try {
-          window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
-        } catch (_) { execFallback(); }
-      });
-      return btn;
-    }
-    var grpRows = rows.map(function (r) {
-      var whoCell = r.neededHelp.length
-        ? [r.neededHelp.join(', '), makeCopyBtn(r.name, r.neededHelp)]
-        : 'All right with no help';
-      return [r.name, String(r.students), r.rightNoHelp + ' of ' + r.items, r.mostCommonStep || 'None', whoCell];
+    var groupScaffolds = typeof reader.groupLiteracyScaffoldReport === 'function' ? reader.groupLiteracyScaffoldReport(shown) : null;
+    var groupVocabTeach = typeof reader.groupVocabTeachingReport === 'function' ? reader.groupVocabTeachingReport(shown) : null;
+    var groupQuickNaming = typeof reader.groupQuickNamingRehearsalReport === 'function' ? reader.groupQuickNamingRehearsalReport(shown) : null;
+    var groupCompDi = typeof reader.groupComprehensionDiReport === 'function' ? reader.groupComprehensionDiReport(shown) : null;
+    var groupMathDi = typeof reader.groupMathTeachingReport === 'function' ? reader.groupMathTeachingReport(shown) : null;
+    var allGroupSessions = [];
+    shown.forEach(function (lrn) {
+      if (lrn && Array.isArray(lrn.sessions)) allGroupSessions = allGroupSessions.concat(lrn.sessions);
     });
-    add(sec, plainTable('Help needed across this group', ['Skill', 'Students', 'Right with no help', 'Most common step', 'Students who needed help'], grpRows, 'wide'));
-    add(sec, copySaid, copyBox);
-    if (typeof reader.groupHelpNeededCsv === 'function') {
-      var csvBtn = button('btn btn-small no-print', 'Download group help-needed CSV');
-      csvBtn.setAttribute('data-group-help-csv', '');
-      csvBtn.addEventListener('click', function () {
-        var csv = reader.groupHelpNeededCsv(shown, state.openMarks);
-        saveFile('group-help-needed__' + today() + '.csv', csv, 'text/csv;charset=utf-8');
-        say('Downloaded group help-needed spreadsheet.');
+    var groupCompRep = typeof reader.readAlongComprehensionReport === 'function'
+      ? reader.readAlongComprehensionReport(allGroupSessions, state.openMarks)
+      : null;
+    var groupCompGuide = groupCompRep && groupCompRep.questions && groupCompRep.questions.length && typeof reader.readAlongComprehensionGuide === 'function'
+      ? reader.readAlongComprehensionGuide(groupCompRep)
+      : null;
+    var hasGroupHelp = rows.length > 0;
+    var hasGroupScaf = !!(groupScaffolds && groupScaffolds.hasData);
+    var hasGroupVocab = !!(groupVocabTeach && groupVocabTeach.hasData);
+    var hasGroupQn = !!(groupQuickNaming && groupQuickNaming.hasData);
+    var hasGroupComp = !!(groupCompGuide && groupCompGuide.hasData);
+    var hasGroupCompDi = !!(groupCompDi && groupCompDi.hasData);
+    var hasGroupMathDi = !!(groupMathDi && groupMathDi.hasData);
+    if (!hasGroupHelp && !hasGroupScaf && !hasGroupVocab && !hasGroupQn && !hasGroupComp && !hasGroupCompDi && !hasGroupMathDi) { host.hidden = true; return; }
+    host.hidden = false;
+    if (hasGroupHelp) {
+      var sec = el('section', 'help-needed-section');
+      sec.setAttribute('data-group-help-needed', '');
+      add(sec, el('h4', 'learner-sub', 'Help needed across this group'));
+      add(sec, el('p', 'hint', 'Counts from these files only. Not compared with any published score. Use the student code names below to form a small group.'));
+      var copySaid = el('p', 'copy-names-said no-print', '');
+      copySaid.setAttribute('role', 'status');
+      var copyBox = el('div', 'copy-names-wrap no-print');
+      copyBox.hidden = true;
+      function makeCopyBtn(skillName, names) {
+        var btn = button('btn btn-text btn-small no-print copy-names', 'Copy names');
+        btn.setAttribute('data-group-help-copy', skillName);
+        btn.setAttribute('aria-label', 'Copy student names needing help for ' + skillName);
+        btn.addEventListener('click', function () {
+          var text = names.join('\n');
+          var manual = function () {
+            copyBox.textContent = '';
+            var area = el('textarea', 'copy-names-box');
+            area.readOnly = true;
+            area.rows = Math.min(6, Math.max(2, names.length));
+            area.setAttribute('aria-label', 'Student code names to copy');
+            area.value = text;
+            copyBox.appendChild(area);
+            copyBox.hidden = false;
+            var msg = 'Select and copy the ' + count(names.length, 'name') + ' below to paste into a batch file.';
+            copySaid.textContent = msg;
+            say(msg);
+            area.focus();
+            area.select();
+          };
+          var onCopied = function () {
+            copyBox.hidden = true;
+            var msg = 'Copied ' + count(names.length, 'name') + ' for ' + skillName + ' (one per line for batch files).';
+            copySaid.textContent = msg;
+            say(msg);
+          };
+          var execFallback = function () {
+            try {
+              if (document && document.body && typeof document.execCommand === 'function') {
+                var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.focus(); ta.select();
+                var ok = document.execCommand('copy'); document.body.removeChild(ta);
+                if (ok) { onCopied(); return; }
+              }
+            } catch (_) {}
+            manual();
+          };
+          try {
+            window.navigator.clipboard.writeText(text).then(onCopied, execFallback);
+          } catch (_) { execFallback(); }
+        });
+        return btn;
+      }
+      var grpRows = rows.map(function (r) {
+        var whoCell = r.neededHelp.length
+          ? [r.neededHelp.join(', '), makeCopyBtn(r.name, r.neededHelp)]
+          : 'All right with no help';
+        return [r.name, String(r.students), r.rightNoHelp + ' of ' + r.items, r.mostCommonStep || 'None', whoCell];
       });
-      add(sec, add(el('div', 'row no-print'), csvBtn));
+      add(sec, plainTable('Help needed across this group', ['Skill', 'Students', 'Right with no help', 'Most common step', 'Students who needed help'], grpRows, 'wide'));
+      add(sec, copySaid, copyBox);
+      if (typeof reader.groupHelpNeededCsv === 'function') {
+        var csvBtn = button('btn btn-small no-print', 'Download group help-needed CSV');
+        csvBtn.setAttribute('data-group-help-csv', '');
+        csvBtn.addEventListener('click', function () {
+          var csv = reader.groupHelpNeededCsv(shown, state.openMarks);
+          saveFile('group-help-needed__' + today() + '.csv', csv, 'text/csv;charset=utf-8');
+          say('Downloaded group help-needed spreadsheet.');
+        });
+        add(sec, add(el('div', 'row no-print'), csvBtn));
+      }
+      host.appendChild(sec);
     }
-    host.appendChild(sec);
+    if (hasGroupScaf) {
+      var scSec = el('section', 'help-needed-section');
+      scSec.setAttribute('data-group-literacy-scaffolds', '1');
+      add(scSec, el('h4', 'learner-sub', 'Decoding & spelling scaffolds used across this group'));
+      add(scSec, el('p', 'hint', groupScaffolds.disclaimer));
+      if (groupScaffolds.summaryLine) add(scSec, el('p', 'hint', groupScaffolds.summaryLine));
+      var scRows = groupScaffolds.rows.slice(0, 12).map(function (r) {
+        return [
+          r.word,
+          r.activities.join(', '),
+          r.scaffolds.join(', '),
+          r.students.join(', '),
+          r.stillMissedCount ? (r.stillMissedCount + ' still missed') : 'Right after scaffold',
+        ];
+      });
+      add(scSec, plainTable('Decoding and spelling scaffolds across this group', ['Word', 'Activity', 'Scaffolds used', 'Students', 'Outcome'], scRows, 'wide'));
+      var scActions = el('div', 'next-practice-links no-print');
+      if (typeof reader.groupLiteracyScaffoldCsv === 'function') {
+        var gScCsvBtn = button('btn btn-small', 'Download group scaffolds CSV');
+        gScCsvBtn.setAttribute('data-group-literacy-scaffolds-csv', '');
+        gScCsvBtn.addEventListener('click', function () {
+          var csv = reader.groupLiteracyScaffoldCsv(shown);
+          saveFile('group-decoding-spelling-scaffolds__' + today() + '.csv', csv, 'text/csv;charset=utf-8');
+          say('Downloaded group decoding and spelling scaffolds spreadsheet.');
+        });
+        scActions.appendChild(gScCsvBtn);
+      }
+      if (groupScaffolds.wordsToReteach && groupScaffolds.wordsToReteach.length) {
+        var grpPhonicsScript = navButton('Open Phonics Teacher script for group words', 'packets-make.html#rehearse=' + encodeURIComponent(groupScaffolds.wordsToReteach.join(',')) + '&script=1');
+        grpPhonicsScript.setAttribute('data-group-literacy-scaffolds-script', '1');
+        scActions.appendChild(grpPhonicsScript);
+        var grpCardsScript = navButton('Open Word-Card drill script', 'packets-present-export.html#words=' + encodeURIComponent(groupScaffolds.wordsToReteach.join(',')) + '&script=1');
+        grpCardsScript.setAttribute('data-group-literacy-scaffolds-cards', '1');
+        scActions.appendChild(grpCardsScript);
+        var grpScBlendWords = groupScaffolds.wordsToReteach.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(String(w || '').trim()); }).slice(0, 12);
+        if (grpScBlendWords.length) {
+          var grpScBlend = navButton('Teach & blend group words', 'packets-make.html#rehearse=' + encodeURIComponent(grpScBlendWords.join(',')) + '&teach=words');
+          grpScBlend.setAttribute('data-group-literacy-scaffolds-blend', '1');
+          scActions.appendChild(grpScBlend);
+        }
+      }
+      add(scSec, scActions);
+      host.appendChild(scSec);
+    }
+    if (hasGroupVocab) {
+      var gvSec = el('section', 'help-needed-section');
+      gvSec.setAttribute('data-group-vocab-teaching', '1');
+      add(gvSec, el('h4', 'learner-sub', 'Response to vocabulary teaching across this group'));
+      add(gvSec, el('p', 'hint', groupVocabTeach.disclaimer));
+      if (groupVocabTeach.summaryLine) add(gvSec, el('p', 'hint', groupVocabTeach.summaryLine));
+      var gvRows = groupVocabTeach.rows.slice(0, 12).map(function (r) {
+        return [
+          r.word,
+          String(r.studentCount),
+          String(r.heldCount),
+          String(r.partlyCount + r.notYetCount),
+          r.reteachStudents.length ? r.reteachStudents.join(', ') : 'All checked held',
+        ];
+      });
+      add(gvSec, plainTable('Response to vocabulary teaching across this group', ['Word', 'Students taught', 'Held', 'Partly / Not yet', 'Students to reteach'], gvRows, 'wide'));
+      var gvActions = el('div', 'next-practice-links no-print');
+      if (typeof reader.groupVocabTeachingCsv === 'function') {
+        var gvCsvBtn = button('btn btn-small', 'Download group vocab teaching CSV');
+        gvCsvBtn.setAttribute('data-group-vocab-teaching-csv', '');
+        gvCsvBtn.addEventListener('click', function () {
+          var csv = reader.groupVocabTeachingCsv(shown);
+          saveFile('group-vocab-teaching__' + today() + '.csv', csv, 'text/csv;charset=utf-8');
+          say('Downloaded group vocabulary teaching spreadsheet.');
+        });
+        gvActions.appendChild(gvCsvBtn);
+      }
+      if (groupVocabTeach.wordsToReteach && groupVocabTeach.wordsToReteach.length) {
+        var gvScript = navButton('Open Vocabulary Teacher script for group words', 'packets-vocab.html#rehearse=' + encodeURIComponent(groupVocabTeach.wordsToReteach.join(',')) + '&script=1');
+        gvScript.setAttribute('data-group-vocab-teaching-script', '1');
+        gvActions.appendChild(gvScript);
+        var gvCards = navButton('Open Word-Card drill script', 'packets-present-export.html#words=' + encodeURIComponent(groupVocabTeach.wordsToReteach.join(',')) + '&script=1');
+        gvCards.setAttribute('data-group-vocab-teaching-cards', '1');
+        gvActions.appendChild(gvCards);
+        var gvBlendWords = groupVocabTeach.wordsToReteach.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(String(w || '').trim()); }).slice(0, 12);
+        if (gvBlendWords.length) {
+          var gvBlend = navButton('Teach & blend group words', 'packets-make.html#rehearse=' + encodeURIComponent(gvBlendWords.join(',')) + '&teach=words');
+          gvBlend.setAttribute('data-group-vocab-teaching-blend', '1');
+          gvActions.appendChild(gvBlend);
+        }
+      }
+      add(gvSec, gvActions);
+      host.appendChild(gvSec);
+    }
+    if (hasGroupQn) {
+      var qnSec = el('section', 'help-needed-section');
+      qnSec.setAttribute('data-group-quick-naming', '1');
+      add(qnSec, el('h4', 'learner-sub', 'Quick Naming incremental rehearsal across this group'));
+      add(qnSec, el('p', 'hint', groupQuickNaming.disclaimer));
+      if (groupQuickNaming.summaryLine) add(qnSec, el('p', 'hint', groupQuickNaming.summaryLine));
+      var qnRows = groupQuickNaming.rows.slice(0, 12).map(function (r) {
+        return [
+          r.symbol,
+          String(r.studentCount),
+          String(r.heldCount),
+          String(r.partlyCount + r.notYetCount),
+          r.reteachStudents.length ? r.reteachStudents.join(', ') : 'All checked held',
+        ];
+      });
+      add(qnSec, plainTable('Quick Naming incremental rehearsal across this group', ['Symbol', 'Students practiced', 'Held', 'Partly / Not yet', 'Students to rehearse'], qnRows, 'wide'));
+      var qnActions = el('div', 'next-practice-links no-print');
+      if (typeof reader.groupQuickNamingRehearsalCsv === 'function') {
+        var qnCsvBtn = button('btn btn-small', 'Download group Quick Naming CSV');
+        qnCsvBtn.setAttribute('data-group-quick-naming-csv', '');
+        qnCsvBtn.addEventListener('click', function () {
+          var csv = reader.groupQuickNamingRehearsalCsv(shown);
+          saveFile('group-quick-naming-rehearsal__' + today() + '.csv', csv, 'text/csv;charset=utf-8');
+          say('Downloaded group Quick Naming rehearsal spreadsheet.');
+        });
+        qnActions.appendChild(qnCsvBtn);
+      }
+      if (groupQuickNaming.symbolsToRehearse && groupQuickNaming.symbolsToRehearse.length) {
+        var qnScript = navButton('Open Quick Naming Teacher DI script', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(groupQuickNaming.symbolsToRehearse.join(',')) + '&script=1');
+        qnScript.setAttribute('data-group-quick-naming-script', '1');
+        qnActions.appendChild(qnScript);
+      }
+      add(qnSec, qnActions);
+      host.appendChild(qnSec);
+    }
+    if (hasGroupCompDi) {
+      var gcdSec = el('section', 'help-needed-section');
+      gcdSec.setAttribute('data-group-comp-di-card', '1');
+      add(gcdSec, el('h4', 'learner-sub', 'Comprehension, fluency & visual-cue scaffolds across this group'));
+      add(gcdSec, el('p', 'hint', groupCompDi.disclaimer));
+      if (groupCompDi.summaryLine) add(gcdSec, el('p', 'hint', groupCompDi.summaryLine));
+      var gcdRows = groupCompDi.rows.slice(0, 12).map(function (r) {
+        return [r.domain, r.label, String(r.studentCount), String(r.totalUses), r.students.join(', '), r.recommendation];
+      });
+      add(gcdSec, plainTable('Comprehension and fluency scaffolds across this group', ['Domain', 'Signal', 'Students', 'Uses', 'Codes', 'Next teaching move'], gcdRows, 'wide'));
+      var gcdActions = el('div', 'next-practice-links no-print');
+      if (typeof reader.groupComprehensionDiCsv === 'function') {
+        var gcdCsvBtn = button('btn btn-small', 'Download group comprehension DI CSV');
+        gcdCsvBtn.setAttribute('data-group-comp-di-csv', '1');
+        gcdCsvBtn.addEventListener('click', function () {
+          var csv = reader.groupComprehensionDiCsv(shown);
+          saveFile('group-comprehension-di-scaffolds__' + today() + '.csv', csv, 'text/csv;charset=utf-8');
+          say('Downloaded group comprehension and fluency scaffolds spreadsheet.');
+        });
+        gcdActions.appendChild(gcdCsvBtn);
+      }
+      var seenGcdHref = Object.create(null);
+      groupCompDi.rows.forEach(function (r) {
+        if (!r.href || seenGcdHref[r.href] || gcdActions.children.length >= 4) return;
+        seenGcdHref[r.href] = true;
+        gcdActions.appendChild(navButton(r.linkLabel || 'Open Teacher DI script', r.href));
+      });
+      add(gcdSec, gcdActions);
+      host.appendChild(gcdSec);
+    }
+    if (hasGroupMathDi) {
+      var gmdSec = el('section', 'help-needed-section');
+      gmdSec.setAttribute('data-group-math-di-card', '1');
+      add(gmdSec, el('h4', 'learner-sub', 'Math, manipulative, STEM & life skills teaching focus across this group'));
+      add(gmdSec, el('p', 'hint', groupMathDi.disclaimer));
+      if (groupMathDi.summaryLine) add(gmdSec, el('p', 'hint', groupMathDi.summaryLine));
+      var gmdRows = [];
+      groupMathDi.factRows.slice(0, 8).forEach(function (r) {
+        gmdRows.push(['Math Fact', r.fact, String(r.studentCount), String(r.totalTaught), r.students.join(', ')]);
+      });
+      groupMathDi.misconceptionRows.slice(0, 8).forEach(function (r) {
+        gmdRows.push([r.activityName, r.label, String(r.studentCount), String(r.totalUses), r.students.join(', ')]);
+      });
+      (groupMathDi.checkPatternRows || []).slice(0, 6).forEach(function (r) {
+        gmdRows.push(['Math Check Pattern', r.label, String(r.studentCount), String(r.totalCount), r.students.join(', ')]);
+      });
+      (groupMathDi.studioRows || []).forEach(function (r) {
+        gmdRows.push([r.activityName, r.label + (r.toolsUsed.length ? (' (' + r.toolsUsed.join(', ') + ')') : ''), String(r.studentCount), String(r.totalHelp), r.students.join(', ')]);
+      });
+      (groupMathDi.wordProblemRows || []).forEach(function (r) {
+        gmdRows.push([r.activityName, r.label, String(r.studentCount), String(r.totalMissed), r.students.join(', ')]);
+      });
+      if (gmdRows.length) {
+        add(gmdSec, plainTable('Math, STEM, and life skills teaching focus across this group', ['Domain', 'Fact or misconception', 'Students', 'Count', 'Codes'], gmdRows, 'wide'));
+      }
+      if (groupMathDi.persistentRows && groupMathDi.persistentRows.length) {
+        var gPers = el('p', 'note', 'Repeatedly missed across 2+ dates: ' + groupMathDi.persistentRows.slice(0, 4).map(function (p) { return p.label + ' (' + p.students.join(', ') + ')'; }).join('; ') + ' \u2014 consider stepping back to a concrete manipulative model.');
+        gPers.setAttribute('data-group-math-persistent', '1');
+        add(gmdSec, gPers);
+      }
+      var gmdActions = el('div', 'next-practice-links no-print');
+      if (typeof reader.groupMathTeachingCsv === 'function') {
+        var gmdCsvBtn = button('btn btn-small', 'Download group math DI CSV');
+        gmdCsvBtn.setAttribute('data-group-math-di-csv', '1');
+        gmdCsvBtn.addEventListener('click', function () {
+          var csv = reader.groupMathTeachingCsv(shown);
+          saveFile('group-math-stem-life-di__' + today() + '.csv', csv, 'text/csv;charset=utf-8');
+          say('Downloaded group math, STEM, and life skills DI spreadsheet.');
+        });
+        gmdActions.appendChild(gmdCsvBtn);
+      }
+      var seenGmdHref = Object.create(null);
+      if (groupMathDi.factsToReteach.length) {
+        var gmdFactsHref = 'packets-math-practice.html#rehearse=' + encodeURIComponent(groupMathDi.factsToReteach.join(',')) + '&script=1';
+        seenGmdHref[gmdFactsHref] = true;
+        gmdActions.appendChild(navButton('Open Math Fact Teacher script', gmdFactsHref));
+        var gmdTeachHref = 'packets-math-teach.html#rehearse=' + encodeURIComponent(groupMathDi.factsToReteach.slice(0, 8).join(','));
+        seenGmdHref[gmdTeachHref] = true;
+        gmdActions.appendChild(navButton('Teach live in Math Teach Studio', gmdTeachHref));
+        var gmdCheckHref = 'packets-check.html#own=' + encodeURIComponent(groupMathDi.factsToReteach.slice(0, 12).join('\n'));
+        seenGmdHref[gmdCheckHref] = true;
+        var gmdCheckBtn = navButton('Quick check on missed facts', gmdCheckHref);
+        gmdCheckBtn.setAttribute('data-group-math-quick-check', '1');
+        gmdActions.appendChild(gmdCheckBtn);
+      }
+      var fracStudents = [];
+      groupMathDi.misconceptionRows.forEach(function (r) {
+        if (r.activity === 'manip_fraction_bars' && Array.isArray(r.students)) {
+          r.students.forEach(function (code) {
+            if (code && fracStudents.indexOf(code) < 0 && fracStudents.length < 6) fracStudents.push(code);
+          });
+        }
+        if (!r.href || seenGmdHref[r.href] || gmdActions.children.length >= 5) return;
+        seenGmdHref[r.href] = true;
+        gmdActions.appendChild(navButton('Open ' + r.activityName + ' DI script', r.href));
+      });
+      if (fracStudents.length) {
+        var gFracHref = 'packets-fraction-teach.html#learners=' + encodeURIComponent(fracStudents.join(','));
+        if (!seenGmdHref[gFracHref]) {
+          seenGmdHref[gFracHref] = true;
+          var gFracBtn = navButton('Teach fractions live', gFracHref);
+          gFracBtn.setAttribute('data-group-frac-teach-live', '1');
+          gmdActions.appendChild(gFracBtn);
+        }
+      }
+      (groupMathDi.checkPatternRows || []).forEach(function (r) {
+        if (!r.href || seenGmdHref[r.href] || gmdActions.children.length >= 5) return;
+        seenGmdHref[r.href] = true;
+        gmdActions.appendChild(navButton(r.linkLabel || 'Open Math DI script', r.href));
+      });
+      if ((groupMathDi.studioRows && groupMathDi.studioRows.length) || (groupMathDi.checkPatternRows && groupMathDi.checkPatternRows.length)) {
+        var studioHref = 'packets-math-studio.html#from=results';
+        if (!seenGmdHref[studioHref] && gmdActions.children.length < 6) {
+          seenGmdHref[studioHref] = true;
+          gmdActions.appendChild(navButton('Open Math Intervention Studio', studioHref));
+        }
+      }
+      if (groupMathDi.wordProblemRows && groupMathDi.wordProblemRows.length) {
+        var gWpHref = groupMathDi.wordProblemRows[0].href;
+        if (gWpHref && !seenGmdHref[gWpHref]) {
+          seenGmdHref[gWpHref] = true;
+          var gWpBtn = navButton('Teach word-problem schemas live', gWpHref);
+          gWpBtn.setAttribute('data-group-wp-teach-live', '1');
+          gmdActions.appendChild(gWpBtn);
+        }
+      }
+      add(gmdSec, gmdActions);
+      host.appendChild(gmdSec);
+    }
+    if (hasGroupComp) {
+      var cgSec = el('section', 'help-needed-section');
+      cgSec.setAttribute('data-group-comp-di-guide', '1');
+      add(cgSec, el('h4', 'learner-sub', 'Group comprehension teaching focus (Direct Instruction)'));
+      if (groupCompGuide.disclaimer) add(cgSec, el('p', 'hint', groupCompGuide.disclaimer));
+      if (groupCompGuide.summaryLine) add(cgSec, el('p', 'hint', groupCompGuide.summaryLine));
+      var gCgUl = el('ul', 'math-misc-list');
+      groupCompGuide.focusSkills.slice(0, 3).forEach(function (sk) {
+        var li = el('li', '');
+        li.appendChild(el('strong', '', sk.name + ' (' + sk.pctNoHelp + '% with no help, avg help level ' + sk.avgHelpLevel + '): '));
+        li.appendChild(doc.createTextNode(sk.model + ' ' + sk.lead + ' ' + sk.test));
+        gCgUl.appendChild(li);
+      });
+      add(cgSec, gCgUl);
+      var gCgBtns = el('div', 'next-practice-links no-print');
+      var gCgScriptBtn = button('btn btn-small no-print', 'Open Comprehension DI script');
+      gCgScriptBtn.setAttribute('data-group-comp-di-script', '1');
+      gCgScriptBtn.addEventListener('click', function () {
+        openComprehensionDiScript(groupCompGuide, groupCompRep, '');
+      });
+      gCgBtns.appendChild(gCgScriptBtn);
+      var gCgLink = navButton('Open Read-Along maker', 'packets-read-along.html');
+      gCgLink.setAttribute('data-group-comp-di-link', '1');
+      gCgBtns.appendChild(gCgLink);
+      add(cgSec, gCgBtns);
+      host.appendChild(cgSec);
+    }
+  }
+  // 2026-12-13 (Wave 20): Launch a live, printable Direct Instruction Comprehension script from Group or Student
+  // Read-Along comprehension focus cards, reusing the custom DI modal (live tally, CSV, pacing timer, 1-click launch).
+  function openComprehensionDiScript(compGuide, compRep, learnerLabel) {
+    if (!compGuide || !compGuide.hasData || !Array.isArray(compGuide.focusSkills) || !compGuide.focusSkills.length) return;
+    var who = String(learnerLabel || '').trim();
+    var cItems = compGuide.focusSkills.slice(0, 4).map(function (sk) {
+      return {
+        primary: sk.name + ' (' + sk.pctNoHelp + '% with no help)',
+        secondary: sk.model + ' ' + sk.lead + ' ' + sk.test,
+        href: 'packets-read-along.html#practice-mode&script=1',
+        hrefLabel: 'Open Read-Along script',
+      };
+    });
+    var qList = (compRep && Array.isArray(compRep.questions)) ? compRep.questions : [];
+    var missedQs = qList.filter(function (q) {
+      if (!q || !q.prompt) return false;
+      if (q.kind === 'open') return q.teacherMark === 'not_yet' || q.teacherMark === 'partly';
+      return q.result !== 'right' || (q.helpLevel != null && q.helpLevel >= 2);
+    }).slice(0, 4);
+    missedQs.forEach(function (q) {
+      var markTxt = q.teacherMark ? (' \u00b7 Teacher mark: ' + String(q.teacherMark).replace(/_/g, ' ')) : '';
+      cItems.push({
+        primary: (q.skillName || 'Comprehension') + ': ' + q.prompt,
+        secondary: 'Page ' + (q.page || 1) + (q.helpLabel ? (' \u00b7 ' + q.helpLabel) : '') + markTxt,
+      });
+    });
+    var spec = {
+      kind: 'custom_di_script',
+      scriptTitle: 'Comprehension DI script',
+      packetTitle: (who ? ('Comprehension Focus: ' + who) : 'Group Comprehension Focus') + ' (' + today() + ')',
+      subtitle: compGuide.focusSkills.length + (compGuide.focusSkills.length === 1 ? ' focus skill' : ' focus skills') + ' \u00b7 look-back evidence routine',
+      objective: compGuide.summaryLine || 'Model look-back text-evidence comprehension routines before guided and solo practice.',
+      parallelDemo: 'Read one short paragraph aloud and point straight to the sentence that proves the answer before looking at the choices.',
+      demoSay: 'Think aloud: "Let me look back in the passage to find the proving sentence before I answer."',
+      items: cItems,
+      misconceptions: compGuide.focusSkills.slice(0, 4).map(function (sk) { return [sk.name, sk.model + ' ' + sk.lead]; }),
+      closeSay: 'Ask again any marked item above and have the student point to the proving sentence in the passage.',
+    };
+    var fallbackDl = function () {
+      var escH = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+      var rowsH = cItems.map(function (it, idx) {
+        return '<li><strong>' + (idx + 1) + '. ' + escH(it.primary) + '</strong><br><span>' + escH(it.secondary) + '</span> <code>[ + ] [ \u2212 ]</code></li>';
+      }).join('\n');
+      var htmlH = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'"><title>' + escH(spec.packetTitle) + '</title><style>body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}</style></head><body><h1>' + escH(spec.packetTitle) + '</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
+      saveFile('comprehension-di-script__' + today() + '.html', htmlH, 'text/html;charset=utf-8');
+    };
+    if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openCustomDiScript === 'function') {
+      window.AlloPacketPrintCards.openCustomDiScript(spec);
+    } else if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.ensurePrintCards === 'function') {
+      window.AlloPacketHandoff.ensurePrintCards(doc, window).then(function (pc) {
+        if (pc && typeof pc.openCustomDiScript === 'function') pc.openCustomDiScript(spec);
+        else fallbackDl();
+      }).catch(fallbackDl);
+    } else {
+      fallbackDl();
+    }
   }
   function summarizeGroupUdl(learners) {
     var list = Array.isArray(learners) ? learners : [];
@@ -4105,6 +4718,54 @@
     if (k === 'taughtword') return 'Teach card shown (the word and its meaning)';
     if (k === 'taughtfact') return 'Teach card shown (the fact, worked)';
     if (k === 'afterteaching') return 'Answered after a teach card';
+    if (k === 'decodingscaffold') return 'Sound-part reading guide';
+    if (k === 'decodingsoundpart') return 'Sound-part audio clip';
+    if (k === 'phonicsretrycue') return 'Phonics retry cue';
+    if (k === 'soundwarmup') return 'Sound warm-up (Watch · Say · Try)';
+    if (k === 'firstsoundhint') return 'First-sound spelling hint';
+    if (k === 'slowwordcue') return 'Slow word audio cue';
+    if (k === 'adultmathfact') return 'Flagged for adult teaching (missed again after teaching)';
+    if (k === 'diag_regroup_trade') return 'Misconception cue: regrouping trade needed';
+    if (k === 'diag_digit_swap') return 'Misconception cue: tens/ones place value';
+    if (k === 'diag_zero_placeholder') return 'Misconception cue: zero placeholder';
+    if (k === 'diag_whole_num_bias') return 'Misconception cue: denominator size comparison';
+    if (k === 'diag_added_denoms') return 'Misconception cue: adding denominators';
+    if (k === 'diag_additive_equiv') return 'Misconception cue: additive fraction equivalence';
+    if (k === 'diag_wrong_direction') return 'Misconception cue: number-line hop direction';
+    if (k === 'diag_tick_count') return 'Misconception cue: line-mark vs. jump counting';
+    if (k === 'diag_forgot_divide') return 'Misconception cue: dividing by coefficient';
+    if (k === 'diag_inverse_sign') return 'Misconception cue: inverse operation sign';
+    if (k === 'diag_clock_ampm') return 'Misconception cue: AM/PM rollover';
+    if (k === 'diag_clock_numeral_min') return 'Misconception cue: 5-minute clock numerals';
+    if (k === 'diag_clock_drift') return 'Misconception cue: hour-hand drift';
+    if (k === 'diag_clock_hand_swap') return 'Misconception cue: hour vs. minute hand';
+    if (k === 'diag_tens_zero') return 'Misconception cue: tens-place zero in partial products';
+    if (k === 'diag_add_not_mul') return 'Misconception cue: multiplying vs. adding area sides';
+    if (k === 'diag_area_perimeter_swap') return 'Misconception cue: area vs. perimeter';
+    if (k === 'diag_change_countup') return 'Count-up making-change guide';
+    if (k === 'diag_circuit_loop') return 'Circuit loop / Ohm\u2019s Law cue';
+    if (k === 'diag_data_measure') return 'Mean / median / range & scale cue';
+    if (k === 'diag_forces_torque') return 'Lever torque / ramp IMA cue';
+    if (k === 'diag_transit_schedule') return 'Transit schedule row / AM-PM cue';
+    if (k === 'diag_kitchen_safety') return 'Kitchen sequence / safety cue';
+    if (k === 'diag_laundry_symbol') return 'Garment care-tag / sorting cue';
+    if (k === 'diag_safety_sign') return 'Safety sign icon / action cue';
+    if (k === 'diag_calendar_grid') return 'Calendar week-row (+7 days) cue';
+    if (k === 'mathscaffold') return 'Visual math retry scaffold';
+    if (k === 'adultvocabword') return 'Flagged for adult teaching (word missed again)';
+    if (k === 'preteachwords') return 'Pre-reading key words box';
+    if (k === 'echoread') return 'Echo reading fluency pacing';
+    if (k === 'evidencejump') return 'Evidence-sentence re-read jump';
+    if (k === 'diag_maze_grammar') return 'Maze grammar-fit context cue';
+    if (k === 'diag_maze_meaning') return 'Maze meaning-fit context cue';
+    if (k === 'diag_sort_rule') return 'Concept Sort category-rule reminder';
+    if (k === 'diag_seq_anchor') return 'Sequence Order anchor-step cue';
+    if (k === 'diag_sr_letter_cue') return 'Letter/sound visual anchor cue';
+    if (k === 'help') return 'Requested worked-example help (Math Studio)';
+    if (k === 'steps_shown') return 'Showed step-by-step work (Math Studio)';
+    if (k === 'tools') return 'Concrete visual model tool (Math Studio)';
+    if (k === 'teacher_modeled') return 'Modeled live in Math Teach Studio';
+    if (k === 'firm_up') return '1-minute firm-up review fact';
     if (/^(?:workedexample|worked_example)$/.test(k)) return 'Worked examples';
     if (/^(?:bilingual|bilingual_glossary|lang_|home_lang)/.test(k)) return 'Bilingual home-language support';
     if (/^(?:planningtip|plantip|choiceplan)$/.test(k)) return 'Planning tips';
@@ -4280,6 +4941,7 @@
     es: 'Spanish', fr: 'French', zh: 'Chinese', ar: 'Arabic', vi: 'Vietnamese',
     pt: 'Portuguese', so: 'Somali', ht: 'Haitian Creole', sw: 'Swahili', fa: 'Farsi / Dari',
     ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto',
+    uk: 'Ukrainian', ru: 'Russian', hi: 'Hindi', bn: 'Bengali', ur: 'Urdu', ne: 'Nepali', ko: 'Korean', tl: 'Tagalog',
   };
   function learnerFamilyButtonLabel(code) {
     var c = String(code || '').trim().toLowerCase();
@@ -4340,6 +5002,63 @@
       lines.push('');
       lines.push((taughtSounds.length === 1 ? 'A sound we practiced with a short teaching moment: ' : 'Sounds we practiced with a short teaching moment: ')
         + taughtSounds.slice(0, 6).join(', ') + '. You can listen for ' + (taughtSounds.length === 1 ? 'this sound' : 'these sounds') + ' in words together at home.');
+    }
+    // 2026-12-13 (Wave 19): English-only warm home carryover lines for Vocabulary, Decoding/Spelling, and Quick Naming
+    // practice teaching moments (never added to reviewed non-English translations, and no technical counts/verdicts).
+    if (!pack) {
+      var famVocWords = [];
+      var famSeenW = Object.create(null);
+      if (typeof reader.vocabTeachingResponsiveness === 'function') {
+        var famVocRep = reader.vocabTeachingResponsiveness(learner.sessions);
+        if (famVocRep && famVocRep.hasData && Array.isArray(famVocRep.taughtWords)) {
+          famVocRep.taughtWords.forEach(function (tw) {
+            var wStr = String((tw && tw.word) || '').trim();
+            var low = wStr.toLowerCase();
+            if (!wStr || famSeenW[low] || famVocWords.length >= 6) return;
+            famSeenW[low] = true;
+            famVocWords.push(wStr);
+          });
+        }
+      }
+      if (famVocWords.length) {
+        lines.push('');
+        lines.push((famVocWords.length === 1 ? 'A word we practiced with a short teaching moment: ' : 'Words we practiced with a short teaching moment: ')
+          + famVocWords.join(', ') + '. You can talk about what ' + (famVocWords.length === 1 ? 'this word means' : 'these words mean') + ' together at home.');
+      }
+      var famScafWords = [];
+      if (typeof reader.literacyScaffoldReport === 'function') {
+        var famScRep = reader.literacyScaffoldReport(learner.sessions);
+        if (famScRep && famScRep.hasData && Array.isArray(famScRep.wordsToReteach)) {
+          famScRep.wordsToReteach.forEach(function (w) {
+            var wStr = String(w || '').trim();
+            var low = wStr.toLowerCase();
+            if (!wStr || famSeenW[low] || famScafWords.length >= 6) return;
+            famSeenW[low] = true;
+            famScafWords.push(wStr);
+          });
+        }
+      }
+      if (famScafWords.length) {
+        lines.push('');
+        lines.push((famScafWords.length === 1 ? 'A reading and spelling word we practiced step by step: ' : 'Reading and spelling words we practiced step by step: ')
+          + famScafWords.join(', ') + '. You can read ' + (famScafWords.length === 1 ? 'it' : 'them') + ' aloud together at home.');
+      }
+      var famQnSyms = [];
+      if (typeof reader.quickNamingRehearsalReport === 'function') {
+        var famQnRep = reader.quickNamingRehearsalReport(learner.sessions);
+        if (famQnRep && famQnRep.hasData && Array.isArray(famQnRep.newSymbols)) {
+          famQnRep.newSymbols.forEach(function (ns) {
+            var sym = String((ns && ns.symbol) || '').trim();
+            if (!sym || famQnSyms.indexOf(sym) >= 0 || famQnSyms.length >= 6) return;
+            famQnSyms.push(sym);
+          });
+        }
+      }
+      if (famQnSyms.length) {
+        lines.push('');
+        lines.push((famQnSyms.length === 1 ? 'A letter or number we practiced together: ' : 'Letters or numbers we practiced together: ')
+          + famQnSyms.join(', ') + '. You can spot and name ' + (famQnSyms.length === 1 ? 'it' : 'them') + ' aloud together at home.');
+      }
     }
     lines.push('');
     lines.push(pack ? pack.celebrateText : 'Celebrate effort, patience, and every steady step forward at home.');
@@ -4424,7 +5143,7 @@
     });
     famBtn.addEventListener('click', function () {
       var curCode = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
-      var isRtl = curCode === 'ar' || curCode === 'fa' || curCode === 'ps';
+      var isRtl = curCode === 'ar' || curCode === 'fa' || curCode === 'ps' || curCode === 'ur';
       var langLabel = (curCode && own(FAMILY_LANG_SHORT, curCode)) ? (' (' + FAMILY_LANG_SHORT[curCode] + ')') : '';
       copyViaBar(
         famBtn,
@@ -4467,41 +5186,76 @@
   var TEACHING_LINES_MAX = 40;
   function teachingLinesFor(learner, max) {
     var out = [];
-    if (!learner || typeof reader.dynamicResponsivenessReport !== 'function') return out;
-    var rep = reader.dynamicResponsivenessReport(learner.sessions);
-    if (!rep) return out;
-    var hasTeaching = !!(rep.taughtRows && rep.taughtRows.length);
+    if (!learner) return out;
+    var rep = typeof reader.dynamicResponsivenessReport === 'function' ? reader.dynamicResponsivenessReport(learner.sessions) : null;
+    var hasTeaching = !!(rep && rep.taughtRows && rep.taughtRows.length);
+    var hasDyn = !!(rep && (hasTeaching || rep.alsoMissedLine));
     var ratingLines = typeof reader.adultRatingLines === 'function' ? reader.adultRatingLines(adultRatingFor(learner.key)) : [];
-    if (!hasTeaching && !rep.alsoMissedLine && !ratingLines.length) return out;
-    if (rep.modeLine) out.push(rep.modeLine);
-    if (rep.description) out.push(rep.description);
-    if (rep.summaryLine) out.push(rep.summaryLine);
-    (rep.taughtRows || []).forEach(function (tr) {
-      var entries = Array.isArray(tr.sessions) ? tr.sessions : [];
-      if (entries.length <= 1) {
-        out.push(tr.lineText || ('/' + tr.sound + '/'));
-        if (tr.beforeAfterText) out.push('/' + tr.sound + '/ before and after: ' + tr.beforeAfterText);
-        return;
-      }
-      entries.forEach(function (entry) {
-        var when = entry.date ? showDate(entry.date, true) : (entry.whenText || 'date not saved');
-        out.push('/' + tr.sound + '/, ' + when + ': ' + (entry.lineText || ''));
-        if (entry.beforeAfterText) out.push('/' + tr.sound + '/ before and after, ' + when + ': ' + entry.beforeAfterText);
+    var vocRep = typeof reader.vocabTeachingResponsiveness === 'function' ? reader.vocabTeachingResponsiveness(learner.sessions) : null;
+    var scRep = typeof reader.literacyScaffoldReport === 'function' ? reader.literacyScaffoldReport(learner.sessions) : null;
+    var qnRep = typeof reader.quickNamingRehearsalReport === 'function' ? reader.quickNamingRehearsalReport(learner.sessions) : null;
+    var compGuide = (typeof reader.readAlongComprehensionReport === 'function' && typeof reader.readAlongComprehensionGuide === 'function')
+      ? reader.readAlongComprehensionGuide(reader.readAlongComprehensionReport(learner.sessions, state.openMarks))
+      : null;
+    var hasLitDi = !!((vocRep && vocRep.hasData) || (scRep && scRep.hasData) || (qnRep && qnRep.hasData) || (compGuide && compGuide.hasData));
+    if (!hasDyn && !hasLitDi && !(rep && ratingLines.length)) return out;
+    if (rep && (hasDyn || ratingLines.length)) {
+      if (rep.modeLine) out.push(rep.modeLine);
+      if (rep.description) out.push(rep.description);
+      if (rep.summaryLine) out.push(rep.summaryLine);
+      (rep.taughtRows || []).forEach(function (tr) {
+        var entries = Array.isArray(tr.sessions) ? tr.sessions : [];
+        if (entries.length <= 1) {
+          out.push(tr.lineText || ('/' + tr.sound + '/'));
+          if (tr.beforeAfterText) out.push('/' + tr.sound + '/ before and after: ' + tr.beforeAfterText);
+          return;
+        }
+        entries.forEach(function (entry) {
+          var when = entry.date ? showDate(entry.date, true) : (entry.whenText || 'date not saved');
+          out.push('/' + tr.sound + '/, ' + when + ': ' + (entry.lineText || ''));
+          if (entry.beforeAfterText) out.push('/' + tr.sound + '/ before and after, ' + when + ': ' + entry.beforeAfterText);
+        });
       });
-    });
-    if (rep.beforeAfterNote) out.push(rep.beforeAfterNote);
-    if (rep.historyNote) out.push(rep.historyNote);
-    if (rep.wordsNote) out.push(rep.wordsNote);
-    if (rep.alsoMissedLine) out.push(rep.alsoMissedLine);
-    (Array.isArray(rep.helpBlockLines) ? rep.helpBlockLines : []).forEach(function (line) { out.push(line); });
+      if (rep.beforeAfterNote) out.push(rep.beforeAfterNote);
+      if (rep.historyNote) out.push(rep.historyNote);
+      if (rep.wordsNote) out.push(rep.wordsNote);
+      if (rep.alsoMissedLine) out.push(rep.alsoMissedLine);
+      (Array.isArray(rep.helpBlockLines) ? rep.helpBlockLines : []).forEach(function (line) { out.push(line); });
+    }
+    // 2026-12-13 (Wave 17): Include vocabulary teaching, decoding/spelling scaffolds, quick naming incremental
+    // rehearsal, and read-along comprehension focus in Word Progress Reports and copied student notes.
+    if (vocRep && vocRep.hasData) {
+      if (vocRep.summaryLine) out.push('Vocabulary teaching: ' + vocRep.summaryLine);
+      if (Array.isArray(vocRep.wordsNeedReteach) && vocRep.wordsNeedReteach.length) {
+        out.push('Vocabulary words to reteach live: ' + vocRep.wordsNeedReteach.slice(0, 8).join(', ') + '.');
+      }
+    }
+    if (scRep && scRep.hasData) {
+      if (scRep.summaryLine) out.push('Decoding & spelling scaffolds: ' + scRep.summaryLine);
+      if (Array.isArray(scRep.wordsToReteach) && scRep.wordsToReteach.length) {
+        out.push('Decoding & spelling words to reteach: ' + scRep.wordsToReteach.slice(0, 8).join(', ') + '.');
+      }
+    }
+    if (qnRep && qnRep.hasData) {
+      if (qnRep.summaryLine) out.push('Quick Naming rehearsal: ' + qnRep.summaryLine);
+      if (Array.isArray(qnRep.symbolsToRehearse) && qnRep.symbolsToRehearse.length) {
+        out.push('Quick Naming symbols to rehearse: ' + qnRep.symbolsToRehearse.slice(0, 8).join(', ') + '.');
+      }
+    }
+    if (compGuide && compGuide.hasData && compGuide.summaryLine) {
+      out.push('Read-Along comprehension focus: ' + compGuide.summaryLine);
+    }
     ratingLines.forEach(function (r) { out.push('Adult observation. ' + r.question + ' ' + r.answer + '.'); });
-    if (out.length && rep.disclaimer) {
+    var disclaimerText = (rep && (hasDyn || ratingLines.length) && rep.disclaimer)
+      ? rep.disclaimer
+      : (hasLitDi ? 'Classroom practice counts only across these loaded files; not a standardized score. Use with other classroom evidence.' : '');
+    if (out.length && disclaimerText) {
       var most = Number(max) > 2 ? Math.floor(Number(max)) : 0;
       if (most && out.length + 1 > most) {
         out = out.slice(0, most - 2);
         out.push('More lines are on the results page, on this student\'s Response to teaching card.');
       }
-      out.push(rep.disclaimer);
+      out.push(disclaimerText);
     }
     return out;
   }
@@ -4556,6 +5310,11 @@
         var sumLineEl = el('p', 'dynamic-line', dynRep.summaryLine);
         sumLineEl.setAttribute('data-dynamic-line', '1');
         add(dynSec, sumLineEl);
+      }
+      if (dynRep.fadingLine) {
+        var fadeLineEl = el('p', 'dynamic-line dynamic-fading-line', dynRep.fadingLine);
+        fadeLineEl.setAttribute('data-dynamic-fading', '1');
+        add(dynSec, fadeLineEl);
       }
       if (dynRep.taughtRows && dynRep.taughtRows.length && dynRep.outcomeLegend) {
         var legendEl = el('p', 'hint dynamic-legend', dynRep.outcomeLegend + (dynRep.latestNote ? ' ' + dynRep.latestNote : ''));
@@ -4697,6 +5456,15 @@
             scriptLink.setAttribute('data-script-sound', sw.sound);
             add(linkRow, scriptLink);
           }
+          var topPicked = sw.picked && sw.picked.length && sw.picked[0] && sw.picked[0].sound ? String(sw.picked[0].sound) : '';
+          var teachHref = 'packets-make.html#sound=' + encodeURIComponent(sw.sound)
+            + (topPicked ? '&confused=' + encodeURIComponent(topPicked) : '')
+            + (bridgeL1 ? '&l1=' + encodeURIComponent(bridgeL1) : '')
+            + '&teach=1';
+          var teachLink = navButton('Teach /' + sw.sound + '/ now', teachHref);
+          teachLink.className += ' dynamic-teach-link';
+          teachLink.setAttribute('data-teach-sound', sw.sound);
+          add(linkRow, teachLink);
           if (linkRow.firstChild) add(li, linkRow);
           add(workUl, li);
         });
@@ -4965,6 +5733,34 @@
           });
           add(compSec, add(el('p', 'row'), compCsvBtn));
         }
+        var compGuide = typeof reader.readAlongComprehensionGuide === 'function' ? reader.readAlongComprehensionGuide(compRep) : null;
+        if (compGuide && compGuide.hasData) {
+          var cgBox = el('div', 'dynamic-card');
+          cgBox.setAttribute('data-comp-di-guide', '1');
+          add(cgBox, el('h5', 'learner-sub', 'Next comprehension teaching focus (Direct Instruction)'));
+          if (compGuide.disclaimer) add(cgBox, el('p', 'hint', compGuide.disclaimer));
+          if (compGuide.summaryLine) add(cgBox, el('p', 'hint', compGuide.summaryLine));
+          var cgUl = el('ul', 'math-misc-list');
+          compGuide.focusSkills.slice(0, 3).forEach(function (sk) {
+            var li = el('li', '');
+            li.appendChild(el('strong', '', sk.name + ' (' + sk.pctNoHelp + '% with no help, avg help level ' + sk.avgHelpLevel + '): '));
+            li.appendChild(doc.createTextNode(sk.model + ' ' + sk.lead + ' ' + sk.test));
+            cgUl.appendChild(li);
+          });
+          add(cgBox, cgUl);
+          var cgBtns = el('div', 'next-practice-links no-print');
+          var cgScriptBtn = button('btn btn-small no-print', 'Open Comprehension DI script');
+          cgScriptBtn.setAttribute('data-comp-di-script', '1');
+          cgScriptBtn.addEventListener('click', function () {
+            openComprehensionDiScript(compGuide, compRep, learner.label);
+          });
+          cgBtns.appendChild(cgScriptBtn);
+          var cgLink = navButton('Open Read-Along maker', 'packets-read-along.html');
+          cgLink.setAttribute('data-comp-di-link', '1');
+          cgBtns.appendChild(cgLink);
+          add(cgBox, cgBtns);
+          add(compSec, cgBox);
+        }
         add(body, compSec);
       }
     }
@@ -4984,6 +5780,9 @@
     var mathKnownSeen = Object.create(null), mathKnownCandidates = [];
     var qdMissedCount = 0, mnMissedCount = 0;
     var manipMissedCount = 0, stemMissedCount = 0, lifeMissedCount = 0, choiceMissedCount = 0;
+    var manipMissedByAct = Object.create(null);
+    var stemMissedByAct = Object.create(null);
+    var lifeMissedByAct = Object.create(null);
     var mathBlocked = Object.create(null);
     learner.sessions.forEach(function (s) {
       var sMode = srModeOf(s);
@@ -5037,10 +5836,13 @@
           mnMissedCount += 1;
         } else if (/^manip_/i.test(act)) {
           manipMissedCount += 1;
+          manipMissedByAct[act] = (manipMissedByAct[act] || 0) + 1;
         } else if (/^stem_/i.test(act)) {
           stemMissedCount += 1;
+          stemMissedByAct[act] = (stemMissedByAct[act] || 0) + 1;
         } else if (/^life_/i.test(act)) {
           lifeMissedCount += 1;
+          lifeMissedByAct[act] = (lifeMissedByAct[act] || 0) + 1;
         } else if (act === 'concept_sort' || act === 'sequence_order') {
           choiceMissedCount += 1;
         } else if (act === 'audio_companion' || (reader && reader.ACTIVITIES && own(reader.ACTIVITIES, act))) {
@@ -5057,6 +5859,7 @@
       });
     });
     var mathDiag = analyzeMathCheckErrors(learner.sessions);
+    var mathPatterns = typeof reader.classifyMathCheckErrors === 'function' ? reader.classifyMathCheckErrors(learner.sessions) : null;
     var mathSlowKeys = Object.create(null);
     mathDiag.slowAccurateFacts.forEach(function (row) { mathSlowKeys[row.key] = true; });
     var mathKnown = [];
@@ -5064,7 +5867,7 @@
       if (mathKnown.length >= 8 || mathBlocked[cand.key] || mathSlowKeys[cand.key]) return;
       mathKnown.push(cand.text);
     });
-    if (mathDiag.hasMathChecks && (mathDiag.quadrants.inaccurate > 0 || mathDiag.quadrants.accurateSlow > 0 || mathDiag.skipFrustration)) {
+    if ((mathDiag.hasMathChecks && (mathDiag.quadrants.inaccurate > 0 || mathDiag.quadrants.accurateSlow > 0 || mathDiag.skipFrustration)) || (mathPatterns && mathPatterns.patterns.length > 0)) {
       var mfFold = el('details', 'check-missed-fold math-error-fold');
       var opSummaryParts = ['add', 'sub', 'mul', 'div']
         .filter(function (k) { return mathDiag.opErrors[k] > 0; })
@@ -5074,8 +5877,13 @@
         + ' \u00b7 Inaccurate: ' + mathDiag.quadrants.inaccurate
         + (mathDiag.skips > 0 ? ' \u00b7 Skipped: ' + mathDiag.skips : '') + '.';
       var mfBody = el('div', 'math-error-body');
-      add(mfBody, el('p', 'hint math-quadrant-line', quadText));
+      if (mathDiag.hasMathChecks) add(mfBody, el('p', 'hint math-quadrant-line', quadText));
       if (opSummaryParts.length) add(mfBody, el('p', 'hint math-op-line', 'Errors by operation: ' + opSummaryParts.join(', ') + '.'));
+      if (mathPatterns && mathPatterns.summaryLine) {
+        var patP = el('p', 'hint math-pattern-line', 'Error patterns noticed: ' + mathPatterns.summaryLine);
+        patP.setAttribute('data-math-error-patterns', '1');
+        add(mfBody, patP);
+      }
       if (mathDiag.skipFrustration) add(mfBody, el('p', 'note math-skip-flag', mathDiag.skipFlagMessage + '.'));
       if (mathDiag.slowAccurateFacts.length) {
         add(mfBody, plainTable('Accurate but slow math facts for ' + learner.label, ['Fact', 'Time', 'Status'],
@@ -5085,6 +5893,334 @@
       }
       add(mfFold, el('summary', '', 'Math fluency error & automaticity breakdown'), mfBody);
       add(body, mfFold);
+    }
+    var buildDomainObservationFold = function (domainKey, domainLabel) {
+      var readDomRating = function () {
+        return (state.adultRatings && own(state.adultRatings, domainKey) && state.adultRatings[domainKey]) || {};
+      };
+      var savedDom = readDomRating();
+      var hasDom = !!(savedDom.responsiveness || savedDom.effort || savedDom.carryover);
+      var fold = el('details', 'modifiability-fold');
+      fold.setAttribute('data-domain-observation', domainLabel);
+      if (hasDom || modFoldOpenKey === domainKey) fold.open = true;
+      fold.addEventListener('toggle', function () { modFoldOpenKey = fold.open ? domainKey : ''; });
+      add(fold, el('summary', '', 'Optional adult observation (' + domainLabel + ', 3 quick questions)' + (hasDom ? ' \u2014 saved' : '')));
+      var mBody = el('div', 'modifiability-body');
+      add(mBody, el('p', 'hint', 'Only for an adult who watched the session. Leave blank to skip. Kept on this device only.'));
+      [
+        { field: 'responsiveness', label: 'How responsive was the student during teaching?', opts: [['quick', 'Quick to respond'], ['coached', 'Responded with coaching'], ['hard', 'Needed full modeling']] },
+        { field: 'effort', label: 'How much teaching effort did it take?', opts: [['low', 'Low effort'], ['moderate', 'Moderate effort'], ['high', 'High effort']] },
+        { field: 'carryover', label: 'Did the student use what was taught on later items?', opts: [['right_away', 'Used right away'], ['with_reminder', 'Used with a reminder'], ['not_yet', 'Not yet']] },
+      ].forEach(function (q) {
+        var row = el('div', 'modifiability-row');
+        row.setAttribute('data-mod-field', q.field);
+        add(row, el('p', 'modifiability-q', q.label));
+        var grp = el('div', 'modifiability-opts');
+        grp.setAttribute('role', 'group');
+        grp.setAttribute('aria-label', q.label);
+        q.opts.forEach(function (pair) {
+          var on = savedDom[q.field] === pair[0];
+          var b = button('btn btn-small' + (on ? ' is-on' : ''), pair[1]);
+          b.setAttribute('data-mod-val', pair[0]);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          b.addEventListener('click', function () {
+            if (!state.adultRatings) state.adultRatings = Object.create(null);
+            var cur = Object.assign({}, readDomRating());
+            var cleared = cur[q.field] === pair[0];
+            if (cleared) delete cur[q.field];
+            else cur[q.field] = pair[0];
+            if (Object.keys(cur).length) state.adultRatings[domainKey] = cur;
+            else delete state.adultRatings[domainKey];
+            modFoldOpenKey = domainKey;
+            markEdited();
+            persist();
+            offerSave();
+            drawLearner();
+            say(cleared ? ('Cleared observation: ' + pair[1] + '.') : ('Saved observation: ' + pair[1] + '.'));
+          });
+          grp.appendChild(b);
+        });
+        add(row, grp);
+        add(mBody, row);
+      });
+      add(fold, mBody);
+      return { fold: fold, read: readDomRating };
+    };
+    var mathTeach = typeof reader.mathTeachingReport === 'function' ? reader.mathTeachingReport(learner.sessions) : null;
+    if (mathTeach && mathTeach.hasData) {
+      var mtSec = el('section', 'dynamic-card');
+      mtSec.setAttribute('data-math-teaching-card', '1');
+      add(mtSec, el('h4', 'learner-sub', 'Response to math teaching'));
+      if (mathTeach.summaryLine) add(mtSec, el('p', 'hint', mathTeach.summaryLine));
+      if (mathTeach.persistentSummary) {
+        var lPers = el('p', 'note', mathTeach.persistentSummary);
+        lPers.setAttribute('data-math-persistent-cue', '1');
+        add(mtSec, lPers);
+      }
+      if (mathTeach.taughtFacts.length) {
+        add(mtSec, plainTable('Response to math fact teaching for ' + learner.label, ['Fact', 'Times taught', 'Outcome', 'Notes'],
+          mathTeach.taughtFacts.map(function (row) {
+            return [row.fact, String(row.taughtCount || (row.adultFlag ? 2 : 1)), row.verdict, row.detail];
+          }), 'narrow'));
+      }
+      if (mathTeach.misconceptions.length) {
+        var miscUl = el('ul', 'math-misc-list');
+        miscUl.setAttribute('data-math-misconceptions', '1');
+        mathTeach.misconceptions.forEach(function (m) {
+          miscUl.appendChild(el('li', '', m.activityName + ': ' + m.label + ' (' + m.count + ')'));
+        });
+        add(mtSec, el('p', 'hint', 'Misconception cues flagged during practice:'), miscUl);
+      }
+      if (mathTeach.note) add(mtSec, el('p', 'hint', mathTeach.note));
+      var mathObs = buildDomainObservationFold(learner.key + '::math', 'math');
+      var mtBtns = [];
+      if (typeof reader.mathTeachingCsv === 'function') {
+        var mtCsvBtn = button('btn btn-small no-print', 'Download math teaching CSV');
+        mtCsvBtn.setAttribute('data-math-teaching-csv', '');
+        mtCsvBtn.addEventListener('click', function () {
+          var mtCsvText = reader.mathTeachingCsv(learner.sessions, learner.label, mathObs.read());
+          saveFile('math-response-to-teaching__' + fileSafeName(learner.label, 'student') + '.csv', mtCsvText, 'text/csv;charset=utf-8');
+        });
+        mtBtns.push(mtCsvBtn);
+      }
+      if (mathTeach.factsToTeachAgain.length) {
+        var mtHref = 'packets-math-practice.html#rehearse=' + encodeURIComponent(mathTeach.factsToTeachAgain.join(','))
+          + (mathKnown.length >= 3 ? '&known=' + encodeURIComponent(mathKnown.join(',')) : '') + '&script=1';
+        mtBtns.push(navButton('Open Teacher routine for facts to teach again', mtHref));
+        var mtLiveHref = 'packets-math-teach.html#rehearse=' + encodeURIComponent(mathTeach.factsToTeachAgain.slice(0, 8).join(','))
+          + (learner.label && learner.label !== reader.NO_NAME ? ('&learner=' + encodeURIComponent(learner.label)) : '');
+        mtBtns.push(navButton('Teach live in Math Teach Studio', mtLiveHref));
+        var mtCheckHref = 'packets-check.html#own=' + encodeURIComponent(mathTeach.factsToTeachAgain.slice(0, 12).join('\n'));
+        var mtCheckBtn = navButton('Quick check on missed facts', mtCheckHref);
+        mtCheckBtn.setAttribute('data-learner-math-quick-check', '1');
+        mtBtns.push(mtCheckBtn);
+      }
+      if (mathTeach.topManipActivity) {
+        mtBtns.push(navButton('Open Teacher DI script for Visual Math Manipulatives', 'packets-manipulatives.html#activity=' + encodeURIComponent(mathTeach.topManipActivity) + '&script=1'));
+      }
+      var hasFracMisc = mathTeach.topManipActivity === 'manip_fraction_bars'
+        || mathTeach.studioTopic === 'fractions'
+        || (Array.isArray(mathTeach.misconceptions) && mathTeach.misconceptions.some(function (m) { return m && m.activity === 'manip_fraction_bars'; }));
+      if (hasFracMisc) {
+        var lFracCode = learner.label && learner.label !== reader.NO_NAME ? learner.label : 'Student';
+        var lFracBtn = navButton('Teach fractions live', 'packets-fraction-teach.html#learners=' + encodeURIComponent(lFracCode));
+        lFracBtn.setAttribute('data-learner-frac-teach-live', '1');
+        mtBtns.push(lFracBtn);
+      }
+      if (mathTeach.wordProblemFollowup || mathTeach.studioTopic === 'word_problems') {
+        var lWpCode = learner.label && learner.label !== reader.NO_NAME ? learner.label : 'Student';
+        var lWpBtn = navButton('Teach word-problem schemas live', 'packets-word-problem-teach.html#learners=' + encodeURIComponent(lWpCode));
+        lWpBtn.setAttribute('data-learner-wp-teach-live', '1');
+        mtBtns.push(lWpBtn);
+      }
+      if (mathTeach.topStemActivity) {
+        mtBtns.push(navButton('Open Teacher DI script for STEM Labs', 'packets-stem-lab.html#activity=' + encodeURIComponent(mathTeach.topStemActivity) + '&script=1'));
+      }
+      if (mathTeach.topLifeActivity) {
+        mtBtns.push(navButton('Open Teacher DI script for Life Skills', 'packets-life-skills.html#activity=' + encodeURIComponent(mathTeach.topLifeActivity) + '&script=1'));
+      }
+      if (mathTeach.studioFollowup || mathTeach.misconceptions.length > 0) {
+        mtBtns.push(navButton('Open Math Intervention Studio', 'packets-math-studio.html#from=results'));
+      }
+      if (mtBtns.length) {
+        var mtRow = el('div', 'next-practice-links no-print');
+        mtBtns.forEach(function (b) { mtRow.appendChild(b); });
+        add(mtSec, mtRow);
+      }
+      add(mtSec, mathObs.fold);
+      add(body, mtSec);
+    }
+    var vocabTeach = typeof reader.vocabTeachingReport === 'function' ? reader.vocabTeachingReport(learner.sessions) : null;
+    if (vocabTeach && vocabTeach.hasData) {
+      var vtSec = el('section', 'dynamic-card');
+      vtSec.setAttribute('data-vocab-teaching-card', '1');
+      add(vtSec, el('h4', 'learner-sub', 'Response to vocabulary teaching'));
+      if (vocabTeach.summaryLine) add(vtSec, el('p', 'hint', vocabTeach.summaryLine));
+      add(vtSec, plainTable('Response to vocabulary teaching for ' + learner.label, ['Word', 'Times taught', 'Outcome', 'Notes'],
+        vocabTeach.taughtWords.map(function (row) {
+          return [row.word, String(row.taughtCount || (row.adultFlag ? 2 : 1)), row.verdict, row.detail];
+        }), 'narrow'));
+      if (vocabTeach.note) add(vtSec, el('p', 'hint', vocabTeach.note));
+      var vocabObs = buildDomainObservationFold(learner.key + '::vocab', 'vocabulary');
+      var vtBtns = [];
+      if (typeof reader.vocabTeachingCsv === 'function') {
+        var vtCsvBtn = button('btn btn-small no-print', 'Download vocabulary teaching CSV');
+        vtCsvBtn.setAttribute('data-vocab-teaching-csv', '');
+        vtCsvBtn.addEventListener('click', function () {
+          var vtCsvText = reader.vocabTeachingCsv(learner.sessions, learner.label, vocabObs.read());
+          saveFile('vocab-response-to-teaching__' + fileSafeName(learner.label, 'student') + '.csv', vtCsvText, 'text/csv;charset=utf-8');
+        });
+        vtBtns.push(vtCsvBtn);
+      }
+      if (vocabTeach.wordsToTeachAgain.length) {
+        var vtCardScript = navButton('Open Teacher script for words to teach again', 'packets-vocab.html#rehearse=' + encodeURIComponent(vocabTeach.wordsToTeachAgain.join(',')) + '&script=1');
+        vtCardScript.setAttribute('data-vocab-teaching-card-script', '1');
+        vtBtns.push(vtCardScript);
+        var vtCardCards = navButton('Open Word-Card drill script', 'packets-present-export.html#words=' + encodeURIComponent(vocabTeach.wordsToTeachAgain.join(',')) + '&script=1');
+        vtCardCards.setAttribute('data-vocab-teaching-card-cards', '1');
+        vtBtns.push(vtCardCards);
+        var vtCardSingle = vocabTeach.wordsToTeachAgain.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(String(w || '').trim()); }).slice(0, 12);
+        if (vtCardSingle.length) {
+          var vtCardBlend = navButton('Teach & blend words', 'packets-make.html#rehearse=' + encodeURIComponent(vtCardSingle.join(',')) + '&teach=words');
+          vtCardBlend.setAttribute('data-vocab-teaching-card-blend', '1');
+          vtBtns.push(vtCardBlend);
+        }
+      }
+      if (vtBtns.length) {
+        var vtRow = el('div', 'next-practice-links no-print');
+        vtBtns.forEach(function (b) { vtRow.appendChild(b); });
+        add(vtSec, vtRow);
+      }
+      add(vtSec, vocabObs.fold);
+      add(body, vtSec);
+    }
+    var qnReh = typeof reader.quickNamingRehearsalReport === 'function' ? reader.quickNamingRehearsalReport(learner.sessions) : null;
+    if (qnReh && qnReh.hasData) {
+      var qnSec = el('section', 'dynamic-card');
+      qnSec.setAttribute('data-qn-rehearsal-card', '1');
+      add(qnSec, el('h4', 'learner-sub', 'Quick Naming incremental rehearsal retention'));
+      if (qnReh.summaryLine) add(qnSec, el('p', 'hint', qnReh.summaryLine));
+      if (qnReh.newSymbols.length) {
+        add(qnSec, plainTable('New symbol retention for ' + learner.label, ['New symbol', 'First-try right', 'Outcome'],
+          qnReh.newSymbols.map(function (row) {
+            return [row.symbol, row.firstTry + ' of ' + row.total, row.verdict];
+          }), 'narrow'));
+      }
+      if (qnReh.symbolsToRehearse.length) {
+        var qnRow = el('div', 'next-practice-links no-print');
+        qnRow.appendChild(navButton('Rehearse hesitant symbols in Quick Naming', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(qnReh.symbolsToRehearse.join(','))));
+        var qnScriptBtn = navButton('Open Quick Naming Teacher script', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(qnReh.symbolsToRehearse.join(',')) + '&script=1');
+        qnScriptBtn.setAttribute('data-qn-rehearsal-script', '1');
+        qnRow.appendChild(qnScriptBtn);
+        add(qnSec, qnRow);
+      }
+      add(body, qnSec);
+    }
+    var vocabTeach = typeof reader.vocabTeachingResponsiveness === 'function' ? reader.vocabTeachingResponsiveness(learner.sessions) : null;
+    if (vocabTeach && vocabTeach.hasData) {
+      var vtSec = el('section', 'dynamic-card');
+      vtSec.setAttribute('data-vocab-teaching-summary', '1');
+      add(vtSec, el('h4', 'learner-sub', 'Response to vocabulary teaching'));
+      if (vocabTeach.disclaimer) add(vtSec, el('p', 'hint', vocabTeach.disclaimer));
+      if (vocabTeach.summaryLine) add(vtSec, el('p', 'hint', vocabTeach.summaryLine));
+      if (vocabTeach.taughtWords.length) {
+        add(vtSec, plainTable('Response to vocabulary teaching for ' + learner.label, ['Word', 'Times taught', 'Outcome', 'Notes'],
+          vocabTeach.taughtWords.map(function (row) {
+            return [row.word, String(row.taughtCount), row.verdict, row.detail];
+          }), 'narrow'));
+      }
+      if (vocabTeach.note) add(vtSec, el('p', 'hint', vocabTeach.note));
+      var vtBtns = [];
+      if (typeof reader.vocabTeachingCsv === 'function') {
+        var vtCsvBtn = button('btn btn-small no-print', 'Download vocabulary teaching CSV');
+        vtCsvBtn.setAttribute('data-vocab-teaching-csv', '');
+        vtCsvBtn.addEventListener('click', function () {
+          var vtCsvText = reader.vocabTeachingCsv(learner.sessions, learner.label);
+          saveFile('vocab-response-to-teaching__' + fileSafeName(learner.label, 'student') + '.csv', vtCsvText, 'text/csv;charset=utf-8');
+        });
+        vtBtns.push(vtCsvBtn);
+      }
+      if (vocabTeach.wordsToWorkOn.length) {
+        var vtHref = 'packets-vocab.html#rehearse=' + encodeURIComponent(vocabTeach.wordsToWorkOn.join(',')) + '&script=1';
+        var vtScriptLink = navButton('Open Teacher script for words to teach again', vtHref);
+        vtScriptLink.setAttribute('data-vocab-teaching-script', '1');
+        vtBtns.push(vtScriptLink);
+        var vtCardsLink = navButton('Open Word-Card drill script', 'packets-present-export.html#words=' + encodeURIComponent(vocabTeach.wordsToWorkOn.join(',')) + '&script=1');
+        vtCardsLink.setAttribute('data-vocab-teaching-cards', '1');
+        vtBtns.push(vtCardsLink);
+        var vtSingle = vocabTeach.wordsToWorkOn.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(String(w || '').trim()); });
+        if (vtSingle.length) {
+          var vtBlendLink = navButton('Teach & blend words', 'packets-make.html#rehearse=' + encodeURIComponent(vtSingle.join(',')) + '&teach=words');
+          vtBlendLink.setAttribute('data-vocab-teaching-blend', '1');
+          vtBtns.push(vtBlendLink);
+        }
+      }
+      if (vtBtns.length) {
+        var vtRow = el('div', 'next-practice-links no-print');
+        vtBtns.forEach(function (b) { vtRow.appendChild(b); });
+        add(vtSec, vtRow);
+      }
+      add(body, vtSec);
+    }
+    var litScaf = typeof reader.literacyScaffoldReport === 'function' ? reader.literacyScaffoldReport(learner.sessions) : null;
+    if (litScaf && litScaf.hasData) {
+      var lsSec = el('section', 'dynamic-card');
+      lsSec.setAttribute('data-literacy-scaffolds', '1');
+      add(lsSec, el('h4', 'learner-sub', 'Decoding & spelling scaffolds used in practice'));
+      if (litScaf.disclaimer) add(lsSec, el('p', 'hint', litScaf.disclaimer));
+      if (litScaf.summaryLine) add(lsSec, el('p', 'hint', litScaf.summaryLine));
+      if (litScaf.wordRows.length) {
+        add(lsSec, plainTable('Decoding and spelling scaffolds used by ' + learner.label, ['Word', 'Activity', 'Scaffolds used', 'Outcome'],
+          litScaf.wordRows.slice(0, 20).map(function (row) {
+            return [row.word, row.activityName, row.scaffolds.join(', '), row.outcome];
+          }), 'narrow'));
+      }
+      var lsBtns = [];
+      if (typeof reader.literacyScaffoldCsv === 'function') {
+        var lsCsvBtn = button('btn btn-small no-print', 'Download scaffolds CSV');
+        lsCsvBtn.setAttribute('data-literacy-scaffolds-csv', '');
+        lsCsvBtn.addEventListener('click', function () {
+          var lsCsvText = reader.literacyScaffoldCsv(learner.sessions, learner.label);
+          saveFile('literacy-practice-scaffolds__' + fileSafeName(learner.label, 'student') + '.csv', lsCsvText, 'text/csv;charset=utf-8');
+        });
+        lsBtns.push(lsCsvBtn);
+      }
+      if (litScaf.wordsToReteach.length) {
+        var lsPhonics = navButton('Open Phonics Teacher script for these words', 'packets-make.html#rehearse=' + encodeURIComponent(litScaf.wordsToReteach.join(',')) + '&script=1');
+        lsPhonics.setAttribute('data-literacy-scaffolds-script', '1');
+        lsBtns.push(lsPhonics);
+        var lsCards = navButton('Open Word-Card drill script', 'packets-present-export.html#words=' + encodeURIComponent(litScaf.wordsToReteach.join(',')) + '&script=1');
+        lsCards.setAttribute('data-literacy-scaffolds-cards', '1');
+        lsBtns.push(lsCards);
+        var lsSingle = litScaf.wordsToReteach.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(String(w || '').trim()); });
+        if (lsSingle.length) {
+          var lsBlend = navButton('Teach & blend words', 'packets-make.html#rehearse=' + encodeURIComponent(lsSingle.join(',')) + '&teach=words');
+          lsBlend.setAttribute('data-literacy-scaffolds-blend', '1');
+          lsBtns.push(lsBlend);
+        }
+      }
+      if (lsBtns.length) {
+        var lsRow = el('div', 'next-practice-links no-print');
+        lsBtns.forEach(function (b) { lsRow.appendChild(b); });
+        add(lsSec, lsRow);
+      }
+      add(body, lsSec);
+    }
+    var compDi = typeof reader.comprehensionDiReport === 'function' ? reader.comprehensionDiReport(learner.sessions) : null;
+    if (compDi && compDi.hasData) {
+      var cdSec = el('section', 'dynamic-card');
+      cdSec.setAttribute('data-comp-di-card', '1');
+      add(cdSec, el('h4', 'learner-sub', 'Comprehension, fluency & visual-cue scaffolds'));
+      if (compDi.disclaimer) add(cdSec, el('p', 'hint', compDi.disclaimer));
+      if (compDi.summaryLine) add(cdSec, el('p', 'hint', compDi.summaryLine));
+      if (compDi.signals.length) {
+        add(cdSec, plainTable('Comprehension and fluency scaffolds for ' + learner.label, ['Domain', 'Scaffold signal', 'Uses', 'Next teaching move'],
+          compDi.signals.map(function (sig) {
+            return [sig.domain, sig.label + (sig.items.length ? (' (' + sig.items.slice(0, 3).join(', ') + ')') : ''), String(sig.count), sig.recommendation];
+          }), 'narrow'));
+      }
+      var cdBtns = [];
+      if (typeof reader.comprehensionDiCsv === 'function') {
+        var cdCsvBtn = button('btn btn-small no-print', 'Download comprehension DI CSV');
+        cdCsvBtn.setAttribute('data-comp-di-csv', '1');
+        cdCsvBtn.addEventListener('click', function () {
+          var cdCsvText = reader.comprehensionDiCsv(learner.sessions, learner.label);
+          saveFile('comprehension-di-scaffolds__' + fileSafeName(learner.label, 'student') + '.csv', cdCsvText, 'text/csv;charset=utf-8');
+        });
+        cdBtns.push(cdCsvBtn);
+      }
+      var seenCdHref = Object.create(null);
+      compDi.signals.forEach(function (sig) {
+        if (!sig.href || seenCdHref[sig.href] || cdBtns.length >= 4) return;
+        seenCdHref[sig.href] = true;
+        cdBtns.push(navButton(sig.linkLabel || 'Open Teacher DI script', sig.href));
+      });
+      if (cdBtns.length) {
+        var cdRow = el('div', 'next-practice-links no-print');
+        cdBtns.forEach(function (b) { cdRow.appendChild(b); });
+        add(cdSec, cdRow);
+      }
+      add(body, cdSec);
     }
     var checkMissed = typeof reader.checkMissedItems === 'function' ? reader.checkMissedItems(learner.sessions, 20) : [];
     if (checkMissed.length) {
@@ -5098,7 +6234,12 @@
     }
     var learnerLinks = [];
     if (srMissed.length || srModes.length) {
-      if (srMissed.length) learnerLinks.push(navButton('Practice missed symbols in Quick Naming', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srMissed.join(','))));
+      if (srMissed.length) {
+        learnerLinks.push(navButton('Practice missed symbols in Quick Naming', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srMissed.join(','))));
+        var lrnSrScript = navButton('Teacher script: missed symbols', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(srMissed.join(',')) + '&script=1');
+        lrnSrScript.setAttribute('data-sr-script', '1');
+        learnerLinks.push(lrnSrScript);
+      }
       srModes.forEach(function (modeId) {
         learnerLinks.push(navButton('Practice ' + srModeLabel(modeId) + ' in Quick Naming', 'packets-symbol-runner.html#mode=' + encodeURIComponent(modeId)));
       });
@@ -5109,31 +6250,74 @@
         ? 'Practice missed Maze words in Vocabulary'
         : 'Practice missed words in Vocabulary';
       learnerLinks.push(navButton(learnerVocabLabel, 'packets-vocab.html#rehearse=' + encodeURIComponent(learnerVocabAll.join(','))));
+      var lrnVocScript = navButton('Teacher script: missed vocabulary', 'packets-vocab.html#rehearse=' + encodeURIComponent(learnerVocabAll.join(',')) + '&script=1');
+      lrnVocScript.setAttribute('data-vocab-script', '1');
+      learnerLinks.push(lrnVocScript);
     }
     if (wsMissed.length) {
       learnerLinks.push(navButton('Practice missed words in Phonics & Sounds', 'packets-make.html#rehearse=' + encodeURIComponent(wsMissed.join(','))));
+      var lrnTeachWords = navButton('Teach & blend missed words', 'packets-make.html#rehearse=' + encodeURIComponent(wsMissed.join(',')) + '&teach=words');
+      lrnTeachWords.setAttribute('data-learner-teach-words', '1');
+      learnerLinks.push(lrnTeachWords);
     }
     var learnerWordCards = mergeWordLists(learnerVocabAll, wsMissed, 24);
     if (learnerWordCards.length) {
       learnerLinks.push(navButton('Open missed words in Present & print word cards', 'packets-present-export.html#words=' + encodeURIComponent(learnerWordCards.join(','))));
+      var lrnWcScript = navButton('Teacher script: word-card drill', 'packets-present-export.html#words=' + encodeURIComponent(learnerWordCards.join(',')) + '&script=1');
+      lrnWcScript.setAttribute('data-word-cards-script', '1');
+      learnerLinks.push(lrnWcScript);
     }
     var mathPracticeTargets = mergeWordLists(mathMissed, mathDiag.slowAccurateFacts.map(function (r) { return r.text; }), 12);
     if (mathPracticeTargets.length) {
       var mathTarget = 'packets-math-practice.html#rehearse=' + encodeURIComponent(mathPracticeTargets.join(',')) + (mathKnown.length >= 3 ? '&known=' + encodeURIComponent(mathKnown.join(',')) : '');
       learnerLinks.push(navButton('Practice missed facts in Math fact practice', mathTarget));
+      learnerLinks.push(navButton('Open Math Fact Teacher script', mathTarget + '&script=1'));
+      var teachLiveHref = 'packets-math-teach.html#rehearse=' + encodeURIComponent(mathPracticeTargets.slice(0, 8).join(','))
+        + (learner.label && learner.label !== reader.NO_NAME ? ('&learner=' + encodeURIComponent(learner.label)) : '');
+      learnerLinks.push(navButton('Teach live in Math Teach Studio', teachLiveHref));
       var lMental = mentalMathFlags(mathPracticeTargets);
       if (lMental.make10) learnerLinks.push(navButton('Practice make-10 partners in Quick Naming', 'packets-symbol-runner.html#mode=math_make_10'));
       if (lMental.doubles) learnerLinks.push(navButton('Practice doubles facts in Quick Naming', 'packets-symbol-runner.html#mode=math_doubles'));
       if (lMental.mult2510) learnerLinks.push(navButton('Practice 2s, 5s, and 10s in Quick Naming', 'packets-symbol-runner.html#mode=math_mult_2_5_10'));
       if (lMental.squares) learnerLinks.push(navButton('Practice multiplication squares in Quick Naming', 'packets-symbol-runner.html#mode=math_squares'));
     }
-    if (qdMissedCount || mnMissedCount) {
-      if (qdMissedCount) learnerLinks.push(navButton('Practice number comparison in Quick Naming', 'packets-symbol-runner.html#mode=number_size_stroop'));
-      if (mnMissedCount) learnerLinks.push(navButton('Practice teen and decade numbers in Quick Naming', 'packets-symbol-runner.html#mode=digits_teen_decade'));
+    if (mathPatterns && mathPatterns.totalClassified > 0) {
+      if (mathPatterns.counts && mathPatterns.counts.smaller_from_larger_sub > 0) {
+        learnerLinks.push(navButton('Practice subtraction regrouping in Visual Math Manipulatives', 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_regroup_sub_g3&script=1'));
+      }
+      if (mathPatterns.counts && mathPatterns.counts.regrouping_tens > 0) {
+        learnerLinks.push(navButton('Practice regrouping in Visual Math Manipulatives', 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_regroup_add_g3&script=1'));
+      }
+      learnerLinks.push(navButton('Teach explicit steps in Math Intervention Studio', 'packets-math-studio.html#from=results'));
     }
-    if (manipMissedCount) learnerLinks.push(navButton('Practice missed items in Visual Math Manipulatives', 'packets-manipulatives.html'));
-    if (stemMissedCount) learnerLinks.push(navButton('Practice missed items in STEM Labs', 'packets-stem-lab.html'));
-    if (lifeMissedCount) learnerLinks.push(navButton('Practice missed scenarios in Life Skills & Transition', 'packets-life-skills.html'));
+    if (qdMissedCount || mnMissedCount) {
+      if (qdMissedCount) {
+        learnerLinks.push(navButton('Practice number comparison in Quick Naming', 'packets-symbol-runner.html#mode=number_size_stroop'));
+        learnerLinks.push(navButton('Practice place value in Visual Math Manipulatives', 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_place_value_g2&script=1'));
+      }
+      if (mnMissedCount) {
+        learnerLinks.push(navButton('Practice teen and decade numbers in Quick Naming', 'packets-symbol-runner.html#mode=digits_teen_decade'));
+        var mnManipHref = (mathPatterns && mathPatterns.counts && mathPatterns.counts.relational_equals > 0)
+          ? 'packets-manipulatives.html#activity=manip_balance_scale&starter=bal_one_step_g6&script=1'
+          : 'packets-manipulatives.html#activity=manip_number_line&starter=nl_add_sub_g2&script=1';
+        learnerLinks.push(navButton('Practice missing numbers in Visual Math Manipulatives', mnManipHref));
+      }
+    }
+    if (manipMissedCount) {
+      var topLearnerManip = Object.keys(manipMissedByAct).sort(function (a, b) { return (manipMissedByAct[b] - manipMissedByAct[a]) || (a < b ? -1 : 1); })[0] || '';
+      var learnerManipHref = topLearnerManip ? ('packets-manipulatives.html#activity=' + encodeURIComponent(topLearnerManip) + '&script=1') : 'packets-manipulatives.html';
+      learnerLinks.push(navButton('Practice missed items in Visual Math Manipulatives', learnerManipHref));
+    }
+    if (stemMissedCount) {
+      var topLearnerStem = Object.keys(stemMissedByAct).sort(function (a, b) { return (stemMissedByAct[b] - stemMissedByAct[a]) || (a < b ? -1 : 1); })[0] || '';
+      var learnerStemHref = topLearnerStem ? ('packets-stem-lab.html#activity=' + encodeURIComponent(topLearnerStem) + '&script=1') : 'packets-stem-lab.html';
+      learnerLinks.push(navButton('Practice missed items in STEM Labs', learnerStemHref));
+    }
+    if (lifeMissedCount) {
+      var topLearnerLife = Object.keys(lifeMissedByAct).sort(function (a, b) { return (lifeMissedByAct[b] - lifeMissedByAct[a]) || (a < b ? -1 : 1); })[0] || '';
+      var learnerLifeHref = topLearnerLife ? ('packets-life-skills.html#activity=' + encodeURIComponent(topLearnerLife) + '&script=1') : 'packets-life-skills.html';
+      learnerLinks.push(navButton('Practice missed scenarios in Life Skills & Transition', learnerLifeHref));
+    }
     if (choiceMissedCount) learnerLinks.push(navButton('Practice missed items in Choice, Sort & Write', 'packets-choice.html'));
     var learnerFollowup = (followupKit && typeof followupKit.analyzeFollowup === 'function')
       ? followupKit.analyzeFollowup({ scope: 'student', learner: learner }, { reader: reader, goals: state.goals, canonKey: canonKey })
@@ -5158,9 +6342,25 @@
       }
       if (learnerFollowup.targets.cbm_orf) {
         learnerLinks.push(followupLink('Practice repeated reading in Read-Along', learnerFollowup.targets.cbm_orf, 'packets-read-along.html'));
+        var orfBaseSpec = learnerFollowup.targets.cbm_orf;
+        var orfScriptSpec = Object.assign({}, orfBaseSpec, {
+          href: 'packets-read-along.html#script=1',
+          draft: Object.assign({}, orfBaseSpec.draft || {}, { kind: 'cbm_orf', mode: 'practice', openScript: true }),
+        });
+        var orfScriptLink = followupLink('Teacher script: Read-Along', orfScriptSpec, 'packets-read-along.html#script=1');
+        orfScriptLink.setAttribute('data-read-along-script', '1');
+        learnerLinks.push(orfScriptLink);
       }
       if (learnerFollowup.targets.cbm_maze) {
         learnerLinks.push(followupLink('Practice CBM-Maze (Form ' + learnerFollowup.targets.cbm_maze.recommendedForm + ')', learnerFollowup.targets.cbm_maze, 'packets-maze.html'));
+        var mazeBaseSpec = learnerFollowup.targets.cbm_maze;
+        var mazeScriptSpec = Object.assign({}, mazeBaseSpec, {
+          href: 'packets-maze.html#practice-mode&script=1',
+          draft: Object.assign({}, mazeBaseSpec.draft || {}, { kind: 'cbm_maze', mode: 'practice', openScript: true }),
+        });
+        var mazeScriptLink = followupLink('Teacher script: Maze (Form ' + mazeBaseSpec.recommendedForm + ')', mazeScriptSpec, 'packets-maze.html#practice-mode&script=1');
+        mazeScriptLink.setAttribute('data-maze-script', '1');
+        learnerLinks.push(mazeScriptLink);
       }
       if (learnerFollowup.targets.word_reading_cat) {
         learnerLinks.push(followupLink('Next Word Reading Check (' + learnerFollowup.targets.word_reading_cat.recommendedPoolLabel + ')', learnerFollowup.targets.word_reading_cat, 'packets-cat.html'));
@@ -5194,6 +6394,152 @@
       add(body, followupCardNode);
     } else {
       add(body, nextPracticeCard(learnerLinks));
+    }
+    var learnerHuddle = typeof reader.smallGroupDiHuddleReport === 'function' ? reader.smallGroupDiHuddleReport([learner], state.openMarks) : null;
+    if (learnerHuddle && learnerHuddle.hasData) {
+      var lDiBtn = button('btn btn-small no-print', 'Open 1-on-1 DI reteach script for ' + learner.label + ' (' + learnerHuddle.stations.length + (learnerHuddle.stations.length === 1 ? ' focus' : ' focuses') + ')');
+      lDiBtn.setAttribute('data-learner-di-script', '1');
+      lDiBtn.addEventListener('click', function () {
+        var lItems = learnerHuddle.stations.map(function (st) {
+          return {
+            primary: st.domain + ': ' + st.title,
+            secondary: (st.items.length ? ('Targets: ' + st.items.slice(0, 6).join(', ') + ' \u00b7 ') : '') + 'Cue: ' + st.cue,
+            href: st.href || '',
+            hrefLabel: 'Open station',
+          };
+        });
+        var lSpec = {
+          kind: 'custom_di_script',
+          scriptTitle: '1-on-1 DI reteach script',
+          packetTitle: '1-on-1 Reteach Script: ' + learner.label + ' (' + today() + ')',
+          subtitle: learner.label + ' \u00b7 ' + learnerHuddle.stations.length + (learnerHuddle.stations.length === 1 ? ' focus area' : ' focus areas'),
+          objective: 'Run a 5-minute 1-on-1 Direct Instruction conference targeting ' + learner.label + '\'s highest-priority missed skills and words.',
+          parallelDemo: 'Start each focus with a 30-second I-Do model on a parallel example, then guide 1 trial together before checking solo.',
+          demoSay: 'Model cleanly once, practice together until firm, then check independence on the student\'s missed items.',
+          items: lItems,
+          misconceptions: learnerHuddle.stations.slice(0, 5).map(function (st) { return [st.domain, st.cue]; }),
+          closeSay: 'Mark + or \u2212 on each focus above and carry any repeated misses into tomorrow\'s warm-up for ' + learner.label + '.',
+        };
+        var lFallbackDl = function () {
+          var escH = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+          var rowsH = lItems.map(function (it, idx) {
+            return '<li><strong>' + (idx + 1) + '. ' + escH(it.primary) + '</strong><br><span>' + escH(it.secondary) + '</span> <code>[ + ] [ \u2212 ]</code></li>';
+          }).join('\n');
+          var htmlH = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'none\'"><title>1-on-1 DI Reteach Script: ' + escH(learner.label) + '</title><style>body{font-family:system-ui,Arial,sans-serif;color:#000;background:#fff;padding:14px;font-size:13px}li{margin:8px 0}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid}</style></head><body><h1>1-on-1 DI Reteach Script: ' + escH(learner.label) + '</h1><ol>' + rowsH + '</ol><div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Student code: ' + escH(learner.label) + ' &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div></body></html>';
+          var slug = String(learner.label || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'student';
+          saveFile('1on1-di-reteach-' + slug + '__' + today() + '.html', htmlH, 'text/html;charset=utf-8');
+        };
+        if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openCustomDiScript === 'function') {
+          window.AlloPacketPrintCards.openCustomDiScript(lSpec);
+        } else if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.ensurePrintCards === 'function') {
+          window.AlloPacketHandoff.ensurePrintCards(doc, window).then(function (pc) {
+            if (pc && typeof pc.openCustomDiScript === 'function') pc.openCustomDiScript(lSpec);
+            else lFallbackDl();
+          }).catch(lFallbackDl);
+        } else {
+          lFallbackDl();
+        }
+      });
+      var lDiRow = el('p', 'row no-print');
+      add(lDiRow, lDiBtn);
+      var lPlanSlug = String(learner.label || 'student').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'student';
+      if (typeof reader.smallGroupDiHuddleHtml === 'function') {
+        var lPlanDlBtn = button('btn btn-small no-print', 'Download 1-page DI plan (.html)');
+        lPlanDlBtn.setAttribute('data-learner-di-plan-dl', '1');
+        lPlanDlBtn.addEventListener('click', function () {
+          var htmlP = reader.smallGroupDiHuddleHtml([learner], {
+            title: '1-on-1 Direct Instruction Plan: ' + learner.label,
+            date: today(),
+            openMarks: state.openMarks,
+            pacingLabel: '5-minute 1-on-1 pacing:',
+            pacingText: '1 min Warm-Up (1 known item) -> 1.5 min I Do (Parallel model) -> 1.5 min We Do (Guided trial) -> 1 min You Do (Solo check & tally)',
+          });
+          if (htmlP) {
+            saveFile('1on1-di-plan-' + lPlanSlug + '__' + today() + '.html', htmlP, 'text/html;charset=utf-8');
+            say('Downloaded 1-page 1-on-1 DI plan for ' + learner.label + '.');
+          }
+        });
+        add(lDiRow, lPlanDlBtn);
+      }
+      if (typeof reader.smallGroupDiHuddleText === 'function') {
+        var lPlanCopyBtn = button('btn btn-small no-print', 'Copy 1-on-1 DI plan');
+        lPlanCopyBtn.setAttribute('data-learner-di-plan-copy', '1');
+        lPlanCopyBtn.addEventListener('click', function () {
+          var txtP = reader.smallGroupDiHuddleText([learner], {
+            title: '1-on-1 Direct Instruction Plan: ' + learner.label + ' (5 min)',
+            openMarks: state.openMarks,
+            pacing: 'Pacing: 1 min Warm-Up | 1.5 min I Do (Model) | 1.5 min We Do (Guided) | 1 min You Do (Solo Check)',
+          });
+          if (!txtP) return;
+          if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(txtP).then(
+              function () { say('Copied 1-on-1 DI plan for ' + learner.label + '.'); },
+              function () { say('Copy unavailable in this browser; use Download 1-page DI plan.'); }
+            );
+          } else {
+            say('Copy unavailable in this browser; use Download 1-page DI plan.');
+          }
+        });
+        add(lDiRow, lPlanCopyBtn);
+      }
+      if (typeof reader.smallGroupDiHuddleCsv === 'function') {
+        var lPlanCsvBtn = button('btn btn-small no-print', 'Download 1-on-1 DI plan (.csv)');
+        lPlanCsvBtn.setAttribute('data-learner-di-plan-csv', '1');
+        lPlanCsvBtn.addEventListener('click', function () {
+          var csvP = reader.smallGroupDiHuddleCsv([learner], { openMarks: state.openMarks });
+          if (csvP) {
+            saveFile('1on1-di-plan-' + lPlanSlug + '__' + today() + '.csv', csvP, 'text/csv;charset=utf-8');
+            say('Downloaded 1-on-1 DI plan spreadsheet for ' + learner.label + '.');
+          }
+        });
+        add(lDiRow, lPlanCsvBtn);
+      }
+      add(body, lDiRow);
+      var lFocusFold = el('details', 'help-needed-section no-print');
+      lFocusFold.setAttribute('data-learner-di-card', '1');
+      add(lFocusFold, el('summary', '', 'Preview 1-on-1 DI focus areas (' + learnerHuddle.stations.length + (learnerHuddle.stations.length === 1 ? ' focus' : ' focuses') + ')'));
+      var lTbl = el('table', 'plain-table');
+      var lThead = el('thead', '');
+      var lHeadRow = el('tr', '');
+      ['Focus area', 'Targets', 'Teaching cue', 'Action'].forEach(function (col) { add(lHeadRow, el('th', '', col)); });
+      add(lThead, lHeadRow);
+      add(lTbl, lThead);
+      var lTbody = el('tbody', '');
+      learnerHuddle.stations.forEach(function (st) {
+        var tr = el('tr', '');
+        tr.setAttribute('data-learner-preview-station', st.key || '');
+        var tdTitle = el('td', '');
+        add(tdTitle, el('strong', '', st.domain + ': '), doc.createTextNode(st.title || ''));
+        var tdTargets = el('td', '', (st.items || []).slice(0, 6).join(', ') || '\u2014');
+        var tdCue = el('td', '', st.cue || '');
+        var tdAct = el('td', '');
+        var safeHref = String(st.href || '');
+        if (safeHref === 'packets-maze.html#practice-mode&script=1') safeHref = 'packets-maze.html#mode=practice&script=1';
+        if (/^packets-[a-z-]+\.html#[a-z]+=/.test(safeHref)) {
+          var openLBtn = navButton('Open station', safeHref);
+          openLBtn.setAttribute('data-learner-open-station', st.key || '');
+          add(tdAct, openLBtn);
+        }
+        var lCodeSafe = learner.label && learner.label !== reader.NO_NAME ? learner.label : 'Student';
+        if (st.key === 'math_facts' && st.items && st.items.length) {
+          var lLiveBtn = navButton('Teach facts live', 'packets-math-teach.html#rehearse=' + encodeURIComponent(st.items.slice(0, 8).join(',')) + '&learners=' + encodeURIComponent(lCodeSafe));
+          lLiveBtn.setAttribute('data-learner-teach-live', 'math_facts');
+          add(tdAct, doc.createTextNode(' '), lLiveBtn);
+        } else if (String(st.key || '').indexOf('misc:manip_fraction_bars:') === 0) {
+          var lFracLiveBtn = navButton('Teach fractions live', 'packets-fraction-teach.html#learners=' + encodeURIComponent(lCodeSafe));
+          lFracLiveBtn.setAttribute('data-learner-teach-live', 'fractions');
+          add(tdAct, doc.createTextNode(' '), lFracLiveBtn);
+        } else if (st.key === 'word_problem_schemas') {
+          var lWpLiveBtn = navButton('Teach word problems live', 'packets-word-problem-teach.html#learners=' + encodeURIComponent(lCodeSafe));
+          lWpLiveBtn.setAttribute('data-learner-teach-live', 'word_problems');
+          add(tdAct, doc.createTextNode(' '), lWpLiveBtn);
+        }
+        add(tr, tdTitle, tdTargets, tdCue, tdAct);
+        add(lTbody, tr);
+      });
+      add(lTbl, lTbody);
+      add(lFocusFold, lTbl);
+      add(body, lFocusFold);
     }
     add(body, buildProgressSummaryNode(learner));
     if (followupKit && typeof followupKit.renderL1TransferCard === 'function') {
@@ -5415,6 +6761,79 @@
       setText('take-said', msg);
     }
   }
+  function handoffSummaryCsvToDrive(event) {
+    var handoff = window.AlloPacketHandoff;
+    if (!handoff || typeof handoff.redirect !== 'function' || !model || !model.learners || !model.learners.length) return;
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    if (activeFilterZeroMatch()) {
+      var noneMsg = 'No students match the current filter. Clear or adjust the filter to send.';
+      setText('take-said', noneMsg);
+      say(noneMsg);
+      return;
+    }
+    var shownGroup = filteredLearners();
+    var isFilteredGroup = shownGroup.length > 0 && shownGroup.length < model.learners.length;
+    var targetLearners = isFilteredGroup ? shownGroup : model.learners;
+    var rows = [];
+    targetLearners.forEach(function (learner) { learner.sessions.forEach(function (session) { rows.push({ learner: learner.label, session: session }); }); });
+    var name = (state.sample ? 'sample-' : '') + 'results-summary__' + today() + '.csv';
+    var csvText = reader.summaryCsv(rows);
+    var enc = typeof window.TextEncoder === 'function' ? new window.TextEncoder() : null;
+    if (!enc) {
+      setText('take-said', 'Use Save a summary (CSV), then open Send to Google Drive.');
+      return;
+    }
+    var bytes = enc.encode(csvText);
+    setText('take-said', 'Handing off ' + name + ' to Send to Google Drive...');
+    handoff.redirect(
+      { name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+      'packets-drive.html',
+      '#deliver-file'
+    ).catch(function () {
+      setText('take-said', 'Could not hand off to Send to Google Drive. Use Save a summary (CSV) instead.');
+    });
+  }
+  function handoffDocxToDrive(event) {
+    var handoff = window.AlloPacketHandoff;
+    if (!handoff || typeof handoff.redirect !== 'function') return;
+    var hasSessions = !!(model && Array.isArray(model.learners) && model.learners.length > 0);
+    var hasPaper = Array.isArray(state.paper) && state.paper.length > 0;
+    if (!hasSessions && !hasPaper) return;
+    if (event && typeof event.preventDefault === 'function') event.preventDefault();
+    if (activeFilterZeroMatch()) {
+      var noneMsg = 'No students match the current filter. Clear or adjust the filter to send.';
+      setText('take-said', noneMsg);
+      say(noneMsg);
+      return;
+    }
+    var eo = readReportExportOptions();
+    setText('take-said', 'Preparing Word progress report for Send to Google Drive...');
+    ensureDocxTools().then(function (docxLib) {
+      if (!docxLib || !window.AlloPacketZip) {
+        setText('take-said', 'Could not load the Word report builder. Load the page again.');
+        return;
+      }
+      var reportModel = buildProgressReportModel(null, eo);
+      var fname = (state.sample ? 'sample-' : '') + 'progress-report__' + today() + '.docx';
+      var res = docxLib.buildProgressReportDocx(reportModel, {
+        zip: window.AlloPacketZip,
+        filename: fname,
+        fontFamily: eo.fontFamily,
+        pageSize: eo.pageSize,
+        familyLang: eo.familyLang,
+        bilingualLang: eo.bilingualLang,
+      });
+      if (!res || !res.bytes) {
+        setText('take-said', 'Could not prepare the Word progress report.');
+        return;
+      }
+      var raw = res.bytes;
+      var buf = raw.buffer.slice(raw.byteOffset || 0, (raw.byteOffset || 0) + raw.byteLength);
+      return handoff.redirect({ name: res.filename || fname, bytes: buf }, 'packets-drive.html', '#deliver-file');
+    }).catch(function () {
+      setText('take-said', 'Could not hand off the Word report. Use Word progress report (.docx) instead.');
+    });
+  }
   function saveUdlCsv() {
     if (!model || !model.learners.length || !followupKit || typeof followupKit.buildStudentProgressSummary !== 'function') return '';
     if (activeFilterZeroMatch()) {
@@ -5496,6 +6915,126 @@
       return name;
     }
     return '';
+  }
+  var resultsVaultSession = null;
+  function ensureResultsVault() {
+    var hasQr = function () { return !!window.AlloPacketQrCrypto; };
+    var hasVault = function () { return !!window.AlloRTIVault; };
+    if (hasQr() && hasVault()) return Promise.resolve(window.AlloRTIVault);
+    return loadLocalScript('packets_qr_crypto.js', 'data-allo-qr-crypto', hasQr).then(function (ok) {
+      if (!ok) return null;
+      return loadLocalScript('packets_rti_vault.js', 'data-allo-rti-vault', hasVault).then(function (ok2) {
+        return ok2 && window.AlloRTIVault ? window.AlloRTIVault : null;
+      });
+    });
+  }
+  function unlockResultsBundleText(rawText, fileName) {
+    var parsed;
+    try { parsed = JSON.parse(rawText.trimStart()); } catch (_) { return Promise.resolve(null); }
+    if (!parsed || parsed.kind !== 'packets-rti-locked/1') return Promise.resolve(rawText);
+    return ensureResultsVault().then(function (vault) {
+      if (!vault) return null;
+      if (resultsVaultSession) {
+        try {
+          var same = vault.openWithSession(parsed, resultsVaultSession);
+          if (same && same.file) return JSON.stringify(same.file);
+        } catch (_) {}
+      }
+      var secret = typeof window.prompt === 'function'
+        ? window.prompt('Enter the passphrase or 20-character recovery code to unlock ' + (fileName || 'this results file') + ':')
+        : '';
+      if (!secret || !String(secret).trim()) return null;
+      return vault.unlock(parsed, secret).then(function (opened) {
+        resultsVaultSession = opened.session;
+        if ($('lock-bundle')) $('lock-bundle').checked = true;
+        return JSON.stringify(opened.file);
+      }, function () { return null; });
+    });
+  }
+  function showResultsRecoveryCode(code) {
+    var box = $('results-recovery-box'), out = $('results-recovery-code');
+    if (!box || !out) return;
+    if (!code) { box.hidden = true; out.textContent = ''; return; }
+    out.textContent = code;
+    box.hidden = false;
+  }
+  function wireResultsRecoveryCard() {
+    var copyBtn = $('results-recovery-copy');
+    var doneBtn = $('results-recovery-done');
+    if (copyBtn && !copyBtn.getAttribute('data-wired')) {
+      copyBtn.setAttribute('data-wired', '1');
+      copyBtn.addEventListener('click', function () {
+        var code = ($('results-recovery-code') && $('results-recovery-code').textContent) || '';
+        if (!code) return;
+        var done = function () { setText('take-said', 'Recovery code copied to clipboard. Store it in your teaching notes.'); };
+        var fallback = function () {
+          try {
+            var ta = doc.createElement('textarea');
+            ta.value = code;
+            ta.setAttribute('readonly', '');
+            ta.className = 'sr-only';
+            doc.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = doc.execCommand && doc.execCommand('copy');
+            if (ta.parentNode) ta.parentNode.removeChild(ta);
+            if (ok) { done(); return; }
+          } catch (_) {}
+          setText('take-said', 'Select and copy the recovery code shown above.');
+        };
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(code).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+    }
+    if (doneBtn && !doneBtn.getAttribute('data-wired')) {
+      doneBtn.setAttribute('data-wired', '1');
+      doneBtn.addEventListener('click', function () {
+        showResultsRecoveryCode('');
+        setText('take-said', 'Recovery code hidden. Keep your saved copy with your teaching notes.');
+      });
+    }
+  }
+  function saveLockedBundle() {
+    wireResultsRecoveryCard();
+    return ensureResultsVault().then(function (vault) {
+      if (!vault) {
+        setText('take-said', 'Passphrase lock helper could not load.');
+        return '';
+      }
+      var ensureSession = resultsVaultSession
+        ? Promise.resolve({ session: resultsVaultSession, recoveryCode: '' })
+        : Promise.resolve().then(function () {
+          var pass = typeof window.prompt === 'function'
+            ? window.prompt('Choose a passphrase (at least 10 characters) to lock this results file:')
+            : '';
+          if (pass == null) return null;
+          var check = vault.checkPassphrase(pass);
+          if (!check.ok) {
+            setText('take-said', check.message || 'Use a passphrase of at least 10 characters.');
+            return null;
+          }
+          setText('take-said', 'Locking results file\u2026');
+          return vault.create(pass);
+        });
+      return ensureSession.then(function (created) {
+        if (!created || !created.session) return '';
+        resultsVaultSession = created.session;
+        var locked = vault.lock(bundleNow(), resultsVaultSession);
+        var name = (state.sample ? 'sample-' : '') + 'results-all__' + today() + '.locked.json';
+        if (saveFile(name, JSON.stringify(locked), 'application/json')) {
+          unsavedEdits = false;
+          if (created.recoveryCode) showResultsRecoveryCode(created.recoveryCode);
+          setText('take-said', created.recoveryCode
+            ? ('Saved locked ' + name + '. Copy or write down the one-time recovery code shown above: ' + created.recoveryCode)
+            : ('Saved locked ' + name + '. Drop it on this page later and enter your passphrase to reopen.'));
+          return name;
+        }
+        return '';
+      });
+    });
   }
   function saveBundle() {
     var name = (state.sample ? 'sample-' : '') + 'results-all__' + today() + '.json';
@@ -5816,7 +7355,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : '',
+        bilingualLang: /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(bi) ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -5837,6 +7376,14 @@
     rw: { dir: 'ltr', heading: 'Family Summary / Incamake igenewe umuryango', aboutLabel: 'Icyo iyi ncamake yerekana: ', aboutText: 'Yerekana imyitozo iherutse gukorerwa mu ishuri n\'amagenzura magufi. Ni ifoto y\'uko ibintu bimeze ubu, igamije kuyobora ubufasha; si amanota kandi si ikirango cy\'umwana.', celebrateText: 'Shimira umwana ku bwo kugerageza, kwihangana, na buri ntambwe ihamye ateye imbere.', supportsLabel: 'Ubufasha bwamufashije mu myitozo: ', workedExampleNote: 'Yakoresheje ingero zisobanuye intambwe ku yindi mu gihe cy\'imyitozo (mu myitozo gusa, si mu igenzura).' },
     rn: { dir: 'ltr', heading: 'Family Summary / Incamake yagenewe umuryango', aboutLabel: 'Ico iyi ncamake yerekana: ', aboutText: 'Yerekana imyimenyerezo iheruka gukorerwa mw\'ishure n\'amasuzuma matoyi. Ni ifoto y\'ingene ibintu vyifashe ubu, igamije kuyobora imfashanyo; si amanota kandi si ikiranga c\'umwana.', celebrateText: 'Shimira umwana kubera kugerageza, ukwihangana, n\'intambwe yose ihamye atera imbere.', supportsLabel: 'Imfashanyo zamufashije mu myimenyerezo: ', workedExampleNote: 'Yakoresheje uturorero dusobanuye intambwe ku yindi mu gihe c\'imyimenyerezo (mu myimenyerezo gusa, si mu masuzuma).' },
     ps: { dir: 'rtl', heading: '\u062f \u06a9\u0648\u0631\u0646\u06cd \u0644\u067e\u0627\u0631\u0647 \u0644\u0646\u0689\u06cc\u0632', aboutLabel: '\u062f\u0627 \u0644\u0646\u0689\u06cc\u0632 \u0685\u0647 \u069a\u064a\u064a: ', aboutText: '\u062f\u0627 \u067e\u0647 \u067c\u0648\u0644\u06ab\u064a \u06a9\u06d0 \u0648\u0631\u0648\u0633\u062a\u064a \u062a\u0645\u0631\u06cc\u0646\u0648\u0646\u0647 \u0627\u0648 \u0644\u0646\u0689\u06d0 \u06a9\u062a\u0646\u06d0 \u069a\u064a\u064a. \u062f\u0627 \u062f \u0647\u0645\u062f\u06d0 \u0634\u06d0\u0628\u06d0 \u06cc\u0648 \u0627\u0646\u0681\u0648\u0631 \u062f\u06cc \u0686\u06d0 \u062f \u0645\u0631\u0633\u062a\u06d0 \u0644\u067e\u0627\u0631\u0647 \u0644\u0627\u0631 \u0648\u069a\u064a\u064a\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u062f\u0647 \u0627\u0648 \u0646\u0647 \u067c\u0627\u067e\u0647.', celebrateText: '\u0647\u0685\u0647\u060c \u0635\u0628\u0631 \u0627\u0648 \u0645\u062e \u062a\u0647 \u0647\u0631 \u0645\u0646\u0638\u0645 \u06ab\u0627\u0645 \u0648\u0633\u062a\u0627\u06cc\u0626.', supportsLabel: '\u062f \u0632\u062f\u0647 \u06a9\u0693\u06d0 \u0645\u0631\u0633\u062a\u0646\u062f\u0648\u06cc\u0647 \u0648\u0633\u0627\u06cc\u0644 \u0686\u06d0 \u067e\u0647 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u06d0 \u06cc\u06d0 \u0645\u0631\u0633\u062a\u0647 \u0648\u06a9\u0693\u0647: ', workedExampleNote: '\u062f \u062a\u0645\u0631\u06cc\u0646 \u067e\u0631 \u0645\u0647\u0627\u0644 \u06cc\u06d0 \u06ab\u0627\u0645 \u067e\u0647 \u06ab\u0627\u0645 \u062d\u0644 \u0634\u0648\u064a \u0645\u062b\u0627\u0644\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0644 (\u06cc\u0648\u0627\u0632\u06d0 \u067e\u0647 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u06d0\u060c \u0646\u0647 \u067e\u0647 \u06a9\u062a\u0646\u0648 \u06a9\u06d0).' },
+    uk: { dir: 'ltr', heading: "Family Summary / Підсумок для родини", aboutLabel: "Що показує цей підсумок: ", aboutText: "Показує нещодавню практику в класі та короткі перевірки. Це орієнтир для підтримки навчання, а не оцінка чи ярлик.", celebrateText: "Хваліть за старання, терпіння і кожен упевнений крок уперед.", supportsLabel: "Навчальні опори, які допомогли під час практики: ", workedExampleNote: "Використовував(ла) покрокові приклади під час практики (лише в практиці, не на перевірках)." },
+    ru: { dir: 'ltr', heading: "Family Summary / Сводка для семьи", aboutLabel: "Что показывает эта сводка: ", aboutText: "Показывает недавнюю практику в классе и короткие проверки. Это ориентир для поддержки обучения, а не оценка и не ярлык.", celebrateText: "Хвалите за попытки, терпение и каждый уверенный шаг вперёд.", supportsLabel: "Учебные опоры, которые помогли во время практики: ", workedExampleNote: "Использовал(а) пошаговые примеры во время практики (только в практике, не на проверках)." },
+    hi: { dir: 'ltr', heading: "Family Summary / परिवार के लिए सारांश", aboutLabel: "यह सारांश क्या दिखाता है: ", aboutText: "यह कक्षा के हालिया अभ्यास और छोटी जाँच को दिखाता है। यह सहायता तय करने की झलक है, कोई अंक या लेबल नहीं।", celebrateText: "कोशिश, धैर्य और आगे बढ़ने के हर छोटे कदम की सराहना करें।", supportsLabel: "अभ्यास में मदद करने वाले अध्ययन साधन: ", workedExampleNote: "अभ्यास के दौरान चरण-दर-चरण हल किए गए उदाहरण देखे (केवल अभ्यास में, जाँच में नहीं)।" },
+    bn: { dir: 'ltr', heading: "Family Summary / পরিবারের জন্য সারসংক্ষেপ", aboutLabel: "এই সারসংক্ষেপে কী দেখানো হয়েছে: ", aboutText: "এতে শ্রেণিকক্ষের সাম্প্রতিক অনুশীলন ও সংক্ষিপ্ত যাচাই দেখানো হয়েছে। এটি শেখার সহায়তার দিকনির্দেশনা, কোনো নম্বর বা তকমা নয়।", celebrateText: "চেষ্টা, ধৈর্য এবং সামনে এগিয়ে যাওয়ার প্রতিটি ছোট পদক্ষেপের প্রশংসা করুন।", supportsLabel: "অনুশীলনে সহায়ক শেখার উপকরণ: ", workedExampleNote: "অনুশীলনের সময় ধাপে ধাপে সমাধান করা উদাহরণ দেখেছে (শুধু অনুশীলনে, যাচাইয়ে নয়)।" },
+    ur: { dir: 'rtl', heading: "خاندان کے لیے خلاصہ", aboutLabel: "یہ خلاصہ کیا دکھاتا ہے: ", aboutText: "یہ کلاس کی حالیہ مشق اور مختصر جانچ کو دکھاتا ہے۔ یہ سیکھنے میں مدد کے لیے ایک جھلک ہے، کوئی نمبر یا لیبل نہیں۔", celebrateText: "کوشش، صبر اور آگے بڑھنے کے ہر مستقل قدم کی تعریف کریں۔", supportsLabel: "مشق کے دوران مدد دینے والے تعلیمی ذرائع: ", workedExampleNote: "مشق کے دوران مرحلہ وار حل شدہ مثالیں دیکھیں (صرف مشق میں، جانچ میں نہیں)۔" },
+    ne: { dir: 'ltr', heading: "Family Summary / परिवारका लागि सारांश", aboutLabel: "यो सारांशले के देखाउँछ: ", aboutText: "यसमा कक्षाको हालैको अभ्यास र छोटो जाँच देखाइएको छ। यो सहयोगको मार्गदर्शनका लागि झलक हो, अंक वा चिनारी होइन।", celebrateText: "प्रयास, धैर्य र अगाडि बढ्ने हरेक सानो कदमको प्रशंसा गर्नुहोस्।", supportsLabel: "अभ्यासमा मद्दत गर्ने अध्ययन साधनहरू: ", workedExampleNote: "अभ्यासका बेला चरणबद्ध उदाहरणहरू प्रयोग गरियो (अभ्यासमा मात्र, जाँचमा होइन)।" },
+    ko: { dir: 'ltr', heading: "Family Summary / 가족 요약", aboutLabel: "이 요약이 보여 주는 내용: ", aboutText: "최근 수업 연습과 짧은 확인 활동을 보여 줍니다. 학습 지원을 돕기 위한 참고 자료이며 성적이나 평가 등급이 아닙니다.", celebrateText: "시도하는 마음, 끈기, 그리고 꾸준히 나아가는 한 걸음 한 걸음을 칭찬해 주세요.", supportsLabel: "연습에 도움이 된 학습 지원 도구: ", workedExampleNote: "연습 중 단계별 풀이 예시를 활용했습니다(연습 전용이며 확인 평가에서는 제공되지 않습니다)." },
+    tl: { dir: 'ltr', heading: "Family Summary / Buod para sa pamilya", aboutLabel: "Ano ang ipinapakita ng buod na ito: ", aboutText: "Ipinapakita nito ang kamakailang pagsasanay sa klase at maiikling pagsusuri. Gabay ito sa pagsuporta sa pagkatuto, hindi marka o tatak.", celebrateText: "Purihin ang pagsubok, pagtitiyaga, at bawat matatag na hakbang pasulong.", supportsLabel: "Mga tulong sa pag-aaral na ginamit sa pagsasanay: ", workedExampleNote: "Gumamit ng sunod-sunod na halimbawa sa pagsasanay (para sa pagsasanay lang, hindi sa pagsusuri)." },
   };
   function collectPreviewStudySupports() {
     var empty = { labels: [], hasWorkedExample: false };
@@ -6684,6 +8231,8 @@
         vi: 'Vietnamese (vi)', pt: 'Portuguese (pt)', so: 'Somali (so)',
         ht: 'Haitian Creole (ht)', sw: 'Swahili (sw)', fa: 'Farsi / Dari (fa)',
         ln: 'Lingala (ln)', rw: 'Kinyarwanda (rw)', rn: 'Kirundi (rn)', ps: 'Pashto (ps)',
+        uk: 'Ukrainian (uk)', ru: 'Russian (ru)', hi: 'Hindi (hi)', bn: 'Bengali (bn)',
+        ur: 'Urdu (ur)', ne: 'Nepali (ne)', ko: 'Korean (ko)', tl: 'Tagalog (tl)',
       };
       var familyLangLabel = eo.familyLang ? (FAMILY_LANG_NAMES[eo.familyLang] || eo.familyLang) : 'English only';
       var prod = productName();
@@ -7220,6 +8769,58 @@
     $('choose').addEventListener('click', pickFiles);
     $('add-more').addEventListener('click', pickFiles);
     $('check-more').addEventListener('click', pickFiles);
+    if (typeof window.showDirectoryPicker === 'function') {
+      var pickFolder = async function () {
+        var dir;
+        try {
+          dir = await window.showDirectoryPicker({ mode: 'read' });
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          say('Could not open that folder. Use Choose files instead.');
+          return;
+        }
+        var found = [];
+        var maxFiles = (reader && reader.MAX_FILES) || 500;
+        var walk = async function (handle, depth) {
+          if (!handle || depth > 4 || found.length >= maxFiles) return;
+          var iter = typeof handle.values === 'function' ? handle.values() : (typeof handle.entries === 'function' ? handle.entries() : null);
+          if (!iter) return;
+          for await (var entry of iter) {
+            if (found.length >= maxFiles) break;
+            var item = Array.isArray(entry) ? entry[1] : entry;
+            if (!item || !item.name || item.name.charAt(0) === '.') continue;
+            if (item.kind === 'file' && /\.(?:csv|json|zip|txt)$/i.test(item.name)) {
+              try { found.push(await item.getFile()); } catch (_) {}
+            } else if (item.kind === 'directory' && depth < 4) {
+              try { await walk(item, depth + 1); } catch (_) {}
+            }
+          }
+        };
+        await walk(dir, 0);
+        if (!found.length) {
+          say('No CSV, JSON, ZIP, or class list files were found in that folder.');
+          return;
+        }
+        takeFiles(found);
+      };
+      var dropGo = $('choose') && $('choose').parentElement;
+      if (dropGo && !$('choose-folder')) {
+        var folderBtn = el('button', 'btn', 'Open results folder');
+        folderBtn.type = 'button';
+        folderBtn.id = 'choose-folder';
+        folderBtn.addEventListener('click', pickFolder);
+        dropGo.appendChild(doc.createTextNode(' '));
+        dropGo.appendChild(folderBtn);
+      }
+      var addMore = $('add-more');
+      if (addMore && addMore.parentElement && !$('add-more-folder')) {
+        var addFolderBtn = el('button', 'btn btn-small', 'Add folder');
+        addFolderBtn.type = 'button';
+        addFolderBtn.id = 'add-more-folder';
+        addFolderBtn.addEventListener('click', pickFolder);
+        addMore.parentElement.insertBefore(addFolderBtn, addMore.nextSibling);
+      }
+    }
     $('files').addEventListener('change', function () {
       var chosen = Array.prototype.slice.call($('files').files || []);
       $('files').value = '';
@@ -7282,11 +8883,22 @@
     if ($('copy-summary')) $('copy-summary').addEventListener('click', copyStudentSummary);
     $('save-csv').addEventListener('click', saveSummary);
     if ($('save-udl-csv')) $('save-udl-csv').addEventListener('click', saveUdlCsv);
-    $('save-bundle').addEventListener('click', function () { if (saveBundle()) endNudge(); });
+    $('save-bundle').addEventListener('click', function () {
+      if ($('lock-bundle') && $('lock-bundle').checked) {
+        saveLockedBundle().then(function (name) { if (name) endNudge(); });
+        return;
+      }
+      if (saveBundle()) endNudge();
+    });
     if ($('export-mtss')) $('export-mtss').addEventListener('click', exportMtssTriage);
     if ($('export-docx')) $('export-docx').addEventListener('click', function () { exportProgressDocx(); });
     if ($('export-student-docx')) $('export-student-docx').addEventListener('click', function () { exportStudentConferenceDocx(); });
     if ($('export-all-student-docx')) $('export-all-student-docx').addEventListener('click', function () { exportAllStudentConferenceZip(); });
+    if ($('send-csv-drive')) $('send-csv-drive').addEventListener('click', handoffSummaryCsvToDrive);
+    if ($('send-docx-drive')) $('send-docx-drive').addEventListener('click', handoffDocxToDrive);
+    if ($('language-goals-fold')) $('language-goals-fold').addEventListener('toggle', function () {
+      if ($('language-goals-fold').open) drawLanguageGoals();
+    });
     seedReportExportDefaultsFromUdl();
     if ($('f-report-lang')) $('f-report-lang').addEventListener('change', function () {
       syncReportLangPreview();

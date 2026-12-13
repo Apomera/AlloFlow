@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   if (!$('import-status') || !$('connect-classroom') || !$('confirm-text')) return;
   const service = window.AlloModules && window.AlloModules.GoogleClassroomImport;
-  const config = window.ALLOFLOW_CLASSROOM_IMPORT_CONFIG || {};
+  let config = window.ALLOFLOW_CLASSROOM_IMPORT_CONFIG || {};
   const scopes = service && service.READONLY_SCOPES;
   let connector = null, token = '', tokenExpires = 0, timer = null;
   let generation = 0, busy = false, reading = false, authReady = false, courses = [], result = null;
@@ -47,20 +47,46 @@
     }
   }
   const say = message => { $('import-status').textContent = message; };
-  function configured() {
+  function configured(cfg) {
+    const target = cfg === undefined ? config : cfg;
     let isTop = false;
     try { isTop = window.self === window.top; } catch (_) { isTop = false; }
     const safeOrigin = loc.protocol === 'https:' ||
       (loc.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(loc.hostname));
-    const cfgProto = config && typeof config === 'object' ? Object.getPrototypeOf(config) : undefined;
-    const isPlainCfg = !!config && typeof config === 'object' && !Array.isArray(config) && (cfgProto === null || Object.getPrototypeOf(cfgProto) === null);
+    const cfgProto = target && typeof target === 'object' ? Object.getPrototypeOf(target) : undefined;
+    const isPlainCfg = !!target && typeof target === 'object' && !Array.isArray(target) && (cfgProto === null || Object.getPrototypeOf(cfgProto) === null);
     return isTop && safeOrigin && service && Array.isArray(scopes) && isPlainCfg &&
-      Object.keys(config).every(key => ['enabled', 'reviewedDeployment', 'clientId', 'allowedOrigins', 'allowedAccountIds'].includes(key)) &&
-      config.enabled === true && config.reviewedDeployment === true &&
-      typeof config.clientId === 'string' && /^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(config.clientId) &&
-      (config.allowedAccountIds === undefined || (Array.isArray(config.allowedAccountIds) && config.allowedAccountIds.length <= 250 &&
-        config.allowedAccountIds.every(id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,160}$/.test(id)))) &&
-      Array.isArray(config.allowedOrigins) && config.allowedOrigins.includes(loc.origin);
+      Object.keys(target).every(key => ['enabled', 'reviewedDeployment', 'clientId', 'allowedOrigins', 'allowedAccountIds'].includes(key)) &&
+      target.enabled === true && target.reviewedDeployment === true &&
+      typeof target.clientId === 'string' && /^[A-Za-z0-9._-]+\.apps\.googleusercontent\.com$/.test(target.clientId) &&
+      (target.allowedAccountIds === undefined || (Array.isArray(target.allowedAccountIds) && target.allowedAccountIds.length <= 250 &&
+        target.allowedAccountIds.every(id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,160}$/.test(id)))) &&
+      Array.isArray(target.allowedOrigins) && target.allowedOrigins.includes(loc.origin);
+  }
+  function extractDistrictConfig(rawText) {
+    let parsed = null;
+    try {
+      parsed = JSON.parse(String(rawText || ''), (k, v) =>
+        (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v
+      );
+    } catch (_) { return null; }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    if (parsed.classroomOAuth && typeof parsed.classroomOAuth === 'object' && !Array.isArray(parsed.classroomOAuth)) {
+      const topOk = Object.keys(parsed).every(k =>
+        ['kind', 'version', 'districtName', 'rtiDistrictPublicKey', 'allowedMailboxDomain', 'classroomOAuth'].includes(k)
+      );
+      if (!topOk) return null;
+      return parsed.classroomOAuth;
+    }
+    if (parsed.kind === 'alloflow-classroom-oauth-config/1') {
+      const clean = {};
+      for (const k of Object.keys(parsed)) {
+        if (k === 'kind' || k === 'version' || k === 'districtName') continue;
+        clean[k] = parsed[k];
+      }
+      return clean;
+    }
+    return parsed;
   }
   function controls() {
     $('connect-classroom').disabled = !authReady || busy;
@@ -329,21 +355,69 @@
     linkContext = null;
     clearSession();
   });
+  let gsiScriptLoaded = false;
+  function loadGoogleGsi() {
+    $('setup-note').textContent = 'This deployment is configured. Continue only with school approval, using your teacher account and a private screen.';
+    if (gsiScriptLoaded && window.google && window.google.accounts && window.google.accounts.oauth2) {
+      authReady = true;
+      say('Ready to connect. No Classroom data has been requested.');
+      controls();
+      return;
+    }
+    if (document.querySelector('script[src="https://accounts.google.com/gsi/client"]')) {
+      say('Loading Google’s authorization library…');
+      controls();
+      return;
+    }
+    say('Loading Google’s authorization library…');
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client'; script.async = true; script.referrerPolicy = 'no-referrer';
+    script.onload = () => {
+      gsiScriptLoaded = true;
+      authReady = !!(window.google && window.google.accounts && window.google.accounts.oauth2);
+      say(authReady ? 'Ready to connect. No Classroom data has been requested.' : 'Google authorization did not load. No Classroom data was requested.');
+      controls();
+    };
+    script.onerror = () => say('Google authorization could not load. Check the connection and school deployment settings.');
+    document.head.appendChild(script);
+  }
+  const loadCfgBtn = $('load-district-config');
+  const loadCfgInput = $('district-config-file');
+  if (loadCfgBtn && loadCfgInput) {
+    loadCfgBtn.onclick = () => { loadCfgInput.value = ''; loadCfgInput.click(); };
+    loadCfgInput.onchange = async () => {
+      const file = loadCfgInput.files && loadCfgInput.files[0];
+      loadCfgInput.value = '';
+      if (!file) return;
+      if (file.size > 64 * 1024) {
+        say('That config file is too large. Choose the small district OAuth JSON file from your school IT team.');
+        return;
+      }
+      let text = '';
+      try { text = await file.text(); } catch (_) { say('Could not read that config file.'); return; }
+      const candidate = extractDistrictConfig(text);
+      if (!candidate || !configured(candidate)) {
+        say('That config file is not enabled or reviewed for this site address. Google access stays disabled.');
+        return;
+      }
+      const frozen = Object.freeze({
+        enabled: true,
+        reviewedDeployment: true,
+        clientId: candidate.clientId,
+        allowedOrigins: Object.freeze(candidate.allowedOrigins.slice()),
+        ...(Array.isArray(candidate.allowedAccountIds) ? { allowedAccountIds: Object.freeze(candidate.allowedAccountIds.slice()) } : {})
+      });
+      config = frozen;
+      clearSession();
+      if ($('district-config-loader')) $('district-config-loader').open = false;
+      loadGoogleGsi();
+    };
+  }
   describeMode();
   if (handoff) { try { handoff.postMessage({ type: 'alloflow-classroom-hello', protocol: 1 }, loc.origin); } catch (_) { /* Download remains available. */ } }
   if (!configured()) {
     say('Not configured for Google access. The AlloFlow helper is installed; school deployment review and an approved OAuth client are still required.');
     controls(); return;
   }
-  $('setup-note').textContent = 'This deployment is configured. Continue only with school approval, using your teacher account and a private screen.';
-  say('Loading Google’s authorization library…');
-  const script = document.createElement('script');
-  script.src = 'https://accounts.google.com/gsi/client'; script.async = true; script.referrerPolicy = 'no-referrer';
-  script.onload = () => {
-    authReady = !!(window.google && window.google.accounts && window.google.accounts.oauth2);
-    say(authReady ? 'Ready to connect. No Classroom data has been requested.' : 'Google authorization did not load. No Classroom data was requested.');
-    controls();
-  };
-  script.onerror = () => say('Google authorization could not load. Check the connection and school deployment settings.');
-  document.head.appendChild(script);
+  loadGoogleGsi();
 }());

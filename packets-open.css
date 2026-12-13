@@ -106,6 +106,18 @@ body.is-running { overflow: hidden; }
   border: 2px solid var(--accent);
 }
 
+.open-offline-banner {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.95rem;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.open-offline-banner[hidden] { display: none; }
+
 @media (prefers-contrast: more) {
   html:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is(.drop, .found, .open-shelf, .open-progress, .shelf-row, .progress-row) {
     border-width: 2px;
@@ -118,7 +130,7 @@ body.is-running { overflow: hidden; }
 }
 
 @media (forced-colors: active) {
-  .drop, .found, .open-shelf, .open-progress, .shelf-row, .progress-row, .run-bar {
+  .drop, .found, .open-shelf, .open-progress, .shelf-row, .progress-row, .run-bar, .open-offline-banner {
     border-color: CanvasText;
   }
   .drop-over {

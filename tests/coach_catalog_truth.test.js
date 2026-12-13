@@ -3,6 +3,7 @@
 // prompts come from the real onboarding_helpers_module.js with callGemini stubbed.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd().replace(/\\/g, '/');
 const read = (rel) => readFileSync(`${ROOT}/${rel}`, 'utf8').replace(/\r\n/g, '\n');
@@ -22,11 +23,8 @@ async function ask(layout) {
   return { prompt, res };
 }
 const section = (prompt, heading) => {
-  const at = prompt.indexOf(heading);
-  if (at < 0) return '';
-  const next = prompt.indexOf('\n## ', at + heading.length);
-  const end = prompt.indexOf('=== END CATALOG', at);
-  return prompt.slice(at, Math.min(next < 0 ? Infinity : next, end < 0 ? Infinity : end));
+  const untilEnd = sliceBetween(prompt, heading, '=== END CATALOG', { file: 'onboarding_helpers_module.js', label: heading });
+  return heading + untilEnd.slice(heading.length).split('\n## ')[0];
 };
 
 let facts;
@@ -34,14 +32,14 @@ beforeAll(() => {
   // 1. Command palette shortcut: evaluate the real key test from allo_commands_source.jsx.
   const cmd = read('allo_commands_source.jsx');
   const keyLine = cmd.split('\n').find((l) => l.includes("k === 'k'") && l.includes('ctrlKey'));
-  const cond = keyLine.slice(keyLine.indexOf('if (') + 4, keyLine.lastIndexOf(') {'));
+  const cond = keyLine.slice(indexOfOrThrow(keyLine, 'if (', { file: 'allo_commands_source.jsx', label: 'cmd palette key test' }) + 4, keyLine.lastIndexOf(') {'));
   const opens = (e) => new Function('e', 'k', 'return (' + cond + ');')({ ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...e }, e.key);
   const paletteZ = Number(/AlloCommandPalette[\s\S]*?className="fixed inset-0 z-\[(\d+)\]/.exec(cmd)[1]);
   const lp = read('view_launch_pad_source.jsx');
   const launchPadZ = Number(/position: 'fixed', inset: 0, zIndex: (\d+)/.exec(lp)[1]);
   // 2. Help menu: the real labels and audience from view_header_source.jsx.
   const hdr = read('view_header_source.jsx');
-  const menu = hdr.slice(hdr.indexOf('const helpMenu = (showHelpMenu'), hdr.indexOf(') : null;', hdr.indexOf('const helpMenu = (showHelpMenu')));
+  const menu = sliceBetween(hdr, 'const helpMenu = (showHelpMenu', ') : null;', { file: 'view_header_source.jsx', label: 'helpMenu' });
   const label = (key) => new RegExp("homeToolsText\\('" + key.replace('.', '\\.') + "', '([^']+)'\\)").exec(menu)[1];
   const helpAudience = /const helpMenuAvailable = (.+);/.exec(hdr)[1].trim();
   // 3. Launch Pad extras.
@@ -51,8 +49,7 @@ beforeAll(() => {
   const aiGuide = /tx\('chat_guide\.header', '([^']+)'\)/.exec(misc)[1];
   // 5. The coach's open_link chip handler.
   const coach = read('onboarding_coach_source.jsx');
-  const linkAt = coach.indexOf("if (chip.kind === 'open_link') {");
-  const linkBody = coach.slice(linkAt + "if (chip.kind === 'open_link') {".length, coach.indexOf('return;', linkAt)).replace(/\/\/[^\n]*/g, '');
+  const linkBody = sliceBetween(coach, "if (chip.kind === 'open_link') {", 'return;', { file: 'onboarding_coach_source.jsx', label: 'open_link handler' }).slice("if (chip.kind === 'open_link') {".length).replace(/\/\/[^\n]*/g, '');
   facts = {
     shortcuts: { ctrlK: opens({ ctrlKey: true, key: 'k' }), cmdK: opens({ metaKey: true, key: 'k' }), ctrlShiftP: opens({ ctrlKey: true, shiftKey: true, key: 'p' }), plainK: opens({ key: 'k' }) },
     paletteHiddenOnLaunchPad: paletteZ < launchPadZ,
@@ -61,10 +58,7 @@ beforeAll(() => {
     extras: [lpCopy('launch_pad.voice_device_title'), lpCopy('launch_pad.report_problem'), 'AI Backend Settings'],
     aiGuide,
     openLinkCalls: linkBody.match(/\b[A-Za-z_]\w*\(/g),
-    closePanelCalls: (() => {
-      const at = coach.indexOf('var closePanel = function () {');
-      return at < 0 ? null : coach.slice(at + 'var closePanel = function () {'.length, coach.indexOf('};', at)).match(/\b[A-Za-z_]\w*\(/g);
-    })(),
+    closePanelCalls: sliceBetween(coach, 'var closePanel = function () {', '};', { file: 'onboarding_coach_source.jsx', label: 'closePanel' }).slice('var closePanel = function () {'.length).match(/\b[A-Za-z_]\w*\(/g),
   };
 });
 beforeEach(() => { localStorage.clear(); delete window.__alloAiUsable; answerText = 'ok'; });

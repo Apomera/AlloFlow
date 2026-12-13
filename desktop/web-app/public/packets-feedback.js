@@ -12,7 +12,8 @@
   var PAGES = ['packets', 'packets-make', 'packets-vocab', 'packets-math-practice', 'packets-check', 'packets-symbol-runner', 'packets-read-along', 'packets-voice',
     'packets-choice', 'packets-maze', 'packets-manipulatives', 'packets-stem-lab', 'packets-life-skills', 'packets-aac', 'packets-sel', 'packets-playlist', 'packets-packs', 'packets-compile',
     'packets-pictures', 'packets-present-export', 'packets-qr', 'packets-open', 'packets-try', 'packets-results', 'packets-verify', 'packets-vocab-lookup',
-    'packets-sound-check', 'packets-sound-skills-guide', 'packets-about', 'packets-it', 'packets-feedback', 'app', 'other'];
+    'packets-sound-check', 'packets-sound-skills-guide', 'packets-cat', 'packets-literacy-cbm', 'packets-rti', 'packets-class', 'packets-lesson',
+    'packets-about', 'packets-it', 'packets-feedback', 'app', 'other'];
   var KINDS = ['broken', 'confusing', 'idea', 'worked'];
 
   // Capitalized words that are never a person's name here: Packets' own words, devices, browsers, days, months, languages.
@@ -139,13 +140,7 @@
     var sending = false, current = { text: '', counts: {} };
     // Opened from a page's footer: that page is chosen (packets-feedback.html#from-packets-make).
     var from = /^#from-([a-z-]+)$/.exec(String(root.location && root.location.hash || ''));
-    if (from) {
-      if (PAGES.indexOf(from[1]) >= 0) pageSel.value = from[1];
-      // The inbox accepts a fixed list of page names. Use its existing fallback
-      // without passing any private lesson URL, code name or class information.
-      else if (['packets-cat', 'packets-literacy-cbm', 'packets-rti', 'packets-class', 'packets-lesson'].indexOf(from[1]) >= 0)
-        pageSel.value = 'other';
-    }
+    if (from && PAGES.indexOf(from[1]) >= 0) pageSel.value = from[1];
     var kind = function () { var on = doc.querySelector('input[name="fb-kind"]:checked'); return on ? on.value : ''; };
     var draw = function () {
       current = clean(msg.value);

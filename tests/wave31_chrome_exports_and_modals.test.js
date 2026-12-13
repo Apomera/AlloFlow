@@ -549,7 +549,9 @@ describe('Wave 31: Chrome, Launch Pad, Exporters & Fixed --allo-rt-ink Modals WC
     expect(cssBundle).toContain('[data-gemini-bridge="true"]');
 
     // Static print-hardening & HC contracts
-    expect(readFileSync('view_session_modal_source.jsx', 'utf8')).toContain('<main><h1>AlloFlow live session</h1>');
+    const sessionModalSrc = readFileSync('view_session_modal_source.jsx', 'utf8');
+    expect(sessionModalSrc).toContain("const heading = tr('mailbox.print_live', 'AlloFlow live session');");
+    expect(sessionModalSrc).toContain('<main><h1>${escapeHtml(heading)}</h1>');
     expect(readFileSync('view_lesson_teaching_script_source.jsx', 'utf8')).toContain('readingTheme: activeTheme');
 
     const b = await getBrowser();

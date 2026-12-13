@@ -40,7 +40,7 @@
       "timestamp": "2026-12-07T03:46:00.000Z",
       "meta": "Kindergarten • Science guide • 4 auto-checking goals",
       "data": {
-        "body": "**Goal:** Observe daily weather and seasonal patterns, discover how sunlight warms the ground while shade cools it down, and design a shady shelter for a sunny playground!\n\n1. Read or listen to **Watching the Sky: Weather, Seasons & How Sunlight Warms the Earth!**\n2. Study the **Weather & Sunlight Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore the **Lesson Diagrams** (*Daily Weather & Four Seasons* and *Sunlight vs. Shade & Dressing for Weather*).\n4. Keep the **Weather Watcher Reference Chart** handy by the classroom window.\n5. Play **Sort It: Sky Weather, Sunlight & Shade, or Seasons & Planning?**\n6. Try **Check Your Weather Scientist Skills!**\n7. Practice talking like a scientist with **Weather Observation Starters** and **Memory Aids**.\n8. Build a model canopy in **Design Challenge: Build a Cool Shade Shelter for Sunny Playtime!**\n\nYou may draw, build with paper and craft sticks, point to weather pictures, or record your voice.",
+        "body": "Goal: Observe daily weather and seasonal patterns, discover how sunlight warms the ground while shade cools it down, and design a shady shelter for a sunny playground!\n\n1. Read or listen to **Watching the Sky: Weather, Seasons & How Sunlight Warms the Earth!**\n2. Study **Weather & Sunlight Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore **Daily Weather Conditions & The Four Seasons Cycle** and **Sunlight Warmth vs. Cool Shade & Dressing for the Forecast**.\n4. Keep **Weather Watcher Reference Chart** handy by the classroom window.\n5. Play **Sort It: Daily Sky Weather, Sunlight & Shade, or Seasons & Planning?**\n6. Try **Check Your Weather Scientist Skills!**\n7. Practice talking like a scientist with **Weather Observation Sentence Starters**, **Remember Weather Types, Seasons & Sun vs. Shade!**, and **Curious Kindergarten Questions About Weather & Sunlight!**\n8. Build a model canopy in **Design Challenge: Build a Cool Shade Shelter for Sunny Playtime!**\n\nYou may draw, build with paper and craft sticks, point to weather pictures, or record your voice.",
         "objectives": [
           {
             "id": "wss-goal-crossword",
@@ -83,7 +83,7 @@
       "title": "Watching the Sky: Weather, Seasons & How Sunlight Warms the Earth!",
       "timestamp": "2026-12-07T03:46:01.000Z",
       "meta": "Kindergarten • Read-aloud friendly core science reading",
-      "data": "## Watching the Sky: Weather, Seasons & How Sunlight Warms the Earth!\n\nStep outside and look up! What is the sky doing today? Scientists call what the sky and air are doing outside right now **weather**.\n\n### 1. Four Everyday Kinds of Weather\n\nWeather can change from day to day:\n- **Sunny:** Bright golden light fills the sky and warms up the ground.\n- **Rainy:** Clouds drop cool water droplets that help plants grow and make puddles to splash in!\n- **Windy:** Moving air pushes clouds across the sky, bends tree branches, and flies kites!\n- **Snowy:** When the air is freezing cold, water falls from clouds as soft white snowflakes.\n\n### 2. Four Seasons in a Repeating Pattern\n\nOver a whole year, weather follows a big repeating cycle of **four seasons**:\n- **Spring:** Warmer days, gentle rain showers, and baby buds blooming!\n- **Summer:** Long, bright, hot days full of sunshine!\n- **Fall (Autumn):** Cooler breezes and colorful red, orange, and gold leaves drifting down!\n- **Winter:** Cold days, bare branches, and snow or frost in chilly places!\n\n### 3. Sunlight Warms the Earth—And Shade Keeps Us Cool!\n\nHave you ever touched a playground slide on a sunny summer afternoon? **Sunlight warms Earth’s surfaces**—sand, pavement, rocks, soil, and water all get warmer when bright sunbeams shine straight onto them!\n\nWhen a tree, roof, or umbrella **blocks sunlight**, it makes **shade**. Surfaces in the **shade** stay much cooler than surfaces sitting in direct sunlight! And checking a **weather forecast** helps families pick the right coat, boots, or sun hat—and stay safely indoors during big storms!"
+      "data": "## Watching the Sky: Weather, Seasons & How Sunlight Warms the Earth!\n\nStep outside and look up! What is the sky doing today? Scientists call what the sky and air are doing outside right now **weather**.\n\n### 1. Four Everyday Kinds of Weather\n\nWeather can change from day to day:\n- **Sunny:** Bright golden light fills the sky and warms up the ground.\n- **Rainy:** Clouds drop cool water droplets that help plants grow and make puddles to splash in!\n- **Windy:** Moving air pushes clouds across the sky, bends tree branches, and flies kites!\n- **Snowy:** When the air is freezing cold, water falls from clouds as soft white snowflakes.\n\n### 2. Four Seasons in a Repeating Pattern\n\nOver a whole year, weather follows a big repeating cycle of **four seasons**:\n- **Spring:** Warmer days, gentle rain showers, and baby buds blooming!\n- **Summer:** Long, bright, hot days full of sunshine!\n- **Fall (Autumn):** Cooler breezes and colorful red, orange, and gold leaves drifting down!\n- **Winter:** Cold days, bare branches, and snow or frost in chilly places!\n\n### 3. Sunlight Warms the Earth—And Shade Keeps Us Cool!\n\nHave you ever touched a playground slide on a sunny summer afternoon? **Sunlight** warms Earth’s surfaces—sand, pavement, rocks, soil, and water all get warmer when bright sunbeams shine straight onto them!\n\nWhen a tree, roof, or umbrella **blocks sunlight**, it makes **shade**. Surfaces in the **shade** stay much cooler than surfaces sitting in direct sunlight!\n\n### 4. Spotting Patterns and Staying Ready\n\nWhen Kindergarteners draw a sun, cloud, or raindrop on a class calendar each day, they can spot weekly weather patterns—like four sunny days in a row! Checking a **weather forecast** helps families pick the right coat, boots, or sun hat before leaving home. And if a forecast warns of thunder and lightning, everyone knows the safety rule: head safely indoors right away!\n\n*(Read Aloud Pause: Look out your classroom or home window right now! Is the sky **sunny**, **rainy**, **windy**, or **snowy**? Name one thing you would wear or pack to stay cozy and safe outside today!)*"
     },
     {
       "id": "wss-glossary",
@@ -642,41 +642,41 @@
       "type": "quiz",
       "title": "Check Your Weather Scientist Skills!",
       "timestamp": "2026-12-07T03:46:07.000Z",
-      "meta": "6 MCQ + 2 science talk prompts • NGSS K-ESS2 & K-PS3",
+      "meta": "6 MCQ + 2 oral/short answer • NGSS K-ESS2 & K-PS3",
       "data": {
         "questions": [
           {
             "type": "mcq",
             "question": "On a bright summer afternoon, two cups of sand sit outside—Cup A sits in direct sunlight and Cup B sits under a shady tree. Which cup of sand feels WARMER?",
             "options": [
-              "Cup A in direct sunlight feels warmer because sunlight warms Earth’s surfaces",
-              "Cup B under the shady tree feels much hotter",
-              "Both cups freeze solid into ice",
-              "Sunlight only warms clouds and never warms sand"
+              "Cup B under the shady tree feels much hotter in the sun",
+              "Both cups of sand freeze into solid ice on sunny days",
+              "Sunlight only warms high clouds and never warms sand",
+              "Cup A in direct sun feels warmer because sun warms sand"
             ],
-            "correctAnswer": "Cup A in direct sunlight feels warmer because sunlight warms Earth’s surfaces",
+            "correctAnswer": "Cup A in direct sun feels warmer because sun warms sand",
             "conceptLabel": "sunlight warms earth surfaces vs shade"
           },
           {
             "type": "mcq",
             "question": "Why does a playground canopy or big umbrella help keep kids cool on a sunny day?",
             "options": [
-              "It blocks direct sunlight from hitting the ground and creates cool shade",
-              "It turns bright sunshine into falling snow",
-              "It makes the sun shine twice as brightly underneath",
-              "It stops the Earth from having seasons"
+              "It turns bright afternoon sunshine into falling winter snow",
+              "It blocks direct sunlight and creates a cool shady spot",
+              "It makes the warm sun shine twice as brightly underneath",
+              "It stops the four yearly seasons from changing outside"
             ],
-            "correctAnswer": "It blocks direct sunlight from hitting the ground and creates cool shade",
+            "correctAnswer": "It blocks direct sunlight and creates a cool shady spot",
             "conceptLabel": "shade structures reduce sunlight warming"
           },
           {
             "type": "mcq",
             "question": "Which season comes right AFTER summer, bringing cooler breezes and colorful falling leaves?",
             "options": [
-              "Spring",
+              "Spring season",
+              "Winter season",
               "Fall (Autumn)",
-              "Winter",
-              "Rainy morning"
+              "Summer season"
             ],
             "correctAnswer": "Fall (Autumn)",
             "conceptLabel": "repeating pattern of the four seasons"
@@ -686,9 +686,9 @@
             "question": "You look outside and see tree branches bending sideways and colorful kites soaring high. What weather are you observing?",
             "options": [
               "Windy weather",
-              "Calm indoor weather",
-              "Midnight weather",
-              "Underground weather"
+              "Snowy weather",
+              "Calm sunshine",
+              "Indoor weather"
             ],
             "correctAnswer": "Windy weather",
             "conceptLabel": "observing windy weather clues"
@@ -697,25 +697,37 @@
             "type": "mcq",
             "question": "Why do families and schools check a WEATHER FORECAST before going outside?",
             "options": [
-              "So they know what clothes to wear and how to stay safe if a big storm is coming",
-              "So they can command the clouds to stop raining",
-              "Because forecasts tell us which toy is heaviest",
-              "Because weather never changes all year long"
+              "So families can tell gray storm clouds to stop raining",
+              "Because forecasts show which classroom toy is heaviest",
+              "Because outdoor weather never changes all year around",
+              "So families dress right and stay safe if storms come"
             ],
-            "correctAnswer": "So they know what clothes to wear and how to stay safe if a big storm is coming",
+            "correctAnswer": "So families dress right and stay safe if storms come",
             "conceptLabel": "purpose of weather forecasting and safety"
           },
           {
             "type": "mcq",
             "question": "If your class marks a sunny sticker on Monday, Tuesday, Wednesday, and Thursday, what did you discover by recording weather over time?",
             "options": [
-              "A pattern of mostly sunny days this week",
-              "That it will never rain again forever",
-              "That snow only falls on Fridays",
-              "That sunlight makes rocks freeze cold"
+              "That cold snow only ever falls on Friday mornings",
+              "A clear pattern of mostly sunny days this week",
+              "That rain clouds will never return again forever",
+              "That bright sunlight makes playground rocks freeze"
             ],
-            "correctAnswer": "A pattern of mostly sunny days this week",
+            "correctAnswer": "A clear pattern of mostly sunny days this week",
             "conceptLabel": "noticing weather patterns over time"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Where should you put a puppy’s water bowl on a hot sunny day—on sunny concrete or under a shady tree? Tell why.",
+            "expectedAnswer": "Under a shady tree, because the tree blocks direct sunlight and keeps the water bowl much cooler than uncovered sunny concrete.",
+            "conceptLabel": "sunlight warms earth surfaces vs shade"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "If the weather forecast says rain and thunder are coming, what should you wear or do to stay safe?",
+            "expectedAnswer": "Wear rain gear like boots or a raincoat for rain, and go safely inside a sturdy building right away whenever thunder and lightning come.",
+            "conceptLabel": "purpose of weather forecasting and safety"
           }
         ],
         "reflections": [

@@ -2568,9 +2568,21 @@
       });
       updateContactShadows();
     }
+    function classifyBehaviorCode(text) {
+      var b = String(text || '');
+      if (/Freezing as the hawk/.test(b)) return 'freezing';
+      if (/Mobbing the perched hawk|mob the hawk/.test(b)) return 'mobbing';
+      if (/Sitting tight in the (rain|snow)/.test(b)) return 'sheltering';
+      if (/Preening|^Dust bathing|^Bathing|^Shaking off/.test(b)) return 'preening';
+      if (/^Calling|^Drumming/.test(b)) return 'calling';
+      if (/Foraging|Searching for food|searching|^Eating|^Pulling|^Scratching|^Taking acorns|^Hiding an acorn|^Tucking a seed|^Pouncing on|^Catching an insect/.test(b)) return 'foraging';
+      if (/flight|Flying|Hopping|Walking|Scurrying|^Running|Alighting|Moving|Turning to move|Settling wings|^Displaced/.test(b)) return 'moving';
+      if (/^Scanning|Watching the observer|Alert|^Settling after/.test(b)) return 'vigilance';
+      return '';
+    }
     function snapshot() {
       return birds.concat(sharedBirds).filter(function (bird) { return !absent(bird)&&!bird.visitor; }).map(function (bird) { return { id: bird.id, name: bird.name, scientificName: bird.scientificName,
-        behavior: bird.behavior, position: bird.root.position.toArray(), altitude: bird.altitude, heading:bird.root.rotation.y,
+        behavior: bird.behavior, behaviorCode: classifyBehaviorCode(bird.behavior), position: bird.root.position.toArray(), altitude: bird.altitude, heading:bird.root.rotation.y,
         alertness:mode==='free'?bird.free.alertness:0,recovering:mode==='free'&&bird.free.cooldown>0,perched:mode==='free'&&bird.perch?true:undefined,roosting:mode==='free'&&bird.free.roost&&bird.free.roost.phase==='under'?true:undefined,plumage:bird.puff?Math.round(bird.puff*100)/100:undefined,proclaiming:mode==='free'&&bird.free.guardUntil>freeTime?bird.free.guardStart:mode==='free'&&bird.free.drumStart>=0&&freeTime-bird.free.drumStart<2?bird.free.drumStart:undefined,
         food:mode==='free'&&feeding&&bird.free.food&&bird.free.kind==='forage'&&!bird.free.course.length?{kind:bird.free.food.kind,source:bird.free.food.id,label:bird.free.food.eat}:undefined,
         alarm:mode==='free'&&(bird.free.kind==='freeze'||bird.free.kind==='mob')&&bird.free.alarm?{at:bird.free.alarm.at,danger:bird.free.alarm.danger,mob:!!bird.free.alarm.mob}:undefined }; });

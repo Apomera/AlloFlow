@@ -85,7 +85,9 @@ describe('first-class image remediation core', () => {
     expect(persistence).toContain('fileSize: f.fileSize, mimeType: f.mimeType || null, base64: f.base64');
     expect(batchRun).toContain('runPdfAccessibilityAudit(item.base64, { skipUiUpdates: true, fileName: item.fileName, mimeType: item.mimeType || null');
     expect(batchRun).toMatch(/fixAndVerifyPdf\(\{[\s\S]*?mimeType: item\.mimeType \|\| null,[\s\S]*?auditResult:/);
-    expect(batchExport).toContain('const _isImageSource = /^image\\/(?:png|jpeg|webp)$/i.test');
+    expect(batchExport).toContain('const _isTypeset =');
+    expect(batchExport).toContain("|| /^image\\/(?:png|jpeg|webp)$/i.test(String(f.mimeType || f.result.sourceMimeType || ''))");
+    expect(batchExport).toContain('if (!_isPdf && !_isTypeset)');
     expect(batchExport).toContain(`f.result.sourceKind === 'image'`);
     expect(batchExport).toContain('const _ts = await createTypesetTaggedPdf(f.result');
     expect(batchExport).toContain('txt|png|jpe?g|webp');

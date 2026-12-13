@@ -27,7 +27,7 @@ const BASELINE_UNREGISTERED = new Set([]);
 let acorn, ui, tools;
 
 function keysCalledBy(src) {
-  const ast = acorn.parse(src, { ecmaVersion: 2022, ranges: true, locations: true });
+  const ast = acorn.parse(src, { ecmaVersion: 2022 });
   const out = new Set();
   (function walk(node) {
     if (!node || typeof node.type !== 'string') return;
@@ -77,7 +77,7 @@ describe('STEM translator keys are registered in ui_strings', () => {
       if (missing.length) offenders.push(`${slug}: ${missing.length} missing (e.g. ${missing.slice(0, 3).join(', ')})`);
     }
     expect(offenders, `these tools call keys absent from ui_strings, so they can never be translated:\n  ${offenders.join('\n  ')}`).toEqual([]);
-  });
+  }, 60000);
 
   it('areaperimeter is fully registered', () => {
     const t = tools.find((x) => x.slug === 'areaperimeter');

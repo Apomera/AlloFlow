@@ -7,7 +7,9 @@ const prior=l=>data.findIndex(x=>x.id===l.prior);
 const choices=(list,i)=>list.map((s,j)=>'<option value="'+j+'" '+(j===i?'selected':'')+'>'+s+'</option>').join('');
 function selectLesson(i,t=0){workspace=null;mixDraft=null;mixFinished=false;current=i;tab=t;step=0;promptIndex=0;repair=false;render();focusTitle()}
 function stage(i,k=0,r=false){if(i!==1||(!k&&!r))workspace=null;step=i;promptIndex=k;repair=r;render();focusTitle()}
-function recommend(l,p){return ev.plan(l,p,data).note}
+function recommend(l,p){return ev.plan(l,p,data,undefined,profile).note}
+function readyTarget(){return ev.cleanReadyTarget(profile.readyTarget)}
+function changeReadyTarget(v){profile.readyTarget=ev.cleanReadyTarget(Number(v));updateAdvice()}
 function toggleTools(elm){
  const open=elm.getAttribute('aria-expanded')!=='true';
  elm.setAttribute('aria-expanded',String(open));
@@ -35,7 +37,7 @@ function render(){
 function placement(l,p){
  return skillChecks(l,p)+'<section class="gap"><div class="tools"><h2 id="library" tabindex="-1">Lesson library</h2>'+worksheetLink(l)+'</div><div class="cards gap">'+
   data.map((x,i)=>'<button onclick="returnPath.length=0;selectLesson('+i+')"><small>'+x.strand+'</small>'+x.title+
-   (ev.started(progress[i])?'<span class="next-label">'+ev.plan(x,progress[i],data).title+'</span>':'')+'</button>').join('')+'</div></section>';
+   (ev.started(progress[i])?'<span class="next-label">'+ev.plan(x,progress[i],data,undefined,profile).title+'</span>':'')+'</button>').join('')+'</div></section>';
 }
 function observe(v){progress[current].demo=v;stage(3)}
 function teach(l,p){
@@ -84,7 +86,8 @@ function results(l,p){
  return '<h2 tabindex="-1">Review one learner</h2><p>Choose a Series '+p.formSet+' CSV or JSON from this lesson. Importing is local. You can also enter paper, spoken or AAC responses. The latest attempt for each form guides the plan.</p><div class="grid">'+['check','review'].map(k=>resultCard(l,p,k)).join('')+'</div><section class="gap"><label for="demo">Target strategy in a fresh example</label><select id="demo" onchange="recordDemo(this.value)">'+['unknown','alone','help'].map((a,i)=>'<option value="'+a+'" '+(p.demo===a?'selected':'')+'>'+['Not observed','Demonstrated independently','Needed teaching help'][i]+'</option>').join('')+'</select>'+
  '<label><input type="checkbox" '+(p.assisted?'checked':'')+' onchange="updateFlag(this,0)"> Teaching help was given during a check</label>'+
  '<label><input type="checkbox" '+(!ev.canConfirm(p)?'disabled ':'')+(p.confirmed?'checked':'')+' onchange="updateFlag(this,1)"> Same learner, both completed independently, review on a later day</label>'+
- '<div class="note" id="advice" role="status">'+recommend(l,p)+'</div><p class="muted">Pilot rule · Consider moving on after 4 of 5 on both forms plus an independent demonstration. Check the actual errors and decide. These short forms are not standardized.</p>'+row(button('Choose a step to reteach','selectLesson(current,6)',true),button('Plan small-group practice','selectLesson(current,4)'),button('Revisit lesson','selectLesson(current,1)'),button('Compare both series','selectLesson(current,7)'),children)+guideNote(l,p)+historyList(p)+'</section>';
+ '<label for="ready-target">Ready-to-move-on check threshold (you can change this)</label><select id="ready-target" onchange="changeReadyTarget(this.value)">'+[3,4,5].map(n=>'<option value="'+n+'" '+(readyTarget()===n?'selected':'')+'>'+n+' of 5'+(n===4?' (default)':'')+'</option>').join('')+'</select>'+
+ '<div class="note" id="advice" role="status">'+recommend(l,p)+'</div><p class="muted">Ready to move on · Default is '+readyTarget()+' of 5 on two independent checks on different days plus an independent strategy explanation (you can adjust this above). A number alone is not enough — inspect the actual errors and decide. These short forms are informal checks, not a standardized test.</p>'+row(button('Choose a step to reteach','selectLesson(current,6)',true),button('Plan small-group practice','selectLesson(current,4)'),button('Revisit lesson','selectLesson(current,1)'),button('Compare both series','selectLesson(current,7)'),children)+guideNote(l,p)+historyList(p)+'</section>';
 }
 function updateAdvice(){
  const l=activeLesson(),p=progress[current];

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 // Round 32, lane scene (tag sc32). Road Ready 3D:
 // - every drive has a sky rig: hemisphere light, a sun or a moon (by time of day), low clouds, light matched to
@@ -25,8 +26,8 @@ beforeAll(async () => {
   GFX = window.__RR_TEST_EXPORTS__.roadReadyGfx;
   LOOK = window.__RR_TEST_EXPORTS__.roadReadyLook;
   SOURCE = readFileSync(TOOL, 'utf8');
-  INIT = SOURCE.slice(SOURCE.indexOf('        function initThreeScene() {'), SOURCE.indexOf('        function updateThreeScene(s3) {'));
-  UPDATE = SOURCE.slice(SOURCE.indexOf('        function updateThreeScene(s3) {'));
+  INIT = sliceBetween(SOURCE, '        function initThreeScene() {', '        function updateThreeScene(s3) {', { file: TOOL, label: 'initThreeScene' });
+  UPDATE = sliceBetween(SOURCE, '        function updateThreeScene(s3) {', null, { file: TOOL, label: 'updateThreeScene' });
 }, 300000);
 
 const SCN = (id, time, weather) => ({ id, time, weather });
@@ -296,7 +297,7 @@ describe('sc32: the sun shadow box follows the car', () => {
     expect(GFX.RR_GFX_LEVELS.high.shadows).toBe('soft'); expect(GFX.RR_GFX_LEVELS.medium.shadows).toBe('basic'); expect(GFX.RR_GFX_LEVELS.low.shadows).toBe('off');
     expect(scene.children.filter((c) => c.isDirectionalLight).length).toBe(1); // no second sun
     expect(INIT).toContain('renderer.shadowMap.autoUpdate = false;');
-    const draw = UPDATE.slice(UPDATE.indexOf('          var rrDrawFrame = function() {'), UPDATE.indexOf('          rrDrawFrame();\n          s3._rrRedraw = rrDrawFrame;'));
+    const draw = sliceBetween(UPDATE, '          var rrDrawFrame = function() {', '          rrDrawFrame();\n          s3._rrRedraw = rrDrawFrame;', { file: TOOL, label: 'rrDrawFrame' });
     expect(draw.split('shadowMap.needsUpdate = true').length).toBe(2);
     expect(UPDATE.split('shadowMap.needsUpdate = true').length).toBe(2);
   });
@@ -304,19 +305,14 @@ describe('sc32: the sun shadow box follows the car', () => {
 
 // The tool's own traffic-car builder and lamp loop, cut out of updateThreeScene and run on real three.js.
 function carBuilder(merge) {
-  const from = SOURCE.indexOf('              // Build a proper low-poly vehicle group\n');
-  const to = SOURCE.indexOf('              tGroup.add(cg);\n', from);
-  expect(from).toBeGreaterThan(0); expect(to).toBeGreaterThan(from);
-  const body = SOURCE.slice(from, to) + '\n return cg;';
+  const from = indexOfOrThrow(SOURCE, '              // Build a proper low-poly vehicle group\n', { file: TOOL, label: 'car builder' });
+  const body = sliceBetween(SOURCE, '              // Build a proper low-poly vehicle group\n', '              tGroup.add(cg);\n', { file: TOOL, label: 'car builder' }) + '\n return cg;';
   // `_rrItem` is the traffic entity: the name the tool's own traffic loop gives it (`trafficRef.current.forEach(function(_rrItem, ti) {`).
   if (SOURCE.lastIndexOf('trafficRef.current.forEach(function(_rrItem, ti) {', from) < 0) throw new Error('the traffic loop no longer names its entity _rrItem');
   return (t, ti) => new Function('T', '_rrItem', 'ti', 'rrBeamConeGeometry', 'rrActorMergeCar', body)(THREE, t, ti || 0, LOOK.rrBeamConeGeometry, merge);
 }
 function lampLoop() {
-  const from = UPDATE.indexOf('              m.children.forEach(function(child) {\n                // Steering pivot Groups');
-  const to = UPDATE.indexOf('          // Update pedestrians', from);
-  expect(from).toBeGreaterThan(0);
-  let body = UPDATE.slice(from, to);
+  let body = sliceBetween(UPDATE, '              m.children.forEach(function(child) {\n                // Steering pivot Groups', '          // Update pedestrians', { file: TOOL, label: 'lampLoop' });
   body = body.slice(0, body.lastIndexOf('              });') + '              });'.length); // the forEach alone, without the builder's closing braces
   return new Function('m', '_rrItem', 'ti', 'scn', 'timeRef', 'aiSteerYaw', 'tWheelAngle', 'tBlinkOn', 'isBraking', 'aiBrakeFlick', 'nightLights', body); // _rrItem: the traffic entity, as the tool's loop names it
 }
@@ -404,8 +400,7 @@ describe('sc32: a traffic car is merged when it is built', () => {
     }
   });
   it('dropping a car frees the merged geometry and materials (the tool\'s own dispose helper)', () => {
-    const from = UPDATE.indexOf('          var _disposeNode = function(node) {'), to = UPDATE.indexOf('          // Update traffic vehicles', from);
-    const dispose = new Function(UPDATE.slice(from, to) + '\n return _disposeNode;')();
+    const dispose = new Function(sliceBetween(UPDATE, '          var _disposeNode = function(node) {', '          // Update traffic vehicles', { file: TOOL, label: '_disposeNode' }) + '\n return _disposeNode;')();
     const car = carBuilder((T, cg) => ACTOR.rrActorMergeCar(T, cg))(CARS[0]);
     const geometries = new Set(), materials = new Set(), freedG = new Set(), freedM = new Set();
     meshes(car).forEach((m) => { geometries.add(m.geometry); materials.add(m.material); });

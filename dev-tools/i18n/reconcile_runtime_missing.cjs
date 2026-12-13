@@ -205,7 +205,7 @@ const report = {
 
 for (const slug of slugs) {
   const item = packs[slug];
-  const flatPack = flatten(item.pack);
+  let flatPack = null;
   const changes = [];
   for (const key of targetKeys) {
     const current = getDeep(item.pack, key);
@@ -219,6 +219,7 @@ for (const slug of slugs) {
 
     report.missingBefore += 1;
     report.missingByKey[key] = (report.missingByKey[key] || 0) + 1;
+    if (!flatPack) flatPack = flatten(item.pack);
     const group = key.split('.')[0];
     const candidates = (duplicateIndex.get(`${group}\u0000${english[key]}`) || [])
       .filter((candidate) => candidate !== key)

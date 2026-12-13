@@ -15,6 +15,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -29,19 +30,13 @@ describe('Wave 20 — Phase 6 Tracks D, E & F (Office/ODT/PPTX Fidelity, Hub Bra
   beforeAll(() => {
     pdfAuditSrc = read('view_pdf_audit_source.jsx');
     // Extract pure Office/ODT helpers directly from the assembled source
-    const ommlStart = pdfAuditSrc.indexOf('function _ommlEsc(');
-    const ommlEnd = pdfAuditSrc.indexOf('// Inline SVG -> 2x HiDPI PNG', ommlStart);
-    const _mathmlToOmmlXml = new Function(pdfAuditSrc.slice(ommlStart, ommlEnd) + '\nreturn _mathmlToOmmlXml;')();
+    const _mathmlToOmmlXml = new Function(sliceBetween(pdfAuditSrc, 'function _ommlEsc(', '// Inline SVG -> 2x HiDPI PNG', { file: 'view_pdf_audit_source.jsx', label: '_mathmlToOmmlXml' }) + '\nreturn _mathmlToOmmlXml;')();
 
-    const specStart = pdfAuditSrc.indexOf('function _htmlToDocxSpec(');
-    const specEnd = pdfAuditSrc.indexOf('const _ODT_STYLES_XML =', specStart);
-    const odtHelpers = new Function(pdfAuditSrc.slice(specStart, specEnd) + '\nreturn { _htmlToDocxSpec, _htmlToOdtContentXml, _dataImageInfo, _imageDisplayPx };')();
+    const odtHelpers = new Function(sliceBetween(pdfAuditSrc, 'function _htmlToDocxSpec(', 'const _ODT_STYLES_XML =', { file: 'view_pdf_audit_source.jsx', label: 'odtHelpers' }) + '\nreturn { _htmlToDocxSpec, _htmlToOdtContentXml, _dataImageInfo, _imageDisplayPx };')();
 
-    const docxStart = pdfAuditSrc.indexOf('function _resolveActiveBrandForOffice(');
-    const docxEnd = pdfAuditSrc.indexOf('async function _buildPptxBlobFromSlides(', docxStart);
     const _buildDocxBlobFromSpec = new Function(
       '_dataImageInfo', '_imageDisplayPx', '_mathmlToOmmlXml', '_docxTableWidths',
-      pdfAuditSrc.slice(docxStart, docxEnd) + '\nreturn _buildDocxBlobFromSpec;'
+      sliceBetween(pdfAuditSrc, 'function _resolveActiveBrandForOffice(', 'async function _buildPptxBlobFromSlides(', { file: 'view_pdf_audit_source.jsx', label: '_buildDocxBlobFromSpec' }) + '\nreturn _buildDocxBlobFromSpec;'
     )(
       odtHelpers._dataImageInfo,
       odtHelpers._imageDisplayPx,

@@ -4229,9 +4229,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   window.StemLab.registerTool('firstResponse', { color: 'rose',
     name: 'First Response Lab',
+    label: 'First Response Lab',
     icon: '🚑',
+    color: 'rose',
     category: 'life-skills',
     description: 'Recognize and respond to medical emergencies. Hands-only CPR rhythm trainer, AED walkthrough, Stop the Bleed, choking, seizure, stroke, anaphylaxis. Disability-affirming peer response. Maine 911 + text-to-911. Educational only — get certified at redcross.org or heart.org.',
+    desc: 'Recognize and respond to medical emergencies. Hands-only CPR rhythm trainer, AED walkthrough, Stop the Bleed, choking, seizure, stroke, anaphylaxis. Disability-affirming peer response. Maine 911 + text-to-911. Educational only — get certified at redcross.org or heart.org.',
     tags: ['first-aid', 'cpr', 'aed', 'emergency', 'safety', 'life-skills', 'maine', 'disability-affirming'],
 
     render: function(ctx) {

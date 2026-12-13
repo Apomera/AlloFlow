@@ -1031,7 +1031,7 @@ function LessonPlanView(props) {
     }
   };
   return (
-                    <div data-lesson-plan="true" className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-0 sm:pr-2 pb-10">
+                    <div data-lesson-plan="true" data-help-key="lesson_plan_workspace" className="min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-0 sm:pr-2 pb-10">
                         {audienceView && !['study', 'family'].includes(generatedContent.config?.generationInputs?.mode) && <p role="status" className="rounded-lg border border-slate-300 p-3 text-sm">{tl('lesson_plan.learner_projection_notice', 'This learner view includes structured tasks and learning goals. Teacher narrative sections are omitted because this saved plan does not identify separate learner text.')}</p>}
                         {audienceView && lessonList(generatedContent.data.activities).length > 0 && <section className="rounded-lg border border-slate-300 p-3"><h3 className="font-bold">{tl('lesson_plan.activities_heading', 'Activities')}</h3><ul className="list-disc pl-5">{lessonList(generatedContent.data.activities).map((activity, index) => <li key={index}>{_lessonPlanText(activity)}</li>)}</ul></section>}
                         <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl border border-indigo-100 shadow-sm">
@@ -1054,6 +1054,7 @@ function LessonPlanView(props) {
                                     {!audienceView && (
                                         <button
                                             id="lp-edit-plan-btn"
+                                            data-help-key="lesson_plan_edit_toggle"
                                             type="button"
                                             aria-pressed={!!isEditingLessonPlan}
                                             onClick={toggleLessonPlanEditing}
@@ -1067,6 +1068,7 @@ function LessonPlanView(props) {
                                     <button
                                         type="button"
                                         data-lesson-plan-listen="true"
+                                        data-help-key="lesson_plan_listen"
                                         aria-pressed={lpListenActive}
                                         onClick={handleListenLessonPlan}
                                         className={`flex min-h-11 items-center gap-1 text-sm font-bold border px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${lpListenActive ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-700 hover:bg-indigo-100 border-indigo-200'}`}
@@ -1101,6 +1103,7 @@ function LessonPlanView(props) {
                                         type="button"
                                         onClick={printLessonSummary}
                                         data-lesson-plan-print-summary
+                                        data-help-key="lesson_plan_print_summary"
                                         className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm"
                                         title={t('lesson_plan.print_summary_tooltip') || 'Prints the objectives, success criteria, materials and timing on one page.'}
                                     >
@@ -1112,6 +1115,7 @@ function LessonPlanView(props) {
                                             onClick={downloadLessonSummaryHtml}
                                             disabled={!canDownloadLessonHtml}
                                             data-lesson-plan-download-summary="true"
+                                            data-help-key="lesson_plan_download_html"
                                             className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                                             title="Download the 1-page lesson summary as an offline-safe HTML file."
                                         >
@@ -1123,6 +1127,7 @@ function LessonPlanView(props) {
                                             onClick={downloadLessonSummaryHtml}
                                             disabled={!canDownloadLessonHtml}
                                             data-lesson-plan-download-study="true"
+                                            data-help-key="lesson_plan_download_html"
                                             className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                                             title="Download a clean offline-safe HTML study guide."
                                         >
@@ -1187,7 +1192,7 @@ function LessonPlanView(props) {
                              )}
                              <div className="space-y-6">
                                  {(materialsNeeded.length > 0 || isEditingLessonPlan) && (
-                                     <div id="lp-section-materials" className="bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4">
+                                     <div id="lp-section-materials" data-help-key="lesson_plan_materials_checklist" className="bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4">
                                          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                              <h3 className="text-xs font-black text-slate-600 uppercase tracking-widest flex items-center gap-2">
                                                  <Backpack size={14} /> {t('lesson_plan.materials_header')}
@@ -1288,7 +1293,7 @@ function LessonPlanView(props) {
                                          : rollup.status === 'pre-check' ? tl('lesson_plan.criteria_precheck_ignored', 'The latest live results come from a pre-check, which runs before teaching, so they are not shown as criteria met.')
                                          : rollup.status === 'other-quiz' ? tl('lesson_plan.criteria_other_quiz', 'The latest live results come from {quiz}, not the quiz these criteria were built from, so they are not shown here.').replace('{quiz}', sourceName)
                                          : tl('lesson_plan.criteria_hint', 'Run the exit ticket in a live session and the share of students meeting each criterion appears here.');
-                                     return <div className="bg-white p-4 rounded-lg border border-indigo-100" data-success-criteria="plan">
+                                     return <div className="bg-white p-4 rounded-lg border border-indigo-100" data-success-criteria="plan" data-help-key="lesson_plan_success_criteria">
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Flag size={14}/> {t('lesson_headers.success_criteria') || 'Success criteria'}</h3>
                                          <ul className="text-sm text-slate-700 space-y-2">
                                              {criteria.map((c, i) => {
@@ -1539,7 +1544,7 @@ function LessonPlanView(props) {
                         </div>
                         {/* ── STEM Station Recommendations ── */}
                         {recommendedStemTools.length > 0 && (
-                            <div className="mt-6 mb-4 border-2 border-emerald-200 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 p-5 animate-in motion-reduce:animate-none fade-in duration-300">
+                            <div data-help-key="lesson_plan_stem_stations" className="mt-6 mb-4 border-2 border-emerald-200 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 p-5 animate-in motion-reduce:animate-none fade-in duration-300">
                                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                                     <h3 className="text-base font-black text-emerald-900 flex items-center gap-2">
                                         <span aria-hidden="true">🔬</span> {tl('lesson_plan.stem_tools_header', 'Recommended STEAM Lab Tools')}
@@ -1619,7 +1624,7 @@ function LessonPlanView(props) {
                                 {t('progression.title')}
                             </h3>
                             {!progressionData ? (
-                                <button type="button" aria-busy={!!isGeneratingProgression}
+                                <button type="button" data-help-key="lesson_plan_progression" aria-busy={!!isGeneratingProgression}
                                     onClick={handleGenerateProgression}
                                     disabled={isGeneratingProgression || lessonPlanAiOff}
                                     title={lessonPlanAiTitle}

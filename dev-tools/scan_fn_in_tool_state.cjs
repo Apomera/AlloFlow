@@ -61,8 +61,8 @@ function isNode(v) { return v && typeof v === 'object' && typeof v.type === 'str
 function walk(node, visit, ancestors) {
   visit(node, ancestors);
   ancestors.push(node);
-  for (const key of Object.keys(node)) {
-    if (key === 'loc') continue;
+  for (const key in node) {
+    if (key === 'loc' || key === 'start' || key === 'end' || key === 'type') continue;
     const v = node[key];
     if (Array.isArray(v)) { for (const c of v) if (isNode(c)) walk(c, visit, ancestors); }
     else if (isNode(v)) walk(v, visit, ancestors);
@@ -93,15 +93,10 @@ function scanFile(file) {
   // Names bound to functions anywhere in the file. `{ labelOf: labelOf }` is
   // only a defect when labelOf IS a function; geologyexplorer's
   // `{ checks: checks }` names an array of plain records and must not flag.
-  const fnNames = new Set();
-  walk(ast, (n) => {
-    if (n.type === 'FunctionDeclaration' && n.id) fnNames.add(n.id.name);
-    if (n.type === 'VariableDeclarator' && n.id && n.id.name && n.init && FN_TYPES.has(n.init.type)) fnNames.add(n.id.name);
-  }, []);
-
   // Returned view descriptors are not state when every caller keeps the
   // record local and only reads its fields. Reject any record escape or a
   // function-valued field read that is not immediately called.
+  const fnNames = new Set();
   const parents = new Map(), functions = new Map(), duplicateNames = new Set();
   const functionTypes = new Set([...FN_TYPES, 'FunctionDeclaration']);
   function functionName(node, ancestors) {
@@ -109,9 +104,14 @@ function scanFile(file) {
     const parent = ancestors[ancestors.length - 1];
     return parent && parent.type === 'VariableDeclarator' && parent.id.type === 'Identifier' ? parent.id.name : null;
   }
+  // Single pass: collect fnNames, function nodes, and ancestor chains for
+  // function nodes only (parents.get is only ever queried on function nodes;
+  // snapshotting ancestors for every AST node across 152 tools added ~18 s).
   walk(ast, (node, ancestors) => {
-    parents.set(node, ancestors.slice());
+    if (node.type === 'FunctionDeclaration' && node.id) fnNames.add(node.id.name);
+    else if (node.type === 'VariableDeclarator' && node.id && node.id.name && node.init && FN_TYPES.has(node.init.type)) fnNames.add(node.id.name);
     if (!functionTypes.has(node.type)) return;
+    parents.set(node, ancestors.slice());
     const name = functionName(node, ancestors);
     if (!name) return;
     if (functions.has(name)) duplicateNames.add(name);

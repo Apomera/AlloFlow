@@ -5,13 +5,51 @@
   const focus = {
     isolation: 'Find individual sounds', blending: 'Blend sounds', segmentation: 'Break words into sounds',
     rhyming: 'Find rhymes', syllable_counting: 'Count syllables', missing_letter: 'Fill in missing letters',
-    vocab_meaning: 'Match words to meanings', read_along: 'Read a passage', math_ccc: 'Practice math facts'
+    mapping: 'Map sounds to letters', spelling_bee: 'Spell words',
+    vocab_meaning: 'Match words to meanings', read_along: 'Read a passage',
+    math_ccc: 'Practice math facts', math_rehearsal: 'Rehearse math facts (IR)'
   };
   const language = { en: 'English only', es: 'Spanish', fr: 'French', pt: 'Portuguese', zh: 'Chinese',
     ar: 'Arabic', vi: 'Vietnamese', so: 'Somali', ht: 'Haitian Creole', sw: 'Swahili', fa: 'Dari / Farsi',
-    ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto' };
+    ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto',
+    uk: 'Ukrainian', ru: 'Russian', hi: 'Hindi', bn: 'Bengali', ur: 'Urdu', ne: 'Nepali', ko: 'Korean', tl: 'Tagalog' };
   const difficulty = { guided: 'Guided', easy: 'More support', medium: 'Standard', stretch: 'Stretch', all: 'Full challenge' };
+  const wordStage = {
+    '': 'Any stage (teacher list)',
+    'K early': 'Level 1: Short vowels (cat, sun, hop)',
+    'K late': 'Level 2: Long vowel at the end (go, me, hi)',
+    'G1 early': 'Level 3: sh, ch, th and blends (ship, stop)',
+    'G1 late': 'Level 4: Final e, vowel teams & r-controlled (make, rain, car)',
+    'G2': 'Level 5: More vowel teams, diphthongs & soft c/g (coin, book)',
+    'G3+': 'Level 6: Longer words (multisyllable & wider patterns)'
+  };
   const supports = { largeText: 'Larger text', spacing: 'Extra spacing', contrast: 'High contrast', readingGuide: 'Reading ruler' };
+  const decisionReasons = {
+    practice_results: 'Practice results',
+    teacher_observation: 'Teacher observation',
+    informal_check: 'Informal check',
+    outside_check: 'Outside check',
+    student_access: 'Access or support adjustment',
+    revisit_after_absence: 'Revisit after time away',
+    kept_steady: 'Kept current practice'
+  };
+  const teachingMethods = {
+    script: 'Teacher script',
+    screen: 'Taught together on screen',
+    small_group: 'Small-group lesson',
+    mini_lesson: 'Brief live model'
+  };
+  const outsideMeasures = {
+    orf_wcpm: { label: 'Oral reading fluency (WCPM)', unit: 'WCPM' },
+    nwf_cls: { label: 'Nonsense word fluency (CLS)', unit: 'CLS' },
+    lnf_lpm: { label: 'Letter naming fluency (LPM)', unit: 'LPM' },
+    maze_correct: { label: 'Maze reading (correct)', unit: 'correct' },
+    math_dcpm: { label: 'Math computation (digits/min)', unit: 'digits/min' },
+    math_check_5: { label: 'Math informal check (out of 5)', unit: 'of 5' },
+    sound_skills: { label: 'Sound skills informal check (%)', unit: '%' },
+    vocab_check: { label: 'Vocabulary informal check (%)', unit: '%' }
+  };
+  const isoDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
   const defaults = { focus: 'isolation', difficulty: 'medium', count: 5, language: 'en',
     largeText: false, spacing: false, contrast: false, readingGuide: false };
   const kind = 'alloflow-packets-class';
@@ -23,6 +61,11 @@
     if (!record(value)) throw Error('Use a class file saved by Packets or the AlloFlow roster.');
     const choices = { focus, language, difficulty }, clean = {};
     for (const [k, v] of Object.entries(value)) {
+      if (k === 'wordStage') {
+        if (typeof v !== 'string' || !own(wordStage, v)) throw Error('A learning setting is not supported. Check the class file or export it again.');
+        if (v) clean.wordStage = v;
+        continue;
+      }
       if (own(choices, k) ? typeof v !== 'string' || !own(choices[k], v) :
         k === 'count' ? !Number.isInteger(v) || v < 1 || v > 40 :
         !own(supports, k) || typeof v !== 'boolean') throw Error('A learning setting is not supported. Check the class file or export it again.');
@@ -85,7 +128,102 @@
       if (kept) clean.kept = kept;
       return clean;
     });
-    return { kind, version: 1, defaults: base, students };
+    const out = { kind, version: 1, defaults: base, students };
+    const codeSet = new Set(students.map(s => s.code));
+    if (Array.isArray(data.teachingLog) && data.teachingLog.length) {
+      const cleaned = [];
+      for (const entry of data.teachingLog.slice(-200)) {
+        if (!record(entry) || !timestamp(entry.at) || !isoDay(entry.date) ||
+            typeof entry.focus !== 'string' || !own(focus, entry.focus) ||
+            typeof entry.method !== 'string' || !own(teachingMethods, entry.method) ||
+            !Array.isArray(entry.codes) || !entry.codes.length || entry.codes.length > 40) continue;
+        const codes = entry.codes.filter(c => typeof c === 'string' && codeSet.has(c));
+        if (!codes.length) continue;
+        const itemCount = Number.isInteger(entry.itemCount) && entry.itemCount >= 0 && entry.itemCount <= 40 ? entry.itemCount : 0;
+        cleaned.push({ at: entry.at, date: entry.date, focus: entry.focus, method: entry.method, codes, itemCount });
+      }
+      if (cleaned.length) out.teachingLog = cleaned;
+    }
+    if (Array.isArray(data.decisions) && data.decisions.length) {
+      const cleaned = [];
+      for (const d of data.decisions.slice(-400)) {
+        if (!record(d) || !timestamp(d.at) || !isoDay(d.date) ||
+            typeof d.code !== 'string' || !codeSet.has(d.code) ||
+            !['change', 'keep', 'finish_followup'].includes(d.action) ||
+            !validPair(d.before) || !validPair(d.after) ||
+            typeof d.reason !== 'string' || !own(decisionReasons, d.reason)) continue;
+        cleaned.push({
+          at: d.at, date: d.date, code: d.code, action: d.action,
+          before: { focus: d.before.focus, difficulty: d.before.difficulty },
+          after: { focus: d.after.focus, difficulty: d.after.difficulty },
+          reason: d.reason
+        });
+      }
+      if (cleaned.length) out.decisions = cleaned;
+    }
+    if (record(data.checkPlan)) {
+      if (typeof data.checkPlan.measure === 'string' && own(outsideMeasures, data.checkPlan.measure) &&
+          [2, 3, 4].includes(data.checkPlan.everyWeeks)) {
+        out.checkPlan = { measure: data.checkPlan.measure, everyWeeks: data.checkPlan.everyWeeks };
+      }
+    }
+    if (Array.isArray(data.outsideChecks) && data.outsideChecks.length) {
+      const cleaned = [];
+      for (const oc of data.outsideChecks.slice(-200)) {
+        if (!record(oc) || !timestamp(oc.at) || !isoDay(oc.date) ||
+            typeof oc.code !== 'string' || !codeSet.has(oc.code) ||
+            typeof oc.measure !== 'string' || !own(outsideMeasures, oc.measure) ||
+            typeof oc.score !== 'number' || !Number.isFinite(oc.score) || oc.score < 0 || oc.score > 10000) continue;
+        cleaned.push({ at: oc.at, date: oc.date, code: oc.code, measure: oc.measure, score: Math.round(oc.score * 100) / 100 });
+      }
+      if (cleaned.length) out.outsideChecks = cleaned;
+    }
+    return out;
+  }
+  function safeCsvCell(value) {
+    let s = String(value == null ? '' : value).replace(/\r\n?|\n/g, ' ');
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function decisionRecordCsv(group, filterCode) {
+    const clean = roster(group);
+    const rows = [];
+    for (const t of clean.teachingLog || []) {
+      const codes = filterCode ? t.codes.filter(c => c === filterCode) : t.codes;
+      if (!codes.length) continue;
+      rows.push({
+        at: t.at,
+        cells: [t.date, 'teaching', codes.join('; '), focus[t.focus] || t.focus, '', '',
+          teachingMethods[t.method] || t.method, t.itemCount ? t.itemCount + ' items' : '', '', '']
+      });
+    }
+    for (const d of clean.decisions || []) {
+      if (filterCode && d.code !== filterCode) continue;
+      rows.push({
+        at: d.at,
+        cells: [d.date, 'decision', d.code, focus[d.after.focus] || d.after.focus,
+          (focus[d.before.focus] || d.before.focus) + ' · ' + (difficulty[d.before.difficulty] || d.before.difficulty),
+          (focus[d.after.focus] || d.after.focus) + ' · ' + (difficulty[d.after.difficulty] || d.after.difficulty),
+          d.action === 'change' ? 'Changed practice' : d.action === 'finish_followup' ? 'Finished follow-up' : 'Kept current practice',
+          decisionReasons[d.reason] || d.reason, '', '']
+      });
+    }
+    for (const oc of clean.outsideChecks || []) {
+      if (filterCode && oc.code !== filterCode) continue;
+      const meta = outsideMeasures[oc.measure];
+      rows.push({
+        at: oc.at,
+        cells: [oc.date, 'outside_check', oc.code, meta ? meta.label : oc.measure, '', '',
+          'Outside check', '', String(oc.score), meta ? meta.unit : '']
+      });
+    }
+    rows.sort((a, b) => a.at - b.at);
+    const lines = [
+      safeCsvCell('Practice results and teacher decisions. Informal. Not a standardized test.'),
+      ['date', 'kind', 'code', 'activity', 'level_before', 'level_after', 'action_or_method', 'reason_or_detail', 'score', 'unit'].join(',')
+    ];
+    for (const r of rows) lines.push(r.cells.map(safeCsvCell).join(','));
+    return lines.join('\r\n') + '\r\n';
   }
   function teacherFile(group, includeTotals = false) {
     const clean = roster(group);
@@ -94,12 +232,13 @@
   }
   function parse(raw) {
     const text = String(raw || '').replace(/^\uFEFF/, '').trim();
-    if (text.length > 65536) throw Error('Choose a smaller class file with up to 40 students.');
     if (/^[{\[]/.test(text)) {
+      if (text.length > 131072) throw Error('Choose a smaller class file with up to 40 students.');
       let parsed;
       try { parsed = JSON.parse(text); } catch (_) { throw Error('The class file could not be read. Export it again from the roster.'); }
       return roster(parsed);
     }
+    if (text.length > 65536) throw Error('Choose a smaller class file with up to 40 students.');
     return roster({ kind, version: 1, students: text.split(/[\r\n]+/).map(t => t.trim().normalize('NFC').replace(/\s+/g, ' '))
       .filter(Boolean).map(code => ({ code })) });
   }
@@ -107,7 +246,7 @@
     return Object.assign({}, defaults, group.defaults, student.profile, today || {});
   }
   function material(id) {
-    return id === 'read_along' ? 'passage' : id === 'math_ccc' ? 'facts' : 'words';
+    return id === 'read_along' ? 'passage' : (id === 'math_ccc' || id === 'math_rehearsal') ? 'facts' : 'words';
   }
   function passageWords(text) {
     const tokens = String(text).toLowerCase().replace(/’/g, "'").match(/[\p{L}\p{M}\p{N}]+(?:['-][\p{L}\p{M}\p{N}]+)*/gu) || [];
@@ -122,6 +261,7 @@
     const variants = new Map();
     for (const student of group.students) {
       const p = resolve(group, student, today);
+      delete p.wordStage;
       // Count only distinct lessons. Preserve the saved preferences for another activity.
       if (levels) p.difficulty = levels.effective(p.focus, p.difficulty) || defaults.difficulty;
       if (p.focus === 'read_along') p.count = defaults.count;
@@ -200,8 +340,8 @@
     });
     return { kind: data.kind, version: 1, mailboxHash: data.mailboxHash, rows };
   }
-  const api = { focus, language, difficulty, supports, defaults, kind, codeValid, profile, parse, roster, resolve, material, passageWords, tools, plan, track,
-    checkInFor, keptFor, teacherFile, lesson, checklist };
+  const api = { focus, language, difficulty, wordStage, supports, decisionReasons, teachingMethods, outsideMeasures, defaults, kind, codeValid, profile, parse, roster, resolve, material, passageWords, tools, plan, track,
+    checkInFor, keptFor, teacherFile, lesson, checklist, decisionRecordCsv };
   root.AlloPacketClass = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window === 'undefined' ? globalThis : window);

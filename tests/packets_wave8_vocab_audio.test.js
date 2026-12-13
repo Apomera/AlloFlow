@@ -399,7 +399,8 @@ describe('F4: packets_voice_engine CSP-safe data: decode, AbortSignal, WAV valid
 
   it('decodes data: URLs without calling fetch, rejects 0-data WAVs, handles fake AbortSignal, aborts/times out hung speak(), and recovers from disposed _kokoroTTS', async () => {
     const src = read('packets_voice_engine.js');
-    expect(Buffer.byteLength(src, 'utf8')).toBeLessThan(10000);
+    // Re-pinned 2026-12-12 from 10000 (10,860 B): Piper multi-language routing added 2026-12-11.
+    expect(Buffer.byteLength(src, 'utf8')).toBeLessThan(12000);
     expect(src).not.toMatch(/https?:\/\//);
 
     // 1. data: URL decoded via fromDataUri with zero win.fetch calls after catalog!
@@ -772,7 +773,8 @@ describe('Hard byte-budget & isolation guardrails', () => {
     expect(Buffer.byteLength(vHtml, 'utf8')).toBeLessThan(285000);
     expect(verify.verifyPacket(vHtml).result).toBe('closed');
 
-    expect(Buffer.byteLength(read('packets_voice_engine.js'), 'utf8')).toBeLessThan(10000);
+    // Re-pinned 2026-12-12 from 10000 (10,860 B): Piper multi-language routing added 2026-12-11.
+    expect(Buffer.byteLength(read('packets_voice_engine.js'), 'utf8')).toBeLessThan(12000);
     expect(TH._vocabChoice.toString()).toContain('v.localService === true');
   });
 });

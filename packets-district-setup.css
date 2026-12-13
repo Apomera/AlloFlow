@@ -1,0 +1,97 @@
+/* AlloFlow Packets: 5-Minute Browser District Setup Wizard (strict CSP, zero inline styles) */
+.ds-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 1rem;
+}
+.ds-mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--line-strong, #64748b);
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #0f172a);
+  cursor: pointer;
+}
+.ds-mode-card:has(input:checked) {
+  border-color: var(--accent, #3730a3);
+  background: var(--accent-soft, #eef0fb);
+}
+.ds-mode-card strong {
+  font-size: 1rem;
+  color: var(--ink, #0f172a);
+}
+.ds-mode-card span {
+  font-size: 0.88rem;
+  color: var(--text, #1e293b);
+}
+.ds-code-box {
+  margin: 0.65rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong, #64748b);
+  background: var(--note, #f1f5f9);
+  color: var(--ink, #0f172a);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.88rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.ds-warn-box {
+  margin: 0.75rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 2px solid var(--accent, #3730a3);
+  background: var(--accent-soft, #eef0fb);
+  color: var(--ink, #0f172a);
+}
+.ds-err {
+  color: #991b1b;
+  font-weight: 600;
+}
+.ds-preflight-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 1rem;
+  display: grid;
+  gap: 0.45rem;
+}
+.ds-pf-item {
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  border-left: 4px solid var(--accent, #124e45);
+  background: var(--note, #f1f5f9);
+  font-size: 0.92rem;
+}
+.ds-pf-pass {
+  border-left-color: #15803d;
+}
+.ds-pf-warn {
+  border-left-color: #b45309;
+}
+.ds-pf-fail {
+  border-left-color: #991b1b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .ds-err {
+    color: #fca5a5;
+  }
+}
+html[data-theme="dark"] .ds-err,
+html[data-reading-theme="dark"] .ds-err,
+html.theme-dark .ds-err {
+  color: #fca5a5;
+}
+html[data-theme="contrast"] .ds-err,
+html[data-reading-theme="highContrast"] .ds-err,
+html.theme-contrast .ds-err {
+  color: #ffff00;
+}
+@media (forced-colors: active) {
+  .ds-mode-card, .ds-code-box, .ds-warn-box {
+    border: 2px solid CanvasText;
+  }
+}

@@ -233,7 +233,7 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
   const alreadyDownloading = typeof window !== 'undefined' && window.__kokoroTTSDownloading === true;
   return (
     <div data-kokoro-offer-modal="true" className="fixed inset-0 z-[9998] bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" role="presentation" onClick={() => setShowKokoroOfferModal(false)}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="kokoro-offer-title" aria-describedby="kokoro-offer-reason kokoro-offer-description kokoro-offer-note" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto animate-in zoom-in-95 duration-200 motion-reduce:animate-none" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="kokoro-offer-title" aria-describedby="kokoro-offer-reason kokoro-offer-description kokoro-offer-note" data-help-key="kokoro_offer_modal" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto animate-in zoom-in-95 duration-200 motion-reduce:animate-none" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 mb-4">
           <div className="bg-amber-100 p-3 rounded-full" aria-hidden="true"><span className="text-2xl">{'\uD83C\uDFA4'}</span></div>
           <div>
@@ -272,7 +272,7 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
           <button type="button" onClick={() => { setShowKokoroOfferModal(false); window.__kokoroOfferDeclined = true; }} className="flex-1 min-h-11 py-2.5 px-4 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-600 transition-colors motion-reduce:transition-none text-sm">
             {tr('voice_engine.kokoro_offer_decline', 'No Thanks')}
           </button>
-          <button type="button" disabled={studentAiOff} onClick={() => {
+          <button type="button" data-help-key="kokoro_offer_download" disabled={studentAiOff} onClick={() => {
             setShowKokoroOfferModal(false);
             if (typeof window !== 'undefined' && window.__alloStudentAiDisabled === true) {
               if (typeof addToast === 'function') addToast(tr('voice_engine.kokoro_student_disabled', 'Voice model downloads are turned off in Student Mode. Your device voice is ready to use.'), 'info');

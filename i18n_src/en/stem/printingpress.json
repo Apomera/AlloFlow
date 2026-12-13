@@ -11991,6 +11991,21 @@
     "pipe_press": "1. Press",
     "pipe_type": "2. Type",
     "pipe_broadside": "3. Broadside",
-    "pipe_glossary": "4. Glossary"
+    "pipe_glossary": "4. Glossary",
+    "audio_muted": "Audio is muted in the top bar.",
+    "notebook_copied": "Notebook copied to clipboard.",
+    "notebook_copy_failed": "Copy failed — use Download notebook.",
+    "listen_run_notebook": "🔊 Listen",
+    "copy_run_notebook": "📋 Copy notebook",
+    "vt_sorts": "{value1} sorts",
+    "vt_copies": "{value1} copies",
+    "vt_copies_printed": "{value1} copies printed",
+    "vt_readers_per_copy": "{value1} readers per copy",
+    "vt_passing_rounds": "{value1} passing rounds",
+    "vt_pixels": "{value1} pixels",
+    "vt_points": "{value1} points",
+    "vt_chars_per_line": "{value1} characters per line",
+    "vt_leading": "{value1} line spacing multiplier",
+    "vt_paper_contrast": "{value1} percent paper contrast"
   }
 }

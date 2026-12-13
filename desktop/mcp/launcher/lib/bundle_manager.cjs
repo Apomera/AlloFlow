@@ -94,8 +94,14 @@ function sha256File(filePath) {
 }
 
 function downloadToFile(rawUrl, destPath, { maxBytes, timeoutMs = DOWNLOAD_TIMEOUT_MS, redirects = 0 } = {}) {
-  const parsed = assertAllowedDownloadUrl(rawUrl);
   return new Promise((resolve, reject) => {
+    let parsed;
+    try {
+      parsed = assertAllowedDownloadUrl(rawUrl);
+    } catch (err) {
+      reject(err);
+      return;
+    }
     const req = https.get(parsed, {
       headers: {
         'User-Agent': `alloflow-remediation-mcp/${PKG.version}`,
@@ -149,10 +155,15 @@ function downloadToFile(rawUrl, destPath, { maxBytes, timeoutMs = DOWNLOAD_TIMEO
           fail(new Error(`Download exceeded byte limit (${received} > ${maxBytes}): ${parsed.href}`));
         }
       });
+      res.on('aborted', () => fail(new Error(`Download aborted before completion: ${parsed.href}`)));
       res.on('error', fail);
       out.on('error', fail);
       out.on('finish', () => {
         if (settled) return;
+        if (res.complete === false) {
+          fail(new Error(`Download truncated before completion: ${parsed.href}`));
+          return;
+        }
         settled = true;
         try {
           fs.renameSync(tmpPath, destPath);
@@ -199,9 +210,13 @@ function validateZipEntryPath(rawName) {
     throw new Error('Unsafe empty ZIP entry name.');
   }
   const segments = trimmed.split('/');
+  const WIN_RESERVED = /^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i;
   for (const seg of segments) {
     if (!seg || seg === '.' || seg === '..') {
       throw new Error('Unsafe ZIP entry path traversal segment: ' + rawName);
+    }
+    if (seg.includes(':') || /[. ]$/.test(seg) || WIN_RESERVED.test(seg)) {
+      throw new Error('Unsafe ZIP entry path segment: ' + rawName);
     }
   }
   return { relativePath: segments.join('/'), segments, isDir };
@@ -238,6 +253,7 @@ function extractZipSafe(zipPath, destDir, { maxEntries = MAX_ZIP_ENTRIES, maxUnp
   let cursor = cdOffset;
   let totalUnpacked = 0;
   let extractedFiles = 0;
+  const seenFilePaths = new Set();
 
   for (let i = 0; i < entryCount; i += 1) {
     if (cursor + 46 > cdOffset + cdSize) {
@@ -270,11 +286,15 @@ function extractZipSafe(zipPath, destDir, { maxEntries = MAX_ZIP_ENTRIES, maxUnp
       throw new Error('Encrypted ZIP entries are not supported: ' + rawName);
     }
 
-    // Reject POSIX symlinks (file type 0120000 in upper 16 bits of external attributes).
+    // Reject POSIX symlinks and non-regular special file modes (FIFOs, devices, sockets).
     const hostOs = versionMadeBy >> 8;
     const unixMode = (externalAttr >>> 16) & 0xffff;
-    if ((hostOs === 3 || hostOs === 19 || unixMode !== 0) && ((unixMode & 0o170000) === 0o120000)) {
+    const unixType = unixMode & 0o170000;
+    if ((hostOs === 3 || hostOs === 19 || unixMode !== 0) && unixType === 0o120000) {
       throw new Error('Refusing symlink entry inside ZIP archive: ' + rawName);
+    }
+    if (unixType !== 0 && unixType !== 0o100000 && unixType !== 0o040000) {
+      throw new Error('Refusing non-regular file mode inside ZIP archive: ' + rawName);
     }
 
     const { relativePath, segments, isDir } = validateZipEntryPath(rawName);
@@ -289,6 +309,12 @@ function extractZipSafe(zipPath, destDir, { maxEntries = MAX_ZIP_ENTRIES, maxUnp
       fs.mkdirSync(targetPath, { recursive: true });
       continue;
     }
+
+    const canonicalKey = relativePath.toLowerCase();
+    if (seenFilePaths.has(canonicalKey)) {
+      throw new Error('Duplicate ZIP entry path: ' + rawName);
+    }
+    seenFilePaths.add(canonicalKey);
 
     totalUnpacked += uncompressedSize;
     if (totalUnpacked > maxUnpackedBytes) {
@@ -330,7 +356,7 @@ function extractZipSafe(zipPath, destDir, { maxEntries = MAX_ZIP_ENTRIES, maxUnp
     if (parentReal !== rootReal && !parentReal.startsWith(rootReal + path.sep)) {
       throw new Error('ZIP target parent escaped root via symlink: ' + rawName);
     }
-    fs.writeFileSync(targetPath, data);
+    fs.writeFileSync(targetPath, data, { flag: 'wx' });
     if (process.platform !== 'win32' && (unixMode & 0o111)) {
       try { fs.chmodSync(targetPath, unixMode & 0o777); } catch (_) {}
     }
@@ -445,6 +471,53 @@ function swapDirAtomic(stagingDir, targetDir) {
   }
 }
 
+function isProcessAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false;
+  try { process.kill(pid, 0); return true; }
+  catch (err) { return !!(err && err.code === 'EPERM'); }
+}
+
+async function withInstallLock(cacheRoot, lockKey, fn) {
+  const lockPath = path.join(cacheRoot, `.install-${lockKey}.lock`);
+  const payload = JSON.stringify({ pid: process.pid, startedAt: Date.now() }) + '\n';
+  let acquired = false;
+  const deadline = Date.now() + 60000;
+  while (!acquired) {
+    try {
+      const fd = fs.openSync(lockPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+      try { fs.writeSync(fd, payload); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+      acquired = true;
+    } catch (err) {
+      if (!err || err.code !== 'EEXIST') throw err;
+      let stale = false;
+      try {
+        const st = fs.lstatSync(lockPath);
+        if (!st.isFile() || st.isSymbolicLink()) stale = true;
+        else {
+          const info = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
+          const ageMs = Date.now() - (Number(info && info.startedAt) || st.mtimeMs);
+          if (ageMs > 10 * 60 * 1000 || (info && info.pid && !isProcessAlive(info.pid))) stale = true;
+        }
+      } catch (_) {
+        stale = true;
+      }
+      if (stale) {
+        try { fs.rmSync(lockPath, { force: true }); } catch (_) {}
+        continue;
+      }
+      if (Date.now() > deadline) {
+        throw new Error('Timed out waiting for concurrent bundle installation lock: ' + lockPath);
+      }
+      await new Promise((r) => setTimeout(r, 150));
+    }
+  }
+  try {
+    return await fn();
+  } finally {
+    try { fs.rmSync(lockPath, { force: true }); } catch (_) {}
+  }
+}
+
 async function ensureBundle({
   version = PKG.version,
   bundlePath = null,
@@ -488,29 +561,35 @@ async function ensureBundle({
       const cached = readCachedBundleIfValid(targetDir, null, actualSha);
       if (cached) return { ...cached, mcpbPath: absBundle };
     }
-    const stagingDir = path.join(cacheRoot, `.staging-local-${process.pid}-${Date.now()}`);
-    try {
-      log(`Extracting verified local bundle (${actualSha.slice(0, 12)}…)…`);
-      extractZipSafe(absBundle, stagingDir);
-      const validated = validateExtractedBundle(stagingDir, null);
-      fs.writeFileSync(path.join(stagingDir, '.verified.json'), JSON.stringify({
-        schemaVersion: 1,
-        version: validated.version,
-        sha256: actualSha,
-        source: 'local',
-        installedAt: new Date().toISOString(),
-      }, null, 2), 'utf8');
-      swapDirAtomic(stagingDir, targetDir);
-      return {
-        ...validateExtractedBundle(targetDir, validated.version),
-        sha256: actualSha,
-        mcpbPath: absBundle,
-        source: 'local',
-      };
-    } catch (err) {
-      try { fs.rmSync(stagingDir, { recursive: true, force: true }); } catch (_) {}
-      throw err;
-    }
+    return withInstallLock(cacheRoot, 'local-' + actualSha.slice(0, 16), async () => {
+      if (!force) {
+        const cached = readCachedBundleIfValid(targetDir, null, actualSha);
+        if (cached) return { ...cached, mcpbPath: absBundle };
+      }
+      const stagingDir = path.join(cacheRoot, `.staging-local-${process.pid}-${Date.now()}`);
+      try {
+        log(`Extracting verified local bundle (${actualSha.slice(0, 12)}…)…`);
+        extractZipSafe(absBundle, stagingDir);
+        const validated = validateExtractedBundle(stagingDir, null);
+        fs.writeFileSync(path.join(stagingDir, '.verified.json'), JSON.stringify({
+          schemaVersion: 1,
+          version: validated.version,
+          sha256: actualSha,
+          source: 'local',
+          installedAt: new Date().toISOString(),
+        }, null, 2), 'utf8');
+        swapDirAtomic(stagingDir, targetDir);
+        return {
+          ...validateExtractedBundle(targetDir, validated.version),
+          sha256: actualSha,
+          mcpbPath: absBundle,
+          source: 'local',
+        };
+      } catch (err) {
+        try { fs.rmSync(stagingDir, { recursive: true, force: true }); } catch (_) {}
+        throw err;
+      }
+    });
   }
 
   if (!isValidVersion(version)) {
@@ -525,51 +604,57 @@ async function ensureBundle({
     throw new Error(`Cached bundle v${version} not found at ${targetDir} and downloads are disabled.`);
   }
 
-  const stagingDir = path.join(cacheRoot, `.staging-v${version}-${process.pid}-${Date.now()}`);
-  fs.mkdirSync(stagingDir, { recursive: true });
-  try {
-    const sumsPath = path.join(stagingDir, SUMS_FILENAME);
-    const downloadedBundlePath = path.join(stagingDir, BUNDLE_FILENAME);
-    let expectedSha = sha256 ? sha256.toLowerCase() : null;
-    if (expectedSha && !isValidSha256(expectedSha)) {
-      throw new Error('Invalid --sha256 value (expected 64 hex chars).');
+  return withInstallLock(cacheRoot, 'v' + version, async () => {
+    if (!force) {
+      const cached = readCachedBundleIfValid(targetDir, version, sha256);
+      if (cached) return cached;
     }
-    if (!expectedSha) {
-      const sumsUrl = releaseAssetUrl(version, SUMS_FILENAME);
-      log(`Fetching checksums from ${sumsUrl}…`);
-      await downloadToFile(sumsUrl, sumsPath, { maxBytes: MAX_SUMS_BYTES });
-      expectedSha = parseSha256Sums(fs.readFileSync(sumsPath, 'utf8'), BUNDLE_FILENAME);
+    const stagingDir = path.join(cacheRoot, `.staging-v${version}-${process.pid}-${Date.now()}`);
+    fs.mkdirSync(stagingDir, { recursive: true });
+    try {
+      const sumsPath = path.join(stagingDir, SUMS_FILENAME);
+      const downloadedBundlePath = path.join(stagingDir, BUNDLE_FILENAME);
+      let expectedSha = sha256 ? sha256.toLowerCase() : null;
+      if (expectedSha && !isValidSha256(expectedSha)) {
+        throw new Error('Invalid --sha256 value (expected 64 hex chars).');
+      }
+      if (!expectedSha) {
+        const sumsUrl = releaseAssetUrl(version, SUMS_FILENAME);
+        log(`Fetching checksums from ${sumsUrl}…`);
+        await downloadToFile(sumsUrl, sumsPath, { maxBytes: MAX_SUMS_BYTES });
+        expectedSha = parseSha256Sums(fs.readFileSync(sumsPath, 'utf8'), BUNDLE_FILENAME);
+      }
+      const bundleUrl = releaseAssetUrl(version, BUNDLE_FILENAME);
+      log(`Downloading AlloFlow Remediation MCP v${version} (~70 MB, one-time)…`);
+      await downloadToFile(bundleUrl, downloadedBundlePath, { maxBytes: MAX_BUNDLE_BYTES });
+      const actualSha = sha256File(downloadedBundlePath);
+      if (actualSha !== expectedSha) {
+        throw new Error(`SHA-256 verification failed for mcpb-v${version}: expected ${expectedSha}, got ${actualSha}`);
+      }
+      log(`SHA-256 verified (${actualSha.slice(0, 16)}…). Extracting…`);
+      extractZipSafe(downloadedBundlePath, stagingDir);
+      const validated = validateExtractedBundle(stagingDir, version);
+      fs.writeFileSync(path.join(stagingDir, '.verified.json'), JSON.stringify({
+        schemaVersion: 1,
+        version: validated.version,
+        sha256: actualSha,
+        source: 'github-release',
+        releaseTag: 'mcpb-v' + version,
+        installedAt: new Date().toISOString(),
+      }, null, 2), 'utf8');
+      swapDirAtomic(stagingDir, targetDir);
+      const finalBundle = validateExtractedBundle(targetDir, version);
+      return {
+        ...finalBundle,
+        sha256: actualSha,
+        mcpbPath: path.join(targetDir, BUNDLE_FILENAME),
+        source: 'github-release',
+      };
+    } catch (err) {
+      try { fs.rmSync(stagingDir, { recursive: true, force: true }); } catch (_) {}
+      throw err;
     }
-    const bundleUrl = releaseAssetUrl(version, BUNDLE_FILENAME);
-    log(`Downloading AlloFlow Remediation MCP v${version} (~70 MB, one-time)…`);
-    await downloadToFile(bundleUrl, downloadedBundlePath, { maxBytes: MAX_BUNDLE_BYTES });
-    const actualSha = sha256File(downloadedBundlePath);
-    if (actualSha !== expectedSha) {
-      throw new Error(`SHA-256 verification failed for mcpb-v${version}: expected ${expectedSha}, got ${actualSha}`);
-    }
-    log(`SHA-256 verified (${actualSha.slice(0, 16)}…). Extracting…`);
-    extractZipSafe(downloadedBundlePath, stagingDir);
-    const validated = validateExtractedBundle(stagingDir, version);
-    fs.writeFileSync(path.join(stagingDir, '.verified.json'), JSON.stringify({
-      schemaVersion: 1,
-      version: validated.version,
-      sha256: actualSha,
-      source: 'github-release',
-      releaseTag: 'mcpb-v' + version,
-      installedAt: new Date().toISOString(),
-    }, null, 2), 'utf8');
-    swapDirAtomic(stagingDir, targetDir);
-    const finalBundle = validateExtractedBundle(targetDir, version);
-    return {
-      ...finalBundle,
-      sha256: actualSha,
-      mcpbPath: path.join(targetDir, BUNDLE_FILENAME),
-      source: 'github-release',
-    };
-  } catch (err) {
-    try { fs.rmSync(stagingDir, { recursive: true, force: true }); } catch (_) {}
-    throw err;
-  }
+  });
 }
 
 module.exports = {
@@ -584,6 +669,7 @@ module.exports = {
   defaultCacheRoot,
   releaseAssetUrl,
   assertAllowedDownloadUrl,
+  downloadToFile,
   parseSha256Sums,
   sha256File,
   extractZipSafe,

@@ -1239,11 +1239,8 @@ window.StemLab = window.StemLab || {
       var a11yClick = ctx.a11yClick;
       var setExploreScore = ctx.setExploreScore || function(){};
       var exploreScore = ctx.exploreScore || { correct: 0, total: 0 };
-      var submitExploreScore = ctx.submitExploreScore || function(){};
       var exploreDifficulty = ctx.exploreDifficulty || 'medium';
       var setExploreDifficulty = ctx.setExploreDifficulty || function(){};
-      var StemAIHintButton = ctx.StemAIHintButton || null;
-      var generateStemAI = ctx.generateStemAI || function(){};
       var t = ctx.t || function(s) { return s; };
       // ctx.t is the app-wide single-arg translator (t(key) -> translation or undefined);
       // it ignores a fallback arg. Wrap it so __alloT(key, fallback) actually falls back to

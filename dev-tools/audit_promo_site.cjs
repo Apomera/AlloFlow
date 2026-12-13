@@ -9,9 +9,10 @@ const { JSDOM } = require('jsdom');
 const root = path.resolve(__dirname, '..');
 const sharedPages = ['index.html', 'about.html', 'principles.html', 'tour.html', 'features.html', 'for-districts.html', 'library.html', 'students.html', 'calculator.html', 'accessibility_demo.html'];
 const spanishPages = ['es.html', 'familias.html', 'primeros-pasos.html'];
-const pages = sharedPages.concat(['launch.html', 'changelog.html', 'families.html', 'pilot.html', 'school-leaders.html',
-    'trust.html', 'evidence.html', 'advocacy.html', 'leadership-briefing.html', 'district-summary.html', 'water-cycle-lesson.html',
-    'try.html', 'readiness.html', 'classrooms.html', 'without-ai.html', 'why-alloflow.html', 'project-health.html'], spanishPages);
+const guidePages = ['families.html', 'pilot.html', 'school-leaders.html',
+    'trust.html', 'evidence.html', 'advocacy.html', 'leadership-briefing.html', 'district-summary.html', 'water-cycle-lesson.html'].concat(spanishPages);
+const discoverPages = ['try.html', 'readiness.html', 'classrooms.html', 'without-ai.html', 'why-alloflow.html', 'project-health.html'];
+const pages = sharedPages.concat(['launch.html', 'changelog.html'], guidePages, discoverPages);
 const errors = [];
 const warnings = [];
 
@@ -54,6 +55,33 @@ for (const file of pages) {
     if (document.documentElement.lang.toLowerCase() !== lang) fail(file, 'expected html lang="' + lang + '"');
     if (!document.querySelector('meta[name="viewport"]')) fail(file, 'missing viewport metadata');
     if (!document.querySelector('meta[name="description"]')?.getAttribute('content')?.trim()) fail(file, 'missing meta description');
+    const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content')?.trim() || '';
+    if (!csp) {
+        fail(file, 'missing Content-Security-Policy meta tag');
+    } else {
+        if (!/\bdefault-src\b/i.test(csp)) fail(file, 'CSP missing default-src directive');
+        if (!/\bobject-src\s+'none'/i.test(csp)) fail(file, "CSP missing object-src 'none'");
+        if (!/\bbase-uri\s+'none'/i.test(csp)) fail(file, "CSP missing base-uri 'none'");
+    }
+    const allowsInlineScript = /script-src[^;]*'unsafe-inline'/i.test(csp);
+    const allowsInlineStyle = /style-src[^;]*'unsafe-inline'/i.test(csp);
+    if (csp && !allowsInlineScript) {
+        document.querySelectorAll('*').forEach(function (element) {
+            for (const attr of Array.from(element.attributes)) {
+                if (/^on[a-z]/i.test(attr.name)) fail(file, 'inline event handler "' + attr.name + '" blocked by strict CSP');
+            }
+        });
+        document.querySelectorAll('script:not([src])').forEach(function (script) {
+            const type = (script.getAttribute('type') || '').toLowerCase();
+            if (!type || type === 'text/javascript' || type === 'application/javascript' || type === 'module') {
+                fail(file, 'inline script blocked by strict CSP');
+            }
+        });
+    }
+    if (csp && !allowsInlineStyle) {
+        if (document.querySelector('style')) fail(file, 'inline <style> block blocked by strict CSP');
+        if (document.querySelector('[style]')) fail(file, 'inline style attribute blocked by strict CSP');
+    }
     if (!document.title.trim()) fail(file, 'missing document title');
     if (document.querySelectorAll('h1').length !== 1) fail(file, 'expected exactly one h1');
     if (document.querySelectorAll('main').length !== 1) fail(file, 'expected exactly one main landmark');
@@ -115,6 +143,29 @@ for (const file of pages) {
         if (!menu || !menu.hasAttribute('hidden')) fail(file, 'mobile navigation is not initially hidden as a labeled modal dialog');
         if (!document.querySelector('script[src="site.js"]')) fail(file, 'missing shared site controller');
         if (!document.querySelector('#mobileNav .close-btn[aria-label="Close menu"]')) fail(file, 'mobile menu close button needs an explicit label');
+    } else {
+        const skips = document.querySelectorAll('a.skip[href="#main"], a.skip-link[href="#main"]');
+        if (skips.length !== 1) fail(file, 'expected exactly one skip link to #main');
+        const main = document.querySelector('main#main');
+        if (!main) fail(file, 'main landmark missing #main');
+        else if (main.getAttribute('tabindex') !== '-1') fail(file, 'main#main missing tabindex="-1" for skip-link focus');
+        if (guidePages.includes(file)) {
+            if (!document.querySelector('link[rel="stylesheet"][href="promo-guides.css"]')) fail(file, 'missing promo-guides.css stylesheet');
+            if (!document.querySelector('meta[name="referrer"][content="no-referrer"]')) fail(file, 'missing no-referrer metadata');
+            if (skips.length === 1) {
+                const skipText = textName(skips[0]);
+                if (spanishPages.includes(file)) {
+                    if (!/ir al contenido/i.test(skipText)) fail(file, 'Spanish page skip link should be localized ("Ir al contenido principal")');
+                } else if (!/skip to/i.test(skipText)) {
+                    fail(file, 'guide page skip link missing clear English label');
+                }
+            }
+        }
+    }
+
+    if (file === 'accessibility_demo.html') {
+        if (document.querySelector('a[href="accessibility_brief.md"]')) fail(file, 'links to raw accessibility_brief.md instead of an HTML page');
+        if (/Atkinson Hyperlegible/i.test(html)) fail(file, 'references unbundled Atkinson Hyperlegible font');
     }
 
     if (html.includes('    const banned = [')) fail(file, 'contains a literal replacement token');
@@ -248,6 +299,16 @@ if (!/\.skip-link:focus/.test(css)) fail('shared.css', 'skip link lacks visible 
 if (!/@media\s*\(prefers-reduced-motion:\s*reduce\)/.test(css)) fail('shared.css', 'missing reduced-motion support');
 if (!/\.back-to-top\s*\{[\s\S]*?visibility:\s*hidden/.test(css)) fail('shared.css', 'hidden back-to-top control remains keyboard-visible');
 if (!/@media\s*\(forced-colors:\s*active\)/.test(css)) warn('shared.css', 'no forced-colors treatment');
+
+const guidesCss = fs.readFileSync(path.join(root, 'promo-guides.css'), 'utf8');
+if (!/\.skip:focus\b/.test(guidesCss)) fail('promo-guides.css', 'skip link lacks visible focus treatment');
+if (!/@media\s+print\s*\{[\s\S]*?\.skip\b[\s\S]*?display:\s*none/.test(guidesCss)) fail('promo-guides.css', 'skip link is not hidden in print media');
+
+for (const scriptFile of ['promo-print.js', 'promo-family.js', 'promo-readiness.js', 'promo-health.js']) {
+    const src = fs.readFileSync(path.join(root, scriptFile), 'utf8');
+    try { new vm.Script(src, { filename: scriptFile }); }
+    catch (error) { fail(scriptFile, 'external script does not parse: ' + error.message); }
+}
 
 const matrixRows = fs.readFileSync(path.join(root, 'docs', 'feature_by_feature_competitive_matrix_2026-07-03.csv'), 'utf8').trim().split(/\r?\n/).length - 1;
 if (matrixRows < 400) fail('feature matrix', '400+ capability claim is not supported by the documented matrix');

@@ -194,6 +194,7 @@ function GeminiBridgeView(props) {
   };
   return /*#__PURE__*/React.createElement("div", {
     "data-cold-path-screen": "true",
+    "data-help-key": "gemini_bridge_view",
     className: "space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-2 pb-10"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-slate-900 text-slate-100 p-6 rounded-xl border border-slate-700 shadow-lg font-mono relative"
@@ -220,6 +221,7 @@ function GeminiBridgeView(props) {
   }) || `${steps.length} steps` : t('bridge.single_prompt_label') || 'Single prompt'), steps.length > 1 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-bridge-copy-all": "true",
+    "data-help-key": "gemini_bridge_copy_all",
     onClick: () => triggerCopy(steps.join('\n\n'), 'all'),
     className: "min-h-11 inline-flex items-center gap-1.5 font-sans text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
   }, /*#__PURE__*/React.createElement(Copy, {
@@ -245,6 +247,7 @@ function GeminiBridgeView(props) {
     className: "flex justify-end pt-2 border-t border-slate-700/50"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "gemini_bridge_copy_step",
     onClick: () => triggerCopy(promptStep, String(idx + 1)),
     className: "min-h-11 flex items-center gap-2 text-[11px] font-bold bg-slate-700 hover:bg-green-700 text-white px-3 py-1.5 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 uppercase tracking-wider"
   }, /*#__PURE__*/React.createElement(Copy, {
@@ -295,6 +298,7 @@ function SavedMathAssessmentView(props) {
   const scorePct = hasScore ? Number.isFinite(data.percentage) ? Math.round(data.percentage) : Math.round(data.score / data.total * 100) : null;
   return /*#__PURE__*/React.createElement("section", {
     "data-cold-path-screen": "true",
+    "data-help-key": "saved_math_assessment_view",
     "aria-labelledby": "saved-math-assessment-title",
     className: "max-w-4xl mx-auto space-y-5 p-4 sm:p-6"
   }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("p", {
@@ -353,6 +357,7 @@ function SavedMathAssessmentView(props) {
     className: "text-slate-800 break-words"
   }, safeFormatInline(text(block.directive), false))))), isTeacherMode && /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "saved_math_assessment_edit",
     className: "min-h-[44px] rounded-lg bg-indigo-700 text-white px-4 py-2 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700",
     onClick: () => {
       setAssessmentBlocks(blocks.map((block, index) => ({
@@ -664,6 +669,7 @@ function StemArtworkHandoffView(props) {
   }, /*#__PURE__*/React.createElement("div", {
     ref: stemArtworkHandoffRef,
     "data-cold-path-screen": "true",
+    "data-help-key": "stem_artwork_handoff_modal",
     tabIndex: -1,
     role: "dialog",
     "aria-modal": "true",
@@ -708,6 +714,7 @@ function StemArtworkHandoffView(props) {
     className: "text-xs font-semibold tabular-nums text-slate-600"
   }, safeLabel.length, " / 80")), /*#__PURE__*/React.createElement("input", {
     id: "stem-artwork-label",
+    "data-help-key": "stem_artwork_handoff_label",
     type: "text",
     value: safeLabel,
     maxLength: 80,
@@ -729,6 +736,7 @@ function StemArtworkHandoffView(props) {
     className: "block text-sm font-bold text-slate-800"
   }, _alloS2T("cold_path.ui.save_to", "Save to")), /*#__PURE__*/React.createElement("select", {
     id: "stem-artwork-destination",
+    "data-help-key": "stem_artwork_handoff_destination",
     value: stemArtworkDestination,
     onChange: event => setStemArtworkDestination(event.target.value),
     className: "mt-1 w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
@@ -752,6 +760,7 @@ function StemArtworkHandoffView(props) {
     className: "min-h-11 px-4 rounded-lg border border-slate-400 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
   }, _alloS2T("cold_path.ui.cancel", "Cancel")), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "stem_artwork_handoff_save",
     onClick: saveStemArtworkAsVisualSupport,
     disabled: !safeLabel.trim(),
     className: "min-h-11 px-4 rounded-lg bg-indigo-700 text-white text-sm font-bold hover:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
@@ -902,6 +911,7 @@ function ClassroomReadiness({
     type: "button",
     className: button,
     "data-classroom-check": true,
+    "data-help-key": "session_start_readiness_check",
     onClick: run,
     disabled: report?.busy || testing
   }, report?.busy ? tx('session.readiness.checking', 'Checking…') : report ? tx('session.readiness.again', 'Check again') : tx('session.readiness.test', 'Test my classroom')), /*#__PURE__*/React.createElement("span", {
@@ -944,6 +954,7 @@ function ClassroomReadiness({
     type: "button",
     className: "mt-1 min-h-11 font-bold underline text-indigo-800",
     "data-classroom-trial": true,
+    "data-help-key": "session_start_readiness_trial",
     onClick: startTrial
   }, tx('session.readiness.trial', 'Test with a student device · open empty room')));
 }
@@ -1008,6 +1019,7 @@ function SessionStartOptionsView(props) {
     ref: sessionStartOptionsRef,
     "data-cold-path-screen": "true",
     "data-session-start-dialog": "true",
+    "data-help-key": "session_start_options_panel",
     tabIndex: -1,
     role: "dialog",
     "aria-modal": "true",
@@ -1063,6 +1075,7 @@ function SessionStartOptionsView(props) {
     type: "button",
     "data-session-start-card": "true",
     "data-session-start-live-share": true,
+    "data-help-key": "session_start_live_share",
     onClick: () => {
       setShowSessionStartOptions(false);
       onOpenLiveShare();
@@ -1089,6 +1102,7 @@ function SessionStartOptionsView(props) {
     "data-session-start-card": "true",
     "data-session-start-standard": "true",
     "data-session-route": route,
+    "data-help-key": "session_start_standard_session",
     disabled: !!standard[2] || props.hasLesson === false,
     onClick: () => {
       setShowSessionStartOptions(false);
@@ -1107,6 +1121,7 @@ function SessionStartOptionsView(props) {
     "data-session-connection-guide": "true",
     className: "rounded-xl border border-slate-300 px-3 text-slate-800"
   }, /*#__PURE__*/React.createElement("summary", {
+    "data-help-key": "session_start_connection_guide",
     className: "cursor-pointer py-3 text-sm font-bold focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, tx('session.guide.title', 'Compare connections and fix joining problems')), /*#__PURE__*/React.createElement("dl", {
     className: "space-y-3 pb-3 text-xs leading-relaxed"
@@ -1124,6 +1139,7 @@ function SessionStartOptionsView(props) {
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-session-start-card": "true",
+    "data-help-key": "session_start_prepare_live_run",
     onClick: () => {
       setShowSessionStartOptions(false);
       setShowLiveLessonPrep(true);
@@ -1139,6 +1155,7 @@ function SessionStartOptionsView(props) {
     type: "button",
     "data-session-start-card": "true",
     "data-session-start-share-later": true,
+    "data-help-key": "session_start_share_later",
     onClick: () => {
       setShowSessionStartOptions(false);
       onOpenShareLater();
@@ -1286,6 +1303,7 @@ function TranslateModalView(props) {
   }), primaryLanguage.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-translate-clear-lang": "true",
+    "data-help-key": "translate_clear_language",
     disabled: busy,
     onClick: () => setTargetTranslationLang(''),
     className: "min-h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -1337,6 +1355,7 @@ function TranslateModalView(props) {
   }, " ", '(' + _alloS2T('translate.source_unavailable', 'source unavailable') + ')')))), retryCount > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-translate-retry-failed": "true",
+    "data-help-key": "translate_retry_failed",
     disabled: busy || !aiTextUsable,
     onClick: () => handleTranslateAction(run.scope, {
       retryFailed: true

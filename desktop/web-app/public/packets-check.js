@@ -2272,18 +2272,47 @@
   }
   // A file handed over by "Change this file" on Open a practice file or check (packets-open.html, packets_handoff.js),
   // or a starter draft from the Starter Pack Library (packets-packs.html).
+  function applyOwnCheckFromTeach(problemsText, titleText) {
+    var cleaned = String(problemsText || '').replace(/\r\n?/g, '\n').trim().slice(0, MAX_TYPED);
+    if (!cleaned) return false;
+    var fresh = defaults();
+    fresh.check = OWN;
+    fresh.problems = cleaned;
+    fresh.time = 60;
+    if (typeof titleText === 'string' && titleText.trim()) {
+      fresh.title = titleText.replace(/\s+/g, ' ').trim().slice(0, 80);
+    }
+    state = fresh;
+    remember();
+    goTo(2, true);
+    var countLines = cleaned.split('\n').filter(Boolean).length;
+    showReopen('Loaded quick check on the exact facts you just taught (' + count(countLines, 'fact') + '). Check the time limit and make your check.', [], null);
+    return true;
+  }
+
   function takeHanded() {
     var handoff = window.AlloPacketHandoff;
-    if (!handoff) return;
     var hash = window.location.hash;
-    var draftHash = handoff.DRAFT_HASH || '#import-draft';
-    var isDraft = hash === draftHash && typeof handoff.takeDraft === 'function';
-    var isFile = !!reopenKit && typeof handoff.take === 'function' && hash === handoff.HASH;
-    if (!isDraft && !isFile) return;
+    var isOwnHash = !!(hash && hash.indexOf('#own=') === 0);
+    var draftHash = (handoff && handoff.DRAFT_HASH) || '#import-draft';
+    var isDraft = !!(handoff && hash === draftHash && typeof handoff.takeDraft === 'function');
+    var isFile = !!(handoff && reopenKit && typeof handoff.take === 'function' && hash === handoff.HASH);
+    if (!isOwnHash && !isDraft && !isFile) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    if (isOwnHash) {
+      try {
+        applyOwnCheckFromTeach(decodeURIComponent(hash.slice(5)), 'Quick check on taught facts');
+      } catch (_) {}
+      return;
+    }
     if (isDraft) {
       handoff.takeDraft().then(function (draft) {
-        if (!draft || (draft.kind !== 'math_check' && draft.kind !== 'math_number_sense')) return;
+        if (!draft) return;
+        if (draft.kind === 'math_own_check') {
+          applyOwnCheckFromTeach(draft.problems, draft.title);
+          return;
+        }
+        if (draft.kind !== 'math_check' && draft.kind !== 'math_number_sense') return;
         var wantedId = draft.kind === 'math_number_sense'
           ? String(draft.measure || 'quantity_discrimination')
           : String(draft.checkId || 'math_computation');

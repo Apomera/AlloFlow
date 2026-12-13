@@ -4,13 +4,14 @@
 (function (root) {
   'use strict';
 
-  var endpoint = /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
+  var endpoint = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.-]+)\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
   var packKey = /^PK-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
   var liteCodePattern = /^[A-Z0-9]{4,8}$/;
   var liteRoomKeyPattern = /^L1\.[0-9a-f]{64}$/;
   var fileName = /^submission-[A-Za-z0-9_-]{1,120}\.json$/;
   var MAX = 8 * 1024 * 1024, PART = 88 * 1024, READ = 150 * 1024;
   var LITE_MAX = 240 * 1024, LITE_DOC_MAX = 80 * 1024, LITE_PART = 56 * 1024, LITE_MAX_HOURS = 6;
+  var SHARED_MEDIA_KEYS = ['audio', 'images', 'classReading'];
   var BAD_LINK = 'This practice link is incomplete. Ask your teacher for a new link.';
   var CLOSED = 'This link is closed. Ask your teacher for a new link.';
   var RETRY = 'Could not reach the Class Mailbox. Check your connection and try again.';
@@ -20,8 +21,29 @@
   function check(ok, message) {
     if (!ok) throw new Error(message || INVALID);
   }
+  function allowedDomain() {
+    var doc = root.document;
+    if (!doc || typeof doc.querySelector !== 'function') return '';
+    var meta = doc.querySelector('meta[name="alloflow-mailbox-domain"]');
+    var val = meta ? String(meta.getAttribute('content') || '').trim().toLowerCase() : '';
+    return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(val) ? val : '';
+  }
+  function checkDomainLock(url, verb) {
+    var lock = allowedDomain();
+    if (!lock || typeof url !== 'string') return;
+    var m = endpoint.exec(url);
+    if (m && String(m[1] || '').toLowerCase() !== lock) {
+      throw new Error('This deployment only ' + verb + ' Class Mailboxes under the school domain ' + lock + '.');
+    }
+  }
   function validUrl(url) {
-    return typeof url === 'string' && url.length <= 1024 && endpoint.test(url) && new URL(url).href === url;
+    if (typeof url !== 'string' || url.length > 1024) return false;
+    var m = endpoint.exec(url);
+    if (!m) return false;
+    try { if (new URL(url).href !== url) return false; } catch (_) { return false; }
+    var lock = allowedDomain();
+    if (lock && String(m[1] || '').toLowerCase() !== lock) return false;
+    return true;
   }
   function validId(id) {
     return typeof id === 'string' && packKey.test(id);
@@ -267,6 +289,7 @@
     try { link = parse(atob(fragment.slice(10).replace(/-/g, '+').replace(/_/g, '/'))); } catch (_) {}
     check(Array.isArray(link) && link.length === 5, BAD_LINK);
     var url = link[0], id = link[1], secret = link[2], expiresAt = link[3], hash = link[4];
+    checkDomainLock(url, 'opens links from');
     check(validUrl(url) && validId(id) && typeof secret === 'string' && /^[0-9a-f]{48}$/.test(secret)
       && typeof hash === 'string' && /^[0-9a-f]{64}$/.test(hash)
       && typeof expiresAt === 'string' && isFinite(Date.parse(expiresAt)) && new Date(expiresAt).toISOString() === expiresAt, BAD_LINK);
@@ -276,6 +299,25 @@
     check(await digest(text) === hash, BAD_LINK);
     var payload = parse(text);
     check(payload && payload.kind === 'alloflow-class-practice/1' && payload.packId === id && payload.expiresAt === expiresAt, BAD_LINK);
+    if (payload.sharedAsset != null) {
+      var sa = payload.sharedAsset;
+      check(sa && typeof sa === 'object' && validId(sa.id)
+        && typeof sa.k === 'string' && /^[0-9a-f]{48}$/.test(sa.k)
+        && typeof sa.hash === 'string' && /^[0-9a-f]{64}$/.test(sa.hash), BAD_LINK);
+      var assetText = await read(url, { a: 'getpack', id: sa.id, k: sa.k });
+      check(await digest(assetText) === sa.hash, BAD_LINK);
+      var assetPayload = parse(assetText);
+      check(assetPayload && assetPayload.kind === 'alloflow-class-media/1'
+        && assetPayload.packId === sa.id && assetPayload.expiresAt === expiresAt
+        && assetPayload.media && typeof assetPayload.media === 'object' && !Array.isArray(assetPayload.media), BAD_LINK);
+      if (payload.lesson && typeof payload.lesson === 'object') {
+        SHARED_MEDIA_KEYS.forEach(function (key) {
+          if (Object.prototype.hasOwnProperty.call(assetPayload.media, key)) {
+            payload.lesson[key] = assetPayload.media[key];
+          }
+        });
+      }
+    }
     checkLesson(payload.lesson);
     check(Date.parse(expiresAt) > Date.now(), CLOSED);
     payload.lesson.lessonId = id;
@@ -283,7 +325,8 @@
   }
 
   async function connect(url, admin) {
-    check(validUrl(url) && typeof admin === 'string' && /^[A-Za-z0-9_-]{24,96}$/.test(admin), AUTH);
+    checkDomainLock(url, 'connects to');
+    check(validUrl(url) && typeof admin === 'string' && /^[A-Za-z0-9_-]{24,96}$/.test(admin) && !admin.startsWith('lite1_'), AUTH);
     cryptoApi();
     var hello = await post(url, { a: 'hello' });
     if (hello.lite === true) {
@@ -453,16 +496,7 @@
     check(Number(hello.v) >= 29, 'This needs a full Class Mailbox, version 29 or newer.');
     check((await post(url, { a: 'auth', admin: admin })).admin === true, AUTH);
 
-    async function publish(lesson, expiresAt) {
-      checkLesson(lesson);
-      var date = new Date(expiresAt);
-      check(date.getTime() > Date.now(), 'Choose a closing date in the future.');
-      expiresAt = date.toISOString();
-      var id = 'PK-' + cryptoApi().randomUUID();
-      var secret = hex(cryptoApi().getRandomValues(new Uint8Array(24)));
-      // CacheService counts bytes. ASCII JSON also keeps split surrogate pairs out of Drive files.
-      var text = JSON.stringify({ kind: 'alloflow-class-practice/1', packId: id, expiresAt: expiresAt, lesson: lesson })
-        .replace(/[^\x20-\x7e]/g, function (c) { return '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'); });
+    async function uploadPackText(id, secret, text, expiresAt, date) {
       check(text.length <= MAX, 'This lesson is too large for a link. Shorten it or use an offline file.');
       var hash = await digest(text);
       var of = Math.ceil(text.length / PART);
@@ -484,6 +518,53 @@
         if (i < of) check(reply.part === i);
         else check(reply.id === id && reply.chars === text.length && reply.of === Math.ceil(text.length / READ));
       }
+      return hash;
+    }
+
+    async function publishSharedAsset(media, expiresAt) {
+      check(media && typeof media === 'object' && !Array.isArray(media), INVALID);
+      var clean = {};
+      var keys = [];
+      SHARED_MEDIA_KEYS.forEach(function (key) {
+        if (Object.prototype.hasOwnProperty.call(media, key) && media[key] != null) {
+          clean[key] = media[key];
+          keys.push(key);
+        }
+      });
+      check(keys.length > 0, INVALID);
+      var date = new Date(expiresAt);
+      check(date.getTime() > Date.now(), 'Choose a closing date in the future.');
+      expiresAt = date.toISOString();
+      var id = 'PK-' + cryptoApi().randomUUID();
+      var secret = hex(cryptoApi().getRandomValues(new Uint8Array(24)));
+      var text = JSON.stringify({ kind: 'alloflow-class-media/1', packId: id, expiresAt: expiresAt, media: clean })
+        .replace(/[^\x20-\x7e]/g, function (c) { return '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'); });
+      var hash = await uploadPackText(id, secret, text, expiresAt, date);
+      return { id: id, k: secret, hash: hash, keys: keys, expiresAt: expiresAt };
+    }
+
+    async function publish(lesson, expiresAt, opts) {
+      checkLesson(lesson);
+      var date = new Date(expiresAt);
+      check(date.getTime() > Date.now(), 'Choose a closing date in the future.');
+      expiresAt = date.toISOString();
+      var id = 'PK-' + cryptoApi().randomUUID();
+      var secret = hex(cryptoApi().getRandomValues(new Uint8Array(24)));
+      var payloadObj = { kind: 'alloflow-class-practice/1', packId: id, expiresAt: expiresAt, lesson: lesson };
+      var sa = opts && opts.sharedAsset;
+      if (sa && typeof sa === 'object' && validId(sa.id) && typeof sa.k === 'string' && /^[0-9a-f]{48}$/.test(sa.k)
+        && typeof sa.hash === 'string' && /^[0-9a-f]{64}$/.test(sa.hash) && Array.isArray(sa.keys) && sa.keys.length) {
+        var thin = Object.assign({}, lesson);
+        sa.keys.forEach(function (key) {
+          if (SHARED_MEDIA_KEYS.indexOf(key) >= 0) delete thin[key];
+        });
+        payloadObj.lesson = thin;
+        payloadObj.sharedAsset = { id: sa.id, k: sa.k, hash: sa.hash };
+      }
+      // CacheService counts bytes. ASCII JSON also keeps split surrogate pairs out of Drive files.
+      var text = JSON.stringify(payloadObj)
+        .replace(/[^\x20-\x7e]/g, function (c) { return '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'); });
+      var hash = await uploadPackText(id, secret, text, expiresAt, date);
       var token = btoa(JSON.stringify([url, id, secret, expiresAt, hash])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       return { packId: id, fragment: '#practice=' + token, expiresAt: expiresAt, mode: 'full' };
     }
@@ -497,7 +578,7 @@
       check(Array.isArray(packIds) && packIds.every(validId), BAD_LINK);
       var wanted = new Set(packIds), seen = new Set(skip || []), rows = [];
       if (!wanted.size) return rows;
-      var list = await post(url, { a: 'listsubmissions', admin: admin, all: true });
+      var list = await post(url, { a: 'listsubmissions', admin: admin, all: true, srcs: packIds.slice(0, 300) });
       check(Array.isArray(list.items) && list.items.length <= 300);
       // Never retrieve unrelated submissions, including old unindexed files with no source.
       rows.more = Number(list.more) || 0;
@@ -521,7 +602,7 @@
       return rows;
     }
 
-    return { mode: 'full', publish: publish, revoke: revoke, collect: collect };
+    return { mode: 'full', publish: publish, publishSharedAsset: publishSharedAsset, revoke: revoke, collect: collect };
   }
 
   var api = { connect: connect, open: open };

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 // Round 32, traffic lane (tr32), item 2. Wave 2 moved Ride-Along's stop signs, red lights and
 // pedestrian stops onto a kinematic planner. Railroad crossings, stopped school buses and following
@@ -209,7 +210,7 @@ describe('Road Ready tr32: Ride-Along behind another vehicle (rideAlongFollowPla
   });
 
   it('the drive loop uses the plan for vehicles and riders, and looks for a leader out to the following gap', () => {
-    const ride = src.slice(src.indexOf('          // ─── Ride-Along autopilot override ───'), src.indexOf('            // ─── Narration: announce what the driver is responding to ───'));
+    const ride = sliceBetween(src, '          // ─── Ride-Along autopilot override ───', '            // ─── Narration: announce what the driver is responding to ───', { file: TOOL, label: 'Ride-Along autopilot' });
     expect(ride).toContain('var raFollowPlan = rideAlongFollowPlan(raClearGap, raSpeedMps,');
     expect(ride).toContain('raStopBrake = Math.max(raStopBrake, raFollowPlan.brake);');
     expect(ride).toContain('recommendedFollowingMeters(raSpeedMps, scn.weather, 1) + 20) &&');
@@ -251,7 +252,7 @@ describe('Road Ready tr32: Ride-Along at a railroad crossing (rideAlongStopPlan)
     expect(src).toContain('var RR_RAIL_MAX_CLEARANCE = 50 * 0.3048;');
     expect(src).toContain('record.timer = approach.inStopZone && Math.abs(vehicle.speed) < 0.15 ? record.timer + dt : 0;');
     expect(src).toContain('record.complete = record.timer >= 0.8;');
-    const ride = src.slice(src.indexOf('            var raNearestRail = null;'), src.indexOf('            var raNearestVulnerable = null;'));
+    const ride = sliceBetween(src, '            var raNearestRail = null;', '            var raNearestVulnerable = null;', { file: TOOL, label: 'Ride-Along rail' });
     expect(ride).toContain('var raRailPlan = rideAlongStopPlan(raRail.distanceToLine, Math.abs(car.speed), dt, scn.weather, 1.0);');
     expect(ride).toContain('raStopBrake = Math.max(raStopBrake, raRailStopBrake);');
     expect(ride).toContain('if (raRailState.stopRequired && raCrossing._rrTooLateCycle === raRailState.cycle && !raBusStop) raRailMustStop = false;');
@@ -278,7 +279,7 @@ describe('Road Ready tr32: Ride-Along at a stopped school bus (rideAlongStopPlan
   });
 
   it('the drive loop plans the bus stop with the planner, and skips a bus whose lights came on too late to stop', () => {
-    const ride = src.slice(src.indexOf('            // Traffic-aware headway.'), src.indexOf('            var raNearestRail = null;'));
+    const ride = sliceBetween(src, '            // Traffic-aware headway.', '            var raNearestRail = null;', { file: TOOL, label: 'Ride-Along bus' });
     expect(ride).toContain('var raBusClearance = raPlayerSize.length * 0.5 + tcSize.length * 0.5 + 2;');
     expect(ride).toContain(': rideAlongStopPlan(raBusRequirement.ahead, raSpeedMps, dt, scn.weather, raBusClearance + 0.5);');
     expect(ride).toContain('var raBusPlan = tc._busTooLate ? { targetMph: Infinity, brake: 0 }');
@@ -296,7 +297,7 @@ describe('Road Ready tr32: Ride-Along yields and passes correctly', () => {
     expect(RR.rrStopSignClearForLearner(sign, [Object.assign({}, first, { _stopArrivedAt: 10.5 })], 10, 11.2)).toBe(true); // arrived after the learner
     expect(RR.rrStopSignClearForLearner(sign, [first], 10, 8 + RR.RR_STOP_ORDER_PATIENCE_SECONDS + 4.1)).toBe(true); // patience ran out
     expect(RR.rrStopSignClearForLearner(sign, [Object.assign({}, first, { x: 90 })], 10, 11.2)).toBe(true); // a car at another sign is ignored
-    const ride = src.slice(src.indexOf('          // ─── Ride-Along autopilot override ───'), src.indexOf('            // Traffic-aware headway.'));
+    const ride = sliceBetween(src, '          // ─── Ride-Along autopilot override ───', '            // Traffic-aware headway.', { file: TOOL, label: 'Ride-Along stop sign' });
     expect(ride).toContain('rrStopSignClearForLearner(raControl, trafficRef.current, raStopRecord.stoppedAt, rNow)) {');
   });
 
@@ -316,14 +317,14 @@ describe('Road Ready tr32: Ride-Along yields and passes correctly', () => {
     // the old riding line (2.8 m, inside the lane) left no legal pass inside the lane at all
     expect(RR.rideAlongRiderPassOffset(2.8, rider.width, 1.8, profile)).toBeNull();
     expect(RR.rideAlongRiderPassOffset(riderAt, rider.width, 1.8, { roadHalfWidth: 4.5, oneWay: true, oneWayLanes: 2 })).toBeNull();
-    const ride = src.slice(src.indexOf('            var raCyclists = cyclistsRef.current || [];'), src.indexOf('            // ─── Narration: announce what the driver is responding to ───'));
+    const ride = sliceBetween(src, '            var raCyclists = cyclistsRef.current || [];', '            // ─── Narration: announce what the driver is responding to ───', { file: TOOL, label: 'Ride-Along cyclists' });
     expect(ride).toContain('if (raRiderRel.ahead < 20) raTarget = Math.min(raTarget, Math.abs(Number(raRider.speed) || 0) * MS_TO_MPH + 10);');
     expect(ride).toContain('raLaneOffset = (raLaneOffset < 0 ? -1 : 1) * raRiderPassMagnitude;');
   });
 });
 
 describe('Road Ready tr32: Ride-Along does not brake hard for things a careful driver sees coming', () => {
-  const ride = () => src.slice(src.indexOf('          // ─── Ride-Along autopilot override ───'), src.indexOf('            // ─── Narration: announce what the driver is responding to ───'));
+  const ride = () => sliceBetween(src, '          // ─── Ride-Along autopilot override ───', '            // ─── Narration: announce what the driver is responding to ───', { file: TOOL, label: 'Ride-Along autopilot' });
 
   it('fixed controls are planned from the comfortable stopping distance (a full-grip distance meant a hard brake from 35 mph up)', () => {
     for (const weather of ['clear', 'rain', 'snow']) for (const mph of [15, 25, 35, 45, 62]) {

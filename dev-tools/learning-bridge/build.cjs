@@ -3,8 +3,31 @@ const fs = require('node:fs'), path = require('node:path'), crypto = require('no
 const site = require('../build_packets_site.cjs');
 const out = site.checkOut(process.argv[2]);
 if (fs.existsSync(out)) throw Error('Choose a new release folder.');
-const brands = require('./brands.json');
+const brands = [...require('./brands.json')];
 const args=process.argv.slice(3);
+// A normal build stays public even on a machine used to prepare a pilot.
+// Only an explicit local build may load a private brand or staff credits.
+for(const brand of brands)if(Object.hasOwn(brand,'pilot')||Object.hasOwn(brand,'team'))throw Error('Pilot settings belong only in a local brand file');
+const localIndex=args.indexOf('--local-brand');
+if(localIndex>=0)args.splice(localIndex,1);
+const localBrands=process.env.LAB_BRANDS?path.resolve(process.env.LAB_BRANDS):
+  localIndex>=0?path.join(__dirname,'brands.local.json'):null;
+let labPilot=null;
+if(localBrands){
+  if(!fs.existsSync(localBrands))throw Error('Check the local brand file');
+  const local=JSON.parse(fs.readFileSync(localBrands,'utf8').replace(/^\uFEFF/,''));
+  const text=(v,n)=>typeof v==='string'&&v.trim()&&v.length<=n;
+  const color=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
+  const member=t=>t&&text(t.name,64)&&text(t.role,64)&&(t.detail===undefined||text(t.detail,96));
+  if(!Array.isArray(local)||!local.length||local.some((b,i)=>!b||!text(b.name,48)||!text(b.organization,64)||
+    !color(b.color)||!color(b.sky)||(b.place!==undefined&&(typeof b.place!=='string'||b.place.length>64))||
+    (b.pilot!==undefined&&(typeof b.pilot!=='boolean'||(i>0&&b.pilot)))||
+    (b.team!==undefined&&(b.pilot!==true||!Array.isArray(b.team)||b.team.length>6||!b.team.every(member)))))
+    throw Error('Check the local brand file');
+  if(local[0].pilot===true)labPilot={team:(local[0].team||[]).map(({name,role,detail})=>({name,role,detail}))};
+  brands.unshift(...local.map(({name,organization,place,color,sky})=>({name,organization,place,color,sky})));
+  console.log('Using local brand',labPilot?'(pilot pages on)':'');
+}
 const designFile=args.length&&!args[0].startsWith('--')?args.shift():null;
 const baseIndex=args.indexOf('--from-lab');
 let base;
@@ -21,7 +44,20 @@ if(mediaIndex>=0){
   if(base&&fs.realpathSync(folder)!==base)throw Error('Reuse files only from the same frozen Lab');
   reuseMedia=require('./reuse-media.cjs').fromRelease(folder,out);
 }
-if(args.length&&(args.length!==2||args[0]!=='--math-studio'||!args[1]))throw Error('Expected [design.json] [--math-studio <validated Studio release folder>]');
+const dcIndex=args.findIndex(a=>a==='--district-config'||a.startsWith('--district-config='));
+let districtConfig;
+if(dcIndex>=0){
+  const flag=args[dcIndex];
+  if(flag.startsWith('--district-config=')){
+    districtConfig=flag.slice('--district-config='.length);
+    args.splice(dcIndex,1);
+  }else{
+    const [,file]=args.splice(dcIndex,2);
+    if(!file||file.startsWith('--'))throw Error('Choose a district config JSON file after --district-config');
+    districtConfig=file;
+  }
+}
+if(args.length&&(args.length!==2||args[0]!=='--math-studio'||!args[1]))throw Error('Expected [design.json] [--district-config <config.json>] [--math-studio <validated Studio release folder>]');
 const studio=args.length?require('./studio.cjs').readStudio(args[1]):null;
 if(base&&!studio?.linked)throw Error('A Studio update requires a supported, verified Math Studio.');
 if(designFile){
@@ -49,7 +85,7 @@ function writer(manifest){
   };
 }
 async function makePackets(){
-  site.build({out,reuseMedia});
+  site.build({out,reuseMedia,mathStudio:!studio,districtConfig});
   const audio = {},directions={};
   const banks = fs.readFileSync(dest('packets-make.js'),'utf8');
   for(const [,code,name,file] of banks.matchAll(/lang: '([a-z]+)', name: '([^']+)', url: '(audio_bank_directions_[\w]+\.json)'/g)){
@@ -85,7 +121,10 @@ async function makePackets(){
     add(file,fs.readFileSync(path.join(__dirname,file)));
   }
   if(!fs.existsSync(dest('packets_zip.js')))add('packets_zip.js',fs.readFileSync(path.join(root,'packets_zip.js')));
+  // The student exporter reads themes.js as a single JSON assignment. Staff
+  // credits belong only to the educator home page, outside the student bundle.
   add('themes.js','window.labThemes = '+JSON.stringify(brands)+';');
+  add('lab-pilot.js','window.labPilot = '+JSON.stringify(labPilot)+';');
   add('samples.js','window.labSamples = '+JSON.stringify(audio)+';window.bundledStory = '+JSON.stringify(require('./reading.json'))+';window.labClips = '+JSON.stringify(clips)+';');
   for(const folder of ['practice','practice-downloads'])fs.mkdirSync(dest(folder));
   manifest.practiceActivities=await require('./library.cjs').library(out,add,directions,brands[0].featured,brands[0].mathLesson);

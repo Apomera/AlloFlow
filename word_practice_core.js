@@ -334,7 +334,7 @@
         wordTextScale: bounded(options.wordTextScale == null ? 1 : options.wordTextScale, 1, 0.85, 1.4),
         meaningTextScale: bounded(options.meaningTextScale == null ? 1 : options.meaningTextScale, 1, 0.85, 1.4),
         translationTextScale: bounded(options.translationTextScale == null ? 1 : options.translationTextScale, 1, 0.85, 1.4),
-        cardTheme: ['paper', 'cream', 'mist'].includes(options.cardTheme) ? options.cardTheme : 'paper'
+        cardTheme: ['paper', 'cream', 'mist', 'sage', 'midnight'].includes(options.cardTheme) ? options.cardTheme : 'paper'
       };
     }
     // A shared allowlist keeps saved sets, offline cards and slides consistent.
@@ -345,7 +345,9 @@
       const palettes = {
         paper: { background: 'FFFFFF', heading: '172554', text: '1E293B', accent: '1E3A8A', muted: '475569', border: 'BAC6D9' },
         cream: { background: 'FFF8E8', heading: '44321F', text: '43382B', accent: '775120', muted: '6B5944', border: 'C6B58F' },
-        mist: { background: 'EDF6F6', heading: '163F43', text: '1C4144', accent: '1E5960', muted: '466568', border: 'A0C2C5' }
+        mist: { background: 'EDF6F6', heading: '163F43', text: '1C4144', accent: '1E5960', muted: '466568', border: 'A0C2C5' },
+        sage: { background: 'EFF7F1', heading: '123A27', text: '1A3E2D', accent: '166534', muted: '426654', border: '9FC4AE' },
+        midnight: { background: '0F172A', heading: 'F8FAFC', text: 'E2E8F0', accent: '60A5FA', muted: '94A3B8', border: '334155' }
       };
       // Match the app's reading surfaces in the presenter and portable exports.
       // An explicit card style continues to override the reading palette.

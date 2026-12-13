@@ -202,7 +202,7 @@
     });
   }
 
-  function defaults() { return { words: '', starterId: '', types: ['meaning', 'word'], mode: 'practice', title: '', readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], bilingualGlossary: {}, voices: true, diagrams: false, repeatMissed: false, teachMissed: true, mix: true, mixSeed: null, codeName: '' }; }
+  function defaults() { return { words: '', starterId: '', types: ['meaning', 'word'], mode: 'practice', title: '', readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], bilingualGlossary: {}, voices: true, diagrams: false, repeatMissed: false, teachMissed: true, previewWords: false, mix: true, mixSeed: null, codeName: '' }; }
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -384,7 +384,7 @@
   // ---------------------------------------------------------------------------
   function remember() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, words: state.words, starterId: String(state.starterId || '').slice(0, 60), types: state.types, mode: state.mode, title: state.title, readAloud: state.readAloud, allowReadAloudInCheck: !!state.allowReadAloudInCheck, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), voices: state.voices, diagrams: !!state.diagrams, repeatMissed: !!state.repeatMissed, teachMissed: state.teachMissed !== false, mix: state.mix !== false, mixSeed: typeof state.mixSeed === 'number' && isFinite(state.mixSeed) ? Math.floor(state.mixSeed) : null }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, words: state.words, starterId: String(state.starterId || '').slice(0, 60), types: state.types, mode: state.mode, title: state.title, readAloud: state.readAloud, allowReadAloudInCheck: !!state.allowReadAloudInCheck, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), voices: state.voices, diagrams: !!state.diagrams, repeatMissed: !!state.repeatMissed, teachMissed: state.teachMissed !== false, previewWords: !!state.previewWords, mix: state.mix !== false, mixSeed: typeof state.mixSeed === 'number' && isFinite(state.mixSeed) ? Math.floor(state.mixSeed) : null }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -429,6 +429,7 @@
     if (typeof saved.diagrams === 'boolean') fresh.diagrams = saved.diagrams;
     if (saved.repeatMissed === true) fresh.repeatMissed = true;
     if (saved.teachMissed === false) fresh.teachMissed = false;
+    if (saved.previewWords === true) fresh.previewWords = true;
     if (typeof saved.mix === 'boolean') fresh.mix = saved.mix;
     if (typeof saved.mixSeed === 'number' && isFinite(saved.mixSeed)) fresh.mixSeed = Math.floor(saved.mixSeed);
     return fresh;
@@ -2168,6 +2169,7 @@
     else parts.push(state.voices ? 'Read aloud + recordings' : 'Read aloud: device voice only');
     if (state.mode !== 'check' && state.repeatMissed) parts.push('repeat missed');
     if (state.mode !== 'check' && state.teachMissed === false) parts.push('no teaching after a miss');
+    if (state.mode !== 'check' && state.previewWords) parts.push('word preview first');
     setText('more-now', parts.join(' \u00b7 '));
   }
   function syncSymbolRunnerLink() {
@@ -2209,6 +2211,11 @@
     // 2026-12-07: a check has no second pass and no teaching, so both switches lock the moment the kind changes.
     if ($('f-repeat-missed')) $('f-repeat-missed').disabled = state.mode === 'check';
     if ($('f-teach-missed')) { $('f-teach-missed').checked = state.mode !== 'check' && state.teachMissed !== false; $('f-teach-missed').disabled = state.mode === 'check'; }
+    if ($('f-preview-words')) { $('f-preview-words').checked = state.mode !== 'check' && !!state.previewWords; $('f-preview-words').disabled = state.mode === 'check'; }
+    if ($('print-vocab-di-script')) {
+      var hasVocabScript = !!(window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabDiScript === 'function');
+      $('print-vocab-di-script').hidden = state.mode === 'check' || !built || !hasVocabScript;
+    }
     if ($('f-check-read-aloud')) {
       $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
       if ($('f-check-read-aloud').parentNode) $('f-check-read-aloud').parentNode.classList.toggle('is-on', !!state.allowReadAloudInCheck);
@@ -2233,6 +2240,7 @@
     $('f-read').checked = state.readAloud;
     if ($('f-repeat-missed')) { $('f-repeat-missed').checked = !!state.repeatMissed; $('f-repeat-missed').disabled = state.mode === 'check'; }
     if ($('f-teach-missed')) { $('f-teach-missed').checked = state.mode !== 'check' && state.teachMissed !== false; $('f-teach-missed').disabled = state.mode === 'check'; }
+    if ($('f-preview-words')) { $('f-preview-words').checked = state.mode !== 'check' && !!state.previewWords; $('f-preview-words').disabled = state.mode === 'check'; }
     if ($('f-voices')) { $('f-voices').checked = state.voices; $('f-voices').disabled = !effectiveReadAloud(); }
     syncStationBilingualUi();
     drawMoreSummary();
@@ -2247,6 +2255,10 @@
     show('try', false);
     show('save', false);
     show('download-bundle', false);
+    show('download-week-zip', false);
+    show('week-prior-fold', false);
+    show('send-to-playlist', false);
+    show('print-vocab-di-script', false);
     show('worksheet-audio', false);
     show('after-save', false);
     show('build-problem', false);
@@ -2285,7 +2297,7 @@
     if (Object.keys(previewOmit).length) vocabOpts.omitItems = previewOmit;
     var lesson = builder.lessonFromVocab(vocabOpts);
     var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
-    var packetOpts = { lesson: lesson, loader: activeLoader, rows: rows, bank: bankState === 'ready' ? bank : null, teacherCode: state.mode === 'check' ? codeNow() : '', learner: learner || '', voices: state.voices, diagrams: !!state.diagrams, repeatMissed: state.mode !== 'check' && !!state.repeatMissed, teachMissed: state.mode !== 'check' && state.teachMissed !== false };
+    var packetOpts = { lesson: lesson, loader: activeLoader, rows: rows, bank: bankState === 'ready' ? bank : null, teacherCode: state.mode === 'check' ? codeNow() : '', learner: learner || '', voices: state.voices, diagrams: !!state.diagrams, repeatMissed: state.mode !== 'check' && !!state.repeatMissed, teachMissed: state.mode !== 'check' && state.teachMissed !== false, previewWords: state.mode !== 'check' && !!state.previewWords };
     if (state.mode === 'check') packetOpts.allowReadAloudInCheck = !!state.allowReadAloudInCheck;
     // 2026-11-30: a check gets "Hear the directions" when packets_check_directions.js holds its Get ready lines.
     if (state.mode === 'check' && window.AlloPacketCheckDirections) packetOpts.directions = window.AlloPacketCheckDirections;
@@ -2742,9 +2754,15 @@
     show('summary', true);
     show('save', true);
     show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function' && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.buildVocabWorksheetHtml === 'function'));
+    var canWeek = !!(state.mode !== 'check' && window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function' && rows && rows.length);
+    show('download-week-zip', canWeek);
+    show('week-prior-fold', canWeek);
+    show('send-to-playlist', !!(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.sendToPlaylist === 'function'));
+    show('print-vocab-di-script', !!(state.mode !== 'check' && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabDiScript === 'function'));
     show('worksheet-audio', !!(clips.length && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabAudio === 'function'));
     setText('making-said', 'The file is ready: ' + count(total, 'question') + ', ' + fileSize(built.bytes) + '.');
     drawBatch();
+    openPendingVocabScript();
   }
   function download(url, name) {
     var link = doc.createElement('a');
@@ -2933,6 +2951,7 @@
     state.diagrams = !!back.diagrams;
     state.repeatMissed = back.mode !== 'check' && !!back.repeatMissed;
     state.teachMissed = back.teachMissed !== false;
+    state.previewWords = back.mode !== 'check' && !!back.previewWords;
     if (back.mode !== 'check' && back.types.length >= 2) {
       state.mix = back.order === 'mix';
       state.mixSeed = typeof back.orderSeed === 'number' && isFinite(back.orderSeed) ? Math.floor(back.orderSeed) : null;
@@ -3022,7 +3041,20 @@
   var handed = null;
   var handedDraft = null;
   var pendingRehearseStep2 = false;
+  var pendingAutoScript = false;
+  var getVocabScriptState = null;
   var pendingDraftStep = 0;
+  function openPendingVocabScript() {
+    if (!pendingAutoScript) return;
+    pendingAutoScript = false;
+    if (!state || state.mode === 'check') return;
+    if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabDiScript === 'function' && typeof getVocabScriptState === 'function') {
+      window.AlloPacketPrintCards.openVocabDiScript(getVocabScriptState());
+    } else {
+      var btn = $('print-vocab-di-script');
+      if (btn && !btn.hidden && typeof btn.click === 'function') btn.click();
+    }
+  }
   function normalizeDraftImgUri(uri) {
     if (typeof uri !== 'string') return '';
     var s = uri.trim();
@@ -3080,6 +3112,20 @@
       state.title = draft.title.trim().slice(0, 80);
       if ($('f-title')) $('f-title').value = state.title;
     }
+    if (draft.mode === 'practice' || draft.mode === 'check') {
+      state.mode = draft.mode;
+    }
+    if (state.mode !== 'check') {
+      if (typeof draft.repeatMissed === 'boolean') state.repeatMissed = draft.repeatMissed;
+      if (typeof draft.teachMissed === 'boolean') state.teachMissed = draft.teachMissed;
+      if (typeof draft.previewWords === 'boolean') state.previewWords = draft.previewWords;
+      if (draft.openScript === true) pendingAutoScript = true;
+    } else {
+      pendingAutoScript = false;
+    }
+    syncMode();
+    if ($('f-repeat-missed')) $('f-repeat-missed').checked = state.mode !== 'check' && !!state.repeatMissed;
+    drawMoreSummary();
     var draftLangs = cleanHomeLanguages(draft.homeLanguages);
     if (draftLangs.length) state.homeLanguages = draftLangs;
     state.bilingualGlossary = cleanGlossaryObj(draft.bilingualGlossary);
@@ -3126,6 +3172,9 @@
     } else {
       pendingDraftStep = 0;
       goTo(targetStep, true);
+      if (pendingAutoScript && state.mode !== 'check' && targetStep < 3 && rows.length) {
+        openPendingVocabScript();
+      }
     }
     var vocCodes = (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.cleanStudentCodes === 'function')
       ? window.AlloPacketHandoff.cleanStudentCodes(draft.studentCodes) : [];
@@ -3149,6 +3198,13 @@
     var item = handed;
     handed = null;
     reopen(item.text, item.name, item.bytes);
+    if (item.openScript === true && state.mode !== 'check' && listNow().words.length >= 4) {
+      pendingAutoScript = true;
+      redraft();
+      var readyHanded = rows.filter(function (r) { return !!r.def; }).length;
+      if (readyHanded >= 4) goTo(3, true);
+      else { goTo(2, true); openPendingVocabScript(); }
+    }
   }
   function takeHanded() {
     var handoff = window.AlloPacketHandoff;
@@ -3170,7 +3226,7 @@
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     handoff.take().then(function (file) {
       if (!file) { reopenNote('The file is not here any more. Choose it with Open a file I made.'); return; }
-      handed = { text: new TextDecoder('utf-8').decode(file.bytes), name: file.name, bytes: file.bytes };
+      handed = { text: new TextDecoder('utf-8').decode(file.bytes), name: file.name, bytes: file.bytes, openScript: file.openScript === true };
       openHanded();
     }, function () { reopenNote('This browser could not hand the file over. Choose it with Open a file I made.'); });
   }
@@ -3212,7 +3268,20 @@
       }
       if (step === 1) drawWords();
       if (step === 2) { redraft(); drawRows(); }
-      if (pendingRehearseStep2) { pendingRehearseStep2 = false; goTo(2, true); }
+      if (pendingRehearseStep2) {
+        pendingRehearseStep2 = false;
+        redraft();
+        if (pendingAutoScript && state.mode !== 'check') {
+          var readyCount = rows.filter(function (r) { return !!r.def; }).length;
+          if (rows.length >= 4 && readyCount >= 4) goTo(3, true);
+          else { goTo(rows.length >= 4 ? 2 : 1, true); openPendingVocabScript(); }
+        } else {
+          goTo(2, true);
+        }
+      } else if (pendingAutoScript && state.mode !== 'check') {
+        redraft();
+        if (rows.length) openPendingVocabScript();
+      }
       openHanded();
       openHandedDraft();
     };
@@ -3313,6 +3382,7 @@
     }
     if ($('f-repeat-missed')) $('f-repeat-missed').addEventListener('change', function () { state.repeatMissed = this.checked; remember(); drawMoreSummary(); makeSoon(30); });
     if ($('f-teach-missed')) $('f-teach-missed').addEventListener('change', function () { state.teachMissed = this.checked; remember(); drawMoreSummary(); makeSoon(30); });
+    if ($('f-preview-words')) $('f-preview-words').addEventListener('change', function () { state.previewWords = this.checked; remember(); drawMoreSummary(); makeSoon(30); });
     if ($('f-check-read-aloud')) $('f-check-read-aloud').addEventListener('change', function () {
       state.allowReadAloudInCheck = this.checked;
       if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);
@@ -3518,6 +3588,7 @@
         own: ownVocabPictures,
         homeLanguages: cleanHomeLanguages(state.homeLanguages),
         mode: state.mode === 'check' ? 'probe' : 'practice',
+        teachMissed: state.mode !== 'check' && state.teachMissed !== false,
         bilingualGlossary: state.mode !== 'check' ? cleanGlossaryObj(state.bilingualGlossary) : null,
         creditLine: myWords && typeof myWords.creditLine === 'function' ? myWords.creditLine : null,
         lesson: built && built.lesson ? built.lesson : null,
@@ -3525,7 +3596,9 @@
         meaningClips: meaningClipsNow || null
       };
     };
+    getVocabScriptState = vocabWorksheetState;
     if (cards && typeof cards.wireVocabWorksheet === 'function' && $('print-worksheet')) cards.wireVocabWorksheet($('print-worksheet'), vocabWorksheetState);
+    if (cards && typeof cards.wireVocabDiScript === 'function' && $('print-vocab-di-script')) cards.wireVocabDiScript($('print-vocab-di-script'), vocabWorksheetState);
     if (cards && typeof cards.wireVocabAudio === 'function' && $('worksheet-audio')) cards.wireVocabAudio($('worksheet-audio'), vocabWorksheetState);
     var activeVocabPrintOpts = function () {
       var udl = { fontFamily: 'arial', pageSize: 'letter', bilingualLang: '' };
@@ -3696,6 +3769,210 @@
         });
       });
     }
+    if ($('send-to-playlist')) $('send-to-playlist').addEventListener('click', function () {
+      if (!built || !built.html || !window.AlloPacketHandoff || typeof window.AlloPacketHandoff.sendToPlaylist !== 'function') return;
+      try {
+        var bytes = new TextEncoder().encode(built.html);
+        window.AlloPacketHandoff.sendToPlaylist({ name: built.name || 'vocabulary.html', bytes: bytes.buffer });
+      } catch (_) {}
+    });
+    if ($('download-week-zip')) $('download-week-zip').addEventListener('click', function () {
+      if (!built || !built.html || state.mode === 'check') return;
+      var zipKit = window.AlloPacketZip;
+      if (!zipKit || typeof zipKit.create !== 'function') return;
+      var btn = $('download-week-zip');
+      var prevText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Building 4-day week...'; }
+      var restore = function () {
+        if (btn) { btn.disabled = false; btn.textContent = prevText || 'Make a 4-day week (.zip)'; }
+      };
+      var esc = function (s) {
+        return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+          return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;';
+        }).replace(/\x27/g, '&#39;');
+      };
+      var glossFor = function (word) {
+        var g = state.bilingualGlossary && typeof state.bilingualGlossary === 'object' ? state.bilingualGlossary : null;
+        if (!g) return '';
+        var lk = String(word || '').trim().toLowerCase();
+        var keys = Object.keys(g);
+        for (var i = 0; i < keys.length; i++) {
+          if (keys[i].trim().toLowerCase() === lk && g[keys[i]] && typeof g[keys[i]] === 'object') {
+            return Object.keys(g[keys[i]]).map(function (c) { return c.toUpperCase() + ': ' + g[keys[i]][c]; }).join(' · ');
+          }
+        }
+        return '';
+      };
+      var buildTeacherWeekGuideHtml = function (weekRows, baseTitle, priorCount) {
+        var csp = 'default-src \x27none\x27; style-src \x27unsafe-inline\x27; script-src \x27none\x27';
+        var wordBlocks = weekRows.map(function (r, idx) {
+          var gl = glossFor(r.word);
+          var ex = r.example ? String(r.example) : ('Use ' + r.word + ' in a classroom sentence.');
+          return '<article class="card"><div class="card-head"><h3>' + (idx + 1) + '. ' + esc(r.word) + (gl ? ' <span class="gloss">(' + esc(gl) + ')</span>' : '') + '</h3><span class="tally" aria-hidden="true">[ + ] [ &minus; ]</span></div>' +
+            '<p><strong>Say:</strong> “Our word is <em>' + esc(r.word) + '</em>. Say it with me: <em>' + esc(r.word) + '</em>.”</p>' +
+            '<p><strong>Plain meaning:</strong> “<em>' + esc(r.word) + '</em> means ' + esc(r.def || '') + '.”</p>' +
+            '<p><strong>Example:</strong> “' + esc(ex) + '”</p>' +
+            '<p><strong>Partner check:</strong> “Turn to a partner and give one example of <em>' + esc(r.word) + '</em> (or tell what it is not).”</p></article>';
+        }).join('');
+        return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + csp + '">' +
+          '<title>Teacher Week Guide — ' + esc(baseTitle) + '</title>' +
+          '<style>@page{size:letter;margin:0.5in}body{font-family:Arial,Helvetica,sans-serif;color:#111;max-width:740px;margin:0 auto;padding:18px;font-size:13px;line-height:1.45}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:16px 0 6px;border-bottom:1px solid #ccc;padding-bottom:3px}h3{font-size:14px;margin:0 0 4px}.sub{color:#444;margin:0 0 10px}.card{border:1px solid #333;border-radius:8px;padding:10px 12px;margin:8px 0;break-inside:avoid}.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tally{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12px}.di-fix{border:1px dashed #333;border-radius:6px;padding:8px 10px;margin:10px 0;break-inside:avoid}.di-paper-log{border:1px solid #333;border-radius:6px;padding:7px 10px;margin:12px 0 4px;font-size:12px;break-inside:avoid}.gloss{font-weight:400;color:#333}p{margin:3px 0}ol{margin:4px 0 8px;padding-left:20px}</style></head><body>' +
+          '<h1>Teacher Week Guide: ' + esc(baseTitle) + '</h1>' +
+          '<p class="sub">' + weekRows.length + ' focus words' + (priorCount ? (' + ' + priorCount + ' earlier-week review words on Day 4') : '') + ' · Designed for explicit instruction across 4 to 5 short sittings (5–8 words/week recommended). Runs offline on this device.</p>' +
+          '<h2>Weekly routine at a glance</h2><ol>' +
+          '<li><strong>Day 1 — Meet the words:</strong> Introduce each word below first, then students open <code>01-Day1-Meet-the-Words.html</code> (word preview cards on before Question 1).</li>' +
+          '<li><strong>Day 2 — Words in sentences:</strong> Review 2 tricky words aloud, then students open <code>02-Day2-Words-in-Sentences.html</code> (context blanks and meaning-to-word).</li>' +
+          '<li><strong>Day 3 — Say it and write it (with people):</strong> Print <code>03-Day3-Say-It-and-Write-It-Half-Page.html</code>. Students explain each word aloud to a partner and finish the sentence frames on paper.</li>' +
+          '<li><strong>Day 4 — Mixed review:</strong> Students open <code>04-Day4-Mixed-Review.html</code> (mixed types + missed items come back once' + (priorCount ? ' + earlier-week review words' : '') + ').</li>' +
+          '<li><strong>Optional Day 5 — Informal check:</strong> Students open <code>05-Day5-Optional-Informal-Check.html</code> (1 try per item; informal classroom check only).</li></ol>' +
+          '<div class="di-fix" data-week-di-fix="1"><p><strong>Fix a miss right away (4 steps):</strong> 1. <em>My turn</em> (restate the word &amp; crisp meaning immediately) &rarr; 2. <em>Together</em> (say it aloud together in a short sentence) &rarr; 3. <em>Your turn</em> (student gives an example or non-example alone) &rarr; 4. <em>Come back</em> (mark &minus; above and return after 2 words).</p></div>' +
+          '<h2>Introduce each word (say the lines in quotes)</h2>' + wordBlocks +
+          '<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>' +
+          '</body></html>';
+      };
+      var buildDay3HalfPageHtml = function (weekRows, baseTitle) {
+        var csp = 'default-src \x27none\x27; style-src \x27unsafe-inline\x27; script-src \x27none\x27';
+        var rowsHtml = weekRows.map(function (r, idx) {
+          var gl = glossFor(r.word);
+          return '<tr><td><strong>' + (idx + 1) + '. ' + esc(r.word) + '</strong>' + (gl ? '<br><span class="gloss">' + esc(gl) + '</span>' : '') + '</td>' +
+            '<td>&#9744; Said it aloud<br>&#9744; Told a partner</td>' +
+            '<td>I would use <em>' + esc(r.word) + '</em> when _____________________________.</td></tr>';
+        }).join('');
+        var half = '<article class="half"><h1>Day 3 — Say It &amp; Write It: ' + esc(baseTitle) + '</h1>' +
+          '<p class="sub">Code name: ___________________ &nbsp; Date: _____________ &nbsp; Partner talk first, then finish each sentence frame.</p>' +
+          '<table><thead><tr><th>Word</th><th>Partner talk</th><th>Finish the sentence in your own words</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+          '<p class="prompt"><strong>Partner prompt:</strong> Pick two words above and explain how they connect (or how they are different).</p></article>';
+        return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + csp + '">' +
+          '<title>Day 3 Say It &amp; Write It — ' + esc(baseTitle) + '</title>' +
+          '<style>@page{size:letter;margin:0.4in}body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;padding:14px;font-size:11.5px;line-height:1.35}.half{border:1px solid #333;border-radius:8px;padding:10px 12px;margin-bottom:12px;break-inside:avoid}.cut{border-top:1px dashed #666;text-align:center;font-size:10px;color:#555;margin:8px 0;padding-top:2px}h1{font-size:14.5px;margin:0 0 2px}.sub{margin:0 0 6px;color:#444;font-size:10.5px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:5px 6px;text-align:left;vertical-align:top}th{background:#f2f2f2}.gloss{color:#444;font-style:italic;font-size:10.5px}.prompt{margin:6px 0 0}</style></head><body>' +
+          half + '<div class="cut">&#9986; Cut along dashed line (2 half-pages per sheet)</div>' + half + '</body></html>';
+      };
+      var buildDayPacket = function (dayRows, cfg) {
+        var sylTbl = (window.AlloModules && window.AlloModules.SyllableTableEn) || null;
+        var mode = cfg.mode || 'practice';
+        var useMix = mode !== 'check' && cfg.types.length >= 2;
+        var vOpts = {
+          loader: loader, rows: dayRows, types: cfg.types, mode: mode, title: cfg.title,
+          readAloud: mode === 'check' ? !!state.allowReadAloudInCheck : effectiveReadAloud(),
+          voices: state.voices, clips: built.clips || null,
+          pictures: pictureState === 'ready' ? symbols : null,
+          readingSymbolsExt: pictureState === 'ready' ? extSymbols : null,
+          semantic: semantic, diagrams: !!state.diagrams, matcher: matcher, art: art, syllables: sylTbl
+        };
+        if (mode === 'check') vOpts.allowReadAloudInCheck = !!state.allowReadAloudInCheck;
+        if (meaningClipsNow) vOpts.meaningClips = meaningClipsNow;
+        if (useMix) vOpts.order = 'mix';
+        var dayLesson = builder.lessonFromVocab(vOpts);
+        var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
+        var pOpts = {
+          lesson: dayLesson, loader: activeLoader, rows: dayRows,
+          bank: bankState === 'ready' ? bank : null,
+          teacherCode: mode === 'check' ? codeNow() : '',
+          learner: '', voices: state.voices, diagrams: !!state.diagrams,
+          repeatMissed: mode !== 'check' && !!cfg.repeatMissed,
+          teachMissed: mode !== 'check',
+          previewWords: mode !== 'check' && !!cfg.previewWords
+        };
+        if (mode === 'check') pOpts.allowReadAloudInCheck = !!state.allowReadAloudInCheck;
+        if (mode === 'check' && window.AlloPacketCheckDirections) pOpts.directions = window.AlloPacketCheckDirections;
+        if (state.stationMode) pOpts.stationMode = true;
+        var homeLangs = cleanHomeLanguages(state.homeLanguages);
+        if (homeLangs.length) pOpts.homeLanguages = homeLangs;
+        if (mode !== 'check' && state.bilingualGlossary && typeof state.bilingualGlossary === 'object' && Object.keys(state.bilingualGlossary).length) {
+          pOpts.bilingualGlossary = state.bilingualGlossary;
+        }
+        if ((pOpts.stationMode || pOpts.homeLanguages || pOpts.bilingualGlossary) && window.AlloPacketStationBilingual) {
+          pOpts.stationBilingual = window.AlloPacketStationBilingual;
+        }
+        if (useMix) pOpts.order = 'mix';
+        return builder.buildVocabPacket(pOpts);
+      };
+      withVocabPicturesReady(function () {
+        try {
+          var baseTitle = (built.lesson && built.lesson.title) || state.title || 'Vocabulary Week';
+          var readyRows = (rows || []).filter(function (r) { return r && r.def; });
+          if (!readyRows.length) { restore(); return; }
+          var priorWordsRaw = $('f-prior-words') ? String($('f-prior-words').value || '').trim() : '';
+          var priorRows = [];
+          if (priorWordsRaw && bankState === 'ready' && bank && typeof builder.draftRows === 'function') {
+            var existingKeys = Object.create(null);
+            readyRows.forEach(function (r) { existingKeys[r.key] = true; });
+            var parsedPrior = priorWordsRaw.split(/[\n,;]+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 12);
+            if (parsedPrior.length) {
+              var draftedPrior = builder.draftRows({ words: parsedPrior, bank: bank, edits: effectiveEdits(), pictures: symbols, readingSymbolsExt: extSymbols, semantic: semantic, diagrams: !!state.diagrams, matcher: matcher, art: art }) || [];
+              draftedPrior.forEach(function (pr) {
+                if (pr && pr.def && !existingKeys[pr.key] && priorRows.length < 8) {
+                  existingKeys[pr.key] = true;
+                  priorRows.push(pr);
+                }
+              });
+            }
+          }
+          var day4Rows = readyRows.concat(priorRows);
+          var hasPics = pictureState === 'ready' && readyRows.filter(function (r) { return r.picture; }).length >= (builder.MIN_PICTURES || 4);
+          var hasBlanks = readyRows.filter(function (r) { return r.example && String(r.example).toLowerCase().indexOf(String(r.word || '').toLowerCase()) >= 0; }).length >= 3;
+          var day1Types = hasPics ? ['meaning', 'picture'] : ['meaning'];
+          var day2Types = hasBlanks ? ['blank', 'word'] : ['word', 'meaning'];
+          var day4Types = hasBlanks ? ['meaning', 'word', 'blank'] : ['meaning', 'word'];
+
+          var d1 = buildDayPacket(readyRows, { title: baseTitle + ' — Day 1: Meet the Words', types: day1Types, previewWords: true });
+          var d2 = buildDayPacket(readyRows, { title: baseTitle + ' — Day 2: Words in Sentences', types: day2Types });
+          var d4 = buildDayPacket(day4Rows, { title: baseTitle + ' — Day 4: Mixed Review', types: day4Types, repeatMissed: true });
+          var d5 = buildDayPacket(readyRows, { title: baseTitle + ' — Day 5: Informal Check', types: ['meaning', 'word'], mode: 'check' });
+
+          var zip = zipKit.create();
+          var filesList = [
+            { name: '00-Teacher-Week-Guide.html', role: 'Teacher guide', note: 'Day-by-day routine and original-wording script to introduce each word' },
+            { name: '01-Day1-Meet-the-Words.html', role: 'Student Day 1', note: 'Practice with Preview Cards first, meanings, and home-language glossary' },
+            { name: '02-Day2-Words-in-Sentences.html', role: 'Student Day 2', note: 'Practice with context sentences and meaning-to-word' },
+            { name: '03-Day3-Say-It-and-Write-It-Half-Page.html', role: 'Student Day 3 (paper)', note: 'Printable 2-per-page partner talk and sentence frame half-page' },
+            { name: '04-Day4-Mixed-Review.html', role: 'Student Day 4', note: 'Mixed review with missed-item retry' + (priorRows.length ? (' + ' + priorRows.length + ' earlier-week words') : '') },
+            { name: '05-Day5-Optional-Informal-Check.html', role: 'Student Day 5 (optional)', note: 'Optional 1-try informal classroom check only' }
+          ];
+          zip.add('00-Teacher-Week-Guide.html', buildTeacherWeekGuideHtml(readyRows, baseTitle, priorRows.length));
+          if (cards && typeof cards.buildVocabDiScriptHtml === 'function') {
+            try {
+              var weekScriptState = vocabWorksheetState();
+              weekScriptState.mode = 'practice';
+              weekScriptState.title = baseTitle + ' — Teacher Script (Direct Instruction)';
+              var poWeek = activeVocabPrintOpts();
+              var diWeekHtml = cards.buildVocabDiScriptHtml(weekScriptState, { pageSize: poWeek.pageSize });
+              if (diWeekHtml) {
+                zip.add('00b-Teacher-Script-DI.html', diWeekHtml);
+                filesList.splice(1, 0, { name: '00b-Teacher-Script-DI.html', role: 'Teacher script', note: 'Direct Instruction Vocabulary Teacher script (I do, we do, you do)' });
+              }
+            } catch (_) {}
+          }
+          zip.add('01-Day1-Meet-the-Words.html', d1.html);
+          zip.add('02-Day2-Words-in-Sentences.html', d2.html);
+          zip.add('03-Day3-Say-It-and-Write-It-Half-Page.html', buildDay3HalfPageHtml(readyRows, baseTitle));
+          zip.add('04-Day4-Mixed-Review.html', d4.html);
+          zip.add('05-Day5-Optional-Informal-Check.html', d5.html);
+          if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
+            zip.add('00-README.txt', window.AlloPacketHandoff.buildBundleReadme({
+              title: baseTitle + ' (4-Day Vocabulary Week)',
+              maker: 'Vocabulary & Meaning Maker',
+              mode: 'practice',
+              homeLanguages: cleanHomeLanguages(state.homeLanguages),
+              stationMode: !!(state && state.stationMode),
+              files: filesList
+            }));
+          }
+          var zipName = fileName(baseTitle, '-4-day-week.zip');
+          var url = '';
+          try { url = URL.createObjectURL(new Blob(zip.finish(), { type: 'application/zip' })); } catch (_) { url = ''; }
+          if (url) {
+            download(url, zipName);
+            window.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
+          }
+          setText('week-status', '4-day week ZIP downloaded (' + readyRows.length + ' words' + (priorRows.length ? ' + ' + priorRows.length + ' earlier-week review words on Day 4' : '') + ').');
+        } catch (err) {
+          setText('week-status', 'Could not build the 4-day week ZIP: ' + (said(err) || 'try again.'));
+        } finally {
+          restore();
+        }
+      });
+    });
     if ($('download-bundle')) $('download-bundle').addEventListener('click', function () {
       if (!built || !built.html) return;
       var zipKit = window.AlloPacketZip;
@@ -3781,6 +4058,15 @@
               if (flashHtml) {
                 zip.add('11-Study-Flashcards-2Sided' + ext, flashHtml);
                 bundleFiles.push({ name: '11-Study-Flashcards-2Sided' + ext, role: 'Student paper', note: 'Printable 2-sided vocabulary flashcards' });
+              }
+            } catch (_) {}
+          }
+          if (!isVocCheckBundle && typeof cards.buildVocabDiScriptHtml === 'function' && wsState.entries && wsState.entries.length) {
+            try {
+              var diVocabHtml = cards.buildVocabDiScriptHtml(wsState, { pageSize: po.pageSize });
+              if (diVocabHtml) {
+                zip.add('12-Teacher-Script' + ext, diVocabHtml);
+                bundleFiles.push({ name: '12-Teacher-Script' + ext, role: 'Teacher script', note: 'Direct Instruction Teacher script (I do, we do, you do)' });
               }
             } catch (_) {}
           }
@@ -4015,12 +4301,33 @@
     });
   }
 
-  function applyRehearseHash() {
-    var hash = String(window.location && window.location.hash ? window.location.hash : '');
-    var match = /^#rehearse=(.+)$/i.exec(hash);
-    if (!match) return 0;
+  function parseVocabHashParts(rawHash) {
+    var hash = String(rawHash || '');
+    var out = { kind: '', rehearse: '', script: false, step2: false, any: false };
+    if (!hash || hash.charAt(0) !== '#') return out;
+    hash.slice(1).split('&').forEach(function (part) {
+      var trimmed = String(part || '').trim();
+      if (!trimmed) return;
+      var low = trimmed.toLowerCase();
+      if (low === 'check-mode') { out.kind = 'check'; out.any = true; return; }
+      if (low === 'practice-mode') { if (out.kind !== 'check') out.kind = 'practice'; out.any = true; return; }
+      var eq = trimmed.indexOf('=');
+      if (eq <= 0) return;
+      var k = trimmed.slice(0, eq).trim().toLowerCase();
+      var v = trimmed.slice(eq + 1);
+      if (k === 'rehearse' && !out.rehearse) { out.rehearse = v; out.any = true; }
+      else if (k === 'script' && String(v).trim() === '1') { out.script = true; out.any = true; }
+      else if (k === 'step' && String(v).trim() === '2') { out.step2 = true; out.any = true; }
+    });
+    return out;
+  }
+
+  function applyRehearseHash(hashParts) {
+    var parts = hashParts || parseVocabHashParts(window.location && window.location.hash ? window.location.hash : '');
+    if (!parts.rehearse) return 0;
+    var wantScript = !!parts.script && parts.kind !== 'check';
     var parsed = '';
-    try { parsed = decodeURIComponent(match[1]); } catch (_) { parsed = match[1]; }
+    try { parsed = decodeURIComponent(parts.rehearse); } catch (_) { parsed = parts.rehearse; }
     var unique = [];
     parsed.split(/[,;\r\n]+/).forEach(function (raw) {
       var word = String(raw || '').replace(/\s+/g, ' ').trim();
@@ -4031,6 +4338,14 @@
     if (unique.length) {
       state.words = unique.join('\n').slice(0, MAX_TYPED);
       if ($('f-words')) $('f-words').value = state.words;
+      if (parts.kind === 'check') {
+        state.mode = 'check';
+        syncMode();
+      } else if (parts.kind === 'practice' || wantScript) {
+        state.mode = 'practice';
+        syncMode();
+        if (wantScript) pendingAutoScript = true;
+      }
       remember();
       drawWords();
     }
@@ -4065,15 +4380,22 @@
     extSymbols = symbols && extSym && typeof extSym.has === 'function' && typeof extSym.file === 'function' && typeof extSym.get === 'function' ? extSym : null;
     if (loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_work) setText('csv-label', loader.DEFAULT_LABELS.save_work);
     wire();
-    var rehearseCount = applyRehearseHash();
+    var hashParts = parseVocabHashParts(window.location && window.location.hash ? window.location.hash : '');
+    var rehearseCount = applyRehearseHash(hashParts);
     // "#check-mode" / "#practice-mode" (the front door's cards) start on that kind of file, whatever was remembered.
-    var rawHash = String(window.location && window.location.hash || '');
-    var kindHash = /^#(check|practice)-mode$/i.exec(rawHash);
-    if (kindHash) {
-      state.mode = kindHash[1].toLowerCase(); syncMode(); remember();
-      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    if (!rehearseCount) {
+      if (hashParts.kind === 'check') {
+        state.mode = 'check';
+        syncMode(); remember();
+        try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+      } else if (hashParts.kind === 'practice' || hashParts.script) {
+        state.mode = 'practice';
+        if (hashParts.script) pendingAutoScript = true;
+        syncMode(); remember();
+        try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+      }
     }
-    var wantStep2 = /^#step=2$/i.test(rawHash);
+    var wantStep2 = !!hashParts.step2;
     if (wantStep2) {
       try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
     }
@@ -4106,7 +4428,20 @@
       setText('rehearse-note', 'Loaded ' + count(rehearseCount, 'missed word') + ' from results. Review the questions below, or change the word list in step 1.');
       show('rehearse-note', true);
       if (bankState === 'loading') { pendingRehearseStep2 = true; goTo(1, true); }
-      else goTo(2, true);
+      else if (pendingAutoScript && state.mode !== 'check') {
+        redraft();
+        var readyCount = rows.filter(function (r) { return !!r.def; }).length;
+        if (readyCount >= 4) goTo(3, true);
+        else { goTo(2, true); openPendingVocabScript(); }
+      } else goTo(2, true);
+    } else if (pendingAutoScript && state.mode !== 'check' && listNow().words.length >= 4) {
+      if (bankState === 'loading') { pendingRehearseStep2 = true; goTo(1, true); }
+      else {
+        redraft();
+        var readyBare = rows.filter(function (r) { return !!r.def; }).length;
+        if (readyBare >= 4) goTo(3, true);
+        else { goTo(2, true); openPendingVocabScript(); }
+      }
     } else if (wantStep2 && listNow().words.length >= 4) {
       if (bankState === 'loading') { pendingRehearseStep2 = true; goTo(1, true); }
       else goTo(2, true);
@@ -4115,6 +4450,10 @@
         reopenNote('Loaded ' + count(rehearseCount, 'missed word') + ' from results. Add ' + count(4 - rehearseCount, 'more word') + ' so each question has 4 choices.', []);
       }
       goTo(1, true);
+      if (rehearseCount > 0 && pendingAutoScript && state.mode !== 'check' && bankState !== 'loading') {
+        redraft();
+        if (rows.length) openPendingVocabScript();
+      }
     }
     syncMyPictures();
     takeHanded();

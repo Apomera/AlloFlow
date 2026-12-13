@@ -1,19 +1,12 @@
-# Portland Learning Lab
+# AlloFlow Learning Lab
 
-This local prototype combines a student practice library, educator tools and a district walkthrough. Use fictional work for the pitch. Keep the full release on an educator device or behind school-managed access. **Switching views does not restrict access.** Share the separate student site or a student activity.
+This local prototype combines a student practice library, educator tools and, in a pilot build, a district walkthrough. Use fictional work for any demonstration. Keep the full release on an educator device or behind school-managed access. **Switching views does not restrict access.** Share the separate student site or a student activity.
 
-## Start the pitch
+## Pilot pages
 
-Choose **District preview → Tour** or open the educator site's `index.html#district-tour`. On narrow screens use the sliders button in the header. **Print pilot overview** makes a one-page proposal. At the end of the tour, **Print staff packet** includes that proposal, a blank classroom check-in and a hosting guide for IT. All pages use the school name and colors applied in Branding.
+Public builds use AlloFlow Packets. School setup opens on Branding. The district tour, overview, staff packet and team credits are hidden.
 
-The suggested two-week trial is a proposal for discussion. Use one comparable routine each week. Keep usual supports available and count one outcome per learner for each step reached. The class check-in has no names or individual records. Use the counts to decide which step to change. Check academic learning separately.
-
-1. **Plan a bus trip** opens a complete practice activity in a new tab. Choose a fictional code name. Ask which trip would arrive on time.
-2. **Teach M15** opens the subtraction lesson. Project **Open class display** and model 32 − 5. Use **Try worksheet** to open the first guided problem, 31 − 8. **Try a fictional class for M15** and the tour’s **Review math work** open three fictional returns. Look at a saved model, use **Back to files**, then choose **Teach together**. Only show the fresh class view. Keep teacher controls private.
-3. **Try Word Sounds** opens the recording preview. Select a language, switch between blending and rhyming and press Play. Try **Play slower**, **Larger text** or **Hide translation**. Open all 12 questions or choose **Send this practice home**. The practice words stay in English.
-4. **Choose activities** takes you to the weekly selections. Choose **Send all three home** for a ZIP with an optional bilingual start page.
-
-Use **Educators → Full tools** for the Packets makers, class tools and results. Students and families start with 47 full activities. The Edition 42 build also has 18 math lessons with matching worksheets and 23 additional interactive and printable sets. Short sample activities are in a separate section.
+For a private copy, copy `brands.local.example.json` to `brands.local.json` beside `build.cjs`. Edit the first entry, set `"pilot": true` and append `--local-brand` to the build command. The build prints `Using local brand (pilot pages on)`. You can also set `LAB_BRANDS` to an external file for a single build. Leave it unset for a public build. The local file and `README.pilot.local.md` are ignored by Git. Keep the output private because it includes your school details and credits.
 
 ## Follow one math skill through the week
 
@@ -29,7 +22,7 @@ For a multilingual class, select **Send lesson home → Download all 23 language
 ## Make a student site without a build
 
 1. In the educator copy, choose **Educators → Full tools → Choose three activities for the week**. Set the three selections and optionally choose one featured math lesson. A preview stays in this tab. The weekly family ZIP covers the three activities. For the lesson ZIP, use **Send lesson home** in Math Studio.
-2. Open **District preview → Branding**. Enter the school name, organization, optional location and palette. **Download student site** creates `Student-library.zip` locally with the whole practice library and your selections. **Export design** saves the smaller settings file for a future build.
+2. Open **School setup → Branding**. Enter the school name, organization, optional location and palette. **Download student site** creates `Student-library.zip` locally with the whole practice library and your selections. **Export design** saves the smaller settings file for a future build.
 3. Extract the ZIP. Open `index.html` to try the student copy offline. For hosting, give IT only the extracted student folder. Keep relative paths, including `practice/`, `math-studio/Students/` and `math-lessons/Students/`. Serve HTML, JavaScript, JSON, SVG and CSS as static files. Use a stable school-approved address and keep the last working ZIP for rollback.
 4. To change the selection on the hosted site, choose **Update the school site → Download featured.json** under the weekly picker. Have the site manager replace that one file. The library checks its own site on open, including on return from browser page cache. Use three different activity IDs from the catalog. The optional `mathLesson` is a local skill ID such as `unbundle`. An invalid update leaves the current selection in place. Do not cache this file indefinitely. Extracted offline copies keep their packaged selection.
 
@@ -113,20 +106,6 @@ Choose **Educators → Lesson planner** and select a teaching goal. Model the fi
 
 Each goal has a ready-made HTML download generated by the Packets math facts or read-along builder. The full tools remain separate and retain their own settings. To demonstrate a return, select Solve two-step equations, download the practice file and open it offline with a fictional code name. Complete the ticket booth questions and choose Save my work. Import that CSV under Review returned files and choose One student. The read-along is ungraded. Use the separate paper ticket to assess reasoning.
 
-## Suggested pitch credits
-
-**Aaron Pomeranz, PsyD**
-School Psychologist · Creator and Developer
-
-**Michael Boyd**
-Special Education Coordinator, Portland High School · Project Contributor
-
-Suggested introduction for Aaron
-
-> I created Portland Learning Lab to help students practice at school and at home. I’m grateful to Michael Boyd for bringing his perspective as Portland High’s Special Education Coordinator to the project. Together, we’d like to hear what would make it useful in your classrooms.
-
-Confirm Michael’s preferred credit before publishing. His role is listed in the [Portland Public Schools high school directory](https://www.portlandschools.org/department/enrollment/transition-to-high-school).
-
 ## More ways to demonstrate a lesson
 
 For **Math → Compare two plans**, ask students which bike rental they would choose for one hour. Have them predict when the cheaper option will change, then use the hour buttons to compare costs. A solid line represents A and a dashed line represents B. Both prices reach $10 at three hours. Ask students why the plan with the higher starting fee becomes cheaper on longer rides. The practice and exit ticket deliberately use different prices. All rental prices in these activities are fictional.
@@ -158,7 +137,7 @@ For a PHS audience, start with **Check the headline**. Ask whether the largest t
 1. Open **Words & sounds**. Play a direction, change the language and hide the text. Explain that the English learning target stays the same. The samples await fluent-speaker review.
 2. Try **A day on Casco Bay**. Choose bus, then ferry. A learner gets another try without losing their place. The remaining answers are wings and dock.
 3. Choose **Take home** beside the Casco Bay story. Pick a story and a home language. Save an offline file and open it through **Open a practice file**. Use **Print or save PDF** for paper. The words students practice stay in English. The translated directions are drafts. Each copy keeps the story and directions selected when it was made.
-4. In **District preview** choose **Branding** and try Bulldog Learning Lab or enter your own school name. Apply it. Open **Updates**, apply the collection and try Eastern Promenade. Use **Restore original** to undo it.
+4. In **School setup** choose **Branding** and try Bulldog Learning Lab or enter your own school name. Apply it. Open **Updates**, apply the collection and try Eastern Promenade. Use **Restore original** to undo it.
 5. Ask which school, activity and home languages would make the best starting point for a small pilot.
 
 ## Reusing a design and updating a story
@@ -190,8 +169,8 @@ node dev-tools/learning-bridge/student-smoke.cjs $lab $students "http://127.0.0.
 
 When replacing an existing math build, first run `node dev-tools/learning-bridge/upgrade-smoke.cjs "<previous-educator-folder>" "<new-educator-folder>"` on your two local Lab builds. It creates fictional work from the older blank worksheets and checks the newer review desk offline. A changed assignment identity or support needs review before a switch. Keep the older educator copy available for its original worksheets. There are 35 sets from Edition 37 and 39 from Edition 40, including two that share a code.
 
-The December 12, 2026 Portland build includes 47 activities across 69 practice files, 18 lessons with matching worksheets, 23 additional worksheet pairs and 232 original Edition 42 files. The separate student site has 221 files. The release checks compare hashes, the original Studio bytes, browser and CLI exports, student-only file paths, mobile layouts, printed pages, recorded prompts and fictional returns. These checks do not replace review by teachers, fluent speakers or district IT.
+The December 12, 2026 build includes 47 activities across 69 practice files, 18 lessons with matching worksheets, 23 additional worksheet pairs and 232 original Edition 42 files. The separate student site has 221 files. The release checks compare hashes, the original Studio bytes, browser and CLI exports, student-only file paths, mobile layouts, printed pages, recorded prompts and fictional returns. These checks do not replace review by teachers, fluent speakers or district IT.
 
 ## Scope
 
-This is an independent concept for discussion. The themes share Portland artwork and content. Some existing tools retain AlloFlow references. Hosted updates cover the featured selections and an optional story in the educator preview. There is no district deployment, automatic software distribution or student-data synchronization.
+This is an independent concept for discussion. Some sample stories use places in Portland, Maine. Some existing tools retain AlloFlow references. Hosted updates cover the featured selections and an optional story in the educator preview. There is no district deployment, automatic software distribution or student-data synchronization.

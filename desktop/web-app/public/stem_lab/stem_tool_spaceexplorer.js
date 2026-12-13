@@ -3537,7 +3537,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       var missionBlueprint = missionDossier ? buildNextMissionBlueprint(missionDossier, missionIntentAssessment, missionProtocol, missionCausalSummary, crewConsultReport, missionReflection) : null;
       var missionReasoningProgress = evaluateReasoningProgress(decisionLog);
       var reasoningScaffold = activeEvent ? buildReasoningScaffold(activeEvent, missionProtocol) : null;
-      var viewportWidth = ctx.viewportWidth || (typeof window !== 'undefined' ? window.innerWidth : 1024);
+      var viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1024;
       var isCompactViewport = viewportWidth < 640;
       var confirmAbort = !!d.confirmAbort;
       var interiorOrientation = (d.interiorOrientation && typeof d.interiorOrientation === 'object' && !Array.isArray(d.interiorOrientation)) ? d.interiorOrientation : createInteriorOrientation();

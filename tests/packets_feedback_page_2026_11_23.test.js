@@ -100,9 +100,15 @@ describe('the page', () => {
     const url = new URL(link.getAttribute('href'),'https://packets.test/site/' + name + '.html?code=Fox#practice=private');
     expect(url.href).toBe('https://packets.test/site/packets-feedback.html#from-' + name);
     const p = await openPage(url.hash);
-    expect(p.$('fb-page').value).toBe('other');
+    expect(p.$('fb-page').value).toBe(name);
     expect(p.$('fb-message').value).toBe('');
     expect(p.sent).toEqual([]);
+  });
+
+  it.each(['packets-cat', 'packets-literacy-cbm', 'packets-rti', 'packets-class', 'packets-lesson'])('selects %s directly from #from- hash', async name => {
+    const p = await openPage('#from-' + name);
+    expect(p.$('fb-page').value).toBe(name);
+    expect(F.payload(name, 'idea', 'Clearer labels.', { browser: 'chrome', device: 'computer' }).page).toBe(name);
   });
 
   it('shows what will be sent, word for word, and sends exactly that after the box is ticked', async () => {

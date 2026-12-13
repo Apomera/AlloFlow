@@ -59,7 +59,7 @@ describe('header themes and motion in actual browser surfaces',()=>{
 function astNodes(source){const nodes=[];const visit=node=>{if(!node||typeof node!=='object')return;nodes.push(node);for(const val of Object.values(node))if(Array.isArray(val))val.forEach(visit);else if(val&&typeof val==='object')visit(val);};visit(parse(source,{sourceType:'script',plugins:['jsx']}));return nodes;}
 const quiz=readFileSync('view_quiz_source.jsx','utf8'),audit=readFileSync('view_alignment_report_source.jsx','utf8'),preview=readFileSync('view_export_preview_source.jsx','utf8');
 const quizFn=astNodes(quiz).find(n=>n.type==='FunctionDeclaration'&&n.id?.name==='goToAssessmentQuestion');
-const auditFn=astNodes(audit).find(n=>n.type==='FunctionExpression'&&n.params[0]?.name==='ev'&&audit.slice(n.start,n.end).includes("document.getElementById('audit-' + r.dimensionKey)"));
+const auditFn=astNodes(audit).find(n=>n.type==='FunctionDeclaration'&&n.id?.name==='openAuditCheck');
 const previewNodes=astNodes(preview),helper=previewNodes.find(n=>n.type==='FunctionDeclaration'&&n.id?.name==='_builderPrefersReducedMotion');
 const jump=previewNodes.find(n=>n.type==='VariableDeclarator'&&n.id?.name==='jumpToHeading').init.arguments[0];
 describe('actual resource navigation handlers respect header motion',()=>{
@@ -68,7 +68,7 @@ describe('actual resource navigation handlers respect header motion',()=>{
   const doc={querySelector:()=>app?{}:null,getElementById:()=>node,createRange:()=>({selectNodeContents(){},collapse(){}}),defaultView:{getSelection:()=>({removeAllRanges(){},addRange(){}})}};
   const win={matchMedia:()=>({matches:os}),setTimeout:fn=>fn()};
   const common={document:doc,window:win,setTimeout:vi.fn(),r:{dimensionKey:'standards'}};
-  vm.runInNewContext('('+audit.slice(auditFn.start,auditFn.end)+')',common)({preventDefault(){}});
+  vm.runInNewContext('('+audit.slice(auditFn.start,auditFn.end)+')',common)({preventDefault(){}},'standards');
   expect(node.scrollIntoView).toHaveBeenLastCalledWith({behavior:app||os?'auto':'smooth',block:'start'});
   expect(node.focus).toHaveBeenCalledWith({preventScroll:true});if(app||os)expect(node.style.boxShadow).toBeUndefined();
   vm.runInNewContext('('+quiz.slice(quizFn.start,quizFn.end)+')',{...common,assessmentData:{questions:[{},{}]},setCurrentQuestionIdx:vi.fn(),setQuizVoiceReflectionIdx:vi.fn(),setReviewOpen:vi.fn()})(1);

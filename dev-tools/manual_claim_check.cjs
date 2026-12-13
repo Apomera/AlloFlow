@@ -445,6 +445,52 @@ function toolEvidence(src) {
     }
     if (items > 0) arrays[name] = items;
   }
+  // Many tools store preset/scenario/recipe tables as UPPER_CASE object maps rather
+  // than arrays (e.g. Water Cycle's WATER_CYCLE_PRESETS = { balanced: {...}, ... } = 5
+  // and WC_PRECIP_PRESETS = 6). Ignoring them made WC_MASS_BALANCE_PRESETS=4 look like
+  // the only preset definition in Water Cycle and falsely flagged the manual's true
+  // six-preset claim. Only homogeneous UPPER_CASE maps of >= 2 object literals count,
+  // so local camelCase helper lookups (like EvoLab's partial moduleNames) do not
+  // masquerade as full tool inventories.
+  const objDecl = /\b(?:const|let|var)\s+([A-Z][A-Z0-9_]{2,40})\s*=\s*\{/g;
+  let om;
+  while ((om = objDecl.exec(src))) {
+    const name = om[1];
+    if (Object.prototype.hasOwnProperty.call(arrays, name)) continue;
+    const open = src.indexOf('{', om.index + om[0].length - 1);
+    if (open < 0) continue;
+    let d = 0, end = -1, q = null;
+    for (let j = open; j < src.length && j < open + 200000; j++) {
+      const ch = src[j];
+      if (q) { if (ch === '\\') { j++; continue; } if (ch === q) q = null; continue; }
+      if (ch === '/' && src[j + 1] === '/') { const nl = src.indexOf('\n', j + 2); j = nl < 0 ? src.length : nl; continue; }
+      if (ch === '/' && src[j + 1] === '*') { const cl = src.indexOf('*/', j + 2); j = cl < 0 ? src.length : cl + 1; continue; }
+      if (ch === "'" || ch === '"' || ch === '`') { q = ch; continue; }
+      if (ch === '{' || ch === '[' || ch === '(') d++;
+      else if (ch === '}' || ch === ']' || ch === ')') { d--; if (d === 0) { end = j; break; } }
+    }
+    if (end === -1) continue;
+    let objVals = 0, nonObjVals = 0, i = open + 1, dd = 0;
+    q = null;
+    while (i < end) {
+      const ch = src[i];
+      if (q) { if (ch === '\\') { i += 2; continue; } if (ch === q) q = null; i++; continue; }
+      if (ch === '/' && src[i + 1] === '/') { const nl = src.indexOf('\n', i + 2); i = nl < 0 ? end : nl + 1; continue; }
+      if (ch === '/' && src[i + 1] === '*') { const cl = src.indexOf('*/', i + 2); i = cl < 0 ? end : cl + 2; continue; }
+      if (ch === "'" || ch === '"' || ch === '`') { q = ch; i++; continue; }
+      if (dd === 0 && ch === '(') nonObjVals++;
+      if (ch === '{' || ch === '[' || ch === '(') { dd++; i++; continue; }
+      if (ch === '}' || ch === ']' || ch === ')') { dd--; i++; continue; }
+      if (dd === 0 && ch === ':') {
+        let k = i + 1;
+        while (k < end && /\s/.test(src[k])) k++;
+        if (src[k] === '{') objVals++;
+        else nonObjVals++;
+      }
+      i++;
+    }
+    if (objVals >= 2 && nonObjVals === 0) arrays[name] = objVals;
+  }
   // A count can be quoted from a SELECT's options, not a definition array: Coaster Lab
   // has three guided design challenges in a select AND fifteen missions in MISSIONS.
   // Both numbers are right, and comparing three against fifteen called a correct
@@ -455,6 +501,47 @@ function toolEvidence(src) {
     const opts = (sel[2].match(new RegExp('<option', 'g')) || []).length;
     const key = sel[1].replace(new RegExp('^[a-z]+-'), '');
     if (opts > 1 && !Object.prototype.hasOwnProperty.call(arrays, key)) arrays[key] = opts;
+  }
+  // React tools render selects via createElement("select", { id: "..." }, ...) rather
+  // than HTML template strings — e.g. Water Cycle's wcScenarioPreset combines one
+  // literal "Custom controls" option with Object.keys(WATER_CYCLE_PRESETS).map(...)
+  // for 1 + 5 = 6 selectable presets. Only record a count when every dynamic .map()
+  // option source inside the select resolves to a known definition count.
+  const reactSelRe = /(?:createElement|\bh)\s*\(\s*['"]select['"]\s*,\s*\{/g;
+  let rsel;
+  while ((rsel = reactSelRe.exec(src))) {
+    const openParen = src.indexOf('(', rsel.index);
+    if (openParen < 0) continue;
+    let d = 0, end = -1, q = null;
+    for (let j = openParen; j < src.length && j < openParen + 10000; j++) {
+      const ch = src[j];
+      if (q) { if (ch === '\\') { j++; continue; } if (ch === q) q = null; continue; }
+      if (ch === '/' && src[j + 1] === '/') { const nl = src.indexOf('\n', j + 2); j = nl < 0 ? src.length : nl; continue; }
+      if (ch === '/' && src[j + 1] === '*') { const cl = src.indexOf('*/', j + 2); j = cl < 0 ? src.length : cl + 1; continue; }
+      if (ch === "'" || ch === '"' || ch === '`') { q = ch; continue; }
+      if (ch === '(' || ch === '{' || ch === '[') d++;
+      else if (ch === ')' || ch === '}' || ch === ']') { d--; if (d === 0) { end = j; break; } }
+    }
+    if (end === -1) continue;
+    const body = src.slice(openParen + 1, end);
+    const idMatch = body.match(/\bid\s*:\s*['"]([A-Za-z0-9_-]{3,40})['"]/);
+    if (!idMatch) continue;
+    const key = idMatch[1].replace(/^[a-z]+-/, '');
+    if (Object.prototype.hasOwnProperty.call(arrays, key)) continue;
+    const mapRe = /(?:Object\.(?:keys|values|entries)\s*\(\s*([A-Za-z][A-Za-z0-9_]{2,40})\s*\)|([A-Za-z][A-Za-z0-9_]{2,40}))\.map\s*\(/g;
+    let mm, dynamicTotal = 0, dynamicOptCalls = 0, unresolvedMap = false;
+    while ((mm = mapRe.exec(body))) {
+      const srcName = mm[1] || mm[2];
+      const sliceAfter = body.slice(mm.index, mm.index + 400);
+      if (!/(?:createElement|\bh)\s*\(\s*['"]option['"]/.test(sliceAfter)) continue;
+      if (!Object.prototype.hasOwnProperty.call(arrays, srcName)) { unresolvedMap = true; break; }
+      dynamicTotal += arrays[srcName];
+      dynamicOptCalls++;
+    }
+    if (unresolvedMap) continue;
+    const allOptCalls = (body.match(/(?:createElement|\bh)\s*\(\s*['"]option['"]/g) || []).length;
+    const total = dynamicTotal + Math.max(0, allOptCalls - dynamicOptCalls);
+    if (total > 1) arrays[key] = total;
   }
   return { strings: strings, arrays: arrays };
 }
@@ -702,16 +789,28 @@ function selftest() {
   return { pass: pass, ran: ran };
 }
 
-(async function () {
-  if (arg('selftest', false)) {
-    const r = selftest();
-    process.exit(r.ran > 0 && r.pass === r.ran ? 0 : 1);
-  }
-  const catalog = JSON.parse(fs.readFileSync(CATALOG, 'utf8'));
-  let items = catalog.items.filter(function (i) { return i.format === 'STEM tool teacher manual'; });
-  if (ONLY) items = items.filter(function (i) { return i.href === ONLY || i.id === ONLY; });
-  if (!items.length) { console.error('no catalogued manual matches ' + ONLY); process.exit(2); }
-  const results = [];
-  for (const it of items) results.push(await checkOne(it));
-  report(results);
-})().catch(function (e) { console.error('manual_claim_check: ' + e.message); process.exit(1); });
+module.exports = {
+  manualText: manualText,
+  namedControls: namedControls,
+  extractClaims: extractClaims,
+  toolEvidence: toolEvidence,
+  judgeLocal: judgeLocal,
+  checkOne: checkOne,
+  selftest: selftest
+};
+
+if (require.main === module) {
+  (async function () {
+    if (arg('selftest', false)) {
+      const r = selftest();
+      process.exit(r.ran > 0 && r.pass === r.ran ? 0 : 1);
+    }
+    const catalog = JSON.parse(fs.readFileSync(CATALOG, 'utf8'));
+    let items = catalog.items.filter(function (i) { return i.format === 'STEM tool teacher manual'; });
+    if (ONLY) items = items.filter(function (i) { return i.href === ONLY || i.id === ONLY; });
+    if (!items.length) { console.error('no catalogued manual matches ' + ONLY); process.exit(2); }
+    const results = [];
+    for (const it of items) results.push(await checkOne(it));
+    report(results);
+  })().catch(function (e) { console.error('manual_claim_check: ' + e.message); process.exit(1); });
+}

@@ -217,10 +217,14 @@ describe('the recordings (' + DATA + ')', () => {
     for (const m of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) expect(read(m + '/' + DATA) === read(DATA), m).toBe(true);
   });
 
-  it('the page loads them before the builder', () => {
+  it('the page loads them on demand via packets-sound-check.js (not blocking initial load)', () => {
+    // 2026-12-12: moved 2.40 MB packets_sound_check_audio.js off eager <script> onto on-demand lazy load in packets-sound-check.js (registered in build_packets_site.cjs RUNTIME).
     const html = read('packets-sound-check.html');
-    expect(html.indexOf('<script src="' + DATA + '" defer></script>')).toBeGreaterThan(0);
-    expect(html.indexOf(DATA)).toBeLessThan(html.indexOf('packet_sound_check_builder.js'));
+    const js = read('packets-sound-check.js');
+    const siteBuilder = read('dev-tools/build_packets_site.cjs');
+    expect(html.indexOf('<script src="' + DATA + '" defer></script>')).toBe(-1);
+    expect(js).toContain("sc.src = '" + DATA + "'");
+    expect(siteBuilder).toContain("'" + DATA + "'");
   });
 });
 

@@ -247,9 +247,10 @@ describe('Wave 6 Step 3 UI buttons: Download worksheet & Download classroom bund
       '02-Worksheet-Scaffolded.html',
       '03-Worksheet-Independent.html',
       '04-Teacher-Answer-Key.html',
-      // Word copies added by 6f07776b4d; README by 674ad195a5.
+      // Word copies added by 6f07776b4d; Teacher Routine added 2026-12-12; README by 674ad195a5.
       '05-Worksheet-Scaffolded.docx',
       '06-Worksheet-Independent.docx',
+      '07-Teacher-Routine.html',
       '00-README.txt',
     ]);
 

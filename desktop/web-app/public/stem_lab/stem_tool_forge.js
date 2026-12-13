@@ -57,19 +57,24 @@
   'use strict';
 
   // ── the ctx surface (what the host injects into render(ctx)) ──
-  // STEM + shared. Mirrors check_stem_render.cjs makeCtx() keys.
+  // STEM + shared. Mirrors stem_lab_module.js _ctx + StemPluginBridge & check_stem_render.cjs.
   var STEM_CTX = [
     'React', 'toolData', 'setToolData', 'update', 'updateMulti',
     'setStemLabTool', 'setStemLabTab', 'stemLabTab', 'stemLabTool',
     'toolSnapshots', 'setToolSnapshots',
     'addToast', 'awardXP', 'getXP', 'announceToSR', 'canvasNarrate',
     'setCanvasNarrateEnabled', 'celebrate', 'markQuest',
-    'callGemini', 'getHint', 'aiHintsEnabled', 'aiChat',
-    'sourceText', 'inputText', 'sourceTopic', 'gradeLevel', 'gradeBand',
-    'gridRange', 't', 'icons', 'saveSnapshot', 'renderTutorial', 'beep',
-    'callTTS', 'callImagen', 'callGeminiVision', 'callGeminiImageEdit',
+    'callGemini', 'ai', 'generateText', 'getHint', 'aiHintsEnabled', 'aiChat',
+    'aiAvailable', 'aiImagesAvailable', 'aiVisionAvailable', 'aiImageEditAvailable',
+    'sourceText', 'inputText', 'sourceTopic', 'sourceProvenance', 'readingSource',
+    'onReturnToReading', 'sourceLocator', 'sourceType', 'gradeLevel', 'gradeBand',
+    'gridRange', 't', 'lang', 'locale', 'uiLanguage', 'dir', 'language',
+    'icons', 'saveSnapshot', 'saveLocal', 'storageDB', 'journeyEntry',
+    'onUseArtwork', 'screenCrisisText', 'fenceUntrusted',
+    'renderTutorial', 'beep',
+    'callTTS', 'stopTTS', 'setToolVoice', 'callImagen', 'callGeminiVision', 'callGeminiImageEdit',
     'srOnly', 'a11yClick', 'canvasA11yDesc', 'props',
-    'activeSessionCode', 'studentNickname', 'isTeacherMode',
+    'activeProfileId', 'activeSessionCode', 'studentNickname', 'isTeacherMode', 'embedded',
     'isDark', 'isContrast', 'reduceMotion', 'theme', 'pal',
     'labToolData', 'setLabToolData',
     // shared tool-family state the host injects (angles / multTable / explore / coding)
@@ -80,7 +85,8 @@
     'multTableFeedback', 'setMultTableFeedback', 'multTableHidden', 'setMultTableHidden',
     'multTableHover', 'setMultTableHover', 'multTableRevealed', 'setMultTableRevealed',
     // host internals tools may read (not encouraged, but injected — so not "unknown")
-    '_codingCanvasRef', '_tutGalaxy', '_renderingFlag',
+    '_codingCanvasRef', '_tutGalaxy', '_tutCompanionPlanting', '_tutCalculus',
+    '_tutPhysics', '_tutCoding', '_renderingFlag', 'pluginInstanceToken',
   ];
   // SEL Hub adds. Mirrors check_sel_render.cjs.
   var SEL_CTX = [

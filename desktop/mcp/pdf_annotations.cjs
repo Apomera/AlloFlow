@@ -9,6 +9,24 @@
 
 const keyWords = (s) => String(s || '').slice(0, 20000).normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
+function validViewportTransform(vt) {
+  return Array.isArray(vt) && vt.length === 6 && vt.every(Number.isFinite);
+}
+
+function projectPdfRectToViewport(rect, vt) {
+  const [a, b, c, d, e, f] = vt;
+  const xs = [rect[0], rect[2]];
+  const ys = [rect[1], rect[3]];
+  const vxs = [], vys = [];
+  for (const x of xs) {
+    for (const y of ys) {
+      vxs.push(a * x + c * y + e);
+      vys.push(b * x + d * y + f);
+    }
+  }
+  return [Math.min(...vxs), Math.min(...vys), Math.max(...vxs), Math.max(...vys)];
+}
+
 function fillFromScanReading(annotations, reading) {
   const pages = reading && Array.isArray(reading.pages) ? reading.pages : [];
   let filled = 0;
@@ -16,6 +34,9 @@ function fillFromScanReading(annotations, reading) {
     if (!a || typeof a !== 'object') continue;
     const pg = pages.find((p) => p && p.pageNum === a.page);
     if (!pg || !Array.isArray(pg.words) || !pg.words.length) continue;
+    const vt = validViewportTransform(pg.viewportTransform) ? pg.viewportTransform
+      : (validViewportTransform(a.viewportTransform) ? a.viewportTransform : null);
+    if (vt && !validViewportTransform(a.viewportTransform)) a.viewportTransform = vt;
     const rawPgW = Number(pg.pageW), rawPgH = Number(pg.pageH);
     const rawAW = Number(a.pageW), rawAH = Number(a.pageH);
     const pageW = Number.isFinite(rawPgW) && rawPgW > 0 ? rawPgW : (Number.isFinite(rawAW) && rawAW > 0 ? rawAW : 612);
@@ -26,27 +47,38 @@ function fillFromScanReading(annotations, reading) {
     const hasMarked = typeof a.markedText === 'string' && a.markedText.trim().length > 0;
     const hasNear = typeof a.nearText === 'string' && a.nearText.trim().length > 0;
     if (!hasMarked && Array.isArray(a.quads) && a.quads.length) {
+      const vpQuads = vt
+        ? a.quads.filter((q) => Array.isArray(q) && q.length >= 4 && q.slice(0, 4).every(Number.isFinite)).map((q) => projectPdfRectToViewport(q, vt))
+        : null;
       const picked = [];
       pg.words.forEach((w, i) => {
         if (!w || typeof w.t !== 'string' || !Number.isFinite(w.x0) || !Number.isFinite(w.x1) || !Number.isFinite(w.y0) || !Number.isFinite(w.y1)) return;
-        // reading box (top-left origin) -> PDF space (bottom-left origin), centre point
-        const cx = ((w.x0 + w.x1) / 2) * sx, cy = (pageH - (w.y0 + w.y1) / 2) * sy;
-        if (a.quads.some((q) => Array.isArray(q) && q.length >= 4
-          && Number.isFinite(q[0]) && Number.isFinite(q[1]) && Number.isFinite(q[2]) && Number.isFinite(q[3])
-          && cx >= Math.min(q[0], q[2]) - 1 && cx <= Math.max(q[0], q[2]) + 1
-          && cy >= Math.min(q[1], q[3]) - 1 && cy <= Math.max(q[1], q[3]) + 1)) picked.push({ i, t: w.t });
+        if (vpQuads) {
+          // Compare directly in display-viewport space (top-left origin, rotated/CropBox-adjusted).
+          const vcx = ((w.x0 + w.x1) / 2) * sx, vcy = ((w.y0 + w.y1) / 2) * sy;
+          if (vpQuads.some((q) => vcx >= q[0] - 1 && vcx <= q[2] + 1 && vcy >= q[1] - 1 && vcy <= q[3] + 1)) picked.push({ i, t: w.t });
+        } else {
+          // Fallback without viewportTransform: reading box (top-left origin) -> PDF space (bottom-left origin), centre point
+          const cx = ((w.x0 + w.x1) / 2) * sx, cy = (pageH - (w.y0 + w.y1) / 2) * sy;
+          if (a.quads.some((q) => Array.isArray(q) && q.length >= 4
+            && Number.isFinite(q[0]) && Number.isFinite(q[1]) && Number.isFinite(q[2]) && Number.isFinite(q[3])
+            && cx >= Math.min(q[0], q[2]) - 1 && cx <= Math.max(q[0], q[2]) + 1
+            && cy >= Math.min(q[1], q[3]) - 1 && cy <= Math.max(q[1], q[3]) + 1)) picked.push({ i, t: w.t });
+        }
       });
       if (picked.length) { a.markedText = picked.sort((x, y) => x.i - y.i).map((x) => x.t).join(' ').slice(0, 1000); a.markedFrom = 'scan reading'; filled++; continue; }
     }
     // Non-markup scan annotations (sticky notes, text boxes, shapes) have no quads and no PDF text layer:
     // recover nearText from the nearest scan-reading line within 30pt of the annotation center.
     if (!hasMarked && !hasNear && Array.isArray(a.rect) && a.rect.length === 4 && a.rect.every(Number.isFinite)) {
-      const rcy = (a.rect[1] + a.rect[3]) / 2;
+      const vpRect = vt ? projectPdfRectToViewport(a.rect, vt) : null;
+      const rcy = vpRect ? (vpRect[1] + vpRect[3]) / 2 : (a.rect[1] + a.rect[3]) / 2;
       let best = null;
       const positioned = [];
       pg.words.forEach((w, i) => {
         if (!w || typeof w.t !== 'string' || !w.t.trim() || !Number.isFinite(w.x0) || !Number.isFinite(w.x1) || !Number.isFinite(w.y0) || !Number.isFinite(w.y1)) return;
-        const cx = ((w.x0 + w.x1) / 2) * sx, cy = (pageH - (w.y0 + w.y1) / 2) * sy;
+        const cx = ((w.x0 + w.x1) / 2) * sx;
+        const cy = vpRect ? ((w.y0 + w.y1) / 2) * sy : (pageH - (w.y0 + w.y1) / 2) * sy;
         positioned.push({ i, cx, cy, t: w.t.trim() });
         const d = Math.abs(cy - rcy);
         if (d <= 30 && (!best || d < best.d)) best = { d, y: cy };
@@ -97,7 +129,15 @@ function matchToOutline(text, items) {
 function matchImage(a, items) {
   if (!a || !Array.isArray(a.rect) || a.rect.length < 4 || !a.rect.slice(0, 4).every(Number.isFinite)
     || !Number.isFinite(a.pageW) || !(a.pageW > 0) || !Number.isFinite(a.pageH) || !(a.pageH > 0) || !Array.isArray(items)) return null;
-  const fx = ((a.rect[0] + a.rect[2]) / 2) / a.pageW, fy = 1 - ((a.rect[1] + a.rect[3]) / 2) / a.pageH;
+  let fx, fy;
+  if (validViewportTransform(a.viewportTransform)) {
+    const vr = projectPdfRectToViewport(a.rect, a.viewportTransform);
+    fx = ((vr[0] + vr[2]) / 2) / a.pageW;
+    fy = ((vr[1] + vr[3]) / 2) / a.pageH;
+  } else {
+    fx = ((a.rect[0] + a.rect[2]) / 2) / a.pageW;
+    fy = 1 - ((a.rect[1] + a.rect[3]) / 2) / a.pageH;
+  }
   let best = null;
   for (const it of items) {
     const c = it && it.kind === 'image' && it.crop;

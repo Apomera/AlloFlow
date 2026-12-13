@@ -236,7 +236,8 @@ describe('the pages as files', () => {
         : 'This page runs without AI. No account. Nothing you choose leaves your device.');
       // 2026-11-23: the front door's footer also holds About Packets and the guide for school IT (they were in a note under the cards).
       // 2026-11-23: every Packets page's footer also links "Send feedback" (packets-feedback.html), before "More from AlloFlow".
-      expect([...doc.querySelectorAll('footer a')].map((link) => link.textContent), file).toEqual(file === 'packets.html' ? ['About Packets', 'Guide for school IT', 'Send feedback', 'More from AlloFlow'] : ['Send feedback', 'More from AlloFlow']);
+      // 2026-12-13: "What it is based on" (packets-research.html) joined the front-door footer beside About Packets.
+      expect([...doc.querySelectorAll('footer a')].map((link) => link.textContent), file).toEqual(file === 'packets.html' ? ['About Packets', 'What it is based on', 'Guide for school IT', 'Send feedback', 'More from AlloFlow'] : ['Send feedback', 'More from AlloFlow']);
     }
     expect(read('packets.css')).toMatch(/:focus-visible\s*\{[^}]*outline:\s*3px/);
     expect(read('packets.css')).toMatch(/prefers-reduced-motion/);
@@ -350,7 +351,9 @@ describe('the pages as files', () => {
       // 2026-12-01 (Decision 1): Dedicated 1-minute Literacy CBM checks (ORF, NWF, LNF, RAN).
       'packets-literacy-cbm.html',
       // 2026-12-07: the Word Sounds goal also links straight to the maker with Dynamic practice chosen.
-      'packets-make.html#help=dynamic'].sort());
+      'packets-make.html#help=dynamic',
+      // 2026-12-13: Math Intervention Studio launcher and "What Packets is based on" research page.
+      'packets-math-studio.html', 'packets-research.html'].sort());
     expect(pairs(doc, 'a[href="packets-it.html"]').map((pair, i) => [pair[0], !!doc.querySelectorAll('a[href="packets-it.html"]')[i].closest('#check')])).toEqual([['Guide for school IT', true], ['Guide for school IT', false]]);
     // Results: one box. The QR page is a link inside it, said in plain words.
     const results = doc.querySelector('.door-results');
@@ -395,13 +398,13 @@ describe('the pages as files', () => {
     // 2026-12-10: the same thirteen links, each under its subject (preserving 2026-12-09 plain wording).
     expect(folds.map((fold) => pairs(fold, 'a'))).toEqual([
       [['Choice, Sort & Write', 'packets-choice.html'], ['Present & print word cards', 'packets-present-export.html'], ['Find a picture', 'packets-pictures.html']],
-      [['Visual Math Manipulatives', 'packets-manipulatives.html'], ['STEM quick checks', 'packets-stem-lab.html']],
+      [['Visual Math Manipulatives', 'packets-manipulatives.html'], ['Math Intervention Studio', 'packets-math-studio.html'], ['STEM quick checks', 'packets-stem-lab.html']],
       [['Life Skills & Transition', 'packets-life-skills.html'], ['AAC Boards', 'packets-aac.html'], ['Focus & Calm-Down Tools', 'packets-sel.html']],
       [['Starter Pack Library', 'packets-packs.html'], ['Unit Playlists', 'packets-playlist.html'], ['Turn an AlloFlow activity into a packet', 'packets-compile.html']],
       pairs(voiceDoor, 'a'),
     ]);
     expect(more.textContent).toContain('PowerPoint slides');
-    expect(pairs(doc, 'footer a')).toEqual([['About Packets', 'packets-about.html'], ['Guide for school IT', 'packets-it.html'], ['Send feedback', 'packets-feedback.html#from-packets'], ['More from AlloFlow', './']]);
+    expect(pairs(doc, 'footer a')).toEqual([['About Packets', 'packets-about.html'], ['What it is based on', 'packets-research.html'], ['Guide for school IT', 'packets-it.html'], ['Send feedback', 'packets-feedback.html#from-packets'], ['More from AlloFlow', './']]);
     expect(doc.querySelectorAll('.facts')).toHaveLength(1);
     expect(doc.querySelector('#what .how + .facts').textContent).toMatch(/^One file\. .* Works with no internet\.$/);
     expect([parse('packets-make.html').querySelector('h1').textContent, parse('packets-math-practice.html').querySelector('h1').textContent, parse('packets-check.html').querySelector('h1').textContent])
@@ -473,9 +476,10 @@ describe('the pages as files', () => {
     const scripts = [...parse('packets-make.html').querySelectorAll('script')].map((script) => script.getAttribute('src'));
     // 2026-11-27 (Help Ladder Section 1.1): added shared phoneme_bank_data.js before packets-words.js.
     // 2026-12-01: packets_l1_phonology.js powers the Home language sound focus helper in Step 2.
+    // 2026-12-12: packets_sound_teach_studio.js powers direct 3-beat Sound Teaching Sequences outside Dynamic check.
     expect(scripts).toEqual(['packets-page.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'word_sounds_packet_builder.js',
       'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js',
-      'packets_my_words.js', 'phoneme_bank_data.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets-print-cards.js', 'packets_station_bilingual.js', 'packets_l1_phonology.js', 'packets-make.js']);
+      'packets_my_words.js', 'phoneme_bank_data.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets-print-cards.js', 'packets_station_bilingual.js', 'packets_l1_phonology.js', 'packets_sound_teach_studio.js', 'packets-make.js']);
     // The picture index is small (it says which words have a picture); the drawings load only when a file is made with them.
     expect(statSync('word_sounds_symbols_en.js').size).toBeLessThan(40000);
     const megabytes = scripts.reduce((sum, file) => sum + statSync(file).size, 0) / 1e6;
@@ -484,10 +488,11 @@ describe('the pages as files', () => {
     // 2026-11-26: scripts grew to ~4.53 MB (~4.32 MiB) across Waves 51-60 (Frayer, Cornell, CER, Switch scan, print-cards parity).
     // 2026-12-04: scripts grew to ~5.04 MB across Waves 61-136 + L1 contrastive phonology.
     // 2026-12-11: the initial scripts total 5.84 MB.
-    expect(read('packets-make.html')).toContain('Getting the word lists, about 5.8 MB.');
-    expect(Math.abs(megabytes - 5.8)).toBeLessThan(0.2);
+    // 2026-12-12: the initial scripts total ~6.31 MB after DI flow upgrades and direct Sound Teaching Sequences studio.
+    expect(read('packets-make.html')).toContain('Getting the word lists, about 6.3 MB.');
+    expect(Math.abs(megabytes - 6.3)).toBeLessThan(0.2);
     expect(megabytes).toBeGreaterThan(4.0);
-    expect(megabytes).toBeLessThan(6.0);
+    expect(megabytes).toBeLessThan(6.6);
   });
 
   it('the maker says exactly what the server can see, now that some sound files depend on the words', () => {
@@ -2256,7 +2261,7 @@ describe('the two small scripts', { timeout: 25000 }, () => {
       expect(q('.student-door').hidden).toBe(false);
       expect(d.querySelectorAll('.guide-choice')).toHaveLength(3);
       const goals = ['practice', 'progress', 'teach'];
-      const subjects = ['reading', 'reading-checks', 'reading-together', 'math-practice'];
+      const subjects = ['reading', 'reading-checks', 'reading-together', 'math-practice', 'math-together'];
       for (const branch of [...goals, ...subjects]) {
         visit('#' + branch);
         expect(d.activeElement).toBe(q('#guide-question'));
@@ -2630,8 +2635,9 @@ describe('the maker: quick make, the word count, Pick different words and More o
     expect(paperMore.hasAttribute('open')).toBe(false);
     expect(paperMore.querySelector('summary .more-name').textContent).toBe('More to print and download');
     expect(paperMore.querySelector('summary .more-now').id).toBe('paper-more-now');
-    expect([...paperMore.querySelectorAll('.paper-row > *')].map((node) => node.id)).toEqual(['print-di-script', 'worksheet-audio', 'download-bundle']);
-    expect([...paperMore.querySelectorAll('p.hint')].map((node) => node.id)).toEqual(['di-script-hint', 'bundle-hint']);
+    // 2026-12-12: direct Sound Teaching Sequences button + hint alongside Teacher script inside #paper-more.
+    expect([...paperMore.querySelectorAll('.paper-row > *')].map((node) => node.id)).toEqual(['print-di-script', 'open-sound-teach', 'worksheet-audio', 'download-bundle']);
+    expect([...paperMore.querySelectorAll('p.hint')].map((node) => node.id)).toEqual(['di-script-hint', 'sound-teach-hint', 'bundle-hint']);
     const page = await openMaker();
     // Step 1: the groups are boxes, open where an activity is chosen; the line says how many.
     const groups = [...page.d.querySelectorAll('#strands details.strand')];

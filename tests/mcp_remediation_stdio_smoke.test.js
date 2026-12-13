@@ -154,7 +154,7 @@ describe('remediation MCP: protocol + tool registry', () => {
   it('lists exactly the registered tools, underscore-named, each with title + annotations', async () => {
     const { tools } = (await request('tools/list', {})).result;
     expect(tools.map((t) => t.name).sort()).toEqual([
-      'apply_form_fields', 'audit_html', 'audit_two_engines', 'check_document_structure', 'describe_images', 'detect_form_fields', 'document_narrate_start', 'document_narration_preflight', 'document_narration_voices',
+      'apply_form_fields', 'apply_text_correction', 'audit_html', 'audit_two_engines', 'check_document_facts', 'check_document_structure', 'describe_images', 'detect_form_fields', 'document_narrate_start', 'document_narration_preflight', 'document_narration_voices',
       'edit_accessible_html', 'export_accessible_office', 'export_alt_format',
       'extract_document_text', 'fix_contrast', 'generate_conformance_report', 'generate_resource_pack', 'outline_accessible_html',
       'pdf_audit', 'pdf_batch_audit_start', 'pdf_batch_remediate_start', 'pdf_finalize_edited_html', 'pdf_finalize_edited_html_start', 'pdf_read_annotations', 'pdf_release_held_tagged_pdf', 'pdf_remediate',
@@ -244,7 +244,7 @@ describe('remediation MCP: protocol + tool registry', () => {
     expect(cap.geminiRequiredToolNames).toContain('pdf_remediate');
     expect(cap.geminiRequiredToolNames).not.toContain('pdf_validate_ua');
     expect(cap.keylessToolNames).toContain('generate_resource_pack');
-    expect(new Set([...cap.keylessToolNames, ...cap.geminiRequiredToolNames]).size).toBe(47);
+    expect(new Set([...cap.keylessToolNames, ...cap.geminiRequiredToolNames]).size).toBe(49);
     // The agent-bridge lane is keyless by construction — the client's model is the engine —
     // and its description-level honesty (prompts surface to the client) rides the note field.
     expect(cap.keylessToolNames).toContain('pdf_remediate_agent_start');
@@ -265,8 +265,8 @@ describe('remediation MCP: protocol + tool registry', () => {
       cap.dataHandling.credentialCheckToolNames,
       cap.dataHandling.geminiDocumentEgressToolNames,
     ];
-    expect(new Set(privacyGroups.flat()).size).toBe(47);
-    expect(privacyGroups.reduce((sum, group) => sum + group.length, 0)).toBe(47); // disjoint, not merely exhaustive
+    expect(new Set(privacyGroups.flat()).size).toBe(49);
+    expect(privacyGroups.reduce((sum, group) => sum + group.length, 0)).toBe(49); // disjoint, not merely exhaustive
     // A key check contacts Gemini but sends no document content, so it must be in
     // neither the offline list nor the document-egress list.
     expect(cap.dataHandling.credentialCheckToolNames).toEqual(['remediation_verify_key']);
@@ -357,7 +357,7 @@ describe('remediation MCP: protocol + tool registry', () => {
     const staged = join(tmp, 'clean-mcpb-layout');
     built.stageBundle(staged);
     const manifest = JSON.parse(readFileSync(join(staged, 'manifest.json'), 'utf8'));
-    expect(manifest.tools).toHaveLength(47);
+    expect(manifest.tools).toHaveLength(49);
     expect(readFileSync(join(staged, 'server', 'vendor', 'manifest.json'), 'utf8')).toContain('"schema": 1');
     expect(readFileSync(join(staged, 'server', 'vendor', 'THIRD_PARTY_NOTICES.md'), 'utf8')).toMatch(/axe-core/i);
 
@@ -398,7 +398,7 @@ describe('remediation MCP: protocol + tool registry', () => {
       const initialized = await rpc(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'clean-stage', version: '1' } });
       expect(initialized.result.serverInfo.name).toBe('alloflow-remediation');
       const listed = await rpc(2, 'tools/list', {});
-      expect(listed.result.tools).toHaveLength(47);
+      expect(listed.result.tools).toHaveLength(49);
       const capabilities = await rpc(3, 'tools/call', { name: 'remediation_capabilities', arguments: {} });
       const cleanCap = capabilities.result.structuredContent;
       expect(cleanCap.vendorAssets.present).toBe(true);

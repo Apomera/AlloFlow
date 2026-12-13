@@ -843,6 +843,25 @@
     "workbench_kicker": "Molecular biology workbench",
     "pill_strand": "Strand",
     "pill_peptide": "Peptide",
-    "pill_station": "Station"
+    "pill_station": "Station",
+    "viz_pair_aria_1129": "Base-pairing model with {n} pairs. Top coding strand: {top}. Bottom template strand: {bottom}. Each A meets a T and each G meets a C.",
+    "viz_pair_caption_1129": "Model, not to scale. Top: coding strand, 5′ to 3′. Bottom: template strand, 3′ to 5′. A and T fit with a point and a notch. G and C fit with a tab and a slot. The short lines are hydrogen bonds: 2 for A-T, 3 for G-C.",
+    "viz_first_n_1129": "Showing the first {shown} of {total} bases.",
+    "viz_repl_aria_1129": "Replication model: {step} of {n} base pairs copied. Copy 1: old strand {c1p} with new strand {c1f}. Copy 2: new strand {c2f} with old strand {c2p}.",
+    "viz_repl_match_1129": "Check: Copy 1 and Copy 2 both match the starting DNA, pair for pair. Each copy has one old strand and one new strand.",
+    "viz_repl_differ_1129": "The copies do not match the starting DNA. Reset and copy again.",
+    "viz_repl_caption_1129": "Model, not to scale. Solid bars are the old parent strands. Pale bars with dashed edges are new strands. Each new base fits the old base across from it.",
+    "viz_tx_aria_1129": "Transcription model: {step} of {n} RNA bases made. Template strand: {template}. mRNA so far: {rna}.",
+    "viz_tx_caption_1129": "Model, not to scale. RNA polymerase reads the template strand. Each new RNA base fits the template base: A with U, T with A, G with C, C with G. The new mRNA (pale, dashed) matches the coding strand, with U in place of T.",
+    "viz_none_1129": "none",
+    "viz_ribo_aria_1129": "Ribosome model, frame plus {frame}. Codon {k} of {n}. Amino-acid chain: {chain}.",
+    "viz_ribo_none_1129": "This frame has no AUG start codon, so the ribosome has nothing to read.",
+    "viz_ribo_stop_1129": "Stop codon {codon}: the ribosome lets go. Protein: {chain}.",
+    "viz_ribo_end_1129": "The fragment ended before a stop codon. Chain so far: {chain}.",
+    "viz_ribo_start_1129": "The ribosome sits on the start codon {codon}. Press Translate or Read one codon.",
+    "viz_ribo_now_1129": "Next codon {k} of {n}: {codon}. Chain so far: {chain}.",
+    "viz_ribo_caption_1129": "Model, not to scale. The ribosome reads one codon (3 bases) at a time. Each codon adds one amino acid to the chain until a stop codon.",
+    "viz_read_one_codon_1129": "Read one codon",
+    "viz_ribo_anim_1129": "Show the animated ribosome view"
   }
 }

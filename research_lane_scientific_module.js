@@ -3028,7 +3028,7 @@ function tr(tFn, key, fallback, params) {
     ));
   }
   function TextareaCard(props) {
-    return /* @__PURE__ */ React.createElement("div", { className: "rls-card", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", fontWeight: 700, color: "#1e293b", display: "block" } }, props.label, props.help && /* @__PURE__ */ React.createElement("span", { style: { display: "block", margin: "4px 0", fontSize: "11px", fontWeight: 400, color: "#475569", lineHeight: 1.5 } }, props.help), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "rls-card", "data-help-key": "research_lane_textarea", style: { padding: "12px", borderRadius: "12px", background: "#fff", border: "1px solid #94a3b8" } }, /* @__PURE__ */ React.createElement("label", { style: { fontSize: "12px", fontWeight: 700, color: "#1e293b", display: "block" } }, props.label, props.help && /* @__PURE__ */ React.createElement("span", { style: { display: "block", margin: "4px 0", fontSize: "11px", fontWeight: 400, color: "#475569", lineHeight: 1.5 } }, props.help), /* @__PURE__ */ React.createElement(
       "textarea",
       {
         className: "rls-input",

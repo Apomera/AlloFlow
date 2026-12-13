@@ -2685,11 +2685,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       var X = ctx.icons.X;
       var GripVertical = ctx.icons.GripVertical;
       var announceToSR = ctx.announceToSR;
-      // Never bound here, though it is used to offer an AI hint after a wrong
-      // quiz answer — so answering incorrectly threw instead of showing help.
-      // Bound the way stem_tool_money.js does it; the host has since retired
-      // this component, so it is normally null and the call site now guards.
-      var StemAIHintButton = ctx.StemAIHintButton || null;
+      // Bound as null: the host has since retired StemAIHintButton, and the call site guards.
+      var StemAIHintButton = null;
       var awardStemXP = ctx.awardXP;
       var getStemXP = ctx.getXP;
       var stemCelebrate = ctx.celebrate;

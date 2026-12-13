@@ -23,6 +23,7 @@
     "profileToDisplay": "Profile to display",
     "inspectionHeight": "Inspection height",
     "atmosphericProfileDataTable": "Atmospheric profile data table",
-    "endpointComparisonChart": "Endpoint comparison chart"
+    "endpointComparisonChart": "Endpoint comparison chart",
+    "vt_forecast_hour": "T+{value1} hours"
   }
 }

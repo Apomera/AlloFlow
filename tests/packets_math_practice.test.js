@@ -372,7 +372,8 @@ describe('the file', () => {
       // Re-pinned 2026-11-26 (Wave 59 / Wave H) from 192000: Switch scan mode + H keyboard shortcut (~192.5 KB).
       // Re-pinned 2026-12-01 from 198000 (~216 KB): Reading Tools 3-tab panel (Look | Read | Access), sticky header, and always-available Reading Ruler.
       // Re-pinned 2026-12-09 from 225000 (253,014 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
-      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(265000);
+      // Re-pinned 2026-12-12 from 265000 (277,734 B): collision-free parallel examples, 5-grouped strategy teachCard, 2-teach adult cap, plus concurrent loader additions.
+      expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(290000);
       expect(lessonOf(html)).toMatchObject({ mode: 'practice', audio: {}, images: {}, submit: null });
       // Its answers are the arithmetic of its facts.
       for (const it of lessonOf(html).blocks[0].items) {

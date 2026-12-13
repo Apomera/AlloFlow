@@ -4,6 +4,21 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
+// Ignore transient editor/agent/build temp files during recursive directory walks
+// while preserving real project dotfiles/dirs (e.g. .claude-plugin, .codex-plugin, .gitattributes).
+function isTransientTempFile(name) {
+  return (
+    /^\.hermes-tmp(?:\.|$)/.test(name) ||
+    /^\.tmp(?:\.|$)/i.test(name) ||
+    /^\.#/.test(name) ||
+    /^\..*\.sw[a-p]$/i.test(name) ||
+    /^\.DS_Store$/i.test(name) ||
+    /^Thumbs\.db$/i.test(name) ||
+    /\.(?:tmp|bak|orig)$/i.test(name) ||
+    /\.mirror-\d+-[a-f0-9]+$/i.test(name)
+  );
+}
+
 // Hash declared inputs, including whole fixture trees. Missing paths are retained
 // so deletion during a run is a recorded change, not a lost diagnostic.
 function snapshotInputs(root, inputs) {
@@ -29,7 +44,10 @@ function snapshotInputs(root, inputs) {
     }
     if (stat.isSymbolicLink()) throw new Error('Symlink validation input is unsupported: ' + key);
     if (stat.isDirectory()) {
-      for (const name of fs.readdirSync(absolute).sort()) visit(key + '/' + name);
+      for (const name of fs.readdirSync(absolute).sort()) {
+        if (isTransientTempFile(name)) continue;
+        visit(key + '/' + name);
+      }
     } else if (stat.isFile()) hashes[key] = crypto.createHash('sha256').update(fs.readFileSync(absolute)).digest('hex');
     else throw new Error('Unsupported validation input: ' + key);
   }
@@ -60,4 +78,4 @@ function compareIdentity(before, after) {
     gitHeadVerified: !!(before.gitHead && after.gitHead),
   };
 }
-module.exports = { snapshotInputs, captureIdentity, compareIdentity };
+module.exports = { snapshotInputs, captureIdentity, compareIdentity, isTransientTempFile };

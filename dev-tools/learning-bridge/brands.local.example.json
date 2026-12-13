@@ -1,0 +1,5 @@
+[
+  {"name":"Example Learning Lab","organization":"Example School District","place":"Example Town","color":"#075a56","sky":"#ddf1ed",
+   "pilot":true,
+   "team":[{"name":"Your Name","role":"Creator and Developer","detail":"Your job title"}]}
+]

@@ -2171,6 +2171,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
   return (
     <section
       data-live-lesson-run=""
+      data-help-key="live_lesson_run_panel"
       aria-label={preparationOnly
         ? _alloW2T("live_lesson.ui.prepare_live_run", "Prepare live run")
         : companionActive
@@ -2196,6 +2197,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
         {!preparationOnly && (
           <button
             type="button"
+            data-help-key="live_lesson_companion_toggle"
             aria-pressed={companionActive}
             onClick={() => {
               setAttentionSelectedUids([]);
@@ -2352,6 +2354,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
         <button
           type="button"
           data-live-prep-walkthrough=""
+          data-help-key="live_lesson_spoken_walkthrough"
           onClick={() => onStartWalkthrough({ source: 'live-lesson-prep', startIndex: focusIndex })}
           style={{
             ...buttonBase,
@@ -2381,6 +2384,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           }}
         >
           <summary
+            data-help-key="live_lesson_run_readiness"
             aria-label={_alloW2T("live_lesson.ui.run_readiness_steps_and_prepared_interaction", "Run readiness: {v1}. {v2} steps and {v3} prepared interactions.", { v1: liveRunReadiness.label, v2: liveRunReadiness.stepCount, v3: liveRunReadiness.preparedCount })}
             style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: liveRunReadinessTone.text, cursor: 'pointer', fontSize: '0.68rem', fontWeight: 900 }}
           >{_alloW2T("live_lesson.ui.run_readiness", "Run readiness:")} {liveRunReadiness.label}
@@ -2507,6 +2511,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             && activityPulse.phase !== 'revealed' && (
             <button
               type="button"
+              data-help-key="live_lesson_activity_pulse"
               onClick={() => onOpenActivity(activityPulse)}
               style={{ ...buttonBase, width: '100%', marginTop: 6, borderColor: '#6366f1', color: '#3730a3' }}
             >
@@ -2524,6 +2529,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
         <section
           aria-label={t('live_lesson.activity_status_cohorts') || 'Activity status cohorts'}
           data-live-companion-cohorts={companionModel.activity.activityId}
+          data-help-key="live_lesson_companion_cohorts"
           style={{
             marginTop: 7,
             padding: '0.5rem',
@@ -2618,6 +2624,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
       {!preparationOnly && Object.keys(roster).length > 0 && (
         <section
           aria-label={t('live_lesson.attention_queue') || 'Teacher attention queue'}
+          data-help-key="live_lesson_attention_queue"
           style={{
             marginTop: 7,
             padding: '0.55rem',
@@ -2844,6 +2851,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               </p>
               <button
                 type="button"
+                data-help-key="live_lesson_release_overrides"
                 disabled={attentionReleasing || attentionSending || !!attentionSendingUid}
                 onClick={releaseAcknowledgedResources}
                 aria-label={(_alloW2T("live_lesson.ui.release", "Release") + " ") + acknowledgedResourceOverrideUids.length + (" " + _alloW2T("live_lesson.ui.opened_individual_support_override", "opened individual support override")) + (acknowledgedResourceOverrideUids.length === 1 ? '' : 's')}
@@ -2872,7 +2880,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           aria-label={t('live_lesson.class_debrief') || 'Class debrief'}
           style={{ marginTop: 7, padding: '0.5rem', border: '1px solid #a5b4fc', borderRadius: 9, background: '#f5f3ff' }}
         >
-          <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#4338ca', cursor: 'pointer', fontSize: '0.7rem', fontWeight: 900 }}>
+          <summary data-help-key="live_lesson_class_debrief" style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#4338ca', cursor: 'pointer', fontSize: '0.7rem', fontWeight: 900 }}>
             {t('live_lesson.class_debrief') || 'Class debrief'} ({classDebrief.length})
           </summary>
           <p style={{ margin: '0 0 0.4rem', color: '#5b21b6', fontSize: '0.58rem', lineHeight: 1.35 }}>
@@ -3124,7 +3132,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               background: '#f5f3ff',
             }}
           >
-            <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#5b21b6', cursor: 'pointer', fontSize: '0.68rem', fontWeight: 900 }}>
+            <summary data-help-key="live_lesson_presenter_cues" style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#5b21b6', cursor: 'pointer', fontSize: '0.68rem', fontWeight: 900 }}>
               {t('live_lesson.presenter_cues') || 'Private presenter cues'}
               {hasPresenterCue ? ' · ' + (t('common.ready') || 'ready') : ''}
             </summary>
@@ -3198,7 +3206,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               background: '#ecfeff',
             }}
           >
-            <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#155e75', cursor: 'pointer', fontSize: '0.68rem', fontWeight: 900 }}>
+            <summary data-help-key="live_lesson_prepared_checkpoint" style={{ minHeight: 44, display: 'flex', alignItems: 'center', color: '#155e75', cursor: 'pointer', fontSize: '0.68rem', fontWeight: 900 }}>
               {t('live_lesson.prepared_checkpoint') || 'Prepared checkpoint'}
               {preparedCheckpointLaunchBlocked
                 ? ' - ' + (t('common.needs_attention') || 'needs attention')
@@ -3314,7 +3322,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               </>
             )}
           </details>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5, marginTop: 6 }}>
+          <div data-help-key="live_lesson_step_controls" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5, marginTop: 6 }}>
             <button
               type="button"
               disabled={previousIndex < 0}
@@ -3389,6 +3397,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
           >
             <span style={{ flex: '0 0 auto' }}>{t('live_lesson.jump') || 'Choose step'}</span>
             <select
+              data-help-key="live_lesson_step_controls"
               value={focusItem.id}
               onChange={event => setSelectedStepId(event.target.value)}
               aria-label={t('live_lesson.jump_aria') || 'Choose a lesson step'}
@@ -3427,6 +3436,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             <label style={{ color: '#1e3a8a', fontSize: '0.66rem', fontWeight: 800 }}>
               {t('live_lesson.audience') || 'Audience'}
               <select
+                data-help-key="live_lesson_audience_deliver"
                 value={effectiveAudienceKey}
                 onChange={event => setAudienceKey(event.target.value)}
                 aria-label={t('live_lesson.audience_aria') || 'Choose who receives the selected lesson step'}
@@ -3470,6 +3480,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             </label>
             <button
               type="button"
+              data-help-key="live_lesson_audience_deliver"
               disabled={!actionAvailable}
               onClick={deliverFocused}
               style={{

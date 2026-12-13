@@ -36,7 +36,7 @@
       "timestamp": "2026-12-05T19:45:00.000Z",
       "meta": "Kindergarten • Read-aloud civics guide • 4 auto-checking goals",
       "data": {
-        "body": "**Teacher & Family Note:** Use **Read Aloud** and invite children to talk about real helpers they recognize in their own town, school, or neighborhood!\n\n1. Listen to **Helpers All Around Our Community!** together.\n2. Explore the **Community Picture Glossary** and try the **Crossword** or **Word Scramble** with a helper.\n3. Open the **Lesson Pictures** (*Our Neighborhood & Helper Tools* and *Goods vs. Services & Kids Helping*) and tap the labels to explore.\n4. Keep the **Community Helpers Poster** nearby while you talk.\n5. Play **Sort It: Helper Job, Good, or Service?** and share your thinking aloud.\n6. Try **Check Your Community Know-How** together.\n7. Practice sharing ideas with **Neighborhood Talk Starters** and **Helper Memory Tricks**.\n8. Complete **Propose Challenge: Make a Thank-You Plan for a Local Helper!**\n\nChildren can speak, point, draw, or act out a helper job to share what they learned.",
+        "body": "Teacher & Family Note: Use *Read Aloud* and invite children to talk about real helpers they recognize in their own town, school, or neighborhood!\n\n1. Listen to **Helpers All Around Our Community!** together.\n2. Explore **Community Helpers Picture Glossary** and try the **Crossword** or **Word Scramble** with a helper.\n3. Open **Our Neighborhood Places & Helper Tools** and **Goods vs. Services & How Kids Help**, and tap the labels to explore.\n4. Keep **Our Caring Community Poster** nearby while you talk.\n5. Play **Sort It: Safety/Health, Learning/Mail, Good, or Service?** and share your thinking aloud.\n6. Try **Check Your Community Know-How** together.\n7. Practice sharing ideas with **Neighborhood Talk Starters**, **Community Helper Memory Tricks**, and **Curious Questions About Our Community**.\n8. Complete **Propose Challenge: Community Helper Thank-You & Action Plan!**\n\nChildren can speak, point, draw, or act out a helper job to share what they learned.",
         "objectives": [
           {
             "id": "kss-goal-crossword",
@@ -79,7 +79,7 @@
       "title": "Helpers All Around Our Community!",
       "timestamp": "2026-12-05T19:45:01.000Z",
       "meta": "Kindergarten • Read-aloud civics & economics story",
-      "data": "## Helpers All Around Our Community!\n\n*(Read Aloud Tip: As you read together, name helpers you have seen in your own neighborhood or school and thank them!)*\n\n### 1. What Is a Community?\n\nA **community** is a shared neighborhood, town, city, or school where people live, learn, work, and look out for one another. Every person—grown-ups and kids—helps make a community safe, healthy, and welcoming!\n\n### 2. Meet Our Community Helpers\n\n**Community helpers** do important jobs every single day to take care of neighbors:\n\n- **Firefighters** put out fires, teach fire safety, and rescue people and pets in emergencies.\n- **Nurses and Doctors** check heartbeats, care for scrapes and fevers, and help neighbors stay healthy.\n- **Librarians** organize books, read stories aloud, and help families find answers to curious questions.\n- **Postal Workers** sort and deliver letters and packages to homes and schools in rain or shine.\n- **Bus Drivers** carry students and neighbors safely from one stop to the next, and **Sanitation Workers** keep streets and parks clean and recycling sorted!\n\n### 3. Goods vs. Services\n\nIn every community, workers share both **goods** and **services**:\n\n- **Goods** are real things you can hold, touch, eat, or wear—like fresh apples from a farmer, warm bread from a baker, cozy shoes, or picture books!\n- **Services** are helpful actions people do FOR you—like a nurse checking your temperature, a firefighter keeping homes safe, a bus driver taking you to school, or a barber giving a haircut!\n\n### 4. Kids Are Community Helpers Too!\n\nYou do not have to wait until you grow up to be a community helper! Kindergarteners help every day by picking up litter in the park, shelving classroom books gently, holding the door for a neighbor, sharing supplies, and welcoming new friends."
+      "data": "## Helpers All Around Our Community!\n\n*(Read Aloud Tip: As you read together, name helpers you have seen in your own neighborhood or school and thank them!)*\n\n### 1. What Is a Community?\n\nA **community** is a shared neighborhood, town, city, or school where people live, learn, work, and look out for one another. Every person—grown-ups and kids—helps make a community safe, healthy, and welcoming!\n\n### 2. Meet Our Community Helpers\n\n**Community helpers** do important jobs every single day to take care of neighbors:\n\n- **Firefighters** put out fires, teach fire safety, and rescue people and pets in emergencies.\n- **Nurses** and doctors check heartbeats, care for scrapes and fevers, and help neighbors stay healthy.\n- **Librarians** organize books, read stories aloud, and help families find answers to curious questions.\n- **Postal workers** sort and deliver letters and packages to homes and schools in rain or shine.\n- **Bus drivers** carry students safely to school, **crossing guards** help kids cross busy streets, and **sanitation workers** keep streets and parks clean!\n\n### 3. Goods vs. Services\n\nIn every community, workers share both **goods** and **services**:\n\n- **Goods** are real things you can hold, touch, eat, or wear—like fresh apples from a farmer, warm bread from a baker, cozy shoes, or picture books!\n- **Services** are helpful actions people do FOR you—like a nurse checking your temperature, a firefighter keeping homes safe, a bus driver taking you to school, or a barber giving a haircut!\n\n### 4. Working Together as One Team\n\nNo single helper can do every job alone! A farmer grows crisp apples, a driver brings them to the store, and a family cooks a warm snack. At school, teachers, custodians, librarians, and nurses all team up so every child can learn safely.\n\n### 5. Kids Are Community Helpers Too!\n\nYou do not have to wait until you grow up to be a community helper! Kindergarteners help every day by picking up litter in the park with a grown-up, shelving classroom books gently, holding the door for a neighbor, sharing supplies, and welcoming new friends. Pause and point: who is one helper you saw this week?"
     },
     {
       "id": "kss-glossary",
@@ -643,7 +643,7 @@
       "type": "quiz",
       "title": "Check Your Community Know-How",
       "timestamp": "2026-12-05T19:45:07.000Z",
-      "meta": "6 MCQ + 2 oral reflections • read-aloud friendly",
+      "meta": "6 MCQ + 2 oral/short answer • read-aloud friendly",
       "data": {
         "questions": [
           {
@@ -717,6 +717,18 @@
             ],
             "correctAnswer": "A sturdy shoulder mailbag for delivering letters safely",
             "conceptLabel": "helper tools"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Name ONE good you can hold in your hands and ONE service someone does to help you.",
+            "expectedAnswer": "Accept any holdable object as a good (such as an apple, book, bread, or shoes) and any helpful action as a service (such as a bus ride, haircut, mail delivery, or nurse checkup).",
+            "conceptLabel": "identifying goods"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Tell ONE caring job a Kindergartener can do today to help their classroom or neighborhood.",
+            "expectedAnswer": "Accept any safe, concrete child action such as shelving books gently, picking up litter with a grown-up, sharing crayons, holding a door, or welcoming a new classmate.",
+            "conceptLabel": "children as community helpers"
           }
         ],
         "reflections": [

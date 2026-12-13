@@ -25,6 +25,7 @@ const ROOT_LICENSE = path.join(ROOT, 'LICENSE');
 
 const SKILL_FILES = [
   'HARNESSES.md',
+  'NOTICE.txt',
   'PRIVACY.md',
   'SKILL.md',
   'agents/openai.yaml',

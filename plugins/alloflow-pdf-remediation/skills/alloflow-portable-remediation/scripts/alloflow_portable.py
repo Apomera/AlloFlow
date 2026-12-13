@@ -277,10 +277,10 @@ def validate_runs(
         if "href" in entry:
             href = entry.get("href")
             # Same safe-scheme contract as the standalone link block.
-            if not isinstance(href, str) or not (1 <= len(href) <= 4000) or not safe_link(href):
+            if not isinstance(href, str) or not (1 <= len(href.strip()) <= 4000) or not safe_link(href):
                 errors.append(at + ".href must use a safe scheme (#, http(s):, mailto:, tel:).")
                 return None
-            run["href"] = href
+            run["href"] = href.strip()
         if "lang" in entry:
             run_lang = entry.get("lang")
             if not isinstance(run_lang, str) or not BCP47_RE.fullmatch(run_lang.strip()):
@@ -361,7 +361,11 @@ def image_data_uri(relative_path: str, plan_dir: Path) -> Tuple[Optional[str], O
         return None, "Referenced image file does not exist."
     if resolved.stat().st_size > MAX_IMAGE_BYTES:
         return None, "Referenced image exceeds the 3 MiB limit."
-    encoded = base64.b64encode(resolved.read_bytes()).decode("ascii")
+    raw_bytes = resolved.read_bytes()
+    sniffed = _ooxml_sniff_raster(raw_bytes)
+    if sniffed is None:
+        return None, "Referenced image bytes do not match a valid PNG, JPEG, GIF, or WebP header."
+    encoded = base64.b64encode(raw_bytes).decode("ascii")
     return f"data:{mime};base64,{encoded}", None
 
 
@@ -949,6 +953,7 @@ def validate_plan(plan: Dict[str, Any], plan_dir: Path) -> Dict[str, Any]:
             "source_sha256": source_sha256,
             "document_type": doc_type,
             "subject": str(document.get("subject") or "").strip(),
+            **({"variant": document["variant"]} if "variant" in document and document.get("variant") in PLAN_VARIANTS else {}),
         },
         "blocks": normalized_blocks,
         "review_notes": normalized_notes,
@@ -1160,9 +1165,18 @@ def render_html(validated: Dict[str, Any]) -> str:
 
                 rows = []
                 active_subheaders: Dict[int, List[str]] = {}
+                active_rowgroup_header: Optional[str] = None
                 for row_index, placed_row in enumerate(placed_rows):
                     is_subheader_row = row_index in subheader_rows
-                    if is_subheader_row:
+                    is_full_width_divider = (
+                        is_subheader_row
+                        and len(placed_row) == 1
+                        and placed_row[0]["cs"] == total_cols
+                        and total_cols > 1
+                    )
+                    if is_full_width_divider:
+                        active_rowgroup_header = placed_row[0]["th_id"] or None
+                    elif is_subheader_row:
                         new_subheaders: Dict[int, List[str]] = {}
                         for c in range(total_cols):
                             prior_th = occupied_th.get((row_index, c))
@@ -1181,7 +1195,9 @@ def render_html(validated: Dict[str, Any]) -> str:
                         cs, rs = item["cs"], item["rs"]
                         span_attrs = (f' colspan="{cs}"' if cs > 1 else "") + (f' rowspan="{rs}"' if rs > 1 else "")
                         if item["is_th"]:
-                            if is_subheader_row:
+                            if is_full_width_divider:
+                                scope = "colgroup"
+                            elif is_subheader_row:
                                 scope = "colgroup" if cs > 1 else "col"
                             else:
                                 scope = "colgroup" if cs == total_cols and total_cols > 1 else ("rowgroup" if rs > 1 else "row")
@@ -1196,6 +1212,8 @@ def render_html(validated: Dict[str, Any]) -> str:
                                 for sid in active_subheaders.get(item["col"] + dc, []):
                                     if sid and sid not in hdr_ids:
                                         hdr_ids.append(sid)
+                            if active_rowgroup_header and active_rowgroup_header not in hdr_ids:
+                                hdr_ids.append(active_rowgroup_header)
                             for dr in range(rs):
                                 for th_col, rid in row_headers_by_row.get(row_index + dr, []):
                                     if th_col < item["col"] and rid not in hdr_ids:
@@ -1278,16 +1296,26 @@ def render_html(validated: Dict[str, Any]) -> str:
                 caption_html = f'<p class="alloflow-formula-caption" id="{cap_id}">{esc(block["caption"])}</p>'
             mathml_html = block.get("_mathml_html")
             if mathml_html:
-                inner = mathml_html
+                # When native <math> is present, do not wrap it in role="math" — otherwise Chromium
+                # emits an outer /Formula around an inner /Formula (illegal under ISO/TS 32005 Table 5)
+                # and screen readers announce the formula's /Alt twice.
+                math_el = mathml_html
+                if describedby and "aria-describedby=" not in math_el:
+                    math_el = re.sub(r"^<math\b", f"<math{describedby}", math_el, count=1, flags=re.I)
+                parts.append(
+                    f'<div{source_attr} class="alloflow-formula-block">'
+                    f'<div class="alloflow-formula">{math_el}</div>'
+                    f'{caption_html}</div>'
+                )
             else:
                 display_text = block.get("expression") or block["alt_text"]
                 inner = f'<span class="alloflow-formula-text">{esc(display_text)}</span>'
-            parts.append(
-                f'<div{source_attr} class="alloflow-formula-block">'
-                f'<div class="alloflow-formula" role="math" '
-                f'aria-label="{esc(block["alt_text"])}"{describedby}>{inner}</div>'
-                f'{caption_html}</div>'
-            )
+                parts.append(
+                    f'<div{source_attr} class="alloflow-formula-block">'
+                    f'<div class="alloflow-formula" role="math" '
+                    f'aria-label="{esc(block["alt_text"])}"{describedby}>{inner}</div>'
+                    f'{caption_html}</div>'
+                )
 
     subject_meta = (
         f'<meta name="description" content="{esc(document["subject"])}">' if document.get("subject") else ""
@@ -1641,22 +1669,25 @@ def capabilities() -> Dict[str, Any]:
     }
 
 
-def render_pdf(html_path: Path, pdf_path: Path, pdfua_id: str = "none") -> Dict[str, Any]:
+def render_pdf(html_path: Path, pdf_path: Path, pdfua_id: str = "none", *, pdfua_target: Optional[int] = None) -> Dict[str, Any]:
     node = shutil.which("node")
     if not node:
         return {"status": "not_run", "reason": "Node.js is unavailable."}
     try:
+        cmd = [
+            node,
+            str(renderer_helper()),
+            "--html",
+            str(html_path),
+            "--pdf",
+            str(pdf_path),
+            "--pdfua-id",
+            pdfua_id,
+        ]
+        if pdfua_target in (1, 2):
+            cmd.extend(["--pdfua-target", str(pdfua_target)])
         result = subprocess.run(
-            [
-                node,
-                str(renderer_helper()),
-                "--html",
-                str(html_path),
-                "--pdf",
-                str(pdf_path),
-                "--pdfua-id",
-                pdfua_id,
-            ],
+            cmd,
             capture_output=True,
             encoding="utf-8",
             errors="replace",
@@ -1682,7 +1713,7 @@ def render_pdf(html_path: Path, pdf_path: Path, pdfua_id: str = "none") -> Dict[
         return {"status": "failed", "reason": compact_error(exc)}
 
 
-def normalize_verapdf(parsed: Dict[str, Any], exit_code: Optional[int] = None) -> Dict[str, Any]:
+def normalize_verapdf(parsed: Dict[str, Any], exit_code: Optional[int] = None, pdfua_part: int = 1) -> Dict[str, Any]:
     root = parsed.get("report") if isinstance(parsed.get("report"), dict) else parsed
     jobs = root.get("jobs") if isinstance(root, dict) else None
     if not isinstance(jobs, list) or len(jobs) != 1:
@@ -1700,9 +1731,11 @@ def normalize_verapdf(parsed: Dict[str, Any], exit_code: Optional[int] = None) -
         raise PortableError(
             f"veraPDF stopped before finishing (jobEndStatus: {compact_error(job_end_status)}).", 5
         )
+    expected_part = 2 if pdfua_part == 2 else 1
+    expected_profile = f"PDF/UA-{expected_part} validation profile"
     profile_name = validation.get("profileName")
-    if profile_name is not None and profile_name != "PDF/UA-1 validation profile":
-        raise PortableError("veraPDF used a validation profile other than PDF/UA-1.", 5)
+    if profile_name is not None and profile_name != expected_profile:
+        raise PortableError(f"veraPDF used a validation profile other than PDF/UA-{expected_part}.", 5)
     details = validation.get("details")
     if not isinstance(details, dict):
         raise PortableError("veraPDF returned no validation details.", 5)
@@ -1757,8 +1790,8 @@ def normalize_verapdf(parsed: Dict[str, Any], exit_code: Optional[int] = None) -
     return {
         "status": "completed",
         "validator": "veraPDF",
-        "standard": "PDF/UA-1",
-        "profile": "ua1",
+        "standard": f"PDF/UA-{expected_part}",
+        "profile": f"ua{expected_part}",
         "compliant": compliant,
         "passedRules": passed_rules,
         "failedRuleCount": failed_rule_count,
@@ -1779,7 +1812,7 @@ def _sanitized_java_env() -> Dict[str, str]:
     }
 
 
-def validate_pdf_ua(pdf_path: Path) -> Dict[str, Any]:
+def validate_pdf_ua(pdf_path: Path, pdfua_part: int = 1) -> Dict[str, Any]:
     java, java_reason = find_working_java()
     jar = find_verapdf_jar()
     if not java or not jar:
@@ -1790,6 +1823,8 @@ def validate_pdf_ua(pdf_path: Path) -> Dict[str, Any]:
         return {"status": "failed", "reason": compact_error(exc)}
     input_sha256 = hashlib.sha256(pdf_bytes).hexdigest()
     input_bytes = len(pdf_bytes)
+    part = 2 if pdfua_part == 2 else 1
+    flavour = "ua2" if part == 2 else "ua1"
     command = [
         java,
         "-Djava.awt.headless=true",
@@ -1798,7 +1833,7 @@ def validate_pdf_ua(pdf_path: Path) -> Dict[str, Any]:
         "--format",
         "json",
         "--flavour",
-        "ua1",
+        flavour,
         "--maxfailuresdisplayed",
         "100",
         str(pdf_path),
@@ -1821,10 +1856,12 @@ def validate_pdf_ua(pdf_path: Path) -> Dict[str, Any]:
         return {"status": "failed", "reason": compact_error(result.stderr or "veraPDF returned no JSON.")}
     try:
         parsed = json.loads(result.stdout)
-        normalized = normalize_verapdf(parsed, exit_code=result.returncode)
+        normalized = normalize_verapdf(parsed, exit_code=result.returncode, pdfua_part=part)
         # Re-verify the validated file was not modified during validation.
         if hashlib.sha256(pdf_path.read_bytes()).hexdigest() != input_sha256:
             raise PortableError("PDF bytes changed during veraPDF validation.", 5)
+        normalized["profile"] = flavour
+        normalized["pdfuaPart"] = part
         normalized["processExitCode"] = result.returncode
         normalized["inputSha256"] = input_sha256
         normalized["inputBytes"] = input_bytes
@@ -2084,8 +2121,12 @@ def remediate(args: argparse.Namespace) -> Dict[str, Any]:
             # veraPDF availability before rendering so we don't render twice
             # through Chromium when veraPDF is absent and pdfuaid must be withheld.
             can_validate_pdfua = args.verapdf != "never" and verapdf_capability().get("available") is True
-            pdf_result = render_pdf(staged_paths["html"], staged_paths["pdf"],
-                                    pdfua_id="1" if can_validate_pdfua else "none")
+            pdfua_part = 2 if getattr(args, "pdfua_part", 1) == 2 else 1
+            if pdfua_part == 2 and not can_validate_pdfua:
+                pdf_result = render_pdf(staged_paths["html"], staged_paths["pdf"], pdfua_id="none", pdfua_target=2)
+            else:
+                pdf_result = render_pdf(staged_paths["html"], staged_paths["pdf"],
+                                        pdfua_id=str(pdfua_part) if can_validate_pdfua else "none")
             if args.pdf == "required" and pdf_result.get("status") != "completed":
                 raise PortableError(
                     "Tagged-PDF generation failed: " + compact_error(pdf_result.get("reason")),
@@ -2096,7 +2137,8 @@ def remediate(args: argparse.Namespace) -> Dict[str, Any]:
             if args.verapdf == "never":
                 pdf_ua = {"status": "not_run", "reason": "Disabled by request."}
             else:
-                pdf_ua = validate_pdf_ua(staged_paths["pdf"])
+                _ua_part = 2 if getattr(args, "pdfua_part", 1) == 2 else 1
+                pdf_ua = validate_pdf_ua(staged_paths["pdf"], pdfua_part=2) if _ua_part == 2 else validate_pdf_ua(staged_paths["pdf"])
         else:
             pdf_ua = {"status": "not_run", "reason": "No generated PDF was available to validate."}
 
@@ -2113,14 +2155,20 @@ def remediate(args: argparse.Namespace) -> Dict[str, Any]:
         ):
             revalidate_final_bytes = pdf_ua.get("status") == "completed" and pdf_ua.get("compliant") is False
             staged_paths["pdf"].unlink()
-            retry = render_pdf(staged_paths["html"], staged_paths["pdf"], pdfua_id="none")
+            _ua_part_retry = 2 if getattr(args, "pdfua_part", 1) == 2 else 1
+            retry = (
+                render_pdf(staged_paths["html"], staged_paths["pdf"], pdfua_id="none", pdfua_target=2)
+                if _ua_part_retry == 2
+                else render_pdf(staged_paths["html"], staged_paths["pdf"], pdfua_id="none")
+            )
             if retry.get("status") == "completed" and retry.get("pdfUaIdentifierClaimed") is not True:
                 pdf_result = retry
                 # Completed noncompliance must describe the final bytes. An
                 # incomplete/disabled check stays unverified: do not manufacture
                 # known issues by checking an intentionally withheld identifier.
                 if revalidate_final_bytes:
-                    pdf_ua = validate_pdf_ua(staged_paths["pdf"])
+                    _ua_part_reval = 2 if getattr(args, "pdfua_part", 1) == 2 else 1
+                    pdf_ua = validate_pdf_ua(staged_paths["pdf"], pdfua_part=2) if _ua_part_reval == 2 else validate_pdf_ua(staged_paths["pdf"])
             else:
                 pdf_result = {
                     "status": "failed",
@@ -2148,8 +2196,9 @@ def remediate(args: argparse.Namespace) -> Dict[str, Any]:
         manual_review.append(
             "Compare every page of the rebuild with the source; automated checks cannot verify meaning."
         )
+        _ua_label_part = 2 if getattr(args, "pdfua_part", 1) == 2 else 1
         if pdf_ua.get("status") == "completed" and pdf_ua.get("compliant") is False:
-            manual_review.append("veraPDF found unresolved PDF/UA-1 rules; review the failedRules list.")
+            manual_review.append(f"veraPDF found unresolved PDF/UA-{_ua_label_part} rules; review the failedRules list.")
         elif pdf_ua.get("status") != "completed":
             manual_review.append("PDF/UA validation did not run to completion.")
         if pdf_ua_identifier_withheld:
@@ -2751,20 +2800,25 @@ def extract_images_command(args: argparse.Namespace) -> Dict[str, Any]:
             entry["reason"] = f"Below the {min_pixels}-pixel floor (likely decorative)."
             skipped.append(entry)
             continue
-        filters = b"".join(re.findall(rb"/(?:Filter)\s*(/\w+|\[[^\]]*\])", dictionary))
+        filter_match = re.search(rb"/Filter\s*(/\w+|\[[^\]]*\])", dictionary)
+        filter_chain = re.findall(rb"/([A-Za-z0-9]+)", filter_match.group(1)) if filter_match else []
         name = f"image-{index:03d}-obj{number}"
         try:
-            if b"DCTDecode" in filters:
+            if filter_chain == [b"DCTDecode"] or filter_chain == [b"FlateDecode", b"DCTDecode"]:
+                jpeg_bytes = safe_zlib_decompress(raw) if filter_chain[0] == b"FlateDecode" else raw
+                if _ooxml_sniff_raster(jpeg_bytes) != (".jpg", "jpeg"):
+                    raise PortableError("DCTDecode image stream did not produce valid JPEG bytes.")
                 target = out_dir / f"{name}.jpg"
                 with target.open("xb") as handle:
-                    handle.write(raw)
+                    handle.write(jpeg_bytes)
                 entry.update({"file": target.name, "format": "jpeg"})
-            elif b"JPXDecode" in filters:
+            elif filter_chain == [b"JPXDecode"] or filter_chain == [b"FlateDecode", b"JPXDecode"]:
+                jpx_bytes = safe_zlib_decompress(raw) if filter_chain[0] == b"FlateDecode" else raw
                 target = out_dir / f"{name}.jp2"
                 with target.open("xb") as handle:
-                    handle.write(raw)
+                    handle.write(jpx_bytes)
                 entry.update({"file": target.name, "format": "jpeg2000"})
-            elif b"FlateDecode" in filters:
+            elif filter_chain == [b"FlateDecode"]:
                 bits_match = re.search(rb"/BitsPerComponent\s+(\d+)", dictionary)
                 bits = int(bits_match.group(1)) if bits_match else 8
                 if bits != 8:
@@ -2946,23 +3000,565 @@ def audit_source_command(args: argparse.Namespace) -> Dict[str, Any]:
     }
 
 
+MAX_OFFICE_MEDIA_FILES = 200
+_OOXML_W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_OOXML_A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+_OOXML_P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
+_OOXML_R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+_OOXML_REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
+_OOXML_WP_NS = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+_OOXML_C_NS = "http://schemas.openxmlformats.org/drawingml/2006/chart"
+_OOXML_ADEC_NS = "http://schemas.microsoft.com/office/drawing/2017/decorative"
+
+
+def _ooxml_local_name(tag: str) -> str:
+    if tag.startswith("{"):
+        return tag.partition("}")[2]
+    return tag
+
+
+def _ooxml_safe_href(raw: Optional[str]) -> Optional[str]:
+    if not raw or not isinstance(raw, str):
+        return None
+    cleaned = re.sub(r"[\x00-\x1f\x7f]+", "", raw).strip()
+    if not cleaned or len(cleaned) > 2048:
+        return None
+    lower = cleaned.lower()
+    if lower.startswith(("http://", "https://", "mailto:", "tel:")):
+        return cleaned
+    return None
+
+
+def _ooxml_resolve_target(base_part: str, target: str) -> Optional[str]:
+    import posixpath
+
+    raw = (target or "").replace("\\", "/").strip()
+    if not raw or raw.startswith("#"):
+        return None
+    if raw.startswith("/"):
+        joined = raw.lstrip("/")
+    else:
+        base_dir = posixpath.dirname(base_part)
+        joined = posixpath.join(base_dir, raw) if base_dir else raw
+    norm = posixpath.normpath(joined)
+    if norm in ("", ".") or norm.startswith("../") or norm == ".." or norm.startswith("/"):
+        return None
+    return norm
+
+
+def _ooxml_parse_rels(
+    archive,
+    read_zip_entry,
+    rels_path: str,
+    base_part: str,
+) -> Dict[str, Dict[str, Any]]:
+    names = set(archive.namelist())
+    if rels_path not in names:
+        return {}
+    rels: Dict[str, Dict[str, Any]] = {}
+    try:
+        root = safe_xml_fromstring(read_zip_entry(rels_path))
+    except Exception:
+        return {}
+    for rel in root.iter():
+        if _ooxml_local_name(rel.tag) != "Relationship":
+            continue
+        rid = rel.get("Id")
+        target = rel.get("Target") or ""
+        if not rid or not target:
+            continue
+        is_external = (rel.get("TargetMode") or "").strip().lower() == "external"
+        rel_type = rel.get("Type") or ""
+        rels[rid] = {
+            "target": target if is_external else _ooxml_resolve_target(base_part, target),
+            "external": is_external,
+            "type": rel_type,
+        }
+    return rels
+
+
+def _ooxml_sniff_raster(raw: bytes) -> Optional[Tuple[str, str]]:
+    if len(raw) >= 8 and raw[:8] == b"\x89PNG\r\n\x1a\n":
+        return (".png", "png")
+    if len(raw) >= 3 and raw[:3] == b"\xff\xd8\xff":
+        return (".jpg", "jpeg")
+    if len(raw) >= 6 and raw[:6] in (b"GIF87a", b"GIF89a"):
+        return (".gif", "gif")
+    if len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return (".webp", "webp")
+    return None
+
+
+def _ooxml_maybe_extract_media(
+    archive,
+    read_zip_entry,
+    archive_path: Optional[str],
+    out_dir: Optional[Path],
+    media_cache: Dict[str, Dict[str, Any]],
+    counter: List[int],
+    extracted_list: List[Dict[str, Any]],
+    skipped_list: List[Dict[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    if not archive_path or archive_path not in set(archive.namelist()):
+        return None
+    if archive_path in media_cache:
+        return media_cache[archive_path]
+    try:
+        raw = read_zip_entry(archive_path)
+    except Exception as exc:
+        info = {"archivePath": archive_path, "reason": compact_error(exc)}
+        media_cache[archive_path] = info
+        if out_dir is not None:
+            skipped_list.append(info)
+        return info
+    sniffed = _ooxml_sniff_raster(raw)
+    if not sniffed:
+        ext = Path(archive_path).suffix.lower().lstrip(".") or "unknown"
+        info = {
+            "archivePath": archive_path,
+            "format": ext,
+            "bytes": len(raw),
+            "reason": f"Unsupported raster format ({ext}); only PNG, JPEG, GIF, and WebP are extracted.",
+        }
+        media_cache[archive_path] = info
+        if out_dir is not None:
+            skipped_list.append(info)
+        return info
+    ext, fmt = sniffed
+    info: Dict[str, Any] = {
+        "archivePath": archive_path,
+        "format": fmt,
+        "bytes": len(raw),
+    }
+    if out_dir is not None:
+        if counter[0] >= MAX_OFFICE_MEDIA_FILES:
+            info["reason"] = f"Exceeded {MAX_OFFICE_MEDIA_FILES}-image extraction limit."
+            skipped_list.append(info)
+        else:
+            counter[0] += 1
+            base = safe_stem(Path(archive_path).name)
+            filename = f"office-image-{counter[0]:03d}-{base}{ext}"
+            target = (out_dir / filename).resolve()
+            if not path_is_within(target, out_dir):
+                raise PortableError("Office media extraction path escaped out-dir.")
+            try:
+                with target.open("xb") as handle:
+                    handle.write(raw)
+                info["file"] = target.name
+                extracted_list.append({"file": target.name, "archivePath": archive_path, "format": fmt, "bytes": len(raw)})
+            except OSError as exc:
+                info["reason"] = compact_error(exc)
+                skipped_list.append(info)
+    media_cache[archive_path] = info
+    return info
+
+
+def _docx_extract_run_text(node) -> str:
+    """Extract visible text from a Word node, skipping tracked deletions (<w:del>)."""
+    parts: List[str] = []
+
+    def walk(el) -> None:
+        ln = _ooxml_local_name(el.tag)
+        if ln in ("del", "delText", "instrText", "txbxContent", "fallback"):
+            return
+        if ln == "t":
+            if el.text:
+                parts.append(el.text)
+            return
+        if ln == "tab":
+            parts.append(" ")
+            return
+        if ln in ("br", "cr"):
+            parts.append("\n")
+            return
+        for child in el:
+            walk(child)
+
+    walk(node)
+    return "".join(parts)
+
+
+def _docx_extract_drawings_from(
+    node,
+    rels: Dict[str, Dict[str, Any]],
+    archive,
+    read_zip_entry,
+    out_dir: Optional[Path],
+    media_cache: Dict[str, Dict[str, Any]],
+    media_counter: List[int],
+    extracted_media: List[Dict[str, Any]],
+    skipped_media: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    images: List[Dict[str, Any]] = []
+    for drawing in node.iter():
+        if _ooxml_local_name(drawing.tag) != "drawing":
+            continue
+        doc_pr = None
+        blip = None
+        decorative = False
+        for child in drawing.iter():
+            ln = _ooxml_local_name(child.tag)
+            if ln == "docPr" and doc_pr is None:
+                doc_pr = child
+            elif ln == "blip" and blip is None:
+                blip = child
+            elif ln == "decorative" and (child.get("val") or "") in ("1", "true", "True"):
+                decorative = True
+        if blip is None:
+            continue
+        rel_id = blip.get(f"{{{_OOXML_R_NS}}}embed") or blip.get(f"{{{_OOXML_R_NS}}}link")
+        if not rel_id:
+            continue
+        rel = rels.get(rel_id) or {}
+        archive_path = None if rel.get("external") else rel.get("target")
+        name = (doc_pr.get("name") or "").strip() if doc_pr is not None else ""
+        descr = (doc_pr.get("descr") or "").strip() if doc_pr is not None else ""
+        title = (doc_pr.get("title") or "").strip() if doc_pr is not None else ""
+        alt = descr or title
+        entry: Dict[str, Any] = {
+            "relId": rel_id,
+            "name": name,
+            "alt": alt,
+            "decorative": decorative,
+        }
+        if archive_path:
+            entry["archivePath"] = archive_path
+            media_info = _ooxml_maybe_extract_media(
+                archive, read_zip_entry, archive_path, out_dir,
+                media_cache, media_counter, extracted_media, skipped_media,
+            )
+            if media_info:
+                if media_info.get("format"):
+                    entry["format"] = media_info["format"]
+                if media_info.get("file"):
+                    entry["file"] = media_info["file"]
+                elif media_info.get("reason") and out_dir is not None:
+                    entry["skippedReason"] = media_info["reason"]
+        images.append(entry)
+    return images
+
+
+def _docx_extract_paragraph(
+    paragraph,
+    rels: Dict[str, Dict[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    text = _docx_extract_run_text(paragraph)
+    if not text.strip():
+        return None
+    style_node = paragraph.find(f"{{{_OOXML_W_NS}}}pPr/{{{_OOXML_W_NS}}}pStyle")
+    style = style_node.get(f"{{{_OOXML_W_NS}}}val") if style_node is not None else None
+    entry: Dict[str, Any] = {"text": text}
+    if style:
+        entry["style"] = style
+    if paragraph.find(f"{{{_OOXML_W_NS}}}pPr/{{{_OOXML_W_NS}}}numPr") is not None:
+        entry["listItem"] = True
+    links: List[Dict[str, str]] = []
+    for hl in paragraph.iter(f"{{{_OOXML_W_NS}}}hyperlink"):
+        rid = hl.get(f"{{{_OOXML_R_NS}}}id")
+        href = None
+        if rid and rid in rels:
+            href = _ooxml_safe_href(rels[rid].get("target"))
+        anchor = hl.get(f"{{{_OOXML_W_NS}}}anchor")
+        link_text = _docx_extract_run_text(hl).strip()
+        if href and link_text:
+            links.append({"text": link_text, "href": href})
+        elif anchor and link_text:
+            links.append({"text": link_text, "anchor": anchor})
+    if links:
+        entry["links"] = links
+    return entry
+
+
 def _docx_paragraphs(document_xml: bytes) -> List[Dict[str, Any]]:
-    ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
     root = safe_xml_fromstring(document_xml)
     paragraphs: List[Dict[str, Any]] = []
-    for paragraph in root.iter(f"{{{ns['w']}}}p"):
-        text = "".join(node.text or "" for node in paragraph.iter(f"{{{ns['w']}}}t"))
-        if not text.strip():
-            continue
-        style_node = paragraph.find(f"{{{ns['w']}}}pPr/{{{ns['w']}}}pStyle")
-        style = style_node.get(f"{{{ns['w']}}}val") if style_node is not None else None
-        entry: Dict[str, Any] = {"text": text}
-        if style:
-            entry["style"] = style
-        if paragraph.find(f"{{{ns['w']}}}pPr/{{{ns['w']}}}numPr") is not None:
-            entry["listItem"] = True
-        paragraphs.append(entry)
+    for paragraph in root.iter(f"{{{_OOXML_W_NS}}}p"):
+        entry = _docx_extract_paragraph(paragraph, {})
+        if entry is not None:
+            paragraphs.append(entry)
     return paragraphs
+
+
+def _docx_extract_table(
+    tbl,
+    rels: Dict[str, Dict[str, Any]],
+    budget,
+) -> Optional[Dict[str, Any]]:
+    raw_rows: List[Tuple[bool, List[Dict[str, Any]]]] = []
+    # Track active vertical merges by logical grid column index: col_idx -> cell_dict
+    active_vmerge: Dict[int, Dict[str, Any]] = {}
+    has_header_row = False
+
+    for child in tbl:
+        if _ooxml_local_name(child.tag) != "tr":
+            continue
+        tr_pr = child.find(f"{{{_OOXML_W_NS}}}trPr")
+        is_header_row = tr_pr is not None and tr_pr.find(f"{{{_OOXML_W_NS}}}tblHeader") is not None
+        if is_header_row:
+            has_header_row = True
+        row_cells: List[Dict[str, Any]] = []
+        col_idx = 0
+        next_vmerge: Dict[int, Dict[str, Any]] = {}
+        for tc in child:
+            if _ooxml_local_name(tc.tag) != "tc":
+                continue
+            tc_pr = tc.find(f"{{{_OOXML_W_NS}}}tcPr")
+            colspan = 1
+            vmerge_state = None
+            if tc_pr is not None:
+                gs = tc_pr.find(f"{{{_OOXML_W_NS}}}gridSpan")
+                if gs is not None:
+                    try:
+                        colspan = max(1, int(gs.get(f"{{{_OOXML_W_NS}}}val") or "1"))
+                    except ValueError:
+                        colspan = 1
+                vm = tc_pr.find(f"{{{_OOXML_W_NS}}}vMerge")
+                if vm is not None:
+                    vmerge_state = (vm.get(f"{{{_OOXML_W_NS}}}val") or "continue").strip().lower()
+            cell_paras: List[str] = []
+            cell_links: List[Dict[str, str]] = []
+            for p in tc:
+                if _ooxml_local_name(p.tag) != "p":
+                    continue
+                p_info = _docx_extract_paragraph(p, rels)
+                if p_info:
+                    cell_paras.append(p_info["text"].strip())
+                    if p_info.get("links"):
+                        cell_links.extend(p_info["links"])
+            cell_text = "\n".join(part for part in cell_paras if part)
+            if vmerge_state == "continue" and col_idx in active_vmerge:
+                origin = active_vmerge[col_idx]
+                origin["rowspan"] = origin.get("rowspan", 1) + 1
+                if cell_text:
+                    origin["text"] = (origin["text"] + "\n" + cell_text).strip() if origin["text"] else cell_text
+                    budget(cell_text)
+                for c in range(col_idx, col_idx + colspan):
+                    next_vmerge[c] = origin
+            else:
+                if cell_text:
+                    budget(cell_text)
+                cell_obj: Dict[str, Any] = {"text": cell_text}
+                if is_header_row:
+                    cell_obj["isHeader"] = True
+                if colspan > 1:
+                    cell_obj["colspan"] = colspan
+                if cell_links:
+                    cell_obj["links"] = cell_links
+                row_cells.append(cell_obj)
+                if vmerge_state == "restart":
+                    for c in range(col_idx, col_idx + colspan):
+                        next_vmerge[c] = cell_obj
+            col_idx += colspan
+        active_vmerge = next_vmerge
+        if row_cells:
+            raw_rows.append((is_header_row, row_cells))
+
+    if not raw_rows:
+        return None
+    return {
+        "hasHeaderRow": has_header_row,
+        "rowCount": len(raw_rows),
+        "rows": [cells for _, cells in raw_rows],
+    }
+
+
+def _docx_extract_notes_part(
+    archive,
+    read_zip_entry,
+    part_name: str,
+    item_local: str,
+    rels: Dict[str, Dict[str, Any]],
+    budget,
+) -> List[Dict[str, Any]]:
+    if part_name not in set(archive.namelist()):
+        return []
+    notes: List[Dict[str, Any]] = []
+    try:
+        root = safe_xml_fromstring(read_zip_entry(part_name))
+    except Exception:
+        return []
+    for item in root:
+        if _ooxml_local_name(item.tag) != item_local:
+            continue
+        note_id = item.get(f"{{{_OOXML_W_NS}}}id") or ""
+        note_type = (item.get(f"{{{_OOXML_W_NS}}}type") or "").strip().lower()
+        if note_type in ("separator", "continuationseparator", "continuationnotice") or note_id in ("-1", "0"):
+            continue
+        paras = []
+        for p in item.iter(f"{{{_OOXML_W_NS}}}p"):
+            p_info = _docx_extract_paragraph(p, rels)
+            if p_info and p_info["text"].strip():
+                paras.append(p_info["text"].strip())
+        text = "\n".join(paras).strip()
+        if text:
+            budget(text)
+            notes.append({"id": note_id, "text": text})
+    return notes
+
+
+def _pptx_slide_order(archive, read_zip_entry) -> List[str]:
+    names = archive.namelist()
+    name_set = set(names)
+    numeric = sorted(
+        (n for n in names if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)),
+        key=lambda n: int(m.group()) if (m := re.search(r"\d+", n)) is not None else 0,
+    )
+    if "ppt/presentation.xml" not in name_set:
+        return numeric
+    rels = _ooxml_parse_rels(archive, read_zip_entry, "ppt/_rels/presentation.xml.rels", "ppt/presentation.xml")
+    if not rels:
+        return numeric
+    try:
+        pres_root = safe_xml_fromstring(read_zip_entry("ppt/presentation.xml"))
+    except Exception:
+        return numeric
+    ordered: List[str] = []
+    seen = set()
+    for sld_id in pres_root.iter(f"{{{_OOXML_P_NS}}}sldId"):
+        rid = sld_id.get(f"{{{_OOXML_R_NS}}}id")
+        rel = rels.get(rid or "") if rid else None
+        target = rel.get("target") if rel and not rel.get("external") else None
+        if target and target in name_set and target not in seen:
+            seen.add(target)
+            ordered.append(target)
+    if not ordered:
+        return numeric
+    for fallback in numeric:
+        if fallback not in seen:
+            ordered.append(fallback)
+    return ordered
+
+
+def _pptx_paragraph_text_and_links(paragraph, rels: Dict[str, Dict[str, Any]]) -> Tuple[str, List[Dict[str, str]]]:
+    parts: List[str] = []
+    links: List[Dict[str, str]] = []
+    for child in paragraph:
+        ln = _ooxml_local_name(child.tag)
+        if ln == "br":
+            parts.append("\n")
+            continue
+        if ln in ("r", "fld"):
+            run_text = "".join(t.text or "" for t in child.iter(f"{{{_OOXML_A_NS}}}t"))
+            if run_text:
+                parts.append(run_text)
+            r_pr = child.find(f"{{{_OOXML_A_NS}}}rPr")
+            if r_pr is not None:
+                hlink = r_pr.find(f"{{{_OOXML_A_NS}}}hlinkClick")
+                if hlink is not None:
+                    rid = hlink.get(f"{{{_OOXML_R_NS}}}id")
+                    href = _ooxml_safe_href((rels.get(rid or "") or {}).get("target")) if rid else None
+                    if href and run_text.strip():
+                        links.append({"text": run_text.strip(), "href": href})
+    return "".join(parts), links
+
+
+def _pptx_extract_table(tbl, rels: Dict[str, Dict[str, Any]], budget) -> Optional[Dict[str, Any]]:
+    tbl_pr = tbl.find(f"{{{_OOXML_A_NS}}}tblPr")
+    first_row_hdr = tbl_pr is not None and (tbl_pr.get("firstRow") or "") in ("1", "true", "True")
+    rows: List[List[Dict[str, Any]]] = []
+    for r_idx, tr in enumerate(tbl.findall(f"{{{_OOXML_A_NS}}}tr")):
+        is_hdr = first_row_hdr and r_idx == 0
+        row_cells: List[Dict[str, Any]] = []
+        for tc in tr.findall(f"{{{_OOXML_A_NS}}}tc"):
+            if (tc.get("hMerge") or "") in ("1", "true", "True") or (tc.get("vMerge") or "") in ("1", "true", "True"):
+                continue
+            paras: List[str] = []
+            cell_links: List[Dict[str, str]] = []
+            for p in tc.iter(f"{{{_OOXML_A_NS}}}p"):
+                ptxt, plinks = _pptx_paragraph_text_and_links(p, rels)
+                if ptxt.strip():
+                    paras.append(ptxt.strip())
+                if plinks:
+                    cell_links.extend(plinks)
+            text = "\n".join(paras)
+            if text:
+                budget(text)
+            cell_obj: Dict[str, Any] = {"text": text}
+            if is_hdr:
+                cell_obj["isHeader"] = True
+            try:
+                gs = int(tc.get("gridSpan") or "1")
+                if gs > 1:
+                    cell_obj["colspan"] = gs
+            except ValueError:
+                pass
+            try:
+                rs = int(tc.get("rowSpan") or "1")
+                if rs > 1:
+                    cell_obj["rowspan"] = rs
+            except ValueError:
+                pass
+            if cell_links:
+                cell_obj["links"] = cell_links
+            row_cells.append(cell_obj)
+        if row_cells:
+            rows.append(row_cells)
+    if not rows:
+        return None
+    return {"hasHeaderRow": first_row_hdr, "rowCount": len(rows), "rows": rows}
+
+
+def _pptx_extract_notes(notes_xml: bytes, budget) -> str:
+    try:
+        root = safe_xml_fromstring(notes_xml)
+    except Exception:
+        return ""
+    lines: List[str] = []
+    for sp in root.iter(f"{{{_OOXML_P_NS}}}sp"):
+        ph = sp.find(f"{{{_OOXML_P_NS}}}nvSpPr/{{{_OOXML_P_NS}}}nvPr/{{{_OOXML_P_NS}}}ph")
+        if ph is not None and (ph.get("type") or "").strip().lower() in ("sldnum", "sldimg", "hdr", "ftr", "dt"):
+            continue
+        for p in sp.iter(f"{{{_OOXML_A_NS}}}p"):
+            text = "".join(t.text or "" for t in p.iter(f"{{{_OOXML_A_NS}}}t")).strip()
+            if text:
+                lines.append(budget(text))
+    return "\n".join(lines)
+
+
+def _pptx_extract_chart(chart_xml: bytes, archive_path: str, budget) -> Optional[Dict[str, Any]]:
+    try:
+        root = safe_xml_fromstring(chart_xml)
+    except Exception:
+        return None
+    title_parts: List[str] = []
+    title_el = root.find(f".//{{{_OOXML_C_NS}}}title")
+    if title_el is not None:
+        for t in title_el.iter(f"{{{_OOXML_A_NS}}}t"):
+            if t.text and t.text.strip():
+                title_parts.append(t.text.strip())
+        for v in title_el.iter(f"{{{_OOXML_C_NS}}}v"):
+            if v.text and v.text.strip():
+                title_parts.append(v.text.strip())
+    title = " ".join(title_parts).strip()
+    if title:
+        budget(title)
+    series_list: List[Dict[str, Any]] = []
+    for ser in root.iter(f"{{{_OOXML_C_NS}}}ser"):
+        name_vals = [v.text.strip() for v in ser.findall(f".//{{{_OOXML_C_NS}}}tx//{{{_OOXML_C_NS}}}v") if v.text and v.text.strip()]
+        cats = [v.text.strip() for v in ser.findall(f".//{{{_OOXML_C_NS}}}cat//{{{_OOXML_C_NS}}}v") if v.text and v.text.strip()]
+        vals = [v.text.strip() for v in ser.findall(f".//{{{_OOXML_C_NS}}}val//{{{_OOXML_C_NS}}}v") if v.text and v.text.strip()]
+        if not vals:
+            vals = [v.text.strip() for v in ser.findall(f".//{{{_OOXML_C_NS}}}yVal//{{{_OOXML_C_NS}}}v") if v.text and v.text.strip()]
+        ser_name = " ".join(name_vals).strip()
+        for piece in ([ser_name] if ser_name else []) + cats + vals:
+            budget(piece)
+        if ser_name or cats or vals:
+            ser_obj: Dict[str, Any] = {}
+            if ser_name:
+                ser_obj["name"] = ser_name
+            if cats:
+                ser_obj["categories"] = cats
+            if vals:
+                ser_obj["values"] = vals
+            series_list.append(ser_obj)
+    if not title and not series_list:
+        return None
+    out: Dict[str, Any] = {"archivePath": archive_path}
+    if title:
+        out["title"] = title
+    if series_list:
+        out["series"] = series_list
+    return out
 
 
 def extract_office_command(args: argparse.Namespace) -> Dict[str, Any]:
@@ -2972,6 +3568,11 @@ def extract_office_command(args: argparse.Namespace) -> Dict[str, Any]:
     receipt = ensure_source_document(source)
     if receipt["kind"] not in {"docx", "pptx"}:
         raise PortableError("extract-office requires a .docx or .pptx source.")
+
+    out_dir: Optional[Path] = None
+    if getattr(args, "out_dir", None):
+        out_dir = Path(args.out_dir).resolve()
+        out_dir.mkdir(parents=True, exist_ok=True)
 
     total_chars = 0
 
@@ -2989,6 +3590,8 @@ def extract_office_command(args: argparse.Namespace) -> Dict[str, Any]:
                 raise PortableError("The Office archive contains too many entries.")
             cumulative_zip_bytes = 0
             for info in infos:
+                if "\\" in info.filename:
+                    raise PortableError("The Office archive contains an unsafe entry path.")
                 parts = info.filename.split("/")
                 if info.filename.startswith("/") or ".." in parts:
                     raise PortableError("The Office archive contains an unsafe entry path.")
@@ -2998,7 +3601,10 @@ def extract_office_command(args: argparse.Namespace) -> Dict[str, Any]:
                 if cumulative_zip_bytes > MAX_ZIP_TOTAL_BYTES:
                     raise PortableError("The Office archive exceeds the 150 MiB cumulative extraction cap.")
 
+            actual_total_bytes = 0
+
             def read_zip_entry(entry_name: str) -> bytes:
+                nonlocal actual_total_bytes
                 info = archive.getinfo(entry_name)
                 if info.file_size > MAX_ZIP_ENTRY_BYTES:
                     raise PortableError("An Office archive entry exceeds the 50 MiB safety cap.")
@@ -3006,48 +3612,272 @@ def extract_office_command(args: argparse.Namespace) -> Dict[str, Any]:
                     raw_entry = handle.read(MAX_ZIP_ENTRY_BYTES + 1)
                 if len(raw_entry) > MAX_ZIP_ENTRY_BYTES:
                     raise PortableError("An Office archive entry exceeded the 50 MiB read cap.")
+                actual_total_bytes += len(raw_entry)
+                if actual_total_bytes > MAX_ZIP_TOTAL_BYTES:
+                    raise PortableError("The Office archive exceeded the 150 MiB cumulative inflated byte cap.")
                 return raw_entry
 
+            media_cache: Dict[str, Dict[str, Any]] = {}
+            media_counter = [0]
+            extracted_media: List[Dict[str, Any]] = []
+            skipped_media: List[Dict[str, Any]] = []
+
             if receipt["kind"] == "docx":
-                paragraphs = _docx_paragraphs(read_zip_entry("word/document.xml"))
-                for entry in paragraphs:
-                    budget(entry["text"])
-                return {
+                doc_xml = read_zip_entry("word/document.xml")
+                doc_rels = _ooxml_parse_rels(archive, read_zip_entry, "word/_rels/document.xml.rels", "word/document.xml")
+                root = safe_xml_fromstring(doc_xml)
+                body = root.find(f"{{{_OOXML_W_NS}}}body")
+                container = body if body is not None else root
+
+                paragraphs: List[Dict[str, Any]] = []
+                tables: List[Dict[str, Any]] = []
+                textboxes: List[Dict[str, Any]] = []
+                images: List[Dict[str, Any]] = []
+                blocks: List[Dict[str, Any]] = []
+                seen_textbox_texts = set()
+
+                def collect_body_children(parent) -> None:
+                    for child in parent:
+                        ln = _ooxml_local_name(child.tag)
+                        if ln == "p":
+                            p_entry = _docx_extract_paragraph(child, doc_rels)
+                            if p_entry is not None:
+                                budget(p_entry["text"])
+                                paragraphs.append(p_entry)
+                                blocks.append({"kind": "paragraph", **p_entry})
+                            for img in _docx_extract_drawings_from(
+                                child, doc_rels, archive, read_zip_entry, out_dir,
+                                media_cache, media_counter, extracted_media, skipped_media,
+                            ):
+                                img["index"] = len(images)
+                                images.append(img)
+                                blocks.append({"kind": "image", **img})
+                            for txbx in child.iter(f"{{{_OOXML_W_NS}}}txbxContent"):
+                                tb_paras: List[str] = []
+                                for tp in txbx.iter(f"{{{_OOXML_W_NS}}}p"):
+                                    tp_info = _docx_extract_paragraph(tp, doc_rels)
+                                    if tp_info and tp_info["text"].strip():
+                                        tb_paras.append(tp_info["text"].strip())
+                                tb_text = "\n".join(tb_paras).strip()
+                                if tb_text and tb_text not in seen_textbox_texts:
+                                    seen_textbox_texts.add(tb_text)
+                                    budget(tb_text)
+                                    tb_obj = {"text": tb_text, "paragraphs": tb_paras}
+                                    textboxes.append(tb_obj)
+                                    blocks.append({"kind": "textbox", **tb_obj})
+                        elif ln == "tbl":
+                            tbl_obj = _docx_extract_table(child, doc_rels, budget)
+                            if tbl_obj is not None:
+                                tbl_obj["index"] = len(tables)
+                                tables.append(tbl_obj)
+                                blocks.append({"kind": "table", **tbl_obj})
+                            for img in _docx_extract_drawings_from(
+                                child, doc_rels, archive, read_zip_entry, out_dir,
+                                media_cache, media_counter, extracted_media, skipped_media,
+                            ):
+                                img["index"] = len(images)
+                                images.append(img)
+                        elif ln == "sdt":
+                            sdt_content = child.find(f"{{{_OOXML_W_NS}}}sdtContent")
+                            if sdt_content is not None:
+                                collect_body_children(sdt_content)
+
+                collect_body_children(container)
+
+                footnote_rels = _ooxml_parse_rels(archive, read_zip_entry, "word/_rels/footnotes.xml.rels", "word/footnotes.xml")
+                endnote_rels = _ooxml_parse_rels(archive, read_zip_entry, "word/_rels/endnotes.xml.rels", "word/endnotes.xml")
+                footnotes = _docx_extract_notes_part(archive, read_zip_entry, "word/footnotes.xml", "footnote", footnote_rels, budget)
+                endnotes = _docx_extract_notes_part(archive, read_zip_entry, "word/endnotes.xml", "endnote", endnote_rels, budget)
+
+                header_footer_parts = sorted(
+                    n for n in archive.namelist()
+                    if re.fullmatch(r"word/(?:header|footer)\d+\.xml", n)
+                )
+                headers_footers: List[Dict[str, str]] = []
+                for hf_part in header_footer_parts:
+                    try:
+                        hf_root = safe_xml_fromstring(read_zip_entry(hf_part))
+                        hf_lines = []
+                        for hp in hf_root.iter(f"{{{_OOXML_W_NS}}}p"):
+                            ht = _docx_extract_run_text(hp).strip()
+                            if ht:
+                                hf_lines.append(ht)
+                        hf_text = "\n".join(hf_lines).strip()
+                        if hf_text:
+                            budget(hf_text)
+                            headers_footers.append({"part": hf_part, "text": hf_text})
+                    except Exception:
+                        continue
+
+                result: Dict[str, Any] = {
                     "ok": True,
                     "source": receipt,
                     "kind": "docx",
+                    "blocks": blocks,
                     "paragraphs": paragraphs,
+                    "tables": tables,
+                    "textboxes": textboxes,
+                    "images": images,
+                    "footnotes": footnotes,
+                    "endnotes": endnotes,
+                    "headersFooters": headers_footers,
                     "characters": total_chars,
                     "note": (
-                        "Styles named Heading1-Heading6 (or localized equivalents) mark headings; "
-                        "listItem marks numbered/bulleted paragraphs. Tables, images, and text "
-                        "boxes are not extracted here - read the document for them."
+                        "Deterministic OOXML extraction includes ordered blocks, paragraphs (with styles, lists, "
+                        "and links), tables (with header rows and spans), text boxes, embedded image metadata/alt text, "
+                        "footnotes/endnotes, and headers/footers. Pass --out-dir to also extract raster media files. "
+                        "Inspect visual layout, complex charts, or equations directly when present."
                     ),
                 }
+                if out_dir is not None:
+                    result["extractedImages"] = extracted_media
+                    result["skippedImages"] = skipped_media
+                return result
 
-            slide_names = sorted(
-                (name for name in archive.namelist()
-                 if re.fullmatch(r"ppt/slides/slide\d+\.xml", name)),
-                key=lambda name: int(re.search(r"\d+", name).group()),
-            )
-            a_ns = "http://schemas.openxmlformats.org/drawingml/2006/main"
-            slides = []
+            slide_names = _pptx_slide_order(archive, read_zip_entry)
+            archive_names = set(archive.namelist())
+            slides: List[Dict[str, Any]] = []
             for slide_number, name in enumerate(slide_names, start=1):
                 root = safe_xml_fromstring(read_zip_entry(name))
-                texts = []
-                for paragraph in root.iter(f"{{{a_ns}}}p"):
-                    text = "".join(node.text or "" for node in paragraph.iter(f"{{{a_ns}}}t"))
+                rels_path = "ppt/slides/_rels/" + Path(name).name + ".rels"
+                slide_rels = _ooxml_parse_rels(archive, read_zip_entry, rels_path, name)
+
+                slide_title = ""
+                texts: List[str] = []
+                tables: List[Dict[str, Any]] = []
+                slide_images: List[Dict[str, Any]] = []
+                slide_links: List[Dict[str, str]] = []
+                slide_charts: List[Dict[str, Any]] = []
+
+                # Extract tables from graphicFrame nodes and track them so table cells do not duplicate into texts.
+                table_elements = list(root.iter(f"{{{_OOXML_A_NS}}}tbl"))
+                table_paragraph_ids = set()
+                for tbl in table_elements:
+                    for p in tbl.iter(f"{{{_OOXML_A_NS}}}p"):
+                        table_paragraph_ids.add(id(p))
+                    tbl_obj = _pptx_extract_table(tbl, slide_rels, budget)
+                    if tbl_obj is not None:
+                        tbl_obj["index"] = len(tables)
+                        tables.append(tbl_obj)
+
+                # Detect slide title placeholder cleanly.
+                for sp in root.iter(f"{{{_OOXML_P_NS}}}sp"):
+                    ph = sp.find(f"{{{_OOXML_P_NS}}}nvSpPr/{{{_OOXML_P_NS}}}nvPr/{{{_OOXML_P_NS}}}ph")
+                    ph_type = (ph.get("type") or "").strip().lower() if ph is not None else ""
+                    if ph_type in ("title", "ctrtitle") and not slide_title:
+                        t_lines = []
+                        for p in sp.iter(f"{{{_OOXML_A_NS}}}p"):
+                            ptxt, _ = _pptx_paragraph_text_and_links(p, slide_rels)
+                            if ptxt.strip():
+                                t_lines.append(ptxt.strip())
+                        slide_title = " ".join(t_lines).strip()
+
+                for paragraph in root.iter(f"{{{_OOXML_A_NS}}}p"):
+                    if id(paragraph) in table_paragraph_ids:
+                        continue
+                    text, plinks = _pptx_paragraph_text_and_links(paragraph, slide_rels)
                     if text.strip():
                         texts.append(budget(text))
-                slides.append({"slide": slide_number, "texts": texts})
-            return {
+                    if plinks:
+                        slide_links.extend(plinks)
+
+                for pic in root.iter(f"{{{_OOXML_P_NS}}}pic"):
+                    c_nv_pr = pic.find(f"{{{_OOXML_P_NS}}}nvPicPr/{{{_OOXML_P_NS}}}cNvPr")
+                    blip = pic.find(f".//{{{_OOXML_A_NS}}}blip")
+                    if blip is None:
+                        continue
+                    rel_id = blip.get(f"{{{_OOXML_R_NS}}}embed") or blip.get(f"{{{_OOXML_R_NS}}}link")
+                    if not rel_id:
+                        continue
+                    rel = slide_rels.get(rel_id) or {}
+                    archive_path = None if rel.get("external") else rel.get("target")
+                    name_attr = (c_nv_pr.get("name") or "").strip() if c_nv_pr is not None else ""
+                    descr_attr = (c_nv_pr.get("descr") or "").strip() if c_nv_pr is not None else ""
+                    title_attr = (c_nv_pr.get("title") or "").strip() if c_nv_pr is not None else ""
+                    decorative = any(
+                        _ooxml_local_name(el.tag) == "decorative" and (el.get("val") or "") in ("1", "true", "True")
+                        for el in pic.iter()
+                    )
+                    img_entry: Dict[str, Any] = {
+                        "index": len(slide_images),
+                        "relId": rel_id,
+                        "name": name_attr,
+                        "alt": descr_attr or title_attr,
+                        "decorative": decorative,
+                    }
+                    if archive_path:
+                        img_entry["archivePath"] = archive_path
+                        media_info = _ooxml_maybe_extract_media(
+                            archive, read_zip_entry, archive_path, out_dir,
+                            media_cache, media_counter, extracted_media, skipped_media,
+                        )
+                        if media_info:
+                            if media_info.get("format"):
+                                img_entry["format"] = media_info["format"]
+                            if media_info.get("file"):
+                                img_entry["file"] = media_info["file"]
+                            elif media_info.get("reason") and out_dir is not None:
+                                img_entry["skippedReason"] = media_info["reason"]
+                    slide_images.append(img_entry)
+
+                # Resolve speaker notes authoritatively via slide relationships (fallback to slide number).
+                notes_path = None
+                chart_paths: List[str] = []
+                for rel in slide_rels.values():
+                    if rel.get("external") or not rel.get("target"):
+                        continue
+                    rtype = (rel.get("type") or "").lower()
+                    tgt = rel["target"]
+                    if rtype.endswith("/notesslide") or re.fullmatch(r"ppt/notesSlides/notesSlide\d+\.xml", tgt):
+                        if tgt in archive_names and notes_path is None:
+                            notes_path = tgt
+                    elif rtype.endswith("/chart") or re.fullmatch(r"ppt/charts/chart\d+\.xml", tgt):
+                        if tgt in archive_names and tgt not in chart_paths:
+                            chart_paths.append(tgt)
+                if notes_path is None:
+                    m_num = re.search(r"slide(\d+)\.xml$", name)
+                    if m_num:
+                        guess = f"ppt/notesSlides/notesSlide{m_num.group(1)}.xml"
+                        if guess in archive_names:
+                            notes_path = guess
+                notes_text = _pptx_extract_notes(read_zip_entry(notes_path), budget) if notes_path else ""
+
+                for chart_path in chart_paths:
+                    chart_obj = _pptx_extract_chart(read_zip_entry(chart_path), chart_path, budget)
+                    if chart_obj is not None:
+                        slide_charts.append(chart_obj)
+
+                slide_entry: Dict[str, Any] = {
+                    "slide": slide_number,
+                    "texts": texts,
+                    "tables": tables,
+                    "images": slide_images,
+                    "notes": notes_text,
+                }
+                if slide_title:
+                    slide_entry["title"] = slide_title
+                if slide_links:
+                    slide_entry["links"] = slide_links
+                if slide_charts:
+                    slide_entry["charts"] = slide_charts
+                slides.append(slide_entry)
+
+            result = {
                 "ok": True,
                 "source": receipt,
                 "kind": "pptx",
                 "slides": slides,
                 "characters": total_chars,
-                "note": "Speaker notes, images, and charts are not extracted here - read the document for them.",
+                "note": (
+                    "Deterministic OOXML extraction includes presentation-ordered slides, titles, text boxes, "
+                    "tables (with spans), speaker notes, embedded image metadata/alt text, hyperlinks, and chart data. "
+                    "Pass --out-dir to also extract raster media files. Inspect visual layout or SmartArt directly when present."
+                ),
             }
+            if out_dir is not None:
+                result["extractedImages"] = extracted_media
+                result["skippedImages"] = skipped_media
+            return result
     except (zipfile.BadZipFile, KeyError) as exc:
         raise PortableError("Could not read the Office archive: " + compact_error(exc)) from exc
 
@@ -3087,6 +3917,7 @@ def batch_remediate_command(args: argparse.Namespace) -> Dict[str, Any]:
                 out_dir=str(item_out),
                 pdf=args.pdf,
                 verapdf=args.verapdf,
+                pdfua_part=getattr(args, "pdfua_part", 1),
             ))
             entry.update({
                 "ok": True,
@@ -4330,11 +5161,30 @@ def _annotation_link_warnings(annotations: Dict[str, Any], validated: Dict[str, 
 
     warnings: List[str] = []
     plan_hrefs: List[str] = []
+    def _collect_list_hrefs(items_value: Any) -> None:
+        for item in items_value or []:
+            if isinstance(item, dict):
+                for run in item.get("runs") or []:
+                    if isinstance(run, dict) and run.get("href"):
+                        plan_hrefs.append(str(run["href"]))
+                children = item.get("children")
+                if isinstance(children, dict):
+                    _collect_list_hrefs(children.get("items"))
+
     for block in validated["blocks"]:
         for runs_value in [block.get("runs")] + list(block.get("item_runs") or []):
             for run in runs_value or []:
                 if isinstance(run, dict) and run.get("href"):
                     plan_hrefs.append(str(run["href"]))
+        if block.get("type") == "list":
+            _collect_list_hrefs(block.get("items"))
+        if block.get("type") == "table":
+            for row_cells in block.get("rows") or []:
+                for cell in row_cells or []:
+                    if isinstance(cell, dict):
+                        for run in cell.get("runs") or []:
+                            if isinstance(run, dict) and run.get("href"):
+                                plan_hrefs.append(str(run["href"]))
         for row_entry in block.get("cell_runs") or []:
             for cell_entry in row_entry or []:
                 for run in cell_entry or []:
@@ -4491,14 +5341,34 @@ def merge_plans_command(args: argparse.Namespace) -> Dict[str, Any]:
                 seen_notes.add(note)
                 merged_notes.append(note)
 
-    merged = {
+    merged_source_pages: List[Any] = []
+    seen_source_page_nums: set = set()
+    for tranche in tranches:
+        sp = tranche.get("source_pages")
+        if isinstance(sp, list):
+            for entry in sp:
+                pnum = entry.get("page") if isinstance(entry, dict) else None
+                if isinstance(pnum, int):
+                    if pnum in seen_source_page_nums:
+                        continue
+                    seen_source_page_nums.add(pnum)
+                merged_source_pages.append(entry)
+
+    merged: Dict[str, Any] = {
         "schema_version": "1.0",
         "document": head,
         "blocks": merged_blocks,
         "review_notes": merged_notes,
     }
+    if merged_source_pages:
+        merged["source_pages"] = merged_source_pages
 
-    validated = validate_plan(merged, paths[0].parent)
+    out_path = Path(args.out).resolve()
+    validate_dir = out_path.parent if out_path.parent.is_dir() else paths[0].parent
+    validated = validate_plan(merged, validate_dir)
+    if not validated["ok"] and validate_dir != paths[0].parent:
+        # Fallback to tranche directory when images live beside the tranches and have not yet moved
+        validated = validate_plan(merged, paths[0].parent)
     if not validated["ok"]:
         raise PortableError(
             "Merged plan failed validation:\n- " + "\n- ".join(validated["errors"]), 3
@@ -4509,7 +5379,6 @@ def merge_plans_command(args: argparse.Namespace) -> Dict[str, Any]:
     page_count = head.get("source_page_count") or 0
     uncovered = sorted(set(range(1, page_count + 1)) - covered)
 
-    out_path = Path(args.out).resolve()
     if out_path.exists():
         raise PortableError("Refusing to overwrite an existing merged plan.")
     write_json_new(out_path, merged)
@@ -4803,11 +5672,13 @@ def summary_report_command(args: argparse.Namespace) -> Dict[str, Any]:
             f"<tr><th scope=\"row\">{esc(label)}</th><td>{esc(before_val)}</td><td>{esc(after_val)}</td></tr>"
         )
 
+    ua_part_summary = 2 if (ua.get("pdfuaPart") == 2 or "2" in str(ua.get("standard") or "")) else 1
+    ua_iso_summary = "ISO 14289-2" if ua_part_summary == 2 else "ISO 14289-1"
     if before:
         before_rules = before.get("failedRules") or []
         before_checks = sum(int(rule.get("failedChecks") or 0) for rule in before_rules if isinstance(rule, dict))
         row(
-            "PDF/UA-1 validation (veraPDF, ISO 14289-1)",
+            f"PDF/UA-{ua_part_summary} validation (veraPDF, {ua_iso_summary})",
             ("FAILED: " + str(before.get("failedRuleCount")) + " rules, " + str(before_checks) + " checks")
             if before.get("compliant") is False else ("PASSED" if before.get("compliant") else "not run"),
             ("PASSED: 0 failed rules" if ua.get("compliant") else ("FAILED: " + str(ua.get("failedRuleCount")) + " rules")) if ua.get("status") == "completed" else "not run on this machine",
@@ -4938,7 +5809,7 @@ original has no text layer, so that measure is honestly reported as not measurab
 <div class="limits">
 <h2>What this page is not</h2>
 <p>This workflow never determines legal compliance. "Validation passed" means the generated PDF passed every
-machine-checkable PDF/UA-1 rule in a local veraPDF run; meaning, fidelity, and the final call about distribution
+machine-checkable PDF/UA-{ua_part_summary} rule in a local veraPDF run; meaning, fidelity, and the final call about distribution
 belong to a person. Interactive forms, signed records, and legal records are refused by design rather than rebuilt.</p>
 </div>
 <footer>Generated offline by alloflow_portable.py summary-report; the page is self-contained and safe to email or file.</footer>
@@ -5314,7 +6185,7 @@ def lint_command(args: argparse.Namespace) -> Dict[str, Any]:
 def validate_pdf_command(args: argparse.Namespace) -> Dict[str, Any]:
     pdf_path = Path(args.pdf).resolve()
     ensure_source_pdf(pdf_path)
-    result = validate_pdf_ua(pdf_path)
+    result = validate_pdf_ua(pdf_path, pdfua_part=2 if getattr(args, "pdfua_part", 1) == 2 else 1)
     result["ok"] = result.get("status") == "completed" and result.get("compliant") is True
     if args.out:
         out_path = Path(args.out).resolve()
@@ -5348,13 +6219,15 @@ def build_parser() -> argparse.ArgumentParser:
     remediate_parser.add_argument("--out-dir", required=True)
     remediate_parser.add_argument("--pdf", choices=("auto", "never", "required"), default="auto")
     remediate_parser.add_argument("--verapdf", choices=("auto", "never", "required"), default="auto")
+    remediate_parser.add_argument("--pdfua-part", type=int, choices=(1, 2), default=1, help="PDF/UA part (1 for ISO 14289-1, 2 for ISO 14289-2).")
 
     lint_parser = subparsers.add_parser("lint", help="Run the deterministic HTML structural audit.")
     lint_parser.add_argument("--html", required=True)
     lint_parser.add_argument("--out")
 
-    pdf_parser = subparsers.add_parser("validate-pdf", help="Run local veraPDF PDF/UA-1 validation.")
+    pdf_parser = subparsers.add_parser("validate-pdf", help="Run local veraPDF PDF/UA-1 or PDF/UA-2 validation.")
     pdf_parser.add_argument("--pdf", required=True)
+    pdf_parser.add_argument("--pdfua-part", type=int, choices=(1, 2), default=1, help="PDF/UA part (1 for ISO 14289-1, 2 for ISO 14289-2).")
     pdf_parser.add_argument("--out")
 
     audit_parser = subparsers.add_parser(
@@ -5373,9 +6246,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     office_parser = subparsers.add_parser(
         "extract-office",
-        help="Extract text from a .docx or .pptx so a repair plan can be authored without vision.",
+        help="Extract structured text, tables, notes, links, and media metadata/images from a .docx or .pptx.",
     )
     office_parser.add_argument("--source", required=True)
+    office_parser.add_argument(
+        "--out-dir",
+        help="Optional directory to extract embedded raster images (PNG/JPEG/GIF/WebP) for reuse in a repair plan.",
+    )
 
     batch_parser = subparsers.add_parser(
         "batch-remediate",
@@ -5385,6 +6262,7 @@ def build_parser() -> argparse.ArgumentParser:
     batch_parser.add_argument("--out-dir", required=True)
     batch_parser.add_argument("--pdf", choices=("auto", "never", "required"), default="auto")
     batch_parser.add_argument("--verapdf", choices=("auto", "never", "required"), default="auto")
+    batch_parser.add_argument("--pdfua-part", type=int, choices=(1, 2), default=1, help="PDF/UA part (1 for ISO 14289-1, 2 for ISO 14289-2).")
 
     merge_parser = subparsers.add_parser(
         "merge-plans",

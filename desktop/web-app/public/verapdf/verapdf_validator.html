@@ -443,11 +443,12 @@
 
   async function remediate(bytes, maxIters, opts) {
     maxIters = maxIters || 5;
+    const reqProfile = (opts && opts.profile === 'ua2') ? 'ua2' : 'ua1';
     let cur = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     const log = []; let verdict = null;
     let mutatedAfterLastValidate = false;
     for (let i = 1; i <= maxIters; i++) {
-      verdict = await validateBytes(cur);
+      verdict = await validateBytes(cur, reqProfile);
       mutatedAfterLastValidate = false;
       const step = { iter: i, failedRules: verdict.failedRules.length, rules: verdict.failedRules.map((f) => '§' + f.clause + 't' + f.testNumber) };
       log.push(step);
@@ -466,7 +467,7 @@
     }
     // Always re-validate after the final repair pass so the returned verdict matches the emitted bytes.
     if (mutatedAfterLastValidate) {
-      verdict = await validateBytes(cur);
+      verdict = await validateBytes(cur, reqProfile);
       log.push({ iter: 'final', failedRules: verdict.failedRules.length, rules: verdict.failedRules.map((f) => '§' + f.clause + 't' + f.testNumber), applied: [] });
     }
     if (opts && opts.preferBytes) {
@@ -812,21 +813,23 @@
     if (_verifiedHostOrigin === null) _verifiedHostOrigin = ev.origin;
     if (_verifiedHostSource === null) _verifiedHostSource = ev.source;
     const replyType = isValidate ? 'verapdf-result' : 'verapdf-remediate-result';
+    const requestId = (typeof d.requestId === 'string' || typeof d.requestId === 'number') ? String(d.requestId).slice(0, 128) : null;
+    const withReqId = (msg) => (requestId ? Object.assign({}, msg, { requestId }) : msg);
     if (!ready) {
-      replyTarget.postMessage({ type: replyType, error: 'Validator is not ready yet.' }, replyOrigin);
+      replyTarget.postMessage(withReqId({ type: replyType, error: 'Validator is not ready yet.' }), replyOrigin);
       return;
     }
     if (d.bytes == null) {
-      replyTarget.postMessage({ type: replyType, error: 'Missing PDF payload.' }, replyOrigin);
+      replyTarget.postMessage(withReqId({ type: replyType, error: 'Missing PDF payload.' }), replyOrigin);
       return;
     }
     const check = _validatePdfPayload(d.bytes);
     if (!check.ok) {
-      replyTarget.postMessage({ type: replyType, error: check.reason }, replyOrigin);
+      replyTarget.postMessage(withReqId({ type: replyType, error: check.reason }), replyOrigin);
       return;
     }
     if (_pendingOps >= MAX_PENDING_OPS) {
-      replyTarget.postMessage({ type: replyType, error: 'Validator queue is full; try again shortly.' }, replyOrigin);
+      replyTarget.postMessage(withReqId({ type: replyType, error: 'Validator queue is full; try again shortly.' }), replyOrigin);
       return;
     }
     const bytesCopy = _clonePayloadBytes(d.bytes);
@@ -841,10 +844,10 @@
           render(r); // show the verdict in this window too (useful when it's the visible popup fallback)
           if (!_isHiddenIframe) { _lastBytes = bytesCopy; _roOfferPreview(); }
           setStatus(r.compliant ? '✅ ' + stdLabel + ': conformant — result sent back to AlloFlow.' : '❌ ' + stdLabel + ': ' + r.failedRules.length + ' rule(s) — result sent back to AlloFlow.');
-          replyTarget.postMessage({ type: 'verapdf-result', result: r }, replyOrigin);
+          replyTarget.postMessage(withReqId({ type: 'verapdf-result', result: r }), replyOrigin);
         } catch (e) {
           setStatus('❌ Validation error — reported back to AlloFlow.');
-          replyTarget.postMessage({ type: 'verapdf-result', error: String(e && (e.message || e)) }, replyOrigin);
+          replyTarget.postMessage(withReqId({ type: 'verapdf-result', error: String(e && (e.message || e)) }), replyOrigin);
         } finally {
           _pendingOps = Math.max(0, _pendingOps - 1);
         }
@@ -856,14 +859,15 @@
       const allowArtifact = !!d.allowArtifact;
       const preferBytes = !!d.preferBytes;
       const lang = typeof d.lang === 'string' ? d.lang.trim().slice(0, 32) : '';
+      const reqProfile = d.profile === 'ua2' ? 'ua2' : 'ua1';
       _opQueue = _opQueue.then(async () => {
         try {
-          const r = await remediate(bytesCopy, clampedIters, { allowArtifact, preferBytes, lang }); // Artifact-wrap stays off unless the caller explicitly opts in
+          const r = await remediate(bytesCopy, clampedIters, { allowArtifact, preferBytes, lang, profile: reqProfile }); // Artifact-wrap stays off unless the caller explicitly opts in
           const transfer = (preferBytes && r && r.repairedBytes instanceof ArrayBuffer) ? [r.repairedBytes] : [];
-          if (transfer.length) replyTarget.postMessage({ type: 'verapdf-remediate-result', result: r }, replyOrigin, transfer);
-          else replyTarget.postMessage({ type: 'verapdf-remediate-result', result: r }, replyOrigin);
+          if (transfer.length) replyTarget.postMessage(withReqId({ type: 'verapdf-remediate-result', result: r }), replyOrigin, transfer);
+          else replyTarget.postMessage(withReqId({ type: 'verapdf-remediate-result', result: r }), replyOrigin);
         } catch (e) {
-          replyTarget.postMessage({ type: 'verapdf-remediate-result', error: String(e && (e.message || e)) }, replyOrigin);
+          replyTarget.postMessage(withReqId({ type: 'verapdf-remediate-result', error: String(e && (e.message || e)) }), replyOrigin);
         } finally {
           _pendingOps = Math.max(0, _pendingOps - 1);
         }

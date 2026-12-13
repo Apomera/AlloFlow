@@ -1,7 +1,7 @@
 // Temporary choices belong to the lesson and its private draft, never to the saved roster.
 (function (w) {
   'use strict';
-  const kit = w.AlloPacketClass, build = w.AlloPacketClassBuild;
+  const kit = w.AlloPacketClass, build = w.AlloPacketClassBuild, levels = w.AlloPacketClassLevels;
   const types = ['passage', 'words', 'facts'];
   const nouns = { passage:'sentence', words:'word', facts:'fact' };
   function create({ $, add, button, show, say, many, brief, fields, getClass, go, problem }) {
@@ -18,6 +18,8 @@
       state = null;
       $('pick-list').replaceChildren();
       $('today').value = $('pick-search').value = '';
+      if ($('guided-di-warmups')) $('guided-di-warmups').checked = false;
+      if ($('guided-di-wrap')) show('guided-di-wrap', false);
       $('lesson-students').open = false;
       show('draft-note', false);
       for (const type of types) {
@@ -135,6 +137,29 @@
       say('words-label', separate || mixed ? 'English words for the class' : 'English words');
       say('facts-label', separate || mixed ? 'Math facts for the class' : 'Math facts');
       show('from-passage', !individual && kinds.has('passage') && kinds.has('words') && $('lang').value === 'en');
+      const stageBtn = $('fill-stage-words');
+      if (stageBtn) {
+        const phonicsSet = new Set(['isolation', 'blending', 'segmentation', 'rhyming', 'syllable_counting', 'missing_letter', 'mapping', 'spelling_bee']);
+        const stagedRow = !individual && kinds.has('words')
+          ? shared.find(s => phonicsSet.has(s.profile.focus) && s.profile.wordStage)
+          : null;
+        const activeStage = stagedRow ? stagedRow.profile.wordStage : (group && group.defaults && group.defaults.wordStage && !individual && kinds.has('words') && shared.some(s => phonicsSet.has(s.profile.focus)) ? group.defaults.wordStage : '');
+        stageBtn.hidden = !activeStage;
+        if (activeStage) {
+          stageBtn.dataset.stage = activeStage;
+          const shortLabel = String((kit.wordStage && kit.wordStage[activeStage]) || activeStage).split('(')[0].trim();
+          stageBtn.textContent = 'Fill words for ' + shortLabel;
+        }
+      }
+      if ($('guided-di-wrap')) {
+        const guidedWarmupFocuses = new Set(['isolation', 'blending', 'segmentation', 'vocab_meaning', 'math_ccc', 'math_rehearsal']);
+        const hasGuidedDi = included.some(s => {
+          if (!s || !s.profile || !guidedWarmupFocuses.has(s.profile.focus)) return false;
+          const eff = levels && typeof levels.effective === 'function' ? levels.effective(s.profile.focus, s.profile.difficulty) : s.profile.difficulty;
+          return s.profile.focus === 'math_ccc' ? eff !== 'all' : eff === 'guided';
+        });
+        show('guided-di-wrap', hasGuidedDi);
+      }
       say('word-hint', 'Use spaces or commas.' + (shared.some(s => s.profile.focus === 'vocab_meaning') ?
         ' Enter just the words to practice.' : ''));
       for (const type of types) inspect(type, false);

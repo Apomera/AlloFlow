@@ -167,7 +167,8 @@ describe('summary-report (reviewer evidence page)', () => {
   const RUN_DIR = resolve(ROOT, 'mcp-testing/runs/2026-08-10_ed-parent-guide-idea_portable');
   const ENGINE = join(CANONICAL, 'scripts/alloflow_portable.py');
 
-  it('folds a run into one self-contained plain-language page, zeros printed', () => {
+  // Starting the Python renderer can exceed the default five seconds on a busy CI worker.
+  it('folds a run into one self-contained plain-language page, zeros printed', { timeout: 30000 }, () => {
     const scratch = mkdtempSync(join(tmpdir(), 'alloflow-summary-'));
     scratchDirectories.push(scratch);
     const out = join(scratch, 'evidence.html');

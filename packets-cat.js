@@ -47,6 +47,7 @@
   var itemShownAt = 0;
   var firstEndAt = 0;
   var audioPlaying = false;
+  var audioWatchdog = null;
   // 2026-11-30: the recorded instruction lines (packets_check_directions.js; api.createInstructionPlayer), student mode only.
   // introDue: the main line plays when the check starts, before the first word.
   var INS = null;
@@ -71,7 +72,7 @@
   var stopArmTimer = null;
   var stopLabel = '';
   // 2026-12-09: plain wording (owner): a pool is shown to the teacher as a word set ("Pool 3" -> "Set 3"); ids and data keep "pool".
-  function setName(label) { return String(label == null ? '' : label).replace(/^Pool(?= d)/, 'Set'); }
+  function setName(label) { return String(label == null ? '' : label).replace(/^Pool(?= \d)/, 'Set'); }
 
   function selectedHomeLang() {
     return ($('cat-lang') && $('cat-lang').value) || '';
@@ -385,10 +386,18 @@
     if ($('cat-animal')) $('cat-animal').value = '';
   }
 
+  function clearAudioWatchdog() {
+    if (audioWatchdog !== null) {
+      try { window.clearTimeout(audioWatchdog); } catch (_) {}
+      audioWatchdog = null;
+    }
+  }
+
   function stopAudio() {
+    clearAudioWatchdog();
     if (INS) INS.stop();
     if (activeAudio) {
-      try { activeAudio.pause(); } catch (_) {}
+      try { activeAudio.onended = activeAudio.onerror = activeAudio.onloadedmetadata = null; activeAudio.pause(); } catch (_) {}
     }
   }
 
@@ -453,16 +462,41 @@
     try {
       // Reuse ONE audio element so iPhone/iPad Safari stays unlocked across sequential words.
       if (!activeAudio) activeAudio = new Audio();
-      activeAudio.onerror = function () { if (gen === playGen) { audioPlaying = false; renderTimerDisplay(); } clipFailed(gen); };
-      activeAudio.onended = function () { if (gen !== playGen) return; audioPlaying = false; if (!endHook) return; var hook = endHook; endHook = null; hook(); };
+      var finishEnded = function () {
+        if (gen !== playGen) return;
+        clearAudioWatchdog();
+        audioPlaying = false;
+        if (!endHook) { renderTimerDisplay(); return; }
+        var hook = endHook;
+        endHook = null;
+        hook();
+      };
+      var armAudioWatchdog = function () {
+        clearAudioWatchdog();
+        if (gen !== playGen || !audioPlaying || typeof window.setTimeout !== 'function') return;
+        var rate = slowAudio ? 0.75 : 1;
+        var dur = (typeof activeAudio.duration === 'number' && isFinite(activeAudio.duration) && activeAudio.duration > 0) ? activeAudio.duration : 4;
+        var ms = Math.max(4500, Math.min(20000, Math.ceil((dur / rate) * 1000) + 1800));
+        audioWatchdog = window.setTimeout(function () {
+          audioWatchdog = null;
+          if (gen === playGen && audioPlaying) {
+            try { activeAudio.pause(); } catch (_) {}
+            finishEnded();
+          }
+        }, ms);
+      };
+      activeAudio.onerror = function () { clearAudioWatchdog(); if (gen === playGen) { audioPlaying = false; renderTimerDisplay(); } clipFailed(gen); };
+      activeAudio.onended = finishEnded;
+      activeAudio.onloadedmetadata = function () { if (gen === playGen && audioPlaying) armAudioWatchdog(); };
       activeAudio.src = uri;
       applyAudioRate(activeAudio);
       if (slowAudio) itemSlowAudio = true;
       audioPlaying = true;
       renderTimerDisplay();
       var p = activeAudio.play();
-      if (p && typeof p.catch === 'function') p.catch(function (e) { if (gen === playGen && !(e && e.name === 'AbortError')) { audioPlaying = false; renderTimerDisplay(); } clipFailed(gen, e); });
-    } catch (_) { audioPlaying = false; renderTimerDisplay(); clipFailed(gen); }
+      if (p && typeof p.catch === 'function') p.catch(function (e) { clearAudioWatchdog(); if (gen === playGen && !(e && e.name === 'AbortError')) { audioPlaying = false; renderTimerDisplay(); } clipFailed(gen, e); });
+      if (gen === playGen && audioPlaying) armAudioWatchdog();
+    } catch (_) { clearAudioWatchdog(); audioPlaying = false; renderTimerDisplay(); clipFailed(gen); }
   }
 
   // Time from the end of the first playing of this word (the same moment the student-mode clock restarts, see
@@ -777,7 +811,7 @@
     if ($('cat-done-title')) $('cat-done-title').textContent = hideTeacher ? 'All done!' : 'Check summary';
     if ($('cat-student-done-msg')) $('cat-student-done-msg').hidden = !hideTeacher;
     if ($('cat-teacher-summary')) $('cat-teacher-summary').open = !hideTeacher;
-    ['cat-open-results', 'cat-download-docx', 'cat-copy-summary', 'cat-print-summary', 'cat-make-practice'].forEach(function (id) {
+    ['cat-open-results', 'cat-download-docx', 'cat-copy-summary', 'cat-print-summary', 'cat-make-practice', 'cat-open-script', 'cat-teach-sounds'].forEach(function (id) {
       if ($(id)) $(id).hidden = hideTeacher;
     });
     $('cat-done-lead').textContent = codeName + ' · ' + sum.poolLabel + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) · ' + api.tierLine(sum) + '.';
@@ -796,16 +830,90 @@
     var nextBox = $('cat-next-box');
     nextBox.textContent = '';
     var link = $('cat-make-practice');
+    var scriptLink = $('cat-open-script');
+    var teachLink = $('cat-teach-sounds');
+    var rawCatL1 = String(selectedHomeLang() || '').trim().toLowerCase();
+    var catL1Param = /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(rawCatL1) ? ('&l1=' + encodeURIComponent(rawCatL1)) : '';
+    var missedRehearseWords = [];
+    if (Array.isArray(sum.missedWords)) {
+      var seenMissed = Object.create(null);
+      sum.missedWords.forEach(function (w) {
+        var clean = String(w || '').trim();
+        var low = clean.toLowerCase();
+        if (!clean || !/^[A-Za-z][A-Za-z'-]{0,23}$/.test(clean) || seenMissed[low] || missedRehearseWords.length >= 20) return;
+        seenMissed[low] = true;
+        missedRehearseWords.push(clean);
+      });
+    }
+    var rehearsePrefix = missedRehearseWords.length ? ('rehearse=' + encodeURIComponent(missedRehearseWords.join(',')) + '&') : '';
+    var CAT_DI_CUES = {
+      1: 'I do: Point under each letter, stretch the short vowel smoothly, and blend the word. We do: Sound and blend together. You do: Student reads CVC words solo.',
+      2: 'I do: Underline the two-letter digraph as one sound (sh, ch, th, ck). We do: Say one sound for the digraph and blend together. You do: Student reads digraph words solo.',
+      3: 'I do: Tap both consonant sounds in the blend without dropping the second sound. We do: Blend all four or five sounds together. You do: Student reads blend words solo.',
+      4: 'I do: Point to the final silent e and show how it makes the vowel say its name. We do: Contrast CVC vs. silent-e pairs together. You do: Student reads silent-e words solo.',
+      5: 'I do: Box the vowel team or r-controlled pair as one vowel sound. We do: Say the vowel team sound and blend together. You do: Student reads target words solo.',
+      6: 'I do: Spotlight the diphthong, soft c/g, or silent-letter spelling explicitly. We do: Decode two examples together. You do: Student reads mixed words solo.',
+      7: 'I do: Mark the vowel spots, scoop each syllable clearly, and blend the parts. We do: Scoop and read two-syllable words together. You do: Student decodes syllable by syllable.',
+      8: 'I do: Peel off the prefix or suffix, read the base word, then blend the whole word. We do: Break and blend two multisyllabic words together. You do: Student decodes solo.',
+    };
     if (sum.teachNext) {
       var info = sum.teachNext.info;
       nextBox.appendChild(el('h3', '', 'Suggested next step: Step ' + info.tier + ' — ' + info.name));
       var missedNote = sum.missedWords.length ? (' Missed words: ' + sum.missedWords.slice(0, 8).join(', ') + '.') : '';
       nextBox.appendChild(el('p', '', info.description + ' Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.' + missedNote));
-      if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + ';from=cat';
+      var catCue = CAT_DI_CUES[info.tier] || '';
+      if (catCue) {
+        var catCueP = el('p', 'hint', 'Direct Instruction routine (I do, we do, you do): ' + catCue);
+        catCueP.setAttribute('data-cat-di-cue', '1');
+        nextBox.appendChild(catCueP);
+      }
+      if (link) link.href = 'packets-make.html#' + rehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + ';from=cat' + catL1Param;
+      if (scriptLink) scriptLink.href = 'packets-make.html#' + rehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + catL1Param + '&script=1';
+      if (teachLink) teachLink.href = 'packets-make.html#' + rehearsePrefix + 'activities=' + encodeURIComponent(info.activities.join(',')) + catL1Param + (missedRehearseWords.length ? '&teach=words' : '&teach=1');
     } else {
       nextBox.appendChild(el('h3', '', 'All checked decoding steps were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower decoding pattern was missed in this check. Continue with vocabulary, multisyllabic reading, or Maze reading practice.'));
-      if (link) link.href = 'packets-make.html';
+      if (!hideTeacher) {
+        var advWrap = el('p', 'actions');
+        var vocabLink = el('a', 'btn btn-small', 'Open Vocabulary Teacher script');
+        vocabLink.setAttribute('data-cat-vocab-script', '1');
+        vocabLink.href = missedRehearseWords.length
+          ? ('packets-vocab.html#rehearse=' + encodeURIComponent(missedRehearseWords.slice(0, 12).join(',')) + '&script=1')
+          : 'packets-vocab.html#practice-mode&script=1';
+        advWrap.appendChild(vocabLink);
+        var mazeLink = el('a', 'btn btn-small', 'Open Maze Reading Teacher script');
+        mazeLink.setAttribute('data-cat-maze-script', '1');
+        mazeLink.href = 'packets-maze.html#practice-mode&script=1';
+        advWrap.appendChild(mazeLink);
+        nextBox.appendChild(advWrap);
+      }
+      if (link) link.href = (rehearsePrefix || catL1Param) ? ('packets-make.html#' + rehearsePrefix + (catL1Param ? catL1Param.slice(1) : '')).replace(/&$/, '') : 'packets-make.html';
+      if (scriptLink) scriptLink.href = 'packets-make.html#' + rehearsePrefix + 'script=1' + catL1Param;
+      if (teachLink) teachLink.href = 'packets-make.html#' + rehearsePrefix + (missedRehearseWords.length ? 'teach=words' : 'teach=1') + catL1Param;
+    }
+    if (!hideTeacher && missedRehearseWords.length) {
+      var wcWrap = el('p', 'actions');
+      var wcBtn = el('a', 'btn btn-small', 'Word-Card DI drill (missed words)');
+      wcBtn.setAttribute('data-cat-word-cards-script', '1');
+      wcBtn.href = 'packets-present-export.html#words=' + encodeURIComponent(missedRehearseWords.slice(0, 12).join(',')) + '&script=1';
+      wcWrap.appendChild(wcBtn);
+      var cpMissedBtn = el('button', 'btn btn-small', 'Copy missed words');
+      cpMissedBtn.type = 'button';
+      cpMissedBtn.setAttribute('data-cat-copy-missed', '1');
+      cpMissedBtn.addEventListener('click', function () {
+        var txt = missedRehearseWords.slice(0, 20).join(', ');
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(txt).then(function () {
+            cpMissedBtn.textContent = 'Copied missed words';
+          }, function () {
+            cpMissedBtn.textContent = 'Copy unavailable';
+          });
+        } else {
+          cpMissedBtn.textContent = 'Copied: ' + txt.slice(0, 40);
+        }
+      });
+      wcWrap.appendChild(cpMissedBtn);
+      nextBox.appendChild(wcWrap);
     }
     syncBiUi();
     renderSummaryQr();
@@ -1492,12 +1600,23 @@
           lines.push('- Step ' + row.tier + ': ' + row.info.name + ' \u2014 ' + statusLabel(row.status) + ' (' + row.right + '/' + row.given + ' right, ' + row.automatic + ' quick)');
         });
       }
+      var CAT_DI_COPY_CUES = {
+        1: 'I do: Point under each letter and blend smoothly. We do: Sound and blend together. You do: Student reads CVC words solo.',
+        2: 'I do: Underline the digraph as one sound. We do: Blend together. You do: Student reads digraph words solo.',
+        3: 'I do: Tap both consonants in the blend clearly. We do: Blend every sound together. You do: Student reads blend words solo.',
+        4: 'I do: Point to final silent e making the vowel long. We do: Contrast CVC vs. silent-e pairs together. You do: Student reads solo.',
+        5: 'I do: Box the vowel team or r-controlled pair as one sound. We do: Blend together. You do: Student reads target words solo.',
+        6: 'I do: Spotlight the diphthong, soft c/g, or silent letter explicitly. We do: Decode together. You do: Student reads mixed words solo.',
+        7: 'I do: Mark vowels and scoop each syllable cleanly. We do: Scoop and blend together. You do: Student decodes syllable by syllable.',
+        8: 'I do: Peel off the affix, read the base word, and blend. We do: Break and blend together. You do: Student decodes multisyllabic words solo.',
+      };
       if (sum.teachNext && sum.teachNext.info) {
         var info = sum.teachNext.info;
         var missedNote = Array.isArray(sum.missedWords) && sum.missedWords.length
           ? (' Missed words: ' + sum.missedWords.slice(0, 8).join(', ') + '.')
           : '';
         lines.push('Suggested next step: Step ' + info.tier + ' \u2014 ' + info.name + '. Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.' + missedNote);
+        if (CAT_DI_COPY_CUES[info.tier]) lines.push('Direct Instruction (I do, we do, you do): ' + CAT_DI_COPY_CUES[info.tier]);
       } else {
         lines.push('Suggested next step: All checked decoding steps were solid and quick.');
       }
@@ -1615,9 +1734,22 @@
           .map(function (r) { return 'Step ' + r.tier + ': ' + r.info.name + ' (' + statusLabel(r.status) + ')'; });
         var missedList = Array.isArray(sum.missedWords) ? sum.missedWords.slice(0, 12) : [];
         var focusNotes = [api.tierLine(sum) + '.'];
+        var CAT_DOCX_DI_CUES = {
+          1: 'I do: Point under each letter and blend smoothly. We do: Sound and blend together. You do: Student reads CVC words solo.',
+          2: 'I do: Underline the digraph as one sound. We do: Blend together. You do: Student reads digraph words solo.',
+          3: 'I do: Tap both consonants in the blend clearly. We do: Blend every sound together. You do: Student reads blend words solo.',
+          4: 'I do: Point to final silent e making the vowel long. We do: Contrast CVC vs. silent-e pairs together. You do: Student reads solo.',
+          5: 'I do: Box the vowel team or r-controlled pair as one sound. We do: Blend together. You do: Student reads target words solo.',
+          6: 'I do: Spotlight the diphthong, soft c/g, or silent letter explicitly. We do: Decode together. You do: Student reads mixed words solo.',
+          7: 'I do: Mark vowels and scoop each syllable cleanly. We do: Scoop and blend together. You do: Student decodes syllable by syllable.',
+          8: 'I do: Peel off the affix, read the base word, and blend. We do: Break and blend together. You do: Student decodes multisyllabic words solo.',
+        };
         if (sum.teachNext && sum.teachNext.info) {
           var info = sum.teachNext.info;
           focusNotes.push('Suggested next step: Step ' + info.tier + ' \u2014 ' + info.name + '. Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.');
+          if (CAT_DOCX_DI_CUES[info.tier]) {
+            focusNotes.push('Direct Instruction (I do, we do, you do): ' + CAT_DOCX_DI_CUES[info.tier]);
+          }
         } else {
           focusNotes.push('All checked decoding steps were solid and quick. Continue with vocabulary, multisyllabic reading, or Maze reading practice.');
         }

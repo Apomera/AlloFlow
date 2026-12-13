@@ -5485,6 +5485,7 @@ window.StemLab.registerTool('titrationLab', { color: 'violet',
   label: 'Titration Lab',
   icon: '\uD83E\uDDEA',
   desc: 'Virtual titration lab with S-curve graphing, safety drills, incident simulator, equipment guide, and dilution calculator.',
+  color: 'emerald',
   category: 'science',
   _engine: __TitrationPure,
     questHooks: [
@@ -5595,7 +5596,7 @@ var _updMultiRef = React.useRef(updMulti);
 _updMultiRef.current = updMulti;
 
 // ── Profile-scoped XP deduplication & first-reveal lock (always outside state updaters) ──
-var _activeProfileKey = String((ctx && (ctx.activeProfileId || (ctx.activeProfile && ctx.activeProfile.id))) || 'default');
+var _activeProfileKey = String((ctx && ctx.activeProfileId) || 'default');
 if (!_isSafeKey(_activeProfileKey)) _activeProfileKey = 'default';
 var _xpCreditedRef = React.useRef(Object.create(null));
 var _isProfileXPLocked = function (dedupKey) {

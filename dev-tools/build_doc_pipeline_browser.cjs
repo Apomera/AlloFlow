@@ -49,9 +49,16 @@ function splitRepair(source, repair) {
       const binding = p.scope.getBinding(name);
       if (!binding || moved(binding.identifier)) return;
       if (repair.scope.getBinding(name) !== binding) throw Error('Shadowed repair dependency: ' + name);
-      // Locals in the prologue belong to just this call. Mutable pipeline
-      // bindings must stay connected to other methods for the entire run.
-      if (binding.constant || binding.scope === repair.scope) {
+      // Locals in the prologue belong to just this call — UNLESS a prologue `let` is both
+      // mutated across the split boundary and referenced outside the moved tail (e.g., by a
+      // prologue closure/finally), in which case it must stay live via repairState so both
+      // sides observe the same mutable binding.
+      const isPrologueLocal = binding.scope === repair.scope;
+      const prologueMutatedShared = isPrologueLocal && !binding.constant && (
+        binding.constantViolations.some((vp) => moved(vp.node))
+        && binding.referencePaths.some((rp) => !moved(rp.node))
+      );
+      if (binding.constant || (isPrologueLocal && !prologueMutatedShared)) {
         captures.add(name);
         return;
       }
@@ -83,7 +90,28 @@ function splitRepair(source, repair) {
     };
   })();`;
   const bridge = `
-    const resumeRepair = window.AlloModules.PdfRemediation || await window.__alloEnsurePdfRemediation();
+    let resumeRepair = window.AlloModules.PdfRemediation;
+    if (!resumeRepair) {
+      if (!_silentMode) {
+        try {
+          _activeRemediationProgress = {
+            version: 1, runId: _runId, runSequence: _runSequence, status: 'running', step: 0, totalSteps: 4,
+            stepName: 'Loading remediation engine', detail: 'Downloading PDF remediation module...',
+            message: 'Downloading PDF remediation module...', overallPercent: 3,
+            subprogress: null, startedAt: _startTime, documentEpoch: _runDocumentEpoch,
+          };
+          _emitRemediationProgress(_runId, _activeRemediationProgress, _runTelemetry);
+        } catch (_) {}
+      }
+      try {
+        resumeRepair = await window.__alloEnsurePdfRemediation();
+      } catch (loadErr) {
+        const msg = 'Could not load the PDF remediation module (' + ((loadErr && loadErr.message) || 'network error') + '). Check your connection or reload and try again.';
+        if (!_silentMode) { try { setPdfFixLoading(false); } catch (_) {} }
+        if (typeof addToast === 'function') { try { addToast(msg, 'error'); } catch (_) {} }
+        throw new Error(msg);
+      }
+    }
     return resumeRepair({ ${args} }, { ${accessors} });
   `;
   return { script, edits: [...helpers.map(p => ({ start: p.node.start, end: p.node.end, text: '' })), { start, end, text: bridge }] };
@@ -110,6 +138,22 @@ function build(source) {
   // The OCR counter is written by the tagger and by helpers in the parent
   // closure. Preserve that shared state through an accessor on each call.
   const counter = '_symbolRunsExcludedTotal';
+  const counterBinding = tagger.scope.getBinding(counter);
+  if (!counterBinding || counterBinding.constant || (counterBinding.identifier.start >= start && counterBinding.identifier.end <= end)) {
+    throw Error('Review PDF tagging counter binding: ' + counter);
+  }
+  const expectedCounterStarts = new Set();
+  for (const rp of counterBinding.referencePaths) {
+    if (rp.node.start >= start && rp.node.end <= end) expectedCounterStarts.add(rp.node.start);
+  }
+  for (const vp of counterBinding.constantViolations) {
+    if (vp.node.start < start || vp.node.end > end) continue;
+    if (vp.isAssignmentExpression() && vp.node.left && vp.node.left.type === 'Identifier' && vp.node.left.name === counter) {
+      expectedCounterStarts.add(vp.node.left.start);
+    } else if (vp.isUpdateExpression() && vp.node.argument && vp.node.argument.type === 'Identifier' && vp.node.argument.name === counter) {
+      expectedCounterStarts.add(vp.node.argument.start);
+    }
+  }
   const offsets = [];
   tagger.traverse({
     Identifier(p) {
@@ -117,14 +161,21 @@ function build(source) {
       const name = p.node.name;
       const binding = p.scope.getBinding(name);
       if (!binding || (binding.identifier.start >= start && binding.identifier.end <= end)) return;
-      if (name === counter) offsets.push(p.node.start - start);
-      else if (!binding.constant) throw Error('Review mutable PDF tagging dependency: ' + name);
+      if (name === counter) {
+        if (p.parent && p.parent.shorthand) throw Error('Review PDF tagging shorthand: ' + name);
+        offsets.push(p.node.start - start);
+      } else if (!binding.constant) throw Error('Review mutable PDF tagging dependency: ' + name);
       else names.add(name);
     }
   });
-  if (offsets.length !== 2 || !names.has('warnLog')) throw Error('Review PDF tagging closure');
+  const sortedOffsets = [...new Set(offsets)].sort((a, b) => a - b);
+  const expectedOffsets = [...expectedCounterStarts].map((pos) => pos - start).sort((a, b) => a - b);
+  if (sortedOffsets.length < 1 || sortedOffsets.length !== expectedOffsets.length
+    || sortedOffsets.some((off, idx) => off !== expectedOffsets[idx]) || !names.has('warnLog')) {
+    throw Error('Review PDF tagging closure');
+  }
   let body = source.slice(start, end);
-  for (const i of offsets.reverse()) body = body.slice(0, i) + 'tagState.' + body.slice(i);
+  for (const i of sortedOffsets.slice().reverse()) body = body.slice(0, i) + 'tagState.' + body.slice(i);
   const bindings = [...names].sort().join(', ');
   const registration = `(function () {
     'use strict';
@@ -134,7 +185,16 @@ function build(source) {
     };
   })();`;
   const bridge = `async (...args) => {
-    const factory = window.AlloModules.PdfTagging || await window.__alloEnsurePdfTagging();
+    let factory = window.AlloModules.PdfTagging;
+    if (!factory) {
+      try {
+        factory = await window.__alloEnsurePdfTagging();
+      } catch (loadErr) {
+        const msg = 'Could not load the PDF tagging module (' + ((loadErr && loadErr.message) || 'network error') + '). Check your connection or reload and try again.';
+        if (typeof addToast === 'function') { try { addToast(msg, 'error'); } catch (_) {} }
+        throw new Error(msg);
+      }
+    }
     const tag = factory({ ${bindings} }, {
       get ${counter}() { return ${counter}; },
       set ${counter}(value) { ${counter} = value; }
@@ -159,8 +219,12 @@ function sync(check = false) {
   const source = fs.readFileSync(input, 'utf8');
   const outputs = build(source);
   if (fs.readFileSync(input, 'utf8') !== source) throw Error('Document pipeline changed during browser build');
+  const targetDirs = [root, path.join(root, 'desktop/web-app/public')];
+  for (const optionalDir of [path.join(root, 'desktop/app-build'), path.join(root, 'desktop/web-app/build')]) {
+    if (fs.existsSync(optionalDir)) targetDirs.push(optionalDir);
+  }
   for (const [file, data] of Object.entries(outputs)) {
-    for (const dir of [root, path.join(root, 'desktop/web-app/public')]) {
+    for (const dir of targetDirs) {
       const target = path.join(dir, file);
       if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === data) continue;
       if (check) throw Error('Stale browser pipeline: ' + target);
