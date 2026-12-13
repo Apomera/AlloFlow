@@ -1,0 +1,658 @@
+// AlloFlow Packets: On-Screen Word-Chaining & Minimal-Pair Blending Studio (2026-12-13).
+// Zero AI, zero accounts, zero external hosts (connect-src 'none').
+// Exports standard alloflow-packet-result/1 CSV (activity: manipulation) readable by packets_results_reader.js,
+// and hands chain words straight into Phonics Maker (AlloPacketHandoff.redirectDraft) or Spelling Studio.
+(function (root) {
+  'use strict';
+
+  var MAX_CHAIN = 16;
+  var GRAPHEME_RE = /(?:igh|tch|dge|eigh|ough|qu|sh|ch|th|wh|ph|ck|ng|ai|ay|ee|ea|oa|oe|oo|ou|ow|oi|oy|au|aw|ar|er|ir|or|ur|kn|wr|mb|[a-z])/gi;
+
+  var PRESETS = [
+    {
+      id: 'cvc_short_chain',
+      title: 'Short-Vowel CVC Sound Swaps (Grades K–1)',
+      words: ['cat', 'sat', 'sit', 'sip', 'sap', 'map', 'mop', 'top', 'tap', 'tan']
+    },
+    {
+      id: 'digraph_chain',
+      title: 'Digraph & Blend Swaps (Grades 1–2)',
+      words: ['cat', 'chat', 'chap', 'chip', 'ship', 'shop', 'chop', 'chin', 'thin', 'shin']
+    },
+    {
+      id: 'vce_magic_e_chain',
+      title: 'Short-to-Long Magic-E Swaps (Grades 1–3)',
+      words: ['cap', 'cape', 'tape', 'tap', 'mad', 'made', 'mate', 'mat', 'fin', 'fine']
+    },
+    {
+      id: 'vowel_team_chain',
+      title: 'Vowel Teams & R-Controlled Swaps (Grades 2–4)',
+      words: ['rain', 'train', 'trail', 'tail', 'sail', 'mail', 'main', 'pain', 'paid', 'maid']
+    }
+  ];
+
+  function cleanStr(v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 200);
+  }
+
+  function escHtml(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function todayIso(now) {
+    var d = now instanceof Date ? now : new Date(now || Date.now());
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function localIso(now) {
+    var d = now instanceof Date ? now : new Date(now || Date.now());
+    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+  }
+
+  function parseLearnerCodes(raw) {
+    var parts = String(raw || '').split(/[\r\n,;]+/).map(function (s) {
+      return s.replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    }).filter(Boolean);
+    var out = [];
+    for (var i = 0; i < parts.length && out.length < 6; i++) {
+      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
+    }
+    return out.length ? out : ['SmallGroup'];
+  }
+
+  function splitGraphemes(word) {
+    var clean = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (!clean) return [];
+    return (clean.match(GRAPHEME_RE) || clean.split('')).slice(0, 12);
+  }
+
+  function parseChainWords(raw) {
+    var parts = String(raw || '').split(/[\r\n,;->]+/).map(function (s) {
+      return cleanStr(s, 36).replace(/[^A-Za-z]/g, '').toLowerCase();
+    }).filter(Boolean);
+    return parts.slice(0, MAX_CHAIN);
+  }
+
+  function computeChainDiff(prevWord, nextWord) {
+    var prevTiles = prevWord ? splitGraphemes(prevWord) : [];
+    var nextTiles = splitGraphemes(nextWord);
+    if (!prevWord) {
+      return {
+        kind: 'start',
+        prevWord: '',
+        nextWord: nextWord,
+        prevTiles: [],
+        nextTiles: nextTiles,
+        changedIndices: [],
+        summary: 'Build the starting word: "' + nextWord + '"'
+      };
+    }
+    var prefix = 0;
+    while (prefix < prevTiles.length && prefix < nextTiles.length && prevTiles[prefix] === nextTiles[prefix]) {
+      prefix++;
+    }
+    var prevEnd = prevTiles.length - 1;
+    var nextEnd = nextTiles.length - 1;
+    while (prevEnd >= prefix && nextEnd >= prefix && prevTiles[prevEnd] === nextTiles[nextEnd]) {
+      prevEnd--;
+      nextEnd--;
+    }
+    var removed = prevTiles.slice(prefix, prevEnd + 1);
+    var added = nextTiles.slice(prefix, nextEnd + 1);
+    var changedIndices = [];
+    for (var i = prefix; i <= nextEnd; i++) changedIndices.push(i);
+
+    var kind = 'swap';
+    var summary = '';
+    if (!removed.length && added.length) {
+      kind = 'add';
+      summary = 'Add "' + added.join('') + '" to make "' + nextWord + '"';
+    } else if (removed.length && !added.length) {
+      kind = 'delete';
+      summary = 'Take away "' + removed.join('') + '" to make "' + nextWord + '"';
+    } else if (!removed.length && !added.length) {
+      kind = 'same';
+      summary = 'Read "' + nextWord + '" again';
+    } else {
+      summary = 'Change "' + removed.join('') + '" → "' + added.join('') + '" to make "' + nextWord + '"';
+    }
+    return {
+      kind: kind,
+      prevWord: prevWord,
+      nextWord: nextWord,
+      prevTiles: prevTiles,
+      nextTiles: nextTiles,
+      removed: removed,
+      added: added,
+      changedIndices: changedIndices,
+      summary: summary
+    };
+  }
+
+  function parseHashParam(hashStr, name) {
+    var re = new RegExp('(?:^|[#&])' + name + '=([^&]+)');
+    var m = re.exec(String(hashStr || ''));
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (_) { return ''; }
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function buildChainResultCsv(summary, opts) {
+    var o = opts || {};
+    var sum = summary || {};
+    var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : parseLearnerCodes(o.learner);
+    var title = cleanStr(sum.title || o.title || 'Word Chain', 80);
+    var steps = Array.isArray(sum.steps) ? sum.steps : [];
+    var now = o.now instanceof Date ? o.now : new Date();
+    var started = localIso(new Date(sum.startedAt || now.getTime()));
+    var finished = localIso(new Date(sum.finishedAt || now.getTime()));
+    var durationS = Math.max(1, Math.round(((sum.finishedAt || now.getTime()) - (sum.startedAt || now.getTime())) / 1000));
+    var baseSessId = 'chain-teach-' + todayIso(now).replace(/-/g, '') + '-' + Math.floor(now.getTime() % 1000000);
+    var packetId = 'chain-teach-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+
+    var header = [
+      'format', 'session_id', 'packet_id', 'packet_version', 'form', 'mode', 'learner',
+      'started_local', 'finished_local', 'duration_s',
+      'item_n', 'item_id', 'activity', 'activity_title', 'scored', 'word', 'target',
+      'responses', 'correct', 'first_try', 'tries', 'time_ms', 'supports', 'flag'
+    ];
+    var lines = [header.join(',')];
+
+    learners.forEach(function (code, li) {
+      var sid = learners.length > 1 ? (baseSessId + '-s' + (li + 1)) : baseSessId;
+      steps.forEach(function (st, idx) {
+        var gotIt = !st.marksByLearner || st.marksByLearner[code] !== false;
+        lines.push([
+          'alloflow-packet-result/1', sid, packetId, '1', 'chain-teach', 'practice', code,
+          started, finished, durationS,
+          idx + 1, 'manipulation-' + String(idx + 1).padStart(2, '0'), 'manipulation', 'Word Chaining', '1',
+          st.diff.nextWord, st.diff.prevWord ? (st.diff.prevWord + '->' + st.diff.nextWord) : st.diff.nextWord,
+          gotIt ? 'got_it' : 'not_yet',
+          gotIt ? '1' : '0',
+          gotIt ? '1' : '0',
+          '1', 0,
+          'word_chain_' + st.diff.kind, ''
+        ].map(csvCell).join(','));
+      });
+    });
+
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function buildChainSheetHtml(words, opts) {
+    var o = opts || {};
+    var list = Array.isArray(words) ? words : [];
+    var title = cleanStr(o.title || 'Word Chain Script & Cut-Apart Tiles', 120);
+    var learners = parseLearnerCodes(o.learners).join(', ');
+    var uniqueTiles = [];
+    var seen = Object.create(null);
+    var rowsHtml = list.map(function (w, idx) {
+      var diff = computeChainDiff(idx === 0 ? '' : list[idx - 1], w);
+      diff.nextTiles.forEach(function (t) { if (!seen[t]) { seen[t] = true; uniqueTiles.push(t); } });
+      return '<tr><td class="num">' + (idx + 1) + '</td><td><strong>' + escHtml(w) + '</strong></td><td>' +
+        escHtml(diff.nextTiles.join(' · ')) + '</td><td>' + escHtml(diff.summary) + '</td></tr>';
+    }).join('\n');
+    var tilesHtml = uniqueTiles.map(function (t) {
+      return '<span class="cut-tile">' + escHtml(t) + '</span>';
+    }).join(' ');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
+      '<title>' + escHtml(title) + '</title>\n' +
+      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      'h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1.05rem;margin:16px 0 8px}.meta{font-size:.88rem;color:#333;margin:0 0 12px}' +
+      'table{width:100%;border-collapse:collapse;margin-bottom:16px}th,td{border:1px solid #333;padding:7px 9px;text-align:left}th{background:#eef3f1}.num{width:2.2rem;text-align:center;font-weight:700}' +
+      '.tiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.cut-tile{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 10px;border:2px dashed #124e45;border-radius:8px;font-size:1.25rem;font-weight:800}' +
+      '@media print{body{margin:10px}}</style>\n' +
+      '</head>\n<body>\n' +
+      '<h1>' + escHtml(title) + '</h1>\n' +
+      '<p class="meta"><strong>Code names:</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Chain length:</strong> ' + list.length + ' words &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + '</p>\n' +
+      '<table><thead><tr><th class="num">#</th><th>Word</th><th>Grapheme Tiles</th><th>Teacher Say-the-Swap Cue</th></tr></thead><tbody>\n' +
+      rowsHtml + '\n</tbody></table>\n' +
+      '<h2>Cut-Apart Grapheme Tiles Needed for This Chain</h2>\n' +
+      '<div class="tiles">' + tilesHtml + '</div>\n' +
+      '<p class="meta">AlloFlow Packets · Offline printable word-chaining script &amp; tiles · Zero scripts · Code names only.</p>\n' +
+      '</body>\n</html>\n';
+  }
+
+  function downloadBlob(doc, win, fileName, text, mime) {
+    var url = win.URL && typeof win.URL.createObjectURL === 'function'
+      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
+    if (!url) return false;
+    var a = doc.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.hidden = true;
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    return true;
+  }
+
+  function mount(doc, win) {
+    if (!doc || !doc.getElementById('wc-start')) return;
+    var $ = function (id) { return doc.getElementById(id); };
+    var presetSel = $('wc-preset');
+
+    PRESETS.forEach(function (p) {
+      var opt = doc.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.title + ' (' + p.words.length + ' words)';
+      presetSel.appendChild(opt);
+    });
+    var customOpt = doc.createElement('option');
+    customOpt.value = '__custom__';
+    customOpt.textContent = 'Custom word chain (edit below)';
+    presetSel.appendChild(customOpt);
+
+    var langSelect = $('wc-home-lang');
+    var bi = win.AlloPacketStationBilingual;
+    function getLangPack(code) {
+      if (!code || !bi) return null;
+      if (typeof bi.getLanguagePack === 'function') {
+        var got = bi.getLanguagePack(code);
+        if (got && got.strings) return got;
+      }
+      return (bi.LANGUAGES && bi.LANGUAGES[code]) || (bi.WORD_SOUND_TEXT_PACKS && bi.WORD_SOUND_TEXT_PACKS[code]) || null;
+    }
+    if (langSelect && bi && Array.isArray(bi.ALL_LANGUAGES)) {
+      bi.ALL_LANGUAGES.forEach(function (lc) {
+        var pk = getLangPack(lc);
+        if (!pk) return;
+        var opt = doc.createElement('option');
+        opt.value = pk.code || lc;
+        opt.textContent = pk.name + (pk.nativeName && pk.nativeName !== pk.name ? ' (' + pk.nativeName + ')' : '');
+        langSelect.appendChild(opt);
+      });
+    }
+
+    function updateHint() {
+      var list = parseChainWords($('wc-words').value);
+      $('wc-words-hint').textContent = list.length >= 2
+        ? (list.length + ' words in chain: ' + list.join(' → '))
+        : 'Enter at least 2 words in sequence.';
+    }
+
+    presetSel.addEventListener('change', function () {
+      var found = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      if (!found) return;
+      $('wc-words').value = found.words.join(', ');
+      updateHint();
+    });
+    $('wc-words').addEventListener('input', updateHint);
+
+    // Pre-fill from #learners= & #words= handoffs, scrubbing hash immediately
+    var rawHash = win.location && win.location.hash;
+    var hLearners = parseHashParam(rawHash, 'learners');
+    var hWords = parseHashParam(rawHash, 'words');
+    if (hLearners && $('wc-learner')) {
+      var cleanedL = parseLearnerCodes(hLearners);
+      if (cleanedL.length) $('wc-learner').value = cleanedL.join(', ');
+    }
+    if (hWords) {
+      var hwList = parseChainWords(hWords);
+      if (hwList.length >= 2) {
+        presetSel.value = '__custom__';
+        $('wc-words').value = hwList.join(', ');
+      } else {
+        presetSel.value = PRESETS[0].id;
+        $('wc-words').value = PRESETS[0].words.join(', ');
+      }
+    } else {
+      presetSel.value = PRESETS[0].id;
+      $('wc-words').value = PRESETS[0].words.join(', ');
+    }
+    if (hLearners || hWords) {
+      try { if (win.history && win.history.replaceState) win.history.replaceState(null, '', String(win.location.href || '').split('#')[0]); } catch (_) {}
+    }
+    updateHint();
+
+    var state = null;
+    var lastSummary = null;
+    var pendingGroupMarks = Object.create(null);
+
+    function resetGroupMarks() {
+      pendingGroupMarks = Object.create(null);
+      if (state) state.learners.forEach(function (c) { pendingGroupMarks[c] = true; });
+    }
+
+    function renderBilingualBar(inFix) {
+      var bar = $('wc-bilingual-bar');
+      if (!bar) return;
+      var code = langSelect ? String(langSelect.value || '') : '';
+      var pack = getLangPack(code);
+      if (!pack || !pack.strings) { bar.hidden = true; bar.textContent = ''; return; }
+      var s = pack.strings;
+      bar.dir = pack.dir === 'rtl' ? 'rtl' : 'ltr';
+      bar.lang = pack.code || code;
+      var msg = inFix ? (s.try_again || s.intro || '') : (s.intro || s.directions_heading || '');
+      bar.textContent = (pack.nativeName || pack.name) + ' — ' + msg;
+      bar.hidden = !msg;
+    }
+
+    function renderGroupChips(show) {
+      var host = $('wc-group-marks');
+      host.replaceChildren();
+      host.hidden = !show;
+      if (!show || !state) return;
+      state.learners.forEach(function (code) {
+        var btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wc-student-chip';
+        var ok = pendingGroupMarks[code] !== false;
+        btn.setAttribute('data-learner-chip', code);
+        btn.setAttribute('aria-pressed', String(ok));
+        btn.textContent = code + ': ' + (ok ? 'Got it' : 'Not yet');
+        btn.addEventListener('click', function () {
+          pendingGroupMarks[code] = !(pendingGroupMarks[code] !== false);
+          renderGroupChips(true);
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    function renderLive() {
+      if (!state) return;
+      if (state.idx >= state.diffs.length) { finishChain(); return; }
+      var diff = state.diffs[state.idx];
+      var isMulti = state.learners.length > 1;
+      $('wc-progress').textContent = 'Step ' + (state.idx + 1) + ' of ' + state.diffs.length;
+      $('wc-mode-tag').textContent = diff.kind === 'start' ? 'Start word' : (state.phase === 'build' ? 'Build on boards' : 'Blend & check');
+      renderBilingualBar(state.phase === 'fix');
+
+      var banner = $('wc-diff-banner');
+      if (state.phase === 'build') {
+        $('wc-prompt').textContent = 'Say the swap aloud while students change one tile on their boards:';
+        banner.textContent = diff.prevWord
+          ? ('Change "' + diff.prevWord + '" to "' + diff.nextWord + '" — which sound changes?')
+          : ('Build the starting word: "' + diff.nextWord + '"');
+        banner.hidden = false;
+      } else {
+        $('wc-prompt').textContent = 'Blend each grapheme tile left to right and check student boards.';
+        banner.textContent = diff.summary;
+        banner.hidden = false;
+      }
+
+      var tilesHost = $('wc-tiles');
+      tilesHost.replaceChildren();
+      var showTiles = state.phase === 'build' && diff.prevTiles.length ? diff.prevTiles : diff.nextTiles;
+      showTiles.forEach(function (t, ti) {
+        var span = doc.createElement('span');
+        var isChanged = state.phase !== 'build' && diff.changedIndices.indexOf(ti) >= 0;
+        var cls = 'wc-tile';
+        if (state.phase === 'build' && !diff.prevTiles.length) {
+          cls += ' wc-tile-hidden';
+          span.textContent = '?';
+        } else {
+          if (isChanged) cls += ' wc-tile-changed';
+          span.textContent = t;
+        }
+        span.className = cls;
+        tilesHost.appendChild(span);
+      });
+
+      var trailWords = state.diffs.slice(0, state.phase === 'build' ? state.idx : state.idx + 1).map(function (d) { return d.nextWord; });
+      $('wc-trail').textContent = trailWords.length ? ('Chain so far: ' + trailWords.join(' → ')) : '';
+
+      $('wc-correction').hidden = state.phase !== 'fix';
+      if (state.phase === 'build') {
+        renderGroupChips(false);
+        $('wc-reveal').hidden = false;
+        $('wc-got-it').hidden = true;
+        $('wc-not-yet').hidden = true;
+        $('wc-save-group-turn').hidden = true;
+      } else if (state.phase === 'check') {
+        $('wc-reveal').hidden = true;
+        if (isMulti) {
+          renderGroupChips(true);
+          $('wc-got-it').hidden = false;
+          $('wc-got-it').textContent = 'All Got it (G)';
+          $('wc-not-yet').hidden = true;
+          $('wc-save-group-turn').hidden = false;
+        } else {
+          renderGroupChips(false);
+          $('wc-got-it').hidden = false;
+          $('wc-got-it').textContent = state.idx + 1 >= state.diffs.length ? 'Got it & finish (G)' : 'Got it → Next word (G)';
+          $('wc-not-yet').hidden = false;
+          $('wc-save-group-turn').hidden = true;
+        }
+      } else if (state.phase === 'fix') {
+        renderGroupChips(false);
+        $('wc-fix-compare').textContent = diff.prevWord
+          ? (diff.prevWord + ' (' + diff.prevTiles.join('-') + ') → ' + diff.nextWord + ' (' + diff.nextTiles.join('-') + ')')
+          : (diff.nextWord + ' (' + diff.nextTiles.join('-') + ')');
+        $('wc-reveal').hidden = true;
+        $('wc-got-it').hidden = true;
+        $('wc-not-yet').hidden = true;
+        $('wc-save-group-turn').hidden = true;
+      }
+    }
+
+    function recordStep(marksMap) {
+      var diff = state.diffs[state.idx];
+      var allRight = state.learners.every(function (c) { return marksMap[c] !== false; });
+      state.recorded.push({ diff: diff, marksByLearner: Object.assign({}, marksMap), allRight: allRight });
+      if (allRight) {
+        state.idx += 1;
+        state.phase = state.buildFirst ? 'build' : 'check';
+        resetGroupMarks();
+        renderLive();
+      } else {
+        state.phase = 'fix';
+        renderLive();
+      }
+    }
+
+    function finishChain() {
+      doc.body.classList.remove('wc-board-mode');
+      if ($('wc-board-toggle')) $('wc-board-toggle').setAttribute('aria-pressed', 'false');
+      lastSummary = {
+        title: state.title,
+        words: state.words.slice(),
+        learners: state.learners.slice(),
+        startedAt: state.startedAt,
+        finishedAt: Date.now(),
+        steps: state.recorded.slice()
+      };
+      $('wc-live').hidden = true;
+      $('wc-done').hidden = false;
+      var total = lastSummary.steps.length;
+      var rightCount = lastSummary.steps.filter(function (s) { return s.allRight; }).length;
+      $('wc-done-lead').textContent = 'Completed ' + total + ' word-chain step(s) (' + state.words.join(' → ') + ').';
+      var stats = $('wc-stats');
+      stats.replaceChildren();
+      [
+        [rightCount + ' / ' + total, 'Clean swaps'],
+        [String(state.words.length), 'Words in chain'],
+        [String(state.learners.length), state.learners.length === 1 ? 'Student code' : 'Small-group students']
+      ].forEach(function (pair) {
+        var box = doc.createElement('div');
+        box.className = 'wc-stat';
+        var st = doc.createElement('strong'); st.textContent = pair[0];
+        var sp = doc.createElement('span'); sp.textContent = pair[1];
+        box.appendChild(st); box.appendChild(sp);
+        stats.appendChild(box);
+      });
+      var uniqWords = Array.from(new Set(state.words));
+      var hashBits = ['words=' + encodeURIComponent(uniqWords.join(','))];
+      if (!(state.learners.length === 1 && state.learners[0] === 'SmallGroup')) {
+        hashBits.unshift('learners=' + encodeURIComponent(state.learners.join(',')));
+      }
+      if ($('wc-to-spelling')) $('wc-to-spelling').setAttribute('href', 'packets-spelling-teach.html#' + hashBits.join('&'));
+      $('wc-done-status').textContent = '';
+    }
+
+    $('wc-start').addEventListener('click', function () {
+      var words = parseChainWords($('wc-words').value);
+      if (words.length < 2) {
+        $('wc-setup-status').textContent = 'Enter at least 2 words for your word chain.';
+        return;
+      }
+      var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      var diffs = words.map(function (w, i) { return computeChainDiff(i === 0 ? '' : words[i - 1], w); });
+      var buildFirst = !!($('wc-build-first') && $('wc-build-first').checked);
+      state = {
+        title: sel ? sel.title : 'Word Chaining',
+        words: words,
+        diffs: diffs,
+        learners: parseLearnerCodes($('wc-learner').value),
+        buildFirst: buildFirst,
+        startedAt: Date.now(),
+        idx: 0,
+        phase: buildFirst ? 'build' : 'check',
+        recorded: []
+      };
+      resetGroupMarks();
+      $('wc-setup-status').textContent = '';
+      $('wc-setup').hidden = true;
+      $('wc-done').hidden = true;
+      $('wc-live').hidden = false;
+      renderLive();
+    });
+
+    function downloadSheet(words, title, statusEl) {
+      var list = words && words.length ? words : parseChainWords($('wc-words').value);
+      if (list.length < 2) { if (statusEl) statusEl.textContent = 'Enter at least 2 words first.'; return; }
+      var html = buildChainSheetHtml(list, { title: title || 'Word Chain Script & Cut-Apart Tiles', learners: $('wc-learner').value });
+      var name = 'Packets-word-chain-tiles-' + todayIso() + '.html';
+      downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
+      if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (printable chain script & cut-apart tiles).';
+    }
+    $('wc-print-sheet').addEventListener('click', function () { downloadSheet(null, '', $('wc-setup-status')); });
+    $('wc-done-sheet').addEventListener('click', function () { if (lastSummary) downloadSheet(lastSummary.words, lastSummary.title, $('wc-done-status')); });
+
+    $('wc-reveal').addEventListener('click', function () { if (state) { state.phase = 'check'; resetGroupMarks(); renderLive(); } });
+    $('wc-got-it').addEventListener('click', function () {
+      if (!state) return;
+      var m = Object.create(null);
+      state.learners.forEach(function (c) { m[c] = true; });
+      recordStep(m);
+    });
+    $('wc-not-yet').addEventListener('click', function () {
+      if (!state) return;
+      var m = Object.create(null);
+      state.learners.forEach(function (c) { m[c] = false; });
+      recordStep(m);
+    });
+    $('wc-save-group-turn').addEventListener('click', function () { if (state) recordStep(pendingGroupMarks); });
+    $('wc-fix-continue').addEventListener('click', function () {
+      if (!state) return;
+      state.idx += 1;
+      state.phase = state.buildFirst ? 'build' : 'check';
+      resetGroupMarks();
+      renderLive();
+    });
+    $('wc-finish-early').addEventListener('click', function () { if (state) finishChain(); });
+    $('wc-cancel').addEventListener('click', function () {
+      doc.body.classList.remove('wc-board-mode');
+      $('wc-live').hidden = true; $('wc-setup').hidden = false;
+    });
+    $('wc-teach-again').addEventListener('click', function () {
+      $('wc-done').hidden = true; $('wc-setup').hidden = false;
+    });
+    $('wc-board-toggle').addEventListener('click', function () {
+      var on = doc.body.classList.toggle('wc-board-mode');
+      $('wc-board-toggle').setAttribute('aria-pressed', String(on));
+    });
+
+    doc.addEventListener('keydown', function (ev) {
+      if ($('wc-live').hidden || !state) return;
+      var tag = ev.target && ev.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      var k = String(ev.key || '').toLowerCase();
+      if (k === 'escape' && doc.body.classList.contains('wc-board-mode')) { ev.preventDefault(); $('wc-board-toggle').click(); return; }
+      if (k === 'b') { ev.preventDefault(); $('wc-board-toggle').click(); return; }
+      if (state.phase === 'build' && (k === 'r' || k === ' ' || k === 'enter')) {
+        ev.preventDefault(); $('wc-reveal').click();
+      } else if (state.phase === 'check' && (k === 'g' || k === ' ' || k === 'enter')) {
+        ev.preventDefault(); $('wc-got-it').click();
+      } else if (state.phase === 'check' && k === 'n' && state.learners.length === 1) {
+        ev.preventDefault(); $('wc-not-yet').click();
+      } else if (state.phase === 'fix' && (k === ' ' || k === 'enter')) {
+        ev.preventDefault(); $('wc-fix-continue').click();
+      }
+    });
+
+    function currentCsv() { return buildChainResultCsv(lastSummary, {}); }
+    $('wc-save-csv').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var name = 'Packets-word-chain-' + todayIso() + '.csv';
+      downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
+      $('wc-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+    });
+    $('wc-open-results').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var csv = currentCsv(), name = 'Packets-word-chain-' + todayIso() + '.csv';
+      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirect === 'function') {
+        var bytes = new (win.TextEncoder || TextEncoder)().encode(csv);
+        win.AlloPacketHandoff.redirect(
+          { name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+          'packets-results.html', '#import-results'
+        ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
+      } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
+    });
+    $('wc-send-drive').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var csv = currentCsv(), name = 'Packets-word-chain-' + todayIso() + '.csv';
+      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirect === 'function') {
+        var bytes = new (win.TextEncoder || TextEncoder)().encode(csv);
+        win.AlloPacketHandoff.redirect(
+          { name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+          'packets-drive.html', '#deliver-file'
+        ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
+      } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
+    });
+
+    if ($('wc-open-phonics-maker')) {
+      $('wc-open-phonics-maker').addEventListener('click', function () {
+        if (!lastSummary) return;
+        var hl = langSelect ? String(langSelect.value || '') : '';
+        var draft = {
+          kind: 'word_sounds',
+          title: lastSummary.title + ' — Practice',
+          lang: 'en',
+          words: Array.from(new Set(lastSummary.words)),
+          activities: ['manipulation', 'decoding', 'mapping'],
+          studentCodes: lastSummary.learners.filter(function (c) { return c !== 'SmallGroup'; }),
+          homeLanguages: hl ? [hl] : [],
+          helpMode: 'practice'
+        };
+        if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirectDraft === 'function') {
+          win.AlloPacketHandoff.redirectDraft(draft, 'packets-make.html').then(function () {
+            $('wc-done-status').textContent = 'Opened Phonics Practice Maker with your word chain.';
+          }, function () {
+            $('wc-done-status').textContent = 'Open packets-make.html and paste: ' + draft.words.join(', ');
+          });
+        } else {
+          $('wc-done-status').textContent = 'Open packets-make.html and paste: ' + draft.words.join(', ');
+        }
+      });
+    }
+  }
+
+  var api = {
+    PRESETS: PRESETS,
+    parseLearnerCodes: parseLearnerCodes,
+    splitGraphemes: splitGraphemes,
+    parseChainWords: parseChainWords,
+    computeChainDiff: computeChainDiff,
+    buildChainResultCsv: buildChainResultCsv,
+    buildChainSheetHtml: buildChainSheetHtml,
+    mount: mount
+  };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else {
+    root.AlloPacketChainTeach = api;
+    if (typeof document !== 'undefined') mount(document, root);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

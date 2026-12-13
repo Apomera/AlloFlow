@@ -839,8 +839,11 @@
 
     sheet.setAttribute('data-ready', '1');
     sheet.hidden = !(fold && fold.open);
+    var isCheckModePaper = !!(res && (res.mode === 'probe' || res.mode === 'check')) || (state && (state.mode === 'probe' || state.mode === 'check'));
     if (docxBtn) docxBtn.hidden = false;
     if (wsBtn) wsBtn.hidden = false;
+    if ($('view-di-script')) $('view-di-script').hidden = isCheckModePaper;
+    if ($('download-di-script')) $('download-di-script').hidden = isCheckModePaper;
     if (bundleBtn) bundleBtn.hidden = !((window.AlloPacketZip || zipLib) && typeof (window.AlloPacketZip || zipLib).create === 'function');
   }
 
@@ -1489,6 +1492,20 @@
           zip.add(docxEntry.name, docxEntry.bytes);
           bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word handout (.docx)' });
         }
+        var isCheckBundle = !!(state && (state.mode === 'probe' || state.mode === 'check')) || !!(builtResult && (builtResult.mode === 'probe' || builtResult.mode === 'check'));
+        if (!isCheckBundle && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildCompileDiScriptHtml === 'function') {
+          var compDiHtml = window.AlloPacketHandoff.buildCompileDiScriptHtml({
+            title: state.title || (lastInspected && lastInspected.title) || 'Compiled Activity',
+            kind: (builtResult && builtResult.kind) || (lastInspected && lastInspected.kind) || 'activity',
+            mode: state.mode || 'practice',
+            items: (lastInspected && Array.isArray(lastInspected.items)) ? lastInspected.items : [],
+            homeLanguages: Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [],
+          });
+          if (compDiHtml) {
+            zip.add('05-Teacher-DI-Script.html', enc.encode(compDiHtml));
+            bundleFiles.push({ name: '05-Teacher-DI-Script.html', role: 'Teacher script', note: 'Direct Instruction Teacher launch guide (Practice only)' });
+          }
+        }
         if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
           zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
             title: state.title || 'Compiled Activity Packet',
@@ -2018,8 +2035,41 @@
 
   function checkHandoffDraft() {
     var ho = window.AlloPacketHandoff || handoff;
+    var hash = window.location ? String(window.location.hash || '') : '';
+    var cKind = '', cScript = false;
+    if (hash && hash.charAt(0) === '#') {
+      hash.slice(1).split('&').forEach(function (seg) {
+        var low = String(seg || '').trim().toLowerCase();
+        if (low === 'check-mode') cKind = 'check';
+        else if (low === 'practice-mode' && cKind !== 'check') cKind = 'practice';
+        else if (low === 'script=1') cScript = true;
+      });
+    }
+    if (cKind || cScript) {
+      try {
+        if (window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (_) {}
+      if (cKind === 'check') {
+        state.mode = (lastInspected && lastInspected.ok && lastInspected.checkCapable) ? 'probe' : 'practice';
+        remember();
+        syncModeUi();
+        return;
+      }
+      if (cKind === 'practice') {
+        state.mode = 'practice';
+        remember();
+        syncModeUi();
+      }
+      var isChkHash = !!(state && (state.mode === 'probe' || state.mode === 'check'));
+      if (cScript && !isChkHash) {
+        goStep(3, false);
+        if ($('view-di-script') && !$('view-di-script').hidden) $('view-di-script').click();
+      }
+      return;
+    }
     if (!ho) return;
-    var hash = window.location ? window.location.hash : '';
     if (hash === (ho.DRAFT_HASH || '#import-draft') && typeof ho.takeDraft === 'function') {
       ho.takeDraft().then(function (draft) {
         if (!draft || typeof draft !== 'object') return;
@@ -2050,7 +2100,15 @@
         }
       } catch (_) {}
       ho.take().then(function (file) {
-        if (file && file.bytes) handleReopenText(decodeBytes(file.bytes), file.name, file.bytes);
+        if (file && file.bytes) {
+          var wantHandedScript = file.openScript === true;
+          handleReopenText(decodeBytes(file.bytes), file.name, file.bytes);
+          var isChkReopen = !!(state && (state.mode === 'probe' || state.mode === 'check'));
+          if (wantHandedScript && !isChkReopen && lastInspected) {
+            goStep(3, false);
+            if ($('view-di-script') && !$('view-di-script').hidden) $('view-di-script').click();
+          }
+        }
       }, function () {});
     }
   }
@@ -2216,6 +2274,56 @@
     var wsBtn = $('download-worksheet');
     if (wsBtn) {
       wsBtn.addEventListener('click', function () { downloadCompileWorksheetHtml(); });
+    }
+    var viewCompDiBtn = $('view-di-script');
+    if (viewCompDiBtn) {
+      viewCompDiBtn.addEventListener('click', function () {
+        if (!builtResult) buildPacket();
+        var isChk = !!(state && (state.mode === 'probe' || state.mode === 'check')) || !!(builtResult && (builtResult.mode === 'probe' || builtResult.mode === 'check'));
+        if (isChk || !builtResult || !lastInspected) return;
+        var ho = window.AlloPacketHandoff;
+        var payload = {
+          title: state.title || lastInspected.title || 'Compiled Activity',
+          kind: builtResult.kind || lastInspected.kind || 'activity',
+          mode: state.mode || 'practice',
+          items: Array.isArray(lastInspected.items) ? lastInspected.items : [],
+          homeLanguages: Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [],
+        };
+        var openWith = function (pc) {
+          if (pc && typeof pc.openCompileDiScript === 'function') { pc.openCompileDiScript(payload); return true; }
+          return false;
+        };
+        if (openWith(window.AlloPacketPrintCards)) return;
+        if (ho && typeof ho.ensurePrintCards === 'function') {
+          ho.ensurePrintCards(document, window).then(function (pc) {
+            if (!openWith(pc) && $('download-di-script')) $('download-di-script').click();
+          }, function () {
+            if ($('download-di-script')) $('download-di-script').click();
+          });
+        } else if ($('download-di-script')) {
+          $('download-di-script').click();
+        }
+      });
+    }
+    var dlCompDiBtn = $('download-di-script');
+    if (dlCompDiBtn) {
+      dlCompDiBtn.addEventListener('click', function () {
+        if (!builtResult) buildPacket();
+        var isChk = !!(state && (state.mode === 'probe' || state.mode === 'check')) || !!(builtResult && (builtResult.mode === 'probe' || builtResult.mode === 'check'));
+        if (isChk || !builtResult || !lastInspected) return;
+        var ho = window.AlloPacketHandoff;
+        if (!ho || typeof ho.buildCompileDiScriptHtml !== 'function') return;
+        var html = ho.buildCompileDiScriptHtml({
+          title: state.title || lastInspected.title || 'Compiled Activity',
+          kind: builtResult.kind || lastInspected.kind || 'activity',
+          mode: state.mode || 'practice',
+          items: Array.isArray(lastInspected.items) ? lastInspected.items : [],
+          homeLanguages: Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [],
+        });
+        if (!html) return;
+        triggerDownload(fileStem(state.title, '') + '-teacher-di-script.html', html, 'text/html;charset=utf-8');
+        announce('Downloaded Teacher DI script.');
+      });
     }
     var docxBtn = $('download-docx');
     if (docxBtn) {

@@ -2265,6 +2265,31 @@
       };
       if (!activities.length || !rows.length) return { wanted: wanted, lessonOptions: lessonOptions };
       loader.lessonFromPack(rows, lessonOptions({ words: probe('words'), phonemes: probe('phonemes'), isolation: probe('isolation'), instructions: probe('instructions'), teach: probe('teach'), nonwords: probe('nonwords') }));
+      // 2026-12-13 (P4a): Optional Practice-only Sound Warm-Up (Watch · Say · Try) probes up to 4 target phoneme clips.
+      var warmupSpecs = [];
+      if (opts.soundWarmup === true && opts.mode !== 'probe' && !(opts.helpPlan && opts.helpPlan.mode === 'check')) {
+        var seenW = Object.create(null);
+        var addWarmupSound = function (rawSound, exampleWord) {
+          var s = core.phonemeLabel(rawSound, true);
+          if (!s || seenW[s] || warmupSpecs.length >= 4) return;
+          var cands = core.phonemeBankCandidates(s);
+          var hitKey = '';
+          for (var ci = 0; ci < cands.length; ci++) {
+            if (audio.hasClip('phonemes', cands[ci])) { hitKey = cands[ci]; break; }
+          }
+          seenW[s] = true;
+          if (hitKey && wanted.indexOf('phonemes|' + hitKey) < 0) wanted.push('phonemes|' + hitKey);
+          warmupSpecs.push({ sound: s, key: hitKey, example: String(exampleWord || '') });
+        };
+        if (typeof opts.sound === 'string' && opts.sound.trim()) {
+          var firstExample = rows.length ? String(rows[0].word || '') : '';
+          addWarmupSound(opts.sound.trim(), firstExample);
+        }
+        rows.forEach(function (r) {
+          if (warmupSpecs.length >= 4 || !r || !Array.isArray(r.phonemes)) return;
+          r.phonemes.forEach(function (p) { addWarmupSound(p, r.word); });
+        });
+      }
       // 2026-12-07: opts.clipsAtOnce (1 to 6; 1 unless the page asks) is how many recordings are got ready at the same
       // time. A page that makes them smaller in background workers asks for 3. Each result is kept under its own id and
       // pass 2 reads them in the order they were asked for, so the file is the same whatever the number. A word that
@@ -2281,7 +2306,7 @@
         return wanted.reduce(function (chain, id) {
           return inBankSet[id] ? chain : chain.then(function () { return resolveId(id); });
         }, Promise.resolve());
-      }).then(function () { return { wanted: wanted, lessonOptions: lessonOptions, followChoice: followChoice, split: split, splitOff: splitOff }; });
+      }).then(function () { return { wanted: wanted, lessonOptions: lessonOptions, followChoice: followChoice, split: split, splitOff: splitOff, warmupSpecs: warmupSpecs }; });
     }).then(function (state) {
       var followChoice = state.followChoice || null;
       var split = state.split || null;
@@ -2509,10 +2534,43 @@
       if (!lesson || opts.noFile === true) return { html: '', lesson: lesson, manifest: manifest, exceptions: exceptions, sha256: '', followUps: followUps };
       // The missed questions once more at the end, as practice (opts.repeatMissed, 2026-11-17; never in Check mode).
       if (opts.repeatMissed === true && !(lesson.helpPlan && lesson.helpPlan.mode === 'check')) lesson.repeatMissed = true;
+      // 2026-12-13 (P4a): Optional Practice-only Sound Warm-Up (Watch · Say · Try) deck before Question 1.
+      if (opts.soundWarmup === true && opts.mode !== 'probe' && !(lesson.helpPlan && lesson.helpPlan.mode === 'check') && Array.isArray(state.warmupSpecs) && state.warmupSpecs.length) {
+        var uriToAudioId = Object.create(null);
+        Object.keys(lesson.audio || {}).forEach(function (aid) { uriToAudioId[lesson.audio[aid]] = aid; });
+        var warmupRows = state.warmupSpecs.map(function (sp, wi) {
+          var clipId = '';
+          if (sp.key && banks.phonemes[sp.key]) {
+            var uri = banks.phonemes[sp.key];
+            if (uriToAudioId[uri]) clipId = uriToAudioId[uri];
+            else {
+              clipId = 'wup-' + wi;
+              lesson.audio[clipId] = uri;
+              uriToAudioId[uri] = clipId;
+            }
+          }
+          var exClip = '';
+          if (sp.example) {
+            var exKey = core.packAudioKey(sp.example);
+            var exUri = banks.words[exKey];
+            if (exUri && uriToAudioId[exUri]) exClip = uriToAudioId[exUri];
+          }
+          return {
+            sound: sp.sound,
+            label: '/' + sp.sound + '/',
+            example: sp.example || '',
+            cue: 'Listen closely, watch the sound shape, and say /' + sp.sound + '/ out loud together.',
+            audio: clipId,
+            exampleAudio: exClip,
+          };
+        });
+        if (warmupRows.length) lesson.soundWarmup = { sounds: warmupRows };
+      }
       var html = loader.buildHtml(lesson, { core: core, attributions: attributions });
       var extra = { attributions: attributions, notices: notices,
         // choices: the maker's Choices, so "Open a file I made" can read it back (packets_reopen.js).
         builder: { name: VERSION, seed: seed, ai: 'none', words: usedWords.length, items: manifest.items.total, choices: choiceLevel } };
+      if (lesson.soundWarmup && lesson.soundWarmup.sounds && lesson.soundWarmup.sounds.length) extra.builder.soundWarmup = true;
       if (directionsOnce) extra.builder.directionsOnce = true;
       // Different words in each activity, and how many each has, so "Open a file I made" can read it back.
       // splitGroups: each word's group as a number (1, 2; the first group is left out), never the teacher's label.

@@ -1017,6 +1017,19 @@
     "choose_impression": "Choose an impression",
     "review_impression": "Review impression",
     "camera_viewing_tips": "Viewing tips",
-    "camera_crop_reminder": "You are viewing part of the drawing. Fit the whole drawing before comparing impressions."
+    "camera_crop_reminder": "You are viewing part of the drawing. Fit the whole drawing before comparing impressions.",
+    "xp_match_reason": "Completed a visual matching trial",
+    "xp_inquiry_reason": "Logged a controlled perception observation",
+    "xp_reveal_reason": "Revealed measurement after recording an impression",
+    "read_aloud": "Read aloud",
+    "read_reveal_aria": "Read measurement explanation aloud",
+    "mechanism_label": "Visual mechanism",
+    "delta_label": "Physical vs. context measure",
+    "why_impression_label": "Why \"{choice}\" can look that way",
+    "why_generic_label": "Why this effect happens",
+    "next_test_label": "Next controlled test",
+    "coach_heading": "Offline psychophysics coach",
+    "read_coach": "Read brief aloud",
+    "read_coach_aria": "Read psychophysics brief aloud"
   }
 }

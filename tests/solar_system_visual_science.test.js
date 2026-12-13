@@ -174,9 +174,9 @@ describe('solar system visual science model', () => {
     expect(source).toContain("var selectedLabelName = canvas.dataset.selected || '';");
     expect(source).toContain("var labelTelemetry = canvas.parentElement ? canvas.parentElement.querySelector('.solar-telemetry') : null;");
     expect(source).toContain('labelY - labelHeight < telemetryClearY');
-    expect(source).toContain('var compactAnchor = compactBodyIndex === 2 || compactBodyIndex === 4 || compactBodyIndex === 7;');
+    expect(source).toContain('var compactAnchor = mesh.userData.isMoon || compactBodyIndex === 2 || compactBodyIndex === 4 || compactBodyIndex === 7;');
     expect(source).toContain('if (compactLabelMode && !projectedSelected && !compactAnchor) return;');
-    expect(source).toContain('if (projectedSelected) {');
+    expect(source).toContain("if (projectedSelected || systemParent || canvas.dataset.paused === 'true') {");
     expect(source).toContain('entry.x = lx; entry.y = ly; entry.seeded = true;');
     expect(source).toContain("live.el.className = isSelected ? 'solar-orbit-label solar-orbit-label--selected'");
     expect(source).toContain('.solar-cosmos .solar-orbit-label--selected::before{content:"TARGET"');

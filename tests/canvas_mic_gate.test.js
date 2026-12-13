@@ -3,11 +3,13 @@
 // it saves the workspace, tells the person about the reload, and waits for their choice.
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-const gateStart = anti.indexOf('function _alloInstallCanvasMicGate(win, isCanvas) {');
-const gateEnd = anti.indexOf('\nconst GEMINI_MODELS = {', gateStart);
-const install = new Function(`${anti.slice(gateStart, gateEnd)}; return _alloInstallCanvasMicGate;`)();
+const gateStart = indexOfOrThrow(anti, 'function _alloInstallCanvasMicGate(win, isCanvas) {', { file: 'AlloFlowANTI.txt', label: '_alloInstallCanvasMicGate start' });
+const gateEnd = indexOfOrThrow(anti, '\nconst GEMINI_MODELS = {', { from: gateStart, file: 'AlloFlowANTI.txt', label: '_alloInstallCanvasMicGate end' });
+const gateSrc = sliceBetween(anti, 'function _alloInstallCanvasMicGate(win, isCanvas) {', '\nconst GEMINI_MODELS = {', { file: 'AlloFlowANTI.txt', label: '_alloInstallCanvasMicGate' });
+const install = new Function(`${gateSrc}; return _alloInstallCanvasMicGate;`)();
 
 const tick = (ms = 0) => new Promise(resolve => setTimeout(resolve, ms));
 const dialog = () => document.querySelector('[data-allo-mic-gate]');
@@ -316,12 +318,13 @@ describe('Canvas microphone gate', () => {
 });
 
 describe('workspace save hook (AlloFlowANTI.txt)', () => {
-  const hookStart = anti.indexOf('const saveNow = () => new Promise((resolve) => {');
-  const hookEnd = anti.indexOf('window.__alloSaveWorkspaceNow = saveNow;', hookStart);
+  const hookStart = indexOfOrThrow(anti, 'const saveNow = () => new Promise((resolve) => {', { file: 'AlloFlowANTI.txt', label: 'saveNow start' });
+  const hookEnd = indexOfOrThrow(anti, 'window.__alloSaveWorkspaceNow = saveNow;', { from: hookStart, file: 'AlloFlowANTI.txt', label: 'saveNow end' });
+  const hookSrc = sliceBetween(anti, 'const saveNow = () => new Promise((resolve) => {', 'window.__alloSaveWorkspaceNow = saveNow;', { file: 'AlloFlowANTI.txt', label: 'saveNow' });
   const makeSaveNow = new Function(
     'canvasRecoveryFlushRef', 'canvasRecoveryImmediateSaveRef', 'canvasRecoveryMutationInProgressRef', 'setCanvasRecoveryRevision',
     'canvasRecoveryStoreRef', 'canvasRecoveryCurrentIdRef',
-    `${anti.slice(hookStart, hookEnd)}; return saveNow;`
+    `${hookSrc}; return saveNow;`
   );
   const iso = (offsetMs = 0) => new Date(Date.now() + offsetMs).toISOString();
 
@@ -425,13 +428,12 @@ describe('host wiring and copy', () => {
   });
 
   it('adds no comments to the host', () => {
-    expect(anti.slice(gateStart, gateEnd)).not.toMatch(/(^|\s)\/\/|\/\*/);
+    expect(gateSrc).not.toMatch(/(^|\s)\/\/|\/\*/);
   });
 
   it('works with the mic tracker in host order: a microphone that opens through the gate ends the asking', async () => {
-    const trackerStart = anti.indexOf('function _alloInstallMicActivityTracker(win) {');
-    const trackerEnd = anti.indexOf("if (typeof window !== 'undefined') _alloInstallMicActivityTracker(window);");
-    const installTracker = new Function(`${anti.slice(trackerStart, trackerEnd)}; return _alloInstallMicActivityTracker;`)();
+    const trackerSrc = sliceBetween(anti, 'function _alloInstallMicActivityTracker(win) {', "if (typeof window !== 'undefined') _alloInstallMicActivityTracker(window);", { file: 'AlloFlowANTI.txt', label: '_alloInstallMicActivityTracker' });
+    const installTracker = new Function(`${trackerSrc}; return _alloInstallMicActivityTracker;`)();
     const { win, calls } = fakeWindow();
     win.CustomEvent = CustomEvent;
     win.navigator.mediaDevices.getUserMedia = async (constraints) => {
@@ -465,9 +467,9 @@ describe('host wiring and copy', () => {
   // by exact text. These two rules are therefore written twice and must not drift apart.
   it('uses the same student-entry and has-work rules as the autosave effect', () => {
     const norm = text => text.replace(/\s+/g, ' ').trim();
-    const between = (source, from, to) => { const i = source.indexOf(from); return source.slice(i + from.length, source.indexOf(to, i)); };
-    const effectStart = anti.indexOf('  useEffect(() => {\n      if (!isCanvas || !canvasRecoveryDecisionMade || !isHistoryLoaded || isStorageDisabled');
-    const effect = anti.slice(effectStart, anti.indexOf('  const getSkippedResources', effectStart));
+    const between = (source, from, to) => sliceBetween(source, from, to, { file: 'AlloFlowANTI.txt' }).slice(from.length);
+    const effectStart = indexOfOrThrow(anti, '  useEffect(() => {\n      if (!isCanvas || !canvasRecoveryDecisionMade || !isHistoryLoaded || isStorageDisabled', { file: 'AlloFlowANTI.txt', label: 'autosave effect' });
+    const effect = sliceBetween(anti, '  useEffect(() => {\n      if (!isCanvas || !canvasRecoveryDecisionMade || !isHistoryLoaded || isStorageDisabled', '  const getSkippedResources', { file: 'AlloFlowANTI.txt', label: 'autosave effect' });
     const reason = norm(between(anti, 'canvasRecoveryFlushRef.current.reason = () => (', '\n  );'));
     expect(effectStart).toBeGreaterThan(0);
     expect(effect).not.toContain('canvasRecoveryFlushRef');
@@ -489,7 +491,7 @@ describe('host wiring and copy', () => {
         const value = strings[`mic_gate_${key}`];
         expect(typeof value, `${file} mic_gate_${key}`).toBe('string');
         expect(value).not.toMatch(/[–—]/);
-        expect(anti.slice(gateStart, gateEnd)).toContain(`'${value}'`);
+        expect(gateSrc).toContain(`'${value}'`);
       }
     }
   });

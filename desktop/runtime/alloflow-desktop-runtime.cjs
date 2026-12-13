@@ -246,6 +246,46 @@ const LAN_TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
 const LAN_WRITE_RATE_PER_MINUTE = 120;
 const LAN_READ_RATE_PER_MINUTE = 600;
 const LAN_AUTH_RATE_PER_MINUTE = 30;
+const DISTRICT_SERVER_DEFAULTS = Object.freeze({
+  enabled: false,
+  bindHost: process.env.ALLOFLOW_DISTRICT_BIND_HOST || '127.0.0.1',
+  allowLanBind: false,
+  port: Number(process.env.ALLOFLOW_DISTRICT_PORT || 32177),
+  ttlMinutes: 240,
+  maxRooms: 64,
+  maxParticipantsPerRoom: 60,
+  maxPayloadBytes: 256 * 1024,
+  allowedOrigins: [],
+  allowPrivateNetworkOrigins: true,
+  requirePrivateClientIp: true,
+  requireJoinPin: false,
+  createRatePerMinute: 30,
+  joinRatePerMinute: 60,
+  writeRatePerMinute: 120,
+  readRatePerMinute: 300,
+  pinFailureLimit: 10,
+  maxSsePerRoom: 128,
+  maxSseTotal: 512,
+  maxRoomEvents: 100,
+  maxJsonDepth: 16,
+  maxJsonNodes: 10000,
+  bodyTimeoutMs: 10000,
+  reaperIntervalMs: 5000,
+});
+const DISTRICT_ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const DISTRICT_ROOM_CODE_LEN = 8;
+const DISTRICT_PARTICIPANT_ID_PATTERN = /^dst-p-[a-f0-9]{16}$/;
+const DISTRICT_ALLOWED_SIGNALS = new Set(['ready', 'stuck', 'slow', 'repeat', 'hand']);
+const MAX_DISTRICT_RATE_KEYS = 8192;
+const MAX_DISTRICT_PIN_FAILURE_KEYS = 4096;
+const DISTRICT_LOOPBACK_V4 = new net.BlockList();
+DISTRICT_LOOPBACK_V4.addSubnet('127.0.0.0', 8, 'ipv4');
+const DISTRICT_PRIVATE_V4 = new net.BlockList();
+DISTRICT_PRIVATE_V4.addSubnet('10.0.0.0', 8, 'ipv4');
+DISTRICT_PRIVATE_V4.addSubnet('172.16.0.0', 12, 'ipv4');
+DISTRICT_PRIVATE_V4.addSubnet('192.168.0.0', 16, 'ipv4');
+const DISTRICT_PRIVATE_V6 = new net.BlockList();
+DISTRICT_PRIVATE_V6.addSubnet('fc00::', 7, 'ipv6');
 let privateApiToken = String(process.env.ALLOFLOW_PRIVATE_API_TOKEN || '');
 const SCHOOLBOX_PROJECT_NAME = 'alloflow-schoolbox';
 const SCHOOLBOX_CORE_SERVICES = ['frontend', 'pocketbase', 'ollama', 'piper', 'searxng'];
@@ -382,10 +422,10 @@ const LIVE_SESSION_MODES = {
   },
   'district-server': {
     label: 'District Server',
-    dataLocation: 'District-controlled server',
+    dataLocation: 'Local school or district network server (memory-only, zero cloud egress)',
     cloudSession: false,
     recommended: false,
-    future: true,
+    future: false,
   },
   'byo-firebase': {
     label: 'Bring Your Own Firebase',
@@ -518,6 +558,20 @@ const DEFAULT_CONFIG = {
       // at the LAN share port; this server does not validate Host headers.
       publicUrl: '',
     },
+    district: {
+      enabled: DISTRICT_SERVER_DEFAULTS.enabled,
+      bindHost: DISTRICT_SERVER_DEFAULTS.bindHost,
+      allowLanBind: DISTRICT_SERVER_DEFAULTS.allowLanBind,
+      port: DISTRICT_SERVER_DEFAULTS.port,
+      ttlMinutes: DISTRICT_SERVER_DEFAULTS.ttlMinutes,
+      maxRooms: DISTRICT_SERVER_DEFAULTS.maxRooms,
+      maxParticipantsPerRoom: DISTRICT_SERVER_DEFAULTS.maxParticipantsPerRoom,
+      maxPayloadBytes: DISTRICT_SERVER_DEFAULTS.maxPayloadBytes,
+      allowedOrigins: [],
+      allowPrivateNetworkOrigins: DISTRICT_SERVER_DEFAULTS.allowPrivateNetworkOrigins,
+      requirePrivateClientIp: DISTRICT_SERVER_DEFAULTS.requirePrivateClientIp,
+      requireJoinPin: DISTRICT_SERVER_DEFAULTS.requireJoinPin,
+    },
     firebase: {
       projectId: '',
       appId: '',
@@ -565,6 +619,14 @@ const managedLanShare = {
   tokenSecret: null,
   tokenEpoch: 0,
   rateLimits: new Map(),
+  stoppedAt: null,
+  lastError: null,
+};
+
+const managedDistrictServer = {
+  instance: null,
+  startPromise: null,
+  startedAt: null,
   stoppedAt: null,
   lastError: null,
 };
@@ -1074,7 +1136,7 @@ function sanitizeConfigPatch(input) {
     patch.setup = { completed: input.setup.completed };
   }
   if (Object.prototype.hasOwnProperty.call(input, 'liveSession')) {
-    assertAllowedObject(input.liveSession, ['mode', 'requireExplicitCloud', 'lan'], 'live session');
+    assertAllowedObject(input.liveSession, ['mode', 'requireExplicitCloud', 'lan', 'district'], 'live session');
     const clean = {};
     if (Object.prototype.hasOwnProperty.call(input.liveSession, 'mode')) {
       if (typeof input.liveSession.mode !== 'string' || !Object.prototype.hasOwnProperty.call(LIVE_SESSION_MODES, input.liveSession.mode)) throw new Error('Unknown live session mode.');
@@ -1091,6 +1153,74 @@ function sanitizeConfigPatch(input) {
         throw new Error('Classroom PIN may only use letters, numbers, hyphens, or underscores.');
       }
       clean.lan = { pin: cleanPin };
+    }
+    if (Object.prototype.hasOwnProperty.call(input.liveSession, 'district')) {
+      assertAllowedObject(input.liveSession.district, [
+        'enabled',
+        'bindHost',
+        'allowLanBind',
+        'port',
+        'ttlMinutes',
+        'maxRooms',
+        'maxParticipantsPerRoom',
+        'maxPayloadBytes',
+        'allowedOrigins',
+        'allowPrivateNetworkOrigins',
+        'requirePrivateClientIp',
+        'requireJoinPin',
+      ], 'District Server');
+      const incoming = input.liveSession.district;
+      const cleanDistrict = {};
+      for (const boolField of ['enabled', 'allowLanBind', 'allowPrivateNetworkOrigins', 'requirePrivateClientIp', 'requireJoinPin']) {
+        if (Object.prototype.hasOwnProperty.call(incoming, boolField)) {
+          if (typeof incoming[boolField] !== 'boolean') throw new Error(`District Server ${boolField} must be true or false.`);
+          cleanDistrict[boolField] = incoming[boolField];
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(incoming, 'bindHost')) {
+        const rawHost = boundedConfigString(incoming.bindHost, 'District Server bind host', 128);
+        const validated = validateDistrictBindHost(rawHost, cleanDistrict.allowLanBind === true);
+        cleanDistrict.bindHost = validated.host;
+      }
+      if (Object.prototype.hasOwnProperty.call(incoming, 'port')) {
+        const port = Number(incoming.port);
+        if (!Number.isInteger(port) || (port !== 0 && (port < 1024 || port > 65535))) {
+          throw new Error('District Server port must be 0 or between 1024 and 65535.');
+        }
+        cleanDistrict.port = port;
+      }
+      if (Object.prototype.hasOwnProperty.call(incoming, 'ttlMinutes')) {
+        const ttl = Number(incoming.ttlMinutes);
+        if (!Number.isInteger(ttl) || ttl < 1 || ttl > 720) {
+          throw new Error('District Server TTL must be between 1 and 720 minutes.');
+        }
+        cleanDistrict.ttlMinutes = ttl;
+      }
+      if (Object.prototype.hasOwnProperty.call(incoming, 'maxRooms')) {
+        const maxRooms = Number(incoming.maxRooms);
+        if (!Number.isInteger(maxRooms) || maxRooms < 1 || maxRooms > 128) {
+          throw new Error('District Server maxRooms must be between 1 and 128.');
+        }
+        cleanDistrict.maxRooms = maxRooms;
+      }
+      if (Object.prototype.hasOwnProperty.call(incoming, 'maxParticipantsPerRoom')) {
+        const maxP = Number(incoming.maxParticipantsPerRoom);
+        if (!Number.isInteger(maxP) || maxP < 1 || maxP > 200) {
+          throw new Error('District Server maxParticipantsPerRoom must be between 1 and 200.');
+        }
+        cleanDistrict.maxParticipantsPerRoom = maxP;
+      }
+      if (Object.prototype.hasOwnProperty.call(incoming, 'maxPayloadBytes')) {
+        const maxBytes = Number(incoming.maxPayloadBytes);
+        if (!Number.isInteger(maxBytes) || maxBytes < 1024 || maxBytes > 1024 * 1024) {
+          throw new Error('District Server maxPayloadBytes must be between 1024 and 1048576.');
+        }
+        cleanDistrict.maxPayloadBytes = maxBytes;
+      }
+      if (Object.prototype.hasOwnProperty.call(incoming, 'allowedOrigins')) {
+        cleanDistrict.allowedOrigins = normalizeDistrictAllowedOrigins(incoming.allowedOrigins);
+      }
+      clean.district = cleanDistrict;
     }
     patch.liveSession = clean;
   }
@@ -1185,13 +1315,21 @@ function getDefaultRuntimeOrigin() {
 }
 
 function isValidHostHeader(hostHeader) {
-  const raw = String(hostHeader || '').trim();
+  if (typeof hostHeader !== 'string') return false;
+  const raw = hostHeader.trim();
   if (!raw || raw.length > 255) return false;
   if (/[\x00-\x20@/?#\\]/.test(raw)) return false;
-  const match = raw.match(/^(?:\[[0-9a-fA-F:]+\]|[A-Za-z0-9.-]+)(?::(\d{1,5}))?$/);
+  const match = raw.match(/^(\[[0-9a-fA-F:.]+\]|[A-Za-z0-9.-]+)(?::(\d{1,5}))?$/);
   if (!match) return false;
-  if (match[1] !== undefined) {
-    const port = Number(match[1]);
+  const hostPart = match[1];
+  if (hostPart.startsWith('[')) {
+    const inner = hostPart.slice(1, -1);
+    if (net.isIP(inner) !== 6) return false;
+  } else if (hostPart.startsWith('.') || hostPart.endsWith('.') || hostPart.includes('..') || hostPart.startsWith('-') || hostPart.endsWith('-')) {
+    return false;
+  }
+  if (match[2] !== undefined) {
+    const port = Number(match[2]);
     if (!Number.isInteger(port) || port < 1 || port > 65535) return false;
   }
   return true;
@@ -1621,11 +1759,17 @@ function getLiveSessionConfig(config) {
       ...(DEFAULT_CONFIG.liveSession.lan || {}),
       ...(live.lan || {}),
     },
+    district: {
+      ...(DEFAULT_CONFIG.liveSession.district || {}),
+      ...(live.district || {}),
+    },
   };
 }
 
 function cloneJson(value) {
-  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+  return value === undefined ? undefined : JSON.parse(JSON.stringify(value), function (k, v) {
+    return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+  });
 }
 
 function sanitizeLanSessionCode(value) {
@@ -1963,12 +2107,13 @@ function getActiveLanPin() {
 }
 
 function pinEquals(given, required) {
+  if (typeof given !== 'string' || typeof required !== 'string') return false;
   try {
     const a = crypto.createHash('sha256').update(given).digest();
     const b = crypto.createHash('sha256').update(required).digest();
-    return crypto.timingSafeEqual(a, b);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
   } catch (_) {
-    return given === required;
+    return false;
   }
 }
 const LAN_PIN_FAILURE_LIMIT = 10;
@@ -1977,24 +2122,41 @@ const LAN_PIN_GLOBAL_FAILURE_LIMIT = 60;
 const LAN_PIN_GLOBAL_LOCK_MS = 30 * 1000;
 const MAX_PIN_FAILURE_KEYS = 4096;
 
-function normalizeRateLimitAddress(rawAddr) {
-  let addr = String(rawAddr || 'unknown').trim().toLowerCase();
-  const zoneIdx = addr.indexOf('%');
-  if (zoneIdx !== -1) addr = addr.slice(0, zoneIdx);
-  if (addr.startsWith('::ffff:')) {
-    const v4 = addr.slice(7);
-    if (net.isIP(v4) === 4) return v4;
+function parseIpv6ToGroups(addr) {
+  if (net.isIP(addr) !== 6) return null;
+  let text = String(addr).toLowerCase();
+  const lastColon = text.lastIndexOf(':');
+  if (lastColon !== -1 && text.slice(lastColon + 1).includes('.')) {
+    const v4Part = text.slice(lastColon + 1);
+    if (net.isIP(v4Part) !== 4) return null;
+    const octets = v4Part.split('.').map((n) => Number.parseInt(n, 10));
+    const g6 = ((octets[0] << 8) | octets[1]).toString(16);
+    const g7 = ((octets[2] << 8) | octets[3]).toString(16);
+    text = text.slice(0, lastColon + 1) + g6 + ':' + g7;
   }
+  const halves = text.split('::');
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(':').filter(Boolean) : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(':').filter(Boolean) : [];
+  const missing = 8 - (left.length + right.length);
+  if (halves.length === 1 ? missing !== 0 : missing < 0) return null;
+  const rawHex = [...left, ...Array(missing).fill('0'), ...right];
+  const groups = [];
+  for (const h of rawHex) {
+    if (!/^[0-9a-f]{1,4}$/.test(h)) return null;
+    groups.push(Number.parseInt(h, 16));
+  }
+  return groups.length === 8 ? groups : null;
+}
+
+function normalizeRateLimitAddress(rawAddr) {
+  const addr = normalizeIpForDistrict(rawAddr) || 'unknown';
+  if (net.isIP(addr) === 4) return addr;
+  if (addr === '::1') return '::1';
   if (net.isIP(addr) === 6) {
-    const parts = addr.split('::');
-    if (parts.length <= 2) {
-      const left = parts[0] ? parts[0].split(':').filter(Boolean) : [];
-      const right = parts.length === 2 && parts[1] ? parts[1].split(':').filter(Boolean) : [];
-      const missing = 8 - (left.length + right.length);
-      if (missing >= 0) {
-        const full = [...left, ...Array(missing).fill('0'), ...right].map((h) => h.padStart(4, '0'));
-        if (full.length === 8) return full.slice(0, 4).join(':') + '::/64';
-      }
+    const groups = parseIpv6ToGroups(addr);
+    if (groups) {
+      return groups.slice(0, 4).map((g) => g.toString(16).padStart(4, '0')).join(':') + '::/64';
     }
   }
   return addr || 'unknown';
@@ -2839,29 +3001,43 @@ function serveLanSessionEvents(req, res, code, auth = null) {
   }
   res.__alloLanAuth = auth;
   subscribers.add(res);
-  if (auth) {
-    res.write('event: session\ndata: ' + JSON.stringify(serializeLanSession(cleanCode, auth)) + '\n\n');
-  } else {
-  res.write(`event: session\ndata: ${JSON.stringify(serializeLanSession(cleanCode))}\n\n`);
-  }
-  const heartbeat = setInterval(() => {
-    try { res.write(': keep-alive\n\n'); } catch (_) { /* close handler cleans up */ }
-  }, 25000);
-  if (typeof heartbeat.unref === 'function') heartbeat.unref();
-  const expiresIn = auth && Number.isFinite(auth.exp) ? Math.max(1000, auth.exp - Date.now()) : 0;
-  const expiryTimer = expiresIn ? setTimeout(() => res.end(), expiresIn) : null;
-  if (expiryTimer && typeof expiryTimer.unref === 'function') expiryTimer.unref();
   let cleaned = false;
+  let heartbeat = null;
+  let expiryTimer = null;
   const cleanup = () => {
     if (cleaned) return;
     cleaned = true;
-    clearInterval(heartbeat);
+    if (heartbeat) clearInterval(heartbeat);
     if (expiryTimer) clearTimeout(expiryTimer);
     subscribers.delete(res);
     if (subscribers.size === 0) lanSessionSubscribers.delete(cleanCode);
   };
   req.on('close', cleanup);
+  req.on('error', cleanup);
   res.on('close', cleanup);
+  res.on('error', cleanup);
+  try {
+    if (auth) {
+      res.write('event: session\ndata: ' + JSON.stringify(serializeLanSession(cleanCode, auth)) + '\n\n');
+    } else {
+      res.write(`event: session\ndata: ${JSON.stringify(serializeLanSession(cleanCode))}\n\n`);
+    }
+  } catch (_) {
+    cleanup();
+    return;
+  }
+  heartbeat = setInterval(() => {
+    try {
+      if (res.writableEnded || res.destroyed) { cleanup(); return; }
+      res.write(': keep-alive\n\n');
+    } catch (_) {
+      cleanup();
+    }
+  }, 25000);
+  if (typeof heartbeat.unref === 'function') heartbeat.unref();
+  const expiresIn = auth && Number.isFinite(auth.exp) ? Math.max(1000, auth.exp - Date.now()) : 0;
+  expiryTimer = expiresIn ? setTimeout(() => { try { res.end(); } catch (_) {} cleanup(); }, expiresIn) : null;
+  if (expiryTimer && typeof expiryTimer.unref === 'function') expiryTimer.unref();
 }
 
 const LAN_PAGE_STYLE = `
@@ -3122,6 +3298,1888 @@ function servePresenterPage(res, code) {
   res.end(html);
 }
 
+// ─── Local District Server Hosting (FERPA-aligned, memory-only, zero cloud egress) ──
+// Opt-in local-LAN / school-network classroom room server embedded in the
+// Desktop runtime. Loopback-bound by default (127.0.0.1); LAN/RFC1918 binding
+// requires explicit allowLanBind opt-in. Rooms, participants, tokens, and
+// student work live strictly in volatile RAM with automatic TTL expiration and
+// are NEVER persisted to disk or logged.
+
+function districtHttpError(statusCode, code, message, extra = {}) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  error.code = code;
+  if (extra && typeof extra === 'object') Object.assign(error, extra);
+  return error;
+}
+
+function normalizeIpForDistrict(raw) {
+  let value = String(raw == null ? '' : raw).trim().toLowerCase();
+  if (!value) return '';
+  if (value.startsWith('[') && value.endsWith(']')) value = value.slice(1, -1);
+  const zoneIdx = value.indexOf('%');
+  if (zoneIdx !== -1) value = value.slice(0, zoneIdx);
+  if (net.isIP(value) === 6) {
+    const groups = parseIpv6ToGroups(value);
+    if (groups) {
+      const firstFiveZero = groups[0] === 0 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0 && groups[4] === 0;
+      if (firstFiveZero && groups[5] === 0xffff) {
+        return `${groups[6] >> 8}.${groups[6] & 255}.${groups[7] >> 8}.${groups[7] & 255}`;
+      }
+      if (firstFiveZero && groups[5] === 0 && groups[6] === 0 && groups[7] === 1) return '::1';
+      if (firstFiveZero && groups[5] === 0 && groups[6] === 0 && groups[7] === 0) return '::';
+    }
+  }
+  return value;
+}
+
+function isDistrictLoopbackIp(raw) {
+  const ip = normalizeIpForDistrict(raw);
+  const family = net.isIP(ip);
+  if (family === 4) return DISTRICT_LOOPBACK_V4.check(ip, 'ipv4');
+  if (family === 6) return ip === '::1';
+  return false;
+}
+
+function isDistrictPrivateLanIp(raw) {
+  const ip = normalizeIpForDistrict(raw);
+  const family = net.isIP(ip);
+  if (family === 4) return DISTRICT_PRIVATE_V4.check(ip, 'ipv4');
+  if (family === 6) return DISTRICT_PRIVATE_V6.check(ip, 'ipv6');
+  return false;
+}
+
+function isDistrictPrivateOrLoopbackIp(raw) {
+  return isDistrictLoopbackIp(raw) || isDistrictPrivateLanIp(raw);
+}
+
+function validateDistrictBindHost(rawHost, allowLanBind = false) {
+  const text = String(rawHost == null ? '' : rawHost).trim();
+  if (!text) return { host: '127.0.0.1', scope: 'loopback', lanReachable: false };
+  const clean = normalizeIpForDistrict(text);
+  if (clean === 'localhost') {
+    return { host: '127.0.0.1', scope: 'loopback', lanReachable: false };
+  }
+  if (isDistrictLoopbackIp(clean)) {
+    return { host: clean, scope: 'loopback', lanReachable: false };
+  }
+  if (clean === '0.0.0.0' || clean === '::') {
+    if (!allowLanBind) {
+      throw districtHttpError(
+        403,
+        'lan-bind-opt-in-required',
+        'Binding Local District Server to all network interfaces requires explicit allowLanBind opt-in.'
+      );
+    }
+    return { host: clean, scope: 'lan-all', lanReachable: true };
+  }
+  if (isDistrictPrivateLanIp(clean)) {
+    if (!allowLanBind) {
+      throw districtHttpError(
+        403,
+        'lan-bind-opt-in-required',
+        'Binding Local District Server to a LAN interface requires explicit allowLanBind opt-in.'
+      );
+    }
+    return { host: clean, scope: 'lan-interface', lanReachable: true };
+  }
+  throw districtHttpError(
+    400,
+    'invalid-bind-host',
+    'Local District Server bindHost must be loopback (127.0.0.1/::1) or an RFC1918/private local-network interface.'
+  );
+}
+
+function normalizeDistrictAllowedOrigins(origins) {
+  if (origins == null) return [];
+  if (!Array.isArray(origins)) {
+    throw districtHttpError(400, 'invalid-origins', 'District Server allowedOrigins must be an array of HTTP(S) origins.');
+  }
+  if (origins.length > 32) {
+    throw districtHttpError(400, 'too-many-origins', 'District Server allowedOrigins supports at most 32 origins.');
+  }
+  const out = [];
+  const seen = new Set();
+  for (const item of origins) {
+    if (typeof item !== 'string') {
+      throw districtHttpError(400, 'invalid-origins', 'Each allowed origin must be text.');
+    }
+    const trimmed = item.trim();
+    if (!trimmed || trimmed.length > 256) {
+      throw districtHttpError(400, 'invalid-origins', 'Allowed origin is empty or too long.');
+    }
+    let parsed;
+    try {
+      parsed = new URL(trimmed);
+    } catch (_) {
+      throw districtHttpError(400, 'invalid-origins', 'Allowed origin must be a valid HTTP(S) origin.');
+    }
+    if (
+      !['http:', 'https:'].includes(parsed.protocol)
+      || parsed.username
+      || parsed.password
+      || (parsed.pathname && parsed.pathname !== '/')
+      || parsed.search
+      || parsed.hash
+    ) {
+      throw districtHttpError(400, 'invalid-origins', 'Allowed origin must be an HTTP(S) scheme+host+port without path, query, or credentials.');
+    }
+    if (!seen.has(parsed.origin)) {
+      seen.add(parsed.origin);
+      out.push(parsed.origin);
+    }
+  }
+  return out;
+}
+
+function isAllowedDistrictOrigin(originHeader, options = {}) {
+  if (typeof originHeader !== 'string') return false;
+  const raw = originHeader.trim();
+  if (!raw || raw === 'null' || raw.length > 256 || raw.endsWith('/')) return false;
+  let parsed;
+  try {
+    parsed = new URL(raw);
+  } catch (_) {
+    return false;
+  }
+  if (
+    !['http:', 'https:'].includes(parsed.protocol)
+    || parsed.username
+    || parsed.password
+    || parsed.pathname !== '/'
+    || parsed.search
+    || parsed.hash
+  ) {
+    return false;
+  }
+  const origin = parsed.origin;
+  const allowedList = Array.isArray(options.allowedOrigins) ? options.allowedOrigins : [];
+  if (allowedList.includes(origin)) return true;
+  const host = normalizeIpForDistrict(parsed.hostname);
+  if (host === 'localhost' || isDistrictLoopbackIp(host)) return true;
+  if (options.allowPrivateNetworkOrigins !== false && isDistrictPrivateLanIp(host)) return true;
+  return false;
+}
+
+function clampDistrictInt(value, fallback, min, max, label) {
+  if (value === undefined || value === null || value === '') return fallback;
+  const num = Number(value);
+  if (!Number.isInteger(num) || num < min || num > max) {
+    throw districtHttpError(400, 'invalid-setting', `${label} must be an integer between ${min} and ${max}.`);
+  }
+  return num;
+}
+
+function resolveDistrictServerOptions(config = readConfig(), overrides = {}) {
+  if (overrides != null && !isPlainObject(overrides)) {
+    throw districtHttpError(400, 'invalid-options', 'District Server options must be an object.');
+  }
+  const opts = overrides || {};
+  const live = getLiveSessionConfig(config);
+  const box = getSchoolBoxConfig(config);
+  const cfgDistrict = live.district || {};
+
+  const enabled = opts.enabled !== undefined
+    ? Boolean(opts.enabled)
+    : Boolean(cfgDistrict.enabled || live.mode === 'district-server' || box.mode === 'district-server');
+  const allowLanBind = opts.allowLanBind !== undefined
+    ? Boolean(opts.allowLanBind)
+    : Boolean(cfgDistrict.allowLanBind);
+  const rawBindHost = opts.bindHost !== undefined
+    ? opts.bindHost
+    : (cfgDistrict.bindHost || DISTRICT_SERVER_DEFAULTS.bindHost);
+  const bind = validateDistrictBindHost(rawBindHost, allowLanBind);
+
+  const rawPort = opts.port !== undefined
+    ? opts.port
+    : (cfgDistrict.port !== undefined ? cfgDistrict.port : DISTRICT_SERVER_DEFAULTS.port);
+  const port = Number(rawPort);
+  if (!Number.isInteger(port) || (port !== 0 && (port < 1024 || port > 65535))) {
+    throw districtHttpError(400, 'invalid-port', 'District Server port must be 0 or between 1024 and 65535.');
+  }
+
+  const ttlMinutes = clampDistrictInt(
+    opts.ttlMinutes !== undefined ? opts.ttlMinutes : cfgDistrict.ttlMinutes,
+    DISTRICT_SERVER_DEFAULTS.ttlMinutes,
+    1,
+    720,
+    'ttlMinutes'
+  );
+  const maxRooms = clampDistrictInt(
+    opts.maxRooms !== undefined ? opts.maxRooms : cfgDistrict.maxRooms,
+    DISTRICT_SERVER_DEFAULTS.maxRooms,
+    1,
+    128,
+    'maxRooms'
+  );
+  const maxParticipantsPerRoom = clampDistrictInt(
+    opts.maxParticipantsPerRoom !== undefined ? opts.maxParticipantsPerRoom : cfgDistrict.maxParticipantsPerRoom,
+    DISTRICT_SERVER_DEFAULTS.maxParticipantsPerRoom,
+    1,
+    200,
+    'maxParticipantsPerRoom'
+  );
+  const maxPayloadBytes = clampDistrictInt(
+    opts.maxPayloadBytes !== undefined ? opts.maxPayloadBytes : cfgDistrict.maxPayloadBytes,
+    DISTRICT_SERVER_DEFAULTS.maxPayloadBytes,
+    1024,
+    1024 * 1024,
+    'maxPayloadBytes'
+  );
+  const allowedOrigins = normalizeDistrictAllowedOrigins(
+    opts.allowedOrigins !== undefined ? opts.allowedOrigins : (cfgDistrict.allowedOrigins || [])
+  );
+  const allowPrivateNetworkOrigins = opts.allowPrivateNetworkOrigins !== undefined
+    ? Boolean(opts.allowPrivateNetworkOrigins)
+    : cfgDistrict.allowPrivateNetworkOrigins !== false;
+  const requirePrivateClientIp = opts.requirePrivateClientIp !== undefined
+    ? Boolean(opts.requirePrivateClientIp)
+    : cfgDistrict.requirePrivateClientIp !== false;
+  const requireJoinPin = opts.requireJoinPin !== undefined
+    ? Boolean(opts.requireJoinPin)
+    : Boolean(cfgDistrict.requireJoinPin);
+
+  const createRatePerMinute = clampDistrictInt(opts.createRatePerMinute, DISTRICT_SERVER_DEFAULTS.createRatePerMinute, 1, 1000, 'createRatePerMinute');
+  const joinRatePerMinute = clampDistrictInt(opts.joinRatePerMinute, DISTRICT_SERVER_DEFAULTS.joinRatePerMinute, 1, 1000, 'joinRatePerMinute');
+  const writeRatePerMinute = clampDistrictInt(opts.writeRatePerMinute, DISTRICT_SERVER_DEFAULTS.writeRatePerMinute, 1, 2000, 'writeRatePerMinute');
+  const readRatePerMinute = clampDistrictInt(opts.readRatePerMinute, DISTRICT_SERVER_DEFAULTS.readRatePerMinute, 1, 5000, 'readRatePerMinute');
+  const pinFailureLimit = clampDistrictInt(opts.pinFailureLimit, DISTRICT_SERVER_DEFAULTS.pinFailureLimit, 1, 100, 'pinFailureLimit');
+  const rateWindowMs = clampDistrictInt(opts.rateWindowMs, 60 * 1000, 1000, 60 * 60 * 1000, 'rateWindowMs');
+  const maxSsePerRoom = clampDistrictInt(opts.maxSsePerRoom, DISTRICT_SERVER_DEFAULTS.maxSsePerRoom, 1, 512, 'maxSsePerRoom');
+  const maxSseTotal = clampDistrictInt(opts.maxSseTotal, DISTRICT_SERVER_DEFAULTS.maxSseTotal, 1, 1024, 'maxSseTotal');
+  const maxRoomEvents = clampDistrictInt(opts.maxRoomEvents, DISTRICT_SERVER_DEFAULTS.maxRoomEvents, 10, 500, 'maxRoomEvents');
+  const bodyTimeoutMs = clampDistrictInt(opts.bodyTimeoutMs, DISTRICT_SERVER_DEFAULTS.bodyTimeoutMs, 50, 30000, 'bodyTimeoutMs');
+  const reaperIntervalMs = clampDistrictInt(opts.reaperIntervalMs, DISTRICT_SERVER_DEFAULTS.reaperIntervalMs, 50, 60000, 'reaperIntervalMs');
+
+  let hostProvisioningToken = '';
+  if (opts.hostProvisioningToken !== undefined && opts.hostProvisioningToken !== '') {
+    if (typeof opts.hostProvisioningToken !== 'string' || opts.hostProvisioningToken.length < 24 || opts.hostProvisioningToken.length > 256) {
+      throw districtHttpError(400, 'invalid-host-token', 'District Server hostProvisioningToken must be 24-256 characters.');
+    }
+    hostProvisioningToken = opts.hostProvisioningToken;
+  }
+
+  return {
+    enabled,
+    bindHost: bind.host,
+    scope: bind.scope,
+    lanReachable: bind.lanReachable,
+    allowLanBind,
+    port,
+    ttlMinutes,
+    ttlMs: ttlMinutes * 60 * 1000,
+    maxRooms,
+    maxParticipantsPerRoom,
+    maxPayloadBytes,
+    allowedOrigins,
+    allowPrivateNetworkOrigins,
+    requirePrivateClientIp,
+    requireJoinPin,
+    createRatePerMinute,
+    joinRatePerMinute,
+    writeRatePerMinute,
+    readRatePerMinute,
+    pinFailureLimit,
+    rateWindowMs,
+    maxSsePerRoom,
+    maxSseTotal,
+    maxRoomEvents,
+    maxJsonDepth: DISTRICT_SERVER_DEFAULTS.maxJsonDepth,
+    maxJsonNodes: DISTRICT_SERVER_DEFAULTS.maxJsonNodes,
+    bodyTimeoutMs,
+    reaperIntervalMs,
+    hostProvisioningToken,
+  };
+}
+
+function districtHmacDigest(secret, value) {
+  return crypto.createHmac('sha256', secret).update(String(value == null ? '' : value)).digest();
+}
+
+function districtDigestEquals(expectedDigest, candidateValue, secret) {
+  if (!Buffer.isBuffer(expectedDigest) || expectedDigest.length !== 32 || !secret) return false;
+  if (typeof candidateValue !== 'string' || !candidateValue) return false;
+  try {
+    const candidateDigest = districtHmacDigest(secret, candidateValue);
+    return candidateDigest.length === expectedDigest.length
+      && crypto.timingSafeEqual(expectedDigest, candidateDigest);
+  } catch (_) {
+    return false;
+  }
+}
+
+function generateDistrictRoomCode(roomsMap) {
+  for (let attempt = 0; attempt < 32; attempt += 1) {
+    let code = '';
+    for (let i = 0; i < DISTRICT_ROOM_CODE_LEN; i += 1) {
+      code += DISTRICT_ROOM_CODE_ALPHABET[crypto.randomInt(0, DISTRICT_ROOM_CODE_ALPHABET.length)];
+    }
+    if (!roomsMap.has(code)) return code;
+  }
+  throw districtHttpError(503, 'code-exhausted', 'Could not allocate a unique room code.');
+}
+
+function generateDistrictSecretToken() {
+  return crypto.randomBytes(32).toString('base64url');
+}
+
+function generateDistrictParticipantId() {
+  return 'dst-p-' + crypto.randomBytes(8).toString('hex');
+}
+
+function assertRawJsonMaxDepth(text, maxDepth = DISTRICT_SERVER_DEFAULTS.maxJsonDepth) {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text.charCodeAt(i);
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === 92) {
+        escaped = true;
+      } else if (ch === 34) {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === 34) {
+      inString = true;
+    } else if (ch === 123 || ch === 91) {
+      depth += 1;
+      if (depth > maxDepth) {
+        throw districtHttpError(400, 'payload-too-deep', 'Payload nesting depth exceeds the maximum allowed.');
+      }
+    } else if (ch === 125 || ch === 93) {
+      if (depth > 0) depth -= 1;
+    }
+  }
+}
+
+function assertDistrictJsonDepth(value, maxDepth = DISTRICT_SERVER_DEFAULTS.maxJsonDepth, maxNodes = DISTRICT_SERVER_DEFAULTS.maxJsonNodes) {
+  const stack = [{ node: value, depth: 0 }];
+  let visited = 0;
+  while (stack.length > 0) {
+    const current = stack.pop();
+    visited += 1;
+    if (visited > maxNodes) {
+      throw districtHttpError(400, 'payload-too-complex', 'Payload element count exceeds the maximum allowed.');
+    }
+    if (current.depth > maxDepth) {
+      throw districtHttpError(400, 'payload-too-deep', 'Payload nesting depth exceeds the maximum allowed.');
+    }
+    const node = current.node;
+    if (node && typeof node === 'object') {
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i += 1) {
+          stack.push({ node: node[i], depth: current.depth + 1 });
+        }
+      } else {
+        const keys = Object.keys(node);
+        for (let i = 0; i < keys.length; i += 1) {
+          stack.push({ node: node[keys[i]], depth: current.depth + 1 });
+        }
+      }
+    }
+  }
+}
+
+function sanitizeDistrictLabel(value, maxLen, fallback = '') {
+  if (value === undefined || value === null) return fallback;
+  if (typeof value !== 'string') {
+    throw districtHttpError(400, 'invalid-field', 'Text label must be a string.');
+  }
+  const cleaned = value.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, maxLen);
+  return cleaned || fallback;
+}
+
+function parseDistrictRoomCodeParam(raw) {
+  const text = String(raw || '').trim().toUpperCase();
+  if (!/^[A-Z0-9]{6,16}$/.test(text)) {
+    throw districtHttpError(400, 'invalid-room-code', 'Room code must be 6-16 alphanumeric characters.');
+  }
+  return text;
+}
+
+function districtJsonResponse(res, statusCode, body, extraHeaders = null) {
+  if (!res || res.writableEnded || res.destroyed) return;
+  if (res.headersSent) {
+    try { res.end(); } catch (_) {}
+    return;
+  }
+  const text = JSON.stringify(body);
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'X-Frame-Options': 'DENY',
+    ...BASE_RESPONSE_HEADERS,
+    ...(extraHeaders || {}),
+  });
+  res.end(text);
+}
+
+function assertDistrictAllowedObject(source, allowedKeys, label) {
+  if (!isPlainObject(source)) {
+    throw districtHttpError(400, 'invalid-body', `${label} must be an object.`);
+  }
+  const unknown = Object.keys(source).filter((key) => !allowedKeys.includes(key));
+  if (unknown.length) {
+    const safeField = String(unknown[0]).replace(/[\u0000-\u001F\u007F]/g, '').slice(0, 64);
+    throw districtHttpError(400, 'unsupported-field', `Unsupported ${label} field: ${safeField}.`);
+  }
+}
+
+async function readDistrictJsonBody(req, res, maxBytes, maxDepth = DISTRICT_SERVER_DEFAULTS.maxJsonDepth, bodyTimeoutMs = DISTRICT_SERVER_DEFAULTS.bodyTimeoutMs) {
+  const rawEncoding = String((req.headers && req.headers['content-encoding']) || '').trim().toLowerCase();
+  if (rawEncoding && rawEncoding !== 'identity') {
+    if (res && !res.headersSent) res.setHeader('Connection', 'close');
+    throw districtHttpError(415, 'unsupported-encoding', 'Compressed request bodies are not supported.');
+  }
+  const rawContentType = String((req.headers && req.headers['content-type']) || '').trim();
+  if (rawContentType && !/^application\/json(?:\s*;|$)/i.test(rawContentType)) {
+    throw districtHttpError(400, 'invalid-content-type', 'Content-Type must be application/json.');
+  }
+  const effectiveTimeoutMs = Number.isInteger(bodyTimeoutMs) && bodyTimeoutMs >= 50 ? bodyTimeoutMs : DISTRICT_SERVER_DEFAULTS.bodyTimeoutMs;
+  const hardDrainCap = Math.max(maxBytes * 2, 1024 * 1024);
+  const declaredLen = Number.parseInt(String((req.headers && req.headers['content-length']) || ''), 10);
+  if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
+    if (res && !res.headersSent) res.setHeader('Connection', 'close');
+    if (declaredLen <= hardDrainCap) {
+      await new Promise((resolve) => {
+        let drained = 0;
+        let drainDone = false;
+        const drainTimer = setTimeout(() => { req.pause(); done(); }, Math.min(effectiveTimeoutMs, 2000));
+        if (typeof drainTimer.unref === 'function') drainTimer.unref();
+        const done = () => {
+          if (drainDone) return;
+          drainDone = true;
+          clearTimeout(drainTimer);
+          req.off('data', onData);
+          req.off('end', done);
+          req.off('error', done);
+          req.off('close', done);
+          resolve();
+        };
+        const onData = (chunk) => { drained += chunk.length; if (drained > hardDrainCap) { req.pause(); done(); } };
+        req.on('data', onData);
+        req.once('end', done);
+        req.once('error', done);
+        req.once('close', done);
+      });
+    } else {
+      req.pause();
+    }
+    throw districtHttpError(413, 'payload-too-large', `Request payload exceeds the ${maxBytes}-byte limit.`, { maxBytes });
+  }
+  const rawBuffer = await new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    let exceeded = false;
+    let settled = false;
+    let bodyTimer = null;
+    const cleanup = () => {
+      if (bodyTimer) { clearTimeout(bodyTimer); bodyTimer = null; }
+      req.off('data', onData);
+      req.off('end', onEnd);
+      req.off('error', onError);
+      req.off('aborted', onAborted);
+    };
+    const finish = (err, value) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      if (err) reject(err);
+      else resolve(value);
+    };
+    bodyTimer = setTimeout(() => {
+      req.pause();
+      if (res && !res.headersSent) res.setHeader('Connection', 'close');
+      finish(districtHttpError(408, 'body-timeout', 'Request body timed out.'));
+    }, effectiveTimeoutMs);
+    if (typeof bodyTimer.unref === 'function') bodyTimer.unref();
+    const onData = (chunk) => {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      size += buf.length;
+      if (size > maxBytes) {
+        if (!exceeded) {
+          exceeded = true;
+          chunks.length = 0;
+          if (res && !res.headersSent) res.setHeader('Connection', 'close');
+        }
+        if (size > hardDrainCap) {
+          req.pause();
+          finish(districtHttpError(413, 'payload-too-large', `Request payload exceeds the ${maxBytes}-byte limit.`, { maxBytes }));
+        }
+        return;
+      }
+      chunks.push(buf);
+    };
+    const onEnd = () => {
+      if (exceeded) {
+        finish(districtHttpError(413, 'payload-too-large', `Request payload exceeds the ${maxBytes}-byte limit.`, { maxBytes }));
+        return;
+      }
+      finish(null, chunks.length ? Buffer.concat(chunks) : Buffer.alloc(0));
+    };
+    const onError = () => finish(districtHttpError(400, 'request-disconnected', 'Request stream error.'));
+    const onAborted = () => finish(districtHttpError(400, 'request-aborted', 'Request was aborted.'));
+    req.on('data', onData);
+    req.on('end', onEnd);
+    req.on('error', onError);
+    req.on('aborted', onAborted);
+  });
+  if (rawBuffer.length === 0) return {};
+  const rawText = rawBuffer.toString('utf8');
+  assertRawJsonMaxDepth(rawText, maxDepth + 1);
+  let parsed;
+  let sawProtoKey = false;
+  try {
+    parsed = JSON.parse(rawText, function (k, v) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') {
+        sawProtoKey = true;
+        return undefined;
+      }
+      return v;
+    });
+  } catch (_) {
+    throw districtHttpError(400, 'invalid-json', 'Invalid JSON request body.');
+  }
+  if (sawProtoKey) {
+    throw districtHttpError(403, 'forbidden-key', 'Forbidden property name in request payload.');
+  }
+  if (!isPlainObject(parsed)) {
+    throw districtHttpError(400, 'invalid-body', 'Request body must be a JSON object.');
+  }
+  assertDistrictJsonDepth(parsed, maxDepth);
+  return parsed;
+}
+
+function readDistrictAuthToken(req, url, allowQuery = false) {
+  const authHeader = String((req.headers && req.headers.authorization) || '').trim();
+  if (/^Bearer\s+/i.test(authHeader)) return authHeader.replace(/^Bearer\s+/i, '').trim();
+  const hostHeader = String((req.headers && req.headers['x-district-host-token']) || '').trim();
+  if (hostHeader) return hostHeader;
+  const tokenHeader = String((req.headers && req.headers['x-district-token']) || '').trim();
+  if (tokenHeader) return tokenHeader;
+  if (allowQuery && url && url.searchParams) {
+    return String(url.searchParams.get('token') || '').trim();
+  }
+  return '';
+}
+
+function readDistrictProvisioningToken(req) {
+  const keyHeader = String((req.headers && req.headers['x-district-host-key']) || '').trim();
+  if (keyHeader) return keyHeader;
+  const authHeader = String((req.headers && req.headers.authorization) || '').trim();
+  if (/^Bearer\s+/i.test(authHeader)) return authHeader.replace(/^Bearer\s+/i, '').trim();
+  return '';
+}
+
+function attachHttpServerHardening(server, options = {}) {
+  const jsonUpgrade = options.jsonUpgrade !== false;
+  const endAndDestroy = (socket, payload) => {
+    if (!socket || socket.destroyed) return;
+    socket.once('error', () => { try { socket.destroy(); } catch (_) {} });
+    const killer = setTimeout(() => { try { socket.destroy(); } catch (_) {} }, 250);
+    if (typeof killer.unref === 'function') killer.unref();
+    try {
+      socket.end(payload, () => {
+        clearTimeout(killer);
+        try { socket.destroy(); } catch (_) {}
+      });
+    } catch (_) {
+      clearTimeout(killer);
+      try { socket.destroy(); } catch (_) {}
+    }
+  };
+  server.on('clientError', (err, socket) => {
+    if (!socket || socket.destroyed) return;
+    if (!socket.writable || (err && err.code === 'ECONNRESET')) {
+      try { socket.destroy(); } catch (_) {}
+      return;
+    }
+    const statusLine = err && err.code === 'HPE_HEADER_OVERFLOW'
+      ? 'HTTP/1.1 431 Request Header Fields Too Large'
+      : 'HTTP/1.1 400 Bad Request';
+    endAndDestroy(socket, statusLine + '\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+  });
+  server.on('upgrade', (_req, socket) => {
+    if (!socket || socket.destroyed) return;
+    if (!socket.writable) {
+      try { socket.destroy(); } catch (_) {}
+      return;
+    }
+    const body = jsonUpgrade
+      ? '{"error":"Protocol upgrade is not supported.","code":"upgrade-not-supported"}'
+      : 'Protocol upgrade is not supported.';
+    const ctype = jsonUpgrade ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8';
+    endAndDestroy(
+      socket,
+      `HTTP/1.1 426 Upgrade Required\r\nContent-Type: ${ctype}\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\nContent-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`
+    );
+  });
+  server.on('connect', (_req, socket) => {
+    if (!socket || socket.destroyed) return;
+    if (!socket.writable) {
+      try { socket.destroy(); } catch (_) {}
+      return;
+    }
+    endAndDestroy(socket, 'HTTP/1.1 405 Method Not Allowed\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
+  });
+}
+
+function createDistrictServer(options = {}) {
+  const resolved = resolveDistrictServerOptions(
+    options.config || {},
+    { ...options, enabled: options.enabled !== undefined ? options.enabled : true }
+  );
+  const tokenHmacKey = crypto.randomBytes(32);
+  const hostProvisioningToken = resolved.hostProvisioningToken || generateDistrictSecretToken();
+  const hostProvisioningDigest = districtHmacDigest(tokenHmacKey, hostProvisioningToken);
+
+  const allowedOriginHostnames = new Set();
+  for (const originStr of resolved.allowedOrigins) {
+    try {
+      allowedOriginHostnames.add(normalizeIpForDistrict(new URL(originStr).hostname));
+    } catch (_) {}
+  }
+
+  const state = {
+    config: resolved,
+    tokenHmacKey,
+    hostProvisioningToken,
+    hostProvisioningDigest,
+    allowedOriginHostnames,
+    rooms: new Map(),
+    subscribers: new Map(), // roomCode -> Set<{ res, role, participantId, heartbeat }>
+    rateLimits: new Map(),
+    pinFailures: new Map(),
+    reaperTimer: null,
+    closed: false,
+    listeningHost: null,
+    listeningPort: null,
+    startedAt: null,
+    stoppedAt: null,
+    lastError: null,
+  };
+
+  function totalSubscribers() {
+    let total = 0;
+    for (const set of state.subscribers.values()) total += set.size;
+    return total;
+  }
+
+  function removeSubscriber(code, sub) {
+    if (!sub) return;
+    if (sub.heartbeat) {
+      clearInterval(sub.heartbeat);
+      sub.heartbeat = null;
+    }
+    const set = state.subscribers.get(code);
+    if (set) {
+      set.delete(sub);
+      if (set.size === 0) state.subscribers.delete(code);
+    }
+  }
+
+  function closeRoomInternal(code, reason) {
+    const room = state.rooms.get(code);
+    if (!room) return false;
+    state.rooms.delete(code);
+    const subs = state.subscribers.get(code);
+    if (subs) {
+      const closedFrame = `event: closed\ndata: ${JSON.stringify({ roomCode: code, reason })}\n\n`;
+      for (const sub of [...subs]) {
+        removeSubscriber(code, sub);
+        try {
+          if (sub.res && !sub.res.writableEnded && !sub.res.destroyed) {
+            sub.res.write(closedFrame);
+            sub.res.end();
+          }
+        } catch (_) {}
+      }
+      state.subscribers.delete(code);
+    }
+    // Zero ephemeral room data in RAM immediately.
+    if (room.participants) room.participants.clear();
+    if (room.events) room.events.length = 0;
+    room.state = null;
+    room.hostTokenDigest = null;
+    room.pinDigest = null;
+    const pinPrefix = code + ':';
+    for (const k of [...state.pinFailures.keys()]) {
+      if (k.startsWith(pinPrefix)) state.pinFailures.delete(k);
+    }
+    return true;
+  }
+
+  function compactDistrictState() {
+    const now = Date.now();
+    for (const [code, room] of [...state.rooms.entries()]) {
+      if (room.expiresAtMs <= now) {
+        closeRoomInternal(code, 'expired');
+      }
+    }
+    if (state.rateLimits.size > 0) {
+      for (const [key, entry] of state.rateLimits.entries()) {
+        if (!entry || entry.resetAt <= now) state.rateLimits.delete(key);
+      }
+    }
+    if (state.pinFailures.size > 0) {
+      for (const [key, entry] of state.pinFailures.entries()) {
+        if (!entry || entry.resetAt <= now) state.pinFailures.delete(key);
+      }
+    }
+  }
+
+  function consumeRateLimit(req, res, bucket, limit, corsHeaders) {
+    const now = Date.now();
+    if (state.rateLimits.size > MAX_DISTRICT_RATE_KEYS) {
+      for (const [k, item] of state.rateLimits.entries()) {
+        if (!item || item.resetAt <= now) state.rateLimits.delete(k);
+      }
+      while (state.rateLimits.size > MAX_DISTRICT_RATE_KEYS) {
+        const oldest = state.rateLimits.keys().next().value;
+        if (oldest === undefined) break;
+        state.rateLimits.delete(oldest);
+      }
+    }
+    const addr = normalizeRateLimitAddress(req && req.socket && req.socket.remoteAddress);
+    const key = bucket + ':' + addr;
+    let entry = state.rateLimits.get(key);
+    if (!entry || entry.resetAt <= now) {
+      entry = { count: 0, resetAt: now + state.config.rateWindowMs };
+    }
+    entry.count += 1;
+    state.rateLimits.set(key, entry);
+    if (entry.count <= limit) return true;
+    const retryAfterSeconds = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+    districtJsonResponse(
+      res,
+      429,
+      {
+        error: 'Rate limit exceeded. Wait a moment and try again.',
+        code: 'rate-limited',
+        retryAfterSeconds,
+      },
+      { ...(corsHeaders || {}), 'Retry-After': String(retryAfterSeconds) }
+    );
+    return false;
+  }
+
+  function checkRoomPinAttempt(req, room, givenPin) {
+    if (!room.pinDigest) return { allowed: true, rateLimited: false };
+    const now = Date.now();
+    const addr = normalizeRateLimitAddress(req && req.socket && req.socket.remoteAddress);
+    const key = room.code + ':' + addr;
+    if (state.pinFailures.size > MAX_DISTRICT_PIN_FAILURE_KEYS) {
+      for (const [k, item] of state.pinFailures.entries()) {
+        if (!item || item.resetAt <= now) state.pinFailures.delete(k);
+      }
+      while (state.pinFailures.size > MAX_DISTRICT_PIN_FAILURE_KEYS) {
+        const oldest = state.pinFailures.keys().next().value;
+        if (oldest === undefined) break;
+        state.pinFailures.delete(oldest);
+      }
+    }
+    let entry = state.pinFailures.get(key);
+    if (entry && entry.resetAt <= now) {
+      state.pinFailures.delete(key);
+      entry = null;
+    }
+    if (entry && entry.count >= state.config.pinFailureLimit) {
+      return {
+        allowed: false,
+        rateLimited: true,
+        retryAfterSeconds: Math.max(1, Math.ceil((entry.resetAt - now) / 1000)),
+      };
+    }
+    const candidate = String(givenPin == null ? '' : givenPin);
+    if (candidate && districtDigestEquals(room.pinDigest, candidate, state.tokenHmacKey)) {
+      state.pinFailures.delete(key);
+      return { allowed: true, rateLimited: false };
+    }
+    const next = entry || { count: 0, resetAt: now + state.config.rateWindowMs };
+    next.count += 1;
+    state.pinFailures.set(key, next);
+    if (next.count >= state.config.pinFailureLimit) {
+      return {
+        allowed: false,
+        rateLimited: true,
+        retryAfterSeconds: Math.max(1, Math.ceil((next.resetAt - now) / 1000)),
+      };
+    }
+    return { allowed: false, rateLimited: false };
+  }
+
+  function serializeRoomForHost(room) {
+    const participants = [];
+    for (const p of room.participants.values()) {
+      participants.push({
+        participantId: p.id,
+        codename: p.codename,
+        status: p.status,
+        signal: p.signal,
+        joinedAt: p.joinedAt,
+        lastSeenAt: p.lastSeenAt,
+        submission: p.submission === undefined ? null : cloneJson(p.submission),
+      });
+    }
+    return {
+      code: room.code,
+      title: room.title,
+      version: room.version,
+      seq: room.seq,
+      locked: room.locked,
+      pinRequired: Boolean(room.pinDigest),
+      participantCount: room.participants.size,
+      maxParticipants: room.maxParticipants,
+      createdAt: room.createdAt,
+      updatedAt: room.updatedAt,
+      expiresAt: room.expiresAt,
+      state: cloneJson(room.state || {}),
+      participants,
+    };
+  }
+
+  function serializeRoomForParticipant(room, participantId) {
+    const selfRecord = room.participants.get(participantId) || null;
+    return {
+      code: room.code,
+      title: room.title,
+      version: room.version,
+      seq: room.seq,
+      locked: room.locked,
+      pinRequired: Boolean(room.pinDigest),
+      participantCount: room.participants.size,
+      maxParticipants: room.maxParticipants,
+      createdAt: room.createdAt,
+      updatedAt: room.updatedAt,
+      expiresAt: room.expiresAt,
+      state: cloneJson(room.state || {}),
+      self: selfRecord
+        ? {
+            participantId: selfRecord.id,
+            codename: selfRecord.codename,
+            status: selfRecord.status,
+            signal: selfRecord.signal,
+            joinedAt: selfRecord.joinedAt,
+            lastSeenAt: selfRecord.lastSeenAt,
+            submission: selfRecord.submission === undefined ? null : cloneJson(selfRecord.submission),
+          }
+        : null,
+    };
+  }
+
+  function appendRoomEvent(room, type, audience, data) {
+    room.seq += 1;
+    const event = {
+      seq: room.seq,
+      type,
+      at: new Date().toISOString(),
+      audience,
+      data: cloneJson(data || {}),
+    };
+    room.events.push(event);
+    if (room.events.length > state.config.maxRoomEvents) {
+      room.events.splice(0, room.events.length - state.config.maxRoomEvents);
+    }
+    const subs = state.subscribers.get(room.code);
+    if (subs && subs.size > 0) {
+      const publicEvent = { seq: event.seq, type: event.type, at: event.at, data: event.data };
+      const frame = `id: ${event.seq}\nevent: update\ndata: ${JSON.stringify(publicEvent)}\n\n`;
+      for (const sub of [...subs]) {
+        const permitted = audience === 'all'
+          || sub.role === 'host'
+          || (sub.role === 'participant' && sub.participantId === audience);
+        if (!permitted) continue;
+        try {
+          if (sub.res && !sub.res.writableEnded && !sub.res.destroyed) {
+            sub.res.write(frame);
+          } else {
+            removeSubscriber(room.code, sub);
+          }
+        } catch (_) {
+          removeSubscriber(room.code, sub);
+        }
+      }
+    }
+    return event;
+  }
+
+  function resolveRoomAuth(req, url, room, allowQuery = false) {
+    const token = readDistrictAuthToken(req, url, allowQuery);
+    if (!token || token.length > 512 || !state.tokenHmacKey) return null;
+    let candidateDigest;
+    try {
+      candidateDigest = districtHmacDigest(state.tokenHmacKey, token);
+    } catch (_) {
+      return null;
+    }
+    const digestMatches = (expected) => (
+      Buffer.isBuffer(expected)
+      && expected.length === candidateDigest.length
+      && crypto.timingSafeEqual(expected, candidateDigest)
+    );
+    const isHost = digestMatches(room.hostTokenDigest);
+    let matchedId = '';
+    for (const p of room.participants.values()) {
+      if (digestMatches(p.tokenDigest)) {
+        matchedId = p.id;
+      }
+    }
+    if (isHost) return { role: 'host', participantId: null };
+    if (matchedId) return { role: 'participant', participantId: matchedId };
+    return null;
+  }
+
+  function boundaryGuard(req, res) {
+    if (state.config.requirePrivateClientIp) {
+      const remoteAddr = req && req.socket && req.socket.remoteAddress;
+      if (!isDistrictPrivateOrLoopbackIp(remoteAddr)) {
+        districtJsonResponse(res, 403, {
+          error: 'Local District Server accepts connections only from loopback or private school-network addresses.',
+          code: 'network-forbidden',
+        });
+        return null;
+      }
+    }
+
+    const rawHost = req && req.headers && req.headers.host;
+    if (!isValidHostHeader(rawHost)) {
+      districtJsonResponse(res, 403, {
+        error: 'Invalid Host header for Local District Server.',
+        code: 'host-forbidden',
+      });
+      return null;
+    }
+    const hostName = hostnameFromHostHeader(rawHost);
+    const normHost = normalizeIpForDistrict(hostName);
+    const hostAllowed = normHost === 'localhost'
+      || isDistrictLoopbackIp(normHost)
+      || (state.config.lanReachable && isDistrictPrivateLanIp(normHost))
+      || state.allowedOriginHostnames.has(normHost);
+    if (!hostAllowed) {
+      districtJsonResponse(res, 403, {
+        error: 'Host header is not permitted by Local District Server.',
+        code: 'host-forbidden',
+      });
+      return null;
+    }
+
+    const requestOrigin = `http://${String(rawHost).trim()}`;
+    const originHeader = req && req.headers && req.headers.origin;
+    const secFetchSite = String((req && req.headers && req.headers['sec-fetch-site']) || '').trim().toLowerCase();
+    if (secFetchSite === 'cross-site' && originHeader === undefined) {
+      districtJsonResponse(res, 403, {
+        error: 'Cross-site request without an allowed Origin is not permitted.',
+        code: 'origin-forbidden',
+      });
+      return null;
+    }
+    const corsHeaders = {};
+    if (originHeader !== undefined) {
+      const allowed = isAllowedDistrictOrigin(originHeader, {
+        allowedOrigins: state.config.allowedOrigins,
+        allowPrivateNetworkOrigins: state.config.allowPrivateNetworkOrigins,
+      });
+      if (!allowed) {
+        districtJsonResponse(res, 403, {
+          error: 'Origin is not allowed by Local District Server policy.',
+          code: 'origin-forbidden',
+        });
+        return null;
+      }
+      const validatedOrigin = new URL(String(originHeader).trim()).origin;
+      corsHeaders['Access-Control-Allow-Origin'] = validatedOrigin;
+      corsHeaders['Vary'] = 'Origin';
+      corsHeaders['Access-Control-Allow-Methods'] = 'GET, POST, PATCH, DELETE, OPTIONS';
+      corsHeaders['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-District-Host-Key, X-District-Host-Token, X-District-Token';
+      corsHeaders['Access-Control-Max-Age'] = '600';
+    }
+
+    return { corsHeaders, requestOrigin };
+  }
+
+  function getStatus(statusOptions = {}) {
+    compactDistrictState();
+    const redactSecrets = statusOptions.redactSecrets !== false;
+    const publicLan = Boolean(statusOptions.publicLan);
+    const active = Boolean(!state.closed && server.listening && state.listeningPort);
+    const bindHost = active ? state.listeningHost : state.config.bindHost;
+    const port = active ? state.listeningPort : state.config.port;
+    const lanUrls = active && state.config.lanReachable
+      ? getLanIpAddresses().map((ip) => `http://${ip}:${port}`)
+      : [];
+    const localUrl = active
+      ? `http://${bindHost === '0.0.0.0' ? '127.0.0.1' : (bindHost === '::' ? '[::1]' : (bindHost.includes(':') ? `[${bindHost}]` : bindHost))}:${port}`
+      : `http://${bindHost === '0.0.0.0' ? '127.0.0.1' : (bindHost === '::' ? '[::1]' : (bindHost.includes(':') ? `[${bindHost}]` : bindHost))}:${port}`;
+    const urls = active
+      ? Array.from(new Set(state.config.lanReachable ? [localUrl, ...lanUrls] : [localUrl]))
+      : [];
+    let totalParticipants = 0;
+    for (const room of state.rooms.values()) totalParticipants += room.participants.size;
+    return {
+      active,
+      mode: 'district-server',
+      storage: 'memory-only',
+      externalEgress: false,
+      cloudSessionAllowed: false,
+      firestoreAllowed: false,
+      bindHost: publicLan ? undefined : bindHost,
+      scope: state.config.scope,
+      lanReachable: state.config.lanReachable,
+      port,
+      primaryUrl: publicLan ? (lanUrls[0] || '') : (lanUrls[0] || localUrl),
+      localUrl: publicLan ? undefined : localUrl,
+      urls: publicLan ? lanUrls : urls,
+      activeRooms: state.rooms.size,
+      activeParticipants: totalParticipants,
+      activeSubscribers: totalSubscribers(),
+      limits: {
+        maxRooms: state.config.maxRooms,
+        maxParticipantsPerRoom: state.config.maxParticipantsPerRoom,
+        maxPayloadBytes: state.config.maxPayloadBytes,
+        ttlMinutes: state.config.ttlMinutes,
+      },
+      allowedOriginsCount: state.config.allowedOrigins.length,
+      allowPrivateNetworkOrigins: state.config.allowPrivateNetworkOrigins,
+      requirePrivateClientIp: state.config.requirePrivateClientIp,
+      requireJoinPin: state.config.requireJoinPin,
+      hostKeyConfigured: Boolean(state.hostProvisioningDigest),
+      ...(!redactSecrets && !publicLan && active ? { hostProvisioningToken: state.hostProvisioningToken } : {}),
+      startedAt: state.startedAt,
+      stoppedAt: state.stoppedAt,
+      lastError: state.lastError,
+    };
+  }
+
+  const server = http.createServer(async (req, res) => {
+    let corsHeaders = null;
+    try {
+      const boundary = boundaryGuard(req, res);
+      if (!boundary) return;
+      corsHeaders = boundary.corsHeaders;
+
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, {
+          'Cache-Control': 'no-store',
+          ...BASE_RESPONSE_HEADERS,
+          ...corsHeaders,
+        });
+        res.end();
+        return;
+      }
+
+      compactDistrictState();
+      const rawUrl = String(req.url || '/');
+      if (rawUrl.length > 4096) {
+        throw districtHttpError(414, 'uri-too-long', 'Request URL exceeds the maximum allowed length.');
+      }
+      if (/[\x00-\x1f\x7f]|%00/i.test(rawUrl)) {
+        throw districtHttpError(400, 'invalid-url', 'Invalid characters in request URL.');
+      }
+      let url;
+      try {
+        url = new URL(rawUrl, boundary.requestOrigin);
+      } catch (_) {
+        throw districtHttpError(400, 'invalid-url', 'Invalid request URL.');
+      }
+      const pathname = url.pathname;
+
+      // 1. Health endpoint (non-PII operational metadata only)
+      if (req.method === 'GET' && (pathname === '/api/district/health' || pathname === '/api/health')) {
+        if (!consumeRateLimit(req, res, 'read', state.config.readRatePerMinute, corsHeaders)) return;
+        districtJsonResponse(res, 200, {
+          name: 'AlloFlow Local District Server',
+          version: VERSION,
+          mode: 'district-server',
+          status: 'ok',
+          storage: 'memory-only',
+          externalEgress: false,
+          cloudSessionAllowed: false,
+          firestoreAllowed: false,
+          activeRooms: state.rooms.size,
+          limits: {
+            maxRooms: state.config.maxRooms,
+            maxParticipantsPerRoom: state.config.maxParticipantsPerRoom,
+            maxPayloadBytes: state.config.maxPayloadBytes,
+            ttlMinutes: state.config.ttlMinutes,
+          },
+        }, corsHeaders);
+        return;
+      }
+
+      // 2. Create an ephemeral room (host provisioning token required)
+      if (pathname === '/api/district/rooms') {
+        if (req.method !== 'POST') {
+          districtJsonResponse(res, 405, { error: 'Method not allowed.', code: 'method-not-allowed' }, { ...corsHeaders, Allow: 'POST, OPTIONS' });
+          return;
+        }
+        if (!consumeRateLimit(req, res, 'create', state.config.createRatePerMinute, corsHeaders)) return;
+        const provToken = readDistrictProvisioningToken(req);
+        if (!districtDigestEquals(state.hostProvisioningDigest, provToken, state.tokenHmacKey)) {
+          districtJsonResponse(res, 401, {
+            error: 'A valid district host provisioning token is required to create rooms.',
+            code: 'unauthorized',
+          }, corsHeaders);
+          return;
+        }
+        const body = await readDistrictJsonBody(req, res, state.config.maxPayloadBytes, state.config.maxJsonDepth, state.config.bodyTimeoutMs);
+        assertDistrictAllowedObject(body, ['title', 'ttlSeconds', 'ttlMs', 'maxParticipants', 'joinPin', 'initialState'], 'room creation');
+        if (state.rooms.size >= state.config.maxRooms) {
+          districtJsonResponse(res, 429, {
+            error: 'Maximum concurrent rooms reached. Close an active room and try again.',
+            code: 'max-rooms-reached',
+          }, corsHeaders);
+          return;
+        }
+
+        const title = sanitizeDistrictLabel(body.title, 120, 'Classroom Session');
+        let ttlMs = state.config.ttlMs;
+        if (body.ttlMs !== undefined) {
+          const requestedMs = Number(body.ttlMs);
+          if (!Number.isInteger(requestedMs) || requestedMs < 100 || requestedMs > state.config.ttlMs) {
+            throw districtHttpError(400, 'invalid-ttl', `ttlMs must be an integer between 100 and ${state.config.ttlMs}.`);
+          }
+          ttlMs = requestedMs;
+        } else if (body.ttlSeconds !== undefined) {
+          const requestedSec = Number(body.ttlSeconds);
+          const maxSec = Math.floor(state.config.ttlMs / 1000);
+          if (!Number.isInteger(requestedSec) || requestedSec < 1 || requestedSec > maxSec) {
+            throw districtHttpError(400, 'invalid-ttl', `ttlSeconds must be an integer between 1 and ${maxSec}.`);
+          }
+          ttlMs = requestedSec * 1000;
+        }
+
+        let maxParticipants = state.config.maxParticipantsPerRoom;
+        if (body.maxParticipants !== undefined) {
+          const mp = Number(body.maxParticipants);
+          if (!Number.isInteger(mp) || mp < 1 || mp > state.config.maxParticipantsPerRoom) {
+            throw districtHttpError(400, 'invalid-max-participants', `maxParticipants must be between 1 and ${state.config.maxParticipantsPerRoom}.`);
+          }
+          maxParticipants = mp;
+        }
+
+        let pinDigest = null;
+        if (body.joinPin !== undefined && body.joinPin !== null && body.joinPin !== '') {
+          if (typeof body.joinPin !== 'string' || !/^[A-Za-z0-9_-]{4,32}$/.test(body.joinPin.trim())) {
+            throw districtHttpError(400, 'invalid-pin', 'joinPin must be 4-32 characters (letters, numbers, hyphens, or underscores).');
+          }
+          pinDigest = districtHmacDigest(state.tokenHmacKey, body.joinPin.trim());
+        } else if (state.config.requireJoinPin) {
+          throw districtHttpError(400, 'pin-required', 'District Server policy requires a room joinPin.');
+        }
+
+        let initialState = {};
+        if (body.initialState !== undefined) {
+          if (!isPlainObject(body.initialState)) {
+            throw districtHttpError(400, 'invalid-state', 'initialState must be a JSON object.');
+          }
+          const stateBytes = lanJsonBytes(body.initialState);
+          if (stateBytes > state.config.maxPayloadBytes) {
+            throw districtHttpError(413, 'payload-too-large', 'initialState exceeds the district server payload limit.');
+          }
+          initialState = cloneJson(body.initialState);
+        }
+
+        const code = generateDistrictRoomCode(state.rooms);
+        const hostToken = generateDistrictSecretToken();
+        const nowMs = Date.now();
+        const nowIso = new Date(nowMs).toISOString();
+        const room = {
+          code,
+          title,
+          hostTokenDigest: districtHmacDigest(state.tokenHmacKey, hostToken),
+          pinDigest,
+          locked: false,
+          version: 1,
+          seq: 1,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+          expiresAt: new Date(nowMs + ttlMs).toISOString(),
+          expiresAtMs: nowMs + ttlMs,
+          maxParticipants,
+          state: initialState,
+          participants: new Map(),
+          events: [{ seq: 1, type: 'room-created', at: nowIso, audience: 'all', data: { version: 1 } }],
+        };
+        state.rooms.set(code, room);
+        districtJsonResponse(res, 201, {
+          room: serializeRoomForHost(room),
+          hostToken,
+          tokenType: 'Bearer',
+        }, corsHeaders);
+        return;
+      }
+
+      // 3. Room-scoped endpoints: /api/district/rooms/:code[/(join|publish|state|sync|poll|events|leave|close)]
+      const roomMatch = pathname.match(/^\/api\/district\/rooms\/([^/]+)(?:\/([a-z]+))?$/);
+      if (roomMatch) {
+        const action = roomMatch[2] || '';
+
+        // 3a. Join room
+        if (action === 'join') {
+          if (req.method !== 'POST') {
+            districtJsonResponse(res, 405, { error: 'Method not allowed.', code: 'method-not-allowed' }, { ...corsHeaders, Allow: 'POST, OPTIONS' });
+            return;
+          }
+          if (!consumeRateLimit(req, res, 'join', state.config.joinRatePerMinute, corsHeaders)) return;
+          const code = parseDistrictRoomCodeParam(roomMatch[1]);
+          const room = state.rooms.get(code);
+          if (!room) {
+            districtJsonResponse(res, 404, { error: 'Classroom room not found or expired.', code: 'room-not-found' }, corsHeaders);
+            return;
+          }
+          const body = await readDistrictJsonBody(req, res, Math.min(state.config.maxPayloadBytes, 16 * 1024), 4, state.config.bodyTimeoutMs);
+          assertDistrictAllowedObject(body, ['codename', 'pin'], 'room join');
+          if (body.pin !== undefined && body.pin !== null && (typeof body.pin !== 'string' || body.pin.length > 64)) {
+            throw districtHttpError(400, 'invalid-pin', 'Room PIN must be a string (max 64 characters).');
+          }
+          if (room.locked) {
+            districtJsonResponse(res, 403, { error: 'This classroom room is locked to new joiners.', code: 'room-locked' }, corsHeaders);
+            return;
+          }
+          if (room.pinDigest) {
+            const pinCheck = checkRoomPinAttempt(req, room, body.pin);
+            if (!pinCheck.allowed) {
+              if (pinCheck.rateLimited) {
+                districtJsonResponse(
+                  res,
+                  429,
+                  { error: 'Too many incorrect PIN attempts. Wait a moment and try again.', code: 'pin-rate-limited', pinRequired: true, retryAfterSeconds: pinCheck.retryAfterSeconds },
+                  { ...corsHeaders, 'Retry-After': String(pinCheck.retryAfterSeconds) }
+                );
+              } else {
+                districtJsonResponse(res, 401, { error: 'Invalid room PIN.', code: 'invalid-pin', pinRequired: true }, corsHeaders);
+              }
+              return;
+            }
+          }
+          if (room.participants.size >= room.maxParticipants) {
+            districtJsonResponse(res, 429, { error: 'This classroom room has reached its participant limit.', code: 'room-full' }, corsHeaders);
+            return;
+          }
+          const participantId = generateDistrictParticipantId();
+          const participantToken = generateDistrictSecretToken();
+          const codename = sanitizeDistrictLabel(body.codename, 40, 'Learner-' + participantId.slice(-4).toUpperCase());
+          const nowIso = new Date().toISOString();
+          room.participants.set(participantId, {
+            id: participantId,
+            codename,
+            tokenDigest: districtHmacDigest(state.tokenHmacKey, participantToken),
+            status: 'active',
+            signal: null,
+            joinedAt: nowIso,
+            lastSeenAt: nowIso,
+            submission: null,
+          });
+          room.updatedAt = nowIso;
+          appendRoomEvent(room, 'participant-count', 'all', { participantCount: room.participants.size });
+          appendRoomEvent(room, 'participant-joined', 'host', { participantId, codename, participantCount: room.participants.size });
+          districtJsonResponse(res, 201, {
+            roomCode: code,
+            participantId,
+            participantToken,
+            tokenType: 'Bearer',
+            room: serializeRoomForParticipant(room, participantId),
+          }, corsHeaders);
+          return;
+        }
+
+        const knownRoomActions = new Set(['', 'close', 'publish', 'state', 'sync', 'poll', 'events', 'leave']);
+        if (knownRoomActions.has(action)) {
+          const isReadAction = req.method === 'GET' && (action === '' || action === 'poll' || action === 'events');
+          if (!consumeRateLimit(
+            req,
+            res,
+            isReadAction ? 'read' : 'write',
+            isReadAction ? state.config.readRatePerMinute : state.config.writeRatePerMinute,
+            corsHeaders
+          )) return;
+        }
+        const code = parseDistrictRoomCodeParam(roomMatch[1]);
+        const room = state.rooms.get(code);
+        if (!room) {
+          districtJsonResponse(res, 404, { error: 'Classroom room not found or expired.', code: 'room-not-found' }, corsHeaders);
+          return;
+        }
+
+        // 3b. Room root: GET snapshot or DELETE close
+        if (!action) {
+          if (req.method === 'GET') {
+            const auth = resolveRoomAuth(req, url, room, false);
+            if (!auth) {
+              districtJsonResponse(res, 401, { error: 'Valid room host or participant token is required.', code: 'unauthorized' }, corsHeaders);
+              return;
+            }
+            const serialized = auth.role === 'host'
+              ? serializeRoomForHost(room)
+              : serializeRoomForParticipant(room, auth.participantId);
+            districtJsonResponse(res, 200, { role: auth.role, room: serialized }, corsHeaders);
+            return;
+          }
+          if (req.method === 'DELETE') {
+            const auth = resolveRoomAuth(req, url, room, false);
+            if (!auth) {
+              districtJsonResponse(res, 401, { error: 'Valid host token is required to close this room.', code: 'unauthorized' }, corsHeaders);
+              return;
+            }
+            if (auth.role !== 'host') {
+              districtJsonResponse(res, 403, { error: 'Only the room host can close this room.', code: 'forbidden' }, corsHeaders);
+              return;
+            }
+            closeRoomInternal(code, 'host-closed');
+            districtJsonResponse(res, 200, { closed: true, roomCode: code }, corsHeaders);
+            return;
+          }
+          districtJsonResponse(res, 405, { error: 'Method not allowed.', code: 'method-not-allowed' }, { ...corsHeaders, Allow: 'GET, DELETE, OPTIONS' });
+          return;
+        }
+
+        // 3c. Explicit close alias (POST /api/district/rooms/:code/close)
+        if (action === 'close') {
+          if (req.method !== 'POST') {
+            districtJsonResponse(res, 405, { error: 'Method not allowed.', code: 'method-not-allowed' }, { ...corsHeaders, Allow: 'POST, OPTIONS' });
+            return;
+          }
+          const auth = resolveRoomAuth(req, url, room, false);
+          if (!auth) {
+            districtJsonResponse(res, 401, { error: 'Valid host token is required to close this room.', code: 'unauthorized' }, corsHeaders);
+            return;
+          }
+          if (auth.role !== 'host') {
+            districtJsonResponse(res, 403, { error: 'Only the room host can close this room.', code: 'forbidden' }, corsHeaders);
+            return;
+          }
+          closeRoomInternal(code, 'host-closed');
+          districtJsonResponse(res, 200, { closed: true, roomCode: code }, corsHeaders);
+          return;
+        }
+
+        // 3d. Host publish / state update
+        if (action === 'publish' || action === 'state') {
+          if (req.method !== 'POST' && req.method !== 'PATCH') {
+            districtJsonResponse(res, 405, { error: 'Method not allowed.', code: 'method-not-allowed' }, { ...corsHeaders, Allow: 'POST, PATCH, OPTIONS' });
+            return;
+          }
+          const auth = resolveRoomAuth(req, url, room, false);
+          if (!auth) {
+            districtJsonResponse(res, 401, { error: 'Valid host token is required to publish state.', code: 'unauthorized' }, corsHeaders);
+            return;
+          }
+          if (auth.role !== 'host') {
+            districtJsonResponse(res, 403, { error: 'Only the room host can publish classroom state.', code: 'forbidden' }, corsHeaders);
+            return;
+          }
+          const body = await readDistrictJsonBody(req, res, state.config.maxPayloadBytes, state.config.maxJsonDepth, state.config.bodyTimeoutMs);
+          assertDistrictAllowedObject(body, ['state', 'merge', 'locked', 'title', 'eventType'], 'room publish');
+          if (body.state !== undefined) {
+            if (!isPlainObject(body.state)) {
+              throw districtHttpError(400, 'invalid-state', 'Published state must be a JSON object.');
+            }
+            const nextState = body.merge === true
+              ? deepMerge(room.state || {}, body.state)
+              : cloneJson(body.state);
+            assertDistrictJsonDepth(nextState, state.config.maxJsonDepth);
+            if (lanJsonBytes(nextState) > state.config.maxPayloadBytes) {
+              throw districtHttpError(413, 'payload-too-large', 'Room state exceeds the district server payload limit.');
+            }
+            room.state = nextState;
+          }
+          if (body.locked !== undefined) {
+            if (typeof body.locked !== 'boolean') {
+              throw districtHttpError(400, 'invalid-field', 'locked must be true or false.');
+            }
+            room.locked = body.locked;
+          }
+          if (body.title !== undefined) {
+            room.title = sanitizeDistrictLabel(body.title, 120, room.title);
+          }
+          const eventType = body.eventType !== undefined
+            ? sanitizeDistrictLabel(body.eventType, 48, 'state-updated').replace(/[^A-Za-z0-9_-]/g, '') || 'state-updated'
+            : 'state-updated';
+          room.version += 1;
+          room.updatedAt = new Date().toISOString();
+          appendRoomEvent(room, eventType, 'all', {
+            version: room.version,
+            locked: room.locked,
+            state: room.state,
+          });
+          districtJsonResponse(res, 200, {
+            seq: room.seq,
+            version: room.version,
+            room: serializeRoomForHost(room),
+          }, corsHeaders);
+          return;
+        }
+
+        // 3e. Sync (participant bounded submission/signal, or host sync)
+        if (action === 'sync') {
+          if (req.method !== 'POST' && req.method !== 'PATCH') {
+            districtJsonResponse(res, 405, { error: 'Method not allowed.', code: 'method-not-allowed' }, { ...corsHeaders, Allow: 'POST, PATCH, OPTIONS' });
+            return;
+          }
+          const auth = resolveRoomAuth(req, url, room, false);
+          if (!auth) {
+            districtJsonResponse(res, 401, { error: 'Valid room token is required to sync.', code: 'unauthorized' }, corsHeaders);
+            return;
+          }
+          if (auth.role === 'host') {
+            const body = await readDistrictJsonBody(req, res, state.config.maxPayloadBytes, state.config.maxJsonDepth, state.config.bodyTimeoutMs);
+            assertDistrictAllowedObject(body, ['state', 'merge', 'locked', 'cue'], 'host sync');
+            if (body.state !== undefined) {
+              if (!isPlainObject(body.state)) throw districtHttpError(400, 'invalid-state', 'Sync state must be a JSON object.');
+              const nextState = body.merge === true ? deepMerge(room.state || {}, body.state) : cloneJson(body.state);
+              assertDistrictJsonDepth(nextState, state.config.maxJsonDepth);
+              if (lanJsonBytes(nextState) > state.config.maxPayloadBytes) {
+                throw districtHttpError(413, 'payload-too-large', 'Room state exceeds the district server payload limit.');
+              }
+              room.state = nextState;
+            }
+            if (body.locked !== undefined) {
+              if (typeof body.locked !== 'boolean') throw districtHttpError(400, 'invalid-field', 'locked must be true or false.');
+              room.locked = body.locked;
+            }
+            const cue = body.cue !== undefined ? sanitizeDistrictLabel(body.cue, 64, '') : '';
+            room.version += 1;
+            room.updatedAt = new Date().toISOString();
+            appendRoomEvent(room, 'host-sync', 'all', { version: room.version, locked: room.locked, ...(cue ? { cue } : {}), state: room.state });
+            districtJsonResponse(res, 200, { seq: room.seq, version: room.version, room: serializeRoomForHost(room) }, corsHeaders);
+            return;
+          }
+
+          // Participant sync: strictly scoped to participant's own slot.
+          const participantCap = Math.min(state.config.maxPayloadBytes, 64 * 1024);
+          const body = await readDistrictJsonBody(req, res, participantCap, 12, state.config.bodyTimeoutMs);
+          assertDistrictAllowedObject(body, ['participantId', 'submission', 'payload', 'signal', 'status'], 'participant sync');
+          if (body.participantId !== undefined && body.participantId !== auth.participantId) {
+            districtJsonResponse(res, 403, { error: 'Participants can only update their own submission slot.', code: 'forbidden' }, corsHeaders);
+            return;
+          }
+          const participant = room.participants.get(auth.participantId);
+          if (!participant) {
+            districtJsonResponse(res, 401, { error: 'Participant session is no longer active.', code: 'unauthorized' }, corsHeaders);
+            return;
+          }
+          if (body.signal !== undefined) {
+            if (body.signal !== null && (typeof body.signal !== 'string' || !DISTRICT_ALLOWED_SIGNALS.has(body.signal))) {
+              throw districtHttpError(400, 'invalid-signal', 'Unsupported participant signal.');
+            }
+            participant.signal = body.signal;
+          }
+          if (body.status !== undefined) {
+            if (body.status !== 'active' && body.status !== 'idle') {
+              throw districtHttpError(400, 'invalid-status', 'Participant status must be active or idle.');
+            }
+            participant.status = body.status;
+          }
+          const incomingSubmission = body.submission !== undefined ? body.submission : body.payload;
+          if (incomingSubmission !== undefined) {
+            if (incomingSubmission !== null && !isPlainObject(incomingSubmission)) {
+              throw districtHttpError(400, 'invalid-submission', 'Participant submission must be a JSON object or null.');
+            }
+            if (incomingSubmission !== null && lanJsonBytes(incomingSubmission) > participantCap) {
+              throw districtHttpError(413, 'payload-too-large', 'Participant submission exceeds the maximum allowed size.');
+            }
+            participant.submission = incomingSubmission === null ? null : cloneJson(incomingSubmission);
+          }
+          const nowIso = new Date().toISOString();
+          participant.lastSeenAt = nowIso;
+          room.updatedAt = nowIso;
+          // Scoped strictly to host + this participant so other students NEVER see it.
+          appendRoomEvent(room, 'participant-sync', auth.participantId, {
+            participantId: auth.participantId,
+            status: participant.status,
+            signal: participant.signal,
+            submission: participant.submission,
+          });
+          districtJsonResponse(res, 200, {
+            participantId: auth.participantId,
+            seq: room.seq,
+            updatedAt: nowIso,
+            room: serializeRoomForParticipant(room, auth.participantId),
+          }, corsHeaders);
+          return;
+        }
+
+        // 3f. Poll events since ?since=<seq>
+        if (action === 'poll') {
+          if (req.method !== 'GET') {
+            districtJsonResponse(res, 405, { error: 'Method not allowed.', code: 'method-not-allowed' }, { ...corsHeaders, Allow: 'GET, OPTIONS' });
+            return;
+          }
+          const auth = resolveRoomAuth(req, url, room, false);
+          if (!auth) {
+            districtJsonResponse(res, 401, { error: 'Valid room token is required to poll events.', code: 'unauthorized' }, corsHeaders);
+            return;
+          }
+          const rawSince = url.searchParams.get('since');
+          let since = 0;
+          if (rawSince !== null && rawSince !== '') {
+            since = Number(rawSince);
+            if (!Number.isInteger(since) || since < 0) {
+              throw districtHttpError(400, 'invalid-since', 'since must be a non-negative integer.');
+            }
+          }
+          const oldestSeq = room.events.length ? room.events[0].seq : room.seq;
+          const truncated = since > 0 && since < oldestSeq - 1;
+          const visibleEvents = [];
+          for (const ev of room.events) {
+            if (ev.seq <= since) continue;
+            const permitted = ev.audience === 'all'
+              || auth.role === 'host'
+              || (auth.role === 'participant' && ev.audience === auth.participantId);
+            if (!permitted) continue;
+            visibleEvents.push({ seq: ev.seq, type: ev.type, at: ev.at, data: cloneJson(ev.data) });
+          }
+          districtJsonResponse(res, 200, {
+            roomCode: code,
+            role: auth.role,
+            version: room.version,
+            seq: room.seq,
+            closed: false,
+            truncated,
+            events: visibleEvents,
+            room: auth.role === 'host'
+              ? serializeRoomForHost(room)
+              : serializeRoomForParticipant(room, auth.participantId),
+          }, corsHeaders);
+          return;
+        }
+
+        // 3g. Server-Sent Events (SSE) stream
+        if (action === 'events') {
+          if (req.method !== 'GET') {
+            districtJsonResponse(res, 405, { error: 'Method not allowed.', code: 'method-not-allowed' }, { ...corsHeaders, Allow: 'GET, OPTIONS' });
+            return;
+          }
+          const auth = resolveRoomAuth(req, url, room, true);
+          if (!auth) {
+            districtJsonResponse(res, 401, { error: 'Valid room token is required for event stream.', code: 'unauthorized' }, corsHeaders);
+            return;
+          }
+          const existingSubs = state.subscribers.get(code);
+          if (
+            (existingSubs && existingSubs.size >= state.config.maxSsePerRoom)
+            || totalSubscribers() >= state.config.maxSseTotal
+          ) {
+            districtJsonResponse(res, 429, { error: 'Too many active live event streams.', code: 'sse-limit-reached' }, corsHeaders);
+            return;
+          }
+          res.writeHead(200, {
+            'Content-Type': 'text/event-stream; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'Connection': 'keep-alive',
+            'X-Frame-Options': 'DENY',
+            ...BASE_RESPONSE_HEADERS,
+            ...corsHeaders,
+          });
+          let subs = state.subscribers.get(code);
+          if (!subs) {
+            subs = new Set();
+            state.subscribers.set(code, subs);
+          }
+          const sub = { res, role: auth.role, participantId: auth.participantId, heartbeat: null };
+          subs.add(sub);
+          const cleanup = () => removeSubscriber(code, sub);
+          req.on('close', cleanup);
+          req.on('error', cleanup);
+          res.on('close', cleanup);
+          res.on('error', cleanup);
+          const snapshot = auth.role === 'host'
+            ? serializeRoomForHost(room)
+            : serializeRoomForParticipant(room, auth.participantId);
+          try {
+            res.write(`id: ${room.seq}\nevent: snapshot\ndata: ${JSON.stringify({ role: auth.role, room: snapshot })}\n\n`);
+          } catch (_) {
+            cleanup();
+            return;
+          }
+          sub.heartbeat = setInterval(() => {
+            try {
+              if (!res.writableEnded && !res.destroyed) res.write(': keep-alive\n\n');
+              else cleanup();
+            } catch (_) {
+              cleanup();
+            }
+          }, 25000);
+          if (typeof sub.heartbeat.unref === 'function') sub.heartbeat.unref();
+          return;
+        }
+
+        // 3h. Participant leave
+        if (action === 'leave') {
+          if (req.method !== 'POST') {
+            districtJsonResponse(res, 405, { error: 'Method not allowed.', code: 'method-not-allowed' }, { ...corsHeaders, Allow: 'POST, OPTIONS' });
+            return;
+          }
+          const auth = resolveRoomAuth(req, url, room, false);
+          if (!auth) {
+            districtJsonResponse(res, 401, { error: 'Valid participant token is required.', code: 'unauthorized' }, corsHeaders);
+            return;
+          }
+          if (auth.role !== 'participant') {
+            districtJsonResponse(res, 403, { error: 'Hosts should close the room instead of leaving as a participant.', code: 'forbidden' }, corsHeaders);
+            return;
+          }
+          room.participants.delete(auth.participantId);
+          const subs = state.subscribers.get(code);
+          if (subs) {
+            for (const sub of [...subs]) {
+              if (sub.role === 'participant' && sub.participantId === auth.participantId) {
+                removeSubscriber(code, sub);
+                try { if (!sub.res.writableEnded) sub.res.end(); } catch (_) {}
+              }
+            }
+          }
+          room.updatedAt = new Date().toISOString();
+          appendRoomEvent(room, 'participant-count', 'all', { participantCount: room.participants.size });
+          appendRoomEvent(room, 'participant-left', 'host', { participantId: auth.participantId, participantCount: room.participants.size });
+          districtJsonResponse(res, 200, { left: true, participantId: auth.participantId }, corsHeaders);
+          return;
+        }
+      }
+
+      if (!consumeRateLimit(req, res, 'read', state.config.readRatePerMinute, corsHeaders)) return;
+      districtJsonResponse(res, 404, { error: 'Unknown district server endpoint.', code: 'not-found' }, corsHeaders);
+    } catch (error) {
+      const status = Number.isInteger(error && error.statusCode) ? error.statusCode : 500;
+      const code = (error && typeof error.code === 'string') ? error.code : (status >= 500 ? 'internal-error' : 'bad-request');
+      const message = status >= 500
+        ? 'Internal district server error.'
+        : String((error && error.message) || 'Invalid request.');
+      districtJsonResponse(res, status, { error: message, code }, corsHeaders);
+    }
+  });
+
+  server.maxConnections = 768;
+  server.requestTimeout = 30000;
+  server.headersTimeout = 15000;
+  server.keepAliveTimeout = 5000;
+  server.maxRequestsPerSocket = 1000;
+  attachHttpServerHardening(server, { jsonUpgrade: true });
+
+  async function listen() {
+    if (state.closed) throw districtHttpError(409, 'server-closed', 'This District Server instance has already been closed.');
+    if (server.listening) return getStatus({ redactSecrets: false });
+    await new Promise((resolve, reject) => {
+      const onError = (error) => {
+        server.off('listening', onListening);
+        state.lastError = error.message;
+        reject(error);
+      };
+      const onListening = () => {
+        server.off('error', onError);
+        resolve();
+      };
+      server.once('error', onError);
+      server.once('listening', onListening);
+      server.listen(state.config.port, state.config.bindHost);
+    });
+    const addr = server.address();
+    state.listeningHost = state.config.bindHost;
+    state.listeningPort = typeof addr === 'object' && addr ? addr.port : state.config.port;
+    state.startedAt = new Date().toISOString();
+    state.stoppedAt = null;
+    state.lastError = null;
+    state.reaperTimer = setInterval(compactDistrictState, state.config.reaperIntervalMs);
+    if (typeof state.reaperTimer.unref === 'function') state.reaperTimer.unref();
+    server.on('error', (error) => {
+      state.lastError = error.message;
+    });
+    return getStatus({ redactSecrets: false });
+  }
+
+  async function close() {
+    if (state.closed) return getStatus({ redactSecrets: true });
+    state.closed = true;
+    if (state.reaperTimer) {
+      clearInterval(state.reaperTimer);
+      state.reaperTimer = null;
+    }
+    for (const code of [...state.rooms.keys()]) {
+      closeRoomInternal(code, 'server-stopping');
+    }
+    for (const [code, subs] of [...state.subscribers.entries()]) {
+      for (const sub of [...subs]) {
+        removeSubscriber(code, sub);
+        try { if (sub.res && !sub.res.writableEnded) sub.res.end(); } catch (_) {}
+      }
+    }
+    state.rooms.clear();
+    state.subscribers.clear();
+    state.rateLimits.clear();
+    state.pinFailures.clear();
+    state.tokenHmacKey = null;
+    state.hostProvisioningToken = '';
+    state.hostProvisioningDigest = null;
+    if (server.listening) {
+      const closePromise = new Promise((resolve) => server.close(resolve));
+      if (typeof server.closeIdleConnections === 'function') {
+        try { server.closeIdleConnections(); } catch (_) {}
+      }
+      if (typeof server.closeAllConnections === 'function') {
+        try { server.closeAllConnections(); } catch (_) {}
+      }
+      await closePromise;
+    }
+    state.listeningHost = null;
+    state.listeningPort = null;
+    state.stoppedAt = new Date().toISOString();
+    return getStatus({ redactSecrets: true });
+  }
+
+  return {
+    server,
+    listen,
+    close,
+    getStatus,
+    compact: compactDistrictState,
+  };
+}
+
+function getDistrictServerStatus(config = readConfig(), options = {}) {
+  const redactSecrets = options.redactSecrets !== false;
+  const publicLan = Boolean(options.publicLan);
+  if (managedDistrictServer.instance) {
+    return managedDistrictServer.instance.getStatus({ redactSecrets, publicLan });
+  }
+  const live = getLiveSessionConfig(config);
+  const cfgDistrict = live.district || {};
+  const allowLanBind = Boolean(cfgDistrict.allowLanBind);
+  let bindHost = DISTRICT_SERVER_DEFAULTS.bindHost;
+  let scope = 'loopback';
+  let lanReachable = false;
+  try {
+    const validated = validateDistrictBindHost(cfgDistrict.bindHost || DISTRICT_SERVER_DEFAULTS.bindHost, allowLanBind);
+    bindHost = validated.host;
+    scope = validated.scope;
+    lanReachable = validated.lanReachable;
+  } catch (_) {
+    bindHost = DISTRICT_SERVER_DEFAULTS.bindHost;
+    scope = 'loopback';
+    lanReachable = false;
+  }
+  const rawPort = Number(cfgDistrict.port);
+  const port = Number.isInteger(rawPort) && (rawPort === 0 || (rawPort >= 1024 && rawPort <= 65535))
+    ? rawPort
+    : DISTRICT_SERVER_DEFAULTS.port;
+  const displayHost = bindHost === '0.0.0.0' ? '127.0.0.1' : (bindHost === '::' ? '[::1]' : (bindHost.includes(':') ? `[${bindHost}]` : bindHost));
+  const localUrl = `http://${displayHost}:${port}`;
+  return {
+    active: false,
+    mode: 'district-server',
+    storage: 'memory-only',
+    externalEgress: false,
+    cloudSessionAllowed: false,
+    firestoreAllowed: false,
+    bindHost: publicLan ? undefined : bindHost,
+    scope,
+    lanReachable,
+    port,
+    primaryUrl: publicLan ? '' : localUrl,
+    localUrl: publicLan ? undefined : localUrl,
+    urls: [],
+    activeRooms: 0,
+    activeParticipants: 0,
+    activeSubscribers: 0,
+    limits: {
+      maxRooms: Number.isInteger(Number(cfgDistrict.maxRooms)) ? Number(cfgDistrict.maxRooms) : DISTRICT_SERVER_DEFAULTS.maxRooms,
+      maxParticipantsPerRoom: Number.isInteger(Number(cfgDistrict.maxParticipantsPerRoom)) ? Number(cfgDistrict.maxParticipantsPerRoom) : DISTRICT_SERVER_DEFAULTS.maxParticipantsPerRoom,
+      maxPayloadBytes: Number.isInteger(Number(cfgDistrict.maxPayloadBytes)) ? Number(cfgDistrict.maxPayloadBytes) : DISTRICT_SERVER_DEFAULTS.maxPayloadBytes,
+      ttlMinutes: Number.isInteger(Number(cfgDistrict.ttlMinutes)) ? Number(cfgDistrict.ttlMinutes) : DISTRICT_SERVER_DEFAULTS.ttlMinutes,
+    },
+    allowedOriginsCount: Array.isArray(cfgDistrict.allowedOrigins) ? cfgDistrict.allowedOrigins.length : 0,
+    allowPrivateNetworkOrigins: cfgDistrict.allowPrivateNetworkOrigins !== false,
+    requirePrivateClientIp: cfgDistrict.requirePrivateClientIp !== false,
+    requireJoinPin: Boolean(cfgDistrict.requireJoinPin),
+    hostKeyConfigured: false,
+    startedAt: managedDistrictServer.startedAt,
+    stoppedAt: managedDistrictServer.stoppedAt,
+    lastError: managedDistrictServer.lastError,
+  };
+}
+
+function getDistrictServerDiagnostics(config = readConfig()) {
+  const status = getDistrictServerStatus(config, { redactSecrets: true });
+  const addresses = getLanIpAddresses();
+  const warnings = [];
+  const notes = [];
+  if (status.active && !status.lanReachable) {
+    notes.push('Local District Server is bound to loopback (127.0.0.1) only. Enable allowLanBind and choose an RFC1918 or LAN interface before student devices on other computers join.');
+  }
+  if (status.lanReachable && !addresses.length) {
+    warnings.push('No non-internal IPv4 LAN interface was detected on this host. Connect to the school network before hosting LAN rooms.');
+  }
+  if (status.active && status.lanReachable) {
+    notes.push('Local District Server is accepting private-network connections only (loopback/RFC1918/ULA) with zero cloud egress and volatile RAM-only rooms.');
+    notes.push('If student devices cannot reach the host, check Windows/OS Firewall rules and ask school IT whether Wi-Fi client isolation (AP isolation) or VLAN segmentation blocks device-to-device traffic.');
+  }
+  if (!status.active) {
+    notes.push('Local District Server is stopped. No rooms or student data are retained across restarts.');
+  }
+  return {
+    addresses,
+    districtServer: status,
+    warnings,
+    notes,
+  };
+}
+
+async function startDistrictServer(config = readConfig(), overrides = {}) {
+  const resolved = resolveDistrictServerOptions(config, overrides);
+  if (!resolved.enabled) {
+    throw districtHttpError(
+      403,
+      'district-server-disabled',
+      'Local District Server hosting requires explicit opt-in (enable liveSession.district.enabled or select district-server mode).'
+    );
+  }
+  if (managedDistrictServer.instance) {
+    return managedDistrictServer.instance.getStatus({ redactSecrets: false });
+  }
+  if (managedDistrictServer.startPromise) {
+    return managedDistrictServer.startPromise;
+  }
+  managedDistrictServer.startPromise = (async () => {
+    const instance = createDistrictServer({ ...resolved, config, enabled: true });
+    try {
+      const status = await instance.listen();
+      managedDistrictServer.instance = instance;
+      managedDistrictServer.startedAt = status.startedAt;
+      managedDistrictServer.stoppedAt = null;
+      managedDistrictServer.lastError = null;
+      appendSchoolBoxLog(`Local District Server started on ${status.bindHost}:${status.port} (${status.scope}, memory-only, zero cloud egress).`);
+      return status;
+    } catch (error) {
+      managedDistrictServer.lastError = error.message;
+      await instance.close().catch(() => {});
+      throw error;
+    }
+  })();
+  try {
+    return await managedDistrictServer.startPromise;
+  } finally {
+    managedDistrictServer.startPromise = null;
+  }
+}
+
+async function stopDistrictServer(config = readConfig()) {
+  if (managedDistrictServer.startPromise) {
+    try { await managedDistrictServer.startPromise; } catch (_) {}
+  }
+  const instance = managedDistrictServer.instance;
+  managedDistrictServer.instance = null;
+  if (instance) {
+    await instance.close();
+    managedDistrictServer.stoppedAt = new Date().toISOString();
+    appendSchoolBoxLog('Local District Server stopped and cleared in-memory rooms.');
+  }
+  return getDistrictServerStatus(config, { redactSecrets: true });
+}
+
 async function getLiveSessionStatus(config = readConfig(), origin = getDefaultRuntimeOrigin(), options = {}) {
   const isPublicLan = Boolean(options && options.publicLan);
   const live = getLiveSessionConfig(config);
@@ -3159,8 +5217,17 @@ async function getLiveSessionStatus(config = readConfig(), origin = getDefaultRu
       nextActions.push('Use a school or district-owned Firebase project and retention rules before real classroom use.');
     }
   } else if (live.mode === 'district-server') {
-    warnings.push('District Server mode is planned but not connected yet.');
-    nextActions.push('Use Desktop LAN / Local Network until a district server URL is configured.');
+    const districtStatus = getDistrictServerStatus(config, { redactSecrets: true, publicLan: isPublicLan });
+    if (districtStatus.active) {
+      if (districtStatus.lanReachable) {
+        nextActions.push('Local District Server is active for classrooms on this private school network (memory-only, zero cloud egress).');
+      } else {
+        warnings.push('Local District Server is running on loopback (127.0.0.1) only; other devices cannot connect until allowLanBind is opted in.');
+        nextActions.push('Enable allowLanBind with a private RFC1918/LAN bind interface if student devices on other computers should join.');
+      }
+    } else {
+      nextActions.push('Start Local District Server hosting to open ephemeral in-memory classroom rooms on your local network.');
+    }
   } else if (live.mode === 'schoolbox-lan') {
     if (lanBridge.enabled) {
       nextActions.push('Class sessions will use the Desktop local session bridge instead of Firestore.');
@@ -3195,6 +5262,7 @@ async function getLiveSessionStatus(config = readConfig(), origin = getDefaultRu
       url: schoolBoxStatus.url,
     },
     lanBridge,
+    districtServer: getDistrictServerStatus(config, { redactSecrets: true, publicLan: isPublicLan }),
     warnings,
     nextActions,
   };
@@ -3743,6 +5811,7 @@ async function getSchoolBoxStatus(config = readConfig()) {
   const envInfo = getSchoolBoxEnvInfo(config);
   const staticApp = getSchoolBoxStaticAppStatus(envInfo.paths);
   const isDistrictMode = box.mode === 'district-server';
+  const districtServer = getDistrictServerStatus(config, { redactSecrets: true });
   const docker = isDistrictMode
     ? {
         available: false,
@@ -3750,11 +5819,21 @@ async function getSchoolBoxStatus(config = readConfig()) {
         composeAvailable: false,
         dockerVersion: null,
         composeVersion: null,
-        error: 'District Server mode does not start local Docker services yet.',
+        error: 'Local District Server hosting runs natively in the Desktop runtime and does not require Docker.',
       }
     : await getDockerStatus();
   const services = isDistrictMode
-    ? []
+    ? [
+        {
+          id: 'district-server',
+          label: 'Local District Server',
+          port: districtServer.port,
+          url: districtServer.primaryUrl,
+          status: districtServer.active ? 'running' : 'offline',
+          reachable: districtServer.active,
+          error: districtServer.lastError || null,
+        },
+      ]
     : await Promise.all(SCHOOLBOX_SERVICE_DEFS.map((service) => (
         probeSchoolBoxService(service, box.host, envInfo.ports)
       )));
@@ -3765,7 +5844,7 @@ async function getSchoolBoxStatus(config = readConfig()) {
   if (box.mode === 'disabled') {
     status = 'disabled';
   } else if (isDistrictMode) {
-    status = 'district-planned';
+    status = districtServer.active ? 'running' : 'ready';
   } else if (!envInfo.paths.stackAvailable) {
     status = 'missing-stack';
   } else if (!staticApp.available) {
@@ -3784,7 +5863,8 @@ async function getSchoolBoxStatus(config = readConfig()) {
     schoolBox: box,
     status,
     implemented: true,
-    url: `http://${box.host}:${envInfo.ports.WEB_PORT}`,
+    url: isDistrictMode ? districtServer.primaryUrl : `http://${box.host}:${envInfo.ports.WEB_PORT}`,
+    districtServer,
     stack: {
       cwd: envInfo.paths.cwd,
       composeFile: envInfo.paths.composeFile,
@@ -3803,6 +5883,8 @@ async function getSchoolBoxStatus(config = readConfig()) {
       envInfo,
       staticApp,
       services,
+      isDistrictMode,
+      districtServer,
     }),
     lastCommand: managedSchoolBox.lastCommand,
     lastExit: managedSchoolBox.lastExit,
@@ -3814,14 +5896,27 @@ function getSchoolBoxNextActions(status, context = {}) {
   const docker = context.docker || {};
   const envInfo = context.envInfo || {};
   const staticApp = context.staticApp || {};
+  const isDistrictMode = Boolean(context.isDistrictMode);
+  const districtServer = context.districtServer || {};
 
   if (status === 'disabled') {
     return ['Optional School Box server hosting is disabled. Desktop LAN classrooms still work without Docker.'];
   }
-  if (status === 'district-planned') {
+  if (isDistrictMode) {
+    if (status === 'running') {
+      return districtServer.lanReachable
+        ? [
+            'Local District Server is running on the private school network (memory-only rooms, zero cloud egress).',
+            'If student devices cannot reach this host, confirm firewall rules and check with IT for Wi-Fi client isolation.',
+          ]
+        : [
+            'Local District Server is running on loopback (127.0.0.1) only with memory-only rooms and zero cloud egress.',
+            'Opt into allowLanBind with a private RFC1918/LAN interface when hosting across classroom devices.',
+          ];
+    }
     return [
-      'District Server mode is reserved for the future shared/server command center.',
-      'Use Desktop LAN for today, or choose Docker Server Host only when testing the optional Docker server stack.',
+      'Local District Server hosting is ready and does not require Docker.',
+      'Press Start Server to open ephemeral memory-only classroom rooms (loopback by default until LAN binding is opted in).',
     ];
   }
   if (status === 'missing-stack') {
@@ -5929,24 +8024,30 @@ async function buildReadinessReport(config = readConfig(), origin = getDefaultRu
     arch: asr.arch,
   }));
 
+  const districtActive = liveSession.mode === 'district-server' && Boolean(liveSession.districtServer?.active);
   const liveState = liveSession.firestoreAllowed
     ? 'warn'
-    : (liveSession.lanBridge?.share?.active ? 'ok' : 'warn');
+    : ((liveSession.lanBridge?.share?.active || districtActive) ? 'ok' : 'warn');
   sections.push(readinessItem(
     'live-session',
     'Classroom live sessions',
     liveState,
     liveSession.firestoreAllowed
       ? 'This mode allows cloud classroom session docs.'
-      : (liveSession.lanBridge?.share?.active ? 'LAN sharing is active.' : 'Cloud session docs are blocked; LAN sharing is not active.'),
-    liveSession.lanBridge?.share?.active
+      : (districtActive
+        ? 'Local District Server is active (memory-only, zero cloud egress).'
+        : (liveSession.lanBridge?.share?.active ? 'LAN sharing is active.' : 'Cloud session docs are blocked; LAN sharing is not active.')),
+    (liveSession.lanBridge?.share?.active || districtActive)
       ? ''
-      : (liveSession.mode === 'schoolbox-lan' ? 'Start LAN Share before students join from other devices.' : 'Use Desktop LAN / Local Network for local classroom sessions.'),
+      : (liveSession.mode === 'district-server'
+        ? 'Start Local District Server hosting before teachers and students open rooms.'
+        : (liveSession.mode === 'schoolbox-lan' ? 'Start LAN Share before students join from other devices.' : 'Use Desktop LAN / Local Network for local classroom sessions.')),
     {
       mode: liveSession.mode,
       dataLocation: liveSession.dataLocation,
       firestoreAllowed: liveSession.firestoreAllowed,
       lanBridge: liveSession.lanBridge,
+      districtServer: liveSession.districtServer,
       warnings: liveSession.warnings,
     }
   ));
@@ -6113,6 +8214,12 @@ function sendFile(req, res, filePath, options = {}, knownStat = null) {
 }
 
 function serveFromDir(req, res, rootDir, pathname, options = {}) {
+  const method = String((req && req.method) || 'GET').toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD') {
+    res.setHeader('Allow', 'GET, HEAD');
+    textResponse(res, 405, 'Method not allowed');
+    return;
+  }
   const routePrefix = options.routePrefix || '/';
   const fallbackToIndex = Boolean(options.fallbackToIndex);
 
@@ -6134,13 +8241,23 @@ function serveFromDir(req, res, rootDir, pathname, options = {}) {
     textResponse(res, 400, 'Bad request');
     return;
   }
-  if (decodedPath.includes('\0')) {
+  if (/[\x00-\x1f\x7f]/.test(decodedPath)) {
     textResponse(res, 400, 'Bad request');
     return;
   }
+  if (decodedPath.includes('\\') || decodedPath.includes(':')) {
+    textResponse(res, 403, 'Forbidden');
+    return;
+  }
   relativePath = relativePath === '/' || relativePath === '' ? 'index.html' : decodedPath.replace(/^\/+/, '');
-  const pathSegments = relativePath.split(/[\\/]+/);
-  if (pathSegments.some((segment) => segment.startsWith('.') && segment !== '.')) {
+  const pathSegments = relativePath.split(/[\\/]+/).filter(Boolean);
+  if (pathSegments.some((segment) => (
+    segment === '.'
+    || segment === '..'
+    || segment.startsWith('.')
+    || segment.endsWith('.')
+    || segment.endsWith(' ')
+  ))) {
     textResponse(res, 403, 'Forbidden');
     return;
   }
@@ -6162,7 +8279,8 @@ function serveFromDir(req, res, rootDir, pathname, options = {}) {
   const serveVerifiedPath = (candidatePath, knownStat) => {
     try {
       const realTarget = fs.realpathSync(candidatePath);
-      if (realTarget !== realRoot && !realTarget.startsWith(realRoot + path.sep)) {
+      const realRelative = path.relative(realRoot, realTarget);
+      if (realRelative.startsWith('..') || path.isAbsolute(realRelative)) {
         textResponse(res, 403, 'Forbidden');
         return;
       }
@@ -6861,6 +8979,39 @@ async function handleApi(req, res, url) {
     return;
   }
 
+  if (req.method === 'GET' && url.pathname === '/api/district-server/status') {
+    jsonResponse(res, 200, getDistrictServerStatus(config, { redactSecrets: false }));
+    return;
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/district-server/diagnostics') {
+    jsonResponse(res, 200, getDistrictServerDiagnostics(config));
+    return;
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/district-server/start') {
+    try {
+      const body = await readRequestJson(req, 16384, { rejectProtoKeys: true });
+      const districtServer = await startDistrictServer(config, body);
+      jsonResponse(res, 200, { started: true, districtServer });
+    } catch (error) {
+      const status = Number.isInteger(error && error.statusCode) ? error.statusCode : 400;
+      managedDistrictServer.lastError = error.message;
+      jsonResponse(res, status, {
+        error: error.message,
+        code: (error && error.code) || 'district-start-failed',
+        districtServer: getDistrictServerStatus(config, { redactSecrets: true }),
+      });
+    }
+    return;
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/district-server/stop') {
+    const districtServer = await stopDistrictServer(config);
+    jsonResponse(res, 200, { stopped: true, districtServer });
+    return;
+  }
+
   if (req.method === 'GET' && url.pathname === '/api/lan-session/status') {
     jsonResponse(res, 200, getLanBridgeStatus(config, origin));
     return;
@@ -6953,7 +9104,27 @@ async function handleApi(req, res, url) {
   if (req.method === 'POST' && url.pathname === '/api/schoolbox/setup') {
     const box = getSchoolBoxConfig(config);
     if (box.mode === 'district-server') {
-      jsonResponse(res, 409, { error: 'District Server mode is a future command-center target. Choose Docker Server Host to prepare the optional local School Box server.' });
+      try {
+        const body = await readRequestJson(req, 16384, { rejectProtoKeys: true });
+        const validated = resolveDistrictServerOptions(config, { ...body, enabled: true });
+        appendSchoolBoxLog(`Validated Local District Server hosting config (${validated.scope}, memory-only, zero cloud egress).`);
+        jsonResponse(res, 200, {
+          prepared: {
+            mode: 'district-server',
+            inMemoryOnly: true,
+            externalEgress: false,
+            bindHost: validated.bindHost,
+            scope: validated.scope,
+            lanReachable: validated.lanReachable,
+            port: validated.port,
+          },
+          districtServer: getDistrictServerStatus(config, { redactSecrets: true }),
+          status: await getSchoolBoxStatus(config),
+        });
+      } catch (error) {
+        const status = Number.isInteger(error && error.statusCode) ? error.statusCode : 400;
+        jsonResponse(res, status, { error: error.message, code: (error && error.code) || 'district-setup-failed' });
+      }
       return;
     }
     const prepared = prepareSchoolBoxEnv(config);
@@ -6967,11 +9138,27 @@ async function handleApi(req, res, url) {
   if (req.method === 'POST' && url.pathname === '/api/schoolbox/start') {
     const box = getSchoolBoxConfig(config);
     if (box.mode === 'disabled') {
-      jsonResponse(res, 409, { error: 'School Box server hosting is disabled. Choose Docker Server Host, then start again.' });
+      jsonResponse(res, 409, { error: 'School Box server hosting is disabled. Choose Docker Server Host or District Server, then start again.' });
       return;
     }
     if (box.mode === 'district-server') {
-      jsonResponse(res, 409, { error: 'District Server mode is a future command-center target. Choose Docker Server Host to start the optional local School Box server stack.' });
+      try {
+        const body = await readRequestJson(req, 16384, { rejectProtoKeys: true });
+        const districtServer = await startDistrictServer(config, { ...body, enabled: true });
+        jsonResponse(res, 200, {
+          started: true,
+          districtServer,
+          status: await getSchoolBoxStatus(config),
+        });
+      } catch (error) {
+        const status = Number.isInteger(error && error.statusCode) ? error.statusCode : 400;
+        managedDistrictServer.lastError = error.message;
+        jsonResponse(res, status, {
+          error: error.message,
+          code: (error && error.code) || 'district-start-failed',
+          status: await getSchoolBoxStatus(config),
+        });
+      }
       return;
     }
     const prepared = box.autoPrepare ? prepareSchoolBoxEnv(config) : null;
@@ -6987,6 +9174,16 @@ async function handleApi(req, res, url) {
   }
 
   if (req.method === 'POST' && url.pathname === '/api/schoolbox/stop') {
+    const box = getSchoolBoxConfig(config);
+    if (box.mode === 'district-server') {
+      const districtServer = await stopDistrictServer(config);
+      jsonResponse(res, 200, {
+        stopped: true,
+        districtServer,
+        status: await getSchoolBoxStatus(config),
+      });
+      return;
+    }
     const command = await runSchoolBoxCompose('stop', config);
     const statusCode = command.exitCode === 0 ? 200 : 500;
     jsonResponse(res, statusCode, {
@@ -7162,6 +9359,19 @@ async function handlePublicLanApi(req, res, url) {
   jsonResponse(res, 404, { error: 'Unknown LAN share endpoint.' });
 }
 
+function rawRequestPathRejection(rawUrl) {
+  const text = String(rawUrl || '/');
+  const q = text.indexOf('?');
+  const rawPath = q >= 0 ? text.slice(0, q) : text;
+  if (/[\x00-\x1f\x7f]|%00/i.test(rawPath)) {
+    return { status: 400, message: 'Bad request' };
+  }
+  if (/(?:^|\/|\\|%2f|%5c)(?:\.\.|%2e%2e|%2e\.|\.%2e)(?:\/|\\|%2f|%5c|$)/i.test(rawPath)) {
+    return { status: 403, message: 'Forbidden' };
+  }
+  return null;
+}
+
 function createServer() {
   const server = http.createServer(async (req, res) => {
     try {
@@ -7178,6 +9388,11 @@ function createServer() {
       if (req.headers && req.headers['sec-fetch-site'] === 'cross-site'
         && !(req.headers.origin && isSamePrivateOrigin(req, req.headers.origin))) {
         jsonResponse(res, 403, { error: 'Cross-origin request rejected.' });
+        return;
+      }
+      const pathReject = rawRequestPathRejection(req.url);
+      if (pathReject) {
+        textResponse(res, pathReject.status, pathReject.message);
         return;
       }
       const url = new URL(req.url || '/', getRequestOrigin(req));
@@ -7219,6 +9434,7 @@ function createServer() {
   server.keepAliveTimeout = 5000;
   server.requestTimeout = 120000;
   server.maxConnections = 512;
+  attachHttpServerHardening(server, { jsonUpgrade: true });
   return server;
 }
 
@@ -7227,6 +9443,11 @@ function createLanShareServer() {
     try {
       if (req.headers.host && !isValidHostHeader(req.headers.host)) {
         jsonResponse(res, 400, { error: 'Invalid Host header.' });
+        return;
+      }
+      const pathReject = rawRequestPathRejection(req.url);
+      if (pathReject) {
+        textResponse(res, pathReject.status, pathReject.message);
         return;
       }
       const url = new URL(req.url || '/', getRequestOrigin(req));
@@ -7263,6 +9484,7 @@ function createLanShareServer() {
   server.headersTimeout = 15000;
   server.keepAliveTimeout = 5000;
   server.maxRequestsPerSocket = 1000;
+  attachHttpServerHardening(server, { jsonUpgrade: true });
   return server;
 }
 
@@ -7605,7 +9827,7 @@ async function main() {
   // before-quit teardown.
   ['SIGINT', 'SIGTERM'].forEach((signal) => {
     process.on(signal, () => {
-      Promise.allSettled([stopLocalEngine(), stopLocalAsr(), stopAlloSheetEngine()]).finally(() => process.exit(0));
+      Promise.allSettled([stopLocalEngine(), stopLocalAsr(), stopAlloSheetEngine(), stopDistrictServer(), stopLanShare()]).finally(() => process.exit(0));
     });
   });
 }
@@ -7634,6 +9856,8 @@ module.exports = {
   resolvePacketsVocabBankScriptPath,
   resolveWordSoundsSymbolsDir,
   DEFAULT_CONFIG,
+  DISTRICT_SERVER_DEFAULTS,
+  createDistrictServer,
   createLanShareServer,
   createServer,
   configurePrivateApiToken,
@@ -7652,6 +9876,8 @@ module.exports = {
   getConfigPath,
   getDataDir,
   getAppUrl,
+  getDistrictServerDiagnostics,
+  getDistrictServerStatus,
   getLanShareStatus,
   buildDiagnostics,
   configureSecretStorage,
@@ -7664,6 +9890,11 @@ module.exports = {
   buildReadinessReport,
   runLocalEngineProbe,
   hasStaticAppBuild,
+  isAllowedDistrictOrigin,
+  isDistrictLoopbackIp,
+  isDistrictPrivateLanIp,
+  isDistrictPrivateOrLoopbackIp,
+  normalizeIpForDistrict,
   parseArgs,
   prepareSchoolBoxEnv,
   getSchoolBoxStackPaths,
@@ -7674,10 +9905,13 @@ module.exports = {
   runSchoolBoxCompose,
   runCheck,
   runSmoke,
+  startDistrictServer,
   startLanShare,
   startManagedApp,
+  stopDistrictServer,
   stopLanShare,
   stopManagedApp,
+  validateDistrictBindHost,
   writeConfig,
 };
 

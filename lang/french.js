@@ -9056,7 +9056,8 @@
     "student_step_reading_tools": "Ouvrez le bouton **Outils de lecture** pour accéder à la Règle de lecture, au Focus de ligne, au Mode concentration sans distraction, au Minuteur d'étude et à la Dictée.",
     "student_step_save_work": "Enregistrez votre fichier de travail lorsque vous avez terminé afin de pouvoir le rouvrir plus tard ou le remettre à votre enseignant.",
     "student_step_study_helper": "Demandez des indices et des questions d'accompagnement sans dévoiler la réponse dès que vous êtes bloqué.",
-    "view_in_guided_tour": "Voir dans la visite guidée"
+    "view_in_guided_tour": "Voir dans la visite guidée",
+    "load_error": "L'aide n'a pas pu se charger. Veuillez réessayer."
   },
   "launch_pad": {
     "subtitle": "Choisissez votre parcours d'apprentissage",
@@ -9791,7 +9792,7 @@
         "output_3": "Une réflexion privée facultative pour améliorer le prochain parcours guidé"
       },
       "adventure": {
-        "example": "{\n  text: \"Vous êtes la Dre Mira Solano, botaniste réduite à la taille d'un grain de pollen pour découvrir pourquoi les érables de la serre ont cessé de pousser. Vous atterrissez sur une large feuille verte où la lumière du soleil tombe en rayons dorés et où la surface brille d'un éclat émeraude là où la chlorophylle remplit les cellules sous vos pieds.\n\n  Un léger sifflement attire votre regard vers une paire de cellules de garde qui s'ouvrent et se ferment telles de minuscules bouches — les stomates — laissant entrer le dioxyde de carbone. Bien plus bas, vous sentez le courant frais de l'eau qui monte depuis les racines. L'usine fonctionne... mais une zone de la feuille est devenue pâle et immobile, sa chlorophylle ternie, et aucune bulle d'oxygène ne s'en échappe.\n\n  Votre scanner de poignet clignote : PRODUCTION DE GLUCOSE EN BAISSE. Par où commencez-vous ?\",\n\n  options: [\n    \"Grimper vers un chloroplaste lumineux pour observer la chlorophylle capter la lumière du soleil\",\n    \"Vous glisser par un stomate ouvert pour suivre le dioxyde de carbone entrant\",\n    \"Suivre une nervure vers les racines pour vérifier l'apport en eau\",\n    \"Examiner la zone pâle d'où aucune bulle d'oxygène ne s'élève\"\n  ],\n  inventoryUpdate: { add: { name: \"Scanner de poignet de botaniste\", type: \"permanent\" } },\n  voices: { \"Dre Mira Solano\": \"Leda\", \"Cellule de garde\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Scène d'ouverture\". Un appel séparé à Imagen génère l'illustration ; les trois paragraphes sont découpés en phrases cliquables à écouter à voix haute. Le premier choix renvoie un objet de tour, par ex. { evaluation: \"Bien joué : la chlorophylle est exactement l'endroit où l'énergie lumineuse est captée.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
+        "example": "{\n  text: \"Vous êtes la Dre Mira Solano, botaniste réduite à la taille d'un grain de pollen pour découvrir pourquoi les érables de la serre ont cessé de pousser. Vous atterrissez sur une large feuille verte où la lumière du soleil tombe en rayons dorés et où la surface brille d'un éclat émeraude là où la chlorophylle remplit les cellules sous vos pieds.\n\n  Un léger sifflement attire votre regard vers une paire de cellules de garde qui s'ouvrent et se ferment telles de minuscules bouches — les stomates — laissant entrer le dioxyde de carbone. Bien plus bas, vous sentez le courant frais de l'eau qui monte depuis les racines. L'usine fonctionne... mais une zone de la feuille est devenue pâle et immobile, sa chlorophylle ternie, et aucune bulle d'oxygène ne s'en échappe.\n\n  Votre scanner de poignet clignote : PRODUCTION DE GLUCOSE EN BAISSE. Par où commencez-vous ?\",\n\n  options: [\n    \"Grimper vers un chloroplaste lumineux pour observer la chlorophylle capter la lumière du soleil\",\n    \"Vous glisser par un stomate ouvert pour suivre le dioxyde de carbone entrant\",\n    \"Suivre une nervure vers les racines pour vérifier l'apport en eau\",\n    \"Examiner la zone pâle d'où aucune bulle d'oxygène ne s'élève\"\n  ],\n  inventoryUpdate: { add: { name: \"Botanist's Wrist-Scanner\", type: \"permanent\" } },\n  voices: { \"Dr. Mira Solano\": \"Leda\", \"Guard Cell\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Scène d'ouverture\". Un appel séparé à Imagen génère l'illustration ; les trois paragraphes sont découpés en phrases cliquables à écouter à voix haute. Le premier choix renvoie un objet de tour, par ex. { evaluation: \"Bien joué : la chlorophylle est exactement l'endroit où l'énergie lumineuse est captée.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
         "headline": "Transformez la leçon en histoire dont vous êtes le héros",
         "how": "Une invite de « maître du jeu » intègre la leçon avec le niveau scolaire, le ton et les centres d'intérêt, et renvoie une scène d'ouverture : texte descriptif, exactement 4 choix, une table des voix et des paramètres sonores. Ensuite, chaque choix cliqué rappelle Gemini pour obtenir un objet de tour qui met à jour les XP, l'énergie et la scène suivante.",
         "input_1": "Texte source (3000 premiers caractères de textToProcess)",
@@ -9800,7 +9801,7 @@
         "input_4": "Ton narratif ou standard (isAdventureStoryMode)",
         "input_5": "studentInterests + contexte personnalisé / ADN de la leçon",
         "output_1": "Un objet JSON de scène d'ouverture",
-        "output_2": "{ text (scène), options (exactement 4 chaînes) }",
+        "output_2": "Objet de scène (scène et exactement 4 chaînes) : { text (scene), options (exactly 4 strings) }",
         "output_3": "inventoryUpdate, table voices, soundParams { atmosphere, element }",
         "output_4": "Les champs par tour (XP, énergie, or, scène suivante) arrivent aux tours suivants"
       },
@@ -9825,7 +9826,7 @@
         "input_2": "Option Vérifier l'exactitude avec Google Search (checkAccuracyWithSearch, activée par défaut)",
         "input_3": "Langue de l'interface (currentUiLanguage) — ajoute translatedText hors anglais",
         "input_4": "Contexte de différenciation/standards (differentiationContext)",
-        "output_1": "readingLevel { range (tranche de niveau), explanation }",
+        "output_1": "Niveau de lecture (tranche de niveau et explication) : readingLevel { range (grade band), explanation }",
         "output_2": "concepts : string[] de puces de concepts clés",
         "output_3": "exactitude : accuracy { rating, reason, verifiedFacts[], discrepancies[], citations }",
         "output_4": "grammar : string[] de problèmes (ou « Aucune erreur détectée »)",
@@ -9859,7 +9860,7 @@
         "output_4": "Ajouté à la demande : idea.worksheet (fiche élève) + idea.coverImage"
       },
       "concept_sort": {
-        "example": "{\n  categories:\n    c1 — Intrants (Matières premières et énergie absorbées)   [bg-indigo-500]\n    c2 — Produits (Fabriqués ou libérés)                      [bg-emerald-500]\n    c3 — Structures (Où cela se passe)                        [bg-pink-500]\n\n  items:\n    i1 — \"Énergie solaire captée par la feuille\"              → c1  [icône : soleil]\n    i2 — \"Dioxyde de carbone puisé dans l'air\"                → c1  [icône : molécule de CO₂]\n    i3 — \"Eau absorbée dans le sol par les racines\"           → c1  [icône : goutte d'eau + racines]\n    i4 — \"Glucose, un sucre qui stocke l'énergie\"             → c2  [icône : sucre/énergie]\n    i5 — \"Oxygène libéré dans l'air\"                          → c2  [icône : bulles d'O₂]\n    i6 — \"Chlorophylle, le pigment vert de la feuille\"        → c3  [icône : pigment vert]\n    i7 — \"Stomates, les minuscules pores de la feuille\"       → c3  [icône : pore foliaire]\n    i8 — \"Racines qui puisent l'eau du sol\"                   → c3  [icône : racines]\n}\n\nComme le nombre d'éléments était vide, la règle automatique a produit 8 cartes courtes ; chaque carte comptant ≤ 6 mots, chacune a aussi reçu une icône vectorielle générée. Le corrigé implicite est : i5 (Oxygène) → c2 (Produits), et ainsi de suite.",
+        "example": "{\n  categories:\n    c1 — Inputs (Raw Materials & Energy Taken In)   [bg-indigo-500]\n    c2 — Outputs (Made or Released)                 [bg-emerald-500]\n    c3 — Structures (Where It Happens)              [bg-pink-500]\n\n  items:\n    i1 — \"Sunlight energy captured by the leaf\"              → c1  [icon: sun]\n    i2 — \"Carbon dioxide taken in from the air\"             → c1  [icon: CO₂ molecule]\n    i3 — \"Water absorbed from the soil through the roots\"   → c1  [icon: water drop + roots]\n    i4 — \"Glucose, a sugar that stores energy for later\"    → c2  [icon: sugar/energy]\n    i5 — \"Oxygen released back into the air\"                → c2  [icon: O₂ bubbles]\n    i6 — \"Chlorophyll, the green pigment in the leaf\"       → c3  [icon: green pigment]\n    i7 — \"Stomata, the tiny openings on the leaf\"           → c3  [icon: leaf pore]\n    i8 — \"Roots that pull water from the soil\"              → c3  [icon: roots]\n}\n\nComme le nombre d'éléments était vide, la règle automatique a produit 8 cartes courtes ; chaque carte comptant ≤ 6 mots, chacune a aussi reçu une icône vectorielle générée. Le corrigé implicite est : i5 (Oxygène) → c2 (Produits), et ainsi de suite.",
         "headline": "Classer les termes clés dans les bonnes catégories",
         "how": "Le gestionnaire demande à Gemini 2 ou 3 catégories contrastées (ou celles verrouillées par l'enseignant) ainsi qu'un jeu de cartes adapté au niveau, analyse { categories, items } et dessine en option une icône vectorielle par carte courte. Les élèves glissent les cartes dans le jeu de tri et sont évalués selon le categoryId de chaque élément.",
         "input_1": "Texte source (10 000 premiers caractères de textToProcess)",
@@ -9979,7 +9980,7 @@
         "input_4": "Inclure des repères visuels (activé par défaut) et Ajouter des faits insolites issus du Web (désactivé par défaut)",
         "input_5": "Niveau de lecture scolaire et consignes de l'enseignant",
         "output_1": "content { title, instructions, cards[] } avec schemaVersion 2",
-        "output_2": "Chaque carte : { target, essentialFacts[], type, mode, aiExample ou scaffoldSteps ou coachPrompts, mapping, studentPrompt, reasoningPrompt }",
+        "output_2": "Chaque carte : { target, essentialFacts[], type, mode, aiExample or scaffoldSteps or coachPrompts, mapping, studentPrompt, reasoningPrompt }",
         "output_3": "Une image IA par carte exemple et guidée, décrite d'après le dessin pour les lecteurs d'écran",
         "output_4": "Un fait « Le saviez-vous ? » facultatif avec lien par cible, accompagné de sa source",
         "output_5": "Pratique privée de mémorisation par élève, stockée sur l'appareil et jamais exportée"
@@ -9993,7 +9994,7 @@
         "input_3": "Niveau de lecture scolaire (effectiveGrade)",
         "input_4": "Sujet (sourceTopic) utilisé comme titre de secours",
         "output_1": "Un objet de contenu spécifique au templateType",
-        "output_2": "Cornell : { cues[], notes[] (lignes vides), summary, connections }",
+        "output_2": "Méthode Cornell (lignes de notes vides) : { cues[], notes[] (empty rows), summary, connections }",
         "output_3": "Notes guidées / Q/R / double entrée : blanks[], pairs[] ou entries[]",
         "output_4": "Métadonnées lessonRef ; la boucle « Obtenir une rétroaction IA » renvoie une grille distincte → XP"
       },
@@ -10068,7 +10069,7 @@
         "output_4": "Toujours une grille (tableau Markdown, Critères × Niveaux 1–5)"
       },
       "simplified": {
-        "example": "Texte adapté (5e année) — méta : \"5e année - Français\"\n\nComment les plantes fabriquent leur propre nourriture\n\nT'es-tu déjà demandé comment mange une plante ? Les plantes ne mangent pas comme toi. À la place, elles fabriquent leur propre nourriture grâce à la lumière du soleil. Ce processus étonnant s'appelle la photosynthèse, et les plantes, les algues et même certaines minuscules bactéries l'utilisent.\n\nLe travail se déroule dans les feuilles de la plante, remplies d'un pigment vert appelé chlorophylle. La chlorophylle agit comme un minuscule panneau solaire : elle capte l'énergie du soleil et la retient pour que la plante puisse l'utiliser.\n\nPour préparer sa nourriture, une plante a besoin de deux ingrédients principaux. D'abord, elle absorbe dans l'air un gaz appelé dioxyde de carbone par de minuscules ouvertures sur les feuilles nommées stomates. Ensuite, elle puise l'eau du sol grâce à ses racines, un peu comme si elle buvait avec une paille.\n\nPuis la plante assemble le tout. Grâce à l'énergie solaire captée, elle combine le dioxyde de carbone et l'eau pour produire du glucose — une sorte de sucre qui garde l'énergie en réserve, comme un goûter préparé d'avance.\n\nIl y a aussi un sous-produit très utile. En fabriquant du glucose, la plante rejette de l'oxygène dans l'air — exactement le même oxygène que respirent les animaux et les humains !\n\nSans photosynthèse, les plantes ne pourraient pas se nourrir et l'air manquerait d'oxygène. La majeure partie de la vie sur Terre dépend de ce discret travail vert accompli dans les feuilles chaque jour.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Ce qui entre et ce qui sort\", \"data\": [{\"label\": \"Dioxyde de carbone (entrée)\", \"value\": 6}, {\"label\": \"Eau (entrée)\", \"value\": 6}, {\"label\": \"Glucose (sortie)\", \"value\": 1}, {\"label\": \"Oxygène (sortie)\", \"value\": 6}] }]]",
+        "example": "Texte adapté (5e année) — méta : \"5e année - Français\"\n\nComment les plantes fabriquent leur propre nourriture\n\nT'es-tu déjà demandé comment mange une plante ? Les plantes ne mangent pas comme toi. À la place, elles fabriquent leur propre nourriture grâce à la lumière du soleil. Ce processus étonnant s'appelle la photosynthèse, et les plantes, les algues et même certaines minuscules bactéries l'utilisent.\n\nLe travail se déroule dans les feuilles de la plante, remplies d'un pigment vert appelé chlorophylle. La chlorophylle agit comme un minuscule panneau solaire : elle capte l'énergie du soleil et la retient pour que la plante puisse l'utiliser.\n\nPour préparer sa nourriture, une plante a besoin de deux ingrédients principaux. D'abord, elle absorbe dans l'air un gaz appelé dioxyde de carbone par de minuscules ouvertures sur les feuilles nommées stomates. Ensuite, elle puise l'eau du sol grâce à ses racines, un peu comme si elle buvait avec une paille.\n\nPuis la plante assemble le tout. Grâce à l'énergie solaire captée, elle combine le dioxyde de carbone et l'eau pour produire du glucose — une sorte de sucre qui garde l'énergie en réserve, comme un goûter préparé d'avance.\n\nIl y a aussi un sous-produit très utile. En fabriquant du glucose, la plante rejette de l'oxygène dans l'air — exactement le même oxygène que respirent les animaux et les humains !\n\nSans photosynthèse, les plantes ne pourraient pas se nourrir et l'air manquerait d'oxygène. La majeure partie de la vie sur Terre dépend de ce discret travail vert accompli dans les feuilles chaque jour.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Ce qui entre et ce qui sort\", \"data\": [{\"label\": \"Carbon Dioxide (in)\", \"value\": 6}, {\"label\": \"Water (in)\", \"value\": 6}, {\"label\": \"Glucose (out)\", \"value\": 1}, {\"label\": \"Oxygen (out)\", \"value\": 6}] }]]",
         "headline": "Réécrire le passage au niveau de lecture ciblé",
         "how": "Pour chaque bloc d'environ 9 000 caractères, l'outil choisit un guide de complexité adapté à la tranche scolaire et réécrit le texte, puis lance une vérification déterministe du nombre de mots et raccourcit ou développe (en marquant « (Affiné) ») s'il sort de la plage prévue. Le résultat est enregistré comme simple chaîne Markdown, et non comme JSON analysé.",
         "input_1": "Texte source (textToProcess, découpé en blocs d'environ 9 000 caractères)",
@@ -11486,7 +11487,12 @@
     "create_adapted_copy_first": "Créez une copie adaptée pour modifier la formulation d'un texte original.",
     "citation_safe_retained": "L'ajustement a modifié une citation source ; la version originale préservant la citation a donc été conservée.",
     "project_file_too_large_64mb": "Ce fichier projet dépasse la limite de sécurité de 64 Mo.",
-    "original_reading_restored": "Votre texte d’origine est de retour. La version réécrite est désormais un texte séparé."
+    "original_reading_restored": "Votre texte d’origine est de retour. La version réécrite est désormais un texte séparé.",
+    "remediation_copy_unavailable": "Ce résultat n'a pas pu être enregistré dans Travaux récents. Téléchargez un projet avant de fermer l'onglet.",
+    "remediation_recent_cleared": "Résultats récents effacés. Les caches d'audit, la progression des lots et des pages et les fichiers exportés sont séparés.",
+    "remediation_recent_clear_failed": "Certains résultats récents n'ont pas pu être supprimés. Vérifiez l'accès au stockage et réessayez.",
+    "remediation_recent_deleted": "Ce résultat a été retiré de Travaux récents.",
+    "remediation_no_recovery_download": "Le mode « Cet onglet uniquement » est activé. Aucun fichier de récupération n'a été téléchargé. Gardez l'onglet ouvert pour réessayer."
   },
   "word_sounds": {
     "voice_pack_ai_make": "Créer {label} avec une voix IA",
@@ -47600,7 +47606,8 @@
     "replace_starter": "Dans Code.gs, sélectionnez tout le code initial avec Ctrl+A (Cmd+A sur Mac). Collez le script copié et enregistrez-le. Renommez le projet « AlloFlow Class Mailbox ».",
     "admin_from_properties": "Dans Paramètres du projet → Propriétés du script, copiez la valeur de admin dans le champ Jeton d’administrateur ci-dessous. Gardez-la confidentielle. Les requêtes web publiques ne peuvent pas créer de jeton.",
     "admin_autofill": "Jeton d’administrateur (renseigné lors de la copie du script ou du collage d’un jeton existant)",
-    "update_setup_notice": "Passez à la version v{version} pour simplifier la configuration de l’administration et corriger des problèmes de sécurité et de confidentialité. Les jetons, fichiers Drive et données de classe existants sont conservés. Gardez la même URL de déploiement."
+    "update_setup_notice": "Passez à la version v{version} pour simplifier la configuration de l’administration et corriger des problèmes de sécurité et de confidentialité. Les jetons, fichiers Drive et données de classe existants sont conservés. Gardez la même URL de déploiement.",
+    "live_retry": "La boîte de réception en direct n'a pas pu se charger. Nouvelle tentative automatique."
   },
   "standards_finder": {
     "ambiguous_framework": "Plusieurs correspondances exactes. Choisissez le cadre souhaité.",

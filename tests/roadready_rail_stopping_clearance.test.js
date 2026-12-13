@@ -1,28 +1,24 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 let RR, runPlayerRail, makeTrafficUpdater, runRideAlongRail;
 beforeAll(() => {
   resetStemLab();
   window.__RR_TEST_EXPORTS__ = {};
-  loadTool('stem_lab/stem_tool_roadready.js', 'roadReady');
+  const FILE = 'stem_lab/stem_tool_roadready.js';
+  loadTool(FILE, 'roadReady');
   RR = window.__RR_TEST_EXPORTS__.roadReady;
-  const source = readFileSync('stem_lab/stem_tool_roadready.js', 'utf8');
-  const playerStart = source.indexOf('          // Active railroad gates are physical controls.');
-  const playerEnd = source.indexOf('          // Wall collision (bounce + penalty)', playerStart);
-  const trafficStart = source.indexOf('        var updateTraffic = function(dt) {');
-  const trafficEnd = source.indexOf('        var updateWildlife = function(dt)', trafficStart);
-  const rideStart = source.indexOf('            var raNearestRail = null;');
-  const rideEnd = source.indexOf('            // Pedestrians and wildlife are full-stop hazards.', rideStart);
-  if ([playerStart, playerEnd, trafficStart, trafficEnd, rideStart, rideEnd].some(index => index < 0)) {
-    throw new Error('Cannot locate production railroad controllers');
-  }
-  runPlayerRail = new Function('scope', 'with(scope) {' + source.slice(playerStart, playerEnd) +
+  const source = readFileSync(FILE, 'utf8');
+  const playerSrc = sliceBetween(source, '          // Active railroad gates are physical controls.', '          // Wall collision (bounce + penalty)', { file: FILE, label: 'player rail controller' });
+  const trafficSrc = sliceBetween(source, '        var updateTraffic = function(dt) {', '        var updateWildlife = function(dt)', { file: FILE, label: 'traffic rail controller' });
+  const rideSrc = sliceBetween(source, '            var raNearestRail = null;', '            // Pedestrians and wildlife are full-stop hazards.', { file: FILE, label: 'ride-along rail controller' });
+  runPlayerRail = new Function('scope', 'with(scope) {' + playerSrc +
     '\nreturn { x: newX, y: newY, motionBlocked }; }');
-  makeTrafficUpdater = new Function('scope', 'with(scope) {' + source.slice(trafficStart, trafficEnd) +
+  makeTrafficUpdater = new Function('scope', 'with(scope) {' + trafficSrc +
     '\nreturn updateTraffic; }');
-  runRideAlongRail = new Function('scope', 'with(scope) {' + source.slice(rideStart, rideEnd) +
+  runRideAlongRail = new Function('scope', 'with(scope) {' + rideSrc +
     '\nreturn { target: raTarget, nearest: raNearestRail }; }');
 });
 

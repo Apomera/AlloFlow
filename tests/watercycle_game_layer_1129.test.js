@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const FILE = 'stem_lab/stem_tool_watercycle.js';
 const source = readFileSync(FILE, 'utf8');
@@ -88,7 +89,7 @@ describe('Be the Water mission board (kernel)', () => {
     for (let i = 0; i < 60; i++) long = K.missionJourneyAdd(long, mission, i % 2 ? 'vapor' : 'liquid', i % 2 ? 'liquid' : 'vapor', i);
     expect(long.changes.length).toBeLessThanOrEqual(40);
     // The journey is logged in receiveSnapshot only for live changes of the active attempt.
-    const block = source.slice(source.indexOf('function receiveSnapshot(next)'), source.indexOf('var currentRainbowEvidence', source.indexOf('function receiveSnapshot(next)')));
+    const block = sliceBetween(source, 'function receiveSnapshot(next)', 'var currentRainbowEvidence', { file: FILE, label: 'receiveSnapshot' });
     expect(block).toContain('WCPK.missionJourneyAdd(cur.missionJourney, missionUpdate, prevSnap.form, next.form, next.elapsed)');
     expect(block).toMatch(/WCPK\.isLiveTransition\(prevSnap, next\) && cur\.mission && cur\.mission\.status === 'active'/);
   });
@@ -132,7 +133,7 @@ describe('Be the Water mission board (kernel)', () => {
   });
 
   it('starts a board mission only on the checkpoint restore frame, with no retroactive credit', () => {
-    const block = source.slice(source.indexOf('function receiveSnapshot(next)'), source.indexOf('var currentRainbowEvidence', source.indexOf('function receiveSnapshot(next)')));
+    const block = sliceBetween(source, 'function receiveSnapshot(next)', 'var currentRainbowEvidence', { file: FILE, label: 'receiveSnapshot' });
     expect(block).toContain("next.reason === 'restore'");
     expect(block).toContain('WCPK.startMission(cur.pendingMission, next)');
     // A fresh mission from a restored checkpoint has no events until a live change.
@@ -145,7 +146,7 @@ describe('Be the Water mission board (kernel)', () => {
   });
 
   it('awards mission XP once per mission and only on a live completion', () => {
-    const block = source.slice(source.indexOf('function receiveSnapshot(next)'), source.indexOf('var currentRainbowEvidence', source.indexOf('function receiveSnapshot(next)')));
+    const block = sliceBetween(source, 'function receiveSnapshot(next)', 'var currentRainbowEvidence', { file: FILE, label: 'receiveSnapshot' });
     expect(block).toMatch(/missionUpdate\.status === 'complete' && missionUpdate !== cur\.mission/);
     expect(block).toContain('cur.missionXp[wonMission.id] === true');
     expect(block).toContain("awardStemXP('waterCycle', 10,");
@@ -172,16 +173,20 @@ describe('Be the Water layout', () => {
 
   it('keeps the comparison lab, sky profile and notebook inside one closed Investigate disclosure', () => {
     const closed = render(pilot());
-    const at = closed.indexOf('id="wcPilotInvestigate"');
-    const tag = closed.slice(closed.lastIndexOf('<details', at), closed.indexOf('>', at));
+    const at = indexOfOrThrow(closed, 'id="wcPilotInvestigate"', { file: FILE, label: 'wcPilotInvestigate' });
+    const openDetails = closed.lastIndexOf('<details', at);
+    expect(openDetails).toBeGreaterThanOrEqual(0);
+    const tag = closed.slice(openDetails, indexOfOrThrow(closed, '>', { from: at, file: FILE, label: 'details close' }));
     expect(tag).not.toMatch(/\sopen/);
-    const inside = closed.slice(at, closed.indexOf('wc-pilot-alt', at));
+    const inside = sliceBetween(closed, 'id="wcPilotInvestigate"', 'wc-pilot-alt', { file: FILE, label: 'Investigate body' });
     expect(inside).toContain('Scenario comparison lab');
     expect(inside).toContain('Climate sky profile');
     expect(inside).toContain('Journey notebook');
     const open = render(pilot({ investigateOpen: true }));
-    const at2 = open.indexOf('id="wcPilotInvestigate"');
-    expect(open.slice(open.lastIndexOf('<details', at2), open.indexOf('>', at2))).toMatch(/\sopen/);
+    const at2 = indexOfOrThrow(open, 'id="wcPilotInvestigate"', { file: FILE, label: 'wcPilotInvestigate open' });
+    const openDetails2 = open.lastIndexOf('<details', at2);
+    expect(openDetails2).toBeGreaterThanOrEqual(0);
+    expect(open.slice(openDetails2, indexOfOrThrow(open, '>', { from: at2, file: FILE, label: 'details open close' }))).toMatch(/\sopen/);
   });
 
   it('celebrates a completed mission with its recorded steps and energy, and survives hostile data', () => {
@@ -294,18 +299,18 @@ describe('Explore touch targets, Read more, and About this model', () => {
 
   it('has one About this model per touched mode, holding the moved caveats verbatim', () => {
     const explore = render({ wcMode: 'explorer' });
-    const ea = explore.slice(explore.indexOf('id="wcExploreAboutModel"'));
+    const ea = sliceBetween(explore, 'id="wcExploreAboutModel"', null, { file: FILE, label: 'wcExploreAboutModel' });
     expect(ea).toContain('Teaching index, not a measured evaporation rate.');
     expect(ea).toContain('One illustrated route through a branching cycle. Diagrams are not to scale, and animation time is compressed.');
     expect(explore.split('Teaching index, not a measured evaporation rate.</p>').length).toBe(2);
     const storm = render({ wcMode: 'precipHunt' });
-    const sa = storm.slice(storm.indexOf('id="wcPrecipAboutModel"'));
+    const sa = sliceBetween(storm, 'id="wcPrecipAboutModel"', null, { file: FILE, label: 'wcPrecipAboutModel' });
     for (const text of ['Qualitative teaching model, not a weather measurement or forecast.', 'Read these as model experiments.', 'Every sample holds storm time fixed.', 'The track control steers an illustrative weather column']) {
       expect(sa).toContain(text);
       expect(storm.split(text).length, text).toBe(2);
     }
     const pilot = render({ wcMode: 'pilot', pilot: { onboardingComplete: true } });
-    const pa = pilot.slice(pilot.indexOf('id="wcPilotAboutModel"'));
+    const pa = sliceBetween(pilot, 'id="wcPilotAboutModel"', null, { file: FILE, label: 'wcPilotAboutModel' });
     expect(pa).toContain('Ray paths are schematic, not to scale.');
     expect(pa).toContain('Exposure is a compressed teaching index');
   });

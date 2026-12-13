@@ -292,7 +292,22 @@ body:has(#practice-backup[open]) > :not(main), .classroom:has(#practice-backup[o
 .class-script-panel .cs-tally-print { display: none; font-family: monospace; white-space: nowrap; }
 .class-script-panel .cs-passage { padding: .7rem .85rem; border-inline-start: 3px solid var(--accent); background: var(--bg); white-space: pre-wrap; max-height: 14rem; overflow: auto; }
 .class-script-panel .cs-missed-bar { margin-top: 1rem; padding: .75rem .9rem; border: 1.5px solid var(--accent); border-radius: .65rem; background: var(--accent-soft); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+.class-teach-first { margin: .85rem 0 1rem; padding: .9rem 1rem; border: 1px solid var(--accent); border-inline-start-width: 4px; border-radius: .75rem; background: var(--accent-soft); }
+.class-teach-first .ctf-title { margin: 0 0 .25rem; color: var(--ink); }
+.class-teach-first .actions { margin: .65rem 0 .2rem; }
+.class-teach-first .ctf-log { margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--line); }
+.informal-checks { margin-top: .65rem; padding: .45rem .8rem; background: var(--bg); border: 1px solid var(--line); border-radius: .65rem; }
+.informal-checks .check-list { margin: .45rem 0; padding-inline-start: 1.2rem; }
+.outside-check-form { margin-top: .5rem; }
+.decision-reason { margin-top: .65rem; }
+.check-plan-fold { border-top: 0; padding: 0; }
+.vault-recovery-card { margin-top: .85rem; padding: .9rem 1rem; border: 2px solid var(--accent); border-radius: .75rem; background: var(--accent-soft); color: var(--ink); }
+.vault-recovery-card[hidden] { display: none; }
+.vault-recovery-title { margin: 0 0 .25rem; font-weight: 700; color: var(--ink); }
+.vault-recovery-code-row { margin: .55rem 0; }
+.vault-recovery-code { display: inline-block; padding: .45rem .75rem; border-radius: .5rem; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.08rem; font-weight: 700; letter-spacing: .06em; user-select: all; }
 @media print {
+  .class-teach-first { display: none !important; }
   body.class-script-open .top,
   body.class-script-open .class-head,
   body.class-script-open .steps,

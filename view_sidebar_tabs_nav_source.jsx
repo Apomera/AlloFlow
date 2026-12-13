@@ -52,6 +52,11 @@ const _SIDEBAR_TABS_NAV_A11Y_CSS = `
     border-color: var(--allo-rt-border, #a85b2f) !important;
     color: var(--allo-rt-fg, #432714) !important;
   }
+  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-checkpoint-offer="true"] {
+    background-color: var(--allo-rt-surface-raised, #fffaf5) !important;
+    border-color: var(--allo-rt-border, #a85b2f) !important;
+    color: var(--allo-rt-fg, #432714) !important;
+  }
   :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-sidebar-tabs-nav="true"] [role="tablist"] {
     background-color: #0f172a !important;
     border-color: #475569 !important;
@@ -75,6 +80,15 @@ const _SIDEBAR_TABS_NAV_A11Y_CSS = `
     background-color: #93c5fd !important;
   }
   :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-sidebar-tabs-nav="true"] :focus-visible {
+    outline: 3px solid #93c5fd !important;
+    outline-offset: 2px !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-checkpoint-offer="true"] {
+    background-color: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+  }
+  :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-checkpoint-offer="true"]:focus-visible {
     outline: 3px solid #93c5fd !important;
     outline-offset: 2px !important;
   }
@@ -107,6 +121,15 @@ const _SIDEBAR_TABS_NAV_A11Y_CSS = `
     box-shadow: 0 0 0 1px #ffff00 !important;
   }
   :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-sidebar-tabs-nav="true"] :focus-visible {
+    outline: 3px solid #ffff00 !important;
+    outline-offset: 2px !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-checkpoint-offer="true"] {
+    background-color: #000000 !important;
+    border: 2px solid #ffff00 !important;
+    color: #ffff00 !important;
+  }
+  :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-checkpoint-offer="true"]:focus-visible {
     outline: 3px solid #ffff00 !important;
     outline-offset: 2px !important;
   }
@@ -307,8 +330,9 @@ function WorkspaceStudentStatus({
       {!isTeacherMode && isStudentLinkMode && workStoryModel && checkpointState.status === 'idle' && (
         <button
           type="button"
+          data-checkpoint-offer="true"
           onClick={_alloGenerateCheckpoints}
-          className="w-full mb-4 rounded-2xl border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-700 p-3 text-left text-xs font-bold hover:border-indigo-400"
+          className="w-full mb-4 rounded-2xl border border-slate-300 bg-white text-slate-900 p-3 text-left text-xs font-bold hover:border-indigo-400"
         >
           💬 {t('checkpoint.offer', 'Talk about your work') }
           <span className="block font-normal opacity-75 mt-0.5">

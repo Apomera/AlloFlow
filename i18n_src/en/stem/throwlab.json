@@ -371,6 +371,23 @@
     "tune_release_controls_v2": "Tune the release",
     "drill_call_rule": "Make a call before each throw. Only throws with a call count for the drill.",
     "drill_last_uncalled": "Your last throw had no call, so it did not count. Make a call, then throw.",
-    "drill_in_flight": "The ball is in the air. Progress updates when it lands."
+    "drill_in_flight": "The ball is in the air. Progress updates when it lands.",
+    "sr_worm_burner_below_catch_zone": "Worm-burner. The pass arrived below the catch zone, under 0.6 m.",
+    "sr_doink_off_the_upright": "Doink! It hit the upright. No good, but very close.",
+    "sr_doink_off_the_bar_end": "Doink! It hit the end of the crossbar. No good, but very close.",
+    "sr_doink_off_the_crossbar": "Doink! It hit the crossbar. No good, but very close.",
+    "sr_no_good_just_wide_of_the_upright": "No good. It missed just outside the upright.",
+    "sr_off_the_bar_inches_from_a_goal": "Off the crossbar! Inches from a goal.",
+    "formula_grass_bounce": "Bouncing on the grass",
+    "formula_grass_bounce_eq": "v_up = e·|v_down|     speed lost along the ground ≈ μ·(1 + e)·|v_down|",
+    "formula_grass_bounce_note": " (a model choice). A low, skimming hop comes down slowly, so it loses little speed. A steep landing loses more, but never more than 40% of its speed along the ground, because by then the ball grips the grass and rolls.",
+    "formula_floor_bounce": "Bouncing on the hardwood",
+    "formula_floor_bounce_note": " (a model choice). A steep bounce loses more forward speed than a shallow one, but never more than 40%, because by then the ball grips the floor.",
+    "goal_short_pass_v2": "Goal: reach your teammate between the waist and the chest",
+    "prediction_drill_body_v2": "Pick a call before you launch, or this throw will not count for the drill. A wrong call still counts: a surprise is useful evidence too.",
+    "free_throw_15_ft_from_line_to_hoop_v2": "Basketball — shots and passes",
+    "free_kick_22m_a_4_defender_wall_v2": "Free Kick — 22 m plus a defender wall",
+    "golf_tee_shot_driver_to_wedge_v2": "Golf Flight — driver to wedge",
+    "server_s_line_over_a_2_43m_net_in_9_9m_v2": "Server's Line — over a 2.43 m net, into a 9 × 9 m court"
   }
 }

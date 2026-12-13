@@ -4,11 +4,12 @@
   'use strict';
   const common = typeof module === 'object' && module.exports;
   const kit = common ? require('./packets_class.js') : root.AlloPacketClass;
-  const names = { focus:'Practice', difficulty:'Difficulty', count:'Item limit', language:'Language help', ...kit.supports };
+  const names = { focus:'Practice', difficulty:'Difficulty', wordStage:'Word stage', count:'Item limit', language:'Language help', ...kit.supports };
   const keys = Object.keys(names);
   function describe(k, value, base) {
     const item = value ?? base[k];
     const label = k === 'focus' ? kit.focus[item] : k === 'difficulty' ? kit.difficulty[item] :
+      k === 'wordStage' ? ((kit.wordStage && kit.wordStage[item || '']) || 'Any stage') :
       k === 'language' ? kit.language[item] : k === 'count' ? String(item) : item ? 'On' : 'Off';
     return value === undefined ? 'Class (' + label + ')' : label;
   }

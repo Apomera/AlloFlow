@@ -55,6 +55,7 @@ module.exports = {
     sentence_match_put_back: '↩ Put back',
     sentence_match_put_back_label: 'Put back in picture pool',
     sentence_match_selected: '{word} selected. Choose another slot to move it, or tap Put back.',
+    sentence_match_di_retry: 'Green slots match the sentence order. Re-read the sentence left to right to fix the other slots.',
   },
   prepare: function (w, env) {
     remember(w, env);
@@ -98,6 +99,14 @@ module.exports = {
     var tray = ctx.el('ul', { class: 'choices' });
     var slotRow = ctx.el('ol', { class: 'slots', dir: 'ltr' });
     var after = ctx.el('div', { class: 'row' });
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
+    var retryCue = !isCheck ? ctx.el('p', {
+      class: 'muted',
+      'data-di-retry-cue': '1',
+      style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+      text: ctx.L.sentence_match_di_retry || 'Green slots match the sentence order. Re-read the sentence left to right to fix the other slots.',
+    }) : null;
     var wordIn = function (i) { return slots[i] == null ? null : item.tiles[slots[i]].text; };
     var stopRetryHold = function (clearSlots) {
       if (!retryMarks) return;
@@ -158,6 +167,7 @@ module.exports = {
       var outcome = ctx.answer(response, ok, { correctText: ctx.L.sentence_match_correct, missedText: ctx.L.sentence_match_missed });
       if (outcome === 'retry') {
         pickedSlot = -1;
+        if (retryCue && !isCheck) retryCue.hidden = false;
         // Keep retry highlights visible until the learner interacts again (no 1250ms auto-clear).
         if (item.sequence.length === 1) { var out = tileCards[slots[0]]; out.tried = true; out.box.classList.add('tried'); }
         retryMarks = slots.map(function (ti, i) { return ti != null && item.tiles[ti].text === item.sequence[i] ? 'ok' : 'warn'; });
@@ -294,6 +304,7 @@ module.exports = {
       putBackBtn,
       clearBtn,
     ]));
+    if (retryCue) ctx.root.appendChild(retryCue);
     ctx.root.appendChild(slotRow);
     ctx.root.appendChild(tray);
     ctx.root.appendChild(after);

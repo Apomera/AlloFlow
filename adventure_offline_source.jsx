@@ -1015,7 +1015,7 @@ function AdventureOfflinePanel(props) {
   var closeLabel = (rawClose && rawClose !== 'common.close') ? rawClose : offlineText(t, 'close', 'Close');
   var checkedSelfCount = STUDENT_STORY_CHECKS.filter(function (row) { return selfCheck[row[0]] === true; }).length;
   return <div role="presentation" style={{ zIndex: 10100 }} className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-2 sm:p-4" onMouseDown={function (e) { backdropDownRef.current = e.target === e.currentTarget; }} onClick={function (e) { var shouldClose = backdropDownRef.current && e.target === e.currentTarget; backdropDownRef.current = false; if (shouldClose) close(); }}>
-    <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} data-adventure-offline-panel data-adventure-student-story={studentMode ? '' : undefined} style={adventureVisualTokens(props.theme)}
+    <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} data-adventure-offline-panel data-adventure-student-story={studentMode ? '' : undefined} data-help-key="adventure_offline_panel" style={adventureVisualTokens(props.theme)}
       className="relative w-full max-w-4xl max-h-[calc(100vh-1rem)] overflow-y-auto rounded-2xl border border-[var(--av-line)] bg-[var(--av-wash)] p-4 sm:p-6 text-[var(--av-ink)] shadow-2xl">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
@@ -1027,13 +1027,13 @@ function AdventureOfflinePanel(props) {
         <button ref={closeRef} type="button" aria-label={closeLabel} title={closeLabel} onClick={close} className={OFFLINE_SECONDARY + ' min-w-11 shrink-0'}><X size={16} aria-hidden="true" /></button>
       </div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        {!studentMode && <button type="button" data-offline-make-ai onClick={makeWithAi} disabled={!aiReady || busy} aria-busy={busy} title={door && door.disabled ? door.title : undefined} className={OFFLINE_PRIMARY}>
+        {!studentMode && <button type="button" data-offline-make-ai data-help-key="adventure_offline_make_ai" onClick={makeWithAi} disabled={!aiReady || busy} aria-busy={busy} title={door && door.disabled ? door.title : undefined} className={OFFLINE_PRIMARY}>
           <Sparkles size={14} aria-hidden="true" /> {offlineText(t, 'make_ai', 'Make with AI')}
         </button>}
-        {!draft && <button type="button" data-offline-blank disabled={busy} onClick={function () { aiEpochRef.current++; setBusy(false); setDraft(_offlineBlankStory()); setDirty(true); }} className={OFFLINE_SECONDARY}>
+        {!draft && <button type="button" data-offline-blank data-help-key="adventure_offline_write_blank" disabled={busy} onClick={function () { aiEpochRef.current++; setBusy(false); setDraft(_offlineBlankStory()); setDirty(true); }} className={OFFLINE_SECONDARY}>
           <Pencil size={14} aria-hidden="true" /> {offlineText(t, 'start_blank', 'Write my own')}
         </button>}
-        {draft && <button ref={previewBtnRef} type="button" data-offline-preview aria-pressed={previewing} disabled={!check || !check.ok} onClick={function () { setPreviewing(!previewing); }} className={OFFLINE_SECONDARY}>
+        {draft && <button ref={previewBtnRef} type="button" data-offline-preview data-help-key="adventure_offline_preview" aria-pressed={previewing} disabled={!check || !check.ok} onClick={function () { setPreviewing(!previewing); }} className={OFFLINE_SECONDARY}>
           <Eye size={14} aria-hidden="true" /> {offlineText(t, 'preview', 'Preview')}
         </button>}
       </div>
@@ -1042,7 +1042,7 @@ function AdventureOfflinePanel(props) {
       {draft && (previewing && check && check.ok
         ? <AdventureOfflinePlayer story={draft} t={t} theme={props.theme} onExit={function () { setPreviewing(false); setTimeout(function () { try { previewBtnRef.current && previewBtnRef.current.focus({ preventScroll: true }); } catch (_) {} }, 0); }} />
         : <AdventureOfflineEditor story={draft} t={t} studentMode={studentMode} onChange={function (next) { aiEpochRef.current++; setBusy(false); setConfirmRemove(false); setDraft(next); setDirty(true); }} />)}
-      {draft && studentMode && <fieldset data-student-story-self-check className="m-0 mt-4 grid gap-1 rounded-xl border border-[var(--av-line)] px-3 py-2">
+      {draft && studentMode && <fieldset data-student-story-self-check data-help-key="adventure_offline_self_check" className="m-0 mt-4 grid gap-1 rounded-xl border border-[var(--av-line)] px-3 py-2">
         <legend className="px-1 text-sm font-black">{offlineText(t, 'student_check_title', 'Check your story')} <span data-student-story-check-progress="true" role="status" aria-live="polite" className="ml-1 text-xs font-semibold tabular-nums text-[var(--av-muted)]">({checkedSelfCount} / {STUDENT_STORY_CHECKS.length})</span></legend>
         {STUDENT_STORY_CHECKS.map(function (row) {
           return <label key={row[0]} className="flex min-h-11 items-center gap-2 text-sm font-bold">
@@ -1052,17 +1052,17 @@ function AdventureOfflinePanel(props) {
         })}
       </fieldset>}
       {draft && <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--av-line)] pt-4">
-        {!studentMode && <label className="flex min-h-11 items-center gap-2 text-sm font-bold">
+        {!studentMode && <label data-help-key="adventure_offline_only_toggle" className="flex min-h-11 items-center gap-2 text-sm font-bold">
           <input type="checkbox" checked={offlineOnly} onChange={function (e) { setOfflineOnly(e.target.checked); setDirty(true); }} className="h-5 w-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]" />
           {offlineText(t, 'offline_only', 'Everyone plays this version (no AI story)')}
         </label>}
-        <button type="button" data-offline-save onClick={save} disabled={!dirty || typeof props.setHistory !== 'function'} className={OFFLINE_PRIMARY + ' ml-auto'}>
+        <button type="button" data-offline-save data-help-key="adventure_offline_save" onClick={save} disabled={!dirty || typeof props.setHistory !== 'function'} className={OFFLINE_PRIMARY + ' ml-auto'}>
           <Flag size={14} aria-hidden="true" /> {studentMode ? offlineText(t, 'student_save', 'Save to my work') : offlineText(t, 'save', 'Save to lesson')}
         </button>
         {existing && !studentMode && (confirmRemove ? <>
-          <button type="button" data-offline-remove data-offline-remove-confirm onClick={remove} className={OFFLINE_PRIMARY}>{offlineText(t, 'delete_confirm', 'Confirm remove')}</button>
+          <button type="button" data-offline-remove data-offline-remove-confirm data-help-key="adventure_offline_remove" onClick={remove} className={OFFLINE_PRIMARY}>{offlineText(t, 'delete_confirm', 'Confirm remove')}</button>
           <button type="button" data-offline-remove-cancel onClick={function () { setConfirmRemove(false); }} className={OFFLINE_SECONDARY}>{offlineText(t, 'cancel', 'Cancel')}</button>
-        </> : <button type="button" data-offline-remove onClick={remove} className={OFFLINE_SECONDARY}>{offlineText(t, 'delete', 'Remove offline version')}</button>)}
+        </> : <button type="button" data-offline-remove data-help-key="adventure_offline_remove" onClick={remove} className={OFFLINE_SECONDARY}>{offlineText(t, 'delete', 'Remove offline version')}</button>)}
       </div>}
     </div>
   </div>;

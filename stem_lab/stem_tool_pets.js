@@ -3865,9 +3865,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // ─────────────────────────────────────────────────────────
   window.StemLab.registerTool('petsLab', {
     name: 'Science of Pets Lab',
+    label: 'Science of Pets Lab',
     icon: '🐾',
+    color: 'amber',
     category: 'life-earth-science',
     description: 'Companion-animal SCIENCE: physiology, ethology, nutrition, genetics, domestication, zoonoses, service animals. Cross-species pet training that assumes BehaviorLab\'s operant theory and applies it to real homes. UDL-aligned via Service & Support Animals coverage.',
+    desc: 'Companion-animal SCIENCE: physiology, ethology, nutrition, genetics, domestication, zoonoses, service animals. Cross-species pet training that assumes BehaviorLab\'s operant theory and applies it to real homes. UDL-aligned via Service & Support Animals coverage.',
     tags: ['pets', 'animals', 'biology', 'ethology', 'genetics', 'service-dogs', 'maine'],
     render: function(ctx) {
       __alloPetsCtx = ctx;
@@ -5064,7 +5067,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             breakPoint: 'Avoid direct contact or release; keep people and pets away and call public health or animal control plus a medical professional promptly.'
           },
           choices: [
-            'Open every window and release the bat immediately, then wait to see whether symptoms appear',
+            'Open every window to guide the bat safely outdoors right away, then skip medical evaluation unless rabies symptoms or visible bite marks appear',
             'Avoid touching or releasing it, keep people and pets away, and promptly contact public health or animal control plus a medical professional',
             'Disinfect the bedroom; cleaning the room removes the need for an exposure assessment',
             'Watch the household pets for a week and seek human care only if a pet becomes ill'
@@ -5096,7 +5099,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             'Rehome the cat because fur and normal petting are the primary routes',
             'Leave the box for a week so fewer cleanings mean fewer exposures',
             'Have someone else clean daily if possible; otherwise use gloves and handwashing, and also wash produce and cook meat safely',
-            'Test the cat every day and skip food-safety precautions if every test is negative'
+            'Test the indoor cat daily for Toxoplasma shedding and skip meat-cooking, soil, and produce-washing precautions whenever tests are negative'
           ],
           correct: 2,
           feedback: [
@@ -5125,7 +5128,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             'Move habitat cleaning away from food-preparation areas, use dedicated supplies, wash hands, disinfect affected surfaces, and keep the child from contact',
             'Keep using the kitchen sink because a healthy-looking turtle cannot spread Salmonella',
             'Let the child touch only the dry shell; avoiding tank water removes all risk',
-            'Ask a veterinarian for a one-time Salmonella test and treat a negative result as permanent clearance'
+            'Ask a veterinarian for a one-time stool culture for Salmonella, and if it comes back negative, keep rinsing the habitat in the kitchen sink as permanent clearance'
           ],
           correct: 0,
           feedback: [
@@ -5153,7 +5156,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           choices: [
             'Use a stronger dry vacuum so the cage area becomes dust-free faster',
             'Move the cage to a child\'s room because younger people cannot get psittacosis',
-            'Treat the bird with leftover antibiotics and wait to see whether the caregiver improves',
+            'Treat the quiet bird at home with leftover antibiotics from an earlier visit and wait to see whether the caregiver\'s fever and cough improve',
             'Avoid aerosolizing dust, wet surfaces before cleaning, seek avian veterinary care, and tell the healthcare provider about bird exposure'
           ],
           correct: 3,
@@ -5394,10 +5397,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           scenario: 'A cat\'s pupils widen while she chases a wand toy. A few minutes later, the same pupils widen when a vacuum starts and she crouches under a chair.',
           question: 'What is the safest interpretation?',
           choices: [
-            'Wide pupils always mean aggression',
+            'Wide pupils always indicate imminent aggression regardless of posture, lighting, or trigger',
             'Wide pupils show arousal; the toy and the crouching context suggest different causes',
-            'Wide pupils always mean happiness',
-            'Pupil size is never useful'
+            'Wide pupils always indicate excitement or playfulness, even when a cat is crouching to hide',
+            'Pupil size is never useful for behavior because lighting alone determines pupil dilation'
           ],
           correct: 1,
           feedback: [
@@ -5414,10 +5417,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           scenario: 'A parrot eye-pins as a familiar person offers a favorite toy. Later the bird eye-pins, leans away, and raises neck feathers when an unfamiliar hand reaches into the cage.',
           question: 'What should the person do in the second situation?',
           choices: [
-            'Keep reaching until the bird learns the hand is safe',
+            'Keep reaching steadily into the cage until the bird stops pulling back and learns the hand is safe',
             'Punish the bird for threatening behavior',
             'Pause, withdraw the hand, and read the whole posture before trying a consent-based approach',
-            'Assume eye-pinning means excitement and continue'
+            'Assume eye-pinning still means positive excitement just as it did with the familiar toy, and continue'
           ],
           correct: 2,
           feedback: [
@@ -5434,7 +5437,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           scenario: 'One dog rolls onto her back with a loose body and wiggly hips during play. Another rolls back while stiff, turning his head away and showing eye whites.',
           question: 'Which response best transfers the cue to both contexts?',
           choices: [
-            'Rub both bellies because rolling over is always an invitation',
+            'Rub both dogs\' bellies because exposing the belly is always an invitation',
             'Ignore all belly exposure because it always means fear',
             'Continue only when the dog approaches again; give the stiff dog space',
             'Hold the stiff dog still so he learns handling'
@@ -5454,10 +5457,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           scenario: 'A dog at a gate wags high and slowly while staring with a closed mouth and stiff legs.',
           question: 'What is the safest next step?',
           choices: [
-            'Enter because any wag means friendly',
+            'Open the gate and enter calmly because any tail wag signals friendliness',
             'Move closer but avoid eye contact',
             'Pause and create distance; the stiff whole-body pattern is a warning',
-            'Offer food through the gate with your fingers'
+            'Reach through the gate to offer treats with your fingers to build trust'
           ],
           correct: 2,
           feedback: [
@@ -5474,10 +5477,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           scenario: 'At a family gathering, a young child follows a familiar family dog to his bed. The dog turns his head away, closes his mouth, and goes still as the child leans in for a hug.',
           question: 'What is the safest adult plan?',
           choices: [
-            'Allow the hug because the dog already knows the child',
+            'Allow the quick hug because a familiar family dog who lives with the child rarely needs active supervision',
             'Interrupt calmly, create separation, and give the dog a child-free retreat with active adult supervision',
-            'Ask the child to hold the dog still until he relaxes',
-            'Scold the dog if he growls so he learns not to warn'
+            'Have the child gently hold the resting dog still on the bed until his body softens and he accepts the hug',
+            'Firmly scold the dog immediately if he growls at the child so he learns never to issue warnings near family'
           ],
           correct: 1,
           feedback: [
@@ -5494,9 +5497,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           scenario: 'A cat begins flicking her tail faster while being petted. Her ears rotate sideways and the skin along her back twitches.',
           question: 'What action best respects the accumulating signals?',
           choices: [
-            'Pet faster so she becomes used to it',
+            'Keep petting faster and firmer so she gradually gets used to handling',
             'Stop touching and let the cat choose whether to re-approach',
-            'Pick her up before she can leave',
+            'Pick her up quickly onto your lap before she can jump down and leave',
             'Only stop if she hisses'
           ],
           correct: 1,
@@ -13485,15 +13488,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         correct: 2, why: 'Genome studies date domestication to roughly 15,000–40,000 years ago, from a wolf population that no longer exists. Whether it happened once or twice is still debated (Frantz et al. 2016 argued for two origins, Botigué et al. 2017 for one), but the timescale is well supported.' },
       { id: 'q2', icon: '🐈', module: 'cats', strand: 'biology',
         stem: 'Why do cats need taurine in their diet but dogs don\'t?',
-        choices: ['Taurine is a vitamin only cats need', 'Cats make too little taurine, so food must supply it; they\'re obligate carnivores', 'Cats absorb taurine through their paw pads when they walk on natural surfaces', 'Cats convert taurine from sunlight'],
+        choices: ['Taurine is a vitamin only cats need', 'Cats make too little taurine, so food must supply it; they\'re obligate carnivores', 'Cats absorb sufficient taurine through their paw pads when they walk on natural surfaces', 'Cats convert taurine from sunlight'],
         correct: 1, why: 'Cats do make some taurine, but low enzyme activity keeps production below what they lose, much of it in bile acids, so they have a species-specific dietary requirement. Severe deficiency can cause dilated cardiomyopathy and retinal degeneration. Evaluate adequacy using the finished food\'s nutritional-adequacy statement and life stage, not one ingredient.' },
       { id: 'q3', icon: '🐺', module: 'training', strand: 'behavior',
         stem: 'What\'s the modern scientific status of "alpha wolf" / dominance theory for dog training?',
-        choices: ['Confirmed by recent wolf studies', 'Discredited — wild wolf packs are families, not status hierarchies', 'Only applies to certain breeds', 'Still the standard model used by veterinary associations'],
+        choices: ['Confirmed by recent wolf studies', 'Discredited — wild wolf packs are families, not status hierarchies', 'Only applies to certain breeds', 'Still the standard training model recommended by veterinary associations'],
         correct: 1, why: 'L. David Mech (whose work popularized "alpha") spent decades trying to retract it. Wild wolf packs are family units. The American Veterinary Society of Animal Behavior (AVSAB) rejects dominance-based training, and its 2021 statement recommends reward-based methods only.' },
       { id: 'q4', icon: '🐹', module: 'smallMammals', strand: 'behavior',
         stem: 'You\'re considering housing two Syrian hamsters together to keep each other company. What does the science say?',
-        choices: ['Safe when littermates are introduced while young', 'Only safe if same sex', 'Strictly solitary — two adult hamsters in one cage = serious fighting', 'Only safe with food puzzles'],
+        choices: ['Safe for life when sibling littermates are kept together from a young age', 'Only safe if same sex', 'Strictly solitary — two adult hamsters in one cage = serious fighting', 'Only safe with food puzzles'],
         correct: 2, why: 'Syrian (golden) hamsters are strictly solitary. Cohabiting adults typically results in fighting, often fatal. Pet stores often house them together as juveniles, then sell them with bad advice.' },
       { id: 'q5', icon: '🦜', module: 'birds', strand: 'health',
         stem: 'Why are pet birds so vulnerable to overheated nonstick (Teflon/PTFE) cookware?',
@@ -13513,7 +13516,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         correct: 2, why: 'Theobromine + caffeine in chocolate are toxic across many mammals because they metabolize them slowly. Dogs are most affected; cats + ferrets vulnerable too. Dark chocolate is far worse than milk.' },
       { id: 'q9', icon: '🤰', module: 'zoonoses', strand: 'health',
         stem: 'A pregnant person has an indoor cat. What does the science say about toxoplasmosis risk?',
-        choices: ['Rehome the cat because ordinary contact with fur or saliva cannot be made safe during pregnancy', 'Keep the cat; have someone else change litter if possible, or use gloves, wash hands, and clean daily—plus use food and soil precautions', 'Cat must be tested daily', 'No risk at all'],
+        choices: ['Rehome the indoor cat right away because ordinary contact with fur or saliva carries unavoidable toxoplasmosis risk throughout pregnancy', 'Keep the cat; have someone else change litter if possible, or use gloves, wash hands, and clean daily—plus use food and soil precautions', 'Cat must be tested daily', 'No risk at all'],
         correct: 1, why: 'Ordinary contact with a cat is not the typical route. CDC guidance emphasizes avoiding litter duty if possible; otherwise use disposable gloves, wash hands, and clean daily because oocysts generally take 1–5 days to become infectious. Undercooked meat, contaminated soil or water, and unwashed produce also matter.' },
       { id: 'q10', icon: '🧬', module: 'genetics', strand: 'biology',
         stem: 'A "purebred" dog from a 200-year-old closed studbook is more likely to have which of the following compared to mixed-breed dogs?',
@@ -13525,7 +13528,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         correct: 1, why: 'Cats with outdoor access face traffic, predators, disease, and weather, and they die younger — that much is well established. The exact multiplier is not: the popular "12–18 years indoors vs 2–5 outdoors" contrast leans on feral-colony data rather than owned cats, so treat it as a rough illustration, not a measurement. Free-roaming cats also kill an estimated 1.3–4 billion birds per year in the US (Loss et al. 2013 — a wide range, mostly unowned cats). Indoor cats + environmental enrichment is the welfare-positive answer.' },
       { id: 'q12', icon: '🐰', module: 'smallMammals', strand: 'welfare',
         stem: 'Your friend says "rabbits are easy starter pets for kids." Which is the MOST accurate response?',
-        choices: ['Yes. A hutch, pellets, and a child caregiver make rabbits hardy, low-maintenance pets that rarely need specialized veterinary care', 'No. Rabbits need an adult primary caregiver, spacious indoor housing, species-appropriate food and enrichment, rabbit-experienced veterinary care, and supervised interaction with children', 'Only large rabbits need adult care', 'Only baby rabbits need specialized care'],
+        choices: ['Yes. An outdoor hutch, commercial pellets, and a child primary caregiver make rabbits hardy, low-maintenance starter pets that rarely hide illness or need specialized rabbit veterinary care', 'No. Rabbits need an adult primary caregiver, spacious indoor housing, species-appropriate food and enrichment, rabbit-experienced veterinary care, and supervised interaction with children', 'Only large rabbits need adult care', 'Only baby rabbits need specialized care'],
         correct: 1, why: 'House Rabbit Society says an adult should be the primary caretaker. Rabbits may hide illness, need specialized veterinary access, and are safest with supervised, rabbit-respecting interaction rather than being treated as a child-owned starter pet.' },
       { id: 'q13', icon: '🐾', module: 'bodyLang', strand: 'behavior',
         stem: 'During a tense interaction between two dogs, one yawns + licks her lips repeatedly. What\'s she communicating?',
@@ -13533,7 +13536,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         correct: 2, why: 'Lip licking, yawning, head turning, and ground sniffing in a tense moment are appeasement / calming signals. Dogs use them to defuse. Recognizing them helps owners intervene before stacked stress becomes a bite.' },
       { id: 'q14', icon: '🦠', module: 'zoonoses', strand: 'health',
         stem: 'Why does CDC advise higher-risk households to consider another pet and say children under 5 should avoid reptile contact?',
-        choices: ['Reptiles bite easily', 'Healthy-looking reptiles commonly carry and can shed Salmonella', 'Reptiles need expensive vets', 'Children under 5 are allergic to reptile scales'],
+        choices: ['Reptiles bite easily', 'Healthy-looking reptiles commonly carry and can shed Salmonella', 'Reptiles need expensive vets', 'Children under 5 commonly develop severe allergies to reptile scales'],
         correct: 1, why: 'Reptiles and amphibians can carry Salmonella even when healthy and clean-looking, and habitat water or supplies can spread it without direct animal contact. Children under 5, adults 65+, and people with weakened immune systems have greater risk of serious illness.' },
       { id: 'q15', icon: '🌲', module: 'zoonoses', strand: 'health',
         stem: 'Why do Maine vets push year-round tick prevention even in winter?',
@@ -13553,16 +13556,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       },
       q2: {
         'Taurine is a vitamin only cats need': 'Taurine is not a cat-only vitamin; the important difference is the cat\'s limited ability to make enough of it.',
-        'Cats absorb taurine through their paw pads when they walk on natural surfaces': 'Paw pads do not supply dietary nutrients. Cats must obtain enough taurine through food.',
+        'Cats absorb sufficient taurine through their paw pads when they walk on natural surfaces': 'Paw pads do not supply dietary nutrients. Cats must obtain enough taurine through food.',
         'Cats convert taurine from sunlight': 'Sunlight does not supply taurine; this confuses a dietary amino compound with vitamin-D biology.'
       },
       q3: {
         'Confirmed by recent wolf studies': 'The classic hierarchy came largely from unrelated captive wolves; long-term field studies of wild family groups changed the model.',
         'Only applies to certain breeds': 'The evidence problem is not breed-specific; dominance is a poor default training framework across dogs.',
-        'Still the standard model used by veterinary associations': 'Major veterinary behavior organizations recommend reward-based methods and explicitly warn against dominance-based approaches.'
+        'Still the standard training model recommended by veterinary associations': 'Major veterinary behavior organizations recommend reward-based methods and explicitly warn against dominance-based approaches.'
       },
       q4: {
-        'Safe when littermates are introduced while young': 'Young hamsters may be displayed together temporarily, but that does not create a safe lifelong bond in territorial Syrian adults.',
+        'Safe for life when sibling littermates are kept together from a young age': 'Young hamsters may be displayed together temporarily, but that does not create a safe lifelong bond in territorial Syrian adults.',
         'Only safe if same sex': 'Same-sex housing prevents breeding, not territorial fighting.',
         'Only safe with food puzzles': 'Food puzzles support enrichment but do not remove the species\' territorial housing risk.'
       },
@@ -13587,7 +13590,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         'Plain cooked chicken': 'Plain, boneless, unseasoned cooked chicken is not universally toxic, though it is not a complete diet by itself.'
       },
       q9: {
-        'Rehome the cat because ordinary contact with fur or saliva cannot be made safe during pregnancy': 'Routine fur or saliva contact is not the main route described by public-health guidance, and rehoming is not the default recommendation.',
+        'Rehome the indoor cat right away because ordinary contact with fur or saliva carries unavoidable toxoplasmosis risk throughout pregnancy': 'Routine fur or saliva contact is not the main route described by public-health guidance, and rehoming is not the default recommendation.',
         'Cat must be tested daily': 'Daily cat testing is neither practical nor the recommended prevention strategy.',
         'No risk at all': '“No risk” is too absolute: prevention matters even though an indoor commercial-food-fed cat is low risk.'
       },
@@ -13602,7 +13605,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         'Outdoor cats only kill rats': 'Free-roaming cats take many wildlife species, especially birds and small mammals—not only rats.'
       },
       q12: {
-        'Yes. A hutch, pellets, and a child caregiver make rabbits hardy, low-maintenance pets that rarely need specialized veterinary care': 'Rabbits need adult-led daily care, spacious indoor housing, species-appropriate food and enrichment, and access to a rabbit-experienced veterinarian.',
+        'Yes. An outdoor hutch, commercial pellets, and a child primary caregiver make rabbits hardy, low-maintenance starter pets that rarely hide illness or need specialized rabbit veterinary care': 'Rabbits need adult-led daily care, spacious indoor housing, species-appropriate food and enrichment, and access to a rabbit-experienced veterinarian.',
         'Only large rabbits need adult care': 'Body size does not remove the core health-monitoring, handling, housing, diet, and veterinary-care needs.',
         'Only baby rabbits need specialized care': 'Baby rabbits quickly become adults; age at adoption does not make the long-term responsibility simple.'
       },
@@ -13614,7 +13617,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       q14: {
         'Reptiles bite easily': 'Bites are possible, but Salmonella exposure and young children\'s infection risk drive this CDC household guidance.',
         'Reptiles need expensive vets': 'Veterinary cost is a real ownership issue but not the public-health reason for the under-five guidance.',
-        'Children under 5 are allergic to reptile scales': 'The concern is infection from Salmonella exposure, not a universal allergy to scales.'
+        'Children under 5 commonly develop severe allergies to reptile scales': 'The concern is infection from Salmonella exposure, not a universal allergy to scales.'
       },
       q15: {
         'Tradition': 'The recommendation follows tick activity and local disease exposure, not tradition alone.',

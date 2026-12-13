@@ -1371,9 +1371,10 @@
                 return;
               }
               var ok = String(ch).trim().toLowerCase() === String(item.answer || '').trim().toLowerCase();
+              if (!ok && typeof ctx.support === 'function') ctx.support('diag_circuit_loop');
               var out = ctx.answer(ch, ok, {
                 correctText: L.cir_right || 'Correct observation.',
-                retryText: L.cir_retry || 'Check the circuit readout and try again.',
+                retryText: L.cir_retry || 'Trace the closed loop from battery (+) through the component back to (\u2212); check open switches and the live circuit readout, then try again.',
                 missedText: fmt(L.cir_missed || 'Expected answer: {answer}.', { answer: item.answer || '' }),
               });
               if (out === 'correct' || out === 'missed') {
@@ -1434,9 +1435,10 @@
               return;
             }
             var ok = gradeNumeric(raw, item.answer);
+            if (!ok && typeof ctx.support === 'function') ctx.support('diag_circuit_loop');
             var out = ctx.answer(raw, ok, {
               correctText: L.cir_right || 'Correct observation.',
-              retryText: L.cir_retry || 'Check the live circuit readout and try again.',
+              retryText: L.cir_retry || 'Check the closed loop and use Ohm\u2019s Law (V = I \u00d7 R) on the live circuit readout, then try again.',
               missedText: fmt(L.cir_missed || 'Expected answer: {answer}.', { answer: item.answer + (item.unit ? ' ' + item.unit : '') }),
             });
             if (out === 'correct' || out === 'missed') {
@@ -1795,9 +1797,10 @@
                 return;
               }
               var ok = String(ch).trim().toLowerCase() === String(item.answer || '').trim().toLowerCase();
+              if (!ok && typeof ctx.support === 'function') ctx.support('diag_data_measure');
               var out = ctx.answer(ch, ok, {
                 correctText: L.dat_right || 'Correct interpretation.',
-                retryText: L.dat_retry || 'Check the stats and try again.',
+                retryText: L.dat_retry || 'Check the axis scale and stats (Mean = sum \u00f7 count, Median = middle after sorting, Range = highest \u2212 lowest), then try again.',
                 missedText: fmt(L.dat_missed || 'Expected answer: {answer}.', { answer: item.answer || '' }),
               });
               if (out === 'correct' || out === 'missed') {
@@ -1862,9 +1865,10 @@
             var ok = isFinite(g) && isFinite(w) ? Math.abs(g - w) <= tol : raw.toLowerCase() === String(item.answer || '').trim().toLowerCase();
             var firstCheck = !statsOpen;
             statsOpen = true;
+            if (!ok && typeof ctx.support === 'function') ctx.support('diag_data_measure');
             var out = ctx.answer(raw, ok, {
               correctText: L.dat_right || 'Correct interpretation.',
-              retryText: L.dat_retry || 'Check the stats and try again.',
+              retryText: L.dat_retry || 'Mean = sum \u00f7 count, Median = middle after sorting, Range = highest \u2212 lowest. Check the stats and try again.',
               missedText: fmt(L.dat_missed || 'Expected answer: {answer}.', { answer: item.answer + (item.unit ? ' ' + item.unit : '') }),
             });
             if (out === 'correct' || out === 'missed') {
@@ -2803,6 +2807,7 @@
             var ok = targetType === 'left_heavy' ? (lT > rT) : targetType === 'right_heavy' ? (rT > lT) : (lT === rT);
             var wantTxt = targetType === 'left_heavy' ? 'Left torque > Right torque' : targetType === 'right_heavy' ? 'Right torque > Left torque' : ('Equal torque (L = ' + lT + ', R = ' + lT + ')');
             leverChecked = true;
+            if (!ok && typeof ctx.support === 'function') ctx.support('diag_forces_torque');
             var out = ctx.answer(resp, ok, {
               correctText: L.frc_right || 'Balanced forces confirmed.',
               retryText: L.frc_retry || 'Adjust weight or notch so Left force x distance matches Right force x distance.',
@@ -2942,9 +2947,10 @@
                   return;
                 }
                 var ok = String(ch).trim().toLowerCase() === String(item.answer || '').trim().toLowerCase();
+                if (!ok && typeof ctx.support === 'function') ctx.support('diag_forces_torque');
                 var out = ctx.answer(ch, ok, {
                   correctText: L.frc_right || 'Correct mechanical advantage prediction.',
-                  retryText: L.frc_retry || 'Compare ramp length and height, then try again.',
+                  retryText: L.frc_retry || 'Compare ramp length and height (longer ramp lowers effort force), then try again.',
                   missedText: fmt(L.frc_missed || 'Expected result: {answer}.', { answer: item.answer || '' }),
                 });
                 if (out === 'correct' || out === 'missed') {
@@ -3007,6 +3013,7 @@
               var rawTol = item && item.tolerance;
               var tol = (rawTol !== null && rawTol !== '' && rawTol !== undefined && typeof rawTol !== 'boolean' && isFinite(Number(rawTol)) && Number(rawTol) >= 0) ? Number(rawTol) : 0.05;
               var ok = isFinite(g) && isFinite(w) ? Math.abs(g - w) <= tol : raw.toLowerCase() === String(item.answer || '').trim().toLowerCase();
+              if (!ok && typeof ctx.support === 'function') ctx.support('diag_forces_torque');
               var out = ctx.answer(raw, ok, {
                 correctText: L.frc_right || 'Correct calculation.',
                 retryText: L.frc_retry || 'Check IMA = length / height and Effort = load / IMA.',

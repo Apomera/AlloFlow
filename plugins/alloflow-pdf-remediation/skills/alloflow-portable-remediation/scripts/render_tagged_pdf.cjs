@@ -760,6 +760,8 @@ function finalizeTaggedPdf(pdfPath, title, pdfuaPart, anchorTexts, opts) {
     const finalized = SHARED_PDF_CORE.finalizeTaggedPdfBytes(original, {
       title,
       pdfuaPart,
+      claimPdfuaId: o.claimPdfuaId,
+      direction: o.direction,
       anchorTexts,
       mathMlFragments: o.mathMlFragments,
       attachMathMlAf: o.attachMathMlAf,
@@ -1524,8 +1526,9 @@ function finalizeTaggedPdf(pdfPath, title, pdfuaPart, anchorTexts, opts) {
     }
   }
 
+  const xmpClaimPart = o.claimPdfuaId === false ? null : effectivePdfuaPart;
   const metadataNum = nextObjectNumber++;
-  const xmp = buildXmpPacket(title, effectivePdfuaPart);
+  const xmp = buildXmpPacket(title, xmpClaimPart);
   setReplacement(metadataNum, Buffer.concat([
     Buffer.from(`${metadataNum} 0 obj\n<</Type /Metadata /Subtype /XML /Length ${xmp.length}>>\nstream\n`, 'latin1'),
     xmp,
@@ -1535,8 +1538,12 @@ function finalizeTaggedPdf(pdfPath, title, pdfuaPart, anchorTexts, opts) {
   if (effectivePdfuaPart === 2 && !/\/Version\s*\/2\.0\b/.test(updatedCatalog)) {
     updatedCatalog = updatedCatalog.replace('/Type /Catalog', '/Type /Catalog\n/Version /2.0');
   }
+  const wantR2L = String(o.direction || '').toLowerCase() === 'rtl';
+  const vpEntries = wantR2L ? '/DisplayDocTitle true /Direction /R2L' : '/DisplayDocTitle true';
   if (!/\/ViewerPreferences\b/.test(updatedCatalog)) {
-    updatedCatalog = updatedCatalog.replace('/Type /Catalog', '/Type /Catalog\n/ViewerPreferences <</DisplayDocTitle true>>');
+    updatedCatalog = updatedCatalog.replace('/Type /Catalog', `/Type /Catalog\n/ViewerPreferences <<${vpEntries}>>`);
+  } else if (!/\/DisplayDocTitle\s+true\b/.test(updatedCatalog)) {
+    updatedCatalog = updatedCatalog.replace(/\/ViewerPreferences\s*<<([\s\S]*?)>>/, (_m, inner) => `/ViewerPreferences <<${inner.trim()} ${vpEntries}>>`);
   }
   if (attachedMathSpecs.length) {
     const sortedSpecs = [...attachedMathSpecs].sort((a, b) => (a.filename < b.filename ? -1 : (a.filename > b.filename ? 1 : 0)));
@@ -1618,7 +1625,7 @@ function finalizeTaggedPdf(pdfPath, title, pdfuaPart, anchorTexts, opts) {
     mathMlAfAttached,
     pdf2NamespaceAdded,
     structDestinationsConverted,
-    pdfuaIdentifierClaimed: Boolean(effectivePdfuaPart),
+    pdfuaIdentifierClaimed: Boolean(xmpClaimPart),
     pdfuaPart: effectivePdfuaPart,
   };
 }
@@ -1642,7 +1649,14 @@ async function render() {
   if (!['1', '2', 'none'].includes(pdfuaIdArg)) {
     throw new Error('--pdfua-id must be "1", "2", or "none".');
   }
-  const pdfuaPart = pdfuaIdArg === '2' ? 2 : (pdfuaIdArg === '1' ? 1 : null);
+  const pdfuaTargetArg = arg('--pdfua-target');
+  if (pdfuaTargetArg !== null && !['1', '2'].includes(pdfuaTargetArg)) {
+    throw new Error('--pdfua-target must be "1" or "2".');
+  }
+  const pdfuaPart = pdfuaTargetArg === '2' ? 2 : (pdfuaTargetArg === '1' ? 1 : (pdfuaIdArg === '2' ? 2 : (pdfuaIdArg === '1' ? 1 : null)));
+  const claimPdfuaId = pdfuaIdArg !== 'none';
+  const htmlDirMatch = /<html\b[^>]*\bdir\s*=\s*["']?(rtl|ltr)["']?/i.exec(input.html);
+  const direction = htmlDirMatch ? htmlDirMatch[1].toLowerCase() : 'ltr';
   const disableFinalize = process.env.ALLOFLOW_PORTABLE_DISABLE_UA_FINALIZE === '1';
   const attachMathMlAf = !disableFinalize && !process.argv.includes('--no-mathml-af');
   const mathInstrumented = attachMathMlAf
@@ -1714,7 +1728,7 @@ async function render() {
         extractHtmlTitle(input.html),
         pdfuaPart,
         extractAnchorTexts(input.html),
-        { mathMlFragments: mathInstrumented.fragments, attachMathMlAf },
+        { mathMlFragments: mathInstrumented.fragments, attachMathMlAf, claimPdfuaId, direction },
       );
       markers = structuralMarkers(input.pdfPath);
     } catch (error) {

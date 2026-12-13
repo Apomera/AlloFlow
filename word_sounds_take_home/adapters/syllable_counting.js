@@ -37,6 +37,8 @@ module.exports = {
     syllable_counting_answer: '{word} has {count}.',
     syllable_counting_count_one: '1 syllable',
     syllable_counting_count_other: '{n} syllables',
+    syllable_counting_slow: 'Hear it slowly',
+    syllable_counting_di_retry: 'Put your hand under your chin and tap Hear it slowly — count each time your chin drops.',
   },
   prepare: function (w, env) {
     var core = env.core;
@@ -93,6 +95,15 @@ module.exports = {
     var delivered = false;
     var busy = false;
     var token = 0;
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
+    var retryCue = !isCheck ? ctx.el('div', {
+      'data-di-retry-cue': '1',
+      style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;gap:8px',
+      hidden: true,
+    }, [
+      ctx.el('p', { class: 'muted', style: 'margin:0;font-weight:600', text: ctx.L.syllable_counting_di_retry || 'Put your hand under your chin and tap Hear it slowly — count each time your chin drops.' }),
+      ctx.el('button', { type: 'button', 'data-ws-hint': 'true', on: { click: function () { if (ctx.isDone() || isCheck) return; ctx.support('slowReplays'); ctx.play(item.wordAudio, 0.75); } }, text: ctx.L.syllable_counting_slow || 'Hear it slowly' }),
+    ]) : null;
     var countText = function (n) { return n === 1 ? ctx.L.syllable_counting_count_one : ctx.fmt(ctx.L.syllable_counting_count_other, { n: n }); };
     var shown = ctx.el('p', { 'aria-hidden': 'true', style: 'font-size:3rem;font-weight:800;margin:8px 0 4px;text-align:center', text: '0' });
     var pips = ctx.el('div', { 'data-clap-pips': '', 'aria-hidden': 'true', style: 'display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:24px;margin:0 0 8px' });
@@ -156,7 +167,7 @@ module.exports = {
       attempt++;
       taps = 0;
       if (outcome !== 'retry') delivered = false;
-      if (outcome === 'retry') { update(); if (!ctx.noFocus) { try { tap.focus({ preventScroll: true }); } catch (_) { try { tap.focus(); } catch (_) {} } } }
+      if (outcome === 'retry') { if (retryCue && !isCheck) retryCue.hidden = false; update(); if (!ctx.noFocus) { try { tap.focus({ preventScroll: true }); } catch (_) { try { tap.focus(); } catch (_) {} } } }
     } }, text: ctx.L.syllable_counting_submit });
     if (typeof ctx.keys === 'function') {
       ctx.keys(function (key) {
@@ -194,6 +205,7 @@ module.exports = {
     ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center' }, [tap]));
     ctx.root.appendChild(ctx.el('div', { class: 'row', style: 'justify-content:center;margin-top:12px' }, [undo, reset]));
     ctx.root.appendChild(status);
+    if (retryCue) ctx.root.appendChild(retryCue);
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [submit]));
     update();
     if (!ctx.isDone()) hear(ctx.skipDirections ? [item.wordAudio] : [item.promptAudio, item.wordAudio], true);

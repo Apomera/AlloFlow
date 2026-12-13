@@ -169,7 +169,11 @@ describe('Solar System Explorer improvements (2026-11-22)', () => {
     expect(html).toContain('1977 Voyager Grand Tour');
 
     const source = readFileSync(SOURCE, 'utf8');
-    expect(source).toContain("moonName: 'Charon'");
+    const pluto = document.createElement('template');
+    pluto.innerHTML = renderTool('solarSystem', {
+      solarSystem: { tutorialDismissed: true, selectedPlanet: 'Pluto', orreryMode: false },
+    });
+    expect(pluto.content.querySelector('button[data-solar-moon="charon"]')?.textContent).toBe('Charon');
     expect(source).toContain('var SOLAR_EPHEMERIS_ELEMENTS =');
   });
 

@@ -194,6 +194,7 @@ function GeminiBridgeView(props) {
   };
   return /*#__PURE__*/React.createElement("div", {
     "data-cold-path-screen": "true",
+    "data-help-key": "gemini_bridge_view",
     className: "space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-2 pb-10"
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-slate-900 text-slate-100 p-6 rounded-xl border border-slate-700 shadow-lg font-mono relative"
@@ -220,6 +221,7 @@ function GeminiBridgeView(props) {
   }) || `${steps.length} steps` : t('bridge.single_prompt_label') || 'Single prompt'), steps.length > 1 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-bridge-copy-all": "true",
+    "data-help-key": "gemini_bridge_copy_all",
     onClick: () => triggerCopy(steps.join('\n\n'), 'all'),
     className: "min-h-11 inline-flex items-center gap-1.5 font-sans text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400"
   }, /*#__PURE__*/React.createElement(Copy, {
@@ -245,6 +247,7 @@ function GeminiBridgeView(props) {
     className: "flex justify-end pt-2 border-t border-slate-700/50"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "gemini_bridge_copy_step",
     onClick: () => triggerCopy(promptStep, String(idx + 1)),
     className: "min-h-11 flex items-center gap-2 text-[11px] font-bold bg-slate-700 hover:bg-green-700 text-white px-3 py-1.5 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-400 uppercase tracking-wider"
   }, /*#__PURE__*/React.createElement(Copy, {
@@ -295,6 +298,7 @@ function SavedMathAssessmentView(props) {
   const scorePct = hasScore ? Number.isFinite(data.percentage) ? Math.round(data.percentage) : Math.round(data.score / data.total * 100) : null;
   return /*#__PURE__*/React.createElement("section", {
     "data-cold-path-screen": "true",
+    "data-help-key": "saved_math_assessment_view",
     "aria-labelledby": "saved-math-assessment-title",
     className: "max-w-4xl mx-auto space-y-5 p-4 sm:p-6"
   }, /*#__PURE__*/React.createElement("header", null, /*#__PURE__*/React.createElement("p", {
@@ -353,6 +357,7 @@ function SavedMathAssessmentView(props) {
     className: "text-slate-800 break-words"
   }, safeFormatInline(text(block.directive), false))))), isTeacherMode && /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "saved_math_assessment_edit",
     className: "min-h-[44px] rounded-lg bg-indigo-700 text-white px-4 py-2 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700",
     onClick: () => {
       setAssessmentBlocks(blocks.map((block, index) => ({
@@ -664,6 +669,7 @@ function StemArtworkHandoffView(props) {
   }, /*#__PURE__*/React.createElement("div", {
     ref: stemArtworkHandoffRef,
     "data-cold-path-screen": "true",
+    "data-help-key": "stem_artwork_handoff_modal",
     tabIndex: -1,
     role: "dialog",
     "aria-modal": "true",
@@ -708,6 +714,7 @@ function StemArtworkHandoffView(props) {
     className: "text-xs font-semibold tabular-nums text-slate-600"
   }, safeLabel.length, " / 80")), /*#__PURE__*/React.createElement("input", {
     id: "stem-artwork-label",
+    "data-help-key": "stem_artwork_handoff_label",
     type: "text",
     value: safeLabel,
     maxLength: 80,
@@ -729,6 +736,7 @@ function StemArtworkHandoffView(props) {
     className: "block text-sm font-bold text-slate-800"
   }, _alloS2T("cold_path.ui.save_to", "Save to")), /*#__PURE__*/React.createElement("select", {
     id: "stem-artwork-destination",
+    "data-help-key": "stem_artwork_handoff_destination",
     value: stemArtworkDestination,
     onChange: event => setStemArtworkDestination(event.target.value),
     className: "mt-1 w-full min-h-11 rounded-lg border border-slate-400 px-3 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
@@ -752,6 +760,7 @@ function StemArtworkHandoffView(props) {
     className: "min-h-11 px-4 rounded-lg border border-slate-400 text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
   }, _alloS2T("cold_path.ui.cancel", "Cancel")), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "stem_artwork_handoff_save",
     onClick: saveStemArtworkAsVisualSupport,
     disabled: !safeLabel.trim(),
     className: "min-h-11 px-4 rounded-lg bg-indigo-700 text-white text-sm font-bold hover:bg-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"

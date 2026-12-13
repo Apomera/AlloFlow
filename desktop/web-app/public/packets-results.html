@@ -93,6 +93,7 @@
     <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
       <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
     </p>
+    <p>Optional Google Drive delivery lives on a separate page (<a href="packets-drive.html">Send to Google Drive</a>) so this page keeps zero network access.</p>
   </div>
 </details>
 </header>
@@ -226,6 +227,11 @@
         <div id="learner-body"></div>
       </section>
 
+      <details id="language-goals-fold" class="take-more no-print">
+        <summary><span>Co-taught language goals (optional)</span> <span class="take-more-hint" id="language-goals-count">Track Reading, Writing, Listening &amp; Speaking goals and scaffold independence</span></summary>
+        <div id="language-goals-body" class="take-more-body"></div>
+      </details>
+
       <section id="take" class="take no-print" aria-labelledby="take-title">
         <h3 id="take-title">Take it with you</h3>
         <div class="take-row">
@@ -241,6 +247,16 @@
               <button type="button" class="btn" id="save-udl-csv">Save UDL &amp; supports (CSV)</button>
               <button type="button" class="btn" id="save-bundle">Save all of this as one file</button>
               <button type="button" class="btn" id="export-mtss">Export MTSS triage JSON</button>
+            </div>
+            <label class="radio results-lock-opt" id="lock-bundle-wrap"><input type="checkbox" id="lock-bundle"> <span>Lock saved results file with a passphrase (optional)</span></label>
+            <div class="vault-recovery-card" id="results-recovery-box" hidden role="region" aria-labelledby="results-recovery-title">
+              <p class="vault-recovery-title" id="results-recovery-title">Save your one-time recovery code</p>
+              <p class="hint">Write down or copy this code now. If you forget your passphrase later, this is the only way to unlock your saved results file.</p>
+              <p class="vault-recovery-code-row"><code id="results-recovery-code" class="vault-recovery-code"></code></p>
+              <div class="take-row">
+                <button type="button" class="btn btn-small" id="results-recovery-copy">Copy recovery code</button>
+                <button type="button" class="btn btn-text btn-small" id="results-recovery-done">I saved this code</button>
+              </div>
             </div>
             <div class="manual-merge-row">
               <div class="field">
@@ -278,6 +294,14 @@
                   <option value="rw">Kinyarwanda / Ikinyarwanda</option>
                   <option value="rn">Kirundi / Ikirundi</option>
                   <option value="ps">Pashto / پښتو</option>
+                  <option value="uk">Ukrainian / Українська</option>
+                  <option value="ru">Russian / Русский</option>
+                  <option value="hi">Hindi / हिन्दी</option>
+                  <option value="bn">Bengali / বাংলা</option>
+                  <option value="ur">Urdu / اردو</option>
+                  <option value="ne">Nepali / नेपाली</option>
+                  <option value="ko">Korean / 한국어</option>
+                  <option value="tl">Tagalog / Filipino</option>
                 </select>
               </div>
             </div>
@@ -287,6 +311,16 @@
               <button type="button" class="btn btn-small" id="export-all-student-docx" hidden>All student conference handouts (.zip)</button>
             </div>
             <p class="hint">The one file holds everything on this page: drop it here later to open where you left off. The MTSS triage file uses student codes only and keeps everything on this device.</p>
+          </div>
+        </details>
+        <details class="take-more" id="take-drive-handoff">
+          <summary><span>Send to Google Docs or Sheets (optional)</span> <span class="take-more-hint">Hands off a report to Send to Google Drive using your own school Class Mailbox</span></summary>
+          <div class="take-more-body">
+            <div class="take-row">
+              <button type="button" class="btn btn-small" id="send-csv-drive">Send summary CSV to Google Sheets</button>
+              <button type="button" class="btn btn-small" id="send-docx-drive">Send Word report to Google Docs</button>
+            </div>
+            <p class="hint">This page stays offline. Choosing an option above hands the file locally in this browser to Send to Google Drive, where you connect your own school Class Mailbox.</p>
           </div>
         </details>
         <p class="hint">The summary has one row for each result and opens in a spreadsheet. For a timed check, the column accuracy_of_attempted_pct is the share right of the questions the student reached (accuracy_pct also counts the ones not reached).</p>

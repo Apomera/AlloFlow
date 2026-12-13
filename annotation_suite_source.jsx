@@ -932,6 +932,7 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
       ref={boxRef}
       data-allo-anno="true"
       data-allo-recording="true"
+      data-help-key="annotation_recording_overlay"
       className="absolute z-[55] shadow-xl rounded-lg"
       role="region"
       aria-label={tr("annotation.ui.voice_note_recording_in_progress", "Voice note recording in progress")}
@@ -971,6 +972,7 @@ function RecordingOverlay({ x, y, elapsedSec, onStop, onCancel }) {
             ref={stopBtnRef}
             type="button"
             data-allo-recording-stop="true"
+            data-help-key="annotation_recording_stop"
             onClick={onStop}
             className="min-h-6 px-3 py-1 rounded text-xs font-bold text-white bg-red-700 hover:bg-red-800 flex items-center gap-1"
             aria-label={t("a11y.stop_save_recording")}
@@ -1033,6 +1035,7 @@ function HighlightOverlay({ a, onDelete }) {
       })}
       <div
         data-allo-anno="true"
+        data-help-key="annotation_highlight_overlay"
         className="group absolute pointer-events-auto z-30"
         style={{
           top: a.rects[0].y,
@@ -1048,6 +1051,7 @@ function HighlightOverlay({ a, onDelete }) {
           <button
             type="button"
             data-allo-anno-del="true"
+            data-help-key="annotation_highlight_delete"
             onClick={function (e) { e.stopPropagation(); onDelete(a.id); }}
             className={'alloflow-anno-touch-reveal absolute pointer-events-auto group-hover:opacity-100 group-focus-within:opacity-100 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-opacity motion-reduce:transition-none ' + (hovered ? 'opacity-100' : 'opacity-0')}
             style={{
@@ -1172,6 +1176,7 @@ function DrawingOverlay({ a, onDelete }) {
   return (
     <div role="group"
       data-allo-anno="true"
+      data-help-key="annotation_drawing_overlay"
       className="absolute pointer-events-none z-40"
       style={{ top: svgY, left: svgX, width: svgW, height: svgH }}
       aria-label={shapeLabel + ': ' + title}
@@ -1184,6 +1189,7 @@ function DrawingOverlay({ a, onDelete }) {
         <button
           type="button"
           data-allo-anno-del="true"
+          data-help-key="annotation_drawing_delete"
           onClick={function (e) { e.stopPropagation(); onDelete(a.id); }}
           className="alloflow-anno-touch-reveal absolute pointer-events-auto opacity-0 hover:opacity-100 focus:opacity-100 focus-visible:opacity-100 transition-opacity motion-reduce:transition-none"
           style={{

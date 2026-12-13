@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T03:02:08.451Z",
+  "generatedAt": "2026-12-13T19:07:09.985Z",
   "sourceCount": 7,
   "languageCount": 63,
   "expectedLanguageCount": 63,
@@ -76,6 +76,22 @@
       "value": "Genereert alle resources in het huidige plan",
       "english": "Generates every resource in the current plan",
       "current": "Genereert alle bronnen in het huidige plan"
+    },
+    {
+      "source": "cmd-delta-20260801",
+      "slug": "lao",
+      "key": "cmd.apply_lesson_template_which",
+      "value": "ແມ່ແບບໃດ?",
+      "english": "Which template? ",
+      "current": "ແມ່ແບບໃດ? "
+    },
+    {
+      "source": "cmd-delta-20260801",
+      "slug": "lao",
+      "key": "cmd.rebuild_lesson_step_which",
+      "value": "ຂັ້ນຕອນໃດ?",
+      "english": "Which step? ",
+      "current": "ຂັ້ນຕອນໃດ? "
     },
     {
       "source": "cmd-delta-20260816",
@@ -822,6 +838,6 @@
     "placeholderMismatch": 0,
     "duplicateConflicts": 0,
     "recoverable": 0,
-    "superseded": 93
+    "superseded": 95
   }
 }

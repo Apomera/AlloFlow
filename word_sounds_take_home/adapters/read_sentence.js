@@ -73,6 +73,7 @@ module.exports = {
     read_sentence_correct: 'Yes! That word finishes the sentence.',
     read_sentence_missed: 'The word {word} finishes the sentence.',
     read_sentence_answer_mark: '(the answer)',
+    read_sentence_di_retry: 'Re-read the words right before and after the blank aloud, then try a remaining word.',
   },
   prepare: function (w, env) {
     remember(w, env);
@@ -129,6 +130,14 @@ module.exports = {
       if (sylOn) ctx.support('syllableDots');
     } }, text: ctx.L.read_sentence_syllable_dots || 'Syllable dots (\u00b7)' });
     var after = ctx.el('div', { class: 'row' });
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
+    var retryCue = !isCheck ? ctx.el('p', {
+      class: 'muted',
+      'data-di-retry-cue': '1',
+      style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+      text: ctx.L.read_sentence_di_retry || 'Re-read the words right before and after the blank aloud, then try a remaining word.',
+    }) : null;
     var picEl = picture ? ctx.el('img', { class: 'picture', src: picture, alt: 'Picture clue' }) : null;
     ctx.root.appendChild(ctx.el('p', { class: 'letters', text: ctx.L.read_sentence_prompt }));
     if (picture) ctx.root.appendChild(ctx.el('p', { class: 'muted', text: ctx.L.read_sentence_picture_practice }));
@@ -148,8 +157,9 @@ module.exports = {
         on: { click: function () {
           if (ctx.isDone() || choose.getAttribute('aria-disabled') === 'true') return;
           var outcome = ctx.answer(option, right, { correctText: ctx.L.read_sentence_correct, missedText: ctx.fmt(ctx.L.read_sentence_missed, { word: item.target }) });
-          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
+          if (outcome !== 'correct' && !isCheck) {
             box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+            if (outcome === 'retry' && retryCue) retryCue.hidden = false;
             if (outcome === 'retry' && !ctx.noFocus) {
               var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
               if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
@@ -160,6 +170,7 @@ module.exports = {
       cards.push({ box: box, choose: choose, right: right });
       list.appendChild(box);
     });
+    if (retryCue) ctx.root.appendChild(retryCue);
     ctx.root.appendChild(list);
     ctx.root.appendChild(after);
     if (typeof ctx.keys === 'function') {

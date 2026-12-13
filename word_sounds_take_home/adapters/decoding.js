@@ -39,6 +39,10 @@ module.exports = {
     decoding_correct: 'Yes! You read the word.',
     decoding_missed: 'This picture goes with {word}.',
     decoding_answer_mark: '(the answer)',
+    decoding_chunk_cue: 'Sound out each part from left to right, then try again.',
+    decoding_chunk_label: 'Sound parts for reading',
+    decoding_sound_tap_cue: 'Tap each sound part left to right, then blend the word.',
+    decoding_hear_part: 'Hear sound {part}',
   },
   prepare: function (w, env) {
     remember(w, env);
@@ -67,13 +71,84 @@ module.exports = {
     // The app speaks only its prompt text; setup does not prepare a clip for
     // it, so a pack that has one is a bonus, not a requirement.
     var prompt = env.packClip('Read the word, then tap its picture!');
-    return { item: { target: word, printed: word, prompt: prompt,
+    // 2026-12-12 (Wave 4): Carry visual-only grapheme chunks for Practice retry scaffolding
+    // (never speaks the answer word, preserving decoding construct validity).
+    var mapBoard = w && w.activityItems && w.activityItems.mapping;
+    var phonemes = Array.isArray(w && w.phonemes) ? w.phonemes : [];
+    var chunkCands = [
+      mapBoard && Array.isArray(mapBoard.graphemes) ? mapBoard.graphemes : null,
+      w && Array.isArray(w.graphemes) ? w.graphemes : null,
+      phonemes.length ? phonemes.map(function (p) { return p && typeof p === 'object' ? p.grapheme : ''; }) : null,
+      word.length >= 2 ? word.split('') : null,
+    ];
+    var chunks = null;
+    for (var ci = 0; ci < chunkCands.length; ci++) {
+      var cand = chunkCands[ci];
+      if (Array.isArray(cand) && cand.length >= 2 &&
+        cand.every(function (v) { return typeof v === 'string' && v.trim(); }) &&
+        cand.join('').trim().toLowerCase() === target) {
+        chunks = cand.map(function (v) { return String(v).trim().toLowerCase(); });
+        break;
+      }
+    }
+    var itemObj = { target: word, printed: word, prompt: prompt,
       choices: kept,
-      introAudio: prompt ? [prompt] : [], answerAudio: [] } };
+      introAudio: prompt ? [prompt] : [], answerAudio: [] };
+    if (chunks) {
+      itemObj.chunks = chunks;
+      // Optional per-chunk phoneme clips (never the whole word) for Practice retry sound-out bar.
+      if (phonemes.length === chunks.length && typeof env.phonemeClip === 'function' && typeof env.label === 'function') {
+        var pClips = phonemes.map(function (p) {
+          var lbl = env.label(p);
+          return lbl ? env.phonemeClip(lbl) : null;
+        });
+        if (pClips.every(Boolean)) itemObj.chunkAudio = pClips;
+      }
+    }
+    return { item: itemObj };
   },
   render: function (item, ctx) {
     var cards = [];
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
     var norm = function (s) { return String(s == null ? '' : s).toLowerCase().trim(); };
+    var scaffoldEl = null;
+    var scaffoldShown = false;
+    if (!isCheck && Array.isArray(item.chunks) && item.chunks.length >= 2) {
+      var hasPartAudio = Array.isArray(item.chunkAudio) && item.chunkAudio.length === item.chunks.length;
+      var chunkRow = ctx.el('div', { class: 'decode-chunks', dir: 'ltr', 'aria-hidden': hasPartAudio ? null : 'true' },
+        item.chunks.map(function (ch, idx) {
+          var part = String(ch);
+          var inner = [
+            ctx.el('span', { class: 'decode-chunk-txt', text: part }),
+            ctx.el('span', { class: 'decode-chunk-dot', text: part.length > 1 ? '\u2014' : '\u2022' }),
+          ];
+          if (hasPartAudio) {
+            return ctx.el('button', {
+              type: 'button',
+              class: 'decode-chunk',
+              'data-decoding-sound-part': String(idx),
+              'aria-label': ctx.fmt(ctx.L.decoding_hear_part || 'Hear sound {part}', { part: part }),
+              on: { click: function () { if (ctx.isDone()) return; ctx.support('decodingSoundPart'); ctx.play(item.chunkAudio[idx]); } },
+            }, inner);
+          }
+          return ctx.el('span', { class: 'decode-chunk' }, inner);
+        }));
+      var cueTxt = hasPartAudio
+        ? (ctx.L.decoding_sound_tap_cue || 'Tap each sound part left to right, then blend the word.')
+        : (ctx.L.decoding_chunk_cue || 'Sound out each part from left to right, then try again.');
+      scaffoldEl = ctx.el('div', {
+        'data-decoding-scaffold': '1',
+        'data-decoding-sounds': hasPartAudio ? '1' : null,
+        'data-di-retry-cue': '1',
+        class: 'decode-scaffold',
+        role: 'group',
+        'aria-label': ctx.L.decoding_chunk_label || 'Sound parts for reading',
+        hidden: true,
+      }, [
+        chunkRow,
+        ctx.el('p', { class: 'decode-scaffold-cue', text: cueTxt }),
+      ]);
+    }
     var list = ctx.el('ul', { class: 'choices' });
     item.choices.forEach(function (choice, i) {
       var right = norm(choice.text) === norm(item.target);
@@ -88,8 +163,16 @@ module.exports = {
             correctText: ctx.L.decoding_correct,
             missedText: ctx.fmt(ctx.L.decoding_missed, { word: item.printed }),
           });
-          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
+          if (outcome !== 'correct' && !isCheck) {
             box.classList.add('tried'); pick.setAttribute('aria-disabled', 'true');
+            if (outcome === 'retry' && scaffoldEl) {
+              scaffoldEl.hidden = false;
+              if (!scaffoldShown) {
+                scaffoldShown = true;
+                ctx.support('decodingScaffold');
+              }
+              ctx.announce(ctx.L.decoding_chunk_cue || 'Sound out each part from left to right, then try again.');
+            }
             if (outcome === 'retry' && !ctx.noFocus) {
               var nx = cards.filter(function (c) { return c.pick.getAttribute('aria-disabled') !== 'true'; })[0];
               if (nx && nx.pick && typeof nx.pick.focus === 'function') { try { nx.pick.focus({ preventScroll: true }); } catch (_) { try { nx.pick.focus(); } catch (_) {} } }
@@ -103,6 +186,7 @@ module.exports = {
     ctx.root.appendChild(ctx.el('p', { class: 'letters', text: ctx.L.decoding_prompt }));
     // The printed word, as the app shows it (CSS capitalize).
     ctx.root.appendChild(ctx.el('p', { class: 'letters', lang: 'en', dir: 'ltr', style: 'font-size:clamp(2rem,9vw,3rem);text-transform:capitalize;margin:8px 0;overflow-wrap:anywhere', text: item.printed }));
+    if (scaffoldEl) ctx.root.appendChild(scaffoldEl);
     if (item.prompt) {
       ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
         ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.prompt); } }, text: ctx.L.decoding_hear_instructions }),

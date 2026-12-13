@@ -1516,7 +1516,7 @@ function _alloE2T(key, fallback, params) {
     var val = String(props.value || '');
     var maxLen = props.max || 800;
     return (
-      <div className="rle-card" style={{ padding: '12px', borderRadius: '12px', background: '#fff', border: '1px solid #94a3b8' }}>
+      <div className="rle-card" data-help-key="research_lane_textarea" style={{ padding: '12px', borderRadius: '12px', background: '#fff', border: '1px solid #94a3b8' }}>
         <label style={{ fontSize: '12px', fontWeight: 700, color: '#1e293b', display: 'block' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
             <span>{props.label}</span>
@@ -1752,7 +1752,7 @@ function _alloE2T(key, fallback, params) {
 
     if (!editing && sp && sp.name) {
       return (
-        <div className="rle-badge-warn" style={{ padding: '8px 12px', borderRadius: '10px',
+        <div className="rle-badge-warn" data-help-key="engineering_stakeholder_card" style={{ padding: '8px 12px', borderRadius: '10px',
           background: '#fff7ed', border: '1px solid #d97706',
           display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <span aria-hidden="true" style={{ fontSize: '20px' }}>{'\u{1F465}'}</span>
@@ -1791,7 +1791,7 @@ function _alloE2T(key, fallback, params) {
     if (!editable) return null;
 
     return (
-      <div className="rle-badge-warn" style={{ padding: '14px', borderRadius: '14px',
+      <div className="rle-badge-warn" data-help-key="engineering_stakeholder_card" style={{ padding: '14px', borderRadius: '14px',
         background: '#fff7ed', border: '1px solid #d97706',
         display: 'flex', flexDirection: 'column', gap: '10px' }}>
         <h4 style={{ margin: 0, fontSize: '13px', fontWeight: 800, color: '#7c2d12' }}>
@@ -1831,7 +1831,7 @@ function _alloE2T(key, fallback, params) {
           </label>
           <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
             {tr(t, 'engineering.stakeholder_access', 'How can you reach them?')} *
-            <select className="rle-input" value={draft.accessNote || ''} onChange={function (e) { setDraft(Object.assign({}, draft, { accessNote: e.target.value })); }}
+            <select className="rle-input" data-help-key="engineering_stakeholder_access" value={draft.accessNote || ''} onChange={function (e) { setDraft(Object.assign({}, draft, { accessNote: e.target.value })); }}
               style={{ marginTop: '2px', width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px',
                 border: '1px solid #64748b', fontSize: '12px', fontFamily: 'inherit', background: '#fff', color: '#0f172a' }}>
               <option value="">{tr(t, 'engineering.ui.pick', '— pick —')}</option>
@@ -1842,7 +1842,7 @@ function _alloE2T(key, fallback, params) {
           </label>
           <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
             {tr(t, 'engineering.stakeholder_epistemic', 'How do you know what they need?')} *
-            <select className="rle-input" value={draft.epistemicStatus || ''} onChange={function (e) { setDraft(Object.assign({}, draft, { epistemicStatus: e.target.value })); }}
+            <select className="rle-input" data-help-key="engineering_stakeholder_epistemic" value={draft.epistemicStatus || ''} onChange={function (e) { setDraft(Object.assign({}, draft, { epistemicStatus: e.target.value })); }}
               style={{ marginTop: '2px', width: '100%', minHeight: '44px', padding: '8px 10px', borderRadius: '6px',
                 border: '1px solid #64748b', fontSize: '12px', fontFamily: 'inherit', background: '#fff', color: '#0f172a' }}>
               <option value="">{tr(t, 'engineering.ui.pick', '— pick —')}</option>
@@ -1860,7 +1860,7 @@ function _alloE2T(key, fallback, params) {
               {(draft.whyThisStakeholderJustification || '').trim().length} / {floors.stakeholderJust}+
             </span>
           </span>
-          <textarea className="rle-input" value={draft.whyThisStakeholderJustification || ''} rows={3} maxLength={800}
+          <textarea className="rle-input" data-help-key="engineering_stakeholder_why" value={draft.whyThisStakeholderJustification || ''} rows={3} maxLength={800}
             onChange={function (e) { setDraft(Object.assign({}, draft, { whyThisStakeholderJustification: e.target.value })); }}
             placeholder={tr(t, 'engineering.stakeholder_why_ph', 'What is at stake for them? Why is this design for THEM and not a generic user?')}
             style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
@@ -1877,7 +1877,7 @@ function _alloE2T(key, fallback, params) {
               {tr(t, 'common.cancel', 'Cancel')}
             </button>
           )}
-          <button type="button" disabled={!canSave} onClick={save}
+          <button type="button" data-help-key="engineering_stakeholder_save" disabled={!canSave} onClick={save}
             style={{ minHeight: '44px', padding: '10px 16px', borderRadius: '999px',
               background: canSave ? '#b45309' : '#475569', color: '#fff', border: 'none',
               fontWeight: 800, fontSize: '12px', cursor: canSave ? 'pointer' : 'not-allowed' }}>
@@ -2265,7 +2265,7 @@ function _alloE2T(key, fallback, params) {
     };
 
     return (
-      <div className="rle-card" style={{ padding: '12px', borderRadius: '12px',
+      <div className="rle-card" data-help-key="engineering_candidate_card" style={{ padding: '12px', borderRadius: '12px',
         background: '#fff', border: '1px solid #94a3b8',
         display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
@@ -2280,7 +2280,7 @@ function _alloE2T(key, fallback, params) {
         </label>
         <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
           {tr(t, 'engineering.candidate_sketch', 'Sketch (text describing it; or a voice note; or paste a sketch URL)')} *
-          <textarea className="rle-input" value={draft.sketchText || ''} rows={3} maxLength={800}
+          <textarea className="rle-input" data-help-key="engineering_candidate_sketch" value={draft.sketchText || ''} rows={3} maxLength={800}
             onChange={function (e) { setDraft(Object.assign({}, draft, { sketchText: e.target.value })); }}
             placeholder={tr(t, 'engineering.candidate_sketch_ph', 'Describe the concept in enough detail that someone else could draw it.')}
             style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
@@ -2314,7 +2314,7 @@ function _alloE2T(key, fallback, params) {
             })}
           </div>
           <div style={{ marginTop: '4px', display: 'flex', gap: '4px' }}>
-            <input className="rle-input" type="text" value={matInput} maxLength={40}
+            <input className="rle-input" data-help-key="engineering_candidate_materials" type="text" value={matInput} maxLength={40}
               aria-label={tr(t, 'engineering.material_label', 'Add material')}
               onChange={function (e) { setMatInput(e.target.value); }}
               onKeyDown={function (e) {
@@ -2331,7 +2331,7 @@ function _alloE2T(key, fallback, params) {
                 fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}>+</button>
           </div>
         </div>
-        <div>
+        <div data-help-key="engineering_candidate_satisfies">
           <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
             {tr(t, 'engineering.candidate_satisfies', 'Constraints this concept satisfies')}
           </label>
@@ -2352,7 +2352,7 @@ function _alloE2T(key, fallback, params) {
             })}
           </div>
         </div>
-        <div>
+        <div data-help-key="engineering_candidate_punts">
           <label style={{ fontSize: '11px', fontWeight: 700, color: puntsValid ? '#7c2d12' : '#b91c1c' }}>
             {tr(t, 'engineering.candidate_punts', 'Constraints this concept PUNTS')} {tr(t, 'engineering.ui.1_what_does_it_give_up', '* (≥1 — what does it give up?)')}
           </label>
@@ -2380,7 +2380,7 @@ function _alloE2T(key, fallback, params) {
         </div>
         <label style={{ fontSize: '11px', fontWeight: 700, color: '#7c2d12' }}>
           {tr(t, 'engineering.candidate_assumption', 'Riskiest assumption')}
-          <textarea className="rle-input" value={draft.riskiestAssumption || ''} rows={2} maxLength={400}
+          <textarea className="rle-input" data-help-key="engineering_candidate_assumption" value={draft.riskiestAssumption || ''} rows={2} maxLength={400}
             onChange={function (e) { setDraft(Object.assign({}, draft, { riskiestAssumption: e.target.value })); }}
             placeholder={tr(t, 'engineering.candidate_assumption_ph', 'If this concept fails, the most likely reason is…')}
             style={{ marginTop: '2px', width: '100%', boxSizing: 'border-box',
@@ -2397,7 +2397,7 @@ function _alloE2T(key, fallback, params) {
               {tr(t, 'common.cancel', 'Cancel')}
             </button>
           )}
-          <button type="button" disabled={!canSave}
+          <button type="button" data-help-key="engineering_candidate_save" disabled={!canSave}
             onClick={function () {
               if (!canSave) return;
               onSave(Object.assign({}, draft, {

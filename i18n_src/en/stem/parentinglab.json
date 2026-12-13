@@ -113,6 +113,18 @@
     "dials_next": "Next scene →",
     "dials_done": "All scenes rated. The RCT core module (in expert review) picks up where the dials leave off: the specific skills with trial evidence.",
     "saved_rules": "Rules I want to ask about",
-    "saved_rules_sub": "Saved from the Education Law Navigator. Bring the citation, not a paraphrase."
+    "saved_rules_sub": "Saved from the Education Law Navigator. Bring the citation, not a paraphrase.",
+    "speech_stopped_sr": "Read aloud stopped.",
+    "audio_muted_sr": "Audio is muted.",
+    "stop_btn": "Stop",
+    "listen_btn": "Listen",
+    "prep_copied_sr": "Meeting-prep checklist copied.",
+    "prep_copy_fail_sr": "Clipboard unavailable. Use Download .txt instead.",
+    "copy_prep": "Copy prep sheet",
+    "prep_downloaded_sr": "Meeting-prep checklist downloaded (.txt).",
+    "prep_download_fail_sr": "Download unavailable in this environment.",
+    "download_prep": "Download .txt",
+    "prep_reset_sr": "Checklist cleared for your next meeting.",
+    "reset_prep": "Reset checklist"
   }
 }

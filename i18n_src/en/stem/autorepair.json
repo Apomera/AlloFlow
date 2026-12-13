@@ -977,6 +977,8 @@
     "gauge_underhood": "Engine Bay (3D)",
     "gauge_tyre": "Wheel Station (3D)",
     "gauge_repairbay": "Repair Bay (3D)",
-    "gauge_shop_modules": "Active Modules"
+    "gauge_shop_modules": "Active Modules",
+    "audio_muted": "Audio is muted in top bar",
+    "listen_log_summary": "🔊 Listen to summary"
   }
 }

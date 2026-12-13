@@ -88,7 +88,16 @@ const STUDIO_STRING_PREFIXES = [
 ];
 const isStudioSectionKey = (k) => STUDIO_STRING_SECTIONS.has(k) || STUDIO_STRING_PREFIXES.some((p) => k.startsWith(p));
 
-function derive(sourceText, files = readerFiles()) {
+function resolveToolShard(toolKey, shardIndex, aliasShards, io) {
+  if (shardIndex && shardIndex.tools && Object.prototype.hasOwnProperty.call(shardIndex.tools, toolKey)) {
+    return io.shardIndexForTool(toolKey, shardIndex);
+  }
+  const norm = String(toolKey || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (norm && aliasShards.has(norm)) return aliasShards.get(norm);
+  return io.shardIndexForTool(toolKey, shardIndex);
+}
+
+function derive(sourceText, files = readerFiles(), { root = ROOT } = {}) {
   const strings = JSON.parse(sourceText);
   if (!strings || typeof strings !== 'object' || !strings.stem || typeof strings.stem !== 'object') {
     throw new Error('ui_strings.js has no stem section');
@@ -114,11 +123,21 @@ function derive(sourceText, files = readerFiles()) {
     else boot[top] = value;
   }
   const io = require('./i18n/lang_pack_io.cjs');
-  const shardIndex = io.computeShardIndex(strings);
+  const shardIndex = io.readShardIndex(path.join(root, 'lang')) || io.computeShardIndex(strings);
+  const aliasShards = new Map();
+  if (shardIndex && shardIndex.tools && typeof shardIndex.tools === 'object') {
+    for (const [k, v] of Object.entries(shardIndex.tools)) {
+      const n = Number(v);
+      const norm = String(k || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (norm && Number.isInteger(n) && n >= 1 && n <= shardIndex.shardCount && !aliasShards.has(norm)) {
+        aliasShards.set(norm, n);
+      }
+    }
+  }
   const stemShards = {};
   for (const shardName of shardIndex.shards) stemShards[shardName] = { stem: {} };
   for (const toolKey of Object.keys(strings.stem)) {
-    const idx = io.shardIndexForTool(toolKey, shardIndex);
+    const idx = resolveToolShard(toolKey, shardIndex, aliasShards, io);
     stemShards[`p${idx}`].stem[toolKey] = strings.stem[toolKey];
   }
   const stemShardTexts = {};
@@ -152,7 +171,7 @@ function run({ check = false, root = ROOT } = {}) {
   const studiosPath = path.join(root, 'ui_strings_studios.js');
   const stemPath = path.join(root, 'ui_strings_stem.js');
   if (!fs.existsSync(sourcePath)) { console.log('ui_strings split: no ui_strings.js, skipped'); return 0; }
-  const out = derive(fs.readFileSync(sourcePath, 'utf8'), readerFiles(root));
+  const out = derive(fs.readFileSync(sourcePath, 'utf8'), readerFiles(root), { root });
   const pairs = [
     [corePath, out.core],
     [bootPath, out.boot],

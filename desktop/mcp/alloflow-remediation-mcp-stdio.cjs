@@ -92,8 +92,29 @@ const Driver = require(path.join(__dirname, 'remediation_headless_driver.cjs'));
 const Narration = require('./remediation_narration.cjs');
 const Verification = require('./remediation_verification.cjs');
 const AccessibleHtmlEdit = require('./accessible_html_edit.cjs');
+const FactReview = require('./fact_review_core.cjs');
 const PdfAnnotations = require('./pdf_annotations.cjs');
 const EpubValidation = require('./remediation_epub_validation.cjs');
+const { BoundedOutput } = require('./agent_core_stdio_security.cjs');
+
+// Treat uninterpolated MCPB ${user_config.*} placeholders as unset before any
+// config, root boundary, or provider backend reads process.env.
+for (const _envKey of [
+  'GEMINI_API_KEY',
+  'ALLOFLOW_MCP_ALLOWED_ROOTS',
+  'ALLOFLOW_MCP_MODEL_KEY',
+  'ANTHROPIC_API_KEY',
+  'OPENAI_API_KEY',
+  'ALLOFLOW_MCP_MODEL_NAME',
+  'ALLOFLOW_MCP_VISION_MODEL',
+  'ALLOFLOW_MCP_MODEL_BASE',
+  'ALLOFLOW_MCP_TOOLSETS',
+]) {
+  const _envVal = process.env[_envKey];
+  if (typeof _envVal === 'string' && /^\$\{user_config\.[^}]+\}$/.test(_envVal.trim())) {
+    delete process.env[_envKey];
+  }
+}
 
 const SERVER_INFO = { name: 'alloflow-remediation', title: 'AlloFlow PDF Remediation (local)', version: require('./connector_version.cjs') };
 const SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -158,20 +179,34 @@ function remediationPromptText(document, goal) {
 }
 
 const MCP_LOG_LEVELS = ['debug', 'info', 'notice', 'warning', 'error', 'critical', 'alert', 'emergency'];
-let clientLogLevelIndex = -1; // disabled until client calls logging/setLevel
-const RESOURCE_SUBSCRIPTIONS = new Set();
+let clientLogLevelIndex = -1; // stdio session: disabled until client calls logging/setLevel
+const RESOURCE_SUBSCRIPTIONS = new Set(); // stdio session resource subscriptions
 const MAX_RESOURCE_SUBSCRIPTIONS = 256;
 
 function emitMcpLog(level, message, logger = 'alloflow-remediation') {
-  if (clientLogLevelIndex < 0 || !initialized) return;
   const idx = MCP_LOG_LEVELS.indexOf(level);
-  if (idx < 0 || idx < clientLogLevelIndex) return;
-  send({ jsonrpc: '2.0', method: 'notifications/message', params: { level, logger, data: String(message).slice(0, 1000) } });
+  if (idx < 0) return;
+  const payload = { jsonrpc: '2.0', method: 'notifications/message', params: { level, logger, data: String(message).slice(0, 1000) } };
+  if (initialized && clientLogLevelIndex >= 0 && idx >= clientLogLevelIndex) {
+    sendStdioOnly(payload);
+  }
+  for (const sess of HTTP_SESSIONS.values()) {
+    if (sess && sess.logLevelIndex >= 0 && idx >= sess.logLevelIndex && sess.sseClients && sess.sseClients.size) {
+      send(payload, sess.id);
+    }
+  }
 }
 
 function notifyResourceUpdated(uri) {
-  if (!initialized || !RESOURCE_SUBSCRIPTIONS.has(uri)) return;
-  send({ jsonrpc: '2.0', method: 'notifications/resources/updated', params: { uri } });
+  const payload = { jsonrpc: '2.0', method: 'notifications/resources/updated', params: { uri } };
+  if (initialized && RESOURCE_SUBSCRIPTIONS.has(uri)) {
+    sendStdioOnly(payload);
+  }
+  for (const sess of HTTP_SESSIONS.values()) {
+    if (sess && sess.subscriptions && sess.subscriptions.has(uri) && sess.sseClients && sess.sseClients.size) {
+      send(payload, sess.id);
+    }
+  }
 }
 
 function notifyJobResource(jobId, suffix) {
@@ -204,7 +239,7 @@ const PROGRESS_MIN_INTERVAL_MS = 250; // coalesce bursts; the pipeline can chatt
 // Returns an onLog sink that emits notifications/progress, or null when the
 // client did not opt in by sending _meta.progressToken (progress is opt-in per
 // spec — an unsolicited progress notification is a protocol violation).
-function makeProgressReporter(token) {
+function makeProgressReporter(token, sessionId) {
   if (token === undefined || token === null) return null;
   let seen = 0;       // counts EVERY telemetry line, so `progress` stays monotonic
   let lastSentAt = 0; // even across the lines the throttle drops
@@ -218,7 +253,7 @@ function makeProgressReporter(token) {
       jsonrpc: '2.0',
       method: 'notifications/progress',
       params: { progressToken: token, progress: seen, message: String(line).slice(0, 300) },
-    });
+    }, sessionId || null);
   };
 }
 
@@ -337,8 +372,13 @@ function invalidParams(message) { const e = new Error(message); e.rpcCode = -326
 // constrain document and artifact paths, including linked filesystem components. This is an
 // application guard, not an OS sandbox against another local process racing directory changes.
 const ALLOWED_ROOTS = (process.env.ALLOFLOW_MCP_ALLOWED_ROOTS || '')
-  .split(path.delimiter).map((s) => s.trim()).filter(Boolean).map((s) => path.resolve(s));
+  .split(path.delimiter)
+  .map((s) => s.trim())
+  .filter((s) => Boolean(s) && !/^\$\{user_config\.[^}]+\}$/.test(s))
+  .map((s) => path.resolve(s));
 let SESSION_ALLOWED_ROOTS = [];
+let SESSION_ROOTS_FAILED_CLOSED = false;
+let SESSION_ROOTS_PROMISE = null;
 const allowedRootIdentities = new Map();
 
 function effectiveAllowedRoots() {
@@ -354,48 +394,78 @@ function isInsideRoot(target, root) {
 }
 
 function enforceAllowedRoot(resolvedPath, label) {
+  if (process.platform === 'win32') {
+    const rawStr = String(resolvedPath || '');
+    const afterDrive = /^[A-Za-z]:/.test(rawStr) ? rawStr.slice(2) : rawStr;
+    if (afterDrive.includes(':')) {
+      throw invalidParams(label + ' contains a disallowed alternate data stream separator.');
+    }
+  }
   const roots = effectiveAllowedRoots();
-  if (!roots.length) return resolvedPath;
+  if (!roots.length) {
+    if (SESSION_ROOTS_FAILED_CLOSED) {
+      throw invalidParams(label + ' cannot be accessed because the MCP client declared roots support but returned no accessible roots.');
+    }
+    return resolvedPath;
+  }
   const target = path.resolve(resolvedPath);
+  if (process.platform === 'win32') {
+    const targetAfterDrive = /^[A-Za-z]:/.test(target) ? target.slice(2) : target;
+    if (targetAfterDrive.includes(':')) {
+      throw invalidParams(label + ' contains a disallowed alternate data stream separator.');
+    }
+  }
   const root = roots.find((candidate) => isInsideRoot(target, candidate));
   if (!root) throw invalidParams(label + ' is outside the folders this connector is allowed to use.');
   const reject = () => { throw invalidParams(label + ' crosses a linked, changed, or unavailable filesystem boundary.'); };
   const samePath = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
   const sameFile = (a, b) => a.dev === b.dev && a.ino === b.ino && a.mode === b.mode;
-  // Check every existing component, including the configured root's ancestors.
-  // New outputs may have missing suffixes, but their nearest ancestor must be real.
-  const inspect = (absolute, allowMissing) => {
-    const parsed = path.parse(absolute);
-    let current = parsed.root, missing = false;
-    const checked = [];
-    for (const part of [''].concat(absolute.slice(parsed.root.length).split(path.sep).filter(Boolean))) {
-      if (part) current = path.join(current, part);
-      if (missing) continue;
-      let before;
-      try { before = fs.lstatSync(current, { bigint: true }); }
-      catch (error) {
-        if (allowMissing && error.code === 'ENOENT') { missing = true; continue; }
-        reject();
-      }
-      if (before.isSymbolicLink() || (!before.isDirectory() && current !== absolute)) reject();
-      let canonical;
-      try { canonical = fs.realpathSync(current); } catch (_) { reject(); }
-      if (!samePath(path.resolve(canonical), current)) reject();
-      checked.push([current, before]);
-    }
-    for (const [name, before] of checked) {
-      let after;
-      try { after = fs.lstatSync(name, { bigint: true }); } catch (_) { reject(); }
-      if (after.isSymbolicLink() || !sameFile(before, after)) reject();
-    }
-    return checked[checked.length - 1];
-  };
-  const [, rootStat] = inspect(root, false);
-  if (!rootStat.isDirectory()) reject();
+  // The configured root itself must be a real directory (not a symlink/junction), while
+  // canonicalizing symlinked ancestors above the root (e.g. macOS /tmp -> /private/tmp,
+  // Windows 8.3 short paths) so real roots work cleanly without weakening traversal guards.
+  let rootStat;
+  try { rootStat = fs.lstatSync(root, { bigint: true }); } catch (_) { reject(); }
+  if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) reject();
+  let canonicalRoot;
+  try { canonicalRoot = path.resolve(fs.realpathSync(root)); } catch (_) { reject(); }
+  let rootCanonicalStat;
+  try { rootCanonicalStat = fs.lstatSync(canonicalRoot, { bigint: true }); } catch (_) { reject(); }
+  if (rootCanonicalStat.isSymbolicLink() || !rootCanonicalStat.isDirectory() || !sameFile(rootStat, rootCanonicalStat)) reject();
   const known = allowedRootIdentities.get(root);
   if (known && !sameFile(known, rootStat)) reject();
   allowedRootIdentities.set(root, rootStat);
-  inspect(target, true);
+  // Inspect every existing component strictly inside canonicalRoot -> canonicalTarget.
+  // New outputs may have missing suffixes, but their nearest ancestor must be real.
+  const rel = path.relative(root, target);
+  const canonicalTarget = rel ? path.join(canonicalRoot, rel) : canonicalRoot;
+  if (!isInsideRoot(canonicalTarget, canonicalRoot)) reject();
+  const parts = rel ? rel.split(path.sep).filter(Boolean) : [];
+  let current = canonicalRoot;
+  let missing = false;
+  const checked = [[canonicalRoot, rootCanonicalStat]];
+  for (const part of parts) {
+    current = path.join(current, part);
+    if (missing) continue;
+    let before;
+    try { before = fs.lstatSync(current, { bigint: true }); }
+    catch (error) {
+      if (error.code === 'ENOENT') { missing = true; continue; }
+      reject();
+    }
+    if (before.isSymbolicLink() || (!before.isDirectory() && current !== canonicalTarget)) reject();
+    let canonical;
+    try { canonical = fs.realpathSync(current); } catch (_) { reject(); }
+    if (!samePath(path.resolve(canonical), current)) reject();
+    checked.push([current, before]);
+  }
+  for (const [name, before] of checked) {
+    let after;
+    try { after = fs.lstatSync(name, { bigint: true }); } catch (_) { reject(); }
+    if (after.isSymbolicLink() || !sameFile(before, after)) reject();
+  }
+  let rootAfter;
+  try { rootAfter = fs.lstatSync(root, { bigint: true }); } catch (_) { reject(); }
+  if (rootAfter.isSymbolicLink() || !sameFile(rootStat, rootAfter)) reject();
   return target;
 }
 
@@ -406,7 +476,7 @@ function sameResolvedPath(a, b) {
 }
 
 function authorizedOpenInputFile(filePath) {
-  const hasRoots = effectiveAllowedRoots().length > 0;
+  const hasRoots = effectiveAllowedRoots().length > 0 || SESSION_ROOTS_FAILED_CLOSED;
   const checked = hasRoots ? enforceAllowedRoot(filePath, 'input file') : path.resolve(filePath);
   const pre = fs.lstatSync(checked, { bigint: true });
   if (pre.isSymbolicLink() || !pre.isFile()) throw invalidParams('Input file must be a regular non-symlink file.');
@@ -426,17 +496,31 @@ function authorizedReadFileSync(filePath, encoding) {
 }
 
 function authorizedWriteFileSync(filePath, data, encoding) {
-  const hasRoots = effectiveAllowedRoots().length > 0;
+  const hasRoots = effectiveAllowedRoots().length > 0 || SESSION_ROOTS_FAILED_CLOSED;
   const checked = hasRoots ? enforceAllowedRoot(filePath, 'output file') : path.resolve(filePath);
+  let existed = false;
   try {
     const pre = fs.lstatSync(checked, { bigint: true });
-    if (pre.isSymbolicLink()) throw invalidParams('Refusing to write through a symbolic link.');
+    if (pre.isSymbolicLink() || !pre.isFile()) throw invalidParams('Refusing to write through a symbolic link.');
+    existed = true;
   } catch (e) {
     if (e && e.rpcCode) throw e;
     if (e && e.code !== 'ENOENT') throw e;
   }
-  // Do not truncate before checking the opened file against the authorized path.
-  const fd = fs.openSync(checked, fs.constants.O_WRONLY | fs.constants.O_CREAT | (fs.constants.O_NOFOLLOW || 0), 0o600);
+  // Use O_EXCL for newly created outputs (closes Windows O_NOFOLLOW === undefined symlink race);
+  // open existing regular files without O_CREAT and verify identity before truncating.
+  const flags = existed
+    ? (fs.constants.O_WRONLY | (fs.constants.O_NOFOLLOW || 0))
+    : (fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0));
+  let fd;
+  try {
+    fd = fs.openSync(checked, flags, 0o600);
+  } catch (err) {
+    if (err && (err.code === 'EEXIST' || err.code === 'ELOOP')) {
+      throw invalidParams('Output file appeared or changed before writing.');
+    }
+    throw err;
+  }
   try {
     const opened = fs.fstatSync(fd, { bigint: true });
     const current = fs.lstatSync(hasRoots ? enforceAllowedRoot(checked, 'output file') : checked, { bigint: true });
@@ -549,8 +633,11 @@ function pathOccupied(filePath) {
 
 // Collision-safe output path: never overwrite an existing file or dangling symlink.
 function claimOutputPath(dir, base) {
-  if (typeof base !== 'string' || !base.trim() || base === '.' || base === '..' || /[\\/\0]/.test(base) || path.basename(base) !== base) {
+  if (typeof base !== 'string' || !base.trim() || base === '.' || base === '..' || /[\\/\0:]/.test(base) || path.basename(base) !== base) {
     throw invalidParams('Output filename must be a single file name without path separators');
+  }
+  if (process.platform === 'win32' && (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(base) || /[. ]$/.test(base))) {
+    throw invalidParams('Output filename uses a reserved or invalid Windows filename');
   }
   const safeDir = path.resolve(dir);
   const checkInside = (p) => {
@@ -630,6 +717,10 @@ const ENGINE_ENV_AT_BOOT = Object.freeze({
   geminiBase: process.env.ALLOFLOW_MCP_GEMINI_BASE || 'https://generativelanguage.googleapis.com/v1beta/models',
   geminiModel: process.env.ALLOFLOW_MCP_GEMINI_MODEL || 'gemini-3-flash-preview',
   geminiFallbackModel: process.env.ALLOFLOW_MCP_GEMINI_FALLBACK_MODEL || 'gemini-2.5-flash-lite',
+  modelBackend: process.env.ALLOFLOW_MCP_MODEL_BACKEND || 'gemini',
+  modelName: process.env.ALLOFLOW_MCP_MODEL_NAME || '',
+  visionModel: process.env.ALLOFLOW_MCP_VISION_MODEL || '',
+  modelBaseUrl: process.env.ALLOFLOW_MCP_MODEL_BASE || '',
 });
 
 function sha256Bytes(value) {
@@ -723,12 +814,16 @@ function atomicWriteJson(finalPath, value, mode = 0o600, documentPath = false) {
 }
 
 function checkpointEngineFiles() {
-  const files = [__filename, path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs')];
+  const files = [__filename, path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'fact_review_core.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs')];
   const nodeExportersFile = path.join(__dirname, 'remediation_node_exporters.cjs');
   if (fs.existsSync(nodeExportersFile)) files.push(nodeExportersFile);
   for (const name of Driver.MODULE_FILES) files.push(path.join(Driver.ASSETS_ROOT, name));
   const exportersModuleFile = path.join(Driver.ASSETS_ROOT, 'document_exporters_module.js');
   if (fs.existsSync(exportersModuleFile)) files.push(exportersModuleFile);
+  if (ENGINE_ENV_AT_BOOT.modelBackend !== 'gemini') {
+    const aiBackendModuleFile = path.join(Driver.ASSETS_ROOT, 'ai_backend_module.js');
+    if (fs.existsSync(aiBackendModuleFile)) files.push(aiBackendModuleFile);
+  }
   for (const name of ['document_runtime_integrity.json', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js']) {
     files.push(path.join(Driver.ASSETS_ROOT, name));
   }
@@ -759,11 +854,20 @@ function computeCheckpointEngineDigest(files = checkpointEngineFiles()) {
   }
   let normalizedBase = ENGINE_ENV_AT_BOOT.geminiBase;
   try { normalizedBase = new URL(normalizedBase).toString(); } catch (_) {}
-  hash.update(jsonSha256({
+  const envPayload = {
     geminiBase: normalizedBase,
     geminiModel: ENGINE_ENV_AT_BOOT.geminiModel,
     geminiFallbackModel: ENGINE_ENV_AT_BOOT.geminiFallbackModel,
-  }));
+  };
+  if (ENGINE_ENV_AT_BOOT.modelBackend !== 'gemini') {
+    let normalizedModelBase = ENGINE_ENV_AT_BOOT.modelBaseUrl;
+    try { if (normalizedModelBase) normalizedModelBase = new URL(normalizedModelBase).toString(); } catch (_) {}
+    envPayload.modelBackend = ENGINE_ENV_AT_BOOT.modelBackend;
+    envPayload.modelName = ENGINE_ENV_AT_BOOT.modelName;
+    envPayload.visionModel = ENGINE_ENV_AT_BOOT.visionModel;
+    envPayload.modelBaseUrl = normalizedModelBase;
+  }
+  hash.update(jsonSha256(envPayload));
   return hash.digest('hex');
 }
 
@@ -1035,25 +1139,49 @@ function checkpointPointer(candidate, job) {
   };
 }
 
+function listMatchingTempFiles(finalPath) {
+  const dir = path.dirname(finalPath);
+  const base = path.basename(finalPath);
+  const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp('^' + escaped + '(?:\\.[0-9a-f-]{36})?\\.tmp$', 'i');
+  try {
+    return fs.readdirSync(dir)
+      .filter((name) => re.test(name))
+      .map((name) => path.join(dir, name));
+  } catch (_) {
+    return [];
+  }
+}
+
 function loadLocalCheckpoint(job, expected, persistPointer = true) {
   const finalPath = jobCheckpointPath(job.jobId);
-  const tempPath = jobCheckpointTempPath(job.jobId);
+  const tempPaths = listMatchingTempFiles(finalPath);
   const finalCandidate = readCheckpointCandidate(finalPath, expected, job.checkpoint);
-  const tempCandidate = readCheckpointCandidate(tempPath, expected, null);
-  let selected = finalCandidate;
-  if (tempCandidate && (!selected || tempCandidate.envelope.sequence >= selected.envelope.sequence)) {
-    try {
-      fs.renameSync(tempPath, finalPath);
-      selected = Object.assign({}, tempCandidate, { path: finalPath });
-    } catch (_) {
-      selected = tempCandidate;
+  let bestTemp = null;
+  for (const tempPath of tempPaths) {
+    const candidate = readCheckpointCandidate(tempPath, expected, null);
+    if (candidate && (!bestTemp || candidate.envelope.sequence > bestTemp.envelope.sequence)) {
+      bestTemp = candidate;
     }
-  } else if (fs.existsSync(tempPath)) {
+  }
+  let selected = finalCandidate;
+  if (bestTemp && (!selected || bestTemp.envelope.sequence >= selected.envelope.sequence)) {
+    try {
+      fs.renameSync(bestTemp.path, finalPath);
+      selected = Object.assign({}, bestTemp, { path: finalPath });
+    } catch (_) {
+      selected = bestTemp;
+    }
+  }
+  for (const tempPath of tempPaths) {
+    if (selected && selected.path === tempPath) continue;
     try { fs.rmSync(tempPath, { force: true }); } catch (_) {}
   }
   if (!selected) {
     try { fs.rmSync(finalPath, { force: true }); } catch (_) {}
-    try { fs.rmSync(tempPath, { force: true }); } catch (_) {}
+    for (const tempPath of tempPaths) {
+      try { fs.rmSync(tempPath, { force: true }); } catch (_) {}
+    }
     return null;
   }
   const pointer = checkpointPointer(selected, job);
@@ -1104,8 +1232,12 @@ function saveLocalCheckpoint(job, snapshot, compatibility) {
 }
 
 function removeLocalCheckpointFiles(jobId) {
-  try { fs.rmSync(jobCheckpointPath(jobId), { force: true }); } catch (_) {}
+  const finalPath = jobCheckpointPath(jobId);
+  try { fs.rmSync(finalPath, { force: true }); } catch (_) {}
   try { fs.rmSync(jobCheckpointTempPath(jobId), { force: true }); } catch (_) {}
+  for (const tempPath of listMatchingTempFiles(finalPath)) {
+    try { fs.rmSync(tempPath, { force: true }); } catch (_) {}
+  }
 }
 
 function clearLocalCheckpoint(job, persist = false) {
@@ -1235,7 +1367,16 @@ function commitTerminalJob(job, status) {
   // recovery consumed the identity-bound intent rather than merely noticing an
   // already-terminal status.
   job.status = job.startedAt ? 'running' : 'queued';
-  persistJob(job, { required: true });
+  try {
+    persistJob(job, { required: true });
+  } catch (phase1Error) {
+    job.status = status;
+    job.durabilityWarning = 'terminal_intent_commit_failed; terminal status is in memory only until the state directory is writable';
+    jobRecordsWritable = false;
+    log('[' + job.jobId.slice(0, 13) + '] ' + job.durabilityWarning);
+    notifyJobResource(job.jobId, 'result');
+    return { recordCommitted: false, intentCommitted: false, error: phase1Error };
+  }
 
   job.status = status;
   job.terminalIntent = null;
@@ -1254,10 +1395,13 @@ function commitTerminalJob(job, status) {
 }
 
 function forgetJobRecord(jobId) {
-  try { fs.rmSync(jobRecordPath(jobId), { force: true }); } catch (_) {}
+  const recPath = jobRecordPath(jobId);
+  try { fs.rmSync(recPath, { force: true }); } catch (_) {}
   try { fs.rmSync(jobRecordTempPath(jobId), { force: true }); } catch (_) {}
-  try { fs.rmSync(jobCheckpointPath(jobId), { force: true }); } catch (_) {}
-  try { fs.rmSync(jobCheckpointTempPath(jobId), { force: true }); } catch (_) {}
+  for (const tempPath of listMatchingTempFiles(recPath)) {
+    try { fs.rmSync(tempPath, { force: true }); } catch (_) {}
+  }
+  removeLocalCheckpointFiles(jobId);
 }
 
 const JOB_RECORD_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -1309,26 +1453,62 @@ function recordCanResume(rec) {
     typeof rec.engineSha256 === 'string' && SHA256_HEX_RE.test(rec.engineSha256);
 }
 
+function jobRecordFreshnessCompare(a, b) {
+  const attemptDiff = (Number(a && a.attemptNumber) || 0) - (Number(b && b.attemptNumber) || 0);
+  if (attemptDiff !== 0) return attemptDiff;
+  const pa = Date.parse((a && a.persistedAt) || '') || 0;
+  const pb = Date.parse((b && b.persistedAt) || '') || 0;
+  if (pa !== pb) return pa - pb;
+  const fa = Date.parse((a && a.finishedAt) || '') || 0;
+  const fb = Date.parse((b && b.finishedAt) || '') || 0;
+  return fa - fb;
+}
+
 function restoreJobs() {
+  const readOnly = !STATE_DIR_LOCK_OWNED;
   let names;
   try { names = fs.readdirSync(STATE_DIR); } catch (_) { return 0; }
-  // Recover a fully-flushed write that was interrupted between fsync and rename. A valid temp
-  // is the newer intended snapshot and atomically replaces any older committed record. Invalid
-  // temp data is quarantined while the last known-good final record remains untouched.
-  for (const n of names) {
-    if (!/^rjob-.*\.json\.tmp$/.test(n)) continue;
-    const tempPath = path.join(STATE_DIR, n);
-    const finalPath = tempPath.slice(0, -4);
-    try {
-      const candidate = _readBoundedJsonFileSync(tempPath, 16 * 1024 * 1024, false);
-      const expectedId = n.slice(0, -'.json.tmp'.length);
-      if (!candidate || candidate.jobId !== expectedId || !SAFE_JOB_ID_RE.test(candidate.jobId)) {
-        throw new Error('invalid temporary job record');
+  // Recover a fully-flushed write that was interrupted between fsync and rename (both legacy
+  // .json.tmp and atomicWriteBytes .json.<uuid>.tmp). Only the owner of STATE_DIR mutates disk;
+  // compare attemptNumber/persistedAt before promoting a temp snapshot over an existing record.
+  if (!readOnly) {
+    const validTempsById = new Map();
+    for (const n of names) {
+      const m = /^(rjob-[0-9a-f-]{36})\.json(?:\.[0-9a-f-]{36})?\.tmp$/i.exec(n);
+      if (!m) continue;
+      const expectedId = m[1];
+      const tempPath = path.join(STATE_DIR, n);
+      try {
+        const candidate = _readBoundedJsonFileSync(tempPath, 16 * 1024 * 1024, false);
+        if (!candidate || candidate.jobId !== expectedId || !SAFE_JOB_ID_RE.test(candidate.jobId)) {
+          throw new Error('invalid temporary job record');
+        }
+        const list = validTempsById.get(expectedId) || [];
+        list.push({ tempPath, candidate });
+        validTempsById.set(expectedId, list);
+      } catch (_) {
+        // Preserve corrupt evidence for support/recovery instead of making the job id disappear.
+        try { fs.renameSync(tempPath, tempPath + '.corrupt-' + Date.now()); } catch (__) {}
       }
-      fs.renameSync(tempPath, finalPath);
-    } catch (_) {
-      // Preserve corrupt evidence for support/recovery instead of making the job id disappear.
-      try { fs.renameSync(tempPath, tempPath + '.corrupt-' + Date.now()); } catch (__) {}
+    }
+    for (const [jobId, entries] of validTempsById.entries()) {
+      entries.sort((x, y) => jobRecordFreshnessCompare(y.candidate, x.candidate));
+      const best = entries[0];
+      const finalPath = jobRecordPath(jobId);
+      let existing = null;
+      try {
+        const cur = _readBoundedJsonFileSync(finalPath, 16 * 1024 * 1024, false);
+        if (cur && cur.jobId === jobId && SAFE_JOB_ID_RE.test(cur.jobId)) existing = cur;
+      } catch (_) {}
+      const shouldPromote = !existing || jobRecordFreshnessCompare(best.candidate, existing) >= 0;
+      if (shouldPromote) {
+        try { fs.renameSync(best.tempPath, finalPath); } catch (_) {}
+      } else {
+        try { fs.rmSync(best.tempPath, { force: true }); } catch (_) {}
+      }
+      for (let i = 1; i < entries.length; i++) {
+        try { fs.rmSync(entries[i].tempPath, { force: true }); } catch (_) {}
+      }
     }
   }
   try { names = fs.readdirSync(STATE_DIR); } catch (_) { return 0; }
@@ -1340,40 +1520,47 @@ function restoreJobs() {
     if (!/^rjob-.*\.json$/.test(n)) continue;
     const p = path.join(STATE_DIR, n);
     let rec;
-    try { rec = _readBoundedJsonFileSync(p, 16 * 1024 * 1024, false); } catch (_) { try { fs.renameSync(p, p + '.corrupt-' + Date.now()); } catch (__) {} continue; }
+    try { rec = _readBoundedJsonFileSync(p, 16 * 1024 * 1024, false); } catch (_) {
+      if (!readOnly) { try { fs.renameSync(p, p + '.corrupt-' + Date.now()); } catch (__) {} }
+      continue;
+    }
     const expectedId = n.slice(0, -'.json'.length);
     if (!rec || rec.jobId !== expectedId || !SAFE_JOB_ID_RE.test(rec.jobId)) {
-      try { fs.renameSync(p, p + '.corrupt-' + Date.now()); } catch (_) {}
-      removeLocalCheckpointFiles(expectedId);
+      if (!readOnly) {
+        try { fs.renameSync(p, p + '.corrupt-' + Date.now()); } catch (_) {}
+        removeLocalCheckpointFiles(expectedId);
+      }
       continue;
     }
     const age = now - Date.parse(rec.createdAt || 0);
     if (Number.isFinite(age) && age > JOB_RECORD_TTL_MS) {
-      forgetJobRecord(rec.jobId);
+      if (!readOnly) forgetJobRecord(rec.jobId);
       continue;
     }
     const priorStatus = rec.status;
     const wasUnfinished = priorStatus === 'queued' || priorStatus === 'running';
     const hasTerminalIntent = wasUnfinished && rec.terminalIntent != null;
     const terminalIntentValid = hasTerminalIntent && storedTerminalIntentIsValid(rec.terminalIntent, rec);
-    const resumable = wasUnfinished && !hasTerminalIntent && rec.cancelRequested !== true && recordCanResume(rec) &&
+    const resumable = !readOnly && wasUnfinished && !hasTerminalIntent && rec.cancelRequested !== true && recordCanResume(rec) &&
       ((priorStatus === 'queued' && !rec.startedAt) || priorStatus === 'running');
-    if (terminalIntentValid) {
-      rec.status = rec.terminalIntent.status;
-      rec.finishedAt = rec.terminalIntent.finishedAt;
-      rec.terminalIntent = null;
-    } else if (wasUnfinished && rec.cancelRequested === true) {
-      rec.status = 'cancelled';
-      rec.finishedAt = rec.finishedAt || new Date().toISOString();
-    } else if (resumable) {
-      rec.status = 'queued';
-      rec.finishedAt = null;
-      rec.error = null;
-      requeued++;
-    } else if (wasUnfinished) {
-      rec.status = 'interrupted';
-      rec.finishedAt = rec.finishedAt || new Date().toISOString();
-      interrupted++;
+    if (!readOnly) {
+      if (terminalIntentValid) {
+        rec.status = rec.terminalIntent.status;
+        rec.finishedAt = rec.terminalIntent.finishedAt;
+        rec.terminalIntent = null;
+      } else if (wasUnfinished && rec.cancelRequested === true) {
+        rec.status = 'cancelled';
+        rec.finishedAt = rec.finishedAt || new Date().toISOString();
+      } else if (resumable) {
+        rec.status = 'queued';
+        rec.finishedAt = null;
+        rec.error = null;
+        requeued++;
+      } else if (wasUnfinished) {
+        rec.status = 'interrupted';
+        rec.finishedAt = rec.finishedAt || new Date().toISOString();
+        interrupted++;
+      }
     }
     const restoredJob = {
       jobId: rec.jobId, kind: rec.kind, input: rec.input, status: rec.status,
@@ -1402,27 +1589,32 @@ function restoreJobs() {
       restored: true,
     };
     JOBS.set(rec.jobId, restoredJob);
-    if (resumable) RESTORED_TO_REQUEUE.push(restoredJob);
-    if (wasUnfinished) {
-      if (!resumable) removeLocalCheckpointFiles(rec.jobId);
-      try { persistJob(restoredJob, { required: true }); }
-      catch (err) { log('warning: could not persist restored job ' + rec.jobId + ': ' + ((err && err.message) || err)); }
-    } else {
-      removeLocalCheckpointFiles(rec.jobId);
+    if (!readOnly) {
+      if (resumable) RESTORED_TO_REQUEUE.push(restoredJob);
+      if (wasUnfinished) {
+        if (!resumable) removeLocalCheckpointFiles(rec.jobId);
+        try { persistJob(restoredJob, { required: true }); }
+        catch (err) { log('warning: could not persist restored job ' + rec.jobId + ': ' + ((err && err.message) || err)); }
+      } else {
+        removeLocalCheckpointFiles(rec.jobId);
+      }
     }
     restored++;
   }
   // Checkpoint bodies can contain extracted document text. Never retain an orphan after its
   // record expired, was quarantined, or reached a terminal state.
-  try {
-    for (const name of fs.readdirSync(STATE_DIR)) {
-      const match = /^(rjob-[0-9a-f-]{36})\.checkpoint\.json\.gz(?:\.tmp)?$/.exec(name);
-      if (!match) continue;
-      const job = JOBS.get(match[1]);
-      if (!job || TERMINAL_STATUSES.includes(job.status)) removeLocalCheckpointFiles(match[1]);
-    }
-  } catch (_) {}
+  if (!readOnly) {
+    try {
+      for (const name of fs.readdirSync(STATE_DIR)) {
+        const match = /^(rjob-[0-9a-f-]{36})\.checkpoint\.json\.gz(?:(?:\.[0-9a-f-]{36})?\.tmp)?$/i.exec(name);
+        if (!match) continue;
+        const job = JOBS.get(match[1]);
+        if (!job || TERMINAL_STATUSES.includes(job.status)) removeLocalCheckpointFiles(match[1]);
+      }
+    } catch (_) {}
+  }
   if (restored) log('restored ' + restored + ' job record(s) from ' + STATE_DIR
+    + (readOnly ? ' (read-only: state lock owned by another server)' : '')
     + (requeued ? ' (' + requeued + ' requeued)' : '')
     + (interrupted ? ' (' + interrupted + ' marked interrupted)' : ''));
   return restored;
@@ -1559,7 +1751,17 @@ function enqueueJob(job, runner) {
     job.runStage = 'starting';
     // Persisted at each transition, not on every log line: a 200-file triage would otherwise do
     // thousands of writes to record telemetry that is already on stderr.
-    persistJob(job, { required: true });
+    try {
+      persistJob(job, { required: true });
+    } catch (persistErr) {
+      job.status = job.cancelRequested ? 'cancelled' : 'failed';
+      job.finishedAt = new Date().toISOString();
+      job.error = 'Could not persist running job state: ' + ((persistErr && persistErr.message) || persistErr);
+      job.durabilityWarning = job.error;
+      jobLog(job, job.status + ' before execution: ' + job.error);
+      notifyJobResource(job.jobId, 'result');
+      return;
+    }
     // One request-scoped signal owns the whole attempt, including the
     // post-export veraPDF process that runs after the browser page has closed.
     // This controller is runtime-only and is deliberately not persisted.
@@ -1577,8 +1779,12 @@ function enqueueJob(job, runner) {
       // must still say cancelled (the result stays fetchable, see job_result).
       job.status = job.cancelRequested ? 'cancelled' : 'completed';
     } catch (e) {
+      const preserveForShutdown = shuttingDown && !job.cancelRequested && recordCanResume(job);
       if (job.cancelRequested) { job.status = 'cancelled'; }
-      else if (e && e.interrupted) {
+      else if (preserveForShutdown) {
+        job.status = 'running';
+        job.error = null;
+      } else if (e && e.interrupted) {
         job.status = 'interrupted';
         job.error = e.message || String(e);
       } else if (shuttingDown) {
@@ -1586,9 +1792,14 @@ function enqueueJob(job, runner) {
         job.error = 'The server process stopped while this job was in progress.';
       } else { job.status = 'failed'; job.error = (e && e.message) || String(e); }
     } finally {
-      job.finishedAt = new Date().toISOString();
-      jobLog(job, job.status + (job.error ? ': ' + job.error : ''));
-      commitTerminalJob(job, job.status);
+      if (shuttingDown && !job.cancelRequested && job.status === 'running' && recordCanResume(job)) {
+        jobLog(job, 'paused for clean server shutdown; checkpoint preserved for resume');
+        try { persistJob(job, { required: false }); } catch (_) {}
+      } else {
+        job.finishedAt = new Date().toISOString();
+        jobLog(job, job.status + (job.error ? ': ' + job.error : ''));
+        commitTerminalJob(job, job.status);
+      }
       if (job.abortController === attemptAbortController) job.abortController = null;
     }
   }).catch((error) => {
@@ -1693,7 +1904,7 @@ function loadAgentJournal(id) {
   return journal;
 }
 function appendAgentJournal(run, key, text) {
-  if (!run.journal || run.journalFull) return;
+  if (!run.journalEnabled || run.journalFull) return;
   const line = Buffer.from(JSON.stringify({ k: key, t: text }) + '\n', 'utf8');
   const file = agentJournalPath(run.runId);
   let fd = null;
@@ -1708,8 +1919,13 @@ function appendAgentJournal(run, key, text) {
     fd = fs.openSync(file, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_APPEND | (fs.constants.O_NOFOLLOW || 0), 0o600);
     const fstat = fs.fstatSync(fd);
     if (!fstat.isFile()) return;
-    fs.writeSync(fd, line); fs.fsyncSync(fd);
-    run.journal.set(key, text);
+    let written = 0;
+    while (written < line.length) {
+      const n = fs.writeSync(fd, line, written, line.length - written);
+      if (n <= 0) throw new Error('Short write to agent answer journal');
+      written += n;
+    }
+    fs.fsyncSync(fd);
   } catch (error) { run.rlog('answer journal write failed (resume will re-ask): ' + error.message); }
   finally { if (fd !== null) try { fs.closeSync(fd); } catch (_) {} }
 }
@@ -1717,19 +1933,35 @@ function removeAgentJournal(id) { try { fs.rmSync(agentJournalPath(id), { force:
 function sweepAgentJournals() {
   let names = [];
   try { names = fs.readdirSync(path.join(STATE_DIR, 'agent-runs')); } catch (_) { return; }
+  const FAILED_JOURNAL_TTL_MS = 24 * 60 * 60 * 1000;
   for (const name of names) {
     const match = /^(arun-[a-f0-9-]{36})\.answers\.jsonl$/.exec(name);
     if (!match) continue;
     let keep = false;
-    try { const record = readAgentRecord(match[1]); keep = !(record.status === 'completed' && !(record.progress && record.progress.failed)); } catch (_) {}
+    try {
+      const record = readAgentRecord(match[1]);
+      if (record.status === 'cancelled') {
+        keep = false;
+      } else if (record.status === 'completed' && !(record.progress && record.progress.failed)) {
+        keep = false;
+      } else if (record.status === 'failed') {
+        const updated = typeof record.updatedAt === 'number' && Number.isFinite(record.updatedAt)
+          ? record.updatedAt
+          : Date.parse(record.updatedAt || record.startedAt || '');
+        keep = Number.isFinite(updated) && (Date.now() - updated < FAILED_JOURNAL_TTL_MS);
+      } else {
+        keep = true;
+      }
+    } catch (_) {}
     if (!keep) removeAgentJournal(match[1]);
   }
 }
 function readAgentRecord(id) {
-  const file = agentRecordPath(id);let record;
-  try { if(fs.statSync(file).size > 8*1024*1024)throw Error('too large');record=JSON.parse(fs.readFileSync(file,'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
-  catch (_) {throw invalidParams('No saved agent run with that run_id');}
-  if(!Number.isFinite(Date.parse(record.startedAt)) || record.schema !== 1 || record.runId !== id || !record.workflow || !Array.isArray(record.workflow.files)
+  const file = agentRecordPath(id);
+  let record;
+  try { record = _readBoundedJsonFileSync(file, 8 * 1024 * 1024, false); }
+  catch (_) { throw invalidParams('No saved agent run with that run_id'); }
+  if (!record || !Number.isFinite(Date.parse(record.startedAt)) || record.schema !== 1 || record.runId !== id || !record.workflow || !Array.isArray(record.workflow.files)
     || record.workflow.files.length < 1 || record.workflow.files.length > 200 || !record.options
     || Date.now() - Date.parse(record.startedAt) > JOB_RECORD_TTL_MS) throw invalidParams('Invalid or expired saved agent run');
   return record;
@@ -1746,7 +1978,8 @@ function validateNarrationOptions(args) {
   if(args.narration_provider !== undefined && !['auto','kokoro','piper'].includes(args.narration_provider))throw invalidParams('narration_provider must be auto, kokoro or piper');
   let language;try{language=Narration.normalizeLanguage(args.narration_language);}catch(error){throw invalidParams(error.message);}
   if(args.readalong_epub !== undefined && typeof args.readalong_epub !== 'boolean')throw invalidParams('readalong_epub must be a boolean');
-  return { narration, narrationVoice: args.narration_voice || 'auto', narrationProvider:args.narration_provider||'auto', narrationLanguage:language, readalongEpub: args.readalong_epub !== false };
+  if(args.repeat_table_headers !== undefined && typeof args.repeat_table_headers !== 'boolean')throw invalidParams('repeat_table_headers must be a boolean');
+  return { narration, narrationVoice: args.narration_voice || 'auto', narrationProvider:args.narration_provider||'auto', narrationLanguage:language, readalongEpub: args.readalong_epub !== false, repeatTableHeaders: args.repeat_table_headers === true };
 }
 
 function startAgentRun(filePath, outDir, opts, workflow = {}) {
@@ -1783,8 +2016,9 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
     log('[' + run.runId.slice(0, 13) + '] ' + String(line).slice(0, 500));
   };
   run.rlog = rlog;
-  run.journal = run.workflow.narrationOnly ? null : workflow.resumeId ? loadAgentJournal(run.runId) : new Map();
-  if (run.journal && run.journal.size) rlog('resume: ' + run.journal.size + ' saved answer(s) will be replayed for unchanged requests');
+  run.journalEnabled = !run.workflow.narrationOnly;
+  run.resumeJournal = run.journalEnabled && workflow.resumeId ? loadAgentJournal(run.runId) : null;
+  if (run.resumeJournal && run.resumeJournal.size) rlog('resume: ' + run.resumeJournal.size + ' saved answer(s) will be replayed for unchanged requests');
   // Idempotent re-asks (perf report 2026-08-19, finding 2): when the pipeline's per-call
   // deadline fires it abandons its promise and re-asks with a NEW call — but the client may
   // already be composing (or have delivered) the answer to the original. Keying requests by
@@ -1801,12 +2035,29 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
     return h.digest('hex');
   };
   const ANSWER_REPLAY_TTL_MS = 10 * 60 * 1000;
+  const MAX_ANSWERED_CACHE = 256;
+  const inFlightSampling = new Map(); // key -> Array<{ resolve, reject }>
+  let activeFileAbortController = null;
+  const cacheAnswered = (k, text) => {
+    const now = Date.now();
+    for (const [ck, cv] of run.answeredCache) {
+      if (now - cv.at >= ANSWER_REPLAY_TTL_MS) run.answeredCache.delete(ck);
+    }
+    while (run.answeredCache.size >= MAX_ANSWERED_CACHE) {
+      const oldest = run.answeredCache.keys().next().value;
+      if (oldest === undefined) break;
+      run.answeredCache.delete(oldest);
+    }
+    run.answeredCache.set(k, { text, at: now });
+  };
+  run.cacheAnswered = cacheAnswered;
   let samplingDisabledForRun = process.env.ALLOFLOW_MCP_DISABLE_SAMPLING === '1'
     || !(CLIENT_CAPABILITIES && CLIENT_CAPABILITIES.sampling)
     || stdinClosed
     || HTTP_STATE.listening;
   const modelBridge = (req) => new Promise((resolveReply, rejectReply) => {
-    if (run.abortController.signal.aborted) {
+    if (run.status !== 'running' || run.abortController.signal.aborted
+        || (activeFileAbortController && activeFileAbortController.signal.aborted)) {
       rejectReply(Object.assign(new Error('Run cancelled'), { isAbort: true }));
       return;
     }
@@ -1819,11 +2070,17 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
       resolveReply(replay.text);
       return;
     }
-    const saved = run.journal && run.journal.get(key);
-    if (saved !== undefined) {
+    const saved = run.resumeJournal ? run.resumeJournal.get(key) : undefined;
+    if (typeof saved === 'string') {
       run.journalReplays += 1;
       rlog('request answered from the saved answer journal (unchanged since the interrupted attempt; no client work)');
       resolveReply(saved);
+      return;
+    }
+    if (inFlightSampling.has(key)) {
+      run.coalesced += 1;
+      inFlightSampling.get(key).push({ resolve: resolveReply, reject: rejectReply });
+      rlog('re-ask coalesced onto in-flight MCP sampling request — one client answer satisfies both');
       return;
     }
     for (const existing of run.pending.values()) {
@@ -1834,9 +2091,14 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
         return;
       }
     }
-    const enqueuePending = () => {
-      if (run.abortController.signal.aborted) {
-        rejectReply(Object.assign(new Error('Run cancelled'), { isAbort: true }));
+    const enqueuePending = (waitersList) => {
+      const targetResolvers = Array.isArray(waitersList) && waitersList.length
+        ? waitersList
+        : [{ resolve: resolveReply, reject: rejectReply }];
+      if (run.status !== 'running' || run.abortController.signal.aborted
+          || (activeFileAbortController && activeFileAbortController.signal.aborted)) {
+        const abortErr = Object.assign(new Error('Run cancelled'), { isAbort: true });
+        for (const w of targetResolvers) w.reject(abortErr);
         return;
       }
       run.requestSeq += 1;
@@ -1847,42 +2109,61 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
         prompt: String(req.prompt || ''),
         parts: req.parts || [],
         createdAt: Date.now(),
-        resolvers: [{ resolve: resolveReply, reject: rejectReply }],
+        resolvers: targetResolvers,
       };
       run.pending.set(entry.requestId, entry);
       run.updatedAt = Date.now();
       flushAgentWaiters(run);
     };
     if (!samplingDisabledForRun) {
-      requestClientSampling(req, { signal: run.abortController.signal })
+      const waiters = [{ resolve: resolveReply, reject: rejectReply }];
+      inFlightSampling.set(key, waiters);
+      const samplingSignal = activeFileAbortController ? activeFileAbortController.signal : run.abortController.signal;
+      requestClientSampling(req, { signal: samplingSignal })
         .then((replyText) => {
+          const settledWaiters = inFlightSampling.get(key);
+          inFlightSampling.delete(key);
+          if (!settledWaiters) return;
+          if (run.status !== 'running' || run.abortController.signal.aborted || samplingSignal.aborted) {
+            const abortErr = Object.assign(new Error('Run cancelled'), { isAbort: true });
+            for (const w of settledWaiters) w.reject(abortErr);
+            return;
+          }
           run.samplingCalls = (run.samplingCalls || 0) + 1;
-          run.answeredCache.set(key, { text: replyText, at: Date.now() });
-          if (run.journal) {
-            run.journal.set(key, replyText);
-            try { appendAgentJournal(run.runId, key, replyText); } catch (_) {}
+          cacheAnswered(key, replyText);
+          if (run.journalEnabled) {
+            try { appendAgentJournal(run, key, replyText); } catch (_) {}
           }
           run.updatedAt = Date.now();
-          resolveReply(replyText);
+          for (const w of settledWaiters) w.resolve(replyText);
         })
         .catch((err) => {
-          if (run.abortController.signal.aborted) {
-            rejectReply(Object.assign(new Error('Run cancelled'), { isAbort: true }));
+          const settledWaiters = inFlightSampling.get(key);
+          inFlightSampling.delete(key);
+          if (!settledWaiters) return;
+          if (run.status !== 'running' || run.abortController.signal.aborted || samplingSignal.aborted) {
+            const abortErr = Object.assign(new Error('Run cancelled'), { isAbort: true });
+            for (const w of settledWaiters) w.reject(abortErr);
             return;
           }
           samplingDisabledForRun = true;
           rlog('MCP sampling/createMessage unavailable (' + ((err && err.message) || 'rejected') + '); falling back to remediation_agent_requests polling');
-          enqueuePending();
+          enqueuePending(settledWaiters);
         });
       return;
     }
     enqueuePending();
   });
   const failPending = (reason) => {
+    const abortErr = Object.assign(new Error(reason), { isAbort: true });
     for (const entry of run.pending.values()) {
-      for (const r of entry.resolvers) r.reject(Object.assign(new Error(reason), { isAbort: true }));
+      for (const r of entry.resolvers) r.reject(abortErr);
     }
     run.pending.clear();
+    for (const waiters of inFlightSampling.values()) {
+      for (const w of waiters) w.reject(abortErr);
+    }
+    inFlightSampling.clear();
   };
   run.abortController.signal.addEventListener('abort', () => failPending('Run cancelled'), { once: true });
   persistAgentRun(run);
@@ -1905,6 +2186,12 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
       for (const file of run.workflow.files) {
         if (run.abortController.signal.aborted) throw new Error('Run cancelled');
         run.filePath = file; run.answeredCache.clear(); run.progress.currentFile = file; persistAgentRun(run);
+        const fileAbortController = new AbortController();
+        const onRunAbort = () => {
+          try { if (!fileAbortController.signal.aborted) fileAbortController.abort(run.abortController.signal.reason || new Error('Run cancelled')); } catch (_) {}
+        };
+        run.abortController.signal.addEventListener('abort', onRunAbort, { once: true });
+        activeFileAbortController = fileAbortController;
         try {
           let summary;
           if (!run.workflow.narrationOnly) {
@@ -1912,7 +2199,7 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
             const prior = run.workflow.skipExisting !== false && await findValidCompletionManifest(file, outDir, compatibility);
             summary = prior ? Object.assign({}, prior.summary, { reused: true }) : await remediateOneFile(
               file, outDir, Object.assign({}, opts, { modelBridge, visionMode: 'images' }), rlog,
-              { signal: run.abortController.signal, compatibility });
+              { signal: fileAbortController.signal, compatibility });
           } else summary = { input: file, files: {} };
           if (opts.narration && opts.narration !== 'none') {
             const htmlPath = run.workflow.narrationOnly ? file : summary.files.accessibleHtml;
@@ -1920,8 +2207,8 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
             if(summary.contentCoverage?.reviewRequired)throw Error('Source-to-HTML content coverage requires review before narration. Review '+summary.files.report);
             summary.narration = await Narration.narrate({
               filePath: htmlPath, outputDir: outDir, sourceCoverage:summary.contentCoverage||null, assetsRoot: Driver.ASSETS_ROOT, stateDir: STATE_DIR,
-              resolveChromium: Driver.resolveChromium, getBrowser: (sig) => getDriver().getBrowser(sig), mode: opts.narration, voice: opts.narrationVoice, provider: opts.narrationProvider, language: opts.narrationLanguage,
-              epub: opts.readalongEpub, maxRunMinutes: opts.maxRunMinutes, signal: run.abortController.signal, onLog: rlog,
+              resolveChromium: Driver.resolveChromium, getBrowser: (sig) => getDriver().getBrowser(sig), openManagedContext: (sig, ctxOpts) => getDriver().openManagedContext(sig, ctxOpts), mode: opts.narration, voice: opts.narrationVoice, provider: opts.narrationProvider, language: opts.narrationLanguage,
+              epub: opts.readalongEpub, repeatTableHeaders: opts.repeatTableHeaders === true, maxRunMinutes: opts.maxRunMinutes, signal: fileAbortController.signal, onLog: rlog,
               onProgress: value => { run.progress.narration = value; },
               readSource: p => authorizedReadFileSync(p),
               claimPath: name => claimOutputPath(outDir, name),
@@ -1938,7 +2225,10 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
           rows.push({ file, status: 'failed', error: error.message || String(error) });run.progress.failed++;
           rlog('file failed: ' + path.basename(file) + ': ' + (error.message || error));
         } finally {
-          // Files run sequentially; abandoned asks must never survive into the next file.
+          // Files run sequentially; abort per-file work and fail abandoned asks before moving on.
+          run.abortController.signal.removeEventListener('abort', onRunAbort);
+          try { if (!fileAbortController.signal.aborted) fileAbortController.abort(new Error('File finished')); } catch (_) {}
+          if (activeFileAbortController === fileAbortController) activeFileAbortController = null;
           failPending('File finished');
         }
         run.progress.currentFile = null;run.partialRows = rows;persistAgentRun(run);
@@ -1979,6 +2269,7 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
       rlog(run.status + ': ' + run.error);
     } finally {
       failPending('Run finished');
+      try { if (!run.abortController.signal.aborted) run.abortController.abort(new Error('Run finished')); } catch (_) {}
       if (busyWith === 'pdf_remediate_agent') busyWith = null;
       run.updatedAt = Date.now();
       try { persistAgentRun(run); } catch (error) { run.status = 'failed'; run.error = 'Could not persist run: ' + error.message; }
@@ -2402,7 +2693,13 @@ const ARTIFACT_ROLE_META = {
   report: { label: 'Remediation report', description: 'Scores, distribution verdict and every fidelity/honesty disclosure.' },
   completionManifest: { label: 'Completion manifest', description: 'Role, size and sha256 of each artifact, bound to the source hash.' },
 };
-Object.assign(ARTIFACT_ROLE_META, { audioWav: { label: 'Complete narration (WAV)' }, audioMp3: { label: 'Complete narration (MP3)' }, narratedHtml: { label: 'Document with audio playback' }, readalongEpub: { label: 'Synchronized read-along EPUB' }, narrationReport: { label: 'Narration coverage report' } });
+Object.assign(ARTIFACT_ROLE_META, {
+  audioWav: { label: 'Complete narration (WAV)', description: 'Uncompressed PCM audio narration of the accessible document.' },
+  audioMp3: { label: 'Complete narration (MP3)', description: 'Compressed MP3 audio narration of the accessible document.' },
+  narratedHtml: { label: 'Document with audio playback', description: 'Accessible HTML document paired with synchronized audio playback controls.' },
+  readalongEpub: { label: 'Synchronized read-along EPUB', description: 'EPUB 3 read-along package with SMIL Media Overlays synchronized to the narration.' },
+  narrationReport: { label: 'Narration coverage report', description: 'Narration coverage, voice routing, timing, and EPUB verification report.' },
+});
 const ARTIFACT_ROLE_ORDER = Object.keys(ARTIFACT_ROLE_META);
 // Big enough for real remediated documents, small enough that one read cannot
 // wedge a stdio transport. Oversized artifacts still list, and the error names
@@ -2565,7 +2862,7 @@ function rehydrateArtifactRuns() {
   for (const n of names) {
     if (!/^rjob-.*\.json$/.test(n)) continue;
     try {
-      const rec = JSON.parse(fs.readFileSync(path.join(STATE_DIR, n), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      const rec = _readBoundedJsonFileSync(path.join(STATE_DIR, n), 16 * 1024 * 1024, false);
       if (rec && rec.result && rec.result.files) records.push(rec);
     } catch (_) {}
   }
@@ -2607,20 +2904,31 @@ function readArtifactResource(parsed) {
   const filePath = run && run.entries.get(parsed.role);
   if (!filePath) return null;
   enforceAllowedRoot(filePath, 'artifact');
-  let stat;
-  try { stat = fs.statSync(filePath); } catch (_) {
-    throw new Error('That artifact is no longer on disk (' + filePath + '). It was moved or deleted after the run finished.');
+  let fd = null;
+  try {
+    try {
+      fd = authorizedOpenInputFile(filePath);
+    } catch (err) {
+      if (err && err.code === 'ENOENT') {
+        throw new Error('That artifact is no longer on disk (' + filePath + '). It was moved or deleted after the run finished.');
+      }
+      if (err && err.rpcCode) throw err;
+      throw new Error('That artifact is no longer accessible (' + filePath + '): ' + ((err && err.message) || err));
+    }
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile()) throw new Error('That artifact is no longer a file: ' + filePath);
+    if (stat.size > ARTIFACT_MAX_READ_BYTES) {
+      throw new Error('Artifact is ' + stat.size + ' bytes, over the ' + ARTIFACT_MAX_READ_BYTES
+        + '-byte inline limit. Open it directly: ' + filePath);
+    }
+    const mimeType = ARTIFACT_MIME_BY_EXT[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+    if (ARTIFACT_TEXT_MIMES.has(mimeType)) {
+      return { uri: artifactUri(parsed.runId, parsed.role), mimeType, text: fs.readFileSync(fd, 'utf8') };
+    }
+    return { uri: artifactUri(parsed.runId, parsed.role), mimeType, blob: fs.readFileSync(fd).toString('base64') };
+  } finally {
+    if (fd !== null) try { fs.closeSync(fd); } catch (_) {}
   }
-  if (!stat.isFile()) throw new Error('That artifact is no longer a file: ' + filePath);
-  if (stat.size > ARTIFACT_MAX_READ_BYTES) {
-    throw new Error('Artifact is ' + stat.size + ' bytes, over the ' + ARTIFACT_MAX_READ_BYTES
-      + '-byte inline limit. Open it directly: ' + filePath);
-  }
-  const mimeType = ARTIFACT_MIME_BY_EXT[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
-  if (ARTIFACT_TEXT_MIMES.has(mimeType)) {
-    return { uri: artifactUri(parsed.runId, parsed.role), mimeType, text: authorizedReadFileSync(filePath, 'utf8') };
-  }
-  return { uri: artifactUri(parsed.runId, parsed.role), mimeType, blob: authorizedReadFileSync(filePath).toString('base64') };
 }
 
 async function validateCompletionManifest(manifestPath, filePath, outDir, compatibility) {
@@ -2712,7 +3020,7 @@ async function findValidCompletionManifest(filePath, outDir, compatibility) {
   let names;
   try { names = fs.readdirSync(outDir); } catch (_) { return null; }
   const candidates = names
-    .filter((name) => /-remediation-completion(?:-\d+)?\.json$/i.test(name))
+    .filter((name) => /(?:-remediation-completion(?:-\d+)*|\.completion(?:-\d+)?)\.json$/i.test(name))
     .map((name) => path.join(outDir, name))
     .sort((a, b) => {
       try { return fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs; } catch (_) { return 0; }
@@ -3085,7 +3393,71 @@ function loadScanReading(readingPath, sourceSha256) {
   };
 }
 
-// What edit_accessible_html recorded about the file a person is approving, for the report (pdf_finalize_edited_html).
+// Run FactReview DOM operations in pure Node via jsdom when available (instant, zero Chromium),
+// falling back transparently to the headless browser driver when packaged without devDependencies.
+async function runFactReviewDom(action, opts, ctx) {
+  const o = opts || {};
+  if (process.env.ALLOFLOW_MCP_DISABLE_NODE_EXPORTERS !== '1') {
+    let jsdomMod = null;
+    try { jsdomMod = require('jsdom'); } catch (_) { jsdomMod = null; }
+    const JSDOM = jsdomMod && jsdomMod.JSDOM;
+    if (typeof JSDOM === 'function') {
+      const dom = new JSDOM(String(o.html || ''));
+      try {
+        const doc = dom.window.document;
+        if (action === 'inspect') {
+          const visibleProse = FactReview.extractVisibleProse(doc);
+          const blocks = FactReview.extractNumberedBlocks(doc);
+          const sensitivity = FactReview.classifyFactCheckSensitivity(visibleProse);
+          const deterministicFlags = FactReview.runDeterministicFactChecks(doc);
+          const reviewStatus = FactReview.checkReviewed(doc);
+          let referenceProse = '';
+          if (o.referenceHtml) {
+            const refDom = new JSDOM(String(o.referenceHtml));
+            try { referenceProse = FactReview.extractVisibleProse(refDom.window.document); }
+            finally { try { refDom.window.close(); } catch (_) {} }
+          }
+          return { visibleProse, blocks, sensitivity, deterministicFlags, reviewStatus, referenceProse };
+        }
+        if (action === 'apply') {
+          const rootEl = doc.querySelector('main') || doc.body;
+          const p = o.payload || {};
+          const res = FactReview.applySuggestion(rootEl, {
+            id: p.flagId || 'mcp-correction',
+            quote: p.quote,
+            suggestion: p.replacement,
+            basis: 'your-reference',
+            canApply: true,
+          });
+          if (!res || !res.ok) return res || { ok: false, reason: 'not-appliable' };
+          return { ok: true, change: res.change, html: '<!DOCTYPE html>\n' + doc.documentElement.outerHTML };
+        }
+        if (action === 'markReviewed') {
+          const res = FactReview.markReviewed(doc, Object.assign({ createFooterIfMissing: true }, o.payload || {}));
+          if (!res || !res.ok) return res || { ok: false, reason: 'mark-reviewed-failed' };
+          return Object.assign({}, res, { html: '<!DOCTYPE html>\n' + doc.documentElement.outerHTML });
+        }
+        if (action === 'checkReviewed') {
+          return { reviewStatus: FactReview.checkReviewed(doc) };
+        }
+        throw new Error('Unknown fact review action: ' + action);
+      } finally {
+        try { if (dom.window && typeof dom.window.close === 'function') dom.window.close(); } catch (_) {}
+      }
+    }
+  }
+  const run = () => getDriver().factReviewAction({
+    action,
+    html: o.html,
+    referenceHtml: o.referenceHtml || '',
+    payload: o.payload || {},
+    onLog: ctx && ctx.onProgress,
+    signal: ctx && ctx.signal,
+  });
+  return (ctx && ctx.jobRun === true) ? run() : withSingleFlight('fact_review_' + action, run);
+}
+
+// What edit_accessible_html and apply_text_correction recorded about the file a person is approving, for the report (pdf_finalize_edited_html).
 // The log is a plain file, so it is trusted only as far as it matches: its result hash has to be this file's hash, and each
 // earlier round has to end where the next began.
 function loadEditHistory(htmlPath, htmlSha256, runHtmlSha256) {
@@ -3093,13 +3465,32 @@ function loadEditHistory(htmlPath, htmlSha256, runHtmlSha256) {
   const readLog = (p) => {
     try {
       const j = _readBoundedJsonFileSync(p, 4 * 1024 * 1024, true);
-      return j && j.tool === 'edit_accessible_html' && Array.isArray(j.changes) ? j : null;
+      if (!j || typeof j !== 'object') return null;
+      if (j.tool === 'edit_accessible_html' && Array.isArray(j.changes)) return j;
+      if (j.tool === 'apply_text_correction' && Array.isArray(j.personWordingCorrections)) return j;
+      return null;
     } catch (_) { return null; }
   };
-  const last = readLog(logFor(htmlPath));
+  let last = readLog(logFor(htmlPath));
+  if (!last || last.resultSha256 !== htmlSha256) {
+    // Also check collision-suffixed sibling logs (<stem>-edits-2.json, ...) when the primary
+    // log filename was already occupied by an earlier artifact.
+    const stemBase = path.basename(htmlPath).replace(/\.html?$/i, '') + '-edits';
+    const dir = path.dirname(htmlPath);
+    try {
+      const siblings = fs.readdirSync(dir)
+        .filter((f) => f.startsWith(stemBase + '-') && /\.json$/i.test(f))
+        .sort()
+        .reverse();
+      for (const sib of siblings.slice(0, 20)) {
+        const cand = readLog(path.join(dir, sib));
+        if (cand && cand.resultSha256 === htmlSha256) { last = cand; break; }
+      }
+    } catch (_) {}
+  }
   if (!last) return null;
   if (last.resultSha256 !== htmlSha256) {
-    return { tool: 'edit_accessible_html', logMatchesFile: false, note: 'An edit log sits beside this file but does not match it, so the file was changed after the edit tool wrote it. Changes made outside the tool are not listed.' };
+    return { tool: last.tool || 'edit_accessible_html', logMatchesFile: false, note: 'An edit log sits beside this file but does not match it, so the file was changed after the edit tool wrote it. Changes made outside the tool are not listed.' };
   }
   const rounds = [];
   let cur = last;
@@ -3111,9 +3502,29 @@ function loadEditHistory(htmlPath, htmlSha256, runHtmlSha256) {
     cur = prev;
   }
   const changes = [];
-  for (const r of rounds) for (const c of r.changes) if (c && c.changed !== false && typeof c.summary === 'string') changes.push(c.summary.slice(0, 300));
+  const personWordingCorrections = [];
+  for (const r of rounds) {
+    if (Array.isArray(r.changes)) {
+      for (const c of r.changes) if (c && c.changed !== false && typeof c.summary === 'string') changes.push(c.summary.slice(0, 300));
+    }
+    if (r.tool === 'apply_text_correction' && Array.isArray(r.personWordingCorrections)) {
+      for (const wc of r.personWordingCorrections) {
+        if (!wc || typeof wc !== 'object') continue;
+        const entry = {
+          before: String(wc.before || '').slice(0, 400),
+          after: String(wc.after || '').slice(0, 400),
+          confirmedBy: String(wc.confirmedBy || '').slice(0, 200),
+          ...(wc.note ? { note: String(wc.note).slice(0, 500) } : {}),
+          at: String(wc.at || '').slice(0, 40),
+        };
+        personWordingCorrections.push(entry);
+        changes.push('Wording correction by ' + (entry.confirmedBy || 'a person') + ': "' + entry.before.slice(0, 80) + '" -> "' + entry.after.slice(0, 80) + '"');
+      }
+    }
+  }
   return {
-    tool: 'edit_accessible_html', logMatchesFile: true, rounds: rounds.length, changeCount: changes.length, changes: changes.slice(0, 100),
+    tool: last.tool, logMatchesFile: true, rounds: rounds.length, changeCount: changes.length, changes: changes.slice(0, 100),
+    ...(personWordingCorrections.length ? { personWordingCorrections: personWordingCorrections.slice(0, 100) } : {}),
     ...(changes.length > 100 ? { changesTruncated: true } : {}),
     ...(runHtmlSha256 ? { startedFromRunVersion: rounds[0].baseSha256 === runHtmlSha256 } : {}),
     basis: 'Listed from the edit log the tool wrote beside the file; checked only against the file\'s hash.',
@@ -3144,31 +3555,47 @@ async function writeRunArtifacts({ filePath, outDir, opts, out, compatibility, j
       atomicWriteBytes(files.scanReading, reading, 0o600, true);
     }
   }
-  if (out.taggedPdfB64) {
-    files.taggedPdf = claimOutputPath(outDir, stem + '-tagged.pdf');
-    atomicWriteBytes(files.taggedPdf, Buffer.from(out.taggedPdfB64, 'base64'), 0o600, true);
-  }
-  // validate_ua: independent ISO 14289-1/2 check of the just-written tagged bytes (keyless,
-  // ~1 min incl. JVM boot). Parity with the app's auto-veraPDF; verdict rides the report.
   const uaProfile = opts && opts.pdfuaPart === 2 ? 'ua2' : 'ua1';
   let pdfUa;
-  if (opts.validateUa && files.taggedPdf) {
-    try {
-      const v = await withPdfUaSlot(
-        signal,
-        onLog,
-        () => validatePdfUaLocally(files.taggedPdf, onLog, signal, uaProfile),
-      );
-      pdfUa = v;
-    } catch (e) {
-      // Cancellation is control flow, not a validation verdict. Let the owner
-      // mark the request/job cancelled instead of publishing a completed report
-      // whose verifier merely says it errored.
-      if (signal && signal.aborted) throw e;
-      pdfUa = { error: (e && e.message) || String(e) };
+  if (out.taggedPdfB64) {
+    const taggedBytes = Buffer.from(out.taggedPdfB64, 'base64');
+    if (opts.validateUa) {
+      const stagingPath = path.join(outDir, '.alloflow-staging-' + process.pid + '-' + crypto.randomUUID().slice(0, 8) + '.pdf');
+      let promoted = false;
+      try {
+        atomicWriteBytes(stagingPath, taggedBytes, 0o600, true);
+        files.taggedPdf = stagingPath;
+        try {
+          const v = await withPdfUaSlot(
+            signal,
+            onLog,
+            () => validatePdfUaLocally(files.taggedPdf, onLog, signal, uaProfile),
+          );
+          pdfUa = v;
+        } catch (e) {
+          // Cancellation is control flow, not a validation verdict. Let the owner
+          // mark the request/job cancelled instead of publishing a completed report
+          // whose verifier merely says it errored.
+          if (signal && signal.aborted) throw e;
+          pdfUa = { error: (e && e.message) || String(e) };
+        }
+        if (signal && signal.aborted) throw signal.reason || new Error('Run cancelled');
+        const finalTaggedPath = claimOutputPath(outDir, stem + '-tagged.pdf');
+        fs.renameSync(stagingPath, finalTaggedPath);
+        files.taggedPdf = finalTaggedPath;
+        promoted = true;
+      } finally {
+        if (!promoted) {
+          if (files.taggedPdf === stagingPath) delete files.taggedPdf;
+          try { if (fs.existsSync(stagingPath)) fs.unlinkSync(stagingPath); } catch (_) {}
+        }
+      }
+    } else {
+      files.taggedPdf = claimOutputPath(outDir, stem + '-tagged.pdf');
+      atomicWriteBytes(files.taggedPdf, taggedBytes, 0o600, true);
     }
   } else if (opts.validateUa) {
-    pdfUa = { skipped: out.taggedPdfB64 ? 'tagged PDF not written' : 'no tagged PDF (office input or tagged_pdf: false)' };
+    pdfUa = { skipped: 'no tagged PDF (office input or tagged_pdf: false)' };
   }
   // (2026-11-05) A coverage hold keeps its finished PDF aside under a name that says so, checked now, so a person's
   // confirmation can release these exact bytes (pdf_release_held_tagged_pdf). It is not files.taggedPdf.
@@ -3408,8 +3835,8 @@ const TOOLS = [
   },
   {
     name: 'remediation_verify_key',
-    title: 'Test whether the Gemini key actually works',
-    description: 'Verify the configured Gemini API key via model listing (sends no document content, spends no generation quota). Distinguishes no-key, valid, quota-exhausted, invalid, and unreachable.',
+    title: 'Test Gemini key',
+    description: 'Verify configured Gemini key via model list (no doc content/quota). Reports no-key, valid, quota-exhausted, invalid, or unreachable.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { title: 'Test whether the Gemini key actually works', readOnlyHint: true, destructiveHint: false, openWorldHint: true },
   },
@@ -3452,8 +3879,8 @@ const TOOLS = [
   },
   {
     name: 'export_alt_format',
-    title: 'Export to ePub 3, DAISY 3, or Braille (no API key)',
-    description: 'Convert accessible HTML to ePub 3 (with local EPUBCheck + Ace/Playwright accessibility validation), DAISY 3 talking-book ZIP, or Grade 1 Braille (.brf) offline without an API key.',
+    title: 'Export ePub 3, DAISY 3, or Braille',
+    description: 'Convert accessible HTML to ePub 3 (EPUBCheck + Ace/Playwright), DAISY 3 ZIP, or Grade 1 Braille (.brf) offline (no API key).',
     inputSchema: {
       type: 'object', required: ['file_path', 'format'],
       properties: {
@@ -3461,6 +3888,7 @@ const TOOLS = [
         format: { type: 'string', enum: ['epub', 'daisy', 'brf'] },
         output_dir: { type: 'string' },
         title: { type: 'string' },
+        dry_run: { type: 'boolean' },
       },
       additionalProperties: false,
     },
@@ -3482,8 +3910,8 @@ const TOOLS = [
   },
   {
     name: 'generate_conformance_report',
-    title: 'Generate the AlloFlow conformance report',
-    description: 'Render AlloFlow Accessibility Conformance Report HTML from saved audit JSON and optional veraPDF JSON / tagged PDF. Offline, deterministic, no API key.',
+    title: 'Generate conformance report',
+    description: 'Render Accessibility Conformance Report HTML from audit JSON + optional veraPDF JSON / tagged PDF offline (no API key).',
     inputSchema: {
       type: 'object', required: ['audit_json', 'output_path'],
       properties: {
@@ -3500,8 +3928,8 @@ const TOOLS = [
   },
   {
     name: 'describe_images',
-    title: 'Generate alt text for images in accessible HTML',
-    description: 'Generate alt text and decorative/equation/chart classifications for embedded data-URI images in accessible HTML via Gemini Vision (requires Gemini key).',
+    title: 'Generate image alt text',
+    description: 'Generate alt text and decorative/equation/chart classifications for embedded images in HTML via Gemini Vision (Gemini key).',
     inputSchema: {
       type: 'object', required: ['file_path'],
       properties: {
@@ -3515,8 +3943,8 @@ const TOOLS = [
   },
   {
     name: 'transcribe_media',
-    title: 'Transcribe audio or video to an accessible transcript',
-    description: 'Transcribe local audio/video (.mp3/.m4a/.wav/.aac/.ogg/.flac/.mp4/.mov/.webm/.mpeg) in speech, visual, dual, or synthesis mode via Gemini (requires Gemini key).',
+    title: 'Transcribe audio or video',
+    description: 'Transcribe local audio/video (.mp3/.m4a/.wav/.aac/.ogg/.flac/.mp4/.mov/.webm/.mpeg) in speech/visual/dual/synthesis mode via Gemini.',
     inputSchema: {
       type: 'object', required: ['file_path'],
       properties: {
@@ -3530,8 +3958,8 @@ const TOOLS = [
   },
   {
     name: 'translate_accessible_html',
-    title: 'Translate accessible HTML into another language',
-    description: 'Translate accessible HTML into target_language while preserving headings, lists, tables, reading order, and embedded images (requires Gemini key).',
+    title: 'Translate accessible HTML',
+    description: 'Translate accessible HTML to target_language preserving structure and embedded images (requires Gemini key).',
     inputSchema: {
       type: 'object', required: ['file_path', 'target_language'],
       properties: {
@@ -3570,7 +3998,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { title: 'Extract document text', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    annotations: { title: 'Extract document text', readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'detect_form_fields',
@@ -3640,7 +4068,7 @@ const TOOLS = [
       },
       additionalProperties: false,
     },
-    annotations: { title: 'Check structure and extract plain text', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    annotations: { title: 'Check structure and extract plain text', readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
   {
     name: 'remediation_setup',
@@ -3697,7 +4125,7 @@ const TOOLS = [
     description: 'Release held tagged PDF after human confirms coverageRelease words/corrections/wording (supports MCP elicitation when confirmed_by is omitted).',
     inputSchema: {
       type: 'object',
-      required: ['report_path', 'confirmed_by', 'coverage_fingerprint'],
+      required: ['report_path', 'coverage_fingerprint'],
       properties: {
         report_path: { type: 'string' },
         confirmed_by: { type: 'string', minLength: 2, maxLength: 200 },
@@ -3717,7 +4145,7 @@ const TOOLS = [
       required: ['file_path'],
       properties: {
         file_path: { type: 'string' },
-        kinds: { type: 'array', minItems: 1, maxItems: 7, items: { type: 'string', enum: AccessibleHtmlEdit.OUTLINE_KINDS.slice() } },
+        kinds: { type: 'array', minItems: 1, maxItems: AccessibleHtmlEdit.OUTLINE_KINDS.length, items: { type: 'string', enum: AccessibleHtmlEdit.OUTLINE_KINDS.slice() } },
         text_contains: { type: 'string', maxLength: 200 },
         max_items: { type: 'integer', minimum: 1, maximum: 2000 },
       },
@@ -3787,10 +4215,10 @@ const TOOLS = [
   {
     name: 'pdf_finalize_edited_html_start',
     title: 'Finalize edited HTML (job)',
-    description: 'Background job for pdf_finalize_edited_html. Returns jobId immediately; no AI model.',
+    description: 'Background job for pdf_finalize_edited_html (supports MCP elicitation when confirmed_by is omitted). Returns jobId immediately; no AI model.',
     inputSchema: {
       type: 'object',
-      required: ['file_path', 'edited_html_path', 'confirmed_by'],
+      required: ['file_path', 'edited_html_path'],
       properties: {
         file_path: { type: 'string' },
         edited_html_path: { type: 'string' },
@@ -3801,6 +4229,7 @@ const TOOLS = [
         validate_ua: { type: 'boolean' },
         pdfua_part: { type: 'integer', enum: [1, 2] },
         export_mode: { type: 'string', enum: ['original_layout', 'clean_rebuild'] },
+        mark_reviewed: { type: 'boolean' },
       },
       additionalProperties: false,
     },
@@ -3809,10 +4238,10 @@ const TOOLS = [
   {
     name: 'pdf_finalize_edited_html',
     title: 'Finalize edited HTML',
-    description: 'Rebuild/verify tagged PDF (PDF/UA-1 or -2) from PDF + edited HTML (axe, Equal Access, coverage, veraPDF; no AI).',
+    description: 'Rebuild/verify tagged PDF (PDF/UA-1 or -2) from PDF + edited HTML (axe, Equal Access, coverage, veraPDF; optional mark_reviewed human sign-off; no AI).',
     inputSchema: {
       type: 'object',
-      required: ['file_path', 'edited_html_path', 'confirmed_by'],
+      required: ['file_path', 'edited_html_path'],
       properties: {
         file_path: { type: 'string' },
         edited_html_path: { type: 'string' },
@@ -3823,6 +4252,7 @@ const TOOLS = [
         validate_ua: { type: 'boolean' },
         pdfua_part: { type: 'integer', enum: [1, 2] },
         export_mode: { type: 'string', enum: ['original_layout', 'clean_rebuild'] },
+        mark_reviewed: { type: 'boolean' },
       },
       additionalProperties: false,
     },
@@ -3945,9 +4375,9 @@ const TOOLS = [
       {
         name: 'pdf_remediate_agent_start',
         title: 'Start client-model run',
-        description: 'Start keyless client-model remediation (MCP sampling/createMessage or polling) for file_path/dir_path; optional Kokoro/Piper narration.',
+        description: 'Start keyless client-model remediation (MCP sampling/createMessage or polling) for exactly one of file_path or dir_path; optional Kokoro/Piper narration.',
         inputSchema: {
-          type: 'object', oneOf: [{ required: ['file_path'] }, { required: ['dir_path'] }],
+          type: 'object',
           properties: Object.assign(
             {
               file_path: { type: 'string' },
@@ -3958,6 +4388,7 @@ const TOOLS = [
               narration_provider:{type:'string',enum:['auto','kokoro','piper'],default:'auto'},
               narration_language:{type:'string'},
               readalong_epub: { type: 'boolean' },
+              repeat_table_headers: { type: 'boolean' },
               max_run_minutes: { type: 'number', minimum: 1, maximum: 180 },
             },
             REMEDIATE_OPTION_PROPS,
@@ -4015,8 +4446,8 @@ const TOOLS = [
 
   {
     name:'document_narration_preflight',title:'Narration preflight',
-    description:'Inspect local HTML file or folder (up to 60 files) for language blocks, voice routes, and estimated narration duration offline.',
-    inputSchema:{type:'object',oneOf:[{required:['file_path']},{required:['dir_path']}],additionalProperties:false,properties:{file_path:{type:'string'},dir_path:{type:'string'},narration:{type:'string',enum:['accessible','natural'],default:'accessible'},narration_provider:{type:'string',enum:['auto','kokoro','piper'],default:'auto'},narration_voice:{type:'string',default:'auto'},narration_language:{type:'string',default:'auto'}}},
+    description:'Inspect local HTML file or folder (pass exactly one of file_path or dir_path; up to 60 files) for language blocks, voice routes, and estimated narration duration offline.',
+    inputSchema:{type:'object',additionalProperties:false,properties:{file_path:{type:'string'},dir_path:{type:'string'},narration:{type:'string',enum:['accessible','natural'],default:'accessible'},narration_provider:{type:'string',enum:['auto','kokoro','piper'],default:'auto'},narration_voice:{type:'string',default:'auto'},narration_language:{type:'string',default:'auto'},repeat_table_headers:{type:'boolean',default:false}}},
     annotations:{title:'Narration preflight',readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   },
   {
@@ -4033,10 +4464,10 @@ const TOOLS = [
   },
   {
     name: 'document_narrate_start', title: 'Start document narration',
-    description: 'Start local Kokoro/Piper narration (WAV, MP3, playback HTML, optional read-along EPUB) for one HTML file or folder. Poll remediation_agent_requests.',
-    inputSchema: {type:'object',oneOf:[{required:['file_path']},{required:['dir_path']}],additionalProperties:false,properties:{
+    description: 'Start local Kokoro/Piper narration (WAV, MP3, playback HTML, optional read-along EPUB) for exactly one of file_path or dir_path. Poll remediation_agent_requests.',
+    inputSchema: {type:'object',additionalProperties:false,properties:{
       file_path:{type:'string'},dir_path:{type:'string'},output_dir:{type:'string'},narration:{type:'string',enum:['accessible','natural'],default:'accessible'},
-      narration_voice:{type:'string',default:'auto'},narration_provider:{type:'string',enum:['auto','kokoro','piper'],default:'auto'},narration_language:{type:'string',default:'auto'},max_run_minutes:{type:'number',minimum:1,maximum:180,default:180},readalong_epub:{type:'boolean',default:true}}},
+      narration_voice:{type:'string',default:'auto'},narration_provider:{type:'string',enum:['auto','kokoro','piper'],default:'auto'},narration_language:{type:'string',default:'auto'},max_run_minutes:{type:'number',minimum:1,maximum:180,default:180},readalong_epub:{type:'boolean',default:true},repeat_table_headers:{type:'boolean',default:false}}},
     annotations:{title:'Start document narration',readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:true},
   },
   {
@@ -4051,37 +4482,78 @@ const TOOLS = [
     inputSchema:{type:'object',required:['run_id','responses'],additionalProperties:false,properties:{run_id:{type:'string'},wait_seconds:{type:'number',minimum:0,maximum:30},responses:{type:'array',minItems:1,maxItems:32,items:{type:'object',required:['request_id','text'],additionalProperties:false,properties:{request_id:{type:'string'},text:{type:'string',minLength:1,maxLength:3000000}}}}}},
     annotations:{title:'Answer pending requests and fetch the next work',readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false},
   },
+  {
+    name:'check_document_facts',title:'Check document facts',
+    description:'Inspect accessible HTML (numbered blocks, privacy gate, arithmetic/date flags) or validate/save candidate fact flags to <name>-fact-flags.json for a person. Never edits HTML.',
+    inputSchema:{type:'object',required:['file_path'],additionalProperties:false,properties:{file_path:{type:'string'},reference_path:{type:'string'},flags:{type:'array',maxItems:80,items:{type:'object'}}}},
+    annotations:{title:'Check document facts',readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false},
+  },
+  {
+    name:'apply_text_correction',title:'Apply one wording correction',
+    description:'Apply ONE human-confirmed wording change to accessible HTML, writing <name>-corrected.html and hash-bound <name>-edits.json. Always elicits when supported; requires clean_rebuild PDF.',
+    inputSchema:{type:'object',required:['file_path','expect_sha256','quote','replacement'],additionalProperties:false,properties:{file_path:{type:'string'},expect_sha256:{type:'string',pattern:'^[a-f0-9]{64}$'},quote:{type:'string',minLength:1,maxLength:500},replacement:{type:'string',minLength:1,maxLength:500},flag_fingerprint:{type:'string',pattern:'^[a-f0-9]{16}$'},flag_id:{type:'string',maxLength:64},confirmed_by:{type:'string',minLength:2,maxLength:200},note:{type:'string',maxLength:500}}},
+    annotations:{title:'Apply one wording correction',readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false},
+  },
 ].flat();
 
-// Opt-in toolset filtering (ALLOFLOW_MCP_TOOLSETS=core,audit,export,edit,agent,narration,authoring,jobs,setup).
-// Unset or 'all' exposes all 47 tools so existing clients and MCPB manifest parity remain 100% unchanged.
+// Opt-in toolset filtering (ALLOFLOW_MCP_TOOLSETS=core,audit,export,edit,fact_review,agent,narration,authoring,jobs,setup).
+// Unset or 'all' exposes all 49 tools so existing clients and MCPB manifest parity remain 100% unchanged.
 const TOOLSET_GROUPS = {
   setup: ['remediation_capabilities', 'remediation_verify_key', 'remediation_selftest', 'remediation_setup'],
   core: ['pdf_remediate', 'pdf_remediate_start', 'pdf_batch_remediate_start', 'pdf_batch_audit_start', 'pdf_remediate_from_scoreboard_start', 'pdf_release_held_tagged_pdf'],
   jobs: ['remediation_job_status', 'remediation_job_result', 'remediation_job_diagnostics', 'remediation_job_cancel'],
   agent: ['pdf_remediate_agent_start', 'remediation_agent_requests', 'remediation_agent_respond', 'remediation_agent_respond_batch', 'remediation_agent_runs', 'remediation_agent_resume', 'remediation_agent_cancel'],
-  audit: ['pdf_audit', 'audit_html', 'audit_two_engines', 'pdf_validate_ua', 'check_document_structure', 'extract_document_text', 'pdf_read_annotations'],
-  edit: ['outline_accessible_html', 'edit_accessible_html', 'pdf_finalize_edited_html', 'pdf_finalize_edited_html_start', 'fix_contrast', 'redact_document', 'detect_form_fields', 'apply_form_fields'],
+  audit: ['pdf_audit', 'audit_html', 'audit_two_engines', 'pdf_validate_ua', 'check_document_structure', 'extract_document_text', 'pdf_read_annotations', 'check_document_facts'],
+  edit: ['outline_accessible_html', 'edit_accessible_html', 'apply_text_correction', 'pdf_finalize_edited_html', 'pdf_finalize_edited_html_start', 'fix_contrast', 'redact_document', 'detect_form_fields', 'apply_form_fields'],
+  fact_review: ['check_document_facts', 'apply_text_correction', 'pdf_finalize_edited_html', 'pdf_finalize_edited_html_start'],
   export: ['export_accessible_office', 'export_alt_format', 'generate_conformance_report'],
   narration: ['document_narration_preflight', 'document_narration_voices', 'document_narrate_start', 'remediation_agent_runs', 'remediation_agent_requests', 'remediation_agent_resume', 'remediation_agent_cancel'],
   authoring: ['generate_resource_pack', 'describe_images', 'transcribe_media', 'translate_accessible_html', 'simplify_accessible_html'],
 };
+const TOOLSET_ALIASES = Object.freeze({
+  remediate: 'core',
+  remediation: 'core',
+  narrate: 'narration',
+  agent_bridge: 'agent',
+});
 function parseActiveToolsets(raw) {
   const tokens = String(raw || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
   if (!tokens.length || tokens.includes('all')) return null;
-  const valid = new Set(tokens.filter((t) => Object.prototype.hasOwnProperty.call(TOOLSET_GROUPS, t)));
-  if (!valid.size) return null;
+  const valid = new Set();
+  const unknown = [];
+  for (const tok of tokens) {
+    if (Object.prototype.hasOwnProperty.call(TOOLSET_GROUPS, tok)) {
+      valid.add(tok);
+    } else if (Object.prototype.hasOwnProperty.call(TOOLSET_ALIASES, tok)) {
+      const target = TOOLSET_ALIASES[tok];
+      valid.add(target);
+      process.stderr.write('[alloflow-remediation-mcp] WARNING: ALLOFLOW_MCP_TOOLSETS alias "' + tok + '" is deprecated; use "' + target + '" instead.\n');
+    } else {
+      unknown.push(tok);
+    }
+  }
+  if (unknown.length) {
+    process.stderr.write('[alloflow-remediation-mcp] WARNING: Unknown ALLOFLOW_MCP_TOOLSETS token(s): ' + unknown.join(', ') + ' — failing closed to setup tools only.\n');
+    return new Set(['setup']);
+  }
   valid.add('setup'); // Always retain capabilities/setup discovery tools
   return valid;
 }
 const ACTIVE_TOOLSETS = parseActiveToolsets(process.env.ALLOFLOW_MCP_TOOLSETS);
-function getListedTools() {
-  if (!ACTIVE_TOOLSETS) return TOOLS;
+const ACTIVE_TOOL_NAMES = (() => {
+  if (!ACTIVE_TOOLSETS) return null;
   const allowed = new Set();
   for (const group of ACTIVE_TOOLSETS) {
     for (const name of TOOLSET_GROUPS[group] || []) allowed.add(name);
   }
-  return TOOLS.filter((t) => allowed.has(t.name));
+  return allowed;
+})();
+function isToolEnabled(name) {
+  return !ACTIVE_TOOL_NAMES || ACTIVE_TOOL_NAMES.has(name);
+}
+function getListedTools() {
+  if (!ACTIVE_TOOL_NAMES) return TOOLS;
+  return TOOLS.filter((t) => ACTIVE_TOOL_NAMES.has(t.name));
 }
 
 // Ensure every registered tool explicitly declares `annotations.title` and `annotations.idempotentHint`.
@@ -4199,7 +4671,7 @@ if (PRIVACY_CLASSIFIED_TOOL_NAMES.size !== TOOLS.length || TOOLS.some((tool) => 
 // tools answer either a payload or an in-band {ok:false,error}, which share no field, so they
 // declare properties and require nothing — a schema that lied about a branch would be worse than
 // no schema at all.
-const obj = (properties, required) => ({ type: 'object', properties, additionalProperties: true, ...(required && required.length ? { required } : {}) });
+const obj = (properties, required) => ({ type: 'object', properties, ...(required && required.length ? { required } : {}) });
 const strictObj = (properties, required, nullable) => ({
   type: nullable ? ['object', 'null'] : 'object',
   properties,
@@ -4223,7 +4695,7 @@ const S_REMEDIATE = obj({
   input: S_STR,
   files: obj({ accessibleHtml: S_STR, taggedPdf: S_STR, heldTaggedPdf: S_STR, report: S_STR, completionManifest: S_STR }),
   heldTaggedPdf: {}, heldTaggedPdfUnavailable: S_STR, coverageRelease: {},
-  wordingDifferences: { type: 'array', items: {}, description: 'Passages read aloud differently from the printed page.' }, wordingDifferenceCount: S_NUM,
+  wordingDifferences: { type: 'array', items: {} }, wordingDifferenceCount: S_NUM,
   resources: { type: 'array', items: obj({ role: S_STR, label: S_STR, uri: S_STR, path: S_STR, mimeType: S_STR }, ['role', 'uri']) },
   verdict: strictObj({
     level: { type: 'string', enum: ['ready', 'caution', 'review'] },
@@ -4247,7 +4719,7 @@ const S_REMEDIATE = obj({
     },
   }, ['ok', 'code'], true),
   taggedPdfExportMode: { type: ['string', 'null'], enum: ['original_layout', 'clean_rebuild', null] },
-  taggedPdfReadingNotes: { type: 'array', items: S_STR, description: 'Reading-order notes.' },
+  taggedPdfReadingNotes: { type: 'array', items: S_STR },
   activeContentScanVerified: S_NULLABLE_BOOL,
   activeContentDetected: S_NULLABLE_BOOL,
   auditCoverage: strictObj({
@@ -4301,7 +4773,7 @@ const OUTPUT_SCHEMAS = {
       note: S_STR,
     }, ['offlineToolNames', 'publicDependencyDownloadToolNames', 'credentialCheckToolNames', 'geminiDocumentEgressToolNames', 'dependencyDownloadsSendDocumentContent', 'note']),
     onboarding: strictObj({
-      state: { type: 'string', enum: ['busy', 'setup-required', 'reinstall-required', 'restart-required', 'keyless-ready', 'key-present-untested', 'key-invalid', 'key-unreachable', 'key-quota-exhausted', 'full-ai-ready'] },
+      state: { type: 'string', enum: ['busy', 'setup-required', 'reinstall-required', 'restart-required', 'keyless-ready', 'key-present-untested', 'key-invalid', 'key-unreachable', 'key-quota-exhausted', 'full-ai-ready', 'backend-configured', 'backend-misconfigured'] },
       nextTool: { type: ['string', 'null'] },
       actionRequired: S_BOOL,
       message: S_STR,
@@ -4356,7 +4828,7 @@ const OUTPUT_SCHEMAS = {
   check_document_structure: obj({
     input: S_STR, output: S_STR, characters: S_NUM, headingCounts: {},
     headingSkips: S_NUM,
-    headingIssue: {}, note: S_STR,
+    headingIssue: {}, reviewStatus: S_STR, note: S_STR,
   }, ['input', 'characters']),
   pdf_read_annotations: obj({
     input: S_STR, pages: { type: ['number', 'null'] }, annotationCount: S_NUM, annotations: { type: 'array' }, html: {}, scanReading: {}, markedUpCopy: S_BOOL, note: S_STR, next: S_STR,
@@ -4399,7 +4871,7 @@ const OUTPUT_SCHEMAS = {
     evidence: S_STR,
   }, ['input', 'output']),
   generate_conformance_report: obj({
-    output: S_STR, bytes: S_NUM, generator: S_STR, pdfUaIncluded: S_BOOL, note: S_STR,
+    output: S_STR, bytes: S_NUM, generator: S_STR, pdfUaIncluded: S_BOOL, pdfUaProfile: S_STR, note: S_STR,
   }, ['output']),
   generate_resource_pack: obj({
     input: S_STR, output: S_STR, bytes: S_NUM, resourcesRequested: S_NUM,
@@ -4414,7 +4886,8 @@ const OUTPUT_SCHEMAS = {
     bytes: S_NUM, counts: {}, note: S_STR,
   }, ['input', 'output', 'format']),
   export_alt_format: obj({
-    input: S_STR, output: S_STR, format: { type: 'string', enum: ['epub', 'daisy', 'brf'] },
+    input: S_STR, output: { type: ['string', 'null'] }, format: { type: 'string', enum: ['epub', 'daisy', 'brf'] },
+    dryRun: S_BOOL,
     bytes: S_NUM, modelFree: S_BOOL,
     // ePub / DAISY only
     entries: { type: 'array' }, language: S_STR, identifier: S_STR, navEntries: S_NUM,
@@ -4422,6 +4895,7 @@ const OUTPUT_SCHEMAS = {
     selfChecked: S_BOOL, valid: S_BOOL, structuralErrors: { type: 'array' },
     // BRF only
     grade: S_NUM, code: S_STR, droppedCharacters: S_NUM, sourceCharacters: S_NUM,
+    droppedScripts: { type: 'array' }, nonLatinOmitted: S_BOOL, omissionSummary: {}, recommendedAlternatives: { type: 'array' },
     warnings: { type: 'array' }, note: S_STR,
   }, ['input', 'output', 'format']),
   pdf_audit: S_AUDIT,
@@ -4448,7 +4922,7 @@ const OUTPUT_SCHEMAS = {
   pdf_batch_remediate_start: S_JOB_START,
   pdf_remediate_from_scoreboard_start: obj({
     jobId: S_STR, status: S_STR, files: S_NUM, note: S_STR,
-    selectedFrom: { type: 'number', description: 'How many documents the scoreboard scored, of which `files` were selected' },
+    selectedFrom: S_NUM,
     bands: { type: 'array', items: S_STR }, scoreboard: S_STR,
     missingFromDisk: S_NUM,
   }, ['jobId', 'status']),
@@ -4458,9 +4932,9 @@ const OUTPUT_SCHEMAS = {
     fileName: S_STR, score: { type: ['number', 'null'] },
     sectionsAudited: { type: ['number', 'null'] }, sectionsRequested: { type: ['number', 'null'] },
     issueCount: S_NULLABLE_NUM, issues: { type: 'array', items: obj({ issue: S_STR, wcag: S_STR, severity: S_STR }) },
-    equalAccessFailures:S_NULLABLE_NUM,equalAccessScore:S_NULLABLE_NUM,equalAccessReviewFindings:S_NULLABLE_NUM,axeIncomplete:S_NULLABLE_NUM,checks:{},engineErrors:{},verificationState:S_STR,executionState:S_STR,outcomeState:S_STR,requiresManualReview:S_BOOL,verificationCoverage:{},note:S_STR,
+    equalAccessFailures:S_NULLABLE_NUM,equalAccessScore:S_NULLABLE_NUM,equalAccessReviewFindings:S_NULLABLE_NUM,axeIncomplete:S_NULLABLE_NUM,checks:{},engineErrors:{},verificationState:S_STR,executionState:S_STR,outcomeState:S_STR,requiresManualReview:S_BOOL,verificationCoverage:{},reviewStatus:S_STR,note:S_STR,
     passCount: { type: ['number', 'null'] }, axeViolations: { type: ['number', 'null'] }, axeScore: { type: ['number', 'null'] },
-    aiEngine: { type: 'string', enum: ['gemini', 'not-run'], description: 'not-run means no Gemini key was available: only the model-free engines ran.' },
+    aiEngine: { type: 'string', enum: ['gemini', 'claude', 'openai', 'ollama', 'openai-compatible', 'not-run'] },
   }),
   remediation_job_diagnostics: obj({ ok: S_BOOL, error: S_STR, jobId: S_STR, source: { type: 'string', enum: ['job', 'last-run'] }, capturedAt: S_STR, fileName: S_STR, diagnostics: {} }, ['ok']),
   remediation_job_cancel: obj({ ok: S_BOOL, error: S_STR, jobId: S_STR, status: S_STR, wasRunning: S_BOOL, killedRun: S_BOOL, durabilityWarning: S_STR }),
@@ -4499,7 +4973,7 @@ const OUTPUT_SCHEMAS = {
   }, ['runId', 'status', 'pendingRequests']),
   remediation_agent_respond: obj({
     ok: S_BOOL, runId: S_STR, answered: S_STR,
-    satisfiedCalls: { type: 'number', description: '>1 when a timed-out pipeline re-ask was coalesced onto this request and one answer satisfied both' },
+    satisfiedCalls: S_NUM,
     clientLatencySeconds: S_NUM,
     remainingPending: S_NUM, note: S_STR,
   }, ['ok']),
@@ -4514,7 +4988,9 @@ OUTPUT_SCHEMAS.document_narration_voices = obj({voices:{type:'array',items:{}},k
 OUTPUT_SCHEMAS.remediation_agent_runs = obj({runs:{type:'array',items:{}},note:S_STR},['runs','note']);
 OUTPUT_SCHEMAS.document_narrate_start = obj({runId:S_STR,status:S_STR,note:S_STR},['runId','status']);
 OUTPUT_SCHEMAS.remediation_agent_resume = OUTPUT_SCHEMAS.document_narrate_start;
-OUTPUT_SCHEMAS.remediation_agent_respond_batch = OUTPUT_SCHEMAS.remediation_agent_requests;
+OUTPUT_SCHEMAS.remediation_agent_respond_batch = obj({runId:S_STR,status:S_STR,modelCallsSoFar:S_NUM,pendingCount:S_NUM,pendingRequests:{type:'array'},result:{},error:S_STR,note:S_STR},['runId','status']);
+OUTPUT_SCHEMAS.check_document_facts = obj({input:S_STR,htmlSha256:S_STR,reviewStatus:S_STR,sensitivity:{},deterministicFlags:{type:'array'},flags:{type:'array'},droppedCount:S_NUM,flagCount:S_NUM,flagsFile:S_STR,blockCount:S_NUM,blocks:{type:'array'},instructions:S_STR,note:S_STR},['input','htmlSha256']);
+OUTPUT_SCHEMAS.apply_text_correction = obj({input:S_STR,inputSha256:S_STR,output:S_STR,editLog:S_STR,htmlSha256:S_STR,before:S_STR,after:S_STR,confirmedBy:S_STR,note:S_STR,next:S_STR},['input','output','htmlSha256','before','after']);
 OUTPUT_SCHEMAS.remediation_agent_requests.properties.progress = {};
 OUTPUT_SCHEMAS.remediation_agent_requests.properties.resumable = S_BOOL;
 for (const t of TOOLS) {
@@ -4573,6 +5049,7 @@ const TOOL_HANDLERS = {
       responses: payload.responses || {},
       config: payload.config || null,
       onLog: ctx && ctx.onProgress,
+      signal: ctx && ctx.signal,
     }));
     if (!out || typeof out.html !== 'string') throw new Error('The production resource-pack generator returned no HTML');
     authorizedWriteFileSync(dest, out.html, 'utf8');
@@ -4624,7 +5101,7 @@ const TOOL_HANDLERS = {
     return out;
   },
 
-  remediation_capabilities(args) {
+  async remediation_capabilities(args, ctx) {
     assertAllowedKeys(args, [], 'arguments');
     // The playwright PACKAGE resolving is necessary but NOT sufficient — a packaged
     // bundle ships the package, never the ~200MB browser binary. Probe both, or a
@@ -4642,6 +5119,9 @@ const TOOL_HANDLERS = {
     const runtimeBuild = currentBuildFingerprint();
     const modulesReady = Object.values(modules).every(Boolean);
     const browserRuntimeReady = playwrightAvailable && chrome.installed && vendorAssets.hashVerified && modulesReady && runtimeBuild.current;
+    const modelBackend = describeModelBackend();
+    const isNonGeminiBackend = Boolean(modelBackend && modelBackend.backend && modelBackend.backend !== 'gemini');
+    const nonGeminiReady = Boolean(isNonGeminiBackend && modelBackend.configured);
     let onboarding;
     if (busyWith) {
       onboarding = {
@@ -4668,6 +5148,16 @@ const TOOL_HANDLERS = {
         state: 'setup-required', nextTool: 'remediation_setup', actionRequired: true,
         message: 'Call remediation_setup once to download Chromium. No Gemini key or AlloFlow account is needed.',
       };
+    } else if (isNonGeminiBackend) {
+      onboarding = nonGeminiReady
+        ? {
+            state: 'backend-configured', nextTool: 'remediation_selftest', actionRequired: false,
+            message: 'The current build and local runtime are intact, and non-Gemini backend "' + modelBackend.backend + '" (' + (modelBackend.model || 'default') + ') is configured. Live provider reachability and credentials are not probed here. Keyless tools are also ready.',
+          }
+        : {
+            state: 'backend-misconfigured', nextTool: null, actionRequired: true,
+            message: 'ALLOFLOW_MCP_MODEL_BACKEND="' + modelBackend.backend + '" is misconfigured: ' + (modelBackend.error || 'missing configuration') + '. Fix the backend environment variables or unset ALLOFLOW_MCP_MODEL_BACKEND to use Gemini/keyless mode.',
+          };
     } else if (keyUsableNow) {
       onboarding = {
         state: 'full-ai-ready', nextTool: null, actionRequired: false,
@@ -4701,7 +5191,9 @@ const TOOL_HANDLERS = {
         message: 'Full keyless remediation is ready: use pdf_remediate_agent_start and answer its requests with the client model. Pass dir_path for a folder, effort: thorough for extra bounded fix passes (independent PDF/UA validation runs by default when Java is present), and narration: accessible to include local Kokoro/Piper audio. Local tools also cover structure, extraction and exports. ' + KEY_SETUP_HINT,
       };
     }
-    const javaRuntime = EpubValidation.javaRuntime(process.env.ALLOFLOW_MCP_JAVA_BIN || null);
+    const javaRuntime = typeof EpubValidation.javaRuntimeAsync === 'function'
+      ? await EpubValidation.javaRuntimeAsync(process.env.ALLOFLOW_MCP_JAVA_BIN || null, { signal: ctx && ctx.signal })
+      : EpubValidation.javaRuntime(process.env.ALLOFLOW_MCP_JAVA_BIN || null);
     const substituteFonts = (() => {
       try {
         const roots = typeof Driver.vendoredSubstituteFontRoots === 'function' ? Driver.vendoredSubstituteFontRoots() : [];
@@ -4712,8 +5204,19 @@ const TOOL_HANDLERS = {
         return { vendoredDirPresent: false, vendoredCount: 0 };
       }
     })();
+    const backendEgressNote = nonGeminiReady
+      ? ' Model-backed tools are currently configured to send document or derived content to "' + modelBackend.backend + '"' + (modelBackend.baseUrl ? ' at ' + modelBackend.baseUrl : '') + ' instead of Gemini.'
+      : '';
+    const networkEgress = [
+      nonGeminiReady
+        ? (modelBackend.backend + ' endpoint (' + (modelBackend.baseUrl || 'provider default API') + '; document or derived content; model-backed tools only)')
+        : 'generativelanguage.googleapis.com (document or derived content; Gemini tools only)',
+      'Playwright browser download service (remediation_setup only; no document)',
+      'unpkg.com, cdn.jsdelivr.net and cdnjs.cloudflare.com (public export/narration libraries and ONNX runtime; no document intentionally included)',
+      'huggingface.co and its CDN (Kokoro/Piper model/voice downloads; no document intentionally included)',
+    ];
     return {
-      modelBackend: describeModelBackend(),
+      modelBackend,
       geminiKeyPresent: !!keyInfo.key,
       geminiKeySource: keyInfo.source, // label only; never the value
       keyVerified,
@@ -4746,7 +5249,7 @@ const TOOL_HANDLERS = {
         credentialCheckToolNames: CREDENTIAL_CHECK_TOOL_NAMES,
         geminiDocumentEgressToolNames: GEMINI_REQUIRED_TOOL_NAMES,
         dependencyDownloadsSendDocumentContent: false,
-        note: 'Offline tools make no external network request. Dependency-download tools fetch Chromium or pinned public JavaScript libraries; AlloFlow does not intentionally include document content in those requests, though the provider can observe ordinary connection metadata such as IP address and timing. Credential-check tools contact the Gemini API with the configured key only, to test whether it works, and send no document content. Gemini tools send the document or derived content to Gemini under the user-provided key. Agent-bridge model calls use no server-side model API; optional Kokoro/Piper narration downloads public dependencies. These tools surface document-derived prompts to the MCP CLIENT as tool results, so that content reaches whatever model provider the client conversation runs on.',
+        note: 'Offline tools make no external network request. Dependency-download tools fetch Chromium or pinned public JavaScript libraries; AlloFlow does not intentionally include document content in those requests, though the provider can observe ordinary connection metadata such as IP address and timing. Credential-check tools contact the Gemini API with the configured key only, to test whether it works, and send no document content. Gemini tools send the document or derived content to Gemini under the user-provided key.' + backendEgressNote + ' Agent-bridge model calls use no server-side model API; optional Kokoro/Piper narration downloads public dependencies. These tools surface document-derived prompts to the MCP CLIENT as tool results, so that content reaches whatever model provider the client conversation runs on.',
       },
       onboarding,
       alloflowAccountRequired: false,
@@ -4775,7 +5278,7 @@ const TOOL_HANDLERS = {
       // Absent means unrestricted, which is the honest word for it: the connector can read and
       // write wherever this user can. Set ALLOFLOW_MCP_ALLOWED_ROOTS (or declare MCP roots) to make that a boundary.
       allowedRoots: effectiveAllowedRoots().length ? effectiveAllowedRoots() : null,
-      allowedRootsSource: ALLOWED_ROOTS.length ? 'env' : (SESSION_ALLOWED_ROOTS.length ? 'mcp-roots' : 'unrestricted'),
+      allowedRootsSource: ALLOWED_ROOTS.length ? 'env' : (SESSION_ALLOWED_ROOTS.length ? 'mcp-roots' : (SESSION_ROOTS_FAILED_CLOSED ? 'mcp-roots-empty-blocked' : 'unrestricted')),
       clientCapabilities: {
         sampling: Boolean(CLIENT_CAPABILITIES && CLIENT_CAPABILITIES.sampling),
         roots: Boolean(CLIENT_CAPABILITIES && CLIENT_CAPABILITIES.roots),
@@ -4783,13 +5286,15 @@ const TOOL_HANDLERS = {
       },
       activeToolsets: ACTIVE_TOOLSETS ? Array.from(ACTIVE_TOOLSETS) : ['all'],
       availableToolsets: Object.keys(TOOLSET_GROUPS),
-      networkEgress: ['generativelanguage.googleapis.com (document or derived content; Gemini tools only)', 'Playwright browser download service (remediation_setup only; no document)', 'unpkg.com, cdn.jsdelivr.net and cdnjs.cloudflare.com (public export/narration libraries and ONNX runtime; no document intentionally included)', 'huggingface.co and its CDN (Kokoro/Piper model/voice downloads; no document intentionally included)'],
-      ready: keyUsableNow && browserRuntimeReady,
-      fullAiPipelineReady: keyUsableNow && browserRuntimeReady,
+      networkEgress,
+      ready: keyUsableNow && browserRuntimeReady || (nonGeminiReady && browserRuntimeReady),
+      fullAiPipelineReady: keyUsableNow && browserRuntimeReady || (nonGeminiReady && browserRuntimeReady),
       // `ready` is a PRESENCE check, and presence is not function. It reported true for an install
       // where every run died at the pipeline's ownership gate (2026-07-28). Say so, rather than
       // letting one word imply more than it verifies.
-      readyMeans: 'True means the on-disk build still matches this process, required local components are present, and the current key passed remediation_verify_key here. It still does NOT prove a full remediation succeeds; call remediation_selftest for the keyless pipeline path.',
+      readyMeans: nonGeminiReady
+        ? 'True means the on-disk build still matches this process, required local components are present, and non-Gemini backend "' + modelBackend.backend + '" is configured. It still does NOT prove live provider auth or a full remediation succeeds; call remediation_selftest for the keyless pipeline path.'
+        : 'True means the on-disk build still matches this process, required local components are present, and the current key passed remediation_verify_key here. It still does NOT prove a full remediation succeeds; call remediation_selftest for the keyless pipeline path.',
     };
   },
 
@@ -4801,7 +5306,7 @@ const TOOL_HANDLERS = {
     const chrome = Driver.resolveChromium();
     if (!chrome.chromium) return { ok: false, stage: 'browser', error: 'The playwright package is missing — reinstall the connector.' };
     if (!chrome.installed) return { ok: false, stage: 'browser', error: 'Chromium is not installed yet — call remediation_setup once (a ~200MB one-time download), then retry.' };
-    return withSingleFlight('remediation_selftest', () => getDriver().selfTest({ onLog: ctx && ctx.onProgress }));
+    return withSingleFlight('remediation_selftest', () => getDriver().selfTest({ onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }));
   },
 
   async export_accessible_office(args, ctx) {
@@ -4826,7 +5331,7 @@ const TOOL_HANDLERS = {
     }
     if (!out) {
       out = await withSingleFlight('export_accessible_office', () => getDriver().exportAccessibleOffice({
-        html, title, format, onLog: ctx && ctx.onProgress,
+        html, title, format, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
       }));
     }
     const dest = claimOutputPath(outDir, out.fileName);
@@ -4840,14 +5345,36 @@ const TOOL_HANDLERS = {
   },
 
   async export_alt_format(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'format', 'output_dir', 'title'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'format', 'output_dir', 'title', 'dry_run'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
     const format = String(args.format || '').toLowerCase();
     if (!['epub', 'daisy', 'brf'].includes(format)) throw invalidParams("arguments.format must be 'epub', 'daisy' or 'brf'");
     if (args.title !== undefined && (typeof args.title !== 'string' || !args.title.trim())) throw invalidParams('arguments.title must be a non-empty string');
-    const outDir = resolveOutputDir(args, htmlPath);
+    if (args.dry_run !== undefined && typeof args.dry_run !== 'boolean') throw invalidParams('arguments.dry_run must be a boolean');
+    const dryRun = args.dry_run === true;
     const title = args.title || path.basename(htmlPath).replace(/\.html?$/i, '');
     const html = authorizedReadFileSync(htmlPath, 'utf8');
+    if (dryRun && format === 'brf' && Driver.NodeExporters && typeof Driver.NodeExporters.inspectBrailleExportNode === 'function' && process.env.ALLOFLOW_MCP_DISABLE_NODE_EXPORTERS !== '1') {
+      requireCurrentRuntimeBuild();
+      const inspected = Driver.NodeExporters.inspectBrailleExportNode({ html, assetsRoot: Driver.ASSETS_ROOT });
+      if (inspected && inspected.supported) {
+        const sum = inspected.omissionSummary || { hasOmissions: false, hasNonLatinOmissions: false, droppedCount: 0, scripts: [], recommendedAlternatives: [], warningText: '' };
+        return {
+          input: htmlPath, output: null, format: 'brf', dryRun: true, bytes: 0, modelFree: true,
+          grade: 1, code: 'ASCII-BRF',
+          droppedCharacters: Number(sum.droppedCount) || 0,
+          droppedScripts: Array.isArray(sum.scripts) ? sum.scripts : [],
+          nonLatinOmitted: Boolean(sum.hasNonLatinOmissions),
+          omissionSummary: sum,
+          recommendedAlternatives: Array.isArray(sum.recommendedAlternatives) ? sum.recommendedAlternatives : [],
+          reviewRequired: Boolean(sum.hasOmissions),
+          deliveryStatus: sum.hasOmissions ? 'review_required' : 'preview',
+          warnings: sum.warningText ? [sum.warningText] : [],
+          note: 'Dry-run Braille omission inspection only; no .brf file was written. Review droppedScripts and omissionSummary before exporting.',
+        };
+      }
+    }
+    const outDir = dryRun ? null : resolveOutputDir(args, htmlPath);
     let out = null;
     if (Driver.NodeExporters && typeof Driver.NodeExporters.exportAltFormatNode === 'function' && process.env.ALLOFLOW_MCP_DISABLE_NODE_EXPORTERS !== '1') {
       try {
@@ -4860,23 +5387,34 @@ const TOOL_HANDLERS = {
     }
     if (!out) {
       out = await withSingleFlight('export_alt_format', () => getDriver().exportAltFormat({
-        html, title, format, onLog: ctx && ctx.onProgress,
+        html, title, format, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
       }));
     }
-    const dest = claimOutputPath(outDir, out.fileName);
-    authorizedWriteFileSync(dest, Buffer.from(out.b64, 'base64'));
+    let dest = null;
+    let byteCount = out.bytes || Buffer.from(out.b64 || '', 'base64').length;
+    if (!dryRun) {
+      dest = claimOutputPath(outDir, out.fileName);
+      authorizedWriteFileSync(dest, Buffer.from(out.b64, 'base64'));
+      byteCount = fs.statSync(dest).size;
+    }
     const res = {
       input: htmlPath, output: dest, format: out.format,
-      bytes: fs.statSync(dest).size, modelFree: true,
+      ...(dryRun ? { dryRun: true } : {}),
+      bytes: byteCount, modelFree: true,
       warnings: out.warnings || [],
     };
     if (format === 'brf') {
+      const sum = out.omissionSummary || null;
       Object.assign(res, {
         grade: out.grade, code: out.code,
         droppedCharacters: out.droppedCharacters, sourceCharacters: out.sourceCharacters,
+        droppedScripts: Array.isArray(out.droppedScripts) ? out.droppedScripts : ((sum && Array.isArray(sum.scripts)) ? sum.scripts : []),
+        nonLatinOmitted: out.nonLatinOmitted === true || Boolean(sum && sum.hasNonLatinOmissions),
+        omissionSummary: sum,
+        recommendedAlternatives: Array.isArray(out.recommendedAlternatives) ? out.recommendedAlternatives : ((sum && Array.isArray(sum.recommendedAlternatives)) ? sum.recommendedAlternatives : []),
         reviewRequired: out.reviewRequired === true || out.droppedCharacters > 0,
-        deliveryStatus: out.droppedCharacters > 0 ? 'review_required' : (out.deliveryStatus || 'generated'),
-        note: 'Uncontracted (Grade 1) braille. Most experienced braille readers expect contracted UEB (Grade 2), which this connector cannot produce — say so rather than implying this is the finished article. Have a certified transcriber review anything going to a student.',
+        deliveryStatus: out.droppedCharacters > 0 ? 'review_required' : (dryRun ? 'preview' : (out.deliveryStatus || 'generated')),
+        note: (dryRun ? 'Dry-run only; no .brf file was written. ' : '') + 'Uncontracted (Grade 1) braille. Most experienced braille readers expect contracted UEB (Grade 2), which this connector cannot produce — say so rather than implying this is the finished article. Have a certified transcriber review anything going to a student.',
       });
     } else {
       Object.assign(res, {
@@ -4888,7 +5426,7 @@ const TOOL_HANDLERS = {
           : 'DAISY 3 full text, no recorded audio. A DAISY reader supplies speech, braille or large print from this text. NOTHING validated this package — there is no DAISY validator in this connector, so absence of errors is not evidence of correctness; run it through a DAISY reader or ZedVal before relying on it.',
       });
     }
-    if (format === 'epub') {
+    if (format === 'epub' && !dryRun) {
       const verification = await EpubValidation.validate(dest, { stateDir: STATE_DIR, resolveChromium: Driver.resolveChromium, claimPath: name => claimOutputPath(outDir, name), onLog: ctx?.onProgress, signal: ctx?.signal });
       res.epubValidation = verification; res.verificationFiles = verification.files; res.reviewRequired = verification.reviewRequired; res.deliveryStatus = verification.status;
       res.note = 'The structural self-check and independent EPUBCheck/Ace findings have distinct scopes. Inspect epubValidation and complete human review before distributing.';
@@ -4902,7 +5440,7 @@ const TOOL_HANDLERS = {
     assertAllowedKeys(args, ['file_path', 'output_path'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
     const dest = _htmlOutputPath(args, htmlPath, '-contrast.html');
-    const out = await withSingleFlight('fix_contrast', () => getDriver().fixContrast({ html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress }));
+    const out = await withSingleFlight('fix_contrast', () => getDriver().fixContrast({ html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }));
     authorizedWriteFileSync(dest, out.html, 'utf8');
     return {
       input: htmlPath, output: dest, changed: out.changed, styleFixes: out.styleFixes,
@@ -5000,12 +5538,21 @@ const TOOL_HANDLERS = {
     // Rows carry `rule` (what the report prints) and a category; they used to carry id/label and printed blank.
     const failed = (vera && Array.isArray(vera.failedRules)) ? vera.failedRules : [];
     const veraStatusLower = String((vera && vera.status) || '').toLowerCase();
+    const ua2ProfileNames = (Verification.PDF_UA_PROFILES && Verification.PDF_UA_PROFILES.ua2 && Verification.PDF_UA_PROFILES.ua2.profileNames)
+      || ['PDF/UA-2 + Tagged PDF validation profile', 'PDF/UA-2 validation profile'];
+    const ua1ProfileNames = (Verification.PDF_UA_PROFILES && Verification.PDF_UA_PROFILES.ua1 && Verification.PDF_UA_PROFILES.ua1.profileNames)
+      || ['PDF/UA-1 validation profile'];
+    const veraProfileRaw = vera && vera.profile !== undefined ? String(vera.profile).toLowerCase() : null;
+    const veraProfile = veraProfileRaw !== null
+      ? veraProfileRaw
+      : (vera && ua2ProfileNames.includes(vera.profileName) ? 'ua2' : 'ua1');
+    const allowedProfileNames = veraProfile === 'ua2' ? ua2ProfileNames : ua1ProfileNames;
     const veraIncompleteOrFailed = !!(vera && (
       vera.error
       || (vera.jobEndStatus !== undefined && vera.jobEndStatus !== 'normal')
       || ['failed', 'unavailable', 'error', 'not-run', 'not_run'].includes(veraStatusLower)
-      || (vera.profile !== undefined && String(vera.profile).toLowerCase() !== 'ua1')
-      || (vera.profileName !== undefined && vera.profileName !== 'PDF/UA-1 validation profile')
+      || !['ua1', 'ua2'].includes(veraProfile)
+      || (vera.profileName !== undefined && !allowedProfileNames.includes(vera.profileName))
     ));
     if (vera && vera.compliant === true) {
       if (veraIncompleteOrFailed
@@ -5016,16 +5563,24 @@ const TOOL_HANDLERS = {
         throw invalidParams('arguments.verapdf_json claims compliant=true despite incomplete, errored, or contradictory failure evidence');
       }
     }
-    const checks = failed.map((r) => ({
-      category: 'veraPDF (ISO 14289-1)',
-      rule: 'ISO 14289-1 clause ' + r.clause + ' test ' + r.testNumber + (r.message ? ': ' + r.message : ''),
-      status: (String(r.clause) === '5' && Number(r.testNumber) === 1) ? 'warn' : 'fail',
-      detail: (r.count || 1) + ' occurrence(s)',
-    }));
+    const isoStandard = veraProfile === 'ua2' ? 'ISO 14289-2' : 'ISO 14289-1';
+    const pdfUaName = veraProfile === 'ua2' ? 'PDF/UA-2' : 'PDF/UA-1';
+    const checks = failed.map((r) => {
+      const ruleText = r.message || r.description || '';
+      const occurrences = Number.isSafeInteger(r.failedChecks) && r.failedChecks > 0
+        ? r.failedChecks
+        : (Number.isSafeInteger(r.count) && r.count > 0 ? r.count : 1);
+      return {
+        category: 'veraPDF (' + isoStandard + ')',
+        rule: isoStandard + ' clause ' + r.clause + ' test ' + r.testNumber + (ruleText ? ': ' + ruleText : ''),
+        status: (String(r.clause) === '5' && Number(r.testNumber) === 1) ? 'warn' : 'fail',
+        detail: occurrences + ' occurrence(s)',
+      };
+    });
     // A compliant run has no failed rules. Without a row the report read "Awaiting Tagged PDF · 0 rules
     // checked" and treated the verdict as stale ("No independent veraPDF validation was run", 2026-11-02).
     if (vera && vera.compliant === true && !checks.length) {
-      checks.push({ category: 'veraPDF (ISO 14289-1)', rule: 'Machine-checkable PDF/UA-1 rules (veraPDF)', status: 'pass',
+      checks.push({ category: 'veraPDF (' + isoStandard + ')', rule: 'Machine-checkable ' + pdfUaName + ' rules (veraPDF)', status: 'pass',
         detail: (_num(vera.passedChecks) !== undefined ? vera.passedChecks + ' checks passed, ' : '') + '0 failed rules' });
     }
     const hasFail = checks.some((c) => c.status === 'fail');
@@ -5047,8 +5602,8 @@ const TOOL_HANDLERS = {
         verificationCoverage: { pdfUaSelfCheck: !!(vera || taggedPdfBase64) },
       }, equalAccessAudit ? { secondEngineAudit: equalAccessAudit } : {}, aiAudit ? { verificationAudit: aiAudit } : {}),
       auditResult: { score: null, summary: 'Source audit not performed by a triangulated auditor panel in this flow.', issues: [] },
-      pdfUa: vera ? { checks, summary } : null,
-      reportOpts: Object.assign({ fileName: args.document_name || path.basename(auditPath) }, vera ? { veraPdf: vera } : {}),
+      pdfUa: vera ? { checks, summary, profile: veraProfile, standard: pdfUaName + ' (' + isoStandard + ')' } : null,
+      reportOpts: Object.assign({ fileName: args.document_name || path.basename(auditPath) }, vera ? { veraPdf: vera, pdfUaPart: veraProfile === 'ua2' ? 2 : 1 } : {}),
       taggedPdfBase64,
     }));
     authorizedWriteFileSync(outPath, html, 'utf8');
@@ -5056,6 +5611,7 @@ const TOOL_HANDLERS = {
       output: outPath, bytes: Buffer.byteLength(html),
       generator: "AlloFlow's own generateAccessibilityReportHtml",
       pdfUaIncluded: !!vera,
+      ...(vera ? { pdfUaProfile: veraProfile } : {}),
       note: 'Automated checks cover only machine-decidable criteria. The report states that; do not describe it as certifying WCAG compliance.',
     };
   },
@@ -5130,7 +5686,7 @@ const TOOL_HANDLERS = {
     if (!targets.length) throw invalidParams('arguments.targets contained no non-empty strings');
     const dest = _htmlOutputPath(args, htmlPath, '-redacted.html');
     const out = await withSingleFlight('redact_document', () => getDriver().redactDocumentHtml({
-      html: authorizedReadFileSync(htmlPath, 'utf8'), targets, options: {}, onLog: ctx && ctx.onProgress,
+      html: authorizedReadFileSync(htmlPath, 'utf8'), targets, options: {}, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
     }));
     authorizedWriteFileSync(dest, out.html, 'utf8');
     return {
@@ -5146,7 +5702,7 @@ const TOOL_HANDLERS = {
   async extract_document_text(args, ctx) {
     assertAllowedKeys(args, ['file_path', 'output_path'], 'arguments');
     const filePath = _requireFileOfType(args, /\.(docx|pptx|xlsx|xlsm|xls|xlsb|ods|md|markdown|txt|csv|tsv|pdf)$/i, '.docx, .pptx, .xlsx, .xls, .xlsb, .ods, .md, .txt, .csv, .tsv or .pdf');
-    const out = await withSingleFlight('extract_document_text', () => getDriver().extractDocumentText({ filePath, onLog: ctx && ctx.onProgress }));
+    const out = await withSingleFlight('extract_document_text', () => getDriver().extractDocumentText({ filePath, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }));
     let dest;
     if (args.output_path !== undefined) {
       dest = _claimExplicitOutputPath(args.output_path, 'arguments.output_path');
@@ -5183,7 +5739,7 @@ const TOOL_HANDLERS = {
   async detect_form_fields(args, ctx) {
     assertAllowedKeys(args, ['file_path'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
-    const out = await withSingleFlight('detect_form_fields', () => getDriver().inspectFormFields({ html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress }));
+    const out = await withSingleFlight('detect_form_fields', () => getDriver().inspectFormFields({ html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal }));
     const unlabelled = out.blanks.filter((b) => b.labelMissing).length;
     return {
       input: htmlPath, count: out.blanks.length, unlabelled, blanks: out.blanks,
@@ -5212,7 +5768,7 @@ const TOOL_HANDLERS = {
     }
     const dest = _htmlOutputPath(args, htmlPath, '-fillable.html');
     const out = await withSingleFlight('apply_form_fields', () => getDriver().applyFormFields({
-      html: authorizedReadFileSync(htmlPath, 'utf8'), accepted: args.accepted, onLog: ctx && ctx.onProgress,
+      html: authorizedReadFileSync(htmlPath, 'utf8'), accepted: args.accepted, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
     }));
     authorizedWriteFileSync(dest, out.html, 'utf8');
     return { input: htmlPath, output: dest, applied: out.converted, bytes: Buffer.byteLength(out.html) };
@@ -5240,7 +5796,7 @@ const TOOL_HANDLERS = {
     assertAllowedKeys(args, ['file_path'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
     const out = await withSingleFlight('audit_two_engines', () => getDriver().auditWithBothEngines({
-      html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress,
+      html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
     }));
     const disagreements = out.onlyAxe.length + out.onlyEqualAccess.length;
     const engineErrors = out.engineErrors || (out.equalAccessError ? { equalAccess: out.equalAccessError } : {});
@@ -5266,7 +5822,7 @@ const TOOL_HANDLERS = {
     assertAllowedKeys(args, ['file_path', 'output_path'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
     const out = await withSingleFlight('check_document_structure', () => getDriver().htmlDerivatives({
-      html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress,
+      html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
     }));
     let dest;
     if (args.output_path !== undefined) {
@@ -5277,6 +5833,7 @@ const TOOL_HANDLERS = {
       input: htmlPath, output: dest,
       characters: out.characters, headingCounts: out.headingCounts, headingSkips: out.headingSkips,
       headingIssue: out.headingIssue || undefined,
+      reviewStatus: out.reviewStatus || 'not-reviewed',
       note: out.headingSkips
         ? out.headingSkips + ' skipped heading level(s) — a jump like h2 to h4 is a WCAG 1.3.1 failure. Fix before tagging.'
         : 'No skipped heading levels. Whether the levels are semantically CORRECT is still a human judgment.',
@@ -5318,7 +5875,7 @@ const TOOL_HANDLERS = {
       }
     }
     return withSingleFlight('pdf_read_annotations', async () => {
-      const raw = await getDriver().readPdfAnnotations({ filePath, onLog: (ctx && ctx.onProgress) || null });
+      const raw = await getDriver().readPdfAnnotations({ filePath, onLog: (ctx && ctx.onProgress) || null, signal: ctx && ctx.signal });
       const anns = Array.isArray(raw && raw.annotations) ? raw.annotations : [];
       if (scanReading && markedUpCopy) {
         const rp = scanReading.reading.pages;
@@ -5361,7 +5918,7 @@ const TOOL_HANDLERS = {
     assertAllowedKeys(args, ['file_path', 'kinds', 'text_contains', 'max_items'], 'arguments');
     const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
     if (args.kinds !== undefined) {
-      if (!Array.isArray(args.kinds) || !args.kinds.length || args.kinds.length > 7 || args.kinds.some((k) => !AccessibleHtmlEdit.OUTLINE_KINDS.includes(k))) {
+      if (!Array.isArray(args.kinds) || !args.kinds.length || args.kinds.length > AccessibleHtmlEdit.OUTLINE_KINDS.length || args.kinds.some((k) => !AccessibleHtmlEdit.OUTLINE_KINDS.includes(k))) {
         throw invalidParams('arguments.kinds must be a list drawn from: ' + AccessibleHtmlEdit.OUTLINE_KINDS.join(', '));
       }
     }
@@ -5374,7 +5931,7 @@ const TOOL_HANDLERS = {
     const out = (fastOutline && fastOutline.supported)
       ? fastOutline.result
       : await withSingleFlight('outline_accessible_html', () => getDriver().accessibleHtmlTool({
-          mode: 'outline', html, payload: { kinds: args.kinds, textContains: args.text_contains, maxItems: args.max_items },
+          mode: 'outline', html, payload: { kinds: args.kinds, textContains: args.text_contains, maxItems: args.max_items }, signal: ctx && ctx.signal,
         }));
     const skips = out.document && Array.isArray(out.document.headingSkips) ? out.document.headingSkips.length : 0;
     return {
@@ -5406,7 +5963,7 @@ const TOOL_HANDLERS = {
       : null;
     const out = (fastEdit && fastEdit.supported)
       ? fastEdit.result
-      : await withSingleFlight('edit_accessible_html', () => getDriver().accessibleHtmlTool({ mode: 'edit', html, payload: { operations: ops } }));
+      : await withSingleFlight('edit_accessible_html', () => getDriver().accessibleHtmlTool({ mode: 'edit', html, payload: { operations: ops }, signal: ctx && ctx.signal }));
     if (!out.ok) {
       const lines = out.results.filter((r) => !r.ok).slice(0, 10).map((r) => 'operation ' + r.index + (r.op ? ' (' + r.op + (r.id ? ' ' + r.id : '') + ')' : '') + ': ' + r.error);
       throw invalidParams('Nothing was written: ' + out.failed + ' of ' + out.results.length + ' operation(s) could not be applied. ' + lines.join(' | '));
@@ -5416,15 +5973,25 @@ const TOOL_HANDLERS = {
     if (args.dry_run === true) return { ...common, dryRun: true, note: 'Dry run: nothing was written. These operations apply cleanly.' };
     if (out.applied === 0) return { ...common, note: 'Nothing needed changing, so nothing was written.' };
     let dest;
+    const logFor = (p) => p.replace(/\.html?$/i, '') + '-edits.json';
     if (args.output_path !== undefined) dest = _htmlOutputPath(args, htmlPath, '-edited.html');
     else {
       // Round two edits "x-edited.html" and writes "x-edited-2.html": the stem is "x" every time.
+      // Pick a pair where BOTH the HTML output and its matching -edits.json log are unoccupied so
+      // loadEditHistory always resolves the exact sibling log without collision-suffix drift.
       const stem = path.basename(htmlPath).replace(/\.html?$/i, '').replace(/-edited(-\d+)?$/i, '');
-      dest = claimOutputPath(path.dirname(htmlPath), stem + '-edited.html');
+      const dir = path.dirname(htmlPath);
+      dest = null;
+      for (let i = 1; i < 1000; i++) {
+        const name = i === 1 ? (stem + '-edited.html') : (stem + '-edited-' + i + '.html');
+        const cand = enforceAllowedRoot(path.join(dir, name), 'output file');
+        const candLog = enforceAllowedRoot(logFor(cand), 'output file');
+        if (!pathOccupied(cand) && !pathOccupied(candLog)) { dest = cand; break; }
+      }
+      if (!dest) dest = claimOutputPath(dir, stem + '-edited.html');
     }
     const samePath = (a, b) => (process.platform === 'win32' ? path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase() : path.resolve(a) === path.resolve(b));
     if (samePath(dest, htmlPath)) throw invalidParams('arguments.output_path must not be the input file: an edit always writes a new file');
-    const logFor = (p) => p.replace(/\.html?$/i, '') + '-edits.json';
     let previousLog = null;
     try {
       const prev = _readBoundedJsonFileSync(logFor(htmlPath), 4 * 1024 * 1024, true);
@@ -5433,7 +6000,9 @@ const TOOL_HANDLERS = {
     authorizedWriteFileSync(dest, out.html, 'utf8');
     const newSha = sha256Bytes(Buffer.from(out.html, 'utf8'));
     const rawLogPath = logFor(dest);
-    const logPath = claimOutputPath(path.dirname(rawLogPath), path.basename(rawLogPath));
+    const logPath = pathOccupied(rawLogPath)
+      ? claimOutputPath(path.dirname(rawLogPath), path.basename(rawLogPath))
+      : enforceAllowedRoot(rawLogPath, 'output file');
     authorizedWriteFileSync(logPath, JSON.stringify({
       tool: 'edit_accessible_html', version: 1, at: new Date().toISOString(),
       baseFile: path.basename(htmlPath), baseSha256: sha256, resultFile: path.basename(dest), resultSha256: newSha, previousLog,
@@ -5446,13 +6015,14 @@ const TOOL_HANDLERS = {
     };
   },
 
-  async remediation_setup(args) {
+  async remediation_setup(args, ctx) {
     assertAllowedKeys(args, [], 'arguments');
     const before = Driver.resolveChromium();
     if (!before.chromium) return { ok: false, error: 'The playwright package itself is missing — reinstall the connector (or run npm install in the AlloFlow repo).' };
     if (before.installed) return { ok: true, alreadyInstalled: true, note: 'Chromium is already installed; nothing to do.' };
     if (busyWith) return { ok: false, error: 'A ' + busyWith + ' run is in progress — retry setup once it finishes.' };
-    const out = await withSingleFlight('remediation_setup', () => Driver.installChromium(log));
+    const progressSink = (line) => { log(line); if (ctx && typeof ctx.onProgress === 'function') ctx.onProgress(line); };
+    const out = await withSingleFlight('remediation_setup', () => Driver.installChromium(progressSink, { signal: ctx && ctx.signal }));
     if (!out.installed) return { ok: false, error: out.error || 'Install failed.' };
     return { ok: true, installed: true, note: 'Chromium installed — remediation_capabilities should now report ready (given a Gemini key).' };
   },
@@ -5463,7 +6033,7 @@ const TOOL_HANDLERS = {
     const ocrLanguage = optionalOcrLanguage(args);
     requireGeminiKey();
     return withSingleFlight('pdf_audit', async () => {
-      const out = await getDriver().audit({ filePath, ocrLanguage, onLog: ctx && ctx.onProgress });
+      const out = await getDriver().audit({ filePath, ocrLanguage, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal });
       delete out._fullAudit; // keep the MCP payload bounded; the summary carries the decision-relevant facts
       return out;
     });
@@ -5486,6 +6056,7 @@ const TOOL_HANDLERS = {
         html: authorizedReadFileSync(htmlPath, 'utf8'), fileName: path.basename(htmlPath), onLog: ctx && ctx.onProgress, includeAi, signal: ctx && ctx.signal,
       });
       out.aiEngine = aiLabel;
+      if (!out.reviewStatus) out.reviewStatus = 'not-reviewed';
       if (!includeAi) {
         const reason = transportError
           ? `Model backend unavailable (${transportError})`
@@ -5526,17 +6097,9 @@ const TOOL_HANDLERS = {
     }
     let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
     let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
-    if ((!confirmedBy || confirmedBy.length < 2) && canUseClientElicitation()) {
-      const elicited = await elicitHumanConfirmation({
-        actionLabel: 'Release held tagged PDF',
-        details: 'Confirm you checked every word, correction and reworded passage in ' + path.basename(args.report_path) + ' (fingerprint ' + String(args.coverage_fingerprint || '') + ') against the original document.',
-        signal: ctx && ctx.signal,
-      });
-      if (!elicited || !elicited.approved) return refuse('elicitation-declined', 'The person declined or cancelled the confirmation prompt.');
-      confirmedBy = elicited.confirmedBy;
-      if (!note && elicited.note) note = elicited.note;
+    if (args.confirmed_by !== undefined && (confirmedBy.length < 2 || confirmedBy.length > 200)) {
+      throw invalidParams('confirmed_by must name the person who checked the words (2-200 characters)');
     }
-    if (confirmedBy.length < 2 || confirmedBy.length > 200) throw invalidParams('confirmed_by must name the person who checked the words (2-200 characters)');
     if (typeof args.coverage_fingerprint !== 'string' || !/^[a-f0-9]{16}$/.test(args.coverage_fingerprint)) throw invalidParams('coverage_fingerprint must be coverageRelease.fingerprint from the report');
     const reportPath = enforceAllowedRoot(path.resolve(args.report_path), 'report');
     if (!fs.existsSync(reportPath) || fs.statSync(reportPath).size > 8 * 1024 * 1024) return refuse('report-unreadable', 'The report could not be read.');
@@ -5561,34 +6124,305 @@ const TOOL_HANDLERS = {
     if (!compatibility || !await validateCompletionManifest(path.resolve(report.files.completionManifest), sourcePath, outDir, compatibility)) return refuse('files-changed', 'The original or the report changed after this run, so the confirmation no longer applies. Run the document again.');
     if (!fs.existsSync(htmlPath) || await sha256File(htmlPath) !== report.contentCoverage.htmlSha256) return refuse('files-changed', 'The accessible version changed after the words were listed, so the confirmation no longer applies. Run the document again.');
     if (!fs.existsSync(heldPath) || await sha256File(heldPath) !== report.heldTaggedPdf.sha256) return refuse('files-changed', 'The held PDF is missing or changed, so it cannot be released. Run the document again.');
+    // Elicit human confirmation ONLY after root, file, eligibility, fingerprint, and manifest checks succeed.
+    let didElicit = false;
+    if ((!confirmedBy || confirmedBy.length < 2) && canUseClientElicitation(ctx)) {
+      didElicit = true;
+      const elicited = await elicitHumanConfirmation({
+        actionLabel: 'Release held tagged PDF',
+        details: 'Confirm you checked every word, correction and reworded passage in ' + path.basename(reportPath) + ' (fingerprint ' + String(args.coverage_fingerprint) + ') against the original document.',
+        signal: ctx && ctx.signal,
+        ctx,
+      });
+      if (!elicited || !elicited.approved) return refuse('elicitation-declined', 'The person declined or cancelled the confirmation prompt.');
+      confirmedBy = elicited.confirmedBy;
+      if (!note && elicited.note) note = elicited.note;
+    }
+    if (confirmedBy.length < 2 || confirmedBy.length > 200) throw invalidParams('confirmed_by must name the person who checked the words (2-200 characters)');
+    if (didElicit) {
+      if (!await validateCompletionManifest(path.resolve(report.files.completionManifest), sourcePath, outDir, compatibility)) {
+        return refuse('files-changed', 'The original or the report changed while waiting for confirmation. Run the document again.');
+      }
+      if (!fs.existsSync(htmlPath) || await sha256File(htmlPath) !== report.contentCoverage.htmlSha256) {
+        return refuse('files-changed', 'The accessible version changed while waiting for confirmation. Run the document again.');
+      }
+    }
     const heldBytes = authorizedReadFileSync(heldPath);
+    if (sha256Bytes(heldBytes) !== report.heldTaggedPdf.sha256) {
+      return refuse('files-changed', 'The held PDF changed before release, so it cannot be released. Run the document again.');
+    }
     const pdfPath = claimOutputPath(outDir, path.basename(heldPath).replace(/-tagged-held-for-review(-\d+)?\.pdf$/i, '-tagged.pdf'));
     atomicWriteBytes(pdfPath, heldBytes, 0o600, true);
-    if (await sha256File(pdfPath) !== report.heldTaggedPdf.sha256) throw new Error('The released PDF did not read back identically.');
-    const released = Verification.applyCoverageRelease(report, { confirmedBy, note, at: new Date().toISOString(), taggedPdfPath: pdfPath });
-    atomicWriteJson(reportPath, released, 0o600, true);
-    await writeCompletionManifest(sourcePath, outDir, released, compatibility, manifest.attempt);
+    let released;
+    try {
+      if (await sha256File(pdfPath) !== report.heldTaggedPdf.sha256) throw new Error('The released PDF did not read back identically.');
+      released = Verification.applyCoverageRelease(report, { confirmedBy, note, at: new Date().toISOString(), taggedPdfPath: pdfPath });
+      atomicWriteJson(reportPath, released, 0o600, true);
+      await writeCompletionManifest(sourcePath, outDir, released, compatibility, manifest.attempt);
+    } catch (releaseErr) {
+      try { fs.unlinkSync(pdfPath); } catch (_) {}
+      throw releaseErr;
+    }
     fs.unlinkSync(heldPath);
     return { released: true, alreadyReleased: false, taggedPdf: pdfPath, report: reportPath, confirmedBy, ...status(released) };
   },
 
-  async pdf_finalize_edited_html(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode'], 'arguments');
-    const filePath = requirePdfPath(args);
-    let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
-    let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
-    if ((!confirmedBy || confirmedBy.length < 2) && canUseClientElicitation()) {
-      const elicited = await elicitHumanConfirmation({
-        actionLabel: 'Finalize edited accessible HTML into tagged PDF',
-        details: 'Confirm you reviewed and approved the structural edits in ' + path.basename(String(args.edited_html_path || '')) + ' for ' + path.basename(filePath) + '.',
-        signal: ctx && ctx.signal,
+  async check_document_facts(args, ctx) {
+    assertAllowedKeys(args, ['file_path', 'reference_path', 'flags'], 'arguments');
+    const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
+    let htmlStat;
+    try { htmlStat = fs.statSync(htmlPath); } catch (_) { throw invalidParams('No file at ' + htmlPath); }
+    if (!htmlStat.isFile() || htmlStat.size < 20 || htmlStat.size > 10 * 1024 * 1024) {
+      throw invalidParams('arguments.file_path must be a non-empty HTML file under 10MB');
+    }
+    const html = authorizedReadFileSync(htmlPath, 'utf8');
+    if (!/<(?:html|body|main)[\s>]/i.test(html)) throw invalidParams('That file does not look like an HTML document (no <html>, <body> or <main>).');
+    const htmlSha256 = sha256Bytes(Buffer.from(html, 'utf8'));
+
+    let referenceText = '';
+    let referenceHtml = '';
+    if (args.reference_path !== undefined) {
+      if (typeof args.reference_path !== 'string' || !path.isAbsolute(args.reference_path) || !/\.(?:txt|md|markdown|html?)$/i.test(args.reference_path)) {
+        throw invalidParams('arguments.reference_path must be the absolute path of a .txt, .md, or .html file');
+      }
+      const refPath = enforceAllowedRoot(path.resolve(args.reference_path), 'arguments.reference_path');
+      let refStat;
+      try { refStat = fs.statSync(refPath); } catch (_) { throw invalidParams('No file at ' + refPath); }
+      if (!refStat.isFile() || refStat.size > 2 * 1024 * 1024) throw invalidParams('arguments.reference_path must be a file under 2MB');
+      const rawRef = authorizedReadFileSync(refPath, 'utf8');
+      if (/\.html?$/i.test(refPath)) referenceHtml = rawRef;
+      else referenceText = rawRef;
+    }
+
+    const inspected = await runFactReviewDom('inspect', { html, referenceHtml }, ctx);
+    if (referenceHtml && inspected.referenceProse) referenceText = inspected.referenceProse;
+    const detValidated = FactReview.validateFactFlags(
+      inspected.visibleProse || '',
+      inspected.deterministicFlags || [],
+      { allowDeterministic: true, htmlSha256 },
+    );
+    const deterministicFlags = detValidated.flags || [];
+
+    if (args.flags !== undefined) {
+      if (!Array.isArray(args.flags) || args.flags.length > 80) {
+        throw invalidParams('arguments.flags must be an array of at most 80 candidate flag objects');
+      }
+      const validated = FactReview.validateFactFlags(inspected.visibleProse || '', args.flags, {
+        referenceText,
+        agentMode: true,
+        allowDeterministic: false,
+        htmlSha256,
+        maxAiRecall: 3,
       });
-      if (!elicited || !elicited.approved) throw invalidParams('Finalization cancelled: confirmation prompt was declined.');
+      const seenQuotes = new Set();
+      const merged = [];
+      for (const fl of deterministicFlags.concat(validated.flags || [])) {
+        if (!fl || seenQuotes.has(fl.quote)) continue;
+        seenQuotes.add(fl.quote);
+        merged.push(Object.assign({}, fl, { id: 'ff' + (merged.length + 1) }));
+      }
+      const stem = path.basename(htmlPath).replace(/\.html?$/i, '');
+      const flagsFile = claimOutputPath(path.dirname(htmlPath), stem + '-fact-flags.json');
+      atomicWriteJson(flagsFile, {
+        schema: 1,
+        tool: 'check_document_facts',
+        inputFile: path.basename(htmlPath),
+        htmlSha256,
+        checkedAt: new Date().toISOString(),
+        sensitivity: inspected.sensitivity || { sensitive: false, reasons: [] },
+        flags: merged,
+        droppedCount: (validated.dropped || []).length,
+      }, 0o600, true);
+      return {
+        input: htmlPath,
+        htmlSha256,
+        reviewStatus: inspected.reviewStatus || 'not-reviewed',
+        sensitivity: inspected.sensitivity || { sensitive: false, reasons: [] },
+        deterministicFlags,
+        flags: merged,
+        droppedCount: (validated.dropped || []).length,
+        flagCount: merged.length,
+        flagsFile,
+        note: 'Nothing was changed in the document. Present these flags to a person — an empty list is not a check that everything is correct. External sources supplied by the assistant must be opened and checked by a person. Never call apply_text_correction until a person confirms the exact wording change.',
+      };
+    }
+
+    const allBlocks = Array.isArray(inspected.blocks) ? inspected.blocks : [];
+    const blocks = [];
+    let budget = 80000;
+    for (const blk of allBlocks.slice(0, 200)) {
+      const txt = String((blk && blk.text) || '');
+      if (txt.length > budget && blocks.length > 0) break;
+      budget -= txt.length;
+      blocks.push(blk);
+    }
+    const sensitive = !!(inspected.sensitivity && inspected.sensitivity.sensitive);
+    const instructions = [
+      'Review the numbered blocks for probable factual errors (wrong dates, numbers, names, quantities, places, or internal contradictions). Do NOT flag style, tone, or subjective opinions.',
+      sensitive
+        ? 'PRIVACY GATE TRIGGERED: This document appears to be a student record or family communication. Do NOT send document text to external web search. Check only internal consistency, arithmetic, and any provided reference text.'
+        : 'If you check an external web source, include its exact https URL, title, and a short verbatim fetched_quote; AlloFlow will label it as an assistant-supplied source for a person to open and check.',
+      'Return candidate flags to check_document_facts(file_path, flags) with exact verbatim quotes from the blocks. Never claim that finding zero flags proves the document is accurate, and never call apply_text_correction without explicit confirmation from a person.',
+    ].join(' ');
+    return {
+      input: htmlPath,
+      htmlSha256,
+      reviewStatus: inspected.reviewStatus || 'not-reviewed',
+      sensitivity: inspected.sensitivity || { sensitive: false, reasons: [] },
+      deterministicFlags,
+      blockCount: allBlocks.length,
+      blocks,
+      ...(referenceText ? { referenceExcerpt: referenceText.slice(0, 8000) } : {}),
+      instructions,
+      note: 'Read-only inspection. Nothing was changed in the document. Deterministic arithmetic/date checks already ran; pass candidate flags back to check_document_facts to validate and save them for human review.',
+    };
+  },
+
+  async apply_text_correction(args, ctx) {
+    assertAllowedKeys(args, ['file_path', 'expect_sha256', 'quote', 'replacement', 'flag_fingerprint', 'flag_id', 'confirmed_by', 'note'], 'arguments');
+    const htmlPath = _requireFileOfType(args, /\.html?$/i, '.html');
+    let htmlStat;
+    try { htmlStat = fs.statSync(htmlPath); } catch (_) { throw invalidParams('No file at ' + htmlPath); }
+    if (!htmlStat.isFile() || htmlStat.size < 20 || htmlStat.size > 25 * 1024 * 1024) {
+      throw invalidParams('arguments.file_path must be a non-empty HTML file under 25MB');
+    }
+    const expectSha = typeof args.expect_sha256 === 'string' ? args.expect_sha256.trim().toLowerCase() : '';
+    if (!/^[a-f0-9]{64}$/.test(expectSha)) throw invalidParams('arguments.expect_sha256 must be a 64-character lowercase SHA-256 hex digest');
+    const quote = typeof args.quote === 'string' ? args.quote.replace(/\s+/g, ' ').trim() : '';
+    const replacement = typeof args.replacement === 'string' ? args.replacement.replace(/\s+/g, ' ').trim() : '';
+    if (!quote || quote.length > 500) throw invalidParams('arguments.quote must be 1-500 characters');
+    if (!replacement || replacement.length > 500) throw invalidParams('arguments.replacement must be 1-500 characters');
+    if (quote === replacement) throw invalidParams('arguments.replacement must differ from arguments.quote');
+    if (/[<>]/.test(replacement)) throw invalidParams('arguments.replacement must be plain text without HTML angle brackets');
+    if (Math.abs(replacement.length - quote.length) > Math.max(80, quote.length * 1.5)) {
+      throw invalidParams('arguments.replacement changes too much text for a single wording correction; edit the HTML directly for broad rewrites');
+    }
+    let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
+    let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 500) : '';
+    if (args.confirmed_by !== undefined && (confirmedBy.length < 2 || confirmedBy.length > 200)) {
+      throw invalidParams('arguments.confirmed_by must name the person who confirmed this wording correction (2-200 characters)');
+    }
+    const flagId = typeof args.flag_id === 'string' ? args.flag_id.trim().slice(0, 64) : '';
+    const flagFp = typeof args.flag_fingerprint === 'string' ? args.flag_fingerprint.trim().toLowerCase() : '';
+    if (args.flag_fingerprint !== undefined && !/^[a-f0-9]{16}$/.test(flagFp)) {
+      throw invalidParams('arguments.flag_fingerprint must be a 16-character lowercase hex fingerprint');
+    }
+
+    const html = authorizedReadFileSync(htmlPath, 'utf8');
+    const inputSha256 = sha256Bytes(Buffer.from(html, 'utf8'));
+    if (inputSha256 !== expectSha) {
+      throw invalidParams('arguments.expect_sha256 does not match the current file on disk (' + inputSha256 + '). Re-read the file before applying a correction.');
+    }
+    if (flagFp) {
+      const exactFp = FactReview.flagFingerprint(inputSha256, quote, replacement);
+      const quoteOnlyFp = FactReview.flagFingerprint(inputSha256, quote, '');
+      if (flagFp !== exactFp && flagFp !== quoteOnlyFp) {
+        throw invalidParams('arguments.flag_fingerprint does not match this file, quote, and replacement.');
+      }
+    }
+
+    // Dry-run DOM apply BEFORE eliciting so we never prompt a person for a multi-match or cross-markup edit.
+    const applied = await runFactReviewDom('apply', {
+      html,
+      payload: { flagId: flagId || 'mcp-correction', quote, replacement },
+    }, ctx);
+    if (!applied || !applied.ok || typeof applied.html !== 'string') {
+      const why = (applied && applied.reason) || 'not-appliable';
+      throw invalidParams('Could not apply wording correction (' + why + '). The quote must appear exactly once inside a single visible text node without crossing inline markup.');
+    }
+
+    // Security guard: when the MCP client supports elicitation, ALWAYS elicit explicit human confirmation
+    // showing the exact before/after diff — even if the assistant pre-filled confirmed_by.
+    if (canUseClientElicitation(ctx)) {
+      const elicited = await elicitHumanConfirmation({
+        actionLabel: 'Confirm one wording correction in ' + path.basename(htmlPath),
+        details: 'Before: "' + quote + '"\nAfter:  "' + replacement + '"' + (note ? '\nNote: ' + note : '') + '\n\nConfirm you checked this wording change and want to write a corrected HTML copy.',
+        signal: ctx && ctx.signal,
+        ctx,
+      });
+      if (!elicited || !elicited.approved) {
+        throw invalidParams('Wording correction cancelled: confirmation prompt was declined.');
+      }
       confirmedBy = elicited.confirmedBy;
       if (!note && elicited.note) note = elicited.note;
     }
-    if (confirmedBy.length < 2 || confirmedBy.length > 200) throw invalidParams('arguments.confirmed_by must name the person who edited and approved the accessible version (2-200 characters)');
+    if (confirmedBy.length < 2 || confirmedBy.length > 200) {
+      throw invalidParams('arguments.confirmed_by must name the person who confirmed this wording correction (2-200 characters)');
+    }
+
+    // Find any matching prior edit log on htmlPath so edit history chains cleanly across rounds.
+    let previousLog = null;
+    try {
+      const dir = path.dirname(htmlPath);
+      const baseStem = path.basename(htmlPath).replace(/\.html?$/i, '') + '-edits';
+      const cands = [baseStem + '.json'].concat(
+        fs.readdirSync(dir).filter((f) => f.startsWith(baseStem + '-') && /\.json$/i.test(f)).sort().reverse().slice(0, 10)
+      );
+      for (const f of cands) {
+        const p = path.join(dir, f);
+        if (!fs.existsSync(p)) continue;
+        const parsed = _readBoundedJsonFileSync(p, 4 * 1024 * 1024, true);
+        if (parsed && parsed.resultSha256 === inputSha256) { previousLog = f; break; }
+      }
+    } catch (_) {}
+
+    const outDir = path.dirname(htmlPath);
+    const stem = path.basename(htmlPath).replace(/\.html?$/i, '').replace(/-corrected(-\d+)?$/i, '');
+    const outPath = claimOutputPath(outDir, stem + '-corrected.html');
+    const outBytes = Buffer.from(applied.html, 'utf8');
+    const outputSha256 = sha256Bytes(outBytes);
+    atomicWriteBytes(outPath, outBytes, 0o600, true);
+
+    const logPath = claimOutputPath(outDir, path.basename(outPath).replace(/\.html?$/i, '') + '-edits.json');
+    const at = new Date().toISOString();
+    const record = {
+      before: quote,
+      after: replacement,
+      confirmedBy,
+      ...(note ? { note } : {}),
+      ...(flagId ? { flagId } : {}),
+      ...(flagFp ? { flagFingerprint: flagFp } : {}),
+      at,
+      inputSha256,
+      outputSha256,
+    };
+    atomicWriteJson(logPath, {
+      schema: 1,
+      tool: 'apply_text_correction',
+      at,
+      baseFile: path.basename(htmlPath),
+      baseSha256: inputSha256,
+      resultFile: path.basename(outPath),
+      resultSha256: outputSha256,
+      ...(previousLog ? { previousLog } : {}),
+      personWordingCorrections: [record],
+    }, 0o600, true);
+
+    return {
+      input: htmlPath,
+      inputSha256,
+      output: outPath,
+      editLog: logPath,
+      htmlSha256: outputSha256,
+      before: quote,
+      after: replacement,
+      confirmedBy,
+      note: 'Applied one wording correction to a new copy without overwriting the original. Recorded as a human wording edit in the sibling -edits.json log.',
+      next: 'When ready to produce a tagged PDF, call pdf_finalize_edited_html with export_mode: "clean_rebuild" (original_layout cannot reflect changed words on a PDF).',
+    };
+  },
+
+  async pdf_finalize_edited_html(args, ctx) {
+    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed'], 'arguments');
+    const filePath = requirePdfPath(args);
+    let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
+    let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
+    if (args.confirmed_by !== undefined && (confirmedBy.length < 2 || confirmedBy.length > 200)) {
+      throw invalidParams('arguments.confirmed_by must name the person who edited and approved the accessible version (2-200 characters)');
+    }
     if (args.validate_ua !== undefined && typeof args.validate_ua !== 'boolean') throw invalidParams('arguments.validate_ua must be a boolean');
+    if (args.mark_reviewed !== undefined && typeof args.mark_reviewed !== 'boolean') throw invalidParams('arguments.mark_reviewed must be a boolean');
+    const markReviewedFlag = args.mark_reviewed === true;
     if (args.pdfua_part !== undefined && args.pdfua_part !== 1 && args.pdfua_part !== 2) throw invalidParams('arguments.pdfua_part must be 1 or 2');
     const pdfuaPart = args.pdfua_part === 2 ? 2 : 1;
     if (args.export_mode !== undefined && args.export_mode !== 'original_layout' && args.export_mode !== 'clean_rebuild') {
@@ -5620,7 +6454,28 @@ const TOOL_HANDLERS = {
         throw invalidParams('That report belongs to a different PDF than file_path (the original does not match what the run read). If file_path is a copy with comments added, give the original PDF the run read.');
       }
       const furnitureNote = (Array.isArray(report.fidelityNotes) ? report.fidelityNotes : []).find((n) => n && n.kind === 'pageFurniture' && Array.isArray(n.removed));
-      furnitureTexts = furnitureNote ? furnitureNote.removed.map((x) => (x && typeof x.text === 'string' ? x.text : '')).filter(Boolean).slice(0, 2000) : null;
+      if (furnitureNote) {
+        let furnitureTrusted = false;
+        const manifestRef = isPlainObject(report.files) && typeof report.files.completionManifest === 'string'
+          ? path.resolve(report.files.completionManifest)
+          : null;
+        if (manifestRef && sameResolvedPath(path.dirname(manifestRef), path.dirname(reportPath))) {
+          try {
+            const manifest = _readBoundedJsonFileSync(enforceAllowedRoot(manifestRef, 'completion manifest'), 2 * 1024 * 1024, true);
+            const compat = manifest && manifest.compatibility
+              ? { inputSha256: sourceSha256, optionsSha256: manifest.compatibility.optionsSha256, engineSha256: manifest.compatibility.engineSha256 }
+              : null;
+            if (compat && await validateCompletionManifest(manifestRef, filePath, path.dirname(reportPath), compat)) {
+              furnitureTrusted = true;
+            }
+          } catch (_) { furnitureTrusted = false; }
+        }
+        if (furnitureTrusted) {
+          furnitureTexts = furnitureNote.removed.map((x) => (x && typeof x.text === 'string' ? x.text : '')).filter(Boolean).slice(0, 2000);
+        } else {
+          log('pdf_finalize_edited_html: ignoring unverified pageFurniture list from ' + path.basename(reportPath) + ' (no matching completion manifest)');
+        }
+      }
       derivedFrom = { report: reportPath, accessibleHtmlSha256: typeof report.contentCoverage.htmlSha256 === 'string' ? report.contentCoverage.htmlSha256 : null };
       // A scan's saved page reading sits beside the report (the run names it in files.scanReading).
       const named = isPlainObject(report.files) && typeof report.files.scanReading === 'string' ? path.join(path.dirname(reportPath), path.basename(report.files.scanReading)) : null;
@@ -5633,13 +6488,75 @@ const TOOL_HANDLERS = {
       }
     }
     const htmlSha256 = sha256Bytes(Buffer.from(html, 'utf8'));
-    // When edit_accessible_html made this file, its log says what changed (and the report carries that list).
+    // When edit_accessible_html or apply_text_correction made this file, its log says what changed.
     const editHistory = loadEditHistory(htmlPath, htmlSha256, derivedFrom && derivedFrom.accessibleHtmlSha256);
+    const wordingCorrections = (editHistory && Array.isArray(editHistory.personWordingCorrections)) ? editHistory.personWordingCorrections : [];
+    if (wordingCorrections.length > 0 && exportMode !== 'clean_rebuild') {
+      throw invalidParams('This HTML has ' + wordingCorrections.length + ' wording correction(s) made by a person. Original-layout PDF export cannot reflect changed words — re-run with export_mode: "clean_rebuild".');
+    }
+    // Elicit human confirmation ONLY after file, HTML, root, option, edit-history, and report checks pass.
+    // When mark_reviewed is true and the client supports elicitation, ALWAYS elicit explicit confirmation
+    // (unless this is a background job already confirmed in pdf_finalize_edited_html_start).
+    const needElicit = canUseClientElicitation(ctx) && !(ctx && ctx.jobRun === true)
+      && (markReviewedFlag || !confirmedBy || confirmedBy.length < 2);
+    if (needElicit) {
+      const elicited = await elicitHumanConfirmation({
+        actionLabel: markReviewedFlag
+          ? 'Confirm human review sign-off and finalize tagged PDF'
+          : 'Finalize edited accessible HTML into tagged PDF',
+        details: markReviewedFlag
+          ? ('Confirm you have read the entire document (' + path.basename(htmlPath) + ') and checked it against ' + path.basename(filePath) + ', and want to stamp "Reviewed by a person" on the HTML and PDF.')
+          : ('Confirm you reviewed and approved the structural edits in ' + path.basename(htmlPath) + ' for ' + path.basename(filePath) + '.'),
+        signal: ctx && ctx.signal,
+        ctx,
+      });
+      if (!elicited || !elicited.approved) throw invalidParams('Finalization cancelled: confirmation prompt was declined.');
+      confirmedBy = elicited.confirmedBy;
+      if (!note && elicited.note) note = elicited.note;
+    }
+    if (confirmedBy.length < 2 || confirmedBy.length > 200) throw invalidParams('arguments.confirmed_by must name the person who edited and approved the accessible version (2-200 characters)');
+
+    // If mark_reviewed is true, stamp the "Reviewed by a person" footer + synchronous SHA-256 digest
+    // BEFORE running axe-core, Equal Access, tagging, and manifest hashing so every hash binds to the exact reviewed bytes.
+    let finalHtml = html;
+    let pdfSubject = '';
+    let humanReviewSignOff = null;
+    if (markReviewedFlag) {
+      const reviewedDate = new Date();
+      const stamped = await runFactReviewDom('markReviewed', {
+        html,
+        payload: {
+          reviewerName: confirmedBy,
+          correctionsApplied: wordingCorrections.length,
+          openItems: 0,
+          createFooterIfMissing: true,
+        },
+      }, ctx);
+      if (!stamped || !stamped.ok || typeof stamped.html !== 'string') {
+        throw new Error('Could not mark document as reviewed (' + ((stamped && stamped.reason) || 'unknown') + ').');
+      }
+      finalHtml = stamped.html;
+      pdfSubject = FactReview.reviewedPdfSubject({
+        reviewerName: confirmedBy,
+        reviewedDate,
+        correctionsApplied: wordingCorrections.length,
+      });
+      humanReviewSignOff = {
+        reviewedAt: reviewedDate.toISOString(),
+        reviewedOn: stamped.reviewedOn,
+        reviewerName: confirmedBy,
+        correctionsApplied: wordingCorrections.length,
+        openItems: 0,
+        contentDigest: stamped.digest,
+        basis: 'Human review attestation recorded in AlloFlow; not an automated verification or certification of conformance.',
+      };
+    }
+    const finalHtmlSha256 = sha256Bytes(Buffer.from(finalHtml, 'utf8'));
     const validateUa = args.validate_ua !== false;
     // A distinct options digest keeps this result from ever being taken for the completion of a remediation of the same PDF.
     const compatibility = {
       inputSha256: sourceSha256,
-      optionsSha256: jsonSha256({ kind: 'finalize-edited-html', htmlSha256, validateUa, ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}), ...(exportMode === 'clean_rebuild' ? { exportMode: 'clean_rebuild' } : {}), scanReadingSha256: scanReading ? scanReading.sha256 : null }),
+      optionsSha256: jsonSha256({ kind: 'finalize-edited-html', htmlSha256: finalHtmlSha256, validateUa, ...(markReviewedFlag ? { markReviewed: true } : {}), ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}), ...(exportMode === 'clean_rebuild' ? { exportMode: 'clean_rebuild' } : {}), scanReadingSha256: scanReading ? scanReading.sha256 : null }),
       engineSha256: checkpointEngineDigest(),
     };
     const flight = ctx && ctx.jobRun === true ? (name, fn) => fn() : withSingleFlight;
@@ -5648,7 +6565,7 @@ const TOOL_HANDLERS = {
       const signal = ctx && ctx.signal;
       let out;
       try {
-        out = await getDriver().finalizeEdited({ filePath, editedHtml: html, pdfuaPart, exportMode, furnitureTexts, reviewer: confirmedBy, scanReading: scanReading ? scanReading.reading : null, onLog, signal });
+        out = await getDriver().finalizeEdited({ filePath, editedHtml: finalHtml, pdfuaPart, exportMode, pdfSubject, wordingCorrections, furnitureTexts, reviewer: confirmedBy, scanReading: scanReading ? scanReading.reading : null, onLog, signal });
       } catch (e) {
         // Say what these two refusals mean, keeping the code first for a program reading the message.
         const msg = String((e && e.message) || e);
@@ -5663,8 +6580,11 @@ const TOOL_HANDLERS = {
       const personEdit = {
         confirmedBy, ...(note ? { note } : {}), at: new Date().toISOString(),
         editedHtmlFile: path.basename(htmlPath), editedHtmlSha256: htmlSha256,
+        ...(finalHtmlSha256 !== htmlSha256 ? { reviewedHtmlSha256: finalHtmlSha256 } : {}),
         ...(derivedFrom ? { derivedFrom } : {}),
         ...(editHistory ? { editedWith: editHistory } : {}),
+        ...(wordingCorrections.length ? { wordingCorrections } : {}),
+        ...(humanReviewSignOff ? { humanReviewSignOff } : {}),
         ...(scanReading && Array.isArray(out.fidelityNotes) && out.fidelityNotes.some((n) => n && n.kind === 'scanEdit')
           ? { scanReading: { file: path.basename(scanReading.file), sha256: scanReading.sha256, pages: scanReading.reading.pages.length, method: scanReading.reading.method } } : {}),
         basis: 'As stated to AlloFlow; not verified by it. The AI review was not repeated on the edits.',
@@ -5674,31 +6594,52 @@ const TOOL_HANDLERS = {
     });
   },
   async pdf_finalize_edited_html_start(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed'], 'arguments');
     const filePath = requirePdfPath(args);
     let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
     let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
-    if ((!confirmedBy || confirmedBy.length < 2) && canUseClientElicitation()) {
+    if (args.confirmed_by !== undefined && (confirmedBy.length < 2 || confirmedBy.length > 200)) {
+      throw invalidParams('arguments.confirmed_by must name the person who edited and approved the accessible version (2-200 characters)');
+    }
+    if (typeof args.edited_html_path !== 'string' || !path.isAbsolute(args.edited_html_path) || !/\.html?$/i.test(args.edited_html_path)) throw invalidParams('arguments.edited_html_path must be the absolute path of an .html file');
+    const htmlPath = enforceAllowedRoot(path.resolve(args.edited_html_path), 'arguments.edited_html_path');
+    if (!fs.existsSync(htmlPath)) throw invalidParams('No file at ' + args.edited_html_path);
+    if (args.validate_ua !== undefined && typeof args.validate_ua !== 'boolean') throw invalidParams('arguments.validate_ua must be a boolean');
+    if (args.mark_reviewed !== undefined && typeof args.mark_reviewed !== 'boolean') throw invalidParams('arguments.mark_reviewed must be a boolean');
+    const markReviewedFlag = args.mark_reviewed === true;
+    if (args.pdfua_part !== undefined && args.pdfua_part !== 1 && args.pdfua_part !== 2) throw invalidParams('arguments.pdfua_part must be 1 or 2');
+    if (args.export_mode !== undefined && args.export_mode !== 'original_layout' && args.export_mode !== 'clean_rebuild') {
+      throw invalidParams('arguments.export_mode must be original_layout or clean_rebuild');
+    }
+    const exportMode = args.export_mode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
+    try {
+      const startHtml = authorizedReadFileSync(htmlPath, 'utf8');
+      const startHistory = loadEditHistory(htmlPath, sha256Bytes(Buffer.from(startHtml, 'utf8')), null);
+      if (startHistory && Array.isArray(startHistory.personWordingCorrections) && startHistory.personWordingCorrections.length > 0 && exportMode !== 'clean_rebuild') {
+        throw invalidParams('This HTML has ' + startHistory.personWordingCorrections.length + ' wording correction(s) made by a person. Original-layout PDF export cannot reflect changed words — re-run with export_mode: "clean_rebuild".');
+      }
+    } catch (e) {
+      if (e && e.code === -32602) throw e;
+    }
+    const outDir = resolveOutputDir(args, filePath);
+    if (canUseClientElicitation(ctx) && (markReviewedFlag || !confirmedBy || confirmedBy.length < 2)) {
       const elicited = await elicitHumanConfirmation({
-        actionLabel: 'Start background finalization of edited accessible HTML into tagged PDF',
-        details: 'Confirm you reviewed and approved the structural edits in ' + path.basename(String(args.edited_html_path || '')) + ' for ' + path.basename(filePath) + '.',
+        actionLabel: markReviewedFlag
+          ? 'Confirm human review sign-off and start background finalization'
+          : 'Start background finalization of edited accessible HTML into tagged PDF',
+        details: markReviewedFlag
+          ? ('Confirm you have read the entire document (' + path.basename(htmlPath) + ') and checked it against ' + path.basename(filePath) + ', and want to stamp "Reviewed by a person" on the HTML and PDF.')
+          : ('Confirm you reviewed and approved the structural edits in ' + path.basename(htmlPath) + ' for ' + path.basename(filePath) + '.'),
         signal: ctx && ctx.signal,
+        ctx,
       });
       if (!elicited || !elicited.approved) throw invalidParams('Finalization cancelled: confirmation prompt was declined.');
       confirmedBy = elicited.confirmedBy;
       if (!note && elicited.note) note = elicited.note;
     }
     if (confirmedBy.length < 2 || confirmedBy.length > 200) throw invalidParams('arguments.confirmed_by must name the person who edited and approved the accessible version (2-200 characters)');
-    if (typeof args.edited_html_path !== 'string' || !path.isAbsolute(args.edited_html_path) || !/\.html?$/i.test(args.edited_html_path)) throw invalidParams('arguments.edited_html_path must be the absolute path of an .html file');
-    if (!fs.existsSync(enforceAllowedRoot(path.resolve(args.edited_html_path), 'arguments.edited_html_path'))) throw invalidParams('No file at ' + args.edited_html_path);
-    if (args.validate_ua !== undefined && typeof args.validate_ua !== 'boolean') throw invalidParams('arguments.validate_ua must be a boolean');
-    if (args.pdfua_part !== undefined && args.pdfua_part !== 1 && args.pdfua_part !== 2) throw invalidParams('arguments.pdfua_part must be 1 or 2');
-    if (args.export_mode !== undefined && args.export_mode !== 'original_layout' && args.export_mode !== 'clean_rebuild') {
-      throw invalidParams('arguments.export_mode must be original_layout or clean_rebuild');
-    }
-    const outDir = resolveOutputDir(args, filePath);
     const stored = {};
-    for (const k of ['file_path', 'edited_html_path', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode']) if (args[k] !== undefined) stored[k] = args[k];
+    for (const k of ['file_path', 'edited_html_path', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed']) if (args[k] !== undefined) stored[k] = args[k];
     stored.confirmed_by = confirmedBy;
     if (note) stored.note = note;
     const execution = storedExecution(
@@ -5708,7 +6649,8 @@ const TOOL_HANDLERS = {
       {
         validateUa: args.validate_ua !== false,
         pdfuaPart: args.pdfua_part === 2 ? 2 : 1,
-        exportMode: args.export_mode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout',
+        exportMode,
+        ...(markReviewedFlag ? { markReviewed: true } : {}),
       },
       false,
       { args: stored },
@@ -5947,7 +6889,7 @@ const TOOL_HANDLERS = {
   },
 
   pdf_remediate_agent_start(args) {
-    assertAllowedKeys(args, ['file_path','dir_path','skip_existing','effort','narration','narration_voice','narration_provider','narration_language','readalong_epub','output_dir','target_score','fix_passes','polish_passes','tagged_pdf','auto_continue','auto_continue_rounds','validate_ua','pdfua_part','export_mode','ocr_language','page_range','max_run_minutes'], 'arguments');
+    assertAllowedKeys(args, ['file_path','dir_path','skip_existing','effort','narration','narration_voice','narration_provider','narration_language','readalong_epub','repeat_table_headers','output_dir','target_score','fix_passes','polish_passes','tagged_pdf','auto_continue','auto_continue_rounds','validate_ua','pdfua_part','export_mode','ocr_language','page_range','max_run_minutes'], 'arguments');
     if (!!args.file_path === !!args.dir_path) throw invalidParams('Pass exactly one of file_path or dir_path');
     if(args.skip_existing !== undefined && typeof args.skip_existing !== 'boolean')throw invalidParams('skip_existing must be a boolean');
     const files = args.dir_path ? listBatchInputs(args.dir_path, BATCH_LIMIT_REMEDIATE, 'keyless remediation').files : [requireDocPath(args)];
@@ -5962,10 +6904,10 @@ const TOOL_HANDLERS = {
       note: 'Use remediation_agent_requests and answer the pending requests until terminal. Folder files run sequentially. After restart use remediation_agent_resume; verified completed files are reused. Optional narration uses local Kokoro/Piper and may download public dependencies.' };
   },
   async document_narration_preflight(args, ctx) {
-    assertAllowedKeys(args,['file_path','dir_path','narration','narration_voice','narration_provider','narration_language'],'arguments');
+    assertAllowedKeys(args,['file_path','dir_path','narration','narration_voice','narration_provider','narration_language','repeat_table_headers'],'arguments');
     const files=narrationInputs(args),opts=validateNarrationOptions({narration:'accessible',...args});
     if(opts.narration==='none')throw invalidParams('Choose accessible or natural narration');
-    return withSingleFlight('document_narration_preflight', () => Narration.preflight({filePaths:files,stateDir:STATE_DIR,assetsRoot:Driver.ASSETS_ROOT,resolveChromium:Driver.resolveChromium,mode:opts.narration,provider:opts.narrationProvider,voice:opts.narrationVoice,language:opts.narrationLanguage,signal:ctx&&ctx.signal,readSource:p=>authorizedReadFileSync(p)}));
+    return withSingleFlight('document_narration_preflight', () => Narration.preflight({filePaths:files,stateDir:STATE_DIR,assetsRoot:Driver.ASSETS_ROOT,resolveChromium:Driver.resolveChromium,getBrowser:(sig)=>getDriver().getBrowser(sig),openManagedContext:(sig,ctxOpts)=>getDriver().openManagedContext(sig,ctxOpts),mode:opts.narration,provider:opts.narrationProvider,voice:opts.narrationVoice,language:opts.narrationLanguage,repeatTableHeaders:opts.repeatTableHeaders,signal:ctx&&ctx.signal,readSource:p=>authorizedReadFileSync(p)}));
   },
   document_narration_voices(args) {
     assertAllowedKeys(args,['language'],'arguments');
@@ -5985,7 +6927,7 @@ const TOOL_HANDLERS = {
     return {runs,note:'Resume user-requested work with remediation_agent_resume. An interrupted document runs again, replaying saved replies to unchanged requests; verified completed files and audio sections are reused.'};
   },
   document_narrate_start(args) {
-    assertAllowedKeys(args, ['file_path','dir_path','output_dir','narration','narration_voice','narration_provider','narration_language','readalong_epub','max_run_minutes'], 'arguments');
+    assertAllowedKeys(args, ['file_path','dir_path','output_dir','narration','narration_voice','narration_provider','narration_language','readalong_epub','repeat_table_headers','max_run_minutes'], 'arguments');
     const files=narrationInputs(args),file=files[0];
     const opts = validateNarrationOptions(Object.assign({ narration: 'accessible' }, args));
     opts.maxRunMinutes=optionalBoundedNumber(args,'max_run_minutes',1,180)||180;
@@ -6008,13 +6950,13 @@ const TOOL_HANDLERS = {
       tagged_pdf:old.taggedPdf,auto_continue:old.autoContinue,auto_continue_rounds:old.autoContinueRounds,
       validate_ua:old.validateUa,pdfua_part:old.pdfuaPart===2?2:undefined,export_mode:old.exportMode==='clean_rebuild'?'clean_rebuild':undefined,ocr_language:old.ocrLanguage||undefined,
       page_range:old.pageRange?old.pageRange.join('-'):undefined};
-    const opts=Object.assign(validateRemediateOptions(args2),validateNarrationOptions({narration:old.narration,narration_voice:old.narrationVoice,narration_provider:old.narrationProvider,narration_language:old.narrationLanguage,readalong_epub:old.readalongEpub}),
+    const opts=Object.assign(validateRemediateOptions(args2),validateNarrationOptions({narration:old.narration,narration_voice:old.narrationVoice,narration_provider:old.narrationProvider,narration_language:old.narrationLanguage,readalong_epub:old.readalongEpub,repeat_table_headers:old.repeatTableHeaders===true}),
       {modelTransport:'agent-bridge',maxRunMinutes:Math.min(180,Math.max(1,Number(old.maxRunMinutes)||60))});
     fs.mkdirSync(outDir,{recursive:true});
     agentRun=startAgentRun(files[0],outDir,opts,{files,narrationOnly:record.workflow.narrationOnly===true,skipExisting:true,resumeId:record.runId});
     return {runId:agentRun.runId,status:'running',note:'Resumed. Hash-verified completed documents and audio sections are reused; requests the unfinished document already asked are answered from saved replies when unchanged.'};
   },
-  async remediation_agent_respond_batch(args) {
+  async remediation_agent_respond_batch(args, ctx) {
     assertAllowedKeys(args,['run_id','responses','wait_seconds'],'arguments');
     const run=requireAgentRun(args);
     if(!Array.isArray(args.responses)||!args.responses.length||args.responses.length>32)throw invalidParams('responses must contain 1-32 replies');
@@ -6028,7 +6970,7 @@ const TOOL_HANDLERS = {
     if(chars>3000000)throw invalidParams('Combined replies exceed the 3,000,000 character transport budget');
     optionalBoundedNumber(args,'wait_seconds',0,30);
     for(const reply of args.responses)TOOL_HANDLERS.remediation_agent_respond({run_id:args.run_id,...reply});
-    return TOOL_HANDLERS.remediation_agent_requests({run_id:args.run_id,wait_seconds:args.wait_seconds===undefined?0:args.wait_seconds});
+    return TOOL_HANDLERS.remediation_agent_requests({run_id:args.run_id,wait_seconds:args.wait_seconds===undefined?15:args.wait_seconds}, ctx);
   },
 
   async remediation_agent_requests(args, ctx) {
@@ -6165,12 +7107,9 @@ const TOOL_HANDLERS = {
     // transport deadline can be tuned from data. Also feed the replay cache for late re-asks.
     run.rlog('client answered ' + entry.requestId + ' (' + entry.kind + ') in ' + Math.round(latencyMs / 1000) + 's'
       + (entry.resolvers.length > 1 ? ' — satisfied ' + entry.resolvers.length + ' coalesced asks' : ''));
-    run.answeredCache.set(entry.key, { text: args.text, at: Date.now() });
+    if (typeof run.cacheAnswered === 'function') run.cacheAnswered(entry.key, args.text);
+    else run.answeredCache.set(entry.key, { text: args.text, at: Date.now() });
     appendAgentJournal(run, entry.key, args.text);
-    if (run.answeredCache.size > 32) {
-      const oldest = run.answeredCache.keys().next().value;
-      run.answeredCache.delete(oldest);
-    }
     for (const r of entry.resolvers) r.resolve(args.text);
     return {
       ok: true,
@@ -6188,6 +7127,7 @@ const TOOL_HANDLERS = {
     const run = requireAgentRun(args);
     if (run.status !== 'running') return { ok: false, runId: run.runId, status: run.status, error: 'Run already finished; nothing to cancel.' };
     run.abortController.abort(new Error('Agent-bridge run cancelled'));
+    removeAgentJournal(run.runId);
     let killedRun = false;
     if (driver) killedRun = await driver.cancelActiveRun();
     return { ok: true, runId: run.runId, status: run.status, killedRun, note: 'Output files already written stay on disk.' };
@@ -6203,10 +7143,10 @@ const TOOL_HANDLERS = {
 // re-keyed to a private id so their responses can be routed back to the waiting HTTP response.
 const HTTP_ID_PREFIX = 'alloflow-http:';
 const SERVER_ID_PREFIX = 'alloflow-srv:';
-const HTTP_PENDING = new Map(); // private id -> { origId, resolve }
+const HTTP_PENDING = new Map(); // private id -> { origId, sessionId, resolve }
 const SERVER_PENDING = new Map(); // server->client request id -> { resolve, reject, timer, signal, onAbort }
 const SSE_CLIENTS = new Set();
-const HTTP_SESSIONS = new Map(); // sessionId -> { id, sseClients: Set, createdAt }
+const HTTP_SESSIONS = new Map(); // sessionId -> { id, sseClients: Set, clientCapabilities: Object, createdAt }
 const MAX_HTTP_SESSIONS = 64;
 let HTTP_SEQ = 0;
 let SERVER_REQ_SEQ = 0;
@@ -6214,9 +7154,18 @@ let CLIENT_CAPABILITIES = {};
 let STDIO_KEEPALIVE = false; // HTTP mode: a closed stdin must not stop the process
 let stdinClosed = false;
 const HTTP_STATE = { enabled: false, listening: false, endpoint: null, host: null, port: null };
+const STDIO_OUT = new BoundedOutput(process.stdout, {
+  pressure: (blocked) => {
+    try {
+      if (blocked) process.stdin.pause();
+      else if (!stdinClosed) process.stdin.resume();
+    } catch (_) {}
+  },
+  fatal: () => { shutdown('stdout backpressure or write failure'); },
+});
 
 function canSendServerRequest() {
-  return !stdinClosed && !HTTP_STATE.listening && Boolean(process.stdout && process.stdout.writable);
+  return !stdinClosed && !HTTP_STATE.listening && Boolean(process.stdout && process.stdout.writable && !STDIO_OUT.closed);
 }
 
 function sendServerRequest(method, params, options) {
@@ -6254,7 +7203,7 @@ function sendServerRequest(method, params, options) {
       timer, signal, onAbort,
     });
     try {
-      process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, method, params: params || {} }) + '\n');
+      STDIO_OUT.send({ jsonrpc: '2.0', id, method, params: params || {} });
     } catch (err) {
       cleanup();
       reject(err);
@@ -6262,12 +7211,13 @@ function sendServerRequest(method, params, options) {
   });
 }
 
-function canUseClientElicitation() {
+function canUseClientElicitation(ctx) {
+  if (ctx && ctx.session) return false; // HTTP sessions cannot handle stdio server->client requests
   return Boolean(CLIENT_CAPABILITIES && CLIENT_CAPABILITIES.elicitation && canSendServerRequest());
 }
 
-async function elicitHumanConfirmation({ actionLabel, details, signal }) {
-  if (!canUseClientElicitation()) return null;
+async function elicitHumanConfirmation({ actionLabel, details, signal, ctx }) {
+  if (!canUseClientElicitation(ctx)) return null;
   const res = await sendServerRequest('elicitation/create', {
     message: actionLabel + '\n\n' + details,
     requestedSchema: {
@@ -6319,44 +7269,83 @@ async function requestClientSampling(req, { signal }) {
 
 async function refreshClientRoots() {
   if (ALLOWED_ROOTS.length || !(CLIENT_CAPABILITIES && CLIENT_CAPABILITIES.roots) || !canSendServerRequest()) return;
-  try {
-    const res = await sendServerRequest('roots/list', {}, { timeoutMs: 5000 });
-    const rawRoots = Array.isArray(res && res.roots) ? res.roots : [];
-    const { fileURLToPath } = require('node:url');
-    const resolved = [];
-    for (const item of rawRoots) {
-      const uri = item && typeof item.uri === 'string' ? item.uri.trim() : '';
-      if (!/^file:\/\//i.test(uri)) continue;
-      try {
-        const dirPath = path.resolve(fileURLToPath(uri));
-        const st = fs.statSync(dirPath);
-        if (st.isDirectory()) resolved.push(dirPath);
-      } catch (_) {}
+  const run = (async () => {
+    try {
+      const res = await sendServerRequest('roots/list', {}, { timeoutMs: 5000 });
+      const rawRoots = Array.isArray(res && res.roots) ? res.roots : [];
+      const { fileURLToPath } = require('node:url');
+      const resolved = [];
+      for (const item of rawRoots) {
+        const uri = item && typeof item.uri === 'string' ? item.uri.trim() : '';
+        if (!/^file:\/\//i.test(uri)) continue;
+        try {
+          const parsedUrl = new URL(uri);
+          if (parsedUrl.protocol !== 'file:') continue;
+          if (parsedUrl.hostname && parsedUrl.hostname.toLowerCase() !== 'localhost') continue;
+          const rawPath = fileURLToPath(parsedUrl);
+          if (process.platform === 'win32' && /^\\\\/.test(rawPath)) continue;
+          const dirPath = path.resolve(rawPath);
+          const st = fs.lstatSync(dirPath);
+          if (!st.isSymbolicLink() && st.isDirectory()) resolved.push(dirPath);
+        } catch (_) {}
+      }
+      SESSION_ALLOWED_ROOTS = resolved;
+      allowedRootIdentities.clear();
+      if (resolved.length) {
+        SESSION_ROOTS_FAILED_CLOSED = false;
+        log('MCP roots/list applied (' + resolved.length + ' root folder(s))');
+      } else {
+        SESSION_ROOTS_FAILED_CLOSED = true;
+        log('WARNING: MCP roots/list returned no accessible root folders — failing closed for filesystem tools');
+      }
+    } catch (err) {
+      SESSION_ALLOWED_ROOTS = [];
+      SESSION_ROOTS_FAILED_CLOSED = true;
+      allowedRootIdentities.clear();
+      log('WARNING: MCP roots/list failed (' + ((err && err.message) || err) + ') — failing closed for filesystem tools');
     }
-    SESSION_ALLOWED_ROOTS = resolved;
-    allowedRootIdentities.clear();
-    if (resolved.length) log('MCP roots/list applied (' + resolved.length + ' root folder(s))');
-  } catch (err) {
-    log('MCP roots/list skipped: ' + ((err && err.message) || err));
+  })();
+  SESSION_ROOTS_PROMISE = run;
+  return run;
+}
+function sendStdioOnly(message) {
+  if (!stdinClosed && (!STDIO_KEEPALIVE || !HTTP_STATE.listening) && process.stdout.writable && !STDIO_OUT.closed) {
+    STDIO_OUT.send(message);
   }
 }
-function send(message) {
+function send(message, targetSessionId) {
   if (message && typeof message.id === 'string' && message.id.startsWith(HTTP_ID_PREFIX)) {
     const waiter = HTTP_PENDING.get(message.id);
     if (waiter) { HTTP_PENDING.delete(message.id); waiter.resolve(Object.assign({}, message, { id: waiter.origId })); }
     return;
   }
   const line = JSON.stringify(message);
-  if (message && (message.id === undefined || message.id === null) && SSE_CLIENTS.size) {
-    for (const client of SSE_CLIENTS) {
-      if (client.writableEnded || client.destroyed) { SSE_CLIENTS.delete(client); continue; }
-      try { client.write('event: message\ndata: ' + line + '\n\n'); } catch (_) { SSE_CLIENTS.delete(client); }
+  if (message && (message.id === undefined || message.id === null)) {
+    if (targetSessionId) {
+      const targetSession = HTTP_SESSIONS.get(targetSessionId);
+      if (targetSession && targetSession.sseClients.size) {
+        for (const client of targetSession.sseClients) {
+          if (client.writableEnded || client.destroyed) { SSE_CLIENTS.delete(client); targetSession.sseClients.delete(client); continue; }
+          try { client.write('event: message\ndata: ' + line + '\n\n'); } catch (_) { SSE_CLIENTS.delete(client); targetSession.sseClients.delete(client); }
+        }
+      }
+      return; // Session-scoped HTTP notification must never leak to stdio or other HTTP sessions.
+    }
+    if (SSE_CLIENTS.size) {
+      for (const client of SSE_CLIENTS) {
+        const pruneDead = () => {
+          SSE_CLIENTS.delete(client);
+          for (const sess of HTTP_SESSIONS.values()) { if (sess && sess.sseClients) sess.sseClients.delete(client); }
+        };
+        if (client.writableEnded || client.destroyed) { pruneDead(); continue; }
+        try { client.write('event: message\ndata: ' + line + '\n\n'); } catch (_) { pruneDead(); }
+      }
     }
   }
-  if (!stdinClosed && (!STDIO_KEEPALIVE || !HTTP_STATE.listening) && process.stdout.writable) {
-    try { process.stdout.write(line + '\n'); } catch (_) {}
-  } else if (!stdinClosed && HTTP_STATE.listening && message && message.id !== undefined && message.id !== null && process.stdout.writable) {
-    try { process.stdout.write(line + '\n'); } catch (_) {}
+  if (!stdinClosed && (!STDIO_KEEPALIVE || !HTTP_STATE.listening) && process.stdout.writable && !STDIO_OUT.closed) {
+    STDIO_OUT.send(message);
+  } else if (!stdinClosed && HTTP_STATE.listening && message && message.id !== undefined && message.id !== null && process.stdout.writable && !STDIO_OUT.closed) {
+    STDIO_OUT.send(message);
   }
 }
 function sendResult(id, result) { send({ jsonrpc: '2.0', id, result }); }
@@ -6364,7 +7353,7 @@ function sendError(id, code, message) { send({ jsonrpc: '2.0', id, error: { code
 
 let initialized = false;
 
-async function handleRequest(msg) {
+async function handleRequest(msg, session) {
   const { id, method, params } = msg;
   if (!initialized && method !== 'initialize' && method !== 'ping') { sendError(id, -32002, 'Server not initialized'); return; }
   switch (method) {
@@ -6372,7 +7361,15 @@ async function handleRequest(msg) {
       const requested = params && params.protocolVersion;
       const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.indexOf(requested) !== -1 ? requested : SUPPORTED_PROTOCOL_VERSIONS[0];
       initialized = true;
-      CLIENT_CAPABILITIES = (params && isPlainObject(params.capabilities)) ? params.capabilities : {};
+      const caps = (params && isPlainObject(params.capabilities)) ? params.capabilities : {};
+      if (session) {
+        session.clientCapabilities = caps;
+      } else {
+        CLIENT_CAPABILITIES = caps;
+        if (!ALLOWED_ROOTS.length && caps.roots && canSendServerRequest()) {
+          SESSION_ROOTS_FAILED_CLOSED = true; // Stay fail-closed until roots/list resolves with >= 1 root.
+        }
+      }
       const capabilities = { tools: { listChanged: true } };
       capabilities.resources = { subscribe: true, listChanged: true };
       capabilities.completions = {};
@@ -6393,6 +7390,9 @@ async function handleRequest(msg) {
           "For synchronous long runs, send _meta.progressToken for progress and notifications/cancelled to stop the request.",
           "A bundled alloflow-pdf-remediation skill supplies the safe tool sequence and honesty-reporting rules to clients that support MCP skill import.",
         ].join(' ')      });
+      if (!session && !ALLOWED_ROOTS.length && CLIENT_CAPABILITIES && CLIENT_CAPABILITIES.roots && canSendServerRequest()) {
+        refreshClientRoots().catch(() => {});
+      }
       return;
     }
     case 'ping': sendResult(id, {}); return;
@@ -6402,7 +7402,9 @@ async function handleRequest(msg) {
         sendError(id, -32602, 'logging/setLevel requires level in ' + MCP_LOG_LEVELS.join('|'));
         return;
       }
-      clientLogLevelIndex = MCP_LOG_LEVELS.indexOf(p.level);
+      const nextIdx = MCP_LOG_LEVELS.indexOf(p.level);
+      if (session) session.logLevelIndex = nextIdx;
+      else clientLogLevelIndex = nextIdx;
       sendResult(id, {});
       return;
     }
@@ -6419,11 +7421,12 @@ async function handleRequest(msg) {
         sendError(id, -32602, 'Unknown or unsubscribable resource URI');
         return;
       }
-      if (!RESOURCE_SUBSCRIPTIONS.has(uri) && RESOURCE_SUBSCRIPTIONS.size >= MAX_RESOURCE_SUBSCRIPTIONS) {
+      const subs = (session && session.subscriptions) ? session.subscriptions : RESOURCE_SUBSCRIPTIONS;
+      if (!subs.has(uri) && subs.size >= MAX_RESOURCE_SUBSCRIPTIONS) {
         sendError(id, -32002, 'Too many active resource subscriptions');
         return;
       }
-      RESOURCE_SUBSCRIPTIONS.add(uri);
+      subs.add(uri);
       sendResult(id, {});
       return;
     }
@@ -6432,7 +7435,8 @@ async function handleRequest(msg) {
         sendError(id, -32602, 'resources/unsubscribe requires a string uri');
         return;
       }
-      RESOURCE_SUBSCRIPTIONS.delete(params.uri.trim());
+      const subs = (session && session.subscriptions) ? session.subscriptions : RESOURCE_SUBSCRIPTIONS;
+      subs.delete(params.uri.trim());
       sendResult(id, {});
       return;
     }
@@ -6566,6 +7570,9 @@ async function handleRequest(msg) {
       if (typeof p !== 'object' || Array.isArray(p) || Object.keys(p).some((key) => key !== 'cursor')) { sendError(id, -32602, 'resources/list accepts only an optional cursor'); return; }
       if (p.cursor !== undefined && typeof p.cursor !== 'string') { sendError(id, -32602, 'resources/list cursor must be a string'); return; }
       if (p.cursor) { sendResult(id, { resources: [] }); return; }
+      if (!session && SESSION_ROOTS_PROMISE) {
+        try { await SESSION_ROOTS_PROMISE; } catch (_) {}
+      }
       const listed = [];
       if (BUNDLED_SKILL) listed.push({ uri: SKILL_URI, name: SKILL_NAME, title: 'AlloFlow PDF Remediation Skill', description: BUNDLED_SKILL.entry.frontmatter.description, mimeType: 'text/markdown' });
       for (const artifact of listArtifactResources()) listed.push(artifact);
@@ -6596,6 +7603,9 @@ async function handleRequest(msg) {
       }
       const parsedArtifact = parseArtifactUri(params.uri);
       if (parsedArtifact) {
+        if (!session && SESSION_ROOTS_PROMISE) {
+          try { await SESSION_ROOTS_PROMISE; } catch (_) {}
+        }
         let content;
         try { content = readArtifactResource(parsedArtifact); }
         catch (e) { sendError(id, -32002, (e && e.message) || 'Artifact could not be read'); return; }
@@ -6614,19 +7624,24 @@ async function handleRequest(msg) {
         ? TOOL_HANDLERS[name]
         : null;
       if (typeof handler !== 'function') { sendError(id, -32602, 'Unknown tool: ' + String(name)); return; }
+      if (!isToolEnabled(name)) { sendError(id, -32602, 'Tool disabled by ALLOFLOW_MCP_TOOLSETS: ' + String(name)); return; }
       const rawArgs = params ? params.arguments : undefined;
       if (rawArgs !== undefined && (typeof rawArgs !== 'object' || rawArgs === null || Array.isArray(rawArgs))) {
         sendError(id, -32602, 'params.arguments must be a JSON object');
         return;
       }
+      if (!session && SESSION_ROOTS_PROMISE) {
+        try { await SESSION_ROOTS_PROMISE; } catch (_) {}
+      }
       const key = typeof id + ':' + String(id);
       if (IN_FLIGHT.has(key)) { sendError(id, -32600, 'Duplicate in-flight request id'); return; }
       const abortController = new AbortController();
-      const entry = { tool: name, cancelled: false, abortController };
+      const entry = { tool: name, cancelled: false, abortController, sessionId: session ? session.id : null };
       IN_FLIGHT.set(key, entry);
       const ctx = {
-        onProgress: makeProgressReporter(params && params._meta && params._meta.progressToken),
+        onProgress: makeProgressReporter(params && params._meta && params._meta.progressToken, session ? session.id : null),
         signal: abortController.signal,
+        session: session || null,
       };
       try {
         const output = await handler(rawArgs || {}, ctx);
@@ -6655,8 +7670,9 @@ async function handleRequest(msg) {
 // only way a client can stop a synchronous 5-30 minute run, so it is acted on.
 // notifications/initialized and anything else stay ignored.
 async function handleNotification(msg) {
+  const session = arguments.length > 1 ? arguments[1] : null;
   if (msg.method === 'notifications/initialized' || msg.method === 'notifications/roots/list_changed') {
-    refreshClientRoots().catch(() => {});
+    if (!session) refreshClientRoots().catch(() => {});
     return;
   }
   if (msg.method !== 'notifications/cancelled') return;
@@ -6666,6 +7682,8 @@ async function handleNotification(msg) {
     || IN_FLIGHT.get('string:' + String(p.requestId))
     || IN_FLIGHT.get('number:' + String(p.requestId));
   if (!entry) return; // already answered, or never ours — nothing to stop
+  const callerSessionId = session ? session.id : null;
+  if ((entry.sessionId || null) !== callerSessionId) return; // Never cancel another session's or stdio's request
   entry.cancelled = true;
   // Request-scoped cancellation is always signalled first. For pdf_validate_ua
   // this removes a queued waiter or terminates only its Java process.
@@ -6682,7 +7700,7 @@ async function handleNotification(msg) {
 }
 
 function isValidRpcId(id) {
-  if (id === undefined || id === null) return true;
+  if (id === undefined) return true;
   if (typeof id === 'string') return id.length >= 1 && id.length <= 128;
   if (typeof id === 'number') return Number.isSafeInteger(id);
   return false;
@@ -6725,7 +7743,7 @@ function handleMessage(line) {
     sendError(null, -32600, 'Reserved request id prefix');
     return;
   }
-  if (msg.id === undefined || msg.id === null) return handleNotification(msg); // notification — acted on, never answered
+  if (msg.id === undefined) return handleNotification(msg); // notification — acted on, never answered
   return handleRequest(msg);
 }
 
@@ -6736,9 +7754,22 @@ let stdinBuffer = '';
 let stdinBytes = 0;
 let stdinOversized = false;
 const PENDING_STDIN_DISPATCHES = new Set();
+function isControlStdioMessage(line) {
+  if (!line || line.length > MAX_LINE_CHARS) return false;
+  const hasSrvPrefix = line.indexOf(SERVER_ID_PREFIX) !== -1;
+  const hasCancel = line.length <= 65536 && line.indexOf('notifications/cancelled') !== -1;
+  if (!hasSrvPrefix && !hasCancel) return false;
+  try {
+    const parsed = JSON.parse(line);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+    if (typeof parsed.id === 'string' && parsed.id.startsWith(SERVER_ID_PREFIX) && !parsed.method && ('result' in parsed || 'error' in parsed)) return true;
+    if (hasCancel && parsed.id === undefined && parsed.method === 'notifications/cancelled') return true;
+  } catch (_) {}
+  return false;
+}
 function dispatchStdinLine(rawLine) {
   const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
-  if (PENDING_STDIN_DISPATCHES.size >= MAX_PENDING_STDIN_DISPATCHES) {
+  if (PENDING_STDIN_DISPATCHES.size >= MAX_PENDING_STDIN_DISPATCHES && !isControlStdioMessage(line)) {
     sendError(null, -32005, 'Too many concurrent requests');
     return;
   }
@@ -6842,12 +7873,39 @@ function releaseStateDirLock() {
 }
 process.on('exit', releaseStateDirLock);
 
+let httpServer = null;
 async function shutdown(reason) {
   if (shuttingDown) return;
   shuttingDown = true;
   log(reason + '; shutting down');
+  const abortReason = new Error('Server shutting down (' + reason + ')');
+  for (const entry of IN_FLIGHT.values()) {
+    try { if (entry && entry.abortController) entry.abortController.abort(abortReason); } catch (_) {}
+  }
+  for (const job of JOBS.values()) {
+    try { if (job && job.abortController) job.abortController.abort(abortReason); } catch (_) {}
+  }
+  try { if (agentRun && agentRun.abortController) agentRun.abortController.abort(abortReason); } catch (_) {}
+  for (const client of SSE_CLIENTS) { try { client.end(); } catch (_) {} }
+  SSE_CLIENTS.clear();
+  if (httpServer) {
+    try { httpServer.close(); } catch (_) {}
+    try { if (typeof httpServer.closeAllConnections === 'function') httpServer.closeAllConnections(); } catch (_) {}
+  }
   const bound = new Promise((resolve) => { const t = setTimeout(resolve, 5000); if (t.unref) t.unref(); });
   try { if (driver) await Promise.race([driver.close(), bound]); } catch (_) {}
+  if (!STDIO_OUT.closed && !STDIO_OUT.idle) {
+    await new Promise((resolve) => {
+      const cap = setTimeout(resolve, 1500);
+      if (cap.unref) cap.unref();
+      const check = () => {
+        if (STDIO_OUT.closed || STDIO_OUT.idle) { clearTimeout(cap); resolve(); return; }
+        const t = setTimeout(check, 15);
+        if (t.unref) t.unref();
+      };
+      check();
+    });
+  }
   releaseStateDirLock();
   process.exit(0);
 }
@@ -6868,7 +7926,7 @@ process.stdin.on('end', () => {
 });
 
 acquireStateDirLock();
-sweepAgentJournals();
+if (STATE_DIR_LOCK_OWNED) sweepAgentJournals();
 restoreJobs(); // before the first request, so a client can ask about work the last process was doing
 if (STATE_DIR_LOCK_OWNED) {
   RESTORED_TO_REQUEUE.sort(
@@ -6923,25 +7981,51 @@ function startHttpTransport(port) {
       .map((s) => s.trim())
       .filter(Boolean),
   );
+  const allowedHosts = new Set(
+    String(process.env.ALLOFLOW_MCP_HTTP_ALLOWED_HOSTS || '')
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  const isHostAllowed = (rawHost) => {
+    if (rawHost === undefined) return true;
+    const h = String(rawHost).trim().toLowerCase();
+    if (/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(h)) return true;
+    if (allowedHosts.has(h)) return true;
+    const hostOnly = h.startsWith('[') ? h.replace(/\]:\d+$/, ']') : h.replace(/:\d+$/, '');
+    return allowedHosts.has(hostOnly);
+  };
+  const sessionHasPendingRpc = (sid) => {
+    for (const waiter of HTTP_PENDING.values()) {
+      if (waiter && waiter.sessionId === sid) return true;
+    }
+    return false;
+  };
   const createHttpSession = () => {
     const id = crypto.randomUUID();
-    const rec = { id, sseClients: new Set(), createdAt: Date.now() };
+    const now = Date.now();
+    const rec = { id, sseClients: new Set(), clientCapabilities: {}, logLevelIndex: -1, subscriptions: new Set(), createdAt: now, lastSeenAt: now };
     HTTP_SESSIONS.set(id, rec);
     while (HTTP_SESSIONS.size > MAX_HTTP_SESSIONS) {
-      const oldestKey = HTTP_SESSIONS.keys().next().value;
-      if (oldestKey === undefined) break;
-      const old = HTTP_SESSIONS.get(oldestKey);
+      let victimKey = null;
+      let victimScore = Infinity; // prefer idle sessions without SSE/pending RPC, oldest lastSeenAt first
+      for (const [k, s] of HTTP_SESSIONS) {
+        if (k === id) continue;
+        const active = (s && s.sseClients && s.sseClients.size > 0) || sessionHasPendingRpc(k);
+        const last = (s && s.lastSeenAt) || (s && s.createdAt) || 0;
+        const score = (active ? 1e15 : 0) + last;
+        if (score < victimScore) { victimScore = score; victimKey = k; }
+      }
+      if (victimKey === null) break;
+      const old = HTTP_SESSIONS.get(victimKey);
       if (old) {
         for (const c of old.sseClients) { SSE_CLIENTS.delete(c); try { c.end(); } catch (_) {} }
+        old.sseClients.clear();
+        if (old.subscriptions) old.subscriptions.clear();
       }
-      HTTP_SESSIONS.delete(oldestKey);
+      HTTP_SESSIONS.delete(victimKey);
     }
     return rec;
-  };
-  const latestSession = () => {
-    let last = null;
-    for (const s of HTTP_SESSIONS.values()) last = s;
-    return last;
   };
   STDIO_KEEPALIVE = true;
   HTTP_STATE.enabled = true; HTTP_STATE.host = host;
@@ -6952,11 +8036,13 @@ function startHttpTransport(port) {
     return bytes.length === tokenBytes.length && crypto.timingSafeEqual(bytes, tokenBytes);
   };
   const SEC_HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
+  const MAX_CONCURRENT_HTTP_REQUESTS = 32;
+  let activeHttpRequests = 0;
   const server = http.createServer((req, res) => {
     const rawHost = req && req.headers ? req.headers.host : undefined;
     const missingRealHttpHost = !rawHost && typeof req.httpVersion === 'string' && req.httpVersion.length > 0;
     if (loopback && process.env.ALLOFLOW_MCP_HTTP_ALLOW_REMOTE !== '1'
-      && (missingRealHttpHost || (rawHost !== undefined && !/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(String(rawHost))))) {
+      && (missingRealHttpHost || !isHostAllowed(rawHost))) {
       res.writeHead(403, Object.assign({ 'Content-Type': 'text/plain; charset=utf-8' }, SEC_HEADERS));
       res.end('forbidden host');
       return;
@@ -6967,32 +8053,48 @@ function startHttpTransport(port) {
     const pathToken = /^\/mcp\/([^/]+)$/.exec(url.pathname);
     if (url.pathname !== '/mcp' && !pathToken) { res.writeHead(404, SEC_HEADERS); res.end('not found'); return; }
     const origin = req.headers.origin;
+    let corsHeaders = {};
     if (origin) {
       const loopbackOrigin = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(origin);
-      const remoteOriginAllowed = process.env.ALLOFLOW_MCP_HTTP_ALLOW_REMOTE === '1' && allowedRemoteOrigins.has(origin);
+      const remoteOriginAllowed = (process.env.ALLOFLOW_MCP_HTTP_ALLOW_REMOTE === '1' || allowedRemoteOrigins.size > 0) && allowedRemoteOrigins.has(origin);
       if (!loopbackOrigin && !remoteOriginAllowed) {
         res.writeHead(403, SEC_HEADERS); res.end('forbidden origin'); return;
       }
+      corsHeaders = {
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Expose-Headers': 'Mcp-Session-Id',
+        Vary: 'Origin',
+      };
+    }
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, Object.assign({
+        'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+        'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version',
+        'Access-Control-Max-Age': '600',
+      }, corsHeaders, SEC_HEADERS));
+      res.end();
+      return;
     }
     const auth = String(req.headers.authorization || '');
     const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : null;
     let decodedToken = null;
     try { if (pathToken) decodedToken = decodeURIComponent(pathToken[1]); }
-    catch (_) { res.writeHead(400, SEC_HEADERS); res.end('invalid token encoding'); return; }
+    catch (_) { res.writeHead(400, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('invalid token encoding'); return; }
     if (!tokenOk(bearer) && !tokenOk(decodedToken)) {
-      res.writeHead(401, Object.assign({ 'WWW-Authenticate': 'Bearer' }, SEC_HEADERS)); res.end('unauthorized'); return;
+      res.writeHead(401, Object.assign({ 'WWW-Authenticate': 'Bearer' }, corsHeaders, SEC_HEADERS)); res.end('unauthorized'); return;
     }
     const protoHdr = req.headers['mcp-protocol-version'];
     if (protoHdr !== undefined && !SUPPORTED_PROTOCOL_VERSIONS.includes(String(protoHdr))) {
-      res.writeHead(400, SEC_HEADERS); res.end('unsupported MCP-Protocol-Version'); return;
+      res.writeHead(400, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('unsupported MCP-Protocol-Version'); return;
     }
     const reqSessionId = req.headers['mcp-session-id'] ? String(req.headers['mcp-session-id']) : null;
     if (req.method === 'GET') {
-      if (!String(req.headers.accept || '').includes('text/event-stream')) { res.writeHead(405, SEC_HEADERS); res.end('GET requires Accept: text/event-stream'); return; }
-      if (reqSessionId && !HTTP_SESSIONS.has(reqSessionId)) { res.writeHead(404, SEC_HEADERS); res.end('unknown session'); return; }
-      const session = reqSessionId ? HTTP_SESSIONS.get(reqSessionId) : (latestSession() || createHttpSession());
-      if (SSE_CLIENTS.size >= 16) { res.writeHead(503, SEC_HEADERS); res.end('too many active SSE streams'); return; }
-      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', Connection: 'keep-alive', 'Mcp-Session-Id': session.id });
+      if (!String(req.headers.accept || '').includes('text/event-stream')) { res.writeHead(405, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('GET requires Accept: text/event-stream'); return; }
+      if (reqSessionId && !HTTP_SESSIONS.has(reqSessionId)) { res.writeHead(404, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('unknown session'); return; }
+      const session = reqSessionId ? HTTP_SESSIONS.get(reqSessionId) : createHttpSession();
+      session.lastSeenAt = Date.now();
+      if (SSE_CLIENTS.size >= 16) { res.writeHead(503, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('too many active SSE streams'); return; }
+      res.writeHead(200, Object.assign({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', Connection: 'keep-alive', 'Mcp-Session-Id': session.id }, corsHeaders));
       res.write(': alloflow-remediation notifications\n\n');
       SSE_CLIENTS.add(res);
       session.sseClients.add(res);
@@ -7003,31 +8105,66 @@ function startHttpTransport(port) {
       return;
     }
     if (req.method === 'DELETE') {
-      if (reqSessionId && !HTTP_SESSIONS.has(reqSessionId)) { res.writeHead(404, SEC_HEADERS); res.end('unknown session'); return; }
-      const target = reqSessionId ? HTTP_SESSIONS.get(reqSessionId) : latestSession();
+      if (!reqSessionId) { res.writeHead(400, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('Mcp-Session-Id required'); return; }
+      if (!HTTP_SESSIONS.has(reqSessionId)) { res.writeHead(404, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('unknown session'); return; }
+      const target = HTTP_SESSIONS.get(reqSessionId);
       if (target) {
         for (const client of target.sseClients) { SSE_CLIENTS.delete(client); try { client.end(); } catch (_) {} }
+        target.sseClients.clear();
+        if (target.subscriptions) target.subscriptions.clear();
+        for (const [pid, waiter] of Array.from(HTTP_PENDING.entries())) {
+          if (waiter && waiter.sessionId === target.id) {
+            HTTP_PENDING.delete(pid);
+            waiter.resolve(null);
+            handleNotification({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: pid, reason: 'http session terminated' } }, target).catch(() => {});
+          }
+        }
         HTTP_SESSIONS.delete(target.id);
       }
-      res.writeHead(200, Object.assign(target ? { 'Mcp-Session-Id': target.id } : {}, SEC_HEADERS));
+      res.writeHead(200, Object.assign(target ? { 'Mcp-Session-Id': target.id } : {}, corsHeaders, SEC_HEADERS));
       res.end();
       return;
     }
-    if (req.method !== 'POST') { res.writeHead(405, SEC_HEADERS); res.end('method not allowed'); return; }
+    if (req.method !== 'POST') { res.writeHead(405, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('method not allowed'); return; }
+    if (activeHttpRequests >= MAX_CONCURRENT_HTTP_REQUESTS) {
+      res.writeHead(503, Object.assign({ 'Retry-After': '5' }, corsHeaders, SEC_HEADERS));
+      res.end('too many concurrent requests');
+      return;
+    }
+    activeHttpRequests += 1;
+    let slotReleased = false;
+    const releaseSlot = () => { if (!slotReleased) { slotReleased = true; activeHttpRequests = Math.max(0, activeHttpRequests - 1); } };
+    if (typeof res.on === 'function') { res.on('finish', releaseSlot); res.on('close', releaseSlot); }
     let body = '';
     let bodyBytes = 0;
     let tooLarge = false;
+    let bodyTimedOut = false;
+    let bodyTimer = typeof setTimeout === 'function' ? setTimeout(() => {
+      bodyTimedOut = true;
+      if (!res.headersSent && !res.writableEnded && !res.destroyed) {
+        res.writeHead(408, Object.assign({}, corsHeaders, SEC_HEADERS));
+        res.end('request body timeout');
+      }
+      try { if (typeof req.destroy === 'function') req.destroy(); } catch (_) {}
+    }, 60000) : null;
+    if (bodyTimer && typeof bodyTimer.unref === 'function') bodyTimer.unref();
+    const clearBodyTimer = () => { if (bodyTimer) { clearTimeout(bodyTimer); bodyTimer = null; } };
+    if (typeof req.on === 'function') {
+      req.on('error', clearBodyTimer);
+      req.on('close', clearBodyTimer);
+    }
     // A letter whose UTF-8 bytes straddle two packets became two U+FFFD with `body += chunk` (2026-11-07).
     req.setEncoding('utf8');
-    req.on('data', (chunk) => { if (tooLarge) return; bodyBytes += Buffer.byteLength(chunk, 'utf8'); if (bodyBytes > MAX_LINE_BYTES || body.length + chunk.length > MAX_LINE_CHARS) { tooLarge = true; res.writeHead(413, SEC_HEADERS); res.end('payload too large'); req.destroy(); return; } body += chunk; });
+    req.on('data', (chunk) => { if (tooLarge || bodyTimedOut) return; bodyBytes += Buffer.byteLength(chunk, 'utf8'); if (bodyBytes > MAX_LINE_BYTES || body.length + chunk.length > MAX_LINE_CHARS) { tooLarge = true; clearBodyTimer(); res.writeHead(413, Object.assign({}, corsHeaders, SEC_HEADERS)); res.end('payload too large'); req.destroy(); return; } body += chunk; });
     req.on('end', async () => {
-      if (tooLarge) return;
+      clearBodyTimer();
+      if (tooLarge || bodyTimedOut) return;
       try {
         let parsed;
-        try { parsed = JSON.parse(body, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { if (!res.writableEnded && !res.destroyed) { res.writeHead(400, Object.assign({ 'Content-Type': 'application/json' }, SEC_HEADERS)); res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })); } return; }
-        if (!isJsonStructureWithinBounds(parsed)) { if (!res.writableEnded && !res.destroyed) { res.writeHead(400, Object.assign({ 'Content-Type': 'application/json' }, SEC_HEADERS)); res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Message structure exceeds limits' } })); } return; }
+        try { parsed = JSON.parse(body, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { if (!res.writableEnded && !res.destroyed) { res.writeHead(400, Object.assign({ 'Content-Type': 'application/json' }, corsHeaders, SEC_HEADERS)); res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })); } return; }
+        if (!isJsonStructureWithinBounds(parsed)) { if (!res.writableEnded && !res.destroyed) { res.writeHead(400, Object.assign({ 'Content-Type': 'application/json' }, corsHeaders, SEC_HEADERS)); res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Message structure exceeds limits' } })); } return; }
         const batch = Array.isArray(parsed);
-        if (batch && (parsed.length < 1 || parsed.length > 64)) { if (!res.writableEnded && !res.destroyed) { res.writeHead(400, Object.assign({ 'Content-Type': 'application/json' }, SEC_HEADERS)); res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid batch size' } })); } return; }
+        if (batch && (parsed.length < 1 || parsed.length > 64)) { if (!res.writableEnded && !res.destroyed) { res.writeHead(400, Object.assign({ 'Content-Type': 'application/json' }, corsHeaders, SEC_HEADERS)); res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid batch size' } })); } return; }
         const messages = batch ? parsed : [parsed];
         const hasInitialize = messages.some((m) => m && typeof m === 'object' && m.method === 'initialize');
         let session = null;
@@ -7037,14 +8174,16 @@ function startHttpTransport(port) {
           session = HTTP_SESSIONS.get(reqSessionId) || null;
           if (!session) {
             if (!res.writableEnded && !res.destroyed) {
-              res.writeHead(404, Object.assign({ 'Content-Type': 'application/json' }, SEC_HEADERS));
+              res.writeHead(404, Object.assign({ 'Content-Type': 'application/json' }, corsHeaders, SEC_HEADERS));
               res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Unknown or terminated session' } }));
             }
             return;
           }
         } else {
-          session = latestSession() || createHttpSession();
+          // Never attach an unheaded POST to another caller's latestSession().
+          session = createHttpSession();
         }
+        session.lastSeenAt = Date.now();
         const replies = [];
         const ownedPrivateIds = [];
         res.on('close', () => {
@@ -7054,7 +8193,7 @@ function startHttpTransport(port) {
               const waiter = HTTP_PENDING.get(pid);
               HTTP_PENDING.delete(pid);
               waiter.resolve(null);
-              handleNotification({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: pid, reason: 'http client disconnected' } }).catch(() => {});
+              handleNotification({ jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: pid, reason: 'http client disconnected' } }, session).catch(() => {});
             }
           }
         });
@@ -7065,19 +8204,27 @@ function startHttpTransport(port) {
             replies.push({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Reserved request id prefix' } });
             continue;
           }
-          if (msg.id === undefined || msg.id === null) {
-            // Notifications: translate a cancel aimed at an HTTP request id to its private id.
+          if (msg.id === undefined) {
+            // Notifications: translate a cancel strictly within THIS session (sessionId + origId).
             if (msg.method === 'notifications/cancelled' && msg.params && msg.params.requestId !== undefined) {
-              for (const [privateId, waiter] of HTTP_PENDING) if (String(waiter.origId) === String(msg.params.requestId)) { msg = Object.assign({}, msg, { params: Object.assign({}, msg.params, { requestId: privateId }) }); break; }
+              let matchedPrivateId = null;
+              for (const [privateId, waiter] of HTTP_PENDING) {
+                if (waiter.sessionId === session.id && String(waiter.origId) === String(msg.params.requestId)) {
+                  matchedPrivateId = privateId;
+                  break;
+                }
+              }
+              if (!matchedPrivateId) continue; // Never cancel another session's or stdio's request
+              msg = Object.assign({}, msg, { params: Object.assign({}, msg.params, { requestId: matchedPrivateId }) });
             }
-            Promise.resolve().then(() => handleNotification(msg)).catch((e) => log('http notification error: ' + ((e && e.message) || e)));
+            Promise.resolve().then(() => handleNotification(msg, session)).catch((e) => log('http notification error: ' + ((e && e.message) || e)));
             continue;
           }
           const privateId = HTTP_ID_PREFIX + (++HTTP_SEQ);
           ownedPrivateIds.push(privateId);
           replies.push(new Promise((resolve) => {
-            HTTP_PENDING.set(privateId, { origId: msg.id, resolve });
-            Promise.resolve().then(() => handleRequest(Object.assign({}, msg, { id: privateId }))).then(() => {
+            HTTP_PENDING.set(privateId, { origId: msg.id, sessionId: session.id, resolve });
+            Promise.resolve().then(() => handleRequest(Object.assign({}, msg, { id: privateId }), session)).then(() => {
               // A cancelled request is deliberately never answered (spec); over HTTP that must not
               // leave the response hanging, so it collapses to "no reply" (202 when nothing else replied).
               if (HTTP_PENDING.has(privateId)) { HTTP_PENDING.delete(privateId); resolve(null); }
@@ -7089,7 +8236,7 @@ function startHttpTransport(port) {
         }
         const results = (await Promise.all(replies)).filter(Boolean);
         if (res.writableEnded || res.destroyed) return;
-        const headers = Object.assign({ 'Mcp-Session-Id': session.id }, SEC_HEADERS);
+        const headers = Object.assign({ 'Mcp-Session-Id': session.id }, corsHeaders, SEC_HEADERS);
         if (!results.length) { res.writeHead(202, headers); res.end(); return; }
         headers['Content-Type'] = 'application/json';
         res.writeHead(200, headers);
@@ -7097,12 +8244,14 @@ function startHttpTransport(port) {
       } catch (err) {
         log('http request error: ' + ((err && err.message) || err));
         if (!res.headersSent && !res.writableEnded && !res.destroyed) {
-          res.writeHead(500, Object.assign({ 'Content-Type': 'application/json' }, SEC_HEADERS));
+          res.writeHead(500, Object.assign({ 'Content-Type': 'application/json' }, corsHeaders, SEC_HEADERS));
           res.end(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32603, message: 'Internal error' } }));
         }
       }
     });
   });
+  server.requestTimeout = 300000;
+  httpServer = server;
   server.on('error', (e) => log('http transport error: ' + ((e && e.message) || e)));
   server.listen(port, host, () => {
     const address = server.address();

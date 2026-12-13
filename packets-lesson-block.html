@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Small-Group Lesson Block Runner</title>
+<meta name="description" content="Offline 10- to 20-minute small-group intervention lesson block timer and studio launcher. Carries small-group code names and focus words directly into Spelling, Vocabulary, Fluency, Sentence Building, and Math Teaching studios, exports sub-ready printable plans and standard Results CSV. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-lesson-block.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_lesson_block.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Lesson blocks and timers stay completely on your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every block template, timer, studio link, sub-ready printable plan, and Results CSV runs offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>Nothing is stored in browser storage; save a portable <code>.json</code> plan if you want to reuse a block tomorrow. Use code names only.</li>
+      <li>Opening a teaching studio from a step pre-fills your small-group code names and focus words via temporary URL fragments that clear immediately on load.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="lb-hide-board">Small-Group Lesson Block Runner</h1>
+    <p class="lead lb-hide-board">Pace a complete 10–20 minute Tier-1 or Tier-2 intervention block with a live visual timer and 1-click links into every on-screen teaching studio — carrying your group’s code names and target words automatically.</p>
+
+    <section class="strand" id="lb-setup" aria-labelledby="lb-setup-title">
+      <h2 id="lb-setup-title">1. Plan your intervention block</h2>
+      <div id="lb-firmup-radar" class="lb-radar-box" hidden role="region" aria-label="Waiting 1-minute firm-up items across teaching studios">
+        <p><strong id="lb-radar-heading">Today’s Firm-Up Radar</strong></p>
+        <ul id="lb-radar-list" class="lb-radar-list"></ul>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="lb-build-auto-firmup">Build auto firm-up block from waiting items</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="lb-preset">Ready intervention template</label>
+        <select id="lb-preset"></select>
+      </div>
+      <div class="field">
+        <label for="lb-title">Block title</label>
+        <input type="text" id="lb-title" maxlength="120" autocomplete="off" placeholder="Group B — 20-Min Structured Literacy">
+      </div>
+      <div class="field">
+        <label for="lb-learners">Small-group code name(s) (1–6 code names, comma-separated — leave out real names)</label>
+        <input type="text" id="lb-learners" maxlength="200" autocomplete="off" spellcheck="false" placeholder="BlueFox, RedPanda, GreenOwl">
+      </div>
+      <div class="field">
+        <label for="lb-words">Optional focus words to carry into Spelling &amp; Vocabulary studios (comma-separated)</label>
+        <input type="text" id="lb-words" maxlength="300" autocomplete="off" spellcheck="true" placeholder="marsh, ripple, glide, habitat">
+      </div>
+      <div class="field">
+        <label for="lb-steps">Block steps (one per line: <code>minutes | step title | studio key or page | focus note</code>)</label>
+        <textarea id="lb-steps" rows="6" spellcheck="true"></textarea>
+        <p id="lb-steps-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="lb-start">Start lesson block</button>
+        <button type="button" class="btn" id="lb-print-plan">Download sub-ready plan (.html)</button>
+        <button type="button" class="btn" id="lb-save-plan">Save reusable plan (.json)</button>
+        <button type="button" class="btn" id="lb-load-plan">Open saved plan (.json)</button>
+        <input type="file" id="lb-plan-file" accept=".json,application/json" hidden aria-label="Saved Lesson Block plan file">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="lb-export-firmup-bundle">Export all firm-up queues (.json)</button>
+        <button type="button" class="btn" id="lb-import-firmup-bundle">Import firm-up backup (.json)</button>
+        <input type="file" id="lb-firmup-bundle-file" accept=".json,application/json" hidden aria-label="All-Studios Firm-Up backup file">
+      </div>
+      <p id="lb-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="lb-live" aria-labelledby="lb-live-title" hidden>
+      <div class="lb-top-row">
+        <h2 id="lb-live-title">Active Lesson Block</h2>
+        <div>
+          <span id="lb-progress-badge" class="lb-badge">Step 1 of 4</span>
+          <span id="lb-total-badge" class="lb-badge lb-badge-soft">20 min total</span>
+        </div>
+        <button type="button" class="btn" id="lb-board-toggle" aria-pressed="false">Board mode (B)</button>
+      </div>
+
+      <div class="lb-runner-card" role="region" aria-live="polite" aria-label="Active lesson block step">
+        <p id="lb-active-step-title" class="lb-active-title"></p>
+        <p id="lb-active-step-note" class="lb-active-note"></p>
+
+        <div class="lb-timer-panel">
+          <div>
+            <div id="lb-clock" class="lb-clock" aria-live="off">05:00</div>
+            <div id="lb-clock-meta" class="lb-clock-meta">Step countdown · Ready</div>
+          </div>
+          <div class="lb-controls">
+            <button type="button" class="btn btn-primary" id="lb-timer-toggle">Start timer (T)</button>
+            <button type="button" class="btn" id="lb-timer-reset">Reset step timer</button>
+          </div>
+        </div>
+
+        <progress id="lb-progress" class="lb-progress" value="0" max="100"></progress>
+
+        <div class="lb-controls">
+          <a class="btn btn-primary" id="lb-open-studio" href="packets.html" target="_blank" rel="noopener noreferrer">Open studio in new tab</a>
+          <button type="button" class="btn" id="lb-complete-step">Mark step done &amp; next (Space)</button>
+          <button type="button" class="btn" id="lb-prev-step">Previous step</button>
+        </div>
+
+        <ul id="lb-step-list" class="lb-step-list" aria-label="Lesson block checklist"></ul>
+
+        <p class="lb-kbd-hint">Keys: <code>T</code> start/pause timer · <code>Space</code> mark step done &amp; advance · <code>B</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="lb-finish-early">Finish block &amp; view log</button>
+        <button type="button" class="btn" id="lb-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="lb-done" aria-labelledby="lb-done-title" hidden>
+      <h2 id="lb-done-title">Lesson block complete</h2>
+      <p id="lb-done-lead" class="sheet-intro"></p>
+      <div class="lb-summary-grid" id="lb-done-stats"></div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="lb-save-csv">Save block log (.csv)</button>
+        <button type="button" class="btn" id="lb-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="lb-send-drive">Send to Google Drive / Sheets</button>
+      </div>
+
+      <h3>Keep or reuse this plan</h3>
+      <div class="actions">
+        <button type="button" class="btn" id="lb-done-print">Download sub-ready plan (.html)</button>
+        <button type="button" class="btn" id="lb-done-save-plan">Save reusable plan (.json)</button>
+        <button type="button" class="btn" id="lb-run-again">Run another block</button>
+      </div>
+      <p id="lb-done-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="actions lb-hide-board">
+      <a class="btn" href="packets-spelling-teach.html">Teach Spelling</a>
+      <a class="btn" href="packets-vocab-teach.html">Teach Vocabulary</a>
+      <a class="btn" href="packets-fluency-teach.html">Teach Fluency</a>
+      <a class="btn" href="packets-sentence-teach.html">Teach Sentences</a>
+      <a class="btn" href="packets-math-teach.html">Teach Math Facts</a>
+      <a class="btn" href="packets-place-value-teach.html">Teach Place Value</a>
+      <a class="btn" href="packets-word-problem-teach.html">Word-Problem Schemas</a>
+      <a class="btn" href="packets-fraction-teach.html">Teach Fractions</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-lesson-block">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

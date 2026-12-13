@@ -576,8 +576,8 @@ describe('Wave 64 — Maker UI, Print/DOCX/Bundle, Reopen & Static Invariants', 
     // Script count unchanged (9 scripts) and loading MB text within 0.15 MB of actual file total
     const doc = new JSDOM(html).window.document;
     const scripts = [...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src'));
-    // 2026-11-30: + packets_read_aloud_manipulatives.js (the Read aloud recordings).
-    expect(scripts).toHaveLength(10);
+    // 2026-12-12: 9 initial scripts (packets_read_aloud_manipulatives.js loads on demand when building with Read aloud on).
+    expect(scripts).toHaveLength(9);
     const links = [...doc.querySelectorAll('link[href]')].map((l) => l.getAttribute('href'));
     const allFiles = ['packets-manipulatives.html', ...scripts, ...links];
     const totalBytes = allFiles.reduce((sum, rel) => sum + fs.statSync(path.join(ROOT, rel)).size, 0);

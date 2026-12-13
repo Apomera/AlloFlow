@@ -1,0 +1,200 @@
+/* AlloFlow Packets: On-Screen Vocabulary Direct Instruction Studio (strict CSP, zero inline styles) */
+.vt-stage-card {
+  border: 2px solid var(--line, #c6d6d0);
+  border-radius: 16px;
+  padding: 1.5rem;
+  background: var(--card, #fff);
+  text-align: center;
+  margin: 1rem 0;
+}
+.vt-stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.92rem;
+}
+.vt-badge {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent, #124e45);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+.vt-badge-soft {
+  background: var(--soft, #e8f3ef);
+}
+.vt-word {
+  font-size: clamp(2.2rem, 6.5vw, 3.8rem);
+  font-weight: 800;
+  margin: 0.6rem 0 0.25rem;
+  line-height: 1.15;
+}
+.vt-pos {
+  font-size: 0.95rem;
+  font-style: italic;
+  opacity: 0.85;
+  margin: 0 0 0.65rem;
+}
+.vt-meaning-box {
+  margin: 0.75rem auto;
+  max-width: 42rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  border-left: 4px solid var(--accent, #124e45);
+  background: var(--soft, #e8f3ef);
+  text-align: left;
+  font-size: 1.12rem;
+}
+.vt-meaning-hidden {
+  border-left: 2.5px dashed var(--accent, #124e45);
+  border: 2.5px dashed var(--accent, #124e45);
+  text-align: center;
+  font-weight: 700;
+}
+.vt-example {
+  margin: 0.5rem 0 0;
+  font-size: 0.98rem;
+}
+.vt-prompt {
+  font-size: 1.12rem;
+  font-weight: 600;
+  margin: 0.5rem auto;
+  max-width: 42rem;
+}
+.vt-bilingual-bar {
+  margin: 0.55rem auto;
+  max-width: 42rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--line, #c6d6d0);
+  background: var(--soft, #e8f3ef);
+  font-size: 0.96rem;
+}
+.vt-bilingual-bar[dir="rtl"] {
+  text-align: right;
+}
+.vt-wait-wrap {
+  margin: 0.85rem auto 0.5rem;
+  max-width: 24rem;
+}
+.vt-wait-bar {
+  width: 100%;
+  height: 12px;
+}
+.vt-group-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.8rem auto 0.25rem;
+  max-width: 42rem;
+}
+.vt-student-chip {
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid var(--accent, #124e45);
+  background: var(--card, #fff);
+  color: var(--ink, #163531);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.vt-student-chip[aria-pressed="false"] {
+  border-style: dashed;
+  background: #fef2f2;
+  border-color: #991b1b;
+  color: #991b1b;
+}
+.vt-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+}
+.vt-controls .btn {
+  min-height: 48px;
+  padding: 0.65rem 1.25rem;
+  font-size: 1.02rem;
+}
+.vt-correction {
+  margin: 1rem auto 0;
+  max-width: 42rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  border: 2px solid var(--accent, #124e45);
+  background: var(--soft, #e8f3ef);
+  text-align: left;
+}
+.vt-correction ol {
+  margin: 0.45rem 0 0;
+  padding-left: 1.35rem;
+}
+.vt-firmup-box {
+  margin: 0.9rem 0;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--line, #c6d6d0);
+  background: var(--soft, #e8f3ef);
+}
+.vt-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.vt-stat {
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-radius: 12px;
+  padding: 0.85rem;
+  background: var(--card, #fff);
+  text-align: center;
+}
+.vt-stat strong {
+  display: block;
+  font-size: 1.8rem;
+  line-height: 1.2;
+}
+.vt-kbd-hint {
+  margin-top: 0.85rem;
+  font-size: 0.86rem;
+  opacity: 0.85;
+}
+body.vt-board-mode .top,
+body.vt-board-mode .foot,
+body.vt-board-mode .vt-hide-board {
+  display: none;
+}
+body.vt-board-mode .wrap-narrow {
+  max-width: 60rem;
+}
+body.vt-board-mode .vt-word {
+  font-size: clamp(3rem, 10vw, 5.5rem);
+}
+@media (forced-colors: active) {
+  .vt-stage-card, .vt-meaning-box, .vt-correction, .vt-stat, .vt-firmup-box, .vt-student-chip {
+    border: 2px solid CanvasText;
+  }
+}
+.vt-student-chip:focus-visible {
+  outline: 3px solid var(--accent, #124e45);
+  outline-offset: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  .vt-student-chip[aria-pressed="false"] {
+    background: #3f1515;
+    border-color: #fca5a5;
+    color: #fecaca;
+  }
+}
+html[data-theme="dark"] .vt-student-chip[aria-pressed="false"],
+html[data-reading-theme="dark"] .vt-student-chip[aria-pressed="false"] {
+  background: #3f1515;
+  border-color: #fca5a5;
+  color: #fecaca;
+}

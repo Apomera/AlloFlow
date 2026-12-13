@@ -1425,6 +1425,12 @@
     "quest_own_points_of": "{k}/{n} points you placed",
     "myline_intro_other_noreveal": "Switch to the scatter plot to draw your own line first.",
     "pred_draw_first_noreveal": "Draw your own line on the chart first. Then you can predict with the fitted model.",
-    "sr_myline_compare_exact": "Your line {mine} has a sum of squared residuals of {u}. The best-fit line {ls} goes through every point, so its sum is 0."
+    "sr_myline_compare_exact": "Your line {mine} has a sum of squared residuals of {u}. The best-fit line {ls} goes through every point, so its sum is 0.",
+    "key_points": "Data points",
+    "key_residuals": "Residuals",
+    "key_outliers": "Outliers",
+    "quick_starters_group": "Quick starter datasets",
+    "quick_starters_label": "Quick starters:",
+    "subject_badge": "Statistics · Data Lab"
   }
 }

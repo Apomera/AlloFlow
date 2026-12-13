@@ -1,5 +1,5 @@
 // Recovery presentation stays independent of the active document and remediation owner.
-function _usePdfSavedBatch({ pipeline, batchMode, documentEpoch, occupied, ready }) {
+function _usePdfSavedBatch({ pipeline, batchMode, documentEpoch, occupied, pauseLookup, ready }) {
   const [saved, setSaved] = React.useState(null);
   const [status, setStatus] = React.useState('idle');
   const [version, setVersion] = React.useState(0);
@@ -11,6 +11,7 @@ function _usePdfSavedBatch({ pipeline, batchMode, documentEpoch, occupied, ready
       setStatus('idle');
       return;
     }
+    if (pauseLookup) return;
     let cancelled = false, timeout, retry;
     const lookup = async (attempt) => {
       if (typeof loader !== 'function') { setSaved(null); setStatus('unavailable'); return; }
@@ -36,10 +37,10 @@ function _usePdfSavedBatch({ pipeline, batchMode, documentEpoch, occupied, ready
     };
     lookup(0);
     return () => { cancelled = true; clearTimeout(timeout); clearTimeout(retry); };
-  }, [pipeline, loader, batchMode, documentEpoch, occupied, ready, version]);
+  }, [pipeline, loader, batchMode, documentEpoch, occupied, pauseLookup, ready, version]);
   const lastAutoRefreshRef = React.useRef(0);
   React.useEffect(() => {
-    if (!batchMode || occupied) return;
+    if (!batchMode || occupied || pauseLookup) return;
     const debouncedRefresh = () => {
       const now = Date.now();
       if (now - lastAutoRefreshRef.current < 1500) return;
@@ -48,7 +49,7 @@ function _usePdfSavedBatch({ pipeline, batchMode, documentEpoch, occupied, ready
     };
     window.addEventListener('focus', debouncedRefresh); window.addEventListener('online', debouncedRefresh);
     return () => { window.removeEventListener('focus', debouncedRefresh); window.removeEventListener('online', debouncedRefresh); };
-  }, [batchMode, occupied, refresh]);
+  }, [batchMode, occupied, pauseLookup, refresh]);
   return { saved, setSaved, status, refresh };
 }
 function _pdfWorkspaceAcceptRecovery(current, detail, epoch, hostGeneration) {

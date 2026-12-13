@@ -4594,6 +4594,43 @@
       isWarmup ? el('span', { class: 'mz-tag', text: L.mz_warmup_badge || 'Warm-up practice' }) : null,
       item.blankTotal ? el('span', { class: 'muted mz-pos', text: fmt(L.mz_progress || 'Blank {n} of {total}', { n: item.blankNum || 1, total: item.blankTotal }) }) : null,
     ]);
+    var previewBanner = (!isCheck && !isWarmup && Number(item.blankNum) === 1) ? el('p', {
+      class: 'muted',
+      'data-maze-preview': '1',
+      style: 'margin:0 0 10px;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-size:0.95rem',
+      text: 'Strategy before you begin: read the words before and after each blank aloud so the sentence makes sense.',
+    }) : null;
+    var contextCueEl = !isCheck ? el('p', {
+      class: 'muted',
+      'data-maze-context-cue': '1',
+      role: 'status',
+      'aria-live': 'polite',
+      style: 'margin:8px 0 6px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+    }) : null;
+    var showMazeRetryCue = function (chosenWord, expectedWord) {
+      if (isCheck || !contextCueEl) return;
+      var beforeWords = String(item.before || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      var afterWords = String(item.after || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      var ctxSnippet = beforeWords.slice(-2).join(' ') + ' ___ ' + afterWords.slice(0, 2).join(' ');
+      var fnWords = { the: 1, a: 1, an: 1, in: 1, on: 1, to: 1, of: 1, for: 1, with: 1, is: 1, are: 1, was: 1, were: 1, he: 1, she: 1, they: 1, it: 1, his: 1, her: 1, their: 1, and: 1, but: 1, or: 1, at: 1, by: 1, from: 1 };
+      var sufOf = function (w) {
+        if (w.length > 4 && /ing$/.test(w)) return 'ing';
+        if (w.length > 3 && /ed$/.test(w)) return 'ed';
+        if (w.length > 3 && /ly$/.test(w)) return 'ly';
+        if (w.length > 3 && /s$/.test(w) && !/ss$/.test(w)) return 's';
+        return '';
+      };
+      var wLow = String(chosenWord || '').toLowerCase().trim();
+      var eLow = String(expectedWord || '').toLowerCase().trim();
+      var isGrammar = !!(fnWords[wLow] !== fnWords[eLow] || (sufOf(wLow) !== sufOf(eLow) && (sufOf(wLow) || sufOf(eLow))));
+      contextCueEl.setAttribute('data-maze-diag', isGrammar ? 'grammar' : 'meaning');
+      contextCueEl.textContent = isGrammar
+        ? 'Grammar fit check: read "' + ctxSnippet.trim() + '" aloud — listen for the word form that sounds grammatically right.'
+        : 'Meaning fit check: read "' + ctxSnippet.trim() + '" aloud — which remaining word fits what the passage is about?';
+      contextCueEl.hidden = false;
+      if (typeof ctx.support === 'function') ctx.support(isGrammar ? 'diag_maze_grammar' : 'diag_maze_meaning');
+    };
 
     var inlineGroup = el('span', {
       class: 'mz-inline-group',
@@ -4653,6 +4690,7 @@
         tried[idx] = true;
         buttons[idx].className = 'mz-opt is-tried';
         buttons[idx].setAttribute('aria-disabled', 'true');
+        showMazeRetryCue(word, expected);
         for (var next = 0; next < buttons.length; next++) {
           if (!tried[next] && typeof buttons[next].focus === 'function') { buttons[next].focus(); break; }
         }
@@ -4709,7 +4747,9 @@
     var hintLine = el('p', { class: 'muted mz-hint', text: L.mz_key_hint || 'Tip: Tap a word or press 1, 2, or 3.' });
 
     root.appendChild(headerRow);
+    if (previewBanner) root.appendChild(previewBanner);
     root.appendChild(passageBox);
+    if (contextCueEl) root.appendChild(contextCueEl);
     root.appendChild(hintLine);
     if (!isCheck) {
       var mzExText = (typeof item.workedExample === 'string' && item.workedExample.trim())

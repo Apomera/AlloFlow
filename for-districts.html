@@ -434,8 +434,13 @@
                                 </tr>
                                 <tr style="border-top:1px solid #e2e8f0">
                                     <td style="padding:11px 16px"><code>script.google.com</code><br><code>script.googleusercontent.com</code></td>
-                                    <td style="padding:11px 16px">Optional (Mailbox / Rewards)</td>
-                                    <td style="padding:11px 16px">Teacher- or school-owned Google Apps Script relay for Class Mailbox live sessions (messages expire within 45 min) and School Rewards.</td>
+                                    <td style="padding:11px 16px">Optional (Mailbox / Drive / Rewards)</td>
+                                    <td style="padding:11px 16px">Teacher- or school-owned Google Apps Script relay for Class Mailbox live sessions, optional Send to Google Drive, <code>DOMAIN</code>-locked student portal, and School Rewards. Supports both <code>/macros/s/…/exec</code> and Workspace <code>/a/macros/&lt;domain&gt;/s/…/exec</code>.</td>
+                                </tr>
+                                <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
+                                    <td style="padding:11px 16px"><code>accounts.google.com</code><br><code>classroom.googleapis.com</code><br><code>oauth2.googleapis.com</code></td>
+                                    <td style="padding:11px 16px">Optional (Classroom Roster Import)</td>
+                                    <td style="padding:11px 16px">Teacher-only read-only Google Classroom roster import via your district's own Internal Google Cloud OAuth client (disabled by default; no student sign-in). See <a href="https://github.com/Apomera/AlloFlow/blob/main/docs/google_byo_district_playbook.md" target="_blank" rel="noopener noreferrer" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">BYO Google district playbook</a>.</td>
                                 </tr>
                                 <tr style="border-top:1px solid #e2e8f0">
                                     <td style="padding:11px 16px"><code>signal.alloflow.dev</code><br><code>stun.cloudflare.com:3478</code></td>
@@ -753,15 +758,20 @@
                 '# Optional: Gemini Canvas path',
                 'gemini.google.com',
                 '',
-                '# Optional: School-owned Apps Script relay (Class Mailbox / School Rewards)',
+                '# Optional: School-owned Apps Script relay (Class Mailbox / Send to Drive / School Rewards)',
                 'script.google.com',
-                'script.googleusercontent.com'
+                'script.googleusercontent.com',
+                '',
+                '# Optional: Teacher-only Google Classroom roster import (District Internal OAuth)',
+                'accounts.google.com',
+                'classroom.googleapis.com',
+                'oauth2.googleapis.com'
             ].join('\n');
             copyAllowlistBtn.addEventListener('click', () => {
                 const finish = (ok) => {
                     if (allowlistStatus) {
                         allowlistStatus.textContent = ok
-                            ? 'Copied 6 allowlist domains (3 core + 3 optional) to clipboard.'
+                            ? 'Copied 9 allowlist domains (3 core + 6 optional) to clipboard.'
                             : 'Copy unavailable. Select the domains directly from the table below.';
                     }
                     if (ok) {

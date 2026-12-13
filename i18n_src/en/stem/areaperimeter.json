@@ -1175,6 +1175,16 @@
     "walk_count": "Units walked: {n}",
     "walk_done": "Units walked: {n}. You are back at the start, so the perimeter is {n} units.",
     "walk_done_predict": "Units walked: {n}. You are back at the start.",
-    "walk_one_unit": "Walk one unit"
+    "walk_one_unit": "Walk one unit",
+    "summary_copied": "Study summary copied to clipboard.",
+    "summary_copy_failed": "Copy unavailable; use Download .txt instead.",
+    "summary_downloaded": "Study summary downloaded.",
+    "summary_download_failed": "Download unavailable in this browser.",
+    "starter_shapes": "Starter rectangles:",
+    "preset_by": "{w} by {h}",
+    "listen_prompt": "Listen",
+    "subject_badge": "Mathematics · Geometry & Measurement",
+    "copy_summary": "Copy study summary",
+    "download_summary": "Download .txt"
   }
 }

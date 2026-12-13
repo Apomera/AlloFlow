@@ -570,7 +570,7 @@ function ProjectSettingsView(props) {
     try {
       var url = new URL(String(value || '').trim());
       if (url.protocol !== 'https:' || url.hostname !== 'script.google.com' || url.port || url.username || url.password || url.search || url.hash) return '';
-      if (!/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url.pathname)) return '';
+      if (!/^\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/.test(url.pathname)) return '';
       return url.origin + url.pathname;
     } catch (_) {
       return '';

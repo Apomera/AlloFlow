@@ -188,8 +188,8 @@ function readDocxXml(bytes) {
 describe('Wave 64 — Static CSP, Script Counts, Zero Inline Styles, Zero Raw URLs, and MB Calibration', () => {
   it('enforces zero inline style="", zero raw URLs, unchanged script counts, and accurate "about X.X MB" loading text', () => {
     const htmlSpecs = [
-      // 2026-11-30: + packets_read_aloud_stem_lab.js (the Read aloud recordings).
-      { file: 'packets-stem-lab.html', expectedScripts: 10, expectedAssets: 15 },
+      // 2026-12-12: 9 initial scripts / 14 assets (packets_read_aloud_stem_lab.js loads on demand).
+      { file: 'packets-stem-lab.html', expectedScripts: 9, expectedAssets: 14 },
       { file: 'packets-sel.html', expectedScripts: 9, expectedAssets: 14 },
     ];
     const rawUrls = /(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}/i;
@@ -644,6 +644,7 @@ describe('Wave 64 — SEL Step-by-Step Task Breakdown / "Chunk It" Checklist (se
       '01-Interactive-SEL-Packet.html',
       '02-SEL-Handout-Printable.html',
       '03-SEL-Handout-Editable.docx',
+      '04-Teacher-Coaching-Script.html',
     ]);
 
     // Reopen round-trip preserves custom steps, minutes, and defaultFocusOnly

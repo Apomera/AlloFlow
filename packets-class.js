@@ -12,7 +12,7 @@
   let group, variants = [], page = 'class', busy = false, requiresReview = false;
   let pendingTitle;
   let client, tracking, reopening = false, remaining = [], timer, polling, lastCheck = 0;
-  let prepared, filePlan, fileFrom;
+  let prepared, filePlan, fileFrom, lastReviewData;
   const links = new Map(), submissions = new Map(), latest = new Map(), closed = new Set();
   const many = (n, one, more) => n + ' ' + (n === 1 ? one : more || one + 's');
   function add(parent, tag, text, name) {
@@ -154,9 +154,23 @@
     const prompt = first && group.students.length === 1 ? 'What will this student practice?' : 'What will most students practice?';
     const activity = one('focus', first ? prompt : 'Practice', kit.focus, first ? $('first-practice') : grid);
     if (first) activity.setAttribute('aria-describedby','default-summary');
-    const difficulty = one('difficulty', 'Difficulty', kit.difficulty, grid);
+    const difficulty = one('difficulty', 'Difficulty (choices / support)', kit.difficulty, grid);
     const hint = add(grid, 'p', '', 'small level-hint');
     hint.setAttribute('role', 'status');
+    const stageField = add(grid, 'label', 'Word stage (phonics content)'), stageSel = add(stageField, 'select');
+    stageSel.dataset.setting = 'wordStage';
+    if (inherited) {
+      const inhStage = inherited.wordStage || '';
+      stageSel.add(new Option(scope + ' · ' + ((kit.wordStage && kit.wordStage[inhStage]) || 'Any stage'), '__inherit__'));
+    }
+    fill(stageSel, kit.wordStage || { '': 'Any stage (teacher list)' });
+    stageSel.value = 'wordStage' in target ? String(target.wordStage || '') : inherited ? '__inherit__' : '';
+    stageSel.onchange = () => {
+      if (stageSel.value === '__inherit__' || stageSel.value === '') delete target.wordStage;
+      else target.wordStage = stageSel.value;
+      change();
+    };
+    const phonicsFocuses = new Set(['isolation', 'blending', 'segmentation', 'rhyming', 'syllable_counting', 'missing_letter', 'mapping', 'spelling_bee']);
     const cap = add(grid, 'label', 'Item limit (1–40)'), count = add(cap, 'input');
     count.dataset.setting = 'count';
     count.type = 'number'; count.min = 1; count.max = 40;
@@ -177,6 +191,7 @@
     function adapt() {
       const focus = current('focus');
       cap.hidden = focus === 'read_along';
+      stageField.hidden = !phonicsFocuses.has(focus);
       levelOptions(difficulty, focus, target.difficulty, inherited, scope);
       hint.textContent = levels.describe(focus, current('difficulty'));
     }
@@ -292,6 +307,7 @@
     $('zip-groups').open = false;
     $('download').onclick = null;
     if ($('class-di-script')) { $('class-di-script').hidden = true; $('class-di-script').onclick = null; }
+    if ($('class-teach-sounds')) { $('class-teach-sounds').hidden = true; $('class-teach-sounds').href = 'packets-make.html#teach=words'; }
     if ($('class-script-panel')) {
       show('class-script-panel', false);
       doc.body.classList.remove('class-script-open');
@@ -379,6 +395,8 @@
   async function make(lesson) {
     const data = { recording: reading.recording };
     for (const id of ['words', 'facts', 'passage', 'lang']) data[id] = $(id).value;
+    lastReviewData = data;
+    const guidedDi = !!($('guided-di-warmups') && (!$('guided-di-wrap') || !$('guided-di-wrap').hidden) && $('guided-di-warmups').checked);
     // Shared vocabulary alternatives must never reach spelling or sound
     // activities which happen to use the same class word list.
     const source = v => v.input || (v.profile.focus === 'vocab_meaning' && lesson.wordPool) || data;
@@ -388,7 +406,7 @@
       if (input === lesson.wordPool) v.profile.count = Math.min(v.profile.count,input.count);
       v.targeted = !!(lesson.targeted || v.targeted);
       v.key = JSON.stringify([v.profile, input[type], input.choiceCount,
-        type === 'passage' ? [data.lang, reading.serial] : '', v.targeted, lesson.trial]);
+        type === 'passage' ? [data.lang, reading.serial] : '', v.targeted, lesson.trial, guidedDi ? 'guided-di' : '']);
       // Once shared, even an identical new assignment needs its own return checklist.
       const same = !prepared && variants.find(old => old.key === v.key && old.ready && !old.ready.notes.length);
       // The generic preview has no learner identity. Names are attached only at delivery.
@@ -425,11 +443,12 @@
         names = add(heading, 'span', v.codes.join(', '), 'small');
       }
       try {
-        if (!v.ready) v.ready = await build.make(p, source(v), returns.packetId(), v.targeted, lesson.trial);
+        const buildInput = guidedDi ? Object.assign({}, source(v), { guidedDi: true }) : source(v);
+        if (!v.ready) v.ready = await build.make(p, buildInput, returns.packetId(), v.targeted, lesson.trial);
         const r = v.ready;
         ready += v.codes.length;
         title.textContent = description.concat(p.focus === 'read_along' ? r.sample :
-          many(r.total, p.focus === 'math_ccc' ? 'fact' : 'word')).join(' · ');
+          many(r.total, (p.focus === 'math_ccc' || p.focus === 'math_rehearsal') ? 'fact' : 'word')).join(' · ');
         if (p.focus === 'read_along') {
           const passage = add(row, 'p', data.passage, 'passage-sample');
           passage.lang = data.lang;
@@ -438,6 +457,9 @@
         }
         else add(row, 'p', r.sample);
         const settings = [levels.describe(p.focus, p.difficulty),
+          r.guidedDiWarmup === 'fade2' && 'Models first 2 items, then fades',
+          r.guidedDiWarmup === 'preview' && 'Previews words first',
+          r.guidedDiWarmup === 'repeat_missed' && 'Teaches missed facts & checks again at end',
           p.focus === 'read_along' && 'Passage in ' + $('lang').selectedOptions[0].text,
           p.language === 'en' ? 'English directions' : 'Help in ' + kit.language[p.language],
           ...Object.keys(kit.supports).filter(k => p[k]).map(k => kit.supports[k])].filter(Boolean);
@@ -546,14 +568,102 @@
     show('share', all);
     $('share').disabled = requiresReview;
     const scriptBtn = $('class-di-script');
+    const hasScript = typeof build.hasLiteracyScript === 'function' && build.hasLiteracyScript(variants);
     if (scriptBtn) {
-      const hasScript = typeof build.hasLiteracyScript === 'function' && build.hasLiteracyScript(variants);
       scriptBtn.hidden = !hasScript;
       scriptBtn.onclick = hasScript ? () => openClassScript(variants, data) : null;
     }
+    const teachFirst = $('class-teach-first');
+    if (teachFirst) {
+      const firstReady = variants.find(v => v && v.ready && v.ready.html);
+      show('class-teach-first', all && !!firstReady);
+      const tfScript = $('class-teach-script');
+      if (tfScript) {
+        tfScript.hidden = !hasScript;
+        tfScript.onclick = hasScript ? () => openClassScript(variants, data) : null;
+      }
+      const tfScreen = $('class-teach-screen');
+      if (tfScreen) {
+        if (firstReady) {
+          const presentUrl = URL.createObjectURL(new Blob([firstReady.ready.html], { type: 'text/html;charset=utf-8' }));
+          previews.push(presentUrl);
+          tfScreen.href = 'packets-try.html?present=1#' + presentUrl;
+          tfScreen.hidden = false;
+        } else {
+          tfScreen.hidden = true;
+        }
+      }
+      const tfSounds = $('class-teach-sounds');
+      if (tfSounds) {
+        const wordVariants = variants.filter(v => v && v.ready && v.profile && kit.material(v.profile.focus) === 'words');
+        const classWords = [];
+        const seenClassWord = new Set();
+        const pushClassWord = raw => {
+          const clean = String(raw || '').trim();
+          const low = clean.toLowerCase();
+          if (!clean || !/^[A-Za-z][A-Za-z'-]{0,23}$/.test(clean) || seenClassWord.has(low) || classWords.length >= 24) return;
+          seenClassWord.add(low);
+          classWords.push(clean);
+        };
+        for (const v of wordVariants) {
+          const blocks = (v.ready.lesson && Array.isArray(v.ready.lesson.blocks)) ? v.ready.lesson.blocks : [];
+          for (const b of blocks) {
+            if (!b || !Array.isArray(b.items)) continue;
+            for (const it of b.items) if (it && it.word) pushClassWord(it.word);
+          }
+          if (Array.isArray(v.ready.choices)) {
+            for (const c of v.ready.choices) if (c && c.word) pushClassWord(c.word);
+          }
+        }
+        if (wordVariants.length && !classWords.length && data && data.words) {
+          for (const raw of String(data.words).split(/[\s,;]+/)) pushClassWord(raw);
+        }
+        if (wordVariants.length && classWords.length) {
+          const langs = [...new Set(wordVariants.map(v => String((v.profile && v.profile.language) || '').trim().toLowerCase()).filter(l => l && l !== 'en' && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})?$/.test(l)))];
+          const l1Part = langs.length === 1 ? ('&l1=' + encodeURIComponent(langs[0])) : '';
+          tfSounds.href = 'packets-make.html#rehearse=' + encodeURIComponent(classWords.join(',')) + l1Part + '&teach=words';
+          tfSounds.hidden = false;
+        } else {
+          tfSounds.href = 'packets-make.html#teach=words';
+          tfSounds.hidden = true;
+        }
+      }
+      const logPanel = $('class-log-panel'), logToggle = $('class-log-toggle'), logSel = $('class-log-method'), logSave = $('class-log-save');
+      if (logPanel) logPanel.hidden = true;
+      say('class-log-status', '');
+      if (logSel && !logSel.options.length && kit.teachingMethods) fill(logSel, kit.teachingMethods);
+      if (logToggle && logPanel) {
+        logToggle.onclick = () => { logPanel.hidden = !logPanel.hidden; if (!logPanel.hidden && logSel) logSel.focus(); };
+      }
+      if (logSave && logSel && firstReady) {
+        logSave.onclick = () => {
+          if (!group) return;
+          const allCodes = [...new Set(variants.flatMap(v => v.codes || []))].filter(Boolean);
+          const entry = {
+            at: Date.now(),
+            date: new Date().toISOString().slice(0, 10),
+            focus: firstReady.profile.focus,
+            method: logSel.value || 'script',
+            codes: allCodes.length ? allCodes : group.students.map(s => s.code),
+            itemCount: Math.min(40, Math.max(0, Number(firstReady.ready.total) || 0))
+          };
+          const log = Array.isArray(group.teachingLog) ? group.teachingLog.slice() : [];
+          log.push(entry);
+          group.teachingLog = log.slice(-200);
+          edits.update();
+          say('class-log-status', 'Logged for ' + many(entry.codes.length, 'student') + '. Save class settings to keep this teaching log.');
+        };
+      }
+    }
     go('review');
   }
+  let classTimerId = 0;
+  let classTimerResetFn = null;
+  function stopClassTimer() {
+    if (classTimerId) { w.clearInterval(classTimerId); classTimerId = 0; }
+  }
   function closeClassScript() {
+    stopClassTimer();
     if (!$('class-script-panel') || $('class-script-panel').hidden) return;
     show('class-script-panel', false);
     doc.body.classList.remove('class-script-open');
@@ -571,20 +681,151 @@
     if (!model) return;
     body.replaceChildren();
     say('class-script-status', '');
-    let missedOrder = [], missedByRow = Object.create(null), rowControls = [], rowSeq = 0;
+    let missedOrder = [], missedByRow = Object.create(null), okByRow = Object.create(null), rowControls = [], rowSeq = 0, filterMissedOnly = false, lastJumpIdx = -1;
     const updateMissed = () => {
       if (!missedBar) return;
-      const unique = [], seen = Object.create(null);
-      missedOrder.forEach(rid => { const lbl = missedByRow[rid]; if (lbl && !seen[lbl]) { seen[lbl] = true; unique.push(lbl); } });
+      const unique = [], seen = Object.create(null), byFocus = new Map();
+      missedOrder.forEach(rid => {
+        const entry = missedByRow[rid];
+        const lbl = entry && entry.label;
+        if (!lbl) return;
+        if (!seen[lbl]) { seen[lbl] = true; unique.push(lbl); }
+        if (entry.focus && entry.focus !== 'read_along') {
+          if (!byFocus.has(entry.focus)) byFocus.set(entry.focus, { items: new Set(), codes: new Set() });
+          const bucket = byFocus.get(entry.focus);
+          bucket.items.add(lbl);
+          (entry.codes || []).forEach(c => bucket.codes.add(c));
+        }
+      });
+      const okCount = Object.keys(okByRow).length;
+      if (!unique.length) filterMissedOnly = false;
+      rowControls.forEach(rc => {
+        rc.li.hidden = !!(filterMissedOnly && unique.length > 0 && !rc.li.classList.contains('is-tally-miss'));
+      });
       missedBar.replaceChildren();
-      if (!unique.length) { missedBar.hidden = true; return; }
+      if (!unique.length && !okCount) { missedBar.hidden = true; return; }
       missedBar.hidden = false;
-      add(missedBar, 'strong', 'Ask again before closing (' + unique.length + '): ');
-      add(missedBar, 'span', unique.join(', '));
+      const sumPill = add(missedBar, 'span', 'Got it: ' + okCount + ' \u00b7 Ask again: ' + unique.length, 'small');
+      sumPill.setAttribute('data-class-tally-summary', '1');
+      if (unique.length) {
+        missedBar.appendChild(doc.createTextNode(' '));
+        add(missedBar, 'strong', 'Ask again before closing (' + unique.length + '): ');
+        add(missedBar, 'span', unique.join(', '));
+        const filterBtn = button(missedBar, filterMissedOnly ? 'Show all' : ('Show missed only (' + unique.length + ')'), () => {
+          filterMissedOnly = !filterMissedOnly;
+          updateMissed();
+        });
+        filterBtn.setAttribute('data-class-filter-missed', '1');
+        filterBtn.setAttribute('aria-pressed', String(filterMissedOnly));
+        const jumpBtn = button(missedBar, 'Jump to missed', () => {
+          const missIndices = [];
+          rowControls.forEach((rc, ri) => { if (rc.li.classList.contains('is-tally-miss')) missIndices.push(ri); });
+          if (!missIndices.length) return;
+          let nextIdx = missIndices.find(i => i > lastJumpIdx);
+          if (nextIdx == null) nextIdx = missIndices[0];
+          lastJumpIdx = nextIdx;
+          const target = rowControls[nextIdx];
+          if (target) {
+            if (typeof target.li.scrollIntoView === 'function') { try { target.li.scrollIntoView({ block: 'center' }); } catch (_) {} }
+            if (target.missBtn && typeof target.missBtn.focus === 'function') target.missBtn.focus();
+          }
+        });
+        jumpBtn.setAttribute('data-class-jump-missed', '1');
+        const litWords = unique.filter(u => {
+          const s = String(u || '').trim();
+          return /^[A-Za-z][A-Za-z' -]{0,22}$/.test(s) && s.split(/\s+/).length <= 2;
+        }).slice(0, 12);
+        if (litWords.length) {
+          const wcDrill = add(missedBar, 'a', 'Word-Card DI drill', 'btn');
+          wcDrill.setAttribute('data-class-word-cards-drill', '1');
+          wcDrill.href = 'packets-present-export.html#words=' + encodeURIComponent(litWords.join(',')) + '&script=1';
+          wcDrill.target = '_blank';
+          wcDrill.rel = 'noopener';
+          const singleLit = litWords.filter(w => /^[A-Za-z][A-Za-z'-]{0,23}$/.test(w));
+          if (singleLit.length) {
+            const blDrill = add(missedBar, 'a', 'Blend missed words (' + singleLit.length + ')', 'btn');
+            blDrill.setAttribute('data-class-blend-missed', '1');
+            blDrill.href = 'packets-make.html#rehearse=' + encodeURIComponent(singleLit.join(',')) + '&teach=words';
+            blDrill.target = '_blank';
+            blDrill.rel = 'noopener';
+          }
+        }
+        const missedMathFacts = unique.filter(u => /^\d{1,3}\s*[+\-\u2212\u00D7xX*\u00F7/]\s*\d{1,3}$/.test(String(u || '').trim())).slice(0, 12);
+        if (missedMathFacts.length) {
+          const mathCodes = [];
+          byFocus.forEach((bkt, foc) => {
+            if (foc === 'math_ccc' || foc === 'math_rehearsal') {
+              bkt.codes.forEach(c => { if (mathCodes.indexOf(c) < 0 && mathCodes.length < 6) mathCodes.push(c); });
+            }
+          });
+          const liveMathDrill = add(missedBar, 'a', 'Teach missed facts live', 'btn');
+          liveMathDrill.setAttribute('data-class-missed-math-live', '1');
+          liveMathDrill.href = 'packets-math-teach.html#rehearse=' + encodeURIComponent(missedMathFacts.join(','))
+            + (mathCodes.length ? ('&learner=' + encodeURIComponent(mathCodes.join(', '))) : '');
+          liveMathDrill.target = '_blank';
+          liveMathDrill.rel = 'noopener';
+          const checkMathDrill = add(missedBar, 'a', 'Quick check on missed facts', 'btn');
+          checkMathDrill.setAttribute('data-class-missed-math-check', '1');
+          checkMathDrill.href = 'packets-check.html#own=' + encodeURIComponent(missedMathFacts.join('\n'));
+          checkMathDrill.target = '_blank';
+          checkMathDrill.rel = 'noopener';
+        }
+      }
+      if (byFocus.size) {
+        const prac = button(missedBar, 'Practice missed items', () => {
+          const [firstFocus, bucket] = byFocus.entries().next().value;
+          const itemsArr = [...bucket.items].slice(0, 40);
+          const codesArr = [...bucket.codes];
+          const students = codesArr.map(code => {
+            const s = group && group.students.find(st => st.code === code);
+            const resolved = s ? kit.resolve(group, s) : { ...kit.defaults };
+            return { code, profile: { ...resolved, focus: firstFocus, count: Math.min(40, itemsArr.length) } };
+          });
+          if (!students.length) return;
+          const roster = kit.roster({ kind: kit.kind, version: 1, students });
+          closeClassScript();
+          openDraft({ roster, inputs: { [kit.material(firstFocus)]: itemsArr.join(', ') }, targeted: true });
+        });
+        prac.id = 'class-script-practice-missed';
+      }
+      const copyBtn = button(missedBar, 'Copy tally', () => {
+        const summaryText = 'Class Teacher Script \u2014 Got it: ' + okCount + ', Ask again: ' + unique.length
+          + (unique.length ? (' (' + unique.join(', ') + ')') : '') + '.';
+        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+          window.navigator.clipboard.writeText(summaryText).then(
+            () => say('class-script-status', 'Copied live tally summary.'),
+            () => say('class-script-status', summaryText)
+          );
+        } else {
+          say('class-script-status', summaryText);
+        }
+      });
+      copyBtn.setAttribute('data-class-copy-tally', '1');
+      const csvBtn = button(missedBar, 'Download tally (.csv)', () => {
+        const csvCell = v => {
+          let s = String(v == null ? '' : v);
+          if (/^[ \t\r\n]*[=+\-@|]/.test(s)) s = "'" + s;
+          return '"' + s.replace(/"/g, '""') + '"';
+        };
+        const day = new Date().toISOString().slice(0, 10);
+        const lines = [['date', 'script', 'group', 'item', 'status'].map(csvCell).join(',')];
+        rowControls.forEach(rc => {
+          const st = rc.li.classList.contains('is-tally-ok') ? 'Got it' : (rc.li.classList.contains('is-tally-miss') ? 'Ask again' : '');
+          if (!st) return;
+          lines.push([day, 'Class Teacher Script', rc.group || '', rc.label || '', st].map(csvCell).join(','));
+        });
+        save('class-teacher-tally-' + day + '.csv', '\ufeff' + lines.join('\r\n') + '\r\n', 'text/csv;charset=utf-8');
+        say('class-script-status', 'Downloaded live tally CSV.');
+      });
+      csvBtn.setAttribute('data-class-download-tally-csv', '1');
       const clr = button(missedBar, 'Clear marks', () => {
         missedOrder = [];
         missedByRow = Object.create(null);
+        okByRow = Object.create(null);
+        filterMissedOnly = false;
+        lastJumpIdx = -1;
         rowControls.forEach(rc => {
+          rc.li.hidden = false;
           rc.li.classList.remove('is-tally-ok', 'is-tally-miss');
           rc.okBtn.setAttribute('aria-pressed', 'false');
           rc.missBtn.setAttribute('aria-pressed', 'false');
@@ -611,10 +852,21 @@
 
     add(body, 'h3', '2. Group-by-group prompts');
     add(body, 'p', 'Record + (right on the first try) or \u2212 (missed, ask again before closing).', 'small');
+    const classKbdHint = add(body, 'p', 'Keyboard tally: press + (Got it), \u2212 (Ask again), \u2191/\u2193 (move rows), F (missed only).', 'small no-print');
+    classKbdHint.setAttribute('data-di-kbd-hint', '1');
     model.groups.forEach(g => {
       const sec = add(body, 'section', undefined, 'cs-group');
       add(sec, 'h3', 'Group ' + g.index + ': ' + g.focusName + (g.diffName ? ' · ' + g.diffName : ''));
       add(sec, 'p', 'Students: ' + g.codes.join(', ') + (g.desc ? ' · ' + g.desc : ''), 'small');
+      if ((g.focus === 'math_ccc' || g.focus === 'math_rehearsal') && g.items.length) {
+        const groupLiveBtn = add(sec, 'a', 'Teach group live on screen', 'btn no-print');
+        groupLiveBtn.setAttribute('data-class-math-teach-live', '1');
+        groupLiveBtn.href = 'packets-math-teach.html#rehearse='
+          + encodeURIComponent(g.items.slice(0, 12).map(it => it.primary).join(','))
+          + (g.codes.length ? ('&learner=' + encodeURIComponent(g.codes.slice(0, 6).join(', '))) : '');
+        groupLiveBtn.target = '_blank';
+        groupLiveBtn.rel = 'noopener';
+      }
       const turns = add(sec, 'ul', undefined, 'cs-turns');
       [['My turn', g.model], ['Together', g.lead], ['Your turn', g.test]].forEach(([lbl, txt]) => {
         const li = add(turns, 'li');
@@ -650,6 +902,7 @@
             missBtn.setAttribute('aria-pressed', 'false');
             li.classList.toggle('is-tally-ok', next);
             li.classList.remove('is-tally-miss');
+            if (next) okByRow[rid] = true; else delete okByRow[rid];
             delete missedByRow[rid];
             updateMissed();
           };
@@ -659,15 +912,41 @@
             okBtn.setAttribute('aria-pressed', 'false');
             li.classList.toggle('is-tally-miss', next);
             li.classList.remove('is-tally-ok');
+            delete okByRow[rid];
             if (next) {
               if (!missedOrder.includes(rid)) missedOrder.push(rid);
-              missedByRow[rid] = it.primary;
+              missedByRow[rid] = { label: it.primary, focus: g.focus, codes: g.codes };
             } else {
               delete missedByRow[rid];
             }
             updateMissed();
           };
-          rowControls.push({ li, okBtn, missBtn });
+          const rowIdx = rowControls.length;
+          const onClassKey = ev => {
+            if (!ev) return;
+            const k = ev.key;
+            if (k === '+' || k === '=') {
+              ev.preventDefault();
+              if (okBtn.getAttribute('aria-pressed') !== 'true') okBtn.click();
+              const nxt = rowControls[rowIdx + 1];
+              if (nxt && nxt.okBtn && typeof nxt.okBtn.focus === 'function') nxt.okBtn.focus();
+            } else if (k === '-' || k === '_') {
+              ev.preventDefault();
+              if (missBtn.getAttribute('aria-pressed') !== 'true') missBtn.click();
+              const nxt = rowControls[rowIdx + 1];
+              if (nxt && nxt.missBtn && typeof nxt.missBtn.focus === 'function') nxt.missBtn.focus();
+            } else if (k === 'ArrowDown' || k === 'ArrowUp') {
+              ev.preventDefault();
+              const nxt = rowControls[rowIdx + (k === 'ArrowDown' ? 1 : -1)];
+              if (nxt) {
+                const targetBtn = ev.currentTarget === missBtn ? nxt.missBtn : nxt.okBtn;
+                if (targetBtn && typeof targetBtn.focus === 'function') targetBtn.focus();
+              }
+            }
+          };
+          okBtn.addEventListener('keydown', onClassKey);
+          missBtn.addEventListener('keydown', onClassKey);
+          rowControls.push({ li, okBtn, missBtn, label: it.primary, group: 'Group ' + g.index + ': ' + g.focusName });
           add(li, 'span', '[ ] +   [ ] \u2212', 'cs-tally-print');
         });
       }
@@ -699,7 +978,113 @@
         say('class-script-status', 'Downloaded Class-Teacher-Script.html.');
       }
     };
+    if ($('class-script-drive')) $('class-script-drive').onclick = () => {
+      const html = build.classTeacherScriptHtml(list, data);
+      if (!html) return;
+      if (!w.AlloPacketHandoff || typeof w.AlloPacketHandoff.redirect !== 'function') {
+        say('class-script-status', 'Download the HTML file first, then open Send to Google Drive.');
+        return;
+      }
+      const enc = typeof w.TextEncoder === 'function' ? new w.TextEncoder() : new TextEncoder();
+      const bytes = enc.encode(html);
+      w.AlloPacketHandoff.redirect(
+        { name: 'Class-Teacher-Script.html', bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+        'packets-drive.html',
+        '#deliver-file'
+      ).catch(() => say('class-script-status', 'Could not hand off to Send to Google Drive. Use Download HTML instead.'));
+    };
     if ($('class-script-back')) $('class-script-back').onclick = closeClassScript;
+    const actionsRow = panel.querySelector('.actions');
+    if (actionsRow) {
+      let timerWrap = actionsRow.querySelector('[data-di-timer-wrap="1"]');
+      if (!timerWrap) {
+        timerWrap = doc.createElement('span');
+        timerWrap.className = 'cs-di-timer no-print';
+        timerWrap.setAttribute('data-di-timer-wrap', '1');
+        timerWrap.setAttribute('role', 'group');
+        timerWrap.setAttribute('aria-label', 'Small-group pacing timer');
+        const sel = doc.createElement('select');
+        sel.setAttribute('aria-label', 'Pacing timer minutes');
+        sel.setAttribute('data-di-timer-preset', '1');
+        [['120', '2 min'], ['180', '3 min'], ['300', '5 min'], ['600', '10 min']].forEach(([val, lbl]) => {
+          const opt = doc.createElement('option');
+          opt.value = val;
+          opt.textContent = lbl;
+          if (val === '600') opt.selected = true;
+          sel.appendChild(opt);
+        });
+        const readout = doc.createElement('span');
+        readout.className = 'small';
+        readout.setAttribute('data-di-timer-readout', '1');
+        readout.textContent = '10:00';
+        const toggleBtn = doc.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'btn';
+        toggleBtn.setAttribute('data-di-timer-toggle', '1');
+        toggleBtn.textContent = 'Start';
+        const resetBtn = doc.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'bare';
+        resetBtn.setAttribute('data-di-timer-reset', '1');
+        resetBtn.textContent = 'Reset';
+        let presetSec = 600, remSec = 600;
+        const fmtTime = sec => {
+          const m = Math.floor(sec / 60), s = sec % 60;
+          return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        };
+        const syncReadout = () => { readout.textContent = fmtTime(remSec); };
+        const pauseTimer = () => {
+          stopClassTimer();
+          toggleBtn.textContent = 'Start';
+          toggleBtn.setAttribute('aria-pressed', 'false');
+        };
+        const resetTimer = () => {
+          pauseTimer();
+          remSec = presetSec;
+          syncReadout();
+        };
+        classTimerResetFn = resetTimer;
+        sel.onchange = () => {
+          presetSec = Number(sel.value) || 600;
+          resetTimer();
+        };
+        toggleBtn.onclick = () => {
+          if (classTimerId) { pauseTimer(); return; }
+          if (remSec <= 0) remSec = presetSec;
+          syncReadout();
+          toggleBtn.textContent = 'Pause';
+          toggleBtn.setAttribute('aria-pressed', 'true');
+          classTimerId = w.setInterval(() => {
+            remSec = Math.max(0, remSec - 1);
+            syncReadout();
+            if (remSec <= 0) {
+              pauseTimer();
+              say('class-script-status', 'Pacing timer finished \u2014 wrap up with your Ask-Again items.');
+            }
+          }, 1000);
+        };
+        resetBtn.onclick = resetTimer;
+        timerWrap.append(sel, doc.createTextNode(' '), readout, doc.createTextNode(' '), toggleBtn, doc.createTextNode(' '), resetBtn);
+        const backBtn = $('class-script-back');
+        if (backBtn && backBtn.parentNode === actionsRow) actionsRow.insertBefore(timerWrap, backBtn);
+        else actionsRow.appendChild(timerWrap);
+      } else if (typeof classTimerResetFn === 'function') {
+        classTimerResetFn();
+      }
+    }
+    const csPanel = $('class-script-panel');
+    if (csPanel) {
+      csPanel.onkeydown = ev => {
+        if (!ev || ev.defaultPrevented || csPanel.hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        const tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const k = String(ev.key || '');
+        if ((k === 'f' || k === 'F') && missedBar) {
+          const flt = missedBar.querySelector('[data-class-filter-missed="1"]');
+          if (flt) { ev.preventDefault(); flt.click(); }
+        }
+      };
+    }
 
     show('review', false);
     show('class-script-panel', true);
@@ -725,32 +1110,136 @@
     if (event.target.type === 'search') return;
     drafts.changed();
   });
+  let classVaultSession = null;
+  let vaultLoading = null;
+  function loadLocalScriptOnce(src, check) {
+    if (check()) return Promise.resolve(true);
+    return new Promise(resolve => {
+      const s = doc.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve(!!check());
+      s.onerror = () => resolve(false);
+      (doc.head || doc.documentElement).appendChild(s);
+    });
+  }
+  async function ensureClassVault() {
+    if (w.AlloRTIVault && w.AlloPacketQrCrypto) return w.AlloRTIVault;
+    if (!vaultLoading) {
+      vaultLoading = loadLocalScriptOnce('packets_qr_crypto.js', () => !!w.AlloPacketQrCrypto)
+        .then(ok => ok ? loadLocalScriptOnce('packets_rti_vault.js', () => !!w.AlloRTIVault) : false)
+        .then(ok => { vaultLoading = null; return ok && w.AlloRTIVault ? w.AlloRTIVault : null; });
+    }
+    return vaultLoading;
+  }
+  async function unlockClassVaultFile(vaultObj, fileName) {
+    const vault = await ensureClassVault();
+    if (!vault) throw Error('Could not load the passphrase unlock helper.');
+    if (classVaultSession) {
+      try {
+        const opened = vault.openWithSession(vaultObj, classVaultSession);
+        if (opened && opened.file) return opened.file;
+      } catch (_) {}
+    }
+    const secret = w.prompt('Enter the passphrase or 20-character recovery code to unlock ' + (fileName || 'this class file') + ':');
+    if (secret == null || !String(secret).trim()) throw Error('Unlock canceled.');
+    const unlocked = await vault.unlock(vaultObj, secret);
+    classVaultSession = unlocked.session;
+    if ($('class-lock')) $('class-lock').checked = true;
+    return unlocked.file;
+  }
+  let pendingQrWork = null;
+  function openTeacherFileList(files) {
+    if (!files || !files.length) return;
+    task(async () => {
+      say('notice', 'Checking the selected files…');
+      const opened = await w.AlloPacketClassImport.openSelection(files, kit, w.AlloPacketResults, { unlockVault: unlockClassVaultFile });
+      if (opened.draft) return drafts.resume(opened.draft);
+      setClass(opened.group);
+      const mergedWork = pendingQrWork && !opened.work.sessions.length
+        ? { sessions: pendingQrWork.sessions.slice(), skipped: pendingQrWork.skipped + opened.work.skipped }
+        : pendingQrWork
+          ? { sessions: opened.work.sessions.concat(pendingQrWork.sessions), skipped: opened.work.skipped + pendingQrWork.skipped }
+          : opened.work;
+      pendingQrWork = null;
+      if ($('qr-handoff-note')) show('qr-handoff-note', false);
+      progress.prime(mergedWork);
+      if (opened.checklist) rememberChecklist(opened.checklist);
+      if (opened.tracking) {
+        tracking = opened.tracking;
+        const note = many(tracking.assignments, 'assignment') + ' · ' + many(tracking.rows.length, 'student lesson') +
+          (mergedWork.sessions.length ? ' · ' + many(mergedWork.sessions.length, 'local result') : '');
+        say('reconnect-note', note + '. Connect to check returns. Only use files from the same class.');
+        share(true);
+      } else if (filePlan) fileDashboard(filePlan, 'class');
+      else if (mergedWork.sessions.length) progress.open('class', [], false);
+    });
+  }
   function openTeacherFiles(id) {
     const picker = $(id);
     picker.onchange = () => {
       const files = Array.from(picker.files);
       picker.value = '';
-      if (!files.length) return;
-      task(async () => {
-        say('notice', 'Checking the selected files…');
-        const opened = await w.AlloPacketClassImport.openSelection(files, kit, w.AlloPacketResults);
-        if (opened.draft) return drafts.resume(opened.draft);
-        setClass(opened.group);
-        progress.prime(opened.work);
-        if (opened.checklist) rememberChecklist(opened.checklist);
-        if (opened.tracking) {
-          tracking = opened.tracking;
-          const note = many(tracking.assignments, 'assignment') + ' · ' + many(tracking.rows.length, 'student lesson') +
-            (opened.work.sessions.length ? ' · ' + many(opened.work.sessions.length, 'local result') : '');
-          say('reconnect-note', note + '. Connect to check returns. Only use files from the same class.');
-          share(true);
-        } else if (filePlan) fileDashboard(filePlan, 'class');
-        else if (opened.work.sessions.length) progress.open('class', [], false);
-      });
+      openTeacherFileList(files);
     };
     picker.click();
   }
   $('open').onclick = () => openTeacherFiles('source');
+  let classroomWin = null;
+  if ($('classroom-import-btn') && /^https?:$/.test(location.protocol)) {
+    show('classroom-import-btn', true);
+    $('classroom-import-btn').onclick = () => {
+      classroomWin = w.open('classroom-import.html', '_blank');
+      if (!classroomWin) problem('Allow the Google Classroom import window to open, or open classroom-import.html directly.');
+    };
+    w.addEventListener('message', event => {
+      if (!classroomWin || event.source !== classroomWin || event.origin !== location.origin) return;
+      const data = event.data;
+      if (!data || typeof data !== 'object' || data.type !== 'alloflow-classroom-roster' || data.protocol !== 1 || typeof data.json !== 'string') return;
+      const reply = (ok, message) => {
+        try { classroomWin.postMessage({ type: 'alloflow-classroom-roster-received', ok, message }, location.origin); } catch (_) {}
+      };
+      let parsed = null;
+      try {
+        parsed = JSON.parse(data.json, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+      } catch (_) { parsed = null; }
+      const rawCodes = parsed && parsed.students && typeof parsed.students === 'object' && !Array.isArray(parsed.students)
+        ? Object.keys(parsed.students).map(s => String(s || '').trim().replace(/\s+/g, ' ').normalize('NFC')).filter(s => kit.codeValid(s))
+        : [];
+      if (!rawCodes.length) {
+        reply(false, 'No valid student code names were found in that Classroom roster.');
+        return;
+      }
+      const trimmed = rawCodes.slice(0, 40);
+      const extraNote = rawCodes.length > 40 ? ' (Packets loads up to 40 students per class; the first 40 will be loaded.)' : '';
+      if (!w.confirm('Load ' + many(trimmed.length, 'code name') + ' from Google Classroom into Make for my class?' + extraNote)) {
+        reply(false, 'Import canceled in Make for my class.');
+        return;
+      }
+      try {
+        setClass(kit.parse(trimmed.join('\n')));
+        reply(true, 'Loaded ' + many(trimmed.length, 'code name') + ' into Make for my class.' + extraNote);
+      } catch (e) {
+        reply(false, e && e.message ? e.message : 'Could not load those code names.');
+      }
+    });
+  }
+  if ($('open-folder') && typeof w.showDirectoryPicker === 'function') {
+    show('open-folder', true);
+    $('open-folder').onclick = () => task(async () => {
+      let dir;
+      try { dir = await w.showDirectoryPicker({ mode: 'read' }); }
+      catch (e) { if (e && e.name === 'AbortError') return; throw Error('Could not open that folder. Use Open class file instead.'); }
+      const collected = [];
+      for await (const [, handle] of dir.entries()) {
+        if (handle.kind !== 'file' || !/\.(?:json|csv|zip|txt)$/i.test(handle.name)) continue;
+        collected.push(await handle.getFile());
+        if (collected.length >= 101) break;
+      }
+      if (!collected.length) throw Error('No class settings or result files (.json, .csv, .zip, .txt) found in that folder.');
+      openTeacherFileList(collected);
+    });
+  }
   $('use').onclick = () => task(() => setClass(kit.parse($('codes').value)));
   $('sample').onclick = () => setClass(kit.roster({ kind: kit.kind, version: 1, defaults: { count: 8 },
     students: [{ code: 'BlueFox', profile: { focus: 'blending', language: 'es', largeText: true } },
@@ -759,13 +1248,78 @@
       { code: 'GoldFinch', profile: { focus: 'isolation', difficulty: 'medium', count: 4, readingGuide: true },
         checkIn: { since: Date.now() - 4 * 86400000, before: { focus: 'isolation', difficulty: 'stretch' },
           after: { focus: 'isolation', difficulty: 'medium' }, totals: { days: 2, count: 8, right: 3 } } }] }), true);
-  $('clear').onclick = () => { if (edits.canLeave(drafts.dirty())) setClass(null); };
+  $('clear').onclick = () => { if (edits.canLeave(drafts.dirty())) { classVaultSession = null; showClassRecoveryCode(''); setClass(null); } };
   function classFile() {
     const file = kit.teacherFile(group, !sampleClass && $('class-totals').checked);
     if (sampleClass) for (const s of file.students) { delete s.checkIn; delete s.kept; }
     return file;
   }
+  function showClassRecoveryCode(code) {
+    const box = $('class-recovery-box'), out = $('class-recovery-code');
+    if (!box || !out) return;
+    if (!code) { box.hidden = true; out.textContent = ''; return; }
+    out.textContent = code;
+    box.hidden = false;
+  }
+  if ($('class-recovery-copy')) {
+    $('class-recovery-copy').onclick = () => {
+      const code = ($('class-recovery-code') && $('class-recovery-code').textContent) || '';
+      if (!code) return;
+      const done = () => { say('class-save-note', 'Recovery code copied to clipboard. Store it in your teaching notes.'); };
+      const fallback = () => {
+        try {
+          const ta = doc.createElement('textarea');
+          ta.value = code;
+          ta.setAttribute('readonly', '');
+          ta.className = 'sr-only';
+          doc.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = doc.execCommand && doc.execCommand('copy');
+          ta.remove();
+          if (ok) { done(); return; }
+        } catch (_) {}
+        say('class-save-note', 'Select and copy the recovery code shown below.');
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(code).then(done, fallback);
+      } else {
+        fallback();
+      }
+    };
+  }
+  if ($('class-recovery-done')) {
+    $('class-recovery-done').onclick = () => {
+      showClassRecoveryCode('');
+      say('class-save-note', 'Recovery code hidden. Keep your saved copy with your teaching notes.');
+    };
+  }
   function saveClass() {
+    if ($('class-lock') && $('class-lock').checked) {
+      task(async () => {
+        const vault = await ensureClassVault();
+        if (!vault) throw Error('Passphrase lock helper could not load.');
+        let recoveryCode = '';
+        if (!classVaultSession) {
+          const pass = w.prompt('Choose a passphrase (at least 10 characters) to lock your class file:');
+          if (pass == null) return;
+          const check = vault.checkPassphrase(pass);
+          if (!check.ok) throw Error(check.message || 'Use a passphrase of at least 10 characters.');
+          say('class-save-note', 'Locking class file…');
+          const created = await vault.create(pass);
+          classVaultSession = created.session;
+          recoveryCode = created.recoveryCode;
+        }
+        const locked = vault.lock(classFile(), classVaultSession);
+        save('Packets-class-settings.locked.json', JSON.stringify(locked, null, 2));
+        edits.saved();
+        if (recoveryCode) showClassRecoveryCode(recoveryCode);
+        say('class-save-note', recoveryCode
+          ? ('Saved locked class file. Copy or write down the one-time recovery code shown below: ' + recoveryCode)
+          : 'Saved locked class file with this tab’s passphrase.');
+      });
+      return;
+    }
     save('Packets-class-settings.json', JSON.stringify(classFile(), null, 2));
     edits.saved();
   }
@@ -801,24 +1355,122 @@
     problem('');
     $('words').focus();
   };
+  if ($('fill-stage-words')) {
+    $('fill-stage-words').onclick = () => task(async () => {
+      const stageId = $('fill-stage-words').dataset.stage || (group && group.defaults && group.defaults.wordStage) || '';
+      if (!stageId) return problem('Choose a Word stage under Class defaults first.');
+      if ($('words').value.trim() && !w.confirm('Replace the current word list with words for ' + ((kit.wordStage && kit.wordStage[stageId]) || stageId) + '?')) return;
+      say('notice', 'Picking words for ' + stageId + '…');
+      const maxCount = group ? Math.max(8, ...group.students.map(s => kit.resolve(group, s).count || 8)) : 12;
+      const picked = await build.pickStageWords(stageId, Math.min(20, maxCount));
+      if (!picked.length) throw Error('No matching words were found for that word stage.');
+      $('words').value = picked.join(', ');
+      $('class-choices').value = '';
+      $('class-choice-tools').open = false;
+      materials.refresh();
+      problem('');
+      $('words').focus();
+    });
+  }
   $('make').onclick = () => {
     const lesson = materials.validate();
     if (lesson) task(() => make(lesson));
   };
   $('approve').onchange = () => { $('share').disabled = requiresReview && !$('approve').checked; };
+  async function resolveClassQrOpts() {
+    const input = $('class-qr-input');
+    const raw = input ? input.value.trim() : '';
+    if (!raw) { say('class-qr-status', ''); return null; }
+    if (!w.AlloPacketQrCrypto && w.AlloPacketHandoff && typeof w.AlloPacketHandoff.ensureQrCryptoScript === 'function') {
+      await w.AlloPacketHandoff.ensureQrCryptoScript(doc);
+    }
+    const Q = w.AlloPacketQrCrypto;
+    if (!Q) throw Error('Could not load the sealed QR helper. Leave the QR box blank or reload.');
+    if (/^AFPK[12]:/.test(raw)) {
+      const parsed = Q.parsePublicKey(raw);
+      if (!parsed) throw Error('Check the teacher public key (it starts with AFPK1: or AFPK2:).');
+      say('class-qr-status', 'Sealed QR key ready (Key ID ' + parsed.fingerprint + ').');
+      return { publicKey: parsed.publicKey, qrCrypto: Q };
+    }
+    const derived = await Q.keyFromPassword(raw);
+    say('class-qr-status', 'Sealed QR password locked into student files (Key ID ' + derived.fingerprint + '). Remember this password for Collect by sealed QR.');
+    return { publicKey: derived.publicKey, qrCrypto: Q };
+  }
   function zipChoices(plan) {
     const size = bytes => bytes < 1000000 ? Math.ceil(bytes/1000) + ' KB' : (bytes/1000000).toFixed(1) + ' MB';
     const host = $('zip-options');
     host.replaceChildren();
     show('zip-groups', plan.parts.length > 1);
+    const hasClassScript = typeof build.hasLiteracyScript === 'function'
+      && build.hasLiteracyScript(variants)
+      && typeof build.classTeacherScriptHtml === 'function';
+    const buildQuickCards = (targetRows) => {
+      if (typeof build.studentQuickStartCardsHtml !== 'function') return '';
+      const qrActive = Boolean($('class-qr-input') && $('class-qr-input').value.trim());
+      return build.studentQuickStartCardsHtml(variants, targetRows || plan.rows, { qrMode: qrActive, deliveryMode: 'file' });
+    };
+    if ($('download-quick-cards')) {
+      $('download-quick-cards').onclick = () => {
+        const html = buildQuickCards(plan.rows);
+        if (!html) return;
+        save('00-Student-Quick-Start-Cards.html', html, 'text/html;charset=utf-8');
+        say('class-cards-status', 'Downloaded 00-Student-Quick-Start-Cards.html (' + many(plan.rows.length, 'card') + '). Open and print.');
+      };
+    }
+    if ($('download-station-poster')) {
+      $('download-station-poster').onclick = () => {
+        if (typeof build.classroomStationPosterHtml !== 'function') return;
+        const qrActive = Boolean($('class-qr-input') && $('class-qr-input').value.trim());
+        const html = build.classroomStationPosterHtml(variants, { qrMode: qrActive });
+        if (!html) return;
+        save('00-Classroom-Station-Poster.html', html, 'text/html;charset=utf-8');
+        say('class-cards-status', 'Downloaded 00-Classroom-Station-Poster.html. Open and print for your Chromebook/tablet station.');
+      };
+    }
+    if ($('send-quick-cards-drive')) {
+      $('send-quick-cards-drive').onclick = () => {
+        const html = buildQuickCards(plan.rows);
+        if (!html) return;
+        if (!w.AlloPacketHandoff || typeof w.AlloPacketHandoff.redirect !== 'function') {
+          save('00-Student-Quick-Start-Cards.html', html, 'text/html;charset=utf-8');
+          say('class-cards-status', 'Downloaded 00-Student-Quick-Start-Cards.html.');
+          return;
+        }
+        const enc = typeof w.TextEncoder === 'function' ? new w.TextEncoder() : new TextEncoder();
+        const bytes = enc.encode(html);
+        w.AlloPacketHandoff.redirect(
+          { name: '00-Student-Quick-Start-Cards.html', bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+          'packets-drive.html',
+          '#deliver-file'
+        ).catch(() => {
+          save('00-Student-Quick-Start-Cards.html', html, 'text/html;charset=utf-8');
+          say('class-cards-status', 'Could not open Send to Google Drive; downloaded locally instead.');
+        });
+      };
+    }
     const download = (name, rows, end) => task(async () => {
+      const qrOpts = await resolveClassQrOpts();
+      const extraFiles = [];
+      if (hasClassScript) {
+        try {
+          const scriptHtml = build.classTeacherScriptHtml(variants, lastReviewData || {});
+          if (scriptHtml) extraFiles.push({ name: '00-Class-Teacher-Script.html', data: scriptHtml });
+        } catch (_) {}
+      }
+      if ($('include-cards-in-zip') && $('include-cards-in-zip').checked) {
+        try {
+          const cardsHtml = buildQuickCards(rows);
+          if (cardsHtml) extraFiles.push({ name: '00-Student-Quick-Start-Cards.html', data: cardsHtml });
+        } catch (_) {}
+      }
       const zip = await build.archive(rows, (done,total) =>
-        say('notice', 'Preparing the ZIP · ' + done + ' of ' + total + ' files ready…'));
+        say('notice', 'Preparing the ZIP · ' + done + ' of ' + total + ' files ready…'), qrOpts, extraFiles);
       save(name, zip);
       if (rows.length === plan.rows.length) drafts.completed();
       if (end) end();
     });
-    say('file-count', many(plan.rows.length, 'personalized practice file') + ' ready · about ' + size(plan.bytes));
+    say('file-count', many(plan.rows.length, 'personalized practice file') + ' ready · about ' + size(plan.bytes)
+      + (hasClassScript ? ' (includes 00-Class-Teacher-Script.html)' : ''));
     $('download').onclick = () => download('Packets-student-files.zip',plan.rows);
     if (plan.parts.length < 2) return;
     for (const [i,part] of plan.parts.entries()) {
@@ -877,10 +1529,11 @@
     select.onchange();
     share(false);
   };
-  $('download-one').onclick = () => task(() => {
+  $('download-one').onclick = () => task(async () => {
     const code = $('one-code').value, v = variants.find(item => item.codes.includes(code));
     if (!v || !v.ready) throw Error('Choose one student from this lesson.');
-    save('Practice-' + code + '.html', build.individual(v, code), 'text/html');
+    const qrOpts = await resolveClassQrOpts();
+    save('Practice-' + code + '.html', build.individual(v, code, qrOpts), 'text/html');
     if ($('one-code').options.length === 2) drafts.completed();
   });
 
@@ -971,6 +1624,126 @@
     show('offline', false);
     show('publishing', true);
   });
+  (function initMailboxWizard() {
+    const genBtn = $('mb-gen-script'), copyCodeBtn = $('mb-copy-code'), copyManifestBtn = $('mb-copy-manifest');
+    const saveConnBtn = $('mb-save-conn'), loadConnBtn = $('mb-load-conn'), connInput = $('mb-conn-file');
+    if (!genBtn || !copyCodeBtn || !copyManifestBtn) return;
+    let generatedCode = '';
+    let mailboxSourceLoading = null;
+    const MAILBOX_ENDPOINT_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
+    const MAILBOX_TOKEN_RE = /^[A-Za-z0-9_-]{24,96}$/;
+    const MAILBOX_MANIFEST = JSON.stringify({
+      timeZone: 'America/New_York',
+      dependencies: {},
+      exceptionLogging: 'STACKDRIVER',
+      runtimeVersion: 'V8',
+      webapp: { access: 'ANYONE_ANONYMOUS', executeAs: 'USER_DEPLOYING' },
+      oauthScopes: [
+        'https://www.googleapis.com/auth/userinfo.email',
+        'https://www.googleapis.com/auth/drive.file',
+        'https://www.googleapis.com/auth/script.external_request'
+      ]
+    }, null, 2);
+    function ensureMailboxSource() {
+      if (w.AlloModules && w.AlloModules.MailboxScriptSource && typeof w.AlloModules.MailboxScriptSource.source === 'string') {
+        return Promise.resolve(w.AlloModules.MailboxScriptSource);
+      }
+      if (!mailboxSourceLoading) {
+        mailboxSourceLoading = new Promise(resolve => {
+          const s = doc.createElement('script');
+          s.src = 'mailbox_script_source_module.js';
+          s.async = true;
+          s.onload = () => {
+            mailboxSourceLoading = null;
+            resolve(w.AlloModules && w.AlloModules.MailboxScriptSource ? w.AlloModules.MailboxScriptSource : null);
+          };
+          s.onerror = () => { mailboxSourceLoading = null; resolve(null); };
+          (doc.head || doc.documentElement).appendChild(s);
+        });
+      }
+      return mailboxSourceLoading;
+    }
+    function randomMailboxToken() {
+      if (!w.crypto || typeof w.crypto.getRandomValues !== 'function') {
+        throw Error('Open Packets in a current browser to generate a private admin token.');
+      }
+      const bytes = w.crypto.getRandomValues(new Uint8Array(30));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 40);
+    }
+    async function copyOrDownload(text, fileName, mime, okLabel) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(text);
+          say('mb-wizard-status', okLabel);
+          return;
+        }
+      } catch (_) {}
+      save(fileName, text, mime);
+      say('mb-wizard-status', 'Saved ' + fileName + ' because clipboard copy was unavailable.');
+    }
+    genBtn.onclick = () => task(async () => {
+      say('mb-wizard-status', 'Loading Class Mailbox script template…');
+      const mod = await ensureMailboxSource();
+      if (!mod || typeof mod.source !== 'string') throw Error('Could not load mailbox_script_source_module.js.');
+      const tok = randomMailboxToken();
+      const marker = "var PRECONFIGURED_ADMIN_TOKEN = '';";
+      if (!mod.source.includes(marker)) throw Error('Class Mailbox template is missing its token slot.');
+      generatedCode = mod.source.replace(marker, "var PRECONFIGURED_ADMIN_TOKEN = '" + tok + "';");
+      $('owner').value = tok;
+      copyCodeBtn.disabled = false;
+      copyManifestBtn.disabled = false;
+      say('mb-wizard-status', 'Private Class Mailbox script (v' + (mod.version || '') + ') is ready and your fresh admin token is filled in above. Copy Code.gs and appsscript.json into script.google.com.');
+    });
+    copyCodeBtn.onclick = () => {
+      if (!generatedCode) return;
+      void copyOrDownload(generatedCode, 'AlloFlow-Class-Mailbox-Code.gs', 'text/plain', 'Copied Code.gs with your private admin token. Paste it into script.google.com.');
+    };
+    copyManifestBtn.onclick = () => {
+      void copyOrDownload(MAILBOX_MANIFEST, 'appsscript.json', 'application/json', 'Copied appsscript.json manifest. Enable Project Settings → Show appsscript.json in script.google.com to paste it.');
+    };
+    if (saveConnBtn) {
+      saveConnBtn.onclick = () => {
+        const url = $('endpoint').value.trim();
+        const tok = $('owner').value.trim();
+        if (!MAILBOX_ENDPOINT_RE.test(url)) {
+          say('mb-wizard-status', 'Paste your deployed https://script.google.com/.../exec address above first.');
+          return;
+        }
+        if (!MAILBOX_TOKEN_RE.test(tok)) {
+          say('mb-wizard-status', 'Enter or generate your private admin token above first.');
+          return;
+        }
+        if (!w.confirm('Save a private connection file containing your Class Mailbox URL and admin token? Keep this file private — never share it with students or upload it to a shared folder.')) return;
+        const payload = JSON.stringify({ kind: 'alloflow-mailbox-connection/1', version: 1, url, adminToken: tok }, null, 2);
+        save('AlloFlow-mailbox-connection.private.json', payload, 'application/json');
+        say('mb-wizard-status', 'Saved private connection file. Keep it in a private teacher folder.');
+      };
+    }
+    if (loadConnBtn && connInput) {
+      loadConnBtn.onclick = () => { connInput.value = ''; connInput.click(); };
+      connInput.onchange = async () => {
+        const file = connInput.files && connInput.files[0];
+        connInput.value = '';
+        if (!file) return;
+        let parsed = null;
+        try {
+          parsed = JSON.parse(await file.text(), (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
+        } catch (_) { parsed = null; }
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+            parsed.kind !== 'alloflow-mailbox-connection/1' || parsed.version !== 1 ||
+            typeof parsed.url !== 'string' || typeof parsed.adminToken !== 'string' ||
+            !MAILBOX_ENDPOINT_RE.test(parsed.url.trim()) || !MAILBOX_TOKEN_RE.test(parsed.adminToken.trim())) {
+          say('mb-wizard-status', 'Could not read that file as a Class Mailbox connection file.');
+          return;
+        }
+        $('endpoint').value = parsed.url.trim();
+        $('owner').value = parsed.adminToken.trim();
+        say('mb-wizard-status', 'Loaded mailbox address and admin token into this tab. Click Connect to my mailbox when ready.');
+      };
+    }
+  })();
   $('cancel').onclick = () => { reset(); share(false); };
   function clearExample() {
     // Even when testing the mailbox with the sample roster, only actual returns belong in this review.
@@ -991,11 +1764,41 @@
   }
   async function publish() {
     const end = new Date(Date.now() + Number($('life').value) * 86400000).toISOString();
+    // Deduplicate large shared media (audio/images/recordings) once per multi-student variant.
+    const sharedByVariant = new Map();
+    const countByVariant = new Map();
+    for (const item of remaining) countByVariant.set(item.variant, (countByVariant.get(item.variant) || 0) + 1);
     while (remaining.length) {
       say('notice', 'Preparing private links. ' + many(remaining.length, 'student') + ' left…');
       const { code, variant } = remaining[0];
+      let sharedAsset = sharedByVariant.get(variant) || null;
+      if (!sharedAsset && (countByVariant.get(variant) || 0) >= 2 && typeof client.publishSharedAsset === 'function') {
+        const srcLesson = variant.ready.lesson;
+        const media = {};
+        for (const k of ['audio', 'images', 'classReading']) {
+          if (srcLesson && srcLesson[k] != null) media[k] = srcLesson[k];
+        }
+        if (Object.keys(media).length && JSON.stringify(media).length >= 40 * 1024) {
+          say('notice', 'Uploading shared audio once for ' + many(countByVariant.get(variant), 'student') + '…');
+          try {
+            sharedAsset = await client.publishSharedAsset(media, end);
+            sharedByVariant.set(variant, sharedAsset);
+          } catch (e) {
+            if (tracking.rows.length) dashboard();
+            throw Error((e.message || 'Could not upload shared lesson audio.') + ' ' + many(remaining.length, 'student') + ' still waiting for a link.');
+          }
+        } else {
+          sharedByVariant.set(variant, false);
+        }
+      }
       let result;
-      try { result = await client.publish({ ...variant.ready.lesson, classCode: code }, end); }
+      try {
+        result = await client.publish(
+          { ...variant.ready.lesson, classCode: code },
+          end,
+          sharedAsset ? { sharedAsset } : undefined
+        );
+      }
       catch (e) {
         if (tracking.rows.length) dashboard();
         throw Error((e.message || 'Could not create the link.') + ' ' + many(remaining.length, 'student') + ' still waiting for a link.');
@@ -1014,12 +1817,84 @@
     if (fileFrom) saveChecklist(tracking);
     else save('Packets-teacher-tracking.json', JSON.stringify(kit.track(tracking), null, 2));
   };
-  $('results').onclick = () => {
+  function buildMailboxResultsZipParts() {
     const zip = w.AlloPacketZip.create();
     let i = 0;
     for (const result of submissions.values()) zip.add('result-' + (++i) + '.json', JSON.stringify(result.takeHomeResult));
-    save('Packets-class-results.zip', new Blob(zip.finish(), { type: 'application/zip' }));
+    return zip.finish();
+  }
+  function concatUint8Parts(parts) {
+    let total = 0;
+    for (const p of parts) total += p.byteLength;
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const p of parts) {
+      const view = p instanceof Uint8Array ? p : new Uint8Array(p);
+      out.set(view, offset);
+      offset += view.byteLength;
+    }
+    return out;
+  }
+  function liveOpenLinkEntries() {
+    if (!tracking || !Array.isArray(tracking.rows) || fileFrom || reopening) return [];
+    const now = Date.now();
+    const out = [];
+    for (const r of tracking.rows) {
+      const id = returns.key(r);
+      const url = links.get(id);
+      if (!url || closed.has(id)) continue;
+      const exp = Date.parse(r.expiresAt);
+      if (!Number.isFinite(exp) || exp <= now) continue;
+      const student = group && Array.isArray(group.students) ? group.students.find(s => s.code === r.code) : null;
+      const resolved = student ? kit.resolve(group, student) : null;
+      out.push({
+        code: r.code,
+        focus: r.focus,
+        focusLabel: (kit.focus && kit.focus[r.focus]) || r.focus,
+        expiresAt: r.expiresAt,
+        url,
+        language: (resolved && resolved.language) || 'en'
+      });
+    }
+    return out;
+  }
+  if ($('download-link-slips')) {
+    $('download-link-slips').onclick = () => task(async () => {
+      const entries = liveOpenLinkEntries();
+      if (!entries.length) throw Error('No open private links are available in this tab.');
+      say('notice', 'Building printable QR link slips…');
+      const html = await w.AlloPacketClassScan.privateLinkSlipsHtml(doc, entries);
+      if (!html) throw Error('Could not prepare the QR link slips.');
+      save('Packets-private-link-slips.html', html, 'text/html;charset=utf-8');
+      say('receipt', 'Downloaded Packets-private-link-slips.html (' + many(entries.length, 'slip') + '). Open, print, and cut apart privately.');
+    });
+  }
+  if ($('download-link-csv')) {
+    $('download-link-csv').onclick = () => {
+      const entries = liveOpenLinkEntries();
+      if (!entries.length) return;
+      save('Packets-open-links.csv', w.AlloPacketClassScan.openLinksCsv(entries), 'text/csv;charset=utf-8');
+      say('receipt', 'Saved Packets-open-links.csv (' + many(entries.length, 'open link') + '). Keep private.');
+    };
+  }
+  $('results').onclick = () => {
+    save('Packets-class-results.zip', new Blob(buildMailboxResultsZipParts(), { type: 'application/zip' }));
   };
+  if ($('open-in-results')) {
+    $('open-in-results').onclick = () => {
+      if (!submissions.size) return;
+      if (!w.AlloPacketHandoff || typeof w.AlloPacketHandoff.redirect !== 'function') {
+        say('receipt', 'Save the mailbox results ZIP, then open Add up results.');
+        return;
+      }
+      const bytes = concatUint8Parts(buildMailboxResultsZipParts());
+      w.AlloPacketHandoff.redirect(
+        { name: 'Packets-class-results.zip', bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+        'packets-results.html',
+        '#import-results'
+      ).catch(() => say('receipt', 'Could not hand results to Add up results. Use Save mailbox results (.zip) instead.'));
+    };
+  }
   $('disconnect').onclick = () => {
     if (fileFrom) {
       const to = fileFrom === 'share-panel' && variants.length ? 'share-panel' : 'class';
@@ -1165,6 +2040,10 @@
     show('return-more', !offline);
     show('poll-note', !offline);
     show('results', submissions.size > 0);
+    if ($('open-in-results')) show('open-in-results', submissions.size > 0);
+    const hasOpenLinks = !offline && !reopening && liveOpenLinkEntries().length > 0;
+    if ($('download-link-slips')) show('download-link-slips', hasOpenLinks);
+    if ($('download-link-csv')) show('download-link-csv', hasOpenLinks);
     show('progress-returns', canReview);
     say('return-date', offline ? 'File assignment · ' + new Date(tracking.created).toLocaleDateString() : 'Class Mailbox');
     say('return-help', offline ? (received.size === tracking.rows.length ?
@@ -1240,6 +2119,32 @@
   show('class-boot', false);
   show('empty', true);
   show('resume', true);
+  if (location.hash === '#import-class-results' && w.AlloPacketHandoff && typeof w.AlloPacketHandoff.take === 'function') {
+    try { history.replaceState(null, '', location.pathname); } catch (_) {}
+    task(async () => {
+      const got = await w.AlloPacketHandoff.take();
+      if (!got || !got.bytes) return;
+      const fakeZip = {
+        name: got.name || 'sealed-qr-results.zip',
+        size: got.bytes.byteLength,
+        type: 'application/zip',
+        arrayBuffer: () => Promise.resolve(got.bytes)
+      };
+      const work = await w.AlloPacketClassImport.readFiles([fakeZip], w.AlloPacketResults);
+      if (!work.sessions.length) {
+        problem('No usable student results were found in the QR handoff. Save the ZIP from Collect by sealed QR and open it with your class file.');
+        return;
+      }
+      pendingQrWork = work;
+      progress.prime(work);
+      if (group) {
+        progress.open('class', [], false);
+      } else if ($('qr-handoff-note')) {
+        say('qr-handoff-note', 'Loaded ' + many(work.sessions.length, 'scanned QR result') + ' from Collect by sealed QR. Open your class file to review progress.');
+        show('qr-handoff-note', true);
+      }
+    });
+  }
   if (location.hash === '#follow-up') {
     try {
       const raw = sessionStorage.getItem(followupKey);

@@ -1128,7 +1128,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
 
   window.StemLab.registerTool('swimLab', {
     name: 'SwimLab',
+    label: 'SwimLab',
     icon: '🏊',
+    desc: 'How swimming works (stroke physics + survival skills) plus what every swimmer should know about cold water, rip currents, ice, life jackets, and rescue. Visual stroke breakdowns, the science of buoyancy and propulsion, and the survival skills (back float, eggbeater, HELP, huddle) that actually save lives. Sources: CDC, USCG, AAP, NAA, NOAA, USA Swimming. Educational only — find a Water Safety Instructor for actual swim training.',
+    color: 'cyan',
     category: 'life-skills',
     gradeRange: '5-12',
     cleanup: _swCleanupAll,

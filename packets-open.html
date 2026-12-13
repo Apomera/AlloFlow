@@ -57,6 +57,7 @@
   <div class="wrap wrap-narrow">
     <h1>Open a practice file or check</h1>
     <p class="opener-lead">On any device: a phone, a tablet or a computer. Choose the practice file or check your teacher sent. It runs here.</p>
+    <p id="offline-net-banner" class="open-offline-banner" role="status" hidden>Offline right now &mdash; this launcher works without Wi-Fi. Choose any saved practice file from this device.</p>
     <noscript><p class="note note-problem">This page needs JavaScript to open the file.</p></noscript>
     <p id="said" class="sr-only" role="status" aria-live="polite"></p>
 
@@ -88,9 +89,10 @@
       <p id="shelf-said" class="hint" role="status"></p>
       <p class="found-teacher" id="found-teacher" hidden>
         <button type="button" class="btn btn-text btn-small" id="change" aria-describedby="change-hint">Change this file</button>
+        <button type="button" class="btn btn-text btn-small" id="open-teacher-script" hidden>Open Teacher script</button>
         <button type="button" class="btn btn-text btn-small" id="add-playlist" hidden>Add to Unit Playlist</button>
         <a class="btn btn-text btn-small" id="inspect-link" href="packets-verify.html">Look inside a file</a>
-        <span class="hint" id="change-hint">For teachers: open it in the page that made it, add it to a Unit Playlist, or inspect what is inside it.</span>
+        <span class="hint" id="change-hint">For teachers: open it in the page that made it, open its Teacher script (Practice files), add it to a Unit Playlist, or inspect what is inside it.</span>
       </p>
       <div id="change-note" class="note" tabindex="-1" hidden>
         <p id="change-line"></p>
@@ -130,6 +132,10 @@
         <li>At the end, press <strong>Save my work</strong> (in a check: <strong>Save results as a spreadsheet file (CSV)</strong>). The results file goes to this device's downloads. Hand it in the way your teacher asks.</li>
         <li>On a computer, the file also opens by itself in Chrome, Edge or Safari.</li>
       </ul>
+      <p class="open-offline" id="offline-launcher-row" hidden>
+        <button type="button" class="btn btn-small" id="offline-launcher-btn">Save this launcher for offline use</button>
+        <span id="offline-launcher-said" class="hint" role="status"></span>
+      </p>
       <p class="open-forget">
         <button type="button" class="btn btn-small" id="forget">Forget the places kept on this device</button>
         <span id="forget-said" role="status"></span>

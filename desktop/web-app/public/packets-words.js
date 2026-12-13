@@ -284,7 +284,7 @@
     function open(host, word, options) {
       var opts = options || {};
       var id = 'wp-' + (++serial);
-      var state = { entry: null, editing: false, rec: null, audio: null, seqTimer: 0, seqRun: 0, seqPlaying: false, picRun: 0, gone: false };
+      var state = { entry: null, editing: false, rec: null, audio: null, clipCancel: null, seqTimer: 0, seqRun: 0, seqPlaying: false, picRun: 0, gone: false };
       var bankData = env.phonemeBank || (root && (root.AlloPhonemeBankData || (root.AlloModules && root.AlloModules.PhonemeBankData))) || null;
       var rememberedMode = 'ipa';
       var readLabelMode = function () {
@@ -336,21 +336,60 @@
           var audio = new Player(uri);
           state.audio = audio;
           var done = false;
-          var finish = function () { if (!done) { done = true; resolve(true); } };
+          var stallTimer = 0;
+          var clearStall = function () { if (stallTimer) { clearTimeout(stallTimer); stallTimer = 0; } };
+          var cleanupAudio = function () {
+            clearStall();
+            if (state.clipCancel === cancel) state.clipCancel = null;
+            audio.onended = null;
+            audio.onerror = null;
+            audio.onloadedmetadata = null;
+          };
+          var finish = function () {
+            if (done) return;
+            done = true;
+            cleanupAudio();
+            resolve(true);
+          };
+          var cancel = function () {
+            cleanupAudio();
+            if (!done) { done = true; resolve(false); }
+          };
+          var armStall = function () {
+            clearStall();
+            if (done) return;
+            var dur = typeof audio.duration === 'number' && isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+            var limitMs = dur > 0 ? Math.max(4500, Math.min(20000, Math.ceil(dur * 1000) + 1800)) : 8000;
+            stallTimer = setTimeout(function () {
+              stallTimer = 0;
+              if (done) return;
+              try { audio.pause(); } catch (_) {}
+              finish();
+            }, limitMs);
+          };
+          state.clipCancel = cancel;
           audio.onended = finish;
           audio.onerror = finish;
+          audio.onloadedmetadata = function () {
+            if (!done && typeof audio.duration === 'number' && isFinite(audio.duration) && audio.duration > 0) armStall();
+          };
+          var afterPlay = function () {
+            if (done) return;
+            // In test environments (jsdom) without media playback events, settle quickly after play() resolves.
+            if (typeof audio.duration !== 'number' || !isFinite(audio.duration)) setTimeout(finish, 0);
+            else armStall();
+          };
           try {
             var going = audio.play();
             if (going && typeof going.then === 'function') {
-              going.then(function () {
-                // In test environments (jsdom) without media playback events, settle quickly after play() resolves.
-                if (typeof audio.duration !== 'number' || !isFinite(audio.duration)) setTimeout(finish, 0);
-              }, function (err) { if (!done) { done = true; reject(err); } });
+              going.then(afterPlay, function (err) {
+                if (!done) { done = true; cleanupAudio(); reject(err); }
+              });
             } else {
-              if (typeof audio.duration !== 'number' || !isFinite(audio.duration)) setTimeout(finish, 0);
+              afterPlay();
             }
           } catch (err) {
-            if (!done) { done = true; reject(err); }
+            if (!done) { done = true; cleanupAudio(); reject(err); }
           }
         });
       };
@@ -368,9 +407,9 @@
             if (!silentMissing) said(soundsPart, fmt(TEXT.noSoundRecording, { sound: soundName(label) }));
             return false;
           }
-          return playOneUri(uri).then(function () { return true; }, function () {
+          return playOneUri(uri).then(function (ok) { return ok !== false; }, function () {
             return typeof env.playable === 'function'
-              ? env.playable(uri).then(playOneUri).then(function () { return true; }, function () { return false; })
+              ? env.playable(uri).then(playOneUri).then(function (ok) { return ok !== false; }, function () { return false; })
               : false;
           });
         }, function () {
@@ -977,7 +1016,17 @@
       }
 
       // --- Recording ---------------------------------------------------------------------------------
-      var stopAudio = function () { if (state.audio) { try { state.audio.pause(); } catch (_) {} state.audio = null; } };
+      var stopAudio = function () {
+        if (state.clipCancel) {
+          var cancelClip = state.clipCancel;
+          state.clipCancel = null;
+          try { cancelClip(); } catch (_) {}
+        }
+        if (state.audio) {
+          try { state.audio.onended = state.audio.onerror = state.audio.onloadedmetadata = null; state.audio.pause(); } catch (_) {}
+          state.audio = null;
+        }
+      };
       var play = function (getUri) {
         stopAudio();
         return Promise.resolve().then(getUri).then(function (uri) {

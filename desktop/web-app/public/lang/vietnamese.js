@@ -6282,7 +6282,8 @@
     "student_step_reading_tools": "Mở nút **Công cụ Đọc** để dùng Thước Đọc, Tập trung Dòng, Chế độ Tập trung không xao nhãng, Đồng hồ Học tập và Đọc chính tả.",
     "student_step_save_work": "Lưu tệp bài làm khi bạn hoàn thành để có thể mở lại sau hoặc nộp cho giáo viên.",
     "student_step_study_helper": "Hỏi gợi ý và câu hỏi định hướng mà không tiết lộ đáp án bất cứ khi nào bạn thấy bí.",
-    "view_in_guided_tour": "Xem trong Hướng dẫn Từng bước"
+    "view_in_guided_tour": "Xem trong Hướng dẫn Từng bước",
+    "load_error": "Không thể tải trợ giúp. Vui lòng thử lại."
   },
   "launch_pad": {
     "subtitle": "Chọn lộ trình học tập của bạn",
@@ -7017,7 +7018,7 @@
         "output_3": "Ghi chú chiêm nghiệm riêng tư tùy chọn để cải thiện lượt Hướng dẫn tiếp theo"
       },
       "adventure": {
-        "example": "{\n  text: \"Bạn là Tiến sĩ Mira Solano, nhà thực vật học thu nhỏ bằng kích thước một hạt phấn hoa để tìm hiểu vì sao những cây phong trong nhà kính ngừng phát triển. Bạn đáp xuống một chiếc lá xanh rộng nơi ánh nắng đổ xuống thành từng luồng vàng óng và bề mặt tỏa sáng màu ngọc lục bảo nơi diệp lục dày đặc trong các tế bào dưới chân bạn.\n\n  Một tiếng xì nhẹ thu hút ánh nhìn của bạn về cặp tế bào khí khổng đang co mở như hai chiếc miệng nhỏ — khí khổng — đưa khí cacbonic tràn vào. Sâu bên dưới, bạn cảm nhận dòng nước mát lành đang dâng lên từ rễ. Nhà máy đang hoạt động... nhưng một mảng lá đã trở nên nhợt nhạt và bất động, diệp lục phai màu và không còn bọt oxy nào nổi lên.\n\n  Máy quét cổ tay của bạn nhấp nháy: SẢN LƯỢNG GLUCOSE ĐANG GIẢM. Bạn bắt đầu từ đâu?\",\n\n  options: [\n    \"Leo tới một lục lạp phát sáng để quan sát diệp lục thu nhận ánh sáng mặt trời\",\n    \"Lách qua một khí khổng đang mở để lần theo dòng khí cacbonic đi vào\",\n    \"Đi theo gân lá xuống phía rễ để kiểm tra nguồn nước\",\n    \"Kiểm tra mảng lá nhợt nhạt nơi không có oxy thoát ra\"\n  ],\n  inventoryUpdate: { add: { name: \"Máy quét cổ tay nhà thực vật học\", type: \"permanent\" } },\n  voices: { \"TS. Mira Solano\": \"Leda\", \"Tế bào khí khổng\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Cảnh mở đầu\". Một lệnh gọi Imagen riêng tạo ảnh cho cảnh; ba đoạn văn tách thành từng câu chạm để đọc to. Lựa chọn đầu tiên trả về một đối tượng lượt chơi, vd. { evaluation: \"Thông minh — diệp lục chính là nơi thu nhận năng lượng ánh sáng.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
+        "example": "{\n  text: \"Bạn là Tiến sĩ Mira Solano, nhà thực vật học thu nhỏ bằng kích thước một hạt phấn hoa để tìm hiểu vì sao những cây phong trong nhà kính ngừng phát triển. Bạn đáp xuống một chiếc lá xanh rộng nơi ánh nắng đổ xuống thành từng luồng vàng óng và bề mặt tỏa sáng màu ngọc lục bảo nơi diệp lục dày đặc trong các tế bào dưới chân bạn.\n\n  Một tiếng xì nhẹ thu hút ánh nhìn của bạn về cặp tế bào khí khổng đang co mở như hai chiếc miệng nhỏ — khí khổng — đưa khí cacbonic tràn vào. Sâu bên dưới, bạn cảm nhận dòng nước mát lành đang dâng lên từ rễ. Nhà máy đang hoạt động... nhưng một mảng lá đã trở nên nhợt nhạt và bất động, diệp lục phai màu và không còn bọt oxy nào nổi lên.\n\n  Máy quét cổ tay của bạn nhấp nháy: SẢN LƯỢNG GLUCOSE ĐANG GIẢM. Bạn bắt đầu từ đâu?\",\n\n  options: [\n    \"Leo tới một lục lạp phát sáng để quan sát diệp lục thu nhận ánh sáng mặt trời\",\n    \"Lách qua một khí khổng đang mở để lần theo dòng khí cacbonic đi vào\",\n    \"Đi theo gân lá xuống phía rễ để kiểm tra nguồn nước\",\n    \"Kiểm tra mảng lá nhợt nhạt nơi không có oxy thoát ra\"\n  ],\n  inventoryUpdate: { add: { name: \"Botanist's Wrist-Scanner\", type: \"permanent\" } },\n  voices: { \"Dr. Mira Solano\": \"Leda\", \"Guard Cell\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Cảnh mở đầu\". Một lệnh gọi Imagen riêng tạo ảnh cho cảnh; ba đoạn văn tách thành từng câu chạm để đọc to. Lựa chọn đầu tiên trả về một đối tượng lượt chơi, vd. { evaluation: \"Thông minh — diệp lục chính là nơi thu nhận năng lượng ánh sáng.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
         "headline": "Biến bài học thành câu chuyện tự chọn lối đi",
         "how": "Câu lệnh 'người dẫn truyện' nhúng bài học cùng khối lớp, giọng văn và sở thích rồi trả về một cảnh mở đầu: đoạn mô tả, đúng 4 lựa chọn, bản đồ giọng đọc và thông số âm thanh. Từ đó mỗi lựa chọn được nhấp lại gọi Gemini cho đối tượng lượt chơi cập nhật XP, năng lượng và cảnh tiếp theo.",
         "input_1": "Văn bản nguồn (3000 ký tự đầu của textToProcess)",
@@ -7026,7 +7027,7 @@
         "input_4": "Giọng kể chuyện hay chuẩn mực (isAdventureStoryMode)",
         "input_5": "studentInterests + ngữ cảnh tùy chỉnh/bản sắc bài học",
         "output_1": "Một đối tượng JSON cảnh mở đầu",
-        "output_2": "{ text (cảnh), options (đúng 4 chuỗi) }",
+        "output_2": "Đối tượng cảnh (cảnh và đúng 4 chuỗi): { text (scene), options (exactly 4 strings) }",
         "output_3": "inventoryUpdate, bản đồ voices, soundParams { atmosphere, element }",
         "output_4": "Các trường theo lượt (XP, năng lượng, vàng, cảnh tiếp theo) xuất hiện ở các lượt sau"
       },
@@ -7051,7 +7052,7 @@
         "input_2": "Nút bật xác minh độ chính xác bằng Google Search (checkAccuracyWithSearch, mặc định bật)",
         "input_3": "Ngôn ngữ giao diện (currentUiLanguage) — thêm translatedText khi không phải tiếng Anh",
         "input_4": "Ngữ cảnh phân hóa/chuẩn (differentiationContext)",
-        "output_1": "readingLevel { range (khoảng lớp), explanation }",
+        "output_1": "Cấp độ đọc (khoảng lớp và giải thích): readingLevel { range (grade band), explanation }",
         "output_2": "concepts: mảng string[] các thẻ khái niệm chính",
         "output_3": "accuracy { rating, reason, verifiedFacts[], discrepancies[], citations }",
         "output_4": "grammar: mảng string[] các lỗi (hoặc 'None detected')",
@@ -7085,7 +7086,7 @@
         "output_4": "Thêm theo yêu cầu: idea.worksheet (phiếu học tập) + idea.coverImage"
       },
       "concept_sort": {
-        "example": "{\n  categories:\n    c1 — Đầu vào (Nguyên liệu & Năng lượng lấy vào)     [bg-indigo-500]\n    c2 — Đầu ra (Được tạo ra hoặc giải phóng)           [bg-emerald-500]\n    c3 — Cấu trúc (Nơi diễn ra quá trình)               [bg-pink-500]\n\n  items:\n    i1 — \"Năng lượng ánh sáng mặt trời lá thu nhận\"         → c1  [biểu tượng: mặt trời]\n    i2 — \"Khí cacbonic lấy vào từ không khí\"                → c1  [biểu tượng: phân tử CO₂]\n    i3 — \"Nước hút từ đất qua rễ cây\"                       → c1  [biểu tượng: giọt nước + rễ]\n    i4 — \"Glucose, loại đường dự trữ năng lượng dùng sau\"   → c2  [biểu tượng: đường/năng lượng]\n    i5 — \"Oxy được giải phóng trở lại không khí\"            → c2  [biểu tượng: bong bóng O₂]\n    i6 — \"Diệp lục, sắc tố xanh trong lá cây\"               → c3  [biểu tượng: sắc tố xanh]\n    i7 — \"Khí khổng, những lỗ nhỏ trên lá\"                  → c3  [biểu tượng: lỗ khí trên lá]\n    i8 — \"Rễ cây hút nước từ trong đất\"                     → c3  [biểu tượng: rễ cây]\n}\n\nVì số mục để trống, quy tắc tự động tạo 8 thẻ ngắn; mỗi thẻ ≤ 6 từ nên đều có thêm biểu tượng vector đi kèm. Đáp án ngầm định: i5 (Oxy) → c2 (Đầu ra), và tương tự cho các thẻ khác.",
+        "example": "{\n  categories:\n    c1 — Inputs (Raw Materials & Energy Taken In)   [bg-indigo-500]\n    c2 — Outputs (Made or Released)                 [bg-emerald-500]\n    c3 — Structures (Where It Happens)              [bg-pink-500]\n\n  items:\n    i1 — \"Sunlight energy captured by the leaf\"              → c1  [icon: sun]\n    i2 — \"Carbon dioxide taken in from the air\"             → c1  [icon: CO₂ molecule]\n    i3 — \"Water absorbed from the soil through the roots\"   → c1  [icon: water drop + roots]\n    i4 — \"Glucose, a sugar that stores energy for later\"    → c2  [icon: sugar/energy]\n    i5 — \"Oxygen released back into the air\"                → c2  [icon: O₂ bubbles]\n    i6 — \"Chlorophyll, the green pigment in the leaf\"       → c3  [icon: green pigment]\n    i7 — \"Stomata, the tiny openings on the leaf\"           → c3  [icon: leaf pore]\n    i8 — \"Roots that pull water from the soil\"              → c3  [icon: roots]\n}\n\nVì số mục để trống, quy tắc tự động tạo 8 thẻ ngắn; mỗi thẻ ≤ 6 từ nên đều có thêm biểu tượng vector đi kèm. Đáp án ngầm định: i5 (Oxy) → c2 (Đầu ra), và tương tự cho các thẻ khác.",
         "headline": "Phân loại thuật ngữ chính vào đúng nhóm",
         "how": "Trình xử lý yêu cầu Gemini tạo 2–3 nhóm tương phản (hoặc dùng các nhóm giáo viên đã khóa) cùng bộ thẻ phù hợp cấp lớp, phân tích { categories, items } và tùy chọn vẽ biểu tượng vector cho từng thẻ ngắn. Học sinh kéo thẻ trong trò chơi phân loại và được chấm điểm theo categoryId của từng mục.",
         "input_1": "Văn bản nguồn (10.000 ký tự đầu của textToProcess)",
@@ -7205,7 +7206,7 @@
         "input_4": "Bao gồm gợi ý hình ảnh (mặc định bật) và Thêm sự thật thú vị từ web (mặc định tắt)",
         "input_5": "Cấp lớp đọc hiểu và hướng dẫn của giáo viên",
         "output_1": "content { title, instructions, cards[] } với schemaVersion 2",
-        "output_2": "Mỗi thẻ: { target, essentialFacts[], type, mode, aiExample hoặc scaffoldSteps hoặc coachPrompts, mapping, studentPrompt, reasoningPrompt }",
+        "output_2": "Mỗi thẻ: { target, essentialFacts[], type, mode, aiExample or scaffoldSteps or coachPrompts, mapping, studentPrompt, reasoningPrompt }",
         "output_3": "Một ảnh AI cho mỗi thẻ mẫu và thẻ có gợi ý, được mô tả theo ảnh đã vẽ cho trình đọc màn hình",
         "output_4": "Một mục Bạn có biết tùy chọn kèm liên kết cho mỗi mục tiêu, có ghi rõ nguồn",
         "output_5": "Luyện nhớ lại riêng tư cho từng học sinh, lưu trên thiết bị và không bao giờ xuất ra ngoài"
@@ -7219,7 +7220,7 @@
         "input_3": "Cấp lớp đọc hiểu (effectiveGrade)",
         "input_4": "Chủ đề (sourceTopic) làm tiêu đề dự phòng",
         "output_1": "Một đối tượng nội dung theo đúng templateType",
-        "output_2": "Cornell: { cues[], notes[] (hàng trống), summary, connections }",
+        "output_2": "Ghi chú Cornell (các hàng ghi chú trống): { cues[], notes[] (empty rows), summary, connections }",
         "output_3": "Ghi chú có hướng dẫn / Hỏi-Đáp / ghi chép hai cột: blanks[], pairs[] hoặc entries[]",
         "output_4": "Siêu dữ liệu lessonRef; vòng 'Nhận phản hồi AI' trả về bảng chấm riêng → XP"
       },
@@ -7294,7 +7295,7 @@
         "output_4": "Luôn có bảng tiêu chí (bảng markdown, Tiêu chí × Mức 1–5)"
       },
       "simplified": {
-        "example": "Văn bản Phân cấp (Lớp 5) — meta: \"Lớp 5 - Tiếng Anh\"\n\nCách Thực vật Tự tạo Thức ăn\n\nEm có bao giờ tự hỏi cây ăn bằng cách nào không? Cây không ăn thức ăn giống như chúng ta. Thay vào đó, chúng tự làm thức ăn bằng ánh sáng mặt trời. Quá trình kỳ diệu này gọi là quang hợp, được thực vật, tảo và cả một số vi khuẩn nhỏ sử dụng.\n\nCông việc diễn ra bên trong lá cây, nơi chứa đầy chất màu xanh gọi là diệp lục. Diệp lục hoạt động như một tấm pin mặt trời tí hon — nó thu lấy năng lượng từ mặt trời và giữ lại cho cây dùng.\n\nĐể tạo thức ăn, cây cần hai nguyên liệu chính. Thứ nhất, cây lấy vào một loại khí gọi là khí cacbonic từ không khí qua các lỗ nhỏ trên lá gọi là khí khổng. Thứ hai, cây hút nước từ đất qua rễ, gần giống như uống bằng ống hút.\n\nBây giờ cây ghép tất cả lại với nhau. Dùng năng lượng mặt trời đã thu giữ, cây kết hợp khí cacbonic và nước để tạo thành glucose — một loại đường dự trữ năng lượng cho sau này, giống như chuẩn bị hộp cơm trưa cho cả ngày.\n\nCòn có một sản phẩm phụ rất hữu ích nữa. Khi tạo glucose, cây giải phóng oxy trở lại không khí — chính là lượng oxy mà động vật và con người hít thở!\n\nKhông có quang hợp, cây không thể tự tạo thức ăn và không khí sẽ cạn dần oxy. Phần lớn sự sống trên Trái Đất phụ thuộc vào quá trình xanh thầm lặng diễn ra trong lá cây mỗi ngày này.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Đầu vào và Đầu ra\", \"data\": [{\"label\": \"Khí cacbonic (vào)\", \"value\": 6}, {\"label\": \"Nước (vào)\", \"value\": 6}, {\"label\": \"Glucose (ra)\", \"value\": 1}, {\"label\": \"Oxy (ra)\", \"value\": 6}] }]]",
+        "example": "Văn bản Phân cấp (Lớp 5) — meta: \"Lớp 5 - Tiếng Anh\"\n\nCách Thực vật Tự tạo Thức ăn\n\nEm có bao giờ tự hỏi cây ăn bằng cách nào không? Cây không ăn thức ăn giống như chúng ta. Thay vào đó, chúng tự làm thức ăn bằng ánh sáng mặt trời. Quá trình kỳ diệu này gọi là quang hợp, được thực vật, tảo và cả một số vi khuẩn nhỏ sử dụng.\n\nCông việc diễn ra bên trong lá cây, nơi chứa đầy chất màu xanh gọi là diệp lục. Diệp lục hoạt động như một tấm pin mặt trời tí hon — nó thu lấy năng lượng từ mặt trời và giữ lại cho cây dùng.\n\nĐể tạo thức ăn, cây cần hai nguyên liệu chính. Thứ nhất, cây lấy vào một loại khí gọi là khí cacbonic từ không khí qua các lỗ nhỏ trên lá gọi là khí khổng. Thứ hai, cây hút nước từ đất qua rễ, gần giống như uống bằng ống hút.\n\nBây giờ cây ghép tất cả lại với nhau. Dùng năng lượng mặt trời đã thu giữ, cây kết hợp khí cacbonic và nước để tạo thành glucose — một loại đường dự trữ năng lượng cho sau này, giống như chuẩn bị hộp cơm trưa cho cả ngày.\n\nCòn có một sản phẩm phụ rất hữu ích nữa. Khi tạo glucose, cây giải phóng oxy trở lại không khí — chính là lượng oxy mà động vật và con người hít thở!\n\nKhông có quang hợp, cây không thể tự tạo thức ăn và không khí sẽ cạn dần oxy. Phần lớn sự sống trên Trái Đất phụ thuộc vào quá trình xanh thầm lặng diễn ra trong lá cây mỗi ngày này.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Đầu vào và Đầu ra\", \"data\": [{\"label\": \"Carbon Dioxide (in)\", \"value\": 6}, {\"label\": \"Water (in)\", \"value\": 6}, {\"label\": \"Glucose (out)\", \"value\": 1}, {\"label\": \"Oxygen (out)\", \"value\": 6}] }]]",
         "headline": "Viết lại đoạn văn theo trình độ đọc mục tiêu",
         "how": "Với mỗi đoạn khoảng 9000 ký tự, công cụ chọn hướng dẫn độ phức tạp theo cấp lớp và viết lại văn bản, sau đó chạy kiểm tra số từ xác định rồi rút gọn hoặc mở rộng (gắn nhãn '(Refined)') nếu vượt ngưỡng. Kết quả được lưu dưới dạng chuỗi markdown thuần, không phải JSON đã phân tích.",
         "input_1": "Văn bản nguồn (textToProcess, chia từng đoạn ~9000 ký tự)",
@@ -11887,7 +11888,12 @@
     "create_adapted_copy_first": "Hãy tạo bản sao điều chỉnh trước khi thay đổi câu chữ của bản gốc.",
     "citation_safe_retained": "Thao tác điều chỉnh đã làm thay đổi trích dẫn nguồn, nên bản gốc an toàn về trích dẫn đã được giữ lại.",
     "project_file_too_large_64mb": "Tệp dự án này vượt quá giới hạn an toàn 64 MB.",
-    "original_reading_restored": "Bài đọc gốc của bạn đã trở lại. Bản viết lại giờ là một bài đọc riêng."
+    "original_reading_restored": "Bài đọc gốc của bạn đã trở lại. Bản viết lại giờ là một bài đọc riêng.",
+    "remediation_copy_unavailable": "Không thể lưu kết quả này vào Công việc gần đây. Hãy tải xuống dự án trước khi đóng thẻ.",
+    "remediation_recent_cleared": "Đã xóa các kết quả gần đây. Bộ nhớ đệm kiểm tra, tiến độ lô và trang cùng các tệp đã xuất được lưu riêng.",
+    "remediation_recent_clear_failed": "Không thể xóa một số kết quả gần đây. Hãy kiểm tra quyền truy cập bộ nhớ rồi thử lại.",
+    "remediation_recent_deleted": "Đã xóa kết quả này khỏi Công việc gần đây.",
+    "remediation_no_recovery_download": "Chế độ «Chỉ thẻ này» đang bật. Không có tệp khôi phục nào được tải xuống. Hãy giữ nguyên thẻ này mở để thử lại."
   },
   "large_file": {
     "modal_title": "Nhập tệp âm thanh lớn",
@@ -47507,7 +47513,8 @@
     "replace_starter": "Trong Code.gs, chọn toàn bộ mã ban đầu bằng Ctrl+A (Cmd+A trên Mac). Dán tập lệnh đã sao chép và lưu lại. Đổi tên dự án thành “AlloFlow Class Mailbox”.",
     "admin_from_properties": "Trong Cài đặt dự án → Thuộc tính tập lệnh, sao chép giá trị admin vào trường Mã quản trị bên dưới. Giữ bí mật mã này. Các yêu cầu web công khai không thể tạo mã.",
     "admin_autofill": "Mã quản trị (tự điền khi bạn sao chép tập lệnh, hoặc bạn có thể dán mã hiện có)",
-    "update_setup_notice": "Cập nhật lên v{version} để đơn giản hóa việc thiết lập quản trị và khắc phục vấn đề bảo mật và quyền riêng tư. Các mã, tệp Drive và dữ liệu lớp học hiện có vẫn được giữ lại. Giữ nguyên URL triển khai."
+    "update_setup_notice": "Cập nhật lên v{version} để đơn giản hóa việc thiết lập quản trị và khắc phục vấn đề bảo mật và quyền riêng tư. Các mã, tệp Drive và dữ liệu lớp học hiện có vẫn được giữ lại. Giữ nguyên URL triển khai.",
+    "live_retry": "Không thể tải Hộp thư trực tiếp. Đang tự động thử lại."
   },
   "standards_finder": {
     "ambiguous_framework": "Có nhiều kết quả khớp chính xác. Hãy chọn khung chuẩn mong muốn.",

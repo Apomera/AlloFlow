@@ -2941,7 +2941,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       // Round 6 (2026-11-23): every wrong option is a real misconception with its own one-line why in QUIZ_MISS
       // (keyed by question start + option TEXT, because the rotation below moves options). Sources are in QUIZ_WHY.
       var QUIZ = [
-        { q: 'What gas do cars produce that warms the Earth?', opts: ['Oxygen', 'Carbon dioxide', 'Nitrogen'], a: 1 },
+        { q: 'What gas do cars produce that warms the Earth?', opts: ['Oxygen', 'Carbon dioxide', 'Atmospheric nitrogen'], a: 1 },
         { q: 'Which uses less energy: walking or driving?', opts: ['Walking', 'Driving', 'They\'re the same'], a: 0 },
         { q: 'Solar panels get energy from...', opts: ['Warm air around them', 'The Sun', 'The wind'], a: 1 },
         { q: 'A European agency estimated that one grown tree takes in about how much CO₂ a year?', opts: ['About 2 kg', 'About 22 kg', 'About 220 kg'], a: 1 },
@@ -3068,7 +3068,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
       // the slot rotation above moves options). Shown only when that option was picked.
       var QUIZ_MISS = [
         ['What gas do cars', 'Oxygen', 'Engines use up oxygen from the air to burn fuel. They do not give it off, and oxygen does not trap heat.'],
-        ['What gas do cars', 'Nitrogen', 'Most of the air that goes through an engine is nitrogen, and most of it comes out unchanged. Nitrogen gas does not trap heat.'],
+        ['What gas do cars', 'Atmospheric nitrogen', 'Most of the air that goes through an engine is nitrogen, and most of it comes out unchanged. Nitrogen gas does not trap heat.'],
         ['Which uses less energy: walking', 'Driving', 'A car has to move a heavy machine as well as you, and it burns fuel the whole way. Your legs only move you.'],
         ['Which uses less energy: walking', 'They\'re the same', 'Moving a heavy car takes far more energy than moving just your body, so they are not the same.'],
         ['Solar panels get energy', 'Warm air around them', 'Solar panels make electricity from light, not from warm air. They still work on a cold, sunny day.'],

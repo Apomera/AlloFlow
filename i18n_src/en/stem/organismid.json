@@ -39,6 +39,9 @@
     "aria_stats": "Field taxonomy summary",
     "stat_taxa": "taxa explored",
     "stat_pairs": "lookalike pairs",
-    "stat_notes": "field notes"
+    "stat_notes": "field notes",
+    "listen_detail": "Listen",
+    "listen_example": "Listen to description",
+    "copy_journal": "Copy observation journal"
   }
 }

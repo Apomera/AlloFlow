@@ -219,7 +219,7 @@ function LiveSessionDockView(props) {
     return evidence;
   };
   return (
-<div ref={resolvedDockRef} data-live-session-dock="true" tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('live_dock.title') || 'Live Dashboard'} style={{width:'min(1180px, calc(100vw - 2rem))',maxHeight:'calc(100dvh - 2rem)',boxSizing:'border-box',overflowY:'auto',background:'white',borderRadius:16,border:'1px solid #cbd5e1',boxShadow:'0 24px 72px rgba(15,23,42,0.42)',padding:'1.1rem'}}>
+<div ref={resolvedDockRef} data-live-session-dock="true" data-help-key="live_session_dock" tabIndex={-1} role="dialog" aria-modal="true" aria-label={t('live_dock.title') || 'Live Dashboard'} style={{width:'min(1180px, calc(100vw - 2rem))',maxHeight:'calc(100dvh - 2rem)',boxSizing:'border-box',overflowY:'auto',background:'white',borderRadius:16,border:'1px solid #cbd5e1',boxShadow:'0 24px 72px rgba(15,23,42,0.42)',padding:'1.1rem'}}>
                 <div style={{position:'sticky',top:'-1.1rem',zIndex:4,display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,margin:'-1.1rem -1.1rem 0.7rem',padding:'0.9rem 1.1rem',background:'rgba(255,255,255,0.97)',borderBottom:'1px solid #e2e8f0',borderRadius:'16px 16px 0 0'}}>
                   <div style={{fontWeight:800,color:'#0f172a',fontSize:'0.95rem'}}>{t('live_dock.title') || 'Live Dashboard'}</div>
                   <div style={{display:'flex',alignItems:'center',gap:8}}>
@@ -228,12 +228,12 @@ function LiveSessionDockView(props) {
                         same summary + confirm as every other End Session. Older hosts
                         do not pass the handler, so the button waits for one. */}
                     {typeof requestEndLiveSession === 'function' && (
-                      <button type="button" data-live-dock-end-session="true" onClick={() => { setShowLiveDock(false); requestEndLiveSession(); }} style={{minHeight:44,background:'#fff1f2',color:'#9f1239',border:'1px solid #fecdd3',borderRadius:8,padding:'0.3rem 0.8rem',cursor:'pointer',fontWeight:700,fontSize:'0.8rem'}}>{t('session.action_end') || 'End Session'}</button>
+                      <button type="button" data-live-dock-end-session="true" data-help-key="live_session_dock_end" onClick={() => { setShowLiveDock(false); requestEndLiveSession(); }} style={{minHeight:44,background:'#fff1f2',color:'#9f1239',border:'1px solid #fecdd3',borderRadius:8,padding:'0.3rem 0.8rem',cursor:'pointer',fontWeight:700,fontSize:'0.8rem'}}>{t('session.action_end') || 'End Session'}</button>
                     )}
                     <button type="button" onClick={() => setShowLiveDock(false)} aria-label={t('common.close') || 'Close'} style={{minWidth:44,minHeight:44,background:'#f1f5f9',border:'none',borderRadius:6,padding:'0.15rem 0.5rem',cursor:'pointer',fontWeight:700}}>✕</button>
                   </div>
                 </div>
-                <button type="button" onClick={() => { setShowLiveDock(false); setShowSessionModal(true); }} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontFamily:'monospace',fontWeight:800,color:'#1e3a8a',fontSize:'0.85rem'}} aria-label={t('live_dock.session_code_aria') || 'Show session code and projection screen'}>
+                <button type="button" data-help-key="live_session_dock_code" onClick={() => { setShowLiveDock(false); setShowSessionModal(true); }} style={{background:'none',border:'none',padding:0,cursor:'pointer',fontFamily:'monospace',fontWeight:800,color:'#1e3a8a',fontSize:'0.85rem'}} aria-label={t('live_dock.session_code_aria') || 'Show session code and projection screen'}>
                   {(t('live_dock.code_label') || 'Code:') + ' ' + activeSessionCode}
                 </button>
                 {(() => {
@@ -257,7 +257,7 @@ function LiveSessionDockView(props) {
                     const syncAtMs = Number(lastSync?.at);
                     const ageSec = lastSync && Number.isFinite(syncAtMs) ? Math.max(0, Math.round((Date.now() - syncAtMs) / 1000)) : null;
                     return (
-                      <button type="button" onClick={() => { try { var rep = window.AlloModules && window.AlloModules.ErrorReporter; if (rep && typeof rep.canReport === 'function' && !rep.canReport()) return; if (window.__alloOpenDiagnosticsLog) window.__alloOpenDiagnosticsLog('session'); } catch (e) {} }}
+                      <button type="button" data-help-key="live_session_dock_health" onClick={() => { try { var rep = window.AlloModules && window.AlloModules.ErrorReporter; if (rep && typeof rep.canReport === 'function' && !rep.canReport()) return; if (window.__alloOpenDiagnosticsLog) window.__alloOpenDiagnosticsLog('session'); } catch (e) {} }}
                         aria-label={t('live_dock.health_aria') || 'Session health — open the session log'}
                         style={{display:'flex',alignItems:'center',gap:6,width:'100%',textAlign:'left',padding:'0.4rem 0.55rem',marginBottom:6,borderRadius:8,cursor:'pointer',fontSize:'0.72rem',fontWeight:700,fontFamily:'inherit',border:'1px solid ' + (problemIsCurrent ? '#fecaca' : lastSync ? '#bbf7d0' : '#cbd5e1'),background:problemIsCurrent ? '#fef2f2' : lastSync ? '#f0fdf4' : '#f8fafc',color:problemIsCurrent ? '#991b1b' : lastSync ? '#166534' : '#475569'}}>
                         <span aria-hidden="true">{problemIsCurrent ? '⚠️' : lastSync ? '🟢' : '○'}</span>

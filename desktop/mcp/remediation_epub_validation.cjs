@@ -88,26 +88,48 @@ function supportsAceNode(version=process.versions.node) {
   const [major,minor]=String(version).split('.').map(Number);
   return Number.isInteger(major)&&Number.isInteger(minor)&&(major>22||(major===22&&minor>=12));
 }
+function resolveEpubTools() {
+  const jar = process.env.ALLOFLOW_MCP_EPUBCHECK_JAR || path.join(__dirname, 'vendor', 'epubcheck', 'epubcheck.jar');
+  let ace = null; try { ace = require.resolve('@daisy/ace-cli/bin/ace.js', { paths: [__dirname, path.join(__dirname, 'runtime')] }); } catch (_) {}
+  const axePath = [
+    path.join(__dirname, 'vendor', 'axe.min.js'),
+    path.join(__dirname, 'vendor', 'axe-core', 'axe.min.js'),
+  ].find((p) => fs.existsSync(p)) || null;
+  return { jar, ace, axePath };
+}
 function runtimeWithProbe(probe) {
-  const jar=process.env.ALLOFLOW_MCP_EPUBCHECK_JAR||path.join(__dirname,'vendor','epubcheck','epubcheck.jar');
-  let ace=null;try{ace=require.resolve('@daisy/ace-cli/bin/ace.js',{paths:[__dirname,path.join(__dirname,'runtime')]});}catch(_){}
-  return {jar,ace,java:probe.java,javaPresent:probe.present,javaVersion:probe.version,javaError:probe.error,javaProbe:probe,nodeSupported:supportsAceNode()};
+  const { jar, ace } = resolveEpubTools();
+  return { jar, ace, java: probe.java, javaPresent: probe.present, javaVersion: probe.version, javaError: probe.error, javaProbe: probe, nodeSupported: supportsAceNode() };
 }
 function runtime() {
-  return runtimeWithProbe(javaRuntime(process.env.ALLOFLOW_MCP_JAVA_BIN||null));
+  return runtimeWithProbe(javaRuntime(process.env.ALLOFLOW_MCP_JAVA_BIN || null));
 }
 async function runtimeAsync(options) {
-  return runtimeWithProbe(await javaRuntimeAsync(process.env.ALLOFLOW_MCP_JAVA_BIN||null,options));
+  return runtimeWithProbe(await javaRuntimeAsync(process.env.ALLOFLOW_MCP_JAVA_BIN || null, options));
+}
+function capabilitiesFromRuntime(r) {
+  return { epubcheck: { installed: fs.existsSync(r.jar), version: '5.3.0', javaAvailable: r.javaPresent, javaVersion: r.javaVersion }, ace: { installed: !!r.ace, version: '1.4.6', nodeSupported: r.nodeSupported }, scope: 'Automated EPUB format and accessibility checks; human review remains necessary.' };
 }
 function capabilities() {
-  const r=runtime();return {epubcheck:{installed:fs.existsSync(r.jar),version:'5.3.0',javaAvailable:r.javaPresent,javaVersion:r.javaVersion},ace:{installed:!!r.ace,version:'1.4.6',nodeSupported:r.nodeSupported},scope:'Automated EPUB format and accessibility checks; human review remains necessary.'};
+  return capabilitiesFromRuntime(runtime());
+}
+async function capabilitiesAsync(options) {
+  return capabilitiesFromRuntime(await runtimeAsync(options));
 }
 function fingerprint() {
-  const r=runtime(),parts=[__filename,path.join(__dirname,'remediation_ace_worker.cjs'),path.join(__dirname,'remediation_ace_browser.cjs'),path.join(__dirname,'remediation_epub_archive.cjs'),path.join(__dirname,'vendor','manifest.json')];
+  const { jar, ace, axePath } = resolveEpubTools();
+  const parts = [__filename, path.join(__dirname, 'remediation_ace_worker.cjs'), path.join(__dirname, 'remediation_ace_browser.cjs'), path.join(__dirname, 'remediation_epub_archive.cjs'), path.join(__dirname, 'vendor', 'manifest.json')];
   // The official MCPB packer omits conventional package-lock.json files; the
   // builder preserves their exact bytes under this explicit evidence filename.
-  const lock=[path.join(__dirname,'runtime','package-lock.json'),path.join(__dirname,'..','runtime-dependencies.lock.json'),path.join(__dirname,'..','package-lock.json')].find(p=>fs.existsSync(p));if(lock)parts.push(lock);
-  return digest(JSON.stringify({node:process.versions.node,files:parts.map(p=>fs.existsSync(p)?digest(fs.readFileSync(p)):null),jar:fs.existsSync(r.jar)?digest(fs.readFileSync(r.jar)):null,ace:r.ace?digest(fs.readFileSync(r.ace)):null}));
+  const lock = [path.join(__dirname, 'runtime', 'package-lock.json'), path.join(__dirname, '..', 'runtime-dependencies.lock.json'), path.join(__dirname, '..', 'package-lock.json')].find(p => fs.existsSync(p)); if (lock) parts.push(lock);
+  return digest(JSON.stringify({
+    node: process.versions.node,
+    auditEngine: String(process.env.ALLOFLOW_MCP_EPUB_AUDIT_ENGINE || ''),
+    files: parts.map(p => fs.existsSync(p) ? digest(fs.readFileSync(p)) : null),
+    jar: fs.existsSync(jar) ? digest(fs.readFileSync(jar)) : null,
+    ace: ace ? digest(fs.readFileSync(ace)) : null,
+    axe: axePath ? digest(fs.readFileSync(axePath)) : null,
+  }));
 }
 function parseEpubcheck(report) {
   const count=x=>Number.isSafeInteger(x)&&x>=0?x:null;
@@ -192,51 +214,150 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
     };
     walk(extractDir);
     if (!xhtmlFiles.length) throw Error('EPUB contained no XHTML documents to audit.');
-    if (log) log('Checking EPUB accessibility with Playwright + vendored axe-core fallback (' + xhtmlFiles.length + ' document(s))…');
-    browser = await chrome.chromium.launch({ headless: true, args: CHROMIUM_PRIVACY_ARGS.slice() });
-    const context = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: true });
-    await context.route('**/*', (route) => {
-      const u = route.request().url();
-      if (u === 'about:blank' || u.startsWith('data:')) return route.continue();
-      return route.abort('blockedbyclient');
+    xhtmlFiles.sort((a, b) => {
+      const ra = path.relative(extractDir, a).replace(/\\/g, '/');
+      const rb = path.relative(extractDir, b).replace(/\\/g, '/');
+      return ra < rb ? -1 : (ra > rb ? 1 : 0);
     });
-    const axeSrc = fs.readFileSync(axePath, 'utf8');
-    // The same four page-level rules DAISY Ace turns off for EPUB (ace-core ace-axe.js).
-    const ACE_OFF_RULES = ['bypass', 'landmark-complementary-is-top-level', 'page-has-heading-one', 'region'];
-    let failures = 0, reviewFindings = 0, assertions = 0;
-    const perDoc = [];
-    for (const docPath of xhtmlFiles.slice(0, 60)) {
-      if (signal && signal.aborted) throw Object.assign(Error('EPUB validation cancelled'), { code: 'ALLOFLOW_VALIDATION_CANCELLED' });
-      const html = fs.readFileSync(docPath, 'utf8');
-      const page = await context.newPage();
-      try {
-        await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: Math.min(30000, timeoutMs) });
-        await page.addScriptTag({ content: axeSrc });
-        const axeRes = await page.evaluate((off) => window.axe.run(document, {
-          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
-          rules: Object.fromEntries(off.map((id) => [id, { enabled: false }])),
-        }), ACE_OFF_RULES);
-        const vCount = Array.isArray(axeRes.violations) ? axeRes.violations.length : 0;
-        const incCount = Array.isArray(axeRes.incomplete) ? axeRes.incomplete.length : 0;
-        const passCount = Array.isArray(axeRes.passes) ? axeRes.passes.length : 0;
-        failures += vCount;
-        reviewFindings += incCount;
-        assertions += vCount + incCount + passCount;
-        perDoc.push({ file: path.relative(extractDir, docPath).replace(/\\/g, '/'), violations: (axeRes.violations || []).map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: (v.nodes || []).length })), incomplete: incCount, passes: passCount });
-      } finally {
-        await page.close().catch(() => {});
-      }
-    }
-    const reportPayload = { engine: 'playwright-axe-fallback', auditedAt: new Date().toISOString(), documents: perDoc, failures, reviewFindings, assertions };
-    if (outPath) fs.writeFileSync(outPath, JSON.stringify(reportPayload, null, 2), 'utf8');
-    return {
-      status: failures > 0 ? 'failed' : (reviewFindings > 0 ? 'review-required' : 'passed'),
-      engine: 'playwright-axe-fallback',
-      failures,
-      reviewFindings,
-      assertions,
-      version: 'axe-playwright-fallback',
+    const sanitizeEpubHtmlForAudit = (raw) => {
+      let out = String(raw || '')
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '')
+        .replace(/<script\b[^>]*\/?>/gi, '')
+        .replace(/<(?:iframe|object|embed|base)\b[^>]*>[\s\S]*?<\/(?:iframe|object|embed)\s*>/gi, '')
+        .replace(/<(?:iframe|object|embed|base)\b[^>]*\/?>/gi, '')
+        .replace(/<meta\b[^>]*\bhttp-equiv\s*=\s*["']?\s*(?:refresh|content-security-policy)\b[^>]*>/gi, '');
+      out = out.replace(/<([a-zA-Z][a-zA-Z0-9:-]*)([\s/]+(?:[^>"']|"[^"]*"|'[^']*')*)>/g, (_m, tag, attrs) => {
+        const cleaned = attrs
+          .replace(/[\s/]+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+)/gi, '')
+          .replace(/[\s/]+(href|src|xlink:href|formaction|action)\s*=\s*(?:"\s*(?:javascript|vbscript):[^"]*"|'\s*(?:javascript|vbscript):[^']*')/gi, '');
+        return '<' + tag + cleaned + '>';
+      });
+      return out;
     };
+    const MAX_DOCS = 60;
+    const truncated = xhtmlFiles.length > MAX_DOCS;
+    const auditedFiles = xhtmlFiles.slice(0, MAX_DOCS);
+    const deadline = Date.now() + Math.max(5000, Number(timeoutMs) || 180000);
+    if (log) log('Checking EPUB accessibility with Playwright + vendored axe-core fallback (' + auditedFiles.length + '/' + xhtmlFiles.length + ' document(s))…');
+    browser = await chrome.chromium.launch({ headless: true, args: CHROMIUM_PRIVACY_ARGS.slice() });
+    const onAbort = () => { if (browser) browser.close().catch(() => {}); };
+    if (signal) {
+      if (signal.aborted) throw Object.assign(Error('EPUB validation cancelled'), { code: 'ALLOFLOW_VALIDATION_CANCELLED' });
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+    try {
+      const axeSrc = fs.readFileSync(axePath, 'utf8');
+      const AUDIT_ORIGIN = 'https://epub-audit.alloflow.invalid';
+      const AXE_URL = AUDIT_ORIGIN + '/__alloflow_axe__.js';
+      const AUDIT_CSP = "default-src 'none'; script-src 'self'; script-src-attr 'none'; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; media-src 'none'";
+      const currentDocs = new Map();
+      let allowAxeScript = false;
+      const context = await browser.newContext({ serviceWorkers: 'block', javaScriptEnabled: true });
+      await context.route('**/*', (route) => {
+        const req = route.request();
+        const u = req.url();
+        if (currentDocs.has(u) && req.resourceType() === 'document') {
+          return route.fulfill({
+            status: 200,
+            contentType: 'text/html; charset=utf-8',
+            headers: { 'Content-Security-Policy': AUDIT_CSP, 'X-Content-Type-Options': 'nosniff' },
+            body: currentDocs.get(u),
+          });
+        }
+        if (allowAxeScript && u === AXE_URL && req.resourceType() === 'script') {
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/javascript; charset=utf-8',
+            headers: { 'X-Content-Type-Options': 'nosniff' },
+            body: axeSrc,
+          });
+        }
+        if (u === 'about:blank') return route.continue();
+        if (req.resourceType() === 'image' && /^data:image\/(?:png|jpeg|jpg|gif|webp|avif);base64,[A-Za-z0-9+/=]+$/i.test(u)) {
+          return route.continue();
+        }
+        return route.abort('blockedbyclient');
+      });
+      const raceDoc = (promise, ms, label) => {
+        let tmr = null;
+        return Promise.race([
+          promise,
+          new Promise((_res, rej) => {
+            tmr = setTimeout(() => rej(Error('EPUB accessibility fallback timed out during ' + label + '.')), Math.max(100, ms));
+            if (tmr.unref) tmr.unref();
+          }),
+        ]).finally(() => { if (tmr) clearTimeout(tmr); });
+      };
+      // The same four page-level rules DAISY Ace turns off for EPUB (ace-core ace-axe.js).
+      const ACE_OFF_RULES = ['bypass', 'landmark-complementary-is-top-level', 'page-has-heading-one', 'region'];
+      let failures = 0, reviewFindings = 0, assertions = 0;
+      const perDoc = [];
+      let docIndex = 0;
+      for (const docPath of auditedFiles) {
+        if (signal && signal.aborted) throw Object.assign(Error('EPUB validation cancelled'), { code: 'ALLOFLOW_VALIDATION_CANCELLED' });
+        const remainingMs = deadline - Date.now();
+        if (remainingMs <= 0) throw Error('EPUB accessibility fallback timed out after ' + Math.round((Number(timeoutMs) || 180000) / 1000) + 's.');
+        const html = sanitizeEpubHtmlForAudit(fs.readFileSync(docPath, 'utf8'));
+        const docUrl = AUDIT_ORIGIN + '/doc-' + (++docIndex) + '.html';
+        currentDocs.set(docUrl, html);
+        const page = await context.newPage();
+        try {
+          await page.goto(docUrl, { waitUntil: 'load', timeout: Math.min(30000, remainingMs) });
+          const leftAfterLoad = deadline - Date.now();
+          if (leftAfterLoad <= 0) throw Error('EPUB accessibility fallback timed out.');
+          allowAxeScript = true;
+          try {
+            await raceDoc(page.addScriptTag({ url: AXE_URL }), Math.min(30000, leftAfterLoad), 'axe script injection');
+          } finally {
+            allowAxeScript = false;
+          }
+          const leftForAxe = deadline - Date.now();
+          if (leftForAxe <= 0) throw Error('EPUB accessibility fallback timed out.');
+          const axeRes = await raceDoc(page.evaluate((off) => window.axe.run(document, {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+            rules: Object.fromEntries(off.map((id) => [id, { enabled: false }])),
+          }), ACE_OFF_RULES), Math.min(60000, leftForAxe), 'axe.run');
+          const vCount = Array.isArray(axeRes.violations) ? axeRes.violations.length : 0;
+          const incCount = Array.isArray(axeRes.incomplete) ? axeRes.incomplete.length : 0;
+          const passCount = Array.isArray(axeRes.passes) ? axeRes.passes.length : 0;
+          failures += vCount;
+          reviewFindings += incCount;
+          assertions += vCount + incCount + passCount;
+          perDoc.push({ file: path.relative(extractDir, docPath).replace(/\\/g, '/'), violations: (axeRes.violations || []).map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: (v.nodes || []).length })), incomplete: incCount, passes: passCount });
+        } finally {
+          currentDocs.delete(docUrl);
+          await page.close().catch(() => {});
+        }
+      }
+      const omittedDocuments = Math.max(0, xhtmlFiles.length - auditedFiles.length);
+      const reportPayload = {
+        engine: 'playwright-axe-fallback',
+        auditedAt: new Date().toISOString(),
+        documents: perDoc,
+        totalDocuments: xhtmlFiles.length,
+        auditedDocuments: auditedFiles.length,
+        omittedDocuments,
+        truncated,
+        failures,
+        reviewFindings,
+        assertions,
+      };
+      if (outPath) fs.writeFileSync(outPath, JSON.stringify(reportPayload, null, 2), 'utf8');
+      return {
+        status: failures > 0 ? 'failed' : ((reviewFindings > 0 || truncated) ? 'review-required' : 'passed'),
+        engine: 'playwright-axe-fallback',
+        failures,
+        reviewFindings,
+        assertions,
+        truncated,
+        totalDocuments: xhtmlFiles.length,
+        auditedDocuments: auditedFiles.length,
+        omittedDocuments,
+        version: 'axe-playwright-fallback',
+      };
+    } finally {
+      if (signal) { try { signal.removeEventListener('abort', onAbort); } catch (_) {} }
+    }
   } finally {
     if (browser) await browser.close().catch(() => {});
     try { fs.rmSync(extractParent, { recursive: true, force: true }); } catch (_) {}
@@ -274,8 +395,9 @@ async function validate(filePath,options={}) {
       if(!r.javaPresent)throw Error(javaUnavailableMessage(r.javaProbe,'EPUBCheck'));
       const reportPath=path.join(scratch,'epubcheck.json');log('Checking EPUB format with EPUBCheck…');
       const result=await run(r.java,['-jar',r.jar,'--json',reportPath,snapshot],{signal,env,cwd:scratch,timeoutMs});
-      const report=readJson(reportPath);save('epubcheckReport',stem+'-epubcheck.json',reportPath);const parsed=parseEpubcheck(report);
-      if(result.code!==0&&parsed.status==='passed')throw Error('EPUBCheck exited unsuccessfully despite a passing report.');return parsed;
+      const report=readJson(reportPath);const parsed=parseEpubcheck(report);
+      if(result.code!==0&&parsed.status==='passed')throw Error('EPUBCheck exited unsuccessfully despite a passing report.');
+      save('epubcheckReport',stem+'-epubcheck.json',reportPath);return parsed;
     });
     await stage('ace',async()=>{
       if(checks.epubcheck.status==='failed')return {status:'not-run',reason:'Resolve EPUB format errors before accessibility checking.'};
@@ -298,8 +420,9 @@ async function validate(filePath,options={}) {
         {signal,env:{...env,PUPPETEER_EXECUTABLE_PATH:executable,PUPPETEER_SKIP_DOWNLOAD:'true',ACE_TIMEOUT_INITIAL:'30000'},cwd:scratch,ipc:true,timeoutMs});
       const reportPath=path.join(out,'report.json');
       if(!fs.existsSync(reportPath))throw Error('Ace produced no report (exit '+result.code+'): '+String(result.output||'').trim().slice(-600));
-      const report=readJson(reportPath);save('epubAccessibilityReport',stem+'-ace.json',reportPath);const parsed=parseAce(report);
-      if((result.code!==0&&result.code!==2)||(result.code===2&&parsed.status==='passed'))throw Error('Ace exited unsuccessfully or contradicted its report.');return Object.assign({ engine: 'daisy-ace' }, parsed);
+      const report=readJson(reportPath);const parsed=parseAce(report);
+      if((result.code!==0&&result.code!==2)||(result.code===2&&parsed.status==='passed'))throw Error('Ace exited unsuccessfully or contradicted its report.');
+      save('epubAccessibilityReport',stem+'-ace.json',reportPath);return Object.assign({ engine: 'daisy-ace' }, parsed);
     });
     if(await fileDigest(filePath)!==inputSha256)throw Error('EPUB changed after its validation snapshot.');
     const reviewRequired=Object.values(checks).some(c=>c.status!=='passed');
@@ -314,4 +437,4 @@ async function validate(filePath,options={}) {
     }
   }
 }
-module.exports={validate,capabilities,fingerprint,parseEpubcheck,parseAce,run,runPlaywrightAxeEpubAudit,javaRuntime,javaRuntimeAsync,javaUnavailableMessage,supportsAceNode};
+module.exports={validate,capabilities,capabilitiesAsync,fingerprint,parseEpubcheck,parseAce,run,runPlaywrightAxeEpubAudit,javaRuntime,javaRuntimeAsync,javaUnavailableMessage,supportsAceNode};

@@ -52,8 +52,8 @@ Piper for other configured languages; `narration_voice` defaults to `auto`.
 Language comes from the HTML `lang` attribute, with an explicit BCP-47 override
 through `narration_language`. Missing metadata assumes English with a report warning.
 `document_narration_voices` lists 29 configured Piper language defaults and model cards.
-Accessible structural announcements are localized in en/es/fr/de/pt/it; the other
-configured languages support natural narration. Voice configuration does not mean
+Accessible structural announcements are localized in 15 languages (`en`, `es`, `fr`, `de`, `pt`, `it`, `ar`, `ru`, `uk`, `vi`, `zh`, `nl`, `pl`, `tr`, `sv`); the other
+configured languages support natural narration. Pass `repeat_table_headers: true` on `document_narration_preflight`, `document_narrate_start`, or `pdf_remediate_agent_start` to announce row and column headers before each data cell. Voice configuration does not mean
 every voice has been downloaded or listening-tested. Piper uses the catalog's default
 locale for each base language; it does not translate text. Language-tagged blocks and inline phrases inherit their nearest HTML language tag and switch voices
 automatically, including nested phrases in headings, lists, tables and captions.
@@ -938,7 +938,7 @@ node desktop/mcp/verify_mcpb_artifact.cjs path/to/alloflow-remediation.mcpb.
 
 ## Protocol Primitives, Toolset Filtering, PDF/UA-2 & Offline Fonts
 
-- **Opt-in toolset filtering (`ALLOFLOW_MCP_TOOLSETS`):** Set `ALLOFLOW_MCP_TOOLSETS` to a comma-separated subset of `core,audit,remediate,edit,export,narrate,jobs,agent` (default: all 47 tools, <65 KB serialized `tools/list` schema) to trim tool-list context overhead for specialized hosts.
+- **Opt-in toolset filtering (`ALLOFLOW_MCP_TOOLSETS`):** Set `ALLOFLOW_MCP_TOOLSETS` to a comma-separated subset of `setup,core,jobs,agent,audit,edit,export,narration,authoring` (default: all 47 tools, <65 KB serialized `tools/list` schema; deprecated legacy aliases `remediate`, `narrate`, and `agent_bridge` are mapped with a stderr warning, while unknown tokens fail closed) to trim tool-list context overhead for specialized hosts.
 - **Bidirectional & push-reactive MCP primitives:** On `initialize`, the server detects client support for `roots/list` (automatic workspace root confinement when `ALLOFLOW_MCP_ALLOWED_ROOTS` is unset), `sampling/createMessage` (native keyless model turns without manual chat polling, with automatic fallback to `remediation_agent_requests` / `remediation_agent_respond_batch` on rejection; opt out via `ALLOFLOW_MCP_DISABLE_SAMPLING=1`), and `elicitation/create` (protocol-enforced human confirmation for `pdf_release_held_tagged_pdf`, `pdf_finalize_edited_html`, and `pdf_finalize_edited_html_start`). Clients can also use `completion/complete` (for job IDs and prompt goals) and `logging/setLevel` (`notifications/message`).
 - **Live MCP Resource Templates & Subscriptions (`resources/templates/list`, `resources/subscribe`):** Exposes read-only job templates `alloflow://jobs/{job_id}/status`, `alloflow://jobs/{job_id}/events`, and `alloflow://jobs/{job_id}/result` via `resources/read`, with live `notifications/resources/updated` push notifications via `resources/subscribe` / `resources/unsubscribe`.
 - **PDF/UA-1, PDF/UA-2 (`pdfua_part: 1 | 2`) & `export_mode: "original_layout" | "clean_rebuild"`:** Remediation and finalize tools accept optional `pdfua_part` (`1` default, `2` for ISO 14289-2:2024 with PDF 2.0 `/Version /2.0`, `http://iso.org/pdf2/ssn` namespace, `/SD` structure destinations on outlines and internal links, and MathML `/AF`) and optional `export_mode` (`"original_layout"` default, `"clean_rebuild"` for Chromium HarfBuzz/BiDi + MathML re-typesetting across PDF and non-PDF inputs). `pdf_validate_ua` accepts `profile: "ua1"` (default) or `"ua2"` to run the bundled offline veraPDF CLI locally.

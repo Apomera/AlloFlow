@@ -816,6 +816,7 @@ function AnalysisView(props) {
   const ideaTypes = [['brainstorm', analysisLabel('sidebar.tool_brainstorm', 'Discussion activity')], ['quiz', analysisLabel('sidebar.tool_quiz', 'Quiz')], ['outline', analysisLabel('sidebar.tool_outline', 'Graphic organizer')], ['sentence-frames', analysisLabel('sidebar.tool_sentence_frames', 'Sentence frames')]];
   const targetFitCard = (targetsDiffer || gradeFit || complexityTarget && !englishSource || dok) && /*#__PURE__*/React.createElement("section", {
     "data-analysis-target-fit": true,
+    "data-help-key": "analysis_target_fit",
     className: "bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6 text-sm text-slate-700"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-xs font-bold text-slate-600 uppercase tracking-wider mb-3"
@@ -1267,6 +1268,7 @@ function AnalysisView(props) {
   }, analysisLabel('analysis.read_with_supports', 'Read with supports'), shownPassageLanguage ? /*#__PURE__*/React.createElement(React.Fragment, null, " · ", languageLabel(shownPassageLanguage)) : null);
   const readingRoleControl = /*#__PURE__*/React.createElement("section", {
     "data-source-instructional-role": readingProfile.role,
+    "data-help-key": "analysis_reading_role",
     className: "rounded-xl border border-slate-200 bg-white p-3 text-sm text-slate-800"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
@@ -1301,6 +1303,7 @@ function AnalysisView(props) {
   const passageButton = pressed => 'min-h-9 rounded-lg border px-3 text-xs font-bold focus-visible:ring-2 focus-visible:ring-indigo-500 ' + (pressed ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-indigo-400');
   const passageLanguageBar = (passageVersions.length > 0 || passageCandidates.length > 0 || refreshLanguages.length > 0) && /*#__PURE__*/React.createElement("div", {
     "data-passage-languages": true,
+    "data-help-key": "analysis_passage_languages",
     className: "mb-4 space-y-2 font-sans"
   }, refreshLanguages.length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-passage-refresh": true,
@@ -1369,6 +1372,7 @@ function AnalysisView(props) {
   }, analysisLabel('analysis.source_translation_note', 'This companion translation does not replace the original source used for activities or reading-level results.')));
   const reportLanguageControl = reportLanguages.length > 0 && /*#__PURE__*/React.createElement("section", {
     "data-analysis-report-language": true,
+    "data-help-key": "analysis_report_language",
     className: "rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-800"
   }, /*#__PURE__*/React.createElement("label", {
     className: "flex flex-wrap items-center gap-3 font-bold"
@@ -1754,6 +1758,7 @@ function AnalysisView(props) {
     className: "bg-indigo-50 text-indigo-700 px-3 py-1 rounded-md text-sm font-medium border border-indigo-100"
   }, formatInlineText(concept, false)))), vocabularyList.length > 0 && /*#__PURE__*/React.createElement("div", {
     "data-analysis-vocabulary": true,
+    "data-help-key": "analysis_vocab_actions",
     className: "mt-4 pt-4 border-t border-slate-100"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2 mb-3"
@@ -2113,6 +2118,7 @@ ${safeOriginalText}
     };
     return /*#__PURE__*/React.createElement("div", {
       id: "analysis-sec-grammar",
+      "data-help-key": "analysis_grammar_review",
       tabIndex: -1,
       className: "bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6"
     }, /*#__PURE__*/React.createElement("div", {
@@ -2218,6 +2224,7 @@ ${safeOriginalText}
     className: "min-h-11 rounded-full border border-violet-300 bg-white px-3 font-bold text-violet-800 hover:bg-violet-100"
   }, analysisLabel('analysis.source_updated_undo', 'Undo this change'))), /*#__PURE__*/React.createElement("div", {
     id: "analysis-sec-source",
+    "data-help-key": "analysis_source_tools",
     tabIndex: -1,
     "data-karaoke-active": passageIsSpeaking && useAnalysisKaraoke ? 'true' : undefined,
     className: 'bg-slate-50 p-6 rounded-xl border relative group transition-colors motion-reduce:transition-none ' + (passageIsSpeaking && useAnalysisKaraoke ? 'border-amber-400 ring-2 ring-amber-400' : 'border-slate-400')

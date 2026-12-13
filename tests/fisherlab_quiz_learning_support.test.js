@@ -30,7 +30,7 @@ describe('Fisher Lab quiz learning support', () => {
       [0, 'Either side', 'direction matters'],
       [0, 'Stop and wait', 'not an instruction to stop'],
       [4, 'The highest water level of the day', 'high tide'],
-      [4, 'A whole day without a change in water level', 'whole day'],
+      [4, 'A whole day without any change in the water level', 'whole day'],
       [4, 'The lowest water level at every location', 'low tide'],
       [8, 'Nun', 'conical top'],
       [8, 'Sphere', 'sphere is round'],

@@ -187,7 +187,7 @@ var MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, onEx
   if (proficiency >= 90) ratingLabel = t("adventure.mission_report.rating2_strong") || "Strong Command";
   else if (proficiency >= 70) ratingLabel = t("adventure.mission_report.rating2_solid") || "Solid Command";
   else if (proficiency >= 50) ratingLabel = t("adventure.mission_report.rating2_developing") || "Developing";
-  return /* @__PURE__ */ React.createElement("div", { ref: reportRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "adventure-mission-report-title", "data-adventure-ui": "dark", className: "fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in duration-700 motion-reduce:animate-none p-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-900 w-full max-w-md rounded-3xl border-4 border-yellow-500 shadow-[0_0_50px_rgba(234,179,8,0.3)] overflow-hidden relative transform scale-100 animate-in zoom-in-95 duration-500 motion-reduce:animate-none flex flex-col max-h-[90vh]" }, /* @__PURE__ */ React.createElement("div", { className: "bg-yellow-500 p-4 text-center shrink-0" }, /* @__PURE__ */ React.createElement("h2", { id: "adventure-mission-report-title", className: "text-3xl font-black text-slate-900 uppercase tracking-widest drop-shadow-sm flex items-center justify-center gap-2" }, /* @__PURE__ */ React.createElement(Trophy, { size: 32, "aria-hidden": "true" }), " ", t("adventure.mission_report.title")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2 text-slate-900 font-bold text-sm opacity-80 mt-1" }, /* @__PURE__ */ React.createElement("span", null, t("adventure.mission_report.status_success")), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), /* @__PURE__ */ React.createElement("span", null, (/* @__PURE__ */ new Date()).toLocaleDateString()))), /* @__PURE__ */ React.createElement("div", { className: "p-8 space-y-6 relative z-10 text-white overflow-y-auto custom-scrollbar flex-grow" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none" }), /* @__PURE__ */ React.createElement("div", { className: "text-center mb-2 relative z-20" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-yellow-500 uppercase tracking-widest mb-1" }, t("adventure.mission_report.final_score")), /* @__PURE__ */ React.createElement("div", { className: "text-6xl font-black text-white tracking-tighter drop-shadow-lg" }, totalXpEarned), /* @__PURE__ */ React.createElement("div", { className: "inline-block bg-indigo-600 px-3 py-1 rounded-full border border-indigo-400 shadow-sm text-sm font-bold mt-2" }, t("adventure.mission_report.level_achieved", { level: safeLevel }))), /* @__PURE__ */ React.createElement("div", { className: "relative z-20" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-bold mb-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-cyan-400 uppercase" }, performanceLabel), /* @__PURE__ */ React.createElement("span", { className: "text-white" }, proficiency, "/100 (", ratingLabel, ")")), /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": performanceLabel, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": proficiency, "aria-valuetext": `${proficiency}/100 (${ratingLabel})`, className: "h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-700 relative" }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { ref: reportRef, role: "dialog", "aria-modal": "true", "aria-labelledby": "adventure-mission-report-title", "data-adventure-ui": "dark", "data-help-key": "adventure_mission_report", className: "fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in duration-700 motion-reduce:animate-none p-4" }, /* @__PURE__ */ React.createElement("div", { className: "bg-slate-900 w-full max-w-md rounded-3xl border-4 border-yellow-500 shadow-[0_0_50px_rgba(234,179,8,0.3)] overflow-hidden relative transform scale-100 animate-in zoom-in-95 duration-500 motion-reduce:animate-none flex flex-col max-h-[90vh]" }, /* @__PURE__ */ React.createElement("div", { className: "bg-yellow-500 p-4 text-center shrink-0" }, /* @__PURE__ */ React.createElement("h2", { id: "adventure-mission-report-title", className: "text-3xl font-black text-slate-900 uppercase tracking-widest drop-shadow-sm flex items-center justify-center gap-2" }, /* @__PURE__ */ React.createElement(Trophy, { size: 32, "aria-hidden": "true" }), " ", t("adventure.mission_report.title")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-2 text-slate-900 font-bold text-sm opacity-80 mt-1" }, /* @__PURE__ */ React.createElement("span", null, t("adventure.mission_report.status_success")), /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), /* @__PURE__ */ React.createElement("span", null, (/* @__PURE__ */ new Date()).toLocaleDateString()))), /* @__PURE__ */ React.createElement("div", { className: "p-8 space-y-6 relative z-10 text-white overflow-y-auto custom-scrollbar flex-grow" }, /* @__PURE__ */ React.createElement("div", { className: "absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none" }), /* @__PURE__ */ React.createElement("div", { className: "text-center mb-2 relative z-20" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold text-yellow-500 uppercase tracking-widest mb-1" }, t("adventure.mission_report.final_score")), /* @__PURE__ */ React.createElement("div", { className: "text-6xl font-black text-white tracking-tighter drop-shadow-lg" }, totalXpEarned), /* @__PURE__ */ React.createElement("div", { className: "inline-block bg-indigo-600 px-3 py-1 rounded-full border border-indigo-400 shadow-sm text-sm font-bold mt-2" }, t("adventure.mission_report.level_achieved", { level: safeLevel }))), /* @__PURE__ */ React.createElement("div", { className: "relative z-20" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-xs font-bold mb-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-cyan-400 uppercase" }, performanceLabel), /* @__PURE__ */ React.createElement("span", { className: "text-white" }, proficiency, "/100 (", ratingLabel, ")")), /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": performanceLabel, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": proficiency, "aria-valuetext": `${proficiency}/100 (${ratingLabel})`, className: "h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-700 relative" }, /* @__PURE__ */ React.createElement(
     "div",
     {
       className: "h-full bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all duration-1000 ease-out motion-reduce:transition-none",
@@ -197,6 +197,7 @@ var MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, onEx
     "button",
     {
       type: "button",
+      "data-help-key": "adventure_mission_report_storybook",
       onClick: onExport,
       disabled: isProcessing,
       className: "w-full min-h-11 py-3 rounded-xl font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors motion-reduce:transition-none shadow-lg flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-800"
@@ -207,6 +208,7 @@ var MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, onEx
     "button",
     {
       type: "button",
+      "data-help-key": "adventure_mission_report_continue",
       onClick: () => {
         onClose();
         if (onContinue) onContinue();
@@ -221,6 +223,7 @@ var MissionReportCard = React.memo(({ adventureState, globalLevel, onClose, onEx
     {
       "aria-label": t("adventure.new_game") || "New Game",
       type: "button",
+      "data-help-key": "adventure_mission_report_new_game",
       onClick: () => {
         onClose();
         if (onNewGame) onNewGame();
@@ -2109,6 +2112,7 @@ var DiceOverlay = React.memo(({ result, onComplete }) => {
       ref: diceRef,
       "data-adventure-dice": "",
       "data-adventure-ui": "dark",
+      "data-help-key": "adventure_dice_overlay",
       role: "dialog",
       "aria-modal": "true",
       "aria-labelledby": "adventure-dice-result",
@@ -2121,6 +2125,7 @@ var DiceOverlay = React.memo(({ result, onComplete }) => {
       "button",
       {
         type: "button",
+        "data-help-key": "adventure_dice_skip",
         onClick: (e) => {
           e.stopPropagation();
           onCompleteRef.current();

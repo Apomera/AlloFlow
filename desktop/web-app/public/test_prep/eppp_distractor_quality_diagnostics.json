@@ -4,7 +4,7 @@
   "reportType": "warning-only-editorial-diagnostics",
   "reviewedAt": "2026-07-16",
   "sourceFile": "test_prep/eppp_native_items.json",
-  "sourceSha256": "72151af6323f45c0ab7774a8fd7eb5184c937703b42b9664a9b005245294cd53",
+  "sourceSha256": "b47d37d1e5326de89bf8658026808eb88808782ded0dc35985d1813b061ac285",
   "policy": {
     "warningMeaning": "Diagnostics identify candidates for human editorial review; they do not assert that an item is inaccurate or cause the generator to fail.",
     "hardGate": "All-of-the-above and none-of-the-above answer choices remain prohibited and cause this generator to fail.",

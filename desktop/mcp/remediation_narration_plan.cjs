@@ -40,7 +40,7 @@ for(const [language,values] of Object.entries(SINGULARS))Object.assign(LABELS[la
 function normalizeLanguage(value) {
   if (value === undefined || value === 'auto') return 'auto';
   if (typeof value !== 'string' || !value.trim() || value.length > 64) throw Error('Use a BCP-47 narration language such as es, fr-CA or en-US');
-  try { return new Intl.Locale(value.replace(/_/g, '-')).toString(); }
+  try { return new Intl.Locale(value.trim().replace(/_/g, '-')).toString(); }
   catch (_) { throw Error('Use a BCP-47 narration language such as es, fr-CA or en-US'); }
 }
 function voiceCatalog(assetsRoot) {
@@ -77,37 +77,45 @@ function selectVoice({language,provider='auto',voice='auto',mode='accessible'}, 
 function planDocument({html,mode,language='auto',labels={},repeatTableHeaders=false,announceTableHeaders=false}, helpers) {
   const A=helpers||window.AlloNarrationText||window.AlloModules.DocumentNarrationExports;
   const doc=new DOMParser().parseFromString(A.sanitize(html),'text/html');
-  const requested=language!=='auto';const original=doc.documentElement.lang;
-  const lang=requested?language:(original||'en');
+  const requested=language!=='auto';const original=(doc.documentElement.getAttribute('lang')||'').trim();
+  const lang=(requested?String(language||''):(original||'en')).trim();
   let canonical;try{canonical=new Intl.Locale(lang.replace(/_/g,'-')).toString();}catch(_){throw Error('Invalid document language; set narration_language explicitly');}
   const base=canonical.split('-')[0];
-  for(const el of doc.querySelectorAll('[lang]')) {
-    if(el===doc.documentElement||!el.lang)continue;
-    let child;try{child=new Intl.Locale(el.lang.replace(/_/g,'-')).language;}catch(_){throw Error('Invalid inline document language: '+el.lang);}
-    el.lang=new Intl.Locale(el.lang.replace(/_/g,'-')).toString();
+  for(const el of doc.querySelectorAll('[lang], [xml\\:lang]')) {
+    if(el===doc.documentElement)continue;
+    const rawAttr=(el.getAttribute('lang')||el.getAttribute('xml:lang')||'').trim();
+    if(!rawAttr)continue;
+    let canonChild;try{canonChild=new Intl.Locale(rawAttr.replace(/_/g,'-')).toString();}catch(_){throw Error('Invalid inline document language: '+rawAttr);}
+    el.setAttribute('lang',canonChild);
   }
-  doc.documentElement.lang=canonical;
+  doc.documentElement.setAttribute('lang',canonical);
   const warnings=original||requested?[]:['Document has no lang attribute; English was assumed. Set narration_language to override.'];
   const segments=[],used=new Set();let seq=0;
   const contentCoverage={status:'matched',method:'ordered-text-and-description-check',expectedUnits:0,matchedUnits:0,missingUnits:0,unresolvedVisuals:0,excluded:{},issues:[],issuesTruncated:0,note:'Checks eligible HTML text and authored descriptions against planned speech. It does not verify pronunciation, visual interpretation or source extraction.'};
   const normalize=text=>String(text||'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\p{S}]/gu,'');
   const issue=value=>{contentCoverage.status='blocked';if(contentCoverage.issues.length<50)contentCoverage.issues.push(value);else contentCoverage.issuesTruncated++;};
+  const TEACHER_ONLY_SEL='.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]';
   const excluded=node=>{
-    if(node.matches('script,style,template,annotation,annotation-xml,[data-allo-latex-src]'))return 'nonspoken_markup';
+    if(node.matches('script,style,template,annotation,annotation-xml,[data-allo-latex-src],[data-allo-footnote-backlink],[data-allo-review-chrome],details.allo-math-source,.allo-skip-link,a.skip-link,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,del[data-allo-change-id],[data-allo-change-kind="structure-delete"]'))return 'nonspoken_markup';
+    if(mode==='natural'&&node.matches('details.allo-chart-data > summary, details.allo-image-desc > summary'))return 'nonspoken_markup';
+    if(node.matches(TEACHER_ONLY_SEL))return 'teacher_only';
     if(node.matches('button,input,select,textarea,audio,video,.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],#allo-reader-bar,#allo-reader-ruler'))return 'interface_controls';
     if(node.matches('[hidden],[aria-hidden="true"]')||node.style?.display==='none'||node.style?.visibility==='hidden')return 'hidden_content';
     return null;
   };
-  const inventory=(node,units,targetId)=>{
+  const inventory=(node,units,targetId,skipNotes)=>{
     if(node.nodeType===3){if(normalize(node.textContent))units.push({kind:'text',text:node.textContent});return;}
     if(node.nodeType!==1)return;
+    if(skipNotes&&node.matches('[data-allo-translation-note],[data-allo-plain-note]'))return;
     const reason=excluded(node);if(reason){contentCoverage.excluded[reason]=(contentCoverage.excluded[reason]||0)+1;return;}
     const tag=node.tagName.toLowerCase();
     if(tag==='img'){
       const alt=(node.getAttribute('alt')||'').trim(),decorative=['presentation','none'].includes(node.getAttribute('role'))||node.hasAttribute('alt')&&!alt;
       if(decorative){contentCoverage.excluded.decorative_images=(contentCoverage.excluded.decorative_images||0)+1;return;}
-      if(alt)units.push({kind:'image_description',text:alt});
-      else if(!node.closest('figure')?.querySelector('figcaption')?.textContent.trim()){contentCoverage.unresolvedVisuals++;issue({code:'image_description_missing',targetId,kind:'image'});}
+      const figcapText=(node.closest('figure')?.querySelector('figcaption')?.textContent||'').trim();
+      if(mode==='natural'&&figcapText)return; // naturalText reads figcaption in place of img alt
+      if(alt){if(!(figcapText&&normalize(alt)===normalize(figcapText)))units.push({kind:'image_description',text:alt});}
+      else if(!figcapText){contentCoverage.unresolvedVisuals++;issue({code:'image_description_missing',targetId,kind:'image'});}
       return;
     }
     if(tag==='math'||tag==='svg'){
@@ -120,7 +128,7 @@ function planDocument({html,mode,language='auto',labels={},repeatTableHeaders=fa
       else{contentCoverage.unresolvedVisuals++;issue({code:'spoken_description_required',targetId,kind:tag});}
       return;
     }
-    Array.from(node.childNodes).forEach(child=>inventory(child,units,targetId));
+    Array.from(node.childNodes).forEach(child=>inventory(child,units,targetId,skipNotes));
   };
   // Repair duplicate IDs once, preserving the first anchor and ensuring every
   // spoken block has a distinct, stable EPUB target.
@@ -136,7 +144,8 @@ function planDocument({html,mode,language='auto',labels={},repeatTableHeaders=fa
     }
     const reason=excluded(el);if(reason){contentCoverage.excluded[reason]=(contentCoverage.excluded[reason]||0)+1;return;}
     if(/^(MAIN|ARTICLE|SECTION|DIV|HEADER|FOOTER|ASIDE|NAV)$/.test(el.tagName)) {Array.from(el.childNodes).forEach(visit);return;}
-    const blockLanguage=(el.closest('[lang]')?.lang||canonical);
+    const langCarrier=el.closest('[lang]');
+    const blockLanguage=(langCarrier?.getAttribute?.('lang')||canonical);
     const blockBase=new Intl.Locale(blockLanguage).language;
     const repeatHeaders=Boolean(repeatTableHeaders||announceTableHeaders);
     const options={languageRuns:true,language:blockLanguage,labelsByLanguage:labels,repeatTableHeaders:repeatHeaders};
@@ -149,11 +158,25 @@ function planDocument({html,mode,language='auto',labels={},repeatTableHeaders=fa
     let expected=el;
     if(el.querySelector('input,textarea,select,sup,sub')) {
       expected=el.cloneNode(true);
-      if(typeof A.projectSpeech!=='function' || A.projectSpeech(expected,blockLanguage)>0) {
+      if(typeof A.projectSpeech!=='function') {
         issue({code:'spoken_notation_needs_review',targetId:el.id});
+      } else if (A.projectSpeech(expected,blockLanguage)>0) {
+        contentCoverage.notationWarnings=(contentCoverage.notationWarnings||0)+1;
+        const msg='Spoken notation or form cues are not localized for '+blockLanguage+'; fallback cues were used and should be reviewed.';
+        if(!warnings.includes(msg))warnings.push(msg);
       }
     }
-    const units=[];inventory(expected,units,el.id);const spoken=normalize(runs.map(run=>run.text).join(' '));let cursor=0;
+    const units=[];
+    if(mode==='natural'){
+      const hoistedNotes=Array.from(expected.matches('[data-allo-translation-note],[data-allo-plain-note]')?[expected]:expected.querySelectorAll('[data-allo-translation-note],[data-allo-plain-note]'));
+      for(const nEl of hoistedNotes){
+        if(!nEl.closest('[hidden],[aria-hidden="true"]'))inventory(nEl,units,el.id,false);
+      }
+      if(!expected.matches('[data-allo-translation-note],[data-allo-plain-note]'))inventory(expected,units,el.id,true);
+    }else{
+      inventory(expected,units,el.id,false);
+    }
+    const spoken=normalize(runs.map(run=>run.text).join(' '));let cursor=0;
     for(let index=0;index<units.length;index++){
       const unit=units[index],text=normalize(unit.text);contentCoverage.expectedUnits++;const found=spoken.indexOf(text,cursor);
       if(found>=0){contentCoverage.matchedUnits++;cursor=found+text.length;}

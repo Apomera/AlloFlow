@@ -1,0 +1,1366 @@
+// AlloFlow Packets: On-Screen Place Value & Regrouping Studio (2026-12-13).
+// Zero AI, zero accounts, zero external hosts (connect-src 'none').
+// Explicit visual DI sequence:
+//   Step 1: Decompose & Check Regrouping (I do) — expanded form + predict 10-for-1 trade
+//   Step 2: Base-10 Place-Value Chart & Trade (We do) — pure-DOM SVG blocks + interactive trade toggle
+//   Step 3: Solve & Explain (You do) — 5s board wait, Reveal answer & trade proof, Small-Group scoring
+// Includes delayed return after 2 problems, Undo (Z), 2-day firm-up, printable Base-10 SVG worksheet,
+// Google Form quiz line export (pipe format), and standard alloflow-packet-result/1 CSV (manip_base_ten).
+(function (root) {
+  'use strict';
+
+  var FIRMUP_KIND = 'alloflow-placeval-teach-firmup/1';
+  var LOCAL_KEY = 'alloflow-placeval-teach-firmup/1';
+  var RECHECK_GAP = 2;
+  var MAX_PROBLEMS = 20;
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  var PRESETS = [
+    {
+      id: 'add_2d_regroup',
+      label: 'Grades 1–2: Two-Digit Addition with Regrouping',
+      title: 'Two-Digit Addition with Regrouping',
+      lines: [
+        '27 + 15',
+        '38 + 24',
+        '46 + 19',
+        '58 + 27',
+        '39 + 45'
+      ]
+    },
+    {
+      id: 'sub_2d_regroup',
+      label: 'Grades 2–3: Two-Digit Subtraction with Regrouping',
+      title: 'Two-Digit Subtraction with Regrouping',
+      lines: [
+        '42 - 17',
+        '53 - 26',
+        '61 - 28',
+        '74 - 39',
+        '80 - 24'
+      ]
+    },
+    {
+      id: 'three_digit_mix',
+      label: 'Grades 3–4: Three-Digit Place Value & Regrouping',
+      title: 'Three-Digit Place Value & Regrouping',
+      lines: [
+        '146 + 128',
+        '265 + 157',
+        '342 - 118',
+        '425 - 163',
+        '304 - 127'
+      ]
+    }
+  ];
+
+  function cleanStr(v, max) {
+    return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max || 220);
+  }
+
+  function escHtml(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function todayIso(now) {
+    var d = now instanceof Date ? now : new Date(now || Date.now());
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function localIso(now) {
+    var d = now instanceof Date ? now : new Date(now || Date.now());
+    return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
+  }
+
+  function safeParseJson(raw) {
+    try {
+      return JSON.parse(String(raw || ''), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function parseLearnerCodes(raw) {
+    var parts = String(raw || '').split(/[\r\n,;]+/).map(function (s) {
+      return s.replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    }).filter(Boolean);
+    var out = [];
+    for (var i = 0; i < parts.length && out.length < 6; i++) {
+      if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
+    }
+    return out.length ? out : ['SmallGroup'];
+  }
+
+  function splitDigits(n) {
+    var v = Math.max(0, Math.min(999, Math.round(Number(n) || 0)));
+    var h = Math.floor(v / 100);
+    var t = Math.floor((v % 100) / 10);
+    var o = v % 10;
+    return { h: h, t: t, o: o };
+  }
+
+  function expandedForm(n) {
+    var d = splitDigits(n);
+    var parts = [];
+    if (d.h) parts.push(String(d.h * 100));
+    if (d.t || d.h) parts.push(String(d.t * 10));
+    parts.push(String(d.o));
+    return parts.join(' + ');
+  }
+
+  function plural(n, singular, pluralWord) {
+    return n + ' ' + (n === 1 ? singular : pluralWord);
+  }
+
+  function analyzePlaceValueProblem(aIn, opIn, bIn) {
+    var a = Math.round(Number(aIn));
+    var b = Math.round(Number(bIn));
+    var op = (opIn === '-' || opIn === '−' || opIn === 'sub') ? 'sub' : 'add';
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a < 1 || b < 1 || a > 999 || b > 999) return null;
+    if (op === 'add' && a + b > 999) return null;
+    if (op === 'sub' && a < b) return null;
+
+    var answer = op === 'add' ? (a + b) : (a - b);
+    var opSym = op === 'add' ? '+' : '−';
+    var ad = splitDigits(a);
+    var bd = splitDigits(b);
+    var rd = splitDigits(answer);
+    var hasHundreds = a >= 100 || b >= 100 || answer >= 100;
+    var id = a + (op === 'add' ? '+' : '-') + b;
+    var expr = a + ' ' + opSym + ' ' + b;
+    var equation = expr + ' = ' + answer;
+
+    var regroupTag = 'No regrouping';
+    var needsOnesRegroup = false;
+    var needsTensRegroup = false;
+    var acrossZero = false;
+    var cue = '';
+    var tradeStep = '';
+    var proof = '';
+    var work = { h: ad.h, t: ad.t, o: ad.o };
+
+    if (op === 'add') {
+      var onesSum = ad.o + bd.o;
+      var carryT = onesSum >= 10 ? 1 : 0;
+      var tensSum = ad.t + bd.t + carryT;
+      var carryH = tensSum >= 10 ? 1 : 0;
+      needsOnesRegroup = carryT === 1;
+      needsTensRegroup = carryH === 1;
+
+      if (needsOnesRegroup && needsTensRegroup) regroupTag = 'Regroup ones & tens';
+      else if (needsOnesRegroup) regroupTag = 'Trade 10 ones → 1 ten';
+      else if (needsTensRegroup) regroupTag = 'Trade 10 tens → 1 hundred';
+      else regroupTag = 'Add by place value (no trade)';
+
+      cue = 'Start in the ones place: ' + ad.o + ' + ' + bd.o + ' = ' + onesSum + '. ' +
+        (needsOnesRegroup ? 'That is 10 or more, so we will trade 10 ones for 1 ten rod!' : 'Under 10 ones — no ones trade needed.');
+
+      var pieces = [];
+      if (needsOnesRegroup) {
+        pieces.push(ad.o + ' + ' + bd.o + ' = ' + onesSum + ' ones → trade 10 ones for 1 ten rod (leaving ' + plural(rd.o, 'one', 'ones') + ').');
+      } else {
+        pieces.push('Ones: ' + ad.o + ' + ' + bd.o + ' = ' + plural(rd.o, 'one', 'ones') + '.');
+      }
+      if (needsTensRegroup) {
+        pieces.push('Tens: ' + ad.t + ' + ' + bd.t + (carryT ? ' + 1 traded' : '') + ' = ' + tensSum + ' tens → trade 10 tens for 1 hundred flat (leaving ' + plural(rd.t, 'ten', 'tens') + ').');
+      } else {
+        pieces.push('Tens: ' + ad.t + ' + ' + bd.t + (carryT ? ' + 1 traded' : '') + ' = ' + plural(rd.t, 'ten', 'tens') + '.');
+      }
+      if (hasHundreds) {
+        pieces.push('Hundreds: ' + ad.h + ' + ' + bd.h + (carryH ? ' + 1 traded' : '') + ' = ' + plural(rd.h, 'hundred', 'hundreds') + '.');
+      }
+      tradeStep = pieces.join(' ');
+      proof = tradeStep + ' Total: ' + answer + '.';
+    } else {
+      var wH = ad.h, wT = ad.t, wO = ad.o;
+      if (wO < bd.o) {
+        if (wT > 0) {
+          wT -= 1;
+          wO += 10;
+          needsOnesRegroup = true;
+        } else if (wH > 0) {
+          wH -= 1;
+          wT += 10;
+          needsTensRegroup = true;
+          wT -= 1;
+          wO += 10;
+          needsOnesRegroup = true;
+          acrossZero = true;
+        }
+      }
+      if (wT < bd.t && wH > 0) {
+        wH -= 1;
+        wT += 10;
+        needsTensRegroup = true;
+      }
+      work = { h: wH, t: wT, o: wO };
+
+      if (acrossZero) regroupTag = 'Regroup across zero';
+      else if (needsOnesRegroup && needsTensRegroup) regroupTag = 'Regroup tens & hundreds';
+      else if (needsOnesRegroup) regroupTag = 'Trade 1 ten → 10 ones';
+      else if (needsTensRegroup) regroupTag = 'Trade 1 hundred → 10 tens';
+      else regroupTag = 'Subtract by place value (no trade)';
+
+      cue = 'Look at the ones place: can we take ' + bd.o + ' away from ' + ad.o + '? ' +
+        (needsOnesRegroup
+          ? (acrossZero
+            ? 'No, and there are 0 tens! First trade 1 hundred for 10 tens, then trade 1 ten for 10 ones.'
+            : 'No — trade 1 ten rod for 10 ones first!')
+          : (needsTensRegroup
+            ? 'Yes for ones (' + ad.o + ' − ' + bd.o + '), then check tens: we need to trade 1 hundred for 10 tens.'
+            : 'Yes — enough blocks in every place, so no trade is needed.'));
+
+      var sPieces = [];
+      if (acrossZero) {
+        sPieces.push('0 tens to borrow from: trade 1 hundred → 10 tens, then trade 1 ten → 10 ones (now ' + plural(wH, 'hundred', 'hundreds') + ', ' + plural(wT, 'ten', 'tens') + ', ' + plural(wO, 'one', 'ones') + ').');
+      } else if (needsOnesRegroup || needsTensRegroup) {
+        var rParts = [];
+        if (hasHundreds) rParts.push(plural(wH, 'hundred', 'hundreds'));
+        rParts.push(plural(wT, 'ten', 'tens'));
+        rParts.push(plural(wO, 'one', 'ones'));
+        sPieces.push('Regroup ' + a + ' as ' + rParts.join(', ') + '.');
+      }
+      sPieces.push('Ones: ' + wO + ' − ' + bd.o + ' = ' + rd.o + '.');
+      sPieces.push('Tens: ' + wT + ' − ' + bd.t + ' = ' + rd.t + '.');
+      if (hasHundreds) sPieces.push('Hundreds: ' + wH + ' − ' + bd.h + ' = ' + rd.h + '.');
+      tradeStep = sPieces.join(' ');
+      proof = tradeStep + ' Difference: ' + answer + '.';
+    }
+
+    return {
+      id: id,
+      a: a,
+      b: b,
+      op: op,
+      opSym: opSym,
+      answer: answer,
+      expr: expr,
+      equation: equation,
+      ad: ad,
+      bd: bd,
+      rd: rd,
+      work: work,
+      hasHundreds: hasHundreds,
+      expandedA: expandedForm(a),
+      expandedB: expandedForm(b),
+      needsOnesRegroup: needsOnesRegroup,
+      needsTensRegroup: needsTensRegroup,
+      acrossZero: acrossZero,
+      regroupTag: regroupTag,
+      cue: cue,
+      tradeStep: tradeStep,
+      proof: proof
+    };
+  }
+
+  function parsePlaceValueLines(text) {
+    var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var out = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < lines.length && out.length < MAX_PROBLEMS; i++) {
+      var m = lines[i].match(/^(\d{1,3})\s*([+\-−])\s*(\d{1,3})(?:\s*=.*)?$/);
+      if (!m) continue;
+      var prob = analyzePlaceValueProblem(Number(m[1]), m[2], Number(m[3]));
+      if (!prob || seen[prob.id]) continue;
+      seen[prob.id] = true;
+      out.push(prob);
+    }
+    return out;
+  }
+
+  function svgEl(doc, tag, attrs, text) {
+    var el = doc.createElementNS(SVG_NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      el.setAttribute(k, String(attrs[k]));
+    });
+    if (text != null) el.textContent = String(text);
+    return el;
+  }
+
+  function drawHundreds(doc, parent, x0, y0, count, opts) {
+    var o = opts || {};
+    var cross = Math.max(0, Number(o.crossCount) || 0);
+    var highlightLast = Math.max(0, Number(o.highlightLast) || 0);
+    var perRow = 5;
+    for (var i = 0; i < count; i++) {
+      var col = i % perRow;
+      var row = Math.floor(i / perRow);
+      var x = x0 + col * 32;
+      var y = y0 + row * 32;
+      var isHi = highlightLast > 0 && i >= (count - highlightLast);
+      parent.appendChild(svgEl(doc, 'rect', {
+        x: x, y: y, width: 26, height: 26, rx: 3,
+        fill: isHi ? '#10b981' : '#0f766e',
+        stroke: isHi ? '#065f46' : '#115e59',
+        'stroke-width': isHi ? 2 : 1.3
+      }));
+      // Subtle 3x3 internal grid to evoke a 100-flat
+      for (var g = 1; g <= 2; g++) {
+        parent.appendChild(svgEl(doc, 'line', { x1: x + g * 8.6, y1: y + 1, x2: x + g * 8.6, y2: y + 25, stroke: '#99f6e4', 'stroke-width': 0.7, opacity: 0.6 }));
+        parent.appendChild(svgEl(doc, 'line', { x1: x + 1, y1: y + g * 8.6, x2: x + 25, y2: y + g * 8.6, stroke: '#99f6e4', 'stroke-width': 0.7, opacity: 0.6 }));
+      }
+      if (cross > 0 && i >= (count - cross)) {
+        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 28, x2: x + 28, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.5 }));
+      }
+    }
+  }
+
+  function drawTens(doc, parent, x0, y0, count, opts) {
+    var o = opts || {};
+    var cross = Math.max(0, Number(o.crossCount) || 0);
+    var highlightLast = Math.max(0, Number(o.highlightLast) || 0);
+    var perRow = 10;
+    for (var i = 0; i < count; i++) {
+      var col = i % perRow;
+      var row = Math.floor(i / perRow);
+      var x = x0 + col * 14;
+      var y = y0 + row * 40;
+      var isHi = highlightLast > 0 && i >= (count - highlightLast);
+      parent.appendChild(svgEl(doc, 'rect', {
+        x: x, y: y, width: 9, height: 34, rx: 2,
+        fill: isHi ? '#10b981' : '#1d4ed8',
+        stroke: isHi ? '#065f46' : '#1e3a8a',
+        'stroke-width': isHi ? 1.8 : 1.1
+      }));
+      if (cross > 0 && i >= (count - cross)) {
+        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 36, x2: x + 11, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.2 }));
+      }
+    }
+  }
+
+  function drawOnes(doc, parent, x0, y0, count, opts) {
+    var o = opts || {};
+    var cross = Math.max(0, Number(o.crossCount) || 0);
+    var highlightLast = Math.max(0, Number(o.highlightLast) || 0);
+    var perRow = 5;
+    for (var i = 0; i < count; i++) {
+      var col = i % perRow;
+      var row = Math.floor(i / perRow);
+      var x = x0 + col * 16 + (row >= 2 ? 92 : 0);
+      var y = y0 + (row % 2) * 16 + (row >= 4 ? 38 : 0);
+      var isHi = highlightLast > 0 && i >= (count - highlightLast);
+      parent.appendChild(svgEl(doc, 'rect', {
+        x: x, y: y, width: 12, height: 12, rx: 2,
+        fill: isHi ? '#10b981' : '#d97706',
+        stroke: isHi ? '#065f46' : '#92400e',
+        'stroke-width': isHi ? 1.8 : 1.1
+      }));
+      if (cross > 0 && i >= (count - cross)) {
+        parent.appendChild(svgEl(doc, 'line', { x1: x - 2, y1: y + 14, x2: x + 14, y2: y - 2, stroke: '#b91c1c', 'stroke-width': 2.2 }));
+      }
+    }
+  }
+
+  function buildPlaceValueChartSvg(doc, prob, stage, opts) {
+    var o = opts || {};
+    var showTrade = stage === 'trade';
+    var revealAnswer = !!o.revealAnswer;
+    var W = 640;
+    var H = prob.hasHundreds ? 268 : 254;
+    var cols = prob.hasHundreds
+      ? [
+          { key: 'h', title: 'Hundreds (100)', x: 14, w: 196, color: '#0f766e' },
+          { key: 't', title: 'Tens (10)', x: 222, w: 196, color: '#1d4ed8' },
+          { key: 'o', title: 'Ones (1)', x: 430, w: 196, color: '#b45309' }
+        ]
+      : [
+          { key: 't', title: 'Tens (10)', x: 20, w: 292, color: '#1d4ed8' },
+          { key: 'o', title: 'Ones (1)', x: 328, w: 292, color: '#b45309' }
+        ];
+
+    var svg = svgEl(doc, 'svg', {
+      viewBox: '0 0 ' + W + ' ' + H,
+      class: 'pv-visual-svg',
+      role: 'img',
+      'aria-label': 'Base-10 place-value chart for ' + prob.expr + (showTrade ? ' showing 10-for-1 regrouping trade' : ' showing starting place-value blocks')
+    });
+
+    svg.appendChild(svgEl(doc, 'rect', { x: 0, y: 0, width: W, height: H, rx: 12, fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 1.5 }));
+
+    // Draw column frames & headers
+    cols.forEach(function (c) {
+      svg.appendChild(svgEl(doc, 'rect', { x: c.x, y: 12, width: c.w, height: H - 64, rx: 8, fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 1.2 }));
+      svg.appendChild(svgEl(doc, 'rect', { x: c.x, y: 12, width: c.w, height: 28, rx: 8, fill: '#eef6f3', stroke: '#cbd5e1', 'stroke-width': 1 }));
+      svg.appendChild(svgEl(doc, 'text', { x: c.x + c.w / 2, y: 31, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: c.color }, c.title));
+    });
+
+    function colByKey(k) {
+      for (var i = 0; i < cols.length; i++) if (cols[i].key === k) return cols[i];
+      return null;
+    }
+
+    var cH = colByKey('h');
+    var cT = colByKey('t');
+    var cO = colByKey('o');
+
+    if (prob.op === 'add') {
+      if (!showTrade) {
+        // Row A (top) + Row B (bottom)
+        cols.forEach(function (c) {
+          svg.appendChild(svgEl(doc, 'line', { x1: c.x + 8, y1: 118, x2: c.x + c.w - 8, y2: 118, stroke: '#cbd5e1', 'stroke-dasharray': '4 3', 'stroke-width': 1 }));
+        });
+        if (cH) {
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.h + ' hundreds'));
+          drawHundreds(doc, svg, cH.x + 12, 60, prob.ad.h);
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.h + ' hundreds'));
+          drawHundreds(doc, svg, cH.x + 12, 139, prob.bd.h);
+        }
+        if (cT) {
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.t + ' tens'));
+          drawTens(doc, svg, cT.x + 12, 60, prob.ad.t);
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.t + ' tens'));
+          drawTens(doc, svg, cT.x + 12, 139, prob.bd.t);
+        }
+        if (cO) {
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 54, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, prob.ad.o + ' ones'));
+          drawOnes(doc, svg, cO.x + 12, 62, prob.ad.o);
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 133, 'font-size': 11, 'font-weight': 700, fill: '#475569' }, '+ ' + prob.bd.o + ' ones'));
+          drawOnes(doc, svg, cO.x + 12, 141, prob.bd.o);
+        }
+      } else {
+        // After 10-for-1 trade: highlight newly traded ten rod / hundred flat in emerald
+        if (cH) {
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#0f766e' }, plural(prob.rd.h, 'hundred', 'hundreds') + (prob.needsTensRegroup ? ' (+1 traded)' : '')));
+          drawHundreds(doc, svg, cH.x + 12, 68, prob.rd.h, { highlightLast: prob.needsTensRegroup ? 1 : 0 });
+        }
+        if (cT) {
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#1d4ed8' }, plural(prob.rd.t, 'ten', 'tens') + (prob.needsOnesRegroup ? ' (+1 traded)' : '')));
+          drawTens(doc, svg, cT.x + 12, 68, prob.rd.t, { highlightLast: prob.needsOnesRegroup ? 1 : 0 });
+        }
+        if (cO) {
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#b45309' }, plural(prob.rd.o, 'one', 'ones') + (prob.needsOnesRegroup ? ' (10 traded →)' : '')));
+          drawOnes(doc, svg, cO.x + 12, 70, prob.rd.o);
+        }
+      }
+    } else {
+      // Subtraction
+      if (!showTrade) {
+        if (cH) {
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#0f766e' }, 'Start: ' + prob.ad.h + '  (take away ' + prob.bd.h + ')'));
+          drawHundreds(doc, svg, cH.x + 12, 68, prob.ad.h);
+        }
+        if (cT) {
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#1d4ed8' }, 'Start: ' + prob.ad.t + '  (take away ' + prob.bd.t + ')'));
+          drawTens(doc, svg, cT.x + 12, 68, prob.ad.t);
+        }
+        if (cO) {
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 12, 'font-weight': 700, fill: '#b45309' }, 'Start: ' + prob.ad.o + '  (take away ' + prob.bd.o + ')'));
+          drawOnes(doc, svg, cO.x + 12, 70, prob.ad.o);
+        }
+      } else {
+        // Regrouped starting blocks with subtracted blocks crossed out
+        if (cH) {
+          svg.appendChild(svgEl(doc, 'text', { x: cH.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: '#0f766e' }, prob.work.h + ' − ' + prob.bd.h + (revealAnswer ? (' = ' + prob.rd.h + ' left') : '')));
+          drawHundreds(doc, svg, cH.x + 12, 68, prob.work.h, { crossCount: prob.bd.h });
+        }
+        if (cT) {
+          svg.appendChild(svgEl(doc, 'text', { x: cT.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: '#1d4ed8' }, prob.work.t + ' − ' + prob.bd.t + (revealAnswer ? (' = ' + prob.rd.t + ' left') : '')));
+          drawTens(doc, svg, cT.x + 12, 68, prob.work.t, { crossCount: prob.bd.t, highlightLast: prob.needsTensRegroup ? 10 : 0 });
+        }
+        if (cO) {
+          svg.appendChild(svgEl(doc, 'text', { x: cO.x + 10, y: 56, 'font-size': 11.5, 'font-weight': 700, fill: '#b45309' }, prob.work.o + ' − ' + prob.bd.o + (revealAnswer ? (' = ' + prob.rd.o + ' left') : '')));
+          drawOnes(doc, svg, cO.x + 12, 70, prob.work.o, { crossCount: prob.bd.o, highlightLast: prob.needsOnesRegroup ? 10 : 0 });
+        }
+      }
+    }
+
+    // Bottom status bar inside SVG
+    var bannerText = '';
+    if (!showTrade) {
+      bannerText = prob.op === 'add'
+        ? ('Starting blocks for ' + prob.expr + '  |  Press "Show 10-for-1 trade" to regroup any column >= 10')
+        : ('Starting blocks for ' + prob.a + '  |  Press "Show 10-for-1 trade" to regroup and cross out ' + prob.b);
+    } else if (revealAnswer) {
+      bannerText = 'After regrouping: ' + prob.equation + '  (' + prob.regroupTag + ')';
+    } else {
+      bannerText = prob.regroupTag + ' shown! Count the remaining blocks in each column to find the answer.';
+    }
+
+    svg.appendChild(svgEl(doc, 'rect', {
+      x: 14, y: H - 40, width: W - 28, height: 28, rx: 7,
+      fill: showTrade ? '#d1fae5' : '#fef3c7',
+      stroke: showTrade ? '#047857' : '#d97706',
+      'stroke-width': 1.2
+    }));
+    svg.appendChild(svgEl(doc, 'text', {
+      x: W / 2, y: H - 22, 'text-anchor': 'middle', 'font-size': 12.2, 'font-weight': 700,
+      fill: showTrade ? '#065f46' : '#78350f'
+    }, bannerText));
+
+    return svg;
+  }
+
+  function buildPlaceValueFormLines(problems) {
+    var list = Array.isArray(problems) ? problems : [];
+    return list.map(function (p) {
+      var ans = p.answer;
+      var cands = [];
+      // Diagnostic distractors targeting authentic regrouping misconceptions!
+      if (p.op === 'add') {
+        if (p.needsOnesRegroup) cands.push(ans - 10); // forgot to carry 1 ten
+        if (p.needsTensRegroup) cands.push(ans - 100); // forgot to carry 1 hundred
+        cands.push(ans + 10);
+        cands.push(ans + 1);
+        cands.push(ans - 1);
+        cands.push(ans + 2);
+      } else {
+        if (p.needsOnesRegroup) {
+          cands.push(ans + 10); // forgot to subtract the borrowed ten
+          // Reversing ones subtraction bug (|aO - bO| instead of borrowing)
+          var bug = (p.ad.h - p.bd.h) * 100 + (p.ad.t - p.bd.t) * 10 + Math.abs(p.ad.o - p.bd.o);
+          if (bug >= 0 && bug !== ans) cands.push(bug);
+        }
+        if (p.needsTensRegroup) cands.push(ans + 100);
+        cands.push(ans - 10);
+        cands.push(ans + 1);
+        cands.push(ans - 1);
+        cands.push(ans + 2);
+      }
+      var distractors = [];
+      for (var i = 0; i < cands.length && distractors.length < 3; i++) {
+        var v = cands[i];
+        if (Number.isFinite(v) && v >= 0 && v !== ans && distractors.indexOf(v) < 0) {
+          distractors.push(v);
+        }
+      }
+      var step = 3;
+      while (distractors.length < 3) {
+        var fallback = ans + step;
+        if (distractors.indexOf(fallback) < 0) distractors.push(fallback);
+        step += 1;
+      }
+      return 'Solve ' + p.a + ' ' + (p.op === 'add' ? '+' : '-') + ' ' + p.b + ' (regroup if needed). | *' + ans + ' | ' + distractors.join(' | ');
+    }).join('\n');
+  }
+
+  function normalizeFirmUpStore(raw) {
+    var base = { kind: FIRMUP_KIND, version: 1, moveOnDays: 2, items: {} };
+    if (!raw || typeof raw !== 'object') return base;
+    base.moveOnDays = Math.max(1, Math.min(3, Math.round(Number(raw.moveOnDays) || 2)));
+    var src = raw.items && typeof raw.items === 'object' ? raw.items : {};
+    Object.keys(src).forEach(function (k) {
+      var r = src[k];
+      if (!r || typeof r !== 'object') return;
+      var prob = analyzePlaceValueProblem(r.a, r.op, r.b);
+      if (!prob) return;
+      var days = Array.isArray(r.cleanDays) ? r.cleanDays.map(function (d) { return cleanStr(d, 20); }).filter(Boolean) : [];
+      base.items[prob.id] = {
+        a: prob.a,
+        op: prob.op,
+        b: prob.b,
+        equation: prob.expr,
+        cleanDays: days.slice(-5),
+        active: r.active !== false
+      };
+    });
+    return base;
+  }
+
+  function activeFirmUpEntries(store) {
+    var norm = normalizeFirmUpStore(store);
+    var out = [];
+    Object.keys(norm.items).forEach(function (k) {
+      var r = norm.items[k];
+      if (!r.active) return;
+      var p = analyzePlaceValueProblem(r.a, r.op, r.b);
+      if (p) out.push(p);
+    });
+    return out;
+  }
+
+  function applyOutcomesToFirmUp(store, outcomes, opts) {
+    var o = opts || {};
+    var day = o.day || todayIso();
+    var next = normalizeFirmUpStore(store);
+    if (o.moveOnDays) next.moveOnDays = Math.max(1, Math.min(3, Math.round(Number(o.moveOnDays) || 2)));
+    (Array.isArray(outcomes) ? outcomes : []).forEach(function (item) {
+      if (!item || !item.entry) return;
+      var p = item.entry;
+      var existing = next.items[p.id];
+      if (!item.firstTryCorrect) {
+        next.items[p.id] = { a: p.a, op: p.op, b: p.b, equation: p.expr, cleanDays: [], active: true };
+      } else if (existing && existing.active) {
+        if (existing.cleanDays.indexOf(day) < 0) existing.cleanDays.push(day);
+        if (existing.cleanDays.length >= next.moveOnDays) existing.active = false;
+      }
+    });
+    return next;
+  }
+
+  function createPlaceValueSession(problems, opts) {
+    var o = opts || {};
+    var learners = Array.isArray(o.learners) && o.learners.length ? o.learners.slice(0, 6) : parseLearnerCodes(o.learner);
+    var queue = [];
+    var seen = Object.create(null);
+
+    function enqueue(entry, isFirmUp) {
+      if (!entry || seen[entry.id]) return;
+      seen[entry.id] = true;
+      queue.push({ entry: entry, isFirmUp: !!isFirmUp, isRecheck: false });
+    }
+    (Array.isArray(o.firmUpEntries) ? o.firmUpEntries : []).forEach(function (e) { enqueue(e, true); });
+    (Array.isArray(problems) ? problems : []).forEach(function (e) { enqueue(e, false); });
+
+    var idx = 0;
+    var phase = 'expand'; // expand -> model -> check -> fix
+    var tradeShown = false;
+    var revealed = false;
+    var outcomesById = Object.create(null);
+    var outcomeOrder = [];
+    var history = [];
+    var startedAt = Date.now();
+
+    function current() { return idx < queue.length ? queue[idx] : null; }
+
+    function cloneOutcomes() {
+      var copy = Object.create(null);
+      Object.keys(outcomesById).forEach(function (k) {
+        var r = outcomesById[k];
+        copy[k] = {
+          entry: r.entry,
+          firstTryCorrect: r.firstTryCorrect,
+          recheckCorrect: r.recheckCorrect,
+          tries: r.tries,
+          studentMarks: r.studentMarks ? Object.assign({}, r.studentMarks) : null
+        };
+      });
+      return copy;
+    }
+
+    function pushUndoSnapshot() {
+      history.push({
+        queue: queue.slice(),
+        idx: idx,
+        phase: phase,
+        tradeShown: tradeShown,
+        revealed: revealed,
+        outcomesById: cloneOutcomes(),
+        outcomeOrder: outcomeOrder.slice()
+      });
+      if (history.length > 30) history.shift();
+    }
+
+    function recordOutcome(cur, gotIt, studentMarks) {
+      var id = cur.entry.id;
+      var rec = outcomesById[id];
+      if (!rec) {
+        rec = {
+          entry: cur.entry,
+          firstTryCorrect: !!gotIt,
+          recheckCorrect: null,
+          tries: 1,
+          studentMarks: studentMarks ? Object.assign({}, studentMarks) : null
+        };
+        outcomesById[id] = rec;
+        outcomeOrder.push(id);
+      } else {
+        rec.tries += 1;
+        if (cur.isRecheck) rec.recheckCorrect = !!gotIt;
+        if (studentMarks) rec.studentMarks = Object.assign({}, studentMarks);
+      }
+    }
+
+    function scheduleDelayedRecheck(cur) {
+      var hasLater = false;
+      for (var i = idx + 1; i < queue.length; i++) {
+        if (queue[i].entry.id === cur.entry.id && queue[i].isRecheck) { hasLater = true; break; }
+      }
+      if (hasLater) return;
+      var insertAt = Math.min(queue.length, idx + 1 + RECHECK_GAP);
+      queue.splice(insertAt, 0, { entry: cur.entry, isFirmUp: cur.isFirmUp, isRecheck: true });
+    }
+
+    function advanceCard() {
+      idx += 1;
+      var next = current();
+      phase = next && next.isRecheck ? 'check' : 'expand';
+      tradeShown = false;
+      revealed = false;
+    }
+
+    return {
+      learners: function () { return learners.slice(); },
+      totalTurns: function () { return queue.length; },
+      turnIndex: function () { return idx; },
+      current: current,
+      phase: function () { return phase; },
+      tradeShown: function () { return tradeShown; },
+      revealed: function () { return revealed; },
+      done: function () { return idx >= queue.length; },
+      canUndo: function () { return history.length > 0; },
+      toggleTrade: function () { tradeShown = !tradeShown; return tradeShown; },
+      undo: function () {
+        if (!history.length) return false;
+        var snap = history.pop();
+        queue = snap.queue;
+        idx = snap.idx;
+        phase = snap.phase;
+        tradeShown = snap.tradeShown;
+        revealed = snap.revealed;
+        outcomesById = snap.outcomesById;
+        outcomeOrder = snap.outcomeOrder;
+        return true;
+      },
+      advancePhase: function () {
+        if (this.done()) return phase;
+        if (phase === 'expand') { phase = 'model'; tradeShown = false; }
+        else if (phase === 'model') { phase = 'check'; revealed = false; }
+        else if (phase === 'fix') { advanceCard(); }
+        return phase;
+      },
+      reveal: function () {
+        revealed = true;
+        tradeShown = true;
+        return true;
+      },
+      mark: function (gotIt) {
+        var cur = current();
+        if (!cur) return { done: true };
+        pushUndoSnapshot();
+        recordOutcome(cur, !!gotIt, null);
+        if (gotIt) {
+          advanceCard();
+          return { done: this.done(), phase: phase };
+        }
+        scheduleDelayedRecheck(cur);
+        phase = 'fix';
+        tradeShown = true;
+        revealed = true;
+        return { done: false, phase: phase };
+      },
+      markGroup: function (marksMap) {
+        var cur = current();
+        if (!cur) return { done: true };
+        pushUndoSnapshot();
+        var map = {};
+        var anyMissed = false;
+        learners.forEach(function (code) {
+          var ok = !(marksMap && marksMap[code] === false);
+          map[code] = ok;
+          if (!ok) anyMissed = true;
+        });
+        recordOutcome(cur, !anyMissed, map);
+        if (!anyMissed) {
+          advanceCard();
+          return { done: this.done(), phase: phase };
+        }
+        scheduleDelayedRecheck(cur);
+        phase = 'fix';
+        tradeShown = true;
+        revealed = true;
+        return { done: false, phase: phase };
+      },
+      summary: function () {
+        var outcomes = outcomeOrder.map(function (id) { return outcomesById[id]; });
+        var firstTryRight = outcomes.filter(function (o) { return o.firstTryCorrect; });
+        var recheckRight = outcomes.filter(function (o) { return !o.firstTryCorrect && o.recheckCorrect === true; });
+        var needFirmUp = outcomes.filter(function (o) { return !o.firstTryCorrect; });
+        return {
+          learners: learners.slice(),
+          startedAt: startedAt,
+          finishedAt: Date.now(),
+          durationSec: Math.max(1, Math.round((Date.now() - startedAt) / 1000)),
+          outcomes: outcomes,
+          firstTryRight: firstTryRight,
+          recheckRight: recheckRight,
+          needFirmUp: needFirmUp,
+          taughtEntries: outcomes.map(function (o) { return o.entry; })
+        };
+      }
+    };
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function buildPlaceValueResultCsv(summary, opts) {
+    var o = opts || {};
+    var sum = summary || {};
+    var learners = Array.isArray(sum.learners) && sum.learners.length ? sum.learners : parseLearnerCodes(o.learners);
+    var outcomes = Array.isArray(sum.outcomes) ? sum.outcomes : [];
+    var now = o.now instanceof Date ? o.now : new Date();
+    var started = localIso(new Date(sum.startedAt || now.getTime()));
+    var finished = localIso(new Date(sum.finishedAt || now.getTime()));
+    var duration = Math.max(1, Number(sum.durationSec) || 60);
+    var title = cleanStr(o.title || 'Place Value & Regrouping', 80);
+    var baseSessId = 'placeval-teach-' + todayIso(now).replace(/-/g, '') + '-' + Math.floor(now.getTime() % 1000000);
+    var packetId = 'placeval-teach-' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+
+    var header = [
+      'format', 'session_id', 'packet_id', 'packet_version', 'form', 'mode', 'learner',
+      'started_local', 'finished_local', 'duration_s',
+      'item_n', 'item_id', 'activity', 'activity_title', 'scored', 'word', 'target',
+      'responses', 'correct', 'first_try', 'tries', 'time_ms', 'supports', 'flag'
+    ];
+    var lines = [header.join(',')];
+
+    learners.forEach(function (code, li) {
+      var sid = learners.length > 1 ? (baseSessId + '-s' + (li + 1)) : baseSessId;
+      outcomes.forEach(function (item, idx) {
+        var p = item.entry;
+        var stGot = item.studentMarks && Object.prototype.hasOwnProperty.call(item.studentMarks, code)
+          ? !!item.studentMarks[code]
+          : !!item.firstTryCorrect;
+        var finalRight = stGot || item.recheckCorrect === true;
+        lines.push([
+          'alloflow-packet-result/1', sid, packetId, '1', 'place-value-studio', 'practice', code,
+          started, finished, duration,
+          idx + 1, 'manip_base_ten-' + String(idx + 1).padStart(2, '0'), 'manip_base_ten', 'Place Value & Regrouping Studio', '1',
+          p.expr, p.regroupTag,
+          String(p.answer),
+          finalRight ? '1' : '0',
+          stGot ? '1' : '0',
+          String(item.tries || 1),
+          '0',
+          'base10_regroup_studio',
+          stGot ? '' : 'firm_up'
+        ].map(csvCell).join(','));
+      });
+    });
+
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function buildPlaceValueWorksheetHtml(problems, opts) {
+    var o = opts || {};
+    var list = Array.isArray(problems) ? problems : [];
+    var title = cleanStr(o.title || 'Place Value & Regrouping Base-10 Worksheet', 100);
+    var learners = parseLearnerCodes(o.learners).join(', ');
+
+    var cards = list.map(function (p, i) {
+      var cols = p.hasHundreds ? '<th>Hundreds (100)</th><th>Tens (10)</th><th>Ones (1)</th>' : '<th>Tens (10)</th><th>Ones (1)</th>';
+      var cells = p.hasHundreds ? '<td class="mat"></td><td class="mat"></td><td class="mat"></td>' : '<td class="mat"></td><td class="mat"></td>';
+      return '<div class="card">' +
+        '<p class="prob"><strong>' + (i + 1) + '.</strong> &nbsp; <span class="eq">' + escHtml(p.expr) + ' = ______</span> &nbsp; <span class="exp">(' + escHtml(p.expandedA) + ' &nbsp;' + escHtml(p.opSym) + '&nbsp; ' + escHtml(p.expandedB) + ')</span></p>' +
+        '<table><thead><tr>' + cols + '</tr></thead><tbody><tr>' + cells + '</tr></tbody></table>' +
+        '<p class="q">Did you make a 10-for-1 trade? &nbsp; &#9744; Yes &nbsp;&nbsp; &#9744; No &nbsp;&nbsp; Explain: ______________________________________</p>' +
+        '</div>';
+    }).join('\n');
+
+    var keys = list.map(function (p, i) {
+      return '<li><strong>' + (i + 1) + '. ' + escHtml(p.equation) + '</strong> (' + escHtml(p.regroupTag) + ') — ' + escHtml(p.tradeStep) + '</li>';
+    }).join('\n');
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
+      '<title>' + escHtml(title) + '</title>\n' +
+      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      'h1{font-size:1.35rem;margin:0 0 4px}.meta{font-size:.9rem;color:#333;margin:0 0 14px}' +
+      '.card{border:1.5px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:14px;page-break-inside:avoid}' +
+      '.prob{margin:0 0 8px}.eq{font-size:1.25rem;font-weight:800}.exp{font-size:.9rem;color:#333}' +
+      'table{width:100%;border-collapse:collapse;margin-bottom:8px}th,td{border:1px solid #333;padding:6px;text-align:center}' +
+      'th{background:#eef3f1;font-size:.9rem}.mat{height:76px}.q{margin:0;font-size:.92rem}' +
+      '.key{margin-top:24px;border-top:2px dashed #333;padding-top:12px;page-break-before:always}ol{padding-left:1.3rem}' +
+      '@media print{body{margin:10px}}</style>\n' +
+      '</head>\n<body>\n' +
+      '<h1>' + escHtml(title) + '</h1>\n' +
+      '<p class="meta"><strong>Code name(s):</strong> ' + escHtml(learners) + ' &nbsp;|&nbsp; <strong>Date:</strong> ' + escHtml(todayIso()) + ' &nbsp;|&nbsp; Draw squares (100), rods (10), and dots (1). Circle any group of 10 you trade!</p>\n' +
+      cards + '\n' +
+      '<div class="key"><h2>Teacher Key &amp; Regrouping Script</h2><ol>\n' + keys + '\n</ol></div>\n' +
+      '<p class="meta">AlloFlow Packets · Printable Base-10 Place-Value Mat · Zero scripts · Zero AI.</p>\n' +
+      '</body>\n</html>\n';
+  }
+
+  function downloadBlob(doc, win, fileName, text, mime) {
+    var url = win.URL && typeof win.URL.createObjectURL === 'function'
+      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
+    if (!url) return false;
+    var a = doc.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.hidden = true;
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
+    return true;
+  }
+
+  function copyOrDownloadFormLines(doc, win, linesText, count, statusEl) {
+    if (!linesText) {
+      if (statusEl) statusEl.textContent = 'Enter at least one problem first.';
+      return;
+    }
+    var doneMsg = 'Copied ' + count + ' auto-graded Google Form questions — paste into Google Drive & Forms Delivery (packets-drive.html) to build a quiz.';
+    if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+      win.navigator.clipboard.writeText(linesText).then(function () {
+        if (statusEl) statusEl.textContent = doneMsg;
+      }, function () {
+        downloadBlob(doc, win, 'Packets-place-value-form-quiz-' + todayIso() + '.txt', linesText + '\n', 'text/plain;charset=utf-8');
+        if (statusEl) statusEl.textContent = 'Downloaded Google Form quiz lines (.txt) — paste into packets-drive.html.';
+      });
+    } else {
+      downloadBlob(doc, win, 'Packets-place-value-form-quiz-' + todayIso() + '.txt', linesText + '\n', 'text/plain;charset=utf-8');
+      if (statusEl) statusEl.textContent = 'Downloaded Google Form quiz lines (.txt) — paste into packets-drive.html.';
+    }
+  }
+
+  function mount(doc, win) {
+    if (!doc || !doc.getElementById('pv-start')) return;
+    var $ = function (id) { return doc.getElementById(id); };
+    var presetSel = $('pv-preset');
+    var langSel = $('pv-home-lang');
+    var firmUpStore = normalizeFirmUpStore(null);
+    var session = null;
+    var lastSummary = null;
+    var activeTitle = PRESETS[0].title;
+    var waitTimer = null;
+    var pendingGroupMarks = {};
+
+    PRESETS.forEach(function (p) {
+      var opt = doc.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.label;
+      presetSel.appendChild(opt);
+    });
+    var customOpt = doc.createElement('option');
+    customOpt.value = '__custom__';
+    customOpt.textContent = 'Custom place-value problems (edit below)';
+    presetSel.appendChild(customOpt);
+
+    if (win.AlloPacketStationBilingual && Array.isArray(win.AlloPacketStationBilingual.ALL_LANGUAGES)) {
+      win.AlloPacketStationBilingual.ALL_LANGUAGES.forEach(function (code) {
+        if (code === 'en') return;
+        var pack = typeof win.AlloPacketStationBilingual.getLanguagePack === 'function'
+          ? win.AlloPacketStationBilingual.getLanguagePack(code) : null;
+        var opt = doc.createElement('option');
+        opt.value = code;
+        opt.textContent = pack && pack.nativeName ? (pack.nativeName + ' (' + (pack.name || code) + ')') : code;
+        langSel.appendChild(opt);
+      });
+    }
+
+    // Consume #learners= fragment cleanly and scrub immediately
+    try {
+      var hash = String((win.location && win.location.hash) || '');
+      var m = hash.match(/(?:^|[#&])learners=([^&]+)/i);
+      if (m && m[1]) {
+        var decoded = decodeURIComponent(m[1]).replace(/[+]/g, ' ');
+        var codes = parseLearnerCodes(decoded);
+        if (codes.length && !(codes.length === 1 && codes[0] === 'SmallGroup')) {
+          $('pv-learner').value = codes.join(', ');
+        }
+        if (win.history && typeof win.history.replaceState === 'function') {
+          win.history.replaceState(null, '', win.location.pathname + win.location.search);
+        }
+      }
+    } catch (_) {}
+
+    function loadLocalFirmUp() {
+      try {
+        var raw = win.localStorage && win.localStorage.getItem(LOCAL_KEY);
+        if (raw) {
+          firmUpStore = normalizeFirmUpStore(safeParseJson(raw));
+          if ($('pv-remember-firmup')) $('pv-remember-firmup').checked = true;
+        }
+      } catch (_) {}
+      renderFirmUpBanner();
+    }
+
+    function persistFirmUpIfOptedIn() {
+      if (!$('pv-remember-firmup') || !$('pv-remember-firmup').checked) return;
+      try {
+        if (win.localStorage) win.localStorage.setItem(LOCAL_KEY, JSON.stringify(firmUpStore));
+      } catch (_) {}
+    }
+
+    function renderFirmUpBanner() {
+      var active = activeFirmUpEntries(firmUpStore);
+      var box = $('pv-firmup-banner');
+      if (!box) return;
+      if (!active.length) { box.hidden = true; return; }
+      box.hidden = false;
+      $('pv-firmup-heading').textContent = '1-minute firm-up ready (' + active.length + (active.length === 1 ? ' problem)' : ' problems)');
+      $('pv-firmup-list').textContent = active.map(function (p) { return p.expr; }).join(' · ');
+      if ($('pv-move-days')) $('pv-move-days').value = String(firmUpStore.moveOnDays || 2);
+    }
+
+    function updateProblemsHint() {
+      var list = parsePlaceValueLines($('pv-problems').value);
+      var regroupCount = list.filter(function (p) { return p.needsOnesRegroup || p.needsTensRegroup; }).length;
+      $('pv-problems-hint').textContent = list.length
+        ? (list.length + (list.length === 1 ? ' problem ready' : ' problems ready') + ' (' + regroupCount + ' requiring 10-for-1 regrouping).')
+        : 'Enter at least one problem like 27 + 15 or 42 - 17 (sums up to 999).';
+    }
+
+    function applyPreset(id) {
+      var found = PRESETS.find(function (p) { return p.id === id; });
+      if (!found) return;
+      activeTitle = found.title;
+      $('pv-problems').value = found.lines.join('\n');
+      updateProblemsHint();
+    }
+
+    presetSel.addEventListener('change', function () {
+      if (presetSel.value !== '__custom__') applyPreset(presetSel.value);
+    });
+    $('pv-problems').addEventListener('input', function () {
+      presetSel.value = '__custom__';
+      updateProblemsHint();
+    });
+    if ($('pv-move-days')) {
+      $('pv-move-days').addEventListener('change', function () {
+        firmUpStore.moveOnDays = Math.max(1, Math.min(3, Number($('pv-move-days').value) || 2));
+        persistFirmUpIfOptedIn();
+      });
+    }
+
+    $('pv-load-firmup').addEventListener('click', function () { $('pv-firmup-file').click(); });
+    $('pv-firmup-file').addEventListener('change', function () {
+      var f = $('pv-firmup-file').files && $('pv-firmup-file').files[0];
+      $('pv-firmup-file').value = '';
+      if (!f) return;
+      f.text().then(function (txt) {
+        var parsed = safeParseJson(txt);
+        if (!parsed || parsed.kind !== FIRMUP_KIND) {
+          $('pv-setup-status').textContent = 'That file is not a Place Value Studio firm-up (.json) file.';
+          return;
+        }
+        firmUpStore = normalizeFirmUpStore(parsed);
+        renderFirmUpBanner();
+        $('pv-setup-status').textContent = 'Loaded ' + activeFirmUpEntries(firmUpStore).length + ' waiting firm-up problem(s).';
+      }, function () { $('pv-setup-status').textContent = 'Could not read that firm-up file.'; });
+    });
+
+    applyPreset(PRESETS[0].id);
+    loadLocalFirmUp();
+
+    function stopWaitTimer() {
+      if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+      $('pv-wait-wrap').hidden = true;
+      $('pv-wait-bar').value = 0;
+    }
+
+    function startWaitTimer() {
+      stopWaitTimer();
+      var start = Date.now();
+      $('pv-wait-wrap').hidden = false;
+      $('pv-wait-bar').value = 0;
+      waitTimer = setInterval(function () {
+        var elapsed = Math.min(5000, Date.now() - start);
+        $('pv-wait-bar').value = elapsed;
+        if (elapsed >= 5000) { clearInterval(waitTimer); waitTimer = null; }
+      }, 100);
+    }
+
+    function resetGroupMarks() {
+      pendingGroupMarks = {};
+      if (!session) return;
+      session.learners().forEach(function (c) { pendingGroupMarks[c] = true; });
+    }
+
+    function renderGroupChips(visible) {
+      var grid = $('pv-group-marks');
+      grid.replaceChildren();
+      if (!visible || !session || session.learners().length <= 1) {
+        grid.hidden = true;
+        return;
+      }
+      grid.hidden = false;
+      session.learners().forEach(function (code) {
+        var ok = pendingGroupMarks[code] !== false;
+        var btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pv-student-chip';
+        btn.setAttribute('aria-pressed', String(ok));
+        btn.textContent = code + (ok ? ' · Got it' : ' · Not yet');
+        btn.addEventListener('click', function () {
+          pendingGroupMarks[code] = !ok;
+          renderGroupChips(true);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderBilingualBar(ph) {
+      var bar = $('pv-bilingual-bar');
+      var code = langSel.value;
+      if (!code || !win.AlloPacketStationBilingual) { bar.hidden = true; return; }
+      var pack = typeof win.AlloPacketStationBilingual.getLanguagePack === 'function'
+        ? win.AlloPacketStationBilingual.getLanguagePack(code) : null;
+      if (!pack) { bar.hidden = true; return; }
+      bar.hidden = false;
+      bar.setAttribute('dir', pack.rtl ? 'rtl' : 'ltr');
+      var line = ph === 'expand'
+        ? (pack.mathReadPrompt || pack.startLine || pack.listenPrompt || 'Look at each place value carefully.')
+        : (ph === 'model' ? (pack.weDoPrompt || pack.sayTogether || pack.tryAgain || 'Count tens and ones together.')
+          : (pack.checkPrompt || pack.yourTurn || 'Write your answer and explain your trade.'));
+      bar.textContent = (pack.nativeName ? pack.nativeName + ': ' : '') + line;
+    }
+
+    function renderLive() {
+      if (!session) return;
+      if (session.done()) { finishSession(); return; }
+      var item = session.current();
+      var prob = item.entry;
+      var ph = session.phase();
+      var rev = session.revealed();
+      var showTrade = session.tradeShown();
+      var isMulti = session.learners().length > 1;
+
+      $('pv-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
+      $('pv-tag').textContent = item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.regroupTag);
+      $('pv-expr-text').textContent = prob.expr;
+
+      var ansBox = $('pv-ans-box');
+      ansBox.textContent = rev ? String(prob.answer) : '?';
+      ansBox.classList.toggle('pv-ans-revealed', rev);
+
+      $('pv-expanded-box').textContent = 'Expanded form:  (' + prob.expandedA + ')  ' + prob.opSym + '  (' + prob.expandedB + ')';
+      $('pv-cue-box').textContent = rev ? prob.proof : prob.cue;
+
+      var visWrap = $('pv-visual');
+      visWrap.replaceChildren();
+      if (ph === 'model' || ph === 'check' || ph === 'fix') {
+        visWrap.hidden = false;
+        visWrap.appendChild(buildPlaceValueChartSvg(doc, prob, showTrade ? 'trade' : 'setup', { revealAnswer: rev }));
+      } else {
+        visWrap.hidden = true;
+      }
+
+      renderBilingualBar(ph);
+      $('pv-correction').hidden = ph !== 'fix';
+      if ($('pv-undo')) $('pv-undo').hidden = !session.canUndo();
+
+      var tradeBtn = $('pv-toggle-trade');
+      tradeBtn.hidden = !(ph === 'model' || ph === 'check');
+      tradeBtn.textContent = showTrade ? 'Show starting blocks (V)' : 'Show 10-for-1 trade (V)';
+
+      if (ph === 'expand') {
+        stopWaitTimer(); renderGroupChips(false);
+        $('pv-step-label').textContent = 'Step 1 · Decompose & Check Regrouping (I do)';
+        $('pv-prompt').textContent = 'Read the expanded form aloud. Ask students: Do we need a 10-for-1 trade in the ones or tens place?';
+        $('pv-next-phase').hidden = false; $('pv-next-phase').textContent = 'Model with Base-10 chart (Space)';
+        $('pv-reveal').hidden = true; $('pv-got-it').hidden = true; $('pv-not-yet').hidden = true;
+        $('pv-save-group-turn').hidden = true;
+      } else if (ph === 'model') {
+        stopWaitTimer(); renderGroupChips(false);
+        $('pv-step-label').textContent = 'Step 2 · Base-10 Place-Value Chart & Trade (We do)';
+        $('pv-prompt').textContent = showTrade
+          ? 'Trace the 10-for-1 trade together before solving.'
+          : 'Inspect the starting Base-10 blocks, then press "Show 10-for-1 trade (V)" together.';
+        $('pv-next-phase').hidden = false; $('pv-next-phase').textContent = 'Solve on boards (Space)';
+        $('pv-reveal').hidden = true; $('pv-got-it').hidden = true; $('pv-not-yet').hidden = true;
+        $('pv-save-group-turn').hidden = true;
+      } else if (ph === 'check') {
+        $('pv-step-label').textContent = item.isRecheck ? 'Delayed return · Solve & Explain (You do)' : 'Step 3 · Solve & Explain (You do)';
+        $('pv-prompt').textContent = rev ? 'Answer and regrouping proof revealed. Mark Got it or Not yet.' : 'Students solve on boards and explain any 10-for-1 trade.';
+        $('pv-next-phase').hidden = true;
+        $('pv-reveal').hidden = rev;
+        if (isMulti) {
+          renderGroupChips(true);
+          $('pv-got-it').hidden = false; $('pv-got-it').textContent = 'All Got it (G)';
+          $('pv-not-yet').hidden = true;
+          $('pv-save-group-turn').hidden = false;
+        } else {
+          renderGroupChips(false);
+          $('pv-got-it').hidden = false; $('pv-got-it').textContent = 'Got it (G)';
+          $('pv-not-yet').hidden = false;
+          $('pv-save-group-turn').hidden = true;
+        }
+        if (!rev) startWaitTimer(); else stopWaitTimer();
+      } else if (ph === 'fix') {
+        stopWaitTimer(); renderGroupChips(false);
+        $('pv-step-label').textContent = 'Correction · Fix a regrouping error right away';
+        $('pv-prompt').textContent = 'Walk through each place-value column starting with ones.';
+        $('pv-fix-trade').textContent = prob.tradeStep;
+        $('pv-fix-equation').textContent = prob.equation;
+        $('pv-next-phase').hidden = true; $('pv-reveal').hidden = true;
+        $('pv-got-it').hidden = true; $('pv-not-yet').hidden = true;
+        $('pv-save-group-turn').hidden = true;
+      }
+    }
+
+    function finishSession() {
+      stopWaitTimer();
+      doc.body.classList.remove('pv-board-mode');
+      if ($('pv-board-toggle')) $('pv-board-toggle').setAttribute('aria-pressed', 'false');
+      lastSummary = session.summary();
+      firmUpStore = applyOutcomesToFirmUp(firmUpStore, lastSummary.outcomes, { moveOnDays: firmUpStore.moveOnDays });
+      persistFirmUpIfOptedIn();
+      renderFirmUpBanner();
+
+      $('pv-live').hidden = true;
+      $('pv-done').hidden = false;
+      var total = lastSummary.outcomes.length;
+      $('pv-done-lead').textContent = 'Taught ' + total + (total === 1 ? ' place-value problem' : ' place-value problems') + ' (' + activeTitle + '). Save the CSV for Add up results, print the Base-10 worksheet, or copy Google Form quiz lines.';
+      var stats = $('pv-stats');
+      stats.replaceChildren();
+      [
+        [String(lastSummary.firstTryRight.length) + ' / ' + total, 'Got it on first try'],
+        [String(lastSummary.recheckRight.length), 'Fixed on delayed return'],
+        [String(lastSummary.needFirmUp.length), 'Queued for next firm-up']
+      ].forEach(function (pair) {
+        var box = doc.createElement('div');
+        box.className = 'pv-stat';
+        var st = doc.createElement('strong'); st.textContent = pair[0];
+        var sp = doc.createElement('span'); sp.textContent = pair[1];
+        box.appendChild(st); box.appendChild(sp);
+        stats.appendChild(box);
+      });
+      if (lastSummary.needFirmUp.length) {
+        $('pv-still-box').hidden = false;
+        $('pv-still-list').textContent = lastSummary.needFirmUp.map(function (o) { return o.entry.expr; }).join(' · ');
+      } else {
+        $('pv-still-box').hidden = true;
+      }
+      $('pv-done-status').textContent = '';
+    }
+
+    $('pv-start').addEventListener('click', function () {
+      var list = parsePlaceValueLines($('pv-problems').value);
+      var useFirmUp = $('pv-include-firmup') && $('pv-include-firmup').checked ? activeFirmUpEntries(firmUpStore) : [];
+      if (!list.length && !useFirmUp.length) {
+        $('pv-setup-status').textContent = 'Enter at least one problem (e.g., 27 + 15 or 42 - 17) first.';
+        return;
+      }
+      var sel = PRESETS.find(function (p) { return p.id === presetSel.value; });
+      activeTitle = sel ? sel.title : 'Place Value & Regrouping';
+      session = createPlaceValueSession(list, { firmUpEntries: useFirmUp, learners: parseLearnerCodes($('pv-learner').value) });
+      resetGroupMarks();
+      $('pv-setup-status').textContent = '';
+      $('pv-setup').hidden = true;
+      $('pv-done').hidden = true;
+      $('pv-live').hidden = false;
+      renderLive();
+    });
+
+    function downloadSheet(list, statusEl) {
+      var entries = list && list.length ? list : parsePlaceValueLines($('pv-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      var html = buildPlaceValueWorksheetHtml(entries, { title: activeTitle, learners: $('pv-learner').value });
+      var name = 'Packets-place-value-mat-' + todayIso() + '.html';
+      downloadBlob(doc, win, name, html, 'text/html;charset=utf-8');
+      if (statusEl) statusEl.textContent = 'Downloaded ' + name + ' (printable Base-10 place-value mat & key).';
+    }
+    $('pv-print-sheet').addEventListener('click', function () { downloadSheet(null, $('pv-setup-status')); });
+    $('pv-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('pv-done-status')); });
+
+    $('pv-copy-form-lines').addEventListener('click', function () {
+      var list = parsePlaceValueLines($('pv-problems').value);
+      copyOrDownloadFormLines(doc, win, buildPlaceValueFormLines(list), list.length, $('pv-setup-status'));
+    });
+    $('pv-done-copy-form').addEventListener('click', function () {
+      var list = lastSummary && lastSummary.taughtEntries && lastSummary.taughtEntries.length
+        ? lastSummary.taughtEntries : parsePlaceValueLines($('pv-problems').value);
+      copyOrDownloadFormLines(doc, win, buildPlaceValueFormLines(list), list.length, $('pv-done-status'));
+    });
+
+    $('pv-toggle-trade').addEventListener('click', function () { if (session) { session.toggleTrade(); renderLive(); } });
+    $('pv-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    $('pv-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
+    $('pv-got-it').addEventListener('click', function () { if (session) { session.mark(true); resetGroupMarks(); renderLive(); } });
+    $('pv-not-yet').addEventListener('click', function () { if (session) { session.mark(false); resetGroupMarks(); renderLive(); } });
+    $('pv-save-group-turn').addEventListener('click', function () {
+      if (!session) return;
+      session.markGroup(pendingGroupMarks); resetGroupMarks(); renderLive();
+    });
+    $('pv-fix-continue').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
+    if ($('pv-undo')) {
+      $('pv-undo').addEventListener('click', function () {
+        if (session && session.undo()) { resetGroupMarks(); renderLive(); }
+      });
+    }
+    $('pv-finish-early').addEventListener('click', function () { if (session) finishSession(); });
+    $('pv-cancel').addEventListener('click', function () {
+      stopWaitTimer(); doc.body.classList.remove('pv-board-mode');
+      $('pv-live').hidden = true; $('pv-setup').hidden = false;
+    });
+    $('pv-teach-again').addEventListener('click', function () {
+      $('pv-done').hidden = true; $('pv-setup').hidden = false;
+    });
+    $('pv-board-toggle').addEventListener('click', function () {
+      var on = doc.body.classList.toggle('pv-board-mode');
+      $('pv-board-toggle').setAttribute('aria-pressed', String(on));
+    });
+
+    doc.addEventListener('keydown', function (ev) {
+      if ($('pv-live').hidden || !session) return;
+      var tag = ev.target && ev.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      var k = String(ev.key || '').toLowerCase();
+      var ph = session.phase();
+      if (k === 'escape' && doc.body.classList.contains('pv-board-mode')) { ev.preventDefault(); $('pv-board-toggle').click(); return; }
+      if (k === 'b') { ev.preventDefault(); $('pv-board-toggle').click(); return; }
+      if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
+      if (k === 'v' && (ph === 'model' || ph === 'check')) { ev.preventDefault(); session.toggleTrade(); renderLive(); return; }
+      if (k === ' ' || k === 'enter') {
+        if (ph === 'expand' || ph === 'model' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
+      } else if (k === 'r' && ph === 'check' && !session.revealed()) {
+        ev.preventDefault(); session.reveal(); renderLive();
+      } else if (k === 'g' && ph === 'check') {
+        ev.preventDefault(); session.mark(true); resetGroupMarks(); renderLive();
+      } else if (k === 'n' && ph === 'check') {
+        ev.preventDefault(); session.mark(false); resetGroupMarks(); renderLive();
+      }
+    });
+
+    function currentCsv() { return buildPlaceValueResultCsv(lastSummary, { title: activeTitle }); }
+    $('pv-save-csv').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var name = 'Packets-place-value-regrouping-' + todayIso() + '.csv';
+      downloadBlob(doc, win, name, currentCsv(), 'text/csv;charset=utf-8');
+      $('pv-done-status').textContent = 'Saved ' + name + ' (readable by Add up results).';
+    });
+    $('pv-open-results').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var csv = currentCsv(), name = 'Packets-place-value-regrouping-' + todayIso() + '.csv';
+      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirect === 'function') {
+        var bytes = new (win.TextEncoder || TextEncoder)().encode(csv);
+        win.AlloPacketHandoff.redirect(
+          { name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+          'packets-results.html', '#import-results'
+        ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
+      } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
+    });
+    $('pv-send-drive').addEventListener('click', function () {
+      if (!lastSummary) return;
+      var csv = currentCsv(), name = 'Packets-place-value-regrouping-' + todayIso() + '.csv';
+      if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.redirect === 'function') {
+        var bytes = new (win.TextEncoder || TextEncoder)().encode(csv);
+        win.AlloPacketHandoff.redirect(
+          { name: name, bytes: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) },
+          'packets-drive.html', '#deliver-file'
+        ).catch(function () { downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8'); });
+      } else downloadBlob(doc, win, name, csv, 'text/csv;charset=utf-8');
+    });
+    $('pv-save-firmup').addEventListener('click', function () {
+      var name = 'Packets-placeval-firmup-' + todayIso() + '.json';
+      downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
+      $('pv-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up problems).';
+    });
+  }
+
+  var api = {
+    FIRMUP_KIND: FIRMUP_KIND,
+    PRESETS: PRESETS,
+    parseLearnerCodes: parseLearnerCodes,
+    splitDigits: splitDigits,
+    expandedForm: expandedForm,
+    analyzePlaceValueProblem: analyzePlaceValueProblem,
+    parsePlaceValueLines: parsePlaceValueLines,
+    buildPlaceValueChartSvg: buildPlaceValueChartSvg,
+    buildPlaceValueFormLines: buildPlaceValueFormLines,
+    normalizeFirmUpStore: normalizeFirmUpStore,
+    activeFirmUpEntries: activeFirmUpEntries,
+    applyOutcomesToFirmUp: applyOutcomesToFirmUp,
+    createPlaceValueSession: createPlaceValueSession,
+    buildPlaceValueResultCsv: buildPlaceValueResultCsv,
+    buildPlaceValueWorksheetHtml: buildPlaceValueWorksheetHtml,
+    mount: mount
+  };
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else {
+    root.AlloPacketPlaceValueTeach = api;
+    if (typeof document !== 'undefined') mount(document, root);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

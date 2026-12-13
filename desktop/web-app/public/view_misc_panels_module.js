@@ -3365,6 +3365,7 @@ function SourceGenPanel(props) {
     "input",
     {
       id: "allo-source-topic",
+      "data-help-key": "source_settings_topic",
       ref: topicInputRef,
       type: "text",
       value: sourceTopic,
@@ -3384,7 +3385,7 @@ function SourceGenPanel(props) {
   ), topicFilledEarlier && /* @__PURE__ */ React.createElement("p", { id: "allo-source-topic-origin", "data-source-topic-origin": true, className: "mt-1 flex flex-wrap items-center gap-x-2 text-xs text-amber-900" }, /* @__PURE__ */ React.createElement("span", null, sourceText("input.topic_filled_earlier", "This topic was filled in for you earlier (for example by the setup wizard, AlloBot or a saved lesson). The new passage will be about it.")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-topic-clear": true, onClick: () => {
     typeTopic("");
     if (topicInputRef.current) topicInputRef.current.focus();
-  }, className: "min-h-11 font-bold text-amber-900 underline" }, sourceText("input.topic_clear", "Clear topic")))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.tone")), /* @__PURE__ */ React.createElement(
+  }, className: "min-h-11 font-bold text-amber-900 underline" }, sourceText("input.topic_clear", "Clear topic")))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3", "data-help-key": "source_settings_tone_level" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.tone")), /* @__PURE__ */ React.createElement(
     "select",
     {
       value: sourceTone,
@@ -3438,7 +3439,7 @@ function SourceGenPanel(props) {
       className: "shrink-0 rounded-md border border-slate-400 bg-white px-2.5 py-1.5 font-bold text-slate-900 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
     },
     gradeNote("input.grade_use_other", "Use {other}")
-  ))), /* @__PURE__ */ React.createElement("details", { className: "bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/sgstd", open: targetStandards.length > 0 || void 0 }, /* @__PURE__ */ React.createElement("summary", { className: "flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CheckCircle, { size: 12, className: "text-green-600 shrink-0" }), " ", isIndependentMode ? t("wizard.learning_goal_header") : t("standards.target_standard")), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5 text-xs font-medium text-slate-500" }, /* @__PURE__ */ React.createElement("span", null, targetStandards.length > 0 ? `${targetStandards.length} ${t("universal.summary_selected") || "selected"}` : t("common.none") || "None"), /* @__PURE__ */ React.createElement("span", { className: "inline-block text-slate-400 transition-transform group-open/sgstd:rotate-180", "aria-hidden": "true" }, "\u25BE"))), /* @__PURE__ */ React.createElement("div", { className: "pt-2" }, !isIndependentMode && /* @__PURE__ */ React.createElement("div", { className: "flex justify-end items-center mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex bg-white rounded-md border border-slate-400 p-0.5 shadow-sm" }, /* @__PURE__ */ React.createElement(
+  ))), /* @__PURE__ */ React.createElement("details", { className: "bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/sgstd", "data-help-key": "source_settings_standards", open: targetStandards.length > 0 || void 0 }, /* @__PURE__ */ React.createElement("summary", { className: "flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5" }, /* @__PURE__ */ React.createElement(CheckCircle, { size: 12, className: "text-green-600 shrink-0" }), " ", isIndependentMode ? t("wizard.learning_goal_header") : t("standards.target_standard")), /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-1.5 text-xs font-medium text-slate-500" }, /* @__PURE__ */ React.createElement("span", null, targetStandards.length > 0 ? `${targetStandards.length} ${t("universal.summary_selected") || "selected"}` : t("common.none") || "None"), /* @__PURE__ */ React.createElement("span", { className: "inline-block text-slate-400 transition-transform group-open/sgstd:rotate-180", "aria-hidden": "true" }, "\u25BE"))), /* @__PURE__ */ React.createElement("div", { className: "pt-2" }, !isIndependentMode && /* @__PURE__ */ React.createElement("div", { className: "flex justify-end items-center mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex bg-white rounded-md border border-slate-400 p-0.5 shadow-sm" }, /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -3548,6 +3549,7 @@ function SourceGenPanel(props) {
     "input",
     {
       type: "text",
+      "data-help-key": "source_settings_vocab",
       value: sourceVocabulary,
       onChange: (e) => setSourceVocabulary(e.target.value),
       placeholder: t("wizard.vocab_placeholder"),
@@ -3610,6 +3612,7 @@ function SourceGenPanel(props) {
     "button",
     {
       type: "button",
+      "data-help-key": "source_research_settings_btn",
       onClick: openSettings,
       disabled: ownSourceControlsBusy,
       title: sourceText("input.research_settings", "Research settings"),

@@ -6040,7 +6040,8 @@
     "student_step_reading_tools": "Furi badhanka **Qalabka Aqriska** si adi u hesho Mastaradda Aqriska, Diiradda Safka, Qaabka Diiradda aan carqaladda lahayn, Saacadda Baroowga, i Qorista Codka.",
     "student_step_save_work": "Kaydi faylka shaqadaada marki adi dhammeyso si adi ky dab dib ugu furto ama ugu gudbiso macallinkaaga.",
     "student_step_study_helper": "Weydiiso tilmaamal i su'aalal hagid ah iyadoo aan li siinin jawaabta mar walbo adi ky xayiranto.",
-    "view_in_guided_tour": "Ki eeg Dalxiiska Hagidda"
+    "view_in_guided_tour": "Ki eeg Dalxiiska Hagidda",
+    "load_error": "Help could not load. Please try again."
   },
   "launch_pad": {
     "subtitle": "Choose your learning pathway",
@@ -10838,7 +10839,12 @@
     "create_adapted_copy_first": "Hori u samee nuqul la habeeyi si aad u beddesho ereyadi qoraalka asalka eh.",
     "citation_safe_retained": "Hagaajinti may beddeli tixraaci isha, saas darteed nuqulki asalka ahaa oo tixraaciisa badbaado eh aa la hayyi.",
     "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit.",
-    "original_reading_restored": "Akhriskaaga asalka aa soo laabatay. Nuqulka dib loo qoray hadda waa akhris gooni ah."
+    "original_reading_restored": "Akhriskaaga asalka aa soo laabatay. Nuqulka dib loo qoray hadda waa akhris gooni ah.",
+    "remediation_copy_unavailable": "This result could not be saved to Recent work. Download a project before closing the tab.",
+    "remediation_recent_cleared": "Recent results cleared. Audit caches, batch and page progress, and exported files are separate.",
+    "remediation_recent_clear_failed": "Some recent results could not be removed. Check storage access and try again.",
+    "remediation_recent_deleted": "Removed this result from Recent work.",
+    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry."
   },
   "large_file": {
     "modal_title": "Import Large Audio fayl",
@@ -37424,7 +37430,8 @@
     "loading_tools_left": "{n} haray",
     "testing_connection": "Waa la tijaabinayaa…",
     "auto_token_note": "Sumadda maamulka ee gaarka eh si toos eh baa loogu dari qoraalka la koobiyeeyi, hoosna wa ki buuxsan tahay.",
-    "optional_it_setup": "Doorasho u eh IT-ga dugsiga: yaree oggolaanshaha Drive (appsscript.json) amaa gacanta ki deji tifaftiraha"
+    "optional_it_setup": "Doorasho u eh IT-ga dugsiga: yaree oggolaanshaha Drive (appsscript.json) amaa gacanta ki deji tifaftiraha",
+    "live_retry": "Live Mailbox could not load. Retrying automatically."
   },
   "standards_finder": {
     "ambiguous_framework": "Waafajinno sax ah oo badan. Dooro qaab-dhismeedka loola jeedo.",

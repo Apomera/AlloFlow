@@ -267,6 +267,20 @@
     {
       "file": "host_handlers_module.js",
       "rule": "typeof-ai-gate",
+      "snippet": "RunIsCurrent(run))return;if(imageUrl&&__d.conceptSortAutoRemoveWords&&typeof __d.callGeminiImageEdit==='function'){try{const rawB64=String(imageUrl).split(',')[1];if(rawB64){const str",
+      "class": "fine",
+      "reason": "Same teacher-only concept-sort auto-strip path as the entries above (editor branch only; learners get the start screen). Second call site of the identical guard needed its own entry. [2026-12-13 release preflight]"
+    },
+    {
+      "file": "doc_pipeline_browser_module.js",
+      "rule": "typeof-ai-gate",
+      "snippet": "const canCallModel=typeof callGemini===\"function\"&&!o.skipModelCalls;const chunks=_chunkProseForFactCheck(docText,6e3);",
+      "class": "fine",
+      "reason": "Browser build of DocPipelineModule (doc_pipeline_module.js is in skipFiles as the teacher remediation pipeline behind the PDF audit). This is the remediation fact-check pass, reachable only from the teacher document workflow. [2026-12-13 release preflight]"
+    },
+    {
+      "file": "host_handlers_module.js",
+      "rule": "typeof-ai-gate",
       "snippet": "sRefineItemImage=async(itemId,instructionOverride=null)=>{if(!itemId||typeof __d.callGeminiImageEdit!=='function')return;const items=__d.generatedContent&&__d.generatedContent.data&&_",
       "class": "fine",
       "reason": "Teacher-only call sites: concept-sort image regenerate/refine/auto-strip live in the editor branch (view_concept_sort: !isTeacherMode || isIndependentMode shows the learner start screen); poll suggestion is the organizer header path with a toast fallback. [2026-11-04 GAPS lane]"

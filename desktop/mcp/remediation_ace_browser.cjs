@@ -6,7 +6,8 @@ const DOCUMENT_CSP = "default-src 'none'; script-src 'none'; script-src-elem 'no
 
 function containedFile(root, candidate) {
   try {
-    const real = fs.realpathSync(candidate), relative = path.relative(root, real);
+    const realRoot = fs.realpathSync(root);
+    const real = fs.realpathSync(candidate), relative = path.relative(realRoot, real);
     return relative && !relative.startsWith('..' + path.sep) && relative !== '..'
       && !path.isAbsolute(relative) && fs.lstatSync(real).isFile() ? real : null;
   } catch (_) { return null; }

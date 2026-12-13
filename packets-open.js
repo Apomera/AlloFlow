@@ -737,9 +737,28 @@
     var nonScored = kind === 'aac' || kind === 'sel';
     var checkIntegrityClean = Boolean(check && !workedExampleCount && !hintCount && !bilingualGlossaryCount);
     var studentMic = Boolean(lesson.studentMic === true || (isObject(m.readAlong) && m.readAlong.studentMic === true));
+    // 2026-12-13 (Wave 22): Extract practice words for Practice Phonics/Vocab files so the teacher bar can launch
+    // a 1-click Word-Card DI drill or live blending session without reopening the maker (never on Check files).
+    var practiceWords = [];
+    if (!check && (kind === 'words' || kind === 'vocab')) {
+      var seenPw = Object.create(null);
+      var addPw = function (raw) {
+        var clean = String(raw || '').replace(/\s+/g, ' ').trim();
+        var low = clean.toLowerCase();
+        if (!clean || !/^[A-Za-z][A-Za-z' -]{0,24}$/.test(clean) || clean.split(/\s+/).length > 2 || seenPw[low] || practiceWords.length >= 16) return;
+        seenPw[low] = true;
+        practiceWords.push(clean);
+      };
+      if (isObject(m.words) && Array.isArray(m.words.used)) m.words.used.forEach(addPw);
+      blocks.forEach(function (b) {
+        (Array.isArray(b.items) ? b.items : []).forEach(function (it) {
+          if (isObject(it)) addPw(it.word || it.target || '');
+        });
+      });
+    }
     // A read-along has pages to listen to, not questions.
-    if (kind === 'read') return { kind: kind, label: label, check: false, items: 0, pages: all.length, title: title, learner: learner, base: base, homeLanguages: homeLanguages, bilingualGlossaryCount: bilingualGlossaryCount, bilingualGlossaryLanguages: bilingualGlossaryLanguages, workedExampleCount: workedExampleCount, hintCount: hintCount, checkIntegrityClean: false, stationMode: stationMode, readAloudAccommodation: false, discontinueAfter3Errors: false, sealedQr: sealedQr, stageCount: 0, nonScored: false, studentMic: studentMic };
-    return { kind: kind, label: label, check: check, items: items, title: title, learner: learner, base: base, homeLanguages: homeLanguages, bilingualGlossaryCount: bilingualGlossaryCount, bilingualGlossaryLanguages: bilingualGlossaryLanguages, workedExampleCount: workedExampleCount, hintCount: hintCount, checkIntegrityClean: checkIntegrityClean, stationMode: stationMode, readAloudAccommodation: readAloudAccommodation, discontinueAfter3Errors: discontinueAfter3Errors, sealedQr: sealedQr, stageCount: stageCount, nonScored: nonScored };
+    if (kind === 'read') return { kind: kind, label: label, check: false, isCheckMode: check, items: 0, pages: all.length, title: title, learner: learner, base: base, homeLanguages: homeLanguages, bilingualGlossaryCount: bilingualGlossaryCount, bilingualGlossaryLanguages: bilingualGlossaryLanguages, workedExampleCount: workedExampleCount, hintCount: hintCount, checkIntegrityClean: false, stationMode: stationMode, readAloudAccommodation: false, discontinueAfter3Errors: false, sealedQr: sealedQr, stageCount: 0, nonScored: false, studentMic: studentMic, practiceWords: [] };
+    return { kind: kind, label: label, check: check, isCheckMode: check, items: items, title: title, learner: learner, base: base, homeLanguages: homeLanguages, bilingualGlossaryCount: bilingualGlossaryCount, bilingualGlossaryLanguages: bilingualGlossaryLanguages, workedExampleCount: workedExampleCount, hintCount: hintCount, checkIntegrityClean: checkIntegrityClean, stationMode: stationMode, readAloudAccommodation: readAloudAccommodation, discontinueAfter3Errors: discontinueAfter3Errors, sealedQr: sealedQr, stageCount: stageCount, nonScored: nonScored, practiceWords: practiceWords };
   }
 
   function problem(line, link) {
@@ -883,6 +902,50 @@
     if ($('mic-note')) show('mic-note', !!(about && about.studentMic));
     var maker = MAKERS[current.kind];
     show('found-teacher', !!(maker && maker.reopens));
+    var SCRIPT_KINDS = { words: true, vocab: true, read: true, maze: true, symbol: true, choice: true, playlist: true, compile: true };
+    var canTeacherScript = !!(maker && maker.reopens && SCRIPT_KINDS[current.kind] && !about.check && !about.isCheckMode);
+    if ($('open-teacher-script')) {
+      $('open-teacher-script').hidden = !canTeacherScript;
+      $('open-teacher-script').disabled = false;
+    }
+    var openPw = (!about.check && !about.isCheckMode && Array.isArray(about.practiceWords)) ? about.practiceWords : [];
+    var scriptAnchor = $('open-teacher-script') || $('change');
+    if (scriptAnchor && scriptAnchor.parentNode) {
+      var wcDrill = $('open-word-cards-drill');
+      if (!wcDrill && openPw.length) {
+        wcDrill = doc.createElement('a');
+        wcDrill.id = 'open-word-cards-drill';
+        wcDrill.className = 'btn btn-text';
+        wcDrill.target = '_blank';
+        wcDrill.rel = 'noopener';
+        wcDrill.setAttribute('data-open-word-cards-drill', '1');
+        wcDrill.textContent = 'Word-Card DI drill';
+        scriptAnchor.parentNode.insertBefore(wcDrill, scriptAnchor.nextSibling);
+      }
+      if (wcDrill) {
+        wcDrill.hidden = !openPw.length;
+        if (openPw.length) wcDrill.href = 'packets-present-export.html#words=' + encodeURIComponent(openPw.join(',')) + '&script=1';
+      }
+      var singleOpenPw = current.kind === 'words'
+        ? openPw.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(w); })
+        : [];
+      var blendOpen = $('open-blend-words');
+      if (!blendOpen && singleOpenPw.length) {
+        blendOpen = doc.createElement('a');
+        blendOpen.id = 'open-blend-words';
+        blendOpen.className = 'btn btn-text';
+        blendOpen.target = '_blank';
+        blendOpen.rel = 'noopener';
+        blendOpen.setAttribute('data-open-blend-words', '1');
+        blendOpen.textContent = 'Teach & blend words';
+        var afterEl = wcDrill || scriptAnchor;
+        afterEl.parentNode.insertBefore(blendOpen, afterEl.nextSibling);
+      }
+      if (blendOpen) {
+        blendOpen.hidden = !singleOpenPw.length;
+        if (singleOpenPw.length) blendOpen.href = 'packets-make.html#rehearse=' + encodeURIComponent(singleOpenPw.join(',')) + '&teach=words';
+      }
+    }
     var canPlaylist = current.kind !== 'playlist' && current.kind !== 'sound_check' && current.kind !== 'word_reading_cat' && current.kind !== 'other';
     if ($('add-playlist')) {
       $('add-playlist').hidden = !canPlaylist;
@@ -1166,8 +1229,9 @@
   // ---------------------------------------------------------------------------
   // Change this file: the maker that made it opens it (Open a file I made)
   // ---------------------------------------------------------------------------
-  function change() {
+  function change(openScript) {
     if (!current) return;
+    var wantScript = openScript === true;
     var maker = MAKERS[current.kind];
     var link = $('change-link');
     link.setAttribute('href', maker.href);
@@ -1178,7 +1242,9 @@
       return;
     }
     if (!handoff) { tell('Open ' + maker.name + ', then press Open a file I made there and choose this file.'); return; }
-    handoff.put({ name: current.name, bytes: current.bytes }).then(function () {
+    var payload = { name: current.name, bytes: current.bytes };
+    if (wantScript) payload.openScript = true;
+    handoff.put(payload).then(function () {
       window.location.href = maker.href + handoff.HASH;
     }, function () {
       tell('This browser could not hand the file over. Open ' + maker.name + ', then press Open a file I made there and choose this file.');
@@ -1197,7 +1263,10 @@
     });
     $('another').addEventListener('click', function () { $('file').click(); });
     $('start').addEventListener('click', start);
-    $('change').addEventListener('click', change);
+    $('change').addEventListener('click', function () { change(false); });
+    if ($('open-teacher-script')) {
+      $('open-teacher-script').addEventListener('click', function () { change(true); });
+    }
     if ($('add-playlist')) {
       $('add-playlist').addEventListener('click', function () {
         if (!current || !current.bytes || !handoff || typeof handoff.sendToPlaylist !== 'function') return;
@@ -1207,6 +1276,129 @@
           setText('shelf-said', (err && err.message) || 'Could not send this file to Unit Playlists.');
         });
       });
+    }
+    var foundTeacher = $('found-teacher');
+    if (foundTeacher && handoff && typeof handoff.redirect === 'function' && !$('send-to-drive')) {
+      var driveBtn = doc.createElement('button');
+      driveBtn.type = 'button';
+      driveBtn.id = 'send-to-drive';
+      driveBtn.className = 'btn btn-text btn-small';
+      driveBtn.textContent = 'Send to Google Drive';
+      driveBtn.addEventListener('click', function () {
+        if (!current || !current.bytes) return;
+        driveBtn.disabled = true;
+        handoff.redirect({ name: current.name || 'packet.html', bytes: current.bytes }, 'packets-drive.html', '#deliver-file').catch(function (err) {
+          driveBtn.disabled = false;
+          setText('shelf-said', (err && err.message) || 'Could not hand this file to Send to Google Drive.');
+        });
+      });
+      var inspectLink = $('inspect-link');
+      if (inspectLink && inspectLink.parentNode === foundTeacher) foundTeacher.insertBefore(driveBtn, inspectLink);
+      else foundTeacher.appendChild(driveBtn);
+    }
+    if (typeof window.showDirectoryPicker === 'function') {
+      var chooseBtn = $('choose');
+      if (chooseBtn && chooseBtn.parentElement && !$('choose-folder')) {
+        var folderBtn = doc.createElement('button');
+        folderBtn.type = 'button';
+        folderBtn.id = 'choose-folder';
+        folderBtn.className = 'btn';
+        folderBtn.textContent = 'Open a folder';
+        folderBtn.addEventListener('click', function () {
+          var dirP;
+          try { dirP = window.showDirectoryPicker({ mode: 'read' }); }
+          catch (_) { say('Could not open that folder. Use Choose a file instead.'); return; }
+          Promise.resolve(dirP).then(async function (dir) {
+            var foundFiles = [];
+            var walk = async function (handle, depth) {
+              if (!handle || depth > 3 || foundFiles.length >= 80) return;
+              var iter = typeof handle.values === 'function' ? handle.values() : (typeof handle.entries === 'function' ? handle.entries() : null);
+              if (!iter) return;
+              for await (var entry of iter) {
+                if (foundFiles.length >= 80) break;
+                var item = Array.isArray(entry) ? entry[1] : entry;
+                if (!item || !item.name || item.name.charAt(0) === '.') continue;
+                if (item.kind === 'file' && /\.html?$/i.test(item.name)) {
+                  try { foundFiles.push(await item.getFile()); } catch (_) {}
+                } else if (item.kind === 'directory' && depth < 3) {
+                  try { await walk(item, depth + 1); } catch (_) {}
+                }
+              }
+            };
+            await walk(dir, 0);
+            var packets = [];
+            for (var i = 0; i < foundFiles.length; i++) {
+              try {
+                var f = foundFiles[i];
+                if (!f || Number(f.size) > 60 * 1024 * 1024) continue;
+                var buf = await readBytes(f);
+                var parts = verify.readParts(buf);
+                if (!parts || !parts.ok) continue;
+                var info = describe(parts);
+                packets.push({ file: f, name: f.name, title: (info && info.title) || f.name, label: (info && info.label) || 'Practice file' });
+              } catch (_) {}
+            }
+            var sec = $('folder-section');
+            if (!sec) {
+              sec = doc.createElement('section');
+              sec.id = 'folder-section';
+              sec.className = 'open-shelf';
+              sec.setAttribute('aria-labelledby', 'folder-title');
+              var h2 = doc.createElement('h2');
+              h2.id = 'folder-title';
+              h2.textContent = 'Folder files';
+              sec.appendChild(h2);
+              var metaP = doc.createElement('p');
+              metaP.id = 'folder-meta';
+              metaP.className = 'hint';
+              sec.appendChild(metaP);
+              var ul = doc.createElement('ul');
+              ul.id = 'folder-list';
+              ul.className = 'shelf-list';
+              sec.appendChild(ul);
+              var pickSec = $('pick');
+              if (pickSec && pickSec.parentNode) pickSec.parentNode.insertBefore(sec, pickSec.nextSibling);
+            }
+            var listEl = $('folder-list');
+            listEl.replaceChildren();
+            if (!packets.length) {
+              sec.hidden = true;
+              say('No practice files were found in that folder.');
+              return;
+            }
+            setText('folder-meta', count(packets.length, 'practice file', 'practice files') + ' ready from this folder.');
+            packets.forEach(function (pkt) {
+              var li = doc.createElement('li');
+              li.className = 'shelf-item';
+              var infoBox = doc.createElement('div');
+              infoBox.className = 'shelf-info';
+              var titleEl = doc.createElement('strong');
+              titleEl.textContent = pkt.title;
+              infoBox.appendChild(titleEl);
+              var subEl = doc.createElement('span');
+              subEl.className = 'hint';
+              subEl.textContent = ' ' + pkt.label;
+              infoBox.appendChild(subEl);
+              li.appendChild(infoBox);
+              var openItemBtn = doc.createElement('button');
+              openItemBtn.type = 'button';
+              openItemBtn.className = 'btn btn-small';
+              openItemBtn.textContent = 'Open';
+              openItemBtn.setAttribute('aria-label', 'Open ' + pkt.title);
+              openItemBtn.addEventListener('click', function () { choose(pkt.file); });
+              li.appendChild(openItemBtn);
+              listEl.appendChild(li);
+            });
+            sec.hidden = false;
+            say('Found ' + count(packets.length, 'practice file', 'practice files') + ' in that folder.');
+          }, function (err) {
+            if (err && err.name === 'AbortError') return;
+            say('Could not open that folder. Use Choose a file instead.');
+          });
+        });
+        chooseBtn.parentElement.appendChild(doc.createTextNode(' '));
+        chooseBtn.parentElement.appendChild(folderBtn);
+      }
     }
     if ($('keep-on-device')) {
       $('keep-on-device').addEventListener('click', function () {
@@ -1272,6 +1464,88 @@
       if (pendingBack > 0) { pendingBack--; return; }
       if (session) stop(true);
     });
+    function syncOfflineNetBanner() {
+      var banner = $('offline-net-banner');
+      if (!banner) return;
+      banner.hidden = !(typeof navigator !== 'undefined' && navigator.onLine === false);
+    }
+    syncOfflineNetBanner();
+    window.addEventListener('offline', syncOfflineNetBanner);
+    window.addEventListener('online', syncOfflineNetBanner);
+    // 2026-12-12: Opt-in offline launcher Service Worker (packets-open-sw.js) strictly for packets-open.html shell files.
+    // Never registered automatically; user chooses Save / Remove explicitly.
+    var offlineRow = $('offline-launcher-row');
+    var offlineBtn = $('offline-launcher-btn');
+    var swApi = typeof navigator !== 'undefined' && navigator.serviceWorker ? navigator.serviceWorker : null;
+    var swSupported = !!(swApi && typeof swApi.register === 'function' && typeof swApi.getRegistration === 'function'
+      && window.location && /^https?:$/.test(window.location.protocol));
+    function refreshOfflineCacheReadout() {
+      if (!offlineBtn || offlineBtn.getAttribute('data-offline-ready') !== '1') return;
+      if (!window.caches || typeof window.caches.open !== 'function') return;
+      window.caches.open('alloflow-packets-open-shell-v1').then(function (cache) {
+        return cache.keys();
+      }).then(function (keys) {
+        if (!offlineBtn || offlineBtn.getAttribute('data-offline-ready') !== '1') return;
+        var n = Array.isArray(keys) ? keys.length : 0;
+        if (n > 0) {
+          setText('offline-launcher-said', 'Ready offline on this browser (' + count(n, 'launcher file', 'launcher files') + ' cached \u2014 works without Wi-Fi; never caches student files).');
+        }
+      }, function () {});
+    }
+    function syncOfflineLauncher(reg) {
+      if (!offlineRow || !offlineBtn) return;
+      var active = !!(reg && ((reg.active && String(reg.active.scriptURL || '').indexOf('packets-open-sw.js') >= 0)
+        || (reg.installing && String(reg.installing.scriptURL || '').indexOf('packets-open-sw.js') >= 0)
+        || (reg.waiting && String(reg.waiting.scriptURL || '').indexOf('packets-open-sw.js') >= 0)));
+      offlineBtn.setAttribute('data-offline-ready', active ? '1' : '0');
+      offlineBtn.textContent = active ? 'Remove offline launcher' : 'Save this launcher for offline use';
+      setText('offline-launcher-said', active
+        ? 'Ready offline on this browser (caches only this launcher page, never student files).'
+        : 'Optional for iPads and tablets: keeps only this launcher page ready when Wi-Fi is off.');
+      if (active) {
+        refreshOfflineCacheReadout();
+        var pending = reg && (reg.installing || reg.waiting);
+        if (pending && typeof pending.addEventListener === 'function') {
+          pending.addEventListener('statechange', function () {
+            if (pending.state === 'installed' || pending.state === 'activated') refreshOfflineCacheReadout();
+          });
+        }
+      }
+    }
+    if (swSupported && offlineRow && offlineBtn) {
+      offlineRow.hidden = false;
+      swApi.getRegistration('./').then(syncOfflineLauncher, function () { syncOfflineLauncher(null); });
+      offlineBtn.addEventListener('click', function () {
+        offlineBtn.disabled = true;
+        var isReady = offlineBtn.getAttribute('data-offline-ready') === '1';
+        if (isReady) {
+          swApi.getRegistration('./').then(function (reg) {
+            if (reg && reg.active) { try { reg.active.postMessage({ type: 'CLEAR_OPEN_CACHE' }); } catch (_) {} }
+            return reg ? reg.unregister() : false;
+          }).then(function () {
+            if (window.caches && typeof window.caches.delete === 'function') {
+              return window.caches.delete('alloflow-packets-open-shell-v1').catch(function () {});
+            }
+          }).then(function () {
+            offlineBtn.disabled = false;
+            syncOfflineLauncher(null);
+            setText('offline-launcher-said', 'Removed the offline launcher from this browser.');
+          }, function () {
+            offlineBtn.disabled = false;
+            setText('offline-launcher-said', 'Could not remove the offline launcher.');
+          });
+        } else {
+          setText('offline-launcher-said', 'Saving this launcher for offline use\u2026');
+          swApi.register('packets-open-sw.js', { scope: './' }).then(function (reg) {
+            offlineBtn.disabled = false;
+            syncOfflineLauncher(reg);
+          }, function () {
+            offlineBtn.disabled = false;
+            setText('offline-launcher-said', 'Offline launcher is unavailable in this browser.');
+          });
+        }
+      });
+    }
     $('forget').addEventListener('click', function () {
       if (session) return;
       var n = keptCount();

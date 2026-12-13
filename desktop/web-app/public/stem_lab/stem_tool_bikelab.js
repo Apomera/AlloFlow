@@ -2193,9 +2193,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
 
   window.StemLab.registerTool('bikeLab', {
     name: 'BikeLab: Physics & Repair',
+    label: 'BikeLab: Physics & Repair',
     icon: '🚲',
+    color: 'amber',
     category: 'life-skills',
     description: 'Side-view bike physics sandbox + gearing math lab + hands-on repair simulator. Teaches Newton\'s laws, mechanical advantage, and real maintenance skills.',
+    desc: 'Side-view bike physics sandbox + gearing math lab + hands-on repair simulator. Teaches Newton\'s laws, mechanical advantage, and real maintenance skills.',
     tags: ['physics', 'mechanics', 'life-skills', 'repair', 'energy', 'gearing'],
     _engine: _BIKE_PURE_ENGINE,
     cleanup: function() { _bikeStopAudio(); },

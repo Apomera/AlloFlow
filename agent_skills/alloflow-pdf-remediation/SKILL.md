@@ -109,11 +109,13 @@ installed connector's local tools.
    file didn't earn it — report it as "not claiming conformance", not as a
    defect it forgot.
 7. If a run holds the PDF because words could not be matched
-   (`taggedPdfError: content_coverage_requires_review`) or a scan correction
-   involves a number (`scan_corrections_require_review`), and
+   (`taggedPdfError: content_coverage_requires_review`), a scan correction
+   involves a number (`scan_corrections_require_review`), or a tagged passage's
+   spoken wording differs from the printed page (`wording_requires_review`), and
    `coverageRelease.eligible` is true, show the person every word in
-   `coverageRelease.wordsToConfirm` and every correction in
-   `coverageRelease.correctionsToConfirm` and ask them to check each against the
+   `coverageRelease.wordsToConfirm`, every correction in
+   `coverageRelease.correctionsToConfirm`, and every passage in
+   `coverageRelease.wordingToConfirm` and ask them to check each against the
    original. Only when they say nothing is lost or changed, call
    `pdf_release_held_tagged_pdf` with their name and
    `coverageRelease.fingerprint`. Never decide this yourself, and never call it
@@ -230,8 +232,8 @@ to accessible mode. Use `document_narration_voices` to inspect configured langua
 other languages. `narration_language` defaults to the document's HTML language;
 set an explicit BCP-47 override when that metadata is missing or wrong. This does
 not translate the document. `narration_voice` defaults to `auto`.
-Accessible announcements are localized for en/es/fr/de/pt/it. Other configured
-Piper languages support natural narration. When the user asks for audio without
+Accessible announcements are localized for 15 languages (`en`, `es`, `fr`, `de`, `pt`, `it`, `ar`, `ru`, `uk`, `vi`, `zh`, `nl`, `pl`, `tr`, `sv`). Other configured
+Piper languages support natural narration. Pass `repeat_table_headers: true` when listeners benefit from row and column headers repeated on each table data cell. When the user asks for audio without
 a specific style, choose accessible where localized, otherwise natural and state
 the choice. Respect an explicit style request; do not silently substitute another.
 Language-tagged blocks and inline phrases switch automatically between Kokoro

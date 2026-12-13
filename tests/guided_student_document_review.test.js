@@ -3,13 +3,14 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { transformSync } from '@babel/core';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
 const source = readFileSync('view_export_preview_source.jsx', 'utf8');
-const code = source.slice(source.indexOf('function _removeStudentPackageTeacherSections'), source.indexOf('function ExportPreviewView('))
-  + source.slice(source.indexOf('function GuidedStudentDocumentReview('), source.indexOf('// ─── updateExportPreview (extracted'));
+const code = sliceBetween(source, 'function _removeStudentPackageTeacherSections', 'function ExportPreviewView(', { file: 'view_export_preview_source.jsx', label: 'teacher section removal' })
+  + sliceBetween(source, 'function GuidedStudentDocumentReview(', '// ─── updateExportPreview (extracted', { file: 'view_export_preview_source.jsx', label: 'GuidedStudentDocumentReview' });
 const transformed = transformSync(code, { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false }).code;
 const { projection, Review, removeTeacherSections } = new Function('React', transformed + '\nreturn { projection: _guidedStudentDocumentSnapshot, Review: GuidedStudentDocumentReview, removeTeacherSections: _removeStudentPackageTeacherSections };')(React);
 const student = '<article>Student passage</article>';
@@ -75,8 +76,8 @@ describe('Guided review uses the contents of the student document', () => {
 
 describe('Guided Start teaching route', () => {
   const banner = readFileSync('view_guided_mode_banner_source.jsx', 'utf8');
-  const code = banner.slice(banner.indexOf('  const performStartTeaching ='), banner.indexOf('  const focusReadinessChecklist'));
-  const request = banner.slice(banner.indexOf('  const requestStartTeaching ='), banner.indexOf('  const completeGuidedRun ='));
+  const code = sliceBetween(banner, '  const performStartTeaching =', '  const focusReadinessChecklist', { file: 'view_guided_mode_banner_source.jsx', label: 'performStartTeaching' });
+  const request = sliceBetween(banner, '  const requestStartTeaching =', '  const completeGuidedRun =', { file: 'view_guided_mode_banner_source.jsx', label: 'requestStartTeaching' });
   const start = new Function('deliverySetting', 'documentRoute', 'canReviewDocument', 'openGuidedDocumentReview', 'setPendingReadinessAction', 'hasLearnerLink', 'previewGuidedStudentAssignment', 'latestLessonPlanItem', 'openGuidedHistoryItem', 'openGuidedDocumentBuilder', 'startGuidedLiveSession', 'guidedBusy', 'openReadinessGate', code + ';const readinessRemainingItems = [{}];' + request + ';requestStartTeaching(); return canStartTeaching;');
   it.each([false, true])('opens Live setup even when a learner link exists (%s)', hasLink => {
     const setup=vi.fn(), other=vi.fn(), dismiss=vi.fn();
@@ -127,7 +128,7 @@ describe('Live readiness follows the active session', () => {
 
 describe('Guided host Live evidence',()=>{
  const host=readFileSync(process.env.ALLO_GUIDED_HOST_CANDIDATE || 'AlloFlowANTI.txt','utf8');
- const block=(a,b)=>host.slice(host.indexOf(a),host.indexOf(b,host.indexOf(a)));
+ const block=(a,b)=>sliceBetween(host,a,b,{file:'AlloFlowANTI.txt'});
  it('only completes Live delivery after a successful session with its actual code',()=>{
   let evidence={};const done=vi.fn();
   const complete=new Function('setGuidedDeliveryEvidence','markGuidedStepDone',

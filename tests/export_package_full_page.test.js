@@ -11,9 +11,10 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const viewSource = readFileSync('view_export_preview_source.jsx', 'utf8');
-const clearOpenPagePrompt = new Function(viewSource.slice(viewSource.indexOf('function _builderClearOpenPagePrompt'), viewSource.indexOf('function _builderExportPreflight')) + '\nreturn _builderClearOpenPagePrompt;')();
+const clearOpenPagePrompt = new Function(sliceBetween(viewSource, 'function _builderClearOpenPagePrompt', 'function _builderExportPreflight', { file: 'view_export_preview_source.jsx', label: '_builderClearOpenPagePrompt' }) + '\nreturn _builderClearOpenPagePrompt;')();
 
 beforeAll(() => {
   loadAlloModule('export_module.js');
@@ -136,11 +137,9 @@ describe('copies of the live preview drop an unanswered page prompt', () => {
 });
 
 describe('IMS package from the Builder preview', () => {
-  const start = viewSource.indexOf('  const runPackageExport = React.useCallback(');
-  const end = viewSource.indexOf('  // `sink` (optional)', start);
-  const helperStart = viewSource.indexOf('function _removeStudentPackageTeacherSections(root) {');
-  const removeTeacher = new Function(viewSource.slice(helperStart, viewSource.indexOf('\nfunction ', helperStart + 10)) + '\nreturn _removeStudentPackageTeacherSections;')();
-  const runPackage = (scope) => { const names = Object.keys(scope); return new Function('React', ...names, viewSource.slice(start, end) + '\nreturn runPackageExport;')({ useCallback: (fn) => fn }, ...names.map((name) => scope[name])); };
+  const runPackageSrc = sliceBetween(viewSource, '  const runPackageExport = React.useCallback(', '  // `sink` (optional)', { file: 'view_export_preview_source.jsx', label: 'runPackageExport' });
+  const removeTeacher = new Function(sliceBetween(viewSource, 'function _removeStudentPackageTeacherSections(root) {', '\nfunction ', { file: 'view_export_preview_source.jsx', label: '_removeStudentPackageTeacherSections' }) + '\nreturn _removeStudentPackageTeacherSections;')();
+  const runPackage = (scope) => { const names = Object.keys(scope); return new Function('React', ...names, runPackageSrc + '\nreturn runPackageExport;')({ useCallback: (fn) => fn }, ...names.map((name) => scope[name])); };
   const page = '<!DOCTYPE html><html><head><script>window.pageRuntime = 1;</script></head><body><main><p>Student page</p><div class="question" data-correct="2">Q</div></main></body></html>';
   const scope = (overrides) => ({
     _removeStudentPackageTeacherSections: removeTeacher, altExportBusy: '', addToast: vi.fn(), t: () => '', onExportSuccess: vi.fn(), exportConfig: {},

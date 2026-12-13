@@ -16,6 +16,18 @@ window.StemLab = window.StemLab || {
 
 (function() {
   'use strict';
+  // Module-scope translator fallback for standalone workbench components; kept synced
+  // with the active render ctx/t whenever CircuitLab or circuitToolT runs.
+  var __alloCircuitCtx = null;
+  var __alloCircuitTFn = null;
+  var __alloT = function (k, fb) {
+    var v = null;
+    try {
+      if (__alloCircuitCtx && typeof __alloCircuitCtx.t === 'function') v = __alloCircuitCtx.t(k, fb);
+      else if (typeof __alloCircuitTFn === 'function') v = __alloCircuitTFn(k, fb);
+    } catch (e) { v = null; }
+    return (v == null) ? (fb != null ? fb : k) : v;
+  };
   // Fills {value1}-style placeholders so a translation can reorder them. One copy
   // here, because the translator is declared per component in this file.
   var __alloFill = function (template, values) { return __alloOneWord(String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; })); };
@@ -1294,6 +1306,8 @@ window.StemLab = window.StemLab || {
   // labels while the circuit and its editors keep their state.
   function circuitToolT(props){
     var fn=(props&&typeof props.t==='function')?props.t:(props&&props.ctx&&typeof props.ctx.t==='function')?props.ctx.t:null;
+    if(props&&props.ctx){__alloCircuitCtx=props.ctx;__alloCircuitTFn=(typeof props.ctx.t==='function')?props.ctx.t:null;}
+    else if(props&&typeof props.t==='function'){__alloCircuitTFn=props.t;}
     return function(key,fallback){
       var value=null;
       if(fn){try{value=fn(key,fallback);}catch(e){value=null;}}
@@ -3423,7 +3437,7 @@ window.StemLab = window.StemLab || {
           h('button',{type:'button','aria-label':'Connect '+name,'aria-pressed':active(t.key),onClick:()=>start({id:part.id,key:t.key})},lead),
           h('select',{'aria-label':name+' node',value:t.node,onChange:e=>update(circuitMapChangePin(part,t.key,e.target.value))},
             CIRCUIT_NETWORK_NODES.map(n=>h('option',{key:n,value:n},n+(n==='0'?' · ref':!circuitMapSpot(map,n)?' · new':'')))),
-          !newPart&&h('button',{type:'button','aria-label':'Shape '+name+' wire',title:'Shape this wire',onClick:()=>shape({id:part.id,key:t.key})},'Bends'));
+          !newPart&&h('button',{type:'button','aria-label':'Shape '+name+' wire',title:__alloT('stem.circuit.map_shape_wire_title', 'Shape this wire'),onClick:()=>shape({id:part.id,key:t.key})},'Bends'));
       })),
       source!=null&&h('label',null,'Sense current through',h('select',{value:source,onChange:e=>update({...part,control:{source:Number(e.target.value)}})},
         !sources.some(p=>p.id===source)&&h('option',{value:source},'Choose a source'),
@@ -3881,18 +3895,18 @@ window.StemLab = window.StemLab || {
     return h('div',{className:'cm-editor',onPointerDownCapture:()=>{boardClick.current=false;},
       onClickCapture:e=>{if(boardClick.current&&e.detail){boardClick.current=false;e.preventDefault();e.stopPropagation();}}},
       h('style',null,CIRCUIT_MAP_STYLE),
-      h(CircuitFocus,{React,title:'Arrange & connect',back:'Cancel',close,shortcut,
+      h(CircuitFocus,{React,title:__alloT('stem.circuit.map_arrange_connect_title', 'Arrange & connect'),back:'Cancel',close,shortcut,
         actions:actions('Apply changes',finish,{className:'cm-apply',disabled:!dirty||!!armed&&!lead||!!ghost})},
         h('div',{className:'cm-top'},
           h('div',{className:'cm-place'},
-            h('select',{'aria-label':'Part to place',value:type,onChange:e=>{setType(e.target.value);clearMode();}},
+            h('select',{'aria-label':__alloT('stem.circuit.map_part_to_place_aria', 'Part to place'),value:type,onChange:e=>{setType(e.target.value);clearMode();}},
               ['resistor','voltage','switch','current','capacitor','inductor','diode','bjt','opamp','wire','vcvs','vccs','ccvs','cccs'].map(k=>h('option',{key:k,value:k},CIRCUIT_NETWORK_TYPES[k].name))),
             actions('+ Part',()=>place(),{'aria-label':'Place a component','aria-pressed':mode?.type==='part',disabled:!available}),
             actions('+ Node',()=>addNode(unused[0]),{'aria-label':'Place a node','aria-pressed':mode?.type==='add',disabled:!unused.length})),
           h('div',{className:'cm-row cm-group'},
             actions('↶',()=>undo(),{'aria-label':'Undo draft edit',title:'Undo draft edit',disabled:!past.length}),
             actions('↷',()=>undo(true),{'aria-label':'Redo draft edit',title:'Redo draft edit',disabled:!future.length}),
-            h('select',{value:step,'aria-label':'Position grid',onChange:e=>snap(Number(e.target.value))},
+            h('select',{value:step,'aria-label':__alloT('stem.circuit.map_position_grid_aria', 'Position grid'),onChange:e=>snap(Number(e.target.value))},
               [0,1,5,10,20,40].map(n=>h('option',{key:n,value:n},n?'Grid '+n:'Free'))),
             actions('−',()=>zoomBy(.8),{'aria-label':'Zoom out of layout',disabled:scale<=.32}),
             actions('Fit',()=>scaleTo(fit),{'aria-label':'Fit layout','aria-pressed':scale===fit}),
@@ -3914,11 +3928,11 @@ window.StemLab = window.StemLab || {
               mode?.type==='node'?'Tap a terminal to bring its lead to '+node+'.':placing?'Tap to place '+name+' or set its position.':note),
               wire&&actions('Bends',()=>shape(wire),{'aria-label':'Shape the selected lead'}),
               lead?actions('Done',finishLead,{'aria-label':'Finish wire shape'}):armed?actions('Stop',()=>{clearMode();say('Tool cancelled.');},{'aria-label':'Cancel active tool'}):h('span',null,components.length+'/16 parts'))),
-          h('aside',{className:'cm-panel','aria-label':'Layout inspector'},
+          h('aside',{className:'cm-panel','aria-label':__alloT('stem.circuit.map_layout_inspector_aria', 'Layout inspector')},
             routePanel,
             !lead&&h('div',{className:'cm-row cm-target'},placing?
               h('strong',null,name+' · Ready to place'):
-              h('select',{'aria-label':'Selected board item',value:typeof selected==='string'?'n'+selected:'p'+selected,onChange:e=>{
+              h('select',{'aria-label':__alloT('stem.circuit.map_selected_board_item_aria', 'Selected board item'),value:typeof selected==='string'?'n'+selected:'p'+selected,onChange:e=>{
                 const code=e.target.value;select(code[0]==='n'?code.slice(1):Number(code.slice(1)),true);
               }},[...components,...layout.nodes].map(p=>{
                 const code=typeof p.id==='string'?'n'+p.id:'p'+p.id;
@@ -3926,7 +3940,7 @@ window.StemLab = window.StemLab || {
               })),
               !placing&&actions('Find',()=>center(selected),{'aria-label':'Center selected item'})),
             !placing&&h('div',{className:'cm-reading','data-cm-alert':electricalIssue?'yes':undefined},
-              h('div',null,h('strong',null,name+' · DC '+(node!==null?'voltage':'current')),h('output',{'aria-label':'DC preview reading'},format(now))),
+              h('div',null,h('strong',null,name+' · DC '+(node!==null?'voltage':'current')),h('output',{'aria-label':__alloT('stem.circuit.map_dc_preview_reading_aria', 'DC preview reading')},format(now))),
               h('small',null,newItem?(node?'New node in this draft.':'New component in this draft.'):dirtyElectric?'Original '+format(then)+(then!=null&&now!=null?' · Change '+format(now-then):''):node!==null?selectionInfo:'Moving a part keeps its connections.'),
               electricalIssue&&h('p',null,solved.message),
               state.analysis==='time'&&h('p',null,'DC preview only. Apply your changes to test the time response.')),
@@ -9069,10 +9083,10 @@ function CircuitActiveLessonLab(props) {
       vth: 12, rth: 100, rLoad: 900,
       prompt: 'Starting from matched load (V_th = 12 V, R_th = 100 Ω, R_L = 100 Ω), you increase the load to R_L = 900 Ω. What happens to load power P_L and efficiency η?',
       choices: [
-        'Both P_L and η increase',
+        'Both P_L and η increase because higher R_L takes a larger voltage share',
         'P_L drops (0.360 W → 0.130 W) while η rises (50.0% → 90.0%)',
-        'P_L rises while η drops',
-        'Both P_L and η stay unchanged'
+        'P_L rises above 0.360 W while η drops below 50.0% at R_L = 900 Ω',
+        'Both P_L and η stay unchanged because V_th and R_th remain fixed'
       ],
       correctIndex: 1,
       whyNot: [
@@ -9147,7 +9161,7 @@ function CircuitActiveLessonLab(props) {
         '10.00 V (100%) — one time constant completes full charging',
         '6.32 V (63.2%) — exponential charging closes 1 − e⁻¹ of the gap each τ',
         '5.00 V (50.0%) — one time constant is the half-charge time',
-        '3.68 V (36.8%) — capacitor voltage reaches 1/e during charging'
+        '3.68 V (36.8%) — capacitor voltage reaches V_0·e⁻¹ after one time constant'
       ],
       correctIndex: 1,
       whyNot: [
@@ -9164,7 +9178,7 @@ function CircuitActiveLessonLab(props) {
       prompt: 'For the same RC low-pass filter (R = 1000 Ω, C = 100 µF, corner frequency f_c = 1/(2πRC) ≈ 1.59 Hz), what is the output amplitude ratio |H(f_c)| right at f = f_c?',
       choices: [
         '0% — a low-pass filter blocks all signals starting at f_c',
-        '50.0% of input voltage amplitude',
+        '50.0% of input voltage amplitude (half voltage at −3.01 dB cutoff)',
         '70.7% of input voltage amplitude (1/√2, −3.01 dB, −45° phase)',
         '100% — attenuation only begins above 10·f_c'
       ],
@@ -11349,7 +11363,7 @@ function CircuitActiveLessonLab(props) {
       h('div',{className:'cf-try-apply'},
         button('Edit circuit',()=>open({id,title,group,prompt,goal,sample}),{className:'cf-primary',title:'Keep these settings and edit the example on your board'}),
         button('Parts only',()=>place({parts:board.parts,wires:[]},title),{title:'Put the parts in the tray and choose where each one goes'})));
-    return h('div',{className:'cf-dock cf-try',role:'region','aria-label':'Bench controls'},
+    return h('div',{className:'cf-dock cf-try',role:'region','aria-label':__alloT('stem.circuit.free_bench_controls_aria', 'Bench controls')},
       card,
       h('div',{className:'cf-actions cf-try-more'},button('Explore missions',missions),blocks&&button('My blocks',blocks),paste&&button('Paste',paste),
         button('Bench tools',tools,{title:'Multimeter, wire colors and selection tools'})));
@@ -11365,7 +11379,7 @@ function CircuitActiveLessonLab(props) {
     return h('div',{className:'cf-gallery'},
       h('p',null,'Take a design apart, test a hunch or try a repair. Every part and wire is editable. Undo restores your board.'),
       h('div',{className:'cf-goal-filter'},ideas.length+(ideas.length===1?' design':' designs'),
-        h('select',{'aria-label':'Example group',value:category,onChange:e=>setCategory(e.target.value)},
+        h('select',{'aria-label':__alloT('stem.circuit.free_example_group_aria', 'Example group'),value:category,onChange:e=>setCategory(e.target.value)},
           ['All','Explore','Measure','Control','Repair','Time'].map(group=>h('option',{key:group,value:group},group==='All'?'All examples':group)))),
       ideas.map(item=>h('section',{className:'cf-mission',key:item.id},
         h('div',{className:'cf-challenge-kind'},item.group),h('h4',null,item.title),item.thumbnail,
@@ -11587,7 +11601,7 @@ function CircuitActiveLessonLab(props) {
       h('div',{className:'cf-axis-pickers'},menu('x','Horizontal axis',columns.length>1?choices:choices.slice(0,1),x),menu('y','Vertical axis',columns,y)),
       cfTrialPlot(h,axes,index,pick,wide&&room,reference),
       h('small',null,samples.length+' of '+entries.length+' trials have both values. Select a dot or a trial number to inspect that row.'));
-    const table=h('div',{role:'region','aria-label':'Recorded measurements',tabIndex:0,ref:scroll,className:'cf-trial-scroll'},
+    const table=h('div',{role:'region','aria-label':__alloT('stem.circuit.free_recorded_measurements_aria', 'Recorded measurements'),tabIndex:0,ref:scroll,className:'cf-trial-scroll'},
       h('table',null,h('caption',null,'Readings by trial'),
         h('thead',null,h('tr',null,h('th',{scope:'col'},'Trial'),columns.map(c=>h('th',{scope:'col',key:c.key},c.name)))),
         h('tbody',null,entries.map((row,i)=>h('tr',{key:i,'data-current':i===index,'data-before':i===reference},
@@ -11603,7 +11617,7 @@ function CircuitActiveLessonLab(props) {
         button('›',()=>pick(index+1),{disabled:index===entries.length-1,'aria-label':'Next trial'})),
       h('label',null,'Trial '+(index+1)+' · What changed?',h('input',{type:'text',maxLength:100,value:chosen.condition,
         onChange:e=>change({...log,entries:entries.map((row,i)=>i===index?{...row,condition:e.target.value}:row)})})),
-      wide&&entries.length>1&&h('label',null,'Compare with',h('select',{'aria-label':'Compare with trial',value:reference??'',
+      wide&&entries.length>1&&h('label',null,'Compare with',h('select',{'aria-label':__alloT('stem.circuit.free_compare_with_trial_aria', 'Compare with trial'),value:reference??'',
         onChange:e=>compare(e.target.value===''?null:Number(e.target.value))},
         h('option',{value:''},'Just this trial'),entries.map((row,i)=>
           h('option',{key:i,value:i},'Trial '+(i+1)+(row.condition?' · '+row.condition:''))))),
@@ -11634,7 +11648,7 @@ function CircuitActiveLessonLab(props) {
       h('h4',null,'My measurements · '+entries.length+'/'+CF_TRIAL_LIMIT),
       h('p',null,'Each row captures the readings you pinned. Change the circuit and use Record to add another trial.'),
       button('Explore data',()=>{ask(null);expand(true);},{className:'cf-primary'}),
-      wide?h(CircuitFocus,{React,title:'My measurements',back:'Back to Notebook',close:()=>{ask(null);expand(false);}},
+      wide?h(CircuitFocus,{React,title:__alloT('stem.circuit.free_my_measurements_title', 'My measurements'),back:'Back to Notebook',close:()=>{ask(null);expand(false);}},
         h('div',{className:'cf-study-desk'},
           h('div',{className:'cf-study-top','data-chart':!!graph},graph,details),table,
           h('small',null,'In the table, · means no sample. A dash means no unique reading.'),controls)):
@@ -11861,7 +11875,7 @@ function CircuitActiveLessonLab(props) {
         h('details',{className:'cf-inquiry'},
           h('summary',null,l.question?'My investigation':'Plan an investigation'),
           h('label',null,'What do you want to find out?',h('textarea',{rows:2,maxLength:220,value:l.question||'',
-            placeholder:'How does distance affect the light sensor?',onChange:e=>update({question:e.target.value})})),
+            placeholder:__alloT('stem.circuit.free_question_placeholder', 'How does distance affect the light sensor?'),onChange:e=>update({question:e.target.value})})),
           h('label',null,'What will you change, measure and keep the same?',h('textarea',{rows:3,maxLength:500,value:l.plan||'',
             onChange:e=>update({plan:e.target.value})})),
           l.compare?h('p',null,h('strong',null,'Prediction saved with baseline'),l.compare.prediction||'No prediction recorded.'):
@@ -11883,7 +11897,7 @@ function CircuitActiveLessonLab(props) {
         h('div',{className:'cf-test-link'},button('Switch tests',props.tests),
           h('span',null,'Try every setting or make your own mission.')),
         h('div',{className:'cf-goal-filter'},h('span',null,completed.length+' of '+all.length+' completed'),
-          h('select',{'aria-label':'Mission category',value:filter,onChange:e=>chooseFilter(e.target.value)},
+          h('select',{'aria-label':__alloT('stem.circuit.free_mission_category_aria', 'Mission category'),value:filter,onChange:e=>chooseFilter(e.target.value)},
             ['All','Build','Repair','Control','Measure'].map(v=>h('option',{key:v,value:v},v==='All'?'All missions':v)))),
         notice[0]&&h('p',{role:'status'},notice[0]),tasks.map(mission))
     );
@@ -12087,7 +12101,7 @@ function CircuitActiveLessonLab(props) {
       let y=0;
       const levels=[0,...values.map(s=>y-=s.value)],min=Math.min(...levels),max=Math.max(...levels);
       const points=levels.map((level,i)=>({x:11+i*(width-22)/values.length,y:77-60*(level-min)/(max-min||1)}));
-      return h('svg',{className:'cf-loop-plot',viewBox:'0 0 '+width+' 93',role:'img','aria-label':'Potential returns to its starting level around this loop.'},
+      return h('svg',{className:'cf-loop-plot',viewBox:'0 0 '+width+' 93',role:'img','aria-label':__alloT('stem.circuit.free_loop_potential_aria', 'Potential returns to its starting level around this loop.')},
         h('line',{x1:7,x2:width-7,y1:points[0].y,y2:points[0].y,stroke:'#9fbdca',strokeDasharray:'4 4'}),
         values.map((row,i)=>{
           const a=points[i],b=points[i+1],x=(a.x+b.x)/2,c=colors[+(row.value>=0)];
@@ -12148,10 +12162,10 @@ function CircuitActiveLessonLab(props) {
     }
     return h('div',{className:'cf-path-study'},
       path?h('section',{className:'cf-route-finding','data-kind':path.kind},
-        h('label',null,'Follow a path',h('select',{'aria-label':'Path to study',value:path.id,onChange:e=>choosePath(e.target.value)},
+        h('label',null,'Follow a path',h('select',{'aria-label':__alloT('stem.circuit.free_path_to_study_aria', 'Path to study'),value:path.id,onChange:e=>choosePath(e.target.value)},
           paths.map(v=>h('option',{key:v.id,value:v.id},cfPathName(v,names))))),
         h('p',null,cfPathReason(path,names)),
-        h('div',{className:'cf-route-steps',role:'group','aria-label':'Path steps'},
+        h('div',{className:'cf-route-steps',role:'group','aria-label':__alloT('stem.circuit.free_path_steps_aria', 'Path steps')},
           button('All',()=>step(null),{'aria-pressed':focus==null}),
           path.steps.map((s,i)=>button(String(i+1),()=>step(i),{key:i,'aria-pressed':focus===i,
             'aria-label':'Step '+(i+1)+' · '+stepTitle(s)[0]+' · '+labels[s.from]+' to '+labels[s.to],title:stepTitle(s)[0]}))),
@@ -12165,14 +12179,14 @@ function CircuitActiveLessonLab(props) {
         h('section',{className:'cf-test-leads'},
           h('div',{className:'cf-actions'},h('strong',null,'Test wires'),
             button('Tap to test',()=>settings({tap:!study?.tap}),{'aria-pressed':!!study?.tap,title:'Toggle temporary disconnections by tapping wires on the board'})),
-          h('select',{'aria-label':'Wire to test',value:wire?.id||'',onChange:e=>chooseWire(e.target.value)},
+          h('select',{'aria-label':__alloT('stem.circuit.free_wire_to_test_aria', 'Wire to test'),value:wire?.id||'',onChange:e=>chooseWire(e.target.value)},
             wires.map(w=>h('option',{key:w.id,value:w.id},(cuts.some(d=>d.id===w.id)?'Off · ':'')+cfWireLabel(board,w,labels)))),
           wire&&h('div',{className:'cf-actions'},
             button((disabled?'Reconnect wire ':'Unplug wire ')+number(wire.id),()=>toggle(wire,point),{title:chosenWire,className:'cf-primary'}),
             cuts.length>0&&button('Reset test',()=>{settings({cuts:[],original:false});predict(null);say('');})),
           unplugged&&!study.original&&h('div',{className:'cf-wire-picker'},
             h('label',null,h('span',null,'Gap position'),
-              h('input',{type:'range',min:0,max:100,step:.1,value:percent,'aria-label':'Trial gap position','aria-valuetext':percent+'% along wire '+number(wire.id),
+              h('input',{type:'range',min:0,max:100,step:.1,value:percent,'aria-label':__alloT('stem.circuit.free_trial_gap_position_aria', 'Trial gap position'),'aria-valuetext':percent+'% along wire '+number(wire.id),
                 onChange:e=>aim(wire,Number(e.target.value)/100)})),
             cfField(h,'%',percent,v=>aim(wire,v/100),{min:0,max:100,step:'any','aria-label':'Trial gap in percent'})),
           cuts.length>0&&h('div',{className:'cf-test-set'},
@@ -12181,9 +12195,9 @@ function CircuitActiveLessonLab(props) {
           h('small',null,study?.tap?'Tap any wire to unplug it. Tap again to put it back.':'Temporary only. Try more than one wire or tap a wire to select it.')),
         before&&h(React.Fragment,null,
           h('div',{className:'cf-lead-pickers'},
-            h('label',null,'Watch',h('select',{'aria-label':'Part to watch in wire test',value:device.id,onChange:e=>watch(e.target.value)},
+            h('label',null,'Watch',h('select',{'aria-label':__alloT('stem.circuit.free_wire_test_watch_part_aria', 'Part to watch in wire test'),value:device.id,onChange:e=>watch(e.target.value)},
               parts.map(p=>h('option',{key:p.id,value:p.id},names[p.id])))),
-            h('label',null,'Measure',h('select',{'aria-label':'Wire test quantity',value:metric,onChange:e=>measure(e.target.value)},
+            h('label',null,'Measure',h('select',{'aria-label':__alloT('stem.circuit.free_wire_test_quantity_aria', 'Wire test quantity'),value:metric,onChange:e=>measure(e.target.value)},
               fields.map(m=>h('option',{key:m,value:m},CF_READOUT_METRICS[m][0]))))),
           h('div',{className:'cf-test-result','aria-live':'polite'},
             h('div',{'data-active':!trial||study.original},h('small',null,'Original'),h('b',null,value(before))),
@@ -12445,7 +12459,7 @@ function CircuitActiveLessonLab(props) {
       return h(CircuitComparisonStudy,{React,base:test.base,board:test.board,probes,initial:test.metric,schematic,learning:record,
         question:test,update:save,close:()=>reveal(null),edit:()=>edit(test),copy});
     }
-    if(!control||!watch)return h(CircuitFocus,{React,title:'What if?',back,close},
+    if(!control||!watch)return h(CircuitFocus,{React,title:__alloT('stem.circuit.free_what_if_title', 'What if?'),back,close},
       h('p',{className:'cf-question-form'},'Add a part you can adjust, such as a battery, lamp or switch.'));
     const p=control.part,aim=control.kind==='aim',suffix=aim?'°':CF_PARTS[p.type][2];
     const from=aim?p.rotation:p.value;
@@ -12456,7 +12470,7 @@ function CircuitActiveLessonLab(props) {
         h('div',{className:'cf-question-value'},
           h('span',null,'From ',h('strong',null,aim?from+'°':cfTestValueLabel(p,from))),
           h('label',null,'to',h('input',{type:'number',min:control.range[0],max:control.range[1],value:form.raw,step:aim?1:'any',
-            'aria-label':'Test value','aria-invalid':!!candidate.error,onChange:e=>reset({raw:e.target.value})}),suffix)),
+            'aria-label':__alloT('stem.circuit.free_test_value_aria', 'Test value'),'aria-invalid':!!candidate.error,onChange:e=>reset({raw:e.target.value})}),suffix)),
         h('div',{className:'cf-question-presets'},options.map(v=>button(v+suffix,()=>reset({raw:String(v)}),
           {key:v,'aria-pressed':v===Number(form.raw)&&form.raw!==''})))),
       control.kind==='color'&&h('label',null,'Test color',menu('Test LED color',form.raw,raw=>reset({raw}),
@@ -12478,12 +12492,12 @@ function CircuitActiveLessonLab(props) {
         metric==='charge'||metric==='energy'?'Stored energy here is for steady DC. Use Time lab to see energy change.':
         metric==='current'?'The sign shows direction relative to the labeled terminals.':
         metric==='voltage'?'The first terminal is measured relative to the second.':'The meter follows this item through the test.'));
-    return h(CircuitFocus,{React,title:'What if?',back,close,
+    return h(CircuitFocus,{React,title:__alloT('stem.circuit.free_what_if_title', 'What if?'),back,close,
       actions:button('Run test',run,{disabled:!!candidate.error||invalid,className:'cf-primary'})},
       h('div',{className:'cf-question-form'},
         h('div',{className:'cf-question-setup'},
           h('div',{className:'cf-question-screen'},
-            h('div',{className:'cf-question-tap',role:'group','aria-label':'Tapping the diagram'},
+            h('div',{className:'cf-question-tap',role:'group','aria-label':__alloT('stem.circuit.free_tapping_diagram_aria', 'Tapping the diagram')},
               h('span',null,'Tap to'),
               button('Change',()=>patch({mode:'change'}),{'aria-pressed':form.mode==='change','aria-label':'Tap to change'}),
               button('Watch',()=>patch({mode:'watch'}),{'aria-pressed':form.mode==='watch','aria-label':'Tap to watch'})),
@@ -12492,15 +12506,15 @@ function CircuitActiveLessonLab(props) {
           h('div',{className:'cf-question-inputs'},setValue,read)),
         h('div',{className:'cf-question-guess'},
           h('div',null,h('h4',null,'How will the reading change?'),
-            h('div',{className:'cf-question-choices',role:'group','aria-label':'Predict the change'},
+            h('div',{className:'cf-question-choices',role:'group','aria-label':__alloT('stem.circuit.free_predict_change_aria', 'Predict the change')},
               Object.entries(CF_QUESTION_TRENDS).map(([key,title])=>button(title,()=>patch({guess:form.guess===key?'':key}),{key,'aria-pressed':form.guess===key}))),
             h('div',{className:'cf-question-number'},
-              h('label',null,'Estimate',h('input',{type:'number',step:'any',value:form.estimate,'aria-label':'My estimate','aria-invalid':invalid,
-                placeholder:'Optional',onChange:e=>patch({estimate:e.target.value})})),
+              h('label',null,'Estimate',h('input',{type:'number',step:'any',value:form.estimate,'aria-label':__alloT('stem.circuit.free_my_estimate_aria', 'My estimate'),'aria-invalid':invalid,
+                placeholder:__alloT('stem.circuit.free_optional_placeholder', 'Optional'),onChange:e=>patch({estimate:e.target.value})})),
               units.length>1?menu('Estimate unit',form.unit,unit=>patch({unit:Number(unit)}),units.map(([symbol],i)=>[i,symbol])):h('span',null,unit[0])),
             invalid&&h('p',{role:'alert'},absolute?'Enter a nonnegative magnitude.':'Use a finite number.')),
           h('label',null,'What makes you think so?',h('textarea',{value:form.reason,rows:3,maxLength:320,
-            'aria-label':'Prediction reasoning',placeholder:'Optional',onChange:e=>patch({reason:e.target.value})}))),
+            'aria-label':__alloT('stem.circuit.free_prediction_reasoning_aria', 'Prediction reasoning'),placeholder:__alloT('stem.circuit.free_optional_placeholder', 'Optional'),onChange:e=>patch({reason:e.target.value})}))),
         h('small',null,'All predictions are optional. Choose Run test to see the result. You decide whether to keep the change.')));
   }
   function cfSuggestedValue(p){
@@ -12934,7 +12948,7 @@ function CircuitActiveLessonLab(props) {
         question&&h('div',{className:'cf-question-result',role:'status'},
           h('strong',null,question.topic),h('b',null,question.reading),h('span',null,question.feedback)),
         h('div',{className:'cf-pair-tools'},
-          h('div',{role:'group','aria-label':'Comparison view'},
+          h('div',{role:'group','aria-label':__alloT('stem.circuit.free_comparison_view_aria', 'Comparison view')},
             button('Side by side',()=>draw({...style,wipe:false}),{'aria-pressed':!style.wipe}),
             button('Slide',()=>draw({...style,wipe:true}),{'aria-pressed':!!style.wipe})),
           button('Match items',link,{'aria-pressed':picks.linked,title:'Follow the same part or wire in both designs'}),
@@ -12954,7 +12968,7 @@ function CircuitActiveLessonLab(props) {
           h('div',{className:'cf-pair-read'},
             analysis?h(React.Fragment,null,
               h('div',{className:'cf-pair-options'},
-                h('label',null,'Compare',h('select',{'aria-label':'Comparison quantity',value:metric,onChange:e=>{measure(e.target.value);say('');}},
+                h('label',null,'Compare',h('select',{'aria-label':__alloT('stem.circuit.free_comparison_quantity_aria', 'Comparison quantity'),value:metric,onChange:e=>{measure(e.target.value);say('');}},
                   available.map(m=>h('option',{key:m,value:m},cfComparisonQuantity(m))))),
                 canAbs&&button('Magnitude',()=>{showSize(!absolute);say('');},{'aria-pressed':size,title:'Show sizes without their signs'}),
                 h('b',{role:'status','data-change':true},analysis.change)),
@@ -12965,7 +12979,7 @@ function CircuitActiveLessonLab(props) {
           h('div',{className:'cf-pair-findings'},
             base.prediction&&h('blockquote',null,h('strong',null,'Your prediction'),base.prediction),
             h('label',null,'What does the evidence tell you?',h('textarea',{value:findings,maxLength:1000,rows:3,
-              'aria-label':'Comparison findings',onChange:e=>{update({compareFindings:e.target.value});say('');}})),
+              'aria-label':__alloT('stem.circuit.free_comparison_findings_aria', 'Comparison findings'),onChange:e=>{update({compareFindings:e.target.value});say('');}})),
             h('div',{className:'cf-pair-tools'},
               button(written?'Reading added':'Add reading',()=>keep(false),{disabled:!analysis||!!written||tooLong}),
               button(recorded&&recorded===text?'Saved to Notebook':'Save comparison',()=>keep(true),
@@ -14436,7 +14450,7 @@ function CircuitActiveLessonLab(props) {
       const value=p.type==='flashlight'?p.rotation+'° · '+p.value+'%':p.type==='led'?p.ledColor||'red':cfPartTag(p,result.rows[p.id]);
       return names[p.id]+' · '+value;
     });
-    return h(CircuitFocus,{React,title:'Report preview',back:'Back to Files',close,
+    return h(CircuitFocus,{React,title:__alloT('stem.circuit.free_report_preview_title', 'Report preview'),back:'Back to Files',close,
       actions:h('button',{className:'cf-primary',type:'button',onClick:save},'Save report')},
       h('div',{className:'cf-report-help',role:'status'},message||(e?'Includes your writing, labels and recorded trials. ':
         'Your writing, labels, pinned readings and trials are excluded. ')+'Save this offline page to print it from your browser.'),
@@ -15058,7 +15072,7 @@ function CircuitActiveLessonLab(props) {
       'Wire ends stay at the old positions. Flipping swaps a part’s terminals.':
       'Each wire follows its terminal. '+(group.some(p=>['photocell','flashlight'].includes(p.type))?
         'Moving the light or sensor can still affect the circuit.':'Does changing the layout affect the readings?');
-    const controls=h('section',{className:'cf-arr-plan','aria-label':'Choose positions'},
+    const controls=h('section',{className:'cf-arr-plan','aria-label':__alloT('stem.circuit.free_choose_positions_aria', 'Choose positions')},
       h('div',{className:'cf-arr-tabs'},tabs.map(([key,label])=>button(label,()=>preset(key),{key,'aria-pressed':key===mode}))),
       settings,
       h('div',{className:'cf-arr-wire'},
@@ -15076,7 +15090,7 @@ function CircuitActiveLessonLab(props) {
       probes.some(Boolean)&&h('small',null,'Clips on terminals follow the part. Clips on wires follow the wire.'),
       h('div',{className:'cf-arr-seq'},h('strong',null,'Order · '+n),
         button(n===2?'Swap parts':'Reverse order',reverse),button('Reset',reset)),
-      h('ol',{'aria-label':'Parts in position order'},order.map((key,i)=>{
+      h('ol',{'aria-label':__alloT('stem.circuit.free_parts_position_order_aria', 'Parts in position order')},order.map((key,i)=>{
         const name=names[key],v=plan.places?.[i];
         const first=mark===i;
         return h('li',{key:i,'data-active':first||free&&focus===i||undefined},
@@ -15087,7 +15101,7 @@ function CircuitActiveLessonLab(props) {
           button('↑',()=>swap(i,i-1),{disabled:i===0,'aria-label':'Move '+name+' earlier'}),
           button('↓',()=>swap(i,i+1),{disabled:i===n-1,'aria-label':'Move '+name+' later'}));
       })));
-    const view=h('section',{className:'cf-arr-study','aria-label':'Layout preview'},
+    const view=h('section',{className:'cf-arr-study','aria-label':__alloT('stem.circuit.free_layout_preview_aria', 'Layout preview')},
       h('div',{className:'cf-arr-seq'},
         h('strong',null,side.solved.status),
         button('Original',()=>{see(true);pick(null);},{'aria-pressed':original||!!plan.error}),
@@ -15106,7 +15120,7 @@ function CircuitActiveLessonLab(props) {
           h('span',null,'Difference',h('b',null,evidence.change))),
         plan.edited&&h('p',null,evidence.delta===0&&!fixed&&!group.some(p=>['photocell','flashlight'].includes(p.type))?
           'The same terminals are connected. In this model an ideal wire has zero resistance at any length.':evidence.note)));
-    return h(CircuitFocus,{React,title:'Arrange parts',back:'Cancel',close,
+    return h(CircuitFocus,{React,title:__alloT('stem.circuit.free_arrange_parts_title', 'Arrange parts'),back:'Cancel',close,
       actions:h(React.Fragment,null,plan.error&&h('span',{className:'cf-arr-error',role:'alert'},plan.error),button('Apply layout',()=>apply(plan.next,plan.fixed&&plan.changed),{disabled:!plan.edited||reroute&&!routing,className:'cf-primary'}))},
       h('div',{className:'cf-arrange'},view,controls));
   }
@@ -15835,7 +15849,7 @@ function CircuitActiveLessonLab(props) {
       pan((turned?v:u)*1000-viewW/2,(turned?1-u:v)*600-viewH/2);
     };
     return h('div',{className:'cf-map'},
-      h('div',{tabIndex:0,role:'group','aria-label':'Board map. Drag or use arrow keys to pan. Press Escape to close.',
+      h('div',{tabIndex:0,role:'group','aria-label':__alloT('stem.circuit.free_board_map_aria', 'Board map. Drag or use arrow keys to pan. Press Escape to close.'),
         onKeyDown:e=>{
           const x=+(e.key==='ArrowRight')-+(e.key==='ArrowLeft'),y=+(e.key==='ArrowDown')-+(e.key==='ArrowUp');
           if(e.key==='Escape')close();
@@ -15851,7 +15865,7 @@ function CircuitActiveLessonLab(props) {
           board.parts.map(p=>p.type==='breadboard'?h('rect',{key:p.id,x:p.x-230,y:p.y-230,width:460,height:460,fill:'#a7ccd555',stroke:'#cedee4',strokeWidth:7}):
             h('circle',{key:p.id,cx:p.x,cy:p.y,r:p.type==='junction'?10:23,fill:p.type==='battery'?'#ffc471':'#bdd4ed'})),
           h('rect',{x:vx,y:vy,width:viewW,height:viewH,stroke:'#ffd15f',fill:'#f6bc3625',strokeWidth:15})))),
-      h('button',{type:'button',onClick:close,'aria-label':'Close map'},'×'));
+      h('button',{type:'button',onClick:close,'aria-label':__alloT('stem.circuit.free_close_map_aria', 'Close map')},'×'));
   }
   function cfMoveBend(wire,index,q){
     const bends=wire.bends.slice();
@@ -16041,7 +16055,7 @@ function CircuitActiveLessonLab(props) {
         h('div',{className:'cf-gap-meter'},
           h('div',null,h('small',null,'Before · wire'),h('strong',null,cfFormat(steady.wireCurrents[wire.id],'A'))),
           h('div',null,h('small',null,'After · gap'),h('strong',null,cfFormat(study.voltage,'V')))),
-        h('input',{type:'range',min:0,max:100,step:.1,value:percent,'aria-label':'Gap position along wire',
+        h('input',{type:'range',min:0,max:100,step:.1,value:percent,'aria-label':__alloT('stem.circuit.free_gap_position_along_wire_aria', 'Gap position along wire'),
           'aria-valuetext':percent+'% from the start',onChange:e=>set(Number(e.target.value))}),
         h('div',{className:'cf-actions'},cfField(h,'From start (%)',percent,set,{min:0,max:100,step:'any'}),
           cfField(h,'Gap (units)',width,span,{min:24,max:240,step:'any'})),
@@ -16128,7 +16142,7 @@ function CircuitActiveLessonLab(props) {
       q.choose?h(React.Fragment,null,
         h('div',{className:'cf-actions cf-pick-heading'},h('strong',null,title),h('small',null,q.items.length+(q.items.length===1?' target':' targets')),
           !q.direct&&h('button',{type:'button',className:'cf-quick-draw',onClick:()=>change({choose:false,spot:null})},'Back'),
-          h('button',{type:'button',onClick:()=>close(true),'aria-label':'Close point chooser'},'×')),
+          h('button',{type:'button',onClick:()=>close(true),'aria-label':__alloT('stem.circuit.free_close_point_chooser_aria', 'Close point chooser')},'×')),
         pages>1&&h('div',{className:'cf-pick-pager'},
           h('button',{type:'button',onClick:()=>change({page:page-1,spot:null}),disabled:page===0},'Previous targets'),
           h('span',{role:'status'},(page+1)+' / '+pages),
@@ -16138,7 +16152,7 @@ function CircuitActiveLessonLab(props) {
       h(React.Fragment,null,
       h('div',{className:'cf-actions'},h('strong',null,title),h('small',null,Number(q.x.toFixed(2))+', '+Number(q.y.toFixed(2))),
         h('button',{type:'button',className:'cf-quick-draw',onClick:wire},cfIcon(h,'wire',17),q.draw?'Bend here':q.over?'Branch here':'Wire here'),
-        h('button',{type:'button',onClick:()=>close(true),'aria-label':'Close part menu'},'×')),
+        h('button',{type:'button',onClick:()=>close(true),'aria-label':__alloT('stem.circuit.free_close_part_menu_aria', 'Close part menu')},'×')),
       q.items.length>0&&h('button',{type:'button',className:'cf-pick-switch',onClick:()=>change({choose:true})},
         cfIcon(h,'layers'), 'Choose at point · '+q.items.length),
       (q.draw||q.over)&&h('div',{className:'cf-quick-tools'},extra),
@@ -16176,7 +16190,7 @@ function CircuitActiveLessonLab(props) {
   function CircuitPartGuide({React,uid,place,close,examples,blocks}){
     const h=React.createElement,[symbols,change]=React.useState(false);
     return h('div',{className:'cf-time cf-catalog'},
-      h('div',{className:'cf-actions'},h('h3',null,'Parts guide'),h('button',{type:'button',onClick:close,'aria-label':'Close parts guide'},'×')),
+      h('div',{className:'cf-actions'},h('h3',null,'Parts guide'),h('button',{type:'button',onClick:close,'aria-label':__alloT('stem.circuit.free_close_parts_guide_aria', 'Close parts guide')},'×')),
       h('p',null,'Choose any part, then tap where you want it.'),
       h('div',{className:'cf-actions'},
         h('button',{type:'button',onClick:()=>change(!symbols),'aria-pressed':symbols},'Circuit symbols'),
@@ -16301,7 +16315,7 @@ function CircuitActiveLessonLab(props) {
         h('path',{d:'M'+px(index)+' 16V134',stroke:'#ffd376',strokeDasharray:'4 3',strokeWidth:1.5}),
         selected&&h('circle',{cx:selected[0],cy:selected[1],r:5.5,fill:'#ffc464',stroke:'#233747',strokeWidth:2}))),
       h('input',{type:'range',min:0,max:samples.length-1,step:1,value:index,
-        'aria-label':'Preview sample','aria-valuetext':xText(item.x)+' gives '+reading,onChange:e=>choose(Number(e.target.value))}));
+        'aria-label':__alloT('stem.circuit.free_preview_sample_aria', 'Preview sample'),'aria-valuetext':xText(item.x)+' gives '+reading,onChange:e=>choose(Number(e.target.value))}));
   }
 
   function CircuitFreeSweep({React,board,names,selected,probes,close,back,apply,present,save,showing}){
@@ -17169,7 +17183,7 @@ function CircuitActiveLessonLab(props) {
         h('div',{className:'cf-play-limits'},h('span',null,label(min)),max===1000000&&h('span',null,'Log scale'),h('span',null,label(max))),
         flash&&h(React.Fragment,null,
           cfField(h,'Aim (°)',device.rotation,v=>control(device,'rotation',v),{min:0,max:359,step:1,'aria-label':'Live angle'}),
-          h('input',{type:'range',min:0,max:359,value:device.rotation,'aria-label':'Beam direction','aria-valuetext':device.rotation+'°',
+          h('input',{type:'range',min:0,max:359,value:device.rotation,'aria-label':__alloT('stem.circuit.free_beam_direction_aria', 'Beam direction'),'aria-valuetext':device.rotation+'°',
             onChange:e=>control(device,'rotation',Number(e.target.value))})),
         h('p',null,flash?'Drag the light on the circuit to aim the beam.':'Drag a part right or up to increase its setting. Hold Shift for fine control.'));
     }
@@ -17202,7 +17216,7 @@ function CircuitActiveLessonLab(props) {
         if(!review)clock.change({playing:false});
         inspect(!review);
       },{'aria-expanded':review}),
-      review&&!playing&&h('ol',{'aria-label':'Recorded input changes'},actions.reverse().map(i=>{
+      review&&!playing&&h('ol',{'aria-label':__alloT('stem.circuit.free_recorded_input_changes_aria', 'Recorded input changes')},actions.reverse().map(i=>{
         const f=frames[i],before=frames[i-1],a=before?cfComparisonDisplay(metric,measure(before)):'';
         const b=cfComparisonDisplay(metric,measure(f)),text=cfSeconds(f.time)+' · '+f.event;
         return h('li',{key:i,'aria-current':i===index?'step':undefined},
@@ -17256,7 +17270,7 @@ function CircuitActiveLessonLab(props) {
     },[...rates.map(k=>[k,cfSeconds(k/20)+' / step'+(frame.storage&&k===recommended?' · Fit':'')]),['custom','Exact interval…']]);
     const clockBar=h(React.Fragment,null,
       h('div',{className:'cf-play-row cf-play-clock'},
-        h('strong',{'aria-label':'Simulation time'},cfSeconds(frame.time)),
+        h('strong',{'aria-label':__alloT('stem.circuit.free_simulation_time_aria', 'Simulation time')},cfSeconds(frame.time)),
         rateChoice,button('Restart',()=>reset(),{title:'Return to your original settings and erase this trace'})),
       adjustStep&&h('div',{className:'cf-play-row cf-clock-adjust'},
         cfField(h,'Seconds per step',dt,step=>clock.change({rate:step*20,playing:false}),{min:1e-6,max:600,step:'any'}),
@@ -17272,15 +17286,15 @@ function CircuitActiveLessonLab(props) {
     const watchRow=item&&h('div',{className:'cf-play-row cf-play-watch'},
       menu('Live reading source',watch.item,choose,[...entries.values()].map(q=>[q.key,q.name])),
       menu('Live quantity',metric,value=>follow({...watch,metric:value}),item.metrics.map(q=>[q,cfComparisonQuantity(q)])),
-      h('strong',{'aria-label':'Live measurement','aria-live':playing?'off':'polite'},present));
+      h('strong',{'aria-label':__alloT('stem.circuit.free_live_measurement_aria', 'Live measurement'),'aria-live':playing?'off':'polite'},present));
     const graph=item&&h('div',{className:'cf-play-graph'},watchRow,
       h(CircuitPlayScope,{React,clock,measure,metric,reference}),
       h('div',{className:'cf-play-row'},
         button('Last change',()=>clock.seek(previous),{disabled:previous<0}),
         button(reference?'Clear mark':'Mark reading',()=>mark(reference?null:frame),{'aria-pressed':!!reference,disabled:!reference&&!sampled}),
-        delta?h('strong',{'aria-label':'Change from mark'},'Δ '+delta.change):h('small',null,changeTime||'Drag the trace to rewind.')),
+        delta?h('strong',{'aria-label':__alloT('stem.circuit.free_change_from_mark_aria', 'Change from mark')},'Δ '+delta.change):h('small',null,changeTime||'Drag the trace to rewind.')),
       delta&&h('p',null,'Marked at '+cfSeconds(reference.time)+' · '+cfComparisonDisplay(metric,measure(reference))+' · '+item.name));
-    const edit=h('section',{className:'cf-play-edit','aria-label':'Live controls'},
+    const edit=h('section',{className:'cf-play-edit','aria-label':__alloT('stem.circuit.free_live_controls_aria', 'Live controls')},
       h('div',{className:'cf-play-row'},h('h4',null,'Controls'),button('Keep settings',()=>keep(next),{disabled:!changed})),
       switches,input(),
       frame.storage&&h('label',{className:'cf-play-charge'},'Restart with',
@@ -17299,13 +17313,13 @@ function CircuitActiveLessonLab(props) {
         if(originIndex>=0&&pinned===take.frames)clock.seek(originIndex);else clock.change(cfPlayFork(take,timing));
         lock(handoff.board.parts.some(p=>p.type==='button'&&p.closed));
       },{disabled:playing||frame===handoff&&pinned===take.frames,title:'Restore this sample and the original pinned trial.'}));
-    return h(CircuitFocus,{React,title:'Live circuit',back:'Close',close,shortcut:key,
+    return h(CircuitFocus,{React,title:__alloT('stem.circuit.free_live_circuit_title', 'Live circuit'),back:'Close',close,shortcut:key,
       actions:h(React.Fragment,null,
         h('div',{className:'cf-play-glance','aria-hidden':true},h('span',null,item?.name+' · '+cfComparisonQuantity(metric)),h('strong',null,present),h('b',null,cfSeconds(frame.time))),
         button(playing?'Pause':past?'Run from here':'Run',run,{className:'cf-primary',disabled:!!frame.error}),
         button('Step',()=>clock.advance(),{disabled:playing||!!frame.error||clock.busy,'aria-label':'Advance one step'}))},
       h('div',{className:'cf-play'},
-        h('section',{className:'cf-play-stage','aria-label':'Live circuit and scope'},
+        h('section',{className:'cf-play-stage','aria-label':__alloT('stem.circuit.free_live_circuit_scope_aria', 'Live circuit and scope')},
           clockBar,resume,
           past&&h('p',{className:'cf-play-warning'},pinned?'Running or changing an input here replaces later samples on the green trace.':'Try a new input here. The original trace will stay on screen in gold.'),
           h('div',{className:'cf-play-board'+(!playing?' cf-still':'')},picture),
@@ -17360,7 +17374,7 @@ function CircuitActiveLessonLab(props) {
         title:'Graph '+title.toLowerCase()+' over time',onClick:()=>follow('~energy/'+key)},
         h('span',null,key==='total'&&!(electric&&magnetic)?magnetic?'Magnetic':'Electric':label),h('b',null,cfFormat(s[key],'J')));
     });
-    return h('section',{className:'cf-reservoir','aria-label':'Energy at selected time'},
+    return h('section',{className:'cf-reservoir','aria-label':__alloT('stem.circuit.free_energy_selected_time_aria', 'Energy at selected time')},
       h('div',{className:'cf-energy-head'},h('strong',null,'Energy'),h('span',null,flow)),
       h('div',{className:'cf-energy-bar','aria-hidden':true},
         electric&&section('e',s.e),magnetic&&section('m',s.m),account&&section('loads',s.loads)),
@@ -17435,13 +17449,13 @@ function CircuitActiveLessonLab(props) {
     const action=playing?'Pause':index===end?'Replay':'Play';
     const control=(title,label,act,disabled,extra={})=>h('button',{type:'button',title,'aria-label':title,
       onClick:act,disabled,...extra},label);
-    return h('div',{className:'cf-timebar',role:'group','aria-label':'Trial on board'},
+    return h('div',{className:'cf-timebar',role:'group','aria-label':__alloT('stem.circuit.free_trial_on_board_aria', 'Trial on board')},
       h('div',{className:'cf-timebar-main'},h('span',null,target),h('b',null,scope.tag),h('span',null,when)),
       h('div',{className:'cf-timebar-steps'},
         control('Step back on board','‹',()=>scrub(index-1),!index),
         control(action+' on board',playing?'Ⅱ':'▶',toggle,end===0,{className:'cf-primary'}),
         control('Step ahead on board','›',()=>scrub(index+1),index>=end),
-        h('input',{type:'range','aria-label':'Scrub on board',min:0,max:end,value:index,
+        h('input',{type:'range','aria-label':__alloT('stem.circuit.free_scrub_on_board_aria', 'Scrub on board'),min:0,max:end,value:index,
           'aria-valuetext':when+' · '+target+' · '+scope.tag,onChange:e=>scrub(Number(e.target.value))}),
         edit&&control(opened?'Hide edit controls':'Edit '+target,opened?'Hide':'Edit',edit,false,{'aria-expanded':opened})));
   }
@@ -18693,7 +18707,7 @@ function CircuitActiveLessonLab(props) {
       return h('span',{key:p.id,'data-tag':p.id,className:fault?'cf-warn':selected?'cf-highlight':''},names[p.id]+(note?' · '+note:''));
     }
     return h('div',{className:'cf-solid'},
-      h('canvas',{ref:grid,role:'group',tabIndex:0,'aria-label':'3D construction board. Drag parts to move. Connect the metal rings. Drag empty space to orbit. Press slash to search or question mark for keyboard controls.','aria-keyshortcuts':'/ ?',
+      h('canvas',{ref:grid,role:'group',tabIndex:0,'aria-label':__alloT('stem.circuit.free_3d_board_aria', '3D construction board. Drag parts to move. Connect the metal rings. Drag empty space to orbit. Press slash to search or question mark for keyboard controls.'),'aria-keyshortcuts':'/ ?',
         onTouchEnd:e=>{if(e.cancelable)e.preventDefault();},onPointerDownCapture:e=>{if(ready)events.touchStart(e);},onPointerDown:down,
         onPointerUp:e=>{events.touchEnd(e);events.finish(e);},onPointerMove:e=>{if(ready)events.move(e);},
         onPointerLeave:events.leave,onPointerCancel:events.abort,onLostPointerCapture:events.abort,
@@ -18701,7 +18715,7 @@ function CircuitActiveLessonLab(props) {
       h('div',{className:'cf-tags',ref:labels,'aria-hidden':true},board.parts.map(tag)),
       config.pinned.length>0&&h('svg',{'aria-hidden':true,focusable:false,className:'cf-instruments'},config.pinned),
       !ready&&h('div',{className:'cf-rendering',role:'status'},'Preparing the 3D bench…'),
-      h('div',{className:'cf-orbit',role:'group','aria-label':'3D camera'},
+      h('div',{className:'cf-orbit',role:'group','aria-label':__alloT('stem.circuit.free_3d_camera_aria', '3D camera')},
         button('Orbit left',()=>aim(camera.yaw-15,camera.tilt),cfIcon(h,'orbitLeft',20)),
         button('Orbit right',()=>aim(camera.yaw+15,camera.tilt),cfIcon(h,'orbitRight',20)),
         button('Tilt up',()=>aim(camera.yaw,camera.tilt-10),cfIcon(h,'tiltUp',19)),
@@ -19047,7 +19061,7 @@ function CircuitActiveLessonLab(props) {
       return {images,edits};
     },[base,board,draft.probes,schematic]);
     const button=(name,action,attrs)=>h('button',{type:'button',onClick:action,...attrs},name);
-    return h(CircuitFocus,{React,title:'Finish copy',back:'Keep editing',close},
+    return h(CircuitFocus,{React,title:__alloT('stem.circuit.free_finish_copy_title', 'Finish copy'),back:'Keep editing',close},
       h('div',{className:'cf-copy-finish'},
         h('div',{className:'cf-copy-views'},views.images),
         h('div',{className:'cf-copy-check'},
@@ -19116,13 +19130,13 @@ function CircuitActiveLessonLab(props) {
     const status=board.parts.length||board.wires.length?result.status:'Empty board';
     const caption='Step '+index+' of '+last+' · '+item.title;
     const full=(data.learning?.projects?.length||0)>=10,saved=kept.includes(index);
-    return h(CircuitFocus,{React,title:'Build history',close,back:'Close'},
+    return h(CircuitFocus,{React,title:__alloT('stem.circuit.free_build_history_title', 'Build history'),close,back:'Close'},
       h('div',{className:'cf-history-body'},
         h('div',{className:'cf-history-main'},
           h('div',{className:'cf-history-display'},preview),
           h('div',{className:'cf-history-slide'},
             h('strong',null,index+' / '+last),
-            h('input',{type:'range',min:0,max:last,value:index,'aria-label':'Build step','aria-valuetext':caption,onChange:e=>seek(+e.target.value)})),
+            h('input',{type:'range',min:0,max:last,value:index,'aria-label':__alloT('stem.circuit.free_build_step_aria', 'Build step'),'aria-valuetext':caption,onChange:e=>seek(+e.target.value)})),
           h('div',{className:'cf-history-move'},
             button('‹ Back',()=>seek(index-1),{disabled:!index,'aria-label':'Previous build step'}),
             button(playing?'Pause':index===last?'Replay':'Play',()=>{if(!playing&&index===last)move(0);play(!playing);},
@@ -19134,14 +19148,14 @@ function CircuitActiveLessonLab(props) {
             h('span',null,status+' · '+board.parts.length+(board.parts.length===1?' part':' parts')+' · '+board.wires.length+(board.wires.length===1?' wire':' wires')),
             active&&h('span',{className:'cf-sr'},active.name+' '+CF_READOUT_METRICS[metric][0]+' '+(before?'from '+before+' to ':'')+after)),
           active?h('div',{className:'cf-history-watch'},
-            h('label',null,'Follow',h('select',{'aria-label':'Follow a part',value:active.p.id,onChange:e=>choose({id:e.target.value,metric,first:channels.first})},
+            h('label',null,'Follow',h('select',{'aria-label':__alloT('stem.circuit.free_follow_part_aria', 'Follow a part'),value:active.p.id,onChange:e=>choose({id:e.target.value,metric,first:channels.first})},
               devices.map(d=>h('option',{key:d.p.id,value:d.p.id},item.names[d.p.id]||d.name)))),
-            h('label',null,'Measure',h('select',{'aria-label':'Follow a reading',value:metric,onChange:e=>choose({id:active.p.id,metric:e.target.value,first:channels.first})},
+            h('label',null,'Measure',h('select',{'aria-label':__alloT('stem.circuit.free_follow_reading_aria', 'Follow a reading'),value:metric,onChange:e=>choose({id:active.p.id,metric:e.target.value,first:channels.first})},
               metrics.map(m=>h('option',{key:m,value:m},CF_READOUT_METRICS[m][0])))),
             h('div',null,h('small',null,before?'Before → After':'At this step'),
               h('div',null,before&&h('span',null,before+' → '),h('b',null,after)))):null),
         h('div',{className:'cf-history-controls'},
-          h('div',{className:'cf-history-browse',ref:list,role:'group','aria-label':'Recent edits'},
+          h('div',{className:'cf-history-browse',ref:list,role:'group','aria-label':__alloT('stem.circuit.free_recent_edits_aria', 'Recent edits')},
             entries.map((e,i)=>button(h(React.Fragment,null,h('span',null,i),h('span',null,e.title),current===i&&h('small',null,'Now')),()=>seek(i),
               {key:i,'aria-current':i===index?'step':undefined}))),
           h('div',{className:'cf-history-keep'},
@@ -19671,7 +19685,7 @@ function CircuitActiveLessonLab(props) {
             const row=pins.filter(c=>c.strip===k);
             return [k,row[0].end+'–'+row.at(-1).end];
           }),k=>move({pin:eligible.find(c=>c.strip===k).pin}))),
-          h('div',{className:'cf-lead-sockets',role:'group','aria-label':'Destination socket'},strip.row.map(c=>
+          h('div',{className:'cf-lead-sockets',role:'group','aria-label':__alloT('stem.circuit.free_destination_socket_aria', 'Destination socket')},strip.row.map(c=>
             button(c.end,()=>move({pin:c.pin}),{key:c.pin,disabled:!open.has(c.pin),'aria-label':'Connect to '+c.label,
               'aria-pressed':c.pin===dest.pin,title:open.has(c.pin)?c.label:c.label+' · occupied'}))),
           h('small',null,strip.name+' share one copper strip. Each socket takes one wire.')):
@@ -19681,13 +19695,13 @@ function CircuitActiveLessonLab(props) {
       const option=options[pairIndex];
       return h(React.Fragment,null,
         h('strong',null,'Which ends should connect?'),
-        h('div',{className:'cf-join-options',role:'group','aria-label':'Paths through the junction'},
+        h('div',{className:'cf-join-options',role:'group','aria-label':__alloT('stem.circuit.free_paths_through_junction_aria', 'Paths through the junction')},
           options.map((option,i)=>button(h(React.Fragment,null,cfLeadPairIcon(h,board,pin,wires,option,id=>crossed?tag(id):numWire(id)),
             h('span',null,option.match.map((v,n)=>h('span',{key:n},h('b',null,tag(v.first)+' + '+tag(v.last)),
               h('small',null,wireFar(v.first)+' ↔ '+wireFar(v.last)))))),()=>choosePair(i),
               {key:i,'aria-label':describe(option.match),'aria-pressed':i===pairIndex}))),
         option.match.some(v=>v.turnable)&&h('label',{className:'cf-join-corners'},'Space at turns',
-          h('input',{type:'range',min:0,max:50,step:1,value:spread,'aria-label':'Space at turns',
+          h('input',{type:'range',min:0,max:50,step:1,value:spread,'aria-label':__alloT('stem.circuit.free_space_at_turns_aria', 'Space at turns'),
             onChange:e=>{setSpread(Number(e.target.value));show(true);}}),h('output',null,spread)),
         option.match.map((v,n)=>{
           const first=member(v.first),last=member(v.last);
@@ -19712,7 +19726,7 @@ function CircuitActiveLessonLab(props) {
     return h(CircuitFocus,{React,title:crossed?'Pair crossing ends':'Move wire ends',close,back:'Cancel'},
       h('div',{className:'cf-rewire'},
         h('div',{className:'cf-rewire-preview'},
-            h('div',{className:'cf-lead-choice',role:'group','aria-label':'Compare wiring'},
+            h('div',{className:'cf-lead-choice',role:'group','aria-label':__alloT('stem.circuit.free_compare_wiring_aria', 'Compare wiring')},
             button('Original',()=>{show(false);say('');},{'aria-pressed':!preview}),
             button(changed,()=>{show(true);say('');},{'aria-pressed':preview})),
           h('div',{className:'cf-rewire-board','data-picking':!preview||pairing,'data-original':!preview,role:'application',tabIndex:0,
@@ -19738,7 +19752,7 @@ function CircuitActiveLessonLab(props) {
           crossed?h('p',{className:'cf-lead-guide'},'A, B, C and D mark the four sides of this crossing. Connect any pair and the other two form their own wire.'):
           h('label',{className:'cf-rewire-origin'},'From terminal',
             select('From terminal',pin,pins.filter(c=>occupied.has(c.pin)).map(c=>[c.pin,c.label]),startAt)),
-          !crossed&&options.length>0&&h('div',{className:'cf-lead-choice',role:'group','aria-label':'Junction action'},
+          !crossed&&options.length>0&&h('div',{className:'cf-lead-choice',role:'group','aria-label':__alloT('stem.circuit.free_junction_action_aria', 'Junction action')},
             button('Move ends',()=>choosePair(-1),{'aria-pressed':!pairing}),
             button('Pair leads',()=>choosePair(0),{'aria-pressed':pairing})),
           pairing?pairControls():h(React.Fragment,null,
@@ -19750,7 +19764,7 @@ function CircuitActiveLessonLab(props) {
               h('i',{style:{background:w.color||'#58ddce'}}),h('span',null,checked(far(w))),
               h('small',null,'W'+(board.wires.indexOf(w)+1))))),
           h('div',{className:'cf-rewire-target'},h('b',null,'Move selected ends to'),
-            h('div',{role:'group','aria-label':'Destination type'},
+            h('div',{role:'group','aria-label':__alloT('stem.circuit.free_destination_type_aria', 'Destination type')},
               ...[['free','Free point'],['pin','Terminal'],['wire','Wire']].map(([type,text])=>
                 button(text,()=>move(type==='pin'&&near?.pin&&can(near.pin)?{type,pin:near.pin.pin}:
                   type==='wire'&&near?.wire?{type,id:near.wire.id,t:near.t}:{type}),{key:type,'aria-pressed':dest.type===type,
@@ -19761,7 +19775,7 @@ function CircuitActiveLessonLab(props) {
           onWire?h(React.Fragment,null,
             select('Branch onto wire',dest.id,others.map(w=>[w.id,wireName(w)]),id=>move({id})),
             h('div',{className:'cf-rewire-ratio'},
-              h('input',{type:'range','aria-label':'Slide junction',value:dest.t*100,min:.1,max:99.9,step:.1,
+              h('input',{type:'range','aria-label':__alloT('stem.circuit.free_slide_junction_aria', 'Slide junction'),value:dest.t*100,min:.1,max:99.9,step:.1,
                 onChange:e=>move({t:Number(e.target.value)/100})}),
               cfField(h,'Position (%)',num(dest.t*100),value=>move({t:value/100}),{min:.001,max:99.999,step:'any'}))):
             chooseTerminal(),
@@ -19795,17 +19809,17 @@ function CircuitActiveLessonLab(props) {
       plan.changed?'Only the paths change. Both ends of each wire stay attached to the same points.':
         keep?'The existing bends already define these paths. Turn off Keep my bends to look for a different route.':'The current routes match the suggestion.';
     const button=(title,action,attrs)=>h('button',{type:'button',onClick:action,...attrs},title);
-    return h(CircuitFocus,{React,title:'Arrange wires',close,back:'Close'},
+    return h(CircuitFocus,{React,title:__alloT('stem.circuit.free_arrange_wires_title', 'Arrange wires'),close,back:'Close'},
       h('div',{className:'cf-lead-study'},
         h('div',{className:'cf-lead-study-main'},
-          h('div',{className:'cf-lead-choice',role:'group','aria-label':'Compare wire paths'},
+          h('div',{className:'cf-lead-choice',role:'group','aria-label':__alloT('stem.circuit.free_compare_wire_paths_aria', 'Compare wire paths')},
             button('As drawn',()=>show(false),{'aria-pressed':!showing}),
             button('Suggested',()=>show(true),{'aria-pressed':showing})),
           h('div',{className:'cf-history-display'},picture),
           h('div',{className:'cf-lead-status'},h('b',null,result.status),
             h('span',null,id?'Wire current · '+cfFormat(result.wireCurrents[id],'A'):count(board.wires.length)+' · same connections'))),
         h('div',{className:'cf-lead-check cf-route-choices'},
-          h('label',null,'Choose a path',h('select',{value:id,'aria-label':'Wire to arrange',onChange:e=>change({id:e.target.value})},
+          h('label',null,'Choose a path',h('select',{value:id,'aria-label':__alloT('stem.circuit.free_wire_to_arrange_aria', 'Wire to arrange'),onChange:e=>change({id:e.target.value})},
             h('option',{value:''},'All wires'),board.wires.map((w,i)=>h('option',{key:w.id,value:w.id},(i+1)+' · '+pin(w.from)+' → '+pin(w.to))))),
           button('Keep my bends',()=>change({keep:!keep}),{'aria-label':'Keep my bends','aria-pressed':keep}),
           h('small',null,keep?'Each bend stays exactly where you put it. New corners can go in between.':'Find a new path between the same two ends.'),
@@ -19858,7 +19872,7 @@ function CircuitActiveLessonLab(props) {
       const tried=Object.keys(answers).length;
       return h('div',{className:'cf-joint-quiz'},
         h('label',null,'Which way on the gold path?',
-          h('select',{'aria-label':'Junction arm',value:branch,onChange:e=>chooseBranch(Number(e.target.value))},
+          h('select',{'aria-label':__alloT('stem.circuit.free_junction_arm_aria', 'Junction arm'),value:branch,onChange:e=>chooseBranch(Number(e.target.value))},
             arms.map((w,i)=>h('option',{key:w.id,value:i},(i+1)+' · '+armName(w))))),
         h('div',{className:'cf-actions'},[['in','Into dot'],['out','Out of dot'],['none','No flow']].map(([choice,label])=>
           button(label,()=>answer(prev=>({...prev,[branch]:choice})),{key:choice,'aria-pressed':answers[branch]===choice}))),
@@ -19904,7 +19918,7 @@ function CircuitActiveLessonLab(props) {
     return h(CircuitFocus,{React,title:joint?'Test a junction':'Test a wire',back:joint?'Back to crossing':'Back to routing',close},
       h('div',{className:'cf-lead-study'},
         h('div',{className:'cf-lead-study-main'},
-          h('div',{className:'cf-lead-choice',role:'group','aria-label':'Compare the connection'},
+          h('div',{className:'cf-lead-choice',role:'group','aria-label':__alloT('stem.circuit.free_compare_connection_aria', 'Compare the connection')},
             button('Original',()=>setConnected(false),{'aria-pressed':!connected}),
             button(compared,()=>setConnected(true),{'aria-pressed':connected})),
           h('div',{className:'cf-history-display'},picture),
@@ -19919,9 +19933,9 @@ function CircuitActiveLessonLab(props) {
           h('div',{className:'cf-lead-pair'},h('small',null,'TEST CONNECTION'),h('strong',null,contacts[0]+' → '+contacts[1]),
             amps< -1e-9&&h('span',null,'The minus sign means current flows against this arrow.')),
           active&&h(React.Fragment,null,
-            h('div',{className:'cf-lead-pickers'},h('label',null,'Follow',h('select',{'aria-label':'Test wire component',value:active.id,onChange:e=>follow(e.target.value)},
+            h('div',{className:'cf-lead-pickers'},h('label',null,'Follow',h('select',{'aria-label':__alloT('stem.circuit.free_test_wire_component_aria', 'Test wire component'),value:active.id,onChange:e=>follow(e.target.value)},
               devices.map(p=>h('option',{key:p.id,value:p.id},names[p.id])))),
-              h('label',null,'Measure',h('select',{'aria-label':'Test wire reading',value:metric,onChange:e=>measure(e.target.value)},
+              h('label',null,'Measure',h('select',{'aria-label':__alloT('stem.circuit.free_test_wire_reading_aria', 'Test wire reading'),value:metric,onChange:e=>measure(e.target.value)},
                 metrics.map(m=>h('option',{key:m,value:m},CF_READOUT_METRICS[m][0]))))),
             h('div',{className:'cf-lead-values'},readingPanel('Original',first,!connected),readingPanel(compared,last,connected))),
           predict?tryDirection():h('p',null,question),
@@ -20149,7 +20163,7 @@ function CircuitActiveLessonLab(props) {
         button('‹',()=>choose(start-per),{'aria-label':'Previous matches',disabled:start===0}),
         h('span',null,pages>1?start+1+'–'+Math.min(length,start+per)+' of '+length:length+(length===1?' match':' matches')),
         button('›',()=>choose(start+per),{'aria-label':'Next matches',disabled:start+per>=length})),
-      h('div',{role:'group','aria-label':'Search results'},items.slice(start,start+per).map((item,i)=>
+      h('div',{role:'group','aria-label':__alloT('stem.circuit.free_search_results_aria', 'Search results')},items.slice(start,start+per).map((item,i)=>
         button(h(React.Fragment,null,
           item.kind==='part'?cfPartPicture(h,item.part.type,uid+'icon'+i,false):cfIcon(h,item.kind==='wire'?'wire':'target',18),
           h('span',null,h('strong',null,item.title),h('small',null,item.detail))),()=>choose(start+i),
@@ -20161,9 +20175,9 @@ function CircuitActiveLessonLab(props) {
         button(near?'Whole board':'Zoom in',()=>zoom(!near),{'aria-pressed':near,'aria-label':'Zoom search preview'})),
       h('div',{className:'cf-find-map'},diagram),
       choice.kind==='wire'&&h('div',{className:'cf-find-station'},
-        h('label',null,'Along wire',h('input',{type:'number',value:percent,min:0,max:100,step:'any','aria-label':'Point along wire in percent',
+        h('label',null,'Along wire',h('input',{type:'number',value:percent,min:0,max:100,step:'any','aria-label':__alloT('stem.circuit.free_point_along_wire_percent_aria', 'Point along wire in percent'),
           'aria-invalid':!valid,onChange:e=>slide(e.target.value)}),'%'),
-        h('input',{type:'range',min:0,max:100,step:.1,value:fraction*100,'aria-label':'Slide along wire',onChange:e=>slide(e.target.value)}),
+        h('input',{type:'range',min:0,max:100,step:.1,value:fraction*100,'aria-label':__alloT('stem.circuit.free_slide_along_wire_aria', 'Slide along wire'),onChange:e=>slide(e.target.value)}),
         !valid&&h('span',{role:'alert'},'Use a number from 0 to 100.')),
       h('div',{ref:action,className:'cf-find-actions'},
         valid?render(target,undefined,run=>()=>complete(run,point)):null,
@@ -20178,9 +20192,9 @@ function CircuitActiveLessonLab(props) {
       mode&&h('p',{className:'cf-find-mode'},mode),
       h('div',{className:'cf-find-input'},
         h('label',null,cfIcon(h,'search'),h('input',{ref:input,type:'search',value:query,autoComplete:'off',maxLength:100,
-          placeholder:'Part, terminal, socket or wire',onKeyDown:keys,onChange:e=>change(e.target.value),
-          'aria-label':'Search the board','aria-describedby':uid+'hint'})),
-        h('select',{'aria-label':'Filter results',value:group,onChange:e=>change(query,e.target.value)},
+          placeholder:__alloT('stem.circuit.free_search_board_placeholder', 'Part, terminal, socket or wire'),onKeyDown:keys,onChange:e=>change(e.target.value),
+          'aria-label':__alloT('stem.circuit.free_search_board_aria', 'Search the board'),'aria-describedby':uid+'hint'})),
+        h('select',{'aria-label':__alloT('stem.circuit.free_filter_results_aria', 'Filter results'),value:group,onChange:e=>change(query,e.target.value)},
           Object.keys(CF_FIND_GROUPS).filter(k=>k==='all'||index.buckets[k]?.length).map(k=>h('option',{value:k,key:k},CF_FIND_GROUPS[k])))),
       h('p',{id:uid+'hint'},'Use ↑ and ↓ to preview matches. Enter runs the highlighted action.'),
       h('span',{role:'status',className:'cf-sr'},summary+(choice?' · '+choice.detail:'')),
@@ -22002,9 +22016,9 @@ function CircuitActiveLessonLab(props) {
       if(!wirePoint)return null;
       const percentage=Number((100*wirePoint.wirePosition).toFixed(3));
       return h('div',{className:'cf-wire-picker'},
-        h('label',{title:'Drag to choose where to add a bend, branch, part, gap or pin'},
+        h('label',{title:__alloT('stem.circuit.free_wire_point_picker_title', 'Drag to choose where to add a bend, branch, part, gap or pin')},
           h('span',null,'Edit point'),
-          h('input',{type:'range',min:0,max:100,step:.01,value:percentage,'aria-label':'Position along wire',
+          h('input',{type:'range',min:0,max:100,step:.01,value:percentage,'aria-label':__alloT('stem.circuit.free_position_along_wire_aria', 'Position along wire'),
             'aria-valuetext':percentage+'% from the start, position '+Math.round(wirePoint.x)+', '+Math.round(wirePoint.y),
             onChange:e=>setWirePoint(Number(e.target.value)/100)})),
         cfField(h,'%',percentage,n=>setWirePoint(n/100),{min:0,max:100,step:'any','aria-label':'Wire position in percent'}),
@@ -22201,9 +22215,9 @@ function CircuitActiveLessonLab(props) {
       sizeDock(null);
       preference({dockWidth:Math.round(clamp(width,264,dockMax))});
     }
-    const divider=!narrow&&h('div',{className:'cf-divider',tabIndex:0,role:'separator','aria-label':'Resize tools panel',
+    const divider=!narrow&&h('div',{className:'cf-divider',tabIndex:0,role:'separator','aria-label':__alloT('stem.circuit.free_resize_tools_panel_aria', 'Resize tools panel'),
       'aria-orientation':'vertical','aria-valuemin':264,'aria-valuemax':dockMax,'aria-valuenow':Math.round(dockWidth),
-      title:'Drag to resize the tools panel. Arrow keys also work. Double-click to reset.',
+      title:__alloT('stem.circuit.free_resize_tools_panel_title', 'Drag to resize the tools panel. Arrow keys also work. Double-click to reset.'),
       onPointerDown:e=>{
         if(e.button!==0)return;
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -22768,7 +22782,7 @@ function CircuitActiveLessonLab(props) {
           'Explanation and circuit saved to Notebook.':'Notebook full. Remove a snapshot before saving another.';
         announce(message);speak(message);
       }
-      return h('section',{className:'cf-probe-route','aria-label':'Explain reading'},
+      return h('section',{className:'cf-probe-route','aria-label':__alloT('stem.circuit.free_explain_reading_aria', 'Explain reading')},
         head,h('div',{className:'cf-route-points'},h('b',null,cfFormat(meter,'V')),h('span',null,'+ '+labels[seenProbes[0]]),h('span',null,'− '+labels[seenProbes[1]])),
         h('strong',null,summary),h('p',null,detail),
         count>1&&h('div',{className:'cf-path-nav'},routeInfo.paths.map((r,i)=>button('Path '+(i+1),()=>navigate(i),{key:i,'aria-pressed':pathNo===i}))),
@@ -22889,7 +22903,7 @@ function CircuitActiveLessonLab(props) {
         type==='switch'&&button(item.closed?'Start closed':'Start open',()=>tune({closed:!item.closed}),{'aria-pressed':!!item.closed}),
         h('div',{className:'cf-coordinates'},location('x'),location('y')),
         !ui.wire&&!['breadboard','flashlight'].includes(type)&&parts.length>0&&
-          h('div',{className:'cf-drop-settings',role:'group','aria-label':'Connections on drop'},
+          h('div',{className:'cf-drop-settings',role:'group','aria-label':__alloT('stem.circuit.free_connections_on_drop_aria', 'Connections on drop')},
             h('small',null,'On drop'),
             wires.length>0&&button('Join wires',()=>preference({attach:ui.attach===false}),
               {'aria-pressed':ui.attach!==false,title:'Insert on a wire or bridge a gap. Hold Shift to place loose.'}),
@@ -23009,7 +23023,7 @@ function CircuitActiveLessonLab(props) {
       return h('div',{className:'cf-wire-editor'},head,
         h('div',{className:'cf-wire-primary'},colorMenu,detailsButton,pinButton),
         selectedBend&&bendPicker(),crossingTools(),
-        h('div',{className:'cf-wire-section',role:'group','aria-label':'At the edit point'},
+        h('div',{className:'cf-wire-section',role:'group','aria-label':__alloT('stem.circuit.free_at_edit_point_aria', 'At the edit point')},
           pointPicker(),
           button('Branch',()=>{startBranch(line,ui.anchor);focusGrid();},{title:'Start a wire here · W'}),
           button('Bend',()=>{if(wirePoint){split(line,wirePoint,true);focusGrid();}else aimOnWire({bend:true});},{title:'Add a movable corner here · B'}),
@@ -23108,7 +23122,7 @@ function CircuitActiveLessonLab(props) {
           usingPencil?'Drag to draw. Stop on a wire to join it. Hold Shift to leave the ends separate. Tap for individual bends.':
           ui.wire?'Q or right-click for tools here · Tap to bend · [ ] for terminals · F for a loose end':'Tap a terminal, a wire or any free spot.')):
       row(colorMenu,button('Probe +',()=>patch({...reset,probe:0}),{'aria-pressed':ui.probe===0}),button('Probe −',()=>patch({...reset,probe:1}),{'aria-pressed':ui.probe===1}),
-        h('output',{'aria-label':'Probe voltage','aria-live':trial.playing?'off':'polite'},read(meter,'V')),ui.probes.length===2&&ui.probes.every(Boolean)&&button('Swap probes',()=>placeProbes([ui.probes[1],ui.probes[0]])),
+        h('output',{'aria-label':__alloT('stem.circuit.free_probe_voltage_aria', 'Probe voltage'),'aria-live':trial.playing?'off':'polite'},read(meter,'V')),ui.probes.length===2&&ui.probes.every(Boolean)&&button('Swap probes',()=>placeProbes([ui.probes[1],ui.probes[0]])),
         ui.probes.some(Boolean)&&button('Clear probes',()=>placeProbes([])),
         ui.probes.length===2&&ui.probes.every(Boolean)&&pinButton,
         wireProbeField(ui.probes[0],0),wireProbeField(ui.probes[1],1),
@@ -23263,7 +23277,7 @@ function CircuitActiveLessonLab(props) {
     const locate=coordinates&&Number.isFinite(coordinates.x)&&h('div',{className:'cf-position','aria-hidden':true,
       'data-low':(turned?coordinates.x<vx+viewW*.22:coordinates.y<vy+viewH*.22)&&!ui.solid},
       (moving?'Pivot · '+(part?part.rotation:ui.angle)+'° · ':'')+'X '+Number(coordinates.x.toFixed(2))+' · Y '+Number(coordinates.y.toFixed(2)));
-    const canvas=ui.solid?null:h('svg',{ref:svg,viewBox:[vx,vy,viewW,viewH].join(' '),tabIndex:0,role:'group','aria-label':'Construction grid. Use arrows to position a chosen part and Enter to place. Use the connections list for keyboard wiring. Press slash to search or question mark for keyboard controls.','aria-keyshortcuts':'/ ?',className:'cf-board',
+    const canvas=ui.solid?null:h('svg',{ref:svg,viewBox:[vx,vy,viewW,viewH].join(' '),tabIndex:0,role:'group','aria-label':__alloT('stem.circuit.free_construction_grid_aria', 'Construction grid. Use arrows to position a chosen part and Enter to place. Use the connections list for keyboard wiring. Press slash to search or question mark for keyboard controls.'),'aria-keyshortcuts':'/ ?',className:'cf-board',
       onContextMenu:e=>{e.preventDefault();const q=pos(e);quickAt(inView(q)?q:cursor,true);},
       // The grid commits on pointerup. Suppress the touch compatibility click,
       // which browsers can retarget to a menu item created under that finger.
@@ -23330,7 +23344,7 @@ function CircuitActiveLessonLab(props) {
         button(cfIcon(h,'undo'),()=>history(true),{'aria-label':'↶ Undo',title:'Undo (Ctrl or ⌘ Z)',disabled:!data.past?.length}),
         button(cfIcon(h,'redo'),()=>history(false),{'aria-label':'↷ Redo',title:'Redo (Ctrl or ⌘ Shift Z)',disabled:!data.future?.length}),
         button(cfIcon(h,'history'),()=>patch({historyOpen:true,quick:null}),{'aria-label':'Build history','aria-haspopup':'dialog',title:'Build history · preview and replay your edits',disabled:!data.past?.length&&!data.future?.length}));
-    const labNav=h('nav',{'aria-label':'Free build tools'},nav('Lab coach','coach','coach'),nav(learning.compare?'Compare •':'Compare','compare','compare'),
+    const labNav=h('nav',{'aria-label':__alloT('stem.circuit.free_build_tools_aria', 'Free build tools')},nav('Lab coach','coach','coach'),nav(learning.compare?'Compare •':'Compare','compare','compare'),
         nav('Time lab','time','volt'),nav('Missions','missions','target'),nav('Notebook','notebook','notebook'),nav('Files','files','files'));
     const screenButton=button(cfIcon(h,wide?'shrink':'expand'),screen,{'aria-label':wide?'Exit focus mode':'Focus mode',title:wide?'Exit focus mode':'Focus mode',className:'cf-screen'});
     const wireButton=h('div',{className:'cf-wire-pair'},
@@ -23407,14 +23421,14 @@ function CircuitActiveLessonLab(props) {
       h('div',null,h('small',null,hovering?'Preview · tap to keep':seenProbes.filter(Boolean).length===2&&meter==null?'No common reference':!seenProbes.some(Boolean)?'Choose two points':'Red minus black')));
     const probeLabel=(k,i)=>h('div',{className:'cf-probe-name',key:i},h('i',null,i?'−':'+'),h('span',null,labels[k]||'Unplaced'));
     const freshBoard=!parts.length&&!targeted&&!ui.drawer&&ui.probe==null&&!goal;
-    const dock=freshBoard&&!ui.blankTools&&kit?h('div',{className:'cf-dock cf-kit-dock',role:'region','aria-label':'Bench controls'},
+    const dock=freshBoard&&!ui.blankTools&&kit?h('div',{className:'cf-dock cf-kit-dock',role:'region','aria-label':__alloT('stem.circuit.free_bench_controls_aria', 'Bench controls')},
       h('div',{className:'cf-dock-title'},cfIcon(h,'bench',20),h('h3',null,'Your parts')),
       h('p',null,'The set remembers the original settings. Use any pieces, add more from the full tray or start with a wire.'),
       h('div',{className:'cf-actions'},button('Bench tools',()=>patch({blankTools:true})),
         blocks.length>0&&button('My blocks',openBlocks),ui.clipboard&&button('Paste',beginPaste))):
       freshBoard&&!ui.blankTools?h(CircuitTryIt,{React,open:openIdea,place:chooseKit,schematic:ui.schematic,
       missions:e=>drawer('missions',e),blocks:blocks.length?openBlocks:null,paste:ui.clipboard?beginPaste:null,
-      tools:()=>patch({blankTools:true})}):h('div',{className:'cf-dock'+(ui.drawer?' cf-inline':''),role:'region','aria-label':'Bench controls'},
+      tools:()=>patch({blankTools:true})}):h('div',{className:'cf-dock'+(ui.drawer?' cf-inline':''),role:'region','aria-label':__alloT('stem.circuit.free_bench_controls_aria', 'Bench controls')},
       h('div',{className:'cf-dock-title'},cfIcon(h,part||line||chosen.length?'tools':targeted?'wire':'volt'),
         h('h3',null,focusedReading?'Pinned reading':part&&looseLead(part.id+':a')?'Loose end':part?spec[0]:redraw?'Redraw wire':line?'Wire':moving?'Reposition':chosen.length?'Selection':ui.paste?'Place block':ui.mount?'Plug into board':ui.placing?'Place parts':ui.wire||ui.arm?'Route wire':'Multimeter')),
       !ui.drawer&&h('div',{className:'cf-readings'},
@@ -23543,11 +23557,11 @@ function CircuitActiveLessonLab(props) {
           {className:'cf-frame',title:'Zoom to your selection or design · G','aria-label':'Zoom to selection or design',disabled:!parts.length}),
         panelButton('view','View','cube','View options'),
         panelButton('lab','Lab','notebook','Lab tools'),screenButton),
-      panel==='view'&&h('div',{className:'cf-focus-extra',role:'group','aria-label':'Board view'},
+      panel==='view'&&h('div',{className:'cf-focus-extra',role:'group','aria-label':__alloT('stem.circuit.free_board_view_aria', 'Board view')},
         displayOptions,stripButton,button('Portrait',()=>patch({tall:!turned,quick:null}),{'aria-pressed':!!turned,title:'Turn the view without moving any parts'}),
         button('Frame selection',fitToWork,{disabled:!parts.length}),
         button('Fit board',()=>zoom(-4)),ui.zoom>1&&mapButton),
-      panel==='lab'&&h('section',{className:'cf-focus-lab','aria-label':'Lab menu'},
+      panel==='lab'&&h('section',{className:'cf-focus-lab','aria-label':__alloT('stem.circuit.free_lab_menu_aria', 'Lab menu')},
         h('div',{className:'cf-focus-extra cf-focus-menu'},labNav,
         button('Examples',e=>drawer('ideas',e),{'aria-label':'Open examples'}),
         button('Trace',e=>broken?tracePaths(e):showTools('trace',e)),button('My blocks',openBlocks),
@@ -23569,7 +23583,7 @@ function CircuitActiveLessonLab(props) {
       moving&&button(cfIcon(h,'check',18),acceptMove,{className:'cf-primary','aria-label':'Keep move',title:'Move here'}),
       stopEdit&&button('×',moving?leaveMove:cancel,{className:'cf-focus-cancel','aria-label':'Cancel',title:'Cancel'}),
       zoomBox);
-    return h('section',{ref:container,style:{'--cf-dock':dockWidth+'px'},className:'cf-lab'+(cfNoMotion(ctx)?' cf-still':'')+(ui.drawer?' cf-open':'')+(wide?' cf-wide':'')+(studio?' cf-canvas-mode':''),'data-panel':studio&&panel||undefined,'data-portrait':turned||undefined,'aria-label':'Circuit Builder · Free build',onKeyDown:keyboard},
+    return h('section',{ref:container,style:{'--cf-dock':dockWidth+'px'},className:'cf-lab'+(cfNoMotion(ctx)?' cf-still':'')+(ui.drawer?' cf-open':'')+(wide?' cf-wide':'')+(studio?' cf-canvas-mode':''),'data-panel':studio&&panel||undefined,'data-portrait':turned||undefined,'aria-label':__alloT('stem.circuit.free_workspace_aria', 'Circuit Builder · Free build'),onKeyDown:keyboard},
       h('style',null,CF_STYLE+CF_REPORT_STYLE),
       h('span',{className:'cf-sr',role:'status','aria-atomic':true},spoken),
       studio?focusHeader:header,
@@ -23631,7 +23645,7 @@ function CircuitActiveLessonLab(props) {
         h('div',{className:'cf-main'},!studio&&bar,h('div',{className:'cf-surface','data-pan':hand||undefined,'data-pick':!!ui.pick||undefined},solid||canvas,ui.solid&&layerMark(),ui.solid&&leadLabels(),locate,overview,palette),previewStrip,!studio&&guide,!studio&&ui.drawer&&(!timeBar||canEditTime&&ui.timeEdit)&&!previewing&&!testPreview&&!wireTrial&&(!beside||part||line||targeted||tracing&&ui.probes.some(Boolean))&&dock),
         !ui.drawer&&dock,(!studio||ui.drawer||panel==='controls')&&divider,
         modal&&h('div',{className:'cf-shield','aria-hidden':true,onPointerDown:e=>{e.preventDefault();dismiss();}}),
-        ui.drawer&&h('aside',{ref:focusTools,key:String(ui.drawer),role:modal?'dialog':'complementary','aria-modal':modal||undefined,'aria-label':'Lab tools'},
+        ui.drawer&&h('aside',{ref:focusTools,key:String(ui.drawer),role:modal?'dialog':'complementary','aria-modal':modal||undefined,'aria-label':__alloT('stem.circuit.free_lab_tools_aria', 'Lab tools')},
           testing?h(CircuitSwitchTest,{React,board,names,selected:part,close:dismiss,active:learning.goal==='logic',key:learning.goal==='logic'?JSON.stringify(learning.target):'trial',
             initial:learning.goal==='logic'?learning.target:ui.testDraft?.board===board?ui.testDraft.rule:null,
             remember:rule=>patch({testDraft:{board,rule}}),preview:testPreview,present:scan=>patch({scan}),start:startTest,
@@ -25262,6 +25276,8 @@ function CircuitActiveLessonLab(props) {
       { id: 'complete_3_challenges', label: 'Complete 3 circuit challenges', icon: '\uD83C\uDFC6', check: function(d) { return cfChallengeCount(d) >= 3; }, progress: function(d) { return cfChallengeCount(d) + '/3'; } }
     ],
     render: function(ctx) {
+      __alloCircuitCtx = ctx;
+      __alloCircuitTFn = (ctx && typeof ctx.t === 'function') ? ctx.t : null;
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       var tr = function (k, fb) { return __alloT(k, fb); };
       // Fills {value1}-style placeholders, so a translation can reorder them.

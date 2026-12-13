@@ -98,12 +98,12 @@ function _pdfWorkspaceState(input) {
     if (incomplete) return review(say('verify_next_detail', 'Some verification checks did not complete. Review coverage before deciding whether this copy needs more repairs.'), verificationDestination, say('review_verification', 'Review verification'));
     if (evidence?.allThreeComplete === true && evidence.totalEngineFindings > 0) return review(
       say('repair_next_detail', 'Verification found accessibility issues. Review the remaining findings and available repair options before sharing this copy.'), '#pdf-additional-repairs', say('review_repairs', 'Review repair options'));
+    if (_pdfWorkspaceHasPreservationConcern(result)) return review(
+      say('preservation_next_detail', 'Compare the output with the source for the flagged content-preservation concerns before sharing. Review acknowledgments do not change verification.'), '#pdf-content-fidelity-review', say('review_preservation', 'Review document preservation'));
     if (evidence?.reviewCount > 0 && reviewFindingsAvailable) return review(
       say('human_review_next_detail', 'Some findings need human judgment. Check them against the document; acknowledging a review does not change the verification result.'), '#pdf-review-findings', say('review_findings', 'Review findings'));
     if (verificationState === 'complete-for-tested-scope') return review(
       say('static_review_next_detail', 'Checks completed for the static source. Review live interactions, keyboard behavior and dynamic content separately before sharing.'), verificationDestination, say('review_tested_scope', 'Review tested scope'));
-    if (_pdfWorkspaceHasPreservationConcern(result)) return review(
-      say('preservation_next_detail', 'Compare the output with the source for the flagged content-preservation concerns before sharing. Review acknowledgments do not change verification.'), '#pdf-content-fidelity-review', say('review_preservation', 'Review document preservation'));
     return review(say('review_detail', 'Check verification coverage and unresolved findings before sharing this copy.'), verificationDestination, say('review_verification', 'Review verification'));
   }
   if (audit?.score === -1) return state(1, say('audit_interrupted', 'Audit did not finish'), say('audit_retry', 'Read the error below, then retry the audit.'), 'attention');
@@ -196,14 +196,19 @@ function _PdfWorkspaceBatchStatus({ item, t }) {
   const result = item.result || {};
   const done = item.status === 'done';
   const status = done ? say('processed', 'Processed') : item.status === 'failed' ? say('failed', 'Failed') : item.status === 'processing' ? say('running', 'Running') : say('queued', 'Queued');
+  const hasReviewHold = result.verificationState === 'review-required'
+    || result.deliveryStatus === 'review_required'
+    || result.requiresManualReview === true
+    || (result.verdict && result.verdict.level === 'review')
+    || _pdfWorkspaceHasPreservationConcern(result);
   const verification = _pdfWorkspaceBatchVerified(item)
     ? say('verified', 'Verification complete')
-    : result.verificationState === 'complete-for-tested-scope'
-      ? say('tested_scope', 'Complete (static scope)')
-      : result.verificationState === 'partial'
-        ? say('partial', 'Verification partial')
-        : result.verificationState === 'review-required'
-          ? say('needs_review', 'Needs review')
+    : hasReviewHold
+      ? say('needs_review', 'Needs review')
+      : result.verificationState === 'complete-for-tested-scope'
+        ? say('tested_scope', 'Complete (static scope)')
+        : result.verificationState === 'partial'
+          ? say('partial', 'Verification partial')
           : say('unverified', 'Verification unconfirmed');
   return <span className="pdf-workspace-batch-status"><strong>{status}</strong>{done && <span>{verification}</span>}</span>;
 }

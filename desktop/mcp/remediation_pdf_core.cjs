@@ -12,6 +12,7 @@
  */
 
 const zlib = require('zlib');
+const crypto = require('crypto');
 
 const MAX_HTML_BYTES = 8 * 1024 * 1024;
 const MAX_MATHML_FRAGMENTS = 128;
@@ -106,10 +107,12 @@ function extractHtmlTitle(html) {
 }
 
 function extractHtmlLang(html) {
-  const match = /<html\b[^>]*\blang\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(String(html || ''));
-  const raw = match ? (match[1] || match[2] || match[3] || '') : '';
+  const htmlOpen = /<html\b([^>]*)>/i.exec(String(html || ''));
+  if (!htmlOpen) return '';
+  const match = /(?:^|\s)lang\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(htmlOpen[1] || '');
+  const raw = match ? (match[1] !== undefined ? match[1] : (match[2] !== undefined ? match[2] : (match[3] || ''))) : '';
   const cleaned = raw.trim();
-  return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(cleaned) ? cleaned : '';
+  return /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(cleaned) ? cleaned : '';
 }
 
 function extractAnchorTexts(html) {
@@ -373,6 +376,7 @@ function instrumentMathMlForChromiumPdf(html) {
   const spans = scanTopLevelMathElements(src);
   if (!spans.length) return { html: src, fragments: [] };
 
+  const sentinelPrefix = `${MATHML_SENTINEL_PREFIX}${crypto.randomBytes(8).toString('hex')}_`;
   const fragments = [];
   const edits = [];
   let totalBytes = 0;
@@ -392,12 +396,12 @@ function instrumentMathMlForChromiumPdf(html) {
     attrs = attrs
       .replace(/\s+\brole\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
       .replace(/\s+\baria-label\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
-    const sentinel = `${MATHML_SENTINEL_PREFIX}${idx}__|${altText}`;
+    const sentinel = `${sentinelPrefix}${idx}__|${altText}`;
     const replacementOpen = `<math${attrs} role="img" aria-label="${xmlEscape(sentinel)}">`;
     edits.push({ start: span.start, end: span.openTagEnd, text: replacementOpen });
   }
 
-  if (!edits.length) return { html: src, fragments: [] };
+  if (!edits.length) return { html: src, fragments: [], sentinelPrefix };
   let out = '';
   let last = 0;
   for (const edit of edits) {
@@ -405,7 +409,7 @@ function instrumentMathMlForChromiumPdf(html) {
     last = edit.end;
   }
   out += src.slice(last);
-  return { html: out, fragments };
+  return { html: out, fragments, sentinelPrefix };
 }
 
 function decodePdfLiteralString(rawInner) {
@@ -592,14 +596,35 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
   if (Buffer.byteLength(rawHtml, 'utf8') > MAX_HTML_BYTES) {
     throw new Error('HTML input exceeds the 8 MiB limit.');
   }
-  if (/<(?:script|iframe|object|embed|base)\b/i.test(rawHtml) || /\son[a-z]+\s*=/i.test(rawHtml)) {
+  // Inspect only opening HTML tag attribute blocks (never body prose such as
+  // "When one = 1, solve for x.") so ordinary text and code examples never trip
+  // active-HTML checks while inline event handlers and active URLs stay blocked.
+  if (/<(?:script|iframe|object|embed|base)\b/i.test(rawHtml)) {
     throw new Error('Active HTML content is not allowed.');
+  }
+  const openingTagRe = /<[a-zA-Z][a-zA-Z0-9:-]*((?:[\s/]+(?:[^>"'\s/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?))*[\s/]*)\/?>/g;
+  let openTagMatch;
+  while ((openTagMatch = openingTagRe.exec(rawHtml)) !== null) {
+    const attrSegment = openTagMatch[1] || '';
+    if (!attrSegment) continue;
+    const singleAttrRe = /(?:^|[\s/])([a-zA-Z_:][a-zA-Z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    let am;
+    while ((am = singleAttrRe.exec(attrSegment)) !== null) {
+      const aName = am[1].toLowerCase();
+      if (/^on[a-z]+$/.test(aName) && am[0].indexOf('=') !== -1) {
+        throw new Error('Active HTML content is not allowed.');
+      }
+      if (aName === 'href' || aName === 'src' || aName === 'xlink:href' || aName === 'poster' || aName === 'srcset' || aName === 'formaction' || aName === 'action') {
+        const rawAVal = am[2] !== undefined ? am[2] : (am[3] !== undefined ? am[3] : (am[4] || ''));
+        const aVal = decodeEntities(rawAVal).replace(/[\u0000-\u0020]+/g, '');
+        if (/^(?:javascript:|vbscript:|data:(?:text\/html|image\/svg\+xml))/i.test(aVal)) {
+          throw new Error('Active JavaScript or active data URLs are not allowed.');
+        }
+      }
+    }
   }
   if (/<meta\b[^>]*\bhttp-equiv\s*=\s*["']?\s*refresh\b/i.test(rawHtml)) {
     throw new Error('Meta refresh navigation is not allowed.');
-  }
-  if (/\b(?:href|src|xlink:href|poster|srcset)\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:\s*(?:text\/html|image\/svg\+xml))|'\s*(?:javascript:|vbscript:|data:\s*(?:text\/html|image\/svg\+xml))|(?:javascript:|vbscript:|data:\s*(?:text\/html|image\/svg\+xml)))/i.test(rawHtml)) {
-    throw new Error('Active JavaScript or active data URLs are not allowed.');
   }
 
   // Strip benign external stylesheet links / @import rules (e.g. Google Fonts
@@ -621,24 +646,49 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
       const attrName = attrMatch[1].toLowerCase();
       const rawVal = (attrMatch[2] !== undefined ? attrMatch[2] : (attrMatch[3] !== undefined ? attrMatch[3] : attrMatch[4])) || '';
       if (attrName === 'srcset') {
-        for (const candidate of rawVal.split(',')) {
-          const firstTok = candidate.trim().split(/\s+/)[0];
-          if (firstTok) resourceUrls.push(firstTok);
+        // Parse srcset candidates without splitting commas embedded inside data:... URLs.
+        let pos = 0;
+        const s = rawVal;
+        while (pos < s.length) {
+          while (pos < s.length && /[\s,]/.test(s[pos])) pos += 1;
+          if (pos >= s.length) break;
+          let urlEnd = pos;
+          if (/^data:/i.test(s.slice(pos))) {
+            while (urlEnd < s.length && !/\s/.test(s[urlEnd])) urlEnd += 1;
+            const tok = s.slice(pos, urlEnd).replace(/,+$/, '');
+            if (tok) resourceUrls.push(decodeEntities(tok));
+          } else {
+            while (urlEnd < s.length && !/[\s,]/.test(s[urlEnd])) urlEnd += 1;
+            const tok = s.slice(pos, urlEnd);
+            if (tok) resourceUrls.push(decodeEntities(tok));
+          }
+          pos = urlEnd;
+          while (pos < s.length && s[pos] !== ',') pos += 1;
+          if (pos < s.length && s[pos] === ',') pos += 1;
         }
       } else if (rawVal.trim()) {
-        resourceUrls.push(rawVal.trim());
+        resourceUrls.push(decodeEntities(rawVal.trim()));
       }
     }
   }
   if (resourceUrls.some((url) => !/^data:/i.test(url) || /^data:\s*(?:text\/html|image\/svg\+xml)/i.test(url))) {
     throw new Error('External or file-backed resources are not allowed; embed images as data URLs.');
   }
-  if (/@import\b/i.test(html) || /url\(\s*["']?(?!data:|#)/i.test(html) || /url\(\s*["']?data:\s*(?:text\/html|image\/svg\+xml)/i.test(html)) {
-    throw new Error('External CSS resources are not allowed.');
+  const cssChunks = [];
+  const styleBlockRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+  let sbMatch;
+  while ((sbMatch = styleBlockRe.exec(html)) !== null) cssChunks.push(sbMatch[1] || '');
+  const inlineStyleTagRe = /<[a-zA-Z][a-zA-Z0-9:-]*\b[^>]*[\s/]style\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))[^>]*>/gi;
+  let isMatch;
+  while ((isMatch = inlineStyleTagRe.exec(html)) !== null) cssChunks.push(decodeEntities(isMatch[1] !== undefined ? isMatch[1] : (isMatch[2] !== undefined ? isMatch[2] : (isMatch[3] || ''))));
+  for (const cssText of cssChunks) {
+    if (/@import\b/i.test(cssText) || /url\(\s*["']?(?!data:|#)/i.test(cssText) || /url\(\s*["']?data:\s*(?:text\/html|image\/svg\+xml)/i.test(cssText)) {
+      throw new Error('External CSS resources are not allowed.');
+    }
   }
 
   const existingLang = extractHtmlLang(html);
-  const requestedLang = typeof o.lang === 'string' && /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(o.lang.trim())
+  const requestedLang = typeof o.lang === 'string' && /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(o.lang.trim())
     ? o.lang.trim()
     : '';
   const finalLang = existingLang || requestedLang || 'en';
@@ -656,18 +706,28 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
   } else {
     html = html.replace(/<html\b([^>]*)>/i, (whole, attrs) => {
       let next = attrs || '';
-      if (!/\blang\s*=/i.test(next)) next += ` lang="${xmlEscape(finalLang)}"`;
-      if (wantRtl && !/\bdir\s*=/i.test(next)) next += ' dir="rtl"';
+      if (!existingLang) {
+        if (/(?:^|\s)lang\s*=/i.test(next)) {
+          next = next.replace(/(^|\s)lang\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i, `$1lang="${xmlEscape(finalLang)}"`);
+        } else {
+          next += ` lang="${xmlEscape(finalLang)}"`;
+        }
+      }
+      if (wantRtl && !/(?:^|\s)dir\s*=/i.test(next)) next += ' dir="rtl"';
       return `<html${next}>`;
     });
-    if (!/<title\b/i.test(html)) {
-      if (/<head\b[^>]*>/i.test(html)) {
-        html = html.replace(/<head\b([^>]*)>/i, (_m, attrs) => `<head${attrs}><title>${xmlEscape(finalTitle)}</title>`);
-      } else {
-        html = html.replace(/<html\b([^>]*)>/i, (_m, attrs) => `<html${attrs}><head><meta charset="utf-8"><title>${xmlEscape(finalTitle)}</title></head>`);
+    const headRe = /(<head\b[^>]*>)([\s\S]*?)(<\/head>)/i;
+    const headMatch = headRe.exec(html);
+    if (headMatch) {
+      let headInner = headMatch[2];
+      if (!/<title\b/i.test(headInner)) {
+        headInner = `<title>${xmlEscape(finalTitle)}</title>` + headInner;
+      } else if ((!existingTitle || /^Accessible Document\b/i.test(existingTitle)) && requestedTitle) {
+        headInner = headInner.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${xmlEscape(finalTitle)}</title>`);
       }
-    } else if ((!existingTitle || /^Accessible Document\b/i.test(existingTitle)) && requestedTitle) {
-      html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, () => `<title>${xmlEscape(finalTitle)}</title>`);
+      html = html.slice(0, headMatch.index) + headMatch[1] + headInner + headMatch[3] + html.slice(headMatch.index + headMatch[0].length);
+    } else {
+      html = html.replace(/<html\b([^>]*)>/i, (_m, attrs) => `<html${attrs}><head><meta charset="utf-8"><title>${xmlEscape(finalTitle)}</title></head>`);
     }
   }
 
@@ -685,11 +745,14 @@ function lastToken(line) {
   return parts[parts.length - 1];
 }
 
+const PATH_BUILD_OPS = new Set(['m', 'l', 'c', 'v', 'y', 'h', 're']);
+
 function wrapUntaggedPrefix(content) {
   // Wrap any unmarked painting operations outside marked-content sequences
   // (BDC/BMC ... EMC) — covering both the untagged prefix AND mid-stream/trailing
   // gaps where Chromium Skia emits unmarked form controls (<select> text,
-  // whitespace glyphs between <label> and <input>/<textarea>, or borders).
+  // whitespace glyphs between <label> and <input>/<textarea>, or borders),
+  // including untagged fills/strokes/text inside mixed q/BT frames before or after BDC.
   if (!/(?:^|[\s>])(?:BDC|BMC)\b/.test(content)) return null;
 
   const lines = content.split('\n');
@@ -697,8 +760,42 @@ function wrapUntaggedPrefix(content) {
   let mcDepth = 0;
   let btStart = -1;
   let btPaints = false;
+  let btHasMc = false;
+  let btSpans = [];
+  let pathStart = -1;
   const qStack = [];
   let changed = false;
+
+  const wrapSpans = (spans) => {
+    if (!spans.length) return;
+    // Apply from highest index to lowest so earlier indices stay valid.
+    const sorted = spans.slice().sort((a, b) => b[0] - a[0]);
+    for (const [start, end] of sorted) {
+      out.splice(end + 1, 0, 'EMC');
+      out.splice(start, 0, '/Artifact BMC');
+      changed = true;
+    }
+    spans.length = 0;
+  };
+
+  const flushMixedAncestors = () => {
+    // Collect pending untagged spans from BT and any ancestor q frames that are about
+    // to transition into mixed (hasMc = true) frames, then wrap them in reverse index order.
+    const toWrap = [];
+    if (btSpans.length) {
+      for (const sp of btSpans) toWrap.push(sp);
+      btSpans = [];
+    }
+    for (let i = 0; i < qStack.length; i += 1) {
+      const f = qStack[i];
+      if (f.untaggedSpans.length) {
+        for (const sp of f.untaggedSpans) toWrap.push(sp);
+        f.untaggedSpans = [];
+      }
+      f.hasMc = true;
+    }
+    if (toWrap.length) wrapSpans(toWrap);
+  };
 
   const markAncestorsHasMc = () => {
     for (let i = 0; i < qStack.length; i += 1) qStack[i].hasMc = true;
@@ -710,17 +807,18 @@ function wrapUntaggedPrefix(content) {
     const isMcClose = trimmed === 'EMC';
 
     if (isMcOpen) {
-      mcDepth += 1;
-      markAncestorsHasMc();
-      if (btStart >= 0) {
-        btStart = -1;
-        btPaints = false;
+      if (mcDepth === 0) {
+        pathStart = -1;
+        if (btStart >= 0) btHasMc = true;
+        flushMixedAncestors();
       }
+      mcDepth += 1;
       out.push(line);
       continue;
     }
     if (isMcClose) {
       mcDepth = Math.max(0, mcDepth - 1);
+      pathStart = -1;
       out.push(line);
       continue;
     }
@@ -732,11 +830,13 @@ function wrapUntaggedPrefix(content) {
 
     // Outside any marked-content sequence (mcDepth === 0):
     if (trimmed === 'q') {
-      qStack.push({ startIdx: out.length, paints: false, hasMc: false });
+      pathStart = -1;
+      qStack.push({ startIdx: out.length, paints: false, hasMc: false, untaggedSpans: [] });
       out.push(line);
       continue;
     }
     if (trimmed === 'Q') {
+      pathStart = -1;
       out.push(line);
       if (qStack.length) {
         const frame = qStack.pop();
@@ -745,41 +845,65 @@ function wrapUntaggedPrefix(content) {
           out.push('EMC');
           changed = true;
           markAncestorsHasMc();
+        } else if (frame.hasMc && frame.untaggedSpans.length) {
+          wrapSpans(frame.untaggedSpans);
         }
       }
       continue;
     }
     if (trimmed === 'BT') {
+      pathStart = -1;
       btStart = out.length;
       btPaints = false;
+      btHasMc = false;
+      btSpans = [];
       out.push(line);
       continue;
     }
     if (trimmed === 'ET') {
+      pathStart = -1;
       out.push(line);
       if (btStart >= 0) {
-        if (btPaints) {
+        if (btPaints && !btHasMc) {
           out.splice(btStart, 0, '/Artifact BMC');
           out.push('EMC');
           changed = true;
           markAncestorsHasMc();
+        } else if (btHasMc && btSpans.length) {
+          wrapSpans(btSpans);
         }
         btStart = -1;
         btPaints = false;
+        btHasMc = false;
+        btSpans = [];
       }
       continue;
     }
 
+    const tok = trimmed ? lastToken(trimmed) : '';
+    if (btStart < 0 && PATH_BUILD_OPS.has(tok) && pathStart < 0) {
+      pathStart = out.length;
+    }
     out.push(line);
-    if (trimmed && PAINTING_OPS.has(lastToken(trimmed))) {
+    if (tok === 'n') {
+      pathStart = -1;
+    } else if (tok && PAINTING_OPS.has(tok)) {
+      const spanStart = (btStart < 0 && pathStart >= 0) ? pathStart : (out.length - 1);
+      const spanEnd = out.length - 1;
+      pathStart = -1;
       if (btStart >= 0) {
         btPaints = true;
+        if (btHasMc) {
+          wrapSpans([[spanStart, spanEnd]]);
+        } else {
+          btSpans.push([spanStart, spanEnd]);
+        }
       } else if (qStack.length && !qStack[qStack.length - 1].hasMc) {
-        qStack[qStack.length - 1].paints = true;
+        const topFrame = qStack[qStack.length - 1];
+        topFrame.paints = true;
+        topFrame.untaggedSpans.push([spanStart, spanEnd]);
       } else {
-        out.splice(out.length - 1, 0, '/Artifact BMC');
-        out.push('EMC');
-        changed = true;
+        wrapSpans([[spanStart, spanEnd]]);
         markAncestorsHasMc();
       }
     }
@@ -860,11 +984,14 @@ function sanitizeToUnicodeCmapStream(cmapText) {
   return { text: updated, fixedCount };
 }
 
-function buildXmpPacket(title, pdfuaPart) {
+function buildXmpPacket(title, pdfuaPart, subject) {
   const partNum = pdfuaPart === 2 || pdfuaPart === '2' ? 2 : (pdfuaPart === 1 || pdfuaPart === '1' ? 1 : null);
   const identification = partNum === 2
     ? `\n   <pdfuaid:part>2</pdfuaid:part>\n   <pdfuaid:rev>2024</pdfuaid:rev>`
     : (partNum === 1 ? `\n   <pdfuaid:part>1</pdfuaid:part>` : '');
+  const description = (typeof subject === 'string' && subject.trim())
+    ? `\n   <dc:description>\n    <rdf:Alt>\n     <rdf:li xml:lang="x-default">${xmlEscape(subject.trim().slice(0, 500))}</rdf:li>\n    </rdf:Alt>\n   </dc:description>`
+    : '';
   const xml = `<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
@@ -875,7 +1002,7 @@ function buildXmpPacket(title, pdfuaPart) {
     <rdf:Alt>
      <rdf:li xml:lang="x-default">${xmlEscape(title)}</rdf:li>
     </rdf:Alt>
-   </dc:title>${identification}
+   </dc:title>${description}${identification}
   </rdf:Description>
  </rdf:RDF>
 </x:xmpmeta>
@@ -993,16 +1120,21 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     const span = objectSpans.get(num);
     if (!span) return null;
     const body = text.slice(span.start, span.end);
-    if (!/\/Filter\s*\/FlateDecode\b/.test(body)) return null;
     const streamIdx = body.indexOf('stream');
     if (streamIdx < 0) return null;
+    const dictHeader = body.slice(0, streamIdx);
+    const hasFilter = /\/Filter\b/.test(dictHeader);
+    const isFlate = /\/Filter\s*(?:\/FlateDecode|\[\s*\/FlateDecode\s*\])/.test(dictHeader);
+    if (hasFilter && !isFlate) return null;
     let dataStart = streamIdx + 'stream'.length;
     if (body[dataStart] === '\r') dataStart += 1;
     if (body[dataStart] === '\n') dataStart += 1;
     const dataEnd = body.lastIndexOf('endstream');
     if (dataEnd < 0) return null;
     const raw = original.subarray(span.start + dataStart, span.start + dataEnd);
-    const inflated = zlib.inflateSync(raw, { maxOutputLength: 64 * 1024 * 1024 }).toString('latin1');
+    const inflated = isFlate
+      ? zlib.inflateSync(raw, { maxOutputLength: 64 * 1024 * 1024 }).toString('latin1')
+      : raw.toString('latin1');
     inflatedContentStreams.set(num, inflated);
     return inflated;
   };
@@ -1188,9 +1320,24 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     // the parent /L must specify a non-None /ListNumbering attribute.
     if (hasLblChild) {
       const curLBody = getObjectText(num);
+      const indirectAMatch = /\/A\s+(\d+)\s+0\s+R\b/.exec(curLBody);
       if (/\/ListNumbering\s*\/None\b/.test(curLBody)) {
         setReplacement(num, Buffer.from(curLBody.replace(/\/ListNumbering\s*\/None\b/, '/ListNumbering /Decimal') + '\n', 'latin1'));
         listNumberingAdded += 1;
+      } else if (indirectAMatch) {
+        const attrObjNum = Number(indirectAMatch[1]);
+        const attrBody = getObjectText(attrObjNum) || '';
+        if (/\/ListNumbering\s*\/None\b/.test(attrBody)) {
+          setReplacement(attrObjNum, Buffer.from(attrBody.replace(/\/ListNumbering\s*\/None\b/, '/ListNumbering /Decimal') + '\n', 'latin1'));
+          listNumberingAdded += 1;
+        } else if (!/\/ListNumbering\b/.test(attrBody)) {
+          const updatedL = curLBody.replace(
+            /\/A\s+\d+\s+0\s+R\b/,
+            `/A [${attrObjNum} 0 R <</O /List /ListNumbering /Decimal>>]`,
+          );
+          setReplacement(num, Buffer.from(updatedL + '\n', 'latin1'));
+          listNumberingAdded += 1;
+        }
       } else if (!/\/ListNumbering\b/.test(curLBody)) {
         let updatedL;
         if (/\/A\s*\[/.test(curLBody)) {
@@ -1389,6 +1536,33 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
    *    than leaking to /Document; leaves real alt-less figures untouched).
    * 2) Similarly, upgrade any existing /Div that directly owns a /Caption child to /Sect.
    */
+  const extractChildRefs = (objBody) => {
+    const refs = [];
+    const arr = /\/K\s*\[([^\]]*)\]/.exec(objBody || '');
+    if (arr) {
+      if (arr[1].includes('<<')) return refs;
+      for (const m of arr[1].matchAll(/(\d+)\s+0\s+R/g)) refs.push(Number(m[1]));
+    } else {
+      const single = /\/K\s+(\d+)\s+0\s+R\b/.exec(objBody || '');
+      if (single) refs.push(Number(single[1]));
+    }
+    return refs;
+  };
+  const hasDescendantFigureWithAlt = (refs, depth, seen) => {
+    if (depth > 4) return false;
+    for (const refNum of refs) {
+      if (seen.has(refNum)) continue;
+      seen.add(refNum);
+      const childBody = getObjectText(refNum);
+      if (!childBody) continue;
+      if (/\/S\s*\/Figure\b/.test(childBody) && /\/(?:Alt|ActualText)\b/.test(childBody)) return true;
+      if (/\/S\s*\/(?:Div|NonStruct|Sect|Part|Art|P|Span)\b/.test(childBody)) {
+        const grandKids = extractChildRefs(childBody);
+        if (grandKids.length && hasDescendantFigureWithAlt(grandKids, depth + 1, seen)) return true;
+      }
+    }
+    return false;
+  };
   let figureWrappersNormalized = 0;
   let captionContainersNormalized = 0;
   let middleCaptionsReordered = 0;
@@ -1397,22 +1571,14 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     const isAltlessFigure = /\/S\s*\/Figure\b/.test(body) && !/\/(?:Alt|ActualText)\b/.test(body);
     const isDiv = /\/S\s*\/Div\b/.test(body);
     if (!isAltlessFigure && !isDiv) continue;
-    const childRefs = [];
     const arrayKids = /\/K\s*\[([^\]]*)\]/.exec(body);
-    if (arrayKids) {
-      if (arrayKids[1].includes('<<')) continue;
-      for (const m of arrayKids[1].matchAll(/(\d+)\s+0\s+R/g)) childRefs.push(Number(m[1]));
-    } else {
-      const singleRef = /\/K\s+(\d+)\s+0\s+R\b/.exec(body);
-      if (singleRef) childRefs.push(Number(singleRef[1]));
-    }
+    const childRefs = extractChildRefs(body);
     if (!childRefs.length) continue;
     if (isAltlessFigure) {
-      const hasChildFigureWithAlt = childRefs.some((refNum) => {
-        const childBody = getObjectText(refNum);
-        return Boolean(childBody && /\/S\s*\/Figure\b/.test(childBody) && /\/Alt\b/.test(childBody));
-      });
-      if (!hasChildFigureWithAlt) continue;
+      const strippedKids = arrayKids ? arrayKids[1].replace(/\d+\s+0\s+R/g, '') : '';
+      const hasDirectMcid = /\b\d+\b/.test(strippedKids);
+      if (hasDirectMcid) continue;
+      if (!hasDescendantFigureWithAlt(childRefs, 0, new Set([num]))) continue;
       const hasCaptionChild = childRefs.some((refNum) => structTypeOf(refNum) === 'Caption');
       setReplacement(num, Buffer.from(body.replace(/\/S\s*\/Figure\b/, hasCaptionChild ? '/S /Sect' : '/S /Div') + '\n', 'latin1'));
       figureWrappersNormalized += 1;
@@ -1481,13 +1647,16 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     }
   }
 
+  const activeSentinelPrefix = (typeof o.mathSentinelPrefix === 'string' && o.mathSentinelPrefix.startsWith(MATHML_SENTINEL_PREFIX))
+    ? o.mathSentinelPrefix
+    : MATHML_SENTINEL_PREFIX;
   const sentinelTargets = new Map();
   for (const [num] of objectSpans) {
     const body = getObjectText(num);
     if (!/\/Type\s*\/StructElem\b/.test(body) || !/\/Alt\b/.test(body)) continue;
     const altVal = findPdfStringValueAfter(body, /\/Alt\b/);
-    if (!altVal || !altVal.decoded.startsWith(MATHML_SENTINEL_PREFIX)) continue;
-    const rest = altVal.decoded.slice(MATHML_SENTINEL_PREFIX.length);
+    if (!altVal || !altVal.decoded.startsWith(activeSentinelPrefix)) continue;
+    const rest = altVal.decoded.slice(activeSentinelPrefix.length);
     const sep = rest.indexOf('__|');
     if (sep < 0) continue;
     const idx = Number(rest.slice(0, sep));
@@ -1619,6 +1788,10 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
   const effectivePdfuaPart = pdfuaPart === 'auto'
     ? (attachedMathSpecs.length > 0 ? 2 : 1)
     : (pdfuaPart === 2 || pdfuaPart === '2' ? 2 : (pdfuaPart === 1 || pdfuaPart === '1' ? 1 : null));
+  const claimPdfuaId = o.withholdPdfuaId === true
+    ? false
+    : (o.claimPdfuaId !== undefined ? Boolean(o.claimPdfuaId) : Boolean(effectivePdfuaPart));
+  const xmpClaimPart = claimPdfuaId ? effectivePdfuaPart : null;
 
   // PDF/UA-2 (ISO 14289-2:2024) structural conformance when effectivePdfuaPart === 2:
   // 1) Clause 8.2.5.2: root /Document StructElem carries the PDF 2.0 standard namespace
@@ -1751,8 +1924,18 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
           }
         }
       }
+      // Preserve /Catalog /Dests named destinations so external deep links (#section-1) keep working;
+      // upgrade bare destination arrays to ISO 32000-2 §12.3.2.3 dicts carrying /SD structure destinations.
       if (convertedNamedDestLink && destsObjNum !== null) {
-        setReplacement(destsObjNum, Buffer.from(`${destsObjNum} 0 obj\n<<>>\nendobj\n`, 'latin1'));
+        const destsSrc = getObjectText(destsObjNum) || '';
+        const upgradedDests = destsSrc.replace(/\/([^\s/\[\]()<>]+)\s*(\[[^\]]+\])/g, (whole, name, arr) => {
+          const targetStruct = matchStructForDestArray(arr);
+          if (targetStruct === null) return whole;
+          return `/${name} <</D ${arr} /SD [${targetStruct} 0 R /Fit]>>`;
+        });
+        if (upgradedDests && upgradedDests !== destsSrc) {
+          setReplacement(destsObjNum, Buffer.from(upgradedDests + '\n', 'latin1'));
+        }
       }
 
       // 3) ISO 32005:2023 Table 5 (Table-content): Chromium Skia tags CSS border-collapse
@@ -1784,19 +1967,46 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
             continue;
           }
           let artifacted = false;
-          const mcidRe = new RegExp(`(\\/\\w+\\s*<<\\s*\\/MCID\\s+${tok.mcid}\\s*>>\\s*BDC)([\\s\\S]*?)(EMC)`);
+          // Depth-counting BMC/BDC..EMC scanner handling arbitrary property dicts (<< ... /MCID N ... >> BDC)
+          // and nested marked-content blocks so inner EMC tokens never truncate the outer MCID block.
+          const findMcidBlock = (streamStr, targetMcid) => {
+            const openRe = new RegExp(`\\/\\w+\\s*<<[^>]*?\\/MCID\\s+${targetMcid}\\b[^>]*?>>\\s*BDC\\b`);
+            const om = openRe.exec(streamStr);
+            if (!om) return null;
+            const bodyStart = om.index + om[0].length;
+            const opRe = /\b(?:BMC|BDC|EMC)\b/g;
+            opRe.lastIndex = bodyStart;
+            let depth = 1, opm;
+            while ((opm = opRe.exec(streamStr)) !== null) {
+              if (opm[0] === 'EMC') {
+                depth -= 1;
+                if (depth === 0) {
+                  return {
+                    start: om.index,
+                    openEnd: bodyStart,
+                    closeStart: opm.index,
+                    end: opm.index + 3,
+                    inner: streamStr.slice(bodyStart, opm.index),
+                  };
+                }
+              } else {
+                depth += 1;
+              }
+            }
+            return null;
+          };
           for (const sNum of streamNums) {
             const curStream = readInflatedStream(sNum);
             if (!curStream) continue;
-            const hit = mcidRe.exec(curStream);
-            if (!hit) continue;
+            const blk = findMcidBlock(curStream, tok.mcid);
+            if (!blk) continue;
             // Only artifact if the marked-content block has zero text objects (pure borders/fills).
-            if (!/\bBT\b/.test(hit[2])) {
-              const updatedStream = curStream.slice(0, hit.index)
+            if (!/\bBT\b/.test(blk.inner)) {
+              const updatedStream = curStream.slice(0, blk.start)
                 + '/Artifact BMC'
-                + hit[2]
-                + hit[3]
-                + curStream.slice(hit.index + hit[0].length);
+                + blk.inner
+                + 'EMC'
+                + curStream.slice(blk.end);
               writeInflatedStream(sNum, updatedStream);
               artifacted = true;
               break;
@@ -1853,6 +2063,8 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
           return { refs, hasDirectContent };
         };
         const GROUPING_NO_CONTENT = new Set(['Document', 'Part', 'Art', 'Sect', 'Aside', 'BlockQuote']);
+        const BLOCK_ROLES = new Set(['P', 'H', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'Table', 'L', 'Sect', 'Div', 'NonStruct', 'BlockQuote', 'Aside', 'Part', 'Art', 'Figure', 'Caption', 'Title', 'FENote', 'Note']);
+        const mixedTransparentMoves = [];
         const bfs = [];
         const seen = new Set();
         for (const [grpNum] of objectSpans) {
@@ -1873,23 +2085,70 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
           const curText = getObjectText(curNum);
           if (!curText) continue;
           const info = extractChildInfo(curText);
-          if (info.hasDirectContent) {
+          const hasBlockChild = info.refs.some((r) => BLOCK_ROLES.has(structTypeOf(r)));
+          if (info.hasDirectContent && !hasBlockChild) {
             setReplacement(curNum, Buffer.from(
               curText.replace(/\/S\s*\/(?:NonStruct|Div)\b/, '/S /P') + '\n',
               'latin1',
             ));
             transparentDocLeavesPromoted += 1;
           } else {
+            if (info.hasDirectContent && hasBlockChild) {
+              // Mixed transparent container (direct MCIDs + block StructElem children):
+              // wrap ONLY direct MCIDs into a new child /P so block children (Table/L/H2/P) are never nested inside /P.
+              const arrM = /\/K\s*\[([^\]]*)\]/.exec(curText);
+              const pgM = /\/Pg\s+(\d+)\s+0\s+R\b/.exec(curText);
+              if (arrM && !arrM[1].includes('<<') && pgM) {
+                const pgNum = Number(pgM[1]);
+                const tokRe = /(\d+)\s+0\s+R|\b(\d+)\b/g;
+                const newKids = [];
+                let runMcids = [];
+                let wrappedAny = false;
+                const flushRun = () => {
+                  if (!runMcids.length) return;
+                  const pNum = nextObjectNumber++;
+                  const pK = runMcids.length === 1 ? String(runMcids[0]) : `[${runMcids.join(' ')}]`;
+                  setReplacement(pNum, Buffer.from(
+                    `${pNum} 0 obj\n<</Type /StructElem\n/S /P\n/NS ${pdf2NsNum} 0 R\n/P ${curNum} 0 R\n/Pg ${pgNum} 0 R\n/K ${pK}>>\nendobj\n`,
+                    'latin1',
+                  ));
+                  newKids.push(`${pNum} 0 R`);
+                  mixedTransparentMoves.push({ pgNum, liNum: curNum, toRef: `${pNum} 0 R`, mcids: new Set(runMcids) });
+                  transparentDocLeavesPromoted += 1;
+                  wrappedAny = true;
+                  runMcids = [];
+                };
+                let tm;
+                while ((tm = tokRe.exec(arrM[1])) !== null) {
+                  if (tm[1] !== undefined) {
+                    flushRun();
+                    newKids.push(`${tm[1]} 0 R`);
+                  } else {
+                    runMcids.push(Number(tm[2]));
+                  }
+                }
+                flushRun();
+                if (wrappedAny) {
+                  setReplacement(curNum, Buffer.from(
+                    curText.replace(/\/K\s*\[[^\]]*\]/, `/K [${newKids.join(' ')}]`) + '\n',
+                    'latin1',
+                  ));
+                }
+              }
+            }
             for (const r of info.refs) {
               if (!seen.has(r)) bfs.push(r);
             }
           }
         }
+        if (mixedTransparentMoves.length) {
+          applyParentTreeMoves(mixedTransparentMoves);
+        }
       }
     }
   }
   const metadataNum = nextObjectNumber++;
-  const xmp = buildXmpPacket(title, effectivePdfuaPart);
+  const xmp = buildXmpPacket(title, xmpClaimPart, typeof o.subject === 'string' ? o.subject : '');
   setReplacement(metadataNum, Buffer.concat([
     Buffer.from(`${metadataNum} 0 obj\n<</Type /Metadata /Subtype /XML /Length ${xmp.length}>>\nstream\n`, 'latin1'),
     xmp,
@@ -1899,8 +2158,33 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
   if (effectivePdfuaPart === 2 && !/\/Version\s*\/2\.0\b/.test(updatedCatalog)) {
     updatedCatalog = updatedCatalog.replace('/Type /Catalog', '/Type /Catalog\n/Version /2.0');
   }
-  if (!/\/ViewerPreferences\b/.test(updatedCatalog)) {
-    updatedCatalog = updatedCatalog.replace('/Type /Catalog', '/Type /Catalog\n/ViewerPreferences <</DisplayDocTitle true>>');
+  const wantR2L = String(o.direction || '').toLowerCase() === 'rtl';
+  const ensureViewerPrefsEntries = (inner) => {
+    let out = String(inner || '').trim();
+    if (!/\/DisplayDocTitle\b/.test(out)) out += (out ? ' ' : '') + '/DisplayDocTitle true';
+    else out = out.replace(/\/DisplayDocTitle\s+false\b/g, '/DisplayDocTitle true');
+    if (wantR2L && !/\/Direction\b/.test(out)) out += ' /Direction /R2L';
+    return out;
+  };
+  const indirectVp = /\/ViewerPreferences\s+(\d+)\s+0\s+R\b/.exec(updatedCatalog);
+  const inlineVp = !indirectVp ? /\/ViewerPreferences\s*<<([\s\S]*?)>>/.exec(updatedCatalog) : null;
+  if (indirectVp) {
+    const vpNum = Number(indirectVp[1]);
+    const vpSrc = getObjectText(vpNum);
+    if (vpSrc) {
+      const nextVpSrc = vpSrc.replace(/<<([\s\S]*?)>>/, (_m, inner) => `<<${ensureViewerPrefsEntries(inner)}>>`);
+      setReplacement(vpNum, Buffer.from(nextVpSrc + '\n', 'latin1'));
+    }
+  } else if (inlineVp) {
+    updatedCatalog = updatedCatalog.replace(
+      /\/ViewerPreferences\s*<<([\s\S]*?)>>/,
+      (_m, inner) => `/ViewerPreferences <<${ensureViewerPrefsEntries(inner)}>>`,
+    );
+  } else {
+    updatedCatalog = updatedCatalog.replace(
+      '/Type /Catalog',
+      `/Type /Catalog\n/ViewerPreferences <<${ensureViewerPrefsEntries('')}>>`,
+    );
   }
   if (attachedMathSpecs.length) {
     const sortedSpecs = [...attachedMathSpecs].sort((a, b) => (a.filename < b.filename ? -1 : (a.filename > b.filename ? 1 : 0)));
@@ -1988,7 +2272,7 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
       mathMlAfAttached,
       pdf2NamespaceAdded,
       structDestinationsConverted,
-      pdfuaIdentifierClaimed: Boolean(effectivePdfuaPart),
+      pdfuaIdentifierClaimed: Boolean(xmpClaimPart),
       pdfuaPart: effectivePdfuaPart,
     },
   };

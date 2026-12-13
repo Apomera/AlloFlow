@@ -25,6 +25,16 @@
     }
     return arguments.length > 1 ? arguments[1] : arguments[0];
   };
+  var __alloT = function (key, fallback, params) {
+    var text = t(key, fallback);
+    if (typeof text !== 'string' || !text || text === key) text = fallback;
+    if (params && typeof text === 'string') {
+      text = text.replace(/\{([^{}\r\n]+)\}/g, function (tok, k) {
+        return Object.prototype.hasOwnProperty.call(params, k) ? String(params[k] == null ? '' : params[k]) : tok;
+      });
+    }
+    return text;
+  };
 
   function wishAssignmentLabel(label) {
     var text = t('common.assign_wish', 'Assign wish {wish} to learner');
@@ -8146,7 +8156,7 @@
       a.download = 'alloboard_' + safeName + '.json';
       document.body.appendChild(a); a.click();
       document.body.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      addToast && addToast('"' + (board.title || 'Board') + '" exported!', 'success');
+      addToast && addToast(__alloT('symbol_studio.toast_board_exported', '"{title}" exported!', { title: board.title || __alloT('symbol_studio.default_board_title', 'Board') }), 'success');
     }, [addToast]);
 
     // ── Open Board Format (.obf) export — interop with Cboard & other AAC apps ──
@@ -8168,7 +8178,7 @@
       };
       var page = (board.pages && board.pages.length) ? board.pages[0] : { title: board.title, words: board.words || [], cols: board.cols || 4 };
       var cells = (page.words || []).filter(function (w) { return w && (w.label || w.image); });
-      if (!cells.length) { addToast && addToast('This board has no symbols to export yet.', 'info'); return; }
+      if (!cells.length) { addToast && addToast(__alloT('symbol_studio.toast_board_no_symbols_export', 'This board has no symbols to export yet.'), 'info'); return; }
       var cols = page.cols || board.cols || 4;
       var rows = Math.max(1, Math.ceil(cells.length / cols));
       var buttons = [];
@@ -8231,7 +8241,9 @@
       document.body.appendChild(a); a.click();
       document.body.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
       var multi = board.pages && board.pages.length > 1;
-      addToast && addToast('Exported "' + (board.title || 'Board') + '" as Open Board Format (.obf)' + (multi ? ' — first page only (use .obz for all pages); import into Cboard or another AAC app.' : ' — import into Cboard or another AAC app.'), 'success');
+      addToast && addToast(multi
+        ? __alloT('symbol_studio.toast_obf_exported_multi', 'Exported "{title}" as Open Board Format (.obf) — first page only (use .obz for all pages); import into Cboard or another AAC app.', { title: board.title || __alloT('symbol_studio.default_board_title', 'Board') })
+        : __alloT('symbol_studio.toast_obf_exported_single', 'Exported "{title}" as Open Board Format (.obf) — import into Cboard or another AAC app.', { title: board.title || __alloT('symbol_studio.default_board_title', 'Board') }), 'success');
     }, [addToast, boardLang, gallery]);
 
     // ── OBF/OBZ helpers: one page → one OBF object (shared by .obz export) ──
@@ -8329,7 +8341,7 @@
       var pages = (board.pages && board.pages.length) ? board.pages
         : [{ title: board.title, words: board.words || [], cols: board.cols || 4 }];
       var hasCells = pages.some(function (p) { return (p.words || []).some(function (w) { return w && (w.label || w.image); }); });
-      if (!hasCells) { addToast && addToast('This board has no symbols to export yet.', 'info'); return; }
+      if (!hasCells) { addToast && addToast(__alloT('symbol_studio.toast_board_no_symbols_export', 'This board has no symbols to export yet.'), 'info'); return; }
       _ensureJSZip().then(function (JSZip) {
         var zip = new JSZip();
         var manifest = { format: 'open-board-0.1', root: 'boards/board_0.obf', paths: { boards: {} } };
@@ -8353,9 +8365,11 @@
         a.download = safeName + '.obz';
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-        addToast && addToast('Exported "' + (board.title || 'Board') + '" as Open Board Format set (.obz) — ' + pages.length + ' page' + (pages.length === 1 ? '' : 's') + '; import into Cboard or another AAC app.', 'success');
+        addToast && addToast(pages.length === 1
+          ? __alloT('symbol_studio.toast_obz_exported_one', 'Exported "{title}" as Open Board Format set (.obz) — {count} page; import into Cboard or another AAC app.', { title: board.title || __alloT('symbol_studio.default_board_title', 'Board'), count: pages.length })
+          : __alloT('symbol_studio.toast_obz_exported_many', 'Exported "{title}" as Open Board Format set (.obz) — {count} pages; import into Cboard or another AAC app.', { title: board.title || __alloT('symbol_studio.default_board_title', 'Board'), count: pages.length }), 'success');
       }).catch(function () {
-        addToast && addToast('Could not build the .obz file (the zip library did not load). Try the .obf export instead.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_obz_build_failed', 'Could not build the .obz file (the zip library did not load). Try the .obf export instead.'), 'error');
       });
     }, [addToast, boardLang]);
 
@@ -8448,7 +8462,9 @@
         return updated;
       });
       setShowBoardGallery(true);
-      addToast && addToast((t('toasts.board_imported') || 'Imported board "') + (imported.title || 'Untitled') + '"' + (sourceLabel ? ' (' + sourceLabel + ')' : ''), 'success');
+      addToast && addToast(sourceLabel
+        ? __alloT('symbol_studio.toast_board_imported_from', 'Imported board "{title}" ({source})', { title: imported.title || __alloT('symbol_studio.untitled', 'Untitled'), source: sourceLabel })
+        : __alloT('symbol_studio.toast_board_imported', 'Imported board "{title}"', { title: imported.title || __alloT('symbol_studio.untitled', 'Untitled') }), 'success');
     };
 
     var importBoardFile = useCallback(function (ev) {
@@ -8812,8 +8828,10 @@
       setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
       var notes = portablePackage.metadata && portablePackage.metadata.warnings || [];
       addToast && addToast(notes.length
-        ? 'Board saved as accessible HTML with ' + notes.length + ' export note' + (notes.length === 1 ? '.' : 's.')
-        : 'Board saved as accessible offline HTML.', notes.length ? 'info' : 'success');
+        ? (notes.length === 1
+            ? __alloT('symbol_studio.toast_board_saved_html_note_one', 'Board saved as accessible HTML with {count} export note.', { count: notes.length })
+            : __alloT('symbol_studio.toast_board_saved_html_note_many', 'Board saved as accessible HTML with {count} export notes.', { count: notes.length }))
+        : __alloT('symbol_studio.toast_board_saved_html', 'Board saved as accessible offline HTML.'), notes.length ? 'info' : 'success');
       return portablePackage;
     }
     var exportBoardHTML = useCallback(function (board) {
@@ -8838,7 +8856,7 @@
       }).then(function (portablePackage) {
         return downloadPortableAACHTML(board, portablePackage);
       }).catch(function () {
-        addToast && addToast('The accessible board could not be exported.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_accessible_board_export_failed', 'The accessible board could not be exported.'), 'error');
         return null;
       });
     }, [addToast, selectedVoice, voiceSpeed, ttsProvider, ttsEngine, ttsModel, boardLang, primaryLanguage]);
@@ -8881,10 +8899,10 @@
         return Promise.resolve(onShareAACResource(portablePackage));
       }).then(function (result) {
         if (result === false) throw new Error('Host rejected the resource');
-        addToast && addToast('Board sent to sharing.', 'success');
+        addToast && addToast(__alloT('symbol_studio.toast_board_sent_to_sharing', 'Board sent to sharing.'), 'success');
         return true;
       }).catch(function () {
-        addToast && addToast('The board could not be shared.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_board_share_failed', 'The board could not be shared.'), 'error');
         return false;
       });
     }
@@ -9029,7 +9047,7 @@
       }
       setSavedQuickBoards(updated);
       setQbSaveName('');
-      addToast && addToast('Saved Quick Board "' + title + '".', 'success');
+      addToast && addToast(__alloT('symbol_studio.toast_quick_board_saved', 'Saved Quick Board "{title}".', { title: title }), 'success');
     }, [qbSaveName, qbMode, ftFirstLabel, ftFirstImage, ftThenLabel, ftThenImage, cbCount, cbItems, tokenTotal, tokenEarned, tokenLabel, tokenRewardLabel, tokenRewardImage, cmItems, snItems, amItems, bcItems, bcPainLevel, twItems, twStep, savedQuickBoards, addToast]);
 
     var loadSavedQuickBoard = useCallback(function (entry) {
@@ -9044,7 +9062,7 @@
       else if (entry.mode === 'askme' && Array.isArray(d.amItems)) setAmItems(d.amItems);
       else if (entry.mode === 'bodycheck') { if (Array.isArray(d.bcItems)) setBcItems(d.bcItems); setBcPainLevel(d.bcPainLevel != null ? d.bcPainLevel : null); }
       else if (entry.mode === 'transition') { if (Array.isArray(d.twItems)) setTwItems(d.twItems); setTwStep(d.twStep || 0); }
-      addToast && addToast('Loaded Quick Board "' + (entry.title || 'Quick Board') + '".', 'success');
+      addToast && addToast(__alloT('symbol_studio.toast_quick_board_loaded', 'Loaded Quick Board "{title}".', { title: entry.title || __alloT('symbol_studio.default_quick_board_title', 'Quick Board') }), 'success');
     }, [addToast]);
 
     var deleteSavedQuickBoard = useCallback(function (id) {
@@ -9117,7 +9135,13 @@
       setSentenceInput('');
       setSentenceMapping([]);
       var needsGen = newWords.filter(function (w) { return !w.image; }).length;
-      addToast && addToast(t('toasts.added') + newWords.length + ' symbol' + (newWords.length !== 1 ? 's' : '') + (needsGen ? ' (' + needsGen + ' need images — click ✨)' : ' from gallery!') + bankReuseReviewNotice(selected.map(function (m) { return m.galleryMatch; })), 'success');
+      addToast && addToast((needsGen
+        ? (newWords.length === 1
+            ? __alloT('symbol_studio.toast_added_symbol_need_images', 'Added {count} symbol ({needsGen} need images — click ✨)', { count: newWords.length, needsGen: needsGen })
+            : __alloT('symbol_studio.toast_added_symbols_need_images', 'Added {count} symbols ({needsGen} need images — click ✨)', { count: newWords.length, needsGen: needsGen }))
+        : (newWords.length === 1
+            ? __alloT('symbol_studio.toast_added_symbol_from_gallery', 'Added {count} symbol from gallery!', { count: newWords.length })
+            : __alloT('symbol_studio.toast_added_symbols_from_gallery', 'Added {count} symbols from gallery!', { count: newWords.length }))) + bankReuseReviewNotice(selected.map(function (m) { return m.galleryMatch; })), 'success');
     }, [sentenceMapping, addToast]);
 
     // ── Word prediction ────────────────────────────────────────────────────
@@ -9216,12 +9240,12 @@
       var book = normalizeVisualPack({ id: uid(), title: newBookTitle.trim(), profileId: activeProfileId || null, boardIds: [], assetIds: [], scheduleIds: [], createdAt: Date.now() });
       var updated = [book].concat(books);
       if (!store(scopedKey(STORAGE_BOOKS), updated)) {
-        addToast && addToast('Could not create the Visual Pack because device storage is full.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_visual_pack_create_full', 'Could not create the Visual Pack because device storage is full.'), 'error');
         return;
       }
       setBooks(updated);
       setNewBookTitle(''); setActiveBookId(book.id);
-      addToast && addToast('Visual Pack "' + book.title + '" created!', 'success');
+      addToast && addToast(__alloT('symbol_studio.toast_visual_pack_created', 'Visual Pack "{title}" created!', { title: book.title }), 'success');
     }, [newBookTitle, activeProfileId, books, addToast]);
 
     var deleteBook = useCallback(async function (bookId) {
@@ -9236,10 +9260,10 @@
           { title: 'Delete Visual Pack', confirmText: 'Delete Pack' }
         );
         if (!confirmed || !symbolWorkIsCurrent(work)) return;
-        if (selectionPacksRef.current !== snapshot) { addToast && addToast('The Visual Packs changed. Review them before deleting.', 'info'); return; }
+        if (selectionPacksRef.current !== snapshot) { addToast && addToast(__alloT('symbol_studio.toast_visual_packs_changed_delete', 'The Visual Packs changed. Review them before deleting.'), 'info'); return; }
         var updated = snapshot.filter(function (book) { return book.id !== bookId; });
         if (!store(profKey(STORAGE_BOOKS, work.profileId), updated)) {
-          addToast && addToast('Could not delete the Visual Pack because device storage is unavailable.', 'error'); return;
+          addToast && addToast(__alloT('symbol_studio.toast_visual_pack_delete_unavailable', 'Could not delete the Visual Pack because device storage is unavailable.'), 'error'); return;
         }
         selectionPacksRef.current = updated; setBooks(updated);
         setActiveBookId(function (current) { return current === bookId ? null : current; });
@@ -9251,7 +9275,7 @@
         return book.id === bookId ? normalizeVisualPack(Object.assign({}, book, changes, { updatedAt: Date.now() })) : book;
       });
       if (!store(scopedKey(STORAGE_BOOKS), updated)) {
-        addToast && addToast('Could not update the Visual Pack because device storage is full.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_visual_pack_update_full', 'Could not update the Visual Pack because device storage is full.'), 'error');
         return false;
       }
       setBooks(updated);
@@ -9270,7 +9294,7 @@
         return normalizeVisualPack(Object.assign({}, book, changes));
       });
       if (!store(scopedKey(STORAGE_BOOKS), updated)) {
-        addToast && addToast('Could not update the Visual Pack because device storage is full.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_visual_pack_update_full', 'Could not update the Visual Pack because device storage is full.'), 'error');
         return;
       }
       setBooks(updated);
@@ -9297,7 +9321,7 @@
         return normalizeVisualPack(Object.assign({}, book, changes));
       });
       if (!store(scopedKey(STORAGE_BOOKS), updated)) {
-        addToast && addToast('Could not reorder the Visual Pack because device storage is full.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_visual_pack_reorder_full', 'Could not reorder the Visual Pack because device storage is full.'), 'error');
         return;
       }
       setBooks(updated);
@@ -9323,7 +9347,7 @@
       var envelope = buildVisualPackEnvelope(book, gallery, savedBoards, savedSchedules);
       var contentCount = envelope.assets.length + envelope.boards.length + envelope.sequences.length;
       if (!contentCount) {
-        addToast && addToast('Add at least one bank asset, board, or sequence before exporting this Visual Pack.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_visual_pack_export_empty', 'Add at least one bank asset, board, or sequence before exporting this Visual Pack.'), 'error');
         return;
       }
       var exportNotice = 'This shareable file excludes student profiles, logs, goals, review notes, saved TTS, and voice recordings. Titles, descriptions, labels, aliases, translated or spoken labels, attribution text, and images may still contain identifying details, so review them before sharing.';
@@ -9346,7 +9370,7 @@
       a.download = safeName + '.alloflow-visual-pack.json';
       document.body.appendChild(a); a.click();
       document.body.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      addToast && addToast('Shareable Visual Pack exported.', 'success');
+      addToast && addToast(__alloT('symbol_studio.toast_visual_pack_exported', 'Shareable Visual Pack exported.'), 'success');
     }, [gallery, savedBoards, savedSchedules, addToast]);
 
     var importVisualPack = useCallback(function (ev) {
@@ -9354,7 +9378,7 @@
       var file = input.files && input.files[0];
       if (!file) return;
       if (file.size > 50 * 1024 * 1024) {
-        addToast && addToast('That Visual Pack is larger than 50 MB and cannot be imported.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_visual_pack_too_large', 'That Visual Pack is larger than 50 MB and cannot be imported.'), 'error');
         input.value = '';
         return;
       }
@@ -9611,11 +9635,15 @@
           var missingCount = (manifestBoardIds.length - sourceBoards.length) + (manifestScheduleIds.length - sourceSchedules.length)
             + uniqueStringIds(manifest.assetIds).filter(function (id) { return !assetById[id]; }).length;
           addToast && addToast(
-            'Visual Pack imported: ' + importedBoards.length + ' board(s), ' + importedSchedules.length + ' sequence(s), '
-            + importedAssets.length + ' new asset(s), ' + reusedAssetCount + ' reused asset(s)'
-            + (skippedCount ? ', ' + skippedCount + ' unlisted resource(s) skipped' : '')
-            + (missingCount ? ', ' + missingCount + ' missing reference(s) ignored' : '')
-            + (strippedImageCount ? ', ' + strippedImageCount + ' unsafe or nonportable image(s) omitted' : '') + '.',
+            __alloT('symbol_studio.toast_visual_pack_imported', 'Visual Pack imported: {boards} board(s), {sequences} sequence(s), {newAssets} new asset(s), {reusedAssets} reused asset(s)', {
+              boards: importedBoards.length,
+              sequences: importedSchedules.length,
+              newAssets: importedAssets.length,
+              reusedAssets: reusedAssetCount
+            })
+            + (skippedCount ? __alloT('symbol_studio.toast_visual_pack_skipped', ', {count} unlisted resource(s) skipped', { count: skippedCount }) : '')
+            + (missingCount ? __alloT('symbol_studio.toast_visual_pack_missing', ', {count} missing reference(s) ignored', { count: missingCount }) : '')
+            + (strippedImageCount ? __alloT('symbol_studio.toast_visual_pack_omitted', ', {count} unsafe or nonportable image(s) omitted', { count: strippedImageCount }) : '') + '.',
             'success'
           );
         } catch (error) {
@@ -9631,8 +9659,8 @@
             }
           }
           addToast && addToast(
-            (error && error.message ? error.message : 'Could not import that Visual Pack.')
-            + (rollbackFailed ? ' Some storage changes could not be restored. Download a full backup before continuing.' : ''),
+            (error && error.message ? error.message : __alloT('symbol_studio.toast_visual_pack_import_failed', 'Could not import that Visual Pack.'))
+            + (rollbackFailed ? __alloT('symbol_studio.toast_visual_pack_rollback_failed', ' Some storage changes could not be restored. Download a full backup before continuing.') : ''),
             'error'
           );
         } finally {
@@ -9640,7 +9668,7 @@
         }
       };
       reader.onerror = function () {
-        if (importEpoch === visualPackImportEpochRef.current) addToast && addToast('Could not read that Visual Pack file.', 'error');
+        if (importEpoch === visualPackImportEpochRef.current) addToast && addToast(__alloT('symbol_studio.toast_visual_pack_read_failed', 'Could not read that Visual Pack file.'), 'error');
         input.value = '';
       };
       reader.readAsText(file);
@@ -9767,7 +9795,7 @@
       var afterGallery = items.filter(function (item) { return !item.image; });
       if (!afterGallery.length) {
         setSchedGenerating(false);
-        addToast && addToast('Sequence ready from the Symbol Bank!' + bankReuseReviewNotice(reusedAssets), 'success');
+        addToast && addToast(__alloT('symbol_studio.toast_sequence_ready_bank', 'Sequence ready from the Symbol Bank!') + bankReuseReviewNotice(reusedAssets), 'success');
         return true;
       }
       // Step 2: Offline CC BY-SA SymbolBank (Mulberry + OpenMoji)
@@ -9791,12 +9819,14 @@
       }
       if (!toGenerate.length) {
         setSchedGenerating(false);
-        addToast && addToast('Sequence ready using Symbol Bank & offline symbols!' + bankReuseReviewNotice(reusedAssets), 'success');
+        addToast && addToast(__alloT('symbol_studio.toast_sequence_ready_offline', 'Sequence ready using Symbol Bank & offline symbols!') + bankReuseReviewNotice(reusedAssets), 'success');
         return true;
       }
       if (!_ssAiUsable('image', onCallImagen)) {
         setSchedGenerating(false);
-        addToast && addToast('Sequence created. ' + toGenerate.length + ' step' + (toGenerate.length === 1 ? '' : 's') + ' can be illustrated with Pick Symbol or Upload.', 'info');
+        addToast && addToast(toGenerate.length === 1
+          ? __alloT('symbol_studio.toast_sequence_created_one_unillustrated', 'Sequence created. {count} step can be illustrated with Pick Symbol or Upload.', { count: toGenerate.length })
+          : __alloT('symbol_studio.toast_sequence_created_many_unillustrated', 'Sequence created. {count} steps can be illustrated with Pick Symbol or Upload.', { count: toGenerate.length }), 'info');
         return true;
       }
       try {
@@ -9827,19 +9857,19 @@
             Object.keys(generatedById).forEach(function (id) {
               generatedById[id] = Object.assign({}, generatedById[id], { assetId: null, conceptId: null });
             });
-            addToast && addToast('Sequence images are ready, but could not be added to the Symbol Bank.', 'error');
+            addToast && addToast(__alloT('symbol_studio.toast_sequence_images_bank_failed', 'Sequence images are ready, but could not be added to the Symbol Bank.'), 'error');
           }
         }
         var results = items.map(function (item) { return generatedById[item.id] || item; });
         setSchedItems(results);
         setSchedNowId(results[0] ? results[0].id : null);
-        addToast && addToast('Sequence generated!' + bankReuseReviewNotice(reusedAssets), 'success');
+        addToast && addToast(__alloT('symbol_studio.toast_sequence_generated', 'Sequence generated!') + bankReuseReviewNotice(reusedAssets), 'success');
         if (batchOut.failed && batchOut.failed.length > 0) {
           addToast && addToast(t('toasts.failed_2') + batchOut.failed.join(', '), 'error');
         }
         return true;
       } catch (e) {
-        if (generationEpoch === schedGenerationEpochRef.current) addToast && addToast('Sequence generation failed.', 'error');
+        if (generationEpoch === schedGenerationEpochRef.current) addToast && addToast(__alloT('symbol_studio.toast_sequence_generation_failed', 'Sequence generation failed.'), 'error');
         return false;
       } finally {
         if (generationEpoch === schedGenerationEpochRef.current) setSchedGenerating(false);
@@ -9851,16 +9881,16 @@
       var stepId = schedStepUploadIdRef.current;
       schedStepUploadIdRef.current = null;
       if (!file || !stepId) return;
-      if (typeof file.size === 'number' && file.size > 15 * 1024 * 1024) { addToast && addToast('Image exceeds the 15 MB safety limit.', 'error'); return; }
-      if (/svg/i.test(String(file.type || '')) || /\.svg$/i.test(String(file.name || ''))) { addToast && addToast('SVG uploads are blocked for security. Use PNG, JPG, GIF, or WebP.', 'error'); return; }
+      if (typeof file.size === 'number' && file.size > 15 * 1024 * 1024) { addToast && addToast(__alloT('symbol_studio.toast_image_exceeds_limit', 'Image exceeds the 15 MB safety limit.'), 'error'); return; }
+      if (/svg/i.test(String(file.type || '')) || /\.svg$/i.test(String(file.name || ''))) { addToast && addToast(__alloT('symbol_studio.toast_svg_uploads_blocked', 'SVG uploads are blocked for security. Use PNG, JPG, GIF, or WebP.'), 'error'); return; }
       var reader = new FileReader();
       reader.onload = function (event) {
         var img = safeImgUrl(event.target.result);
-        if (!img) { addToast && addToast('Could not read this image.', 'error'); return; }
+        if (!img) { addToast && addToast(__alloT('symbol_studio.toast_could_not_read_image', 'Could not read this image.'), 'error'); return; }
         setSchedItems(function (prev) { return prev.map(function (it) { return it.id === stepId ? Object.assign({}, it, { image: img, assetId: null, conceptId: null }) : it; }); });
-        addToast && addToast('Updated step image.', 'success');
+        addToast && addToast(__alloT('symbol_studio.toast_updated_step_image', 'Updated step image.'), 'success');
       };
-      reader.onerror = function () { addToast && addToast('Could not read this image.', 'error'); };
+      reader.onerror = function () { addToast && addToast(__alloT('symbol_studio.toast_could_not_read_image', 'Could not read this image.'), 'error'); };
       try { reader.readAsDataURL(file); } catch (_) { reader.onerror(); }
     }, [addToast]);
 
@@ -9914,11 +9944,11 @@
           var reusedAssets = [];
           var textSteps = steps.map(function (label) { var asset = findExactBankAsset(gallery, label); if (asset) reusedAssets.push(asset); return { id: uid(), label: label, image: asset ? asset.image : null, assetId: asset ? asset.id : null, conceptId: asset ? (asset.conceptId || asset.id) : null, complete: false }; });
           setSchedItems(textSteps); setSchedNowId(textSteps.length ? textSteps[0].id : null);
-          addToast && addToast('Sequence steps are ready. Image generation is currently unavailable.' + bankReuseReviewNotice(reusedAssets), 'info');
+          addToast && addToast(__alloT('symbol_studio.toast_sequence_steps_ready_no_ai', 'Sequence steps are ready. Image generation is currently unavailable.') + bankReuseReviewNotice(reusedAssets), 'info');
         }
       } catch (e) {
         if (planningEpoch === schedGenerationEpochRef.current) {
-          addToast && addToast('Could not build a sequence from that topic. Try a more specific task or process.', 'error');
+          addToast && addToast(__alloT('symbol_studio.toast_sequence_topic_failed', 'Could not build a sequence from that topic. Try a more specific task or process.'), 'error');
         }
       } finally {
         if (planningEpoch === schedGenerationEpochRef.current) setSchedPlanning(false);
@@ -10002,13 +10032,17 @@
       });
       var updated = updating ? currentSchedules.map(function (sequence) { return sequence.id === saved.id ? saved : sequence; }) : [saved].concat(currentSchedules);
       if (!store(scopedKey(STORAGE_SCHEDULES), updated)) {
-        addToast && addToast('Could not save the sequence - device storage is full. Remove some saved supports or images and try again.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_sequence_save_full', 'Could not save the sequence - device storage is full. Remove some saved supports or images and try again.'), 'error');
         return;
       }
       savedSchedulesRef.current = updated; setSavedSchedules(updated);
       editingScheduleRef.current = { profileId: activeProfileId, record: saved }; setEditingScheduleId(saved.id);
       notifyVisualSupportsUpdated();
-      addToast && addToast(saveAsCopy === true ? 'Sequence copy saved!' : updating ? 'Sequence changes saved!' : 'Sequence saved!', 'success');
+      addToast && addToast(saveAsCopy === true
+        ? __alloT('symbol_studio.toast_sequence_copy_saved', 'Sequence copy saved!')
+        : updating
+          ? __alloT('symbol_studio.toast_sequence_changes_saved', 'Sequence changes saved!')
+          : __alloT('symbol_studio.toast_sequence_saved', 'Sequence saved!'), 'success');
     }, [schedItems, schedTitle, schedOrientation, schedNowId, activeProfileId, addToast]);
 
     var resetSchedule = useCallback(function () {
@@ -10039,13 +10073,13 @@
       var current = safeItems.find(function (item) { return item.id === requestedNow && !item.complete; })
         || safeItems.find(function (item) { return !item.complete; }) || null;
       setSchedNowId(current ? current.id : null); setShowSchedGallery(false);
-      addToast && addToast('Sequence loaded!', 'success');
+      addToast && addToast(__alloT('symbol_studio.toast_sequence_loaded', 'Sequence loaded!'), 'success');
     }, [addToast, activeProfileId]);
 
     var deleteSavedSchedule = useCallback(function (id) {
       var updated = savedSchedules.filter(function (s) { return s.id !== id; });
       if (!store(scopedKey(STORAGE_SCHEDULES), updated)) {
-        addToast && addToast('Could not delete the saved sequence because device storage is unavailable.', 'error');
+        addToast && addToast(__alloT('symbol_studio.toast_sequence_delete_unavailable', 'Could not delete the saved sequence because device storage is unavailable.'), 'error');
         return;
       }
       setSavedSchedules(updated);
@@ -10183,7 +10217,7 @@
       } catch (err) {
         if (boardTranslationIsCurrent(request)) {
           warnLog('Translation failed:', (err && err.name) || 'Error');
-          addToast && addToast(t('toasts.translation_failed_2') + ((err && err.message) || 'Unknown error'), 'error');
+          addToast && addToast(__alloT('symbol_studio.toast_translation_failed', 'Translation failed: {error}', { error: (err && err.message) || __alloT('symbol_studio.unknown_error', 'Unknown error') }), 'error');
         }
         return false;
       } finally {
@@ -10380,7 +10414,7 @@
       setStoryPages(starter);
       setStoryCurrent(0);
       setStoryProgress({ ready: 0, total: starter.length });
-      addToast && addToast('Started a blank 3-page story. Edit text or add photos/symbols on each page.', 'success');
+      addToast && addToast(__alloT('symbol_studio.toast_blank_story_started', 'Started a blank 3-page story. Edit text or add photos/symbols on each page.'), 'success');
     }
     function addStoryPage() {
       storyRevisionRef.current += 1;
@@ -10406,7 +10440,7 @@
       setStoryCurrent(targetIdx);
     }
     async function deleteStoryPage(idx) {
-      if (storyPages.length <= 1) { addToast && addToast('A story needs at least one page.', 'info'); return; }
+      if (storyPages.length <= 1) { addToast && addToast(__alloT('symbol_studio.toast_story_needs_one_page', 'A story needs at least one page.'), 'info'); return; }
       if (!(await askSymbolStudioConfirmation('Delete page ' + (idx + 1) + ' from this story?', { title: 'Delete story page', confirmText: 'Delete page' }))) return;
       storyRevisionRef.current += 1;
       setStoryTextEdit(null); setStoryTextEditError('');
@@ -10421,16 +10455,16 @@
       var pageId = storyPageUploadIdRef.current;
       storyPageUploadIdRef.current = null;
       if (!file || !pageId) return;
-      if (typeof file.size === 'number' && file.size > 15 * 1024 * 1024) { addToast && addToast('Image exceeds the 15 MB safety limit.', 'error'); return; }
-      if (/svg/i.test(String(file.type || '')) || /\.svg$/i.test(String(file.name || ''))) { addToast && addToast('SVG uploads are blocked for security. Use PNG, JPG, GIF, or WebP.', 'error'); return; }
+      if (typeof file.size === 'number' && file.size > 15 * 1024 * 1024) { addToast && addToast(__alloT('symbol_studio.toast_image_exceeds_limit', 'Image exceeds the 15 MB safety limit.'), 'error'); return; }
+      if (/svg/i.test(String(file.type || '')) || /\.svg$/i.test(String(file.name || ''))) { addToast && addToast(__alloT('symbol_studio.toast_svg_uploads_blocked', 'SVG uploads are blocked for security. Use PNG, JPG, GIF, or WebP.'), 'error'); return; }
       var reader = new FileReader();
       reader.onload = function (event) {
         var img = safeImgUrl(event.target.result);
-        if (!img) { addToast && addToast('Could not read this image.', 'error'); return; }
+        if (!img) { addToast && addToast(__alloT('symbol_studio.toast_could_not_read_image', 'Could not read this image.'), 'error'); return; }
         setStoryPages(function (prev) { return prev.map(function (pg) { return pg.id === pageId ? Object.assign({}, pg, { image: img }) : pg; }); });
-        addToast && addToast('Updated story page image.', 'success');
+        addToast && addToast(__alloT('symbol_studio.toast_updated_story_page_image', 'Updated story page image.'), 'success');
       };
-      reader.onerror = function () { addToast && addToast('Could not read this image.', 'error'); };
+      reader.onerror = function () { addToast && addToast(__alloT('symbol_studio.toast_could_not_read_image', 'Could not read this image.'), 'error'); };
       try { reader.readAsDataURL(file); } catch (_) { reader.onerror(); }
     }, [addToast]);
     async function openSavedStory(storyId) {
@@ -10625,7 +10659,7 @@
          var image = await genWithRetry(prompt, onCallImagen, onCallGeminiImageEdit, autoClean, personalized ? avatarRef : null, 400);
          if (quickBoardImageWorkIsCurrent(work)) writeQuickBoardImage(work.target, image, work.label);
        } catch (error) {
-         if (quickBoardImageWorkIsCurrent(work) && addToast) addToast('Could not create the image for ' + work.label + '. Please try again.', 'error');
+         if (quickBoardImageWorkIsCurrent(work) && addToast) addToast(__alloT('symbol_studio.toast_could_not_create_image_for', 'Could not create the image for {label}. Please try again.', { label: work.label }), 'error');
        } finally { finishQuickBoardImageWork(work); }
      }
      async function generateQuickBoardImageBatch(type) {
@@ -10646,10 +10680,11 @@
            var result = batch.results.find(function (item) { return item.id === work.target.id; });
            if (result && result.image && writeQuickBoardImage(work.target, result.image, work.label)) ready += 1;
          });
-         if (active.length && addToast) addToast('Generated ' + ready + ' of ' + active.length + ' images.'
-           + (ready < active.length ? ' Retry the remaining images when ready.' : ''), ready < active.length ? 'error' : 'success');
+         if (active.length && addToast) addToast(ready < active.length
+           ? __alloT('symbol_studio.toast_generated_images_partial', 'Generated {ready} of {total} images. Retry the remaining images when ready.', { ready: ready, total: active.length })
+           : __alloT('symbol_studio.toast_generated_images_all', 'Generated {ready} of {total} images.', { ready: ready, total: active.length }), ready < active.length ? 'error' : 'success');
        } catch (error) {
-         if (works.some(quickBoardImageWorkIsCurrent) && addToast) addToast('Could not finish these images. Please try again.', 'error');
+         if (works.some(quickBoardImageWorkIsCurrent) && addToast) addToast(__alloT('symbol_studio.toast_could_not_finish_images', 'Could not finish these images. Please try again.'), 'error');
        } finally { works.forEach(finishQuickBoardImageWork); }
      }
      var genFtCell = function (which) { return generateQuickBoardImage({ type: 'ft', which: which }, '', true); };
@@ -10662,11 +10697,11 @@
        var file = ev.target.files && ev.target.files[0]; ev.target.value = '';
        if (!file || !qbUploadTarget) return;
        if (typeof file.size === 'number' && file.size > 15 * 1024 * 1024) {
-         if (addToast) addToast('Image exceeds the 15 MB safety limit.', 'error');
+         if (addToast) addToast(__alloT('symbol_studio.toast_image_exceeds_limit', 'Image exceeds the 15 MB safety limit.'), 'error');
          return;
        }
        if (/svg/i.test(String(file.type || '')) || /\.svg$/i.test(String(file.name || ''))) {
-         if (addToast) addToast('SVG images are blocked for security. Use PNG, JPG, GIF, or WebP.', 'error');
+         if (addToast) addToast(__alloT('symbol_studio.toast_svg_images_blocked', 'SVG images are blocked for security. Use PNG, JPG, GIF, or WebP.'), 'error');
          return;
        }
        var work = startQuickBoardImageWork(qbUploadTarget, true); setQbUploadTarget(null); if (!work) return;
@@ -10676,7 +10711,7 @@
          finishQuickBoardImageWork(work);
        };
        reader.onerror = function () {
-         if (quickBoardImageWorkIsCurrent(work) && addToast) addToast('Could not read this image. Please choose it again.', 'error');
+         if (quickBoardImageWorkIsCurrent(work) && addToast) addToast(__alloT('symbol_studio.toast_could_not_read_image_retry', 'Could not read this image. Please choose it again.'), 'error');
          finishQuickBoardImageWork(work);
        };
        reader.onabort = function () { finishQuickBoardImageWork(work); };
@@ -12038,7 +12073,7 @@
       }
       setGardenTranslations(newTranslations);
       setGardenTranslating(false);
-      addToast && addToast(t('toasts.translated') + toTranslate.length + ' words to ' + langName + '!', 'success');
+      addToast && addToast(__alloT('symbol_studio.toast_translated_words', 'Translated {count} words to {language}!', { count: toTranslate.length, language: langName }), 'success');
     }, [onCallGemini, gardenTranslations, gardenTranslating, addToast]);
 
     function getTranslation(label, langCode) {
@@ -12091,7 +12126,7 @@
             return prev.concat([{ id: uid(), label: word.displayLabel, category: word.category, description: '', image: (asset && asset.image) || word.image || null, assetId: asset ? asset.id : null, conceptId: asset ? (asset.conceptId || asset.id) : null }]);
           });
           setTab('board');
-          addToast && addToast('"' + word.displayLabel + '" added to board!' + bankReuseReviewNotice([asset]), 'success');
+          addToast && addToast(__alloT('symbol_studio.toast_word_added_to_board', '"{label}" added to board!', { label: word.displayLabel }) + bankReuseReviewNotice([asset]), 'success');
         } });
       if (!has.schedule) sug.push({ icon: '📅', text: 'Add to a Sequence for routine practice',
         action: function () {
@@ -12104,7 +12139,7 @@
           setSchedNowId(function (current) { return current || item.id; });
           setSchedTitle(function (current) { return current || 'Word Garden Practice Sequence'; });
           setTab('schedule');
-          addToast && addToast('"' + word.displayLabel + '" added to a Sequence.' + bankReuseReviewNotice([asset]), 'success');
+          addToast && addToast(__alloT('symbol_studio.toast_word_added_to_sequence', '"{label}" added to a Sequence.', { label: word.displayLabel }) + bankReuseReviewNotice([asset]), 'success');
         } });      if (!has.story) sug.push({ icon: '📖', text: 'Generate a social story featuring "' + word.displayLabel + '"',
         action: function () { setStorySituation('a child learning to use the word "' + word.displayLabel + '" in everyday situations'); setTab('stories'); } });
       if (!has.gallery && !word.image) sug.push({ icon: '🎨', text: 'Create a symbol image: go to Symbol Bank',
@@ -12856,7 +12891,7 @@
         e('select', { value: gardenSort, onChange: function (ev) { setGardenSort(ev.target.value); }, 'aria-label': 'Sort', style: Object.assign({}, S.input, { width: 'auto', flexShrink: 0, minHeight: '44px', fontSize: '11px' }) },
           e('option', { value: 'growth' }, '↕ Growth'), e('option', { value: 'alpha' }, '↕ A→Z'), e('option', { value: 'contexts' }, '↕ Contexts'), e('option', { value: 'recent' }, '↕ AAC Use')),
         (function () { var wk = bank.filter(function (w) { return (w.growth === 'sprout' || w.growth === 'growing') && w.image; }); if (wk.length < 3) return null;
-          return e('button', { onClick: function () { setTab('quest'); setQuestMode('imgToLabel'); questPickRound('imgToLabel', wk.map(function (w) { return { id: w.key, label: w.displayLabel, image: w.image }; })); addToast && addToast(t('toasts.practicing') + wk.length + ' growing words!', 'info'); }, 'aria-label': t('symbol_studio.practice_weak_words','Practice weak words'), style: Object.assign({}, S.btn(PURPLE, '#fff', false), { flexShrink: 0, minHeight: '44px', fontSize: '11px', padding: '6px 12px' }) }, '🎮 Practice Weak Words'); })(),
+          return e('button', { onClick: function () { setTab('quest'); setQuestMode('imgToLabel'); questPickRound('imgToLabel', wk.map(function (w) { return { id: w.key, label: w.displayLabel, image: w.image }; })); addToast && addToast(__alloT('symbol_studio.toast_practicing_growing_words', 'Practicing {count} growing words!', { count: wk.length }), 'info'); }, 'aria-label': t('symbol_studio.practice_weak_words','Practice weak words'), style: Object.assign({}, S.btn(PURPLE, '#fff', false), { flexShrink: 0, minHeight: '44px', fontSize: '11px', padding: '6px 12px' }) }, '🎮 Practice Weak Words'); })(),
         // Generate a board from garden data — mastered core + growing words
         (function () {
           var withImages = bank.filter(function (w) { return w.image; });
@@ -12900,7 +12935,7 @@
             if (window.AlloModules && window.AlloModules.GardenBridge) {
               window.AlloModules.GardenBridge._lastPhonicsLesson = wordList;
             }
-            addToast && addToast(t('toasts.phonics_lesson_ready_open_word') + wordList.length + ' garden words loaded: ' + wordList.slice(0, 4).join(', ') + (wordList.length > 4 ? '...' : ''), 'success');
+            addToast && addToast(__alloT('symbol_studio.toast_phonics_lesson_ready', '📖 Phonics lesson ready! Open Word Sounds Studio — {count} garden words loaded: {words}', { count: wordList.length, words: wordList.slice(0, 4).join(', ') + (wordList.length > 4 ? '...' : '') }), 'success');
           }, 'aria-label': t('symbol_studio.build_phonics_lesson_from_garden_vocabulary','Build phonics lesson from garden vocabulary'), style: Object.assign({}, S.btn('#2563eb', '#fff', false), { flexShrink: 0, minHeight: '44px', fontSize: '11px', padding: '6px 12px' }) }, '📖 Phonics Lesson');
         })(),
         e('p', { style: { flexBasis: '100%', margin: '4px 0', color: ink('#475569'), fontSize: '12px', lineHeight: 1.5 } }, 'Garden totals include words in your resources and Quick Board suggestions. Growth reflects resource availability and recent activity, not independent communication or mastery.'),
@@ -12917,7 +12952,7 @@
                 var updated = wishSeeds.concat([newWish]);
                 setWishSeeds(updated); store(STORAGE_WISHES, updated);
                 setWishInput('');
-                addToast && addToast('💫 "' + label + '" planted as a wish seed!', 'success');
+                addToast && addToast(__alloT('symbol_studio.toast_wish_seed_planted', '💫 "{label}" planted as a wish seed!', { label: label }), 'success');
               }
             },
             placeholder: 'Plant a wish seed — a word the student wanted to say...',
@@ -12929,7 +12964,7 @@
             var updated = wishSeeds.concat([newWish]);
             setWishSeeds(updated); store(STORAGE_WISHES, updated);
             setWishInput('');
-            addToast && addToast('💫 "' + label + '" planted as a wish seed!', 'success');
+            addToast && addToast(__alloT('symbol_studio.toast_wish_seed_planted', '💫 "{label}" planted as a wish seed!', { label: label }), 'success');
           }, 'aria-label': t('symbol_studio.plant_wish_seed','Plant wish seed'), style: Object.assign({}, S.btn('#7c3aed', '#fff', false), { fontSize: '11px', padding: '5px 10px' }) }, '🌱 Plant')));
       var gridItems = filtered.map(function (w) { var g2 = GROWTH_LEVELS[w.growth];
         return e('button', { key: w.key, onClick: function () { setGardenSelectedWord(w.key); }, 'aria-label': w.displayLabel + ' — ' + g2.label,
@@ -13114,7 +13149,7 @@
               onClick: function () {
                 var priority = bank.filter(function (w) { return w && w.growth !== 'mastered'; }).slice(0, 12);
                 var chosen = priority.length ? priority : bank.slice(0, 12);
-                if (!chosen.length) { addToast && addToast('Add words to your garden first.', 'info'); return; }
+                if (!chosen.length) { addToast && addToast(__alloT('symbol_studio.toast_add_words_garden_first', 'Add words to your garden first.'), 'info'); return; }
                 pushBoardUndo();
                 var cells = chosen.map(function (w) {
                   return { id: uid(), label: w.displayLabel || w.key, description: w.displayLabel || w.key, category: w.category || inferFitzgeraldCategory(w.displayLabel || w.key), image: w.image || null };
@@ -13137,7 +13172,7 @@
                     });
                   }).catch(function () {});
                 }
-                addToast && addToast('Built Growth Practice board with ' + cells.length + ' target words!', 'success');
+                addToast && addToast(__alloT('symbol_studio.toast_built_growth_practice_board', 'Built Growth Practice board with {count} target words!', { count: cells.length }), 'success');
               },
               'aria-label': t('symbol_studio.build_garden_growth_board', 'Build practice communication board from developing garden words'),
               style: Object.assign({}, S.btn('#ecfdf5', '#065f46', false), { fontSize: '11px' })
@@ -13618,7 +13653,7 @@
               e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '4px', marginTop: '6px' } },
                 e('input', { type: 'text', value: label, onChange: function (ev) { setLabel(ev.target.value); }, placeholder: which === 'first' ? 'e.g. homework' : 'e.g. iPad time', 'aria-label': which === 'first' ? 'First activity' : 'Reward activity', style: Object.assign({}, S.input, { fontSize: '11px' }) }),
                 e('button', { onClick: function () { genFtCell(which); }, disabled: loading || !label.trim() || !onCallImagen, 'aria-label': 'Generate image for ' + (which === 'first' ? 'first activity' : 'reward activity'), style: S.btn(PURPLE, '#fff', loading || !label.trim() || !onCallImagen) }, '✨'),
-                e('button', { type: 'button', onClick: function () { openMulberryPicker({ query: label || '', autoSearch: !!label.trim(), target: { kind: 'quickboard', qbTarget: { type: 'ft', which: which } } }); }, 'aria-label': 'Pick symbol for ' + (which === 'first' ? 'first activity' : 'reward activity'), title: 'Pick from offline Mulberry symbols', style: S.btn('#ecfeff', '#0e7490', false) }, '🔎'),
+                e('button', { type: 'button', onClick: function () { openMulberryPicker({ query: label || '', autoSearch: !!label.trim(), target: { kind: 'quickboard', qbTarget: { type: 'ft', which: which } } }); }, 'aria-label': 'Pick symbol for ' + (which === 'first' ? 'first activity' : 'reward activity'), title: __alloT('symbol_studio.pick_offline_mulberry_symbols_title', 'Pick from offline Mulberry symbols'), style: S.btn('#ecfeff', '#0e7490', false) }, '🔎'),
                 qbUploadBtn({ type: 'ft', which: which }, 'Upload image for ' + (which === 'first' ? 'first activity' : 'reward activity'))
               )
             )
@@ -15065,7 +15100,7 @@
           // Validated alternative to AI generation: search the Mulberry set (a
           // hand-designed, CC BY-SA AAC symbol library) for the current label.
           e('button', { onClick: openPhotoPicker, 'aria-label': t('symbol_studio.find_a_photo','Find a photo'), title: t('symbol_studio.photo_search_help', 'Search freely licensed photos (Wikimedia Commons), each checked by AI for classroom safety'), style: S.btn('#f0f9ff', '#075985', false) }, '\uD83D\uDCF7 Find photo'),
-          e('button', { onClick: function () { openMulberryPicker({ query: symLabel || '', autoSearch: !!symLabel.trim() }); }, 'aria-label': t('symbol_studio.find_a_validated_mulberry_symbol_2','Find a validated Mulberry symbol'), title: 'Search offline & Mulberry hand-designed, validated AAC symbols (CC BY-SA)', style: S.btn('#ecfeff', '#0e7490', false) }, '🔎 Find validated symbol'),
+          e('button', { onClick: function () { openMulberryPicker({ query: symLabel || '', autoSearch: !!symLabel.trim() }); }, 'aria-label': t('symbol_studio.find_a_validated_mulberry_symbol_2','Find a validated Mulberry symbol'), title: __alloT('symbol_studio.search_mulberry_symbols_title', 'Search offline & Mulberry hand-designed, validated AAC symbols (CC BY-SA)'), style: S.btn('#ecfeff', '#0e7490', false) }, '🔎 Find validated symbol'),
           e('button', { type: 'button', onClick: function () { symUploadRef.current && symUploadRef.current.click(); }, 'aria-label': t('symbol_studio.upload_symbol_image', 'Upload custom image to Symbol Bank'), style: S.btn('#f3f4f6', '#374151', false) }, '⬆️ Upload image'),
           e('input', { type: 'file', accept: 'image/*', ref: symUploadRef, style: { display: 'none' }, onChange: handleSymbolBankUpload }),
           e('p', { style: { fontSize: '10px', color: ink('#6b7280'), margin: '6px 0 0', lineHeight: 1.4 } }, 'AI-generated symbols are not a validated set (e.g. PCS / SymbolStix) — review each before classroom or clinical use, or use ', e('b', { style: { color: ink('#0e7490') } }, 'Find validated symbol'), ' for hand-designed Mulberry symbols (works offline).'),
@@ -15192,7 +15227,7 @@
                     }));
                     setBoardCols(picked.length <= 4 ? 2 : picked.length <= 9 ? 3 : 4);
                     setTab('board');
-                    addToast && addToast('Sent ' + picked.length + ' symbol(s) to Board Builder!', 'success');
+                    addToast && addToast(__alloT('symbol_studio.toast_sent_symbols_to_board', 'Sent {count} symbol(s) to Board Builder!', { count: picked.length }), 'success');
                   },
                   'aria-label': t('symbol_studio.send_filtered_symbols_to_board', 'Send filtered symbols to Board Builder'),
                   style: { padding: '3px 8px', border: '1px solid #a5b4fc', borderRadius: '12px', background: '#eef2ff', color: '#3730a3', fontSize: '11px', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }
@@ -15371,7 +15406,7 @@
                   if (prev.some(function (bw) { return bw.label.toLowerCase() === w.key; })) return prev;
                   return prev.concat([{ id: uid(), label: w.displayLabel, category: w.category, description: '', image: w.image }]);
                 });
-                addToast && addToast('"' + w.displayLabel + '" added!', 'success');
+                addToast && addToast(__alloT('symbol_studio.toast_word_added', '"{label}" added!', { label: w.displayLabel }), 'success');
               }, 'aria-label': 'Add ' + w.displayLabel + ' to board', title: 'This word is a seed — adding it to a board helps it grow',
                 style: { display: 'flex', alignItems: 'center', gap: '3px', padding: '2px 8px', background: '#fff', border: '1px solid #4ade80', borderRadius: '12px', fontSize: '10px', fontWeight: 600, color: '#15803d', cursor: 'pointer' } },
                 e('img', { src: w.image, alt: '', style: { width: 16, height: 16, borderRadius: '3px', objectFit: 'contain' } }),
@@ -15385,7 +15420,7 @@
             e('input', { type: 'text', value: boardTopic, onChange: function (ev) { setBoardTopic(ev.target.value); }, onKeyDown: function (ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return; if (ev.key === 'Enter') generateBoardFromTopic(); }, placeholder: t('symbol_studio.e_g_morning_routine_feelings_playground','e.g. morning routine, feelings, playground'), 'aria-label': t('symbol_studio.board_topic','Board topic'), style: S.input, autoFocus: true })
           ),
           e('button', { onClick: generateBoardFromTopic, disabled: !boardTopic.trim() || boardGenerating, 'aria-label': t('symbol_studio.generate_word_list','Generate word list'), style: S.btn(PURPLE, '#fff', !boardTopic.trim() || boardGenerating) }, boardGenerating ? '⏳ Writing...' : '📝 Generate Word List'),
-          activeLessonText.length >= 12 && e('button', { type: 'button', onClick: buildBoardFromActiveLesson, disabled: boardGenerating || isLoading, 'aria-label': t('symbol_studio.build_board_from_active_lesson', 'Build board from active lesson'), title: 'Extract key vocabulary from your active AlloFlow lesson and match offline symbols', style: S.btn('#eef2ff', '#3730a3', boardGenerating || isLoading) }, '📖 From Active Lesson'),
+          activeLessonText.length >= 12 && e('button', { type: 'button', onClick: buildBoardFromActiveLesson, disabled: boardGenerating || isLoading, 'aria-label': t('symbol_studio.build_board_from_active_lesson', 'Build board from active lesson'), title: __alloT('symbol_studio.extract_board_vocab_lesson_title', 'Extract key vocabulary from your active AlloFlow lesson and match offline symbols'), style: S.btn('#eef2ff', '#3730a3', boardGenerating || isLoading) }, '📖 From Active Lesson'),
           boardWords.length > 0 && e('button', { onClick: generateBoardImages, disabled: isLoading, 'aria-label': t('symbol_studio.generate_images','Generate images'), style: S.btn('#047857', '#fff', isLoading) }, isLoading ? '⏳ Generating...' : '✨ Generate Images'),
           boardWords.length > 0 && e('div', { style: { display: 'flex', alignItems: 'center', gap: '4px' } },
             e('label', { style: Object.assign({}, S.lbl, { margin: 0 }) }, 'Cols:'),
@@ -15488,7 +15523,7 @@
             }),
             e('button', { type: 'button', onClick: addPage, title: t('symbol_studio.add_a_new_page','Add a new page'), 'aria-label': t('symbol_studio.add_a_new_page_2','Add a new page'), style: { background: 'none', border: '1px dashed #92400e', borderRadius: '6px', width: '32px', height: '32px', minWidth: '32px', minHeight: '32px', padding: 0, color: '#92400e', fontSize: '15px', fontWeight: 700, cursor: 'pointer' } }, '+'),
             boardPages.length > 1 && e('button', { type: 'button', onClick: function () { deletePage(activePageIdx); }, title: t('symbol_studio.delete_current_page','Delete current page'), 'aria-label': t('symbol_studio.delete_current_board_page','Delete current board page'), style: { background: 'none', border: '1px solid transparent', borderRadius: '6px', width: '32px', height: '32px', minWidth: '32px', minHeight: '32px', color: '#b91c1c', fontSize: '14px', cursor: 'pointer', padding: 0 } }, '✕'),
-            boardPages.length > 1 && e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 700, color: '#78350f', cursor: 'pointer', marginLeft: '4px' }, title: 'Keep row 1 of Page 1 pinned at the top of every sub-page in AAC Use Mode' },
+            boardPages.length > 1 && e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 700, color: '#78350f', cursor: 'pointer', marginLeft: '4px' }, title: __alloT('symbol_studio.pin_core_row_title', 'Keep row 1 of Page 1 pinned at the top of every sub-page in AAC Use Mode') },
               e('input', { type: 'checkbox', checked: !!boardPinCoreRow, onChange: function (ev) { setBoardPinCoreRow(ev.target.checked); }, 'aria-label': t('symbol_studio.pin_core_row_across_pages', 'Pin Page 1 top row across pages') }),
               '📌 Pin Core Row'
             )
@@ -15792,7 +15827,7 @@
         printOptionsOpen && boardWords.length > 0 && e('div', { className: 'ss-no-print ss-surface', 'data-board-print-options': 'true', style: { flexShrink: 0, display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', padding: '10px 12px', borderRadius: '10px', border: '1px solid #93c5fd', background: _ssDk ? '#1e293b' : '#eff6ff' } },
           e('label', { style: { fontSize: '12px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px', color: ink('#1e3a8a') } },
             'Format:',
-            e('select', { value: printLayout, onChange: function (ev) { setPrintLayout(ev.target.value); }, 'aria-label': 'Print layout format', style: Object.assign({}, S.input, { width: 'auto', padding: '4px 8px', fontSize: '12px' }) },
+            e('select', { value: printLayout, onChange: function (ev) { setPrintLayout(ev.target.value); }, 'aria-label': __alloT('symbol_studio.print_layout_format_aria', 'Print layout format'), style: Object.assign({}, S.input, { width: 'auto', padding: '4px 8px', fontSize: '12px' }) },
               e('option', { value: 'board' }, 'Full-Page Board'),
               e('option', { value: 'pecs-15' }, 'PECS Velcro Strip (1.5" × 1.5")'),
               e('option', { value: 'pecs-2' }, 'PECS Cut Cards (2" × 2")'),
@@ -15802,16 +15837,16 @@
           ),
           e('label', { style: { fontSize: '12px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px', color: ink('#1e3a8a') } },
             'Label:',
-            e('select', { value: printLabelPos, onChange: function (ev) { setPrintLabelPos(ev.target.value); }, 'aria-label': 'Print label position', style: Object.assign({}, S.input, { width: 'auto', padding: '4px 8px', fontSize: '12px' }) },
+            e('select', { value: printLabelPos, onChange: function (ev) { setPrintLabelPos(ev.target.value); }, 'aria-label': __alloT('symbol_studio.print_label_position_aria', 'Print label position'), style: Object.assign({}, S.input, { width: 'auto', padding: '4px 8px', fontSize: '12px' }) },
               e('option', { value: 'below' }, 'Below Symbol'),
               e('option', { value: 'above' }, 'Above Symbol')
             )
           ),
           e('label', { style: { fontSize: '12px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px', cursor: 'pointer', color: ink('#1e3a8a') } },
-            e('input', { type: 'checkbox', checked: !!printHideMasked, onChange: function (ev) { setPrintHideMasked(ev.target.checked); }, 'aria-label': 'Hide masked cells when printing' }),
+            e('input', { type: 'checkbox', checked: !!printHideMasked, onChange: function (ev) { setPrintHideMasked(ev.target.checked); }, 'aria-label': __alloT('symbol_studio.hide_masked_cells_print_aria', 'Hide masked cells when printing') }),
             'Blank out masked cells'
           ),
-          e('button', { type: 'button', onClick: function () { printBoard({ layout: printLayout, hideMasked: printHideMasked, labelPos: printLabelPos }); }, 'aria-label': 'Print with selected PECS or book layout', style: S.btn('#1e40af', '#fff', false) }, '🖨️ Print Selected Format')
+          e('button', { type: 'button', onClick: function () { printBoard({ layout: printLayout, hideMasked: printHideMasked, labelPos: printLabelPos }); }, 'aria-label': __alloT('symbol_studio.print_selected_layout_aria', 'Print with selected PECS or book layout'), style: S.btn('#1e40af', '#fff', false) }, '🖨️ Print Selected Format')
         ),
         // Board title
         boardWords.length > 0 && e('input', { type: 'text', value: boardTitle, onChange: function (ev) { setBoardTitle(ev.target.value); }, placeholder: t('symbol_studio.board_title_optional','Board title (optional)'), 'aria-label': t('symbol_studio.board_title','Board title'), style: Object.assign({}, S.input, { fontWeight: 700, fontSize: '15px', maxWidth: '400px' }) }),
@@ -15851,7 +15886,7 @@
               e('button', { type: 'button', onClick: function () { openMulberryPicker({ query: editingCell.label || '', autoSearch: true, target: { kind: 'board-cell', cellId: editingCell.id } }); }, 'aria-label': 'Pick validated symbol for ' + (editingCell.label || 'cell'), style: S.btn('#ecfeff', '#0e7490', false) }, '🔎 Pick Symbol'),
               e('button', { type: 'button', onClick: function () { boardCellUploadIdRef.current = editingCell.id; boardCellUploadRef.current && boardCellUploadRef.current.click(); }, 'aria-label': 'Upload image for ' + (editingCell.label || 'cell'), style: S.btn('#f3f4f6', '#374151', false) }, '📷 Upload Image'),
               editingCell.image && e('button', { type: 'button', onClick: function () { updateBoardCellField(editingCell.id, { image: null, assetId: null, conceptId: null }); }, 'aria-label': 'Clear image for ' + (editingCell.label || 'cell'), style: S.btn('#fee2e2', '#b91c1c', false) }, 'Clear Image'),
-              e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 600, color: editingCell.hidden ? '#b45309' : ink('#334155'), cursor: 'pointer', marginLeft: 'auto', padding: '4px 8px', borderRadius: '6px', background: editingCell.hidden ? '#fef3c7' : 'transparent' }, title: 'Hide this cell in AAC Use Mode without shifting surrounding cells (progressive vocabulary reveal)' },
+              e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 600, color: editingCell.hidden ? '#b45309' : ink('#334155'), cursor: 'pointer', marginLeft: 'auto', padding: '4px 8px', borderRadius: '6px', background: editingCell.hidden ? '#fef3c7' : 'transparent' }, title: __alloT('symbol_studio.mask_cell_use_mode_title', 'Hide this cell in AAC Use Mode without shifting surrounding cells (progressive vocabulary reveal)') },
                 e('input', { type: 'checkbox', checked: !!editingCell.hidden, onChange: function (ev) { updateBoardCellField(editingCell.id, { hidden: ev.target.checked }); }, 'aria-label': t('symbol_studio.mask_cell_in_use_mode', 'Mask cell in AAC Use Mode') }),
                 editingCell.hidden ? '🙈 Masked (hidden in Use Mode)' : '👁️ Visible in Use Mode'
               )
@@ -15930,9 +15965,9 @@
                     },
                       e('span', { style: { fontSize: '11px', fontWeight: 600 } }, '⬜ Spacer'),
                       e('div', { style: { display: 'flex', gap: '4px' } },
-                        e('button', { type: 'button', onClick: function () { moveBoardWordByKeyboard(word.id, -1); }, disabled: wordIndex === 0, 'aria-label': 'Move spacer earlier', style: { width: '24px', height: '24px', border: '1px solid #94a3b8', borderRadius: '5px', background: '#fff', color: '#334155', fontSize: '10px', cursor: wordIndex === 0 ? 'default' : 'pointer', opacity: wordIndex === 0 ? 0.4 : 1 } }, '◀'),
-                        e('button', { type: 'button', onClick: function () { moveBoardWordByKeyboard(word.id, 1); }, disabled: wordIndex === boardWords.length - 1, 'aria-label': 'Move spacer later', style: { width: '24px', height: '24px', border: '1px solid #94a3b8', borderRadius: '5px', background: '#fff', color: '#334155', fontSize: '10px', cursor: wordIndex === boardWords.length - 1 ? 'default' : 'pointer', opacity: wordIndex === boardWords.length - 1 ? 0.4 : 1 } }, '▶'),
-                        e('button', { type: 'button', onClick: function () { pushBoardUndo(boardWords); setBoardWords(function (prev) { return prev.filter(function (w) { return w.id !== word.id; }); }); }, 'aria-label': 'Remove spacer cell', style: { width: '24px', height: '24px', border: '1px solid #fecaca', borderRadius: '5px', background: '#fee2e2', color: '#b91c1c', fontSize: '11px', cursor: 'pointer' } }, '✕')
+                        e('button', { type: 'button', onClick: function () { moveBoardWordByKeyboard(word.id, -1); }, disabled: wordIndex === 0, 'aria-label': __alloT('symbol_studio.move_spacer_earlier_aria', 'Move spacer earlier'), style: { width: '24px', height: '24px', border: '1px solid #94a3b8', borderRadius: '5px', background: '#fff', color: '#334155', fontSize: '10px', cursor: wordIndex === 0 ? 'default' : 'pointer', opacity: wordIndex === 0 ? 0.4 : 1 } }, '◀'),
+                        e('button', { type: 'button', onClick: function () { moveBoardWordByKeyboard(word.id, 1); }, disabled: wordIndex === boardWords.length - 1, 'aria-label': __alloT('symbol_studio.move_spacer_later_aria', 'Move spacer later'), style: { width: '24px', height: '24px', border: '1px solid #94a3b8', borderRadius: '5px', background: '#fff', color: '#334155', fontSize: '10px', cursor: wordIndex === boardWords.length - 1 ? 'default' : 'pointer', opacity: wordIndex === boardWords.length - 1 ? 0.4 : 1 } }, '▶'),
+                        e('button', { type: 'button', onClick: function () { pushBoardUndo(boardWords); setBoardWords(function (prev) { return prev.filter(function (w) { return w.id !== word.id; }); }); }, 'aria-label': __alloT('symbol_studio.remove_spacer_cell_aria', 'Remove spacer cell'), style: { width: '24px', height: '24px', border: '1px solid #fecaca', borderRadius: '5px', background: '#fee2e2', color: '#b91c1c', fontSize: '11px', cursor: 'pointer' } }, '✕')
                       )
                     );
                   }
@@ -16128,7 +16163,7 @@
             onClick: buildSequenceFromActiveLesson,
             disabled: sequenceBusy,
             'aria-label': t('symbol_studio.pull_sequence_steps_from_lesson', 'Pull steps from active lesson'),
-            title: 'Extract sequence steps from your active AlloFlow lesson and match offline symbols',
+            title: __alloT('symbol_studio.extract_sequence_steps_lesson_title', 'Extract sequence steps from your active AlloFlow lesson and match offline symbols'),
             style: S.btn('#eef2ff', '#3730a3', sequenceBusy)
           }, '📖 Pull Steps from Lesson')
         ),
@@ -16213,7 +16248,7 @@
             onClick: function () {
               var html = buildStandaloneSequenceHTML({ title: schedTitle || 'Visual Sequence', items: schedItems });
               _ssDownloadHtmlFallback(html, (schedTitle || 'visual_sequence').replace(/[^a-z0-9_-]+/gi, '_').toLowerCase() + '_offline.html');
-              addToast && addToast('Exported offline HTML Visual Sequence!', 'success');
+              addToast && addToast(__alloT('symbol_studio.toast_exported_offline_sequence', 'Exported offline HTML Visual Sequence!'), 'success');
             },
             'aria-label': t('symbol_studio.export_sequence_offline_html', 'Export visual sequence as offline HTML'),
             style: S.btn('#fef9c3', '#92400e', false)
@@ -16280,7 +16315,7 @@
                           var spoken = nextItem ? ('Great job! Next is ' + nextItem.label) : 'All steps finished! Great job!';
                           playResolvedBoardSpeech(null, { _speechPageId: 'sched', _speechCellId: 'adv-' + nowItem.id }, spoken, { priority: 'interactive', reason: 'sched-present-advance' });
                         },
-                        'aria-label': 'Mark current step done and advance',
+                        'aria-label': __alloT('symbol_studio.mark_current_step_done_aria', 'Mark current step done and advance'),
                         style: { background: '#16a34a', color: '#fff', border: 'none', borderRadius: '12px', padding: '12px 22px', fontWeight: 900, fontSize: '16px', cursor: 'pointer' }
                       }, '✓ Done & Next')
                     )
@@ -16294,7 +16329,7 @@
               : e('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '16px' } },
                   e('div', { style: { fontSize: '64px' } }, '🎉'),
                   e('div', { style: { fontSize: '28px', fontWeight: 900, color: '#4ade80', textAlign: 'center' } }, 'All steps finished! Great job!'),
-                  e('button', { type: 'button', onClick: function () { setSchedItems(function (prev) { return prev.map(function (it) { return Object.assign({}, it, { complete: false }); }); }); if (schedItems[0]) setSchedNowId(schedItems[0].id); }, 'aria-label': 'Start sequence again', style: { background: '#4f46e5', color: '#fff', border: 'none', borderRadius: '12px', padding: '12px 24px', fontWeight: 800, fontSize: '16px', cursor: 'pointer' } }, '↺ Start Again')
+                  e('button', { type: 'button', onClick: function () { setSchedItems(function (prev) { return prev.map(function (it) { return Object.assign({}, it, { complete: false }); }); }); if (schedItems[0]) setSchedNowId(schedItems[0].id); }, 'aria-label': __alloT('symbol_studio.start_sequence_again_aria', 'Start sequence again'), style: { background: '#4f46e5', color: '#fff', border: 'none', borderRadius: '12px', padding: '12px 24px', fontWeight: 800, fontSize: '16px', cursor: 'pointer' } }, '↺ Start Again')
                 )
           );
         })(),
@@ -16569,7 +16604,7 @@
                   var tmpl = { label: lbl, situation: storySituation, details: storyDetails };
                   var updated = customTemplates.concat([tmpl]);
                   setCustomTemplates(updated); store(STORAGE_CUSTOM_TEMPLATES, updated);
-                  if (addToast) addToast(t('toasts.template') + lbl + '" saved!', 'success');
+                  if (addToast) addToast(__alloT('symbol_studio.toast_template_saved', '⭐ Template "{label}" saved!', { label: lbl }), 'success');
                 },
                 'aria-label': t('symbol_studio.save_current_story_as_reusable_template','Save current story as reusable template'), style: { padding: '3px 8px', background: '#dcfce7', border: '1px solid #16a34a', borderRadius: '12px', fontSize: '10px', cursor: 'pointer', color: '#166534', whiteSpace: 'nowrap', fontWeight: 700 }
               }, '💾 Save as Template')
@@ -16623,7 +16658,7 @@
                   onClick: function () {
                     var html = buildStandaloneStoryHTML({ title: storySituation || 'Social Story', pages: storyPages });
                     _ssDownloadHtmlFallback(html, (storySituation || 'social_story').replace(/[^a-z0-9_-]+/gi, '_').toLowerCase() + '_storybook.html');
-                    addToast && addToast('Exported offline HTML Storybook!', 'success');
+                    addToast && addToast(__alloT('symbol_studio.toast_exported_offline_storybook', 'Exported offline HTML Storybook!'), 'success');
                   },
                   'aria-label': t('symbol_studio.export_story_offline_html', 'Export social story as offline HTML storybook'),
                   style: S.btn('#fef9c3', '#92400e', false)
@@ -16656,13 +16691,13 @@
                   e('p', { style: { margin: 0, fontSize: '26px', lineHeight: 1.55, fontWeight: 700, color: '#f8fafc', textAlign: 'center', maxWidth: '680px' } }, currentPage.text || '')
                 ),
                 e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '16px' } },
-                  e('button', { type: 'button', disabled: storyCurrent === 0, onClick: function () { setStoryCurrent(function (p) { return Math.max(0, p - 1); }); }, 'aria-label': 'Storybook previous page', style: { background: storyCurrent === 0 ? '#1e293b' : '#4f46e5', color: storyCurrent === 0 ? '#64748b' : '#fff', border: 'none', borderRadius: '10px', padding: '10px 22px', fontWeight: 800, fontSize: '15px', cursor: storyCurrent === 0 ? 'default' : 'pointer' } }, '← Previous'),
+                  e('button', { type: 'button', disabled: storyCurrent === 0, onClick: function () { setStoryCurrent(function (p) { return Math.max(0, p - 1); }); }, 'aria-label': __alloT('symbol_studio.storybook_prev_page_aria', 'Storybook previous page'), style: { background: storyCurrent === 0 ? '#1e293b' : '#4f46e5', color: storyCurrent === 0 ? '#64748b' : '#fff', border: 'none', borderRadius: '10px', padding: '10px 22px', fontWeight: 800, fontSize: '15px', cursor: storyCurrent === 0 ? 'default' : 'pointer' } }, '← Previous'),
                   e('div', { style: { display: 'flex', gap: '6px' } },
                     storyPages.map(function (pg, pi) {
                       return e('button', { key: pg.id || pi, type: 'button', onClick: function () { setStoryCurrent(pi); }, 'aria-label': 'Go to page ' + (pi + 1), 'aria-current': pi === storyCurrent ? 'page' : undefined, style: { width: pi === storyCurrent ? '24px' : '10px', height: '10px', borderRadius: '999px', border: 'none', background: pi === storyCurrent ? '#38bdf8' : '#475569', cursor: 'pointer', transition: 'all 0.15s' } });
                     })
                   ),
-                  e('button', { type: 'button', disabled: storyCurrent === storyPages.length - 1, onClick: function () { setStoryCurrent(function (p) { return Math.min(storyPages.length - 1, p + 1); }); }, 'aria-label': 'Storybook next page', style: { background: storyCurrent === storyPages.length - 1 ? '#1e293b' : '#4f46e5', color: storyCurrent === storyPages.length - 1 ? '#64748b' : '#fff', border: 'none', borderRadius: '10px', padding: '10px 22px', fontWeight: 800, fontSize: '15px', cursor: storyCurrent === storyPages.length - 1 ? 'default' : 'pointer' } }, 'Next →')
+                  e('button', { type: 'button', disabled: storyCurrent === storyPages.length - 1, onClick: function () { setStoryCurrent(function (p) { return Math.min(storyPages.length - 1, p + 1); }); }, 'aria-label': __alloT('symbol_studio.storybook_next_page_aria', 'Storybook next page'), style: { background: storyCurrent === storyPages.length - 1 ? '#1e293b' : '#4f46e5', color: storyCurrent === storyPages.length - 1 ? '#64748b' : '#fff', border: 'none', borderRadius: '10px', padding: '10px 22px', fontWeight: 800, fontSize: '15px', cursor: storyCurrent === storyPages.length - 1 ? 'default' : 'pointer' } }, 'Next →')
                 )
               ),
               // All pages for print, single page for screen
@@ -17324,7 +17359,7 @@
         showMotorAccessPanel && e('div', { 'data-motor-access-panel': 'true', style: { background: '#172554', borderBottom: '1px solid #3b82f6', padding: '8px 18px', display: 'flex', gap: '14px', flexWrap: 'wrap', alignItems: 'center', color: '#e0e7ff', fontSize: '12px', flexShrink: 0 } },
           e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600 } },
             'Bounce Lockout:',
-            e('select', { value: motorAccess.bounceMs, onChange: function (ev) { updateMotorAccess({ bounceMs: Number(ev.target.value) }); }, 'aria-label': 'Bounce lockout time', style: { background: '#0f172a', color: '#fff', border: '1px solid #60a5fa', borderRadius: '6px', padding: '3px 6px', fontSize: '12px' } },
+            e('select', { value: motorAccess.bounceMs, onChange: function (ev) { updateMotorAccess({ bounceMs: Number(ev.target.value) }); }, 'aria-label': __alloT('symbol_studio.bounce_lockout_time_aria', 'Bounce lockout time'), style: { background: '#0f172a', color: '#fff', border: '1px solid #60a5fa', borderRadius: '6px', padding: '3px 6px', fontSize: '12px' } },
               e('option', { value: 0 }, 'Off'),
               e('option', { value: 300 }, '300 ms'),
               e('option', { value: 500 }, '500 ms'),
@@ -17333,7 +17368,7 @@
           ),
           e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600 } },
             'Hold / Dwell:',
-            e('select', { value: motorAccess.holdMs, onChange: function (ev) { updateMotorAccess({ holdMs: Number(ev.target.value) }); }, 'aria-label': 'Hold dwell time', style: { background: '#0f172a', color: '#fff', border: '1px solid #60a5fa', borderRadius: '6px', padding: '3px 6px', fontSize: '12px' } },
+            e('select', { value: motorAccess.holdMs, onChange: function (ev) { updateMotorAccess({ holdMs: Number(ev.target.value) }); }, 'aria-label': __alloT('symbol_studio.hold_dwell_time_aria', 'Hold dwell time'), style: { background: '#0f172a', color: '#fff', border: '1px solid #60a5fa', borderRadius: '6px', padding: '3px 6px', fontSize: '12px' } },
               e('option', { value: 0 }, 'Instant'),
               e('option', { value: 250 }, '250 ms'),
               e('option', { value: 500 }, '500 ms'),
@@ -17344,15 +17379,15 @@
             e('input', { type: 'checkbox', checked: !!motorAccess.releaseToActivate, onChange: function (ev) { updateMotorAccess({ releaseToActivate: ev.target.checked }); }, 'aria-label': t('symbol_studio.activate_on_touch_release', 'Activate on touch release') }),
             'Activate on release (slide & lift)'
           ),
-          e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600, cursor: 'pointer' }, title: 'For eye-gaze and head-mouse learners: hover cursor over a cell for the Dwell time to activate without clicking' },
+          e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600, cursor: 'pointer' }, title: __alloT('symbol_studio.hover_eye_gaze_dwell_title', 'For eye-gaze and head-mouse learners: hover cursor over a cell for the Dwell time to activate without clicking') },
             e('input', { type: 'checkbox', checked: !!motorAccess.hoverDwell, onChange: function (ev) { var on = ev.target.checked; updateMotorAccess({ hoverDwell: on, holdMs: on && !motorAccess.holdMs ? 500 : motorAccess.holdMs }); }, 'aria-label': t('symbol_studio.hover_eye_gaze_dwell', 'Hover / Eye-Gaze dwell activation') }),
             '👁️ Hover / Eye-Gaze Dwell'
           ),
-          e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600, cursor: 'pointer' }, title: 'Automatically clear the sentence strip right after speaking a finished message' },
+          e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600, cursor: 'pointer' }, title: __alloT('symbol_studio.auto_clear_strip_title', 'Automatically clear the sentence strip right after speaking a finished message') },
             e('input', { type: 'checkbox', checked: !!autoClearStrip, onChange: function (ev) { var on = ev.target.checked; setAutoClearStrip(on); store('alloAACAutoClearStrip', on); }, 'aria-label': t('symbol_studio.auto_clear_strip_after_speak', 'Auto-clear sentence strip after speaking') }),
             '🧹 Clear strip after speak'
           ),
-          e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600, cursor: 'pointer' }, title: 'Color-code AAC cell borders using Modified Fitzgerald Key parts of speech' },
+          e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600, cursor: 'pointer' }, title: __alloT('symbol_studio.aac_fitzgerald_key_colors_title', 'Color-code AAC cell borders using Modified Fitzgerald Key parts of speech') },
             e('input', { type: 'checkbox', checked: !!aacKeyColors, onChange: function (ev) { var on = ev.target.checked; setAacKeyColors(on); store('alloAACKeyColors', on); }, 'aria-label': t('symbol_studio.aac_fitzgerald_key_colors', 'Show Fitzgerald Key cell colors') }),
             '🎨 Key Colors'
           ),
@@ -17480,13 +17515,13 @@
                 var txt = strip.map(vocalLabelForCell).filter(Boolean).join(' ').trim();
                 if (!txt) return;
                 if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-                  navigator.clipboard.writeText(txt).then(function () { addToast && addToast('Copied "' + txt + '" to clipboard!', 'success'); }).catch(function () { addToast && addToast('Sentence: ' + txt, 'info'); });
+                  navigator.clipboard.writeText(txt).then(function () { addToast && addToast(__alloT('symbol_studio.toast_copied_sentence_clipboard', 'Copied "{text}" to clipboard!', { text: txt }), 'success'); }).catch(function () { addToast && addToast(__alloT('symbol_studio.toast_sentence_preview', 'Sentence: {text}', { text: txt }), 'info'); });
                 } else {
-                  addToast && addToast('Sentence: ' + txt, 'info');
+                  addToast && addToast(__alloT('symbol_studio.toast_sentence_preview', 'Sentence: {text}', { text: txt }), 'info');
                 }
               },
               'aria-label': t('symbol_studio.copy_constructed_sentence', 'Copy constructed sentence'),
-              title: 'Copy this symbol sentence to paste into documents or chat',
+              title: __alloT('symbol_studio.copy_sentence_title', 'Copy this symbol sentence to paste into documents or chat'),
               style: { background: '#0e7490', color: '#fff', border: 'none', borderRadius: '7px', padding: '6px 10px', cursor: 'pointer', fontWeight: 700, fontSize: '12px' }
             }, '📋 Copy'),
             strip.length > 0 && e('button', {
@@ -17527,7 +17562,7 @@
             forms.map(function (form) {
               return e('button', { key: form, type: 'button', onClick: function () { tapCell(morphCell, form); setMorphCell(null); }, 'aria-label': 'Use word form ' + form, style: { background: '#eef2ff', color: '#312e81', border: 'none', borderRadius: '999px', padding: '5px 12px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' } }, form);
             }),
-            e('button', { type: 'button', onClick: function () { setMorphCell(null); }, 'aria-label': 'Close word forms bar', style: { marginLeft: 'auto', background: 'transparent', color: '#c7d2fe', border: '1px solid #6366f1', borderRadius: '6px', padding: '3px 8px', fontSize: '11px', cursor: 'pointer' } }, '✕')
+            e('button', { type: 'button', onClick: function () { setMorphCell(null); }, 'aria-label': __alloT('symbol_studio.close_word_forms_bar_aria', 'Close word forms bar'), style: { marginLeft: 'auto', background: 'transparent', color: '#c7d2fe', border: '1px solid #6366f1', borderRadius: '6px', padding: '3px 8px', fontSize: '11px', cursor: 'pointer' } }, '✕')
           );
         })(),
         // ── Body: cells + optional log panel ──
@@ -17599,7 +17634,7 @@
                     onTouchEnd: function (ev) { ev.currentTarget.style.transform = 'scale(1)'; ev.currentTarget.style.background = folderTarget ? '#1e1b4b' : '#1e293b'; cancelCellHold(); if (!motorAccess.holdMs) tapCell(cell); ev.preventDefault(); },
                   },
                     folderTarget && e('span', { 'aria-hidden': 'true', style: { position: 'absolute', top: '6px', right: '8px', fontSize: '11px', color: '#a5b4fc', fontWeight: 700 } }, '📁'),
-                    !folderTarget && getWordMorphologyForms(cell.translatedLabel || cell.label, cell.category).length > 1 && e('button', { type: 'button', onClick: function (ev) { ev.stopPropagation(); setMorphCell(cell); }, 'aria-label': 'Grammar forms for ' + (cell.label || ''), title: 'Show word forms (plurals, tenses)', style: { position: 'absolute', top: '5px', left: '6px', fontSize: '9px', fontWeight: 800, padding: '1px 5px', borderRadius: '999px', border: '1px solid #475569', background: '#0f172a', color: '#cbd5e1', cursor: 'pointer' } }, 'Aa'),
+                    !folderTarget && getWordMorphologyForms(cell.translatedLabel || cell.label, cell.category).length > 1 && e('button', { type: 'button', onClick: function (ev) { ev.stopPropagation(); setMorphCell(cell); }, 'aria-label': 'Grammar forms for ' + (cell.label || ''), title: __alloT('symbol_studio.show_word_forms_title', 'Show word forms (plurals, tenses)'), style: { position: 'absolute', top: '5px', left: '6px', fontSize: '9px', fontWeight: 800, padding: '1px 5px', borderRadius: '999px', border: '1px solid #475569', background: '#0f172a', color: '#cbd5e1', cursor: 'pointer' } }, 'Aa'),
                     cell.image && e('img', { src: cell.image, alt: '', style: { width: '80px', height: '80px', objectFit: 'contain', borderRadius: '8px', pointerEvents: 'none' } }),
                     e('span', { style: { color: '#e2e8f0', fontWeight: 700, fontSize: '14px', textAlign: 'center', lineHeight: 1.3, pointerEvents: 'none' } },
                       cell.translatedLabel || cell.label,

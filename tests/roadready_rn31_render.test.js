@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 // Round 31, lane render (tag rn31). Road Ready 3D:
 // - scenery batching: a chunk's plain static meshes are merged into a few meshes per chunk; everything
@@ -274,10 +275,8 @@ describe('scenery batching: one mesh per kind of plain scenery, the same triangl
   it('the chunk unload frees the merged geometry and still spares shared textures', () => {
     const { group, keep, registry } = syntheticChunk();
     BATCH.rrBatchChunk(THREE, group, { protect: [registry] });
-    const from = SOURCE.indexOf('                  cg.traverse(function(obj) {\n                    if (obj.geometry) obj.geometry.dispose();');
-    const to = SOURCE.indexOf('                  s3.scene.remove(cg);', from);
-    expect(from).toBeGreaterThan(0); expect(to).toBeGreaterThan(from);
-    const unload = new Function('cg', SOURCE.slice(from, to));
+    const unloadBody = sliceBetween(SOURCE, '                  cg.traverse(function(obj) {\n                    if (obj.geometry) obj.geometry.dispose();', '                  s3.scene.remove(cg);', { file: TOOL, label: 'chunk unload' });
+    const unload = new Function('cg', unloadBody);
     const freed = new Set(); let texturesFreed = 0;
     const batches = meshes(group).filter((m) => m.userData.rrBatch);
     for (const m of batches) m.geometry.addEventListener('dispose', () => freed.add(m.geometry));
@@ -288,15 +287,13 @@ describe('scenery batching: one mesh per kind of plain scenery, the same triangl
   });
 
   it('the builder: every section label is on the allow-list, movers are off it, and every registry is handed to the batcher', () => {
-    const from = SOURCE.indexOf("              chunkGroup.name = 'chunk_' + ci;");
-    const to = SOURCE.indexOf('              s3._loadedChunks[ci] = chunkGroup;', from);
-    const builder = SOURCE.slice(from, to);
+    const builder = sliceBetween(SOURCE, "              chunkGroup.name = 'chunk_' + ci;", '              s3._loadedChunks[ci] = chunkGroup;', { file: TOOL, label: 'chunk builder' });
     const labels = (builder.match(/rrBatchCut\(chunkGroup, '([a-z_]+)'\);/g) || []).map((s) => /'([a-z_]+)'/.exec(s)[1]);
     expect(labels.length).toBeGreaterThanOrEqual(15);
     expect(new Set(labels).size).toBe(labels.length);
     expect(labels.slice().sort()).toEqual(Object.keys(BATCH.RR_BATCH_SECTIONS).sort());
     expect(BATCH.RR_BATCH_SECTIONS).toMatchObject({ cells: true, rumble: true, markings: true, landmark: false, railroad: false, work_zone: false, sheen: false });
-    const call = builder.slice(builder.indexOf('rrBatchChunk(T, chunkGroup, { protect: ['));
+    const call = sliceBetween(builder, 'rrBatchChunk(T, chunkGroup, { protect: [', null, { file: TOOL, label: 'rrBatchChunk call' });
     expect(call.indexOf('rrBatchChunk(')).toBe(0);
     const registries = Array.from(new Set(builder.match(/s3\.[A-Za-z]+ByChunk\b/g) || []));
     expect(registries.length).toBeGreaterThanOrEqual(5);
@@ -400,16 +397,14 @@ describe('the drive start: a card first, then the scene in slices (rn31)', () =>
   });
 
   it('the source: the card is shown before the scene is made, and hidden when the start chunks are drawn or WebGL fails', () => {
-    const from = SOURCE.indexOf('        function ensureThreeAndStart() {');
-    const to = SOURCE.indexOf('        ensureThreeAndStart();', from);
-    const start = SOURCE.slice(from, to);
+    const start = sliceBetween(SOURCE, '        function ensureThreeAndStart() {', '        ensureThreeAndStart();', { file: TOOL, label: 'ensureThreeAndStart' });
     expect(start.indexOf('rrBuildCardSet(driveShellRef.current, true);')).toBeGreaterThan(0);
     expect(start.indexOf('rrBuildCardSet(driveShellRef.current, true);')).toBeLessThan(start.indexOf('scn3d = initThreeScene();'));
     expect(start).toContain('animRef.current = requestAnimationFrame(function() { setTimeout(fn, 0); });');
     // the frame code runs only to make things; while objects wait, only the staged drawing runs
     expect(start).toContain('if (!warm.queue || warm.next >= warm.queue.length) updateThreeScene(scn3d);\n                  else rrWarmStage(scn3d, window.THREE);');
     // one whole frame is drawn behind the card, then the card goes and the drive loop starts
-    const finish = start.slice(start.indexOf('rrWarmFinish(scn3d);'));
+    const finish = sliceBetween(start, 'rrWarmFinish(scn3d);', null, { file: TOOL, label: 'rrWarmFinish' });
     expect(finish.indexOf('try { updateThreeScene(scn3d); }')).toBeGreaterThan(0);
     expect(finish.indexOf('try { updateThreeScene(scn3d); }')).toBeLessThan(finish.indexOf('rrBuildCardSet(driveShellRef.current, false);\n                animRef.current = requestAnimationFrame(step);'));
     expect((start.match(/rrBuildCardSet\(driveShellRef\.current, false\);/g) || []).length).toBeGreaterThanOrEqual(4);
@@ -597,14 +592,11 @@ describe('headlights, snow, sky and the curb (rn31)', () => {
 
   it('the K photo draws the frame again and copies at once, so the canvas need not keep its picture', () => {
     expect(SOURCE).toContain('antialias: !!RR_GFX_LEVELS[gfxStartLevel].antialias, preserveDrawingBuffer: false });');
-    const photo = SOURCE.slice(SOURCE.indexOf('      var takePhoto = function() {'), SOURCE.indexOf("addToast('📸 Photo saved');"));
+    const photo = sliceBetween(SOURCE, '      var takePhoto = function() {', "addToast('📸 Photo saved');", { file: TOOL, label: 'takePhoto' });
     expect(photo.indexOf('photoScene._rrRedraw();')).toBeGreaterThan(0);
     expect(photo.indexOf('photoScene._rrRedraw();')).toBeLessThan(photo.indexOf('octx.drawImage(gl3d, 0, 0, w, hH);'));
     // the frame's own drawing is that function: the main view, then the mirror passes
-    const from = SOURCE.indexOf('          var rrDrawFrame = function() {');
-    const to = SOURCE.indexOf('          rrDrawFrame();\n          s3._rrRedraw = rrDrawFrame;', from);
-    expect(from).toBeGreaterThan(0); expect(to).toBeGreaterThan(from);
-    const draw = SOURCE.slice(from, to);
+    const draw = sliceBetween(SOURCE, '          var rrDrawFrame = function() {', '          rrDrawFrame();\n          s3._rrRedraw = rrDrawFrame;', { file: TOOL, label: 'rrDrawFrame' });
     expect(draw).toContain('var _ac=gfxComposer; if(_ac){');
     expect(draw).toContain("rrGfxMirrorPass(s3, T, 'rear'");
     expect(draw.split('shadowMap.needsUpdate = true').length).toBe(2);

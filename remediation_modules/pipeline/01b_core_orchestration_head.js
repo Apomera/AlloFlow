@@ -3079,14 +3079,39 @@ var createDocPipeline = function(deps) {
       : Math.min(requested, _REMEDIATION_DEFAULT_RETENTION_MS);
   };
 
+  var _chunkDbHandle = null;
+  var _chunkDbOpening = null;
+  var _chunkDbExists = function() {
+    if (_chunkDbHandle || _chunkDbOpening) return Promise.resolve(true);
+    if (typeof indexedDB === 'undefined') return Promise.resolve(false);
+    if (typeof indexedDB.databases === 'function') {
+      return Promise.resolve().then(function() {
+        return indexedDB.databases();
+      }).then(function(list) {
+        return Array.isArray(list) && list.some(function(d) { return d && d.name === _CHUNK_DB_NAME; });
+      }).catch(function() { return true; });
+    }
+    return Promise.resolve(true);
+  };
   var _openChunkDB = function() {
-    return new Promise(function(resolve, reject) {
-      if (typeof indexedDB === 'undefined') { reject(new Error('IndexedDB not available')); return; }
+    if (_chunkDbHandle) return Promise.resolve(_chunkDbHandle);
+    if (_chunkDbOpening) return _chunkDbOpening;
+    _chunkDbOpening = new Promise(function(resolve, reject) {
+      if (typeof indexedDB === 'undefined') { _chunkDbOpening = null; reject(new Error('IndexedDB not available')); return; }
       var req = indexedDB.open(_CHUNK_DB_NAME, _CHUNK_DB_VERSION);
       req.onupgradeneeded = function(e) { var db = e.target.result; if (!db.objectStoreNames.contains(_CHUNK_STORE)) db.createObjectStore(_CHUNK_STORE); };
-      req.onsuccess = function(e) { resolve(e.target.result); };
-      req.onerror = function() { reject(req.error); };
+      req.onsuccess = function(e) {
+        var db = e.target.result;
+        _chunkDbHandle = db;
+        _chunkDbOpening = null;
+        var invalidate = function () { if (_chunkDbHandle === db) _chunkDbHandle = null; };
+        try { db.onclose = invalidate; } catch (_) {}
+        try { db.onversionchange = function () { invalidate(); try { db.close(); } catch (_) {} }; } catch (_) {}
+        resolve(db);
+      };
+      req.onerror = function() { _chunkDbOpening = null; reject(req.error); };
     });
+    return _chunkDbOpening;
   };
 
   var _chunkSessionId = function(filename, fileSize, pageCount, documentDigest) {
@@ -3100,12 +3125,17 @@ var createDocPipeline = function(deps) {
   // put could complete AFTER the delete and RESURRECT a supposedly finished checkpoint (the next
   // load then resumes a run that already completed). Every write/delete for a session id now
   // queues behind the previous one; ordering is guaranteed even when callers don't await.
+  // Evict settled keys so long multi-document sessions do not accumulate dead Map entries.
   var _chunkWriteChains = new Map();
   var _chainChunkWrite = function (sessionId, fn) {
     var prev = _chunkWriteChains.get(sessionId) || Promise.resolve();
     var next = prev.catch(function () {}).then(fn);
-    _chunkWriteChains.set(sessionId, next);
-    return next;
+    var tracked = next.then(
+      function (val) { if (_chunkWriteChains.get(sessionId) === tracked) _chunkWriteChains.delete(sessionId); return val; },
+      function (err) { if (_chunkWriteChains.get(sessionId) === tracked) _chunkWriteChains.delete(sessionId); throw err; }
+    );
+    _chunkWriteChains.set(sessionId, tracked);
+    return tracked;
   };
   var saveChunkProgress = function(sessionId, data) {
     if (_remediationSessionOnly()) return Promise.resolve();
@@ -3122,8 +3152,52 @@ var createDocPipeline = function(deps) {
     });
   };
 
+  var _CHUNK_TTL_MS = 24 * 60 * 60 * 1000;
+  var _chunkSweepDone = false;
+  var _sweepStaleChunkProgress = function () {
+    if (_chunkSweepDone) return Promise.resolve();
+    _chunkSweepDone = true;
+    return _openChunkDB().then(function(db) {
+      return new Promise(function(resolve) {
+        try {
+          var tx = db.transaction(_CHUNK_STORE, 'readwrite');
+          var store = tx.objectStore(_CHUNK_STORE);
+          var now = Date.now();
+          var req = store.openCursor();
+          req.onsuccess = function(e) {
+            var cursor = e && e.target && e.target.result;
+            if (!cursor) { resolve(); return; }
+            var key = String(cursor.key || '');
+            var val = cursor.value;
+            var ts = val && (Number(val.savedAt) || Number(val.updatedAt) || Number(val.timestamp));
+            var isChunk = key.indexOf('msdoc_') !== 0;
+            if (isChunk && Number.isFinite(ts) && (now - ts) > _CHUNK_TTL_MS) {
+              try { cursor.delete(); } catch (_) {}
+            }
+            cursor.continue();
+          };
+          req.onerror = function() { resolve(); };
+        } catch (_) { resolve(); }
+      });
+    }).catch(function() {});
+  };
+  var _clearAllChunkProgress = function () {
+    _tabOnlyRanges = null;
+    return _chunkDbExists().then(function(exists) {
+      if (!exists) return true;
+      return _openChunkDB().then(function(db) {
+        return new Promise(function(resolve, reject) {
+          var tx = db.transaction(_CHUNK_STORE, 'readwrite');
+          tx.objectStore(_CHUNK_STORE).clear();
+          tx.oncomplete = function() { resolve(true); };
+          tx.onerror = function() { reject(tx.error); };
+        });
+      });
+    }).catch(function(e) { warnLog('[ChunkProgress] Clear-all failed:', e && e.message); return false; });
+  };
   var loadChunkProgress = function(sessionId) {
     if (_remediationSessionOnly()) return Promise.resolve(null);
+    _sweepStaleChunkProgress();
     return _openChunkDB().then(function(db) {
       return new Promise(function(resolve, reject) {
         var tx = db.transaction(_CHUNK_STORE, 'readonly');
@@ -3134,15 +3208,21 @@ var createDocPipeline = function(deps) {
     }).catch(function(e) { warnLog('[ChunkProgress] Load failed:', e.message); return null; });
   };
 
+  // Never gate DELETE operations on _remediationSessionOnly(): switching to
+  // "This tab only" on a shared device must still allow erasing prior IndexedDB data.
+  // Check _chunkDbExists() first so deleting in "This tab only" mode never creates
+  // a brand-new empty IndexedDB database on disk when none existed before.
   var clearChunkProgress = function(sessionId) {
-    if (_remediationSessionOnly()) return Promise.resolve();
     return _chainChunkWrite(sessionId, function () {
-      return _openChunkDB().then(function(db) {
-        return new Promise(function(resolve, reject) {
-          var tx = db.transaction(_CHUNK_STORE, 'readwrite');
-          tx.objectStore(_CHUNK_STORE).delete(sessionId);
-          tx.oncomplete = function() { resolve(); };
-          tx.onerror = function() { reject(tx.error); };
+      return _chunkDbExists().then(function(exists) {
+        if (!exists) return;
+        return _openChunkDB().then(function(db) {
+          return new Promise(function(resolve, reject) {
+            var tx = db.transaction(_CHUNK_STORE, 'readwrite');
+            tx.objectStore(_CHUNK_STORE).delete(sessionId);
+            tx.oncomplete = function() { resolve(); };
+            tx.onerror = function() { reject(tx.error); };
+          });
         });
       }).catch(function(e) { warnLog('[ChunkProgress] Clear failed:', e.message); });
     });
@@ -3324,18 +3404,20 @@ var createDocPipeline = function(deps) {
   };
 
   // Erase a session record entirely (user clicked "Clear saved progress").
+  // Always also remove any persisted IndexedDB copy even when "This tab only" is active,
+  // without creating an empty database when no IndexedDB store exists yet.
   var clearMultiSession = function(sessionId) {
     return _chainChunkWrite(sessionId, function () {
-      if (_remediationSessionOnly()) {
-        if (_tabOnlyRanges && _tabOnlyRanges.id === sessionId) _tabOnlyRanges = null;
-        return;
-      }
-      return _openChunkDB().then(function(db) {
-        return new Promise(function(resolve, reject) {
-          var tx = db.transaction(_CHUNK_STORE, 'readwrite');
-          tx.objectStore(_CHUNK_STORE).delete(sessionId);
-          tx.oncomplete = function() { resolve(); };
-          tx.onerror = function() { reject(tx.error); };
+      if (_tabOnlyRanges && _tabOnlyRanges.id === sessionId) _tabOnlyRanges = null;
+      return _chunkDbExists().then(function(exists) {
+        if (!exists) return;
+        return _openChunkDB().then(function(db) {
+          return new Promise(function(resolve, reject) {
+            var tx = db.transaction(_CHUNK_STORE, 'readwrite');
+            tx.objectStore(_CHUNK_STORE).delete(sessionId);
+            tx.oncomplete = function() { resolve(); };
+            tx.onerror = function() { reject(tx.error); };
+          });
         });
       }).catch(function(e) { warnLog('[MultiSession] Clear failed:', e && e.message); });
     });
@@ -3737,16 +3819,15 @@ var createDocPipeline = function(deps) {
     const srcT = _norm(_strip(original));
     if (!outT || !srcT) return { suspected: false, reason: 'empty' };
     // Numbers: only >=2 significant digits (ignore single-digit ordinals/list markers, which
-    // are the dominant false-positive source). Exact token match; large numbers allow +/-10%.
+    // are the dominant false-positive source). Exact token match — do not waive +/-10% drift
+    // (which silently masked changed years like 1945->1995 or dosages like 500 mg->545 mg).
     const _nums = (s) => (s.match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => x.replace(/,/g, '')).filter(x => x.replace(/\D/g, '').length >= 2);
     const srcNums = _nums(srcT);
     const srcNumSet = new Set(srcNums);
     const fabricatedNumbers = [];
     for (const n of _nums(outT)) {
       if (srcNumSet.has(n)) continue;
-      const val = parseFloat(n);
-      const fuzzy = isFinite(val) && val >= 100 && srcNums.some(s => { const sv = parseFloat(s); return isFinite(sv) && sv > 0 && Math.abs(sv - val) / Math.max(sv, val) < 0.10; });
-      if (!fuzzy) fabricatedNumbers.push(n);
+      fabricatedNumbers.push(n);
     }
     const _urls = (s) => (s.match(/https?:\/\/[^\s)"'<>]+/g) || []);
     const srcUrls = new Set(_urls(srcT));
@@ -3756,8 +3837,9 @@ var createDocPipeline = function(deps) {
     const fabricatedDates = _dates(outT).filter(d => !srcDates.has(d));
     // Conservative bulk-fabrication signal: only fire when grounding is low AND the output
     // expanded a lot — i.e. a wall of un-sourced prose, not paraphrase or a11y markup.
-    const _stop = new Set(['the','a','an','is','are','in','on','at','to','and','or','but','for','of','with','as','by','was','be','been','this','that','it','from','its','has','have','will','not']);
-    const _toks = (s) => s.split(/[^a-z0-9À-ɏ]+/).filter(t => t.length >= 3 && !_stop.has(t));
+    // Keep negation words ('not', 'no') out of _stop so polarity inversions stay visible.
+    const _stop = new Set(['the','a','an','is','are','in','on','at','to','and','or','but','for','of','with','as','by','was','be','been','this','that','it','from','its','has','have','will']);
+    const _toks = (s) => s.split(/[^a-z0-9À-ɏ]+/).filter(t => (t.length >= 3 || t === 'no') && !_stop.has(t));
     const outTokSet = new Set(_toks(outT));
     const srcTokSet = new Set(_toks(srcT));
     let matched = 0;
@@ -3789,6 +3871,7 @@ var createDocPipeline = function(deps) {
       : null;
     let readingInput = original, readingOutput = fixed;
     let readingPreParsed = null;
+    let _polarityChanged = false;
     const sizeFloor = (opts && opts.sizeFloor) || 0.95;
     const textFloor = (opts && opts.textFloor) || 0.97;
     // Upper-bound ceilings — symmetric to the floors above. Catches the
@@ -4295,8 +4378,9 @@ var createDocPipeline = function(deps) {
             }
             return 'document-encoding';
           };
-          return nodes(doc, 'form,input,select,textarea,button').map(el => {
-          const attrs = ['name','type','value','checked','selected','multiple','disabled','readonly','required','min','max','step','pattern','action','method','enctype','formaction','formmethod','formenctype','placeholder','aria-checked','aria-valuenow'];
+          return nodes(doc, 'form,input,select,textarea,button,[role="checkbox"],[role="radio"],[role="switch"],[role="slider"],[role="spinbutton"],[role="combobox"]').map(el => {
+          const BOOL_ATTRS = new Set(['checked','selected','multiple','disabled','readonly','required']);
+          const attrs = ['name','type','value','checked','selected','multiple','disabled','readonly','required','min','max','step','pattern','action','method','enctype','formaction','formmethod','formenctype','placeholder','role','aria-checked','aria-valuenow','aria-disabled'];
           const labels = labelsByControl.get(el) || [];
           const form = domValue(el, 'tagName') === 'FORM' ? null : el.form;
           const owner = form ? (formIndexes.get(form) ?? -1) : -1;
@@ -4327,7 +4411,11 @@ var createDocPipeline = function(deps) {
           // ordered description/details/error associations. Empty source targets
           // may acquire wording during a legitimate accessibility repair.
           const relationships = ['aria-describedby', 'aria-details', 'aria-errormessage'].map(attr => references(attr).map(referenceText));
-          const attributeState = attrs.map(name => name === 'type' && domValue(el, 'tagName') === 'INPUT' ? el.type : attribute(el, name));
+          const attributeState = attrs.map(name => {
+            if (name === 'type' && domValue(el, 'tagName') === 'INPUT') return el.type;
+            if (BOOL_ATTRS.has(name)) return hasAttribute(el, name);
+            return attribute(el, name);
+          });
           // Boolean DOM properties preserve validation behavior without treating
           // alternate boolean-attribute spelling as a change.
           const validationBypass = domValue(el, 'tagName') === 'FORM' ? domValue(el, 'noValidate')
@@ -4529,13 +4617,26 @@ var createDocPipeline = function(deps) {
           const a = Array.from(before.querySelectorAll(selector)), b = Array.from(after.querySelectorAll(selector));
           const caption = el => el && Array.from(domValue(el, 'children')).find(n => /^(FIGCAPTION|CAPTION)$/.test(n.tagName));
           const captionText = el => String(domValue(el, 'textContent') || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+          const figureImgSrcs = el => selector === 'figure' && el
+            ? Array.from(el.querySelectorAll('img')).map(im => String(im.getAttribute('src') || '').trim())
+            : [];
+          const docSrcNums = new Set((String(before.body.textContent || '').match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => x.replace(/,/g, '')).filter(x => x.replace(/\D/g, '').length >= 2));
           // (2026-11-09) Except an sr-only table caption: the pipeline wrote it (see _noGeneratedCaptions above), so the
           // fixer may correct it; a caption the source prints renders visibly and stays protected.
           const generated = el => !!(el && el.tagName === 'CAPTION' && /\bsr-only\b/.test(String(domValue(el, 'className') || '')));
           for (let i = 0; i < a.length; i++) {
             const ac = caption(a[i]), bc = caption(b[i]);
+            if (selector === 'figure' && b[i] && JSON.stringify(figureImgSrcs(a[i])) !== JSON.stringify(figureImgSrcs(b[i]))) {
+              return rejectAt('image-association-changed', 'figure:' + (i + 1));
+            }
             if (ac && !generated(ac) && (!bc || captionText(ac) !== captionText(bc))) {
               return rejectAt(selector === 'figure' ? 'image-association-changed' : 'table-content-changed', (selector === 'figure' ? 'figure:' : 'table:') + (i + 1));
+            }
+            if (!ac && bc && !generated(bc)) {
+              const addedNums = (captionText(bc).match(/\d[\d,]*(?:\.\d+)?/g) || []).map(x => x.replace(/,/g, '')).filter(x => x.replace(/\D/g, '').length >= 2);
+              if (addedNums.some(n => !docSrcNums.has(n))) {
+                return rejectAt('source-value-changed', (selector === 'figure' ? 'figure:' : 'table:') + (i + 1));
+              }
             }
             if (ac && bc && JSON.stringify(inlineScriptState(nodes(ac, 'sup,sub'), sourceLinks, ac)) !== JSON.stringify(inlineScriptState(nodes(bc, 'sup,sub'), outputLinks, bc)))
               return rejectAt('math-content-changed', (selector === 'figure' ? 'figure:' : 'table:') + (i + 1));
@@ -4560,9 +4661,40 @@ var createDocPipeline = function(deps) {
         // are replaced: a superscript inside a link is still source mathematics.
         const sourceScripts = nodes(before, 'sup,sub'), outputScripts = nodes(after, 'sup,sub');
         if (JSON.stringify(inlineScriptState(sourceScripts, sourceLinks)) !== JSON.stringify(inlineScriptState(outputScripts, outputLinks))) return rejectAt('math-content-changed', 'document');
+        // Restrict link-anchor edits before normalizing anchor text: only allow rewriting
+        // an anchor when its original text was a generic stub/URL or the new text preserves
+        // all original anchor words in order (blocks "Optional reading" -> "Required exam").
+        // Normalize thousands-separator commas inside numbers so equivalent formatting
+        // (e.g. "1000x²" -> "1,000x²") remains allowed.
+        const _genericLinkStubRe = /^(?:click\s+here|here|read\s+more|more|learn\s+more|link|this\s+link|view|view\s+more|download|details|website|page|info|see\s+more|open|go|https?:\/\/\S+|www\.\S+|[a-z0-9.-]+\.[a-z]{2,}(?:\/\S*)?)$/i;
+        const _normLinkComparable = (str) => norm(str).toLowerCase().replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+        for (let li = 0; li < sourceLinks.length; li++) {
+          const sTxt = _normLinkComparable(sourceLinks[li] && sourceLinks[li].textContent);
+          const oTxt = _normLinkComparable(outputLinks[li] && outputLinks[li].textContent);
+          if (!sTxt || sTxt === oTxt || _genericLinkStubRe.test(sTxt)) continue;
+          const sWords = sTxt.split(/\s+/).filter(Boolean);
+          const oWords = oTxt.split(/\s+/).filter(Boolean);
+          let wi = 0;
+          for (const ow of oWords) if (wi < sWords.length && ow === sWords[wi]) wi++;
+          if (wi < sWords.length) {
+            return rejectAt('link-text-meaning-changed', 'link:' + (li + 1));
+          }
+        }
         // Anchor labels can become descriptive without authorizing href changes.
         sourceLinks.forEach((anchor, index) => { anchor.textContent = ' ' + markerPrefix + 'link' + index + ' '; });
         outputLinks.forEach((anchor, index) => { anchor.textContent = ' ' + markerPrefix + 'link' + index + ' '; });
+        // Capture ordered polarity / deontic / quantifier inventory here (after link stubs
+        // are normalized, before numeric normalization); checked right after reading-order so
+        // deletions keep their canonical 'source-reading-order-changed' reason while silent
+        // polarity/modality insertions ("are expected" -> "are not expected") are blocked.
+        const _polarityInventory = (doc) => {
+          const clone = doc.body.cloneNode(true);
+          clone.querySelectorAll('.sr-only,[class*="sr-only"]').forEach(el => el.remove());
+          const t = norm(clone.textContent).toLowerCase();
+          const re = /\b(?:at\s+least|at\s+most|more\s+than|less\s+than|cannot|can't|won't|don't|doesn't|didn't|isn't|aren't|wasn't|weren't|shouldn't|mustn't|not|no|never|none|neither|nor|without|except|unless|only|must|shall|may|should)\b/g;
+          return (t.match(re) || []).join('|');
+        };
+        _polarityChanged = _polarityInventory(before) !== _polarityInventory(after);
         // (2026-11-29) The 12 source words on each side of an image must still be on that side of it, in
         // order, within reach of it. Words a fix ADDS beside an image are allowed (up to 40 a side). The two
         // windows used to have to be identical, which refused every heading placed next to a letterhead image
@@ -4624,6 +4756,7 @@ var createDocPipeline = function(deps) {
     } catch (_) { _roWarn = { droppedToken: null, beforeCount: 0, afterCount: 0, uncheckable: true }; }
     // (2026-11-29) An order check that errors refuses under the source contract instead of passing.
     if (strictContent && _roWarn) return { accepted: false, reason: _roWarn.uncheckable ? 'source-contract-uncheckable' : 'source-reading-order-changed' };
+    if (strictContent && _polarityChanged) return { accepted: false, reason: 'polarity-or-modality-changed', sourceLocation: 'document' };
     // Content-fabrication (hallucination) signal — WARN-ONLY, faithful path only. Attaches
     // a `fabrication` report to the accepted decision; never flips `accepted` (see
     // detectFabrication). The caller surfaces it so the teacher can verify before
@@ -4727,24 +4860,31 @@ var createDocPipeline = function(deps) {
   const HTML_FIX_CHUNK = _localHtmlChunkChars(GEMINI_CHUNK_CHARS); // S6: shared chunk budget; local backends get model-aware smaller chunks
   const splitHtmlOnTagBoundary = (html, size) => {
     if (!html || html.length <= size) return [html || ''];
-    // H-6 (2026-06-24): never cut a chunk INSIDE a table/list/figure/dl. A boundary between </td> and <td>
-    // (or </li>/<li>, or inside a <figure>) lets the per-chunk fixer duplicate a header row, drop continuation
-    // rows, or orphan a cell — none of which the char-count gate catches. So: precompute the SAFE cut points
-    // (just after a tag, at container-depth 0), prefer the last one before the target, and let a chunk GROW
-    // (up to 2×) to keep a container whole; only fall back to a raw '>' cut when a single container is larger
-    // than that cap (a genuinely huge table — rare; a mid-table split beats a 5× chunk that blows the budget).
-    var CONTAINER = /^(?:table|ul|ol|figure|dl)$/i;
-    var tagRe = /<(\/?)([a-zA-Z][\w-]*)\b[^>]*>/g;
-    // (2026-10-27) blockSafe: just after a CLOSING block tag (the audit splitter's _AUDIT_BLOCK_CLOSE set, kept
-    // local: harnesses load this function alone). Any depth-0 tag end also counted, so a fragment could end
-    // after "<p>" or "</strong>" mid-sentence (civics fix pass).
-    var BLOCK = /^(?:p|div|section|article|aside|header|footer|nav|main|h[1-6]|ul|ol|dl|li|table|figure|figcaption|blockquote|pre|details|form|fieldset|script|style)$/i;
+    // H-6 (2026-06-24): never cut a chunk INSIDE a table/list/figure/dl/math/svg/form/fieldset/details/blockquote.
+    // Quote-aware and HTML-comment-skipping so `alt="x > 0"` or `<!-- <table> -->` never corrupts boundaries.
+    var CONTAINER = /^(?:table|ul|ol|figure|dl|math|svg|form|fieldset|details|blockquote)$/i;
+    var RAW = /^(?:script|style)$/i;
+    var tagRe = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
+    var BLOCK = /^(?:p|div|section|article|aside|header|footer|nav|main|h[1-6]|ul|ol|dl|li|table|figure|figcaption|blockquote|pre|details|form|fieldset|math|svg|script|style)$/i;
+    var lower = html.toLowerCase();
     var safe = [], blockSafe = [], depth = 0, m;
     while ((m = tagRe.exec(html))) {
-      if (CONTAINER.test(m[2])) { if (m[1] === '/') { if (depth > 0) depth--; } else { depth++; } }
+      if (!m[2]) continue; // skip HTML comments
+      var closing = m[1] === '/';
+      var isSelfClosing = !closing && /\/\s*>$/.test(m[0]);
+      if (!closing && !isSelfClosing && RAW.test(m[2])) {
+        var closeAt = lower.indexOf('</' + m[2].toLowerCase(), tagRe.lastIndex);
+        if (closeAt === -1) break;
+        var gt = html.indexOf('>', closeAt);
+        var after = gt === -1 ? html.length : gt + 1;
+        tagRe.lastIndex = after;
+        if (depth === 0) { safe.push(after); blockSafe.push(after); }
+        continue;
+      }
+      if (!isSelfClosing && CONTAINER.test(m[2])) { if (closing) { if (depth > 0) depth--; } else { depth++; } }
       if (depth === 0) {
         safe.push(m.index + m[0].length);   // safe to END a chunk right after this top-level tag
-        if (m[1] === '/' && BLOCK.test(m[2])) blockSafe.push(m.index + m[0].length);
+        if ((closing || isSelfClosing) && BLOCK.test(m[2])) blockSafe.push(m.index + m[0].length);
       }
     }
     var chunks = [], i = 0, sp = 0, bp = 0;
@@ -4793,21 +4933,23 @@ var createDocPipeline = function(deps) {
   // (up to 2×, as the fix-pass splitter does) to finish a giant container; an early boundary;
   // the legacy cut after the next '>' within 200 chars; a raw cut. A text run larger than the
   // budget (one huge <p>) still cuts raw, as before.
-  const _AUDIT_BLOCK_CLOSE = /^(?:p|div|section|article|aside|header|footer|nav|main|h[1-6]|ul|ol|dl|li|table|figure|figcaption|blockquote|pre|details|form|fieldset|script|style)$/i;
+  const _AUDIT_BLOCK_CLOSE = /^(?:p|div|section|article|aside|header|footer|nav|main|h[1-6]|ul|ol|dl|li|table|figure|figcaption|blockquote|pre|details|form|fieldset|math|svg|script|style)$/i;
   const splitHtmlForAudit = (html, size, overlap) => {
     html = String(html || '');
     size = Math.max(1000, Number(size) || 16000);
     overlap = Math.max(0, Math.min(Number(overlap) || 0, Math.floor(size / 2)));
     if (html.length <= size) return [html];
-    const CONTAINER = /^(?:table|ul|ol|figure|dl)$/i;
+    const CONTAINER = /^(?:table|ul|ol|figure|dl|math|svg|form|fieldset|details|blockquote)$/i;
     const RAW = /^(?:script|style)$/i;
-    const tagRe = /<(\/?)([a-zA-Z][\w-]*)\b[^>]*>/g;
+    const tagRe = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*>/g;
     const lower = html.toLowerCase();
     const blockEnds = [], tagEnds = [];
     let depth = 0, m;
     while ((m = tagRe.exec(html))) {
+      if (!m[2]) continue; // skip HTML comments
       const closing = m[1] === '/', name = m[2];
-      if (!closing && RAW.test(name)) {
+      const isSelfClosing = !closing && /\/\s*>$/.test(m[0]);
+      if (!closing && !isSelfClosing && RAW.test(name)) {
         const closeAt = lower.indexOf('</' + name.toLowerCase(), tagRe.lastIndex);
         if (closeAt === -1) break;
         const gt = html.indexOf('>', closeAt);
@@ -4816,11 +4958,11 @@ var createDocPipeline = function(deps) {
         if (depth === 0) { tagEnds.push(after); blockEnds.push(after); }
         continue;
       }
-      if (CONTAINER.test(name)) { if (closing) { if (depth > 0) depth--; } else depth++; }
+      if (!isSelfClosing && CONTAINER.test(name)) { if (closing) { if (depth > 0) depth--; } else depth++; }
       if (depth === 0) {
         const after = m.index + m[0].length;
         tagEnds.push(after);
-        if (closing && _AUDIT_BLOCK_CLOSE.test(name)) blockEnds.push(after);
+        if ((closing || isSelfClosing) && _AUDIT_BLOCK_CLOSE.test(name)) blockEnds.push(after);
       }
     }
     // Largest value in (min, max]; smallest value in [min, max). Both arrays are ascending.
@@ -5208,23 +5350,26 @@ var createDocPipeline = function(deps) {
     let converted = 0;
     const usedNames = {};
     byNode.forEach((arr, node) => {
-      arr.sort((x, y) => y.start - x.start);
-      arr.forEach((h) => {
+      // Build one DocumentFragment across all hits in ascending offset order so
+      // multiple blanks in a single text node (e.g. "Name: _____ Date: _____")
+      // never detach `node` before subsequent hits are processed.
+      arr.sort((x, y) => x.start - y.start);
+      const text = node.nodeValue || '';
+      const frag = doc.createDocumentFragment();
+      let cursor = 0;
+      for (let hi = 0; hi < arr.length; hi++) {
+        const h = arr[hi];
+        if (h.start < cursor) continue; // overlapping range guard
         const ov = accepted[h.id] || {};
         const label = String(ov.label != null ? ov.label : h.label || '').trim();
         const base = (label || 'field').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'field';
-        // Collision-proof on the ASSEMBLED name (audit 2026-06-13): keying
-        // the counter on `base` alone let a distinct label collide with an
-        // already-suffixed name (e.g. 'date' #2 → 'date_2' clashing with a
-        // real 'date_2' field). Increment until the final name is unused.
         let name = base, _k = 1;
         while (usedNames[name]) { _k++; name = base + '_' + _k; }
         usedNames[name] = true;
-        const text = node.nodeValue || '';
-        const beforeTxt = text.slice(0, h.start);
-        const afterTxt = text.slice(h.start + h.len);
-        const frag = doc.createDocumentFragment();
+        const beforeTxt = text.slice(cursor, h.start);
         if (beforeTxt) frag.appendChild(doc.createTextNode(beforeTxt));
+        const nextStart = (hi + 1 < arr.length) ? arr[hi + 1].start : text.length;
+        const segmentAfter = text.slice(h.start + h.len, nextStart);
         const input = doc.createElement('input');
         input.setAttribute('data-allo-field', h.kind);
         input.setAttribute('name', name);
@@ -5234,20 +5379,25 @@ var createDocPipeline = function(deps) {
           if (label) input.setAttribute('aria-label', label);
           else input.setAttribute('aria-label', 'Fill-in field');
           frag.appendChild(input);
-          if (afterTxt) frag.appendChild(doc.createTextNode(afterTxt));
+          cursor = h.start + h.len;
         } else {
           input.setAttribute('type', 'checkbox');
-          // Wrap glyph+following-text into a label for implicit association.
           const lab = doc.createElement('label');
           lab.setAttribute('style', 'display:inline-flex;align-items:baseline;gap:6px');
           lab.appendChild(input);
-          if (afterTxt) lab.appendChild(doc.createTextNode(afterTxt));
-          else if (label) lab.appendChild(doc.createTextNode(label));
+          if (segmentAfter.trim()) {
+            lab.appendChild(doc.createTextNode(segmentAfter));
+            cursor = nextStart;
+          } else {
+            if (label) lab.appendChild(doc.createTextNode(label));
+            cursor = h.start + h.len;
+          }
           frag.appendChild(lab);
         }
-        node.parentNode.replaceChild(frag, node);
         converted++;
-      });
+      }
+      if (cursor < text.length) frag.appendChild(doc.createTextNode(text.slice(cursor)));
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
     });
     const result = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
     return { html: result, converted };
@@ -7667,7 +7817,7 @@ var createDocPipeline = function(deps) {
           const textOk = rewritten && textCharCount(rewritten) >= textCharCount(chunk) * 0.95;
           const tokensOk = tokensAfter >= tokensBefore;
           const gateCheck = (rewritten && lengthOk && textOk && tokensOk && typeof acceptFixedHtmlDetailed === 'function')
-            ? acceptFixedHtmlDetailed(rewritten, chunk)
+            ? acceptFixedHtmlDetailed(rewritten, chunk, { fragment: !isFirst || !isLast, strictContent: true })
             : { accepted: Boolean(rewritten && lengthOk && textOk && tokensOk), reason: 'basic-gate' };
           if (rewritten && lengthOk && textOk && tokensOk && gateCheck.accepted) {
             chunk = rewritten;
@@ -8140,12 +8290,41 @@ var createDocPipeline = function(deps) {
         c.selectors.push(sel);
       }
     }
+    // Drop descendant clusters when an ancestor section is already clustered (merge their rules into the ancestor)
+    const sectionList = Array.from(clusters.keys());
+    for (const child of sectionList) {
+      let ancestor = child.parentElement;
+      while (ancestor && ancestor !== doc.body) {
+        if (clusters.has(ancestor)) {
+          const parentMeta = clusters.get(ancestor);
+          const childMeta = clusters.get(child);
+          childMeta.ruleIds.forEach((id) => parentMeta.ruleIds.add(id));
+          childMeta.targetedRules.forEach((id) => parentMeta.targetedRules.add(id));
+          childMeta.selectors.forEach((sel) => parentMeta.selectors.push(sel));
+          clusters.delete(child);
+          break;
+        }
+        ancestor = ancestor.parentElement;
+      }
+    }
+    const _sectionDomPath = (node) => {
+      const path = [];
+      let cur = node;
+      while (cur && cur !== doc.body && cur.parentElement) {
+        const idx = Array.prototype.indexOf.call(cur.parentElement.children, cur);
+        if (idx < 0) return null;
+        path.unshift(idx);
+        cur = cur.parentElement;
+      }
+      return cur === doc.body && path.length ? path : null;
+    };
     const result = [];
     for (const [section, meta] of clusters.entries()) {
       if (meta.selectors.length > MAX_VIOLATIONS_PER_CLUSTER) continue;
       result.push({
         sectionTag: (section.tagName || 'section').toLowerCase(),
         sectionHtml: section.outerHTML,
+        domPath: _sectionDomPath(section),
         ruleIds: Array.from(meta.ruleIds),
         targetedRules: Array.from(meta.targetedRules),
         violationCount: meta.selectors.length,
@@ -8158,8 +8337,10 @@ var createDocPipeline = function(deps) {
   // Section-scoped Gemini prompt. Tighter than Tier 3's whole-document prompt;
   // looser than Tier 2's single-element prompt. The model is told exactly what
   // section it's seeing and exactly which violations to address.
-  const sectionScopedFixCluster = async (cluster) => {
+  const sectionScopedFixCluster = async (cluster, opts) => {
     if (!callGemini) return cluster.sectionHtml;
+    const _sOpts = opts || {};
+    if ((_sOpts.signal && _sOpts.signal.aborted) || (typeof _sOpts.shouldAbort === 'function' && _sOpts.shouldAbort())) return cluster.sectionHtml;
     const ruleList = cluster.ruleIds.map(id => '- ' + id).join('\n');
     const _sectionRuleData = _neutralizePromptFence(ruleList);
     const _sectionHtmlData = _neutralizePromptFence(cluster.sectionHtml);
@@ -8177,7 +8358,7 @@ var createDocPipeline = function(deps) {
       'Return ONLY the rewritten <' + cluster.sectionTag + '> element. No explanation.\n' +
       'No markdown fences. No JSON wrapping. The opening and closing tag names must match the input.';
     try {
-      let raw = _restoreNeutralizedPromptFences(await callGemini(prompt, false));
+      let raw = _restoreNeutralizedPromptFences(await callGemini(prompt, false, false, null, null, _sOpts.signal || null, _sOpts.owner || null));
       if (!raw) return cluster.sectionHtml;
       raw = raw.trim().replace(/^```[a-z]*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
       if (!raw.startsWith('<')) return cluster.sectionHtml;
@@ -8186,8 +8367,16 @@ var createDocPipeline = function(deps) {
         warnLog('[Tier2.5] section tag mismatch (expected ' + cluster.sectionTag + ', got ' + (newTagMatch ? newTagMatch[1] : '?') + ') — reject');
         return cluster.sectionHtml;
       }
+      if (typeof acceptFixedHtmlDetailed === 'function') {
+        const gate = acceptFixedHtmlDetailed(raw, cluster.sectionHtml, { fragment: true, strictContent: true });
+        if (!gate || !gate.accepted) {
+          warnLog('[Tier2.5] section rewrite rejected by content gate (' + ((gate && gate.reason) || 'rejected') + ')');
+          return cluster.sectionHtml;
+        }
+      }
       return raw;
     } catch (e) {
+      if ((e && (e.name === 'AbortError' || e.isAbort)) || (_sOpts.signal && _sOpts.signal.aborted)) throw e;
       warnLog('[Tier2.5] section fix call failed:', e && e.message);
       return cluster.sectionHtml;
     }
@@ -8197,31 +8386,80 @@ var createDocPipeline = function(deps) {
   // HTML and a stats object. Reuses acceptOrRevertSubtreeFix for the verdict
   // (the math is identical: targeted violations must strictly decrease, no new
   // violations allowed).
-  const runTier2_5SectionScopedFixes = async (htmlContent, axeResult) => {
+  const runTier2_5SectionScopedFixes = async (htmlContent, axeResult, opts) => {
+    const _opts = opts || {};
     const stats = { clustersConsidered: 0, accepted: 0, rejected: 0, violationsFixed: 0, rejections: [] };
     if (!htmlContent || !axeResult) return { html: htmlContent, stats };
+    const _aborted = () => !!((_opts.signal && _opts.signal.aborted) || (typeof _opts.shouldAbort === 'function' && _opts.shouldAbort()));
+    if (_aborted()) return { html: htmlContent, stats };
     const clusters = clusterAxeViolationsBySection(htmlContent, axeResult);
     if (clusters.length === 0) return { html: htmlContent, stats };
     stats.clustersConsidered = clusters.length;
     warnLog('[Tier2.5] considering ' + clusters.length + ' section-scoped cluster(s)');
-    const proposals = await Promise.all(clusters.map(async (cluster) => {
-      const rewritten = await sectionScopedFixCluster(cluster);
-      const verdict = await acceptOrRevertSubtreeFix(cluster.sectionHtml, rewritten, cluster.targetedRules);
-      return { cluster, rewritten, verdict };
-    }));
+    const docStyleCss = (String(htmlContent).match(/<style\b[^>]*>([\s\S]*?)<\/style>/gi) || [])
+      .map((b) => b.replace(/^<style\b[^>]*>|<\/style>$/gi, ''))
+      .join('\n')
+      .slice(0, 65536);
+    const proposals = [];
+    for (let bi = 0; bi < clusters.length; bi += 3) {
+      if (_aborted()) break;
+      const slice = clusters.slice(bi, bi + 3);
+      const batch = await Promise.all(slice.map(async (cluster) => {
+        if (_aborted()) return { cluster, rewritten: cluster.sectionHtml, verdict: { accepted: false, reason: 'aborted' } };
+        const rewritten = await sectionScopedFixCluster(cluster, _opts);
+        if (_aborted()) return { cluster, rewritten: cluster.sectionHtml, verdict: { accepted: false, reason: 'aborted' } };
+        const verdict = await acceptOrRevertSubtreeFix(cluster.sectionHtml, rewritten, cluster.targetedRules, docStyleCss);
+        return { cluster, rewritten, verdict };
+      }));
+      proposals.push(...batch);
+    }
+    const replaceSectionCandidate = (docHtml, cluster, rewritten) => {
+      if (Array.isArray(cluster.domPath) && cluster.domPath.length && typeof DOMParser !== 'undefined') {
+        try {
+          const parsed = new DOMParser().parseFromString(docHtml, 'text/html');
+          let target = parsed && parsed.body;
+          for (let pi = 0; target && pi < cluster.domPath.length; pi++) {
+            target = target.children[cluster.domPath[pi]];
+          }
+          if (target && target.outerHTML === cluster.sectionHtml) {
+            const tpl = parsed.createElement('template');
+            tpl.innerHTML = rewritten;
+            const replacement = tpl.content.firstElementChild;
+            if (replacement && tpl.content.children.length === 1) {
+              target.replaceWith(replacement);
+              const doctype = /^<!DOCTYPE[^>]*>/i.test(docHtml) ? docHtml.match(/^<!DOCTYPE[^>]*>/i)[0] + '\n' : '';
+              return doctype + parsed.documentElement.outerHTML;
+            }
+          }
+        } catch (_) {}
+      }
+      const idx = docHtml.indexOf(cluster.sectionHtml);
+      if (idx === -1) return null;
+      return docHtml.substring(0, idx) + rewritten + docHtml.substring(idx + cluster.sectionHtml.length);
+    };
     let working = htmlContent;
     proposals
       .filter(p => p.verdict.accepted)
       .sort((a, b) => b.cluster.sectionHtml.length - a.cluster.sectionHtml.length)
       .forEach(p => {
-        const idx = working.indexOf(p.cluster.sectionHtml);
-        if (idx === -1) {
+        const candidate = replaceSectionCandidate(working, p.cluster, p.rewritten);
+        if (candidate === null) {
           stats.rejected++;
           stats.rejections.push({ rules: p.cluster.ruleIds.join(','), reason: 'section-not-found-after-prior-replacement' });
           warnLog('[Tier2.5] section lost after sibling replacement — skipping ' + p.cluster.ruleIds.join(','));
           return;
         }
-        working = working.substring(0, idx) + p.rewritten + working.substring(idx + p.cluster.sectionHtml.length);
+        if (typeof acceptFixedHtmlDetailed === 'function') {
+          const contentGate = acceptFixedHtmlDetailed(candidate, working, { strictContent: true });
+          if (!contentGate || !contentGate.accepted) {
+            stats.rejected++;
+            const gateReason = (contentGate && contentGate.reason) || 'content-not-preserved';
+            stats.rejections.push({ rules: p.cluster.ruleIds.join(','), reason: 'content-gate:' + gateReason });
+            warnLog('[Tier2.5] content gate rejected <' + p.cluster.sectionTag + '> cluster (' + p.cluster.ruleIds.join(',') + '): ' + gateReason);
+            return;
+          }
+        }
+        working = candidate;
         stats.accepted++;
         stats.violationsFixed += (p.verdict.targetedBefore - p.verdict.targetedAfter);
         warnLog('[Tier2.5] accepted <' + p.cluster.sectionTag + '> cluster (' + p.cluster.ruleIds.join(',') + '): ' + p.verdict.reason);
@@ -8423,12 +8661,94 @@ var createDocPipeline = function(deps) {
     const _rangeHtml = (rg) => (rg && (rg.html || rg.remediatedHtml)) || '';
     const firstRange = sorted[0];
     const lastRange = sorted[sorted.length - 1];
-    const preamble = _extractPreamble(_rangeHtml(firstRange)) ||
+    let preamble = _extractPreamble(_rangeHtml(firstRange)) ||
       '<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="UTF-8"><title>Multi-session remediated document</title></head>\n<body>\n<main id="main-content" role="main">\n';
-    const postamble = _extractPostamble(_rangeHtml(lastRange)) || '\n</main>\n</body>\n</html>\n';
+    let postamble = _extractPostamble(_rangeHtml(lastRange)) || '\n</main>\n</body>\n</html>\n';
+    // Keep <main>...</main> balanced even when firstRange and lastRange disagree on having <main>.
+    const _preHasMain = /<main\b[^>]*>/i.test(preamble);
+    const _postHasMain = /<\/main>/i.test(postamble);
+    if (_preHasMain && !_postHasMain) {
+      postamble = /<\/body>/i.test(postamble) ? postamble.replace(/<\/body>/i, '</main>\n</body>') : ('\n</main>\n' + postamble);
+    } else if (!_preHasMain && _postHasMain) {
+      preamble = preamble + '\n<main id="main-content" role="main">\n';
+    }
+    // Merge unique <style> blocks from ranges 2..N into <head> so later ranges keep their CSS.
+    const existingStyles = new Set((preamble.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) || []).map((s) => s.trim()));
+    const extraStyles = [];
+    for (let si = 1; si < sorted.length; si++) {
+      const rStyles = _rangeHtml(sorted[si]).match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) || [];
+      for (const st of rStyles) {
+        const trimmedSt = st.trim();
+        if (trimmedSt && !existingStyles.has(trimmedSt)) {
+          existingStyles.add(trimmedSt);
+          extraStyles.push(trimmedSt);
+        }
+      }
+    }
+    if (extraStyles.length && /<\/head>/i.test(preamble)) {
+      preamble = preamble.replace(/<\/head>/i, () => '\n' + extraStyles.join('\n') + '\n</head>');
+    }
+    const _seenIds = new Set();
+    // Seed _seenIds with IDs already present in preamble and postamble so merged ranges cannot collide with them.
+    (preamble + '\n' + postamble).replace(/\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/gi, (m, dq, sq) => {
+      const id = dq != null ? dq : sq;
+      if (id) _seenIds.add(id);
+      return m;
+    });
+    const _namespaceRangeIds = (bodyHtml, rangeIdx) => {
+      const renameMap = new Map();
+      const idsInRange = [];
+      bodyHtml.replace(/\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/gi, (m, dq, sq) => {
+        const id = dq != null ? dq : sq;
+        if (id) idsInRange.push(id);
+        return m;
+      });
+      for (const id of idsInRange) {
+        if (_seenIds.has(id) && !renameMap.has(id)) {
+          let cand = id + '-r' + (rangeIdx + 1);
+          let n = 2;
+          while (_seenIds.has(cand)) { cand = id + '-r' + (rangeIdx + 1) + '-' + (n++); }
+          renameMap.set(id, cand);
+          _seenIds.add(cand);
+        } else {
+          _seenIds.add(id);
+        }
+      }
+      if (!renameMap.size) return bodyHtml;
+      let out = bodyHtml.replace(/\b(id|for)\s*=\s*(?:"([^"]+)"|'([^']+)')/gi, (m, attr, dq, sq) => {
+        const val = dq != null ? dq : sq;
+        const next = renameMap.get(val);
+        if (!next) return m;
+        const q = dq != null ? '"' : "'";
+        return attr + '=' + q + next + q;
+      });
+      out = out.replace(/\bhref\s*=\s*(?:"#([^"]+)"|'#([^']+)')/gi, (m, dq, sq) => {
+        const val = dq != null ? dq : sq;
+        const next = renameMap.get(val);
+        if (!next) return m;
+        const q = dq != null ? '"' : "'";
+        return 'href=' + q + '#' + next + q;
+      });
+      out = out.replace(/\b(aria-labelledby|aria-describedby|aria-controls|aria-owns|aria-activedescendant|aria-details|headers)\s*=\s*(?:"([^"]+)"|'([^']+)')/gi, (m, attr, dq, sq) => {
+        const val = dq != null ? dq : sq;
+        const q = dq != null ? '"' : "'";
+        const mapped = val.split(/\s+/).map((tok) => renameMap.get(tok) || tok).join(' ');
+        return attr + '=' + q + mapped + q;
+      });
+      return out;
+    };
     const _boundary = (prevEnd, nextStart) => {
       const gapStart = prevEnd + 1;
       const gapEnd = nextStart - 1;
+      if (nextStart <= prevEnd) {
+        return '\n<hr data-multi-session-boundary="pages ' + prevEnd + '\u2192' + nextStart +
+          '" data-overlap="pages ' + nextStart + '-' + prevEnd + '" ' +
+          'aria-label="Section break — overlapping page range">\n' +
+          '<p data-multi-session-overlap="' + nextStart + '-' + prevEnd + '" role="note" ' +
+          'style="background:#fef3c7;border-left:4px solid #fbbf24;padding:0.75em 1em;margin:1em 0;font-style:italic;color:#78350f">' +
+          'Note: pages ' + nextStart + '\u2013' + prevEnd + ' overlap across saved sessions — review for duplicate content.' +
+          '</p>\n';
+      }
       if (gapEnd >= gapStart) {
         return '\n<hr data-multi-session-boundary="pages ' + prevEnd + '\u2192' + nextStart +
           '" data-gap="pages ' + gapStart + '-' + gapEnd + ' not yet remediated" ' +
@@ -8443,6 +8763,18 @@ var createDocPipeline = function(deps) {
       return '\n<hr data-multi-session-boundary="pages ' + prevEnd + '\u2192' + nextStart +
         '" aria-label="Section break — resumed remediation session">\n';
     };
+    let leadingNotice = '';
+    const _firstPages = _pagesOf(firstRange);
+    if (_firstPages.start !== null && _firstPages.start > 1) {
+      const leadEnd = _firstPages.start - 1;
+      leadingNotice = '<p data-multi-session-gap="1-' + leadEnd + '" role="note" ' +
+        'aria-label="Pages 1 to ' + leadEnd + ' have not yet been remediated in this session. Re-upload this PDF and select that range to add them." ' +
+        'style="background:#fef3c7;border-left:4px solid #fbbf24;padding:0.75em 1em;margin:1em 0;font-style:italic;color:#78350f">' +
+        'Pages 1\u2013' + leadEnd + ' have not yet been remediated in this session. ' +
+        'Re-upload this PDF and select that range to add them.' +
+        '</p>\n';
+    }
+    let _seenH1 = /<h1\b/i.test(preamble);
     const bodies = [];
     for (let i = 0; i < sorted.length; i++) {
       const r = sorted[i];
@@ -8451,11 +8783,26 @@ var createDocPipeline = function(deps) {
       const _rangeAttr = (_rp.start !== null)
         ? ' data-page-range="' + _rp.start + '-' + (_rp.end === null ? _rp.start : _rp.end) + '"'
         : ' data-page-range-unknown="true"';
+      let sectionBody = _namespaceRangeIds(_extractBodyContent(_rangeHtml(r)), i);
+      // Enforce single document <h1> across merged session ranges so screen-reader outlines stay hierarchical.
+      if (_seenH1) {
+        sectionBody = sectionBody.replace(/<h1(\b[^>]*)>/gi, '<h2$1>').replace(/<\/h1\s*>/gi, '</h2>');
+      } else if (/<h1\b/i.test(sectionBody)) {
+        _seenH1 = true;
+        let firstKept = false;
+        sectionBody = sectionBody.replace(/<(\/?)h1(\b[^>]*)>/gi, (m, sl, attrs) => {
+          if (!sl) {
+            if (!firstKept) { firstKept = true; return m; }
+            return '<h2' + attrs + '>';
+          }
+          return firstKept ? (firstKept = 'done', m) : '</h2>';
+        });
+      }
       bodies.push(
         '<section' + _rangeAttr +
         (r.completedAt ? ' data-completed-at="' + new Date(r.completedAt).toISOString() + '"' : '') +
         '>\n' +
-        _extractBodyContent(_rangeHtml(r)) +
+        sectionBody +
         '\n</section>'
       );
       if (i < sorted.length - 1) {
@@ -8479,7 +8826,14 @@ var createDocPipeline = function(deps) {
         'Re-upload this PDF in a future session to continue.' +
         '</p>\n';
     }
-    return preamble + bodies.join('\n') + trailingNotice + postamble;
+    let mergedDoc = preamble + leadingNotice + bodies.join('\n') + trailingNotice + postamble;
+    try {
+      if (typeof _collapseHeadingSkipsStrict === 'function') {
+        const collapsed = _collapseHeadingSkipsStrict(mergedDoc);
+        if (collapsed && collapsed.html) mergedDoc = collapsed.html;
+      }
+    } catch (_) {}
+    return mergedDoc;
   };
 
 

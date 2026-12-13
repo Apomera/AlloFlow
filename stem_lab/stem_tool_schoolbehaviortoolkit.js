@@ -5279,16 +5279,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
           }
         };
 
-        // Layer 1: SelHub.safeRehearseCheck / window.safeRehearseCheck / ctx.safeRehearseCheck / AlloSafeRehearse.check
+        // Layer 1: SelHub.safeRehearseCheck / window.safeRehearseCheck / AlloSafeRehearse.check
         var layer1Fns = [];
         if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
           layer1Fns.push(window.SelHub.safeRehearseCheck);
         }
         if (typeof window !== 'undefined' && typeof window.safeRehearseCheck === 'function' && layer1Fns.indexOf(window.safeRehearseCheck) === -1) {
           layer1Fns.push(window.safeRehearseCheck);
-        }
-        if (typeof ctx.safeRehearseCheck === 'function' && layer1Fns.indexOf(ctx.safeRehearseCheck) === -1) {
-          layer1Fns.push(ctx.safeRehearseCheck);
         }
         if (typeof window !== 'undefined' && window.AlloSafeRehearse && typeof window.AlloSafeRehearse.check === 'function' && layer1Fns.indexOf(window.AlloSafeRehearse.check) === -1) {
           layer1Fns.push(window.AlloSafeRehearse.check);

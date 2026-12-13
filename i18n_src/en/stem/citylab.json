@@ -1367,6 +1367,14 @@
     "stage_aria_v3": "3D model of the plan. Arrow keys turn and tilt the camera, Shift and the arrow keys slide it, plus and minus zoom, and Home shows the whole map. Enter or Space uses the chosen tool on the selected parcel; choose the parcel on the map beside the model.",
     "stage_help_v3": "Pick a tool, then click a parcel, or press Enter on the model to use the tool on the selected parcel. Drag to turn the model, hold Shift and drag (or use two fingers) to slide it, and hold Ctrl and scroll, or pinch, to zoom. Every change made here can also be made on the map, in the inspector or in the parcel table.",
     "staged_dropped_new_plan": "The change that was waiting for your prediction was cancelled. It was not applied to the new plan.",
-    "lens_now": "Lens in use: {lens}. Change it in the Lens bar above the board."
+    "lens_now": "Lens in use: {lens}. Change it in the Lens bar above the board.",
+    "memo_downloaded_fallback": "Pop-up blocked — downloaded the printable HTML memo instead.",
+    "land_mix_title": "Town land-use mix",
+    "land_mix_summary": "Built {b} ha · Park {p} ha · Farm {f} ha",
+    "land_mix_aria": "Land-use mix bar: {b} hectares built, {p} park, {f} farmland, {o} other.",
+    "subject_badge": "Civic Engineering · Urban Lab",
+    "hero_lens_pill": "Lens: {lens}",
+    "hero_homes_pill": "{n} homes",
+    "hero_edits_pill": "{n} edits"
   }
 }

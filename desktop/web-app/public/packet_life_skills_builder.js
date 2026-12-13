@@ -752,10 +752,11 @@
         }
         if (ctx.check) { ctx.answer(chosen); return; }
         var ok = chosen === String(item.targetId || item.target);
+        if (!ok && typeof ctx.support === 'function') ctx.support('diag_transit_schedule');
         var rightObj = btns.find(function (r) { return r.id === String(item.targetId || item.target); });
         ctx.answer(chosen, ok, {
           correctText: item.explain || ('Correct. ' + (rightObj ? rightObj.label : chosen) + ' fits the schedule.'),
-          retryText: item.retryHint || 'Check the arrival and departure times in the table, then try again.',
+          retryText: item.retryHint || 'Match the route row first, check departure and arrival times left-to-right (including AM/PM), then try again.',
           missedText: item.explain || ('Matching choice: ' + (rightObj ? rightObj.label : item.target) + '.'),
         });
       } },
@@ -890,6 +891,7 @@
           for (var wi = 0; wi < order.length; wi++) {
             if (order[wi].id === wantIds[wi]) rightSlots++;
           }
+          if (!ok && typeof ctx.support === 'function') ctx.support('diag_kitchen_safety');
           ctx.answer(got, ok, {
             correctText: item.explain || 'Every step is in the right order.',
             retryText: rightSlots + ' of ' + order.length + ' steps in the right slot. Check which step must happen first and last, adjust the order, and try again.',
@@ -1125,6 +1127,7 @@
           if (ctx.check) { ctx.answer(chosenSet); return; }
           var want = String(item.targetId || item.target);
           var ok = chosenSet === want;
+          if (!ok && typeof ctx.support === 'function') ctx.support('diag_laundry_symbol');
           var rightObj = optBtns.find(function (r) { return r.id === want; });
           ctx.answer(chosenSet, ok, {
             correctText: item.explain || 'That setting matches every care tag on the garment.',
@@ -1236,6 +1239,7 @@
         }
         var wrong = garments.filter(function (g) { return assigned[String(g.id)] !== g.basket; });
         var ok = wrong.length === 0;
+        if (!ok && typeof ctx.support === 'function') ctx.support('diag_laundry_symbol');
         ctx.answer(resp, ok, {
           correctText: item.explain || 'Every garment is in the matching laundry load.',
           retryText: wrong.length + (wrong.length === 1 ? ' garment needs' : ' garments need') + ' a different load. Check colors and delicate/cold tags, then try again.',
@@ -1355,6 +1359,7 @@
         if (ctx.check) { ctx.answer(chosen); return; }
         var want = String(item.targetId || item.target);
         var ok = chosen === want;
+        if (!ok && typeof ctx.support === 'function') ctx.support('diag_safety_sign');
         var rightObj = btns.find(function (r) { return r.id === want; });
         ctx.answer(chosen, ok, {
           correctText: item.explain || 'Correct. That matches what this sign tells you to do.',
@@ -1533,10 +1538,11 @@
         if (ctx.check) { ctx.answer(chosen); return; }
         var want = String(item.targetId || item.target);
         var ok = chosen === want;
+        if (!ok && typeof ctx.support === 'function') ctx.support('diag_calendar_grid');
         var rightObj = btns.find(function (r) { return r.id === want; });
         ctx.answer(chosen, ok, {
           correctText: item.explain || ('Correct. ' + (rightObj ? rightObj.label : chosen) + ' fits the calendar.'),
-          retryText: item.retryHint || 'Review the dates, times, and any travel or prep notes on the calendar, then try again.',
+          retryText: item.retryHint || 'Find the day column first, count full weeks down (+7 days per row), and review dates, times, and prep notes, then try again.',
           missedText: item.explain || ('Matching choice: ' + (rightObj ? rightObj.label : want) + '.'),
         });
       } },

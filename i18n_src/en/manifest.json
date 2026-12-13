@@ -1068,7 +1068,11 @@
     "cellular",
     "gw",
     "iss",
-    "weather"
+    "weather",
+    "papertrail",
+    "solarSystem",
+    "worldBuilder",
+    "openbim"
   ],
   "dedicatedCoreSections": [
     "sel",

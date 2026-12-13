@@ -8256,7 +8256,7 @@ function EcoPairMeasurement(props) {
         btn('End', function() { setPlaying(false); setCursor(maxIndex); }, cursor >= maxIndex, 'end'),
         h('label', { className: 'flex-1 text-xs font-bold', style: { minWidth: 160, color: col.ink } },
           h('span', { className: 'block' }, 'Time ' + (cursor * ECO_MODEL_TIME_STEP).toFixed(1) + ' of ' + longTime),
-          h('input', { type: 'range', min: 0, max: maxIndex, step: 1, value: cursor, 'data-eco-longrun-time': 'true', 'aria-label': 'Longer run time',
+          h('input', { type: 'range', min: 0, max: maxIndex, step: 1, value: cursor, 'data-eco-longrun-time': 'true', 'aria-label': t('stem.ecosystem.longrun_time_aria', 'Longer run time'),
             'aria-valuetext': 'Time ' + (cursor * ECO_MODEL_TIME_STEP).toFixed(1) + ': ' + preyName + ' ' + Math.round(now.prey) + ', ' + predName + ' ' + Math.round(now.pred),
             onChange: function(e) { setPlaying(false); setCursor(parseInt(e.target.value, 10) || 0); }, style: { width: '100%', minHeight: 28, accentColor: col.guide } }))),
       h('div', { className: 'space-y-1', 'data-eco-longrun-bars': 'true' },
@@ -14764,7 +14764,7 @@ function EcoPairMeasurement(props) {
                 if (addToast) addToast('Wolf reintroduction requires habitat 60+ AND support 50+.', 'warn');
                 return;
               }
-              if (conserve.wolfReintroduced) { if (addToast) addToast('Wolves have already been reintroduced.', 'info'); return; }
+              if (conserve.wolfReintroduced) { if (addToast) addToast(__alloT('stem.ecosystem.toast_wolves_already_reintroduced', 'Wolves have already been reintroduced.'), 'info'); return; }
             }
 
             // Apply effects

@@ -8,8 +8,11 @@
     segmentation: { guided: 0, easy: 1, medium: 2, stretch: 3, all: 5 },
     rhyming: { guided: 2, easy: 3, medium: 4, all: 5 },
     missing_letter: { guided: 2, easy: 3, medium: 4 },
+    mapping: { guided: null, medium: null },
+    spelling_bee: { guided: null, medium: null },
     vocab_meaning: { guided: 2, easy: 3, medium: 4 },
-    math_ccc: { medium: null, all: null }
+    math_ccc: { medium: null, all: null },
+    math_rehearsal: { guided: null, medium: null, all: null }
   };
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   function levels(focus) {
@@ -31,16 +34,32 @@
     switch (focus) {
       case 'isolation': {
         const position = n <= 3 ? 'the first sound' : n <= 5 ? 'the first or last sound' : 'a sound anywhere in the word';
-        return 'Find ' + position + ' with up to ' + n + ' choices.';
+        const ex = n <= 2 ? 'cat → /k/ or /m/' : n <= 3 ? 'cat → /k/, /m/, or /s/' : n <= 5 ? 'cat → first or last sound from ' + n + ' choices' : 'cat → any sound from ' + n + ' choices';
+        return 'Find ' + position + ' with up to ' + n + ' choices (choice support; example: ' + ex + ').';
       }
-      case 'blending': return 'Blend the sounds and choose from up to ' + n + ' words.';
-      case 'segmentation': return n ? 'Build the word with up to ' + n + ' extra sound ' + (n === 1 ? 'tile.' : 'tiles.') : 'Use only the sound tiles in the word.';
-      case 'rhyming': return 'Find the rhyme among up to ' + n + ' words.';
-      case 'missing_letter': return 'Choose the missing letter from up to ' + n + ' letters.';
-      case 'vocab_meaning': return 'Choose from ' + n + ' meanings.';
-      case 'math_ccc': return level === 'all' ? 'Recall the answer before seeing it.' : 'Study the answer before trying it from memory.';
-      case 'read_along': return 'Read the full passage at your own pace.';
-      case 'syllable_counting': return 'Count the syllables in each word.';
+      case 'blending': return 'Blend the sounds and choose from up to ' + n + ' words (choice support; example: /k/ /a/ /t/ → pick from ' + n + ' words).';
+      case 'segmentation': return n
+        ? 'Build the word with up to ' + n + ' extra sound ' + (n === 1 ? 'tile' : 'tiles') + ' (tile support; example: cat → 3 word tiles + ' + n + ' extra).'
+        : 'Use only the sound tiles in the word, 0 extra tiles (tile support; example: cat → /k/ /a/ /t/).';
+      case 'rhyming': return 'Find the rhyme among up to ' + n + ' words (choice support; example: cat → hat among ' + n + ' choices).';
+      case 'missing_letter': return 'Choose the missing letter from up to ' + n + ' letters (choice support; example: c_t → a among ' + n + ' letters).';
+      case 'mapping': return level === 'guided'
+        ? 'Hear each sound with a guided cue before matching its letter spelling tile (orthographic mapping; example: ship → sh · i · p).'
+        : 'Match each sound in order to its letter spelling tile without guided cues (orthographic mapping; example: ship → sh · i · p).';
+      case 'spelling_bee': return level === 'guided'
+        ? 'Listen to each word with guided sound cues and type or tap the letters in order with per-letter feedback.'
+        : 'Listen to each word and type or tap the letters in order with per-letter feedback.';
+      case 'vocab_meaning': return 'Choose from ' + n + ' meanings (choice support; example: orbit → path around a star among ' + n + ' choices).';
+      case 'math_ccc': return level === 'all'
+        ? 'Answer from memory first before seeing the fact (example: 7 + 5 = ___).'
+        : 'Study the fact with its answer first, then cover and type it (example: 7 + 5 = 12, then cover and try).';
+      case 'math_rehearsal': return level === 'guided'
+        ? 'Incremental rehearsal with guided study models before mixing new facts with already-known facts.'
+        : level === 'all'
+          ? 'Incremental rehearsal emphasizing independent retrieval across mixed new and already-known facts.'
+          : 'Incremental rehearsal mixing new facts with already-known facts (study + interleaved retrieval).';
+      case 'read_along': return 'Read the full passage at your own pace with sentence highlighting.';
+      case 'syllable_counting': return 'Count the syllables in each word (example: sunset → 2 beats).';
       default: return '';
     }
   }

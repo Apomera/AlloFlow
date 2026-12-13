@@ -34,6 +34,8 @@ module.exports = {
     rhyming_missed: '{answer} rhymes with {word}. Listen.',
     rhyming_missed_no_letters: 'Here is the word that rhymes. Listen.',
     rhyming_answer_mark: '(the answer)',
+    rhyming_di_rime_cue: 'Listen for the ending sound -{rime}, then hear each choice left.',
+    rhyming_di_sound_cue: 'Listen to the ending sound of the word, then hear each choice left.',
   },
   prepare: function (w, env) {
     if (seen.key !== env.packClip) seen = { key: env.packClip, words: [] };
@@ -77,7 +79,10 @@ module.exports = {
     });
     if (!choices.some(function (c) { return c.answer; })) return { missing: ['board'] };
     if (missing.length) return { missing: missing };
-    return { item: { target: rw, promptAudio: prompt, wordAudio: wordAudio, choices: choices, answerAudio: [wordAudio, answerAudio] } };
+    var targetRime = rimeOf(tw);
+    var itemObj = { target: rw, promptAudio: prompt, wordAudio: wordAudio, choices: choices, answerAudio: [wordAudio, answerAudio] };
+    if (targetRime && targetRime.length >= 2) itemObj.rime = targetRime;
+    return { item: itemObj };
   },
   render: function (item, ctx) {
     var doc = ctx.root.ownerDocument;
@@ -130,6 +135,17 @@ module.exports = {
       step();
     };
     var answerText = '';
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
+    var rimeCue = !isCheck ? ctx.el('p', {
+      class: 'muted',
+      'data-rime-cue': '1',
+      'data-di-retry-cue': '1',
+      style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+      text: (ctx.showLetters && item.rime)
+        ? ctx.fmt(ctx.L.rhyming_di_rime_cue || 'Listen for the ending sound -{rime}, then hear each choice left.', { rime: item.rime })
+        : (ctx.L.rhyming_di_sound_cue || 'Listen to the ending sound of the word, then hear each choice left.'),
+    }) : null;
     var list = ctx.el('ul', { class: 'choices' });
     item.choices.forEach(function (choice, i) {
       var n = i + 1;
@@ -148,8 +164,9 @@ module.exports = {
             correctText: ctx.L.rhyming_correct,
             missedText: ctx.showLetters ? ctx.fmt(ctx.L.rhyming_missed, { answer: answerText, word: item.word }) : ctx.L.rhyming_missed_no_letters,
           });
-          if (outcome !== 'correct' && !(ctx.helpPlan && ctx.helpPlan.mode === 'check')) {
+          if (outcome !== 'correct' && !isCheck) {
             box.classList.add('tried'); choose.setAttribute('aria-disabled', 'true');
+            if (outcome === 'retry' && rimeCue) rimeCue.hidden = false;
             if (outcome === 'retry' && !ctx.noFocus) {
               var nx = cards.filter(function (c) { return c.choose.getAttribute('aria-disabled') !== 'true'; })[0];
               if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
@@ -171,6 +188,7 @@ module.exports = {
       hear ? hear.button : null,
       hear ? hear.note : null,
     ]));
+    if (rimeCue) ctx.root.appendChild(rimeCue);
     ctx.root.appendChild(list);
     if (typeof ctx.keys === 'function') {
       ctx.keys(function (key) {

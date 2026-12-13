@@ -291,6 +291,7 @@ function GlobalLevelUpModal({
       <div aria-hidden="true" className="motion-reduce:hidden"><ConfettiExplosion /></div>
       <div
         ref={dialogRef}
+        data-help-key="global_level_up_modal"
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
@@ -343,6 +344,7 @@ function GlobalLevelUpModal({
           <button
             ref={continueButtonRef}
             type="button"
+            data-help-key="global_level_up_continue"
             aria-label={t('feedback.continue_learning')}
             onClick={handleSetShowGlobalLevelUpToFalse}
             className="min-h-11 w-full py-3 rounded-xl bg-indigo-700 text-white font-bold text-lg shadow-lg hover:bg-indigo-800 hover:scale-[1.02] hover:shadow-indigo-500/30 transition-all motion-reduce:transition-none active:scale-95 motion-reduce:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2"

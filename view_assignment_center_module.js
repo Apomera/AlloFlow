@@ -552,7 +552,8 @@ function AssignmentCenterModal({
     className: `min-h-11 px-3 inline-flex items-center justify-center rounded-lg border text-xs font-bold ${isSpeaking ? 'border-indigo-700 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'} ${focusBtn}`
   }, isSpeaking ? tx('common.stop', 'Stop') : tx('common.listen', 'Listen')))), /*#__PURE__*/React.createElement("section", {
     className: "mt-4 rounded-xl border border-sky-200 bg-sky-50 p-4",
-    "aria-labelledby": "activity-setup-title"
+    "aria-labelledby": "activity-setup-title",
+    "data-help-key": "assignment_center_activity_setup"
   }, /*#__PURE__*/React.createElement("h3", {
     id: "activity-setup-title",
     className: "text-sm font-black text-slate-900"
@@ -561,6 +562,7 @@ function AssignmentCenterModal({
   }, tx('share_collect.setup_sub', 'Attached to the next assignment link or QR code you create. People answer without an account.')), /*#__PURE__*/React.createElement("label", {
     className: "mt-3 block text-xs font-black text-slate-700"
   }, tx('share_collect.activity_label', 'Activity'), /*#__PURE__*/React.createElement("select", {
+    "data-help-key": "assignment_center_activity_type",
     value: activityEnabled ? activityType : '',
     onChange: handleActivityTypeChange,
     className: "mt-1 min-h-11 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-sm font-semibold text-slate-800"
@@ -636,6 +638,7 @@ function AssignmentCenterModal({
   }, tx('share_collect.options_note', 'Write times however you say them. AlloFlow does not convert time zones, so put the zone in the label if people are in more than one.'), activityType === 'signup' && tx('share_collect.signup_multiplier_note', ' Add "x 2" at the end of a line to give that slot two places.')), /*#__PURE__*/React.createElement("label", {
     className: "mt-3 block text-xs font-black text-slate-700"
   }, tx('share_collect.identity_voting_label', 'Who is voting'), /*#__PURE__*/React.createElement("select", {
+    "data-help-key": "assignment_center_identity_mode",
     value: String(activityIdentityMode || ''),
     onChange: event => onActivityChange({
       identityMode: event.target.value
@@ -681,7 +684,8 @@ function AssignmentCenterModal({
       multiSelect: event.target.checked
     })
   }), tx('share_collect.multi_select', 'People can pick more than one')))), activityType === 'survey' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-    className: "mt-3 space-y-2"
+    className: "mt-3 space-y-2",
+    "data-help-key": "assignment_center_survey_builder"
   }, safeSurveyItems.map((rawSurveyItem, surveyIndex) => {
     const surveyItem = rawSurveyItem && typeof rawSurveyItem === 'object' ? rawSurveyItem : {};
     return /*#__PURE__*/React.createElement("div", {
@@ -847,6 +851,7 @@ function AssignmentCenterModal({
   })), /*#__PURE__*/React.createElement("label", {
     className: "mt-3 block text-xs font-black text-slate-700"
   }, tx('share_collect.identity_answer_label', 'Who is answering'), /*#__PURE__*/React.createElement("select", {
+    "data-help-key": "assignment_center_identity_mode",
     value: String(activityIdentityMode || ''),
     onChange: event => onActivityChange({
       identityMode: event.target.value
@@ -874,6 +879,7 @@ function AssignmentCenterModal({
     v: Math.max(0, Math.trunc(Number(mailboxVersion) || 0))
   }))), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "assignment_center_create_link",
     onClick: onCreateLink,
     disabled: createDisabled,
     className: `mt-4 min-h-11 w-full rounded-lg bg-sky-700 px-3 py-2 text-sm font-black text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-50 ${focusBtn}`
@@ -912,7 +918,8 @@ function AssignmentCenterModal({
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-indigo-900"
   }, tx('share_collect.privacy_note', 'Only aggregate counts and moderation totals are cached or exported; response text, links, private keys, and participant tokens stay out of reports.')), /*#__PURE__*/React.createElement("div", {
-    className: "mt-2 flex flex-wrap items-center gap-2"
+    className: "mt-2 flex flex-wrap items-center gap-2",
+    "data-help-key": "assignment_center_filter_toolbar"
   }, /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-black uppercase text-indigo-900 inline-flex items-center"
   }, tx('share_collect.show_label', 'Show'), /*#__PURE__*/React.createElement("select", {
@@ -954,6 +961,7 @@ function AssignmentCenterModal({
     className: "sr-only"
   }, tx('share_collect.search_assignments_aria', 'Search assignments')), /*#__PURE__*/React.createElement("input", {
     id: "assignment-center-search",
+    "data-help-key": "assignment_center_search",
     type: "search",
     value: rowQuery,
     onChange: event => setRowQuery(event.target.value),
@@ -1076,7 +1084,8 @@ function AssignmentCenterModal({
     }, /*#__PURE__*/React.createElement("span", {
       className: "font-bold text-slate-700"
     }, view.linkLabel || tx('share_collect.private_link_label', 'Private assignment link')), !closed ? ` · ${tx('share_collect.use_copy_active_link', 'Use Copy active link below to share the URL.')}` : ''), /*#__PURE__*/React.createElement("div", {
-      className: "mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3"
+      className: "mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3",
+      "data-help-key": "assignment_center_row_actions"
     }, /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: closed || actionBusy || typeof view.onManage !== 'function',

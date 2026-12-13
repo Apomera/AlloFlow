@@ -528,7 +528,37 @@ function assembleReadAlongEpubFilesNode(opts) {
     '    pkg.files["OEBPS/content.xhtml"] = pkg.files["OEBPS/content.xhtml"].replace(/<head\\s*\\/>/i, () => "<head>" + moCss + "</head>");' +
     '  }' +
     '  const bodyDoc = new DOMParser().parseFromString("<!doctype html><html><body>" + plan.bodyHtml + "</body></html>", "text/html");' +
-    '  bodyDoc.querySelectorAll("script,iframe,object,embed,base,template,meta[http-equiv=\\"refresh\\" i],annotation,annotation-xml,button,select,input,textarea").forEach(el => el.remove());' +
+    '  bodyDoc.querySelectorAll("script,iframe,object,embed,base,template,meta[http-equiv=\\"refresh\\" i],annotation,annotation-xml").forEach(el => el.remove());' +
+    '  bodyDoc.querySelectorAll("input,select,textarea,button").forEach(el => {' +
+    '    const tag = String(el.tagName || "").toLowerCase();' +
+    '    const type = String(el.getAttribute("type") || "").toLowerCase();' +
+    '    if (tag === "input" && type === "hidden") { el.remove(); return; }' +
+    '    let text = "";' +
+    '    if (tag === "input" && (type === "checkbox" || type === "radio")) {' +
+    '      text = el.hasAttribute("checked") ? (type === "checkbox" ? "[x]" : "(x)") : (type === "checkbox" ? "[ ]" : "( )");' +
+    '    } else if (tag === "select") {' +
+    '      const sel = el.querySelector("option[selected]") || el.querySelector("option");' +
+    '      text = sel ? String(sel.textContent || "").trim() : "";' +
+    '    } else if (tag === "textarea") {' +
+    '      text = String(el.textContent || el.getAttribute("placeholder") || "").trim();' +
+    '    } else if (tag === "button") {' +
+    '      text = String(el.textContent || el.getAttribute("aria-label") || "").trim();' +
+    '    } else {' +
+    '      text = String(el.getAttribute("value") || el.getAttribute("placeholder") || "_____").trim();' +
+    '    }' +
+    '    const span = bodyDoc.createElement("span");' +
+    '    span.setAttribute("class", "allo-static-control");' +
+    '    if (el.getAttribute("id")) span.setAttribute("id", el.getAttribute("id"));' +
+    '    span.textContent = text;' +
+    '    if (el.parentNode) el.parentNode.replaceChild(span, el);' +
+    '  });' +
+    '  bodyDoc.querySelectorAll("label").forEach(lbl => {' +
+    '    const span = bodyDoc.createElement("span");' +
+    '    span.setAttribute("class", "allo-static-label");' +
+    '    if (lbl.getAttribute("id")) span.setAttribute("id", lbl.getAttribute("id"));' +
+    '    while (lbl.firstChild) span.appendChild(lbl.firstChild);' +
+    '    if (lbl.parentNode) lbl.parentNode.replaceChild(span, lbl);' +
+    '  });' +
     '  bodyDoc.querySelectorAll("*").forEach(el => {' +
     '    for (const attr of Array.from(el.attributes)) {' +
     '      const n = attr.name.toLowerCase();' +
@@ -537,13 +567,40 @@ function assembleReadAlongEpubFilesNode(opts) {
     '      if ((n === "href" || n === "src" || n === "xlink:href" || n === "formaction" || n === "action") && (/^(?:javascript|vbscript|file):/i.test(norm) || /^data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm))) el.removeAttribute(attr.name);' +
     '    }' +
     '  });' +
+    '  bodyDoc.querySelectorAll("form").forEach(fm => {' +
+    '    const div = bodyDoc.createElement("div");' +
+    '    div.setAttribute("class", "allo-static-form");' +
+    '    if (fm.getAttribute("id")) div.setAttribute("id", fm.getAttribute("id"));' +
+    '    while (fm.firstChild) div.appendChild(fm.firstChild);' +
+    '    if (fm.parentNode) fm.parentNode.replaceChild(div, fm);' +
+    '  });' +
     '  bodyDoc.querySelectorAll("svg").forEach(svg => {' +
     '    if ((!svg.namespaceURI || svg.namespaceURI === "http://www.w3.org/1999/xhtml") && !svg.getAttribute("xmlns")) svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");' +
     '  });' +
-    '  const usedIds = new Set(Array.from(bodyDoc.querySelectorAll("[id]")).map(el => el.getAttribute("id")).filter(Boolean));' +
+    '  bodyDoc.querySelectorAll("math").forEach(m => {' +
+    '    if ((!m.namespaceURI || m.namespaceURI === "http://www.w3.org/1999/xhtml") && !m.getAttribute("xmlns")) m.setAttribute("xmlns", "http://www.w3.org/1998/Math/MathML");' +
+    '  });' +
+    '  const pinnedSegIds = new Set((Array.isArray(plan.segments) ? plan.segments : []).map(s => s && s.id).filter(Boolean));' +
+    '  const seenIds = new Set();' +
+    '  const dupEls = [];' +
+    '  bodyDoc.querySelectorAll("[id]").forEach(el => {' +
+    '    const curId = el.getAttribute("id");' +
+    '    if (!curId) return;' +
+    '    if (!seenIds.has(curId)) { seenIds.add(curId); return; }' +
+    '    dupEls.push(el);' +
+    '  });' +
+    '  let dupSeq = 0;' +
+    '  dupEls.forEach(el => {' +
+    '    const base = el.getAttribute("id") || "id";' +
+    '    let cand;' +
+    '    do { cand = base + "-dup-" + (++dupSeq); } while (seenIds.has(cand) || pinnedSegIds.has(cand));' +
+    '    el.setAttribute("id", cand);' +
+    '    seenIds.add(cand);' +
+    '  });' +
+    '  const usedIds = new Set(seenIds);' +
     '  let secSeq = 0;' +
-    '  bodyDoc.querySelectorAll("h1,h2,h3").forEach(h => {' +
-    '    if (!h.getAttribute("id")) { let cand; do { cand = "sec-" + (++secSeq); } while (usedIds.has(cand)); h.setAttribute("id", cand); usedIds.add(cand); }' +
+    '  bodyDoc.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach(h => {' +
+    '    if (!h.getAttribute("id")) { let cand; do { cand = "sec-" + (++secSeq); } while (usedIds.has(cand) || pinnedSegIds.has(cand)); h.setAttribute("id", cand); usedIds.add(cand); }' +
     '  });' +
     '  const cleanBody = Array.from(bodyDoc.body.childNodes).map(n => new XMLSerializer().serializeToString(n)).join("").replace(/\\sxmlns="([^"]+)"(?=[^<>]*\\sxmlns="\\1")/g, "").replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]/g, "");' +
     '  pkg.files["OEBPS/content.xhtml"] = pkg.files["OEBPS/content.xhtml"].replace(/<body([^>]*)>[\\s\\S]*<\\/body>/i, (_m, attrs) => "<body" + (attrs || "") + ">" + cleanBody + "</body>");' +

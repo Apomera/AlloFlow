@@ -883,7 +883,9 @@
     var fold = $('paper-ls-fold');
     var docxBtn = $('download-docx');
     var wsBtn = $('download-worksheet');
+    var viewDiBtn = $('view-di-script');
     var diBtn = $('download-di-script');
+    var lifeMathLive = $('life-teach-math-live');
     var bundleBtn = $('download-bundle');
     if (!sheet) return;
     sheet.textContent = '';
@@ -892,7 +894,9 @@
       sheet.hidden = true;
       if (docxBtn) docxBtn.hidden = true;
       if (wsBtn) wsBtn.hidden = true;
+      if (viewDiBtn) viewDiBtn.hidden = true;
       if (diBtn) diBtn.hidden = true;
+      if (lifeMathLive) lifeMathLive.hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
@@ -1136,7 +1140,23 @@
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
     if (wsBtn) wsBtn.hidden = false;
-    if (diBtn) diBtn.hidden = lsIsCheck || !(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildLifeSkillsMathDiScriptHtml === 'function');
+    var hideLsDi = lsIsCheck || !(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildLifeSkillsMathDiScriptHtml === 'function');
+    if (viewDiBtn) viewDiBtn.hidden = hideLsDi;
+    if (diBtn) diBtn.hidden = hideLsDi;
+    if (lifeMathLive) {
+      var lAct = (cfg && cfg.activity) || '';
+      var isLifeMath = lAct === 'life_kitchen' || lAct === 'life_money' || lAct === 'life_calendar' || lAct === 'life_transit';
+      lifeMathLive.hidden = hideLsDi || !isLifeMath;
+      if (!hideLsDi && isLifeMath) {
+        if (lAct === 'life_kitchen') {
+          lifeMathLive.href = 'packets-fraction-teach.html';
+          lifeMathLive.textContent = 'Teach fractions live on screen';
+        } else {
+          lifeMathLive.href = 'packets-word-problem-teach.html';
+          lifeMathLive.textContent = 'Teach word-problem schemas live';
+        }
+      }
+    }
     if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
   }
 
@@ -1399,6 +1419,18 @@
       }
     });
     return lazyScriptPromises[file];
+  }
+
+  var readAloudLoadTried = false;
+  function ensureReadAloudClips() {
+    var hasClips = function () {
+      return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.life_skills);
+    };
+    if (hasClips()) return Promise.resolve(true);
+    if (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''))) {
+      return Promise.resolve(false);
+    }
+    return loadLocalScript('packets_read_aloud_life_skills.js', 'data-allo-ra-life', hasClips);
   }
 
   function ensureDocxTools() {
@@ -1810,6 +1842,15 @@
   };
 
   function buildNow() {
+    if ((state.mode !== 'probe' || readAloudForBuild() !== false) && !(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.life_skills) && !readAloudLoadTried) {
+      readAloudLoadTried = true;
+      if (!(typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || '')))) {
+        $('making').hidden = false;
+        setText('making-line', 'Loading read-aloud recordings...');
+        ensureReadAloudClips().then(function () { buildNow(); });
+        return;
+      }
+    }
     resetPreview();
     built = null;
     builtCfg = null;
@@ -2179,9 +2220,11 @@
       try { v = decodeURIComponent(v); } catch (_) {}
       if (k) params[k] = v;
     });
-    if (!params.activity && !params.starter) return false;
+    var wantScriptOnly = (params.script === '1' || params.script === 'true') && !params.activity && !params.starter;
+    if (!params.activity && !params.starter && !wantScriptOnly) return false;
     var chosen = (params.starter && builder.findStarter(params.starter))
       || (params.activity && (params.activity === 'mixed' ? builder.findStarter('ls_community_mix') : builder.defaultStarterFor(params.activity)))
+      || (wantScriptOnly && Array.isArray(builder.STARTER_SETS) && builder.STARTER_SETS.length ? builder.STARTER_SETS[0] : null)
       || null;
     if (!chosen) return false;
     applyStarter(chosen);
@@ -2386,6 +2429,34 @@
     var docxBtn = $('download-docx');
     if (docxBtn) {
       docxBtn.addEventListener('click', function () { downloadLifeSkillsDocx(); });
+    }
+    var viewDiBtn = $('view-di-script');
+    if (viewDiBtn) {
+      viewDiBtn.addEventListener('click', function () {
+        if (!built) buildNow();
+        var cfg = builtCfg || buildLessonConfig();
+        if (!cfg || cfg.mode === 'probe' || cfg.mode === 'check') return;
+        var st = {
+          activity: cfg.activity,
+          title: cfg.title,
+          mode: cfg.mode,
+          items: cfg.items,
+          blocks: cfg.blocks,
+          homeLanguages: Array.isArray(cfg.homeLanguages) ? cfg.homeLanguages.slice() : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []),
+        };
+        if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openLifeSkillsDiScript === 'function') {
+          window.AlloPacketPrintCards.openLifeSkillsDiScript(st);
+          return;
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.ensurePrintCards === 'function') {
+          window.AlloPacketHandoff.ensurePrintCards(document, window).then(function (pc) {
+            if (pc && typeof pc.openLifeSkillsDiScript === 'function') pc.openLifeSkillsDiScript(st);
+            else downloadLifeSkillsDiScript();
+          }).catch(function () { downloadLifeSkillsDiScript(); });
+        } else {
+          downloadLifeSkillsDiScript();
+        }
+      });
     }
     var diBtn = $('download-di-script');
     if (diBtn) {

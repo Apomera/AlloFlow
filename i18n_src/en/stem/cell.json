@@ -193,6 +193,27 @@
     "discoveries_unit": "discoveries",
     "lab_modes_unit": "lab modes",
     "microscopy_scale_aria": "Logarithmic microscopy size scale from 0.1 micrometer virus through 1 micrometer bacteria, 15 micrometer animal cell, 60 micrometer plant cell, to 250 micrometer Paramecium",
-    "quick_lab_presets": "Quick launch Cell Simulator stations"
+    "quick_lab_presets": "Quick launch Cell Simulator stations",
+    "w28_sav_cell_type_aria": "Choose cell type for SA:V lab",
+    "w28_sav_presets_aria": "SA:V specimen presets",
+    "w28_sav_radius_aria": "Cell radius in micrometers",
+    "w28_unit_um": "micrometers",
+    "w28_sav_fold_aria": "Microvilli surface area fold multiplier",
+    "w28_unit_fold": "surface folding",
+    "w28_sav_osm_aria": "External osmolarity in milliosmoles per liter",
+    "w28_unit_mosm": "milliosmoles per liter",
+    "w28_sav_svg_aria": "Surface area to volume diffusion and osmotic tonicity chart",
+    "w28_sav_forecast_choices_aria": "SA:V forecast options",
+    "w28_atp_cell_type_aria": "Choose cell type for ATP knockout lab",
+    "w28_atp_o2_aria": "Oxygen availability percentage",
+    "w28_unit_o2": "oxygen",
+    "w28_atp_glu_aria": "Glucose molecule count",
+    "w28_unit_glucose": "glucose molecules",
+    "w28_atp_ko_aria": "Select organelle knockout target",
+    "w28_atp_svg_aria": "ATP yield comparison and four-subsystem organelle knockout health bars",
+    "w28_atp_forecast_choices_aria": "ATP knockout forecast options",
+    "w28_coach_topics_aria": "Offline biology coach quick topics",
+    "w28_coach_input_aria": "Ask the offline cell biology coach",
+    "w28_coach_placeholder": "Ask about SA:V, osmosis, ATP, or organelles..."
   }
 }

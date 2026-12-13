@@ -13,6 +13,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadTool, resetStemLab, makeCtx, renderTool, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { act } = require(resolve(process.cwd(), 'desktop/web-app/node_modules', 'react-dom/test-utils'));
@@ -116,8 +117,8 @@ describe('Bake Diagnosis symptom pictures', () => {
         const html = renderTool('bakingScience', { bakingScience: { subtool: 'diagnosis', diagOrder: ORDER(), diagIdx: i } }, theme);
         expect(html).toContain('data-bk-fig="diagnosis"');
         if (theme.isContrast) {
-          const svg = html.slice(html.indexOf('data-bk-fig="diagnosis"'));
-          const fills = [...svg.slice(0, svg.indexOf('</svg>')).matchAll(/<text[^>]*fill="([^"]+)"/g)].map((x) => x[1].toLowerCase());
+          const svg = sliceBetween(html, 'data-bk-fig="diagnosis"', '</svg>', { file: TOOL_FILE, label: 'diagnosis svg' });
+          const fills = [...svg.matchAll(/<text[^>]*fill="([^"]+)"/g)].map((x) => x[1].toLowerCase());
           for (const f of fills) expect(['#ffff00', '#fde047', '#00ff00']).toContain(f);
         }
       }
@@ -165,8 +166,8 @@ describe('Recipe Scaler to-scale bars', () => {
 
   it('the altitude table keeps every column inside the card on a phone (no separate Physics role column)', () => {
     const html = renderTool('bakingScience', { bakingScience: { subtool: 'scaler', scalerAltitudeFt: 5000 } });
-    const at = html.indexOf('data-baking-altitude-sim');
-    const table = html.slice(html.indexOf('<table', at), html.indexOf('</table>', at));
+    const altSec = sliceBetween(html, 'data-baking-altitude-sim', null, { file: TOOL_FILE, label: 'altitude sim' });
+    const table = sliceBetween(altSec, '<table', '</table>', { file: TOOL_FILE, label: 'altitude table' });
     const heads = (table.match(/<th /g) || []).length;
     expect(heads).toBe(4);
     expect(table).toContain('data-bk-alt-reason');
@@ -196,17 +197,13 @@ describe('Thermal Kinetics plot', () => {
   it('renders 12-unit text, four legend entries with full names and a shape each, and four different high-contrast inks', () => {
     for (const theme of [{}, { isDark: true }, { isContrast: true }]) {
       const html = renderTool('bakingScience', { bakingScience: { subtool: 'oven', ovenTemp: 320 } }, theme);
-      const at = html.indexOf('data-bk-fig="kinetics"');
-      expect(at).toBeGreaterThan(-1);
-      const svg = html.slice(at, html.indexOf('</svg>', at));
+      const svg = sliceBetween(html, 'data-bk-fig="kinetics"', '</svg>', { file: TOOL_FILE, label: 'kinetics svg' });
       const sizes = [...svg.matchAll(/font-size="([\d.]+)"/g)].map((x) => Number(x[1]));
       expect(sizes.length).toBeGreaterThan(6);
       for (const s of sizes) expect(s).toBeGreaterThanOrEqual(12);
-      const sec = html.slice(html.indexOf('data-baking-thermal-kinetics'));
+      const sec = sliceBetween(html, 'data-baking-thermal-kinetics', null, { file: TOOL_FILE, label: 'thermal kinetics' });
       for (const id of ['proteinCoag', 'starchGel', 'maillard', 'caramelization']) {
-        const li = sec.indexOf('data-bk-kin-legend="' + id + '"');
-        expect(li, id).toBeGreaterThan(-1);
-        const chunk = sec.slice(li, sec.indexOf('</div>', li));
+        const chunk = sliceBetween(sec, 'data-bk-kin-legend="' + id + '"', '</div>', { file: TOOL_FILE, label: 'kinetics legend ' + id });
         expect(chunk).not.toContain('truncate');
         expect(/<(rect|polygon|circle)/.test(chunk), id + ' marker').toBe(true);
       }
@@ -281,7 +278,7 @@ describe('picture text stays 12 px on a phone, and high-contrast pills keep thei
   it('the menu hero keeps LAB REACTIONS and its three readings as page text, not 8-unit SVG text', () => {
     const html = renderTool('bakingScience', { bakingScience: { subtool: 'menu' } });
     expect(html).toContain('viewBox="0 0 184 116"');
-    const heroSvg = html.slice(html.indexOf('viewBox="0 0 184 116"'), html.indexOf('</svg>', html.indexOf('viewBox="0 0 184 116"')));
+    const heroSvg = sliceBetween(html, 'viewBox="0 0 184 116"', '</svg>', { file: TOOL_FILE, label: 'menu hero svg' });
     expect(heroSvg).not.toContain('LAB REACTIONS');
     expect(heroSvg).not.toMatch(/font-size="(8|8\.5|9)"/);
     for (const s of ['LAB REACTIONS', 'Maillard 285°F', 'Caramel 320°F']) expect(html).toContain(s);
@@ -289,7 +286,7 @@ describe('picture text stays 12 px on a phone, and high-contrast pills keep thei
 
   it('high-contrast pills are black with bright ink (the host repaints black ink yellow)', () => {
     const lv = renderTool('bakingScience', { bakingScience: { subtool: 'leavening', leavAcid: 'lemon', leavBase: 'baking_soda', leavAmount: 60 } }, { isContrast: true });
-    const pill = lv.slice(lv.indexOf('data-bk-co2'), lv.indexOf('>', lv.indexOf('data-bk-co2')));
+    const pill = sliceBetween(lv, 'data-bk-co2', '>', { file: TOOL_FILE, label: 'co2 pill' });
     expect(pill).toMatch(/background:\s*(#000000|#000|rgb\(0, 0, 0\))/);
     expect(pill).not.toMatch(/color:\s*(#000000|#000|rgb\(0, 0, 0\))/);
     const ov = renderTool('bakingScience', { bakingScience: { subtool: 'oven', ovenTemp: 450 } }, { isContrast: true });
@@ -302,8 +299,9 @@ describe('picture text stays 12 px on a phone, and high-contrast pills keep thei
     const html = renderTool('bakingScience', { bakingScience: { subtool: 'oven', ovenTemp: 320 } });
     const ys = {};
     for (const f of ['212', '310', '340', '400']) {
-      const at = html.indexOf('data-bk-scale-label="' + f + '"');
+      const at = indexOfOrThrow(html, 'data-bk-scale-label="' + f + '"', { file: TOOL_FILE, label: 'oven strip label ' + f });
       const open = html.lastIndexOf('<text', at);
+      expect(open).toBeGreaterThanOrEqual(0);
       ys[f] = Number(html.slice(open, at).match(/ y="([\d.]+)"/)[1]);
     }
     expect(ys['212']).toBe(ys['340']);

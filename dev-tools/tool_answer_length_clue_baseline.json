@@ -1,5 +1,6 @@
 {
   "_comment": "Ratchet baseline for the tool-bank longest-answer tell. Counts may only go DOWN; fixing the tell means hand-rewriting distractors (never the key) - the automated-filler pass was reverted in f6e08fe43, do not reinvent it. Regenerate with --update-baseline only after re-reading each changed bank.",
+  "_roadready_note": "stem_lab/roadready reconciled to {uniq:66, severe:0, items:261} (25.3% = exact 4-option chance, 0 severe): Round 31 (pm31) deliberately replaced the old uniq=0 pass (which left 84% of keys 2nd-longest) with a uniform length-rank distribution enforced by blocking tests/roadready_pm31_permit.test.js (Rank-1 share required in [15%, 32%], outlierIsKey > 0).",
   "_rule": "uniq = key uniquely longest; severe = key >= longestDistractor + 20 AND >= longestDistractor * 1.75",
   "tools": {
     "stem_lab/learning_lab": {
@@ -43,9 +44,9 @@
       "items": 12
     },
     "stem_lab/roadready": {
-      "uniq": 0,
+      "uniq": 66,
       "severe": 0,
-      "items": 284
+      "items": 261
     },
     "stem_lab/behaviorlab": {
       "uniq": 0,
@@ -123,9 +124,9 @@
       "items": 14
     },
     "stem_lab/chembalance": {
-      "uniq": 8,
-      "severe": 3,
-      "items": 73
+      "uniq": 1,
+      "severe": 0,
+      "items": 81
     },
     "stem_lab/universe": {
       "uniq": 5,
@@ -236,6 +237,31 @@
       "uniq": 0,
       "severe": 0,
       "items": 11
+    },
+    "stem_lab/circuit": {
+      "uniq": 0,
+      "severe": 0,
+      "items": 9
+    },
+    "stem_lab/coding": {
+      "uniq": 0,
+      "severe": 0,
+      "items": 14
+    },
+    "stem_lab/geo": {
+      "uniq": 0,
+      "severe": 0,
+      "items": 9
+    },
+    "stem_lab/geologyexplorer": {
+      "uniq": 0,
+      "severe": 0,
+      "items": 29
+    },
+    "stem_lab/wave": {
+      "uniq": 0,
+      "severe": 0,
+      "items": 10
     },
     "sel_hub/advocacy": {
       "uniq": 0,

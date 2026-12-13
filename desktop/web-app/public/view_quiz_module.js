@@ -8380,6 +8380,7 @@ function PollItemCard(p) {
   var hasSelection = type === 'likert' ? Number.isInteger(pollValue) : Number.isInteger(pollOptionIdx);
   return /*#__PURE__*/React.createElement("div", {
     "data-assessment-poll-card": type,
+    "data-help-key": "quiz_poll_card",
     className: "bg-white p-5 rounded-xl border border-teal-300 shadow-sm"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3 mb-3"
@@ -8408,6 +8409,7 @@ function PollItemCard(p) {
     className: "flex items-center justify-between gap-2 text-xs text-slate-600 font-medium"
   }, /*#__PURE__*/React.createElement("span", null, q.lowLabel || String(minVal)), /*#__PURE__*/React.createElement("span", null, q.highLabel || String(maxVal))), /*#__PURE__*/React.createElement("div", {
     role: "group",
+    "data-help-key": "quiz_poll_choices",
     "aria-label": _quizGradedCopy("quiz.ui.rating_scale_from", "Rating scale from") + " " + minVal + (" " + _quizGradedCopy("quiz.ui.to", "to") + " ") + maxVal,
     className: "grid gap-2",
     style: {
@@ -8427,6 +8429,7 @@ function PollItemCard(p) {
     }, val);
   }))) : /*#__PURE__*/React.createElement("div", {
     role: "group",
+    "data-help-key": "quiz_poll_choices",
     "aria-label": _quizGradedCopy("quiz.ui.poll_choices", "Poll choices"),
     className: "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
   }, options.map(function (opt, idx) {
@@ -11105,6 +11108,7 @@ function AssessmentQualityPanel(p) {
   }, [audit.errorCount]);
   var mixKeys = Array.from(new Set(Object.keys(audit.requestedMix || {}).concat(Object.keys(audit.actualMix || {}))));
   return /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_quality_panel",
     className: 'rounded-xl border-2 mb-4 ' + (audit.ready ? 'border-emerald-300 bg-emerald-50' : 'border-amber-300 bg-amber-50'),
     role: "region",
     "aria-label": _quizGradedCopy("quiz.ui.assessment_quality_review", "Assessment quality review")
@@ -11178,6 +11182,7 @@ function AssessmentQualityPanel(p) {
     t: t
   }), audit.issues.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "quiz_quality_repair",
     onClick: p.onRepairAll,
     disabled: p.repairing || typeof p.onRepairAll !== 'function' || !!_quizAiDoor(t)?.disabled,
     title: _quizAiDoor(t)?.title || undefined,
@@ -14285,6 +14290,7 @@ function QuizView(props) {
     className: "space-y-4"
   }, (preview || props.isParentMode) && /*#__PURE__*/React.createElement("section", {
     "data-assessment-preview-controls": true,
+    "data-help-key": "quiz_student_preview",
     className: "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white p-3 text-slate-800"
   }, preview ? /*#__PURE__*/React.createElement("p", {
     className: "text-sm"
@@ -14293,6 +14299,7 @@ function QuizView(props) {
   }, previewCopy('quiz.preview_parent_hint', "Check the questions and feedback settings from the learner's perspective.")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-assessment-preview-toggle": true,
+    "data-help-key": "quiz_student_preview_toggle",
     onClick: togglePreview,
     className: "min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900"
   }, preview ? previewCopy('quiz.exit_preview', 'Exit student preview') : previewCopy('quiz.preview_as_student', 'Preview as student'))), /*#__PURE__*/React.createElement(QuizViewContent, _extends({

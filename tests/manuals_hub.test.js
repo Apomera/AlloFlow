@@ -40,12 +40,13 @@ describe('manuals and guides hub', () => {
   });
 
   it('keeps future manuals visibly planned rather than publishing dead links', () => {
-    expect(planned.length).toBeGreaterThan(0);
     for (const item of planned) {
       expect(item.href, item.id).toBeUndefined();
       expect(item.currentPath, item.id).toBeTruthy();
       expect(cardMarkup(item.id), item.id).toBe('');
     }
+    expect(available.some((item) => item.id === 'parent-caregiver-manual')).toBe(true);
+    expect(available.some((item) => item.id === 'multilingual-learner-manual')).toBe(true);
   });
 
   it('keeps local destinations and canonical sources present', () => {
@@ -105,6 +106,20 @@ describe('manuals and guides hub', () => {
     expect(evaluation).toContain('https://apomera.github.io/AlloFlow/manuals.html">← All manuals and guides</a>');
     expect(evaluation).toContain('<link rel="canonical" href="https://apomera.github.io/AlloFlow/educator-evaluation-manual.html">');
     expect(evaluation).toContain('name="twitter:image:alt"');
+
+    for (const slug of ['manual-parent-caregiver.html', 'manual-multilingual-learner.html']) {
+      const page = read(slug);
+      expect(page, slug + ' back-link').toContain('href="manuals.html"');
+      expect(page, slug + ' canonical').toContain('<link rel="canonical" href="https://apomera.github.io/AlloFlow/' + slug + '">');
+      expect(page, slug + ' twitter alt').toContain('name="twitter:image:alt"');
+      expect(page, slug + ' skip link').toMatch(/<a class="skip[^"]*" href="#main">/);
+      expect(page, slug + ' main landmark').toContain('<main id="main" tabindex="-1"');
+      expect(page, slug + ' strict CSP').toContain('<meta http-equiv="Content-Security-Policy"');
+      expect(page, slug + ' no unsafe-inline').not.toContain("'unsafe-inline'");
+      expect(page, slug + ' no inline style tag').not.toMatch(/<style\b/i);
+      expect(page, slug + ' no inline style attr').not.toMatch(/\sstyle="/i);
+      expect(page, slug + ' no inline event handler').not.toMatch(/\son[a-z]+=/i);
+    }
   });
 });
 
@@ -117,7 +132,7 @@ describe('STEM tool manuals are catalogued, not hand-placed', () => {
 
   it('catalogues every manual-*.html page that the hub publishes', () => {
     const onDisk = Array.from(hub.matchAll(/href="(manual-[a-z0-9-]+\.html)"/g), (m) => m[1]);
-    const catalogued = new Set(toolManuals.map((item) => item.href));
+    const catalogued = new Set(available.map((item) => item.href));
     for (const href of new Set(onDisk)) {
       expect(catalogued.has(href), href + ' is linked from the hub but missing from catalog.json').toBe(true);
     }
@@ -140,7 +155,7 @@ describe('STEM tool manuals are catalogued, not hand-placed', () => {
       expect(cardMarkup(item.id), item.id + ' card offers the tool').toContain(item.tryItHref);
       expect(page, item.id + ' manual opens the same activity').toContain('href="' + item.tryItHref + '"');
       const address = new URL(item.tryItHref);
-      expect(address.origin).toBe('https://alloflow.dev');
+      expect(['https://alloflow.dev', 'https://alloflow-cdn.pages.dev']).toContain(address.origin);
       expect(read('_redirects').split(/\r?\n/).some(line =>
         line.startsWith(address.pathname + ' /app/?tool=') && line.endsWith(' 302')
       ), item.id + ' activity route').toBe(true);

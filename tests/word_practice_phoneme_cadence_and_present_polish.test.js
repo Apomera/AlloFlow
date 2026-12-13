@@ -149,9 +149,11 @@ describe('Present Cards — even phoneme cadence, non-redundant Read Aloud, and 
     const slowBtn = pd.getElementById('pe-read-slow');
     const revealBtn = [...pd.querySelectorAll('.awp-controls button')].find((b) => b.textContent === 'Show meaning');
 
-    // Front of card: Hear word is available and only "rug" is shown -> Read aloud & 0.75x slow stay hidden (no redundancy!).
+    // Front of card: Hear word/sounds are available and only "rug" is shown -> redundant Read slide aloud stays hidden,
+    // while 0.75x slow stays visible and enabled so teachers can slow down Hear sounds & phoneme taps!
     expect(readBtn.hidden).toBe(true);
-    expect(slowBtn.hidden).toBe(true);
+    expect(slowBtn.hidden).toBe(false);
+    expect(slowBtn.disabled).toBe(false);
 
     // Click Show meaning -> Read meaning aloud & 0.75x slow appear cleanly!
     revealBtn.click();

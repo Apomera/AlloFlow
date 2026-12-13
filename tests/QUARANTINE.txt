@@ -46,18 +46,20 @@
 #   bounded Windows afterAll; reading_extended_sources 6/6 with cached local JSON reads + 30s
 #   I/O timeout headroom — zero network fetches): data_lab_companion_a11y, lumen_axe_audit,
 #   reading_extended_sources.
+# 2026-12-13 (Wave 3) - +7 released (verified green via --maxWorkers=1:
+#   eppp_option_feedback_wave_09 4/4, eppp_option_feedback_wave_10 4/4,
+#   eppp_option_feedback_wave_11 4/4, eppp_native_quality_wave_02 6/6 [W3-6],
+#   tool_answer_length_clue_ratchet 3/3 twice consecutively [W3-5], i18n_cli_tools 13/13
+#   with 0/63 stale packs [W3-1/W3-2], and answer_length_clue_ratchet 26/26 twice consecutively
+#   [caught passing by npm run test:quarantine]). Remaining quarantine: 10 -> 3.
+# 2026-12-13 (Wave 4 / W4-3 + W4-4) - +1 released (verified green via --maxWorkers=1:
+#   stem_i18n_keys_registered 4/4, 0 unregistered keys across all 152/152 wired STEM tools
+#   after registering 385 W4-3 keys + 35 overnight solarsystem keys + 10 geology hash keys).
+#   Remaining quarantine: 3 -> 2 (human-owner decisions only).
 
 
 # -- 2026-10-16 CI repair: awaiting an OWNER DECISION or a content/translation job (approved by Aaron) --
 # CI had been red since 2026-06-09. These were investigated and are NOT regressions a code fix can
 # resolve: each note names the decision or job that unblocks it. Remove a line when that lands.
-tests/eppp_option_feedback_wave_09.test.js  # 1 failing - OWNER: waves 33-47 made the key the longest option in 8/16 items + "require" cue; rebalance content (beware rank cues)
-tests/eppp_option_feedback_wave_10.test.js  # 1 failing - OWNER: same cue-rebalance decision (one prompt 119 chars, one choice 38 chars)
-tests/eppp_option_feedback_wave_11.test.js  # 1 failing - OWNER: 11c236d90 (08-20) wrote back pre-campaign content for 4 deep-rewrite items (034, b008-social-1, b001-cognitive-2, v2-cognitive-affective-031); restore from f9031f88d? (keys unchanged)
-tests/eppp_native_quality_wave_02.test.js  # 1 failing - OWNER: intervention-067 key 3 words longer than any distractor; same decision
-tests/non_eppp_eppp_guided_qa.test.js  # 2 failing - OWNER: parapro independent review bound to other source items (e9a0 vs e409); re-review
-tests/standards_snapshot_shipped.test.js  # 3 failing - OWNER: CCSS snapshots grew ~4x in c6842c34c (ELA 5.3 MB > 3 MB cap) without re-QA
-tests/answer_length_clue_ratchet.test.js  # 3 failing - CONTENT: 08-03 padding phrase back in 21 licensure packs since b271b1835 (~2,300 choices); authoring job
-tests/tool_answer_length_clue_ratchet.test.js  # 1 failing - CONTENT: 13 STEM quiz banks regressed + geologyexplorer missing from baseline; authoring job
-tests/i18n_cli_tools.test.js  # 2 failing - TRANSLATION: 12 guided.* keys missing in 34 packs + tour.note_taking_text review ledger
-tests/stem_i18n_keys_registered.test.js  # 1 failing - TRANSLATION: 41 tools call keys absent from ui_strings; extraction pass
+tests/non_eppp_eppp_guided_qa.test.js  # 1 failing - OWNER: 966 hardFindings across 22 non-EPPP packs (900 review-tier-honesty + 44 native-and-library-qa + 22 independent-eppp-guided-review-evidence); full re-review
+tests/standards_snapshot_shipped.test.js  # 3 failing - OWNER: CCSS snapshots grew ~4x in c6842c34c (Math 3.07 MB, ELA 5.31 MB > 3 MB cap) without re-QA

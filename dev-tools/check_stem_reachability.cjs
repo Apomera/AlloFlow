@@ -238,7 +238,6 @@ const shellRecoveryMarkers = [
   'PluginStates',
   '__alloEnsureStemPluginLoaded',
   'window.__alloEnsureHubPluginLoader().then(attach)',
-  'hub_plugin_loader_module.js?v=',
   'engine.activate(queue, batchRequested)',
   'stemModuleDependencies',
   'stem_data_cellatlas_muraro.js',
@@ -251,12 +250,26 @@ const shellRecoveryMarkers = [
   '__alloGetStemPluginState',
   '__alloRetryStemPlugin',
 ];
+const hubLoaderModes = [];
 for (let i = 0; i < SHELL_COPIES.length; i++) {
   const rel = SHELL_COPIES[i];
   const src = shellSources[i];
   for (const marker of shellRecoveryMarkers) {
     if (src.indexOf(marker) === -1) fail(rel + ' is missing loader recovery marker: ' + marker);
   }
+  // Canonical web shell requires cache-busted CDN URL (?v=); desktop mirrors may
+  // load the offline local copy (./hub_plugin_loader_module.js) matching cache_bust_module_urls.cjs.
+  const hasCdnPin = /loadModule\(\s*['"]HubPluginLoader['"]\s*,\s*['"][^'"]*hub_plugin_loader_module\.js\?v=/.test(src);
+  const hasLocal = /loadModule\(\s*['"]HubPluginLoader['"]\s*,\s*['"]\.\/hub_plugin_loader_module\.js['"]\s*\)/.test(src);
+  if (i === 0) {
+    if (!hasCdnPin) fail(rel + ' is missing loader recovery marker: hub_plugin_loader_module.js?v=');
+  } else if (!hasLocal && !hasCdnPin) {
+    fail(rel + ' is missing HubPluginLoader module URL (./hub_plugin_loader_module.js or hub_plugin_loader_module.js?v=)');
+  }
+  if (i > 0) hubLoaderModes.push(hasLocal ? 'local' : (hasCdnPin ? 'cdn' : 'missing'));
+}
+if (hubLoaderModes.length >= 2 && hubLoaderModes[0] !== hubLoaderModes[1]) {
+  fail(SHELL_COPIES[1] + ' and ' + SHELL_COPIES[2] + ' disagree on HubPluginLoader URL mode (' + hubLoaderModes[0] + ' vs ' + hubLoaderModes[1] + ')');
 }
 for (const marker of ['could not load', 'Retry loading ', "'aria-busy': 'true'"]) {
   if (canonicalModule.indexOf(marker) === -1) fail(MODULE_COPIES[0] + ' is missing fallback UI marker: ' + marker);

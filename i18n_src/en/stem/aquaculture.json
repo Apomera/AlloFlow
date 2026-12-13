@@ -157,6 +157,8 @@
     "starter_chart": "River Chart",
     "starter_mussel": "Mussel Health",
     "starter_species": "Crop Biology",
-    "starter_lease": "Lease & Permits"
+    "starter_lease": "Lease & Permits",
+    "listen_portfolio": "🔊 Listen",
+    "copy_portfolio": "📋 Copy summary"
   }
 }

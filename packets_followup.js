@@ -164,6 +164,28 @@
     diag_add_not_mul: 'Misconception cue: multiplying vs. adding area sides',
     diag_area_perimeter_swap: 'Misconception cue: area vs. perimeter',
     diag_change_countup: 'Count-up making-change guide',
+    diag_circuit_loop: 'Circuit loop / Ohm\u2019s Law cue',
+    diag_data_measure: 'Mean / median / range & scale cue',
+    diag_forces_torque: 'Lever torque / ramp IMA cue',
+    diag_transit_schedule: 'Transit schedule row / AM-PM cue',
+    diag_kitchen_safety: 'Kitchen sequence / safety cue',
+    diag_laundry_symbol: 'Garment care-tag / sorting cue',
+    diag_safety_sign: 'Safety sign icon / action cue',
+    diag_calendar_grid: 'Calendar week-row (+7 days) cue',
+    adultVocabWord: 'Flagged for adult teaching (word missed again)',
+    preteachWords: 'Pre-reading key words box',
+    echoRead: 'Echo reading fluency pacing',
+    evidenceJump: 'Evidence-sentence re-read jump',
+    diag_maze_grammar: 'Maze grammar-fit context cue',
+    diag_maze_meaning: 'Maze meaning-fit context cue',
+    diag_sort_rule: 'Concept Sort category-rule reminder',
+    diag_seq_anchor: 'Sequence Order anchor-step cue',
+    diag_sr_letter_cue: 'Letter/sound visual anchor cue',
+    help: 'Requested worked-example help (Math Studio)',
+    steps_shown: 'Showed step-by-step work (Math Studio)',
+    tools: 'Concrete visual model tool (Math Studio)',
+    teacher_modeled: 'Modeled live in Math Teach Studio',
+    firm_up: '1-minute firm-up review fact',
   };
 
   var CHOICE_PATHWAY_LABELS = {
@@ -1279,6 +1301,10 @@
           kind: 'vocab',
           title: vocabTitle,
           lang: 'en',
+          mode: 'practice',
+          teachMissed: true,
+          repeatMissed: true,
+          previewWords: true,
           entries: vocabMixed.map(function (w) {
             return { word: w, meaning: '', example: '', pos: '', tier: '', imgUri: '', alt: '' };
           }),
@@ -1311,6 +1337,8 @@
           reviewFacts: mathReviewFacts,
           facts: mathMixed,
           method: mathMethod,
+          teachMissed: true,
+          repeatMissed: true,
         },
       };
     }

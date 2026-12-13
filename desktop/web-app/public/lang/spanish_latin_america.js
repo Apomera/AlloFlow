@@ -3581,7 +3581,7 @@
         "output_3": "Una reflexión privada opcional para mejorar la próxima sesión guiada"
       },
       "adventure": {
-        "example": "{\n  text: \"Eres la Dra. Mira Solano, una botánica encogida al tamaño de un grano de polen para descubrir por qué los arces del invernadero dejaron de crecer. Aterrizas sobre una hoja verde y ancha donde la luz del sol cae en haces dorados y la superficie brilla en tono esmeralda donde la clorofila llena las células bajo tus pies.\n\n  Un suave silbido llama tu atención hacia un par de células oclusivas que se abren y se cierran como diminutas bocas —los estomas— dejando entrar el dióxido de carbono. Muy abajo sientes el fresco impulso del agua que sube desde las raíces. La fábrica está en marcha... pero una zona de la hoja se ha vuelto pálida y quieta, su clorofila se apagó y no salen burbujas de oxígeno de allí.\n\n  Tu escáner de muñeca parpadea: PRODUCCIÓN DE GLUCOSA EN DESCENSO. ¿Por dónde empiezas?\",\n\n  options: [\n    \"Trepar hacia un cloroplasto brillante para observar cómo la clorofila captura la luz solar\",\n    \"Deslizarte por un estoma abierto para seguir el dióxido de carbono entrante\",\n    \"Seguir una nervadura hacia las raíces para revisar el suministro de agua\",\n    \"Investigar la zona pálida donde no brota oxígeno\"\n  ],\n  inventoryUpdate: { add: { name: \"Escáner de muñeca de botánica\", type: \"permanent\" } },\n  voices: { \"Dra. Mira Solano\": \"Leda\", \"Célula oclusiva\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Escena inicial\". Una llamada independiente a Imagen genera la ilustración de la escena; los tres párrafos se dividen en oraciones que se leen en voz alta al tocarlas. La primera elección devuelve un objeto de turno, p. ej., { evaluation: \"Muy bien: la clorofila es justo donde se captura la energía lumínica.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
+        "example": "{\n  text: \"Eres la Dra. Mira Solano, una botánica encogida al tamaño de un grano de polen para descubrir por qué los arces del invernadero dejaron de crecer. Aterrizas sobre una hoja verde y ancha donde la luz del sol cae en haces dorados y la superficie brilla en tono esmeralda donde la clorofila llena las células bajo tus pies.\n\n  Un suave silbido llama tu atención hacia un par de células oclusivas que se abren y se cierran como diminutas bocas —los estomas— dejando entrar el dióxido de carbono. Muy abajo sientes el fresco impulso del agua que sube desde las raíces. La fábrica está en marcha... pero una zona de la hoja se ha vuelto pálida y quieta, su clorofila se apagó y no salen burbujas de oxígeno de allí.\n\n  Tu escáner de muñeca parpadea: PRODUCCIÓN DE GLUCOSA EN DESCENSO. ¿Por dónde empiezas?\",\n\n  options: [\n    \"Trepar hacia un cloroplasto brillante para observar cómo la clorofila captura la luz solar\",\n    \"Deslizarte por un estoma abierto para seguir el dióxido de carbono entrante\",\n    \"Seguir una nervadura hacia las raíces para revisar el suministro de agua\",\n    \"Investigar la zona pálida donde no brota oxígeno\"\n  ],\n  inventoryUpdate: { add: { name: \"Botanist's Wrist-Scanner\", type: \"permanent\" } },\n  voices: { \"Dr. Mira Solano\": \"Leda\", \"Guard Cell\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Escena inicial\". Una llamada independiente a Imagen genera la ilustración de la escena; los tres párrafos se dividen en oraciones que se leen en voz alta al tocarlas. La primera elección devuelve un objeto de turno, p. ej., { evaluation: \"Muy bien: la clorofila es justo donde se captura la energía lumínica.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
         "headline": "Convierte la lección en una historia de elige tu propio camino",
         "how": "Un aviso de «director de aventura» integra la lección junto con el grado, el tono y los intereses, y devuelve una escena inicial: texto descriptivo, exactamente 4 opciones de elección, un mapa de voces y parámetros de sonido. A partir de ahí, cada elección seleccionada vuelve a llamar a Gemini para obtener un objeto de turno que actualiza XP, energía y la siguiente escena.",
         "input_1": "Texto fuente (primeros 3000 caracteres de textToProcess)",
@@ -3590,7 +3590,7 @@
         "input_4": "Tono narrativo frente a estándar (isAdventureStoryMode)",
         "input_5": "studentInterests + contexto personalizado/ADN de la lección",
         "output_1": "Un objeto JSON de escena inicial",
-        "output_2": "{ text (escena), options (exactamente 4 cadenas) }",
+        "output_2": "Objeto de escena (escena y exactamente 4 cadenas): { text (scene), options (exactly 4 strings) }",
         "output_3": "inventoryUpdate, mapa de voices, soundParams { atmosphere, element }",
         "output_4": "Los campos por turno (XP, energía, oro, siguiente escena) llegan en turnos posteriores"
       },
@@ -3615,7 +3615,7 @@
         "input_2": "Interruptor Verificar precisión con la Búsqueda de Google (checkAccuracyWithSearch, activado por defecto)",
         "input_3": "Idioma de la interfaz (currentUiLanguage) — agrega translatedText cuando no es inglés",
         "input_4": "Contexto de diferenciación/estándares (differentiationContext)",
-        "output_1": "readingLevel { range (franja de grado), explanation }",
+        "output_1": "Nivel de lectura (franja de grado y explicación): readingLevel { range (grade band), explanation }",
         "output_2": "concepts: string[] de etiquetas de conceptos clave",
         "output_3": "precisión: accuracy { rating, reason, verifiedFacts[], discrepancies[], citations }",
         "output_4": "grammar: string[] de problemas (o 'No se detectaron errores')",
@@ -3649,7 +3649,7 @@
         "output_4": "Agregado bajo demanda: idea.worksheet (hoja de trabajo del estudiante) + idea.coverImage"
       },
       "concept_sort": {
-        "example": "{\n  categories:\n    c1 — Entradas (Materias primas y energía que ingresan)   [bg-indigo-500]\n    c2 — Salidas (Producidas o liberadas)                    [bg-emerald-500]\n    c3 — Estructuras (Dónde ocurre)                          [bg-pink-500]\n\n  items:\n    i1 — \"Energía solar captada por la hoja\"                 → c1  [ícono: sol]\n    i2 — \"Dióxido de carbono tomado del aire\"                → c1  [ícono: molécula de CO₂]\n    i3 — \"Agua absorbida del suelo por las raíces\"           → c1  [ícono: gota de agua + raíces]\n    i4 — \"Glucosa, un azúcar que guarda energía\"             → c2  [ícono: azúcar/energía]\n    i5 — \"Oxígeno liberado de vuelta al aire\"                → c2  [ícono: burbujas de O₂]\n    i6 — \"Clorofila, el pigmento verde de la hoja\"           → c3  [ícono: pigmento verde]\n    i7 — \"Estomas, los pequeños poros de la hoja\"            → c3  [ícono: poro de hoja]\n    i8 — \"Raíces que absorben agua del suelo\"                → c3  [ícono: raíces]\n}\n\nComo la cantidad de elementos se dejó en blanco, la regla automática generó 8 tarjetas cortas; como cada tarjeta tiene ≤ 6 palabras, cada una también recibió un ícono vectorial generado. La clave de respuestas implícita es: i5 (Oxígeno) → c2 (Salidas), y así sucesivamente.",
+        "example": "{\n  categories:\n    c1 — Inputs (Raw Materials & Energy Taken In)   [bg-indigo-500]\n    c2 — Outputs (Made or Released)                 [bg-emerald-500]\n    c3 — Structures (Where It Happens)              [bg-pink-500]\n\n  items:\n    i1 — \"Sunlight energy captured by the leaf\"              → c1  [icon: sun]\n    i2 — \"Carbon dioxide taken in from the air\"             → c1  [icon: CO₂ molecule]\n    i3 — \"Water absorbed from the soil through the roots\"   → c1  [icon: water drop + roots]\n    i4 — \"Glucose, a sugar that stores energy for later\"    → c2  [icon: sugar/energy]\n    i5 — \"Oxygen released back into the air\"                → c2  [icon: O₂ bubbles]\n    i6 — \"Chlorophyll, the green pigment in the leaf\"       → c3  [icon: green pigment]\n    i7 — \"Stomata, the tiny openings on the leaf\"           → c3  [icon: leaf pore]\n    i8 — \"Roots that pull water from the soil\"              → c3  [icon: roots]\n}\n\nComo la cantidad de elementos se dejó en blanco, la regla automática generó 8 tarjetas cortas; como cada tarjeta tiene ≤ 6 palabras, cada una también recibió un ícono vectorial generado. La clave de respuestas implícita es: i5 (Oxígeno) → c2 (Salidas), y así sucesivamente.",
         "headline": "Clasificar términos clave en las categorías correctas",
         "how": "El controlador pide a Gemini 2 o 3 categorías contrastantes (o las fijadas por el docente) más un conjunto de tarjetas ajustado al grado, analiza { categories, items } y opcionalmente dibuja un ícono vectorial para cada tarjeta corta. Los estudiantes arrastran las tarjetas en el juego de clasificación y obtienen puntaje según el categoryId de cada elemento.",
         "input_1": "Texto fuente (primeros 10,000 caracteres de textToProcess)",
@@ -3769,7 +3769,7 @@
         "input_4": "Incluir pistas visuales (activado por defecto) y Agregar datos curiosos de la web (desactivado por defecto)",
         "input_5": "Nivel de lectura por grado e instrucciones del docente",
         "output_1": "content { title, instructions, cards[] } con schemaVersion 2",
-        "output_2": "Cada tarjeta: { target, essentialFacts[], type, mode, aiExample o scaffoldSteps o coachPrompts, mapping, studentPrompt, reasoningPrompt }",
+        "output_2": "Cada tarjeta: { target, essentialFacts[], type, mode, aiExample or scaffoldSteps or coachPrompts, mapping, studentPrompt, reasoningPrompt }",
         "output_3": "Una imagen con IA por cada tarjeta de ejemplo o guiada, descrita a partir de la imagen dibujada para lectores de pantalla",
         "output_4": "Un dato curioso opcional enlazado de «¿Sabías que...?» por objetivo, etiquetado con su fuente",
         "output_5": "Práctica privada de recuerdo por estudiante, guardada en el dispositivo y nunca exportada"
@@ -3783,7 +3783,7 @@
         "input_3": "Nivel de lectura por grado (effectiveGrade)",
         "input_4": "Tema (sourceTopic) como respaldo del título",
         "output_1": "Un objeto de contenido específico según templateType",
-        "output_2": "Cornell: { cues[], notes[] (filas vacías), summary, connections }",
+        "output_2": "Método Cornell (filas de notas vacías): { cues[], notes[] (empty rows), summary, connections }",
         "output_3": "Notas guiadas / P y R / doble entrada: blanks[], pairs[] o entries[]",
         "output_4": "Metadatos lessonRef; el ciclo «Obtener retroalimentación de IA» devuelve una rúbrica aparte → XP"
       },
@@ -3858,7 +3858,7 @@
         "output_4": "Siempre incluye una rúbrica (tabla Markdown, Criterios × Niveles 1–5)"
       },
       "simplified": {
-        "example": "Texto nivelado (5.º grado) — meta: \"5.º grado - Español\"\n\nCómo producen su propio alimento las plantas\n\n¿Alguna vez te preguntaste cómo comen las plantas? Las plantas no comen como tú. En cambio, fabrican su propio alimento usando la luz del sol. Este proceso asombroso se llama fotosíntesis, y lo usan las plantas, las algas e incluso algunas bacterias diminutas.\n\nEl trabajo ocurre dentro de las hojas de la planta, que están llenas de un pigmento verde llamado clorofila. La clorofila actúa como un pequeño panel solar: capta la energía del sol y la atrapa para que la planta pueda usarla.\n\nPara producir alimento, una planta necesita dos ingredientes principales. Primero, absorbe del aire un gas llamado dióxido de carbono a través de aberturas diminutas en las hojas llamadas estomas. Segundo, absorbe agua del suelo por sus raíces, casi como si bebiera con un popote.\n\nAhora la planta reúne todo. Usando la energía solar atrapada, combina el dióxido de carbono y el agua para producir glucosa, un tipo de azúcar que guarda energía para más tarde, como preparar un almuerzo para el día.\n\nTambién hay un subproducto muy útil. Mientras la planta fabrica glucosa, libera oxígeno de vuelta al aire: ¡el mismo oxígeno que respiran los animales y las personas!\n\nSin la fotosíntesis, las plantas no podrían hacer su alimento y el aire se quedaría con poco oxígeno. La mayor parte de la vida en la Tierra depende de este proceso verde y silencioso que ocurre en las hojas todos los días.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Qué entra y qué sale\", \"data\": [{\"label\": \"Dióxido de carbono (entra)\", \"value\": 6}, {\"label\": \"Agua (entra)\", \"value\": 6}, {\"label\": \"Glucosa (sale)\", \"value\": 1}, {\"label\": \"Oxígeno (sale)\", \"value\": 6}] }]]",
+        "example": "Texto nivelado (5.º grado) — meta: \"5.º grado - Español\"\n\nCómo producen su propio alimento las plantas\n\n¿Alguna vez te preguntaste cómo comen las plantas? Las plantas no comen como tú. En cambio, fabrican su propio alimento usando la luz del sol. Este proceso asombroso se llama fotosíntesis, y lo usan las plantas, las algas e incluso algunas bacterias diminutas.\n\nEl trabajo ocurre dentro de las hojas de la planta, que están llenas de un pigmento verde llamado clorofila. La clorofila actúa como un pequeño panel solar: capta la energía del sol y la atrapa para que la planta pueda usarla.\n\nPara producir alimento, una planta necesita dos ingredientes principales. Primero, absorbe del aire un gas llamado dióxido de carbono a través de aberturas diminutas en las hojas llamadas estomas. Segundo, absorbe agua del suelo por sus raíces, casi como si bebiera con un popote.\n\nAhora la planta reúne todo. Usando la energía solar atrapada, combina el dióxido de carbono y el agua para producir glucosa, un tipo de azúcar que guarda energía para más tarde, como preparar un almuerzo para el día.\n\nTambién hay un subproducto muy útil. Mientras la planta fabrica glucosa, libera oxígeno de vuelta al aire: ¡el mismo oxígeno que respiran los animales y las personas!\n\nSin la fotosíntesis, las plantas no podrían hacer su alimento y el aire se quedaría con poco oxígeno. La mayor parte de la vida en la Tierra depende de este proceso verde y silencioso que ocurre en las hojas todos los días.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Qué entra y qué sale\", \"data\": [{\"label\": \"Carbon Dioxide (in)\", \"value\": 6}, {\"label\": \"Water (in)\", \"value\": 6}, {\"label\": \"Glucose (out)\", \"value\": 1}, {\"label\": \"Oxygen (out)\", \"value\": 6}] }]]",
         "headline": "Reescribir el pasaje en un nivel de lectura objetivo",
         "how": "Para cada bloque de ~9000 caracteres, la herramienta elige una guía de complejidad según la franja de grado y reescribe el texto; luego ejecuta una verificación determinista de conteo de palabras y condensa o amplía (etiquetando «(Refinado)») si queda fuera de rango. El resultado se guarda como una cadena Markdown simple, no como JSON analizado.",
         "input_1": "Texto fuente (textToProcess, dividido en bloques de ~9000 caracteres)",
@@ -6809,7 +6809,12 @@
     "create_adapted_copy_first": "Crea una copia adaptada para cambiar la redacción de un original.",
     "citation_safe_retained": "El ajuste modificó una cita de fuente, por lo que se conservó la versión original con cita intacta.",
     "project_file_too_large_64mb": "Este archivo de proyecto supera el límite de seguridad de 64 MB.",
-    "original_reading_restored": "Tu lectura original está de vuelta. La versión reescrita ahora es una lectura aparte."
+    "original_reading_restored": "Tu lectura original está de vuelta. La versión reescrita ahora es una lectura aparte.",
+    "remediation_copy_unavailable": "Este resultado no se pudo guardar en Trabajo reciente. Descarga un proyecto antes de cerrar la pestaña.",
+    "remediation_recent_cleared": "Resultados recientes borrados. Las cachés de auditoría, el progreso de lotes y páginas y los archivos exportados son independientes.",
+    "remediation_recent_clear_failed": "No se pudieron eliminar algunos resultados recientes. Revisa el acceso al almacenamiento e inténtalo de nuevo.",
+    "remediation_recent_deleted": "Se eliminó este resultado de Trabajo reciente.",
+    "remediation_no_recovery_download": "El modo «Solo esta pestaña» está activado. No se descargó ningún archivo de recuperación. Mantén la pestaña abierta para volver a intentarlo."
   },
   "analysis": {
     "passage_versions_not_needed": "No es necesario",
@@ -21572,7 +21577,8 @@
     "student_step_reading_tools": "Abre el botón **Herramientas de lectura** para usar la Regla de lectura, el Enfoque de línea, el Modo de enfoque sin distracciones, el Temporizador de estudio y el Dictado.",
     "student_step_save_work": "Guarda tu archivo de trabajo al terminar para volver a abrirlo más tarde o entregárselo a tu docente.",
     "student_step_study_helper": "Pide pistas y preguntas guía sin revelar la respuesta cada vez que te sientas atascado.",
-    "view_in_guided_tour": "Ver en el recorrido guiado"
+    "view_in_guided_tour": "Ver en el recorrido guiado",
+    "load_error": "No se pudo cargar la ayuda. Inténtalo de nuevo."
   },
   "about": {
     "title": "Acerca de AlloFlow",
@@ -41667,7 +41673,8 @@
     "replace_starter": "En Code.gs, selecciona todo el código inicial con Ctrl+A (Cmd+A en una Mac). Pega el script copiado y guárdalo. Cambia el nombre del proyecto a «AlloFlow Class Mailbox».",
     "admin_from_properties": "En Configuración del proyecto → Propiedades del script, copia el valor de admin en el campo Token de administrador de abajo. Mantenlo en privado. Las solicitudes web públicas no pueden crear un token.",
     "admin_autofill": "Token de administrador (se completa al copiar el script o pegar un token existente)",
-    "update_setup_notice": "Actualiza a v{version} para simplificar la configuración del administrador y corregir problemas de seguridad y privacidad. Se conservan los tokens, los archivos de Drive y los datos de la clase. Mantén la misma URL de implementación."
+    "update_setup_notice": "Actualiza a v{version} para simplificar la configuración del administrador y corregir problemas de seguridad y privacidad. Se conservan los tokens, los archivos de Drive y los datos de la clase. Mantén la misma URL de implementación.",
+    "live_retry": "No se pudo cargar el Buzón en vivo. Reintentando automáticamente."
   },
   "standards_finder": {
     "ambiguous_framework": "Múltiples coincidencias exactas. Elige el marco previsto.",

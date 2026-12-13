@@ -9415,7 +9415,7 @@
         "output_3": "可选的私密反思笔记，用于改进下一次引导流程"
       },
       "adventure": {
-        "example": "{\n  text: \"你是植物学家米拉·索拉诺博士，缩小成一粒花粉大小，去查明温室里的枫树为何停止生长。你落在一片宽阔的绿叶上，金色阳光洒下，脚下细胞中密集的叶绿素让叶面泛着翡翠般的光泽。\n\n  一阵轻微的嘶嘶声吸引了你的注意——一对保卫细胞像小嘴一样一张一合，那就是气孔，二氧化碳正源源不断涌入。在深处下方，你能感到水分正从根部凉丝丝地向上输送。这座工厂正在运转……但叶片上有一块区域变得苍白静止，叶绿素褪去，也没有氧气气泡冒出。\n\n  你的腕部扫描仪闪烁提示：葡萄糖产出下降。你准备从哪里开始？\",\n\n  options: [\n    \"爬向发光的叶绿体，观察叶绿素如何捕获阳光\",\n    \"穿过张开的气孔，追踪进入叶片的二氧化碳\",\n    \"沿着叶脉向下前往根部，检查水分供应\",\n    \"调查没有氧气冒出的苍白区域\"\n  ],\n  inventoryUpdate: { add: { name: \"植物学家腕部扫描仪\", type: \"permanent\" } },\n  voices: { \"米拉·索拉诺博士\": \"Leda\", \"保卫细胞\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"开场场景\"。另一次 Imagen 调用会生成场景图片；三个自然段会拆分为点击即可朗读的句子。首次选择会返回一个回合对象，例如 { evaluation: \"很聪明——叶绿素正是捕获光能的地方。\", xpAwarded: 15, energyChange: -5, scene: {...} }。",
+        "example": "{\n  text: \"你是植物学家米拉·索拉诺博士，缩小成一粒花粉大小，去查明温室里的枫树为何停止生长。你落在一片宽阔的绿叶上，金色阳光洒下，脚下细胞中密集的叶绿素让叶面泛着翡翠般的光泽。\n\n  一阵轻微的嘶嘶声吸引了你的注意——一对保卫细胞像小嘴一样一张一合，那就是气孔，二氧化碳正源源不断涌入。在深处下方，你能感到水分正从根部凉丝丝地向上输送。这座工厂正在运转……但叶片上有一块区域变得苍白静止，叶绿素褪去，也没有氧气气泡冒出。\n\n  你的腕部扫描仪闪烁提示：葡萄糖产出下降。你准备从哪里开始？\",\n\n  options: [\n    \"爬向发光的叶绿体，观察叶绿素如何捕获阳光\",\n    \"穿过张开的气孔，追踪进入叶片的二氧化碳\",\n    \"沿着叶脉向下前往根部，检查水分供应\",\n    \"调查没有氧气冒出的苍白区域\"\n  ],\n  inventoryUpdate: { add: { name: \"Botanist's Wrist-Scanner\", type: \"permanent\" } },\n  voices: { \"Dr. Mira Solano\": \"Leda\", \"Guard Cell\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"开场场景\"。另一次 Imagen 调用会生成场景图片；三个自然段会拆分为点击即可朗读的句子。首次选择会返回一个回合对象，例如 { evaluation: \"很聪明——叶绿素正是捕获光能的地方。\", xpAwarded: 15, energyChange: -5, scene: {...} }。",
         "headline": "将课程转化为自选路径的互动故事",
         "how": "“剧情主持人”提示词会结合课文、年级、语气和学生兴趣，返回一个开场场景：描写文本、恰好 4 个行动选项、角色语音映射及声音参数。此后每次点击选项都会再次调用 Gemini，返回更新 XP、能量与下一场景的回合对象。",
         "input_1": "源文本（textToProcess 的前 3000 个字符）",
@@ -9424,7 +9424,7 @@
         "input_4": "故事模式或标准语气（isAdventureStoryMode）",
         "input_5": "studentInterests + 自定义/课程主线上下文",
         "output_1": "开场场景 JSON 对象",
-        "output_2": "{ text (场景), options (恰好 4 个字符串) }",
+        "output_2": "场景对象（场景文本与恰好 4 个字符串选项）：{ text (scene), options (exactly 4 strings) }",
         "output_3": "inventoryUpdate、voices 映射、soundParams { atmosphere, element }",
         "output_4": "逐回合字段（XP、能量、金币、下一场景）在后续回合返回"
       },
@@ -9449,7 +9449,7 @@
         "input_2": "使用 Google Search 核验准确性开关（checkAccuracyWithSearch，默认开启）",
         "input_3": "界面语言（currentUiLanguage）— 非英文时附加 translatedText",
         "input_4": "分层与标准上下文（differentiationContext）",
-        "output_1": "readingLevel { range (年级区间), explanation }",
+        "output_1": "阅读水平（年级区间与说明）：readingLevel { range (grade band), explanation }",
         "output_2": "concepts：核心概念标签的 string[] 数组",
         "output_3": "accuracy { rating, reason, verifiedFacts[], discrepancies[], citations }",
         "output_4": "grammar：问题列表 string[]（或 'None detected'）",
@@ -9483,7 +9483,7 @@
         "output_4": "按需附加：idea.worksheet（学生练习单）+ idea.coverImage"
       },
       "concept_sort": {
-        "example": "{\n  categories:\n    c1 — 输入（吸收的原料与能量）         [bg-indigo-500]\n    c2 — 输出（制造或释放的物质）         [bg-emerald-500]\n    c3 — 结构（发生作用的部位）           [bg-pink-500]\n\n  items:\n    i1 — \"叶片捕捉的阳光能量\"                  → c1  [图标：太阳]\n    i2 — \"从空气中吸入的二氧化碳\"              → c1  [图标：CO₂ 分子]\n    i3 — \"通过根部从土壤吸收的水分\"            → c1  [图标：水滴 + 根部]\n    i4 — \"葡萄糖，一种储存能量的糖\"            → c2  [图标：糖/能量]\n    i5 — \"释放回空气中的氧气\"                  → c2  [图标：O₂ 气泡]\n    i6 — \"叶绿素，叶片中的绿色色素\"            → c3  [图标：绿色色素]\n    i7 — \"气孔，叶片上的微小开口\"              → c3  [图标：叶片气孔]\n    i8 — \"从土壤中吸水的根部\"                  → c3  [图标：根部]\n}\n\n由于条目数量留空，自动规则生成了 8 张简短卡片；每张卡片不超过 6 个词，因此都配有生成的矢量图标。隐含答案键为：i5（氧气）→ c2（输出），以此类推。",
+        "example": "{\n  categories:\n    c1 — Inputs (Raw Materials & Energy Taken In)   [bg-indigo-500]\n    c2 — Outputs (Made or Released)                 [bg-emerald-500]\n    c3 — Structures (Where It Happens)              [bg-pink-500]\n\n  items:\n    i1 — \"Sunlight energy captured by the leaf\"              → c1  [icon: sun]\n    i2 — \"Carbon dioxide taken in from the air\"             → c1  [icon: CO₂ molecule]\n    i3 — \"Water absorbed from the soil through the roots\"   → c1  [icon: water drop + roots]\n    i4 — \"Glucose, a sugar that stores energy for later\"    → c2  [icon: sugar/energy]\n    i5 — \"Oxygen released back into the air\"                → c2  [icon: O₂ bubbles]\n    i6 — \"Chlorophyll, the green pigment in the leaf\"       → c3  [icon: green pigment]\n    i7 — \"Stomata, the tiny openings on the leaf\"           → c3  [icon: leaf pore]\n    i8 — \"Roots that pull water from the soil\"              → c3  [icon: roots]\n}\n\n由于条目数量留空，自动规则生成了 8 张简短卡片；每张卡片不超过 6 个词，因此都配有生成的矢量图标。隐含答案键为：i5（氧气）→ c2（输出），以此类推。",
         "headline": "将核心概念归类到正确类别中",
         "how": "处理程序向 Gemini 请求 2–3 个对比类别（或使用老师锁定的类别）及贴合年级的卡片集合，解析 { categories, items }，并可为每张短卡绘制矢量图标。学生在分类游戏中拖动卡片，系统依据每项的 categoryId 评分。",
         "input_1": "源文本（textToProcess 前 10,000 字符）",
@@ -9603,7 +9603,7 @@
         "input_4": "包含视觉线索（默认开启）和添加网络趣味冷知识（默认关闭）",
         "input_5": "阅读年级水平与教师说明",
         "output_1": "带有 schemaVersion 2 的 content { title, instructions, cards[] }",
-        "output_2": "每张卡片：{ target, essentialFacts[], type, mode, aiExample 或 scaffoldSteps 或 coachPrompts, mapping, studentPrompt, reasoningPrompt }",
+        "output_2": "每张卡片：{ target, essentialFacts[], type, mode, aiExample or scaffoldSteps or coachPrompts, mapping, studentPrompt, reasoningPrompt }",
         "output_3": "每张示例卡和支架卡配一幅 AI 插图，并基于实绘图生成供读屏器使用的描述",
         "output_4": "每个目标可选附一条带来源标注的“你知道吗”链接冷知识",
         "output_5": "每位学生的私密回忆练习记录仅保存在本机，绝不导出"
@@ -9617,7 +9617,7 @@
         "input_3": "阅读年级水平（effectiveGrade）",
         "input_4": "主题（sourceTopic）用作备用标题",
         "output_1": "对应 templateType 的内容对象",
-        "output_2": "康奈尔：{ cues[], notes[]（空行）, summary, connections }",
+        "output_2": "康奈尔（空白笔记行）：{ cues[], notes[] (empty rows), summary, connections }",
         "output_3": "导学笔记 / 问答 / 双栏笔记：blanks[]、pairs[] 或 entries[]",
         "output_4": "lessonRef 元数据；“获取 AI 反馈”循环单独返回评分量规 → XP"
       },
@@ -9692,7 +9692,7 @@
         "output_4": "始终包含评分量规（markdown 表格，评价维度 × 1–5 级）"
       },
       "simplified": {
-        "example": "分级文本（五年级）— 元数据：“五年级 - 英语”\n\n植物如何自己制造食物\n\n你有没有想过植物是怎么“吃东西”的？植物不像我们那样吃食物，而是利用阳光自己制造食物。这个神奇的过程叫做光合作用，植物、藻类甚至一些微小细菌都会使用它。\n\n这项工作在植物叶片内部进行，叶片里充满了一种叫叶绿素的绿色物质。叶绿素就像一块小小的太阳能板——它捕捉来自太阳的能量，留给植物使用。\n\n要制造食物，植物需要两种主要原料。第一，它通过叶片上叫做气孔的微小开口，从空气中吸入二氧化碳气体。第二，它通过根部从土壤里吸收水分，就像用吸管喝水一样。\n\n接下来植物把所有材料组合在一起。它借助捕捉到的太阳能，把二氧化碳和水结合成葡萄糖——一种把能量存起来供以后使用的糖，就像为一天准备好的午餐。\n\n同时还会产生一种很有用的副产品。植物在制造葡萄糖时，会把氧气释放回空气中——这正是动物和人类呼吸的氧气！\n\n没有光合作用，植物就无法制造食物，空气里的氧气也会越来越少。地球上大多数生命都离不开每天在叶片里安静发生的这一绿色过程。\n\n[[CHART: { \"type\": \"bar\", \"title\": \"输入与输出对比\", \"data\": [{\"label\": \"二氧化碳（输入）\", \"value\": 6}, {\"label\": \"水（输入）\", \"value\": 6}, {\"label\": \"葡萄糖（输出）\", \"value\": 1}, {\"label\": \"氧气（输出）\", \"value\": 6}] }]]",
+        "example": "分级文本（五年级）— 元数据：“五年级 - 英语”\n\n植物如何自己制造食物\n\n你有没有想过植物是怎么“吃东西”的？植物不像我们那样吃食物，而是利用阳光自己制造食物。这个神奇的过程叫做光合作用，植物、藻类甚至一些微小细菌都会使用它。\n\n这项工作在植物叶片内部进行，叶片里充满了一种叫叶绿素的绿色物质。叶绿素就像一块小小的太阳能板——它捕捉来自太阳的能量，留给植物使用。\n\n要制造食物，植物需要两种主要原料。第一，它通过叶片上叫做气孔的微小开口，从空气中吸入二氧化碳气体。第二，它通过根部从土壤里吸收水分，就像用吸管喝水一样。\n\n接下来植物把所有材料组合在一起。它借助捕捉到的太阳能，把二氧化碳和水结合成葡萄糖——一种把能量存起来供以后使用的糖，就像为一天准备好的午餐。\n\n同时还会产生一种很有用的副产品。植物在制造葡萄糖时，会把氧气释放回空气中——这正是动物和人类呼吸的氧气！\n\n没有光合作用，植物就无法制造食物，空气里的氧气也会越来越少。地球上大多数生命都离不开每天在叶片里安静发生的这一绿色过程。\n\n[[CHART: { \"type\": \"bar\", \"title\": \"输入与输出对比\", \"data\": [{\"label\": \"Carbon Dioxide (in)\", \"value\": 6}, {\"label\": \"Water (in)\", \"value\": 6}, {\"label\": \"Glucose (out)\", \"value\": 1}, {\"label\": \"Oxygen (out)\", \"value\": 6}] }]]",
         "headline": "按目标阅读水平改写文章",
         "how": "对每段约 9000 字符的文本，工具会选用对应年级段的复杂度指南进行改写，随后执行确定性字数检查，若超出范围则精简或扩充（并标注 '(Refined)'）。结果保存为纯 markdown 字符串，而不是解析后的 JSON。",
         "input_1": "源文本（textToProcess，按约 9000 字符分块）",
@@ -12090,7 +12090,12 @@
     "create_adapted_copy_first": "请先创建改编副本，再修改原文措辞。",
     "citation_safe_retained": "该调整更改了来源引用，因此已保留符合引用规范的原版本。",
     "project_file_too_large_64mb": "此项目文件超出 64 MB 的安全上限。",
-    "original_reading_restored": "你的原始阅读材料已恢复。改写后的版本现在是一份单独的阅读材料。"
+    "original_reading_restored": "你的原始阅读材料已恢复。改写后的版本现在是一份单独的阅读材料。",
+    "remediation_copy_unavailable": "无法将此结果保存到“最近工作”。请在关闭标签页前下载项目。",
+    "remediation_recent_cleared": "已清除最近结果。审核缓存、批量与页面进度以及导出的文件彼此独立。",
+    "remediation_recent_clear_failed": "无法移除部分最近结果。请检查存储访问权限后重试。",
+    "remediation_recent_deleted": "已从“最近工作”中移除此结果。",
+    "remediation_no_recovery_download": "“仅限此标签页”模式已开启，未下载恢复文件。请保持此标签页打开以重试。"
   },
   "wizard": {
     "title": "快速开始",
@@ -27810,7 +27815,8 @@
     "student_step_reading_tools": "打开**阅读工具**按钮，可使用阅读标尺、单行聚焦、无干扰专注模式、学习计时器和语音听写。",
     "student_step_save_work": "完成后保存您的作业文件，方便日后重新打开或提交给老师。",
     "student_step_study_helper": "遇到困难时，随时向学习助手寻求提示和引导性问题，不会直接泄露答案。",
-    "view_in_guided_tour": "在引导导览中查看"
+    "view_in_guided_tour": "在引导导览中查看",
+    "load_error": "无法加载帮助内容。请重试。"
   },
   "modals": {
     "student_welcome": "学生工作区",
@@ -47504,7 +47510,8 @@
     "replace_starter": "在 Code.gs 中按 Ctrl+A（Mac 上按 Cmd+A）选中全部初始代码。粘贴已复制的脚本并保存。将项目重命名为“AlloFlow Class Mailbox”。",
     "admin_from_properties": "在“项目设置 → 脚本属性”中，将 admin 的值复制到下方的“管理员令牌”字段中。请勿泄露。公开网页请求无法创建令牌。",
     "admin_autofill": "管理员令牌（复制脚本时自动填入，也可以粘贴现有令牌）",
-    "update_setup_notice": "请更新到 v{version}，以简化管理员设置并修复安全和隐私问题。现有令牌、Drive 文件和课堂数据都会保留。请继续使用原部署 URL。"
+    "update_setup_notice": "请更新到 v{version}，以简化管理员设置并修复安全和隐私问题。现有令牌、Drive 文件和课堂数据都会保留。请继续使用原部署 URL。",
+    "live_retry": "无法加载实时收件箱。正在自动重试。"
   },
   "standards_finder": {
     "ambiguous_framework": "存在多个精确匹配。请选择所需的标准框架。",

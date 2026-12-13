@@ -934,7 +934,7 @@
     "difficulty": "foundation",
     "reviewStatus": "source-reviewed",
     "qaStatus": "qa-passed",
-    "qaReviewedAt": "2026-07-18",
+    "qaReviewedAt": "2026-07-25",
     "migrationStatus": "re-authored-source-reviewed",
     "id": "eppp-b001-cognitive-2",
     "domainId": "cognitive-affective",
@@ -3163,10 +3163,10 @@
     "legacySourceId": "legacy-c81a415f34699d32",
     "prompt": "A psychologist's health episodes are followed by missed session details, suggesting that professional performance may be affected. No complaint has been filed. What sequence best follows the ethics standard?",
     "choices": [
-      "Continue unchanged until a client documents a specific harm",
-      "Seek appropriate assistance or consultation, then limit, suspend, or end affected duties as warranted",
-      "Transfer the current caseload before evaluating how the condition affects work",
-      "Tell clients the diagnosis and rely on their consent to continue"
+      "Continue clinical duties unchanged until a client formally documents specific clinical harm",
+      "Seek appropriate assistance or consultation, then limit, suspend, or end impaired duties as needed",
+      "Transfer the full clinical caseload to colleagues before evaluating how the condition affects practice",
+      "Disclose the medical diagnosis to clients and rely on their informed consent to continue care"
     ],
     "answerIndex": 1,
     "rationale": "Standard 2.06(b) calls for appropriate measures, such as professional consultation or assistance, followed by a reasoned determination about whether work duties should be limited, suspended, or terminated. A complaint is not required, and the response should be proportionate to actual interference and continuity obligations.",
@@ -5017,10 +5017,10 @@
     "legacySourceId": "legacy-554a6292d6472d37",
     "prompt": "A newborn screens positive for phenylketonuria, with biallelic PAH variants and elevated phenylalanine. Which plan best demonstrates an environmental intervention that changes outcome while leaving genotype intact?",
     "choices": [
-      "Start a prescribed phenylalanine-restricted diet with medical-food supplementation and biochemical monitoring",
-      "Wait for developmental concerns, then add dietary changes after cognitive testing",
-      "Replace monitored nutrition with an unstructured low-protein diet chosen by the family",
-      "Provide enrichment activities while continuing unrestricted phenylalanine intake"
+      "Start a prescribed phenylalanine-restricted diet with medical-food support and biochemical monitoring",
+      "Wait for early developmental concerns to emerge before adding dietary changes after cognitive testing",
+      "Replace monitored nutrition with an unstructured low-protein diet chosen independently by parents",
+      "Offer structured early enrichment therapy while continuing unrestricted phenylalanine intake"
     ],
     "answerIndex": 0,
     "rationale": "Phenylalanine hydroxylase deficiency creates a preventable toxic exposure. Early prescribed restriction, medical foods, and laboratory monitoring reduce neurocognitive risk while the PAH variants remain unchanged, illustrating a gene–environment interaction.",
@@ -6061,10 +6061,10 @@
     "legacySourceFile": "js/questions_bank.js",
     "prompt": "A supervisor explains a successful launch by pointing to her leadership, yet attributes an unsuccessful launch to an unpredictable client's actions. Which attributional process is shown?",
     "choices": [
-      "Outcome-biased attribution: internal causes are assigned to favorable results and situational causes to unfavorable results",
-      "External locus of control, because one outcome had a situational explanation",
-      "Actor-observer asymmetry, because the supervisor compares her behavior with another actor's",
-      "Availability heuristic, because the recent client problem is easy to recall"
+      "Outcome-biased attribution, assigning internal causes to success and situational causes to failure",
+      "External locus of control, because attributing an unfavorable outcome to outside forces reflects a trait",
+      "Actor-observer asymmetry, because the supervisor evaluates her own actions differently from another actor's",
+      "Availability heuristic, because the recent client problem is vivid and comes readily to mind"
     ],
     "answerIndex": 0,
     "rationale": "The explanation changes with outcome valence: success receives internal credit, whereas failure receives a situational explanation. That pattern is self-serving attribution rather than a stable control orientation or a memory shortcut.",
@@ -6114,10 +6114,10 @@
     "legacySourceFile": "js/questions_bank.js",
     "prompt": "A university creates a cross-group program with shared projects but mixed status and inconsistent institutional support. What prediction follows from contact research?",
     "choices": [
-      "Threatening encounters eliminate an average prejudice-reduction association across studies",
+      "Mixed-status or tense encounters cancel out an average prejudice-reduction association across contact studies",
       "The association largely reflects low-prejudice people selecting contact, so rigorous studies should show little relation",
-      "Contact tends to relate to lower prejudice; cooperative structure can strengthen the association but is not required in each setting",
-      "Benefits require equal status, cooperation, common goals, and institutional support in combination"
+      "Contact generally relates to lower prejudice; facilitating conditions help but are not essential in a given setting",
+      "Prejudice reduction depends on equal status, cooperation, common goals, and institutional support occurring together"
     ],
     "answerIndex": 2,
     "rationale": "Pettigrew and Tropp's meta-analysis found that intergroup contact generally relates to lower prejudice, with stronger effects under facilitating conditions. Equal status, cooperation, common goals, and support help but are not necessary in every contact setting.",
@@ -6971,7 +6971,7 @@
     "difficulty": "foundation",
     "reviewStatus": "source-reviewed",
     "qaStatus": "qa-passed",
-    "qaReviewedAt": "2026-07-22",
+    "qaReviewedAt": "2026-07-25",
     "migrationStatus": "re-authored-source-reviewed",
     "id": "eppp-b008-social-1",
     "domainId": "social-cultural",
@@ -6991,9 +6991,9 @@
     ],
     "choiceRationales": [
       "Stereotype threat describes pressure arising when a negative stereotype about one’s group is relevant to performance. That situational concern can consume cognitive or affective resources and undermine performance; it does not require endorsing the stereotype.",
-      "Positive stereotypes may sometimes produce stereotype-lift effects, but performance is not guaranteed for each individual. The defining phenomenon concerns pressure created by a negative identity-relevant stereotype.",
-      "A person does not have to endorse a stereotype for it to become situationally relevant. Awareness that others may judge performance through that stereotype can itself create evaluative pressure.",
-      "Collecting demographic information does not automatically invalidate a test. Such cues can sometimes increase stereotype salience, but validity depends on evidence supporting the intended interpretation and use of scores."
+      "A self-fulfilling prophecy can operate through others’ expectations and differential treatment, but no changed instruction or evaluator behavior is described. The performance pressure arises from the relevance of a negative group stereotype to the student’s own test.",
+      "Stereotype lift refers to improved performance when comparison with a negatively stereotyped outgroup benefits another group. The students in this vignette perform worse under identity-relevant evaluative pressure.",
+      "Mentioning identity does not by itself demonstrate that the test measures different constructs across groups, which requires dedicated psychometric evidence. The experimental performance change is a situational threat effect rather than proof of noninvariance."
     ],
     "optionFeedbackReviewWave": "eppp-option-feedback-wave-01",
     "optionFeedbackReviewedAt": "2026-07-16",
@@ -7219,10 +7219,10 @@
     "legacySourceFile": "js/data_batch15.js",
     "prompt": "An examinee earns 70 and receives a 95% interval of 66–74 based on the measure's standard error. A supervisor asks what the interval says about measurement precision. Which interpretation is best?",
     "choices": [
-      "The observed result is imprecise, so the person's underlying level is represented by a range around 70",
-      "The next administration is expected to fall inside 66–74",
-      "The population mean for similar examinees is estimated by 66–74",
-      "The interval confirms a one-factor structure"
+      "Observed scores carry imprecision, so a range around 70 reflects the person's underlying level",
+      "Scores from a repeated administration with the same form are expected to fall inside 66–74",
+      "The population mean for comparable examinees in the normative group is estimated by 66–74",
+      "The narrow width of 66–74 confirms that the test items fit a single underlying factor structure"
     ],
     "answerIndex": 0,
     "rationale": "A standard-error interval expresses uncertainty around an individual observed score because measurement error is present. It is not a forecast of a future score, an estimate of a population mean, or evidence about latent structure.",
@@ -7503,10 +7503,10 @@
     "legacySourceFile": "js/data_batch18.js",
     "prompt": "A 12-item scale has alpha .92, yet CFA favors two correlated factors. What should an evaluator conclude before using one total score?",
     "choices": [
-      "Alpha outweighs factor evidence, so one dimension is established",
-      "Two factors imply item covariance was too low to support alpha .92",
-      "High internal consistency can coexist with related dimensions and does not establish unidimensionality",
-      "The discrepancy by itself says little about prediction of external criteria"
+      "High alpha outweighs factor-analytic evidence, establishing that the scale measures one dimension",
+      "A two-factor CFA solution implies item covariance was too low to generate an alpha of .92",
+      "High internal consistency can coexist with related dimensions rather than proving one dimension",
+      "The mismatch between alpha and CFA indicates the total score will fail to predict external criteria"
     ],
     "answerIndex": 2,
     "rationale": "Alpha can be high when items are redundant or when related dimensions share covariance. It does not establish unidimensionality; factor analysis supplies the relevant evidence about latent structure before a total score is interpreted.",
@@ -8304,9 +8304,9 @@
     "prompt": "Hand-hygiene compliance rises during visible audits even with no feedback or policy change. What source of bias should researchers consider?",
     "choices": [
       "Participant reactivity to being observed, often called a Hawthorne effect",
-      "Observer-expectancy bias in the auditors' coding",
-      "A testing effect from repeated ability measurement",
-      "Regression toward the mean after selecting extreme performers"
+      "Observer-expectancy bias in how the auditors interpret and code staff behavior",
+      "A testing effect arising from repeated practice on a standardized test",
+      "Regression toward the mean after selecting extreme scorers for follow-up"
     ],
     "answerIndex": 0,
     "rationale": "The Hawthorne label describes participant reactivity: awareness of observation changes behavior. The pattern is not primarily a rater-expectancy effect, a memory benefit from repeated testing, or statistical movement after selecting extreme scores.",
@@ -9614,9 +9614,9 @@
     "prompt": "A committee defends a harmful vote by saying responsibility belongs to the group rather than to any individual. Which mechanism is most direct?",
     "choices": [
       "Diffusion of responsibility, because collective action obscures each member's personal agency",
-      "Displacement of responsibility, because an authority directed the act",
-      "Moral justification, because harm was framed as serving a valued purpose",
-      "Distortion of consequences, because the harm was minimized or misrepresented"
+      "Displacement of responsibility, because an external authority explicitly directed the harmful vote",
+      "Moral justification, because the harmful policy was reframed as serving a higher social purpose",
+      "Distortion of consequences, because the harm to families was minimized or downplayed"
     ],
     "answerIndex": 0,
     "rationale": "Diffusion of responsibility disperses agency across a group, allowing each member to feel less personally accountable. Displacement shifts agency to an authority, moral justification reframes conduct, and consequence distortion minimizes harm.",
@@ -11201,10 +11201,10 @@
     "legacySourceFile": "js/questions_bank.js",
     "prompt": "After the cerebral commissures are severed, a briefly presented object enters the left visual field. The person cannot say its name but can choose the matching object with the left hand. Which neural arrangement explains the dissociation?",
     "choices": [
-      "Language access and left-hand control remain in the same processing route",
-      "The left visual field projects directly to the speech-dominant hemisphere",
-      "Information remains available to the hemisphere controlling the responding hand while language access is limited",
-      "The visual stimulus is not registered, so the hand choice reflects guessing"
+      "Spoken naming and left-hand motor control rely on the same unified cortical processing pathway",
+      "Input from the left visual field projects directly to the speech-dominant hemisphere during viewing",
+      "Information reaches the hemisphere guiding the responding hand while spoken naming access is limited",
+      "The brief visual stimulus is not registered perceptually, so the hand selection reflects chance guessing"
     ],
     "answerIndex": 2,
     "rationale": "A left-visual-field stimulus initially reaches the right hemisphere, which primarily controls the left hand. With commissural transfer disrupted and speech usually left-lateralized, the person may select the object manually yet fail to name it.",
@@ -12371,7 +12371,7 @@
     "domainId": "lifespan",
     "legacySourceId": "legacy-b3c637ccb124f9dc",
     "legacySourceFile": "js/data_batch14.js",
-    "prompt": "A trainee asks how to teach Gilligan’s critique without stereotyping students by sex. Which summary is most defensible?",
+    "prompt": "A trainee asks how to teach Gilligan’s moral-development critique without stereotyping students by sex. Which summary is most defensible?",
     "choices": [
       "Treat care reasoning as a biologically mature endpoint that replaces justice reasoning",
       "Describe care and justice as context-sensitive perspectives that can coexist in one person",
@@ -24116,10 +24116,10 @@
     "legacySourceFile": "js/questions_bank.js",
     "prompt": "A campus volunteer first asks a student to lead a month-long project, then—after refusal—asks for one afternoon shift. Compared with a one-shift-only request, the second request gets more yeses. Which process best explains the pattern?",
     "choices": [
-      "Consistency pressure from agreeing to the initial request",
+      "Consistency pressure created when the target agrees to a small initial request first",
       "A perceived concession by the requester can prompt reciprocal concession by the target",
-      "An agreement followed by a hidden cost",
-      "A change in memory caused by repeated questioning"
+      "An initial agreement secured before revealing a hidden cost that alters the original terms",
+      "A shift in how the student remembers the burden after repeated volunteer questioning"
     ],
     "answerIndex": 1,
     "rationale": "Door-in-the-face uses a large request followed by a smaller one after refusal. The requester’s apparent retreat can be experienced as a concession, making reciprocal movement toward the smaller request more likely than in a small-request-only comparison.",
@@ -31891,20 +31891,20 @@
     "type": "single-choice",
     "domainId": "cognitive-affective",
     "difficulty": "advanced",
-    "prompt": "One group decides whether each study word fits meaningfully into a sentence. A second group decides whether each word rhymes with a cue. The later test asks which studied words rhyme with new cues. What does transfer-appropriate processing predict?",
+    "prompt": "A preregistered replication assigns one group to sentence-meaning judgments and another to sound-similarity judgments, then unexpectedly uses a final outcome requiring decisions about rhyming. Which interaction should investigators predict before examining the data?",
     "choices": [
       "The rhyme-judgment group can outperform the semantic group because its encoding operations better match the retrieval test",
-      "The semantic group must outperform because semantic processing produces stronger memory on each kind of retrieval test",
-      "The groups should perform similarly because both groups intentionally made judgments throughout the study list",
-      "The rhyme-judgment group should benefit chiefly because rhyming cues reinstate the physical room in which encoding occurred"
+      "The semantic group should lead because meaning judgments produce superior performance for any later cue",
+      "Both groups should be equal because intentional decisions during study make encoding operations interchangeable",
+      "The rhyme group should lead because rhyme cues recreate the laboratory’s physical surroundings"
     ],
     "answerIndex": 0,
-    "rationale": "Transfer-appropriate processing predicts that memory depends partly on the match between operations at encoding and retrieval. Although semantic encoding often supports strong performance on conventional recognition tests, rhyme-oriented encoding can confer an advantage when the retrieval test also requires phonological or rhyming processing.",
+    "rationale": "Memory performance depends partly on compatibility between operations at encoding and retrieval. Semantic judgments often support conventional recognition, but rhyme-oriented encoding can confer an advantage on a rhyme-recognition outcome because the practiced operations are recruited again.",
     "choiceRationales": [
-      "Transfer-appropriate processing predicts that memory depends partly on the match between operations at encoding and retrieval. Although semantic encoding often supports strong performance on conventional recognition tests, rhyme-oriented encoding can confer an advantage when the retrieval test also requires phonological or rhyming processing.",
-      "Semantic processing often yields durable memory, but transfer-appropriate processing rejects the claim that it has the same advantage on every test. Retrieval demands help determine which encoding operations transfer best.",
-      "Both groups engage with the words, yet the kind of processing differs. Equating performance because each group made a judgment ignores the specific relation between encoding operations and retrieval demands.",
-      "This explanation confuses processing match with environmental context reinstatement. The key overlap is phonological processing at study and test, not return to the same physical setting."
+      "Memory performance depends partly on compatibility between operations at encoding and retrieval. Semantic judgments often support conventional recognition, but rhyme-oriented encoding can confer an advantage on a rhyme-recognition outcome because the practiced operations are recruited again.",
+      "Semantic processing often supports strong memory, but it is not superior independent of the retrieval demand. The rhyme outcome creates a condition in which phonological operations can have the closer functional match.",
+      "Intentional engagement does not make semantic and phonological operations equivalent. The later test selectively recruits one kind of information, so group performance can diverge despite effort in both conditions.",
+      "Physical-context reinstatement concerns environmental cues such as room or location. The advantage here follows from repeating a phonological operation, not recreating the setting where words were studied."
     ],
     "references": [
       "https://doi.org/10.1016/S0022-5371(77)80016-9"
@@ -31924,18 +31924,18 @@
     "authoredSourceId": null,
     "migrationStatus": "re-authored-source-reviewed",
     "qaStatus": "qa-passed",
-    "qaReviewedAt": "2026-07-18",
+    "qaReviewedAt": "2026-07-25",
     "expansionBatch": "native-501-1000",
     "sourceReviewBasis": "authoritative-topic-reference",
     "domainAlignmentStatus": "editorial-pass",
     "clueReviewStatus": "editorial-pass-after-manual-option-review",
     "biasAccessibilityStatus": "editorial-pass",
-    "learningObjectiveId": "cognitive-transfer-appropriate-processing-experiment",
+    "learningObjectiveId": "cognitive-operation-match-preregistered-interaction",
     "cognitiveProcess": "analysis",
     "distractorDesign": [
-      "depth-always-dominates",
-      "generic-engagement-equivalence",
-      "context-reinstatement-confusion"
+      "semantic-depth-universal-advantage",
+      "intentional-processing-equivalence",
+      "physical-context-reinstatement"
     ],
     "wordingReviewStatus": "editorial-deep-rewrite-pass",
     "wordingReviewWave": "eppp-native-quality-wave-05",
@@ -61921,10 +61921,10 @@
     "answerIndex": 1,
     "rationale": "Sternberg’s triarchic account distinguishes analytical abilities used to evaluate and solve familiar problems, creative abilities used with novelty and insight, and practical abilities used to adapt to, shape, or select environments. The alternatives borrow components from other intelligence models.",
     "choiceRationales": [
-      "Analytical ability is one part of Sternberg’s model, especially for evaluating and comparing ideas. Limiting the theory to that ability omits its experiential and contextual dimensions.",
+      "Fluid and crystallized abilities belong to psychometric models such as Cattell–Horn and later CHC frameworks. They do not constitute the three branches of Sternberg’s triarchic account.",
       "Sternberg’s triarchic account distinguishes analytical abilities used to evaluate and solve familiar problems, creative abilities used with novelty and insight, and practical abilities used to adapt to, shape, or select environments. The alternatives borrow components from other intelligence models.",
-      "Verbal and performance scales refer to an older organization of Wechsler test scores. They are psychometric score groupings, not the three abilities proposed in Sternberg’s theory.",
-      "Gardner proposed a multiple-intelligences framework with several relatively distinct domains. That taxonomy should not be substituted for Sternberg’s three-part account of successful intelligence."
+      "Wechsler intelligence scales organize subtests into index-like composites such as verbal comprehension, working memory, and processing speed. Those psychometric score domains are distinct from the three conceptual abilities in Sternberg’s triarchic model.",
+      "Linguistic, spatial, and bodily-kinesthetic abilities are drawn from Gardner’s multiple-intelligences proposal. Selecting three of those categories does not convert them into Sternberg’s branches."
     ],
     "references": [
       "https://openstax.org/books/psychology-2e/pages/7-introduction"
@@ -61944,7 +61944,7 @@
     "authoredSourceId": null,
     "migrationStatus": "re-authored-source-reviewed",
     "qaStatus": "qa-passed",
-    "qaReviewedAt": "2026-07-22",
+    "qaReviewedAt": "2026-07-25",
     "expansionBatch": "native-1001-1500",
     "sourceReviewBasis": "domain-topic-authoritative-source",
     "sourceAnchorItemId": "eppp-v2-cognitive-affective-035",
@@ -79401,10 +79401,10 @@
     "difficulty": "advanced",
     "prompt": "During PE planning, a client avoids a station and gives broad trauma summaries. The therapist wants new expectations about danger to compete with avoidance. Which plan best fits?",
     "choices": [
-      "Pair repeated imaginal revisiting with in-vivo approach to reminders in objectively appropriate settings, then process what changed",
-      "Require distress to reach a low threshold during each exercise before moving forward",
-      "Begin with cognitive disputation and postpone trauma reminders until beliefs feel corrected",
-      "Use relaxation to end exposure whenever arousal rises so reminders become associated with calm"
+      "Combine repeated imaginal revisiting with in-vivo approach to safe reminders, then process what changed",
+      "Wait for within-session distress to drop below a preset threshold during each exercise before advancing",
+      "Begin with structured cognitive disputation and delay facing trauma reminders until danger beliefs shift",
+      "Use coached relaxation to end exposure whenever arousal climbs so feared reminders become linked with calm"
     ],
     "answerIndex": 0,
     "rationale": "PE targets avoidance through repeated imaginal trauma revisiting and in-vivo approach to objectively safe reminders, followed by processing. Learning is strengthened across repetitions and contexts; a prescribed distress drop is not the sole criterion.",
@@ -79688,10 +79688,10 @@
     "difficulty": "advanced",
     "prompt": "After retirement, depression emerges alongside conflict about changed family responsibilities. Which formulation would guide the treatment target?",
     "choices": [
-      "A present interpersonal problem such as grief, role transition, role dispute, or deficit",
-      "A hierarchy of cognitive distortions maintained by biased information processing",
-      "A medication-response profile considered apart from relational circumstances",
-      "An early-memory reconstruction that sets aside current relationships"
+      "A present interpersonal problem: grief, role transition, role dispute, or deficit",
+      "A hierarchy of automatic cognitive distortions sustained by biased information processing",
+      "A medication-response profile evaluated separately from current family and relational shifts",
+      "An early-memory reconstruction that sets aside ongoing interpersonal and family relationships"
     ],
     "answerIndex": 0,
     "rationale": "IPT links the episode to a bounded present-life interpersonal area, such as a role transition or dispute, and then targets communication and problem solving. The formulation does not require reducing depression to a single cause.",

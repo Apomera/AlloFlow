@@ -638,6 +638,25 @@
     "viz_legend_wave": "Oscilloscope — real-time acoustic amplitude & phase",
     "viz_ready_hint": "Play a key or pad to visualize sound waves",
     "timbre_hero_title": "Timbre Lab — harmonics & waveform color",
-    "timbre_hero_hint": "Compare harmonic overtone spectra to hear why instruments playing the exact same pitch sound completely different."
+    "timbre_hero_hint": "Compare harmonic overtone spectra to hear why instruments playing the exact same pitch sound completely different.",
+    "viz_note_a": "Note A",
+    "viz_note_b": "Note B",
+    "viz_sound_picture": "See the sound",
+    "viz_sound_picture_sub": "The wave the Wave engine plays for your last two keys.",
+    "viz_engine_note": "This picture shows the basic Wave engine. Your current engine mixes several waves, so it is not drawn here.",
+    "viz_play_second": "Play another key to compare.",
+    "viz_shape_group": "Wave shape",
+    "viz_pitch_line": "Pitch: more waves in the same time means a higher note.",
+    "viz_time_line": "Time is stretched: the picture shows 10 milliseconds (1/100 of a second). Filter and effects are not drawn.",
+    "beatline_key": "Square = beat 1 of a bar (the loud click). Circle = the other beats. Faster tempo packs the beats closer.",
+    "could_not_read_audio": "❌ Could not read audio file",
+    "harm_kind_sine": "One harmonic: a pure sine wave",
+    "harm_kind_odd": "Odd harmonics only: heading toward a square wave",
+    "harm_kind_mixed": "Odd and even harmonics: heading toward a sawtooth wave",
+    "harm_kind_other": "A mix with gaps: a wave shape of its own",
+    "harm_aria_rule": "Harmonic n is n times the lowest frequency and 1/n as tall. The bottom wave is all of them added together.",
+    "harm_sum_label": "= Added together",
+    "harm_scale_note": "×3 means 3 times the lowest frequency; 1/3 is how tall it is. All rows use one height scale. Two cycles of the lowest harmonic are shown.",
+    "iv_marker_note": "Dashed lines with triangles mark where the waves start together again."
   }
 }

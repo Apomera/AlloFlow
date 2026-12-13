@@ -1,19 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 // Adaptive practice for Typing Practice (SECTION 2d): per-key stats that are
 // rate-based and decay, a Leitner review schedule, the mistake classifier,
 // Focused Practice built from real words, and the rate-based recommendation.
-const source = fs.readFileSync(path.join(process.cwd(), 'stem_lab/stem_tool_typingpractice.js'), 'utf8');
+const FILE = 'stem_lab/stem_tool_typingpractice.js';
+const source = fs.readFileSync(path.join(process.cwd(), FILE), 'utf8');
 
 function loadLessonCore() {
-  const kbStart = source.indexOf('  var KB_LAYOUT = [');
-  const kb = source.slice(kbStart, source.indexOf('];', kbStart) + 2);
-  const start = source.indexOf('  // SECTION 2d: LESSON PATH');
-  const end = source.indexOf('  // SECTION 2c: AUDIO CUES');
-  if (kbStart < 0 || start < 0 || end < start) throw new Error('Lesson section not found');
-  const body = source.slice(start, end);
+  const kb = sliceBetween(source, '  var KB_LAYOUT = [', '];', { file: FILE, label: 'KB_LAYOUT', includeEnd: true });
+  const body = sliceBetween(source, '  // SECTION 2d: LESSON PATH', '  // SECTION 2c: AUDIO CUES', { file: FILE, label: 'SECTION 2d' });
   const names = [...body.matchAll(/^  (?:function|var) ([A-Za-z_][A-Za-z0-9_]*)/gm)].map((m) => m[1]);
   return Function(
     '__alloTPT',
@@ -22,9 +20,8 @@ function loadLessonCore() {
 }
 
 function extractFunction(name) {
-  const start = source.indexOf('function ' + name + '(');
-  if (start < 0) throw new Error('Function not found: ' + name);
-  const brace = source.indexOf('{', start);
+  const start = indexOfOrThrow(source, 'function ' + name + '(', { file: FILE, label: name });
+  const brace = indexOfOrThrow(source, '{', { from: start, file: FILE, label: name + ' {' });
   let depth = 0;
   let quote = null;
   let escaped = false;

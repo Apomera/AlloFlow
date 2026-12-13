@@ -879,15 +879,14 @@ window.AlloModules.PdfRepairMonitor = {
         arm();
         return;
       }
-      // The shared controller ref can already belong to a replacement loop. Require the
-      // captured document/run plus the exact controller instance before stopping anything.
+      // The shared controller ref can already belong to a replacement loop. Match the
+      // document epoch and exact auto-continue controller instance; allow early-stalled or
+      // ownerless loops (and multi-round runId transitions under the same controller) to reset.
       const liveOwner = (typeof window !== 'undefined'
         && (window.__alloActivePdfRemediation || window.__alloRemediationProgress)) || null;
+      const foreignOwner = !!(liveOwner && liveOwner.documentEpoch !== watchdogEpoch);
       const superseded = pdfDocumentSelectionEpochRef.current !== watchdogEpoch
-        || !watchdogRunId
-        || !liveOwner
-        || liveOwner.documentEpoch !== watchdogEpoch
-        || liveOwner.runId !== watchdogRunId
+        || foreignOwner
         || !watchdogAbortCtrl
         || pdfAutoContinueAbortCtrlRef.current !== watchdogAbortCtrl;
       if (superseded) {
@@ -931,9 +930,14 @@ window.AlloModules.PdfRepairMonitor = {
     const onActivity = (event) => {
       const detail = event && event.detail;
       if (!detail || detail.documentEpoch !== watchdogEpoch || !detail.runId) return;
+      if (pdfDocumentSelectionEpochRef.current !== watchdogEpoch || pdfAutoContinueAbortCtrlRef.current !== watchdogAbortCtrl) return;
       const liveOwner = (typeof window !== 'undefined' && window.__alloActivePdfRemediation) || null;
-      if (liveOwner && liveOwner.documentEpoch === watchdogEpoch && liveOwner.runId !== detail.runId) return;
-      if (!watchdogRunId) watchdogRunId = detail.runId;
+      if (liveOwner && liveOwner.documentEpoch === watchdogEpoch && liveOwner.runId && liveOwner.runId !== detail.runId) return;
+      if (liveOwner && liveOwner.documentEpoch === watchdogEpoch && liveOwner.runId === detail.runId) {
+        watchdogRunId = detail.runId;
+      } else if (!watchdogRunId) {
+        watchdogRunId = detail.runId;
+      }
       if (detail.runId !== watchdogRunId) return;
       lastAcceptedActivityAt = _autoWatchdogNow();
       wakeGraceUntil = 0;
@@ -978,7 +982,16 @@ window.AlloModules.PdfRepairMonitor = {
     const _repairAbortCtrl = typeof AbortController === 'function' ? new AbortController() : null;
     try { if (_pdfFidelityRepairAbortCtrlRef.current) _pdfFidelityRepairAbortCtrlRef.current.abort(); } catch (_) {}
     _pdfFidelityRepairAbortCtrlRef.current = _repairAbortCtrl;
+    const _pendingTimers = new Set();
+    let _cleanedUp = false;
+    const _waitCancelable = (ms) => new Promise((resolve) => {
+      if (_cleanedUp || (_repairAbortCtrl && _repairAbortCtrl.signal.aborted)) { resolve(false); return; }
+      const tId = setTimeout(() => { _pendingTimers.delete(tId); resolve(!_cleanedUp); }, ms);
+      _pendingTimers.add(tId);
+    });
     const tid = setTimeout(() => {
+      _pendingTimers.delete(tid);
+      if (_cleanedUp) return;
       try {
         if (!extractionData || !extractionData.fullText) return;
         if (pdfMultiSession && pdfMultiSession.ranges && pdfMultiSession.totalPages) {
@@ -992,9 +1005,11 @@ window.AlloModules.PdfRepairMonitor = {
             return;
           }
         }
-        const extractText = () => {
+        const extractText = (htmlOverride) => {
           try {
-            const html = (typeof getPdfPreviewHtml === 'function') ? getPdfPreviewHtml() : '';
+            const html = (typeof htmlOverride === 'string' && htmlOverride)
+              ? htmlOverride
+              : ((typeof getPdfPreviewHtml === 'function') ? getPdfPreviewHtml() : '');
             if (!html) return '';
             if (typeof DOMParser !== 'undefined') {
               const parsed = new DOMParser().parseFromString(html, 'text/html');
@@ -1007,14 +1022,14 @@ window.AlloModules.PdfRepairMonitor = {
         let _repairToken = capturePdfHtmlCommitToken();
         let _workingHtml = String((_repairToken && _repairToken.html) || '');
         let _staleRepairNotified = false;
-        const _repairCurrent = () => !!(_repairToken
+        const _repairCurrent = () => !!(!_cleanedUp && _repairToken
           && _pdfFidelityRepairEpochRef.current === _repairEpoch
           && !(_repairAbortCtrl && _repairAbortCtrl.signal.aborted)
           && isPdfHtmlCommitTokenCurrent(_repairToken));
         const _discardStaleRepair = () => {
-          if (_staleRepairNotified) return;
+          if (_staleRepairNotified || _cleanedUp) return;
           _staleRepairNotified = true;
-          if (addToast) addToast(t('toasts.fidelity_stale_discarded') || 'The document changed during automatic fidelity repair ? the stale repair was discarded.', 'info');
+          if (addToast) addToast(t('toasts.fidelity_stale_discarded') || 'The document changed during automatic fidelity repair — the stale repair was discarded.', 'info');
         };
         const _commitRepairHtml = (nextHtml, nextChunkState) => {
           if (!_repairCurrent()) { _discardStaleRepair(); return false; }
@@ -1059,7 +1074,7 @@ window.AlloModules.PdfRepairMonitor = {
             });
           } catch (_) {}
         };
-        const remText1 = extractText();
+        const remText1 = extractText(_workingHtml);
         const pass1 = _buildMissingList(sourceText, remText1);
         const missing1 = pass1.missing;
         const totalSrc = pass1.totalSrc;
@@ -1093,43 +1108,46 @@ window.AlloModules.PdfRepairMonitor = {
           }
         } catch (e) { /* non-blocking */ }
         (async () => {
-          try {
           const stageCounts = { retry: 0, sentence: 0 };
-          let currentMissing = missing1;
+          let _completedFully = false;
           try {
-            const currentHtml = _workingHtml;
-            const stageA = await retargetMissingWordsViaGemini(currentHtml, currentMissing, sourceText, {
-              documentEpoch: _repairToken && _repairToken.documentEpoch,
-              signal: _repairAbortCtrl && _repairAbortCtrl.signal,
-              shouldAbort: () => !_repairCurrent(),
-            });
-            if (!stageA || stageA.stale || !_repairCurrent()) { _discardStaleRepair(); return; }
-            if (stageA && Array.isArray(stageA.restoredViaRetry) && stageA.restoredViaRetry.length > 0 && stageA.html && stageA.html !== currentHtml) {
-              stageCounts.retry = stageA.restoredViaRetry.length;
-              if (!_commitRepairHtml(stageA.html, stageA.chunkState)) return;
-              currentMissing = Array.isArray(stageA.stillMissing) ? stageA.stillMissing : currentMissing;
-            }
-          } catch (eA) { /* non-blocking */ }
-          if (currentMissing.length > 0) {
+            let currentMissing = missing1;
             try {
               const currentHtml = _workingHtml;
-              const stageB = restoreSentencesDeterministic(currentHtml, currentMissing, sourceText);
-              if (stageB && Array.isArray(stageB.restoredViaSentence) && stageB.restoredViaSentence.length > 0 && stageB.html && stageB.html !== currentHtml) {
-                stageCounts.sentence = stageB.restoredViaSentence.length;
-                if (!_commitRepairHtml(stageB.html)) return;
-                currentMissing = Array.isArray(stageB.stillMissing) ? stageB.stillMissing : currentMissing;
+              const stageA = await retargetMissingWordsViaGemini(currentHtml, currentMissing, sourceText, {
+                documentEpoch: _repairToken && _repairToken.documentEpoch,
+                signal: _repairAbortCtrl && _repairAbortCtrl.signal,
+                shouldAbort: () => !_repairCurrent(),
+              });
+              if (!stageA || stageA.stale || !_repairCurrent()) { _discardStaleRepair(); return; }
+              if (stageA && Array.isArray(stageA.restoredViaRetry) && stageA.restoredViaRetry.length > 0 && stageA.html && stageA.html !== currentHtml) {
+                stageCounts.retry = stageA.restoredViaRetry.length;
+                if (!_commitRepairHtml(stageA.html, stageA.chunkState)) return;
+                currentMissing = Array.isArray(stageA.stillMissing) ? stageA.stillMissing : currentMissing;
               }
-            } catch (eB) { /* non-blocking */ }
-          }
-          setTimeout(() => {
-            try {
-            if (!_repairCurrent()) { _discardStaleRepair(); return; }
+            } catch (eA) { /* non-blocking */ }
+            if (currentMissing.length > 0) {
+              try {
+                const currentHtml = _workingHtml;
+                const stageB = restoreSentencesDeterministic(currentHtml, currentMissing, sourceText);
+                if (stageB && Array.isArray(stageB.restoredViaSentence) && stageB.restoredViaSentence.length > 0 && stageB.html && stageB.html !== currentHtml) {
+                  stageCounts.sentence = stageB.restoredViaSentence.length;
+                  if (!_commitRepairHtml(stageB.html)) return;
+                  currentMissing = Array.isArray(stageB.stillMissing) ? stageB.stillMissing : currentMissing;
+                }
+              } catch (eB) { /* non-blocking */ }
+            }
+            if (!(await _waitCancelable(200)) || !_repairCurrent()) { _discardStaleRepair(); return; }
             let restoreResult = { restored: [], unplaceable: currentMissing };
             if (currentMissing.length > 0) {
-              try { restoreResult = applyWordRestorationInPlace(currentMissing, sourceText) || restoreResult; }
-              catch (restoreErr) { /* warn already in pipeline */ }
-              _repairToken = capturePdfHtmlCommitToken();
-              _workingHtml = String((_repairToken && _repairToken.html) || '');
+              try {
+                const beforeC = _workingHtml;
+                const rC = applyWordRestorationInPlace(currentMissing, sourceText, { sourceHtml: beforeC, deferPreviewUpdate: true });
+                if (rC) restoreResult = rC;
+                if (restoreResult && restoreResult.html && restoreResult.html !== beforeC) {
+                  if (!_commitRepairHtml(restoreResult.html)) return;
+                }
+              } catch (restoreErr) { /* warn already in pipeline */ }
             }
             let dedupResult = { autoRemoved: [], highlighted: [] };
             try {
@@ -1140,79 +1158,70 @@ window.AlloModules.PdfRepairMonitor = {
                 dedupResult = { autoRemoved: dedup.autoRemoved || [], highlighted: dedup.highlighted || [] };
               }
             } catch (eD) { /* non-blocking */ }
-            setTimeout(() => {
+            if (!(await _waitCancelable(500)) || !_repairCurrent()) { _discardStaleRepair(); return; }
+            try {
+              const remText2 = extractText(_workingHtml);
+              const pass2 = _buildMissingList(sourceText, remText2);
+              const missing2 = pass2.missing;
+              const afterFidelity = pass2.fidelity;
+              setFidelityResult({ missing: missing2, totalSrc: pass2.totalSrc, totalRem: pass2.totalRem, totalMissing: pass2.totalMissing, fidelity: afterFidelity });
+              setAutoRestoreSummary({
+                restored: (restoreResult && restoreResult.restored) || [],
+                unplaceable: (restoreResult && restoreResult.unplaceable) || [],
+                beforeFidelity,
+                afterFidelity,
+              });
+              const _fuzzyCount = ((restoreResult && restoreResult.restored) || []).length;
+              const _dedupRemovedCount = (dedupResult.autoRemoved || []).length;
               try {
-              if (!_repairCurrent()) { _discardStaleRepair(); return; }
-              try {
-                const remText2 = extractText();
-                const pass2 = _buildMissingList(sourceText, remText2);
-                const missing2 = pass2.missing;
-                const afterFidelity = pass2.fidelity;
-                setFidelityResult({ missing: missing2, totalSrc: pass2.totalSrc, totalRem: pass2.totalRem, totalMissing: pass2.totalMissing, fidelity: afterFidelity });
-                setAutoRestoreSummary({
-                  restored: (restoreResult && restoreResult.restored) || [],
-                  unplaceable: (restoreResult && restoreResult.unplaceable) || [],
-                  beforeFidelity,
-                  afterFidelity,
-                });
-                const _fuzzyCount = ((restoreResult && restoreResult.restored) || []).length;
-                const _dedupRemovedCount = (dedupResult.autoRemoved || []).length;
-                try {
-                  if (typeof setPdfFixResult === 'function') {
-                    _commitRepairMeta(prev => prev ? Object.assign({}, prev, {
-                      integrityVerifying: false,
-                      integrityFinal: {
-                        coverage: afterFidelity,
-                        beforeCoverage: beforeFidelity,
-                        totalSrc: pass2.totalSrc,
-                        totalMissing: pass2.totalMissing,
-                        charCoverage: prev.integrityCoverage != null ? prev.integrityCoverage : null,
-                        stagesRan: {
-                          retry: stageCounts.retry,
-                          sentence: stageCounts.sentence,
-                          fuzzy: _fuzzyCount,
-                          dedup: _dedupRemovedCount,
-                        },
-                        verifiedAt: Date.now(),
-                      }
-                    }) : prev);
-                  }
-                } catch (e) { /* non-blocking */ }
-                if (addToast) {
-                  const fuzzyCount = _fuzzyCount;
-                  const uCount = ((restoreResult && restoreResult.unplaceable) || []).length;
-                  const dedupRemoved = _dedupRemovedCount;
-                  const dedupFlagged = (dedupResult.highlighted || []).length;
-                  const parts = [];
-                  if (stageCounts.retry > 0) parts.push(t('pdf_audit.reinserted_ai', { count: stageCounts.retry }) || (stageCounts.retry + ' reinserted (AI)'));
-                  if (stageCounts.sentence > 0) parts.push(t('pdf_audit.reinserted_sentence', { count: stageCounts.sentence }) || (stageCounts.sentence + ' reinserted (sentence)'));
-                  if (fuzzyCount > 0) parts.push(t('pdf_audit.reinserted_fuzzy', { count: fuzzyCount }) || (fuzzyCount + ' reinserted (fuzzy)'));
-                  if (uCount > 0) parts.push(t('pdf_audit.in_recovery_appendix', { count: uCount }) || (uCount + ' in recovery appendix'));
-                  if (dedupRemoved > 0) parts.push(t(dedupRemoved === 1 ? 'pdf_audit.duplicates_removed_one' : 'pdf_audit.duplicates_removed_other', { count: dedupRemoved }) || (dedupRemoved + ' duplicate' + (dedupRemoved === 1 ? '' : 's') + ' removed'));
-                  const detail = parts.length > 0 ? ' · ' + parts.join(' · ') : '';
-                  const msg = t('pdf_audit.fidelity_delta', { before: beforeFidelity, after: afterFidelity, detail }) || ('Fidelity: ' + beforeFidelity + '% → ' + afterFidelity + '%' + detail); // renamed off 'pdf_audit.fidelity' — that key is now the fidelity-section GROUP (collision caused the React-child crash)
-                  addToast(msg, afterFidelity >= 99.5 ? 'success' : 'info');
+                if (typeof setPdfFixResult === 'function') {
+                  _commitRepairMeta(prev => prev ? Object.assign({}, prev, {
+                    integrityVerifying: false,
+                    integrityFinal: {
+                      coverage: afterFidelity,
+                      beforeCoverage: beforeFidelity,
+                      totalSrc: pass2.totalSrc,
+                      totalMissing: pass2.totalMissing,
+                      charCoverage: prev.integrityCoverage != null ? prev.integrityCoverage : null,
+                      stagesRan: {
+                        retry: stageCounts.retry,
+                        sentence: stageCounts.sentence,
+                        fuzzy: _fuzzyCount,
+                        dedup: _dedupRemovedCount,
+                      },
+                      verifiedAt: Date.now(),
+                    }
+                  }) : prev);
                 }
               } catch (e) { /* non-blocking */ }
-              } finally {
-                _finishVerifTelemetry(_repairCurrent() ? 'completed' : 'cancelled', 2, stageCounts.retry > 0 ? 1 : 0);
-                _commitRepairMeta(prev => prev && (!prev.integrityFinal || !prev.integrityFinal.verifiedAt) ? { ...prev, integrityVerifying: false } : prev);
+              _completedFully = true;
+              if (addToast) {
+                const fuzzyCount = _fuzzyCount;
+                const uCount = ((restoreResult && restoreResult.unplaceable) || []).length;
+                const dedupRemoved = _dedupRemovedCount;
+                const parts = [];
+                if (stageCounts.retry > 0) parts.push(t('pdf_audit.reinserted_ai', { count: stageCounts.retry }) || (stageCounts.retry + ' reinserted (AI)'));
+                if (stageCounts.sentence > 0) parts.push(t('pdf_audit.reinserted_sentence', { count: stageCounts.sentence }) || (stageCounts.sentence + ' reinserted (sentence)'));
+                if (fuzzyCount > 0) parts.push(t('pdf_audit.reinserted_fuzzy', { count: fuzzyCount }) || (fuzzyCount + ' reinserted (fuzzy)'));
+                if (uCount > 0) parts.push(t('pdf_audit.in_recovery_appendix', { count: uCount }) || (uCount + ' in recovery appendix'));
+                if (dedupRemoved > 0) parts.push(t(dedupRemoved === 1 ? 'pdf_audit.duplicates_removed_one' : 'pdf_audit.duplicates_removed_other', { count: dedupRemoved }) || (dedupRemoved + ' duplicate' + (dedupRemoved === 1 ? '' : 's') + ' removed'));
+                const detail = parts.length > 0 ? ' · ' + parts.join(' · ') : '';
+                const msg = t('pdf_audit.fidelity_delta', { before: beforeFidelity, after: afterFidelity, detail }) || ('Fidelity: ' + beforeFidelity + '% → ' + afterFidelity + '%' + detail);
+                addToast(msg, afterFidelity >= 99.5 ? 'success' : 'info');
               }
-            }, 500);
-            } finally {
-              if (!_repairCurrent()) _finishVerifTelemetry('cancelled', 1, 0);
-              _commitRepairMeta(prev => prev && (!prev.integrityFinal || !prev.integrityFinal.verifiedAt) ? { ...prev, integrityVerifying: false } : prev);
-            }
-          }, 200);
+            } catch (e) { /* non-blocking */ }
           } finally {
-            if (!_repairCurrent()) _finishVerifTelemetry('cancelled', 1, 0);
+            _finishVerifTelemetry(_completedFully && _repairCurrent() ? 'completed' : 'cancelled', _completedFully ? 2 : 1, stageCounts.retry > 0 ? 1 : 0);
             _commitRepairMeta(prev => prev && (!prev.integrityFinal || !prev.integrityFinal.verifiedAt) ? { ...prev, integrityVerifying: false } : prev);
           }
         })();
       } catch (outerErr) { /* non-blocking */ }
     }, 200);
+    _pendingTimers.add(tid);
     return () => {
-      clearTimeout(tid);
+      _cleanedUp = true;
+      _pendingTimers.forEach((tId) => clearTimeout(tId));
+      _pendingTimers.clear();
       try { if (_repairAbortCtrl) _repairAbortCtrl.abort(); } catch (_) {}
       if (_pdfFidelityRepairAbortCtrlRef.current === _repairAbortCtrl) _pdfFidelityRepairAbortCtrlRef.current = null;
       if (_pdfFidelityRepairEpochRef.current === _repairEpoch) _pdfFidelityRepairEpochRef.current += 1;

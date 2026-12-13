@@ -180,6 +180,10 @@
     const id = p.focus;
     const level = levels.effective(id, p.difficulty), limit = levels.limit(id, level);
     const homeLanguages = p.language === 'en' ? [] : [p.language];
+    const wantGuidedVocabPreview = !!(input && input.guidedDi === true && level === 'guided' && id === 'vocab_meaning');
+    const wantGuidedSoundFade = !!(input && input.guidedDi === true && level === 'guided' && (id === 'isolation' || id === 'blending' || id === 'segmentation'));
+    const wantGuidedMathRepeat = !!(input && input.guidedDi === true && ((id === 'math_rehearsal' && level === 'guided') || (id === 'math_ccc' && level !== 'all')));
+    const guidedDiWarmup = wantGuidedVocabPreview ? 'preview' : (wantGuidedSoundFade ? 'fade2' : (wantGuidedMathRepeat ? 'repeat_missed' : ''));
     const options = { homeLanguages, stationBilingual: w.AlloPacketStationBilingual };
     let saved, packet, asked, sample, notes = [], meanings = [], choices = [];
     // Capture only the player data, without the roster, HTML or teacher settings.
@@ -189,7 +193,9 @@
         // A fresh classroom assignment needs a separate place in the player even
         // when the teacher gives the same activity and materials again.
         if (packetId) saved.lessonId = packetId;
-        const profile = loader.sha256(JSON.stringify([saved.defaultTools, homeLanguages, p.difficulty])).hex.slice(0, 10);
+        const profileParts = [saved.defaultTools, homeLanguages, p.difficulty];
+        if (guidedDiWarmup) profileParts.push(guidedDiWarmup);
+        const profile = loader.sha256(JSON.stringify(profileParts)).hex.slice(0, 10);
         const marker = loader.sha256(id + '|' + level).hex.slice(0, 8);
         // A list of past retries is useful for item review, but is a biased
         // sample for changing difficulty. Preserve this distinction in CSV and JSON.
@@ -201,19 +207,40 @@
         return loader.buildHtml(saved, Object.assign({}, opts, { assignedPractice: true, homeLanguages, stationBilingual: options.stationBilingual }));
       }
     });
-    if (id === 'math_ccc') {
+    if (id === 'math_ccc' || id === 'math_rehearsal') {
       const math = w.AlloPacketMathPractice;
       const {facts} = inspect('facts', input.facts);
-      const lesson = math.lessonFromMathPractice({ loader, facts: facts.slice(0, p.count), mode: 'ccc',
-        recallFirst: level === 'all', teachMissed: true });
+      const mathMode = id === 'math_rehearsal' ? 'rehearsal' : 'ccc';
+      const lesson = math.lessonFromMathPractice({ loader, facts: facts.slice(0, p.count), mode: mathMode,
+        recallFirst: id === 'math_ccc' && level === 'all', teachMissed: true });
       sample = lesson.blocks[0].items.map(i => i.word).join(', ');
-      packet = math.buildMathPracticePacket({ ...options, lesson });
+      packet = math.buildMathPracticePacket({ ...options, lesson, repeatMissed: wantGuidedMathRepeat });
     } else if (id === 'read_along') {
       inspect('passage', input.passage);
       const read = w.AlloPacketReadAlong;
       const audio = input.recording && w.AlloPacketClassRecordings.match(input.recording, input.passage, input.lang);
-      const made = read.lessonFromReadAlong({ loader, text: input.passage, lang: input.lang, deviceVoice: true, ...audio?.options });
-      sample = made.sentences + (made.sentences === 1 ? ' sentence' : ' sentences') + ' · full passage';
+      let previewWords = [];
+      if (input.lang === 'en' && input.words && String(input.words).trim() && w.AlloPacketVocab && w.AlloVocabBank) {
+        try {
+          const parsedWords = inspect('words', input.words).words.slice(0, 12);
+          if (parsedWords.length) {
+            await w.AlloVocabBank.load();
+            await w.AlloVocabBank.ensureForWords(parsedWords).catch(() => {});
+            const passageLower = String(input.passage || '').toLowerCase();
+            const matchedFirst = parsedWords.filter(wd => passageLower.includes(wd)).concat(parsedWords.filter(wd => !passageLower.includes(wd)));
+            const rows = w.AlloPacketVocab.draftRows({ words: matchedFirst.slice(0, 8), bank: w.AlloVocabBank }) || [];
+            previewWords = rows.filter(r => r && r.word && r.def).slice(0, 5).map(r => ({ w: r.word, d: r.def }));
+          }
+        } catch (_) { previewWords = []; }
+      }
+      const made = read.lessonFromReadAlong({
+        loader, text: input.passage, lang: input.lang, deviceVoice: true,
+        fluencyPath: true,
+        ...(previewWords.length ? { previewWords } : {}),
+        ...audio?.options
+      });
+      sample = made.sentences + (made.sentences === 1 ? ' sentence' : ' sentences') + ' · full passage' +
+        (previewWords.length ? ' · ' + previewWords.length + ' preview ' + (previewWords.length === 1 ? 'word' : 'words') : '');
       packet = read.buildReadAlongPacket({ ...options, made });
       if (made.recorded) {
         saved.classReading = { voice: made.computerRecorded ? made.voice : '', teacherClips: made.teacherClips };
@@ -252,7 +279,9 @@
         const lesson = v.lessonFromVocab({ loader: limit === 2 ? guidedVocabulary() : loader,
           rows: ready, types: ['meaning'], readAloud: true });
         meaningHelp(lesson.blocks[0].items);
-        packet = v.buildVocabPacket({ ...options, lesson, rows: ready, bank });
+        packet = v.buildVocabPacket(wantGuidedVocabPreview
+          ? { ...options, lesson, rows: ready, bank, previewWords: true }
+          : { ...options, lesson, rows: ready, bank });
         // The guided adapter keeps only one alternative. Preview what made
         // it into the student lesson, in the order the builder supplied it.
         choices = lesson.blocks[0].items.map(item => {
@@ -275,6 +304,7 @@
         packet = await ws.buildPacket({ core: soundCore, dictionary, wordlist: modules.WordSoundsWordlist, loader: options.loader,
           words: asked, activities: [id], title: kit.focus[id], seed: 73, choices,
           segExtraChips: id === 'segmentation' ? limit : undefined,
+          helpPlan: wantGuidedSoundFade ? { mode: 'practice', fadeAfter: 2 } : undefined,
           banks: await banksFor(asked), toWav, toMp3, clipsAtOnce: 3 });
       }
     }
@@ -292,11 +322,19 @@
     const manifest = JSON.parse(rawManifest[1]);
     saved.classCredits = manifest.attributions || [];
     saved.classNotices = manifest.notices || [];
-    return { lesson: saved, html: packet.html, total: items.length, sample, notes, meanings, choices };
+    return { lesson: saved, html: packet.html, total: items.length, sample, notes, meanings, choices, guidedDiWarmup };
   }
-  function individual(variant, code) {
+  function individual(variant, code, qrOpts) {
     if (!variant.codes.includes(code)) throw Error('Check this student’s assignment.');
-    return ws.withCodeName(variant.ready.html, code);
+    let html = ws.withCodeName(variant.ready.html, code);
+    if (qrOpts && qrOpts.publicKey && loader && typeof loader.attachQrKey === 'function') {
+      const attached = loader.attachQrKey(html, qrOpts.publicKey, { qrCrypto: qrOpts.qrCrypto || w.AlloPacketQrCrypto });
+      if (!attached || !attached.ok || !attached.html) {
+        throw Error((attached && attached.message) || 'Could not attach the sealed QR key to this student file.');
+      }
+      html = attached.html;
+    }
+    return html;
   }
   // ZIP files use STORE. Measure each generic version once, then allow a little
   // extra for the personalized name, manifest and file headers. No duplicate
@@ -321,16 +359,23 @@
     }
     return {bytes, rows, parts};
   }
-  async function archive(rows, progress) {
+  async function archive(rows, progress, qrOpts, extraFiles) {
     const zip = w.AlloPacketZip.create();
     let pending = 0;
+    if (Array.isArray(extraFiles)) {
+      for (const extra of extraFiles) {
+        if (extra && extra.name && extra.data !== undefined && extra.data !== null) {
+          zip.add(extra.name, extra.data);
+        }
+      }
+    }
     for (const [i,row] of rows.entries()) {
       if (progress && pending >= 4000000) {
         progress(i,rows.length);
         await new Promise(resolve => setTimeout(resolve, 1));
         pending = 0;
       }
-      zip.add(row.name, individual(row.variant,row.code));
+      zip.add(row.name, individual(row.variant,row.code,qrOpts));
       pending += row.size;
     }
     return new Blob(zip.finish(), { type: 'application/zip' });
@@ -341,42 +386,74 @@
     isolation: {
       model: w0 => 'My turn. Listen to the word "' + w0 + '". Listen for the target sound and say it cleanly without adding "uh".',
       lead: w0 => 'Together. Say "' + w0 + '" slowly with me and name the sound.',
-      test: 'Your turn. Listen to each word and tell me the target sound.'
+      test: 'Your turn. Listen to each word and tell me the target sound.',
+      fix: 'Watch for schwa ("tuh") or naming the letter instead of its sound. Clip the sound cleanly, say it together, and test once more.'
     },
     blending: {
       model: w0 => 'My turn. Listen to each sound in "' + w0 + '", then slide them together smoothly: "' + w0 + '".',
       lead: w0 => 'Together. Blend the sounds with me to say "' + w0 + '".',
-      test: 'Your turn. Listen to the sounds and say the whole word.'
+      test: 'Your turn. Listen to the sounds and say the whole word.',
+      fix: 'Watch for pausing between sounds or guessing from the first sound. Stretch continuous sounds together without stopping, then say it fast.'
     },
     segmentation: {
       model: w0 => 'My turn. Say "' + w0 + '", then tap one finger for each sound you hear.',
       lead: w0 => 'Together. Say "' + w0 + '" and tap every sound with me.',
-      test: 'Your turn. Say the word and break it into each single sound.'
+      test: 'Your turn. Say the word and break it into each single sound.',
+      fix: 'Watch for counting letters instead of sounds (e.g., splitting digraphs like sh/ch) or dropping the second consonant in a blend. Tap one finger per sound slowly.'
     },
     rhyming: {
       model: w0 => 'My turn. Listen to the ending chunk of "' + w0 + '". Words that rhyme share the same ending sound.',
       lead: w0 => 'Together. Say "' + w0 + '" with me and think of a word with the same ending sound.',
-      test: 'Your turn. Tell me which word rhymes with each word below.'
+      test: 'Your turn. Tell me which word rhymes with each word below.',
+      fix: 'Watch for matching the starting sound instead of the ending rime. Isolate the ending chunk aloud and contrast it with a non-rhyme.'
     },
     syllable_counting: {
       model: w0 => 'My turn. Say "' + w0 + '" and clap once for each beat.',
       lead: w0 => 'Together. Clap the beats in "' + w0 + '" with me.',
-      test: 'Your turn. Say each word and tell me how many syllables you hear.'
+      test: 'Your turn. Say each word and tell me how many syllables you hear.',
+      fix: 'Watch for clapping individual sounds instead of vowel beats. Place a hand under the chin and count each time the chin drops.'
     },
     missing_letter: {
       model: w0 => 'My turn. Say "' + w0 + '", listen for the missing sound, and match the letter that spells that sound.',
       lead: w0 => 'Together. Say "' + w0 + '" with me and name the missing letter.',
-      test: 'Your turn. Listen to the word and choose the letter that completes it.'
+      test: 'Your turn. Listen to the word and choose the letter that completes it.',
+      fix: 'Watch for vowel confusions (e/i, a/u) or letter-position slips. Say the word slowly while pointing to the blank slot position.'
+    },
+    mapping: {
+      model: w0 => 'My turn. Say "' + w0 + '" slowly, tap each sound box left to right, and place the spelling tile for each sound.',
+      lead: w0 => 'Together. Tap each sound in "' + w0 + '" and place the matching spelling tiles with me.',
+      test: 'Your turn. Listen to each word and map every sound to its spelling left to right.',
+      fix: 'Watch for placing tiles out of order or splitting two-letter spellings (sh, ch, th, ck). Tap each sound tile to hear it before placing.'
+    },
+    spelling_bee: {
+      model: w0 => 'My turn. Say "' + w0 + '", stretch every sound into letter boxes, and write each letter in order.',
+      lead: w0 => 'Together. Stretch "' + w0 + '" with me and spell it letter by letter.',
+      test: 'Your turn. Listen to each word, tap Hear it slowly if needed, and spell it.',
+      fix: 'Watch for omitted medial vowels or reversed letters. Use Copy-and-Compare: read the correct spelling aloud letter by letter, cover, and rewrite.'
     },
     vocab_meaning: {
       model: w0 => 'My turn. The word is "' + w0 + '". Listen to its meaning and hear how it works in a sentence.',
       lead: w0 => 'Together. Say "' + w0 + '" with me and tell what it means in plain words.',
-      test: 'Your turn. Match each word below to its meaning.'
+      test: 'Your turn. Match each word below to its meaning.',
+      fix: 'Watch for surface word-sound matches instead of meaning. Give one clear example and one non-example, then recheck.'
     },
     read_along: {
       model: () => 'My turn. Follow each line with your eyes while I read the opening sentence smoothly.',
       lead: () => 'Together. Read the opening sentence with me at an even pace (echo or choral reading).',
-      test: 'Your turn. Follow along in your Read-Along file and replay any sentence you want to hear again.'
+      test: 'Your turn. Follow along in your Read-Along file and replay any sentence you want to hear again.',
+      fix: 'Watch for word-by-word choppy pacing or skipping punctuation pauses. Use Echo Reading: model one sentence smoothly, pause for the student echo.'
+    },
+    math_ccc: {
+      model: w0 => 'My turn. Look at "' + w0 + '". I think through the strategy and say the whole fact with its answer clearly.',
+      lead: w0 => 'Together. Say "' + w0 + '" and its answer with me cleanly.',
+      test: 'Your turn. Read each fact, think of the strategy, and give the answer without guessing.',
+      fix: 'Watch for finger-counting guesses or sign confusion (+/-). Show the strategy (Make-10, Doubles, Think-Addition, or Skip-Count), say the whole fact, and recheck.'
+    },
+    math_rehearsal: {
+      model: w0 => 'My turn. Study the new fact "' + w0 + '" with its answer, say the full equation aloud, then practice it mixed with known facts.',
+      lead: w0 => 'Together. Say "' + w0 + '" and its strategy aloud with me before we mix it with known facts.',
+      test: 'Your turn. Work through the interleaved known and new facts — say the whole fact when a study card appears.',
+      fix: 'Watch for rushing past study cards or losing a new fact after 2 known items. Pause 3 seconds on the study card, model the strategy, and test again.'
     }
   };
   const escHtml = v => String(v == null ? '' : v)
@@ -396,15 +473,19 @@
       const diffName = (kit && kit.difficulty && kit.difficulty[eff]) || eff || '';
       const desc = levels && typeof levels.describe === 'function' ? levels.describe(p.focus, p.difficulty) : '';
       const script = LITERACY_FOCUS_SCRIPT[p.focus];
-      const countTxt = p.focus === 'read_along' ? 'Full passage' : (r.total + (r.total === 1 ? ' word' : ' words'));
+      const countTxt = p.focus === 'read_along' ? 'Full passage'
+        : (p.focus === 'math_ccc' || p.focus === 'math_rehearsal') ? (r.total + (r.total === 1 ? ' fact' : ' facts'))
+          : (r.total + (r.total === 1 ? ' word' : ' words'));
       const rawItems = (r.lesson && r.lesson.blocks && r.lesson.blocks[0] && Array.isArray(r.lesson.blocks[0].items)) ? r.lesson.blocks[0].items : [];
-      const firstWord = (r.choices && r.choices[0] && r.choices[0].word) || (rawItems[0] && rawItems[0].word) || 'the first word';
+      const firstWord = (r.choices && r.choices[0] && r.choices[0].word) || (rawItems[0] && (rawItems[0].word || rawItems[0].display)) || ((p.focus === 'math_ccc' || p.focus === 'math_rehearsal') ? 'the first fact' : 'the first word');
       let items = [];
       let passage = '';
       if (p.focus === 'read_along') {
         passage = String((data && data.passage) || '').trim();
       } else if (p.focus === 'vocab_meaning' && Array.isArray(r.choices) && r.choices.length) {
         items = r.choices.map(c => ({ primary: String(c.word || '').trim(), secondary: String(c.answer || '').trim() })).filter(x => x.primary);
+      } else if (p.focus === 'math_ccc' || p.focus === 'math_rehearsal') {
+        items = rawItems.map(it => ({ primary: String((it && (it.word || it.display)) || '').trim(), secondary: it && it.target != null ? '= ' + String(it.target) : '' })).filter(x => x.primary);
       } else {
         items = rawItems.map(it => ({ primary: String(it && it.word || '').trim(), secondary: '' })).filter(x => x.primary);
       }
@@ -419,6 +500,7 @@
         model: script.model(firstWord),
         lead: script.lead(firstWord),
         test: script.test,
+        fix: script.fix || '',
         items,
         passage
       };
@@ -443,6 +525,7 @@
       out.push('  My turn: "' + g.model + '"');
       out.push('  Together: "' + g.lead + '"');
       out.push('  Your turn: "' + g.test + '"');
+      if (g.fix) out.push('  Watch for & fix: ' + g.fix);
       if (g.passage) out.push('  Passage: ' + g.passage.slice(0, 600) + (g.passage.length > 600 ? '...' : ''));
       g.items.forEach(it => {
         out.push('  - ' + it.primary + (it.secondary ? (': ' + it.secondary) : '') + '   [ + ] [ - ]');
@@ -480,6 +563,8 @@
       '.items li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dotted #999}',
       '.tally{white-space:nowrap;font-family:monospace}',
       '.passage{margin:6px 0;padding:8px 10px;border-left:3px solid #333;white-space:pre-wrap}',
+      '.box{border:1px solid #333;border-radius:6px;padding:8px 10px;margin:10px 0;page-break-inside:avoid}',
+      '.di-paper-log{border:1px solid #333;border-radius:6px;padding:7px 10px;margin:10px 0 6px;font-size:.92em;page-break-inside:avoid}',
       '.foot{margin-top:14px;padding-top:8px;border-top:1px solid #666;font-size:.9em;color:#333}'
     ].join('\n');
     const summaryRows = model.groups.map(g =>
@@ -502,6 +587,7 @@
         '<li><strong>My turn:</strong> \u201c' + escHtml(g.model) + '\u201d</li>',
         '<li><strong>Together:</strong> \u201c' + escHtml(g.lead) + '\u201d</li>',
         '<li><strong>Your turn:</strong> \u201c' + escHtml(g.test) + '\u201d</li>',
+        g.fix ? ('<li data-class-di-fix="1"><strong>Watch for &amp; fix:</strong> ' + escHtml(g.fix) + '</li>') : '',
         '</ul>',
         body,
         '</section>'
@@ -522,6 +608,7 @@
       '<main>',
       '<h1>Class Teacher Script (I do, we do, you do)</h1>',
       '<p class="meta">Differentiated literacy launch and small-group prompts · ' + model.groups.length + (model.groups.length === 1 ? ' group' : ' groups') + '</p>',
+      '<p class="notice" data-class-di-pacing="1">Suggested 10-minute huddle pacing: 2 min Model (I Do) &middot; 3 min Guided (We Do) &middot; 3 min Independent (You Do) &middot; 2 min Ask-Again Review.</p>',
       '<p class="notice">For the teacher — keep apart from student copies.</p>',
       '<h2>1. Group routing overview</h2>',
       '<table><thead><tr><th>Group</th><th>Focus &amp; level</th><th>Code names</th><th>Items</th></tr></thead><tbody>',
@@ -538,12 +625,255 @@
       '<li><strong>Come back later:</strong> Move on for two items, then return to every item with a minus sign before closing.</li>',
       '</ol>',
       '<h2>4. Close and hand off to student files</h2>',
-      '<p>Say: \u201cAsk again any word with a minus sign above. Nice work — now open your own practice file.\u201d</p>',
+      '<p>Say: \u201cAsk again any item with a minus sign above. Nice work — now open your own practice file.\u201d</p>',
+      (function () {
+        const classLangs = [];
+        (Array.isArray(variants) ? variants : []).forEach(v => {
+          const lang = v && v.profile && v.profile.language;
+          if (lang && lang !== 'en' && classLangs.indexOf(lang) < 0) classLangs.push(lang);
+        });
+        if (!classLangs.length || !w.AlloPacketHandoff || typeof w.AlloPacketHandoff.buildBilingualFamilyDiCueBlock !== 'function') return '';
+        const hasMathOnly = model.groups.every(g => g.focus === 'math_ccc' || g.focus === 'math_rehearsal');
+        return w.AlloPacketHandoff.buildBilingualFamilyDiCueBlock(classLangs, hasMathOnly ? 'math' : 'general');
+      })(),
+      '<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>',
       '<p class="foot">Built offline on this device from your class settings and lesson materials. Zero network connections.</p>',
       '</main>',
       '</body>',
       '</html>'
     ].join('\n');
   }
-  w.AlloPacketClassBuild = { make, downloads, archive, individual, list, inspect, hasLiteracyScript, classTeacherScriptData, classTeacherScriptText, classTeacherScriptHtml };
+  function studentQuickStartCardsHtml(variants, rows, opts) {
+    const list = Array.isArray(variants) ? variants : [];
+    const entries = Array.isArray(rows) && rows.length ? rows : downloads(list).rows;
+    if (!entries.length) return '';
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const qrMode = options.qrMode === true;
+    const deliveryMode = options.deliveryMode === 'link' ? 'link' : 'file';
+    const bi = w.AlloPacketStationBilingual;
+    const langPackFor = code => {
+      if (!code || code === 'en' || !bi) return null;
+      if (typeof bi.getLanguagePack === 'function') {
+        const got = bi.getLanguagePack(code);
+        if (got && got.strings) return got;
+      }
+      return (bi.LANGUAGES && bi.LANGUAGES[code]) || (bi.WORD_SOUND_TEXT_PACKS && bi.WORD_SOUND_TEXT_PACKS[code]) || null;
+    };
+    const csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    const css = [
+      '@page{size:letter;margin:10mm}',
+      '*{box-sizing:border-box}',
+      'body{margin:0;padding:10mm;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.45;color:#111;background:#fff}',
+      '.sheet-head{margin:0 0 8mm;padding-bottom:4mm;border-bottom:1.5px solid #222;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:baseline}',
+      '.sheet-head h1{margin:0;font-size:1.25em}',
+      '.sheet-head p{margin:0;font-size:.9em;color:#333}',
+      '.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6mm}',
+      '.card{border:1.5px dashed #222;border-radius:8px;padding:9px 11px;page-break-inside:avoid;break-inside:avoid;display:flex;flex-direction:column;gap:6px}',
+      '.card-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.82em;color:#333;border-bottom:1px solid #bbb;padding-bottom:4px}',
+      '.badge{font-weight:700;padding:1px 6px;border:1px solid #333;border-radius:999px}',
+      '.code-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}',
+      '.code-name{font-size:1.45em;font-weight:700;letter-spacing:.01em}',
+      '.file-name{font-family:monospace;font-size:.9em;background:#f2f2f2;padding:2px 6px;border-radius:4px;word-break:break-all}',
+      '.steps{margin:2px 0;padding-left:18px}',
+      '.steps li{margin:2px 0}',
+      '.family{margin-top:2px;padding:6px 8px;border:1px solid #888;border-radius:6px;background:#fafafa;font-size:.92em}',
+      '.family[dir=rtl]{text-align:right}',
+      '.family-head{margin:0 0 3px;font-weight:700}',
+      '.family-keys{margin:3px 0;font-size:.88em;color:#222}',
+      '.family-note{margin:3px 0 0}',
+      '@media print{body{padding:0}.sheet-head{margin-bottom:5mm}}',
+      '@media (max-width:640px){.grid{grid-template-columns:1fr}}'
+    ].join('\n');
+
+    const langNames = new Set();
+    const cardsHtml = entries.map(row => {
+      const p = (row.variant && row.variant.profile) || {};
+      const focusName = (kit && kit.focus && kit.focus[p.focus]) || p.focus || 'Practice';
+      const langCode = String(p.language || 'en').toLowerCase();
+      const pack = langPackFor(langCode);
+      if (pack) langNames.add(pack.name || pack.nativeName || langCode);
+      const step1 = deliveryMode === 'link'
+        ? 'Open your private practice link from your teacher.'
+        : ('Open <strong>' + escHtml(row.name) + '</strong> on your Chromebook, tablet, or computer (works offline — no login).');
+      const step3 = qrMode
+        ? 'When done, show the <strong>Sealed QR code</strong> on your screen to your teacher.'
+        : 'When done, tap <strong>Save my work</strong> and turn in the saved results file to your teacher.';
+      let familyHtml = '';
+      if (pack && pack.strings) {
+        const s = pack.strings;
+        const dirAttr = pack.dir === 'rtl' ? 'rtl' : 'ltr';
+        const keys = [
+          s.start ? ('Start: ' + s.start) : '',
+          s.reading_tools ? ('Aa: ' + s.reading_tools) : '',
+          qrMode
+            ? (s.show_teacher ? ('Show teacher: ' + s.show_teacher) : (s.save_work ? ('Save: ' + s.save_work) : ''))
+            : (s.save_work ? ('Save: ' + s.save_work) : '')
+        ].filter(Boolean).join(' · ');
+        const noteText = s.family_note || s.done_last_step || s.intro || '';
+        const headText = (s.family_note_heading || 'Family note') + ' · ' + (pack.nativeName || pack.name || langCode);
+        familyHtml = [
+          '<div class="family" lang="' + escHtml(pack.code || langCode) + '" dir="' + dirAttr + '">',
+          '<p class="family-head">' + escHtml(headText) + (s.offline_badge ? (' — ' + escHtml(s.offline_badge)) : '') + '</p>',
+          keys ? ('<p class="family-keys">' + escHtml(keys) + '</p>') : '',
+          s.done_last_step ? ('<p class="family-note"><strong>' + escHtml(s.done_last_step) + '</strong></p>') : '',
+          noteText ? ('<p class="family-note">' + escHtml(noteText) + '</p>') : '',
+          '</div>'
+        ].filter(Boolean).join('\n');
+      } else {
+        familyHtml = [
+          '<div class="family" lang="en" dir="ltr">',
+          '<p class="family-head">Family note — Offline · No account · No AI</p>',
+          '<p class="family-note">This practice file works completely offline without an account or AI. Students can take their time and tap <strong>Aa</strong> for larger text, calm colors, or a reading guide.</p>',
+          '</div>'
+        ].join('\n');
+      }
+      return [
+        '<article class="card" data-code="' + escHtml(row.code) + '" data-lang="' + escHtml(pack ? (pack.code || langCode) : 'en') + '">',
+        '<div class="card-top"><span class="badge">Offline · No login · No AI</span><span>' + escHtml(focusName) + '</span></div>',
+        '<div class="code-row"><span class="code-name"><bdi>' + escHtml(row.code) + '</bdi></span>' +
+          (deliveryMode === 'file' ? ('<span class="file-name">' + escHtml(row.name) + '</span>') : '') + '</div>',
+        '<ol class="steps">',
+        '<li>' + step1 + '</li>',
+        '<li>Tap <strong>Start</strong>. Use <strong>Aa</strong> anytime for larger text, calm colors, or a reading guide.</li>',
+        '<li>' + step3 + '</li>',
+        '</ol>',
+        familyHtml,
+        '</article>'
+      ].join('\n');
+    }).join('\n');
+
+    const langSummary = langNames.size
+      ? ('English + ' + Array.from(langNames).join(', '))
+      : 'English';
+    return [
+      '<!doctype html>',
+      '<html lang="en">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + csp + '">',
+      '<meta name="referrer" content="no-referrer">',
+      '<title>Student &amp; Family Quick-Start Cards — AlloFlow Packets</title>',
+      '<style>\n' + css + '\n</style>',
+      '</head>',
+      '<body>',
+      '<header class="sheet-head">',
+      '<h1>Student &amp; Family Quick-Start Cards</h1>',
+      '<p>' + entries.length + (entries.length === 1 ? ' card' : ' cards') + ' · Cut along dashed lines · Code names only · Languages: ' + escHtml(langSummary) + '</p>',
+      '</header>',
+      '<main class="grid">',
+      cardsHtml,
+      '</main>',
+      '</body>',
+      '</html>'
+    ].join('\n');
+  }
+  function classroomStationPosterHtml(variants, opts) {
+    const list = Array.isArray(variants) ? variants : [];
+    const options = opts && typeof opts === 'object' ? opts : {};
+    const qrMode = options.qrMode === true;
+    const bi = w.AlloPacketStationBilingual;
+    const langPackFor = code => {
+      if (!code || code === 'en' || !bi) return null;
+      if (typeof bi.getLanguagePack === 'function') {
+        const got = bi.getLanguagePack(code);
+        if (got && got.strings) return got;
+      }
+      return (bi.LANGUAGES && bi.LANGUAGES[code]) || (bi.WORD_SOUND_TEXT_PACKS && bi.WORD_SOUND_TEXT_PACKS[code]) || null;
+    };
+    const langCodes = [];
+    const seenLang = new Set();
+    const explicitLangs = Array.isArray(options.languages) ? options.languages : [];
+    for (const lc of explicitLangs) {
+      const k = String(lc || '').toLowerCase();
+      if (k && k !== 'en' && !seenLang.has(k)) { seenLang.add(k); langCodes.push(k); }
+    }
+    for (const v of list) {
+      const k = String((v && v.profile && v.profile.language) || '').toLowerCase();
+      if (k && k !== 'en' && !seenLang.has(k)) { seenLang.add(k); langCodes.push(k); }
+    }
+    const langRows = langCodes.map(lc => langPackFor(lc)).filter(Boolean).slice(0, 6);
+    const csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    const css = [
+      '@page{size:letter portrait;margin:12mm}',
+      '*{box-sizing:border-box}',
+      'body{margin:0;padding:12mm;font-family:Arial,Helvetica,sans-serif;color:#111;background:#fff;line-height:1.45}',
+      '.poster{max-width:740px;margin:0 auto;border:3px solid #111;border-radius:14px;padding:18px 22px}',
+      '.top{text-align:center;border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:14px}',
+      '.top h1{margin:0 0 6px;font-size:2em;letter-spacing:-.01em}',
+      '.pill{display:inline-block;padding:4px 12px;border:2px solid #111;border-radius:999px;font-weight:700;font-size:.95em}',
+      '.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}',
+      '.step{display:flex;gap:14px;align-items:flex-start;padding:12px 14px;border:1.5px solid #222;border-radius:10px;page-break-inside:avoid}',
+      '.num{flex:0 0 42px;height:42px;border-radius:999px;border:2.5px solid #111;display:flex;align-items:center;justify-content:center;font-size:1.5em;font-weight:700}',
+      '.step h2{margin:0 0 4px;font-size:1.25em}',
+      '.step p{margin:0;font-size:1.05em}',
+      '.shared{margin-top:14px;padding:10px 14px;border:2px dashed #222;border-radius:10px;font-size:1em}',
+      '.langs{margin-top:14px;padding-top:12px;border-top:1.5px solid #444;display:grid;gap:8px}',
+      '.lang-row{padding:8px 10px;border:1px solid #888;border-radius:8px;background:#fafafa;font-size:.96em}',
+      '.lang-row[dir=rtl]{text-align:right}',
+      '.foot{margin-top:12px;text-align:center;font-size:.85em;color:#333}',
+      '@media print{body{padding:0}}'
+    ].join('\n');
+    const step4Text = qrMode
+      ? 'When you see the finish screen, show the <strong>Sealed QR code</strong> to your teacher to scan.'
+      : 'When you see the finish screen, tap <strong>Save my work</strong> and give your saved results file to your teacher.';
+    const langHtml = langRows.length ? ('<section class="langs" aria-label="Home-language reminders">' + langRows.map(pack => {
+      const s = pack.strings || {};
+      const dir = pack.dir === 'rtl' ? 'rtl' : 'ltr';
+      const parts = [
+        s.offline_badge || '',
+        s.start ? ('Start = ' + s.start) : '',
+        s.reading_tools ? ('Aa = ' + s.reading_tools) : '',
+        s.done_last_step || (s.save_work ? ('Save = ' + s.save_work) : '')
+      ].filter(Boolean).join(' · ');
+      return '<div class="lang-row" lang="' + escHtml(pack.code) + '" dir="' + dir + '"><strong>' +
+        escHtml(pack.nativeName || pack.name || pack.code) + ':</strong> ' + escHtml(parts) + '</div>';
+    }).join('\n') + '</section>') : '';
+    return [
+      '<!doctype html>',
+      '<html lang="en">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + csp + '">',
+      '<meta name="referrer" content="no-referrer">',
+      '<title>Classroom Practice Station Poster — AlloFlow Packets</title>',
+      '<style>\n' + css + '\n</style>',
+      '</head>',
+      '<body>',
+      '<main class="poster">',
+      '<header class="top">',
+      '<h1>Practice Station: How to Start &amp; Turn In</h1>',
+      '<span class="pill">Offline · No Login · No Account · No AI</span>',
+      '</header>',
+      '<ol class="steps">',
+      '<li class="step"><div class="num" aria-hidden="true">1</div><div><h2>Open your own code-name file</h2><p>Find the file with <strong>your code name</strong> (or tap <strong>Choose a folder</strong> on <em>Open a practice file</em>). Only open your own code name.</p></div></li>',
+      '<li class="step"><div class="num" aria-hidden="true">2</div><div><h2>Put on headphones &amp; tap Start</h2><p>Tap <strong>Aa</strong> at the top anytime for larger print, calm colors, extra spacing, or a reading guide.</p></div></li>',
+      '<li class="step"><div class="num" aria-hidden="true">3</div><div><h2>Take your time &amp; listen again</h2><p>Replay any word, sentence, or hint as many times as you need. Finish every item before closing.</p></div></li>',
+      '<li class="step"><div class="num" aria-hidden="true">4</div><div><h2>Turn in your work</h2><p>' + step4Text + '</p></div></li>',
+      '</ol>',
+      '<p class="shared"><strong>Sharing a Chromebook or tablet?</strong> After saving or scanning, tap <strong>Ready for next student</strong> so your answers clear from the screen before the next classmate sits down.</p>',
+      langHtml,
+      '<p class="foot">AlloFlow Packets · Printable classroom station poster · Works offline with zero student tracking.</p>',
+      '</main>',
+      '</body>',
+      '</html>'
+    ].join('\n');
+  }
+  async function pickStageWords(stageId, count, seed) {
+    if (!stageId || !kit.wordStage || !Object.prototype.hasOwnProperty.call(kit.wordStage, stageId)) {
+      throw Error('Choose a valid word stage first.');
+    }
+    await soundTools();
+    const packetMod = ws || w.AlloPacketBuilder;
+    const wl = w.AlloModules && w.AlloModules.WordSoundsWordlist;
+    const dict = w.AlloModules && w.AlloModules.WordSoundsPhonemes;
+    if (!packetMod || typeof packetMod.pickWords !== 'function' || !wl || !dict) {
+      throw Error('The phonics word picker is not ready on this page.');
+    }
+    const want = Math.max(4, Math.min(40, Math.floor(Number(count) || 12)));
+    const picked = packetMod.pickWords({ stage: stageId, count: want }, { wordlist: wl, core, dictionary: dict, seed: seed || Date.now() });
+    return Array.isArray(picked && picked.words) ? picked.words : [];
+  }
+  w.AlloPacketClassBuild = { make, downloads, archive, individual, list, inspect, pickStageWords, hasLiteracyScript, classTeacherScriptData, classTeacherScriptText, classTeacherScriptHtml, studentQuickStartCardsHtml, classroomStationPosterHtml };
 })(window);

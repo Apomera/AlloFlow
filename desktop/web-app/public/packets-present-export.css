@@ -118,6 +118,26 @@
   box-shadow: none;
 }
 
+#present-export-host .pe-proj-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+#present-export-host .pe-proj-bar button {
+  min-height: 2.75rem;
+  border-radius: 0.8rem;
+  font-weight: 600;
+}
+
+#present-export-host .pe-proj-bar button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
 @media (max-width: 44rem) {
   .pe-starters {
     margin: 0.65rem 0 0.75rem;

@@ -743,6 +743,7 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
     "button",
     {
       type: "button",
+      "data-help-key": "udlwalk_lookfor_rate",
       onClick: onCycle,
       "aria-label": lookFor.guideline + ". " + lookFor.prompt + (" " + _alloW2T("udlwalk.ui.current", "Current:") + " ") + stateLabel + _alloW2T("udlwalk.ui.activate_to_cycle_observed_partial_not", ". Activate to cycle observed, partial, not observed, unrated."),
       className: "shrink-0 min-w-11 min-h-11 rounded-lg border-2 font-bold text-lg inline-flex items-center justify-center " + (meta ? meta.chip : "bg-slate-50 text-slate-600 border-slate-300")
@@ -752,6 +753,7 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
     "button",
     {
       type: "button",
+      "data-help-key": "udlwalk_lookfor_no_opp",
       onClick: onNoOpp,
       "aria-pressed": rating === "no_opp",
       className: "min-h-11 px-3 py-1.5 rounded border text-xs font-bold " + (rating === "no_opp" ? UDLWALK_RATING_META.no_opp.chip : "bg-white text-slate-600 border-slate-300 hover:bg-slate-50")
@@ -761,6 +763,7 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
     "button",
     {
       type: "button",
+      "data-help-key": "udlwalk_lookfor_examples",
       onClick: () => setShowExamples((v) => !v),
       "aria-expanded": showExamples,
       className: "min-h-11 px-3 py-1.5 rounded text-xs text-slate-600 underline decoration-dotted hover:text-slate-800"
@@ -770,6 +773,7 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
     "button",
     {
       type: "button",
+      "data-help-key": "udlwalk_lookfor_note",
       onClick: () => setShowNote((v) => !v),
       "aria-expanded": showNote,
       className: "min-h-11 px-3 py-1.5 rounded text-xs text-slate-600 underline decoration-dotted hover:text-slate-800"
@@ -778,6 +782,7 @@ function UdlWalkLookForCard({ lookFor, entry, onCycle, onNoOpp, onNote, tt }) {
   )), showExamples && /* @__PURE__ */ React.createElement("ul", { className: "mt-1.5 text-xs text-slate-600 list-disc pl-4 space-y-0.5" }, lookFor.examples.map((ex, i) => /* @__PURE__ */ React.createElement("li", { key: i }, ex))), showNote && /* @__PURE__ */ React.createElement(
     "textarea",
     {
+      "data-help-key": "udlwalk_lookfor_note",
       value: entry && entry.note || "",
       onChange: (e) => onNote(e.target.value),
       rows: 2,
@@ -859,10 +864,11 @@ function UdlWalkFeedbackCard({ session, teacher, anonymize, addToast, tt, onBack
     const name = "udl-feedback-" + safeSeg(teacher ? teacher.code : "", "visit") + "-" + safeSeg(session.date || udlwalkDateStamp(), udlwalkDateStamp()) + ".html";
     udlwalkDownload(name, "text/html;charset=utf-8", html, addToast, tt("udlwalk.export_toast", "Export started — check your downloads."), tt("udlwalk.export_failed", "Export failed: "));
   };
-  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onBack, className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "←"), " ", tt("udlwalk.back_sessions", "All visits")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => udlwalkCopyText(text, addToast), className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "📋"), " ", tt("udlwalk.copy_feedback", "Copy feedback")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: downloadHtml, className: "min-h-11 px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 text-sm font-bold hover:bg-indigo-50" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⬇️"), " ", tt("udlwalk.download_feedback", "Download")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: onEdit, className: "min-h-11 px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 text-sm font-bold hover:bg-indigo-50" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "✏️"), " ", tt("udlwalk.edit_visit", "Edit")), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "udlwalk_feedback_back", onClick: onBack, className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "←"), " ", tt("udlwalk.back_sessions", "All visits")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "udlwalk_feedback_copy", onClick: () => udlwalkCopyText(text, addToast), className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "📋"), " ", tt("udlwalk.copy_feedback", "Copy feedback")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "udlwalk_feedback_download", onClick: downloadHtml, className: "min-h-11 px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 text-sm font-bold hover:bg-indigo-50" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⬇️"), " ", tt("udlwalk.download_feedback", "Download")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "udlwalk_feedback_edit", onClick: onEdit, className: "min-h-11 px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 text-sm font-bold hover:bg-indigo-50" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "✏️"), " ", tt("udlwalk.edit_visit", "Edit")), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
+      "data-help-key": "udlwalk_feedback_mark_shared",
       onClick: onToggleShared,
       "aria-pressed": !!session.sharedWithTeacher,
       className: "min-h-11 px-3 py-2 rounded-lg border text-sm font-bold " + (session.sharedWithTeacher ? "bg-green-700 text-white border-green-700" : "bg-white text-green-700 border-green-300 hover:bg-green-50")
@@ -872,6 +878,7 @@ function UdlWalkFeedbackCard({ session, teacher, anonymize, addToast, tt, onBack
     "button",
     {
       type: "button",
+      "data-help-key": "udlwalk_feedback_delete",
       onClick: () => {
         if (armDelete) {
           onDelete();
@@ -1596,17 +1603,19 @@ function UdlWalkthroughPanel(props) {
         {
           key: r.id,
           type: "button",
+          "data-help-key": "udlwalk_pick_classroom",
           onClick: () => startDraft(r.id),
           className: "min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-left focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 transition-colors motion-reduce:transition-none"
         },
         /* @__PURE__ */ React.createElement("span", { className: "block font-bold text-sm text-indigo-800" }, udlwalkTeacherDisplay(r, config.anonymizeTeachers)),
         /* @__PURE__ */ React.createElement("span", { className: "mt-0.5 flex flex-wrap items-center justify-between gap-1 text-xs text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, [r.grade, r.subject].filter(Boolean).join(" · ") || r.code), sessions.length > 0 && /* @__PURE__ */ React.createElement("span", { "data-udlwalk-visit-badge": r.id, className: "rounded-full px-1.5 py-0.5 text-xs font-bold " + (vCount === 0 ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700") }, vCount === 0 ? tt("udlwalk.needs_visit_short", "0 visits") : vCount + " " + (vCount === 1 ? tt("udlwalk.visit_singular", "visit") : tt("udlwalk.visit_plural", "visits"))))
       );
-    })), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 items-end bg-white border border-slate-300 rounded-xl p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udlwalk-quick-name", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("udlwalk.quick_add_name", "Teacher name (optional — a code is assigned either way)")), /* @__PURE__ */ React.createElement("input", { id: "udlwalk-quick-name", type: "text", value: newTeacherName, onChange: (e) => setNewTeacherName(e.target.value), className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" })), /* @__PURE__ */ React.createElement("div", { className: "w-24" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udlwalk-quick-grade", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("udlwalk.quick_add_grade", "Grade")), /* @__PURE__ */ React.createElement("input", { id: "udlwalk-quick-grade", type: "text", value: newTeacherGrade, onChange: (e) => setNewTeacherGrade(e.target.value), className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addTeacher, className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700" }, tt("udlwalk.quick_add", "Add")))), tab === "observe" && draft && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-800 text-sm" }, udlwalkTeacherDisplay(teacherById(draft.teacherId), config.anonymizeTeachers)), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600", "aria-live": "off" }, draft.editingId ? tt("udlwalk.editing_saved", "Editing saved visit") + " · " + ((sessions.find((s) => s.id === draft.editingId) || {}).date || "") : elapsedMin + " " + tt("udlwalk.minutes_elapsed", "min elapsed"), " · ", ratedCount, "/", UDLWALK_LOOK_FORS.length, " ", tt("udlwalk.rated", "rated"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: discardDraft, className: "min-h-11 px-3 py-2 rounded-lg border text-sm font-bold " + (armDiscard ? "bg-rose-600 text-white border-rose-700" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-100") }, armDiscard ? tt("udlwalk.discard_confirm", "Tap again to discard") : draft.editingId ? tt("udlwalk.discard_edits", "Discard edits") : tt("udlwalk.discard", "Discard")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: saveDraft, className: "min-h-11 px-3 py-2 rounded-lg bg-green-700 text-white text-sm font-bold hover:bg-green-800" }, draft.editingId ? tt("udlwalk.save_edits", "Save changes") : tt("udlwalk.save", "Save visit")))), /* @__PURE__ */ React.createElement("div", { "data-udlwalk-rate-progress": "true", className: "mb-3 h-2 w-full rounded-full bg-slate-200 overflow-hidden", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("div", { className: "h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none", style: { width: ratedPct + "%" } })), /* @__PURE__ */ React.createElement("fieldset", { className: "flex flex-wrap gap-1.5 mb-1.5" }, /* @__PURE__ */ React.createElement("legend", { className: "sr-only" }, tt("udlwalk.grouping_legend", "Grouping during this visit")), UDLWALK_GROUPINGS.map((g) => /* @__PURE__ */ React.createElement(
+    })), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 items-end bg-white border border-slate-300 rounded-xl p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udlwalk-quick-name", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("udlwalk.quick_add_name", "Teacher name (optional — a code is assigned either way)")), /* @__PURE__ */ React.createElement("input", { id: "udlwalk-quick-name", type: "text", value: newTeacherName, onChange: (e) => setNewTeacherName(e.target.value), className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" })), /* @__PURE__ */ React.createElement("div", { className: "w-24" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udlwalk-quick-grade", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("udlwalk.quick_add_grade", "Grade")), /* @__PURE__ */ React.createElement("input", { id: "udlwalk-quick-grade", type: "text", value: newTeacherGrade, onChange: (e) => setNewTeacherGrade(e.target.value), className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "udlwalk_pick_classroom", onClick: addTeacher, className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700" }, tt("udlwalk.quick_add", "Add")))), tab === "observe" && draft && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-slate-800 text-sm" }, udlwalkTeacherDisplay(teacherById(draft.teacherId), config.anonymizeTeachers)), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600", "aria-live": "off" }, draft.editingId ? tt("udlwalk.editing_saved", "Editing saved visit") + " · " + ((sessions.find((s) => s.id === draft.editingId) || {}).date || "") : elapsedMin + " " + tt("udlwalk.minutes_elapsed", "min elapsed"), " · ", ratedCount, "/", UDLWALK_LOOK_FORS.length, " ", tt("udlwalk.rated", "rated"))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "udlwalk_save_visit", onClick: discardDraft, className: "min-h-11 px-3 py-2 rounded-lg border text-sm font-bold " + (armDiscard ? "bg-rose-600 text-white border-rose-700" : "border-slate-300 bg-white text-slate-600 hover:bg-slate-100") }, armDiscard ? tt("udlwalk.discard_confirm", "Tap again to discard") : draft.editingId ? tt("udlwalk.discard_edits", "Discard edits") : tt("udlwalk.discard", "Discard")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "udlwalk_save_visit", onClick: saveDraft, className: "min-h-11 px-3 py-2 rounded-lg bg-green-700 text-white text-sm font-bold hover:bg-green-800" }, draft.editingId ? tt("udlwalk.save_edits", "Save changes") : tt("udlwalk.save", "Save visit")))), /* @__PURE__ */ React.createElement("div", { "data-udlwalk-rate-progress": "true", className: "mb-3 h-2 w-full rounded-full bg-slate-200 overflow-hidden", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("div", { className: "h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none", style: { width: ratedPct + "%" } })), /* @__PURE__ */ React.createElement("fieldset", { className: "flex flex-wrap gap-1.5 mb-1.5" }, /* @__PURE__ */ React.createElement("legend", { className: "sr-only" }, tt("udlwalk.grouping_legend", "Grouping during this visit")), UDLWALK_GROUPINGS.map((g) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: g.id,
         type: "button",
+        "data-help-key": "udlwalk_context_tags",
         "aria-pressed": draft.context.grouping === g.id,
         onClick: () => setDraft((d) => ({ ...d, context: { ...d.context, grouping: g.id } })),
         className: "min-h-11 px-3 py-1.5 rounded-full border text-xs font-bold " + (draft.context.grouping === g.id ? "bg-indigo-600 text-white border-indigo-700" : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100")
@@ -1617,6 +1626,7 @@ function UdlWalkthroughPanel(props) {
       {
         key: p.id,
         type: "button",
+        "data-help-key": "udlwalk_context_tags",
         "aria-pressed": draft.context.lessonPhase === p.id,
         onClick: () => setDraft((d) => ({ ...d, context: { ...d.context, lessonPhase: p.id } })),
         className: "min-h-11 px-3 py-1.5 rounded-full border text-xs font-bold " + (draft.context.lessonPhase === p.id ? "bg-sky-700 text-white border-sky-700" : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100")
@@ -1652,6 +1662,7 @@ function UdlWalkthroughPanel(props) {
       "button",
       {
         type: "button",
+        "data-help-key": "udlwalk_student_moments",
         "aria-expanded": momentPickerOpen,
         onClick: () => setMomentPickerOpen((v) => !v),
         className: "min-h-11 w-full px-3 py-2 rounded-xl bg-sky-700 text-white text-sm font-bold hover:bg-sky-800"
@@ -1675,6 +1686,7 @@ function UdlWalkthroughPanel(props) {
       "textarea",
       {
         id: "udlwalk-summary",
+        "data-help-key": "udlwalk_student_moments",
         rows: 2,
         value: draft.summaryNote,
         onChange: (e) => setDraft((d) => ({ ...d, summaryNote: e.target.value })),
@@ -1903,7 +1915,7 @@ function UdlWalkthroughPanel(props) {
         className: "shrink-0 min-h-11 px-3 py-1.5 rounded border text-xs font-bold " + (r.archived ? "bg-white text-indigo-700 border-indigo-300 hover:bg-indigo-50" : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100")
       },
       r.archived ? tt("udlwalk.restore", "Restore") : tt("udlwalk.archive", "Archive")
-    )))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 items-end bg-white border border-slate-300 rounded-xl p-3 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udlwalk-new-name", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("udlwalk.quick_add_name", "Teacher name (optional — a code is assigned either way)")), /* @__PURE__ */ React.createElement("input", { id: "udlwalk-new-name", type: "text", value: newTeacherName, onChange: (e) => setNewTeacherName(e.target.value), className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" })), /* @__PURE__ */ React.createElement("div", { className: "w-24" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udlwalk-new-grade", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("udlwalk.quick_add_grade", "Grade")), /* @__PURE__ */ React.createElement("input", { id: "udlwalk-new-grade", type: "text", value: newTeacherGrade, onChange: (e) => setNewTeacherGrade(e.target.value), className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: addTeacher, className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700" }, tt("udlwalk.quick_add", "Add"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: exportJson, className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⬇️"), " ", tt("udlwalk.export", "Export data (JSON)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+    )))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 items-end bg-white border border-slate-300 rounded-xl p-3 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udlwalk-new-name", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("udlwalk.quick_add_name", "Teacher name (optional — a code is assigned either way)")), /* @__PURE__ */ React.createElement("input", { id: "udlwalk-new-name", type: "text", value: newTeacherName, onChange: (e) => setNewTeacherName(e.target.value), className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" })), /* @__PURE__ */ React.createElement("div", { className: "w-24" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "udlwalk-new-grade", className: "block text-xs font-bold text-slate-600 mb-0.5" }, tt("udlwalk.quick_add_grade", "Grade")), /* @__PURE__ */ React.createElement("input", { id: "udlwalk-new-grade", type: "text", value: newTeacherGrade, onChange: (e) => setNewTeacherGrade(e.target.value), className: "w-full min-h-11 border border-slate-300 rounded-lg px-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" })), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "udlwalk_pick_classroom", onClick: addTeacher, className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700" }, tt("udlwalk.quick_add", "Add"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: exportJson, className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⬇️"), " ", tt("udlwalk.export", "Export data (JSON)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       if (importInputRef.current) importInputRef.current.click();
     }, className: "min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-100" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "⬆️"), " ", tt("udlwalk.import", "Import export file")), /* @__PURE__ */ React.createElement(
       "input",

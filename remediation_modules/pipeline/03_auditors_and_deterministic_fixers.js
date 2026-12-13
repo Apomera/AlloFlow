@@ -536,7 +536,9 @@ HTML section ${chunkNum}/${chunks.length}:
     try {
       const inert = new DOMParser().parseFromString(String(html || ''), 'text/html');
       inert.querySelectorAll('script, base').forEach((s) => s.remove());
-      inert.querySelectorAll('meta[http-equiv]').forEach((m) => { if (/refresh/i.test(m.getAttribute('http-equiv') || '')) m.remove(); });
+      inert.querySelectorAll('meta[http-equiv]').forEach((m) => {
+        if (/^(?:refresh|content-security-policy)$/i.test(String(m.getAttribute('http-equiv') || '').trim())) m.remove();
+      });
       inert.querySelectorAll('*').forEach((el) => {
         Array.from(el.attributes || []).forEach((attr) => {
           const n = attr.name;
@@ -1289,17 +1291,162 @@ HTML section ${chunkNum}/${chunks.length}:
       return lines;
     };
     let _textDrawFailed = false;
+    const _addLinkAnnot = (pg, rect, href, labelText) => {
+      try {
+        if (!pg || !pg.node || !href || !/^(?:https?:|mailto:)/i.test(href)) return;
+        const { PDFName, PDFString, PDFHexString, PDFNumber } = PDFLibNS || {};
+        if (!PDFName || !PDFString || !PDFNumber) return;
+        const ctx = doc.context;
+        const annotDict = ctx.obj({
+          Type: PDFName.of('Annot'),
+          Subtype: PDFName.of('Link'),
+          Rect: ctx.obj(rect.map((v) => PDFNumber.of(Math.round(v * 100) / 100))),
+          Border: ctx.obj([PDFNumber.of(0), PDFNumber.of(0), PDFNumber.of(0)]),
+          Contents: PDFHexString && PDFHexString.fromText ? PDFHexString.fromText(String(labelText || href).slice(0, 300)) : PDFString.of(String(labelText || href).slice(0, 300)),
+          A: ctx.obj({
+            Type: PDFName.of('Action'),
+            S: PDFName.of('URI'),
+            URI: PDFString.of(href),
+          }),
+        });
+        const annotRef = ctx.register(annotDict);
+        let annots = pg.node.get(PDFName.of('Annots'));
+        annots = annots ? (ctx.lookup(annots) || annots) : null;
+        if (!annots || typeof annots.push !== 'function') {
+          annots = ctx.obj([]);
+          pg.node.set(PDFName.of('Annots'), annots);
+        }
+        annots.push(annotRef);
+      } catch (_) {}
+    };
+    const _serializeStdControlsText = (node) => {
+      if (!node || !node.cloneNode) return '';
+      const clone = node.cloneNode(true);
+      clone.querySelectorAll('ul,ol,table').forEach((n) => n.remove());
+      clone.querySelectorAll('input,select,textarea').forEach((ctrl) => {
+        if (ctrl.getAttribute && ctrl.getAttribute('data-allo-field')) return;
+        const t = String(ctrl.tagName || '').toLowerCase();
+        const type = String((ctrl.getAttribute && ctrl.getAttribute('type')) || 'text').toLowerCase();
+        if (t === 'input' && /^(?:hidden|button|submit|reset|image|password|file)$/.test(type)) { ctrl.remove(); return; }
+        let val = '';
+        if (t === 'input' && (type === 'checkbox' || type === 'radio')) {
+          val = ctrl.hasAttribute('checked') ? '[x]' : '[ ]';
+        } else if (t === 'select') {
+          const sel = ctrl.querySelector('option[selected]') || ctrl.querySelector('option');
+          val = sel ? String(sel.textContent || '').trim() : '________';
+        } else if (t === 'textarea') {
+          val = String(ctrl.textContent || ctrl.getAttribute('placeholder') || '________').trim();
+        } else {
+          val = String(ctrl.getAttribute('value') || ctrl.getAttribute('placeholder') || '________').trim();
+        }
+        ctrl.replaceWith(dom.createTextNode(' ' + val + ' '));
+      });
+      clone.querySelectorAll('br').forEach((n) => n.replaceWith(dom.createTextNode(' ')));
+      clone.querySelectorAll('p,div').forEach((n) => {
+        if (n.parentNode) n.parentNode.insertBefore(dom.createTextNode(' '), n);
+        n.appendChild(dom.createTextNode(' '));
+      });
+      return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    };
     const drawBlock = (text, o = {}) => {
       const size = o.size || 11, f = o.f || font, indent = o.indent || 0;
       const lines = wrapText(text, f, size, PAGE_W - 2 * M - indent);
       if (!lines.length) return;
       y -= (o.before != null ? o.before : 6);
+      let linkPage = null;
+      let firstLineY = null;
+      let lastLineY = null;
+      let maxLineW = 0;
       for (const ln of lines) {
         newPageIfNeeded(size * 1.35);
         y -= size * 1.35;
+        if (firstLineY === null) {
+          firstLineY = y;
+          linkPage = page;
+        }
+        if (page === linkPage) {
+          lastLineY = y;
+          try { maxLineW = Math.max(maxLineW, f.widthOfTextAtSize(ln, size)); } catch (_) { maxLineW = Math.max(maxLineW, ln.length * size * 0.5); }
+        }
         try { page.drawText(ln, { x: M + indent, y, size, font: f }); } catch (_) { _textDrawFailed = true; }
       }
+      if (o.linkHref && linkPage && firstLineY !== null && lastLineY !== null) {
+        const w = Math.max(20, Math.min(PAGE_W - 2 * M - indent, maxLineW || (PAGE_W - 2 * M - indent)));
+        _addLinkAnnot(linkPage, [M + indent, Math.max(M, lastLineY - 2), M + indent + w, firstLineY + size + 2], o.linkHref, o.linkLabel || text);
+      }
       y -= (o.after != null ? o.after : 4);
+    };
+    const drawTableGrid = (tableEl) => {
+      const cap = Array.from(tableEl.children || []).find((c) => c.tagName && c.tagName.toLowerCase() === 'caption');
+      if (cap) {
+        const capTxt = _serializeStdControlsText(cap);
+        if (capTxt) drawBlock(capTxt, { f: bold, size: 11, before: 6, after: 3 });
+      }
+      const trs = Array.from(tableEl.querySelectorAll('tr')).filter((tr) => tr.closest && tr.closest('table') === tableEl);
+      if (!trs.length) return;
+      // Compute effective column count accounting for active rowspans from earlier rows.
+      const occupiedMeasure = new Set();
+      let maxCols = 1;
+      trs.forEach((tr, rIdx) => {
+        const cells = Array.from(tr.children || []).filter((c) => /^(?:td|th)$/i.test(c.tagName || ''));
+        let cPos = 0;
+        for (const cell of cells) {
+          while (occupiedMeasure.has(rIdx + ':' + cPos)) cPos++;
+          const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
+          const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
+          for (let dr = 0; dr < rs; dr++) {
+            for (let dc = 0; dc < cs; dc++) occupiedMeasure.add((rIdx + dr) + ':' + (cPos + dc));
+          }
+          cPos += cs;
+          if (cPos > maxCols) maxCols = cPos;
+        }
+      });
+      const tableW = PAGE_W - 2 * M;
+      const colW = Math.max(48, tableW / Math.max(1, maxCols));
+      const size = 10;
+      const lineH = size * 1.35;
+      y -= 4;
+      const occupied = new Set();
+      for (let rIdx = 0; rIdx < trs.length; rIdx++) {
+        const tr = trs[rIdx];
+        const cells = Array.from(tr.children || []).filter((c) => /^(?:td|th)$/i.test(c.tagName || ''));
+        if (!cells.length) continue;
+        const laidOut = [];
+        let colCursor = 0;
+        let maxLines = 1;
+        for (const cell of cells) {
+          while (occupied.has(rIdx + ':' + colCursor)) colCursor++;
+          const isTh = String(cell.tagName || '').toLowerCase() === 'th';
+          const span = Math.max(1, Math.min(Math.max(1, maxCols - colCursor), parseInt(cell.getAttribute('colspan') || '1', 10) || 1));
+          const rSpan = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
+          for (let dr = 0; dr < rSpan; dr++) {
+            for (let dc = 0; dc < span; dc++) occupied.add((rIdx + dr) + ':' + (colCursor + dc));
+          }
+          const cellW = Math.max(36, span * colW - 6);
+          const cellFont = isTh ? bold : font;
+          const cellText = _serializeStdControlsText(cell);
+          const lines = cellText ? wrapText(cellText, cellFont, size, cellW) : [];
+          if (lines.length > maxLines) maxLines = lines.length;
+          const linkEl = cell.querySelector ? cell.querySelector('a[href]') : null;
+          laidOut.push({ x: M + colCursor * colW, w: cellW, font: cellFont, lines, href: linkEl ? linkEl.getAttribute('href') : '', label: linkEl ? (linkEl.textContent || '').trim() : '' });
+          colCursor += span;
+        }
+        const rowH = maxLines * lineH + 4;
+        newPageIfNeeded(rowH);
+        const rowTop = y;
+        for (const c of laidOut) {
+          let cy = rowTop;
+          for (const ln of c.lines) {
+            cy -= lineH;
+            try { page.drawText(ln, { x: c.x, y: cy, size, font: c.font }); } catch (_) { _textDrawFailed = true; }
+          }
+          if (c.href && c.lines.length) {
+            _addLinkAnnot(page, [c.x, Math.max(M, rowTop - c.lines.length * lineH - 2), c.x + c.w, rowTop], c.href, c.label || c.lines.join(' '));
+          }
+        }
+        y = rowTop - rowH;
+      }
+      y -= 4;
     };
     const dom = new DOMParser().parseFromString(html, 'text/html');
     const H_SIZE = { h1: 20, h2: 17, h3: 15, h4: 13, h5: 12, h6: 11 };
@@ -1393,18 +1540,11 @@ HTML section ${chunkNum}/${chunks.length}:
       }
       y -= (o.after != null ? o.after : 4);
     };
-    const els = Array.from((dom.body || dom).querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,th,td,caption,blockquote,figcaption,dt,dd,pre,img,math,svg'));
+    const els = Array.from((dom.body || dom).querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,table,blockquote,figcaption,dt,dd,pre,img,math,svg'));
     const _ownTextWithoutNestedLists = (el) => {
       if (!el) return '';
-      if (!el.querySelector || !el.querySelector('ul,ol,p,div,br')) return (el.textContent || '').trim();
-      const c = el.cloneNode(true);
-      c.querySelectorAll('ul,ol').forEach((n) => n.remove());
-      c.querySelectorAll('br').forEach((n) => n.replaceWith(dom.createTextNode(' ')));
-      c.querySelectorAll('p,div').forEach((n) => {
-        if (n.parentNode) n.parentNode.insertBefore(dom.createTextNode(' '), n);
-        n.appendChild(dom.createTextNode(' '));
-      });
-      return (c.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!el.querySelector || !el.querySelector('ul,ol,table,p,div,br,input,select,textarea')) return (el.textContent || '').trim();
+      return _serializeStdControlsText(el);
     };
     for (const el of els) {
       const tag = el.tagName.toLowerCase();
@@ -1413,8 +1553,15 @@ HTML section ${chunkNum}/${chunks.length}:
       if (el.closest && el.closest('details.allo-chart-data, details.allo-imagetext, details.allo-math-source')) continue;
       const _hostFooter = el.closest && el.closest('footer');
       if (_hostFooter && /Prepared with AlloFlow accessibility tools|This document was automatically\b[\s\S]{0,160}?\bby AlloFlow\./.test(_hostFooter.textContent || '')) continue;
+      // Table cells are laid out horizontally by drawTableGrid; skip blocks nested inside td/th/caption
+      // unless they are a nested <table> (drawn after its host table without duplicating cell text).
+      if (tag !== 'table' && el.closest && el.closest('td,th,caption')) continue;
       // Container blocks draw their own text; skip nested <p> inside them to prevent double draws.
-      if (tag === 'p' && el.closest('li,td,th,blockquote,figcaption,caption,dd')) continue;
+      if (tag === 'p' && el.closest('li,blockquote,figcaption,dd')) continue;
+      if (tag === 'table') {
+        drawTableGrid(el);
+        continue;
+      }
       if (tag === 'math') {
         if (el.parentNode && el.parentNode.closest && el.parentNode.closest('math')) continue;
         const _md = (el.getAttribute('display') || '').trim().toLowerCase();
@@ -1497,14 +1644,15 @@ HTML section ${chunkNum}/${chunks.length}:
         const noMarker = /(?:^|;)\s*list-style(?:-type)?\s*:\s*none\b/i.test((parentList && parentList.getAttribute && parentList.getAttribute('style')) || '');
         let prefix = noMarker ? '' : (_uniMode ? '• ' : '- ');
         if (!noMarker && parentTag === 'ol') {
+          const directLis = Array.from(parentList.children || []).filter((sib) => sib.tagName && sib.tagName.toLowerCase() === 'li');
+          const isReversed = parentList.hasAttribute('reversed');
           const startAttr = parseInt(parentList.getAttribute('start') || '', 10);
-          let liIdx = Number.isFinite(startAttr) ? startAttr : 1;
-          for (const sib of Array.from(parentList.children || [])) {
-            if (!sib.tagName || sib.tagName.toLowerCase() !== 'li') continue;
+          let liIdx = Number.isFinite(startAttr) ? startAttr : (isReversed ? directLis.length : 1);
+          for (const sib of directLis) {
             const valAttr = parseInt(sib.getAttribute('value') || '', 10);
             if (Number.isFinite(valAttr)) liIdx = valAttr;
             if (sib === el) break;
-            liIdx++;
+            liIdx += isReversed ? -1 : 1;
           }
           prefix = _alloOrderedLabel(parentList, liIdx) + '. ';
         }
@@ -1512,17 +1660,21 @@ HTML section ${chunkNum}/${chunks.length}:
       } else if (tag === 'td' || tag === 'th' || tag === 'blockquote' || tag === 'figcaption' || tag === 'caption' || tag === 'dd') {
         text = _ownTextWithoutNestedLists(el);
       } else {
-        text = (el.textContent || '').trim();
+        text = el.querySelector && el.querySelector('input,select,textarea') ? _serializeStdControlsText(el) : (el.textContent || '').trim();
       }
       if (!text) continue;
-      if (H_SIZE[tag]) drawBlock(text, { size: H_SIZE[tag], f: bold, before: 12, after: 6 });
-      else if (tag === 'th') drawBlock(text, { f: bold, size: 11, before: 3, after: 1 });
-      else if (tag === 'dt') drawBlock(text, { f: bold, size: 11, before: 6, after: 1 });
-      else if (tag === 'dd') drawBlock(text, { size: 11, indent: 18, before: 1, after: 4 });
-      else if (tag === 'td' || tag === 'caption' || tag === 'figcaption') drawBlock(text, { size: 11, before: 3, after: 1 });
-      else if (tag === 'blockquote') drawBlock(text, { size: 11, indent: 24 });
-      else if (tag === 'li') drawBlock(text, { size: 11, indent: 14, before: 3, after: 2 });
-      else drawBlock(text, { size: 11 });
+      const firstLink = el.querySelector ? el.querySelector('a[href]') : null;
+      const linkOpts = firstLink && /^(?:https?:|mailto:)/i.test(firstLink.getAttribute('href') || '')
+        ? { linkHref: firstLink.getAttribute('href'), linkLabel: (firstLink.textContent || '').trim() || text }
+        : {};
+      if (H_SIZE[tag]) drawBlock(text, Object.assign({ size: H_SIZE[tag], f: bold, before: 12, after: 6 }, linkOpts));
+      else if (tag === 'th') drawBlock(text, Object.assign({ f: bold, size: 11, before: 3, after: 1 }, linkOpts));
+      else if (tag === 'dt') drawBlock(text, Object.assign({ f: bold, size: 11, before: 6, after: 1 }, linkOpts));
+      else if (tag === 'dd') drawBlock(text, Object.assign({ size: 11, indent: 18, before: 1, after: 4 }, linkOpts));
+      else if (tag === 'td' || tag === 'caption' || tag === 'figcaption') drawBlock(text, Object.assign({ size: 11, before: 3, after: 1 }, linkOpts));
+      else if (tag === 'blockquote') drawBlock(text, Object.assign({ size: 11, indent: 24 }, linkOpts));
+      else if (tag === 'li') drawBlock(text, Object.assign({ size: 11, indent: 14, before: 3, after: 2 }, linkOpts));
+      else drawBlock(text, Object.assign({ size: 11 }, linkOpts));
     }
     const typesetBytes = await doc.save();
     // Hand the typeset PDF to the standard tagger — same html, same gates,
@@ -2386,12 +2538,15 @@ HTML section ${chunkNum}/${chunks.length}:
     // correctly, so the safe move is to leave them alone here.
     const _hasLocalBg = (fullStr, offset) => {
       const back = fullStr.substring(Math.max(0, offset - 600), offset);
-      const lastStyleOpen = back.lastIndexOf('style="');
+      const lastDbl = back.lastIndexOf('style="');
+      const lastSgl = back.lastIndexOf("style='");
+      const lastStyleOpen = Math.max(lastDbl, lastSgl);
       if (lastStyleOpen !== -1) {
+        const quoteCh = lastStyleOpen === lastSgl ? "'" : '"';
         const afterStyleOpen = back.substring(lastStyleOpen + 7);
-        if (!afterStyleOpen.includes('"')) {
+        if (!afterStyleOpen.includes(quoteCh)) {
           const fwd = fullStr.substring(offset, Math.min(fullStr.length, offset + 600));
-          const closingQuote = fwd.indexOf('"');
+          const closingQuote = fwd.indexOf(quoteCh);
           const styleFragment = afterStyleOpen + (closingQuote >= 0 ? fwd.substring(0, closingQuote) : fwd);
           if (/background(?:-color)?\s*:/i.test(styleFragment)) return true;
         }
@@ -2413,65 +2568,75 @@ HTML section ${chunkNum}/${chunks.length}:
       return false;
     };
 
-    // ── Pass 1: Fix color:#hex declarations against detected background ──
-    fixed = fixed.replace(/([;"\s])color:\s*(#[0-9a-fA-F]{3,6})\b/g, (match, prefix, hex, offset, fullStr) => {
-      try {
-        if (_hasLocalBg(fullStr, offset)) return match; // a local background governs — don't darken against the body bg
-        const rgb = hexToRgb(hex);
+    const namedColorRegex = new RegExp('([;"\'\\s{]|^)color:\\s*(' + Object.keys(namedColorMap).join('|') + ')\\b', 'gi');
+    const _rewriteCssColorDecls = (cssText, isInlineStyle) => {
+      let outCss = cssText;
+      const _localBgCheck = (str, off) => {
+        if (isInlineStyle) return /background(?:-color)?\s*:/i.test(str);
+        return _hasLocalBg(str, off);
+      };
+      // Pass 1: color:#hex
+      outCss = outCss.replace(/([;"'\s{]|^)color:\s*(#[0-9a-fA-F]{3,6})\b/g, (match, prefix, hex, offset, fullStr) => {
+        try {
+          if (_localBgCheck(fullStr, offset)) return match;
+          const rgb = hexToRgb(hex);
+          if (contrastRatio(rgb, defaultBg) < targetRatio) {
+            const [fr, fg, fb] = fixToPass(rgb, defaultBg, targetRatio);
+            fixCount++;
+            return prefix + 'color:' + rgbToHex(fr, fg, fb);
+          }
+        } catch(e) {}
+        return match;
+      });
+      // Pass 2: color:rgb()/rgba() — property boundary prevents rewriting border-color/outline-color
+      outCss = outCss.replace(/([;"'\s{]|^)color:\s*rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/gi, (match, prefix, r, g, b, a, offset, fullStr) => {
+        if (_localBgCheck(fullStr, offset)) return match;
+        const rgb = [r, g, b].map((v) => Math.max(0, Math.min(255, parseInt(v, 10))));
+        const alpha = a !== undefined ? parseFloat(a) : 1;
+        let out = rgb;
+        let changed = false;
         if (contrastRatio(rgb, defaultBg) < targetRatio) {
-          const [fr, fg, fb] = fixToPass(rgb, defaultBg, targetRatio);
+          out = fixToPass(rgb, defaultBg, targetRatio);
           fixCount++;
-          return prefix + 'color:' + rgbToHex(fr, fg, fb);
+          changed = true;
         }
-      } catch(e) {}
-      return match;
-    });
-
-    // ── Pass 2: Fix color:rgb() and color:rgba() declarations ──
-    // Alpha is captured and normalized: values < 0.75 collapse to opaque because low-alpha
-    // text looks washed-out/gray regardless of its raw RGB contrast. A common failure case
-    // was banner watermark text styled with `color: rgba(255,255,255,0.4)` on a dark
-    // gradient — the RGB contrast (white on navy) reads 14:1 and passes the old check, but
-    // the rendered text is unreadable because of the alpha.
-    fixed = fixed.replace(/color:\s*rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/gi, (match, r, g, b, a, offset, fullStr) => {
-      if (_hasLocalBg(fullStr, offset)) return match; // a local background governs this color
-      const rgb = [r, g, b].map((v) => Math.max(0, Math.min(255, parseInt(v, 10)))); // B9: clamp 0–255 (sRGB transfer needs in-range channels)
-      const alpha = a !== undefined ? parseFloat(a) : 1;
-      let out = rgb;
-      let changed = false;
-      if (contrastRatio(rgb, defaultBg) < targetRatio) {
-        out = fixToPass(rgb, defaultBg, targetRatio);
-        fixCount++;
-        changed = true;
-      }
-      if (alpha < 0.75) {
-        // Drop alpha — convert to opaque hex. Low-alpha text is a readability failure even
-        // when the underlying RGB contrast is fine.
-        if (!changed) fixCount++;
-        return 'color:' + rgbToHex(out[0], out[1], out[2]);
-      }
-      return changed ? 'color:' + rgbToHex(out[0], out[1], out[2]) : match;
-    });
-
-    // ── Pass 3: Fix named CSS color values ──
-    const namedColorRegex = new RegExp('([;"\\s])color:\\s*(' + Object.keys(namedColorMap).join('|') + ')\\b', 'gi');
-    fixed = fixed.replace(namedColorRegex, (match, prefix, name, offset, fullStr) => {
-      const hex = namedColorMap[name.toLowerCase()];
-      if (!hex) return match;
-      if (_hasLocalBg(fullStr, offset)) return match; // a local background governs (e.g. .sr-only:focus{background:#2563eb;color:white})
-      try {
-        const rgb = hexToRgb(hex);
-        if (contrastRatio(rgb, defaultBg) < targetRatio) {
-          const [fr, fg, fb] = fixToPass(rgb, defaultBg, targetRatio);
-          fixCount++;
-          return prefix + 'color:' + rgbToHex(fr, fg, fb);
+        if (alpha < 0.75) {
+          if (!changed) fixCount++;
+          return prefix + 'color:' + rgbToHex(out[0], out[1], out[2]);
         }
-      } catch(e) {}
-      return match;
+        return changed ? (prefix + 'color:' + rgbToHex(out[0], out[1], out[2])) : match;
+      });
+      // Pass 3: named CSS colors
+      outCss = outCss.replace(namedColorRegex, (match, prefix, name, offset, fullStr) => {
+        const hex = namedColorMap[name.toLowerCase()];
+        if (!hex) return match;
+        if (_localBgCheck(fullStr, offset)) return match;
+        try {
+          const rgb = hexToRgb(hex);
+          if (contrastRatio(rgb, defaultBg) < targetRatio) {
+            const [fr, fg, fb] = fixToPass(rgb, defaultBg, targetRatio);
+            fixCount++;
+            return prefix + 'color:' + rgbToHex(fr, fg, fb);
+          }
+        } catch(e) {}
+        return match;
+      });
+      // Pass 5: low opacity (CSS declarations only, never document prose)
+      outCss = outCss.replace(/([;"'\s{]|^)opacity:\s*0\.[0-5]\d*/gi, (m, prefix) => { fixCount++; return prefix + 'opacity:0.85'; });
+      return outCss;
+    };
+
+    // Scope Passes 1, 2, 3, and 5 strictly to <style> blocks and style="..." / style='...' attributes
+    // so instructional prose mentioning CSS syntax (e.g. "Use color: #ccc") is never mutated.
+    fixed = fixed.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (full, open, cssBody, close) => {
+      return open + _rewriteCssColorDecls(cssBody, false) + close;
+    });
+    fixed = fixed.replace(/(\bstyle\s*=\s*)(["'])([\s\S]*?)\2/gi, (full, attrPrefix, quote, styleContent) => {
+      return attrPrefix + quote + _rewriteCssColorDecls(styleContent, true) + quote;
     });
 
-    // ── Pass 4: Fix foreground+background combos within same style attribute ──
-    fixed = fixed.replace(/style="([^"]*)"/gi, (fullMatch, styleContent) => {
+    // ── Pass 4: Fix foreground+background combos within same style attribute (double or single quoted) ──
+    fixed = fixed.replace(/(\bstyle\s*=\s*)(["'])([\s\S]*?)\2/gi, (fullMatch, attrPrefix, quote, styleContent) => {
       const fgMatch = styleContent.match(/(?:^|;)\s*color:\s*([^;]+)/i);
       const bgMatch = styleContent.match(/background(?:-color)?:\s*([^;]+)/i);
       if (fgMatch && bgMatch) {
@@ -2481,7 +2646,7 @@ HTML section ${chunkNum}/${chunks.length}:
           const [fr, fg, fb] = fixToPass(fgRgb, bgRgb, targetRatio);
           const newStyle = styleContent.replace(/(?:^|;)\s*color:\s*[^;]+/i, ';color:' + rgbToHex(fr, fg, fb));
           fixCount++;
-          return 'style="' + newStyle + '"';
+          return attrPrefix + quote + newStyle + quote;
         }
       }
       // Fix bg-only case: if element has a dark background but no explicit foreground color, add one
@@ -2492,20 +2657,17 @@ HTML section ${chunkNum}/${chunks.length}:
           // Dark background with no text color specified — default text (#000) may fail
           if (bgLum < 0.18 && contrastRatio([0,0,0], bgRgb) < targetRatio) {
             fixCount++;
-            return 'style="' + styleContent + ';color:#ffffff"';
+            return attrPrefix + quote + styleContent + ';color:#ffffff' + quote;
           }
           // Light background — ensure dark text
           if (bgLum > 0.7 && contrastRatio([0,0,0], bgRgb) < targetRatio) {
             fixCount++;
-            return 'style="' + styleContent + ';color:#1e293b"';
+            return attrPrefix + quote + styleContent + ';color:#1e293b' + quote;
           }
         }
       }
       return fullMatch;
     });
-
-    // ── Pass 5: Fix low opacity ──
-    fixed = fixed.replace(/opacity:\s*0\.[0-5]\d*/g, () => { fixCount++; return 'opacity:0.85'; });
 
     // ── Pass 6: Inject a global CSS rule as a safety net for common light-colored classes ──
     // This catches elements styled by class names rather than inline styles
@@ -3049,7 +3211,11 @@ HTML section ${chunkNum}/${chunks.length}:
               fixCount++;
             }
             const hasDirectThead = Array.from(table.children).some((ch) => ch.tagName && ch.tagName.toLowerCase() === 'thead');
-            if (!hasDirectThead) {
+            const firstRowHasRowspan = Array.from(firstRow.children).some((c) => {
+              const rs = parseInt((c.getAttribute && c.getAttribute('rowspan')) || '1', 10);
+              return Number.isFinite(rs) && rs > 1;
+            });
+            if (!hasDirectThead && !firstRowHasRowspan) {
               const oldParent = firstRow.parentElement;
               const thead = doc.createElement('thead');
               thead.appendChild(firstRow);
@@ -3265,7 +3431,7 @@ HTML section ${chunkNum}/${chunks.length}:
       { lang: 'ja', pattern: /([\u3040-\u309F\u30A0-\u30FF][\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\s,.!?;:'"()-]{1,})/g },
       { lang: 'ko', pattern: /([\uAC00-\uD7AF][\uAC00-\uD7AF\s,.!?;:'"()-]{1,})/g },
       { lang: 'hi', pattern: /([\u0900-\u097F][\u0900-\u097F\s,.!?;:'"()-]{2,})/g },
-      { lang: 'el', pattern: /([\u0370-\u03FF][\u0370-\u03FF\s,.!?;:'"()-]{2,})/g },
+      { lang: 'el', pattern: /([\u0370-\u03FF](?:[\u0370-\u03FF\s,.!?;:'"()-]*[\u0370-\u03FF])+)/g },
       { lang: 'th', pattern: /([\u0E00-\u0E7F][\u0E00-\u0E7F\s,.!?;:'"()-]{2,})/g },
       // Beat-Adobe \u00A73 (2026-06-14): AlloFlow refugee/EL-relevant scripts that map
       // ~1:1 to a language, so the deterministic floor can tag them without a
@@ -3306,12 +3472,12 @@ HTML section ${chunkNum}/${chunks.length}:
       // Skip rawtext / escapable-rawtext elements — a <span> injected inside
       // <title>/<style>/<script>/<textarea> is invalid or renders as visible markup
       // (2026-06-15 review fix; bit non-Latin <title>s, incl. the new bn/am docs).
-      if (/^<\s*(?:title|style|script|textarea)\b/i.test(precedingTag)) return match;
+      if (/^<\s*(?:title|style|script|textarea|math|svg|code|pre)\b/i.test(precedingTag)) return match;
       if (!_hasCandidate(textContent)) return match;
       _advanceTo(_matchOffset + precedingTag.length);
-      // Skip any text whose ancestor stack includes a rawtext / escapable-rawtext element
-      // (catches nested tag-like tokens inside <style>, <script>, <textarea>, or <title>).
-      if (_stack.some((e) => e.name === 'title' || e.name === 'style' || e.name === 'script' || e.name === 'textarea')) return match;
+      // Skip any text whose ancestor stack includes rawtext, MathML, SVG, or code/pre elements
+      // (injecting <span> inside <math>/<svg> breaks XML/MathML/SVG trees, and <code>/<pre> holds literals).
+      if (_stack.some((e) => e.name === 'title' || e.name === 'style' || e.name === 'script' || e.name === 'textarea' || e.name === 'math' || e.name === 'svg' || e.name === 'code' || e.name === 'pre')) return match;
       // Skip text inside any <span lang>, whether the span is the direct parent or an ancestor
       // (e.g. <span lang="bn"><b>...</b></span>), so the pass never double-wraps (2026-06-15).
       if (_stack.some((e) => e.name === 'span' && e.lang !== null)) return match;

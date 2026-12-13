@@ -10939,7 +10939,12 @@
     "create_adapted_copy_first": "原文の表現を変更するには、先に調整版コピーを作成してください。",
     "citation_safe_retained": "調整により出典引用が変更されたため、引用が安全な元のバージョンを保持しました。",
     "project_file_too_large_64mb": "このプロジェクトファイルは64 MBの安全上限を超えています。",
-    "original_reading_restored": "元の読み物が戻りました。書き直した版は、別の読み物になりました。"
+    "original_reading_restored": "元の読み物が戻りました。書き直した版は、別の読み物になりました。",
+    "remediation_copy_unavailable": "この結果を「最近の作業」に保存できませんでした。タブを閉じる前にプロジェクトをダウンロードしてください。",
+    "remediation_recent_cleared": "最近の結果を消去しました。監査キャッシュ、バッチ・ページ進捗、エクスポート済みファイルは別管理です。",
+    "remediation_recent_clear_failed": "一部の最近の結果を削除できませんでした。ストレージへのアクセスを確認して再試行してください。",
+    "remediation_recent_deleted": "この結果を「最近の作業」から削除しました。",
+    "remediation_no_recovery_download": "「このタブのみ」がオンです。復元ファイルはダウンロードされていません。再試行するにはタブを開いたままにしてください。"
   },
   "settings": {
     "immersive_options": "イマーシブオプション",
@@ -12980,7 +12985,30 @@
     "turn_off": "オフにする",
     "word_bank_filter_aria": "ワードバンクを絞り込む",
     "word_bank_filter_placeholder": "単語を絞り込む...",
-    "word_bank_no_matches": "ワードバンクに一致する単語がありません。"
+    "word_bank_no_matches": "ワードバンクに一致する単語がありません。",
+    "compare_language_shown": "表示中の言語",
+    "compare_more_options": "その他のオプション",
+    "compare_original_choice": "比較対象",
+    "compare_original_used": "この版に使用した原文",
+    "compare_scroll_matched": "対応する枠内で両方のテキストをスクロール",
+    "crisis_support": "あなたは大切な存在であり、今すぐ助けを受けられます。信頼できる大人に相談するか、988（自殺・危機ライフライン）に電話またはSMSで連絡するか、741741（クライシス・テキスト・ライン）へ HOME と送信するか、緊急時は 911 に電話してください。",
+    "loading_offline_picture": "オフライン画像を読み込み中…",
+    "lookup_more_meanings": "他の意味",
+    "lookup_select_to_hear": "音声を聞くには任意の文を選択してください。",
+    "lookup_select_to_hear_this": "これを聞く",
+    "no_offline_picture": "この単語のオフライン画像はありません。",
+    "pregen_word_pictures": "重要語句の画像を事前生成する",
+    "side_by_side_languages": "{first} + {second} 並べて表示",
+    "word_help_off": "オフ（単語ヘルプなし）",
+    "word_pics_all_covered": "{total}語すべての重要語句にオフラインまたは事前準備済みの画像があるため、AI画像は不要です。",
+    "word_pics_cancelled": "重要語句の画像準備を中止しました。",
+    "word_pics_error": "現在、重要語句の画像を準備できませんでした。",
+    "word_pics_loading": "画像ツールをまだ読み込み中です。もう一度お試しください。",
+    "word_pics_none": "準備対象の重要語句が見つかりませんでした。",
+    "word_pics_offline_only": "{total}語中{covered}語の重要語句にはオフライン画像があります。残り{remaining}語を生成するにはAIキーを追加してください。",
+    "word_pics_ready": "新しく{added}件の重要語句画像を準備しました（{covered}件はオフラインで用意済み）。生徒はライブAIなしで単語をタップして画像を見られます。",
+    "word_pics_stop": "重要語句の画像準備を停止",
+    "word_pics_tip": "まずオフラインのシンボルを確認し、未対応の重要語句の画像を事前生成することで、生徒がライブAIなしで見られるようにします"
   },
   "outline": {
     "title": "ビジュアル整理ツール",
@@ -13228,7 +13256,12 @@
     "mode_switched_paragraph_sr": "段落フレームモードに切り替えました。",
     "mode_toggle_aria": "ライティング支援の形式",
     "remove_prompt": "プロンプトを削除",
-    "removed_prompt_sr": "ライティングプロンプトを削除しました。"
+    "removed_prompt_sr": "ライティングプロンプトを削除しました。",
+    "hide_translations_from_students_help": "印刷やダウンロードをする生徒用コピーを含め、生徒は翻訳をオンにできなくなります。翻訳を必要とする生徒がいる場合はオフのままにしてください。この教材をすでに共有している場合は、もう一度共有してください。",
+    "rubric_check_note": "この文章がルーブリックにどの程度合っているかの一次確認です。AIは誤る可能性があるため、評価を決める前に必ずご自身で作品を読んでください。",
+    "supported_draft_disclaimer": "このフィードバックは、フレームや書き出し支援を用いて作成した下書きに対するものです。下書き基準の達成は支援下での確かな成長を示しますが、それ単独で自立的な習熟を証明するものではありません。",
+    "supported_draft_label": "支援付き下書きの進捗：",
+    "unmet_criteria_note": "目標未満の基準（支援付き下書きの基準を満たすには各70%以上が必要です）："
   },
   "brainstorm": {
     "title": "アクティビティ",
@@ -14167,7 +14200,13 @@
     "placeholder_essential_question": "児童生徒が探究する大きな問いを記入...",
     "placeholder_guided_practice": "支援を受けながら一緒に練習する方法を記入...",
     "placeholder_hook": "どのように授業を導入し、知的好奇心を引き出しますか？",
-    "placeholder_independent_practice": "児童生徒が自立して取り組む制作や練習の内容を記入..."
+    "placeholder_independent_practice": "児童生徒が自立して取り組む制作や練習の内容を記入...",
+    "added_kept_many": "この計画の後に追加された教材 {count}件",
+    "added_kept_one": "この計画の後に追加された教材 1件",
+    "added_show": "表示",
+    "added_show_label": "この計画の後に追加された教材を表示",
+    "keep_as_is": "このまま維持",
+    "keep_as_is_label": "このまま維持：この計画の後に追加された教材を非表示にする"
   },
   "lesson_headers": {
     "teacher": {
@@ -14305,7 +14344,18 @@
     "undo_remove": "削除を元に戻す",
     "your_recall": "あなたの想起メモ",
     "add_first_question": "最初の質問を追加",
-    "empty_edit_hint": "下から Q&A カードの作成を始めましょう。"
+    "empty_edit_hint": "下から Q&A カードの作成を始めましょう。",
+    "hide_supporting_text": "根拠テキストを隠す",
+    "hide_supporting_tip": "展開した回答の根拠となる元資料の箇所を非表示にします",
+    "show_supporting_text": "根拠テキストを表示",
+    "show_supporting_tip": "展開した各回答を裏づける元資料の箇所を表示します",
+    "supporting_hidden_sr": "根拠テキストを非表示にしました。",
+    "supporting_none": "提供された元テキストに一致する箇所は見つかりませんでした。",
+    "supporting_recorded_only": "記録された出典参照（文脈を確認するには元テキストを添付してください）",
+    "supporting_shown_sr": "展開した回答の根拠テキストを有効にしました。",
+    "supporting_suggested": "一致する出典箇所（第{n}段落 — 読み物と照合して確認してください）",
+    "supporting_unmatched": "記録された根拠メモ（提供された資料内で正確な表現が一致しませんでした）",
+    "supporting_verified": "出典で一致を確認（第{n}段落）"
   },
   "quiz": {
     "live_student": {
@@ -15565,7 +15615,13 @@
       "your_pick_2": "あなたの選択",
       "your_response": "あなたの回答",
       "your_response_to_question": "問題へのあなたの回答：",
-      "your_teacher_will_release_feedback_after": "提出後に先生からフィードバックが公開されます。"
+      "your_teacher_will_release_feedback_after": "提出後に先生からフィードバックが公開されます。",
+      "coop_mystery": "協力ミステリー",
+      "hide_translations_from_students": "生徒に翻訳を非表示にする",
+      "hide_translations_from_students_help": "ライブクイズやコンセプトクエスト、印刷・ダウンロードする生徒用配布物を含め、生徒は翻訳をオンにできなくなります。翻訳を必要とする生徒がいる場合はオフのままにしてください。この評価をすでに共有している場合は、もう一度共有してください。",
+      "solo_or_class": "個人またはクラス",
+      "sprint_or_race": "個人スプリントまたはライブレース",
+      "translations_hidden_from_students": "生徒には翻訳が非表示です"
     },
     "a11y_retry": "課題をやり直します。すべての回答をリセットして最初から始めます。",
     "a11y_show_solution": "解答を表示します。この課題に正解が示されます。",
@@ -18509,7 +18565,8 @@
       "no_issue": "AI 確認：指摘なし",
       "partial": "全 {total} 件中 {checked} 件を確認し、{count} 件に印を付けました。残りの項目は未確認です。",
       "running": "AI 確認を実行中",
-      "tooltip": "AI にこれらの項目の確認を依頼します。外部出典の確認は行われません。"
+      "tooltip": "AI にこれらの項目の確認を依頼します。外部出典の確認は行われません。",
+      "failed": "現在AIレビューを実行できませんでした。後でもう一度試すか、元資料と照らし合わせて各項目を確認してください。"
     },
     "all_hidden_sr": "すべてのステップを隠しました。",
     "all_revealed_sr": "すべてのステップを表示しました。",
@@ -19603,7 +19660,13 @@
     "unable_to_read_image": "画像を読み込めませんでした",
     "words_short": "{n}語",
     "links_hint": "資料のURLを1行に1つずつ貼り付けます",
-    "sources_hint": "一次資料を --- で区切って貼り付けます"
+    "sources_hint": "一次資料を --- で区切って貼り付けます",
+    "excerpt_scope_cut_note": "AIはこの抜粋の{total}文字のうち最初の{kept}文字を確認しました。省略された箇所は直接確認してください。",
+    "excerpt_scope_multi_cut_note": "AI確認のため、1つ以上の長い抜粋が短縮されました。省略された箇所は直接確認してください。",
+    "from_lesson_glossary": "レッスン用語集より",
+    "reliability_for_question_hint": "偏りや意見を含む資料は客観的な事実の確認には信頼性が低くても、作成者や集団が何を信じていたかを示す証拠としては信頼できる場合があります。",
+    "reliability_for_question_label": "どの問いや主張に対して信頼できますか？",
+    "reliability_for_question_placeholder": "例：筆者の視点を示すには信頼できるが、正確な数値には信頼性が低い…"
   },
   "export": {
     "district_resource": "AlloFlow学区リソース",
@@ -22634,7 +22697,16 @@
     "worksheet_building": "ワークシートを作成中…",
     "worksheet_downloaded": "{file} をダウンロードしました。印刷するには任意のブラウザで開いてください。",
     "worksheet_failed": "アクティビティワークシートを作成できませんでした。もう一度お試しください。",
-    "check_results": "単語の音チェック結果"
+    "check_results": "単語の音チェック結果",
+    "adaptive_summary_pill": "自動サポート・直近{count}件",
+    "collapse_header_controls": "画面を広く使うためヘッダー操作を折りたたむ",
+    "di_script_print_downloaded": "ここでは印刷がブロックされたため、代わりに印刷用HTMLファイルをダウンロードしました。",
+    "expand_header_controls": "ヘッダー操作、進捗、教師用ツールを表示",
+    "header_controls_hide": "操作を隠す",
+    "header_controls_show": "操作とツール",
+    "print_popup_downloaded": "ポップアップがブロックされたため、代わりに印刷用HTMLファイルをダウンロードしました。",
+    "probe_csv_failed": "このブラウザではチェック用CSVをダウンロードできませんでした。",
+    "syllable_compound_topup_note": "音節ブレンド用の内蔵複合語（これらを省略するには設定で「自分の単語のみ使用」をオンにしてください）"
   },
   "games": {
     "syntax": {
@@ -28324,7 +28396,17 @@
       "the_protected_report_could_not_be": "保護レポートを保存できませんでした。このワークスペースを開いたまま再試行してください。",
       "the_protected_workspace_could_not_approve": "保護ワークスペースはこの書き出しを承認できませんでした。",
       "the_protected_workspace_could_not_load": "保護ワークスペースを読み込めませんでした。臨床記録は閉じたままです。"
-    }
+    },
+    "aria_download_unreviewed_translated_html": "未確認の翻訳HTMLをダウンロード",
+    "aria_print_unreviewed_translated_draft": "未確認の翻訳下書きを印刷",
+    "download_html": "HTML",
+    "print_translated": "印刷",
+    "safety_disclosure_body": "学校の安全および義務的通報プロトコルを直ちに確認してください。緊急の危機支援：988（自殺・危機ライフライン）に電話またはSMSで連絡するか、741741（クライシス・テキスト・ライン）へ HOME と送信するか、緊急時は 911 に通報してください。",
+    "safety_disclosure_heading": "臨床記録に安全または危機に関する記載の可能性が検出されました",
+    "toast_could_not_download_translated_draft": "翻訳下書きをダウンロードできませんでした。",
+    "toast_popup_blocked_downloaded_html": "ポップアップがブロックされたため、代わりに印刷用HTMLファイルをダウンロードしました。",
+    "toast_print_fallback_html_downloaded": "印刷を開始できなかったため、代わりに印刷用HTMLファイルをダウンロードしました。",
+    "toast_translated_html_downloaded": "翻訳されたHTML下書きをダウンロードしました。"
   },
   "sel_hub": {
     "loading": "SEL Hubを読み込み中...",
@@ -28665,7 +28747,8 @@
     "student_step_reading_tools": "**読書ツール**ボタンから、リーディングルーラー、行フォーカス、集中モード、学習タイマー、音声入力が使えます。",
     "student_step_save_work": "終わったら作業ファイルを保存しておけば、あとで開き直したり先生に提出したりできます。",
     "student_step_study_helper": "困ったときはいつでも、答えを教えずにヒントや考え方の質問をくれる学習ヘルパーに聞いてみましょう。",
-    "view_in_guided_tour": "ガイドツアーで表示"
+    "view_in_guided_tour": "ガイドツアーで表示",
+    "load_error": "ヘルプを読み込めませんでした。もう一度お試しください。"
   },
   "pdf_audit": {
     "fidelity_delta": "忠実度: {before}% → {after}%{detail}",
@@ -38196,7 +38279,8 @@
       "value1_tab_stop": "{value1}タブ位置",
       "word_count_goal_progress": "目標文字数の進捗",
       "zoom_in": "拡大",
-      "zoom_out": "縮小"
+      "zoom_out": "縮小",
+      "dismiss_brand_tip": "学校ブランドのヒントを閉じる"
     },
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
     "23_or_chap_2": "23 または 第2章",
@@ -39413,7 +39497,25 @@
     "glossary_display_quick": "用語集の表示モード",
     "preview_interaction_mode": "プレビュー操作モード",
     "test_interactive_mode_title": "クイズや音声などのインタラクティブ要素をテストします",
-    "timeline_display_quick": "年表の表示モード"
+    "timeline_display_quick": "年表の表示モード",
+    "vp_adjust_add_anchor": "アンカーポイントを追加",
+    "vp_adjust_anchor_added": "「{label}」のアンカーポイントを追加しました。該当する箇所までドラッグしてください。",
+    "vp_adjust_anchor_aria": "「{label}」のアンカーポイント。矢印キーで移動できます。",
+    "vp_adjust_apply": "適用",
+    "vp_adjust_button": "ラベルを調整",
+    "vp_adjust_button_title": "この画像のラベルとアンカーポイントを移動します",
+    "vp_adjust_cancel": "キャンセル",
+    "vp_adjust_dialog": "画像ラベルを調整",
+    "vp_adjust_document_only": "ラベルはこのドキュメント内でのみ移動されました。教材リソースには保存されていません。",
+    "vp_adjust_instructions": "ラベルまたはアンカーの点をドラッグしてください。矢印キーで選択中の項目を移動し、Shiftを押しながらで大きく移動できます。「適用」を押すとこのドキュメントを更新し、位置を教材リソースに保存します。",
+    "vp_adjust_label_aria": "ラベル「{label}」。矢印キーで移動できます。",
+    "vp_adjust_load_failed": "画像を読み込めませんでした。これを閉じてやり直してください。",
+    "vp_adjust_reset": "リセット",
+    "vp_adjust_reset_done": "ラベルを開いたときの元の位置に戻しました。",
+    "vp_adjust_saved": "ラベルの位置をこの教材リソースに保存しました。",
+    "vp_adjust_status_anchor": "「{label}」のアンカー：横 {x}%、縦 {y}%",
+    "vp_adjust_status_label": "ラベル「{label}」：横 {x}%、縦 {y}%",
+    "vp_adjust_unnamed": "ラベル"
   },
   "math_fluency": {
     "sr_aloud_title": "ひょうを こえに だして よもう",
@@ -42562,7 +42664,9 @@
     "solo_your_order": "あなたの順番",
     "undo_boundary": "元に戻せるのは、次の生徒ターン確定または部屋移動までです。",
     "unnamed_learner": "学習者",
-    "waiting_submissions": "{done}/{total} 準備完了"
+    "waiting_submissions": "{done}/{total} 準備完了",
+    "encounter_questions_remaining": "この相手はあと{count}問を守っているため、攻撃は部分的にしか当たりませんでした。",
+    "shared_turn_note": "クラス全員で各ターンを共有します。攻撃・回復・シールドは正解率に応じて決まります。"
   },
   "share_collect": {
     "about_survey_label": "このアンケートについて（任意・回答者に表示）",
@@ -47548,7 +47652,8 @@
     "replace_starter": "Code.gs で Ctrl+A（Mac では Cmd+A）を押して初期コードをすべて選択します。コピーしたスクリプトを貼り付けて保存し、プロジェクト名を「AlloFlow Class Mailbox」に変更します。",
     "admin_from_properties": "「プロジェクトの設定 → スクリプト プロパティ」で admin の値をコピーし、下の管理者トークン欄に貼り付けます。第三者には知らせないでください。一般公開のウェブリクエストではトークンを作成できません。",
     "admin_autofill": "管理者トークン（スクリプトをコピーすると自動入力されます。既存のトークンを貼り付けることもできます）",
-    "update_setup_notice": "v{version} に更新すると、管理者設定が簡単になり、セキュリティとプライバシーの問題が修正されます。既存のトークン、Drive のファイル、授業データは保持されます。デプロイ URL は変更しないでください。"
+    "update_setup_notice": "v{version} に更新すると、管理者設定が簡単になり、セキュリティとプライバシーの問題が修正されます。既存のトークン、Drive のファイル、授業データは保持されます。デプロイ URL は変更しないでください。",
+    "live_retry": "ライブメールボックスを読み込めませんでした。自動的に再試行しています。"
   },
   "standards_finder": {
     "ambiguous_framework": "完全一致が複数あります。意図した基準の枠組みを選んでください。",
@@ -50216,7 +50321,14 @@
     "transfer_practice_help": "これらの概念の 1 つについて自分なりの例を作り、何が同じで何が変わるかを説明しましょう。これは採点されない転移練習であり、ゲームの結果は変わりません。",
     "transfer_practice_review": "つながりを説明し、授業の根拠と照らし合わせて確認しました。",
     "transfer_practice_reviewed": "自己チェックを記録しました。先生と考え方について話し合うことができます（正誤スコアは付与されません）。",
-    "transfer_practice_title": "新しい場面で考えを使ってみる"
+    "transfer_practice_title": "新しい場面で考えを使ってみる",
+    "err_answer_key_on_launch_device": "このライブボードの解答キーは、ボードを開始した端末に保存されています。その端末に戻るか、ボードを再起動してください。",
+    "err_invalid_allocate_activity": "配分アクティビティが無効です",
+    "err_invalid_challenge_activity": "チャレンジアクティビティが無効です",
+    "err_invalid_puzzle_activity": "パズルアクティビティが無効です",
+    "err_missing_location_or_icon": "場所またはアイコンが不足しています",
+    "err_provide_three_projects_choose_two": "プロジェクトを3つ用意してください。プレイヤーは少なくとも2つ選びます。",
+    "err_return_launch_device_restart": "再起動する前に、このボードを開始した端末に戻ってください。"
   },
   "word_practice": {
     "title": "プレゼンとエクスポート",
@@ -50767,7 +50879,10 @@
       "workspace": "生徒の問題解決ワークスペース",
       "writing_space": "記入スペース",
       "download_html": "📄 HTML コピーをダウンロード",
-      "html_downloaded": "応用チャレンジの HTML ポートフォリオをダウンロードしました。"
+      "html_downloaded": "応用チャレンジの HTML ポートフォリオをダウンロードしました。",
+      "html_failed": "応用チャレンジのHTMLポートフォリオをダウンロードできませんでした。",
+      "popup_fallback": "ポップアップがブロックされたため、代わりに印刷用HTMLをダウンロードしました。",
+      "print_failed": "印刷プレビューを開けませんでした。"
     },
     "family": {
       "decide": {
@@ -50834,7 +50949,9 @@
       "question": "考えてみよう",
       "request": "よい点から伝える AI フィードバックを受ける",
       "return": "フィードバックに戻る",
-      "strength": "よい点"
+      "strength": "よい点",
+      "originality_note": "引用符なしで授業テキストと一字一句一致する長い箇所が見つかりました。短い引用は引用符で囲み、関連性を自分の言葉で説明しましょう。",
+      "originality_title": "オリジナリティチェック："
     },
     "feedback_status": {
       "developing": "成長中",
@@ -52519,7 +52636,18 @@
     "target_worked": "練習済みまたはカスタマイズ済み",
     "visual_remove_confirm": "はい、削除する",
     "visual_remove_confirm_prompt": "この画像を削除しますか？",
-    "pictures_progress": "画像"
+    "pictures_progress": "画像",
+    "export_apply_guidance_label": "ガイダンス：",
+    "export_apply_heading": "応用してみよう",
+    "export_apply_lines": "応用の回答",
+    "export_apply_prompt_label": "応用課題：",
+    "export_check_apply_heading": "確認と応用",
+    "export_coach_hint_label": "コーチのヒント：",
+    "export_popup_fallback": "ポップアップがブロックされたため、代わりに印刷用HTMLをダウンロードしました。",
+    "export_print_failed": "印刷プレビューを開けませんでした。",
+    "export_recall_prompt_label": "記憶チェック：",
+    "feedback_verbatim_notice": "下書きが記憶の手がかりになっておらず、授業の事実を一字一句そのまま写しています。頭字語やたとえ話、自分の言葉での手がかりを試してみましょう。",
+    "stop_reading": "停止"
   },
   "studio_response": {
     "conflict": "未保存の変更の確認が必要",
@@ -55505,7 +55633,8 @@
       "updated_preset": "プリセットを更新しました：「",
       "value_matches_numeric_key_but_expected": "数値は解答キーと一致していますが、想定単位",
       "value_matches_numeric_key_but_the": "数値は解答キーと一致していますが、必須単位（",
-      "view": "表示"
+      "view": "表示",
+      "notes_ai_grading": "入力された学習メモをAI採点に含める（オフ：メモは教師が自分で確認します）"
     }
   },
   "canvas_recovery": {

@@ -19,6 +19,7 @@ function probeHttpTransport(entry, env, manifestVersion) {
     });
     let stderr = '';
     let done = false;
+    let probing = false;
     const finish = (error, result) => {
       if (done) return;
       done = true;
@@ -27,12 +28,12 @@ function probeHttpTransport(entry, env, manifestVersion) {
       error ? reject(error) : resolve(result);
     };
     const timer = setTimeout(() => finish(new Error('Extracted artifact did not start its HTTP transport: ' + stderr.slice(-800))), DEFAULT_RPC_TIMEOUT_MS);
-    const post = (port, body, auth) => new Promise((res, rej) => {
+    const post = (port, body, auth, extraHeaders = {}) => new Promise((res, rej) => {
       const data = JSON.stringify(body);
-      const req = http.request({ host: '127.0.0.1', port, path: '/mcp', method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(auth ? { Authorization: 'Bearer ' + auth } : {}) } }, (r) => {
+      const req = http.request({ host: '127.0.0.1', port, path: '/mcp', method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', ...(auth ? { Authorization: 'Bearer ' + auth } : {}), ...extraHeaders } }, (r) => {
         let text = '';
         r.on('data', (chunk) => { text += chunk; });
-        r.on('end', () => res({ status: r.statusCode, body: text && /json/.test(String(r.headers['content-type'])) ? JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null }));
+        r.on('end', () => res({ status: r.statusCode, headers: r.headers || {}, body: text && /json/.test(String(r.headers['content-type'])) ? JSON.parse(text, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null }));
       });
       req.on('error', rej);
       req.end(data);
@@ -40,7 +41,8 @@ function probeHttpTransport(entry, env, manifestVersion) {
     proc.stderr.on('data', async (chunk) => {
       stderr += chunk;
       const match = /http transport listening on http:\/\/127\.0\.0\.1:(\d+)\/mcp/.exec(stderr);
-      if (!match || done) return;
+      if (!match || done || probing) return;
+      probing = true;
       const port = Number(match[1]);
       try {
         proc.stdin.end(); // a service-style host closes stdin; the HTTP transport must keep the process alive
@@ -49,7 +51,8 @@ function probeHttpTransport(entry, env, manifestVersion) {
         const init = await post(port, { jsonrpc: '2.0', id: 2, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'mcpb-artifact-verifier-http', version: '1' } } }, token);
         if (init.status !== 200 || !init.body || !init.body.result || init.body.result.serverInfo.name !== 'alloflow-remediation') throw new Error('HTTP initialize failed: status ' + init.status);
         if (init.body.result.serverInfo.version !== manifestVersion) throw new Error('HTTP transport served version ' + init.body.result.serverInfo.version + ', manifest says ' + manifestVersion);
-        const caps = await post(port, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'remediation_capabilities', arguments: {} } }, token);
+        const sessionHeaders = init.headers['mcp-session-id'] ? { 'Mcp-Session-Id': String(init.headers['mcp-session-id']) } : {};
+        const caps = await post(port, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'remediation_capabilities', arguments: {} } }, token, sessionHeaders);
         const transports = caps.body && caps.body.result && caps.body.result.structuredContent && caps.body.result.structuredContent.transports;
         if (!transports || !transports.http || !transports.http.listening) throw new Error('remediation_capabilities over HTTP did not report the HTTP transport as listening');
         finish(null, { port, httpTransport: true });
@@ -229,10 +232,13 @@ function extractArchive(bundle, destination) {
   //     refuses non-.zip extensions like .mcpb anyway. Use the .NET ZipFile API with the
   //     quoted paths inlined — extension-agnostic and 5.1-safe.
   const psQuote = (s) => "'" + String(s).replace(/'/g, "''") + "'";
+  const sysRoot = process.env.SystemRoot || 'C:\\Windows';
+  const winTar = path.join(sysRoot, 'System32', 'tar.exe');
+  const winPs = path.join(sysRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   const attempts = process.platform === 'win32'
     ? [
-        ['tar.exe', ['-xf', path.basename(bundle), '-C', destination], { cwd: path.dirname(bundle) }],
-        ['powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+        [winTar, ['-xf', path.basename(bundle), '-C', destination], { cwd: path.dirname(bundle) }],
+        [winPs, ['-NoProfile', '-NonInteractive', '-Command',
           'Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory(' + psQuote(bundle) + ', ' + psQuote(destination) + ')']],
       ]
     : [['unzip', ['-q', bundle, '-d', destination]], ['tar', ['-xf', bundle, '-C', destination]]];

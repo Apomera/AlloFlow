@@ -613,7 +613,7 @@ function SocraticChat({
                   maxLength={2500}
                   value={offlineNoteDraft}
                   onChange={(e) => { setOfflineNoteDraft(e.target.value); if (offlineNoteStatus) setOfflineNoteStatus(''); }}
-                  placeholder="Write your main takeaway and cite a [¶1] detail..."
+                  placeholder={socraticLabel('socratic.offline_note_placeholder', 'Write your main takeaway and cite a [¶1] detail...')}
                   className="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
                 />
               </label>
@@ -727,7 +727,7 @@ function SocraticChat({
         )}
       </div>
       {socraticAiAvailable && showSourceDrawer && indexedSource.paragraphs.length > 0 && (
-        <section data-socratic-source-drawer aria-label="Lesson source passage" className="shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-xs text-slate-800 space-y-1.5 custom-scrollbar">
+        <section data-socratic-source-drawer aria-label={socraticLabel('socratic.source_passage_aria', 'Lesson source passage')} className="shrink-0 max-h-36 overflow-y-auto border-t border-teal-200 bg-teal-50/90 px-3 py-2 text-xs text-slate-800 space-y-1.5 custom-scrollbar">
           <div className="flex items-center justify-between gap-2">
             <span className="font-black uppercase tracking-wider text-teal-900">Lesson Passage (¶1–¶{indexedSource.paragraphs.length})</span>
             <button type="button" onClick={() => setShowSourceDrawer(false)} className="min-h-11 rounded border border-teal-300 bg-white px-2.5 py-1 font-bold text-teal-900 hover:bg-teal-100">Hide</button>
@@ -752,7 +752,7 @@ function SocraticChat({
         </section>
       )}
       {socraticAiAvailable && showTeachBack && (
-        <section data-socratic-teachback-panel aria-label="Explain it back mastery check" className="shrink-0 max-h-72 overflow-y-auto border-t-2 border-teal-300 bg-teal-50/80 p-3 text-xs text-slate-800 space-y-2 custom-scrollbar">
+        <section data-socratic-teachback-panel aria-label={socraticLabel('socratic.teachback_panel_aria', 'Explain it back mastery check')} className="shrink-0 max-h-72 overflow-y-auto border-t-2 border-teal-300 bg-teal-50/80 p-3 text-xs text-slate-800 space-y-2 custom-scrollbar">
           <div className="flex items-center justify-between gap-2">
             <span className="font-black uppercase tracking-wider text-teal-900">Explain It Back · Mastery Check</span>
             <button type="button" onClick={() => setShowTeachBack(false)} className="min-h-11 rounded border border-teal-300 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100">Close</button>
@@ -854,7 +854,7 @@ function SocraticChat({
                 maxLength={2500}
                 value={teachBackDraft}
                 onChange={(e) => { setTeachBackDraft(e.target.value); if (teachBackError) setTeachBackError(''); }}
-                placeholder="In my own words, this works because..."
+                placeholder={socraticLabel('socratic.teachback_placeholder', 'In my own words, this works because...')}
                 className="w-full rounded-lg border border-teal-300 bg-white p-2 text-xs text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
               />
               {teachBackError && <p role="alert" className="text-xs font-semibold text-rose-800">{teachBackError}</p>}

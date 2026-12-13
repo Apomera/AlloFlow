@@ -1286,7 +1286,13 @@
     <priority>0.6</priority>
   </url>
   <!-- __ALLO_TOOL_PAGES_END__ -->
-  <!-- __ALLO_MANUAL_PAGES_BEGIN__ (hand-maintained: STEM tool manuals) -->
+  <!-- __ALLO_MANUAL_PAGES_BEGIN__ (hand-maintained: STEM tool & audience manuals) -->
+  <url>
+    <loc>https://apomera.github.io/AlloFlow/manual-bird-lab.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
   <url>
     <loc>https://apomera.github.io/AlloFlow/manual-coaster-lab.html</loc>
     <lastmod>2026-11-24</lastmod>
@@ -1304,6 +1310,18 @@
     <lastmod>2026-11-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://apomera.github.io/AlloFlow/manual-multilingual-learner.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://apomera.github.io/AlloFlow/manual-parent-caregiver.html</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://apomera.github.io/AlloFlow/manual-solar-system.html</loc>

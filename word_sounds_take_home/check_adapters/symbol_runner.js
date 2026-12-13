@@ -520,6 +520,33 @@ module.exports = {
         mathScaffoldBox.hidden = false;
         mathScaffoldShown = true;
         if (typeof ctx.support === 'function') ctx.support('mathScaffold');
+        return;
+      }
+      // 2026-12-13 (P4b): Practice-only visual/articulatory anchor cues for classic confusable literacy letters/sounds.
+      var isNonMathLit = !(item.dots > 0 || item.stroopInk || item.sizePair || item.flankerCenter >= 0 || /math|fact|subit|flanker|stroop|quantity|size|number|digit/i.test(modeKey) || /[0-9+\-\u00d7\u00f7=]/.test(String(item.word || '')));
+      if (isNonMathLit) {
+        var letterKey = String(item.word || item.answer || '').replace(/[^a-z]/gi, '').toLowerCase();
+        var LIT_CUES = {
+          b: 'Visual cue: "b" has its belly facing right (like the start of "bed"); "d" faces left.',
+          d: 'Visual cue: "d" has its circle on the left (like the end of "bed"); "b" faces right.',
+          p: 'Visual cue: "p" points right with its stick on the left; "q" hooks left.',
+          q: 'Visual cue: "q" has its circle on the left and stick on the right; "p" points right.',
+          m: 'Visual cue: "m" has two humps (like two mountains); "n" has one hump.',
+          n: 'Visual cue: "n" has one hump opening down; "m" has two humps and "u" opens up like a cup.',
+          u: 'Visual cue: "u" opens up like a cup (short /u/ as in "up"); "n" opens down.',
+          e: 'Sound cue: short /e/ as in "egg" opens wider; short /i/ as in "igloo" smiles tight.',
+          i: 'Sound cue: short /i/ as in "igloo" has a tight smile; short /e/ as in "egg" opens wider.',
+          a: 'Sound cue: short /a/ as in "apple" opens wide; short /u/ as in "up" drops gently.',
+        };
+        var litCue = letterKey.length === 1 ? LIT_CUES[letterKey] : '';
+        if (litCue) {
+          mathScaffoldBox.setAttribute('data-sr-math-scaffold', 'letter');
+          mathScaffoldBox.setAttribute('data-sr-letter-scaffold', letterKey);
+          mathScaffoldBox.appendChild(ctx.el('p', { style: 'margin:0;font-weight:600', text: litCue }));
+          mathScaffoldBox.hidden = false;
+          mathScaffoldShown = true;
+          if (typeof ctx.support === 'function') ctx.support('diag_sr_letter_cue');
+        }
       }
     }
 

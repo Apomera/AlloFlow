@@ -10,23 +10,15 @@ import { describe, it, expect } from 'vitest';
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
 import { readFileSync } from './helpers/host_source.js';
 import { resolve } from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const anti = readFileSync(resolve(ROOT, 'AlloFlowANTI.txt'), 'utf8');
 const stem = readFileSync(resolve(ROOT, 'stem_lab', 'stem_lab_module.js'), 'utf8');
 const modals = readFileSync(resolve(ROOT, 'view_misc_modals_source.jsx'), 'utf8');
 
-const grabFn = (mark) => {
-  const s = anti.indexOf(mark);
-  expect(s, mark).toBeGreaterThan(-1);
-  const e = anti.indexOf('\n}', s) + 2;
-  return anti.slice(s, e);
-};
-const grabLine = (mark) => {
-  const s = anti.indexOf(mark);
-  expect(s, mark).toBeGreaterThan(-1);
-  return anti.slice(s, anti.indexOf('\n', s));
-};
+const grabFn = (mark) => sliceBetween(anti, mark, '\n}', { file: 'AlloFlowANTI.txt', label: mark, includeEnd: true });
+const grabLine = (mark) => sliceBetween(anti, mark, '\n', { file: 'AlloFlowANTI.txt', label: mark });
 // The learner-role key fence the readers consult (real bodies, like the rest).
 const fenceCode = () => [
   grabFn('function _alloPastedAiKeyFenceActive()'),
@@ -176,7 +168,7 @@ describe('learner-role device key fence', () => {
   it('the host sets the role flag in render and rebuilds clients when the role changes', () => {
     expect(anti).toContain('window.__alloLearnerRoleActive = !isTeacherMode;');
     expect(anti).toContain('window.__alloPastedAiKeyFenceActive = _alloPastedAiKeyFenceActive;');
-    const effect = anti.slice(anti.indexOf('const pastedKeyRoleRef = useRef(isTeacherMode);'), anti.indexOf('}, [isTeacherMode]);', anti.indexOf('const pastedKeyRoleRef')));
+    const effect = sliceBetween(anti, 'const pastedKeyRoleRef = useRef(isTeacherMode);', '}, [isTeacherMode]);', { file: 'AlloFlowANTI.txt', label: 'pastedKeyRoleRef effect' });
     expect(effect).toContain('_upgradeGeminiAPI()');
     expect(effect).toContain('_upgradeTTS()');
   });
@@ -184,7 +176,7 @@ describe('learner-role device key fence', () => {
     const gemini = readFileSync(resolve(ROOT, 'gemini_api_source.jsx'), 'utf8');
     expect(gemini).toContain("const _resolveApiKey = () => (_pastedKeyFenced() ? '' : (_bootApiKey || _liveStoredGeminiKey()));");
     const backend = readFileSync(resolve(ROOT, 'ai_backend_module.js'), 'utf8');
-    const serper = backend.slice(backend.indexOf('_serperDirectKey() {'), backend.indexOf('async _fetchSerperDirect('));
+    const serper = sliceBetween(backend, '_serperDirectKey() {', 'async _fetchSerperDirect(', { file: 'ai_backend_module.js', label: '_serperDirectKey' });
     expect(serper).toContain('window.__alloPastedAiKeyFenceActive()) return');
   });
 });
@@ -229,7 +221,7 @@ describe('saved key lock wiring', () => {
 
 describe('student own-key AI is adults-only', () => {
   it('a share only offers student-byok after the teacher confirms every student is 18+', () => {
-    const policy = anti.slice(anti.indexOf('const studentAiPolicyForShare = '), anti.indexOf("? 'student-byok'", anti.indexOf('const studentAiPolicyForShare = ')));
+    const policy = sliceBetween(anti, 'const studentAiPolicyForShare = ', "? 'student-byok'", { file: 'AlloFlowANTI.txt', label: 'studentAiPolicyForShare' });
     expect(policy).toContain('studentProjectSettings.allowStudentByokAi === true');
     expect(policy).toContain('studentProjectSettings.studentByokAdultsConfirmed === true');
     expect(anti).toContain('studentByokAdultsConfirmed: false,');
@@ -299,8 +291,7 @@ describe('teacher-surface disable-with-doorway sweep (X6, 2026-08-17)', () => {
     'SentenceFramesPanel', 'LessonPlanPanel', 'AnalysisPanel'];
   for (const panel of GATED_PANELS) {
     it(`${panel} reads capability and gates its generate action`, () => {
-      const at = sidebar.indexOf(`function ${panel}(props) {`);
-      expect(at, panel + ' must exist').toBeGreaterThan(-1);
+      const at = indexOfOrThrow(sidebar, `function ${panel}(props) {`, { file: 'view_sidebar_panels_source.jsx', label: panel });
       const next = sidebar.indexOf('\nfunction ', at + 10);
       const body = sidebar.slice(at, next === -1 ? undefined : next);
       expect(body, panel + ' must call useAiTextAvailable').toContain('useAiTextAvailable()');
@@ -331,8 +322,7 @@ describe('teacher-surface disable-with-doorway sweep (X6, 2026-08-17)', () => {
     // The Full Pack card moved out of ANTI into FullPackRunView (view_full_pack_run_source.jsx, fadeda957).
     const fullPackRun = readFileSync(resolve(ROOT, 'view_full_pack_run_source.jsx'), 'utf8');
     expect(anti).toContain("_alloCreateFirstWaveCdnView('FullPackRunView'");
-    const at = fullPackRun.indexOf('data-help-key="fullpack_generate"');
-    expect(at).toBeGreaterThan(-1);
+    const at = indexOfOrThrow(fullPackRun, 'data-help-key="fullpack_generate"', { file: 'view_full_pack_run_source.jsx', label: 'fullpack_generate' });
     const around = fullPackRun.slice(Math.max(0, at - 1200), at + 600);
     expect(around).toContain('|| !aiCapability.text');
     expect(around).toContain('sidebar_ai_setup_notice');

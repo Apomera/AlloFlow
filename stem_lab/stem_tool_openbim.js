@@ -613,6 +613,7 @@
     label: 'OpenBIM Companion',
     icon: '\u2302',
     desc: 'Plan an accessible semantic building model, approve every proposed change, and prepare an open IFC project for Bonsai.',
+    color: 'teal',
     category: 'engineering',
     gradeRange: '9-12',
     aliases: ['Bonsai', 'BIM', 'OpenBIM', 'IFC', 'architecture', 'building information modeling', 'blueprint'],
@@ -1047,6 +1048,11 @@
         );
       }
 
+      var __alloT = function (key, fb) {
+        try { if (ctx && typeof ctx.t === 'function') { var r = ctx.t(key, fb); if (r && r !== key) return r; } } catch (_) {}
+        try { if (typeof window !== 'undefined' && typeof window.__alloT === 'function') return window.__alloT(key, fb); } catch (_) {}
+        return fb;
+      };
       var stepLabels = [['brief', '1. Brief'], ['review', '2. Review'], ['export', '3. Export'], ['learn', '4. Learn']];
       var header = el('header', {
         style: {
@@ -1064,7 +1070,7 @@
             el('p', { style: { margin: '7px 0 0', color: isContrast ? '#ffff00' : '#e2e8f0', maxWidth: 720, fontSize: 13.5, lineHeight: 1.52 } }, 'Turn a design idea into an inspectable semantic building proposal, approve each inventory change, and prepare an IFC4 starter project for the open-source Bonsai authoring environment.')),
           el('div', { style: { border: isContrast ? '2px solid #ffff00' : '1px solid rgba(153,246,228,0.45)', background: isContrast ? '#000000' : 'rgba(2,6,23,0.4)', color: isContrast ? '#ffff00' : '#ccfbf1', borderRadius: 999, padding: '6px 12px', fontSize: 11.5, fontWeight: 900 } }, 'Open formats | Human approval')
         ),
-        el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }, role: 'list', 'aria-label': 'Active building model summary' },
+        el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }, role: 'list', 'aria-label': __alloT('stem.openbim.model_summary_aria', 'Active building model summary') },
           [
             livePreviewPlan.storeys.length + (livePreviewPlan.storeys.length === 1 ? ' storey' : ' storeys'),
             totalSpacesCount + ' planned spaces',
@@ -1076,12 +1082,7 @@
         )
       );
 
-      var _obT = function (key, fb) {
-        try { if (ctx && typeof ctx.t === 'function') { var r = ctx.t(key, fb); if (r && r !== key) return r; } } catch (_) {}
-        try { if (typeof window !== 'undefined' && typeof window.__alloT === 'function') return window.__alloT(key, fb); } catch (_) {}
-        return fb;
-      };
-      var nav = el('nav', { 'aria-label': _obT('stem.openbim.workflow_nav', 'OpenBIM workflow'), style: { display: 'flex', gap: 8, flexWrap: 'wrap', margin: '16px 0' } },
+      var nav = el('nav', { 'aria-label': __alloT('stem.openbim.workflow_nav', 'OpenBIM workflow'), style: { display: 'flex', gap: 8, flexWrap: 'wrap', margin: '16px 0' } },
         stepLabels.map(function (entry) {
           var available = entry[0] === 'brief' || entry[0] === 'learn' || (entry[0] === 'review' && proposal) || (entry[0] === 'export' && approved);
           var isCur = stage === entry[0];
@@ -1366,7 +1367,7 @@
           ),
           el('p',{style:{margin:'0 0 6px',fontSize:13,lineHeight:1.5}},'Design challenge: fit a rectangular work area of at least 24 m² inside a floor of at most 60 m². These are classroom design targets.'),
           el('p',{style:{color:colors.soft,fontSize:12,margin:'0 0 10px',lineHeight:1.45}},'This dimensioned study is separate from the building inventory. The rectangle shows an example floor footprint, not positioned IFC walls or a finished floor plan. Study dimensions travel in the JSON recipe; they do not create IFC geometry.'),
-          el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 12 }, role: 'group', 'aria-label': _obT('stem.openbim.floor_study_presets', 'Quick floor study presets') },
+          el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginBottom: 12 }, role: 'group', 'aria-label': __alloT('stem.openbim.floor_study_presets', 'Quick floor study presets') },
             el('span', { style: { fontSize: 11, fontWeight: 800, color: colors.soft, textTransform: 'uppercase', letterSpacing: '.06em' } }, 'Presets:'),
             STUDY_PRESETS.map(function (preset) {
               return button(preset.label, function () {
@@ -1476,7 +1477,7 @@
 
       return el('div', { className: 'openbim-root', style: { height: '100%', overflowY: 'auto', overflowX: 'hidden', background: colors.surface, color: colors.ink } },
         el('style', null, '.openbim-root *{box-sizing:border-box}.openbim-root .ob-shell{max-width:1180px;margin:0 auto;padding:20px}.openbim-root .ob-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(310px,.92fr);gap:14px;align-items:start}.openbim-root button:focus-visible,.openbim-root input:focus-visible,.openbim-root textarea:focus-visible,.openbim-root select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}.openbim-root :is(button,input,select,textarea,summary){touch-action:manipulation}@keyframes obCadDashFlow{from{stroke-dashoffset:0}to{stroke-dashoffset:-22}}@keyframes obBlueprintSweep{0%,100%{transform:translateX(-88px);opacity:0}18%{opacity:.22}50%{transform:translateX(460px);opacity:.3}82%{opacity:0}}@keyframes obNodeBeacon{0%,100%{transform:scale(.85);opacity:.54}50%{transform:scale(1.48);opacity:.12}}@keyframes obGridShimmer{0%,100%{opacity:.62}50%{opacity:1}}@keyframes obGlazeShimmer{0%,100%{opacity:.26}50%{opacity:.78}}.openbim-root .ob-cad-dash{animation:obCadDashFlow 3.2s linear infinite}.openbim-root .ob-cad-dash-slow{animation:obCadDashFlow 4.6s linear infinite}.openbim-root .ob-bp-sweep{animation:obBlueprintSweep 7.2s ease-in-out infinite;pointer-events:none}.openbim-root .ob-struct-beacon{transform-box:fill-box;transform-origin:center;animation:obNodeBeacon 3.4s ease-in-out infinite;pointer-events:none}.openbim-root .ob-grid-line{animation:obGridShimmer 6.2s ease-in-out infinite;pointer-events:none}.openbim-root .ob-grid-alt{animation-delay:-3.1s}.openbim-root .ob-glaze-shimmer{animation:obGlazeShimmer 4.4s ease-in-out infinite;pointer-events:none}.theme-contrast .openbim-root .ob-bp-sweep,.theme-contrast .openbim-root .ob-struct-beacon,.theme-contrast .openbim-root .ob-glaze-shimmer{display:none!important}.theme-contrast .openbim-root .ob-cad-dash,.theme-contrast .openbim-root .ob-cad-dash-slow,.theme-contrast .openbim-root .ob-grid-line{animation:none!important}@media(max-width:820px){.openbim-root .ob-grid{grid-template-columns:1fr}.openbim-root .ob-shell{padding:14px}}@media(forced-colors:active){.openbim-root .ob-bp-sweep,.openbim-root .ob-struct-beacon,.openbim-root .ob-glaze-shimmer{display:none!important}.openbim-root .ob-cad-dash,.openbim-root .ob-cad-dash-slow,.openbim-root .ob-grid-line{animation:none!important}.openbim-root :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}@media(prefers-reduced-motion:reduce){.openbim-root *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}'),
-        el('section', { className: 'ob-shell', 'aria-label': 'OpenBIM Companion' },
+        el('section', { className: 'ob-shell', 'aria-label': __alloT('stem.openbim.workspace_aria', 'OpenBIM Companion') },
           header,
           nav,
           state.statusMessage && el('div', { role: 'status', 'aria-live': 'polite', style: { marginBottom: 12, borderLeft: '4px solid ' + colors.teal, background: colors.chipBg, color: colors.chipInk, borderRadius: 7, padding: '9px 11px', fontSize: 12, fontWeight: 750 } }, state.statusMessage),

@@ -730,7 +730,8 @@ describe('the reading tools in a read-along file', () => {
       // Re-pinned 2026-11-27 (Help ladder Sec 2 + Sec 4 comprehension ladder, 309,126 B): fixed help ladder + TF/Order/evidence questions.
       // Re-pinned 2026-12-01 from 325000 (337,298 B): Reading Tools 3-tab panel (Look | Read | Access) + sticky header.
       // Re-pinned 2026-12-09 from 350000 (368,503 B): growth from the 12-02 to 12-07 releases (over the old cap on CI too) plus about 7-8 KB of 12-08/09 Packets loader work.
-      expect(html.length).toBeLessThan(385000);
+      // Re-pinned 2026-12-13 from 385000 (401,747 B): 12-10..12-12 loader additions plus Spec 06 Read-Along fluency routine, preview words and gist frame.
+      expect(html.length).toBeLessThan(415000);
     } finally { page.dom.window.close(); }
   }, 120000);
 });

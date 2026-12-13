@@ -67,26 +67,28 @@ Summarize tested scope, unresolved failures, blocked environments, output format
 
 ## September 12, 2026 automated audit evidence
 
-The [current automated audit](../reports/wcag-audit-2026-09-12/README.md) records the v1.5 working-tree assessment. It includes source heuristics, existing regression suites, sampled Chromium axe/reflow/text-spacing probes, and a scripted AI Backend Settings keyboard check. Enter opened that dialog; 45 Tab steps remained inside it; Escape closed it and restored the trigger.
+*(Historical QA artifacts under `reports/` were pruned from the tracked working tree on December 11, 2026 in commit `15ca477574` per `.gitignore`; each cited `reports/...` path below remains recoverable from git history via `git show ba83134992:<path>`.)*
+
+The September 12, 2026 automated audit (`reports/wcag-audit-2026-09-12/README.md`, git history `ba83134992`; see also the [archived v1.5 ACR](accessibility/archive/AlloFlow-ACR-v1.5-2026-09-12.md) and [current limited-scope audit](../a11y-audit/WCAG-2.2-current-audit.md)) records the v1.5 working-tree assessment. It includes source heuristics, existing regression suites, sampled Chromium axe/reflow/text-spacing probes, and a scripted AI Backend Settings keyboard check. Enter opened that dialog; 45 Tab steps remained inside it; Escape closed it and restored the trigger.
 
 These results do not complete the manual matrix above. NVDA, VoiceOver, native browser zoom, media accessibility, authentication, complete teacher/student processes and generated-output review still need named testers and retained records. Catalog and source/generator loading placeholders must not be counted as evaluated content. Prioritize the confirmed Video Studio/Quick Start contrast findings, Video Studio ARIA, narrow catalog target spacing, and readiness-dependent Create-tab relationship when scheduling manual retests.
 
 
 ### September 12, 2026 remediation follow-up
 
-The [five-finding remediation report](../reports/wcag-audit-2026-09-12/remediation/README.md) records 38 passing targeted regressions and local browser verification. Remaining manual tasks include populated Video Studio preflight announcements, speech-input/AT naming across header layouts and languages, true browser zoom, media accessibility and complete authenticated/live/export workflows. These remain open; automated results do not complete this manual plan.
+The five-finding remediation report (`reports/wcag-audit-2026-09-12/remediation/README.md`, git history `ba83134992`) records 38 passing targeted regressions and local browser verification. Remaining manual tasks include populated Video Studio preflight announcements, speech-input/AT naming across header layouts and languages, true browser zoom, media accessibility and complete authenticated/live/export workflows. These remain open; automated results do not complete this manual plan.
 
 
 ### September 19, 2026 follow-up
 
-See the [v1.6 follow-up](../reports/wcag-audit-2026-09-19/README.md) for keyboard-scroll, search-state and themed-fixture evidence. Manual follow-up should verify the new named chart/statistics regions with a screen reader and the search relationship during real typing, clearing and navigation. Screen readers, native zoom, complete workflows and export/media checks remain open. The original full regression run has not been repeated for v1.6.
+See the v1.6 follow-up (`reports/wcag-audit-2026-09-19/README.md`, git history `ba83134992`; [archived v1.6 ACR](accessibility/archive/AlloFlow-ACR-v1.6-2026-09-19.md)) for keyboard-scroll, search-state and themed-fixture evidence. Manual follow-up should verify the new named chart/statistics regions with a screen reader and the search relationship during real typing, clearing and navigation. Screen readers, native zoom, complete workflows and export/media checks remain open. The original full regression run has not been repeated for v1.6.
 
 
 ## September 19 sidebar follow-up
 
-See the [local sidebar report](../reports/wcag-audit-2026-09-19/sidebar-followup/README.md). Browser checks now cover delayed loading, switching, manual activation, mobile panel labels, History-menu Escape focus return and catalog control bounds at 320px with enlarged text spacing after a grid-sizing repair. Continue with NVDA/VoiceOver to confirm tab/panel announcements, atomic History count changes and loading/retry announcements. Review the four unresolved History gradient/background contrast nodes. Repeat full app theme, zoom, RTL and student-mode checks before treating this sample as release-level evidence.
+See the local sidebar report (`reports/wcag-audit-2026-09-19/sidebar-followup/README.md`, git history `ba83134992`). Browser checks now cover delayed loading, switching, manual activation, mobile panel labels, History-menu Escape focus return and catalog control bounds at 320px with enlarged text spacing after a grid-sizing repair. Continue with NVDA/VoiceOver to confirm tab/panel announcements, atomic History count changes and loading/retry announcements. Review the four unresolved History gradient/background contrast nodes. Repeat full app theme, zoom, RTL and student-mode checks before treating this sample as release-level evidence.
 
 
 ## September 19 History contrast and reflow follow-up
 
-See the [History report](../reports/wcag-audit-2026-09-19/history-contrast/README.md). Placeholders, Cancel/type badges and dark Save colors now meet the measured text-contrast threshold in sampled states. The new-unit form and resource titles fit at 320px with verified effective spacing in three themes. Continue native select-image contrast review, Move-to-unit popup/AT checks, long and localized titles, actual icons, zoom, and complete create/rename/save workflows. Three earlier gradient-backed text samples have supporting computed color measurements; retain broader manual review.
+See the History report (`reports/wcag-audit-2026-09-19/history-contrast/README.md`, git history `ba83134992`). Placeholders, Cancel/type badges and dark Save colors now meet the measured text-contrast threshold in sampled states. The new-unit form and resource titles fit at 320px with verified effective spacing in three themes. Continue native select-image contrast review, Move-to-unit popup/AT checks, long and localized titles, actual icons, zoom, and complete create/rename/save workflows. Three earlier gradient-backed text samples have supporting computed color measurements; retain broader manual review.

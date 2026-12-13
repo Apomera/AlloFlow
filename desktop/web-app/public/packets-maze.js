@@ -933,6 +933,7 @@
       }
       drawBatch();
       drawPaperSheet(gen, res);
+      openPendingMazeScript();
     } catch (err) {
       $('making').hidden = true;
       buildProblem(err);
@@ -1946,6 +1947,18 @@
   }
 
   var reopenPending = null;
+  var pendingAutoScript = false;
+
+  function openPendingMazeScript() {
+    if (!pendingAutoScript) return;
+    pendingAutoScript = false;
+    if (!built || !state || state.mode === 'probe') return;
+    ensurePrintCards().then(function (pc) {
+      if (built && state && state.mode !== 'probe' && pc && typeof pc.openMazeDiScript === 'function') {
+        pc.openMazeDiScript(mazeDiScriptState(currentGenerated(), built));
+      }
+    }).catch(function () {});
+  }
 
   function showReopenNote(line, notes, page) {
     setText('reopen-line', line);
@@ -2076,7 +2089,13 @@
     state.title = cleanTitle;
     if ($('f-title')) $('f-title').value = state.title;
     remember();
-    gotoStep(1, false);
+    var wantScript = draft.openScript === true && state.mode !== 'probe';
+    if (wantScript) {
+      pendingAutoScript = true;
+      gotoStep(3, false);
+    } else {
+      gotoStep(1, false);
+    }
     syncPaperControls();
 
     var studentCodes = [];
@@ -2125,7 +2144,14 @@
     if (typeof handoff.take !== 'function' || h !== (handoff.HASH || '#open-file')) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     handoff.take().then(function (file) {
-      if (file && file.bytes) handleReopenBytes(file.bytes, file.name);
+      if (file && file.bytes) {
+        var wantHandedScript = file.openScript === true;
+        handleReopenBytes(file.bytes, file.name);
+        if (wantHandedScript && state && state.mode !== 'probe' && state.mode !== 'check' && !validateStep1()) {
+          pendingAutoScript = true;
+          gotoStep(3, false);
+        }
+      }
     }, function () {});
   }
 
@@ -2413,15 +2439,38 @@
     state = recall();
     // A specific choice on the home page takes precedence over the last mode.
     // Direct visits, files and follow-up drafts keep their own settings.
-    var startMode = /^#(practice|check)-mode$/.exec(window.location.hash);
-    if (startMode) {
-      state.mode = startMode[1] === 'practice' ? 'practice' : 'probe';
+    var rawStartHash = String(window.location.hash || '');
+    var startKind = '', hasScriptFlag = false;
+    if (rawStartHash && rawStartHash.charAt(0) === '#') {
+      rawStartHash.slice(1).split('&').forEach(function (seg) {
+        var low = String(seg || '').trim().toLowerCase();
+        if (low === 'check-mode') startKind = 'check';
+        else if ((low === 'practice-mode' || low === 'mode=practice') && startKind !== 'check') startKind = 'practice';
+        else if (low === 'script=1') hasScriptFlag = true;
+      });
+    }
+    var startWithScript = false;
+    if (startKind || hasScriptFlag) {
+      state.mode = startKind === 'check' ? 'probe' : 'practice';
+      if (state.mode === 'practice' && hasScriptFlag) startWithScript = true;
       remember(); // Keep the chosen mode on reload after removing the fragment.
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     }
     wireEvents();
     window.addEventListener('pagehide', resetPreview);
-    gotoStep(1, false);
+    if (startWithScript) {
+      pendingAutoScript = true;
+      if (validateStep1()) {
+        pendingAutoScript = false;
+        gotoStep(1, false);
+        setText('step-1-problem', 'Pick a starter passage or paste a reading passage first, then open the Teacher script in step 3.');
+      } else {
+        drawStep1();
+        gotoStep(3, false);
+      }
+    } else {
+      gotoStep(1, false);
+    }
     syncPaperControls();
     drawBilingualPills();
     updateSupportsSummary();

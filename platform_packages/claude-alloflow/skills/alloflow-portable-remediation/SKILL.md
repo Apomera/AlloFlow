@@ -86,8 +86,10 @@ conversation working directory is the Skill directory.
    where they do not, so styling can never add, drop, or alter content. This
    matters most where italics alone mark quoted external language with no
    quotation marks — without `runs` such a passage reads as ordinary narration.
-   Where a heading already conveys the emphasis, do not restate it. Table cells
-   cannot carry inline styling; disclose that if a styled cell matters.
+   Where a heading already conveys the emphasis, do not restate it. Table
+   data cells carry inline styling and links via `cell_runs` below; column
+   headers stay plain text. Pass `--pdfua-part 2` on `remediate`,
+   `batch-remediate`, or `validate-pdf` when targeting ISO 14289-2 (PDF/UA-2).
 
    Carry the source's **inline hyperlinks** the same way: a run may take an
    `href` (safe schemes only: `#`, `http(s):`, `mailto:`, `tel:`), and `style`

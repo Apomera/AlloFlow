@@ -11604,7 +11604,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       correct: 1, why: 'Inside-edge feathered wear = toe alignment off. After replacing the tire (because it\'s ruined), get a 4-wheel alignment immediately or the new tire wears the same way.' },
     { id: 'q34', icon: '💵',
       stem: 'Your 12-year-old car (worth $4,000) needs a $2,500 transmission rebuild and has another $1,500 of known upcoming work. What can the worksheet conclude?',
-      choices: ['Always repair', 'Entered known work equals 100% of entered value. Pause, verify the diagnosis and whole-vehicle condition, then price a realistic replacement path before deciding.', 'Always sell', 'The transmission rebuild will automatically add $2,500 to the sale price, so the repair pays for itself'],
+      choices: ['Always repair, because keeping an older paid-off car always beats replacement costs', 'Entered known work equals 100% of entered value. Pause, verify the diagnosis and whole-vehicle condition, then price a realistic replacement path before deciding.', 'Always sell right away whenever repair costs reach half of a vehicle\'s book value', 'The transmission rebuild will automatically add $2,500 to resale value, so the car will be worth $6,500 and the repair pays for itself immediately if you later sell it'],
       correct: 1, why: '$2,500 + $1,500 = $4,000, which reaches the worksheet\'s compare-both-paths marker but proves neither choice. Next evidence includes verified scope, a whole-vehicle inspection, a comparable replacement price, and an actual as-is offer.' },
     { id: 'q35', icon: '🌀',
       stem: 'A shop quotes you "your rotors are warped" but you suspect rust pitting from sitting all winter. What\'s the diagnostic difference?',
@@ -12497,9 +12497,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   window.StemLab.registerTool('autoRepair', {
     _engine: _arPureEngine,
     name: 'Auto Repair Shop',
+    label: 'Auto Repair Shop',
     icon: '🔧',
+    color: 'slate',
     category: 'life-skills',
     description: 'Diagnose, repair, and maintain a vehicle. OBD-II code reading, listening / fluid / visual diagnosis, 7 step-by-step repair scenarios (oil change, brakes, alternator, tires, air filter, A/C, timing belt), tool selection mini-game, safety modules (jack stands, electrical, refrigerant). Career data for ASE certification + Maine vocational pathways. Pairs with RoadReady (you DRIVE the car). Educational only — get certified at ase.com.',
+    desc: 'Diagnose, repair, and maintain a vehicle. OBD-II code reading, listening / fluid / visual diagnosis, 7 step-by-step repair scenarios (oil change, brakes, alternator, tires, air filter, A/C, timing belt), tool selection mini-game, safety modules (jack stands, electrical, refrigerant). Career data for ASE certification + Maine vocational pathways. Pairs with RoadReady (you DRIVE the car). Educational only — get certified at ase.com.',
     tags: ['auto-repair', 'mechanic', 'diy', 'career', 'safety', 'life-skills', 'maine', 'ase'],
 
     render: function(ctx) {

@@ -1489,6 +1489,8 @@
     show('try', false);
     show('download-worksheet', false);
     show('download-docx', false);
+    show('view-di-script', false);
+    show('teach-facts-live', false);
     show('download-routine', false);
     show('download-bundle', false);
     show('paper-choices', false);
@@ -1764,6 +1766,14 @@
     show('summary', true);
     show('download-worksheet', true);
     show('download-docx', true);
+    show('view-di-script', true);
+    if ($('teach-facts-live')) {
+      var liveFactList = activeFacts.slice(0, 12).map(word);
+      $('teach-facts-live').href = liveFactList.length
+        ? ('packets-math-teach.html#rehearse=' + encodeURIComponent(liveFactList.join(',')) + (state.learner ? ('&learner=' + encodeURIComponent(state.learner)) : ''))
+        : 'packets-math-teach.html';
+      show('teach-facts-live', true);
+    }
     show('download-routine', true);
     show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function'));
     show('paper-choices', true);
@@ -2289,6 +2299,9 @@
         (f.goesWith ? '<span class="how">Goes with it: ' + escHtml(f.goesWith) + '.</span>' : '') + '</div>' +
         '<span class="tally" aria-label="Tally boxes">[ + ] [ \u2212 ]</span></li>';
     });
+    var familyCueHtml = (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBilingualFamilyDiCueBlock === 'function' && Array.isArray(o.homeLanguages) && o.homeLanguages.length)
+      ? window.AlloPacketHandoff.buildBilingualFamilyDiCueBlock(o.homeLanguages, 'math')
+      : '';
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
       '<title>' + escHtml('Teacher routine: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
@@ -2299,6 +2312,7 @@
       (first ? '<h2>What to say and do</h2>\n<p>The words below use the first fact of the file, ' + asked + '. Use the fact the student missed.</p>\n<ol>\n' + steps.join('\n') + '\n</ol>\n' : '') +
       strategyBox +
       fixTable +
+      familyCueHtml +
       '<p class="note">The practice file follows the same steps on screen. After a wrong answer it shows the answer, the student types it while looking, and then answers again from memory, up to 3 tries.' +
       (o.cardOn ? ' After 3 misses it shows the fact with its answer and the same counting line as in the list below.' : '') + '</p>\n' +
       '<h2>The facts in this file</h2>\n' +
@@ -2307,9 +2321,31 @@
   }
   window.AlloMathWorksheet.buildMathRoutineHtml = buildMathRoutineHtml;
   window.AlloMathWorksheet.routineFacts = routineFacts;
+  function openMathRoutineModal() {
+    if (!built || !built.plan) return;
+    var rFacts = routineFacts(built.plan.cards);
+    var st = {
+      title: built.title || 'Math Fact Practice',
+      mode: built.plan.mode || 'ccc',
+      facts: rFacts,
+      homeLanguages: cleanHomeLanguages(state && state.homeLanguages),
+    };
+    if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openMathRoutineDiScript === 'function') {
+      window.AlloPacketPrintCards.openMathRoutineDiScript(st);
+      return;
+    }
+    if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.ensurePrintCards === 'function') {
+      window.AlloPacketHandoff.ensurePrintCards(doc, window).then(function (pc) {
+        if (pc && typeof pc.openMathRoutineDiScript === 'function') pc.openMathRoutineDiScript(st);
+        else downloadRoutine();
+      }).catch(function () { downloadRoutine(); });
+      return;
+    }
+    downloadRoutine();
+  }
   function downloadRoutine() {
     if (!built || !built.plan) return;
-    var html = buildMathRoutineHtml({ title: built.title, facts: routineFacts(built.plan.cards), cardOn: !!(built.lesson && built.lesson.teachFacts), plan: built.plan });
+    var html = buildMathRoutineHtml({ title: built.title, facts: routineFacts(built.plan.cards), cardOn: !!(built.lesson && built.lesson.teachFacts), plan: built.plan, homeLanguages: cleanHomeLanguages(state && state.homeLanguages) });
     var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
     downloadBlobWithRevoke(new Blob([html], { type: 'text/html' }), slug + '-teacher-routine.html');
   }
@@ -2457,7 +2493,7 @@
           }
         });
         if (snap.plan && Array.isArray(snap.plan.cards) && snap.plan.cards.length) {
-          var routineHtml = buildMathRoutineHtml({ title: snap.title, facts: routineFacts(snap.plan.cards), cardOn: !!(snap.lesson && snap.lesson.teachFacts), plan: snap.plan });
+          var routineHtml = buildMathRoutineHtml({ title: snap.title, facts: routineFacts(snap.plan.cards), cardOn: !!(snap.lesson && snap.lesson.teachFacts), plan: snap.plan, homeLanguages: bundleLangs });
           zip.add('07-Teacher-Routine.html', encoder.encode(routineHtml));
           bundleFiles.push({ name: '07-Teacher-Routine.html', role: 'Teacher only', note: 'Printable 1-page Teacher Routine & Strategy Script for missed facts' });
         }
@@ -2972,9 +3008,9 @@
   }
   function applyRehearseHash() {
     var hash = window.location ? String(window.location.hash || '') : '';
-    if (!/^#rehearse=/i.test(hash)) return false;
+    if (!/^#(?:rehearse=|family=|script=|teach=)/i.test(hash)) return false;
     var rawParams = hash.slice(1).split('&');
-    var rehearsePart = '', knownPart = '', wantScript = false;
+    var rehearsePart = '', knownPart = '', familyPart = '', wantScript = false, wantTeach = false;
     rawParams.forEach(function (seg) {
       var eq = seg.indexOf('=');
       if (eq < 0) return;
@@ -2982,13 +3018,42 @@
       var v = seg.slice(eq + 1);
       if (k === 'rehearse') rehearsePart = v;
       else if (k === 'known') knownPart = v;
+      else if (k === 'family') familyPart = v;
       else if (k === 'script' && (v === '1' || v === 'true')) wantScript = true;
+      else if (k === 'teach' && (v === '1' || v === 'true')) wantTeach = true;
     });
-    if (!rehearsePart) return false;
-    try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     var decode = function (part) {
       try { return decodeURIComponent(part || ''); } catch (_) { return String(part || ''); }
     };
+    if (!rehearsePart) {
+      var targetSet = familyPart ? setRow(decode(familyPart)) : null;
+      if (!targetSet && !wantScript && !wantTeach) return false;
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      if (!targetSet && !chosen() && Array.isArray(builder.FAMILIES) && builder.FAMILIES.length) {
+        targetSet = builder.FAMILIES[0];
+      }
+      if (targetSet) {
+        state.kind = targetSet.op;
+        state.sets[targetSet.op] = targetSet.id;
+        resetPreview(true);
+      }
+      if (!state.method) state.method = 'ccc';
+      state.teachMissed = true;
+      state.repeatMissed = true;
+      if ($('f-teach-missed')) $('f-teach-missed').checked = true;
+      if ($('f-repeat-missed')) $('f-repeat-missed').checked = true;
+      showMathHelp();
+      if (wantScript) pendingRoutineFocus = true;
+      remember();
+      drawStep1();
+      setText('rehearse-note', targetSet
+        ? ('Loaded ' + targetSet.opName + ': ' + targetSet.name + ' with Direct Instruction teaching and end-of-set re-check enabled.' + (wantScript ? ' Your Teacher script is ready below.' : ''))
+        : 'Direct Instruction teaching and end-of-set re-check are enabled.' + (wantScript ? ' Your Teacher script is ready below.' : ''));
+      show('rehearse-note', true);
+      goTo(wantScript ? 3 : 2, true);
+      return true;
+    }
+    try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     var seen = Object.create(null), blockedKnown = Object.create(null);
     var missedFacts = [], knownFacts = [];
     decode(rehearsePart).split(/[,;\n]+/).forEach(function (tok) {
@@ -3025,6 +3090,11 @@
     resetPreview(true);
     state.facts = missedFacts.concat(knownFacts).map(word).join('\n');
     state.title = 'Practice missed math facts';
+    state.teachMissed = true;
+    state.repeatMissed = true;
+    if ($('f-teach-missed')) $('f-teach-missed').checked = true;
+    if ($('f-repeat-missed')) $('f-repeat-missed').checked = true;
+    showMathHelp();
     if (knownFacts.length >= 3) {
       state.method = 'rehearsal';
       state.known[OWN] = knownFacts.map(builder.factKey);
@@ -3092,6 +3162,14 @@
     state.facts = missedFacts.concat(knownFacts).map(word).join('\n');
     var draftTitle = typeof draft.title === 'string' ? draft.title.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
     state.title = draftTitle || 'Follow-up math fact practice';
+    state.teachMissed = draft.teachMissed === false ? false : true;
+    state.repeatMissed = draft.repeatMissed === false ? false : true;
+    if ($('f-teach-missed')) $('f-teach-missed').checked = state.teachMissed;
+    if ($('f-repeat-missed')) $('f-repeat-missed').checked = state.repeatMissed;
+    showMathHelp();
+    if (Array.isArray(draft.homeLanguages) && draft.homeLanguages.length) {
+      state.homeLanguages = cleanHomeLanguages(draft.homeLanguages);
+    }
     if (knownFacts.length >= 3 && draft.method !== 'ccc') {
       state.method = 'rehearsal';
       state.known[OWN] = knownFacts.map(builder.factKey);
@@ -3099,6 +3177,7 @@
       state.method = 'ccc';
       delete state.known[OWN];
     }
+    if (draft.openScript === true) pendingRoutineFocus = true;
     var mpCodes = (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.cleanStudentCodes === 'function')
       ? window.AlloPacketHandoff.cleanStudentCodes(draft.studentCodes) : [];
     if (mpCodes.length && $('f-batch-names')) {
@@ -3109,7 +3188,7 @@
     drawStep1();
     setText('rehearse-note', 'Loaded ' + count(missedFacts.length, 'missed fact') + (knownFacts.length ? ' and ' + count(knownFacts.length, 'review fact') : '') + ' from results. They are in step 1, under My own facts.' + (mpCodes.length ? (' Students pre-filled in batch list: ' + mpCodes.join(', ') + '.') : ''));
     show('rehearse-note', true);
-    goTo(2, true);
+    goTo(draft.openScript === true ? 3 : 2, true);
     return true;
   }
 
@@ -3243,6 +3322,7 @@
       if (built && built.plan) { try { drawPaper({ lesson: built.lesson }, built.plan); } catch (_) {} }
     });
     if ($('download-worksheet')) $('download-worksheet').addEventListener('click', downloadWorksheet);
+    if ($('view-di-script')) $('view-di-script').addEventListener('click', openMathRoutineModal);
     if ($('download-routine')) $('download-routine').addEventListener('click', downloadRoutine);
     if ($('download-docx')) $('download-docx').addEventListener('click', downloadDocx);
     if ($('download-bundle')) $('download-bundle').addEventListener('click', downloadBundle);

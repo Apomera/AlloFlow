@@ -1653,6 +1653,7 @@ function LessonPlanView(props) {
   };
   return /*#__PURE__*/React.createElement("div", {
     "data-lesson-plan": "true",
+    "data-help-key": "lesson_plan_workspace",
     className: "min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-0 sm:pr-2 pb-10"
   }, audienceView && !['study', 'family'].includes(generatedContent.config?.generationInputs?.mode) && /*#__PURE__*/React.createElement("p", {
     role: "status",
@@ -1684,6 +1685,7 @@ function LessonPlanView(props) {
     className: "flex flex-wrap gap-2 no-print"
   }, !audienceView && /*#__PURE__*/React.createElement("button", {
     id: "lp-edit-plan-btn",
+    "data-help-key": "lesson_plan_edit_toggle",
     type: "button",
     "aria-pressed": !!isEditingLessonPlan,
     onClick: toggleLessonPlanEditing,
@@ -1696,6 +1698,7 @@ function LessonPlanView(props) {
   }), isEditingLessonPlan ? t('common.done') : t('common.edit')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-lesson-plan-listen": "true",
+    "data-help-key": "lesson_plan_listen",
     "aria-pressed": lpListenActive,
     onClick: handleListenLessonPlan,
     className: `flex min-h-11 items-center gap-1 text-sm font-bold border px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${lpListenActive ? 'bg-rose-100 text-rose-900 border-rose-300 hover:bg-rose-200' : 'bg-white text-indigo-700 hover:bg-indigo-100 border-indigo-200'}`,
@@ -1731,6 +1734,7 @@ function LessonPlanView(props) {
     type: "button",
     onClick: printLessonSummary,
     "data-lesson-plan-print-summary": true,
+    "data-help-key": "lesson_plan_print_summary",
     className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm",
     title: t('lesson_plan.print_summary_tooltip') || 'Prints the objectives, success criteria, materials and timing on one page.'
   }, /*#__PURE__*/React.createElement(Printer, {
@@ -1741,6 +1745,7 @@ function LessonPlanView(props) {
     onClick: downloadLessonSummaryHtml,
     disabled: !canDownloadLessonHtml,
     "data-lesson-plan-download-summary": "true",
+    "data-help-key": "lesson_plan_download_html",
     className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed",
     title: "Download the 1-page lesson summary as an offline-safe HTML file."
   }, "📄 Download HTML") : /*#__PURE__*/React.createElement("button", {
@@ -1748,6 +1753,7 @@ function LessonPlanView(props) {
     onClick: downloadLessonSummaryHtml,
     disabled: !canDownloadLessonHtml,
     "data-lesson-plan-download-study": "true",
+    "data-help-key": "lesson_plan_download_html",
     className: "flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed",
     title: "Download a clean offline-safe HTML study guide."
   }, "📄 Study Guide HTML"))), !audienceView && /*#__PURE__*/React.createElement(LessonPlanOverview, {
@@ -1836,6 +1842,7 @@ function LessonPlanView(props) {
     className: "space-y-6"
   }, (materialsNeeded.length > 0 || isEditingLessonPlan) && /*#__PURE__*/React.createElement("div", {
     id: "lp-section-materials",
+    "data-help-key": "lesson_plan_materials_checklist",
     className: "bg-white p-4 rounded-lg border border-indigo-100 scroll-mt-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2 mb-2"
@@ -1966,7 +1973,8 @@ function LessonPlanView(props) {
     const footer = !criteria.some(item => typeof item?.id === 'string' && item.id || typeof item?.id === 'number') ? tl('lesson_plan.criteria_no_links', 'These saved criteria have no quiz links. Review them alongside student work.') : rollup.status === 'match' ? tl('lesson_plan.criteria_results_from', 'Class results from {quiz}, {session}.').replace('{quiz}', sourceName).replace('{session}', rollup.sessionCode ? tl('lesson_plan.criteria_session_code', 'live session {code}').replace('{code}', rollup.sessionCode) : rollup.sessionLabel || tl('lesson_plan.criteria_live_session', 'the live session')) : rollup.status === 'pre-check' ? tl('lesson_plan.criteria_precheck_ignored', 'The latest live results come from a pre-check, which runs before teaching, so they are not shown as criteria met.') : rollup.status === 'other-quiz' ? tl('lesson_plan.criteria_other_quiz', 'The latest live results come from {quiz}, not the quiz these criteria were built from, so they are not shown here.').replace('{quiz}', sourceName) : tl('lesson_plan.criteria_hint', 'Run the exit ticket in a live session and the share of students meeting each criterion appears here.');
     return /*#__PURE__*/React.createElement("div", {
       className: "bg-white p-4 rounded-lg border border-indigo-100",
-      "data-success-criteria": "plan"
+      "data-success-criteria": "plan",
+      "data-help-key": "lesson_plan_success_criteria"
     }, /*#__PURE__*/React.createElement("h3", {
       className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
     }, /*#__PURE__*/React.createElement(Flag, {
@@ -2280,6 +2288,7 @@ function LessonPlanView(props) {
     t: t,
     onOpen: props.onOpenPlanningResource
   }))), recommendedStemTools.length > 0 && /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "lesson_plan_stem_stations",
     className: "mt-6 mb-4 border-2 border-emerald-200 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 p-5 animate-in motion-reduce:animate-none fade-in duration-300"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-3 mb-3"
@@ -2370,6 +2379,7 @@ function LessonPlanView(props) {
     className: "text-sm font-black text-slate-600 uppercase tracking-widest mb-4 text-center"
   }, t('progression.title')), !progressionData ? /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "lesson_plan_progression",
     "aria-busy": !!isGeneratingProgression,
     onClick: handleGenerateProgression,
     disabled: isGeneratingProgression || lessonPlanAiOff,

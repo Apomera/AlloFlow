@@ -365,6 +365,7 @@ var AlloNarrationText = (() => {
     const rowHeaders = [];
     const placements = [];
     let cols = 0;
+    let inLeadingHeaderRows = true;
     for (let ri = 0; ri < rows.length; ri++) {
       const tr = rows[ri];
       const directCells = Array.from(tr.children || []).filter((c) => {
@@ -373,6 +374,7 @@ var AlloNarrationText = (() => {
       });
       const inThead = Boolean(tr.parentElement && String(tr.parentElement.tagName || "").toLowerCase() === "thead");
       const allTh = directCells.length > 0 && directCells.every((c) => String(c.tagName || "").toLowerCase() === "th");
+      if (!inThead && !allTh) inLeadingHeaderRows = false;
       let col = 0;
       const rowEntries = [];
       for (let ci = 0; ci < directCells.length; ci++) {
@@ -388,7 +390,7 @@ var AlloNarrationText = (() => {
         const scope = String(cell.getAttribute && cell.getAttribute("scope") || "").trim().toLowerCase();
         const isExplicitRowHeader = isTh && (scope === "row" || scope === "rowgroup");
         const isExplicitColHeader = isTh && (scope === "col" || scope === "colgroup");
-        const isColHeader = isExplicitColHeader || isTh && !isExplicitRowHeader && (inThead || allTh && ri === 0 || allTh && colSpan > 1);
+        const isColHeader = isExplicitColHeader || isTh && !isExplicitRowHeader && (inThead || allTh && inLeadingHeaderRows || allTh && colSpan > 1);
         const isRowHeader = isExplicitRowHeader || isTh && !isColHeader;
         if (isColHeader) {
           for (let k = col; k < col + colSpan; k++) {
@@ -629,7 +631,16 @@ var AlloNarrationText = (() => {
         return alt;
       };
       if (tag === "sup" || tag === "sub") {
-        if (!el.textContent.trim() || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+        const supText = (el.textContent || "").trim();
+        if (!supText || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+        if (tag === "sup" && base === "en" && /^(?:st|nd|rd|th)$/i.test(supText)) {
+          const prev = el.previousSibling;
+          const prevText = prev && prev.nodeType === 3 ? String(prev.nodeValue || "") : prev && prev.textContent ? String(prev.textContent) : "";
+          if (/\d\s*$/.test(prevText)) {
+            _alloStaticContainer(doc, el, "span");
+            return;
+          }
+        }
         const container = _alloStaticContainer(doc, el, "span");
         container.prepend(" " + (tag === "sup" ? cue(3, "^") : cue(4, "_")) + " ");
         container.append(" ");
@@ -696,7 +707,7 @@ var AlloNarrationText = (() => {
       p.textContent = (btn.textContent || "").replace(/\s+/g, " ").trim();
       btn.replaceWith(p);
     });
-    doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((node) => node.remove());
+    doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,.allo-skip-link,a.skip-link,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((node) => node.remove());
     doc.querySelectorAll("[style]").forEach((node) => {
       if (node.style.display === "none" || node.style.visibility === "hidden") node.remove();
     });

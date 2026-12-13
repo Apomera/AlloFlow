@@ -8,11 +8,11 @@
     "language": null,
     "keys": null
   },
-  "totalIdentities": 2135,
-  "totalRecoverable": 7,
+  "totalIdentities": 1759,
+  "totalRecoverable": 2,
   "totalApproved": 0,
-  "totalUnreviewed": 7,
-  "totalAmbiguous": 6,
+  "totalUnreviewed": 2,
+  "totalAmbiguous": 2,
   "totalContextSkipped": 7,
   "totalWritten": 0,
   "reviewNote": "Exact English matches identify candidates, not translation correctness. Writes require a value-bound review of the specific language and source-to-command pair.",
@@ -49,25 +49,13 @@
       "ambiguousKeys": []
     },
     "arabic": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "palette.escape_key"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "palette.escape_key",
-          "english": "Esc",
-          "value": "خروج",
-          "sourceKeys": [
-            "test_prep.ui.esc"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "bengali": {
@@ -91,65 +79,36 @@
       "ambiguousKeys": []
     },
     "chin_falam": {
-      "recoverable": 1,
-      "ambiguous": 1,
+      "recoverable": 0,
+      "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.toggle_line_focus"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.toggle_line_focus",
-          "english": "Toggle Paragraph Spotlight",
-          "value": "Line Focus Toggle",
-          "sourceKeys": [
-            "a11y.toggle_line_focus"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": [
-        {
-          "key": "cmd.toggle_focus_mode",
-          "candidates": [
-            "Focus mode toggle",
-            "Focus Mode Toggle"
-          ]
-        }
-      ]
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
     },
     "chin_hakha": {
       "recoverable": 1,
-      "ambiguous": 1,
+      "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
       "unreviewed": 1,
       "recoverableKeys": [
-        "cmd.toggle_line_focus"
+        "cmd.toggle_focus_mode"
       ],
       "recoverableEntries": [
         {
-          "key": "cmd.toggle_line_focus",
-          "english": "Toggle Paragraph Spotlight",
-          "value": "Tlar Lungpek thleng",
+          "key": "cmd.toggle_focus_mode",
+          "english": "Toggle Bionic Reading",
+          "value": "Bionic Reading toggle",
           "sourceKeys": [
-            "a11y.toggle_line_focus"
+            "tooltips.toggle_bionic"
           ],
           "approved": false
         }
       ],
-      "ambiguousKeys": [
-        {
-          "key": "cmd.toggle_focus_mode",
-          "candidates": [
-            "Toggle focus mode",
-            "Lungpek Mode thleng",
-            "Bionic Reading toggle"
-          ]
-        }
-      ]
+      "ambiguousKeys": []
     },
     "chinese_simplified": {
       "recoverable": 0,
@@ -362,34 +321,14 @@
       "ambiguousKeys": []
     },
     "karen": {
-      "recoverable": 1,
-      "ambiguous": 1,
+      "recoverable": 0,
+      "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.toggle_line_focus"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.toggle_line_focus",
-          "english": "Toggle Paragraph Spotlight",
-          "value": "ဆီတလဲတၢ်ပာ်သးလၢတကျိၤ",
-          "sourceKeys": [
-            "a11y.toggle_line_focus"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": [
-        {
-          "key": "cmd.toggle_focus_mode",
-          "candidates": [
-            "Toggle focus mode",
-            "ဆီတလဲတၢ်ပာ်သးအမိၣ်"
-          ]
-        }
-      ]
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
     },
     "khmer": {
       "recoverable": 0,
@@ -513,34 +452,14 @@
       "ambiguousKeys": []
     },
     "marshallese": {
-      "recoverable": 1,
-      "ambiguous": 1,
+      "recoverable": 0,
+      "ambiguous": 0,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "cmd.toggle_line_focus"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.toggle_line_focus",
-          "english": "Toggle Paragraph Spotlight",
-          "value": "Ukōt Kalimjek in Lain",
-          "sourceKeys": [
-            "a11y.toggle_line_focus"
-          ],
-          "approved": false
-        }
-      ],
-      "ambiguousKeys": [
-        {
-          "key": "cmd.toggle_focus_mode",
-          "candidates": [
-            "Toggle focus mode",
-            "Ukōt Moot in Kalimjek"
-          ]
-        }
-      ]
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
+      "ambiguousKeys": []
     },
     "nepali": {
       "recoverable": 0,
@@ -623,25 +542,13 @@
       "ambiguousKeys": []
     },
     "russian": {
-      "recoverable": 1,
+      "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 1,
-      "recoverableKeys": [
-        "palette.escape_key"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "palette.escape_key",
-          "english": "Esc",
-          "value": "Выход",
-          "sourceKeys": [
-            "test_prep.ui.esc"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "somali": {

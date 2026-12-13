@@ -1799,8 +1799,10 @@
   window.StemLab.registerTool('cyberDefense', {
     _engine: _cyberPureExport,
     name: 'Cyber Defense Lab',
+    label: 'Cyber Defense Lab',
     icon: '\uD83D\uDEE1\uFE0F',
     desc: 'Practice spotting phishing, making strong passwords, and solving ciphers through digital-citizenship challenges.',
+    color: 'rose',
     category: 'technology',
     aliases: ['cybersecurity', 'phishing', 'passwords', 'digital citizenship'],
     questHooks: [
@@ -1822,7 +1824,7 @@
 
           // ── State (hook-free: reads from ctx.toolData) ──
           var d = (ctx.toolData && ctx.toolData.cyberDefense) || {};
-          var activeProfileKey = String((ctx && (ctx.activeProfileId || ctx.profileId || (ctx.profile && ctx.profile.id))) || 'default');
+          var activeProfileKey = String((ctx && ctx.activeProfileId) || 'default');
           var upd = function(key, val) {
             ctx.setToolData(function(prev) {
               var patch = (key && typeof key === 'object' && !Array.isArray(key))

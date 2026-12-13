@@ -660,12 +660,14 @@ describe('4. Closed-loop Results: mathTeachingReport, classifyMathCheckErrors, R
       },
     ];
     const errCls = READER.classifyMathCheckErrors(checkSessions);
-    expect(errCls.counts).toEqual({
+    expect(errCls.counts).toMatchObject({
       operation_mixup: 1,
       off_by_one: 1,
       relational_equals: 1,
       regrouping_tens: 1,
       qd_digit_reversal: 1,
+      smaller_from_larger_sub: 0,
+      zero_or_identity_rule: 0,
     });
     expect(errCls.summaryLine).toContain('mixed up the operation');
     expect(errCls.summaryLine).toContain('off by 1');

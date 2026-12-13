@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="alloflow-mailbox-domain" content="">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Send to Google Drive, Docs, Sheets &amp; Forms</title>
+<meta name="description" content="Optional teacher helper to send saved Packets files (Word, PowerPoint, CSV, HTML, PDF) to your own Google Drive, Docs, Slides, Sheets, or Forms through your private school Class Mailbox. Runs without AI.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_verify_core.js" defer></script>
+<script src="packets_drive_deliver.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-class.html">Make for my class</a>
+  </div>
+<details class="proof">
+  <summary class="wrap">
+    <span class="proof-line">This page runs without AI. No account. Files stay on your device unless you connect your own school Class Mailbox and press Send.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap proof-body">
+    <ul>
+      <li>All standard Packets makers remain completely offline (<code>connect-src 'none'</code>). This separate opt-in helper connects only to the Google Apps Script Class Mailbox address you enter (<code>script.google.com</code> and <code>script.googleusercontent.com</code>).</li>
+      <li>Your private admin token stays in this tab's memory only and is cleared when you disconnect or close the tab.</li>
+      <li>Delivered files go straight into your own Google Drive ("AlloFlow Class Mailbox / Delivered documents") with private sharing settings — nothing passes through AlloFlow servers.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1>Send to Google Drive, Docs, Sheets &amp; Forms</h1>
+    <p class="lead">Optional teacher helper. Connect your own Google Apps Script Class Mailbox to send exported Packets files straight to Google Drive, Docs, Slides, Sheets, or build a Google Form quiz in your school account.</p>
+
+    <section class="strand" aria-labelledby="drive-connect-title">
+      <h2 id="drive-connect-title">1. Connect your private Class Mailbox</h2>
+      <p class="sheet-intro">Supports both personal (<code>/macros/s/…/exec</code>) and Google Workspace (<code>/a/macros/&lt;domain&gt;/s/…/exec</code>) Class Mailbox deployments (version 24 or newer). Need one? Open <a href="packets-class.html">Make for my class</a> → Share → Make private links → 2-minute setup.</p>
+      <div class="field">
+        <label for="drive-endpoint">Class Mailbox web app address</label>
+        <input type="url" id="drive-endpoint" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/a/macros/school.edu/s/.../exec">
+      </div>
+      <div class="field">
+        <label for="drive-token">Private admin token</label>
+        <input type="password" id="drive-token" autocomplete="off" spellcheck="false" maxlength="96">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="drive-connect">Connect mailbox</button>
+        <button type="button" class="btn" id="drive-load-conn">Open saved connection file (.json)</button>
+        <input type="file" id="drive-conn-file" accept=".json,application/json" hidden aria-label="Saved Class Mailbox connection file">
+        <button type="button" class="btn" id="drive-disconnect" hidden>Disconnect</button>
+      </div>
+      <p id="drive-connect-status" class="hint" role="status" aria-live="polite"></p>
+      <div id="drive-cap-card" class="note" hidden role="region" aria-label="Connected Class Mailbox capabilities"></div>
+    </section>
+
+    <section class="strand" id="drive-send-section" aria-labelledby="drive-file-title" hidden>
+      <h2 id="drive-file-title">2. Send files to Google Drive, Docs, Slides, or Sheets</h2>
+      <p class="sheet-intro">Choose one or more saved Word (<code>.docx</code>), PowerPoint (<code>.pptx</code>), spreadsheet (<code>.csv</code> / <code>.xlsx</code>), HTML, PDF, or JSON files from Packets — or pick a whole folder to upload as a batch.</p>
+      <div class="field">
+        <label for="drive-file">File(s) to send</label>
+        <input type="file" id="drive-file" multiple accept=".docx,.pptx,.xlsx,.csv,.html,.htm,.pdf,.txt,.md,.json">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="drive-pick-folder" hidden>Choose a folder</button>
+        <button type="button" class="btn" id="drive-clear-queue" hidden>Clear selected files</button>
+      </div>
+      <p id="drive-queue-summary" class="hint" role="status" aria-live="polite" hidden></p>
+      <div class="field">
+        <label for="drive-convert">Destination format</label>
+        <select id="drive-convert">
+          <option value="auto" selected>Convert automatically (.docx → Google Doc, .pptx → Slides, .csv/.xlsx → Sheet)</option>
+          <option value="none">Keep original file in Google Drive (no conversion)</option>
+          <option value="doc">Convert to Google Doc</option>
+          <option value="slides">Convert to Google Slides</option>
+          <option value="sheet">Convert to Google Sheet</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="drive-name">Document title (optional, single file only)</label>
+        <input type="text" id="drive-name" maxlength="120" autocomplete="off" placeholder="Uses each file name if left blank">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="drive-send-file">Send to my Google Drive</button>
+        <button type="button" class="btn" id="drive-extract-to-form" hidden>Extract questions into Google Form below</button>
+        <button type="button" class="btn" id="drive-cancel-batch" hidden>Stop batch</button>
+      </div>
+      <p id="drive-file-status" class="hint" role="status" aria-live="polite"></p>
+      <p id="drive-file-link" hidden></p>
+      <ul id="drive-results-list" hidden aria-label="Delivered Google Drive files"></ul>
+    </section>
+
+    <section class="strand" id="drive-form-section" aria-labelledby="drive-form-title" hidden>
+      <h2 id="drive-form-title">3. Create a Google Form from questions</h2>
+      <p class="sheet-intro">Enter one question per line (format: <code>Question | Choice A | Choice B | Choice C | *Correct Choice</code> — mark the right answer with a leading <code>*</code> for quiz auto-grading), or import questions directly from any saved offline Packets <code>.html</code> file. Requires the optional Forms scope in your mailbox's <code>appsscript.json</code>.</p>
+      <div class="actions">
+        <button type="button" class="btn" id="form-import-packet">Import questions from a saved Packet (.html)</button>
+        <input type="file" id="form-packet-file" accept=".html,.htm,text/html" hidden aria-label="Saved Packets HTML file to extract questions from">
+      </div>
+      <div class="field">
+        <label for="form-title">Form title</label>
+        <input type="text" id="form-title" maxlength="120" autocomplete="off" placeholder="Unit 3 Quick Check">
+      </div>
+      <div class="field">
+        <label for="form-items">Questions (one per line)</label>
+        <textarea id="form-items" rows="5" spellcheck="true" placeholder="Which word rhymes with cat? | dog | *hat | sun | map"></textarea>
+      </div>
+      <div class="field">
+        <label class="radio"><input type="checkbox" id="form-is-quiz" checked> <span>Make this a Google Form quiz (no student email collection)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="drive-send-form">Create Google Form in my Drive</button>
+      </div>
+      <p id="drive-form-status" class="hint" role="status" aria-live="polite"></p>
+      <p id="drive-form-link" hidden></p>
+    </section>
+
+    <section class="strand" aria-labelledby="domain-portal-title">
+      <h2 id="domain-portal-title">District Google Workspace option: School-login-only Student Portal</h2>
+      <details id="domain-portal-wizard">
+        <summary>Need student links restricted strictly to signed-in school accounts (<code>DOMAIN</code> access)? 3-minute setup</summary>
+        <p class="sheet-intro">If your district Google Workspace policy blocks public <code>Anyone</code> Apps Script web apps, deploy this self-contained School Portal inside your school Google account. It includes a built-in owner-only Teacher Console and turns in student work privately to your school Google Drive without saving student email addresses.</p>
+        <ol class="plain-list">
+          <li>Open <code>script.google.com</code> under your school Google Workspace account and create a <strong>New project</strong>.</li>
+          <li>In <strong>Project Settings</strong>, turn on <strong>Show "appsscript.json" manifest file in editor</strong>.</li>
+          <li>Use the copy buttons below to paste <code>Code.gs</code>, create an HTML file named <code>Index</code> (<code>Index.html</code>), and replace <code>appsscript.json</code>.</li>
+          <li>Click <strong>Deploy → New deployment → Web app</strong> (Execute as: <strong>Me</strong>; Who has access: <strong>Anyone within your school domain</strong>). Open the deployed URL yourself to use the Teacher Console.</li>
+        </ol>
+        <div class="actions">
+          <button type="button" class="btn" id="dp-copy-code">Copy Code.gs</button>
+          <button type="button" class="btn" id="dp-copy-index">Copy Index.html</button>
+          <button type="button" class="btn" id="dp-copy-manifest">Copy appsscript.json</button>
+          <button type="button" class="btn" id="dp-download-bundle">Download setup bundle (.txt)</button>
+        </div>
+        <p id="dp-status" class="hint" role="status" aria-live="polite"></p>
+      </details>
+    </section>
+
+    <section class="strand" aria-labelledby="readiness-title">
+      <h2 id="readiness-title">District &amp; device readiness check</h2>
+      <details id="readiness-panel">
+        <summary>Inspect this browser &amp; district configuration (zero network, zero secrets)</summary>
+        <p class="sheet-intro">Checks local browser capabilities, active district domain lock, WebCrypto, offline storage, and Content-Security-Policy on this device without sending anything over the network. Copy the plain-text summary to share with school IT.</p>
+        <ul id="readiness-list" class="plain-list" aria-label="District and device readiness items"></ul>
+        <div class="actions">
+          <button type="button" class="btn" id="readiness-refresh">Re-run check</button>
+          <button type="button" class="btn" id="readiness-copy">Copy IT Readiness Report (.txt)</button>
+          <button type="button" class="btn" id="readiness-download">Download IT Readiness Report (.txt)</button>
+        </div>
+        <p id="readiness-status" class="hint" role="status" aria-live="polite"></p>
+      </details>
+    </section>
+
+    <p class="actions"><a class="btn" href="packets-district-setup.html">5-Minute District Setup</a> <a class="btn" href="packets-class.html">Back to Make for my class</a> <a class="btn" href="packets-results.html">Add up results</a> <a class="btn" href="packets.html">Packets home</a></p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-drive">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

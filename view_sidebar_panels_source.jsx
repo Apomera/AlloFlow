@@ -5437,7 +5437,7 @@ function LessonPlanPanel(props) {
     : t('lesson_plan.generate');
   if (!isEmbedded && (!expandedTools || !expandedTools.includes('lesson-plan'))) return null;
   return (
-                 <div className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
+                 <div data-help-key="lesson_plan_sidebar_panel" className={isEmbedded ? '' : 'animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200'}>
                      <div className={SIDEBAR_PANEL_UI.settingsSurface}>
                          <ResourceCustomInstructions premium helpKey="lesson_plan_custom_additions" t={t}
                              labelKey="lesson_plan.custom_additions"
@@ -5446,7 +5446,7 @@ function LessonPlanPanel(props) {
                              placeholderKey="lesson_plan.placeholder_additions" />
                     </div>
                     {!isEmbedded && !aiTextAvailable && <AiSetupNotice t={t} />}
-                    {!isEmbedded && <button data-guided-primary type="button"
+                    {!isEmbedded && <button data-guided-primary data-help-key="lesson_plan_generate_btn" type="button"
                         aria-label={isParentMode ? lessonPlanActionLabel : t('common.generate_lesson_plan')}
                         onClick={handleGenerateLessonPlan}
                         disabled={!hasSourceOrAnalysis || isProcessing || !aiTextAvailable} aria-busy={isProcessing}
@@ -7236,7 +7236,7 @@ function EmptyWorkspaceView({
   setShowSourceGen, BookOpen, Search, history, setIsHistoryPulsing, History,
 }) {
   return (
-    <div className="mx-auto flex h-full w-full max-w-3xl flex-col items-center justify-center px-5 py-10 text-center text-slate-700 sm:px-8">
+    <div data-help-key="empty_workspace_view" className="mx-auto flex h-full w-full max-w-3xl flex-col items-center justify-center px-5 py-10 text-center text-slate-700 sm:px-8">
       <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-700 shadow-sm">
         <FileText size={26} aria-hidden="true" />
       </div>
@@ -7271,11 +7271,11 @@ function EmptyWorkspaceView({
       )}
       {_alloStudentExploring && (
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <button type="button" data-allo-explore-open onClick={() => setShowLearningHub(true)} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+          <button type="button" data-allo-explore-open data-help-key="empty_workspace_explore_tools" onClick={() => setShowLearningHub(true)} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
             <Sparkles size={17} aria-hidden="true" />
             {t('input.empty_student_explore_open') || 'Open learning tools'}
           </button>
-          <button type="button" data-allo-explore-load onClick={() => projectFilePickerRef.current?.click()} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+          <button type="button" data-allo-explore-load data-help-key="empty_workspace_load_file" onClick={() => projectFilePickerRef.current?.click()} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
             <FolderOpen size={17} aria-hidden="true" />
             {t('student.load_file') || 'Load File'}
           </button>
@@ -7285,6 +7285,7 @@ function EmptyWorkspaceView({
         <div className="mt-8 w-full max-w-2xl">
           <button
             type="button"
+            data-help-key="empty_workspace_paste_text"
             onClick={() => { setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); openSourceView({ focus: true }); }}
             className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
           >
@@ -7294,7 +7295,7 @@ function EmptyWorkspaceView({
           {/* Side by side, the sidebar beside this shows the same ways in; on a phone it is a separate pane, so they stay here. */}
           {!isWide && <>
           <p className="mb-3 mt-7 border-t border-slate-200 pt-6 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">{t('input.quickstart_heading') || 'Or choose a starting point'}</p>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div data-help-key="empty_workspace_quickstart" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {[
               { key: 'book', emoji: '📖', label: t('input.reading_catalog') || 'Reading catalog', sub: t('input.qs_book_sub') || 'Books, articles & primary sources', onClick: () => setIsReadingLibraryOpen(true) },
               { key: 'write', emoji: '📝', label: t('input.qs_write') || 'Write or paste text', sub: t('input.qs_write_sub') || 'Use your own material', onClick: () => { setActiveSidebarTab('create'); setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); setTimeout(() => { const panel = document.getElementById('tour-input-panel'); if (panel) { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); const field = panel.querySelector('textarea, [contenteditable="true"], input[type="text"]'); if (field && field.focus) field.focus(); } }, 150); } },
@@ -7319,6 +7320,7 @@ function EmptyWorkspaceView({
           {history.length > 0 && !guidedMode && (
             <button
               type="button"
+              data-help-key="empty_workspace_history"
               onClick={() => {
                 setActiveSidebarTab('history');
                 setIsHistoryPulsing(false);

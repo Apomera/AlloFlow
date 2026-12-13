@@ -1214,7 +1214,9 @@
     var wsBtn = $('download-worksheet');
     var cerBtn = $('download-cer');
     var cerDocxBtn = $('download-cer-docx');
+    var viewDiBtn = $('view-di-script');
     var diBtn = $('download-di-script');
+    var stemMathLive = $('stem-teach-math-live');
     var bundleBtn = $('download-bundle');
     if (!sheet) return;
     sheet.textContent = '';
@@ -1225,7 +1227,9 @@
       if (wsBtn) wsBtn.hidden = true;
       if (cerBtn) cerBtn.hidden = true;
       if (cerDocxBtn) cerDocxBtn.hidden = true;
+      if (viewDiBtn) viewDiBtn.hidden = true;
       if (diBtn) diBtn.hidden = true;
+      if (stemMathLive) stemMathLive.hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
@@ -1509,7 +1513,22 @@
     if (wsBtn) wsBtn.hidden = false;
     if (cerBtn) cerBtn.hidden = false;
     if (cerDocxBtn) cerDocxBtn.hidden = false;
-    if (diBtn) diBtn.hidden = stemIsCheck || !(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildStemMathDiScriptHtml === 'function');
+    var hideStemDi = stemIsCheck || !(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildStemMathDiScriptHtml === 'function');
+    if (viewDiBtn) viewDiBtn.hidden = hideStemDi;
+    if (diBtn) diBtn.hidden = hideStemDi;
+    if (stemMathLive) {
+      stemMathLive.hidden = hideStemDi;
+      if (!hideStemDi) {
+        var sAct = (cfg && cfg.activity) || '';
+        if (sAct === 'stem_geometry_grid') {
+          stemMathLive.href = 'packets-math-teach.html#family=mul-6';
+          stemMathLive.textContent = 'Teach multiplication facts live';
+        } else {
+          stemMathLive.href = 'packets-word-problem-teach.html';
+          stemMathLive.textContent = 'Teach word-problem schemas live';
+        }
+      }
+    }
     if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
   }
 
@@ -1822,6 +1841,18 @@
       }
     });
     return lazyScriptPromises[file];
+  }
+
+  var readAloudLoadTried = false;
+  function ensureReadAloudClips() {
+    var hasClips = function () {
+      return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.stem_lab);
+    };
+    if (hasClips()) return Promise.resolve(true);
+    if (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''))) {
+      return Promise.resolve(false);
+    }
+    return loadLocalScript('packets_read_aloud_stem_lab.js', 'data-allo-ra-stem', hasClips);
   }
 
   function ensureDocxTools() {
@@ -2786,6 +2817,15 @@
   }
 
   function buildNow() {
+    if ((state.mode !== 'probe' || readAloudForBuild() !== false) && !(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.stem_lab) && !readAloudLoadTried) {
+      readAloudLoadTried = true;
+      if (!(typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || '')))) {
+        $('making').hidden = false;
+        setText('making-line', 'Loading read-aloud recordings...');
+        ensureReadAloudClips().then(function () { buildNow(); });
+        return;
+      }
+    }
     resetPreview();
     built = null;
     builtCfg = null;
@@ -3150,10 +3190,12 @@
       try { v = decodeURIComponent(v); } catch (_) {}
       if (k) params[k] = v;
     });
-    if (!params.activity && !params.starter) return false;
+    var wantScriptOnly = (params.script === '1' || params.script === 'true') && !params.activity && !params.starter;
+    if (!params.activity && !params.starter && !wantScriptOnly) return false;
     var allSt = stem.starters();
     var chosen = (params.starter && stem.starterById(params.starter))
       || (params.activity && allSt.filter(function (s) { return s.activity === params.activity; })[0])
+      || (wantScriptOnly && allSt.length ? allSt[0] : null)
       || null;
     if (!chosen) return false;
     applyStarter(chosen);
@@ -3351,6 +3393,34 @@
     var cerDocxBtn = $('download-cer-docx');
     if (cerDocxBtn) {
       cerDocxBtn.addEventListener('click', function () { downloadStemCerDocx(); });
+    }
+    var viewDiBtn = $('view-di-script');
+    if (viewDiBtn) {
+      viewDiBtn.addEventListener('click', function () {
+        if (!built) buildNow();
+        var cfg = builtCfg || buildLessonConfig();
+        if (!cfg || cfg.mode === 'probe' || cfg.mode === 'check') return;
+        var st = {
+          activity: cfg.activity,
+          title: cfg.title,
+          mode: cfg.mode,
+          items: cfg.items,
+          stretchItems: cfg.stretchItems,
+          homeLanguages: Array.isArray(cfg.homeLanguages) ? cfg.homeLanguages.slice() : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []),
+        };
+        if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openStemDiScript === 'function') {
+          window.AlloPacketPrintCards.openStemDiScript(st);
+          return;
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.ensurePrintCards === 'function') {
+          window.AlloPacketHandoff.ensurePrintCards(document, window).then(function (pc) {
+            if (pc && typeof pc.openStemDiScript === 'function') pc.openStemDiScript(st);
+            else downloadStemDiScript();
+          }).catch(function () { downloadStemDiScript(); });
+        } else {
+          downloadStemDiScript();
+        }
+      });
     }
     var diBtn = $('download-di-script');
     if (diBtn) {

@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { parse } = require('@babel/parser');
@@ -289,16 +290,11 @@ describe('Wave 8.1 · Document Builder Metrics, Quiz->Forms, ePub SVG & Link San
   // a one-line closure over `t` that calls the file-level _builderSafeT. Both real definitions, for a callback
   // evaluated on its own (builderText reads the `t` it is given).
   const builderTextScope = (() => {
-    const safeTStart = previewSrc.indexOf('function _builderSafeT(tFn, key, english, params) {');
-    const safeTEnd = previewSrc.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
-    const textStart = previewSrc.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
-    if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
-    return previewSrc.slice(safeTStart, safeTEnd) + '\n' + previewSrc.slice(textStart, previewSrc.indexOf('\n', textStart)) + '\n';
+    const safeT = sliceBetween(previewSrc, 'function _builderSafeT(tFn, key, english, params) {', '\nfunction ExportPreviewView(props) {', { file: 'view_export_preview_source.jsx', label: '_builderSafeT' });
+    const textLine = sliceBetween(previewSrc, 'const builderText = (key, english, params) => _builderSafeT(t, key, english, params);', '\n', { file: 'view_export_preview_source.jsx', label: 'builderText' });
+    return safeT + '\n' + textLine + '\n';
   })();
-  const slice = previewSrc.slice(
-    previewSrc.indexOf('const _BUILDER_STYLE_GALLERY'),
-    previewSrc.indexOf('function ExportPreviewView')
-  );
+  const slice = sliceBetween(previewSrc, 'const _BUILDER_STYLE_GALLERY', 'function ExportPreviewView', { file: 'view_export_preview_source.jsx', label: 'builder helpers' });
   const builderHelpers = new Function(slice + `
     return {
       countSyllables: _builderCountWordSyllables,
@@ -398,9 +394,7 @@ describe('Wave 8.1 · Document Builder Metrics, Quiz->Forms, ePub SVG & Link San
     const downloadBuilderBlob = vi.fn();
     // The ePub callback finalizes its clone with file-level helpers (a missing one is swallowed by the callback's
     // own fail-closed catch and nothing is zipped): hand it the real ones from the same source.
-    const fileHelpersStart = previewSrc.indexOf('function _builderGlobalT(key, english, params) {');
-    if (fileHelpersStart < 0) throw new Error('view_export_preview_source.jsx: _builderGlobalT not found');
-    const epubFileHelpers = new Function(previewSrc.slice(fileHelpersStart, previewSrc.indexOf('function ExportPreviewView')) +
+    const epubFileHelpers = new Function(sliceBetween(previewSrc, 'function _builderGlobalT(key, english, params) {', 'function ExportPreviewView', { file: 'view_export_preview_source.jsx', label: 'epub file helpers' }) +
       '\nreturn { _builderSyncLiveFormState, _builderFinalizeDocumentForExport, _builderSanitizeAssessmentRoot, _shouldExportStudentOnlyHtml, _removeStudentPackageTeacherSections };')();
     const fnEpub = new Function(
       'exportPreviewRef', 'exportConfig', 'altExportBusy', 'beginAlternativeExport', 'finishAlternativeExport',
@@ -445,12 +439,10 @@ describe('Wave 8.1 · Document Builder Metrics, Quiz->Forms, ePub SVG & Link San
       return 'javascript:alert(1)';
     });
     // The link callback validates through the file-level _isSafeBuilderLinkUrl: lift the real one.
-    const safeUrlStart = previewSrc.indexOf('function _isSafeBuilderLinkUrl(raw) {');
-    const safeUrlEnd = previewSrc.indexOf('\nfunction ', safeUrlStart + 10);
-    if (safeUrlStart < 0 || safeUrlEnd < 0) throw new Error('view_export_preview_source.jsx: _isSafeBuilderLinkUrl not found');
+    const safeUrlBody = sliceBetween(previewSrc, 'function _isSafeBuilderLinkUrl(raw) {', '\nfunction ', { file: 'view_export_preview_source.jsx', label: '_isSafeBuilderLinkUrl' });
     const fnLink = new Function(
       'exportPreviewRef', 'saveBuilderSelection', 'promptForBuilderText', 'window', 'document', 't',
-      previewSrc.slice(safeUrlStart, safeUrlEnd) + '\n' + builderTextScope + 'return (' + linkCb.code + ');'
+      safeUrlBody + '\n' + builderTextScope + 'return (' + linkCb.code + ');'
     )(
       { current: { contentDocument: linkDoc, contentWindow: { focus() {} } } },
       () => null,
@@ -474,13 +466,9 @@ describe('Wave 8.1 · Document Builder Metrics, Quiz->Forms, ePub SVG & Link San
 // ─────────────────────────────────────────────────────────────────────────────
 describe('Wave 8.2 · DOCX Spec, Standalone Reader & Secondary Exporters', () => {
   const pdfAuditSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
-  const docxStart = pdfAuditSrc.indexOf('function _htmlToDocxSpec(html) {');
-  const docxEnd = pdfAuditSrc.indexOf('// end _htmlToDocxSpec', docxStart);
-  const _htmlToDocxSpec = new Function(pdfAuditSrc.slice(docxStart, docxEnd) + '; return _htmlToDocxSpec;')();
+  const _htmlToDocxSpec = new Function(sliceBetween(pdfAuditSrc, 'function _htmlToDocxSpec(html) {', '// end _htmlToDocxSpec', { file: 'view_pdf_audit_source.jsx', label: '_htmlToDocxSpec' }) + '; return _htmlToDocxSpec;')();
 
-  const readerStart = pdfAuditSrc.indexOf('const _READER_APP_CSS =');
-  const readerEnd = pdfAuditSrc.indexOf('\nconst DOC_MODES =', readerStart);
-  const readerSlice = pdfAuditSrc.slice(readerStart, readerEnd);
+  const readerSlice = sliceBetween(pdfAuditSrc, 'const _READER_APP_CSS =', '\nconst DOC_MODES =', { file: 'view_pdf_audit_source.jsx', label: '_wrapAsReaderApp' });
   const _wrapAsReaderApp = new Function(readerSlice + '; return _wrapAsReaderApp;')();
 
   it('maps [data-allo-page-break], <math>, form controls, and deduplicates .alloflow-venn-print-only in _htmlToDocxSpec', () => {

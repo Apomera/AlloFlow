@@ -186,6 +186,13 @@
           <option value="rw">Kinyarwanda</option>
           <option value="rn">Kirundi</option>
           <option value="ps">Pashto (پښتو, right-to-left)</option>
+          <option value="uk">Ukrainian (Українська)</option>
+          <option value="ru">Russian (Русский)</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="bn">Bengali (বাংলা)</option>
+          <option value="ne">Nepali (नेपाली)</option>
+          <option value="ko">Korean (한국어)</option>
+          <option value="tl">Tagalog / Filipino</option>
         </select>
         <span class="hint" id="lang-hint">This sets the reading direction and the computer voice, if available.</span>
       </div>
@@ -465,6 +472,23 @@
           <ol id="chk-list" class="voice-rows ra-support-rows" aria-label="Comprehension check-in questions"></ol>
         </div>
       </details>
+      <details class="more" id="fluency-comprehension-panel">
+        <summary><span class="more-name">Preview words, gist frame &amp; 3-step fluency (optional)</span><span class="more-now" id="fluency-comprehension-now">3-step fluency on</span></summary>
+        <div class="more-body">
+          <p class="hint">Write 3 to 5 key words to preview before reading (teacher-written; nothing is generated). Home-language translations from the glossary below show alongside them.</p>
+          <div class="field block">
+            <label for="f-preview-words">Words to preview before reading (optional)</label>
+            <span class="hint" id="preview-words-hint">One per line: <code>word | plain meaning</code> (3 to 5 words recommended, up to 8).</span>
+            <textarea id="f-preview-words" rows="3" maxlength="1200" autocomplete="off" aria-describedby="preview-words-hint" placeholder="habitat | the natural home of a plant or animal&#10;migrate | to move from one place to another with the seasons"></textarea>
+          </div>
+          <p class="ra-print-opt">
+            <label class="radio"><input type="checkbox" id="f-gist-frame"> <span>Add a gist frame at the end ("This part is mostly about...") — unscored, written by the student</span></label>
+          </p>
+          <p class="ra-print-opt">
+            <label class="radio"><input type="checkbox" id="f-fluency-path" checked> <span>Show 3-step fluency ending (1. Listen once → 2. Read with the voice → 3. Read aloud to a partner or teacher)</span></label>
+          </p>
+        </div>
+      </details>
     </section>
 
     <section class="sheet" aria-labelledby="file-title">
@@ -490,6 +514,7 @@
             <button type="button" class="btn btn-small" id="download-docx" hidden>Download editable Word worksheet (.docx)</button>
             <button type="button" class="btn btn-small" id="download-cornell" hidden>Cornell Notes &amp; Reading Response (.html)</button>
             <button type="button" class="btn btn-small" id="download-cornell-docx" hidden>Cornell Notes (.docx)</button>
+            <button type="button" class="btn btn-small" id="download-talk-sheet" hidden>Talk about it &amp; listener tally (half-page)</button>
             <button type="button" class="btn btn-small" id="worksheet-audio" hidden>Worksheet audio player</button>
           </div>
         </div>
@@ -522,6 +547,9 @@
               </p>
               <p class="ra-print-opt ra-support-card">
                 <label class="radio"><input type="checkbox" id="f-simple-bar" checked> <span><strong>Simple toolbar for early readers</strong><small class="hint">Students see the main buttons; the others are behind More tools in the file. Uncheck to show every button.</small></span></label>
+              </p>
+              <p class="ra-print-opt ra-support-card">
+                <label class="radio"><input type="checkbox" id="f-echo-read"> <span><strong>Echo reading (pause after each sentence)</strong><small class="hint">After the file reads a sentence, it pauses with a "Your turn: read this sentence aloud" prompt before moving to the next sentence.</small></span></label>
               </p>
               <p class="ra-print-opt ra-support-card">
                 <label class="radio"><input type="checkbox" id="f-device-voice"> <span><strong>Tap a word to hear it (local device voice)</strong><small class="hint">Uses only a voice already installed on the student's device (never an internet voice) for single words or unrecorded lines.</small></span></label>

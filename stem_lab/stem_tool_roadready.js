@@ -14311,10 +14311,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   window.StemLab.registerTool('roadReady', rrWithDir({
     name: "RoadReady: Driver's Ed & Auto Science",
+    label: "RoadReady: Driver's Ed & Auto Science",
     icon: '🚗',
+    color: 'emerald',
     category: 'life-skills',
     _engine: RR_PURE,
     description: "Pseudo-3D driving simulator + US permit test + fuel efficiency physics. Maine state focus.",
+    desc: "Pseudo-3D driving simulator + US permit test + fuel efficiency physics. Maine state focus.",
     tags: ['driving', 'physics', 'safety', 'life-skills', 'maine'],
 
     render: function(ctx) {
@@ -46391,7 +46394,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var tblAria = tr('stem.roadready.grade_stop_table_aria', 'Grade-adjusted deceleration profile data table');
             var gradeValText = tr('stem.roadready.grade_slider_valtext', 'Road grade {g} percent').replace('{g}', (gradePct > 0 ? '+' : '') + String(gradePct));
             var distValText = tr('stem.roadready.obstacle_slider_valtext', 'Obstacle distance {d} feet').replace('{d}', String(availDistFt));
-            var awardFn = (ctx && typeof ctx.awardXP === 'function') ? ctx.awardXP : ((ctx && typeof ctx.addXP === 'function') ? ctx.addXP : null);
+            var awardFn = (ctx && typeof ctx.awardXP === 'function') ? ctx.awardXP : null;
             return h('section', {
               'aria-label': tr('stem.roadready.grade_stop_lab_region', 'Grade-Adjusted Stopping Distance and Residual Impact-Speed Lab'),
               className: 'rr-dk',
@@ -48007,7 +48010,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var xpLocked = _rrIsLabXpLocked(ctx, ch.id, xpLocks);
             var coachQ = String(_rrSafeOwnGet(d, 'rrCoachCurveQ', '') || '');
             var coachAns = _rrSafeOwnGet(d, 'rrCoachCurveAns', null);
-            var awardFn = (ctx && typeof ctx.awardXP === 'function') ? ctx.awardXP : ((ctx && typeof ctx.addXP === 'function') ? ctx.addXP : null);
+            var awardFn = (ctx && typeof ctx.awardXP === 'function') ? ctx.awardXP : null;
             var W = 560, H = 190;
             var cx = 105, cy = 96, maxR = 64;
             var rA = Math.min(maxR * 1.15, (cg1.gripPct / 100) * maxR);

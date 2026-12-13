@@ -417,7 +417,7 @@ function explainDelivery(summary){
       :'Automated checks finished, but some findings need a person to look before sharing.',items};
   if(pdfNotes.length)explained.headline+=' The tagged PDF also has reading-order notes to check, listed with the quick checks.';
   const confirmed=s.contentCoverage&&s.contentCoverage.personConfirmation;
-  if(confirmed&&confirmed.confirmedBy)explained.headline+=' The tagged PDF was released on the word of '+confirmed.confirmedBy+', who confirmed '+(confirmed.wordingDifferences&&confirmed.wordingDifferences.length?'every listed item, including the reworded passages':confirmed.corrections&&confirmed.corrections.length?(confirmed.missingTokens>0?'the unmatched words and the scan corrections':'the scan corrections'):'the words the check could not match are not lost')+'.';
+  if(confirmed&&confirmed.confirmedBy)explained.headline+=' The tagged PDF was released on the word of '+confirmed.confirmedBy+', who confirmed '+(confirmed.wordingDifferences&&confirmed.wordingDifferences.length?'every listed item, including the reworded passages':confirmed.corrections&&confirmed.corrections.length?(confirmed.missingTokens>0?'the unmatched words and the scan corrections':'the scan corrections'):(confirmed.missingTokens>0?'the words the check could not match are not lost':'the flagged pages match the original'))+'.';
   // (2026-11-08) A tagged PDF built from an accessible version a person edited (pdf_finalize_edited_html): say whose edit it
   // was and that no AI review followed it, so a missing "ready" is explained, not mysterious.
   if(s.personEdit&&typeof s.personEdit.confirmedBy==='string'&&s.personEdit.confirmedBy){
@@ -474,6 +474,7 @@ function coverageReleaseStatus(s){
   if(wordingOpen?!wording.count:!coverageOpen&&!corr)return no('not-held','This run has no tagged PDF held for a person to check.');
   if(coverageOpen&&c.status!=='review_required')return no('no-source-text','No text could be read from the original, so there is no list a person could check.');
   if(c.extraction&&c.extraction.pageErrorCount>0)return no('unread-pages','Some pages of the original could not be read, so a list of missing words cannot be complete. Run the document again.');
+  if(c.numericReviewRequired===true)return no('numeric-fidelity-requires-fix','Numeric values differed between the original document and the accessible version, so the numbers must be checked and fixed rather than confirmed by word list.');
   if(coverageOpen&&(typeof c.tokenRecall!=='number'||c.tokenRecall<0.9))return no('too-much-missing','More than a tenth of the original\'s words were not matched, so the accessible version should be fixed rather than confirmed.');
   const words=Array.isArray(c.missingWords)?c.missingWords.filter(w=>w&&typeof w.word==='string'):[];
   if(coverageOpen&&(!words.every(w=>Number.isSafeInteger(w.count)&&w.count>0)||words.reduce((n,w)=>n+w.count,0)!==c.missingTokens))return no('words-not-all-listed','Too many different words were not matched to list them all, so a person could not check every one.');
@@ -510,6 +511,7 @@ function applyCoverageRelease(report,o){
   if(fixes.length){const nums=fixes.filter(k=>k.number===true).length,shown=fixes.slice().sort((a,b)=>(b.number===true)-(a.number===true)).slice(0,8).map(k=>'"'+k.from+'" to "'+k.to+'"').join(', ');
     parts.push('the '+fixes.length+' scan correction'+(fixes.length===1?'':'s')+(nums?' ('+nums+' involving a number)':'')+' are right, such as '+shown);}
   if(said.length)parts.push('the '+said.length+(said.length===1?' passage':' passages')+' worded differently from the printed page '+(said.length===1?'is':'are')+' right, such as '+said.slice(0,3).map(w=>'"'+w.spoken.slice(0,120)+'"').join(', '));
+  if(!parts.length){const lcp=(c.extraction&&Array.isArray(c.extraction.lowConfidencePages)&&c.extraction.lowConfidencePages.length)?'low-confidence page(s) '+c.extraction.lowConfidencePages.slice(0,12).join(', '):'the flagged pages';parts.push('the accessible version matches the original on '+lcp);}
   const line='A person ('+cleanBy+') confirmed on '+day+' that '+parts.join(', and that ')+'. AlloFlow records this statement and cannot verify it.';
   const reasons=s.verdictReasons&&typeof s.verdictReasons==='object'?s.verdictReasons:{};
   const review=(Array.isArray(reasons.review)?reasons.review:[]).filter(x=>!COVERAGE_LINE.test(String(x))&&!(said.length&&WORDING_LINE.test(String(x)))&&!(fixes.length&&FIDELITY_LINE.test(String(x))));

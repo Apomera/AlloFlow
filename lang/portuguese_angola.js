@@ -6279,7 +6279,8 @@
     "student_step_reading_tools": "Abre o botão **Ferramentas de leitura** para usar a Régua de Leitura, Foco de Linha, Modo sem distrações, Temporizador de Estudo e Ditado.",
     "student_step_save_work": "Guarda o teu ficheiro de trabalho no fim para o voltares a abrir depois ou entregares ao teu professor.",
     "student_step_study_helper": "Pede pistas e perguntas orientadoras sem revelar a resposta sempre que precisares de ajuda.",
-    "view_in_guided_tour": "Ver na visita guiada"
+    "view_in_guided_tour": "Ver na visita guiada",
+    "load_error": "Não foi possível carregar a ajuda. Tente novamente."
   },
   "launch_pad": {
     "subtitle": "Escolha o seu percurso de aprendizagem",
@@ -9793,7 +9794,16 @@
     "worksheet_building": "A preparar ficha…",
     "worksheet_downloaded": "{file} transferido. Abra-o em qualquer navegador para imprimir.",
     "worksheet_failed": "Não foi possível preparar a ficha de atividades. Por favor, tente novamente.",
-    "check_results": "Resultados da Verificação de Sons das Palavras"
+    "check_results": "Resultados da Verificação de Sons das Palavras",
+    "print_popup_downloaded": "As janelas emergentes foram bloqueadas — em alternativa, foi descarregado um ficheiro HTML para impressão.",
+    "di_script_print_downloaded": "A impressão foi bloqueada aqui — em alternativa, foi descarregado um ficheiro HTML para impressão.",
+    "probe_csv_failed": "Não foi possível descarregar o CSV da sondagem neste navegador.",
+    "syllable_compound_topup_note": "Palavra composta incorporada para junção silábica (ativa «Usar apenas as minhas palavras» em Configuração para ignorar estas)",
+    "expand_header_controls": "Mostrar controlos do cabeçalho, progresso e ferramentas do professor",
+    "collapse_header_controls": "Recolher controlos do cabeçalho para poupar espaço no ecrã",
+    "header_controls_show": "Controlos e ferramentas",
+    "header_controls_hide": "Ocultar controlos",
+    "adaptive_summary_pill": "Apoio automático · {count} recentes"
   },
   "common": {
     "audio_device_voice_no_file": "A voz do dispositivo lê em voz alta, mas não pode ser guardada como ficheiro. Para transferir o áudio, escolha uma voz na nuvem ou uma voz local nas definições do narrador.",
@@ -11884,7 +11894,12 @@
     "create_adapted_copy_first": "Crie uma cópia adaptada para alterar o texto de um original.",
     "citation_safe_retained": "O ajuste alterou uma citação da fonte, pelo que se manteve a versão original com a citação intacta.",
     "project_file_too_large_64mb": "Este ficheiro de projeto excede o limite de segurança de 64 MB.",
-    "original_reading_restored": "O seu texto original está de volta. A versão reescrita é agora um texto separado."
+    "original_reading_restored": "O seu texto original está de volta. A versão reescrita é agora um texto separado.",
+    "remediation_copy_unavailable": "Não foi possível guardar este resultado em Trabalhos recentes. Transfira um projeto antes de fechar o separador.",
+    "remediation_recent_cleared": "Resultados recentes limpos. As caches de auditoria, o progresso de lotes e páginas e os ficheiros exportados são separados.",
+    "remediation_recent_clear_failed": "Não foi possível remover alguns resultados recentes. Verifique o acesso ao armazenamento e tente novamente.",
+    "remediation_recent_deleted": "Este resultado foi removido de Trabalhos recentes.",
+    "remediation_no_recovery_download": "O modo «Apenas este separador» está ativo. Nenhum ficheiro de recuperação foi transferido. Mantenha o separador aberto para tentar novamente."
   },
   "large_file": {
     "modal_title": "Importar Ficheiro de Áudio Grande",
@@ -15131,7 +15146,13 @@
     "placeholder_essential_question": "Escreva a grande pergunta que os alunos irão explorar...",
     "placeholder_guided_practice": "Descreva como os alunos vão praticar em conjunto com apoio...",
     "placeholder_hook": "Como vai iniciar a aula e despertar a curiosidade?",
-    "placeholder_independent_practice": "Descreva o que os alunos vão criar ou praticar de forma autónoma..."
+    "placeholder_independent_practice": "Descreva o que os alunos vão criar ou praticar de forma autónoma...",
+    "added_kept_one": "1 recurso adicionado após este plano",
+    "added_kept_many": "{count} recursos adicionados após este plano",
+    "added_show": "Mostrar",
+    "added_show_label": "Mostrar recursos adicionados após este plano",
+    "keep_as_is": "Manter como está",
+    "keep_as_is_label": "Manter como está: ocultar recursos adicionados após este plano"
   },
   "memory": {
     "title": "Jogo da Memória",
@@ -16789,7 +16810,30 @@
     "turn_off": "Desligar",
     "word_bank_filter_aria": "Filtrar banco de palavras",
     "word_bank_filter_placeholder": "Filtrar palavras...",
-    "word_bank_no_matches": "Nenhuma palavra correspondente no banco de palavras."
+    "word_bank_no_matches": "Nenhuma palavra correspondente no banco de palavras.",
+    "word_pics_cancelled": "A preparação das imagens das palavras-chave foi parada.",
+    "word_pics_loading": "As ferramentas de imagem ainda estão a carregar. Tenta novamente.",
+    "word_pics_none": "Não foram encontradas palavras-chave para preparar.",
+    "word_pics_offline_only": "{covered} de {total} palavras-chave já têm imagens offline. Adiciona uma chave de IA para gerar as restantes {remaining}.",
+    "word_pics_ready": "Foram preparadas {added} novas imagens de palavras-chave ({covered} já cobertas offline). Os alunos podem tocar nas palavras para as ver sem IA em direto.",
+    "word_pics_all_covered": "Todas as {total} palavras-chave já têm imagens offline ou preparadas — não são necessárias imagens de IA.",
+    "word_pics_error": "Não foi possível preparar as imagens das palavras-chave agora.",
+    "crisis_support": "Tu importas e há ajuda disponível neste momento. Fala com um adulto de confiança, liga ou envia SMS para 988 (Linha de Apoio em Crise e Prevenção do Suicídio), envia HOME por SMS para 741741 (Crisis Text Line) ou liga 911 numa emergência.",
+    "word_help_off": "Desativado (sem ajuda de palavras)",
+    "loading_offline_picture": "A carregar imagem offline…",
+    "no_offline_picture": "Sem imagem offline para esta palavra.",
+    "word_pics_stop": "Parar de preparar imagens de palavras-chave",
+    "word_pics_tip": "Verificar primeiro os símbolos offline e pré-gerar imagens para palavras-chave sem imagem para que os alunos as vejam sem IA em direto",
+    "pregen_word_pictures": "Pré-gerar imagens para palavras-chave",
+    "lookup_more_meanings": "Mais significados",
+    "lookup_select_to_hear": "Seleciona qualquer frase para a ouvir.",
+    "lookup_select_to_hear_this": "Ouvir isto",
+    "compare_original_choice": "Comparar com",
+    "compare_original_used": "Original usado para esta versão",
+    "compare_language_shown": "Língua apresentada",
+    "compare_scroll_matched": "Deslocar ambos os textos em caixas correspondentes",
+    "compare_more_options": "Mais opções",
+    "side_by_side_languages": "{first} + {second} lado a lado"
   },
   "quiz": {
     "live_student": {
@@ -18049,7 +18093,13 @@
       "your_pick_2": "A tua escolha",
       "your_response": "A tua resposta",
       "your_response_to_question": "A tua resposta à pergunta",
-      "your_teacher_will_release_feedback_after": "O teu professor libertará o feedback após a submissão."
+      "your_teacher_will_release_feedback_after": "O teu professor libertará o feedback após a submissão.",
+      "hide_translations_from_students": "Ocultar traduções dos alunos",
+      "hide_translations_from_students_help": "Os alunos não podem ativar traduções, incluindo em questionários ao vivo, Concept Quest e cópias dos alunos que imprimas ou descarregues. Deixa desativado se algum aluno depender de traduções. Se já partilhaste esta avaliação, partilha-a novamente.",
+      "translations_hidden_from_students": "Traduções ocultas para os alunos",
+      "coop_mystery": "Mistério cooperativo",
+      "sprint_or_race": "Sprint individual ou corrida ao vivo",
+      "solo_or_class": "Individual ou turma"
     },
     "a11y_retry": "Repetir a tarefa. Repor todas as respostas e começar a tarefa de novo.",
     "a11y_show_solution": "Mostrar a solução. A tarefa será marcada com a solução correta.",
@@ -18789,7 +18839,18 @@
     "undo_remove": "Anular remoção",
     "your_recall": "A sua recordação",
     "add_first_question": "Adicione a sua primeira pergunta",
-    "empty_edit_hint": "Comece a criar os seus cartões de perguntas e respostas abaixo."
+    "empty_edit_hint": "Comece a criar os seus cartões de perguntas e respostas abaixo.",
+    "show_supporting_text": "Mostrar texto de apoio",
+    "hide_supporting_text": "Ocultar texto de apoio",
+    "show_supporting_tip": "Mostrar passagens da fonte que sustentam cada resposta expandida",
+    "hide_supporting_tip": "Ocultar passagens da fonte nas respostas expandidas",
+    "supporting_shown_sr": "Texto de apoio ativado para respostas expandidas.",
+    "supporting_hidden_sr": "Texto de apoio ocultado.",
+    "supporting_verified": "Correspondência na fonte (Parágrafo {n})",
+    "supporting_suggested": "Passagem correspondente na fonte (Parágrafo {n} — confirma na leitura)",
+    "supporting_unmatched": "Nota de evidência registada (texto exato não encontrado na fonte fornecida)",
+    "supporting_recorded_only": "Referência à fonte registada (anexa o texto da fonte para verificar no contexto)",
+    "supporting_none": "Não foi encontrada nenhuma passagem correspondente no texto da fonte fornecido."
   },
   "analysis": {
     "passage_versions_not_needed": "Não é necessário",
@@ -19039,7 +19100,12 @@
     "mode_switched_paragraph_sr": "Alterado para o modo Estrutura de Parágrafo.",
     "mode_toggle_aria": "Formato de apoio à escrita",
     "remove_prompt": "Remover proposta",
-    "removed_prompt_sr": "Proposta de escrita removida."
+    "removed_prompt_sr": "Proposta de escrita removida.",
+    "rubric_check_note": "Uma primeira leitura rápida de como esta escrita se compara à rubrica. A IA pode errar, por isso lê o trabalho antes de decidires a nota.",
+    "hide_translations_from_students_help": "Os alunos não podem ativar traduções, incluindo nas cópias dos alunos que imprimas ou descarregues. Deixa desativado se algum aluno depender de traduções. Se já partilhaste este recurso, partilha-o novamente.",
+    "supported_draft_label": "Progresso do rascunho com apoio:",
+    "supported_draft_disclaimer": "O feedback reflete o teu rascunho escrito com estruturas e inícios de frase. Cumprir os critérios do rascunho mostra bom progresso com apoio e não comprova por si só domínio independente.",
+    "unmet_criteria_note": "Critérios ainda abaixo da meta (são necessários 70%+ em cada um para cumprir os critérios do rascunho com apoio):"
   },
   "brainstorm": {
     "title": "Atividades",
@@ -19332,7 +19398,8 @@
       "no_issue": "Revisão por IA: nenhum problema sinalizado",
       "partial": "A IA reviu {checked} de {total} itens; {count} sinalizados. Os itens restantes não foram verificados.",
       "running": "A executar revisão por IA",
-      "tooltip": "Peça à IA para rever estes itens. Nenhuma fonte externa é consultada."
+      "tooltip": "Peça à IA para rever estes itens. Nenhuma fonte externa é consultada.",
+      "failed": "Não foi possível executar a revisão por IA agora. Tenta mais tarde ou verifica os itens nos teus materiais de origem."
     },
     "all_hidden_sr": "Todos os passos ocultos.",
     "all_revealed_sr": "Todos os passos revelados.",
@@ -22323,7 +22390,13 @@
     "unable_to_read_image": "Não foi possível ler a imagem",
     "words_short": "{n}p",
     "links_hint": "Cole os URL dos documentos, um por linha",
-    "sources_hint": "Cole as fontes primárias separadas por ---"
+    "sources_hint": "Cole as fontes primárias separadas por ---",
+    "reliability_for_question_label": "Fiável para que pergunta ou afirmação?",
+    "reliability_for_question_hint": "Uma fonte parcial ou opinativa pode ser menos fiável para factos objetivos, mas ainda assim ser prova fiável daquilo em que o seu autor ou grupo acreditava.",
+    "reliability_for_question_placeholder": "Ex.: Fiável para mostrar o ponto de vista do autor, menos fiável para números exatos...",
+    "from_lesson_glossary": "Do Glossário da Aula",
+    "excerpt_scope_cut_note": "A IA reviu os primeiros {kept} de {total} carateres deste excerto. Verifica diretamente o texto omitido.",
+    "excerpt_scope_multi_cut_note": "Um ou mais excertos longos foram encurtados para a revisão por IA. Verifica diretamente o texto omitido."
   },
   "concept_map": {
     "toolbar": {
@@ -34578,7 +34651,17 @@
       "the_protected_report_could_not_be": "Não foi possível guardar o relatório protegido. Mantenha este espaço aberto e tente novamente.",
       "the_protected_workspace_could_not_approve": "O espaço protegido não pôde aprovar esta exportação.",
       "the_protected_workspace_could_not_load": "Não foi possível carregar o espaço protegido. Os registos clínicos permanecem fechados."
-    }
+    },
+    "toast_translated_html_downloaded": "Rascunho HTML traduzido descarregado.",
+    "toast_could_not_download_translated_draft": "Não foi possível descarregar o rascunho traduzido.",
+    "toast_popup_blocked_downloaded_html": "As janelas emergentes foram bloqueadas — em alternativa, foi descarregado um ficheiro HTML para impressão.",
+    "toast_print_fallback_html_downloaded": "Não foi possível iniciar a impressão — em alternativa, foi descarregado um ficheiro HTML para impressão.",
+    "safety_disclosure_heading": "Possível menção de segurança ou crise detetada nas notas clínicas",
+    "safety_disclosure_body": "Revê imediatamente o protocolo escolar de segurança e comunicação obrigatória. Apoio imediato em crise: liga ou envia SMS para 988 (Linha de Apoio em Crise e Prevenção do Suicídio), envia HOME por SMS para 741741 (Crisis Text Line) ou liga 911 numa emergência.",
+    "aria_print_unreviewed_translated_draft": "Imprimir rascunho traduzido não revisto",
+    "print_translated": "Imprimir",
+    "aria_download_unreviewed_translated_html": "Descarregar HTML traduzido não revisto",
+    "download_html": "HTML"
   },
   "learning_hub": {
     "title": "Ferramentas de Aprendizagem",
@@ -38132,7 +38215,8 @@
       "value1_tab_stop": "Marca de tabulação {value1}",
       "word_count_goal_progress": "Progresso do objetivo de contagem de palavras",
       "zoom_in": "Ampliar",
-      "zoom_out": "Reduzir"
+      "zoom_out": "Reduzir",
+      "dismiss_brand_tip": "Dispensar dica da marca da escola"
     },
     "2026_or_n_d": "2026 ou s. d.",
     "23_or_chap_2": "23 ou cap. 2",
@@ -39349,7 +39433,25 @@
     "glossary_display_quick": "Modo de apresentação do glossário",
     "preview_interaction_mode": "Modo de interação da pré-visualização",
     "test_interactive_mode_title": "Testar elementos interativos como questionários e áudio",
-    "timeline_display_quick": "Modo de apresentação da linha temporal"
+    "timeline_display_quick": "Modo de apresentação da linha temporal",
+    "vp_adjust_dialog": "Ajustar etiquetas da imagem",
+    "vp_adjust_instructions": "Arrasta uma etiqueta ou o seu ponto de ancoragem. As teclas de seta movem o elemento focado; mantém Shift premido para passos maiores. Aplicar atualiza este documento e guarda as posições no recurso.",
+    "vp_adjust_status_anchor": "Âncora para «{label}»: {x}% na horizontal, {y}% na vertical",
+    "vp_adjust_status_label": "Etiqueta «{label}»: {x}% na horizontal, {y}% na vertical",
+    "vp_adjust_anchor_aria": "Ponto de ancoragem para «{label}». Usa as teclas de seta para o mover.",
+    "vp_adjust_unnamed": "Etiqueta",
+    "vp_adjust_label_aria": "Etiqueta «{label}». Usa as teclas de seta para a mover.",
+    "vp_adjust_load_failed": "Não foi possível carregar a imagem. Fecha isto e tenta novamente.",
+    "vp_adjust_apply": "Aplicar",
+    "vp_adjust_add_anchor": "Adicionar ponto de ancoragem",
+    "vp_adjust_reset": "Repor",
+    "vp_adjust_cancel": "Cancelar",
+    "vp_adjust_anchor_added": "Ponto de ancoragem adicionado para «{label}». Arrasta-o para a parte que identifica.",
+    "vp_adjust_reset_done": "As etiquetas voltaram às posições em que estavam quando isto abriu.",
+    "vp_adjust_saved": "Posições das etiquetas guardadas neste recurso.",
+    "vp_adjust_document_only": "As etiquetas foram movidas apenas neste documento e não foram guardadas no recurso.",
+    "vp_adjust_button": "Ajustar etiquetas",
+    "vp_adjust_button_title": "Mover as etiquetas e os pontos de ancoragem nesta imagem"
   },
   "math_fluency": {
     "sr_aloud_title": "Lê a grelha em voz alta",
@@ -42498,7 +42600,9 @@
     "solo_your_order": "A sua ordem",
     "undo_boundary": "Anular está disponível até ao próximo turno resolvido dos alunos ou mudança de sala.",
     "unnamed_learner": "Aluno",
-    "waiting_submissions": "{done}/{total} prontos"
+    "waiting_submissions": "{done}/{total} prontos",
+    "encounter_questions_remaining": "Este adversário guarda mais {count} pergunta(s), por isso o golpe acertou apenas em parte.",
+    "shared_turn_note": "A tua turma partilha cada turno: golpes, cura e escudos dependem da percentagem de respostas certas."
   },
   "share_collect": {
     "about_survey_label": "Sobre este inquérito (opcional, mostrado aos participantes)",
@@ -47484,7 +47588,8 @@
     "replace_starter": "Em Code.gs, seleccione todo o código inicial com Ctrl+A (Cmd+A num Mac). Cole o script copiado e guarde-o. Mude o nome do projecto para «AlloFlow Class Mailbox».",
     "admin_from_properties": "Em Definições do projecto → Propriedades do script, copie o valor de admin para o campo Token de administrador abaixo. Mantenha-o privado. Os pedidos web públicos não podem criar um token.",
     "admin_autofill": "Token de administrador (preenchido ao copiar o script ou ao colar um token existente)",
-    "update_setup_notice": "Actualize para a versão v{version} para simplificar a configuração do administrador e corrigir problemas de segurança e privacidade. Os tokens, ficheiros do Drive e dados da turma existentes são preservados. Mantenha o mesmo URL de implementação."
+    "update_setup_notice": "Actualize para a versão v{version} para simplificar a configuração do administrador e corrigir problemas de segurança e privacidade. Os tokens, ficheiros do Drive e dados da turma existentes são preservados. Mantenha o mesmo URL de implementação.",
+    "live_retry": "Não foi possível carregar a Caixa de Correio em direto. A tentar novamente de forma automática."
   },
   "standards_finder": {
     "ambiguous_framework": "Múltiplas correspondências exatas. Escolha o referencial desejado.",
@@ -50152,7 +50257,14 @@
     "transfer_practice_help": "Crie o seu próprio exemplo para um destes conceitos. Explique o que se mantém igual e o que muda. Esta é uma resposta de transferência sem nota; os resultados do jogo mantêm-se inalterados.",
     "transfer_practice_review": "Expliquei a ligação e comparei-a com as evidências da aula.",
     "transfer_practice_reviewed": "Autoavaliação registada. Um professor pode discutir o raciocínio consigo; não foi atribuída pontuação de correção.",
-    "transfer_practice_title": "Aplicar a ideia numa nova situação"
+    "transfer_practice_title": "Aplicar a ideia numa nova situação",
+    "err_invalid_puzzle_activity": "Atividade de quebra-cabeças inválida",
+    "err_invalid_allocate_activity": "Atividade de distribuição inválida",
+    "err_invalid_challenge_activity": "Atividade de desafio inválida",
+    "err_missing_location_or_icon": "Localização ou ícone em falta",
+    "err_provide_three_projects_choose_two": "Indica três projetos; os jogadores escolhem pelo menos dois.",
+    "err_return_launch_device_restart": "Volta ao dispositivo que lançou este quadro antes de o reiniciar.",
+    "err_answer_key_on_launch_device": "A chave de respostas deste quadro ao vivo está guardada no dispositivo que o lançou. Volta a esse dispositivo ou reinicia o quadro."
   },
   "word_practice": {
     "title": "Apresentar e exportar",
@@ -50685,7 +50797,10 @@
       "workspace": "Espaço de resolução de problemas do aluno",
       "writing_space": "Espaço de escrita",
       "download_html": "📄 Transferir cópia HTML",
-      "html_downloaded": "Portefólio HTML do Desafio Aplicado transferido."
+      "html_downloaded": "Portefólio HTML do Desafio Aplicado transferido.",
+      "html_failed": "Não foi possível descarregar o portefólio HTML do Desafio Aplicado.",
+      "popup_fallback": "Janela emergente bloqueada — em alternativa, foi descarregado um HTML para impressão.",
+      "print_failed": "Não foi possível abrir a pré-visualização de impressão."
     },
     "family": {
       "decide": {
@@ -50752,7 +50867,9 @@
       "question": "Para pensar",
       "request": "Obter feedback por IA focado nos pontos fortes",
       "return": "Voltar ao feedback",
-      "strength": "Um ponto forte"
+      "strength": "Um ponto forte",
+      "originality_title": "Verificação de originalidade:",
+      "originality_note": "Grandes secções coincidiram palavra por palavra com o texto da aula sem aspas. Coloca citações curtas entre aspas e explica a ligação por palavras tuas."
     },
     "feedback_status": {
       "developing": "Em desenvolvimento",
@@ -52455,7 +52572,18 @@
     "target_worked": "Praticada ou personalizada",
     "visual_remove_confirm": "Sim, remover",
     "visual_remove_confirm_prompt": "Remover este apoio visual?",
-    "pictures_progress": "Imagens"
+    "pictures_progress": "Imagens",
+    "stop_reading": "Parar",
+    "export_popup_fallback": "Janela emergente bloqueada — em alternativa, foi descarregado um HTML para impressão.",
+    "export_print_failed": "Não foi possível abrir a pré-visualização de impressão.",
+    "feedback_verbatim_notice": "O teu rascunho copia os factos da aula palavra por palavra em vez de os transformar numa pista de recordação. Tenta um acrónimo, uma analogia ou uma expressão por palavras tuas.",
+    "export_apply_heading": "Aplica",
+    "export_apply_lines": "Resposta de aplicação",
+    "export_coach_hint_label": "Dica do orientador:",
+    "export_check_apply_heading": "Verificar e Aplicar",
+    "export_recall_prompt_label": "Verificação de memória:",
+    "export_apply_prompt_label": "Aplicação:",
+    "export_apply_guidance_label": "Orientação:"
   },
   "studio_response": {
     "conflict": "Alterações não guardadas precisam de revisão",
@@ -55441,7 +55569,8 @@
       "updated_preset": "Predefinição atualizada \"",
       "value_matches_numeric_key_but_expected": "O valor corresponde à chave numérica, mas a unidade esperada",
       "value_matches_numeric_key_but_the": "O valor corresponde à chave numérica, mas a unidade obrigatória (",
-      "view": "Ver"
+      "view": "Ver",
+      "notes_ai_grading": "Incluir notas de estudo digitadas na avaliação por IA (desativado: revês as notas manualmente)"
     }
   },
   "canvas_recovery": {

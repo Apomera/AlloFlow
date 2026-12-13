@@ -3650,6 +3650,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                         <label htmlFor="allo-source-topic" className="block text-xs font-medium text-indigo-900 mb-1">{t('input.topic')}</label>
                         <input
                           id="allo-source-topic"
+                          data-help-key="source_settings_topic"
                           ref={topicInputRef}
                           type="text"
                           value={sourceTopic}
@@ -3669,7 +3670,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                         )}
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 gap-3" data-help-key="source_settings_tone_level">
                           <div>
                             <label className="block text-xs font-medium text-indigo-900 mb-1">{t('input.tone')}</label>
                             <select
@@ -3740,7 +3741,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                           </div>
                         </div>
                       )}
-                      <details className="bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/sgstd" open={targetStandards.length > 0 || undefined}>
+                      <details className="bg-slate-50 p-2.5 rounded-lg border border-slate-300 group/sgstd" data-help-key="source_settings_standards" open={targetStandards.length > 0 || undefined}>
                             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-bold text-slate-700 select-none [&::-webkit-details-marker]:hidden">
                                 <span className="flex items-center gap-1.5">
                                     <CheckCircle size={12} className="text-green-600 shrink-0"/> {isIndependentMode ? t('wizard.learning_goal_header') : t('standards.target_standard')}
@@ -3887,6 +3888,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                         </label>
                         <input
                           type="text"
+                          data-help-key="source_settings_vocab"
                           value={sourceVocabulary}
                           onChange={(e) => setSourceVocabulary(e.target.value)}
                           placeholder={t('wizard.vocab_placeholder')}
@@ -3965,7 +3967,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                             {researchConfig.enabled && researchConfig.urls.length > 0 && ` · ${researchConfig.urls.length} ${sourceText('input.research_links', 'links')}`}
                             {reviewBeforeWriting && ` · ${sourceText('input.research_review_enabled', 'Review first')}`}
                           </span>
-                          <button type="button" onClick={openSettings} disabled={ownSourceControlsBusy} title={sourceText('input.research_settings', 'Research settings')} aria-label={sourceText('input.research_settings', 'Research settings')}
+                          <button type="button" data-help-key="source_research_settings_btn" onClick={openSettings} disabled={ownSourceControlsBusy} title={sourceText('input.research_settings', 'Research settings')} aria-label={sourceText('input.research_settings', 'Research settings')}
                             className="w-11 h-11 shrink-0 flex items-center justify-center rounded border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50"><Settings size={18} aria-hidden="true" /></button>
                       </div>
                       {settingsOpen && draftConfig && <SourceResearchDialog title={sourceText('input.research_settings', 'Research settings')} onClose={cancelSettings} sourceText={sourceText} busy={ownSourceControlsBusy}>

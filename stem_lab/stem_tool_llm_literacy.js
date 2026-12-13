@@ -3936,8 +3936,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
   window.StemLab.registerTool('llmLiteracy', {
     name: 'AI Literacy Lab',
     title: 'AI Literacy Lab',
+    label: 'AI Literacy Lab',
     icon: '\uD83E\uDD16',
     description: 'How LLMs actually work, when they fail, how to prompt well, and when to use AI as a scaffold vs. let it substitute for your thinking.',
+    desc: 'How LLMs actually work, when they fail, how to prompt well, and when to use AI as a scaffold vs. let it substitute for your thinking.',
+    color: 'violet',
     category: 'technology',
     gradeRange: '6-12',
     tags: ['ai-literacy', 'digital-literacy', 'metacognition', 'udl'],

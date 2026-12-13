@@ -20,7 +20,7 @@ var __alloASCtx = null;
 function __alloAST(k, fb) {
   var v;
   try { v = (__alloASCtx && typeof __alloASCtx.t === "function") ? __alloASCtx.t(k, fb) : null; } catch (e) { v = null; }
-  return (v == null) ? (fb != null ? fb : k) : v;
+  return (v == null || v === "" || v === k) ? (fb != null ? fb : k) : v;
 }
 (function () {
   'use strict';
@@ -3872,8 +3872,10 @@ function __alloAST(k, fb) {
   // ══════════════════════════════════════════════════════════════
   window.StemLab.registerTool('archStudio', {
     name: 'Architecture Studio',
+    label: 'Architecture Studio',
     icon: '\uD83C\uDFD7\uFE0F',
     desc: 'Build 3D structures with blocks, columns, arches, and ramps. Snap to a grid, measure shapes, and export a model.',
+    color: 'amber',
     category: 'engineering',
     aliases: ['architecture', '3D building', 'blocks', 'structural geometry'],
     _engine: ARCH_STUDIO_PURE,
@@ -3889,8 +3891,8 @@ function __alloAST(k, fb) {
       // throws under 'use strict'. Failing to wire ctx there is harmless - the
       // helper returns its English fallback.
       try { __alloASCtx = ctx; } catch (e) {}
-      var t = ctx.t || function (k, fb) { return fb != null ? fb : k; };
-      var tr = function (k, fb) { return t(k, fb); };
+      var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === '' || v === k) ? (fb != null ? fb : k) : v; };
+      var t = __alloT;
     var React = ctx.React;
     var el = React.createElement;
     var _rawArchSetToolData = ctx.setToolData;
@@ -5070,7 +5072,7 @@ function __alloAST(k, fb) {
         var livePid = _archGetProfileId(liveCtx);
         var liveFlagFn = (liveCtx && typeof liveCtx.onSafetyFlag === 'function') ? liveCtx.onSafetyFlag : null;
         if (liveFlagFn && liveCrisis.top) _emitCrisisOnce(livePid, liveCrisis.top.channel, liveCrisis.top, liveFlagFn);
-        upd({ showAI: true, aiLoading: false, aiAdvice: tr('stem.archstudio.ai_paused_safety', 'AI Architect is paused while support resources are shown below.'), aiAdviceBuildSignature: currentBuildSignature });
+        upd({ showAI: true, aiLoading: false, aiAdvice: __alloT('stem.archstudio.ai_paused_safety', 'AI Architect is paused while support resources are shown below.'), aiAdviceBuildSignature: currentBuildSignature });
         return;
       }
       var liveGemini = liveCtx.callGemini;
@@ -6849,7 +6851,7 @@ function __alloAST(k, fb) {
 
       return el('div', { className: 'arch-grid-editor', style: { flex: 1, minHeight: 260, display: 'flex', flexDirection: 'column', padding: '54px 16px 14px', overflow: 'auto', background: 'radial-gradient(circle at 50% 20%, rgba(30,41,59,.9), rgba(15,23,42,1))' } },
         !archShow3d && el('div', { role: 'status', style: { margin: '0 auto 8px', padding: '6px 10px', borderRadius: 8, background: 'rgba(245,158,11,.12)', border: '1px solid rgba(245,158,11,.45)', color: '#fde68a', fontSize: 11 } },
-          '3D is unavailable, but the floor grid is fully editable.'),
+          __alloT('stem.archstudio.grid_3d_unavailable', '3D is unavailable, but the floor grid is fully editable.')),
 
         el('div', { className: 'arch-grid-navigation' },
           el('div', { className: 'arch-grid-floor-control' },
@@ -6884,9 +6886,9 @@ function __alloAST(k, fb) {
           showGridBelow && el('p', { className: 'arch-grid-nav-note', id: 'arch-grid-below-help' }, gridNavText('below_help')),
           el('div', { className: 'arch-grid-cursor-readout', 'data-arch-grid-cursor': 'true' }, gridNavText('cursor', { x: cursorX, y: editLayer, z: cursorZ })),
           el('p', { className: 'arch-grid-nav-note' }, gridNavText(showReplay ? 'replay' : 'scope'))),
-        el('div', { className: 'arch-grid-tool-instruction' }, mode === 'place' ? 'Select a cell to place ' + activeShape : mode === 'erase' ? 'Select a block to remove it' : mode === 'paint' ? 'Select a block to paint it' : 'Select a block to copy its shape, material, color, and rotation'),
+        el('div', { className: 'arch-grid-tool-instruction' }, mode === 'place' ? __alloT('stem.archstudio.grid_inst_place_prefix', 'Select a cell to place ') + activeShape : mode === 'erase' ? __alloT('stem.archstudio.grid_inst_erase', 'Select a block to remove it') : mode === 'paint' ? __alloT('stem.archstudio.grid_inst_paint', 'Select a block to paint it') : __alloT('stem.archstudio.grid_inst_pick', 'Select a block to copy its shape, material, color, and rotation')),
         el('div', { id: 'arch-grid-help', style: { margin: '0 auto 7px', color: '#94a3b8', fontSize: 10, textAlign: 'center' } },
-          showReplay ? 'Construction replay is read-only \u2022 Arrow keys move between cells' : 'Arrow keys move between cells \u2022 Enter or Space uses the active tool \u2022 Home and End jump across a row'),
+          showReplay ? __alloT('stem.archstudio.grid_help_replay', 'Construction replay is read-only \u2022 Arrow keys move between cells') : __alloT('stem.archstudio.grid_help_edit', 'Arrow keys move between cells \u2022 Enter or Space uses the active tool \u2022 Home and End jump across a row')),
         el('div', { className: 'arch-grid-scroll' },
           el('div', {
             role: 'grid',
@@ -8067,7 +8069,7 @@ function __alloAST(k, fb) {
       el('div', { className: 'arch-studio-header', style: { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 5, padding: '7px 10px 6px', background: 'linear-gradient(115deg,rgba(30,41,59,.98),rgba(15,23,42,.98) 52%,rgba(8,47,73,.82))', borderBottom: '1px solid var(--allo-stem-border, #334155)', boxShadow: '0 10px 28px rgba(2,6,23,.2)', flexShrink: 0 } },
         el('div', { className: 'arch-studio-title-row', style: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, minWidth: 0, overflowX: 'visible', padding: '1px 1px 2px' } },
           el('div', { className: 'arch-studio-brand' },
-          el('button', { type: 'button', onClick: function () { ctx.setStemLabTool(''); }, style: { flex: '0 0 auto', background: 'rgba(71,85,105,.42)', border: '1px solid rgba(100,116,139,.45)', color: 'var(--allo-stem-text, #e2e8f0)', borderRadius: 8, padding: '6px 11px', cursor: 'pointer', fontSize: 12, fontWeight: 700 } }, '\u2190 Back'),
+          el('button', { type: 'button', onClick: function () { ctx.setStemLabTool(''); }, style: { flex: '0 0 auto', background: 'rgba(71,85,105,.42)', border: '1px solid rgba(100,116,139,.45)', color: 'var(--allo-stem-text, #e2e8f0)', borderRadius: 8, padding: '6px 11px', cursor: 'pointer', fontSize: 12, fontWeight: 700 } }, __alloT('stem.archstudio.btn_back', '\u2190 Back')),
           el('span', { 'aria-hidden': 'true', style: { flex: '0 0 auto', display: 'grid', placeItems: 'center', width: 36, height: 36, borderRadius: 10, background: styleMode === 'bricks' ? 'rgba(239,68,68,.14)' : 'rgba(14,116,144,.22)', border: '1px solid ' + (styleMode === 'bricks' ? 'rgba(248,113,113,.45)' : 'rgba(56,189,248,.45)') } },
             el('svg', { width: 28, height: 28, viewBox: '0 0 28 28', 'aria-hidden': 'true', focusable: 'false' },
               el('polygon', { points: '14,3 24,8.5 24,19.5 14,25 4,19.5 4,8.5', fill: styleMode === 'bricks' ? '#450a0a' : '#082f49', stroke: styleMode === 'bricks' ? '#f87171' : '#38bdf8', strokeWidth: 1.4 }),
@@ -8079,10 +8081,10 @@ function __alloAST(k, fb) {
           ),
           el('div', { style: { minWidth: 0 } },
             el('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
-              el('div', { style: { fontWeight: 800, fontSize: 15, color: '#f8fafc', letterSpacing: .1 } }, styleMode === 'bricks' ? 'Brick Builder' : 'Architecture Studio'),
+              el('div', { style: { fontWeight: 800, fontSize: 15, color: '#f8fafc', letterSpacing: .1 } }, styleMode === 'bricks' ? __alloT('stem.archstudio.title_brick_builder', 'Brick Builder') : __alloT('stem.archstudio.title_architecture_studio', 'Architecture Studio')),
               el('span', { className: 'arch-subject-pill', style: { fontSize: 10, fontWeight: 800, letterSpacing: .4, textTransform: 'uppercase', padding: '2px 7px', borderRadius: 999, background: 'rgba(14,116,144,.28)', border: '1px solid rgba(56,189,248,.42)', color: '#bae6fd' } }, t('stem.archstudio.subject_badge', 'Engineering · Design'))
             ),
-            el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 1 } }, totalBlocks + ' blocks \u2022 ' + (blocks.length ? buildW + '\u00D7' + buildD + '\u00D7' + buildH : 'ready to design'))
+            el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: 1 } }, totalBlocks + __alloT('stem.archstudio.hdr_blocks_sep', ' blocks \u2022 ') + (blocks.length ? buildW + '\u00D7' + buildD + '\u00D7' + buildH : __alloT('stem.archstudio.hdr_ready_to_design', 'ready to design')))
           ),
           (function () {
             var stabColor = analysis.stability >= 70 ? '#4ade80' : analysis.stability >= 40 ? '#fbbf24' : '#f87171';
@@ -8112,51 +8114,51 @@ function __alloAST(k, fb) {
           ),
           el('div', { className: 'arch-studio-quick-actions', role: 'group', 'aria-label': uxText('quick_actions') },
 
-          el('button', { type: 'button', onClick: doUndo, disabled: showReplay || !undoStack.length, title: showReplay ? 'Exit construction replay to undo' : t('stem.archstudio.undo_multi_level', 'Undo (multi-level)'), style: { flex: '0 0 auto', background: 'rgba(71,85,105,.42)', border: '1px solid rgba(100,116,139,.4)', color: !showReplay && undoStack.length ? '#e2e8f0' : '#475569', borderRadius: 8, padding: '5px 9px', cursor: !showReplay && undoStack.length ? 'pointer' : 'default', fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap' } }, '\u21A9 Undo' + (undoStack.length ? ' ' + undoStack.length : '')),
-          el('button', { type: 'button', onClick: doRedo, disabled: showReplay || !redoStack.length, title: showReplay ? 'Exit construction replay to redo' : t('stem.archstudio.redo', 'Redo'), style: { flex: '0 0 auto', background: 'rgba(71,85,105,.42)', border: '1px solid rgba(100,116,139,.4)', color: !showReplay && redoStack.length ? '#e2e8f0' : '#475569', borderRadius: 8, padding: '5px 9px', cursor: !showReplay && redoStack.length ? 'pointer' : 'default', fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap' } }, '\u21AA Redo' + (redoStack.length ? ' ' + redoStack.length : '')),
-          el('button', { type: 'button', onClick: saveBuild, disabled: !blocks.length, title: t('stem.archstudio.save_to_gallery', 'Save to gallery'), style: { flex: '0 0 auto', background: blocks.length ? 'rgba(34,197,94,.16)' : 'rgba(71,85,105,.25)', border: blocks.length ? '1px solid rgba(34,197,94,.55)' : '1px solid transparent', color: blocks.length ? '#86efac' : '#475569', borderRadius: 8, padding: '5px 9px', cursor: blocks.length ? 'pointer' : 'default', fontSize: 10, fontWeight: 800, whiteSpace: 'nowrap' } }, '\uD83D\uDCBE Save'),
-          el('button', { type: 'button', onClick: clearAll, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to clear the build' : 'Clear the live build', style: { flex: '0 0 auto', background: !showReplay && blocks.length ? 'rgba(239,68,68,.14)' : 'rgba(71,85,105,.25)', border: !showReplay && blocks.length ? '1px solid rgba(239,68,68,.45)' : '1px solid transparent', color: !showReplay && blocks.length ? '#fca5a5' : '#475569', borderRadius: 8, padding: '5px 9px', cursor: !showReplay && blocks.length ? 'pointer' : 'default', fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap' } }, '\uD83D\uDDD1\uFE0F Clear')
+          el('button', { type: 'button', onClick: doUndo, disabled: showReplay || !undoStack.length, title: showReplay ? 'Exit construction replay to undo' : t('stem.archstudio.undo_multi_level', 'Undo (multi-level)'), style: { flex: '0 0 auto', background: 'rgba(71,85,105,.42)', border: '1px solid rgba(100,116,139,.4)', color: !showReplay && undoStack.length ? '#e2e8f0' : '#475569', borderRadius: 8, padding: '5px 9px', cursor: !showReplay && undoStack.length ? 'pointer' : 'default', fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap' } }, __alloT('stem.archstudio.btn_undo', '\u21A9 Undo') + (undoStack.length ? ' ' + undoStack.length : '')),
+          el('button', { type: 'button', onClick: doRedo, disabled: showReplay || !redoStack.length, title: showReplay ? 'Exit construction replay to redo' : t('stem.archstudio.redo', 'Redo'), style: { flex: '0 0 auto', background: 'rgba(71,85,105,.42)', border: '1px solid rgba(100,116,139,.4)', color: !showReplay && redoStack.length ? '#e2e8f0' : '#475569', borderRadius: 8, padding: '5px 9px', cursor: !showReplay && redoStack.length ? 'pointer' : 'default', fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap' } }, __alloT('stem.archstudio.btn_redo', '\u21AA Redo') + (redoStack.length ? ' ' + redoStack.length : '')),
+          el('button', { type: 'button', onClick: saveBuild, disabled: !blocks.length, title: t('stem.archstudio.save_to_gallery', 'Save to gallery'), style: { flex: '0 0 auto', background: blocks.length ? 'rgba(34,197,94,.16)' : 'rgba(71,85,105,.25)', border: blocks.length ? '1px solid rgba(34,197,94,.55)' : '1px solid transparent', color: blocks.length ? '#86efac' : '#475569', borderRadius: 8, padding: '5px 9px', cursor: blocks.length ? 'pointer' : 'default', fontSize: 10, fontWeight: 800, whiteSpace: 'nowrap' } }, __alloT('stem.archstudio.btn_save', '\uD83D\uDCBE Save')),
+          el('button', { type: 'button', onClick: clearAll, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to clear the build' : 'Clear the live build', style: { flex: '0 0 auto', background: !showReplay && blocks.length ? 'rgba(239,68,68,.14)' : 'rgba(71,85,105,.25)', border: !showReplay && blocks.length ? '1px solid rgba(239,68,68,.45)' : '1px solid transparent', color: !showReplay && blocks.length ? '#fca5a5' : '#475569', borderRadius: 8, padding: '5px 9px', cursor: !showReplay && blocks.length ? 'pointer' : 'default', fontSize: 10, fontWeight: 700, whiteSpace: 'nowrap' } }, __alloT('stem.archstudio.btn_clear', '\uD83D\uDDD1\uFE0F Clear'))
           )
         ),
         !showDrawings && renderFeatureTools([
           { id: 'style', node: el('div', { role: 'group', 'aria-label': __alloAST('stem.archstudio.a11y_editor_style', 'Editor style'), style: { flex: '0 0 auto', display: 'flex', padding: 2, gap: 2, borderRadius: 20, border: '1px solid #475569', background: 'rgba(2,6,23,.42)' } },
-          [{ id: 'architect', label: '\uD83C\uDFDB\uFE0F Architect', color: '#a5b4fc', bg: 'rgba(99,102,241,.24)' }, { id: 'bricks', label: '\uD83E\uDDF1 Bricks', color: '#fca5a5', bg: 'rgba(239,68,68,.22)' }].map(function (option) {
+          [{ id: 'architect', label: __alloT('stem.archstudio.pill_style_architect', '\uD83C\uDFDB\uFE0F Architect'), color: '#a5b4fc', bg: 'rgba(99,102,241,.24)' }, { id: 'bricks', label: __alloT('stem.archstudio.pill_style_bricks', '\uD83E\uDDF1 Bricks'), color: '#fca5a5', bg: 'rgba(239,68,68,.22)' }].map(function (option) {
             var selectedStyle = styleMode === option.id;
             return el('button', { key: option.id, type: 'button', 'aria-pressed': selectedStyle, onClick: function () { upd('styleMode', option.id); }, style: { padding: '3px 9px', borderRadius: 16, border: '1px solid ' + (selectedStyle ? option.color : 'transparent'), background: selectedStyle ? option.bg : 'transparent', color: selectedStyle ? option.color : '#64748b', cursor: 'pointer', fontSize: 10, fontWeight: 800, whiteSpace: 'nowrap', boxShadow: selectedStyle ? '0 0 14px ' + option.bg : 'none' } }, option.label);
           })
         ) },
-          { id: 'blueprint', node: pillBtn(blueprintView ? '\uD83D\uDCD0 Blueprint' : '\uD83C\uDFD7\uFE0F 3D View', blueprintView, 'rgba(34,211,238,.2)', '#22d3ee', '#67e8f9', function () { upd('blueprintView', !blueprintView); }) },
+          { id: 'blueprint', node: pillBtn(blueprintView ? __alloT('stem.archstudio.pill_blueprint', '\uD83D\uDCD0 Blueprint') : __alloT('stem.archstudio.pill_3d_view', '\uD83C\uDFD7\uFE0F 3D View'), blueprintView, 'rgba(34,211,238,.2)', '#22d3ee', '#67e8f9', function () { upd('blueprintView', !blueprintView); }) },
           { id: 'challenges', node: pillBtn('\uD83C\uDFC6 ' + completedCount + '/10', showChallenges, 'rgba(245,158,11,.2)', '#f59e0b', '#fbbf24', function () { upd('showChallenges', !showChallenges); }) },
-          { id: 'analysis', node: pillBtn('\uD83D\uDCD0 Analysis', showAnalysis, 'rgba(168,85,247,.2)', '#a855f7', '#c084fc', function () { upd('showAnalysis', !showAnalysis); }) },
-          { id: 'inquiry', node: pillBtn('\u2696\uFE0F Inquiry', showInquiryLab, 'rgba(139,92,246,.2)', '#8b5cf6', '#c4b5fd', function () { upd('showInquiryLab', !showInquiryLab); }) },
-          { id: 'gallery', node: pillBtn('\uD83D\uDCBE Gallery', showGallery, 'rgba(34,197,94,.2)', '#22c55e', '#4ade80', function () { upd('showGallery', !showGallery); }) },
+          { id: 'analysis', node: pillBtn(__alloT('stem.archstudio.pill_analysis', '\uD83D\uDCD0 Analysis'), showAnalysis, 'rgba(168,85,247,.2)', '#a855f7', '#c084fc', function () { upd('showAnalysis', !showAnalysis); }) },
+          { id: 'inquiry', node: pillBtn(__alloT('stem.archstudio.pill_inquiry', '\u2696\uFE0F Inquiry'), showInquiryLab, 'rgba(139,92,246,.2)', '#8b5cf6', '#c4b5fd', function () { upd('showInquiryLab', !showInquiryLab); }) },
+          { id: 'gallery', node: pillBtn(__alloT('stem.archstudio.pill_gallery', '\uD83D\uDCBE Gallery'), showGallery, 'rgba(34,197,94,.2)', '#22c55e', '#4ade80', function () { upd('showGallery', !showGallery); }) },
           { id: 'templates', node: el('button', { id: 'arch-template-toggle', className: 'arch-studio-pill', type: 'button', onClick: toggleTemplates,
           'aria-expanded': !!showTemplates, 'aria-controls': showTemplates ? 'arch-template-library' : undefined,
           style: { background: showTemplates ? '#075985' : 'rgba(71,85,105,.3)', border: '1px solid #38bdf8', borderRadius: 20, padding: '4px 12px', fontSize: 11, fontWeight: 700, cursor: 'pointer' } }, templateText('toggle')) },
-          { id: 'ai', node: callGemini && pillBtn('\uD83E\uDD16 AI Architect', showAI, 'rgba(244,114,182,.2)', '#f472b6', '#f9a8d4', function () { if (!showAI && !aiAdvice && !aiLoading) askAIArchitect(); upd('showAI', !showAI); }) },
-          { id: 'budget', node: pillBtn('\uD83D\uDCB0 Budget' + (budgetEnabled ? ' ' + budgetRemaining : ''), budgetEnabled, overBudget ? 'rgba(239,68,68,.2)' : 'rgba(245,158,11,.2)', overBudget ? '#ef4444' : '#f59e0b', overBudget ? '#fca5a5' : '#fbbf24', function () { upd('budgetEnabled', !budgetEnabled); }) },
+          { id: 'ai', node: callGemini && pillBtn(__alloT('stem.archstudio.pill_ai_architect', '\uD83E\uDD16 AI Architect'), showAI, 'rgba(244,114,182,.2)', '#f472b6', '#f9a8d4', function () { if (!showAI && !aiAdvice && !aiLoading) askAIArchitect(); upd('showAI', !showAI); }) },
+          { id: 'budget', node: pillBtn(__alloT('stem.archstudio.pill_budget', '\uD83D\uDCB0 Budget') + (budgetEnabled ? ' ' + budgetRemaining : ''), budgetEnabled, overBudget ? 'rgba(239,68,68,.2)' : 'rgba(245,158,11,.2)', overBudget ? '#ef4444' : '#f59e0b', overBudget ? '#fca5a5' : '#fbbf24', function () { upd('budgetEnabled', !budgetEnabled); }) },
           { id: 'schedule', node: el('button', { id: 'arch-schedule-toggle', className: 'arch-studio-pill', type: 'button', onClick: toggleSchedule,
           'aria-expanded': !!showBOM, 'aria-controls': showBOM ? 'arch-schedule-panel' : undefined,
           style: { background: showBOM ? '#713f12' : 'rgba(71,85,105,.3)', border: '1px solid #b89751', borderRadius: 20, padding: '4px 12px', fontSize: 11, fontWeight: 700, cursor: 'pointer' } }, scheduleText('title')) },
-          { id: 'stats', node: pillBtn('\uD83D\uDCCA Stats', showStats, 'rgba(96,165,250,.2)', '#60a5fa', '#93c5fd', toggleComposition) },
-          { id: 'styles', node: pillBtn('\uD83C\uDFDB\uFE0F Styles', showStyleGuide, 'rgba(251,146,60,.2)', '#fb923c', '#fdba74', function () { upd('showStyleGuide', !showStyleGuide); }) },
-          { id: 'phases', node: pillBtn('\uD83C\uDFD7\uFE0F Phases', showPhases, 'rgba(45,212,191,.2)', '#2dd4bf', '#5eead4', function () { upd('showPhases', !showPhases); }) },
-          { id: 'share', node: pillBtn('\uD83D\uDCE4 Share', showShare, 'rgba(129,140,248,.2)', '#818cf8', '#a5b4fc', function () { upd('showShare', !showShare); }) },
-          { id: 'generate', node: pillBtn('\uD83C\uDFB2 Generate', showRandomGen, 'rgba(168,85,247,.2)', '#a855f7', '#c084fc', function () { upd('showRandomGen', !showRandomGen); }) },
-          { id: 'colors', node: pillBtn('\uD83C\uDFA8 Colors', showColorPicker, 'rgba(244,114,182,.2)', '#f472b6', '#f9a8d4', function () { togglePaletteColors(true); }) },
-          { id: 'slice', node: pillBtn('\uD83D\uDD2C Slice', showSlice, 'rgba(34,211,238,.2)', '#22d3ee', '#67e8f9', toggleSectionPanel) },
-          { id: 'heatmap', node: pillBtn('\uD83D\uDD25 Heatmap', showHeatmap, 'rgba(239,68,68,.2)', '#ef4444', '#fca5a5', function () { upd('showHeatmap', !showHeatmap); }) },
-          { id: 'replay', node: pillBtn('\u23EA Replay', showReplay, 'rgba(251,191,36,.2)', '#fbbf24', '#fde68a', function () { if (!showReplay) startReplay(); else exitReplay(); }) },
-          { id: 'filter', node: pillBtn('\uD83D\uDD0D Filter', showFilter, 'rgba(96,165,250,.2)', '#60a5fa', '#93c5fd', toggleFilterPanel) },
+          { id: 'stats', node: pillBtn(__alloT('stem.archstudio.pill_stats', '\uD83D\uDCCA Stats'), showStats, 'rgba(96,165,250,.2)', '#60a5fa', '#93c5fd', toggleComposition) },
+          { id: 'styles', node: pillBtn(__alloT('stem.archstudio.pill_styles', '\uD83C\uDFDB\uFE0F Styles'), showStyleGuide, 'rgba(251,146,60,.2)', '#fb923c', '#fdba74', function () { upd('showStyleGuide', !showStyleGuide); }) },
+          { id: 'phases', node: pillBtn(__alloT('stem.archstudio.pill_phases', '\uD83C\uDFD7\uFE0F Phases'), showPhases, 'rgba(45,212,191,.2)', '#2dd4bf', '#5eead4', function () { upd('showPhases', !showPhases); }) },
+          { id: 'share', node: pillBtn(__alloT('stem.archstudio.pill_share', '\uD83D\uDCE4 Share'), showShare, 'rgba(129,140,248,.2)', '#818cf8', '#a5b4fc', function () { upd('showShare', !showShare); }) },
+          { id: 'generate', node: pillBtn(__alloT('stem.archstudio.pill_generate', '\uD83C\uDFB2 Generate'), showRandomGen, 'rgba(168,85,247,.2)', '#a855f7', '#c084fc', function () { upd('showRandomGen', !showRandomGen); }) },
+          { id: 'colors', node: pillBtn(__alloT('stem.archstudio.pill_colors', '\uD83C\uDFA8 Colors'), showColorPicker, 'rgba(244,114,182,.2)', '#f472b6', '#f9a8d4', function () { togglePaletteColors(true); }) },
+          { id: 'slice', node: pillBtn(__alloT('stem.archstudio.pill_slice', '\uD83D\uDD2C Slice'), showSlice, 'rgba(34,211,238,.2)', '#22d3ee', '#67e8f9', toggleSectionPanel) },
+          { id: 'heatmap', node: pillBtn(__alloT('stem.archstudio.pill_heatmap', '\uD83D\uDD25 Heatmap'), showHeatmap, 'rgba(239,68,68,.2)', '#ef4444', '#fca5a5', function () { upd('showHeatmap', !showHeatmap); }) },
+          { id: 'replay', node: pillBtn(__alloT('stem.archstudio.pill_replay', '\u23EA Replay'), showReplay, 'rgba(251,191,36,.2)', '#fbbf24', '#fde68a', function () { if (!showReplay) startReplay(); else exitReplay(); }) },
+          { id: 'filter', node: pillBtn(__alloT('stem.archstudio.pill_filter', '\uD83D\uDD0D Filter'), showFilter, 'rgba(96,165,250,.2)', '#60a5fa', '#93c5fd', toggleFilterPanel) },
           { id: 'badges', node: pillBtn('\uD83C\uDFC5 ' + badgeCount + '/' + badges.length, showBadges, 'rgba(251,146,60,.2)', '#fb923c', '#fdba74', function () { upd('showBadges', !showBadges); }) },
-          { id: 'floorplans', node: pillBtn('\uD83C\uDFE0 Floor Plans', showFloorPlans, 'rgba(45,212,191,.2)', '#2dd4bf', '#5eead4', toggleFloorExplorer) },
-          { id: 'gravity', node: el('button', { type: 'button', onClick: applyGravity, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to apply gravity' : t('stem.archstudio.apply_gravity_drop_floating_blocks', 'Apply gravity (drop floating blocks)'), style: { background: !showReplay && blocks.length && analysis.unsupported > 0 ? 'rgba(239,68,68,.2)' : 'rgba(71,85,105,.3)', border: '1px solid ' + (!showReplay && blocks.length && analysis.unsupported > 0 ? '#ef4444' : '#475569'), color: !showReplay && blocks.length && analysis.unsupported > 0 ? '#fca5a5' : '#94a3b8', borderRadius: 20, padding: '4px 10px', cursor: !showReplay && blocks.length ? 'pointer' : 'default', fontSize: 11, fontWeight: 700 } }, '\u2B07\uFE0F Gravity') },
+          { id: 'floorplans', node: pillBtn(__alloT('stem.archstudio.pill_floor_plans', '\uD83C\uDFE0 Floor Plans'), showFloorPlans, 'rgba(45,212,191,.2)', '#2dd4bf', '#5eead4', toggleFloorExplorer) },
+          { id: 'gravity', node: el('button', { type: 'button', onClick: applyGravity, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to apply gravity' : t('stem.archstudio.apply_gravity_drop_floating_blocks', 'Apply gravity (drop floating blocks)'), style: { background: !showReplay && blocks.length && analysis.unsupported > 0 ? 'rgba(239,68,68,.2)' : 'rgba(71,85,105,.3)', border: '1px solid ' + (!showReplay && blocks.length && analysis.unsupported > 0 ? '#ef4444' : '#475569'), color: !showReplay && blocks.length && analysis.unsupported > 0 ? '#fca5a5' : '#94a3b8', borderRadius: 20, padding: '4px 10px', cursor: !showReplay && blocks.length ? 'pointer' : 'default', fontSize: 11, fontWeight: 700 } }, __alloT('stem.archstudio.btn_gravity', '\u2B07\uFE0F Gravity')) },
           { id: 'screenshot', node: el('button', { type: 'button', onClick: takeScreenshot, title: t('stem.archstudio.screenshot', 'Screenshot'), 'aria-label': t('stem.archstudio.screenshot', 'Screenshot'), style: { background: 'rgba(71,85,105,.3)', border: '1px solid var(--allo-stem-border, #475569)', color: 'var(--allo-stem-text-soft, #94a3b8)', borderRadius: 20, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, '\uD83D\uDCF8') },
           { id: 'sound', node: el('button', { type: 'button', onClick: function () { upd('soundEnabled', !soundEnabled); }, title: t('stem.archstudio.sound_effects', 'Sound effects'), 'aria-label': soundEnabled ? 'Mute sound effects' : 'Enable sound effects', 'aria-pressed': soundEnabled, style: { background: 'transparent', border: 'none', color: soundEnabled ? '#94a3b8' : '#475569', cursor: 'pointer', fontSize: 14, padding: '2px 6px' } }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07') },
-          { id: 'topsvg', node: el('button', { type: 'button', onClick: exportBlueprint, disabled: !blocks.length, style: { background: blocks.length ? 'rgba(34,211,238,.15)' : 'rgba(71,85,105,.3)', border: blocks.length ? '1px solid #22d3ee' : '1px solid transparent', color: blocks.length ? '#67e8f9' : '#475569', borderRadius: 8, padding: '5px 10px', cursor: blocks.length ? 'pointer' : 'default', fontSize: 11, fontWeight: 700 } }, '\uD83D\uDCD0 Top SVG') },
-          { id: 'sidesvg', node: el('button', { type: 'button', onClick: exportSideBlueprint, disabled: !blocks.length, style: { background: blocks.length ? 'rgba(168,85,247,.15)' : 'rgba(71,85,105,.3)', border: blocks.length ? '1px solid #a855f7' : '1px solid transparent', color: blocks.length ? '#c084fc' : '#475569', borderRadius: 8, padding: '5px 10px', cursor: blocks.length ? 'pointer' : 'default', fontSize: 11, fontWeight: 700 } }, '\uD83C\uDFD7\uFE0F Side SVG') },
+          { id: 'topsvg', node: el('button', { type: 'button', onClick: exportBlueprint, disabled: !blocks.length, style: { background: blocks.length ? 'rgba(34,211,238,.15)' : 'rgba(71,85,105,.3)', border: blocks.length ? '1px solid #22d3ee' : '1px solid transparent', color: blocks.length ? '#67e8f9' : '#475569', borderRadius: 8, padding: '5px 10px', cursor: blocks.length ? 'pointer' : 'default', fontSize: 11, fontWeight: 700 } }, __alloT('stem.archstudio.btn_top_svg', '\uD83D\uDCD0 Top SVG')) },
+          { id: 'sidesvg', node: el('button', { type: 'button', onClick: exportSideBlueprint, disabled: !blocks.length, style: { background: blocks.length ? 'rgba(168,85,247,.15)' : 'rgba(71,85,105,.3)', border: blocks.length ? '1px solid #a855f7' : '1px solid transparent', color: blocks.length ? '#c084fc' : '#475569', borderRadius: 8, padding: '5px 10px', cursor: blocks.length ? 'pointer' : 'default', fontSize: 11, fontWeight: 700 } }, __alloT('stem.archstudio.btn_side_svg', '\uD83C\uDFD7\uFE0F Side SVG')) },
           { id: 'printlab', node: el('button', { type: 'button', onClick: sendToPrintLab, disabled: !blocks.length, 'aria-label': t('stem.archstudio.print_lab_aria', 'Continue this building in Print Lab'), title: t('stem.archstudio.print_lab_aria', 'Continue this building in Print Lab'), style: { flex: '0 0 auto', background: blocks.length ? 'linear-gradient(135deg,#7c3aed,#4c1d95)' : 'rgba(71,85,105,.3)', border: 'none', color: blocks.length ? '#fff' : '#475569', borderRadius: 8, padding: '5px 12px', cursor: blocks.length ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' } }, '\uD83D\uDDA8\uFE0F ' + t('stem.archstudio.print_lab', 'Print Lab')) },
-          { id: 'stl', node: el('button', { type: 'button', onClick: exportSTL, disabled: !blocks.length, style: { flex: '0 0 auto', background: blocks.length ? 'linear-gradient(135deg,#b45309,#92400e)' : 'rgba(71,85,105,.3)', border: 'none', color: blocks.length ? '#fff' : '#475569', borderRadius: 8, padding: '5px 12px', cursor: blocks.length ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' } }, '\uD83D\uDCE5 STL') }
+          { id: 'stl', node: el('button', { type: 'button', onClick: exportSTL, disabled: !blocks.length, style: { flex: '0 0 auto', background: blocks.length ? 'linear-gradient(135deg,#b45309,#92400e)' : 'rgba(71,85,105,.3)', border: 'none', color: blocks.length ? '#fff' : '#475569', borderRadius: 8, padding: '5px 12px', cursor: blocks.length ? 'pointer' : 'default', fontSize: 11, fontWeight: 700, whiteSpace: 'nowrap' } }, __alloT('stem.archstudio.btn_stl', '\uD83D\uDCE5 STL')) }
         ])
       ),
 
@@ -8180,7 +8182,7 @@ function __alloAST(k, fb) {
 
           // Mode selector
           el('div', { className: 'arch-studio-mode-card' },
-            el('div', { id: 'arch-mode-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, 'Mode'),
+            el('div', { id: 'arch-mode-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_mode', 'Mode')),
             el('div', { role: 'group', 'aria-labelledby': 'arch-mode-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 4 } },
               modes.map(function (m) {
                 var modeActive = mode === m.id;
@@ -8207,11 +8209,11 @@ function __alloAST(k, fb) {
             el('div', { style: { display: 'flex', alignItems: 'center', gap: 7, marginBottom: 7 } },
               el('span', { 'aria-hidden': 'true', style: { display: 'grid', placeItems: 'center', width: 30, height: 30, flexShrink: 0, borderRadius: 8, background: 'rgba(15,23,42,.75)', border: '1px solid rgba(251,191,36,.45)', fontSize: 17 } }, selectedShapeMeta ? selectedShapeMeta.icon : '\uD83D\uDFE6'),
               el('div', { style: { minWidth: 0, flex: 1 } },
-                el('h3', { id: 'arch-selected-heading', style: { margin: 0, color: '#fde68a', fontSize: 12, fontWeight: 850, letterSpacing: .2 } }, 'Selected Object'),
+                el('h3', { id: 'arch-selected-heading', style: { margin: 0, color: '#fde68a', fontSize: 12, fontWeight: 850, letterSpacing: .2 } }, __alloT('stem.archstudio.heading_selected_object', 'Selected Object')),
                 el('div', { 'data-arch-inspector-identity': 'true', style: { marginTop: 1, color: '#cbd5e1', fontSize: 10, fontWeight: 650, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } },
-                  (selectedShapeMeta ? selectedShapeMeta.label : 'Block') + ' \u2022 ' + (selectedMaterialMeta ? selectedMaterialMeta.label : 'Stone'))
+                  (selectedShapeMeta ? selectedShapeMeta.label : __alloT('stem.archstudio.fallback_shape_block', 'Block')) + ' \u2022 ' + (selectedMaterialMeta ? selectedMaterialMeta.label : __alloT('stem.archstudio.fallback_material_stone', 'Stone')))
               ),
-              el('span', { style: { flexShrink: 0, padding: '2px 5px', borderRadius: 999, fontSize: 10, fontWeight: 800, color: archUnsupportedKeys[selectedBlockKey] ? '#fecaca' : '#bbf7d0', background: archUnsupportedKeys[selectedBlockKey] ? 'rgba(239,68,68,.16)' : 'rgba(34,197,94,.14)', border: '1px solid ' + (archUnsupportedKeys[selectedBlockKey] ? 'rgba(248,113,113,.55)' : 'rgba(74,222,128,.45)') } }, archUnsupportedKeys[selectedBlockKey] ? 'Floating' : 'Supported'),
+              el('span', { style: { flexShrink: 0, padding: '2px 5px', borderRadius: 999, fontSize: 10, fontWeight: 800, color: archUnsupportedKeys[selectedBlockKey] ? '#fecaca' : '#bbf7d0', background: archUnsupportedKeys[selectedBlockKey] ? 'rgba(239,68,68,.16)' : 'rgba(34,197,94,.14)', border: '1px solid ' + (archUnsupportedKeys[selectedBlockKey] ? 'rgba(248,113,113,.55)' : 'rgba(74,222,128,.45)') } }, archUnsupportedKeys[selectedBlockKey] ? __alloT('stem.archstudio.floating', 'Floating') : __alloT('stem.archstudio.badge_supported', 'Supported')),
               el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_clear_selected_block', 'Clear selected block'), title: t('stem.archstudio.deselect_escape','Deselect (Escape)'), onClick: function () { clearSelectedBlock(true); }, style: { minWidth: 28, minHeight: 28, border: '1px solid transparent', borderRadius: 6, background: 'transparent', color: '#fca5a5', cursor: 'pointer', padding: 4, fontSize: 13 } }, '\u2715')
             ),
             el('div', { 'data-arch-inspector-coordinates': 'true', role: 'group', 'aria-label': __alloAST('stem.archstudio.a11y_selected_object_coordinates', 'Selected object coordinates'), style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, marginBottom: 6 } },
@@ -8225,8 +8227,8 @@ function __alloAST(k, fb) {
               el('span', { 'aria-hidden': 'true', style: { width: 22, height: 22, borderRadius: 5, flexShrink: 0, background: normalizeArchColor(selectedBlock.color, selectedBlock.material || 'stone'), border: '1px solid rgba(255,255,255,.55)', boxShadow: '0 0 10px rgba(255,255,255,.08)' } }),
               el('span', null, 'Color ', el('strong', { style: { color: '#f8fafc' } }, selectedColorLabel), el('span', { style: { color: '#64748b', margin: '0 5px' } }, '\u2022'), 'Rotation ', el('strong', { style: { color: '#f8fafc' } }, normalizeArchRotation(selectedBlock.rotation) + '\u00B0'))
             ),
-            archUnsupportedKeys[selectedBlockKey] && el('div', { role: 'status', style: { marginBottom: 6, padding: '5px 6px', borderRadius: 6, background: 'rgba(239,68,68,.13)', border: '1px solid rgba(248,113,113,.35)', color: '#fecaca', fontSize: 10, fontWeight: 750 } }, '\u26A0 Floating: move down or add support'),
-            el('div', { style: { fontSize: 10, color: '#cbd5e1', fontWeight: 750, marginBottom: 4 } }, 'Move one cell'),
+            archUnsupportedKeys[selectedBlockKey] && el('div', { role: 'status', style: { marginBottom: 6, padding: '5px 6px', borderRadius: 6, background: 'rgba(239,68,68,.13)', border: '1px solid rgba(248,113,113,.35)', color: '#fecaca', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.selected_floating_warn', '\u26A0 Floating: move down or add support')),
+            el('div', { style: { fontSize: 10, color: '#cbd5e1', fontWeight: 750, marginBottom: 4 } }, __alloT('stem.archstudio.label_move_one_cell', 'Move one cell')),
             el('div', { 'data-arch-inspector-moves': 'true', role: 'group', 'aria-label': __alloAST('stem.archstudio.a11y_move_selected_object_one_cell', 'Move selected object one cell'), style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, marginBottom: 7 } },
               selectedMoves.map(function (move) {
                 var available = canSelectedAction(move);
@@ -8236,16 +8238,16 @@ function __alloAST(k, fb) {
               })
             ),
             el('div', { 'data-arch-inspector-actions': 'true', role: 'group', 'aria-label': __alloAST('stem.archstudio.a11y_selected_object_actions', 'Selected object actions'), style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 } },
-              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_reveal_selected_block', 'Reveal selected block'), onClick: revealSelectedBlock, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #38bdf8', background: 'rgba(56,189,248,.1)', color: '#7dd3fc', cursor: 'pointer', fontSize: 10, fontWeight: 750 } }, '\uD83D\uDC41 Reveal'),
-              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_duplicate_selected_block_above', 'Duplicate selected block above'), title: t('stem.archstudio.duplicate_selected_block_above_d','Duplicate selected block above (D)'), disabled: !canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }), onClick: function () { commitSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #60a5fa', background: 'rgba(96,165,250,.1)', color: canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }) ? '#93c5fd' : '#475569', cursor: canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }) ? 'pointer' : 'default', fontSize: 10, fontWeight: 750 } }, '\u2398 Copy \u2191'),
-              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_apply_current_properties_to_selected_block', 'Apply current properties to selected block'), disabled: !canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }), onClick: function () { commitSelectedAction({ type: 'replace' }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #a855f7', background: 'rgba(168,85,247,.1)', color: canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }) ? '#d8b4fe' : '#475569', cursor: canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }) ? 'pointer' : 'default', fontSize: 10, fontWeight: 750 } }, '\u2728 Apply Palette'),
-              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_delete_selected_block', 'Delete selected block'), title: t('stem.archstudio.delete_selected_block_delete','Delete selected block (Delete)'), disabled: showReplay, onClick: function () { commitSelectedAction({ type: 'delete' }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #ef4444', background: 'rgba(239,68,68,.1)', color: showReplay ? '#475569' : '#fca5a5', cursor: showReplay ? 'default' : 'pointer', fontSize: 10, fontWeight: 750 } }, '\uD83D\uDDD1 Delete')
+              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_reveal_selected_block', 'Reveal selected block'), onClick: revealSelectedBlock, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #38bdf8', background: 'rgba(56,189,248,.1)', color: '#7dd3fc', cursor: 'pointer', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_reveal', '\uD83D\uDC41 Reveal')),
+              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_duplicate_selected_block_above', 'Duplicate selected block above'), title: t('stem.archstudio.duplicate_selected_block_above_d','Duplicate selected block above (D)'), disabled: !canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }), onClick: function () { commitSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #60a5fa', background: 'rgba(96,165,250,.1)', color: canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }) ? '#93c5fd' : '#475569', cursor: canSelectedAction({ type: 'duplicate', dx: 0, dy: 1, dz: 0 }) ? 'pointer' : 'default', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_copy_up', '\u2398 Copy \u2191')),
+              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_apply_current_properties_to_selected_block', 'Apply current properties to selected block'), disabled: !canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }), onClick: function () { commitSelectedAction({ type: 'replace' }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #a855f7', background: 'rgba(168,85,247,.1)', color: canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }) ? '#d8b4fe' : '#475569', cursor: canSelectedAction({ type: 'replace', shape: activeShape, material: activeMaterial, color: activeColor, rotation: activeRotation }) ? 'pointer' : 'default', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_apply_palette', '\u2728 Apply Palette')),
+              el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_delete_selected_block', 'Delete selected block'), title: t('stem.archstudio.delete_selected_block_delete','Delete selected block (Delete)'), disabled: showReplay, onClick: function () { commitSelectedAction({ type: 'delete' }); }, style: { minHeight: 34, padding: '7px 4px', borderRadius: 7, border: '1px solid #ef4444', background: 'rgba(239,68,68,.1)', color: showReplay ? '#475569' : '#fca5a5', cursor: showReplay ? 'default' : 'pointer', fontSize: 10, fontWeight: 750 } }, __alloT('stem.archstudio.btn_delete', '\uD83D\uDDD1 Delete'))
             )
           ),
 
           // Shape palette
           el('div', { className: 'arch-palette-section' },
-            el('div', { id: 'arch-shapes-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, 'Shapes'),
+            el('div', { id: 'arch-shapes-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_shapes', 'Shapes')),
             el('div', { role: 'group', 'aria-labelledby': 'arch-shapes-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 4 } },
               shapes.map(function (s) {
                 return el('button', { key: s.id, type: 'button', className: 'arch-shape-choice', 'aria-label': s.label + ' shape', 'aria-pressed': activeShape === s.id, onClick: function () { upd('activeShape', s.id); }, style: {
@@ -8260,7 +8262,7 @@ function __alloAST(k, fb) {
 
           // Rotation selector
           el('div', null,
-            el('div', { id: 'arch-rotation-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83D\uDD04 Rotation'),
+            el('div', { id: 'arch-rotation-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_rotation', '\uD83D\uDD04 Rotation')),
             el('div', { role: 'group', 'aria-labelledby': 'arch-rotation-heading', style: { display: 'flex', gap: 3 } },
               rotations.map(function (r) {
                 return el('button', { key: r.deg, type: 'button', 'aria-label': 'Use ' + r.label + ' rotation', 'aria-pressed': activeRotation === r.deg, onClick: function () { upd('activeRotation', r.deg); }, style: {
@@ -8275,7 +8277,7 @@ function __alloAST(k, fb) {
 
           // Material palette
           el('div', { className: 'arch-palette-section' },
-            el('div', { id: 'arch-materials-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, 'Materials'),
+            el('div', { id: 'arch-materials-heading', style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_materials', 'Materials')),
             el('div', { role: 'group', 'aria-labelledby': 'arch-materials-heading', style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 4 } },
               materials.map(function (m) {
                 return el('button', { key: m.id, type: 'button', className: 'arch-material-choice', 'aria-label': 'Use ' + m.label + ' material', 'aria-pressed': activeMaterial === m.id, onClick: function () { var color = normalizeArchColor(m.color, m.id); upd({ activeMaterial: m.id, activeColor: color, customColor: color }); }, style: {
@@ -8318,11 +8320,11 @@ function __alloAST(k, fb) {
 
           // Mirror / Symmetry tools
           el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83E\uDE9E Mirror & Symmetry'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_mirror_symmetry', '\uD83E\uDE9E Mirror & Symmetry')),
             el('div', { style: { display: 'flex', gap: 3 } },
               el('button', { type: 'button', onClick: mirrorBuildX, disabled: showReplay || !blocks.length, 'aria-label': __alloAST('stem.archstudio.a11y_mirror_entire_build_across_the_x_axis', 'Mirror entire build across the X axis'), title: showReplay ? 'Exit construction replay to mirror the build' : 'Mirror entire build across the X axis', style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2194\uFE0F X'),
               el('button', { type: 'button', onClick: mirrorBuildZ, disabled: showReplay || !blocks.length, 'aria-label': __alloAST('stem.archstudio.a11y_mirror_entire_build_across_the_z_axis', 'Mirror entire build across the Z axis'), title: showReplay ? 'Exit construction replay to mirror the build' : 'Mirror entire build across the Z axis', style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2195\uFE0F Z'),
-              el('button', { type: 'button', onClick: function () { upd('symmetryMode', !symmetryMode); }, 'aria-pressed': symmetryMode, 'aria-label': __alloAST('stem.archstudio.a11y_symmetry_mirror_edits_across_x_equals_zero', 'Symmetry: mirror edits across X equals zero'), title: t('stem.archstudio.mirror_place_paint_and_erase_edits_across_x','Mirror place, paint, and erase edits across X=0'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: symmetryMode ? '2px solid #f472b6' : '1px solid #334155', borderRadius: 6, background: symmetryMode ? 'rgba(244,114,182,.15)' : 'transparent', color: symmetryMode ? '#f9a8d4' : '#94a3b8', cursor: 'pointer' } }, symmetryMode ? '\u2705 Sym' : '\uD83E\uDE9E Sym')
+              el('button', { type: 'button', onClick: function () { upd('symmetryMode', !symmetryMode); }, 'aria-pressed': symmetryMode, 'aria-label': __alloAST('stem.archstudio.a11y_symmetry_mirror_edits_across_x_equals_zero', 'Symmetry: mirror edits across X equals zero'), title: t('stem.archstudio.mirror_place_paint_and_erase_edits_across_x','Mirror place, paint, and erase edits across X=0'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: symmetryMode ? '2px solid #f472b6' : '1px solid #334155', borderRadius: 6, background: symmetryMode ? 'rgba(244,114,182,.15)' : 'transparent', color: symmetryMode ? '#f9a8d4' : '#94a3b8', cursor: 'pointer' } }, symmetryMode ? __alloT('stem.archstudio.btn_sym_on', '\u2705 Sym') : __alloT('stem.archstudio.btn_sym_off', '\uD83E\uDE9E Sym'))
             )
           ),
 
@@ -8340,10 +8342,10 @@ function __alloAST(k, fb) {
 
           // Budget bar (when enabled)
           budgetEnabled && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: overBudget ? '#f87171' : '#f59e0b', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83D\uDCB0 Budget'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: overBudget ? '#f87171' : '#f59e0b', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_budget', '\uD83D\uDCB0 Budget')),
             el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 10, marginBottom: 3 } },
-              el('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Spent: \uD83D\uDCB2' + totalCost),
-              el('span', { style: { color: overBudget ? '#f87171' : '#4ade80', fontWeight: 700 } }, 'Left: \uD83D\uDCB2' + budgetRemaining)
+              el('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.archstudio.budget_spent_prefix', 'Spent: \uD83D\uDCB2') + totalCost),
+              el('span', { style: { color: overBudget ? '#f87171' : '#4ade80', fontWeight: 700 } }, __alloT('stem.archstudio.budget_left_prefix', 'Left: \uD83D\uDCB2') + budgetRemaining)
             ),
             el('div', { style: { height: 8, background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 4, overflow: 'hidden', border: '1px solid var(--allo-stem-border, #334155)' } },
               el('div', { style: { height: '100%', width: Math.min(100, budgetPct) + '%', background: overBudget ? 'linear-gradient(90deg,#ef4444,#dc2626)' : budgetPct > 75 ? 'linear-gradient(90deg,#f59e0b,#d97706)' : 'linear-gradient(90deg,#22c55e,#16a34a)', borderRadius: 4, transition: 'width 0.3s ease' } })
@@ -8363,7 +8365,7 @@ function __alloAST(k, fb) {
             if (!rows.length) return null;
             var sum = rows.reduce(function(s, r) { return s + r.cost; }, 0) || 1;
             return el('div', { style: { marginTop: 6 } },
-              el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 3 } }, 'Cost by material'),
+              el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 3 } }, __alloT('stem.archstudio.heading_cost_by_material', 'Cost by material')),
               el('div', { style: { display: 'flex', height: 10, borderRadius: 4, overflow: 'hidden', border: '1px solid var(--allo-stem-border, #334155)' } },
                 rows.map(function(r) { return el('div', { key: r.m.id, title: r.m.label + ': ' + r.count + ' x $' + (matCostLookup[r.m.id] || 0) + ' = $' + r.cost, style: { width: (r.cost / sum * 100) + '%', background: r.m.color } }); })
               ),
@@ -8381,7 +8383,7 @@ function __alloAST(k, fb) {
 
           // Challenge Panel
           showChallenges && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83C\uDFC6 Challenges (' + completedCount + '/10)'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_challenges_prefix', '\uD83C\uDFC6 Challenges (') + completedCount + '/10)'),
             el('div', { style: { display: 'flex', flexDirection: 'column', gap: 2, maxHeight: 200, overflowY: 'auto' } },
               challenges.map(function (chItem) {
                 var done = !!completedChallenges[chItem.id];
@@ -8395,7 +8397,7 @@ function __alloAST(k, fb) {
                   el('span', { style: { fontSize: 13, flexShrink: 0 } }, done ? '\u2705' : chItem.icon),
                   el('div', { style: { flex: 1, minWidth: 0 } },
                     el('div', { style: { fontWeight: 700, fontSize: 10 } }, chItem.title),
-                    el('div', { style: { fontSize: 10, lineHeight: 1.35, color: done ? '#22c55e' : '#94a3b8' } }, done ? 'Done!' : chItem.desc)
+                    el('div', { style: { fontSize: 10, lineHeight: 1.35, color: done ? '#22c55e' : '#94a3b8' } }, done ? __alloT('stem.archstudio.challenge_done', 'Done!') : chItem.desc)
                   ),
                   el('span', { style: { fontSize: 11, color: done ? '#22c55e' : '#f59e0b', fontWeight: 700, flexShrink: 0 } }, done ? '\u2605' : '+' + chItem.xp)
                 );
@@ -8405,14 +8407,14 @@ function __alloAST(k, fb) {
               marginTop: 6, width: '100%', padding: '7px 10px', borderRadius: 10, border: 'none',
               background: 'linear-gradient(135deg,#b45309,#92400e)', color: '#fff',
               fontWeight: 700, fontSize: 11, cursor: 'pointer', animation: 'pulse 1.5s ease-in-out 2'
-            } }, '\uD83C\uDFC6 Claim +' + challengeProgress.challenge.xp + ' XP!')
+            } }, __alloT('stem.archstudio.btn_claim_prefix', '\uD83C\uDFC6 Claim +') + challengeProgress.challenge.xp + __alloT('stem.archstudio.btn_claim_xp_suffix', ' XP!'))
           ),
 
           // Gallery Panel
           showGallery && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83D\uDCBE Saved Builds (' + galleryItems.length + ')'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_saved_builds_prefix', '\uD83D\uDCBE Saved Builds (') + galleryItems.length + ')'),
             galleryItems.length === 0
-              ? el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 6 } }, 'No saved builds yet. Click \uD83D\uDCBE Save!')
+              ? el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)', padding: 6 } }, __alloT('stem.archstudio.gallery_empty_hint', 'No saved builds yet. Click \uD83D\uDCBE Save!'))
               : el('div', { style: { display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 200, overflowY: 'auto' } },
                 galleryItems.map(function (item) {
                   return el('div', { key: item.id, style: { display: 'flex', alignItems: 'center', gap: 4, padding: '5px 6px', background: 'rgba(30,41,59,.5)', borderRadius: 8, border: '1px solid var(--allo-stem-border, #334155)' } },
@@ -8429,7 +8431,7 @@ function __alloAST(k, fb) {
 
           // Earthquake Simulator
           el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#f87171', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83C\uDF0B Earthquake Test'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#f87171', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_earthquake_test', '\uD83C\uDF0B Earthquake Test')),
             el('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 } },
               el('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', minWidth: 20 } }, quakeIntensity + '/10'),
               el('input', { type: 'range', 'aria-label': t('stem.archstudio.quake_intensity', 'quake intensity'), 'aria-valuetext': quakeIntensity + '/10', min: 1, max: 10, value: quakeIntensity, onChange: function (e) { upd('quakeIntensity', parseInt(e.target.value)); }, style: { flex: 1, minWidth: 0, height: 44, accentColor: '#ef4444' } })
@@ -8438,15 +8440,15 @@ function __alloAST(k, fb) {
               width: '100%', padding: '6px 10px', borderRadius: 8, border: 'none',
               background: !showReplay && blocks.length ? 'linear-gradient(135deg,#b91c1c,#991b1b)' : 'rgba(71,85,105,.3)',
               color: !showReplay && blocks.length ? '#fff' : '#475569', fontWeight: 700, fontSize: 10, cursor: !showReplay && blocks.length ? 'pointer' : 'default'
-            } }, '\uD83C\uDF0B Shake! (Intensity ' + quakeIntensity + ')'),
+            } }, __alloT('stem.archstudio.btn_shake_prefix', '\uD83C\uDF0B Shake! (Intensity ') + quakeIntensity + ')'),
             quakeResult && el('div', { style: { marginTop: 4, padding: '5px 8px', background: quakeResult.pct >= 70 ? 'rgba(34,197,94,.12)' : 'rgba(239,68,68,.12)', border: '1px solid ' + (quakeResult.pct >= 70 ? 'rgba(34,197,94,.3)' : 'rgba(239,68,68,.3)'), borderRadius: 8, fontSize: 11, color: quakeResult.pct >= 70 ? '#4ade80' : '#fca5a5', lineHeight: 1.4 } },
-              quakeResult.rating + ' \u2022 ' + quakeResult.pct + '% survived \u2022 ' + quakeResult.fallen + ' fell'
+              quakeResult.rating + ' \u2022 ' + quakeResult.pct + __alloT('stem.archstudio.quake_survived_sep', '% survived \u2022 ') + quakeResult.fallen + __alloT('stem.archstudio.quake_fell_suffix', ' fell')
             )
           ),
 
           // Copy Region (Duplicate)
           el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83D\uDCCB Duplicate Build'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_duplicate_build', '\uD83D\uDCCB Duplicate Build')),
             el('div', { style: { display: 'flex', gap: 3 } },
               el('button', { type: 'button', onClick: function () { duplicateBuild(buildW + 1, 0, 0); }, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to duplicate the build' : t('stem.archstudio.copy_to_the_right', 'Copy to the right'), 'aria-label': t('stem.archstudio.copy_to_the_right', 'Copy to the right'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u27A1\uFE0F +X'),
               el('button', { type: 'button', onClick: function () { duplicateBuild(0, 0, buildD + 1); }, disabled: showReplay || !blocks.length, title: showReplay ? 'Exit construction replay to duplicate the build' : t('stem.archstudio.copy_forward', 'Copy forward'), 'aria-label': t('stem.archstudio.copy_forward', 'Copy forward'), style: { flex: 1, padding: '5px 4px', fontSize: 10, fontWeight: 600, border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6, background: 'transparent', color: !showReplay && blocks.length ? '#94a3b8' : '#475569', cursor: !showReplay && blocks.length ? 'pointer' : 'default' } }, '\u2B07\uFE0F +Z'),
@@ -8456,12 +8458,12 @@ function __alloAST(k, fb) {
 
           // Real-World Scale
           totalBlocks > 0 && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83D\uDCCF Real-World Scale'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_real_world_scale', '\uD83D\uDCCF Real-World Scale')),
             el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6, background: 'rgba(30,41,59,.5)', borderRadius: 8, padding: '6px 8px' } },
               el('div', null, '\uD83D\uDCCF ' + realW + 'm \u00D7 ' + realD + 'm \u00D7 ' + realH + 'm'),
-              el('div', null, '\uD83D\uDCCF ' + realWFt + 'ft wide \u00D7 ' + realHFt + 'ft tall'),
-              el('div', null, '\uD83D\uDCE6 Volume: ' + realVolM3.toFixed(1) + ' m\u00B3'),
-              el('div', null, '\u2696\uFE0F Est. weight: ' + realWeightTons.toFixed(1) + ' tonnes'),
+              el('div', null, '\uD83D\uDCCF ' + realWFt + __alloT('stem.archstudio.scale_ft_wide_sep', 'ft wide \u00D7 ') + realHFt + __alloT('stem.archstudio.scale_ft_tall_suffix', 'ft tall')),
+              el('div', null, __alloT('stem.archstudio.scale_volume_prefix', '\uD83D\uDCE6 Volume: ') + realVolM3.toFixed(1) + ' m\u00B3'),
+              el('div', null, __alloT('stem.archstudio.scale_weight_prefix', '\u2696\uFE0F Est. weight: ') + realWeightTons.toFixed(1) + __alloT('stem.archstudio.scale_tonnes_suffix', ' tonnes')),
               scaleComparisons.length > 0 && el('div', { style: { color: '#fbbf24', fontWeight: 600, marginTop: 2 } }, '\uD83C\uDFD7\uFE0F ' + scaleComparisons[0])
             )
           ),
@@ -8469,8 +8471,8 @@ function __alloAST(k, fb) {
           // Architecture Styles Guide + Column Buckling & Beam-Span Deflection Lab
           showStyleGuide && el('div', null,
             el('style', null, '.theme-contrast #arch-studio-region .arch-w34-card{background:#000!important;border-color:#ffff00!important;color:#ffff00!important;}.theme-contrast #arch-studio-region .arch-w34-card button{background:#000!important;color:#ffff00!important;border-color:#ffff00!important;}.theme-contrast #arch-studio-region .arch-w34-card button[aria-pressed=true]{border-color:#00ff00!important;color:#00ff00!important;}'),
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#fdba74', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83C\uDFDB\uFE0F Architecture Styles'),
-            el('div', { tabIndex: 0, role: 'region', 'aria-label': tr('stem.archstudio.styles_list_aria', 'Architecture styles list'), style: { display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 280, overflowY: 'auto' } },
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#fdba74', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_architecture_styles', '\uD83C\uDFDB\uFE0F Architecture Styles')),
+            el('div', { tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.archstudio.styles_list_aria', 'Architecture styles list'), style: { display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 280, overflowY: 'auto' } },
               archStyles.map(function (st) {
                 return el('div', { key: st.name, style: { padding: '6px 8px', background: 'rgba(30,41,59,.5)', borderRadius: 8, border: '1px solid var(--allo-stem-border, #334155)' } },
                   el('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginBottom: 3 } },
@@ -8501,61 +8503,61 @@ function __alloAST(k, fb) {
               var wDoubleL = Math.max(12, Math.round((calc.doubleSpanDeflectionMm / barMax) * 110));
               var wDoubleH = Math.max(3, Math.round((calc.doubleDepthDeflectionMm / barMax) * 110));
               var bucklingChoices = [
-                { id: 'x2', label: tr('stem.archstudio.buckling_choice_x2', 'Doubles (2x) because the beam is twice as long') },
-                { id: 'x4', label: tr('stem.archstudio.buckling_choice_x4', 'Quadruples (4x) like the square of the span') },
-                { id: 'x8', label: tr('stem.archstudio.buckling_choice_x8', 'Multiplies by 8x (L^3), while doubling depth h cuts sag by 8x') }
+                { id: 'x2', label: __alloT('stem.archstudio.buckling_choice_x2', 'Doubles (2x) because the beam is twice as long') },
+                { id: 'x4', label: __alloT('stem.archstudio.buckling_choice_x4', 'Quadruples (4x) like the square of the span') },
+                { id: 'x8', label: __alloT('stem.archstudio.buckling_choice_x8', 'Multiplies by 8x (L^3), while doubling depth h cuts sag by 8x') }
               ];
               var handleBucklingReveal = function () {
                 if (!forecastChoice || revealed) return;
                 var isCorrect = forecastChoice === 'x8';
-                var xpRes = _archConsumeLabRevealXp(_latestCtxRef.current || ctx, 'archStudio_lab_buckling_v1', isCorrect, 15, tr('stem.archstudio.xp_buckling_lab', 'Beam Deflection & Buckling Forecast'), d.labRevealConsumedByProfile);
+                var xpRes = _archConsumeLabRevealXp(_latestCtxRef.current || ctx, 'archStudio_lab_buckling_v1', isCorrect, 15, __alloT('stem.archstudio.xp_buckling_lab', 'Beam Deflection & Buckling Forecast'), d.labRevealConsumedByProfile);
                 var blPatch = { bucklingLab: _safeMerge({}, bl, { revealed: true, lastAwarded: xpRes.awarded, lastCorrect: isCorrect }) };
                 if (xpRes.nextPersistedByProfile) blPatch.labRevealConsumedByProfile = xpRes.nextPersistedByProfile;
                 upd(blPatch);
-                if (announceToSR) announceToSR(tr('stem.archstudio.sr_buckling_revealed', 'Beam deflection forecast revealed. Doubling span multiplies sag by 8 times.'));
+                if (announceToSR) announceToSR(__alloT('stem.archstudio.sr_buckling_revealed', 'Beam deflection forecast revealed. Doubling span multiplies sag by 8 times.'));
               };
               return el('section', { className: 'arch-w34-card', 'data-arch-buckling-lab': 'true', 'aria-labelledby': 'arch-buckling-heading', style: { marginTop: 10, padding: '10px', borderRadius: 10, background: '#0f172a', border: '1px solid #38bdf8', color: '#e2e8f0' } },
-                el('h4', { id: 'arch-buckling-heading', style: { margin: '0 0 6px', fontSize: 12, fontWeight: 800, color: '#7dd3fc' } }, '\uD83C\uDF09 ' + tr('stem.archstudio.buckling_lab_title', 'Column Buckling & Beam-Span Deflection Lab')),
-                el('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#cbd5e1', lineHeight: 1.45 } }, tr('stem.archstudio.buckling_lab_intro', 'Vary span L, beam depth h, material stiffness E, and load P to inspect Euler buckling P_cr = pi^2 E I / (K L)^2 and mid-span sag delta = P L^3 / (48 E I).')),
+                el('h4', { id: 'arch-buckling-heading', style: { margin: '0 0 6px', fontSize: 12, fontWeight: 800, color: '#7dd3fc' } }, '\uD83C\uDF09 ' + __alloT('stem.archstudio.buckling_lab_title', 'Column Buckling & Beam-Span Deflection Lab')),
+                el('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#cbd5e1', lineHeight: 1.45 } }, __alloT('stem.archstudio.buckling_lab_intro', 'Vary span L, beam depth h, material stiffness E, and load P to inspect Euler buckling P_cr = pi^2 E I / (K L)^2 and mid-span sag delta = P L^3 / (48 E I).')),
                 el('div', { style: { display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 8 } },
                   el('div', null,
                     el('label', { htmlFor: 'arch-bl-span', style: { display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#e2e8f0', fontWeight: 700 } },
-                      el('span', null, tr('stem.archstudio.buckling_span_label', 'Span L (m)')),
+                      el('span', null, __alloT('stem.archstudio.buckling_span_label', 'Span L (m)')),
                       el('span', { style: { color: '#7dd3fc', fontFamily: 'monospace' } }, spanM + ' m')
                     ),
                     el('input', { id: 'arch-bl-span', type: 'range', min: 2, max: 12, step: 1, value: spanM,
-                      'aria-label': tr('stem.archstudio.buckling_span_aria', 'Bridge span length in meters'),
-                      'aria-valuetext': tr('stem.archstudio.buckling_span_vtext', '{val} meters').replace('{val}', spanM),
+                      'aria-label': __alloT('stem.archstudio.buckling_span_aria', 'Bridge span length in meters'),
+                      'aria-valuetext': __alloT('stem.archstudio.buckling_span_vtext', '{val} meters').replace('{val}', spanM),
                       onChange: function (e) { setBL({ spanM: parseInt(e.target.value, 10) }); },
                       style: { width: '100%', minHeight: 36, accentColor: '#38bdf8' }
                     })
                   ),
                   el('div', null,
                     el('label', { htmlFor: 'arch-bl-depth', style: { display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#e2e8f0', fontWeight: 700 } },
-                      el('span', null, tr('stem.archstudio.buckling_depth_label', 'Beam depth h (cm)')),
+                      el('span', null, __alloT('stem.archstudio.buckling_depth_label', 'Beam depth h (cm)')),
                       el('span', { style: { color: '#86efac', fontFamily: 'monospace' } }, depthCm + ' cm')
                     ),
                     el('input', { id: 'arch-bl-depth', type: 'range', min: 10, max: 40, step: 2, value: depthCm,
-                      'aria-label': tr('stem.archstudio.buckling_depth_aria', 'Beam depth in centimeters'),
-                      'aria-valuetext': tr('stem.archstudio.buckling_depth_vtext', '{val} centimeters').replace('{val}', depthCm),
+                      'aria-label': __alloT('stem.archstudio.buckling_depth_aria', 'Beam depth in centimeters'),
+                      'aria-valuetext': __alloT('stem.archstudio.buckling_depth_vtext', '{val} centimeters').replace('{val}', depthCm),
                       onChange: function (e) { setBL({ depthCm: parseInt(e.target.value, 10) }); },
                       style: { width: '100%', minHeight: 36, accentColor: '#4ade80' }
                     })
                   ),
                   el('div', null,
                     el('label', { htmlFor: 'arch-bl-load', style: { display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#e2e8f0', fontWeight: 700 } },
-                      el('span', null, tr('stem.archstudio.buckling_load_label', 'Load P (kN)')),
+                      el('span', null, __alloT('stem.archstudio.buckling_load_label', 'Load P (kN)')),
                       el('span', { style: { color: '#fde68a', fontFamily: 'monospace' } }, loadKn + ' kN')
                     ),
                     el('input', { id: 'arch-bl-load', type: 'range', min: 10, max: 200, step: 10, value: loadKn,
-                      'aria-label': tr('stem.archstudio.buckling_load_aria', 'Applied load in kilonewtons'),
-                      'aria-valuetext': tr('stem.archstudio.buckling_load_vtext', '{val} kilonewtons').replace('{val}', loadKn),
+                      'aria-label': __alloT('stem.archstudio.buckling_load_aria', 'Applied load in kilonewtons'),
+                      'aria-valuetext': __alloT('stem.archstudio.buckling_load_vtext', '{val} kilonewtons').replace('{val}', loadKn),
                       onChange: function (e) { setBL({ loadKn: parseInt(e.target.value, 10) }); },
                       style: { width: '100%', minHeight: 36, accentColor: '#fbbf24' }
                     })
                   )
                 ),
-                el('div', { role: 'group', 'aria-label': tr('stem.archstudio.buckling_mat_group', 'Beam material stiffness'), style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 4, marginBottom: 6 } },
+                el('div', { role: 'group', 'aria-label': __alloT('stem.archstudio.buckling_mat_group', 'Beam material stiffness'), style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 4, marginBottom: 6 } },
                   [['wood', 'Wood 11 GPa'], ['stone', 'Stone 45 GPa'], ['steel', 'Steel 200 GPa']].map(function (mItem) {
                     var activeM = materialId === mItem[0];
                     return el('button', { key: mItem[0], type: 'button', 'aria-pressed': activeM, onClick: function () { setBL({ materialId: mItem[0] }); },
@@ -8563,7 +8565,7 @@ function __alloAST(k, fb) {
                     }, mItem[1]);
                   })
                 ),
-                el('div', { role: 'group', 'aria-label': tr('stem.archstudio.buckling_end_group', 'Column end restraint factor K'), style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 4, marginBottom: 8 } },
+                el('div', { role: 'group', 'aria-label': __alloT('stem.archstudio.buckling_end_group', 'Column end restraint factor K'), style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 4, marginBottom: 8 } },
                   [[0.5, 'Fixed K=0.5'], [1.0, 'Pinned K=1.0'], [2.0, 'Free K=2.0']].map(function (kItem) {
                     var activeK = endFactorK === kItem[0];
                     return el('button', { key: String(kItem[0]), type: 'button', 'aria-pressed': activeK, onClick: function () { setBL({ endFactorK: kItem[0] }); },
@@ -8572,7 +8574,7 @@ function __alloAST(k, fb) {
                   })
                 ),
                 el('svg', { role: 'img', viewBox: '0 0 320 138',
-                  'aria-label': tr('stem.archstudio.buckling_svg_aria', 'Beam deflection and Euler buckling diagram: span {span} m, depth {depth} cm, sag {sag} mm, doubled span sag {sag2} mm, Euler critical load {pcr} kN.').replace('{span}', spanM).replace('{depth}', depthCm).replace('{sag}', calc.deflectionMm).replace('{sag2}', calc.doubleSpanDeflectionMm).replace('{pcr}', calc.eulerCriticalKn),
+                  'aria-label': __alloT('stem.archstudio.buckling_svg_aria', 'Beam deflection and Euler buckling diagram: span {span} m, depth {depth} cm, sag {sag} mm, doubled span sag {sag2} mm, Euler critical load {pcr} kN.').replace('{span}', spanM).replace('{depth}', depthCm).replace('{sag}', calc.deflectionMm).replace('{sag2}', calc.doubleSpanDeflectionMm).replace('{pcr}', calc.eulerCriticalKn),
                   style: { display: 'block', width: '100%', height: 'auto', borderRadius: 8, background: '#020617', border: '1px solid #334155', marginBottom: 8 } },
                   el('line', { x1: 24, y1: 36, x2: 186, y2: 36, stroke: '#64748b', strokeWidth: 1.2, strokeDasharray: '4 3' }),
                   el('path', { d: 'M 24 36 Q 105 ' + (36 + sagVis * 2) + ' 186 36', fill: 'none', stroke: calc.withinServiceLimit ? '#38bdf8' : '#f87171', strokeWidth: 4, strokeLinecap: 'round' }),
@@ -8593,12 +8595,12 @@ function __alloAST(k, fb) {
                     'Safety factor P_cr/P = ' + calc.safetyFactor + 'x (' + (calc.bucklingSafe ? 'Buckling safe' : 'Buckling risk!') + ')')
                 ),
                 el('div', { className: 'sr-only' },
-                  el('table', { 'aria-label': tr('stem.archstudio.buckling_table_aria', 'Beam deflection and Euler buckling comparison table') },
-                    el('caption', null, tr('stem.archstudio.buckling_table_caption', 'Scaling comparison for span L and beam depth h')),
+                  el('table', { 'aria-label': __alloT('stem.archstudio.buckling_table_aria', 'Beam deflection and Euler buckling comparison table') },
+                    el('caption', null, __alloT('stem.archstudio.buckling_table_caption', 'Scaling comparison for span L and beam depth h')),
                     el('thead', null, el('tr', null,
-                      el('th', { scope: 'col' }, tr('stem.archstudio.buckling_col_case', 'Case')),
-                      el('th', { scope: 'col' }, tr('stem.archstudio.buckling_col_sag', 'Mid-span sag (mm)')),
-                      el('th', { scope: 'col' }, tr('stem.archstudio.buckling_col_pcr', 'Euler P_cr (kN)'))
+                      el('th', { scope: 'col' }, __alloT('stem.archstudio.buckling_col_case', 'Case')),
+                      el('th', { scope: 'col' }, __alloT('stem.archstudio.buckling_col_sag', 'Mid-span sag (mm)')),
+                      el('th', { scope: 'col' }, __alloT('stem.archstudio.buckling_col_pcr', 'Euler P_cr (kN)'))
                     )),
                     el('tbody', null,
                       el('tr', null, el('th', { scope: 'row' }, 'Baseline (L=' + spanM + 'm, h=' + depthCm + 'cm)'), el('td', null, calc.deflectionMm), el('td', null, calc.eulerCriticalKn)),
@@ -8608,7 +8610,7 @@ function __alloAST(k, fb) {
                   )
                 ),
                 el('div', { 'data-arch-buckling-forecast': 'true', style: { padding: 8, borderRadius: 8, background: '#1e293b', border: '1px solid #475569' } },
-                  el('div', { style: { fontSize: 11, fontWeight: 800, color: '#fde68a', marginBottom: 5 } }, tr('stem.archstudio.buckling_forecast_prompt', 'Forecast before reveal: Double bridge span L while keeping depth h, material E, and load P fixed. How does sag change?')),
+                  el('div', { style: { fontSize: 11, fontWeight: 800, color: '#fde68a', marginBottom: 5 } }, __alloT('stem.archstudio.buckling_forecast_prompt', 'Forecast before reveal: Double bridge span L while keeping depth h, material E, and load P fixed. How does sag change?')),
                   el('div', { style: { display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 6 } },
                     bucklingChoices.map(function (chItem) {
                       var selectedC = forecastChoice === chItem.id;
@@ -8621,18 +8623,18 @@ function __alloAST(k, fb) {
                   el('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
                     el('button', { type: 'button', 'data-arch-buckling-reveal': 'true', disabled: !forecastChoice || revealed, onClick: handleBucklingReveal,
                       style: { padding: '6px 10px', borderRadius: 6, border: '1px solid #38bdf8', background: !forecastChoice || revealed ? '#334155' : '#0369a1', color: '#f8fafc', fontSize: 10, fontWeight: 700, cursor: !forecastChoice || revealed ? 'default' : 'pointer' }
-                    }, tr('stem.archstudio.buckling_reveal_btn', 'Reveal & Check')),
+                    }, __alloT('stem.archstudio.buckling_reveal_btn', 'Reveal & Check')),
                     el('button', { type: 'button', 'data-arch-buckling-reset': 'true', onClick: function () { setBL({ forecastChoice: '', revealed: false, lastAwarded: false, lastCorrect: false }); },
                       style: { padding: '6px 10px', borderRadius: 6, border: '1px solid #64748b', background: '#0f172a', color: '#cbd5e1', fontSize: 10, fontWeight: 700, cursor: 'pointer' }
-                    }, tr('stem.archstudio.buckling_reset_btn', 'Reset Forecast'))
+                    }, __alloT('stem.archstudio.buckling_reset_btn', 'Reset Forecast'))
                   ),
                   revealed && el('div', { role: 'status', 'data-arch-buckling-result': 'true', style: { marginTop: 7, padding: 8, borderRadius: 6, background: '#0f172a', border: '1px solid ' + (forecastChoice === 'x8' ? '#4ade80' : '#fbbf24'), fontSize: 10, lineHeight: 1.5, color: '#e2e8f0' } },
                     el('strong', { style: { color: forecastChoice === 'x8' ? '#86efac' : '#fde68a', display: 'block', marginBottom: 3 } },
                       forecastChoice === 'x8'
-                        ? tr('stem.archstudio.buckling_correct', 'Exact match! Sag scales cubically with L^3 -> 8x increase.') + (lastAwarded ? ' (+15 XP)' : '')
-                        : tr('stem.archstudio.buckling_why_heading', 'Not quite — check the cubic scaling law:')
+                        ? __alloT('stem.archstudio.buckling_correct', 'Exact match! Sag scales cubically with L^3 -> 8x increase.') + (lastAwarded ? ' (+15 XP)' : '')
+                        : __alloT('stem.archstudio.buckling_why_heading', 'Not quite — check the cubic scaling law:')
                     ),
-                    el('div', null, tr('stem.archstudio.buckling_whynot', 'Why not 2x? Doubling a bridge span does not only double how much it sags: because delta = P L^3 / (48 E I), doubling span L from {span} m to {span2} m multiplies sag 8x ({s1} mm -> {s2} mm) and cuts Euler buckling P_cr to 1/4 ({p1} kN -> {p2} kN), while doubling depth h cuts beam sag 8x ({s3} mm) and raises weak-axis column buckling P_cr to {p3} kN.').replace('{span}', spanM).replace('{span2}', spanM * 2).replace('{s1}', calc.deflectionMm).replace('{s2}', calc.doubleSpanDeflectionMm).replace('{s3}', calc.doubleDepthDeflectionMm).replace('{p1}', calc.eulerCriticalKn).replace('{p2}', calc.doubleSpanCritKn).replace('{p3}', calc.doubleDepthCritKn))
+                    el('div', null, __alloT('stem.archstudio.buckling_whynot', 'Why not 2x? Doubling a bridge span does not only double how much it sags: because delta = P L^3 / (48 E I), doubling span L from {span} m to {span2} m multiplies sag 8x ({s1} mm -> {s2} mm) and cuts Euler buckling P_cr to 1/4 ({p1} kN -> {p2} kN), while doubling depth h cuts beam sag 8x ({s3} mm) and raises weak-axis column buckling P_cr to {p3} kN.').replace('{span}', spanM).replace('{span2}', spanM * 2).replace('{s1}', calc.deflectionMm).replace('{s2}', calc.doubleSpanDeflectionMm).replace('{s3}', calc.doubleDepthDeflectionMm).replace('{p1}', calc.eulerCriticalKn).replace('{p2}', calc.doubleSpanCritKn).replace('{p3}', calc.doubleDepthCritKn))
                   )
                 )
               );
@@ -8641,14 +8643,14 @@ function __alloAST(k, fb) {
 
           // Construction Phases
           showPhases && phases.length > 0 && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#5eead4', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83C\uDFD7\uFE0F Construction Phases'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#5eead4', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_construction_phases', '\uD83C\uDFD7\uFE0F Construction Phases')),
             el('div', { style: { display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 220, overflowY: 'auto' } },
               phases.map(function (ph, pi) {
                 var phPct = totalBlocks > 0 ? Math.round((ph.cumulative / totalBlocks) * 100) : 0;
                 return el('div', { key: pi, style: { padding: '5px 8px', background: 'rgba(30,41,59,.5)', borderRadius: 8, border: '1px solid var(--allo-stem-border, #334155)' } },
                   el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 } },
                     el('span', { style: { fontWeight: 700, fontSize: 10, color: '#f8fafc' } }, (pi + 1) + '. ' + ph.name),
-                    el('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Y=' + ph.y + ' \u2022 ' + ph.count + ' blocks')
+                    el('span', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Y=' + ph.y + ' \u2022 ' + ph.count + __alloT('stem.archstudio.phase_blocks_suffix', ' blocks'))
                   ),
                   el('div', { style: { height: 4, background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 2, overflow: 'hidden', marginBottom: 2 } },
                     el('div', { style: { height: '100%', width: phPct + '%', background: 'linear-gradient(90deg,#2dd4bf,#14b8a6)', borderRadius: 2 } })
@@ -8661,19 +8663,19 @@ function __alloAST(k, fb) {
 
           // Share / Import-Export
           showShare && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#a5b4fc', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83D\uDCE4 Share Build'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#a5b4fc', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_share_build', '\uD83D\uDCE4 Share Build')),
             el('button', { type: 'button', onClick: exportShareCode, disabled: !blocks.length, style: {
               width: '100%', padding: '6px 10px', borderRadius: 8, border: 'none', marginBottom: 4,
               background: blocks.length ? 'linear-gradient(135deg,#6366f1,#4f46e5)' : 'rgba(71,85,105,.3)',
               color: blocks.length ? '#fff' : '#475569', fontWeight: 700, fontSize: 10, cursor: blocks.length ? 'pointer' : 'default'
-            } }, '\uD83D\uDCCB Copy Share Code'),
+            } }, __alloT('stem.archstudio.btn_copy_share_code', '\uD83D\uDCCB Copy Share Code')),
             shareCode && el('div', { style: { marginBottom: 4 } },
               el('textarea', { value: shareCode, readOnly: true, 'aria-label': t('stem.archstudio.share_code', 'Share code to copy'), onClick: function (e) { e.target.select(); }, style: {
                 width: '100%', height: 50, padding: 6, background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: 6,
                 color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: 10, fontFamily: 'monospace', resize: 'none'
               }, className: 'outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1' })
             ),
-            el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: 4 } }, 'Paste a code below to import:'),
+            el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: 4 } }, __alloT('stem.archstudio.share_paste_hint', 'Paste a code below to import:')),
             el('div', { style: { display: 'flex', gap: 3 } },
               el('input', { type: 'text', placeholder: t('stem.archstudio.paste_share_code', 'Paste share code...'), value: d.importCode || '',
                 'aria-label': t('stem.archstudio.paste_share_code_to_import_a_design', 'Paste share code to import a design'),
@@ -8689,19 +8691,19 @@ function __alloAST(k, fb) {
 
           // Keyboard Shortcuts Reference
           el('div', { style: { marginTop: 4, padding: '6px 8px', background: 'rgba(15,23,42,.5)', borderRadius: 8, border: '1px solid var(--allo-stem-border, #1e293b)' } },
-            el('div', { style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #475569)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 } }, '\u2328\uFE0F Shortcuts'),
+            el('div', { style: { fontSize: 11, fontWeight: 700, color: 'var(--allo-stem-text-soft, #475569)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 } }, __alloT('stem.archstudio.heading_shortcuts', '\u2328\uFE0F Shortcuts')),
             el('div', { style: { fontSize: 10, color: 'var(--allo-stem-text-soft, #64748b)', lineHeight: 1.6 } },
-              el('div', null, 'Ctrl+Z Undo \u2022 Ctrl+Y or Ctrl+Shift+Z Redo'),
-              el('div', null, 'P Place \u2022 E Erase \u2022 A Paint \u2022 I Pick'),
-              el('div', null, '1-4 Modes \u2022 R Rotate \u2022 Page Up/Down Floor'),
-              el('div', null, 'D Duplicate selected \u2022 Delete Remove \u2022 Esc Deselect'),
-              el('div', null, 'S Screenshot \u2022 G Gravity')
+              el('div', null, __alloT('stem.archstudio.shortcut_undo_redo', 'Ctrl+Z Undo \u2022 Ctrl+Y or Ctrl+Shift+Z Redo')),
+              el('div', null, __alloT('stem.archstudio.shortcut_tools', 'P Place \u2022 E Erase \u2022 A Paint \u2022 I Pick')),
+              el('div', null, __alloT('stem.archstudio.shortcut_modes_floor', '1-4 Modes \u2022 R Rotate \u2022 Page Up/Down Floor')),
+              el('div', null, __alloT('stem.archstudio.shortcut_edit_selection', 'D Duplicate selected \u2022 Delete Remove \u2022 Esc Deselect')),
+              el('div', null, __alloT('stem.archstudio.shortcut_shot_gravity', 'S Screenshot \u2022 G Gravity'))
             )
           ),
 
           // ── Random Build Generator ──
           showRandomGen && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#c084fc', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83C\uDFB2 Random Generator'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#c084fc', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_random_generator', '\uD83C\uDFB2 Random Generator')),
             el('div', { style: { display: 'flex', flexDirection: 'column', gap: 3 } },
               randomPresets.map(function (preset) {
                 return el('button', { key: preset.id, type: 'button', disabled: showReplay, title: showReplay ? 'Exit construction replay to generate a build' : preset.name, onClick: function () { generateRandom(preset.id); }, style: {
@@ -8720,17 +8722,17 @@ function __alloAST(k, fb) {
 
           // ── Structural Load Heatmap Legend ──
           showHeatmap && totalBlocks > 0 && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#fca5a5', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83D\uDD25 Load Heatmap'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#fca5a5', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_load_heatmap', '\uD83D\uDD25 Load Heatmap')),
             el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5, marginBottom: 4 } },
-              'Shows load (weight supported) per block column. Blocks at the base carry the most load.'
+              __alloT('stem.archstudio.heatmap_desc', 'Shows load (weight supported) per block column. Blocks at the base carry the most load.')
             ),
             el('div', { style: { display: 'flex', alignItems: 'center', gap: 4, marginBottom: 4 } },
               el('div', { style: { flex: 1, height: 8, borderRadius: 4, background: 'linear-gradient(90deg, #22c55e, #eab308, #ef4444)' } }),
               el('div', { style: { display: 'flex', justifyContent: 'space-between', width: '100%', position: 'absolute', fontSize: 7, color: 'var(--allo-stem-text-soft, #94a3b8)', pointerEvents: 'none' } })
             ),
             el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
-              el('span', null, 'Low'),
-              el('span', null, 'Max: ' + maxLoad.toFixed(1))
+              el('span', null, __alloT('stem.archstudio.heatmap_low', 'Low')),
+              el('span', null, __alloT('stem.archstudio.heatmap_max_prefix', 'Max: ') + maxLoad.toFixed(1))
             ),
             el('div', { style: { display: 'flex', flexDirection: 'column', gap: 2, marginTop: 4, maxHeight: 120, overflowY: 'auto' } },
               Object.keys(blockLoads).sort(function (a, b) { return blockLoads[b] - blockLoads[a]; }).slice(0, 10).map(function (key) {
@@ -8750,7 +8752,7 @@ function __alloAST(k, fb) {
 
           // ── Achievement Badges ──
           showBadges && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#fdba74', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83C\uDFC5 Badges (' + badgeCount + '/' + badges.length + ')'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#fdba74', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_badges_prefix', '\uD83C\uDFC5 Badges (') + badgeCount + '/' + badges.length + ')'),
             el('div', { style: { display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 280, overflowY: 'auto' } },
               badges.map(function (badge) {
                 var earned = !!earnedBadges[badge.id];
@@ -8768,16 +8770,16 @@ function __alloAST(k, fb) {
 
           // ── Wind Resistance ──
           totalBlocks > 0 && el('div', null,
-            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#5eead4', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, '\uD83C\uDF2C\uFE0F Wind Resistance'),
+            el('div', { style: { fontSize: 10, fontWeight: 700, color: '#5eead4', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 4 } }, __alloT('stem.archstudio.heading_wind_resistance', '\uD83C\uDF2C\uFE0F Wind Resistance')),
             el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6, background: 'rgba(30,41,59,.5)', borderRadius: 8, padding: '6px 8px' } },
-              el('div', null, windAnalysis.emoji + ' Rating: ' + windAnalysis.rating + (windAnalysis.score != null ? ' (' + windAnalysis.score + '%)' : '')),
-              el('div', null, '\uD83D\uDCD0 Frontal area: ' + windAnalysis.frontalArea + ' u\u00B2'),
-              el('div', null, '\uD83D\uDCD0 Side area: ' + windAnalysis.sideArea + ' u\u00B2'),
-              el('div', null, '\uD83C\uDF2C\uFE0F Drag coeff: ' + windAnalysis.dragCoeff),
+              el('div', null, windAnalysis.emoji + __alloT('stem.archstudio.wind_rating_prefix', ' Rating: ') + windAnalysis.rating + (windAnalysis.score != null ? ' (' + windAnalysis.score + '%)' : '')),
+              el('div', null, __alloT('stem.archstudio.wind_frontal_prefix', '\uD83D\uDCD0 Frontal area: ') + windAnalysis.frontalArea + ' u\u00B2'),
+              el('div', null, __alloT('stem.archstudio.wind_side_prefix', '\uD83D\uDCD0 Side area: ') + windAnalysis.sideArea + ' u\u00B2'),
+              el('div', null, __alloT('stem.archstudio.wind_drag_prefix', '\uD83C\uDF2C\uFE0F Drag coeff: ') + windAnalysis.dragCoeff),
               el('div', { style: { marginTop: 2, fontSize: 10, lineHeight: 1.35, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
-                parseFloat(windAnalysis.dragCoeff) > 0.8 ? '\uD83D\uDCA1 Use domes, pyramids, or cylinders to reduce drag!' :
-                parseFloat(windAnalysis.dragCoeff) > 0.5 ? '\uD83D\uDCA1 Good mix of aerodynamic shapes!' :
-                '\u2705 Very aerodynamic design!')
+                parseFloat(windAnalysis.dragCoeff) > 0.8 ? __alloT('stem.archstudio.wind_tip_high_drag', '\uD83D\uDCA1 Use domes, pyramids, or cylinders to reduce drag!') :
+                parseFloat(windAnalysis.dragCoeff) > 0.5 ? __alloT('stem.archstudio.wind_tip_good_mix', '\uD83D\uDCA1 Good mix of aerodynamic shapes!') :
+                __alloT('stem.archstudio.wind_tip_very_aero', '\u2705 Very aerodynamic design!'))
             )
           ),
 
@@ -8967,13 +8969,13 @@ function __alloAST(k, fb) {
               'aria-label': __alloAST('stem.archstudio.a11y_reset_layer_slice_filters_heatmap_replay_and_bl', 'Reset layer, slice, filters, heatmap, replay, and blueprint view settings'),
               onClick: resetArchView,
               style: { flex: '0 0 auto', padding: '4px 9px', borderRadius: 7, border: '1px solid #64748b', background: 'rgba(71,85,105,.3)', color: '#e2e8f0', cursor: 'pointer', fontSize: 10, fontWeight: 800, whiteSpace: 'nowrap' }
-            }, '\u21BA Reset View')
+            }, __alloT('stem.archstudio.btn_reset_view', '\u21BA Reset View'))
           ),
 
           // Analysis overlay (right side)
           showAnalysis && totalBlocks > 0 && el('div', { className: 'arch-studio-floating-panel arch-studio-analysis-panel', role: 'region', 'aria-label': showReplay ? 'Live build analysis' : 'Structural analysis', style: { position: 'absolute', top: 70, right: 8, width: 238, background: 'rgba(15,23,42,.93)', borderRadius: 14, padding: '12px 14px', backdropFilter: 'blur(12px)', border: '1px solid rgba(168,85,247,.35)', zIndex: 10 } },
             el('div', { className: 'arch-studio-floating-header', style: { display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 } },
-              el('div', { style: { fontSize: 10, fontWeight: 800, color: '#c4b5fd', textTransform: 'uppercase', letterSpacing: 1.2 } }, '\uD83D\uDCD0 ' + (showReplay ? 'Live Build Analysis' : 'Structural Analysis')),
+              el('div', { style: { fontSize: 10, fontWeight: 800, color: '#c4b5fd', textTransform: 'uppercase', letterSpacing: 1.2 } }, '\uD83D\uDCD0 ' + (showReplay ? __alloT('stem.archstudio.heading_live_build_analysis', 'Live Build Analysis') : __alloT('stem.archstudio.heading_structural_analysis', 'Structural Analysis'))),
               el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_close_structural_analysis', 'Close structural analysis'), onClick: function () { upd('showAnalysis', false); }, style: { marginLeft: 'auto', width: 24, height: 24, padding: 0, borderRadius: 7, border: '1px solid #475569', background: 'rgba(71,85,105,.25)', color: '#cbd5e1', cursor: 'pointer', fontSize: 14 } }, '\u00D7')
             ),
             el('div', { style: { textAlign: 'center', marginBottom: 10, padding: '8px 0', background: 'rgba(30,41,59,.6)', borderRadius: 10, border: '1px solid var(--allo-stem-border, #334155)' } },
@@ -8997,26 +8999,26 @@ function __alloAST(k, fb) {
               })
             ),
             analysis.unsupported > 0 && el('div', { style: { marginTop: 6, padding: '6px 8px', background: 'rgba(239,68,68,.12)', border: '1px solid rgba(239,68,68,.3)', borderRadius: 8, fontSize: 11, color: '#fca5a5', lineHeight: 1.4 } },
-              '\u26A0\uFE0F ' + analysis.unsupported + ' floating block' + (analysis.unsupported > 1 ? 's' : '') + '!'
+              '\u26A0\uFE0F ' + analysis.unsupported + ' ' + (analysis.unsupported > 1 ? __alloT('stem.archstudio.analysis_floating_plural', 'floating blocks!') : __alloT('stem.archstudio.analysis_floating_singular', 'floating block!'))
             )
           ),
 
           // AI Architect overlay (left side, below mode indicator)
           callGemini && showAI && el('div', { className: 'arch-studio-floating-panel arch-studio-ai-panel', role: 'region', 'aria-label': __alloAST('stem.archstudio.a11y_ai_architect_advice', 'AI Architect advice'), 'aria-busy': aiLoading, style: { position: 'absolute', top: 44, left: 8, width: 264, background: 'rgba(15,23,42,.93)', borderRadius: 14, padding: '12px 14px', backdropFilter: 'blur(12px)', border: '1px solid rgba(244,114,182,.35)', zIndex: 10 } },
             el('div', { className: 'arch-studio-floating-header', style: { display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 } },
-              el('span', { style: { fontSize: 10, fontWeight: 700, color: '#f9a8d4', textTransform: 'uppercase', letterSpacing: 1.2 } }, '\uD83E\uDD16 AI Architect'),
-              el('button', { type: 'button', onClick: askAIArchitect, disabled: aiLoading, style: { marginLeft: 'auto', background: aiLoading ? 'rgba(71,85,105,.5)' : 'linear-gradient(135deg,#f472b6,#ec4899)', border: 'none', color: '#fff', borderRadius: 7, padding: '4px 9px', fontSize: 10, fontWeight: 800, cursor: aiLoading ? 'wait' : 'pointer' } }, aiLoading ? '\u23F3 Working' : '\u2728 Ask Again'),
+              el('span', { style: { fontSize: 10, fontWeight: 700, color: '#f9a8d4', textTransform: 'uppercase', letterSpacing: 1.2 } }, __alloT('stem.archstudio.heading_ai_architect', '\uD83E\uDD16 AI Architect')),
+              el('button', { type: 'button', onClick: askAIArchitect, disabled: aiLoading, style: { marginLeft: 'auto', background: aiLoading ? 'rgba(71,85,105,.5)' : 'linear-gradient(135deg,#f472b6,#ec4899)', border: 'none', color: '#fff', borderRadius: 7, padding: '4px 9px', fontSize: 10, fontWeight: 800, cursor: aiLoading ? 'wait' : 'pointer' } }, aiLoading ? __alloT('stem.archstudio.btn_ai_working', '\u23F3 Working') : __alloT('stem.archstudio.btn_ai_ask_again', '\u2728 Ask Again')),
               el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_close_ai_architect', 'Close AI Architect'), onClick: function () { upd('showAI', false); }, style: { width: 24, height: 24, padding: 0, borderRadius: 7, border: '1px solid #475569', background: 'rgba(71,85,105,.25)', color: '#cbd5e1', cursor: 'pointer', fontSize: 14 } }, '\u00D7')
             ),
             aiLoading && el('div', { role: 'status', 'aria-live': 'polite', style: { display: 'flex', alignItems: 'center', gap: 7, marginBottom: aiAdvice ? 8 : 0, padding: '7px 8px', borderRadius: 8, background: 'rgba(244,114,182,.1)', border: '1px solid rgba(244,114,182,.24)', color: '#fbcfe8', fontSize: 10, fontWeight: 700 } },
               el('span', { 'aria-hidden': 'true', style: { animation: 'spin 1.5s linear infinite' } }, '\u2726'),
-              aiAdvice ? 'Refreshing advice for this build\u2026' : 'Analyzing your structure\u2026'
+              aiAdvice ? __alloT('stem.archstudio.ai_refreshing_advice', 'Refreshing advice for this build\u2026') : __alloT('stem.archstudio.ai_analyzing_structure', 'Analyzing your structure\u2026')
             ),
             crisisEval.isCrisis
-              ? el('div', { 'data-arch-ai-paused': 'true', style: { fontSize: 11, color: '#e2e8f0', lineHeight: 1.5 } }, tr('stem.archstudio.ai_paused_safety', 'AI Architect is paused while support resources are shown below.'))
+              ? el('div', { 'data-arch-ai-paused': 'true', style: { fontSize: 11, color: '#e2e8f0', lineHeight: 1.5 } }, __alloT('stem.archstudio.ai_paused_safety', 'AI Architect is paused while support resources are shown below.'))
               : aiAdvice
                 ? el('div', { style: { opacity: aiLoading ? .58 : 1, fontSize: 11, color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.55, whiteSpace: 'pre-line', transition: 'opacity .18s ease' } }, aiAdvice)
-                : !aiLoading && el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5 } }, 'Ask for personalized architecture tips based on this build.')
+                : !aiLoading && el('div', { style: { fontSize: 11, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5 } }, __alloT('stem.archstudio.ai_empty_prompt', 'Ask for personalized architecture tips based on this build.'))
           ),
 
           // Bottom stats bar
@@ -9054,8 +9056,8 @@ function __alloAST(k, fb) {
           role: 'alert',
           style: { padding: '10px 14px', background: '#450a0a', borderTop: '2px solid #f87171', borderBottom: '2px solid #f87171', color: '#fecaca', fontSize: 12, lineHeight: 1.5, flexShrink: 0 }
         },
-          el('strong', { style: { color: '#ffffff', display: 'block', marginBottom: 2 } }, tr('stem.archstudio.crisis_heading', 'Support is available right now — you do not have to carry this alone.')),
-          el('span', null, tr('stem.archstudio.crisis_resources', 'Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an immediate emergency. Please also tell a trusted adult, teacher, or school counselor.'))
+          el('strong', { style: { color: '#ffffff', display: 'block', marginBottom: 2 } }, __alloT('stem.archstudio.crisis_heading', 'Support is available right now — you do not have to carry this alone.')),
+          el('span', null, __alloT('stem.archstudio.crisis_resources', 'Call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741 (Crisis Text Line), or call 911 in an immediate emergency. Please also tell a trusted adult, teacher, or school counselor.'))
         )
       ),
 
@@ -9099,18 +9101,18 @@ function __alloAST(k, fb) {
         var setCL = function (patch) { upd('cantileverLab', _safeMerge({}, cl, patch)); };
         var clCalc = _archComputeCantilever({ blockCount: clBlocks, stepOffset: clStep, mode: clMode, materialProfile: clProfile });
         var clChoices = [
-          { id: 'half_max', label: tr('stem.archstudio.cantilever_choice_half', 'No — any overhang past 0.5 L automatically tips off the edge') },
-          { id: 'exceeds_one', label: tr('stem.archstudio.cantilever_choice_one', 'Yes — harmonic staggering lets 4 uniform blocks reach 1.04 L past the edge') },
-          { id: 'same_mass', label: tr('stem.archstudio.cantilever_choice_top', 'Only if the top block is steel (13x heavier) on a wood base (1x)') }
+          { id: 'half_max', label: __alloT('stem.archstudio.cantilever_choice_half', 'No — any overhang past 0.5 L automatically tips off the edge') },
+          { id: 'exceeds_one', label: __alloT('stem.archstudio.cantilever_choice_one', 'Yes — harmonic staggering lets 4 uniform blocks reach 1.04 L past the edge') },
+          { id: 'same_mass', label: __alloT('stem.archstudio.cantilever_choice_top', 'Only if the top block is steel (13x heavier) on a wood base (1x)') }
         ];
         var handleCantileverReveal = function () {
           if (!clChoice || clRevealed) return;
           var isCorrect = clChoice === 'exceeds_one';
-          var xpRes = _archConsumeLabRevealXp(_latestCtxRef.current || ctx, 'archStudio_lab_cantilever_v1', isCorrect, 15, tr('stem.archstudio.xp_cantilever_lab', 'Cantilever Overhang Forecast'), d.labRevealConsumedByProfile);
+          var xpRes = _archConsumeLabRevealXp(_latestCtxRef.current || ctx, 'archStudio_lab_cantilever_v1', isCorrect, 15, __alloT('stem.archstudio.xp_cantilever_lab', 'Cantilever Overhang Forecast'), d.labRevealConsumedByProfile);
           var clPatch = { cantileverLab: _safeMerge({}, cl, { revealed: true, lastAwarded: xpRes.awarded, lastCorrect: isCorrect }) };
           if (xpRes.nextPersistedByProfile) clPatch.labRevealConsumedByProfile = xpRes.nextPersistedByProfile;
           upd(clPatch);
-          if (announceToSR) announceToSR(tr('stem.archstudio.sr_cantilever_revealed', 'Cantilever overhang forecast revealed. Four uniform blocks can safely overhang 1.04 block lengths.'));
+          if (announceToSR) announceToSR(__alloT('stem.archstudio.sr_cantilever_revealed', 'Cantilever overhang forecast revealed. Four uniform blocks can safely overhang 1.04 block lengths.'));
         };
 
         // Offline Structural Architect Coach state
@@ -9155,10 +9157,10 @@ function __alloAST(k, fb) {
         return el('div', { className: 'arch-studio-inquiry', style: { padding: 12, background: 'linear-gradient(180deg,var(--allo-stem-panel, #1e293b),rgba(15,23,42,.98))', borderTop: '1px solid #334155', color: '#e2e8f0' } },
           el('style', null, '.theme-contrast #arch-studio-region .arch-w34-card{background:#000!important;border-color:#ffff00!important;color:#ffff00!important;}.theme-contrast #arch-studio-region .arch-w34-card button{background:#000!important;color:#ffff00!important;border-color:#ffff00!important;}.theme-contrast #arch-studio-region .arch-w34-card button[aria-pressed=true]{border-color:#00ff00!important;color:#00ff00!important;}.theme-contrast #arch-studio-region .arch-w34-iq-badge{background:#000!important;border-color:#ffff00!important;}.theme-contrast #arch-studio-region .arch-w34-iq-badge *{color:#ffff00!important;}'),
           el('div', { className: 'arch-studio-inquiry-header', style: { position: 'sticky', top: -12, zIndex: 3, margin: '-12px -12px 8px', padding: '10px 12px 8px', display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(15,23,42,.97)', borderBottom: '1px solid #334155', backdropFilter: 'blur(12px)' } },
-            el('h3', { style: { flex: 1, fontSize: 13, fontWeight: 800, color: '#a78bfa', margin: 0 } }, '⚖️ Gravity-rigidity discovery'),
+            el('h3', { style: { flex: 1, fontSize: 13, fontWeight: 800, color: '#a78bfa', margin: 0 } }, __alloT('stem.archstudio.inquiry_title', '⚖️ Gravity-rigidity discovery')),
             el('button', { type: 'button', 'aria-label': __alloAST('stem.archstudio.a11y_close_gravity_rigidity_discovery', 'Close gravity-rigidity discovery'), onClick: function () { upd('showInquiryLab', false); }, style: { width: 26, height: 26, padding: 0, borderRadius: 7, border: '1px solid #475569', background: 'rgba(71,85,105,.25)', color: '#cbd5e1', cursor: 'pointer', fontSize: 15 } }, '\u00D7')
           ),
-          el('p', { style: { fontSize: 11, color: '#cbd5e1', marginBottom: 8 } }, 'Sliders for gravity multiplier, rigidity, mass. Discrete stability outcome. No score, no reveal.'),
+          el('p', { style: { fontSize: 11, color: '#cbd5e1', marginBottom: 8 } }, __alloT('stem.archstudio.inquiry_subtitle', 'Sliders for gravity multiplier, rigidity, mass. Discrete stability outcome. No score, no reveal.')),
           el('div', { className: 'arch-w34-iq-badge', style: { padding: 8, borderRadius: 6, textAlign: 'center', background: sm.bg, border: '2px solid ' + sm.border, marginBottom: 8 } },
             el('div', { style: { fontSize: 13, fontWeight: 900, color: sm.color } }, sm.label),
             el('div', { style: { fontSize: 10, color: '#334155', marginTop: 2 } }, sm.desc)
@@ -9175,63 +9177,63 @@ function __alloAST(k, fb) {
             })
           ),
           el('div', { style: { display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 } },
-            el('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ g: iq.gravMult, r: iq.rigidity, m: iq.mass, st: state }]).slice(-8) }); }, style: { padding: '4px 10px', background: '#0f172a', color: '#cbd5e1', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 4, fontSize: 10, fontWeight: 'bold', cursor: 'pointer' } }, '📋 Log'),
-            el('button', { type: 'button', onClick: function() { setIQ({ gravMult: 1, rigidity: 80, mass: 50, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { padding: '4px 10px', background: 'transparent', color: '#94a3b8', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 4, fontSize: 10, cursor: 'pointer' } }, '↺ Reset')
+            el('button', { type: 'button', onClick: function() { setIQ({ log: (iq.log || []).concat([{ g: iq.gravMult, r: iq.rigidity, m: iq.mass, st: state }]).slice(-8) }); }, style: { padding: '4px 10px', background: '#0f172a', color: '#cbd5e1', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 4, fontSize: 10, fontWeight: 'bold', cursor: 'pointer' } }, __alloT('stem.archstudio.inquiry_log_btn', '📋 Log')),
+            el('button', { type: 'button', onClick: function() { setIQ({ gravMult: 1, rigidity: 80, mass: 50, log: [], hypothesis: '', stuckRevealed: false, understood: false, explanation: '' }); }, style: { padding: '4px 10px', background: 'transparent', color: '#94a3b8', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 4, fontSize: 10, cursor: 'pointer' } }, __alloT('stem.archstudio.inquiry_reset_btn', '↺ Reset'))
           ),
           el('textarea', { 'aria-label': t('stem.archstudio.hypothesis', 'Structural stability hypothesis'), value: iq.hypothesis || '', onChange: function(e) { setIQ({ hypothesis: e.target.value }); }, placeholder: t('stem.archstudio.hypothesis_when_does_rigidity_rescue_a', 'Hypothesis: When does rigidity rescue an overloaded structure?'),
             style: { width: '100%', minHeight: 50, padding: 6, background: '#0f172a', color: '#e2e8f0', border: '1px solid rgba(100,116,139,0.4)', borderRadius: 4, fontSize: 11, fontFamily: 'monospace', marginBottom: 8 }, rows: 2 }),
-          !iq.stuckRevealed && el('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '4px 10px', background: 'rgba(251,191,36,0.15)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.5)', borderRadius: 4, fontSize: 10, fontWeight: 'bold', cursor: 'pointer', marginBottom: 8 } }, '🤔 Stuck — show open prompts'),
+          !iq.stuckRevealed && el('button', { type: 'button', onClick: function() { setIQ({ stuckRevealed: true }); }, style: { padding: '4px 10px', background: 'rgba(251,191,36,0.15)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.5)', borderRadius: 4, fontSize: 10, fontWeight: 'bold', cursor: 'pointer', marginBottom: 8 } }, __alloT('stem.archstudio.inquiry_stuck_btn', '🤔 Stuck — show open prompts')),
           iq.stuckRevealed && el('div', { style: { padding: 8, background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.3)', borderRadius: 4, fontSize: 10, color: '#cbd5e1', marginBottom: 8 } },
             el('ul', { style: { margin: 0, paddingLeft: 14 } },
-              el('li', null, 'Find a setting where doubling rigidity moves you up one state.'),
-              el('li', null, 'On Mars (gravMult=0.4), what mass becomes stable?'))),
+              el('li', null, __alloT('stem.archstudio.inquiry_prompt_1', 'Find a setting where doubling rigidity moves you up one state.')),
+              el('li', null, __alloT('stem.archstudio.inquiry_prompt_2', 'On Mars (gravMult=0.4), what mass becomes stable?')))),
           el('label', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, fontWeight: 'bold', color: '#34d399', cursor: 'pointer' } },
-            el('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); } }), 'I understand — explain in own words'),
+            el('input', { type: 'checkbox', checked: !!iq.understood, onChange: function(e) { setIQ({ understood: e.target.checked }); } }), __alloT('stem.archstudio.inquiry_understand_label', 'I understand — explain in own words')),
           iq.understood && el('textarea', { 'aria-label': t('stem.archstudio.explanation', 'Explain structural stability'), value: iq.explanation || '', onChange: function(e) { setIQ({ explanation: e.target.value }); }, placeholder: t('stem.archstudio.explain_how_gravity_rigidity_and_mass_', 'Explain how gravity, rigidity, and mass interact to determine stability.'),
             style: { width: '100%', minHeight: 60, padding: 6, background: '#0f172a', color: '#e2e8f0', border: '1px solid rgba(16,185,129,0.3)', borderRadius: 4, fontSize: 11, fontFamily: 'monospace', marginTop: 4 }, rows: 3 }),
-          el('div', { style: { marginTop: 6, fontSize: 10, fontStyle: 'italic', color: '#64748b' } }, 'Design note: discrete 4-state structural marker; no FEM score; no reveal — by design.'),
+          el('div', { style: { marginTop: 6, fontSize: 10, fontStyle: 'italic', color: '#64748b' } }, __alloT('stem.archstudio.inquiry_design_note', 'Design note: discrete 4-state structural marker; no FEM score; no reveal — by design.')),
 
           // ── Wave 34 Lab 1: Cantilever Overhang & Center-of-Mass Tipping Lab ──
           el('section', { className: 'arch-w34-card', 'data-arch-cantilever-lab': 'true', 'aria-labelledby': 'arch-cantilever-heading', style: { marginTop: 12, padding: 12, borderRadius: 10, background: '#0f172a', border: '1px solid #8b5cf6', color: '#e2e8f0' } },
-            el('h4', { id: 'arch-cantilever-heading', style: { margin: '0 0 6px', fontSize: 13, fontWeight: 800, color: '#c4b5fd' } }, '\uD83E\uDDF1 ' + tr('stem.archstudio.cantilever_title', 'Cantilever Overhang & Center-of-Mass Tipping Lab')),
-            el('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#cbd5e1', lineHeight: 1.45 } }, tr('stem.archstudio.cantilever_intro', 'Stack uniform or mixed-density blocks (wood 1x, stone 4x, steel 13x) past a table edge at x=0 and compute cumulative x_CM = sum(m_i x_i) / sum(m_i) against the harmonic limit (L/2) sum(1/k).')),
+            el('h4', { id: 'arch-cantilever-heading', style: { margin: '0 0 6px', fontSize: 13, fontWeight: 800, color: '#c4b5fd' } }, '\uD83E\uDDF1 ' + __alloT('stem.archstudio.cantilever_title', 'Cantilever Overhang & Center-of-Mass Tipping Lab')),
+            el('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#cbd5e1', lineHeight: 1.45 } }, __alloT('stem.archstudio.cantilever_intro', 'Stack uniform or mixed-density blocks (wood 1x, stone 4x, steel 13x) past a table edge at x=0 and compute cumulative x_CM = sum(m_i x_i) / sum(m_i) against the harmonic limit (L/2) sum(1/k).')),
             el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: 8, marginBottom: 8 } },
               el('div', null,
                 el('label', { htmlFor: 'arch-cl-n', style: { display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: '#e2e8f0' } },
-                  el('span', null, tr('stem.archstudio.cantilever_blocks_label', 'Stacked blocks (N)')),
+                  el('span', null, __alloT('stem.archstudio.cantilever_blocks_label', 'Stacked blocks (N)')),
                   el('span', { style: { color: '#c4b5fd', fontFamily: 'monospace' } }, clBlocks)
                 ),
                 el('input', { id: 'arch-cl-n', type: 'range', min: 2, max: 6, step: 1, value: clBlocks,
-                  'aria-label': tr('stem.archstudio.cantilever_blocks_aria', 'Number of stacked cantilever blocks'),
-                  'aria-valuetext': tr('stem.archstudio.cantilever_blocks_vtext', '{val} blocks').replace('{val}', clBlocks),
+                  'aria-label': __alloT('stem.archstudio.cantilever_blocks_aria', 'Number of stacked cantilever blocks'),
+                  'aria-valuetext': __alloT('stem.archstudio.cantilever_blocks_vtext', '{val} blocks').replace('{val}', clBlocks),
                   onChange: function (e) { setCL({ blockCount: parseInt(e.target.value, 10) }); },
                   style: { width: '100%', minHeight: 36, accentColor: '#8b5cf6' }
                 })
               ),
               el('div', null,
                 el('label', { htmlFor: 'arch-cl-step', style: { display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: '#e2e8f0' } },
-                  el('span', null, tr('stem.archstudio.cantilever_step_label', 'Step overhang (L)')),
+                  el('span', null, __alloT('stem.archstudio.cantilever_step_label', 'Step overhang (L)')),
                   el('span', { style: { color: '#7dd3fc', fontFamily: 'monospace' } }, clStep.toFixed(2) + ' L')
                 ),
                 el('input', { id: 'arch-cl-step', type: 'range', min: 0.05, max: 0.55, step: 0.05, value: clStep, disabled: clMode === 'harmonic',
-                  'aria-label': tr('stem.archstudio.cantilever_step_aria', 'Horizontal overhang step per block in block lengths'),
-                  'aria-valuetext': tr('stem.archstudio.cantilever_step_vtext', '{val} block lengths per step').replace('{val}', clStep.toFixed(2)),
+                  'aria-label': __alloT('stem.archstudio.cantilever_step_aria', 'Horizontal overhang step per block in block lengths'),
+                  'aria-valuetext': __alloT('stem.archstudio.cantilever_step_vtext', '{val} block lengths per step').replace('{val}', clStep.toFixed(2)),
                   onChange: function (e) { setCL({ stepOffset: parseFloat(e.target.value) }); },
                   style: { width: '100%', minHeight: 36, accentColor: '#38bdf8' }
                 })
               )
             ),
             el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
-              el('div', { role: 'group', 'aria-label': tr('stem.archstudio.cantilever_mode_group', 'Cantilever spacing mode'), style: { display: 'flex', gap: 4 } },
-                [['custom', tr('stem.archstudio.cantilever_mode_custom', 'Custom Step')], ['harmonic', tr('stem.archstudio.cantilever_mode_harmonic', 'Harmonic Max')]].map(function (md) {
+              el('div', { role: 'group', 'aria-label': __alloT('stem.archstudio.cantilever_mode_group', 'Cantilever spacing mode'), style: { display: 'flex', gap: 4 } },
+                [['custom', __alloT('stem.archstudio.cantilever_mode_custom', 'Custom Step')], ['harmonic', __alloT('stem.archstudio.cantilever_mode_harmonic', 'Harmonic Max')]].map(function (md) {
                   var act = clMode === md[0];
                   return el('button', { key: md[0], type: 'button', 'aria-pressed': act, onClick: function () { setCL({ mode: md[0] }); },
                     style: { padding: '5px 8px', borderRadius: 6, border: '1px solid ' + (act ? '#a78bfa' : '#475569'), background: act ? '#4c1d95' : '#1e293b', color: '#f8fafc', fontSize: 10, fontWeight: 700, cursor: 'pointer' }
                   }, md[1]);
                 })
               ),
-              el('div', { role: 'group', 'aria-label': tr('stem.archstudio.cantilever_density_group', 'Cantilever block density profile'), style: { display: 'flex', flexWrap: 'wrap', gap: 4 } },
-                [['uniform_stone', tr('stem.archstudio.cantilever_prof_stone', 'Uniform Stone (4x)')], ['heavy_base', tr('stem.archstudio.cantilever_prof_base', 'Steel Base 13x / Wood 1x')], ['top_heavy', tr('stem.archstudio.cantilever_prof_top', 'Wood Base 1x / Steel 13x')]].map(function (pf) {
+              el('div', { role: 'group', 'aria-label': __alloT('stem.archstudio.cantilever_density_group', 'Cantilever block density profile'), style: { display: 'flex', flexWrap: 'wrap', gap: 4 } },
+                [['uniform_stone', __alloT('stem.archstudio.cantilever_prof_stone', 'Uniform Stone (4x)')], ['heavy_base', __alloT('stem.archstudio.cantilever_prof_base', 'Steel Base 13x / Wood 1x')], ['top_heavy', __alloT('stem.archstudio.cantilever_prof_top', 'Wood Base 1x / Steel 13x')]].map(function (pf) {
                   var act = clProfile === pf[0];
                   return el('button', { key: pf[0], type: 'button', 'aria-pressed': act, onClick: function () { setCL({ materialProfile: pf[0] }); },
                     style: { padding: '5px 8px', borderRadius: 6, border: '1px solid ' + (act ? '#38bdf8' : '#475569'), background: act ? '#0c4a6e' : '#1e293b', color: '#f8fafc', fontSize: 10, fontWeight: 700, cursor: 'pointer' }
@@ -9240,7 +9242,7 @@ function __alloAST(k, fb) {
               )
             ),
             el('svg', { role: 'img', viewBox: '0 0 360 164',
-              'aria-label': tr('stem.archstudio.cantilever_svg_aria', 'Cantilever overhang cross-section: {n} blocks, total overhang {ov} L, harmonic maximum {hm} L, center of mass {cm} L, status {st}.').replace('{n}', clBlocks).replace('{ov}', clCalc.totalOverhang).replace('{hm}', clCalc.harmonicMaxOverhang).replace('{cm}', clCalc.overallCmX).replace('{st}', clCalc.isBalanced ? 'Balanced' : 'Tips over'),
+              'aria-label': __alloT('stem.archstudio.cantilever_svg_aria', 'Cantilever overhang cross-section: {n} blocks, total overhang {ov} L, harmonic maximum {hm} L, center of mass {cm} L, status {st}.').replace('{n}', clBlocks).replace('{ov}', clCalc.totalOverhang).replace('{hm}', clCalc.harmonicMaxOverhang).replace('{cm}', clCalc.overallCmX).replace('{st}', clCalc.isBalanced ? 'Balanced' : 'Tips over'),
               style: { display: 'block', width: '100%', maxWidth: 520, height: 'auto', borderRadius: 8, background: '#020617', border: '1px solid #334155', margin: '0 auto 8px' } },
               el('rect', { x: 10, y: svgFloorY, width: svgFulcrumX - 10, height: 22, fill: '#334155', stroke: '#64748b', strokeWidth: 1 }),
               el('text', { x: svgTableLabelX, y: svgFloorY + 15, textAnchor: 'middle', fill: '#e2e8f0', fontSize: 8.5, fontWeight: 700 }, 'Support (x <= 0)'),
@@ -9263,14 +9265,14 @@ function __alloAST(k, fb) {
                 (clCalc.isBalanced ? 'BALANCED' : 'TIPS OVER') + ' | Overhang: ' + clCalc.totalOverhang + ' L | x_CM: ' + clCalc.overallCmX + ' L | Margin: ' + clCalc.minMargin + ' L')
             ),
             el('div', { className: 'sr-only' },
-              el('table', { 'aria-label': tr('stem.archstudio.cantilever_table_aria', 'Cantilever block stack center of mass and tipping margin table') },
-                el('caption', null, tr('stem.archstudio.cantilever_table_caption', 'Layer-by-layer center of mass and support margin')),
+              el('table', { 'aria-label': __alloT('stem.archstudio.cantilever_table_aria', 'Cantilever block stack center of mass and tipping margin table') },
+                el('caption', null, __alloT('stem.archstudio.cantilever_table_caption', 'Layer-by-layer center of mass and support margin')),
                 el('thead', null, el('tr', null,
-                  el('th', { scope: 'col' }, tr('stem.archstudio.cantilever_col_layer', 'Layer')),
-                  el('th', { scope: 'col' }, tr('stem.archstudio.cantilever_col_mat', 'Material & mass')),
-                  el('th', { scope: 'col' }, tr('stem.archstudio.cantilever_col_overhang', 'Right edge (L)')),
-                  el('th', { scope: 'col' }, tr('stem.archstudio.cantilever_col_cm', 'Cumulative x_CM (L)')),
-                  el('th', { scope: 'col' }, tr('stem.archstudio.cantilever_col_margin', 'Margin (L)'))
+                  el('th', { scope: 'col' }, __alloT('stem.archstudio.cantilever_col_layer', 'Layer')),
+                  el('th', { scope: 'col' }, __alloT('stem.archstudio.cantilever_col_mat', 'Material & mass')),
+                  el('th', { scope: 'col' }, __alloT('stem.archstudio.cantilever_col_overhang', 'Right edge (L)')),
+                  el('th', { scope: 'col' }, __alloT('stem.archstudio.cantilever_col_cm', 'Cumulative x_CM (L)')),
+                  el('th', { scope: 'col' }, __alloT('stem.archstudio.cantilever_col_margin', 'Margin (L)'))
                 )),
                 el('tbody', null, clCalc.layers.map(function (ly) {
                   return el('tr', { key: ly.index },
@@ -9284,7 +9286,7 @@ function __alloAST(k, fb) {
               )
             ),
             el('div', { 'data-arch-cantilever-forecast': 'true', style: { padding: 8, borderRadius: 8, background: '#1e293b', border: '1px solid #475569' } },
-              el('div', { style: { fontSize: 11, fontWeight: 800, color: '#fde68a', marginBottom: 5 } }, tr('stem.archstudio.cantilever_forecast_prompt', 'Forecast before reveal: With 4 uniform blocks stacked without glue, can the top block safely overhang beyond half a block length (0.5 L)?')),
+              el('div', { style: { fontSize: 11, fontWeight: 800, color: '#fde68a', marginBottom: 5 } }, __alloT('stem.archstudio.cantilever_forecast_prompt', 'Forecast before reveal: With 4 uniform blocks stacked without glue, can the top block safely overhang beyond half a block length (0.5 L)?')),
               el('div', { style: { display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 6 } },
                 clChoices.map(function (chItem) {
                   var selectedC = clChoice === chItem.id;
@@ -9297,42 +9299,42 @@ function __alloAST(k, fb) {
               el('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
                 el('button', { type: 'button', 'data-arch-cantilever-reveal': 'true', disabled: !clChoice || clRevealed, onClick: handleCantileverReveal,
                   style: { padding: '6px 10px', borderRadius: 6, border: '1px solid #a78bfa', background: !clChoice || clRevealed ? '#334155' : '#6d28d9', color: '#f8fafc', fontSize: 10, fontWeight: 700, cursor: !clChoice || clRevealed ? 'default' : 'pointer' }
-                }, tr('stem.archstudio.cantilever_reveal_btn', 'Reveal & Check')),
+                }, __alloT('stem.archstudio.cantilever_reveal_btn', 'Reveal & Check')),
                 el('button', { type: 'button', 'data-arch-cantilever-reset': 'true', onClick: function () { setCL({ forecastChoice: '', revealed: false, lastAwarded: false, lastCorrect: false }); },
                   style: { padding: '6px 10px', borderRadius: 6, border: '1px solid #64748b', background: '#0f172a', color: '#cbd5e1', fontSize: 10, fontWeight: 700, cursor: 'pointer' }
-                }, tr('stem.archstudio.cantilever_reset_btn', 'Reset Forecast'))
+                }, __alloT('stem.archstudio.cantilever_reset_btn', 'Reset Forecast'))
               ),
               clRevealed && el('div', { role: 'status', 'data-arch-cantilever-result': 'true', style: { marginTop: 7, padding: 8, borderRadius: 6, background: '#0f172a', border: '1px solid ' + (clChoice === 'exceeds_one' ? '#4ade80' : '#fbbf24'), fontSize: 10, lineHeight: 1.5, color: '#e2e8f0' } },
                 el('strong', { style: { color: clChoice === 'exceeds_one' ? '#86efac' : '#fde68a', display: 'block', marginBottom: 3 } },
                   clChoice === 'exceeds_one'
-                    ? tr('stem.archstudio.cantilever_correct', 'Exact match! Harmonic staggering achieves 1.042 L overhang with 4 uniform blocks.') + (clLastAwarded ? ' (+15 XP)' : '')
-                    : tr('stem.archstudio.cantilever_why_heading', 'Not quite — check the cumulative center-of-mass rule:')
+                    ? __alloT('stem.archstudio.cantilever_correct', 'Exact match! Harmonic staggering achieves 1.042 L overhang with 4 uniform blocks.') + (clLastAwarded ? ' (+15 XP)' : '')
+                    : __alloT('stem.archstudio.cantilever_why_heading', 'Not quite — check the cumulative center-of-mass rule:')
                 ),
-                el('div', null, tr('stem.archstudio.cantilever_whynot', 'Why not 0.5 L max? A single block tips past 0.5 L, but a balanced multi-block overhang can extend far beyond half a block length because lower blocks act as counterweights. With N={n} uniform blocks, the harmonic limit (L/2) sum(1/k) reaches {hm} L (25/24 = 1.042 L at N=4) while keeping cumulative x_CM <= 0. Putting heavy steel (13x) on top shifts x_CM outward and makes it tip sooner.').replace('{n}', clBlocks).replace('{hm}', clCalc.harmonicMaxOverhang))
+                el('div', null, __alloT('stem.archstudio.cantilever_whynot', 'Why not 0.5 L max? A single block tips past 0.5 L, but a balanced multi-block overhang can extend far beyond half a block length because lower blocks act as counterweights. With N={n} uniform blocks, the harmonic limit (L/2) sum(1/k) reaches {hm} L (25/24 = 1.042 L at N=4) while keeping cumulative x_CM <= 0. Putting heavy steel (13x) on top shifts x_CM outward and makes it tip sooner.').replace('{n}', clBlocks).replace('{hm}', clCalc.harmonicMaxOverhang))
               )
             )
           ),
 
           // ── Wave 34 Lab 2: Deterministic Offline Structural Architect Coach ──
           el('section', { className: 'arch-w34-card', 'data-arch-offline-coach': 'true', 'aria-labelledby': 'arch-offline-coach-heading', style: { marginTop: 12, padding: 12, borderRadius: 10, background: '#0f172a', border: '1px solid #2dd4bf', color: '#e2e8f0' } },
-            el('h4', { id: 'arch-offline-coach-heading', style: { margin: '0 0 6px', fontSize: 13, fontWeight: 800, color: '#5eead4' } }, '\uD83D\uDEE0\uFE0F ' + tr('stem.archstudio.offline_coach_title', 'Offline Structural Architect Coach')),
-            el('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#cbd5e1', lineHeight: 1.45 } }, tr('stem.archstudio.offline_coach_intro', 'Inspects your live build stability, floating blocks, center-of-mass offset, top-heavy mass ratio, and slenderness ratio deterministically without AI.')),
+            el('h4', { id: 'arch-offline-coach-heading', style: { margin: '0 0 6px', fontSize: 13, fontWeight: 800, color: '#5eead4' } }, '\uD83D\uDEE0\uFE0F ' + __alloT('stem.archstudio.offline_coach_title', 'Offline Structural Architect Coach')),
+            el('p', { style: { margin: '0 0 8px', fontSize: 11, color: '#cbd5e1', lineHeight: 1.45 } }, __alloT('stem.archstudio.offline_coach_intro', 'Inspects your live build stability, floating blocks, center-of-mass offset, top-heavy mass ratio, and slenderness ratio deterministically without AI.')),
             el('div', { style: { display: 'flex', gap: 6, marginBottom: 8 } },
               el('input', {
                 type: 'text',
                 value: coachQuestion,
                 maxLength: 300,
-                'aria-label': tr('stem.archstudio.offline_coach_input_aria', 'Ask the offline structural coach about your build'),
-                placeholder: tr('stem.archstudio.offline_coach_placeholder', 'Ask about span sag, overhang tipping, or stability...'),
+                'aria-label': __alloT('stem.archstudio.offline_coach_input_aria', 'Ask the offline structural coach about your build'),
+                placeholder: __alloT('stem.archstudio.offline_coach_placeholder', 'Ask about span sag, overhang tipping, or stability...'),
                 onChange: function (e) { upd('offlineCoachQuestion', e.target.value); },
                 style: { flex: 1, minWidth: 0, padding: '6px 8px', borderRadius: 6, border: '1px solid #475569', background: '#1e293b', color: '#f8fafc', fontSize: 11 }
               }),
               el('button', { type: 'button', 'data-arch-offline-coach-btn': 'true', onClick: handleOfflineCoachAsk,
                 style: { padding: '6px 10px', borderRadius: 6, border: '1px solid #2dd4bf', background: '#115e59', color: '#f0fdfa', fontSize: 11, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }
-              }, tr('stem.archstudio.offline_coach_btn', 'Inspect Build'))
+              }, __alloT('stem.archstudio.offline_coach_btn', 'Inspect Build'))
             ),
             crisisEval.isCrisis
-              ? el('p', { 'data-arch-coach-paused': 'true', style: { margin: 0, fontSize: 11, color: '#e2e8f0' } }, tr('stem.archstudio.offline_coach_paused', 'Offline structural coaching is paused while support resources are shown above.'))
+              ? el('p', { 'data-arch-coach-paused': 'true', style: { margin: 0, fontSize: 11, color: '#e2e8f0' } }, __alloT('stem.archstudio.offline_coach_paused', 'Offline structural coaching is paused while support resources are shown above.'))
               : offlineCoachResult && el('div', { style: { padding: 8, borderRadius: 8, background: '#1e293b', border: '1px solid #334155', fontSize: 11, lineHeight: 1.5 } },
                 el('div', { style: { fontWeight: 700, color: '#99f6e4', marginBottom: 4 } }, offlineCoachResult.summary),
                 el('div', { style: { fontSize: 10, color: '#cbd5e1', marginBottom: 6 } },

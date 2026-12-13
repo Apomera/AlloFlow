@@ -6,6 +6,13 @@
   window.AlloModules = window.AlloModules || {};
   if (window.AlloModules.MailboxLive) return;
 
+  function tr(tFn, key, fallback, params) {
+    const val = typeof tFn === 'function' ? (params ? tFn(key, params) : tFn(key)) : '';
+    if (typeof val === 'string' && val && val !== key) return val;
+    if (!params || typeof fallback !== 'string') return fallback;
+    return fallback.replace(/\{([^{}\r\n]+)\}/g, (tok, k) => (Object.prototype.hasOwnProperty.call(params, k) ? String(params[k]) : tok));
+  }
+
   async function compressImage(rawUrl) {
     if (typeof rawUrl !== 'string') return null;
     const trimmed = rawUrl.trim();
@@ -428,7 +435,7 @@
         return;
     }
     if (v.kind === 'end') {
-        addToast(t('toasts.teacher_ended_live_session') || 'The teacher ended this live session.', 'info');
+        addToast(tr(t, 'toasts.teacher_ended_live_session', 'The teacher ended this live session.'), 'info');
         setMbStudent(null);
         return;
     }
@@ -450,7 +457,7 @@
             const ok = await deps.storageDB.set('allo_homework_shelf_v1', shelf);
             if (ok === false) throw new Error('storage unavailable');
             setHomeworkShelf(shelf);
-            addToast(t('takehome.saved', { title: shelf.title || 'saved pack', count: items.length }) || ('📥 ' + shelf.title + ' saved to THIS device (' + items.length + ' resources). Open AlloFlow at home to continue — no code needed.'), 'success');
+            addToast(tr(t, 'takehome.saved', '📥 {title} saved to THIS device ({count} resources). Open AlloFlow at home to continue — no code needed.', { title: shelf.title || 'saved pack', count: items.length }), 'success');
         } catch (persistErr) {
             // Honest fallback (shared/locked-down devices): storage refused — offer the file.
             warnLog('Take-home persist failed', persistErr);
@@ -460,7 +467,7 @@
         return;
     }
     if (v.kind === 'packdone') {
-        addToast('Your teacher shared ' + (v.count || 'new') + ' resources — explore them in your pack.', 'success');
+        addToast(tr(t, 'mailbox.pack_shared', 'Your teacher shared {count} resources — explore them in your pack.', { count: v.count || 'new' }), 'success');
         return;
     }
     if (v.kind === 'res-remove' && Array.isArray(v.ids)) {
@@ -556,7 +563,7 @@
             }
             _alloFinishResChunk(store, v.rid, true, pending);
             setMbResourceReceiveError(Object.keys(store.failures || {}).length > 0);
-            if (!v.quiet) addToast(t('toasts.teacher_shared_resource', { title: resource.title || resource.type }) || ('Your teacher shared: ' + (resource.title || resource.type)), 'success');
+            if (!v.quiet) addToast(tr(t, 'toasts.teacher_shared_resource', 'Your teacher shared: {title}', { title: resource.title || resource.type }), 'success');
         } catch (decodeErr) {
             if (mbChunkStoreRef.current !== store || store.pending?.[v.rid] !== pending) return;
             _alloFinishResChunk(store, v.rid, false, pending);
@@ -622,7 +629,7 @@
              if (Array.isArray(res.docs)) _alloMbRecvDocsDelivered(res.docs, requestedAt);
             if (!mbStudentConnectedRef.current) {
                 mbStudentConnectedRef.current = true;
-                addToast(t('toasts.connected_to_class_waiting', { code: mbStudent.code }) || ('Connected to class ' + mbStudent.code + '. Waiting for your teacher to share.'), 'success');
+                addToast(tr(t, 'toasts.connected_to_class_waiting', 'Connected to class {code}. Waiting for your teacher to share.', { code: mbStudent.code }), 'success');
             }
             const box = res.b && res.b.down;
             // Self-heal after server counter eviction (see teacher loop).
@@ -651,7 +658,7 @@
             const code = String(e?.code || '');
             if (code.includes('no-session') || code.includes('denied')) {
                 cancelled = true;
-                addToast(mbStudentConnectedRef.current ? (t('toasts.live_session_ended') || 'This live session has ended.') : (t('toasts.live_session_not_found') || 'Could not find this live session — it may have ended. Ask your teacher for a new QR code.'), 'error');
+                addToast(mbStudentConnectedRef.current ? tr(t, 'toasts.live_session_ended', 'This live session has ended.') : tr(t, 'toasts.live_session_not_found', 'Could not find this live session — it may have ended. Ask your teacher for a new QR code.'), 'error');
                 setMbStudent(null);
             setMbJoinError(true);
                 setMbJoinRetryable(false);

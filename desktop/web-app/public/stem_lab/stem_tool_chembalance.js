@@ -2284,27 +2284,27 @@
       q: 'HCl splashes on your hand. What do you do FIRST?',
       opts: [
         { text: 'Immediately rinse with flowing water for at least 15 minutes and alert the teacher', correct: true },
-        { text: 'Apply baking soda immediately', correct: false },
-        { text: 'Wipe it off and wait for instructions', correct: false },
-        { text: 'Continue working and wash later', correct: false }
+        { text: 'Apply solid baking soda directly onto the skin to neutralize the acid before rinsing', correct: false },
+        { text: 'Blot the acid off with dry paper towels and wait quietly for teacher instructions', correct: false },
+        { text: 'Finish the current titration step carefully and wash your hands at the end of lab', correct: false }
       ],
       explain: 'Start rinsing immediately. Use the safety shower for a large exposure, remove contaminated clothing while rinsing when safe, and alert the teacher or emergency responder. Follow the SDS and local emergency plan. Never try to neutralize a chemical on the body.' },
     { title: 'Chemical in Eyes', urgency: 'HIGH',
       q: 'NaOH solution splashes in your eyes. What do you do?',
       opts: [
-        { text: 'Rub your eyes quickly', correct: false },
+        { text: 'Close and rub your eyes quickly to stimulate tears', correct: false },
         { text: 'Use the eyewash immediately and alert the teacher', correct: true },
-        { text: 'Rinse briefly and return to the lab', correct: false },
-        { text: 'Wait and see if it hurts', correct: false }
+        { text: 'Splash water on your face briefly and return to your bench', correct: false },
+        { text: 'Wait and see if your eyes begin to sting or blur', correct: false }
       ],
       explain: 'Flush continuously for at least 15 minutes, hold the eyelids open, and remove contact lenses only if they come out easily during rinsing. Alert the teacher and obtain medical evaluation as directed by the SDS and local plan.' },
     { title: 'Small Chemical Fire', urgency: 'HIGH',
       q: 'Ethanol catches fire in a beaker on your bench. What do you do first?',
       opts: [
-        { text: 'Blow on it hard', correct: false },
-        { text: 'Pour water on it', correct: false },
+        { text: 'Blow hard across the rim of the beaker to put the flame out', correct: false },
+        { text: 'Pour cold tap water directly from a wash bottle into the burning ethanol beaker', correct: false },
         { text: 'Warn others, alert the teacher, and follow the lab fire or evacuation plan', correct: true },
-        { text: 'Carry the burning beaker to a sink', correct: false }
+        { text: 'Pick up the burning beaker with crucible tongs and carry it to the nearest sink', correct: false }
       ],
       explain: 'Raise the alarm first. Shut off heat or gas only if it is immediately safe. Students should not fight a fire unless specifically trained and directed. Use only the extinguisher or containment method specified by the site fire plan, and evacuate if the fire is not immediately controlled.' },
     { title: 'Chemical Spill on Bench', urgency: 'MEDIUM',
@@ -2312,23 +2312,23 @@
       opts: [
         { text: 'Ignore it and keep working', correct: false },
         { text: 'Alert the teacher, keep others away, and follow the spill-response plan', correct: true },
-        { text: 'Neutralize it yourself and wipe it with paper towels', correct: false },
+        { text: 'Pour baking soda onto the acid spill yourself and wipe it up with paper towels', correct: false },
         { text: 'Pour more liquid on it before telling anyone', correct: false }
       ],
       explain: 'Do not touch or clean an unknown spill. The teacher must assess the chemical, concentration, and amount, consult the SDS and local plan, and decide whether trained personnel can use a compatible spill kit or the area must be evacuated. Cleanup is performed only by trained, authorized people.' },
     { title: 'Gas Release / Fumes', urgency: 'MEDIUM',
       q: 'You notice a strong, irritating smell coming from a reaction. What do you do?',
       opts: [
-        { text: 'Lean in to identify the smell', correct: false },
+        { text: 'Waft or lean close to the flask to identify the chemical smell before reporting it', correct: false },
         { text: 'Move away, warn others, alert the teacher, and follow evacuation instructions', correct: true },
-        { text: 'Move the fuming reaction yourself', correct: false },
-        { text: 'Hold your breath and finish quickly', correct: false }
+        { text: 'Carry the actively fuming reaction flask across the room to the nearest fume hood', correct: false },
+        { text: 'Hold your breath and finish the measurement step quickly before leaving the bench', correct: false }
       ],
       explain: 'Do not sniff or waft an unknown or irritating vapor, and do not move an actively fuming reaction. Move to fresh air, warn others, and alert the teacher. The teacher or emergency responder decides whether to shut down, ventilate, or evacuate under the local plan.' },
     { title: 'Broken Glassware', urgency: 'MEDIUM',
       q: 'A beaker slips and shatters on the floor. What do you do?',
       opts: [
-        { text: 'Pick up the shards quickly with your fingers', correct: false },
+        { text: 'Pick up the large glass shards quickly with your hands before anyone steps on them', correct: false },
         { text: 'Alert the teacher, keep others clear, and help only as directed', correct: true },
         { text: 'Kick the pieces out of the walkway', correct: false },
         { text: 'Put the shards in the regular trash can', correct: false }
@@ -2337,18 +2337,18 @@
     { title: 'Burn from Hot Equipment', urgency: 'HIGH',
       q: 'You touch a hot crucible and burn your finger. What do you do FIRST?',
       opts: [
-        { text: 'Put ice directly on the burn', correct: false },
-        { text: 'Spread butter or ointment on it', correct: false },
+        { text: 'Hold an ice cube directly on the burned skin to numb the pain', correct: false },
+        { text: 'Coat the fresh burn with butter or petroleum ointment right away', correct: false },
         { text: 'Cool it under cool running water and alert the teacher', correct: true },
-        { text: 'Wrap it tightly and keep working', correct: false }
+        { text: 'Wrap it tightly with a bandage and keep working', correct: false }
       ],
       explain: 'Cool the burn under cool (not icy) running water and tell the teacher right away. Do not put ice, butter, or ointment on a fresh burn. The teacher decides on first aid and medical follow-up under the local plan.' },
     { title: 'Clothing Catches Fire', urgency: 'HIGH',
       q: 'A classmate’s sleeve catches fire at the burner. What should they do?',
       opts: [
-        { text: 'Run to the door for help', correct: false },
-        { text: 'Fan the flames to blow them out', correct: false },
-        { text: 'Wave the arm to shake off the fire', correct: false },
+        { text: 'Run quickly across the lab toward the hallway for help', correct: false },
+        { text: 'Beat or fan the sleeve vigorously to blow out the flames', correct: false },
+        { text: 'Wave the arm back and forth to shake off the fire', correct: false },
         { text: 'Stop, drop, and roll while you alert the teacher', correct: true }
       ],
       explain: 'Running feeds the flames. Stop, drop, and roll (or use the safety shower or a fire blanket if immediately at hand) to smother the fire, while others alert the teacher and follow the emergency plan.' }

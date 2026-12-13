@@ -1,14 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const root = process.cwd();
-const source = fs.readFileSync(path.join(root, 'stem_lab/stem_tool_typingpractice.js'), 'utf8');
+const FILE = 'stem_lab/stem_tool_typingpractice.js';
+const source = fs.readFileSync(path.join(root, FILE), 'utf8');
 
 function extractFunction(name) {
-  const start = source.indexOf('function ' + name + '(');
-  if (start < 0) throw new Error('Function not found: ' + name);
-  const brace = source.indexOf('{', start);
+  const start = indexOfOrThrow(source, 'function ' + name + '(', { file: FILE, label: name });
+  const brace = indexOfOrThrow(source, '{', { from: start, file: FILE, label: name + ' {' });
   let depth = 0;
   let quote = null;
   let escaped = false;
@@ -28,10 +29,7 @@ function extractFunction(name) {
 }
 
 // SECTION 9 is self-contained apart from a few helpers, stubbed here.
-const sectionStart = source.indexOf('  var TYPING_PRACTICE_PROBE_BANDS');
-const sectionEnd = source.indexOf('  function typingPracticeDiscardSessionUpdates(');
-expect(sectionStart).toBeGreaterThan(0);
-expect(sectionEnd).toBeGreaterThan(sectionStart);
+const sectionSrc = sliceBetween(source, '  var TYPING_PRACTICE_PROBE_BANDS', '  function typingPracticeDiscardSessionUpdates(', { file: FILE, label: 'SECTION 9' });
 const LESSON_IDS = ['lesson-fj', 'lesson-dk'];
 const TIER_ORDER = ['home-row', 'top-row', 'bottom-row', 'common-words', 'capitalization', 'number-row', 'symbols', 'passage'];
 const exportNames = [
@@ -46,7 +44,7 @@ const exportNames = [
 ];
 const lib = Function(
   '__alloTPT', 'applySessionFilters', 'typingPracticeTierText', 'TIER_ORDER', 'typingPracticeLessonById', 'typingPracticeNum',
-  source.slice(sectionStart, sectionEnd) + '\nreturn {' + exportNames.map((n) => n + ': ' + n).join(', ') + '};'
+  sectionSrc + '\nreturn {' + exportNames.map((n) => n + ': ' + n).join(', ') + '};'
 )(
   (k, fb) => fb,
   (sessions) => sessions,
@@ -57,7 +55,7 @@ const lib = Function(
 );
 
 const wordsLine = source.split('\n').find((line) => line.includes('var TYPING_PRACTICE_WORDS_TEXT = '));
-const WORDS = wordsLine.slice(wordsLine.indexOf("'") + 1, wordsLine.lastIndexOf("'")).split(' ');
+const WORDS = wordsLine.slice(indexOfOrThrow(wordsLine, "'", { file: FILE, label: 'WORDS start' }) + 1, wordsLine.lastIndexOf("'")).split(' ');
 const rank = {};
 WORDS.forEach((w, i) => { if (rank[w] === undefined) rank[w] = i; });
 
@@ -427,7 +425,7 @@ describe('Progress chart and printed report', () => {
 
 describe('Saves and backups', () => {
   it('declares defaults for every new field', () => {
-    const defaults = source.slice(source.indexOf('var DEFAULT_STATE = {'), source.indexOf('var MAX_CUSTOM_LIBRARY'));
+    const defaults = sliceBetween(source, 'var DEFAULT_STATE = {', 'var MAX_CUSTOM_LIBRARY', { file: FILE, label: 'DEFAULT_STATE' });
     ['probeBaseline: null', 'probeBand: null', 'probeLastFormId: null', 'activeProbe: null', 'placement: null', 'placementRun: null', 'teacherUnlocks: []', 'lessonBests: {}']
       .forEach((field) => expect(defaults).toContain(field));
   });

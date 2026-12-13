@@ -314,7 +314,10 @@
       "open_in_allosheet_aria": "Open this BehaviorLens data in AlloSheet",
       "bip_included": "📑 Unified Behavior Plan (BIP) included",
       "dbr_included": "🎚️ {n} Direct Behavior Ratings (0–10, mean {m}/10)",
-      "interviews_included": "🗣️ {n} Structured FBA Interviews included"
+      "interviews_included": "🗣️ {n} Structured FBA Interviews included",
+      "export_tool_aria": "Export this tool",
+      "copy_as_text_aria": "Copy as Text",
+      "download_csv_aria": "Download CSV"
     },
     "record": {
       "title": "Record Review",
@@ -2170,7 +2173,16 @@
       "status_synced_desc": "Data synced to cloud.",
       "status_local_desc": "Saved locally in this browser.",
       "import_refs_short": "Import references",
-      "role_switcher_aria": "Workspace role"
+      "role_switcher_aria": "Workspace role",
+      "close_aria": "Close BehaviorLens",
+      "storage_near_capacity_aria": "BehaviorLens browser storage nearing capacity",
+      "storage_near_capacity_title": "Export a workspace backup before browser storage fills up",
+      "tab_conflict_aria": "Workspace conflict with another browser tab",
+      "tab_conflict_title": "Another tab changed this workspace; choose which browser copy to keep",
+      "pending_sync_aria": "Local changes pending cloud synchronization",
+      "pending_sync_title": "Local workspace changes are waiting for cloud synchronization",
+      "switch_active_student_aria": "Switch active student",
+      "recent_favorite_tools_aria": "Recent and favorite BehaviorLens tools"
     },
     "learning": {
       "loading": "Loading BehaviorLens learning tool...",
@@ -2338,6 +2350,20 @@
       "door_title": "Just learning or practicing?",
       "door_desc": "Open the Learn & Practice space with sample cases, ABA quizzes, and the guided FBA workflow. No password, recovery key, or real student records needed.",
       "door_btn": "Open Learn & Practice (Synthetic Only)"
+    },
+    "quick_abc": {
+      "choose_behavior_first": "Choose or type a behavior first",
+      "saved_toast": "Quick ABC saved: {behavior}",
+      "undone_toast": "Quick ABC entry undone",
+      "capture_title": "Quick ABC capture from any tool (Ctrl+Shift+L)",
+      "dialog_aria": "Quick Classroom ABC Capture",
+      "close_aria": "Close Quick ABC capture",
+      "dismiss_notice_aria": "Dismiss Quick ABC notice"
+    },
+    "quick_jump": {
+      "close_aria": "Close tool jumper",
+      "matching_tools_aria": "Matching BehaviorLens tools",
+      "favorite_aria": "Favorite"
     }
   }
 }

@@ -80,10 +80,13 @@
   function put(file) {
     var name = String((file && file.name) || 'file.html').slice(0, 160);
     var bytes = file && file.bytes;
+    var openScript = !!(file && file.openScript === true);
     if (!bytes || typeof bytes.byteLength !== 'number') return Promise.reject(new Error('There is no file to hand over.'));
     if (bytes.byteLength > MAX_BYTES) return Promise.reject(new Error('This file is too large to hand over here.'));
     return run('readwrite', function (store) {
-      var req = store.put({ id: KEY, name: name, bytes: bytes, at: Date.now() });
+      var row = { id: KEY, name: name, bytes: bytes, at: Date.now() };
+      if (openScript) row.openScript = true;
+      var req = store.put(row);
       if (req) req.onerror = prevent;
       return null;
     }).then(function () { return true; });
@@ -97,7 +100,9 @@
     }).then(function (row) {
       if (!row || typeof row !== 'object' || !row.bytes || typeof row.bytes.byteLength !== 'number') return null;
       if (!(Date.now() - Number(row.at) < LIFETIME_MS)) return null;
-      return { name: String(row.name || 'file.html'), bytes: row.bytes };
+      var out = { name: String(row.name || 'file.html'), bytes: row.bytes };
+      if (row.openScript === true) out.openScript = true;
+      return out;
     });
   }
   function clear() {
@@ -153,12 +158,56 @@
       return true;
     });
   }
+  function normalizeTransferBytes(raw) {
+    var bytes = raw;
+    var Enc = (root && typeof root.TextEncoder === 'function' && root.TextEncoder) || (typeof TextEncoder === 'function' ? TextEncoder : null);
+    if (typeof bytes === 'string' && Enc) {
+      bytes = new Enc().encode(bytes).buffer;
+    } else if (bytes && bytes.buffer && typeof bytes.byteLength === 'number') {
+      bytes = bytes.buffer.slice(bytes.byteOffset || 0, (bytes.byteOffset || 0) + bytes.byteLength);
+    }
+    return bytes && typeof bytes.byteLength === 'number' ? bytes : null;
+  }
+  function sendToDrive(file) {
+    var name = String((file && file.name) || 'packet.html').slice(0, 160);
+    var bytes = normalizeTransferBytes(file && file.bytes);
+    if (!bytes) return Promise.reject(new Error('There is no file to send to Google Drive.'));
+    return api.redirect({ name: name, bytes: bytes }, 'packets-drive.html', '#deliver-file');
+  }
+  function mountSendToDriveButton(container, getFile, options) {
+    if (!container || typeof getFile !== 'function' || typeof document === 'undefined') return null;
+    var existing = container.querySelector('[data-send-to-drive]');
+    if (existing) return existing;
+    var opts = options && typeof options === 'object' ? options : {};
+    var doc = container.ownerDocument || document;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = opts.className || 'btn btn-text btn-small';
+    btn.setAttribute('data-send-to-drive', '1');
+    btn.textContent = opts.label || 'Send to Google Drive';
+    btn.addEventListener('click', function () {
+      var file = null;
+      try { file = getFile(); } catch (_) { file = null; }
+      if (!file || !file.bytes) return;
+      btn.disabled = true;
+      api.sendToDrive(file).catch(function (err) {
+        btn.disabled = false;
+        if (typeof opts.onError === 'function') opts.onError(err);
+      });
+    });
+    container.appendChild(btn);
+    return btn;
+  }
   function mountAddToPlaylistButton(container, getFile, options) {
     if (!container || typeof getFile !== 'function' || typeof document === 'undefined') return null;
     var existing = container.querySelector('[data-add-to-playlist]');
-    if (existing) return existing;
+    if (existing) {
+      if (!(options && options.includeDrive === false)) mountSendToDriveButton(container, getFile, { onError: options && options.onError });
+      return existing;
+    }
     var opts = options && typeof options === 'object' ? options : {};
-    var btn = document.createElement('button');
+    var doc = container.ownerDocument || document;
+    var btn = doc.createElement('button');
     btn.type = 'button';
     btn.className = opts.className || 'btn btn-small';
     btn.setAttribute('data-add-to-playlist', '1');
@@ -172,6 +221,63 @@
         btn.disabled = false;
         if (typeof opts.onError === 'function') opts.onError(err);
       });
+    });
+    container.appendChild(btn);
+    if (opts.includeDrive !== false) {
+      mountSendToDriveButton(container, getFile, { onError: opts.onError });
+    }
+    return btn;
+  }
+  function mountClassroomRosterButton(container, onCodes, options) {
+    if (!container || typeof onCodes !== 'function') return null;
+    var doc = container.ownerDocument || (typeof document !== 'undefined' ? document : null);
+    var win = (doc && doc.defaultView) || root;
+    if (!doc || !win || !win.location) return null;
+    var proto = String(win.location.protocol || '');
+    var host = String(win.location.hostname || '');
+    var okOrigin = proto === 'https:' || (proto === 'http:' && /^(?:localhost|127\.0\.0\.1|\[::1\])$/i.test(host));
+    if (!okOrigin) return null;
+    var existing = container.querySelector('[data-classroom-import]');
+    if (existing) return existing;
+    var opts = options && typeof options === 'object' ? options : {};
+    var maxNames = Number(opts.maxNames) > 0 ? Math.floor(Number(opts.maxNames)) : 40;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = opts.className || 'btn btn-text btn-small';
+    btn.setAttribute('data-classroom-import', '1');
+    btn.textContent = opts.label || 'Import from Google Classroom';
+    var popup = null;
+    var listening = false;
+    function onMsg(event) {
+      if (!popup || event.source !== popup || event.origin !== win.location.origin) return;
+      var data = event.data;
+      if (!data || typeof data !== 'object' || data.type !== 'alloflow-classroom-roster' || data.protocol !== 1 || typeof data.json !== 'string') return;
+      var reply = function (ok, message) {
+        try { popup.postMessage({ type: 'alloflow-classroom-roster-received', ok: ok, message: message }, win.location.origin); } catch (_) {}
+      };
+      var parsed = null;
+      try {
+        parsed = JSON.parse(data.json, function (k, v) { return isUnsafeKey(k) ? undefined : v; });
+      } catch (_) { parsed = null; }
+      var raw = parsed && parsed.students && typeof parsed.students === 'object' && !Array.isArray(parsed.students)
+        ? Object.keys(parsed.students) : [];
+      var codes = cleanStudentCodes(raw).slice(0, maxNames);
+      if (!codes.length) {
+        reply(false, 'No valid student code names were found in that Classroom roster.');
+        return;
+      }
+      onCodes(codes);
+      reply(true, 'Imported ' + codes.length + ' code name' + (codes.length === 1 ? '' : 's') + '.');
+    }
+    btn.addEventListener('click', function () {
+      if (!listening && typeof win.addEventListener === 'function') {
+        listening = true;
+        win.addEventListener('message', onMsg);
+      }
+      popup = typeof win.open === 'function' ? win.open('classroom-import.html', '_blank') : null;
+      if (!popup && typeof opts.onBlocked === 'function') {
+        opts.onBlocked('Allow the Google Classroom import window to open, or open classroom-import.html directly.');
+      }
     });
     container.appendChild(btn);
     return btn;
@@ -1955,6 +2061,14 @@
         : 'This browser could not save the list. Copy the code names into a text file instead.';
     });
     save.setAttribute('data-save-class-list', '');
+    mountClassroomRosterButton(tools, function (codes) {
+      change(codes.join('\n'));
+      note.textContent = 'Imported ' + codes.length + ' code name' + (codes.length === 1 ? '' : 's') + ' from Google Classroom.';
+    }, {
+      maxNames: 40,
+      className: 'btn btn-text btn-small',
+      onBlocked: function (msg) { note.textContent = msg; }
+    });
     var clear = tools.querySelector('[data-batch-clear]') || action('Clear list', tools, function () {
       change('');
       input.focus();
@@ -2183,6 +2297,21 @@
     bar.appendChild(fileInput);
     bar.appendChild(genCount);
     bar.appendChild(genBtn);
+    mountClassroomRosterButton(bar, function (codes) {
+      textareaEl.value = codes.join('\n');
+      textareaEl.dispatchEvent(new (doc.defaultView || root).Event('input', { bubbles: true }));
+      refreshStats();
+      var msg = 'Imported ' + codes.length + ' code name' + (codes.length === 1 ? '' : 's') + ' from Google Classroom.';
+      said.textContent = msg;
+      if (typeof o.announce === 'function') o.announce(msg);
+    }, {
+      maxNames: maxNames,
+      className: 'btn btn-text btn-small',
+      onBlocked: function (msg) {
+        said.textContent = msg;
+        if (typeof o.announce === 'function') o.announce(msg);
+      }
+    });
     bar.appendChild(copyBtn);
     bar.appendChild(cleanBtn);
     bar.appendChild(clearBtn);
@@ -3674,6 +3803,62 @@
     },
   };
 
+  var DI_FAMILY_LANG_META = {
+    es: { name: 'Spanish / Espa\u00f1ol', dir: 'ltr', general: 'Pr\u00e1ctica en casa (5\u201310 min): modele un ejemplo en voz alta, hagan el primero juntos y luego deje que el estudiante intente solo. Corrija con calma y repita juntos.', aac: 'En casa: se\u00f1ale 2 o 3 palabras clave en el tablero mientras habla de forma natural y espere 5 segundos en silencio. Celebre cualquier intento de comunicaci\u00f3n.', sel: 'En casa: practique estos pasos cuando el estudiante est\u00e9 tranquilo, no durante un momento dif\u00edcil. Empiece por el primer paso concreto juntos.' },
+    fr: { name: 'French / Fran\u00e7ais', dir: 'ltr', general: 'Pratique \u00e0 la maison (5\u201310 min) : montrez un exemple \u00e0 voix haute, faites le premier ensemble, puis laissez l\u2019\u00e9l\u00e8ve essayer seul. Corrigez calmement et r\u00e9p\u00e9tez ensemble.', aac: '\u00c0 la maison : pointez 2 \u00e0 3 mots-cl\u00e9s sur le tableau en parlant naturellement, puis attendez 5 secondes. Valorisez chaque tentative.', sel: '\u00c0 la maison : exercez ces \u00e9tapes dans un moment calme. Commencez par la premi\u00e8re petite \u00e9tape ensemble.' },
+    ar: { name: 'Arabic / \u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl', general: '\u0627\u0644\u062a\u062f\u0631\u064a\u0628 \u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644 (5\u201310 \u062f\u0642\u0627\u0626\u0642): \u0642\u062f\u0651\u0645 \u0645\u062b\u0627\u0644\u0627\u064b \u0628\u0635\u0648\u062a \u0645\u0633\u0645\u0648\u0639\u060c \u062b\u0645 \u062d\u0644\u0651\u0627 \u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u0623\u0648\u0644 \u0645\u0639\u0627\u064b\u060c \u062b\u0645 \u062f\u0639 \u0627\u0644\u0637\u0627\u0644\u0628 \u064a\u062d\u0627\u0648\u0644 \u0628\u0645\u0641\u0631\u062f\u0647.', aac: '\u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644: \u0623\u0634\u0631 \u0625\u0644\u0649 \u0643\u0644\u0645\u062a\u064a\u0646 \u0623\u0648 \u062b\u0644\u0627\u062b \u0639\u0644\u0649 \u0627\u0644\u0644\u0648\u062d\u0629 \u0623\u062b\u0646\u0627\u0621 \u0627\u0644\u0643\u0644\u0627\u0645 \u0627\u0644\u0637\u0628\u064a\u0639\u064a \u0648\u0627\u0646\u062a\u0638\u0631 5 \u062b\u0648\u0627\u0646\u064d \u0628\u0647\u062f\u0648\u0621.', sel: '\u0641\u064a \u0627\u0644\u0645\u0646\u0632\u0644: \u062a\u062f\u0631\u0651\u0628 \u0639\u0644\u0649 \u0647\u0630\u0647 \u0627\u0644\u062e\u0637\u0648\u0627\u062a \u0641\u064a \u0648\u0642\u062a \u0647\u0627\u062f\u0626 \u0642\u0628\u0644 \u0623\u064a \u0645\u0648\u0642\u0641 \u0635\u0639\u0628.' },
+    zh: { name: 'Chinese / \u7b80\u4f53\u4e2d\u6587', dir: 'ltr', general: '\u5bb6\u5ead\u7ec3\u4e60\uff085\u201310\u5206\u949f\uff09\uff1a\u5148\u5927\u58f0\u793a\u8303\u4e00\u4e2a\u4f8b\u5b50\uff0c\u4e00\u8d77\u5b8c\u6210\u7b2c\u4e00\u9898\uff0c\u518d\u8ba9\u5b69\u5b50\u72ec\u7acb\u5c1d\u8bd5\u3002\u9047\u5230\u9519\u8bef\u65f6\u5e73\u9759\u793a\u8303\u5e76\u4e00\u8d77\u91cd\u8bfb\u3002', aac: '\u5728\u5bb6\u4e2d\uff1a\u81ea\u7136\u8bf4\u8bdd\u65f6\u70b9\u63072\u20133\u4e2a\u6838\u5fc3\u8bcd\uff0c\u7136\u540e\u5b89\u9759\u7b49\u5f855\u79d2\uff0c\u9f13\u52b1\u6bcf\u4e00\u6b21\u6c9f\u901a\u5c1d\u8bd5\u3002', sel: '\u5728\u5bb6\u4e2d\uff1a\u5728\u5b69\u5b50\u60c5\u7eea\u5e73\u9759\u65f6\u4e00\u8d77\u7ec3\u4e60\u8fd9\u4e9b\u6b65\u9aa4\uff0c\u4ece\u7b2c\u4e00\u4e2a\u5c0f\u6b65\u9aa4\u5f00\u59cb\u3002' },
+    vi: { name: 'Vietnamese / Ti\u1ebfng Vi\u1ec7t', dir: 'ltr', general: 'Luy\u1ec7n t\u1eadp \u1edf nh\u00e0 (5\u201310 ph\u00fat): l\u00e0m m\u1eabu to m\u1ed9t v\u00ed d\u1ee5, c\u00f9ng l\u00e0m b\u00e0i \u0111\u1ea7u ti\u00ean, r\u1ed3i \u0111\u1ec3 h\u1ecdc sinh t\u1ef1 th\u1eed. S\u1eeda nh\u1eb9 nh\u00e0ng v\u00e0 nh\u1eafc l\u1ea1i c\u00f9ng nhau.', aac: '\u1ede nh\u00e0: ch\u1ec9 v\u00e0o 2\u20133 t\u1eeb c\u1ed1t l\u00f5i tr\u00ean b\u1ea3ng khi n\u00f3i chuy\u1ec7n t\u1ef1 nhi\u00ean v\u00e0 ch\u1edd 5 gi\u00e2y.', sel: '\u1ede nh\u00e0: luy\u1ec7n t\u1eadp c\u00e1c b\u01b0\u1edbc n\u00e0y khi tr\u1ebb \u0111ang b\u00ecnh t\u0129nh, b\u1eaft \u0111\u1ea7u t\u1eeb b\u01b0\u1edbc \u0111\u1ea7u ti\u00ean.' },
+    pt: { name: 'Portuguese / Portugu\u00eas', dir: 'ltr', general: 'Pr\u00e1tica em casa (5\u201310 min): demonstre um exemplo em voz alta, fa\u00e7am o primeiro juntos e depois deixe o estudante tentar sozinho.', aac: 'Em casa: aponte para 2 ou 3 palavras-chave na prancha enquanto fala normalmente e aguarde 5 segundos.', sel: 'Em casa: pratique estes passos quando o estudante estiver calmo, come\u00e7ando pelo primeiro passo.' },
+    fa: { name: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc / \u062f\u0631\u06cc)', dir: 'rtl', general: '\u062a\u0645\u0631\u06cc\u0646 \u062f\u0631 \u062e\u0627\u0646\u0647 (5\u201310 \u062f\u0642\u06cc\u0642\u0647): \u0627\u0628\u062a\u062f\u0627 \u06cc\u06a9 \u0646\u0645\u0648\u0646\u0647 \u0631\u0627 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f \u0646\u0634\u0627\u0646 \u062f\u0647\u06cc\u062f\u060c \u0627\u0648\u0644\u06cc\u0646 \u0645\u0648\u0631\u062f \u0631\u0627 \u0628\u0627 \u0647\u0645 \u0627\u0646\u062c\u0627\u0645 \u062f\u0647\u06cc\u062f \u0648 \u0633\u067e\u0633 \u0627\u062c\u0627\u0632\u0647 \u062f\u0647\u06cc\u062f \u062f\u0627\u0646\u0634\u200c\u0622\u0645\u0648\u0632 \u0628\u0647 \u062a\u0646\u0647\u0627\u06cc\u06cc \u062a\u0644\u0627\u0634 \u06a9\u0646\u062f.' },
+    ur: { name: 'Urdu / \u0627\u0631\u062f\u0648', dir: 'rtl', general: '\u06af\u06be\u0631 \u067e\u0631 \u0645\u0634\u0642 (5\u201310 \u0645\u0646\u0679): \u067e\u06c1\u0644\u06d2 \u0627\u06cc\u06a9 \u0645\u062b\u0627\u0644 \u0628\u0644\u0646\u062f \u0622\u0648\u0627\u0632 \u0633\u06d2 \u062f\u06a9\u06be\u0627\u0626\u06cc\u06ba\u060c \u067e\u06c1\u0644\u0627 \u0633\u0648\u0627\u0644 \u0645\u0644 \u06a9\u0631 \u06a9\u0631\u06cc\u06ba\u060c \u067e\u06be\u0631 \u0637\u0627\u0644\u0628 \u0639\u0644\u0645 \u06a9\u0648 \u062e\u0648\u062f \u06a9\u0648\u0634\u0634 \u06a9\u0631\u0646\u06d2 \u062f\u06cc\u06ba\u06d4' },
+    ps: { name: 'Pashto / \u067e\u069a\u062a\u0648', dir: 'rtl', general: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u062a\u0645\u0631\u06cc\u0646 (5\u201310 \u062f\u0642\u06cc\u0642\u06d0): \u0644\u0648\u0645\u0693\u06cc \u06cc\u0648 \u0645\u062b\u0627\u0644 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u069a\u064a\u0626\u060c \u0644\u0648\u0645\u0693\u06cc \u067e\u0648\u069a\u062a\u0646\u0647 \u064a\u0648\u0681\u0627\u06cc \u062d\u0644 \u06a9\u0693\u0626\u060c \u0628\u06cc\u0627 \u0632\u062f\u0647 \u06a9\u0648\u0648\u0646\u06a9\u064a \u062a\u0647 \u0648\u062e\u062a \u0648\u0631\u06a9\u0693\u0626\u06d4' },
+    so: { name: 'Somali / Soomaali', dir: 'ltr', general: 'Ku-celcelinta guriga (5\u201310 daqiiqo): tusaale u sheeg cod dheer, kan koowaad wada sameeya, dabadeed ardaygu keligiis ha isku dayo.' },
+    ht: { name: 'Haitian Creole / Krey\u00f2l Ayisyen', dir: 'ltr', general: 'Pratik lakay (5\u201310 minit): montre yon egzanp a vwa wo, f\u00e8 premye a ansanm, epi kite el\u00e8v la eseye pou kont li.' },
+    sw: { name: 'Swahili / Kiswahili', dir: 'ltr', general: 'Mazoezi nyumbani (dakika 5\u201310): onyesha mfano mmoja kwa sauti, fanyeni swali la kwanza pamoja, kisha mwache mwanafunzi ajaribu mwenyewe.' },
+    ln: { name: 'Lingala', dir: 'ltr', general: 'Komeka na ndako (miniti 5\u201310): lakisa ndakisa moko na mongongo makasi, b\u00f3sala ya liboso elongo, sima tika mwana ameka ye moko.' },
+    rw: { name: 'Kinyarwanda', dir: 'ltr', general: 'Imyitozo mu rugo (iminota 5\u201310): tanga urugero mu ijwi riranguruye, mukorane ikibazo cya mbere, hanyuma umunyeshuri agerageze wenyine.' },
+    rn: { name: 'Kirundi', dir: 'ltr', general: 'Imyimenyerezo muhira (iminota 5\u201310): tanga akarorero mw\u2019ijwi riranguruye, mukorane ica mbere, hanyuma umunyeshure agerageze wenyene.' },
+    uk: { name: 'Ukrainian / \u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430', dir: 'ltr', general: '\u041f\u0440\u0430\u043a\u0442\u0438\u043a\u0430 \u0432\u0434\u043e\u043c\u0430 (5\u201310 \u0445\u0432): \u043f\u043e\u043a\u0430\u0436\u0456\u0442\u044c \u043e\u0434\u0438\u043d \u043f\u0440\u0438\u043a\u043b\u0430\u0434 \u0443\u0433\u043e\u043b\u043e\u0441, \u0432\u0438\u043a\u043e\u043d\u0430\u0439\u0442\u0435 \u043f\u0435\u0440\u0448\u0435 \u0437\u0430\u0432\u0434\u0430\u043d\u043d\u044f \u0440\u0430\u0437\u043e\u043c, \u0430 \u043f\u043e\u0442\u0456\u043c \u0434\u0430\u0439\u0442\u0435 \u0443\u0447\u043d\u044e \u0441\u043f\u0440\u043e\u0431\u0443\u0432\u0430\u0442\u0438 \u0441\u0430\u043c\u043e\u0441\u0442\u0456\u0439\u043d\u043e.' },
+    ru: { name: 'Russian / \u0420\u0443\u0441\u0441\u043a\u0438\u0439', dir: 'ltr', general: '\u041f\u0440\u0430\u043a\u0442\u0438\u043a\u0430 \u0434\u043e\u043c\u0430 (5\u201310 \u043c\u0438\u043d): \u043f\u043e\u043a\u0430\u0436\u0438\u0442\u0435 \u043e\u0434\u0438\u043d \u043f\u0440\u0438\u043c\u0435\u0440 \u0432\u0441\u043b\u0443\u0445, \u0432\u044b\u043f\u043e\u043b\u043d\u0438\u0442\u0435 \u043f\u0435\u0440\u0432\u043e\u0435 \u0437\u0430\u0434\u0430\u043d\u0438\u0435 \u0432\u043c\u0435\u0441\u0442\u0435, \u0437\u0430\u0442\u0435\u043c \u0434\u0430\u0439\u0442\u0435 \u0443\u0447\u0435\u043d\u0438\u043a\u0443 \u043f\u043e\u043f\u0440\u043e\u0431\u043e\u0432\u0430\u0442\u044c \u0441\u0430\u043c\u043e\u043c\u0443.' },
+    hi: { name: 'Hindi / \u0939\u093f\u0928\u094d\u0926\u0940', dir: 'ltr', general: '\u0918\u0930 \u092a\u0930 \u0905\u092d\u094d\u092f\u093e\u0938 (5\u201310 \u092e\u093f\u0928\u091f): \u090f\u0915 \u0909\u0926\u093e\u0939\u0930\u0923 \u092c\u094b\u0932\u0915\u0930 \u0926\u093f\u0916\u093e\u090f\u0901, \u092a\u0939\u0932\u093e \u092a\u094d\u0930\u0936\u094d\u0928 \u0938\u093e\u0925 \u0915\u0930\u0947\u0902, \u092b\u093f\u0930 \u091b\u093e\u0924\u094d\u0930 \u0915\u094b \u0938\u094d\u0935\u092f\u0902 \u092a\u094d\u0930\u092f\u093e\u0938 \u0915\u0930\u0928\u0947 \u0926\u0947\u0902\u0964' },
+    bn: { name: 'Bengali / \u09ac\u09be\u0982\u09b2\u09be', dir: 'ltr', general: '\u09ac\u09be\u09a1\u09bc\u09bf\u09a4\u09c7 \u0985\u09a8\u09c1\u09b6\u09c0\u09b2\u09a8 (5\u201310 \u09ae\u09bf\u09a8\u09bf\u099f): \u098f\u0995\u099f\u09bf \u0989\u09a6\u09be\u09b9\u09b0\u09a3 \u099c\u09cb\u09b0\u09c7 \u09a6\u09c7\u0996\u09be\u09a8, \u09aa\u09cd\u09b0\u09a5\u09ae\u099f\u09bf \u098f\u0995\u09b8\u0999\u09cd\u0997\u09c7 \u0995\u09b0\u09c1\u09a8, \u09a4\u09be\u09b0\u09aa\u09b0 \u09b6\u09bf\u0995\u09cd\u09b7\u09be\u09b0\u09cd\u09a5\u09c0\u0995\u09c7 \u09a8\u09bf\u099c\u09c7 \u099a\u09c7\u09b7\u09cd\u099f\u09be \u0995\u09b0\u09a4\u09c7 \u09a6\u09bf\u09a8\u0964' },
+    ne: { name: 'Nepali / \u0928\u0947\u092a\u093e\u0932\u0940', dir: 'ltr', general: '\u0918\u0930\u092e\u093e \u0905\u092d\u094d\u092f\u093e\u0938 (5\u201310 \u092e\u093f\u0928\u0947\u091f): \u090f\u0909\u091f\u093e \u0909\u0926\u093e\u0939\u0930\u0923 \u092c\u094b\u0932\u0947\u0930 \u0926\u0947\u0916\u093e\u0909\u0928\u0941\u0939\u094b\u0938\u094d, \u092a\u0939\u093f\u0932\u094b \u0938\u0901\u0917\u0948 \u0917\u0930\u094d\u0928\u0941\u0939\u094b\u0938\u094d, \u0905\u0928\u093f \u0935\u093f\u0926\u094d\u092f\u093e\u0930\u094d\u0925\u0940\u0932\u093e\u0908 \u0906\u092b\u0948\u0901 \u092a\u094d\u0930\u092f\u093e\u0938 \u0917\u0930\u094d\u0928 \u0926\u093f\u0928\u0941\u0939\u094b\u0938\u094d\u0964' },
+    ko: { name: 'Korean / \ud55c\uad6d\uc5b4', dir: 'ltr', general: '\uac00\uc815 \uc5f0\uc2b5(5\u201310\ubd84): \ud55c \uc608\uc2dc\ub97c \uc18c\ub9ac \ub0b4\uc5b4 \ubcf4\uc5ec \uc8fc\uace0, \uccab \ubb38\uc81c\ub97c \ud568\uaed8 \ud47c \ub4a4 \ud559\uc0dd\uc774 \uc2a4\uc2a4\ub85c \uc2dc\ub3c4\ud558\ub3c4\ub85d \ud574 \uc8fc\uc138\uc694.' },
+    tl: { name: 'Tagalog / Filipino', dir: 'ltr', general: 'Pagsasanay sa bahay (5\u201310 minuto): ipakita nang malakas ang isang halimbawa, gawin nang sabay ang una, at hayaang subukan ng mag-aaral nang mag-isa.' },
+  };
+
+  function getBilingualFamilyDiCues(homeLanguages, domain) {
+    var list = Array.isArray(homeLanguages) ? homeLanguages : (typeof homeLanguages === 'string' && homeLanguages.trim() ? homeLanguages.split(/[,\s]+/) : []);
+    var seen = Object.create(null);
+    var codes = [];
+    list.forEach(function (raw) {
+      var code = String(raw || '').trim().toLowerCase().split(/[-_]/)[0];
+      if (code && DI_FAMILY_LANG_META[code] && !seen[code] && codes.length < 4) {
+        seen[code] = true;
+        codes.push(code);
+      }
+    });
+    if (!codes.length) return [];
+    var modeKey = domain === 'aac' ? 'aac' : (domain === 'sel' ? 'sel' : 'general');
+    return codes.map(function (c) {
+      var m = DI_FAMILY_LANG_META[c];
+      return { code: c, name: m.name, dir: m.dir, text: m[modeKey] || m.general };
+    });
+  }
+
+  function buildBilingualFamilyDiCueBlock(homeLanguages, domain) {
+    var cues = getBilingualFamilyDiCues(homeLanguages, domain);
+    if (!cues.length) return '';
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var rows = cues.map(function (c) {
+      return '<div class="box" lang="' + esc(c.code) + '" dir="' + esc(c.dir) + '"><strong>' + esc(c.name) + ':</strong> ' + esc(c.text) + '</div>';
+    }).join('\n');
+    return '\n<section data-di-family-bridge="1">\n<h2>Home-Language Family Carryover Note</h2>\n' + rows + '\n</section>\n';
+  }
+
   function buildManipulativeDiScriptHtml(cfg) {
     var o = cfg && typeof cfg === 'object' ? cfg : {};
     var modeRaw = String(o.mode || 'practice').trim().toLowerCase();
@@ -3744,6 +3929,7 @@
       '<p class="sub">Clipboard key: circle + if built accurately on the first try; circle \u2212 if guided or retried; star \u2212 when accurate after going back 1 problem.</p>\n' +
       '<ul class="items" data-di-items="1">\n' + itemRows + '\n</ul>\n' +
       stretchHtml +
+      buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') +
       '</body>\n</html>\n';
   }
 
@@ -3788,7 +3974,7 @@
       '<li><span class="tag">We Do</span>Point under Row 1 together and name 4 items in steady rhythm without rushing.</li>' +
       '<li><span class="tag">You Do</span>Student completes the Quick Naming file or sheet independently.</li>' +
       '<li><span class="tag">Fix</span>If the student hesitates or swaps a pair, stop calmly, model the exact contrast, say it together, and go back 2 items.</li></ol>\n' +
-      symHtml + '\n</body>\n</html>\n';
+      symHtml + buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') + '\n</body>\n</html>\n';
   }
 
   var STEM_DI_GUIDES = {
@@ -3875,7 +4061,8 @@
       '<li><span class="tag">3-Step Fix</span>If the student misses: model the matching fix below, rebuild together, then test on a fresh trial.</li>\n</ol>\n' +
       '<h2>4. Watch-For Misconceptions &amp; Fixes</h2>\n<table data-stem-di-misconceptions="1"><thead><tr><th>If the student...</th><th>What to say and show</th></tr></thead><tbody>\n' +
       miscRows + '\n</tbody></table>\n' +
-      '<h2>5. Task List &amp; Clipboard Tally</h2>\n<ul class="items" data-stem-di-items="1">\n' + itemRows + '\n</ul>\n</body>\n</html>\n';
+      '<h2>5. Task List &amp; Clipboard Tally</h2>\n<ul class="items" data-stem-di-items="1">\n' + itemRows + '\n</ul>\n' +
+      buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') + '</body>\n</html>\n';
   }
 
   var LIFE_DI_GUIDES = {
@@ -3987,10 +4174,311 @@
       '<li><span class="tag">3-Step Fix</span>If the student misses: model the matching fix below, practice one step together, then retry independently.</li>\n</ol>\n' +
       '<h2>4. Watch-For Errors &amp; Coaching Fixes</h2>\n<table data-life-di-misconceptions="1"><thead><tr><th>If the student...</th><th>What to say and show</th></tr></thead><tbody>\n' +
       miscRows + '\n</tbody></table>\n' +
-      '<h2>5. Scenario List &amp; Independence Tally</h2>\n<ul class="items" data-life-di-items="1">\n' + itemRows + '\n</ul>\n</body>\n</html>\n';
+      '<h2>5. Scenario List &amp; Independence Tally</h2>\n<ul class="items" data-life-di-items="1">\n' + itemRows + '\n</ul>\n' +
+      buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') + '</body>\n</html>\n';
   }
 
-  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, formatFamilySummaryLines: formatFamilySummaryLines, FAMILY_SUMMARY_COPY: FAMILY_SUMMARY_COPY, BILINGUAL_PRINT_DIRECTIONS: BILINGUAL_PRINT_DIRECTIONS, BILINGUAL_PRINT_DIRECTIONS_CSS: BILINGUAL_PRINT_DIRECTIONS_CSS, renderBilingualDirectionsHtml: renderBilingualDirectionsHtml, buildBundleReadme: buildBundleReadme, buildManipulativeDiScriptHtml: buildManipulativeDiScriptHtml, buildQuickNamingMathDiScriptHtml: buildQuickNamingMathDiScriptHtml, buildStemMathDiScriptHtml: buildStemMathDiScriptHtml, buildLifeSkillsMathDiScriptHtml: buildLifeSkillsMathDiScriptHtml, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
+  function buildAacPartnerScriptHtml(cfg) {
+    var o = cfg && typeof cfg === 'object' ? cfg : {};
+    var title = String(o.title || 'AAC Communication Board').replace(/\s+/g, ' ').trim() || 'AAC Communication Board';
+    var rawCells = Array.isArray(o.cells) ? o.cells : [];
+    var coreWords = [];
+    var fringeWords = [];
+    rawCells.forEach(function (c) {
+      if (!c) return;
+      var lbl = String(c.label || c.text || c.word || '').replace(/\s+/g, ' ').trim();
+      if (!lbl) return;
+      var cat = String(c.category || c.pos || c.group || '').toLowerCase();
+      if (cat === 'core' || cat === 'pronoun' || cat === 'verb' || cat === 'action' || /^(i|want|more|help|stop|go|like|look|turn|open|finished|all done|yes|no|please|wait|different|my turn)$/i.test(lbl)) {
+        if (coreWords.indexOf(lbl) < 0) coreWords.push(lbl);
+      } else if (fringeWords.indexOf(lbl) < 0) {
+        fringeWords.push(lbl);
+      }
+    });
+    if (!coreWords.length) coreWords = ['want', 'more', 'help', 'look', 'stop', 'go'];
+    if (!fringeWords.length) fringeWords = ['this', 'break', 'turn', 'book', 'water'];
+    var phrases = [];
+    var addPhrase = function (p) { if (p && phrases.indexOf(p) < 0 && phrases.length < 8) phrases.push(p); };
+    for (var i = 0; i < Math.min(coreWords.length, 4); i++) {
+      var cw = coreWords[i];
+      var fw = fringeWords[i % fringeWords.length];
+      if (cw.toLowerCase() !== fw.toLowerCase()) addPhrase(cw + ' + ' + fw);
+    }
+    if (coreWords.length >= 2) addPhrase(coreWords[0] + ' + ' + coreWords[1]);
+    if (fringeWords.length >= 2) addPhrase(coreWords[0] + ' + ' + fringeWords[1]);
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
+    var phraseRows = phrases.map(function (ph, idx) {
+      return '<li><span><strong>' + (idx + 1) + '. ' + esc(ph) + '</strong> &mdash; point to each symbol naturally while speaking the full sentence</span><span class="tally">[ ] Modeled &nbsp; [ ] Student initiated</span></li>';
+    }).join('\n');
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<title>' + esc('AAC Partner Modeling Script (ALS): ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<h1>AAC Partner Modeling Script: ' + esc(title) + '</h1>\n' +
+      '<p class="sub">Aided Language Stimulation (ALS) Guide &middot; For communication partners, teachers, and families</p>\n' +
+      '<p class="screen">To print this guide, use Print in your browser&rsquo;s menu.</p>\n' +
+      '<h2>1. Core Aided Language Stimulation Rules</h2>\n' +
+      '<ol data-aac-als-rules="1">\n' +
+      '<li><span class="tag">Model Without Expectation</span>Point to 1&ndash;2 key symbols on this board while you talk naturally; do not quiz or demand an immediate tap back.</li>\n' +
+      '<li><span class="tag">10-Second Expectant Pause</span>After asking a question or modeling a phrase, lean slightly forward and wait silently up to 10 seconds to give motor and language processing time.</li>\n' +
+      '<li><span class="tag">Expand +1 Word</span>When the student activates one word (e.g., &ldquo;' + esc(coreWords[0]) + '&rdquo;), honor it immediately and model one word longer (&ldquo;' + esc(phrases[0] || (coreWords[0] + ' + ' + fringeWords[0])) + '&rdquo;).</li>\n' +
+      '<li><span class="tag">Respect Autonomy</span>Never grab or force the student&rsquo;s hand (avoid hand-over-hand prompting). Model on the board or point near the quadrant instead.</li>\n' +
+      '</ol>\n' +
+      '<h2>2. Ready-to-Model Phrases From This Board</h2>\n' +
+      '<div class="box"><p><strong>Core words available:</strong> ' + esc(coreWords.slice(0, 12).join(', ')) + '</p>' +
+      '<p><strong>Fringe / topic words:</strong> ' + esc(fringeWords.slice(0, 12).join(', ')) + '</p></div>\n' +
+      '<ul class="items" data-aac-als-phrases="1">\n' + phraseRows + '\n</ul>\n' +
+      '<h2>3. Quick Troubleshooting</h2>\n' +
+      '<table><thead><tr><th>If the student...</th><th>Partner response</th></tr></thead><tbody>\n' +
+      '<tr><td>Taps repeatedly or explores buttons playfully</td><td>Attribute natural meaning to one tap (&ldquo;Oh, you found ' + esc(coreWords[0]) + '!&rdquo;) and keep the interaction warm and low-pressure.</td></tr>\n' +
+      '<tr><td>Does not respond within 5 seconds</td><td>Wait the full 10 seconds, then gently model the target symbol yourself without testing.</td></tr>\n' +
+      '<tr><td>Communicates by gesture, vocalization, or gaze</td><td>Honor all communication modes as valid, then map the meaning onto the AAC board (&ldquo;You pointed there &mdash; ' + esc(phrases[0] || 'look') + '!&rdquo;).</td></tr>\n' +
+      '</tbody></table>\n' +
+      buildBilingualFamilyDiCueBlock(o.homeLanguages, 'aac') +
+      '</body>\n</html>\n';
+  }
+
+  function buildSelCoachingScriptHtml(cfg) {
+    var o = cfg && typeof cfg === 'object' ? cfg : {};
+    var title = String(o.title || 'Focus, Calm & UDL Toolkit').replace(/\s+/g, ' ').trim() || 'Focus, Calm & UDL Toolkit';
+    var activities = Array.isArray(o.activities) ? o.activities.slice() : [];
+    var steps = Array.isArray(o.steps) ? o.steps.filter(Boolean) : [];
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
+    var routineList = steps.length ? steps : [
+      'Notice one body cue while calm (e.g., shoulders tight, fast breath, restless hands).',
+      'Practice choosing one tool on screen (First-Then step, focus timer, or paced breathing).',
+      'Walk through one 30-second dry run so the buttons feel familiar before a hard moment.',
+      'Agree on a quiet, private visual cue for requesting a reset break without embarrassment.',
+    ];
+    var stepRows = routineList.map(function (st, idx) {
+      return '<li><span><strong>' + (idx + 1) + '. ' + esc(typeof st === 'string' ? st : (st.text || st.label || '')) + '</strong></span><span class="tally">[ ] Modeled &nbsp; [ ] Rehearsed calm</span></li>';
+    }).join('\n');
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<title>' + esc('Teach-When-Calm Coaching Script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<h1>Teach-When-Calm Coaching Script: ' + esc(title) + '</h1>\n' +
+      '<p class="sub">Direct Instruction for Executive Function &amp; Regulation &middot; Non-scored, private student toolkit</p>\n' +
+      '<p class="screen">To print this guide, use Print in your browser&rsquo;s menu.</p>\n' +
+      '<h2>1. Golden Rule: Teach When Calm</h2>\n' +
+      '<div class="box" data-sel-di-rule="1"><p>Introduce and rehearse every tool in this toolkit during a <strong>calm, low-stress moment</strong> (2&ndash;3 minutes). Never teach a brand-new coping strategy for the first time during frustration or overload.</p>' +
+      (activities.length ? '<p><strong>Tools included:</strong> ' + esc(activities.join(', ')) + '</p>' : '') + '</div>\n' +
+      '<h2>2. I Do &middot; We Do &middot; You Do Rehearsal</h2>\n' +
+      '<ol data-sel-di-steps="1">\n' +
+      '<li><span class="tag">I Do</span>Think aloud calmly: &ldquo;When my brain feels busy, I check my First-Then strip or take one paced breath before starting Step 1.&rdquo;</li>\n' +
+      '<li><span class="tag">We Do</span>Do one 30-second dry run together on the toolkit while calm so the student knows exactly where each button lives.</li>\n' +
+      '<li><span class="tag">You Do</span>Invite the student to pick their preferred reset tool privately (remind them reflection notes stay private unless they choose to share).</li>\n' +
+      '<li><span class="tag">Quiet Cue</span>In a busy moment later, keep language brief and neutral: point to the First-Then card or whisper &ldquo;Check your toolkit.&rdquo;</li>\n' +
+      '</ol>\n' +
+      '<h2>3. Rehearsal Checklist</h2>\n' +
+      '<ul class="items" data-sel-di-items="1">\n' + stepRows + '\n</ul>\n' +
+      '<h2>4. Coaching Watch-Fors</h2>\n' +
+      '<table><thead><tr><th>If the student...</th><th>Supportive adult response</th></tr></thead><tbody>\n' +
+      '<tr><td>Refuses the toolkit while already overwhelmed</td><td>Drop verbal demands, offer space or a single quiet choice, and revisit the toolkit later when calm.</td></tr>\n' +
+      '<tr><td>Gets stuck on Step 1 of a multi-step task</td><td>Shrink Step 1 into a 60-second micro-step (&ldquo;Write your name and read line 1&rdquo;) and celebrate starting.</td></tr>\n' +
+      '<tr><td>Treats a break pass as a punishment or avoidance</td><td>Frame breaks neutrally as an energy tool everyone uses to reset and return to Step 1.</td></tr>\n' +
+      '</tbody></table>\n' +
+      buildBilingualFamilyDiCueBlock(o.homeLanguages, 'sel') +
+      '</body>\n</html>\n';
+  }
+
+  function buildCompileDiScriptHtml(cfg) {
+    var o = cfg && typeof cfg === 'object' ? cfg : {};
+    var modeRaw = String(o.mode || 'practice').trim().toLowerCase();
+    if (modeRaw === 'probe' || modeRaw === 'check' || o.check === true) return '';
+    var title = String(o.title || 'Compiled Activity').replace(/\s+/g, ' ').trim() || 'Compiled Activity';
+    var kind = String(o.kind || 'activity').replace(/\s+/g, ' ').trim();
+    var items = Array.isArray(o.items) ? o.items.filter(Boolean) : [];
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var steps = (o.steps && typeof o.steps === 'object') ? o.steps : {};
+    var iDoText = String(steps.iDo || 'Preview the activity directions and think aloud through one parallel example so students see how to check evidence before clicking.');
+    var weDoText = String(steps.weDo || 'Work through Item 1 together aloud; ask students to explain why distractor choices do not fit.');
+    var youDoText = String(steps.youDo || 'Students complete the remaining items independently on their device or paper sheet.');
+    var fixText = String(steps.fix || 'On any miss: give the model immediately, rehearse it together, have the student repeat it independently, and recheck 2 items later.');
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12px;break-inside:avoid;page-break-inside:avoid}@media print{.screen{display:none}body{padding:0}}';
+    var itemRows = items.slice(0, 30).map(function (it, idx) {
+      var p = typeof it === 'string' ? it : String(it.prompt || it.title || it.word || ('Item ' + (idx + 1))).trim();
+      var ans = (it && typeof it === 'object' && it.answer) ? (' — Key: ' + String(it.answer).trim()) : '';
+      return '<li><span><strong>' + (idx + 1) + '. ' + esc(p) + '</strong>' + (ans ? '<br><small>' + esc(ans) + '</small>' : '') + '</span><span class="tally">[ + ] [ \u2212 ]</span></li>';
+    }).join('\n');
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
+      '<p class="sub">Compiled ' + esc(kind) + ' &middot; Direct Instruction Launch Guide (For the teacher.)</p>\n' +
+      '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
+      '<h2>1. I Do &middot; We Do &middot; You Do Routine</h2>\n' +
+      '<ol data-compile-di-steps="1">\n' +
+      '<li><span class="tag">I Do</span>' + esc(iDoText) + '</li>\n' +
+      '<li><span class="tag">We Do</span>' + esc(weDoText) + '</li>\n' +
+      '<li><span class="tag">You Do</span>' + esc(youDoText) + '</li>\n' +
+      '<li><span class="tag">4-Step Fix</span>' + esc(fixText) + '</li>\n' +
+      '</ol>\n' +
+      '<h2>2. Item Walkthrough &amp; Tally</h2>\n' +
+      '<ul class="items" data-compile-di-items="1">\n' + (itemRows || '<li><span>Walk through each screen or section in order with the student.</span><span class="tally">[ + ] [ \u2212 ]</span></li>') + '\n</ul>\n' +
+      buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general') +
+      '<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>\n' +
+      '</body>\n</html>\n';
+  }
+
+  function buildPackDiScriptHtml(pack) {
+    if (!pack || typeof pack !== 'object') return '';
+    var cfg = pack.buildConfig || {};
+    var feats = Array.isArray(pack.features) ? pack.features : [];
+    var isCheckPack = (cfg.mode === 'probe' || cfg.mode === 'check')
+      || (pack.draft && (pack.draft.mode === 'probe' || pack.draft.mode === 'check' || (pack.draft.helpPlan && pack.draft.helpPlan.mode === 'check')))
+      || (feats.indexOf('Check') >= 0 && feats.indexOf('Practice') < 0);
+    if (isCheckPack) return '';
+    var kind = String(pack.buildKind || '').toLowerCase();
+    var packLangs = cfg.homeLanguages || (pack.draft && pack.draft.homeLanguages) || null;
+    if (kind === 'aac') {
+      return buildAacPartnerScriptHtml({ title: pack.title, cells: (cfg.cells || (pack.draft && pack.draft.cells) || []), homeLanguages: packLangs });
+    }
+    if (kind === 'sel') {
+      return buildSelCoachingScriptHtml({ title: pack.title, activities: cfg.activities || [], steps: cfg.steps || [], homeLanguages: packLangs });
+    }
+    if (kind === 'manipulatives') {
+      return buildManipulativeDiScriptHtml({ title: pack.title, mode: 'practice', activity: cfg.activity || 'manip_base_ten', items: cfg.items || [], homeLanguages: packLangs });
+    }
+    if (kind === 'stem_lab' || kind === 'stem') {
+      return buildStemMathDiScriptHtml({ title: pack.title, mode: 'practice', activity: cfg.activity || 'stem_data_explorer', items: cfg.items || [], homeLanguages: packLangs });
+    }
+    if (kind === 'life_skills' || kind === 'life') {
+      return buildLifeSkillsMathDiScriptHtml({ title: pack.title, mode: 'practice', activity: cfg.activity || 'life_money', items: cfg.items || [], homeLanguages: packLangs });
+    }
+    if (kind === 'symbol_runner' && /math|subit|number|digit/i.test(String(cfg.modeId || cfg.mode || pack.subject || ''))) {
+      return buildQuickNamingMathDiScriptHtml({ title: pack.title, mode: 'practice', modeId: cfg.modeId || cfg.mode || 'math_make_10', items: cfg.items || [], homeLanguages: packLangs });
+    }
+    var rawItems = [];
+    if (Array.isArray(cfg.items)) rawItems = cfg.items;
+    else if (Array.isArray(cfg.facts)) rawItems = cfg.facts.map(function (f) { return { prompt: String(f) }; });
+    else if (pack.draft && Array.isArray(pack.draft.words)) rawItems = pack.draft.words.map(function (w) { return { prompt: String(w) }; });
+    else if (pack.draft && Array.isArray(pack.draft.entries)) rawItems = pack.draft.entries.map(function (e) { return { prompt: (e.word || '') + (e.def ? ' \u2014 ' + e.def : '') }; });
+    else if (pack.draft && typeof pack.draft.text === 'string' && pack.draft.text.trim()) {
+      rawItems = (pack.draft.text.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]*/g) || []).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 8).map(function (s, idx) {
+        return { prompt: 'Sentence ' + (idx + 1) + ': ' + s.slice(0, 110) };
+      });
+    } else if (pack.draft && Array.isArray(pack.draft.symbols) && pack.draft.symbols.length) {
+      rawItems = pack.draft.symbols.slice(0, 14).map(function (sym) { return { prompt: 'Quick naming symbol: ' + String(sym) }; });
+    }
+    var litSteps = null;
+    if (kind === 'word_sounds' || kind === 'phonics') {
+      litSteps = {
+        iDo: 'Say each sound cleanly (no extra "uh"), then slide the sounds smoothly together to read the first target word aloud.',
+        weDo: 'Tap and blend the next 2 words together with the group so every student hears and says each sound in order.',
+        youDo: 'Students read and build the remaining words independently; mark + (first try) or \u2212 (ask again).',
+        fix: 'On a miss: say the exact sound or word immediately, blend it together once, have the student read it alone, and return after 2 words.',
+      };
+    } else if (kind === 'vocab') {
+      litSteps = {
+        iDo: 'Pronounce the first word clearly, give a brief student-friendly meaning, and use it in a short example sentence.',
+        weDo: 'Check understanding together with one quick example and one non-example before moving to the next word.',
+        youDo: 'Students explain or match each word independently on their device or worksheet; tally + or \u2212.',
+        fix: 'On a miss: restate the crisp meaning right away, say the word together in a sentence, check solo, and revisit after 2 words.',
+      };
+    } else if (kind === 'read_along') {
+      litSteps = {
+        iDo: 'Preview tricky words first, then read the opening sentence aloud with smooth phrasing while tracking the print.',
+        weDo: 'Use Echo Reading on the next 2 sentences and pause together to point to the exact sentence that answers a check question.',
+        youDo: 'Students read aloud or follow with voice support independently and justify answers with text evidence.',
+        fix: 'On a word or comprehension miss: give the word or point back to the exact evidence sentence, reread together, and check again.',
+      };
+    } else if (kind === 'maze') {
+      litSteps = {
+        iDo: 'Read the first sentence past the blank, test all 3 word choices aloud, and explain why the best word makes sense.',
+        weDo: 'Read the next Maze blank together and have students tell which clue words rule out the two distractors.',
+        youDo: 'Students read the remaining Maze sentences independently, checking meaning and grammar before choosing.',
+        fix: 'On a miss: reread the sentence aloud with the student\'s choice, model the best fit, reread together, and recheck 2 items later.',
+      };
+    } else if (kind === 'symbol_runner') {
+      litSteps = {
+        iDo: 'Point to each new letter or symbol and model its clean name or pure sound immediately.',
+        weDo: 'Choral-name 2 or 3 symbols together at a steady pace, folding any tricky symbol in among known ones.',
+        youDo: 'Students name each item independently; mark + for crisp accuracy or \u2212 to fold into Incremental Rehearsal.',
+        fix: 'On any hesitation or miss: model immediately, say it together, have the student repeat it alone, then fold it after 1, 2, and 3 known symbols.',
+      };
+    }
+    return buildCompileDiScriptHtml({
+      title: pack.title || 'Starter Pack',
+      kind: (pack.subject || 'Practice') + ' (' + (pack.makerName || kind || 'Packet') + ')',
+      mode: 'practice',
+      items: rawItems.length ? rawItems : [{ prompt: pack.summary || 'Complete the starter pack items in order.' }],
+      steps: litSteps,
+      homeLanguages: cfg.homeLanguages || (pack.draft && pack.draft.homeLanguages) || null,
+    });
+  }
+
+  function getDiGuides() {
+    return {
+      manip: MANIP_DI_GUIDES,
+      qnMath: QN_MATH_DI_GUIDES,
+      stem: STEM_DI_GUIDES,
+      life: LIFE_DI_GUIDES,
+    };
+  }
+
+  var printCardsPromises = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function ensurePrintCards(docArg, winArg) {
+    var win = winArg || (typeof window !== 'undefined' ? window : null);
+    var doc = docArg || (win && win.document) || (typeof document !== 'undefined' ? document : null);
+    if (!win || !doc) return Promise.reject(new Error('No browser document available'));
+    if (doc.head && !doc.querySelector('link[href="packets-print-cards.css"]')) {
+      var lk = doc.createElement('link');
+      lk.rel = 'stylesheet';
+      lk.href = 'packets-print-cards.css';
+      doc.head.appendChild(lk);
+    }
+    if (win.AlloPacketPrintCards && typeof win.AlloPacketPrintCards.openCustomDiScript === 'function') {
+      return Promise.resolve(win.AlloPacketPrintCards);
+    }
+    if (printCardsPromises && printCardsPromises.has(win)) return printCardsPromises.get(win);
+    var p = new Promise(function (resolve, reject) {
+      var settled = false, timer = 0;
+      var clearT = function () { if (timer) { try { win.clearTimeout(timer); } catch (_) {} timer = 0; } };
+      var fail = function (msg) {
+        if (settled) return;
+        settled = true; clearT();
+        if (printCardsPromises) printCardsPromises.delete(win);
+        reject(new Error(msg || 'Teacher script helper did not load'));
+      };
+      var finish = function () {
+        if (settled) return;
+        settled = true; clearT();
+        if (win.AlloPacketPrintCards && typeof win.AlloPacketPrintCards.openDirectInstructionScript === 'function') {
+          resolve(win.AlloPacketPrintCards);
+        } else {
+          if (printCardsPromises) printCardsPromises.delete(win);
+          reject(new Error('Teacher script helper did not initialize'));
+        }
+      };
+      var existing = doc.querySelector('script[data-allo-print-cards="1"]');
+      if (existing) {
+        if (existing.getAttribute('data-loaded') === '1') { finish(); return; }
+        existing.addEventListener('load', finish, { once: true });
+        existing.addEventListener('error', function () { fail('Could not load packets-print-cards.js'); }, { once: true });
+        if (typeof win.setTimeout === 'function') timer = win.setTimeout(function () { fail('Timed out loading packets-print-cards.js'); }, 12000);
+        return;
+      }
+      var s = doc.createElement('script');
+      s.src = 'packets-print-cards.js';
+      s.async = true;
+      s.setAttribute('data-allo-print-cards', '1');
+      s.addEventListener('load', function () { s.setAttribute('data-loaded', '1'); finish(); }, { once: true });
+      s.addEventListener('error', function () { fail('Could not load packets-print-cards.js'); }, { once: true });
+      (doc.head || doc.body || doc.documentElement).appendChild(s);
+      if (typeof win.setTimeout === 'function') timer = win.setTimeout(function () { fail('Timed out loading packets-print-cards.js'); }, 12000);
+    });
+    if (printCardsPromises) printCardsPromises.set(win, p);
+    return p;
+  }
+
+  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, sendToDrive: sendToDrive, mountSendToDriveButton: mountSendToDriveButton, mountClassroomRosterButton: mountClassroomRosterButton, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, formatFamilySummaryLines: formatFamilySummaryLines, FAMILY_SUMMARY_COPY: FAMILY_SUMMARY_COPY, BILINGUAL_PRINT_DIRECTIONS: BILINGUAL_PRINT_DIRECTIONS, BILINGUAL_PRINT_DIRECTIONS_CSS: BILINGUAL_PRINT_DIRECTIONS_CSS, renderBilingualDirectionsHtml: renderBilingualDirectionsHtml, buildBundleReadme: buildBundleReadme, buildManipulativeDiScriptHtml: buildManipulativeDiScriptHtml, buildQuickNamingMathDiScriptHtml: buildQuickNamingMathDiScriptHtml, buildStemMathDiScriptHtml: buildStemMathDiScriptHtml, buildLifeSkillsMathDiScriptHtml: buildLifeSkillsMathDiScriptHtml, buildAacPartnerScriptHtml: buildAacPartnerScriptHtml, buildSelCoachingScriptHtml: buildSelCoachingScriptHtml, buildCompileDiScriptHtml: buildCompileDiScriptHtml, buildPackDiScriptHtml: buildPackDiScriptHtml, getBilingualFamilyDiCues: getBilingualFamilyDiCues, buildBilingualFamilyDiCueBlock: buildBilingualFamilyDiCueBlock, getDiGuides: getDiGuides, ensurePrintCards: ensurePrintCards, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
     classList: classList, mountClassList: mountClassList, openReturnPractice: openReturnPractice,
     showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
     LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };

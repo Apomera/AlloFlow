@@ -329,13 +329,13 @@ describe('5. Make for my class Differentiated Class Teacher Script', () => {
     expect(typeof build.hasLiteracyScript).toBe('function');
     expect(typeof build.classTeacherScriptHtml).toBe('function');
 
-    const mathOnly = [{
+    const unsupportedOnly = [{
       codes: ['BlueFox'],
-      profile: { focus: 'math_ccc', difficulty: 'medium' },
-      ready: { total: 4, lesson: { blocks: [{ items: [{ word: '2 + 3' }] }] } },
+      profile: { focus: 'unsupported_focus', difficulty: 'medium' },
+      ready: { total: 4, lesson: { blocks: [{ items: [{ word: 'x' }] }] } },
     }];
-    expect(build.hasLiteracyScript(mathOnly)).toBe(false);
-    expect(build.classTeacherScriptHtml(mathOnly, {})).toBe('');
+    expect(build.hasLiteracyScript(unsupportedOnly)).toBe(false);
+    expect(build.classTeacherScriptHtml(unsupportedOnly, {})).toBe('');
 
     const mixedLit = [
       {

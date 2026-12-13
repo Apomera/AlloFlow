@@ -240,8 +240,11 @@ describe('completing a deferred audit does not cost the PDF/UA verdict', () => {
   it('evidence is discarded only when the HTML actually changed', () => {
     // The binding proof is non-enumerable and does not survive serialization, so on a RESTORED
     // project this cleared a veraPDF verdict that nothing had invalidated — exactly the
-    // ship-early / save / come-back-later workflow.
-    expect(view).toContain('const _htmlUnchangedByBytes = !!(pdfFixResultRef.current && pdfFixResultRef.current.accessibleHtml === newHtml);');
-    expect(view).toContain('if (_applied && !_sameBoundHtml && !_htmlUnchangedByBytes) {');
+    // ship-early / save / come-back-later workflow. Compare against the tagged validation's
+    // live proof or serialized SHA-256 digest so restored unchanged HTML keeps its verdict while
+    // edited HTML reliably invalidates stale PDF/UA evidence.
+    expect(view).toContain('const _priorTaggedDigest = _priorTaggedVal && _priorTaggedVal.sourceHtmlBinding && _priorTaggedVal.sourceHtmlBinding.digest;');
+    expect(view).toContain('Boolean(_priorTaggedDigest && _freshDigest && _priorTaggedDigest === _freshDigest)');
+    expect(view).toContain('if (_applied && !_sameBoundHtml && !_taggedMatchesNewHtml) {');
   });
 });

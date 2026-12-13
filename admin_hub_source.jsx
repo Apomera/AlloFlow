@@ -461,7 +461,7 @@ function AdminHubPanel(props) {
     let portalUrl = '';
     try {
       const candidate = new URL(String(window.localStorage.getItem('allo_school_rewards_portal_url_v1') || '').trim());
-      if (candidate.protocol === 'https:' && candidate.hostname === 'script.google.com' && !candidate.port && !candidate.username && !candidate.password && !candidate.search && !candidate.hash && /^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(candidate.pathname)) portalUrl = candidate.origin + candidate.pathname;
+      if (candidate.protocol === 'https:' && candidate.hostname === 'script.google.com' && !candidate.port && !candidate.username && !candidate.password && !candidate.search && !candidate.hash && /^\/(?:a\/macros\/[A-Za-z0-9.-]+\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/.test(candidate.pathname)) portalUrl = candidate.origin + candidate.pathname;
     } catch (_) {}
     if (!portalUrl) {
       addToast(tt('adminhub.rewards_connect_first', 'Connect School Rewards in Project Settings first.'), 'info');

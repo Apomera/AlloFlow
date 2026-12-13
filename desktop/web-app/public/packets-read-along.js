@@ -318,6 +318,24 @@
   function useNarrateGlossary() { return isEnglish() && useDict() && !!($('f-narrate-glossary') && $('f-narrate-glossary').checked); }
   function useDictPics() { return isEnglish() && !!($('f-dict-pics') && $('f-dict-pics').checked); }
   function useSimpleBar() { return !!($('f-simple-bar') && $('f-simple-bar').checked); }
+  function useEchoRead() { return !!($('f-echo-read') && $('f-echo-read').checked); }
+  function useFluencyPath() { return !isReadAlongCheckMode() && !!($('f-fluency-path') && $('f-fluency-path').checked); }
+  function useGistFrame() { return !isReadAlongCheckMode() && !!($('f-gist-frame') && $('f-gist-frame').checked); }
+  function previewWordsPayload() {
+    if (isReadAlongCheckMode() || !$('f-preview-words')) return [];
+    if (builder && typeof builder.cleanPreviewWords === 'function') {
+      return builder.cleanPreviewWords($('f-preview-words').value, cleanGlossaryObj(state.bilingualGlossary));
+    }
+    return [];
+  }
+  function syncFluencySummary() {
+    var out = [];
+    var pws = previewWordsPayload();
+    if (pws.length) out.push(pws.length + ' preview ' + (pws.length === 1 ? 'word' : 'words'));
+    if (useGistFrame()) out.push('gist frame');
+    if (useFluencyPath()) out.push('3-step fluency on');
+    setText('fluency-comprehension-now', isReadAlongCheckMode() ? 'Off in Check mode' : (out.length ? out.join(' · ') : 'None selected'));
+  }
   function useStudentMic() { return !!($('f-student-mic') && $('f-student-mic').checked); }
   function useDeviceVoice() { return !!($('f-device-voice') && $('f-device-voice').checked); }
   function glossaryClipOf(key) {
@@ -2281,6 +2299,7 @@
       defSpacing: ($('f-def-spacing') && $('f-def-spacing').value) || '',
       defColors: ($('f-def-colors') && $('f-def-colors').value) || '',
       simpleBar: !!($('f-simple-bar') && $('f-simple-bar').checked),
+      echoRead: !!($('f-echo-read') && $('f-echo-read').checked),
       dict: !!($('f-dict') && $('f-dict').checked),
       narrateGlossary: !!($('f-narrate-glossary') && $('f-narrate-glossary').checked),
       dictPics: !!($('f-dict-pics') && $('f-dict-pics').checked),
@@ -2312,6 +2331,7 @@
     if ($('f-def-spacing')) $('f-def-spacing').value = d.defSpacing != null ? String(d.defSpacing) : '';
     if ($('f-def-colors')) $('f-def-colors').value = d.defColors != null ? String(d.defColors) : '';
     if ($('f-simple-bar')) $('f-simple-bar').checked = !!d.simpleBar;
+    if ($('f-echo-read')) $('f-echo-read').checked = !!d.echoRead;
     if ($('f-dict')) $('f-dict').checked = !!d.dict;
     if ($('f-narrate-glossary')) $('f-narrate-glossary').checked = !!d.narrateGlossary;
     if ($('f-dict-pics')) $('f-dict-pics').checked = !!d.dictPics;
@@ -2499,6 +2519,7 @@
       ['f-dict', 'Word meanings'],
       ['f-dict-pics', 'Word pictures'],
       ['f-simple-bar', 'Simple toolbar'],
+      ['f-echo-read', 'Echo reading'],
       ['f-device-voice', 'Device voice'],
       ['f-student-mic', 'Voice practice'],
     ];
@@ -2801,6 +2822,7 @@
     show('download-worksheet', false);
     show('preview-script', false);
     show('download-script', false);
+    show('download-talk-sheet', false);
     show('download-docx', false);
     show('download-cornell', false);
     show('download-cornell-docx', false);
@@ -2971,6 +2993,7 @@
     show('download-worksheet', true);
     show('preview-script', !isReadAlongCheckMode());
     show('download-script', !isReadAlongCheckMode());
+    show('download-talk-sheet', !isReadAlongCheckMode() && state.sentences.length > 0);
     show('download-docx', true);
     show('download-cornell', true);
     show('download-cornell-docx', true);
@@ -3515,7 +3538,7 @@
       var q = row.q, kind = q.kind === 'mc' || q.kind === 'tf' || q.kind === 'order' ? q.kind : 'open';
       var evText = row.ev.map(function (n) { return all[n]; }).join(' ');
       var right = (kind === 'mc' || kind === 'tf') && Array.isArray(q.choices) && typeof q.answer === 'number' && q.choices[q.answer] != null ? String(q.choices[q.answer]) : '';
-      var html = '<div class="q" data-script-q="' + row.n + '"><h3>Question ' + row.n + '</h3>\n<p>Ask: ' + say(q.prompt) + '</p>\n';
+      var html = '<div class="q" data-script-q="' + row.n + '"><h3>Question ' + row.n + ' <span class="tally" aria-hidden="true">[ + ] [ \u2212 ]</span></h3>\n<p>Ask: ' + say(q.prompt) + '</p>\n';
       if (kind === 'mc' && Array.isArray(q.choices)) html += '<p>Then read the choices: ' + q.choices.map(say).join(', ') + '.</p>\n';
       if (kind === 'tf') html += '<p>Then ask: &ldquo;True or false?&rdquo;</p>\n';
       if (kind === 'order' && Array.isArray(q.events)) html += '<p>Then read the events in this mixed order: ' + scriptMixedOrder(q).map(function (i) { return say(q.events[i]); }).join(', ') + '.</p>\n';
@@ -3523,6 +3546,7 @@
       else if (kind === 'order' && Array.isArray(q.events)) html += '<p data-script-answer><strong>Answer, in order:</strong> ' + q.events.map(function (e, i) { return (i + 1) + '. ' + say(e); }).join(' ') + '</p>\n';
       else html += '<p data-script-answer><strong>Answer:</strong> this is an open question, and the maker has no answer for it. Listen for an answer that fits the passage.</p>\n';
       html += evText ? '<p data-script-where><strong>Where it is in the passage:</strong> ' + say(evText) + '</p>\n'
+        + '<p class="tip" data-script-evidence-jump="1"><strong>Evidence jump-back:</strong> Before locking in an answer, point to this sentence (or tap <em>Show evidence sentence</em> in the student file) and read the proof phrase aloud together.</p>\n'
         : '<p data-script-where>No sentence of the passage is marked for this question.</p>\n';
       var steps = ['<li><strong>Listen again.</strong> Say: &ldquo;Listen again.&rdquo; Read the question once more.</li>'];
       steps.push('<li><strong>Look back.</strong> Say: &ldquo;Let&rsquo;s look back.&rdquo; ' + (evText ? 'Point to this and read it again: ' + say(evText) : 'Read the passage again.') + '</li>');
@@ -3546,6 +3570,18 @@
       if (!hit || typeof hit !== 'object') return '';
       return Object.keys(hit).map(function (lc) { return hit[lc] ? (lc + ': ' + hit[lc]) : ''; }).filter(Boolean).join(', ');
     };
+    if (Array.isArray(o.previewWords)) {
+      o.previewWords.forEach(function (pw) {
+        if (!pw || typeof pw !== 'object' || preteach.length >= 8) return;
+        var wTxt = String(pw.w || pw.word || '').replace(/\s+/g, ' ').trim();
+        var dTxt = String(pw.d || pw.def || '').replace(/\s+/g, ' ').trim();
+        if (!wTxt || !dTxt) return;
+        var k = wTxt.toLowerCase();
+        if (seenKw[k]) return;
+        seenKw[k] = true;
+        preteach.push({ word: wTxt, text: dTxt, gloss: String(pw.bg || '') || glossFor(wTxt) });
+      });
+    }
     if (Array.isArray(o.customSupports)) {
       o.customSupports.forEach(function (sup) {
         if (!sup || typeof sup !== 'object' || preteach.length >= 8) return;
@@ -3590,6 +3626,7 @@
       '.passage{font-size:1.1em;line-height:1.6;margin:6px 0}' +
       '.stop{border:1.5px solid #000000;border-radius:6px;padding:5px 8px;margin:6px 0;font-weight:600}' +
       '.q{break-inside:avoid;border-top:1px solid #808080;margin-top:8px;padding-top:2px}' +
+      '.di-paper-log{border:1px solid #444;border-radius:6px;padding:6px 9px;margin:10px 0 4px;font-size:12.5px;break-inside:avoid;page-break-inside:avoid}' +
       '@media print{.screen{display:none}body{padding:0}}';
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
@@ -3599,10 +3636,23 @@
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
       '<h2>Before reading</h2>\n<ol>\n' + before.join('\n') + '\n</ol>\n' + preteachHtml +
       '<h2>During reading</h2>\n<p>Read the passage aloud.' + (n ? ' Stop at each boxed line and ask the question.' : '') + '</p>\n' +
-      '<p class="tip">Echo option: read one sentence at a time and have the student read it back after you.</p>\n' + during +
+      (o.echoRead
+        ? '<p class="stop" data-script-echo="1"><strong>Echo Reading is ON (I Do &rarr; We Do):</strong> Read one sentence aloud with smooth phrasing, pause while the student echoes the exact sentence back, then advance to the next sentence. Fix any stumbled word immediately and re-echo the phrase.</p>\n'
+        : '<p class="tip">Echo option: read one sentence at a time and have the student read it back after you.</p>\n') +
+      during +
       '<h2>After reading</h2>\n' +
       (n ? '<p>Ask any question you have not asked yet. Each question has its answer and what to say after a miss. The steps have the same names as the step-by-step help in the student file.</p>\n' + blocks.join('\n') + '\n'
         : '<p>This passage has no questions yet. Add comprehension questions in the maker and they will be here.</p>\n') +
+      ((o.fluencyPath || o.gistFrame)
+        ? '<div class="q" data-script-fluency="1"><h3>Fluency &amp; gist closing (You Do)</h3>\n' +
+          (o.fluencyPath ? '<p><strong>3-step fluency path:</strong> 1. Listen once while tracking the words. 2. Read aloud with the voice (choral or echo). 3. Read aloud once independently with steady phrasing.</p>\n' : '') +
+          (o.gistFrame ? '<p><strong>Gist frame:</strong> Invite the student to finish aloud or in writing: &ldquo;This part is mostly about&hellip;&rdquo;</p>\n' : '') +
+          '</div>\n'
+        : '') +
+      ((o.homeLanguages && o.homeLanguages.length && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.buildBilingualFamilyDiCueBlock === 'function')
+        ? win.AlloPacketHandoff.buildBilingualFamilyDiCueBlock(o.homeLanguages, 'general')
+        : '') +
+      '<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>\n' +
       '</body>\n</html>\n';
   }
   function currentReadAloudScriptOpts() {
@@ -3645,11 +3695,57 @@
       wordMeanings: scriptMeanings,
       customSupports: sups,
       bilingualGlossary: biGloss,
+      homeLanguages: checkOn ? [] : cleanHomeLanguages(state.homeLanguages),
+      echoRead: !checkOn && !!($('f-echo-read') && $('f-echo-read').checked),
+      previewWords: checkOn ? [] : previewWordsPayload(),
+      fluencyPath: !checkOn && !!($('f-fluency-path') && $('f-fluency-path').checked),
+      gistFrame: !checkOn && !!($('f-gist-frame') && $('f-gist-frame').checked),
     };
   }
   var raScriptView = null, raScriptOpener = null, raScriptEscBound = false;
+  var raTimerSec = 300, raTimerPresetSec = 300, raTimerHandle = 0, raTimerRunning = false, raTimerReadout = null, raTimerToggle = null;
+  function formatRaTimer(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var m = Math.floor(s / 60), rem = s % 60;
+    return m + ':' + (rem < 10 ? '0' : '') + rem;
+  }
+  function syncRaTimerUi() {
+    if (!raTimerReadout) return;
+    raTimerReadout.textContent = raTimerSec === 0 ? '0:00 (time)' : formatRaTimer(raTimerSec);
+    raTimerReadout.classList.toggle('is-done', raTimerSec === 0);
+    if (raTimerToggle) {
+      raTimerToggle.textContent = raTimerRunning ? 'Pause' : 'Start';
+      raTimerToggle.setAttribute('aria-pressed', String(raTimerRunning));
+    }
+  }
+  function stopRaTimer() {
+    if (raTimerHandle) { try { win.clearInterval(raTimerHandle); } catch (_) {} raTimerHandle = 0; }
+    raTimerRunning = false;
+    syncRaTimerUi();
+  }
+  function startRaTimer() {
+    if (raTimerRunning) return;
+    if (raTimerSec <= 0) raTimerSec = raTimerPresetSec;
+    raTimerRunning = true;
+    syncRaTimerUi();
+    raTimerHandle = win.setInterval(function () {
+      if (!raTimerRunning) return;
+      if (raTimerSec > 0) {
+        raTimerSec -= 1;
+        syncRaTimerUi();
+        if (raTimerSec === 0) {
+          stopRaTimer();
+          var st = $('pc-ra-script-status');
+          if (st) st.textContent = 'Pacing timer reached 0:00. Ready for your closing review.';
+        }
+      } else {
+        stopRaTimer();
+      }
+    }, 1000);
+  }
   function closeReadAloudScriptPreview() {
     if (!raScriptView || raScriptView.hidden) return;
+    stopRaTimer();
     raScriptView.hidden = true;
     doc.body.classList.remove('pc-on');
     if (raScriptEscBound) {
@@ -3701,10 +3797,67 @@
       var dlBtn = el('button', 'btn', 'Download HTML');
       dlBtn.type = 'button';
       dlBtn.addEventListener('click', downloadReadAloudScript);
+      var timerWrapRa = el('span', 'pc-di-timer no-print');
+      timerWrapRa.setAttribute('data-di-timer-wrap', '1');
+      timerWrapRa.setAttribute('role', 'group');
+      timerWrapRa.setAttribute('aria-label', 'Small-group pacing timer');
+      var timerSelRa = el('select', 'pc-di-timer-select');
+      timerSelRa.setAttribute('aria-label', 'Pacing timer length');
+      timerSelRa.setAttribute('data-di-timer-preset', '1');
+      [['120', '2 min'], ['300', '5 min'], ['600', '10 min']].forEach(function (pair) {
+        var opt = el('option', '', pair[1]);
+        opt.value = pair[0];
+        if (pair[0] === '300') opt.selected = true;
+        timerSelRa.appendChild(opt);
+      });
+      raTimerReadout = el('span', 'pc-di-timer-readout', formatRaTimer(raTimerSec));
+      raTimerReadout.setAttribute('data-di-timer-readout', '1');
+      raTimerToggle = el('button', 'btn btn-small', 'Start');
+      raTimerToggle.type = 'button';
+      raTimerToggle.setAttribute('data-di-timer-toggle', '1');
+      raTimerToggle.setAttribute('aria-pressed', 'false');
+      var timerResetRa = el('button', 'btn btn-text btn-small', 'Reset');
+      timerResetRa.type = 'button';
+      timerResetRa.setAttribute('data-di-timer-reset', '1');
+      timerSelRa.addEventListener('change', function () {
+        var secVal = Number(timerSelRa.value) || 300;
+        raTimerPresetSec = secVal;
+        raTimerSec = secVal;
+        stopRaTimer();
+      });
+      raTimerToggle.addEventListener('click', function () {
+        if (raTimerRunning) stopRaTimer();
+        else startRaTimer();
+      });
+      timerResetRa.addEventListener('click', function () {
+        raTimerSec = raTimerPresetSec;
+        stopRaTimer();
+      });
+      timerWrapRa.append(timerSelRa, raTimerReadout, raTimerToggle, timerResetRa);
       var backBtn = el('button', 'btn btn-text', 'Back to maker');
       backBtn.type = 'button';
       backBtn.addEventListener('click', closeReadAloudScriptPreview);
-      actions.append(printBtn, copyBtn, dlBtn, backBtn);
+      actions.append(printBtn, copyBtn, dlBtn, timerWrapRa, backBtn);
+      raScriptView.addEventListener('keydown', function (ev) {
+        if (!ev || ev.defaultPrevented || raScriptView.hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        var tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        var k = String(ev.key || '');
+        if ((k === 'f' || k === 'F') && raScriptView.querySelector('[data-di-filter-missed="1"]')) {
+          ev.preventDefault();
+          raScriptView.querySelector('[data-di-filter-missed="1"]').click();
+          return;
+        }
+        var rowEl = ev.target && typeof ev.target.closest === 'function' ? ev.target.closest('.pc-di-item') : null;
+        if (!rowEl) return;
+        if (k === '+' || k === '=') {
+          var okB = rowEl.querySelector('[data-di-mark="ok"]');
+          if (okB) { ev.preventDefault(); okB.click(); }
+        } else if (k === '-' || k === '_') {
+          var msB = rowEl.querySelector('[data-di-mark="miss"]');
+          if (msB) { ev.preventDefault(); msB.click(); }
+        }
+      });
       var status = el('p', 'pc-said', '');
       status.id = 'pc-ra-script-status';
       status.setAttribute('role', 'status');
@@ -3731,7 +3884,7 @@
     var stopsAt = Object.create(null), atEnd = [];
     list.forEach(function (row) { if (row.stop < 0) atEnd.push(row); else (stopsAt[row.stop] = stopsAt[row.stop] || []).push(row); });
     var sheet = el('article', 'pc-sheet pc-ws-sheet pc-di-sheet');
-    var missedOrder = [], missedByRow = Object.create(null), rowControls = [], rowSeq = 0;
+    var missedOrder = [], missedByRow = Object.create(null), okByRow = Object.create(null), rowControls = [], rowSeq = 0, filterMissedOnly = false, lastRaJumpIdx = -1;
     var missedBar = el('div', 'pc-di-missed-bar no-print');
     missedBar.setAttribute('data-di-missed-bar', '1');
     missedBar.setAttribute('role', 'status');
@@ -3743,16 +3896,143 @@
         var lbl = missedByRow[rid];
         if (lbl && !seen[lbl]) { seen[lbl] = true; unique.push(lbl); }
       });
+      var okCount = Object.keys(okByRow).length;
+      if (!unique.length) filterMissedOnly = false;
+      sheet.classList.toggle('is-di-missed-only', filterMissedOnly && unique.length > 0);
       missedBar.textContent = '';
-      if (!unique.length) { missedBar.hidden = true; return; }
+      if (!unique.length && !okCount) { missedBar.hidden = true; return; }
       missedBar.hidden = false;
-      missedBar.appendChild(el('strong', '', 'Ask again before closing (' + unique.length + '): '));
-      missedBar.appendChild(el('span', 'pc-di-missed-words', unique.join(', ')));
+      var sumPill = el('span', 'pc-di-tally-summary', 'Got it: ' + okCount + ' \u00b7 Ask again: ' + unique.length);
+      sumPill.setAttribute('data-di-tally-summary', '1');
+      missedBar.appendChild(sumPill);
+      if (unique.length) {
+        missedBar.appendChild(doc.createTextNode(' '));
+        missedBar.appendChild(el('strong', '', 'Ask again before closing (' + unique.length + '): '));
+        missedBar.appendChild(el('span', 'pc-di-missed-words', unique.join(', ')));
+        var filterBtnRa = el('button', 'btn btn-small', filterMissedOnly ? 'Show all' : ('Show missed only (' + unique.length + ')'));
+        filterBtnRa.type = 'button';
+        filterBtnRa.setAttribute('data-di-filter-missed', '1');
+        filterBtnRa.setAttribute('aria-pressed', String(filterMissedOnly));
+        filterBtnRa.addEventListener('click', function () {
+          filterMissedOnly = !filterMissedOnly;
+          updateMissedBar();
+        });
+        missedBar.appendChild(doc.createTextNode(' '));
+        missedBar.appendChild(filterBtnRa);
+        var jumpBtn = el('button', 'btn btn-small', 'Jump to missed');
+        jumpBtn.type = 'button';
+        jumpBtn.setAttribute('data-di-jump-missed', '1');
+        jumpBtn.addEventListener('click', function () {
+          var missIndices = [];
+          for (var ri = 0; ri < rowControls.length; ri++) {
+            if (rowControls[ri].node.classList.contains('is-tally-miss')) missIndices.push(ri);
+          }
+          if (!missIndices.length) return;
+          var nextIdx = missIndices.filter(function (i) { return i > lastRaJumpIdx; })[0];
+          if (nextIdx == null) nextIdx = missIndices[0];
+          lastRaJumpIdx = nextIdx;
+          var target = rowControls[nextIdx];
+          if (target) {
+            if (typeof target.node.scrollIntoView === 'function') { try { target.node.scrollIntoView({ block: 'center' }); } catch (_) {} }
+            if (target.missBtn && typeof target.missBtn.focus === 'function') target.missBtn.focus();
+          }
+        });
+        missedBar.appendChild(doc.createTextNode(' '));
+        missedBar.appendChild(jumpBtn);
+        var raWords = [];
+        var raSeen = Object.create(null);
+        unique.forEach(function (lbl) {
+          var clean = String(lbl || '').replace(/^(?:Preview word|Key word|Word)\s*:\s*/i, '').trim();
+          if (!clean || !/^[A-Za-z][A-Za-z' -]{0,24}$/.test(clean) || clean.split(/\s+/).length > 2) return;
+          if (/^(?:Page|Sentence|Question|Stop)\s+\d+/i.test(clean)) return;
+          var low = clean.toLowerCase();
+          if (raSeen[low] || raWords.length >= 12) return;
+          raSeen[low] = true;
+          raWords.push(clean);
+        });
+        if (raWords.length) {
+          var raDrill = el('a', 'btn btn-small', 'Word-Card DI drill');
+          raDrill.setAttribute('data-di-followup-drill', 'words');
+          raDrill.href = 'packets-present-export.html#words=' + encodeURIComponent(raWords.join(',')) + '&script=1';
+          raDrill.target = '_blank';
+          raDrill.rel = 'noopener';
+          missedBar.appendChild(doc.createTextNode(' '));
+          missedBar.appendChild(raDrill);
+          var raVocab = el('a', 'btn btn-small', 'Vocab practice (missed)');
+          raVocab.setAttribute('data-di-followup-drill', 'vocab');
+          raVocab.href = 'packets-vocab.html#rehearse=' + encodeURIComponent(raWords.join(',')) + '&script=1';
+          raVocab.target = '_blank';
+          raVocab.rel = 'noopener';
+          missedBar.appendChild(doc.createTextNode(' '));
+          missedBar.appendChild(raVocab);
+          var raSingle = raWords.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(w); });
+          if (raSingle.length) {
+            var raBlend = el('a', 'btn btn-small', 'Blend missed words (' + raSingle.length + ')');
+            raBlend.setAttribute('data-di-blend-missed', '1');
+            raBlend.href = 'packets-make.html#rehearse=' + encodeURIComponent(raSingle.join(',')) + '&teach=words';
+            raBlend.target = '_blank';
+            raBlend.rel = 'noopener';
+            missedBar.appendChild(doc.createTextNode(' '));
+            missedBar.appendChild(raBlend);
+          }
+        }
+      }
+      var copyBtnRa = el('button', 'btn btn-small', 'Copy tally');
+      copyBtnRa.type = 'button';
+      copyBtnRa.setAttribute('data-di-copy-tally', '1');
+      copyBtnRa.addEventListener('click', function () {
+        var summaryText = (title || 'Read-Along') + ' \u2014 Got it: ' + okCount + ', Ask again: ' + unique.length
+          + (unique.length ? (' (' + unique.join(', ') + ')') : '') + '.';
+        if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+          win.navigator.clipboard.writeText(summaryText).then(function () {
+            if (statusNode) statusNode.textContent = 'Copied live tally summary.';
+          }, function () {
+            if (statusNode) statusNode.textContent = 'Copy unavailable on this browser.';
+          });
+        } else if (statusNode) {
+          statusNode.textContent = summaryText;
+        }
+      });
+      missedBar.appendChild(doc.createTextNode(' '));
+      missedBar.appendChild(copyBtnRa);
+      var csvBtnRa = el('button', 'btn btn-small', 'Download tally (.csv)');
+      csvBtnRa.type = 'button';
+      csvBtnRa.setAttribute('data-di-download-tally-csv', '1');
+      csvBtnRa.addEventListener('click', function () {
+        var csvCell = function (v) {
+          var s = String(v == null ? '' : v);
+          if (/^[ \t\r\n]*[=+\-@|]/.test(s)) s = "'" + s;
+          return '"' + s.replace(/"/g, '""') + '"';
+        };
+        var day = new Date().toISOString().slice(0, 10);
+        var csvRows = [['date', 'script', 'item', 'status'].map(csvCell).join(',')];
+        rowControls.forEach(function (rc) {
+          var st = rc.node.classList.contains('is-tally-ok') ? 'Got it' : (rc.node.classList.contains('is-tally-miss') ? 'Ask again' : '');
+          if (!st) return;
+          csvRows.push([day, title || 'Read-Along', rc.label || '', st].map(csvCell).join(','));
+        });
+        var csvText = '\ufeff' + csvRows.join('\r\n') + '\r\n';
+        var u = '';
+        try { u = URL.createObjectURL(new Blob([csvText], { type: 'text/csv;charset=utf-8' })); } catch (_) { u = ''; }
+        if (u) {
+          var a = doc.createElement('a');
+          a.href = u;
+          a.download = 'read-along-tally-' + day + '.csv';
+          doc.body.appendChild(a);
+          a.click();
+          a.remove();
+          win.setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 5000);
+          if (statusNode) statusNode.textContent = 'Downloaded live tally CSV.';
+        }
+      });
+      missedBar.appendChild(doc.createTextNode(' '));
+      missedBar.appendChild(csvBtnRa);
       var clearBtn = el('button', 'btn btn-text btn-small pc-di-clear-marks', 'Clear marks');
       clearBtn.type = 'button';
       clearBtn.addEventListener('click', function () {
         missedOrder = [];
         missedByRow = Object.create(null);
+        okByRow = Object.create(null);
         rowControls.forEach(function (rc) {
           rc.node.classList.remove('is-tally-ok', 'is-tally-miss');
           rc.okBtn.setAttribute('aria-pressed', 'false');
@@ -3783,6 +4063,8 @@
         missBtn.setAttribute('aria-pressed', 'false');
         rowNode.classList.toggle('is-tally-ok', next);
         rowNode.classList.remove('is-tally-miss');
+        if (next) okByRow[rid] = labelText;
+        else delete okByRow[rid];
         delete missedByRow[rid];
         updateMissedBar();
       });
@@ -3792,6 +4074,7 @@
         okBtn.setAttribute('aria-pressed', 'false');
         rowNode.classList.toggle('is-tally-miss', next);
         rowNode.classList.remove('is-tally-ok');
+        delete okByRow[rid];
         if (next) {
           if (missedOrder.indexOf(rid) < 0) missedOrder.push(rid);
           missedByRow[rid] = labelText;
@@ -3800,7 +4083,36 @@
         }
         updateMissedBar();
       });
-      rowControls.push({ node: rowNode, okBtn: okBtn, missBtn: missBtn });
+      var rowIndex = rowControls.length;
+      var onTallyKey = function (ev) {
+        if (!ev) return;
+        var k = ev.key;
+        if (k === '+' || k === '=') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (okBtn.getAttribute('aria-pressed') !== 'true') okBtn.click();
+          var nextOk = rowControls[rowIndex + 1];
+          if (nextOk && nextOk.okBtn && typeof nextOk.okBtn.focus === 'function') nextOk.okBtn.focus();
+        } else if (k === '-' || k === '_') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (missBtn.getAttribute('aria-pressed') !== 'true') missBtn.click();
+          var nextMiss = rowControls[rowIndex + 1];
+          if (nextMiss && nextMiss.missBtn && typeof nextMiss.missBtn.focus === 'function') nextMiss.missBtn.focus();
+        } else if (k === 'ArrowDown' || k === 'ArrowUp') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          var delta = k === 'ArrowDown' ? 1 : -1;
+          var targetRow = rowControls[rowIndex + delta];
+          if (targetRow) {
+            var btnToFocus = ev.currentTarget === missBtn ? targetRow.missBtn : targetRow.okBtn;
+            if (btnToFocus && typeof btnToFocus.focus === 'function') btnToFocus.focus();
+          }
+        }
+      };
+      okBtn.addEventListener('keydown', onTallyKey);
+      missBtn.addEventListener('keydown', onTallyKey);
+      rowControls.push({ node: rowNode, okBtn: okBtn, missBtn: missBtn, label: labelText });
       wrap.append(okBtn, missBtn);
       return wrap;
     };
@@ -3818,6 +4130,18 @@
     if (title) olBefore.appendChild(el('li', '', 'Say: “We are going to read ' + title + '.”'));
     var preteach = [];
     var seenKw = Object.create(null);
+    if (Array.isArray(o.previewWords)) {
+      o.previewWords.forEach(function (pw) {
+        if (!pw || typeof pw !== 'object' || preteach.length >= 8) return;
+        var wTxt = String(pw.w || pw.word || '').trim();
+        var dTxt = String(pw.d || pw.def || '').trim();
+        if (!wTxt || !dTxt) return;
+        var k = wTxt.toLowerCase();
+        if (seenKw[k]) return;
+        seenKw[k] = true;
+        preteach.push({ word: wTxt, text: dTxt });
+      });
+    }
     if (Array.isArray(o.customSupports)) {
       o.customSupports.forEach(function (sup) {
         if (!sup || !sup.quote || !sup.text || preteach.length >= 8) return;
@@ -3859,6 +4183,11 @@
 
     var secDuring = el('section', 'pc-di-sec');
     secDuring.appendChild(el('h4', '', 'During reading'));
+    if (o.echoRead) {
+      var echoNote = el('p', 'pc-ra-script-stop', 'Echo Reading is ON (I Do \u2192 We Do): read one sentence aloud with smooth phrasing, pause for the student to echo the phrase, then advance.');
+      echoNote.setAttribute('data-script-echo', '1');
+      secDuring.appendChild(echoNote);
+    }
     secDuring.appendChild(el('p', 'pc-di-intent', 'Read the passage aloud.' + (list.length ? ' Stop at each boxed line and ask the question.' : '') + ' Echo option: read one sentence at a time and have the student read it back after you.'));
     var cursor = 0;
     pages.forEach(function (p, pi) {
@@ -3922,6 +4251,11 @@
       });
     }
     sheet.appendChild(secAfter);
+    if (rowControls.length) {
+      var raKbdHint = el('p', 'pc-di-howto no-print', 'Keyboard tally: press + (Got it), \u2212 (Ask again), \u2191/\u2193 (move rows), F (missed only).');
+      raKbdHint.setAttribute('data-di-kbd-hint', '1');
+      head.appendChild(raKbdHint);
+    }
     sheet.appendChild(missedBar);
     hostNode.setAttribute('data-ra-plain', plainLines.join('\n'));
     hostNode.appendChild(sheet);
@@ -3945,6 +4279,66 @@
       if (h && typeof h.focus === 'function') h.focus();
     };
     ensurePrintCards().then(showView, showView);
+  }
+  function buildTalkAboutItHtml() {
+    var title = String(($('f-title') && $('f-title').value) || '').trim() || 'Read-Along Discussion';
+    var pws = previewWordsPayload();
+    var qs = (state.questions || []).slice(0, 10);
+    var pwsHtml = pws.length
+      ? '<section class="box"><h2>Words to preview first</h2><ul>' + pws.map(function (pw) {
+        return '<li>&#9744; <strong>' + wsEsc(pw.w) + '</strong>' + (pw.bg ? ' <span class="gloss">(' + wsEsc(pw.bg) + ')</span>' : '') + ': ' + wsEsc(pw.d) + '</li>';
+      }).join('') + '</ul></section>'
+      : '';
+    var qsHtml = qs.length
+      ? '<section class="box"><h2>Stop &amp; talk questions</h2><ol>' + qs.map(function (q) {
+        return '<li>' + wsEsc(q.prompt) + '</li>';
+      }).join('') + '</ol><p class="sub" data-talk-di-cue="1"><strong>Look-back cue:</strong> If stuck, reread the sentence together &rarr; point to the exact clue &rarr; say the answer in your own words.</p></section>'
+      : '';
+    var half = [
+      '<article class="half">',
+      '<header><h1>Talk about it: ' + wsEsc(title) + '</h1><p class="sub">Teacher / partner guide · Discussion stays with people (no AI, no microphone score).</p></header>',
+      pwsHtml,
+      qsHtml,
+      '<section class="box"><h2>Two discussion starters</h2><ul>',
+      '<li>What was the most important part of this passage, and which sentence shows it?</li>',
+      '<li>Which idea or word made you pause, and how would you explain it to a partner?</li>',
+      '</ul></section>',
+      '<section class="box"><h2>Gist frame (in your own words)</h2>',
+      '<p class="gist-line">This part is mostly about ________________________________________________________.</p>',
+      '<p class="gist-line">__________________________________________________________________________________.</p></section>',
+      '<section class="box tally"><h2>Step 3 — Read aloud to a partner or teacher (Listener tally)</h2>',
+      '<p class="checks">&#9744; 1. Listened once &nbsp;&nbsp; &#9744; 2. Read with voice &nbsp;&nbsp; &#9744; 3. Read alone to partner/teacher</p>',
+      '<p class="checks">Listener check: &#9744; Smooth &nbsp;&nbsp; &#9744; Mostly smooth (a few pauses) &nbsp;&nbsp; &#9744; Practice tricky words again</p>',
+      '<p class="gist-line">Words to revisit: ________________________________________________________________</p></section>',
+      '</article>'
+    ].join('');
+    return [
+      '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+      '<meta http-equiv="Content-Security-Policy" content="' + WS_CSP + '">',
+      '<title>Talk about it — ' + wsEsc(title) + '</title>',
+      '<style>',
+      '@page{size:letter;margin:0.4in}',
+      'body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;padding:16px;font-size:12px;line-height:1.4}',
+      '.half{border:1px solid #333;border-radius:8px;padding:12px 14px;margin-bottom:14px;break-inside:avoid}',
+      '.cut{border-top:1px dashed #666;text-align:center;font-size:10px;color:#555;margin:10px 0;padding-top:2px}',
+      'h1{font-size:15px;margin:0 0 2px}h2{font-size:12.5px;margin:8px 0 4px;text-transform:uppercase;letter-spacing:.03em}',
+      '.sub{margin:0 0 6px;color:#444;font-size:11px}.gloss{color:#333;font-style:italic}',
+      'ul,ol{margin:0;padding-left:18px}li{margin:2px 0}.box{margin-top:6px}.gist-line{margin:6px 0 2px}.checks{margin:4px 0;font-weight:700}',
+      '</style></head><body>',
+      half,
+      '<div class="cut">&#9986; Cut along dashed line (2 half-pages per sheet)</div>',
+      half,
+      '</body></html>'
+    ].join('');
+  }
+  function downloadTalkAboutItSheet() {
+    if (!state.sentences.length || isReadAlongCheckMode()) return;
+    var html = buildTalkAboutItHtml();
+    var url = '';
+    try { url = URL.createObjectURL(new Blob([html], { type: 'text/html' })); } catch (_) { url = ''; }
+    if (!url) { setText('file-problem', 'This browser cannot save files from a page. Open this page in Chrome, Edge, Firefox or Safari.'); return; }
+    download(url, titleStem() + '-talk-about-it-half-page.html');
+    win.setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 10000);
   }
   function downloadReadAloudScript() {
     if (!state.sentences.length || isReadAlongCheckMode()) return;
@@ -4779,6 +5173,22 @@
               }
             } catch (_) {}
           }
+          if (!bundleIsCheck) {
+            try {
+              var talkHtml = buildTalkAboutItHtml();
+              if (talkHtml) {
+                zip.add('08-Talk-About-It-and-Listener-Tally.html', talkHtml);
+                bundleFiles.push({ name: '08-Talk-About-It-and-Listener-Tally.html', role: 'Teacher & partner half-page', note: 'Printable Talk about it discussion starters, preview words, gist frame, and Step 3 listener tally' });
+              }
+            } catch (_) {}
+            try {
+              var diScriptHtml = buildReadAloudScriptHtml(currentReadAloudScriptOpts());
+              if (diScriptHtml) {
+                zip.add('09-Teacher-DI-Script.html', diScriptHtml);
+                bundleFiles.push({ name: '09-Teacher-DI-Script.html', role: 'Teacher only', note: 'Explicit Direct Instruction Read-Aloud & Echo-Reading Teacher Script with evidence jump-back and live tally — keep separate from students' });
+              }
+            } catch (_) {}
+          }
           if (win.AlloPacketHandoff && typeof win.AlloPacketHandoff.buildBundleReadme === 'function') {
             zip.add('00-README.txt', win.AlloPacketHandoff.buildBundleReadme({
               title: String(($('f-title') && $('f-title').value) || '').trim() || 'Read-Along Passage',
@@ -4967,6 +5377,7 @@
     show('download-worksheet', false);
     show('preview-script', false);
     show('download-script', false);
+    show('download-talk-sheet', false);
     show('download-docx', false);
     show('download-cornell', false);
     show('download-cornell-docx', false);
@@ -5038,7 +5449,8 @@
     }
     var made, result;
     try {
-      made = builder.lessonFromReadAlong({ loader: loader, title: $('f-title').value, sentences: state.sentences, clips: clips, clipSources: clipSources, timings: timings, customSupports: customSupportsPayload, glossaryAudio: glossaryAudioPayload, questionClips: state.questionClips, voice: voices.join(', '), lang: passageLang(), syllables: table ? syllablesOf : null, syllableSource: tableSource(), pageMode: pageMode(), partsOfSpeech: usePos(), posExtended: usePosExtended(), posScheme: posScheme(), posStyle: posStyle(), posPalette: posPalette(), defaultTools: defaultTools(), questions: (state.questions || []).slice(), helpPlan: readAlongHelpPlan(), phase: readAlongPhase(), posLookup: (usePos() && bankReady) ? posLookup : null, dictionary: activeDictLookup, pictures: picsReady ? picLookup : null, studentMic: useStudentMic(), deviceVoice: useDeviceVoice(), simpleBar: useSimpleBar() });
+      made = builder.lessonFromReadAlong({ loader: loader, title: $('f-title').value, sentences: state.sentences, clips: clips, clipSources: clipSources, timings: timings, customSupports: customSupportsPayload, glossaryAudio: glossaryAudioPayload, questionClips: state.questionClips, voice: voices.join(', '), lang: passageLang(), syllables: table ? syllablesOf : null, syllableSource: tableSource(), pageMode: pageMode(), partsOfSpeech: usePos(), posExtended: usePosExtended(), posScheme: posScheme(), posStyle: posStyle(), posPalette: posPalette(), defaultTools: defaultTools(), questions: (state.questions || []).slice(), helpPlan: readAlongHelpPlan(), phase: readAlongPhase(), posLookup: (usePos() && bankReady) ? posLookup : null, dictionary: activeDictLookup, pictures: picsReady ? picLookup : null, studentMic: useStudentMic(), deviceVoice: useDeviceVoice(), simpleBar: useSimpleBar(), echoRead: useEchoRead(), fluencyPath: useFluencyPath(), gistFrame: useGistFrame(), previewWords: previewWordsPayload(), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary) });
+      syncFluencySummary();
       var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
       var buildOpts = { made: made, loader: activeLoader };
       if (state.stationMode) buildOpts.stationMode = true;
@@ -5182,6 +5594,18 @@
     if ($('f-dict')) $('f-dict').checked = !!back.dictionary;
     if ($('f-dict-pics')) $('f-dict-pics').checked = !!back.pictures;
     if ($('f-simple-bar')) $('f-simple-bar').checked = !!back.simpleBar;
+    if ($('f-echo-read')) $('f-echo-read').checked = !!back.echoRead;
+    if ($('f-fluency-path')) $('f-fluency-path').checked = !!back.fluencyPath;
+    if ($('f-gist-frame')) $('f-gist-frame').checked = !!back.gistPrompt;
+    if ($('f-preview-words')) {
+      $('f-preview-words').value = Array.isArray(back.previewWords) && back.previewWords.length
+        ? back.previewWords.map(function (pw) { return pw.w + ' | ' + pw.d; }).join('\n')
+        : '';
+    }
+    if ((back.gistPrompt || (Array.isArray(back.previewWords) && back.previewWords.length)) && $('fluency-comprehension-panel')) {
+      $('fluency-comprehension-panel').open = true;
+    }
+    syncFluencySummary();
     if ($('f-student-mic')) $('f-student-mic').checked = !!back.studentMic;
     if ($('f-device-voice')) $('f-device-voice').checked = !!back.deviceVoice;
     state.stationMode = !!back.stationMode;
@@ -5369,6 +5793,7 @@
       else { setText('pics-said', ''); refreshFile(); }
     });
     if ($('f-simple-bar')) $('f-simple-bar').addEventListener('change', function () { state.unsaved = true; syncSupportCards(); refreshFile(); });
+    if ($('f-echo-read')) $('f-echo-read').addEventListener('change', function () { state.unsaved = true; syncSupportCards(); refreshFile(); });
     if ($('preview-syl')) $('preview-syl').addEventListener('change', drawPreview);
     if ($('preview-page')) $('preview-page').addEventListener('change', function () {
       state.previewPage = Math.max(0, Math.floor(Number(this.value) || 0));
@@ -5469,6 +5894,10 @@
     if ($('download-docx')) $('download-docx').addEventListener('click', downloadReadAlongDocx);
     if ($('download-cornell')) $('download-cornell').addEventListener('click', function () { downloadReadAlongCornellHtml(); });
     if ($('download-cornell-docx')) $('download-cornell-docx').addEventListener('click', function () { downloadReadAlongCornellDocx(); });
+    if ($('download-talk-sheet')) $('download-talk-sheet').addEventListener('click', downloadTalkAboutItSheet);
+    if ($('f-preview-words')) $('f-preview-words').addEventListener('input', function () { state.unsaved = true; syncFluencySummary(); refreshSoon(); });
+    if ($('f-gist-frame')) $('f-gist-frame').addEventListener('change', function () { state.unsaved = true; syncFluencySummary(); refreshFile(); });
+    if ($('f-fluency-path')) $('f-fluency-path').addEventListener('change', function () { state.unsaved = true; syncFluencySummary(); refreshFile(); });
     if ($('worksheet-audio')) $('worksheet-audio').addEventListener('click', openReadAlongAudioPlayer);
     if ($('download-bundle')) $('download-bundle').addEventListener('click', downloadClassroomBundle);
     if ($('f-station-mode')) $('f-station-mode').addEventListener('change', function () {
@@ -5799,6 +6228,9 @@
     show('reopen', true);
     if ($('reopen-line')) $('reopen-line').setAttribute('aria-live', 'polite');
     reopenNote(parts.join(' '));
+    if (draft.openScript === true && state.sentences.length && !isReadAlongCheckMode() && !isReadAlongCheckMode(draft)) {
+      openReadAloudScriptPreview();
+    }
     return true;
   }
 
@@ -5897,13 +6329,41 @@
     refreshFile();
     show('reopen', true);
     reopenNote('Imported passage and supports from AlloFlow.' + (raCodes.length ? (' Students pre-filled in batch list: ' + raCodes.join(', ') + '.') : ''));
+    if (draft.openScript === true && state.sentences.length && !isReadAlongCheckMode() && !isReadAlongCheckMode(draft)) {
+      openReadAloudScriptPreview();
+    }
     return true;
   }
 
   function takeHanded() {
     var handoff = win.AlloPacketHandoff;
-    if (!handoff || !win.location) return Promise.resolve(false);
-    var hash = win.location.hash;
+    if (!win.location) return Promise.resolve(false);
+    var hash = String(win.location.hash || '');
+    var raHashParts = { kind: '', script: false };
+    if (hash && hash.charAt(0) === '#') {
+      hash.slice(1).split('&').forEach(function (seg) {
+        var low = String(seg || '').trim().toLowerCase();
+        if (low === 'check-mode') raHashParts.kind = 'check';
+        else if (low === 'practice-mode' && raHashParts.kind !== 'check') raHashParts.kind = 'practice';
+        else if (low === 'script=1') raHashParts.script = true;
+      });
+    }
+    if (raHashParts.kind || raHashParts.script) {
+      try { if (win.history && typeof win.history.replaceState === 'function') win.history.replaceState(null, '', win.location.href.split('#')[0]); } catch (_) {}
+      var hmSel = $('chk-help-mode');
+      if (hmSel && raHashParts.kind === 'check') {
+        hmSel.value = 'check';
+        try { hmSel.dispatchEvent(new win.Event('change', { bubbles: true })); } catch (_) {}
+      } else if (hmSel && raHashParts.kind === 'practice' && hmSel.value === 'check') {
+        hmSel.value = 'practice';
+        try { hmSel.dispatchEvent(new win.Event('change', { bubbles: true })); } catch (_) {}
+      }
+      if (raHashParts.script && raHashParts.kind !== 'check' && state.sentences.length && !isReadAlongCheckMode()) {
+        openReadAloudScriptPreview();
+      }
+      return Promise.resolve(true);
+    }
+    if (!handoff) return Promise.resolve(false);
     var draftHash = handoff.DRAFT_HASH || '#import-draft';
     if (hash === draftHash && typeof handoff.takeDraft === 'function') {
       try { if (win.history && typeof win.history.replaceState === 'function') win.history.replaceState(null, '', win.location.href.split('#')[0]); } catch (_) {}
@@ -5925,7 +6385,11 @@
     return handoff.take().then(function (file) {
       if (!file) { reopenNote('The file is not here any more. Choose it with Open a file I made.'); return false; }
       var text = typeof win.TextDecoder === 'function' ? new win.TextDecoder('utf-8').decode(file.bytes) : '';
-      return reopen(text, file.name, file.bytes);
+      var wantHandedScript = file.openScript === true;
+      return Promise.resolve(reopen(text, file.name, file.bytes)).then(function (res) {
+        if (wantHandedScript && state.sentences.length && !isReadAlongCheckMode()) openReadAloudScriptPreview();
+        return res;
+      });
     }, function () { reopenNote('This browser could not hand the file over. Choose it with Open a file I made.'); return false; });
   }
 

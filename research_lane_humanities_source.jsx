@@ -1603,7 +1603,7 @@ function _alloE2T(key, fallback, params) {
     var val = String(props.value || '');
     var maxLen = props.max || 800;
     return (
-      <div className="rlh-card" style={{ padding: '12px', borderRadius: '12px', background: '#fff', border: '1px solid #e2e8f0' }}>
+      <div className="rlh-card" data-help-key="research_lane_textarea" style={{ padding: '12px', borderRadius: '12px', background: '#fff', border: '1px solid #e2e8f0' }}>
         <label style={{ fontSize: '12px', fontWeight: 700, color: '#1e293b', display: 'block' }}>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
             <span>{props.label}</span>
@@ -1946,7 +1946,7 @@ function _alloE2T(key, fallback, params) {
       var obscuring = latest && latest.obscuringField;
       var epi = latest && latest.epistemicStatus;
       return (
-        <div className="rlh-tinted" style={{ padding: '8px 12px', borderRadius: '10px',
+        <div className="rlh-tinted" data-help-key="humanities_positionality_card" style={{ padding: '8px 12px', borderRadius: '10px',
           background: '#fdf2f8', border: '1px solid #f9a8d4',
           display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <span aria-hidden="true" style={{ fontSize: '20px' }}>{'\u{1F9ED}'}</span>
@@ -1979,7 +1979,7 @@ function _alloE2T(key, fallback, params) {
             </button>
           )}
           {props.onReturnToReckoning && (
-            <button type="button" onClick={props.onReturnToReckoning}
+            <button type="button" data-help-key="humanities_positionality_reversion" onClick={props.onReturnToReckoning}
               aria-label={t('humanities.return_to_reckoning_aria') || 'Re-version standpoint at Positionality Reckoning'}
               style={{ minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                 background: '#be185d', color: '#fff',
@@ -1994,7 +1994,7 @@ function _alloE2T(key, fallback, params) {
 
     if (!editable) return null;
     return (
-      <div className="rlh-tinted" style={{ padding: '14px', borderRadius: '14px',
+      <div className="rlh-tinted" data-help-key="humanities_positionality_card" style={{ padding: '14px', borderRadius: '14px',
         background: '#fdf2f8', border: '1px solid #f9a8d4',
         display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}>
@@ -2010,7 +2010,7 @@ function _alloE2T(key, fallback, params) {
           {t('humanities.positionality_edit_help', { min: floors.positionality }) ||
             ('Name your MATERIAL relationship to this question, not a generic identity. ≥' + floors.positionality + ' chars or 5s+ voice. Generic-identity statements ("as a student", "an observer") are refused.')}
         </p>
-        <textarea aria-label={t('humanities.positionality_edit_title') || 'Your standpoint — material relationship to the question'} aria-invalid={draftDenied ? 'true' : undefined} value={draft} rows={4} maxLength={1500}
+        <textarea data-help-key="humanities_positionality_input" aria-label={t('humanities.positionality_edit_title') || 'Your standpoint — material relationship to the question'} aria-invalid={draftDenied ? 'true' : undefined} value={draft} rows={4} maxLength={1500}
           onChange={function (e) { setDraft(e.target.value); }}
           placeholder={t('humanities.positionality_edit_ph') || 'I am [specific relationship to this question]. This question matters to me because [material stake].'}
           style={{ width: '100%', boxSizing: 'border-box',
@@ -2037,7 +2037,7 @@ function _alloE2T(key, fallback, params) {
               {t('common.cancel') || 'Cancel'}
             </button>
           )}
-          <button type="button" disabled={!draftLenOk || draftDenied} onClick={save}
+          <button type="button" data-help-key="humanities_positionality_save" disabled={!draftLenOk || draftDenied} onClick={save}
             style={{ padding: '10px 16px', minHeight: '44px', borderRadius: '999px',
               background: (!draftLenOk || draftDenied) ? '#64748b' : '#be185d',
               color: '#fff', border: 'none', fontWeight: 800, fontSize: '11px',
@@ -2066,11 +2066,11 @@ function _alloE2T(key, fallback, params) {
     var inputStyle = { width: '100%', boxSizing: 'border-box', minHeight: '44px', marginTop: '3px', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '11px', fontFamily: 'inherit' };
     var labelStyle = { display: 'block', fontSize: '10px', fontWeight: 800, color: '#475569' };
     return (
-      <details className="rlh-muted" data-humanities-source-context="true" style={{ borderBottom: '1px solid #f3e8ff', background: '#faf5ff' }}>
+      <details className="rlh-muted" data-humanities-source-context="true" data-help-key="humanities_source_context" style={{ borderBottom: '1px solid #f3e8ff', background: '#faf5ff' }}>
         <summary style={{ minHeight: '44px', display: 'flex', alignItems: 'center', cursor: 'pointer', padding: '9px 10px', fontSize: '11px', fontWeight: 800, color: '#6b21a8' }}>{_alloE2T("humanities.ui.source_context_transmission_and_cultural_aut", "Source context, transmission, and cultural authority")}</summary>
         <div style={{ padding: '0 10px 11px', display: 'grid', gap: '9px' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: '8px' }}>
-            <label style={labelStyle}>{_alloE2T("humanities.ui.what_kind_of_relationship_does_this", "What kind of relationship does this source have to the subject?")}<select value={context.relationshipType || ''} onChange={function (e) { updateContext('relationshipType', e.target.value); }} style={inputStyle}>
+            <label style={labelStyle}>{_alloE2T("humanities.ui.what_kind_of_relationship_does_this", "What kind of relationship does this source have to the subject?")}<select data-help-key="humanities_source_relationship" value={context.relationshipType || ''} onChange={function (e) { updateContext('relationshipType', e.target.value); }} style={inputStyle}>
                 <option value="">{_alloE2T("humanities.ui.choose_one", "Choose one")}</option>
                 <option value="primary_record">{_alloE2T("humanities.ui.primary_record_contemporaneous_artifact", "Primary record / contemporaneous artifact")}</option>
                 <option value="scholarship">{_alloE2T("humanities.ui.scholarship_later_analysis", "Scholarship / later analysis")}</option>
@@ -2093,11 +2093,11 @@ function _alloE2T(key, fallback, params) {
           </label>
           <label style={labelStyle}>{_alloE2T("humanities.ui.historical_and_material_context", "Historical and material context")}<textarea value={context.historicalContext || ''} rows={2} maxLength={900} onChange={function (e) { updateContext('historicalContext', e.target.value); }} placeholder={_alloE2T("humanities.ui.when_where_for_whom_and_under", "When, where, for whom, and under what institutions or material conditions was this made?")} style={inputStyle} />
           </label>
-          <label style={labelStyle}>{_alloE2T("humanities.ui.creator_community_authority_and_permission_t", "Creator, community authority, and permission to interpret")}<textarea value={context.culturalAuthority || ''} rows={2} maxLength={900} onChange={function (e) { updateContext('culturalAuthority', e.target.value); }} placeholder={_alloE2T("humanities.ui.who_has_cultural_or_community_authority", "Who has cultural or community authority here? Are there protocols, restrictions, sacred knowledge, or permissions that shape responsible use?")} style={inputStyle} />
+          <label style={labelStyle}>{_alloE2T("humanities.ui.creator_community_authority_and_permission_t", "Creator, community authority, and permission to interpret")}<textarea data-help-key="humanities_source_authority" value={context.culturalAuthority || ''} rows={2} maxLength={900} onChange={function (e) { updateContext('culturalAuthority', e.target.value); }} placeholder={_alloE2T("humanities.ui.who_has_cultural_or_community_authority", "Who has cultural or community authority here? Are there protocols, restrictions, sacred knowledge, or permissions that shape responsible use?")} style={inputStyle} />
           </label>
           <label style={labelStyle}>{_alloE2T("humanities.ui.contested_translated_or_historically_shiftin", "Contested, translated, or historically shifting terms")}<textarea value={context.contestedTerms || ''} rows={2} maxLength={700} onChange={function (e) { updateContext('contestedTerms', e.target.value); }} placeholder={_alloE2T("humanities.ui.which_terms_changed_meaning_resist_translati", "Which terms changed meaning, resist translation, or carry contested labels? State whose terminology you are using.")} style={inputStyle} />
           </label>
-          <label style={labelStyle}>{_alloE2T("humanities.ui.archival_silences_missing_records_and_preser", "Archival silences, missing records, and preservation bias")}<textarea value={context.archivalSilences || ''} rows={2} maxLength={900} onChange={function (e) { updateContext('archivalSilences', e.target.value); }} placeholder={_alloE2T("humanities.ui.what_was_not_recorded_not_preserved", "What was not recorded, not preserved, inaccessible, destroyed, paywalled, untranslated, or made unsafe to disclose?")} style={inputStyle} />
+          <label style={labelStyle}>{_alloE2T("humanities.ui.archival_silences_missing_records_and_preser", "Archival silences, missing records, and preservation bias")}<textarea data-help-key="humanities_source_silences" value={context.archivalSilences || ''} rows={2} maxLength={900} onChange={function (e) { updateContext('archivalSilences', e.target.value); }} placeholder={_alloE2T("humanities.ui.what_was_not_recorded_not_preserved", "What was not recorded, not preserved, inaccessible, destroyed, paywalled, untranslated, or made unsafe to disclose?")} style={inputStyle} />
           </label>
           <p style={{ margin: 0, fontSize: '10px', color: '#6b7280', lineHeight: 1.45 }}>{_alloE2T("humanities.ui.these_fields_contextualize_interpretation_th", "These fields contextualize interpretation; they do not turn testimony, scholarship, or cultural artifacts into interchangeable forms of evidence.")}</p>
         </div>
@@ -2596,11 +2596,11 @@ function _alloE2T(key, fallback, params) {
     };
     if (packId === 'community_qualitative') {
       return (
-        <section data-qualitative-method-readiness="true" aria-labelledby="qualitative-method-title" style={{ padding: '13px', borderRadius: '13px', border: '1px solid #f9a8d4', background: '#fdf2f8' }}>
+        <section data-qualitative-method-readiness="true" data-help-key="humanities_method_qualitative" aria-labelledby="qualitative-method-title" style={{ padding: '13px', borderRadius: '13px', border: '1px solid #f9a8d4', background: '#fdf2f8' }}>
           <h4 id="qualitative-method-title" style={{ margin: 0, fontSize: '13px', color: '#9d174d' }}>{_alloE2T("humanities.ui.qualitative_method_readiness", "Qualitative method readiness")}</h4>
           <p style={{ margin: '4px 0 9px', fontSize: '10px', lineHeight: 1.5, color: '#475569' }}>{_alloE2T("humanities.ui.plan_how_accounts_are_selected_protected", "Plan how accounts are selected, protected, interpreted, coded, and challenged by meaningful exceptions. This workspace does not collect interviews.")}</p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: '9px' }}>
-            <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.approved_evidence_boundary", "Approved evidence boundary")}<select value={method.evidenceBoundary || ''} onChange={function (e) { update({ evidenceBoundary: e.target.value }); }} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }}>
+            <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.approved_evidence_boundary", "Approved evidence boundary")}<select data-help-key="humanities_method_evidence_boundary" value={method.evidenceBoundary || ''} onChange={function (e) { update({ evidenceBoundary: e.target.value }); }} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }}>
                 <option value="">{_alloE2T("humanities.ui.choose_one", "Choose one")}</option>
                 <option value="public_accounts">{_alloE2T("humanities.ui.public_accounts", "Public accounts")}</option>
                 <option value="teacher_approved">{_alloE2T("humanities.ui.teacher_approved_collection", "Teacher-approved collection")}</option>
@@ -2614,17 +2614,17 @@ function _alloE2T(key, fallback, params) {
             <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.negative_or_discrepant_case_plan", "Negative or discrepant case plan")}<textarea value={method.discrepantCasePlan || ''} onChange={function (e) { update({ discrepantCasePlan: e.target.value.slice(0, 1600) }); }} rows={3} maxLength={1600} placeholder={_alloE2T("humanities.ui.what_would_challenge_the_pattern_you", "What would challenge the pattern you expect to see?")} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }} />
             </label>
           </div>
-          <label style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', marginTop: '9px', fontSize: '10px', color: '#831843' }}>
+          <label data-help-key="humanities_method_safeguarding" style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', marginTop: '9px', fontSize: '10px', color: '#831843' }}>
             <input type="checkbox" checked={method.safeguardingAcknowledged === true} onChange={function (e) { update({ safeguardingAcknowledged: e.target.checked }); }} />{_alloE2T("humanities.ui.i_will_use_only_the_approved", "I will use only the approved evidence boundary above and will not upload identifiable interviews, recordings, or images without a separate consent and safeguarding plan.")}</label>
         </section>
       );
     }
     return (
-      <section data-creative-method-readiness="true" aria-labelledby="creative-method-title" style={{ padding: '13px', borderRadius: '13px', border: '1px solid #fdba74', background: '#fff7ed' }}>
+      <section data-creative-method-readiness="true" data-help-key="humanities_method_creative" aria-labelledby="creative-method-title" style={{ padding: '13px', borderRadius: '13px', border: '1px solid #fdba74', background: '#fff7ed' }}>
         <h4 id="creative-method-title" style={{ margin: 0, fontSize: '13px', color: '#9a3412' }}>{_alloE2T("humanities.ui.creative_and_cultural_process_plan", "Creative and cultural process plan")}</h4>
         <p style={{ margin: '4px 0 9px', fontSize: '10px', lineHeight: 1.5, color: '#475569' }}>{_alloE2T("humanities.ui.choose_whether_you_are_analyzing_an", "Choose whether you are analyzing an artifact or documenting a creative-practice inquiry. Either path requires evidence, attribution, critique, and revision.")}</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: '9px' }}>
-          <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.inquiry_mode", "Inquiry mode")}<select value={method.inquiryMode || ''} onChange={function (e) { update({ inquiryMode: e.target.value }); }} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }}>
+          <label style={{ fontSize: '10px', fontWeight: 800 }}>{_alloE2T("humanities.ui.inquiry_mode", "Inquiry mode")}<select data-help-key="humanities_method_inquiry_mode" value={method.inquiryMode || ''} onChange={function (e) { update({ inquiryMode: e.target.value }); }} style={{ display: 'block', width: '100%', marginTop: '4px', padding: '7px', borderRadius: '8px', border: '1px solid #94a3b8' }}>
               <option value="">{_alloE2T("humanities.ui.choose_one", "Choose one")}</option>
               <option value="artifact_analysis">{_alloE2T("humanities.ui.cultural_artifact_analysis", "Cultural artifact analysis")}</option>
               <option value="creative_practice">{_alloE2T("humanities.ui.creative_practice_inquiry", "Creative-practice inquiry")}</option>
@@ -4165,7 +4165,7 @@ function _alloE2T(key, fallback, params) {
           display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
         onMouseDown={function (e) { backdropDownRef.current = (e.target === e.currentTarget); }}
         onClick={function (e) { var ok = backdropDownRef.current; backdropDownRef.current = false; if (ok && e.target === e.currentTarget && typeof onCancel === 'function') onCancel(); }}>
-        <div className="rlh-modal-panel" onClick={function (e) { e.stopPropagation(); }}
+        <div className="rlh-modal-panel" data-help-key="humanities_framing_probe_modal" onClick={function (e) { e.stopPropagation(); }}
           style={{ background: '#fff', borderRadius: '16px', maxWidth: '520px', width: '100%',
             padding: '20px', boxShadow: '0 20px 50px rgba(0,0,0,0.3)', maxHeight: '90vh', overflowY: 'auto' }}>
           <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#1e293b' }}>
@@ -4177,7 +4177,7 @@ function _alloE2T(key, fallback, params) {
           </p>
           <label style={{ display: 'block', marginTop: '8px', fontSize: '11px', fontWeight: 700, color: '#1e293b' }}>
             {t('humanities.probe_rationale_label') || 'Rationale (≥60 chars, not a platitude, must mention a content word from a linked source or this framing)'}
-            <textarea aria-invalid={((!rationaleLengthOk && rationale) || !rationaleDenylistOk || !rationaleContentOk) ? 'true' : undefined} value={rationale} rows={4} maxLength={1500}
+            <textarea data-help-key="humanities_framing_probe_rationale" aria-invalid={((!rationaleLengthOk && rationale) || !rationaleDenylistOk || !rationaleContentOk) ? 'true' : undefined} value={rationale} rows={4} maxLength={1500}
               onChange={function (e) { setRationale(e.target.value); }}
               placeholder={
                 verdict === 'warrant_survives' ? _alloE2T("humanities.ui.how_does_this_framing_read_your", "How does this framing read your evidence and your warrant still hold?") :
@@ -4206,7 +4206,7 @@ function _alloE2T(key, fallback, params) {
                 {t('humanities.all_survives_warning') || 'All-survives distribution detected.'}
               </strong>
               <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#92400e', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.every_framing_probe_so_far_returned", "Every framing probe so far returned \"warrant survives.\" That is unusual — frameworks usually contract under at least one alternative reading. Author a ≥120-char justification explaining why your warrant genuinely survives every framing.")}</p>
-              <textarea aria-label={t('humanities.all_survives_just_label') || 'Justification for why warrant survives every framing'} aria-invalid={(asJust && asJust.trim().length < 120) ? 'true' : undefined} value={asJust} rows={3} maxLength={1200}
+              <textarea data-help-key="humanities_framing_probe_all_survives" aria-label={t('humanities.all_survives_just_label') || 'Justification for why warrant survives every framing'} aria-invalid={(asJust && asJust.trim().length < 120) ? 'true' : undefined} value={asJust} rows={3} maxLength={1200}
                 onChange={function (e) { setAsJust(e.target.value); }}
                 placeholder={t('humanities.all_survives_just_ph') || "Why does the warrant truly survive every framing? Be specific about which evidence resists which framing."}
                 style={{ marginTop: '6px', width: '100%', boxSizing: 'border-box',
@@ -4225,7 +4225,7 @@ function _alloE2T(key, fallback, params) {
                 fontWeight: 700, fontSize: '12px', cursor: 'pointer' }}>
               {t('common.cancel') || 'Cancel'}
             </button>
-            <button type="button" disabled={!canCommit}
+            <button type="button" data-help-key="humanities_framing_probe_commit" disabled={!canCommit}
               onClick={function () {
                 if (!canCommit) return;
                 onCommit({

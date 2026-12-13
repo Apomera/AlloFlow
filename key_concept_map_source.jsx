@@ -439,6 +439,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                 {showConfToggle && (
                     <label
                         data-kcm-confidence-toggle={bi}
+                        data-help-key="concept_map_confidence_check"
                         className="min-h-11 inline-flex items-center gap-2 text-xs font-semibold text-slate-800 cursor-pointer select-none"
                     >
                         <input
@@ -515,6 +516,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                 <button
                     type="button"
                     data-kcm-reveal-branch={bi}
+                    data-help-key="concept_map_reveal_branch"
                     onClick={() => toggleRevealBranch(bi)}
                     className="min-h-11 w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                 >
@@ -541,6 +543,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
     return (
         <div
             data-key-concept-map="true"
+            data-help-key="concept_map_view"
             role="group"
             aria-label={`${_kcmT(t, 'a11y.concept_map', 'Concept map')}: ${mainStr}`}
             className="max-w-7xl mx-auto my-8 px-4"
@@ -716,6 +719,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                             <button
                                 type="button"
                                 data-kcm-focus-all
+                                data-help-key="concept_map_focus_branch"
                                 aria-pressed={focusedBranch === null}
                                 onClick={() => {
                                     setFocusedBranch(null);
@@ -736,6 +740,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                                         key={bi}
                                         type="button"
                                         data-kcm-focus-branch={bi}
+                                        data-help-key="concept_map_focus_branch"
                                         aria-pressed={isActive}
                                         aria-label={focusAria}
                                         title={bTitle || `${branchWord} ${bi + 1}`}
@@ -753,6 +758,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                         <button
                             type="button"
                             data-kcm-study-toggle
+                            data-help-key="concept_map_self_test"
                             aria-pressed={studyMode}
                             onClick={() => {
                                 setStudyMode((prev) => {
@@ -776,6 +782,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                             <>
                                 <select
                                     data-kcm-recall-mode
+                                    data-help-key="concept_map_recall_mode"
                                     aria-label={_kcmT(t, 'concept_map.recall_mode_aria', 'Self-test recall mode')}
                                     value={recallMode}
                                     onChange={(e) => {
@@ -797,6 +804,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
                                 <button
                                     type="button"
                                     data-kcm-reveal-all
+                                    data-help-key="concept_map_reveal_all"
                                     onClick={() => {
                                         const nextRevealed = allRevealed ? new Set() : new Set(safeBranches.map((_, bi) => bi));
                                         setRevealedBranches(nextRevealed);
@@ -1060,6 +1068,7 @@ const KeyConceptMapView = React.memo(({ branches, main, main_en, BranchItem, t }
             {safeBranches.length > 0 && (
                 <details
                     data-kcm-outline-drawer
+                    data-help-key="concept_map_linear_outline"
                     className="mt-4 rounded-xl border border-slate-200 bg-white/95 px-4 py-2.5 text-left shadow-sm"
                 >
                     <summary className="min-h-11 flex items-center justify-between gap-2 cursor-pointer text-xs font-bold text-indigo-900 select-none">

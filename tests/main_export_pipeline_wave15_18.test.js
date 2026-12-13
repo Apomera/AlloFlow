@@ -11,6 +11,7 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { parse } = require('@babel/parser');
@@ -488,11 +489,9 @@ describe('Wave 16 · Submission Inbox Timeline Hash, Guided Notes, Quiz Extensio
 // a one-line closure over `t` that calls the file-level _builderSafeT. This returns both real definitions as
 // source, to prepend to a callback evaluated on its own (builderText reads the `t` the callback is given).
 function builderTextScopeFrom(previewSource) {
-  const safeTStart = previewSource.indexOf('function _builderSafeT(tFn, key, english, params) {');
-  const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
-  const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
-  if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
-  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+  const safeT = sliceBetween(previewSource, 'function _builderSafeT(tFn, key, english, params) {', '\nfunction ExportPreviewView(props) {', { file: 'view_export_preview_source.jsx', label: '_builderSafeT' });
+  const textLine = sliceBetween(previewSource, 'const builderText = (key, english, params) => _builderSafeT(t, key, english, params);', '\n', { file: 'view_export_preview_source.jsx', label: 'builderText' });
+  return safeT + '\n' + textLine + '\n';
 }
 // Host translator for those callbacks: no string registered, so builderText uses its English fallback.
 const hostT = (key) => key;
@@ -501,18 +500,13 @@ describe('Wave 17 · Venn Dedup, Chrome & Symbolbar Stripping, and Control Prese
   const pdfAuditSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
   const exportPreviewSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
 
-  const altStart = pdfAuditSrc.indexOf('const _ALLO_INTERACTIVE_CHROME_SEL =');
-  const altEnd = pdfAuditSrc.indexOf('\n// _buildDocxBlobFromSpec:', altStart);
   const altHelpers = new Function(
     '_expXmlEsc',
-    pdfAuditSrc.slice(altStart, altEnd) +
+    sliceBetween(pdfAuditSrc, 'const _ALLO_INTERACTIVE_CHROME_SEL =', '\n// _buildDocxBlobFromSpec:', { file: 'view_pdf_audit_source.jsx', label: 'altHelpers' }) +
       '\nreturn { dedupeVenn: _alloDedupeVennActivityDom, replaceControls: _alloReplaceFormControlsForText, collectMo: _collectMoSegments, xhtml: _altFmtXhtmlFromHtml, epubFiles: _buildEpubPackageFiles, plainText: _altFmtHtmlToPlainText, brf: _buildBrailleBrf };'
   )(escapeXmlStub);
 
-  const builderSlice = exportPreviewSrc.slice(
-    exportPreviewSrc.indexOf('function _kwlMarkdownLines'),
-    exportPreviewSrc.indexOf('function ExportPreviewView')
-  );
+  const builderSlice = sliceBetween(exportPreviewSrc, 'function _kwlMarkdownLines', 'function ExportPreviewView', { file: 'view_export_preview_source.jsx', label: 'cleanMdRoot' });
   const cleanMdRoot = new Function(builderSlice + '\nreturn _builderCleanMarkdownRoot;')();
 
   const sampleInteractiveHtml = `<!DOCTYPE html><html lang="en"><head><title>Wave 17 Sample</title></head><body>
@@ -664,10 +658,7 @@ describe('Wave 17 · Venn Dedup, Chrome & Symbolbar Stripping, and Control Prese
 describe('Wave 18 · H5P Compatibility, NotebookLM (.md) Parity, Fluency Record & Interactive Glossary Matching', () => {
   const exportPreviewSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
   const exportSrc = readFileSync(resolve(ROOT, 'export_source.jsx'), 'utf8');
-  const builderSlice = exportPreviewSrc.slice(
-    exportPreviewSrc.indexOf('function _kwlMarkdownLines'),
-    exportPreviewSrc.indexOf('function ExportPreviewView')
-  );
+  const builderSlice = sliceBetween(exportPreviewSrc, 'function _kwlMarkdownLines', 'function ExportPreviewView', { file: 'view_export_preview_source.jsx', label: 'builderHelpers' });
   const builderHelpers = new Function(
     builderSlice + '\nreturn { h5pCompat: _builderH5PCompatibility, resourceOptions: _builderResourceOptions, resourceIncluded: _builderResourceIncluded, kwlLines: _kwlMarkdownLines, clean: _builderCleanMarkdownRoot };'
   )();

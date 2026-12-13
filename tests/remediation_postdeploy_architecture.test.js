@@ -295,7 +295,9 @@ describe('Post-deploy remediation architecture upgrades', () => {
     wavBuf.writeUInt32LE(16, 16); wavBuf.writeUInt16LE(1, 20); wavBuf.writeUInt16LE(1, 22);
     wavBuf.writeUInt32LE(24000, 24); wavBuf.writeUInt32LE(48000, 28); wavBuf.writeUInt16LE(2, 32);
     wavBuf.writeUInt16LE(16, 34); wavBuf.write('data', 36); wavBuf.writeUInt32LE(samples * 2, 40);
-    const mp3Buf = Buffer.alloc(128, 0xff);
+    // Valid 1-frame MPEG-1 Layer III 128kbps 44.1kHz MP3 (417 bytes) so readClipCache frame validation accepts it.
+    const mp3Buf = Buffer.alloc(417, 0);
+    mp3Buf[0] = 0xff; mp3Buf[1] = 0xfb; mp3Buf[2] = 0x90; mp3Buf[3] = 0x00;
     const sha = b => require('node:crypto').createHash('sha256').update(b).digest('hex');
     for (let i = 0; i < planned.plan.segments.length; i++) {
       const stem = Narration.clipCachePath(stateDir, runtimeHash, 'accessible', planned.plan.segments[i], routing.routes[i]);

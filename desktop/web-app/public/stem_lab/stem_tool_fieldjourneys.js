@@ -2351,6 +2351,7 @@
     window.StemLab.registerTool("fieldJourneys", {
       icon: "\u{1F33F}",
       label: "Field Journeys (Pilot)",
+      color: "emerald",
       category: "Ecology & Environment",
       desc: "Try a story-led Watershed or Grove campaign. Explore the landscape, make decisions, and keep a field journal. Optional pilot with separate saves.",
       lightBackground: true,

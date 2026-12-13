@@ -277,10 +277,10 @@ def validate_runs(
         if "href" in entry:
             href = entry.get("href")
             # Same safe-scheme contract as the standalone link block.
-            if not isinstance(href, str) or not (1 <= len(href) <= 4000) or not safe_link(href):
+            if not isinstance(href, str) or not (1 <= len(href.strip()) <= 4000) or not safe_link(href):
                 errors.append(at + ".href must use a safe scheme (#, http(s):, mailto:, tel:).")
                 return None
-            run["href"] = href
+            run["href"] = href.strip()
         if "lang" in entry:
             run_lang = entry.get("lang")
             if not isinstance(run_lang, str) or not BCP47_RE.fullmatch(run_lang.strip()):
@@ -361,7 +361,11 @@ def image_data_uri(relative_path: str, plan_dir: Path) -> Tuple[Optional[str], O
         return None, "Referenced image file does not exist."
     if resolved.stat().st_size > MAX_IMAGE_BYTES:
         return None, "Referenced image exceeds the 3 MiB limit."
-    encoded = base64.b64encode(resolved.read_bytes()).decode("ascii")
+    raw_bytes = resolved.read_bytes()
+    sniffed = _ooxml_sniff_raster(raw_bytes)
+    if sniffed is None:
+        return None, "Referenced image bytes do not match a valid PNG, JPEG, GIF, or WebP header."
+    encoded = base64.b64encode(raw_bytes).decode("ascii")
     return f"data:{mime};base64,{encoded}", None
 
 
@@ -949,6 +953,7 @@ def validate_plan(plan: Dict[str, Any], plan_dir: Path) -> Dict[str, Any]:
             "source_sha256": source_sha256,
             "document_type": doc_type,
             "subject": str(document.get("subject") or "").strip(),
+            **({"variant": document["variant"]} if "variant" in document and document.get("variant") in PLAN_VARIANTS else {}),
         },
         "blocks": normalized_blocks,
         "review_notes": normalized_notes,
@@ -1160,9 +1165,18 @@ def render_html(validated: Dict[str, Any]) -> str:
 
                 rows = []
                 active_subheaders: Dict[int, List[str]] = {}
+                active_rowgroup_header: Optional[str] = None
                 for row_index, placed_row in enumerate(placed_rows):
                     is_subheader_row = row_index in subheader_rows
-                    if is_subheader_row:
+                    is_full_width_divider = (
+                        is_subheader_row
+                        and len(placed_row) == 1
+                        and placed_row[0]["cs"] == total_cols
+                        and total_cols > 1
+                    )
+                    if is_full_width_divider:
+                        active_rowgroup_header = placed_row[0]["th_id"] or None
+                    elif is_subheader_row:
                         new_subheaders: Dict[int, List[str]] = {}
                         for c in range(total_cols):
                             prior_th = occupied_th.get((row_index, c))
@@ -1181,7 +1195,9 @@ def render_html(validated: Dict[str, Any]) -> str:
                         cs, rs = item["cs"], item["rs"]
                         span_attrs = (f' colspan="{cs}"' if cs > 1 else "") + (f' rowspan="{rs}"' if rs > 1 else "")
                         if item["is_th"]:
-                            if is_subheader_row:
+                            if is_full_width_divider:
+                                scope = "colgroup"
+                            elif is_subheader_row:
                                 scope = "colgroup" if cs > 1 else "col"
                             else:
                                 scope = "colgroup" if cs == total_cols and total_cols > 1 else ("rowgroup" if rs > 1 else "row")
@@ -1196,6 +1212,8 @@ def render_html(validated: Dict[str, Any]) -> str:
                                 for sid in active_subheaders.get(item["col"] + dc, []):
                                     if sid and sid not in hdr_ids:
                                         hdr_ids.append(sid)
+                            if active_rowgroup_header and active_rowgroup_header not in hdr_ids:
+                                hdr_ids.append(active_rowgroup_header)
                             for dr in range(rs):
                                 for th_col, rid in row_headers_by_row.get(row_index + dr, []):
                                     if th_col < item["col"] and rid not in hdr_ids:
@@ -1278,16 +1296,26 @@ def render_html(validated: Dict[str, Any]) -> str:
                 caption_html = f'<p class="alloflow-formula-caption" id="{cap_id}">{esc(block["caption"])}</p>'
             mathml_html = block.get("_mathml_html")
             if mathml_html:
-                inner = mathml_html
+                # When native <math> is present, do not wrap it in role="math" — otherwise Chromium
+                # emits an outer /Formula around an inner /Formula (illegal under ISO/TS 32005 Table 5)
+                # and screen readers announce the formula's /Alt twice.
+                math_el = mathml_html
+                if describedby and "aria-describedby=" not in math_el:
+                    math_el = re.sub(r"^<math\b", f"<math{describedby}", math_el, count=1, flags=re.I)
+                parts.append(
+                    f'<div{source_attr} class="alloflow-formula-block">'
+                    f'<div class="alloflow-formula">{math_el}</div>'
+                    f'{caption_html}</div>'
+                )
             else:
                 display_text = block.get("expression") or block["alt_text"]
                 inner = f'<span class="alloflow-formula-text">{esc(display_text)}</span>'
-            parts.append(
-                f'<div{source_attr} class="alloflow-formula-block">'
-                f'<div class="alloflow-formula" role="math" '
-                f'aria-label="{esc(block["alt_text"])}"{describedby}>{inner}</div>'
-                f'{caption_html}</div>'
-            )
+                parts.append(
+                    f'<div{source_attr} class="alloflow-formula-block">'
+                    f'<div class="alloflow-formula" role="math" '
+                    f'aria-label="{esc(block["alt_text"])}"{describedby}>{inner}</div>'
+                    f'{caption_html}</div>'
+                )
 
     subject_meta = (
         f'<meta name="description" content="{esc(document["subject"])}">' if document.get("subject") else ""
@@ -1641,22 +1669,25 @@ def capabilities() -> Dict[str, Any]:
     }
 
 
-def render_pdf(html_path: Path, pdf_path: Path, pdfua_id: str = "none") -> Dict[str, Any]:
+def render_pdf(html_path: Path, pdf_path: Path, pdfua_id: str = "none", *, pdfua_target: Optional[int] = None) -> Dict[str, Any]:
     node = shutil.which("node")
     if not node:
         return {"status": "not_run", "reason": "Node.js is unavailable."}
     try:
+        cmd = [
+            node,
+            str(renderer_helper()),
+            "--html",
+            str(html_path),
+            "--pdf",
+            str(pdf_path),
+            "--pdfua-id",
+            pdfua_id,
+        ]
+        if pdfua_target in (1, 2):
+            cmd.extend(["--pdfua-target", str(pdfua_target)])
         result = subprocess.run(
-            [
-                node,
-                str(renderer_helper()),
-                "--html",
-                str(html_path),
-                "--pdf",
-                str(pdf_path),
-                "--pdfua-id",
-                pdfua_id,
-            ],
+            cmd,
             capture_output=True,
             encoding="utf-8",
             errors="replace",
@@ -1682,7 +1713,7 @@ def render_pdf(html_path: Path, pdf_path: Path, pdfua_id: str = "none") -> Dict[
         return {"status": "failed", "reason": compact_error(exc)}
 
 
-def normalize_verapdf(parsed: Dict[str, Any], exit_code: Optional[int] = None) -> Dict[str, Any]:
+def normalize_verapdf(parsed: Dict[str, Any], exit_code: Optional[int] = None, pdfua_part: int = 1) -> Dict[str, Any]:
     root = parsed.get("report") if isinstance(parsed.get("report"), dict) else parsed
     jobs = root.get("jobs") if isinstance(root, dict) else None
     if not isinstance(jobs, list) or len(jobs) != 1:
@@ -1700,9 +1731,11 @@ def normalize_verapdf(parsed: Dict[str, Any], exit_code: Optional[int] = None) -
         raise PortableError(
             f"veraPDF stopped before finishing (jobEndStatus: {compact_error(job_end_status)}).", 5
         )
+    expected_part = 2 if pdfua_part == 2 else 1
+    expected_profile = f"PDF/UA-{expected_part} validation profile"
     profile_name = validation.get("profileName")
-    if profile_name is not None and profile_name != "PDF/UA-1 validation profile":
-        raise PortableError("veraPDF used a validation profile other than PDF/UA-1.", 5)
+    if profile_name is not None and profile_name != expected_profile:
+        raise PortableError(f"veraPDF used a validation profile other than PDF/UA-{expected_part}.", 5)
     details = validation.get("details")
     if not isinstance(details, dict):
         raise PortableError("veraPDF returned no validation details.", 5)
@@ -1757,8 +1790,8 @@ def normalize_verapdf(parsed: Dict[str, Any], exit_code: Optional[int] = None) -
     return {
         "status": "completed",
         "validator": "veraPDF",
-        "standard": "PDF/UA-1",
-        "profile": "ua1",
+        "standard": f"PDF/UA-{expected_part}",
+        "profile": f"ua{expected_part}",
         "compliant": compliant,
         "passedRules": passed_rules,
         "failedRuleCount": failed_rule_count,
@@ -1779,7 +1812,7 @@ def _sanitized_java_env() -> Dict[str, str]:
     }
 
 
-def validate_pdf_ua(pdf_path: Path) -> Dict[str, Any]:
+def validate_pdf_ua(pdf_path: Path, pdfua_part: int = 1) -> Dict[str, Any]:
     java, java_reason = find_working_java()
     jar = find_verapdf_jar()
     if not java or not jar:
@@ -1790,6 +1823,8 @@ def validate_pdf_ua(pdf_path: Path) -> Dict[str, Any]:
         return {"status": "failed", "reason": compact_error(exc)}
     input_sha256 = hashlib.sha256(pdf_bytes).hexdigest()
     input_bytes = len(pdf_bytes)
+    part = 2 if pdfua_part == 2 else 1
+    flavour = "ua2" if part == 2 else "ua1"
     command = [
         java,
         "-Djava.awt.headless=true",
@@ -1798,7 +1833,7 @@ def validate_pdf_ua(pdf_path: Path) -> Dict[str, Any]:
         "--format",
         "json",
         "--flavour",
-        "ua1",
+        flavour,
         "--maxfailuresdisplayed",
         "100",
         str(pdf_path),
@@ -1821,10 +1856,12 @@ def validate_pdf_ua(pdf_path: Path) -> Dict[str, Any]:
         return {"status": "failed", "reason": compact_error(result.stderr or "veraPDF returned no JSON.")}
     try:
         parsed = json.loads(result.stdout)
-        normalized = normalize_verapdf(parsed, exit_code=result.returncode)
+        normalized = normalize_verapdf(parsed, exit_code=result.returncode, pdfua_part=part)
         # Re-verify the validated file was not modified during validation.
         if hashlib.sha256(pdf_path.read_bytes()).hexdigest() != input_sha256:
             raise PortableError("PDF bytes changed during veraPDF validation.", 5)
+        normalized["profile"] = flavour
+        normalized["pdfuaPart"] = part
         normalized["processExitCode"] = result.returncode
         normalized["inputSha256"] = input_sha256
         normalized["inputBytes"] = input_bytes
@@ -2084,8 +2121,12 @@ def remediate(args: argparse.Namespace) -> Dict[str, Any]:
             # veraPDF availability before rendering so we don't render twice
             # through Chromium when veraPDF is absent and pdfuaid must be withheld.
             can_validate_pdfua = args.verapdf != "never" and verapdf_capability().get("available") is True
-            pdf_result = render_pdf(staged_paths["html"], staged_paths["pdf"],
-                                    pdfua_id="1" if can_validate_pdfua else "none")
+            pdfua_part = 2 if getattr(args, "pdfua_part", 1) == 2 else 1
+            if pdfua_part == 2 and not can_validate_pdfua:
+                pdf_result = render_pdf(staged_paths["html"], staged_paths["pdf"], pdfua_id="none", pdfua_target=2)
+            else:
+                pdf_result = render_pdf(staged_paths["html"], staged_paths["pdf"],
+                                        pdfua_id=str(pdfua_part) if can_validate_pdfua else "none")
             if args.pdf == "required" and pdf_result.get("status") != "completed":
                 raise PortableError(
                     "Tagged-PDF generation failed: " + compact_error(pdf_result.get("reason")),
@@ -2096,7 +2137,8 @@ def remediate(args: argparse.Namespace) -> Dict[str, Any]:
             if args.verapdf == "never":
                 pdf_ua = {"status": "not_run", "reason": "Disabled by request."}
             else:
-                pdf_ua = validate_pdf_ua(staged_paths["pdf"])
+                _ua_part = 2 if getattr(args, "pdfua_part", 1) == 2 else 1
+                pdf_ua = validate_pdf_ua(staged_paths["pdf"], pdfua_part=2) if _ua_part == 2 else validate_pdf_ua(staged_paths["pdf"])
         else:
             pdf_ua = {"status": "not_run", "reason": "No generated PDF was available to validate."}
 
@@ -2113,14 +2155,20 @@ def remediate(args: argparse.Namespace) -> Dict[str, Any]:
         ):
             revalidate_final_bytes = pdf_ua.get("status") == "completed" and pdf_ua.get("compliant") is False
             staged_paths["pdf"].unlink()
-            retry = render_pdf(staged_paths["html"], staged_paths["pdf"], pdfua_id="none")
+            _ua_part_retry = 2 if getattr(args, "pdfua_part", 1) == 2 else 1
+            retry = (
+                render_pdf(staged_paths["html"], staged_paths["pdf"], pdfua_id="none", pdfua_target=2)
+                if _ua_part_retry == 2
+                else render_pdf(staged_paths["html"], staged_paths["pdf"], pdfua_id="none")
+            )
             if retry.get("status") == "completed" and retry.get("pdfUaIdentifierClaimed") is not True:
                 pdf_result = retry
                 # Completed noncompliance must describe the final bytes. An
                 # incomplete/disabled check stays unverified: do not manufacture
                 # known issues by checking an intentionally withheld identifier.
                 if revalidate_final_bytes:
-                    pdf_ua = validate_pdf_ua(staged_paths["pdf"])
+                    _ua_part_reval = 2 if getattr(args, "pdfua_part", 1) == 2 else 1
+                    pdf_ua = validate_pdf_ua(staged_paths["pdf"], pdfua_part=2) if _ua_part_reval == 2 else validate_pdf_ua(staged_paths["pdf"])
             else:
                 pdf_result = {
                     "status": "failed",
@@ -2148,8 +2196,9 @@ def remediate(args: argparse.Namespace) -> Dict[str, Any]:
         manual_review.append(
             "Compare every page of the rebuild with the source; automated checks cannot verify meaning."
         )
+        _ua_label_part = 2 if getattr(args, "pdfua_part", 1) == 2 else 1
         if pdf_ua.get("status") == "completed" and pdf_ua.get("compliant") is False:
-            manual_review.append("veraPDF found unresolved PDF/UA-1 rules; review the failedRules list.")
+            manual_review.append(f"veraPDF found unresolved PDF/UA-{_ua_label_part} rules; review the failedRules list.")
         elif pdf_ua.get("status") != "completed":
             manual_review.append("PDF/UA validation did not run to completion.")
         if pdf_ua_identifier_withheld:
@@ -2751,20 +2800,25 @@ def extract_images_command(args: argparse.Namespace) -> Dict[str, Any]:
             entry["reason"] = f"Below the {min_pixels}-pixel floor (likely decorative)."
             skipped.append(entry)
             continue
-        filters = b"".join(re.findall(rb"/(?:Filter)\s*(/\w+|\[[^\]]*\])", dictionary))
+        filter_match = re.search(rb"/Filter\s*(/\w+|\[[^\]]*\])", dictionary)
+        filter_chain = re.findall(rb"/([A-Za-z0-9]+)", filter_match.group(1)) if filter_match else []
         name = f"image-{index:03d}-obj{number}"
         try:
-            if b"DCTDecode" in filters:
+            if filter_chain == [b"DCTDecode"] or filter_chain == [b"FlateDecode", b"DCTDecode"]:
+                jpeg_bytes = safe_zlib_decompress(raw) if filter_chain[0] == b"FlateDecode" else raw
+                if _ooxml_sniff_raster(jpeg_bytes) != (".jpg", "jpeg"):
+                    raise PortableError("DCTDecode image stream did not produce valid JPEG bytes.")
                 target = out_dir / f"{name}.jpg"
                 with target.open("xb") as handle:
-                    handle.write(raw)
+                    handle.write(jpeg_bytes)
                 entry.update({"file": target.name, "format": "jpeg"})
-            elif b"JPXDecode" in filters:
+            elif filter_chain == [b"JPXDecode"] or filter_chain == [b"FlateDecode", b"JPXDecode"]:
+                jpx_bytes = safe_zlib_decompress(raw) if filter_chain[0] == b"FlateDecode" else raw
                 target = out_dir / f"{name}.jp2"
                 with target.open("xb") as handle:
-                    handle.write(raw)
+                    handle.write(jpx_bytes)
                 entry.update({"file": target.name, "format": "jpeg2000"})
-            elif b"FlateDecode" in filters:
+            elif filter_chain == [b"FlateDecode"]:
                 bits_match = re.search(rb"/BitsPerComponent\s+(\d+)", dictionary)
                 bits = int(bits_match.group(1)) if bits_match else 8
                 if bits != 8:
@@ -3536,6 +3590,8 @@ def extract_office_command(args: argparse.Namespace) -> Dict[str, Any]:
                 raise PortableError("The Office archive contains too many entries.")
             cumulative_zip_bytes = 0
             for info in infos:
+                if "\\" in info.filename:
+                    raise PortableError("The Office archive contains an unsafe entry path.")
                 parts = info.filename.split("/")
                 if info.filename.startswith("/") or ".." in parts:
                     raise PortableError("The Office archive contains an unsafe entry path.")
@@ -3545,7 +3601,10 @@ def extract_office_command(args: argparse.Namespace) -> Dict[str, Any]:
                 if cumulative_zip_bytes > MAX_ZIP_TOTAL_BYTES:
                     raise PortableError("The Office archive exceeds the 150 MiB cumulative extraction cap.")
 
+            actual_total_bytes = 0
+
             def read_zip_entry(entry_name: str) -> bytes:
+                nonlocal actual_total_bytes
                 info = archive.getinfo(entry_name)
                 if info.file_size > MAX_ZIP_ENTRY_BYTES:
                     raise PortableError("An Office archive entry exceeds the 50 MiB safety cap.")
@@ -3553,6 +3612,9 @@ def extract_office_command(args: argparse.Namespace) -> Dict[str, Any]:
                     raw_entry = handle.read(MAX_ZIP_ENTRY_BYTES + 1)
                 if len(raw_entry) > MAX_ZIP_ENTRY_BYTES:
                     raise PortableError("An Office archive entry exceeded the 50 MiB read cap.")
+                actual_total_bytes += len(raw_entry)
+                if actual_total_bytes > MAX_ZIP_TOTAL_BYTES:
+                    raise PortableError("The Office archive exceeded the 150 MiB cumulative inflated byte cap.")
                 return raw_entry
 
             media_cache: Dict[str, Dict[str, Any]] = {}
@@ -3855,6 +3917,7 @@ def batch_remediate_command(args: argparse.Namespace) -> Dict[str, Any]:
                 out_dir=str(item_out),
                 pdf=args.pdf,
                 verapdf=args.verapdf,
+                pdfua_part=getattr(args, "pdfua_part", 1),
             ))
             entry.update({
                 "ok": True,
@@ -5098,11 +5161,30 @@ def _annotation_link_warnings(annotations: Dict[str, Any], validated: Dict[str, 
 
     warnings: List[str] = []
     plan_hrefs: List[str] = []
+    def _collect_list_hrefs(items_value: Any) -> None:
+        for item in items_value or []:
+            if isinstance(item, dict):
+                for run in item.get("runs") or []:
+                    if isinstance(run, dict) and run.get("href"):
+                        plan_hrefs.append(str(run["href"]))
+                children = item.get("children")
+                if isinstance(children, dict):
+                    _collect_list_hrefs(children.get("items"))
+
     for block in validated["blocks"]:
         for runs_value in [block.get("runs")] + list(block.get("item_runs") or []):
             for run in runs_value or []:
                 if isinstance(run, dict) and run.get("href"):
                     plan_hrefs.append(str(run["href"]))
+        if block.get("type") == "list":
+            _collect_list_hrefs(block.get("items"))
+        if block.get("type") == "table":
+            for row_cells in block.get("rows") or []:
+                for cell in row_cells or []:
+                    if isinstance(cell, dict):
+                        for run in cell.get("runs") or []:
+                            if isinstance(run, dict) and run.get("href"):
+                                plan_hrefs.append(str(run["href"]))
         for row_entry in block.get("cell_runs") or []:
             for cell_entry in row_entry or []:
                 for run in cell_entry or []:
@@ -5259,14 +5341,34 @@ def merge_plans_command(args: argparse.Namespace) -> Dict[str, Any]:
                 seen_notes.add(note)
                 merged_notes.append(note)
 
-    merged = {
+    merged_source_pages: List[Any] = []
+    seen_source_page_nums: set = set()
+    for tranche in tranches:
+        sp = tranche.get("source_pages")
+        if isinstance(sp, list):
+            for entry in sp:
+                pnum = entry.get("page") if isinstance(entry, dict) else None
+                if isinstance(pnum, int):
+                    if pnum in seen_source_page_nums:
+                        continue
+                    seen_source_page_nums.add(pnum)
+                merged_source_pages.append(entry)
+
+    merged: Dict[str, Any] = {
         "schema_version": "1.0",
         "document": head,
         "blocks": merged_blocks,
         "review_notes": merged_notes,
     }
+    if merged_source_pages:
+        merged["source_pages"] = merged_source_pages
 
-    validated = validate_plan(merged, paths[0].parent)
+    out_path = Path(args.out).resolve()
+    validate_dir = out_path.parent if out_path.parent.is_dir() else paths[0].parent
+    validated = validate_plan(merged, validate_dir)
+    if not validated["ok"] and validate_dir != paths[0].parent:
+        # Fallback to tranche directory when images live beside the tranches and have not yet moved
+        validated = validate_plan(merged, paths[0].parent)
     if not validated["ok"]:
         raise PortableError(
             "Merged plan failed validation:\n- " + "\n- ".join(validated["errors"]), 3
@@ -5277,7 +5379,6 @@ def merge_plans_command(args: argparse.Namespace) -> Dict[str, Any]:
     page_count = head.get("source_page_count") or 0
     uncovered = sorted(set(range(1, page_count + 1)) - covered)
 
-    out_path = Path(args.out).resolve()
     if out_path.exists():
         raise PortableError("Refusing to overwrite an existing merged plan.")
     write_json_new(out_path, merged)
@@ -5571,11 +5672,13 @@ def summary_report_command(args: argparse.Namespace) -> Dict[str, Any]:
             f"<tr><th scope=\"row\">{esc(label)}</th><td>{esc(before_val)}</td><td>{esc(after_val)}</td></tr>"
         )
 
+    ua_part_summary = 2 if (ua.get("pdfuaPart") == 2 or "2" in str(ua.get("standard") or "")) else 1
+    ua_iso_summary = "ISO 14289-2" if ua_part_summary == 2 else "ISO 14289-1"
     if before:
         before_rules = before.get("failedRules") or []
         before_checks = sum(int(rule.get("failedChecks") or 0) for rule in before_rules if isinstance(rule, dict))
         row(
-            "PDF/UA-1 validation (veraPDF, ISO 14289-1)",
+            f"PDF/UA-{ua_part_summary} validation (veraPDF, {ua_iso_summary})",
             ("FAILED: " + str(before.get("failedRuleCount")) + " rules, " + str(before_checks) + " checks")
             if before.get("compliant") is False else ("PASSED" if before.get("compliant") else "not run"),
             ("PASSED: 0 failed rules" if ua.get("compliant") else ("FAILED: " + str(ua.get("failedRuleCount")) + " rules")) if ua.get("status") == "completed" else "not run on this machine",
@@ -5706,7 +5809,7 @@ original has no text layer, so that measure is honestly reported as not measurab
 <div class="limits">
 <h2>What this page is not</h2>
 <p>This workflow never determines legal compliance. "Validation passed" means the generated PDF passed every
-machine-checkable PDF/UA-1 rule in a local veraPDF run; meaning, fidelity, and the final call about distribution
+machine-checkable PDF/UA-{ua_part_summary} rule in a local veraPDF run; meaning, fidelity, and the final call about distribution
 belong to a person. Interactive forms, signed records, and legal records are refused by design rather than rebuilt.</p>
 </div>
 <footer>Generated offline by alloflow_portable.py summary-report; the page is self-contained and safe to email or file.</footer>
@@ -6082,7 +6185,7 @@ def lint_command(args: argparse.Namespace) -> Dict[str, Any]:
 def validate_pdf_command(args: argparse.Namespace) -> Dict[str, Any]:
     pdf_path = Path(args.pdf).resolve()
     ensure_source_pdf(pdf_path)
-    result = validate_pdf_ua(pdf_path)
+    result = validate_pdf_ua(pdf_path, pdfua_part=2 if getattr(args, "pdfua_part", 1) == 2 else 1)
     result["ok"] = result.get("status") == "completed" and result.get("compliant") is True
     if args.out:
         out_path = Path(args.out).resolve()
@@ -6116,13 +6219,15 @@ def build_parser() -> argparse.ArgumentParser:
     remediate_parser.add_argument("--out-dir", required=True)
     remediate_parser.add_argument("--pdf", choices=("auto", "never", "required"), default="auto")
     remediate_parser.add_argument("--verapdf", choices=("auto", "never", "required"), default="auto")
+    remediate_parser.add_argument("--pdfua-part", type=int, choices=(1, 2), default=1, help="PDF/UA part (1 for ISO 14289-1, 2 for ISO 14289-2).")
 
     lint_parser = subparsers.add_parser("lint", help="Run the deterministic HTML structural audit.")
     lint_parser.add_argument("--html", required=True)
     lint_parser.add_argument("--out")
 
-    pdf_parser = subparsers.add_parser("validate-pdf", help="Run local veraPDF PDF/UA-1 validation.")
+    pdf_parser = subparsers.add_parser("validate-pdf", help="Run local veraPDF PDF/UA-1 or PDF/UA-2 validation.")
     pdf_parser.add_argument("--pdf", required=True)
+    pdf_parser.add_argument("--pdfua-part", type=int, choices=(1, 2), default=1, help="PDF/UA part (1 for ISO 14289-1, 2 for ISO 14289-2).")
     pdf_parser.add_argument("--out")
 
     audit_parser = subparsers.add_parser(
@@ -6157,6 +6262,7 @@ def build_parser() -> argparse.ArgumentParser:
     batch_parser.add_argument("--out-dir", required=True)
     batch_parser.add_argument("--pdf", choices=("auto", "never", "required"), default="auto")
     batch_parser.add_argument("--verapdf", choices=("auto", "never", "required"), default="auto")
+    batch_parser.add_argument("--pdfua-part", type=int, choices=(1, 2), default=1, help="PDF/UA part (1 for ISO 14289-1, 2 for ISO 14289-2).")
 
     merge_parser = subparsers.add_parser(
         "merge-plans",

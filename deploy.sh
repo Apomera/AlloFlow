@@ -773,7 +773,7 @@ else
       VERA_HTML_CODE=$(curl -sSL --connect-timeout 15 --max-time 60 --proto =https --proto-redir =https -H "Cache-Control: no-cache, no-store" -H "Pragma: no-cache" -o "$VERA_HTML_TMP" -w "%{http_code}" "$CDN_BASE/$VERAPDF_VALIDATOR_ROUTE?verify=$VERA_QUERY" 2>/dev/null || echo "000")
       if [[ "$VERA_HTML_CODE" != "200" || ! -s "$VERA_HTML_TMP" ]]; then
         VERA_HTML_REASON="HTTP ${VERA_HTML_CODE} / empty"
-      elif ! grep -Fq "Independent PDF/UA-1 validator" "$VERA_HTML_TMP" || ! grep -Fq "type: 'verapdf-ready'" "$VERA_HTML_TMP" || ! grep -Fq "boot();" "$VERA_HTML_TMP"; then
+      elif ! grep -Fq "Independent PDF/UA validator" "$VERA_HTML_TMP" || ! grep -Fq "type: 'verapdf-ready'" "$VERA_HTML_TMP" || ! grep -Fq "boot();" "$VERA_HTML_TMP"; then
         VERA_HTML_REASON="HTTP 200 without validator identity/ready/boot markers (likely SPA fallback)"
       else
         VERA_HTML_VALID=1

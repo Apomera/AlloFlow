@@ -490,6 +490,7 @@ describe('Wave 62 Worksheet Print Options (#f-ws-font, #f-ws-page-size, #f-ws-re
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
       '04-Worksheet-Editable.docx',
+      '05-Teacher-DI-Script.html',
     ]);
     const dec = new TextDecoder('utf-8');
     const studentHtml = dec.decode(files['02-Worksheet-Student.html']);
@@ -525,6 +526,7 @@ describe('Wave 62 Worksheet Print Options (#f-ws-font, #f-ws-page-size, #f-ws-re
       '01-Interactive-Packet.html',
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
+      '05-Teacher-DI-Script.html',
     ]);
   }, 30000);
 });

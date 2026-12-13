@@ -8909,7 +8909,12 @@
     "create_adapted_copy_first": "Kreye yon kopi adapte pou chanje fòmilasyon yon tèks orijinal.",
     "citation_safe_retained": "Ajisteman an te chanje yon sitasyon sous, kidonk vèsyon orijinal ki pwoteje sitasyon an rete konsève.",
     "project_file_too_large_64mb": "Fichye pwojè sa a pi gwo pase limit sekirite 64 MB.",
-    "original_reading_restored": "Tèks orijinal ou a tounen. Vèsyon ki te reekri a se yon tèks apa kounye a."
+    "original_reading_restored": "Tèks orijinal ou a tounen. Vèsyon ki te reekri a se yon tèks apa kounye a.",
+    "remediation_copy_unavailable": "Rezilta sa a pa t ka anrejistre nan Travay resan yo. Telechaje yon pwojè anvan ou fèmen onglè a.",
+    "remediation_recent_cleared": "Rezilta resan yo efase. Kach odit yo, pwogrè pakèt ak paj yo, ak fichye ki ekspòte yo separe.",
+    "remediation_recent_clear_failed": "Gen kèk rezilta resan ki pa t ka retire. Verifye aksè depo a epi eseye ankò.",
+    "remediation_recent_deleted": "Rezilta sa a retire nan Travay resan yo.",
+    "remediation_no_recovery_download": "Mòd « Onglè sa a sèlman » limen. Pa gen okenn fichye rekiperasyon ki telechaje. Kite onglè a louvri pou eseye ankò."
   },
   "tour": {
     "skipped_unavailable": "Sote, pa disponib nan vi sa a: {steps}",
@@ -9005,7 +9010,8 @@
     "student_step_reading_tools": "Louvri bouton **Zouti lekti** a pou jwenn Règ lekti, Konsantrasyon sou liy, Mòd konsantrasyon san distraksyon, Kwonomèt etid, ak Dikte.",
     "student_step_save_work": "Anrejistre fichye travay ou lè ou fini pou ou ka relouvri li pita oswa remèt li bay pwofesè ou.",
     "student_step_study_helper": "Mande endis ak kesyon gid san li pa bay repons lan chak fwa ou santi ou bloke.",
-    "view_in_guided_tour": "Wè nan vizit gide a"
+    "view_in_guided_tour": "Wè nan vizit gide a",
+    "load_error": "Èd la pa t ka chaje. Tanpri eseye ankò."
   },
   "guided": {
     "indicator_title": "Mòd Gide",
@@ -9605,7 +9611,7 @@
         "output_3": "Yon refleksyon prive opsyonèl pou amelyore pwochen sesyon Mòd Gide a"
       },
       "adventure": {
-        "example": "{\n  text: \"Ou se Dr. Mira Solano, yon botanis ki retresi rive nan gwosè yon grenn polèn pou dekouvri poukisa pye erab nan sè a sispann grandi. Ou ateri sou yon gwo fèy vèt kote limyè solèy la desann an reyon dore epi sifas la briye an vèt emwòd kote klowofil la plen selil ki anba pye w yo.\n\n  Yon ti sifleman rale je w sou yon pè selil gad k ap louvri epi fèmen tankou ti bouch — stomat yo — pandan gaz kabonik ap antre. Byen anba, ou santi yon kouran dlo fre k ap monte soti nan rasin yo. Faktori a ap mache... men yon pati nan fèy la vin pal epi li pa bouje, klowofil li pèdi koulè, epi pa gen okenn ti boul oksijèn k ap monte soti ladan l.\n\n  Eskanè ponyèt ou a ap flache: PWODIKSYON GLIKÒZ AP DESANN. Ki kote ou kòmanse?\",\n\n  options: [\n    \"Monte bò yon klowoplas klere pou gade klowofil la k ap kaptire limyè solèy la\",\n    \"Glise antre nan yon stomat ouvè pou suiv gaz kabonik k ap antre a\",\n    \"Suiv yon venn desann nan direksyon rasin yo pou verifye rezèv dlo a\",\n    \"Ankete pati pal la kote pa gen okenn oksijèn k ap soti\"\n  ],\n  inventoryUpdate: { add: { name: \"Eskanè Ponyèt Botanis\", type: \"permanent\" } },\n  voices: { \"Dr. Mira Solano\": \"Leda\", \"Selil Gad\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Sèn Ouvèti\". Yon apèl separe pou Imagen ranpli imaj sèn nan; twa paragraf yo separe an fraz ou ka tape pou tande a vwa wo. Premye chwa a retounen yon objè tou, egz. { evaluation: \"Byen jwe — klowofil la se egzakteman kote enèji limyè a kaptire.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
+        "example": "{\n  text: \"Ou se Dr. Mira Solano, yon botanis ki retresi rive nan gwosè yon grenn polèn pou dekouvri poukisa pye erab nan sè a sispann grandi. Ou ateri sou yon gwo fèy vèt kote limyè solèy la desann an reyon dore epi sifas la briye an vèt emwòd kote klowofil la plen selil ki anba pye w yo.\n\n  Yon ti sifleman rale je w sou yon pè selil gad k ap louvri epi fèmen tankou ti bouch — stomat yo — pandan gaz kabonik ap antre. Byen anba, ou santi yon kouran dlo fre k ap monte soti nan rasin yo. Faktori a ap mache... men yon pati nan fèy la vin pal epi li pa bouje, klowofil li pèdi koulè, epi pa gen okenn ti boul oksijèn k ap monte soti ladan l.\n\n  Eskanè ponyèt ou a ap flache: PWODIKSYON GLIKÒZ AP DESANN. Ki kote ou kòmanse?\",\n\n  options: [\n    \"Monte bò yon klowoplas klere pou gade klowofil la k ap kaptire limyè solèy la\",\n    \"Glise antre nan yon stomat ouvè pou suiv gaz kabonik k ap antre a\",\n    \"Suiv yon venn desann nan direksyon rasin yo pou verifye rezèv dlo a\",\n    \"Ankete pati pal la kote pa gen okenn oksijèn k ap soti\"\n  ],\n  inventoryUpdate: { add: { name: \"Botanist's Wrist-Scanner\", type: \"permanent\" } },\n  voices: { \"Dr. Mira Solano\": \"Leda\", \"Guard Cell\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Sèn Ouvèti\". Yon apèl separe pou Imagen ranpli imaj sèn nan; twa paragraf yo separe an fraz ou ka tape pou tande a vwa wo. Premye chwa a retounen yon objè tou, egz. { evaluation: \"Byen jwe — klowofil la se egzakteman kote enèji limyè a kaptire.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
         "headline": "Transfòme leson an an yon istwa chwazi pwòp chemen w",
         "how": "Yon envit «mèt jwèt» entegre leson an ansanm ak nivo klas la, ton an ak enterè yo, epi retounen yon sèn ouvèti: tèks deskriptif, egzakteman 4 opsyon chwa, yon kat vwa, ak paramèt son. Apati de la, chak chwa elèv la klike rele Gemini ankò pou yon objè tou ki mete ajou XP, enèji ak pwochen sèn nan.",
         "input_1": "Tèks sous (premye 3000 karaktè nan textToProcess)",
@@ -9614,7 +9620,7 @@
         "input_4": "Ton istwa kont estanda (isAdventureStoryMode)",
         "input_5": "studentInterests + kontèks pèsonalize / ADN leson an",
         "output_1": "Yon objè JSON sèn ouvèti",
-        "output_2": "{ text (sèn), options (egzakteman 4 chèn tèks) }",
+        "output_2": "Objè sèn (sèn ak egzakteman 4 chèn tèks): { text (scene), options (exactly 4 strings) }",
         "output_3": "inventoryUpdate, kat voices, soundParams { atmosphere, element }",
         "output_4": "Chan pou chak tou (XP, enèji, lò, pwochen sèn) rive nan tou ki vin apre yo"
       },
@@ -9639,7 +9645,7 @@
         "input_2": "Opsyon Verifye presizyon ak Google Search (checkAccuracyWithSearch, aktive pa defo)",
         "input_3": "Lang entèfas la (currentUiLanguage) — ajoute translatedText lè li pa anglè",
         "input_4": "Kontèks diferansyasyon/estanda (differentiationContext)",
-        "output_1": "readingLevel { range (entèval klas), explanation }",
+        "output_1": "Nivo lekti (entèval klas ak eksplikasyon): readingLevel { range (grade band), explanation }",
         "output_2": "concepts: string[] etikèt konsèp kle",
         "output_3": "presizyon: accuracy { rating, reason, verifiedFacts[], discrepancies[], citations }",
         "output_4": "grammar: string[] pwoblèm (oswa 'Okenn erè pa detekte')",
@@ -9673,7 +9679,7 @@
         "output_4": "Ajoute sou demann: idea.worksheet (fèy travay elèv) + idea.coverImage"
       },
       "concept_sort": {
-        "example": "{\n  categories:\n    c1 — Antre (Matyè premyè ak enèji ki antre)        [bg-indigo-500]\n    c2 — Sòti (Ki pwodui oswa ki lage)                 [bg-emerald-500]\n    c3 — Estrikti (Kote sa fèt)                        [bg-pink-500]\n\n  items:\n    i1 — \"Enèji solèy fèy la pran\"                     → c1  [ikòn: solèy]\n    i2 — \"Gaz kabonik ki pran nan lè a\"                → c1  [ikòn: molekil CO₂]\n    i3 — \"Dlo rasin yo absòbe nan tè a\"                → c1  [ikòn: gout dlo + rasin]\n    i4 — \"Glikoz, yon sik ki sere enèji pou pita\"      → c2  [ikòn: sik/enèji]\n    i5 — \"Oksijèn ki lage retounen nan lè a\"           → c2  [ikòn: boul O₂]\n    i6 — \"Klorofil, pigman vèt ki nan fèy la\"          → c3  [ikòn: pigman vèt]\n    i7 — \"Estoma, ti ouvèti piti sou fèy la\"           → c3  [ikòn: pò fèy]\n    i8 — \"Rasin ki rale dlo nan tè a\"                  → c3  [ikòn: rasin]\n}\n\nPaske kantite eleman an te rete vid, règ otomatik la pwodui 8 kat kout; chak kat gen ≤ 6 mo, donk chak resevwa tou yon ikòn vektè jenere. Kle repons enplisit la se: i5 (Oksijèn) → c2 (Sòti), konsa konsa.",
+        "example": "{\n  categories:\n    c1 — Inputs (Raw Materials & Energy Taken In)   [bg-indigo-500]\n    c2 — Outputs (Made or Released)                 [bg-emerald-500]\n    c3 — Structures (Where It Happens)              [bg-pink-500]\n\n  items:\n    i1 — \"Sunlight energy captured by the leaf\"              → c1  [icon: sun]\n    i2 — \"Carbon dioxide taken in from the air\"             → c1  [icon: CO₂ molecule]\n    i3 — \"Water absorbed from the soil through the roots\"   → c1  [icon: water drop + roots]\n    i4 — \"Glucose, a sugar that stores energy for later\"    → c2  [icon: sugar/energy]\n    i5 — \"Oxygen released back into the air\"                → c2  [icon: O₂ bubbles]\n    i6 — \"Chlorophyll, the green pigment in the leaf\"       → c3  [icon: green pigment]\n    i7 — \"Stomata, the tiny openings on the leaf\"           → c3  [icon: leaf pore]\n    i8 — \"Roots that pull water from the soil\"              → c3  [icon: roots]\n}\n\nPaske kantite eleman an te rete vid, règ otomatik la pwodui 8 kat kout; chak kat gen ≤ 6 mo, donk chak resevwa tou yon ikòn vektè jenere. Kle repons enplisit la se: i5 (Oksijèn) → c2 (Sòti), konsa konsa.",
         "headline": "Klase tèm kle yo nan bon kategori yo",
         "how": "Jesyonè a mande Gemini 2 oswa 3 kategori ki kontraste (oswa sa pwofesè a bloke yo) plis yon seri kat ki adapte ak klas la, li analize { categories, items } epi opsyonèlman li trase yon ikòn vektè pou chak kat kout. Elèv yo trennen kat yo nan jwèt klasman an epi yo jwenn nòt dapre categoryId chak eleman.",
         "input_1": "Tèks sous (premye 10,000 karaktè nan textToProcess)",
@@ -9793,7 +9799,7 @@
         "input_4": "Enkli endis vizyèl (aktive pa defo) ak Ajoute enfòmasyon enteresan ki soti sou entènèt (etenn pa defo)",
         "input_5": "Nivo lekti selon klas la ak enstriksyon pwofesè a",
         "output_1": "content { title, instructions, cards[] } ak schemaVersion 2",
-        "output_2": "Chak kat: { target, essentialFacts[], type, mode, aiExample oswa scaffoldSteps oswa coachPrompts, mapping, studentPrompt, reasoningPrompt }",
+        "output_2": "Chak kat: { target, essentialFacts[], type, mode, aiExample or scaffoldSteps or coachPrompts, mapping, studentPrompt, reasoningPrompt }",
         "output_3": "Yon imaj IA pou chak kat egzanp ak kat gide, dekri apati imaj ki trase a pou lektè ekran",
         "output_4": "Yon enfòmasyon opsyonèl «Èske w te konnen?» ak lyen pou chak sib, make ak sous li",
         "output_5": "Pratik prive pou sonje pou chak elèv, anrejistre sou aparèy la epi pa janm ekspòte"
@@ -9807,7 +9813,7 @@
         "input_3": "Nivo lekti selon klas la (effectiveGrade)",
         "input_4": "Sijè (sourceTopic) pou tit sekou a",
         "output_1": "Yon objè kontni espesifik dapre templateType",
-        "output_2": "Cornell: { cues[], notes[] (liy vid), summary, connections }",
+        "output_2": "Modèl Cornell (liy nòt vid): { cues[], notes[] (empty rows), summary, connections }",
         "output_3": "Nòt gide / K ak R / doub antre: blanks[], pairs[] oswa entries[]",
         "output_4": "Metadone lessonRef; bouk «Jwenn fidbak IA» retounen yon griy apa → XP"
       },
@@ -9882,7 +9888,7 @@
         "output_4": "Toujou gen yon griy evalyasyon (tablo Markdown, Kritè × Nivo 1–5)"
       },
       "simplified": {
-        "example": "Tèks adapte (5yèm ane) — meta: \"5yèm ane - Kreyòl ayisyen\"\n\nKijan plant yo fè pwòp manje pa yo\n\nÈske w janm mande tèt ou kijan yon plant manje? Plant yo pa manje menm jan avèk ou. Olye de sa, yo fè pwòp manje pa yo grasa limyè solèy la. Pwosesis etonan sa a rele fotosentèz, epi plant, alg ak menm kèk bakteri toupiti itilize li.\n\nTravay la fèt anndan fèy plant lan, ki plen ak yon koulè vèt yo rele klorofil. Klorofil la aji tankou yon ti pano solè — li pran enèji solèy la epi li kenbe li pou plant lan ka itilize li.\n\nPou fè manje, yon plant bezwen de engredyan prensipal. Premyèman, li rale nan lè a yon gaz yo rele gaz kabonik atravè ti ouvèti piti sou fèy yo ki rele estoma. Dezyèmman, li absòbe dlo nan tè a atravè rasin li yo, prèske tankou w ap bwè ak yon pay.\n\nKounye a plant lan mete tout ansanm. Grasa enèji solèy li kenbe a, li konbine gaz kabonik la ak dlo a pou fè glikoz — yon kalite sik ki sere enèji pou pita, tankou lè w pare yon manje pou jounen an.\n\nGen yon sou-pwodui ki trè itil tou. Pandan plant lan ap fè glikoz, li lage oksijèn retounen nan lè a — egzakteman menm oksijèn bèt ak moun respire a!\n\nSan fotosentèz, plant yo pa t ap ka fè manje epi lè a t ap manke oksijèn. Pifò lavi sou Latè depann de ti pwosesis vèt trankil sa a k ap fèt nan fèy yo chak jou.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Sa ki antre ak sa ki soti\", \"data\": [{\"label\": \"Gaz kabonik (antre)\", \"value\": 6}, {\"label\": \"Dlo (antre)\", \"value\": 6}, {\"label\": \"Glikoz (soti)\", \"value\": 1}, {\"label\": \"Oksijèn (soti)\", \"value\": 6}] }]]",
+        "example": "Tèks adapte (5yèm ane) — meta: \"5yèm ane - Kreyòl ayisyen\"\n\nKijan plant yo fè pwòp manje pa yo\n\nÈske w janm mande tèt ou kijan yon plant manje? Plant yo pa manje menm jan avèk ou. Olye de sa, yo fè pwòp manje pa yo grasa limyè solèy la. Pwosesis etonan sa a rele fotosentèz, epi plant, alg ak menm kèk bakteri toupiti itilize li.\n\nTravay la fèt anndan fèy plant lan, ki plen ak yon koulè vèt yo rele klorofil. Klorofil la aji tankou yon ti pano solè — li pran enèji solèy la epi li kenbe li pou plant lan ka itilize li.\n\nPou fè manje, yon plant bezwen de engredyan prensipal. Premyèman, li rale nan lè a yon gaz yo rele gaz kabonik atravè ti ouvèti piti sou fèy yo ki rele estoma. Dezyèmman, li absòbe dlo nan tè a atravè rasin li yo, prèske tankou w ap bwè ak yon pay.\n\nKounye a plant lan mete tout ansanm. Grasa enèji solèy li kenbe a, li konbine gaz kabonik la ak dlo a pou fè glikoz — yon kalite sik ki sere enèji pou pita, tankou lè w pare yon manje pou jounen an.\n\nGen yon sou-pwodui ki trè itil tou. Pandan plant lan ap fè glikoz, li lage oksijèn retounen nan lè a — egzakteman menm oksijèn bèt ak moun respire a!\n\nSan fotosentèz, plant yo pa t ap ka fè manje epi lè a t ap manke oksijèn. Pifò lavi sou Latè depann de ti pwosesis vèt trankil sa a k ap fèt nan fèy yo chak jou.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Sa ki antre ak sa ki soti\", \"data\": [{\"label\": \"Carbon Dioxide (in)\", \"value\": 6}, {\"label\": \"Water (in)\", \"value\": 6}, {\"label\": \"Glucose (out)\", \"value\": 1}, {\"label\": \"Oxygen (out)\", \"value\": 6}] }]]",
         "headline": "Reekri pasaj la nan nivo lekti ou vize a",
         "how": "Pou chak blòk ~9000 karaktè, zouti a chwazi yon gid konpleksite selon nivo klas la epi li reekri tèks la, aprè sa li fè yon verifikasyon detèminis kantite mo epi li diminye oswa elaji (ak etikèt «(Rafine)») si li soti deyò limit la. Rezilta a anrejistre kòm yon senp tèks Markdown, pa kòm JSON analize.",
         "input_1": "Tèks sous (textToProcess, koupe an blòk ~9000 karaktè)",
@@ -47715,7 +47721,8 @@
     "replace_starter": "Nan Code.gs, chwazi tout kòd ki la pou kòmanse a avèk Ctrl+A (Cmd+A sou Mac). Kole kòd ou kopye a epi anrejistre l. Chanje non pwojè a pou «AlloFlow Class Mailbox».",
     "admin_from_properties": "Nan Paramèt pwojè → Pwopriyete script la, kopye valè admin nan epi kole l nan chan jeton administratè ki anba a. Kenbe l sekrè. Demann piblik sou entènèt pa ka kreye jeton.",
     "admin_autofill": "Jeton administratè (li ranpli lè w kopye script la, oswa ou ka kole yon jeton ou deja genyen)",
-    "update_setup_notice": "Pase nan v{version} pou senplifye konfigirasyon administratè a epi korije pwoblèm sekirite ak konfidansyalite. Jeton ki deja la yo, fichye Drive yo ak done klas la ap rete la. Kenbe menm URL deplwaman an."
+    "update_setup_notice": "Pase nan v{version} pou senplifye konfigirasyon administratè a epi korije pwoblèm sekirite ak konfidansyalite. Jeton ki deja la yo, fichye Drive yo ak done klas la ap rete la. Kenbe menm URL deplwaman an.",
+    "live_retry": "Bwat lèt an dirèk la pa t ka chaje. Li ap eseye ankò otomatikman."
   },
   "standards_finder": {
     "ambiguous_framework": "Plizyè korespondans egzak. Chwazi kad ki konsène a.",

@@ -577,6 +577,7 @@ function LmsAuditBannerView(props) {
   };
   return /*#__PURE__*/React.createElement("div", {
     "data-cold-path-surface": "true",
+    "data-help-key": "lms_audit_banner",
     role: "region",
     "aria-label": t('lms.audit_banner_aria') || 'LMS document queue',
     className: "bg-gradient-to-r from-green-800 to-emerald-800 text-white px-4 py-3 z-[500]"
@@ -590,6 +591,7 @@ function LmsAuditBannerView(props) {
     count: safeLmsUrls.length
   }) || `${safeLmsUrls.length} document${safeLmsUrls.length !== 1 ? 's' : ''} queued from LMS`), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "lms_audit_banner_dismiss",
     onClick: handleDismiss,
     className: "min-h-11 bg-black/25 hover:bg-black/35 px-3 py-2 rounded-md text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-emerald-800"
   }, t('lms.dismiss_button') || 'Dismiss')), /*#__PURE__*/React.createElement("div", {
@@ -615,6 +617,7 @@ function LmsAuditBannerView(props) {
     return /*#__PURE__*/React.createElement("button", {
       type: "button",
       key: i,
+      "data-help-key": "lms_audit_banner_fetch",
       disabled: Boolean(fetchingUrl),
       "aria-busy": isFetchingThis ? 'true' : undefined,
       onClick: async () => {

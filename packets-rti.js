@@ -1489,6 +1489,52 @@
   on('print-delivery', () => print(heading('Instructional delivery'), $('delivery-report')));
   function drawProgress() {
     const id = val('student'), area = $('progress'), spec = F.specs[db.config.measure];
+    const diLink = $('rti-di-script-link');
+    const teachLink = $('rti-teach-sounds-link');
+    const mathTeachLink = $('rti-teach-math-link');
+    if (db && db.config && db.config.measure) {
+      const mId = String(db.config.measure).toLowerCase();
+      const isMathMeasure = /math|arithmetic|comp|missing|quantity|qd|mn|frac|word.?prob|story/.test(mId);
+      if (diLink) {
+        diLink.href = /maze/.test(mId) ? 'packets-maze.html#practice-mode&script=1'
+          : /vocab/.test(mId) ? 'packets-vocab.html#practice-mode&script=1'
+          : /orf/.test(mId) ? 'packets-read-along.html#script=1'
+          : /nwf/.test(mId) ? 'packets-make.html#activities=blending,decoding&script=1'
+          : isMathMeasure ? 'packets-math-practice.html#script=1'
+          : /lnf|ran/.test(mId) ? 'packets-symbol-runner.html#script=1'
+          : 'packets-make.html#script=1';
+      }
+      if (teachLink) {
+        teachLink.hidden = isMathMeasure;
+        if (!isMathMeasure) {
+          teachLink.href = /vocab/.test(mId) ? 'packets-present-export.html#script=1'
+            : /nwf/.test(mId) ? 'packets-make.html#activities=blending,decoding&teach=words'
+            : /orf|maze|read/.test(mId) ? 'packets-make.html#teach=words'
+            : 'packets-make.html#teach=1';
+        }
+      }
+      if (mathTeachLink) {
+        mathTeachLink.hidden = !isMathMeasure;
+        if (isMathMeasure) {
+          if (/quantity|qd/.test(mId)) {
+            mathTeachLink.href = 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_place_value_g2&script=1';
+            mathTeachLink.textContent = 'Teach place value visually';
+          } else if (/missing|mn/.test(mId)) {
+            mathTeachLink.href = 'packets-manipulatives.html#activity=manip_number_line&starter=nl_add_sub_g2&script=1';
+            mathTeachLink.textContent = 'Teach missing numbers visually';
+          } else if (/frac/.test(mId)) {
+            mathTeachLink.href = 'packets-fraction-teach.html';
+            mathTeachLink.textContent = 'Teach fractions live';
+          } else if (/word.?prob|story/.test(mId)) {
+            mathTeachLink.href = 'packets-word-problem-teach.html';
+            mathTeachLink.textContent = 'Teach word-problem schemas live';
+          } else {
+            mathTeachLink.href = 'packets-math-teach.html';
+            mathTeachLink.textContent = 'Teach math facts live';
+          }
+        }
+      }
+    }
     area.replaceChildren();
     put('visit-student', id ? 'Recording for ' + id + '. Verify attendance, minutes and delivery from the original record.' : 'Select a student code first.');
     drawDelivery(id);

@@ -182,6 +182,7 @@ const GoldenThreadPanel = ({
   const totalFocusItems = concepts.length + terms.length;
   return /*#__PURE__*/React.createElement("div", {
     "data-persona-ui": "true",
+    "data-help-key": "golden_thread_panel",
     className: "mb-4 p-3 rounded-lg bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200"
   }, /*#__PURE__*/React.createElement("div", {
     "data-golden-thread-status": "true",
@@ -204,6 +205,7 @@ const GoldenThreadPanel = ({
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-bold text-amber-900 uppercase tracking-wider mb-0.5"
   }, _pSay(t, 'persona.essential_question', 'Essential Question')), isEditing ? /*#__PURE__*/React.createElement("textarea", {
+    "data-help-key": "golden_thread_essential_question",
     "aria-label": _pSay(t, 'persona.essential_question', 'Essential Question'),
     value: eq,
     onChange: e => writeDNA({
@@ -223,6 +225,7 @@ const GoldenThreadPanel = ({
     onToggle: e => setFocusDetailsOpen(e.currentTarget.open),
     className: "group/focus border-t border-amber-200 pt-1"
   }, /*#__PURE__*/React.createElement("summary", {
+    "data-help-key": "golden_thread_details_toggle",
     className: "flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded text-xs font-semibold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 [&::-webkit-details-marker]:hidden"
   }, /*#__PURE__*/React.createElement("span", null, _pSay(t, 'blueprint.concepts_and_vocabulary', 'Concepts and vocabulary'), totalFocusItems > 0 && /*#__PURE__*/React.createElement("span", {
     className: "ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-bold"
@@ -242,6 +245,7 @@ const GoldenThreadPanel = ({
       className: "inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-white border border-amber-200 text-amber-900 rounded-full"
     }, c, isEditing && /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "golden_thread_core_concepts",
       onClick: () => removeConcept(i),
       "aria-label": _pSay(t, 'persona.remove_concept_aria', 'Remove concept ' + c, {
         concept: c
@@ -252,6 +256,7 @@ const GoldenThreadPanel = ({
     className: "inline-flex items-center gap-1"
   }, /*#__PURE__*/React.createElement("input", {
     type: "text",
+    "data-help-key": "golden_thread_core_concepts",
     "aria-label": _pSay(t, 'persona.add_concept_placeholder', 'Add concept'),
     value: newConcept,
     maxLength: 200,
@@ -267,6 +272,7 @@ const GoldenThreadPanel = ({
   }), newConcept.trim().length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-golden-add-concept": "true",
+    "data-help-key": "golden_thread_core_concepts",
     onClick: addConcept,
     "aria-label": _pSay(t, 'persona.add_concept_btn', 'Add concept'),
     className: "min-h-11 px-3 rounded-full bg-amber-800 text-white text-xs font-bold hover:bg-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-1"
@@ -282,6 +288,7 @@ const GoldenThreadPanel = ({
       className: "inline-flex items-center gap-1 text-xs px-2 py-0.5 bg-white border border-indigo-200 text-indigo-900 rounded-full font-medium"
     }, term, isEditing && /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "golden_thread_key_vocabulary",
       onClick: () => removeTerm(i),
       "aria-label": _pSay(t, 'persona.remove_term_aria', 'Remove term ' + term, {
         term: term
@@ -292,6 +299,7 @@ const GoldenThreadPanel = ({
     className: "inline-flex items-center gap-1"
   }, /*#__PURE__*/React.createElement("input", {
     type: "text",
+    "data-help-key": "golden_thread_key_vocabulary",
     "aria-label": _pSay(t, 'persona.add_term_placeholder', 'Add term'),
     value: newTerm,
     maxLength: 200,
@@ -307,6 +315,7 @@ const GoldenThreadPanel = ({
   }), newTerm.trim().length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-golden-add-term": "true",
+    "data-help-key": "golden_thread_key_vocabulary",
     onClick: addTerm,
     "aria-label": _pSay(t, 'persona.add_term_btn', 'Add vocabulary term'),
     className: "min-h-11 px-3 rounded-full bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
@@ -874,7 +883,16 @@ const InteractiveBlueprintCard = React.memo(({
       "aria-valuemin": 0,
       "aria-valuemax": Math.max(1, _total),
       "aria-valuenow": _settled,
-      "aria-valuetext": `${_settled} of ${_total} steps finished (${_pct}%)${_active ? `, currently building ${getToolLabel(_active.tool)}` : ''}`,
+      "aria-valuetext": _active ? _pSay(t, 'blueprint.run_progress_valuetext_active', `${_settled} of ${_total} steps finished (${_pct}%), currently building ${getToolLabel(_active.tool)}`, {
+        done: _settled,
+        total: _total,
+        pct: _pct,
+        tool: getToolLabel(_active.tool)
+      }) : _pSay(t, 'blueprint.run_progress_valuetext', `${_settled} of ${_total} steps finished (${_pct}%)`, {
+        done: _settled,
+        total: _total,
+        pct: _pct
+      }),
       className: "w-full h-2 rounded-full bg-indigo-100 overflow-hidden"
     }, /*#__PURE__*/React.createElement("div", {
       className: "h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none",
@@ -1622,7 +1640,11 @@ const CharacterColumn = React.memo(({
     "aria-valuemin": 0,
     "aria-valuemax": 100,
     "aria-valuenow": rapport,
-    "aria-valuetext": `${characterName} rapport: ${rapport}% (${rapportDescriptor})`,
+    "aria-valuetext": _pSay(t, 'persona.rapport_valuetext', `${characterName} rapport: ${rapport}% (${rapportDescriptor})`, {
+      name: characterName,
+      rapport,
+      descriptor: rapportDescriptor
+    }),
     className: "w-full h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-400"
   }, /*#__PURE__*/React.createElement("div", {
     className: `h-full transition-all motion-reduce:transition-none duration-500 ${side === 'left' ? 'bg-indigo-600' : 'bg-rose-600'}`,
@@ -1645,7 +1667,11 @@ const CharacterColumn = React.memo(({
     "aria-valuemin": 0,
     "aria-valuemax": 300,
     "aria-valuenow": xp,
-    "aria-valuetext": `${characterName} XP: ${xp} of 300 (${Math.round(xp / 300 * 100)}%)`,
+    "aria-valuetext": _pSay(t, 'persona.xp_valuetext', `${characterName} XP: ${xp} of 300 (${Math.round(xp / 300 * 100)}%)`, {
+      name: characterName,
+      xp,
+      pct: Math.round(xp / 300 * 100)
+    }),
     className: "w-full h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-400"
   }, /*#__PURE__*/React.createElement("div", {
     className: "h-full bg-amber-600 transition-all motion-reduce:transition-none duration-500",

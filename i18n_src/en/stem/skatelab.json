@@ -1600,6 +1600,9 @@
     "skip_to_air": "Skip to the air",
     "legend_previous_day": " · purple dashed = previous run",
     "legend_nose": " · white tip = front (nose) of the board",
-    "more_controls": "More controls"
+    "more_controls": "More controls",
+    "inv_ngss_range_angle_v2": "HS-PS2-1 extension · 2-D projectile",
+    "inv_ngss_tuck_open_v2": "Beyond NGSS · L = Iω",
+    "inv_landing_note_v2": "Criteria: lands on the deck, peak load under 4 g. Constraint: real knees can bend only so far, so the absorption distance has a limit."
   }
 }

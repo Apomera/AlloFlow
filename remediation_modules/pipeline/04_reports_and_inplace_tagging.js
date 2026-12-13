@@ -295,6 +295,41 @@ tr { page-break-inside: avoid; }
       html += '<div style="background:#eef2ff;border:1px solid #c7d2fe;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:9px;color:#3730a3"><strong>Human-in-the-loop:</strong> the automated remediation adopted ' + _humanEditsRpt + ' human edit' + (_humanEditsRpt === 1 ? '' : 's') + ' while it ran. This is a collaborative result (automated passes + human edits); the scores in this report describe the combined document.</div>';
     }
 
+    // Wording corrections made by a person during fact review (Part 5, 2026-12-13):
+    // kept/dismissed flags are counted, never listed; before/after diffs are recorded transparently.
+    const _factChangesRpt = Array.isArray(d.factCorrections) ? d.factCorrections
+      : (Array.isArray(d.after && d.after.factCorrections) ? d.after.factCorrections : []);
+    const _factSummaryRpt = (d.factReviewSummary && typeof d.factReviewSummary === 'object') ? d.factReviewSummary
+      : ((d.after && d.after.factReviewSummary && typeof d.after.factReviewSummary === 'object') ? d.after.factReviewSummary : null);
+    if (_factChangesRpt.length > 0 || (_factSummaryRpt && (_factSummaryRpt.kept || _factSummaryRpt.dismissed))) {
+      const _keptCnt = Number(_factSummaryRpt && _factSummaryRpt.kept) || 0;
+      const _dismissedCnt = Number(_factSummaryRpt && _factSummaryRpt.dismissed) || 0;
+      html += '<div style="background:#fdf2f8;border:1px solid #fbcfe8;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:9px;color:#831843">'
+        + '<strong>Wording corrections made by a person:</strong> '
+        + _factChangesRpt.length + ' wording correction' + (_factChangesRpt.length === 1 ? '' : 's') + ' applied during review'
+        + ((_keptCnt || _dismissedCnt) ? ' · ' + (_keptCnt + _dismissedCnt) + ' flag' + ((_keptCnt + _dismissedCnt) === 1 ? '' : 's') + ' kept as written or dismissed' : '') + '.'
+        + ' <em>Recorded as a human edit in AlloFlow, not an automated factual verification.</em>'
+        + (_factChangesRpt.length ? '<div style="margin-top:4px">' + _factChangesRpt.slice(0, 25).map(function (ch) {
+            return '• <strong>Before:</strong> "' + esc(String(ch && ch.before || '').slice(0, 240)) + '" → <strong>After:</strong> "' + esc(String(ch && ch.after || '').slice(0, 240)) + '"';
+          }).join('<br>') + (_factChangesRpt.length > 25 ? '<br>+ ' + (_factChangesRpt.length - 25) + ' more' : '') + '</div>' : '')
+        + '</div>';
+    }
+
+    // Whole-document human review sign-off attestation (Part 5, 2026-12-13):
+    const _signOffRpt = (d.humanReviewSignOff && typeof d.humanReviewSignOff === 'object') ? d.humanReviewSignOff
+      : ((d.after && d.after.humanReviewSignOff && typeof d.after.humanReviewSignOff === 'object') ? d.after.humanReviewSignOff : null);
+    if (_signOffRpt && _signOffRpt.reviewedAt) {
+      const _whoSign = _signOffRpt.reviewerName ? ' (' + esc(String(_signOffRpt.reviewerName).slice(0, 80)) + ')' : '';
+      const _openSign = Number(_signOffRpt.openItems) || 0;
+      const _fixSign = Number(_signOffRpt.correctionsApplied) || 0;
+      html += '<div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;padding:8px 10px;margin:8px 0;font-size:9px;color:#065f46">'
+        + '<strong>Human review sign-off:</strong> Reviewed by a person' + _whoSign + ' on ' + esc(String(_signOffRpt.reviewedOn || _signOffRpt.reviewedAt).slice(0, 32)) + '.'
+        + (_fixSign ? ' ' + _fixSign + (_fixSign === 1 ? ' wording correction was' : ' wording corrections were') + ' made during review.' : '')
+        + (_openSign ? ' ' + _openSign + (_openSign === 1 ? ' item was' : ' items were') + ' left open.' : '')
+        + ' <em>This is a human attestation recorded in AlloFlow, not an automated verification or certification of WCAG conformance.</em>'
+        + '</div>';
+    }
+
     // Review-findings attestation (2026-08-23): marking a finding reviewed in the judgment queue
     // is human work, and it must ride the report — but as an ATTESTATION ("a person marked this
     // reviewed"), never as an automated verification. Reviewed keys are intersected against the
@@ -479,8 +514,9 @@ tr { page-break-inside: avoid; }
         }
       }
       // axe-core automated verification
-      if (d.after?.axeCoreAudit) {
-        const axe = d.after.axeCoreAudit;
+      const _afterAxe = d.after?.axeCoreAudit || d.after?.axeAudit;
+      if (_afterAxe) {
+        const axe = _afterAxe;
         html += `<h3 style="color:#4f46e5;font-size:16px;margin-top:2rem">🔬 axe-core Automated Verification</h3>`;
         html += `<p style="font-size:11px;color:#6b7280;margin:4px 0 12px">Independent automated testing by the Deque axe-core engine — an industry-standard scanner for the machine-testable subset of WCAG (automated tools cannot verify every criterion)</p>`;
         html += `
@@ -492,11 +528,12 @@ tr { page-break-inside: avoid; }
         if (axe.totalViolations === 0) {
           html += `<div style="background:#dcfce7;border:2px solid #16a34a;border-radius:8px;padding:12px;text-align:center;margin:0.5rem 0"><div style="font-weight:bold;color:#16a34a">Zero WCAG violations detected by axe-core</div></div>`;
         }
-        if (axe.critical?.length || axe.serious?.length || axe.moderate?.length) {
+        if (axe.critical?.length || axe.serious?.length || axe.moderate?.length || axe.minor?.length) {
           html += `<h3 style="color:#dc2626;margin-top:1rem">Remaining Violations</h3>`;
           html += `<table><thead><tr><th scope="col">Rule</th><th scope="col">Impact</th><th scope="col">Description</th><th scope="col">Elements</th></tr></thead><tbody>`;
-          [...(axe.critical || []), ...(axe.serious || []), ...(axe.moderate || [])].forEach(v => {
-            html += `<tr><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-family:monospace">${esc(v.id)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-weight:bold;color:${v.impact === 'critical' ? '#dc2626' : v.impact === 'serious' ? '#ea580c' : '#d97706'}">${esc(v.impact)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(v.description)}</td><td style="padding:6px;border:1px solid #e2e8f0;text-align:center">${esc(v.nodes)}</td></tr>`;
+          [...(axe.critical || []), ...(axe.serious || []), ...(axe.moderate || []), ...(axe.minor || [])].forEach(v => {
+            const impactColor = v.impact === 'critical' ? '#dc2626' : v.impact === 'serious' ? '#ea580c' : v.impact === 'moderate' ? '#d97706' : '#475569';
+            html += `<tr><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-family:monospace">${esc(v.id)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px;font-weight:bold;color:${impactColor}">${esc(v.impact)}</td><td style="padding:6px;border:1px solid #e2e8f0;font-size:12px">${esc(v.description)}</td><td style="padding:6px;border:1px solid #e2e8f0;text-align:center">${esc(v.nodes)}</td></tr>`;
           });
           html += `</tbody></table>`;
         }
@@ -528,7 +565,16 @@ tr { page-break-inside: avoid; }
 
     // ── Reading Level Analysis ──
     try {
-      const reportText = (isBeforeAfter ? d.after?.html || '' : d.html || d.accessibleHtml || '').replace(/<[^>]*>/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      const _rawReportHtml = isBeforeAfter
+        ? (d.after?.accessibleHtml || d.after?.html || '')
+        : (d.html || d.accessibleHtml || '');
+      const reportText = _rawReportHtml
+        .replace(/<head\b[\s\S]*?<\/head>/gi, ' ')
+        .replace(/<(?:style|script|noscript|template)\b[\s\S]*?<\/(?:style|script|noscript|template)>/gi, ' ')
+        .replace(/<!--[\s\S]*?-->/g, ' ')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
       if (reportText.length > 50) {
         const rtWords = (reportText.match(/[a-zA-Z]+(?:[''-][a-zA-Z]+)*/g) || []);
         const rtSentences = Math.max(1, (reportText.match(/[.!?]+/g) || []).length);
@@ -594,6 +640,226 @@ tr { page-break-inside: avoid; }
   //   - pdfUa1Checks: from createTaggedPdf — {checks, summary, spec}
   //   - opts: { fileName, generatedDate }
   //
+  // ---- Part 5: Flag-only fact checking (opt-in, never modifies the document) ----
+  const _parseFactFlagsJson = (rawText) => {
+    const cleaned = String(rawText || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    if (!cleaned) return [];
+    const start = cleaned.indexOf('[');
+    const end = cleaned.lastIndexOf(']');
+    const slice = (start !== -1 && end > start) ? cleaned.slice(start, end + 1) : cleaned;
+    try {
+      const parsed = JSON.parse(slice);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  };
+  const _chunkProseForFactCheck = (text, maxChunkChars) => {
+    const cap = Number(maxChunkChars) > 500 ? Number(maxChunkChars) : 6000;
+    const paras = String(text || '').split(/\n+/).map((p) => p.trim()).filter(Boolean);
+    const chunks = [];
+    let cur = '';
+    for (let i = 0; i < paras.length; i++) {
+      const p = paras[i];
+      if (cur && (cur.length + p.length + 2) > cap) {
+        chunks.push(cur);
+        cur = p.slice(0, cap);
+      } else {
+        cur = cur ? (cur + '\n\n' + p) : p.slice(0, cap);
+      }
+      if (chunks.length >= 12) break;
+    }
+    if (cur && chunks.length < 12) chunks.push(cur);
+    return chunks;
+  };
+  const _collectGroundingSources = (result, targetList, seenUrls) => {
+    const pushSource = (url, title) => {
+      const safe = _alloFactReview.safeHttpUrl(url);
+      if (!safe || seenUrls.has(safe)) return;
+      seenUrls.add(safe);
+      targetList.push({ url: safe, title: String(title || '').slice(0, 120) });
+    };
+    if (!result || typeof result !== 'object') return;
+    const gm = result.groundingMetadata || (result.candidates && result.candidates[0] && result.candidates[0].groundingMetadata) || null;
+    if (gm && Array.isArray(gm.groundingChunks)) {
+      gm.groundingChunks.forEach((c) => {
+        if (c && c.web && c.web.uri) pushSource(c.web.uri, c.web.title || '');
+      });
+    }
+    if (Array.isArray(result.sources)) {
+      result.sources.forEach((s) => {
+        if (s && (s.url || s.uri)) pushSource(s.url || s.uri, s.title || '');
+      });
+    }
+  };
+  const runFactCheckReview = async (htmlInput, opts) => {
+    const o = opts || {};
+    const signal = o.signal || null;
+    const onProgress = typeof o.onProgress === 'function' ? o.onProgress : function () {};
+    const rawHtml = String(htmlInput || '');
+    const htmlSha256 = _alloFactReview.sha256Hex(rawHtml);
+    const doc = typeof DOMParser !== 'undefined' ? new DOMParser().parseFromString(rawHtml, 'text/html') : null;
+    const docText = doc ? _alloFactReview.extractVisibleProse(doc) : _alloFactReview.norm(rawHtml.replace(/<[^>]+>/g, ' '));
+    const sensitivity = _alloFactReview.classifyFactCheckSensitivity(docText);
+    const refText = typeof o.referenceText === 'string' ? o.referenceText.trim().slice(0, 30000) : '';
+
+    // Step 1: Zero-AI deterministic arithmetic & calendar checks
+    onProgress('Checking numbers, table totals, and calendar dates locally…');
+    const detRaw = doc ? _alloFactReview.runDeterministicFactChecks(doc) : [];
+    const detValidated = _alloFactReview.validateFactFlags(docText, detRaw, {
+      allowDeterministic: true,
+      htmlSha256,
+      maxFlags: 20,
+      maxAiRecall: 0,
+    });
+
+    const modelRaw = [];
+    const allowedSources = [];
+    const seenUrls = new Set();
+    let webSearchStatus = 'no-model';
+    let webSearchNote = null;
+    let topicLabel = null;
+    const canCallModel = typeof callGemini === 'function' && (!o.skipModelCalls);
+    const chunks = _chunkProseForFactCheck(docText, 6000);
+
+    if (canCallModel && chunks.length > 0) {
+      // Step 2: Inside-document contradictions (no search)
+      if (!signal || !signal.aborted) {
+        for (let ci = 0; ci < chunks.length; ci++) {
+          if (signal && signal.aborted) break;
+          onProgress('Checking inside-document consistency (' + (ci + 1) + '/' + chunks.length + ')…');
+          try {
+            const prompt = _alloFactReview.buildFactCheckPrompt({ chunk: chunks[ci], mode: 'inside-document' });
+            const res = await callGemini(prompt, true, false, null, null, signal);
+            const txt = (res && typeof res === 'object') ? (res.text || '') : String(res || '');
+            const items = _parseFactFlagsJson(txt);
+            for (let k = 0; k < items.length; k++) modelRaw.push(items[k]);
+          } catch (e) {
+            if (signal && signal.aborted) break;
+            warnLog('[FactReview] inside-document chunk ' + (ci + 1) + ' failed:', e && e.message);
+          }
+        }
+      }
+
+      // Step 3: Reference text comparison, if teacher supplied reference text (no search)
+      if (refText && (!signal || !signal.aborted)) {
+        for (let ci = 0; ci < chunks.length; ci++) {
+          if (signal && signal.aborted) break;
+          onProgress('Comparing against your reference text (' + (ci + 1) + '/' + chunks.length + ')…');
+          try {
+            const prompt = _alloFactReview.buildFactCheckPrompt({ chunk: chunks[ci], referenceText: refText, mode: 'your-reference' });
+            const res = await callGemini(prompt, true, false, null, null, signal);
+            const txt = (res && typeof res === 'object') ? (res.text || '') : String(res || '');
+            const items = _parseFactFlagsJson(txt);
+            for (let k = 0; k < items.length; k++) modelRaw.push(items[k]);
+          } catch (e) {
+            if (signal && signal.aborted) break;
+            warnLog('[FactReview] reference chunk ' + (ci + 1) + ' failed:', e && e.message);
+          }
+        }
+      }
+
+      // Step 4: Topic-label web search (HARD-DISABLED for personal/student records)
+      if (o.enableWebSearch === false) {
+        webSearchStatus = 'disabled-by-user';
+        webSearchNote = 'Web search was not requested; checked locally and against supplied text only.';
+      } else if (!sensitivity.webSearchAllowed) {
+        webSearchStatus = 'disabled-privacy';
+        webSearchNote = sensitivity.message;
+      } else if (!signal || !signal.aborted) {
+        onProgress('Generating safe topic label for web check…');
+        try {
+          const labelPrompt = 'Name the general educational subject of this text in 2 to 6 words, the way you would type it into a search engine. Reply with those words only. Do not include anyone\'s name, school name, contact details, or ID numbers unless the text is about a well-known historical or public figure.\n\nText:\n"' + _alloFactReview.stripPromptDelimiters(docText.slice(0, 2000)) + '"';
+          const labelRes = await callGemini(labelPrompt, false, false, null, null, signal);
+          const labelTxt = (labelRes && typeof labelRes === 'object') ? (labelRes.text || '') : String(labelRes || '');
+          topicLabel = String(labelTxt || '').split('\n')[0].replace(/^[\s"'*#-]+|[\s"'.*]+$/g, '').slice(0, 120);
+        } catch (labelErr) {
+          warnLog('[FactReview] topic label failed:', labelErr && labelErr.message);
+        }
+        if (!topicLabel) {
+          webSearchStatus = 'unavailable';
+          webSearchNote = 'Could not derive a safe topic label; web search was skipped.';
+        } else {
+          let sawUnavailable = false;
+          let ranAnySearch = false;
+          for (let ci = 0; ci < chunks.length; ci++) {
+            if (signal && signal.aborted) break;
+            onProgress('Checking factual claims against web sources (' + (ci + 1) + '/' + chunks.length + ')…');
+            try {
+              const prompt = _alloFactReview.buildFactCheckPrompt({ chunk: chunks[ci], mode: 'web-search' });
+              const res = await callGemini(prompt, false, true, null, topicLabel, signal);
+              if (res && typeof res === 'object' && res.searchUnavailable) {
+                sawUnavailable = true;
+                break;
+              }
+              ranAnySearch = true;
+              _collectGroundingSources(res, allowedSources, seenUrls);
+              const txt = (res && typeof res === 'object') ? (res.text || '') : String(res || '');
+              const items = _parseFactFlagsJson(txt);
+              for (let k = 0; k < items.length; k++) modelRaw.push(items[k]);
+            } catch (searchErr) {
+              if (signal && signal.aborted) break;
+              const msg = String((searchErr && searchErr.message) || '');
+              if (/search-unavailable|search unavailable|grounding.*unavailable|not supported/i.test(msg)) {
+                sawUnavailable = true;
+                break;
+              }
+              warnLog('[FactReview] web search chunk ' + (ci + 1) + ' failed:', msg);
+            }
+          }
+          if (sawUnavailable) {
+            webSearchStatus = 'unavailable';
+            webSearchNote = 'Web search is unavailable in this environment. Only local arithmetic, inside-document, and reference-text checks ran.';
+          } else if (ranAnySearch) {
+            webSearchStatus = 'ran';
+            webSearchNote = allowedSources.length
+              ? 'Checked with topic-only search ("' + topicLabel + '"). Open every linked source and read it before changing words.'
+              : 'Topic-only search ran ("' + topicLabel + '"), but no verifiable source URLs were returned.';
+          } else {
+            webSearchStatus = 'unavailable';
+            webSearchNote = 'Web search did not complete. Only local checks ran.';
+          }
+        }
+      }
+    } else if (!canCallModel) {
+      webSearchStatus = 'no-model';
+      webSearchNote = 'Only deterministic local arithmetic and calendar checks ran (no AI model was called).';
+    }
+
+    const modelValidated = _alloFactReview.validateFactFlags(docText, modelRaw, {
+      allowedSources,
+      referenceText: refText,
+      htmlSha256,
+      maxFlags: 40,
+      maxAiRecall: 3,
+      allowDeterministic: false,
+    });
+
+    const basisRank = { 'arithmetic-check': 0, 'cited-source': 1, 'your-reference': 2, 'inside-document': 3, 'agent-source': 4, 'ai-recall': 5 };
+    const merged = [];
+    const seenQuotes = new Set();
+    detValidated.flags.concat(modelValidated.flags).forEach((f) => {
+      if (seenQuotes.has(f.quote)) return;
+      seenQuotes.add(f.quote);
+      merged.push(f);
+    });
+    merged.sort((a, b) => (basisRank[a.basis] ?? 9) - (basisRank[b.basis] ?? 9));
+    merged.forEach((f, idx) => { f.id = 'ff' + (idx + 1); });
+
+    return {
+      flags: merged.slice(0, 40),
+      dropped: detValidated.dropped.concat(modelValidated.dropped),
+      sensitivity,
+      webSearchStatus,
+      webSearchNote,
+      topicLabel,
+      allowedSourcesCount: allowedSources.length,
+      htmlSha256,
+      cancelled: !!(signal && signal.aborted),
+      checkedAt: new Date().toISOString(),
+    };
+  };
+
   // Returns: complete HTML string ready for download as .html.
   const generateAccessibilityReportHtml = (fixResult, auditResult, pdfUa1Checks, opts) => {
     opts = opts || {};
@@ -901,6 +1167,39 @@ tr { page-break-inside: avoid; }
     (fr.secondEngineAudit && typeof fr.secondEngineAudit.score === 'number' ? fr.secondEngineAudit.score : undefined),
     { rtlSourceText: [fr.sourceText, fr.finalText, fr.accessibleHtml].filter((v) => typeof v === 'string' && v).join('\n'), integrityWarning: fr.integrityWarning, fidelityNotes: fr.fidelityNotes, axeIncomplete: ((fr.axeAudit || {}).totalIncomplete || 0), verificationCoverage: _accessibilityVerificationCoverage, verificationState: _accessibilityVerificationState, verificationReasons: _accessibilityVerification.reasons, requiresManualReview: _accessibilityRequiresReview, secondEngineAudit: fr.secondEngineAudit }
   )}
+
+  ${(() => {
+    const _fcList = Array.isArray(fr.factCorrections) ? fr.factCorrections : [];
+    const _fs = (fr.factReviewSummary && typeof fr.factReviewSummary === 'object') ? fr.factReviewSummary : null;
+    const _so = (fr.humanReviewSignOff && typeof fr.humanReviewSignOff === 'object') ? fr.humanReviewSignOff : null;
+    let out = '';
+    if (_fcList.length > 0 || (_fs && (_fs.applied || _fs.kept || _fs.dismissed))) {
+      const _applied = _fcList.length || (Number(_fs && _fs.applied) || 0);
+      const _other = (Number(_fs && _fs.kept) || 0) + (Number(_fs && _fs.dismissed) || 0);
+      out += '<h2 style="font-size:18px;margin-top:28px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Wording corrections made by a person</h2>'
+        + '<div style="margin:10px 0;padding:12px 16px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;font-size:13px;color:#0c4a6e">'
+        + '<strong>' + _applied + ' wording correction' + (_applied === 1 ? '' : 's') + ' applied by a person</strong>'
+        + (_other ? ' · ' + _other + ' flag' + (_other === 1 ? '' : 's') + ' kept as written or dismissed' : '') + '.'
+        + ' <em>Recorded as a human edit in AlloFlow, not an automated factual verification.</em>'
+        + (_fcList.length ? '<ul style="margin:8px 0 0 18px;padding:0;font-size:12px">' + _fcList.slice(0, 25).map((ch) =>
+          '<li><strong>Before:</strong> "' + _esc(String(ch && ch.before || '').slice(0, 240)) + '" &rarr; <strong>After:</strong> "' + _esc(String(ch && ch.after || '').slice(0, 240)) + '"</li>'
+        ).join('') + (_fcList.length > 25 ? '<li>+ ' + (_fcList.length - 25) + ' more</li>' : '') + '</ul>' : '')
+        + '</div>';
+    }
+    if (_so && _so.reviewedAt) {
+      const _who = _so.reviewerName ? ' (' + _esc(String(_so.reviewerName).slice(0, 80)) + ')' : '';
+      const _open = Number(_so.openItems) || 0;
+      const _fix = Number(_so.correctionsApplied) || 0;
+      out += '<h2 style="font-size:18px;margin-top:28px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Human review sign-off</h2>'
+        + '<div style="margin:10px 0;padding:12px 16px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:8px;font-size:13px;color:#065f46">'
+        + '<strong>Reviewed by a person' + _who + ' on ' + _esc(String(_so.reviewedOn || _so.reviewedAt).slice(0, 32)) + '.</strong>'
+        + (_fix ? ' ' + _fix + (_fix === 1 ? ' wording correction was' : ' wording corrections were') + ' made during review.' : '')
+        + (_open ? ' ' + _open + (_open === 1 ? ' item was' : ' items were') + ' left open.' : '')
+        + ' <em>This is a human attestation recorded in AlloFlow, not an automated verification or certification of WCAG or PDF/UA conformance.</em>'
+        + '</div>';
+    }
+    return out;
+  })()}
 
   ${_veraBlock}
 
@@ -1956,8 +2255,27 @@ tr { page-break-inside: avoid; }
             return { linkHrefs, urlRestoredText };
           } catch (_) { return null; }
         })();
+        // ISO 32000-1 Table 342 & ISO/TS 32005 Table 5: /L may contain ONLY /LI (and /Caption),
+        // never a bare /Note or /FENote. When a footnote <li> sits inside an <ol>/<ul> list,
+        // wrap it as L > LI > [Lbl?, LBody > Note] so both PDF/UA-1 and PDF/UA-2 stay compliant.
+        let _noteParentKey = _leafNearestKey;
+        if (tag === 'li' && pdfRole === 'Note' && _leafNearestKey > 0) {
+          const liKey = ++_containerSeq;
+          items.push({ role: 'LI', container: true, key: liKey, parentKey: _leafNearestKey, text: '', level: 0 });
+          const parentListEl = el.closest && el.closest('ul, ol');
+          const isOrdered = ((parentListEl && parentListEl.tagName) || '').toLowerCase() === 'ol';
+          const noMarker = /(?:^|;)\s*list-style(?:-type)?\s*:\s*none\b/i.test((parentListEl && parentListEl.getAttribute && parentListEl.getAttribute('style')) || '');
+          if (!noMarker) {
+            items.push({ parentKey: liKey, role: 'Lbl', text: isOrdered ? (_alloOrderedLabel(parentListEl, _liNumber(el)) + '.') : '•', level: 0 });
+          }
+          const lBodyKey = ++_containerSeq;
+          _lBodyContainerKeys.add(lBodyKey);
+          const liLang = (el.getAttribute && el.getAttribute('lang') || '').trim();
+          items.push({ role: 'LBody', container: true, key: lBodyKey, parentKey: liKey, text: '', level: 0, lang: liLang });
+          _noteParentKey = lBodyKey;
+        }
         items.push({
-          parentKey: (tag === 'th' || tag === 'td' || tag === 'li' || tag === 'caption') ? _leafNearestKey
+          parentKey: (tag === 'th' || tag === 'td' || tag === 'li' || tag === 'caption') ? _noteParentKey
             : ((_cellContainerKeys.has(_leafNearestKey) || _lBodyContainerKeys.has(_leafNearestKey)) ? _leafNearestKey : 0),
           // STEM (2026-06-10): Vision-classified equation images become
           // /Formula (ISO 32000-1 §14.8.4.4.4) instead of /Figure — same
@@ -1978,8 +2296,22 @@ tr { page-break-inside: avoid; }
           isMathElement: tag === 'math',
           mathmlXml: tag === 'math' ? (() => {
             try {
-              const rawXml = String(el.outerHTML || '').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
-              if (!rawXml || rawXml.length > 65536 || /<script\b|\bon[a-z]+\s*=/i.test(rawXml)) return null;
+              let rawXml = '';
+              try {
+                if (typeof XMLSerializer !== 'undefined') rawXml = new XMLSerializer().serializeToString(el);
+              } catch (_) {}
+              if (!rawXml) rawXml = String(el.outerHTML || '');
+              rawXml = rawXml
+                .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+                .replace(/&nbsp;/gi, '&#160;')
+                .trim();
+              const _hasActiveMathTag = /<(?:script|iframe|object|embed|applet|foreignobject|form|input|button|textarea|select|link|meta|base)\b/i.test(rawXml)
+                || /<!(?:DOCTYPE|ENTITY)\b/i.test(rawXml)
+                || /\b(?:javascript|vbscript)\s*:/i.test(rawXml)
+                || /\bdata\s*:\s*(?:text\/html|image\/svg\+xml)/i.test(rawXml)
+                || Array.from(el.querySelectorAll ? el.querySelectorAll('*') : []).concat([el]).some((n) =>
+                  n && n.attributes && Array.from(n.attributes).some((a) => /^on[a-z]+$/i.test(a.name)));
+              if (!rawXml || rawXml.length > 65536 || _hasActiveMathTag) return null;
               const withNs = /\bxmlns\s*=/i.test(rawXml)
                 ? rawXml
                 : rawXml.replace(/^<math\b/i, '<math xmlns="http://www.w3.org/1998/Math/MathML"');
@@ -2233,18 +2565,16 @@ tr { page-break-inside: avoid; }
             if (enclosing) enclosing.kids.push(ref); else pushChild(ref);
             continue;
           }
-          if (it.level > 0) {
+          const enclosing = it.parentKey ? containers.get(it.parentKey) : null;
+          if (enclosing) {
+            enclosing.kids.push(buildLeaf(it, enclosing.ref));
+          } else if (it.level > 0) {
             closeTo(it.level);
             const s = openSect(it.level);
             s.kids.push(buildLeaf(it, s.ref));
           } else {
-            const enclosing = it.parentKey ? containers.get(it.parentKey) : null;
-            if (enclosing) {
-              enclosing.kids.push(buildLeaf(it, enclosing.ref));
-            } else {
-              const parentRef = sectStack.length > 0 ? sectStack[sectStack.length - 1].ref : structRootRef;
-              pushChild(buildLeaf(it, parentRef));
-            }
+            const parentRef = sectStack.length > 0 ? sectStack[sectStack.length - 1].ref : structRootRef;
+            pushChild(buildLeaf(it, parentRef));
           }
         }
         // Finalize containers (assign by ref — order-independent). Promoted TH/TD cell containers
@@ -2756,7 +3086,7 @@ tr { page-break-inside: avoid; }
       .replace(/[\u2013\u2014]/g, '-')
       .replace(/\u2026/g, '...')
       .replace(/\u00A0/g, ' ')
-      .replace(/[^\x20-\xFF\n\r\t]/g, '');
+      .replace(/[^\x20-\x7E\xA0-\xFF\n\r\t]/g, '');
     // Count how many OCR characters the WinAnsi/Helvetica layer will DROP (after the
     // 1:1 punctuation maps above). Non-Latin scripts (Arabic, CJK, Cyrillic, Devanagari,
     // Ethiopic\u2026) fall entirely outside WinAnsi, so for a scanned non-English document the
@@ -2768,7 +3098,7 @@ tr { page-break-inside: avoid; }
       .replace(/[\u2013\u2014]/g, '-')
       .replace(/\u2026/g, '...')
       .replace(/\u00A0/g, ' ')
-      .match(/[^\x20-\xFF\n\r\t]/gu) || []).filter((ch) => !_alloOcrIsPureSymbol(ch)).length;
+      .match(/[^\x20-\x7E\xA0-\xFF\n\r\t]/gu) || []).filter((ch) => !_alloOcrIsPureSymbol(ch)).length;
     let _ocrTotalChars = 0, _ocrDroppedChars = 0;
     // ── Coverage safety net (2026-06-18) ── Mechanism-agnostic accounting so no scanned page
     // silently ships with a missing text layer and we never overclaim. We track, across the
@@ -2976,6 +3306,42 @@ tr { page-break-inside: avoid; }
       } catch (_) {}
     }
     if (_furnitureFormsCleaned) { try { warnLog('[Stage4c] removed the source\'s marked-content IDs from ' + _furnitureFormsCleaned + ' page-furniture form(s)'); } catch (_) {} }
+    // Strip stale /StructParent on all source annotations and /StructParents on all Form XObjects
+    // before rebuilding /ParentTree from scratch so un-retagged annotations/forms cannot point into
+    // our new /ParentTree indices (ISO 32000-1 §14.7.4.4 / PDF/UA-1 §7.1).
+    try {
+      const _seenFormCleanup = new Set();
+      for (const pg of pages) {
+        try {
+          let ann = pg.node.get(PDFName.of('Annots'));
+          ann = ann ? (context.lookup(ann) || ann) : null;
+          if (ann && typeof ann.size === 'function') {
+            for (let ai = 0; ai < ann.size(); ai++) {
+              const ad = context.lookup(ann.get(ai));
+              if (ad && typeof ad.delete === 'function' && ad.get && ad.get(PDFName.of('StructParent'))) {
+                ad.delete(PDFName.of('StructParent'));
+              }
+            }
+          }
+        } catch (_) {}
+        try {
+          const res = context.lookup(pg.node.get(PDFName.of('Resources')));
+          const xobjs = res && res.get ? context.lookup(res.get(PDFName.of('XObject'))) : null;
+          if (xobjs && typeof xobjs.entries === 'function') {
+            for (const [, xRef] of xobjs.entries()) {
+              const k = String(xRef);
+              if (_seenFormCleanup.has(k)) continue;
+              _seenFormCleanup.add(k);
+              const xObj = context.lookup(xRef);
+              if (xObj && xObj.dict && typeof xObj.dict.delete === 'function' && xObj.dict.get(PDFName.of('StructParents'))) {
+                const st = context.lookup(xObj.dict.get(PDFName.of('Subtype')));
+                if (st && String(st) === '/Form') xObj.dict.delete(PDFName.of('StructParents'));
+              }
+            }
+          }
+        } catch (_) {}
+      }
+    } catch (_) {}
     for (let pi = 0; pi < pages.length; pi++) {
       const page = pages[pi];
       // PDF/UA-1 §7.18 — /Tabs=/S forces tab order to follow the structure
@@ -3161,10 +3527,23 @@ tr { page-break-inside: avoid; }
                 } catch (_) { _scaledFontKey = null; }
                 return _scaledFontKey;
               };
-              const _drawPositionedRunWord = (_txt, _c) => {
+              const _drawPositionedRunWord = async (_txt, _c) => {
+                const _clean = String(_txt == null ? '' : _txt).replace(/[\r\n\t]+/g, ' ');
+                const _cs = _font && _font.__alloCharSet;
+                const _needsMixed = !_fold && _cs && Array.from(_clean).some((ch) => {
+                  const cp = ch.codePointAt(0);
+                  return cp !== 32 && !_cs.has(cp);
+                });
+                if (_needsMixed) {
+                  const _mOpts = { x: _c.x, y: _c.y, size: _c.size, font: _font, opacity: 0 };
+                  if (_c.angle && _PLx.degrees) _mOpts.rotate = _PLx.degrees(_c.angle);
+                  await _drawTextMixed(page, _clean, _mOpts);
+                  return;
+                }
+                const _drawTxt = _fold ? _clean : _rtlNumbersFixed(_clean);
                 const _key = _ensureScaledFontKey();
                 if (_key && _font && typeof _font.widthOfTextAtSize === 'function' && typeof _font.encodeText === 'function') {
-                  const natW = _font.widthOfTextAtSize(_txt, _c.size);
+                  const natW = _font.widthOfTextAtSize(_drawTxt, _c.size);
                   let a = (_c.w > 0 && natW > 0) ? (_c.w / natW) : 1;
                   if (!isFinite(a) || a <= 0) a = 1; else if (a < 0.1) a = 0.1; else if (a > 10) a = 10;
                   const theta = ((_c.angle || 0) * Math.PI) / 180;
@@ -3175,7 +3554,7 @@ tr { page-break-inside: avoid; }
                     _PLx.setTextRenderingMode(3),
                     _PLx.setFontAndSize(_key, _c.size),
                     _PLx.setTextMatrix(a * cs, a * sn, -sn, cs, _c.x, _c.y),
-                    _PLx.showText(_font.encodeText(_txt)),
+                    _PLx.showText(_font.encodeText(_drawTxt)),
                     _PLx.endText(),
                     _PLx.popGraphicsState(),
                   );
@@ -3183,7 +3562,7 @@ tr { page-break-inside: avoid; }
                 }
                 const _opts = { x: _c.x, y: _c.y, size: _c.size, font: _font, opacity: 0 };
                 if (_c.angle && _PLx.degrees) _opts.rotate = _PLx.degrees(_c.angle);
-                page.drawText(_txt, _opts);
+                page.drawText(_drawTxt, _opts);
               };
               // #H (2026-07-07): POSITIONED per-leaf draw — the regression fix. This path (default for
               // scanned since 2026-07-01) drew every run top-down at x=36 via _alloOcrBlockLayout, so the
@@ -3242,7 +3621,7 @@ tr { page-break-inside: avoid; }
                         for (const _w of _grp.words) {
                           if (!_w.txt.trim()) continue;
                           const _c = _w.call;
-                          try { _drawPositionedRunWord(_w.txt, _c); _pageDrewAny = true; }
+                          try { await _drawPositionedRunWord(_w.txt, _c); _pageDrewAny = true; }
                           catch (_dErr) {
                             // Unicode-font word failed to encode → fold THIS word to Helvetica (kept
                             // inside the open BDC; rotation preserved — the old rescue dropped it on
@@ -3263,7 +3642,7 @@ tr { page-break-inside: avoid; }
                         for (const _c of _ovf) {
                           const _otxt = _fold ? _toWinAnsi(_c.text) : _c.text;
                           if (!_otxt.trim()) { if (_fold) _ocrDroppedChars += _countNonWinAnsi(_c.text); continue; }
-                          try { _drawPositionedRunWord(_otxt, _c); _pageDrewAny = true; } catch (_) { /* overflow word is best-effort */ }
+                          try { await _drawPositionedRunWord(_otxt, _c); _pageDrewAny = true; } catch (_) { /* overflow word is best-effort */ }
                         }
                         page.pushOperators(_PLx.PDFOperator.of(_PLx.PDFOperatorNames.EndMarkedContent, []));
                         try { warnLog('[per-leaf exp] p' + (pi + 1) + ': ' + _ovf.length + ' surplus positioned word(s) beyond the leaf counts drawn as /Artifact (searchable, not read as leaf content)'); } catch (_) {}
@@ -3301,7 +3680,7 @@ tr { page-break-inside: avoid; }
                         }
                         _pageDrewAny = true;
                       }
-                      catch (_dErr) { try { const _h = await _getHelv(); if (_h) { page.drawText(_toWinAnsi(_run.text || ''), { x: 36, y: _y, size: 4, font: _h, opacity: 0 }); _pageDrewAny = true; } } catch (_) {} }
+                      catch (_dErr) { try { const _h = await _getHelv(); if (_h) { if (!_fold) _ocrDroppedChars += _countNonWinAnsi(_run.text || ''); page.drawText(_toWinAnsi(_run.text || ''), { x: 36, y: _y, size: 4, font: _h, opacity: 0 }); _pageDrewAny = true; } } catch (_) {} }
                     }
                     page.pushOperators(_emc);
                     _y -= _step * Math.max(1, _nLines); if (_y < 20) _y = (sz && sz.height ? sz.height : 792) - 40;
@@ -3338,8 +3717,21 @@ tr { page-break-inside: avoid; }
                 }
               } catch (_) { _uniKey = null; }
             }
-            const _drawWordScaled = (c) => {
-              const natW = _uniFont.widthOfTextAtSize(c.text, c.size);
+            const _drawWordScaled = async (c) => {
+              const _clean = String(c.text == null ? '' : c.text).replace(/[\r\n\t]+/g, ' ');
+              const _cs = _uniFont && _uniFont.__alloCharSet;
+              const _needsMixed = _cs && Array.from(_clean).some((ch) => {
+                const cp = ch.codePointAt(0);
+                return cp !== 32 && !_cs.has(cp);
+              });
+              if (_needsMixed) {
+                const _mOpts = { x: c.x, y: c.y, size: c.size, font: _uniFont, opacity: 0 };
+                if (c.angle && _PL && _PL.degrees) _mOpts.rotate = _PL.degrees(c.angle);
+                await _drawTextMixed(page, _clean, _mOpts);
+                return;
+              }
+              const _drawTxt = _rtlNumbersFixed(_clean);
+              const natW = _uniFont.widthOfTextAtSize(_drawTxt, c.size);
               let a = (c.w > 0 && natW > 0) ? (c.w / natW) : 1;
               if (!isFinite(a) || a <= 0) a = 1; else if (a < 0.1) a = 0.1; else if (a > 10) a = 10;
               const theta = ((c.angle || 0) * Math.PI) / 180;
@@ -3350,7 +3742,7 @@ tr { page-break-inside: avoid; }
                 _PL.setTextRenderingMode(3), // invisible
                 _PL.setFontAndSize(_uniKey, c.size),
                 _PL.setTextMatrix(a * cs, a * sn, -sn, cs, c.x, c.y),
-                _PL.showText(_uniFont.encodeText(c.text)),
+                _PL.showText(_uniFont.encodeText(_drawTxt)),
                 _PL.endText(),
                 _PL.popGraphicsState(),
               );
@@ -3360,10 +3752,10 @@ tr { page-break-inside: avoid; }
               try {
                 if (_uniFont) {
                   if (_uniKey) {
-                    try { _drawWordScaled(_c); }
-                    catch (_sErr) { const _opts = { x: _c.x, y: _c.y, size: _c.size, font: _uniFont, opacity: 0 }; if (_c.angle && _PL && _PL.degrees) _opts.rotate = _PL.degrees(_c.angle); page.drawText(_c.text, _opts); }
+                    try { await _drawWordScaled(_c); }
+                    catch (_sErr) { const _opts = { x: _c.x, y: _c.y, size: _c.size, font: _uniFont, opacity: 0 }; if (_c.angle && _PL && _PL.degrees) _opts.rotate = _PL.degrees(_c.angle); await _drawTextMixed(page, _c.text, _opts); }
                   } else {
-                    const _opts = { x: _c.x, y: _c.y, size: _c.size, font: _uniFont, opacity: 0 }; if (_c.angle && _PL && _PL.degrees) _opts.rotate = _PL.degrees(_c.angle); page.drawText(_c.text, _opts);
+                    const _opts = { x: _c.x, y: _c.y, size: _c.size, font: _uniFont, opacity: 0 }; if (_c.angle && _PL && _PL.degrees) _opts.rotate = _PL.degrees(_c.angle); await _drawTextMixed(page, _c.text, _opts);
                   }
                 } else {
                   _ocrDroppedChars += _countNonWinAnsi(_c.text);
@@ -4089,7 +4481,7 @@ tr { page-break-inside: avoid; }
               const was = lf._linkedRun || null, now = _orPlan[i];
               if (!now) {
                 // its copy went to the leaf it belongs to; this leaf had no other copy (still counted fewer orphans overall)
-                if (was) { try { context.lookup(lf.ref).delete(PDFName.of('K')); } catch (_) {} lf._linkedRun = null; _perLeafLinked--; _orLost++; }
+                if (was) { try { const _ld = context.lookup(lf.ref); _ld.delete(PDFName.of('K')); _ld.delete(PDFName.of('Pg')); } catch (_) {} lf._linkedRun = null; _perLeafLinked--; _orLost++; }
                 return;
               }
               if (was && was.start === now.start && was.end === now.end) return;
@@ -4274,7 +4666,7 @@ tr { page-break-inside: avoid; }
                 freedIdx.push(bi);
               }
             }
-            d.delete(PDFName.of('K')); lf._linkedRun = null; _perLeafLinked--; _farHeadings++;
+            d.delete(PDFName.of('K')); d.delete(PDFName.of('Pg')); lf._linkedRun = null; _perLeafLinked--; _farHeadings++;
             const tKey = _key(_norm(lf.text));
             const hits = [];
             for (let s = 0; s < blockStream.length && hits.length < 2; s++) {
@@ -5420,7 +5812,7 @@ tr { page-break-inside: avoid; }
           // Prefer the SR label the source form already carries (/TU), else derive a human one from
           // the field name, else a flagged placeholder — never announce a raw "Text1" machine id. (#6)
           let _srcTU = '';
-          try { const _tuObj = field.acroField && field.acroField.dict && field.acroField.dict.get(PDFName.of('TU')); if (_tuObj && typeof _tuObj.decodeText === 'function') _srcTU = _tuObj.decodeText(); } catch (_) {}
+          try { const _tuObj = context.lookup(field.acroField && field.acroField.dict && field.acroField.dict.get(PDFName.of('TU'))); if (_tuObj && typeof _tuObj.decodeText === 'function') _srcTU = _tuObj.decodeText(); } catch (_) {}
           // XFA name when the field has no /TU, written onto the FIELD dict too (where AT and veraPDF read it).
           if (!_srcTU && _xfaNames.has(fieldName)) { _srcTU = _xfaNames.get(fieldName); try { field.acroField.dict.set(PDFName.of('TU'), PDFHexString.fromText(_srcTU)); } catch (_) {} }
           const fieldLabelText = _deriveFieldLabel(_srcTU, fieldName, _fieldLabelIdx++).label;
@@ -5432,7 +5824,7 @@ tr { page-break-inside: avoid; }
           // itself in the merged-widget case).
           const widgetRefs = [];
           try {
-            const kids = field.acroField.dict.get(PDFName.of('Kids'));
+            const kids = context.lookup(field.acroField.dict.get(PDFName.of('Kids')));
             if (kids && typeof kids.size === 'function' && kids.size() > 0) {
               for (let k = 0; k < kids.size(); k++) widgetRefs.push(kids.get(k));
             } else {
@@ -5472,7 +5864,8 @@ tr { page-break-inside: avoid; }
             // lacking one so PDF/UA-2 screen readers and veraPDF --flavour ua2 have a
             // description/context even when no <Lbl> structure element is bound to the widget.
             try {
-              const _curWContents = info.annotDict.get(PDFName.of('Contents'));
+              const _rawWContents = info.annotDict.get(PDFName.of('Contents'));
+              const _curWContents = _rawWContents ? (context.lookup(_rawWContents) || _rawWContents) : null;
               const _hasWContents = _curWContents && typeof _curWContents.decodeText === 'function' && _curWContents.decodeText().trim().length > 0;
               if (!_hasWContents && fieldLabelText) {
                 info.annotDict.set(PDFName.of('Contents'), PDFHexString.fromText(fieldLabelText));
@@ -5665,25 +6058,34 @@ tr { page-break-inside: avoid; }
           try { r = decodeURIComponent(r); } catch (_) {}
           return r.length > 150 ? r.slice(0, 147) + '...' : r;
         };
-        // Words drawn under the annotation /Rect on the SOURCE page (pdf.js user space = /Rect space).
+        // Words drawn under the annotation /Rect on the SOURCE page, projected into visual display
+        // coordinates so /Rotate 90/180/270 pages align /Rect and text runs identically to upright pages.
         const _lnkItems = new Map();
         const _lnkUnderRect = async (pi, rect) => {
           if (!pdfjsDocForTagging || !rect || rect.length !== 4 || rect.some((n) => !Number.isFinite(n))) return '';
           if (!_lnkItems.has(pi)) {
-            let items = [];
+            let items = [], rot = 0, vw = 612, vh = 792;
             let pg = null;
             try {
               pg = await _withTimeout(pdfjsDocForTagging.getPage(pi + 1), 15000, 'getPage (link text) p' + (pi + 1));
+              rot = (pg && pg.rotate) || 0;
+              const view = (pg && Array.isArray(pg.view) && pg.view.length === 4) ? pg.view : [0, 0, 612, 792];
+              vw = (view[2] - view[0]) || 612;
+              vh = (view[3] - view[1]) || 792;
               items = (await _withTimeout(pg.getTextContent(), 15000, 'getTextContent (link text) p' + (pi + 1))).items || [];
             } catch (_) {}
             finally { if (pg && typeof pg.cleanup === 'function') { try { pg.cleanup(); } catch (_) {} } }
-            _lnkItems.set(pi, items);
+            _lnkItems.set(pi, { items, rot, vw, vh });
           }
-          const L = Math.min(rect[0], rect[2]), R = Math.max(rect[0], rect[2]), B = Math.min(rect[1], rect[3]), T = Math.max(rect[1], rect[3]);
+          const entry = _lnkItems.get(pi);
+          const p1 = _stage4_visualPoint(rect[0], rect[1], entry.rot, entry.vw, entry.vh);
+          const p2 = _stage4_visualPoint(rect[2], rect[3], entry.rot, entry.vw, entry.vh);
+          const L = Math.min(p1.x, p2.x), R = Math.max(p1.x, p2.x), B = Math.min(p1.y, p2.y), T = Math.max(p1.y, p2.y);
           const words = [];
-          for (const it of _lnkItems.get(pi)) {
+          for (const it of entry.items) {
             if (!it || !it.str || !it.transform || !(it.width > 0)) continue;
-            const x = it.transform[4], y = it.transform[5], h = it.height || Math.abs(it.transform[3]) || 10;
+            const pt = _stage4_visualPoint(it.transform[4], it.transform[5], entry.rot, entry.vw, entry.vh);
+            const x = pt.x, y = pt.y, h = it.height || _stage4_fontScale(it.transform) || 10;
             if (y + h * 0.5 < B || y > T || x > R || x + it.width < L) continue;
             const re = /\S+/g; let m;
             while ((m = re.exec(it.str))) {
@@ -5716,7 +6118,8 @@ tr { page-break-inside: avoid; }
             try {
               let action = annotDict.get(PDFName.of('A'));
               if (action) { try { action = context.lookup(action) || action; } catch (_) {} }
-              const u = action && action.get ? action.get(PDFName.of('URI')) : null;
+              let u = action && action.get ? action.get(PDFName.of('URI')) : null;
+              if (u) { try { u = context.lookup(u) || u; } catch (_) {} }
               if (u) uri = (typeof u.decodeText === 'function') ? u.decodeText() : String(u).replace(/^\(|\)$/g, '');
               let d = annotDict.get(PDFName.of('Dest')) || (action && action.get ? action.get(PDFName.of('D')) : null);
               try { d = context.lookup(d) || d; } catch (_) {}
@@ -5729,7 +6132,7 @@ tr { page-break-inside: avoid; }
               }
             } catch (_) {}
             try { const r = context.lookup(annotDict.get(PDFName.of('Rect'))); if (r && typeof r.asArray === 'function') rect = r.asArray().map((n) => Number(String(n))); } catch (_) {}
-            try { const c = annotDict.get(PDFName.of('Contents')); if (c) srcContents = _lnkClean((typeof c.decodeText === 'function') ? c.decodeText() : String(c)); } catch (_) {}
+            try { let c = annotDict.get(PDFName.of('Contents')); if (c) { try { c = context.lookup(c) || c; } catch (_) {} srcContents = _lnkClean((typeof c.decodeText === 'function') ? c.decodeText() : String(c)); } } catch (_) {}
             // PDF/UA-1 §7.18.5 (veraPDF 7.18.5-t2): the annotation ITSELF carries the description in
             // /Contents. Prefer the link's own words (remediated HTML anchor with the same href or
             // matching #destName, else the text drawn under /Rect), then a readable URI. Never empty.
@@ -5757,7 +6160,7 @@ tr { page-break-inside: avoid; }
                 if (lk.length >= 3 && (_host = _alloLinkHostPlan(_alloLinkedLeafBlocks, String(page.ref), lk, _lnkHostUsed))) break;
               }
             }
-            if (_host) _lnkPlaced.push({ host: _host, linkElemRef, linkElemDict, objrDict, uri, pi, parentAt: parentTreeNums.length + 1, more: [] });
+            if (_host) _lnkPlaced.push({ host: _host, linkElemRef, linkElemDict, objrDict, uri, pi, parentAts: [parentTreeNums.length + 1], more: [] });
             else linkAnnotElemRefs.push(linkElemRef);
             try { annotDict.set(PDFName.of('StructParent'), PDFNumber.of(key)); } catch (_) {}
             parentTreeNums.push(PDFNumber.of(key));
@@ -5783,7 +6186,8 @@ tr { page-break-inside: avoid; }
             const p = list[i - 1], q = list[i];
             if (!p.uri || p.uri !== q.uri || p.pi !== q.pi || !p.host.own || !q.host.own || q.host.first !== p.host.last + 1) continue;
             p.host.last = q.host.last; p.more = [q.objrDict].concat(q.more);
-            parentTreeNums[q.parentAt] = p.linkElemRef;
+            for (const _pIdx of q.parentAts) parentTreeNums[_pIdx] = p.linkElemRef;
+            p.parentAts = p.parentAts.concat(q.parentAts);
             try { context.delete(q.linkElemRef); } catch (_) {}
             list.splice(i, 1); _lnkMerged++;
           }
@@ -5808,6 +6212,11 @@ tr { page-break-inside: avoid; }
             _lnkNested++;
           }
           leafDict.set(PDFName.of('K'), context.obj(kids));
+          // ISO 32000-1 §14.9.4: /ActualText on an element replaces its entire descendant subtree,
+          // which would shadow nested /Link StructElem children from screen readers.
+          if (list.length > 0 && typeof leafDict.delete === 'function') {
+            try { leafDict.delete(PDFName.of('ActualText')); } catch (_) {}
+          }
         }
         if (_lnkNested) { try { warnLog('[Stage3b-LinkAnnots] nested ' + _lnkNested + ' link(s) in the element that prints their words (' + _lnkWithText + ' holding their own text); ' + (_linkAnnotsTagged - _lnkNested) + ' left at document level'); } catch (_) {} }
         if (_lnkMerged) { try { warnLog('[Stage3b-LinkAnnots] ' + _lnkMerged + ' wrapped link line(s) joined the link they continue'); } catch (_) {} }
@@ -6017,11 +6426,12 @@ tr { page-break-inside: avoid; }
         _fontUses.push({ res, text: () => (owner === undefined ? null : _streamText(owner)) });
         const fonts = _lk(res.get(PDFName.of('Font')));
         if (fonts && typeof fonts.entries === 'function') for (const [, fRefOrDict] of fonts.entries()) {
-          const fKey = (fRefOrDict && typeof fRefOrDict.objectNumber === 'number') ? ('r' + fRefOrDict.objectNumber) : ('d' + String(fRefOrDict).slice(0, 60));
+          const fDict = _lk(fRefOrDict);
+          if (!fDict || typeof fDict.get !== 'function') continue;
+          const fKey = (fRefOrDict && typeof fRefOrDict.objectNumber === 'number') ? ('r' + fRefOrDict.objectNumber) : fDict;
           if (_seenFonts.has(fKey)) continue;
           _seenFonts.add(fKey);
-          const fDict = _lk(fRefOrDict);
-          if (fDict && typeof fDict.get === 'function') _candidates.push(fDict);
+          _candidates.push(fDict);
         }
         const xo = _lk(res.get(PDFName.of('XObject')));
         if ((depth || 0) >= 8 || !xo || typeof xo.entries !== 'function') return;
@@ -6086,38 +6496,58 @@ tr { page-break-inside: avoid; }
           // fonts naming /space /t /h /e at codes 0-3) keeps its encoding: each code draws the substitute's glyph for
           // that character through the subset's (3,1) cmap (PDF/UA 7.21.6). Code -> code point, else null.
           let _diffCp = null, _drawsAsWinAnsi = false;
-          if (enc) {
-            const encStr = String(enc);
-            if (encStr === '/MacRomanEncoding' || encStr === '/MacExpertEncoding') { _fontsUnrepairable.push(baseName + ' (' + encStr.replace('/', '') + ')'); continue; }
-            if (encStr !== '/WinAnsiEncoding' && encStr !== '/StandardEncoding') {
-              let encDict = enc;
-              try { encDict = context.lookup(enc) || enc; } catch (_) {}
-              if (encDict && typeof encDict.get === 'function' && encDict.get(PDFName.of('Differences'))) {
-                const _base = String(encDict.get(PDFName.of('BaseEncoding')) || '');
-                _diffCp = _base === '/WinAnsiEncoding' ? _alloDifferencesCodePoints(_lk(encDict.get(PDFName.of('Differences')))) : null;
-                // (2026-11-03) Else: the codes the font actually DRAWS. When each means in WinAnsi what it means here,
-                // the font is drawn as WinAnsi (fda: the form's /Helv, PDFDocEncoding /Differences of breve, caron...,
-                // draws only "(b) (4)" in a redaction box). A font drawn nowhere qualifies too.
+          const _collectShownCodesForFont = () => {
+            const used = new Set();
+            for (const u of _fontUses) {
+              const fonts = _lk(u.res.get(PDFName.of('Font')));
+              if (!fonts || typeof fonts.entries !== 'function') continue;
+              const rn = new Set(); for (const [k, v] of fonts.entries()) if (_lk(v) === fDict) rn.add(String(k));
+              if (!rn.size) continue;
+              let t = null; try { t = u.text(); } catch (_) { t = null; }
+              const got = t === null ? null : _alloShownCodes(t, rn);
+              if (!got) return null;
+              for (const c of got) used.add(c);
+            }
+            return used;
+          };
+          const encStr = enc ? String(enc) : '';
+          if (!enc || encStr === '/StandardEncoding') {
+            // StandardEncoding diverges from WinAnsi on 0x27, 0x60, and most 0x80..0xFF codes
+            // (emdash/endash/bullet/ellipsis/curly quotes). Only rewrite to WinAnsi when every
+            // drawn byte code maps identically in both encodings.
+            const used = _collectShownCodesForFont();
+            const safeStandard = used && Array.from(used).every((c) => c >= 0x20 && c <= 0x7E && c !== 0x27 && c !== 0x60);
+            if (!safeStandard) {
+              _fontsUnrepairable.push(baseName + ' (' + (enc ? 'StandardEncoding' : 'default StandardEncoding') + ' non-ASCII/quote codes)');
+              continue;
+            }
+            _drawsAsWinAnsi = true;
+          } else if (encStr === '/MacRomanEncoding' || encStr === '/MacExpertEncoding') {
+            _fontsUnrepairable.push(baseName + ' (' + encStr.replace('/', '') + ')');
+            continue;
+          } else if (encStr !== '/WinAnsiEncoding') {
+            let encDict = enc;
+            try { encDict = context.lookup(enc) || enc; } catch (_) {}
+            if (encDict && typeof encDict.get === 'function') {
+              const _base = String(encDict.get(PDFName.of('BaseEncoding')) || '');
+              const _diffs = encDict.get(PDFName.of('Differences'));
+              if (_diffs) {
+                _diffCp = _base === '/WinAnsiEncoding' ? _alloDifferencesCodePoints(_lk(_diffs)) : null;
                 if (!_diffCp && /^(|\/StandardEncoding|\/WinAnsiEncoding|\/MacRomanEncoding)$/.test(_base)) {
-                  const names = _alloDifferencesNames(_lk(encDict.get(PDFName.of('Differences'))));
-                  let used = names ? new Set() : null;
-                  for (const u of _fontUses) {
-                    if (!used) break;
-                    const fonts = _lk(u.res.get(PDFName.of('Font')));
-                    if (!fonts || typeof fonts.entries !== 'function') continue;
-                    const rn = new Set(); for (const [k, v] of fonts.entries()) if (_lk(v) === fDict) rn.add(String(k));
-                    if (!rn.size) continue;
-                    let t = null; try { t = u.text(); } catch (_) { t = null; }
-                    const got = t === null ? null : _alloShownCodes(t, rn);
-                    if (!got) { used = null; break; }
-                    for (const c of got) used.add(c);
-                  }
+                  const names = _alloDifferencesNames(_lk(_diffs));
+                  const used = names ? _collectShownCodesForFont() : null;
                   const same = (c) => names.has(c) ? (c >= 0x20 && _alloStrictAglCodePoint(names.get(c)) === _winAnsiToUni(c))
                     : _base === '/WinAnsiEncoding' ? (c >= 0x20 && _winAnsiToUni(c) > 0)
                     : (c >= 0x20 && c <= 0x7E && (_base === '/MacRomanEncoding' || (c !== 0x27 && c !== 0x60)));
                   if (used && Array.from(used).every(same)) { _drawsAsWinAnsi = true; try { warnLog('[Stage7-Fonts] "' + baseName + '": its /Differences codes drawn (' + used.size + ') all mean the same in WinAnsi'); } catch (_) {} }
                 }
                 if (!_diffCp && !_drawsAsWinAnsi) { _fontsUnrepairable.push(baseName + ' (custom /Differences)'); continue; }
+              } else if (_base && _base !== '/WinAnsiEncoding') {
+                if (_base === '/MacExpertEncoding') { _fontsUnrepairable.push(baseName + ' (MacExpertEncoding)'); continue; }
+                const used = _collectShownCodesForFont();
+                const safeBase = used && Array.from(used).every((c) => c >= 0x20 && c <= 0x7E && (_base === '/MacRomanEncoding' || (c !== 0x27 && c !== 0x60)));
+                if (!safeBase) { _fontsUnrepairable.push(baseName + ' (' + _base.replace('/', '') + ' base)'); continue; }
+                _drawsAsWinAnsi = true;
               }
             }
           }
@@ -6248,22 +6678,25 @@ tr { page-break-inside: avoid; }
       // only when the font program itself says what EVERY code it declares draws (_alloSymbolicTrueTypeText); else the
       // font is listed and vetoes the PDF/UA claim, as an unembedded font does.
       for (const fDict of _candidates) {
+        let _symName = null;
         try {
           if (String(fDict.get(PDFName.of('Subtype')) || '') !== '/TrueType' || fDict.get(PDFName.of('ToUnicode'))) continue;
           const fd = _lk(fDict.get(PDFName.of('FontDescriptor')));
           const ff = fd && typeof fd.get === 'function' ? _lk(fd.get(PDFName.of('FontFile2'))) : null;
           if (!ff || !ff.contents || !(Number(String(fd.get(PDFName.of('Flags')) || 0)) & 4)) continue; // non-symbolic: /Encoding names the characters
-          const name = String(fDict.get(PDFName.of('BaseFont')) || '').replace(/^\//, '').replace(/^[A-Z]{6}\+/, '');
+          _symName = String(fDict.get(PDFName.of('BaseFont')) || '').replace(/^\//, '').replace(/^[A-Z]{6}\+/, '') || 'symbolic-truetype';
           const filt = String(ff.dict.get(PDFName.of('Filter')) || '');
           const prog = !filt ? ff.contents : filt === '/FlateDecode' ? _stage4_inflate(ff.contents) : null;
           const W = _lk(fDict.get(PDFName.of('Widths'))), first = Number(String(fDict.get(PDFName.of('FirstChar')) || 0));
           const codes = [];
           if (W && typeof W.size === 'function') for (let i = 0; i < W.size(); i++) if (Number(String(W.get(i))) > 0) codes.push(first + i);
           const map = prog && codes.length ? _alloSymbolicTrueTypeText(prog, codes) : null;
-          if (!map) { _fontsWithoutUnicode.push(name); continue; }
+          if (!map) { _fontsWithoutUnicode.push(_symName); continue; }
           fDict.set(PDFName.of('ToUnicode'), context.register(context.stream(_alloOneByteToUnicodeCMap(map))));
           _fontsUnicodeMapped++;
-        } catch (_) {}
+        } catch (_) {
+          if (_symName) _fontsWithoutUnicode.push(_symName);
+        }
       }
       if (_fontsUnicodeMapped) { try { warnLog('[Stage7b-Unicode] wrote a Unicode map for ' + _fontsUnicodeMapped + ' embedded symbolic font(s) from their own programs'); } catch (_) {} }
       if (_fontsWithoutUnicode.length) { try { warnLog('[Stage7b-Unicode] no Unicode map derivable (claim withheld): ' + _fontsWithoutUnicode.join('; ')); } catch (_) {} }
@@ -6306,12 +6739,17 @@ tr { page-break-inside: avoid; }
     // Safe: structure-only, no content redraw; nested elements keep their existing /P.
     let topLevelK = combinedK;
     let _pdf2NsRef = null;
+    let _pdf17NsRef = null;
     let _pdf2DocStructRef = null;
     if (meta && meta.pdfuaPart === 2) {
       try {
         _pdf2NsRef = context.register(context.obj({
           Type: PDFName.of('Namespace'),
           NS: PDFString.of('http://iso.org/pdf2/ssn'),
+        }));
+        _pdf17NsRef = context.register(context.obj({
+          Type: PDFName.of('Namespace'),
+          NS: PDFString.of('http://iso.org/pdf/ssn'),
         }));
       } catch (_) {}
     }
@@ -6328,6 +6766,48 @@ tr { page-break-inside: avoid; }
         }
         topLevelK = [documentRef];
       } catch (docErr) { _recordPipelineNonFatal('createTaggedPdf', 'document_wrapper'); topLevelK = combinedK; try { warnLog('[createTaggedPdf] /Document wrapper failed (non-fatal): ' + (docErr && docErr.message)); } catch (_) {} }
+    }
+    // ISO 32000-2 §14.7.4.2: /NS is NOT inherited by descendant StructElems in PDF/UA-2.
+    // Upgrade /Note to PDF 2.0 /FENote and assign PDF 1.7-only structure types (e.g. /BlockQuote,
+    // /Art, /Code) to http://iso.org/pdf/ssn so every StructElem belongs to a valid standard namespace.
+    if (_pdf2NsRef) {
+      try {
+        const _PDF17_ONLY_ROLES = new Set(['/BlockQuote', '/Art', '/Quote', '/Index', '/TOC', '/TOCI', '/BibEntry', '/Code']);
+        const _nsSeen = new Set();
+        const _applyPdf2Ns = (refOrObj, depth) => {
+          if (!refOrObj || depth > 128) return;
+          const key = typeof refOrObj.objectNumber === 'number' ? String(refOrObj) : null;
+          if (key) {
+            if (_nsSeen.has(key)) return;
+            _nsSeen.add(key);
+          }
+          const dict = context.lookup(refOrObj) || refOrObj;
+          if (!dict || typeof dict.get !== 'function') return;
+          const typ = dict.get(PDFName.of('Type'));
+          const isStructElem = (typ && String(typ) === '/StructElem') || (!typ && dict.get(PDFName.of('S')) && dict.get(PDFName.of('P')));
+          if (isStructElem && typeof dict.set === 'function' && !dict.get(PDFName.of('NS'))) {
+            const sVal = dict.get(PDFName.of('S'));
+            const sStr = sVal ? String(sVal) : '';
+            if (sStr === '/Note') {
+              dict.set(PDFName.of('S'), PDFName.of('FENote'));
+              dict.set(PDFName.of('NS'), _pdf2NsRef);
+            } else if (_pdf17NsRef && _PDF17_ONLY_ROLES.has(sStr)) {
+              dict.set(PDFName.of('NS'), _pdf17NsRef);
+            } else {
+              dict.set(PDFName.of('NS'), _pdf2NsRef);
+            }
+          }
+          const kVal = dict.get(PDFName.of('K'));
+          if (!kVal) return;
+          const kResolved = context.lookup(kVal) || kVal;
+          if (kResolved && typeof kResolved.size === 'function' && typeof kResolved.get === 'function') {
+            for (let i = 0; i < kResolved.size(); i++) _applyPdf2Ns(kResolved.get(i), depth + 1);
+          } else if (kResolved && typeof kResolved.get === 'function') {
+            _applyPdf2Ns(kVal, depth + 1);
+          }
+        };
+        for (const rootKid of topLevelK) _applyPdf2Ns(rootKid, 0);
+      } catch (_) {}
     }
     // Stage 5b lite: /IDTree name tree. Required by readers that resolve TD
     // /Headers [(id)] back to the referenced TH StructElem. Name tree keys
@@ -6351,7 +6831,7 @@ tr { page-break-inside: avoid; }
       ParentTreeNextKey: PDFNumber.of(nextStructParentKey),
       RoleMap: context.obj({}),
     };
-    if (_pdf2NsRef) structRootDictBody.Namespaces = context.obj([_pdf2NsRef]);
+    if (_pdf2NsRef) structRootDictBody.Namespaces = context.obj(_pdf17NsRef ? [_pdf2NsRef, _pdf17NsRef] : [_pdf2NsRef]);
     if (idTreeRef) structRootDictBody.IDTree = idTreeRef;
     // Option B: the printed page has no heading (see Stage 4b); the validator reads this marker.
     if (_noPrintedHeadings) structRootDictBody.AlloFlowNoPrintedHeadings = true;
@@ -6381,7 +6861,8 @@ tr { page-break-inside: avoid; }
       // when a new heading comes in, then push.
       const _prunedHeadingSet = new Set(
         (Array.isArray(_prunedSyntheticHeadings) ? _prunedSyntheticHeadings : [])
-          .map((r) => String((r && r.text) || '').toLowerCase().replace(/\s+/g, ' ').trim())
+          .filter((r) => r && r.reason !== 'duplicate-of-linked')
+          .map((r) => String(r.text || '').toLowerCase().replace(/\s+/g, ' ').trim())
           .filter(Boolean)
       );
       const headingItems = [];
@@ -6451,7 +6932,7 @@ tr { page-break-inside: avoid; }
         };
         // Each node tracked as { ref, parentRef, level, kids, pageIdx, structRef }
         const _headingStructQueue = (meta && meta.pdfuaPart === 2 && Array.isArray(_unifiableLeafRefs))
-          ? _unifiableLeafRefs.filter((lf) => lf && lf.ref && /^H[1-6]$/.test(String(lf.role || '')))
+          ? _unifiableLeafRefs.filter((lf) => lf && lf.ref && !lf._offPage && !lf._dropped && /^H[1-6]$/.test(String(lf.role || '')))
           : [];
         let _headingStructCursor = 0;
         const _matchHeadingStructRef = (titleText) => {
@@ -6544,7 +7025,7 @@ tr { page-break-inside: avoid; }
         const _ua2FirstHeadingByPage = new Map();
         const _ua2FirstLeafByPage = new Map();
         for (const lf of (Array.isArray(_unifiableLeafRefs) ? _unifiableLeafRefs : [])) {
-          if (!lf || !lf.ref) continue;
+          if (!lf || !lf.ref || lf._offPage || lf._dropped) continue;
           let lfDict = null;
           try { lfDict = context.lookup(lf.ref); } catch (_) {}
           const pgVal = lfDict && typeof lfDict.get === 'function' ? lfDict.get(PDFName.of('Pg')) : null;
@@ -6760,7 +7241,7 @@ tr { page-break-inside: avoid; }
             headings, paragraphs, tables, lists, images, tableCells, links, langTagged,
             pages: pages.length,
             structElems: (typeof structElemRefs !== 'undefined' && Array.isArray(structElemRefs)) ? structElemRefs.length : 0,
-            fields: (typeof fieldElemRefs !== 'undefined' && Array.isArray(fieldElemRefs)) ? fieldElemRefs.length : 0,
+            fields: ((typeof fieldElemRefs !== 'undefined' && Array.isArray(fieldElemRefs)) ? fieldElemRefs.length : 0) + (typeof _fieldsNestedInCells === 'number' ? _fieldsNestedInCells : 0),
             // True when /Outlines was successfully built — UI can announce
             // "bookmarks generated from N headings" in the toast.
             bookmarks: outlineRootRef ? headings : 0,
@@ -6963,9 +7444,33 @@ tr { page-break-inside: avoid; }
           namesDict = context.obj({});
           catalog.set(PDFName.of('Names'), context.register(namesDict));
         }
+        // Merge any existing /EmbeddedFiles name-tree entries with newly embedded MathML AFs
+        // and sort keys lexicographically per PDF spec §7.9.6.
+        const mergedEfMap = new Map();
+        const _collectEfTree = (nodeObj, depth) => {
+          if (!nodeObj || depth > 32) return;
+          const node = context.lookup(nodeObj) || nodeObj;
+          if (!node || typeof node.get !== 'function') return;
+          const namesArr = context.lookup(node.get(PDFName.of('Names')));
+          if (namesArr && typeof namesArr.size === 'function') {
+            for (let ei = 0; ei + 1 < namesArr.size(); ei += 2) {
+              const kObj = context.lookup(namesArr.get(ei)) || namesArr.get(ei);
+              const kStr = kObj && typeof kObj.decodeText === 'function' ? kObj.decodeText() : String(kObj || '').replace(/^\(|\)$/g, '');
+              if (kStr) mergedEfMap.set(kStr, namesArr.get(ei + 1));
+            }
+          }
+          const kidsArr = context.lookup(node.get(PDFName.of('Kids')));
+          if (kidsArr && typeof kidsArr.size === 'function') {
+            for (let ki = 0; ki < kidsArr.size(); ki++) _collectEfTree(kidsArr.get(ki), depth + 1);
+          }
+        };
+        const existingEfTree = namesDict.get ? namesDict.get(PDFName.of('EmbeddedFiles')) : null;
+        if (existingEfTree) _collectEfTree(existingEfTree, 0);
+        for (const mf of _embeddedMathMlFiles) mergedEfMap.set(String(mf.name), mf.ref);
+        const sortedEfKeys = Array.from(mergedEfMap.keys()).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
         const efEntries = [];
-        for (const mf of _embeddedMathMlFiles) {
-          efEntries.push(PDFString.of(mf.name), mf.ref);
+        for (const key of sortedEfKeys) {
+          efEntries.push(PDFString.of(key), mergedEfMap.get(key));
         }
         namesDict.set(PDFName.of('EmbeddedFiles'), context.register(context.obj({ Names: context.obj(efEntries) })));
         const existingAf = catalog.lookup ? catalog.lookup(PDFName.of('AF')) : null;
@@ -8490,7 +8995,7 @@ ${_pdfuaXmlLines}
           // 2026-06-11 [10]): after one outerHTML round-trip the sizer
           // buttons would be dead chrome anyway.
           const _liveClone = liveDoc.documentElement.cloneNode(true);
-          try { _liveClone.querySelectorAll('.allo-img-controls, [data-alloflow-picker], [data-alloflow-nomsg], #allo-img-resize-style, #allo-table-refine-style').forEach((el) => el.remove()); } catch (_) {}
+          try { _liveClone.querySelectorAll('.allo-img-controls, [data-alloflow-picker], [data-alloflow-nomsg], #allo-img-resize-style, #allo-table-refine-style, #alloflow-stats-overlay, #a11y-quick-report, [data-allo-region-marquee], #allo-blocks-live').forEach((el) => el.remove()); } catch (_) {}
           sourceHtml = '<!DOCTYPE html>\n' + _liveClone.outerHTML;
         }
       }
@@ -10088,15 +10593,13 @@ ${_pdfuaXmlLines}
     const body = doc.body || doc.documentElement;
     if (!body) return { html, autoRemoved: [], highlighted: [] };
     const splitSentences = (txt) => (txt || '').match(/[^.!?]+[.!?]+/g) || [];
-    const normalizeText = (s) => (s || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    const normalizeText = (s) => (s || '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
     const wordArr = (s) => normalizeText(s).split(' ').filter(Boolean);
     const isTruncationFragment = (s) => {
       const t = (s || '').trim();
       if (t.length < 20) return false;
-      if (/[\u2026…]\s*\)?$/.test(t)) return true; // explicit ellipsis
-      if (/[a-zA-Z]-$/.test(t)) return true;       // ends with hyphen mid-word
-      // Ends on an alphanumeric char with no sentence punctuation — likely truncation
-      if (/[A-Za-z0-9]$/.test(t) && !/[.!?)]$/.test(t)) return true;
+      if (/(?:[\u2026…]|\.{3})\s*\)?$/.test(t)) return true; // explicit ellipsis
+      if (/\p{L}-$/u.test(t)) return true;         // ends with hyphen mid-word
       return false;
     };
     const isInSkipZone = (el) => {
@@ -10171,17 +10674,32 @@ ${_pdfuaXmlLines}
     });
 
     // ── Tier 2: truncation fragments — source-anchored auto-remove. ──
-    // If the truncation fragment also exists in the source (rare but possible for a
-    // legitimate truncated caption or citation), keep it. Otherwise it's a chunk-boundary
-    // stutter and safe to remove. Long truncations (≥ 300 chars) are left alone entirely
-    // rather than decorated — the user can manually edit if they notice.
+    // Only remove explicit truncation markers (trailing ellipsis or mid-word hyphen) that
+    // are NOT vouched for in the source text (as an exact sentence/paragraph/line or verbatim
+    // truncated string) AND are shadowed by a longer complete block in the document starting
+    // with the same normalized prefix (actual chunk-boundary stutter).
+    // Never delete individual <td> cells (which would shift table columns under wrong headers).
+    const rawSourceFolded = (sourceText && typeof sourceText === 'string') ? sourceText.toLowerCase().replace(/\s+/g, ' ').trim() : '';
+    const sourceLineNormSet = new Set();
+    if (sourceText && typeof sourceText === 'string') {
+      sourceText.split(/\r?\n+/).forEach((line) => {
+        const ln = normalizeText(line);
+        if (ln.length >= 20) sourceLineNormSet.add(ln);
+      });
+    }
+    const blockNorms = blocks.map((b) => ({ el: b, norm: normalizeText((b.textContent || '').trim()) }));
     blocks.forEach(el => {
       if (blocksToRemove.has(el)) return;
+      if (el.tagName === 'TD') return;
       const txt = (el.textContent || '').trim();
       if (!isTruncationFragment(txt)) return;
       const norm = normalizeText(txt);
-      if (srcCountOf(norm) > 0) return; // source vouches for the fragment
+      if (norm.length < 20) return;
+      const rawTxtFolded = txt.toLowerCase().replace(/\s+/g, ' ').trim();
+      if (srcCountOf(norm) > 0 || sourceLineNormSet.has(norm) || (rawSourceFolded && rawSourceFolded.includes(rawTxtFolded))) return; // source vouches for the fragment
       if (txt.length >= 300) return;    // too long to auto-remove; leave as-is
+      const hasLongerCompleteTwin = blockNorms.some((other) => other.el !== el && !blocksToRemove.has(other.el) && other.norm.length > norm.length + 5 && other.norm.startsWith(norm));
+      if (!hasLongerCompleteTwin) return;
       blocksToRemove.add(el);
       autoRemoved.push({ text: txt.slice(0, 100) + (txt.length > 100 ? '…' : ''), reason: 'truncation-fragment' });
     });
@@ -10214,9 +10732,10 @@ ${_pdfuaXmlLines}
   // Side-effecting wrapper — reads current HTML from the preview iframe (authoritative, since
   // the user may have edited), runs restoration, writes back via pdfFixResult + re-renders the
   // iframe. Returns the same shape as applyWordRestoration so callers can show a toast.
-  const applyWordRestorationInPlace = (missingList, sourceText) => {
+  const applyWordRestorationInPlace = (missingList, sourceText, options) => {
     try {
-      const currentHtml = (function() {
+      const opts = options && typeof options === 'object' ? options : {};
+      const currentHtml = (typeof opts.sourceHtml === 'string' && opts.sourceHtml) ? opts.sourceHtml : (function() {
         if (pdfPreviewRef && pdfPreviewRef.current) {
           const d = pdfPreviewRef.current.contentDocument || pdfPreviewRef.current.contentWindow?.document;
           if (d) {
@@ -10233,22 +10752,16 @@ ${_pdfuaXmlLines}
         return (pdfFixResult && pdfFixResult.accessibleHtml) || '';
       })();
       const result = applyWordRestoration(currentHtml, missingList, sourceText);
-      // Write the restored HTML back into pdfFixResult so subsequent getPdfPreviewHtml() calls
-      // and exports see it. Then re-render the iframe with the restored HTML EXPLICITLY.
-      // S1 step 8: the old code ALSO patched the shared module var (pdfFixResult = {...}) and
-      // hoped React flushed within 30ms — any other wrapped call in that window re-ran
-      // _bindState and clobbered the patch, letting the pre-restoration iframe snapshot win
-      // and silently REVERT the restoration in preview and export. Explicit data flow instead.
+      if (opts.deferPreviewUpdate) return result;
       if (result.html && result.html !== currentHtml && typeof setPdfFixResult === 'function' && pdfFixResult) {
         if (_normalizeDocumentEpoch(_chunkState && _chunkState.documentEpoch) === _readCurrentRemediationDocumentEpoch()) _chunkState = null;
-        setPdfFixResult({
-          ...pdfFixResult,
+        setPdfFixResult((prev) => prev ? Object.assign({}, prev, {
           accessibleHtml: result.html,
           htmlChars: result.html.length,
           chunkState: null,
           chunkWeightedScore: null,
           chunkReport: null,
-        });
+        }) : prev);
         const _restoredHtml = result.html;
         setTimeout(() => { try { updatePdfPreview(undefined, undefined, undefined, { sourceHtml: _restoredHtml }); } catch(_) {} }, 30);
       }
@@ -10283,7 +10796,7 @@ ${_pdfuaXmlLines}
     try { doc.designMode = 'off'; } catch(e) {}
     // Editor-only chrome (sizer bars, picker grids) never reaches exports.
     const _expClone = doc.documentElement.cloneNode(true);
-    try { _expClone.querySelectorAll('.allo-img-controls, [data-alloflow-picker], [data-alloflow-nomsg], #allo-img-resize-style, #allo-table-refine-style').forEach((el) => el.remove()); } catch (_) {}
+    try { _expClone.querySelectorAll('.allo-img-controls, [data-alloflow-picker], [data-alloflow-nomsg], #allo-img-resize-style, #allo-table-refine-style, #alloflow-stats-overlay, #a11y-quick-report, [data-allo-region-marquee], #allo-blocks-live').forEach((el) => el.remove()); } catch (_) {}
     const html = '<!DOCTYPE html>\n' + _expClone.outerHTML;
     try { doc.designMode = 'on'; } catch(e) {}
     return html;

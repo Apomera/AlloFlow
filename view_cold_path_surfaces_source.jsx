@@ -334,10 +334,10 @@ function LmsAuditBannerView(props) { if (props && typeof props.t === 'function')
     if (typeof setLmsAuditUrls === 'function') setLmsAuditUrls([]);
   };
   return (
-<div data-cold-path-surface="true" role="region" aria-label={t('lms.audit_banner_aria') || 'LMS document queue'} className="bg-gradient-to-r from-green-800 to-emerald-800 text-white px-4 py-3 z-[500]">
+<div data-cold-path-surface="true" data-help-key="lms_audit_banner" role="region" aria-label={t('lms.audit_banner_aria') || 'LMS document queue'} className="bg-gradient-to-r from-green-800 to-emerald-800 text-white px-4 py-3 z-[500]">
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="font-bold text-sm"><span aria-hidden="true">♿ </span>{t(safeLmsUrls.length === 1 ? 'lms.queued_one' : 'lms.queued_other', { count: safeLmsUrls.length }) || `${safeLmsUrls.length} document${safeLmsUrls.length !== 1 ? 's' : ''} queued from LMS`}</span>
-            <button type="button" onClick={handleDismiss} className="min-h-11 bg-black/25 hover:bg-black/35 px-3 py-2 rounded-md text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-emerald-800">{t('lms.dismiss_button') || 'Dismiss'}</button>
+            <button type="button" data-help-key="lms_audit_banner_dismiss" onClick={handleDismiss} className="min-h-11 bg-black/25 hover:bg-black/35 px-3 py-2 rounded-md text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-1 focus-visible:ring-offset-emerald-800">{t('lms.dismiss_button') || 'Dismiss'}</button>
           </div>
           <div className="flex flex-wrap gap-2">
             {safeLmsUrls.map((url, i) => {
@@ -355,7 +355,7 @@ function LmsAuditBannerView(props) { if (props && typeof props.t === 'function')
               }
               const isFetchingThis = fetchingUrl === url;
               return (
-                <button type="button" key={i} disabled={Boolean(fetchingUrl)} aria-busy={isFetchingThis ? 'true' : undefined} onClick={async () => {
+                <button type="button" key={i} data-help-key="lms_audit_banner_fetch" disabled={Boolean(fetchingUrl)} aria-busy={isFetchingThis ? 'true' : undefined} onClick={async () => {
                   const check = _validateSafeLmsUrl(url);
                   if (!check.ok) {
                     if (typeof addToast === 'function') addToast(t('lms.blocked_url', { reason: check.reason }) || `Blocked unsafe LMS document link: ${check.reason}`, 'error');

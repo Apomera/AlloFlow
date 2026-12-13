@@ -265,6 +265,7 @@
     "badge_sandbox": "3D Voxel Studio",
     "badge_guided": "3D Spatial Measurement",
     "intro_subject_badge": "3D Voxel Volume & Surface Area",
-    "intro_schematic_aria": "Unit cube measurement formulas for volume, surface area, and scale factor"
+    "intro_schematic_aria": "Unit cube measurement formulas for volume, surface area, and scale factor",
+    "import_json": "Import Geometry World JSON file"
   }
 }

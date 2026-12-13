@@ -9211,8 +9211,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
 
   window.StemLab.registerTool('geometryWorld', {
     name: 'Geometry World',
+    label: 'Geometry World',
     icon: '\uD83E\uDDF1',
     desc: 'Build and explore in a block-based 3D sandbox. Connect cubes and layers to volume, practice calculation strategies, and explain your reasoning on matching worksheets.',
+    color: 'purple',
     category: 'math',
     aliases: ['geometry', '3D shapes', 'spatial reasoning', 'shape puzzles'],
     _engine: GW_PURE,

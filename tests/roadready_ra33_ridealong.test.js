@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 // Round 33, auto lane (ra33). Ride-Along is the mode a student who cannot use the controls rides in,
 // so it has to drive correctly. This file steps the REAL Ride-Along block of updatePhysics (cut from
@@ -16,10 +17,8 @@ const DTS = [0.2, 0.1, 0.033, 0.016];
 const ROADS = ['residential', 'suburban', 'highway', 'rural', 'night', 'fog', 'rain', 'snow', 'construction', 'school_zone', 'downtown', 'dawn'];
 
 function makeStepper() {
-  const a = src.indexOf('          // ─── Ride-Along autopilot override ───');
-  const b = src.indexOf('          // In Park: no movement at all');
-  if (a < 0 || b < a) throw new Error('Ride-Along block not found');
-  const run = new Function('scope', 'with (scope) { var throttleInput = 0, brakeInput = 0, steerLeft = 0, steerRight = 0, gpSteer = 0;\n' + src.slice(a, b) +
+  const rideAlongSrc = sliceBetween(src, '          // ─── Ride-Along autopilot override ───', '          // In Park: no movement at all', { file: TOOL, label: 'Ride-Along autopilot' });
+  const run = new Function('scope', 'with (scope) { var throttleInput = 0, brakeInput = 0, steerLeft = 0, steerRight = 0, gpSteer = 0;\n' + rideAlongSrc +
     '\nreturn { throttle: throttleInput, brake: brakeInput, steerLeft: steerLeft, steerRight: steerRight }; }');
   return function (opts) {
     const scn = Object.assign({}, RR.SCENARIOS.find((s) => s.id === opts.scenario), opts.weather ? { weather: opts.weather } : {});
@@ -172,7 +171,7 @@ describe('Road Ready ra33: Ride-Along holds its lane and its speed through bends
     expect(RR.rideAlongLookAheadMeters(0)).toBe(5);
     expect(RR.rideAlongLookAheadMeters(10)).toBeCloseTo(12, 9);
     expect(RR.rideAlongLookAheadMeters(40)).toBe(30);
-    const block = src.slice(src.indexOf('          // ─── Ride-Along autopilot override ───'), src.indexOf('          // In Park: no movement at all'));
+    const block = sliceBetween(src, '          // ─── Ride-Along autopilot override ───', '          // In Park: no movement at all', { file: TOOL, label: 'Ride-Along autopilot' });
     expect(block).toContain('var raSteer = rideAlongSteerInput(car, raAim.x, raAim.y, veh.id);');
     expect(block).not.toContain('headingErr * 1.2');
   });
@@ -339,7 +338,7 @@ describe('Road Ready ra33: emergency vehicles', () => {
     // a stop-controlled junction the car has already stopped for is 16 m ahead when the siren starts
     const r = emergencyRun('night', 0.1, { junctionStation: null });
     expect(r.safeAt).not.toBeNull();
-    const block = src.slice(src.indexOf('          // ─── Ride-Along autopilot override ───'), src.indexOf('          // In Park: no movement at all'));
+    const block = sliceBetween(src, '          // ─── Ride-Along autopilot override ───', '          // In Park: no movement at all', { file: TOOL, label: 'Ride-Along autopilot' });
     expect(block).toContain('if (raEmSigAhead > -9 && raEmSigAhead < 22 &&');
     expect(block).toContain('if (raEmJunction && !ras.pulledOver) { raEmergencyHold = false; raEmergencyYield = false; }');
   });
@@ -389,7 +388,7 @@ describe('Road Ready ra33: cyclists, and slowing without a hard brake', () => {
   });
 
   it('a lower speed target is reached at the comfortable rate; only a stop planner may brake harder', () => {
-    const block = src.slice(src.indexOf('          // ─── Ride-Along autopilot override ───'), src.indexOf('          // In Park: no movement at all'));
+    const block = sliceBetween(src, '          // ─── Ride-Along autopilot override ───', '          // In Park: no movement at all', { file: TOOL, label: 'Ride-Along autopilot' });
     expect(block).toContain('brakeInput = Math.min(brakeInput, Math.max(raStopBrake, RR_RIDEALONG_GRIP_SHARE * frictionCoef(scn.weather) / 1.05));');
     // behind a moving leader, closer than the comfort envelope but with room for a firm stop: the comfortable rate
     for (const [gap, v, lead, weather] of [[59, 25.5, 27.9, 'clear'], [30, 16, 15, 'clear'], [40, 13, 13, 'rain'], [45, 8, 8, 'snow']]) {

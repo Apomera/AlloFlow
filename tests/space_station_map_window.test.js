@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { parseExpressionAt } from 'acorn';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
-const source = readFileSync('stem_lab/stem_tool_spacestation.js', 'utf8');
+const FILE = 'stem_lab/stem_tool_spacestation.js';
+const source = readFileSync(FILE, 'utf8');
 const vendor = {};
 runInNewContext(readFileSync('vendor/three-r128/three.min.js', 'utf8'), vendor);
 const THREE = vendor.THREE;
@@ -12,29 +14,25 @@ function expression(start) {
   const node = parseExpressionAt(source, start, { ecmaVersion: 'latest' });
   return source.slice(node.start, node.end);
 }
-function namedFunction(name) { return expression(source.indexOf('function ' + name + '(')); }
+function namedFunction(name) { return expression(indexOfOrThrow(source, 'function ' + name + '(', { file: FILE, label: name })); }
 const geometryFactory = new Function('return ' + namedFunction('issDestinyWindowGeometry'))();
 const hardwareFactory = new Function('return ' + namedFunction('issModuleHardwareGeometry'))();
 const cupolaFactory = new Function('return ' + namedFunction('issCupolaGeometry'))();
 const cameraHelpers = new Function(namedFunction('issFlightNumber') + '\n' + namedFunction('issMapCameraFit') + '\n' +
   namedFunction('issMapCameraPose') + '\nreturn {fit:issMapCameraFit,pose:issMapCameraPose};')();
-const modules = runInNewContext(expression(source.indexOf('[', source.indexOf('  var MODULES ='))), { ISS_TRUSS_Y: 0 });
+const modulesStart = indexOfOrThrow(source, '  var MODULES =', { file: FILE, label: 'MODULES' });
+const modules = runInNewContext(expression(indexOfOrThrow(source, '[', { from: modulesStart, file: FILE, label: 'MODULES [' })), { ISS_TRUSS_Y: 0 });
 const destiny = modules.find(module => module.id === 'destiny');
-const loopStart = source.indexOf('MODULES.forEach(function (m)');
+const loopStart = indexOfOrThrow(source, 'MODULES.forEach(function (m)', { file: FILE, label: 'MODULES.forEach' });
 const assemblyStart = source.lastIndexOf('          var station =', loopStart);
-const assemblyEnd = source.indexOf('          // Shared cell and insulation atlases', loopStart);
-if (assemblyStart < 0 || assemblyEnd < loopStart) throw new Error('Station module assembly block not found');
+const assemblyEnd = indexOfOrThrow(source, '          // Shared cell and insulation atlases', { from: loopStart, file: FILE, label: 'station assembly end' });
+if (assemblyStart < 0) throw new Error('Station module assembly block not found');
 const assembly = source.slice(assemblyStart, assemblyEnd);
-const fitStart = source.indexOf('cv._issFitCamera = function');
-const fitFunction = expression(source.indexOf('function', fitStart));
-const updateStart = source.indexOf('            var lampOn =', assemblyEnd);
-const updateEnd = source.indexOf('            if (curSel)', updateStart);
-if (updateStart < 0 || updateEnd < updateStart) throw new Error('Station lighting/detail update block not found');
-const detailUpdate = source.slice(updateStart, updateEnd);
-const cleanupStart = source.indexOf('var geometries = new Set()', assemblyEnd);
-const cleanupEnd = source.indexOf('renderer.dispose();', cleanupStart) + 'renderer.dispose();'.length;
-if (cleanupStart < 0 || cleanupEnd < cleanupStart) throw new Error('Station resource cleanup block not found');
-const cleanupBody = source.slice(cleanupStart, cleanupEnd);
+const fitStart = indexOfOrThrow(source, 'cv._issFitCamera = function', { file: FILE, label: '_issFitCamera' });
+const fitFunction = expression(indexOfOrThrow(source, 'function', { from: fitStart, file: FILE, label: '_issFitCamera fn' }));
+const afterAssembly = source.slice(assemblyEnd);
+const detailUpdate = sliceBetween(afterAssembly, '            var lampOn =', '            if (curSel)', { file: FILE, label: 'detailUpdate' });
+const cleanupBody = sliceBetween(afterAssembly, 'var geometries = new Set()', 'renderer.dispose();', { file: FILE, label: 'cleanupBody', includeEnd: true });
 
 const resources = new Set();
 function track(resource) {
@@ -366,8 +364,8 @@ describe('Destiny science-window renderer integration', () => {
     const context = setupCamera(fixture());
     Object.assign(context, { finishMotionDrag: vi.fn(), settleCameraFit: vi.fn(), cancelCameraTween: vi.fn() });
     runInNewContext(namedFunction('applyCameraPose'), context);
-    const orbitStart = source.indexOf('cv._issCameraOrbit = function');
-    runInNewContext('cv._issCameraOrbit = ' + expression(source.indexOf('function', orbitStart)) + ';', context);
+    const orbitStart = indexOfOrThrow(source, 'cv._issCameraOrbit = function', { file: FILE, label: '_issCameraOrbit' });
+    runInNewContext('cv._issCameraOrbit = ' + expression(indexOfOrThrow(source, 'function', { from: orbitStart, file: FILE, label: '_issCameraOrbit fn' })) + ';', context);
     const moves = [
       ...Array.from({ length: 30 }, () => [0, -.09]),
       ...Array.from({ length: 30 }, () => [0, .09]),

@@ -1645,6 +1645,12 @@
     "live_structural_telemetry": "Live structural telemetry",
     "starter_bridge_presets": "Starter bridge presets",
     "presets_label": "Benchmarks",
-    "presets_locked_challenge": "Finish or exit the active design challenge to load starter presets"
+    "presets_locked_challenge": "Finish or exit the active design challenge to load starter presets",
+    "portfolio_copied": "Engineering portfolio copied to clipboard",
+    "copy_failed": "Copy failed — try Download .txt",
+    "portfolio_downloaded": "Downloaded bridge-lab-portfolio.txt",
+    "download_failed": "Could not download file",
+    "copy_portfolio": "📋 Copy portfolio",
+    "download_portfolio": "⬇ Download .txt"
   }
 }

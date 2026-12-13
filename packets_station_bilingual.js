@@ -3651,6 +3651,7 @@
     var extended = classDelivery === 'all' || (Array.isArray(activities) && activities.some(function (id) {
       return Object.prototype.hasOwnProperty.call(WORD_SOUND_DIRECTIONS.es, id)
         || ['orthography', 'isolation', 'manipulation', 'rhyming', 'sound_sort', 'word_families',
+          'math_ccc', 'math_rehearsal', 'vocab_meaning',
           'read_along', 'maze_reading', 'choice_board', 'concept_sort', 'sequence_order', 'tiered_writing',
           'compiled_quiz', 'compiled_cloze', 'branching_adventure', 'anchor_study'].indexOf(id) >= 0
         || /^(?:life|manip|sel|stem)_/.test(String(id || ''));
@@ -3676,10 +3677,11 @@
           wait: help.wait, received: help.received, retry: help.retry
         });
         if (Array.isArray(activities)) activities.forEach(function (id) {
-          if (!/^(vocab_meaning|math_ccc|rhyming|isolation)$/.test(id) || !help[id]) return;
+          var hKey = id === 'math_rehearsal' ? 'math_ccc' : id;
+          if (!/^(vocab_meaning|math_ccc|rhyming|isolation)$/.test(hKey) || !help[hKey]) return;
           if (id === 'vocab_meaning') Object.assign(packs[code].classNotes, { hint: help.hint, example: help.example });
           if (!packs[code].directions) packs[code].directions = {};
-          packs[code].directions[id] = help[id];
+          packs[code].directions[id] = help[hKey];
         });
       }
       if (READING_DIRECTIONS[code] && Array.isArray(activities) && activities.indexOf('read_along') >= 0) {

@@ -788,6 +788,8 @@
       sheet.hidden = true;
       if (docxBtn) docxBtn.hidden = true;
       if (printHtmlBtn) printHtmlBtn.hidden = true;
+      if ($('view-di-script')) $('view-di-script').hidden = true;
+      if ($('download-di-script')) $('download-di-script').hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
@@ -1008,6 +1010,8 @@
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
     if (printHtmlBtn) printHtmlBtn.hidden = false;
+    if ($('view-di-script')) $('view-di-script').hidden = false;
+    if ($('download-di-script')) $('download-di-script').hidden = false;
     if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
   }
 
@@ -1414,6 +1418,35 @@
     });
   }
 
+  function buildSelCoachingCfg(cfg) {
+    var active = cfg || builtCfg || (state ? buildLessonConfig() : null) || {};
+    var blocks = active.activity === 'mixed' && Array.isArray(active.blocks)
+      ? active.blocks
+      : [{ activity: active.activity, items: Array.isArray(active.items) ? active.items : [] }];
+    var acts = [];
+    var steps = [];
+    blocks.forEach(function (blk) {
+      if (!blk) return;
+      if (blk.activity && acts.indexOf(blk.activity) < 0) acts.push(blk.activity);
+      var it = Array.isArray(blk.items) && blk.items[0];
+      if (!it) return;
+      if (it.firstLabel && it.thenLabel) steps.push('First: ' + it.firstLabel + ' -> Then: ' + it.thenLabel);
+      if (Array.isArray(it.steps)) {
+        it.steps.forEach(function (st) {
+          var t = typeof st === 'string' ? st : (st && (st.text || st.label));
+          if (t) steps.push(t);
+        });
+      }
+      if (it.breakCardTitle) steps.push('Practice using "' + it.breakCardTitle + '" calmly');
+    });
+    return {
+      title: active.title || (state && state.title) || 'Focus, Calm & UDL Toolkit',
+      activities: acts,
+      steps: steps,
+      homeLanguages: active.homeLanguages || (state && state.homeLanguages) || [],
+    };
+  }
+
   function downloadSelClassroomBundle(overrides) {
     if (!built || !builtCfg) buildNow();
     var opts = getPrintOpts(overrides);
@@ -1443,6 +1476,13 @@
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
           bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word toolkit handout (.docx)' });
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildSelCoachingScriptHtml === 'function') {
+          var selScriptHtml = window.AlloPacketHandoff.buildSelCoachingScriptHtml(buildSelCoachingCfg(builtCfg));
+          if (selScriptHtml) {
+            zip.add('04-Teacher-Coaching-Script.html', enc.encode(selScriptHtml));
+            bundleFiles.push({ name: '04-Teacher-Coaching-Script.html', role: 'Teacher coaching', note: 'Teach-When-Calm Direct Instruction coaching script' });
+          }
         }
         if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
           zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
@@ -1860,6 +1900,10 @@
       handoff.takeDraft().then(function (draft) {
         if (draft && (draft.kind === 'sel' || draft.kind === 'sel_toolkit')) applySelDraft(draft);
       }, function () {});
+    } else if (/(?:^#|&)script=1(?:&|$)/i.test(h)) {
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+      gotoStep(3, false);
+      if ($('view-di-script') && !$('view-di-script').hidden) $('view-di-script').click();
     }
   }
 
@@ -1974,6 +2018,41 @@
         sheet.hidden = false;
         announce('Opening print dialog for the desk toolkit sheet.');
         try { window.print(); } catch (_) {}
+      });
+    }
+    var viewSelDiBtn = $('view-di-script');
+    if (viewSelDiBtn) {
+      viewSelDiBtn.addEventListener('click', function () {
+        if (!built || !builtCfg) buildNow();
+        var ho = window.AlloPacketHandoff;
+        var payload = buildSelCoachingCfg(builtCfg);
+        var openWith = function (pc) {
+          if (pc && typeof pc.openSelCoachingScript === 'function') { pc.openSelCoachingScript(payload); return true; }
+          return false;
+        };
+        if (openWith(window.AlloPacketPrintCards)) return;
+        if (ho && typeof ho.ensurePrintCards === 'function') {
+          ho.ensurePrintCards(document, window).then(function (pc) {
+            if (!openWith(pc) && $('download-di-script')) $('download-di-script').click();
+          }, function () {
+            if ($('download-di-script')) $('download-di-script').click();
+          });
+        } else if ($('download-di-script')) {
+          $('download-di-script').click();
+        }
+      });
+    }
+    var dlSelDiBtn = $('download-di-script');
+    if (dlSelDiBtn) {
+      dlSelDiBtn.addEventListener('click', function () {
+        if (!built || !builtCfg) buildNow();
+        var ho = window.AlloPacketHandoff;
+        if (!ho || typeof ho.buildSelCoachingScriptHtml !== 'function') return;
+        var html = ho.buildSelCoachingScriptHtml(buildSelCoachingCfg(builtCfg));
+        if (!html) return;
+        var stem = String((builtCfg && builtCfg.title) || 'sel-toolkit').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'sel-toolkit';
+        downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), stem + '-coaching-script.html');
+        announce('Downloaded Teach-When-Calm coaching script.');
       });
     }
     var docxBtn = $('download-docx');

@@ -143,7 +143,8 @@
     render: function (ctx) {
       var React = ctx.React;
       var h = React.createElement;
-      var t = ctx.t || function (k, fb) { return fb != null ? fb : k; };
+      var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === '' || v === k) ? (fb != null ? fb : k) : v; };
+      var t = __alloT;
       var announceToSR = ctx.announceToSR;
       var setLabToolData = ctx.setToolData;
       var setStemLabTool = ctx.setStemLabTool;
@@ -171,9 +172,27 @@
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _sel = React.useState(''); var selectedSlug = _sel[0], setSelectedSlug = _sel[1];
 
-      var selectedStarter = SIM_STARTERS[0];
-      for (var si = 0; si < SIM_STARTERS.length; si++) {
-        if (SIM_STARTERS[si].slug === selectedSlug) { selectedStarter = SIM_STARTERS[si]; break; }
+      var simStarters = [
+        { slug: '', label: __alloT('stem.simShelf.starter_all_label', 'Browse All 16'), domain: __alloT('stem.simShelf.starter_all_domain', 'All Domains'), grades: __alloT('stem.simShelf.starter_all_grades', 'Gr 2–12'), accent: '#f59e0b',
+          cue: __alloT('stem.simShelf.starter_all_cue', 'Pick any physics, chemistry, biology, or math simulation from the full PhET shelf.') },
+        { slug: 'forces-and-motion-basics', label: __alloT('stem.simShelf.starter_forces_label', 'Forces & Motion'), domain: __alloT('stem.simShelf.starter_forces_domain', 'Mechanics'), grades: __alloT('stem.simShelf.starter_forces_grades', 'Gr 3–8'), accent: '#f97316',
+          cue: __alloT('stem.simShelf.starter_forces_cue', 'Test balanced vs. unbalanced forces, friction, and net force arrows before running the cart.') },
+        { slug: 'energy-skate-park-basics', label: __alloT('stem.simShelf.starter_energy_label', 'Energy Skate Park'), domain: __alloT('stem.simShelf.starter_energy_domain', 'Energy'), grades: __alloT('stem.simShelf.starter_energy_grades', 'Gr 4–9'), accent: '#eab308',
+          cue: __alloT('stem.simShelf.starter_energy_cue', 'Predict how kinetic, potential, and thermal energy trade off across ramps and friction.') },
+        { slug: 'circuit-construction-kit-dc-virtual-lab', label: __alloT('stem.simShelf.starter_circuit_dc_label', 'Circuit Kit (DC)'), domain: __alloT('stem.simShelf.starter_circuit_dc_domain', 'Electricity'), grades: __alloT('stem.simShelf.starter_circuit_dc_grades', 'Gr 5–12'), accent: '#38bdf8',
+          cue: __alloT('stem.simShelf.starter_circuit_dc_cue', 'Wire bulbs, switches, and meters to compare voltage and current in real time.') },
+        { slug: 'bending-light', label: __alloT('stem.simShelf.starter_light_label', 'Bending Light'), domain: __alloT('stem.simShelf.starter_light_domain', 'Optics'), grades: __alloT('stem.simShelf.starter_light_grades', 'Gr 6–12'), accent: '#a78bfa',
+          cue: __alloT('stem.simShelf.starter_light_cue', 'Aim a laser across glass, water, and prisms to observe reflection and refraction angles.') },
+        { slug: 'gravity-and-orbits', label: __alloT('stem.simShelf.starter_gravity_label', 'Gravity & Orbits'), domain: __alloT('stem.simShelf.starter_gravity_domain', 'Space'), grades: __alloT('stem.simShelf.starter_gravity_grades', 'Gr 5–10'), accent: '#60a5fa',
+          cue: __alloT('stem.simShelf.starter_gravity_cue', 'Adjust planet mass and velocity to predict circular, elliptical, or escape trajectories.') },
+        { slug: 'natural-selection', label: __alloT('stem.simShelf.starter_selection_label', 'Natural Selection'), domain: __alloT('stem.simShelf.starter_selection_domain', 'Biology'), grades: __alloT('stem.simShelf.starter_selection_grades', 'Gr 6–12'), accent: '#34d399',
+          cue: __alloT('stem.simShelf.starter_selection_cue', 'Introduce traits and environmental pressures to track how populations shift over generations.') },
+        { slug: 'fraction-matcher', label: __alloT('stem.simShelf.starter_fractions_label', 'Fraction Matcher'), domain: __alloT('stem.simShelf.starter_fractions_domain', 'Math'), grades: __alloT('stem.simShelf.starter_fractions_grades', 'Gr 2–6'), accent: '#fb7185',
+          cue: __alloT('stem.simShelf.starter_fractions_cue', 'Match visual area models, number lines, and equivalent fractions across challenge levels.') }
+      ];
+      var selectedStarter = simStarters[0];
+      for (var si = 0; si < simStarters.length; si++) {
+        if (simStarters[si].slug === selectedSlug) { selectedStarter = simStarters[si]; break; }
       }
 
       var aiOn = !!(ctx.aiHintsEnabled && typeof ctx.callGemini === 'function');
@@ -251,20 +270,20 @@
         try { w = window.open(url, 'alloflow-sim-shelf', 'width=1280,height=840'); } catch (_) { w = null; }
         if (!w) {
           setPopupState('blocked');
-          if (announceToSR) announceToSR(t('stem.simShelf.popup_blocked', 'The Sim Shelf window was blocked. Allow pop-ups for this page, then try again.'));
+          if (announceToSR) announceToSR(__alloT('stem.simShelf.popup_blocked', 'The Sim Shelf window was blocked. Allow pop-ups for this page, then try again.'));
           return;
         }
         _win.current = w;
         _simshelfPopup = w;
         setPopupState('opening');
         bumpSlice('openedCount');
-        if (announceToSR) announceToSR(t('stem.simShelf.opened_sr', 'Opened the Sim Shelf in a new window.'));
+        if (announceToSR) announceToSR(__alloT('stem.simShelf.opened_sr', 'Opened the Sim Shelf in a new window.'));
       }
 
       function returnToCatalog() {
         if (typeof setStemLabTool !== 'function') return;
         setStemLabTool(null);
-        if (announceToSR) announceToSR(t('stem.simShelf.returned_catalog_sr', 'Returned to the STEAM Lab tools.'));
+        if (announceToSR) announceToSR(__alloT('stem.simShelf.returned_catalog_sr', 'Returned to the STEAM Lab tools.'));
       }
 
       function stopSimSpeech() {
@@ -290,17 +309,17 @@
       }
       function buildShelfSummary() {
         return [
-          'Sim Shelf — Inquiry Session Summary',
-          'Selected starter: ' + selectedStarter.label + ' (' + selectedStarter.domain + ', ' + selectedStarter.grades + ')',
-          'Inquiry cue: ' + selectedStarter.cue,
-          'Progress: Opened ' + openedCount + ' | Predicted ' + predictedCount + ' | Debriefed ' + debriefCount,
-          'Protocol: 1. Predict first -> 2. Explore simulation -> 3. Explain & compare with your prediction.'
+          __alloT('stem.simShelf.summary_heading', 'Sim Shelf — Inquiry Session Summary'),
+          __alloT('stem.simShelf.summary_selected_prefix', 'Selected starter: ') + selectedStarter.label + ' (' + selectedStarter.domain + ', ' + selectedStarter.grades + ')',
+          __alloT('stem.simShelf.summary_cue_prefix', 'Inquiry cue: ') + selectedStarter.cue,
+          __alloT('stem.simShelf.summary_progress_prefix', 'Progress: Opened ') + openedCount + ' | ' + __alloT('stem.simShelf.summary_predicted_label', 'Predicted ') + predictedCount + ' | ' + __alloT('stem.simShelf.summary_debriefed_label', 'Debriefed ') + debriefCount,
+          __alloT('stem.simShelf.summary_protocol', 'Protocol: 1. Predict first -> 2. Explore simulation -> 3. Explain & compare with your prediction.')
         ].join('\n') + '\n';
       }
       function copyShelfSummary() {
         var text = buildShelfSummary();
         var done = function (ok) {
-          var msg = ok ? t('stem.simShelf.summary_copied', 'Inquiry summary copied to clipboard.') : t('stem.simShelf.summary_copy_failed', 'Copy unavailable; use Download .txt instead.');
+          var msg = ok ? __alloT('stem.simShelf.summary_copied', 'Inquiry summary copied to clipboard.') : __alloT('stem.simShelf.summary_copy_failed', 'Copy unavailable; use Download .txt instead.');
           if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
           if (announceToSR) announceToSR(msg);
         };
@@ -325,7 +344,7 @@
             ok = true;
           }
         } catch (_) {}
-        var msg = ok ? t('stem.simShelf.summary_downloaded', 'Inquiry summary downloaded.') : t('stem.simShelf.summary_download_failed', 'Download unavailable in this browser.');
+        var msg = ok ? __alloT('stem.simShelf.summary_downloaded', 'Inquiry summary downloaded.') : __alloT('stem.simShelf.summary_download_failed', 'Download unavailable in this browser.');
         if (typeof ctx.addToast === 'function') ctx.addToast(msg, ok ? 'success' : 'error');
         if (announceToSR) announceToSR(msg);
       }
@@ -367,14 +386,14 @@
       };
 
       var statusMeta = popupState === 'open'
-        ? { color: isContrast ? '#66ff66' : (isLight ? '#047857' : '#6ee7b7'), dot: '#10b981', text: t('stem.simShelf.open_note', 'Sim Shelf is open. Keep this AlloFlow window open too — it powers the AI coach.') }
+        ? { color: isContrast ? '#66ff66' : (isLight ? '#047857' : '#6ee7b7'), dot: '#10b981', text: __alloT('stem.simShelf.open_note', 'Sim Shelf is open. Keep this AlloFlow window open too — it powers the AI coach.') }
         : popupState === 'opening'
-          ? { color: isContrast ? '#00ffff' : (isLight ? '#0369a1' : '#7dd3fc'), dot: '#38bdf8', text: t('stem.simShelf.opening_note', 'Opening Sim Shelf. If it does not appear, check your pop-up settings.') }
+          ? { color: isContrast ? '#00ffff' : (isLight ? '#0369a1' : '#7dd3fc'), dot: '#38bdf8', text: __alloT('stem.simShelf.opening_note', 'Opening Sim Shelf. If it does not appear, check your pop-up settings.') }
           : popupState === 'blocked'
-            ? { color: isContrast ? '#ffff00' : (isLight ? '#b45309' : '#fcd34d'), dot: '#f59e0b', text: t('stem.simShelf.blocked_note', 'Pop-up blocked — allow pop-ups for this page and try again.') }
+            ? { color: isContrast ? '#ffff00' : (isLight ? '#b45309' : '#fcd34d'), dot: '#f59e0b', text: __alloT('stem.simShelf.blocked_note', 'Pop-up blocked — allow pop-ups for this page and try again.') }
             : popupState === 'closed'
-              ? { color: pal.muted, dot: '#94a3b8', text: t('stem.simShelf.closed_note', 'Sim Shelf was closed. You can reopen it whenever you are ready.') }
-              : { color: pal.muted, dot: aiOn ? '#fbbf24' : '#94a3b8', text: t('stem.simShelf.ready_note', 'Ready to launch — pick a starter simulation below or open the full 16-sim shelf.') };
+              ? { color: pal.muted, dot: '#94a3b8', text: __alloT('stem.simShelf.closed_note', 'Sim Shelf was closed. You can reopen it whenever you are ready.') }
+              : { color: pal.muted, dot: aiOn ? '#fbbf24' : '#94a3b8', text: __alloT('stem.simShelf.ready_note', 'Ready to launch — pick a starter simulation below or open the full 16-sim shelf.') };
 
       var step1Done = predictedCount >= 1;
       var step2Done = openedCount >= 1;
@@ -412,20 +431,20 @@
                 color: isContrast ? '#ffff00' : '#ffffff',
                 border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(253,230,138,0.4)')
               },
-              'aria-label': t('stem.simShelf.back_to_tools', 'Back to STEAM Lab tools')
+              'aria-label': __alloT('stem.simShelf.back_to_tools', 'Back to STEAM Lab tools')
             },
               ArrowLeft ? h(ArrowLeft, { size: 16 }) : null,
-              h('span', null, t('stem.simShelf.back_to_tools', 'Back to STEAM Lab tools'))
+              h('span', null, __alloT('stem.simShelf.back_to_tools', 'Back to STEAM Lab tools'))
             ),
             h('div', { className: 'flex flex-wrap items-center gap-2 ml-auto', style: { minWidth: 0 } },
               h('span', {
                 className: 'rounded-full px-2.5 py-1 text-xs font-bold tabular-nums',
                 style: { backgroundColor: pal.pillBg, color: pal.pillText, border: '1px solid ' + pal.pillBorder }
-              }, t('stem.simShelf.pill_count', '16 PhET Sims')),
+              }, __alloT('stem.simShelf.pill_count', '16 PhET Sims')),
               h('span', {
                 className: 'rounded-full px-2.5 py-1 text-xs font-bold',
                 style: { backgroundColor: pal.pillBg, color: isContrast ? '#ffffff' : (aiOn ? '#6ee7b7' : '#e2e8f0'), border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.28)') }
-              }, aiOn ? t('stem.simShelf.pill_ai_on', 'AI Coach Ready') : t('stem.simShelf.pill_ai_off', 'Self-Guided Prompts'))
+              }, aiOn ? __alloT('stem.simShelf.pill_ai_on', 'AI Coach Ready') : __alloT('stem.simShelf.pill_ai_off', 'Self-Guided Prompts'))
             )
           ),
           h('div', { className: 'mt-3.5 flex items-start gap-3.5' },
@@ -475,11 +494,11 @@
               h('span', {
                 className: 'inline-block rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider',
                 style: { backgroundColor: isContrast ? '#000000' : 'rgba(245,158,11,0.25)', color: isContrast ? '#ffff00' : '#fef3c7', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(253,230,138,0.45)') }
-              }, t('stem.simShelf.subject_badge', 'STEM Inquiry · Predict → Explore → Explain')),
+              }, __alloT('stem.simShelf.subject_badge', 'STEM Inquiry · Predict → Explore → Explain')),
               h('h2', { className: 'mt-1 text-lg sm:text-xl font-extrabold tracking-tight text-white' },
                 t('stem.simShelf.title', '🧪 Sim Shelf — predict first, then play')),
               h('p', { className: 'mt-1 text-xs sm:text-sm leading-relaxed', style: { color: isContrast ? '#ffffff' : '#fef3c7' } },
-                t('stem.simShelf.blurb', 'Sixteen hand-picked PhET simulations — forces, energy, circuits, light, matter, orbits, evolution, fractions, probability and more — each wrapped in a Predict → Explore → Explain coach. You lock in a guess BEFORE touching the sim; afterwards the coach compares your prediction with what you actually saw and asks one good question.'))
+                __alloT('stem.simShelf.blurb', 'Sixteen hand-picked PhET simulations — forces, energy, circuits, light, matter, orbits, evolution, fractions, probability and more — each wrapped in a Predict → Explore → Explain coach. You lock in a guess BEFORE touching the sim; afterwards the coach compares your prediction with what you actually saw and asks one good question.'))
             )
           )
         ),
@@ -494,17 +513,17 @@
           },
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2.5' },
               h('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: isContrast ? '#ffff00' : '#fde68a' } },
-                t('stem.simShelf.stage_heading', 'Inquiry Protocol Stage')),
+                __alloT('stem.simShelf.stage_heading', 'Inquiry Protocol Stage')),
               h('span', { className: 'text-xs font-semibold tabular-nums', style: { color: '#e2e8f0' } },
-                t('stem.simShelf.telemetry_line', 'Opened: ') + openedCount + ' · ' +
-                t('stem.simShelf.telemetry_pred', 'Predicted: ') + predictedCount + ' · ' +
-                t('stem.simShelf.telemetry_debrief', 'Debriefed: ') + debriefCount)
+                __alloT('stem.simShelf.telemetry_line', 'Opened: ') + openedCount + ' · ' +
+                __alloT('stem.simShelf.telemetry_pred', 'Predicted: ') + predictedCount + ' · ' +
+                __alloT('stem.simShelf.telemetry_debrief', 'Debriefed: ') + debriefCount)
             ),
             h('svg', {
               viewBox: '0 0 640 132',
               className: 'w-full h-auto block',
               role: 'img',
-              'aria-label': t('stem.simShelf.stage_svg_aria', 'Predict, Explore, and Explain inquiry workflow diagram showing current session progress')
+              'aria-label': __alloT('stem.simShelf.stage_svg_aria', 'Predict, Explore, and Explain inquiry workflow diagram showing current session progress')
             },
               h('defs', null,
                 h('radialGradient', { id: 'ss-stage-glow', cx: '50%', cy: '45%', r: '62%' },
@@ -546,9 +565,9 @@
               !isContrast && h('circle', { className: 'ss-hub-beacon ss-deco-glow', cx: 36, cy: 48, r: 12.5, fill: step1Done ? pal.stepDone : pal.stepAccent }),
               h('circle', { cx: 36, cy: 48, r: 9, fill: step1Done ? pal.stepDone : pal.stepAccent }),
               h('text', { x: 36, y: 52, textAnchor: 'middle', fill: '#0f172a', fontSize: 11, fontWeight: 800 }, '1'),
-              h('text', { x: 54, y: 52, fill: '#ffffff', fontSize: 12, fontWeight: 700 }, t('stem.simShelf.svg_step1', 'PREDICT FIRST')),
-              h('text', { x: 28, y: 74, fill: '#cbd5e1', fontSize: 11 }, t('stem.simShelf.svg_step1_sub', 'Commit a guess before')),
-              h('text', { x: 28, y: 89, fill: '#cbd5e1', fontSize: 11 }, t('stem.simShelf.svg_step1_sub2', 'touching controls.')),
+              h('text', { x: 54, y: 52, fill: '#ffffff', fontSize: 12, fontWeight: 700 }, __alloT('stem.simShelf.svg_step1', 'PREDICT FIRST')),
+              h('text', { x: 28, y: 74, fill: '#cbd5e1', fontSize: 11 }, __alloT('stem.simShelf.svg_step1_sub', 'Commit a guess before')),
+              h('text', { x: 28, y: 89, fill: '#cbd5e1', fontSize: 11 }, __alloT('stem.simShelf.svg_step1_sub2', 'touching controls.')),
 
               // Step 2: EXPLORE
               !isContrast && step2Done && h('rect', { className: 'ss-deco-glow', x: 234, y: 28, width: 176, height: 72, rx: 10, fill: 'none', stroke: pal.stepDone, strokeWidth: 5, opacity: 0.2 }),
@@ -557,8 +576,8 @@
               !isContrast && h('circle', { className: 'ss-hub-beacon ss-deco-glow', cx: 254, cy: 48, r: 12.5, fill: step2Done ? pal.stepDone : '#38bdf8', style: { animationDelay: '0.6s' } }),
               h('circle', { cx: 254, cy: 48, r: 9, fill: step2Done ? pal.stepDone : '#38bdf8' }),
               h('text', { x: 254, y: 52, textAnchor: 'middle', fill: '#0f172a', fontSize: 11, fontWeight: 800 }, '2'),
-              h('text', { x: 272, y: 52, fill: '#ffffff', fontSize: 12, fontWeight: 700 }, t('stem.simShelf.svg_step2', 'EXPLORE SIM')),
-              h('text', { x: 246, y: 74, fill: '#cbd5e1', fontSize: 11 }, t('stem.simShelf.svg_step2_sub', 'Test variables live in')),
+              h('text', { x: 272, y: 52, fill: '#ffffff', fontSize: 12, fontWeight: 700 }, __alloT('stem.simShelf.svg_step2', 'EXPLORE SIM')),
+              h('text', { x: 246, y: 74, fill: '#cbd5e1', fontSize: 11 }, __alloT('stem.simShelf.svg_step2_sub', 'Test variables live in')),
               h('text', { x: 246, y: 89, fill: '#cbd5e1', fontSize: 11 }, selectedStarter.label.slice(0, 24)),
 
               // Step 3: EXPLAIN
@@ -568,9 +587,9 @@
               !isContrast && h('circle', { className: 'ss-hub-beacon ss-deco-glow', cx: 470, cy: 48, r: 12.5, fill: step3Done ? pal.stepDone : '#a78bfa', style: { animationDelay: '1.2s' } }),
               h('circle', { cx: 470, cy: 48, r: 9, fill: step3Done ? pal.stepDone : '#a78bfa' }),
               h('text', { x: 470, y: 52, textAnchor: 'middle', fill: '#0f172a', fontSize: 11, fontWeight: 800 }, '3'),
-              h('text', { x: 488, y: 52, fill: '#ffffff', fontSize: 12, fontWeight: 700 }, t('stem.simShelf.svg_step3', 'EXPLAIN & CHECK')),
-              h('text', { x: 462, y: 74, fill: '#cbd5e1', fontSize: 11 }, t('stem.simShelf.svg_step3_sub', 'Compare prediction vs.')),
-              h('text', { x: 462, y: 89, fill: '#cbd5e1', fontSize: 11 }, aiOn ? t('stem.simShelf.svg_step3_ai', 'Socratic AI debrief.') : t('stem.simShelf.svg_step3_self', 'reflection prompts.')),
+              h('text', { x: 488, y: 52, fill: '#ffffff', fontSize: 12, fontWeight: 700 }, __alloT('stem.simShelf.svg_step3', 'EXPLAIN & CHECK')),
+              h('text', { x: 462, y: 74, fill: '#cbd5e1', fontSize: 11 }, __alloT('stem.simShelf.svg_step3_sub', 'Compare prediction vs.')),
+              h('text', { x: 462, y: 89, fill: '#cbd5e1', fontSize: 11 }, aiOn ? __alloT('stem.simShelf.svg_step3_ai', 'Socratic AI debrief.') : __alloT('stem.simShelf.svg_step3_self', 'reflection prompts.')),
 
               // Active target caption inside viewBox
               h('text', { x: 20, y: 123, fill: isContrast ? '#ffff00' : '#fde68a', fontSize: 11, fontWeight: 600 },
@@ -585,16 +604,16 @@
           !presetsLocked && h('div', { className: 'flex flex-col gap-2', style: { minWidth: 0 } },
             h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
               h('span', { className: 'text-xs font-bold uppercase tracking-wider', style: { color: pal.accentText } },
-                t('stem.simShelf.starters_label', 'Quick-Launch Starter Simulations')),
+                __alloT('stem.simShelf.starters_label', 'Quick-Launch Starter Simulations')),
               h('span', { className: 'text-xs', style: { color: pal.muted } },
                 selectedStarter.domain + ' · ' + selectedStarter.grades)
             ),
             h('div', {
               role: 'group',
-              'aria-label': t('stem.simShelf.starters_group_aria', 'Starter simulation presets'),
+              'aria-label': __alloT('stem.simShelf.starters_group_aria', 'Starter simulation presets'),
               className: 'flex flex-wrap gap-2'
             },
-              SIM_STARTERS.map(function (item) {
+              simStarters.map(function (item) {
                 var active = item.slug === selectedSlug;
                 return h('button', {
                   key: item.slug || 'all',
@@ -623,7 +642,7 @@
                 onClick: function () { speakSimText(selectedStarter.label + ', ' + selectedStarter.domain + ', ' + selectedStarter.grades + '. ' + selectedStarter.cue); },
                 className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none shrink-0',
                 style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
-              }, '🔊 ' + t('stem.simShelf.listen_cue', 'Listen'))
+              }, '🔊 ' + __alloT('stem.simShelf.listen_cue', 'Listen'))
             )
           ),
 
@@ -642,10 +661,10 @@
                 border: (isContrast ? '2px' : '1px') + ' solid ' + pal.ctaBorder,
                 boxShadow: isContrast ? 'none' : '0 6px 16px -4px rgba(180, 83, 9, 0.45)'
               },
-              title: t('stem.simShelf.open_title', 'Open the Sim Shelf in a new window (PhET simulations with the Predict-Explore-Explain coach)')
+              title: __alloT('stem.simShelf.open_title', 'Open the Sim Shelf in a new window (PhET simulations with the Predict-Explore-Explain coach)')
             }, selectedSlug
-              ? (t('stem.simShelf.open_selected_prefix', '🧪 Launch: ') + selectedStarter.label)
-              : t('stem.simShelf.open', '🧪 Open Sim Shelf')),
+              ? (__alloT('stem.simShelf.open_selected_prefix', '🧪 Launch: ') + selectedStarter.label)
+              : __alloT('stem.simShelf.open', '🧪 Open Sim Shelf')),
             h('div', {
               role: 'status',
               'aria-live': 'polite',
@@ -665,13 +684,13 @@
                 onClick: copyShelfSummary,
                 className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none',
                 style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
-              }, '📋 ' + t('stem.simShelf.copy_summary', 'Copy summary')),
+              }, '📋 ' + __alloT('stem.simShelf.copy_summary', 'Copy summary')),
               h('button', {
                 type: 'button',
                 onClick: downloadShelfSummary,
                 className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-colors motion-reduce:transition-none',
                 style: { backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
-              }, '⬇ ' + t('stem.simShelf.download_summary', 'Download .txt'))
+              }, '⬇ ' + __alloT('stem.simShelf.download_summary', 'Download .txt'))
             )
           ),
 
@@ -681,23 +700,23 @@
               className: 'rounded-xl p-3 text-xs leading-relaxed',
               style: { backgroundColor: pal.cardBg, border: '1px solid ' + pal.cardBorder, color: pal.muted }
             },
-              h('div', { className: 'font-bold mb-1', style: { color: pal.ink } }, t('stem.simShelf.privacy_heading', '🔬 Private Inquiry Space')),
-              t('stem.simShelf.note1', 'Predictions and explanations stay in the lab window — nothing is saved or graded.')
+              h('div', { className: 'font-bold mb-1', style: { color: pal.ink } }, __alloT('stem.simShelf.privacy_heading', '🔬 Private Inquiry Space')),
+              __alloT('stem.simShelf.note1', 'Predictions and explanations stay in the lab window — nothing is saved or graded.')
             ),
             h('div', {
               className: 'rounded-xl p-3 text-xs leading-relaxed',
               style: { backgroundColor: pal.cardBg, border: '1px solid ' + pal.cardBorder, color: pal.muted }
             },
-              h('div', { className: 'font-bold mb-1', style: { color: pal.ink } }, aiOn ? t('stem.simShelf.coach_heading_on', '✨ Socratic AI Bridge Active') : t('stem.simShelf.coach_heading_off', '🌱 Built-in Reflection Coach')),
+              h('div', { className: 'font-bold mb-1', style: { color: pal.ink } }, aiOn ? __alloT('stem.simShelf.coach_heading_on', '✨ Socratic AI Bridge Active') : __alloT('stem.simShelf.coach_heading_off', '🌱 Built-in Reflection Coach')),
               aiOn
-                ? t('stem.simShelf.ai_on', 'AI coach is ON — it will compare your prediction with your observations while this window stays open.')
-                : t('stem.simShelf.ai_off', 'AI hints are off — the shelf still works, with built-in reflection prompts instead of the AI coach.')
+                ? __alloT('stem.simShelf.ai_on', 'AI coach is ON — it will compare your prediction with your observations while this window stays open.')
+                : __alloT('stem.simShelf.ai_off', 'AI hints are off — the shelf still works, with built-in reflection prompts instead of the AI coach.')
             )
           ),
 
           // Attribution footer
           h('p', { className: 'text-xs leading-relaxed', style: { color: pal.muted } },
-            t('stem.simShelf.credit', 'Simulations by PhET Interactive Simulations, University of Colorado Boulder (phet.colorado.edu) — free and open, used billions of times worldwide. Sims load from PhET, so the shelf needs internet; several include PhET’s own keyboard navigation, spoken descriptions, and sonification.'))
+            __alloT('stem.simShelf.credit', 'Simulations by PhET Interactive Simulations, University of Colorado Boulder (phet.colorado.edu) — free and open, used billions of times worldwide. Sims load from PhET, so the shelf needs internet; several include PhET’s own keyboard navigation, spoken descriptions, and sonification.'))
         )
       );
     }

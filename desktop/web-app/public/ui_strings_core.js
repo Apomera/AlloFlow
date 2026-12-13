@@ -272,7 +272,8 @@
     "student_step_reading_tools": "Open the **Student tools** button for Reading aids (Reading Ruler, Page Magnifier, Bionic Reading, Paragraph spotlight, Visual Supports), Focus Timer, and Dictation.",
     "student_step_save_work": "Save your work file when you finish so you can reopen it later or turn it in to your teacher.",
     "student_step_study_helper": "Ask for hints and guiding questions without giving away the answer whenever you feel stuck.",
-    "view_in_guided_tour": "View in Guided Tour"
+    "view_in_guided_tour": "View in Guided Tour",
+    "load_error": "Help could not load. Please try again."
   },
   "checkpoint": {
     "offer": "Talk about your work",
@@ -2125,7 +2126,9 @@
     "replace_starter": "In Code.gs, select all the starter code with Ctrl+A (Cmd+A on a Mac). Paste the copied script and save it. Rename the project “AlloFlow Class Mailbox”.",
     "admin_from_properties": "In Project Settings → Script properties, copy admin into the Admin token field below. Keep it private. Public web requests cannot create a token.",
     "admin_autofill": "Admin token (filled when you copy the script, or paste an existing token)",
-    "update_setup_notice": "Update to v{version} for simpler admin setup and security and privacy fixes. Existing tokens, Drive files and classroom data are preserved. Keep the same deployment URL."
+    "update_setup_notice": "Update to v{version} for simpler admin setup and security and privacy fixes. Existing tokens, Drive files and classroom data are preserved. Keep the same deployment URL.",
+    "live_retry": "Live Mailbox could not load. Retrying automatically.",
+    "pack_shared": "Your teacher shared {count} resources — explore them in your pack."
   },
   "allohaven": {
     "token_cap_aria": "AlloHaven per-student session token cap",
@@ -6907,7 +6910,12 @@
     "create_adapted_copy_first": "Create an adapted copy to change the wording of an original.",
     "original_reading_restored": "Your original reading is back. The rewritten version is now a separate reading.",
     "citation_safe_retained": "The adjustment changed a source citation, so the original citation-safe version was retained.",
-    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit."
+    "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit.",
+    "remediation_copy_unavailable": "This result could not be saved to Recent work. Download a project before closing the tab.",
+    "remediation_recent_cleared": "Recent results cleared. Audit caches, batch and page progress, and exported files are separate.",
+    "remediation_recent_clear_failed": "Some recent results could not be removed. Check storage access and try again.",
+    "remediation_recent_deleted": "Removed this result from Recent work.",
+    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry."
   },
   "large_file": {
     "modal_title": "Import Large Audio File",
@@ -10960,7 +10968,10 @@
     "time_request_untimed": "The time limit is off. Continue at your own pace.",
     "time_request_warning": "One minute or less remains. Request more time if you need it.",
     "time_requested": "More time requested. Your teacher can extend the clock or turn it off; the current clock keeps running until they respond.",
-    "time_requests_notice": "{count} learner(s) requested a slower pace. Add time or turn the time limit off."
+    "time_requests_notice": "{count} learner(s) requested a slower pace. Add time or turn the time limit off.",
+    "coop_launched": "Whole-class Puzzle Challenge launched!",
+    "sequence_positions_correct": "{correct} of {total} items are in the right position.",
+    "check_spelling_nudge": "Close! Check your spelling or accents and try again (no life lost)."
   },
   "class_analytics": {
     "sr_class_heading": "Symbol Runner across the class",
@@ -21352,7 +21363,8 @@
       "figure_many": "figures",
       "figure_one": "figure",
       "panel_ready": "Ready",
-      "panel_slot_empty": "Figure {value}"
+      "panel_slot_empty": "Figure {value}",
+      "starter_question_placeholder": "e.g. Why did you take that risk in ¶2?"
     },
     "composer": {
       "single_label": "Your question",
@@ -21378,7 +21390,10 @@
     "inquiry": {
       "bonus": "Optional story bonus at rapport",
       "access": "Ask, question, or respectfully disagree. Lesson answers are available at every rapport level.",
-      "topics": "Topics to explore"
+      "topics": "Topics to explore",
+      "source_passage_aria": "Lesson source passage",
+      "dismiss_tip_aria": "Dismiss tip",
+      "dismiss_coaching_nudge_aria": "Dismiss coaching nudge"
     },
     "story_bonus_rapport": "Story bonus rapport (0–100)",
     "finish_interview": "Finish interview",
@@ -21449,7 +21464,9 @@
     "safety_notice_title": "Safety support notice:",
     "spark_short": "Spark",
     "archive_short": "Archive",
-    "summary_short": "Summary"
+    "summary_short": "Summary",
+    "rapport_valuetext": "{name} rapport: {rapport}% ({descriptor})",
+    "xp_valuetext": "{name} XP: {xp} of 300 ({pct}%)"
   },
   "session": {
     "start": "Teach Live",
@@ -26531,7 +26548,11 @@
     "starter_hint": "Give me a small hint on where to start.",
     "starter_simpler": "Can you explain this part in simpler words?",
     "starters_label": "Starter prompts",
-    "timeout_error": "That took too long to answer. Your message is restored below — please try again."
+    "timeout_error": "That took too long to answer. Your message is restored below — please try again.",
+    "offline_note_placeholder": "Write your main takeaway and cite a [¶1] detail...",
+    "source_passage_aria": "Lesson source passage",
+    "teachback_panel_aria": "Explain it back mastery check",
+    "teachback_placeholder": "In my own words, this works because..."
   },
   "hints": {
     "title": "Helpful Hints & Ideas",
@@ -26742,7 +26763,9 @@
     "diagnostics_copied": "Sanitized Blueprint diagnostics copied.",
     "no_active_plan": "There is no active lesson plan.",
     "preview_unavailable": "Safe preview is unavailable right now. Open this resource directly from History.",
-    "run_progress_label": "Blueprint generation progress"
+    "run_progress_label": "Blueprint generation progress",
+    "run_progress_valuetext": "{done} of {total} steps finished ({pct}%)",
+    "run_progress_valuetext_active": "{done} of {total} steps finished ({pct}%), currently building {tool}"
   },
   "status_steps": {
     "initializing": "Initializing AI...",
@@ -27953,7 +27976,10 @@
       "open_in_allosheet_aria": "Open this BehaviorLens data in AlloSheet",
       "bip_included": "📑 Unified Behavior Plan (BIP) included",
       "dbr_included": "🎚️ {n} Direct Behavior Ratings (0–10, mean {m}/10)",
-      "interviews_included": "🗣️ {n} Structured FBA Interviews included"
+      "interviews_included": "🗣️ {n} Structured FBA Interviews included",
+      "export_tool_aria": "Export this tool",
+      "copy_as_text_aria": "Copy as Text",
+      "download_csv_aria": "Download CSV"
     },
     "record": {
       "title": "Record Review",
@@ -29809,7 +29835,16 @@
       "status_synced_desc": "Data synced to cloud.",
       "status_local_desc": "Saved locally in this browser.",
       "import_refs_short": "Import references",
-      "role_switcher_aria": "Workspace role"
+      "role_switcher_aria": "Workspace role",
+      "close_aria": "Close BehaviorLens",
+      "storage_near_capacity_aria": "BehaviorLens browser storage nearing capacity",
+      "storage_near_capacity_title": "Export a workspace backup before browser storage fills up",
+      "tab_conflict_aria": "Workspace conflict with another browser tab",
+      "tab_conflict_title": "Another tab changed this workspace; choose which browser copy to keep",
+      "pending_sync_aria": "Local changes pending cloud synchronization",
+      "pending_sync_title": "Local workspace changes are waiting for cloud synchronization",
+      "switch_active_student_aria": "Switch active student",
+      "recent_favorite_tools_aria": "Recent and favorite BehaviorLens tools"
     },
     "learning": {
       "loading": "Loading BehaviorLens learning tool...",
@@ -29977,6 +30012,20 @@
       "door_title": "Just learning or practicing?",
       "door_desc": "Open the Learn & Practice space with sample cases, ABA quizzes, and the guided FBA workflow. No password, recovery key, or real student records needed.",
       "door_btn": "Open Learn & Practice (Synthetic Only)"
+    },
+    "quick_abc": {
+      "choose_behavior_first": "Choose or type a behavior first",
+      "saved_toast": "Quick ABC saved: {behavior}",
+      "undone_toast": "Quick ABC entry undone",
+      "capture_title": "Quick ABC capture from any tool (Ctrl+Shift+L)",
+      "dialog_aria": "Quick Classroom ABC Capture",
+      "close_aria": "Close Quick ABC capture",
+      "dismiss_notice_aria": "Dismiss Quick ABC notice"
+    },
+    "quick_jump": {
+      "close_aria": "Close tool jumper",
+      "matching_tools_aria": "Matching BehaviorLens tools",
+      "favorite_aria": "Favorite"
     }
   },
   "cmd": {
@@ -43496,7 +43545,9 @@
     "personal_reflection_saved": "Saved on this device. This has not been sent to your teacher.",
     "personal_reflection_title": "Your explanation",
     "personal_reflection_unavailable": "Device storage is unavailable. Your text remains here; download a copy before leaving.",
-    "personal_reflection_unsaved": "Changes not yet saved."
+    "personal_reflection_unsaved": "Changes not yet saved.",
+    "area_progress_title": "{done} of {total} complete",
+    "team_progress_valuetext": "{count} of {total} discoveries ({pct}%)"
   },
   "lesson_board": {
     "challenge_label": "Challenge level",
@@ -52650,7 +52701,117 @@
     "exit_scanning_mode": "Exit scanning mode",
     "close_symbol_studio": "Close Symbol Studio",
     "studio_sections": "Studio sections",
-    "find_a_photo": "Find a photo"
+    "find_a_photo": "Find a photo",
+    "default_board_title": "Board",
+    "default_quick_board_title": "Quick Board",
+    "untitled": "Untitled",
+    "unknown_error": "Unknown error",
+    "toast_board_exported": "\"{title}\" exported!",
+    "toast_board_no_symbols_export": "This board has no symbols to export yet.",
+    "toast_obf_exported_multi": "Exported \"{title}\" as Open Board Format (.obf) — first page only (use .obz for all pages); import into Cboard or another AAC app.",
+    "toast_obf_exported_single": "Exported \"{title}\" as Open Board Format (.obf) — import into Cboard or another AAC app.",
+    "toast_obz_exported_one": "Exported \"{title}\" as Open Board Format set (.obz) — {count} page; import into Cboard or another AAC app.",
+    "toast_obz_exported_many": "Exported \"{title}\" as Open Board Format set (.obz) — {count} pages; import into Cboard or another AAC app.",
+    "toast_obz_build_failed": "Could not build the .obz file (the zip library did not load). Try the .obf export instead.",
+    "toast_board_imported_from": "Imported board \"{title}\" ({source})",
+    "toast_board_imported": "Imported board \"{title}\"",
+    "toast_board_saved_html_note_one": "Board saved as accessible HTML with {count} export note.",
+    "toast_board_saved_html_note_many": "Board saved as accessible HTML with {count} export notes.",
+    "toast_board_saved_html": "Board saved as accessible offline HTML.",
+    "toast_accessible_board_export_failed": "The accessible board could not be exported.",
+    "toast_board_sent_to_sharing": "Board sent to sharing.",
+    "toast_board_share_failed": "The board could not be shared.",
+    "toast_quick_board_saved": "Saved Quick Board \"{title}\".",
+    "toast_quick_board_loaded": "Loaded Quick Board \"{title}\".",
+    "toast_added_symbol_need_images": "Added {count} symbol ({needsGen} need images — click ✨)",
+    "toast_added_symbols_need_images": "Added {count} symbols ({needsGen} need images — click ✨)",
+    "toast_added_symbol_from_gallery": "Added {count} symbol from gallery!",
+    "toast_added_symbols_from_gallery": "Added {count} symbols from gallery!",
+    "toast_visual_pack_create_full": "Could not create the Visual Pack because device storage is full.",
+    "toast_visual_pack_created": "Visual Pack \"{title}\" created!",
+    "toast_visual_packs_changed_delete": "The Visual Packs changed. Review them before deleting.",
+    "toast_visual_pack_delete_unavailable": "Could not delete the Visual Pack because device storage is unavailable.",
+    "toast_visual_pack_update_full": "Could not update the Visual Pack because device storage is full.",
+    "toast_visual_pack_reorder_full": "Could not reorder the Visual Pack because device storage is full.",
+    "toast_visual_pack_export_empty": "Add at least one bank asset, board, or sequence before exporting this Visual Pack.",
+    "toast_visual_pack_exported": "Shareable Visual Pack exported.",
+    "toast_visual_pack_too_large": "That Visual Pack is larger than 50 MB and cannot be imported.",
+    "toast_visual_pack_imported": "Visual Pack imported: {boards} board(s), {sequences} sequence(s), {newAssets} new asset(s), {reusedAssets} reused asset(s)",
+    "toast_visual_pack_skipped": ", {count} unlisted resource(s) skipped",
+    "toast_visual_pack_missing": ", {count} missing reference(s) ignored",
+    "toast_visual_pack_omitted": ", {count} unsafe or nonportable image(s) omitted",
+    "toast_visual_pack_import_failed": "Could not import that Visual Pack.",
+    "toast_visual_pack_rollback_failed": " Some storage changes could not be restored. Download a full backup before continuing.",
+    "toast_visual_pack_read_failed": "Could not read that Visual Pack file.",
+    "toast_sequence_ready_bank": "Sequence ready from the Symbol Bank!",
+    "toast_sequence_ready_offline": "Sequence ready using Symbol Bank & offline symbols!",
+    "toast_sequence_created_one_unillustrated": "Sequence created. {count} step can be illustrated with Pick Symbol or Upload.",
+    "toast_sequence_created_many_unillustrated": "Sequence created. {count} steps can be illustrated with Pick Symbol or Upload.",
+    "toast_sequence_images_bank_failed": "Sequence images are ready, but could not be added to the Symbol Bank.",
+    "toast_sequence_generated": "Sequence generated!",
+    "toast_sequence_generation_failed": "Sequence generation failed.",
+    "toast_image_exceeds_limit": "Image exceeds the 15 MB safety limit.",
+    "toast_svg_uploads_blocked": "SVG uploads are blocked for security. Use PNG, JPG, GIF, or WebP.",
+    "toast_svg_images_blocked": "SVG images are blocked for security. Use PNG, JPG, GIF, or WebP.",
+    "toast_could_not_read_image": "Could not read this image.",
+    "toast_could_not_read_image_retry": "Could not read this image. Please choose it again.",
+    "toast_updated_step_image": "Updated step image.",
+    "toast_sequence_steps_ready_no_ai": "Sequence steps are ready. Image generation is currently unavailable.",
+    "toast_sequence_topic_failed": "Could not build a sequence from that topic. Try a more specific task or process.",
+    "toast_sequence_save_full": "Could not save the sequence - device storage is full. Remove some saved supports or images and try again.",
+    "toast_sequence_copy_saved": "Sequence copy saved!",
+    "toast_sequence_changes_saved": "Sequence changes saved!",
+    "toast_sequence_saved": "Sequence saved!",
+    "toast_sequence_loaded": "Sequence loaded!",
+    "toast_sequence_delete_unavailable": "Could not delete the saved sequence because device storage is unavailable.",
+    "toast_translation_failed": "Translation failed: {error}",
+    "toast_blank_story_started": "Started a blank 3-page story. Edit text or add photos/symbols on each page.",
+    "toast_story_needs_one_page": "A story needs at least one page.",
+    "toast_updated_story_page_image": "Updated story page image.",
+    "toast_could_not_create_image_for": "Could not create the image for {label}. Please try again.",
+    "toast_generated_images_partial": "Generated {ready} of {total} images. Retry the remaining images when ready.",
+    "toast_generated_images_all": "Generated {ready} of {total} images.",
+    "toast_could_not_finish_images": "Could not finish these images. Please try again.",
+    "toast_translated_words": "Translated {count} words to {language}!",
+    "toast_word_added_to_board": "\"{label}\" added to board!",
+    "toast_word_added_to_sequence": "\"{label}\" added to a Sequence.",
+    "toast_practicing_growing_words": "Practicing {count} growing words!",
+    "toast_phonics_lesson_ready": "📖 Phonics lesson ready! Open Word Sounds Studio — {count} garden words loaded: {words}",
+    "toast_wish_seed_planted": "💫 \"{label}\" planted as a wish seed!",
+    "toast_add_words_garden_first": "Add words to your garden first.",
+    "toast_built_growth_practice_board": "Built Growth Practice board with {count} target words!",
+    "toast_sent_symbols_to_board": "Sent {count} symbol(s) to Board Builder!",
+    "toast_word_added": "\"{label}\" added!",
+    "toast_exported_offline_sequence": "Exported offline HTML Visual Sequence!",
+    "toast_template_saved": "⭐ Template \"{label}\" saved!",
+    "toast_exported_offline_storybook": "Exported offline HTML Storybook!",
+    "toast_copied_sentence_clipboard": "Copied \"{text}\" to clipboard!",
+    "toast_sentence_preview": "Sentence: {text}",
+    "pick_offline_mulberry_symbols_title": "Pick from offline Mulberry symbols",
+    "search_mulberry_symbols_title": "Search offline & Mulberry hand-designed, validated AAC symbols (CC BY-SA)",
+    "extract_board_vocab_lesson_title": "Extract key vocabulary from your active AlloFlow lesson and match offline symbols",
+    "pin_core_row_title": "Keep row 1 of Page 1 pinned at the top of every sub-page in AAC Use Mode",
+    "print_layout_format_aria": "Print layout format",
+    "print_label_position_aria": "Print label position",
+    "hide_masked_cells_print_aria": "Hide masked cells when printing",
+    "print_selected_layout_aria": "Print with selected PECS or book layout",
+    "mask_cell_use_mode_title": "Hide this cell in AAC Use Mode without shifting surrounding cells (progressive vocabulary reveal)",
+    "move_spacer_earlier_aria": "Move spacer earlier",
+    "move_spacer_later_aria": "Move spacer later",
+    "remove_spacer_cell_aria": "Remove spacer cell",
+    "extract_sequence_steps_lesson_title": "Extract sequence steps from your active AlloFlow lesson and match offline symbols",
+    "mark_current_step_done_aria": "Mark current step done and advance",
+    "start_sequence_again_aria": "Start sequence again",
+    "storybook_prev_page_aria": "Storybook previous page",
+    "storybook_next_page_aria": "Storybook next page",
+    "bounce_lockout_time_aria": "Bounce lockout time",
+    "hold_dwell_time_aria": "Hold dwell time",
+    "hover_eye_gaze_dwell_title": "For eye-gaze and head-mouse learners: hover cursor over a cell for the Dwell time to activate without clicking",
+    "auto_clear_strip_title": "Automatically clear the sentence strip right after speaking a finished message",
+    "aac_fitzgerald_key_colors_title": "Color-code AAC cell borders using Modified Fitzgerald Key parts of speech",
+    "copy_sentence_title": "Copy this symbol sentence to paste into documents or chat",
+    "close_word_forms_bar_aria": "Close word forms bar",
+    "show_word_forms_title": "Show word forms (plurals, tenses)"
   },
   "word_practice": {
     "unsaved_set": "Save changes to this word set before opening another?",
@@ -60158,6 +60319,9 @@
     "send_named_group": "Send to {group}",
     "remove_named_group": "Remove group {group}",
     "remove_named_card": "Remove card from {group}",
-    "assign_named_student": "Assign group for {name}"
+    "assign_named_student": "Assign group for {name}",
+    "relay_url_placeholder": "wss://signal.yourdistrict.org/ws",
+    "turn_config_placeholder": "{\"urls\":\"turns:turn.school.org:443\",\"username\":\"...\",\"credential\":\"...\"}",
+    "hand_raised_banner": "✋ {names}{suffix} raised a hand"
   }
 }

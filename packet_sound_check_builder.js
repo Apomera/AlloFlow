@@ -481,6 +481,11 @@
           var p;
           try {
             a.src = String(step.uri || '');
+            try {
+              if ('preservesPitch' in a) a.preservesPitch = true;
+              else if ('mozPreservesPitch' in a) a.mozPreservesPitch = true;
+              else if ('webkitPreservesPitch' in a) a.webkitPreservesPitch = true;
+            } catch (_) {}
             try { a.defaultPlaybackRate = rate; a.playbackRate = rate; } catch (_) {}
             p = a.play();
           } catch (_) { fail('play'); return; }

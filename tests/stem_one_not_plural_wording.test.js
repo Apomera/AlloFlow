@@ -2,6 +2,7 @@
 // a count of one reads right without a second key for every plural. STEM_ONE_DIR runs another copy of the tools (fail-first).
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const DIR = process.env.STEM_ONE_DIR || 'stem_lab';
 const FILLERS = {
@@ -27,18 +28,19 @@ const FILLERS = {
 const NOT_SWEPT = ['firstresponse', 'dinolab', 'lumen', 'magnetism', 'nuclearlab', 'roadready', 'watercycle', 'weldlab', 'echolocation', 'geosandbox'];
 // The filler itself, cut out of the tool by matching braces.
 function cut(src, head) {
-  const at = src.indexOf(head);
-  if (at < 0) throw new Error('no filler: ' + head);
-  const open = src.indexOf('{', src.indexOf(')', at));
+  const at = indexOfOrThrow(src, head, { label: 'filler ' + head });
+  const parenAt = indexOfOrThrow(src, ')', { from: at, label: 'filler params ' + head });
+  const open = indexOfOrThrow(src, '{', { from: parenAt, label: 'filler body ' + head });
   let depth = 0, i = open;
   // Braces inside its regex and strings balance, so a plain count finds the end.
   for (; i < src.length; i++) { if (src[i] === '{') depth++; else if (src[i] === '}' && --depth === 0) break; }
-  return src.slice(src.indexOf('function', at), i + 1);
+  return src.slice(indexOfOrThrow(src, 'function', { from: at, label: 'function ' + head }), i + 1);
 }
 function load(tool, head) {
   const src = readFileSync(DIR + '/stem_tool_' + tool + '.js', 'utf8');
-  const a = src.indexOf('function __alloOneWord(');
-  const helper = a < 0 ? 'function __alloOneWord(s) { return s; }' : src.slice(a, src.indexOf('\n', a));
+  const helper = src.includes('function __alloOneWord(')
+    ? sliceBetween(src, 'function __alloOneWord(', '\n', { file: 'stem_tool_' + tool + '.js', label: '__alloOneWord' })
+    : 'function __alloOneWord(s) { return s; }';
   return new Function(helper + ';return (' + cut(src, head) + ');')();
 }
 
@@ -67,8 +69,7 @@ describe('a count of one reads as one', () => {
 
 describe('the wider word list', () => {
   const src = readFileSync(DIR + '/stem_tool_numberline.js', 'utf8');
-  const a = src.indexOf('function __alloOneWord(');
-  const one = new Function(src.slice(a, src.indexOf('\n', a)) + ';return __alloOneWord;')();
+  const one = new Function(sliceBetween(src, 'function __alloOneWord(', '\n', { file: 'stem_tool_numberline.js', label: '__alloOneWord' }) + ';return __alloOneWord;')();
   it.each([
     ['1 square units', '1 square unit'],
     ['1 live neighbours', '1 live neighbour'],
@@ -89,7 +90,7 @@ describe('the wider word list', () => {
 });
 
 describe('every tool that carries the helper', () => {
-  const canonical = (() => { const s = readFileSync(DIR + '/stem_tool_numberline.js', 'utf8'), i = s.indexOf('function __alloOneWord('); return s.slice(i, s.indexOf('\n', i)); })();
+  const canonical = sliceBetween(readFileSync(DIR + '/stem_tool_numberline.js', 'utf8'), 'function __alloOneWord(', '\n', { file: 'stem_tool_numberline.js', label: '__alloOneWord' });
   const tools = readdirSync(DIR).filter((f) => /^stem_tool_.*\.js$/.test(f)).filter((f) => readFileSync(DIR + '/' + f, 'utf8').includes('__alloOneWord('));
   it('carries the same text and calls it', () => {
     expect(tools.length).toBeGreaterThan(40);

@@ -49,6 +49,8 @@ module.exports = {
     word_families_correct: 'All matched! You found the whole family.',
     word_families_missed: 'The family words are: {words}. Listen.',
     word_families_missed_no_letters: 'Here are the family words. Listen.',
+    word_families_di_rime_cue: 'Focus on the ending chunk -{rime} — family words share that same ending sound.',
+    word_families_di_sound_cue: 'Listen to the ending sound of each word before choosing.',
   },
   prepare: function (w, env) {
     // Word Families is English-only in the app (word_sounds_module.js:10928).
@@ -186,6 +188,18 @@ module.exports = {
       style: 'position:sticky;top:0;z-index:2;background:var(--card);padding:6px 10px;border-radius:10px;border-bottom:1px solid var(--line);margin:8px 0;font-weight:600',
       text: T('found', { found: 0, total: total }) });
     var memberText = item.chips.filter(function (c) { return c.member; }).map(function (c) { return c.text; }).join(', ');
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
+    var retryCue = !isCheck ? ctx.el('p', {
+      class: 'muted',
+      'data-wf-rime-cue': item.mode === 'rime' ? '1' : null,
+      'data-ss-pos-cue': item.mode !== 'rime' ? '1' : null,
+      'data-di-retry-cue': '1',
+      style: 'margin:6px 0;padding:8px 12px;border-radius:10px;border:1px solid var(--accent);background:var(--soft);font-weight:600',
+      hidden: true,
+      text: item.mode === 'rime'
+        ? (ctx.showLetters && item.rime ? T('di_rime_cue', { rime: item.rime }) : T('di_sound_cue'))
+        : (item.mode === 'last' ? T('di_last_cue') : T('di_first_cue')),
+    }) : null;
     var list = ctx.el('ul', { class: 'choices' });
     item.chips.forEach(function (chip, i) {
       var n = i + 1;
@@ -230,6 +244,7 @@ module.exports = {
             retryText: ctx.showLetters ? T('no_match_word', { word: chip.text }) : T('no_match'),
             missedText: ctx.showLetters ? T('missed', { words: memberText }) : T('missed_no_letters'),
           });
+          if (outcome === 'retry' && retryCue && !isCheck) retryCue.hidden = false;
           if (outcome === 'retry' && !ctx.noFocus) {
             var nx = cards.filter(function (c) { return !c.found && !c.tried; })[0];
             if (nx && nx.choose && typeof nx.choose.focus === 'function') { try { nx.choose.focus({ preventScroll: true }); } catch (_) { try { nx.choose.focus(); } catch (_) {} } }
@@ -260,6 +275,7 @@ module.exports = {
       hear ? hear.note : null,
     ]));
     ctx.root.appendChild(counter);
+    if (retryCue) ctx.root.appendChild(retryCue);
     ctx.root.appendChild(list);
     if (typeof ctx.keys === 'function') {
       ctx.keys(function (key) {

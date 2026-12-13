@@ -3,12 +3,12 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { sliceBetween } from './helpers/anchored_slice.js';
 const require = createRequire(import.meta.url), THREE = require('../vendor/three-r128/three.min.js');
-const source = readFileSync(process.env.GW_BUBBLE_SRC || 'stem_lab/stem_tool_geometryworld.js', 'utf8').replace(/\r\n/g, '\n');
+const FILE = process.env.GW_BUBBLE_SRC || 'stem_lab/stem_tool_geometryworld.js';
+const source = readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
 function helper() {
-  const a = source.indexOf('function geometrySpriteCoversElement('), b = source.indexOf('  function geometryPaintGuideCompass(', a);
-  if (a < 0 || b < a) throw new Error('helper missing');
-  return new Function(source.slice(a, b) + ';return geometrySpriteCoversElement;')();
+  return new Function(sliceBetween(source, 'function geometrySpriteCoversElement(', '  function geometryPaintGuideCompass(', { file: FILE, label: 'geometrySpriteCoversElement' }) + ';return geometrySpriteCoversElement;')();
 }
 const rect = (left, top, width, height) => ({ getBoundingClientRect: () => ({ left, top, width, height, right: left + width, bottom: top + height }) });
 function pose() {
@@ -35,7 +35,7 @@ describe('speech bubble against the guide compass', () => {
     expect(covers(sprite, camera, CANVAS, null)).toBe(false);
   });
   it('the frame loop slides the bubble clear of both panels, and drops it only when it cannot', () => {
-    const a = source.indexOf('npc._speechBubble.position.y = npc.data.position[1] + 3.6'), loop = source.slice(a, source.indexOf('// "Press E" prompt', a));
+    const loop = sliceBetween(source, 'npc._speechBubble.position.y = npc.data.position[1] + 3.6', '// "Press E" prompt', { file: FILE, label: 'speech bubble frame loop' });
     expect(loop).toContain("var sbPanels = [document.querySelector('.gw-guide-compass'), document.querySelector('.gw-learning-compass')];");
     expect(loop).toContain('geometrySpriteDropToClear(npc._speechBubble, engine.camera, engine.renderer.domElement, sbPanels, 0.75)');
     expect(loop).toContain('if (sbDrop < 0) npc._speechBubble.material.opacity = 0;');
@@ -45,8 +45,7 @@ describe('speech bubble against the guide compass', () => {
 
 describe('sliding the bubble under the compass', () => {
   function tools() {
-    const a = source.indexOf('function geometrySpriteCoversElement('), b = source.indexOf('  function geometryPaintGuideCompass(', a);
-    return new Function(source.slice(a, b) + ';return { covers: geometrySpriteCoversElement, drop: geometrySpriteDropToClear };')();
+    return new Function(sliceBetween(source, 'function geometrySpriteCoversElement(', '  function geometryPaintGuideCompass(', { file: FILE, label: 'geometrySpriteDropToClear' }) + ';return { covers: geometrySpriteCoversElement, drop: geometrySpriteDropToClear };')();
   }
   // The tool's own camera: fov 75 at eye height, looking level, with a professor whose bubble rests 3.6 above the floor.
   function atDistance(d, eye = 1.6) {
@@ -90,8 +89,7 @@ describe('sliding the bubble under the compass', () => {
 
 describe('what a slid bubble would otherwise hide', () => {
   function tools() {
-    const a = source.indexOf('function geometryGuideCameraBasis('), b = source.indexOf('  function geometryPaintGuideCompass(', a);
-    return new Function(source.slice(a, b) + ';return { box: geometrySpriteScreenBox, beside: geometryMarkerBesideBubble, hide: geometryHideLabelsBehindBubbles };')();
+    return new Function(sliceBetween(source, 'function geometryGuideCameraBasis(', '  function geometryPaintGuideCompass(', { file: FILE, label: 'geometryGuideCameraBasis' }) + ';return { box: geometrySpriteScreenBox, beside: geometryMarkerBesideBubble, hide: geometryHideLabelsBehindBubbles };')();
   }
   function scene() {
     const camera = new THREE.PerspectiveCamera(75, 1191 / 596, 0.1, 200);

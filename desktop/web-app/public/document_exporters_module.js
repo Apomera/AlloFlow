@@ -708,10 +708,20 @@ function _htmlToDocxSpec(html) {
               cellRuns = [];
               const appendBlockRuns = (el2) => {
                 if (/^(UL|OL)$/i.test(el2.tagName || "")) {
-                  Array.from(el2.children || []).filter((li) => li.tagName === "LI").forEach((li, liIdx) => {
+                  const directLis = Array.from(el2.children || []).filter((li) => li.tagName === "LI");
+                  const isOrd = el2.tagName === "OL";
+                  const isRev = isOrd && el2.hasAttribute("reversed");
+                  const startNum = isOrd ? parseInt(el2.getAttribute("start") || "", 10) : NaN;
+                  let curNum = Number.isFinite(startNum) ? startNum : isRev ? directLis.length : 1;
+                  directLis.forEach((li) => {
+                    if (isOrd) {
+                      const valAttr = parseInt(li.getAttribute("value") || "", 10);
+                      if (Number.isFinite(valAttr)) curNum = valAttr;
+                    }
                     if (cellRuns.length) cellRuns.push({ br: true });
-                    cellRuns.push({ text: el2.tagName === "OL" ? liIdx + 1 + ". " : "\u2022 " });
+                    cellRuns.push({ text: isOrd ? curNum + ". " : "\u2022 " });
                     cellRuns.push(...inlineRuns(li, {}));
+                    if (isOrd) curNum += isRev ? -1 : 1;
                   });
                   return;
                 }
@@ -913,7 +923,20 @@ function _odtRuns(runs, footnotes) {
       return '<text:note text:id="' + _noteId + '" text:note-class="footnote"><text:note-citation>' + _fid + '</text:note-citation><text:note-body><text:p text:style-name="Standard">' + _body + "</text:p></text:note-body></text:note>";
     }
     if (r.br) return "<text:line-break/>";
-    if (r.img) return r.img.alt ? _expXmlEsc("[Image: " + r.img.alt + "]") : "";
+    if (r.img) {
+      const _imgMap = _odtRuns._imageBySrc;
+      const _asset = _imgMap && r.img.src ? _imgMap.get(r.img.src) : null;
+      if (_asset) {
+        const _sz = _imageDisplayPx(_asset, r.img.width, r.img.height);
+        const _wIn = Math.min(4.5, Math.max(0.2, _sz.width / 96)).toFixed(2);
+        const _hIn = Math.min(4.5, Math.max(0.2, _sz.height / 96)).toFixed(2);
+        const _seq = _odtRuns._inlineImgSeq = (_odtRuns._inlineImgSeq || 0) + 1;
+        const _isDeco = r.img.decorative === true || r.img.alt === "";
+        const _altXml = _isDeco ? "" : "<svg:title>" + _expXmlEsc(r.img.alt || "Image") + "</svg:title><svg:desc>" + _expXmlEsc(r.img.alt || "Image") + "</svg:desc>";
+        return '<draw:frame draw:name="InlineImage' + _seq + '" text:anchor-type="as-char" svg:width="' + _wIn + 'in" svg:height="' + _hIn + 'in" draw:z-index="0"><draw:image xlink:href="' + _expXmlEsc(_asset.path) + '" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/>' + _altXml + "</draw:frame>";
+      }
+      return r.img.alt ? _expXmlEsc("[Image: " + r.img.alt + "]") : "";
+    }
     const _rawText = typeof r.text === "string" && r.text ? r.text : r.latex ? String(r.latex) : r.mathml ? String(r.mathml).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : null;
     if (typeof _rawText !== "string") return "";
     let t = _expXmlEsc(_rawText);
@@ -1071,7 +1094,11 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
   }).join("");
   const imageBySrc = new Map((imageAssets || []).map((asset) => [asset.src, asset]));
   const _prevFnSeen = _odtRuns._fnSeen;
+  const _prevImgMap = _odtRuns._imageBySrc;
+  const _prevInlineImgSeq = _odtRuns._inlineImgSeq;
   _odtRuns._fnSeen = /* @__PURE__ */ new Map();
+  _odtRuns._imageBySrc = imageBySrc;
+  _odtRuns._inlineImgSeq = 0;
   let tableSeq = 0, imageFrameSeq = 0;
   let _anyCellRtl = false;
   const _odtIsRtlLang = (lang) => !!(lang && /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(String(lang)));
@@ -1111,7 +1138,7 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
         body.push(_buildNestedListXml(
           b.items,
           (it) => '<text:list text:style-name="' + ((it && it.ordered !== void 0 ? it.ordered : b.ordered) ? "L_Number" : "L_Bullet") + '">',
-          (it) => "<text:list-item" + (Number.isSafeInteger(it.numberStart) && it.numberStart >= 0 && it.numberStart !== 1 ? ' text:start-value="' + it.numberStart + '"' : "") + '><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + "</text:p>",
+          (it) => "<text:list-item" + (Number.isSafeInteger(it.numberStart) && it.numberStart >= 1 && it.numberStart !== 1 ? ' text:start-value="' + it.numberStart + '"' : "") + '><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + "</text:p>",
           "</text:list-item>",
           "</text:list>"
         ));
@@ -1152,6 +1179,7 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
               continue;
             }
             if (ci >= cells.length) {
+              out += '<table:table-cell table:style-name="TableCell"/>';
               col++;
               continue;
             }
@@ -1199,6 +1227,8 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
     }
   } finally {
     _odtRuns._fnSeen = _prevFnSeen;
+    _odtRuns._imageBySrc = _prevImgMap;
+    _odtRuns._inlineImgSeq = _prevInlineImgSeq;
   }
   if (_odtBrandFtr) {
     body.push('<text:p text:style-name="' + _pStyle + '">' + _expXmlEsc(_odtBrandFtr) + "</text:p>");
@@ -1217,14 +1247,26 @@ function _htmlToOdtPackageParts(html, opts) {
       seen.set(opts.brand.logoDataUrl, bAsset);
     }
   }
-  for (const block of spec.blocks || []) {
-    if (block.type !== "image" || !block.src || seen.has(block.src)) continue;
-    const info = _dataImageInfo(block.src);
-    if (!info) continue;
-    const asset = { src: block.src, path: "Pictures/image-" + (images.length + 1) + "." + info.ext, mime: info.mime, base64: info.base64, width: info.width, height: info.height };
+  const _registerOdtImageSrc = (src) => {
+    if (!src || seen.has(src)) return;
+    const info = _dataImageInfo(src);
+    if (!info) return;
+    const asset = { src, path: "Pictures/image-" + (images.length + 1) + "." + info.ext, mime: info.mime, base64: info.base64, width: info.width, height: info.height };
     images.push(asset);
-    seen.set(block.src, asset);
+    seen.set(src, asset);
+  };
+  const _harvestRunsImages = (runs) => {
+    for (const r of runs || []) {
+      if (r && r.img && r.img.src) _registerOdtImageSrc(r.img.src);
+    }
+  };
+  for (const block of spec.blocks || []) {
+    if (block.type === "image" && block.src) _registerOdtImageSrc(block.src);
+    if (block.runs) _harvestRunsImages(block.runs);
+    if (Array.isArray(block.items)) block.items.forEach((it) => _harvestRunsImages(it && it.runs));
+    if (Array.isArray(block.rows)) block.rows.forEach((row) => (row && row.cells || []).forEach((c) => _harvestRunsImages(c && c.runs)));
   }
+  Object.keys(spec.footnotes || {}).forEach((k) => _harvestRunsImages(spec.footnotes[k]));
   return { contentXml: _htmlToOdtContentXml(html, images, opts), images };
 }
 function _buildOdtManifestXml(images) {
@@ -1281,7 +1323,7 @@ function _expDtbookRuns(runs) {
     if (!r) return "";
     if (r.footnoteId != null) {
       const _fid = _expXmlEsc(String(r.footnoteId));
-      return '<noteref idref="dtbfn' + _fid + '">' + _fid + "</noteref>";
+      return '<noteref idref="#dtbfn' + _fid + '">' + _fid + "</noteref>";
     }
     if (r.br) return "<br/>";
     if (r.img) return r.img.alt ? _expXmlEsc("[Image: " + r.img.alt + "]") : "";
@@ -1307,10 +1349,17 @@ function _htmlToDtbookXml(html, lang, uid, publisher) {
   let depth = 0;
   let headingSeq = 0;
   let _lastTableCaption = "";
+  const hasBlockHeadings = (spec.blocks || []).some((b) => b && b.type === "heading");
+  let _fallbackH1Used = false;
   const ensureContentLevel = () => {
     if (depth === 0) {
       out.push("<level1>");
-      out.push("<h1>" + title + "</h1>");
+      if (!hasBlockHeadings && !_fallbackH1Used) {
+        _fallbackH1Used = true;
+        out.push('<h1 id="h1">' + title + "</h1>");
+      } else {
+        out.push("<h1>" + title + "</h1>");
+      }
       depth = 1;
     }
   };
@@ -1357,7 +1406,7 @@ function _htmlToDtbookXml(html, lang, uid, publisher) {
       ensureContentLevel();
       out.push(_buildNestedListXml(
         b.items,
-        (it) => '<list type="' + ((it && it.ordered !== void 0 ? it.ordered : b.ordered) ? "ol" : "ul") + '"' + (Number.isSafeInteger(it?.numberStart) && it.numberStart !== 1 ? ' start="' + it.numberStart + '"' : "") + ">",
+        (it) => '<list type="' + ((it && it.ordered !== void 0 ? it.ordered : b.ordered) ? "ol" : "ul") + '"' + (Number.isSafeInteger(it?.numberStart) && it.numberStart >= 1 && it.numberStart !== 1 ? ' start="' + it.numberStart + '"' : "") + ">",
         (it) => "<li>" + _expDtbookRuns(it.runs),
         "</li>",
         "</list>"
@@ -1391,7 +1440,7 @@ function _htmlToDtbookXml(html, lang, uid, publisher) {
     }
     out.push("</level1>");
   }
-  const bodyInner = out.join("\n") || "<level1><h1>" + title + "</h1></level1>";
+  const bodyInner = out.join("\n") || '<level1><h1 id="h1">' + title + "</h1></level1>";
   return '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE dtbook PUBLIC "-//NISO//DTD dtbook 2005-3//EN" "http://www.daisy.org/z3986/2005/dtbook-2005-3.dtd">\n<dtbook xmlns="http://www.daisy.org/z3986/2005/dtbook/" version="2005-3" xml:lang="' + _expXmlEsc(L) + '"' + (spec.rtl ? ' dir="rtl"' : "") + '>\n<head><meta name="dc:Title" content="' + title + '"/><meta name="dc:Language" content="' + _expXmlEsc(L) + '"/><meta name="dc:Publisher" content="' + _expXmlEsc(publisher || "AlloFlow") + '"/><meta name="dc:Format" content="ANSI/NISO Z39.86-2005"/><meta name="dtb:uid" content="' + _expXmlEsc(uid || "alloflow-daisy") + '"/></head>\n<book><bodymatter>' + bodyInner + "</bodymatter></book>\n</dtbook>";
 }
 function _htmlToDaisyNcx(html, title, uid, lang) {
@@ -1426,7 +1475,7 @@ function _htmlToDaisyNcx(html, title, uid, lang) {
 function _htmlToDaisySmil(html, uid) {
   const spec = _htmlToDocxSpec(html);
   const heads = (spec.blocks || []).filter((b) => b.type === "heading");
-  const pars = heads.length ? heads.map((_, i) => '<par id="par' + (i + 1) + '"><text src="dtbook.xml#h' + (i + 1) + '"/></par>').join("\n") : '<par id="par1"><text src="dtbook.xml"/></par>';
+  const pars = heads.length ? heads.map((_, i) => '<par id="par' + (i + 1) + '"><text src="dtbook.xml#h' + (i + 1) + '"/></par>').join("\n") : '<par id="par1"><text src="dtbook.xml#h1"/></par>';
   return '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE smil PUBLIC "-//NISO//DTD dtbsmil 2005-2//EN" "http://www.daisy.org/z3986/2005/dtbsmil-2005-2.dtd">\n<smil xmlns="http://www.w3.org/2001/SMIL20/"><head><meta name="dtb:uid" content="' + _expXmlEsc(uid || "alloflow-daisy") + // seq id + dtb:generator: both flagged by ZedVal 2.1 (DTD/RNG requires
   // seq@id; generator is a Schematron recommendation). (zedval-2026-07-17)
   '"/><meta name="dtb:generator" content="AlloFlow"/><meta name="dtb:totalElapsedTime" content="0:00:00"/></head><body><seq id="seq1" dur="0:00:00">' + pars + "</seq></body></smil>";
@@ -2100,20 +2149,84 @@ function _buildEpubPackageFiles(html, opts) {
   const { labels: _navLabels, langAttr: _navLangAttr, dirAttr: _navDirAttr } = _getEpubNavMeta(lang, isRtl);
   let chapterEntries = null;
   if (o.splitChapters === true) {
-    const bodyM = String(contentXhtml).match(/<body([^>]*)>([\s\S]*)<\/body>/i);
-    if (bodyM) {
-      const chapMatches = [...bodyM[2].matchAll(/<section\b[^>]*\brole\s*=\s*["']doc-chapter["'][^>]*>[\s\S]*?<\/section>/gi)];
-      if (chapMatches.length >= 2) {
-        const headPrefix = contentXhtml.slice(0, contentXhtml.indexOf("<body"));
-        chapterEntries = chapMatches.map((cm, idx) => {
-          const id = "chapter-" + (idx + 1);
-          const href = id + ".xhtml";
-          const doc = headPrefix + "<body" + bodyM[1] + ">" + (/<main/i.test(cm[0]) ? cm[0] : "<main>" + cm[0] + "</main>") + "</body>\n</html>";
+    const headCloseIdx = String(contentXhtml).search(/<\/head>/i);
+    const bodySearchStart = headCloseIdx >= 0 ? headCloseIdx : 0;
+    const bodyRelM = String(contentXhtml).slice(bodySearchStart).match(/<body([^>]*)>([\s\S]*)<\/body>/i);
+    if (bodyRelM) {
+      let spineParts = [];
+      try {
+        if (typeof DOMParser === "function" && typeof XMLSerializer === "function") {
+          const parsedXhtml = new DOMParser().parseFromString("<!doctype html><html><body>" + bodyRelM[2] + "</body></html>", "text/html");
+          const rootChildren = Array.from(parsedXhtml.body.childNodes);
+          const topElChildren = Array.from(parsedXhtml.body.children);
+          const containerEl = topElChildren.length === 1 && String(topElChildren[0].tagName || "").toLowerCase() === "main" ? topElChildren[0] : parsedXhtml.body;
+          const directNodes = Array.from(containerEl.childNodes);
+          const isTopChapter = (n) => n && n.nodeType === 1 && String(n.tagName || "").toLowerCase() === "section" && String(n.getAttribute("role") || "").toLowerCase() === "doc-chapter";
+          const chapterNodes = directNodes.filter(isTopChapter);
+          if (chapterNodes.length >= 2) {
+            const xs = new XMLSerializer();
+            const serializeNode = (node) => {
+              const raw = xs.serializeToString(node);
+              return raw.replace(/^(<[a-zA-Z][\w:-]*\b[^>]*?)\sxmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/, "$1");
+            };
+            const firstChapIdx = directNodes.findIndex(isTopChapter);
+            let lastChapIdx = -1;
+            for (let k = directNodes.length - 1; k >= 0; k--) {
+              if (isTopChapter(directNodes[k])) {
+                lastChapIdx = k;
+                break;
+              }
+            }
+            const hasSubstantive = (nodes) => nodes.some((n) => n.nodeType === 1 || n.nodeType === 3 && String(n.textContent || "").trim().length > 0);
+            const frontNodes = directNodes.slice(0, firstChapIdx);
+            const backNodes = directNodes.slice(lastChapIdx + 1);
+            if (hasSubstantive(frontNodes)) {
+              spineParts.push({ id: "frontmatter", href: "frontmatter.xhtml", markup: frontNodes.map(serializeNode).join("") });
+            }
+            let chapNum = 0;
+            let betweenBuf = [];
+            for (let k = firstChapIdx; k <= lastChapIdx; k++) {
+              const node = directNodes[k];
+              if (isTopChapter(node)) {
+                chapNum++;
+                const prefix = hasSubstantive(betweenBuf) ? betweenBuf.map(serializeNode).join("") : "";
+                betweenBuf = [];
+                spineParts.push({ id: "chapter-" + chapNum, href: "chapter-" + chapNum + ".xhtml", markup: prefix + serializeNode(node) });
+              } else {
+                betweenBuf.push(node);
+              }
+            }
+            if (hasSubstantive(betweenBuf)) backNodes.unshift(...betweenBuf);
+            if (hasSubstantive(backNodes)) {
+              spineParts.push({ id: "backmatter", href: "backmatter.xhtml", markup: backNodes.map(serializeNode).join("") });
+            }
+            void rootChildren;
+          }
+        }
+      } catch (_) {
+        spineParts = [];
+      }
+      if (spineParts.length >= 2) {
+        const idToHref = /* @__PURE__ */ new Map();
+        for (const part of spineParts) {
+          part.markup.replace(/\bid="([^"]+)"/g, (_m, idVal) => {
+            if (idVal && !idToHref.has(idVal)) idToHref.set(idVal, part.href);
+            return _m;
+          });
+        }
+        const headPrefix = contentXhtml.slice(0, bodySearchStart + bodyRelM.index);
+        chapterEntries = spineParts.map((part) => {
+          const rewrittenMarkup = part.markup.replace(/\bhref="#([^"]+)"/g, (full, targetId) => {
+            const targetHref = idToHref.get(targetId);
+            if (!targetHref || targetHref === part.href) return full;
+            return 'href="' + targetHref + "#" + targetId + '"';
+          });
+          const doc = headPrefix + "<body" + bodyRelM[1] + ">" + (/<main[\s>]/i.test(rewrittenMarkup) ? rewrittenMarkup : "<main>" + rewrittenMarkup + "</main>") + "</body>\n</html>";
           const cProps = [];
           if (/<svg\b/i.test(doc)) cProps.push("svg");
           if (/<math\b/i.test(doc)) cProps.push("mathml");
           if (/<(?:img|audio|video|source|object|iframe)\b[^>]*(?:src|data)\s*=\s*["']?(?:https?:)?\/\//i.test(doc)) cProps.push("remote-resources");
-          return { id, href, doc, propAttr: cProps.length ? ' properties="' + cProps.join(" ") + '"' : "" };
+          return { id: part.id, href: part.href, doc, propAttr: cProps.length ? ' properties="' + cProps.join(" ") + '"' : "" };
         });
       }
     }
@@ -2281,6 +2394,21 @@ function _altFmtHtmlToPlainText(html, opts) {
       } catch (_) {
       }
     });
+    d.querySelectorAll("sup, sub").forEach((el) => {
+      try {
+        if (el.closest && el.closest('math, a[role="doc-noteref"], [data-allo-footnote-ref]')) return;
+        const txt = String(el.textContent || "").trim();
+        if (!txt) return;
+        const tag = String(el.tagName || "").toLowerCase();
+        if (tag === "sup" && /^(?:st|nd|rd|th)$/i.test(txt)) {
+          const prev = el.previousSibling;
+          const prevTxt = prev && prev.nodeType === 3 ? String(prev.nodeValue || "") : "";
+          if (/\d\s*$/.test(prevTxt)) return;
+        }
+        el.replaceWith(d.createTextNode((tag === "sup" ? "^" : "_") + txt));
+      } catch (_) {
+      }
+    });
     _alloSpeechMathSvg(d.body || d, { doc: d, includeTeacherOnly: !!(opts && opts.includeTeacherOnly) });
     d.querySelectorAll("img").forEach((img) => {
       try {
@@ -2327,7 +2455,7 @@ function _altFmtHtmlToPlainText(html, opts) {
       } catch (_) {
       }
     });
-    _alloPrefixPlainListNumbers(d);
+    if (typeof _alloPrefixPlainListNumbers === "function") _alloPrefixPlainListNumbers(d);
     d.querySelectorAll("p,li,tr,caption,figcaption,blockquote,div,dt,dd,pre,br").forEach((el) => {
       try {
         el.appendChild(d.createTextNode("\n"));
@@ -2359,7 +2487,7 @@ const _BRF_PUNCT = {
   "<": "@<",
   ">": "@>",
   "%": ".0",
-  "^": "^",
+  "^": "@5",
   "~": "@9",
   "[": ".<",
   "]": ".>",
@@ -2368,7 +2496,7 @@ const _BRF_PUNCT = {
   "_": "..-",
   "@": "@A",
   "#": "_?",
-  "$": "$",
+  "$": "@S",
   "\\": "_*",
   "|": "_\\"
 };
@@ -2582,9 +2710,10 @@ function _brfScriptForChar(ch) {
   if (cp >= 128 && cp <= 591 || cp >= 7680 && cp <= 7935) return "Extended Latin";
   return "Other non-ASCII symbols";
 }
-function _summarizeBrailleOmissions(droppedCount, scriptCounts) {
+function _summarizeBrailleOmissions(droppedCount, scriptCounts, extraMeta) {
   const count = Math.max(0, Number(droppedCount) || 0);
   const counts = scriptCounts && typeof scriptCounts === "object" ? scriptCounts : {};
+  const diacriticsSimplified = Math.max(0, Number(extraMeta && extraMeta.diacriticsSimplified) || 0);
   const scripts = Object.entries(counts).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([script, dropped]) => ({
     script,
     count: dropped,
@@ -2595,11 +2724,14 @@ function _summarizeBrailleOmissions(droppedCount, scriptCounts) {
   const recommendedAlternatives = count > 0 ? ["Tagged HTML", "Accessible Word (DOCX)", "EPUB 3", "Audio Narration"] : [];
   const scriptList = scripts.map((s) => s.script + " (" + s.count + ")").join(", ");
   const warningText = count > 0 ? "Grade-1 BRF omits " + count + " character(s)" + (scriptList ? " [" + scriptList + "]" : "") + " that have no uncontracted English braille equivalent. Review the -REVIEW.brf file with a braille specialist, or use " + recommendedAlternatives.join(", ") + " to preserve all scripts." : "";
+  const diacriticsNote = diacriticsSimplified > 0 ? "Grade-1 ASCII BRF simplified " + diacriticsSimplified + " Latin diacritic mark(s) to base letters; verify accented words with a braille transcriber." : "";
   return {
     hasOmissions: count > 0,
     hasNonLatinOmissions: nonLatinDroppedCount > 0,
     droppedCount: count,
     nonLatinDroppedCount,
+    diacriticsSimplified,
+    diacriticsNote,
     scripts,
     nonLatinScripts: nonLatinEntries.map((s) => s.script),
     recommendedAlternatives,
@@ -2610,8 +2742,14 @@ function _altFmtToBRF(src, opts) {
   const cells = opts && opts.cellsPerLine || 40;
   let norm = String(src == null ? "" : src).replace(/[\u201c\u00ab]/g, _BRF_OPEN_QUOTE).replace(/[\u201d\u00bb]/g, _BRF_CLOSE_QUOTE);
   norm = norm.replace(_BRF_SMART_RE, (c) => _BRF_SMART[c] || "");
+  let diacriticsSimplified = 0;
   try {
-    norm = norm.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const nfd = norm.normalize("NFD");
+    const stripped = nfd.replace(/([A-Za-z])([\u0300-\u036f]+)/g, (_, base, marks) => {
+      diacriticsSimplified += marks.length;
+      return base;
+    });
+    norm = stripped.normalize("NFC");
   } catch (_) {
   }
   const out = [];
@@ -2646,8 +2784,9 @@ function _altFmtToBRF(src, opts) {
         while (end < chars.length && chars[end] >= "A" && chars[end] <= "Z") end++;
         const prevIsLetter = i > 0 && /[A-Za-z]/.test(chars[i - 1]);
         const nextIsLetter = end < chars.length && /[A-Za-z]/.test(chars[end]);
+        const nextIsAposLower = end + 1 < chars.length && chars[end] === "'" && chars[end + 1] >= "a" && chars[end + 1] <= "z";
         if (!prevIsLetter && !nextIsLetter && end - i >= 2) {
-          bl += ",," + chars.slice(i, end).join("");
+          bl += ",," + chars.slice(i, end).join("") + (nextIsAposLower ? ",'" : "");
           i = end - 1;
         } else bl += "," + ch;
         continue;
@@ -2682,7 +2821,7 @@ function _altFmtToBRF(src, opts) {
   const brf = out.join("\r\n");
   if (opts && opts.withMeta) {
     const scriptsCopy = Object.assign({}, droppedScripts);
-    return { brf, dropped, droppedScripts: scriptsCopy, omissionSummary: _summarizeBrailleOmissions(dropped, scriptsCopy) };
+    return { brf, dropped, diacriticsSimplified, droppedScripts: scriptsCopy, omissionSummary: _summarizeBrailleOmissions(dropped, scriptsCopy, { diacriticsSimplified }) };
   }
   return brf;
 }
@@ -3380,8 +3519,10 @@ function _docxSpecToSlides(spec) {
         const links = extractLinks(item.runs);
         const parts = splitText(text, 480);
         const richRuns = parts.length === 1 ? extractRichRuns(item.runs) : null;
+        const itemOrdered = (item.ordered !== void 0 ? item.ordered : b.ordered) === true;
+        const numberStart = Number.isSafeInteger(item.numberStart) && item.numberStart >= 1 ? item.numberStart : void 0;
         parts.forEach((part, pi) => {
-          pushItem({ kind: "bullet", text: part, level: Math.min(item.level || 0, 4), ...richRuns ? { richRuns } : {}, ...pi === 0 && links.length ? { links } : {} }, estimateLines(part, 68 - Math.min(item.level || 0, 4) * 6));
+          pushItem({ kind: "bullet", text: part, level: Math.min(item.level || 0, 4), ordered: itemOrdered, ...pi === 0 && numberStart !== void 0 ? { numberStart } : {}, ...richRuns ? { richRuns } : {}, ...pi === 0 && links.length ? { links } : {} }, estimateLines(part, 68 - Math.min(item.level || 0, 4) * 6));
           if (pi === 0) noteFootnoteRefs(item.runs);
           logicalBullets++;
         });
@@ -3456,6 +3597,9 @@ function _sanitizePptxTheme(raw) {
   t.title = snapTo(t.title, t.bg);
   t.body = snapTo(t.body, t.bg);
   t.tableHeadText = snapTo(t.body, t.tableHeadFill);
+  t.linkColor = _pptxContrast("0563C1", t.bg) >= 4.5 ? "0563C1" : _pptxContrast("93C5FD", t.bg) >= 4.5 ? "93C5FD" : snapTo("0563C1", t.bg);
+  t.highlightBg = "FFF59D";
+  t.highlightText = snapTo(t.body, t.highlightBg);
   t.font = typeof t.font === "string" && t.font.trim() ? t.font.trim().slice(0, 40) : "Arial";
   return t;
 }
@@ -3547,9 +3691,9 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           ...seg.strike ? { strike: true } : {},
           ...seg.sup ? { superscript: true } : {},
           ...seg.sub ? { subscript: true } : {},
-          ...seg.highlight ? { highlight: "FFF59D" } : {},
+          ...seg.highlight ? { highlight: th.highlightBg } : {},
           ...seg.code ? { fontFace: "Courier New" } : {},
-          ...seg.link ? { hyperlink: { url: seg.link }, color: "0563C1" } : isQuote ? { color: th.title } : {},
+          ...seg.link ? { hyperlink: { url: seg.link }, color: seg.highlight ? th.highlightText : th.linkColor } : seg.highlight ? { color: th.highlightText } : isQuote ? { color: th.title } : {},
           breakLine: idx === lastIdx,
           ...idx === lastIdx && baseOpts.paraSpaceAfterPt ? { paraSpaceAfterPt: baseOpts.paraSpaceAfterPt } : {}
         };
@@ -3563,7 +3707,9 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
       const h = Math.min(available, Math.max(0.55, lineCount * 0.27 + 0.12));
       const textRunsPayload = [];
       for (const r of runs) {
-        const baseOpts = { bullet: r.kind === "bullet" ? { indent: 16 + Math.min(r.level || 0, 4) * 14 } : void 0, hanging: r.kind === "bullet" ? 4 : void 0, bold: r.kind === "subhead", ...r.caption ? { italic: true } : {}, fontSize: r.kind === "subhead" ? 19 : r.caption ? 12.5 : 15.5, breakLine: true, paraSpaceAfterPt: r.kind === "subhead" ? 5 : r.caption ? 4 : 3 };
+        const bulletIndent = 16 + Math.min(r.level || 0, 4) * 14;
+        const bulletSpec = r.kind === "bullet" ? r.ordered ? { type: "number", numberType: "arabicPeriod", ...Number.isSafeInteger(r.numberStart) && r.numberStart >= 1 ? { numberStartAt: r.numberStart } : {}, indent: bulletIndent } : { indent: bulletIndent } : void 0;
+        const baseOpts = { bullet: bulletSpec, hanging: r.kind === "bullet" ? 4 : void 0, bold: r.kind === "subhead", ...r.caption ? { italic: true } : {}, fontSize: r.kind === "subhead" ? 19 : r.caption ? 12.5 : 15.5, breakLine: true, paraSpaceAfterPt: r.kind === "subhead" ? 5 : r.caption ? 4 : 3 };
         if (Array.isArray(r.richRuns) && r.richRuns.length) {
           pushRichRuns(textRunsPayload, r.richRuns, baseOpts, !!r.caption);
         } else if (Array.isArray(r.links) && r.links.length === 1 && r.links[0].text === r.text) {
@@ -3572,7 +3718,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           textRunsPayload.push({ text: r.text, options: baseOpts });
           if (Array.isArray(r.links) && r.links.length) {
             for (const lk of r.links) {
-              textRunsPayload.push({ text: lk.text + " (" + lk.url + ")", options: { fontSize: 12.5, breakLine: true, hyperlink: { url: lk.url }, color: "0563C1", underline: true } });
+              textRunsPayload.push({ text: lk.text + " (" + lk.url + ")", options: { fontSize: 12.5, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
             }
           }
         }
@@ -3610,7 +3756,7 @@ async function _buildPptxBlobFromSlides(deck, P, theme) {
           quotePayload.push({ text: it.text, options: qOpts });
           if (Array.isArray(it.links) && it.links.length) {
             for (const lk of it.links) {
-              quotePayload.push({ text: lk.text + " (" + lk.url + ")", options: { fontSize: 12.5, italic: true, breakLine: true, hyperlink: { url: lk.url }, color: "0563C1", underline: true } });
+              quotePayload.push({ text: lk.text + " (" + lk.url + ")", options: { fontSize: 12.5, italic: true, breakLine: true, hyperlink: { url: lk.url }, color: th.linkColor, underline: true } });
             }
           }
         }
@@ -3872,6 +4018,7 @@ function _alloCollectTableHeaderContext(tableEl) {
   const rowHeaders = [];
   const placements = [];
   let cols = 0;
+  let inLeadingHeaderRows = true;
   for (let ri = 0; ri < rows.length; ri++) {
     const tr = rows[ri];
     const directCells = Array.from(tr.children || []).filter((c) => {
@@ -3880,6 +4027,7 @@ function _alloCollectTableHeaderContext(tableEl) {
     });
     const inThead = Boolean(tr.parentElement && String(tr.parentElement.tagName || "").toLowerCase() === "thead");
     const allTh = directCells.length > 0 && directCells.every((c) => String(c.tagName || "").toLowerCase() === "th");
+    if (!inThead && !allTh) inLeadingHeaderRows = false;
     let col = 0;
     const rowEntries = [];
     for (let ci = 0; ci < directCells.length; ci++) {
@@ -3895,7 +4043,7 @@ function _alloCollectTableHeaderContext(tableEl) {
       const scope = String(cell.getAttribute && cell.getAttribute("scope") || "").trim().toLowerCase();
       const isExplicitRowHeader = isTh && (scope === "row" || scope === "rowgroup");
       const isExplicitColHeader = isTh && (scope === "col" || scope === "colgroup");
-      const isColHeader = isExplicitColHeader || isTh && !isExplicitRowHeader && (inThead || allTh && ri === 0 || allTh && colSpan > 1);
+      const isColHeader = isExplicitColHeader || isTh && !isExplicitRowHeader && (inThead || allTh && inLeadingHeaderRows || allTh && colSpan > 1);
       const isRowHeader = isExplicitRowHeader || isTh && !isColHeader;
       if (isColHeader) {
         for (let k = col; k < col + colSpan; k++) {
@@ -4204,7 +4352,16 @@ function _alloProjectSpeech(root, fallback) {
       return alt;
     };
     if (tag === "sup" || tag === "sub") {
-      if (!el.textContent.trim() || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+      const supText = (el.textContent || "").trim();
+      if (!supText || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+      if (tag === "sup" && base === "en" && /^(?:st|nd|rd|th)$/i.test(supText)) {
+        const prev = el.previousSibling;
+        const prevText = prev && prev.nodeType === 3 ? String(prev.nodeValue || "") : prev && prev.textContent ? String(prev.textContent) : "";
+        if (/\d\s*$/.test(prevText)) {
+          _alloStaticContainer(doc, el, "span");
+          return;
+        }
+      }
       const container = _alloStaticContainer(doc, el, "span");
       container.prepend(" " + (tag === "sup" ? cue(3, "^") : cue(4, "_")) + " ");
       container.append(" ");
@@ -4271,7 +4428,7 @@ function _narrationPrepareDocument(doc, options) {
     p.textContent = (btn.textContent || "").replace(/\s+/g, " ").trim();
     btn.replaceWith(p);
   });
-  doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((node) => node.remove());
+  doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,.allo-skip-link,a.skip-link,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((node) => node.remove());
   doc.querySelectorAll("[style]").forEach((node) => {
     if (node.style.display === "none" || node.style.visibility === "hidden") node.remove();
   });
@@ -4480,12 +4637,13 @@ async function _epubCoreAudioBlob(blob) {
   }
   let fmt = null, dataStart = 0, dataLen = 0;
   for (let pos = 12; pos + 8 <= bytes.length; ) {
-    const size = bytes[pos + 4] | bytes[pos + 5] << 8 | bytes[pos + 6] << 16 | bytes[pos + 7] << 24;
+    const size = (bytes[pos + 4] | bytes[pos + 5] << 8 | bytes[pos + 6] << 16 | bytes[pos + 7] << 24) >>> 0;
+    if (pos + 8 + size > bytes.length) break;
     if (bytes[pos] === 102 && bytes[pos + 1] === 109 && bytes[pos + 2] === 116 && bytes[pos + 3] === 32 && size >= 16) {
       fmt = {
         format: bytes[pos + 8] | bytes[pos + 9] << 8,
         channels: bytes[pos + 10] | bytes[pos + 11] << 8,
-        sampleRate: bytes[pos + 12] | bytes[pos + 13] << 8 | bytes[pos + 14] << 16 | bytes[pos + 15] << 24,
+        sampleRate: (bytes[pos + 12] | bytes[pos + 13] << 8 | bytes[pos + 14] << 16 | bytes[pos + 15] << 24) >>> 0,
         bits: bytes[pos + 22] | bytes[pos + 23] << 8
       };
     }

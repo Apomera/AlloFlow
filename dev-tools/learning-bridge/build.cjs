@@ -44,7 +44,20 @@ if(mediaIndex>=0){
   if(base&&fs.realpathSync(folder)!==base)throw Error('Reuse files only from the same frozen Lab');
   reuseMedia=require('./reuse-media.cjs').fromRelease(folder,out);
 }
-if(args.length&&(args.length!==2||args[0]!=='--math-studio'||!args[1]))throw Error('Expected [design.json] [--math-studio <validated Studio release folder>]');
+const dcIndex=args.findIndex(a=>a==='--district-config'||a.startsWith('--district-config='));
+let districtConfig;
+if(dcIndex>=0){
+  const flag=args[dcIndex];
+  if(flag.startsWith('--district-config=')){
+    districtConfig=flag.slice('--district-config='.length);
+    args.splice(dcIndex,1);
+  }else{
+    const [,file]=args.splice(dcIndex,2);
+    if(!file||file.startsWith('--'))throw Error('Choose a district config JSON file after --district-config');
+    districtConfig=file;
+  }
+}
+if(args.length&&(args.length!==2||args[0]!=='--math-studio'||!args[1]))throw Error('Expected [design.json] [--district-config <config.json>] [--math-studio <validated Studio release folder>]');
 const studio=args.length?require('./studio.cjs').readStudio(args[1]):null;
 if(base&&!studio?.linked)throw Error('A Studio update requires a supported, verified Math Studio.');
 if(designFile){
@@ -72,7 +85,7 @@ function writer(manifest){
   };
 }
 async function makePackets(){
-  site.build({out,reuseMedia});
+  site.build({out,reuseMedia,mathStudio:!studio,districtConfig});
   const audio = {},directions={};
   const banks = fs.readFileSync(dest('packets-make.js'),'utf8');
   for(const [,code,name,file] of banks.matchAll(/lang: '([a-z]+)', name: '([^']+)', url: '(audio_bank_directions_[\w]+\.json)'/g)){

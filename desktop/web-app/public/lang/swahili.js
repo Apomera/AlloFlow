@@ -6279,7 +6279,8 @@
     "student_step_reading_tools": "Fungua kitufe cha **Zana za Kusoma** kwa Rula ya Kusoma, Umakini wa Mstari, Hali ya Umakini isiyo na usumbufu, Kipima Muda cha Masomo, na Imla.",
     "student_step_save_work": "Hifadhi faili yako ya kazi unapomaliza ili uweze kuifungua tena baadaye au kumkabidhi mwalimu wako.",
     "student_step_study_helper": "Omba vidokezo na maswali elekezi bila kutoa jibu wakati wowote unapokwama.",
-    "view_in_guided_tour": "Tazama katika Ziara ya Mwongozo"
+    "view_in_guided_tour": "Tazama katika Ziara ya Mwongozo",
+    "load_error": "Msaada haukuweza kupakiwa. Tafadhali jaribu tena."
   },
   "launch_pad": {
     "subtitle": "Chagua njia yako ya kujifunza.",
@@ -9793,7 +9794,16 @@
     "worksheet_building": "Inaandaa karatasi ya kazi…",
     "worksheet_downloaded": "Imepakua {file}. Ifungue kwenye kivinjari chochote ili kuchapisha.",
     "worksheet_failed": "Karatasi ya kazi ya shughuli haikuweza kuandaliwa. Tafadhali jaribu tena.",
-    "check_results": "Matokeo ya Ukaguzi wa Sauti za Maneno"
+    "check_results": "Matokeo ya Ukaguzi wa Sauti za Maneno",
+    "print_popup_downloaded": "Dirisha ibukizi lilizuiwa — faili ya HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+    "di_script_print_downloaded": "Uchapishaji umezuiwa hapa — faili ya HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+    "probe_csv_failed": "Imeshindwa kupakua faili ya CSV ya uchunguzi katika kivinjari hiki.",
+    "syllable_compound_topup_note": "Neno ambatano lililojumuishwa kwa kuunganisha silabi (washa 'Tumia maneno yangu pekee' katika Mipangilio ili kuruka haya)",
+    "expand_header_controls": "Onyesha vidhibiti vya kichwa, maendeleo na zana za mwalimu",
+    "collapse_header_controls": "Kunja vidhibiti vya kichwa ili kuokoa nafasi ya skrini",
+    "header_controls_show": "Vidhibiti na zana",
+    "header_controls_hide": "Ficha vidhibiti",
+    "adaptive_summary_pill": "Usaidizi otomatiki · {count} ya hivi karibuni"
   },
   "common": {
     "audio_device_voice_no_file": "Sauti ya kifaa husoma kwa sauti, lakini haiwezi kuhifadhiwa kama faili. Ili kupakua sauti, chagua sauti ya wingu au sauti ya ndani katika mipangilio ya msimuliaji.",
@@ -11884,7 +11894,12 @@
     "create_adapted_copy_first": "Unda nakala iliyorekebishwa kwanza ili kubadilisha maneno ya nakala asili.",
     "citation_safe_retained": "Marekebisho yalibadilisha nukuu ya chanzo, hivyo toleo asili linalolinda nukuu limehifadhiwa.",
     "project_file_too_large_64mb": "Faili hii ya mradi ni kubwa kuliko kikomo cha usalama cha MB 64.",
-    "original_reading_restored": "Andiko lako la awali limerudi. Toleo lililoandikwa upya sasa ni andiko tofauti."
+    "original_reading_restored": "Andiko lako la awali limerudi. Toleo lililoandikwa upya sasa ni andiko tofauti.",
+    "remediation_copy_unavailable": "Tokeo hili halikuweza kuhifadhiwa katika Kazi za hivi karibuni. Pakua mradi kabla ya kufunga kichupo.",
+    "remediation_recent_cleared": "Matokeo ya hivi karibuni yamefutwa. Akiba za ukaguzi, maendeleo ya mafungu na kurasa, na faili zilizohamishwa ni tofauti.",
+    "remediation_recent_clear_failed": "Baadhi ya matokeo ya hivi karibuni hayakuweza kuondolewa. Kagua ruhusa ya hifadhi kisha ujaribu tena.",
+    "remediation_recent_deleted": "Tokeo hili limeondolewa kwenye Kazi za hivi karibuni.",
+    "remediation_no_recovery_download": "Hali ya «Kichupo hiki pekee» imewashwa. Hakuna faili ya urejeshaji iliyopakuliwa. Acha kichupo wazi ili ujaribu tena."
   },
   "large_file": {
     "modal_title": "Leta Large sauti faili",
@@ -15131,7 +15146,13 @@
     "placeholder_essential_question": "Andika swali kubwa ambalo wanafunzi watachunguza...",
     "placeholder_guided_practice": "Eleza jinsi wanafunzi watakavyofanya mazoezi pamoja kwa usaidizi...",
     "placeholder_hook": "Utaanzishaje somo na kuamsha shauku ya kujifunza?",
-    "placeholder_independent_practice": "Eleza kile wanafunzi watakachounda au kufanya mazoezi peke yao..."
+    "placeholder_independent_practice": "Eleza kile wanafunzi watakachounda au kufanya mazoezi peke yao...",
+    "added_kept_one": "Rasilimali 1 imeongezwa baada ya mpango huu",
+    "added_kept_many": "Rasilimali {count} zimeongezwa baada ya mpango huu",
+    "added_show": "Onyesha",
+    "added_show_label": "Onyesha rasilimali zilizoongezwa baada ya mpango huu",
+    "keep_as_is": "Weka kama ilivyo",
+    "keep_as_is_label": "Weka kama ilivyo: ficha rasilimali zilizoongezwa baada ya mpango huu"
   },
   "memory": {
     "title": "Memory Linganisha",
@@ -16789,7 +16810,30 @@
     "turn_off": "Zima",
     "word_bank_filter_aria": "Chuja hazina ya maneno",
     "word_bank_filter_placeholder": "Chuja maneno...",
-    "word_bank_no_matches": "Hakuna maneno yanayolingana katika hazina ya maneno."
+    "word_bank_no_matches": "Hakuna maneno yanayolingana katika hazina ya maneno.",
+    "word_pics_cancelled": "Utayarishaji wa picha za maneno muhimu umesimamishwa.",
+    "word_pics_loading": "Zana za picha bado zinapakiwa. Tafadhali jaribu tena.",
+    "word_pics_none": "Hakuna maneno muhimu yaliyopatikana ya kutayarisha.",
+    "word_pics_offline_only": "Maneno muhimu {covered} kati ya {total} tayari yana picha za nje ya mtandao. Ongeza ufunguo wa AI ili kutengeneza {remaining} zilizobaki.",
+    "word_pics_ready": "Picha {added} mpya za maneno muhimu zimetayarishwa ({covered} tayari zina picha za nje ya mtandao). Wanafunzi wanaweza kugusa maneno ili kuziona bila AI ya moja kwa moja.",
+    "word_pics_all_covered": "Maneno yote {total} muhimu tayari yana picha za nje ya mtandao au zilizotayarishwa — hakuna picha za AI zinazohitajika.",
+    "word_pics_error": "Imeshindwa kutayarisha picha za maneno muhimu kwa sasa.",
+    "crisis_support": "Wewe ni muhimu, na msaada unapatikana sasa hivi. Tafadhali zungumza na mtu mzima unayemwamini, piga simu au tuma ujumbe kwa 988 (Mstari wa Msaada wa Dharura na Kuzuia Kujiua), tuma HOME kwa 741741 (Crisis Text Line), au piga 911 wakati wa dharura.",
+    "word_help_off": "Imezimwa (hakuna msaada wa maneno)",
+    "loading_offline_picture": "Inapakia picha ya nje ya mtandao…",
+    "no_offline_picture": "Hakuna picha ya nje ya mtandao kwa neno hili.",
+    "word_pics_stop": "Simamisha utayarishaji wa picha za maneno muhimu",
+    "word_pics_tip": "Angalia alama za nje ya mtandao kwanza na tengeneza picha mapema kwa maneno muhimu yasiyo na picha ili wanafunzi wazione bila AI ya moja kwa moja",
+    "pregen_word_pictures": "Tengeneza picha mapema kwa maneno muhimu",
+    "lookup_more_meanings": "Maana zaidi",
+    "lookup_select_to_hear": "Chagua sentensi yoyote ili kuisikiliza.",
+    "lookup_select_to_hear_this": "Sikiliza hii",
+    "compare_original_choice": "Linganisha na",
+    "compare_original_used": "Nakala asili iliyotumika kwa toleo hili",
+    "compare_language_shown": "Lugha inayoonyeshwa",
+    "compare_scroll_matched": "Sogeza maandishi yote mawili pamoja kwenye visanduku vinavyolingana",
+    "compare_more_options": "Chaguo zaidi",
+    "side_by_side_languages": "{first} + {second} bega kwa bega"
   },
   "quiz": {
     "live_student": {
@@ -18049,7 +18093,13 @@
       "your_pick_2": "Chaguo lako",
       "your_response": "Jibu lako",
       "your_response_to_question": "Jibu lako kwa swali",
-      "your_teacher_will_release_feedback_after": "Mwalimu wako atatoa maoni baada ya uwasilishaji."
+      "your_teacher_will_release_feedback_after": "Mwalimu wako atatoa maoni baada ya uwasilishaji.",
+      "hide_translations_from_students": "Ficha tafsiri kwa wanafunzi",
+      "hide_translations_from_students_help": "Wanafunzi hawataweza kuwasha tafsiri, ikijumuisha kwenye maswali ya moja kwa moja, Concept Quest, na nakala za wanafunzi unazochapisha au kupakua. Acha hili limezimwa ikiwa mwanafunzi anategemea tafsiri. Ikiwa tayari umeshiriki tathmini hii, ishiriki tena.",
+      "translations_hidden_from_students": "Tafsiri zimefichwa kwa wanafunzi",
+      "coop_mystery": "Fumbo la ushirikiano",
+      "sprint_or_race": "Mbio za peke yako au shindano la moja kwa moja",
+      "solo_or_class": "Peke yako au darasa zima"
     },
     "a11y_retry": "Jaribu tena kazi. Weka upya majibu yote na uanze kazi upya.",
     "a11y_show_solution": "Onyesha suluhu. Kazi itawekewa alama na suluhu yake sahihi.",
@@ -18789,7 +18839,18 @@
     "undo_remove": "Tendua kuondoa",
     "your_recall": "Kumbukumbu yako",
     "add_first_question": "Ongeza swali lako la kwanza",
-    "empty_edit_hint": "Anza kuunda kadi zako za Maswali na Majibu hapa chini."
+    "empty_edit_hint": "Anza kuunda kadi zako za Maswali na Majibu hapa chini.",
+    "show_supporting_text": "Onyesha maandishi yanayounga mkono",
+    "hide_supporting_text": "Ficha maandishi yanayounga mkono",
+    "show_supporting_tip": "Onyesha vifungu vya chanzo vinavyounga mkono kila jibu lililopanuliwa",
+    "hide_supporting_tip": "Ficha vifungu vya chanzo vinavyounga mkono kwenye majibu yaliyopanuliwa",
+    "supporting_shown_sr": "Maandishi yanayounga mkono yamewashwa kwa majibu yaliyopanuliwa.",
+    "supporting_hidden_sr": "Maandishi yanayounga mkono yamefichwa.",
+    "supporting_verified": "Imelingana na chanzo (Aya {n})",
+    "supporting_suggested": "Kifungu cha chanzo kinacholingana (Aya {n} — hakiki na usomaji)",
+    "supporting_unmatched": "Kumbukumbu ya ushahidi iliyorekodiwa (maneno halisi hayakupatikana kwenye chanzo kilichotolewa)",
+    "supporting_recorded_only": "Rejea ya chanzo iliyorekodiwa (ambatanisha maandishi ya chanzo ili kuhakiki katika muktadha)",
+    "supporting_none": "Hakuna kifungu kinacholingana kilichopatikana kwenye maandishi ya chanzo yaliyotolewa."
   },
   "analysis": {
     "passage_versions_not_needed": "Haihitajiki",
@@ -19039,7 +19100,12 @@
     "mode_switched_paragraph_sr": "Imebadilishwa hadi hali ya Fremu ya Aya.",
     "mode_toggle_aria": "Muundo wa usaidizi",
     "remove_prompt": "Ondoa kidokezo",
-    "removed_prompt_sr": "Kidokezo cha uandishi kimeondolewa."
+    "removed_prompt_sr": "Kidokezo cha uandishi kimeondolewa.",
+    "rubric_check_note": "Mtazamo wa haraka wa awali wa jinsi uandishi huu unavyolingana na rubriki. AI inaweza kukosea, kwa hivyo soma kazi mwenyewe kabla ya kuamua alama.",
+    "hide_translations_from_students_help": "Wanafunzi hawataweza kuwasha tafsiri, ikijumuisha kwenye nakala za wanafunzi unazochapisha au kupakua. Acha hili limezimwa ikiwa mwanafunzi anategemea tafsiri. Ikiwa tayari umeshiriki rasilimali hii, ishiriki tena.",
+    "supported_draft_label": "Maendeleo ya rasimu yenye usaidizi:",
+    "supported_draft_disclaimer": "Maoni yanaakisi rasimu yako iliyoandikwa kwa mifumo na vianzio vya sentensi. Kutimiza vigezo vya rasimu kunaonyesha maendeleo mazuri kwa usaidizi na hakuthibitishi pekee umahiri wa kujitegemea.",
+    "unmet_criteria_note": "Vigezo ambavyo bado viko chini ya lengo (70%+ kwa kila kimoja kinahitajika ili kutimiza vigezo vya rasimu yenye usaidizi):"
   },
   "brainstorm": {
     "title": "Shughuli",
@@ -19332,7 +19398,8 @@
       "no_issue": "Ukaguzi wa AI: hakuna tatizo lililotiwa alama",
       "partial": "AI ilikagua vipengele {checked} kati ya {total}; {count} vimetiwa alama. Vipengele vilivyosalia havikukaguliwa.",
       "running": "Inaendesha ukaguzi wa AI",
-      "tooltip": "Omba AI ikague vipengele hivi. Hakuna vyanzo vya nje vinavyokaguliwa."
+      "tooltip": "Omba AI ikague vipengele hivi. Hakuna vyanzo vya nje vinavyokaguliwa.",
+      "failed": "Imeshindwa kuendesha ukaguzi wa AI kwa sasa. Jaribu tena baadaye, au angalia vipengee dhidi ya vyanzo vyako."
     },
     "all_hidden_sr": "Hatua zote zimefichwa.",
     "all_revealed_sr": "Hatua zote zimeonyeshwa.",
@@ -22323,7 +22390,13 @@
     "unable_to_read_image": "Imeshindwa kusoma picha",
     "words_short": "maneno {n}",
     "links_hint": "Bandika URL za hati, moja kwa kila mstari",
-    "sources_hint": "Bandika vyanzo vya msingi ukivitenganisha kwa ---"
+    "sources_hint": "Bandika vyanzo vya msingi ukivitenganisha kwa ---",
+    "reliability_for_question_label": "Inaaminika kwa swali au dai gani?",
+    "reliability_for_question_hint": "Chanzo chenye upendeleo au maoni kinaweza kutokuwa cha kuaminika sana kwa ukweli halisi, lakini bado ni ushahidi wa kuaminika wa kile mwandishi au kundi lake liliamini.",
+    "reliability_for_question_placeholder": "Mf., Cha kuaminika kuonyesha mtazamo wa mwandishi, hakiaminiki sana kwa takwimu sahihi...",
+    "from_lesson_glossary": "Kutoka Faharasa ya Somo",
+    "excerpt_scope_cut_note": "AI ilikagua herufi {kept} za kwanza kati ya {total} za kifungu hiki. Angalia maandishi yaliyoachwa moja kwa moja.",
+    "excerpt_scope_multi_cut_note": "Kifungu kimoja au zaidi kirefu kilifupishwa kwa ukaguzi wa AI. Angalia maandishi yaliyoachwa moja kwa moja."
   },
   "concept_map": {
     "toolbar": {
@@ -34676,7 +34749,17 @@
       "the_protected_report_could_not_be": "Ripoti inayolindwa haikuweza kuhifadhiwa. Weka nafasi hii ya kazi wazi na ujaribu tena.",
       "the_protected_workspace_could_not_approve": "Nafasi ya kazi inayolindwa haikuweza kuidhinisha uhamishaji huu.",
       "the_protected_workspace_could_not_load": "Nafasi ya kazi inayolindwa haikuweza kupakia. Rekodi za kitabibu zinabaki zimefungwa."
-    }
+    },
+    "toast_translated_html_downloaded": "Rasimu ya HTML iliyotafsiriwa imepakuliwa.",
+    "toast_could_not_download_translated_draft": "Imeshindwa kupakua rasimu iliyotafsiriwa.",
+    "toast_popup_blocked_downloaded_html": "Dirisha ibukizi lilizuiwa — faili ya HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+    "toast_print_fallback_html_downloaded": "Uchapishaji haukuweza kuanza — faili ya HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+    "safety_disclosure_heading": "Uwezekano wa taarifa ya usalama au dharura umegunduliwa katika maelezo ya kliniki",
+    "safety_disclosure_body": "Kagua mara moja itifaki ya usalama wa shule yako na utoaji taarifa wa lazima. Msaada wa haraka wa dharura: piga simu au tuma ujumbe kwa 988 (Mstari wa Msaada wa Dharura na Kuzuia Kujiua), tuma HOME kwa 741741 (Crisis Text Line), au piga 911 wakati wa dharura.",
+    "aria_print_unreviewed_translated_draft": "Chapisha rasimu iliyotafsiriwa ambayo haijakaguliwa",
+    "print_translated": "Chapisha",
+    "aria_download_unreviewed_translated_html": "Pakua HTML iliyotafsiriwa ambayo haijakaguliwa",
+    "download_html": "HTML"
   },
   "learning_hub": {
     "title": "Kujifunza zana",
@@ -38439,7 +38522,8 @@
       "value1_tab_stop": "Kituo cha tabo cha {value1}",
       "word_count_goal_progress": "Maendeleo ya lengo la idadi ya maneno",
       "zoom_in": "Kuza",
-      "zoom_out": "Punguza ukubwa"
+      "zoom_out": "Punguza ukubwa",
+      "dismiss_brand_tip": "Funga kidokezo cha chapa ya shule"
     },
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
     "23_or_chap_2": "23 au sura ya 2",
@@ -39656,7 +39740,25 @@
     "glossary_display_quick": "Hali ya kuonyesha faharasa",
     "preview_interaction_mode": "Hali ya mwingiliano wa hakikisho",
     "test_interactive_mode_title": "Jaribu vipengele shirikishi kama majaribio na sauti",
-    "timeline_display_quick": "Hali ya kuonyesha ratiba ya matukio"
+    "timeline_display_quick": "Hali ya kuonyesha ratiba ya matukio",
+    "vp_adjust_dialog": "Rekebisha lebo za picha",
+    "vp_adjust_instructions": "Buruta lebo au nukta yake ya nanga. Vitufe vya mishale husogeza kipengee kilicholengwa; shikilia Shift kwa hatua kubwa zaidi. Tumia husasisha hati hii na kuhifadhi nafasi kwenye rasilimali.",
+    "vp_adjust_status_anchor": "Nanga ya “{label}”: {x}% mlalo, {y}% wima",
+    "vp_adjust_status_label": "Lebo “{label}”: {x}% mlalo, {y}% wima",
+    "vp_adjust_anchor_aria": "Nukta ya nanga ya “{label}”. Tumia vitufe vya mishale kuisogeza.",
+    "vp_adjust_unnamed": "Lebo",
+    "vp_adjust_label_aria": "Lebo “{label}”. Tumia vitufe vya mishale kuisogeza.",
+    "vp_adjust_load_failed": "Picha imeshindwa kupakia. Funga hii na ujaribu tena.",
+    "vp_adjust_apply": "Tumia",
+    "vp_adjust_add_anchor": "Ongeza nukta ya nanga",
+    "vp_adjust_reset": "Rudisha hali ya awali",
+    "vp_adjust_cancel": "Ghairi",
+    "vp_adjust_anchor_added": "Nukta ya nanga imeongezwa kwa “{label}”. Iburute juu ya sehemu inayoitaja.",
+    "vp_adjust_reset_done": "Lebo zimerudi mahali zilipokuwa wakati dirisha hili lilipofunguliwa.",
+    "vp_adjust_saved": "Nafasi za lebo zimehifadhiwa kwenye rasilimali hii.",
+    "vp_adjust_document_only": "Lebo zimesogezwa kwenye hati hii pekee. Hazikuhifadhiwa kwenye rasilimali.",
+    "vp_adjust_button": "Rekebisha lebo",
+    "vp_adjust_button_title": "Sogeza lebo na nukta za nanga kwenye picha hii"
   },
   "math_fluency": {
     "sr_aloud_title": "Soma gridi kwa sauti",
@@ -42805,7 +42907,9 @@
     "solo_your_order": "Mpangilio wako",
     "undo_boundary": "Kutendua kunapatikana hadi zamu ijayo ya mwanafunzi iliyokamilishwa au mabadiliko ya chumba.",
     "unnamed_learner": "Mwanafunzi",
-    "waiting_submissions": "{done}/{total} wako tayari"
+    "waiting_submissions": "{done}/{total} wako tayari",
+    "encounter_questions_remaining": "Mpinzani huyu analinda maswali {count} zaidi, kwa hivyo pigo limefika kwa sehemu tu.",
+    "shared_turn_note": "Darasa lako linashiriki kila zamu: mapigo, uponyaji na ngao hutegemea uwiano wa majibu sahihi."
   },
   "share_collect": {
     "about_survey_label": "Kuhusu utafiti huu (hiari, huonyeshwa kwa wajibuji)",
@@ -47791,7 +47895,8 @@
     "replace_starter": "Katika Code.gs, chagua msimbo wote wa awali kwa Ctrl+A (Cmd+A kwenye Mac). Bandika hati ya programu uliyonakili na uihifadhi. Badilisha jina la mradi kuwa “AlloFlow Class Mailbox”.",
     "admin_from_properties": "Katika Mipangilio ya mradi → Sifa za hati ya programu, nakili thamani ya admin kwenye sehemu ya tokeni ya msimamizi hapa chini. Iweke siri. Maombi ya umma ya wavuti hayawezi kuunda tokeni.",
     "admin_autofill": "Tokeni ya msimamizi (hujazwa unaponakili hati ya programu au unaweza kubandika tokeni iliyopo)",
-    "update_setup_notice": "Sasisha hadi v{version} ili kurahisisha usanidi wa msimamizi na kurekebisha matatizo ya usalama na faragha. Tokeni zilizopo, faili za Drive na data ya darasa zitahifadhiwa. Tumia URL ileile ya usambazaji."
+    "update_setup_notice": "Sasisha hadi v{version} ili kurahisisha usanidi wa msimamizi na kurekebisha matatizo ya usalama na faragha. Tokeni zilizopo, faili za Drive na data ya darasa zitahifadhiwa. Tumia URL ileile ya usambazaji.",
+    "live_retry": "Sanduku la Barua la Moja kwa Moja halikuweza kupakiwa. Inajaribu tena kiotomatiki."
   },
   "standards_finder": {
     "ambiguous_framework": "Matokeo mengi sahihi. Chagua mfumo unaokusudiwa.",
@@ -50459,7 +50564,14 @@
     "transfer_practice_help": "Unda mfano wako mwenyewe kwa mojawapo ya dhana hizi. Eleza kinachobaki sawa na kinachobadilika. Hili ni jibu la matumizi mapya lisilopewa alama; matokeo ya mchezo hayabadiliki.",
     "transfer_practice_review": "Nimeeleza muunganisho na kuukagua dhidi ya ushahidi wa somo.",
     "transfer_practice_reviewed": "Ukaguzi binafsi umerekodiwa. Mwalimu anaweza kujadili hoja nawe; hakuna alama ya usahihi iliyotolewa.",
-    "transfer_practice_title": "Tumia wazo katika hali mpya"
+    "transfer_practice_title": "Tumia wazo katika hali mpya",
+    "err_invalid_puzzle_activity": "Shughuli ya fumbo si sahihi",
+    "err_invalid_allocate_activity": "Shughuli ya mgawanyo si sahihi",
+    "err_invalid_challenge_activity": "Shughuli ya changamoto si sahihi",
+    "err_missing_location_or_icon": "Mahali au aikoni inakosekana",
+    "err_provide_three_projects_choose_two": "Toa miradi mitatu; wachezaji wanachagua angalau miwili.",
+    "err_return_launch_device_restart": "Rudi kwenye kifaa kilichozindua ubao huu kabla ya kuuanzisha upya.",
+    "err_answer_key_on_launch_device": "Ufunguo wa majibu wa ubao huu wa moja kwa moja umehifadhiwa kwenye kifaa kilichouzindua. Rudi kwenye kifaa hicho au anzisha ubao upya."
   },
   "word_practice": {
     "title": "Wasilisha na Hamisha",
@@ -51010,7 +51122,10 @@
       "workspace": "Nafasi ya kazi ya mwanafunzi ya kutatua matatizo",
       "writing_space": "Nafasi ya kuandikia",
       "download_html": "📄 Pakua nakala ya HTML",
-      "html_downloaded": "Jalada la HTML la Changamoto ya Vitendo limepakuliwa."
+      "html_downloaded": "Jalada la HTML la Changamoto ya Vitendo limepakuliwa.",
+      "html_failed": "Imeshindwa kupakua jalada la HTML la Changamoto ya Matumizi.",
+      "popup_fallback": "Dirisha ibukizi limezuiwa — HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+      "print_failed": "Imeshindwa kufungua mwonekano wa awali wa uchapishaji."
     },
     "family": {
       "decide": {
@@ -51077,7 +51192,9 @@
       "question": "Fikiria kuhusu",
       "request": "Pata mrejesho wa AI unaoanza na uimara",
       "return": "Rudi kwenye mrejesho",
-      "strength": "Uimara"
+      "strength": "Uimara",
+      "originality_title": "Ukaguzi wa uhalisi:",
+      "originality_note": "Sehemu kubwa zililingana neno kwa neno na maandishi ya somo bila alama za nukuu. Weka nukuu fupi ndani ya alama za nukuu na ueleze uhusiano kwa maneno yako mwenyewe."
     },
     "feedback_status": {
       "developing": "Inakua",
@@ -52762,7 +52879,18 @@
     "target_worked": "Imefanyiwa mazoezi au kubinafsishwa",
     "visual_remove_confirm": "Ndiyo, ondoa",
     "visual_remove_confirm_prompt": "Ondoa kielelezo hiki cha kuona?",
-    "pictures_progress": "Picha"
+    "pictures_progress": "Picha",
+    "stop_reading": "Simamisha",
+    "export_popup_fallback": "Dirisha ibukizi limezuiwa — HTML inayoweza kuchapishwa imepakuliwa badala yake.",
+    "export_print_failed": "Imeshindwa kufungua mwonekano wa awali wa uchapishaji.",
+    "feedback_verbatim_notice": "Rasimu yako imenakili ukweli wa somo neno kwa neno badala ya kuugeuza kuwa kidokezo cha kukumbuka. Jaribu ufupisho, mfano linganishi, au maelezo kwa maneno yako mwenyewe.",
+    "export_apply_heading": "Tumia hili",
+    "export_apply_lines": "Jibu la matumizi",
+    "export_coach_hint_label": "Kidokezo cha kocha:",
+    "export_check_apply_heading": "Angalia na Tumia",
+    "export_recall_prompt_label": "Ukaguzi wa kukumbuka:",
+    "export_apply_prompt_label": "Matumizi:",
+    "export_apply_guidance_label": "Mwongozo:"
   },
   "studio_response": {
     "conflict": "Mabadiliko ambayo hayajahifadhiwa yanahitaji ukaguzi",
@@ -55748,7 +55876,8 @@
       "updated_preset": "Mpangilio wa awali umesasishwa \"",
       "value_matches_numeric_key_but_expected": "Thamani inalingana na ufunguo wa nambari, lakini kipimo kinachotarajiwa",
       "value_matches_numeric_key_but_the": "Thamani inalingana na ufunguo wa nambari, lakini kipimo kinachohitajika (",
-      "view": "Tazama"
+      "view": "Tazama",
+      "notes_ai_grading": "Jumuisha maelezo ya masomo yaliyoandikwa katika usahihishaji wa AI (ikiwa imezimwa: unakagua maelezo mwenyewe)"
     }
   },
   "canvas_recovery": {

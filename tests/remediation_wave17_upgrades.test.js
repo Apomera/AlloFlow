@@ -459,10 +459,84 @@ describe('Wave 17: Live bidirectional Local MCP protocol (elicitation, sampling,
         };
       });
 
-      const dummyReport = join(scratch, 'demo-remediation-report.json');
+      // Missing report fails closed BEFORE popping any human elicitation prompt.
+      const missingReport = join(scratch, 'missing-remediation-report.json');
+      const missingRes = await mcp.rpc('tools/call', {
+        name: 'pdf_release_held_tagged_pdf',
+        arguments: { report_path: missingReport, coverage_fingerprint: '0123456789abcdef' },
+      });
+      expect(missingRes.error).toBeUndefined();
+      expect(missingRes.result.structuredContent).toEqual(
+        expect.objectContaining({ released: false, code: 'report-unreadable' }),
+      );
+      expect(elicitationPayloads).toHaveLength(0);
+
+      // Build a real eligible held-PDF + report + completion manifest so elicitation runs after validation.
+      const Verification = require(resolve(ROOT, 'desktop/mcp/remediation_verification.cjs'));
+      const releaseDir = join(scratch, 'elicit-release');
+      mkdirSync(releaseDir, { recursive: true });
+      const holdSrcPdf = join(releaseDir, 'demo.pdf');
+      const holdHtml = join(releaseDir, 'demo-accessible.html');
+      const heldPdf = join(releaseDir, 'demo-tagged-held-for-review.pdf');
+      const dummyReport = join(releaseDir, 'demo-remediation-report.json');
+      const holdManifest = join(releaseDir, 'demo-remediation-completion.json');
+      writeFileSync(holdSrcPdf, Buffer.from('%PDF-1.4\n%%EOF\n'));
+      writeFileSync(holdHtml, '<!DOCTYPE html><html lang="en"><head><title>Demo</title></head><body><main><h1>Demo</h1><p>Body</p></main></body></html>');
+      writeFileSync(heldPdf, Buffer.from('%PDF-1.7\n%held\n%%EOF\n'));
+      const srcSha = sha256File(holdSrcPdf);
+      const htmlSha = sha256File(holdHtml);
+      const heldSha = sha256File(heldPdf);
+      const draftReport = {
+        input: holdSrcPdf,
+        taggedPdfError: 'content_coverage_requires_review',
+        files: {
+          accessibleHtml: holdHtml,
+          heldTaggedPdf: heldPdf,
+          report: dummyReport,
+          completionManifest: holdManifest,
+        },
+        heldTaggedPdf: {
+          path: heldPdf,
+          sha256: heldSha,
+          pdfUa: { status: 'passed', compliant: true },
+        },
+        contentCoverage: {
+          status: 'review_required',
+          reviewRequired: true,
+          sourceSha256: srcSha,
+          htmlSha256: htmlSha,
+          sourceTokens: 100,
+          matchedTokens: 99,
+          missingTokens: 1,
+          tokenRecall: 0.99,
+          missingWords: [{ word: 'footnote', count: 1 }],
+          extraction: { pageErrorCount: 0, lowConfidencePages: [] },
+        },
+        verdict: { level: 'review', reviewCount: 1, cautionCount: 0 },
+        deliveryStatus: 'review-required',
+        deliveryExplanation: { headline: 'Needs review', items: [] },
+      };
+      const elig = Verification.coverageReleaseStatus(draftReport);
+      expect(elig.eligible).toBe(true);
+      const reportJson = JSON.stringify(draftReport, null, 2);
+      writeFileSync(dummyReport, reportJson, 'utf8');
+      writeFileSync(holdManifest, JSON.stringify({
+        schema: 1,
+        kind: 'alloflow-remediation-completion',
+        source: { path: holdSrcPdf, sizeBytes: readFileSync(holdSrcPdf).length, sha256: srcSha },
+        compatibility: { optionsSha256: 'a'.repeat(64), engineSha256: 'b'.repeat(64) },
+        attempt: { jobId: null, attemptId: null, attemptNumber: 0 },
+        completedAt: new Date().toISOString(),
+        artifacts: [
+          { role: 'accessibleHtml', relativePath: 'demo-accessible.html', sizeBytes: readFileSync(holdHtml).length, sha256: htmlSha },
+          { role: 'report', relativePath: 'demo-remediation-report.json', sizeBytes: Buffer.byteLength(reportJson, 'utf8'), sha256: sha256File(dummyReport) },
+        ],
+      }, null, 2), 'utf8');
+
+      // 1. Live elicitation/create — decline path prevents release.
       const declinedRes = await mcp.rpc('tools/call', {
         name: 'pdf_release_held_tagged_pdf',
-        arguments: { report_path: dummyReport, coverage_fingerprint: '0123456789abcdef' },
+        arguments: { report_path: dummyReport, coverage_fingerprint: elig.fingerprint },
       });
       expect(declinedRes.error).toBeUndefined();
       expect(declinedRes.result.structuredContent).toEqual(
@@ -472,16 +546,17 @@ describe('Wave 17: Live bidirectional Local MCP protocol (elicitation, sampling,
       expect(elicitationPayloads[0].message).toContain('Release held tagged PDF');
       expect(elicitationPayloads[0].requestedSchema.required).toEqual(expect.arrayContaining(['confirmed_by', 'approved']));
 
-      // 2. Live elicitation/create — accept path populates confirmed_by and reaches report-unreadable.
+      // 2. Live elicitation/create — accept path populates confirmed_by and releases the held PDF.
       elicitationMode = 'accept';
       const acceptedRes = await mcp.rpc('tools/call', {
         name: 'pdf_release_held_tagged_pdf',
-        arguments: { report_path: dummyReport, coverage_fingerprint: '0123456789abcdef' },
+        arguments: { report_path: dummyReport, coverage_fingerprint: elig.fingerprint },
       });
       expect(acceptedRes.error).toBeUndefined();
       expect(acceptedRes.result.structuredContent).toEqual(
-        expect.objectContaining({ released: false, code: 'report-unreadable' }),
+        expect.objectContaining({ released: true, alreadyReleased: false, confirmedBy: 'Grace Hopper' }),
       );
+      expect(existsSync(acceptedRes.result.structuredContent.taggedPdf)).toBe(true);
       expect(elicitationPayloads).toHaveLength(2);
 
       // 3. Prompt argument completion/complete.

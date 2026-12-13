@@ -671,6 +671,15 @@
     "instrument_maintain": "Maintaining",
     "instrument_at_target": "At instruction",
     "instrument_to_target": "to instruction",
-    "instrument_range": "Scale"
+    "instrument_range": "Scale",
+    "listen_briefing": "Listen to briefing",
+    "subject_badge": "Engineering · Aviation Control",
+    "listen_lesson": "Listen",
+    "debrief_copied": "Shift debrief copied to clipboard.",
+    "debrief_copy_failed": "Copy unavailable; use Download .txt instead.",
+    "debrief_downloaded": "Shift debrief downloaded.",
+    "debrief_download_failed": "Download unavailable in this browser.",
+    "copy_debrief": "Copy debrief",
+    "download_debrief": "Download .txt"
   }
 }

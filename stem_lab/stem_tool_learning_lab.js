@@ -2513,7 +2513,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       correct: 1, why: 'The original effect was small + transient. Pietschnig et al. 2010 meta-analysis found near-zero effect. The PARENTING industry that grew from this is largely overhyped. Music education benefits come from PLAYING, not passive listening.' },
     { id: 'q27', icon: '🚫',
       stem: '"We only use 10% of our brain" — what does brain imaging actually show?',
-      choices: ['It\'s exactly correct: PET scans show only about a tenth of the cortex lit up during any task, so the remaining tissue is dormant capacity that the right training could unlock', 'Functional imaging shows essentially ALL brain regions activate over the course of a day. No major region is silent. Damage almost anywhere can cause deficits, depending on where it is.', 'We use 5%', 'Plot of a movie, not science'],
+      choices: ['It\'s exactly correct: PET scans show only about a tenth of the cortex lit up during any task, so the remaining ninety percent is untapped dormant capacity that the right training could unlock', 'Functional imaging shows essentially ALL brain regions activate over the course of a day. No major region is silent. Damage almost anywhere can cause deficits, depending on where it is.', 'We use 5%', 'Plot of a movie, not science'],
       correct: 1, why: 'fMRI + PET scans show brain activity throughout. The "10%" myth is plot device for movies (Limitless, Lucy) + self-help marketing. Reject the premise. Path to better cognition: sleep + exercise + practice testing + spaced repetition.' },
     { id: 'q28', icon: '⚖️',
       stem: 'A teacher wants to design a lesson that respects working-memory limits. Best practice?',
@@ -2553,7 +2553,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       correct: 0, why: 'Free recall = retrieval practice in its purest form. Open the book afterward to identify what you missed. Strengthens memory paths to that info.' },
     { id: 'q37', icon: '⏰',
       stem: 'The Ebbinghaus forgetting curve shows:',
-      choices: ['Memory is permanent', 'Without practice, forgetting is fast at first (Ebbinghaus lost about half his nonsense syllables within an hour), then slows. Meaningful material fades more slowly. Each successful retrieval flattens the curve.', 'Older = better at remembering', 'Memory only forms during sleep: nothing studied during the day is retained unless it is followed by a full night of rest, which is why cramming fails and daytime review adds little'],
+      choices: ['Memory is permanent', 'Without practice, forgetting is fast at first (Ebbinghaus lost about half his nonsense syllables within an hour), then slows. Meaningful material fades more slowly. Each successful retrieval flattens the curve.', 'Older = better at remembering', 'Memory only forms during deep sleep: nothing studied during the day is retained unless it is followed by a full night of uninterrupted rest, which is why daytime retrieval practice adds almost nothing to recall'],
       correct: 1, why: 'Ebbinghaus 1885. Memory decays exponentially without practice. Spaced retrieval flattens the curve, making info increasingly stable.' },
     { id: 'q38', icon: '🌳',
       stem: 'You\'re NEW to thinking about how learning works. Where should you start?',
@@ -22274,9 +22274,12 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
 
   if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') window.StemLab.registerTool('learningLab', {
     name: 'Learning Lab',
+    label: 'Learning Lab',
     icon: '\uD83D\uDCD3',
+    color: 'indigo',
     category: 'life-skills',
     description: 'Explore optional learning, planning, reflection, accessibility, and education-career resources. Individual tools explain their purpose, limits, storage, and cited sources where relevant.',
+    desc: 'Explore optional learning, planning, reflection, accessibility, and education-career resources. Individual tools explain their purpose, limits, storage, and cited sources where relevant.',
     tags: ['pedagogy', 'learning-science', 'metacognition', 'UDL', 'study-skills', 'education-career', 'maine', 'teachers', 'school-psych'],
 
     render: function(ctx) {

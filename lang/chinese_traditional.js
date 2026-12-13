@@ -12090,7 +12090,12 @@
     "create_adapted_copy_first": "請先建立改寫複本，再變更原文用字。",
     "citation_safe_retained": "此調整變更了來源引註，因此已保留原本符合引註規範的版本。",
     "project_file_too_large_64mb": "此專案檔案超過 64 MB 的安全上限。",
-    "original_reading_restored": "你的原始閱讀材料已恢復。改寫後的版本現在是一份獨立的閱讀材料。"
+    "original_reading_restored": "你的原始閱讀材料已恢復。改寫後的版本現在是一份獨立的閱讀材料。",
+    "remediation_copy_unavailable": "無法將此結果儲存至「最近工作」。請在關閉分頁前下載專案。",
+    "remediation_recent_cleared": "已清除最近結果。稽核快取、批次與頁面進度以及匯出的檔案各自獨立。",
+    "remediation_recent_clear_failed": "無法移除部分最近結果。請檢查儲存空間存取權限並再試一次。",
+    "remediation_recent_deleted": "已從「最近工作」中移除此結果。",
+    "remediation_no_recovery_download": "「僅限此分頁」已開啟，未下載復原檔案。請保持此分頁開啟以重試。"
   },
   "wizard": {
     "title": "快速開始",
@@ -12936,7 +12941,18 @@
     "undo_remove": "復原移除",
     "your_recall": "你的回憶內容",
     "add_first_question": "新增第一個問題",
-    "empty_edit_hint": "在下方開始建立您的問答卡片。"
+    "empty_edit_hint": "在下方開始建立您的問答卡片。",
+    "show_supporting_text": "顯示佐證原文",
+    "hide_supporting_text": "隱藏佐證原文",
+    "show_supporting_tip": "在展開的回答中顯示作為依據的來源段落",
+    "hide_supporting_tip": "隱藏展開回答中的佐證來源段落",
+    "supporting_shown_sr": "已為展開的回答啟用佐證原文。",
+    "supporting_hidden_sr": "已隱藏佐證原文。",
+    "supporting_verified": "已於來源中核對（第 {n} 段）",
+    "supporting_suggested": "相符的來源段落（第 {n} 段 — 請對照閱讀文本確認）",
+    "supporting_unmatched": "已記錄的依據備註（所提供來源中找不到完全相符的措辭）",
+    "supporting_recorded_only": "已記錄的來源參考（請附加來源文本以便於脈絡中查核）",
+    "supporting_none": "在提供的來源文本中找不到相符段落。"
   },
   "visual_director": {
     "multi_panel": "多面板({{count}} 個面板)",
@@ -13170,7 +13186,12 @@
     "mode_switched_paragraph_sr": "已切換至段落架構模式。",
     "mode_toggle_aria": "寫作鷹架格式",
     "remove_prompt": "移除提示",
-    "removed_prompt_sr": "已移除寫作提示。"
+    "removed_prompt_sr": "已移除寫作提示。",
+    "rubric_check_note": "快速初步檢視這份寫作與評分規準的相符程度。AI 可能會出錯，請在決定成績前親自閱讀學生作品。",
+    "hide_translations_from_students_help": "學生將無法開啟翻譯功能，包括您列印或下載的學生副本。若有學生需要依靠翻譯，請保持關閉。若您已分享此資源，請重新分享。",
+    "supported_draft_label": "輔助草稿進度：",
+    "supported_draft_disclaimer": "此回饋是針對您使用句型框架與開頭提示撰寫的草稿。達到草稿標準表示在輔助下有良好進步，本身並不等同於獨立精熟。",
+    "unmet_criteria_note": "尚未達標的項目（每項需達 70% 以上才符合輔助草稿標準）："
   },
   "simplified": {
     "partner_check": "同伴檢查",
@@ -13966,7 +13987,30 @@
     "turn_off": "關閉",
     "word_bank_filter_aria": "篩選詞庫",
     "word_bank_filter_placeholder": "篩選詞彙...",
-    "word_bank_no_matches": "詞庫中沒有符合的詞彙。"
+    "word_bank_no_matches": "詞庫中沒有符合的詞彙。",
+    "word_pics_cancelled": "已停止準備關鍵詞圖片。",
+    "word_pics_loading": "圖片工具仍在載入中，請稍後再試。",
+    "word_pics_none": "找不到可準備的關鍵詞。",
+    "word_pics_offline_only": "共 {total} 個關鍵詞中，已有 {covered} 個具備離線圖片。新增 AI 金鑰即可產生其餘 {remaining} 個。",
+    "word_pics_ready": "已準備 {added} 張新的關鍵詞圖片（另有 {covered} 個已有離線圖片）。學生點選詞彙即可查看，不需即時 AI。",
+    "word_pics_all_covered": "全部 {total} 個關鍵詞都已有離線或預備圖片 — 不需要 AI 圖片。",
+    "word_pics_error": "目前無法準備關鍵詞圖片。",
+    "crisis_support": "你很重要，現在就能獲得協助。請找一位值得信任的大人談談，撥打或傳簡訊至 988（自殺與危機熱線），傳送 HOME 至 741741（Crisis Text Line），或在緊急情況下撥打 911。",
+    "word_help_off": "關閉（不顯示字詞提示）",
+    "loading_offline_picture": "正在載入離線圖片…",
+    "no_offline_picture": "此詞彙沒有離線圖片。",
+    "word_pics_stop": "停止準備關鍵詞圖片",
+    "word_pics_tip": "先檢查離線符號，再為尚未有圖的關鍵詞預先產生圖片，讓學生不需即時 AI 即可查看",
+    "pregen_word_pictures": "預先產生關鍵詞圖片",
+    "lookup_more_meanings": "更多字義",
+    "lookup_select_to_hear": "選取任一句子即可聆聽朗讀。",
+    "lookup_select_to_hear_this": "聆聽這句",
+    "compare_original_choice": "對照版本",
+    "compare_original_used": "此版本使用的原文",
+    "compare_language_shown": "顯示語言",
+    "compare_scroll_matched": "在對應框中同步捲動兩份文本",
+    "compare_more_options": "更多選項",
+    "side_by_side_languages": "{first} + {second} 並排顯示"
   },
   "outline": {
     "title": "可視化組織器",
@@ -14907,7 +14951,13 @@
     "placeholder_essential_question": "寫下學生將要探索的核心大問題...",
     "placeholder_guided_practice": "描述學生如何在引導與支援下共同練習...",
     "placeholder_hook": "您將如何開啟課程並引發好奇心？",
-    "placeholder_independent_practice": "描述學生將獨立創作或練習的內容..."
+    "placeholder_independent_practice": "描述學生將獨立創作或練習的內容...",
+    "added_kept_one": "此教案建立後新增了 1 項資源",
+    "added_kept_many": "此教案建立後新增了 {count} 項資源",
+    "added_show": "顯示",
+    "added_show_label": "顯示此教案建立後新增的資源",
+    "keep_as_is": "保持原樣",
+    "keep_as_is_label": "保持原樣：隱藏此教案建立後新增的資源"
   },
   "visuals": {
     "title": "視覺支持",
@@ -16596,7 +16646,13 @@
       "your_pick_2": "你的選擇",
       "your_response": "你的回答",
       "your_response_to_question": "你對此題的回答",
-      "your_teacher_will_release_feedback_after": "老師會在繳交後開放回饋。"
+      "your_teacher_will_release_feedback_after": "老師會在繳交後開放回饋。",
+      "hide_translations_from_students": "對學生隱藏翻譯",
+      "hide_translations_from_students_help": "學生將無法開啟翻譯功能，包括即時測驗、Concept Quest，以及您列印或下載的學生副本。若有學生需要依靠翻譯，請保持關閉。若您已分享此評量，請重新分享。",
+      "translations_hidden_from_students": "已對學生隱藏翻譯",
+      "coop_mystery": "合作解謎",
+      "sprint_or_race": "個人衝刺或即時競賽",
+      "solo_or_class": "個人或全班"
     },
     "a11y_retry": "重試任務。重設所有作答並重新開始此任務。",
     "a11y_show_solution": "顯示解答。系統將為此任務標示正確解答。",
@@ -16808,7 +16864,8 @@
       "no_issue": "AI 審閱：未標記問題",
       "partial": "AI 審閱了 {checked}／{total} 個項目；標記 {count} 項。其餘項目未檢查。",
       "running": "正在執行 AI 審閱",
-      "tooltip": "請 AI 審閱這些項目。不會檢查外部來源。"
+      "tooltip": "請 AI 審閱這些項目。不會檢查外部來源。",
+      "failed": "目前無法執行 AI 審查。請稍後再試，或自行對照來源資料檢查項目。"
     },
     "all_hidden_sr": "已隱藏所有步驟。",
     "all_revealed_sr": "已顯示所有步驟。",
@@ -18008,7 +18065,13 @@
     "unable_to_read_image": "無法讀取圖片",
     "words_short": "{n} 字",
     "links_hint": "貼上文件網址，每行一個",
-    "sources_hint": "貼上第一手資料，各份資料之間用 --- 分隔"
+    "sources_hint": "貼上第一手資料，各份資料之間用 --- 分隔",
+    "reliability_for_question_label": "這份來源對哪個問題或論點具有可靠性？",
+    "reliability_for_question_hint": "帶有偏見或個人觀點的來源在客觀事實上可能較不可靠，但仍可作為作者或其群體想法的可靠證據。",
+    "reliability_for_question_placeholder": "例如：可可靠呈現作者的觀點，但對精確數字較不可靠…",
+    "from_lesson_glossary": "來自課程詞彙表",
+    "excerpt_scope_cut_note": "AI 僅檢閱了此節錄共 {total} 字元中的前 {kept} 字元，請自行查閱省略的內容。",
+    "excerpt_scope_multi_cut_note": "有一段或多段較長節錄已縮短以進行 AI 檢閱，請自行查閱省略的內容。"
   },
   "pdf_audit": {
     "fidelity_delta": "保真度：{before}% → {after}%{detail}",
@@ -21586,7 +21649,17 @@
       "the_protected_report_could_not_be": "無法儲存受保護的報告。請保持此工作區開啟並再試一次。",
       "the_protected_workspace_could_not_approve": "受保護的工作區無法核准此次匯出。",
       "the_protected_workspace_could_not_load": "無法載入受保護的工作區。臨床紀錄維持關閉狀態。"
-    }
+    },
+    "toast_translated_html_downloaded": "已下載翻譯後的 HTML 草稿。",
+    "toast_could_not_download_translated_draft": "無法下載翻譯後的草稿。",
+    "toast_popup_blocked_downloaded_html": "快顯視窗已被封鎖 — 已改為下載可列印的 HTML 檔案。",
+    "toast_print_fallback_html_downloaded": "無法啟動列印 — 已改為下載可列印的 HTML 檔案。",
+    "safety_disclosure_heading": "在臨床紀錄中偵測到可能的安全或危機揭露訊息",
+    "safety_disclosure_body": "請立即檢視學校的安全與強制通報流程。即時危機支援：撥打或傳簡訊至 988（自殺與危機熱線），傳送 HOME 至 741741（Crisis Text Line），或在緊急情況下撥打 911。",
+    "aria_print_unreviewed_translated_draft": "列印未經審閱的翻譯草稿",
+    "print_translated": "列印",
+    "aria_download_unreviewed_translated_html": "下載未經審閱的翻譯 HTML",
+    "download_html": "HTML"
   },
   "sel_hub": {
     "loading": "正在載入 SEL 中心……",
@@ -27810,7 +27883,8 @@
     "student_step_reading_tools": "開啟**閱讀工具**按鈕，即可使用閱讀尺、單行聚焦、無干擾專注模式、學習計時器及語音聽寫。",
     "student_step_save_work": "完成後請儲存您的作品檔案，方便日後重新開啟或繳交給老師。",
     "student_step_study_helper": "每當卡關時，隨時向學習小幫手索取提示與引導問題，不會直接洩漏答案。",
-    "view_in_guided_tour": "在引導導覽中檢視"
+    "view_in_guided_tour": "在引導導覽中檢視",
+    "load_error": "無法載入說明內容。請再試一次。"
   },
   "modals": {
     "student_welcome": "學生工作區",
@@ -32119,7 +32193,16 @@
     "worksheet_building": "正在準備學習單…",
     "worksheet_downloaded": "已下載 {file}。在任何瀏覽器中開啟即可列印。",
     "worksheet_failed": "無法準備活動學習單，請再試一次。",
-    "check_results": "字詞語音檢查結果"
+    "check_results": "字詞語音檢查結果",
+    "print_popup_downloaded": "快顯視窗已被封鎖 — 已改為下載可列印的 HTML 檔案。",
+    "di_script_print_downloaded": "此處無法列印 — 已改為下載可列印的 HTML 檔案。",
+    "probe_csv_failed": "無法在此瀏覽器中下載測驗 CSV 檔案。",
+    "syllable_compound_topup_note": "用於音節拼讀的內建複合詞（在設定中開啟「僅使用我的詞彙」即可略過）",
+    "expand_header_controls": "顯示頁首控制項、進度與教師工具",
+    "collapse_header_controls": "收合頁首控制項以節省螢幕空間",
+    "header_controls_show": "控制項與工具",
+    "header_controls_hide": "隱藏控制項",
+    "adaptive_summary_pill": "自動輔助 · 最近 {count} 次"
   },
   "escape_room": {
     "save_config": "儲存配置",
@@ -38124,7 +38207,8 @@
       "value1_tab_stop": "{value1}定位停駐點",
       "word_count_goal_progress": "字數目標進度",
       "zoom_in": "放大",
-      "zoom_out": "縮小"
+      "zoom_out": "縮小",
+      "dismiss_brand_tip": "關閉學校品牌提示"
     },
     "2026_or_n_d": "2026 或 無日期",
     "23_or_chap_2": "23 或 第 2 章",
@@ -39341,7 +39425,25 @@
     "glossary_display_quick": "詞彙表顯示模式",
     "preview_interaction_mode": "預覽互動模式",
     "test_interactive_mode_title": "測試測驗與音訊等互動元件",
-    "timeline_display_quick": "時間軸顯示模式"
+    "timeline_display_quick": "時間軸顯示模式",
+    "vp_adjust_dialog": "調整圖片標籤",
+    "vp_adjust_instructions": "拖曳標籤或其錨點。使用方向鍵可移動目前選取的項目；按住 Shift 鍵可加大移動幅度。按「套用」會更新此文件並將位置儲存至資源。",
+    "vp_adjust_status_anchor": "「{label}」的錨點：橫向 {x}%、縱向 {y}%",
+    "vp_adjust_status_label": "標籤「{label}」：橫向 {x}%、縱向 {y}%",
+    "vp_adjust_anchor_aria": "「{label}」的錨點。請使用方向鍵移動。",
+    "vp_adjust_unnamed": "標籤",
+    "vp_adjust_label_aria": "標籤「{label}」。請使用方向鍵移動。",
+    "vp_adjust_load_failed": "圖片載入失敗，請關閉後再試一次。",
+    "vp_adjust_apply": "套用",
+    "vp_adjust_add_anchor": "新增錨點",
+    "vp_adjust_reset": "重設",
+    "vp_adjust_cancel": "取消",
+    "vp_adjust_anchor_added": "已為「{label}」新增錨點。請將它拖曳到所指的部位上。",
+    "vp_adjust_reset_done": "標籤已恢復到開啟時的位置。",
+    "vp_adjust_saved": "標籤位置已儲存至此資源。",
+    "vp_adjust_document_only": "標籤僅在此文件中移動，尚未儲存至資源。",
+    "vp_adjust_button": "調整標籤",
+    "vp_adjust_button_title": "移動這張圖片上的標籤與錨點"
   },
   "math_fluency": {
     "sr_aloud_title": "大聲讀出方格",
@@ -42490,7 +42592,9 @@
     "solo_your_order": "你的排序",
     "undo_boundary": "在下一位學生回合結算或切換房間前，皆可使用復原。",
     "unnamed_learner": "學習者",
-    "waiting_submissions": "{done}/{total} 人已就緒"
+    "waiting_submissions": "{done}/{total} 人已就緒",
+    "encounter_questions_remaining": "這位對手還守著 {count} 題，因此這次攻擊只命中了一部分。",
+    "shared_turn_note": "全班共享每一回合：攻擊、治療與護盾會依據答對比例決定。"
   },
   "share_collect": {
     "about_survey_label": "關於此問卷（選填，將顯示給填答者）",
@@ -47476,7 +47580,8 @@
     "replace_starter": "在 Code.gs 中按 Ctrl+A（Mac 上按 Cmd+A）選取所有起始程式碼。貼上已複製的指令碼並儲存。將專案重新命名為「AlloFlow Class Mailbox」。",
     "admin_from_properties": "在「專案設定 → 指令碼屬性」中，將 admin 的值複製到下方的「管理員權杖」欄位。請妥善保密。公開網路要求無法建立權杖。",
     "admin_autofill": "管理員權杖（複製指令碼時自動填入，也可貼上現有權杖）",
-    "update_setup_notice": "請更新至 v{version}，以簡化管理員設定並修正安全性及隱私權問題。現有權杖、Drive 檔案與課堂資料都會保留。請沿用原來的部署 URL。"
+    "update_setup_notice": "請更新至 v{version}，以簡化管理員設定並修正安全性及隱私權問題。現有權杖、Drive 檔案與課堂資料都會保留。請沿用原來的部署 URL。",
+    "live_retry": "無法載入即時收件匣。正在自動重試。"
   },
   "standards_finder": {
     "ambiguous_framework": "有多項精確相符。請選擇目標架構。",
@@ -50144,7 +50249,14 @@
     "transfer_practice_help": "為其中一個概念設計你自己的新例子，說明哪些部分相同、哪些部分不同。這是一項不計分的遷移練習，不會改變遊戲分數。",
     "transfer_practice_review": "我已說明其中的關聯，並與課程證據核對過。",
     "transfer_practice_reviewed": "已記錄自評。老師可以與你討論你的推理過程；系統未給予對錯評分。",
-    "transfer_practice_title": "在新情境中運用概念"
+    "transfer_practice_title": "在新情境中運用概念",
+    "err_invalid_puzzle_activity": "無效的拼圖活動",
+    "err_invalid_allocate_activity": "無效的分配活動",
+    "err_invalid_challenge_activity": "無效的挑戰活動",
+    "err_missing_location_or_icon": "缺少位置或圖示",
+    "err_provide_three_projects_choose_two": "請提供三個專題，讓玩家至少選擇兩個。",
+    "err_return_launch_device_restart": "重新啟動前，請先回到啟動此學習板的裝置。",
+    "err_answer_key_on_launch_device": "此即時學習板的解答儲存在啟動它的裝置上。請回到該裝置，或重新啟動學習板。"
   },
   "word_practice": {
     "title": "展示與匯出",
@@ -50677,7 +50789,10 @@
       "workspace": "學生問題解決工作區",
       "writing_space": "書寫空間",
       "download_html": "📄 下載 HTML 副本",
-      "html_downloaded": "已下載應用挑戰 HTML 學習歷程檔。"
+      "html_downloaded": "已下載應用挑戰 HTML 學習歷程檔。",
+      "html_failed": "無法下載應用挑戰的 HTML 學習歷程檔。",
+      "popup_fallback": "快顯視窗已被封鎖 — 已改為下載可列印的 HTML。",
+      "print_failed": "無法開啟列印預覽。"
     },
     "family": {
       "decide": {
@@ -50744,7 +50859,9 @@
       "question": "思考一下",
       "request": "取得優勢優先的 AI 回饋",
       "return": "返回回饋",
-      "strength": "一項亮點"
+      "strength": "一項亮點",
+      "originality_title": "原創性檢查：",
+      "originality_note": "有大片段落與課程文本逐字相同且未加引號。請將簡短引文加上引號，並用自己的話說明關聯。"
     },
     "feedback_status": {
       "developing": "發展中",
@@ -52447,7 +52564,18 @@
     "target_worked": "已練習或已個人化",
     "visual_remove_confirm": "是，移除",
     "visual_remove_confirm_prompt": "要移除這張圖像嗎？",
-    "pictures_progress": "配圖進度"
+    "pictures_progress": "配圖進度",
+    "stop_reading": "停止",
+    "export_popup_fallback": "快顯視窗已被封鎖 — 已改為下載可列印的 HTML。",
+    "export_print_failed": "無法開啟列印預覽。",
+    "feedback_verbatim_notice": "你的草稿逐字照抄了課程內容，而不是轉成幫助記憶的提示。試著用縮寫、類比或自己的話來記憶。",
+    "export_apply_heading": "實際應用",
+    "export_apply_lines": "應用作答",
+    "export_coach_hint_label": "引導提示：",
+    "export_check_apply_heading": "檢核與應用",
+    "export_recall_prompt_label": "回憶檢核：",
+    "export_apply_prompt_label": "應用題：",
+    "export_apply_guidance_label": "作答指引："
   },
   "studio_response": {
     "conflict": "未儲存的變更需要審閱",
@@ -55433,7 +55561,8 @@
       "updated_preset": "已更新預設「",
       "value_matches_numeric_key_but_expected": "數值符合標準答案，但預期單位",
       "value_matches_numeric_key_but_the": "數值符合標準答案，但必填單位（",
-      "view": "檢視"
+      "view": "檢視",
+      "notes_ai_grading": "將學生輸入的學習筆記納入 AI 評分（關閉時由您親自檢閱筆記）"
     }
   },
   "canvas_recovery": {

@@ -121,7 +121,7 @@ const _PdfPreservationReview = ({ result, captureToken, commitMetadata, onWorkbe
     : decision.action === 'correct' ? 'Corrected'
     : decision.action === 'specialist' ? 'Marked for specialist'
     : '';
-  const openStructure = async () => {
+  const openStructure = async (preferredLabel) => {
     const token = captureToken(), run = generation.current, request = ++operation.current;
     const current = () => run === generation.current && request === operation.current;
     setBusy(true);
@@ -135,7 +135,17 @@ const _PdfPreservationReview = ({ result, captureToken, commitMetadata, onWorkbe
         if (!commitMetadata(token, prev => ({ ...prev, sourceStructure: next }))) { setMessage('The document changed. Open its references again.'); return; }
         setModel(next);
       }
-      setExpanded(true); setMessage('Choose a table, cell, or image to inspect.');
+      setExpanded(true);
+      if (typeof preferredLabel === 'string' && preferredLabel.trim() && Array.isArray(next.references) && next.references.length) {
+        const needle = preferredLabel.trim().toLowerCase();
+        const match = next.references.find((r) => String(r.label || '').toLowerCase().includes(needle) || needle.includes(String(r.label || '').toLowerCase()));
+        if (match) {
+          setSelected(match.id);
+          setMessage('Matched "' + match.label + '". Choose Locate in preview to jump there.');
+          return;
+        }
+      }
+      setMessage('Choose a table, cell, or image to inspect.');
     } catch (_) {
       if (current()) setMessage('Document references could not be prepared. Try again.');
     } finally { if (current()) setBusy(false); }
@@ -209,7 +219,7 @@ const _PdfPreservationReview = ({ result, captureToken, commitMetadata, onWorkbe
           <span className="inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold" style={tierBadgeStyle(item.impactTier)}>{item.impactShortLabel || ('Tier ' + item.impactTier)}</span>
           {item.decision && <span data-review-decision-badge={item.key} className="inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold" style={{ background: '#ecfdf5', borderColor: '#34d399', color: '#065f46' }}>{decisionBadgeLabel(item.decision)}</span>}
         </div>
-        <p>{item.description}</p>{item.locationLabel && <p className="mt-1" style={{ color: 'var(--pw-muted, #475569)' }}>{item.locationLabel}</p>}<p className="mt-1" style={{ color: 'var(--pw-muted, #475569)' }}>{item.pass ? `Pass ${item.pass} · ` : ''}{item.chunkId === 'all' ? 'Whole document' : `Section ${item.chunkId}`} · {item.phase}</p>
+        <p>{item.description}</p>{item.locationLabel && <p className="mt-1" style={{ color: 'var(--pw-muted, #475569)' }}>{item.locationLabel} <button type="button" className="ml-1 underline font-semibold text-indigo-700 hover:text-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded" onClick={() => { if (!busy) openStructure(item.locationLabel); }}>Inspect location</button></p>}<p className="mt-1" style={{ color: 'var(--pw-muted, #475569)' }}>{item.pass ? `Pass ${item.pass} · ` : ''}{item.chunkId === 'all' ? 'Whole document' : `Section ${item.chunkId}`} · {item.phase}</p>
         {item.decision && item.decision.note && <p data-review-decision-note={item.key} className="mt-1 font-medium">{item.decision.action === 'correct' ? 'Correction: ' : 'Note: '}{item.decision.note}</p>}
         <div className="flex flex-wrap gap-2 mt-2">
           <button type="button" className={actionBtnClass} aria-pressed={item.reviewed} onClick={() => {
@@ -240,9 +250,9 @@ const _PdfPreservationReview = ({ result, captureToken, commitMetadata, onWorkbe
       </div>
     </details>}
     {evidence.candidateRejectionCount > items.length && <p className="text-xs mt-2">Showing {items.length} of {evidence.candidateRejectionCount} rejection records. Additional details were not retained.</p>}
-    <button ref={inspectButton} type="button" aria-disabled={busy} className={'mt-2 ' + actionBtnClass} onClick={() => { if (!busy) openStructure(); }}>Inspect document references</button>
+    <button ref={inspectButton} type="button" aria-expanded={expanded} aria-controls="allo-preservation-preview-panel" aria-disabled={busy} className={'mt-2 ' + actionBtnClass} onClick={() => { if (!busy) openStructure(); }}>Inspect document references</button>
     <p role="status" className="text-xs mt-1">{message}</p>
-    {expanded && model && <div className="mt-2">
+    {expanded && model && <div id="allo-preservation-preview-panel" className="mt-2">
       <p className="text-xs mb-2">References describe the document when this index was created. Rejection locations describe the input for that attempt; they are not automatically matched to this preview. Changed or ambiguous elements cannot be located automatically.</p>
       <label className="text-xs">Document element <select value={selected} onChange={event => { cancelNavigation(); setSelected(event.target.value); setMessage(''); }} className="min-h-11 border rounded max-w-full px-2 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" style={{ background: 'var(--pw-bg, #ffffff)', color: 'var(--pw-ink, #0f172a)', borderColor: 'var(--pw-line, #cbd5e1)' }}>
         <option value="">Choose an element</option>{model.references.map(ref => <option key={ref.id} value={ref.id}>{ref.label}</option>)}

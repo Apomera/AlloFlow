@@ -6216,7 +6216,8 @@
     "student_step_reading_tools": "Fungolá buto **Bisaleli ya Botangi** mpo na Mosapi ya Botangi, Kotia Miso na Molongo, Lolenge ya Kotia Makanisi kozanga kobulungana, Montre ya Boyekoli, mpe Kokoma na Mongongo.",
     "student_step_save_work": "Bombá fichier ya mosala na yo ntango osilisi mpo ofungola yango lisusu na nsima to opesa yango molakisi na yo.",
     "student_step_study_helper": "Sengá batoli mpe mituna ya kokamba kozanga kopesa eyano ntango nyonso omoni mokakatano.",
-    "view_in_guided_tour": "Talá na Botamboli ya Bokambi"
+    "view_in_guided_tour": "Talá na Botamboli ya Bokambi",
+    "load_error": "Lisalisi ekokaki kofungwama te. Svp meka lisusu."
   },
   "launch_pad": {
     "subtitle": "Pona nzela ya koyekola",
@@ -9730,7 +9731,16 @@
     "worksheet_building": "Ezali kobongisa lokasa ya mosala…",
     "worksheet_downloaded": "{file} ekiti. Fungolá yango na navigateur nyonso mpo na konieta.",
     "worksheet_failed": "Lokasa ya mosala ekokaki kobongisama te. Tosengi omeka lisusu.",
-    "check_results": "Bambano ya Botali Mingongo ya Maloba"
+    "check_results": "Bambano ya Botali Mingongo ya Maloba",
+    "adaptive_summary_pill": "Lisungi ya yango moko · {count} ya sika",
+    "collapse_header_controls": "Bomba bitambwisi ya likoló mpo na kobatela esika na ekrá",
+    "di_script_print_downloaded": "Kobimisa na papye ekangami awa — na esika na yango, fisyé ya HTML ya kobimisa na papye ekitisami.",
+    "expand_header_controls": "Lakisa bitambwisi ya likoló, bokoli, mpe bisaleli ya molakisi",
+    "header_controls_hide": "Bomba bitambwisi",
+    "header_controls_show": "Bitambwisi mpe bisaleli",
+    "print_popup_downloaded": "Maninisa oyo ebimaka na mbala moko ekangami — na esika na yango, fisyé ya HTML ya kobimisa na papye ekitisami.",
+    "probe_csv_failed": "Ekoki te kokitisa CSV ya botali na navigateur oyo.",
+    "syllable_compound_topup_note": "Liloba ya kosangana oyo ezali na kati mpo na kosangisa biteni ya maloba (fungola 'Salelá kaka maloba na ngai' na Bobongisi mpo na koleka yango)"
   },
   "common": {
     "audio_device_voice_no_file": "Mongongo ya esaleli etángaka na mongongo makasi, kasi ekoki kobombama lokola fisyé te. Mpo na kokitisa mongongo, pɔnɔ́ mongongo ya internet to mongongo ya esika (local) na bobongisi ya motangi.",
@@ -11821,7 +11831,12 @@
     "create_adapted_copy_first": "Sala kopi oyo ebongisami liboso mpo na kobongola maloba ya nkomá ya ebandeli.",
     "citation_safe_retained": "Bobongoli ebongolaki ntina ya liziba, yango wana kopi ya ebandeli oyo ebateli liziba ebombamaki.",
     "project_file_too_large_64mb": "This project file is larger than the 64 MB browser safety limit.",
-    "original_reading_restored": "Lisolo na yo ya ebandeli ezongi. Oyo ekomami lisusu ezali sikoyo lisolo mosusu."
+    "original_reading_restored": "Lisolo na yo ya ebandeli ezongi. Oyo ekomami lisusu ezali sikoyo lisolo mosusu.",
+    "remediation_copy_unavailable": "Eyano oyo ekokaki kobombama na Misala ya sika te. Kitisa projet moko liboso ya kokanga tab.",
+    "remediation_recent_cleared": "Biyano ya sika elongolami. Ba-cache ya bososoli, bokoli ya bituluku mpe nkasa, mpe bafisye oyo ebimisami ezali na esika mosusu.",
+    "remediation_recent_clear_failed": "Biyano mosusu ya sika ekokaki kolongolama te. Tala ndingisa ya kobomba mpe meka lisusu.",
+    "remediation_recent_deleted": "Eyano oyo elongolami na Misala ya sika.",
+    "remediation_no_recovery_download": "Lolenge « Kaka tab oyo » ezali kopela. Fisyé moko te ya kozongisa ekitisami. Tika tab efungwama mpo na komeka lisusu."
   },
   "large_file": {
     "modal_title": "Kotisá Large mongongo fichier",
@@ -15068,7 +15083,13 @@
     "placeholder_essential_question": "Koma motuna monene oyo bayekoli bakotala...",
     "placeholder_guided_practice": "Limbola ndenge bayekoli bakomeka elongo na lisungi...",
     "placeholder_hook": "Ndenge nini okobanda liteya mpe okolamusa mposa ya koyeba?",
-    "placeholder_independent_practice": "Limbola nini bayekoli bakosala to bakomeka bango moko..."
+    "placeholder_independent_practice": "Limbola nini bayekoli bakosala to bakomeka bango moko...",
+    "added_kept_many": "Bisaleli ya mateya {count} ebakisami nsima ya mwango oyo",
+    "added_kept_one": "Esaleli ya mateya 1 ebakisami nsima ya mwango oyo",
+    "added_show": "Lakisa",
+    "added_show_label": "Lakisa bisaleli ya mateya oyo ebakisami nsima ya mwango oyo",
+    "keep_as_is": "Tika ndenge ezali",
+    "keep_as_is_label": "Tika ndenge ezali: bomba bisaleli ya mateya oyo ebakisami nsima ya mwango oyo"
   },
   "memory": {
     "title": "Bokokanisi ya Bokundoli",
@@ -16726,7 +16747,30 @@
     "turn_off": "Kangá",
     "word_bank_filter_aria": "Kɔngɔlɔ́ ebombelo ya maloba",
     "word_bank_filter_placeholder": "Kɔngɔlɔ́ maloba...",
-    "word_bank_no_matches": "Maloba moko te oyo eyokani na ebombelo ya maloba."
+    "word_bank_no_matches": "Maloba moko te oyo eyokani na ebombelo ya maloba.",
+    "compare_language_shown": "Lokótá oyo elakisami",
+    "compare_more_options": "Boponi mosusu",
+    "compare_original_choice": "Kokanisa na",
+    "compare_original_used": "Makomi ya ebandeli oyo esalelami mpo na lolenge oyo",
+    "compare_scroll_matched": "Tambwisa makomi nyonso mibale na bakazɛ oyo ekokani",
+    "crisis_support": "Ozali na motuya, mpe lisungi ezali sikoyo. Nabondeli yo osolola na mokóló oyo otyelaka motema, benga to tinda mesaje na 988 (Linye ya lisungi mpo na bobomi-nzoto mpe mpasi makasi), tinda HOME na 741741 (Linye ya mesaje ya mpasi makasi), to benga 911 na ntango ya likama ya mbala moko.",
+    "loading_offline_picture": "Ezali kofungola elilingi kozanga internet…",
+    "lookup_more_meanings": "Bandimbola mosusu",
+    "lookup_select_to_hear": "Pona fraze nyonso mpo na koyoka yango.",
+    "lookup_select_to_hear_this": "Yoka oyo",
+    "no_offline_picture": "Elilingi kozanga internet ezali te mpo na liloba oyo.",
+    "pregen_word_pictures": "Bongisa bililingi liboso mpo na maloba ya ntina",
+    "side_by_side_languages": "{first} + {second} pembeni na pembeni",
+    "word_help_off": "Ekangami (lisungi ya liloba ezali te)",
+    "word_pics_all_covered": "Maloba nyonso {total} ya ntina esili kozala na bililingi kozanga internet to oyo ebongisami — bililingi ya AI esengeli te.",
+    "word_pics_cancelled": "Kobongisa bililingi ya maloba ya ntina etɛlɛmisami.",
+    "word_pics_error": "Ekoki te kobongisa bililingi ya maloba ya ntina sikoyo.",
+    "word_pics_loading": "Bisaleli ya bililingi ezali naino kofungwama. Nabondeli yo omeka lisusu.",
+    "word_pics_none": "Maloba ya ntina ya kobongisa emonani te.",
+    "word_pics_offline_only": "{covered} kati na {total} ya maloba ya ntina esili kozala na bililingi kozanga internet. Bakisa fungola ya AI mpo na kosala {remaining} oyo etikali.",
+    "word_pics_ready": "Bililingi ya sika {added} ya maloba ya ntina ebongisami ({covered} esili kozala kozanga internet). Bana-kelasi bakoki kofina maloba mpo na komona yango kozanga AI ya mbala moko.",
+    "word_pics_stop": "Tɛlɛmisa kobongisa bililingi ya maloba ya ntina",
+    "word_pics_tip": "Talá liboso bilembo kozanga internet mpe bongisa bililingi liboso mpo na maloba ya ntina oyo ezangi mpo bana-kelasi bámona yango kozanga AI ya mbala moko"
   },
   "quiz": {
     "title": "Talela",
@@ -17986,7 +18030,13 @@
       "your_pick_2": "Liponi na yo",
       "your_response": "Eyano na yo",
       "your_response_to_question": "Eyano na yo na motuna",
-      "your_teacher_will_release_feedback_after": "Molakisi na yo akobimisa makanisi ya bozongisi sima ya botindi."
+      "your_teacher_will_release_feedback_after": "Molakisi na yo akobimisa makanisi ya bozongisi sima ya botindi.",
+      "coop_mystery": "Libombami ya kosala elongo",
+      "hide_translations_from_students": "Bomba mabongoli liboso ya bana-kelasi",
+      "hide_translations_from_students_help": "Bana-kelasi bakoki te kofungola mabongoli, ata na mimekano ya mbala moko, Boluki ya Makanisi, mpe mikanda ya bana-kelasi oyo obimisi na papye to okitisi. Tika oyo ekangama soki mwana-kelasi azali na mposa ya mabongoli. Soki okabolaki botali oyo liboso, kabola yango lisusu.",
+      "solo_or_class": "Yo moko to kelasi",
+      "sprint_or_race": "Mbeka ya yo moko to momekano ya mbala moko",
+      "translations_hidden_from_students": "Mabongoli ebombami liboso ya bana-kelasi"
     },
     "a11y_retry": "Meká lisusu mosala. Zongisá biyano nyonso na ebandeli mpe bandá lisusu mosala.",
     "a11y_show_solution": "Lakisá eyano ya solo. Mosala ekotiama elembo na eyano na yango ya solo.",
@@ -18726,7 +18776,18 @@
     "undo_remove": "Zongisá sima bolongoli",
     "your_recall": "Bokanisi na yo",
     "add_first_question": "Bakisa motuna na yo ya liboso",
-    "empty_edit_hint": "Banda kotonga bakalati na yo ya Mituna mpe Biyanoli awa na nse."
+    "empty_edit_hint": "Banda kotonga bakalati na yo ya Mituna mpe Biyanoli awa na nse.",
+    "hide_supporting_text": "Bomba makomi ya lisungi",
+    "hide_supporting_tip": "Bomba biteni ya makomi ya liziba oyo esungaka na biyano oyo efungwami",
+    "show_supporting_text": "Lakisa makomi ya lisungi",
+    "show_supporting_tip": "Lakisa biteni ya makomi ya liziba oyo esungaka eyano moko na moko oyo efungwami",
+    "supporting_hidden_sr": "Makomi ya lisungi ebombami.",
+    "supporting_none": "Eteni moko te oyo ekokani emonani na makomi ya liziba oyo epesami.",
+    "supporting_recorded_only": "Litatoli ya liziba oyo ekomami (bakisa makomi ya liziba mpo na kotala yango na kati ya lisolo)",
+    "supporting_shown_sr": "Makomi ya lisungi efungwami mpo na biyano oyo efungwami.",
+    "supporting_suggested": "Eteni ya liziba oyo ekokani (Paragrafe {n} — talá yango elongo na botángi)",
+    "supporting_unmatched": "Litatoli oyo ekomami (maloba ya sikisiki emonani te na liziba oyo epesami)",
+    "supporting_verified": "Ekokani na liziba (Paragrafe {n})"
   },
   "analysis": {
     "passage_versions_not_needed": "Esengeli te",
@@ -18976,7 +19037,12 @@
     "mode_switched_paragraph_sr": "Ebongwami na lolenge ya Etanda ya Eteni ya Makomi.",
     "mode_toggle_aria": "Lolenge ya lisungi",
     "remove_prompt": "Longola ebandeli",
-    "removed_prompt_sr": "Ebandeli ya bokomi elongolami."
+    "removed_prompt_sr": "Ebandeli ya bokomi elongolami.",
+    "hide_translations_from_students_help": "Bana-kelasi bakoki te kofungola mabongoli, ata na mikanda ya bana-kelasi oyo obimisi na papye to okitisi. Tika oyo ekangama soki mwana-kelasi azali na mposa ya mabongoli. Soki okabolaki esaleli oyo liboso, kabola yango lisusu.",
+    "rubric_check_note": "Botali ya liboso ya mbangu mpo na komona ndenge makomi oyo ekokani na mibeko ya botali. AI ekoki kosala libunga, yango wana tángá mosala yo moko liboso ya kopesa mɔtɛ.",
+    "supported_draft_disclaimer": "Toli oyo etali bomeki na yo oyo ekomami na basungi mpe ebandeli ya bafraze. Kokokisa mibeko ya bomeki elakisi bokoli ya makasi na lisungi, kasi yango moko elakisi naino te ete okoki kosala yango yo moko kozanga lisungi.",
+    "supported_draft_label": "Bokoli ya bomeki na lisungi:",
+    "unmet_criteria_note": "Mibeko oyo ezali naino na nse ya mokano (70%+ moko na moko esengeli mpo na kokokisa mibeko ya bomeki na lisungi):"
   },
   "brainstorm": {
     "title": "Misala",
@@ -19269,7 +19335,8 @@
       "no_issue": "Botali ya AI: mokakatano moko te etiami elembo",
       "partial": "AI ataleli biloko {checked} kati na {total}; {count} etiami elembo. Biloko oyo etikali etalelami te.",
       "running": "Ezali kosala botali ya AI",
-      "tooltip": "Sengá AI atalela biloko oyo. Maziba ya libanda etalelamaka te."
+      "tooltip": "Sengá AI atalela biloko oyo. Maziba ya libanda etalelamaka te.",
+      "failed": "Ekoki te kosala botali ya AI sikoyo. Meka lisusu nsima, to talá makambo elongo na mikanda na yo ya liziba."
     },
     "all_hidden_sr": "Matambe nyonso ebombami.",
     "all_revealed_sr": "Matambe nyonso elakisami.",
@@ -22260,7 +22327,13 @@
     "unable_to_read_image": "Ekokaki kotánga elilingi te",
     "words_short": "maloba {n}",
     "links_hint": "Kangisa ba URL ya mikanda, moko na molɔngɔ moko",
-    "sources_hint": "Kangisa maziba ya ebandeli mpe kabolá yango na ---"
+    "sources_hint": "Kangisa maziba ya ebandeli mpe kabolá yango na ---",
+    "excerpt_scope_cut_note": "AI etalaki balɛtɛlɛ {kept} ya liboso kati na {total} ya eteni oyo. Talá yo moko makomi oyo etikali.",
+    "excerpt_scope_multi_cut_note": "Eteni moko to biteni mingi ya milai bikomisami mikuse mpo na botali ya AI. Talá yo moko makomi oyo etikali.",
+    "from_lesson_glossary": "Uta na Diksionɛrɛ ya liteya",
+    "reliability_for_question_hint": "Liziba oyo ezali na boponi to makanisi ya moto ekoki kozala na bondimi moke mpo na makambo ya solo ya polele, kasi ekoki kaka kozala elembeteli ya solo ya oyo mokomi to etuluku na ye bandimaki.",
+    "reliability_for_question_label": "Ezali ya bondimi mpo na motuna to likanisi nini?",
+    "reliability_for_question_placeholder": "Ndakisa: Ya bondimi mpo na kolakisa makanisi ya mokomi, ya bondimi moke mpo na mitango ya sikisiki..."
   },
   "concept_map": {
     "toolbar": {
@@ -34506,7 +34579,17 @@
       "the_protected_report_could_not_be": "Raporo oyo ebatelami ekokaki kobombama te. Tiká esika oyo ya mosala efungwami mpe meká lisusu.",
       "the_protected_workspace_could_not_approve": "Esika ya mosala oyo ebatelami ekokaki kondima kobimisa oyo te.",
       "the_protected_workspace_could_not_load": "Esika ya mosala oyo ebatelami ekokaki kofungwama te. Mikanda ya kliniki etikalaka ekangami."
-    }
+    },
+    "aria_download_unreviewed_translated_html": "Kitisa HTML oyo ebongolami kasi etalami naino te",
+    "aria_print_unreviewed_translated_draft": "Bimisa na papye bomeki oyo ebongolami kasi etalami naino te",
+    "download_html": "HTML",
+    "print_translated": "Bimisa na papye",
+    "safety_disclosure_body": "Talá mbala moko mibeko ya bokengi ya eteyelo na yo mpe ya koyebisa bakonzi. Lisungi ya mbala moko na ntango ya mpasi makasi: benga to tinda mesaje na 988 (Linye ya lisungi mpo na bobomi-nzoto mpe mpasi makasi), tinda HOME na 741741 (Linye ya mesaje ya mpasi makasi), to benga 911 na ntango ya likama ya mbala moko.",
+    "safety_disclosure_heading": "Liyebisi oyo ekoki kotala bokengi to mpasi makasi emonani na banoti ya bonganga",
+    "toast_could_not_download_translated_draft": "Ekoki te kokitisa bomeki oyo ebongolami.",
+    "toast_popup_blocked_downloaded_html": "Maninisa oyo ebimaka na mbala moko ekangami — na esika na yango, fisyé ya HTML ya kobimisa na papye ekitisami.",
+    "toast_print_fallback_html_downloaded": "Kobimisa na papye ekoki te kobanda — na esika na yango, fisyé ya HTML ya kobimisa na papye ekitisami.",
+    "toast_translated_html_downloaded": "Bomeki ya HTML oyo ebongolami ekitisami."
   },
   "learning_hub": {
     "title": "Learning biloko ya mosala",
@@ -38269,7 +38352,8 @@
       "value1_tab_stop": "Esika ya kokata ya tab {value1}",
       "word_count_goal_progress": "Bokoli ya mokano ya motango ya maloba",
       "zoom_in": "Komisá monene",
-      "zoom_out": "Komisá moke"
+      "zoom_out": "Komisá moke",
+      "dismiss_brand_tip": "Kanga toli ya elembo ya eteyelo"
     },
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
     "23_or_chap_2": "23 to mok. 2",
@@ -39486,7 +39570,25 @@
     "glossary_display_quick": "Lolenge ya bolakisi ya diksionɛrɛ",
     "preview_interaction_mode": "Lolenge ya kosala na botali liboso",
     "test_interactive_mode_title": "Meká biloko oyo esalaka lokola bamekano mpe mongongo",
-    "timeline_display_quick": "Lolenge ya bolakisi ya molɔngɔ ya ntango"
+    "timeline_display_quick": "Lolenge ya bolakisi ya molɔngɔ ya ntango",
+    "vp_adjust_add_anchor": "Bakisa esika ya kokanga",
+    "vp_adjust_anchor_added": "Esika ya kokanga ebakisami mpo na “{label}”. Benda yango likoló ya eteni oyo ezali kotánga nkombo na yango.",
+    "vp_adjust_anchor_aria": "Esika ya kokanga mpo na “{label}”. Salelá baké ya makonga mpo na kotambwisa yango.",
+    "vp_adjust_apply": "Salelá",
+    "vp_adjust_button": "Bongisa bankombo ya elilingi",
+    "vp_adjust_button_title": "Tambwisa bankombo mpe bisika ya kokanga na elilingi oyo",
+    "vp_adjust_cancel": "Tika",
+    "vp_adjust_dialog": "Bongisa bankombo ya elilingi",
+    "vp_adjust_document_only": "Bankombo etambwisami kaka na mokanda oyo. Ebombami te na kati ya esaleli ya mateya.",
+    "vp_adjust_instructions": "Benda nkombo to litono na yango ya kokanga. Baké ya makonga etambwisaka oyo eponami; simba Shift mpo na matambe ya minene. Salelá ebongisaka mokanda oyo mpe ebombaka bisika na kati ya esaleli ya mateya.",
+    "vp_adjust_label_aria": "Nkombo “{label}”. Salelá baké ya makonga mpo na kotambwisa yango.",
+    "vp_adjust_load_failed": "Elilingi efungwami te. Kanga oyo mpe meka lisusu.",
+    "vp_adjust_reset": "Zongisa lokola liboso",
+    "vp_adjust_reset_done": "Bankombo ezongi na bisika oyo ezalaki ntango oyo efungwamaki.",
+    "vp_adjust_saved": "Bisika ya bankombo ebombami na esaleli ya mateya oyo.",
+    "vp_adjust_status_anchor": "Esika ya kokanga mpo na “{label}”: {x}% na bolai, {y}% na nse",
+    "vp_adjust_status_label": "Nkombo “{label}”: {x}% na bolai, {y}% na nse",
+    "vp_adjust_unnamed": "Nkombo"
   },
   "math_fluency": {
     "sr_aloud_title": "Tánga etanda na mongongo makasi",
@@ -42610,7 +42712,9 @@
     "solo_your_order": "Molɔngɔ na yo",
     "undo_boundary": "Kozongisa sima ezali kino ngala ya moyekoli oyo elandi esili to ndako ebongwani.",
     "unnamed_learner": "Moyekoli",
-    "waiting_submissions": "{done}/{total} ebongi"
+    "waiting_submissions": "{done}/{total} ebongi",
+    "encounter_questions_remaining": "Monguna oyo azali kobatela mituna {count} mosusu, yango wana kobɛta ekómi kaka na ndambo.",
+    "shared_turn_note": "Kelasi na yo ezali kokabola ngala nyonso: kobɛta, kobikisa, mpe banguba etaleli ndambo ya biyano ya solo."
   },
   "share_collect": {
     "about_survey_label": "Mpo na bolukiluki oyo (ya kopona, elakisamaka epai ya bayanololi)",
@@ -47596,7 +47700,8 @@
     "replace_starter": "Na Code.gs, poná kode nyonso ya ebandeli na Ctrl+A (Cmd+A na Mac). Kángisá skripte oyo osali kopi mpe bombá yango. Pesá mosala nkombo “AlloFlow Class Mailbox”.",
     "admin_from_properties": "Na Bobongisi ya mosala → Bizaleli ya skripte, salá kopi ya motuya ya admin mpe tyá yango na esika ya jetɔ ya mokambi awa na nse. Bombá yango sekele. Masɛngi ya bato nyonso na Internet ekoki kosala jetɔ te.",
     "admin_autofill": "Jetɔ ya mokambi (ekokɔta soki osali kopi ya skripte, to tyá jetɔ oyo ozali na yango)",
-    "update_setup_notice": "Leká na v{version} mpo na kobongisa makambo ya mokambi na pɛtɛɛ mpe kobongisa mikakatano ya libateli mpe ya sekele. Bajetɔ oyo ezali, bafichye ya Drive mpe makambo ya kelasi ekobatelama. Batelá URL yango moko ya bopanzi."
+    "update_setup_notice": "Leká na v{version} mpo na kobongisa makambo ya mokambi na pɛtɛɛ mpe kobongisa mikakatano ya libateli mpe ya sekele. Bajetɔ oyo ezali, bafichye ya Drive mpe makambo ya kelasi ekobatelama. Batelá URL yango moko ya bopanzi.",
+    "live_retry": "Sanduku ya mikanda ya mbala moko ekokaki kofungwama te. Ezali komeka lisusu yango moko."
   },
   "standards_finder": {
     "ambiguous_framework": "Bokokanisi mpenza mingi. Poná etonga oyo olingi.",
@@ -48512,7 +48617,10 @@
       "workspace": "Esika ya mosala ya kosilisa mikakatano ya moyekoli",
       "writing_space": "Esika ya kokoma",
       "download_html": "📄 Zwá kopi ya HTML",
-      "html_downloaded": "Portefolyo ya HTML ya Momekano ya Mosala ezwami."
+      "html_downloaded": "Portefolyo ya HTML ya Momekano ya Mosala ezwami.",
+      "html_failed": "Ekoki te kokitisa portfolio ya HTML ya Momekano ya kosalela.",
+      "popup_fallback": "Lininisa oyo ebimaka na mbala moko ekangami — na esika na yango, fisyé ya HTML ya kobimisa na papye ekitisami.",
+      "print_failed": "Ekoki te kofungola emoneli ya liboso ya kobimisa na papye."
     },
     "family": {
       "decide": {
@@ -48579,7 +48687,9 @@
       "question": "Kanisá na tina ya",
       "request": "Zwá toli ya AI oyo ebandaka na makasi na yo",
       "return": "Zongá na toli",
-      "strength": "Makasi moko"
+      "strength": "Makasi moko",
+      "originality_note": "Bitɛni ya minene bikokani liloba na liloba na makomi ya liteya kozanga bilembo ya maloba ya bato. Tia maloba ya mikuse oyo ozwi na kati ya bilembo ya maloba ya bato mpe limbola boyokani na maloba na yo moko.",
+      "originality_title": "Botali ya bokomi ya yo moko:"
     },
     "feedback_status": {
       "developing": "Ezali kokola",
@@ -51602,7 +51712,14 @@
     "transfer_practice_help": "Salá ndakisa na yo moko mpo na moko ya makanisi oyo. Limbolá oyo etikalaka ndenge moko mpe oyo ebongwanaka. Oyo ezali eyano ya boyebi na bisika mosusu oyo epesamaka matomba te; matomba ya lisano etikalaka ndenge ezali.",
     "transfer_practice_review": "Nalimboli boyokani mpe natali yango na kotalela bilembeteli ya liteya.",
     "transfer_practice_reviewed": "Komitala ekomami. Molakisi akoki kosolola kokanisa na yo elongo na yo; matomba ya bosolo epesami te.",
-    "transfer_practice_title": "Salelá likanisi na likambo ya sika"
+    "transfer_practice_title": "Salelá likanisi na likambo ya sika",
+    "err_answer_key_on_launch_device": "Biyano ya solo mpo na etanda oyo ya mbala moko ebombami na esaleli oyo ebandisaki yango. Zonga na esaleli wana to bandisa etanda lisusu.",
+    "err_invalid_allocate_activity": "Mosala ya kokabola ezali malamu te",
+    "err_invalid_challenge_activity": "Mosala ya momekano ezali malamu te",
+    "err_invalid_puzzle_activity": "Mosala ya lisano ya kobongisa ezali malamu te",
+    "err_missing_location_or_icon": "Esika to elilingi moke ezangi",
+    "err_provide_three_projects_choose_two": "Pesa misala misato; basani bakopona ata mibale.",
+    "err_return_launch_device_restart": "Zonga na esaleli oyo ebandisaki etanda oyo liboso ya kobandisa yango lisusu."
   },
   "lesson_script": {
     "edit_with_plan": "Mpo na kobongola mokanda oyo ya maloba, finá Bongolá na likolo ya mwango ya liteya.",
@@ -52567,7 +52684,18 @@
     "target_worked": "Emekami to ebongisami mpo na yo",
     "visual_remove_confirm": "Ɛɛ, longola",
     "visual_remove_confirm_prompt": "Kolongola elilingi oyo?",
-    "pictures_progress": "Bililingi"
+    "pictures_progress": "Bililingi",
+    "export_apply_guidance_label": "Bokambi:",
+    "export_apply_heading": "Salelá yango",
+    "export_apply_lines": "Eyano ya kosalela",
+    "export_apply_prompt_label": "Kosalela:",
+    "export_check_apply_heading": "Talá mpe Salelá",
+    "export_coach_hint_label": "Toli ya molakisi:",
+    "export_popup_fallback": "Lininisa oyo ebimaka na mbala moko ekangami — na esika na yango, fisyé ya HTML ya kobimisa na papye ekitisami.",
+    "export_print_failed": "Ekoki te kofungola emoneli ya liboso ya kobimisa na papye.",
+    "export_recall_prompt_label": "Botali ya kokanisa:",
+    "feedback_verbatim_notice": "Bomeki na yo ezongeli makambo ya liteya liloba na liloba na esika ya kobongola yango elembo ya kokanisa. Meka mokuse ya balɛtɛlɛ, ndakisa, to elembo ya maloba na yo moko.",
+    "stop_reading": "Tɛlɛma"
   },
   "studio_response": {
     "conflict": "Mabongwani oyo ebombami te esengeli kotalelama",
@@ -53023,7 +53151,10 @@
     "memory_aid": "Studio ya Bisungi ya Bokundoli",
     "note_taking": "Ndakisa ya Kokoma Makomi",
     "outline": "Mobongisi ya Bililingi",
-    "words_help_memory_aid": "Salela lokota moko mpo na molongo moko moko, kino maloba 40. AI esalaka bilembo ya bokundoli mpo na maloba na yo ya solo. Tala yango liboso ya kokabola."
+    "words_help_memory_aid": "Salela lokota moko mpo na molongo moko moko, kino maloba 40. AI esalaka bilembo ya bokundoli mpo na maloba na yo ya solo. Tala yango liboso ya kokabola.",
+    "blank_frame_type_label": "Lolenge ya lisungi ya bokomi",
+    "blank_note_template_label": "Modɛlɛ",
+    "blank_outline_layout_label": "Ebongiseli ya mobongisi"
   },
   "studio": {
     "a11y_agent_applied": "Mbongwana oyo AI esengaki esalelami",
@@ -55638,7 +55769,8 @@
       "updated_preset": "Bobongisi ya liboso ezongisami sika \"",
       "value_matches_numeric_key_but_expected": "Motuya eyokani na fungola ya mituya, kasi inite oyo esengamaki",
       "value_matches_numeric_key_but_the": "Motuya eyokani na fungola ya mituya, kasi inite oyo esengeli (",
-      "view": "Talá"
+      "view": "Talá",
+      "notes_ai_grading": "Kotisa banoti ya boyekoli oyo ekomami na klavye na bopesi mɔtɛ ya AI (ekangami: okotala banoti yo moko)"
     }
   },
   "canvas_recovery": {

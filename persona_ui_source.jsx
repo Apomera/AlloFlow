@@ -157,7 +157,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
     };
     const totalFocusItems = concepts.length + terms.length;
     return (
-        <div data-persona-ui="true" className="mb-4 p-3 rounded-lg bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200">
+        <div data-persona-ui="true" data-help-key="golden_thread_panel" className="mb-4 p-3 rounded-lg bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200">
             <div data-golden-thread-status="true" role="status" aria-live="polite" aria-atomic="true" className="sr-only">{threadStatus}</div>
             <div className="flex items-center gap-2 mb-2">
                 <Sparkles size={14} aria-hidden="true" className="text-amber-600 fill-current" />
@@ -168,6 +168,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                 <p className="text-xs font-bold text-amber-900 uppercase tracking-wider mb-0.5">{_pSay(t, 'persona.essential_question', 'Essential Question')}</p>
                 {isEditing ? (
                     <textarea
+                        data-help-key="golden_thread_essential_question"
                         aria-label={_pSay(t, 'persona.essential_question', 'Essential Question')}
                         value={eq}
                         onChange={(e) => writeDNA({ essentialQuestion: e.target.value.slice(0, 1200) })}
@@ -181,7 +182,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                 )}
             </div>
             <details data-testid="bp-lesson-focus-details" open={focusDetailsOpen} onToggle={(e) => setFocusDetailsOpen(e.currentTarget.open)} className="group/focus border-t border-amber-200 pt-1">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded text-xs font-semibold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 [&::-webkit-details-marker]:hidden">
+              <summary data-help-key="golden_thread_details_toggle" className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded text-xs font-semibold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 [&::-webkit-details-marker]:hidden">
                 <span>
                   {_pSay(t, 'blueprint.concepts_and_vocabulary', 'Concepts and vocabulary')}
                   {totalFocusItems > 0 && <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-950 font-bold">{totalFocusItems}</span>}
@@ -198,6 +199,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                                 {isEditing && (
                                     <button
                                         type="button"
+                                        data-help-key="golden_thread_core_concepts"
                                         onClick={() => removeConcept(i)}
                                         aria-label={_pSay(t, 'persona.remove_concept_aria', 'Remove concept ' + c, { concept: c })}
                                         className="ml-1 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-amber-900 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 font-bold leading-none"
@@ -210,6 +212,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                         <span className="inline-flex items-center gap-1">
                             <input
                                 type="text"
+                                data-help-key="golden_thread_core_concepts"
                                 aria-label={_pSay(t, 'persona.add_concept_placeholder', 'Add concept')}
                                 value={newConcept}
                                 maxLength={200}
@@ -222,6 +225,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                                 <button
                                     type="button"
                                     data-golden-add-concept="true"
+                                    data-help-key="golden_thread_core_concepts"
                                     onClick={addConcept}
                                     aria-label={_pSay(t, 'persona.add_concept_btn', 'Add concept')}
                                     className="min-h-11 px-3 rounded-full bg-amber-800 text-white text-xs font-bold hover:bg-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-1"
@@ -244,6 +248,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                                 {isEditing && (
                                     <button
                                         type="button"
+                                        data-help-key="golden_thread_key_vocabulary"
                                         onClick={() => removeTerm(i)}
                                         aria-label={_pSay(t, 'persona.remove_term_aria', 'Remove term ' + term, { term: term })}
                                         className="ml-1 min-w-11 min-h-11 inline-flex items-center justify-center rounded-full text-indigo-900 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 font-bold leading-none"
@@ -256,6 +261,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                         <span className="inline-flex items-center gap-1">
                             <input
                                 type="text"
+                                data-help-key="golden_thread_key_vocabulary"
                                 aria-label={_pSay(t, 'persona.add_term_placeholder', 'Add term')}
                                 value={newTerm}
                                 maxLength={200}
@@ -268,6 +274,7 @@ const GoldenThreadPanel = ({ config, isEditing, onUpdate }) => {
                                 <button
                                     type="button"
                                     data-golden-add-term="true"
+                                    data-help-key="golden_thread_key_vocabulary"
                                     onClick={addTerm}
                                     aria-label={_pSay(t, 'persona.add_term_btn', 'Add vocabulary term')}
                                     className="min-h-11 px-3 rounded-full bg-indigo-700 text-white text-xs font-bold hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
@@ -828,7 +835,9 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
                       aria-valuemin={0}
                       aria-valuemax={Math.max(1, _total)}
                       aria-valuenow={_settled}
-                      aria-valuetext={`${_settled} of ${_total} steps finished (${_pct}%)${_active ? `, currently building ${getToolLabel(_active.tool)}` : ''}`}
+                      aria-valuetext={_active
+                          ? _pSay(t, 'blueprint.run_progress_valuetext_active', `${_settled} of ${_total} steps finished (${_pct}%), currently building ${getToolLabel(_active.tool)}`, { done: _settled, total: _total, pct: _pct, tool: getToolLabel(_active.tool) })
+                          : _pSay(t, 'blueprint.run_progress_valuetext', `${_settled} of ${_total} steps finished (${_pct}%)`, { done: _settled, total: _total, pct: _pct })}
                       className="w-full h-2 rounded-full bg-indigo-100 overflow-hidden"
                   >
                       <div className="h-full rounded-full bg-indigo-600 transition-all motion-reduce:transition-none" style={{ width: `${_pct}%` }} />
@@ -1587,7 +1596,7 @@ const CharacterColumn = React.memo(({ character, side, onRetryPortrait }) => {
                 <span>{rapportLabel}</span>
                 <span className={`${rapport >= 70 ? 'text-emerald-800' : 'text-slate-700'}`}>{rapport}%</span>
             </div>
-            <div role="progressbar" aria-label={`${rapportLabel}: ${characterName}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={rapport} aria-valuetext={`${characterName} rapport: ${rapport}% (${rapportDescriptor})`} className="w-full h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-400">
+            <div role="progressbar" aria-label={`${rapportLabel}: ${characterName}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={rapport} aria-valuetext={_pSay(t, 'persona.rapport_valuetext', `${characterName} rapport: ${rapport}% (${rapportDescriptor})`, { name: characterName, rapport, descriptor: rapportDescriptor })} className="w-full h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-400">
                 <div
                     className={`h-full transition-all motion-reduce:transition-none duration-500 ${side === 'left' ? 'bg-indigo-600' : 'bg-rose-600'}`}
                     style={{ width: `${rapport}%` }}
@@ -1596,7 +1605,7 @@ const CharacterColumn = React.memo(({ character, side, onRetryPortrait }) => {
         </div>
         <div className="w-full max-w-[260px] px-2 mt-3">
             <div className="flex justify-between text-xs font-bold text-slate-700 uppercase mb-1"><span>{xpLabel}</span><span>{xp}/300</span></div>
-            <div role="progressbar" aria-label={(() => { const v = t('persona.xp_progress', { name: characterName, xp }); return typeof v === 'string' && v && v !== 'persona.xp_progress' ? v : `${characterName} XP: ${xp} of 300`; })()} aria-valuemin={0} aria-valuemax={300} aria-valuenow={xp} aria-valuetext={`${characterName} XP: ${xp} of 300 (${Math.round((xp / 300) * 100)}%)`} className="w-full h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-400">
+            <div role="progressbar" aria-label={(() => { const v = t('persona.xp_progress', { name: characterName, xp }); return typeof v === 'string' && v && v !== 'persona.xp_progress' ? v : `${characterName} XP: ${xp} of 300`; })()} aria-valuemin={0} aria-valuemax={300} aria-valuenow={xp} aria-valuetext={_pSay(t, 'persona.xp_valuetext', `${characterName} XP: ${xp} of 300 (${Math.round((xp / 300) * 100)}%)`, { name: characterName, xp, pct: Math.round((xp / 300) * 100) })} className="w-full h-2 bg-slate-200 rounded-full overflow-hidden border border-slate-400">
                 <div className="h-full bg-amber-600 transition-all motion-reduce:transition-none duration-500" style={{ width: `${(xp / 300) * 100}%` }} />
             </div>
         </div>

@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const FILE = 'stem_lab/stem_tool_watercycle.js';
 const source = readFileSync(FILE, 'utf8');
@@ -45,10 +46,7 @@ function render(waterCycle, overrides) {
 }
 const countSym = (html, sym) => (html.match(new RegExp('data-swmap-sym="' + sym + '"', 'g')) || []).length;
 function mapOf(html, suffix) {
-  const start = html.indexOf('<figure class="wc-swmap"');
-  expect(start, 'map rendered').toBeGreaterThanOrEqual(0);
-  const end = html.indexOf('</figure>', start);
-  const block = html.slice(start, end);
+  const block = sliceBetween(html, '<figure class="wc-swmap"', '</figure>', { file: FILE, label: 'steward map' });
   if (suffix) expect(block).toContain('wc-swmap-title-' + suffix);
   return block;
 }
@@ -125,10 +123,10 @@ describe('Steward map model', () => {
   });
 
   it('draws every yearly event the campaign can roll', () => {
-    const block = source.slice(source.indexOf('  var STEWARD_EVENTS = ['), source.indexOf('  // Hydrological cascade rules.'));
+    const block = sliceBetween(source, '  var STEWARD_EVENTS = [', '  // Hydrological cascade rules.', { file: FILE, label: 'STEWARD_EVENTS' });
     const ids = [...block.matchAll(/\{ id: '(\w+)', icon:/g)].map((m) => m[1]);
     expect(ids.length).toBe(10);
-    const drawn = source.slice(source.indexOf('function renderStewardMap(cfg)'), source.indexOf('function renderStewardMapPlace()'));
+    const drawn = sliceBetween(source, 'function renderStewardMap(cfg)', 'function renderStewardMapPlace()', { file: FILE, label: 'renderStewardMap' });
     for (const id of ids) expect(drawn, id).toMatch(new RegExp("ev === '" + id + "'|var drought = ev === '" + id + "'"));
   });
 });
@@ -176,7 +174,7 @@ describe('Steward map in each campaign phase', () => {
     // The original cards and their buttons are all still there.
     expect(html).toContain('id="wc-steward-action-damRemoval-riverMainstem"');
     expect(html).toContain('id="wc-steward-action-easement-all"');
-    const block = source.slice(source.indexOf('function renderStewardMapPlace()'), source.indexOf('function pickStewardMapPlace('));
+    const block = sliceBetween(source, 'function renderStewardMapPlace()', 'function pickStewardMapPlace(', { file: FILE, label: 'renderStewardMapPlace' });
     expect(block).toContain('onClick: function() { openStewardDecision(tech.id, id); }');
     // A hostile saved place id shows the hint instead.
     expect(render({ steward: steward({ mapPlace: '__proto__' }) })).toContain('Tap a place on the map to see its scores');
@@ -223,7 +221,7 @@ describe('Steward map in each campaign phase', () => {
   });
 
   it('animations stop under reduced motion, and the final picture needs no animation', () => {
-    const style = source.slice(source.indexOf('var WC_STEWARD_MAP_STYLE'), source.indexOf('var WCStewardMap'));
+    const style = sliceBetween(source, 'var WC_STEWARD_MAP_STYLE', 'var WCStewardMap', { file: FILE, label: 'WC_STEWARD_MAP_STYLE' });
     expect(style).toContain('@media(prefers-reduced-motion:reduce){.wc-swmap *{animation:none!important}}');
     // The event fades IN (from opacity 0), so with no animation it is fully drawn.
     expect(style).toContain('@keyframes wcSwEvent{from{opacity:0}to{opacity:1}}');
@@ -233,7 +231,7 @@ describe('Steward map in each campaign phase', () => {
 describe('Steward "About this model"', () => {
   it('holds the caveats verbatim in one disclosure and removes the inline copies', () => {
     const html = render({ steward: steward({ decisionPreview: { techId: 'bmpOutreach', componentId: 'agriculturalWatershed' }, yearLog: [{ year: 1, pre: comps(), post: comps(), stages: [{ id: 'actions', components: comps() }], yearStart: comps(), actions: [] }] }) });
-    const about = html.slice(html.indexOf('id="wcStewardAboutModel"'));
+    const about = sliceBetween(html, 'id="wcStewardAboutModel"', null, { file: FILE, label: 'wcStewardAboutModel' });
     expect(about).toContain('Outcomes are hand-authored teaching indices, not field measurements, forecasts, or project guarantees.');
     expect(about).toContain('These are immediate changes to 0–100 game scores, capped at 100.');
     expect(about).toContain('These are rules of the teaching campaign and use 0–100 game scores.');

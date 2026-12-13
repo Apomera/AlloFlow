@@ -59,6 +59,10 @@
     "pill_prompts": "prep prompts",
     "preset_initial": "Starter: Initial evaluation",
     "preset_504": "Starter: Section 504",
-    "preset_pwn": "Starter: Safeguards & PWN"
+    "preset_pwn": "Starter: Safeguards & PWN",
+    "speech_stopped": "Read aloud stopped.",
+    "audio_muted": "Audio is muted.",
+    "stop_btn": "Stop",
+    "listen_btn": "Listen"
   }
 }

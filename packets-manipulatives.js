@@ -882,7 +882,9 @@
     var fold = $('paper-manip-fold');
     var docxBtn = $('download-docx');
     var wsBtn = $('download-worksheet');
+    var viewDiBtn = $('view-di-script');
     var diBtn = $('download-di-script');
+    var fluencyLink = $('manip-teach-fluency');
     var bundleBtn = $('download-bundle');
     if (!sheet) return;
     sheet.textContent = '';
@@ -891,6 +893,7 @@
       sheet.hidden = true;
       if (docxBtn) docxBtn.hidden = true;
       if (wsBtn) wsBtn.hidden = true;
+      if (viewDiBtn) viewDiBtn.hidden = true;
       if (diBtn) diBtn.hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       return;
@@ -1142,7 +1145,24 @@
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
     if (wsBtn) wsBtn.hidden = false;
-    if (diBtn) diBtn.hidden = manipIsCheck || !(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildManipulativeDiScriptHtml === 'function');
+    var hideDi = manipIsCheck || !(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildManipulativeDiScriptHtml === 'function');
+    if (viewDiBtn) viewDiBtn.hidden = hideDi;
+    if (diBtn) diBtn.hidden = hideDi;
+    if (fluencyLink) {
+      fluencyLink.hidden = hideDi;
+      if (!hideDi) {
+        var actNow = (cfg && cfg.activity) || '';
+        if (actNow === 'manip_fraction_bars') {
+          fluencyLink.href = 'packets-fraction-teach.html';
+          fluencyLink.textContent = 'Teach fractions live on screen';
+        } else {
+          fluencyLink.textContent = 'Teach related math facts live';
+          fluencyLink.href = actNow === 'manip_area_model' ? 'packets-math-teach.html#family=mul-6'
+            : (actNow === 'manip_base_ten' ? 'packets-math-teach.html#family=add-make-10'
+              : (actNow === 'manip_number_line' ? 'packets-math-teach.html#family=sub-from-10' : 'packets-math-teach.html'));
+        }
+      }
+    }
     if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
   }
 
@@ -1426,6 +1446,18 @@
       }
     });
     return lazyScriptPromises[file];
+  }
+
+  var readAloudLoadTried = false;
+  function ensureReadAloudClips() {
+    var hasClips = function () {
+      return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.manipulatives);
+    };
+    if (hasClips()) return Promise.resolve(true);
+    if (typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''))) {
+      return Promise.resolve(false);
+    }
+    return loadLocalScript('packets_read_aloud_manipulatives.js', 'data-allo-ra-manip', hasClips);
   }
 
   function ensureDocxTools() {
@@ -1932,6 +1964,15 @@
   }
 
   function buildNow() {
+    if ((state.mode !== 'probe' || readAloudForBuild() !== false) && !(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.manipulatives) && !readAloudLoadTried) {
+      readAloudLoadTried = true;
+      if (!(typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || '')))) {
+        $('making').hidden = false;
+        setText('making-line', 'Loading read-aloud recordings...');
+        ensureReadAloudClips().then(function () { buildNow(); });
+        return;
+      }
+    }
     resetPreview();
     built = null;
     builtCfg = null;
@@ -2265,7 +2306,7 @@
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
     var h = window.location ? String(window.location.hash || '') : '';
-    if (/^#(?:activity|starter)=/i.test(h) || (h.indexOf('activity=') > 0 && h.charAt(0) === '#')) {
+    if (/^#(?:activity|starter|script)=/i.test(h) || (h.indexOf('activity=') > 0 && h.charAt(0) === '#')) {
       var params = Object.create(null);
       h.slice(1).split('&').forEach(function (seg) {
         var eq = seg.indexOf('=');
@@ -2275,8 +2316,10 @@
         try { v = decodeURIComponent(v); } catch (_) {}
         params[k] = v;
       });
+      var wantScriptOnly = (params.script === '1' || params.script === 'true') && !params.starter && !params.activity;
       var targetStarter = (params.starter && builder.findStarter(params.starter))
         || (params.activity && builder.defaultStarterFor(params.activity))
+        || (wantScriptOnly && Array.isArray(builder.STARTER_SETS) ? builder.STARTER_SETS[0] : null)
         || null;
       if (targetStarter) {
         try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
@@ -2450,6 +2493,34 @@
     var docxBtn = $('download-docx');
     if (docxBtn) {
       docxBtn.addEventListener('click', function () { downloadManipDocx(); });
+    }
+    var viewDiBtn = $('view-di-script');
+    if (viewDiBtn) {
+      viewDiBtn.addEventListener('click', function () {
+        if (!built) buildNow();
+        var cfg = builtCfg || buildLessonConfig();
+        if (!cfg || cfg.mode === 'probe' || cfg.mode === 'check') return;
+        var st = {
+          activity: cfg.activity,
+          title: cfg.title,
+          mode: cfg.mode,
+          items: cfg.items,
+          stretchItems: cfg.stretchItems,
+          homeLanguages: Array.isArray(cfg.homeLanguages) ? cfg.homeLanguages.slice() : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []),
+        };
+        if (window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openManipulativeDiScript === 'function') {
+          window.AlloPacketPrintCards.openManipulativeDiScript(st);
+          return;
+        }
+        if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.ensurePrintCards === 'function') {
+          window.AlloPacketHandoff.ensurePrintCards(document, window).then(function (pc) {
+            if (pc && typeof pc.openManipulativeDiScript === 'function') pc.openManipulativeDiScript(st);
+            else downloadManipDiScript();
+          }).catch(function () { downloadManipDiScript(); });
+        } else {
+          downloadManipDiScript();
+        }
+      });
     }
     var diBtn = $('download-di-script');
     if (diBtn) {

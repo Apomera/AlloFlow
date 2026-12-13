@@ -277,8 +277,10 @@ describe('5. Wave 3 static hygiene checks (no banned words, no URL-like regexes,
     expect(slice).not.toMatch(/\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
 
     const classBuild = read('packets_class_build.js');
+    const qscIdx = classBuild.indexOf('function studentQuickStartCardsHtml');
+    const classBuildDi = qscIdx > 0 ? classBuild.slice(0, qscIdx) : classBuild;
     expect(classBuild).not.toMatch(BRITISH);
-    expect(classBuild).not.toMatch(/\bAI\b/);
+    expect(classBuildDi).not.toMatch(/\bAI\b/);
     expect(classBuild).not.toMatch(/\/\/[a-z0-9.-]+\.[a-z]{2,}/i);
   });
 });

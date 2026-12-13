@@ -35,7 +35,7 @@ function listSourceFiles(dir) {
     if (e.isDirectory()) {
       if (['node_modules','dist','_archive','desktop/web-app','graphify-out',
            '.git','docker','tts-server','website','pilot','examples',
-           'tests','test_data','a11y-audit','dev-tools','src',
+           'tests','test_data','a11y-audit','dev-tools','src','tmp',
            'my-video','sel_hub','stem_lab','Lesson JSONs','Phoneme library',
            'audio_banks','Letter Name audio','audio_input','audio_input2',
            'audio_input3','audio_input4','Feedback','Instructions List',

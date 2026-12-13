@@ -26,6 +26,10 @@ module.exports = {
     read_along_stop: 'Stop',
     read_along_restart: 'Restart',
     read_along_auto: 'Auto-advance',
+    read_along_echo: 'Echo reading',
+    read_along_echo_cue: 'Your turn: read this sentence aloud, then press Next sentence.',
+    read_along_echo_next: 'Next sentence',
+    read_along_evidence_jump: 'Hear the evidence sentence again',
     read_along_slower: 'Slower',
     read_along_syllables: 'Syllables',
     read_along_bold: 'Bold start',
@@ -149,6 +153,7 @@ module.exports = {
     var item = { lines: lines, lang: lang, page: Math.max(1, page), pages: Math.max(1, pages), word: lines[0].text.slice(0, 60), target: 'read' };
     if (line(p.heading, 120)) item.heading = line(p.heading, 120);
     if (p.simpleBar === true) item.simpleBar = true;
+    if (p.echoRead === true) item.echoRead = true;
     if (/^(?:default|fitzgerald|montessori|okabe|mono|custom)$/.test(String(p.posScheme || ''))) item.posScheme = String(p.posScheme);
     if (/^(?:underline|pill|tags)$/.test(String(p.posStyle || ''))) item.posStyle = String(p.posStyle);
     if (p.posPalette && typeof p.posPalette === 'object' && !Array.isArray(p.posPalette)) {
@@ -292,6 +297,8 @@ module.exports = {
     var showPosLabels = readPref('posLabels', 'pos-labels', false);
     var chunkMode = (item.lines.length > 1 || isMultiPage) && readPref('chunk', 'chunk', false);
     var autoAdv = !readPref('noAuto', 'no-auto', false);
+    var echoMode = (hasAudio || hasDevVoice) && readPref('echoRead', 'echo-read', !!item.echoRead);
+    var echoPending = null;
     var tapMode = showDef ? 'define' : (hasAudio ? 'sentence' : (hasDevVoice ? 'speak' : (hasSyl ? 'sounds' : 'sentence')));
     var pausedLine = -1, pausedTime = 0, closeOverlays = null, chunkTimer = 0, chunkAutoOn = false, chunkPaceMs = (cache && cache.chunkPaceMs >= 1000 && cache.chunkPaceMs <= 8000) ? cache.chunkPaceMs : 3500, chunkMood = (cache && cache.chunkMood) || 'highlight', twTimer = 0, twFull = false, devReading = false, pageTurnTimer = 0, finishedRun = false;
     var win = doc.defaultView || {};
@@ -777,6 +784,14 @@ module.exports = {
     var devReadButton = (!hasAudio && hasDevVoice) ? B({ class: 'primary', 'data-read-along-device-read': '', text: L.read_along_device_read || 'Read with device voice' }) : null;
     var restartButton = (hasAudio || hasDevVoice || showMultiSent) ? B({ 'data-read-along-restart': '', text: L.read_along_restart || 'Restart' }) : null;
     var autoButton = ((hasAudio || hasDevVoice) && showMultiSent) ? B({ 'data-read-along-auto': '', text: L.read_along_auto || 'Auto-advance' }) : null;
+    var echoButton = (hasAudio || hasDevVoice) ? B({ 'data-read-along-echo': '', text: L.read_along_echo || 'Echo reading' }) : null;
+    var echoCueBar = (hasAudio || hasDevVoice) ? ctx.el('div', {
+      'data-ra-echo-cue': '1',
+      role: 'status',
+      'aria-live': 'polite',
+      hidden: true,
+      style: 'margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid var(--accent);background:var(--soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px',
+    }) : null;
     var sylButton = hasSyl ? B({ 'data-read-along-syllables': '', text: L.read_along_syllables }) : null;
     var posButton = hasPos ? B({ 'data-read-along-pos': '', text: L.read_along_pos || 'Parts of speech' }) : null;
     var defButton = hasDef ? B({ 'data-read-along-define': '', text: L.read_along_define || 'Word meanings' }) : null;
@@ -786,6 +801,7 @@ module.exports = {
     var rsvpButton = B({ 'data-read-along-rsvp': '', text: L.read_along_rsvp || 'Focus mode' });
     var crawlButton = B({ 'data-read-along-crawl': '', text: L.read_along_crawl || 'Crawl' });
     if (autoButton) press(autoButton, autoAdv);
+    if (echoButton) press(echoButton, echoMode);
     if (sylButton) press(sylButton, showSyl);
     if (posButton) press(posButton, showPos);
     if (defButton) press(defButton, showDef);
@@ -979,10 +995,34 @@ module.exports = {
       return true;
     };
     // The page from line i to its end (and seamlessly to the next page when Auto-advance is on): resumes mid-sentence when paused.
+    var showEchoTurn = function (nextIdx, mode) {
+      if (!echoCueBar) return;
+      echoPending = { nextIdx: nextIdx, mode: mode };
+      echoCueBar.textContent = '';
+      echoCueBar.appendChild(ctx.el('span', { style: 'font-weight:700', text: L.read_along_echo_cue || 'Your turn: read this sentence aloud, then press Next sentence.' }));
+      var nextBtn = B({ class: 'primary', 'data-ra-echo-next': '1', text: L.read_along_echo_next || 'Next sentence' });
+      nextBtn.addEventListener('click', function () {
+        var pend = echoPending;
+        echoPending = null;
+        echoCueBar.hidden = true;
+        if (!pend) return;
+        if (pend.nextIdx >= item.lines.length) {
+          if (!scheduleAutoPageTurn(++run, pend.mode)) { finishedRun = true; mark(-1); setPlaying(false); }
+          return;
+        }
+        if (pend.mode === 'device') readDeviceFrom(pend.nextIdx);
+        else readFrom(pend.nextIdx);
+      });
+      echoCueBar.appendChild(nextBtn);
+      echoCueBar.hidden = false;
+      use('echoRead');
+      if (typeof ctx.announce === 'function') ctx.announce(L.read_along_echo_cue || 'Your turn: read this sentence aloud, then press Next sentence.');
+    };
     var readFrom = function (i) {
       if (guardMic()) return;
       if (!hasAudio && !hasDevVoice) return;
       if (resumeBar) resumeBar.hidden = true;
+      if (echoCueBar) { echoCueBar.hidden = true; echoPending = null; }
       finishedRun = false;
       var mine = ++run;
       setPlaying(true);
@@ -1004,7 +1044,9 @@ module.exports = {
           if (ok === false) { mark(-1); setPlaying(false); return; }
           playSupportsForLine(at, mine, function (supOk) {
             if (mine !== run) return;
-            if (!supOk || !autoAdv) { mark(-1); setPlaying(false); return; }
+            if (!supOk) { mark(-1); setPlaying(false); return; }
+            if (echoMode) { setPlaying(false); showEchoTurn(at + 1, 'audio'); return; }
+            if (!autoAdv) { mark(-1); setPlaying(false); return; }
             step(at + 1);
           });
         };
@@ -1044,7 +1086,9 @@ module.exports = {
           if (!ok) { devReading = false; mark(-1); setPlaying(false); return; }
           playSupportsForLine(at, mine, function (supOk) {
             if (mine !== run || !devReading) return;
-            if (!supOk || !autoAdv) { devReading = false; mark(-1); setPlaying(false); return; }
+            if (!supOk) { devReading = false; mark(-1); setPlaying(false); return; }
+            if (echoMode) { devReading = false; setPlaying(false); showEchoTurn(at + 1, 'device'); return; }
+            if (!autoAdv) { devReading = false; mark(-1); setPlaying(false); return; }
             step(at + 1);
           });
         });
@@ -1072,6 +1116,13 @@ module.exports = {
       autoAdv = !autoAdv;
       remember('noAuto', 'no-auto', !autoAdv);
       press(autoButton, autoAdv);
+    });
+    if (echoButton) echoButton.addEventListener('click', function () {
+      echoMode = !echoMode;
+      remember('echoRead', 'echo-read', echoMode);
+      press(echoButton, echoMode);
+      if (echoMode) use('echoRead');
+      else if (echoCueBar) { echoCueBar.hidden = true; echoPending = null; }
     });
     if (sylButton) sylButton.addEventListener('click', function () { showSyl = !showSyl; remember('syllables', 'syl', showSyl); press(sylButton, showSyl); if (showSyl) use('syllables'); paint(); });
     if (posButton) posButton.addEventListener('click', function () { showPos = !showPos; remember('pos', 'pos', showPos); press(posButton, showPos); if (showPos) use('partsOfSpeech'); paint(); });
@@ -1130,8 +1181,10 @@ module.exports = {
     if (posButton) coreStudy.push(posButton);
     if (defButton) coreStudy.push(defButton);
     if (withSupButton) coreStudy.push(withSupButton);
+    if (echoButton && item.echoRead) coreStudy.push(echoButton);
     if (item.simpleBar && restartButton) extraStudy.push(restartButton);
     if (item.simpleBar && autoButton) extraStudy.push(autoButton);
+    if (echoButton && !item.echoRead) extraStudy.push(echoButton);
     extraStudy.push(boldButton);
     if (chunkButton) extraStudy.push(chunkButton);
     extraStudy.push(rsvpButton, crawlButton);
@@ -1166,6 +1219,7 @@ module.exports = {
       ctx.root.appendChild(ctx.el('div', { class: 'ra-tools-bar', role: 'group', 'aria-label': L.read_along_helpers || 'Reading helpers', 'data-read-along-tools-bar': '' }, coreStudy.concat(extraStudy)));
     }
     if (posLegend) ctx.root.appendChild(posLegend);
+    if (echoCueBar) ctx.root.appendChild(echoCueBar);
     // 2026-12-12: Practice-only collapsible "Key words to know before reading" pre-reading box on Page 1.
     // Mirrors the Read-Along Teacher script's Before-reading key words list; never rendered in Check mode.
     if (pageIdx === 0 && !ctx.check) {
@@ -1589,6 +1643,34 @@ module.exports = {
             helpBox.appendChild(ctx.el('div', { class: 'row' }, [repBtn]));
             if (!silent && typeof ctx.announce === 'function') ctx.announce(label + '. ' + msg);
           };
+          var bestEvidenceFor = function () {
+            if (Array.isArray(q.evidence) && q.evidence.length) return q.evidence;
+            var stopW = { the: 1, and: 1, for: 1, with: 1, that: 1, this: 1, from: 1, what: 1, which: 1, where: 1, when: 1, why: 1, how: 1, does: 1, did: 1, was: 1, were: 1, are: 1, have: 1, has: 1, into: 1, about: 1 };
+            var ansTxt = (typeof q.answer === 'number' && Array.isArray(q.choices) && q.choices[q.answer]) ? q.choices[q.answer] : '';
+            var toks = String((q.prompt || '') + ' ' + ansTxt).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 3 && !stopW[w]; });
+            var bestIdx = 0, bestScore = -1;
+            item.lines.forEach(function (ln, li) {
+              var low = String((ln && ln.text) || '').toLowerCase();
+              var sc = 0;
+              toks.forEach(function (tk) { if (low.indexOf(tk) >= 0) sc++; });
+              if (sc > bestScore) { bestScore = sc; bestIdx = li; }
+            });
+            return [lineOffset + bestIdx];
+          };
+          var evidenceBtn = !isCheckMode ? B({
+            class: 'btn-small',
+            'data-ra-evidence-btn': '1',
+            hidden: true,
+            style: 'margin-top:6px',
+            text: L.read_along_evidence_jump || 'Hear the evidence sentence again',
+          }) : null;
+          if (evidenceBtn) {
+            evidenceBtn.addEventListener('click', function () {
+              var evIdx = bestEvidenceFor();
+              highlightEvidence(evIdx, true);
+              use('evidenceJump');
+            });
+          }
           var showPick = function (ci, fromClick) {
             optBtns.forEach(function (b, bi) { b.setAttribute('aria-pressed', String(bi === ci)); });
             var ok = typeof q.answer === 'number' ? ci === q.answer : true;
@@ -1599,6 +1681,7 @@ module.exports = {
               fb.removeAttribute('data-ok');
               return { ok: ok, hl: ok ? 0 : 5 };
             }
+            if (evidenceBtn && !ok) evidenceBtn.hidden = false;
             if (useLadder && !ok && fromClick) {
               var nextSt = qSteps.filter(function (s) { return stepsSeen.indexOf(s) < 0; })[0] || '';
               if (nextSt) {
@@ -1636,6 +1719,7 @@ module.exports = {
           });
           card.appendChild(ctx.el('div', { class: 'ra-chk-opts', role: 'group', 'aria-label': q.prompt }, optBtns));
           card.appendChild(fb);
+          if (evidenceBtn) card.appendChild(evidenceBtn);
           card.appendChild(helpBox);
           if (kept && typeof kept.c === 'number' && kept.c >= 0 && kept.c < optBtns.length) {
             var revRes = showPick(kept.c, false);

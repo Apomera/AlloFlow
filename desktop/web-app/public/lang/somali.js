@@ -9280,7 +9280,7 @@
         "output_3": "Ka-fiirsasho gaar ah oo ikhtiyaari ah si loo wanaajiyo socodsiinta La Hago ee xigta"
       },
       "adventure": {
-        "example": "{\n  text: \"Waxaad tahay Dr. Mira Solano, khabiir dhir oo lagu soo yareeyay xajmiga hal xabbo oo fax ah si ay u ogaato sababta geedaha maple-ka ee aqalka dhirta koritaanku u joogsaday. Waxaad ku soo degtaa caleen cagaaran oo ballaaran oo iftiinka qorraxdu ku soo dhacayo, dushana waxay u dhalaalaysaa sidii zumurud halka chlorophyll-ku ka buuxo unugyada cagahaaga hoostooda.\n\n  Dhawaaq fudud ayaa indhahaaga u jeediya laba unug-ilaaliye oo furmaya oo xirmaya sida af yar — stomata — iyadoo kaarboon-labo-ogsaydh gudaha u qulqulayo. Hoos fog, waxaad dareemaysaa jiidasho qabow oo biyo xididdada ka soo kacaya. Warshaddu way shaqaynaysaa... laakiin hal meel oo caleenta ka mid ah ayaa cirroowday oo aamustay, chlorophyll-keedii wuu baaba'ay, wax xumbo ogsijiin ahna kama soo kacayaan.\n\n  Qalabkaaga gacanta ayaa ilbiriqsanaya: SOO-SAARKA GLUCOSE WUU HOOS U DHACAYAA. Xaggee ka bilowdaa?\",\n\n  options: [\n    \"U fuul dhinaca chloroplast dhalaalaya si aad u daawato chlorophyll oo qabsanaya iftiinka qorraxda\",\n    \"Ka gal stoma furan si aad u raacdo kaarboon-labo-ogsaydhka soo gelaya\",\n    \"Raac xidid caleen oo hoos u sii soco dhanka xididdada si aad u hubiso sahayda biyaha\",\n    \"Baar meesha cirroowday ee aanay ogsijiintu ka soo baxayn\"\n  ],\n  inventoryUpdate: { add: { name: \"Qalabka Gacanta ee Khabiirka Dhirta\", type: \"permanent\" } },\n  voices: { \"Dr. Mira Solano\": \"Leda\", \"Unugga Ilaaliyaha\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Muuqaalka Furitaanka\". Wicitaan gooni ah oo Imagen ah ayaa buuxiya sawirka muuqaalka; saddexda cutub waxay u kala baxaan jumlado la taabto si kor loogu akhriyo. Doorashada koowaad waxay soo celisaa shay wareeg ah, tusaale { evaluation: \"Caqli gal — chlorophyll waa meesha saxda ah ee tamarta iftiinka lagu qabto.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
+        "example": "{\n  text: \"Waxaad tahay Dr. Mira Solano, khabiir dhir oo lagu soo yareeyay xajmiga hal xabbo oo fax ah si ay u ogaato sababta geedaha maple-ka ee aqalka dhirta koritaanku u joogsaday. Waxaad ku soo degtaa caleen cagaaran oo ballaaran oo iftiinka qorraxdu ku soo dhacayo, dushana waxay u dhalaalaysaa sidii zumurud halka chlorophyll-ku ka buuxo unugyada cagahaaga hoostooda.\n\n  Dhawaaq fudud ayaa indhahaaga u jeediya laba unug-ilaaliye oo furmaya oo xirmaya sida af yar — stomata — iyadoo kaarboon-labo-ogsaydh gudaha u qulqulayo. Hoos fog, waxaad dareemaysaa jiidasho qabow oo biyo xididdada ka soo kacaya. Warshaddu way shaqaynaysaa... laakiin hal meel oo caleenta ka mid ah ayaa cirroowday oo aamustay, chlorophyll-keedii wuu baaba'ay, wax xumbo ogsijiin ahna kama soo kacayaan.\n\n  Qalabkaaga gacanta ayaa ilbiriqsanaya: SOO-SAARKA GLUCOSE WUU HOOS U DHACAYAA. Xaggee ka bilowdaa?\",\n\n  options: [\n    \"U fuul dhinaca chloroplast dhalaalaya si aad u daawato chlorophyll oo qabsanaya iftiinka qorraxda\",\n    \"Ka gal stoma furan si aad u raacdo kaarboon-labo-ogsaydhka soo gelaya\",\n    \"Raac xidid caleen oo hoos u sii soco dhanka xididdada si aad u hubiso sahayda biyaha\",\n    \"Baar meesha cirroowday ee aanay ogsijiintu ka soo baxayn\"\n  ],\n  inventoryUpdate: { add: { name: \"Botanist's Wrist-Scanner\", type: \"permanent\" } },\n  voices: { \"Dr. Mira Solano\": \"Leda\", \"Guard Cell\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Muuqaalka Furitaanka\". Wicitaan gooni ah oo Imagen ah ayaa buuxiya sawirka muuqaalka; saddexda cutub waxay u kala baxaan jumlado la taabto si kor loogu akhriyo. Doorashada koowaad waxay soo celisaa shay wareeg ah, tusaale { evaluation: \"Caqli gal — chlorophyll waa meesha saxda ah ee tamarta iftiinka lagu qabto.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
         "headline": "Casharka u beddel sheeko dooro-waddadaada ah",
         "how": "Tilmaan 'hage sheeko' ah ayaa ku dhex darta casharka, fasalka, codka, iyo danaha waxayna soo celisaa hal muuqaal furitaan ah: qoraal sharaxaad ah, 4 doorasho oo sax ah, khariidad codad, iyo halbeegyada codka. Halkaas doorasho kasta oo la gujiyo waxay mar kale wacdaa Gemini si ay u hesho shay wareeg ah oo cusboonaysiiya XP, tamarta, iyo muuqaalka xiga.",
         "input_1": "Qoraalka isha (3000 xaraf ee u horreeya textToProcess)",
@@ -9289,7 +9289,7 @@
         "input_4": "Cod sheeko vs caadi (isAdventureStoryMode)",
         "input_5": "studentInterests + macne gaar ah/DNA casharka",
         "output_1": "Shay JSON ah oo muuqaalka furitaanka ah",
-        "output_2": "{ text (muuqaal), options (4 xargood oo sax ah) }",
+        "output_2": "Shayga muuqaalka (muuqaal iyo 4 xargood oo sax ah): { text (scene), options (exactly 4 strings) }",
         "output_3": "inventoryUpdate, khariidadda voices, soundParams { atmosphere, element }",
         "output_4": "Meelaha wareeg kasta (XP, tamarta, dahabka, muuqaalka xiga) waxay yimaadaan wareegyada dambe"
       },
@@ -9314,7 +9314,7 @@
         "input_2": "Beddelka xaqiijinta saxnimada ee Google Search (checkAccuracyWithSearch, caadi ahaan shidan)",
         "input_3": "Luqadda UI (currentUiLanguage) — waxay ku dartaa translatedText marka aanay Ingiriisi ahayn",
         "input_4": "Macnaha kala-duwanaanta/halbeegyada (differentiationContext)",
-        "output_1": "readingLevel { range (heerka fasalka), explanation }",
+        "output_1": "Heerka akhriska (heerka fasalka iyo sharraxaadda): readingLevel { range (grade band), explanation }",
         "output_2": "concepts: string[] oo ah calaamadaha fikradaha muhiimka ah",
         "output_3": "accuracy { rating, reason, verifiedFacts[], discrepancies[], citations }",
         "output_4": "grammar: string[] oo ah khaladaadka (ama 'None detected')",
@@ -9348,7 +9348,7 @@
         "output_4": "Marka loo baahdo waxaa lagu daraa: idea.worksheet (warqadda shaqada ardayga) + idea.coverImage"
       },
       "concept_sort": {
-        "example": "{\n  categories:\n    c1 — Wax-gelinta (Maaddooyinka & Tamarta La Qaato)   [bg-indigo-500]\n    c2 — Wax-soo-saarka (La Sameeyo ama La Sii Daayo)    [bg-emerald-500]\n    c3 — Qaab-dhismeedyada (Halka Ay Ka Dhacdo)          [bg-pink-500]\n\n  items:\n    i1 — \"Tamarta iftiinka qorraxda ee caleentu qabato\"           → c1  [astaan: qorrax]\n    i2 — \"Kaarboon-labo-ogsaydhka laga qaato hawada\"              → c1  [astaan: molekyuul CO₂]\n    i3 — \"Biyaha laga nuugo ciidda iyadoo la marayo xididdada\"    → c1  [astaan: dhibic biyo + xididdo]\n    i4 — \"Gulukoos, sonkor keydisa tamarta hadhow\"                → c2  [astaan: sonkor/tamar]\n    i5 — \"Ogsujiinta dib loogu sii daayo hawada\"                  → c2  [astaan: xumbooyin O₂]\n    i6 — \"Klorofiil, midabka cagaaran ee caleenta ku jira\"        → c3  [astaan: midab cagaaran]\n    i7 — \"Stomata, daloollada yar-yar ee caleenta\"                → c3  [astaan: dalool caleen]\n    i8 — \"Xididdada biyaha ka soo jiida ciidda\"                   → c3  [astaan: xididdo]\n}\n\nMaadaama tirada walxaha la bannaaneyay, xeerka tooska ah wuxuu soo saaray 8 kaar oo gaagaaban; kaar walbana waa ≤ 6 eray, sidaas darteed mid walba wuxuu helay astaan fektar ah oo la sameeyay. Furaha jawaabta ee qarsoon: i5 (Ogsujiin) → c2 (Wax-soo-saarka), iyo wixii la mid ah.",
+        "example": "{\n  categories:\n    c1 — Inputs (Raw Materials & Energy Taken In)   [bg-indigo-500]\n    c2 — Outputs (Made or Released)                 [bg-emerald-500]\n    c3 — Structures (Where It Happens)              [bg-pink-500]\n\n  items:\n    i1 — \"Sunlight energy captured by the leaf\"              → c1  [icon: sun]\n    i2 — \"Carbon dioxide taken in from the air\"             → c1  [icon: CO₂ molecule]\n    i3 — \"Water absorbed from the soil through the roots\"   → c1  [icon: water drop + roots]\n    i4 — \"Glucose, a sugar that stores energy for later\"    → c2  [icon: sugar/energy]\n    i5 — \"Oxygen released back into the air\"                → c2  [icon: O₂ bubbles]\n    i6 — \"Chlorophyll, the green pigment in the leaf\"       → c3  [icon: green pigment]\n    i7 — \"Stomata, the tiny openings on the leaf\"           → c3  [icon: leaf pore]\n    i8 — \"Roots that pull water from the soil\"              → c3  [icon: roots]\n}\n\nMaadaama tirada walxaha la bannaaneyay, xeerka tooska ah wuxuu soo saaray 8 kaar oo gaagaaban; kaar walbana waa ≤ 6 eray, sidaas darteed mid walba wuxuu helay astaan fektar ah oo la sameeyay. Furaha jawaabta ee qarsoon: i5 (Ogsujiin) → c2 (Wax-soo-saarka), iyo wixii la mid ah.",
         "headline": "U kala sooc ereyada muhiimka ah qaybaha saxda ah",
         "how": "Maareeyuhu wuxuu Gemini weydiistaa 2–3 qaybood oo is-barbardhigan (ama kuwa macallinku xiray) oo lagu daray kaarar ku habboon fasalka, wuxuu kala furaa { categories, items }, wuxuuna si ikhtiyaari ah u sawiraa astaan fektar ah kaar kasta oo gaaban. Ardaydu waxay jiidaan kaararka ciyaarta kala-soocidda waxaana lagu qiimeeyaa categoryId-ga shay kasta.",
         "input_1": "Qoraalka isha (10,000 xaraf ee u horreeya textToProcess)",
@@ -9468,7 +9468,7 @@
         "input_4": "Ku dar tilmaamo muuqaal (caadiyan shidan) iyo Ku dar xaqiiqooyin xiiso leh oo webka ah (caadiyan dansan)",
         "input_5": "Heerka fasalka akhriska iyo tilmaamaha macallinka",
         "output_1": "content { title, instructions, cards[] } oo leh schemaVersion 2",
-        "output_2": "Kaar kasta: { target, essentialFacts[], type, mode, aiExample ama scaffoldSteps ama coachPrompts, mapping, studentPrompt, reasoningPrompt }",
+        "output_2": "Kaar kasta: { target, essentialFacts[], type, mode, aiExample or scaffoldSteps or coachPrompts, mapping, studentPrompt, reasoningPrompt }",
         "output_3": "Hal sawir AI ah kaar tusaale iyo kaar la caawiyay kasta, laga sharxay sawirka la sawiray ee akhriyeyaasha shaashadda",
         "output_4": "Xaqiiqo ikhtiyaari ah oo 'Ma ogtahay' oo yool kasta ku xiran, laguna calaamadeeyay isheeda",
         "output_5": "Tababar xusuusasho gaar ah arday kasta, lagu keydiyo qalabka oo aan abid la dhoofin"
@@ -9482,7 +9482,7 @@
         "input_3": "Heerka fasalka akhriska (effectiveGrade)",
         "input_4": "Mawduuca (sourceTopic) oo cinwaan beddel ah",
         "output_1": "Shay nuxur oo u gaar ah templateType",
-        "output_2": "Cornell: { cues[], notes[] (safaf bannaan), summary, connections }",
+        "output_2": "Habka Cornell (safaf qoraal oo bannaan): { cues[], notes[] (empty rows), summary, connections }",
         "output_3": "Qoraallo la hago / S&J / laba-gelin: blanks[], pairs[], ama entries[]",
         "output_4": "Xogta lessonRef; wareegga 'Hel Jawaab-celinta AI' wuxuu soo celiyaa shax qiimayn gooni ah → XP"
       },
@@ -9557,7 +9557,7 @@
         "output_4": "Mar walba shax qiimayn (miis markdown ah, Shuruudaha × Heerarka 1–5)"
       },
       "simplified": {
-        "example": "Qoraal Heer Leh (Fasalka 5aad) — meta: \"Fasalka 5aad - Ingiriisi\"\n\nSida Dhirtu U Samaysato Cuntadeeda\n\nWeligaa ma is-weydiisay sida geedku wax u cuno? Dhirtu uma cunto cuntada sida adigu u cunto. Beddelkeeda, waxay cuntadeeda ku samaysataa iftiinka qorraxda. Habkan cajiibka ah waxaa la yiraahdaa footosinteesis, waxaana adeegsada dhirta, aljiga, iyo xitaa bakteeriyo yar-yar oo qaar ah.\n\nShaqadu waxay ka dhacdaa gudaha caleemaha geedka, kuwaas oo ay ka buuxaan midab cagaaran oo la yiraahdo klorofiil. Klorofiilku wuxuu u shaqeeyaa sida muraayad qorrax oo yar — wuxuu qabtaa tamarta qorraxda wuuna xiraa si geedku u adeegsado.\n\nSi uu cunto u dhiso, geedku wuxuu u baahan yahay laba maaddo oo waaweyn. Marka hore, wuxuu hawada ka soo jiidaa gaas la yiraahdo kaarboon-labo-ogsaydh isagoo maraya daloollo yar-yar oo caleemaha ku yaalla oo la yiraahdo stomata. Marka labaad, wuxuu biyaha ka nuugaa ciidda isagoo maraya xididdadiisa, sidii qof tuubo yar ku cabbaya.\n\nHadda geedku wuxuu isku daraa wax walba. Isagoo adeegsanaya tamarta qorraxda ee xiran, wuxuu isku daraa kaarboon-labo-ogsaydhka iyo biyaha si uu u sameeyo gulukoos — nooc sonkor ah oo tamarta u keydisa hadhow, sida inaad qado maalin u xirxirato.\n\nWaxaa kaloo jira wax-soo-saar dheeri ah oo waxtar leh. Inta geedku samaynayo gulukoos, wuxuu ogsujiinta dib ugu sii daayaa hawada — isla ogsujiinta ay xayawaanka iyo dadku neefsadaan!\n\nFootosinteesis la'aan, dhirtu cunto ma samayn karteen hawaduna ogsujiin way ku yaraan lahayd. Inta badan nolosha Dhulku waxay ku tiirsan tahay habkan deggan ee cagaaran ee maalin kasta ka dhaca caleemaha dhexdeeda.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Waxa Gala iyo Waxa Ka Soo Baxa\", \"data\": [{\"label\": \"Kaarboon-labo-ogsaydh (gala)\", \"value\": 6}, {\"label\": \"Biyo (gala)\", \"value\": 6}, {\"label\": \"Gulukoos (baxa)\", \"value\": 1}, {\"label\": \"Ogsujiin (baxa)\", \"value\": 6}] }]]",
+        "example": "Qoraal Heer Leh (Fasalka 5aad) — meta: \"Fasalka 5aad - Ingiriisi\"\n\nSida Dhirtu U Samaysato Cuntadeeda\n\nWeligaa ma is-weydiisay sida geedku wax u cuno? Dhirtu uma cunto cuntada sida adigu u cunto. Beddelkeeda, waxay cuntadeeda ku samaysataa iftiinka qorraxda. Habkan cajiibka ah waxaa la yiraahdaa footosinteesis, waxaana adeegsada dhirta, aljiga, iyo xitaa bakteeriyo yar-yar oo qaar ah.\n\nShaqadu waxay ka dhacdaa gudaha caleemaha geedka, kuwaas oo ay ka buuxaan midab cagaaran oo la yiraahdo klorofiil. Klorofiilku wuxuu u shaqeeyaa sida muraayad qorrax oo yar — wuxuu qabtaa tamarta qorraxda wuuna xiraa si geedku u adeegsado.\n\nSi uu cunto u dhiso, geedku wuxuu u baahan yahay laba maaddo oo waaweyn. Marka hore, wuxuu hawada ka soo jiidaa gaas la yiraahdo kaarboon-labo-ogsaydh isagoo maraya daloollo yar-yar oo caleemaha ku yaalla oo la yiraahdo stomata. Marka labaad, wuxuu biyaha ka nuugaa ciidda isagoo maraya xididdadiisa, sidii qof tuubo yar ku cabbaya.\n\nHadda geedku wuxuu isku daraa wax walba. Isagoo adeegsanaya tamarta qorraxda ee xiran, wuxuu isku daraa kaarboon-labo-ogsaydhka iyo biyaha si uu u sameeyo gulukoos — nooc sonkor ah oo tamarta u keydisa hadhow, sida inaad qado maalin u xirxirato.\n\nWaxaa kaloo jira wax-soo-saar dheeri ah oo waxtar leh. Inta geedku samaynayo gulukoos, wuxuu ogsujiinta dib ugu sii daayaa hawada — isla ogsujiinta ay xayawaanka iyo dadku neefsadaan!\n\nFootosinteesis la'aan, dhirtu cunto ma samayn karteen hawaduna ogsujiin way ku yaraan lahayd. Inta badan nolosha Dhulku waxay ku tiirsan tahay habkan deggan ee cagaaran ee maalin kasta ka dhaca caleemaha dhexdeeda.\n\n[[CHART: { \"type\": \"bar\", \"title\": \"Waxa Gala iyo Waxa Ka Soo Baxa\", \"data\": [{\"label\": \"Carbon Dioxide (in)\", \"value\": 6}, {\"label\": \"Water (in)\", \"value\": 6}, {\"label\": \"Glucose (out)\", \"value\": 1}, {\"label\": \"Oxygen (out)\", \"value\": 6}] }]]",
         "headline": "Dib ugu qor qoraalka heer akhris oo la beegsanayo",
         "how": "Qayb kasta oo ~9000-xaraf ah aaladdu waxay doorataa hagaha kakanaanta heerka fasalka waxayna dib u qortaa qoraalka, kaddib waxay samaysaa hubin tiro-eray oo go'an waxayna soo gaabisaa ama ballaarisaa (iyadoo ku calaamadaysa '(Refined)') haddii uu ka baxo xadka. Natiijada waxaa loo keydiyaa qoraal markdown ah oo caadi ah, ma aha JSON la kala furay.",
         "input_1": "Qoraalka isha (textToProcess, loo qaybiyay ~9000 xaraf)",
@@ -12617,7 +12617,12 @@
     "create_adapted_copy_first": "Abuur nuqul la habeeyay marka hore si aad u beddesho erayada qoraalka asalka ah.",
     "citation_safe_retained": "Hagaajintu waxay beddeshay tixraaca isha, sidaas darteed waxaa la haystay noocii asalka ahaa ee tixraaciisu ammaan yahay.",
     "project_file_too_large_64mb": "Faylkan mashruucu wuu ka weyn yahay xadka amniga ee 64 MB.",
-    "original_reading_restored": "Akhriskaagii asalka ahaa waa soo noqday. Nuqulka dib loo qoray hadda waa akhris gooni ah."
+    "original_reading_restored": "Akhriskaagii asalka ahaa waa soo noqday. Nuqulka dib loo qoray hadda waa akhris gooni ah.",
+    "remediation_copy_unavailable": "Natiijadan laguma kaydin karin Shaqadii dhoweyd. Soo deji mashruuc ka hor inta aanad xidhin tab-ka.",
+    "remediation_recent_cleared": "Natiijooyinkii dhowaa waa la tirtiray. Kaydka hubinta, horumarka kooxda iyo bogagga, iyo faylasha la dhoofiyey way kala madax-bannaan yihiin.",
+    "remediation_recent_clear_failed": "Natiijooyinka dhowaa qaarkood lama saari karin. Hubi gelitaanka kaydka oo mar kale isku day.",
+    "remediation_recent_deleted": "Natiijadan waxaa laga saaray Shaqadii dhoweyd.",
+    "remediation_no_recovery_download": "Habka «Tab-kan oo keliya» wuu shidan yahay. Fayl soo celin ah lama soo dejin. Tab-ka u daa inuu furnaado si aad mar kale isugu daydo."
   },
   "analysis": {
     "passage_versions_not_needed": "Looma baahna",
@@ -23388,7 +23393,8 @@
     "student_step_reading_tools": "Fur badhanka **Qalabka Akhriska** si aad u hesho Mastaradda Akhriska, Diiradda Safka, Qaabka Diiradda ee aan carqaladda lahayn, Saacadda Waxbarashada, iyo Qorista Codka.",
     "student_step_save_work": "Keydi faylka shaqadaada marka aad dhammayso si aad mar dambe dib ugu furto ama ugu gudbiso macallinkaaga.",
     "student_step_study_helper": "Weydiiso tilmaamo iyo su'aalo hagid ah adigoon la siinin jawaabta mar kasta oo aad ku xayiranto.",
-    "view_in_guided_tour": "Ka eeg Dalxiiska Hagidda"
+    "view_in_guided_tour": "Ka eeg Dalxiiska Hagidda",
+    "load_error": "Caawimaadda lama soo rari karin. Fadlan mar kale isku day."
   },
   "persona": {
     "role_swap": {
@@ -47713,7 +47719,8 @@
     "replace_starter": "Code.gs dhexdiisa ku dooro dhammaan koodhka bilowga Ctrl+A (Cmd+A haddii aad isticmaalayso Mac). Ku dheji qoraalka barnaamijka ee aad koobiyeeysay oo kaydi. Magaca mashruuca u beddel “AlloFlow Class Mailbox”.",
     "admin_from_properties": "Tag Dejimaha mashruuca → Sifooyinka qoraalka barnaamijka. Koobiyee qiimaha admin oo ku dheji meesha hoose ee summadda maamulka. Sir ha ahaado. Codsiyada dadweynaha ee shabakadda ma samayn karaan summad.",
     "admin_autofill": "Summadda maamulka (way buuxsamaysaa markaad koobiyeeyso qoraalka barnaamijka ama ku dheji summad aad haysato)",
-    "update_setup_notice": "Cusboonaysii oo u gudub v{version} si aad u fududayso habaynta maamulka una saxdo cilladaha amniga iyo asturnaanta. Summadaha jira, faylasha Drive iyo xogta fasalku way kuu kaydsanaanayaan. Hayso isla URL-ka daabacaadda."
+    "update_setup_notice": "Cusboonaysii oo u gudub v{version} si aad u fududayso habaynta maamulka una saxdo cilladaha amniga iyo asturnaanta. Summadaha jira, faylasha Drive iyo xogta fasalku way kuu kaydsanaanayaan. Hayso isla URL-ka daabacaadda.",
+    "live_retry": "Sanduuqa Boostada Tooska ah lama soo rari karin. Si toos ah ayaa mar kale la isugu dayayaa."
   },
   "standards_finder": {
     "ambiguous_framework": "Dhawr is-waafaqid oo sax ah. Dooro qaab-dhismeedka loola jeedo.",

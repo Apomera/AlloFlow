@@ -378,8 +378,10 @@
     };
     throwIfAborted();
     // Wave 6 W6-5: enforce the same OOXML zip-bomb guard on .xlsx/.xlsm archives BEFORE SheetJS inflates them.
+    // Decode base64 ONCE and reuse _xBytes for SheetJS rather than re-decoding base64 a second time.
+    let _xBytes = null;
     try {
-      const _xBytes = _base64ToBytes(base64);
+      _xBytes = _base64ToBytes(base64);
       if (_xBytes.length >= 2 && _xBytes[0] === 0x50 && _xBytes[1] === 0x4b) {
         await awaitAbortable(ensureJsZipLoaded());
         if (window.JSZip) {
@@ -405,14 +407,23 @@
     throwIfAborted();
     const workbookReader = await awaitAbortable(_lazyLoadSheetJS());
     throwIfAborted();
-    const wb = workbookReader.read(base64, { type: 'base64' });
+    const wb = _xBytes ? workbookReader.read(_xBytes, { type: 'array' }) : workbookReader.read(base64, { type: 'base64' });
     throwIfAborted();
     const maxRows = opts.maxRowsPerSheet || 200;
+    const includeHiddenSheets = opts.includeHiddenSheets === true;
     const parts = [];
     const tableGrids = [];
     const truncatedSheets = [];
+    const skippedHiddenSheets = [];
     let truncated = 0;
-    for (const name of wb.SheetNames) {
+    const wbSheetMeta = wb && wb.Workbook && Array.isArray(wb.Workbook.Sheets) ? wb.Workbook.Sheets : [];
+    for (let si = 0; si < wb.SheetNames.length; si++) {
+      const name = wb.SheetNames[si];
+      const sheetMeta = wbSheetMeta[si];
+      if (!includeHiddenSheets && sheetMeta && (sheetMeta.Hidden === 1 || sheetMeta.Hidden === 2)) {
+        skippedHiddenSheets.push(name);
+        continue;
+      }
       // Yield between sheets so an input/document cancellation can run instead
       // of waiting for every remaining sheet to allocate rows and markdown.
       await awaitAbortable(new Promise((resolve) => setTimeout(resolve, 0)));
@@ -421,10 +432,32 @@
       if (!sheet) continue;
       const rows = workbookReader.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: '' });
       throwIfAborted();
+      const sheetLinks = [];
+      const sheetComments = [];
+      try {
+        for (const addr of Object.keys(sheet)) {
+          if (addr.charAt(0) === '!') continue;
+          const cellObj = sheet[addr];
+          if (!cellObj || typeof cellObj !== 'object') continue;
+          if (cellObj.l && typeof cellObj.l.Target === 'string' && /^(?:https?:|mailto:)/i.test(cellObj.l.Target.trim())) {
+            const lbl = String(cellObj.w != null ? cellObj.w : (cellObj.v != null ? cellObj.v : addr)).trim();
+            if (sheetLinks.length < 100) sheetLinks.push('[' + lbl + '](' + cellObj.l.Target.trim() + ')');
+          }
+          if (Array.isArray(cellObj.c) && cellObj.c.length && sheetComments.length < 50) {
+            const cText = cellObj.c.map((cm) => String((cm && cm.t) || '').trim()).filter(Boolean).join(' ');
+            if (cText) sheetComments.push(addr + ': ' + cText.replace(/\s+/g, ' ').slice(0, 240));
+          }
+        }
+      } catch (_) {}
+      const sheetRange = (sheet['!ref'] && workbookReader.utils && typeof workbookReader.utils.decode_range === 'function')
+        ? workbookReader.utils.decode_range(sheet['!ref'])
+        : { s: { r: 0, c: 0 } };
+      const rangeStartRow = (sheetRange && sheetRange.s && Number.isFinite(sheetRange.s.r)) ? sheetRange.s.r : 0;
+      const rangeStartCol = (sheetRange && sheetRange.s && Number.isFinite(sheetRange.s.c)) ? sheetRange.s.c : 0;
       const indexedNonEmpty = [];
       for (let ri = 0; ri < rows.length; ri++) {
         const r = rows[ri];
-        if (Array.isArray(r) && r.some((c) => String(c).trim())) indexedNonEmpty.push({ origRow: ri, row: r });
+        if (Array.isArray(r) && r.some((c) => String(c).trim())) indexedNonEmpty.push({ origRow: rangeStartRow + ri, row: r });
       }
       throwIfAborted();
       if (!indexedNonEmpty.length) continue;
@@ -450,6 +483,12 @@
       useIndexed.forEach((x, idx) => rowPosByOrig.set(x.origRow, idx));
       for (const m of merges) {
         if (!m || !m.s || !m.e) continue;
+        // Translate absolute 0-based !merges column coordinates into sheet['!ref']-relative column indices.
+        const c0 = m.s.c - rangeStartCol;
+        const c1 = m.e.c - rangeStartCol;
+        if (c1 < 0 || c0 >= width) continue;
+        const clampedC0 = Math.max(0, c0);
+        const clampedC1 = Math.min(width - 1, c1);
         // Compute vertical span in compacted `useIndexed` row space so blank rows skipped above
         // do not cause rowspan to overshoot and swallow real data cells below the merge.
         let r0 = rowPosByOrig.get(m.s.r);
@@ -463,12 +502,12 @@
         }
         if (r0 === undefined || compactedRows === 0) continue;
         const rSpan = Math.max(1, compactedRows);
-        const cSpan = Math.max(1, (m.e.c - m.s.c) + 1);
+        const cSpan = Math.max(1, (clampedC1 - clampedC0) + 1);
         if (rSpan === 1 && cSpan === 1) continue;
-        mergeOrigin.set(r0 + ':' + m.s.c, { colspan: cSpan, rowspan: Math.min(rSpan, use.length - r0) });
+        mergeOrigin.set(r0 + ':' + clampedC0, { colspan: cSpan, rowspan: Math.min(rSpan, use.length - r0) });
         for (let rr = r0; rr < Math.min(use.length, r0 + rSpan); rr++) {
-          for (let cc = m.s.c; cc <= Math.min(width - 1, m.e.c); cc++) {
-            if (rr !== r0 || cc !== m.s.c) mergeCovered.add(rr + ':' + cc);
+          for (let cc = clampedC0; cc <= clampedC1; cc++) {
+            if (rr !== r0 || cc !== clampedC0) mergeCovered.add(rr + ':' + cc);
           }
         }
       }
@@ -498,11 +537,17 @@
       const sheetNote = sheetOmitted > 0
         ? ('\n\n> Note: Sheet "' + String(name).replace(/"/g, "'") + '" has ' + indexedNonEmpty.length.toLocaleString() + ' non-empty rows; showing first ' + maxRows.toLocaleString() + ' (' + sheetOmitted.toLocaleString() + ' omitted).')
         : '';
-      parts.push('## ' + name + '\n\n' + md + sheetNote);
+      const extraMeta = (sheetLinks.length ? ('\n\nLinks: ' + sheetLinks.join(', ')) : '')
+        + (sheetComments.length ? ('\n\nWorksheet notes: ' + sheetComments.join(' | ')) : '');
+      parts.push('## ' + name + '\n\n' + md + extraMeta + sheetNote);
     }
     throwIfAborted();
     if (!parts.length) throw new Error('no tabular data found in the workbook');
     let _xlsxText = parts.join('\n\n');
+    if (skippedHiddenSheets.length > 0) {
+      _xlsxText += '\n\n> Note: Skipped ' + skippedHiddenSheets.length + ' hidden worksheet(s): ' + skippedHiddenSheets.join(', ') + '.';
+      try { warnLog('[XLSX] Skipped ' + skippedHiddenSheets.length + ' hidden worksheet(s): ' + skippedHiddenSheets.join(', ')); } catch (_) {}
+    }
     // #10 (2026-07-03) + Wave 17: surface both per-sheet and aggregate truncation disclosures
     // in the markdown output, warnLog, and structured return payload so large workbooks never drop rows silently.
     if (truncated > 0) {
@@ -515,6 +560,7 @@
     return {
       text: _xlsxText,
       sheets: parts.length,
+      skippedHiddenSheets,
       truncated: truncated > 0,
       truncatedRows: truncated,
       truncatedSheets,
@@ -966,12 +1012,17 @@
       // isScanned threshold on perfectly good text-layer documents.
       const nonBlankPages = pages.filter(p => p.text && p.text.length > 0).length;
       const avgCharsPerPage = nonBlankPages > 0 ? fullText.length / nonBlankPages : 0;
+      const scannedPages = pages.filter(p => !p.text || p.text.trim().length < 25).map(p => p.pageNum);
+      const hasMixedScannedPages = nonBlankPages > 0 && scannedPages.length > 0 && scannedPages.length < pages.length;
+      const mostlyScanned = pages.length > 0 && (scannedPages.length / pages.length) >= 0.5;
       return {
         fullText,
         pages,
         pageCount: pdf.numPages,
         sourceCharCount: fullText.length,
-        isScanned: avgCharsPerPage < 50,
+        isScanned: avgCharsPerPage < 50 || mostlyScanned,
+        scannedPages,
+        hasMixedScannedPages,
         pageErrors,
         unreadablePages,
       };
@@ -2057,11 +2108,33 @@
       return pua / chars.length >= 0.6;
     } catch (_) { return false; }
   };
+  // Visual display-space projection for rotated PDF pages (/Rotate 90, 180, 270).
+  // Maps PDF user-space (x, y) into display-oriented coordinates where +x runs left-to-right
+  // and +y runs bottom-to-top so line merging, edge detection, and link rect lookup remain accurate.
+  const _stage4_visualPoint = (x, y, rot, vw, vh) => {
+    const r = ((Number(rot) || 0) % 360 + 360) % 360;
+    const w = Number.isFinite(vw) && vw > 0 ? vw : 612;
+    const h = Number.isFinite(vh) && vh > 0 ? vh : 792;
+    if (r === 90) return { x: y, y: w - x };
+    if (r === 180) return { x: w - x, y: h - y };
+    if (r === 270) return { x: h - y, y: x };
+    return { x, y };
+  };
+  const _stage4_fontScale = (t) => {
+    if (!t || t.length < 4) return 12;
+    const sx = Math.hypot(Number(t[0]) || 0, Number(t[1]) || 0);
+    const sy = Math.hypot(Number(t[2]) || 0, Number(t[3]) || 0);
+    return sx || sy || 12;
+  };
   const _stage4_extractPdfjsItems = async (pdfjsDoc, pageIdx) => {
     let page = null;
     try {
       page = await _withTimeout(pdfjsDoc.getPage(pageIdx + 1), 30000, 'getPage (tagging) p' + (pageIdx + 1));
       const tc = await _withTimeout(page.getTextContent(), 30000, 'getTextContent (tagging) p' + (pageIdx + 1));
+      const _rot = ((page && page.rotate) || 0) % 360;
+      const _view = (page && Array.isArray(page.view) && page.view.length === 4) ? page.view : [0, 0, 612, 792];
+      const _vw = (_view[2] - _view[0]) || 612;
+      const _vh = (_view[3] - _view[1]) || 792;
       // Symbol-font runs are decorative marks, not text (2026-06-12,
       // approved): Wingdings/Symbol/Dingbats bullets decode as glyph soup
       // that can never match a tag-tree leaf — every office-made PDF's
@@ -2074,20 +2147,23 @@
       let _symbolRuns = 0;
       const out = (tc.items || [])
         .filter(it => it && typeof it.str === 'string' && it.str.trim().length > 0)
-        .map(it => ({
-          // Flag, don't filter (2026-06-12 refactor): removing items changed
-          // segment↔item pairing from index to coordinate mode on bullet
-          // pages. Symbolic items stay in the list — the wrap-builder routes
-          // them to /Artifact instead (correct PDF semantics).
-          symbolic: (() => { const sy = _isSymbolItem(it); if (sy) _symbolRuns++; return sy; })(),
-          str: it.str,
-          x: it.transform ? it.transform[4] : 0,
-          y: it.transform ? it.transform[5] : 0,
-          fontScale: it.transform ? Math.abs(it.transform[0] || it.transform[3] || 12) : 12,
-          fontName: it.fontName || '',
-          width: it.width || 0,
-          height: it.height || 0,
-        }));
+        .map(it => {
+          const pt = _stage4_visualPoint(it.transform ? it.transform[4] : 0, it.transform ? it.transform[5] : 0, _rot, _vw, _vh);
+          return {
+            // Flag, don't filter (2026-06-12 refactor): removing items changed
+            // segment↔item pairing from index to coordinate mode on bullet
+            // pages. Symbolic items stay in the list — the wrap-builder routes
+            // them to /Artifact instead (correct PDF semantics).
+            symbolic: (() => { const sy = _isSymbolItem(it); if (sy) _symbolRuns++; return sy; })(),
+            str: it.str,
+            x: pt.x,
+            y: pt.y,
+            fontScale: _stage4_fontScale(it.transform),
+            fontName: it.fontName || '',
+            width: it.width || 0,
+            height: it.height || 0,
+          };
+        });
       out._symbolRunsExcluded = _symbolRuns;
       _symbolRunsExcludedTotal += _symbolRuns;
       return out;
@@ -2284,7 +2360,7 @@
   // Wave 6 W6-6: Safe single-level Form XObject (/Subtype /Form invoked via `/Name Do`) inliner
   // used ONLY when a page's direct /Contents has 0 BT..ET text segments (common in LaTeX/Canva/InDesign PDFs).
   // Merges non-colliding /Resources sub-dicts onto the page so fonts/states stay valid; bails safely on any collision.
-  const _stage4_tryInlineFormXObjects = (page, bytes, PDFName, context) => {
+  const _stage4_tryInlineFormXObjects = (page, bytes, PDFName, context, skipFormRefs) => {
     try {
       const resources = context.lookup(page.node.get(PDFName.of('Resources')));
       if (!resources || typeof resources.get !== 'function') return null;
@@ -2303,6 +2379,7 @@
       const SUBDICTS = ['Font', 'ExtGState', 'ColorSpace', 'Pattern', 'Shading', 'Properties'];
       for (const hit of matches) {
         const ref = xobjs.get(PDFName.of(hit.name));
+        if (skipFormRefs && ref && skipFormRefs.has(String(ref))) continue;
         const xStream = ref ? context.lookup(ref) : null;
         if (!xStream || !xStream.dict || typeof xStream.getContents !== 'function') continue;
         const subtype = context.lookup(xStream.dict.get(PDFName.of('Subtype')));
@@ -2396,17 +2473,20 @@
   // shape), or null when the probe cannot run (callers keep the old pairing).
   const _STAGE4_PROBE_TAG = 'AlloSeg';
   const _STAGE4_PROBE_DOC_MS = 60000, _STAGE4_PROBE_PAGE_MS = 30000, _STAGE4_PROBE_MORE_MS = 120000;
-  const _stage4_itemShape = (it, styles) => ({
-    symbolic: _stage4_isSymbolItem(it, styles),
-    str: it.str,
-    x: it.transform ? it.transform[4] : 0,
-    y: it.transform ? it.transform[5] : 0,
-    fontScale: it.transform ? Math.abs(it.transform[0] || it.transform[3] || 12) : 12,
-    fontName: it.fontName || '',
-    width: it.width || 0,
-    height: it.height || 0,
-    hasEOL: !!it.hasEOL,
-  });
+  const _stage4_itemShape = (it, styles, rot, vw, vh) => {
+    const pt = _stage4_visualPoint(it.transform ? it.transform[4] : 0, it.transform ? it.transform[5] : 0, rot, vw, vh);
+    return {
+      symbolic: _stage4_isSymbolItem(it, styles),
+      str: it.str,
+      x: pt.x,
+      y: pt.y,
+      fontScale: _stage4_fontScale(it.transform),
+      fontName: it.fontName || '',
+      width: it.width || 0,
+      height: it.height || 0,
+      hasEOL: !!it.hasEOL,
+    };
+  };
   const _stage4_probeSegmentTexts = async (srcBytes, probeOpts) => {
     const { PDFDocument, PDFName, PDFNumber } = window.PDFLib;
     const probe = await PDFDocument.load(srcBytes, { updateMetadata: false });
@@ -2418,6 +2498,8 @@
         if (!info || !info.bytes.length) return;
         let bytes = info.bytes;
         if (info.filter === 'FlateDecode') bytes = _stage4_inflate(bytes);
+        const expanded = _stage4_tryInlineFormXObjects(pg, bytes, PDFName, ctx, probeOpts && probeOpts.repeatedTextForms);
+        if (expanded) bytes = expanded;
         // Same table-cell split as _stage4_tryWrapPage, so both see the same segments.
         if (probeOpts && probeOpts.splitFont) bytes = _stage4_splitTJGaps(bytes, 400);
         const segs = _stage4_parseBTSegments(bytes, { fine: true, splitFont: !!(probeOpts && probeOpts.splitFont) });
@@ -2442,16 +2524,23 @@
       return _withTimeout(_docWork, _STAGE4_PROBE_MORE_MS, 'pdf.js getDocument (segment probe, second wait)');
     });
     const result = new Map();
-    const readPage = (pi) => pdfjsProbe.getPage(pi + 1).then((pg) =>
-      pg.getTextContent({ includeMarkedContent: true }).finally(() => {
+    const readPage = (pi) => pdfjsProbe.getPage(pi + 1).then((pg) => {
+      const rot = (pg && pg.rotate) || 0;
+      const view = (pg && Array.isArray(pg.view) && pg.view.length === 4) ? pg.view : [0, 0, 612, 792];
+      return pg.getTextContent({ includeMarkedContent: true }).then((tc) => ({ tc, rot, vw: (view[2] - view[0]) || 612, vh: (view[3] - view[1]) || 792 })).finally(() => {
         if (pg && typeof pg.cleanup === 'function') { try { pg.cleanup(); } catch (_) {} }
-      }));
-    const placeItems = (pi, n, tc) => {
-      const styles = tc.styles || {};
+      });
+    });
+    const placeItems = (pi, n, wrapped) => {
+      const tc = wrapped && wrapped.tc ? wrapped.tc : wrapped;
+      const rot = wrapped && wrapped.rot ? wrapped.rot : 0;
+      const vw = wrapped && wrapped.vw ? wrapped.vw : 612;
+      const vh = wrapped && wrapped.vh ? wrapped.vh : 792;
+      const styles = (tc && tc.styles) || {};
       const groups = Array.from({ length: n }, () => []);
       const stack = [];
       let textItems = 0, assigned = 0;
-      for (const it of (tc.items || [])) {
+      for (const it of ((tc && tc.items) || [])) {
         if (it && (it.type === 'beginMarkedContentProps' || it.type === 'beginMarkedContent')) {
           // Only OUR marks count (a tagged source may carry its own MCIDs); a pdf.js build that
           // does not report the tag falls back to any MCID.
@@ -2466,7 +2555,7 @@
         let seg = null;
         for (let k = stack.length - 1; k >= 0; k--) if (stack[k] != null) { seg = stack[k]; break; }
         if (seg == null || seg >= n) continue;
-        groups[seg].push(_stage4_itemShape(it, styles));
+        groups[seg].push(_stage4_itemShape(it, styles, rot, vw, vh));
         assigned++;
       }
       // A page whose text the probe could not place keeps the old pairing.
@@ -2644,7 +2733,7 @@
     const regions = (opts && Array.isArray(opts.regions)) ? opts.regions : [];
     const re = /\/[^\s\/\[\]<>(){}%]*|<<|>>|\[|\]|[-+]?(?:\d+\.?\d*|\.\d+)|[A-Za-z'"][A-Za-z0-9*']*/g;
     const spans = [], stack = [];
-    let dict = 0, tag = null, hasMcid = false, opnd = null, pathAt = null, inBT = false, m;
+    let dict = 0, tag = null, hasMcid = false, opnd = null, pathAt = null, biAt = null, inBT = false, m;
     let ctm = [1, 0, 0, 1, 0, 0], nums = [], box = null;
     const ctmStack = [];
     const pt = (x, y) => {
@@ -2669,13 +2758,20 @@
       }
       const covered = stack.length ? stack[stack.length - 1] : false;
       const n = nums.slice(-6);
-      if (t === 'ID') { const e = /\sEI(?=\s|$)/g; e.lastIndex = m.index + 2; const em = e.exec(masked); re.lastIndex = em ? em.index + 3 : masked.length; }
-      else if (t === 'BDC' || t === 'BMC') stack.push(covered || hasMcid || tag === '/Artifact');
-      else if (t === 'EMC') stack.pop();
-      else if (t === 'BT') inBT = true;
-      else if (t === 'ET') inBT = false;
-      else if (t === 'q') ctmStack.push(ctm);
-      else if (t === 'Q') { if (ctmStack.length) ctm = ctmStack.pop(); }
+      if (t === 'BI') { if (!covered && !inBT) biAt = m.index; }
+      else if (t === 'ID') {
+        const e = /\sEI(?=\s|$)/g; e.lastIndex = m.index + 2; const em = e.exec(masked);
+        const eiEnd = em ? em.index + 3 : masked.length;
+        if (biAt !== null && !covered && !inBT && em) spans.push([biAt, eiEnd, null]);
+        biAt = null;
+        re.lastIndex = eiEnd;
+      }
+      else if (t === 'BDC' || t === 'BMC') { biAt = null; stack.push(covered || hasMcid || tag === '/Artifact'); }
+      else if (t === 'EMC') { biAt = null; stack.pop(); }
+      else if (t === 'BT') { biAt = null; inBT = true; }
+      else if (t === 'ET') { biAt = null; inBT = false; }
+      else if (t === 'q') { biAt = null; ctmStack.push(ctm); }
+      else if (t === 'Q') { biAt = null; if (ctmStack.length) ctm = ctmStack.pop(); }
       else if (t === 'cm') {
         if (nums.length >= 6 && n.every(isFinite)) {
           const [a, b, c, d, e, f] = n, C = ctm;
@@ -2729,6 +2825,10 @@
     if (streamInfo.filter === 'FlateDecode') {
       bytes = _stage4_inflate(bytes);
     }
+    // Inline non-repeated Form XObjects carrying BT text even when direct BT blocks exist on the page,
+    // then re-scan source MCIDs below so source marks inside the inlined Form XObject are blanked too.
+    const _expandedForms = _stage4_tryInlineFormXObjects(page, bytes, PDFName, context, s4opts && s4opts.repeatedTextForms);
+    if (_expandedForms) bytes = _expandedForms;
     // Table rows drawn as one TJ get one TJ per cell (identical drawing; see _stage4_splitTJGaps). Only where
     // fine segments are used (the probe ran) and for left-to-right documents, like the font split.
     if (s4opts && s4opts.splitFont && segmentProbe instanceof Map && segmentProbe.get(pi)) bytes = _stage4_splitTJGaps(bytes, 400);
@@ -2747,13 +2847,6 @@
     let segments = _stage4_parseBTSegments(bytes, { fine: !!probeGroups, splitFont: !!(s4opts && s4opts.splitFont) });
     const useProbe = !!(probeGroups && probeGroups.length === segments.length);
     if (probeGroups && !useProbe) segments = _stage4_parseBTSegments(bytes); // counts disagree: old behaviour, whole BT objects
-    if (segments.length === 0) {
-      const expanded = _stage4_tryInlineFormXObjects(page, bytes, PDFName, context);
-      if (expanded) {
-        bytes = expanded;
-        segments = _stage4_parseBTSegments(bytes);
-      }
-    }
     if (segments.length === 0) throw new Error('no BT segments');
     const items = await _stage4_extractPdfjsItems(pdfjsDoc, pi);
     if (items.length === 0) throw new Error('no pdf.js items');
@@ -3603,7 +3696,9 @@
       if (!window.pdfjsLib || !window.Tesseract) throw new Error('pdf.js or Tesseract unavailable');
       const raw = base64.includes(',') ? base64.split(',')[1] : base64;
       const bytes = _b64ToBytes(base64); // capped at _MAX_PDF_BYTES (was raw atob — uncapped OOM on low-RAM devices)
-      pdf = await _withTimeout(window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise, 60000, 'pdf.js getDocument (OCR)');
+      // Clone before passing to pdf.js: its worker transfers and detaches the input ArrayBuffer,
+      // which would otherwise empty `bytes` before _alloCreateOcrRasterWorker(bytes) runs below.
+      pdf = await _withTimeout(window.pdfjsLib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise, 60000, 'pdf.js getDocument (OCR)');
       // Hidden-tab-safe rasterization (see _alloCreateOcrRasterWorker above). Fail-open: null
       // here simply means every page uses the existing main-thread ladder, exactly as before.
       _rasterWorker = await _alloCreateOcrRasterWorker(bytes);
@@ -4181,6 +4276,12 @@
   };
   const _ooxmlInflateBytes = async (file, maxBytes, label) => {
     const cap = Math.max(1, Math.floor(Number(maxBytes) || 0));
+    if (file && file.__alloVerifiedBytes instanceof Uint8Array) {
+      if (file.__alloVerifiedBytes.byteLength > cap) {
+        throw _ooxmlLimitError((label || 'an internal part') + ' inflated beyond its ' + Math.round(cap / 1048576) + ' MB limit', 'Office');
+      }
+      return file.__alloVerifiedBytes;
+    }
     const declared = _ooxmlDeclaredSize(file);
     if (declared === null) throw _ooxmlLimitError((label || 'an internal part') + ' has no trustworthy declared size', 'Office');
     if (declared > cap) throw _ooxmlLimitError((label || 'an internal part') + ' declares ' + Math.round(declared / 1048576) + ' MB (per-part limit ' + Math.round(cap / 1048576) + ' MB)', 'Office');
@@ -4229,8 +4330,14 @@
     for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
     return btoa(binary);
   };
-  const _ooxmlInflatePart = async (file, type, maxBytes, label) => {
+  const _ooxmlInflatePart = async (file, type, maxBytes, label, budgetTracker) => {
     const bytes = await _ooxmlInflateBytes(file, maxBytes, label);
+    if (budgetTracker && typeof budgetTracker.used === 'number') {
+      budgetTracker.used += bytes.byteLength;
+      if (budgetTracker.used > (budgetTracker.limit || _OOXML_MAX_TOTAL_BYTES)) {
+        throw _ooxmlLimitError('Archive inflated bytes exceeded the cumulative safety limit (' + Math.round((budgetTracker.limit || _OOXML_MAX_TOTAL_BYTES) / 1048576) + ' MB)', 'Office');
+      }
+    }
     if (type === 'base64') return _ooxmlBytesToBase64(bytes);
     if (type === 'uint8array') return bytes;
     return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
@@ -4417,24 +4524,39 @@
           if (tag === 'table') {
             const trs = Array.from(el.querySelectorAll('tr')).filter((tr) => tr.closest('table') === el);
             const rowCols = [];
+            const activeRowSpans = []; // colIndex -> remaining rows
             const rows = trs.map((tr) => {
               const cells = Array.from(tr.children).filter((c) => /^(td|th)$/i.test(c.tagName));
-              let colCount = 0;
               const rendered = [];
+              let col = 0;
+              const flushSpans = () => {
+                while (activeRowSpans[col] && activeRowSpans[col] > 0) {
+                  rendered.push('');
+                  activeRowSpans[col]--;
+                  col++;
+                }
+              };
               cells.forEach((td) => {
+                flushSpans();
                 const cs = Math.max(1, Math.min(50, parseInt(td.getAttribute('colspan'), 10) || 1));
-                colCount += cs;
-                rendered.push(inline(td).replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim());
-                for (let k = 1; k < cs; k++) rendered.push('');
+                const rs = Math.max(1, Math.min(50, parseInt(td.getAttribute('rowspan'), 10) || 1));
+                const val = inline(td).replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
+                for (let k = 0; k < cs; k++) {
+                  rendered.push(k === 0 ? val : '');
+                  if (rs > 1) activeRowSpans[col] = rs - 1;
+                  col++;
+                }
               });
-              rowCols.push(colCount);
-              return '| ' + rendered.join(' | ') + ' |';
+              flushSpans();
+              rowCols.push(rendered.length);
+              return rendered;
             });
             if (rows.length) {
-              out.push(rows[0]);
-              const cols = Math.max(1, rowCols[0] || 1);
+              const cols = Math.max(1, ...rowCols);
+              const fmtRow = (r) => '| ' + Array.from({ length: cols }, (_, ci) => r[ci] || '').join(' | ') + ' |';
+              out.push(fmtRow(rows[0]));
               out.push('|' + Array.from({ length: cols }).map(() => ' --- |').join(''));
-              for (let ri = 1; ri < rows.length; ri++) out.push(rows[ri]);
+              for (let ri = 1; ri < rows.length; ri++) out.push(fmtRow(rows[ri]));
               out.push('');
             }
             return;
@@ -4527,8 +4649,29 @@
       const lim = childrenText(childBy('lim')).trim();
       return local === 'limLow' ? `${e}_(${lim})` : `${e}^(${lim})`;
     }
-    if (local === 'acc' || local === 'bar') {
-      return childrenText(childBy('e')).trim();
+    if (local === 'acc') {
+      const base = childrenText(childBy('e')).trim();
+      const accPr = childBy('accPr');
+      let chr = '';
+      if (accPr) {
+        const cNode = Array.from(accPr.children || []).find((c) => String(c.localName || c.nodeName || '').replace(/^[^:]+:/, '') === 'chr');
+        if (cNode) chr = cNode.getAttribute('m:val') || cNode.getAttribute('val') || '';
+      }
+      const accName = chr === '\u20D7' || chr === '→' ? 'vec'
+        : (chr === '\u0302' || chr === '^' ? 'hat'
+          : (chr === '\u0303' || chr === '~' ? 'tilde'
+            : (chr === '\u0305' || chr === '\u0304' || chr === '¯' ? 'bar' : (chr ? 'accent' : 'hat'))));
+      return base ? `${accName}(${base})` : '';
+    }
+    if (local === 'bar') {
+      const base = childrenText(childBy('e')).trim();
+      const barPr = childBy('barPr');
+      let pos = 'top';
+      if (barPr) {
+        const pNode = Array.from(barPr.children || []).find((c) => String(c.localName || c.nodeName || '').replace(/^[^:]+:/, '') === 'pos');
+        if (pNode) pos = (pNode.getAttribute('m:val') || pNode.getAttribute('val') || 'top').toLowerCase();
+      }
+      return base ? (pos === 'bot' ? `underline(${base})` : `bar(${base})`) : '';
     }
     if (local === 'eqArr') {
       const eqs = Array.from(node.children || [])
@@ -4560,19 +4703,36 @@
       const parsed = new DOMParser().parseFromString(rawDocXml, 'application/xml');
       if (!parsed || parsed.querySelector('parsererror')) return { equations, textboxes };
       const bodyNorm = String(existingBodyText || '').replace(/\s+/g, ' ').trim();
+      const _lnOf = (node) => String((node && (node.localName || node.nodeName)) || '').replace(/^[^:]+:/, '');
+      const _hasAnc = (node, targetLn) => {
+        let cur = node && node.parentNode;
+        while (cur) {
+          if (_lnOf(cur) === targetLn) return true;
+          cur = cur.parentNode;
+        }
+        return false;
+      };
+      const _isSkippedMcFallback = (node) => {
+        let cur = node;
+        while (cur && cur.parentNode) {
+          if (_lnOf(cur) === 'Fallback' && _lnOf(cur.parentNode) === 'AlternateContent') {
+            const sibs = cur.parentNode.children || cur.parentNode.childNodes || [];
+            for (let si = 0; si < sibs.length; si++) {
+              if (_lnOf(sibs[si]) === 'Choice') return true;
+            }
+          }
+          cur = cur.parentNode;
+        }
+        return false;
+      };
+      const seenTextboxes = new Set();
       const allNodes = parsed.getElementsByTagName('*');
       for (let i = 0; i < allNodes.length; i++) {
         const el = allNodes[i];
-        const ln = String(el.localName || el.nodeName || '').replace(/^[^:]+:/, '');
+        const ln = _lnOf(el);
+        if (_isSkippedMcFallback(el)) continue;
         if (ln === 'oMath') {
-          // Skip nested oMath inside another oMath
-          let p = el.parentNode;
-          let nested = false;
-          while (p) {
-            if (String(p.localName || p.nodeName || '').replace(/^[^:]+:/, '') === 'oMath') { nested = true; break; }
-            p = p.parentNode;
-          }
-          if (nested) continue;
+          if (_hasAnc(el, 'oMath')) continue;
           const expr = _docxOmmlNodeToText(el).replace(/\s+/g, ' ').trim();
           if (expr && !bodyNorm.includes(expr)) equations.push(expr);
         } else if (ln === 'txbxContent') {
@@ -4580,18 +4740,22 @@
           const pNodes = el.getElementsByTagName('*');
           for (let pi = 0; pi < pNodes.length; pi++) {
             const pn = pNodes[pi];
-            if (String(pn.localName || pn.nodeName || '').replace(/^[^:]+:/, '') !== 'p') continue;
+            if (_lnOf(pn) !== 'p' || _isSkippedMcFallback(pn)) continue;
             let pTxt = '';
             const tNodes = pn.getElementsByTagName('*');
             for (let ti = 0; ti < tNodes.length; ti++) {
               const tn = tNodes[ti];
-              if (String(tn.localName || tn.nodeName || '').replace(/^[^:]+:/, '') === 't') pTxt += tn.textContent || '';
+              if (_lnOf(tn) === 't' && !_hasAnc(tn, 'oMath') && !_isSkippedMcFallback(tn)) pTxt += tn.textContent || '';
             }
             pTxt = pTxt.replace(/\s+/g, ' ').trim();
             if (pTxt) paras.push(pTxt);
           }
           const tbText = paras.join('\n').trim();
-          if (tbText && !bodyNorm.includes(tbText.replace(/\s+/g, ' '))) textboxes.push(tbText);
+          const tbNorm = tbText.replace(/\s+/g, ' ');
+          if (tbText && !bodyNorm.includes(tbNorm) && !seenTextboxes.has(tbNorm)) {
+            seenTextboxes.add(tbNorm);
+            textboxes.push(tbText);
+          }
         }
       }
     } catch (_) {}
@@ -4611,6 +4775,8 @@
       _gZip = await window.JSZip.loadAsync(_gBytes);
       _ooxmlGuardArchive(_gZip, _gBytes.length, 'Word');
       let _actualTotal = 0;
+      let _cachedTotal = 0;
+      const _OOXML_REUSE_CACHE_CAP = 24 * 1024 * 1024;
       const _gEntries = [];
       _gZip.forEach((rel, entry) => { if (entry && !entry.dir) _gEntries.push([rel, entry]); });
       for (const [_rel, _entry] of _gEntries) {
@@ -4620,6 +4786,12 @@
         _actualTotal += _inflated.byteLength;
         if (_actualTotal > _OOXML_MAX_TOTAL_BYTES) throw _ooxmlLimitError('actual inflated size exceeded the total safety budget', 'Word');
         if (_gBytes.length > 0 && (_actualTotal / _gBytes.length) > _OOXML_MAX_COMPRESSION_RATIO) throw _ooxmlLimitError('actual inflated ratio is zip-bomb shaped', 'Word');
+        // Cache already-verified inflated bytes on the JSZip entry so subsequent XML/rels/media
+        // passes reuse them directly instead of decompressing the archive a second/third time.
+        if (_inflated.byteLength <= 8 * 1024 * 1024 && _cachedTotal + _inflated.byteLength <= _OOXML_REUSE_CACHE_CAP) {
+          _entry.__alloVerifiedBytes = _inflated;
+          _cachedTotal += _inflated.byteLength;
+        }
       }
     } catch (_ge) {
       const _safeError = _ge && _ge.isArchiveLimit ? _ge : _ooxmlLimitError('the archive or its declared sizes could not be inspected before extraction', 'Word');
@@ -4751,6 +4923,9 @@
         );
       }
     } catch (_) {}
+    if (_gZip && _gZip.files) {
+      try { Object.keys(_gZip.files).forEach((k) => { if (_gZip.files[k]) delete _gZip.files[k].__alloVerifiedBytes; }); } catch (_) {}
+    }
     if (!bodyText && augmentedParts.length === 0) {
       return { fullText: '', sourceCharCount: 0, method: 'failed', error: 'no readable content', mediaImages };
     }
@@ -4848,7 +5023,7 @@
         try {
           const relsF = zip.file('ppt/slides/_rels/' + sf.split('/').pop() + '.rels');
           if (relsF) {
-            const relsXml = await _ooxmlInflatePart(relsF, 'string', _OOXML_RELS_PART_MAX_BYTES, 'PowerPoint slide relationships');
+            const relsXml = await _ooxmlInflatePart(relsF, 'string', _OOXML_RELS_PART_MAX_BYTES, 'PowerPoint slide relationships', _inflateBudget);
             const rm = relsXml.match(/<Relationship\b[^>]*\bTarget\s*=\s*(?:"([^"]*notesSlide\d+\.xml)"|'([^']*notesSlide\d+\.xml)')[^>]*>/i);
             if (rm) {
               const tgt = (rm[1] || rm[2] || '').replace(/\\/g, '/').replace(/^(\.\/)+/, '').replace(/\/(?:\.\/)+/g, '/');
@@ -4859,8 +5034,10 @@
                 if (seg === '..') { if (norm.length) norm.pop(); } else norm.push(seg);
               }
               const path = norm.join('/');
-              if (notesByFile.has(path)) return notesByFile.get(path);
+              return notesByFile.has(path) ? notesByFile.get(path) : '';
             }
+            // Slide .rels exists and declares NO notesSlide relationship: this slide has no notes.
+            return '';
           }
         } catch (_) {}
         return notesByNum.get(slideNum) || '';
@@ -4872,33 +5049,28 @@
       const slides = [];
       const mediaImages = [];
       const _mediaBudget = { used: 0 };
+      const _inflateBudget = { used: 0, limit: 64 * 1024 * 1024 };
       for (let _sIdx = 0; _sIdx < slideFiles.length; _sIdx++) {
         const sf = slideFiles[_sIdx];
         const _fileNumM = sf.match(/slide(\d+)\.xml/i);
         const _fileNum = _fileNumM ? parseInt(_fileNumM[1], 10) : (_sIdx + 1);
         const num = _sIdx + 1;
-        const slideText = await _ooxmlExtractPart(zip.file(sf), 'p', 't', _A_NS);
+        let slideText = '';
         const notesText = await _notesForSlide(sf, _fileNum);
-        // Existing alt text (p:cNvPr descr="…"): authored accessibility data
-        // that was previously DROPPED at extraction. Surface as [Image: …]
-        // markers so remediation preserves the author's descriptions instead
-        // of losing them (and the AI doesn't have to re-invent them).
-        // 2026-06-11: the image BYTES are now also collected (per-slide rels →
-        // ppt/media → data URLs); descr markers are kept only for alts that
-        // did NOT attach to a collected image (non-blip shapes, skipped media)
-        // so figure captions aren't duplicated as text.
         const altMarkers = [];
         const slideTables = [];
+        const slideMath = [];
         const slideLinks = [];
         let slideImgs = [];
+        let parsedSlideDom = false;
         try {
-          const slideXml = await _ooxmlInflatePart(zip.file(sf), 'string', _OOXML_XML_PART_MAX_BYTES, sf);
+          const slideXml = await _ooxmlInflatePart(zip.file(sf), 'string', _OOXML_XML_PART_MAX_BYTES, sf, _inflateBudget);
           const relsPath = 'ppt/slides/_rels/' + sf.split('/').pop() + '.rels';
           const relsTargetMap = new Map();
           try {
             const relsF = zip.file(relsPath);
             if (relsF) {
-              const relsXml = await _ooxmlInflatePart(relsF, 'string', _OOXML_RELS_PART_MAX_BYTES, 'PowerPoint slide relationships');
+              const relsXml = await _ooxmlInflatePart(relsF, 'string', _OOXML_RELS_PART_MAX_BYTES, 'PowerPoint slide relationships', _inflateBudget);
               const relMatches = relsXml.match(/<Relationship\b[^>]*>/gi) || [];
               for (const tag of relMatches) {
                 const idM = tag.match(/\bId\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
@@ -4909,24 +5081,89 @@
               }
             }
           } catch (_) {}
-          // Wave 13: Extract structured <a:tbl> tables as Markdown pipe tables and <a:hlinkClick> links.
+          // Wave 13 + R2: Extract structured <a:tbl> tables (with merged cells), OMML math,
+          // <a:hlinkClick> links, and non-table <a:p> paragraphs in ONE DOM pass so tables
+          // are never duplicated into slideText.
           try {
             if (typeof DOMParser !== 'undefined') {
               const sDoc = new DOMParser().parseFromString(slideXml, 'application/xml');
               if (sDoc && !sDoc.querySelector('parsererror')) {
-                const allEls = Array.from(sDoc.getElementsByTagName('*'));
-                for (const tbl of allEls.filter((el) => String(el.localName || el.nodeName || '').replace(/^[^:]+:/, '') === 'tbl')) {
+                parsedSlideDom = true;
+                const localOf = (el) => String((el && (el.localName || el.nodeName)) || '').replace(/^[^:]+:/, '');
+                const hasAncestorLocal = (el, target) => {
+                  let cur = el && el.parentNode;
+                  while (cur && cur.nodeType === 1) {
+                    if (localOf(cur) === target) return true;
+                    cur = cur.parentNode;
+                  }
+                  return false;
+                };
+                const isSkippedFallback = (node) => {
+                  let cur = node;
+                  while (cur && cur.parentNode) {
+                    if (localOf(cur) === 'Fallback' && localOf(cur.parentNode) === 'AlternateContent') {
+                      const sibs = cur.parentNode.children || cur.parentNode.childNodes || [];
+                      for (let si = 0; si < sibs.length; si++) {
+                        if (localOf(sibs[si]) === 'Choice') return true;
+                      }
+                    }
+                    cur = cur.parentNode;
+                  }
+                  return false;
+                };
+                const allEls = Array.from(sDoc.getElementsByTagName('*')).filter((el) => !isSkippedFallback(el));
+                const bodyParas = [];
+                for (const p of allEls) {
+                  if (localOf(p) !== 'p' || hasAncestorLocal(p, 'tbl')) continue;
+                  const tRuns = Array.from(p.getElementsByTagName('*'))
+                    .filter((t) => localOf(t) === 't' && !hasAncestorLocal(t, 'oMath') && !isSkippedFallback(t))
+                    .map((t) => t.textContent || '').join('').trim();
+                  if (tRuns) bodyParas.push(tRuns);
+                }
+                slideText = bodyParas.join('\n');
+                for (const om of allEls.filter((el) => localOf(el) === 'oMath' && !hasAncestorLocal(el, 'oMath'))) {
+                  const eq = _docxOmmlNodeToText(om).replace(/\s+/g, ' ').trim();
+                  if (eq) slideMath.push('[Equation: ' + eq + ']');
+                }
+                for (const tbl of allEls.filter((el) => localOf(el) === 'tbl')) {
                   const rows = Array.from(tbl.children || [])
-                    .filter((c) => String(c.localName || c.nodeName || '').replace(/^[^:]+:/, '') === 'tr')
-                    .map((tr) => Array.from(tr.children || [])
-                      .filter((c) => String(c.localName || c.nodeName || '').replace(/^[^:]+:/, '') === 'tc')
-                      .map((tc) => Array.from(tc.getElementsByTagName('*'))
-                        .filter((t) => String(t.localName || t.nodeName || '').replace(/^[^:]+:/, '') === 't')
-                        .map((t) => t.textContent || '')
-                        .join(' ')
-                        .replace(/\s+/g, ' ')
-                        .replace(/\|/g, '\\|')
-                        .trim()));
+                    .filter((c) => localOf(c) === 'tr')
+                    .map((tr) => {
+                      const outRow = [];
+                      const tcs = Array.from(tr.children || []).filter((c) => localOf(c) === 'tc');
+                      for (let tci = 0; tci < tcs.length; tci++) {
+                        const tc = tcs[tci];
+                        const hMerge = tc.getAttribute('hMerge') === '1' || tc.getAttribute('hMerge') === 'true';
+                        const vMerge = tc.getAttribute('vMerge') === '1' || tc.getAttribute('vMerge') === 'true';
+                        const gSpan = Math.max(1, Math.min(50, parseInt(tc.getAttribute('gridSpan'), 10) || 1));
+                        let cellTxt = '';
+                        if (!hMerge && !vMerge) {
+                          const cellParas = Array.from(tc.getElementsByTagName('*')).filter((el) => localOf(el) === 'p' && !isSkippedFallback(el));
+                          if (cellParas.length) {
+                            cellTxt = cellParas.map((cp) => Array.from(cp.getElementsByTagName('*'))
+                              .filter((t) => localOf(t) === 't' && !isSkippedFallback(t))
+                              .map((t) => t.textContent || '').join('')).filter(Boolean).join(' ');
+                          } else {
+                            cellTxt = Array.from(tc.getElementsByTagName('*'))
+                              .filter((t) => localOf(t) === 't' && !isSkippedFallback(t))
+                              .map((t) => t.textContent || '').join('');
+                          }
+                          cellTxt = cellTxt.replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
+                        }
+                        outRow.push(cellTxt);
+                        // DrawingML emits <a:tc hMerge="1"/> sibling cells for spanned columns; only pad if absent.
+                        if (gSpan > 1) {
+                          let nextMergedCount = 0;
+                          for (let look = 1; look < gSpan && (tci + look) < tcs.length; look++) {
+                            const ntc = tcs[tci + look];
+                            if (ntc.getAttribute('hMerge') === '1' || ntc.getAttribute('hMerge') === 'true') nextMergedCount++;
+                            else break;
+                          }
+                          for (let gs = 1 + nextMergedCount; gs < gSpan; gs++) outRow.push('');
+                        }
+                      }
+                      return outRow;
+                    });
                   if (rows.length && rows[0].length) {
                     const colN = Math.max(...rows.map((r) => r.length));
                     const pad = (r) => Array.from({ length: colN }, (_, i) => r[i] || '');
@@ -4936,7 +5173,7 @@
                   }
                 }
                 const seenLinks = new Set();
-                for (const hl of allEls.filter((el) => String(el.localName || el.nodeName || '').replace(/^[^:]+:/, '') === 'hlinkClick')) {
+                for (const hl of allEls.filter((el) => localOf(el) === 'hlinkClick')) {
                   const rId = hl.getAttribute('r:id') || hl.getAttribute('id') || '';
                   const url = relsTargetMap.get(rId) || '';
                   if (!/^https?:\/\/|^mailto:/i.test(url)) continue;
@@ -4944,7 +5181,7 @@
                   const runParent = hl.parentNode && hl.parentNode.parentNode;
                   if (runParent) {
                     label = Array.from(runParent.getElementsByTagName('*'))
-                      .filter((t) => String(t.localName || t.nodeName || '').replace(/^[^:]+:/, '') === 't')
+                      .filter((t) => localOf(t) === 't')
                       .map((t) => t.textContent || '').join('').replace(/\s+/g, ' ').trim();
                   }
                   const key = (label || url) + '|' + url;
@@ -4956,6 +5193,9 @@
               }
             }
           } catch (_) {}
+          if (!parsedSlideDom) {
+            slideText = await _ooxmlExtractPart(zip.file(sf), 'p', 't', _A_NS);
+          }
           try {
             slideImgs = await _officeMediaFromPart(
               zip, relsPath, slideXml,
@@ -4986,6 +5226,7 @@
         const blockParts = [];
         blockParts.push(_ALLO_SECTION_OPEN('SLIDE', num));
         if (slideText && slideText.trim()) blockParts.push(slideText);
+        if (slideMath.length) blockParts.push(slideMath.join('\n'));
         if (slideTables.length) blockParts.push(slideTables.join('\n\n'));
         if (slideLinks.length) blockParts.push('Links: ' + slideLinks.join(', '));
         if (altMarkers.length) blockParts.push(altMarkers.join('\n'));
@@ -4997,15 +5238,20 @@
         const block = blockParts.join('\n');
         slides.push({ slideNum: num, text: slideText, notesText, block });
       }
-      // Header-level recurring content (layouts + masters): dedup-emit once at top.
+      // Header-level recurring content (layouts + masters): filter PowerPoint placeholder boilerplate.
+      const _stripMasterBoilerplate = (raw) => String(raw || '')
+        .split('\n')
+        .filter((line) => !/^\s*(?:click to edit master\b|second level|third level|fourth level|fifth level|‹#›|\*)\s*$/i.test(line))
+        .join('\n')
+        .trim();
       const headerParts = [];
       for (const lf of layoutFiles) {
-        const txt = await _ooxmlExtractPart(zip.file(lf), 'p', 't', _A_NS);
-        if (txt && txt.trim()) headerParts.push(_ALLO_SECTION_OPEN('LAYOUT', lf.match(/slideLayout(\d+)/)[1]) + '\n' + txt + '\n' + _ALLO_SECTION_CLOSE);
+        const txt = _stripMasterBoilerplate(await _ooxmlExtractPart(zip.file(lf), 'p', 't', _A_NS));
+        if (txt) headerParts.push(_ALLO_SECTION_OPEN('LAYOUT', lf.match(/slideLayout(\d+)/)[1]) + '\n' + txt + '\n' + _ALLO_SECTION_CLOSE);
       }
       for (const mf of masterFiles) {
-        const txt = await _ooxmlExtractPart(zip.file(mf), 'p', 't', _A_NS);
-        if (txt && txt.trim()) headerParts.push(_ALLO_SECTION_OPEN('MASTER', mf.match(/slideMaster(\d+)/)[1]) + '\n' + txt + '\n' + _ALLO_SECTION_CLOSE);
+        const txt = _stripMasterBoilerplate(await _ooxmlExtractPart(zip.file(mf), 'p', 't', _A_NS));
+        if (txt) headerParts.push(_ALLO_SECTION_OPEN('MASTER', mf.match(/slideMaster(\d+)/)[1]) + '\n' + txt + '\n' + _ALLO_SECTION_CLOSE);
       }
       // Trailing block: charts/diagrams (axis labels, SmartArt text). v1 skips
       // rels cross-ref so these are NOT linked back to their containing slide.

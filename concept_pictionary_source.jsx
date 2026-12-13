@@ -3987,6 +3987,7 @@ const SketchVotePanel = React.memo((props) => { if (typeof props?.t === 'functio
           return (
             <button type="button"
               key={candidate.candidateId}
+              data-help-key="pictionary_vote_candidate"
               role="radio"
               aria-checked={selected}
               tabIndex={tabIndex}
@@ -4007,6 +4008,7 @@ const SketchVotePanel = React.memo((props) => { if (typeof props?.t === 'functio
       {!results ? (
         <>
           <button type="button"
+            data-help-key="pictionary_vote_submit"
             onClick={onSubmit}
             disabled={!selection || !connectionReady}
             className="mt-3 min-h-11 w-full rounded-lg bg-violet-700 px-3 py-2 text-xs font-black text-white hover:bg-violet-800 disabled:opacity-40 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2"
@@ -4415,6 +4417,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
   return (
     <div
       data-pictionary-surface=""
+      data-help-key="pictionary_guest_overlay"
       className="fixed inset-0 z-[260] flex items-start justify-center p-2 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
@@ -4458,6 +4461,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
               <div className="text-xs text-red-700 mt-1 flex items-center gap-2" role="status">
                 <span>{_alloW2DT("pictionary.ui.cant_reach_the_teachers_device", "Can't reach the teacher's device.")}</span>
                 <button type="button"
+                  data-help-key="pictionary_guest_retry"
                   onClick={handleManualRetry}
                   className="min-h-11 px-3 py-1.5 text-xs font-bold rounded-lg border border-red-300 bg-white text-red-700 hover:bg-red-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
                 >{_alloW2DT("pictionary.ui.retry", "Retry")}</button>
@@ -4469,6 +4473,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
               <RoundCountdown startedAt={activeRound.startedAt} durationMs={activeRound.durationMs} clockOffsetMs={activeRound.clockOffsetMs || 0} isPaused={activeRound.isPaused} pausedAt={activeRound.pausedAt} pausedTotalMs={activeRound.pausedTotalMs} />
             ) : null}
             <button type="button"
+              data-help-key="pictionary_guest_fullscreen"
               onClick={toggleGuestFullscreen}
               className="min-h-11 min-w-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-800 text-lg leading-none p-1.5 rounded hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
               aria-label={isGuestFullscreen ? _cpTr(props.t, 'common.exit_fullscreen', 'Exit fullscreen') : _cpTr(props.t, 'common.enter_fullscreen', 'Enter fullscreen')}
@@ -4485,7 +4490,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
                   <div className="text-xs font-bold uppercase tracking-wider text-indigo-700">{sharedSketch.label || _alloW2DT("pictionary.ui.anonymous_sketch", "Anonymous sketch")}</div>
                   <div className="text-sm font-bold text-indigo-950">{sharedSketch.prompt || _alloW2DT("pictionary.ui.class_sketch_response", "Class sketch response")}</div>
                 </div>
-                <button type="button" onClick={() => setSharedSketch(null)} className="ml-auto min-h-11 px-3 py-2 text-xs font-bold rounded-lg border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.dismiss", "Dismiss")}</button>
+                <button type="button" data-help-key="pictionary_guest_shared_dismiss" onClick={() => setSharedSketch(null)} className="ml-auto min-h-11 px-3 py-2 text-xs font-bold rounded-lg border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.dismiss", "Dismiss")}</button>
               </div>
               <PictionaryCanvas
                 strokes={sharedSketch.strokes || []}
@@ -4517,6 +4522,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
                 <div className="mt-2">
                   <button
                     type="button"
+                    data-help-key="pictionary_guest_visual_clue"
                     onClick={() => setShowVisualClue((v) => !v)}
                     aria-expanded={showVisualClue}
                     className="min-h-11 px-3 py-1.5 text-xs font-bold rounded-lg border border-rose-300 bg-white text-rose-800 hover:bg-rose-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-1"
@@ -4553,7 +4559,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
               <div className="text-xs font-black uppercase tracking-wider text-amber-800">{_alloW2DT("pictionary.ui.teacher_feedback", "Teacher feedback")}</div>
               <p className="m-0 mt-1 whitespace-pre-wrap">{sketchFeedback.text}</p>
               {activeRound && sketchFeedback.allowRevision && sketchAttempt < 2 && sketchSubmitted ? (
-                <button type="button" onClick={handleSketchRevision} disabled={connState !== 'connected' || !!activeRound?.isPaused} className="mt-2 min-h-11 w-full rounded-lg border border-amber-400 bg-white px-3 py-2 text-xs font-black text-amber-900 hover:bg-amber-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.revise_with_feedback", "Revise with feedback")}</button>
+                <button type="button" data-help-key="pictionary_guest_sketch_submit" onClick={handleSketchRevision} disabled={connState !== 'connected' || !!activeRound?.isPaused} className="mt-2 min-h-11 w-full rounded-lg border border-amber-400 bg-white px-3 py-2 text-xs font-black text-amber-900 hover:bg-amber-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.revise_with_feedback", "Revise with feedback")}</button>
               ) : null}
             </div>
           ) : null}
@@ -4587,10 +4593,10 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
             <div className="mt-3">
               {sketchSubmitted ? (
                 <div role="status" className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-900">
-                  <strong>{sketchAttempt > 1 ? _alloW2DT("pictionary.ui.revision_submitted_2", "Revision submitted.") : _alloW2DT("pictionary.ui.drawing_submitted", "Drawing submitted.")}</strong> {_alloW2DT("pictionary.ui.it_remains_private_until_the_teacher", "It remains private until the teacher approves and reveals it.")}{!sketchFeedback && sketchAttempt < 2 ? <button type="button" onClick={handleSketchEdit} disabled={connState !== 'connected' || !!activeRound?.isPaused} className="block min-h-11 w-full mt-2 px-3 py-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.edit_drawing", "Edit drawing")}</button> : null}
+                  <strong>{sketchAttempt > 1 ? _alloW2DT("pictionary.ui.revision_submitted_2", "Revision submitted.") : _alloW2DT("pictionary.ui.drawing_submitted", "Drawing submitted.")}</strong> {_alloW2DT("pictionary.ui.it_remains_private_until_the_teacher", "It remains private until the teacher approves and reveals it.")}{!sketchFeedback && sketchAttempt < 2 ? <button type="button" data-help-key="pictionary_guest_sketch_submit" onClick={handleSketchEdit} disabled={connState !== 'connected' || !!activeRound?.isPaused} className="block min-h-11 w-full mt-2 px-3 py-2 text-xs font-bold rounded-lg border border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.edit_drawing", "Edit drawing")}</button> : null}
                 </div>
               ) : (
-                <button type="button" onClick={handleSketchSubmit} disabled={strokes.length === 0 || connState !== 'connected'} className="min-h-11 w-full px-4 py-2 text-sm font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.submit_drawing", "Submit drawing")}</button>
+                <button type="button" data-help-key="pictionary_guest_sketch_submit" onClick={handleSketchSubmit} disabled={strokes.length === 0 || connState !== 'connected'} className="min-h-11 w-full px-4 py-2 text-sm font-bold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2">{_alloW2DT("pictionary.ui.submit_drawing", "Submit drawing")}</button>
               )}
             </div>
           ) : null}
@@ -4602,6 +4608,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
                   <button
                     type="button"
                     key={idx}
+                    data-help-key="pictionary_guest_word_bank"
                     disabled={!!activeRound.isPaused || connState !== 'connected'}
                     onClick={() => setGuessText(term)}
                     className="min-h-11 px-3 py-1.5 text-xs font-bold rounded-full border border-amber-300 bg-white text-amber-950 hover:bg-amber-100 disabled:opacity-40 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-1"
@@ -4614,6 +4621,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
             <div className="flex gap-2 mt-3">
               <input
                 type="text"
+                data-help-key="pictionary_guest_guess_input"
                 value={guessText}
                 onChange={(e) => setGuessText(e.target.value)}
                 disabled={!!activeRound.isPaused || connState !== 'connected'}
@@ -4631,6 +4639,7 @@ const PictionaryGuestOverlay = React.memo((props) => { if (typeof props?.t === '
                 aria-label={_cpTr(props.t, 'pictionary.your_guess', 'Your guess')}
               />
               <button type="button"
+                data-help-key="pictionary_guest_guess_input"
                 onClick={() => handleSubmitGuess()}
                 disabled={!guessText.trim() || !!activeRound.isPaused || connState !== 'connected'}
                 className="min-h-11 px-4 py-2 text-sm font-bold rounded-lg bg-amber-700 text-white hover:bg-amber-800 disabled:opacity-40 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2"

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multilingual Learner Implementation Guide | AlloFlow</title>
+<meta name="description" content="Practical offline-ready guide for ML and ELL educators, specialists, and families: 63 UI language packs with RTL support, 22-language spoken-direction Packets and bilingual chrome, honest draft vs. fluent-reviewed guidance, vocabulary and reading-level scaffolds, audio read-along without disrupting English phonics, and family outreach handouts.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://apomera.github.io/AlloFlow/manual-multilingual-learner.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AlloFlow">
+<meta property="og:title" content="Multilingual Learner Implementation Guide">
+<meta property="og:description" content="Configure 63 UI languages and RTL layouts, build 22-language spoken-direction Packets, scaffold vocabulary and reading without lowering rigor, and share family handouts.">
+<meta property="og:url" content="https://apomera.github.io/AlloFlow/manual-multilingual-learner.html">
+<meta property="og:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AlloFlow: open tools for learning, access, and creation, illustrated with science, document, communication, and search symbols.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Multilingual Learner Implementation Guide">
+<meta name="twitter:description" content="Practical ML/ELL guide for 63 UI languages, RTL support, 22-language spoken-direction Packets, bilingual glossaries, audio read-along, and family handouts.">
+<meta name="twitter:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
+<meta name="twitter:image:alt" content="AlloFlow: open tools for learning, access, and creation, illustrated with science, document, communication, and search symbols.">
+<link rel="icon" type="image/svg+xml" href="allobot.svg">
+<link rel="apple-touch-icon" href="allobot.png">
+<link rel="preload" as="font" type="font/woff2" href="vendor/fonts/Outfit-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="vendor/fonts/PlusJakartaSans-latin.woff2" crossorigin>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="tool-manual.css">
+<script src="promo-print.js" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://apomera.github.io/AlloFlow/manual-multilingual-learner.html#manual",
+      "url": "https://apomera.github.io/AlloFlow/manual-multilingual-learner.html",
+      "headline": "Multilingual Learner Implementation Guide",
+      "description": "Offline-ready implementation guide for ML/ELL teachers, specialists, and families using AlloFlow's 63 UI language packs, RTL support, 22-language spoken-direction Packets, vocabulary and reading-level scaffolds, audio read-along, and family print handouts.",
+      "isPartOf": { "@id": "https://apomera.github.io/AlloFlow/#website" },
+      "about": { "@id": "https://apomera.github.io/AlloFlow/#software" },
+      "audience": { "@type": "EducationalAudience", "educationalRole": "teacher" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "AlloFlow", "item": "https://apomera.github.io/AlloFlow/" },
+        { "@type": "ListItem", "position": 2, "name": "Manuals", "item": "https://apomera.github.io/AlloFlow/manuals.html" },
+        { "@type": "ListItem", "position": 3, "name": "Multilingual Learner Implementation Guide", "item": "https://apomera.github.io/AlloFlow/manual-multilingual-learner.html" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip skip-link" href="#main">Skip to main content</a>
+<nav class="navbar navbar-compact" aria-label="Primary">
+    <div class="navbar-inner">
+        <a class="nav-logo" href="./">AlloFlow</a>
+        <div class="nav-links" data-site-nav="primary">
+            <a href="tools.html">Find a Tool</a>
+            <a href="packets.html">Quick Practice &amp; Checks</a>
+            <a href="features.html">Features</a>
+            <a href="manuals.html">Manuals</a>
+        </div>
+    </div>
+</nav>
+
+<main id="main" tabindex="-1" class="manual-page">
+    <nav class="manual-crumbs" aria-label="Breadcrumb">
+        <ol>
+            <li><a href="./">AlloFlow</a></li>
+            <li><a href="manuals.html">Manuals</a></li>
+            <li aria-current="page">Multilingual Learner Implementation Guide</li>
+        </ol>
+    </nav>
+
+    <header class="manual-hero">
+        <p class="manual-eyebrow">Multilingual Learners (ML / ELL) &middot; Educators, Specialists &amp; Families</p>
+        <h1>Multilingual Learner Implementation Guide</h1>
+        <p class="manual-lede">Add home-language access while keeping grade-level thinking intact. Learn how to configure AlloFlow&rsquo;s 63 UI language packs and right-to-left (RTL) layouts, build offline Packets with 22-language spoken directions, pair bilingual glossaries with reading-level scaffolds, and print clear family handouts.</p>
+        <p class="manual-actions">
+            <a class="btn-primary manual-open" href="packets-make.html">Open Word Sounds Maker</a>
+            <button type="button" class="manual-print-btn no-print" data-print>Print / Save PDF</button>
+            <span class="manual-note">Offline-ready guide. Pair with the <a href="guide/worked-multilingual-vignette.html">Worked Multilingual Vignette</a> and <a href="guide/accessibility-and-udl.html#vocabulary-language-and-translation">Accessibility &amp; UDL Guide</a>.</span>
+        </p>
+    </header>
+
+    <nav class="manual-toc" aria-labelledby="toc-heading">
+        <h2 id="toc-heading">On this page</h2>
+        <ol>
+            <li><a href="#dignity-and-goals">Start with dignity and separate target from language load</a></li>
+            <li><a href="#ui-languages-rtl">Switching among 63 UI languages and RTL support</a></li>
+            <li><a href="#packets-bilingual">22-language spoken-direction Packets and bilingual chrome</a></li>
+            <li><a href="#scaffolds">Vocabulary, bilingual glossaries, and reading-level scaffolds</a></li>
+            <li><a href="#audio-phonics">Audio read-along and home language without breaking English phonics</a></li>
+            <li><a href="#family-outreach">Family outreach and printable handouts</a></li>
+            <li><a href="#troubleshooting">Troubleshooting and pre-class checklist</a></li>
+        </ol>
+    </nav>
+
+    <section class="manual-block" id="dignity-and-goals" aria-labelledby="dignity-heading">
+        <h2 id="dignity-heading">1. Start with dignity and separate target from language load</h2>
+        <p>Home-language access opens the door to grade-level content; it is never a lower academic target. Before choosing language settings, write down two distinct facts: what the <strong>content target</strong> requires (for example, explaining cause and effect in the water cycle) and what the <strong>language demand</strong> is (for example, reading a dense English paragraph or using four domain terms).</p>
+        <ul class="manual-list">
+            <li><strong>Offer supports neutrally to the whole class:</strong> Name options by function &mdash; such as <em>Bilingual glossary</em>, <em>Visual process guide</em>, <em>Listen and read</em>, or <em>Sentence frames</em> &mdash; rather than public labels like &ldquo;ELL copy&rdquo; or &ldquo;low-language group.&rdquo;</li>
+            <li><strong>Protect student privacy:</strong> Keep student names, home-language surveys, immigration history, proficiency scores, and program status out of AlloFlow prompts and saved filenames.</li>
+            <li><strong>Respect professional boundaries:</strong> AlloFlow does not determine English-language proficiency, service eligibility, placement, or an individual language plan, and automated translations do not replace qualified school interpreters.</li>
+        </ul>
+    </section>
+
+    <section class="manual-block" id="ui-languages-rtl" aria-labelledby="ui-heading">
+        <h2 id="ui-heading">2. Switching among 63 UI languages and RTL support</h2>
+        <p>In the main AlloFlow workspace, language controls are separated by job so you do not have to fight prompts to get the languages you want:</p>
+        <ol class="manual-steps">
+            <li><strong>App Language</strong> switches interface menus and labels across AlloFlow&rsquo;s <strong>63 UI language-pack files</strong>.</li>
+            <li><strong>Output language</strong> (inside <strong>Universal Settings</strong>) sets the language new instructional materials are written in. It begins on <em>Use app language</em>; choosing a named language (such as English or Spanish) keeps that output language fixed even if you switch App Language.</li>
+            <li><strong>Languages</strong> (shared list in Universal Settings) holds the current app language automatically plus up to four added languages. Tools such as <strong>Glossary</strong> read this shared list.</li>
+            <li><strong>Translations</strong> controls whether an additional companion translation rides along (<em>Automatic</em>, <em>None</em>, or a named language). Note that <strong>Universal Settings applies to new work only</strong> &mdash; existing resources keep the language settings they were created with until you regenerate or use the header&rsquo;s <strong>Translate</strong> action.</li>
+        </ol>
+
+        <h3>Six right-to-left (RTL) UI languages</h3>
+        <p>AlloFlow includes six RTL UI language packs that switch layout direction and alignment automatically when selected:</p>
+        <div class="manual-table-scroll" role="region" aria-label="Right-to-left languages supported in AlloFlow" tabindex="0">
+        <table class="manual-table">
+            <caption>Right-to-left (RTL) UI languages and Packets availability</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Language</th>
+                    <th scope="col">Endonym</th>
+                    <th scope="col">UI pack</th>
+                    <th scope="col">Offline Packets support</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Arabic</th>
+                    <td><span lang="ar" dir="rtl">العربية</span></td>
+                    <td>RTL UI pack</td>
+                    <td>Full 14-language shared bilingual chrome, print, Word handout, starter glossaries, and 48 spoken-direction clips</td>
+                </tr>
+                <tr>
+                    <th scope="row">Farsi</th>
+                    <td><span lang="fa" dir="rtl">فارسی</span></td>
+                    <td>RTL UI pack</td>
+                    <td>Shared Farsi / Dari written pack, print, Word handout, and starter glossaries</td>
+                </tr>
+                <tr>
+                    <th scope="row">Dari</th>
+                    <td><span lang="prs" dir="rtl">دری</span></td>
+                    <td>RTL UI pack</td>
+                    <td>Shared Farsi / Dari written pack, print, Word handout, starter glossaries, and 48 Dari (<code>fa-AF</code>) spoken-direction clips</td>
+                </tr>
+                <tr>
+                    <th scope="row">Pashto</th>
+                    <td><span lang="ps" dir="rtl">پښتو</span></td>
+                    <td>RTL UI pack</td>
+                    <td>Full 14-language shared bilingual chrome, print, Word handout, starter glossaries, and 48 spoken-direction clips</td>
+                </tr>
+                <tr>
+                    <th scope="row">Urdu</th>
+                    <td><span lang="ur" dir="rtl">اردو</span></td>
+                    <td>RTL UI pack</td>
+                    <td>Digital Word Sounds picker (draft written controls + 15 prompts) and 48 spoken-direction clips</td>
+                </tr>
+                <tr>
+                    <th scope="row">Hebrew</th>
+                    <td><span lang="he" dir="rtl">עברית</span></td>
+                    <td>RTL UI pack</td>
+                    <td>Workspace UI pack and Universal Settings generation; not yet in the Packets spoken-direction banks</td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+
+        <p class="manual-callout"><strong>Honest note on UI pack provenance:</strong> All 63 UI language files ship with explicit provenance metadata. Most packs are AI-drafted and await fluent-speaker review; <strong>Karen</strong> and <strong>Marshallese</strong> are partial drafts; and <strong>Acholi</strong>, <strong>Chin (Falam)</strong>, <strong>Chin (Hakha)</strong>, and <strong>Maay Maay</strong> currently pass through English labels while awaiting community translation. Always preview exported RTL materials to confirm that embedded English terms stay left-to-right, punctuation and arrows read in order, and print/PDF layouts stay intact.</p>
+    </section>
+
+    <section class="manual-block" id="packets-bilingual" aria-labelledby="packets-heading">
+        <h2 id="packets-heading">3. 22-language spoken-direction Packets and bilingual chrome</h2>
+        <p>Offline <strong>AlloFlow Packets</strong> run without live AI or student accounts and carry selected home-language cues directly inside each single-file HTML download. Coverage is organized in two clear tiers so teachers know exactly what is available in digital files versus print and Word exports:</p>
+        <div class="manual-table-scroll" role="region" aria-label="Packets multilingual coverage tiers" tabindex="0">
+        <table class="manual-table">
+            <caption>Offline Packets bilingual and spoken-direction coverage</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Tier</th>
+                    <th scope="col">Languages included</th>
+                    <th scope="col">What travels with the file</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">14 full shared bilingual languages</th>
+                    <td>Spanish, Portuguese (Brazil), French, Arabic (RTL), Vietnamese, Chinese, Somali, Haitian Creole, Swahili, Farsi / Dari (RTL; Dari spoken bank), Lingala, Kinyarwanda, Kirundi, Pashto (RTL)</td>
+                    <td>93 populated shared student-UI labels, 8 tested HTML print direction layouts (12 pt minimum), Word (<code>.docx</code>) handouts with translated directions and RTL markup, Sound Check and Adaptive Word Reading language packs, starter science (6 terms) and math (12 terms) glossaries, and 48 spoken-direction clips in Word Sounds.</td>
+                </tr>
+                <tr>
+                    <th scope="row">8 additional Word Sounds languages (22 spoken banks total)</th>
+                    <td>Ukrainian, Russian, Hindi, Bengali, Urdu (RTL), Nepali, Korean, Tagalog</td>
+                    <td>Available inside the digital <a href="packets-make.html">Word Sounds Maker</a> picker with draft written support for common controls, 15 activity prompts, and 48 spoken-direction clips per language. Does not yet cover print layouts, Word exports, or other makers.</td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+
+        <h3>How bilingual student chrome works on screen</h3>
+        <ul class="manual-list">
+            <li><strong>Instant on/off toggle without losing progress:</strong> When a teacher includes one home language, the student file opens with translations visible on a button labeled in the language&rsquo;s own name. Students press it with touch, mouse, <kbd>Space</kbd>, or <kbd>Enter</kbd> to hide or show written translations without resetting the current item.</li>
+            <li><strong>Multi-language selector:</strong> Files offering multiple home languages open in English. When four or more languages are included, students open the keyboard-accessible <strong>Language</strong> menu, choose their language, and return focus cleanly to the button. Shared-device reset restores the file&rsquo;s opening language choice.</li>
+            <li><strong>Scope limits to expect:</strong> The student interface is bilingual in selected areas, while the teacher authoring pages remain predominantly English and some dynamic hints, error prompts, or specialized activities still appear in English.</li>
+        </ul>
+
+        <p class="manual-callout"><strong>Draft vs. fluent-reviewed banks (read before assigning):</strong> All 22 spoken-direction audio banks in the current Word Sounds maker were recorded with computer voices and are flagged <strong>Awaiting human review</strong> (not yet audited clip-by-clip by a fluent speaker), and newly expanded written labels and starter glossaries also await fluent-speaker verification. When using an unreviewed spoken bank, pair it with a bilingual staff member, interpreter, or family liaison who can clarify any phrasing that sounds unnatural, and never rely on unreviewed machine output for high-stakes assessment directions or formal family notices.</p>
+    </section>
+
+    <section class="manual-block" id="scaffolds" aria-labelledby="scaffolds-heading">
+        <h2 id="scaffolds-heading">4. Vocabulary, bilingual glossaries, and reading-level scaffolds</h2>
+        <p>Effective scaffolds lower unnecessary linguistic friction while preserving disciplinary ideas and academic vocabulary.</p>
+        <h3>Targeted bilingual glossaries</h3>
+        <ol class="manual-steps">
+            <li><strong>Configure languages in Universal Settings first.</strong> Add the needed home language(s) to the shared language list before opening <strong>Glossary</strong>; confirm the panel&rsquo;s summary line lists those languages.</li>
+            <li><strong>Generate broadly, deliver narrowly.</strong> Trim long candidate lists down to the 5&ndash;8 essential terms students actually need for this lesson, keeping each required English academic term visible alongside its home-language equivalent, short context-specific definition, and concrete example.</li>
+            <li><strong>Check domain meaning and false cognates.</strong> A word that fits everyday conversation can misfire in science or mathematics (for example, distinguishing <em>factor</em>, <em>product</em>, and <em>quotient</em>, or states of matter). Review every term in context.</li>
+            <li><strong>Pair visuals with an external key.</strong> Use Text-Reduced visuals with clear arrows and place reviewed bilingual terms in an adjacent key rather than asking an image model to render non-English words inside artwork.</li>
+        </ol>
+
+        <h3>Reading-level scaffolds without lowering expectations</h3>
+        <ul class="manual-list">
+            <li><strong>Separate instructional grade from text complexity:</strong> Keep the standards-aligned primary source available when required, and mark adapted passages as a <strong>Supplemental access version</strong> rather than silently replacing the grade-level target.</li>
+            <li><strong>Do not rely on English readability scores for non-English text:</strong> Automated English formulas (such as Flesch-Kincaid) measure English word and sentence length only; AlloFlow does not show an English grade-level verdict for non-English or bilingual passages. Read a paragraph aloud to check sentence flow and concept clarity instead.</li>
+            <li><strong>Offer optional English sentence frames:</strong> Provide two or three cause-and-effect or sequence starters (for example, &ldquo;When the Sun warms water, &hellip;&rdquo;) that students may use, adapt, or skip &mdash; never script the entire scientific or historical answer.</li>
+            <li><strong>Evaluate content separately from developing English:</strong> Unless English syntax or decoding is the stated target, accept accurate reasoning demonstrated through labeled diagrams, oral explanations, home-language planning paired with key English terms, or short written responses.</li>
+        </ul>
+    </section>
+
+    <section class="manual-block" id="audio-phonics" aria-labelledby="audio-heading">
+        <h2 id="audio-heading">5. Audio read-along and home language without breaking English phonics</h2>
+        <p>Multilingual learners often need two very different kinds of audio support: understanding <em>what the activity is asking</em> (task directions) and hearing <em>target English sounds or passages clearly</em> (decoding and fluency).</p>
+        <h3>Protecting English phonics targets in Word Sounds Packets</h3>
+        <ul class="manual-list">
+            <li><strong>One spoken-direction language, pure English targets:</strong> In <a href="packets-make.html">Word Sounds Maker</a>, selecting <em>Say the directions in &lt;language&gt;</em> translates only the task directions (48 clips covering core prompts such as blending, segmenting, mapping, missing letters, spelling bee, and Letter Trace). Every practice word, isolated phoneme, and syllable target stays in English so decoding instruction remains accurate.</li>
+            <li><strong>Independent written toggle and 0.75&times; speed:</strong> Toggling written home-language subtitles on or off never switches recorded audio, and students can slow playback to <strong>0.75&times;</strong> or replay a single sound as often as needed.</li>
+            <li><strong>Record custom words yourself when accuracy matters:</strong> In Word Sounds Maker step 2 (<em>Edit this word</em>), teachers can record their own voice directly in the browser for names, dialect-sensitive words, or specialized vocabulary; recordings stay on the device and embed straight into the offline file.</li>
+        </ul>
+
+        <h3>Offline Read-Along Packets and Read Aloud checks</h3>
+        <ul class="manual-list">
+            <li><strong>Sentence-by-sentence Read-Along (<a href="packets-read-along.html">Make a read-along</a>):</strong> Teachers paste a passage and either record their own voice or generate speech locally on their device (Kokoro for English; Piper for supported passage languages; the passage text is not uploaded). The exported student HTML file runs completely offline with <code>connect-src 'none'</code>, highlights each sentence as it plays, lets students tap any sentence to replay slowly, offers optional English syllable breaks, and includes offline Reading Tools.</li>
+            <li><strong>Check voice matching before assigning browser Read Aloud:</strong> If a resource uses browser-installed voices rather than embedded recordings, verify that a non-English passage is read with an appropriate language voice instead of being pronounced by an English voice.</li>
+            <li><strong>Watch emoji around audio and word puzzles:</strong> Turn <strong>Emoji</strong> off in Universal Settings when a resource will be read aloud (screen readers and TTS engines can announce every emoji name mid-sentence), printed, or used in spelling and letter-order activities.</li>
+        </ul>
+    </section>
+
+    <section class="manual-block" id="family-outreach" aria-labelledby="outreach-heading">
+        <h2 id="outreach-heading">6. Family outreach and printable handouts</h2>
+        <p>Clear, jargon-free family communication builds trust before an assignment ever goes home. AlloFlow maintains ready-to-print outreach pages alongside the full family manual:</p>
+        <div class="manual-table-scroll" role="region" aria-label="Printable family outreach pages" tabindex="0">
+        <table class="manual-table">
+            <caption>Ready-made family outreach pages</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Page</th>
+                    <th scope="col">Language</th>
+                    <th scope="col">Best classroom use</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row"><a href="families.html">Family guide</a></th>
+                    <td>English</td>
+                    <td>One-page printable assignment sheet with local teacher-fillable boxes for Activity, What to return and how, and School contact (prints locally; sends or saves nothing).</td>
+                </tr>
+                <tr>
+                    <th scope="row"><a href="familias.html" lang="es" hreflang="es">Gu&iacute;a para familias</a></th>
+                    <td>Spanish (<span lang="es">Espa&ntilde;ol</span>)</td>
+                    <td>Matching one-page printable Spanish assignment sheet with the same local teacher-note fields and privacy/AI overview.</td>
+                </tr>
+                <tr>
+                    <th scope="row"><a href="es.html" lang="es" hreflang="es">Recursos para el aula</a></th>
+                    <td>Spanish (<span lang="es">Espa&ntilde;ol</span>)</td>
+                    <td>Spanish overview of AlloFlow with a worked water-cycle sample, links to <a href="primeros-pasos.html" lang="es" hreflang="es">Primeros pasos</a>, and plain-language answers on offline use and AI.</td>
+                </tr>
+                <tr>
+                    <th scope="row"><a href="manual-parent-caregiver.html">Parent and Caregiver Manual</a></th>
+                    <td>English</td>
+                    <td>Full offline-ready home reference covering opening packets, Family Mode, Word Sounds and Letter Trace, reading supports, privacy guardrails, and home troubleshooting.</td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+        <p><strong>Printing bilingual Packets handouts:</strong> Shared print direction boxes and Word (<code>.docx</code>) family callouts use at least 12 pt type and include RTL markup for Arabic, Farsi/Dari, and Pashto. Note that surrounding teacher reports and page shells remain English &mdash; inspect printed page breaks before photocopying, and route formal school notices through district translation or interpreter services rather than asking students to translate for the school.</p>
+    </section>
+
+    <section class="manual-block" id="troubleshooting" aria-labelledby="trouble-heading">
+        <h2 id="trouble-heading">7. Troubleshooting and pre-class checklist</h2>
+        <dl class="manual-faq">
+            <dt>Glossary generated without a translation column.</dt>
+            <dd>Open <strong>Universal Settings</strong> and add the target language(s) to the shared <strong>Languages</strong> list. Custom Instructions cannot add a language; confirm the Glossary panel&rsquo;s language summary line lists your added language before regenerating.</dd>
+
+            <dt>I changed Universal Settings, but the glossary or passage I already made did not change.</dt>
+            <dd>Universal Settings applies to <em>new</em> work only. Regenerate that resource or use the workspace header&rsquo;s <strong>Translate</strong> action for existing resources.</dd>
+
+            <dt>Arabic, Farsi/Dari, Pashto, Urdu, or Hebrew text wraps oddly beside English terms or equations.</dt>
+            <dd>Preview the actual exported HTML, Word, or PDF file (not only the editor preview). Confirm <code>dir="rtl"</code> and language tags survived export, check punctuation and arrows, and place bilingual labels in an adjacent key rather than inside generated images.</dd>
+
+            <dt>One of the 8 newer Word Sounds languages (Ukrainian, Russian, Hindi, Bengali, Urdu, Nepali, Korean, Tagalog) does not appear in print or other makers.</dt>
+            <dd>Those 8 languages currently ship inside the digital Word Sounds picker only (common controls, 15 prompts, and 48 spoken-direction clips). For printed handouts or other Packets makers, use one of the 14 shared bilingual languages or attach a fluent-reviewed bilingual slip.</dd>
+
+            <dt>Read Aloud reads a translated passage with an English accent.</dt>
+            <dd>Browser speech synthesis depends on voices installed on the student&rsquo;s device. Switch to an installed language voice if available, or build an offline <a href="packets-read-along.html">Read-Along</a> file with pre-recorded teacher or local Piper audio so playback stays consistent offline.</dd>
+        </dl>
+
+        <h3>Printable ML / ELL pre-class checklist</h3>
+        <ul class="manual-list">
+            <li>&#9744; Content target and English language practice are written separately; rigor stays grade-level.</li>
+            <li>&#9744; Universal Settings (Output language, added Languages, Translations policy, Emoji off for audio/print) verified before generating.</li>
+            <li>&#9744; Draft translations, glossaries, and unreviewed spoken-direction banks checked in context (with fluent-speaker support for high-stakes or family-facing text).</li>
+            <li>&#9744; Real exported file or student link tested on a school device for RTL order, keyboard toggling, audio playback, and 12 pt+ print layout.</li>
+            <li>&#9744; Support labels are neutral (by function, not student group) and no identifying student data entered.</li>
+        </ul>
+    </section>
+
+    <section class="manual-block" aria-labelledby="more-heading">
+        <h2 id="more-heading">More helpful guides</h2>
+        <p><a href="guide/worked-multilingual-vignette.html">Worked Multilingual Vignette</a> &middot;
+            <a href="guide/accessibility-and-udl.html#vocabulary-language-and-translation">Accessibility &amp; UDL Guide</a> &middot;
+            <a href="guide/universal-settings.html">Universal Settings chapter</a> &middot;
+            <a href="manual-parent-caregiver.html">Parent and Caregiver Manual</a> &middot;
+            <a href="families.html">Family guide</a> &middot;
+            <a href="familias.html" lang="es" hreflang="es">Gu&iacute;a para familias</a> &middot;
+            <a href="es.html" lang="es" hreflang="es">Recursos para el aula</a> &middot;
+            <a href="manuals.html">All manuals and guides</a></p>
+    </section>
+</main>
+
+<footer class="manual-footer">
+    <p><a href="tools.html">Find a Tool</a> &middot; <a href="packets.html">Packets</a> &middot;
+        <a href="manuals.html">Manuals</a> &middot; <a href="principles.html">Principles</a> &middot;
+        <a href="./">AlloFlow home</a></p>
+</footer>
+</body>
+</html>

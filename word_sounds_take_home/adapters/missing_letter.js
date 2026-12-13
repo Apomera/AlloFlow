@@ -34,6 +34,13 @@ module.exports = {
     missing_letter_correct: 'Yes! The missing letter is {letter}.',
     missing_letter_missed: 'The missing letter is {letter}. Listen to the word.',
     missing_letter_answer_mark: '(the answer)',
+    missing_letter_slow: 'Hear it slowly',
+    missing_letter_cue_start: 'Listen closely to the first sound in the word.',
+    missing_letter_cue_middle: 'Listen closely to the middle sound in the word.',
+    missing_letter_cue_end: 'Listen closely to the last sound in the word.',
+    missing_letter_pos_start: '1st sound',
+    missing_letter_pos_middle: 'Middle sound',
+    missing_letter_pos_end: 'Last sound',
   },
   prepare: function (w, env) {
     var board = w.activityItems && w.activityItems.missing_letter;
@@ -68,8 +75,22 @@ module.exports = {
   render: function (item, ctx) {
     var selected = '';
     var shownOnce = false;
+    var isCheck = !!(ctx.check || (ctx.helpPlan && ctx.helpPlan.mode === 'check'));
     // An apostrophe, hyphen or space is part of the word, shown as it is, not a letter box.
     var fixed = function (ch) { try { return !new RegExp('[\\p{L}\\p{M}\\p{N}_]', 'u').test(String(ch || '')); } catch (_) { return /^['’\- ]$/.test(String(ch || '')); } };
+    var letterPositions = [];
+    item.letters.forEach(function (l, i) { if (i === item.hiddenIndex || !fixed(l)) letterPositions.push(i); });
+    var hiddenPos = letterPositions.indexOf(item.hiddenIndex);
+    var posCue = hiddenPos === 0
+      ? (ctx.L.missing_letter_cue_start || 'Listen closely to the first sound in the word.')
+      : (hiddenPos === letterPositions.length - 1
+        ? (ctx.L.missing_letter_cue_end || 'Listen closely to the last sound in the word.')
+        : (ctx.L.missing_letter_cue_middle || 'Listen closely to the middle sound in the word.'));
+    var posBadge = hiddenPos === 0
+      ? (ctx.L.missing_letter_pos_start || '1st sound')
+      : (hiddenPos === letterPositions.length - 1
+        ? (ctx.L.missing_letter_pos_end || 'Last sound')
+        : (ctx.L.missing_letter_pos_middle || 'Middle sound'));
     var cased = function (letter) { return item.capital ? String(letter).toUpperCase() : String(letter); };
     var wordText = item.letters.map(function (l, i) { return i === item.hiddenIndex ? cased(item.target) : l; }).join('');
     var slots = item.letters.map(function (l, i) {
@@ -99,11 +120,45 @@ module.exports = {
       // The app records this support once per item.
       if (on && !shownOnce) { shownOnce = true; ctx.support('wordShown'); }
     } }, text: ctx.L.missing_letter_show_word });
+    var slowBtn = !isCheck ? ctx.el('button', {
+      type: 'button',
+      'data-ws-hint': 'true',
+      'data-missing-letter-slow': '1',
+      on: {
+        click: function () {
+          if (ctx.isDone() || isCheck) return;
+          ctx.support('slowWordCue');
+          ctx.play(item.wordAudio, 0.75);
+        },
+      },
+      text: ctx.L.missing_letter_slow || 'Hear it slowly',
+    }) : null;
+    var slowCueEl = !isCheck ? ctx.el('div', {
+      'data-missing-letter-cue': '1',
+      'data-di-retry-cue': '1',
+      class: 'missing-letter-cue',
+      role: 'group',
+      'aria-label': ctx.L.missing_letter_slow || 'Hear it slowly',
+      hidden: true,
+    }, [
+      ctx.el('span', {
+        'data-ml-pos-cue': '1',
+        style: 'display:inline-block;padding:2px 10px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:0.85rem;font-weight:700;margin-inline-end:8px',
+        text: posBadge,
+      }),
+      ctx.el('p', { class: 'missing-letter-cue-text', text: posCue }),
+      slowBtn,
+    ]) : null;
     var syncShowButton = function () {
-      var unlocked = !ctx.check && typeof ctx.attempts === 'function' && ctx.attempts() > 0;
+      var unlocked = !isCheck && typeof ctx.attempts === 'function' && ctx.attempts() > 0;
       showButton.hidden = !unlocked;
       if (ctx.isDone() || !unlocked) showButton.setAttribute('aria-disabled', 'true');
       else showButton.removeAttribute('aria-disabled');
+      if (slowCueEl) slowCueEl.hidden = !unlocked;
+      if (slowBtn) {
+        if (ctx.isDone() || !unlocked) slowBtn.setAttribute('aria-disabled', 'true');
+        else slowBtn.removeAttribute('aria-disabled');
+      }
     };
     var doc = ctx.root.ownerDocument;
     var cards = [];
@@ -196,6 +251,7 @@ module.exports = {
       showButton,
     ]));
     ctx.root.appendChild(shownWord);
+    if (slowCueEl) ctx.root.appendChild(slowCueEl);
     // dir: the word's letters run left to right in a right-to-left page too.
     ctx.root.appendChild(ctx.el('ul', { class: 'slots', 'aria-hidden': 'true', dir: 'ltr' }, slots));
     ctx.root.appendChild(srWord);
@@ -212,6 +268,7 @@ module.exports = {
         });
         check.setAttribute('aria-disabled', 'true');
         showButton.setAttribute('aria-disabled', 'true');
+        if (slowBtn) slowBtn.setAttribute('aria-disabled', 'true');
         updateWord(item.target);
         shownWord.hidden = false;
       },

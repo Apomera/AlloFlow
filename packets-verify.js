@@ -78,6 +78,9 @@
   // Reading files
   // ---------------------------------------------------------------------------
   function readBytes(file) {
+    if (file && typeof file.arrayBuffer === 'function' && (typeof win.Blob !== 'function' || !(file instanceof win.Blob))) {
+      return Promise.resolve(file.arrayBuffer()).then(function (buf) { return new Uint8Array(buf); });
+    }
     return new Promise(function (done, fail) {
       var fileReader = new FileReader();
       fileReader.onload = function () { done(new Uint8Array(fileReader.result)); };
@@ -92,24 +95,25 @@
     if (checked.length >= 50) checked.shift();
     checked.push({ name: String(name || 'file'), when: now(), report: report });
   }
-  function finish(read, leftOut) {
+  function finish(read, leftOut, capUsed) {
     busy = false;
     draw();
     var last = checked[checked.length - 1];
     var first = checked[checked.length - read];
     var said = [count(read, 'file') + ' read.'];
     if (read === 1 && last) said.push(last.report.headline || NOT_CHECKED + ' ' + last.report.why);
-    if (leftOut) said.push(count(leftOut, 'more file was', 'more files were') + ' not read: ' + MAX_FILES + ' at a time.');
+    if (leftOut) said.push(count(leftOut, 'more file was', 'more files were') + ' not read: ' + (capUsed || MAX_FILES) + ' at a time.');
     say(said.join(' '));
     var heading = first ? $('verdict-' + checked.indexOf(first)) : null;
     if (heading) { heading.focus(); if (heading.scrollIntoView) heading.scrollIntoView(); }
   }
-  async function takeFiles(list) {
+  async function takeFiles(list, maxBatch) {
     var all = Array.prototype.slice.call(list || []);
     if (!all.length) return;
     if (busy) { say('Still reading the last file.'); return; }
     busy = true;
-    var files = all.slice(0, MAX_FILES);
+    var limit = maxBatch && maxBatch > 0 ? maxBatch : MAX_FILES;
+    var files = all.slice(0, limit);
     var readCount = 0;
     try {
       say('Reading ' + count(files.length, 'file') + '.');
@@ -128,7 +132,7 @@
         keep(file.name, report);
         readCount++;
       }
-      finish(readCount, all.length - files.length);
+      finish(readCount, all.length - files.length, limit);
     } finally {
       busy = false;
     }
@@ -366,6 +370,82 @@
     return card;
   }
 
+  function csvGuard(val) {
+    var s = val == null ? '' : String(val);
+    if (/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function batchAuditCsv() {
+    var header = ['file', 'checked_at', 'kind', 'result', 'script_hash_verdict', 'script_sha256', 'not_expected', 'needs_look', 'headline'].map(csvGuard).join(',');
+    var lines = [header];
+    checked.forEach(function (item) {
+      var r = item.report || {};
+      var kind = r.kind || '';
+      var res = r.result || (r.ok === false ? 'not_checked' : '');
+      var verdict = (r.script && r.script.verdict) || '';
+      var hash = (r.script && r.script.sha256) || '';
+      var ne = r.counts && typeof r.counts.notExpected === 'number' ? String(r.counts.notExpected) : '';
+      var lk = r.counts && typeof r.counts.look === 'number' ? String(r.counts.look) : '';
+      var head = r.headline || r.why || '';
+      lines.push([item.name, item.when, kind, res, verdict, hash, ne, lk, head].map(csvGuard).join(','));
+    });
+    return lines.join('\r\n') + '\r\n';
+  }
+  function copyBatchSummary() {
+    if (!checked.length) return;
+    var text = batchAuditCsv();
+    var box = $('batch-copy-box');
+    var clearEl = $('clear');
+    if (!box && clearEl && clearEl.parentElement && clearEl.parentElement.parentElement) {
+      box = el('div', 'copy-box');
+      box.id = 'batch-copy-box';
+      box.hidden = true;
+      var reportsEl = $('reports');
+      var reportListEl = $('report-list');
+      if (reportsEl && reportListEl) reportsEl.insertBefore(box, reportListEl);
+    }
+    var manual = function () {
+      if (!box) return;
+      var area = el('textarea', 'copy-text');
+      area.readOnly = true;
+      area.rows = 8;
+      area.setAttribute('aria-label', 'Batch summary as CSV');
+      area.value = text;
+      while (box.firstChild) box.removeChild(box.firstChild);
+      add(box, area);
+      box.hidden = false;
+      say('This browser did not let the page copy. Select all of the CSV text below and copy it.');
+      area.focus();
+      area.select();
+    };
+    var ok = function () {
+      if (box) box.hidden = true;
+      say('Copied batch CSV summary for ' + count(checked.length, 'file') + '.');
+    };
+    try {
+      var clip = win.navigator && win.navigator.clipboard;
+      if (!clip || typeof clip.writeText !== 'function') { manual(); return; }
+      var writing = clip.writeText(text);
+      if (!writing || typeof writing.then !== 'function') { manual(); return; }
+      writing.then(ok, manual);
+    } catch (_) { manual(); }
+  }
+  function syncBatchCopyButton() {
+    var clearEl = $('clear');
+    if (!clearEl || !clearEl.parentElement) return;
+    var copyBtn = $('copy-batch-csv');
+    if (checked.length && !copyBtn) {
+      copyBtn = button('btn', 'Copy batch summary (CSV)');
+      copyBtn.id = 'copy-batch-csv';
+      copyBtn.addEventListener('click', copyBatchSummary);
+      clearEl.parentElement.insertBefore(copyBtn, clearEl);
+      clearEl.parentElement.insertBefore(doc.createTextNode(' '), clearEl);
+    }
+    if (copyBtn) copyBtn.hidden = !checked.length;
+    var box = $('batch-copy-box');
+    if (box && !checked.length) box.hidden = true;
+  }
+
   function draw() {
     var list = $('report-list');
     if (!list) return;
@@ -374,6 +454,7 @@
     checked.forEach(function (item, index) { add(list, drawReport(item, index)); });
     show('reports', checked.length > 0);
     setText('reports-line', checked.length ? count(checked.length, 'file') + ' on this page. Nothing here is kept: closing the tab clears it.' : '');
+    syncBatchCopyButton();
   }
 
   // ---------------------------------------------------------------------------
@@ -458,6 +539,45 @@
     var filesEl = $('files');
     var clearEl = $('clear');
     if (chooseEl && filesEl) chooseEl.addEventListener('click', function () { filesEl.click(); });
+    if (chooseEl && chooseEl.parentElement && typeof win.showDirectoryPicker === 'function' && !$('choose-folder')) {
+      var folderBtn = button('btn', 'Audit a folder');
+      folderBtn.id = 'choose-folder';
+      folderBtn.addEventListener('click', function () {
+        if (busy) { say('Still reading the last file.'); return; }
+        var pickP;
+        try { pickP = win.showDirectoryPicker({ mode: 'read' }); }
+        catch (_) { say('Could not open that folder. Use Choose a file instead.'); return; }
+        Promise.resolve(pickP).then(async function (dir) {
+          var found = [];
+          var walk = async function (handle, depth) {
+            if (!handle || depth > 3 || found.length >= 50) return;
+            var iter = typeof handle.values === 'function' ? handle.values() : (typeof handle.entries === 'function' ? handle.entries() : null);
+            if (!iter) return;
+            for await (var entry of iter) {
+              if (found.length >= 50) break;
+              var item = Array.isArray(entry) ? entry[1] : entry;
+              if (!item || !item.name || item.name.charAt(0) === '.') continue;
+              if (item.kind === 'file' && /\.html?$/i.test(item.name)) {
+                try { found.push(await item.getFile()); } catch (_) {}
+              } else if (item.kind === 'directory' && depth < 3) {
+                try { await walk(item, depth + 1); } catch (_) {}
+              }
+            }
+          };
+          await walk(dir, 0);
+          if (!found.length) {
+            say('No HTML files were found in that folder.');
+            return;
+          }
+          takeFiles(found, 50);
+        }, function (err) {
+          if (err && err.name === 'AbortError') return;
+          say('Could not open that folder. Use Choose a file instead.');
+        });
+      });
+      chooseEl.parentElement.appendChild(doc.createTextNode(' '));
+      chooseEl.parentElement.appendChild(folderBtn);
+    }
     if (filesEl) {
       filesEl.addEventListener('change', function () {
         var chosen = Array.prototype.slice.call(filesEl.files || []);

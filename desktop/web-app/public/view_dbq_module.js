@@ -1948,6 +1948,7 @@ function DbqView(props) {
     className: "flex gap-2 mt-3 flex-wrap"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "dbq_print_packet",
     onClick: () => {
       const typeColors = {
         primary: '#dc2626',
@@ -2212,7 +2213,8 @@ function DbqView(props) {
   }, headerCollapsed ? `▾ ${t("ui_common.show_briefing") || 'Show briefing'}` : `▴ ${t("ui_common.hide_briefing") || 'Hide briefing'}`))), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-1 border-b border-slate-200 mb-0 shrink-0 bg-slate-50 rounded-t-xl px-2 pt-1 overflow-x-auto",
     role: "tablist",
-    "aria-label": t("a11y.dbq_sections") || 'DBQ sections'
+    "aria-label": t("a11y.dbq_sections") || 'DBQ sections',
+    "data-help-key": "dbq_section_tabs"
   }, [['documents', '📄 ' + L('dbq.tab_docs', 'Docs ({n})', {
     n: docs.length
   })], ['corroboration', '🔗 ' + L('dbq.step_corroborate', 'Corroborate')], ['essay', '✏️ ' + L('dbq.step_essay', 'Essay')], ['rubric', '📊 ' + L('dbq.rubric', 'Rubric')]].map(([id, label]) => /*#__PURE__*/React.createElement("button", {
@@ -2358,6 +2360,7 @@ function DbqView(props) {
     className: "bg-amber-50 border-amber-400 rounded-xl p-4 text-sm leading-relaxed text-slate-800 relative"
   }, /*#__PURE__*/React.createElement("div", {
     "data-dbq-excerpt-tools": true,
+    "data-help-key": "dbq_excerpt_tools",
     className: "flex flex-wrap justify-end gap-1.5 mb-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -2667,6 +2670,7 @@ function DbqView(props) {
     className: "min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-800 hover:bg-red-50 text-xs shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600",
     "aria-label": t("a11y.remove_annotation") || L('dbq.remove_annotation', 'Remove annotation')
   }, "✕")))), /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "dbq_happ_analysis",
     className: "bg-indigo-50 border-2 border-indigo-200 rounded-xl p-4"
   }, /*#__PURE__*/React.createElement("h4", {
     className: "text-sm font-black text-indigo-800 mb-3 flex items-center gap-2"
@@ -3204,6 +3208,7 @@ Rules:
     className: "w-full text-sm border border-purple-300 rounded-lg p-2.5 resize-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600",
     "aria-label": t("a11y.perspective_comparison") || L('dbq.perspective_question', 'Which perspective do you find more convincing? Why?')
   }))), /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "dbq_corroboration_matrix",
     className: "bg-emerald-50 border-2 border-emerald-200 rounded-xl p-4"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-base font-black text-emerald-800 mb-1"
@@ -3471,6 +3476,7 @@ Score strictly according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGr
   }, t("ui_common.thesis_starter")), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-indigo-700 italic"
   }, bt(dbqData.thesisStarter)))), /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "dbq_evidence_tracker",
     className: "bg-slate-50 rounded-xl border border-slate-400 p-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center justify-between gap-2 mb-2"
@@ -3707,6 +3713,7 @@ Score strictly according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGr
   }, "✨ ", L('dbq.get_ai_feedback', 'Get AI Feedback')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-dbq-download-portfolio": true,
+    "data-help-key": "dbq_download_portfolio",
     disabled: !hasPortfolioContent,
     onClick: downloadDbqPortfolio,
     className: "min-h-11 bg-white hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed text-indigo-800 border border-indigo-300 text-xs font-bold px-4 py-2 rounded-xl transition-all motion-reduce:transition-none flex items-center gap-1.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -3809,6 +3816,7 @@ Score strictly according to ${dbqEscapeUntrusted(gradeLevel, DBQ_LIMITS.promptGr
   }, aiFeedback.error)), dbqTab === 'rubric' && /*#__PURE__*/React.createElement("div", {
     className: "space-y-5"
   }, /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "dbq_rubric_self_assess",
     className: "bg-orange-50 border-2 border-orange-200 rounded-xl p-4"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-base font-black text-orange-800 mb-1"

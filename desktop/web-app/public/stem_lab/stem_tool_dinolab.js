@@ -5189,7 +5189,7 @@ window.StemLab = window.StemLab || {
   // ── Quiz bank ──
   var QUIZ = [
     { id: 'q1', q: 'Which living animals are dinosaurs?', options: ['Crocodiles', 'Birds', 'Lizards', 'None, they all died out'], answer: 1, explain: 'Birds are living theropod dinosaurs, the branch that survived the K-Pg extinction.' },
-    { id: 'q2', q: 'What likely caused the end-Cretaceous extinction 66 million years ago?', options: ['An ice age', 'A giant asteroid impact; volcanic effects are still studied', 'A disease', 'Plants dying out until the herbivores starved'], answer: 1, explain: 'Evidence strongly supports the Chicxulub asteroid impact as the main trigger. The timing and contribution of Deccan volcanism remain under study.' },
+    { id: 'q2', q: 'What likely caused the end-Cretaceous extinction 66 million years ago?', options: ['An ice age', 'A giant asteroid impact; volcanic effects are still studied', 'A disease', 'Flowering plants dying out worldwide until herbivores starved'], answer: 1, explain: 'Evidence strongly supports the Chicxulub asteroid impact as the main trigger. The timing and contribution of Deccan volcanism remain under study.' },
     { id: 'q3', q: 'Which "dinosaur" was NOT actually a dinosaur?', options: ['Triceratops', 'Stegosaurus', 'Pteranodon', 'Velociraptor'], answer: 2, explain: 'Pteranodon was a flying pterosaur, a close cousin but not a dinosaur.' },
     { id: 'q4', q: 'How big was the real Velociraptor?', options: ['About the size of a turkey', 'As tall as a person', 'A little bigger than a horse', 'As big as a bus'], answer: 0, explain: 'Velociraptor was turkey-sized and feathered. The movie version was based on the larger Deinonychus.' },
     { id: 'q5', q: 'Which group includes the long-necked giants?', options: ['Pachycephalosauria', 'Sauropodomorpha', 'Ornithopoda', 'Ceratopsia'], answer: 1, explain: 'Sauropodomorphs are the long-necked plant-eaters, including the largest land animals ever.' },
@@ -19088,7 +19088,7 @@ var CLASSIFY_CASES = [
     q2: {
       'An ice age': 'The Late Cretaceous was a warm greenhouse world with no polar ice sheets; the rapid cooling followed impact debris rather than a long ice age.',
       'A disease': 'Pathogens rarely wipe out unrelated marine plankton, ammonites, and terrestrial giants simultaneously around the globe.',
-      'Plants dying out until the herbivores starved': 'Plant collapse was a downstream consequence of impact-winter darkness, not the initial external trigger.'
+      'Flowering plants dying out worldwide until herbivores starved': 'Plant collapse was a downstream consequence of impact-winter darkness, not the initial external trigger.'
     },
     q3: {
       'Triceratops': 'Triceratops was a true ornithischian (ceratopsian) dinosaur with upright limbs and a perforated hip socket.',
@@ -19515,8 +19515,10 @@ var CLASSIFY_CASES = [
   if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function')
   window.StemLab.registerTool('dinoLab', {
     name: 'Dino Lab',
+    label: 'Dino Lab',
     icon: '🦕',
     desc: 'Explore dinosaurs across deep time, compare species, dig fossils, build food webs, and connect birds to dinosaurs.',
+    color: 'emerald',
     category: 'biology',
     aliases: ['dinosaurs', 'paleontology', 'fossils', 'food webs'],
     _engine: DinoLabPure,

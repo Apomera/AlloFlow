@@ -1202,7 +1202,8 @@ describe('the guide for school IT', () => {
     expect(read('word_sounds_take_home_loader.js')).toContain('localService === true');
     const reaches = (page) => (parse(page).querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '').match(/https?:\/\/[^\s;]+/g) || [];
     // 2026-11-12: Open a practice file allows the class mailbox for the file it runs (and says so in the mailbox row); the page sends nothing.
-    const mailboxPages = ['packets-open.html', 'packets-class.html', 'packets-lesson.html'];
+    // 2026-12-13: packets-drive.html is the opt-in teacher helper that delivers saved files via the teacher's own Class Mailbox (script.google.com).
+    const mailboxPages = ['packets-open.html', 'packets-class.html', 'packets-lesson.html', 'packets-drive.html'];
     const connected = new Set([...mailboxPages, 'packets-pictures.html', 'packets-vocab-lookup.html',
       'packets-voice.html', 'packets-read-along.html', 'packets-feedback.html']);
     for (const page of pages.filter(name => !connected.has(name))) expect(reaches(page), page).toEqual([]);

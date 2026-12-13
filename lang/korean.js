@@ -6279,7 +6279,8 @@
     "student_step_reading_tools": "**읽기 도구** 버튼을 열어 읽기 자, 줄 집중, 방해 없는 집중 모드, 학습 타이머, 받아쓰기를 사용해 보세요.",
     "student_step_save_work": "끝나면 작업 파일을 저장해 나중에 다시 열거나 선생님께 제출하세요.",
     "student_step_study_helper": "막힐 때마다 정답을 바로 알려 주지 않고 힌트와 안내 질문을 주는 학습 도우미에게 물어보세요.",
-    "view_in_guided_tour": "가이드 둘러보기에서 보기"
+    "view_in_guided_tour": "가이드 둘러보기에서 보기",
+    "load_error": "도움말을 불러오지 못했습니다. 다시 시도해 주세요."
   },
   "launch_pad": {
     "subtitle": "학습 경로를 선택하세요",
@@ -9793,7 +9794,16 @@
     "worksheet_building": "활동지 준비 중…",
     "worksheet_downloaded": "{file}이(가) 다운로드되었습니다. 인쇄하려면 아무 브라우저에서나 여세요.",
     "worksheet_failed": "활동지를 준비하지 못했습니다. 다시 시도하세요.",
-    "check_results": "단어 소리 확인 결과"
+    "check_results": "단어 소리 확인 결과",
+    "print_popup_downloaded": "팝업이 차단되어 대신 인쇄용 HTML 파일을 다운로드했습니다.",
+    "di_script_print_downloaded": "여기에서는 인쇄가 차단되어 대신 인쇄용 HTML 파일을 다운로드했습니다.",
+    "probe_csv_failed": "이 브라우저에서 점검 CSV 파일을 다운로드할 수 없습니다.",
+    "syllable_compound_topup_note": "음절 합성 연습용 내장 복합어입니다(설정에서 '내 단어만 사용'을 켜면 건너뜁니다)",
+    "expand_header_controls": "상단 제어 도구, 진행률 및 교사 도구 표시",
+    "collapse_header_controls": "화면 공간을 절약하기 위해 상단 제어 도구 접기",
+    "header_controls_show": "제어 및 도구",
+    "header_controls_hide": "제어 숨기기",
+    "adaptive_summary_pill": "자동 지원 · 최근 {count}건"
   },
   "common": {
     "audio_device_voice_no_file": "기기 음성은 소리 내어 읽을 수 있지만 파일로 저장할 수는 없습니다. 오디오를 다운로드하려면 내레이터 설정에서 클라우드 음성이나 로컬 음성을 선택하세요.",
@@ -11884,7 +11894,12 @@
     "create_adapted_copy_first": "원문의 표현을 바꾸려면 먼저 조정된 사본을 만드세요.",
     "citation_safe_retained": "조정 과정에서 출처 인용이 변경되어, 인용이 안전하게 유지된 원래 버전을 보존했습니다.",
     "project_file_too_large_64mb": "이 프로젝트 파일은 64 MB 안전 제한을 초과합니다.",
-    "original_reading_restored": "원래 읽기 자료가 복원되었습니다. 다시 쓴 버전은 이제 별도의 읽기 자료입니다."
+    "original_reading_restored": "원래 읽기 자료가 복원되었습니다. 다시 쓴 버전은 이제 별도의 읽기 자료입니다.",
+    "remediation_copy_unavailable": "이 결과를 최근 작업에 저장하지 못했습니다. 탭을 닫기 전에 프로젝트를 다운로드하세요.",
+    "remediation_recent_cleared": "최근 결과를 지웠습니다. 감사 캐시, 일괄 및 페이지 진행 상태, 내보낸 파일은 별도로 유지됩니다.",
+    "remediation_recent_clear_failed": "일부 최근 결과를 삭제하지 못했습니다. 저장소 접근 권한을 확인하고 다시 시도하세요.",
+    "remediation_recent_deleted": "이 결과를 최근 작업에서 삭제했습니다.",
+    "remediation_no_recovery_download": "「이 탭만 사용」이 켜져 있습니다. 복구 파일이 다운로드되지 않았습니다. 다시 시도하려면 탭을 열어 두세요."
   },
   "large_file": {
     "modal_title": "가져오기 Large 오디오 파일",
@@ -15131,7 +15146,13 @@
     "placeholder_essential_question": "학생들이 탐구할 핵심 질문을 적어 주세요...",
     "placeholder_guided_practice": "학생들이 지원을 받으며 함께 연습하는 방법을 적어 주세요...",
     "placeholder_hook": "어떻게 수업을 열고 학생들의 호기심을 이끌어 낼까요?",
-    "placeholder_independent_practice": "학생들이 스스로 만들거나 독립적으로 연습할 활동을 적어 주세요..."
+    "placeholder_independent_practice": "학생들이 스스로 만들거나 독립적으로 연습할 활동을 적어 주세요...",
+    "added_kept_one": "이 수업 계획 이후 추가된 자료 1개",
+    "added_kept_many": "이 수업 계획 이후 추가된 자료 {count}개",
+    "added_show": "표시",
+    "added_show_label": "이 수업 계획 이후 추가된 자료 표시",
+    "keep_as_is": "그대로 유지",
+    "keep_as_is_label": "그대로 유지: 이 수업 계획 이후 추가된 자료 숨기기"
   },
   "memory": {
     "title": "Memory 일치",
@@ -16789,7 +16810,30 @@
     "turn_off": "끄기",
     "word_bank_filter_aria": "단어 상자 필터링",
     "word_bank_filter_placeholder": "단어 필터링...",
-    "word_bank_no_matches": "단어 상자에 일치하는 단어가 없습니다."
+    "word_bank_no_matches": "단어 상자에 일치하는 단어가 없습니다.",
+    "word_pics_cancelled": "핵심 단어 그림 준비를 중지했습니다.",
+    "word_pics_loading": "그림 도구를 아직 불러오는 중입니다. 다시 시도해 주세요.",
+    "word_pics_none": "준비할 핵심 단어를 찾지 못했습니다.",
+    "word_pics_offline_only": "핵심 단어 {total}개 중 {covered}개에는 이미 오프라인 그림이 있습니다. 나머지 {remaining}개를 생성하려면 AI 키를 추가하세요.",
+    "word_pics_ready": "새 핵심 단어 그림 {added}개를 준비했습니다({covered}개는 이미 오프라인으로 제공됨). 학생들은 실시간 AI 없이 단어를 눌러 그림을 볼 수 있습니다.",
+    "word_pics_all_covered": "모든 핵심 단어 {total}개에 이미 오프라인 또는 준비된 그림이 있으므로 AI 그림이 필요하지 않습니다.",
+    "word_pics_error": "지금은 핵심 단어 그림을 준비할 수 없습니다.",
+    "crisis_support": "당신은 소중한 사람이며 지금 바로 도움을 받을 수 있습니다. 신뢰하는 어른과 이야기하거나 988(자살 및 위기 상담 전화)로 전화 또는 문자하거나, 741741(Crisis Text Line)로 HOME이라고 문자를 보내거나, 응급 상황 시 911에 전화하세요.",
+    "word_help_off": "끄기(단어 도움말 없음)",
+    "loading_offline_picture": "오프라인 그림 불러오는 중…",
+    "no_offline_picture": "이 단어의 오프라인 그림이 없습니다.",
+    "word_pics_stop": "핵심 단어 그림 준비 중지",
+    "word_pics_tip": "먼저 오프라인 기호를 확인하고 그림이 없는 핵심 단어의 그림을 미리 생성하여 학생들이 실시간 AI 없이도 볼 수 있게 합니다",
+    "pregen_word_pictures": "핵심 단어 그림 미리 생성",
+    "lookup_more_meanings": "다른 뜻 보기",
+    "lookup_select_to_hear": "듣고 싶은 문장을 선택하세요.",
+    "lookup_select_to_hear_this": "이 문장 듣기",
+    "compare_original_choice": "비교 대상",
+    "compare_original_used": "이 버전에 사용된 원문",
+    "compare_language_shown": "표시된 언어",
+    "compare_scroll_matched": "짝지어진 상자에서 두 텍스트 함께 스크롤",
+    "compare_more_options": "옵션 더 보기",
+    "side_by_side_languages": "{first} + {second} 나란히 보기"
   },
   "quiz": {
     "live_student": {
@@ -18049,7 +18093,13 @@
       "your_pick_2": "내 선택",
       "your_response": "내 응답",
       "your_response_to_question": "다음 문항에 대한 내 응답:",
-      "your_teacher_will_release_feedback_after": "제출 후 선생님이 피드백을 공개할 예정입니다."
+      "your_teacher_will_release_feedback_after": "제출 후 선생님이 피드백을 공개할 예정입니다.",
+      "hide_translations_from_students": "학생에게 번역 숨기기",
+      "hide_translations_from_students_help": "실시간 퀴즈, Concept Quest 및 인쇄하거나 다운로드한 학생용 사본을 포함하여 학생이 번역을 켤 수 없게 합니다. 번역이 필요한 학생이 있다면 꺼 두세요. 이미 이 평가를 공유했다면 다시 공유하세요.",
+      "translations_hidden_from_students": "학생에게 번역 숨김",
+      "coop_mystery": "협동 추리",
+      "sprint_or_race": "개인 스프린트 또는 실시간 레이스",
+      "solo_or_class": "개인 또는 학급"
     },
     "a11y_retry": "과제를 다시 시도합니다. 모든 응답을 초기화하고 처음부터 다시 시작합니다.",
     "a11y_show_solution": "정답을 표시합니다. 과제에 올바른 해답이 표시됩니다.",
@@ -18789,7 +18839,18 @@
     "undo_remove": "삭제 취소",
     "your_recall": "내가 떠올린 답",
     "add_first_question": "첫 번째 질문 추가",
-    "empty_edit_hint": "아래에서 Q&A 카드를 만들어 보세요."
+    "empty_edit_hint": "아래에서 Q&A 카드를 만들어 보세요.",
+    "show_supporting_text": "근거 텍스트 표시",
+    "hide_supporting_text": "근거 텍스트 숨기기",
+    "show_supporting_tip": "펼쳐진 각 답변을 뒷받침하는 출처 구절 표시",
+    "hide_supporting_tip": "펼쳐진 답변의 근거 출처 구절 숨기기",
+    "supporting_shown_sr": "펼쳐진 답변에 근거 텍스트가 표시되었습니다.",
+    "supporting_hidden_sr": "근거 텍스트가 숨겨졌습니다.",
+    "supporting_verified": "출처에서 일치 확인됨({n}번째 문단)",
+    "supporting_suggested": "일치하는 출처 구절({n}번째 문단 — 읽기 자료와 대조 확인)",
+    "supporting_unmatched": "기록된 근거 메모(제공된 출처에서 정확한 문구를 찾지 못함)",
+    "supporting_recorded_only": "기록된 출처 참조(문맥 확인을 위해 원문 텍스트를 첨부하세요)",
+    "supporting_none": "제공된 출처 텍스트에서 일치하는 구절을 찾지 못했습니다."
   },
   "analysis": {
     "passage_versions_not_needed": "필요 없음",
@@ -19039,7 +19100,12 @@
     "mode_switched_paragraph_sr": "문단 틀 모드로 전환했습니다.",
     "mode_toggle_aria": "글쓰기 지원 형식",
     "remove_prompt": "프롬프트 삭제",
-    "removed_prompt_sr": "글쓰기 프롬프트를 삭제했습니다."
+    "removed_prompt_sr": "글쓰기 프롬프트를 삭제했습니다.",
+    "rubric_check_note": "이 글이 채점 기준표(루브릭)에 얼마나 맞는지 빠르게 살펴본 첫 검토입니다. AI가 틀릴 수 있으므로 점수를 정하기 전에 학생의 글을 직접 읽어 보세요.",
+    "hide_translations_from_students_help": "인쇄하거나 다운로드한 학생용 사본을 포함하여 학생이 번역을 켤 수 없게 합니다. 번역이 필요한 학생이 있다면 꺼 두세요. 이미 이 자료를 공유했다면 다시 공유하세요.",
+    "supported_draft_label": "지원 초안 진행률:",
+    "supported_draft_disclaimer": "이 피드백은 문장 틀과 시작 문구의 도움을 받아 작성한 초안을 기준으로 합니다. 초안 기준을 충족한 것은 지원 아래 훌륭한 성장을 보여 주지만, 그 자체로 독립적 숙달을 의미하지는 않습니다.",
+    "unmet_criteria_note": "아직 목표에 미달한 기준(지원 초안 기준을 충족하려면 항목별 70% 이상 필요):"
   },
   "brainstorm": {
     "title": "활동",
@@ -19332,7 +19398,8 @@
       "no_issue": "AI 검토: 표시된 문제 없음",
       "partial": "전체 {total}개 중 {checked}개 항목을 검토했고 {count}건이 표시되었어요. 나머지 항목은 점검되지 않았어요.",
       "running": "AI 검토 실행 중",
-      "tooltip": "AI에게 이 항목들의 검토를 요청해요. 외부 출처는 확인하지 않아요."
+      "tooltip": "AI에게 이 항목들의 검토를 요청해요. 외부 출처는 확인하지 않아요.",
+      "failed": "지금은 AI 검토를 실행할 수 없습니다. 나중에 다시 시도하거나 출처 자료와 직접 대조해 보세요."
     },
     "all_hidden_sr": "모든 단계가 숨겨졌습니다.",
     "all_revealed_sr": "모든 단계가 공개되었습니다.",
@@ -22323,7 +22390,13 @@
     "unable_to_read_image": "이미지를 읽을 수 없습니다",
     "words_short": "{n}단어",
     "links_hint": "문서 URL을 한 줄에 하나씩 붙여넣으세요",
-    "sources_hint": "1차 자료를 ---로 구분하여 붙여넣으세요"
+    "sources_hint": "1차 자료를 ---로 구분하여 붙여넣으세요",
+    "reliability_for_question_label": "어떤 질문이나 주장에 대해 신뢰할 수 있나요?",
+    "reliability_for_question_hint": "편향되거나 의견이 담긴 자료는 객관적 사실에는 덜 신뢰할 수 있어도, 작성자나 집단이 무엇을 믿었는지 보여 주는 데에는 신뢰할 만한 근거가 될 수 있습니다.",
+    "reliability_for_question_placeholder": "예: 작성자의 관점을 보여 주는 데는 신뢰할 수 있으나 정확한 수치에는 덜 신뢰할 수 있음...",
+    "from_lesson_glossary": "수업 용어집에서 가져옴",
+    "excerpt_scope_cut_note": "AI는 이 발췌문의 전체 {total}자 중 앞 {kept}자만 검토했습니다. 생략된 텍스트를 직접 확인하세요.",
+    "excerpt_scope_multi_cut_note": "하나 이상의 긴 발췌문이 AI 검토를 위해 줄여졌습니다. 생략된 텍스트를 직접 확인하세요."
   },
   "concept_map": {
     "toolbar": {
@@ -34570,7 +34643,17 @@
       "the_protected_report_could_not_be": "보호된 보고서를 저장하지 못했습니다. 이 작업 공간을 열어 둔 상태에서 다시 시도하세요.",
       "the_protected_workspace_could_not_approve": "보호된 작업 공간에서 이 내보내기를 승인하지 못했습니다.",
       "the_protected_workspace_could_not_load": "보호된 작업 공간을 불러오지 못했습니다. 임상 기록은 닫힌 상태로 유지됩니다."
-    }
+    },
+    "toast_translated_html_downloaded": "번역된 HTML 초안을 다운로드했습니다.",
+    "toast_could_not_download_translated_draft": "번역된 초안을 다운로드할 수 없습니다.",
+    "toast_popup_blocked_downloaded_html": "팝업이 차단되어 대신 인쇄용 HTML 파일을 다운로드했습니다.",
+    "toast_print_fallback_html_downloaded": "인쇄를 시작할 수 없어 대신 인쇄용 HTML 파일을 다운로드했습니다.",
+    "safety_disclosure_heading": "임상 기록에서 잠재적인 안전 또는 위기 관련 내용이 감지되었습니다",
+    "safety_disclosure_body": "학교의 안전 및 의무 신고 절차를 즉시 확인하세요. 즉각적인 위기 지원: 988(자살 및 위기 상담 전화)로 전화 또는 문자, 741741(Crisis Text Line)로 HOME 문자 전송, 또는 응급 시 911에 전화하세요.",
+    "aria_print_unreviewed_translated_draft": "검토되지 않은 번역 초안 인쇄",
+    "print_translated": "인쇄",
+    "aria_download_unreviewed_translated_html": "검토되지 않은 번역 HTML 다운로드",
+    "download_html": "HTML"
   },
   "learning_hub": {
     "title": "학습 도구",
@@ -38124,7 +38207,8 @@
       "value1_tab_stop": "{value1} 탭 정지점",
       "word_count_goal_progress": "목표 단어 수 달성률",
       "zoom_in": "확대",
-      "zoom_out": "축소"
+      "zoom_out": "축소",
+      "dismiss_brand_tip": "학교 브랜드 팁 닫기"
     },
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
     "23_or_chap_2": "23 또는 2장",
@@ -39341,7 +39425,25 @@
     "glossary_display_quick": "용어집 표시 모드",
     "preview_interaction_mode": "미리보기 상호작용 모드",
     "test_interactive_mode_title": "퀴즈와 오디오 같은 대화형 요소 테스트",
-    "timeline_display_quick": "연표 표시 모드"
+    "timeline_display_quick": "연표 표시 모드",
+    "vp_adjust_dialog": "그림 라벨 조정",
+    "vp_adjust_instructions": "라벨이나 기준점을 끌어 이동하세요. 방향키로 선택한 항목을 움직일 수 있으며 Shift 키를 누르면 더 크게 이동합니다. 적용을 누르면 이 문서가 업데이트되고 위치가 자료에 저장됩니다.",
+    "vp_adjust_status_anchor": "“{label}” 기준점: 가로 {x}%, 세로 {y}%",
+    "vp_adjust_status_label": "라벨 “{label}”: 가로 {x}%, 세로 {y}%",
+    "vp_adjust_anchor_aria": "“{label}”의 기준점입니다. 방향키로 이동하세요.",
+    "vp_adjust_unnamed": "라벨",
+    "vp_adjust_label_aria": "라벨 “{label}”입니다. 방향키로 이동하세요.",
+    "vp_adjust_load_failed": "그림을 불러오지 못했습니다. 창을 닫고 다시 시도하세요.",
+    "vp_adjust_apply": "적용",
+    "vp_adjust_add_anchor": "기준점 추가",
+    "vp_adjust_reset": "초기화",
+    "vp_adjust_cancel": "취소",
+    "vp_adjust_anchor_added": "“{label}”의 기준점이 추가되었습니다. 가리키는 부분 위로 끌어 놓으세요.",
+    "vp_adjust_reset_done": "라벨이 처음 열었을 때의 위치로 돌아갔습니다.",
+    "vp_adjust_saved": "라벨 위치가 이 자료에 저장되었습니다.",
+    "vp_adjust_document_only": "라벨이 이 문서에서만 이동되었으며 자료에는 저장되지 않았습니다.",
+    "vp_adjust_button": "라벨 조정",
+    "vp_adjust_button_title": "이 그림의 라벨과 기준점 위치 이동"
   },
   "math_fluency": {
     "sr_aloud_title": "표를 소리 내어 읽기",
@@ -42490,7 +42592,9 @@
     "solo_your_order": "나의 순서",
     "undo_boundary": "실행 취소는 다음 학생 턴 처리 또는 방 이동 전까지 사용할 수 있습니다.",
     "unnamed_learner": "학습자",
-    "waiting_submissions": "{done}/{total} 준비됨"
+    "waiting_submissions": "{done}/{total} 준비됨",
+    "encounter_questions_remaining": "이 상대는 아직 {count}개의 문제를 더 지키고 있어 공격이 일부만 적중했습니다.",
+    "shared_turn_note": "학급이 매 턴을 함께 나눕니다. 공격, 회복, 방어막은 정답 비율에 따라 결정됩니다."
   },
   "share_collect": {
     "about_survey_label": "이 설문 안내 (선택 사항, 응답자에게 표시됨)",
@@ -47476,7 +47580,8 @@
     "replace_starter": "Code.gs에서 Ctrl+A(Mac에서는 Cmd+A)를 눌러 기본 코드를 모두 선택하세요. 복사한 스크립트를 붙여 넣고 저장하세요. 프로젝트 이름을 ‘AlloFlow Class Mailbox’로 바꾸세요.",
     "admin_from_properties": "프로젝트 설정 → 스크립트 속성에서 admin 값을 복사하여 아래 관리자 토큰 입력란에 붙여 넣으세요. 이 값은 비밀로 유지하세요. 공개 웹 요청으로는 토큰을 만들 수 없습니다.",
     "admin_autofill": "관리자 토큰(스크립트를 복사하면 자동으로 입력됩니다. 기존 토큰을 붙여 넣어도 됩니다.)",
-    "update_setup_notice": "v{version}으로 업데이트하면 관리자 설정이 간편해지고 보안 및 개인정보 보호 문제가 해결됩니다. 기존 토큰, Drive 파일 및 수업 데이터는 유지됩니다. 동일한 배포 URL을 사용하세요."
+    "update_setup_notice": "v{version}으로 업데이트하면 관리자 설정이 간편해지고 보안 및 개인정보 보호 문제가 해결됩니다. 기존 토큰, Drive 파일 및 수업 데이터는 유지됩니다. 동일한 배포 URL을 사용하세요.",
+    "live_retry": "실시간 메일함을 불러오지 못했습니다. 자동으로 다시 시도하는 중입니다."
   },
   "standards_finder": {
     "ambiguous_framework": "정확히 일치하는 항목이 여러 개예요. 원하는 기준 체계를 선택하세요.",
@@ -50144,7 +50249,14 @@
     "transfer_practice_help": "이 개념들 중 하나에 대해 나만의 예시를 만들어 보세요. 무엇이 같게 유지되고 무엇이 달라지는지 설명하세요. 이는 채점되지 않는 전이 연습이며 게임 점수는 바뀌지 않습니다.",
     "transfer_practice_review": "연결 관계를 설명하고 수업 근거와 대조해 확인했습니다.",
     "transfer_practice_reviewed": "자가 검토가 기록되었습니다. 선생님과 추론 과정을 함께 이야기할 수 있으며 정오답 점수는 부여되지 않습니다.",
-    "transfer_practice_title": "새로운 상황에 개념 적용하기"
+    "transfer_practice_title": "새로운 상황에 개념 적용하기",
+    "err_invalid_puzzle_activity": "유효하지 않은 퍼즐 활동입니다",
+    "err_invalid_allocate_activity": "유효하지 않은 배분 활동입니다",
+    "err_invalid_challenge_activity": "유효하지 않은 챌린지 활동입니다",
+    "err_missing_location_or_icon": "위치 또는 아이콘이 누락되었습니다",
+    "err_provide_three_projects_choose_two": "프로젝트를 세 개 제공하면 플레이어가 최소 두 개를 선택합니다.",
+    "err_return_launch_device_restart": "이 보드를 다시 시작하려면 보드를 실행한 기기로 돌아가세요.",
+    "err_answer_key_on_launch_device": "이 실시간 보드의 정답지는 보드를 실행한 기기에 저장되어 있습니다. 해당 기기로 돌아가거나 보드를 다시 시작하세요."
   },
   "word_practice": {
     "title": "발표 및 내보내기",
@@ -50695,7 +50807,10 @@
       "workspace": "학생 문제 해결 작업 공간",
       "writing_space": "작성 공간",
       "download_html": "📄 HTML 사본 다운로드",
-      "html_downloaded": "실생활 적용 과제 HTML 포트폴리오를 다운로드했습니다."
+      "html_downloaded": "실생활 적용 과제 HTML 포트폴리오를 다운로드했습니다.",
+      "html_failed": "응용 챌린지 HTML 포트폴리오를 다운로드할 수 없습니다.",
+      "popup_fallback": "팝업이 차단되어 대신 인쇄용 HTML을 다운로드했습니다.",
+      "print_failed": "인쇄 미리보기를 열 수 없습니다."
     },
     "family": {
       "decide": {
@@ -50762,7 +50877,9 @@
       "question": "생각해 볼 점",
       "request": "강점 중심 AI 피드백 받기",
       "return": "피드백으로 돌아가기",
-      "strength": "강점"
+      "strength": "강점",
+      "originality_title": "독창성 확인:",
+      "originality_note": "많은 부분이 따옴표 없이 수업 본문과 글자 그대로 일치합니다. 짧은 인용구에는 따옴표를 붙이고 관련성은 자기만의 말로 설명하세요."
     },
     "feedback_status": {
       "developing": "발전 중",
@@ -52447,7 +52564,18 @@
     "target_worked": "연습함 또는 맞춤 설정됨",
     "visual_remove_confirm": "예, 제거",
     "visual_remove_confirm_prompt": "이 시각 자료를 제거할까요?",
-    "pictures_progress": "그림"
+    "pictures_progress": "그림",
+    "stop_reading": "중지",
+    "export_popup_fallback": "팝업이 차단되어 대신 인쇄용 HTML을 다운로드했습니다.",
+    "export_print_failed": "인쇄 미리보기를 열 수 없습니다.",
+    "feedback_verbatim_notice": "초안이 수업 내용을 기억 단서로 바꾸는 대신 그대로 옮겨 적었습니다. 머리글자어, 비유, 또는 자기만의 표현으로 다시 만들어 보세요.",
+    "export_apply_heading": "적용해 보기",
+    "export_apply_lines": "적용 답변",
+    "export_coach_hint_label": "코치 힌트:",
+    "export_check_apply_heading": "확인 및 적용",
+    "export_recall_prompt_label": "기억 확인:",
+    "export_apply_prompt_label": "적용:",
+    "export_apply_guidance_label": "안내:"
   },
   "studio_response": {
     "conflict": "저장되지 않은 변경 사항 검토 필요",
@@ -55433,7 +55561,8 @@
       "updated_preset": "프리셋 업데이트됨: \"",
       "value_matches_numeric_key_but_expected": "수치는 정답 키와 일치하지만 예상 단위는 다음과 같습니다:",
       "value_matches_numeric_key_but_the": "수치는 정답 키와 일치하지만 필수 단위(",
-      "view": "보기"
+      "view": "보기",
+      "notes_ai_grading": "직접 입력한 학습 노트를 AI 채점에 포함(끄기: 교사가 직접 노트를 검토)"
     }
   },
   "canvas_recovery": {

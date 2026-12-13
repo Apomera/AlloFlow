@@ -580,8 +580,9 @@
         if(!best||!candidate||best.id!==candidate.id){held=0;observation=null;}
         candidate=best;
         if(best) {
-          if(!observation)observation={id:best.id,name:best.name,scientificName:best.scientificName,category:best.category||'bird',behavior:'',distance:bestDistance,progress:0,identified:false};
+          if(!observation)observation={id:best.id,name:best.name,scientificName:best.scientificName,category:best.category||'bird',behavior:'',behaviorCode:'',distance:bestDistance,progress:0,identified:false};
           observation.distance=bestDistance;observation.behavior=best.getBehavior?best.getBehavior():best.behavior||'Observing';
+          observation.behaviorCode=best.getBehaviorCode?best.getBehaviorCode():(best.behaviorCode||'');
         }
       }
       if(!steady)held=0;else if(candidate)held=Math.min(1.25,held+dt);
@@ -1028,10 +1029,10 @@
       skyTraffic=createSkyTraffic(THREE);scene.add(skyTraffic.root);
       freeHawk=createFreeHawk(habitat.perches||[habitat.perch],Number.isFinite(bird.footOffsetY)?bird.footOffsetY:-.185);
       var subjects=wildlife.snapshot().map(function(resident){return {id:resident.id,name:resident.name,scientificName:resident.scientificName,
-        getPosition:function(out){return wildlife.getFocus(resident.id,out);},getBehavior:function(){var current=wildlife.snapshot().filter(function(value){return value.id===resident.id;})[0];return current?current.behavior:'';}};});
+        getPosition:function(out){return wildlife.getFocus(resident.id,out);},getBehavior:function(){var current=wildlife.snapshot().filter(function(value){return value.id===resident.id;})[0];return current?current.behavior:'';},getBehaviorCode:function(){var current=wildlife.snapshot().filter(function(value){return value.id===resident.id;})[0];return current&&current.behaviorCode?current.behaviorCode:'';}};});
       if(mammals)mammals.snapshot().forEach(function(resident){subjects.push({id:resident.id,name:resident.name,scientificName:resident.scientificName,category:'mammal',
         getPosition:function(out){return mammals.getFocus(resident.id,out);},getBehavior:function(){var current=mammals.snapshot().filter(function(value){return value.id===resident.id;})[0];return current?current.behavior:'';}});});
-      subjects.push({id:'redTailedHawk',name:'Red-tailed hawk',scientificName:'Buteo jamaicensis',getPosition:function(out){out.copy(bird.root.position);out.y+=.055;return out;},getBehavior:function(){return poseState.label;}});
+      subjects.push({id:'redTailedHawk',name:'Red-tailed hawk',scientificName:'Buteo jamaicensis',getPosition:function(out){out.copy(bird.root.position);out.y+=.055;return out;},getBehavior:function(){return poseState.label;},getBehaviorCode:function(){return poseState.phase==='perched'?'vigilance':'moving';}});
       fieldObserver=createFieldObserver(THREE,habitat.root,subjects);
       // Resolve actual drawable meshes once. Ownership follows existing stable
       // resident roots; no proxy bird geometry or additional visual resources.
@@ -1815,7 +1816,7 @@
       if(disposed||contextLost||mode!=='free'||!binoculars)return false;
       updateCamera(0,false);var observed=fieldObserver.update(0,camera,true,observer.speed,true);
       if(!observed||!observed.identified||sightings.some(function(entry){return entry.id===observed.id;})){notify(true);return false;}
-      sightings.push({id:observed.id,name:observed.name,scientificName:observed.scientificName,category:observed.category||'bird',behavior:observed.behavior,distance:observed.distance,time:fieldVisitTime,food:sightingFood(observed.id),conditions:season==='summer'?{light:lighting,weather:raining?'rain':'clear'}:{light:lighting,weather:raining?'rain':'clear',season:season}});notify(true);return true;
+      sightings.push({id:observed.id,name:observed.name,scientificName:observed.scientificName,category:observed.category||'bird',behavior:observed.behavior,behaviorCode:observed.behaviorCode||'',distance:observed.distance,time:fieldVisitTime,food:sightingFood(observed.id),conditions:season==='summer'?{light:lighting,weather:raining?'rain':'clear'}:{light:lighting,weather:raining?'rain':'clear',season:season}});notify(true);return true;
     }
     function setMove(direction,pressed){if(mode!=='free'||disposed||['forward','back','left','right'].indexOf(direction)<0)return;moveKeys[direction]=!!pressed;refresh();}
     function moveObserver(forward,side,dt){

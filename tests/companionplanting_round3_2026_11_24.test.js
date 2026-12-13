@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const FILE = process.env.CP_TOOL_FILE || 'stem_lab/stem_tool_companionplanting.js';
 const TOOL_ID = 'companionPlanting';
@@ -22,21 +23,22 @@ function render(data) {
   return renderTool(TOOL_ID, { companionPlanting: data || {} });
 }
 function extractArray(name) {
-  const start = SOURCE.indexOf('var ' + name + ' = [');
-  if (start < 0) throw new Error('missing ' + name);
-  let depth = 0, i = SOURCE.indexOf('[', start), end = -1;
+  const start = indexOfOrThrow(SOURCE, 'var ' + name + ' = [', { file: FILE, label: name });
+  const bracketAt = indexOfOrThrow(SOURCE, '[', { from: start, file: FILE, label: name + ' [' });
+  let depth = 0, i = bracketAt, end = -1;
   for (; i < SOURCE.length; i++) {
     const ch = SOURCE[i];
     if (ch === '\'' || ch === '"') { const q = ch; i++; while (i < SOURCE.length && SOURCE[i] !== q) { if (SOURCE[i] === '\\') i++; i++; } continue; }
     if (ch === '[') depth++;
     if (ch === ']') { depth--; if (depth === 0) { end = i; break; } }
   }
+  if (end < 0) throw new Error('unterminated ' + name);
   // eslint-disable-next-line no-new-func
-  return new Function('__alloT', 'return ' + SOURCE.slice(SOURCE.indexOf('[', start), end + 1))((k, t) => t);
+  return new Function('__alloT', 'return ' + SOURCE.slice(bracketAt, end + 1))((k, t) => t);
 }
 const byName = (list) => Object.fromEntries(list.map((x) => [x.name, x]));
 const commentsBefore = (marker, span) => {
-  const at = SOURCE.indexOf(marker);
+  const at = indexOfOrThrow(SOURCE, marker, { file: FILE, label: 'commentsBefore ' + marker });
   return SOURCE.slice(Math.max(0, at - span), at);
 };
 
@@ -76,7 +78,7 @@ describe('Pests & Allies: every control and "attract with" item is sourced or cu
   });
 
   it('keeps an exact source quote and URL comment for every pest and ally', () => {
-    const pestNotes = commentsBefore('var GARDEN_PESTS = [', 100) + SOURCE.slice(SOURCE.indexOf('var GARDEN_PESTS = ['), SOURCE.indexOf("{ name: __alloT('stem.companionplanting.aphids'"));
+    const pestNotes = commentsBefore('var GARDEN_PESTS = [', 100) + sliceBetween(SOURCE, 'var GARDEN_PESTS = [', "{ name: __alloT('stem.companionplanting.aphids'", { file: FILE, label: 'pest notes' });
     for (const url of [
       'ipm.ucanr.edu/home-and-landscape/aphids/', 'extension.umn.edu/yard-and-garden-insects/caterpillars-cole-crops',
       'extension.umn.edu/yard-and-garden-insects/tomato-hornworms', 'extension.umn.edu/yard-and-garden-insects/squash-bugs',
@@ -106,7 +108,7 @@ describe('Pests & Allies: every control and "attract with" item is sourced or cu
     expect(html).toMatch(/aria-pressed="true"[^>]*min-h-\[44px\][^>]*>[^<]*Pests \(10\)/);
     expect(html).toContain('Iron phosphate bait');
     expect(html).toContain('Organic control: Iron phosphate bait');
-    const pestBlock = html.slice(html.indexOf('Garden Pests &amp; Allies'));
+    const pestBlock = sliceBetween(html, 'Garden Pests &amp; Allies', null, { file: FILE, label: 'Garden Pests & Allies' });
     expect(pestBlock.slice(0, 6000)).not.toContain('text-[0.6875rem]');
   });
 });
@@ -135,9 +137,7 @@ describe('Canvas and chart text keep a 12 px rendered floor', () => {
   });
 
   it('garden-scene computed fonts all pass through the 12 px floor helper', () => {
-    const start = CODE.indexOf('function companionDrawGardenScene(');
-    const end = CODE.indexOf('function CompanionGrowthReplay(');
-    const scene = CODE.slice(start, end);
+    const scene = sliceBetween(CODE, 'function companionDrawGardenScene(', 'function CompanionGrowthReplay(', { file: FILE, label: 'companionDrawGardenScene' });
     expect(scene).toContain('function gfs(px) { return Math.max(px, Math.ceil(12.3 / cssTextScale)); }');
     const dynamic = [...scene.matchAll(/\.font\s*=\s*'[^']*'\s*\+\s*([A-Za-z_(][^+;]*)\+\s*'px/g)].map((m) => m[1].trim());
     expect(dynamic.length).toBeGreaterThan(5);
@@ -157,8 +157,8 @@ describe('Canvas and chart text keep a 12 px rendered floor', () => {
       { day: 4, nitrogen: 42.2, phosphorus: 28, potassium: 34, ph: 6.4, organic: 3.25, event: 'Compost delivery' },
     ];
     const html = render({ gardenMode: 'community', communityGarden: { phase: 'grow', grid: emptyGrid(), soilDiagramFocus: 'phosphorus', soilHistory, phosphorus: 28 } });
-    const svg = html.slice(html.indexOf('data-soil-history-chart="phosphorus"'));
-    expect(svg.slice(0, svg.indexOf('</svg>'))).not.toContain('<text');
+    const svg = sliceBetween(html, 'data-soil-history-chart="phosphorus"', '</svg>', { file: FILE, label: 'soil history svg' });
+    expect(svg).not.toContain('<text');
     expect((html.match(/data-soil-history-label="value"/g) || []).length).toBe(3);
     expect((html.match(/data-soil-history-label="day"/g) || []).length).toBe(3);
     expect((html.match(/data-soil-history-label="axis"/g) || []).length).toBe(3);

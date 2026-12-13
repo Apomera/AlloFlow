@@ -6842,7 +6842,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       a: ['Removed 2 dams + bypassed 1 to restore 1000+ river miles for sea-run fish', 'Built new dams', 'Filled the river with hatchery-raised salmon and alewives to replace the wild runs the dams had ended', 'Only affected freshwater fishing'], correct: 0,
       explain: 'Multi-tribal-led Penobscot Project (2004-2016) removed Great Works + Veazie dams + bypassed Howland. Restored sea-run fish access. Major restoration win.' },
     { q: 'How can nearby riparian owners participate in an LPA license application?',
-      a: ['Only at a public hearing', 'Receive required notification and submit comments', 'Only after the application is approved', 'Only at renewal'], correct: 1,
+      a: ['Only by testifying at a mandatory public hearing', 'Receive required notification and submit comments', 'Only by appealing after the application is approved', 'Only when the license comes up for annual renewal'], correct: 1,
       explain: 'LPA licenses have no public hearing, but nearby riparian landowners receive required notification and may comment. Standard lease applications require a hearing; experimental hearings depend on DMR discretion and the number of hearing requests.' },
     { q: 'What is one ecosystem service shellfish aquaculture provides for free?',
       a: ['Higher tides', 'Wave damping', 'Water filtration + nitrogen capture', 'Beach replenishment from shell deposits'], correct: 2,

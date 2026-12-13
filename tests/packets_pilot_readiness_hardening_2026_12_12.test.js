@@ -129,7 +129,8 @@ describe('Packets pilot readiness & configuration hardening (2026-12-12)', () =>
     const menuDom = new JSDOM(read('packets-vocab.html'), { runScripts: 'outside-only', url: 'https://packets.test/site/packets-vocab.html' });
     menuDom.window.eval(read('packets-page.js'));
     const menuLinks = [...menuDom.window.document.querySelectorAll('details.top-menu nav a[href]')];
-    expect(menuLinks).toHaveLength(24);
+    // 2026-12-13: Math Intervention Studio (packets-math-studio.html, 24 -> 25) joined Math & STEM in TOP_MENU_GROUPS.
+    expect(menuLinks).toHaveLength(25);
     expect(menuLinks.some((a) => a.getAttribute('href') === 'packets-class.html' && a.textContent === 'Make for my class')).toBe(true);
     menuDom.window.close();
   });

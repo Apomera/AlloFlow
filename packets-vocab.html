@@ -184,7 +184,7 @@
       </div>
       <div class="field block">
         <label for="f-words">Words</label>
-        <span class="hint" id="words-hint">One word on each line, or commas between them. Up to 40 words.</span>
+        <span class="hint" id="words-hint">One word on each line, or commas between them. Five to eight words works best for a week of practice (up to 40 words).</span>
         <textarea id="f-words" rows="7" maxlength="2400" spellcheck="true" autocapitalize="none" autocomplete="off" aria-describedby="words-hint"></textarea>
       </div>
       <p id="bank-line" class="hint" role="status"></p>
@@ -395,8 +395,18 @@
           <button type="button" class="btn btn-small" id="print-worksheet" hidden>Print vocabulary worksheet</button>
           <button type="button" class="btn btn-small" id="print-cards" hidden>Print word cards</button>
           <button type="button" class="btn btn-small" id="print-vocab-di-script" hidden>Teacher script</button>
+          <button type="button" class="btn btn-small" id="download-week-zip" hidden>Make a 4-day week (.zip)</button>
           <button type="button" class="btn btn-small" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
         </p>
+        <details class="why" id="week-prior-fold" hidden>
+          <summary>Earlier-week review words for Day 4 (optional)</summary>
+          <div class="field block">
+            <label for="f-prior-words">Words from an earlier week to mix into Day 4</label>
+            <span class="hint" id="prior-words-hint">Optional: add 2 to 4 words from earlier sets (spaces or commas). Only words found in the word bank are added to Day 4 mixed review.</span>
+            <textarea id="f-prior-words" rows="2" maxlength="1000" spellcheck="true" autocapitalize="none" autocomplete="off" aria-describedby="prior-words-hint"></textarea>
+          </div>
+          <p class="hint" id="week-status" role="status"></p>
+        </details>
         <details class="why" id="paper-more">
           <summary>More formats (Frayer Model, flashcards, audio)</summary>
           <p class="row paper-row">
@@ -404,6 +414,7 @@
             <button type="button" class="btn btn-small" id="download-frayer-docx" hidden>Frayer Model (.docx)</button>
             <button type="button" class="btn btn-small" id="print-flashcards" hidden>2-sided study flashcards (.html)</button>
             <button type="button" class="btn btn-small" id="worksheet-audio" hidden>Worksheet audio player</button>
+            <button type="button" class="btn btn-small" id="send-to-playlist" hidden>Add to Unit Playlist</button>
             <a class="btn btn-small" id="open-present-export" href="packets-present-export.html#from-vocab" target="_blank" rel="noopener">Present &amp; print word cards <span class="sr-only">(opens in a new tab)</span></a>
             <a class="btn btn-small" id="open-symbol-runner" href="packets-symbol-runner.html" target="_blank" rel="noopener" hidden>Practice in Quick Naming <span class="sr-only">(opens in a new tab)</span></a>
           </p>

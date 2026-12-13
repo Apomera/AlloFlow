@@ -51,6 +51,7 @@
   var saveDocxBtn = $('sr-save-docx');
   var downloadBundleBtn = $('download-bundle');
   var diScriptBtn = $('sr-di-script');
+  var teachMathLiveBtn = $('sr-teach-math-live');
   var stationModeCheck = $('f-station-mode');
   var bilingualHost = $('bilingual-langs');
   var glossaryBlock = $('sr-glossary-block');
@@ -703,6 +704,7 @@
     if (picsPanel) picsPanel.hidden = isCheck;
     if (glossaryBlock) glossaryBlock.hidden = isCheck;
     if (diScriptBtn) diScriptBtn.hidden = isCheck;
+    syncMathTeachLiveLink();
     markChoices();
     syncMissingAudioLink();
   }
@@ -891,9 +893,32 @@
     field.hidden = !isCustom;
     drawCustomChips();
   }
+  var SR_MATH_TEACH_HREFS = {
+    digits_single: 'packets-math-teach.html',
+    digits_teen_decade: 'packets-math-teach.html',
+    subitize_dots: 'packets-math-teach.html',
+    math_make_10: 'packets-math-teach.html#family=add-make-10',
+    math_doubles: 'packets-math-teach.html#family=add-doubles',
+    math_mult_2_5_10: 'packets-math-teach.html#family=mul-5',
+    math_squares: 'packets-math-teach.html#family=mul-squares',
+    quantity_stroop: 'packets-math-teach.html',
+    number_size_stroop: 'packets-math-teach.html',
+  };
+  function syncMathTeachLiveLink() {
+    if (!teachMathLiveBtn) return;
+    var isCheck = packetModeValue() === 'check';
+    var hasCustom = !!(customInput && customInput.value && customInput.value.trim());
+    var modeId = !hasCustom && modeSelect ? String(modeSelect.value || '') : '';
+    var href = modeId && Object.prototype.hasOwnProperty.call(SR_MATH_TEACH_HREFS, modeId)
+      ? SR_MATH_TEACH_HREFS[modeId]
+      : '';
+    teachMathLiveBtn.hidden = isCheck || !href;
+    teachMathLiveBtn.href = href || 'packets-math-teach.html';
+  }
   function drawModeLine() {
     syncSetChooser();
     syncCustomField();
+    syncMathTeachLiveLink();
     if (!modeLineEl || !modeSelect) return;
     var opt = modeSelect.options && modeSelect.selectedIndex >= 0 ? modeSelect.options[modeSelect.selectedIndex] : null;
     modeLineEl.textContent = opt ? String(opt.getAttribute('data-line') || '') : '';
@@ -2609,7 +2634,8 @@
       newSymbols: plan && Array.isArray(plan.newSymbols) ? plan.newSymbols : [],
       knownSymbols: plan && Array.isArray(plan.knownSymbols) ? plan.knownSymbols : [],
       audioMode: audioModeValue(),
-      control: controlValue()
+      control: controlValue(),
+      homeLanguages: cleanHomeLanguages(selectedHomeLangs),
     };
   }
 
@@ -2686,6 +2712,7 @@
             modeId: srState.modeId,
             mode: 'practice',
             symbols: srState.symbols,
+            homeLanguages: cleanHomeLanguages(selectedHomeLangs),
           });
         }
         return '';
@@ -3034,6 +3061,15 @@
     var bannerText = parts.join(' ');
     setReopenStatus(bannerText);
     say(bannerText);
+    if (draft.openScript === true && packetModeValue() !== 'check') {
+      goTo(3, true);
+      if ($('sr-more')) $('sr-more').open = true;
+      ensurePrintCards().then(function (pc) {
+        if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+          pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+        }
+      }).catch(function () {});
+    }
     return true;
   }
 
@@ -3072,7 +3108,19 @@
       var text = typeof root.TextDecoder === 'function'
         ? new root.TextDecoder('utf-8').decode(file.bytes)
         : '';
-      return applyReopenHtml(text, file.name, file.bytes);
+      var wantHandedScript = file.openScript === true;
+      return Promise.resolve(applyReopenHtml(text, file.name, file.bytes)).then(function (ok) {
+        if (ok && wantHandedScript && packetModeValue() !== 'check') {
+          goTo(3, true);
+          if ($('sr-more')) $('sr-more').open = true;
+          ensurePrintCards().then(function (pc) {
+            if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+              pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+            }
+          }).catch(function () {});
+        }
+        return ok;
+      });
     }).catch(function () {
       setReopenStatus('This browser could not hand the file over. Choose it with Open a file I made.');
       return false;
@@ -3517,12 +3565,36 @@
     } catch (_) {}
   }
 
+  function parseSrHashParts(rawHash) {
+    var h = String(rawHash || '');
+    var out = { kind: '', rehearse: '', mode: '', symbols: '', script: false };
+    if (!h || h.charAt(0) !== '#') return out;
+    h.slice(1).split('&').forEach(function (part) {
+      var trimmed = String(part || '').trim();
+      if (!trimmed) return;
+      var low = trimmed.toLowerCase();
+      if (low === 'check-mode') { out.kind = 'check'; return; }
+      if (low === 'practice-mode') { if (out.kind !== 'check') out.kind = 'practice'; return; }
+      var eq = trimmed.indexOf('=');
+      if (eq <= 0) return;
+      var k = trimmed.slice(0, eq).trim().toLowerCase();
+      var v = trimmed.slice(eq + 1);
+      if (k === 'rehearse' && !out.rehearse) out.rehearse = v;
+      else if (k === 'mode' && !out.mode) out.mode = v;
+      else if (k === 'symbols' && !out.symbols) out.symbols = v;
+      else if (k === 'script' && String(v).trim() === '1') out.script = true;
+    });
+    return out;
+  }
+
   function applyRehearseHash() {
     var hash = root.location ? String(root.location.hash || '') : '';
-    var match = /^#rehearse=(.+)$/i.exec(hash);
-    if (!match) return false;
+    var parts = parseSrHashParts(hash);
+    if (!parts.rehearse) return false;
+    var isCheck = parts.kind === 'check';
+    var wantScript = parts.script && !isCheck;
     var raw = '';
-    var sliced = match[1].slice(0, 4000);
+    var sliced = parts.rehearse.slice(0, 4000);
     try { raw = decodeURIComponent(sliced); } catch (_) { raw = sliced; }
     var seen = Object.create(null);
     var missed = [];
@@ -3542,9 +3614,9 @@
     if (modeSelect) modeSelect.value = 'custom';
     if (customInput) customInput.value = missed.concat(anchors).join(', ');
     if (knownInput) knownInput.value = anchors.join(', ');
-    var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
-    if (pmPractice) pmPractice.checked = true;
-    if (rehearsalCheck) rehearsalCheck.checked = true;
+    var pmTarget = doc.querySelector('input[name="sr-packet-mode"][value="' + (isCheck ? 'check' : 'practice') + '"]');
+    if (pmTarget) pmTarget.checked = true;
+    if (rehearsalCheck) rehearsalCheck.checked = !isCheck;
     drawCustomChips();
     choicesChanged();
     syncPacketModeUi();
@@ -3557,18 +3629,30 @@
         root.history.replaceState(null, '', (root.location.pathname || '') + (root.location.search || ''));
       }
     } catch (_) {}
-    goTo(2, true);
-    say('Loaded ' + missed.length + ' missed symbols for Rehearsal with known facts. They are in step 1, under My own list.');
+    if (wantScript) {
+      goTo(3, true);
+      if ($('sr-more')) $('sr-more').open = true;
+      say('Loaded ' + missed.length + ' missed symbols for Rehearsal with known facts and opened the Teacher script.');
+      ensurePrintCards().then(function (pc) {
+        if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+          pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+        }
+      }).catch(function () {});
+    } else {
+      goTo(2, true);
+      say('Loaded ' + missed.length + ' missed symbols for Rehearsal with known facts. They are in step 1, under My own list.');
+    }
     return true;
   }
 
   function applyModeHash() {
     if (!modeSelect) return false;
     var hash = root.location ? String(root.location.hash || '') : '';
-    var match = /^#mode=([a-z0-9_]+)(?:&script=(1))?$/i.exec(hash);
-    if (!match) return false;
-    var targetMode = match[1].toLowerCase();
-    var wantScript = match[2] === '1';
+    var parts = parseSrHashParts(hash);
+    if (!parts.mode || !/^[a-z0-9_]+$/i.test(parts.mode)) return false;
+    var targetMode = parts.mode.toLowerCase();
+    var isCheck = parts.kind === 'check';
+    var wantScript = parts.script && !isCheck;
     var hasOption = Array.prototype.some.call(modeSelect.options || [], function (opt) {
       return opt && opt.value === targetMode;
     });
@@ -3580,8 +3664,8 @@
     } catch (_) {}
     modeSelect.value = targetMode;
     if (customInput) customInput.value = '';
-    var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
-    if (pmPractice) pmPractice.checked = true;
+    var pmTarget = doc.querySelector('input[name="sr-packet-mode"][value="' + (isCheck ? 'check' : 'practice') + '"]');
+    if (pmTarget) pmTarget.checked = true;
     syncPacketModeUi();
     savePreferences();
     drawModeLine();
@@ -3591,20 +3675,53 @@
       goTo(3, true);
       if ($('sr-more')) $('sr-more').open = true;
       say('Loaded "' + modeName(targetMode) + '" in Practice mode. Your Teacher script button is open under More things to make.');
+      ensurePrintCards().then(function (pc) {
+        if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+          pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+        }
+      }).catch(function () {});
     } else {
       goTo(1, true);
-      say('Loaded "' + modeName(targetMode) + '" for practice.');
+      say('Loaded "' + modeName(targetMode) + '" for ' + (isCheck ? 'check.' : 'practice.'));
     }
     if (targetMode === 'sight_words') loadWordAudio();
     return true;
   }
 
+  function applyScriptHash() {
+    var hash = root.location ? String(root.location.hash || '') : '';
+    var parts = parseSrHashParts(hash);
+    if (!parts.script || parts.kind === 'check') return false;
+    try {
+      if (root.history && typeof root.history.replaceState === 'function' && root.location) {
+        root.history.replaceState(null, '', (root.location.pathname || '') + (root.location.search || ''));
+      }
+    } catch (_) {}
+    var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
+    if (pmPractice) pmPractice.checked = true;
+    syncPacketModeUi();
+    savePreferences();
+    drawModeLine();
+    syncAutoTitle(false);
+    goTo(3, true);
+    if ($('sr-more')) $('sr-more').open = true;
+    say('Opened Practice mode with the Teacher script.');
+    ensurePrintCards().then(function (pc) {
+      if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+        pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+      }
+    }).catch(function () {});
+    return true;
+  }
+
   function applySymbolsHash() {
     var hash = root.location ? String(root.location.hash || '') : '';
-    var match = /^#symbols=(.+)$/i.exec(hash);
-    if (!match) return false;
+    var parts = parseSrHashParts(hash);
+    if (!parts.symbols) return false;
+    var isCheck = parts.kind === 'check';
+    var wantScript = parts.script && !isCheck;
     var raw = '';
-    var sliced = match[1].slice(0, 4000);
+    var sliced = parts.symbols.slice(0, 4000);
     try { raw = decodeURIComponent(sliced); } catch (_) { raw = sliced; }
     var seen = Object.create(null);
     var items = [];
@@ -3625,8 +3742,8 @@
     if (modeSelect) modeSelect.value = 'custom';
     if (customInput) customInput.value = items.join(', ');
     if (rehearsalCheck) rehearsalCheck.checked = false;
-    var pmPractice = doc.querySelector('input[name="sr-packet-mode"][value="practice"]');
-    if (pmPractice) pmPractice.checked = true;
+    var pmTarget = doc.querySelector('input[name="sr-packet-mode"][value="' + (isCheck ? 'check' : 'practice') + '"]');
+    if (pmTarget) pmTarget.checked = true;
     drawCustomChips();
     choicesChanged();
     syncPacketModeUi();
@@ -3634,8 +3751,19 @@
     syncAutoTitle(false);
     savePreferences();
     renderPictureList();
-    goTo(1, true);
-    say('Loaded ' + items.length + ' items into quick-naming practice. They are in step 1, under My own list.');
+    if (wantScript) {
+      goTo(3, true);
+      if ($('sr-more')) $('sr-more').open = true;
+      say('Loaded ' + items.length + ' items into quick-naming practice and opened the Teacher script.');
+      ensurePrintCards().then(function (pc) {
+        if (packetModeValue() !== 'check' && pc && typeof pc.openSymbolRunnerDiScript === 'function') {
+          pc.openSymbolRunnerDiScript(symbolRunnerDiScriptState());
+        }
+      }).catch(function () {});
+    } else {
+      goTo(1, true);
+      say('Loaded ' + items.length + ' items into quick-naming practice. They are in step 1, under My own list.');
+    }
     return true;
   }
 
@@ -3681,9 +3809,10 @@
   // "#check-mode" / "#practice-mode" (the front door's cards) start on that kind of file, whatever was remembered.
   (function applyKindHash() {
     var hash = root.location ? String(root.location.hash || '') : '';
-    var kind = /^#(check|practice)-mode$/i.exec(hash);
-    if (!kind) return;
-    var radio = doc.querySelector('input[name="sr-packet-mode"][value="' + kind[1].toLowerCase() + '"]');
+    var parts = parseSrHashParts(hash);
+    if (!parts.kind || parts.rehearse || parts.mode || parts.symbols) return;
+    if (parts.kind === 'practice' && parts.script) return;
+    var radio = doc.querySelector('input[name="sr-packet-mode"][value="' + parts.kind + '"]');
     if (!radio) return;
     try { if (root.history && typeof root.history.replaceState === 'function') root.history.replaceState(null, '', (root.location.pathname || '') + (root.location.search || '')); } catch (_) {}
     radio.checked = true;
@@ -3699,7 +3828,7 @@
       onChange: function () { if (typeof choicesChanged === 'function') choicesChanged(); },
     });
   }
-  var initializedFromHash = applyRehearseHash() || applyModeHash() || applySymbolsHash();
+  var initializedFromHash = applyRehearseHash() || applyModeHash() || applySymbolsHash() || applyScriptHash();
   function formatSrExaminerDirections() {
     var checkRadio = doc.querySelector('input[name="sr-packet-mode"][value="check"]');
     var isCheck = !!(checkRadio && checkRadio.checked);

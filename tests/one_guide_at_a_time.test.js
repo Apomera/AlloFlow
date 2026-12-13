@@ -7,14 +7,14 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ANTI = readFileSync(resolve(process.cwd(), process.env.ONE_GUIDE_HOST || 'AlloFlowANTI.txt'), 'utf8');
 
 describe('the host derives the one guide on screen', () => {
-  const start = ANTI.indexOf('  const _alloGuideOnScreen =');
-  const end = ANTI.indexOf('\n  useEffect(', start);
-  const expr = ANTI.slice(start, end);
+  const start = indexOfOrThrow(ANTI, '  const _alloGuideOnScreen =', { file: 'AlloFlowANTI.txt', label: '_alloGuideOnScreen' });
+  const expr = sliceBetween(ANTI, '  const _alloGuideOnScreen =', '\n  useEffect(', { file: 'AlloFlowANTI.txt', label: '_alloGuideOnScreen' });
   const guide = (state) => Function(...Object.keys(state), expr + '\nreturn _alloGuideOnScreen;')(...Object.values(state));
   const base = { hasSelectedRole: true, runTour: false, isHelpMode: false, showUDLGuide: false, isGateOpen: false, showWizard: false, isTeacherMode: true };
 
@@ -33,8 +33,8 @@ describe('the host derives the one guide on screen', () => {
     expect(guide({ ...base, showWizard: true, isTeacherMode: false }), 'Quick Start opens only for teachers').toBeNull();
   });
   it('the Help tip waits while a guide is up, stays out of Guided Mode, and hides if a guide opens', () => {
-    const tipStart = ANTI.indexOf('useEffect(', start);
-    const tip = ANTI.slice(tipStart, ANTI.indexOf('}, [_alloGuideOnScreen, guidedMode]);', tipStart));
+    const afterGuide = sliceBetween(ANTI, '  const _alloGuideOnScreen =', null, { file: 'AlloFlowANTI.txt', label: 'after _alloGuideOnScreen' });
+    const tip = sliceBetween(afterGuide, 'useEffect(', '}, [_alloGuideOnScreen, guidedMode]);', { file: 'AlloFlowANTI.txt', label: 'help tip effect' });
     expect(tip).toContain('if (_alloGuideOnScreen || guidedMode) { setShowHelpOnboarding(false); return undefined; }');
     expect(tip).toContain("safeSetItem('allo_help_onboarded', 'true')");
     // The old copy that checked only the role and the gate is gone.
@@ -47,8 +47,7 @@ describe('the host derives the one guide on screen', () => {
     expect(ANTI).toContain("const _alloHelpTipSettled = !showHelpOnboarding && safeGetItem('allo_help_onboarded') === 'true';");
   });
   it('Quick Start waits while the tour runs, and continues into Guided Mode only for teachers who can use it', () => {
-    const at = ANTI.indexOf('<QuickStartWizard');
-    const wiz = ANTI.slice(at, ANTI.indexOf('/>', at));
+    const wiz = sliceBetween(ANTI, '<QuickStartWizard', '/>', { file: 'AlloFlowANTI.txt', label: 'QuickStartWizard' });
     expect(wiz).toContain('isOpen={showWizard && hasSelectedRole && isTeacherMode && !isGateOpen && !runTour}');
     expect(wiz).toContain('canContinueGuided={isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode}');
     expect(wiz).toContain("if (data && data.continueIn === 'guided' && isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode) { resetGuidedProgress(); setGuidedMode(true); }");

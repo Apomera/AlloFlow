@@ -9256,7 +9256,7 @@ window.StemLab = window.StemLab || {
       }
 
       // ── Profile-Scoped XP Deduplication & First-Reveal Lock ──
-      var _rawProfileId = ctx && (ctx.activeProfileId || (ctx.activeProfile && ctx.activeProfile.id));
+      var _rawProfileId = ctx && ctx.activeProfileId;
       var _activeProfileKey = (_rawProfileId != null && String(_rawProfileId).trim() !== '' && _isSafeKey(String(_rawProfileId).trim()))
         ? String(_rawProfileId).trim()
         : 'default';

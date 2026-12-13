@@ -4498,9 +4498,11 @@
         check: function (d) { return !!(d && nkQuestList(d.evidenceMastered).length >= EVIDENCE_CLAIMS.length); } }
     ],
 
-    render: (function () {
-      function Reference(props) { return renderReference(props.ctx); }
-      function renderReference(ctx) {
+    render: function (ctx) { return ctx.React.createElement(NuclearLabWorkspace, { ctx: ctx, Reference: Reference }); }
+  });
+
+  function Reference(props) { return renderReference(props.ctx); }
+  function renderReference(ctx) {
       try { __alloCtx_nuclearlab = ctx; } catch (e) {}
       var React = ctx.React;
       var h = React.createElement;
@@ -10233,8 +10235,5 @@
             'Reviewed ' + NK_REVIEWED + '. Half-lives use NNDC NuDat 3; attenuation uses NIST XCOM at 1 MeV; dose and accident context uses UNSCEAR, ICRP 103 and NCRP 160. Where a figure is disputed, the tool gives the range rather than choosing.'),
           sourceNote(['nudat', 'nist', 'unscear', 'icrp103', 'inworks', 'nrc', 'iter', 'nif', 'nuscale']))
       );
-      }
-      return function (ctx) { return ctx.React.createElement(NuclearLabWorkspace, { ctx: ctx, Reference: Reference }); };
-    })()
-  });
+  }
 })();

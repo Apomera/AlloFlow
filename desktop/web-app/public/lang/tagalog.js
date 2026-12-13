@@ -6279,7 +6279,8 @@
     "student_step_reading_tools": "Buksan ang button na **Mga Kasangkapan sa Pagbasa** para sa Panukat sa Pagbasa, Pokus sa Linya, Mode ng Pokus na walang istorbo, Timer sa Pag-aaral, at Pagdidikta.",
     "student_step_save_work": "I-save ang file ng iyong gawain kapag natapos ka upang mabuksan mo itong muli mamaya o maipasa sa iyong guro.",
     "student_step_study_helper": "Humingi ng mga pahiwatig at gabay na tanong nang hindi ibinibigay ang sagot tuwing nahihirapan ka.",
-    "view_in_guided_tour": "Tingnan sa Gabay na Paglilibot"
+    "view_in_guided_tour": "Tingnan sa Gabay na Paglilibot",
+    "load_error": "Hindi ma-load ang tulong. Pakisubukang muli."
   },
   "launch_pad": {
     "subtitle": "Piliin ang iyong landas sa pag-aaral",
@@ -9793,7 +9794,16 @@
     "worksheet_building": "Inihahanda ang worksheet…",
     "worksheet_downloaded": "Na-download ang {file}. Buksan ito sa anumang browser upang i-print.",
     "worksheet_failed": "Hindi maihanda ang worksheet ng aktibidad. Pakisubukan muli.",
-    "check_results": "Mga Resulta ng Pagsusuri sa Mga Tunog ng Salita"
+    "check_results": "Mga Resulta ng Pagsusuri sa Mga Tunog ng Salita",
+    "print_popup_downloaded": "Naka-block ang mga pop-up — nag-download na lang ng napi-print na HTML file.",
+    "di_script_print_downloaded": "Naka-block ang pag-print dito — nag-download na lang ng napi-print na HTML file.",
+    "probe_csv_failed": "Hindi ma-download ang probe CSV sa browser na ito.",
+    "syllable_compound_topup_note": "Naka-built-in na tambalang salita para sa pagdugtong ng pantig (i-on ang 'Gamitin lamang ang aking mga salita' sa Setup upang laktawan ang mga ito)",
+    "expand_header_controls": "Ipakita ang mga kontrol sa header, progreso, at mga kasangkapan ng guro",
+    "collapse_header_controls": "Itiklop ang mga kontrol sa header upang makatipid ng espasyo sa screen",
+    "header_controls_show": "Mga kontrol at kasangkapan",
+    "header_controls_hide": "Itago ang mga kontrol",
+    "adaptive_summary_pill": "Awtomatikong suporta · {count} kamakailan"
   },
   "common": {
     "audio_device_voice_no_file": "Nagbabasa nang malakas ang boses ng device, pero hindi ito mase-save bilang file. Para ma-download ang audio, pumili ng cloud na boses o lokal na boses sa mga setting ng tagapagsalaysay.",
@@ -11884,7 +11894,12 @@
     "create_adapted_copy_first": "Gumawa muna ng inangkop na kopya bago baguhin ang mga salita sa orihinal.",
     "citation_safe_retained": "Binago ng pagsasaayos ang sipi ng pinagmulan, kaya pinanatili ang orihinal na bersyong ligtas ang sipi.",
     "project_file_too_large_64mb": "Mas malaki ang file ng proyektong ito sa limitasyong pangkaligtasan na 64 MB.",
-    "original_reading_restored": "Naibalik na ang orihinal mong babasahin. Ang isinulat-muling bersyon ay hiwalay na babasahin na ngayon."
+    "original_reading_restored": "Naibalik na ang orihinal mong babasahin. Ang isinulat-muling bersyon ay hiwalay na babasahin na ngayon.",
+    "remediation_copy_unavailable": "Hindi mai-save ang resultang ito sa Mga kamakailang gawain. Mag-download ng proyekto bago isara ang tab.",
+    "remediation_recent_cleared": "Na-clear na ang mga kamakailang resulta. Hiwalay ang mga audit cache, progreso ng batch at pahina, at mga na-export na file.",
+    "remediation_recent_clear_failed": "Hindi maalis ang ilang kamakailang resulta. Suriin ang access sa storage at subukang muli.",
+    "remediation_recent_deleted": "Inalis ang resultang ito sa Mga kamakailang gawain.",
+    "remediation_no_recovery_download": "Naka-on ang «Tab na ito lamang». Walang na-download na recovery file. Panatilihing bukas ang tab upang subukang muli."
   },
   "large_file": {
     "modal_title": "I-import Large audio file",
@@ -15131,7 +15146,13 @@
     "placeholder_essential_question": "Isulat ang malaking tanong na tutuklasin ng mga mag-aaral...",
     "placeholder_guided_practice": "Ilarawan kung paano magsasanay nang magkasama ang mga mag-aaral na may gabay...",
     "placeholder_hook": "Paano mo sisimulan ang aralin at pupukawin ang interes nila?",
-    "placeholder_independent_practice": "Ilarawan kung ano ang gagawin o sasanayin nang mag-isa ng mga mag-aaral..."
+    "placeholder_independent_practice": "Ilarawan kung ano ang gagawin o sasanayin nang mag-isa ng mga mag-aaral...",
+    "added_kept_one": "1 mapagkukunang idinagdag pagkatapos ng planong ito",
+    "added_kept_many": "{count} mapagkukunang idinagdag pagkatapos ng planong ito",
+    "added_show": "Ipakita",
+    "added_show_label": "Ipakita ang mga mapagkukunang idinagdag pagkatapos ng planong ito",
+    "keep_as_is": "Panatilihing ganito",
+    "keep_as_is_label": "Panatilihing ganito: itago ang mga mapagkukunang idinagdag pagkatapos ng planong ito"
   },
   "memory": {
     "title": "Memory Tumugma",
@@ -16789,7 +16810,30 @@
     "turn_off": "I-off",
     "word_bank_filter_aria": "I-filter ang bangko ng salita",
     "word_bank_filter_placeholder": "I-filter ang mga salita...",
-    "word_bank_no_matches": "Walang tugmang salita sa bangko ng salita."
+    "word_bank_no_matches": "Walang tugmang salita sa bangko ng salita.",
+    "word_pics_cancelled": "Itinigil ang paghahanda ng mga larawan ng susing salita.",
+    "word_pics_loading": "Naglo-load pa ang mga kasangkapan sa larawan. Pakisubukan muli.",
+    "word_pics_none": "Walang nahanap na susing salitang ihahanda.",
+    "word_pics_offline_only": "{covered} sa {total} susing salita ay may mga offline na larawan na. Magdagdag ng AI key upang makagawa ng natitirang {remaining}.",
+    "word_pics_ready": "Nakahanda na ang {added} bagong larawan ng susing salita ({covered} ay mayroon na nang offline). Maaaring i-tap ng mga mag-aaral ang mga salita upang makita ang mga ito nang walang live na AI.",
+    "word_pics_all_covered": "Lahat ng {total} susing salita ay may offline o nakahandang larawan na — hindi na kailangan ng mga larawan mula sa AI.",
+    "word_pics_error": "Hindi maihanda ang mga larawan ng susing salita ngayon.",
+    "crisis_support": "Mahalaga ka, at may tulong na magagamit ngayon din. Makipag-usap sa isang pinagkakatiwalaang nakatatanda, tumawag o mag-text sa 988 (Suicide & Crisis Lifeline), mag-text ng HOME sa 741741 (Crisis Text Line), o tumawag sa 911 kapag may emerhensiya.",
+    "word_help_off": "Naka-off (walang tulong sa salita)",
+    "loading_offline_picture": "Nilo-load ang offline na larawan…",
+    "no_offline_picture": "Walang offline na larawan para sa salitang ito.",
+    "word_pics_stop": "Itigil ang paghahanda ng mga larawan ng susing salita",
+    "word_pics_tip": "Suriin muna ang mga offline na simbolo at gumawa nang maaga ng mga larawan para sa mga walang larawang susing salita upang makita ng mga mag-aaral nang walang live na AI",
+    "pregen_word_pictures": "Gumawa nang maaga ng mga larawan para sa mga susing salita",
+    "lookup_more_meanings": "Higit pang kahulugan",
+    "lookup_select_to_hear": "Pumili ng anumang pangungusap upang mapakinggan ito.",
+    "lookup_select_to_hear_this": "Pakinggan ito",
+    "compare_original_choice": "Ihambing sa",
+    "compare_original_used": "Orihinal na ginamit para sa bersyong ito",
+    "compare_language_shown": "Wikang ipinapakita",
+    "compare_scroll_matched": "I-scroll nang sabay ang dalawang teksto sa magkatugmang kahon",
+    "compare_more_options": "Higit pang opsyon",
+    "side_by_side_languages": "Magkatabi ang {first} + {second}"
   },
   "quiz": {
     "live_student": {
@@ -18049,7 +18093,13 @@
       "your_pick_2": "Pinili mo",
       "your_response": "Ang iyong tugon",
       "your_response_to_question": "Ang iyong tugon sa tanong",
-      "your_teacher_will_release_feedback_after": "Ilalabas ng iyong guro ang puna pagkatapos ng pagsusumite."
+      "your_teacher_will_release_feedback_after": "Ilalabas ng iyong guro ang puna pagkatapos ng pagsusumite.",
+      "hide_translations_from_students": "Itago ang mga salin mula sa mga mag-aaral",
+      "hide_translations_from_students_help": "Hindi maaaring i-on ng mga mag-aaral ang mga salin, kabilang sa mga live na pagsusulit, Concept Quest, at mga kopyang pang-mag-aaral na ini-print o dina-download mo. Panatilihing naka-off ito kung may mag-aaral na umaasa sa mga salin. Kung naibahagi mo na ang pagtatayang ito, ibahagi itong muli.",
+      "translations_hidden_from_students": "Nakatago ang mga salin sa mga mag-aaral",
+      "coop_mystery": "Kooperatibong misteryo",
+      "sprint_or_race": "Solong takbo o live na karera",
+      "solo_or_class": "Solo o buong klase"
     },
     "a11y_retry": "Subukan muli ang gawain. I-reset ang lahat ng tugon at simulan muli ang gawain.",
     "a11y_show_solution": "Ipakita ang solusyon. Mamarkahan ang gawain ng tamang solusyon nito.",
@@ -18789,7 +18839,18 @@
     "undo_remove": "I-undo ang pag-alis",
     "your_recall": "Ang iyong naalala",
     "add_first_question": "Idagdag ang iyong unang tanong",
-    "empty_edit_hint": "Simulan ang paggawa ng iyong mga Q&A card sa ibaba."
+    "empty_edit_hint": "Simulan ang paggawa ng iyong mga Q&A card sa ibaba.",
+    "show_supporting_text": "Ipakita ang sumusuportang teksto",
+    "hide_supporting_text": "Itago ang sumusuportang teksto",
+    "show_supporting_tip": "Ipakita ang mga sipi mula sa sanggunian na sumusuporta sa bawat binuksang sagot",
+    "hide_supporting_tip": "Itago ang mga sumusuportang sipi sa mga binuksang sagot",
+    "supporting_shown_sr": "Pinagana ang sumusuportang teksto para sa mga binuksang sagot.",
+    "supporting_hidden_sr": "Nakatago ang sumusuportang teksto.",
+    "supporting_verified": "Nagtugma sa sanggunian (Talata {n})",
+    "supporting_suggested": "Katugmang bahagi sa sanggunian (Talata {n} — tiyakin sa babasahin)",
+    "supporting_unmatched": "Nakatalang tala ng ebidensya (hindi tugma ang eksaktong salita sa ibinigay na sanggunian)",
+    "supporting_recorded_only": "Nakatalang sanggunian (ilakip ang tekstong pinagmulan upang matiyak sa konteksto)",
+    "supporting_none": "Walang nahanap na katugmang bahagi sa ibinigay na sanggunian."
   },
   "analysis": {
     "passage_versions_not_needed": "Hindi kailangan",
@@ -19039,7 +19100,12 @@
     "mode_switched_paragraph_sr": "Lumipat sa mode na Balangkas ng Talata.",
     "mode_toggle_aria": "Format ng gabay sa pagsulat",
     "remove_prompt": "Alisin ang gabay",
-    "removed_prompt_sr": "Inalis ang gabay sa pagsulat."
+    "removed_prompt_sr": "Inalis ang gabay sa pagsulat.",
+    "rubric_check_note": "Mabilis na paunang pagsusuri kung paano tumutugma ang sulatin sa rubrik. Maaaring magkamali ang AI, kaya basahin muna mismo ang gawa bago magpasya ng marka.",
+    "hide_translations_from_students_help": "Hindi maaaring i-on ng mga mag-aaral ang mga salin, kabilang sa mga kopyang pang-mag-aaral na ini-print o dina-download mo. Panatilihing naka-off ito kung may mag-aaral na umaasa sa mga salin. Kung naibahagi mo na ang mapagkukunang ito, ibahagi itong muli.",
+    "supported_draft_label": "Progreso ng burador na may gabay:",
+    "supported_draft_disclaimer": "Ipinapakita ng puna ang iyong burador na isinulat gamit ang mga balangkas at panimula ng pangungusap. Ang pagtugon sa pamantayan ng burador ay nagpapakita ng matatag na pagsulong na may gabay ngunit hindi pa nangangahulugang ganap na nakapag-iisa.",
+    "unmet_criteria_note": "Mga pamantayang mababa pa sa target (kailangan ng 70%+ sa bawat isa upang matugunan ang pamantayan ng burador na may gabay):"
   },
   "brainstorm": {
     "title": "Mga Aktibidad",
@@ -19332,7 +19398,8 @@
       "no_issue": "Pagsusuri ng AI: walang minarkahang isyu",
       "partial": "Sinuri ng AI ang {checked} sa {total} item; {count} ang minarkahan. Hindi nasuri ang mga natitirang item.",
       "running": "Pinatatakbo ang pagsusuri ng AI",
-      "tooltip": "Hilingin sa AI na suriin ang mga item na ito. Walang panlabas na pinagmulan na sinusuri."
+      "tooltip": "Hilingin sa AI na suriin ang mga item na ito. Walang panlabas na pinagmulan na sinusuri.",
+      "failed": "Hindi mapatakbo ang pagsusuri ng AI ngayon. Subukan muli mamaya, o suriin ang mga aytem batay sa iyong mga sanggunian."
     },
     "all_hidden_sr": "Nakatago lahat ng hakbang.",
     "all_revealed_sr": "Ibinunyag lahat ng hakbang.",
@@ -22323,7 +22390,13 @@
     "unable_to_read_image": "Hindi mabasa ang larawan",
     "words_short": "{n}s",
     "links_hint": "Idikit ang mga URL ng dokumento, isa bawat linya",
-    "sources_hint": "Idikit ang mga pangunahing sanggunian na pinaghihiwalay ng ---"
+    "sources_hint": "Idikit ang mga pangunahing sanggunian na pinaghihiwalay ng ---",
+    "reliability_for_question_label": "Mapagkakatiwalaan para sa aling tanong o pahayag?",
+    "reliability_for_question_hint": "Ang isang may-pinapanigan o opinyonadong sanggunian ay maaaring hindi gaanong mapagkakatiwalaan para sa mga obhetibong katotohanan, ngunit mapagkakatiwalaang ebidensya pa rin ng pinaniniwalaan ng may-akda o pangkat nito.",
+    "reliability_for_question_placeholder": "Hal., Mapagkakatiwalaan sa pagpapakita ng pananaw ng may-akda, hindi gaanong mapagkakatiwalaan sa eksaktong bilang...",
+    "from_lesson_glossary": "Mula sa Glosaryo ng Aralin",
+    "excerpt_scope_cut_note": "Sinuri ng AI ang unang {kept} sa {total} karakter ng siping ito. Suriin nang direkta ang nalaktawang teksto.",
+    "excerpt_scope_multi_cut_note": "Pinaikli ang isa o higit pang mahabang sipi para sa pagsusuri ng AI. Suriin nang direkta ang nalaktawang teksto."
   },
   "concept_map": {
     "toolbar": {
@@ -34675,7 +34748,17 @@
       "the_protected_report_could_not_be": "Hindi mai-save ang protektadong ulat. Panatilihing bukas ang workspace na ito at subukan muli.",
       "the_protected_workspace_could_not_approve": "Hindi maaprubahan ng protektadong workspace ang pag-export na ito.",
       "the_protected_workspace_could_not_load": "Hindi mai-load ang protektadong workspace. Nananatiling sarado ang mga klinikal na rekord."
-    }
+    },
+    "toast_translated_html_downloaded": "Na-download ang isinaling HTML na burador.",
+    "toast_could_not_download_translated_draft": "Hindi ma-download ang isinaling burador.",
+    "toast_popup_blocked_downloaded_html": "Naka-block ang mga pop-up — nag-download na lang ng napi-print na HTML file.",
+    "toast_print_fallback_html_downloaded": "Hindi masimulan ang pag-print — nag-download na lang ng napi-print na HTML file.",
+    "safety_disclosure_heading": "May natukoy na posibleng usapin sa kaligtasan o krisis sa mga klinikal na tala",
+    "safety_disclosure_body": "Suriin kaagad ang protokol ng paaralan sa kaligtasan at sapilitang pag-uulat. Agarang suporta sa krisis: tumawag o mag-text sa 988 (Suicide & Crisis Lifeline), mag-text ng HOME sa 741741 (Crisis Text Line), o tumawag sa 911 sa emerhensiya.",
+    "aria_print_unreviewed_translated_draft": "I-print ang hindi pa nasusuring isinaling burador",
+    "print_translated": "I-print",
+    "aria_download_unreviewed_translated_html": "I-download ang hindi pa nasusuring isinaling HTML",
+    "download_html": "HTML"
   },
   "learning_hub": {
     "title": "Pag-aaral mga kasangkapan",
@@ -38438,7 +38521,8 @@
       "value1_tab_stop": "Tab stop na {value1}",
       "word_count_goal_progress": "Progreso ng target na bilang ng salita",
       "zoom_in": "Palakihin",
-      "zoom_out": "Paliitin"
+      "zoom_out": "Paliitin",
+      "dismiss_brand_tip": "Isara ang tip sa tatak ng paaralan"
     },
     "10_xxxx_xxxxx": "10.xxxx/xxxxx",
     "23_or_chap_2": "23 o kab. 2",
@@ -39655,7 +39739,25 @@
     "glossary_display_quick": "Mode ng pagpapakita ng glosaryo",
     "preview_interaction_mode": "Mode ng pakikipag-ugnayan sa preview",
     "test_interactive_mode_title": "Subukan ang mga interaktibong elemento tulad ng pagsusulit at audio",
-    "timeline_display_quick": "Mode ng pagpapakita ng timeline"
+    "timeline_display_quick": "Mode ng pagpapakita ng timeline",
+    "vp_adjust_dialog": "Isaayos ang mga label ng larawan",
+    "vp_adjust_instructions": "Hilahin ang isang label o ang tuldok ng angkla nito. Ginagalaw ng mga arrow key ang nakatuong aytem; pindutin nang matagal ang Shift para sa mas malaking hakbang. Ina-update ng Ilapat ang dokumentong ito at sine-save ang mga posisyon sa mapagkukunan.",
+    "vp_adjust_status_anchor": "Angkla para sa “{label}”: {x}% pahalang, {y}% pababa",
+    "vp_adjust_status_label": "Label na “{label}”: {x}% pahalang, {y}% pababa",
+    "vp_adjust_anchor_aria": "Punto ng angkla para sa “{label}”. Gamitin ang mga arrow key upang igalaw ito.",
+    "vp_adjust_unnamed": "Label",
+    "vp_adjust_label_aria": "Label na “{label}”. Gamitin ang mga arrow key upang igalaw ito.",
+    "vp_adjust_load_failed": "Nabigong i-load ang larawan. Isara ito at subukan muli.",
+    "vp_adjust_apply": "Ilapat",
+    "vp_adjust_add_anchor": "Magdagdag ng punto ng angkla",
+    "vp_adjust_reset": "I-reset",
+    "vp_adjust_cancel": "Kanselahin",
+    "vp_adjust_anchor_added": "Naidagdag ang punto ng angkla para sa “{label}”. Hilahin ito patungo sa bahaging tinutukoy nito.",
+    "vp_adjust_reset_done": "Bumalik ang mga label sa dati nitong posisyon nang buksan ito.",
+    "vp_adjust_saved": "Nai-save ang mga posisyon ng label sa mapagkukunang ito.",
+    "vp_adjust_document_only": "Sa dokumentong ito lamang ginalaw ang mga label. Hindi ito nai-save sa mapagkukunan.",
+    "vp_adjust_button": "Isaayos ang mga label",
+    "vp_adjust_button_title": "Igalaw ang mga label at mga punto ng angkla sa larawang ito"
   },
   "math_fluency": {
     "sr_aloud_title": "Basahin nang malakas ang grid",
@@ -42804,7 +42906,9 @@
     "solo_your_order": "Ang iyong pagkakasunod-sunod",
     "undo_boundary": "Magagamit ang i-undo hanggang sa susunod na natapos na turno ng mag-aaral o paglipat ng silid.",
     "unnamed_learner": "Mag-aaral",
-    "waiting_submissions": "{done}/{total} handa na"
+    "waiting_submissions": "{done}/{total} handa na",
+    "encounter_questions_remaining": "Binabantayan pa ng kalabang ito ang {count} pang tanong, kaya bahagi lamang ng tira ang tumama.",
+    "shared_turn_note": "Pinagsasaluhan ng iyong klase ang bawat tira: ang tama, paggaling, at kalasag ay nakabatay sa bahagi ng mga tamang sagot."
   },
   "share_collect": {
     "about_survey_label": "Tungkol sa sarbey na ito (opsyonal, ipinapakita sa mga sasagot)",
@@ -47790,7 +47894,8 @@
     "replace_starter": "Sa Code.gs, piliin ang lahat ng panimulang code gamit ang Ctrl+A (Cmd+A sa Mac). I-paste ang kinopyang script at i-save. Palitan ang pangalan ng proyekto ng “AlloFlow Class Mailbox”.",
     "admin_from_properties": "Sa Mga Setting ng Proyekto → Mga katangian ng script, kopyahin ang halaga ng admin sa patlang na Admin token sa ibaba. Panatilihin itong lihim. Hindi makagagawa ng token ang mga pampublikong kahilingan sa web.",
     "admin_autofill": "Admin token (kusang napupunan kapag kinopya mo ang script, o puwede mong i-paste ang dati nang token)",
-    "update_setup_notice": "Mag-update sa v{version} para gawing mas madali ang pag-set up ng admin at ayusin ang mga problema sa seguridad at pagkapribado. Mananatili ang mga dati nang token, file sa Drive at datos ng klase. Panatilihin ang parehong URL ng deployment."
+    "update_setup_notice": "Mag-update sa v{version} para gawing mas madali ang pag-set up ng admin at ayusin ang mga problema sa seguridad at pagkapribado. Mananatili ang mga dati nang token, file sa Drive at datos ng klase. Panatilihin ang parehong URL ng deployment.",
+    "live_retry": "Hindi ma-load ang Live Mailbox. Awtomatikong sinusubukang muli."
   },
   "standards_finder": {
     "ambiguous_framework": "Maraming eksaktong tugma. Piliin ang nilalayong balangkas.",
@@ -50458,7 +50563,14 @@
     "transfer_practice_help": "Gumawa ng sarili mong halimbawa para sa isa sa mga konseptong ito. Ipaliwanag kung ano ang nananatiling pareho at ano ang nagbabago. Walang marka ang tugong ito sa paglilipat ng kaalaman; hindi magbabago ang mga resulta ng laro.",
     "transfer_practice_review": "Naipaliwanag ko ang ugnayan at nasuri ito laban sa ebidensya ng aralin.",
     "transfer_practice_reviewed": "Naitala ang pansariling pagsusuri. Maaaring talakayin ng guro ang pangangatwiran kasama mo; walang ibinigay na marka ng katumpakan.",
-    "transfer_practice_title": "Gamitin ang ideya sa isang bagong sitwasyon"
+    "transfer_practice_title": "Gamitin ang ideya sa isang bagong sitwasyon",
+    "err_invalid_puzzle_activity": "Hindi wastong aktibidad ng puzzle",
+    "err_invalid_allocate_activity": "Hindi wastong aktibidad ng paglalaan",
+    "err_invalid_challenge_activity": "Hindi wastong aktibidad ng hamon",
+    "err_missing_location_or_icon": "Walang lokasyon o icon",
+    "err_provide_three_projects_choose_two": "Magbigay ng tatlong proyekto; pipili ang mga manlalaro ng hindi bababa sa dalawa.",
+    "err_return_launch_device_restart": "Bumalik sa device na naglunsad ng board na ito bago ito i-restart.",
+    "err_answer_key_on_launch_device": "Ang susi sa pagwawasto para sa live na board na ito ay nakaimbak sa device na naglunsad nito. Bumalik sa device na iyon o i-restart ang board."
   },
   "word_practice": {
     "title": "I-present at I-export",
@@ -51009,7 +51121,10 @@
       "workspace": "Espasyo ng paglutas ng suliranin ng mag-aaral",
       "writing_space": "Espasyo sa pagsulat",
       "download_html": "📄 I-download ang kopyang HTML",
-      "html_downloaded": "Na-download ang portfolio na HTML ng Applied Challenge."
+      "html_downloaded": "Na-download ang portfolio na HTML ng Applied Challenge.",
+      "html_failed": "Hindi ma-download ang HTML portfolio ng Applied Challenge.",
+      "popup_fallback": "Naka-block ang pop-up — nag-download na lang ng napi-print na HTML.",
+      "print_failed": "Hindi mabuksan ang preview ng pag-print."
     },
     "family": {
       "decide": {
@@ -51076,7 +51191,9 @@
       "question": "Pag-isipan",
       "request": "Humingi ng puna ng AI na una ang kalakasan",
       "return": "Bumalik sa puna",
-      "strength": "Isang kalakasan"
+      "strength": "Isang kalakasan",
+      "originality_title": "Pagsusuri ng pagiging orihinal:",
+      "originality_note": "Malalaking bahagi ang eksaktong tumugma sa teksto ng aralin nang walang panipi. Lagyan ng panipi ang maiikling sipi at ipaliwanag ang ugnayan gamit ang sarili mong salita."
     },
     "feedback_status": {
       "developing": "Umuunlad",
@@ -52761,7 +52878,18 @@
     "target_worked": "Nasanay o na-personalize",
     "visual_remove_confirm": "Oo, alisin",
     "visual_remove_confirm_prompt": "Alisin ang larawang ito?",
-    "pictures_progress": "Mga Larawan"
+    "pictures_progress": "Mga Larawan",
+    "stop_reading": "Ihinto",
+    "export_popup_fallback": "Naka-block ang pop-up — nag-download na lang ng napi-print na HTML.",
+    "export_print_failed": "Hindi mabuksan ang preview ng pag-print.",
+    "feedback_verbatim_notice": "Kinopya ng iyong burador ang mga katotohanan ng aralin nang salita-sa-salita sa halip na gawing palatandaan ng pag-alala. Subukan ang akronim, paghahambing, o sarili mong pananalita.",
+    "export_apply_heading": "Ilapat ito",
+    "export_apply_lines": "Sagot sa paglalapat",
+    "export_coach_hint_label": "Gabay ng coach:",
+    "export_check_apply_heading": "Suriin at Ilapat",
+    "export_recall_prompt_label": "Pagsusuri ng pag-alala:",
+    "export_apply_prompt_label": "Paglalapat:",
+    "export_apply_guidance_label": "Patnubay:"
   },
   "studio_response": {
     "conflict": "Kailangang suriin ang mga hindi pa naka-save na pagbabago",
@@ -55747,7 +55875,8 @@
       "updated_preset": "Na-update ang preset na \"",
       "value_matches_numeric_key_but_expected": "Tugma ang halaga sa numerong susi, ngunit ang inaasahang yunit",
       "value_matches_numeric_key_but_the": "Tugma ang halaga sa numerong susi, ngunit ang kinakailangang yunit (",
-      "view": "Tingnan"
+      "view": "Tingnan",
+      "notes_ai_grading": "Isama ang mga na-type na tala sa pag-aaral sa pagmamarka ng AI (naka-off: ikaw mismo ang magsusuri ng mga tala)"
     }
   },
   "canvas_recovery": {

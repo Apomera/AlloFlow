@@ -559,7 +559,7 @@ function AssignmentCenterModal({
           </div>
         </div>
 
-        <section className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-4" aria-labelledby="activity-setup-title">
+        <section className="mt-4 rounded-xl border border-sky-200 bg-sky-50 p-4" aria-labelledby="activity-setup-title" data-help-key="assignment_center_activity_setup">
             <h3 id="activity-setup-title" className="text-sm font-black text-slate-900">
               {tx('share_collect.setup_title', 'Add a shared activity')}
             </h3>
@@ -570,6 +570,7 @@ function AssignmentCenterModal({
             <label className="mt-3 block text-xs font-black text-slate-700">
               {tx('share_collect.activity_label', 'Activity')}
               <select
+                data-help-key="assignment_center_activity_type"
                 value={activityEnabled ? activityType : ''}
                 onChange={handleActivityTypeChange}
                 className="mt-1 min-h-11 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-sm font-semibold text-slate-800"
@@ -667,6 +668,7 @@ function AssignmentCenterModal({
                     <label className="mt-3 block text-xs font-black text-slate-700">
                       {tx('share_collect.identity_voting_label', 'Who is voting')}
                       <select
+                        data-help-key="assignment_center_identity_mode"
                         value={String(activityIdentityMode || '')}
                         onChange={event => onActivityChange({ identityMode: event.target.value })}
                         className="mt-1 min-h-11 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-sm font-semibold text-slate-800"
@@ -719,7 +721,7 @@ function AssignmentCenterModal({
 
                 {activityType === 'survey' && (
                   <>
-                    <div className="mt-3 space-y-2">
+                    <div className="mt-3 space-y-2" data-help-key="assignment_center_survey_builder">
                       {safeSurveyItems.map((rawSurveyItem, surveyIndex) => {
                         const surveyItem = rawSurveyItem && typeof rawSurveyItem === 'object' ? rawSurveyItem : {};
                         return (
@@ -876,6 +878,7 @@ function AssignmentCenterModal({
                     <label className="mt-3 block text-xs font-black text-slate-700">
                       {tx('share_collect.identity_answer_label', 'Who is answering')}
                       <select
+                        data-help-key="assignment_center_identity_mode"
                         value={String(activityIdentityMode || '')}
                         onChange={event => onActivityChange({ identityMode: event.target.value })}
                         className="mt-1 min-h-11 w-full rounded-md border border-sky-300 bg-white px-2 py-2 text-sm font-semibold text-slate-800"
@@ -912,6 +915,7 @@ function AssignmentCenterModal({
 
                 <button
                   type="button"
+                  data-help-key="assignment_center_create_link"
                   onClick={onCreateLink}
                   disabled={createDisabled}
                   className={`mt-4 min-h-11 w-full rounded-lg bg-sky-700 px-3 py-2 text-sm font-black text-white hover:bg-sky-800 disabled:cursor-not-allowed disabled:opacity-50 ${focusBtn}`}
@@ -945,7 +949,7 @@ function AssignmentCenterModal({
           <p className="text-xs text-indigo-900">
             {tx('share_collect.privacy_note', 'Only aggregate counts and moderation totals are cached or exported; response text, links, private keys, and participant tokens stay out of reports.')}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-2" data-help-key="assignment_center_filter_toolbar">
             <label className="text-xs font-black uppercase text-indigo-900 inline-flex items-center">
               {tx('share_collect.show_label', 'Show')}
               <select
@@ -993,6 +997,7 @@ function AssignmentCenterModal({
               <label htmlFor="assignment-center-search" className="sr-only">{tx('share_collect.search_assignments_aria', 'Search assignments')}</label>
               <input
                 id="assignment-center-search"
+                data-help-key="assignment_center_search"
                 type="search"
                 value={rowQuery}
                 onChange={event => setRowQuery(event.target.value)}
@@ -1149,7 +1154,7 @@ function AssignmentCenterModal({
                   <span className="font-bold text-slate-700">{view.linkLabel || tx('share_collect.private_link_label', 'Private assignment link')}</span>
                   {!closed ? ` · ${tx('share_collect.use_copy_active_link', 'Use Copy active link below to share the URL.')}` : ''}
                 </p>
-                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" data-help-key="assignment_center_row_actions">
                   <button
                     type="button"
                     disabled={closed || actionBusy || typeof view.onManage !== 'function'}

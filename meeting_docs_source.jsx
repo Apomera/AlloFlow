@@ -1228,7 +1228,7 @@ function MeetingDocsPanel(props) {
           {tab === 'new' && !draft && !tplDraft && (
             <div>
               <h3 className="text-sm font-bold text-slate-700 mb-2">{tt('meetdocs.pick_template', 'Pick a format')}</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-help-key="meetdocs_template_picker">
                 {allTemplates.map((tpl) => (
                   <button key={tpl.id} type="button" onClick={() => startDraft(tpl.id)}
                     className="min-h-11 p-3 rounded-xl border border-indigo-300 bg-white hover:bg-indigo-50 text-left">
@@ -1323,12 +1323,12 @@ function MeetingDocsPanel(props) {
                   {draft.maskNames.length > 0 ? (' · ' + draft.maskNames.length + ' ' + tt('meetdocs.masked_count_short', 'masked locally')) : ''}
                 </span>
               </div>
-              <textarea id="meetdocs-raw" rows={9} value={draft.rawText}
+              <textarea id="meetdocs-raw" data-help-key="meetdocs_raw_notes" rows={9} value={draft.rawText}
                 onChange={(e) => setDraft((d) => ({ ...d, rawText: e.target.value }))}
                 placeholder={tt('meetdocs.raw_placeholder', 'Paste your typed notes, bullet fragments, or a meeting transcript here…')}
                 className="w-full text-sm border border-slate-300 rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
 
-              <div className="mt-2 bg-white border border-slate-300 rounded-xl p-3">
+              <div className="mt-2 bg-white border border-slate-300 rounded-xl p-3" data-help-key="meetdocs_name_masking">
                 <h4 className="text-xs font-bold text-slate-700">{tt('meetdocs.mask_title', 'Names to mask before the AI call')}</h4>
                 <p className="text-xs text-slate-600">{tt('meetdocs.mask_note', 'Each name is replaced with a code (Person A, Person B…) on this device before anything is sent, and restored locally in the result. Add every student, family, and staff name that appears in your notes.')}</p>
                 <div className="mt-1.5 flex gap-2">
@@ -1364,7 +1364,7 @@ function MeetingDocsPanel(props) {
                 </div>
               )}
 
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2" data-help-key="meetdocs_convert_actions">
                 {_meetdocsAiUsable('text', callGemini) && (
                   <button type="button" disabled={aiBusy} onClick={convertAi}
                     className={'min-h-11 px-3 py-2 rounded-lg text-white text-sm font-bold disabled:opacity-60 disabled:cursor-wait ' + (armUnmaskedAi ? 'bg-amber-700 hover:bg-amber-800' : 'bg-indigo-600 hover:bg-indigo-700')}>
@@ -1386,7 +1386,7 @@ function MeetingDocsPanel(props) {
 
           {tab === 'new' && draft && draft.stage === 'review' && draftTemplate && (
             <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex items-center justify-between gap-2 mb-2" data-help-key="meetdocs_review_save">
                 <p className="text-sm font-bold text-slate-800">{draftTemplate.name} <span className="font-normal text-xs text-slate-600">— {tt('meetdocs.review_hint', 'review and edit before saving')}</span></p>
                 <div className="flex gap-2">
                   <button type="button" onClick={() => setDraft((d) => ({ ...d, stage: 'input' }))} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-600 text-sm font-bold hover:bg-slate-100">{tt('meetdocs.back_input', 'Back to notes')}</button>
@@ -1445,7 +1445,7 @@ function MeetingDocsPanel(props) {
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <button type="button" onClick={() => setViewId(null)} className="min-h-11 px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50"><span aria-hidden="true">←</span> {tt('meetdocs.back_meetings', 'All meetings')}</button>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2" data-help-key="meetdocs_saved_export">
                   <button
                     type="button"
                     data-meetdocs-copy-summary="true"
@@ -1556,7 +1556,7 @@ function MeetingDocsPanel(props) {
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h3 className="text-sm font-bold text-slate-700">{tt('meetdocs.actions_title', 'Action items across meetings')}</h3>
                 {rollup.length >= 2 && (
-                  <div data-meetdocs-actions-filter="true" className="flex flex-wrap items-center gap-1.5">
+                  <div data-meetdocs-actions-filter="true" data-help-key="meetdocs_actions_rollup" className="flex flex-wrap items-center gap-1.5">
                     {[
                       { id: 'all', label: tt('meetdocs.filter_all', 'All') + ' (' + rollup.length + ')' },
                       { id: 'open', label: tt('meetdocs.filter_open', 'Open') + ' (' + openCount + ')' },

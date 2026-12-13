@@ -678,7 +678,7 @@ function PersonaWorkspaceView({
                                                             data-persona-starter-question-input={qIdx}
                                                             value={questionText || ''}
                                                             maxLength={500}
-                                                            placeholder="e.g. Why did you take that risk in ¶2?"
+                                                            placeholder={workspaceLabel('starter_question_placeholder', 'e.g. Why did you take that risk in ¶2?')}
                                                             onChange={(event) => {
                                                                 if (typeof updatePersonaTeacherEditor !== 'function') return;
                                                                 updatePersonaTeacherEditor({

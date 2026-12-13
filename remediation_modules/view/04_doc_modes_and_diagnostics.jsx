@@ -131,6 +131,86 @@ on('allo-rd-stop','click',function(){if(synth)synth.cancel();});
 apply();
 })();
 `;
+function _readerSha256Base64(str) {
+  const bytes = [];
+  for (let i = 0; i < str.length; i++) {
+    let c = str.charCodeAt(i);
+    if (c >= 0xD800 && c <= 0xDBFF && i + 1 < str.length) {
+      const c2 = str.charCodeAt(i + 1);
+      if (c2 >= 0xDC00 && c2 <= 0xDFFF) { c = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00); i++; }
+    }
+    if (c < 0x80) bytes.push(c);
+    else if (c < 0x800) bytes.push(0xC0 | (c >> 6), 0x80 | (c & 0x3F));
+    else if (c < 0x10000) bytes.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
+    else bytes.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 0x3F), 0x80 | ((c >> 6) & 0x3F), 0x80 | (c & 0x3F));
+  }
+  const bitLen = bytes.length * 8;
+  bytes.push(0x80);
+  while ((bytes.length % 64) !== 56) bytes.push(0);
+  const hi = Math.floor(bitLen / 0x100000000), lo = bitLen >>> 0;
+  bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255, (lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2,
+  ];
+  let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+  const W = new Array(64);
+  for (let o = 0; o < bytes.length; o += 64) {
+    for (let i = 0; i < 16; i++) W[i] = ((bytes[o+i*4]<<24)|(bytes[o+i*4+1]<<16)|(bytes[o+i*4+2]<<8)|bytes[o+i*4+3]) >>> 0;
+    for (let i = 16; i < 64; i++) {
+      const s0 = ((W[i-15]>>>7)|(W[i-15]<<25))^((W[i-15]>>>18)|(W[i-15]<<14))^(W[i-15]>>>3);
+      const s1 = ((W[i-2]>>>17)|(W[i-2]<<15))^((W[i-2]>>>19)|(W[i-2]<<13))^(W[i-2]>>>10);
+      W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+    }
+    let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = ((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+      const ch = (e&f)^((~e)&g);
+      const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+      const S0 = ((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+      const maj = (a&b)^(a&c)^(b&c);
+      const t2 = (S0 + maj) >>> 0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    h0=(h0+a)>>>0;h1=(h1+b)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;h4=(h4+e)>>>0;h5=(h5+f)>>>0;h6=(h6+g)>>>0;h7=(h7+h)>>>0;
+  }
+  const digest = [];
+  for (const v of [h0,h1,h2,h3,h4,h5,h6,h7]) digest.push((v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255);
+  const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+  let b64 = '';
+  for (let i = 0; i < digest.length; i += 3) {
+    const x0 = digest[i], x1 = i + 1 < digest.length ? digest[i + 1] : 0, x2 = i + 2 < digest.length ? digest[i + 2] : 0;
+    b64 += alpha[x0 >> 2] + alpha[((x0 & 3) << 4) | (x1 >> 4)] + (i + 1 < digest.length ? alpha[((x1 & 15) << 2) | (x2 >> 6)] : '=') + (i + 2 < digest.length ? alpha[x2 & 63] : '=');
+  }
+  return b64;
+}
+function _authorizeReaderScriptInCsp(html, scriptSource) {
+  const hashToken = "'sha256-" + _readerSha256Base64(scriptSource) + "'";
+  return html.replace(/<meta\b[^>]*http-equiv\s*=\s*(?:"Content-Security-Policy"|'Content-Security-Policy')[^>]*>/gi, function (metaTag) {
+    return metaTag.replace(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i, function (_m, dq, sq) {
+      const quote = dq !== undefined ? '"' : "'";
+      const raw = (dq !== undefined ? dq : sq) || '';
+      if (raw.indexOf(hashToken) !== -1) return 'content=' + quote + raw + quote;
+      let next;
+      if (/(?:^|;)\s*script-src\b/i.test(raw)) {
+        next = raw.replace(/((?:^|;)\s*script-src\b)([^;]*)/i, function (_sm, prefix, val) {
+          const cleaned = String(val || '').replace(/\s*'none'\s*/gi, ' ').trim();
+          return prefix + ' ' + (cleaned ? cleaned + ' ' : '') + hashToken;
+        });
+      } else {
+        const trimmed = raw.trim();
+        next = trimmed ? (trimmed.replace(/;?\s*$/, '; ') + 'script-src ' + hashToken + ';') : ('script-src ' + hashToken + ';');
+      }
+      return 'content=' + quote + next + quote;
+    });
+  });
+}
 function _wrapAsReaderApp(html, opts) {
   try {
     if (!html || typeof html !== 'string') return html;
@@ -138,7 +218,7 @@ function _wrapAsReaderApp(html, opts) {
     const styleTag = '<style id="allo-reader-style">' + _READER_APP_CSS + '</style>';
     const barHtml = _buildReaderAppBar();
     const scriptTag = '<script id="allo-reader-script">' + _READER_APP_JS + '<' + '/script>';
-    let out = html;
+    let out = _authorizeReaderScriptInCsp(html, _READER_APP_JS);
     if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, function () { return styleTag + '</head>'; });
     else out = styleTag + out;
     if (/<body[^>]*>/i.test(out)) out = out.replace(/<body[^>]*>/i, function (m) { return m + barHtml; });
@@ -494,7 +574,18 @@ function _alloProjectSpeech(root, fallback) {
       return alt;
     };
     if (tag === 'sup' || tag === 'sub') {
-      if (!el.textContent.trim() || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+      const supText = (el.textContent || '').trim();
+      if (!supText || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+      // Preserve English ordinal suffixes (1st, 2nd, 3rd, 4th, 21st...) as natural words
+      // instead of inserting "superscript" ("4th Grade", not "4 superscript th Grade").
+      if (tag === 'sup' && base === 'en' && /^(?:st|nd|rd|th)$/i.test(supText)) {
+        const prev = el.previousSibling;
+        const prevText = prev && prev.nodeType === 3 ? String(prev.nodeValue || '') : (prev && prev.textContent ? String(prev.textContent) : '');
+        if (/\d\s*$/.test(prevText)) {
+          _alloStaticContainer(doc, el, 'span');
+          return;
+        }
+      }
       const container = _alloStaticContainer(doc, el, 'span');
       container.prepend(' ' + (tag === 'sup' ? cue(3, '^') : cue(4, '_')) + ' ');
       container.append(' ');
@@ -556,7 +647,7 @@ function _narrationPrepareDocument(doc, options) {
     p.textContent = (btn.textContent || '').replace(/\s+/g, ' ').trim();
     btn.replaceWith(p);
   });
-  doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach(node=>node.remove());
+  doc.querySelectorAll('script,style,button,input,select,textarea,audio,video,template,[hidden],[aria-hidden="true"],.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],[data-allo-footnote-backlink],details.allo-math-source,.allo-skip-link,a.skip-link,#allo-reader-bar,#allo-reader-ruler,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-latex-src],del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach(node=>node.remove());
   doc.querySelectorAll('[style]').forEach(node=>{if(node.style.display==='none'||node.style.visibility==='hidden')node.remove();});
   _replaceAccessibleMathAndSvgForSpeech(doc.body || doc, { doc, includeTeacherOnly: !!(options && options.includeTeacherOnly), preserveLanguageNodes: !!(options && options.languageRuns) });
 }
@@ -726,10 +817,11 @@ async function _epubCoreAudioBlob(blob) {
   }
   let fmt = null, dataStart = 0, dataLen = 0;
   for (let pos = 12; pos + 8 <= bytes.length;) {
-    const size = bytes[pos + 4] | (bytes[pos + 5] << 8) | (bytes[pos + 6] << 16) | (bytes[pos + 7] << 24);
+    const size = (bytes[pos + 4] | (bytes[pos + 5] << 8) | (bytes[pos + 6] << 16) | (bytes[pos + 7] << 24)) >>> 0;
+    if (pos + 8 + size > bytes.length) break;
     if (bytes[pos] === 0x66 && bytes[pos + 1] === 0x6d && bytes[pos + 2] === 0x74 && bytes[pos + 3] === 0x20 && size >= 16) {
       fmt = { format: bytes[pos + 8] | (bytes[pos + 9] << 8), channels: bytes[pos + 10] | (bytes[pos + 11] << 8),
-        sampleRate: bytes[pos + 12] | (bytes[pos + 13] << 8) | (bytes[pos + 14] << 16) | (bytes[pos + 15] << 24),
+        sampleRate: (bytes[pos + 12] | (bytes[pos + 13] << 8) | (bytes[pos + 14] << 16) | (bytes[pos + 15] << 24)) >>> 0,
         bits: bytes[pos + 22] | (bytes[pos + 23] << 8) };
     }
     if (bytes[pos] === 0x64 && bytes[pos + 1] === 0x61 && bytes[pos + 2] === 0x74 && bytes[pos + 3] === 0x61) { dataStart = pos + 8; dataLen = Math.min(size, bytes.length - dataStart); break; }
@@ -1134,18 +1226,18 @@ function PdfDiagnosticsLog(props) {
     >
       <div className="flex items-center gap-2 px-3 py-2 border-b border-slate-700">
         <span className="text-sm font-semibold flex items-center gap-1.5"><span aria-hidden="true">🔧</span>{t('pdf_audit.diag.title') || 'Pipeline diagnostics'}</span>
-        <span className="text-[11px] text-slate-400">{rows.length}{warnOnly ? '' : '/' + all.length} {t('pdf_audit.diag.lines') || 'lines'}</span>
-        <label className="ml-auto flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer select-none">
+        <span className="text-[11px] text-slate-300">{warnOnly ? rows.length + '/' + all.length : String(rows.length)} {t('pdf_audit.diag.lines') || 'lines'}</span>
+        <label className="ml-auto flex items-center gap-1 text-[11px] text-slate-200 cursor-pointer select-none">
           <input type="checkbox" checked={warnOnly} onChange={(e) => setWarnOnly(e.target.checked)} className="accent-amber-500" />
           {t('pdf_audit.diag.warn_only') || 'Warnings only'}
         </label>
       </div>
       <div ref={scrollRef} onScroll={(e) => { const el = e.currentTarget; try { stickRef.current = (el.scrollHeight - el.scrollTop - el.clientHeight) < 48; } catch (_) {} }} className="flex-1 overflow-y-auto px-3 py-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words">
         {rows.length === 0
-          ? <div className="text-slate-500 italic">{t('pdf_audit.diag.empty') || 'No log entries yet — run a remediation and they will appear here live.'}</div>
+          ? <div className="text-slate-300 italic">{t('pdf_audit.diag.empty') || 'No log entries yet — run a remediation and they will appear here live.'}</div>
           : rows.map((e, i) => (
-              <div key={i} className={e.level === 'warn' ? 'text-amber-300' : 'text-slate-400'}>
-                <span className="text-slate-600">{_time(e)}</span>{' '}{e.msg}
+              <div key={i} className={e.level === 'warn' ? 'text-amber-300' : 'text-slate-200'}>
+                <span className="text-slate-400">{_time(e)}</span>{' '}{e.msg}
               </div>
             ))}
       </div>
@@ -1183,4 +1275,520 @@ function PdfDiagnosticsLog(props) {
     </div>
   );
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+ * Part 5 (2026-12-13): Hardened Standalone Working Review Copy
+ * (_wrapAsReviewCopyHtml).
+ * Placed AFTER DOC_MODES so tests/standalone_reader_export.test.js's slice
+ * between _READER_APP_CSS and DOC_MODES remains untouched.
+ *
+ * Security invariants:
+ * - Zero untrusted document/model text inside JS code: flags + metadata live
+ *   only in <script type="application/json" id="allo-fact-flags"> escaped via
+ *   _reviewEscapeJsonForScript (blocks </script> breakout + U+2028/U+2029).
+ * - One fixed inline script authorized via SHA-256 hash in CSP (script-src
+ *   'sha256-...'), never 'unsafe-inline'.
+ * - On "Save reviewed copy", clones documentElement (preserving <html> attrs),
+ *   strips all [data-allo-review-chrome], all <script>, all contenteditable,
+ *   restores clean <title>, runs synchronous pure-JS SHA-256 markReviewed()
+ *   (bound even on file:// without crypto.subtle), and strips script hashes
+ *   from CSP back to script-src 'none'.
+ * ────────────────────────────────────────────────────────────────────────── */
+const _REVIEW_COPY_CSS = `
+#allo-review-bar{position:sticky;top:0;z-index:2147483646;background:#78350f;color:#fffbeb;border-bottom:3px solid #f59e0b;font:14px/1.45 system-ui,-apple-system,sans-serif;padding:12px 16px;box-shadow:0 3px 12px rgba(0,0,0,.22)}
+#allo-review-bar *{box-sizing:border-box}
+#allo-review-bar .allo-rv-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+#allo-review-bar .allo-rv-title{font-weight:800;font-size:15px;letter-spacing:.01em;margin:0}
+#allo-review-bar .allo-rv-sub{font-size:12px;color:#fef3c7;margin:2px 0 0 0}
+#allo-review-bar .allo-rv-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+#allo-review-bar button{min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid #fbbf24;background:#fffbeb;color:#451a03;font:inherit;font-weight:700;cursor:pointer}
+#allo-review-bar button:hover:not(:disabled){background:#fef3c7}
+#allo-review-bar button[aria-pressed="true"]{background:#1d4ed8;border-color:#93c5fd;color:#fff}
+#allo-review-bar button.allo-rv-save{background:#065f46;border-color:#6ee7b7;color:#fff}
+#allo-review-bar button.allo-rv-save:hover:not(:disabled){background:#047857}
+#allo-review-bar button:disabled{opacity:.5;cursor:not-allowed}
+#allo-review-bar button:focus-visible,#allo-review-bar input:focus-visible,#allo-review-bar summary:focus-visible,#allo-review-bar a:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+#allo-review-bar .allo-rv-check{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px;background:rgba(255,255,255,.12);border-radius:8px;cursor:pointer;font-weight:600}
+#allo-review-bar input[type="checkbox"]{width:20px;height:20px;accent-color:#10b981}
+#allo-review-bar input[type="text"]{min-height:44px;padding:6px 10px;border-radius:8px;border:2px solid #fbbf24;background:#fff;color:#0f172a;font:inherit;width:220px;max-width:100%}
+#allo-review-status{margin-top:8px;font-size:13px;font-weight:600;color:#fef3c7;min-height:1.4em}
+#allo-review-flags-panel{margin-top:10px;background:#fff;color:#0f172a;border:2px solid #f59e0b;border-radius:10px;padding:12px;max-height:42vh;overflow-y:auto}
+#allo-review-flags-panel[hidden]{display:none}
+#allo-review-flags-panel ul{list-style:none;margin:8px 0 0 0;padding:0;display:grid;gap:8px}
+#allo-review-flags-panel li{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc}
+#allo-review-flags-panel li.allo-rv-flag-done{background:#ecfdf5;border-color:#6ee7b7}
+#allo-review-flags-panel .allo-rv-badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#0c4a6e;font-size:11px;font-weight:700}
+#allo-review-flags-panel .allo-rv-factions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#allo-review-flags-panel .allo-rv-factions button{min-height:44px;padding:6px 12px;font-size:13px;border-color:#94a3b8;background:#fff;color:#0f172a}
+#allo-review-flags-panel .allo-rv-factions button.allo-rv-apply{background:#065f46;border-color:#065f46;color:#fff}
+body.allo-editing [contenteditable]{outline:2px dashed #2563eb;outline-offset:3px;border-radius:4px;background:rgba(219,234,254,.25)}
+body.allo-editing [contenteditable]:focus{outline:3px solid #1d4ed8;background:rgba(219,234,254,.45)}
+@media (forced-colors:active){
+#allo-review-bar,#allo-review-bar button,#allo-review-flags-panel{border:2px solid ButtonText;forced-color-adjust:auto}
+#allo-review-bar button:focus-visible{outline:3px solid Highlight;outline-offset:2px}
+}
+@media print{
+#allo-review-bar{position:static;background:#fff!important;color:#000!important;border:3px solid #000!important;box-shadow:none!important}
+#allo-review-bar .allo-rv-controls,#allo-review-flags-panel,#allo-review-status{display:none!important}
+#allo-review-bar .allo-rv-sub{color:#000!important}
+}
+`;
+
+const _REVIEW_COPY_JS = `
+(function(){
+var d=document;
+function $(id){return d.getElementById(id);}
+function escHtml(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function safeUrl(u){if(typeof u!=='string'||!/^https?:\\/\\//i.test(u)||/[\\s<>"']/.test(u))return '';try{var p=new URL(u);if(p.protocol!=='http:'&&p.protocol!=='https:')return '';return(p.username||p.password)?'':p.href;}catch(_){return '';}}
+function sha256Hex(str){
+var s=String(str==null?'':str),bytes=[];
+for(var i=0;i<s.length;i++){
+var c=s.charCodeAt(i);
+if(c>=0xD800&&c<=0xDBFF&&i+1<s.length){var c2=s.charCodeAt(i+1);if(c2>=0xDC00&&c2<=0xDFFF){c=0x10000+((c-0xD800)<<10)+(c2-0xDC00);i++;}}
+if(c<0x80)bytes.push(c);
+else if(c<0x800)bytes.push(0xC0|(c>>6),0x80|(c&0x3F));
+else if(c<0x10000)bytes.push(0xE0|(c>>12),0x80|((c>>6)&0x3F),0x80|(c&0x3F));
+else bytes.push(0xF0|(c>>18),0x80|((c>>12)&0x3F),0x80|((c>>6)&0x3F),0x80|(c&0x3F));
+}
+var bitLen=bytes.length*8;bytes.push(0x80);while((bytes.length%64)!==56)bytes.push(0);
+var hi=Math.floor(bitLen/0x100000000),lo=bitLen>>>0;
+bytes.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+var h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19,W=new Array(64);
+for(var o=0;o<bytes.length;o+=64){
+for(var w=0;w<16;w++)W[w]=((bytes[o+w*4]<<24)|(bytes[o+w*4+1]<<16)|(bytes[o+w*4+2]<<8)|bytes[o+w*4+3])>>>0;
+for(var w2=16;w2<64;w2++){var s0=((W[w2-15]>>>7)|(W[w2-15]<<25))^((W[w2-15]>>>18)|(W[w2-15]<<14))^(W[w2-15]>>>3);var s1=((W[w2-2]>>>17)|(W[w2-2]<<15))^((W[w2-2]>>>19)|(W[w2-2]<<13))^(W[w2-2]>>>10);W[w2]=(W[w2-16]+s0+W[w2-7]+s1)>>>0;}
+var a=h0,b=h1,cc=h2,dd=h3,e=h4,f=h5,g=h6,h=h7;
+for(var r=0;r<64;r++){var S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));var ch=(e&f)^((~e)&g);var t1=(h+S1+ch+K[r]+W[r])>>>0;var S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));var maj=(a&b)^(a&cc)^(b&cc);var t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(dd+t1)>>>0;dd=cc;cc=b;b=a;a=(t1+t2)>>>0;}
+h0=(h0+a)>>>0;h1=(h1+b)>>>0;h2=(h2+cc)>>>0;h3=(h3+dd)>>>0;h4=(h4+e)>>>0;h5=(h5+f)>>>0;h6=(h6+g)>>>0;h7=(h7+h)>>>0;
+}
+var words=[h0,h1,h2,h3,h4,h5,h6,h7],hex='';
+for(var k=0;k<words.length;k++){for(var sh=24;sh>=0;sh-=8){var bv=(words[k]>>>sh)&255;hex+=(bv<16?'0':'')+bv.toString(16);}}
+return hex;
+}
+var SKIP={SCRIPT:1,STYLE:1,TEMPLATE:1,NOSCRIPT:1,ANNOTATION:1,'ANNOTATION-XML':1,MATH:1,SVG:1,TITLE:1};
+var BLOCK={P:1,DIV:1,LI:1,TD:1,TH:1,CAPTION:1,FIGCAPTION:1,BLOCKQUOTE:1,DD:1,DT:1,H1:1,H2:1,H3:1,H4:1,H5:1,H6:1,TR:1,SECTION:1,ARTICLE:1,HEADER:1,FOOTER:1,ASIDE:1,MAIN:1,NAV:1,PRE:1,HR:1,BR:1};
+function isExcl(el,exclFooter){
+if(!el||el.nodeType!==1)return false;
+var tag=String(el.tagName||'').toUpperCase();
+if(SKIP[tag])return true;
+if(el.hasAttribute&&(el.hasAttribute('hidden')||el.getAttribute('aria-hidden')==='true'||el.hasAttribute('data-allo-review-chrome')||el.hasAttribute('data-allo-latex-src')))return true;
+if(el.id==='allo-reader-bar'||el.id==='allo-reader-ruler')return true;
+if(exclFooter&&tag==='FOOTER'&&String(el.getAttribute('role')||'').toLowerCase()==='contentinfo')return true;
+if(el.style&&(el.style.display==='none'||el.style.visibility==='hidden'))return true;
+return false;
+}
+function hasExclAnc(node,stop,exclFooter){var c=node&&node.parentNode;while(c&&c!==stop&&c.nodeType===1){if(isExcl(c,exclFooter))return true;c=c.parentNode;}return false;}
+function contentRoot(doc){return doc.querySelector('main')||doc.body||doc.querySelector('body')||doc.documentElement||doc;}
+function extractProse(doc){
+var root=contentRoot(doc);if(!root)return '';
+var exclF=String(root.tagName||'').toUpperCase()!=='MAIN',parts=[];
+function walk(n){
+if(!n)return;
+if(n.nodeType===3){if(n.nodeValue)parts.push(n.nodeValue);return;}
+if(n.nodeType!==1)return;
+if(n!==root&&isExcl(n,exclF))return;
+var t=String(n.tagName||'').toUpperCase();
+var isBlk=!!BLOCK[t]&&n!==root;
+if(isBlk)parts.push('\\n');
+if(t==='BR'){parts.push('\\n');return;}
+for(var i=0;i<n.childNodes.length;i++)walk(n.childNodes[i]);
+if(isBlk)parts.push('\\n');
+}
+walk(root);
+return parts.join('').replace(/[ \\t\\r\\u00A0]+/g,' ').replace(/(?: *\\n+ *)+/g,'\\n').trim();
+}
+function extractDigestInput(doc){
+var prose=extractProse(doc),root=contentRoot(doc),extras=[];
+if(root&&root.querySelectorAll){
+var exclF=String(root.tagName||'').toUpperCase()!=='MAIN';
+var imgs=root.querySelectorAll('img');
+for(var i=0;i<imgs.length;i++){if(isExcl(imgs[i],exclF)||hasExclAnc(imgs[i],root,exclF))continue;var alt=String(imgs[i].getAttribute('alt')||'').replace(/[\\u00a0\\s]+/g,' ').trim();if(alt)extras.push('img-alt:'+alt);}
+var tbls=root.querySelectorAll('table');
+for(var j=0;j<tbls.length;j++){if(isExcl(tbls[j],exclF)||hasExclAnc(tbls[j],root,exclF))continue;var aria=String(tbls[j].getAttribute('aria-label')||'').replace(/[\\u00a0\\s]+/g,' ').trim();if(aria)extras.push('table-label:'+aria);}
+}
+return extras.length?(prose+'\\n---MEDIA---\\n'+extras.join('\\n')):prose;
+}
+function localIso(dt){var m=dt.getMonth()+1,dy=dt.getDate();return dt.getFullYear()+'-'+(m<10?'0'+m:''+m)+'-'+(dy<10?'0'+dy:''+dy);}
+function longDt(dt){return dt.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});}
+function applySuggestionDom(rootDoc,flag){
+var root=contentRoot(rootDoc);if(!root||!flag||!flag.quote||!flag.suggestion||flag.basis==='ai-recall')return{ok:false,reason:'invalid'};
+var needle=String(flag.quote).replace(/\\s+/g,' ').trim(),repl=String(flag.suggestion);
+if(!needle||/[<>]/.test(repl))return{ok:false,reason:'invalid'};
+var exclF=String(root.tagName||'').toUpperCase()!=='MAIN',matches=[],w=rootDoc.createTreeWalker(root,4);
+var n;
+while((n=w.nextNode())){
+if(hasExclAnc(n,root,exclF))continue;
+var raw=String(n.nodeValue||'');if(!raw)continue;
+var norm='',map=[];
+var prevWs=false;
+for(var i=0;i<raw.length;i++){
+var ch=raw.charAt(i),isWs=/\\s/.test(ch);
+if(isWs){if(!prevWs){norm+=' ';map.push(i);prevWs=true;}}
+else{norm+=ch;map.push(i);prevWs=false;}
+}
+var pos=0;
+while((pos=norm.indexOf(needle,pos))!==-1){
+var rawStart=map[pos],endNorm=pos+needle.length-1;
+var rawEnd=(endNorm+1<map.length)?map[endNorm+1]:raw.length;
+while(rawEnd>rawStart&&/\\s/.test(raw.charAt(rawEnd-1))&&!/\\s/.test(needle.charAt(needle.length-1)))rawEnd--;
+matches.push({node:n,rawStart:rawStart,rawEnd:rawEnd,before:raw.slice(rawStart,rawEnd)});
+pos+=needle.length;
+}
+}
+if(matches.length===0)return{ok:false,reason:'not-found'};
+if(matches.length>1)return{ok:false,reason:'multiple-matches'};
+var hit=matches[0],cur=String(hit.node.nodeValue||'');
+hit.node.nodeValue=cur.slice(0,hit.rawStart)+repl+cur.slice(hit.rawEnd);
+return{ok:true,before:hit.before,after:repl};
+}
+function announce(msg){var s=$('allo-review-status');if(s)s.textContent=String(msg||'');}
+var payload={baseName:'document',origTitle:d.title,openItems:0,reviewerName:'',flags:[]};
+try{var jel=$('allo-fact-flags');if(jel&&jel.textContent)payload=JSON.parse(jel.textContent,function(k,v){return(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v;})||payload;}catch(_){}
+var flags=Array.isArray(payload.flags)?payload.flags:[];
+var primaryFlags=flags.filter(function(f){return f&&f.basis!=='ai-recall';});
+var recallFlags=flags.filter(function(f){return f&&f.basis==='ai-recall';});
+var flagStates={},flagChanges=0,editing=false,baselineTexts=new Map();
+var EDIT_SEL='p,li,td,th,caption,figcaption,blockquote,dd,dt,h1,h2,h3,h4,h5,h6';
+var UNSAFE_CHILD='math,svg,input,select,textarea,button,img,iframe,details,table,ul,ol,figure,p,div,h1,h2,h3,h4,h5,h6';
+function editableBlocks(){
+var root=contentRoot(d);if(!root)return[];
+var out=[],els=root.querySelectorAll(EDIT_SEL);
+for(var i=0;i<els.length;i++){
+var el=els[i];
+if(el.closest('[data-allo-review-chrome],footer[role="contentinfo"],#allo-reader-bar,#allo-reader-ruler,[aria-hidden="true"],[hidden]'))continue;
+if(el.querySelector(UNSAFE_CHILD))continue;
+out.push(el);
+}
+return out;
+}
+function setEditMode(on){
+editing=!!on;
+var btn=$('allo-rv-edit-btn');
+if(btn)btn.setAttribute('aria-pressed',editing?'true':'false');
+if(d.body)d.body.classList.toggle('allo-editing',editing);
+var blocks=editableBlocks();
+for(var i=0;i<blocks.length;i++){
+var el=blocks[i];
+if(editing){
+if(!baselineTexts.has(el))baselineTexts.set(el,String(el.textContent||''));
+el.setAttribute('contenteditable','plaintext-only');
+if(el.contentEditable!=='plaintext-only')el.setAttribute('contenteditable','true');
+}else{
+el.removeAttribute('contenteditable');
+}
+}
+announce(editing?'Words-only edit mode is on. Click any text block to edit wording. Press Ctrl+Z to undo.':'Edit mode is off.');
+}
+d.addEventListener('beforeinput',function(e){
+if(!editing)return;
+var t=e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement);
+if(!t||!t.closest||!t.closest('[contenteditable]'))return;
+if(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak'){
+e.preventDefault();
+announce('Line breaks are disabled in words-only edit mode.');
+return;
+}
+if(e.inputType==='insertFromPaste'&&e.dataTransfer){
+var raw=e.dataTransfer.getData('text/plain');
+if(typeof raw==='string'){
+var flat=raw.replace(/\\r?\\n+/g,' ');
+if(flat!==raw||t.contentEditable!=='plaintext-only'){
+e.preventDefault();
+try{d.execCommand('insertText',false,flat);}catch(_){}
+}
+}
+}
+});
+function highlightQuote(q){
+var needle=String(q||'').replace(/\\s+/g,' ').trim();if(!needle)return false;
+var root=contentRoot(d);if(!root)return false;
+var exclF=String(root.tagName||'').toUpperCase()!=='MAIN',w=d.createTreeWalker(root,4),n,hit=null;
+while((n=w.nextNode())){
+if(hasExclAnc(n,root,exclF))continue;
+if(String(n.nodeValue||'').replace(/\\s+/g,' ').indexOf(needle)!==-1){hit=n.parentElement;break;}
+}
+if(!hit){
+var bs=root.querySelectorAll(EDIT_SEL);
+for(var i=0;i<bs.length;i++){if(bs[i].closest('[data-allo-review-chrome]'))continue;if(String(bs[i].textContent||'').replace(/\\s+/g,' ').indexOf(needle)!==-1){hit=bs[i];break;}}
+}
+if(hit){
+hit.scrollIntoView({block:'center'});
+var po=hit.style.outline,pb=hit.style.backgroundColor;
+hit.style.outline='3px solid #d97706';hit.style.backgroundColor='#fef3c7';
+setTimeout(function(){try{hit.style.outline=po;hit.style.backgroundColor=pb;}catch(_){}},2600);
+return true;
+}
+return false;
+}
+function renderFlags(){
+var panel=$('allo-review-flags-panel');if(!panel)return;
+if(!primaryFlags.length&&!recallFlags.length){panel.innerHTML='<p style="margin:0">Nothing was flagged. This is not a check that everything is correct.</p>';return;}
+var labels={'arithmetic-check':'Arithmetic / date check','cited-source':'Cited web source','your-reference':'Matches your reference text','inside-document':'Contradicts another part of this document','agent-source':'External source (open and check)','ai-recall':'Unverified AI hunch'};
+var html='<p style="margin:0;font-size:12px;color:#475569">Looks for claims that may be wrong. It can miss errors and it can be wrong. Nothing changes unless you choose.</p>';
+if(primaryFlags.length){
+html+='<ul>';
+for(var i=0;i<primaryFlags.length;i++){
+var fl=primaryFlags[i],k=fl.fingerprint||fl.id||('f'+i),st=flagStates[k]||'',ev=(fl.evidence&&typeof fl.evidence==='object')?fl.evidence:{};
+html+='<li class="'+(st==='applied'?'allo-rv-flag-done':'')+'" data-flag-key="'+escHtml(k)+'">';
+html+='<span class="allo-rv-badge">'+escHtml(fl.label||labels[fl.basis]||fl.basis||'Check')+'</span>'+(st==='applied'?' <strong>✓ Replaced</strong>':st==='kept'?' <strong>Kept as written</strong>':'');
+html+='<p style="margin:6px 0 4px 0;font-weight:700">“'+escHtml(fl.quote)+'”</p>';
+html+='<p style="margin:0 0 4px 0">'+escHtml(fl.reason)+'</p>';
+if(ev.formula)html+='<p style="margin:0 0 4px 0;font-family:monospace;font-size:12px">'+escHtml(ev.formula)+'</p>';
+if(ev.otherQuote)html+='<p style="margin:0 0 4px 0;font-size:12px"><strong>Elsewhere:</strong> “'+escHtml(ev.otherQuote)+'”</p>';
+if(ev.referenceQuote)html+='<p style="margin:0 0 4px 0;font-size:12px"><strong>Reference:</strong> “'+escHtml(ev.referenceQuote)+'”</p>';
+if(Array.isArray(ev.sources)&&ev.sources.length){
+var lnks=[];
+for(var si=0;si<ev.sources.length;si++){var su=safeUrl(ev.sources[si]&&ev.sources[si].url);if(su)lnks.push('<a href="'+escHtml(su)+'" target="_blank" rel="noopener noreferrer">'+escHtml(ev.sources[si].title||su)+'</a>');}
+if(lnks.length)html+='<p style="margin:0 0 4px 0;font-size:12px"><strong>'+escHtml(ev.openNotice||'Open the source and read it.')+'</strong> '+lnks.join(' · ')+'</p>';
+}
+if(fl.suggestion)html+='<p style="margin:4px 0;padding:4px 8px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:6px;font-size:12px"><strong>Suggested wording:</strong> '+escHtml(fl.suggestion)+'</p>';
+html+='<div class="allo-rv-factions"><button type="button" data-act="show" data-key="'+escHtml(k)+'">Show in document</button>';
+if(!st){
+if(fl.canApply&&fl.suggestion)html+='<button type="button" class="allo-rv-apply" data-act="apply" data-key="'+escHtml(k)+'">Replace in document</button>';
+html+='<button type="button" data-act="keep" data-key="'+escHtml(k)+'">Keep as written</button>';
+}
+html+='</div></li>';
+}
+html+='</ul>';
+}
+if(recallFlags.length){
+html+='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Show unverified AI hunches ('+recallFlags.length+')</summary><p style="font-size:12px;color:#475569;margin:4px 0">Not checked against a source. Read and check yourself before changing anything.</p><ul>';
+for(var ri=0;ri<recallFlags.length;ri++){
+var rf=recallFlags[ri],rk=rf.fingerprint||rf.id||('r'+ri);
+html+='<li><p style="margin:0 0 4px 0;font-weight:700">“'+escHtml(rf.quote)+'”</p><p style="margin:0">'+escHtml(rf.reason)+'</p><div class="allo-rv-factions"><button type="button" data-act="show" data-key="'+escHtml(rk)+'">Show in document</button></div></li>';
+}
+html+='</ul></details>';
+}
+panel.innerHTML=html;
+}
+function findFlag(k){for(var i=0;i<flags.length;i++){if((flags[i].fingerprint||flags[i].id||('f'+i))===k)return flags[i];}return null;}
+var fpanel=$('allo-review-flags-panel');
+if(fpanel){
+fpanel.addEventListener('click',function(e){
+var btn=e.target&&e.target.closest?e.target.closest('button[data-act]'):null;if(!btn)return;
+var act=btn.getAttribute('data-act'),k=btn.getAttribute('data-key'),fl=findFlag(k);if(!fl)return;
+if(act==='show'){if(!highlightQuote(fl.quote))announce('That passage was not found unchanged in the document.');else announce('Scrolled to flagged passage.');}
+else if(act==='keep'){flagStates[k]='kept';renderFlags();announce('Flag marked kept as written.');}
+else if(act==='apply'){
+var res=applySuggestionDom(d,fl);
+if(!res.ok){announce('Could not replace automatically ('+res.reason+'). Turn on Edit text to change it directly.');return;}
+flagStates[k]='applied';flagChanges+=1;renderFlags();announce('Wording replaced in document.');
+}
+});
+}
+function countHandEdits(){
+var n=0;
+baselineTexts.forEach(function(orig,el){if(el&&el.isConnected&&String(el.textContent||'')!==orig)n+=1;});
+return n;
+}
+function findEmptyCritical(){
+var root=contentRoot(d);if(!root)return null;
+var els=root.querySelectorAll('h1,h2,h3,h4,h5,h6,th,caption,figcaption');
+for(var i=0;i<els.length;i++){
+var el=els[i];
+if(el.closest('[data-allo-review-chrome],footer[role="contentinfo"],#allo-reader-bar,#allo-reader-ruler'))continue;
+if(!String(el.textContent||'').trim())return el;
+}
+return null;
+}
+function buildCleanStudentHtml(){
+var empty=findEmptyCritical();
+if(empty){
+if(!empty.hasAttribute('tabindex')){empty.setAttribute('tabindex','-1');empty.setAttribute('data-allo-temp-tabindex','1');}
+try{empty.focus();}catch(_){}
+try{empty.scrollIntoView({block:'center'});}catch(_){}
+empty.style.outline='3px solid #dc2626';
+announce('Cannot save: a heading or table header is empty. Restore its text before saving.');
+return null;
+}
+var clone=d.documentElement.cloneNode(true);
+var cBody=clone.querySelector('body');
+if(cBody)cBody.classList.remove('allo-editing');
+var rm=clone.querySelectorAll('[data-allo-review-chrome],script');
+for(var i=0;i<rm.length;i++){if(rm[i].parentNode)rm[i].parentNode.removeChild(rm[i]);}
+var ce=clone.querySelectorAll('[contenteditable]');
+for(var j=0;j<ce.length;j++)ce[j].removeAttribute('contenteditable');
+var ti=clone.querySelectorAll('[data-allo-temp-tabindex]');
+for(var k=0;k<ti.length;k++){ti[k].removeAttribute('tabindex');ti[k].removeAttribute('data-allo-temp-tabindex');}
+var titleEl=clone.querySelector('head > title');
+if(titleEl){
+var cleanTitle=String(payload.origTitle||titleEl.textContent||'').replace(/^\\[REVIEW COPY[^\\]]*\\]\\s*/i,'').trim();
+titleEl.textContent=cleanTitle||'Accessible document';
+}
+var metas=clone.querySelectorAll('meta[http-equiv]');
+for(var mi=0;mi<metas.length;mi++){
+if(/^content-security-policy$/i.test(metas[mi].getAttribute('http-equiv')||'')){
+var csp=String(metas[mi].getAttribute('content')||'');
+csp=csp.replace(/((?:^|;)\\s*script-src\\b)([^;]*)/i,function(_m,pref,val){
+var rest=String(val||'').replace(/'sha(?:256|384|512)-[A-Za-z0-9+\\/=]+'/g,'').replace(/\\s+/g,' ').trim();
+return pref+' '+(rest||"'none'");
+});
+metas[mi].setAttribute('content',csp);
+}
+}
+var now=new Date(),iso=localIso(now),longD=longDt(now);
+var nameInput=$('allo-rv-name'),who=nameInput?String(nameInput.value||'').trim().slice(0,80):'';
+var totalFixes=flagChanges+countHandEdits();
+var openNow=Number(payload.openItems)||0;
+for(var fi=0;fi<primaryFlags.length;fi++){var fk=primaryFlags[fi].fingerprint||primaryFlags[fi].id||('f'+fi);if(flagStates[fk]==='applied'||flagStates[fk]==='kept')openNow=Math.max(0,openNow-1);}
+var digest=sha256Hex(extractDigestInput(clone));
+var footer=clone.querySelector('footer[role="contentinfo"]');
+if(!footer&&cBody){
+footer=d.createElement('footer');
+footer.setAttribute('role','contentinfo');
+footer.setAttribute('style','margin-top:2rem;padding-top:0.75rem;border-top:1px solid #cbd5e1;font-size:0.875rem;color:#475569;');
+cBody.appendChild(footer);
+}
+if(footer){
+var oldP=footer.querySelector('p');
+var oldTxt=String(oldP?oldP.textContent:'').replace(/\\s+/g,' ').trim();
+var prepared=footer.getAttribute('data-allo-prepared-text')||((oldTxt.match(/tools on ([A-Z][a-z]+ \\d{1,2}, \\d{4})/)||[])[1]||'');
+var original=(oldTxt.match(/Original file: (.+?)\\.?$/)||[])[1]||'';
+var lineText='Prepared with AlloFlow accessibility tools'+(prepared?' on '+prepared:'')+'. Reviewed by a person'+(who?' ('+who+')':'')+' on '+longD+'.'+(totalFixes?' '+totalFixes+(totalFixes===1?' wording correction was':' wording corrections were')+' made during review.':'')+(openNow?' '+openNow+(openNow===1?' item was':' items were')+' left open.':'')+' This is not a certification of WCAG conformance.'+(original?' Original file: '+original+'.':'');
+if(prepared)footer.setAttribute('data-allo-prepared-text',prepared);
+footer.setAttribute('data-allo-reviewed',iso);
+footer.setAttribute('data-allo-reviewed-digest',digest);
+if(who)footer.setAttribute('data-allo-reviewer',who);else footer.removeAttribute('data-allo-reviewer');
+var targetP=footer.querySelector('[data-allo-review-line]')||oldP;
+if(!targetP||!( /^Prepared with AlloFlow accessibility tools\\b/.test(oldTxt)||targetP.hasAttribute('data-allo-review-line'))){
+targetP=d.createElement('p');targetP.setAttribute('data-allo-review-line','1');targetP.setAttribute('style','margin:6px 0 0 0;');footer.insertBefore(targetP,footer.firstChild);
+}else{targetP.setAttribute('data-allo-review-line','1');}
+targetP.textContent=lineText;
+}
+return '<!DOCTYPE html>\\n'+clone.outerHTML;
+}
+window.__alloReviewCopyBuildStudentHtml=buildCleanStudentHtml;
+var editBtn=$('allo-rv-edit-btn');if(editBtn)editBtn.addEventListener('click',function(){setEditMode(!editing);});
+var flagsBtn=$('allo-rv-flags-btn');if(flagsBtn)flagsBtn.addEventListener('click',function(){var p=$('allo-review-flags-panel');if(!p)return;var open=p.hasAttribute('hidden');if(open){p.removeAttribute('hidden');flagsBtn.setAttribute('aria-expanded','true');renderFlags();}else{p.setAttribute('hidden','');flagsBtn.setAttribute('aria-expanded','false');}});
+var chk=$('allo-rv-confirm'),saveBtn=$('allo-rv-save-btn');
+if(chk&&saveBtn){chk.addEventListener('change',function(){saveBtn.disabled=!chk.checked;});}
+if(saveBtn){
+saveBtn.addEventListener('click',async function(){
+if(chk&&!chk.checked)return;
+var out=buildCleanStudentHtml();if(!out)return;
+var fname=(String(payload.baseName||'document').replace(/[\\\\\\/:*?"<>|]+/g,'-').trim()||'document')+'-accessible-reviewed.html';
+try{
+if(typeof window.showSaveFilePicker==='function'){
+var h=await window.showSaveFilePicker({suggestedName:fname,types:[{description:'Accessible HTML',accept:{'text/html':['.html']}}]});
+var wr=await h.createWritable();await wr.write(out);await wr.close();
+announce('Saved clean reviewed student copy: '+fname);
+return;
+}
+}catch(err){if(err&&err.name==='AbortError'){announce('Save canceled.');return;}}
+var blob=new Blob([out],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=d.createElement('a');
+a.href=url;a.download=fname;d.body.appendChild(a);a.click();d.body.removeChild(a);
+setTimeout(function(){try{URL.revokeObjectURL(url);}catch(_){}},1500);
+announce('Downloaded clean reviewed student copy: '+fname);
+});
+}
+if(primaryFlags.length>0)renderFlags();
+})();
+`;
+
+function _reviewEscapeJsonForScript(jsonStr) {
+  return String(jsonStr == null ? '' : jsonStr)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function _wrapAsReviewCopyHtml(sanitizedHtml, opts) {
+  const input = String(sanitizedHtml == null ? '' : sanitizedHtml);
+  if (!input.trim()) return input;
+  if (input.indexOf('id="allo-review-bar"') !== -1) return input;
+  const o = (opts && typeof opts === 'object') ? opts : {};
+  const titleMatch = input.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+  const origTitle = titleMatch ? titleMatch[1].replace(/<[^>]*>/g, '').trim() : String(o.title || o.baseName || 'Document');
+  const rawFlags = Array.isArray(o.flags) ? o.flags : [];
+  const safeFlags = rawFlags.filter((f) => f && typeof f === 'object' && typeof f.quote === 'string' && f.quote.trim()).slice(0, 80).map((f, idx) => {
+    const basis = String(f.basis || (typeof f.evidence === 'string' ? f.evidence : 'ai-recall')).slice(0, 32);
+    const evIn = (f.evidence && typeof f.evidence === 'object') ? f.evidence : {};
+    const rawSources = Array.isArray(evIn.sources) ? evIn.sources : (Array.isArray(f.sources) ? f.sources : []);
+    const cleanSources = rawSources.slice(0, 5).map((s) => {
+      const u = typeof (s && s.url) === 'string' && /^https?:\/\//i.test(s.url) && !/[\s<>"']/.test(s.url) ? s.url : '';
+      return u ? { title: String(s.title || u).slice(0, 160), url: u.slice(0, 512), ...(s.fetchedQuote ? { fetchedQuote: String(s.fetchedQuote).slice(0, 300) } : {}) } : null;
+    }).filter(Boolean);
+    const evidence = basis === 'ai-recall' ? null : {
+      ...(typeof (evIn.formula || f.formula) === 'string' && (evIn.formula || f.formula) ? { formula: String(evIn.formula || f.formula).slice(0, 240) } : {}),
+      ...(typeof (evIn.otherQuote || f.otherQuote) === 'string' && (evIn.otherQuote || f.otherQuote) ? { otherQuote: String(evIn.otherQuote || f.otherQuote).slice(0, 400) } : {}),
+      ...(typeof (evIn.referenceQuote || f.referenceQuote) === 'string' && (evIn.referenceQuote || f.referenceQuote) ? { referenceQuote: String(evIn.referenceQuote || f.referenceQuote).slice(0, 400) } : {}),
+      ...(cleanSources.length ? { sources: cleanSources, openNotice: String(evIn.openNotice || 'Open the source and read it.').slice(0, 140) } : {}),
+    };
+    return {
+      id: String(f.id || ('flag-' + (idx + 1))).slice(0, 64),
+      fingerprint: String(f.fingerprint || '').slice(0, 32),
+      basis,
+      label: typeof f.label === 'string' ? f.label.slice(0, 80) : '',
+      quote: String(f.quote || '').slice(0, 500),
+      reason: String(f.reason || '').slice(0, 800),
+      suggestion: (basis !== 'ai-recall' && typeof f.suggestion === 'string') ? f.suggestion.slice(0, 500) : '',
+      canApply: !!(basis !== 'ai-recall' && f.canApply && typeof f.suggestion === 'string' && f.suggestion.trim()),
+      evidence,
+    };
+  });
+  const primaryCount = safeFlags.filter((f) => f.basis !== 'ai-recall').length;
+  const payload = {
+    baseName: String(o.baseName || o.title || 'document').replace(/[\\/:*?"<>|]+/g, '-').trim().slice(0, 120) || 'document',
+    origTitle: origTitle.slice(0, 200),
+    openItems: Math.max(0, Number(o.openItems) || 0),
+    reviewerName: String(o.reviewerName || '').trim().slice(0, 80),
+    flags: safeFlags,
+  };
+  const jsonTag = '<script type="application/json" id="allo-fact-flags" data-allo-review-chrome="1">' + _reviewEscapeJsonForScript(JSON.stringify(payload)) + '<' + '/script>';
+  const styleTag = '<style id="allo-review-style" data-allo-review-chrome="1">' + _REVIEW_COPY_CSS + '</style>';
+  const scriptTag = '<script id="allo-review-script" data-allo-review-chrome="1">' + _REVIEW_COPY_JS + '<' + '/script>';
+  const barHtml = '\n<div id="allo-review-bar" data-allo-review-chrome="1" role="region" aria-label="Document review tools" lang="en">'
+    + '<div class="allo-rv-top">'
+    + '<div><p class="allo-rv-title">REVIEW COPY — DO NOT SHARE WITH STUDENTS</p>'
+    + '<p class="allo-rv-sub">Read the document, fix any wording if needed, confirm below, and click Save reviewed copy to export a clean student copy without this bar.</p></div>'
+    + '</div>'
+    + '<div class="allo-rv-controls">'
+    + '<button type="button" id="allo-rv-edit-btn" aria-pressed="false">Edit text</button>'
+    + (safeFlags.length > 0 ? '<button type="button" id="allo-rv-flags-btn" aria-expanded="false" aria-controls="allo-review-flags-panel">Facts to check (' + primaryCount + ')</button>' : '')
+    + '<label class="allo-rv-check"><input type="checkbox" id="allo-rv-confirm"> I have read this document and checked it against the original.</label>'
+    + '<label for="allo-rv-name" class="sr-only" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0">Your name (optional)</label>'
+    + '<input type="text" id="allo-rv-name" maxlength="80" value="' + _rdEsc(payload.reviewerName) + '" placeholder="Your name (optional)" aria-label="Your name (optional, shown in reviewed footer)">'
+    + '<button type="button" id="allo-rv-save-btn" class="allo-rv-save" disabled>Save reviewed copy</button>'
+    + '</div>'
+    + '<div id="allo-review-status" role="status" aria-live="polite"></div>'
+    + '<div id="allo-review-flags-panel" hidden></div>'
+    + '</div>\n';
+
+  let out = input;
+  if (!/<meta\b[^>]*http-equiv\s*=\s*(?:"Content-Security-Policy"|'Content-Security-Policy')[^>]*>/i.test(out)) {
+    const defaultCsp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'; script-src \'none\';">';
+    if (/<head[^>]*>/i.test(out)) out = out.replace(/<head[^>]*>/i, (m) => m + defaultCsp);
+    else out = defaultCsp + out;
+  }
+  out = _authorizeReaderScriptInCsp(out, _REVIEW_COPY_JS);
+  if (/<title\b[^>]*>[\s\S]*?<\/title>/i.test(out)) {
+    out = out.replace(/<title\b[^>]*>([\s\S]*?)<\/title>/i, () => '<title>[REVIEW COPY — DO NOT SHARE WITH STUDENTS] ' + _rdEsc(origTitle) + '</title>');
+  } else if (/<\/head>/i.test(out)) {
+    out = out.replace(/<\/head>/i, () => '<title>[REVIEW COPY — DO NOT SHARE WITH STUDENTS] ' + _rdEsc(origTitle) + '</title></head>');
+  }
+  if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, () => styleTag + '</head>');
+  else out = styleTag + out;
+  if (/<body[^>]*>/i.test(out)) {
+    // Keep any leading skip-link as the first focusable element before the review bar.
+    const skipMatch = out.match(/(<body[^>]*>\s*<a\b[^>]*href\s*=\s*["']#[^"']+["'][^>]*>[\s\S]*?<\/a>)/i);
+    if (skipMatch) {
+      out = out.replace(skipMatch[0], () => skipMatch[0] + barHtml);
+    } else {
+      out = out.replace(/<body[^>]*>/i, (m) => m + barHtml);
+    }
+  } else {
+    out = barHtml + out;
+  }
+  if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, () => jsonTag + scriptTag + '</body>');
+  else out = out + jsonTag + scriptTag;
+  return out;
+}
+if (typeof window !== 'undefined') {
+  window.AlloModules = window.AlloModules || {};
+  window.AlloModules.wrapAsReviewCopyHtml = _wrapAsReviewCopyHtml;
+}
+
 

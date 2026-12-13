@@ -15,7 +15,7 @@
   // identity extension — the version had sat at 20260524-1 through six weeks of scoring/honesty
   // changes, so cache hits could replay results produced by superseded logic).
   // 2026-09-09: strict source values, link/figure associations, and bounded metadata additions.
-  const _PIPELINE_PROMPT_VERSION = '20261210-2';
+  const _PIPELINE_PROMPT_VERSION = '20261213-1';
   // Cache identity must include the AI backend/model — a result produced by a local Ollama model is
   // not interchangeable with a Gemini one for the SAME bytes and settings. Best-effort, stable id.
   const _cacheBackendId = () => {
@@ -281,22 +281,55 @@
   // This deletes exactly the two prefixes the sweep above owns; it can NOT touch the
   // batch-resume keys (different prefix) or the multi-session/chunk-progress stores
   // (separate IndexedDB the default store's keys() cannot even see).
-  const clearPdfDocumentCaches = async () => {
+  const _clearInMemoryDocumentCaches = () => {
+    try { _ocrEvidenceCache.clear(); _ocrEvidenceCacheBytes = 0; } catch (_) {}
+    try { if (typeof _auditChunkMemo !== 'undefined' && _auditChunkMemo && typeof _auditChunkMemo.clear === 'function') _auditChunkMemo.clear(); } catch (_) {}
+    try { if (typeof _batchTaggedCache !== 'undefined' && _batchTaggedCache && typeof _batchTaggedCache.clear === 'function') { _batchTaggedCache.clear(); _batchTaggedCacheBytes = 0; } } catch (_) {}
+    try { if (typeof _localPdfTextCache !== 'undefined' && _localPdfTextCache) { _localPdfTextCache.key = ''; _localPdfTextCache.extracted = null; } } catch (_) {}
+  };
+  const _isPdfBase64Payload = (b64) => {
+    if (typeof b64 !== 'string' || !b64) return false;
+    if (b64.slice(0, 5) === 'JVBER') return true;
+    try {
+      // PDF 1.7 §7.5.2 allows %PDF- anywhere within the first 1,024 bytes.
+      const head = b64.slice(0, 1368).replace(/\s+/g, '');
+      const padLen = head.length - (head.length % 4);
+      if (padLen < 8) return false;
+      const decoded = (typeof atob === 'function')
+        ? atob(head.slice(0, padLen))
+        : (typeof Buffer !== 'undefined' ? Buffer.from(head.slice(0, padLen), 'base64').toString('latin1') : '');
+      return decoded.indexOf('%PDF-') !== -1;
+    } catch (_) { return false; }
+  };
+  const clearPdfDocumentCaches = async (opts) => {
+    const includeSessions = !!(opts && opts.includeSessions === true);
+    _clearInMemoryDocumentCaches();
     if (typeof window === 'undefined' || !window.idbKeyval || typeof window.idbKeyval.keys !== 'function') {
+      if (includeSessions && typeof _clearAllChunkProgress === 'function') {
+        try { await _clearAllChunkProgress(); } catch (_) {}
+      }
       return { ok: false, removed: 0, reason: 'cache store unavailable' };
     }
     let removed = 0;
     let failed = 0;
     try {
       const allKeys = await window.idbKeyval.keys();
-      const candidates = (allKeys || []).filter(k => typeof k === 'string' && _PDF_CACHE_KEY_PREFIXES.some(p => k.startsWith(p)));
+      const extraPrefixes = includeSessions
+        ? [_ACTIVE_BATCH_FILES_KEY, _ACTIVE_BATCH_STATUS_KEY, _ACTIVE_BATCH_STATUS_PREFIX, _ACTIVE_BATCH_LEGACY_RESULT_PREFIX, _ACTIVE_BATCH_RESULT_PREFIX]
+        : [];
+      const candidates = (allKeys || []).filter(k => typeof k === 'string'
+        && (_PDF_CACHE_KEY_PREFIXES.some(p => k.startsWith(p))
+          || (includeSessions && extraPrefixes.some(p => k === p || k.startsWith(p)))));
       for (const k of candidates) {
         try { await window.idbKeyval.del(k); removed++; } catch (_) { failed++; }
+      }
+      if (includeSessions && typeof _clearAllChunkProgress === 'function') {
+        await _clearAllChunkProgress();
       }
     } catch (err) {
       return { ok: false, removed, reason: (err && err.message) || 'cache enumeration failed' };
     }
-    warnLog('[PDF Cache] Cleared ' + removed + ' cached audit/remediation result(s) at user request.');
+    warnLog('[PDF Cache] Cleared ' + removed + ' cached ' + (includeSessions ? 'audit/remediation/session' : 'audit/remediation') + ' result(s) and in-memory document caches at user request.');
     if (failed) return { ok: false, removed, failed, reason: failed + ' cached result(s) could not be removed' };
     return { ok: true, removed };
   };
@@ -1632,7 +1665,7 @@
     // Fix & Verify can disclose it in the fidelity panel and the Rebuild-clean flow is an
     // informed choice instead of a generic warning.
     let _activeContent = null;
-    if (!_officeKind && typeof base64Data === 'string' && base64Data.slice(0, 5) === 'JVBER') {
+    if (!_officeKind && _isPdfBase64Payload(base64Data)) {
       try {
         await ensurePdfLibLoaded();
         const _NSs = (typeof window !== 'undefined' && window.PDFLib) || null;
@@ -2491,8 +2524,12 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       // un-throttled run should be free to earn the better whole-document score).
       triangulated.documentDigest = _runDocumentDigest;
       _publishAuditStage('finalize', 'Finalizing the score…');
-      triangulated._auditFinalized = true;
-      if (_cacheKey && !_auditedViaSlices) { try { _writeAuditCache(_cacheKey, triangulated); } catch (_) {} }
+      if (!_auditCancelled()) {
+        triangulated._auditFinalized = true;
+        if (_cacheKey && !_auditedViaSlices && !triangulated._baselineAxeFailed && triangulated._scoreIsBlended) {
+          try { _writeAuditCache(_cacheKey, triangulated); } catch (_) {}
+        }
+      }
       _endAuditTelemetry(_auditCancelled() ? 'cancelled' : 'completed', triangulated && triangulated.pageCount, _auditorCount || 1);
       _publishAuditUi(() => setPdfAuditResult({ ...triangulated }));
       _finishAuditUi();
@@ -2960,8 +2997,8 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
           missingResult.code = 'ALLO_BATCH_EMPTY_RESULT';
           throw missingResult;
         }
-        // Write remediation cache (Tier 4)
-        if (_remedKey && result) {
+        // Write remediation cache (Tier 4) — only complete, non-partial remediations.
+        if (_remedKey && result && !result._aiVerificationIncomplete && !result._partialAudit) {
           try { await _writeRemediationCache(_remedKey, result, _deadlineAt); } catch (_) {}
         }
 
@@ -3485,7 +3522,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     addToast(t('toasts.batch_tagging') || '📄 Generating tagged PDFs for the ZIP — scanned files take longer (OCR runs per file)…', 'info');
     for (const f of results) {
       try {
-        const _isPdf = f.base64?.slice(0, 5) === 'JVBER';
+        const _isPdf = _isPdfBase64Payload(f.base64);
         const _isTypeset = f.base64?.slice(0, 20) === 'QUxMT1RSQU5TQ1JJUFQ6'
           || /^image\/(?:png|jpeg|webp)$/i.test(String(f.mimeType || f.result.sourceMimeType || ''))
           || f.result.sourceKind === 'image' || /\.(?:png|jpe?g|webp)$/i.test(String(f.fileName || ''));
@@ -3502,7 +3539,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         }
         const _sourceDigest = await _documentDigest(f.base64);
         const _tagStamp = _sourceDigest && JSON.stringify([_sourceDigest, _receipts.get(f.id).html.sha256,
-          f.fileName, f.result.detectedLanguage || '', _alloExecutableActiveContentFindings(f.result).length > 0]);
+          f.fileName, f.result.detectedLanguage || '', !_alloActiveContentDecision(f.result).ok]);
         const _tagHit = _tagStamp && _batchTaggedCache.get(f.id);
         if (_tagHit && _tagHit.stamp === _tagStamp && _tagHit.bytes) {
           await _addBatchPdf(f, _tagHit.suffix, _tagHit.bytes);
@@ -3540,13 +3577,13 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
           if (_tagStamp) _batchTaggedCachePut(f.id, { stamp: _tagStamp, bytes: _tsBytes, note: _tsNote, suffix: '_typeset_tagged.pdf' }); // C4
           continue;
         }
-        // Executable source actions are never carried into an unattended ZIP.
-        // Rebuild from the remediated HTML instead; attachments-only findings
-        // remain disclosed but do not force the visual-fidelity tradeoff.
-        const _execFindings = _alloExecutableActiveContentFindings(f.result);
-        if (_execFindings.length > 0) {
+        // Fail closed on active content, embedded files, or incomplete/missing active-content scans:
+        // never carry unverified or active original PDF bytes into an unattended ZIP.
+        const _acDecision = _alloActiveContentDecision(f.result);
+        const _execFindings = _acDecision.executableFindings;
+        if (!_acDecision.ok) {
           try { setPdfBatchStep('Rebuilding a clean tagged PDF for ' + f.fileName + '...'); } catch (_) {}
-          const _safe = await createTypesetTaggedPdf(f.result, { title: f.fileName.replace(/\.pdf$/i, ''), lang: _fileLang, subject: 'Clean rebuilt and tagged for accessibility by AlloFlow (executable source actions removed)' });
+          const _safe = await createTypesetTaggedPdf(f.result, { title: f.fileName.replace(/\.pdf$/i, ''), lang: _fileLang, subject: 'Clean rebuilt and tagged for accessibility by AlloFlow (source active content/unverified structures removed)' });
           const _safeBytes = _safe && _safe.bytes ? _safe.bytes : _safe;
           if (!_safeBytes) { _taggedNotes.set(f.id, 'EXCLUDED (clean rebuild returned no bytes)'); continue; }
           const _safeVerdict = _alloTaggedPdfDeliveryVerdict(_safe);
@@ -3716,53 +3753,57 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       return { runs, cancelled: true, reason: 'document-ownership' };
     }
     setPdfBatchProcessing(true);
-    for (let r = 0; r < numRuns; r++) {
-      if (!_experimentIsCurrent()) { _experimentCancelled = true; break; }
-      setPdfBatchStep(`Experiment run ${r + 1}/${numRuns}...`);
-      try {
-        // Measure the PRODUCTION pipeline — runPdfAccessibilityAudit + fixAndVerifyPdf, the exact path
-        // the batch runner ships (see ~line 8850) — NOT the legacy processSinglePdfForBatch loop, whose
-        // reliability stats (SD/SEM/CV) characterized code that never ships. (PDF-Issue2)
-        const _audit = await runPdfAccessibilityAudit(base64Data, { skipUiUpdates: true, fileName: fileName });
+    try {
+      for (let r = 0; r < numRuns; r++) {
         if (!_experimentIsCurrent()) { _experimentCancelled = true; break; }
-        if (!_audit || _audit.score === -1) throw new Error(_audit?.summary || 'Audit failed');
-        const result = await fixAndVerifyPdf({
-          documentEpoch: _experimentDocumentEpoch,
-          base64: base64Data,
-          fileName: fileName,
-          auditResult: _audit,
-          onProgress: (step, msg) => { if (_experimentIsCurrent()) setPdfBatchStep(`[Run ${r + 1}/${numRuns}] ${msg}`); else _experimentCancelled = true; },
-        });
-        if (!_experimentIsCurrent()) { _experimentCancelled = true; break; }
-        runs.push({ run: r + 1, beforeScore: result.beforeScore, afterScore: result.afterScore, autoFixPasses: result.autoFixPasses, elapsed: result.elapsed });
-      } catch(err) {
-        if (!_experimentIsCurrent()) { _experimentCancelled = true; break; }
-        runs.push({ run: r + 1, error: err.message });
+        setPdfBatchStep(`Experiment run ${r + 1}/${numRuns}...`);
+        try {
+          // Measure the PRODUCTION pipeline — runPdfAccessibilityAudit + fixAndVerifyPdf, the exact path
+          // the batch runner ships (see ~line 8850) — NOT the legacy processSinglePdfForBatch loop, whose
+          // reliability stats (SD/SEM/CV) characterized code that never ships. (PDF-Issue2)
+          const _audit = await runPdfAccessibilityAudit(base64Data, { skipUiUpdates: true, skipCache: true, fileName: fileName });
+          if (!_experimentIsCurrent()) { _experimentCancelled = true; break; }
+          if (!_audit || _audit.score === -1) throw new Error(_audit?.summary || 'Audit failed');
+          const result = await fixAndVerifyPdf({
+            documentEpoch: _experimentDocumentEpoch,
+            base64: base64Data,
+            fileName: fileName,
+            auditResult: _audit,
+            onProgress: (step, msg) => { if (_experimentIsCurrent()) setPdfBatchStep(`[Run ${r + 1}/${numRuns}] ${msg}`); else _experimentCancelled = true; },
+          });
+          if (!_experimentIsCurrent()) { _experimentCancelled = true; break; }
+          runs.push({ run: r + 1, beforeScore: result.beforeScore, afterScore: result.afterScore, autoFixPasses: result.autoFixPasses, elapsed: result.elapsed });
+        } catch(err) {
+          if (!_experimentIsCurrent()) { _experimentCancelled = true; break; }
+          runs.push({ run: r + 1, error: err.message });
+        }
+        if (r < numRuns - 1) await new Promise(res => setTimeout(res, 3000));
       }
-      if (r < numRuns - 1) await new Promise(res => setTimeout(res, 3000));
+      if (_experimentCancelled || !_experimentIsCurrent()) {
+        warnLog('[Experiment] Stopped because the selected document changed.');
+        return { runs, cancelled: true, reason: 'document-changed' };
+      }
+      const afterScores = runs.filter(r => r.afterScore != null).map(r => r.afterScore);
+      const beforeScores = runs.filter(r => r.beforeScore != null).map(r => r.beforeScore);
+      const n = afterScores.length;
+      const mean = n > 0 ? afterScores.reduce((a, b) => a + b, 0) / n : 0;
+      const sd = n > 1 ? Math.sqrt(afterScores.reduce((s, x) => s + (x - mean) ** 2, 0) / (n - 1)) : 0;
+      const sem = n > 1 ? sd / Math.sqrt(n) : 0;
+      const cv = mean > 0 ? (sd / mean * 100).toFixed(1) : 'N/A';
+      const range = n > 0 ? Math.max(...afterScores) - Math.min(...afterScores) : 0;
+      const bMean = beforeScores.length > 0 ? beforeScores.reduce((a, b) => a + b, 0) / beforeScores.length : 0;
+      const bSD = beforeScores.length > 1 ? Math.sqrt(beforeScores.reduce((s, x) => s + (x - bMean) ** 2, 0) / (beforeScores.length - 1)) : 0;
+      const stats = { runs, n, pipeline: 'production (runPdfAccessibilityAudit + fixAndVerifyPdf — the shipped path)', afterMean: Math.round(mean * 10) / 10, afterSD: Math.round(sd * 10) / 10, afterSEM: Math.round(sem * 10) / 10, afterCV: cv, afterRange: range, beforeMean: Math.round(bMean * 10) / 10, beforeSD: Math.round(bSD * 10) / 10 };
+      const blob = new Blob([JSON.stringify(stats, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `experiment_${fileName.replace(/\.pdf$/i, '')}_${numRuns}runs.json`;
+      try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); }
+      addToast(_alloW2T("doc_pipeline.ui.experiment_runs_after_sem_cv_range", "Experiment: {v1} runs, after={v2}+/-{v3} (SEM={v4}, CV={v5}%, range={v6})", { v1: n, v2: Math.round(mean), v3: sd.toFixed(1), v4: sem.toFixed(1), v5: cv, v6: range }), 'success');
+      return stats;
+    } finally {
+      setPdfBatchProcessing(false);
+      setPdfBatchStep('');
     }
-    if (_experimentCancelled || !_experimentIsCurrent()) {
-      warnLog('[Experiment] Stopped because the selected document changed.');
-      return { runs, cancelled: true, reason: 'document-changed' };
-    }
-    const afterScores = runs.filter(r => r.afterScore != null).map(r => r.afterScore);
-    const beforeScores = runs.filter(r => r.beforeScore != null).map(r => r.beforeScore);
-    const n = afterScores.length;
-    const mean = n > 0 ? afterScores.reduce((a, b) => a + b, 0) / n : 0;
-    const sd = n > 1 ? Math.sqrt(afterScores.reduce((s, x) => s + (x - mean) ** 2, 0) / (n - 1)) : 0;
-    const sem = n > 1 ? sd / Math.sqrt(n) : 0;
-    const cv = mean > 0 ? (sd / mean * 100).toFixed(1) : 'N/A';
-    const range = n > 0 ? Math.max(...afterScores) - Math.min(...afterScores) : 0;
-    const bMean = beforeScores.length > 0 ? beforeScores.reduce((a, b) => a + b, 0) / beforeScores.length : 0;
-    const bSD = beforeScores.length > 1 ? Math.sqrt(beforeScores.reduce((s, x) => s + (x - bMean) ** 2, 0) / (beforeScores.length - 1)) : 0;
-    const stats = { runs, n, pipeline: 'production (runPdfAccessibilityAudit + fixAndVerifyPdf — the shipped path)', afterMean: Math.round(mean * 10) / 10, afterSD: Math.round(sd * 10) / 10, afterSEM: Math.round(sem * 10) / 10, afterCV: cv, afterRange: range, beforeMean: Math.round(bMean * 10) / 10, beforeSD: Math.round(bSD * 10) / 10 };
-    const blob = new Blob([JSON.stringify(stats, null, 2)], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = `experiment_${fileName.replace(/\.pdf$/i, '')}_${numRuns}runs.json`;
-    try { document.body.appendChild(a); a.click(); } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000); }
-    setPdfBatchProcessing(false); setPdfBatchStep('');
-    addToast(_alloW2T("doc_pipeline.ui.experiment_runs_after_sem_cv_range", "Experiment: {v1} runs, after={v2}+/-{v3} (SEM={v4}, CV={v5}%, range={v6})", { v1: n, v2: Math.round(mean), v3: sd.toFixed(1), v4: sem.toFixed(1), v5: cv, v6: range }), 'success');
-    return stats;
   };
 
   const proceedWithPdfTransform = async () => {

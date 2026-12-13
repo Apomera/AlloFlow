@@ -22,7 +22,7 @@ describe('veraPDF production deploy guard', () => {
 
   it('rejects a 200 SPA fallback in place of the validator HTML', () => {
     expect(guard).toContain('VERA_HTML_CODE');
-    expect(guard).toContain('Independent PDF/UA-1 validator');
+    expect(guard).toContain('Independent PDF/UA validator');
     expect(guard).toContain("type: 'verapdf-ready'");
     expect(guard).toContain('boot();');
     expect(guard).toMatch(/likely SPA fallback/);

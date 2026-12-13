@@ -6,6 +6,10 @@ const MathEvidence=(()=>{
  const mixedVersion='alloflow-math-studio/4';
  const storyVersion='alloflow-math-studio/5';
  const maxAttempts=40;
+ const defaultReadyTarget=4;
+ function cleanReadyTarget(value){
+  return Number.isInteger(value)&&value>=3&&value<=5?value:defaultReadyTarget;
+ }
  function requireValue(ok,message='This teacher record is invalid or from another edition.'){
   if(!ok)throw new Error(message);
  }
@@ -157,7 +161,8 @@ const MathEvidence=(()=>{
   return Boolean(p.check&&p.review&&!p.check.prompts&&!p.review.prompts&&!p.check.skips&&!p.review.skips&&
    !(p.check.date&&p.review.date&&p.review.date<=p.check.date));
  }
- function plan(l,p,lessons,today=day()){
+ function plan(l,p,lessons,today=day(),options=null){
+  const target=cleanReadyTarget(options&&options.readyTarget!=null?options.readyTarget:p.readyTarget);
   const action=(kind,title,note,tab,due='')=>({kind,title,note,tab,due});
   const access=()=>action('access','Check access','Some items are unanswered. Offer a different way to respond before drawing a conclusion.',3);
   const unclear=p.probes.indexOf(3),needs=p.probes.indexOf(2);
@@ -175,13 +180,13 @@ const MathEvidence=(()=>{
    }
    return action('check','Collect a check','Give the independent check after teaching. Practice does not contribute to this score.',2);
   }
-  if(p.check.right<4)return action('support','Reteach a step','Ask the learner to explain a missed problem. Model the first step that was difficult.',6);
+  if(p.check.right<target)return action('support','Reteach a step','Ask the learner to explain a missed problem. Model the first step that was difficult.',6);
   if(!p.review){
    const due=p.check.date?plusDays(p.check.date,1):'';
    return action('review',due&&due>today?'Review later':'Give the review','Give the review on a later day. Include an older skill orally before starting.',2,due);
   }
   if(!canConfirm(p))return action('review','Check the dates','The review date must follow the check date. Give another review on a later day.',3,plusDays(p.check.date,1));
-  if(p.review.right<4)return action('support','Rebuild recall','Return to the guided example. Mix in a previously learned problem and check again later.',6);
+  if(p.review.right<target)return action('support','Rebuild recall','Return to the guided example. Mix in a previously learned problem and check again later.',6);
   if(!p.confirmed)return action('confirm','Verify conditions','Confirm that both checks were independent, from the same learner and on different days.',3);
   if(p.demo!=='alone')return action('demo','Observe the strategy','Ask for a fresh demonstration. A correct total alone cannot show the strategy used.',1);
   if(p.transfer==='help'||p.transfer==='unclear')return action('transfer','Revisit the story','Read the story aloud or act it out. Ask what each quantity means. Record what the learner can show.',1);
@@ -201,6 +206,7 @@ const MathEvidence=(()=>{
    version:profile.stories?storyVersion:profile.mixed?mixedVersion:version,
    ...(profile.mixed?{mixed:profile.mixed}:{}),
    ...(profile.stories?{stories:profile.stories}:{}),
+   ...(profile.readyTarget!==undefined?{readyTarget:cleanReadyTarget(profile.readyTarget)}:{}),
    series:profile.series,match:profile.match,focus:lessons[current].id,
    lessons:lessons.flatMap((l,i)=>{
     const p=progress[i],b=series(p,'B');
@@ -258,10 +264,14 @@ const MathEvidence=(()=>{
    else requireValue(!('round' in entry||'rounds' in entry));
   }
   const profile={series:record.series,match:record.match};
+  if('readyTarget' in record){
+   requireValue(Number.isInteger(record.readyTarget)&&record.readyTarget>=3&&record.readyTarget<=5);
+   profile.readyTarget=record.readyTarget;
+  }
   if(mixed)profile.mixed=readMixed(record.mixed);
   if(stories)profile.stories=readStories(record.stories);
   return {current,progress,profile};
  }
- return {day,validDay,plusDays,fresh,started,hasEvidence,changeSeries,series,lessonFor,patterns,startRound,advance,decodeAttempt,add,remove,canConfirm,plan,serialize,restore};
+ return {day,validDay,plusDays,defaultReadyTarget,cleanReadyTarget,fresh,started,hasEvidence,changeSeries,series,lessonFor,patterns,startRound,advance,decodeAttempt,add,remove,canConfirm,plan,serialize,restore};
 })();
 if(typeof module==='object'&&module.exports)module.exports=MathEvidence;

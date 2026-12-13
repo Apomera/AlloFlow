@@ -249,7 +249,7 @@ describe('standalone preflight and post-publish live CDN evaluators', () => {
       rootHeaders: {},
       engineHeaders: {},
     }).failures).toHaveLength(3);
-    expect(liveVerify.evaluateVeraPdfHtml(200, 'Independent PDF/UA-1 validator type: \'verapdf-ready\' boot();').ok).toBe(true);
+    expect(liveVerify.evaluateVeraPdfHtml(200, 'Independent PDF/UA validator type: \'verapdf-ready\' boot();').ok).toBe(true);
     expect(liveVerify.evaluateVeraPdfHtml(200, '<html><body>SPA fallback</body></html>').ok).toBe(false);
     const fakeJar = Buffer.alloc(1000005);
     Buffer.from('504b0304', 'hex').copy(fakeJar, 0);

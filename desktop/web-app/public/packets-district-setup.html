@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>5-Minute District Setup</title>
+<meta name="description" content="Offline browser wizard for school and district IT to generate a verified district-config.json, optional RTI recovery keypair, Classroom OAuth loader, and tailored IT allowlist checklist for AlloFlow Packets. Runs without AI. Zero network.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-district-setup.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_qr_crypto.js" defer></script>
+<script src="packets_district_setup.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-drive.html">Send to Google Drive</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Everything stays in this browser tab (zero network).</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>This page enforces <code>connect-src 'none'</code>: your district domain, OAuth client ID, and optional RTI recovery keypair never leave this browser tab.</li>
+      <li>No client secret is ever requested or stored. Private RTI recovery keys (<code>AFSK1…</code>) are downloaded separately and never placed inside <code>district-config.json</code>.</li>
+      <li>All generated files match the schema expected by <code>dev-tools/build_district_release.cjs</code> and <code>dev-tools/verify_district_build.cjs</code>.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1>5-Minute District Setup</h1>
+    <p class="lead">For school &amp; district IT administrators. Choose your Google Workspace posture, generate a validated <code>district-config.json</code>, optional RTI recovery keypair, and exact release command — completely offline in your browser.</p>
+
+    <section class="strand" aria-labelledby="ds-mode-title">
+      <h2 id="ds-mode-title">1. Choose your school’s deployment mode</h2>
+      <div class="ds-mode-grid" role="radiogroup" aria-labelledby="ds-mode-title">
+        <label class="ds-mode-card">
+          <input type="radio" name="ds-mode" id="ds-mode-a" value="offline">
+          <strong>Mode A · Zero-Google Offline</strong>
+          <span>Air-gapped static build (<code>--offline-only</code>). Zero external domains, Chromebook folders &amp; Sealed QR only.</span>
+        </label>
+        <label class="ds-mode-card">
+          <input type="radio" name="ds-mode" id="ds-mode-b" value="apps-script" checked>
+          <strong>Mode B · School Apps Script</strong>
+          <span>Domain-locked Class Mailbox or <code>DOMAIN</code> Student Portal. Allowlist only <code>script.google.com</code> + <code>script.googleusercontent.com</code>.</span>
+        </label>
+        <label class="ds-mode-card">
+          <input type="radio" name="ds-mode" id="ds-mode-c" value="oauth">
+          <strong>Mode C · District Site + Internal OAuth</strong>
+          <span>Adds teacher-only Google Classroom code-name roster import via your own Internal Google Cloud OAuth Client ID.</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="strand" aria-labelledby="ds-fields-title">
+      <h2 id="ds-fields-title">2. Enter district configuration</h2>
+      <div class="actions">
+        <button type="button" class="btn" id="ds-load-config">Open existing district-config.json to edit</button>
+        <input type="file" id="ds-config-file" accept=".json,application/json" hidden aria-label="Existing district-config.json file">
+      </div>
+      <p id="ds-load-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="field">
+        <label for="ds-name">District or school name</label>
+        <input type="text" id="ds-name" maxlength="120" autocomplete="off" placeholder="Sample School District">
+      </div>
+      <div class="field" id="ds-domain-wrap">
+        <label for="ds-domain">Google Workspace domain to lock Class Mailboxes (optional for open mode)</label>
+        <input type="text" id="ds-domain" maxlength="120" autocomplete="off" spellcheck="false" placeholder="school.k12.us">
+        <p class="hint">When set, built Packets pages refuse personal <code>/macros/s/</code> URLs and allow only <code>/a/macros/&lt;domain&gt;/s/…/exec</code>.</p>
+      </div>
+
+      <div id="ds-oauth-wrap" hidden>
+        <div class="field">
+          <label for="ds-client-id">Internal Google Cloud OAuth Client ID (Web application — public ID only, never a client secret)</label>
+          <input type="text" id="ds-client-id" maxlength="160" autocomplete="off" spellcheck="false" placeholder="1234567890-abcdef.apps.googleusercontent.com">
+        </div>
+        <div class="field">
+          <label for="ds-origins">Authorized HTTPS origins (one per line)</label>
+          <textarea id="ds-origins" rows="2" autocomplete="off" spellcheck="false" placeholder="https://packets.school.k12.us"></textarea>
+        </div>
+        <div class="field">
+          <label for="ds-accounts">Optional allowed teacher Google account IDs (one per line; leave blank for any teacher in your Internal app)</label>
+          <textarea id="ds-accounts" rows="2" autocomplete="off" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="ds-rti-pub">Optional district RTI study recovery public key (<code>AFPK1…</code>)</label>
+        <input type="text" id="ds-rti-pub" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Leave blank or press Generate keypair below">
+        <div class="actions">
+          <button type="button" class="btn" id="ds-gen-rti">Generate RTI recovery keypair locally</button>
+          <button type="button" class="btn" id="ds-download-recovery" hidden>Download PRIVATE recovery key (.txt)</button>
+        </div>
+        <p id="ds-rti-status" class="hint" role="status" aria-live="polite"></p>
+      </div>
+
+      <div id="ds-recovery-warn" class="ds-warn-box" hidden>
+        <p><strong>Private RTI recovery key generated in memory only.</strong></p>
+        <p class="small">Download <code>PRIVATE-RECOVERY-KEY.txt</code> into your district password vault now. Only the public key (<code>AFPK1…</code>) goes into <code>district-config.json</code>.</p>
+      </div>
+    </section>
+
+    <section class="strand" aria-labelledby="ds-out-title">
+      <h2 id="ds-out-title">3. Download config &amp; run one-command verified release</h2>
+      <p id="ds-validation" class="hint" role="status" aria-live="polite"></p>
+      <ul id="ds-preflight-list" class="ds-preflight-list" aria-label="District configuration pre-flight checks"></ul>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ds-download-config">Download district-config.json</button>
+        <button type="button" class="btn" id="ds-download-oauth" hidden>Download Classroom OAuth loader (.json)</button>
+        <button type="button" class="btn" id="ds-download-checklist">Download IT Allowlist &amp; Checklist (.txt)</button>
+        <button type="button" class="btn" id="ds-download-brief">Download 1-Page IT Security Brief (.html)</button>
+        <button type="button" class="btn" id="ds-copy-email">Copy IT / Principal Approval Email</button>
+      </div>
+
+      <h3>One-command verified build</h3>
+      <pre id="ds-cmd-preview" class="ds-code-box"></pre>
+      <div class="actions">
+        <button type="button" class="btn" id="ds-copy-cmd">Copy build command</button>
+      </div>
+
+      <details id="ds-email-fold">
+        <summary>Preview ready-to-send IT / Principal Approval Email</summary>
+        <pre id="ds-email-preview" class="ds-code-box"></pre>
+        <div class="actions">
+          <button type="button" class="btn" id="ds-download-email">Download email draft (.txt)</button>
+        </div>
+      </details>
+
+      <details id="ds-gadmin-fold">
+        <summary>Google Workspace Admin Console &amp; Cloud Console exact steps (Mode A / B / C)</summary>
+        <pre id="ds-gadmin-preview" class="ds-code-box"></pre>
+        <div class="actions">
+          <button type="button" class="btn" id="ds-copy-gadmin">Copy Google Admin Console guide</button>
+        </div>
+      </details>
+
+      <details id="ds-headers-fold">
+        <summary>Self-hosting security headers (Nginx, Apache, Windows IIS, Cloudflare/Netlify)</summary>
+        <div class="field">
+          <label for="ds-host-type">Your district’s web server</label>
+          <select id="ds-host-type">
+            <option value="nginx">Nginx (server / location block)</option>
+            <option value="apache">Apache (.htaccess)</option>
+            <option value="iis">Windows IIS (web.config)</option>
+            <option value="cloudflare">Cloudflare Pages / Netlify (_headers — already auto-bundled)</option>
+          </select>
+        </div>
+        <pre id="ds-headers-preview" class="ds-code-box"></pre>
+        <div class="actions">
+          <button type="button" class="btn" id="ds-copy-headers">Copy server config</button>
+          <button type="button" class="btn" id="ds-download-headers">Download server config</button>
+        </div>
+      </details>
+
+      <details id="ds-json-fold">
+        <summary>Preview generated <code>district-config.json</code></summary>
+        <pre id="ds-json-preview" class="ds-code-box"></pre>
+      </details>
+
+      <details id="ds-manifest-fold">
+        <summary>Audit a built <code>packets-site-manifest.json</code> offline (zero network)</summary>
+        <p class="sheet-intro">Open the <code>packets-site-manifest.json</code> file inside your built <code>site/</code> folder to inspect file count, SHA-256 integrity formatting, included pages, and offline-only vs. Google-connected posture before uploading.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="ds-load-manifest">Inspect packets-site-manifest.json</button>
+          <input type="file" id="ds-manifest-file" accept=".json,application/json" hidden aria-label="Built packets-site-manifest.json file">
+        </div>
+        <pre id="ds-manifest-report" class="ds-code-box" hidden></pre>
+      </details>
+
+      <p id="ds-out-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="actions">
+      <a class="btn" href="packets-drive.html">Send to Google Drive &amp; Readiness Check</a>
+      <a class="btn" href="packets-verify.html">Check a student file (IT Audit)</a>
+      <a class="btn" href="packets-it.html">Guide for school IT</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-district-setup">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

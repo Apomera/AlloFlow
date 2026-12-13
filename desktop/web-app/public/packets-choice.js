@@ -2250,8 +2250,9 @@
     var mode = (cfg && cfg.mode) || (state && state.mode) || 'practice';
     var opts = getChoicePrintOpts(cfg);
     var prep = prepareChoicePrintData(cfg, opts);
-    if (!prep) return { kind: 'choice_di_script', mode: mode, title: (cfg && cfg.title) || 'Choice, Sort & Write', activity: (cfg && cfg.activity) || '' };
-    return Object.assign({ kind: 'choice_di_script', mode: mode }, prep);
+    var choiceLangs = Array.isArray(cfg && cfg.homeLanguages) ? cfg.homeLanguages.slice() : (Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : []);
+    if (!prep) return { kind: 'choice_di_script', mode: mode, title: (cfg && cfg.title) || 'Choice, Sort & Write', activity: (cfg && cfg.activity) || '', homeLanguages: choiceLangs };
+    return Object.assign({ kind: 'choice_di_script', mode: mode, homeLanguages: choiceLangs }, prep);
   }
 
   function downloadChoiceClassroomBundle() {
@@ -2849,7 +2850,20 @@
     if (typeof handoff.take !== 'function' || h !== (handoff.HASH || '#open-file')) return;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     handoff.take().then(function (file) {
-      if (file && file.bytes) handleReopenBytes(file.bytes, file.name);
+      if (file && file.bytes) {
+        var wantHandedScript = file.openScript === true;
+        handleReopenBytes(file.bytes, file.name);
+        if (wantHandedScript && state && state.mode !== 'probe' && state.mode !== 'check') {
+          if (!built) buildNow();
+          var cfg = builtCfg || buildLessonConfig();
+          var m = (cfg && cfg.mode) || (state && state.mode) || 'practice';
+          if (m !== 'probe' && m !== 'check') {
+            ensurePrintCards().then(function (pc) {
+              if (pc && typeof pc.openChoiceDiScript === 'function') pc.openChoiceDiScript(choiceDiScriptState(cfg));
+            }).catch(function () {});
+          }
+        }
+      }
     }, function () {});
   }
 
@@ -3138,6 +3152,44 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    // 2026-12-13 (Wave 19): Order-independent hash support (#script=1, #practice-mode, #check-mode, #activity=...)
+    // with strict Check-mode protection (Check mode never auto-opens the Teacher DI script).
+    var rawStartHash = String(window.location && window.location.hash ? window.location.hash : '');
+    var startKind = '', startAct = '', startScript = false;
+    if (rawStartHash && rawStartHash.charAt(0) === '#') {
+      rawStartHash.slice(1).split('&').forEach(function (seg) {
+        var trimmed = String(seg || '').trim();
+        if (!trimmed) return;
+        var low = trimmed.toLowerCase();
+        if (low === 'check-mode') { startKind = 'check'; return; }
+        if (low === 'practice-mode') { if (startKind !== 'check') startKind = 'practice'; return; }
+        var eq = trimmed.indexOf('=');
+        if (eq <= 0) return;
+        var k = trimmed.slice(0, eq).trim().toLowerCase();
+        var v = trimmed.slice(eq + 1).trim().toLowerCase();
+        if (k === 'script' && v === '1') startScript = true;
+        else if (k === 'activity' && /^(?:concept_sort|sequence_order|tiered_writing|choice_board)$/.test(v)) startAct = v;
+      });
+    }
+    if (startAct) {
+      state.activity = startAct;
+      state.templateId = '';
+    }
+    var wantStartScript = false;
+    if (startKind || startScript || startAct) {
+      if (startKind === 'check') {
+        if (!startAct && !(builder.CHECK_CAPABLE && builder.CHECK_CAPABLE[state.activity])) {
+          state.activity = 'concept_sort';
+          state.templateId = '';
+        }
+        state.mode = (builder.CHECK_CAPABLE && builder.CHECK_CAPABLE[state.activity]) ? 'probe' : 'practice';
+      } else if (startKind === 'practice' || startScript) {
+        state.mode = 'practice';
+        if (startScript) wantStartScript = true;
+      }
+      remember();
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    }
     if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
     if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
     if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);
@@ -3145,7 +3197,20 @@
     drawBilingualPills();
     wireEvents();
     window.addEventListener('pagehide', resetPreview);
-    gotoStep(1, false);
+    if (wantStartScript && state.mode !== 'probe' && state.mode !== 'check') {
+      drawStep1();
+      gotoStep(3, false);
+      if (!built) buildNow();
+      var startCfg = builtCfg || buildLessonConfig();
+      var startModeNow = (startCfg && startCfg.mode) || state.mode || 'practice';
+      if (startModeNow !== 'probe' && startModeNow !== 'check') {
+        ensurePrintCards().then(function (pc) {
+          if (pc && typeof pc.openChoiceDiScript === 'function') pc.openChoiceDiScript(choiceDiScriptState(startCfg));
+        }).catch(function () {});
+      }
+    } else {
+      gotoStep(1, false);
+    }
     checkHandoff();
   }
 
