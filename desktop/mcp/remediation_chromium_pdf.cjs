@@ -19,7 +19,12 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
   if (signal && signal.aborted) {
     throw signal.reason || new Error('Chromium tagged PDF render cancelled.');
   }
-  const prepared = Core.prepareHtmlForChromiumPdf(html, { title: o.title, lang: o.lang });
+  const prepared = Core.prepareHtmlForChromiumPdf(html, {
+    title: o.title,
+    lang: o.lang,
+    layoutPreset: o.layoutPreset,
+    sourcePageMeta: o.sourcePageMeta,
+  });
   const attachMathMlAf = o.attachMathMlAf !== false;
   const mathInstrumented = attachMathMlAf
     ? Core.instrumentMathMlForChromiumPdf(prepared.html)
@@ -179,6 +184,8 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     b64: finalized.bytes.toString('base64'),
     title: prepared.title,
     lang: prepared.lang,
+    layoutPreset: prepared.layoutPresetApplied || 'document',
+    slideDeckDetection: prepared.slideDeckDetection || null,
     structuralMarkers: markers,
     pdfUaFinalization: Object.assign({}, finalized.summary, { acroFormOverlay }),
     acroFormOverlay,

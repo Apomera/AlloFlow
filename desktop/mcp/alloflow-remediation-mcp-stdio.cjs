@@ -2204,6 +2204,7 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
               output_dir: outDir,
               confirmed_by: ef.confirmedBy,
               export_mode: ef.exportMode,
+              ...(ef.layoutPreset && ef.layoutPreset !== 'auto' ? { layout_preset: ef.layoutPreset } : {}),
               validate_ua: ef.validateUa,
               pdfua_part: ef.pdfuaPart,
               mark_reviewed: ef.markReviewed === true,
@@ -2326,6 +2327,10 @@ function validateRemediateOptions(args) {
     throw invalidParams('arguments.export_mode must be original_layout or clean_rebuild');
   }
   const exportMode = args.export_mode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
+  if (args.layout_preset !== undefined && args.layout_preset !== 'auto' && args.layout_preset !== 'document' && args.layout_preset !== 'slides_16x9') {
+    throw invalidParams('arguments.layout_preset must be auto, document, or slides_16x9');
+  }
+  const layoutPreset = (args.layout_preset === 'document' || args.layout_preset === 'slides_16x9') ? args.layout_preset : 'auto';
   const autoContinueRounds = optionalBoundedNumber(args, 'auto_continue_rounds', 1, 5);
   // (2026-08-17) Optional page range "N-M" or "N" (1-indexed, PDF inputs). Parsed here so every
   // remediate entry point shares the validation; the pipeline clamps to real bounds and treats a
@@ -2350,6 +2355,7 @@ function validateRemediateOptions(args) {
     validateUa: args.validate_ua === undefined ? true : args.validate_ua,
     pdfuaPart,
     exportMode,
+    layoutPreset,
     ocrLanguage: optionalOcrLanguage(args),
     maxRunMinutes: Math.max(1, Number(process.env.ALLOFLOW_MCP_MAX_RUN_MINUTES) || 30),
   };
@@ -2368,6 +2374,7 @@ function checkpointOptionsDigest(options) {
     validateUa: options.validateUa,
     ...(options.pdfuaPart === 2 ? { pdfuaPart: 2 } : {}),
     ...(options.exportMode === 'clean_rebuild' ? { exportMode: 'clean_rebuild' } : {}),
+    ...(options.layoutPreset && options.layoutPreset !== 'auto' ? { layoutPreset: options.layoutPreset } : {}),
     ocrLanguage: options.ocrLanguage,
     maxRunMinutes: options.maxRunMinutes,
   });
@@ -4370,6 +4377,7 @@ const TOOLS = [
         validate_ua: { type: 'boolean' },
         pdfua_part: { type: 'integer', enum: [1, 2] },
         export_mode: { type: 'string', enum: ['original_layout', 'clean_rebuild'] },
+        layout_preset: { type: 'string', enum: ['auto', 'document', 'slides_16x9'] },
         mark_reviewed: { type: 'boolean' },
       },
       additionalProperties: false,
@@ -4394,6 +4402,7 @@ const TOOLS = [
         validate_ua: { type: 'boolean' },
         pdfua_part: { type: 'integer', enum: [1, 2] },
         export_mode: { type: 'string', enum: ['original_layout', 'clean_rebuild'] },
+        layout_preset: { type: 'string', enum: ['auto', 'document', 'slides_16x9'] },
         mark_reviewed: { type: 'boolean' },
       },
       additionalProperties: false,
@@ -4412,16 +4421,17 @@ const TOOLS = [
       validate_ua: { type: 'boolean' },
       pdfua_part: { type: 'integer', enum: [1, 2] },
       export_mode: { type: 'string', enum: ['original_layout', 'clean_rebuild'] },
+      layout_preset: { type: 'string', enum: ['auto', 'document', 'slides_16x9'] },
       ocr_language: OCR_LANGUAGE_INPUT_SCHEMA,
       page_range: { type: 'string', pattern: '^[0-9]{1,4}(-[0-9]{1,4})?$' },
     };
     const JOB_ID_SCHEMA ={ type: 'object', required: ['job_id'], properties: { job_id: { type: 'string', minLength: 1, maxLength: 200 } }, additionalProperties: false };
-    const RESULT_DOC = 'Supports PDF, DOCX, PPTX, spreadsheets, images, and text; writes -accessible.html, -tagged.pdf, and -remediation-report.json via Gemini.';
+    const RESULT_DOC = 'PDF/Office/images/text -> -accessible.html, -tagged.pdf, -remediation-report.json (Gemini).';
     return [
       {
         name: 'pdf_remediate',
         title: 'Remediate a PDF (synchronous)',
-        description: 'Synchronous full remediation (5-30m; prefer pdf_remediate_start for long docs). ' + RESULT_DOC,
+        description: 'Sync remediation (prefer pdf_remediate_start for long docs). ' + RESULT_DOC,
         inputSchema: {
           type: 'object', required: ['file_path'],
           properties: Object.assign({ file_path: { type: 'string' } }, REMEDIATE_OPTION_PROPS),
@@ -4432,7 +4442,7 @@ const TOOLS = [
       {
         name: 'pdf_remediate_start',
         title: 'Start a remediation job',
-        description: 'Start a background remediation job and return jobId immediately; poll remediation_job_status. ' + RESULT_DOC,
+        description: 'Start background remediation; poll remediation_job_status. ' + RESULT_DOC,
         inputSchema: {
           type: 'object', required: ['file_path'],
           properties: Object.assign({ file_path: { type: 'string' } }, REMEDIATE_OPTION_PROPS),
@@ -4443,7 +4453,7 @@ const TOOLS = [
       {
         name: 'pdf_batch_remediate_start',
         title: 'Start a folder batch job',
-        description: 'Start a background batch remediation job for up to 60 files in dir_path (non-recursive). ' + RESULT_DOC,
+        description: 'Background batch remediation for up to 60 files in dir_path (non-recursive). ' + RESULT_DOC,
         inputSchema: {
           type: 'object', required: ['dir_path'],
           properties: Object.assign({
@@ -4457,7 +4467,7 @@ const TOOLS = [
       {
         name: 'pdf_batch_audit_start',
         title: 'Triage a folder (audit only)',
-        description: 'Start a cheap triage audit (1-3 minutes vs 5-30 minutes for full remediation) for up to ' + BATCH_LIMIT_AUDIT + ' files in dir_path, writing ' + SCOREBOARD_STEM + '.json/.csv (bands: scanned, needs-work, review, likely-ok; requires Gemini key).',
+        description: 'Fast triage audit for up to ' + BATCH_LIMIT_AUDIT + ' files in dir_path; writes ' + SCOREBOARD_STEM + '.json/.csv (Gemini key).',
         inputSchema: {
           type: 'object', required: ['dir_path'],
           properties: {
@@ -4594,25 +4604,25 @@ const TOOLS = [
 
   {
     name:'document_narration_preflight',title:'Narration preflight',
-    description:'Inspect local HTML file or folder (pass exactly one of file_path or dir_path; up to 60 files) for language blocks, voice routes, and estimated narration duration offline.',
+    description:'Offline preflight of local HTML file or folder (up to 60 files) for language blocks, voice routes, and duration.',
     inputSchema:{type:'object',additionalProperties:false,properties:{file_path:{type:'string'},dir_path:{type:'string'},narration:{type:'string',enum:['accessible','natural'],default:'accessible'},narration_provider:{type:'string',enum:['auto','kokoro','piper'],default:'auto'},narration_voice:{type:'string',default:'auto'},narration_language:{type:'string',default:'auto'},repeat_table_headers:{type:'boolean',default:false}}},
     annotations:{title:'Narration preflight',readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   },
   {
     name:'document_narration_voices',title:'List narration voices',
-    description:'List bundled Kokoro/Piper narration languages and voices offline without downloading models.',
+    description:'List bundled Kokoro/Piper voices offline.',
     inputSchema:{type:'object',additionalProperties:false,properties:{language:{type:'string'}}},
     annotations:{title:'List narration voices',readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   },
   {
     name:'remediation_agent_runs',title:'List saved agent runs',
-    description:'List recent saved keyless and narration runs (including resumable interrupted runs). Read-only.',
+    description:'List recent saved keyless/narration runs (including resumable runs). Read-only.',
     inputSchema:{type:'object',additionalProperties:false,properties:{limit:{type:'integer',minimum:1,maximum:100,default:20}}},
     annotations:{title:'List saved agent runs',readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false},
   },
   {
     name: 'document_narrate_start', title: 'Start document narration',
-    description: 'Start local Kokoro/Piper narration (WAV, MP3, playback HTML, optional read-along EPUB) for exactly one of file_path or dir_path. Poll remediation_agent_requests.',
+    description: 'Start local Kokoro/Piper narration (WAV/MP3/HTML/EPUB) for file_path or dir_path. Poll remediation_agent_requests.',
     inputSchema: {type:'object',additionalProperties:false,properties:{
       file_path:{type:'string'},dir_path:{type:'string'},output_dir:{type:'string'},narration:{type:'string',enum:['accessible','natural'],default:'accessible'},
       narration_voice:{type:'string',default:'auto'},narration_provider:{type:'string',enum:['auto','kokoro','piper'],default:'auto'},narration_language:{type:'string',default:'auto'},max_run_minutes:{type:'number',minimum:1,maximum:180,default:180},readalong_epub:{type:'boolean',default:true},repeat_table_headers:{type:'boolean',default:false}}},
@@ -4620,25 +4630,25 @@ const TOOLS = [
   },
   {
     name:'remediation_agent_resume',title:'Resume saved keyless work',
-    description:'Resume an interrupted keyless remediation or narration run, replaying saved answers and completed outputs.',
+    description:'Resume an interrupted keyless/narration run, replaying saved replies and completed outputs.',
     inputSchema:{type:'object',required:['run_id'],additionalProperties:false,properties:{run_id:{type:'string'}}},
     annotations:{title:'Resume saved keyless work',readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:true},
   },
   {
-    name:'remediation_agent_respond_batch',title:'Answer pending requests and fetch the next work',
-    description:'Atomically submit 1-32 pending keyless replies and return the next pending requests and vision images in one round trip.',
+    name:'remediation_agent_respond_batch',title:'Answer pending requests',
+    description:'Submit 1-32 pending keyless replies and fetch next requests/images in one round trip.',
     inputSchema:{type:'object',required:['run_id','responses'],additionalProperties:false,properties:{run_id:{type:'string'},wait_seconds:{type:'number',minimum:0,maximum:30},responses:{type:'array',minItems:1,maxItems:32,items:{type:'object',required:['request_id','text'],additionalProperties:false,properties:{request_id:{type:'string'},text:{type:'string',minLength:1,maxLength:3000000}}}}}},
-    annotations:{title:'Answer pending requests and fetch the next work',readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false},
+    annotations:{title:'Answer pending requests',readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false},
   },
   {
     name:'check_document_facts',title:'Check document facts',
-    description:'Inspect accessible HTML (numbered blocks, privacy gate, arithmetic/date flags) or validate/save candidate fact flags to <name>-fact-flags.json for a person. Never edits HTML.',
+    description:'Inspect accessible HTML for fact/arithmetic/date flags or save candidate flags to -fact-flags.json. Never edits HTML.',
     inputSchema:{type:'object',required:['file_path'],additionalProperties:false,properties:{file_path:{type:'string'},reference_path:{type:'string'},flags:{type:'array',maxItems:80,items:{type:'object'}}}},
     annotations:{title:'Check document facts',readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false},
   },
   {
     name:'apply_text_correction',title:'Apply one wording correction',
-    description:'Apply ONE human-confirmed wording change to accessible HTML, writing <name>-corrected.html and hash-bound <name>-edits.json. Always elicits when supported; requires clean_rebuild PDF.',
+    description:'Apply ONE human-confirmed wording edit to HTML (-corrected.html + -edits.json). Requires clean_rebuild PDF.',
     inputSchema:{type:'object',required:['file_path','expect_sha256','quote','replacement'],additionalProperties:false,properties:{file_path:{type:'string'},expect_sha256:{type:'string',pattern:'^[a-f0-9]{64}$'},quote:{type:'string',minLength:1,maxLength:500},replacement:{type:'string',minLength:1,maxLength:500},flag_fingerprint:{type:'string',pattern:'^[a-f0-9]{16}$'},flag_id:{type:'string',maxLength:64},confirmed_by:{type:'string',minLength:2,maxLength:200},note:{type:'string',maxLength:500}}},
     annotations:{title:'Apply one wording correction',readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false},
   },
@@ -6731,7 +6741,7 @@ const TOOL_HANDLERS = {
   },
 
   async pdf_finalize_edited_html(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'edited_html_parts', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'edited_html_parts', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'mark_reviewed'], 'arguments');
     const filePath = requirePdfPath(args);
     let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
     let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
@@ -6747,6 +6757,10 @@ const TOOL_HANDLERS = {
       throw invalidParams('arguments.export_mode must be original_layout or clean_rebuild');
     }
     const exportMode = args.export_mode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
+    if (args.layout_preset !== undefined && args.layout_preset !== 'auto' && args.layout_preset !== 'document' && args.layout_preset !== 'slides_16x9') {
+      throw invalidParams('arguments.layout_preset must be auto, document, or slides_16x9');
+    }
+    const layoutPreset = (args.layout_preset === 'document' || args.layout_preset === 'slides_16x9') ? args.layout_preset : 'auto';
     const hasSingleHtml = args.edited_html_path !== undefined;
     const hasPartHtmls = args.edited_html_parts !== undefined;
     if (hasSingleHtml === hasPartHtmls) {
@@ -6933,7 +6947,7 @@ const TOOL_HANDLERS = {
     // A distinct options digest keeps this result from ever being taken for the completion of a remediation of the same PDF.
     const compatibility = {
       inputSha256: sourceSha256,
-      optionsSha256: jsonSha256({ kind: hasModelBridge ? 'finalize-edited-html-agent-review' : 'finalize-edited-html', htmlSha256: finalHtmlSha256, validateUa, ...(markReviewedFlag ? { markReviewed: true } : {}), ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}), ...(exportMode === 'clean_rebuild' ? { exportMode: 'clean_rebuild' } : {}), scanReadingSha256: scanReading ? scanReading.sha256 : null }),
+      optionsSha256: jsonSha256({ kind: hasModelBridge ? 'finalize-edited-html-agent-review' : 'finalize-edited-html', htmlSha256: finalHtmlSha256, validateUa, ...(markReviewedFlag ? { markReviewed: true } : {}), ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}), ...(exportMode === 'clean_rebuild' ? { exportMode: 'clean_rebuild' } : {}), ...(layoutPreset !== 'auto' ? { layoutPreset } : {}), scanReadingSha256: scanReading ? scanReading.sha256 : null }),
       engineSha256: checkpointEngineDigest(),
     };
     const flight = (ctx && (ctx.jobRun === true || ctx.agentRun === true)) ? (name, fn) => fn() : withSingleFlight;
@@ -6943,7 +6957,7 @@ const TOOL_HANDLERS = {
       let out;
       try {
         out = await getDriver().finalizeEdited({
-          filePath, editedHtml: finalHtml, pdfuaPart, exportMode, pdfSubject, wordingCorrections, furnitureTexts,
+          filePath, editedHtml: finalHtml, pdfuaPart, exportMode, layoutPreset, pdfSubject, wordingCorrections, furnitureTexts,
           reviewer: confirmedBy, scanReading: scanReading ? scanReading.reading : null,
           ...(hasModelBridge ? { modelBridge: ctx.modelBridge } : {}),
           onLog, signal,
@@ -6980,7 +6994,7 @@ const TOOL_HANDLERS = {
     });
   },
   async pdf_finalize_edited_html_start(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'edited_html_parts', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'edited_html_parts', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'mark_reviewed'], 'arguments');
     const filePath = requirePdfPath(args);
     let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
     let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
@@ -7049,7 +7063,7 @@ const TOOL_HANDLERS = {
       throw invalidParams('arguments.confirmed_by ("' + confirmedBy + '") looks like an AI, tool, or pilot placeholder rather than a real person\'s name. Leave mark_reviewed false (default) when preparing drafts for a communications team or human reviewer; only set mark_reviewed: true after a real named person completes the review.');
     }
     const stored = {};
-    for (const k of ['file_path', 'edited_html_path', 'edited_html_parts', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed']) if (args[k] !== undefined) stored[k] = args[k];
+    for (const k of ['file_path', 'edited_html_path', 'edited_html_parts', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'mark_reviewed']) if (args[k] !== undefined) stored[k] = args[k];
     stored.confirmed_by = confirmedBy;
     if (note) stored.note = note;
     const execution = storedExecution(
@@ -7070,7 +7084,7 @@ const TOOL_HANDLERS = {
     return { jobId: job.jobId, status: job.status, note: 'Poll remediation_job_status every 15-30s, then remediation_job_result. Same checks and outputs as pdf_finalize_edited_html.' };
   },
   async pdf_remediate(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'effort', 'output_dir', 'target_score', 'fix_passes', 'polish_passes', 'tagged_pdf', 'auto_continue', 'auto_continue_rounds', 'validate_ua', 'pdfua_part', 'export_mode', 'ocr_language', 'page_range'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'effort', 'output_dir', 'target_score', 'fix_passes', 'polish_passes', 'tagged_pdf', 'auto_continue', 'auto_continue_rounds', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'ocr_language', 'page_range'], 'arguments');
     const filePath = requireDocPath(args);
     const opts = validateRemediateOptions(args);
     const outDir = resolveOutputDir(args, filePath);
@@ -7085,7 +7099,7 @@ const TOOL_HANDLERS = {
   },
 
   pdf_remediate_start(args) {
-    assertAllowedKeys(args, ['file_path', 'effort', 'output_dir', 'target_score', 'fix_passes', 'polish_passes', 'tagged_pdf', 'auto_continue', 'auto_continue_rounds', 'validate_ua', 'pdfua_part', 'export_mode', 'ocr_language', 'page_range'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'effort', 'output_dir', 'target_score', 'fix_passes', 'polish_passes', 'tagged_pdf', 'auto_continue', 'auto_continue_rounds', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'ocr_language', 'page_range'], 'arguments');
     const filePath = requireDocPath(args);
     const opts = validateRemediateOptions(args);
     const outDir = resolveOutputDir(args, filePath);
@@ -7121,7 +7135,7 @@ const TOOL_HANDLERS = {
   },
 
   pdf_batch_remediate_start(args) {
-    assertAllowedKeys(args, ['dir_path', 'effort', 'output_dir', 'target_score', 'fix_passes', 'polish_passes', 'tagged_pdf', 'auto_continue', 'auto_continue_rounds', 'validate_ua', 'pdfua_part', 'export_mode', 'skip_existing', 'ocr_language', 'page_range'], 'arguments');
+    assertAllowedKeys(args, ['dir_path', 'effort', 'output_dir', 'target_score', 'fix_passes', 'polish_passes', 'tagged_pdf', 'auto_continue', 'auto_continue_rounds', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'skip_existing', 'ocr_language', 'page_range'], 'arguments');
     if (args.skip_existing !== undefined && typeof args.skip_existing !== 'boolean') throw invalidParams('arguments.skip_existing must be a boolean');
     const skipExisting = args.skip_existing !== false;
     const { dir, files: pdfs } = listBatchInputs(args.dir_path, BATCH_LIMIT_REMEDIATE, 'remediation');
@@ -7141,7 +7155,7 @@ const TOOL_HANDLERS = {
   },
 
   pdf_remediate_from_scoreboard_start(args) {
-    assertAllowedKeys(args, ['scoreboard_path', 'dir_path', 'bands', 'effort', 'output_dir', 'target_score', 'fix_passes', 'polish_passes', 'tagged_pdf', 'auto_continue', 'auto_continue_rounds', 'validate_ua', 'pdfua_part', 'export_mode', 'skip_existing', 'ocr_language', 'page_range'], 'arguments');
+    assertAllowedKeys(args, ['scoreboard_path', 'dir_path', 'bands', 'effort', 'output_dir', 'target_score', 'fix_passes', 'polish_passes', 'tagged_pdf', 'auto_continue', 'auto_continue_rounds', 'validate_ua', 'pdfua_part', 'export_mode', 'layout_preset', 'skip_existing', 'ocr_language', 'page_range'], 'arguments');
     if (args.skip_existing !== undefined && typeof args.skip_existing !== 'boolean') throw invalidParams('arguments.skip_existing must be a boolean');
     const skipExisting = args.skip_existing !== false;
     const bands = validateBands(args.bands);
@@ -7299,7 +7313,7 @@ const TOOL_HANDLERS = {
   },
 
   async pdf_remediate_agent_start(args, ctx) {
-    assertAllowedKeys(args, ['file_path','dir_path','edited_html_path','edited_html_parts','confirmed_by','note','report_path','mark_reviewed','skip_existing','effort','narration','narration_voice','narration_provider','narration_language','readalong_epub','repeat_table_headers','output_dir','target_score','fix_passes','polish_passes','tagged_pdf','auto_continue','auto_continue_rounds','validate_ua','pdfua_part','export_mode','ocr_language','page_range','max_run_minutes'], 'arguments');
+    assertAllowedKeys(args, ['file_path','dir_path','edited_html_path','edited_html_parts','confirmed_by','note','report_path','mark_reviewed','skip_existing','effort','narration','narration_voice','narration_provider','narration_language','readalong_epub','repeat_table_headers','output_dir','target_score','fix_passes','polish_passes','tagged_pdf','auto_continue','auto_continue_rounds','validate_ua','pdfua_part','export_mode','layout_preset','ocr_language','page_range','max_run_minutes'], 'arguments');
     if (!!args.file_path === !!args.dir_path) throw invalidParams('Pass exactly one of file_path or dir_path');
     if (args.edited_html_path !== undefined && args.edited_html_parts !== undefined) throw invalidParams('Pass only one of edited_html_path or edited_html_parts');
     if(args.skip_existing !== undefined && typeof args.skip_existing !== 'boolean')throw invalidParams('skip_existing must be a boolean');
@@ -7373,6 +7387,7 @@ const TOOL_HANDLERS = {
         ...(reportPath ? { reportPath } : {}),
         markReviewed,
         exportMode: args.export_mode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout',
+        layoutPreset: (args.layout_preset === 'document' || args.layout_preset === 'slides_16x9') ? args.layout_preset : 'auto',
         pdfuaPart: args.pdfua_part === 2 ? 2 : 1,
         validateUa: args.validate_ua !== false,
       };
@@ -7441,7 +7456,7 @@ const TOOL_HANDLERS = {
     const old=record.options;
     const args2={target_score:old.targetScore,fix_passes:old.fixPasses,polish_passes:old.polishPasses,
       tagged_pdf:old.taggedPdf,auto_continue:old.autoContinue,auto_continue_rounds:old.autoContinueRounds,
-      validate_ua:old.validateUa,pdfua_part:old.pdfuaPart===2?2:undefined,export_mode:old.exportMode==='clean_rebuild'?'clean_rebuild':undefined,ocr_language:old.ocrLanguage||undefined,
+      validate_ua:old.validateUa,pdfua_part:old.pdfuaPart===2?2:undefined,export_mode:old.exportMode==='clean_rebuild'?'clean_rebuild':undefined,layout_preset:(old.layoutPreset==='document'||old.layoutPreset==='slides_16x9')?old.layoutPreset:undefined,ocr_language:old.ocrLanguage||undefined,
       page_range:old.pageRange?old.pageRange.join('-'):undefined};
     const opts=Object.assign(validateRemediateOptions(args2),validateNarrationOptions({narration:old.narration,narration_voice:old.narrationVoice,narration_provider:old.narrationProvider,narration_language:old.narrationLanguage,readalong_epub:old.readalongEpub,repeat_table_headers:old.repeatTableHeaders===true}),
       {modelTransport:'agent-bridge',maxRunMinutes:Math.min(180,Math.max(1,Number(old.maxRunMinutes)||60))});
@@ -7458,6 +7473,7 @@ const TOOL_HANDLERS = {
         ...(reportPath ? { reportPath } : {}),
         markReviewed: ef.markReviewed === true,
         exportMode: ef.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout',
+        layoutPreset: (ef.layoutPreset === 'document' || ef.layoutPreset === 'slides_16x9') ? ef.layoutPreset : 'auto',
         pdfuaPart: ef.pdfuaPart === 2 ? 2 : 1,
         validateUa: ef.validateUa !== false,
       };

@@ -760,11 +760,11 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
 
   // Prevent Chromium print-to-PDF from clipping columns of wide tables (7+ columns) off the right
   // margin or duplicating tfoot across page breaks (which breaks ISO 14289-1 7.2-43 column parity).
+  let maxTableCols = 0;
+  let multiPageTableCandidate = false;
+  let wideTableCount = 0;
+  let narrowTableCount = 0;
   if (/<table\b/i.test(html)) {
-    let maxTableCols = 0;
-    let multiPageTableCandidate = false;
-    let wideTableCount = 0;
-    let narrowTableCount = 0;
     // Scan EVERY <table> (up to 500 tables, first 6 rows per table) instead of stopping at row 40.
     const tableRe = /<table\b([^>]*)>([\s\S]*?)<\/table>/gi;
     const wideTagInserts = [];
@@ -873,13 +873,206 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
     }
   }
 
+  // 16:9 Landscape Slide-Deck Print Preset (Round 14):
+  // Applies widescreen 13.333in x 7.5in @page + framed slide cards in @media print when explicitly
+  // requested (`layoutPreset: 'slides_16x9'`) or auto-detected on landscape presentation decks
+  // (excluding wide 8+ col spreadsheets/financial matrices). Companion HTML stays responsive at 320px.
+  const slideDeckDetection = detectSlideDeckLayout(html, {
+    layoutPreset: o.layoutPreset,
+    sourcePageMeta: o.sourcePageMeta,
+    maxTableCols,
+  });
+  if (slideDeckDetection.apply) {
+    html = applySlideDeck16x9Preset(html, slideDeckDetection);
+  }
+
   return {
     html,
     title: finalTitle,
     lang: finalLang,
+    layoutPresetApplied: slideDeckDetection.apply ? 'slides_16x9' : 'document',
+    slideDeckDetection,
     anchorTexts: extractAnchorTexts(html),
     mathMlFragments: extractMathMlFragmentsFromHtml(html),
   };
+}
+
+function extractPdfPageLayoutMeta(pdfBuffer) {
+  const empty = {
+    pageCount: 0,
+    landscapePages: 0,
+    landscapeRatio: 0,
+    medianWidthPt: 0,
+    medianHeightPt: 0,
+    medianAspectRatio: 0,
+    isStandardSlideRatio: false,
+    isWideSheetSize: false,
+    isSlideDeckCandidate: false,
+  };
+  if (!pdfBuffer || !pdfBuffer.length) return empty;
+  const raw = Buffer.from(pdfBuffer).toString('latin1');
+  const pageDims = [];
+  // Inspect /Type /Page object dictionaries (not /Pages) when present to pick up per-page /Rotate
+  // and /MediaBox cleanly; fall back to scanning all /MediaBox entries if inherited from /Pages.
+  const pageDictRe = /\/Type\s*\/Page\b(?!s)([\s\S]{0,1600}?)(?:>>|\bendobj\b)/g;
+  let pm;
+  while ((pm = pageDictRe.exec(raw)) !== null && pageDims.length < 500) {
+    const seg = pm[1] || '';
+    const boxM = /\/(?:CropBox|MediaBox)\s*\[\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*\]/.exec(seg);
+    if (!boxM) continue;
+    let w = Math.abs(parseFloat(boxM[3]) - parseFloat(boxM[1]));
+    let h = Math.abs(parseFloat(boxM[4]) - parseFloat(boxM[2]));
+    const rotM = /\/Rotate\s+(-?\d+)/.exec(seg);
+    const rot = rotM ? (((parseInt(rotM[1], 10) % 360) + 360) % 360) : 0;
+    if (rot === 90 || rot === 270) { const tmp = w; w = h; h = tmp; }
+    if (w > 10 && h > 10) pageDims.push({ w, h, ratio: w / h });
+  }
+  if (pageDims.length === 0) {
+    const boxRe = /\/MediaBox\s*\[\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*\]/g;
+    let bm;
+    while ((bm = boxRe.exec(raw)) !== null && pageDims.length < 500) {
+      const w = Math.abs(parseFloat(bm[3]) - parseFloat(bm[1]));
+      const h = Math.abs(parseFloat(bm[4]) - parseFloat(bm[2]));
+      if (w > 10 && h > 10) pageDims.push({ w, h, ratio: w / h });
+    }
+  }
+  if (pageDims.length === 0) return empty;
+  const pageCount = pageDims.length;
+  const landscapePages = pageDims.filter((d) => d.ratio >= 1.25).length;
+  const landscapeRatio = landscapePages / pageCount;
+  const medianOf = (arr) => {
+    const s = arr.slice().sort((a, b) => a - b);
+    const mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  };
+  const medianWidthPt = Math.round(medianOf(pageDims.map((d) => d.w)));
+  const medianHeightPt = Math.round(medianOf(pageDims.map((d) => d.h)));
+  const medianAspectRatio = Number(medianOf(pageDims.map((d) => d.ratio)).toFixed(3));
+  // Exclude Legal-landscape (1008x612) and Ledger/Tabloid-landscape (1224x792) financial spreadsheets
+  // unless HTML explicitly declares slide sections.
+  const isWideSheetSize = (
+    (Math.abs(medianWidthPt - 1008) <= 14 && Math.abs(medianHeightPt - 612) <= 14)
+    || (Math.abs(medianWidthPt - 1224) <= 14 && Math.abs(medianHeightPt - 792) <= 14)
+  );
+  // Standard slide ratios: US Letter landscape (1.294), 4:3 (1.333), 16:10 (1.60), 16:9 (1.778)
+  const isStandardSlideRatio = medianAspectRatio >= 1.25 && medianAspectRatio <= 1.88;
+  const isSlideDeckCandidate = pageCount >= 3 && landscapeRatio >= 0.7 && isStandardSlideRatio && !isWideSheetSize;
+  return {
+    pageCount,
+    landscapePages,
+    landscapeRatio: Number(landscapeRatio.toFixed(3)),
+    medianWidthPt,
+    medianHeightPt,
+    medianAspectRatio,
+    isStandardSlideRatio,
+    isWideSheetSize,
+    isSlideDeckCandidate,
+  };
+}
+
+function detectSlideDeckLayout(html, opts) {
+  const o = opts || {};
+  const src = String(html || '');
+  const rawPreset = typeof o.layoutPreset === 'string' ? o.layoutPreset.trim().toLowerCase() : 'auto';
+  const layoutPreset = (rawPreset === 'document' || rawPreset === 'slides_16x9') ? rawPreset : 'auto';
+  const explicitSlideSectionMatches = src.match(/<(?:section|article|div)\b[^>]*\b(?:class\s*=\s*["'][^"']*\b(?:slide|allo-slide)\b[^"']*["']|data-allo-slide\s*=\s*["']true["'])/gi) || [];
+  const hasTitleSlideHeader = /<header\b[^>]*\bclass\s*=\s*["'][^"']*\b(?:title-slide|allo-title-slide)\b/i.test(src);
+  const explicitSlideCount = explicitSlideSectionMatches.length;
+  const hasExplicitSlideSections = explicitSlideCount >= 2 || (explicitSlideCount >= 1 && hasTitleSlideHeader);
+  const h2Count = (src.match(/<h2\b/gi) || []).length;
+  const maxTableCols = Number.isFinite(Number(o.maxTableCols)) ? Number(o.maxTableCols) : 0;
+
+  if (layoutPreset === 'document') {
+    return {
+      apply: false,
+      preset: 'document',
+      reason: 'explicit_document',
+      hasExplicitSlideSections,
+      explicitSlideCount,
+      h2Count,
+    };
+  }
+  if (layoutPreset === 'slides_16x9') {
+    return {
+      apply: true,
+      preset: 'slides_16x9',
+      reason: 'explicit_slides_16x9',
+      hasExplicitSlideSections,
+      explicitSlideCount,
+      h2Count,
+    };
+  }
+  if (explicitSlideCount >= 3 || (explicitSlideCount >= 2 && hasTitleSlideHeader)) {
+    return {
+      apply: true,
+      preset: 'slides_16x9',
+      reason: 'html_slide_sections',
+      hasExplicitSlideSections: true,
+      explicitSlideCount,
+      h2Count,
+    };
+  }
+  const meta = o.sourcePageMeta && typeof o.sourcePageMeta === 'object' ? o.sourcePageMeta : null;
+  if (meta && meta.isSlideDeckCandidate && maxTableCols < 8 && h2Count >= 3) {
+    return {
+      apply: true,
+      preset: 'slides_16x9',
+      reason: 'source_landscape_slide_deck',
+      hasExplicitSlideSections,
+      explicitSlideCount,
+      h2Count,
+    };
+  }
+  return {
+    apply: false,
+    preset: 'document',
+    reason: 'default_document',
+    hasExplicitSlideSections,
+    explicitSlideCount,
+    h2Count,
+  };
+}
+
+function applySlideDeck16x9Preset(html, detection) {
+  const src = String(html || '');
+  if (!src || /data-allo-slide-preset\s*=\s*["']16x9["']/i.test(src) || !/<\/head>/i.test(src)) {
+    return src;
+  }
+  const hasExplicitSlides = Boolean(detection && detection.hasExplicitSlideSections);
+  const slideSectionCss = hasExplicitSlides
+    ? (
+      'header.title-slide,.allo-title-slide{min-height:6.35in;display:flex!important;flex-direction:column!important;justify-content:center!important;border:1.5pt solid #cbd5e1!important;border-left:8pt solid #00263e!important;border-radius:6pt!important;padding:0.55in 0.65in!important;margin:0!important;box-sizing:border-box!important;background:#f8fafc!important;break-inside:auto!important;}'
+      + 'nav.slide-toc,nav.toc{break-before:page!important;page-break-before:always!important;break-inside:auto!important;min-height:6.2in;border:1.5pt solid #cbd5e1!important;border-left:6pt solid #00618a!important;border-radius:6pt!important;padding:0.35in 0.48in!important;margin:0!important;box-sizing:border-box!important;}'
+      + 'nav.slide-toc ol,nav.toc ol{font-size:10.5pt!important;line-height:1.45!important;gap:0.28rem 1.8rem!important;}'
+      + 'section.slide,article.slide,section.allo-slide,[data-allo-slide="true"]{break-before:page!important;page-break-before:always!important;break-inside:auto!important;page-break-inside:auto!important;min-height:6.35in;border:1.5pt solid #cbd5e1!important;border-left:6pt solid #00618a!important;border-radius:6pt!important;padding:0.36in 0.5in!important;margin:0!important;box-sizing:border-box!important;background:#ffffff!important;}'
+      + 'footer.doc-footer{margin-top:0.28in!important;padding-top:0.14in!important;font-size:9.5pt!important;break-inside:avoid!important;}'
+    )
+    : (
+      'main{max-width:none!important;margin:0!important;padding:0.34in 0.46in!important;box-sizing:border-box!important;}'
+      + 'h1{font-size:26pt!important;line-height:1.18!important;margin:1.35in 0 0.3in!important;padding:0 0 0.18in!important;border-bottom:3pt solid #00263e!important;color:#0f172a!important;}'
+      + 'main > h2,article > h2,body > h2{break-before:page!important;page-break-before:always!important;break-after:avoid!important;page-break-after:avoid!important;margin:0 0 0.24in!important;padding:0.14in 0.22in!important;border-left:6pt solid #00618a!important;background:#f8fafc!important;border-radius:0 4pt 4pt 0!important;font-size:18.5pt!important;line-height:1.22!important;color:#0f172a!important;}'
+    );
+  const presetCss = '<style data-allo-slide-preset="16x9">'
+    + '@page{size:13.333in 7.5in;margin:0.4in 0.5in;}'
+    + '@media print{'
+    + 'html{margin:0!important;padding:0!important;background:transparent!important;}'
+    + 'body{margin:0!important;padding:0!important;max-width:none!important;width:100%!important;font-size:13pt!important;line-height:1.45!important;}'
+    + '.doc-container{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;}'
+    + '.skip-link{display:none!important;}'
+    + 'h1{font-size:25pt!important;line-height:1.18!important;}'
+    + 'h2{font-size:18pt!important;line-height:1.22!important;break-after:avoid!important;page-break-after:avoid!important;}'
+    + 'h3{font-size:13.5pt!important;line-height:1.28!important;break-after:avoid!important;page-break-after:avoid!important;}'
+    + 'p,li{font-size:12.5pt!important;line-height:1.44!important;}'
+    + 'ul,ol{margin-bottom:0.16in!important;}'
+    + 'li{margin-bottom:0.06in!important;}'
+    + 'figure,tr,.callout-box{break-inside:avoid!important;page-break-inside:avoid!important;}'
+    + 'figure img,img{max-height:4.15in!important;max-width:100%!important;width:auto!important;height:auto!important;object-fit:contain!important;}'
+    + 'table{width:100%!important;border-collapse:collapse!important;font-size:11pt!important;}'
+    + 'thead{display:table-header-group;}tfoot{display:table-row-group;}'
+    + slideSectionCss
+    + '}'
+    + '</style>';
+  return src.replace(/<\/head>/i, () => presetCss + '</head>');
 }
 
 function lastToken(line) {
@@ -2226,6 +2419,67 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
         const GROUPING_NO_CONTENT = new Set(['Document', 'Part', 'Art', 'Sect', 'Aside', 'BlockQuote']);
         const BLOCK_ROLES = new Set(['P', 'H', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'Table', 'L', 'Sect', 'Div', 'NonStruct', 'BlockQuote', 'Aside', 'Part', 'Art', 'Figure', 'Caption', 'Title', 'FENote', 'Note']);
         const mixedTransparentMoves = [];
+        const wrapDirectContentKids = (containerNum, containerText) => {
+          const arrM = /\/K\s*\[([\s\S]*?)\]/.exec(containerText);
+          const pgM = /\/Pg\s+(\d+)\s+0\s+R\b/.exec(containerText);
+          const defaultPg = pgM ? Number(pgM[1]) : null;
+          if (!arrM) return false;
+          const body = arrM[1];
+          const tokRe = /<<([^<>]*\/Type\s*\/MCR\b[^<>]*)>>|(\d+)\s+0\s+R|\b(\d+)\b/g;
+          const newKids = [];
+          let runPg = null;
+          let runMcids = [];
+          let wrappedAny = false;
+          const flushRun = () => {
+            if (!runMcids.length || !runPg) { runMcids = []; runPg = null; return; }
+            const pNum = nextObjectNumber++;
+            const pK = runMcids.length === 1 ? String(runMcids[0]) : `[${runMcids.join(' ')}]`;
+            setReplacement(pNum, Buffer.from(
+              `${pNum} 0 obj\n<</Type /StructElem\n/S /P\n/NS ${pdf2NsNum} 0 R\n/P ${containerNum} 0 R\n/Pg ${runPg} 0 R\n/K ${pK}>>\nendobj\n`,
+              'latin1',
+            ));
+            newKids.push(`${pNum} 0 R`);
+            mixedTransparentMoves.push({ pgNum: runPg, liNum: containerNum, toRef: `${pNum} 0 R`, mcids: new Set(runMcids) });
+            transparentDocLeavesPromoted += 1;
+            wrappedAny = true;
+            runMcids = [];
+            runPg = null;
+          };
+          let tm;
+          while ((tm = tokRe.exec(body)) !== null) {
+            if (tm[1] !== undefined) {
+              const mPg = /\/Pg\s+(\d+)\s+0\s+R\b/.exec(tm[1]);
+              const mId = /\/MCID\s+(\d+)\b/.exec(tm[1]);
+              if (mPg && mId) {
+                const pgVal = Number(mPg[1]);
+                if (runPg !== null && runPg !== pgVal) flushRun();
+                runPg = pgVal;
+                runMcids.push(Number(mId[1]));
+              } else {
+                flushRun();
+                newKids.push(`<<${tm[1]}>>`);
+              }
+            } else if (tm[2] !== undefined) {
+              flushRun();
+              newKids.push(`${tm[2]} 0 R`);
+            } else if (tm[3] !== undefined && defaultPg !== null) {
+              if (runPg !== null && runPg !== defaultPg) flushRun();
+              runPg = defaultPg;
+              runMcids.push(Number(tm[3]));
+            } else if (tm[3] !== undefined) {
+              flushRun();
+              newKids.push(tm[3]);
+            }
+          }
+          flushRun();
+          if (wrappedAny) {
+            setReplacement(containerNum, Buffer.from(
+              containerText.replace(/\/K\s*\[[\s\S]*?\]/, `/K [${newKids.join(' ')}]`) + '\n',
+              'latin1',
+            ));
+          }
+          return wrappedAny;
+        };
         const bfs = [];
         const seen = new Set();
         for (const [grpNum] of objectSpans) {
@@ -2235,6 +2489,9 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
           if (!grpText) continue;
           seen.add(grpNum);
           const grpInfo = extractChildInfo(grpText);
+          if (grpInfo.hasDirectContent) {
+            wrapDirectContentKids(grpNum, grpText);
+          }
           for (const r of grpInfo.refs) bfs.push(r);
         }
         while (bfs.length) {
@@ -2255,47 +2512,9 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
             transparentDocLeavesPromoted += 1;
           } else {
             if (info.hasDirectContent && hasBlockChild) {
-              // Mixed transparent container (direct MCIDs + block StructElem children):
-              // wrap ONLY direct MCIDs into a new child /P so block children (Table/L/H2/P) are never nested inside /P.
-              const arrM = /\/K\s*\[([^\]]*)\]/.exec(curText);
-              const pgM = /\/Pg\s+(\d+)\s+0\s+R\b/.exec(curText);
-              if (arrM && !arrM[1].includes('<<') && pgM) {
-                const pgNum = Number(pgM[1]);
-                const tokRe = /(\d+)\s+0\s+R|\b(\d+)\b/g;
-                const newKids = [];
-                let runMcids = [];
-                let wrappedAny = false;
-                const flushRun = () => {
-                  if (!runMcids.length) return;
-                  const pNum = nextObjectNumber++;
-                  const pK = runMcids.length === 1 ? String(runMcids[0]) : `[${runMcids.join(' ')}]`;
-                  setReplacement(pNum, Buffer.from(
-                    `${pNum} 0 obj\n<</Type /StructElem\n/S /P\n/NS ${pdf2NsNum} 0 R\n/P ${curNum} 0 R\n/Pg ${pgNum} 0 R\n/K ${pK}>>\nendobj\n`,
-                    'latin1',
-                  ));
-                  newKids.push(`${pNum} 0 R`);
-                  mixedTransparentMoves.push({ pgNum, liNum: curNum, toRef: `${pNum} 0 R`, mcids: new Set(runMcids) });
-                  transparentDocLeavesPromoted += 1;
-                  wrappedAny = true;
-                  runMcids = [];
-                };
-                let tm;
-                while ((tm = tokRe.exec(arrM[1])) !== null) {
-                  if (tm[1] !== undefined) {
-                    flushRun();
-                    newKids.push(`${tm[1]} 0 R`);
-                  } else {
-                    runMcids.push(Number(tm[2]));
-                  }
-                }
-                flushRun();
-                if (wrappedAny) {
-                  setReplacement(curNum, Buffer.from(
-                    curText.replace(/\/K\s*\[[^\]]*\]/, `/K [${newKids.join(' ')}]`) + '\n',
-                    'latin1',
-                  ));
-                }
-              }
+              // Mixed transparent container (direct MCIDs or /MCR dicts + block StructElem children):
+              // wrap ONLY direct content items into child /P nodes so block children are never nested inside /P.
+              wrapDirectContentKids(curNum, curText);
             }
             for (const r of info.refs) {
               if (!seen.has(r)) bfs.push(r);
@@ -2487,6 +2706,9 @@ module.exports = {
   instrumentMathMlForChromiumPdf,
   detectNonLatinOrShapingScript,
   detectMathFontsInPdfBytes,
+  extractPdfPageLayoutMeta,
+  detectSlideDeckLayout,
+  applySlideDeck16x9Preset,
   prepareHtmlForChromiumPdf,
   wrapUntaggedPrefix,
   sanitizeToUnicodeCmapStream,

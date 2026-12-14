@@ -776,11 +776,18 @@
       const _srcFieldNames = new Set();
       let _srcFieldWidgets = 0;
       let _srcFieldsNamed = 0;
+      const _pageDimensions = [];
       for (let p = 1; p <= pdf.numPages; p++) {
         let page = null;
         let _pageOpList = null;
         try {
           page = await _patient(pdf.getPage(p), 30000, 'getPage (text layer) p' + p);
+          try {
+            const _vpDim = typeof page.getViewport === 'function' ? page.getViewport({ scale: 1 }) : null;
+            if (_vpDim && _vpDim.width > 10 && _vpDim.height > 10) {
+              _pageDimensions.push({ w: _vpDim.width, h: _vpDim.height, ratio: _vpDim.width / _vpDim.height });
+            }
+          } catch (_) {}
           const _pageLinkAnnots = [];
           let _pageWidgets = 0;
           let _pageMarkedItems = null;
@@ -1173,6 +1180,7 @@
       } catch (_) {}
       if (_mathMeta.hasVectorMath) {
         try {
+          // pii-safe: logs only integer PDF page numbers and PDF font names, never document text
           warnLog('[PDF Det] vector/font-rendered math detected on ' + _mathMeta.mathDensePages.length
             + ' page(s) [' + _mathMeta.mathDensePages.slice(0, 20).join(', ') + ']'
             + (_mathMeta.mathFonts.length ? (' — math fonts: ' + _mathMeta.mathFonts.slice(0, 8).join(', ')) : '')
@@ -1183,6 +1191,43 @@
       // 20-page doc where 1 page failed and 19 produced text shouldn't get
       // an inflated /20 denominator that drops avgCharsPerPage below the
       // isScanned threshold on perfectly good text-layer documents.
+      let _layoutMeta = {
+        pageCount: pdf.numPages,
+        landscapePages: 0,
+        landscapeRatio: 0,
+        medianWidthPt: 0,
+        medianHeightPt: 0,
+        medianAspectRatio: 0,
+        isSlideDeck: false,
+      };
+      try {
+        if (_pageDimensions.length > 0) {
+          const _med = (arr) => {
+            const s = arr.slice().sort((a, b) => a - b);
+            const m = Math.floor(s.length / 2);
+            return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+          };
+          const _landCount = _pageDimensions.filter(d => d.ratio >= 1.25).length;
+          const _landRatio = _landCount / _pageDimensions.length;
+          const _mw = Math.round(_med(_pageDimensions.map(d => d.w)));
+          const _mh = Math.round(_med(_pageDimensions.map(d => d.h)));
+          const _mr = Number(_med(_pageDimensions.map(d => d.ratio)).toFixed(3));
+          const _isWideSheet = (Math.abs(_mw - 1008) <= 14 && Math.abs(_mh - 612) <= 14)
+            || (Math.abs(_mw - 1224) <= 14 && Math.abs(_mh - 792) <= 14);
+          _layoutMeta = {
+            pageCount: _pageDimensions.length,
+            landscapePages: _landCount,
+            landscapeRatio: Number(_landRatio.toFixed(3)),
+            medianWidthPt: _mw,
+            medianHeightPt: _mh,
+            medianAspectRatio: _mr,
+            isSlideDeck: _pageDimensions.length >= 3 && _landRatio >= 0.7 && _mr >= 1.25 && _mr <= 1.88 && !_isWideSheet,
+          };
+        }
+        if (deps.publishSourceTelemetry !== false && typeof window !== 'undefined') {
+          window.__alloSourceLayoutMeta = _layoutMeta;
+        }
+      } catch (_) {}
       const nonBlankPages = pages.filter(p => p.text && p.text.length > 0).length;
       const avgCharsPerPage = nonBlankPages > 0 ? fullText.length / nonBlankPages : 0;
       const scannedPages = pages.filter(p => !p.text || p.text.trim().length < 25).map(p => p.pageNum);
@@ -1203,6 +1248,7 @@
         mathFonts: Array.isArray(_mathMeta.mathFonts) ? _mathMeta.mathFonts : [],
         vectorFigurePages: Array.isArray(_mathMeta.vectorFigurePages) ? _mathMeta.vectorFigurePages : [],
         mathPageDetails: Array.isArray(_mathMeta.pageDetails) ? _mathMeta.pageDetails : [],
+        sourceLayoutMeta: _layoutMeta,
       };
     } catch (e) {
       const msg = e?.message || '';

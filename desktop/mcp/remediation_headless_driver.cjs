@@ -3362,11 +3362,16 @@ function createDriver(options) {
           const htmlTitle = ChromiumPdf.extractHtmlTitle(runOut.accessibleHtml);
           const title = (htmlTitle && !/^Accessible Document\b/i.test(htmlTitle)) ? htmlTitle : stemTitle;
           const lang = ChromiumPdf.extractHtmlLang(runOut.accessibleHtml) || 'en';
+          const sourcePageMeta = isPdfSource && b64
+            ? ChromiumPdf.extractPdfPageLayoutMeta(Buffer.from(b64, 'base64'))
+            : null;
           const ts = await renderTypesetTaggedPdf({
             html: runOut.accessibleHtml,
             title,
             lang,
             pdfuaPart: opts.pdfuaPart === 2 ? 2 : 1,
+            layoutPreset: opts.layoutPreset || 'auto',
+            sourcePageMeta,
             preferChromium: opts.preferChromium === true,
             signal: opts.signal,
             onLog: opts.onLog,
@@ -3374,6 +3379,7 @@ function createDriver(options) {
           if (ts && ts.b64 && ts.delivery && ts.delivery.ok) {
             const delivery = { ok: true, code: ts.delivery.code || 'verified' };
             runOut.taggedPdfEngine = ts.engine;
+            if (ts.layoutPreset) runOut.taggedPdfLayoutPreset = ts.layoutPreset;
             if (coverageHold || reviewHold) {
               const holdReason = coverageHold ? 'content_coverage_requires_review' : 'distribution_review_required';
               runOut.taggedPdfHeld = { b64: ts.b64, exportMode: 'clean_rebuild', delivery, readingNotes: [] };
@@ -5186,12 +5192,17 @@ function createDriver(options) {
         const htmlTitle = ChromiumPdf.extractHtmlTitle(finalHtmlForPdf);
         const title = (htmlTitle && !/^Accessible Document\b/i.test(htmlTitle)) ? htmlTitle : stemTitle;
         const lang = ChromiumPdf.extractHtmlLang(finalHtmlForPdf) || 'en';
+        const sourcePageMeta = b64
+          ? ChromiumPdf.extractPdfPageLayoutMeta(Buffer.from(b64, 'base64'))
+          : null;
         const ts = await renderTypesetTaggedPdf({
           html: finalHtmlForPdf,
           title,
           lang,
           subject: typeof o.pdfSubject === 'string' ? o.pdfSubject : '',
           pdfuaPart: o.pdfuaPart === 2 ? 2 : 1,
+          layoutPreset: o.layoutPreset || 'auto',
+          sourcePageMeta,
           preferChromium: o.preferChromium === true,
           signal: o.signal,
           onLog: o.onLog,
@@ -5200,6 +5211,7 @@ function createDriver(options) {
           out.taggedPdfExportMode = 'clean_rebuild';
           out.taggedPdfDelivery = { ok: true, code: ts.delivery.code || 'verified' };
           out.taggedPdfEngine = ts.engine;
+          if (ts.layoutPreset) out.taggedPdfLayoutPreset = ts.layoutPreset;
           if (coverageHold) {
             out.taggedPdfHeld = { b64: ts.b64, exportMode: 'clean_rebuild', delivery: out.taggedPdfDelivery, readingNotes: [] };
             out.taggedPdfB64 = null;
@@ -5511,9 +5523,12 @@ function createDriver(options) {
     const hasInteractiveForms = o.interactiveForms !== false
       && typeof ChromiumPdf.hasInteractiveFormControls === 'function'
       && ChromiumPdf.hasInteractiveFormControls(html);
+    const slideDeckDetection = typeof ChromiumPdf.detectSlideDeckLayout === 'function'
+      ? ChromiumPdf.detectSlideDeckLayout(html, { layoutPreset: o.layoutPreset, sourcePageMeta: o.sourcePageMeta })
+      : { apply: false, preset: 'document' };
     let fallbackReason = null;
 
-    if (!o.preferChromium && !scriptInfo.needsChromium && pdfuaId !== 2 && !hasInteractiveForms) {
+    if (!o.preferChromium && !scriptInfo.needsChromium && pdfuaId !== 2 && !hasInteractiveForms && !slideDeckDetection.apply) {
       try {
         const typesetSubject = (typeof o.subject === 'string' && o.subject.trim()) ? o.subject.trim() : 'Prepared with AlloFlow accessibility tools; not a certification of conformance';
         const pdflibOut = await withHtmlPage(false, async (page) => page.evaluate(async ({ html: h, title: t, lang: l, subject: subj }) => {
@@ -5584,6 +5599,8 @@ function createDriver(options) {
         lang,
         subject: typeof o.subject === 'string' ? o.subject : '',
         pdfuaId,
+        layoutPreset: o.layoutPreset || 'auto',
+        sourcePageMeta: o.sourcePageMeta || null,
         interactiveForms: o.interactiveForms !== false,
         acroFormFontBytes: subFont && subFont.bytes ? subFont.bytes : undefined,
         maxAcroFormWidgets: o.maxAcroFormWidgets,
@@ -5615,12 +5632,14 @@ function createDriver(options) {
         reason: fails.join('; ') || 'byte-level exported-PDF validation did not pass',
       };
     }
-    rlog('typeset tagged PDF (chromium-tagged-pdf): ' + Math.round(rendered.bytes.length / 1024) + ' KB, delivery=' + delivery.code);
+    rlog('typeset tagged PDF (chromium-tagged-pdf): ' + Math.round(rendered.bytes.length / 1024) + ' KB, delivery=' + delivery.code + (rendered.layoutPreset === 'slides_16x9' ? ', preset=slides_16x9' : ''));
     return {
       bytes: rendered.bytes,
       b64: rendered.b64,
       exportMode: 'clean_rebuild',
       engine: 'chromium-tagged-pdf',
+      layoutPreset: rendered.layoutPreset || 'document',
+      slideDeckDetection: rendered.slideDeckDetection || null,
       delivery,
       postExportValidator: validator,
       structuralMarkers: rendered.structuralMarkers,
