@@ -242,4 +242,41 @@ describe('TeachingWorkspaceCore — Collaborative Teaching Workspace Slice 1', (
     expect(html).not.toContain('SHOULD_NEVER_APPEAR');
     expect(html).not.toContain('Maya');
   });
+
+  it('extracts student-safe media without spoiling glossary definitions, accumulates multi-term class glossaries, and provides model-free routine templates', () => {
+    // 1. Safe media extraction blocks javascript: URLs and never leaks glossary definitions
+    const unsafe = Core.extractStudentSafeMedia({ type: 'image', data: { imageUrl: 'javascript:alert(1)' } });
+    expect(unsafe).toBeNull();
+    const safeImg = Core.extractStudentSafeMedia({
+      type: 'glossary',
+      data: { terms: [{ term: 'Delta', definition: 'SECRET DEF', imageUrl: 'data:image/png;base64,AAAA', altText: 'River delta diagram' }] },
+    }, 'Delta');
+    expect(safeImg).toEqual({ kind: 'image', src: 'data:image/png;base64,AAAA', alt: 'River delta diagram', caption: 'Delta' });
+    expect(JSON.stringify(safeImg)).not.toContain('SECRET DEF');
+
+    // 2. Multi-term class glossary accumulation preserves original & accumulates classAuthored terms
+    const v1 = Core.buildClassGlossaryVersion({
+      originalResource: sampleGlossary,
+      targetTerm: 'Delta',
+      approvedDefinition: 'Land formed where a river slows down.',
+    });
+    const v2 = Core.buildClassGlossaryVersion({
+      originalResource: sampleGlossary,
+      existingClassVersion: v1,
+      targetTerm: 'Sediment',
+      approvedDefinition: 'Tiny bits of rock and sand carried by water.',
+    });
+    expect(v2.id).toBe(v1.id);
+    expect(v2.parentResourceId).toBe(sampleGlossary.id);
+    expect(v2.classAuthoredCount).toBe(2);
+    expect(v2.data.terms.find(t => t.term === 'Delta').definition).toBe('Land formed where a river slows down.');
+    expect(v2.data.terms.find(t => t.term === 'Sediment').definition).toBe('Tiny bits of rock and sand carried by water.');
+
+    // 3. Model-free classroom routine templates
+    const templates = Core.getClassroomRoutineTemplates();
+    expect(templates.length).toBeGreaterThanOrEqual(3);
+    const built = templates[0].build('River Routine');
+    expect(built.steps).toHaveLength(3);
+    expect(built.steps[0].supports.bilingualDirections[0].lang).toBe('es');
+  });
 });

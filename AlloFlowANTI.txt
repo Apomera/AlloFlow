@@ -18011,8 +18011,8 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyVideoStudioHostBridgeView = () => { loadModule('VideoStudioHostBridgeView', 'https://alloflow-cdn.pages.dev/video_studio_host_bridge_module.js?v=9243ecef'); };
     window.__alloLazyDirectionsResult = () => { loadModule('DirectionsResult', 'https://alloflow-cdn.pages.dev/view_directions_result_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazySessionModal = () => { loadModule('SessionModal', 'https://alloflow-cdn.pages.dev/view_session_modal_module.js?v=6508e196'); try { window.__alloLazyEndSessionPreview(); } catch (_) {} };
-    window.__alloLazyTeachingWorkspaceCore = () => { loadModule('TeachingWorkspaceCore', 'https://alloflow-cdn.pages.dev/teaching_workspace_core_module.js?v=a210e262'); };
-    window.__alloLazyTeachingWorkspaceView = () => { try { window.__alloLazyTeachingWorkspaceCore(); } catch (_) {} loadModule('TeachingWorkspaceView', 'https://alloflow-cdn.pages.dev/view_teaching_workspace_module.js?v=a21d875d'); };
+    window.__alloLazyTeachingWorkspaceCore = () => { loadModule('TeachingWorkspaceCore', 'https://alloflow-cdn.pages.dev/teaching_workspace_core_module.js?v=8bf09a55'); };
+    window.__alloLazyTeachingWorkspaceView = () => { try { window.__alloLazyTeachingWorkspaceCore(); } catch (_) {} loadModule('TeachingWorkspaceView', 'https://alloflow-cdn.pages.dev/view_teaching_workspace_module.js?v=b312a043'); };
 
     window.__alloLazySocraticChat = () => { loadModule('SocraticChat', 'https://alloflow-cdn.pages.dev/view_socratic_chat_module.js?v=dedee07a'); };
     window.__alloLazyGlobalLevelUpModal = () => { loadModule('GlobalLevelUpModal', 'https://alloflow-cdn.pages.dev/view_global_level_up_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };

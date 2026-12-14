@@ -175,6 +175,7 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     act(() => host.querySelector(`[data-tw-reveal-btn="${sugId}"]`).click());
     act(() => host.querySelector(`[data-tw-use-draft-btn="${sugId}"]`).click());
     act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Land formed when a river slows down and drops sand and mud.'));
+    act(() => setInputValue(host.querySelector('[data-tw-working-example="true"]'), 'The Nile Delta spreads into the Mediterranean Sea.'));
     act(() => host.querySelector('[data-tw-publish-draft]').click());
     act(() => host.querySelector('[data-tw-publish-stage]').click());
 
@@ -182,7 +183,17 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(previewText).not.toContain('Alex');
     expect(previewText).toContain('Land that builds up where a river slows down.');
     expect(previewText).toContain('Land formed when a river slows down and drops sand and mud.');
+    expect(previewText).toContain('Example: The Nile Delta spreads into the Mediterranean Sea.');
     expect(publishedPayloads[publishedPayloads.length - 1].kind).toBe('stage');
+
+    // Curation filter pills & 1-tap Hide all revealed
+    expect(host.querySelector('[data-tw-curation-filter="revealed"]').textContent).toContain('(1)');
+    act(() => host.querySelector('[data-tw-curation-filter="private"]').click());
+    expect(host.querySelectorAll('[data-tw-suggestion]').length).toBe(0);
+    act(() => host.querySelector('[data-tw-curation-filter="all"]').click());
+    expect(host.querySelectorAll('[data-tw-suggestion]').length).toBe(1);
+    act(() => host.querySelector('[data-tw-hide-all-revealed="true"]').click());
+    expect(host.querySelector('[data-tw-curation-filter="revealed"]').textContent).toContain('(0)');
 
     // 5. Save class version (with optional class example) — preserves original glossary untouched & keeps config
     act(() => setInputValue(host.querySelector('[data-tw-working-example="true"]'), 'The Nile Delta spreads into the Mediterranean Sea.'));
@@ -243,6 +254,13 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     const preview = host.querySelector('[data-tw-public-preview]').textContent;
     expect(preview).toContain('Écrivez une définition avec vos propres mots.');
     expect(preview).not.toContain('UPDATED PRIVATE CUE');
+
+    // Remove French reviewed direction cleanly via per-language remove button
+    const rmFrBtn = host.querySelector('[data-tw-remove-bilingual="fr"]');
+    expect(rmFrBtn).toBeTruthy();
+    act(() => rmFrBtn.click());
+    expect(host.querySelector('[data-tw-remove-bilingual="fr"]')).toBeNull();
+    expect(host.querySelector('[data-tw-public-preview]').textContent).not.toContain('Écrivez une définition avec vos propres mots.');
 
     // Launch AI-free Open Response for connected students
     act(() => host.querySelector('[data-tw-launch-open-response]').click());
@@ -338,6 +356,7 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(stageHtml).toContain('ev.origin !== window.location.origin');
     expect(stageHtml).toContain('stage-contrast');
     expect(stageHtml).toContain('stage-read-aloud');
+    expect(stageHtml).toContain('stage-toolbar-toggle');
   });
 
   it('exports a privacy-sanitized sequence JSON without raw student suggestions or unpublished drafts', () => {
@@ -487,6 +506,13 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     act(() => { ws.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true })); });
     expect(published[published.length - 1].kind).toBe('stage');
     expect(pauseBtn.getAttribute('aria-pressed')).toBe('false');
+
+    // Keyboard shortcuts 1/2/3 switch modes and P toggles public preview
+    act(() => { ws.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true })); });
+    expect(ws.getAttribute('data-teaching-workspace-mode')).toBe('live');
+    act(() => { ws.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true })); });
+    expect(host.querySelector('[data-tw-public-preview]')).toBeTruthy();
+    expect(host.querySelector('[data-tw-shortcuts-hint]')).toBeTruthy();
   });
 
   it('shows linked material pill, swaps linked resource inline, and opens linked resource via onOpenResource', () => {
@@ -578,5 +604,74 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     act(() => clearBtn.click());
     expect(host.querySelector('[data-tw-working-draft]').value).toBe('');
     expect(host.querySelector('[data-tw-saved-banner]')).toBeNull();
+  });
+
+  it('toggles linked image projection, shares optional stage countdown, accumulates multi-term class glossary, and loads routine templates', () => {
+    const saved = [];
+    const updates = [];
+    let printedGlossaryHtml = '';
+    const glossWithImg = {
+      id: 'gloss-img',
+      type: 'glossary',
+      title: 'River Systems — Glossary',
+      config: { language: 'en' },
+      data: {
+        terms: [
+          { term: 'Delta', definition: 'Original delta def', imageUrl: 'data:image/png;base64,AAAA', altText: 'Delta diagram' },
+          { term: 'Sediment', definition: 'Original sediment def' },
+        ],
+      },
+    };
+    const seq = makeSequence();
+    seq.steps[1].resourceId = 'gloss-img';
+
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: seq,
+      resources: [glossWithImg],
+      initialMode: 'rehearse',
+      initialStepId: 'step-define',
+      onUpdateSequence: (next) => updates.push(next),
+      onSaveClassGlossary: (ver) => saved.push(ver),
+      onPrintClassGlossary: (html) => { printedGlossaryHtml = html; },
+    }));
+
+    // 1. Linked image toggle + public preview includes safe image and optional 1m countdown
+    const mediaBtn = host.querySelector('[data-tw-include-media-toggle="true"]');
+    expect(mediaBtn).toBeTruthy();
+    expect(mediaBtn.getAttribute('aria-pressed')).toBe('true');
+    act(() => host.querySelector('[data-tw-stage-countdown-btn="60"]').click());
+    act(() => host.querySelector('[data-tw-toggle-preview]').click());
+    const previewHtml = host.querySelector('[data-tw-public-preview]').innerHTML;
+    expect(previewHtml).toContain('Delta diagram');
+    expect(previewHtml).toContain('data-stage-countdown="true"');
+    act(() => mediaBtn.click());
+    expect(host.querySelector('[data-tw-public-preview]').innerHTML).not.toContain('Delta diagram');
+    act(() => host.querySelector('[data-tw-stage-countdown-clear="true"]').click());
+    expect(host.querySelector('[data-tw-public-preview]').innerHTML).not.toContain('data-stage-countdown="true"');
+
+    // 2. Multi-term accumulation: save Delta, then switch Key Term to Sediment & save into SAME Class version
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Class delta def'));
+    act(() => host.querySelector('[data-tw-save-class-version]').click());
+    act(() => setInputValue(host.querySelector('[data-tw-target-term-input="true"]'), 'Sediment'));
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Class sediment def'));
+    act(() => host.querySelector('[data-tw-save-class-version]').click());
+    expect(saved).toHaveLength(2);
+    expect(saved[1].id).toBe(saved[0].id);
+    expect(saved[1].classAuthoredCount).toBe(2);
+    expect(host.querySelector('[data-tw-saved-banner]').textContent).toContain('2 terms revised');
+    expect(host.querySelector('[data-tw-word-count-cue]').textContent).toContain('Class draft: 3 words');
+    act(() => host.querySelector('[data-tw-print-class-glossary="true"]').click());
+    expect(printedGlossaryHtml).toContain('★ Class definition');
+    expect(printedGlossaryHtml).toContain('Class delta def');
+    expect(printedGlossaryHtml).toContain('Class sediment def');
+
+    // 3. Routine template selector loads a fresh model-free sequence
+    const tplSel = host.querySelector('[data-tw-routine-template-select="true"]');
+    expect(tplSel).toBeTruthy();
+    act(() => { tplSel.value = 'observe-predict-explain'; tplSel.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(updates[updates.length - 1].title).toContain('Observe');
+    expect(updates[updates.length - 1].steps).toHaveLength(3);
   });
 });

@@ -48,6 +48,16 @@
     body.stage-contrast .stage-btn:focus-visible {
       outline-color: #ffff00;
     }
+    .stage-toolbar.toolbar-hidden .stage-ctrl {
+      display: none;
+    }
+    .stage-toolbar.toolbar-hidden {
+      opacity: 0.55;
+    }
+    .stage-toolbar.toolbar-hidden:hover,
+    .stage-toolbar.toolbar-hidden:focus-within {
+      opacity: 1;
+    }
     #stage-root {
       width: 100%;
       max-width: 64rem;
@@ -80,13 +90,14 @@
 </head>
 <body>
   <main id="stage-root" role="main" aria-label="Classroom public stage"></main>
-  <div class="stage-toolbar" role="toolbar" aria-label="Projector display controls">
-    <button type="button" class="stage-btn" id="stage-font-dec" aria-label="Decrease stage text size">A−</button>
-    <button type="button" class="stage-btn" id="stage-font-inc" aria-label="Increase stage text size">A+</button>
-    <select class="stage-btn" id="stage-learner-lang" aria-label="Private language support" hidden></select>
-    <button type="button" class="stage-btn" id="stage-read-aloud" aria-pressed="false">🔊 Read aloud</button>
-    <button type="button" class="stage-btn" id="stage-theme-toggle" data-stage-theme="dark">☀ Light room</button>
-    <button type="button" class="stage-btn" id="stage-fullscreen">⛶ Fullscreen</button>
+  <div class="stage-toolbar" id="stage-toolbar" role="toolbar" aria-label="Projector display controls">
+    <button type="button" class="stage-btn stage-ctrl" id="stage-font-dec" aria-label="Decrease stage text size">A−</button>
+    <button type="button" class="stage-btn stage-ctrl" id="stage-font-inc" aria-label="Increase stage text size">A+</button>
+    <select class="stage-btn stage-ctrl" id="stage-learner-lang" aria-label="Private language support" hidden></select>
+    <button type="button" class="stage-btn stage-ctrl" id="stage-read-aloud" aria-pressed="false">🔊 Read aloud</button>
+    <button type="button" class="stage-btn stage-ctrl" id="stage-theme-toggle" data-stage-theme="dark">☀ Light room</button>
+    <button type="button" class="stage-btn stage-ctrl" id="stage-fullscreen">⛶ Fullscreen</button>
+    <button type="button" class="stage-btn" id="stage-toolbar-toggle" aria-expanded="true" title="Hide or show toolbar (shortcut: H)">⌄ Hide</button>
   </div>
   <script src="./teaching_workspace_core_module.js"></script>
   <script>
@@ -144,13 +155,37 @@
         } catch (_) {}
       }
 
+      var countdownInterval = null;
+      function stopCountdownTick() {
+        if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+      }
+      function startCountdownTick() {
+        stopCountdownTick();
+        var el = root.querySelector('[data-stage-countdown-ends]');
+        if (!el) return;
+        var endsAt = Number(el.getAttribute('data-stage-countdown-ends'));
+        var clockEl = el.querySelector('[data-stage-countdown-clock]');
+        if (!Number.isFinite(endsAt) || !clockEl) return;
+        function updateClock() {
+          var rem = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+          var m = Math.floor(rem / 60);
+          var s = rem % 60;
+          clockEl.textContent = rem === 0 ? '00:00 · Time’s up' : ((m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s);
+          if (rem === 0) stopCountdownTick();
+        }
+        updateClock();
+        countdownInterval = setInterval(updateClock, 1000);
+      }
+
       function render(payload) {
         stopStageSpeech();
+        stopCountdownTick();
         var safe = (payload && (payload.kind === 'stage' || payload.kind === 'waiting'))
           ? payload
           : Core.buildWaitingStagePayload(initialTitle);
         latestPayload = safe;
         root.innerHTML = Core.renderPublicStageHtml(applyLearnerSupport(safe));
+        startCountdownTick();
       }
 
       if (learnerSel) {
@@ -224,6 +259,15 @@
         } catch (_) { stopStageSpeech(); }
       });
       window.addEventListener('beforeunload', stopStageSpeech);
+      var toolbarEl = document.getElementById('stage-toolbar');
+      var toolbarToggleBtn = document.getElementById('stage-toolbar-toggle');
+      function toggleToolbarHidden() {
+        if (!toolbarEl || !toolbarToggleBtn) return;
+        var hidden = toolbarEl.classList.toggle('toolbar-hidden');
+        toolbarToggleBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+        toolbarToggleBtn.textContent = hidden ? '⚙ Controls (H)' : '⌄ Hide';
+      }
+      if (toolbarToggleBtn) toolbarToggleBtn.addEventListener('click', toggleToolbarHidden);
       if (fsBtn) fsBtn.addEventListener('click', function () {
         try {
           if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
@@ -246,6 +290,9 @@
         } else if (e.key === 'f' || e.key === 'F') {
           e.preventDefault();
           if (fsBtn) fsBtn.click();
+        } else if (e.key === 'h' || e.key === 'H') {
+          e.preventDefault();
+          toggleToolbarHidden();
         }
       });
 

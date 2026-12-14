@@ -322,7 +322,60 @@
       revealedExamples: Object.freeze([]),
       compareOriginal: null,
       publishedDraft: null,
+      stageCountdown: null,
       participationHint: '',
+    });
+  }
+
+  function isSafeMediaSrc(url) {
+    var s = String(url || '').trim();
+    return /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml);base64,/i.test(s) || /^https:\/\//i.test(s) || /^\.?\/[A-Za-z0-9._\/-]+$/.test(s);
+  }
+
+  function extractStudentSafeMedia(resource, targetTerm) {
+    if (!resource || typeof resource !== 'object' || !resource.data || typeof resource.data !== 'object') return null;
+    var d = resource.data;
+    var candidate = null;
+    if (Array.isArray(d.panels) && d.panels.length) {
+      for (var i = 0; i < d.panels.length; i++) {
+        if (d.panels[i] && isSafeMediaSrc(d.panels[i].imageUrl || d.panels[i].src)) {
+          candidate = { src: d.panels[i].imageUrl || d.panels[i].src, alt: d.panels[i].altText || d.panels[i].alt || d.panels[i].caption || resource.title || 'Lesson visual', caption: d.panels[i].caption || '' };
+          break;
+        }
+      }
+    }
+    if (!candidate && Array.isArray(d.images) && d.images.length) {
+      for (var j = 0; j < d.images.length; j++) {
+        var img = d.images[j];
+        if (img && isSafeMediaSrc(img.imageUrl || img.url || img.src)) {
+          candidate = { src: img.imageUrl || img.url || img.src, alt: img.altText || img.alt || img.caption || resource.title || 'Lesson visual', caption: img.caption || '' };
+          break;
+        }
+      }
+    }
+    if (!candidate && isSafeMediaSrc(d.imageUrl || d.src)) {
+      candidate = { src: d.imageUrl || d.src, alt: d.altText || d.alt || resource.title || 'Lesson visual', caption: d.caption || '' };
+    }
+    if (!candidate && resource.type === 'glossary') {
+      var terms = Array.isArray(d.terms) ? d.terms : (Array.isArray(d.glossary) ? d.glossary : (Array.isArray(d.items) ? d.items : []));
+      var wanted = String(targetTerm || '').trim().toLowerCase();
+      for (var tIdx = 0; tIdx < terms.length; tIdx++) {
+        var entry = terms[tIdx];
+        if (!entry || !isSafeMediaSrc(entry.imageUrl || entry.img)) continue;
+        var entryTerm = String(entry.term || entry.word || '').trim();
+        if (!wanted || entryTerm.toLowerCase() === wanted) {
+          // Strictly omit definition so glossary images never spoil a prediction step!
+          candidate = { src: entry.imageUrl || entry.img, alt: entry.altText || entryTerm || 'Vocabulary visual', caption: entryTerm };
+          break;
+        }
+      }
+    }
+    if (!candidate) return null;
+    return Object.freeze({
+      kind: 'image',
+      src: String(candidate.src).trim(),
+      alt: cleanSingleLine(candidate.alt || 'Lesson visual', 240),
+      caption: cleanSingleLine(candidate.caption || '', 240),
     });
   }
 
@@ -359,6 +412,7 @@
       ? Object.freeze({
           term: cleanSingleLine(pub.targetTerm || step.activity.targetTerm || '', 120),
           definition: str(pub.publishedDraftText || '', 1000).trim(),
+          example: pub.publishedDraftExample ? str(pub.publishedDraftExample, 400).trim() : '',
         })
       : null;
 
@@ -376,6 +430,25 @@
           .map(function (d) { return Object.freeze({ lang: d.lang, label: d.label, text: d.text }); })
       : [];
 
+    var resolvedMedia = step.publicMedia;
+    if (!resolvedMedia && o.resolvedMedia && typeof o.resolvedMedia === 'object' && o.resolvedMedia.kind === 'image' && isSafeMediaSrc(o.resolvedMedia.src)) {
+      resolvedMedia = Object.freeze({
+        kind: 'image',
+        src: String(o.resolvedMedia.src).trim(),
+        alt: cleanSingleLine(o.resolvedMedia.alt || 'Lesson visual', 240),
+        caption: cleanSingleLine(o.resolvedMedia.caption || '', 240),
+      });
+    }
+
+    var stageCountdown = null;
+    if (o.stageCountdown && typeof o.stageCountdown === 'object' && Number.isFinite(Number(o.stageCountdown.endsAt)) && Number(o.stageCountdown.endsAt) > 0) {
+      stageCountdown = Object.freeze({
+        endsAt: Math.floor(Number(o.stageCountdown.endsAt)),
+        totalSeconds: Math.max(10, Math.min(3600, Math.floor(Number(o.stageCountdown.totalSeconds) || 60))),
+        label: cleanSingleLine(o.stageCountdown.label || 'Think time', 60),
+      });
+    }
+
     return Object.freeze({
       schemaVersion: SCHEMA_VERSION,
       kind: 'stage',
@@ -387,11 +460,12 @@
       prompt: step.publicPrompt,
       supportDirection: resolveSupportDirection(step, o.learnerSupportLang),
       availableSupports: Object.freeze(availableSupports),
-      publicMedia: step.publicMedia,
+      publicMedia: resolvedMedia,
       targetTerm: step.activity.targetTerm,
       revealedExamples: Object.freeze(revealed),
       compareOriginal: compareOriginal,
       publishedDraft: publishedDraft,
+      stageCountdown: stageCountdown,
       participationHint: hint,
     });
   }
@@ -411,6 +485,13 @@
     parts.push('<header style="text-align:center;margin-bottom:1.5rem;">');
     parts.push('<p style="font-size:0.85rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#3730a3;margin:0 0 0.4rem;">' + escapeHtml(p.sequenceTitle) + (p.stepTotal ? ' · ' + escapeHtml(p.stepNumber + ' / ' + p.stepTotal) : '') + '</p>');
     parts.push('<h1 style="font-size:2rem;font-weight:900;margin:0;color:#0f172a;">' + escapeHtml(p.stepTitle) + '</h1>');
+    if (p.stageCountdown && Number.isFinite(p.stageCountdown.endsAt)) {
+      var remSecs = Math.max(0, Math.ceil((p.stageCountdown.endsAt - Date.now()) / 1000));
+      var remM = Math.floor(remSecs / 60);
+      var remS = remSecs % 60;
+      var remTxt = (remM < 10 ? '0' : '') + remM + ':' + (remS < 10 ? '0' : '') + remS;
+      parts.push('<div data-stage-countdown="true" data-stage-countdown-ends="' + escapeHtml(p.stageCountdown.endsAt) + '" data-stage-countdown-total="' + escapeHtml(p.stageCountdown.totalSeconds) + '" style="display:inline-flex;align-items:center;gap:0.5rem;margin-top:0.75rem;padding:0.35rem 0.9rem;border-radius:999px;background:#eef2ff;border:2px solid #818cf8;color:#312e81;font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums;"><span aria-hidden="true">⏳</span><span data-stage-countdown-clock="true">' + escapeHtml(remTxt) + '</span><span>· ' + escapeHtml(p.stageCountdown.label || 'Think time') + '</span></div>');
+    }
     parts.push('</header>');
 
     if (p.publicMedia && p.publicMedia.kind === 'image') {
@@ -442,7 +523,13 @@
     }
 
     if (p.publishedDraft) {
-      parts.push('<div data-public-draft="true" style="margin:1.5rem 0;padding:1.25rem;border-radius:0.75rem;background:#eef2ff;border:2px solid #6366f1;"><div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:#3730a3;margin-bottom:0.4rem;">Class definition' + (p.publishedDraft.term ? ' — ' + escapeHtml(p.publishedDraft.term) : '') + '</div><div style="font-size:1.25rem;font-weight:700;line-height:1.5;">' + escapeHtml(p.publishedDraft.definition) + '</div></div>');
+      parts.push(
+        '<div data-public-draft="true" style="margin:1.5rem 0;padding:1.25rem;border-radius:0.75rem;background:#eef2ff;border:2px solid #6366f1;">' +
+          '<div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;color:#3730a3;margin-bottom:0.4rem;">Class definition' + (p.publishedDraft.term ? ' — ' + escapeHtml(p.publishedDraft.term) : '') + '</div>' +
+          '<div style="font-size:1.25rem;font-weight:700;line-height:1.5;">' + escapeHtml(p.publishedDraft.definition) + '</div>' +
+          (p.publishedDraft.example ? '<div data-public-draft-example="true" style="margin-top:0.5rem;font-size:1.05rem;font-style:italic;color:#312e81;">Example: ' + escapeHtml(p.publishedDraft.example) + '</div>' : '') +
+        '</div>'
+      );
     }
 
     if (p.participationHint) {
@@ -557,12 +644,13 @@
     });
   }
 
-  function publishWorkingDraft(session) {
+  function publishWorkingDraft(session, exampleText) {
     var clean = str(session && session.workingDraft || '', 1000).trim();
     if (!clean) return session;
     return Object.assign({}, session, {
       draftPublished: true,
       publishedDraftText: clean,
+      publishedDraftExample: exampleText ? str(exampleText, 400).trim() : '',
     });
   }
 
@@ -584,6 +672,7 @@
       revealedExamples: revealed,
       draftPublished: Boolean(s.draftPublished),
       publishedDraftText: s.draftPublished ? s.publishedDraftText : '',
+      publishedDraftExample: s.draftPublished ? (s.publishedDraftExample || '') : '',
     };
   }
 
@@ -592,17 +681,19 @@
   function buildClassGlossaryVersion(options) {
     var o = options && typeof options === 'object' ? options : {};
     var orig = o.originalResource && typeof o.originalResource === 'object' ? o.originalResource : null;
+    var existing = o.existingClassVersion && typeof o.existingClassVersion === 'object' ? o.existingClassVersion : null;
+    var baseRes = existing || orig;
     var term = cleanSingleLine(o.targetTerm || '', 120);
     var def = str(o.approvedDefinition || '', 1200).trim();
     if (!term || !def) {
       throw new Error('buildClassGlossaryVersion requires both targetTerm and approvedDefinition.');
     }
     var suffix = cleanSingleLine(o.classVersionLabel || 'Class version', 48);
-    var origTitle = cleanSingleLine((orig && (orig.title || orig.name)) || 'Glossary', 120);
+    var origTitle = cleanSingleLine((baseRes && (baseRes.title || baseRes.name)) || 'Glossary', 120);
     var nextTitle = origTitle.indexOf(suffix) >= 0 ? origTitle : (origTitle + ' · ' + suffix);
 
-    // Deep-clone glossary terms without mutating originalResource.
-    var origData = orig && orig.data && typeof orig.data === 'object' ? JSON.parse(JSON.stringify(orig.data)) : {};
+    // Deep-clone glossary terms without mutating originalResource or existingClassVersion.
+    var origData = baseRes && baseRes.data && typeof baseRes.data === 'object' ? JSON.parse(JSON.stringify(baseRes.data)) : {};
     var terms = Array.isArray(origData.terms) ? origData.terms
       : Array.isArray(origData.glossary) ? origData.glossary
       : Array.isArray(origData.items) ? origData.items
@@ -632,18 +723,20 @@
     origData[termKey] = updatedTerms;
 
     // Preserve glossary/language config instead of resetting it.
-    var preservedConfig = orig && orig.config && typeof orig.config === 'object'
-      ? JSON.parse(JSON.stringify(orig.config))
+    var preservedConfig = baseRes && baseRes.config && typeof baseRes.config === 'object'
+      ? JSON.parse(JSON.stringify(baseRes.config))
       : {};
+    var authoredCount = updatedTerms.filter(function (entry) { return entry && entry.classAuthored; }).length;
 
     return {
-      id: safeId('glossary-class'),
+      id: existing && existing.id ? String(existing.id) : safeId('glossary-class'),
       type: 'glossary',
       title: nextTitle,
       data: origData,
       config: preservedConfig,
-      parentResourceId: orig && orig.id ? String(orig.id) : null,
+      parentResourceId: (existing && existing.parentResourceId) ? String(existing.parentResourceId) : (orig && orig.id ? String(orig.id) : null),
       isClassVersion: true,
+      classAuthoredCount: authoredCount,
       classVersionAt: Date.now(),
       timestamp: Date.now(),
     };
@@ -727,6 +820,169 @@
     );
   }
 
+  function renderClassGlossaryHandoutHtml(glossary) {
+    var g = glossary && typeof glossary === 'object' ? glossary : {};
+    var title = cleanSingleLine(g.title || 'Class Glossary', 140);
+    var lang = cleanSingleLine((g.config && g.config.language) || 'en', 24);
+    var d = g.data && typeof g.data === 'object' ? g.data : {};
+    var terms = Array.isArray(d.terms) ? d.terms : (Array.isArray(d.glossary) ? d.glossary : (Array.isArray(d.items) ? d.items : []));
+    var rowsHtml = terms.map(function (entry) {
+      if (!entry || typeof entry !== 'object') return '';
+      var tName = cleanSingleLine(entry.term || entry.word || '', 120);
+      var def = str(entry.definition || '', 1200).trim();
+      if (!tName && !def) return '';
+      var ex = entry.example ? str(entry.example, 400).trim() : '';
+      return (
+        '<article data-class-glossary-term="' + escapeHtml(tName) + '" style="border:1px solid #cbd5e1;border-radius:0.5rem;padding:0.75rem 1rem;margin-bottom:0.75rem;page-break-inside:avoid;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;">' +
+            '<h2 style="font-size:1.1rem;margin:0;color:#0f172a;">' + escapeHtml(tName) + '</h2>' +
+            (entry.classAuthored ? '<span style="font-size:0.72rem;font-weight:800;padding:0.15rem 0.5rem;border-radius:999px;background:#dcfce7;color:#166534;">★ Class definition</span>' : '') +
+          '</div>' +
+          '<p style="margin:0.35rem 0 0;font-size:1rem;line-height:1.5;color:#1e293b;">' + escapeHtml(def) + '</p>' +
+          (ex ? '<p style="margin:0.35rem 0 0;font-size:0.9rem;color:#475569;font-style:italic;">Example: ' + escapeHtml(ex) + '</p>' : '') +
+        '</article>'
+      );
+    }).join('');
+    return (
+      '<!DOCTYPE html><html lang="' + escapeHtml(lang) + '"><head><meta charset="utf-8" />' +
+      '<title>' + escapeHtml(title) + '</title></head>' +
+      '<body style="font-family:system-ui,-apple-system,sans-serif;max-width:46rem;margin:1.75rem auto;padding:0 1.25rem;color:#0f172a;">' +
+        '<header style="border-bottom:2px solid #0f172a;padding-bottom:0.5rem;margin-bottom:1.1rem;">' +
+          '<h1 style="font-size:1.4rem;margin:0;">' + escapeHtml(title) + '</h1>' +
+          '<div style="font-size:0.85rem;color:#475569;margin-top:0.2rem;">' + terms.length + ' term' + (terms.length === 1 ? '' : 's') + ' · Class study handout</div>' +
+        '</header>' +
+        rowsHtml +
+      '</body></html>'
+    );
+  }
+
+  // ── 9. Model-Free Classroom Routine Templates ──────────────────────────────
+
+  function getClassroomRoutineTemplates() {
+    return [
+      {
+        id: 'build-definition',
+        name: 'Build a Definition Together',
+        description: '3-step vocabulary routine: Observe → Predict in your own words → Compare & save class version.',
+        build: function (title) {
+          return createTeachingSequence({
+            title: cleanSingleLine(title || 'Build a Definition Together', 140),
+            steps: [
+              {
+                stepId: 'tpl-def-observe',
+                title: 'Observe & Notice',
+                publicPrompt: 'Look closely at the visual or passage. What details stand out to you?',
+                privateCue: {
+                  say: 'Give 30 seconds of quiet observation before calling on anyone.',
+                  lookFor: 'Concrete visual details rather than textbook jargon.',
+                  nextMove: 'Invite 2–3 quick observations, then move to Predict.',
+                },
+                activity: { kind: 'observe', allowPaper: true, allowDigital: true },
+                supports: { bilingualDirections: [{ lang: 'es', label: 'Español', text: 'Observa con atención. ¿Qué detalles notas?', reviewed: true }] },
+                paper: { enabled: true, responseLines: 4, includeDiagramSpace: true },
+              },
+              {
+                stepId: 'tpl-def-predict',
+                title: 'Suggest a Definition',
+                publicPrompt: 'Write a definition of the key term in your own words.',
+                privateCue: {
+                  say: 'Remind students that everyday language is great here — no wrong first drafts.',
+                  lookFor: 'Student-friendly phrasing you can highlight anonymously.',
+                  nextMove: 'Select 1–2 suggestions privately, redact names, and compare.',
+                },
+                activity: { kind: 'contribute-definition', targetTerm: 'Key term', allowPaper: true, allowDigital: true },
+                supports: { bilingualDirections: [{ lang: 'es', label: 'Español', text: 'Escribe una definición del término clave con tus propias palabras.', reviewed: true }] },
+                paper: { enabled: true, responseLines: 5, includeDiagramSpace: false },
+              },
+              {
+                stepId: 'tpl-def-revise',
+                title: 'Compare & Save Class Version',
+                publicPrompt: 'Compare the original definition with our class suggestion. What should we keep or revise?',
+                privateCue: {
+                  say: 'Ask which words make the idea clearest for everyone in the room.',
+                  lookFor: 'Agreement on accurate, accessible wording.',
+                  nextMove: 'Publish the revised class draft and save the Class Glossary version.',
+                },
+                activity: { kind: 'compare-revise', targetTerm: 'Key term', allowPaper: true, allowDigital: true },
+                supports: { bilingualDirections: [{ lang: 'es', label: 'Español', text: 'Compara las definiciones. ¿Qué debemos conservar o mejorar?', reviewed: true }] },
+                paper: { enabled: true, responseLines: 5, includeDiagramSpace: false },
+              },
+            ],
+          });
+        },
+      },
+      {
+        id: 'observe-predict-explain',
+        name: 'Observe → Predict → Explain',
+        description: '3-step inquiry routine for science, math, or social studies phenomena.',
+        build: function (title) {
+          return createTeachingSequence({
+            title: cleanSingleLine(title || 'Observe · Predict · Explain', 140),
+            steps: [
+              {
+                stepId: 'tpl-ope-observe',
+                title: 'Observe',
+                publicPrompt: 'What do you notice right now? List two concrete observations.',
+                privateCue: { say: 'Focus only on what you can directly see or read.', lookFor: 'Evidence-based observations.', nextMove: 'Move to Predict.' },
+                activity: { kind: 'observe', allowPaper: true, allowDigital: true },
+                supports: { bilingualDirections: [{ lang: 'es', label: 'Español', text: '¿Qué observas ahora? Escribe dos observaciones concretas.', reviewed: true }] },
+                paper: { enabled: true, responseLines: 5, includeDiagramSpace: true },
+              },
+              {
+                stepId: 'tpl-ope-predict',
+                title: 'Predict',
+                publicPrompt: 'What do you predict will happen next, and why?',
+                privateCue: { say: 'Start with "I predict… because…".', lookFor: 'Reasoning connected to prior observations.', nextMove: 'Curate 2 contrasting predictions anonymously.' },
+                activity: { kind: 'predict', allowPaper: true, allowDigital: true },
+                supports: { bilingualDirections: [{ lang: 'es', label: 'Español', text: '¿Qué predices que sucederá después y por qué?', reviewed: true }] },
+                paper: { enabled: true, responseLines: 5, includeDiagramSpace: false },
+              },
+              {
+                stepId: 'tpl-ope-explain',
+                title: 'Explain Together',
+                publicPrompt: 'How did the outcome compare with your prediction? Write a shared class explanation.',
+                privateCue: { say: 'Celebrate revised thinking as strong scientific reasoning.', lookFor: 'Cause-and-effect language.', nextMove: 'Publish the class explanation.' },
+                activity: { kind: 'compare-revise', allowPaper: true, allowDigital: true },
+                supports: { bilingualDirections: [{ lang: 'es', label: 'Español', text: '¿Cómo se comparó el resultado con tu predicción? Escribe una explicación.', reviewed: true }] },
+                paper: { enabled: true, responseLines: 6, includeDiagramSpace: false },
+              },
+            ],
+          });
+        },
+      },
+      {
+        id: 'claim-evidence-check',
+        name: 'Claim & Evidence Check',
+        description: '2-step discussion routine for reading comprehension and DBQ analysis.',
+        build: function (title) {
+          return createTeachingSequence({
+            title: cleanSingleLine(title || 'Claim & Evidence Check', 140),
+            steps: [
+              {
+                stepId: 'tpl-cec-claim',
+                title: 'Draft a Claim',
+                publicPrompt: 'Write one clear claim that answers today’s focus question.',
+                privateCue: { say: 'Keep it to one strong sentence.', lookFor: 'Directly answers the question.', nextMove: 'Highlight 1–2 anonymous claims to examine.' },
+                activity: { kind: 'predict', allowPaper: true, allowDigital: true },
+                supports: { bilingualDirections: [{ lang: 'es', label: 'Español', text: 'Escribe una afirmación clara que responda a la pregunta de hoy.', reviewed: true }] },
+                paper: { enabled: true, responseLines: 4, includeDiagramSpace: false },
+              },
+              {
+                stepId: 'tpl-cec-evidence',
+                title: 'Test with Evidence',
+                publicPrompt: 'What detail from the text or diagram supports or challenges this claim?',
+                privateCue: { say: 'Point to a specific line, number, or visual detail.', lookFor: 'Direct text/visual citations.', nextMove: 'Revise the class claim together.' },
+                activity: { kind: 'compare-revise', allowPaper: true, allowDigital: true },
+                supports: { bilingualDirections: [{ lang: 'es', label: 'Español', text: '¿Qué detalle del texto o diagrama apoya o cuestiona esta afirmación?', reviewed: true }] },
+                paper: { enabled: true, responseLines: 6, includeDiagramSpace: false },
+              },
+            ],
+          });
+        },
+      },
+    ];
+  }
+
   var api = Object.freeze({
     SCHEMA_VERSION: SCHEMA_VERSION,
     createTeachingSequence: createTeachingSequence,
@@ -750,6 +1006,9 @@
     buildClassGlossaryVersion: buildClassGlossaryVersion,
     renderContributionWorksheetHtml: renderContributionWorksheetHtml,
     renderTeacherCueSheetHtml: renderTeacherCueSheetHtml,
+    renderClassGlossaryHandoutHtml: renderClassGlossaryHandoutHtml,
+    extractStudentSafeMedia: extractStudentSafeMedia,
+    getClassroomRoutineTemplates: getClassroomRoutineTemplates,
   });
 
   if (typeof module === 'object' && module.exports) module.exports = api;
