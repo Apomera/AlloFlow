@@ -500,21 +500,40 @@ const renderJsonToHtml = (blocks) => {
             case 'formula': {
               const _expr = String(block.latex || block.text || block.value || '').trim();
               if (!_expr) return '';
+              const _displayStr = block.display === 'inline' ? 'inline' : 'block';
+              const _displayMode = _displayStr !== 'inline';
               const _spoken = String(block.alt || block.spoken || block.description || _expr).replace(/\s+/g, ' ').trim();
               const _escAttr = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
               let _renderedMath = '';
               try {
                 if (typeof window !== 'undefined' && window.temml && typeof window.temml.renderToString === 'function') {
-                  _renderedMath = window.temml.renderToString(_expr, { displayMode: block.display !== 'inline', throwOnError: false });
+                  const _rawMath = window.temml.renderToString(_expr, {
+                    displayMode: _displayMode,
+                    throwOnError: false,
+                    strict: 'warn',
+                    trust: false,
+                    annotate: true,
+                  });
+                  if (_rawMath && /<math[\s>]/i.test(_rawMath)
+                    && !/temml-error|<merror\b|<script\b|<iframe\b|<object\b|<embed\b|<maction\b|<annotation-xml\b|\bon[a-z]+\s*=|javascript:/i.test(_rawMath)) {
+                    _renderedMath = _rawMath;
+                  }
                 }
               } catch (_) { _renderedMath = ''; }
-              if (_renderedMath && /<math\b/i.test(_renderedMath)) {
-                const _withAria = /\baria-label\s*=/i.test(_renderedMath)
-                  ? _renderedMath
-                  : _renderedMath.replace(/<math\b/i, `<math aria-label="${_escAttr(_spoken)}"`);
-                return `<figure${id} class="allo-math-block" style="margin:1em 0;padding:0.75em 1em;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;overflow-x:auto">${_withAria}</figure>`;
+              if (_renderedMath && /<math[\s>]/i.test(_renderedMath)) {
+                let _mathOut = _renderedMath;
+                if (!/\bxmlns\s*=/i.test(_mathOut)) {
+                  _mathOut = _mathOut.replace(/<math(?=[\s>])/i, '<math xmlns="http://www.w3.org/1998/Math/MathML"');
+                }
+                if (!/\baria-label\s*=/i.test(_mathOut)) {
+                  _mathOut = _mathOut.replace(/<math(?=[\s>])/i, `<math aria-label="${_escAttr(_spoken)}"`);
+                }
+                if (!/\balttext\s*=/i.test(_mathOut)) {
+                  _mathOut = _mathOut.replace(/<math(?=[\s>])/i, `<math alttext="${_escAttr(_spoken)}"`);
+                }
+                return `<figure${id} class="allo-math-block" data-allo-latex="${_escAttr(_expr)}" data-allo-display="${_displayStr}" data-allo-mathml-enriched="temml" style="margin:1em 0;padding:0.75em 1em;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;overflow-x:auto">${_mathOut}</figure>`;
               }
-              return `<div${id} role="math" aria-label="${_escAttr(_spoken)}" style="margin:1em 0;padding:0.75em 1em;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto"><code>${escapeTextField(_expr)}</code></div>`;
+              return `<div${id} role="math" aria-label="${_escAttr(_spoken)}" data-allo-latex="${_escAttr(_expr)}" data-allo-display="${_displayStr}" style="margin:1em 0;padding:0.75em 1em;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto"><code>${escapeTextField(_expr)}</code></div>`;
             }
             case 'code':
             case 'pre': {
