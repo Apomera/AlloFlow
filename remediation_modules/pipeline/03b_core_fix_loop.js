@@ -7117,7 +7117,10 @@ th { background: #f1f5f9; font-weight: bold; }
 caption { font-weight: bold; margin-bottom: 0.5rem; text-align: start; }
 img { max-width: 100%; height: auto; }
 figure { margin: 1em 0; }
-figcaption { font-size: 0.875rem; color: #64748b; font-style: italic; margin-top: 0.25rem; }
+:where(figure img) { display: block; margin-inline: auto; }
+:where(figcaption) { font-size: 0.875rem; color: #475569; font-style: italic; margin-top: 0.35rem; margin-inline: auto; max-width: 62ch; text-align: center; }
+:where(figure[data-image-unavailable="true"] figcaption, figure:has(table) figcaption, figure:has(ul, ol) figcaption, figure[style*="text-align: left" i] figcaption, figure[style*="text-align:left" i] figcaption, figure[style*="text-align: start" i] figcaption, figure[style*="text-align:start" i] figcaption, figcaption:has(table, ul, ol, dl, p + p)) { text-align: start; margin-inline: 0; max-width: none; }
+:where(figcaption :is(table, ul, ol, dl)) { text-align: start; }
 a { color: #2563eb; overflow-wrap: anywhere; }
 ul, ol { margin: 0.75em 0; padding-inline-start: 1.5em; }
 li { margin: 0.25em 0; }

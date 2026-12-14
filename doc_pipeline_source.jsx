@@ -2849,26 +2849,288 @@ var _alloDetectRtlText = function (text) {
   }
   return { detected: letters >= 3, scripts: scripts, letters: letters };
 };
-var _alloRtlReviewNotice = function (text) {
+var _alloAuditRtlHtml = function (html, aiVisualQa) {
+  var raw = String(html == null ? '' : html);
+  var noComments = raw.replace(/<!--[\s\S]*?-->/g, '');
+  var noHeadOrCode = noComments
+    .replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, ' ')
+    .replace(/<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ');
+  var visibleText = noHeadOrCode
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#x([0-9a-f]+);/gi, function (_m, hex) {
+      var cp = parseInt(hex, 16);
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10FFFF ? String.fromCodePoint(cp) : ' ';
+    })
+    .replace(/&#(\d+);/g, function (_m, dec) {
+      var cp = parseInt(dec, 10);
+      return Number.isFinite(cp) && cp >= 0 && cp <= 0x10FFFF ? String.fromCodePoint(cp) : ' ';
+    })
+    .replace(/&(?:nbsp|amp|lt|gt|quot|apos);/gi, ' ');
+  var rtlDetect = _alloDetectRtlText(visibleText);
+  var rtlLetters = rtlDetect.letters;
+  var totalLetters = (visibleText.match(/\p{L}/gu) || []).length;
+  var rtlRatio = totalLetters > 0 ? rtlLetters / totalLetters : 0;
+  var presMatches = visibleText.match(/[\uFB50-\uFDFF\uFE70-\uFEFC]/g);
+  var presentationFormCount = presMatches ? presMatches.length : 0;
+  var tagHtml = noComments.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  var hasRtlDir = /<[a-z][\w:-]*\b[^>]*\bdir\s*=\s*(?:"rtl"|'rtl'|rtl(?=[\s>]))/i.test(tagHtml);
+  var hasRtlLang = /<[a-z][\w:-]*\b[^>]*\b(?:xml:)?lang\s*=\s*(?:"(?:ar|he|iw|fa|ur|ps|yi|dv|syr|ku|ckb|sd|ug)(?:-[a-z0-9]+)*"|'(?:ar|he|iw|fa|ur|ps|yi|dv|syr|ku|ckb|sd|ug)(?:-[a-z0-9]+)*'|(?:ar|he|iw|fa|ur|ps|yi|dv|syr|ku|ckb|sd|ug)(?:-[a-z0-9]+)*(?=[\s>]))/i.test(tagHtml);
+  var hasUnicodeBidi = /unicode-bidi\s*:\s*(?:isolate|isolate-override|bidi-override|embed|plaintext)/i.test(noComments);
+  var hasEmbeddedRtlWrapper = hasUnicodeBidi || /<(?!html\b|body\b)[a-z][\w:-]*\b[^>]*\bdir\s*=\s*(?:"rtl"|'rtl'|rtl(?=[\s>]))/i.test(tagHtml);
+  var isEmbeddedSnippet = rtlLetters > 0 && totalLetters > 0 && (
+    (rtlLetters < 150 && (rtlLetters / totalLetters) < 0.15) ||
+    (rtlLetters < 400 && (rtlLetters / totalLetters) < 0.05)
+  );
+  var visualQaChecked = !!(aiVisualQa && (aiVisualQa.status === 'pass' || aiVisualQa.status === 'pass-with-notes') && Number(aiVisualQa.pagesInspected) > 0);
+  return {
+    detected: rtlDetect.detected,
+    scripts: rtlDetect.scripts,
+    rtlLetters: rtlLetters,
+    totalLetters: totalLetters,
+    rtlRatio: rtlRatio,
+    presentationFormCount: presentationFormCount,
+    hasRtlDir: hasRtlDir,
+    hasRtlLang: hasRtlLang,
+    hasUnicodeBidi: hasUnicodeBidi,
+    hasEmbeddedRtlWrapper: hasEmbeddedRtlWrapper,
+    isEmbeddedSnippet: isEmbeddedSnippet,
+    visualQaChecked: visualQaChecked,
+    visualQaPagesInspected: visualQaChecked ? Number(aiVisualQa.pagesInspected) : 0,
+    visualQaStatus: visualQaChecked ? String(aiVisualQa.status) : null
+  };
+};
+var _alloNormalizeArabicRtlHtml = function (html) {
+  if (!html || typeof html !== 'string') return { html: html, nfkcFixed: 0, rtlTagged: 0, fixCount: 0 };
+  if (!/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFC]/.test(html)) {
+    return { html: html, nfkcFixed: 0, rtlTagged: 0, fixCount: 0 };
+  }
+  var TOKEN_RE = /(<!--[\s\S]*?-->|<(?:"[^"]*"|'[^']*'|[^'">])*>)/;
+  var VOID_RE = /^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
+  var RAW_NFKC_SKIP_RE = /^(?:script|style|textarea|svg|math|code|pre)$/;
+  var TAG_SKIP_RE = /^(?:script|style|textarea|title|svg|math|code|pre)$/;
+  var TARGET_TAGS = { p: 1, div: 1, span: 1, li: 1, td: 1, th: 1 };
+  var AR_LETTER_RE = /[\u0620-\u064A\u066E-\u06D3\u06D5\u06EE-\u06EF\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF]/g;
+  var LATIN_LETTER_RE = /[A-Za-z\u00C0-\u024F]/g;
+
+  // Pass 1: Normalize legacy Arabic Presentation Forms-A/B runs in visible text nodes to logical Unicode via NFKC.
+  var parts = html.split(TOKEN_RE);
+  var nfkcFixed = 0;
+  var skipStack = [];
+  for (var i = 0; i < parts.length; i++) {
+    var tok = parts[i];
+    if (!tok) continue;
+    if (i % 2 === 1) {
+      if (tok.indexOf('<!--') === 0 || tok.indexOf('<!') === 0 || tok.indexOf('<?') === 0) continue;
+      var tm = /^<\s*(\/?)\s*([A-Za-z][\w:-]*)([\s\S]*?)>$/.exec(tok);
+      if (!tm) continue;
+      var tName = tm[2].toLowerCase();
+      if (tm[1]) {
+        for (var sk = skipStack.length - 1; sk >= 0; sk--) {
+          if (skipStack[sk] === tName) { skipStack.length = sk; break; }
+        }
+      } else if (!VOID_RE.test(tName) && !/\/\s*$/.test(tm[3])) {
+        if (RAW_NFKC_SKIP_RE.test(tName)) skipStack.push(tName);
+      }
+      continue;
+    }
+    if (skipStack.length > 0) continue;
+    if (/[\uFB50-\uFDFF\uFE70-\uFEFC]/.test(tok)) {
+      parts[i] = tok.replace(/[\uFB50-\uFDFF\uFE70-\uFEFC]+/g, function (run) {
+        var norm = run.normalize('NFKC');
+        if (norm !== run) nfkcFixed++;
+        return norm;
+      });
+    }
+  }
+
+  // Pass 2: Tag <p>, <div>, <span>, <li>, <td>, <th> containing >= 4 Arabic letters and lacking ancestor/self dir="rtl".
+  var rtlTagged = 0;
+  var stack = [];
+  var finalizeFrame = function (fr) {
+    if (!TARGET_TAGS[fr.name]) return;
+    if (fr.inSkipSubtree) return;
+    if (fr.ownArLetters < 4) return;
+    // Do not flip a predominantly Latin block element to RTL (inline runs are wrapped by fixLangSpans).
+    if (fr.ownLatinLetters > 0 && fr.ownArLetters < fr.ownLatinLetters) return;
+    if (fr.dir === 'rtl' || fr.hasAncestorRtl) return;
+    if (fr.hasDirAttr) return;
+    var openTag = parts[fr.partIdx];
+    if (!openTag || openTag.charAt(openTag.length - 1) !== '>') return;
+    var updated = openTag;
+    var addAttrs = '';
+    if (!fr.hasLangAttr && !fr.hasAncestorArabLang) {
+      var detectedLang = (typeof _alloLangForScriptRun === 'function' ? _alloLangForScriptRun('Arab', fr.ownArSample) : null) || 'ar';
+      addAttrs += ' lang="' + detectedLang + '"';
+    }
+    addAttrs += ' dir="rtl"';
+    if (fr.name === 'span') {
+      if (/\sstyle\s*=/i.test(updated)) {
+        updated = updated.replace(/(\sstyle\s*=\s*)(["'])([\s\S]*?)\2/i, function (m, pre, q, val) {
+          if (/unicode-bidi\s*:/i.test(val)) return m;
+          var trimmed = val.trim();
+          var sep = trimmed ? (trimmed.charAt(trimmed.length - 1) === ';' ? '' : ';') : '';
+          return pre + q + trimmed + sep + 'unicode-bidi:isolate' + q;
+        });
+      } else {
+        addAttrs += ' style="unicode-bidi:isolate"';
+      }
+    }
+    parts[fr.partIdx] = updated.slice(0, -1) + addAttrs + '>';
+    rtlTagged++;
+  };
+
+  for (var p = 0; p < parts.length; p++) {
+    var chunk = parts[p];
+    if (!chunk) continue;
+    if (p % 2 === 1) {
+      if (chunk.indexOf('<!--') === 0 || chunk.indexOf('<!') === 0 || chunk.indexOf('<?') === 0) continue;
+      var m = /^<\s*(\/?)\s*([A-Za-z][\w:-]*)([\s\S]*?)>$/.exec(chunk);
+      if (!m) continue;
+      var name = m[2].toLowerCase();
+      var attrs = m[3] || '';
+      if (m[1]) {
+        for (var k = stack.length - 1; k >= 0; k--) {
+          if (stack[k].name === name) {
+            for (var z = stack.length - 1; z >= k; z--) finalizeFrame(stack[z]);
+            stack.length = k;
+            break;
+          }
+        }
+      } else if (!VOID_RE.test(name) && !/\/\s*$/.test(attrs)) {
+        var dm = attrs.match(/(?:^|\s)dir\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i);
+        var dirVal = dm ? String(dm[1] != null ? dm[1] : (dm[2] != null ? dm[2] : dm[3])).trim().toLowerCase() : null;
+        var lm = attrs.match(/(?:^|\s)(?:xml:)?lang\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i);
+        var langVal = lm ? String(lm[1] != null ? lm[1] : (lm[2] != null ? lm[2] : lm[3])).trim() : null;
+        var hasAncRtl = false;
+        var hasAncArabLang = false;
+        var inSkip = TAG_SKIP_RE.test(name);
+        for (var a = stack.length - 1; a >= 0; a--) {
+          if (stack[a].dir === 'rtl' || stack[a].hasAncestorRtl) hasAncRtl = true;
+          if (stack[a].inSkipSubtree) inSkip = true;
+          if (!hasAncArabLang && stack[a].lang) {
+            var ancScripts = typeof _alloScriptsForLang === 'function' ? _alloScriptsForLang(stack[a].lang) : [];
+            if (ancScripts.indexOf('Arab') !== -1) hasAncArabLang = true;
+          }
+        }
+        stack.push({
+          name: name,
+          partIdx: p,
+          dir: dirVal,
+          hasDirAttr: dirVal !== null,
+          lang: langVal,
+          hasLangAttr: langVal !== null,
+          hasAncestorRtl: hasAncRtl,
+          hasAncestorArabLang: hasAncArabLang,
+          inSkipSubtree: inSkip,
+          ownArLetters: 0,
+          ownLatinLetters: 0,
+          ownArSample: ''
+        });
+      }
+      continue;
+    }
+    if (stack.length === 0) continue;
+    var topFrame = stack[stack.length - 1];
+    if (topFrame.inSkipSubtree) continue;
+    // Attribute text to the nearest enclosing target element (<p>, <div>, <span>, <li>, <td>, <th>)
+    // so inline wrappers (<strong>, <em>, <a>) still count toward their parent target while outer
+    // container <div>s do not absorb Arabic text from nested <p>/<span>/<td> children.
+    var owner = null;
+    for (var f = stack.length - 1; f >= 0; f--) {
+      if (stack[f].dir === 'rtl') break;
+      if (TARGET_TAGS[stack[f].name]) { owner = stack[f]; break; }
+    }
+    if (!owner) continue;
+    var arHit = chunk.match(AR_LETTER_RE);
+    if (arHit && arHit.length) {
+      owner.ownArLetters += arHit.length;
+      if (owner.ownArSample.length < 160) owner.ownArSample += chunk.slice(0, 160);
+    }
+    var latHit = chunk.match(LATIN_LETTER_RE);
+    if (latHit && latHit.length) owner.ownLatinLetters += latHit.length;
+  }
+  for (var rem = stack.length - 1; rem >= 0; rem--) finalizeFrame(stack[rem]);
+  var outHtml = (nfkcFixed > 0 || rtlTagged > 0) ? parts.join('') : html;
+  return { html: outHtml, nfkcFixed: nfkcFixed, rtlTagged: rtlTagged, fixCount: nfkcFixed + rtlTagged };
+};
+var _alloRtlReviewNotice = function (text, opts) {
   var r = _alloDetectRtlText(text);
   if (!r.detected) return null;
   var names = r.scripts.join(' and ');
   var arabic = r.scripts.indexOf('Arabic') !== -1;
+  var hasHtmlOpt = !!(opts && typeof opts.html === 'string' && opts.html.trim());
+  if (!hasHtmlOpt) {
+    return {
+      scripts: r.scripts,
+      letters: r.letters,
+      title: 'Right-to-left text: a person needs to check reading order and letter shaping.',
+      body: 'This document contains ' + names + ' text. AlloFlow cannot yet check reading order or letter shaping in right-to-left scripts' +
+        (arabic ? ', and although AlloFlow repairs the usual reversed lam-alef letter pair in extracted text, it cannot catch every case' : '') +
+        '. Before you share it, ask someone who reads ' + names + ' to compare the output with the original, line by line.'
+    };
+  }
+  var audit = _alloAuditRtlHtml(opts.html, opts.aiVisualQa);
+  var primaryLangAttr = arabic ? 'lang="ar"' : (r.scripts.indexOf('Hebrew') !== -1 ? 'lang="he"' : 'RTL lang');
+  var checks = [];
+  if (arabic) {
+    checks.push(
+      audit.presentationFormCount === 0
+        ? 'logical Unicode: 0 presentation-form glyphs'
+        : (audit.presentationFormCount + ' legacy Arabic presentation-form glyph' + (audit.presentationFormCount === 1 ? '' : 's') + ' found')
+    );
+  }
+  if (audit.hasRtlDir && audit.hasRtlLang) {
+    checks.push('dir="rtl" & ' + primaryLangAttr + ' markup');
+  } else if (audit.hasRtlDir) {
+    checks.push('dir="rtl" present (' + primaryLangAttr + ' not detected)');
+  } else if (audit.hasRtlLang) {
+    checks.push(primaryLangAttr + ' present (dir="rtl" not detected)');
+  } else {
+    checks.push('dir="rtl" & ' + primaryLangAttr + ' markup missing');
+  }
+  if (audit.isEmbeddedSnippet) {
+    checks.push(audit.hasEmbeddedRtlWrapper ? 'isolated RTL wrapper present' : 'no isolated RTL wrapper detected');
+  }
+  if (audit.visualQaChecked) {
+    checks.push('rendered-PDF Visual QA inspected ' + audit.visualQaPagesInspected + ' page' + (audit.visualQaPagesInspected === 1 ? '' : 's') + ' (' + audit.visualQaStatus + ')');
+  }
+  var checksLine = 'Automated RTL checks: ' + checks.join('; ') + '.';
+  if (audit.isEmbeddedSnippet) {
+    var cleanSnippet = audit.presentationFormCount === 0 && audit.hasRtlDir;
+    return {
+      scripts: r.scripts,
+      letters: r.letters,
+      audit: audit,
+      isEmbeddedSnippet: true,
+      severity: cleanSnippet ? 'info' : 'warn',
+      title: 'Embedded ' + names + ' snippet detected (' + audit.rtlLetters + ' letters in a primarily left-to-right document)',
+      body: checksLine + ' Only a brief translated ' + names + ' snippet appears in this left-to-right document, so a quick 10-second check of just that snippet by someone who reads ' + names + ' is recommended before sharing rather than a full line-by-line document check.'
+    };
+  }
   return {
     scripts: r.scripts,
     letters: r.letters,
+    audit: audit,
+    isEmbeddedSnippet: false,
+    severity: 'warn',
     title: 'Right-to-left text: a person needs to check reading order and letter shaping.',
-    body: 'This document contains ' + names + ' text. AlloFlow cannot yet check reading order or letter shaping in right-to-left scripts' +
-      (arabic ? ', and although AlloFlow repairs the usual reversed lam-alef letter pair in extracted text, it cannot catch every case' : '') +
-      '. Before you share it, ask someone who reads ' + names + ' to compare the output with the original, line by line.'
+    body: 'This document contains ' + names + ' text. ' + checksLine +
+      (arabic ? ' AlloFlow normalizes Arabic presentation forms to logical Unicode and repairs the usual reversed lam-alef letter pair in extracted text, though automated and visual checks cannot catch every edge case.' : ' Automated and visual checks verify markup and layout scope, not full linguistic accuracy.') +
+      ' Before you share it, ask a fluent ' + names + ' reader to confirm reading order, dialect, and meaning against the original.'
   };
 };
-// Report block. Every word comes from the fixed strings above, so nothing here needs escaping.
-var _alloRtlReviewNoticeHtml = function (text) {
-  var n = _alloRtlReviewNotice(text);
+// Report block. Dynamic values come from fixed labels, integers, or allowlisted statuses, escaped for HTML safety.
+var _alloRtlReviewNoticeHtml = function (text, opts) {
+  var n = _alloRtlReviewNotice(text, opts);
   if (!n) return '';
-  return '<div data-allo-rtl-review="1" role="note" style="margin:8px 0 12px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;color:#78350f;font-size:12px">' +
-    '<strong>&#9888; ' + n.title + '</strong><p style="margin:6px 0 0">' + n.body + '</p></div>';
+  var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  var isInfo = !!(n.isEmbeddedSnippet && n.severity === 'info');
+  var boxStyle = isInfo
+    ? 'margin:8px 0 12px;padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;color:#1e3a8a;font-size:12px'
+    : 'margin:8px 0 12px;padding:10px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;color:#78350f;font-size:12px';
+  var icon = isInfo ? '&#8505;' : '&#9888;';
+  return '<div data-allo-rtl-review="1" role="note" style="' + boxStyle + '">' +
+    '<strong>' + icon + ' ' + esc(n.title) + '</strong><p style="margin:6px 0 0">' + esc(n.body) + '</p></div>';
 };
 var _alloWcagScFromTags = function (tags) {
   var out = [];
@@ -36754,6 +37016,7 @@ HTML section ${chunkNum}/${chunks.length}:
     // AI pass re-emits gets scope="row" (not a blanket "col"). Pre-loop stamp at the inline step is
     // not enough; this is the in-loop counterpart. Fail-safe (returns input on any error).
     try { result = _stampThScopeGeometryAware(result); } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'th_scope_geometry'); warnLog('[Det WCAG] th-scope geometry failed:', e?.message); }
+    try { result = _alloNormalizeArabicRtlHtml(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'normalize_arabic_rtl'); warnLog('[Det WCAG] normalizeArabicRtlHtml failed:', e?.message); }
     try { result = _alloRestoreEscapedLangSpans(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'restore_lang_spans'); warnLog('[Det WCAG] restoreEscapedLangSpans failed:', e?.message); }
     try { result = fixLangSpans(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_lang_spans'); warnLog('[Det WCAG] fixLangSpans failed:', e?.message); }
     try { result = fixHeadingHierarchy(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_heading_hierarchy'); warnLog('[Det WCAG] fixHeadingHierarchy failed:', e?.message); }
@@ -43884,7 +44147,10 @@ th { background: #f1f5f9; font-weight: bold; }
 caption { font-weight: bold; margin-bottom: 0.5rem; text-align: start; }
 img { max-width: 100%; height: auto; }
 figure { margin: 1em 0; }
-figcaption { font-size: 0.875rem; color: #64748b; font-style: italic; margin-top: 0.25rem; }
+:where(figure img) { display: block; margin-inline: auto; }
+:where(figcaption) { font-size: 0.875rem; color: #475569; font-style: italic; margin-top: 0.35rem; margin-inline: auto; max-width: 62ch; text-align: center; }
+:where(figure[data-image-unavailable="true"] figcaption, figure:has(table) figcaption, figure:has(ul, ol) figcaption, figure[style*="text-align: left" i] figcaption, figure[style*="text-align:left" i] figcaption, figure[style*="text-align: start" i] figcaption, figure[style*="text-align:start" i] figcaption, figcaption:has(table, ul, ol, dl, p + p)) { text-align: start; margin-inline: 0; max-width: none; }
+:where(figcaption :is(table, ul, ol, dl)) { text-align: start; }
 a { color: #2563eb; overflow-wrap: anywhere; }
 ul, ol { margin: 0.75em 0; padding-inline-start: 1.5em; }
 li { margin: 0.25em 0; }
@@ -46945,7 +47211,12 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
     // audit report (pre-tag) stays 2-axis.
     let h = '';
     // Right-to-left text needs a person's check (G1): rendered first so it cannot scroll out of view.
-    if (opts && typeof opts.rtlSourceText === 'string') h += _alloRtlReviewNoticeHtml(opts.rtlSourceText);
+    if (opts && typeof opts.rtlSourceText === 'string') {
+      const _rtlOpts = (opts.rtlHtml && typeof opts.rtlHtml === 'string')
+        ? { html: opts.rtlHtml, aiVisualQa: opts.aiVisualQa || null }
+        : undefined;
+      h += _alloRtlReviewNoticeHtml(opts.rtlSourceText, _rtlOpts);
+    }
     const _axeIncompleteCount = opts && Number.isFinite(opts.axeIncomplete) ? opts.axeIncomplete : 0;
     const _verificationCoverage = opts && opts.verificationCoverage;
     const _verificationState = (opts && opts.verificationState) || null;
@@ -47208,10 +47479,15 @@ tr { page-break-inside: avoid; }
     // n/a tiles + explanation instead of by-construction numbers (mirrors the on-screen n/a).
     const _noTextRpt = !isBeforeAfter && d.hasSearchableText === false;
     // RTL review notice (G1): source text first, then the output text when no source text rode along.
-    const _rptRtlSource = [d.sourceText, d.after && d.after.sourceText, d.finalText, d.after && d.after.finalText,
-      isBeforeAfter ? (d.after && (d.after.accessibleHtml || d.after.html)) : (d.accessibleHtml || d.html)]
+    const _rptRtlHtml = isBeforeAfter
+      ? ((d.after && (d.after.accessibleHtml || d.after.html)) || '')
+      : (d.accessibleHtml || d.html || '');
+    const _rptRtlVisualQa = isBeforeAfter
+      ? ((d.after && d.after.aiVisualQa) || d.aiVisualQa || null)
+      : (d.aiVisualQa || null);
+    const _rptRtlSource = [d.sourceText, d.after && d.after.sourceText, d.finalText, d.after && d.after.finalText, _rptRtlHtml]
       .filter((v) => typeof v === 'string' && v).join('\n');
-    html += _honestReportBlocks(_structScore, _semScore, d.integrityCoverage, undefined, (typeof _eaScore === 'number' ? _eaScore : undefined), { automatedNA: _noTextRpt, rtlSourceText: _rptRtlSource, integrityWarning: d.integrityWarning, fidelityNotes: d.fidelityNotes, axeIncomplete: ((_axeAuditForReport || {}).totalIncomplete || 0), verificationCoverage: _reportCoverage, verificationState: _reportState, verificationReasons: _reportVerification.reasons, requiresManualReview: _reportRequiresReview, secondEngineAudit: _eaAuditForReport });
+    html += _honestReportBlocks(_structScore, _semScore, d.integrityCoverage, undefined, (typeof _eaScore === 'number' ? _eaScore : undefined), { automatedNA: _noTextRpt, rtlSourceText: _rptRtlSource, rtlHtml: _rptRtlHtml, aiVisualQa: _rptRtlVisualQa, integrityWarning: d.integrityWarning, fidelityNotes: d.fidelityNotes, axeIncomplete: ((_axeAuditForReport || {}).totalIncomplete || 0), verificationCoverage: _reportCoverage, verificationState: _reportState, verificationReasons: _reportVerification.reasons, requiresManualReview: _reportRequiresReview, secondEngineAudit: _eaAuditForReport });
 
     // Provenance (2026-08-23): a run that adopted human edits mid-flight is a COLLABORATIVE
     // result. The downloaded report must say so — presenting it as purely automated overclaims,
@@ -48331,7 +48607,7 @@ tr { page-break-inside: avoid; }
     fr.integrityCoverage,
     opts.postExportValidator && opts.postExportValidator.summary,
     (fr.secondEngineAudit && typeof fr.secondEngineAudit.score === 'number' ? fr.secondEngineAudit.score : undefined),
-    { rtlSourceText: [fr.sourceText, fr.finalText, fr.accessibleHtml].filter((v) => typeof v === 'string' && v).join('\n'), integrityWarning: fr.integrityWarning, fidelityNotes: fr.fidelityNotes, axeIncomplete: ((fr.axeAudit || {}).totalIncomplete || 0), verificationCoverage: _accessibilityVerificationCoverage, verificationState: _accessibilityVerificationState, verificationReasons: _accessibilityVerification.reasons, requiresManualReview: _accessibilityRequiresReview, secondEngineAudit: fr.secondEngineAudit }
+    { rtlSourceText: [fr.sourceText, fr.finalText, fr.accessibleHtml].filter((v) => typeof v === 'string' && v).join('\n'), rtlHtml: (typeof fr.accessibleHtml === 'string' ? fr.accessibleHtml : ''), aiVisualQa: (fr.aiVisualQa && typeof fr.aiVisualQa === 'object' ? fr.aiVisualQa : (opts && opts.aiVisualQa && typeof opts.aiVisualQa === 'object' ? opts.aiVisualQa : null)), integrityWarning: fr.integrityWarning, fidelityNotes: fr.fidelityNotes, axeIncomplete: ((fr.axeAudit || {}).totalIncomplete || 0), verificationCoverage: _accessibilityVerificationCoverage, verificationState: _accessibilityVerificationState, verificationReasons: _accessibilityVerification.reasons, requiresManualReview: _accessibilityRequiresReview, secondEngineAudit: fr.secondEngineAudit }
   )}
 
   ${(() => {
@@ -74537,7 +74813,10 @@ window.AlloModules.createDocPipeline.executableActiveContentFindings = _alloExec
 window.AlloModules.createDocPipeline.activeContentDecision = _alloActiveContentDecision;
 window.AlloModules.createDocPipeline.latexToSpeakable = _alloLatexToSpeakable; // static: LaTeX→spoken English (2026-07-02, Item E), unit-tested
 window.AlloModules.createDocPipeline.detectRtlText = _alloDetectRtlText; // static: G1 (2026-09-28) RTL review notice, unit-tested
+window.AlloModules.createDocPipeline.auditRtlHtml = _alloAuditRtlHtml;
 window.AlloModules.createDocPipeline.rtlReviewNotice = _alloRtlReviewNotice;
+window.AlloModules.createDocPipeline.rtlReviewNoticeHtml = _alloRtlReviewNoticeHtml;
+window.AlloModules.createDocPipeline.normalizeArabicRtlHtml = _alloNormalizeArabicRtlHtml;
 window.AlloModules.createDocPipeline.outputProvenanceFooterHtml = _alloOutputProvenanceFooterHtml; // static: G1 honest output footer, unit-tested
 window.AlloModules.createDocPipeline.factReview = _alloFactReview; // static: Part 5 shared fact-review & reviewed-line core
 window.AlloModules.createDocPipeline.orderTextItems = _alloOrderTextItems; // static: H12 (2026-07-26) — column + RTL reading-order repair; pure, so the direction fix is unit-testable without pdf.js

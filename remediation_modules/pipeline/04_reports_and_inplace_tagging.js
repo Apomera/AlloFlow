@@ -19,7 +19,12 @@
     // audit report (pre-tag) stays 2-axis.
     let h = '';
     // Right-to-left text needs a person's check (G1): rendered first so it cannot scroll out of view.
-    if (opts && typeof opts.rtlSourceText === 'string') h += _alloRtlReviewNoticeHtml(opts.rtlSourceText);
+    if (opts && typeof opts.rtlSourceText === 'string') {
+      const _rtlOpts = (opts.rtlHtml && typeof opts.rtlHtml === 'string')
+        ? { html: opts.rtlHtml, aiVisualQa: opts.aiVisualQa || null }
+        : undefined;
+      h += _alloRtlReviewNoticeHtml(opts.rtlSourceText, _rtlOpts);
+    }
     const _axeIncompleteCount = opts && Number.isFinite(opts.axeIncomplete) ? opts.axeIncomplete : 0;
     const _verificationCoverage = opts && opts.verificationCoverage;
     const _verificationState = (opts && opts.verificationState) || null;
@@ -282,10 +287,15 @@ tr { page-break-inside: avoid; }
     // n/a tiles + explanation instead of by-construction numbers (mirrors the on-screen n/a).
     const _noTextRpt = !isBeforeAfter && d.hasSearchableText === false;
     // RTL review notice (G1): source text first, then the output text when no source text rode along.
-    const _rptRtlSource = [d.sourceText, d.after && d.after.sourceText, d.finalText, d.after && d.after.finalText,
-      isBeforeAfter ? (d.after && (d.after.accessibleHtml || d.after.html)) : (d.accessibleHtml || d.html)]
+    const _rptRtlHtml = isBeforeAfter
+      ? ((d.after && (d.after.accessibleHtml || d.after.html)) || '')
+      : (d.accessibleHtml || d.html || '');
+    const _rptRtlVisualQa = isBeforeAfter
+      ? ((d.after && d.after.aiVisualQa) || d.aiVisualQa || null)
+      : (d.aiVisualQa || null);
+    const _rptRtlSource = [d.sourceText, d.after && d.after.sourceText, d.finalText, d.after && d.after.finalText, _rptRtlHtml]
       .filter((v) => typeof v === 'string' && v).join('\n');
-    html += _honestReportBlocks(_structScore, _semScore, d.integrityCoverage, undefined, (typeof _eaScore === 'number' ? _eaScore : undefined), { automatedNA: _noTextRpt, rtlSourceText: _rptRtlSource, integrityWarning: d.integrityWarning, fidelityNotes: d.fidelityNotes, axeIncomplete: ((_axeAuditForReport || {}).totalIncomplete || 0), verificationCoverage: _reportCoverage, verificationState: _reportState, verificationReasons: _reportVerification.reasons, requiresManualReview: _reportRequiresReview, secondEngineAudit: _eaAuditForReport });
+    html += _honestReportBlocks(_structScore, _semScore, d.integrityCoverage, undefined, (typeof _eaScore === 'number' ? _eaScore : undefined), { automatedNA: _noTextRpt, rtlSourceText: _rptRtlSource, rtlHtml: _rptRtlHtml, aiVisualQa: _rptRtlVisualQa, integrityWarning: d.integrityWarning, fidelityNotes: d.fidelityNotes, axeIncomplete: ((_axeAuditForReport || {}).totalIncomplete || 0), verificationCoverage: _reportCoverage, verificationState: _reportState, verificationReasons: _reportVerification.reasons, requiresManualReview: _reportRequiresReview, secondEngineAudit: _eaAuditForReport });
 
     // Provenance (2026-08-23): a run that adopted human edits mid-flight is a COLLABORATIVE
     // result. The downloaded report must say so — presenting it as purely automated overclaims,
@@ -1405,7 +1415,7 @@ tr { page-break-inside: avoid; }
     fr.integrityCoverage,
     opts.postExportValidator && opts.postExportValidator.summary,
     (fr.secondEngineAudit && typeof fr.secondEngineAudit.score === 'number' ? fr.secondEngineAudit.score : undefined),
-    { rtlSourceText: [fr.sourceText, fr.finalText, fr.accessibleHtml].filter((v) => typeof v === 'string' && v).join('\n'), integrityWarning: fr.integrityWarning, fidelityNotes: fr.fidelityNotes, axeIncomplete: ((fr.axeAudit || {}).totalIncomplete || 0), verificationCoverage: _accessibilityVerificationCoverage, verificationState: _accessibilityVerificationState, verificationReasons: _accessibilityVerification.reasons, requiresManualReview: _accessibilityRequiresReview, secondEngineAudit: fr.secondEngineAudit }
+    { rtlSourceText: [fr.sourceText, fr.finalText, fr.accessibleHtml].filter((v) => typeof v === 'string' && v).join('\n'), rtlHtml: (typeof fr.accessibleHtml === 'string' ? fr.accessibleHtml : ''), aiVisualQa: (fr.aiVisualQa && typeof fr.aiVisualQa === 'object' ? fr.aiVisualQa : (opts && opts.aiVisualQa && typeof opts.aiVisualQa === 'object' ? opts.aiVisualQa : null)), integrityWarning: fr.integrityWarning, fidelityNotes: fr.fidelityNotes, axeIncomplete: ((fr.axeAudit || {}).totalIncomplete || 0), verificationCoverage: _accessibilityVerificationCoverage, verificationState: _accessibilityVerificationState, verificationReasons: _accessibilityVerification.reasons, requiresManualReview: _accessibilityRequiresReview, secondEngineAudit: fr.secondEngineAudit }
   )}
 
   ${(() => {

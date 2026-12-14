@@ -206,8 +206,9 @@ function kokoroVoiceIds(assetsRoot) {
 function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,lowConfidencePages,pageRange,figureText,furniture,corrections,numericReviewRequired=false,numericLosses=null}) {
   // (2026-11-07) Arabic vowel and tanween marks are optional and their order around a letter varies: the Portland letter
   // prints "مذهلاً", the HTML has "مذهلًا" (same on the page), but as word breaks the marks split them differently and the
-  // word was listed as missing. Compare without them.
-  {const _am=/[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/g;sourceText=String(sourceText||'').replace(_am,'');outputHtml=String(outputHtml||'').replace(_am,'');if(Array.isArray(pages))pages=pages.map(p=>p&&typeof p.text==='string'?{...p,text:p.text.replace(_am,'')}:p);}
+  // word was listed as missing. Compare without them. Also normalize legacy Arabic Presentation Forms-A/B via NFKC
+  // (after stripping presentation-form diacritics U+FE70-U+FE7F that NFKC would otherwise expand with a leading space).
+  {const _apm=/[\uFE70-\uFE72\uFE74\uFE76-\uFE7F]/g,_apf=/[\uFB50-\uFDFF\uFE70-\uFEFC]+/g,_am=/[\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/g;const _normAr=s=>String(s||'').replace(_apm,'').replace(_apf,m=>m.normalize('NFKC')).replace(_am,'');sourceText=_normAr(sourceText);outputHtml=_normAr(outputHtml);if(Array.isArray(pages))pages=pages.map(p=>p&&typeof p.text==='string'?{...p,text:_normAr(p.text)}:p);}
   // (2026-11-07) Words printed inside described charts and maps (figureText: the pipeline's figure crop rectangles on
   // the source pages). The figure and its description stand for them: NCES, 244 of 264 "missing" words were map labels,
   // scales and legends. One source copy of each goes; one the text layer glued to its neighbours ("80,00070,000")
@@ -887,6 +888,71 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
   }
   const miss=new Uint8Array(source.length);
   for(let k=0;k<source.length;k++){if(sourceMarkerCredits.has(k)||sourceUrlCredits.has(k))continue;const token=source[k],count=available.get(token)||0;if(count)available.set(token,count-1);else miss[k]=1;}
+  // (Round 14) Visual-order reversed Arabic & lam-alef order-swap recovery:
+  // Raw PDF text layers frequently store Arabic words in visual (left-to-right) order and/or decompose
+  // presentation-form lam-alef ligatures (\uFEFB/\uFEFC -> \u0644\u0627) in logical order before reversal.
+  // For unmatched source tokens with >= 2 Arabic letters, check the reversed sequence plus lam-alef swaps
+  // against the remaining unclaimed output multiset (1-to-1) so visual-to-logical repair is credited accurately.
+  let arabicVisualOrderCredited=0;
+  {
+    const arLetterRe=/[\u0600-\u06FF]/g;
+    const addLamAlefSwaps=(str,out)=>{
+      const alefLam=/([\u0622\u0623\u0625\u0627])\u0644/g;
+      const lamAlef=/\u0644([\u0622\u0623\u0625\u0627])/g;
+      const alPos=[]; let m;
+      while((m=alefLam.exec(str))!==null)alPos.push(m.index);
+      if(alPos.length){
+        const allSwapped=str.replace(alefLam,'\u0644$1');
+        if(allSwapped!==str)out.add(allSwapped);
+        const nonInit=str.replace(alefLam,(full,al,off)=>off===0?full:'\u0644'+al);
+        if(nonInit!==str)out.add(nonInit);
+        if(alPos.length<=4){
+          for(let mask=1;mask<(1<<alPos.length);mask++){
+            const chars=str.split('');
+            for(let b=0;b<alPos.length;b++){
+              if(mask&(1<<b)){const idx=alPos[b];const tmp=chars[idx];chars[idx]=chars[idx+1];chars[idx+1]=tmp;}
+            }
+            out.add(chars.join(''));
+          }
+        }
+      }
+      const laPos=[];
+      while((m=lamAlef.exec(str))!==null)laPos.push(m.index);
+      if(laPos.length){
+        const allLa=str.replace(lamAlef,'$1\u0644');
+        if(allLa!==str)out.add(allLa);
+        if(laPos.length<=4){
+          for(let mask=1;mask<(1<<laPos.length);mask++){
+            const chars=str.split('');
+            for(let b=0;b<laPos.length;b++){
+              if(mask&(1<<b)){const idx=laPos[b];const tmp=chars[idx];chars[idx]=chars[idx+1];chars[idx+1]=tmp;}
+            }
+            out.add(chars.join(''));
+          }
+        }
+      }
+    };
+    for(let k=0;k<source.length;k++){
+      if(!miss[k])continue;
+      const tok=source[k];
+      const arHits=tok.match(arLetterRe);
+      if(!arHits||arHits.length<2)continue;
+      const rev=Array.from(tok).reverse().join('');
+      const cands=new Set();
+      if(rev!==tok)cands.add(rev);
+      addLamAlefSwaps(rev,cands);
+      addLamAlefSwaps(tok,cands);
+      for(const cand of cands){
+        const cnt=available.get(cand)||0;
+        if(cnt>0){
+          available.set(cand,cnt-1);
+          miss[k]=0;
+          arabicVisualOrderCredited++;
+          break;
+        }
+      }
+    }
+  }
   // Words the text layer glued together ("approvalof", "Oct2019Dragos", "RemovalIn", "DrillDrinkingStraw...": FDA
   // letter, 1913 scan, notifications, worksheet, 2026-11-02). An unmatched token is credited when the output prints
   // its pieces as CONSECUTIVE words ("approval of"), right beside the token's own source neighbour, and those words
@@ -1042,6 +1108,6 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
   // count intact while carrying the pipeline's numeric review into this status.
   const reviewRequired=numericReviewRequired===true||!source.length||missingTokens>0||(extraction.pageErrorCount||0)>0||(extraction.lowConfidencePageCount||0)>0;
   const cleanNumericLosses=Array.isArray(numericLosses)?numericLosses.map(v=>String(v||'').trim()).filter(Boolean).slice(0,25):[];
-  return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,...(numericReviewRequired===true?{numericReviewRequired:true}:{}),...(cleanNumericLosses.length?{missingNumbers:cleanNumericLosses}:{}),method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(correctionWordsCredited?{correctionWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
+  return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,...(numericReviewRequired===true?{numericReviewRequired:true}:{}),...(cleanNumericLosses.length?{missingNumbers:cleanNumericLosses}:{}),method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(correctionWordsCredited?{correctionWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),...(arabicVisualOrderCredited?{arabicVisualOrderCredited}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
 }
 module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds};

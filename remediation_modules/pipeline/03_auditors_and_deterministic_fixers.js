@@ -5007,6 +5007,7 @@ HTML section ${chunkNum}/${chunks.length}:
     // AI pass re-emits gets scope="row" (not a blanket "col"). Pre-loop stamp at the inline step is
     // not enough; this is the in-loop counterpart. Fail-safe (returns input on any error).
     try { result = _stampThScopeGeometryAware(result); } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'th_scope_geometry'); warnLog('[Det WCAG] th-scope geometry failed:', e?.message); }
+    try { result = _alloNormalizeArabicRtlHtml(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'normalize_arabic_rtl'); warnLog('[Det WCAG] normalizeArabicRtlHtml failed:', e?.message); }
     try { result = _alloRestoreEscapedLangSpans(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'restore_lang_spans'); warnLog('[Det WCAG] restoreEscapedLangSpans failed:', e?.message); }
     try { result = fixLangSpans(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_lang_spans'); warnLog('[Det WCAG] fixLangSpans failed:', e?.message); }
     try { result = fixHeadingHierarchy(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_heading_hierarchy'); warnLog('[Det WCAG] fixHeadingHierarchy failed:', e?.message); }

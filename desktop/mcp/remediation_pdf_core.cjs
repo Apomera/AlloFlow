@@ -858,6 +858,21 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
     html = html.replace(/<\/head>/i, () => skipPrintCss + '</head>');
   }
 
+  // Center <figcaption> cleanly beneath centered <figure> images when the document has not explicitly
+  // set text-align on figcaption. Zero-specificity :where() ensures any explicit author rule or inline
+  // text-align:left/start always wins while keeping table/list/multi-paragraph/unavailable captions start-aligned.
+  if (/<figure(?=[\s>])/i.test(html) && /<figcaption(?=[\s>])/i.test(html) && !/data-allo-figcaption-align/i.test(html) && /<\/head>/i.test(html)) {
+    const styleBlocksText = (html.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) || []).join('\n');
+    if (!/\bfigcaption\b[^{]*\{[^}]*\btext-align\s*:/i.test(styleBlocksText)) {
+      const figAlignCss = '<style data-allo-figcaption-align="1">'
+        + ':where(figure) :where(figcaption){text-align:center;margin-inline:auto;max-width:62ch;}'
+        + ':where(figure[data-image-unavailable="true"] figcaption,figure:has(table) figcaption,figure:has(ul,ol) figcaption,figure[style*="text-align: left" i] figcaption,figure[style*="text-align:left" i] figcaption,figure[style*="text-align: start" i] figcaption,figure[style*="text-align:start" i] figcaption,figcaption:has(table,ul,ol,dl,p + p)){text-align:start;margin-inline:0;max-width:none;}'
+        + ':where(figcaption :is(table,ul,ol,dl)){text-align:start;}'
+        + '</style>';
+      html = html.replace(/<\/head>/i, () => figAlignCss + '</head>');
+    }
+  }
+
   return {
     html,
     title: finalTitle,
