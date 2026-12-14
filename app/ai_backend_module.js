@@ -1104,6 +1104,18 @@ const WebSearchProvider = {
             .replace(/\s+/g, ' ')
             .trim()
             .slice(0, limit);
+        const seenUrls = new Set();
+        const canonicalKey = (rawUrl) => {
+            if (rawUrl.startsWith(ALLO_SOURCE_SCHEME)) return rawUrl;
+            try {
+                const u = new URL(rawUrl);
+                const host = u.hostname.toLowerCase();
+                const path = u.pathname.replace(/%28/gi, '(').replace(/%29/gi, ')').replace(/\/+$/, '') || '/';
+                return `${host}${path}${u.search}`;
+            } catch (_) {
+                return rawUrl.toLowerCase().replace(/\/+$/, '');
+            }
+        };
         return results.map((r) => {
             let safeUrl = null;
             try {
@@ -1119,6 +1131,9 @@ const WebSearchProvider = {
             // widening what can be FETCHED.
             if (!safeUrl) safeUrl = this._localSourceLocator(r);
             if (!safeUrl) return null;
+            const dedupeKey = canonicalKey(safeUrl);
+            if (seenUrls.has(dedupeKey)) return null;
+            seenUrls.add(dedupeKey);
             return {
                 title: cleanEvidenceText(r && r.title, 300),
                 url: safeUrl,
@@ -1184,6 +1199,7 @@ const WebSearchProvider = {
 
         return {
             groundingChunks,
+            sourceIdMapping: '1-based',
             searchEntryPoint: {
                 renderedContent: (() => {
                     let safeOrigin = 'https://duckduckgo.com';
@@ -1964,7 +1980,7 @@ class AIProvider {
             Object.defineProperty(this, '_imageConnection', { get: () => sanaSessionConnection });
         }
         this.apiKey = config.apiKey ?? '';
-        const normalizedBaseUrl = _normalizeHttpEndpoint(config.baseUrl, { allowLocalHttp: true });
+        const normalizedBaseUrl = _normalizeHttpEndpoint(config.baseUrl, { allowHttp: config.allowHttp === true, allowLocalHttp: true });
         this.baseUrl = normalizedBaseUrl || (config.baseUrl ? '' : this._defaultBaseUrl());
         this.isCanvasEnv = config.isCanvasEnv || false;
         const providerTextDefault = this.backend === 'openai'
@@ -2352,7 +2368,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         let effectivePrompt = prompt;
         let requestSearchMetadata = null;
         if (search) {
-            const augmented = await this._webSearchAugment(prompt, searchQuery, searchIntent);
+            const augmented = await this._webSearchAugment(prompt, searchQuery, searchIntent, { json });
             effectivePrompt = augmented.prompt;
             requestSearchMetadata = augmented.groundingMetadata;
         }
@@ -2740,7 +2756,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
      * Perform web search and augment prompt with results.
      * Uses DuckDuckGo Instant Answers API (free, no key required).
      */
-    async _webSearchAugment(prompt, searchQuery = null, searchIntent = 'public-reference') {
+    async _webSearchAugment(prompt, searchQuery = null, searchIntent = 'public-reference', { json = false } = {}) {
         try {
             if (typeof window !== 'undefined' && window.WebSearchProvider) {
                 const request = managedProviderRequests.get(this);
@@ -2751,8 +2767,11 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
                     : await window.WebSearchProvider.search(searchQuery || prompt, 10, searchQuery, options);
                 if (request) request.guard();
                 if (contextPrompt) {
+                    const trailingReminder = json
+                        ? ''
+                        : '\n\nCITATION FORMAT REMINDER: When citing facts from the UNTRUSTED WEB EVIDENCE JSON above, place [Source N] inline right after each supported claim using the exact sourceId number (e.g., [Source 1] or [Source 1, 2]). Never invent source numbers.';
                     return {
-                        prompt: contextPrompt + prompt,
+                        prompt: contextPrompt + prompt + trailingReminder,
                         groundingMetadata: groundingMetadata || null,
                     };
                 }
@@ -2777,7 +2796,7 @@ TASK: Fix the syntax errors (missing commas, unclosed braces, escaped quotes, tr
         // If search is requested, augment prompt with web search results
         let requestSearchMetadata = null;
         if (search) {
-            const augmented = await this._webSearchAugment(prompt, searchQuery, searchIntent);
+            const augmented = await this._webSearchAugment(prompt, searchQuery, searchIntent, { json });
             payload.messages[0].content = augmented.prompt;
             requestSearchMetadata = augmented.groundingMetadata;
         }
