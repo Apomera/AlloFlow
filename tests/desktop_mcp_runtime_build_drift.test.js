@@ -17,7 +17,7 @@ function startDisposableServer(root) {
     'alloflow-remediation-mcp-stdio.cjs',
     'agent_core_stdio_security.cjs',
     'remediation_headless_driver.cjs',
-    'remediation_chromium_pdf.cjs',
+    'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'remediation_batch_index.cjs',
     'remediation_pdf_core.cjs',
     'offline_export_shims.cjs',
     'remediation_node_exporters.cjs',

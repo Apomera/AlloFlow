@@ -127,7 +127,7 @@ describe('Round 10 — Keyless Host-Agent Semantic Review, Cryptographic HTML Bi
 
       const listed = await srv.rpc('tools/list', {});
       const tools = listed.result.tools;
-      expect(tools).toHaveLength(49);
+      expect(tools).toHaveLength(50);
       expect(Buffer.byteLength(JSON.stringify(tools), 'utf8')).toBeLessThan(65000);
 
       const agentStart = tools.find((t) => t.name === 'pdf_remediate_agent_start');

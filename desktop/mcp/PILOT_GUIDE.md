@@ -1,6 +1,6 @@
 # AlloFlow Remediation MCP: supervised pilot guide
 
-_For colleagues evaluating the connector for Title II document work. Prepared 2026-09-04; updated 2026-12-07 for connector v0.13.0._
+_For colleagues evaluating the connector for Title II document work. Prepared 2026-09-04; updated 2026-12-14 for connector v0.13.1._
 
 This is a **supervised pilot**, not a certified compliance tool. The connector runs machine-verifiable
 checks (veraPDF for PDF/UA-1 and opt-in PDF/UA-2, EPUBCheck and DAISY Ace for EPUB, axe-core and IBM

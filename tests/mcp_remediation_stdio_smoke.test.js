@@ -159,6 +159,7 @@ describe('remediation MCP: protocol + tool registry', () => {
       'extract_document_text', 'fix_contrast', 'generate_conformance_report', 'generate_resource_pack', 'outline_accessible_html',
       'pdf_audit', 'pdf_batch_audit_start', 'pdf_batch_remediate_start', 'pdf_finalize_edited_html', 'pdf_finalize_edited_html_start', 'pdf_read_annotations', 'pdf_release_held_tagged_pdf', 'pdf_remediate',
       'pdf_remediate_agent_start',
+      'pdf_remediate_build_batch_index',
       'pdf_remediate_from_scoreboard_start', 'pdf_remediate_start',
       'pdf_validate_ua',
       'redact_document',
@@ -244,7 +245,7 @@ describe('remediation MCP: protocol + tool registry', () => {
     expect(cap.geminiRequiredToolNames).toContain('pdf_remediate');
     expect(cap.geminiRequiredToolNames).not.toContain('pdf_validate_ua');
     expect(cap.keylessToolNames).toContain('generate_resource_pack');
-    expect(new Set([...cap.keylessToolNames, ...cap.geminiRequiredToolNames]).size).toBe(49);
+    expect(new Set([...cap.keylessToolNames, ...cap.geminiRequiredToolNames]).size).toBe(50);
     // The agent-bridge lane is keyless by construction — the client's model is the engine —
     // and its description-level honesty (prompts surface to the client) rides the note field.
     expect(cap.keylessToolNames).toContain('pdf_remediate_agent_start');
@@ -265,8 +266,8 @@ describe('remediation MCP: protocol + tool registry', () => {
       cap.dataHandling.credentialCheckToolNames,
       cap.dataHandling.geminiDocumentEgressToolNames,
     ];
-    expect(new Set(privacyGroups.flat()).size).toBe(49);
-    expect(privacyGroups.reduce((sum, group) => sum + group.length, 0)).toBe(49); // disjoint, not merely exhaustive
+    expect(new Set(privacyGroups.flat()).size).toBe(50);
+    expect(privacyGroups.reduce((sum, group) => sum + group.length, 0)).toBe(50); // disjoint, not merely exhaustive
     // A key check contacts Gemini but sends no document content, so it must be in
     // neither the offline list nor the document-egress list.
     expect(cap.dataHandling.credentialCheckToolNames).toEqual(['remediation_verify_key']);
@@ -357,7 +358,7 @@ describe('remediation MCP: protocol + tool registry', () => {
     const staged = join(tmp, 'clean-mcpb-layout');
     built.stageBundle(staged);
     const manifest = JSON.parse(readFileSync(join(staged, 'manifest.json'), 'utf8'));
-    expect(manifest.tools).toHaveLength(49);
+    expect(manifest.tools).toHaveLength(50);
     expect(readFileSync(join(staged, 'server', 'vendor', 'manifest.json'), 'utf8')).toContain('"schema": 1');
     expect(readFileSync(join(staged, 'server', 'vendor', 'THIRD_PARTY_NOTICES.md'), 'utf8')).toMatch(/axe-core/i);
 
@@ -398,7 +399,7 @@ describe('remediation MCP: protocol + tool registry', () => {
       const initialized = await rpc(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'clean-stage', version: '1' } });
       expect(initialized.result.serverInfo.name).toBe('alloflow-remediation');
       const listed = await rpc(2, 'tools/list', {});
-      expect(listed.result.tools).toHaveLength(49);
+      expect(listed.result.tools).toHaveLength(50);
       const capabilities = await rpc(3, 'tools/call', { name: 'remediation_capabilities', arguments: {} });
       const cleanCap = capabilities.result.structuredContent;
       expect(cleanCap.vendorAssets.present).toBe(true);
@@ -677,7 +678,7 @@ describe('remediation MCP: direct production parity for deterministic adapters',
           summary: 'Source audit not performed by a triangulated auditor panel in this flow.',
           issues: [],
         // (2026-11-02) The veraPDF verdict goes in as the independent verdict, as the app passes it.
-        }, { checks, summary }, { fileName: 'Parity lesson.pdf', veraPdf: veraResult });
+        }, { checks, summary, profile: 'ua1', standard: 'PDF/UA-1 (ISO 14289-1)', spec: 'PDF/UA-1 (ISO 14289-1) — veraPDF' }, { fileName: 'Parity lesson.pdf', veraPdf: veraResult, pdfUaPart: 1 });
         return {
           contrastHtml: contrastFixed,
           styleFixes: sanitizedResult && typeof sanitizedResult.fixCount === 'number' ? sanitizedResult.fixCount : null,

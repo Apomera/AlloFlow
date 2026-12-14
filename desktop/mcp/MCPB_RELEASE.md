@@ -16,6 +16,23 @@ not require an AlloFlow account, institution account, Cloudflare Worker, or paid
    document-derived prompts and rendered page images pass through the MCP client conversation to
    that client's model provider. Review the provider/account boundary before using student records.
 
+## What's new in 0.13.1
+
+- **Batch Review Hub (`pdf_remediate_build_batch_index`):** After a folder of two or more documents
+  is remediated, this offline tool writes one review page (`00_START_HERE.html`, a matching
+  `index.html` and a `README.txt`) with search, category filters and links to each document's
+  report, original, tagged PDF, accessible HTML and unsigned review copy. Its totals are read
+  from the files on disk: the connector's own `-remediation-report.json`, HTML check reports and
+  the PDF bytes. No API key, no network request, no model.
+- **Nothing held is hidden:** A tagged PDF the connector held (`-tagged-held-for-review.pdf`) or
+  marked `-tagged-review-required.pdf` is listed as a held PDF and the document is flagged
+  *Needs Review* with the report's own reason. So is a document with an incomplete AI review, no
+  validator result, no tagged PDF, or an existing person-reviewed stamp. The all-clear banner
+  appears only when every listed document passed.
+- **Does not overwrite your files:** An `index.html` or `README.txt` that the tool did not write
+  is left in place and reported; pass `output_dir` to write the hub elsewhere.
+- 0.13.0 was not published as a release, so its changes below are new in this download too.
+
 ## What's new in 0.13.0
 
 - **PDF/UA-2 (ISO 14289-2:2024) with native MathML:** Opt into `pdfua_part: 2` across tagged PDF

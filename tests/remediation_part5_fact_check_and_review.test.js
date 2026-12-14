@@ -624,10 +624,10 @@ describe('Part 5 — Fact-check flags, human review sign-off, standalone REVIEW-
           clientInfo: { name: 'part5-mcp-test', version: '1.0' },
         });
 
-        // 1. tools/list has 49 tools < 65,000 bytes
+        // 1. tools/list has 50 tools < 65,000 bytes
         const listed = await srv.rpc('tools/list', {});
         const tools = listed.result.tools;
-        expect(tools).toHaveLength(49);
+        expect(tools).toHaveLength(50);
         expect(Buffer.byteLength(JSON.stringify(tools), 'utf8')).toBeLessThan(65000);
         expect(tools.some((t) => t.name === 'check_document_facts')).toBe(true);
         expect(tools.some((t) => t.name === 'apply_text_correction')).toBe(true);

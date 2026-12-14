@@ -102,6 +102,7 @@ on:
       - 'tests/remediation_wave20_ui_and_release.test.js'
       - 'tests/remediation_wave21_complex_pdfua_hardening.test.js'
       - 'tests/remediation_wave24_alt_formats_validation.test.js'
+      - 'tests/mcp_batch_review_hub.test.js'
       - 'agent_skills/alloflow-portable-remediation/scripts/render_tagged_pdf.cjs'
       - 'platform_packages/claude-alloflow/skills/alloflow-portable-remediation/scripts/render_tagged_pdf.cjs'
       - 'plugins/alloflow-pdf-remediation/skills/alloflow-portable-remediation/scripts/render_tagged_pdf.cjs'
@@ -191,6 +192,7 @@ jobs:
           tests/remediation_wave20_ui_and_release.test.js
           tests/remediation_wave21_complex_pdfua_hardening.test.js
           tests/remediation_wave24_alt_formats_validation.test.js
+          tests/mcp_batch_review_hub.test.js
           --maxWorkers=1
           --testTimeout=70000
       - name: Run offline real-code remediation golden benchmark

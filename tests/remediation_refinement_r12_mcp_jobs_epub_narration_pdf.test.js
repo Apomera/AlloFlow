@@ -325,7 +325,7 @@ describe('Wave R12 Group C: MCP stdio server durability, journals, metadata & to
       await srv.rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'r12-test', version: '1' } });
       const list = await srv.rpc('tools/list', {});
       const tools = list.result.tools;
-      expect(tools).toHaveLength(49);
+      expect(tools).toHaveLength(50);
       const serializedBytes = Buffer.byteLength(JSON.stringify(tools), 'utf8');
       expect(serializedBytes).toBeLessThan(65000);
 

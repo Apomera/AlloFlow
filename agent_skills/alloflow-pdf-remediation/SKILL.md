@@ -293,6 +293,14 @@ result has a per-file scoreboard: report failures per file and the verdict
 distribution, not just "done". A cancelled batch keeps its partial scoreboard
 (`remediation_job_result` still works; `partial: true`).
 
+## Batch Review Hub (2+ Documents)
+
+Whenever a workflow remediates **2 or more documents** into a shared output folder (via `pdf_remediate_agent_start`, `pdf_batch_remediate_start`, `pdf_remediate_from_scoreboard_start`, or sequential single-document runs), **always call `pdf_remediate_build_batch_index` on that output folder as the final step** before presenting results to the user.
+
+- **Deterministic, offline, zero-egress:** `pdf_remediate_build_batch_index` scans the actual on-disk deliverables (flat batch folders, per-document subfolders, or nested `remediated_documents/` folders) and builds a self-contained WCAG 2.2 AA review page (`00_START_HERE.html` + identical `index.html` + `README.txt`) with category filters, live search, KPI summary cards computed straight from the real check reports and PDF bytes (never LLM-estimated), relative links that work locally or on static web hosting, and `<meta name="robots" content="noindex, nofollow">` by default.
+- **Reads the connector's own output:** Flat batch folders are read as written (`<stem>-accessible.html`, `<stem>-tagged.pdf`, `<stem>-remediation-report.json`, and `<stem>-reviewed-*` after a person-edited rebuild). A `-tagged-held-for-review.pdf` or `-tagged-review-required.pdf` is listed as a held PDF and flags the document. An existing `index.html` or `README.txt` the tool did not write is left untouched; use `output_dir` to write the hub elsewhere.
+- **Honest review triage:** Never hide incomplete AI semantic audits, held tagged PDFs, premature sign-off stamps, duplicate originals, or leftover `.json` files. Relay `summary.needsReviewCount`, each entry of `needsReviewDocuments` with its `reviewReasons`, `jsonFilesFound`, `brokenLinksCount` and any `skippedExisting` file verbatim, and point reviewers to `00_START_HERE.html` so they can filter by `Needs Review`, `Clickable Fillable Forms`, `16:9 Slide Decks`, or `Multilingual & RTL` and open each document's unsigned review copy directly in Chrome or Edge.
+
 ## When things look stuck
 
 - Job status telemetry showing `[GeminiGate]`/throttle lines = the service is

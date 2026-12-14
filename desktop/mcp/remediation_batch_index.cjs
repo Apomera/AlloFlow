@@ -1,0 +1,1266 @@
+'use strict';
+// Deterministic, zero-dependency Batch Review Hub generator for AlloFlow MCP.
+// Scans a local remediation output folder (flat batch output, per-document subfolders,
+// or nested remediated_documents/* layout) and generates WCAG 2.2 AA self-contained
+// 00_START_HERE.html + index.html + README.txt directly from the real on-disk files.
+// Never makes network calls, never writes .json files into the deliverable directory,
+// and never hides incomplete AI semantic audits, held PDFs, or verification warnings.
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const zlib = require('zlib');
+
+const MAX_BATCH_DOCS = 2000;
+const SKIP_DIR_NAMES = new Set(['_work', '.git', 'node_modules', '__pycache__', '.cache', 'tmp']);
+const HUB_FILE_NAMES = new Set(['00_start_here.html', 'index.html', 'readme.txt', '_headers']);
+const HUB_GENERATOR = 'AlloFlow pdf_remediate_build_batch_index';
+const HUB_README_MARKER = 'Open 00_START_HERE.html (or index.html)';
+
+const LANG_LABELS = Object.freeze({
+  ar: 'Arabic (RTL)',
+  es: 'Spanish',
+  pt: 'Portuguese',
+  fr: 'French',
+  so: 'Somali',
+  km: 'Khmer',
+  vi: 'Vietnamese',
+  ach: 'Acholi',
+  ln: 'Lingala',
+  rw: 'Kinyarwanda',
+  zh: 'Chinese',
+  'zh-hans': 'Chinese (Simplified)',
+  'zh-hant': 'Chinese (Traditional)',
+  ru: 'Russian',
+  uk: 'Ukrainian',
+  de: 'German',
+  it: 'Italian',
+  fa: 'Persian (RTL)',
+  he: 'Hebrew (RTL)',
+  ur: 'Urdu (RTL)',
+  ht: 'Haitian Creole',
+  ko: 'Korean',
+  ja: 'Japanese',
+});
+
+function escHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function encodeRelHref(relPath) {
+  return String(relPath || '')
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/');
+}
+
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString('en-US');
+}
+
+function sha256File(filePath) {
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+}
+
+function isInsideRoot(rootReal, candidatePath) {
+  try {
+    const resolved = fs.realpathSync(candidatePath);
+    return resolved === rootReal || resolved.startsWith(rootReal + path.sep);
+  } catch (_) {
+    return false;
+  }
+}
+
+function decodeHtmlEntities(s) {
+  return String(s || '')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#x27;|&#39;/gi, "'")
+    .replace(/&ndash;/gi, '\u2013')
+    .replace(/&mdash;/gi, '\u2014')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function humanizeStem(stem) {
+  return String(stem || 'Document')
+    .replace(/^\d+[_-]+/, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\b[a-z]/g, (ch) => ch.toUpperCase()) || 'Untitled Document';
+}
+
+// Pure-Node PDF metadata scanner (zero external dependencies; inflates FlateDecode /ObjStm
+// so compressed PDF 1.5+/2.0 object streams are inspected accurately for MediaBox & Widgets).
+function inspectPdfQuick(filePath) {
+  const empty = { numPages: 0, widgets: 0, isSlide16x9: false, landscapePages: 0, pageDims: [] };
+  if (!filePath || !fs.existsSync(filePath)) return empty;
+  let buf;
+  try {
+    buf = fs.readFileSync(filePath);
+  } catch (_) {
+    return empty;
+  }
+  const chunks = [buf.toString('latin1')];
+
+  // Inflate compressed object streams (/ObjStm) so PDF 2.0 / pdf-lib compressed objects
+  // carrying /Subtype /Widget or /Type /Page /MediaBox are visible too.
+  let pos = 0;
+  let inflatedCount = 0;
+  const MAX_INFLATE_STREAMS = 120;
+  while (inflatedCount < MAX_INFLATE_STREAMS) {
+    const objStmIdx = buf.indexOf('/ObjStm', pos);
+    if (objStmIdx === -1) break;
+    const streamKw = buf.indexOf('stream', objStmIdx);
+    if (streamKw === -1 || streamKw - objStmIdx > 400) {
+      pos = objStmIdx + 7;
+      continue;
+    }
+    let dataStart = streamKw + 6;
+    if (buf[dataStart] === 0x0d && buf[dataStart + 1] === 0x0a) dataStart += 2;
+    else if (buf[dataStart] === 0x0a || buf[dataStart] === 0x0d) dataStart += 1;
+    const endStream = buf.indexOf('endstream', dataStart);
+    if (endStream === -1) break;
+    pos = endStream + 9;
+    const slice = buf.subarray(dataStart, endStream);
+    if (slice.length > 0 && slice.length <= 8 * 1024 * 1024) {
+      try {
+        chunks.push(zlib.inflateSync(slice).toString('latin1'));
+        inflatedCount++;
+      } catch (_) {
+        // Non-Flate or partial stream: skip safely
+      }
+    }
+  }
+
+  const combined = chunks.join('\n');
+  const pageMatches = combined.match(/\/Type\s*\/Page\b(?!s)/g) || [];
+  let numPages = pageMatches.length;
+
+  const widgetMatches = combined.match(/\/Subtype\s*\/Widget\b/g) || [];
+  const widgets = widgetMatches.length;
+
+  // Inspect /MediaBox [x1 y1 x2 y2] dimensions across page dictionaries
+  const boxRe = /\/MediaBox\s*\[\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*\]/g;
+  const boxes = [];
+  let bm;
+  while ((bm = boxRe.exec(combined)) !== null) {
+    const w = Math.abs(parseFloat(bm[3]) - parseFloat(bm[1]));
+    const h = Math.abs(parseFloat(bm[4]) - parseFloat(bm[2]));
+    if (w > 50 && h > 50) boxes.push([Math.round(w * 10) / 10, Math.round(h * 10) / 10]);
+  }
+  if (!numPages && boxes.length) numPages = boxes.length;
+
+  let landscapePages = 0;
+  let slide16x9Pages = 0;
+  for (const [w, h] of boxes) {
+    if (w > h) {
+      landscapePages++;
+      const ratio = w / h;
+      if (ratio >= 1.65 && ratio <= 1.90) slide16x9Pages++;
+    }
+  }
+  const boxDenom = boxes.length || numPages || 1;
+  const isSlide16x9 = boxes.length > 0 && slide16x9Pages >= Math.ceil(boxDenom * 0.5);
+
+  return {
+    numPages,
+    widgets,
+    isSlide16x9,
+    landscapePages,
+    pageDims: boxes.slice(0, 3),
+  };
+}
+
+function parseWebHtmlMeta(webPath) {
+  if (!webPath || !fs.existsSync(webPath)) {
+    return { title: '', lang: 'en', dir: 'ltr', hasRtl: false, prematureSignoff: false };
+  }
+  const html = fs.readFileSync(webPath, 'utf8');
+  const titleM = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const h1M = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const rawTitle = titleM ? decodeHtmlEntities(titleM[1].replace(/<[^>]+>/g, '')) : '';
+  const rawH1 = h1M ? decodeHtmlEntities(h1M[1].replace(/<[^>]+>/g, '')) : '';
+  const title = (rawTitle && !/^Accessible Document\b/i.test(rawTitle) && !/^[0-9a-f]{8}[-_][0-9a-f]{4}/i.test(rawTitle))
+    ? rawTitle
+    : (rawH1 || rawTitle);
+
+  const htmlTag = (html.match(/<html\b[^>]*>/i) || [''])[0];
+  const langM = htmlTag.match(/\blang\s*=\s*["']([^"']+)["']/i);
+  const dirM = htmlTag.match(/\bdir\s*=\s*["']([^"']+)["']/i);
+  const lang = langM ? langM[1].trim().toLowerCase() : 'en';
+  const dir = dirM ? dirM[1].trim().toLowerCase() : 'ltr';
+  const hasRtl = dir === 'rtl' || /\bdir\s*=\s*["']rtl["']/i.test(html) || /[\u0600-\u06FF\u0590-\u05FF]/.test(html);
+  const visible = html.replace(/<script[\s\S]*?<\/script>/gi, '');
+  const prematureSignoff = /Reviewed by a person/i.test(visible);
+
+  return { title, lang, dir, hasRtl, prematureSignoff };
+}
+
+function parseReportHtml(reportPath) {
+  const empty = {
+    present: false,
+    aiComplete: false,
+    aiUnavailable: false,
+    pendingFinalAi: false,
+    prematureSignoff: false,
+    beforeFailed: null,
+    beforeRules: null,
+    afterFailed: null,
+    afterPassed: null,
+    profile: 'UA-2',
+    axeViolations: null,
+    eaFailures: null,
+    headlineScore: null,
+    verdictLevel: null,
+  };
+  if (!reportPath || !fs.existsSync(reportPath)) return empty;
+  const html = fs.readFileSync(reportPath, 'utf8');
+  const plain = decodeHtmlEntities(
+    html.replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+  );
+
+  const aiComplete = /AI semantic review:\s*complete/i.test(plain);
+  const aiUnavailable = /AI semantic review:\s*(?:unavailable|not-run|incomplete)/i.test(plain);
+  const pendingFinalAi = /PENDING FINAL AI/i.test(plain);
+  const prematureSignoff = /Reviewed by a person/i.test(plain);
+  const profile = (/PDF\/UA-1/i.test(plain) && !/PDF\/UA-2/i.test(plain)) ? 'UA-1' : 'UA-2';
+
+  let beforeFailed = null;
+  let beforeRules = null;
+  const beforeM = plain.match(/Original[^.]{0,140}?(\d[\d,]*)\s+failed\s+(?:checks?)?(?:\s*\((\d[\d,]*)\s+rules?\))?/i)
+    || plain.match(/Baseline[^.]{0,140}?(\d[\d,]*)\s+failed(?:\s+checks?)?(?:\s*\((\d[\d,]*)\s+rules?\))?/i)
+    || plain.match(/Before[^.]{0,140}?(\d[\d,]*)\s+failed/i);
+  if (beforeM) {
+    beforeFailed = parseInt(beforeM[1].replace(/,/g, ''), 10);
+    if (beforeM[2]) beforeRules = parseInt(beforeM[2].replace(/,/g, ''), 10);
+  }
+
+  let afterPassed = null;
+  const passedMatches = [...plain.matchAll(/(\d[\d,]*)\s+passed/gi)].map((m) => parseInt(m[1].replace(/,/g, ''), 10));
+  if (passedMatches.length) afterPassed = Math.max(...passedMatches);
+
+  let afterFailed = null;
+  const afterFailM = plain.match(/After[^.]{0,120}?(\d[\d,]*)\s+failed/i)
+    || plain.match(/Remediated[^.]{0,120}?(\d[\d,]*)\s+failed/i)
+    || plain.match(/(\d[\d,]*)\s+failed\s*\(\s*[\d,]+\s+passed/i)
+    || plain.match(/[\d,]+\s+passed\s*[,/·]\s*(\d[\d,]*)\s+failed/i);
+  if (afterFailM) {
+    afterFailed = parseInt(afterFailM[1].replace(/,/g, ''), 10);
+  } else if (/\b0 failed\b/i.test(plain)) {
+    afterFailed = 0;
+  }
+
+  const axeM = plain.match(/axe-core:\s*(\d+)\s+violation/i);
+  const eaM = plain.match(/Equal Access:\s*(\d+)\s+Failure/i);
+  const scoreM = plain.match(/\b(\d{1,3})\s+POST-REMEDIATION\b/i);
+  const verdictM = plain.match(/WCAG verification status:\s*(complete|review-required|partial)/i);
+
+  return {
+    present: true,
+    aiComplete,
+    aiUnavailable,
+    pendingFinalAi,
+    prematureSignoff,
+    beforeFailed,
+    beforeRules,
+    afterFailed,
+    afterPassed,
+    profile,
+    axeViolations: axeM ? parseInt(axeM[1], 10) : null,
+    eaFailures: eaM ? parseInt(eaM[1], 10) : null,
+    headlineScore: scoreM ? parseInt(scoreM[1], 10) : null,
+    verdictLevel: verdictM ? verdictM[1].toLowerCase() : null,
+  };
+}
+
+// The connector's own held/review-required names (-tagged-held-for-review.pdf,
+// -tagged-review-required.pdf) plus the packaged-folder spelling (held_for_review).
+const HELD_PDF_RE = /held[-_]for[-_]review|review[-_]required/i;
+
+function pickDeliverablesFromFileList(files) {
+  const lower = (f) => f.toLowerCase();
+  const findFirst = (preds) => {
+    for (const pred of preds) {
+      const hit = files.find((f) => pred(lower(f), f));
+      if (hit) return hit;
+    }
+    return null;
+  };
+
+  const originalPdf = findFirst([
+    (l) => l.startsWith('01_original_') && l.endsWith('.pdf'),
+    (l) => l.endsWith('.pdf') && !l.includes('tagged') && !l.includes('accessible') && !l.includes('remediated') && !HELD_PDF_RE.test(l),
+  ]);
+  // A verified PDF wins over a held one; -reviewed (person-edited rebuild) wins over the first pass.
+  const taggedPdf = findFirst([
+    (l) => l === '02_accessible_tagged_pdf_ua2.pdf',
+    (l) => l === '02_accessible_tagged_pdf_ua1.pdf',
+    (l) => l.endsWith('-reviewed-tagged.pdf'),
+    (l) => l.endsWith('-tagged-ua2.pdf'),
+    (l) => l.endsWith('-tagged.pdf'),
+    (l) => l.startsWith('02_') && l.endsWith('.pdf'),
+    (l) => l.endsWith('-tagged-review-required.pdf'),
+    (l) => l.endsWith('-tagged-held-for-review.pdf'),
+  ]);
+  const heldPdf = taggedPdf && HELD_PDF_RE.test(taggedPdf) ? taggedPdf : null;
+  const webHtml = findFirst([
+    (l) => l === '03_accessible_web_version.html',
+    (l) => l.endsWith('-reviewed-accessible.html'),
+    (l) => l.endsWith('-accessible.html'),
+    (l) => l.endsWith('-edited.html'),
+    (l) => l.endsWith('-corrected.html'),
+  ]);
+  // "-reviewed-accessible.html" is the accessible version, never the review copy.
+  const reviewHtml = findFirst([
+    (l) => l === '04_human_review_copy_unsigned.html',
+    (l) => /(?:^|[-_ ])review[-_ ]copy(?:[-_ ]unsigned)?\.html$/.test(l),
+    (l) => /(?:^|[-_ ])review\.html$/.test(l),
+  ]);
+  const reportHtml = findFirst([
+    (l) => l === '05_accessibility_check_report.html',
+    (l) => l.endsWith('-conformance-report.html'),
+    (l) => l.endsWith('-report.html'),
+    (l) => l.includes('report') && l.endsWith('.html'),
+  ]);
+  // The connector's machine-readable evidence; read for status, never linked for reviewers.
+  const reportJson = findFirst([
+    (l) => l.endsWith('-reviewed-remediation-report.json'),
+    (l) => l.endsWith('-remediation-report.json'),
+  ]);
+  const epubFile = findFirst([(l) => l.endsWith('.epub')]);
+  const docxFile = findFirst([(l) => l.endsWith('.docx') || l.endsWith('.odt')]);
+  const audioFile = findFirst([(l) => l.endsWith('.mp3') || l.endsWith('.wav')]);
+
+  return { originalPdf, taggedPdf, heldPdf, webHtml, reviewHtml, reportHtml, reportJson, epubFile, docxFile, audioFile };
+}
+
+// Status from the connector's own <stem>-remediation-report.json. Returns null when the file
+// is absent, oversized or not a report, so the caller falls back to the HTML report.
+function parseReportJson(jsonPath) {
+  if (!jsonPath) return null;
+  let r;
+  try {
+    if (fs.statSync(jsonPath).size > 32 * 1024 * 1024) return null;
+    r = JSON.parse(fs.readFileSync(jsonPath, 'utf8').replace(/^﻿/, ''));
+  } catch (_) {
+    return null;
+  }
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const ua = obj(r.pdfUa);
+  const ver = obj(r.verification);
+  const verdict = obj(r.verdict);
+  const reasons = [];
+  if (typeof r.taggedPdfError === 'string' && r.taggedPdfError.trim()) {
+    reasons.push('Tagged PDF withheld: ' + r.taggedPdfError.replace(/_/g, ' ').trim().slice(0, 80));
+  }
+  if (typeof ua.status === 'string' && ua.status !== 'passed' && num(ua.failedChecks) === null) {
+    reasons.push('PDF/UA check ' + ua.status.slice(0, 40));
+  }
+  if (verdict.level === 'review') {
+    const list = Array.isArray(obj(r.verdictReasons).review) ? r.verdictReasons.review : [];
+    for (const item of list.slice(0, 2)) {
+      if (typeof item === 'string' && item.trim()) reasons.push(item.trim().slice(0, 110));
+    }
+    if (!list.length) reasons.push('Verdict: review required');
+  }
+  return {
+    aiComplete: r.semanticAuditComplete === true && r.aiVerificationIncomplete !== true,
+    profile: /ua-?1/i.test(String(ua.profile || ua.standard || '')) ? 'UA-1' : 'UA-2',
+    afterFailed: num(ua.failedChecks),
+    afterPassed: num(ua.passedChecks),
+    axeViolations: num(obj(ver.axe).totalViolations),
+    eaFailures: num(obj(ver.equalAccess).failViolations),
+    verdictLevel: typeof verdict.level === 'string' ? verdict.level : null,
+    reasons,
+  };
+}
+
+function discoverBatchUnits(dirPath, rootReal) {
+  const units = [];
+  const jsonFiles = [];
+
+  // Walk for .json clutter anywhere inside dirPath (ignoring _work / hidden dirs)
+  function collectJson(cur) {
+    for (const ent of fs.readdirSync(cur, { withFileTypes: true })) {
+      if (ent.name.startsWith('.') || SKIP_DIR_NAMES.has(ent.name)) continue;
+      const full = path.join(cur, ent.name);
+      if (!isInsideRoot(rootReal, full)) continue;
+      if (ent.isDirectory()) collectJson(full);
+      else if (ent.isFile() && ent.name.toLowerCase().endsWith('.json')) {
+        jsonFiles.push(path.relative(dirPath, full).replace(/\\/g, '/'));
+      }
+    }
+  }
+  collectJson(dirPath);
+
+  // Check Layout 1: nested remediated_documents/<doc_folder>
+  const nestedRemDir = path.join(dirPath, 'remediated_documents');
+  const subdirBase = (fs.existsSync(nestedRemDir) && fs.statSync(nestedRemDir).isDirectory() && isInsideRoot(rootReal, nestedRemDir))
+    ? nestedRemDir
+    : dirPath;
+
+  const subdirs = fs.readdirSync(subdirBase, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !e.name.startsWith('.') && !SKIP_DIR_NAMES.has(e.name))
+    .map((e) => path.join(subdirBase, e.name))
+    .filter((p) => isInsideRoot(rootReal, p));
+
+  for (const sub of subdirs) {
+    const files = fs.readdirSync(sub, { withFileTypes: true })
+      .filter((e) => e.isFile() && !HUB_FILE_NAMES.has(e.name.toLowerCase()))
+      .map((e) => e.name)
+      .sort();
+    const picked = pickDeliverablesFromFileList(files);
+    if (picked.reportHtml || picked.reportJson || picked.webHtml || picked.taggedPdf) {
+      units.push({
+        id: path.basename(sub),
+        baseDir: sub,
+        relBase: path.relative(dirPath, sub).replace(/\\/g, '/'),
+        files,
+        picked,
+      });
+    }
+  }
+
+  // Check Layout 2: flat batch output directly in dirPath. This is what the connector itself
+  // writes: <stem>-accessible.html, <stem>-tagged.pdf (or -tagged-review-required.pdf /
+  // -tagged-held-for-review.pdf), <stem>-remediation-report.json, and the same again under
+  // <stem>-reviewed-* after a person-edited rebuild. Scanned alongside subfolders, not instead.
+  {
+    const topFiles = fs.readdirSync(dirPath, { withFileTypes: true })
+      .filter((e) => e.isFile() && !HUB_FILE_NAMES.has(e.name.toLowerCase()))
+      .map((e) => e.name)
+      .sort();
+
+    const groups = new Map();
+    // "-reviewed" is stripped only in front of a known output suffix, so a source file that is
+    // really named "x-reviewed.pdf" stays its own document.
+    const outputSuffixRe = /(?:-reviewed)?(?:-remediation-report\.json|(?:-conformance-report|-accessibility-report|-report|-accessible|-review-copy|-review|-tagged-ua2|-tagged-review-required|-tagged-held-for-review|-tagged|-edited|-corrected|-readalong)\.(?:html|pdf|epub))$/i;
+    const plainExtRe = /\.(?:html|pdf|epub|docx|odt|mp3|wav)$/i;
+    for (const f of topFiles) {
+      let stem;
+      if (outputSuffixRe.test(f)) stem = f.replace(outputSuffixRe, '');
+      else if (plainExtRe.test(f)) stem = f.replace(plainExtRe, '');
+      else continue;
+      if (!stem) continue;
+      if (!groups.has(stem)) groups.set(stem, []);
+      groups.get(stem).push(f);
+    }
+
+    for (const [stem, files] of groups.entries()) {
+      const picked = pickDeliverablesFromFileList(files);
+      if (picked.reportHtml || picked.reportJson || picked.webHtml || picked.taggedPdf) {
+        units.push({
+          id: stem,
+          baseDir: dirPath,
+          relBase: '',
+          files,
+          picked,
+        });
+      }
+    }
+  }
+
+  // Sort numerically when folders start with digits (01_, 02_, ..., 255_), else alphabetically
+  units.sort((a, b) => {
+    const na = /^(\d+)[_-]/.exec(a.id);
+    const nb = /^(\d+)[_-]/.exec(b.id);
+    if (na && nb) return parseInt(na[1], 10) - parseInt(nb[1], 10);
+    return a.id.localeCompare(b.id, 'en', { numeric: true });
+  });
+
+  return { units: units.slice(0, MAX_BATCH_DOCS), totalDiscovered: units.length, jsonFiles };
+}
+
+function classifyDoc(doc) {
+  const cats = new Set();
+  const tags = [];
+  const text = (doc.id + ' ' + doc.title).toLowerCase();
+  const baseLang = (doc.lang || 'en').split('-')[0];
+  const langLabel = (baseLang !== 'en')
+    ? (LANG_LABELS[doc.lang] || LANG_LABELS[baseLang] || doc.lang.toUpperCase())
+    : (doc.hasRtl ? 'Inline RTL' : null);
+
+  if (doc.needsReview) {
+    cats.add('needs_review');
+    tags.push('Needs Review');
+  }
+  if (doc.sourcePages >= 18) {
+    cats.add('long');
+    tags.push(`Long Document (${doc.sourcePages} pp)`);
+  }
+  if (doc.isFillable) {
+    cats.add('forms');
+    tags.push('Fillable Form');
+  }
+  if (doc.isSlide16x9) {
+    cats.add('slides');
+    tags.push(`16:9 Slides (${doc.sourcePages || doc.outputPages} pp)`);
+  }
+  if (langLabel) {
+    cats.add('multilingual');
+    tags.push(`Multilingual \u00b7 ${langLabel}`);
+  }
+
+  if (/policy|bylaw|board|resolution|budget|finance|financial|audit|fiscal|annual report|grant|notice|committee|minutes|workshop|governance/.test(text)) {
+    cats.add('policies');
+    tags.push('Policy / Report');
+  } else if (/calendar|flyer|newsletter|event|schedule|menu|allergen|lunch|bus|pride|hiring/.test(text)) {
+    cats.add('calendars');
+    tags.push('Calendar / Flyer');
+  } else {
+    cats.add('guides');
+    tags.push('Handbook / Guide');
+  }
+
+  return { cats: Array.from(cats), tags, langLabel };
+}
+
+function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
+  const catCounts = {
+    all: docs.length,
+    needs_review: 0,
+    long: 0,
+    forms: 0,
+    slides: 0,
+    multilingual: 0,
+    guides: 0,
+    calendars: 0,
+    policies: 0,
+  };
+
+  const rowsHtml = docs.map((doc) => {
+    const { cats, tags, langLabel } = classifyDoc(doc);
+    for (const c of cats) if (catCounts[c] !== undefined) catCounts[c]++;
+
+    const tagHtml = tags.map((t) => {
+      const cls = t === 'Needs Review' ? 'tag tag-warn' : 'tag';
+      return `<span class="${cls}">${escHtml(t)}</span>`;
+    }).join('');
+
+    const acroHtml = doc.isFillable
+      ? `\n        <div class="acro-line"><span class="badge badge-acro">Fillable Form &middot; ${fmtNum(doc.widgets)} clickable PDF/UA AcroForm ${doc.widgets === 1 ? 'widget' : 'widgets'}</span></div>`
+      : '';
+
+    const reviewWarnHtml = doc.reviewReasons.length
+      ? `\n        <div class="warn-line">${escHtml(doc.reviewReasons.join(' \u00b7 '))}</div>`
+      : '';
+
+    const beforeStr = doc.beforeFailed !== null
+      ? (doc.beforeRules
+        ? `${fmtNum(doc.beforeFailed)} failed (${doc.beforeRules} ${doc.beforeRules === 1 ? 'rule' : 'rules'})`
+        : `${fmtNum(doc.beforeFailed)} failed`)
+      : 'See report';
+
+    let afterStr = 'See report';
+    if (doc.afterFailed !== null && doc.afterPassed !== null) {
+      afterStr = `${doc.profile}: ${fmtNum(doc.afterFailed)} failed (${fmtNum(doc.afterPassed)} passed)`;
+    } else if (doc.afterFailed !== null) {
+      afterStr = `${doc.profile}: ${fmtNum(doc.afterFailed)} failed`;
+    } else if (doc.afterPassed !== null) {
+      afterStr = `${doc.profile}: ${fmtNum(doc.afterPassed)} passed`;
+    }
+
+    const pills = [];
+    const mkHref = (fname) => encodeRelHref(doc.relBase ? `${doc.relBase}/${fname}` : fname);
+    if (doc.picked.reportHtml) pills.push(`<a class="pill primary" href="${mkHref(doc.picked.reportHtml)}">Report</a>`);
+    if (doc.picked.originalPdf) pills.push(`<a class="pill" href="${mkHref(doc.picked.originalPdf)}">Original PDF</a>`);
+    if (doc.picked.taggedPdf) {
+      const pdfLabel = doc.picked.heldPdf ? 'Held PDF' : `Remediated ${doc.profile}`;
+      pills.push(`<a class="pill" href="${mkHref(doc.picked.taggedPdf)}">${escHtml(pdfLabel)}</a>`);
+    }
+    if (doc.picked.webHtml) pills.push(`<a class="pill" href="${mkHref(doc.picked.webHtml)}">Accessible HTML</a>`);
+    if (doc.picked.reviewHtml) {
+      const revLabel = doc.prematureSignoff ? 'Review Copy (check stamp)' : 'Unsigned Review Copy';
+      pills.push(`<a class="pill accent" href="${mkHref(doc.picked.reviewHtml)}">${escHtml(revLabel)}</a>`);
+    }
+    if (doc.picked.epubFile) pills.push(`<a class="pill" href="${mkHref(doc.picked.epubFile)}">EPUB 3</a>`);
+    if (doc.picked.docxFile) pills.push(`<a class="pill" href="${mkHref(doc.picked.docxFile)}">Office</a>`);
+    if (doc.picked.audioFile) pills.push(`<a class="pill" href="${mkHref(doc.picked.audioFile)}">Audio</a>`);
+
+    const searchTokens = [
+      doc.title,
+      doc.id,
+      cats.join(' '),
+      tags.join(' '),
+      langLabel || '',
+      doc.isSlide16x9 ? '16:9 slides widescreen presentation deck' : '',
+      doc.isFillable ? 'fillable form acroform widgets interactive' : '',
+      doc.needsReview ? 'needs review warning incomplete held' : 'verified complete',
+      doc.profile.toLowerCase(),
+    ].join(' ').toLowerCase().replace(/"/g, '');
+
+    return `<tr data-cats="${escHtml(cats.join(' '))}" data-search="${escHtml(searchTokens)}">
+      <th scope="row">
+        <div class="doc-title">${escHtml(doc.title)}</div>
+        <div class="tag-row">${tagHtml}</div>${acroHtml}${reviewWarnHtml}
+      </th>
+      <td class="before-cell">${escHtml(beforeStr)}</td>
+      <td class="after-cell${doc.afterFailed && doc.afterFailed > 0 ? ' cell-warn' : ''}">${escHtml(afterStr)}</td>
+      <td class="links-cell">${pills.join(' ')}</td>
+    </tr>`;
+  }).join('\n');
+
+  const filterDefs = [
+    ['all', 'All Documents', catCounts.all],
+    ...(catCounts.needs_review ? [['needs_review', 'Needs Review', catCounts.needs_review]] : []),
+    ...(catCounts.long ? [['long', 'Long Documents (18+ pp)', catCounts.long]] : []),
+    ...(catCounts.forms ? [['forms', 'Clickable Fillable Forms', catCounts.forms]] : []),
+    ...(catCounts.slides ? [['slides', '16:9 Slide Decks', catCounts.slides]] : []),
+    ...(catCounts.multilingual ? [['multilingual', 'Multilingual & RTL', catCounts.multilingual]] : []),
+    ...(catCounts.guides ? [['guides', 'Handbooks & Guides', catCounts.guides]] : []),
+    ...(catCounts.calendars ? [['calendars', 'Calendars & Flyers', catCounts.calendars]] : []),
+    ...(catCounts.policies ? [['policies', 'Policies & Reports', catCounts.policies]] : []),
+  ];
+
+  const filterButtonsHtml = filterDefs.map(([key, label, count], i) => (
+    `        <button type="button" class="filter-btn" data-filter="${key}" aria-pressed="${i === 0 ? 'true' : 'false'}"><span>${escHtml(label)}</span><span class="filter-count">${fmtNum(count)}</span></button>`
+  )).join('\n');
+
+  const kpi4Val = totals.slides16x9 > 0
+    ? `${fmtNum(totals.slides16x9)} Widescreen Decks`
+    : `${fmtNum(totals.aiCompleteCount)}/${fmtNum(totals.totalDocs)} AI Reviewed`;
+  const kpi4Lbl = totals.slides16x9 > 0
+    ? `16:9 slide presentations &amp; ${fmtNum(totals.unsignedReviewCount)}/${fmtNum(totals.totalDocs)} unsigned review copies`
+    : `${fmtNum(totals.unsignedReviewCount)}/${fmtNum(totals.totalDocs)} unsigned review copies ready for human check`;
+
+  const hygieneBanner = (totals.needsReviewCount > 0 || jsonFiles.length > 0 || totals.prematureSignoffCount > 0 || totals.duplicateOriginalCount > 0 || totals.truncated)
+    ? `<div class="notice notice-warn" role="region" aria-label="Batch review cautions">
+      <strong>Attention before publishing:</strong>
+      ${totals.truncated ? `<span>Only the first ${fmtNum(totals.totalDocs)} of ${fmtNum(totals.totalDiscovered)} documents are listed.</span> ` : ''}
+      ${totals.needsReviewCount > 0 ? `<span>${fmtNum(totals.needsReviewCount)} document(s) require follow-up review (use the <em>Needs Review</em> filter below).</span> ` : ''}
+      ${totals.prematureSignoffCount > 0 ? `<span>${fmtNum(totals.prematureSignoffCount)} file(s) contain an existing person-reviewed stamp; confirm authorization before sharing.</span> ` : ''}
+      ${totals.duplicateOriginalCount > 0 ? `<span>${fmtNum(totals.duplicateOriginalCount)} duplicate original PDF hash(es) detected across the batch.</span> ` : ''}
+      ${jsonFiles.length > 0 ? `<span>${fmtNum(jsonFiles.length)} internal <code>.json</code> file(s) remain inside this directory; remove them before sharing a clean non-technical review folder.</span>` : ''}
+    </div>`
+    : `<div class="notice notice-ok" role="region" aria-label="Batch verification disclosure">
+      <strong>Pre-screen summary (${fmtNum(totals.totalDocs)}/${fmtNum(totals.totalDocs)} verified):</strong> Every document below completed automated PDF/UA validation (0 failed checks) and AI semantic accessibility review, with zero internal JSON files and zero premature human sign-off stamps. Automated and AI checks are advisory pre-screens, not legal WCAG or ADA Title II certification &mdash; open each document&rsquo;s <em>Unsigned Review Copy</em> for final human confirmation.
+    </div>`;
+
+  const robotsMeta = noindex ? '\n  <meta name="robots" content="noindex, nofollow">' : '';
+  const heroSubtitle = subtitle || `${fmtNum(totals.totalDocs)} remediated documents (${fmtNum(totals.totalSourcePages)} source pages) generated with AlloFlow's verification-first local pipeline. Open any document's Report, Original PDF, Remediated PDF/UA, Accessible HTML, or Unsigned Review Copy directly in your browser — no login or software install required.`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="generator" content="${HUB_GENERATOR}">${robotsMeta}
+  <title>${escHtml(title)}</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --navy: #0c2340;
+      --navy-2: #163a63;
+      --accent: #0f5257;
+      --accent-bg: #ecfdf5;
+      --accent-border: #047857;
+      --warn-bg: #fffbeb;
+      --warn-border: #b45309;
+      --warn-ink: #78350f;
+      --pill-bg: #f1f5f9;
+      --focus: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--navy);
+      color: #ffffff;
+      padding: 0.75rem 1.1rem;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0.75rem; top: 0.75rem; border-radius: 6px; outline: 3px solid #fbbf24; }
+    header.hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      padding: 2rem 1.25rem 2.25rem;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      margin-bottom: 0.4rem;
+    }
+    header.hero h1 { margin: 0 0 0.65rem; font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1.2; }
+    header.hero p { margin: 0 0 1.4rem; max-width: 78ch; color: #e2e8f0; font-size: 1rem; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.9rem;
+    }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+    .kpi-val { display: block; font-size: 1.35rem; font-weight: 800; color: #ffffff; line-height: 1.25; }
+    .kpi-lbl { display: block; font-size: 0.85rem; color: #e2e8f0; margin-top: 0.2rem; }
+    main { padding: 1.5rem 1.25rem 3rem; }
+    .notice {
+      border-radius: 10px;
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 1.4rem;
+      font-size: 0.94rem;
+    }
+    .notice-ok { background: var(--accent-bg); border: 1px solid var(--accent-border); color: #064e3b; }
+    .notice-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink); }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .panel h2 { margin: 0 0 0.85rem; font-size: 1.25rem; color: var(--navy); }
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.95rem;
+    }
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 0.8rem;
+      min-height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn[aria-pressed="true"] {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+    .filter-count {
+      display: inline-block;
+      background: rgba(15, 23, 42, 0.08);
+      padding: 0.08rem 0.48rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .filter-btn[aria-pressed="true"] .filter-count { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .search-row label { font-weight: 700; font-size: 0.9rem; color: var(--navy); }
+    .search-row input[type="search"] {
+      flex: 1 1 240px;
+      min-height: 40px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #64748b;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .result-status { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    thead th {
+      text-align: left;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-weight: 700;
+      padding: 0.7rem 0.65rem;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody th, tbody td {
+      padding: 0.75rem 0.65rem;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      text-align: left;
+    }
+    tbody tr[hidden] { display: none; }
+    .doc-title { font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.32rem; }
+    .tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .tag-warn { background: #fef3c7; color: var(--warn-ink); border: 1px solid #d97706; }
+    .acro-line { margin-top: 0.35rem; }
+    .badge-acro {
+      display: inline-block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 0.16rem 0.55rem;
+      border-radius: 6px;
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+    .warn-line { margin-top: 0.32rem; font-size: 0.8rem; color: var(--warn-ink); font-weight: 600; }
+    .before-cell, .after-cell { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .after-cell { font-weight: 700; color: #065f46; }
+    .after-cell.cell-warn { color: var(--warn-ink); }
+    .links-cell { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #94a3b8;
+      background: var(--pill-bg);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill.primary { background: var(--navy); border-color: var(--navy); color: #ffffff; }
+    .pill.accent { background: var(--accent-bg); border-color: var(--accent-border); color: #065f46; }
+    .pill:hover { text-decoration: underline; }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.25rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    @media (max-width: 720px) {
+      .before-cell, .after-cell { white-space: normal; }
+    }
+    @media (forced-colors: active) {
+      .filter-btn[aria-pressed="true"], .pill.primary { border: 2px solid Highlight; }
+      a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid Highlight; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to document table</a>
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">AlloFlow Batch Remediation Review Hub</span>
+      <h1>${escHtml(title)}</h1>
+      <p>${escHtml(heroSubtitle)}</p>
+      <div class="kpi-grid" aria-label="Batch verification summary">
+        <div class="kpi-card"><span class="kpi-val">${fmtNum(totals.totalDocs)} ${totals.totalDocs === 1 ? 'Document' : 'Documents'}</span><span class="kpi-lbl">${fmtNum(totals.uniqueOriginalShaCount)} unique source file(s) &middot; ${fmtNum(totals.totalSourcePages)} source pages</span></div>
+        <div class="kpi-card"><span class="kpi-val">${totals.hasBeforeCounts ? `${fmtNum(totals.totalBeforeFailed)} &rarr; ${fmtNum(totals.totalAfterFailed)}` : `${fmtNum(totals.totalAfterFailed)} failed`}</span><span class="kpi-lbl">PDF/UA validator checks (${fmtNum(totals.totalAfterPassed)} passed)</span></div>
+        <div class="kpi-card"><span class="kpi-val">${fmtNum(totals.acroFormCount)} Fillable ${totals.acroFormCount === 1 ? 'Form' : 'Forms'}</span><span class="kpi-lbl">${fmtNum(totals.totalWidgets)} clickable PDF/UA AcroForm widgets</span></div>
+        <div class="kpi-card"><span class="kpi-val">${kpi4Val}</span><span class="kpi-lbl">${kpi4Lbl}</span></div>
+      </div>
+    </div>
+  </header>
+  <main id="main-content" class="wrap">
+    ${hygieneBanner}
+    <section class="panel" aria-labelledby="browse-heading">
+      <h2 id="browse-heading">Browse, Filter &amp; Search All ${fmtNum(totals.totalDocs)} Remediated Documents</h2>
+      <div class="filter-controls" role="group" aria-label="Filter documents by category">
+${filterButtonsHtml}
+      </div>
+      <div class="search-row">
+        <label for="doc-search">Search documents</label>
+        <input id="doc-search" type="search" placeholder="Filter by title, language, form, slides, or status..." autocomplete="off">
+        <span id="result-status" class="result-status" aria-live="polite">Showing ${fmtNum(totals.totalDocs)} of ${fmtNum(totals.totalDocs)} documents</span>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Remediated documents and verification artifacts">
+          <thead>
+            <tr>
+              <th scope="col">Document</th>
+              <th scope="col">Before (Original)</th>
+              <th scope="col">After (Remediated)</th>
+              <th scope="col">Review &amp; Deliverables</th>
+            </tr>
+          </thead>
+          <tbody id="doc-tbody">
+${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer>
+    Generated deterministically on-device by AlloFlow MCP (<code>pdf_remediate_build_batch_index</code>) from the validated files in this folder. Automated checks and AI semantic reviews support human accessibility review and do not constitute legal certification.
+  </footer>
+  <script>
+    (function () {
+      var activeFilter = 'all';
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+      var rows = Array.prototype.slice.call(document.querySelectorAll('#doc-tbody tr'));
+      var searchInput = document.getElementById('doc-search');
+      var statusEl = document.getElementById('result-status');
+      function applyFilters() {
+        var q = (searchInput && searchInput.value ? searchInput.value : '').trim().toLowerCase();
+        var shown = 0;
+        for (var i = 0; i < rows.length; i++) {
+          var row = rows[i];
+          var cats = (row.getAttribute('data-cats') || '').split(/\\s+/);
+          var hay = row.getAttribute('data-search') || '';
+          var catOk = activeFilter === 'all' || cats.indexOf(activeFilter) !== -1;
+          var searchOk = !q || hay.indexOf(q) !== -1;
+          var visible = catOk && searchOk;
+          row.hidden = !visible;
+          if (visible) shown++;
+        }
+        if (statusEl) {
+          statusEl.textContent = 'Showing ' + shown + ' of ' + rows.length + ' documents';
+        }
+      }
+      for (var b = 0; b < buttons.length; b++) {
+        buttons[b].addEventListener('click', function () {
+          activeFilter = this.getAttribute('data-filter') || 'all';
+          for (var j = 0; j < buttons.length; j++) {
+            buttons[j].setAttribute('aria-pressed', buttons[j] === this ? 'true' : 'false');
+          }
+          applyFilters();
+        });
+      }
+      if (searchInput) searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+</body>
+</html>
+`;
+}
+
+function buildReadmeText({ title, totals, jsonFiles }) {
+  return [
+    title.toUpperCase(),
+    '='.repeat(Math.min(78, Math.max(24, title.length))),
+    '',
+    'Open 00_START_HERE.html (or index.html) in Chrome, Edge, or Safari.',
+    `Documents indexed: ${fmtNum(totals.totalDocs)} (${fmtNum(totals.uniqueOriginalShaCount)} unique source files, ${fmtNum(totals.totalSourcePages)} source pages).`,
+    `PDF/UA validator checks: ${totals.hasBeforeCounts ? `${fmtNum(totals.totalBeforeFailed)} -> ` : ''}${fmtNum(totals.totalAfterFailed)} failed (${fmtNum(totals.totalAfterPassed)} passed).`,
+    `AI semantic review complete: ${fmtNum(totals.aiCompleteCount)}/${fmtNum(totals.totalDocs)}.`,
+    `Clickable fillable AcroForm PDFs: ${fmtNum(totals.acroFormCount)} (${fmtNum(totals.totalWidgets)} interactive widgets).`,
+    `Verified 16:9 widescreen slide decks: ${fmtNum(totals.slides16x9)}.`,
+    `Unsigned human review copies ready: ${fmtNum(totals.unsignedReviewCount)}/${fmtNum(totals.totalDocs)}.`,
+    `Documents flagged for follow-up review: ${fmtNum(totals.needsReviewCount)}.`,
+    jsonFiles.length ? `Warning: ${jsonFiles.length} .json file(s) present inside this folder.` : 'Zero .json files inside deliverable folder.',
+    '',
+    'Automated checks and AI semantic reviews are advisory pre-screens, not legal WCAG or ADA Title II certification.',
+    '',
+  ].join('\n');
+}
+
+function buildBatchReviewIndex(options = {}) {
+  const dirPath = path.resolve(String(options.dirPath || ''));
+  if (!dirPath || !fs.existsSync(dirPath) || !fs.statSync(dirPath).isDirectory()) {
+    throw new Error('dir_path must be an existing directory: ' + dirPath);
+  }
+  const outputDir = options.outputDir ? path.resolve(String(options.outputDir)) : dirPath;
+  fs.mkdirSync(outputDir, { recursive: true });
+
+  const rootReal = fs.realpathSync(dirPath);
+  const { units, totalDiscovered, jsonFiles } = discoverBatchUnits(dirPath, rootReal);
+  if (!units.length) {
+    throw new Error('No remediated AlloFlow documents found in ' + dirPath + ' (expected accessible HTML, tagged PDF, or check report files).');
+  }
+
+  const seenOriginalShas = new Map();
+  let duplicateOriginalCount = 0;
+  let totalBeforeFailed = 0;
+  let hasBeforeCounts = false;
+  let totalAfterFailed = 0;
+  let totalAfterPassed = 0;
+  let totalSourcePages = 0;
+  let totalOutputPages = 0;
+  let acroFormCount = 0;
+  let totalWidgets = 0;
+  let slides16x9 = 0;
+  let aiCompleteCount = 0;
+  let compliantCount = 0;
+  let unsignedReviewCount = 0;
+  let prematureSignoffCount = 0;
+  let needsReviewCount = 0;
+
+  const docs = [];
+  for (const unit of units) {
+    const { picked, baseDir } = unit;
+    const origPath = picked.originalPdf ? path.join(baseDir, picked.originalPdf) : null;
+    const taggedPath = picked.taggedPdf ? path.join(baseDir, picked.taggedPdf) : null;
+    const webPath = picked.webHtml ? path.join(baseDir, picked.webHtml) : null;
+    const revPath = picked.reviewHtml ? path.join(baseDir, picked.reviewHtml) : null;
+    const repPath = picked.reportHtml ? path.join(baseDir, picked.reportHtml) : null;
+
+    let origSha = null;
+    if (origPath && fs.existsSync(origPath)) {
+      origSha = sha256File(origPath);
+      if (seenOriginalShas.has(origSha)) duplicateOriginalCount++;
+      else seenOriginalShas.set(origSha, unit.id);
+    }
+
+    const webMeta = parseWebHtmlMeta(webPath);
+    const rep = parseReportHtml(repPath);
+    // The connector's JSON report is the primary evidence when present; the HTML report
+    // still supplies the "before" counts and any sign-off stamp.
+    const repJson = parseReportJson(picked.reportJson ? path.join(baseDir, picked.reportJson) : null);
+    if (repJson) {
+      rep.present = true;
+      rep.aiComplete = repJson.aiComplete;
+      rep.pendingFinalAi = false;
+      rep.profile = repJson.profile;
+      for (const key of ['afterFailed', 'afterPassed', 'axeViolations', 'eaFailures', 'verdictLevel']) {
+        if (repJson[key] !== null) rep[key] = repJson[key];
+      }
+    }
+    const origPdfInfo = origPath ? inspectPdfQuick(origPath) : { numPages: 0, widgets: 0, isSlide16x9: false, pageDims: [] };
+    const remPdfInfo = taggedPath ? inspectPdfQuick(taggedPath) : { numPages: 0, widgets: 0, isSlide16x9: false, pageDims: [] };
+
+    let reviewCopyPremature = false;
+    if (revPath && fs.existsSync(revPath)) {
+      const revHtml = fs.readFileSync(revPath, 'utf8').replace(/<script[\s\S]*?<\/script>/gi, '');
+      reviewCopyPremature = /Reviewed by a person/i.test(revHtml);
+    }
+    const prematureSignoff = Boolean(webMeta.prematureSignoff || rep.prematureSignoff || reviewCopyPremature);
+    if (prematureSignoff) prematureSignoffCount++;
+    if (revPath && !prematureSignoff) unsignedReviewCount++;
+
+    const reviewReasons = [];
+    if (rep.present) {
+      if (rep.aiComplete) aiCompleteCount++;
+      else {
+        reviewReasons.push(rep.pendingFinalAi ? 'Pending final AI semantic audit' : 'AI semantic review incomplete/unavailable');
+      }
+      if (rep.afterFailed !== null && rep.afterFailed > 0) {
+        reviewReasons.push(`${rep.afterFailed} failed ${rep.profile} check(s)`);
+      } else if (rep.afterFailed === 0) {
+        compliantCount++;
+      } else if (!repJson || !repJson.reasons.length) {
+        // No validator count means the "0 failed" summary cannot include this document.
+        reviewReasons.push('PDF/UA validator result not found in report');
+      }
+      if (rep.axeViolations !== null && rep.axeViolations > 0) reviewReasons.push(`${rep.axeViolations} axe violation(s)`);
+      if (rep.eaFailures !== null && rep.eaFailures > 0) reviewReasons.push(`${rep.eaFailures} Equal Access failure(s)`);
+      if (repJson) for (const reason of repJson.reasons) reviewReasons.push(reason);
+    } else {
+      reviewReasons.push('Missing accessibility check report');
+    }
+    if (picked.heldPdf) {
+      if (!reviewReasons.some((r) => r.startsWith('Tagged PDF withheld'))) reviewReasons.push('Tagged PDF held for review');
+    } else if (!picked.taggedPdf) reviewReasons.push('No tagged PDF in this folder');
+    if (prematureSignoff) reviewReasons.push('Contains existing human sign-off stamp');
+
+    const needsReview = reviewReasons.length > 0;
+    if (needsReview) needsReviewCount++;
+
+    if (rep.beforeFailed !== null) {
+      totalBeforeFailed += rep.beforeFailed;
+      hasBeforeCounts = true;
+    }
+    if (rep.afterFailed !== null) totalAfterFailed += rep.afterFailed;
+    if (rep.afterPassed !== null) totalAfterPassed += rep.afterPassed;
+
+    const sourcePages = origPdfInfo.numPages || remPdfInfo.numPages;
+    totalSourcePages += sourcePages;
+    totalOutputPages += remPdfInfo.numPages;
+
+    const isFillable = remPdfInfo.widgets > 0;
+    if (isFillable) {
+      acroFormCount++;
+      totalWidgets += remPdfInfo.widgets;
+    }
+    const isSlide16x9 = remPdfInfo.isSlide16x9;
+    if (isSlide16x9) slides16x9++;
+
+    // Compute href base relative to outputDir so links work even if outputDir !== dirPath
+    const relFromOut = path.relative(outputDir, baseDir).replace(/\\/g, '/');
+
+    docs.push({
+      id: unit.id,
+      relBase: relFromOut === '.' ? '' : relFromOut,
+      title: webMeta.title || humanizeStem(unit.id),
+      lang: webMeta.lang || 'en',
+      hasRtl: webMeta.hasRtl,
+      sourcePages,
+      outputPages: remPdfInfo.numPages,
+      beforeFailed: rep.beforeFailed,
+      beforeRules: rep.beforeRules,
+      afterFailed: rep.afterFailed,
+      afterPassed: rep.afterPassed,
+      profile: rep.profile,
+      aiComplete: rep.aiComplete,
+      widgets: remPdfInfo.widgets,
+      isFillable,
+      isSlide16x9,
+      prematureSignoff,
+      needsReview,
+      reviewReasons,
+      picked,
+      origSha,
+    });
+  }
+
+  const totals = {
+    totalDocs: docs.length,
+    totalDiscovered,
+    truncated: totalDiscovered > docs.length,
+    uniqueOriginalShaCount: seenOriginalShas.size,
+    duplicateOriginalCount,
+    hasBeforeCounts,
+    totalBeforeFailed,
+    totalAfterFailed,
+    totalAfterPassed,
+    totalSourcePages,
+    totalOutputPages,
+    acroFormCount,
+    totalWidgets,
+    slides16x9,
+    aiCompleteCount,
+    compliantCount,
+    unsignedReviewCount,
+    prematureSignoffCount,
+    needsReviewCount,
+  };
+
+  const title = (typeof options.title === 'string' && options.title.trim())
+    ? options.title.trim().slice(0, 160)
+    : 'Document Accessibility Remediation Review Hub';
+  const subtitle = (typeof options.subtitle === 'string' && options.subtitle.trim())
+    ? options.subtitle.trim().slice(0, 600)
+    : '';
+  const noindex = options.noindex !== false;
+  const writeIndexHtml = options.writeIndexHtml !== false;
+  const writeReadme = options.writeReadme !== false;
+
+  const html = buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles });
+
+  // Only replace a file this tool wrote earlier. A folder's own index.html or README.txt
+  // (a site home page, a district's notes) is left alone and reported in skippedExisting.
+  const skippedExisting = [];
+  const isOwnOutput = (filePath, marker) => {
+    if (!fs.existsSync(filePath)) return true;
+    try {
+      if (!fs.statSync(filePath).isFile()) return false;
+      return fs.readFileSync(filePath, 'utf8').includes(marker);
+    } catch (_) {
+      return false;
+    }
+  };
+  const HUB_HTML_MARKERS = [HUB_GENERATOR, 'AlloFlow Batch Remediation Review Hub'];
+  const isOwnHtml = (filePath) => HUB_HTML_MARKERS.some((marker) => isOwnOutput(filePath, marker));
+
+  const startHerePath = path.join(outputDir, '00_START_HERE.html');
+  if (!isOwnHtml(startHerePath)) {
+    throw new Error('00_START_HERE.html already exists in ' + outputDir + ' and was not written by this tool. Pass output_dir to write the review hub somewhere else.');
+  }
+  fs.writeFileSync(startHerePath, html, 'utf8');
+
+  let indexPath = null;
+  if (writeIndexHtml) {
+    const candidate = path.join(outputDir, 'index.html');
+    if (isOwnHtml(candidate)) {
+      indexPath = candidate;
+      fs.writeFileSync(indexPath, html, 'utf8');
+    } else {
+      skippedExisting.push('index.html');
+    }
+  }
+
+  let readmePath = null;
+  if (writeReadme) {
+    const candidate = path.join(outputDir, 'README.txt');
+    if (isOwnOutput(candidate, HUB_README_MARKER)) {
+      readmePath = candidate;
+      fs.writeFileSync(readmePath, buildReadmeText({ title, totals, jsonFiles }), 'utf8');
+    } else {
+      skippedExisting.push('README.txt');
+    }
+  }
+
+  // Self-verify zero broken local href links in generated hub HTML
+  let linksChecked = 0;
+  const brokenLinks = [];
+  const hrefRe = /href="([^"]+)"/g;
+  let m;
+  while ((m = hrefRe.exec(html)) !== null) {
+    const href = m[1];
+    if (/^(#|https?:|mailto:)/i.test(href)) continue;
+    linksChecked++;
+    const decoded = decodeURIComponent(href.split('#')[0]);
+    const target = path.resolve(outputDir, decoded);
+    if (!fs.existsSync(target)) brokenLinks.push(href);
+  }
+
+  return {
+    ok: brokenLinks.length === 0,
+    startHerePath,
+    indexPath,
+    readmePath,
+    linksChecked,
+    brokenLinksCount: brokenLinks.length,
+    brokenLinks: brokenLinks.slice(0, 20),
+    jsonFilesFound: jsonFiles.length,
+    jsonFiles: jsonFiles.slice(0, 20),
+    skippedExisting,
+    noindex,
+    summary: totals,
+    documents: docs.map((d) => ({
+      id: d.id,
+      title: d.title,
+      lang: d.lang,
+      sourcePages: d.sourcePages,
+      beforeFailed: d.beforeFailed,
+      afterFailed: d.afterFailed,
+      afterPassed: d.afterPassed,
+      aiComplete: d.aiComplete,
+      isFillable: d.isFillable,
+      widgets: d.widgets,
+      isSlide16x9: d.isSlide16x9,
+      needsReview: d.needsReview,
+      reviewReasons: d.reviewReasons,
+    })),
+  };
+}
+
+module.exports = {
+  buildBatchReviewIndex,
+  parseReportJson,
+  inspectPdfQuick,
+  parseReportHtml,
+  parseWebHtmlMeta,
+};
