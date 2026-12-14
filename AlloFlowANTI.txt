@@ -22051,75 +22051,6 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [showTeachingWorkspace, setShowTeachingWorkspace] = useState(false);
   const [teachingWorkspaceSequence, setTeachingWorkspaceSequence] = useState(null);
   const [teachingWorkspaceDigitalSuggestions, setTeachingWorkspaceDigitalSuggestions] = useState([]);
-  const openTeachingWorkspace = React.useCallback((opts = {}) => {
-    try { if (window.__alloLazyTeachingWorkspaceView) window.__alloLazyTeachingWorkspaceView(); } catch (_) {}
-    const items = (Array.isArray(history) ? history : []).filter(item => item && item.id && !TEACHER_ONLY_TYPES.includes(item.type));
-    const glossaryItem = items.find(item => item.type === 'glossary') || null;
-    const firstTermEntry = glossaryItem && glossaryItem.data && (glossaryItem.data.terms || glossaryItem.data.glossary || glossaryItem.data.items)?.[0];
-    const targetTerm = String((firstTermEntry && (firstTermEntry.term || firstTermEntry.word)) || sourceTopic || 'Key Term').trim();
-    const fp = (item) => {
-      try { return window.AlloModules?.ResourceContentFingerprint?.fingerprint?.(item) || ''; } catch (_) { return ''; }
-    };
-    const steps = [];
-    if (items.length) {
-      steps.push({
-        stepId: 'step-observe-' + items[0].id,
-        title: items[0].title || getDefaultTitle(items[0].type) || 'Observe',
-        resourceId: items[0].id,
-        resourceType: items[0].type,
-        resourceFingerprint: fp(items[0]),
-        publicPrompt: 'Observe this lesson material carefully. What stands out to you?',
-        activity: { kind: 'observe', allowPaper: true, allowDigital: true },
-      });
-    }
-    steps.push({
-      stepId: 'step-define-term',
-      title: 'Build a definition: ' + targetTerm,
-      resourceId: glossaryItem ? glossaryItem.id : '',
-      resourceType: glossaryItem ? 'glossary' : '',
-      resourceFingerprint: glossaryItem ? fp(glossaryItem) : '',
-      publicPrompt: 'Write a definition of "' + targetTerm + '" in your own words.',
-      activity: { kind: 'contribute-definition', targetTerm, allowPaper: true, allowDigital: true },
-      paper: { enabled: true, responseLines: 5, includeDiagramSpace: true },
-    });
-    steps.push({
-      stepId: 'step-compare-revise',
-      title: 'Compare and revise',
-      resourceId: glossaryItem ? glossaryItem.id : '',
-      resourceType: glossaryItem ? 'glossary' : '',
-      resourceFingerprint: glossaryItem ? fp(glossaryItem) : '',
-      publicPrompt: 'Compare the original definition and our class suggestion. How should we revise it together?',
-      activity: { kind: 'compare-revise', targetTerm, allowPaper: true, allowDigital: true },
-    });
-    const Core = window.AlloModules && window.AlloModules.TeachingWorkspaceCore;
-    const seqId = 'seq-' + (sourceTopic ? sourceTopic.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) : 'lesson');
-    let savedSeq = null;
-    try {
-      const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
-      if (store && store[seqId]) savedSeq = store[seqId];
-    } catch (_) {}
-    const raw = (opts && opts.sequence) || savedSeq || {
-      id: seqId,
-      title: sourceTopic || (items[0] && items[0].title) || 'Collaborative Lesson',
-      lessonLanguage: leveledTextLanguage || 'en',
-      steps,
-    };
-    setTeachingWorkspaceSequence(Core && typeof Core.createTeachingSequence === 'function' ? Core.createTeachingSequence(raw) : raw);
-    setShowTeachingWorkspace(true);
-  }, [history, sourceTopic, leveledTextLanguage]);
-  const saveTeachingSequence = React.useCallback((nextSeq) => {
-    if (!nextSeq || !nextSeq.id) return;
-    const Core = window.AlloModules && window.AlloModules.TeachingWorkspaceCore;
-    const clean = Core && typeof Core.sanitizeSequenceForStorage === 'function'
-      ? Core.sanitizeSequenceForStorage(nextSeq)
-      : nextSeq;
-    setTeachingWorkspaceSequence(clean);
-    try {
-      const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
-      store[clean.id] = clean;
-      localStorage.setItem('alloflow_teaching_sequences_v1', JSON.stringify(store));
-    } catch (_) {}
-  }, []);
   const liveDockPanelRef = useRef(null);
   useFocusTrap(liveDockPanelRef, showLiveDock, () => setShowLiveDock(false));
   const [havenRewardReasonId, setHavenRewardReasonId] = useState('ready_to_learn');
@@ -27763,6 +27694,75 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     return findings;
   };
   const [sourceTopic, setSourceTopic] = useState('');
+  const openTeachingWorkspace = React.useCallback((opts = {}) => {
+    try { if (window.__alloLazyTeachingWorkspaceView) window.__alloLazyTeachingWorkspaceView(); } catch (_) {}
+    const items = (Array.isArray(history) ? history : []).filter(item => item && item.id && !TEACHER_ONLY_TYPES.includes(item.type));
+    const glossaryItem = items.find(item => item.type === 'glossary') || null;
+    const firstTermEntry = glossaryItem && glossaryItem.data && (glossaryItem.data.terms || glossaryItem.data.glossary || glossaryItem.data.items)?.[0];
+    const targetTerm = String((firstTermEntry && (firstTermEntry.term || firstTermEntry.word)) || sourceTopic || 'Key Term').trim();
+    const fp = (item) => {
+      try { return window.AlloModules?.ResourceContentFingerprint?.fingerprint?.(item) || ''; } catch (_) { return ''; }
+    };
+    const steps = [];
+    if (items.length) {
+      steps.push({
+        stepId: 'step-observe-' + items[0].id,
+        title: items[0].title || getDefaultTitle(items[0].type) || 'Observe',
+        resourceId: items[0].id,
+        resourceType: items[0].type,
+        resourceFingerprint: fp(items[0]),
+        publicPrompt: 'Observe this lesson material carefully. What stands out to you?',
+        activity: { kind: 'observe', allowPaper: true, allowDigital: true },
+      });
+    }
+    steps.push({
+      stepId: 'step-define-term',
+      title: 'Build a definition: ' + targetTerm,
+      resourceId: glossaryItem ? glossaryItem.id : '',
+      resourceType: glossaryItem ? 'glossary' : '',
+      resourceFingerprint: glossaryItem ? fp(glossaryItem) : '',
+      publicPrompt: 'Write a definition of "' + targetTerm + '" in your own words.',
+      activity: { kind: 'contribute-definition', targetTerm, allowPaper: true, allowDigital: true },
+      paper: { enabled: true, responseLines: 5, includeDiagramSpace: true },
+    });
+    steps.push({
+      stepId: 'step-compare-revise',
+      title: 'Compare and revise',
+      resourceId: glossaryItem ? glossaryItem.id : '',
+      resourceType: glossaryItem ? 'glossary' : '',
+      resourceFingerprint: glossaryItem ? fp(glossaryItem) : '',
+      publicPrompt: 'Compare the original definition and our class suggestion. How should we revise it together?',
+      activity: { kind: 'compare-revise', targetTerm, allowPaper: true, allowDigital: true },
+    });
+    const Core = window.AlloModules && window.AlloModules.TeachingWorkspaceCore;
+    const seqId = 'seq-' + (sourceTopic ? sourceTopic.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) : 'lesson');
+    let savedSeq = null;
+    try {
+      const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
+      if (store && store[seqId]) savedSeq = store[seqId];
+    } catch (_) {}
+    const raw = (opts && opts.sequence) || savedSeq || {
+      id: seqId,
+      title: sourceTopic || (items[0] && items[0].title) || 'Collaborative Lesson',
+      lessonLanguage: leveledTextLanguage || 'en',
+      steps,
+    };
+    setTeachingWorkspaceSequence(Core && typeof Core.createTeachingSequence === 'function' ? Core.createTeachingSequence(raw) : raw);
+    setShowTeachingWorkspace(true);
+  }, [history, sourceTopic, leveledTextLanguage]);
+  const saveTeachingSequence = React.useCallback((nextSeq) => {
+    if (!nextSeq || !nextSeq.id) return;
+    const Core = window.AlloModules && window.AlloModules.TeachingWorkspaceCore;
+    const clean = Core && typeof Core.sanitizeSequenceForStorage === 'function'
+      ? Core.sanitizeSequenceForStorage(nextSeq)
+      : nextSeq;
+    setTeachingWorkspaceSequence(clean);
+    try {
+      const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
+      store[clean.id] = clean;
+      localStorage.setItem('alloflow_teaching_sequences_v1', JSON.stringify(store));
+    } catch (_) {}
+  }, []);
   const [uploadedAudioSegments, setUploadedAudioSegments] = useState([]);
   const clearUploadedAudioSegments = useCallback(() => {
     setUploadedAudioSegments((prev) => (prev && prev.length ? [] : prev));
