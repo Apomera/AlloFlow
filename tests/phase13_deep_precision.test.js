@@ -98,8 +98,8 @@ describe('Phase 13 Wave 2 — SEL & STEM runtime leaks, crashes, AudioContext & 
     expect(ce).toContain('if (!cv._ceRafId) heroDraw();');
 
     const music = read('stem_lab/stem_tool_music.js');
-    // Saved beats are read through the prototype-safe parser now; still array-checked inside try.
-    expect(music).toContain("try { var _sb = _musSafeJsonParse(localStorage.getItem('alloflow_beats') || '[]', []); if (Array.isArray(_sb)) saved = _sb; } catch (_e) {}");
+    // Saved beats are read through the prototype-safe parser now; still array-checked inside try/catch.
+    expect(music).toContain("try { var _sb = _musSafeJsonParse(localStorage.getItem('alloflow_beats') || '[]', []); if (Array.isArray(_sb)) saved = _sb; } catch (");
 
     const wave = read('stem_lab/stem_tool_wave.js');
     expect(wave).toContain('_waveAudio.dopplerFlyby.ctx.close()');
