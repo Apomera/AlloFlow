@@ -1126,7 +1126,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
     window.__swimLabPure = _swimLabEngine;
   }
 
-  window.StemLab.registerTool('swimLab', {
+  window.StemLab.registerTool('swimLab', { color: 'cyan',
     name: 'SwimLab',
     label: 'SwimLab',
     icon: '🏊',

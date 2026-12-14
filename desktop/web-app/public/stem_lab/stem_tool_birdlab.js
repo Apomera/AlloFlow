@@ -23247,7 +23247,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         })));
   }
 
-  window.StemLab.registerTool('birdLab', {
+  window.StemLab.registerTool('birdLab', { color: 'sky',
     category: 'science',
     color: 'emerald',
     name: 'BirdLab — I-Spy Ornithology',

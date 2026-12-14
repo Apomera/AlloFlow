@@ -18764,7 +18764,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h(JourneyWatcher, { React: React, journey: journey, onClaim: claimMissions }),
         // Header
         h('div', { style: { padding: '12px 16px', borderBottom: '1px solid #334155', background: astronomyContrast ? '#000' : '#101c30', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 } },
-          h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, 'aria-label': __alloT('stem.astronomy.a11y_back_to_stem_tools', 'Back to STEM tools'), className: 'astr-focus astr-btn', style: { width: 44, height: 44, borderRadius: 12, border: '1px solid #334155', background: 'rgba(15,23,42,.7)', color: '#cbd5e1', cursor: 'pointer', fontSize: 18, flexShrink: 0 } }, '←'),
+!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, 'aria-label': __alloT('stem.astronomy.a11y_back_to_stem_tools', 'Back to STEM tools'), className: 'astr-focus astr-btn', style: { width: 44, height: 44, borderRadius: 12, border: '1px solid #334155', background: 'rgba(15,23,42,.7)', color: '#cbd5e1', cursor: 'pointer', fontSize: 18, flexShrink: 0 } }, '←'),
           h('div', { className: 'astr-logo astr-emblem-box', 'aria-hidden': 'true' },
             h('svg', { width: 30, height: 30, viewBox: '0 0 36 36', fill: 'none' },
               h('circle', { cx: 18, cy: 18, r: 12, stroke: '#a5b4fc', strokeWidth: 1.8, strokeDasharray: '4 3', fill: 'rgba(99,102,241,0.16)' }),

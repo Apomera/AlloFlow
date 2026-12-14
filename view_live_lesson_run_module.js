@@ -3107,7 +3107,7 @@ function LessonWalkthroughStageBar(props) {
           "data-walkthrough-standby-toggle": "true",
           "aria-pressed": !!voiceStandbyActive,
           onClick: onToggleVoiceStandby,
-          className: `min-h-7 rounded-full border px-2 py-0.5 text-[10px] font-bold ${voiceStandbyActive ? "border-amber-300 bg-amber-400 text-amber-950" : "border-indigo-400 bg-indigo-950 text-indigo-100 hover:bg-indigo-800"}`
+          className: `min-h-11 rounded-full border px-3 py-1.5 text-[11px] font-bold ${voiceStandbyActive ? "border-amber-300 bg-amber-400 text-amber-950" : "border-indigo-400 bg-indigo-950 text-indigo-100 hover:bg-indigo-800"}`
         },
         voiceStandbyActive ? "Hey Allo On" : "Hey Allo"
       ), wtQuickHints.map((phrase) => /* @__PURE__ */ React.createElement(
@@ -3119,7 +3119,7 @@ function LessonWalkthroughStageBar(props) {
           onClick: () => {
             if (typeof onVoiceQuickCommand === "function") onVoiceQuickCommand(phrase);
           },
-          className: "min-h-7 rounded-full border border-indigo-400/60 bg-indigo-950/80 px-2 py-0.5 text-[10px] font-semibold text-indigo-100 hover:bg-indigo-800"
+          className: "min-h-11 rounded-full border border-indigo-400/60 bg-indigo-950/80 px-3 py-1.5 text-[11px] font-semibold text-indigo-100 hover:bg-indigo-800"
         },
         "\u201C",
         phrase,
@@ -3133,7 +3133,7 @@ function LessonWalkthroughStageBar(props) {
         value: cue.sayAsk,
         onChange: (e) => onChangePresenterCue(step.id, { sayAsk: e.target.value }),
         placeholder: _alloW2T("live_lesson.cue_say_ask_placeholder", "Opening question or transition prompt\u2026"),
-        className: "mt-1 min-h-10 w-full rounded-lg border border-indigo-400 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+        className: "mt-1 min-h-11 w-full rounded-lg border border-indigo-400 bg-white px-2.5 py-1.5 text-xs text-slate-900"
       }
     )), /* @__PURE__ */ React.createElement("label", { className: "block text-[11px] font-bold text-indigo-100" }, _alloW2T("live_lesson.cue_next_move", "Private cue \u2014 Next move"), /* @__PURE__ */ React.createElement(
       "input",
@@ -3142,7 +3142,7 @@ function LessonWalkthroughStageBar(props) {
         value: cue.nextMove,
         onChange: (e) => onChangePresenterCue(step.id, { nextMove: e.target.value }),
         placeholder: _alloW2T("live_lesson.cue_next_move_placeholder", "Transition to next resource or check\u2026"),
-        className: "mt-1 min-h-10 w-full rounded-lg border border-indigo-400 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+        className: "mt-1 min-h-11 w-full rounded-lg border border-indigo-400 bg-white px-2.5 py-1.5 text-xs text-slate-900"
       }
     )))
   );

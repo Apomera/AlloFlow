@@ -3883,7 +3883,7 @@
                 )
               )
             ),
-            h('button', { type: 'button', className: 'tc-back', onClick: function () { if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool(null); }, 'aria-label': t('stem.trajectorycomputing.back_to_all_steam_lab_tools', 'Back to all STEAM Lab tools') }, t('stem.trajectorycomputing.all_tools', '\u2190 All tools'))
+!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', className: 'tc-back', onClick: function () { if (typeof ctx.setStemLabTool === 'function') ctx.setStemLabTool(null); }, 'aria-label': t('stem.trajectorycomputing.back_to_all_steam_lab_tools', 'Back to all STEAM Lab tools') }, t('stem.trajectorycomputing.all_tools', '\u2190 All tools'))
           ),
           h('div', { className: 'tc-tabs-region', role: 'region', 'aria-label': t('stem.trajectorycomputing.simulation_stations', 'Simulation stations') },
             h('p', { id: 'tc-tabs-help', className: 'tc-visually-hidden' }, t('stem.trajectorycomputing.station_tabs_use_arrow_right_or_arrow_', 'Station tabs: use Arrow Right or Arrow Left, or Arrow Down or Arrow Up, to move between unlocked stations. Press Home for the briefing or End for the last unlocked station.')),

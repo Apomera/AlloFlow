@@ -7453,7 +7453,7 @@
             className: 'flex items-center gap-3 mb-3 flex-wrap rounded-2xl border px-3.5 py-2.5 shadow-sm ' + (ctx.isContrast ? 'border-white' : 'border-lime-200 bg-white'),
             style: ctx.isContrast ? { background: '#000000' } : (isDarkMode ? { background: '#0f172a', borderColor: '#334155', color: '#f8fafc' } : undefined)
           },
-            !ctx.embedded && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'min-h-[40px] min-w-[40px] transition-colors p-1.5 hover:bg-slate-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2', 'aria-label': __alloT('stem.chembalance.back_to_tools', 'Back to tools') },
+            !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'min-h-[40px] min-w-[40px] transition-colors p-1.5 hover:bg-slate-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2', 'aria-label': __alloT('stem.chembalance.back_to_tools', 'Back to tools') },
               h(ArrowLeft, { size: 18, className: 'text-slate-600' })
             ),
             React.createElement('svg', { viewBox: '0 0 64 64', width: 40, height: 40, 'aria-hidden': 'true', focusable: 'false', style: { flexShrink: 0, borderRadius: 10 } },

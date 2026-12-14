@@ -12240,11 +12240,14 @@ var TRAUMA_INFORMED_ADVOCACY = [
         if (announceToSR) announceToSR('Scripted practice started: ' + (s.title || advTs.from) + '.');
       };
 
+      var extraAdvTabs = tabs.slice(8);
+      var showMoreAdvTabs = !!d.showMoreTabs || extraAdvTabs.some(function(t) { return t.id === activeTab; });
+      var visibleAdvTabs = (showMoreAdvTabs || extraAdvTabs.length === 0) ? tabs : tabs.slice(0, 8);
       var tabBar = h('div', {
         style: { display: 'flex', gap: 2, padding: '10px 12px', borderBottom: '1px solid #334155', overflowX: 'auto', WebkitOverflowScrolling: 'touch', alignItems: 'center' }
       },
         h('div', { role: 'tablist', 'aria-label': 'Self-Advocacy tabs', style: { display: 'flex', gap: 4 } },
-          tabs.map(function(t, idx) {
+          visibleAdvTabs.map(function(t, idx) {
           var isActive = activeTab === t.id;
           return h('button', { type: 'button', 'aria-label': t.label,
             key: t.id,
@@ -12255,16 +12258,16 @@ var TRAUMA_INFORMED_ADVOCACY = [
             onKeyDown: function(ev) {
               if (isImeComposing(ev)) return;
               var nextIdx = idx;
-              if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') nextIdx = (idx + 1) % tabs.length;
-              else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+              if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') nextIdx = (idx + 1) % visibleAdvTabs.length;
+              else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') nextIdx = (idx - 1 + visibleAdvTabs.length) % visibleAdvTabs.length;
               else if (ev.key === 'Home') nextIdx = 0;
-              else if (ev.key === 'End') nextIdx = tabs.length - 1;
+              else if (ev.key === 'End') nextIdx = visibleAdvTabs.length - 1;
               else return;
               ev.preventDefault();
-              upd('activeTab', tabs[nextIdx].id);
+              upd('activeTab', visibleAdvTabs[nextIdx].id);
               if (soundEnabled) sfxClick();
               setTimeout(function() {
-                var el = document.getElementById('adv-tab-' + tabs[nextIdx].id);
+                var el = document.getElementById('adv-tab-' + visibleAdvTabs[nextIdx].id);
                 if (el) el.focus();
               }, 0);
             },
@@ -12276,6 +12279,12 @@ var TRAUMA_INFORMED_ADVOCACY = [
           }, t.label);
           })
         ),
+        extraAdvTabs.length > 0 && h('button', {
+          key: '__more', type: 'button', 'data-sel-more-tabs': 'true',
+          'aria-expanded': showMoreAdvTabs ? 'true' : 'false',
+          onClick: function() { upd('showMoreTabs', !showMoreAdvTabs); },
+          style: { minHeight: 44, padding: '8px 12px', borderRadius: 8, border: '1px dashed #475569', cursor: 'pointer', background: 'transparent', color: _advFg('#cbd5e1'), fontWeight: 600, fontSize: 12, whiteSpace: 'nowrap', flexShrink: 0 }
+        }, showMoreAdvTabs ? '\u25BE Fewer tabs' : '\u25B8 More (' + extraAdvTabs.length + ')'),
         h('button', { type: 'button', 'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled, onClick: function() { upd('soundEnabled', !soundEnabled); }, style: { marginLeft: 'auto', minWidth: 44, minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, padding: '8px', color: _advFg('#94a3b8'), display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }, title: soundEnabled ? 'Mute' : 'Unmute' }, soundEnabled ? '\uD83D\uDD0A' : '\uD83D\uDD07'),
         h('button', { type: 'button', 'aria-label': Object.keys(earnedBadges).length + '/' + shownBadges.length + ' badges earned', 'aria-expanded': !!showBadgesPanel, onClick: function() { upd('showBadgesPanel', !showBadgesPanel); }, style: { minWidth: 44, minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', fontSize: 16, padding: '8px', color: _advFg('#94a3b8'), position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 } },
           '\uD83C\uDFC5',

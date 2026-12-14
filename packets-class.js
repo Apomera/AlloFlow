@@ -11,7 +11,7 @@
   const previews = [];
   let group, variants = [], page = 'class', busy = false, requiresReview = false;
   let pendingTitle;
-  let client, tracking, reopening = false, remaining = [], timer, polling, lastCheck = 0;
+  let client, tracking, reopening = false, remaining = [], timer, polling, lastCheck = 0, liteClassRoster = null;
   let prepared, filePlan, fileFrom, lastReviewData;
   const links = new Map(), submissions = new Map(), latest = new Map(), closed = new Set();
   const many = (n, one, more) => n + ' ' + (n === 1 ? one : more || one + 's');
@@ -1785,11 +1785,40 @@
     $('refresh').disabled = false;
     fileFrom = null;
     links.clear(); latest.clear(); submissions.clear(); closed.clear();
-    client = null; tracking = null; remaining = [];
+    client = null; tracking = null; remaining = []; liteClassRoster = null;
+    if ($('lite-class-qr')) show('lite-class-qr', false);
+    if ($('lite-class-qr-status')) say('lite-class-qr-status', '');
+    if ($('lite-class-pin-banner')) { show('lite-class-pin-banner', false); say('lite-class-pin-banner', ''); }
+    if ($('lite-pin-opt')) show('lite-pin-opt', false);
+    if ($('lite-use-pin')) $('lite-use-pin').checked = false;
     $('endpoint').value = $('owner').value = '';
     say('receipt', '');
     say('return-checked', '');
     $('return-more').open = false;
+  }
+  function readSavedAlloFlowMailbox() {
+    try {
+      const url = (localStorage.getItem('alloflow_session_mailbox_url') || '').trim();
+      const admin = (localStorage.getItem('alloflow_session_mailbox_admin') || '').trim();
+      if (!url || !admin) return null;
+      return { url, admin, isLite: admin.startsWith('lite1_') };
+    } catch (_) { return null; }
+  }
+  function configureLifeOptions(mode) {
+    const select = $('life');
+    if (!select) return;
+    select.textContent = '';
+    const choices = mode === 'lite'
+      ? [['1', '1 hour'], ['2', '2 hours'], ['4', '4 hours'], ['6', '6 hours (max for Lite)']]
+      : [['1', '1 day'], ['7', '7 days'], ['14', '14 days']];
+    const defaultVal = mode === 'lite' ? '4' : '7';
+    for (const [val, label] of choices) {
+      const opt = doc.createElement('option');
+      opt.value = val;
+      opt.textContent = label;
+      if (val === defaultVal) opt.selected = true;
+      select.appendChild(opt);
+    }
   }
   function share(reopen) {
     reopening = reopen;
@@ -1798,6 +1827,12 @@
     show('offline', !reopen);
     show('credentials', true);
     show('publishing', false);
+    const saved = readSavedAlloFlowMailbox();
+    const savedBtn = $('use-saved-mailbox');
+    if (savedBtn) {
+      show('use-saved-mailbox', !!saved);
+      if (saved) savedBtn.textContent = saved.isLite ? 'Use my saved AlloFlow Mailbox (Lite · same-day)' : 'Use my saved AlloFlow Mailbox (Full · Drive)';
+    }
     $('connected').open = reopen;
     $('share-panel').querySelector('h2').textContent = reopen ? 'Reconnect to check returns' : 'Share with students';
     $('connected').querySelector('summary').textContent = reopen ? 'Connect to the same Class Mailbox' : 'Make private links with automatic returns · Pilot';
@@ -1805,21 +1840,44 @@
   }
   $('return').onclick = () => { reset(); go(reopening ? 'class' : 'review'); };
   $('reopen').onclick = () => openTeacherFiles('tracking-file');
-  $('connect').onclick = () => task(async () => {
+  async function connectMailboxWith(url, token) {
     if (!w.isSecureContext || !/^https?:$/.test(location.protocol)) throw Error('Open the trusted HTTPS version of Packets to connect.');
-    const url = $('endpoint').value.trim(), token = $('owner').value.trim();
-    $('owner').value = '';
     const mailboxHash = w.AlloWordSoundsTakeHome.sha256(url).hex;
     if (reopening && mailboxHash !== tracking.mailboxHash) throw Error('Use the mailbox address that created these links.');
     say('notice', 'Connecting to your Class Mailbox…');
     client = await service.connect(url, token);
-    if (reopening) return dashboard();
+    if (reopening) {
+      if (client.mode === 'lite') throw Error('Mailbox Lite sessions stay active only in the original browser tab and cannot be reopened from a tracking file.');
+      return dashboard();
+    }
     tracking = { kind: 'alloflow-packets-assignment', version: 1, mailboxHash, rows: [] };
     remaining = variants.flatMap(v => v.codes.map(code => ({ code, variant: v })));
+    configureLifeOptions(client.mode);
+    if ($('lite-pin-opt')) show('lite-pin-opt', client.mode === 'lite');
+    const modeNote = $('mailbox-mode-note');
+    if (modeNote) {
+      show('mailbox-mode-note', true);
+      modeNote.textContent = client.mode === 'lite'
+        ? 'Connected to Mailbox Lite (encrypted, no Drive storage). Links stay open up to 6 hours — keep this tab open or save results before closing.'
+        : 'Connected to Full Class Mailbox (Drive-backed, 1–14 days).';
+    }
     show('credentials', false);
     show('offline', false);
     show('publishing', true);
+  }
+  $('connect').onclick = () => task(async () => {
+    const url = $('endpoint').value.trim(), token = $('owner').value.trim();
+    $('owner').value = '';
+    await connectMailboxWith(url, token);
   });
+  if ($('use-saved-mailbox')) {
+    $('use-saved-mailbox').onclick = () => task(async () => {
+      const saved = readSavedAlloFlowMailbox();
+      if (!saved) throw Error('No saved AlloFlow Mailbox found in this browser.');
+      await connectMailboxWith(saved.url, saved.admin);
+    });
+  }
+
   (function initMailboxWizard() {
     const genBtn = $('mb-gen-script'), copyCodeBtn = $('mb-copy-code'), copyManifestBtn = $('mb-copy-manifest');
     const saveConnBtn = $('mb-save-conn'), loadConnBtn = $('mb-load-conn'), connInput = $('mb-conn-file');
@@ -1960,6 +2018,7 @@
       };
     }
   })();
+
   $('cancel').onclick = () => { reset(); share(false); };
   function clearExample() {
     // Even when testing the mailbox with the sample roster, only actual returns belong in this review.
@@ -1969,21 +2028,60 @@
       refreshRoll();
     }
   }
+  const classScan = w.AlloPacketClassScan ? w.AlloPacketClassScan.mount({
+    $, say, show,
+    linkFor: card => card && card.url,
+    shared: () => {}
+  }) : null;
   function dashboard() {
     clearExample();
     go('dashboard');
+    if ($('lite-class-qr')) show('lite-class-qr', !!(liteClassRoster && liteClassRoster.url));
+    if ($('lite-class-pin-banner')) {
+      const hasPin = !!(liteClassRoster && liteClassRoster.pin);
+      show('lite-class-pin-banner', hasPin);
+      say('lite-class-pin-banner', hasPin ? ('Class PIN for the board: ' + liteClassRoster.pin) : '');
+    }
+    if ($('lite-class-qr-status')) say('lite-class-qr-status', '');
     draw();
     clearInterval(timer);
     timer = setInterval(() => { if (page === 'dashboard' && !doc.hidden && !busy) refresh(); }, 60000);
     lastCheck = Date.now();
     if (reopening) refresh();
   }
+  if ($('show-class-qr')) {
+    $('show-class-qr').onclick = () => {
+      if (!liteClassRoster || !liteClassRoster.url || !classScan) return;
+      classScan.open({
+        code: liteClassRoster.pin ? ('Class practice · PIN ' + liteClassRoster.pin) : 'Class practice',
+        isClassQr: true,
+        openLink: true,
+        expires: Date.parse(liteClassRoster.expiresAt),
+        row: $('lite-class-qr'),
+        manual: $('lite-class-qr-status'),
+        url: liteClassRoster.url
+      });
+    };
+  }
+  if ($('copy-class-link')) {
+    $('copy-class-link').onclick = async () => {
+      if (!liteClassRoster || !liteClassRoster.url) return;
+      try {
+        await navigator.clipboard.writeText(liteClassRoster.url);
+        say('lite-class-qr-status', 'Class link copied! Paste it into Google Classroom, LMS, or chat.');
+      } catch (_) {
+        say('lite-class-qr-status', 'Could not copy automatically. Use Show class QR or select a student link below.');
+      }
+    };
+  }
   async function publish() {
-    const end = new Date(Date.now() + Number($('life').value) * 86400000).toISOString();
+    const unitMs = client && client.mode === 'lite' ? 3600000 : 86400000;
+    const end = new Date(Date.now() + Number($('life').value) * unitMs).toISOString();
     // Deduplicate large shared media (audio/images/recordings) once per multi-student variant.
     const sharedByVariant = new Map();
     const countByVariant = new Map();
     for (const item of remaining) countByVariant.set(item.variant, (countByVariant.get(item.variant) || 0) + 1);
+
     while (remaining.length) {
       say('notice', 'Preparing private links. ' + many(remaining.length, 'student') + ' left…');
       const { code, variant } = remaining[0];
@@ -2024,6 +2122,26 @@
       links.set(result.packId, url.href);
       tracking.rows.push({ packId: result.packId, expiresAt: result.expiresAt, code, focus: variant.profile.focus, total: variant.ready.total });
       remaining.shift();
+    }
+    liteClassRoster = null;
+    if (client && client.mode === 'lite' && typeof client.publishClassRoster === 'function' && tracking.rows.length > 0) {
+      try {
+        say('notice', 'Creating one shared class QR and link…');
+        const rosterEntries = tracking.rows.map(r => {
+          const href = links.get(r.packId);
+          return href ? { code: r.code, fragment: new URL(href).hash } : null;
+        }).filter(Boolean);
+        if (rosterEntries.length > 0) {
+          let pin = '';
+          if ($('lite-use-pin')?.checked && w.crypto?.getRandomValues) {
+            pin = String(1000 + (w.crypto.getRandomValues(new Uint32Array(1))[0] % 9000));
+          }
+          const roster = await client.publishClassRoster(rosterEntries, end, pin ? { pin } : undefined);
+          const classUrl = new URL('packets-lesson.html', location.href);
+          classUrl.hash = roster.fragment;
+          liteClassRoster = { ...roster, url: classUrl.href };
+        }
+      } catch (_) { liteClassRoster = null; }
     }
     drafts.completed();
     dashboard();

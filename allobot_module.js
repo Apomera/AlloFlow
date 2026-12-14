@@ -2103,11 +2103,13 @@ const AlloBot = React.memo(React.forwardRef(({
       window.removeEventListener("alloflow-bottom-chrome-change", syncBottomChrome);
     };
   }, [showStemLab, mood]);
-  const phoneRestWanted = position.x === ALLOBOT_DEFAULT_REST.x && position.y === ALLOBOT_DEFAULT_REST.y && viewportWidth < ALLOBOT_PHONE_MAX_WIDTH;
+  const isDefaultRest = position.x === ALLOBOT_DEFAULT_REST.x && position.y === ALLOBOT_DEFAULT_REST.y;
+  const phoneRestWanted = isDefaultRest && viewportWidth < ALLOBOT_PHONE_MAX_WIDTH;
+  const desktopHeaderClearWanted = isDefaultRest && viewportWidth >= ALLOBOT_PHONE_MAX_WIDTH;
   const [phoneRestTop, setPhoneRestTop] = useState(0);
   const phoneRestAppliedRef = useRef(0);
   useEffect(() => {
-    if (!phoneRestWanted || typeof window === "undefined" || typeof document === "undefined") {
+    if (!phoneRestWanted && !desktopHeaderClearWanted || typeof window === "undefined" || typeof document === "undefined") {
       setPhoneRestTop(0);
       return void 0;
     }
@@ -2122,10 +2124,18 @@ const AlloBot = React.memo(React.forwardRef(({
         const area = document.getElementById("allo-resource");
         const header = document.querySelector("header.allo-premium-header");
         targets = [area, header].filter(Boolean);
-        const rect = area ? area.getBoundingClientRect() : null;
-        if (rect && rect.width > 0 && rect.height > 0 && rect.top > 0) {
-          const top = Math.ceil(rect.top) + ALLOBOT_VIEWPORT_GUTTER;
-          if (top <= (window.innerHeight || 768) / 2) next = top;
+        if (phoneRestWanted) {
+          const rect = area ? area.getBoundingClientRect() : null;
+          if (rect && rect.width > 0 && rect.height > 0 && rect.top > 0) {
+            const top = Math.ceil(rect.top) + ALLOBOT_VIEWPORT_GUTTER;
+            if (top <= (window.innerHeight || 768) / 2) next = top;
+          }
+        } else if (desktopHeaderClearWanted) {
+          const headerRect = header ? header.getBoundingClientRect() : null;
+          if (headerRect && headerRect.width > 0 && headerRect.height > 0 && headerRect.bottom > ALLOBOT_DEFAULT_REST.y) {
+            const top = Math.ceil(headerRect.bottom) + ALLOBOT_VIEWPORT_GUTTER;
+            if (top <= (window.innerHeight || 768) / 2) next = top;
+          }
         }
       } catch (_) {
       }
@@ -2151,7 +2161,7 @@ const AlloBot = React.memo(React.forwardRef(({
       if (observer) observer.disconnect();
       window.removeEventListener("resize", schedule);
     };
-  }, [phoneRestWanted, activeView, generatedContent, isStudentMode, showStemLab]);
+  }, [phoneRestWanted, desktopHeaderClearWanted, activeView, generatedContent, isStudentMode, showStemLab]);
   const [keyboardMoveStatus, setKeyboardMoveStatus] = useState("");
   const [isHovered, setIsHovered] = useState(false);
   const [isControlFocused, setIsControlFocused] = useState(false);
@@ -4544,8 +4554,10 @@ const AlloBot = React.memo(React.forwardRef(({
   const safeViewportW = Number.isFinite(viewportWidth) && viewportWidth > 120 ? viewportWidth : 1024;
   const bottomSafeMaxTop = !isDragging && bottomChromeClearance > 0 ? Math.max(26, safeViewportH - bottomChromeClearance - ALLOBOT_POSITION_EXTENT) : Infinity;
   const phoneRestApplied = !isDragging && phoneRestWanted && phoneRestTop > baseTop;
-  phoneRestAppliedRef.current = phoneRestApplied ? phoneRestTop : 0;
-  const clearedBaseTop = Math.min(phoneRestApplied ? phoneRestTop : baseTop, bottomSafeMaxTop);
+  const desktopHeaderClearApplied = !isDragging && desktopHeaderClearWanted && phoneRestTop > baseTop;
+  const restClearApplied = phoneRestApplied || desktopHeaderClearApplied;
+  phoneRestAppliedRef.current = restClearApplied ? phoneRestTop : 0;
+  const clearedBaseTop = Math.min(restClearApplied ? phoneRestTop : baseTop, bottomSafeMaxTop);
   const renderedTop = touchControlsVisible ? Math.min(Math.max(26, clearedBaseTop), Math.max(26, Math.min(safeViewportH - 94, bottomSafeMaxTop))) : clearedBaseTop;
   const renderedRight = touchControlsVisible ? Math.min(Math.max(26, baseRight), Math.max(26, safeViewportW - 94)) : baseRight;
   return /* @__PURE__ */ React.createElement("aside", { "aria-label": t("bot.assistant_landmark") || "AlloBot assistant" }, /* @__PURE__ */ React.createElement("p", { id: moveInstructionsId, className: "sr-only" }, t("bot.move_instructions") || "Use the arrow keys to move AlloBot. Hold Shift with an arrow key for a larger step."), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, keyboardMoveStatus), /* @__PURE__ */ React.createElement("style", null, `
@@ -5155,6 +5167,7 @@ const AlloBot = React.memo(React.forwardRef(({
       "data-help-key": "bot_avatar",
       "data-allobot-hud-lift": hudHeadroomLift > 0 ? String(hudHeadroomLift) : void 0,
       "data-allobot-phone-rest": phoneRestApplied ? "true" : void 0,
+      "data-allobot-header-clear": desktopHeaderClearApplied ? "true" : void 0,
       "data-allobot-bottom-clearance": bottomChromeClearance > 0 ? String(bottomChromeClearance) : void 0,
       "aria-keyshortcuts": isSleeping ? void 0 : "ArrowLeft ArrowRight ArrowUp ArrowDown",
       "aria-describedby": isSleeping ? void 0 : moveInstructionsId,

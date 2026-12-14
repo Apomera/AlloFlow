@@ -1705,6 +1705,9 @@
           'aria-label': 'Family note language for Word scan report',
           'data-qr-family-lang': '1',
         });
+        langSel.style.maxWidth = '100%';
+        langSel.style.minWidth = '0';
+        langSel.style.boxSizing = 'border-box';
         QR_FAMILY_LANGS.forEach(function (pair) {
           langSel.appendChild(makeEl('option', { value: pair[0], text: pair[1] }));
         });

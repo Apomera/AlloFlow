@@ -170,8 +170,6 @@
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { if (typeof setSelHubTool === 'function') setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { minHeight: 44, background: _cobSoftBg('rgba(255,255,255,0.05)', '#f1f5f9'), border: '1px solid ' + _cobBd('#334155'), borderRadius: 8, padding: '8px 12px', cursor: 'pointer', color: _cobFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _cobFg('#c4b5fd'), fontSize: 22, fontWeight: 900 } }, '⚖️ Cost-Benefit Grid'),
             h('div', { style: { fontSize: 12, color: _cobFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'A 2x2 decision-making grid for when emotion is pushing one direction.')

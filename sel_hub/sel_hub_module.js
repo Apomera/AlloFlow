@@ -3004,12 +3004,16 @@
       }, []);
 
       // First-run ephemeral explainer: show on hub open if never seen.
+      // Teachers remember dismissal in localStorage (once per device); students keep sessionStorage for shared devices.
       React.useEffect(function() {
         if (!showSelHub) return;
         var seen = false;
         try { seen = sessionStorage.getItem('alloflow_sel_seen_ephemeral_explainer') === '1'; } catch (e) {}
+        if (!seen && selTeacherView) {
+          try { seen = localStorage.getItem('alloflow_sel_seen_ephemeral_explainer') === '1'; } catch (e) {}
+        }
         if (!seen) setShowEphemeralExplainer(true);
-      }, [showSelHub]);
+      }, [showSelHub, selTeacherView]);
 
       // Track user activity (pointer / key / touch) so the 20-min idle
       // check measures *active* use, not wall-clock time.
@@ -3059,6 +3063,7 @@
               var _dismissNow = Date.now();
               try {
                 sessionStorage.setItem('alloflow_sel_seen_ephemeral_explainer', '1');
+                if (selTeacherView) localStorage.setItem('alloflow_sel_seen_ephemeral_explainer', '1');
                 sessionStorage.setItem('alloflow_sel_last_export_at', String(_dismissNow));
               } catch (err) {}
               _lastActivityRef.current = _dismissNow;
@@ -5189,6 +5194,7 @@
                 var _gotItNow = Date.now();
                 try {
                   sessionStorage.setItem('alloflow_sel_seen_ephemeral_explainer', '1');
+                  if (selTeacherView) localStorage.setItem('alloflow_sel_seen_ephemeral_explainer', '1');
                   sessionStorage.setItem('alloflow_sel_last_export_at', String(_gotItNow));
                 } catch (e) {}
                 // Reset the activity timer so the 20-min re-prompt

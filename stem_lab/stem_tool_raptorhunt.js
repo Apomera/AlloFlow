@@ -14057,7 +14057,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('p', null, h('a', { href: 'https://link.springer.com/article/10.1186/s13213-024-01759-6', target: '_blank', rel: 'noopener noreferrer' }, 'Caprari et al., 2024 · pellet morphological observations and minimum counts')), h('p', null, h('a', { href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3889517/', target: '_blank', rel: 'noopener noreferrer' }, 'Buś et al., 2013 · sided mandible sampling')))));
   }
 
-  window.StemLab.registerTool('raptorHunt', {
+  window.StemLab.registerTool('raptorHunt', { color: 'amber',
     title: 'Raptor Hunt: Predator Physics + Biology',
     label: 'Raptor Hunt: Predator Physics + Biology',
     description: 'Three.js stoop simulator + deep science of raptor hunt mechanics: talon grip force, vision, flight physics, silent flight, and the DDT-era recovery story. 20-species roster from peregrine to harpy.',

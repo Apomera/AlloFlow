@@ -10282,8 +10282,8 @@
               className: "flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold transition-all " +
                 (_showStationBuilder ? "bg-indigo-600 text-white" : "bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100")
             }, "\uD83D\uDCCC", _showStationBuilder ? "Close Builder" : "Create Station"),
-            // Shareable Cloudflare links toggle for all browsing users
-            React.createElement("button", {
+            // Shareable Cloudflare links toggle (educator authoring only; hidden on student first screen)
+            _stemClassAuthoring && React.createElement("button", {
               type: "button",
               className: "stem-direct-link-btn flex items-center gap-1.5 min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all",
               "data-stem-catalog-links-toggle": "true",
@@ -11608,6 +11608,7 @@
             setStemLabTab: _safeSetStemLabTab,
             stemLabTab: stemLabTab,
             stemLabTool: stemLabTool,
+            hostOwnsBack: true,
             toolSnapshots: toolSnapshots,
             setToolSnapshots: _safeSetToolSnapshots,
             activeProfileId: typeof activeProfileId === 'string' ? activeProfileId : '',

@@ -19513,7 +19513,7 @@ var CLASSIFY_CASES = [
   })();
   // end WCAG 1.4.3 high contrast
   if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function')
-  window.StemLab.registerTool('dinoLab', {
+  window.StemLab.registerTool('dinoLab', { color: 'lime',
     name: 'Dino Lab',
     label: 'Dino Lab',
     icon: '🦕',

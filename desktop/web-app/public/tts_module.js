@@ -1908,7 +1908,7 @@ const createTTS = deps => {
     // that cascade; the provider servers stay second for setups that run them.
     var _providerHandlesTts = _provTtsEarly === 'browser' || _provTtsEarly === 'off' || _provTtsEarly === 'auto' && _provIsLocalAI;
     var _explicitPiperPreferred = _preferOfflineNonEnglishPiper(languageToTTSCode(_language), _requestedVoice);
-    if (_explicitPiperPreferred && !_providerHandlesTts) {
+    if (_explicitPiperPreferred && _provTtsEarly !== 'browser' && _provTtsEarly !== 'off') {
       try {
         const piper = window._piperTTS || (await ensurePiperTts());
         const piperLanguage = languageToTTSCode(_language);

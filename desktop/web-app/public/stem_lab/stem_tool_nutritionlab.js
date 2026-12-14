@@ -19211,7 +19211,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
     return (v == null) ? (fb != null ? fb : k) : v;
   };
 
-  window.StemLab.registerTool('nutritionLab', {
+  window.StemLab.registerTool('nutritionLab', { color: 'green',
     name: 'NutritionLab — Nutrition Science',
     label: 'NutritionLab — Nutrition Science',
     icon: '🥗',

@@ -3985,6 +3985,10 @@
     const onUsePeerShowcaseResponse = typeof props.onUsePeerShowcaseResponse === 'function'
       ? props.onUsePeerShowcaseResponse
       : null;
+    const onSendToTeachingWorkspace = typeof props.onSendToTeachingWorkspace === 'function'
+      ? props.onSendToTeachingWorkspace
+      : null;
+    const [curatedRowKeys, setCuratedRowKeys] = React.useState({});
     const onActivitySnapshot = typeof props.onActivitySnapshot === 'function' ? props.onActivitySnapshot : null;
     // Off by default: the shell must explicitly opt this session into Q&A.
     const sessionQaOptIn = props.enableSessionQa === true;
@@ -6581,16 +6585,47 @@
                     ce('strong', { style: { display: 'block', color: '#1e3a8a', fontSize: '0.73rem' } }, rowAuthorLabel),
                     ce('div', { style: { marginTop: 2, color: '#1e293b', fontSize: '0.78rem', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, row.response)
                   ),
-                  ce('select', {
-                    value: row.status,
-                    disabled: !!peerShowcaseRound,
-                    onChange: function (e) { setFreeTextResponseStatus(row.uid, e.target.value); },
-                    'aria-label': tr('Moderation for') + ' ' + rowAuthorLabel,
-                    style: { minHeight: 44, padding: '0.3rem 0.45rem', borderRadius: 5, border: '1px solid #cbd5e1', background: row.status === 'approved' ? '#dcfce7' : row.status === 'hidden' ? '#f1f5f9' : '#fff7ed', fontSize: '0.72rem', fontWeight: 800 }
-                  },
-                    ce('option', { value: 'pending' }, tr('Hold')),
-                    ce('option', { value: 'approved' }, tr('Approve')),
-                    ce('option', { value: 'hidden' }, tr('Hide'))
+                  ce('div', { style: { display: 'flex', alignItems: 'center', gap: 5 } },
+                    onSendToTeachingWorkspace && row.response ? (function () {
+                      const curateKey = 'poll-' + (activePoll && activePoll.id ? activePoll.id : 'live') + '-' + rowIdx;
+                      const isCurated = !!curatedRowKeys[curateKey];
+                      return ce('button', {
+                        type: 'button',
+                        'data-poll-send-to-teaching-workspace': row.uid,
+                        'aria-pressed': isCurated,
+                        onClick: function () {
+                          onSendToTeachingWorkspace({
+                            id: curateKey,
+                            text: row.response,
+                          });
+                          setCuratedRowKeys(function (prev) { return Object.assign({}, prev, { [curateKey]: true }); });
+                        },
+                        'aria-label': (isCurated ? tr('Sent to Teaching Workspace') : tr('Send response to Teaching Workspace curation')) + ' ' + rowAuthorLabel,
+                        style: {
+                          minHeight: 44,
+                          padding: '0.3rem 0.55rem',
+                          borderRadius: 6,
+                          border: isCurated ? '1px solid #16a34a' : '1px solid #0d9488',
+                          background: isCurated ? '#dcfce7' : '#f0fdfa',
+                          color: isCurated ? '#166534' : '#115e59',
+                          fontSize: '0.72rem',
+                          fontWeight: 800,
+                          cursor: 'pointer',
+                          whiteSpace: 'nowrap',
+                        }
+                      }, isCurated ? ('✓ ' + tr('Curated')) : ('🎬 ' + tr('Curate')));
+                    })() : null,
+                    ce('select', {
+                      value: row.status,
+                      disabled: !!peerShowcaseRound,
+                      onChange: function (e) { setFreeTextResponseStatus(row.uid, e.target.value); },
+                      'aria-label': tr('Moderation for') + ' ' + rowAuthorLabel,
+                      style: { minHeight: 44, padding: '0.3rem 0.45rem', borderRadius: 5, border: '1px solid #cbd5e1', background: row.status === 'approved' ? '#dcfce7' : row.status === 'hidden' ? '#f1f5f9' : '#fff7ed', fontSize: '0.72rem', fontWeight: 800 }
+                    },
+                      ce('option', { value: 'pending' }, tr('Hold')),
+                      ce('option', { value: 'approved' }, tr('Approve')),
+                      ce('option', { value: 'hidden' }, tr('Hide'))
+                    )
                   )
                 );
               })

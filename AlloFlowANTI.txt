@@ -17709,7 +17709,8 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     loadModule('KeyConceptMapModule', 'https://alloflow-cdn.pages.dev/key_concept_map_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
     loadModule('UtilsPure', 'https://alloflow-cdn.pages.dev/utils_pure_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
     loadModule('GeminiAPI', 'https://alloflow-cdn.pages.dev/gemini_api_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
-    loadModule('TTS', 'https://alloflow-cdn.pages.dev/tts_module.js?v=08d2c10a');
+    loadModule('TTS', 'https://alloflow-cdn.pages.dev/tts_module.js?v=7c08a180');
+
     loadModule('Personas', 'https://alloflow-cdn.pages.dev/personas_module.js?v=5dfa9c71');
     loadModule('Export', 'https://alloflow-cdn.pages.dev/export_module.js?v=0a721c21');
     loadModule('MiscComponents', 'https://alloflow-cdn.pages.dev/misc_components_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
@@ -17828,13 +17829,14 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyQuickStartWizard = function() {
       loadModule('QuickStartWizard', 'https://alloflow-cdn.pages.dev/quickstart_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
     };
-    loadModule('AlloBot', 'https://alloflow-cdn.pages.dev/allobot_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
+    loadModule('AlloBot', 'https://alloflow-cdn.pages.dev/allobot_module.js?v=58c14ae5');
     loadModule('TeacherModule', 'https://alloflow-cdn.pages.dev/teacher_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
     window.__alloLazyStoryForge = () => { loadModule('StoryForge', 'https://alloflow-cdn.pages.dev/story_forge_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazyLitLab = () => { loadModule('LitLab', 'https://alloflow-cdn.pages.dev/story_stage_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazyLearningWebExplorer = () => { loadModule('LearningWebExplorer', 'https://alloflow-cdn.pages.dev/learning_web_explorer_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazyMindMap = () => { loadModule('MindMap', 'https://alloflow-cdn.pages.dev/mind_map_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazyPoetTree = () => { loadModule('PoetTree', 'https://alloflow-cdn.pages.dev/poet_tree_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
+
     window.__alloLazyResearchHub = () => { loadModule('ResearchHub', 'https://alloflow-cdn.pages.dev/research_hub_module.js'); loadModule('ResearchLaneScientific', 'https://alloflow-cdn.pages.dev/research_lane_scientific_module.js'); loadModule('ResearchLaneEngineering', 'https://alloflow-cdn.pages.dev/research_lane_engineering_module.js'); loadModule('ResearchLaneHumanities', 'https://alloflow-cdn.pages.dev/research_lane_humanities_module.js'); loadModule('ResearchHubEducator', 'https://alloflow-cdn.pages.dev/research_hub_educator_module.js'); };
     window.__alloLazyVisualPanel = () => { loadModule('VisualPanelModule', 'https://alloflow-cdn.pages.dev/visual_panel_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     if (window.__alloVisualPanelRequested) window.__alloLazyVisualPanel();
@@ -18015,24 +18017,28 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyEndSessionPreview = () => { loadModule('EndSessionPreview', 'https://alloflow-cdn.pages.dev/view_end_session_preview_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazyAssignmentCenter = () => { loadModule('AssignmentCenter', 'https://alloflow-cdn.pages.dev/view_assignment_center_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazyMailboxScriptSource = () => { loadModule('MailboxScriptSource', 'https://alloflow-cdn.pages.dev/mailbox_script_source_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
-    window.__alloLazyLiveSessionDockView = () => { loadModule('LiveSessionDockView', 'https://alloflow-cdn.pages.dev/view_live_session_dock_module.js?v=52fe2a52'); };
+    window.__alloLazyLiveSessionDockView = () => { loadModule('LiveSessionDockView', 'https://alloflow-cdn.pages.dev/view_live_session_dock_module.js?v=55392b95'); };
     window.__alloLazyFullPackRunView = () => { loadModule('FullPackRunView', 'https://alloflow-cdn.pages.dev/view_full_pack_run_module.js?v=18769d73'); };
-    window.__alloLazyLessonMapView = () => { loadModule('LessonMapView', 'https://alloflow-cdn.pages.dev/view_lesson_map_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
+    window.__alloLazyLessonMapView = () => { loadModule('LessonMapView', 'https://alloflow-cdn.pages.dev/view_lesson_map_module.js?v=f57ef015'); };
     window.__alloLazyLiveShareView = () => { loadModule('LiveShareView', 'https://alloflow-cdn.pages.dev/live_share_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
-    window.__alloLazyShareSessionSurfaces = () => { loadModule('ShareSessionSurfaces', 'https://alloflow-cdn.pages.dev/view_share_session_surfaces_module.js?v=82d03941'); };
+    window.__alloLazyShareSessionSurfaces = () => { loadModule('ShareSessionSurfaces', 'https://alloflow-cdn.pages.dev/view_share_session_surfaces_module.js?v=d4a8c715'); };
     window.__alloLazyCanvasRecoveryDialogView = () => { loadModule('CanvasRecoveryDialogView', 'https://alloflow-cdn.pages.dev/view_canvas_recovery_dialog_module.js?v=f1e4016d'); };
     window.__alloLazyColdPathSurfaces = () => { loadModule('ColdPathSurfaces', 'https://alloflow-cdn.pages.dev/view_cold_path_surfaces_module.js?v=3990a2d4'); };
-    window.__alloLazyResourceContext = () => { loadModule('ResourceContext', 'https://alloflow-cdn.pages.dev/view_resource_context_module.js?v=eaa10185'); };
-    window.__alloLazyColdPathScreens = () => { loadModule('ColdPathScreens', 'https://alloflow-cdn.pages.dev/view_cold_path_screens_module.js?v=387489da'); };
+    window.__alloLazyResourceContext = () => { loadModule('ResourceContext', 'https://alloflow-cdn.pages.dev/view_resource_context_module.js?v=94e75a1f'); };
+    window.__alloLazyColdPathScreens = () => { loadModule('ColdPathScreens', 'https://alloflow-cdn.pages.dev/view_cold_path_screens_module.js?v=8293b1aa'); };
     window.__alloLazyVideoStudioHostBridgeView = () => { loadModule('VideoStudioHostBridgeView', 'https://alloflow-cdn.pages.dev/video_studio_host_bridge_module.js?v=9243ecef'); };
     window.__alloLazyDirectionsResult = () => { loadModule('DirectionsResult', 'https://alloflow-cdn.pages.dev/view_directions_result_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
-    window.__alloLazySessionModal = () => { loadModule('SessionModal', 'https://alloflow-cdn.pages.dev/view_session_modal_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); try { window.__alloLazyEndSessionPreview(); } catch (_) {} };
+    window.__alloLazySessionModal = () => { loadModule('SessionModal', 'https://alloflow-cdn.pages.dev/view_session_modal_module.js?v=6508e196'); try { window.__alloLazyEndSessionPreview(); } catch (_) {} };
+    window.__alloLazyTeachingWorkspaceCore = () => { loadModule('TeachingWorkspaceCore', 'https://alloflow-cdn.pages.dev/teaching_workspace_core_module.js?v=400434f3'); };
+    window.__alloLazyTeachingWorkspaceView = () => { try { window.__alloLazyTeachingWorkspaceCore(); } catch (_) {} loadModule('TeachingWorkspaceView', 'https://alloflow-cdn.pages.dev/view_teaching_workspace_module.js?v=d95a7f4d'); };
+
     window.__alloLazySocraticChat = () => { loadModule('SocraticChat', 'https://alloflow-cdn.pages.dev/view_socratic_chat_module.js?v=dedee07a'); };
     window.__alloLazyGlobalLevelUpModal = () => { loadModule('GlobalLevelUpModal', 'https://alloflow-cdn.pages.dev/view_global_level_up_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     loadModule('HeaderBar', 'https://alloflow-cdn.pages.dev/view_header_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
     window.__alloLazyGuidedModeBanner = () => { loadModule('GuidedModeBanner', 'https://alloflow-cdn.pages.dev/view_guided_mode_banner_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     if (window.__alloGuidedBannerRequested) window.__alloLazyGuidedModeBanner();
-    loadModule('LiveLessonRun', 'https://alloflow-cdn.pages.dev/view_live_lesson_run_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
+    loadModule('LiveLessonRun', 'https://alloflow-cdn.pages.dev/view_live_lesson_run_module.js?v=c9a42d6b');
+
     loadModule('StudentJoinPanel', 'https://alloflow-cdn.pages.dev/view_student_join_panel_module.js?v=d62c6710');
     loadModule('StudentSaveAdventurePanel', 'https://alloflow-cdn.pages.dev/view_student_save_adventure_module.js?v=594e2acf');
     window.__alloEnsureSidebarTabsNav = () => { loadModule('SidebarTabsNav', 'https://alloflow-cdn.pages.dev/view_sidebar_tabs_nav_module.js?v=533d3309'); };
@@ -18049,10 +18055,11 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazyOpenGrooveStudio = () => { loadModule('OpenGrooveCore', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_core.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); loadModule('OpenGrooveScheduler', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_scheduler.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); loadModule('OpenGrooveAudio', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_audio.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); loadModule('OpenGrooveStudio', 'https://alloflow-cdn.pages.dev/music_studio/open_groove_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazyTimelineStudio = () => { loadModule('TimelineStudio', 'https://alloflow-cdn.pages.dev/timeline_studio_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
     window.__alloLazyLinguaPractice = () => { loadModule('LexicalGraph', 'https://alloflow-cdn.pages.dev/lexical_graph_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); loadModule('LinguaPractice', 'https://alloflow-cdn.pages.dev/lingua_practice_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af'); };
-    window.__alloLazyTestPrepHub = () => { loadModule('TestPrepHub', 'https://alloflow-cdn.pages.dev/test_prep_hub_module.js?v=901a3b35'); };
+    window.__alloLazyTestPrepHub = () => { loadModule('TestPrepHub', 'https://alloflow-cdn.pages.dev/test_prep_hub_module.js?v=ff7fba81'); };
     loadModule('ClozeInteractionPanel', 'https://alloflow-cdn.pages.dev/view_cloze_interaction_panel_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
     loadModule('LabelPositions', 'https://alloflow-cdn.pages.dev/label_positions_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
     loadModule('UILanguageSelector', 'https://alloflow-cdn.pages.dev/ui_language_selector_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
+
     // Fuzzy-match user-typed language strings against known packs (typos, endonyms, variants)
     loadModule('LanguageMatcher', 'https://alloflow-cdn.pages.dev/language_matcher_module.js');
     loadModule('AudioBanks', 'https://alloflow-cdn.pages.dev/audio_banks_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
@@ -18460,7 +18467,6 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         'stem_lab/stem_tool_galaxy.js', 'stem_lab/stem_tool_wave.js', 'stem_lab/stem_tool_artstudio.js', 'stem_lab/stem_tool_sourcebook.js', 'stem_lab/stem_tool_wheelandfire.js',
         'data_kernel_loader.js',
         'stem_lab/stem_tool_datastudio.js', 'stem_lab/stem_tool_coding.js', 'stem_lab/stem_tool_trajectorycomputing.js', 'stem_lab/stem_tool_applab.js',
-        'stem_lab/stem_tool_forge.js',
         'stem_lab/stem_tool_dataplot.js', 'stem_lab/stem_tool_geo.js', 'stem_lab/stem_tool_gisstudio.js', 'stem_lab/stem_tool_titration.js',
         'stem_lab/stem_tool_volume.js', 'stem_lab/stem_tool_numberline.js', 'stem_lab/stem_tool_areamodel.js',
         'stem_lab/stem_tool_arithmetic.js',
@@ -22042,6 +22048,78 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   // the single entry point for live activities; livePollPreset seeds the
   // polling HostPanel composer for one-tap presets like Quick Check and Word Cloud.
   const [showLiveDock, setShowLiveDock] = useState(false);
+  const [showTeachingWorkspace, setShowTeachingWorkspace] = useState(false);
+  const [teachingWorkspaceSequence, setTeachingWorkspaceSequence] = useState(null);
+  const [teachingWorkspaceDigitalSuggestions, setTeachingWorkspaceDigitalSuggestions] = useState([]);
+  const openTeachingWorkspace = React.useCallback((opts = {}) => {
+    try { if (window.__alloLazyTeachingWorkspaceView) window.__alloLazyTeachingWorkspaceView(); } catch (_) {}
+    const items = (Array.isArray(history) ? history : []).filter(item => item && item.id && !TEACHER_ONLY_TYPES.includes(item.type));
+    const glossaryItem = items.find(item => item.type === 'glossary') || null;
+    const firstTermEntry = glossaryItem && glossaryItem.data && (glossaryItem.data.terms || glossaryItem.data.glossary || glossaryItem.data.items)?.[0];
+    const targetTerm = String((firstTermEntry && (firstTermEntry.term || firstTermEntry.word)) || sourceTopic || 'Key Term').trim();
+    const fp = (item) => {
+      try { return window.AlloModules?.ResourceContentFingerprint?.fingerprint?.(item) || ''; } catch (_) { return ''; }
+    };
+    const steps = [];
+    if (items.length) {
+      steps.push({
+        stepId: 'step-observe-' + items[0].id,
+        title: items[0].title || getDefaultTitle(items[0].type) || 'Observe',
+        resourceId: items[0].id,
+        resourceType: items[0].type,
+        resourceFingerprint: fp(items[0]),
+        publicPrompt: 'Observe this lesson material carefully. What stands out to you?',
+        activity: { kind: 'observe', allowPaper: true, allowDigital: true },
+      });
+    }
+    steps.push({
+      stepId: 'step-define-term',
+      title: 'Build a definition: ' + targetTerm,
+      resourceId: glossaryItem ? glossaryItem.id : '',
+      resourceType: glossaryItem ? 'glossary' : '',
+      resourceFingerprint: glossaryItem ? fp(glossaryItem) : '',
+      publicPrompt: 'Write a definition of "' + targetTerm + '" in your own words.',
+      activity: { kind: 'contribute-definition', targetTerm, allowPaper: true, allowDigital: true },
+      paper: { enabled: true, responseLines: 5, includeDiagramSpace: true },
+    });
+    steps.push({
+      stepId: 'step-compare-revise',
+      title: 'Compare and revise',
+      resourceId: glossaryItem ? glossaryItem.id : '',
+      resourceType: glossaryItem ? 'glossary' : '',
+      resourceFingerprint: glossaryItem ? fp(glossaryItem) : '',
+      publicPrompt: 'Compare the original definition and our class suggestion. How should we revise it together?',
+      activity: { kind: 'compare-revise', targetTerm, allowPaper: true, allowDigital: true },
+    });
+    const Core = window.AlloModules && window.AlloModules.TeachingWorkspaceCore;
+    const seqId = 'seq-' + (sourceTopic ? sourceTopic.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32) : 'lesson');
+    let savedSeq = null;
+    try {
+      const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
+      if (store && store[seqId]) savedSeq = store[seqId];
+    } catch (_) {}
+    const raw = (opts && opts.sequence) || savedSeq || {
+      id: seqId,
+      title: sourceTopic || (items[0] && items[0].title) || 'Collaborative Lesson',
+      lessonLanguage: leveledTextLanguage || 'en',
+      steps,
+    };
+    setTeachingWorkspaceSequence(Core && typeof Core.createTeachingSequence === 'function' ? Core.createTeachingSequence(raw) : raw);
+    setShowTeachingWorkspace(true);
+  }, [history, sourceTopic, leveledTextLanguage]);
+  const saveTeachingSequence = React.useCallback((nextSeq) => {
+    if (!nextSeq || !nextSeq.id) return;
+    const Core = window.AlloModules && window.AlloModules.TeachingWorkspaceCore;
+    const clean = Core && typeof Core.sanitizeSequenceForStorage === 'function'
+      ? Core.sanitizeSequenceForStorage(nextSeq)
+      : nextSeq;
+    setTeachingWorkspaceSequence(clean);
+    try {
+      const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
+      store[clean.id] = clean;
+      localStorage.setItem('alloflow_teaching_sequences_v1', JSON.stringify(store));
+    } catch (_) {}
+  }, []);
   const liveDockPanelRef = useRef(null);
   useFocusTrap(liveDockPanelRef, showLiveDock, () => setShowLiveDock(false));
   const [havenRewardReasonId, setHavenRewardReasonId] = useState('ready_to_learn');
@@ -22666,7 +22744,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   };
   const handleToggleAllTools = (...__a) => _alloHostHandlers().handleToggleAllTools(...__a);
   const executeRoleSelect = (role, options = {}) => {
-      const workspace = role === 'teacher' ? (options?.workspace || (guidedMode ? 'guided' : 'full')) : null;
+      const workspace = role === 'teacher' ? (options?.workspace || ((guidedMode || lessonMapMode) ? 'guided' : 'full')) : null;
       const storedLessonMapPref = (() => { try { return localStorage.getItem('alloflow_lesson_map_mode'); } catch (_) { return null; } })();
       const shouldStartInLessonMap = (role === 'teacher' && workspace !== 'full' && storedLessonMapPref !== 'off')
         || ((role === 'parent' || role === 'independent') && storedLessonMapPref !== 'off');
@@ -24531,6 +24609,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       if (isTargetedRetry) lastSeenInteractiveRetryRef.current = retryToken;
       Object.values(_interactiveOrganizerSetters).forEach(candidate => candidate(false));
       if (syncedGameData) setVennGameData(syncedGameData);
+      setIsInteractiveMap(false);
       setter(true);
       // Readiness is acknowledged by the mounted activity surface, never by module registration.
       // The existing launch deadline also covers missing bundles and render failures.
@@ -26327,7 +26406,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   useEffect(() => {
       if (isTeacherMode || !activeSessionCode || !user) return;
       if (sessionData?.forceStatic) { setIsInteractiveMap(false); return; }
-      if (sessionData?.interactiveOrganizer?.type) return;
+      if (sessionData?.interactiveOrganizer?.type) { setIsInteractiveMap(false); return; }
       setIsInteractiveMap(true);
   }, [isTeacherMode, activeSessionCode, user, sessionData?.forceStatic, sessionData?.interactiveOrganizer?.type]);
   // Mailbox-bridge roster self-heal: a cache eviction makes the teacher
@@ -43323,7 +43402,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           </button>
         </div>
       )}
-      {showSessionModal && activeSessionCode && <div ref={sessionModalRef}><SessionModal activeSessionAppId={activeSessionAppId} activeSessionCode={activeSessionCode} addToast={addToast} appId={appId} connectedStudentCount={mbLive ? Object.keys(mbRoster).length : Object.keys(sessionData?.roster || {}).length} copyToClipboard={copyToClipboard} db={db} deleteDoc={deleteDoc} doc={doc} handleSetShowGroupModalToTrue={handleSetShowGroupModalToTrue} handleSetShowSessionModalToFalse={handleSetShowSessionModalToFalse} isMailboxSession={!!mbLive} mailboxJoinUrl={mbLive?.joinUrl || ''} onRequestEndSession={requestEndLiveSession} sessionData={sessionData} setActiveSessionCode={setActiveSessionCode} setConfirmDialog={setConfirmDialog} setSessionData={setSessionData} setShowSessionModal={setShowSessionModal} studentAiPolicy={studentAiPolicyForShare} t={t} toggleSessionMode={toggleSessionMode} warnLog={warnLog} /></div>}
+      {showSessionModal && activeSessionCode && <div ref={sessionModalRef}><SessionModal activeSessionAppId={activeSessionAppId} activeSessionCode={activeSessionCode} addToast={addToast} appId={appId} connectedStudentCount={mbLive ? Object.keys(mbRoster).length : Object.keys(sessionData?.roster || {}).length} copyToClipboard={copyToClipboard} db={db} deleteDoc={deleteDoc} doc={doc} handleSetShowGroupModalToTrue={handleSetShowGroupModalToTrue} handleSetShowSessionModalToFalse={handleSetShowSessionModalToFalse} isMailboxSession={!!mbLive} mailboxJoinUrl={mbLive?.joinUrl || ''} onOpenLiveDock={() => { setShowSessionModal(false); setShowLiveDock(true); }} onRequestEndSession={requestEndLiveSession} sessionData={sessionData} setActiveSessionCode={setActiveSessionCode} setConfirmDialog={setConfirmDialog} setSessionData={setSessionData} setShowSessionModal={setShowSessionModal} studentAiPolicy={studentAiPolicyForShare} t={t} toggleSessionMode={toggleSessionMode} warnLog={warnLog} /></div>}
       {endSessionPreview && <EndSessionPreview
         preview={endSessionPreview}
         t={t}
@@ -43386,7 +43465,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           </button>
         </div>
       )}
-      {!isZenMode && <HeaderBar tourRevealHeader={tourRevealHeader} tourResumeStep={tourResumeStep} isSpecialistMode={isSpecialistMode} liveShareRoomCode={liveShareStudentParams?.code || ''} setShowBehaviorLens={setShowBehaviorLens} APP_CONFIG={APP_CONFIG} toastHistoryCount={toastHistory.length} AnimatedNumber={AnimatedNumber} EDGE_TTS_VOICES={EDGE_TTS_VOICES} FONT_OPTIONS={FONT_OPTIONS} GEMINI_VOICES={GEMINI_VOICES} GlobalMuteButton={GlobalMuteButton} KOKORO_VOICES={KOKORO_VOICES} UiLanguageSelector={UiLanguageSelector} setConfirmDialog={setConfirmDialog} _isCanvasEnv={_isCanvasEnv} activeSessionCode={activeSessionCode} addToast={addToast} ai={ai} appId={appId} currentLevelXP={currentLevelXP} customExportCSS={customExportCSS} createHomeworkAssignmentLink={createHomeworkAssignmentLink} dismissHelpOnboarding={dismissHelpOnboarding} homeworkExpiryDays={homeworkExpiryDays} sharedAssignmentActivity={sharedAssignmentActivity} setSharedAssignmentActivity={setSharedAssignmentActivity} openRecentQrShares={() => setShowRecentQrShares(true)} recentQrShareCount={recentQrShares.length} setHomeworkExpiryDays={setHomeworkExpiryDays} focusNarrationEnabled={focusNarrationEnabled} generatedContent={generatedContent} globalLevel={globalLevel} globalProgress={globalProgress} globalXPNext={globalXPNext} handleCloudToggleClick={handleCloudToggleClick} handleExportIMS={handleExportIMS} handleExportQTI={handleExportQTI} handleRestoreView={handleRestoreView} handleSetActiveViewToDashboard={handleSetActiveViewToDashboard} handleSetIsJoinPopoverOpenToFalse={handleSetIsJoinPopoverOpenToFalse} handleSetIsTranslateModalOpenToTrue={handleSetIsTranslateModalOpenToTrue} handleSetShowExportMenuToFalse={handleSetShowExportMenuToFalse} handleSetShowHintsModalToTrue={handleSetShowHintsModalToTrue} handleSetShowInfoModalToTrue={handleSetShowInfoModalToTrue} handleSetShowSubmitModalToTrue={handleSetShowSubmitModalToTrue} handleSetShowTextSettingsToFalse={handleSetShowTextSettingsToFalse} handleSetShowVoiceSettingsToFalse={handleSetShowVoiceSettingsToFalse} handleSetShowXPModalToTrue={handleSetShowXPModalToTrue} handleToggleDisableAnimations={handleToggleDisableAnimations} handleToggleFocusMode={handleToggleFocusMode} handleToggleIsBotVisible={handleToggleIsBotVisible} handleToggleIsHelpMode={handleToggleIsHelpMode} handleToggleIsJoinPopoverOpen={handleToggleIsJoinPopoverOpen} handleToggleShowExportMenu={handleToggleShowExportMenu} hasConnectedRef={hasConnectedRef} hintHistory={hintHistory} isBotVisible={isBotVisible} isCloudSyncEnabled={isCloudSyncEnabled} isExtracting={isExtracting} isGeneratingSource={isGeneratingSource} isHelpMode={isHelpMode} isJoinPopoverOpen={isJoinPopoverOpen} isProcessing={isProcessing} isStudentLinkMode={isStudentLinkMode} isZenMode={isZenMode} joinAppIdInput={joinAppIdInput} joinClassSession={joinClassSession} joinCodeInput={joinCodeInput} currentUiLanguage={currentUiLanguage} selectedLanguages={selectedLanguages} languageToTTSCode={languageToTTSCode} latestLessonPlan={latestLessonPlan} leveledTextLanguage={leveledTextLanguage} notebookEntryCount={notebookEntryCount} setShowNotebook={setShowNotebook} openExportPreview={openExportPreview} onReturnToStart={handleReturnToStart} pptxLoaded={pptxLoaded} resetFontSize={resetFontSize} safeRemoveItem={safeRemoveItem} selectedVoice={selectedVoice} sessionData={sessionData} sessionUnsubscribeRef={sessionUnsubscribeRef} setActiveSessionCode={setActiveSessionCode} setHistory={setHistory} setIsGateOpen={setIsGateOpen} setJoinAppIdInput={setJoinAppIdInput} setJoinCodeInput={setJoinCodeInput} setPendingRole={setPendingRole} setRunTour={setRunTour} setGuidedMode={setGuidedMode} setGuidedStep={setGuidedStep} setGuidedSelectedIds={setGuidedSelectedIds} guidedStep={guidedStep} guidedMode={guidedMode} guidedSelectedIds={guidedSelectedIds} guidedCompletedIds={guidedCompletedIds} resetGuidedProgress={resetGuidedProgress} lessonMapMode={lessonMapMode && !_lmHiddenByDashboard} onToggleLessonMap={isTeacherMode ? handleToggleLessonMap : null} setSelectedVoice={chooseVoice} setSessionData={setSessionData} setShowAIBackendModal={setShowAIBackendModal} setBridgeSendOpen={setBridgeSendOpen} setShowClassAnalytics={setShowClassAnalytics} setShowEducatorHub={setShowEducatorHub} setShowExportMenu={setShowExportMenu} setShowLearningHub={setShowLearningHub} setShowReadThisPage={setShowReadThisPage} setShowSessionModal={setShowSessionModal} setShowTextSettings={setShowTextSettings} setShowVoiceSettings={setShowVoiceSettings} setShowWizard={setShowWizard} setSliderFontSize={setSliderFontSize} setSpotlightMessage={setSpotlightMessage} setTourStep={setTourStep} setVoiceSpeed={setVoiceSpeed} setVoiceVolume={setVoiceVolume} showExportMenu={showExportMenu} showHelpOnboarding={showHelpOnboarding} showReadThisPage={showReadThisPage} showTextSettings={showTextSettings} showVoiceSettings={showVoiceSettings} sliderFontSize={sliderFontSize} screenerSession={screenerSession} startClassSession={() => setShowSessionStartOptions(true)} studentAiPolicyForShare={studentAiPolicyForShare} liveStatus={!isTeacherMode && !activeSessionCode && ['assignment', 'assignment-pack', 'assignment-pack-hosted'].includes(window.__alloQrStudentMode?.type) ? { mode: 'homework', nickname: studentNickname, aiConfigured: studentAiConfigured, aiSetupAllowed: studentAiSetupAllowed, changeCodename: () => setShowStudentEntry(true) } : !isTeacherMode && activeSessionCode ? { nickname: studentNickname, aiConfigured: studentAiConfigured, aiSetupAllowed: studentAiSetupAllowed, connection: liveSessionConnectionState.status, hostState: liveHostConnectionState, retryConnection: retryLiveSessionConnection, leave: leaveLiveSession, changeCodename: () => setShowStudentEntry(true), signals: (user && user.uid) ? (() => {
+      {!isZenMode && <HeaderBar tourRevealHeader={tourRevealHeader} tourResumeStep={tourResumeStep} isSpecialistMode={isSpecialistMode} liveShareRoomCode={liveShareStudentParams?.code || ''} setShowBehaviorLens={setShowBehaviorLens} APP_CONFIG={APP_CONFIG} toastHistoryCount={toastHistory.length} AnimatedNumber={AnimatedNumber} EDGE_TTS_VOICES={EDGE_TTS_VOICES} FONT_OPTIONS={FONT_OPTIONS} GEMINI_VOICES={GEMINI_VOICES} GlobalMuteButton={GlobalMuteButton} KOKORO_VOICES={KOKORO_VOICES} UiLanguageSelector={UiLanguageSelector} setConfirmDialog={setConfirmDialog} _isCanvasEnv={_isCanvasEnv} activeSessionCode={activeSessionCode} addToast={addToast} ai={ai} appId={appId} currentLevelXP={currentLevelXP} customExportCSS={customExportCSS} createHomeworkAssignmentLink={createHomeworkAssignmentLink} dismissHelpOnboarding={dismissHelpOnboarding} homeworkExpiryDays={homeworkExpiryDays} sharedAssignmentActivity={sharedAssignmentActivity} setSharedAssignmentActivity={setSharedAssignmentActivity} openRecentQrShares={() => setShowRecentQrShares(true)} recentQrShareCount={recentQrShares.length} setHomeworkExpiryDays={setHomeworkExpiryDays} focusNarrationEnabled={focusNarrationEnabled} generatedContent={generatedContent} globalLevel={globalLevel} globalProgress={globalProgress} globalXPNext={globalXPNext} handleCloudToggleClick={handleCloudToggleClick} handleExportIMS={handleExportIMS} handleExportQTI={handleExportQTI} handleRestoreView={handleRestoreView} handleSetActiveViewToDashboard={handleSetActiveViewToDashboard} handleSetIsJoinPopoverOpenToFalse={handleSetIsJoinPopoverOpenToFalse} handleSetIsTranslateModalOpenToTrue={handleSetIsTranslateModalOpenToTrue} handleSetShowExportMenuToFalse={handleSetShowExportMenuToFalse} handleSetShowHintsModalToTrue={handleSetShowHintsModalToTrue} handleSetShowInfoModalToTrue={handleSetShowInfoModalToTrue} handleSetShowSubmitModalToTrue={handleSetShowSubmitModalToTrue} handleSetShowTextSettingsToFalse={handleSetShowTextSettingsToFalse} handleSetShowVoiceSettingsToFalse={handleSetShowVoiceSettingsToFalse} handleSetShowXPModalToTrue={handleSetShowXPModalToTrue} handleToggleDisableAnimations={handleToggleDisableAnimations} handleToggleFocusMode={handleToggleFocusMode} handleToggleIsBotVisible={handleToggleIsBotVisible} handleToggleIsHelpMode={handleToggleIsHelpMode} handleToggleIsJoinPopoverOpen={handleToggleIsJoinPopoverOpen} handleToggleShowExportMenu={handleToggleShowExportMenu} hasConnectedRef={hasConnectedRef} hintHistory={hintHistory} isBotVisible={isBotVisible} isCloudSyncEnabled={isCloudSyncEnabled} isExtracting={isExtracting} isGeneratingSource={isGeneratingSource} isHelpMode={isHelpMode} isJoinPopoverOpen={isJoinPopoverOpen} isProcessing={isProcessing} isStudentLinkMode={isStudentLinkMode} isZenMode={isZenMode} joinAppIdInput={joinAppIdInput} joinClassSession={joinClassSession} joinCodeInput={joinCodeInput} currentUiLanguage={currentUiLanguage} selectedLanguages={selectedLanguages} languageToTTSCode={languageToTTSCode} latestLessonPlan={latestLessonPlan} leveledTextLanguage={leveledTextLanguage} notebookEntryCount={notebookEntryCount} setShowNotebook={setShowNotebook} openExportPreview={openExportPreview} onReturnToStart={handleReturnToStart} pptxLoaded={pptxLoaded} resetFontSize={resetFontSize} safeRemoveItem={safeRemoveItem} selectedVoice={selectedVoice} sessionData={sessionData} sessionUnsubscribeRef={sessionUnsubscribeRef} setActiveSessionCode={setActiveSessionCode} setHistory={setHistory} setIsGateOpen={setIsGateOpen} setJoinAppIdInput={setJoinAppIdInput} setJoinCodeInput={setJoinCodeInput} setPendingRole={setPendingRole} setRunTour={setRunTour} setGuidedMode={setGuidedMode} setGuidedStep={setGuidedStep} setGuidedSelectedIds={setGuidedSelectedIds} guidedStep={guidedStep} guidedMode={guidedMode} guidedSelectedIds={guidedSelectedIds} guidedCompletedIds={guidedCompletedIds} resetGuidedProgress={resetGuidedProgress} lessonMapMode={lessonMapMode && !_lmHiddenByDashboard} onToggleLessonMap={isTeacherMode ? handleToggleLessonMap : null} setSelectedVoice={chooseVoice} setSessionData={setSessionData} setShowAIBackendModal={setShowAIBackendModal} setBridgeSendOpen={setBridgeSendOpen} setShowClassAnalytics={setShowClassAnalytics} setShowEducatorHub={setShowEducatorHub} setShowExportMenu={setShowExportMenu} setShowLearningHub={setShowLearningHub} setShowReadThisPage={setShowReadThisPage} setShowSessionModal={setShowSessionModal} onOpenLiveDock={() => setShowLiveDock(true)} setShowTextSettings={setShowTextSettings} setShowVoiceSettings={setShowVoiceSettings} setShowWizard={setShowWizard} setSliderFontSize={setSliderFontSize} setSpotlightMessage={setSpotlightMessage} setTourStep={setTourStep} setVoiceSpeed={setVoiceSpeed} setVoiceVolume={setVoiceVolume} showExportMenu={showExportMenu} showHelpOnboarding={showHelpOnboarding} showReadThisPage={showReadThisPage} showTextSettings={showTextSettings} showVoiceSettings={showVoiceSettings} sliderFontSize={sliderFontSize} screenerSession={screenerSession} startClassSession={() => setShowSessionStartOptions(true)} studentAiPolicyForShare={studentAiPolicyForShare} liveStatus={!isTeacherMode && !activeSessionCode && ['assignment', 'assignment-pack', 'assignment-pack-hosted'].includes(window.__alloQrStudentMode?.type) ? { mode: 'homework', nickname: studentNickname, aiConfigured: studentAiConfigured, aiSetupAllowed: studentAiSetupAllowed, changeCodename: () => setShowStudentEntry(true) } : !isTeacherMode && activeSessionCode ? { nickname: studentNickname, aiConfigured: studentAiConfigured, aiSetupAllowed: studentAiSetupAllowed, connection: liveSessionConnectionState.status, hostState: liveHostConnectionState, retryConnection: retryLiveSessionConnection, leave: leaveLiveSession, changeCodename: () => setShowStudentEntry(true), signals: (user && user.uid) ? (() => {
         // Help signals (student sender). Enum-only Tier-1 channel: writes
         // roster.{uid}.signal + signalAt via writeToSession; the teacher's Live
         // Session Center lists + clears them. No free text by design. Lived in
@@ -44062,17 +44141,17 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 </div>
             </div>
           )}
-          <div className={`px-4 sm:px-6 ${isOutputHeaderCollapsed ? 'py-1.5' : 'py-2 sm:py-4'} border-b border-slate-100 bg-slate-50/50 flex justify-between items-center shrink-0 transition-all ${isZenMode || activeView === 'adventure' || (isTeacherMode && lessonMapMode && lessonMapSurface === 'map') ? 'hidden' : ''} ${(isProcessing || isGeneratingSource) ? 'hidden md:flex' : ''}`}>
+          <div className={`px-4 sm:px-6 ${(isOutputHeaderCollapsed || (isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer')) ? 'py-1.5' : 'py-2 sm:py-4'} border-b border-slate-100 bg-slate-50/50 flex justify-between items-center shrink-0 transition-all ${isZenMode || activeView === 'adventure' || (isTeacherMode && lessonMapMode && lessonMapSurface === 'map') ? 'hidden' : ''} ${(isProcessing || isGeneratingSource) ? 'hidden md:flex' : ''}`}>
             <div className="flex items-center gap-4 overflow-x-auto no-scrollbar">
                 <h2 id="alloflow-resource-heading" tabIndex={-1} className={`text-lg font-bold text-slate-700 flex items-center gap-2 truncate ${FONT_OPTIONS.find(f => f.id === selectedFont)?.cssClass || ''}`}>
                 {(isProcessing || isGeneratingSource) ? <><RefreshCw className="animate-spin text-indigo-600" size={20} /> {generationStep}</> :
                 (activeView === 'input' && !generatedContent && (String(inputText || '').trim() || sourceViewOpen)) ? <><FileText className="text-indigo-600" size={20} /> {t('source_view.title') || 'Your source'}</> :
                 activeView === 'analysis' ? <><Sparkles className="text-indigo-600" size={20} /> {t('analysis.title') || 'Source Analysis'}</> :
                 activeView === 'input' ? <><Sparkles className="text-indigo-600" size={20} /> {t('common.ready') || 'Ready'}</> :
-                activeView === 'glossary' ? <><Globe className="text-blue-600" size={20} /> {t('glossary.title') || 'Glossary'}</> :
-                activeView === 'simplified' ? <><BookOpen className="text-green-600" size={20} /> {t('common.tool_simplified') || 'Text Adaptation'}</> :
+                activeView === 'glossary' ? <><Globe className="text-blue-600" size={20} /> {(isTeacherMode && lessonMapMode) ? (t('lesson_map.box_glossary') || 'Vocabulary & Visuals') : (t('glossary.title') || 'Glossary')}</> :
+                activeView === 'simplified' ? <><BookOpen className="text-green-600" size={20} /> {(isTeacherMode && lessonMapMode) ? (t('lesson_map.box_simplified') || 'Adapted Reading') : (t('common.tool_simplified') || 'Text Adaptation')}</> :
                 activeView === 'outline' ? <><Layout className="text-orange-600" size={20} /> {t('outline.title') || 'Organizer'}</> :
-                activeView === 'quiz' ? <><CheckSquare className="text-teal-600" size={20} /> {t('quiz.title') || 'Exit Ticket'}</> :
+                activeView === 'quiz' ? <><CheckSquare className="text-teal-600" size={20} /> {(isTeacherMode && lessonMapMode) ? (t('lesson_map.box_quiz') || 'Check Understanding') : (t('quiz.title') || 'Exit Ticket')}</> :
                 activeView === 'udl-advice' ? <><HelpCircle className="text-indigo-600" size={20} /> {t('udl_advice.title')}</> :
                 activeView === 'faq' ? <><FileQuestion className="text-cyan-600" size={20} /> {isTeacherMode ? (t('faq.title') || 'FAQs') : (t('faq.student_title') || 'FAQs')}</> :
                 activeView === 'brainstorm' ? <><Lightbulb className="text-yellow-600" size={20} /> {t('brainstorm.title') || 'Ideas'}</> :
@@ -44173,12 +44252,13 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 },
                 onSaveLessonFile: () => initiateSaveTeacherProject({ scope: 'lesson' }),
                 onOpenDeliver: () => openExportPreview('print'),
-                onOpenTeachLive: () => setShowSessionStartOptions(true),
+                onOpenTeachLive: () => (activeSessionCode ? setShowLiveDock(true) : setShowSessionStartOptions(true)),
                 onPushResourceToLive: (item) => {
                     if (item && typeof pushResourceToMailbox === 'function') pushResourceToMailbox(item);
                     else setShowSessionStartOptions(true);
                 },
                 onStartWalkthrough: startLessonWalkthrough,
+                onOpenTeachingWorkspace: openTeachingWorkspace,
                 alloVoiceActive,
                 voiceSessionStatus: alloVoiceSessionStatus,
                 lastVoiceNarration,
@@ -44255,6 +44335,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                       handleSourceFileUpload, fileInputRef,
                       handleRestoreView, openExportPreview, createGuidedHomeworkShare,
                       setShowSessionStartOptions,
+                      onOpenLiveDock: () => setShowLiveDock(true),
                       setIsTranslateModalOpen: handleSetIsTranslateModalOpenToTrue,
                       ...View.createWorkspaceActions({
                         t, addToast, inputText, setInputText, gradeLevel, handleReadOriginal,
@@ -44323,6 +44404,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                         else await enableGlobalVoiceAccess();
                       },
                       onStartWalkthrough: startLessonWalkthrough,
+                      onOpenTeachingWorkspace: openTeachingWorkspace,
                       lessonMapVoiceSurfaceRef,
                       lessonMapGenerateRef,
                       selectedReadingSourceId,
@@ -45472,7 +45554,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
                 <button type="button" className="min-h-11 px-2" disabled={!hasPrevResource || !!isSyncMode} onClick={() => handleNavigateResource('prev')}>{t('resource_nav.previous') || 'Previous resource'}</button>
                 <button type="button" className="min-h-11 px-2" disabled={!hasNextResource || !!isSyncMode} onClick={() => handleNavigateResource('next')}>{t('resource_nav.next') || 'Next resource'}</button>
               </>}>
-              {Footer => React.createElement(Footer, {resource:generatedContent,history:filteredHistory,index:currentResourceIndex,teacher:isTeacherMode,sync:isSyncMode,hasPrev:hasPrevResource,hasNext:hasNextResource,onNavigate:handleNavigateResource,t})}
+              {Footer => React.createElement(Footer, {resource:generatedContent,history:filteredHistory,index:currentResourceIndex,teacher:isTeacherMode,sync:isSyncMode,hasPrev:hasPrevResource,hasNext:hasNextResource,onNavigate:handleNavigateResource,hideNavButtons:Boolean(isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer'),t})}
             </CDNModuleGate>
           )}
         </div>
@@ -45786,7 +45868,9 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         {isHelpMode ? <X size={18}/> : '?'}
       </button>
       )}
+      {(!isTeacherMode || !!generatedContent || !!String(inputText || '').trim() || isFabExpanded || isDictationMode || isStudyTimerRunning || readingRuler || focusMode || showVisualSupports) && (
       <FabStack activeView={activeView} addToast={addToast} focusMode={focusMode} generatedContent={generatedContent} handleSetIsSyntaxGameToTrue={handleSetIsSyntaxGameToTrue} handleSetShowStudyTimerModalToTrue={handleSetShowStudyTimerModalToTrue} handleToggleFocusMode={handleToggleFocusMode} handleToggleIsFabExpanded={handleToggleIsFabExpanded} handleToggleReadingRuler={handleToggleReadingRuler} handleToggleShowSocraticChat={handleToggleShowSocraticChat} handleToggleVisualSupports={handleToggleVisualSupports} interactionMode={interactionMode} isCompareMode={isCompareMode} isDictationMode={isDictationMode} dictationStatus={dictationStatus} isFabExpanded={isFabExpanded} isFluencyMode={isFluencyMode} isLineFocusMode={isLineFocusMode} isStudyTimerRunning={isStudyTimerRunning} isTeacherMode={isTeacherMode} readingRuler={readingRuler} runTour={runTour} setFocusedParagraphIndex={setFocusedParagraphIndex} setInteractionMode={setInteractionMode} setIsCompareMode={setIsCompareMode} setIsDictationMode={setIsDictationMode} setIsFluencyMode={setIsFluencyMode} setIsLineFocusMode={setIsLineFocusMode} setRevisionData={setRevisionData} setSelectionMenu={setSelectionMenu} showSocraticChat={showSocraticChat} showVisualSupports={showVisualSupports} stopPlayback={stopPlayback} studentProjectSettings={studentProjectSettings} studentAiFeaturesHidden={studentAiFeaturesHidden} t={t} />
+      )}
       </>
       )}
       {/* Independent Learner runs with isTeacherMode true but gets the learner
@@ -45855,15 +45939,23 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         };
         const dockCardStyle = { display:'flex', alignItems:'center', gap:8, width:'100%', minHeight:44, textAlign:'left', padding:'0.5rem 0.6rem', borderRadius:8, border:'1px solid #e2e8f0', background:'white', cursor:'pointer', fontSize:'0.82rem', fontWeight:600, color:'#0f172a' };
         const dockGroupLabel = { fontSize:'0.68rem', fontWeight:800, textTransform:'uppercase', letterSpacing:'0.05em', color:'#64748b', margin:'0.6rem 0 0.3rem 0' };
+        const dockRosterCount = Object.keys(rosterEntries).length;
+        const hideFloatingDockPill = isFabExpanded || showLiveDock || showTeachingWorkspace || showSessionModal || showLivePollingPanel || showPictionaryHost || showGroupModal || showLiveSharePanel;
         return (
           <>
             <button
+              type="button"
+              data-live-dock-launcher="true"
               onClick={() => setShowLiveDock(v => !v)}
               aria-label={t('live_dock.open_aria') || 'Open the live dashboard'}
               aria-expanded={showLiveDock}
-              style={{position:'fixed',bottom:'var(--alloflow-fab-stack-clear, 5.5rem)',visibility:isFabExpanded ? 'hidden' : 'visible',right:'1rem',zIndex:9999,background:'#1e3a8a',color:'white',border:'none',borderRadius:24,padding:'0.6rem 1rem',fontWeight:700,fontSize:'0.85rem',cursor:'pointer',boxShadow:'0 8px 20px rgba(30,58,138,0.35)'}}
+              style={{position:'fixed',bottom:'var(--alloflow-fab-stack-clear, 5.5rem)',visibility:hideFloatingDockPill ? 'hidden' : 'visible',pointerEvents:hideFloatingDockPill ? 'none' : 'auto',right:'1rem',zIndex:45,minHeight:44,display:'inline-flex',alignItems:'center',gap:6,background:'#1e3a8a',color:'white',border:'none',borderRadius:24,padding:'0.6rem 1rem',fontWeight:700,fontSize:'0.85rem',cursor:'pointer',boxShadow:'0 8px 20px rgba(30,58,138,0.35)'}}
             >
-              {(t('live_dock.button') || '🎛️ Live Dashboard') + (liveOrganizer ? ' · 🧩' : '') + (activeSignals.length > 0 ? ' · ✋' + activeSignals.length : '')}
+              {(t('live_dock.button') || '🎛️ Live Dashboard')
+                + (dockRosterCount > 0 ? ' · 👥 ' + dockRosterCount : '')
+                + (isStudyTimerRunning ? ' · ⏱️ ' + formatTime(studyTimeLeft) : '')
+                + (liveOrganizer ? ' · 🧩' : '')
+                + (activeSignals.length > 0 ? ' · ✋' + activeSignals.length : '')}
             </button>
             {showLiveDock && (
               <div role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowLiveDock(false); }} style={{position:'fixed',inset:0,zIndex:9999,display:'flex',alignItems:'center',justifyContent:'center',padding:'clamp(1rem, 4vh, 3rem)',background:'rgba(15,23,42,0.58)'}}>
@@ -45885,7 +45977,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         retryMailboxImagesForStudent, getPreparedMailboxResource: item => mbPreparedImagesRef.current.get(item)?.resource || null, mailboxImageVersion: Number(mbConfig?.v || 0), rosterEntries, rosterKey, sessionData, setActiveView, setChecklistMarks, setClassGoalDraft, setHavenRewardAmount, setHavenRewardReasonId,
         setIsWordSoundsMode, setLivePollPreset, setLiveSessionQaEnabled, setOpenChecklistGoalId, setPictionaryInitialMode, setPictionaryPreparedInteraction, setRosterKey, setShowHavenRewardAudit,
         setShowLiveDock, setShowLivePollingPanel, setShowPictionaryHost, setShowSessionModal, setWordSoundsAutoReview, showHavenRewardAudit, signalMeta, studyTimeLeft,
-        t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession
+        t, toggleSessionMode, units, updateLivePresenterCue, requestEndLiveSession, onOpenTeachingWorkspace: () => openTeachingWorkspace()
         }}
       />
               </div>
@@ -45893,6 +45985,68 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           </>
         );
       })()}
+      {isTeacherMode && showTeachingWorkspace && teachingWorkspaceSequence && (
+        <div
+          role="presentation"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setShowTeachingWorkspace(false); }}
+          style={{position:'fixed',inset:0,zIndex:9998,display:'flex',alignItems:'center',justifyContent:'center',padding:'clamp(0.75rem, 3vh, 2rem)',background:'rgba(15,23,42,0.62)'}}
+        >
+          <div style={{width:'min(1200px, calc(100vw - 1.5rem))',maxHeight:'calc(100dvh - 1.5rem)',overflowY:'auto'}}>
+            <CDNModuleGate moduleKey="TeachingWorkspaceView" loaderName="__alloLazyTeachingWorkspaceView" displayName="Teaching Workspace" onClose={() => setShowTeachingWorkspace(false)} t={t}>
+              {(View) => React.createElement(View, {
+                React,
+                sequence: teachingWorkspaceSequence,
+                savedSequences: (() => {
+                  try {
+                    const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
+                    return Object.values(store || {}).filter(x => x && x.id && Array.isArray(x.steps));
+                  } catch (_) { return []; }
+                })(),
+                onSelectSequence: (seqId) => {
+                  try {
+                    const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
+                    if (store && store[seqId]) setTeachingWorkspaceSequence(store[seqId]);
+                  } catch (_) {}
+                },
+                onResetSequence: () => {
+                  try {
+                    const store = JSON.parse(localStorage.getItem('alloflow_teaching_sequences_v1') || '{}');
+                    if (teachingWorkspaceSequence && teachingWorkspaceSequence.id && store[teachingWorkspaceSequence.id]) {
+                      delete store[teachingWorkspaceSequence.id];
+                      localStorage.setItem('alloflow_teaching_sequences_v1', JSON.stringify(store));
+                    }
+                  } catch (_) {}
+                  openTeachingWorkspace();
+                },
+                resources: history,
+                digitalSuggestions: teachingWorkspaceDigitalSuggestions,
+                initialMode: activeSessionCode ? 'live' : 'rehearse',
+                onClose: () => setShowTeachingWorkspace(false),
+                onOpenResource: (res) => { if (!res) return; setShowTeachingWorkspace(false); handleRestoreView(res); },
+                onUpdateSequence: saveTeachingSequence,
+                onLaunchOpenResponse: activeSessionCode ? (step) => {
+                  setLivePollPreset({
+                    type: 'freetext',
+                    prompt: (step && step.publicPrompt) || 'Share your thinking in your own words.',
+                    afterSubmitMode: 'wait',
+                    feedbackEnabled: false,
+                  });
+                  setShowTeachingWorkspace(false);
+                  setShowLivePollingPanel(true);
+                } : null,
+                onOpenLiveDock: activeSessionCode
+                  ? () => { setShowTeachingWorkspace(false); setShowLiveDock(true); }
+                  : () => { setShowTeachingWorkspace(false); setShowSessionStartOptions(true); },
+                onSaveClassGlossary: (version) => {
+                  if (!version) return;
+                  setHistory(prev => [...(Array.isArray(prev) ? prev : []), version]);
+                  addToast('Saved "' + (version.title || 'Class version') + '" to Class & Materials.', 'success');
+                },
+              })}
+            </CDNModuleGate>
+          </div>
+        </div>
+      )}
       {isTeacherMode && activeSessionCode && showLivePollingPanel && !window.AlloModules?.LivePolling?.HostPanel &&
         <CDNModuleGate loaderName="__alloLazyLivePolling" moduleKey="LivePolling.HostPanel" displayName="Live Polling" onClose={() => setShowLivePollingPanel(false)} t={t} />}
       {isTeacherMode && activeSessionCode && window.AlloModules && window.AlloModules.LivePolling && window.AlloModules.LivePolling.HostPanel &&
@@ -45916,6 +46070,15 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
           onSendToStudent: (uid, resourceId) => handleSetStudentResource(uid, resourceId),
           onSendToStudents: (uids, resourceId) => handleSetStudentsResource(uids, resourceId),
           onSendToGroup: (groupId, resourceId) => handleSetGroupResource(groupId, resourceId),
+          onSendToTeachingWorkspace: (item) => {
+            if (!item || !item.text) return;
+            setTeachingWorkspaceDigitalSuggestions(prev => prev.concat([{
+              id: item.id || ('dig-' + Date.now().toString(36)),
+              text: String(item.text).trim(),
+            }]));
+            setShowLivePollingPanel(false);
+            openTeachingWorkspace();
+          },
           transportKind: (mbLive || _alloMbBridgeActive()) ? 'mailbox' : 'firebase',
           sessionStartedAt: (() => {
             const value = sessionData && (sessionData.startedAt || sessionData.createdAt);
@@ -46637,7 +46800,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         canContinueGuided={isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode}
         onComplete={(data) => {
           handleWizardComplete(data);
-          if (data && data.continueIn === 'guided' && isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode) { resetGuidedProgress(); setGuidedMode(true); }
+          if (data && data.continueIn === 'guided' && isTeacherMode && !isParentMode && !isIndependentMode && !isSpecialistMode) { resetGuidedProgress(); setLessonMapMode(false); setGuidedMode(true); }
         }}
         onUpload={() => fileInputRef.current?.click()}
         onLookupStandards={handleWizardStandardLookup}

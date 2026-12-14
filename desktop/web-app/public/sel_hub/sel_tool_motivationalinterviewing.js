@@ -250,8 +250,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('motivationalInte
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: _moiHC ? '#000000' : (_moiL ? '#ffffff' : 'rgba(255,255,255,0.05)'), border: '1px solid ' + _moiBd('#334155'), borderRadius: 8, padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: _moiFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _moiFg('#93c5fd'), fontSize: 22, fontWeight: 900 } }, '👂 Motivational Interviewing'),
             h('div', { style: { fontSize: 12, color: _moiFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'A conversation style for helping someone think through a change.')

@@ -5865,7 +5865,7 @@ window.StemLab = window.StemLab || {
           // pin count show on Explore only; elsewhere that angle was a decoy answer.
           h('div', { className: 'px-3 py-2.5 sm:px-4' },
             h('div', { className: 'flex flex-wrap items-center gap-x-3 gap-y-2' },
-              !ctx.embedded && h('button', { type: 'button', onClick: function() { if (setStemLabTool) setStemLabTool(null); }, style: { minHeight: 44, minWidth: 44 }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-violet-300', 'aria-label': t('stem.angles.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
+              !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { if (setStemLabTool) setStemLabTool(null); }, style: { minHeight: 44, minWidth: 44 }, className: 'shrink-0 rounded-lg border border-white/20 bg-white/10 p-2 text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-violet-300', 'aria-label': t('stem.angles.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18 })),
               h('svg', { width: 42, height: 42, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
                 h('rect', { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: isContrast ? '#000000' : 'rgba(15,23,42,0.62)', stroke: isContrast ? '#00ff00' : 'rgba(196,181,253,0.55)', strokeWidth: 1.5 }),
                 h('path', { className: richSvg ? 'allo-ang-sheen' : undefined, d: 'M12 46 A20 20 0 0 1 52 46 Z', fill: isContrast ? '#000000' : 'rgba(167,139,250,0.22)', stroke: isContrast ? '#ffffff' : '#c4b5fd', strokeWidth: 2 }),

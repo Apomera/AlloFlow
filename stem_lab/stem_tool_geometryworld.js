@@ -9293,7 +9293,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   });
   try { window.__GeometryWorldPure = GW_PURE; } catch (e) { /* read-only window */ }
 
-  window.StemLab.registerTool('geometryWorld', {
+  window.StemLab.registerTool('geometryWorld', { color: 'violet',
     name: 'Geometry World',
     label: 'Geometry World',
     icon: '\uD83E\uDDF1',

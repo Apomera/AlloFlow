@@ -394,7 +394,7 @@ function ClassMailboxSetupView(props) {
   const [confirmForgetMailbox, setConfirmForgetMailbox] = React.useState(false);
   // The prefix is a UI hint that survives existing config export and restore.
   // Authorization and accepted operations are always enforced by the script.
-  const [liteSetup, setLiteSetup] = React.useState(false);
+  const [liteSetup, setLiteSetup] = React.useState(true);
   const liteKey = React.useRef('');
   const lite = mbConfig ? String(mbConfig.admin || '').startsWith('lite1_') : liteSetup && !pendingMailboxShare;
   const copyLite = async () => {

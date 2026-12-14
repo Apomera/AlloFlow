@@ -9794,7 +9794,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('p',null,'For observed generation statistics see ',h('a',{href:'https://www.eia.gov/energyexplained/electricity/electricity-in-the-us.php',target:'_blank',rel:'noopener noreferrer'},'EIA: Electricity in the United States'),'. For power, energy, and storage losses see ',h('a',{href:'https://www.eia.gov/energyexplained/electricity/energy-storage-for-electricity-generation.php',target:'_blank',rel:'noopener noreferrer'},'EIA: Energy storage for electricity generation'),'. These sources explain concepts; they do not validate this model.')));
   }
 
-  window.StemLab.registerTool('renewablesLab', {
+  window.StemLab.registerTool('renewablesLab', { color: 'emerald',
     name: 'Renewables Lab',
     label: 'Renewables Lab',
     icon: '⚡',

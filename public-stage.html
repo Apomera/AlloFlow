@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AlloFlow — Classroom Stage</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: clamp(1rem, 3vw, 2.5rem);
+      background: #0f172a;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body.stage-light {
+      background: #f1f5f9;
+    }
+    body.stage-contrast {
+      background: #000000;
+      color: #ffffff;
+    }
+    body.stage-contrast #stage-root * {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+      border-color: #ffff00 !important;
+    }
+    body.stage-contrast #stage-root h1,
+    body.stage-contrast #stage-root h2,
+    body.stage-contrast #stage-root strong {
+      color: #ffff00 !important;
+    }
+    .stage-btn:focus-visible {
+      outline: 3px solid #818cf8;
+      outline-offset: 2px;
+    }
+    body.stage-contrast .stage-btn {
+      background: #000000;
+      color: #ffff00;
+      border: 2px solid #ffff00;
+    }
+    body.stage-contrast .stage-btn:focus-visible {
+      outline-color: #ffff00;
+    }
+    .stage-toolbar.toolbar-hidden .stage-ctrl {
+      display: none;
+    }
+    .stage-toolbar.toolbar-hidden {
+      opacity: 0.55;
+    }
+    .stage-toolbar.toolbar-hidden:hover,
+    .stage-toolbar.toolbar-hidden:focus-within {
+      opacity: 1;
+    }
+    #stage-root {
+      width: 100%;
+      max-width: 64rem;
+    }
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      max-width: 100%;
+    }
+    .stage-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      background: rgba(15, 23, 42, 0.85);
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    body.stage-light .stage-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <main id="stage-root" role="main" aria-label="Classroom public stage"></main>
+  <div class="stage-toolbar" id="stage-toolbar" role="toolbar" aria-label="Projector display controls">
+    <button type="button" class="stage-btn stage-ctrl" id="stage-font-dec" aria-label="Decrease stage text size">A−</button>
+    <button type="button" class="stage-btn stage-ctrl" id="stage-font-inc" aria-label="Increase stage text size">A+</button>
+    <select class="stage-btn stage-ctrl" id="stage-learner-lang" aria-label="Private language support" hidden></select>
+    <button type="button" class="stage-btn stage-ctrl" id="stage-read-aloud" aria-pressed="false">🔊 Read aloud</button>
+    <button type="button" class="stage-btn stage-ctrl" id="stage-theme-toggle" data-stage-theme="dark">☀ Light room</button>
+    <button type="button" class="stage-btn stage-ctrl" id="stage-fullscreen">⛶ Fullscreen</button>
+    <button type="button" class="stage-btn" id="stage-toolbar-toggle" aria-expanded="true" title="Hide or show toolbar (shortcut: H)">⌄ Hide</button>
+  </div>
+  <script src="./teaching_workspace_core_module.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var root = document.getElementById('stage-root');
+      var Core = window.AlloModules && window.AlloModules.TeachingWorkspaceCore;
+      if (!root || !Core) return;
+
+      var params = new URLSearchParams(window.location.search || '');
+      var channelName = (params.get('channel') || 'alloflow-public-stage').slice(0, 80);
+      var initialTitle = (params.get('title') || 'AlloFlow Classroom').slice(0, 140);
+
+      var latestPayload = null;
+      var learnerLang = '';
+      var learnerSel = document.getElementById('stage-learner-lang');
+
+      function applyLearnerSupport(payload) {
+        if (!payload || payload.kind !== 'stage') return payload;
+        var list = Array.isArray(payload.availableSupports) ? payload.availableSupports : [];
+        if (learnerSel) {
+          if (list.length > 0) {
+            learnerSel.hidden = false;
+            var html = '<option value="">Lesson language</option>';
+            for (var i = 0; i < list.length; i++) {
+              var opt = list[i];
+              html += '<option value="' + String(opt.lang).replace(/"/g, '&quot;') + '"' + (learnerLang === opt.lang ? ' selected' : '') + '>' + String(opt.label || opt.lang).replace(/</g, '&lt;') + '</option>';
+            }
+            learnerSel.innerHTML = html;
+          } else {
+            learnerSel.hidden = true;
+          }
+        }
+        if (!learnerLang || !list.length) return payload;
+        for (var j = 0; j < list.length; j++) {
+          if (list[j].lang === learnerLang) {
+            return Object.assign({}, payload, { supportDirection: list[j] });
+          }
+        }
+        return payload;
+      }
+
+      var speaking = false;
+      var readBtn = document.getElementById('stage-read-aloud');
+      function stopStageSpeech() {
+        speaking = false;
+        if (readBtn) {
+          readBtn.setAttribute('aria-pressed', 'false');
+          readBtn.textContent = '🔊 Read aloud';
+        }
+        try {
+          if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+            window.speechSynthesis.cancel();
+          }
+        } catch (_) {}
+      }
+
+      var countdownInterval = null;
+      function stopCountdownTick() {
+        if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+      }
+      function startCountdownTick() {
+        stopCountdownTick();
+        var el = root.querySelector('[data-stage-countdown-ends]');
+        if (!el) return;
+        var endsAt = Number(el.getAttribute('data-stage-countdown-ends'));
+        var clockEl = el.querySelector('[data-stage-countdown-clock]');
+        if (!Number.isFinite(endsAt) || !clockEl) return;
+        function updateClock() {
+          var rem = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+          var m = Math.floor(rem / 60);
+          var s = rem % 60;
+          clockEl.textContent = rem === 0 ? '00:00 · Time’s up' : ((m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s);
+          if (rem === 0) stopCountdownTick();
+        }
+        updateClock();
+        countdownInterval = setInterval(updateClock, 1000);
+      }
+
+      function render(payload) {
+        stopStageSpeech();
+        stopCountdownTick();
+        var safe = (payload && (payload.kind === 'stage' || payload.kind === 'waiting'))
+          ? payload
+          : Core.buildWaitingStagePayload(initialTitle);
+        latestPayload = safe;
+        root.innerHTML = Core.renderPublicStageHtml(applyLearnerSupport(safe));
+        startCountdownTick();
+      }
+
+      if (learnerSel) {
+        learnerSel.addEventListener('change', function () {
+          learnerLang = learnerSel.value || '';
+          if (latestPayload) render(latestPayload);
+        });
+      }
+
+      // Always begin on a neutral waiting screen until the teacher explicitly publishes.
+      render(Core.buildWaitingStagePayload(initialTitle));
+
+      var PREFS_KEY = 'alloflow_public_stage_prefs_v1';
+      var savedPrefs = {};
+      try { savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {}; } catch (_) { savedPrefs = {}; }
+      var themeModes = ['dark', 'light', 'contrast'];
+      var themeIdx = Math.max(0, themeModes.indexOf(savedPrefs.theme));
+      var scalePct = (typeof savedPrefs.scalePct === 'number' && savedPrefs.scalePct >= 85 && savedPrefs.scalePct <= 160) ? savedPrefs.scalePct : 100;
+
+      function saveStagePrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: themeModes[themeIdx], scalePct: scalePct }));
+        } catch (_) {}
+      }
+      function applyScale() {
+        root.style.fontSize = scalePct + '%';
+        root.setAttribute('data-stage-scale', String(scalePct));
+      }
+      function applyTheme() {
+        var mode = themeModes[themeIdx];
+        document.body.classList.toggle('stage-light', mode === 'light');
+        document.body.classList.toggle('stage-contrast', mode === 'contrast');
+        if (themeBtn) {
+          themeBtn.setAttribute('data-stage-theme', mode);
+          themeBtn.textContent = mode === 'dark' ? '☀ Light room' : (mode === 'light' ? '◼ High contrast' : '🌙 Dark room');
+        }
+      }
+      var decBtn = document.getElementById('stage-font-dec');
+      var incBtn = document.getElementById('stage-font-inc');
+      var themeBtn = document.getElementById('stage-theme-toggle');
+      var fsBtn = document.getElementById('stage-fullscreen');
+      applyScale();
+      applyTheme();
+      if (decBtn) decBtn.addEventListener('click', function () { scalePct = Math.max(85, scalePct - 15); applyScale(); saveStagePrefs(); });
+      if (incBtn) incBtn.addEventListener('click', function () { scalePct = Math.min(160, scalePct + 15); applyScale(); saveStagePrefs(); });
+      if (themeBtn) themeBtn.addEventListener('click', function () {
+        themeIdx = (themeIdx + 1) % themeModes.length;
+        applyTheme();
+        saveStagePrefs();
+      });
+      if (readBtn) readBtn.addEventListener('click', function () {
+        if (speaking) { stopStageSpeech(); return; }
+        var effective = applyLearnerSupport(latestPayload || Core.buildWaitingStagePayload(initialTitle));
+        var spokenText = (effective && effective.supportDirection && effective.supportDirection.text)
+          || (effective && effective.prompt)
+          || (effective && effective.stepTitle)
+          || initialTitle;
+        var spokenLang = (effective && effective.supportDirection && effective.supportDirection.lang) || 'en';
+        try {
+          if (window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+            window.speechSynthesis.cancel();
+            var utter = new window.SpeechSynthesisUtterance(String(spokenText));
+            utter.lang = spokenLang;
+            utter.onend = stopStageSpeech;
+            utter.onerror = stopStageSpeech;
+            speaking = true;
+            readBtn.setAttribute('aria-pressed', 'true');
+            readBtn.textContent = '⏹ Stop';
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (_) { stopStageSpeech(); }
+      });
+      window.addEventListener('beforeunload', stopStageSpeech);
+      var toolbarEl = document.getElementById('stage-toolbar');
+      var toolbarToggleBtn = document.getElementById('stage-toolbar-toggle');
+      function toggleToolbarHidden() {
+        if (!toolbarEl || !toolbarToggleBtn) return;
+        var hidden = toolbarEl.classList.toggle('toolbar-hidden');
+        toolbarToggleBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+        toolbarToggleBtn.textContent = hidden ? '⚙ Controls (H)' : '⌄ Hide';
+      }
+      if (toolbarToggleBtn) toolbarToggleBtn.addEventListener('click', toggleToolbarHidden);
+      if (fsBtn) fsBtn.addEventListener('click', function () {
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+          else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+        } catch (_) {}
+      });
+      window.addEventListener('keydown', function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === '+' || e.key === '=') {
+          e.preventDefault();
+          scalePct = Math.min(160, scalePct + 15); applyScale(); saveStagePrefs();
+        } else if (e.key === '-' || e.key === '_') {
+          e.preventDefault();
+          scalePct = Math.max(85, scalePct - 15); applyScale(); saveStagePrefs();
+        } else if (e.key === 't' || e.key === 'T') {
+          e.preventDefault();
+          themeIdx = (themeIdx + 1) % themeModes.length; applyTheme(); saveStagePrefs();
+        } else if (e.key === 'f' || e.key === 'F') {
+          e.preventDefault();
+          if (fsBtn) fsBtn.click();
+        } else if (e.key === 'h' || e.key === 'H') {
+          e.preventDefault();
+          toggleToolbarHidden();
+        }
+      });
+
+      if (typeof BroadcastChannel === 'function') {
+        try {
+          var bc = new BroadcastChannel(channelName);
+          bc.onmessage = function (ev) {
+            if (ev && ev.data && ev.data.type === 'alloflow:public-stage') {
+              render(ev.data.payload);
+            }
+          };
+          // Announce readiness so an already-live Teaching Workspace can auto-sync this window.
+          try { bc.postMessage({ type: 'alloflow:public-stage-ready', channel: channelName }); } catch (_) {}
+          window.addEventListener('beforeunload', function () {
+            try { bc.close(); } catch (_) {}
+          });
+        } catch (_) {}
+      }
+
+      try {
+        if (window.opener && typeof window.opener.postMessage === 'function') {
+          var openerOrigin = (window.location && window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+          window.opener.postMessage({ type: 'alloflow:public-stage-ready', channel: channelName }, openerOrigin);
+        }
+      } catch (_) {}
+
+      window.addEventListener('message', function (ev) {
+        if (window.location.origin && window.location.origin !== 'null' && ev.origin !== window.location.origin) return;
+        if (ev && ev.data && ev.data.type === 'alloflow:public-stage') {
+          render(ev.data.payload);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

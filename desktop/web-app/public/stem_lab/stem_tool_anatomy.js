@@ -16248,7 +16248,7 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
           // Header — Biomedical Atlas Hero Workbench with bespoke SVG emblem,
           // discipline badge, live non-spoiler telemetry pills, and 44px actions.
           h('div', { className: 'anatomy-topbar flex items-center gap-3 mb-3' },
-            h('button', { type: 'button', className: 'anatomy-topbar-back p-1.5 hover:bg-slate-100 rounded-lg transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1 active:scale-[0.97]', onClick: function() { setStemLabTool(null); }, 'aria-label': t('stem.anatomy.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18, className: 'text-slate-600' })),
+!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', className: 'anatomy-topbar-back p-1.5 hover:bg-slate-100 rounded-lg transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-1 active:scale-[0.97]', onClick: function() { setStemLabTool(null); }, 'aria-label': t('stem.anatomy.back_to_tools', 'Back to tools') }, h(ArrowLeft, { size: 18, className: 'text-slate-600' })),
             h('svg', {
               width: 44, height: 44, viewBox: '0 0 48 48', 'aria-hidden': 'true',
               className: 'shrink-0',

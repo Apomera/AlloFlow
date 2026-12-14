@@ -9441,7 +9441,7 @@ function updateCoreRig3d(dt3d) {
     };
   } catch (e) {}
 
-  window.StemLab.registerTool('geologyExplorer', {
+  window.StemLab.registerTool('geologyExplorer', { color: 'amber',
     name: 'Geology Explorer',
     label: 'Geology Explorer',
     icon: '⛰️',

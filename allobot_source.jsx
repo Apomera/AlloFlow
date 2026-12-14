@@ -2039,13 +2039,16 @@ const AlloBot = React.memo(React.forwardRef(({
           window.removeEventListener('alloflow-bottom-chrome-change', syncBottomChrome);
       };
   }, [showStemLab, mood]);
-  // Phone rest spot: a render-time offset like the lifts above, never written to position, so a wider
-  // window gets the usual corner back. Any spot the user picked (drag, arrow keys) is left alone.
-  const phoneRestWanted = position.x === ALLOBOT_DEFAULT_REST.x && position.y === ALLOBOT_DEFAULT_REST.y && viewportWidth < ALLOBOT_PHONE_MAX_WIDTH;
+  // Default rest clearance: a render-time offset like the lifts above, never written to position.
+  // On phones (<768px) AlloBot rests inside #allo-resource; on desktop (>=768px) it clears
+  // header.allo-premium-header so it does not cover "Settings & more". User-picked spots stay untouched.
+  const isDefaultRest = position.x === ALLOBOT_DEFAULT_REST.x && position.y === ALLOBOT_DEFAULT_REST.y;
+  const phoneRestWanted = isDefaultRest && viewportWidth < ALLOBOT_PHONE_MAX_WIDTH;
+  const desktopHeaderClearWanted = isDefaultRest && viewportWidth >= ALLOBOT_PHONE_MAX_WIDTH;
   const [phoneRestTop, setPhoneRestTop] = useState(0);
   const phoneRestAppliedRef = useRef(0);
   useEffect(() => {
-      if (!phoneRestWanted || typeof window === 'undefined' || typeof document === 'undefined') {
+      if ((!phoneRestWanted && !desktopHeaderClearWanted) || typeof window === 'undefined' || typeof document === 'undefined') {
           setPhoneRestTop(0);
           return undefined;
       }
@@ -2060,11 +2063,19 @@ const AlloBot = React.memo(React.forwardRef(({
               const area = document.getElementById('allo-resource');
               const header = document.querySelector('header.allo-premium-header');
               targets = [area, header].filter(Boolean);
-              const rect = area ? area.getBoundingClientRect() : null;
-              if (rect && rect.width > 0 && rect.height > 0 && rect.top > 0) {
-                  const top = Math.ceil(rect.top) + ALLOBOT_VIEWPORT_GUTTER;
-                  // A reading area that starts below mid-screen (expanded header, landscape phone) leaves no good spot: stay put.
-                  if (top <= (window.innerHeight || 768) / 2) next = top;
+              if (phoneRestWanted) {
+                  const rect = area ? area.getBoundingClientRect() : null;
+                  if (rect && rect.width > 0 && rect.height > 0 && rect.top > 0) {
+                      const top = Math.ceil(rect.top) + ALLOBOT_VIEWPORT_GUTTER;
+                      // A reading area that starts below mid-screen (expanded header, landscape phone) leaves no good spot: stay put.
+                      if (top <= (window.innerHeight || 768) / 2) next = top;
+                  }
+              } else if (desktopHeaderClearWanted) {
+                  const headerRect = header ? header.getBoundingClientRect() : null;
+                  if (headerRect && headerRect.width > 0 && headerRect.height > 0 && headerRect.bottom > ALLOBOT_DEFAULT_REST.y) {
+                      const top = Math.ceil(headerRect.bottom) + ALLOBOT_VIEWPORT_GUTTER;
+                      if (top <= (window.innerHeight || 768) / 2) next = top;
+                  }
               }
           } catch (_) {}
           if (observer && (targets.length !== watched.length || targets.some((el, i) => el !== watched[i]))) {
@@ -2078,7 +2089,7 @@ const AlloBot = React.memo(React.forwardRef(({
           if (frame) return;
           frame = useRaf ? window.requestAnimationFrame(measure) : window.setTimeout(measure, 16);
       };
-      // The reading area changes height whenever its top edge moves, so watching its size catches header and toolbar changes.
+      // Watching the reading area and header catches compact/expanded header and toolbar height changes.
       const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
       measure();
       window.addEventListener('resize', schedule);
@@ -2087,7 +2098,7 @@ const AlloBot = React.memo(React.forwardRef(({
           if (observer) observer.disconnect();
           window.removeEventListener('resize', schedule);
       };
-  }, [phoneRestWanted, activeView, generatedContent, isStudentMode, showStemLab]);
+  }, [phoneRestWanted, desktopHeaderClearWanted, activeView, generatedContent, isStudentMode, showStemLab]);
   const [keyboardMoveStatus, setKeyboardMoveStatus] = useState('');
   const [isHovered, setIsHovered] = useState(false);
   const [isControlFocused, setIsControlFocused] = useState(false);
@@ -4868,8 +4879,10 @@ const AlloBot = React.memo(React.forwardRef(({
     ? Math.max(26, safeViewportH - bottomChromeClearance - ALLOBOT_POSITION_EXTENT)
     : Infinity;
   const phoneRestApplied = !isDragging && phoneRestWanted && phoneRestTop > baseTop;
-  phoneRestAppliedRef.current = phoneRestApplied ? phoneRestTop : 0;
-  const clearedBaseTop = Math.min(phoneRestApplied ? phoneRestTop : baseTop, bottomSafeMaxTop);
+  const desktopHeaderClearApplied = !isDragging && desktopHeaderClearWanted && phoneRestTop > baseTop;
+  const restClearApplied = phoneRestApplied || desktopHeaderClearApplied;
+  phoneRestAppliedRef.current = restClearApplied ? phoneRestTop : 0;
+  const clearedBaseTop = Math.min(restClearApplied ? phoneRestTop : baseTop, bottomSafeMaxTop);
   // When the 44px touch buttons fan out to -22px around the 64px avatar, keep
   // AlloBot at least 26px from every edge so all four controls remain 100%
   // inside the phone viewport and clear of top gesture bars.
@@ -5486,6 +5499,7 @@ const AlloBot = React.memo(React.forwardRef(({
       tabIndex={isSleeping ? undefined : 0} data-help-key="bot_avatar"
       data-allobot-hud-lift={hudHeadroomLift > 0 ? String(hudHeadroomLift) : undefined}
       data-allobot-phone-rest={phoneRestApplied ? 'true' : undefined}
+      data-allobot-header-clear={desktopHeaderClearApplied ? 'true' : undefined}
       data-allobot-bottom-clearance={bottomChromeClearance > 0 ? String(bottomChromeClearance) : undefined}
       aria-keyshortcuts={isSleeping ? undefined : 'ArrowLeft ArrowRight ArrowUp ArrowDown'}
       aria-describedby={isSleeping ? undefined : moveInstructionsId}

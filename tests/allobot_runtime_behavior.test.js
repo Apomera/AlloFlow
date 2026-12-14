@@ -1586,3 +1586,68 @@ describe('AlloBot phone resting spot', () => {
     expect(surface.style.top).toBe('233px');
   });
 });
+
+// UI Complexity D5: on desktop (>=768px), AlloBot in its default corner clears
+// header.allo-premium-header so it never overlaps "Settings & more".
+describe('AlloBot desktop header clearance (D5)', () => {
+  const realWidth = window.innerWidth;
+  const realHeight = window.innerHeight;
+  let headerBottom;
+  const setViewport = (width, height = 800) => { window.innerWidth = width; window.innerHeight = height; };
+  const addHeader = (bottom, { width = 1280, height = bottom } = {}) => {
+    headerBottom = bottom;
+    const header = document.createElement('header');
+    header.className = 'allo-premium-header';
+    header.getBoundingClientRect = () => ({ top: 0, left: 0, width, height, right: width, bottom: headerBottom });
+    document.body.appendChild(header);
+    return header;
+  };
+  const surfaceOf = (bot) => bot.container.querySelector('[data-allobot-control-surface="true"]');
+  const resize = async () => {
+    await dispatch(window, new Event('resize'));
+    await advance(40);
+  };
+  afterEach(() => { setViewport(realWidth, realHeight); });
+
+  it('rests below the desktop header in its default corner without mutating stored position', async () => {
+    setViewport(1280, 800);
+    addHeader(68);
+    const bot = await mountBot();
+    expect(surfaceOf(bot).style.top).toBe('78px');
+    expect(surfaceOf(bot).style.right).toBe('24px');
+    expect(surfaceOf(bot).getAttribute('data-allobot-header-clear')).toBe('true');
+    expect(surfaceOf(bot).hasAttribute('data-allobot-phone-rest')).toBe(false);
+    await advance(400);
+    expect(JSON.parse(localStorage.getItem('allo_bot_pos_v2'))).toEqual({ x: 24, y: 20 });
+  });
+
+  it('tracks header expansion/collapse and stays put if header exceeds mid-screen', async () => {
+    setViewport(1280, 800);
+    addHeader(68);
+    const bot = await mountBot();
+    expect(surfaceOf(bot).style.top).toBe('78px');
+    headerBottom = 267; // expanded "Settings & more" header
+    await resize();
+    expect(surfaceOf(bot).style.top).toBe('277px');
+    headerBottom = 450; // exceeds half of 800px viewport
+    await resize();
+    expect(surfaceOf(bot).style.top).toBe('20px');
+  });
+
+  it('respects a user-chosen desktop position and starts arrow-key movement from the cleared spot', async () => {
+    setViewport(1280, 800);
+    addHeader(68);
+    localStorage.setItem('allo_bot_pos_v2', JSON.stringify({ x: 40, y: 30 }));
+    const customBot = await mountBot();
+    expect(surfaceOf(customBot).style.top).toBe('30px');
+    expect(surfaceOf(customBot).hasAttribute('data-allobot-header-clear')).toBe(false);
+    await customBot.unmount();
+
+    localStorage.clear();
+    const bot = await mountBot();
+    expect(surfaceOf(bot).style.top).toBe('78px');
+    await dispatch(surfaceOf(bot), new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    expect(surfaceOf(bot).style.top).toBe('88px');
+    expect(surfaceOf(bot).hasAttribute('data-allobot-header-clear')).toBe(false);
+  });
+});

@@ -68,7 +68,7 @@ describe('pending mailbox share dismissal controls', () => {
       closeMailboxSetup: vi.fn(() => order.push('close-and-cancel')),
       setShowSessionModal: vi.fn(value => order.push(['project', value])),
     });
-    await render(viewProps); await click('Project');
+    await render(viewProps); await click('Show on screen');
     expect(order).toEqual(['close-and-cancel', ['project', true]]);
     expect(viewProps.closeMailboxSetup).toHaveBeenCalledOnce();
     expect(viewProps.setMbPanelOpen).not.toHaveBeenCalled();

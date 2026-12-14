@@ -1169,6 +1169,10 @@
       var langSel = el('select', '');
       langSel.id = 'f-lit-family-lang';
       langSel.setAttribute('aria-label', 'Family conference note language');
+      langSel.style.maxWidth = '100%';
+      langSel.style.minWidth = '0';
+      langSel.style.minHeight = '44px';
+      langSel.style.boxSizing = 'border-box';
       LIT_FAMILY_LANGS.forEach(function (pair) {
         var opt = doc.createElement('option');
         opt.value = pair[0];

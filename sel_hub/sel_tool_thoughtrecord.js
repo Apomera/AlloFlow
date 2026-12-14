@@ -173,8 +173,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('thoughtRecord'))
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: 'rgba(255,255,255,0.05)', border: '1px solid ' + _thBd('#334155'), borderRadius: 8, padding: '6px 10px', cursor: 'pointer', color: _thFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _thFg('#c4b5fd'), fontSize: 22, fontWeight: 900 } }, '📓 CBT Thought Record'),
             h('div', { style: { fontSize: 12, color: _thFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'Walk through a hard moment in seven steps.')

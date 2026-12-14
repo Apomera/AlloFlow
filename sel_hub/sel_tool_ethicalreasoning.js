@@ -2016,7 +2016,6 @@ window.SelHub = window.SelHub || {
 
         // Header
         h('div', { className: 'flex items-center gap-3' },
-          h('button', Object.assign({ type: 'button', 'aria-label': 'Back to SEL Hub', className: 'p-2 rounded-full hover:bg-slate-700 text-slate-200 hover:text-white transition-colors' }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })), h(ArrowLeft, { size: 20 })),
           h('div', null,
             h('h2', { className: 'text-xl font-black text-slate-100' }, '\u2696\uFE0F Ethical Reasoning Lab'),
             h('p', { className: 'text-xs text-slate-300' }, 'There are no easy answers \u2014 only honest questions')

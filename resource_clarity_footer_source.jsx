@@ -1,4 +1,4 @@
-function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPrev, hasNext, onNavigate, t }) {
+function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPrev, hasNext, onNavigate, hideNavButtons = false, t }) {
   const text = (key, fallback, params) => {
     const value = typeof t === 'function' ? t(key, params) : '';
     let result = typeof value === 'string' && value.trim() && value !== key ? value : fallback;
@@ -91,12 +91,12 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
   const button = 'min-h-11 min-w-0 rounded-lg px-2 py-1 text-sm font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-indigo-600';
   return <div key={resource?.id} data-resource-clarity-footer className="relative shrink-0 border-t border-slate-300 bg-slate-50 px-2 py-1 pe-2 sm:pe-28 no-print">
     <div data-resource-nav-full hidden={navHidden}>
-    <nav aria-label={text('resource_nav.label', 'Resource navigation')}><div data-resource-nav-row className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5">
-      <button type="button" disabled={!hasPrev || !!sync} onClick={() => navigate('prev')} className={button + ' order-2 sm:order-1 text-start truncate'} aria-label={previous ? text('resource_nav.previous_named', 'Previous resource: {title}', { title: title(previous) }) : text('resource_nav.previous', 'Previous resource')}><span aria-hidden="true">‹ </span>{previous ? <span aria-hidden="true">{title(previous)}</span> : text('resource_nav.previous', 'Previous resource')}</button>
-      <div className="order-1 col-span-2 sm:order-2 sm:col-span-1 flex flex-wrap sm:flex-col items-center justify-center gap-x-2 text-center min-w-0">
+    <nav aria-label={text('resource_nav.label', 'Resource navigation')}><div data-resource-nav-row className={hideNavButtons && !sync ? 'flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5' : 'grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5'}>
+      {(!hideNavButtons || !!sync) && <button type="button" disabled={!hasPrev || !!sync} onClick={() => navigate('prev')} className={button + ' order-2 sm:order-1 text-start truncate'} aria-label={previous ? text('resource_nav.previous_named', 'Previous resource: {title}', { title: title(previous) }) : text('resource_nav.previous', 'Previous resource')}><span aria-hidden="true">‹ </span>{previous ? <span aria-hidden="true">{title(previous)}</span> : text('resource_nav.previous', 'Previous resource')}</button>}
+      <div className={hideNavButtons && !sync ? 'flex flex-wrap items-center justify-center gap-x-3 text-center min-w-0' : 'order-1 col-span-2 sm:order-2 sm:col-span-1 flex flex-wrap sm:flex-col items-center justify-center gap-x-2 text-center min-w-0'}>
         <span className="text-xs font-semibold text-slate-700 whitespace-nowrap">{text('resource_nav.counter', 'Resource {current} of {total}', { current: index >= 0 ? index + 1 : '—', total: history.length })}</span>
         {teacher && <details data-resource-sharing-check className="text-xs text-slate-900">
-          <summary className={'min-h-6 cursor-pointer rounded px-1 font-semibold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (attention ? 'text-amber-900' : 'text-slate-700')}>{text('resource_check.title', 'Before sharing')}{attention ? ' · ' + attention : ''}</summary>
+          <summary className={'min-h-11 inline-flex items-center cursor-pointer rounded px-2 font-semibold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (attention ? 'text-amber-900' : 'text-slate-700')}>{text('resource_check.title', 'Before sharing')}{attention ? ' · ' + attention : ''}</summary>
           <div className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-[50vh] overflow-auto rounded-lg border border-slate-300 bg-white p-3 text-start text-sm shadow-lg">
             <p className="text-xs text-slate-700">{text('resource_check.scope', 'Checks cover detected image descriptions, partial checks, unreviewed edits, non-passage starts, and saved Notes/Timeline review states. This is not a complete accessibility or accuracy review.')}</p>
             {issues.length ? <ul data-resource-check-issues className="mt-2 list-disc space-y-1 ps-5">{issues.map((issue, i) => <li key={i}>{issue}</li>)}</ul> : <p className="mt-2">{text('resource_check.no_flags', 'No concerns were found by these limited checks.')}</p>}
@@ -104,14 +104,14 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
           </div>
         </details>}
       </div>
-      <div className="order-3 flex min-w-0 items-center justify-end gap-1">
-        <button type="button" disabled={!hasNext || !!sync} onClick={() => navigate('next')} className={button + ' text-end truncate'} aria-label={next ? text('resource_nav.next_named', 'Next resource: {title}', { title: title(next) }) : text('resource_nav.next', 'Next resource')}>{next ? <span aria-hidden="true">{title(next)}</span> : text('resource_nav.next', 'Next resource')}<span aria-hidden="true"> ›</span></button>
+      <div className={hideNavButtons && !sync ? 'flex items-center justify-end gap-1' : 'order-3 flex min-w-0 items-center justify-end gap-1'}>
+        {(!hideNavButtons || !!sync) && <button type="button" disabled={!hasNext || !!sync} onClick={() => navigate('next')} className={button + ' text-end truncate'} aria-label={next ? text('resource_nav.next_named', 'Next resource: {title}', { title: title(next) }) : text('resource_nav.next', 'Next resource')}>{next ? <span aria-hidden="true">{title(next)}</span> : text('resource_nav.next', 'Next resource')}<span aria-hidden="true"> ›</span></button>}
         {!sync && <button type="button" data-resource-nav-hide onClick={e => setNavHidden(e, true)} aria-label={text('resource_nav.hide', 'Hide resource navigation')} title={text('resource_nav.hide', 'Hide resource navigation')} className="min-h-11 min-w-11 shrink-0 rounded-lg text-slate-600 hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">⌄</span></button>}
       </div>
     </div></nav>
     {sync && <p role="status" className="mt-1 text-center text-xs text-slate-700">{text('resource_nav.following', 'Following your teacher’s resource. Your teacher controls navigation during this live lesson.')}</p>}
     </div>
-    {!sync && <div data-resource-nav-mini hidden={!navHidden} className="text-center"><button type="button" data-resource-nav-show onClick={e => setNavHidden(e, false)} className="min-h-6 rounded px-2 text-xs font-semibold text-indigo-800 hover:underline focus-visible:ring-2 focus-visible:ring-indigo-600">{text('resource_nav.show', 'Show resource navigation')}{attention ? ' · ' + attention : ''}</button></div>}
+    {!sync && <div data-resource-nav-mini hidden={!navHidden} className="text-center"><button type="button" data-resource-nav-show onClick={e => setNavHidden(e, false)} className="min-h-11 inline-flex items-center rounded px-3 text-xs font-semibold text-indigo-800 hover:underline focus-visible:ring-2 focus-visible:ring-indigo-600">{text('resource_nav.show', 'Show resource navigation')}{attention ? ' · ' + attention : ''}</button></div>}
   </div>;
 }
 

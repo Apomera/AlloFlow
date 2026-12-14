@@ -12576,8 +12576,6 @@ var EXPEDITION_CONNECTIONS = [
       // ─── Common header ───
       function header(title, subtitle) {
         return h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' } },
-          ArrowLeft ? h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: 'rgba(255,255,255,0.05)', border: '1px solid #334155', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', color: _howFg('#cbd5e1'), fontSize: 14 } }, '← Back') : null,
           h('div', { style: { flex: 1, minWidth: 240 } },
             h('h2', { style: { margin: 0, color: _howFg('#a78bfa'), fontSize: 22, fontWeight: 900 } }, '🧭 ' + (title || 'HOWL Tracker')),
             subtitle ? h('div', { style: { fontSize: 12, color: _howFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, subtitle) : null

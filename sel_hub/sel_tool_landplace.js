@@ -223,8 +223,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('landPlace'))) {
       // ─── Header + nav ───
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { if (typeof setSelHubTool === 'function') setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: _lanHC ? '#000000' : (_lanL ? '#f1f5f9' : 'rgba(255,255,255,0.05)'), border: '1px solid ' + _lanBd('#334155'), borderRadius: 8, padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: _lanFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _lanFg('#86efac'), fontSize: 22, fontWeight: 900 } }, '🌱 Land & Place: Stewardship Studio'),
             h('div', { style: { fontSize: 12, color: _lanFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'A practice for ongoing relationship with the land you live on. Not a template to recite.')

@@ -205,8 +205,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('perma'))) {
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: 'rgba(255,255,255,0.05)', border: '1px solid #334155', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', color: _perFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _perFg('#fcd34d'), fontSize: 22, fontWeight: 900 } }, '🌻 PERMA Wellbeing'),
             h('div', { style: { fontSize: 12, color: _perFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'Six domains of human flourishing. A snapshot of where life is full and where it is thin.')

@@ -5582,7 +5582,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
         ];
         return h('div', { className: 'sbt-hero', style: { padding: '20px 24px 16px' } },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' } },
-            !ctx.embedded && h('button', { type: 'button', onClick: function() { if (setStemLabTool) setStemLabTool(null); }, 'aria-label': __alloT('stem.schoolbehaviortoolkit.back_to_stem_lab', 'Back to STEAM Lab'),
+            !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { if (setStemLabTool) setStemLabTool(null); }, 'aria-label': __alloT('stem.schoolbehaviortoolkit.back_to_stem_lab', 'Back to STEAM Lab'),
               style: { background: hcMode ? '#000000' : 'rgba(255,255,255,0.07)', border: hcMode ? '1.5px solid #ffff00' : '1px solid rgba(148,163,184,0.28)', borderRadius: 10, minWidth: 44, minHeight: 44, padding: '6px 10px', cursor: 'pointer', color: hcMode ? '#ffff00' : '#e2e8f0', fontSize: 16, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 } }, '←'),
             // Bespoke PBIS & Applied Behavior Science Studio SVG Emblem
             h('div', { 'aria-hidden': 'true',

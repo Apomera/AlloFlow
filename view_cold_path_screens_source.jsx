@@ -714,10 +714,10 @@ function ClassroomReadiness({ checkMailbox, mailboxKind, route }) {
     <div role="status" aria-live="polite" aria-atomic="true">
       {report?.busy && <p>{tx('session.readiness.checking', 'Checking…')}</p>}
       {report && !report.busy && <div className="mt-2 space-y-1">
+        <p><b>{tx('session.readiness.mailbox', 'Class Mailbox')}</b> · {mailbox[report.mailbox]}</p>
         <p><b>{tx('session.readiness.direct', 'Live Class Share')}</b> · {ready
           ? report.limited ? tx('session.readiness.limited', 'Browser and relay responded. Network paths look limited. Test another device.') : tx('session.readiness.first', 'Browser and relay responded. Confirm student access with a second device.')
           : !report.channel ? tx('session.readiness.browser', 'Could not confirm browser support for direct sharing.') : tx('session.readiness.relay', 'Browser passed. Check the handshake relay in Live Class Share.')}</p>
-        <p><b>{tx('session.readiness.mailbox', 'Class Mailbox')}</b> · {mailbox[report.mailbox]}</p>
         <p><b>{tx('session.readiness.standard_label', 'Standard')}</b> · {standardHint}</p>
         {!ready && <p className="font-bold">{report.mailbox === 'lite' || report.mailbox === 'full'
           ? tx('session.readiness.try_mailbox', 'Try your saved Class Mailbox below.')
@@ -792,24 +792,26 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
             <p id="session-start-options-desc" className="text-sm text-slate-700 mb-3">{tx('session.guide.intro', 'Choose how devices connect. A QR code and a link open the same invitation. Keep both private.')}</p>
             {typeof props.checkMailbox === 'function' && <ClassroomReadiness key={props.mailboxKind + route} checkMailbox={props.checkMailbox} mailboxKind={props.mailboxKind} route={route} />}
             <div className="space-y-3">
+              <button type="button" data-session-start-card="true" data-session-start-mailbox="true" data-session-start-primary="mailbox" onClick={() => { setShowSessionStartOptions(false); setMbPanelOpen(true); }} className={card + ' border-emerald-400 bg-emerald-50 hover:border-emerald-600 hover:bg-emerald-100'}>
+                <span className={line + ' text-emerald-950'}>
+                  <span>{tx('mailbox.class_mailbox_qr_session', 'Class Mailbox QR session')} <span className="text-xs font-bold text-emerald-800">{tx('common.recommended', '(Recommended)')}</span></span>
+                  <span className={tag + ' bg-emerald-700'}>{mailboxLabel}</span>
+                </span>
+                <span className={detail + ' text-emerald-950'}><b>{tx('session.guide.lite', 'Mailbox Lite')}</b> · {tx('session.guide.lite_use', 'Encrypted live content, polls and quizzes. No Drive storage.')}</span>
+                <span className={detail + ' text-emerald-900'}>{tx('session.guide.mailbox', 'For Wi-Fi that blocks direct connections. Requires an approved Google Apps Script deployment. Students join by QR or link without a Google sign-in.')}</span>
+                <span className="block text-xs leading-relaxed text-emerald-950 mt-1"><b>{tx('session.guide.full', 'Full Mailbox')}</b> · {tx('session.guide.full_use', 'Live sessions plus hosted homework and submissions in Google Drive.')}</span>
+              </button>
               {typeof onOpenLiveShare === 'function' && (
-                <button type="button" data-session-start-card="true" data-session-start-live-share data-help-key="session_start_live_share" onClick={() => { setShowSessionStartOptions(false); onOpenLiveShare(); }} className={card + ' border-teal-400 bg-teal-50 hover:border-teal-600 hover:bg-teal-100'}>
+                <button type="button" data-session-start-card="true" data-session-start-live-share data-help-key="session_start_live_share" onClick={() => { setShowSessionStartOptions(false); onOpenLiveShare(); }} className={card + ' border-teal-200 bg-teal-50 hover:border-teal-400 hover:bg-teal-100'}>
                   <span className={line + ' text-teal-950'}>
                     <span>{tx('live_share.simple_title', 'Share to students by QR')}</span>
                     <span className={tag + ' bg-teal-700'}>{tx('session.guide.direct_badge', 'Direct · P2P')}</span>
                   </span>
                   <span className={detail + ' text-teal-900'}>{tx('session.guide.direct', 'Try Live Class Share first for pages, timers and quick check-ins. No student accounts or mailbox setup. If the link opens but devices cannot connect, try Class Mailbox.')}</span>
+                  <span data-session-start-p2p-limits="true" className={detail + ' text-teal-950'}>{tx('live_share.default_relay_note', 'Using the shared test relay (signal.alloflow.dev) — great for trying Live Class Share right away. For regular classroom use, districts can deploy their own 3-minute Cloudflare Worker relay below.')}</span>
                 </button>
               )}
-              <button type="button" data-session-start-card="true" data-session-start-mailbox="true" data-help-key="session_start_class_mailbox" onClick={() => { setShowSessionStartOptions(false); setMbPanelOpen(true); }} className={card + ' border-emerald-200 bg-emerald-50 hover:border-emerald-400 hover:bg-emerald-100'}>
-                <span className={line + ' text-emerald-950'}>
-                  <span>{tx('mailbox.class_mailbox_qr_session', 'Class Mailbox QR session')}</span>
-                  <span className={tag + ' bg-emerald-700'}>{mailboxLabel}</span>
-                </span>
-                <span className={detail + ' text-emerald-900'}>{tx('session.guide.mailbox', 'For Wi-Fi that blocks direct connections. Requires an approved Google Apps Script deployment. Students join by QR or link without a Google sign-in.')}</span>
-                <span className={detail + ' text-emerald-950'}><b>{tx('session.guide.lite', 'Mailbox Lite')}</b> · {tx('session.guide.lite_use', 'Encrypted live content, polls and quizzes. No Drive storage.')}</span>
-                <span className="block text-xs leading-relaxed text-emerald-950"><b>{tx('session.guide.full', 'Full Mailbox')}</b> · {tx('session.guide.full_use', 'Live sessions plus hosted homework and submissions in Google Drive.')}</span>
-              </button>
+
               <section aria-labelledby="session-standard-heading">
                 <h3 id="session-standard-heading" data-session-start-section="true" data-session-start-standard-heading="true" className="mb-1 text-xs font-bold text-slate-700">
                   {route === 'canvas' ? tx('session.section_canvas_live', 'Live inside Gemini Canvas') : tx('session.section_school_server', 'School server or local network')}

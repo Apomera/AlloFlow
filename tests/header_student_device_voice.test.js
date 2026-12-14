@@ -53,7 +53,7 @@ function render(scopeExtra) {
     studentOnDeviceKokoro: false, studentVoiceValue: 'browser',
     // Inputs of the derivations above, at the header's defaults: piperPicker is useState(null),
     // spokenPreviewLanguage falls back to English, the device can run on-device voices.
-    window: {}, kokoroCapability: { ok: true }, piperPicker: null, spokenPreviewLanguage: { code: 'en', label: 'English', locale: 'en-US' },
+    window: {}, kokoroCapability: { ok: true }, piperPicker: null, piperDownloadingLang: null, spokenPreviewLanguage: { code: 'en', label: 'English', locale: 'en-US' },
     ...scopeExtra,
   };
   const tree = vm.runInNewContext(voiceChain + '\n' + code, scope);

@@ -234,15 +234,19 @@ describe('Sprint 36: Mailbox Lite setup & update UI refinements', () => {
 describe('Sprint 36: Packets Mailbox Lite detection & diagnostics', () => {
   it('diagnoses lite1_ tokens, Lite hello responses, and live-only errors cleanly in packets_class_mailbox.js', async () => {
     const clientCode = fs.readFileSync(path.join(ROOT, 'packets_class_mailbox.js'), 'utf8');
-    const url = 'https://script.google.com/a/macros/school.edu/s/AKfycbLiteTest/exec';
+    const liteUrl = 'https://script.google.com/a/macros/school.edu/s/AKfycbLiteTest/exec';
+    const fullUrl = 'https://script.google.com/a/macros/school.edu/s/AKfycbFullTest/exec';
     const calls = [];
     const win = {
       crypto: webcrypto,
-      async fetch(_target, init) {
+      async fetch(target, init) {
         const body = JSON.parse(init.body);
-        calls.push(body);
+        calls.push({ target, ...body });
         if (body.a === 'hello') {
-          return { ok: true, json: async () => ({ ok: true, v: 35, lite: true, liteCrypto: 1, activities: [], delivery: [] }) };
+          if (target === liteUrl) {
+            return { ok: true, json: async () => ({ ok: true, v: 35, lite: true, liteCrypto: 1, activities: [], delivery: [] }) };
+          }
+          return { ok: true, json: async () => ({ ok: true, v: 35, activities: ['poll'], delivery: ['drive', 'doc'] }) };
         }
         return { ok: true, json: async () => ({ ok: false, e: 'live-only' }) };
       },
@@ -250,12 +254,13 @@ describe('Sprint 36: Packets Mailbox Lite detection & diagnostics', () => {
     new Function('window', 'module', clientCode)(win, undefined);
     const api = win.AlloPacketClassMailbox;
 
-    // 1. lite1_ token fails locally with both "Mailbox Lite" and "token"
-    await expect(api.connect(url, 'lite1_' + 'a'.repeat(40))).rejects.toThrow(/Mailbox Lite.*token/i);
-    expect(calls).toHaveLength(0);
+    // 1. lite1_ token against a full Class Mailbox fails right after hello (never calling auth)
+    await expect(api.connect(fullUrl, 'lite1_' + 'a'.repeat(40))).rejects.toThrow(/Mailbox Lite.*token/i);
+    expect(calls.map((c) => c.a)).toEqual(['hello']);
 
     // 2. Non-lite token against a Lite endpoint fails right after hello (never calling auth)
-    await expect(api.connect(url, 'f'.repeat(40))).rejects.toThrow(/Mailbox Lite deployment/i);
+    calls.length = 0;
+    await expect(api.connect(liteUrl, 'f'.repeat(40))).rejects.toThrow(/Mailbox Lite deployment/i);
     expect(calls.map((c) => c.a)).toEqual(['hello']);
   });
 

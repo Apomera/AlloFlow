@@ -1081,7 +1081,7 @@ window.SelHub = window.SelHub || {
   // REGISTRATION
   // ═══════════════════════════════════════════════════════════════
 
-  window.SelHub.registerTool('peersupport', {
+  window.SelHub.registerTool('peersupport', { color: 'emerald',
     // Named for the Station Builder picker, which reads name || label || id
     // and was falling through to the raw id. Matches the hub card exactly.
     label: 'Peer Support Coach',

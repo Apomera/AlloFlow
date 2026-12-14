@@ -6231,7 +6231,7 @@ window.StemLab = window.StemLab || {
                 'Wave travel direction': __alloT('stem.wave.quiz2_fb_direction', 'Direction comes from the source and reflections. Amplitude is the wave\u2019s height \u2014 how much energy it carries.')
               } },
 
-            { q: __alloT('stem.wave.quiz3_q', 'What is superposition?'), a: 'Waves combining', opts: ['Waves combining', 'Waves canceling', 'Waves reflecting', 'Waves stopping'],
+            { q: __alloT('stem.wave.quiz3_q', 'What is superposition?'), a: 'Waves combining', opts: ['Waves canceling', 'Waves reflecting', 'Waves combining', 'Waves stopping'],
               demo: { waveMode: 'free', showSecond: true },
               wrongFeedback: {
                 'Waves canceling': __alloT('stem.wave.quiz3_fb_canceling', 'Canceling is only ONE special case (destructive). Superposition is the general rule: overlapping waves ADD their displacements \u2014 sometimes bigger, sometimes smaller.'),
@@ -6247,7 +6247,7 @@ window.StemLab = window.StemLab || {
                 'Wave amplitude doubles': __alloT('stem.wave.quiz4_fb_doubles', 'Doubling is constructive interference. Destructive SUBTRACTS \u2014 a peak fills a trough.')
               } },
 
-            { q: __alloT('stem.wave.quiz5_q', 'Sound is what type of wave?'), a: 'Longitudinal', opts: ['Transverse', 'Longitudinal', 'Circular', 'Standing wave'],
+            { q: __alloT('stem.wave.quiz5_q', 'Sound is what type of wave?'), a: 'Longitudinal', opts: ['Transverse', 'Circular', 'Longitudinal', 'Standing wave'],
               demo: { waveMode: 'longitudinal' },
               wrongFeedback: {
                 'Transverse': __alloT('stem.wave.quiz5_fb_transverse', 'Transverse waves wiggle PERPENDICULAR to travel (light, a guitar string). Air molecules push and pull ALONG the direction of travel \u2014 switch to Longitudinal mode and watch the compressions.'),
@@ -6255,7 +6255,7 @@ window.StemLab = window.StemLab || {
                 'Standing wave': __alloT('stem.wave.quiz5_fb_standing', 'Standing waves are trapped between boundaries. Traveling sound is free \u2014 it only forms standing waves inside pipes and rooms.')
               } },
 
-            { q: __alloT('stem.wave.quiz6_q', 'At a node of a standing wave, the displacement is:'), a: 'Always zero', opts: ['Maximum', 'Always zero', 'Half maximum', 'Random'],
+            { q: __alloT('stem.wave.quiz6_q', 'At a node of a standing wave, the displacement is:'), a: 'Always zero', opts: ['Maximum', 'Half maximum', 'Random', 'Always zero'],
               demo: { waveMode: 'standing', harmonic: 3 },
               wrongFeedback: {
                 'Maximum': __alloT('stem.wave.quiz6_fb_maximum', 'Maximum displacement is the ANTInode. Nodes are the still points \u2014 in Standing mode, watch the spots where the string never moves.'),
@@ -6271,7 +6271,7 @@ window.StemLab = window.StemLab || {
                 'None of these': __alloT('stem.wave.quiz7_fb_none', 'One of them IS right: v = f \u00D7 \u03BB \u2014 how many waves pass per second times how long each one is.')
               } },
 
-            { q: __alloT('stem.wave.quiz8_q', 'Compared to a string fixed at both ends, what is the fundamental wavelength of a pipe with one end closed and one end free?'), a: '\u03BB = 4L (quarter-wave)', opts: ['\u03BB = 4L (quarter-wave)', '\u03BB = 2L (half-wave)', 'No nodes form', 'All even harmonics fit'],
+            { q: __alloT('stem.wave.quiz8_q', 'Compared to a string fixed at both ends, what is the fundamental wavelength of a pipe with one end closed and one end free?'), a: '\u03BB = 4L (quarter-wave)', opts: ['\u03BB = 2L (half-wave)', 'No nodes form', '\u03BB = 4L (quarter-wave)', 'All even harmonics fit'],
               demo: { waveMode: 'standing', standingBoundary: 'fixedFree', harmonic: 1 },
               wrongFeedback: {
                 '\u03BB = 2L (half-wave)': __alloT('stem.wave.quiz8_fb_half', 'Both ends fixed fits one half-wave (\u03BB = 2L). One closed end forces a node at the bottom and an antinode at the opening \u2014 a quarter-wave (\u03BB = 4L).'),
@@ -6279,7 +6279,7 @@ window.StemLab = window.StemLab || {
                 'All even harmonics fit': __alloT('stem.wave.quiz8_fb_even', 'Fixed-free boundary conditions only allow ODD harmonics (1f, 3f, 5f...).')
               } },
 
-            { q: __alloT('stem.wave.quiz9_q', 'Two waves at 3.0 Hz and 3.5 Hz overlap. What beat frequency will you hear?'), a: '0.5 Hz', opts: ['0.5 Hz', '3.25 Hz', '6.5 Hz', '1.05 Hz'],
+            { q: __alloT('stem.wave.quiz9_q', 'Two waves at 3.0 Hz and 3.5 Hz overlap. What beat frequency will you hear?'), a: '0.5 Hz', opts: ['3.25 Hz', '6.5 Hz', '1.05 Hz', '0.5 Hz'],
               demo: { waveMode: 'free', showSecond: true, frequency: 3, frequency2: 3.5, amplitude: 50, amplitude2: 50 },
               wrongFeedback: {
                 '3.25 Hz': __alloT('stem.wave.quiz9_fb_avg', '3.25 Hz is the average pitch you hear inside each pulse; the loudness pulses at the DIFFERENCE f_beat = |f\u2081 \u2212 f\u2082| = 0.5 Hz.'),
@@ -6295,7 +6295,7 @@ window.StemLab = window.StemLab || {
                 'Waves bounce backward': __alloT('stem.wave.quiz10_fb_back', 'Waves still expand outward spherically at v_sound; the source simply outruns the forward edge.')
               } },
 
-            { q: __alloT('stem.wave.quiz11_q', 'When a wave enters a slower medium (v\u2082 < v\u2081), which property stays constant across the boundary?'), a: 'Frequency f', opts: ['Frequency f', 'Wavelength \u03BB', 'Wave speed v', 'Refracted angle'],
+            { q: __alloT('stem.wave.quiz11_q', 'When a wave enters a slower medium (v\u2082 < v\u2081), which property stays constant across the boundary?'), a: 'Frequency f', opts: ['Wavelength \u03BB', 'Wave speed v', 'Refracted angle', 'Frequency f'],
               demo: { waveMode: 'reflection', medium2Ratio: 0.5, reflectivity: 0.5, impedanceCoupled: true },
               wrongFeedback: {
                 'Wavelength \u03BB': __alloT('stem.wave.quiz11_fb_lambda', 'Because v = f\u03BB and v drops while f stays fixed, wavelength \u03BB MUST shrink proportionally in Medium 2.'),
@@ -6303,7 +6303,7 @@ window.StemLab = window.StemLab || {
                 'Refracted angle': __alloT('stem.wave.quiz11_fb_angle', 'Snell\u2019s law bends the ray toward the normal when entering a slower medium.')
               } },
 
-            { q: __alloT('stem.wave.quiz12_q', 'An anti-reflection coating cancels boundary reflections best when its optical thickness equals:'), a: '\u03BB/4 inside the coating', opts: ['\u03BB/4 inside the coating', '1\u03BB inside the coating', '2\u03BB inside the coating', 'Any thickness works'],
+            { q: __alloT('stem.wave.quiz12_q', 'An anti-reflection coating cancels boundary reflections best when its optical thickness equals:'), a: '\u03BB/4 inside the coating', opts: ['1\u03BB inside the coating', '\u03BB/4 inside the coating', '2\u03BB inside the coating', 'Any thickness works'],
               demo: { waveMode: 'reflection', impedanceCoupled: true, antiReflectionCoating: true, incidentAngleDeg: 0, medium2Ratio: 0.5 },
               wrongFeedback: {
                 '1\u03BB inside the coating': __alloT('stem.wave.quiz12_fb_1l', 'A round-trip through 1\u03BB adds 2\u03BB path delay, putting both reflected waves BACK in phase (constructive)! \u03BB/4 makes the round-trip \u03BB/2 so they cancel.'),

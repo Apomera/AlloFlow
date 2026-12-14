@@ -249,7 +249,7 @@ window.SelHub = window.SelHub || {
   // REGISTRATION
   // ═══════════════════════════════════════════════════════════════
 
-  window.SelHub.registerTool('voicedetective', {
+  window.SelHub.registerTool('voicedetective', { color: 'teal',
     // Named for the Station Builder picker, which reads name || label || id
     // and was falling through to the raw id. Matches the hub card exactly.
     label: 'Voice Detective',

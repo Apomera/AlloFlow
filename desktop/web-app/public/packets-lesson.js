@@ -2,7 +2,8 @@
 (function (w, doc) {
   'use strict';
   const $ = id => doc.getElementById(id), loader = w.AlloWordSoundsTakeHome;
-  const kind = 'alloflow-packet-store', fragment = location.hash;
+  const kind = 'alloflow-packet-store', initialFragment = location.hash;
+  let activeFragment = initialFragment;
   const fail = 'This lesson could not open. Ask your teacher to check the link.';
   const loaded = new Map();
   function needScript(src, ready) {
@@ -52,13 +53,13 @@
     $('warning').hidden = false;
     $('warning').textContent = message;
   }
-  function play(html, lesson) {
+  function play(html, lesson, submitLite) {
     const frame = doc.createElement('iframe');
     frame.title = 'My practice';
     frame.setAttribute('sandbox', 'allow-scripts allow-downloads');
     frame.setAttribute('allow', 'autoplay');
     const key = 'alloflow-take-home:' + lesson.lessonId + ':' + lesson.revision + ':' + encodeURIComponent(lesson.classCode.toLowerCase());
-    const local = 'packets-private:' + loader.sha256(fragment).hex;
+    const local = 'packets-private:' + loader.sha256(activeFragment).hex;
     const items = {};
     try {
       const prior = localStorage.getItem(local);
@@ -77,6 +78,13 @@
           else if (typeof m.value === 'string' && m.value.length <= 2000000) localStorage.setItem(local, m.value);
           else throw Error();
         } catch (_) { warn('Keep this tab open until your teacher receives your work.'); }
+      }
+      if (m.kind === 'alloflow-packet-lite-submit' && typeof submitLite === 'function'
+          && typeof m.reqId === 'string' && typeof m.sid === 'string' && typeof m.payload === 'string') {
+        submitLite(m.sid, m.payload).then(
+          receipt => frame.contentWindow?.postMessage({ kind: 'alloflow-packet-lite-submit-reply', reqId: m.reqId, ok: true, filename: receipt?.filename || ('lite-' + m.sid + '.json') }, '*'),
+          err => frame.contentWindow?.postMessage({ kind: 'alloflow-packet-lite-submit-reply', reqId: m.reqId, ok: false, error: err?.message || 'failed' }, '*')
+        );
       }
       if (m.kind === 'alloflow-packet-save' && typeof m.text === 'string' && m.text.length <= 4000000 &&
           /\.(csv|json)$/i.test(m.name) && Date.now() - last > 800) {
@@ -99,6 +107,51 @@
     const foot = doc.querySelector('footer');
     if (foot && !foot.querySelector('a:not([hidden])')) foot.hidden = true;
   }
+  function showRosterPicker(roster) {
+    const picker = $('roster-picker'), choices = $('roster-choices'), pinWrap = $('roster-pin-wrap'), pinInput = $('roster-pin'), filter = $('roster-filter'), errEl = $('roster-error');
+    if (!picker || !choices) throw Error(fail);
+    $('status').textContent = 'Pick your code name to open your lesson.';
+    picker.hidden = false;
+    if (pinWrap) pinWrap.hidden = !roster.pin;
+    if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+    const sorted = roster.entries.slice().sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true, sensitivity: 'base' }));
+    if (filter) filter.hidden = sorted.length <= 8;
+    const renderChoices = (query) => {
+      const q = String(query || '').trim().toLowerCase();
+      choices.replaceChildren();
+      for (const entry of sorted) {
+        if (q && !entry.code.toLowerCase().includes(q)) continue;
+        const btn = doc.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn';
+        btn.style.minHeight = '44px';
+        btn.style.margin = '4px';
+        btn.textContent = entry.code;
+        btn.onclick = async () => {
+          if (roster.pin && String(pinInput?.value || '').trim() !== roster.pin) {
+            if (errEl) { errEl.hidden = false; errEl.textContent = 'Check the class PIN on the board and try again.'; }
+            pinInput?.focus();
+            return;
+          }
+          if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+          picker.hidden = true;
+          $('status').textContent = 'Opening ' + entry.code + '’s lesson…';
+          try {
+            activeFragment = entry.fragment;
+            const opened = await w.AlloPacketClassMailbox.open(entry.fragment);
+            play(render({ ...opened.lesson }, opened.submit), opened.lesson, opened.submitLite);
+          } catch (err) {
+            picker.hidden = false;
+            $('status').textContent = 'Pick your code name to open your lesson.';
+            if (errEl) { errEl.hidden = false; errEl.textContent = err?.message || fail; }
+          }
+        };
+        choices.appendChild(btn);
+      }
+    };
+    if (filter) filter.oninput = () => renderChoices(filter.value);
+    renderChoices('');
+  }
   async function start() {
     if (isOfflineOnly) {
       $('again').hidden = true;
@@ -106,12 +159,18 @@
       return;
     }
     $('again').hidden = true;
+    if ($('roster-picker')) $('roster-picker').hidden = true;
     $('status').textContent = 'Opening your lesson…';
     let ready;
     try {
-      ready = await w.AlloPacketClassMailbox.open(fragment);
+      activeFragment = initialFragment;
+      ready = await w.AlloPacketClassMailbox.open(initialFragment);
+      if (ready && ready.kind === 'class-roster') {
+        showRosterPicker(ready);
+        return;
+      }
       const html = await render({ ...ready.lesson }, ready.submit);
-      play(html, ready.lesson);
+      play(html, ready.lesson, ready.submitLite);
     } catch (e) {
       $('status').textContent = ready ? fail : e.message || fail;
       $('again').hidden = false;

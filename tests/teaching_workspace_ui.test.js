@@ -1,0 +1,688 @@
+/**
+ * @vitest-environment jsdom
+ */
+import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+
+const require = createRequire(import.meta.url);
+let React;
+let createRoot;
+let act;
+let Core;
+let TeachingWorkspaceView;
+let host = null;
+let root = null;
+
+beforeAll(() => {
+  React = require(resolve('desktop/web-app/node_modules/react'));
+  ({ createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client')));
+  act = React.act;
+  globalThis.React = window.React = React;
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+  const Fingerprint = require('../resource_content_fingerprint_module.js');
+  window.AlloModules = window.AlloModules || {};
+  window.AlloModules.ResourceContentFingerprint = Fingerprint;
+  Core = require('../teaching_workspace_core_module.js');
+  window.AlloModules.TeachingWorkspaceCore = Core;
+  TeachingWorkspaceView = require('../view_teaching_workspace_module.js').TeachingWorkspaceView;
+});
+
+afterEach(() => {
+  if (root) {
+    act(() => root.unmount());
+    root = null;
+  }
+  if (host) {
+    host.remove();
+    host = null;
+  }
+});
+
+function mount(element) {
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => root.render(element));
+}
+
+function setInputValue(el, value) {
+  const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+  const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+  if (setter) setter.call(el, value);
+  else el.value = value;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Together E2E', () => {
+  const originalGlossary = {
+    id: 'gloss-river-1',
+    type: 'glossary',
+    title: 'River Systems — Glossary',
+    config: { language: 'en', bilingualLang: 'es', gradeLevel: '5' },
+    data: {
+      terms: [
+        {
+          term: 'Delta',
+          definition: 'A landform created by sediment deposited where a river enters another body of water.',
+        },
+      ],
+    },
+  };
+
+  function makeSequence() {
+    return Core.createTeachingSequence({
+      id: 'seq-river',
+      title: 'River Systems',
+      lessonLanguage: 'en',
+      steps: [
+        {
+          stepId: 'step-observe',
+          title: 'Observe',
+          publicPrompt: 'What do you notice where the river meets the sea?',
+          privateCue: { say: 'PRIVATE CUE: Ask where sediment collects.' },
+          activity: { kind: 'observe' },
+        },
+        {
+          stepId: 'step-define',
+          title: 'Define Delta',
+          resourceId: originalGlossary.id,
+          resourceType: 'glossary',
+          publicPrompt: 'Write a definition of a delta in your own words.',
+          privateCue: { say: 'PRIVATE CUE: Keep definitions hidden until students think.' },
+          activity: { kind: 'contribute-definition', targetTerm: 'Delta', allowPaper: true, allowDigital: true },
+          supports: {
+            bilingualDirections: [
+              { lang: 'es', label: 'Español', text: 'Escribe una definición con tus propias palabras.', reviewed: true },
+            ],
+          },
+          paper: { enabled: true, responseLines: 5, includeDiagramSpace: true },
+        },
+      ],
+    });
+  }
+
+  it('switches Rehearse / Present / Teach Live on identical stepIds and hides private teacher cues in Present mode', () => {
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: makeSequence(),
+      resources: [originalGlossary],
+      initialMode: 'rehearse',
+      onOpenLiveDock: () => {},
+    }));
+
+    expect(host.querySelector('[data-tw-private-teacher]')).toBeTruthy();
+    expect(host.textContent).toContain('PRIVATE CUE: Ask where sediment collects.');
+
+    act(() => host.querySelector('[data-tw-mode="present"]').click());
+    expect(host.querySelector('[data-teaching-workspace-mode="present"]')).toBeTruthy();
+    expect(host.querySelector('[data-tw-private-teacher]')).toBeNull();
+    expect(Array.from(host.querySelectorAll('[data-tw-step-btn]')).map(b => b.getAttribute('data-tw-step-btn'))).toEqual(['step-observe', 'step-define']);
+
+    act(() => host.querySelector('[data-tw-mode="live"]').click());
+    expect(host.querySelector('[data-tw-private-teacher]')).toBeTruthy();
+    expect(host.querySelector('[data-tw-open-live-dock]')).toBeTruthy();
+  });
+
+  it('completes single-paper-suggestion curation, private draft isolation, safe preview, projector reset, worksheet print, and reversible class glossary save', () => {
+    const publishedPayloads = [];
+    const mockChannel = {
+      channelName: 'mock-stage',
+      publish: (p) => { publishedPayloads.push(p); return p; },
+      resetToWaiting: (title) => {
+        const w = Core.buildWaitingStagePayload(title);
+        publishedPayloads.push(w);
+        return w;
+      },
+      close: () => { publishedPayloads.push(Core.buildWaitingStagePayload('River Systems')); },
+    };
+    let savedVersion = null;
+    let printedHtml = '';
+
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: makeSequence(),
+      resources: [originalGlossary],
+      initialMode: 'rehearse',
+      initialStepId: 'step-define',
+      projectorChannel: mockChannel,
+      onSaveClassGlossary: (ver) => { savedVersion = ver; },
+      onPrintWorksheet: (html) => { printedHtml = html; },
+    }));
+
+    // 1. Open public preview before revealing anything
+    act(() => host.querySelector('[data-tw-toggle-preview]').click());
+    expect(host.querySelector('[data-tw-public-preview]').textContent).not.toContain('PRIVATE CUE');
+    expect(host.querySelector('[data-tw-public-preview]').textContent).not.toContain('A landform created by sediment');
+
+    // 2. Add a single paper suggestion (no live session needed!) containing a student name
+    act(() => setInputValue(host.querySelector('[data-tw-paper-input]'), 'Alex: Land that builds up where a river slows down.'));
+    act(() => host.querySelector('[data-tw-add-paper]').click());
+    const sugCard = host.querySelector('[data-tw-suggestion]');
+    expect(sugCard).toBeTruthy();
+    const sugId = sugCard.getAttribute('data-tw-suggestion');
+
+    // 3. Unrevealed suggestion + private working draft must NOT leak to preview
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'UNPUBLISHED PRIVATE DRAFT'));
+    expect(host.querySelector('[data-tw-public-preview]').textContent).not.toContain('Alex');
+    expect(host.querySelector('[data-tw-public-preview]').textContent).not.toContain('UNPUBLISHED PRIVATE DRAFT');
+
+    // 4. Redact student name, reveal single suggestion, use as starting point, revise & publish
+    act(() => setInputValue(host.querySelector(`[data-tw-redact-input="${sugId}"]`), 'Land that builds up where a river slows down.'));
+    act(() => host.querySelector(`[data-tw-reveal-btn="${sugId}"]`).click());
+    act(() => host.querySelector(`[data-tw-use-draft-btn="${sugId}"]`).click());
+    // Add a second paper suggestion and combine it into the draft via + Append to draft
+    act(() => setInputValue(host.querySelector('[data-tw-paper-input]'), 'and drops sand and mud.'));
+    act(() => host.querySelector('[data-tw-add-paper]').click());
+    const sugEls = host.querySelectorAll('[data-tw-suggestion]');
+    const sug2Id = sugEls[1].getAttribute('data-tw-suggestion');
+    act(() => host.querySelector(`[data-tw-append-draft-btn="${sug2Id}"]`).click());
+    expect(host.querySelector('[data-tw-working-draft]').value).toBe('Land that builds up where a river slows down. and drops sand and mud.');
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Land formed when a river slows down and drops sand and mud.'));
+    act(() => setInputValue(host.querySelector('[data-tw-working-example="true"]'), 'The Nile Delta spreads into the Mediterranean Sea.'));
+    act(() => host.querySelector('[data-tw-publish-draft]').click());
+    act(() => host.querySelector('[data-tw-publish-stage]').click());
+
+    const previewText = host.querySelector('[data-tw-public-preview]').textContent;
+    expect(previewText).not.toContain('Alex');
+    expect(previewText).toContain('Land that builds up where a river slows down.');
+    expect(previewText).toContain('Land formed when a river slows down and drops sand and mud.');
+    expect(previewText).toContain('Example: The Nile Delta spreads into the Mediterranean Sea.');
+    expect(publishedPayloads[publishedPayloads.length - 1].kind).toBe('stage');
+
+    // Curation filter pills & 1-tap Hide all revealed (1 revealed + 1 private = 2 total)
+    expect(host.querySelector('[data-tw-curation-filter="revealed"]').textContent).toContain('(1)');
+    act(() => host.querySelector('[data-tw-curation-filter="private"]').click());
+    expect(host.querySelectorAll('[data-tw-suggestion]').length).toBe(1);
+    act(() => host.querySelector('[data-tw-curation-filter="all"]').click());
+    expect(host.querySelectorAll('[data-tw-suggestion]').length).toBe(2);
+    act(() => host.querySelector('[data-tw-hide-all-revealed="true"]').click());
+    expect(host.querySelector('[data-tw-curation-filter="revealed"]').textContent).toContain('(0)');
+
+    // 5. Save class version (with optional class example) — preserves original glossary untouched & keeps config
+    act(() => setInputValue(host.querySelector('[data-tw-working-example="true"]'), 'The Nile Delta spreads into the Mediterranean Sea.'));
+    act(() => host.querySelector('[data-tw-save-class-version]').click());
+    expect(savedVersion).toBeTruthy();
+    expect(savedVersion.title).toBe('River Systems — Glossary · Class version');
+    expect(savedVersion.parentResourceId).toBe(originalGlossary.id);
+    expect(savedVersion.config).toEqual(originalGlossary.config);
+    expect(savedVersion.data.terms[0].example).toBe('The Nile Delta spreads into the Mediterranean Sea.');
+    expect(originalGlossary.data.terms[0].definition).toBe('A landform created by sediment deposited where a river enters another body of water.');
+    expect(host.querySelector('[data-tw-saved-banner]').textContent).toContain('original preserved');
+
+    // 6. Print non-spoiling paper worksheet
+    act(() => host.querySelector('[data-tw-print-worksheet]').click());
+    expect(printedHtml).toContain('Key term: Delta');
+    expect(printedHtml).not.toContain('A landform created by sediment');
+    expect(printedHtml).not.toContain('PRIVATE CUE');
+
+    // 7. Changing steps resets projector to neutral waiting screen
+    act(() => host.querySelector('[data-tw-prev]').click());
+    expect(publishedPayloads[publishedPayloads.length - 1].kind).toBe('waiting');
+  });
+
+  it('reorders steps independently of history, edits private cues & reviewed bilingual directions, and launches AI-free Open Response in Teach Live', () => {
+    const historyResources = [originalGlossary];
+    const updates = [];
+    let launchedStep = null;
+
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: makeSequence(),
+      resources: historyResources,
+      initialMode: 'live',
+      initialStepId: 'step-define',
+      onUpdateSequence: (next) => updates.push(next),
+      onLaunchOpenResponse: (step) => { launchedStep = step; },
+    }));
+
+    // Reorder step-define earlier without touching historyResources
+    act(() => host.querySelector('[data-tw-move-up]').click());
+    expect(updates.length).toBeGreaterThan(0);
+    expect(updates[updates.length - 1].steps.map(s => s.stepId)).toEqual(['step-define', 'step-observe']);
+    expect(historyResources).toHaveLength(1);
+
+    // Edit private cue & add reviewed French bilingual direction
+    act(() => setInputValue(host.querySelector('[data-tw-cue-say-input]'), 'UPDATED PRIVATE CUE'));
+    const langSel = host.querySelector('[data-tw-bilingual-lang-select]');
+    act(() => {
+      langSel.value = 'fr';
+      langSel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    act(() => setInputValue(host.querySelector('[data-tw-bilingual-text-input]'), 'Écrivez une définition avec vos propres mots.'));
+    act(() => host.querySelector('[data-tw-add-bilingual]').click());
+
+    // Open public preview: French reviewed direction appears, private cue never leaks
+    act(() => host.querySelector('[data-tw-toggle-preview]').click());
+    const preview = host.querySelector('[data-tw-public-preview]').textContent;
+    expect(preview).toContain('Écrivez une définition avec vos propres mots.');
+    expect(preview).not.toContain('UPDATED PRIVATE CUE');
+
+    // Remove French reviewed direction cleanly via per-language remove button
+    const rmFrBtn = host.querySelector('[data-tw-remove-bilingual="fr"]');
+    expect(rmFrBtn).toBeTruthy();
+    act(() => rmFrBtn.click());
+    expect(host.querySelector('[data-tw-remove-bilingual="fr"]')).toBeNull();
+    expect(host.querySelector('[data-tw-public-preview]').textContent).not.toContain('Écrivez une définition avec vos propres mots.');
+
+    // Launch AI-free Open Response for connected students
+    act(() => host.querySelector('[data-tw-launch-open-response]').click());
+    expect(launchedStep && launchedStep.stepId).toBe('step-define');
+  });
+
+  it('supports ArrowLeft/ArrowRight step navigation while never hijacking typing inside inputs', () => {
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: makeSequence(),
+      resources: [originalGlossary],
+      initialMode: 'rehearse',
+      initialStepId: 'step-observe',
+    }));
+
+    const ws = host.querySelector('[data-teaching-workspace]');
+    // ArrowRight inside paper input must NOT advance step
+    const paperInput = host.querySelector('[data-tw-paper-input]');
+    act(() => {
+      paperInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    });
+    expect(host.querySelector('[data-tw-step-btn="step-observe"]').getAttribute('aria-current')).toBe('step');
+
+    // ArrowRight on workspace advances to step-define, ArrowLeft returns to step-observe
+    act(() => {
+      ws.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    });
+    expect(host.querySelector('[data-tw-step-btn="step-define"]').getAttribute('aria-current')).toBe('step');
+    act(() => {
+      ws.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    });
+    expect(host.querySelector('[data-tw-step-btn="step-observe"]').getAttribute('aria-current')).toBe('step');
+  });
+
+  it('adds custom steps, edits public prompts inline, reads aloud in the active support language, and ships a neutral-waiting public-stage.html', () => {
+    const readCalls = [];
+    const updates = [];
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: makeSequence(),
+      resources: [originalGlossary],
+      initialMode: 'rehearse',
+      initialStepId: 'step-define',
+      onUpdateSequence: (next) => updates.push(next),
+      onReadAloud: (text, lang) => readCalls.push({ text, lang }),
+    }));
+
+    // Read aloud defaults to lesson prompt; switching support language reads reviewed bilingual direction
+    act(() => host.querySelector('[data-tw-read-aloud]').click());
+    expect(readCalls[0]).toEqual({ text: 'Write a definition of a delta in your own words.', lang: 'en' });
+    act(() => host.querySelector('[data-tw-read-aloud]').click()); // stop
+    const supSel = host.querySelector('[data-tw-support-lang]');
+    act(() => {
+      supSel.value = 'es';
+      supSel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    act(() => host.querySelector('[data-tw-read-aloud]').click());
+    expect(readCalls[1]).toEqual({ text: 'Escribe una definición con tus propias palabras.', lang: 'es' });
+
+    // Edit public prompt inline & add custom step
+    act(() => setInputValue(host.querySelector('[data-tw-prompt-input]'), 'Explain what a delta is in one clear sentence.'));
+    expect(updates[updates.length - 1].steps[1].publicPrompt).toBe('Explain what a delta is in one clear sentence.');
+    act(() => host.querySelector('[data-tw-add-step]').click());
+    expect(updates[updates.length - 1].steps).toHaveLength(3);
+
+    // Rename custom step, edit Look for / Next move cues, and remove via 2-tap confirm
+    act(() => setInputValue(host.querySelector('[data-tw-title-input]'), 'Exit reflection'));
+    act(() => setInputValue(host.querySelector('[data-tw-cue-lookfor-input]'), 'Look for sediment vocabulary.'));
+    act(() => setInputValue(host.querySelector('[data-tw-cue-nextmove-input]'), 'Pair-share before closing.'));
+    const editedStep = updates[updates.length - 1].steps[2];
+    expect(editedStep.title).toBe('Exit reflection');
+    expect(editedStep.privateCue.lookFor).toBe('Look for sediment vocabulary.');
+    expect(editedStep.privateCue.nextMove).toBe('Pair-share before closing.');
+
+    // First click arms confirm, second click removes step cleanly
+    act(() => host.querySelector('[data-tw-remove-step]').click());
+    expect(updates[updates.length - 1].steps).toHaveLength(3);
+    act(() => host.querySelector('[data-tw-remove-step]').click());
+    expect(updates[updates.length - 1].steps).toHaveLength(2);
+
+    // Duplicate active step preserves bilingual supports & inserts copy right after
+    act(() => host.querySelector('[data-tw-duplicate-step="true"]').click());
+    const afterDup = updates[updates.length - 1].steps;
+    expect(afterDup).toHaveLength(3);
+    expect(afterDup.some(s => String(s.title).includes('(Copy)'))).toBe(true);
+
+    // Verify standalone public-stage.html always starts on waiting screen & checks origin
+    const { readFileSync } = require('node:fs');
+    const stageHtml = readFileSync(resolve('public-stage.html'), 'utf8');
+    expect(stageHtml).toContain('Core.buildWaitingStagePayload(initialTitle)');
+    expect(stageHtml).toContain('ev.origin !== window.location.origin');
+    expect(stageHtml).toContain('stage-contrast');
+    expect(stageHtml).toContain('stage-read-aloud');
+    expect(stageHtml).toContain('stage-toolbar-toggle');
+  });
+
+  it('exports a privacy-sanitized sequence JSON without raw student suggestions or unpublished drafts', () => {
+    let exportedObj = null;
+    let exportedJson = '';
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: makeSequence(),
+      resources: [originalGlossary],
+      initialMode: 'rehearse',
+      initialStepId: 'step-define',
+      onExportSequence: (obj, json) => { exportedObj = obj; exportedJson = json; },
+    }));
+
+    act(() => setInputValue(host.querySelector('[data-tw-paper-input]'), 'Student secret paper note'));
+    act(() => host.querySelector('[data-tw-add-paper]').click());
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Unpublished draft text'));
+    act(() => host.querySelector('[data-tw-export-sequence]').click());
+
+    expect(exportedObj).toBeTruthy();
+    expect(exportedObj.steps).toHaveLength(2);
+    expect(exportedJson).not.toContain('Student secret paper note');
+    expect(exportedJson).not.toContain('Unpublished draft text');
+  });
+
+  it('edits private voice-cue transcript, switches saved sequences, resets via 2-tap confirm, and exposes availableSupports on public payload', () => {
+    const updates = [];
+    let selectedId = '';
+    let resetCalls = 0;
+    const seq1 = makeSequence();
+    const seq2 = Core.createTeachingSequence({ id: 'seq-p3', title: 'Period 3 — Review', steps: [{ stepId: 's-rev', title: 'Review', publicPrompt: 'Summarize deltas.' }] });
+
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: seq1,
+      savedSequences: [seq1, seq2],
+      resources: [originalGlossary],
+      initialMode: 'rehearse',
+      initialStepId: 'step-define',
+      onUpdateSequence: (next) => updates.push(next),
+      onSelectSequence: (id) => { selectedId = id; },
+      onResetSequence: () => { resetCalls += 1; },
+    }));
+
+    // Edit private voice-cue transcript & confirm it never leaks into public preview
+    act(() => setInputValue(host.querySelector('[data-tw-cue-transcript-input]'), 'PRIVATE VOICE NOTE: Pause 10 seconds before calling on pairs.'));
+    expect(updates[updates.length - 1].steps[1].privateCue.transcript).toBe('PRIVATE VOICE NOTE: Pause 10 seconds before calling on pairs.');
+    act(() => host.querySelector('[data-tw-toggle-preview]').click());
+    expect(host.querySelector('[data-tw-public-preview]').textContent).not.toContain('PRIVATE VOICE NOTE');
+
+    // Switch saved sequence & 2-tap reset
+    const seqSel = host.querySelector('[data-tw-sequence-select]');
+    act(() => {
+      seqSel.value = 'seq-p3';
+      seqSel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(selectedId).toBe('seq-p3');
+    act(() => host.querySelector('[data-tw-reset-sequence]').click());
+    expect(resetCalls).toBe(0);
+    act(() => host.querySelector('[data-tw-reset-sequence]').click());
+    expect(resetCalls).toBe(1);
+
+    // Public payload exposes reviewed availableSupports for private learner selection
+    const payload = Core.buildPublicStagePayload({ sequence: seq1, step: seq1.steps[1] });
+    expect(payload.availableSupports).toHaveLength(1);
+    expect(payload.availableSupports[0].lang).toBe('es');
+
+    // Duplicate sequence for another period & rename inline
+    act(() => host.querySelector('[data-tw-duplicate-sequence]').click());
+    const dup = updates[updates.length - 1];
+    expect(dup.id).not.toBe(seq1.id);
+    expect(dup.title).toContain('(Copy)');
+    act(() => setInputValue(host.querySelector('[data-tw-sequence-title-input]'), 'Period 2 — River Systems'));
+    expect(updates[updates.length - 1].title).toBe('Period 2 — River Systems');
+  });
+
+  it('prints Private Teacher Cue Sheet, runs private pace timer, and announces step transitions', () => {
+    let cueHtml = '';
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: makeSequence(),
+      resources: [originalGlossary],
+      initialMode: 'rehearse',
+      initialStepId: 'step-observe',
+      onPrintCueSheet: (html) => { cueHtml = html; },
+    }));
+
+    // Step live region announces current step
+    expect(host.querySelector('[data-tw-step-live-region]').textContent).toContain('Step 1 of 2: Observe');
+
+    // Teacher Cue Sheet button generates private clipboard HTML
+    act(() => host.querySelector('[data-tw-print-cue-sheet]').click());
+    expect(cueHtml).toContain('Private Teacher Copy — Do Not Project');
+    expect(cueHtml).toContain('PRIVATE CUE: Ask where sediment collects.');
+
+    // Private pace timer toggles and resets cleanly
+    const toggleBtn = host.querySelector('[data-tw-timer-toggle]');
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
+    act(() => toggleBtn.click());
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('true');
+    act(() => host.querySelector('[data-tw-timer-reset]').click());
+    expect(toggleBtn.getAttribute('aria-pressed')).toBe('false');
+    expect(host.querySelector('[data-tw-timer-display]').textContent).toContain('00:00');
+  });
+
+  it('toggles projector Pause/Resume via button and guarded B shortcut without hijacking inputs', () => {
+    const published = [];
+    const ch = {
+      channelName: 'test-pause',
+      publish: (p) => published.push(p),
+      resetToWaiting: () => {},
+      close: () => {},
+    };
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: makeSequence(),
+      resources: [originalGlossary],
+      initialMode: 'present',
+      initialStepId: 'step-observe',
+      projectorChannel: ch,
+    }));
+
+    const ws = host.querySelector('[data-teaching-workspace]');
+    const pauseBtn = host.querySelector('[data-tw-projector-pause]');
+    // First tap projects current step ('live')
+    act(() => pauseBtn.click());
+    expect(published[published.length - 1].kind).toBe('stage');
+
+    // Second tap pauses to neutral waiting screen
+    act(() => pauseBtn.click());
+    expect(published[published.length - 1].kind).toBe('waiting');
+    expect(published[published.length - 1].prompt).toContain('Eyes up front');
+    expect(pauseBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(host.querySelector('[data-tw-projector-status]').textContent).toContain('Paused');
+
+    // Pressing B inside an input must NOT resume the projector
+    const paperInput = host.querySelector('[data-tw-paper-input]');
+    const countBefore = published.length;
+    act(() => { paperInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true })); });
+    expect(published.length).toBe(countBefore);
+
+    // Pressing B on the workspace resumes projection
+    act(() => { ws.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true })); });
+    expect(published[published.length - 1].kind).toBe('stage');
+    expect(pauseBtn.getAttribute('aria-pressed')).toBe('false');
+
+    // Keyboard shortcuts 1/2/3 switch modes and P toggles public preview
+    act(() => { ws.dispatchEvent(new KeyboardEvent('keydown', { key: '3', bubbles: true })); });
+    expect(ws.getAttribute('data-teaching-workspace-mode')).toBe('live');
+    act(() => { ws.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true })); });
+    expect(host.querySelector('[data-tw-public-preview]')).toBeTruthy();
+    expect(host.querySelector('[data-tw-shortcuts-hint]')).toBeTruthy();
+  });
+
+  it('shows linked material pill, swaps linked resource inline, and opens linked resource via onOpenResource', () => {
+    let opened = null;
+    const updates = [];
+    const readingRes = { id: 'read-1', type: 'simplified', title: 'River Systems — Adapted Reading', data: { text: 'Rivers carry sediment.' } };
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: makeSequence(),
+      resources: [originalGlossary, readingRes],
+      initialMode: 'rehearse',
+      initialStepId: 'step-define',
+      onUpdateSequence: (next) => updates.push(next),
+      onOpenResource: (res) => { opened = res; },
+    }));
+
+    const pill = host.querySelector('[data-tw-linked-resource="true"]');
+    expect(pill).toBeTruthy();
+    expect(pill.textContent).toContain('River Systems — Glossary');
+    act(() => host.querySelector('[data-tw-open-linked-resource="true"]').click());
+    expect(opened && opened.id).toBe(originalGlossary.id);
+
+    // Swap linked resource via inline resource-linker select
+    const resSel = host.querySelector('[data-tw-resource-select="true"]');
+    expect(resSel).toBeTruthy();
+    act(() => {
+      resSel.value = 'read-1';
+      resSel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(updates[updates.length - 1].steps[1].resourceId).toBe('read-1');
+    expect(host.querySelector('[data-tw-linked-resource="true"]').textContent).toContain('River Systems — Adapted Reading');
+
+    // Edit Key Term inline and verify sequence activity.targetTerm updates
+    act(() => setInputValue(host.querySelector('[data-tw-target-term-input="true"]'), 'Watershed'));
+    expect(updates[updates.length - 1].steps[1].activity.targetTerm).toBe('Watershed');
+
+    // Configure step activity kind + paper worksheet lines & sketch box
+    const kindSel = host.querySelector('[data-tw-activity-kind-select="true"]');
+    const linesSel = host.querySelector('[data-tw-paper-lines-select="true"]');
+    const sketchChk = host.querySelector('[data-tw-paper-diagram-toggle="true"]');
+    act(() => { kindSel.value = 'predict'; kindSel.dispatchEvent(new Event('change', { bubbles: true })); });
+    act(() => { linesSel.value = '8'; linesSel.dispatchEvent(new Event('change', { bubbles: true })); });
+    const initialSketch = Boolean(sketchChk.checked);
+    act(() => sketchChk.click());
+    const lastStep = updates[updates.length - 1].steps[1];
+    expect(lastStep.activity.kind).toBe('predict');
+    expect(lastStep.paper.responseLines).toBe(8);
+    expect(lastStep.paper.includeDiagramSpace).toBe(!initialSketch);
+  });
+
+  it('dismisses resource drift via Mark reviewed and opens saved class glossary in 1 tap', () => {
+    let opened = null;
+    const updates = [];
+    const driftedSeq = makeSequence();
+    driftedSeq.steps[1].resourceFingerprint = 'stale-fingerprint-v0';
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: driftedSeq,
+      resources: [originalGlossary],
+      initialMode: 'rehearse',
+      initialStepId: 'step-define',
+      onUpdateSequence: (next) => updates.push(next),
+      onOpenResource: (res) => { opened = res; },
+    }));
+
+    // Drift banner appears and Mark reviewed clears it by updating resourceFingerprint
+    expect(host.querySelector('[data-tw-drift-banner]')).toBeTruthy();
+    act(() => host.querySelector('[data-tw-accept-drift="true"]').click());
+    expect(host.querySelector('[data-tw-drift-banner]')).toBeNull();
+    expect(updates[updates.length - 1].steps[1].resourceFingerprint).not.toBe('stale-fingerprint-v0');
+
+    // Save class version and open it directly from the confirmation banner
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Land formed where a river slows and drops sediment.'));
+    act(() => host.querySelector('[data-tw-save-class-version]').click());
+    const openSavedBtn = host.querySelector('[data-tw-open-saved-glossary="true"]');
+    expect(openSavedBtn).toBeTruthy();
+    act(() => openSavedBtn.click());
+    expect(opened && opened.isClassVersion).toBe(true);
+    expect(opened.title).toContain('Class version');
+
+    // 2-tap Clear tray resets temporary suggestions & draft between periods without losing sequence
+    const clearBtn = host.querySelector('[data-tw-clear-curation="true"]');
+    expect(clearBtn).toBeTruthy();
+    act(() => clearBtn.click());
+    expect(clearBtn.textContent).toContain('Confirm clear?');
+    expect(host.querySelector('[data-tw-working-draft]').value).not.toBe('');
+    act(() => clearBtn.click());
+    expect(host.querySelector('[data-tw-working-draft]').value).toBe('');
+    expect(host.querySelector('[data-tw-saved-banner]')).toBeNull();
+  });
+
+  it('toggles linked image projection, shares optional stage countdown, accumulates multi-term class glossary, and loads routine templates', () => {
+    const saved = [];
+    const updates = [];
+    let printedGlossaryHtml = '';
+    const glossWithImg = {
+      id: 'gloss-img',
+      type: 'glossary',
+      title: 'River Systems — Glossary',
+      config: { language: 'en' },
+      data: {
+        terms: [
+          { term: 'Delta', definition: 'Original delta def', imageUrl: 'data:image/png;base64,AAAA', altText: 'Delta diagram' },
+          { term: 'Sediment', definition: 'Original sediment def' },
+        ],
+      },
+    };
+    const seq = makeSequence();
+    seq.steps[1].resourceId = 'gloss-img';
+
+    mount(React.createElement(TeachingWorkspaceView, {
+      React,
+      core: Core,
+      sequence: seq,
+      resources: [glossWithImg],
+      initialMode: 'rehearse',
+      initialStepId: 'step-define',
+      onUpdateSequence: (next) => updates.push(next),
+      onSaveClassGlossary: (ver) => saved.push(ver),
+      onPrintClassGlossary: (html) => { printedGlossaryHtml = html; },
+    }));
+
+    // 1. Linked image toggle + public preview includes safe image and optional 1m countdown
+    const mediaBtn = host.querySelector('[data-tw-include-media-toggle="true"]');
+    expect(mediaBtn).toBeTruthy();
+    expect(mediaBtn.getAttribute('aria-pressed')).toBe('true');
+    act(() => host.querySelector('[data-tw-stage-countdown-btn="60"]').click());
+    act(() => host.querySelector('[data-tw-toggle-preview]').click());
+    const previewHtml = host.querySelector('[data-tw-public-preview]').innerHTML;
+    expect(previewHtml).toContain('Delta diagram');
+    expect(previewHtml).toContain('data-stage-countdown="true"');
+    act(() => mediaBtn.click());
+    expect(host.querySelector('[data-tw-public-preview]').innerHTML).not.toContain('Delta diagram');
+    act(() => host.querySelector('[data-tw-stage-countdown-clear="true"]').click());
+    expect(host.querySelector('[data-tw-public-preview]').innerHTML).not.toContain('data-stage-countdown="true"');
+
+    // 2. Multi-term accumulation: save Delta, then switch Key Term to Sediment & save into SAME Class version
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Class delta def'));
+    act(() => host.querySelector('[data-tw-save-class-version]').click());
+    act(() => setInputValue(host.querySelector('[data-tw-target-term-input="true"]'), 'Sediment'));
+    act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Class sediment def'));
+    act(() => host.querySelector('[data-tw-save-class-version]').click());
+    expect(saved).toHaveLength(2);
+    expect(saved[1].id).toBe(saved[0].id);
+    expect(saved[1].classAuthoredCount).toBe(2);
+    expect(host.querySelector('[data-tw-saved-banner]').textContent).toContain('2 terms revised');
+    expect(host.querySelector('[data-tw-word-count-cue]').textContent).toContain('Class draft: 3 words');
+    act(() => host.querySelector('[data-tw-print-class-glossary="true"]').click());
+    expect(printedGlossaryHtml).toContain('★ Class definition');
+    expect(printedGlossaryHtml).toContain('Class delta def');
+    expect(printedGlossaryHtml).toContain('Class sediment def');
+
+    // 3. Routine template selector loads a fresh model-free sequence
+    const tplSel = host.querySelector('[data-tw-routine-template-select="true"]');
+    expect(tplSel).toBeTruthy();
+    act(() => { tplSel.value = 'observe-predict-explain'; tplSel.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(updates[updates.length - 1].title).toContain('Observe');
+    expect(updates[updates.length - 1].steps).toHaveLength(3);
+
+    // 4. Scoped Dark/High-Contrast theme CSS is injected & Full lesson packet prints all steps
+    expect(document.getElementById('alloflow-teaching-workspace-theme-css')).toBeTruthy();
+    expect(host.querySelector('[data-tw-print-full-packet="true"]')).toBeTruthy();
+  });
+});

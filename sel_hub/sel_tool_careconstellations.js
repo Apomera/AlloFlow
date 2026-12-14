@@ -161,8 +161,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('careConstellatio
       // ─── Header + nav ───
       function header() {
         return h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: _cnsBg('#1e293b'), border: '1px solid ' + _cnsBd('#334155'), borderRadius: 8, padding: '10px 14px', minHeight: 44, cursor: 'pointer', color: _cnsFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _cnsFg('#fda4af'), fontSize: 22, fontWeight: 900 } }, '🌌 Care Constellations'),
             h('div', { style: { fontSize: 12, color: _cnsFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'A relational map of who cares for you and who you care for.')

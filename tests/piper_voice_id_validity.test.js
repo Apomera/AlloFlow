@@ -187,4 +187,14 @@ describe('Piper voice IDs', () => {
         await api.speak('Hola.', 'es', 1);
         expect(api.isLanguageReady('es')).toBe(true);
     });
+
+    it('downloads en_US-lessac-medium when preloadLanguage("en") is called instead of no-oping', async () => {
+        const lib = makeLib(REAL_PATH_MAP_KEYS);
+        const api = loadPiper(lib);
+        expect(api.isLanguageReady('en')).toBe(false);
+        const ok = await api.preloadLanguage('en');
+        expect(ok).toBe(true);
+        expect(lib.download).toHaveBeenCalledWith('en_US-lessac-medium', expect.any(Function));
+        expect(api.isLanguageReady('en')).toBe(true);
+    });
 });

@@ -361,7 +361,7 @@ describe('Writing Scaffolds saved-audio visualization with Piper & non-1x speed'
     };
     const frParts = KR.collectParts(frScaffold, { language: 'French' });
     expect(frParts[0].text).toBe('Banque de mots: énergie, chaleur');
-    expect(frParts[1].text).toBe("L'auteur explique espace.");
+    expect(frParts[1].text).toBe("L'auteur explique blanc.");
 
     const enScaffold = {
       type: 'sentence-frames',
@@ -387,7 +387,7 @@ describe('Writing Scaffolds saved-audio visualization with Piper & non-1x speed'
       },
     };
     const esParts = KR.collectParts(esQuiz, { language: 'Spanish' });
-    expect(esParts[0].text).toBe('Pregunta 1: El agua hierve a espacio grados.');
+    expect(esParts[0].text).toBe('Pregunta 1: El agua hierve a espacio en blanco grados.');
     expect(esParts.some(p => p.text === 'Califica de 1 a 5')).toBe(true);
 
     const frMath = {

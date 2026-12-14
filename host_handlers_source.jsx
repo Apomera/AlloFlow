@@ -12160,7 +12160,7 @@ const handleGenerateConceptItem = async (term, categories, targetCategoryId = nu
                   // Auto-strip pass: same chain as csRegenerateItemImage. Best-effort
                   // — if the strip fails the un-stripped image is still returned.
                   if (!stillCurrent()) return null;
-                  if (imageUrl && __d.conceptSortAutoRemoveWords && typeof __d.callGeminiImageEdit === 'function') {
+                  if (imageUrl && __d.conceptSortAutoRemoveWords && typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function' && window.__alloAiUsable('image', __d.callGeminiImageEdit)) {
                       try {
                           const rawB64 = String(imageUrl).split(',')[1];
                           if (rawB64) {
@@ -12246,7 +12246,7 @@ const csRegenerateItemImage = async (item) => {
           if (!__d.csAsyncRunIsCurrent(run)) return;
           // image-to-image edit to remove any text Imagen ignored. Best-effort —
           // if the strip fails the un-stripped image is still saved.
-          if (imageUrl && __d.conceptSortAutoRemoveWords && typeof __d.callGeminiImageEdit === 'function') {
+          if (imageUrl && __d.conceptSortAutoRemoveWords && typeof window !== 'undefined' && typeof window.__alloAiUsable === 'function' && window.__alloAiUsable('image', __d.callGeminiImageEdit)) {
               try {
                   const rawB64 = String(imageUrl).split(',')[1];
                   if (rawB64) {

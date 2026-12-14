@@ -260,8 +260,6 @@
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { minHeight: 44, background: 'rgba(255,255,255,0.05)', border: '1px solid #334155', borderRadius: 8, padding: '8px 12px', cursor: 'pointer', color: _deFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _deFg('#93c5fd'), fontSize: 22, fontWeight: 900 } }, '🗣️ DEAR MAN'),
             h('div', { style: { fontSize: 12, color: _deFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'A seven-step script for a hard ask.')

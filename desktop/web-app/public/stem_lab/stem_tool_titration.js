@@ -5509,7 +5509,7 @@ var __TitrationPure = (function () {
   return engine;
 })();
 
-window.StemLab.registerTool('titrationLab', {
+window.StemLab.registerTool('titrationLab', { color: 'violet',
   label: 'Titration Lab',
   icon: '\uD83E\uDDEA',
   desc: 'Virtual titration lab with S-curve graphing, safety drills, incident simulator, equipment guide, and dilution calculator.',
