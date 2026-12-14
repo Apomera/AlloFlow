@@ -3380,10 +3380,10 @@ function SourceInputPanel(props) {
     event.preventDefault();
     if (enabled && !event.repeat) action();
   };
-  const [showUrlHelp, setShowUrlHelp] = useState(false);
+  const [showUrlHelp, setShowUrlHelp] = React.useState(false);
   const urlHelpId = 'source-url-help-' + (React.useId ? React.useId().replace(/[^\w-]/g, '') : 'panel');
   const urlInputId = 'source-url-input-' + (React.useId ? React.useId().replace(/[^\w-]/g, '') : 'field');
-  useEffect(() => {
+  React.useEffect(() => {
     if (!showUrlInput || isUrlSearchMode) setShowUrlHelp(false);
   }, [showUrlInput, isUrlSearchMode]);
   const canExtractYouTube = (() => {
@@ -3540,7 +3540,7 @@ function SourceInputPanel(props) {
                                 className="inline-flex items-center gap-1 font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded px-0.5 py-0.5 shrink-0"
                               >
                                 <span>{panelText('wizard.fetch_help_toggle', 'What links work?')}</span>
-                                {showUrlHelp ? <ChevronUp size={12} aria-hidden="true" /> : <ChevronDown size={12} aria-hidden="true" />}
+                                <ChevronDown size={12} aria-hidden="true" className={showUrlHelp ? 'rotate-180' : undefined} />
                               </button>
                             </div>
                             {showUrlHelp && (
