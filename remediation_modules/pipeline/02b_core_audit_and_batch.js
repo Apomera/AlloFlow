@@ -2431,6 +2431,12 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         _publishAuditStage('baseline-text', 'Extracting text for the automated rule scan…');
         const detBaseline = _imageInputMime ? null : await extractPdfTextDeterministic(_base64ForBaseline);
         if (_baselineAbandoned || _auditCancelled()) return;
+        if (detBaseline && typeof detBaseline === 'object') {
+          triangulated.hasVectorMath = !!detBaseline.hasVectorMath;
+          triangulated.mathDensePages = Array.isArray(detBaseline.mathDensePages) ? detBaseline.mathDensePages.slice() : [];
+          triangulated.mathFonts = Array.isArray(detBaseline.mathFonts) ? detBaseline.mathFonts.slice() : [];
+          triangulated.vectorFigurePages = Array.isArray(detBaseline.vectorFigurePages) ? detBaseline.vectorFigurePages.slice() : [];
+        }
         const rawText = (detBaseline && detBaseline.fullText) || '';
         // Tier 8 deep wire: use struct-tree-aware HTML when tags exist; falls
         // back to flat-paragraph rendering when untagged (same as before).
@@ -2503,7 +2509,11 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
               _baselineAxeScore: baselineAxe.score,
               _baselineAxeAudit: baselineAxe,
               _baselineSecondEngineAudit: baselineEa || null,
-              _scoreIsBlended: true
+              _scoreIsBlended: true,
+              hasVectorMath: !!triangulated.hasVectorMath,
+              mathDensePages: Array.isArray(triangulated.mathDensePages) ? triangulated.mathDensePages.slice() : [],
+              mathFonts: Array.isArray(triangulated.mathFonts) ? triangulated.mathFonts.slice() : [],
+              vectorFigurePages: Array.isArray(triangulated.vectorFigurePages) ? triangulated.vectorFigurePages.slice() : [],
             }));
           }
         }

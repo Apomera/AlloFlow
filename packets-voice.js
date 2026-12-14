@@ -130,13 +130,24 @@
 
   function redraw() { return refreshEntries().then(draw); }
 
+  function stopClip() {
+    var a = state.playing;
+    if (!a) return false;
+    state.playing = null;
+    a.onended = a.onerror = null;
+    var wasOn = !a.paused;
+    try { a.pause(); } catch (_) {}
+    return wasOn;
+  }
   function playClip(word) {
     var clip = clipOf(word);
     if (!clip || typeof clip.dataUri !== 'string' || !/^data:audio\//i.test(clip.dataUri)) return;
-    try { if (state.playing) state.playing.pause(); } catch (_) {}
-    var audio = new win.Audio(clip.dataUri);
-    state.playing = audio;
-    Promise.resolve().then(function () { return audio.play(); }).catch(function () { setText('rows-said', 'This browser could not play the recording of ' + word + '.'); });
+    stopClip();
+    var a = new win.Audio(clip.dataUri);
+    state.playing = a;
+    var rel = function () { if (state.playing === a) state.playing = null; a.onended = a.onerror = null; };
+    a.onended = a.onerror = rel;
+    Promise.resolve().then(function () { return a.play(); }).catch(function () { rel(); setText('rows-said', 'This browser could not play the recording of ' + word + '.'); });
   }
 
   function removeClip(word) {
@@ -318,27 +329,14 @@
     $('make-all').addEventListener('click', function () { makeSome(needing(), false); });
     $('stop').addEventListener('click', function () { if (state.stop) state.stop.abort(); });
     doc.addEventListener('keydown', function (ev) {
-      if (ev.isComposing || ev.keyCode === 229) return;
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === 'Escape') {
-        if (state.making && state.stop) {
-          ev.preventDefault();
-          state.stop.abort();
-        } else if (state.sampling && state.sampleStop) {
-          ev.preventDefault();
-          cancelSample();
-          draw();
-          setText('sample-said', 'Stopped.');
-        } else if (state.playing && !state.playing.paused) {
-          try { state.playing.pause(); } catch (_) {}
-        }
+        if (state.making && state.stop) { ev.preventDefault(); state.stop.abort(); }
+        else if (state.sampling && state.sampleStop) { ev.preventDefault(); cancelSample(); draw(); setText('sample-said', 'Stopped.'); }
+        else if (stopClip()) { ev.preventDefault(); setText('rows-said', 'Playback stopped.'); }
       }
     });
-    win.addEventListener('pagehide', function () {
-      cancelMake();
-      cancelSample();
-      try { if (state.playing) state.playing.pause(); } catch (_) {}
-      state.playing = null;
-    });
+    win.addEventListener('pagehide', function () { cancelMake(); cancelSample(); stopClip(); });
     var ready = myWords && typeof myWords.available === 'function' ? myWords.available() : Promise.resolve(false);
     ready.then(function (ok) { state.storage = !!ok; }, function () { state.storage = false; }).then(function () {
       show('no-storage', !state.storage);

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const sourcePath = path.join(process.cwd(), 'stem_lab', 'stem_tool_fisherlab.js');
 
@@ -533,7 +534,7 @@ describe('Fisher Lab persisted-state normalization', () => {
 
   it('normalizes storage reads and reports durable write outcomes', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const block = source.slice(source.indexOf("var FL_KEY = 'fisherLab.state.v1'"), source.indexOf('// THREE.JS LOADER'));
+    const block = sliceBetween(source, "var FL_KEY = 'fisherLab.state.v1'", '// THREE.JS LOADER', { file: 'stem_lab/stem_tool_fisherlab.js', label: 'FL_KEY storage block' });
 
     // e35c2905db: the read now drops prototype keys while parsing.
     expect(block).toContain("return normalizeFisherLabState(raw ? JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : {});");
@@ -550,21 +551,15 @@ describe('Fisher Lab persisted-state normalization', () => {
 describe('Fisher Lab replay and regional identity integrity', () => {
   it('resets voyage elapsed time when replaying a mission', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const start = source.indexOf('restartMission: function()');
-    const end = source.indexOf('\n      }\n    };', start);
-    const restartBlock = source.slice(start, end);
+    const restartBlock = sliceBetween(source, 'restartMission: function()', '\n      }\n    };', { file: 'stem_lab/stem_tool_fisherlab.js', label: 'restartMission' });
 
-    expect(start).toBeGreaterThan(-1);
-    expect(end).toBeGreaterThan(start);
     expect(restartBlock).toContain('elapsed = 0;');
   });
 
   it('fully resets replay state and cancels stale interactions before checkpointing', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const initialStart = source.indexOf('    var boatState = {');
-    const initialBlock = source.slice(initialStart, source.indexOf('\n    };', initialStart));
-    const restartStart = source.indexOf('      restartMission: function()');
-    const restartBlock = source.slice(restartStart, source.indexOf('\n      }\n    };', restartStart));
+    const initialBlock = sliceBetween(source, '    var boatState = {', '\n    };', { file: 'stem_lab/stem_tool_fisherlab.js', label: 'boatState initial' });
+    const restartBlock = sliceBetween(source, '      restartMission: function()', '\n      }\n    };', { file: 'stem_lab/stem_tool_fisherlab.js', label: 'restartMission' });
     const initialKeys = [...initialBlock.matchAll(/^\s+([A-Za-z][A-Za-z0-9]*):/gm)].map((match) => match[1]);
     const resetKeys = new Set(
       [...restartBlock.matchAll(/boatState\.([A-Za-z][A-Za-z0-9]*)\s*(?:=|\+=)/g)].map((match) => match[1])
@@ -573,8 +568,6 @@ describe('Fisher Lab replay and regional identity integrity', () => {
     if (restartBlock.includes('boatState.pos.set(')) resetKeys.add('pos');
     if (restartBlock.includes('setPaused(false, false)')) resetKeys.add('paused');
 
-    expect(initialStart).toBeGreaterThan(-1);
-    expect(restartStart).toBeGreaterThan(-1);
     expect(initialKeys.filter((key) => !resetKeys.has(key))).toEqual(['timeOfDay', 'weather', 'seaState', 'cameraView']);
     expect(restartBlock).toContain('boat.rotation.set(0, boatState.heading, 0);');
     expect(restartBlock).toContain('boat.position.y = 0;');
@@ -593,8 +586,7 @@ describe('Fisher Lab replay and regional identity integrity', () => {
       expect(markerAt).toBeLessThan(checkpointAt);
     });
 
-    const hostStart = source.indexOf('      function restartCoreMission()');
-    const hostRestart = source.slice(hostStart, source.indexOf('      function resolveSimulatorTrafficChoice', hostStart));
+    const hostRestart = sliceBetween(source, '      function restartCoreMission()', '      function resolveSimulatorTrafficChoice', { file: 'stem_lab/stem_tool_fisherlab.js', label: 'restartCoreMission' });
     [
       'setActiveFishing(null);',
       'setFishIdentification(null);',
@@ -616,12 +608,8 @@ describe('Fisher Lab replay and regional identity integrity', () => {
 
   it('passes the regional species ID through the shellfish decision path', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const start = source.indexOf('function submitShellfishDecision');
-    const end = source.indexOf("id: 'fl-shellfish-review'", start);
-    const decisionBlock = source.slice(start, end);
+    const decisionBlock = sliceBetween(source, 'function submitShellfishDecision', "id: 'fl-shellfish-review'", { file: 'stem_lab/stem_tool_fisherlab.js', label: 'submitShellfishDecision' });
 
-    expect(start).toBeGreaterThan(-1);
-    expect(end).toBeGreaterThan(start);
     expect(decisionBlock).toMatch(/activeLobster\.speciesId|getCoreSimProfile\([^)]*\)\.trapSpeciesId/);
     expect(decisionBlock).not.toContain('activeLobster.specimenType, true');
   });

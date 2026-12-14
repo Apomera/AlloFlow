@@ -178,8 +178,100 @@ describe('Phase R2 · Form blanks, quote-aware chunking, multi-session merge & e
     expect(officeSrc).toContain('const activeRowSpans = [];');
     expect(officeSrc).toContain("if (local === 'acc')");
 
-    // MCP finalizeEdited calls pipeline.numericFidelityLosses
-    expect(driverSrc).toContain('pipeline.numericFidelityLosses(sourceTextForCheck, html');
+    // MCP finalizeEdited calls pipeline.numericFidelityLosses with plainHtmlText + creditFolioAndLists
+    expect(driverSrc).toContain('pipeline.numericFidelityLosses(coverageSourceText, plainHtmlText, html');
     expect(driverSrc).toContain('numericReviewRequired: numericLossValues.length > 0');
+  });
+
+  it('detectFormBlanks & applyFormBlanks parse question prompts, isolate adjacent checkboxes, attach <label for>, set 24px targets, and strip placeholder markers', () => {
+    const html = '<!doctype html><html lang="en"><body><main>'
+      + '<p>*How did you hear about CDS?: ____________</p>'
+      + '<p>Interpreter needed? ☐ Yes ☐ No</p>'
+      + '<p>Program: ☐ Early Intervention ☐ Transition ☐ ECSE</p>'
+      + '</main></body></html>';
+    const blanks = pipeline.detectFormBlanks(html);
+    expect(blanks.map((b) => [b.kind, b.label])).toEqual([
+      ['text', 'How did you hear about CDS?'],
+      ['checkbox', 'Yes'],
+      ['checkbox', 'No'],
+      ['checkbox', 'Early Intervention'],
+      ['checkbox', 'Transition'],
+      ['checkbox', 'ECSE'],
+    ]);
+    const accepted = Object.fromEntries(blanks.map((b) => [b.id, { label: b.id === 'f0' ? '*How did you hear about CDS?: ⟦____⟧' : b.label }]));
+    const applied = pipeline.applyFormBlanks(html, accepted);
+    expect(applied.converted).toBe(6);
+    expect(applied.html).not.toContain('\u27E6');
+    expect(applied.html).toMatch(/<input[^>]+type="checkbox"[^>]+width:24px;height:24px/);
+    expect(applied.html).toMatch(/<input[^>]+type="text"[^>]+min-height:24px/);
+    // When label matches visible preceding text, link with <label for="...">
+    const cleanAccepted = Object.fromEntries(blanks.map((b) => [b.id, { label: b.label }]));
+    const appliedClean = pipeline.applyFormBlanks(html, cleanAccepted);
+    expect(appliedClean.html).toMatch(/<label for="allo-f-how_did_you_hear_about_c">\*How did you hear about CDS\?:<\/label>/);
+  });
+
+  it('detectFormBlanks & applyFormBlanks support label-before-checkbox (Yes ☐ No ☐) and checkbox+text on one line', () => {
+    const html = '<!doctype html><html lang="en"><body><main>'
+      + '<p>Are you willing to participate in mediation? Yes ☐ No ☐</p>'
+      + '<p>Parent ☐ Adult Student (18 or older) ☐ School District/CDS ☐ Surrogate Parent ☐</p>'
+      + '<p>☐ Mother is Restricted — Reason Right Restricted: ___________________</p>'
+      + '</main></body></html>';
+    const blanks = pipeline.detectFormBlanks(html);
+    expect(blanks.map((b) => [b.kind, b.label])).toEqual([
+      ['checkbox', 'Yes'],
+      ['checkbox', 'No'],
+      ['checkbox', 'Parent'],
+      ['checkbox', 'Adult Student (18 or older)'],
+      ['checkbox', 'School District/CDS'],
+      ['checkbox', 'Surrogate Parent'],
+      ['checkbox', 'Mother is Restricted'],
+      ['text', 'Reason Right Restricted'],
+    ]);
+    const accepted = Object.fromEntries(blanks.map((b) => [b.id, { label: b.label }]));
+    const applied = pipeline.applyFormBlanks(html, accepted);
+    expect(applied.converted).toBe(8);
+    expect(applied.html).toMatch(/Are you willing to participate in mediation\? <label[^>]*>Yes <input[^>]+type="checkbox"/);
+    expect(applied.html).toMatch(/<label[^>]*>No <input[^>]+type="checkbox"/);
+    expect(applied.html).toMatch(/<label[^>]*><input[^>]+type="checkbox"[^>]*> Mother is Restricted<\/label> — <label for="allo-f-reason_right_restricted">Reason Right Restricted:<\/label>/);
+  });
+
+  it('assessSourceCoverage surfaces missingNumbers and deliveryExplanation lists them alongside credits for checkboxes', () => {
+    const NarrationPlan = require('../desktop/mcp/remediation_narration_plan.cjs');
+    const Verification = require('../desktop/mcp/remediation_verification.cjs');
+    const sourceText = 'Interpreter needed? ☐ Yes ☐ No';
+    const outHtml = '<!doctype html><html lang="en"><body><main><p>Interpreter needed? '
+      + '<label><input type="checkbox" name="yes"> Yes</label> '
+      + '<label><input type="checkbox" name="no"> No</label></p></main></body></html>';
+    const cov = NarrationPlan.assessSourceCoverage({
+      sourceText,
+      outputHtml: outHtml,
+      pages: [{ pageNum: 1, text: sourceText }],
+      method: 'pdf-text-layer',
+      pageErrors: [],
+      lowConfidencePages: [],
+      pageRange: null,
+    });
+    expect(cov.missingTokens).toBe(0);
+    expect(cov.reviewRequired).toBe(false);
+
+    const numCov = NarrationPlan.assessSourceCoverage({
+      sourceText: 'Total budget $1,000',
+      outputHtml: '<!doctype html><html lang="en"><body><main><p>Total budget $1,000</p></main></body></html>',
+      pages: [{ pageNum: 1, text: 'Total budget $1,000' }],
+      method: 'pdf-text-layer',
+      pageErrors: [],
+      lowConfidencePages: [],
+      pageRange: null,
+      numericReviewRequired: true,
+      numericLosses: ['14.5', '13.5'],
+    });
+    expect(numCov.missingNumbers).toEqual(['14.5', '13.5']);
+    const explained = Verification.explainDelivery({
+      taggedPdfError: 'content_coverage_requires_review',
+      contentCoverage: numCov,
+      deliveryStatus: 'review-required',
+    });
+    expect(explained.items[0].detail).toContain('"14.5"');
+    expect(explained.items[0].detail).toContain('"13.5"');
   });
 });

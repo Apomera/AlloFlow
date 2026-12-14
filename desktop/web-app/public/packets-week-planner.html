@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Weekly Small-Group Rotation Planner</title>
+<meta name="description" content="Offline Monday-to-Friday small-group intervention schedule and 1-click teaching studio launcher. Organizes up to 6 groups (code names only) across all 14 Literacy and Visual Math studios and Lesson Blocks, flags waiting 1-minute firm-up queues, and exports sub-ready printable schedules, Word (.docx) binder tables, portable JSON, and spreadsheet CSV. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-week-planner.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_family_note.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_docx.js" defer></script>
+<script src="packets_week_planner.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-lesson-block.html">Lesson Block Runner</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Your Monday–Friday small-group schedule stays completely on your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every schedule grid, studio launch link, sub-ready printable binder sheet, portable <code>.json</code> plan, and CSV export runs offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>Nothing is stored unless you press Save. Always use code names only — never enter student real names.</li>
+      <li>Clicking any day’s studio cell launches that teaching studio or Lesson Block pre-filled with that group’s code names and focus words via temporary URL fragments that clear on load.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="wk-hide-board">Weekly Small-Group Rotation Planner</h1>
+    <p class="lead wk-hide-board">Plan Monday–Friday Tier-1, Tier-2, or Resource Room small groups in one offline grid — launch any group’s daily teaching studio or timed Lesson Block with code names pre-filled in 1 click.</p>
+
+    <section class="strand wk-hide-board" id="wk-setup" aria-labelledby="wk-setup-title">
+      <h2 id="wk-setup-title">1. Build or load your weekly rotation</h2>
+      <div class="field">
+        <label for="wk-preset">Ready Monday–Friday rotation template</label>
+        <select id="wk-preset"></select>
+      </div>
+      <div class="field">
+        <label for="wk-title">Schedule title</label>
+        <input type="text" id="wk-title" maxlength="120" autocomplete="off" placeholder="Week of Dec 14 — Small-Group Rotation">
+      </div>
+      <details id="wk-add-fold" class="wk-add-fold">
+        <summary>Quick-add a small group (no typing <code>|</code> pipes)</summary>
+        <div class="actions">
+          <button type="button" class="btn" id="wk-import-roster">Pick code names from Class / Classroom file (.json)</button>
+          <input type="file" id="wk-roster-file" accept=".json,application/json" hidden aria-label="Class or Google Classroom codename roster file">
+        </div>
+        <div id="wk-roster-chips" class="wk-chip-tray" hidden role="group" aria-label="Click code names to add or remove from this small group"></div>
+        <div class="wk-add-grid">
+          <div class="field">
+            <label for="wk-add-label">Group name</label>
+            <input type="text" id="wk-add-label" maxlength="80" autocomplete="off" placeholder="Group D · Fractions">
+          </div>
+          <div class="field">
+            <label for="wk-add-time">Time slot</label>
+            <input type="text" id="wk-add-time" maxlength="40" autocomplete="off" placeholder="1:30–1:50">
+          </div>
+          <div class="field">
+            <label for="wk-add-codes">Code names (comma-separated)</label>
+            <input type="text" id="wk-add-codes" maxlength="160" autocomplete="off" spellcheck="false" placeholder="SilverHawk, TealWolf">
+          </div>
+          <div class="field">
+            <label for="wk-add-words">Optional focus words</label>
+            <input type="text" id="wk-add-words" maxlength="160" autocomplete="off" placeholder="half, fourth, whole">
+          </div>
+        </div>
+        <div class="wk-day-selects">
+          <div class="field"><label for="wk-add-d0">Mon</label><select id="wk-add-d0"></select></div>
+          <div class="field"><label for="wk-add-d1">Tue</label><select id="wk-add-d1"></select></div>
+          <div class="field"><label for="wk-add-d2">Wed</label><select id="wk-add-d2"></select></div>
+          <div class="field"><label for="wk-add-d3">Thu</label><select id="wk-add-d3"></select></div>
+          <div class="field"><label for="wk-add-d4">Fri</label><select id="wk-add-d4"></select></div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="wk-add-btn">Add group to schedule</button>
+        </div>
+      </details>
+      <div class="field">
+        <label for="wk-rows">Groups (one per line: <code>Group Label | Time | Code Names | Focus Words | Mon | Tue | Wed | Thu | Fri</code> — use studio keys like <code>chain</code>, <code>spelling</code>, <code>morphology</code>, <code>vocab</code>, <code>fluency</code>, <code>sentence</code>, <code>math</code>, <code>place_value</code>, <code>number_line</code>, <code>area_model</code>, <code>time</code>, <code>word_problem</code>, <code>fractions</code>, <code>balance</code>, <code>block:literacy_k3_20</code>, or <code>-</code>)</label>
+        <textarea id="wk-rows" rows="6" spellcheck="false"></textarea>
+        <p id="wk-rows-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="wk-print-grid">Download sub-ready weekly schedule (.html)</button>
+        <button type="button" class="btn" id="wk-copy-text">Copy rotation (code names)</button>
+        <button type="button" class="btn" id="wk-export-docx">Download Word schedule (.docx)</button>
+        <button type="button" class="btn" id="wk-export-zip">Download Weekly Sub Binder (.zip)</button>
+        <button type="button" class="btn" id="wk-print-family-notes">Download weekly family notes (.html)</button>
+        <label for="wk-family-lang" class="small">Family note language:</label>
+        <select id="wk-family-lang" aria-label="Optional home language for weekly family notes">
+          <option value="">English only</option>
+        </select>
+        <button type="button" class="btn" id="wk-export-csv">Export schedule (.csv)</button>
+        <button type="button" class="btn" id="wk-save-json">Save reusable week (.json)</button>
+        <button type="button" class="btn" id="wk-load-json">Open saved week (.json)</button>
+        <input type="file" id="wk-json-file" accept=".json,application/json" hidden aria-label="Saved Weekly Rotation JSON file">
+      </div>
+      <p id="wk-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="wk-board" aria-labelledby="wk-board-title">
+      <div class="wk-top-row">
+        <h2 id="wk-board-title">2. Live Monday–Friday Launch Grid</h2>
+        <div class="wk-toolbar">
+          <label for="wk-day-filter" class="small">View:</label>
+          <select id="wk-day-filter" aria-label="Filter visible day column">
+            <option value="all" selected>Full Week (Mon–Fri)</option>
+            <option value="0">Monday only</option>
+            <option value="1">Tuesday only</option>
+            <option value="2">Wednesday only</option>
+            <option value="3">Thursday only</option>
+            <option value="4">Friday only</option>
+          </select>
+          <button type="button" class="btn" id="wk-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="wk-board-toggle" aria-pressed="false">Board mode (B)</button>
+        </div>
+      </div>
+
+      <div id="wk-grid-wrap" class="wk-grid-wrap" role="region" aria-live="polite" aria-label="Weekly small-group launch grid"></div>
+      <div class="wk-board-actions">
+        <a class="btn btn-primary" id="wk-launch-day-block" href="packets-lesson-block.html" target="_blank" rel="noopener noreferrer">Launch Mon rotation in Lesson Block</a>
+        <a class="btn" id="wk-build-quiz" href="packets-quiz-export.html">Build Weekly Exit Ticket Quiz</a>
+      </div>
+      <p class="wk-kbd-hint">Keys: <code>B</code>/<code>Esc</code> Board mode · Click any cell button to open that studio with the group’s code names pre-filled.</p>
+    </section>
+
+    <p class="actions wk-hide-board">
+      <a class="btn btn-primary" href="packets-lesson-block.html">Open Timed Lesson Block Runner</a>
+      <a class="btn" href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+      <a class="btn" href="packets-results.html">Add up results</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-week-planner">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

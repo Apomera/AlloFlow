@@ -897,6 +897,8 @@
       if (viewDiBtn) viewDiBtn.hidden = true;
       if (diBtn) diBtn.hidden = true;
       if (lifeMathLive) lifeMathLive.hidden = true;
+      if ($('life-lesson-block-link')) $('life-lesson-block-link').hidden = true;
+      if ($('life-offline-quiz-link')) $('life-offline-quiz-link').hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
@@ -1151,9 +1153,88 @@
         if (lAct === 'life_kitchen') {
           lifeMathLive.href = 'packets-fraction-teach.html';
           lifeMathLive.textContent = 'Teach fractions live on screen';
+        } else if (lAct === 'life_calendar' || lAct === 'life_transit') {
+          lifeMathLive.href = 'packets-time-teach.html';
+          lifeMathLive.textContent = 'Teach time & schedules live on screen';
         } else {
           lifeMathLive.href = 'packets-word-problem-teach.html';
           lifeMathLive.textContent = 'Teach word-problem schemas live';
+        }
+      }
+      var lLbLink = $('life-lesson-block-link');
+      if (!lLbLink && !hideLsDi && isLifeMath && lifeMathLive.parentNode) {
+        lLbLink = document.createElement('a');
+        lLbLink.id = 'life-lesson-block-link';
+        lLbLink.className = 'btn';
+        lLbLink.target = '_blank';
+        lLbLink.rel = 'noopener';
+        lLbLink.setAttribute('data-life-lesson-block', '1');
+        lLbLink.textContent = 'Launch Life-Math Lesson Block';
+        lifeMathLive.parentNode.insertBefore(lLbLink, lifeMathLive.nextSibling);
+      }
+      if (lLbLink) {
+        lLbLink.hidden = hideLsDi || !isLifeMath;
+        if (!hideLsDi && isLifeMath) {
+          var lLbKey = lAct === 'life_kitchen' ? 'fractions'
+            : ((lAct === 'life_calendar' || lAct === 'life_transit') ? 'time' : 'word_problem');
+          var lLbTitle = String((cfg && cfg.title) || 'Life Skills Math Block').replace(/\|/g, '-').slice(0, 90);
+          var lLbSteps = [
+            '8 | Real-World Math Modeling | ' + lLbKey + ' | Model scenario visually step by step',
+            '4 | Supporting Math Facts | math | Practice quick mental calculation'
+          ];
+          lLbLink.href = 'packets-lesson-block.html#title=' + encodeURIComponent(lLbTitle) + '&steps=' + encodeURIComponent(lLbSteps.join('\n'));
+        }
+      }
+      var lOqLink = $('life-offline-quiz-link');
+      if (!lOqLink && !hideLsDi && lifeMathLive.parentNode) {
+        lOqLink = document.createElement('a');
+        lOqLink.id = 'life-offline-quiz-link';
+        lOqLink.className = 'btn';
+        lOqLink.target = '_blank';
+        lOqLink.rel = 'noopener';
+        lOqLink.setAttribute('data-life-offline-quiz', '1');
+        lOqLink.textContent = 'Offline / paper exit ticket';
+        var lOqAfter = lLbLink || lifeMathLive;
+        lOqAfter.parentNode.insertBefore(lOqLink, lOqAfter.nextSibling);
+      }
+      if (lOqLink) {
+        lOqLink.hidden = hideLsDi;
+        if (!hideLsDi) {
+          var lifeQuizMap = {
+            life_money: [
+              'An item costs $3.75 and you pay with a $5.00 bill. How much change should you get? | *$1.25 | $2.25 | $1.75 | $0.75',
+              'Which strategy helps check if you have enough money before checkout? | *Round each price up to the next dollar and add | Ignore cents and guess | Pay without checking the total',
+              'Write one real-life step you use to double-check your change at a store.'
+            ],
+            life_transit: [
+              'Your bus arrives at 8:15 AM and the ride takes 25 minutes. What time do you arrive? | *8:40 AM | 8:30 AM | 8:50 AM | 9:05 AM',
+              'What should you check first on a transit schedule? | *Route number, direction, and departure time | Bus color only | Any random row',
+              'Explain why arriving at the stop 5 minutes early helps keep your schedule on track.'
+            ],
+            life_kitchen: [
+              'A recipe needs 1/2 cup of oats, and you want to make a double batch. How much do you need? | *1 cup | 1/4 cup | 2 cups | 1/2 cup',
+              'Which safety step comes first before preparing food? | *Wash hands with soap and warm water | Turn every burner to high | Skip reading the recipe',
+              'Name two steps you follow in order during a safe kitchen routine.'
+            ],
+            life_laundry: [
+              'Why should dark clothes and white clothes be sorted before washing? | *To stop dark dyes from bleeding onto white clothes | To make the washer heavier | Sorting does not matter',
+              'Before starting the dryer, what safety step should you always check? | *Clean the lint trap | Add liquid detergent | Leave the door open',
+              'Write one care-label symbol or sorting rule you practiced today.'
+            ],
+            life_signs: [
+              'When you see a red octagonal STOP or DO NOT ENTER sign, what should you do? | *Stop and look carefully before moving | Speed up past it | Ignore it',
+              'In an emergency inside a building, which sign guides you out safely? | *Green or red lit EXIT sign | Wet Floor sign | Staff Only sign',
+              'Describe one community or safety sign from today’s practice and what action it means.'
+            ],
+            life_calendar: [
+              'Your appointment is on Tuesday at 2:30 PM and takes 45 minutes. When does it end? | *3:15 PM | 2:75 PM | 3:30 PM | 3:00 PM',
+              'Why is writing both the date and start time on a calendar important? | *So you arrive on the right day with travel time planned | Only the month matters | Times never change',
+              'Write one reminder step you can use the night before an important appointment.'
+            ],
+          };
+          var lOqTitle = String((cfg && cfg.title) || 'Life Skills Exit Ticket').replace(/\|/g, '-').slice(0, 90);
+          var lOqLines = lifeQuizMap[lAct] || lifeQuizMap.life_money;
+          lOqLink.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent(lOqTitle) + '&form-lines=' + encodeURIComponent(lOqLines.join('\n'));
         }
       }
     }

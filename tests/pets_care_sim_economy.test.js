@@ -43,6 +43,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const SRC = fs.readFileSync(
   path.resolve(process.cwd(), 'stem_lab/stem_tool_pets.js'),
@@ -51,9 +52,8 @@ const SRC = fs.readFileSync(
 
 /** Extract a brace-delimited object literal that follows `var <name> =`. */
 function extractObject(name) {
-  const start = SRC.indexOf('var ' + name);
-  if (start < 0) throw new Error('could not find `var ' + name + '` in stem_tool_pets.js');
-  const open = SRC.indexOf('{', start);
+  const start = indexOfOrThrow(SRC, 'var ' + name, { file: 'stem_lab/stem_tool_pets.js' });
+  const open = indexOfOrThrow(SRC, '{', { from: start });
   let depth = 0;
   let i = open;
   for (; i < SRC.length; i++) {
@@ -66,9 +66,8 @@ function extractObject(name) {
 
 /** Extract a top-level `function <name>(...) {...}` and instantiate it. */
 function extractFunction(name) {
-  const start = SRC.indexOf('function ' + name + '(');
-  if (start < 0) throw new Error('could not find function ' + name);
-  const open = SRC.indexOf('{', start);
+  const start = indexOfOrThrow(SRC, 'function ' + name + '(', { file: 'stem_lab/stem_tool_pets.js' });
+  const open = indexOfOrThrow(SRC, '{', { from: start });
   let depth = 0;
   let end = open;
   for (; end < SRC.length; end++) {
@@ -524,8 +523,8 @@ describe('Pets Lab — care-sim economy invariants', () => {
     expect(SRC).toMatch(/var newEn\s*=\s*clamp\(careSim\.en\s*\+ \(choice\.effects\.en\s*\|\| 0\) \+ \(after\.en \|\| 0\)\)/);
     expect(SRC).toMatch(/var newMoney = careSim\.money \+ \(choice\.effects\.money \|\| 0\) \+ \(after\.money \|\| 0\)/);
     // ...but the preview chips read `effects` only.
-    const previewStart = SRC.indexOf('var eff = ch.effects || {};');
-    const previewEnd = SRC.indexOf('var previewRow = previews.length', previewStart);
+    const previewStart = indexOfOrThrow(SRC, 'var eff = ch.effects || {};');
+    const previewEnd = indexOfOrThrow(SRC, 'var previewRow = previews.length', { from: previewStart });
     expect(previewStart).toBeGreaterThan(0);
     expect(previewEnd).toBeGreaterThan(previewStart);
     expect(SRC.slice(previewStart, previewEnd)).not.toContain('aftermath');
@@ -536,7 +535,7 @@ describe('Pets Lab — care-sim economy invariants', () => {
   // ── Retry loop ──────────────────────────────────────────────────────────
 
   it('the reflection shows the attempt trajectory from the evidence log, with no new persisted key', () => {
-    const start = SRC.indexOf("className: 'petslab-care-attempts'");
+    const start = indexOfOrThrow(SRC, "className: 'petslab-care-attempts'");
     expect(start).toBeGreaterThan(0);
     const section = SRC.slice(start - 1200, start + 2400);
     // Read from evidence records for this species, at least two before it renders.
@@ -601,8 +600,8 @@ describe('Pets Lab — care-sim economy invariants', () => {
   /** Lift two module-scope helpers together (the second calls the first). */
   function liftStrongest() {
     const grab = (name) => {
-      const start = SRC.indexOf('function ' + name + '(');
-      const open = SRC.indexOf('{', start);
+      const start = indexOfOrThrow(SRC, 'function ' + name + '(');
+      const open = indexOfOrThrow(SRC, '{', { from: start });
       let depth = 0; let end = open;
       for (; end < SRC.length; end++) {
         if (SRC[end] === '{') depth++;
@@ -710,8 +709,8 @@ describe('Pets Lab — care-sim economy invariants', () => {
   // ── Support links under the prompt ──────────────────────────────────────
 
   it('every day support link opens a real view with a valid patch and never echoes an option', () => {
-    const tilesStart = SRC.indexOf('var MENU_TILES = [');
-    const tileIds = new Set([...SRC.slice(tilesStart, SRC.indexOf('];', tilesStart)).matchAll(/\{ id: '(\w+)', cat: /g)].map((m) => m[1]));
+    const tilesStart = indexOfOrThrow(SRC, 'var MENU_TILES = [');
+    const tileIds = new Set([...SRC.slice(tilesStart, indexOfOrThrow(SRC, '];', { from: tilesStart })).matchAll(/\{ id: '(\w+)', cat: /g)].map((m) => m[1]));
     expect(tileIds.size).toBeGreaterThan(20);
     const persist = (SRC.match(/var PETS_PERSIST_KEYS = \[([\s\S]*?)\];/) || [])[1] || '';
     const welfareKeys = (SRC.match(/var welfareKeys = \[([^\]]*)\]/) || [])[1] || '';
@@ -811,10 +810,10 @@ describe('Pets Lab — care-sim economy invariants', () => {
   // ── Teacher tab, trainer hand-off, species preview ──────────────────────
 
   it('the teacher tab explains both simulators and offers debrief prompts; the trainer hands off to the care week; the picker previews the seven days', () => {
-    const targetsStart = SRC.indexOf('var learningTargets = [');
+    const targetsStart = indexOfOrThrow(SRC, 'var learningTargets = [');
     const targetsEnd = SRC.indexOf('];', targetsStart);
     // eslint-disable-next-line no-eval
-    const targets = eval(SRC.slice(SRC.indexOf('[', targetsStart), targetsEnd + 1));
+    const targets = eval(SRC.slice(indexOfOrThrow(SRC, '[', { from: targetsStart }), targetsEnd + 1));
     for (const name of ['Pet Training', 'Pet-Care Week']) {
       const row = targets.find((t) => t.module === name);
       expect(row, name).toBeTruthy();
@@ -844,8 +843,8 @@ describe('Pets Lab — care-sim economy invariants', () => {
     expect(petsMoney(117.6)).toBe('$118');
     expect(petsMoney('junk')).toBe('$0');
     // No raw "$" + number concatenations left on the care-sim surfaces.
-    const simStart = SRC.indexOf('function renderCareSim()');
-    const simEnd = SRC.indexOf('function renderSensory()', simStart);
+    const simStart = indexOfOrThrow(SRC, 'function renderCareSim()');
+    const simEnd = indexOfOrThrow(SRC, 'function renderSensory()', { from: simStart });
     const sim = SRC.slice(simStart, simEnd);
     expect(sim).not.toMatch(/'\$' \+ Math\.round\(c\.money\)/);
     expect(sim).not.toMatch(/'💰 \$' \+/);
@@ -918,8 +917,8 @@ describe('Pets Lab — care-sim economy invariants', () => {
   });
 
   it.each(WEEK2_SPECIES)('%s week 2: aftermath only on careless options, links valid, and the outlook never gives up on a winnable week', (sp) => {
-    const tilesStart = SRC.indexOf('var MENU_TILES = [');
-    const tileIds = new Set([...SRC.slice(tilesStart, SRC.indexOf('];', tilesStart)).matchAll(/\{ id: '(\w+)', cat: /g)].map((m) => m[1]));
+    const tilesStart = indexOfOrThrow(SRC, 'var MENU_TILES = [');
+    const tileIds = new Set([...SRC.slice(tilesStart, indexOfOrThrow(SRC, '];', { from: tilesStart })).matchAll(/\{ id: '(\w+)', cat: /g)].map((m) => m[1]));
     for (const day of CARE_SIM_WEEK2[sp]) {
       const best = day.choices.reduce((b, c) => (welfareSum(c) > welfareSum(b) ? c : b), day.choices[0]);
       for (const c of day.choices) {
@@ -971,8 +970,8 @@ describe('Pets Lab — care-sim economy invariants', () => {
   it('the trainer HUD does not show the moment classification glyph before the response', () => {
     // TR_MOMENTS labels start with a classification glyph (target / wrong /
     // almost). Shown before the response, that glyph is the answer key.
-    const momentsStart = SRC.indexOf('var TR_MOMENTS = [');
-    const momentsEnd = SRC.indexOf('];', momentsStart);
+    const momentsStart = indexOfOrThrow(SRC, 'var TR_MOMENTS = [');
+    const momentsEnd = indexOfOrThrow(SRC, '];', { from: momentsStart });
     const labels = [...SRC.slice(momentsStart, momentsEnd).matchAll(/label: '([^']*)'/g)].map((m) => m[1]);
     expect(labels.length).toBe(10);
     for (const label of labels) expect(label).toMatch(/^[✓×~] /);
@@ -982,10 +981,10 @@ describe('Pets Lab — care-sim economy invariants', () => {
 
   it('the park session is a transfer task: same type sequence and poses as the kitchen bank, different situations', () => {
     const bank = (name) => {
-      const start = SRC.indexOf('var ' + name + ' = [');
-      const end = SRC.indexOf('];', start);
+      const start = indexOfOrThrow(SRC, 'var ' + name + ' = [');
+      const end = indexOfOrThrow(SRC, '];', { from: start });
       // eslint-disable-next-line no-eval
-      return eval(SRC.slice(SRC.indexOf('[', start), end + 1));
+      return eval(SRC.slice(indexOfOrThrow(SRC, '[', { from: start }), end + 1));
     };
     const home = bank('TR_MOMENTS');
     const park = bank('TR_MOMENTS_PARK');
@@ -1013,8 +1012,8 @@ describe('Pets Lab — care-sim economy invariants', () => {
     expect(SRC).toMatch(/bank: raw\.bank === 'park' \? 'park' : 'home'/);
     expect(SRC).toContain("'Illustrated park training scene. Round '");
     // No leftover direct reads of the kitchen bank inside the trainer.
-    const trainerStart = SRC.indexOf('var TR_RESPONSE_NAMES = {');
-    const trainerEnd = SRC.indexOf('function renderCareTimeline(');
+    const trainerStart = indexOfOrThrow(SRC, 'var TR_RESPONSE_NAMES = {');
+    const trainerEnd = indexOfOrThrow(SRC, 'function renderCareTimeline(');
     expect(SRC.slice(trainerStart, trainerEnd)).not.toMatch(/\bTR_MOMENTS\b(?!_PARK)/);
   });
 
@@ -1022,11 +1021,11 @@ describe('Pets Lab — care-sim economy invariants', () => {
     // Parse pickResponse: three branches (target / almost / wrong), each a
     // list of `rxn === 'x') { dProb = +0.10 ...` clauses. The best response
     // for a moment type is the clause with the highest behaviour gain.
-    const start = SRC.indexOf('function pickResponse(rxn)');
-    const end = SRC.indexOf('function nextTrRound()', start);
+    const start = indexOfOrThrow(SRC, 'function pickResponse(rxn)');
+    const end = indexOfOrThrow(SRC, 'function nextTrRound()', { from: start });
     expect(start).toBeGreaterThan(0);
     const body = SRC.slice(start, end);
-    const branch = (from, to) => body.slice(body.indexOf(from), to ? body.indexOf(to) : undefined);
+    const branch = (from, to) => sliceBetween(body, from, to || null, { file: 'stem_lab/stem_tool_pets.js' });
     const branches = {
       target: branch("moment.type === 'target'", "moment.type === 'almost'"),
       almost: branch("moment.type === 'almost'", '} else {  // wrong'),
@@ -1045,8 +1044,8 @@ describe('Pets Lab — care-sim economy invariants', () => {
       expect(typeof TR_BEST_RESPONSE[type].why).toBe('string');
     }
     // Every moment type in the bank has a best response, and the review is rendered.
-    const momentsStart = SRC.indexOf('var TR_MOMENTS = [');
-    const types = new Set([...SRC.slice(momentsStart, SRC.indexOf('];', momentsStart)).matchAll(/type: '(\w+)'/g)].map((m) => m[1]));
+    const momentsStart = indexOfOrThrow(SRC, 'var TR_MOMENTS = [');
+    const types = new Set([...SRC.slice(momentsStart, indexOfOrThrow(SRC, '];', { from: momentsStart })).matchAll(/type: '(\w+)'/g)].map((m) => m[1]));
     for (const type of types) expect(TR_BEST_RESPONSE[type]).toBeTruthy();
     expect(SRC).toContain("className: 'petslab-trainer-review'");
     expect(SRC).toContain("className: 'petslab-trainer-stronger'");

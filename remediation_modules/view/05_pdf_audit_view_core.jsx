@@ -716,6 +716,7 @@ function PdfAuditView(props) {
       setLastTaggedValidation(null);
       setVeraPdfResult(null);
       setVeraPdfAutoSkipped(null);
+      setVisualQaResult(null);
       _selectTaggedArtifact(null);
       _setLastTaggedDelivery(null);
       if (_clearedPriorReview) {
@@ -1451,6 +1452,12 @@ function PdfAuditView(props) {
   // Warmed inside the click gesture (so the popup is allowed) + validated at the end; opt-out persisted.
   const [pdfAutoVeraPdf, setPdfAutoVeraPdf] = useState(() => { try { return localStorage.getItem('alloflow_pdf_auto_verapdf') !== 'false'; } catch (_) { return true; } });
   React.useEffect(() => { try { localStorage.setItem('alloflow_pdf_auto_verapdf', String(pdfAutoVeraPdf)); } catch (_) {} }, [pdfAutoVeraPdf]);
+  // Round 12: Optional post-export Multimodal AI Visual QA on rendered tagged-PDF pages (default ON when AI is active & calm).
+  const [pdfAutoVisualQa, setPdfAutoVisualQa] = useState(() => { try { return localStorage.getItem('alloflow_pdf_auto_visual_qa') !== 'false'; } catch (_) { return true; } });
+  React.useEffect(() => { try { localStorage.setItem('alloflow_pdf_auto_visual_qa', String(pdfAutoVisualQa)); } catch (_) {} }, [pdfAutoVisualQa]);
+  const [visualQaBusy, setVisualQaBusy] = useState(false);
+  const [visualQaResult, setVisualQaResult] = useState(null);
+  const _visualQaGenerationRef = useRef(0);
   // Wave 20: Optional PDF/UA-2 (ISO 14289-2:2024) export & validation standard (default 1 = PDF/UA-1).
   const [pdfUaPart, setPdfUaPart] = useState(() => { try { return localStorage.getItem('alloflow_pdfua_part') === '2' ? 2 : 1; } catch (_) { return 1; } });
   const _pdfUaPartRef = useRef(pdfUaPart);
@@ -1468,7 +1475,9 @@ function PdfAuditView(props) {
     _lastTaggedBytesRef.current = ticket.bytes;
     // Selecting or clearing bytes invalidates every in-flight validator promise immediately.
     _veraPdfValidationGenerationRef.current += 1;
+    _visualQaGenerationRef.current += 1;
     setVeraPdfBusy(false);
+    setVisualQaBusy(false);
     return ticket;
   };
   const _currentTaggedArtifactTicket = () => ({
@@ -1509,6 +1518,72 @@ function PdfAuditView(props) {
   const _currentVeraPdfResult = _currentTaggedValidation
     ? (_viewTaggedArtifactProofMatches(veraPdfResult, _renderTaggedArtifactTicket) ? veraPdfResult : (_currentTaggedValidation.veraPdf || null))
     : null;
+  const _currentVisualQaResult = _currentTaggedValidation
+    ? (_viewTaggedArtifactProofMatches(visualQaResult, _renderTaggedArtifactTicket) ? visualQaResult : (_currentTaggedValidation.aiVisualQa || null))
+    : null;
+  const _formatVisualQaPages = (pageNumbers) => {
+    if (_docPipeline && typeof _docPipeline.formatVisualQaPageRanges === 'function') {
+      return _docPipeline.formatVisualQaPageRanges(pageNumbers);
+    }
+    const nums = Array.from(new Set(
+      (Array.isArray(pageNumbers) ? pageNumbers : [])
+        .map((n) => Math.floor(Number(n)))
+        .filter((n) => Number.isSafeInteger(n) && n >= 1)
+    )).sort((a, b) => a - b);
+    if (!nums.length) return '';
+    const runs = [];
+    let start = nums[0], prev = nums[0];
+    for (let i = 1; i < nums.length; i += 1) {
+      if (nums[i] === prev + 1) { prev = nums[i]; continue; }
+      runs.push(start === prev ? String(start) : (start + '\u2013' + prev));
+      start = prev = nums[i];
+    }
+    runs.push(start === prev ? String(start) : (start + '\u2013' + prev));
+    return runs.join(', ');
+  };
+  const _runExportedPdfVisualQa = async (ticket, validation, sourceHtml, opts) => {
+    const _inspect = _docPipeline && _docPipeline.inspectRenderedPdfVisualQa;
+    if (typeof _inspect !== 'function' || !_taggedArtifactTicketIsCurrent(ticket)) return null;
+    const _auto = !!(opts && opts.auto);
+    if (_auto) {
+      const _ti = (_docPipeline && typeof _docPipeline.geminiThrottleInfo === 'function') ? _docPipeline.geminiThrottleInfo() : null;
+      if (_ti && (_ti.recentlyThrottled || _ti.storming)) return null;
+    }
+    const _op = ++_visualQaGenerationRef.current;
+    const _valGen = _taggedValidationGenerationRef.current;
+    const _src = String(sourceHtml == null ? '' : sourceHtml);
+    const _isCurrent = () => !!(_op === _visualQaGenerationRef.current
+      && _valGen === _taggedValidationGenerationRef.current
+      && _taggedArtifactTicketIsCurrent(ticket)
+      && String((pdfFixResultRef.current && pdfFixResultRef.current.accessibleHtml) || '') === _src);
+    setVisualQaBusy(true);
+    if (!_auto) setVisualQaResult(null);
+    try {
+      const _res = await _inspect(ticket.bytes, _src, { maxPages: 'auto' });
+      if (!_isCurrent()) return null;
+      if (!_res) {
+        if (!_auto) setVisualQaResult(_viewAttachTaggedArtifactProof({ error: 'AI Vision QA unavailable (configure a vision-capable AI backend or check connection).' }, ticket));
+        return null;
+      }
+      const _vbh = await _sha256OfBytes(ticket.bytes);
+      if (!_isCurrent()) return null;
+      const _withHash = { ..._res, bytesHash: _vbh };
+      const _liveVal = _lastTaggedValidationRef.current || validation;
+      if (_liveVal) {
+        const _patched = _viewPatchBoundValidation(_liveVal, { aiVisualQa: _withHash, aiVisualQaBytesHash: _vbh });
+        setLastTaggedValidation(_viewAttachTaggedArtifactProof(_patched, ticket));
+      }
+      setVisualQaResult(_viewAttachTaggedArtifactProof({ ..._withHash }, ticket));
+      return _withHash;
+    } catch (e) {
+      if (_isCurrent() && !_auto) {
+        setVisualQaResult(_viewAttachTaggedArtifactProof({ error: String((e && e.message) || e) }, ticket));
+      }
+      return null;
+    } finally {
+      if (_op === _visualQaGenerationRef.current) setVisualQaBusy(false);
+    }
+  };
   React.useEffect(() => {
     const ticket = _currentTaggedArtifactTicket();
     if (!lastTaggedValidation || (_viewValidationMatchesHtml(lastTaggedValidation, pdfFixResult && pdfFixResult.accessibleHtml)
@@ -1516,6 +1591,7 @@ function PdfAuditView(props) {
     setLastTaggedValidation(null);
     setVeraPdfResult(null);
     setVeraPdfAutoSkipped(null);
+    setVisualQaResult(null);
     _selectTaggedArtifact(null);
     _setLastTaggedDelivery(null);
   }, [lastTaggedValidation, pdfFixResult && pdfFixResult.accessibleHtml]);
@@ -1572,6 +1648,7 @@ function PdfAuditView(props) {
       _setLastTaggedDelivery(null); // M14: delivery state unknown until a download actually fires
       setLastTaggedValidation(null);
       setVeraPdfResult(null);
+      setVisualQaResult(null);
       // These typeset bytes were NOT validated by veraPDF — bind their self-checks to both
       // the exact source HTML and this exact runtime byte generation.
       const _typesetValidation = await _viewBindValidationToHtml({
@@ -1604,6 +1681,9 @@ function PdfAuditView(props) {
       }
       safeDownloadBlob(new Blob([taggedBytes], { type: 'application/pdf' }), _viewRemediationBaseName(pendingPdfFile?.name) + (_sanitized ? '-tagged-clean.pdf' : '-tagged-typeset.pdf'));
       _setLastTaggedDelivery({ withheld: false }); // M14: actually handed over
+      if (pdfAutoVisualQa) {
+        void _runExportedPdfVisualQa(_typesetArtifact, _typesetValidation, _typesetSourceHtml, { auto: true }).catch(() => {});
+      }
       const _s = (_result && _result.summary) || {};
       if (_s.typesetFont) {
         addToast('🈳 ' + (t('toasts.typeset_unicode_font') || 'Non-Latin text detected — embedded ') + _s.typesetFont.family + (t('toasts.typeset_unicode_font2') || ' so the PDF keeps the real characters (script: ') + _s.typesetFont.script + ').', 'info');
@@ -1750,6 +1830,7 @@ function PdfAuditView(props) {
                               _setLastTaggedDelivery(null); // M14: delivery state unknown until a download actually fires
                               setLastTaggedValidation(null);
                               setVeraPdfResult(null);
+                              setVisualQaResult(null);
                               // Bind even an unavailable self-check to the exact HTML + bytes so the manual
                               // validator has an honest current artifact. A prior verdict transfers only on hash equality.
                               const _boundTaggedValidation = await _viewBindValidationToHtml({
@@ -1817,6 +1898,9 @@ function PdfAuditView(props) {
                               safeDownloadBlob(blob, (pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '') + '-tagged.pdf');
                               _setLastTaggedDelivery({ withheld: false }); // M14: actually handed over
                               _exportDiag('Tagged PDF export delivered');
+                              if (pdfAutoVisualQa) {
+                                void _runExportedPdfVisualQa(_taggedArtifact, _boundTaggedValidation, _tagSourceHtml, { auto: true }).catch(() => {});
+                              }
                               // ── Pinned report instead of a toast cascade ──
                               // All result lines collect into ONE dismissable panel
                               // (lastTaggedReport) the teacher can read at their own
@@ -3786,6 +3870,16 @@ function PdfAuditView(props) {
       if (!_reauditIsCurrent()) return { ok: false, score: null, stale: true, verificationState: 'unavailable' };
       const _freshBinding = await _viewCreateVerificationHtmlBinding(newHtml, _docPipeline);
       if (!_reauditIsCurrent()) return { ok: false, score: null, stale: true, verificationState: 'unavailable' };
+      // Round 12: Advisory AI pre-triage of any remaining IBM Equal Access review prompts on edited HTML.
+      let _freshAiTriage = null;
+      if (_wvOk && _weaOk && Array.isArray(_wea.reviewFindings) && _wea.reviewFindings.length > 0
+          && _docPipeline && typeof _docPipeline.preTriageEqualAccessPrompts === 'function') {
+        const _ti = (typeof _docPipeline.geminiThrottleInfo === 'function') ? _docPipeline.geminiThrottleInfo() : null;
+        if (!(_ti && (_ti.recentlyThrottled || _ti.storming))) {
+          _freshAiTriage = await _safeAudit(() => _docPipeline.preTriageEqualAccessPrompts(newHtml, _wea.reviewFindings, { signal: _reauditSignal }));
+          if (!_reauditIsCurrent()) return { ok: false, score: null, stale: true, verificationState: 'unavailable' };
+        }
+      }
       // C7 (2026-07-13): this decision used to be computed INSIDE the setPdfFixResult
       // updater and read afterwards via closure mutation — React guarantees neither
       // WHEN nor HOW MANY TIMES an updater runs, so `_applied`/`_verification` were
@@ -3842,6 +3936,7 @@ function PdfAuditView(props) {
           axeAudit: _waOk ? _wa : null,
           axeViolations: _waOk ? _wa.totalViolations : null,
           secondEngineAudit: _weaOk ? _wea : null,
+          aiReviewTriage: _freshAiTriage || null,
           verificationCoverage: _verification.coverage,
           verificationState: _verification.verificationState,
           executionState: _verification.executionState || 'unavailable',
@@ -13054,11 +13149,12 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 // when the user ran the in-browser validator. null if they didn't — the report
                                 // then notes that no independent validation was run (it does NOT imply conformance).
                                 const veraPdf = cached && cached.veraPdf ? cached.veraPdf : null;
+                                const aiVisualQa = cached && cached.aiVisualQa ? cached.aiVisualQa : null;
                                 const rawReportHtml = _docPipeline.generateAccessibilityReportHtml(
                                   pdfFixResult,
                                   pdfAuditResult,
                                   checks,
-                                  { fileName: pendingPdfFile?.name || 'document.pdf', postExportValidator, roundTrip, veraPdf }
+                                  { fileName: pendingPdfFile?.name || 'document.pdf', postExportValidator, roundTrip, veraPdf, aiVisualQa }
                                 );
                                 const html = _viewSanitizeMarkupForExport(rawReportHtml, _docPipeline);
                                 const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
@@ -13274,6 +13370,63 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                       </button>
                                     )}
                                     <p className="text-[11px] text-slate-600 italic mt-1">{t('pdf_audit.verapdf.disclaimer') || 'Independent open-source validation — not a legal accessibility certificate; human review still recommended.'}</p>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                            {/* Round 12: Post-export Multimodal AI Visual QA on rendered tagged-PDF pages.
+                                Inspects actual rendered pages for page breaks, orphaned headings, cropping,
+                                margins, and whether embedded photo/chart alt text matches the rendered pixels. */}
+                            {_currentTaggedValidation && _lastTaggedBytesRef.current && _docPipeline && typeof _docPipeline.inspectRenderedPdfVisualQa === 'function' && (
+                              <div className="mt-1 mx-2 px-3 py-2 text-xs border border-sky-200 rounded-lg bg-sky-50/50">
+                                <button type="button" disabled={visualQaBusy} data-help-ignore="true"
+                                  onClick={() => {
+                                    const _vArt = _currentTaggedArtifactTicket();
+                                    const _vVal = _lastTaggedValidationRef.current;
+                                    const _vHtml = String((pdfFixResultRef.current && pdfFixResultRef.current.accessibleHtml) || '');
+                                    if (!_taggedArtifactTicketIsCurrent(_vArt)
+                                        || !_viewValidationMatchesHtml(_vVal, _vHtml)
+                                        || !_viewTaggedArtifactProofMatches(_vVal, _vArt)) return;
+                                    void _runExportedPdfVisualQa(_vArt, _vVal, _vHtml, { auto: false });
+                                  }}
+                                  className="font-bold text-sky-800 hover:underline disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 rounded">
+                                  {visualQaBusy
+                                    ? '⏳ Running AI Visual QA on rendered PDF pages…'
+                                    : '👁️ AI Visual QA — Inspect Rendered PDF Pages'}
+                                </button>
+                                <label className="flex items-start gap-1.5 mt-1 text-[10px] text-slate-600 cursor-pointer" title="When on, AlloFlow renders the exported tagged PDF pages after download and runs a non-blocking AI Visual QA check for page breaks, cropping, and image alt-text accuracy.">
+                                  <input type="checkbox" checked={pdfAutoVisualQa} onChange={(e) => setPdfAutoVisualQa(e.target.checked)} className="mt-0.5 rounded" aria-label="Auto-run AI Visual QA after Tagged PDF export" />
+                                  <span>Auto-run AI Visual QA after Tagged PDF export (page breaks, cropping &amp; photo alt-text)</span>
+                                </label>
+                                {_currentVisualQaResult && _currentVisualQaResult.error && (
+                                  <p className="text-amber-700 mt-1">{_currentVisualQaResult.error}</p>
+                                )}
+                                {_currentVisualQaResult && !_currentVisualQaResult.error && (
+                                  <div className="mt-1.5 space-y-1 text-[11px] text-slate-700">
+                                    <p className="font-bold text-sky-900">
+                                      {(() => {
+                                        const _insp = _currentVisualQaResult.pagesInspected || 0;
+                                        const _tot = _currentVisualQaResult.totalPdfPages || _currentVisualQaResult.totalPages || _insp;
+                                        const _sampled = _tot > _insp;
+                                        const _pgStr = Array.isArray(_currentVisualQaResult.pageNumbersInspected) && _currentVisualQaResult.pageNumbersInspected.length
+                                          ? _formatVisualQaPages(_currentVisualQaResult.pageNumbersInspected) : '';
+                                        return (
+                                          <>
+                                            {_currentVisualQaResult.status === 'issues-found' ? '⚠️' : '✅'} AI Visual QA ({_currentVisualQaResult.status || 'checked'}) — {_sampled ? `${_insp} of ${_tot} rendered pages (${_currentVisualQaResult.samplingStrategy || 'stratified'}${_pgStr ? `: pp. ${_pgStr}` : ''})` : `${_insp} rendered page(s)`}{Number.isSafeInteger(_currentVisualQaResult.imagesChecked) ? `, ${_currentVisualQaResult.imagesChecked} image(s) checked` : ''}
+                                          </>
+                                        );
+                                      })()}
+                                    </p>
+                                    {_currentVisualQaResult.layoutSummary && <p>{_currentVisualQaResult.layoutSummary}</p>}
+                                    {_currentVisualQaResult.altTextSummary && <p><strong>Alt-text visual check:</strong> {_currentVisualQaResult.altTextSummary}</p>}
+                                    {Array.isArray(_currentVisualQaResult.findings) && _currentVisualQaResult.findings.length > 0 && (
+                                      <ul className="list-disc pl-4 space-y-0.5">
+                                        {_currentVisualQaResult.findings.slice(0, 8).map((vf, vi) => (
+                                          <li key={vi}><strong>Page {vf.page || 'all'} · {vf.area || 'visual'} ({vf.severity || 'info'}):</strong> {vf.finding}{vf.suggestion ? ` — ${vf.suggestion}` : ''}</li>
+                                        ))}
+                                      </ul>
+                                    )}
+                                    <p className="text-[10px] text-slate-600 italic">Advisory AI pre-screen — not a legal certificate or replacement for human visual review.</p>
                                   </div>
                                 )}
                               </div>
@@ -13541,6 +13694,20 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                   },
                                   validation: {
                                     pdfUA: veraPdfTrail,
+                                    visualQa: (_currentTaggedValidation && _currentTaggedValidation.aiVisualQa && !_currentTaggedValidation.aiVisualQa.error && shippedFingerprint && _currentTaggedValidation.aiVisualQaBytesHash === shippedFingerprint)
+                                      ? {
+                                          advisory: true,
+                                          status: _currentTaggedValidation.aiVisualQa.status || 'checked',
+                                          pagesInspected: _currentTaggedValidation.aiVisualQa.pagesInspected || 0,
+                                          totalPdfPages: _currentTaggedValidation.aiVisualQa.totalPdfPages || _currentTaggedValidation.aiVisualQa.totalPages || _currentTaggedValidation.aiVisualQa.pagesInspected || 0,
+                                          ...(Array.isArray(_currentTaggedValidation.aiVisualQa.pageNumbersInspected) && _currentTaggedValidation.aiVisualQa.pageNumbersInspected.length ? { pageNumbersInspected: _currentTaggedValidation.aiVisualQa.pageNumbersInspected } : {}),
+                                          ...(_currentTaggedValidation.aiVisualQa.samplingStrategy ? { samplingStrategy: _currentTaggedValidation.aiVisualQa.samplingStrategy } : {}),
+                                          imagesChecked: _currentTaggedValidation.aiVisualQa.imagesChecked || 0,
+                                          findingCount: Array.isArray(_currentTaggedValidation.aiVisualQa.findings) ? _currentTaggedValidation.aiVisualQa.findings.length : 0,
+                                          inspectedAt: _currentTaggedValidation.aiVisualQa.inspectedAt || null,
+                                          bytesHash: { algo: 'SHA-256', hash: _currentTaggedValidation.aiVisualQaBytesHash },
+                                        }
+                                      : null,
                                     note: (veraPdfTrail && !veraPdfTrail.error)
                                       ? 'Independent ISO 14289-1 (PDF/UA-1) verdict on the shipped bytes from the open-source reference validator (veraPDF). Authoritative at the PDF level and independent of the content score above — a high content score does not by itself imply PDF/UA conformance. Not a legal accessibility certificate; human review (alt-text quality, reading order) still recommended.'
                                       : (_veraStale

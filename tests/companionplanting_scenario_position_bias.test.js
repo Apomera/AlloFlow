@@ -18,6 +18,7 @@
 
 import fs from 'node:fs';
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const SRC_PATH = 'stem_lab/stem_tool_companionplanting.js';
 let built;
@@ -30,15 +31,12 @@ function dist(arr) {
 
 beforeAll(() => {
   const src = fs.readFileSync(SRC_PATH, 'utf8').replace(/\r\n/g, '\n');
-  const ls = src.indexOf('          var GARDEN_SCENARIOS = [');
-  const le = src.indexOf('\n          ];', ls);
-  const hs = src.indexOf('          function cgRotateScenario(sc, seedIdx) {');
-  const he = src.indexOf('\n          }', hs);
-  if (ls < 0 || hs < 0) throw new Error('companionPlanting source markers not found');
+  const scenariosSrc = sliceBetween(src, '          var GARDEN_SCENARIOS = [', '\n          ];', { file: SRC_PATH, label: 'GARDEN_SCENARIOS', includeEnd: true });
+  const helperSrc = sliceBetween(src, '          function cgRotateScenario(sc, seedIdx) {', '\n          }', { file: SRC_PATH, label: 'cgRotateScenario', includeEnd: true });
   built = new Function(
     '  var __alloT = function (k, fb) { return fb == null ? k : fb; };\n' +
-    src.slice(ls, le + 13) + '\n' +
-    src.slice(hs, he + 12) + '\n' +
+    scenariosSrc + '\n' +
+    helperSrc + '\n' +
     'return { authored: GARDEN_SCENARIOS, rotated: GARDEN_SCENARIOS.map(cgRotateScenario), rotate: cgRotateScenario };'
   )();
 });

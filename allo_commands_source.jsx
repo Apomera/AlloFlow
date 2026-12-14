@@ -8121,6 +8121,38 @@ function executeCommand(ctx, commandOrId, params, opts = {}) { if (ctx && typeof
     let entry = null;
     const commandCtx = Object.assign({}, ctx || {});
     commandCtx.isCommandCancelled = () => !!(entry && entry.cancelled);
+    // Preserve caller-supplied onCommandProgress identity (tested by the chat
+    // progress bridge); attach a fallback lifecycle forwarder only when none
+    // was supplied so palette/voice launches also stream phase updates.
+    if (typeof commandCtx.onCommandProgress !== 'function') {
+      commandCtx.onCommandProgress = (progress) => {
+        if (entry && entry.cancelled) return;
+        if (!progress || typeof progress !== 'object') return;
+        const phaseNarration = progress.narration
+          || (progress.phase === 'preparing-tools'
+            ? t('cmd.preparing_tools', 'Loading lesson generation tools...')
+            : progress.phase === 'generating' && progress.total > 0
+              ? `Resource ${progress.currentIndex || 1} of ${progress.total} (${progress.remainingCount ?? Math.max(0, progress.total - (progress.doneCount || 0))} left)${progress.currentLabel ? ': ' + progress.currentLabel : ''}`
+              : pendingNarration);
+        if (entry) entry.pendingNarration = phaseNarration;
+        _emitCommandLifecycle(ctx, cmd, 'pending', phaseNarration, via, false, {
+          params: safeParams,
+          startedAt,
+          retryable: false,
+          cancellable: true,
+          progress: {
+            phase: progress.phase || 'generating',
+            total: Number.isFinite(Number(progress.total)) ? Number(progress.total) : 0,
+            currentIndex: Number.isFinite(Number(progress.currentIndex)) ? Number(progress.currentIndex) : 0,
+            doneCount: Number.isFinite(Number(progress.doneCount)) ? Number(progress.doneCount) : 0,
+            failedCount: Number.isFinite(Number(progress.failedCount)) ? Number(progress.failedCount) : 0,
+            remainingCount: Number.isFinite(Number(progress.remainingCount)) ? Number(progress.remainingCount) : 0,
+            currentLabel: progress.currentLabel ? String(progress.currentLabel) : '',
+            rows: Array.isArray(progress.rows) ? progress.rows.slice(0, 24) : null,
+          }
+        });
+      };
+    }
     if (controller) {
       commandCtx.signal = controller.signal;
       commandCtx.abortSignal = controller.signal;
@@ -10818,6 +10850,23 @@ function _ensureAlloCommandsA11yCss() {
   style.textContent = [
     '[data-allo-command-palette="true"] :where(button, a, summary, input, select, textarea, label, [role="option"]), [data-allo-command-progress="true"] :where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }',
     '[data-allo-command-palette="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible, [data-allo-command-progress="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] :where(article, [data-allo-progress-pill]) { background-color: #1e293b !important; border-color: #6366f1 !important; color: #f8fafc !important; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] button { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] [data-allo-progress-counter], :is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] [data-allo-progress-toggle] { background-color: #312e81 !important; border-color: #818cf8 !important; color: #e0e7ff !important; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] [data-allo-progress-details-badge] { background-color: #4338ca !important; border-color: #a5b4fc !important; color: #ffffff !important; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] [data-allo-progress-rows] > span { background-color: #0f172a !important; color: #cbd5e1 !important; border: 1px solid #475569 !important; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] [data-allo-progress-rows] > span[data-row-status="running"] { background-color: #4338ca !important; color: #ffffff !important; border-color: #a5b4fc !important; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] [data-allo-progress-rows] > span[data-row-status="done"] { background-color: #064e3b !important; color: #d1fae5 !important; border-color: #34d399 !important; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] [data-allo-progress-rows] > span[data-row-status="failed"] { background-color: #881337 !important; color: #ffe4e6 !important; border-color: #fb7185 !important; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] [role="progressbar"] { background-color: #334155 !important; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] [role="progressbar"] > div { background-color: #818cf8 !important; }',
+    ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) [data-allo-command-progress="true"] :focus-visible { outline: 3px solid #fbbf24 !important; outline-offset: 2px !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] :where(article, [data-allo-progress-pill]) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] :where(button, [data-allo-progress-counter], [data-allo-progress-details-badge], [data-allo-progress-rows] > span) { background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] [data-allo-progress-rows] > span[data-row-status="running"] { background-color: #ffff00 !important; border-color: #ffff00 !important; color: #000000 !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] [role="progressbar"] { background-color: #000000 !important; border: 1px solid #ffff00 !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] [role="progressbar"] > div { background-color: #ffff00 !important; }',
+    ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
     '@media (forced-colors: active) { [data-allo-command-palette="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-allo-command-palette="true"] :focus-visible, [data-allo-command-progress="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-allo-command-palette="true"], [data-allo-command-palette="true"] *, [data-allo-command-progress="true"], [data-allo-command-progress="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
   ].join('\n');
@@ -11181,17 +11230,59 @@ const AlloCommandPalette = ({ ctx }) => {
 function mergeCommandProgressItems(previous, detail, limit = 4) {
   if (!detail || !detail.commandId) return Array.isArray(previous) ? previous : [];
   const key = String(detail.commandId) + ':' + String(detail.startedAt || detail.at || 'current');
-  const item = Object.assign({}, detail, { progressKey: key });
-  const rest = (Array.isArray(previous) ? previous : []).filter((entry) => entry && entry.progressKey !== key);
+  const prevList = Array.isArray(previous) ? previous : [];
+  const existing = prevList.find((entry) => entry && entry.progressKey === key);
+  const item = Object.assign({}, existing || {}, detail, { progressKey: key });
+  if (existing && existing.progress && !detail.progress) {
+    item.progress = existing.progress;
+  }
+  const rest = prevList.filter((entry) => entry && entry.progressKey !== key);
   return [item].concat(rest).slice(0, Math.max(1, limit));
 }
 
-// Persistent, compact lifecycle surface. It stays visible after the palette
-// closes, tracks several independent jobs, and offers retry per failed job.
+// Persistent, collapsible lifecycle surface. Docked clear of the bottom-right
+// AI Guide trigger and viewer footer, can minimize to a compact status tab
+// mid-run, shows per-resource counts when running a lesson plan, and offers
+// cancel/retry per job.
+const PROGRESS_MINIMIZED_KEY = 'allo_cmd_progress_minimized_v1';
 const AlloCommandProgress = ({ ctx }) => {
   const [items, setItems] = useState([]);
+  const [minimized, setMinimizedState] = useState(() => {
+    try { return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(PROGRESS_MINIMIZED_KEY) === '1'; } catch (_) { return false; }
+  });
+  const [nowTick, setNowTick] = useState(() => Date.now());
   const clearTimersRef = useRef(new Map());
+  const toggleBtnRef = useRef(null);
+  const focusAfterToggleRef = useRef(false);
   const t = _mkT(ctx && ctx.t);
+  const setMinimized = useCallback((nextVal) => {
+    setMinimizedState((prev) => {
+      const resolved = typeof nextVal === 'function' ? nextVal(prev) : !!nextVal;
+      try { if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(PROGRESS_MINIMIZED_KEY, resolved ? '1' : '0'); } catch (_) {}
+      return resolved;
+    });
+  }, []);
+  useEffect(() => {
+    if (!focusAfterToggleRef.current) return;
+    focusAfterToggleRef.current = false;
+    try { if (toggleBtnRef.current && typeof toggleBtnRef.current.focus === 'function') toggleBtnRef.current.focus(); } catch (_) {}
+  }, [minimized]);
+  const hasPendingItem = items.some((entry) => entry && entry.status === 'pending');
+  useEffect(() => {
+    if (!hasPendingItem) return undefined;
+    setNowTick(Date.now());
+    const id = setInterval(() => setNowTick(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [hasPendingItem]);
+  const formatElapsed = (startedAt) => {
+    const start = Number(startedAt);
+    if (!Number.isFinite(start) || start <= 0) return '';
+    const sec = Math.max(0, Math.floor((nowTick - start) / 1000));
+    if (sec < 2) return '';
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  };
 
   const dismiss = useCallback((progressKey) => {
     const timer = clearTimersRef.current.get(progressKey);
@@ -11209,7 +11300,25 @@ const AlloCommandProgress = ({ ctx }) => {
       const priorTimer = clearTimersRef.current.get(progressKey);
       if (priorTimer) clearTimeout(priorTimer);
       clearTimersRef.current.delete(progressKey);
-      setItems((previous) => mergeCommandProgressItems(previous, detail));
+      setItems((previous) => {
+        const list = Array.isArray(previous) ? previous : [];
+        const base = (detail.status === 'pending' && (detail.commandId === 'run_lesson_blueprint' || detail.commandId === 'generate_full_pack' || detail.commandId === 'rebuild_lesson_step'))
+          ? list.filter((entry) => {
+              if (!entry) return false;
+              if (String(entry.progressKey || '').startsWith('bp:') && entry.status !== 'pending') {
+                const staleTimer = clearTimersRef.current.get(entry.progressKey);
+                if (staleTimer) {
+                  clearTimeout(staleTimer);
+                  clearTimersRef.current.delete(entry.progressKey);
+                }
+                return false;
+              }
+              return true;
+            })
+          : list;
+        return mergeCommandProgressItems(base, detail);
+      });
+      if (detail.status === 'error') setMinimized(false);
       if (detail.status === 'success' || detail.status === 'cancelled') {
         const timer = setTimeout(() => {
           clearTimersRef.current.delete(progressKey);
@@ -11218,9 +11327,110 @@ const AlloCommandProgress = ({ ctx }) => {
         clearTimersRef.current.set(progressKey, timer);
       }
     };
+    const onBlueprintProgress = (event) => {
+      const detail = event && event.detail;
+      if (!detail || !Number.isFinite(Number(detail.total)) || Number(detail.total) <= 0) return;
+      const progressPayload = {
+        phase: detail.phase || 'generating',
+        total: Number(detail.total) || 0,
+        currentIndex: Number(detail.currentIndex) || 0,
+        doneCount: Number(detail.doneCount) || 0,
+        failedCount: Number(detail.failedCount) || 0,
+        remainingCount: Number(detail.remainingCount) || 0,
+        currentLabel: detail.currentLabel ? String(detail.currentLabel) : '',
+        rows: Array.isArray(detail.rows) ? detail.rows.slice(0, 24) : null,
+      };
+      const isSettled = detail.phase === 'completed' || detail.phase === 'stopped' || detail.phase === 'partial' || detail.phase === 'failed';
+      const settledStatus = detail.phase === 'completed' ? 'success' : detail.phase === 'stopped' ? 'cancelled' : (detail.phase === 'partial' || detail.phase === 'failed') ? 'error' : 'pending';
+      const isCommandRunEvent = detail.source !== 'lesson-map-pack' && detail.source !== 'blueprint-rebuild';
+      const isRebuildEvent = detail.source === 'blueprint-rebuild';
+      const synthCommandId = detail.source === 'lesson-map-pack' ? 'lesson_map_pack' : 'blueprint_run';
+      const synthKey = 'bp:' + String(detail.runId || 'current');
+      const existingSynthTimer = clearTimersRef.current.get(synthKey);
+      if (existingSynthTimer) {
+        clearTimeout(existingSynthTimer);
+        clearTimersRef.current.delete(synthKey);
+      }
+      setItems((previous) => {
+        const list = Array.isArray(previous) ? previous : [];
+        let matchedCommand = false;
+        const updated = list.map((entry) => {
+          if (!entry) return entry;
+          const matchesRunCmd = isCommandRunEvent
+            && (entry.commandId === 'run_lesson_blueprint' || entry.commandId === 'generate_full_pack')
+            && (entry.status === 'pending' || (isSettled && entry.progress && entry.progress.total === progressPayload.total));
+          const matchesRebuildCmd = isRebuildEvent
+            && entry.commandId === 'rebuild_lesson_step'
+            && (entry.status === 'pending' || (isSettled && entry.progress && entry.progress.total === progressPayload.total));
+          if (matchesRunCmd || matchesRebuildCmd) {
+            matchedCommand = true;
+            return Object.assign({}, entry, {
+              narration: detail.narration || entry.narration,
+              cancellable: detail.cancellable === false ? false : entry.cancellable,
+              progress: progressPayload,
+            });
+          }
+          if (entry.progressKey === synthKey) {
+            matchedCommand = true;
+            return Object.assign({}, entry, {
+              status: settledStatus,
+              narration: detail.narration || entry.narration,
+              cancellable: !isSettled && detail.cancellable !== false,
+              progress: progressPayload,
+            });
+          }
+          return entry;
+        });
+        if (matchedCommand) return updated;
+        if (isSettled) return list;
+        // Drop any prior settled standalone blueprint/pack cards when a fresh run starts,
+        // and supersede settled command cards when rebuilding a row from that run.
+        const activeOnly = list.filter((entry) => {
+          if (!entry) return false;
+          const dropBp = String(entry.progressKey || '').startsWith('bp:') && entry.status !== 'pending';
+          const dropSupersededCmd = detail.source === 'blueprint-rebuild' && entry.status !== 'pending' && (entry.commandId === 'run_lesson_blueprint' || entry.commandId === 'generate_full_pack' || entry.commandId === 'rebuild_lesson_step');
+          if (dropBp || dropSupersededCmd) {
+            const staleTimer = clearTimersRef.current.get(entry.progressKey);
+            if (staleTimer) {
+              clearTimeout(staleTimer);
+              clearTimersRef.current.delete(entry.progressKey);
+            }
+            return false;
+          }
+          return true;
+        });
+        return [{
+          progressKey: synthKey,
+          commandId: synthCommandId,
+          label: detail.label || (synthCommandId === 'lesson_map_pack'
+            ? t('lesson_map.build_pack_progress', 'Build Lesson Pack')
+            : isRebuildEvent
+              ? t('cmd.rebuild_lesson_step', 'Rebuild one step of the plan')
+              : t('cmd.run_lesson_blueprint', 'Generate the lesson plan')),
+          status: 'pending',
+          narration: detail.narration || t('cmd.run_lesson_blueprint_working', 'Generating the reviewed lesson plan...'),
+          cancellable: detail.cancellable !== false,
+          retryable: false,
+          startedAt: detail.at || Date.now(),
+          progress: progressPayload,
+        }].concat(activeOnly).slice(0, 4);
+      });
+      if (settledStatus === 'error') setMinimized(false);
+      if (settledStatus === 'success' || settledStatus === 'cancelled') {
+        const priorTimer = clearTimersRef.current.get(synthKey);
+        if (priorTimer) clearTimeout(priorTimer);
+        const timer = setTimeout(() => {
+          clearTimersRef.current.delete(synthKey);
+          setItems((previous) => previous.filter((entry) => entry && entry.progressKey !== synthKey));
+        }, 4000);
+        clearTimersRef.current.set(synthKey, timer);
+      }
+    };
     window.addEventListener('alloflow:command-state', onState);
+    window.addEventListener('alloflow:blueprint-progress', onBlueprintProgress);
     return () => {
       window.removeEventListener('alloflow:command-state', onState);
+      window.removeEventListener('alloflow:blueprint-progress', onBlueprintProgress);
       clearTimersRef.current.forEach((timer) => clearTimeout(timer));
       clearTimersRef.current.clear();
     };
@@ -11235,34 +11445,209 @@ const AlloCommandProgress = ({ ctx }) => {
 
   const cancel = useCallback((item) => {
     if (!item || item.status !== 'pending' || !item.cancellable) return;
+    if (item.commandId === 'lesson_map_pack') {
+      try { window.dispatchEvent(new window.CustomEvent('alloflow:cancel-pack-run')); } catch (_) {}
+      setItems((previous) => previous.map((entry) => entry.progressKey === item.progressKey
+        ? Object.assign({}, entry, { narration: t('cmd.cancelled', 'Stopping after the current resource finishes...'), cancellable: false })
+        : entry));
+      return;
+    }
+    if (item.commandId === 'blueprint_run') {
+      if (ctx && typeof ctx.stopBlueprintRun === 'function') {
+        try { ctx.stopBlueprintRun(); } catch (_) {}
+      }
+      setItems((previous) => previous.map((entry) => entry.progressKey === item.progressKey
+        ? Object.assign({}, entry, { narration: t('cmd.cancelled', 'Stopping after the current resource finishes...'), cancellable: false })
+        : entry));
+      return;
+    }
     const result = cancelCommand(ctx, item.commandId, { startedAt: item.startedAt });
     if (!result || !result.handled) setItems((previous) => previous.map((entry) => entry.progressKey === item.progressKey ? Object.assign({}, entry, { narration: t('cmd.failed', 'That command is no longer available here.'), cancellable: false }) : entry));
   }, [ctx, t]);
 
   if (!items.length) return null;
+  const primary = items[0];
+  const primaryProg = primary && primary.progress && primary.progress.total > 0 ? primary.progress : null;
+  const primaryPending = primary && primary.status === 'pending';
+  const primaryFailed = primary && primary.status === 'error';
+  const primaryCancelled = primary && primary.status === 'cancelled';
+
+  const progressDockStyle = { bottom: 'calc(4.75rem + var(--alloflow-host-corner-clear, 0px))' };
+
+  if (minimized) {
+    const pct = primaryProg ? Math.round((Math.min(primaryProg.total, primaryProg.doneCount + primaryProg.failedCount) / primaryProg.total) * 100) : 0;
+    const compactText = primaryProg
+      ? (!primaryPending
+        ? (primary.status === 'success'
+          ? `${primaryProg.doneCount}/${primaryProg.total} ${t('palette.progress_ready', 'ready')}`
+          : primaryCancelled
+            ? `${primaryProg.doneCount}/${primaryProg.total} · ${t('cmd.cancelled_short', 'Stopped')}`
+            : primaryProg.failedCount > 0
+              ? `${primaryProg.doneCount}/${primaryProg.total} · ${primaryProg.failedCount} ${t('palette.progress_failed', 'failed')}`
+              : `${primaryProg.doneCount}/${primaryProg.total} · ${t('palette.progress_paused', 'Paused')}`)
+        : `${primaryProg.currentIndex || Math.min(primaryProg.total, primaryProg.doneCount + 1)}/${primaryProg.total} · ${primaryProg.remainingCount} ${t('palette.progress_left', 'left')}${primaryProg.currentLabel ? ' · ' + primaryProg.currentLabel : ''}`)
+      : (primary.label || primary.commandId);
+    return (
+      <section data-allo-command-progress="true" data-allo-progress-minimized="true" aria-label={t('palette.command_progress', 'Command progress')} data-help-ignore="true" className="fixed bottom-16 right-4 z-[11900] flex flex-col items-end gap-1.5 no-print" style={progressDockStyle}>
+        <span className="sr-only" data-allo-progress-live-status role="status" aria-live={primaryFailed ? 'assertive' : 'polite'} aria-atomic="true">{compactText}</span>
+        <div data-allo-progress-pill="true"
+          className={`overflow-hidden rounded-full border shadow-lg ${primaryFailed ? 'border-rose-300 bg-rose-50 text-rose-950' : primaryCancelled ? 'border-amber-300 bg-amber-50 text-amber-950' : primary.status === 'success' ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-indigo-300 bg-white/95 text-slate-900 backdrop-blur-sm'}`}>
+          <div className="flex items-center gap-1 ps-1 pe-1.5 py-0.5">
+            <button
+              ref={toggleBtnRef}
+              type="button"
+              data-allo-progress-toggle="expand"
+              aria-expanded="false"
+              onClick={() => { focusAfterToggleRef.current = true; setMinimized(false); }}
+              aria-label={t('palette.expand_progress', 'Expand progress details') + ': ' + compactText}
+              className="flex min-h-10 items-center gap-2 rounded-full ps-2.5 pe-2 py-1 text-left hover:bg-indigo-50/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            >
+              <span className={`text-sm ${primaryPending ? 'animate-pulse motion-reduce:animate-none' : ''}`} aria-hidden="true">{primaryPending ? '⏳' : primaryFailed ? '⚠️' : primaryCancelled ? '⏹️' : '✅'}</span>
+              <span className="max-w-[14rem] truncate text-xs font-bold">{compactText}</span>
+              {items.length > 1 && <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800">+{items.length - 1}</span>}
+              <span data-allo-progress-details-badge className="rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-800">
+                {t('palette.expand', 'Details')}
+              </span>
+            </button>
+            {!primaryPending && (
+              <button
+                type="button"
+                onClick={() => dismiss(primary.progressKey)}
+                aria-label={t('palette.dismiss_progress', 'Dismiss progress for {label}').replace('{label}', primary.label || primary.commandId)}
+                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full text-sm font-bold hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              >
+                <span aria-hidden="true">×</span>
+              </button>
+            )}
+          </div>
+          {primaryProg ? (
+            <div className={`h-1 w-full ${primaryFailed ? 'bg-rose-200' : primaryCancelled ? 'bg-amber-200' : primary.status === 'success' ? 'bg-emerald-200' : 'bg-indigo-100'}`} aria-hidden="true">
+              <div className={`h-full transition-all duration-300 motion-reduce:transition-none ${primaryFailed ? 'bg-rose-600' : primaryCancelled ? 'bg-amber-600' : primary.status === 'success' ? 'bg-emerald-600' : 'bg-indigo-600'}`} style={{ width: `${Math.max(4, pct)}%` }} />
+            </div>
+          ) : primaryPending ? (
+            <div className="h-1 w-full overflow-hidden bg-indigo-100" aria-hidden="true">
+              <div className="h-full w-1/2 bg-indigo-500 animate-pulse motion-reduce:animate-none" />
+            </div>
+          ) : null}
+        </div>
+      </section>
+    );
+  }
+
   return (
-     <section data-allo-command-progress="true" aria-label={t('palette.command_progress', 'Command progress')} data-help-ignore="true" className="fixed bottom-4 right-4 z-[11900] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 no-print">
-      {items.map((item) => {
+     <section
+       data-allo-command-progress="true"
+       aria-label={t('palette.command_progress', 'Command progress')}
+       data-help-ignore="true"
+       onKeyDown={(event) => {
+         if (event && event.key === 'Escape') {
+           event.stopPropagation();
+           focusAfterToggleRef.current = true;
+           setMinimized(true);
+         }
+       }}
+       className="fixed bottom-16 right-4 z-[11900] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 no-print"
+       style={progressDockStyle}
+     >
+      {items.map((item, idx) => {
         const pending = item.status === 'pending';
         const failed = item.status === 'error';
         const cancelled = item.status === 'cancelled';
         const commandLabel = item.label || item.commandId;
         const cancelLabel = (t('cmd.cancel', 'Cancel') + ' ' + commandLabel).trim();
         const retryLabel = (t('cmd.retry', 'Retry') + ' ' + commandLabel).trim();
+        const prog = item.progress && item.progress.total > 0 ? item.progress : null;
+        const settledCount = prog ? Math.min(prog.total, (prog.doneCount || 0) + (prog.failedCount || 0)) : 0;
+        const pct = prog ? Math.round((settledCount / prog.total) * 100) : 0;
         return (
-          <article key={item.progressKey} role="status" aria-live={failed ? 'assertive' : 'polite'} aria-atomic="true"
+          <article key={item.progressKey}
             className={`rounded-xl border p-3 shadow-xl ${failed ? 'border-rose-300 bg-rose-50 text-rose-950' : cancelled ? 'border-amber-300 bg-amber-50 text-amber-950' : item.status === 'success' ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-indigo-300 bg-white text-slate-900'}`}>
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-2.5">
               <span className={`mt-0.5 text-lg ${pending ? 'animate-pulse motion-reduce:animate-none' : ''}`} aria-hidden="true">{pending ? '⏳' : failed ? '⚠️' : cancelled ? '⏹️' : '✅'}</span>
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold">{item.label || item.commandId}</p>
-                <p className="mt-0.5 text-xs leading-5">{item.narration || (pending ? t('cmd.working', 'Working...') : cancelled ? t('cmd.cancelled', 'Cancellation requested.') : t('router.done', 'Done.'))}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold truncate">{item.label || item.commandId}</p>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {pending && formatElapsed(item.startedAt) && (
+                      <span data-allo-progress-elapsed aria-hidden="true" className="text-[10px] font-semibold tabular-nums opacity-75">
+                        {formatElapsed(item.startedAt)}
+                      </span>
+                    )}
+                    {prog && (
+                      <span data-allo-progress-counter className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${failed ? 'bg-rose-200/80 text-rose-950' : cancelled ? 'bg-amber-200/80 text-amber-950' : item.status === 'success' ? 'bg-emerald-200/80 text-emerald-950' : 'bg-indigo-100 text-indigo-900'}`}>
+                        {!pending
+                          ? (item.status === 'success'
+                            ? `${prog.doneCount}/${prog.total} ${t('palette.progress_ready', 'ready')}`
+                            : cancelled
+                              ? `${prog.doneCount}/${prog.total} · ${t('cmd.cancelled_short', 'Stopped')}`
+                              : prog.failedCount > 0
+                                ? `${prog.doneCount}/${prog.total} · ${prog.failedCount} ${t('palette.progress_failed', 'failed')}`
+                                : `${prog.doneCount}/${prog.total} · ${t('palette.progress_paused', 'Paused')}`)
+                          : `${prog.currentIndex || Math.min(prog.total, settledCount + 1)}/${prog.total} · ${prog.remainingCount} ${t('palette.progress_left', 'left')}`}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <p data-allo-progress-narration role="status" aria-live={failed ? 'assertive' : 'polite'} aria-atomic="true" className="mt-0.5 text-xs leading-5">{item.narration || (pending ? t('cmd.working', 'Working...') : cancelled ? t('cmd.cancelled', 'Cancellation requested.') : t('router.done', 'Done.'))}</p>
+                {prog ? (
+                  <div className="mt-2 space-y-1.5">
+                    <div role="progressbar" aria-label={commandLabel} aria-valuemin={0} aria-valuemax={prog.total} aria-valuenow={settledCount} className={`h-1.5 w-full overflow-hidden rounded-full ${failed ? 'bg-rose-200' : cancelled ? 'bg-amber-200' : item.status === 'success' ? 'bg-emerald-200' : 'bg-indigo-100'}`}>
+                      <div className={`h-full rounded-full transition-all duration-300 motion-reduce:transition-none ${failed ? 'bg-rose-600' : cancelled ? 'bg-amber-600' : item.status === 'success' ? 'bg-emerald-600' : 'bg-indigo-600'}`} style={{ width: `${Math.max(pending ? 6 : 0, pct)}%` }} />
+                    </div>
+                    {Array.isArray(prog.rows) && prog.rows.length > 0 && (
+                      <div data-allo-progress-rows className="flex max-h-28 flex-wrap gap-1 overflow-y-auto pt-0.5">
+                        {prog.rows.map((row) => {
+                          const isDone = row.status === 'landed' || row.status === 'done' || row.status === 'reused' || row.status === 'completed' || row.status === 'success' || row.status === 'skipped';
+                          const isRunning = row.status === 'running';
+                          const isFail = row.status === 'failed' || row.status === 'error' || row.status === 'interrupted' || row.status === 'partial';
+                          const rowStatusKey = isRunning ? 'running' : isDone ? 'done' : isFail ? 'failed' : 'planned';
+                          const rowStatusText = isRunning
+                            ? t('palette.row_running', 'in progress')
+                            : isDone
+                              ? t('palette.row_ready', 'ready')
+                              : isFail
+                                ? t('palette.row_failed', 'failed')
+                                : t('palette.row_queued', 'queued');
+                          return (
+                            <span key={row.uiId} data-row-status={rowStatusKey} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${isRunning ? 'bg-indigo-600 text-white' : isDone ? 'bg-emerald-100 text-emerald-900' : isFail ? 'bg-rose-100 text-rose-900' : 'bg-slate-100 text-slate-600'}`}>
+                              <span aria-hidden="true">{isRunning ? '⏳' : isDone ? '✓' : isFail ? '!' : '○'}</span>
+                              <span>{row.label}</span>
+                              <span className="sr-only">{` (${rowStatusText})`}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                ) : pending ? (
+                  <div className="mt-2">
+                    <div role="progressbar" aria-label={commandLabel} data-allo-progress-indeterminate="true" className="h-1.5 w-full overflow-hidden rounded-full bg-indigo-100">
+                      <div className="h-full w-1/2 rounded-full bg-indigo-500 animate-pulse motion-reduce:animate-none" />
+                    </div>
+                  </div>
+                ) : null}
                 <div className="mt-2 flex flex-wrap gap-2">
                    {pending && item.cancellable && <button type="button" onClick={() => cancel(item)} aria-label={cancelLabel} className="min-h-11 rounded-lg border border-amber-500 bg-amber-50 px-3 text-xs font-bold text-amber-900 hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">{t('cmd.cancel', 'Cancel')}</button>}
                    {failed && item.retryable && <button type="button" onClick={() => retry(item)} aria-label={retryLabel} className="min-h-11 rounded-lg bg-rose-700 px-3 text-xs font-bold text-white hover:bg-rose-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700">{t('cmd.retry', 'Retry')}</button>}
                 </div>
               </div>
-              {!pending && <button type="button" onClick={() => dismiss(item.progressKey)} aria-label={t('palette.dismiss_progress', 'Dismiss progress for {label}').replace('{label}', item.label || item.commandId)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"><span aria-hidden="true">×</span></button>}
+              <div className="flex shrink-0 items-center gap-1">
+                {idx === 0 && (
+                  <button
+                    ref={toggleBtnRef}
+                    type="button"
+                    data-allo-progress-toggle="minimize"
+                    aria-expanded="true"
+                    onClick={() => { focusAfterToggleRef.current = true; setMinimized(true); }}
+                    aria-label={t('palette.minimize_progress', 'Minimize progress to a compact tab')}
+                    title={t('palette.minimize_progress', 'Minimize progress to a compact tab')}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-sm font-bold text-slate-600 hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                  >
+                    <span aria-hidden="true">—</span>
+                  </button>
+                )}
+                {!pending && <button type="button" onClick={() => dismiss(item.progressKey)} aria-label={t('palette.dismiss_progress', 'Dismiss progress for {label}').replace('{label}', item.label || item.commandId)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-lg hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"><span aria-hidden="true">×</span></button>}
+              </div>
             </div>
           </article>
         );

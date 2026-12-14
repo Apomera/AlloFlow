@@ -45,13 +45,20 @@
       ] },
       'math-together': { parent: 'teach', title: 'What math skill are you teaching?', choices: [
         ['Teach a math fact step by step (on screen)', 'packets-math-teach.html'],
-        ['Teach place value & regrouping (on screen)', 'packets-place-value-teach.html'],
-        ['Teach word-problem schemas & bar models (on screen)', 'packets-word-problem-teach.html'],
-        ['Teach fraction comparison & equivalence (on screen)', 'packets-fraction-teach.html'],
-        ['Run a timed small-group lesson block', 'packets-lesson-block.html'],
         ['Model with visual math manipulatives', 'packets-manipulatives.html'],
         ['Open Math Intervention Studio (18 lessons)', 'packets-math-studio.html'],
-        ['Teach math facts with a teacher script', 'packets-math-practice.html#script=1'],
+        ['Run a timed small-group lesson block', 'packets-lesson-block.html'],
+        ['Teach math facts with a teacher script', 'packets-math-practice.html#script=1']
+      ], shortcut: ['More math studios (Place Value, Area Models, Word Problems, Fractions, Time, Equations, Number Lines, Rotations)', '#math-together-more'] },
+      'math-together-more': { parent: 'math-together', title: 'More live math teaching studios', choices: [
+        ['Teach place value & regrouping (on screen)', 'packets-place-value-teach.html'],
+        ['Teach multiplication area models & partial products (on screen)', 'packets-area-model-teach.html'],
+        ['Teach word-problem schemas & bar models (on screen)', 'packets-word-problem-teach.html'],
+        ['Teach fraction comparison & equivalence (on screen)', 'packets-fraction-teach.html'],
+        ['Teach analog clocks & elapsed time (on screen)', 'packets-time-teach.html'],
+        ['Teach balance-scale equations (on screen)', 'packets-balance-teach.html'],
+        ['Teach open number lines, integers & decimals (on screen)', 'packets-number-line-teach.html'],
+        ['Plan Mon–Fri small-group rotations', 'packets-week-planner.html'],
         ['Warm up make-10 or number sense', 'packets-symbol-runner.html#mode=math_make_10'],
         ['Model a STEM quick check lab', 'packets-stem-lab.html'],
         ['Model money, schedules or life skills', 'packets-life-skills.html']
@@ -64,17 +71,21 @@
         ['Understanding a passage', 'packets-maze.html#check-mode']
       ] },
       'reading-together': { parent: 'teach', title: 'What would help your class?', choices: [
-        ['Run a timed small-group lesson block', 'packets-lesson-block.html'],
         ['Teach sounds step by step', 'packets-make.html#teach=1'],
+        ['Teach vocabulary step by step (on screen)', 'packets-vocab-teach.html'],
+        ['Present or print word cards', 'packets-present-export.html'],
+        ['Run a timed small-group lesson block', 'packets-lesson-block.html'],
+        ['Teach a sound after a mistake', 'packets-make.html#help=dynamic']
+      ], shortcut: ['More literacy studios (Chaining, Spelling, Morphology, Fluency, Sentences, Rotations)', '#reading-together-more'] },
+      'reading-together-more': { parent: 'reading-together', title: 'More live literacy teaching studios', choices: [
         ['Teach word chaining & sound swaps (on screen)', 'packets-chain-teach.html'],
         ['Teach spelling & sound-box dictation (on screen)', 'packets-spelling-teach.html'],
-        ['Teach vocabulary step by step (on screen)', 'packets-vocab-teach.html'],
+        ['Teach multisyllabic words & morphology (on screen)', 'packets-morphology-teach.html'],
         ['Teach fluency & echo reading (on screen)', 'packets-fluency-teach.html'],
         ['Teach sentence building & combining (on screen)', 'packets-sentence-teach.html'],
-        ['Present or print word cards', 'packets-present-export.html'],
+        ['Plan Mon–Fri small-group rotations', 'packets-week-planner.html'],
         ['Read a passage aloud', 'packets-read-along.html'],
-        ['Make a choice board or writing activity', 'packets-choice.html'],
-        ['Teach a sound after a mistake', 'packets-make.html#help=dynamic']
+        ['Make a choice board or writing activity', 'packets-choice.html']
       ] }
     };
   }
@@ -104,7 +115,7 @@
       back.href = '#' + (step && step.parent || 'start');
       back.textContent = step && step.parent ? 'Back' : 'Back to start';
       question.textContent = step ? step.title : all ? 'All tools' : scores ? 'View student results' : homeTitle;
-      shortcut.hidden = !(step && step.subjects);
+      shortcut.hidden = !(step && step.shortcut);
       if (shortcut.hidden) {
         shortcut.removeAttribute('href');
         shortcut.textContent = '';
@@ -172,6 +183,7 @@
       links: [
         ['packets-vocab.html', 'Vocabulary'],
         ['packets-vocab-teach.html', 'Teach Vocabulary (On Screen)'],
+        ['packets-morphology-teach.html', 'Teach Multisyllabic Words & Morphology'],
         ['packets-spelling-teach.html', 'Teach Spelling & Dictation'],
         ['packets-sentence-teach.html', 'Teach Sentence Building'],
         ['packets-choice.html', 'Choice, Sort & Write'],
@@ -184,8 +196,12 @@
         ['packets-math-practice.html', 'Math Fact Practice'],
         ['packets-math-teach.html', 'Teach Math Facts (On Screen)'],
         ['packets-place-value-teach.html', 'Teach Place Value & Regrouping'],
+        ['packets-area-model-teach.html', 'Teach Multiplication Area Models'],
         ['packets-word-problem-teach.html', 'Teach Word-Problem Schemas'],
         ['packets-fraction-teach.html', 'Teach Fraction Comparison'],
+        ['packets-time-teach.html', 'Teach Clocks & Elapsed Time'],
+        ['packets-balance-teach.html', 'Teach Balance-Scale Equations'],
+        ['packets-number-line-teach.html', 'Teach Open Number Lines & Integers'],
         ['packets-check.html', 'Math Check'],
         ['packets-manipulatives.html', 'Visual Math Manipulatives'],
         ['packets-math-studio.html', 'Math Intervention Studio'],
@@ -205,6 +221,8 @@
       links: [
         ['packets-class.html', 'Make for my class'],
         ['packets-lesson-block.html', 'Small-Group Lesson Block'],
+        ['packets-week-planner.html', 'Weekly Rotation Planner'],
+        ['packets-quiz-export.html', 'Offline Quiz & Paper Exit Ticket'],
         ['packets-packs.html', 'Starter Pack Library'],
         ['packets-playlist.html', 'Unit Playlists'],
         ['packets-compile.html', 'Bring In from AlloFlow'],
@@ -268,7 +286,7 @@
     var paper = sheet.querySelector('#paper-choices, #paper, #sr-more, #ra-paper-exports, #print-options, details[id^="paper-"][id$="-fold"]');
     if (!preview || !paper || typeof window.MutationObserver !== 'function') return;
     var names = sheet.querySelector('#f-batch-names, #sr-learners');
-    var teaching = via && (via[1] === 'teach' || via[1] === 'reading-together' || via[1] === 'math-together') && document.querySelector('.guide-trail');
+    var teaching = via && (via[1] === 'teach' || via[1] === 'reading-together' || via[1] === 'reading-together-more' || via[1] === 'math-together' || via[1] === 'math-together-more') && document.querySelector('.guide-trail');
     function node(tag, cls, label) {
       var el = document.createElement(tag);
       if (cls) el.className = cls;
@@ -579,4 +597,131 @@
       window.addEventListener('resize', function () { openMenus().forEach(clampMenu); });
     }
   }
+
+  // 6. Air-gapped Mode A (--offline-only) runtime adaptation.
+  //    Active ONLY when build_packets_site.cjs --offline-only stamps <meta name="alloflow-offline-only" content="1">.
+  //    Prunes links/buttons to omitted outbound pages so air-gapped district sites have zero 404s,
+  //    and routes all 14 studios' #form-title=&form-lines= quiz handoffs to packets-quiz-export.html.
+  var OFFLINE_OMITTED_PAGES = {
+    'classroom-import.html': 1,
+    'packets-drive.html': 1,
+    'packets-feedback.html': 1,
+    'packets-pictures.html': 1,
+    'packets-vocab-lookup.html': 1,
+    'packets-voice.html': 1,
+  };
+  var offlineOnlyMeta = document.querySelector('meta[name="alloflow-offline-only"]');
+  var isOfflineOnly = !!(offlineOnlyMeta && String(offlineOnlyMeta.getAttribute('content') || '').trim() === '1');
+
+  function extractPageName(href) {
+    var raw = String(href || '').trim();
+    if (!raw || /^(?:https?:|mailto:|tel:|javascript:|#)/i.test(raw)) return '';
+    return raw.split('#')[0].split('?')[0].split('/').pop().toLowerCase();
+  }
+
+  function rewriteOfflineHref(href) {
+    if (!isOfflineOnly) return String(href || '');
+    var raw = String(href || '').trim();
+    var page = extractPageName(raw);
+    if (!page || !Object.prototype.hasOwnProperty.call(OFFLINE_OMITTED_PAGES, page)) return raw;
+    if (page === 'packets-drive.html') {
+      var hashIdx = raw.indexOf('#');
+      var hash = hashIdx >= 0 ? raw.slice(hashIdx) : '';
+      return 'packets-quiz-export.html' + hash;
+    }
+    return '';
+  }
+
+  function applyOfflineOnlyPrune(root) {
+    if (!isOfflineOnly) return;
+    var scope = root || document;
+    Array.prototype.forEach.call(scope.querySelectorAll('a[href]'), function (a) {
+      var rawHref = a.getAttribute('href') || '';
+      var page = extractPageName(rawHref);
+      if (!page || !Object.prototype.hasOwnProperty.call(OFFLINE_OMITTED_PAGES, page)) return;
+      if (page === 'packets-drive.html') {
+        var hasFormHash = /#form-(?:title|lines)=/i.test(rawHref);
+        var isNavOrBtn = a.classList.contains('top-link') || a.classList.contains('btn') || /form|quiz/i.test(a.textContent || '');
+        if (hasFormHash || isNavOrBtn) {
+          a.setAttribute('href', rewriteOfflineHref(rawHref));
+          if (/google\s+drive|google\s+form/i.test(a.textContent || '')) {
+            a.textContent = 'Offline Quiz & Paper Builder';
+          }
+          return;
+        }
+      }
+      a.hidden = true;
+      var li = a.parentElement;
+      if (li && li.tagName === 'LI') {
+        var visibleSiblings = Array.prototype.some.call(li.children, function (c) { return !c.hidden; });
+        var ownText = '';
+        Array.prototype.forEach.call(li.childNodes, function (n) { if (n.nodeType === 3) ownText += String(n.nodeValue || '').trim(); });
+        if (!visibleSiblings && !ownText) li.hidden = true;
+      } else if (li && li.tagName === 'P' && page === 'packets-drive.html' && li.classList.contains('small')) {
+        if (!li.querySelector('a:not([hidden]), button:not([hidden])')) li.hidden = true;
+      }
+    });
+    Array.prototype.forEach.call(scope.querySelectorAll('button'), function (btn) {
+      var id = String(btn.id || '');
+      if (btn.hasAttribute('data-offline-hide') || btn.hasAttribute('data-send-to-drive') || btn.hasAttribute('data-classroom-import') ||
+          /(?:send-drive|practice-drive|drive-send|-to-drive|send-[a-z0-9-]+-drive|classroom-import-btn)$/i.test(id)) {
+        btn.hidden = true;
+        return;
+      }
+      if (/(?:open-form|open-drive-form|drive-form)$/i.test(id) && /google\s+form/i.test(btn.textContent || '')) {
+        btn.textContent = 'Open in Offline Quiz & Paper Builder';
+      }
+    });
+    // Hide Class Mailbox live-link panel in Make for my class (packets-class.html) on air-gapped builds.
+    var mbDetails = scope.querySelector ? scope.querySelector('details#connected') : null;
+    if (mbDetails && mbDetails.querySelector('#endpoint') && mbDetails.querySelector('#connect')) {
+      mbDetails.hidden = true;
+      if (mbDetails.parentNode && !mbDetails.parentNode.querySelector('[data-offline-airgap-note="true"]')) {
+        var mbNote = document.createElement('p');
+        mbNote.className = 'small';
+        mbNote.setAttribute('data-offline-airgap-note', 'true');
+        mbNote.textContent = 'Air-gapped school site: Class Mailbox private links and Google Drive uploads are turned off. Save offline student .html files or use Sealed QR codes.';
+        mbDetails.parentNode.insertBefore(mbNote, mbDetails.nextSibling);
+      }
+    }
+    // Disable Hugging Face computer-voice download on Read-Along (packets-read-along.html) while keeping microphone & Device Voice active.
+    var getVoiceBtn = scope.querySelector ? scope.querySelector('button#get-voice') : null;
+    if (getVoiceBtn) {
+      getVoiceBtn.hidden = true;
+      getVoiceBtn.disabled = true;
+      var voiceSelect = scope.querySelector('#f-voice');
+      if (voiceSelect) voiceSelect.disabled = true;
+      var hearSample = scope.querySelector('#hear-sample');
+      if (hearSample) { hearSample.hidden = true; hearSample.disabled = true; }
+      var voiceHint = scope.querySelector('#get-voice-hint');
+      if (voiceHint) {
+        voiceHint.setAttribute('data-offline-voice-note', 'true');
+        voiceHint.textContent = 'Computer voice downloads are turned off on this air-gapped school site. Record with your microphone in Step 3, or save with Device Voice.';
+      }
+    }
+  }
+
+  if (isOfflineOnly) {
+    applyOfflineOnlyPrune(document);
+    if (typeof window.open === 'function') {
+      var nativeOpen = window.open.bind(window);
+      window.open = function (url, target, features) {
+        var nextUrl = url;
+        if (typeof url === 'string') {
+          var page = extractPageName(url);
+          if (page && Object.prototype.hasOwnProperty.call(OFFLINE_OMITTED_PAGES, page)) {
+            nextUrl = rewriteOfflineHref(url);
+            if (!nextUrl) return null;
+          }
+        }
+        return nativeOpen(nextUrl, target, features);
+      };
+    }
+  }
+
+  window.AlloPacketPage = {
+    isOfflineOnly: function () { return isOfflineOnly; },
+    rewriteOfflineHref: rewriteOfflineHref,
+    applyOfflineOnlyPrune: applyOfflineOnlyPrune,
+  };
 })();

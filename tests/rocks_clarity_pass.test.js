@@ -18,11 +18,12 @@ import {
   makeCtx,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROCKS_FILE = 'stem_lab/stem_tool_rocks.js';
 const PUBLIC_FILE = 'desktop/web-app/public/stem_lab/stem_tool_rocks.js';
 const SRC = readFileSync(ROCKS_FILE, 'utf8');
-const ROCK_IDS = [...SRC.slice(SRC.indexOf('var RK_ROCKS = ['), SRC.indexOf('function rkRockSwatch(')).matchAll(/\{ id: '(\w+)', type: '/g)].map((m) => m[1]);
+const ROCK_IDS = [...sliceBetween(SRC, 'var RK_ROCKS = [', 'function rkRockSwatch(').matchAll(/\{ id: '(\w+)', type: '/g)].map((m) => m[1]);
 const FIZZ = new Function('return ' + /var RK_KEY_ROCKS_FIZZ = (\{[^}]*\});/.exec(SRC)[1])();
 
 function mk(rocks) {
@@ -118,7 +119,7 @@ describe('rock acid test', () => {
 
   it('writes a balanced equation with real subscripts', () => {
     const m = render({ mode: 'rocks', selectedRock: 'limestone', labFor: 'r:limestone', fizzResult: 'fizz' });
-    const eq = />([^<]*→[^<]*)<\/p>/.exec(m.slice(m.indexOf('data-rk-fizz-equation')))[1];
+    const eq = />([^<]*→[^<]*)<\/p>/.exec(sliceBetween(m, 'data-rk-fizz-equation', null))[1];
     expect(eq).toContain('₃');
     const SUB = { '₀': 0, '₁': 1, '₂': 2, '₃': 3, '₄': 4, '₅': 5, '₆': 6, '₇': 7, '₈': 8, '₉': 9 };
     const side = (str) => {
@@ -144,7 +145,7 @@ describe('rock acid test', () => {
 describe('catalogue pictures and words', () => {
   it('puts each rock\'s specimen at its leaf of the key map, and the question at each fork', () => {
     const m = render({ mode: 'rocks', rkKeyMap: true, rkKey: { path: [] } });
-    const map = m.slice(m.indexOf('data-rk-key-map'), m.indexOf('</svg>', m.lastIndexOf('data-key-map-pic')) + 6);
+    const map = m.slice(indexOfOrThrow(m, 'data-rk-key-map'), indexOfOrThrow(m, '</svg>', { from: m.lastIndexOf('data-key-map-pic') }) + 6);
     const pics = [...map.matchAll(/data-key-map-pic="(\w+)"/g)].map((x) => x[1]);
     expect(pics.length).toBe(26);
     expect(new Set(pics).size).toBe(24);
@@ -156,9 +157,9 @@ describe('catalogue pictures and words', () => {
   it('gives Mystery Rock the same tiles as the catalogue', () => {
     const m = render({ mode: 'mystery', mystery: { rockId: 'breccia', clues: ['a', 'b', 'c'], cluesShown: 1, revealed: false, solved: false, lastGuess: 'conglom' } });
     expect(count(m, /data-rk-mystery-tile="/g)).toBe(24);
-    const at = m.indexOf('data-rk-mystery-tile="conglom"');
-    expect(m.slice(at, m.indexOf('</button>', at))).toContain('✗ ');
-    expect(m.slice(at, m.indexOf('</button>', at))).toContain('width="96"');
+    const at = indexOfOrThrow(m, 'data-rk-mystery-tile="conglom"');
+    expect(m.slice(at, indexOfOrThrow(m, '</button>', { from: at }))).toContain('✗ ');
+    expect(m.slice(at, indexOfOrThrow(m, '</button>', { from: at }))).toContain('width="96"');
   });
 
     it('puts the mineral catalogue first and the room of objects after it, as the Rocks tab does', () => {
@@ -206,7 +207,7 @@ describe('catalogue pictures and words', () => {
 
   it('calls chalk powdery, not shelly, because its fossils cannot be seen', () => {
     const m = render({ mode: 'rocks' });
-    const tileText = (id) => { const at = m.indexOf('data-rk-grid-tile="' + id + '"'); return m.slice(at, m.indexOf('</button>', at)); };
+    const tileText = (id) => { const at = indexOfOrThrow(m, 'data-rk-grid-tile="' + id + '"'); return m.slice(at, indexOfOrThrow(m, '</button>', { from: at })); };
     expect(tileText('chalk')).toContain('Powdery (bioclastic)');
     expect(tileText('chalk')).not.toContain('Shelly');
     expect(tileText('limestone')).toContain('Shelly (bioclastic)');
@@ -350,13 +351,13 @@ describe('Mohs staircase', () => {
   it('marks each reference at the hardness the Scratch Test Lab gives it', () => {
     expect(REFS.map((r) => r[0])).toEqual(['fingernail', 'penny', 'steel_nail', 'streak_plate']);
     // The lab's plain list (the one without emoji labels).
-    const labAt = SRC.indexOf("{ id: 'fingernail', label: __alloT('stem.rocks.tool_fingernail', 'Fingernail'), h: ");
+    const labAt = indexOfOrThrow(SRC, "{ id: 'fingernail', label: __alloT('stem.rocks.tool_fingernail', 'Fingernail'), h: ");
     expect(labAt).toBeGreaterThan(-1);
-    const lab = SRC.slice(labAt, SRC.indexOf('].find(', labAt));
+    const lab = SRC.slice(labAt, indexOfOrThrow(SRC, '].find(', { from: labAt }));
     REFS.forEach(([id, h]) => {
-      const at = lab.indexOf("{ id: '" + id + "',");
+      const at = indexOfOrThrow(lab, "{ id: '" + id + "',");
       expect(at, id).toBeGreaterThan(-1);
-      const row = lab.slice(at, lab.indexOf('}', at));
+      const row = lab.slice(at, indexOfOrThrow(lab, '}', { from: at }));
       expect(Number(row.slice(row.lastIndexOf('h: ') + 3)), id).toBe(h);
     });
   });
@@ -364,9 +365,9 @@ describe('Mohs staircase', () => {
   it('draws each reference line between the two steps it separates', () => {
     const m = render({ mode: 'minerals' });
     REFS.forEach(([id, h]) => {
-      const at = m.indexOf('data-mohs-ref="' + id + '"');
+      const at = indexOfOrThrow(m, 'data-mohs-ref="' + id + '"');
       expect(at, id).toBeGreaterThan(-1);
-      const left = Number(/left:([\d.]+)%/.exec(m.slice(at, m.indexOf('>', at)))[1]);
+      const left = Number(/left:([\d.]+)%/.exec(m.slice(at, indexOfOrThrow(m, '>', { from: at })))[1]);
       // Column n spans (n-1)*10% to n*10%; h sits on the boundary after floor(h).
       expect(left, id).toBeCloseTo((h - 0.5) * 10, 5);
       expect(left).toBeGreaterThan((Math.floor(h) - 0.5) * 10);
@@ -433,15 +434,15 @@ describe('rock card section links', () => {
 
   it('lands focus on a section, not just the scroll', () => {
     const m = render({ mode: 'rocks', selectedRock: 'coal' });
-    const tag = m.slice(m.lastIndexOf('<span', m.indexOf('data-rk-sec="coal"')), m.indexOf('>', m.indexOf('data-rk-sec="coal"')));
+    const tag = m.slice(m.lastIndexOf('<span', indexOfOrThrow(m, 'data-rk-sec="coal"')), indexOfOrThrow(m, '>', { from: indexOfOrThrow(m, 'data-rk-sec="coal"') }));
     expect(tag).toContain('id="rk-sec-coal"');
     expect(tag).toContain('tabindex="-1"');
   });
 
   it('writes the tab banner upright and a size up, not in small italics', () => {
     const m = render({ mode: 'rocks' });
-    const hint = m.slice(m.indexOf('Rocks: igneous, sedimentary, metamorphic'));
-    const p = hint.slice(hint.indexOf('<p'), hint.indexOf('>', hint.indexOf('<p')));
+    const hint = sliceBetween(m, 'Rocks: igneous, sedimentary, metamorphic', null);
+    const p = sliceBetween(hint, '<p', '>');
     expect(p).not.toContain('italic');
     expect(m).toContain('class="rk-hero-copy"');
     const rule = /\.rk-explorer \.rk-hero-copy p \{([^}]+)\}/.exec(m);
@@ -454,7 +455,7 @@ describe('rock card section links', () => {
 // ── Rocks are made of minerals: "Made of" and "Found in these rocks" ───────
 describe('rock and mineral cards link to each other', () => {
   const tsAt = SRC.indexOf('var RK_THIN_SECTION = {');
-  const TS = new Function('return ' + SRC.slice(SRC.indexOf('{', tsAt), SRC.indexOf('\n  };', tsAt) + 4))();
+  const TS = new Function('return ' + SRC.slice(indexOfOrThrow(SRC, '{', { from: tsAt }), indexOfOrThrow(SRC, '\n  };', { from: tsAt }) + 4))();
   // Minerals with a card: the catalogue rows (they carry a streak and a luster).
   const MIN_IDS = SRC.split('\n').filter((l) => /\{\s*id:\s*'/.test(l) && /streak:/.test(l) && /luster:/.test(l)).map((l) => /\{\s*id:\s*'(\w+)'/.exec(l)[1]);
   const pct = (f) => Math.round(f * 100) + '%';
@@ -470,7 +471,7 @@ describe('rock and mineral cards link to each other', () => {
       const m = render({ mode: 'rocks', selectedRock: id });
       const want = madeOf(id);
       if (!want.length) { expect(m, id).not.toContain('data-rk-made-of='); return; }
-      const row = m.slice(m.indexOf('data-rk-made-of="' + id + '"'));
+      const row = sliceBetween(m, 'data-rk-made-of="' + id + '"', null);
       expect(row.indexOf('Made of:'), id).toBeGreaterThan(-1);
       const got = [...row.matchAll(/data-rk-made-of-(mineral|part)="(\w+)"/g)].slice(0, want.length);
       expect(got.map((g) => g[2]), id).toEqual(want.map((p) => p[0]));
@@ -499,8 +500,8 @@ describe('rock and mineral cards link to each other', () => {
       const got = [...m.matchAll(/data-rk-found-in-rock="(\w+)"/g)].map((g) => g[1]);
       expect(got, min).toEqual(want.map((w) => w[0]));
       want.forEach(([rock, frac]) => {
-        const at = m.indexOf('data-rk-found-in-rock="' + rock + '"');
-        const label = /aria-label="([^"]*)"/.exec(m.slice(at, m.indexOf('>', at)))[1];
+        const at = indexOfOrThrow(m, 'data-rk-found-in-rock="' + rock + '"');
+        const label = /aria-label="([^"]*)"/.exec(m.slice(at, indexOfOrThrow(m, '>', { from: at })))[1];
         expect(label, min + ' in ' + rock).toContain(pct(frac));
         expect(label).toContain('Open its rock card.');
       });
@@ -579,7 +580,7 @@ describe('rock and mineral cards link to each other', () => {
 // the clues. Now every wrong guess stays marked, any rock or a whole family
 // can be crossed out, and the count says how many are still possible.
 describe('Mystery Rock cross-outs', () => {
-  const FAMILY = Object.fromEntries([...SRC.slice(SRC.indexOf('var RK_ROCKS = ['), SRC.indexOf('function rkRockSwatch(')).matchAll(/\{ id: '(\w+)', type: '(\w+)'/g)].map((m) => [m[1], m[2]]));
+  const FAMILY = Object.fromEntries([...sliceBetween(SRC, 'var RK_ROCKS = [', 'function rkRockSwatch(').matchAll(/\{ id: '(\w+)', type: '(\w+)'/g)].map((m) => [m[1], m[2]]));
   const base = (extra) => ({ mode: 'mystery', mystery: Object.assign({ rockId: 'phyllite', clues: ['a', 'b', 'c'], cluesShown: 1, revealed: false, solved: false, offline: true }, extra) });
   const stateOf = (m, id) => (new RegExp('data-rk-mystery-state="(\\w+)"[^>]*data-rk-mystery-tile="' + id + '"').exec(m) || [])[1];
   const left = (m) => Number(/data-rk-mystery-left="(\d+)"/.exec(m)[1]);
@@ -611,9 +612,9 @@ describe('Mystery Rock cross-outs', () => {
     const m = render(t2.store.rocks);
     ['schist', 'gneiss'].forEach((id) => {
       expect(stateOf(m, id), id).toBe('wrong');
-      const at = m.indexOf('data-rk-mystery-tile="' + id + '"');
+      const at = indexOfOrThrow(m, 'data-rk-mystery-tile="' + id + '"');
       expect(m.slice(m.lastIndexOf('<button', at), at)).toContain('disabled=""');
-      expect(m.slice(at, m.indexOf('</button>', at))).toContain('✗ ');
+      expect(m.slice(at, indexOfOrThrow(m, '</button>', { from: at }))).toContain('✗ ');
       expect(m).not.toContain('data-rk-mystery-cross="' + id + '"');
     });
     expect(left(m)).toBe(22);
@@ -706,7 +707,7 @@ describe('Mystery Rock cross-outs', () => {
 // them" lists every goal with where to do it and a button that goes there.
 describe('badge progress and where to earn it', () => {
   // The tool's own table code, run as written (helpers, table, check rebuild).
-  const tableSrc = SRC.slice(SRC.indexOf('  var rkChKeys = function'), SRC.indexOf('\n', SRC.indexOf('  ROCKS_CHALLENGES.forEach(function (ch) { ch.check')) + 1);
+  const tableSrc = SRC.slice(indexOfOrThrow(SRC, '  var rkChKeys = function'), indexOfOrThrow(SRC, '\n', { from: indexOfOrThrow(SRC, '  ROCKS_CHALLENGES.forEach(function (ch) { ch.check') }) + 1);
   const TABLE = new Function(tableSrc + '; return ROCKS_CHALLENGES;')();
   const byId = Object.fromEntries(TABLE.map((c) => [c.id, c]));
   // A state that sits at n for every badge.
@@ -755,7 +756,7 @@ describe('badge progress and where to earn it', () => {
     const over = render({ mode: 'rocks', chHelp: true, quizScore: 7 });
     expect(over).toContain('data-rk-challenge-row="quiz_ace:3/3"');
     expect(over).toContain('data-rk-challenge-progress="3/3"');
-    const helpList = over.slice(over.indexOf('data-rk-challenge-help='), over.indexOf('</ul>', over.indexOf('data-rk-challenge-help=')));
+    const helpList = sliceBetween(over, 'data-rk-challenge-help=', '</ul>');
     expect(helpList).toContain('width:100%');
     expect(helpList).not.toMatch(/width:(10[1-9]|1[1-9][0-9]|[2-9][0-9]{2})(\.\d+)?%/);
   });
@@ -878,7 +879,7 @@ describe('mineral look-alikes', () => {
   });
 
   it('names the scratch test the numbers allow', () => {
-    const hard = (x, y) => { const m = render({ mode: 'minerals', selectedMineral: x, minLook: y }); const at = m.indexOf('data-rk-min-look-hard'); return m.slice(m.indexOf('>', at) + 1, m.indexOf('</p>', at)).replace(/<[^>]*>/g, ''); };
+    const hard = (x, y) => { const m = render({ mode: 'minerals', selectedMineral: x, minLook: y }); const at = m.indexOf('data-rk-min-look-hard'); return m.slice(indexOfOrThrow(m, '>', { from: at }) + 1, indexOfOrThrow(m, '</p>', { from: at })).replace(/<[^>]*>/g, ''); };
     // The reference nearest the middle of the gap.
     expect(hard('quartz', 'calcite')).toMatch(/^Scratch test: Glass reference \(modeled\) \(5\.5\) scratches .*calcite but not .*quartz\.$/i);
     expect(hard('calcite', 'gypsum')).toMatch(/Fingernail \(2\.5\) scratches .*gypsum but not .*calcite\./i);

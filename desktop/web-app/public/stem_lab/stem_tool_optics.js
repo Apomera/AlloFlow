@@ -11873,7 +11873,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var winState = (typeof window !== 'undefined' && window.__alloflowOpticsLab) || null;
           var _opStore = (typeof window !== 'undefined' && (window.__alloQrStudentMode === true || window.__alloStudentAiDisabled === true)) ? (typeof sessionStorage !== 'undefined' ? sessionStorage : null) : (typeof localStorage !== 'undefined' ? localStorage : null);
           var lsState = null;
-          try { lsState = _opStore ? JSON.parse(_opStore.getItem('opticsLab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) {}
+          try { lsState = _opStore ? JSON.parse(_opStore.getItem('opticsLab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) { console.warn('[OpticsLab] storage state parse failed:', (e && e.name) || 'Error'); }
           var seed = winState || lsState || null;
           if (seed && typeof seed === 'object') {
             var merge = {};
@@ -11891,7 +11891,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               });
             }
           }
-        } catch (e) {}
+        } catch (e) { console.warn('[OpticsLab] mastery hydration failed:', (e && e.name) || 'Error'); }
       }
 
       // First-correct-on-question celebration. Mirrors the PetsLab decoder
@@ -11925,8 +11925,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           try {
             var _opSaveStore = (typeof window !== 'undefined' && (window.__alloQrStudentMode === true || window.__alloStudentAiDisabled === true)) ? (typeof sessionStorage !== 'undefined' ? sessionStorage : null) : (typeof localStorage !== 'undefined' ? localStorage : null);
             if (_opSaveStore) _opSaveStore.setItem('opticsLab.state.v1', JSON.stringify(snapshot));
-          } catch (e) {}
-        } catch (e) {}
+          } catch (e) { console.warn('[OpticsLab] storage state write failed:', (e && e.name) || 'Error'); }
+        } catch (e) { console.warn('[OpticsLab] snapshot persistence failed:', (e && e.name) || 'Error'); }
       }, [d.quizMastery, d.quizCompletedCount, d.quizBestCorrect, d.opPredictionDrafts,
         d.opPredictionNotes, d.opObservationDrafts, d.opObservationNotes,
         d.opTopicTouched, d.opTopicSnapshots, d.opTrialRuns, d.opMissionStage, d.opMotionEnabled, d.aiDrafts, d.opticsRecentModes]);
@@ -12150,6 +12150,61 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({ block: 'nearest', inline: 'center' });
         } catch (e) {}
       }, [d.mode, showFullOpticsNav]);
+      var _opTestHookRef = React.useRef(null);
+      _opTestHookRef.current = { d: d, upd: upd };
+      React.useEffect(function() {
+        if (typeof window === 'undefined' || !window.__testHooks) return undefined;
+        window.__testHooks.opticsLab = {
+          getState: function() {
+            var cur = _opTestHookRef.current ? _opTestHookRef.current.d : OPTICS_DEFAULTS;
+            var lensType = cur.lensType || 'converging';
+            var lensFocal = Math.abs((typeof cur.lensFocal === 'number' && isFinite(cur.lensFocal)) ? cur.lensFocal : 12);
+            var signedFocal = lensType === 'converging' ? lensFocal : -lensFocal;
+            var lensDo = (typeof cur.lensDo === 'number' && isFinite(cur.lensDo)) ? cur.lensDo : 25;
+            var lensObjH = (typeof cur.lensObjH === 'number' && isFinite(cur.lensObjH)) ? cur.lensObjH : 5;
+            var lensScreenCm = (typeof cur.lensScreenCm === 'number' && isFinite(cur.lensScreenCm)) ? cur.lensScreenCm : 20;
+            var optical = thinLens(lensDo, signedFocal);
+            var rootEl = typeof document !== 'undefined' ? document.querySelector('[data-opticslab-tool]') : null;
+            var svgs = rootEl ? rootEl.querySelectorAll('svg') : [];
+            var rayEls = rootEl ? rootEl.querySelectorAll('svg line, svg path, svg polyline') : [];
+            var geomParts = [];
+            for (var gi = 0; gi < rayEls.length; gi++) {
+              var el = rayEls[gi];
+              geomParts.push([el.tagName, el.getAttribute('x1') || '', el.getAttribute('y1') || '', el.getAttribute('x2') || '', el.getAttribute('y2') || '', (el.getAttribute('points') || '').slice(0, 60), (el.getAttribute('d') || '').slice(0, 40)].join(','));
+            }
+            var doSlider = rootEl ? rootEl.querySelector('input[data-op-variable="lensDo"]') : null;
+            var svgTexts = rootEl ? Array.prototype.map.call(rootEl.querySelectorAll('svg text'), function(n) { return String(n.textContent || '').trim(); }).join(' | ') : '';
+            var readoutText = (doSlider ? String(doSlider.getAttribute('aria-valuetext') || '') : '') + ' || ' + svgTexts;
+            return {
+              mode: cur.mode,
+              lensType: lensType,
+              lensFocal: lensFocal,
+              signedFocal: signedFocal,
+              lensDo: lensDo,
+              lensObjH: lensObjH,
+              lensScreenCm: lensScreenCm,
+              optical: optical,
+              realImageFormed: !!cur.realImageFormed,
+              virtualImageFormed: !!cur.virtualImageFormed,
+              dom: {
+                svgCount: svgs.length,
+                rayElementCount: rayEls.length,
+                geomSig: geomParts.join('|'),
+                readoutHasDi: /d_i|cm|real|virtual/i.test(readoutText),
+                readoutSnippet: readoutText.slice(0, 600)
+              }
+            };
+          },
+          setLensParams: function(patch) {
+            if (_opTestHookRef.current && patch && typeof patch === 'object') {
+              _opTestHookRef.current.upd(patch);
+            }
+          }
+        };
+        return function() {
+          if (window.__testHooks && window.__testHooks.opticsLab) delete window.__testHooks.opticsLab;
+        };
+      }, []);
       var opFocusInfo = {
         home: { title: t('stem.optics.focus_choose_bench', 'Choose a light bench'), copy: t('stem.optics.focus_choose_bench_copy', 'Start with a core simulation, then open the reference library when you need deeper AP support.') },
         reflection: { title: t('stem.optics.focus_reflection', 'Mirror bench'), copy: t('stem.optics.focus_reflection_copy', 'Move objects around curved mirrors and compare ray diagrams with the mirror equation.') },

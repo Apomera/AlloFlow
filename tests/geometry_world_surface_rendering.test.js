@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
-const source = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8');
+const FILE = 'stem_lab/stem_tool_geometryworld.js';
+const source = readFileSync(FILE, 'utf8');
 let THREE;
 beforeAll(() => {
   const exports = {};
@@ -9,9 +11,7 @@ beforeAll(() => {
   THREE = exports;
 });
 function engineFunction(name) {
-  const start = source.indexOf('        engine.' + name + ' = function(');
-  if (start < 0) throw Error('Missing function ' + name);
-  return source.slice(start, source.indexOf('\n        };', start) + '\n        };'.length);
+  return sliceBetween(source, '        engine.' + name + ' = function(', '\n        };', { file: FILE, includeEnd: true, label: name });
 }
 
 describe('shared material roughness', () => {
@@ -27,9 +27,7 @@ describe('shared material roughness', () => {
       const spy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context);
       try {
         const cache = {};
-        const start = source.indexOf('        function makeSurfaceRoughnessTexture(');
-        const end = source.indexOf('        // Block material cache', start);
-        const make = new Function('THREE', '_procTexCache', source.slice(start, end) + '\nreturn makeSurfaceRoughnessTexture;')(THREE, cache);
+        const make = new Function('THREE', '_procTexCache', sliceBetween(source, '        function makeSurfaceRoughnessTexture(', '        // Block material cache', { file: FILE }) + '\nreturn makeSurfaceRoughnessTexture;')(THREE, cache);
         const first = make(kind, { image: {} });
         expect(make(kind, { image: {} })).toBe(first);
         expect(context.drawImage).toHaveBeenCalledTimes(1);
@@ -80,16 +78,14 @@ describe('history keeps rendered corner shading current', () => {
         engine.blocks[[x, y, z].join(',')] = mesh; engine.scene.add(mesh); return mesh;
       };
       const floor = make(0, 0, 0); make(1, 1, 0);
-      const helperStart = source.indexOf('  var GEOMETRY_WORLD_AO_LEVELS');
-      const helperEnd = source.indexOf('  window.StemLab.GeometryWorldVertexAo', helperStart);
-      const vertexAo = new Function(source.slice(helperStart, helperEnd) + '\nreturn geometryWorldVertexAo;')();
-      const aoStart = source.indexOf('        var _aoSeeThrough');
+      const vertexAo = new Function(sliceBetween(source, '  var GEOMETRY_WORLD_AO_LEVELS', '  window.StemLab.GeometryWorldVertexAo', { file: FILE }) + '\nreturn geometryWorldVertexAo;')();
+      const aoStart = indexOfOrThrow(source, '        var _aoSeeThrough', { file: FILE });
       // End at the AO refresh function, not a later unrelated installer.
-      const aoEnd = source.indexOf('\n        };', source.indexOf('        engine.refreshAllAO = function()', aoStart)) + '\n        };'.length;
-      const historyStart = source.indexOf('        var MAX_UNDO = 200;');
-      const historyEnd = source.indexOf('        // ── Ambient occlusion', historyStart);
+      const refreshAt = indexOfOrThrow(source, '        engine.refreshAllAO = function()', { file: FILE, from: aoStart });
+      const aoEnd = indexOfOrThrow(source, '\n        };', { file: FILE, from: refreshAt }) + '\n        };'.length;
+      const historyBlock = sliceBetween(source, '        var MAX_UNDO = 200;', '        // ── Ambient occlusion', { file: FILE });
       new Function('engine', 'THREE', 'geometryWorldVertexAo', 'upd',
-        engineFunction('_disposeBlockMesh') + source.slice(aoStart, aoEnd) + source.slice(historyStart, historyEnd)
+        engineFunction('_disposeBlockMesh') + source.slice(aoStart, aoEnd) + historyBlock
       )(engine, THREE, vertexAo, () => {});
       engine.refreshAllAO();
       const before = Array.from(floor.geometry.attributes.color.array);

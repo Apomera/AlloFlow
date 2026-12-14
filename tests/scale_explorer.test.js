@@ -14,6 +14,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -29,8 +30,8 @@ const src = read(TOOL);
 const mirroredSrc = read(MIRROR);
 
 function readArray(text, name) {
-  const s = text.indexOf('var ' + name + ' = ');
-  const o = text.indexOf('[', s);
+  const s = indexOfOrThrow(text, 'var ' + name + ' = ', { file: TOOL, label: 'array ' + name });
+  const o = indexOfOrThrow(text, '[', { file: TOOL, from: s, label: 'array ' + name + ' [' });
   let i = o, d = 0, q = null;
   for (; i < text.length; i++) {
     const c = text[i];
@@ -319,12 +320,12 @@ describe('Scale Explorer camera cost', () => {
     expect(src).toMatch(/function paintReadout\(\)/);
     expect(src).toMatch(/el\.textContent = viewLineFor\(expRef\.current\)/);
     // The frame path paints; only the settle path touches state.
-    const stepBody = src.slice(src.indexOf('function step()'), src.indexOf('// ── Drawing'));
+    const stepBody = sliceBetween(src, 'function step()', '// ── Drawing', { file: TOOL });
     expect(stepBody, 'step() must not call setExp directly').not.toMatch(/setExp\(/);
     expect(stepBody).toMatch(/paintReadout\(\);/);
     // Pin the invariant, not the spelling: the settle path is the only place
     // that touches React state, and it repaints once when it does.
-    const settle = src.slice(src.indexOf('function settleExp('), src.indexOf('function step()'));
+    const settle = sliceBetween(src, 'function settleExp(', 'function step()', { file: TOOL });
     expect(settle).toMatch(/setExp\(v\)/);
     expect(settle).toMatch(/paintReadout\(\)/);
   });
@@ -334,8 +335,7 @@ describe('Scale Explorer camera cost', () => {
     // frame, on top of the one-per-decade announcement that already exists.
     // Only this element's own props, so a legitimately-live sibling (the
     // end-of-ladder notice) cannot be mistaken for it.
-    const at = src.indexOf("h('p', { id: descId,");
-    const readout = src.slice(at, src.indexOf('}, viewLine)', at));
+    const readout = sliceBetween(src, "h('p', { id: descId,", '}, viewLine)', { file: TOOL });
     expect(readout, 'the readout must not be a live region').not.toMatch(/role: 'status'/);
     expect(readout).toMatch(/ref: readoutRef/);
     // ...and the decade announcement is still the screen-reader path.
@@ -409,8 +409,8 @@ describe('Scale Explorer keeps the panel honest', () => {
     // Run the shipped helpers rather than pin their text (10-16 added the singular
     // "1 light year", which reworded both branches).
     const fn = (name) => {
-      const start = src.indexOf('function ' + name + '(');
-      let end = src.indexOf('{', start), depth = 1;
+      const start = indexOfOrThrow(src, 'function ' + name + '(', { file: TOOL, label: name });
+      let end = indexOfOrThrow(src, '{', { file: TOOL, from: start, label: name + ' {' }), depth = 1;
       while (depth) { end++; if (src[end] === '{') depth++; if (src[end] === '}') depth--; }
       return src.slice(start, end + 1);
     };
@@ -437,7 +437,7 @@ describe('Scale Explorer position scrubber', () => {
   });
 
   it('is painted, not bound, so moving the camera cannot re-render the panel', () => {
-    const paint = src.slice(src.indexOf('function paintReadout()'), src.indexOf('function settleExp'));
+    const paint = sliceBetween(src, 'function paintReadout()', 'function settleExp', { file: TOOL });
     expect(paint).toMatch(/sc\.value = String\(expRef\.current\)/);
     expect(src).not.toMatch(/value: exp, *\n?\s*'aria-label': S\('scrub_aria'/);
   });
@@ -501,10 +501,7 @@ describe('scaleExplorer registers even when it runs before stem_lab_module.js', 
 // blood cell, at=-9 on the DNA helix, and the copied link was the public one).
 describe('Scale Explorer shareable views', () => {
   function lift(name, until) {
-    const s = src.indexOf('function ' + name + '(');
-    const e = src.indexOf('function ' + until + '(', s);
-    if (s < 0 || e < 0) throw new Error('could not lift ' + name);
-    return src.slice(s, e);
+    return sliceBetween(src, 'function ' + name + '(', 'function ' + until + '(', { file: TOOL, label: name });
   }
   const helpers = lift('linkNamesThisTool', 'shareBase') + lift('shareBase', 'copyPlain');
   function evalWith(search, hostname) {
@@ -571,7 +568,7 @@ describe('Scale Explorer compare follows the thing in focus', () => {
   it('the focus card offers "Compare this", which fills the first slot and moves focus to the second', () => {
     expect(src).toMatch(/onClick: compareFocused/);
     expect(src).toMatch(/'aria-label': S\('cmp_from_focus_aria', 'Compare \{name\} with something else'/);
-    const fn = src.slice(src.indexOf('function compareFocused'), src.indexOf('function runCompare'));
+    const fn = sliceBetween(src, 'function compareFocused', 'function runCompare', { file: TOOL });
     expect(fn).toMatch(/changeComparison\(item\.id, cmpB === item\.id \?/); // offers a different second item
     expect(fn).toMatch(/cmpSecondRef\.current/);
     expect(src).toMatch(/h\('select', \{ ref: cmpSecondRef, value: cmpB/);
@@ -588,10 +585,7 @@ describe('Scale Explorer compare follows the thing in focus', () => {
 // notation beside the friendly unit. Seen in the real host before these pins.
 describe('Scale Explorer shows orders of magnitude, not just names them', () => {
   function lift(name, until) {
-    const a = src.indexOf('function ' + name + '(');
-    const b = src.indexOf('function ' + until + '(', a);
-    if (a < 0 || b < 0) throw new Error('could not lift ' + name);
-    return src.slice(a, b);
+    return sliceBetween(src, 'function ' + name + '(', 'function ' + until + '(', { file: TOOL, label: name });
   }
   it('writes scientific notation with two significant figures and a real superscript exponent', () => {
     const ctx = { SUPERSCRIPT: { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' } };
@@ -608,7 +602,7 @@ describe('Scale Explorer shows orders of magnitude, not just names them', () => 
     const by = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
     const log10 = (v) => Math.log(v) / Math.LN10;
     const mk = (small, big) => ({ small: by[small], big: by[big], decades: log10(by[big].size / by[small].size) });
-    const body = src.slice(src.indexOf('function scaleBridge('), src.indexOf('function readComparison('));
+    const body = sliceBetween(src, 'function scaleBridge(', 'function readComparison(', { file: TOOL });
     const run = (compare) => { const ctx = { compare, sorted, log10, Math }; vm.runInNewContext(body + '\nthis.steps = scaleBridge(compare, sorted);', ctx); return ctx.steps; };
     const s1 = run(mk('human', 'earth'));
     expect(s1.length).toBe(8); // six complete decade steps between the two endpoints
@@ -625,7 +619,7 @@ describe('Scale Explorer shows orders of magnitude, not just names them', () => 
   });
 
   it('nested frames are drawn for the focus only, backed for legibility, with a guide to one tick left', () => {
-    const block = src.slice(src.indexOf('// Nested decade frames.'), src.indexOf('// Labels are a second pass'));
+    const block = sliceBetween(src, '// Nested decade frames.', '// Labels are a second pass', { file: TOOL });
     expect(block).toMatch(/if \(isFocus && c\.dia >= 60\)/);
     expect(block).toMatch(/var fs = side \/ Math\.pow\(10, f\);/);
     expect(block).toMatch(/strokeStyle = P\.stage; g\.lineWidth = 4;/); // backing stroke under the dash
@@ -657,7 +651,7 @@ describe('Scale Explorer shows orders of magnitude, not just names them', () => 
 // and stopping were measured in the real host (about 1.4 decades/s at "fast";
 // manual navigation stops it; it ends at the top of the ladder).
 describe('Scale Explorer film mode', () => {
-  const film = src.slice(src.indexOf('// ── The film ───'), src.indexOf('function startJourney'));
+  const film = sliceBetween(src, '// ── The film ───', 'function startJourney', { file: TOOL });
   it('moves at a fixed number of powers of ten per second, frame-time based, never per-frame state', () => {
     expect(src).toMatch(/var FILM_RATE = \{ slow: 0\.35, normal: 0\.7, fast: 1\.4 \}/);
     expect(film).toMatch(/var dt = f\.last \? Math\.min\(0\.1, \(ts - f\.last\) \/ 1000\) : 0;/);
@@ -680,7 +674,7 @@ describe('Scale Explorer film mode', () => {
     expect(src).toMatch(/S\('film_reduced'/);
   });
   it('paints the caption and progress strip only while playing, and the controls carry pressed state', () => {
-    const chrome = src.slice(src.indexOf('// Film chrome:'), src.indexOf('// The stage now grows to match the side panel'));
+    const chrome = sliceBetween(src, '// Film chrome:', '// The stage now grows to match the side panel', { file: TOOL });
     expect(chrome).toMatch(/if \(fm\.dir !== 0\) \{/);
     expect(chrome).toMatch(/powerLabel\(dec\) \+ '  ·  ' \+ humanLength\(Math\.pow\(10, e\)\)/);
     expect(src).toMatch(/'aria-pressed': film > 0 \? 'true' : 'false'/);
@@ -693,8 +687,7 @@ describe('Scale Explorer film mode', () => {
     }
   });
   it('names the astronomical unit itself without a count of one', () => {
-    const start = src.indexOf('function humanLength');
-    const body = src.slice(start, src.indexOf('function round2'));
+    const body = sliceBetween(src, 'function humanLength', 'function round2', { file: TOOL });
     expect(body).toMatch(/if \(au < 1\.05\) return 'the Earth–Sun distance';/);
   });
 });
@@ -708,7 +701,7 @@ describe('Scale Explorer film mode', () => {
 describe('Scale Explorer tiling and population strip', () => {
   it('tiles only under two powers of ten, glyphs when a copy is wide enough, cells otherwise', () => {
     expect(src).toMatch(/compare && compare\.ratio >= 1\.02 && compare\.decades < 2 \? tiling\(\) : null/);
-    const fn = src.slice(src.indexOf('function tiling()'), src.indexOf('function staircase()'));
+    const fn = sliceBetween(src, 'function tiling()', 'function staircase()', { file: TOOL });
     expect(fn).toMatch(/var cellW = W \/ ratio;/);
     expect(fn).toMatch(/var glyph = cellW >= 14;/);
     expect(fn).toMatch(/if \(frac > 0\.04\)/);            // the part-copy at the end
@@ -716,7 +709,7 @@ describe('Scale Explorer tiling and population strip', () => {
     expect(fn).toMatch(/ratio < 1\.5\s*\? S\('fit_line_close'/);
   });
   it('the population strip shares the scrubber axis, one column per power of ten, and is decorative to readers', () => {
-    const fn = src.slice(src.indexOf('function populationStrip()'), src.indexOf('function itemOptions()'));
+    const fn = sliceBetween(src, 'function populationStrip()', 'function itemOptions()', { file: TOOL });
     expect(fn).toMatch(/var lo = Math\.ceil\(MIN_EXP\), hi = Math\.floor\(MAX_EXP\);/);
     expect(fn).toMatch(/var x = \(\(d - MIN_EXP\) \/ span\) \* 100;/);
     expect(fn).toMatch(/'aria-hidden': 'true', focusable: 'false'/);
@@ -748,7 +741,7 @@ describe('Scale Explorer tiling and population strip', () => {
 describe('Scale Explorer: the person can be the student', () => {
   it('accepts a height between 50 and 250 cm and nothing else', () => {
     const ctx = {};
-    vm.runInNewContext(src.slice(src.indexOf('function validHeightCm'), src.indexOf('function round2')) + '\nthis.v = validHeightCm;', ctx);
+    vm.runInNewContext(sliceBetween(src, 'function validHeightCm', 'function round2', { file: TOOL }) + '\nthis.v = validHeightCm;', ctx);
     expect(ctx.v('152')).toBe(152);
     expect(ctx.v(50)).toBe(50);
     expect(ctx.v(250)).toBe(250);
@@ -756,7 +749,7 @@ describe('Scale Explorer: the person can be the student', () => {
   });
   it('"You" is a card name and "you" is a sentence word', () => {
     const ctx = {};
-    vm.runInNewContext(src.slice(src.indexOf('function lowerArticle'), src.indexOf('// The person can be made')) + '\nthis.la = lowerArticle;', ctx);
+    vm.runInNewContext(sliceBetween(src, 'function lowerArticle', '// The person can be made', { file: TOOL }) + '\nthis.la = lowerArticle;', ctx);
     expect(ctx.la('You')).toBe('you');
     expect(ctx.la('The Earth')).toBe('the Earth');
     expect(ctx.la('Jupiter')).toBe('Jupiter');
@@ -765,15 +758,15 @@ describe('Scale Explorer: the person can be the student', () => {
     expect(src).toMatch(/var items = React\.useMemo\(function \(\) \{\s*if \(!yourCm\) return ITEMS;/);
     expect(src).toMatch(/return items\.slice\(\)\.sort\(function \(a, b\) \{ return b\.size - a\.size; \}\);\s*\}, \[items\]\);/);
     expect(src).toMatch(/var sortedRef = React\.useRef\(sorted\); sortedRef\.current = sorted;/);
-    const draw = src.slice(src.indexOf('function draw()'), src.indexOf('// The stage now grows to match the side panel'));
+    const draw = sliceBetween(src, 'function draw()', '// The stage now grows to match the side panel', { file: TOOL });
     expect(draw).toMatch(/var list = sortedRef\.current;/);
     expect(draw).not.toMatch(/for \(var i = 0; i < sorted\.length/);
-    const near = src.slice(src.indexOf('function nearestItem'), src.indexOf('function stopJourney'));
+    const near = sliceBetween(src, 'function nearestItem', 'function stopJourney', { file: TOOL });
     expect(near).toMatch(/var list = sortedRef\.current/);
     expect(src).toMatch(/\[theme, focusId, uiLang, sci, items\]\)/);
   });
   it('setting the height persists, re-centres on the person, and can be undone', () => {
-    const fn = src.slice(src.indexOf('function applyHeight'), src.indexOf('function submitHeight'));
+    const fn = sliceBetween(src, 'function applyHeight', 'function submitHeight', { file: TOOL });
     expect(fn).toMatch(/updateSlice\(function \(cur\) \{ if \(cm\) cur\.yourHeightCm = cm; else delete cur\.yourHeightCm; \}\)/);
     expect(fn).toMatch(/setFocusId\('human'\);\s*goTo\(log10\(size\)\)/);
     expect(src).toMatch(/validHeightCm\(slice\.yourHeightCm\)/);
@@ -786,7 +779,7 @@ describe('Scale Explorer: the person can be the student', () => {
 });
 
 describe('Scale Explorer accepts a hand-off from another tool', () => {
-  function lift(name, until) { const a = src.indexOf('function ' + name + '('); const b = src.indexOf('function ' + until + '(', a); return src.slice(a, b); }
+  function lift(name, until) { return sliceBetween(src, 'function ' + name + '(', 'function ' + until + '(', { file: TOOL, label: name }); }
   const helpers = lift('linkNamesThisTool', 'shareBase');
   function evalWith(win) {
     const ctx = { window: Object.assign({ location: { search: '', hostname: 'x' } }, win), URLSearchParams, MIN_EXP: -16.2, MAX_EXP: 27.6, log10: (v) => Math.log(v) / Math.LN10, Math };
@@ -855,7 +848,7 @@ describe('Scale Explorer guided tours', () => {
     expect(r('solar-system', 'au')).toBeGreaterThan(55); expect(r('solar-system', 'au')).toBeLessThan(65);    // "sixty times"
   });
   it('a stop flies to its item, is announced with its line, and finishing a tour counts', () => {
-    const fn = src.slice(src.indexOf('function goToStop'), src.indexOf('function startTour'));
+    const fn = sliceBetween(src, 'function goToStop', 'function startTour', { file: TOOL });
     expect(fn).toMatch(/flyTo\(item\)/);
     expect(fn).toMatch(/S\('tour_stop_sr', 'Stop \{n\} of \{total\}: \{name\}\. \{line\}'/);
     expect(fn).toMatch(/if \(i === tour\.stops\.length - 1\) updateSlice\(function \(cur\) \{ cur\.tourDoneCount = \(cur\.tourDoneCount \|\| 0\) \+ 1; \}\)/);
@@ -870,7 +863,7 @@ describe('Scale Explorer guided tours', () => {
 
 describe('Scale Explorer: a link can start a tour', () => {
   it('?tour=<id> opens at the tour\'s first stop; unknown ids are ignored', () => {
-    const lift = (name, until) => { const a = src.indexOf('function ' + name + '('); const b = src.indexOf('function ' + until + '(', a); return src.slice(a, b); };
+    const lift = (name, until) => sliceBetween(src, 'function ' + name + '(', 'function ' + until + '(', { file: TOOL, label: name });
     const TOURS = readArray(src, 'TOURS');
     const ctx = { window: { location: { search: '?tool=scaleExplorer&tour=solar', hostname: 'x' } }, URLSearchParams, MIN_EXP: -16.2, MAX_EXP: 27.6, log10: (v) => Math.log(v) / Math.LN10, Math, TOURS };
     vm.runInNewContext(lift('linkNamesThisTool', 'shareBase') + '\nthis.read = readStartFromLink;', ctx);

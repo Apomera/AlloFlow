@@ -299,6 +299,7 @@
     })();
     wrap.appendChild(ftCrisis.el);
 
+    var nextCustomStepId = steps.length;
     var addInputId = 'ft-add-' + String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
     var addInput = ctx.el('input', {
       id: addInputId,
@@ -309,7 +310,7 @@
       'data-ft-add-input': '',
       on: {
         input: function () { ftCrisis.check(addInput.value); },
-        keydown: function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addBtn.click(); } },
+        keydown: function (e) { if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && !addBtn.disabled) { e.preventDefault(); addBtn.click(); } },
       },
     });
     var addBtn = ctx.el('button', {
@@ -320,7 +321,8 @@
         var txt = String(addInput.value || '').replace(/\s+/g, ' ').trim().slice(0, 90);
         if (!txt) return;
         if (ftCrisis.check(txt)) return;
-        steps.push({ id: 'c' + (steps.length + 1), text: txt, done: false, custom: true });
+        nextCustomStepId += 1;
+        steps.push({ id: 'c' + nextCustomStepId, text: txt, done: false, custom: true });
         addInput.value = '';
         paint(true, steps.length - 1);
       } },
@@ -678,7 +680,14 @@
     })();
     wrap.appendChild(ckCrisis.el);
 
+    var nextCustomChunkId = steps.length;
     var uid = String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
+    var onAddChunkKey = function (e) {
+      if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && !addBtn.disabled) {
+        e.preventDefault();
+        addBtn.click();
+      }
+    };
     var addInput = ctx.el('input', {
       id: 'ck-add-' + uid,
       type: 'text',
@@ -688,7 +697,7 @@
       'data-ck-add-input': '',
       on: {
         input: function () { ckCrisis.check(addInput.value); },
-        keydown: function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); addBtn.click(); } },
+        keydown: onAddChunkKey,
       },
     });
     var addMinInput = ctx.el('input', {
@@ -701,6 +710,7 @@
       placeholder: 'min',
       'aria-label': 'Optional minutes for personal chunk',
       'data-ck-add-min': '',
+      on: { keydown: onAddChunkKey },
     });
     var addBtn = ctx.el('button', {
       type: 'button',
@@ -712,7 +722,8 @@
           if (!txt) return;
           if (ckCrisis.check(txt)) return;
           var mins = Math.max(0, Math.min(60, Math.round(Number(addMinInput.value) || 0)));
-          steps.push({ id: 'kc' + (steps.length + 1), text: txt, minutes: mins, done: false, custom: true });
+          nextCustomChunkId += 1;
+          steps.push({ id: 'kc' + nextCustomChunkId, text: txt, minutes: mins, done: false, custom: true });
           addInput.value = '';
           addMinInput.value = '';
           paint(true, steps.length - 1, 'Added personal chunk.');

@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const PUBLIC = path.join(ROOT, 'desktop', 'web-app', 'public');
@@ -19,7 +20,7 @@ const imageSrcs = Array.from(MANUAL.matchAll(/<img src="([^"]+)"/g), (m) => m[1]
 
 describe('School Rewards manual', () => {
   it('explains unsaved addresses, explicit disconnect, and uncertain new-tab feedback', () => {
-    const join = MANUAL.slice(MANUAL.indexOf('id="path-join"'), MANUAL.indexOf('id="path-setup"'));
+    const join = sliceBetween(MANUAL, 'id="path-join"', 'id="path-setup"', { file: 'school-rewards-manual.html' });
     for (const text of ['Save address</strong> or <strong>Discard', 'before opening the Store, opening its deployment check or sharing its link', 'Saving a blank field does not disconnect', 'separate <strong>Disconnect</strong> action', 'cannot tell whether the tab opened or Google accepted the account', 'direct fallback link']) {
       expect(join, text).toContain(text);
     }
@@ -122,7 +123,7 @@ describe('School Rewards manual', () => {
   });
 
   it('explains the local AlloBot setup route without assigning it authority or private data', () => {
-    const section = MANUAL.slice(MANUAL.indexOf('id="allobot-setup-help"'), MANUAL.indexOf('</div>', MANUAL.indexOf('id="allobot-setup-help"')));
+    const section = sliceBetween(MANUAL, 'id="allobot-setup-help"', '</div>', { file: 'school-rewards-manual.html' });
     expect(section).toContain('Help me set up School Store');
     expect(section).toContain('handled locally');
     expect(section).toContain('an explicit guide action opens the existing School Store panel');
@@ -131,7 +132,7 @@ describe('School Rewards manual', () => {
   });
 
   it('keeps public practice distinct from an own-server local demo and unsent email preview', () => {
-    const section = MANUAL.slice(MANUAL.indexOf('id="local-guided-demo"'), MANUAL.indexOf('<h2 id="setup">'));
+    const section = sliceBetween(MANUAL, 'id="local-guided-demo"', '<h2 id="setup">', { file: 'school-rewards-manual.html' });
     expect(MANUAL).toContain('href="https://alloflow-cdn.pages.dev/school-rewards-practice"');
     expect(section).toContain('npm run demo:alloflow');
     expect(section).toContain('their own AlloFlow repository checkout and its existing dependencies');
@@ -147,7 +148,7 @@ describe('School Rewards manual', () => {
   });
 
   it('describes reviewed class links and bounded draft dictation without automatic awards', () => {
-    const section = MANUAL.slice(MANUAL.indexOf('id="reviewed-class-links"'), MANUAL.indexOf('<h2 id="printlab">'));
+    const section = sliceBetween(MANUAL, 'id="reviewed-class-links"', '<h2 id="printlab">', { file: 'school-rewards-manual.html' });
     for (const text of [
       'Store review file', 'Preserve these stable identities', 'manually match each intended learner',
       'Historical associations remain retained', 'new or empty AlloFlow class', 'not repeat synchronization',
@@ -271,8 +272,9 @@ describe('School Rewards manual', () => {
     // practice page can leave the printed route describing a screen that moved.
     const guide = read('docs', 'school_rewards_admin_demo.md');
     const page = read('school-rewards-practice.html');
-    const inPage = page.slice(page.indexOf('id="practice-demo-guide"'));
-    const steps = Array.from(inPage.slice(0, inPage.indexOf('</ol>')).matchAll(/<li><strong>([^<]+)<\/strong>/g), (m) => m[1].replace(/[:\s]+$/, ''));
+    const inPage = sliceBetween(page, 'id="practice-demo-guide"', null, { file: 'school-rewards-practice.html' });
+    const inPageList = sliceBetween(inPage, 'id="practice-demo-guide"', '</ol>', { file: 'school-rewards-practice.html' });
+    const steps = Array.from(inPageList.matchAll(/<li><strong>([^<]+)<\/strong>/g), (m) => m[1].replace(/[:\s]+$/, ''));
     expect(steps.length).toBeGreaterThanOrEqual(6);
     // Every role the in-page route visits is named in the presenter guide.
     for (const role of ['Staff', 'Student', 'Cashier', 'Administrator']) {

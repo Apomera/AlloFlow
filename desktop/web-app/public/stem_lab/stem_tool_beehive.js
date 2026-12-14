@@ -2745,7 +2745,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     } catch (e) { return false; }
   }
   var _beeAC = null;
-  function getBeeAC() { if (_beeIsGlobalMuted()) return null; if (!_beeAC) { try { _beeAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_beeAC && _beeAC.state === "suspended") { try { _beeAC.resume(); } catch(e) {} } return _beeAC; }
+  function getBeeAC() { if (_beeIsGlobalMuted()) return null; if (!_beeAC) { try { _beeAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) { _beeAC = null; } } if (_beeAC && _beeAC.state === "suspended") { try { _beeAC.resume(); } catch(e) { console.warn('[Beehive] audio resume failed:', e && e.name || 'Error'); } } return _beeAC; }
   function beeTone(f,d,tp,v) { if (_beeIsGlobalMuted()) return; var ac = getBeeAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = tp||"sine"; o.frequency.value = f; g.gain.setValueAtTime(v||0.07, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
   function sfxBeeBuzz() { beeTone(220,0.1,"sawtooth",0.04); }
   function sfxBeeCollect() { beeTone(660,0.06,"sine",0.06); }
@@ -16405,11 +16405,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var gardenPollinators = 0;
         try {
           var cp = labToolData.companionPlanting || null;
-          if (!cp) {
+          if (!cp && typeof localStorage !== 'undefined') {
             var cgData = JSON.parse(localStorage.getItem('alloflow_stemlab_v2') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
             cp = cgData.companionPlanting || {};
           }
-          var cg = cp.communityGarden || {};
+          var cg = (cp && cp.communityGarden) || {};
           var cgGrid = cg.grid || [];
           cgGrid.forEach(function(cell) {
             if (cell && cell.plantId) {
@@ -16418,7 +16418,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (pollinatorIds.indexOf(cell.plantId) !== -1) gardenPollinators++;
             }
           });
-        } catch(e) {}
+        } catch(e) { gardenPollinators = 0; console.warn('[Beehive] companion garden storage read failed:', e && e.name || 'Error'); }
         var availableGardenBonus = Math.min(30, gardenPollinators * 5);
         var colonyGardenEnvironment = bhNormalizeExperimentEnvironment(d.experimentEnvironment);
         // Freeze this external control for each colony. Garden edits become the
@@ -16687,7 +16687,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (!sec) sec = visibleSections[0];
           // Search across every visible section (the guide had 32 tabs and no way to find a word).
           var guideQuery = String(d.guideQuery || '').trim().toLowerCase();
-          var guideHits = guideQuery.length >= 2 ? visibleSections.reduce(function(all, section) { (section.data || []).forEach(function(item, idx) { try { if (JSON.stringify(item).toLowerCase().indexOf(guideQuery) >= 0) all.push({ section: section, item: item, idx: idx }); } catch (e) {} }); return all; }, []) : null;
+          var guideHits = guideQuery.length >= 2 ? visibleSections.reduce(function(all, section) { (section.data || []).forEach(function(item, idx) { try { if (JSON.stringify(item).toLowerCase().indexOf(guideQuery) >= 0) all.push({ section: section, item: item, idx: idx }); } catch (e) { console.warn('[Beehive] guide item serialize failed:', e && e.name || 'Error'); } }); return all; }, []) : null;
           var items = Array.isArray(sec.data) ? sec.data : [];
           var GUIDE_SCIENCE_VIEWS = { species: 'native', anatomy: 'anatomy', parts: 'anatomy', roles: 'castes', superpowers: 'vision', waggle: 'waggle', pollination: 'pollination', plants: 'pollination', honey: 'honey', threats: 'threats', failure: 'threats', seasonal: 'thermo', tools: 'equipment', ecosystem: 'pollination' };
           var linkedScienceId = GUIDE_SCIENCE_VIEWS[sec.id] || null;

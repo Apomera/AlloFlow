@@ -3400,12 +3400,16 @@ function AppliedChallengeView(props) {
     const preset = exportPreset === 'teacher' && !isTeacherMode ? 'response' : exportPreset;
     const printable = { ...generatedContent, data: { ...data, appliedChallengeExportPreset: preset } };
     if (typeof onPrint === 'function') { try { if (onPrint(printable, { worksheet: preset === 'paper', teacherKey: false }) !== false) return; } catch (_) {} }
+    const escapeHtml = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+    const sanitizeHtml = (rawHtml) => _apsSanitizePrintHtml(rawHtml);
     const rawLang = String(data?.lessonRef?.language || data?.language || document.documentElement.lang || 'en').trim();
     const langMap = { arabic: 'ar', hebrew: 'he', persian: 'fa', farsi: 'fa', urdu: 'ur', pashto: 'ps', kurdish: 'ckb', sindhi: 'sd', uyghur: 'ug', yiddish: 'yi', dhivehi: 'dv', spanish: 'es', french: 'fr', german: 'de', chinese: 'zh', japanese: 'ja', korean: 'ko', russian: 'ru', english: 'en' };
     const langToken = langMap[rawLang.toLowerCase()] || rawLang.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 20) || 'en';
-    const dir = (document.documentElement.dir === 'rtl' || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:[-_]|$)/i.test(langToken)) ? 'rtl' : 'ltr';
-    const title = [tx('applied_challenge.product_name', 'Applied Problem Solving'), data.title].filter(Boolean).join(': ').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
-    const html = '<!doctype html><html lang="' + langToken + '" dir="' + dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob: https:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + title + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#0f172a;margin:24px}</style></head><body>' + renderAppliedChallengePreset(data, preset, t) + '</body></html>';
+    const isRtl = document.documentElement.dir === 'rtl' || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:[-_]|$)/i.test(langToken);
+    const rawTitle = [tx('applied_challenge.product_name', 'Applied Problem Solving'), data.title].filter(Boolean).join(': ');
+    const presetHtml = renderAppliedChallengePreset(data, preset, t);
+    const presetCss = ':root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#0f172a;margin:24px}.aps-preset{max-width:900px;margin:auto;font-family:inherit;overflow-wrap:anywhere;line-height:1.5}.aps-preset h1{font-size:1.7em}.aps-preset h2{font-size:1.25em;margin-top:1.4em;break-after:avoid}.aps-preset h3{font-size:1em;break-after:avoid}.aps-preset .aps-copy-text{white-space:pre-wrap}.aps-preset img{max-width:100%;max-height:360px;object-fit:contain}.aps-preset table{width:100%;border-collapse:collapse;table-layout:fixed}.aps-preset th,.aps-preset td{border:1px solid #aaa;padding:8px;vertical-align:top}.aps-preset .aps-copy-lines{min-height:100px;background:repeating-linear-gradient(transparent,transparent 27px,#bbb 28px,transparent 29px);margin:12px 0}.aps-preset th{font-size:.85em}@media print{.aps-preset{max-width:none}.aps-preset .aps-copy-lines{print-color-adjust:exact}.aps-preset tr{break-inside:avoid}}';
+    const html = '<!doctype html><html lang="' + escapeHtml(langToken) + '" dir="' + (isRtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob: https:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer"><title>' + escapeHtml(rawTitle) + '</title><style>' + presetCss + '</style></head><body>' + sanitizeHtml(presetHtml) + '</body></html>';
     let popup = null;
     try { popup = window.open('', '_blank'); } catch (_) { popup = null; }
     if (!popup) {
@@ -3427,7 +3431,16 @@ function AppliedChallengeView(props) {
     }
     try { popup.opener = null; } catch (_) {}
     try {
-      popup.document.open(); popup.document.write(html); popup.document.close();
+      popup.document.open();
+      popup.document.write(
+        '<!doctype html><html lang="' + escapeHtml(langToken) + '" dir="' + (isRtl ? 'rtl' : 'ltr') + '">'
+        + '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob: https:; base-uri \'none\'; form-action \'none\'; object-src \'none\';">'
+        + '<meta name="referrer" content="no-referrer"><title>' + escapeHtml(rawTitle) + '</title>'
+        + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#0f172a;margin:24px}.aps-preset{max-width:900px;margin:auto;font-family:inherit;overflow-wrap:anywhere;line-height:1.5}.aps-preset h1{font-size:1.7em}.aps-preset h2{font-size:1.25em;margin-top:1.4em;break-after:avoid}.aps-preset h3{font-size:1em;break-after:avoid}.aps-preset .aps-copy-text{white-space:pre-wrap}.aps-preset img{max-width:100%;max-height:360px;object-fit:contain}.aps-preset table{width:100%;border-collapse:collapse;table-layout:fixed}.aps-preset th,.aps-preset td{border:1px solid #aaa;padding:8px;vertical-align:top}.aps-preset .aps-copy-lines{min-height:100px;background:repeating-linear-gradient(transparent,transparent 27px,#bbb 28px,transparent 29px);margin:12px 0}.aps-preset th{font-size:.85em}@media print{.aps-preset{max-width:none}.aps-preset .aps-copy-lines{print-color-adjust:exact}.aps-preset tr{break-inside:avoid}}</style>'
+        + '</head><body>' + sanitizeHtml(presetHtml) + '</body></html>'
+      );
+      popup.document.close();
       popup.focus(); popup.print();
     } catch (_) {
       addToast(tx('applied_challenge.export.print_failed', 'Could not open the print preview.'), 'error');
@@ -3633,6 +3646,42 @@ function auditAppliedChallengeWork(rawData) {
   };
 }
 
+function _apsSanitizePrintHtml(rawHtml) {
+  const s = String(rawHtml == null ? '' : rawHtml);
+  if (!s) return '';
+  if (typeof window !== 'undefined' && window.DOMPurify && typeof window.DOMPurify.sanitize === 'function') {
+    try {
+      return String(window.DOMPurify.sanitize(s, {
+        FORBID_TAGS: ['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'form', 'link', 'meta', 'base', 'noscript', 'template', 'svg', 'math', 'foreignObject'],
+        FORBID_ATTR: ['srcdoc', 'formaction', 'action', 'autofocus'],
+      }) || '');
+    } catch (_) {}
+  }
+  if (typeof DOMParser !== 'undefined') {
+    try {
+      const doc = new DOMParser().parseFromString('<!DOCTYPE html><body>' + s + '</body>', 'text/html');
+      doc.body.querySelectorAll('script,style,iframe,frame,frameset,object,embed,form,link,meta,base,noscript,template,svg,math,foreignObject').forEach(node => node.remove());
+      doc.body.querySelectorAll('*').forEach(el => {
+        Array.from(el.attributes || []).forEach(attr => {
+          const name = attr.name.toLowerCase();
+          const compact = String(attr.value || '').replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '').toLowerCase();
+          const isUrlAttr = /^(?:href|xlink:href|src|action|formaction|data|poster|background|cite|lowsrc|dynsrc)$/.test(name);
+          const safeDataImg = name === 'src' && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,[a-z0-9+/=]+$/i.test(compact);
+          if (name.startsWith('on') || name === 'srcdoc' || name === 'srcset' || name === 'autofocus' || name === 'formaction' || name === 'action') {
+            el.removeAttribute(attr.name);
+          } else if (isUrlAttr && (/^(?:javascript|vbscript):/.test(compact) || (compact.startsWith('data:') && !safeDataImg))) {
+            el.removeAttribute(attr.name);
+          } else if (name === 'style' && /(?:@import|expression\s*\(|javascript:|vbscript:|url\s*\()/i.test(String(attr.value || ''))) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+      return doc.body.innerHTML;
+    } catch (_) {}
+  }
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function buildAppliedChallengePortfolioHtml(rawData, opts) {
   const cfg = opts && typeof opts === 'object' ? opts : {};
   const data = normalizeAppliedChallengeData(rawData);
@@ -3656,6 +3705,7 @@ function buildAppliedChallengePortfolioHtml(rawData, opts) {
 AppliedChallengeView.helpers = {
   auditAppliedChallengeWork: auditAppliedChallengeWork,
   buildAppliedChallengePortfolioHtml: buildAppliedChallengePortfolioHtml,
+  sanitizePrintHtml: _apsSanitizePrintHtml,
   appliedChallengeIsNonEffort: appliedChallengeIsNonEffort,
   appliedChallengeDetectCopyOverlap: appliedChallengeDetectCopyOverlap,
   appliedChallengeFeedbackReady: appliedChallengeFeedbackReady,

@@ -119,6 +119,18 @@ function _alloW2DT(key, english, params) {
   }
   return out;
 }
+function tr(key, fallback, params, tFn) {
+  if (typeof tFn === "function") {
+    try {
+      const v = params !== void 0 ? tFn(key, params) : tFn(key);
+      if (typeof v === "string" && v.trim() && v !== key) {
+        return params && typeof params === "object" ? v.replace(/\{([^{}]+)\}/g, (m, k) => params[k] !== void 0 && params[k] !== null ? String(params[k]) : m) : v;
+      }
+    } catch (_) {
+    }
+  }
+  return _alloW2DT(key, fallback, params);
+}
 var _alloFocusTrigger = null;
 function alloSaveFocus() {
   _alloFocusTrigger = typeof document !== "undefined" ? document.activeElement : null;
@@ -2994,7 +3006,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     const duplicate = Object.keys(students).some((name) => alloNormalizeRosterCodenameKey(name) === normalizedCodename);
     if (duplicate) {
       announceRoster("That codename is already in this roster. Generate another one.", "warning");
-      if (window.AlloFlowUX) window.AlloFlowUX.toast(_alloW2DT("teacher.ui.that_codename_is_already_in_this", "That codename is already in this roster. Generate another one."), "warn");
+      if (window.AlloFlowUX) window.AlloFlowUX.toast(tr("teacher.ui.that_codename_is_already_in_this", "That codename is already in this roster. Generate another one."), "warn");
       randomizeRosterName();
       return;
     }
@@ -3626,7 +3638,7 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
     return { inline: plain, block: plain, plain };
   };
   const cleanText = (val) => String(val == null ? "" : val).replace(/\[\[KEY:[^\]]*\]\]\s*/gi, "").replace(/^\s*(?:\*\*|__)?Verified Correct Answer:\s*(?:\*\*|__)?\s*/i, "").trim();
-  const tr = (key, fallback, params = {}) => {
+  const tr2 = (key, fallback, params = {}) => {
     const fullKey = `concept_quest.${key}`;
     const translated = typeof t === "function" ? t(fullKey, params) : "";
     if (typeof translated === "string" && translated && translated !== fullKey) return translated;
@@ -3636,7 +3648,7 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
     if (!entry) return "";
     const suffix = field === "description" ? "description" : "name";
     const key = entry[`${field}Key`] || (entry.id ? `${type}_${entry.id}_${suffix}` : "");
-    return key ? tr(key, entry[field] || "") : entry[field] || "";
+    return key ? tr2(key, entry[field] || "") : entry[field] || "";
   };
   const escapeState = sessionData?.escapeRoomState;
   const quest = escapeState?.conceptQuest;
@@ -3672,11 +3684,11 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
   const peerMap = /* @__PURE__ */ new Map();
   Object.entries(sessionData?.roster || {}).forEach(([uid, entry]) => {
     if (!entry || uid === user?.uid) return;
-    peerMap.set(uid, { uid, name: entry.displayName || entry.name || entry.nickname || tr("classmate", "Classmate") });
+    peerMap.set(uid, { uid, name: entry.displayName || entry.name || entry.nickname || tr2("classmate", "Classmate") });
   });
   (Array.isArray(quest?.partyRoster) ? quest.partyRoster : []).forEach((entry) => {
     if (!entry || !entry.uid || entry.uid === user?.uid || peerMap.has(entry.uid)) return;
-    peerMap.set(entry.uid, { uid: entry.uid, name: entry.displayName || entry.name || entry.nickname || tr("classmate", "Classmate") });
+    peerMap.set(entry.uid, { uid: entry.uid, name: entry.displayName || entry.name || entry.nickname || tr2("classmate", "Classmate") });
   });
   const peerRoster = Array.from(peerMap.values());
   const peerKey = peerRoster.map((entry) => entry.uid).join("|");
@@ -3839,7 +3851,7 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
       playSound?.("click");
     } catch (error) {
       warnLog("Concept Quest action failed:", error);
-      if (currentScopeRef.current === requestScope) setQuestSyncError(tr("choice_sync_failed", "Your choice could not be saved. Try again when the connection returns."));
+      if (currentScopeRef.current === requestScope) setQuestSyncError(tr2("choice_sync_failed", "Your choice could not be saved. Try again when the connection returns."));
     } finally {
       if (questWriteRef.current === requestScope) {
         questWriteRef.current = "";
@@ -3865,12 +3877,12 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
   const lastRoundExplanation = cleanText(quest.lastRound?.explanation);
   const mineForLastRound = lastSubmittedRef.current && quest.lastRound && (quest.lastRound.prompt && lastSubmittedRef.current.prompt === quest.lastRound.prompt || lastSubmittedRef.current.turn === quest.turn - 1) ? lastSubmittedRef.current : null;
   const talkPromptByAbility = {
-    analyze: tr("talk_analyze", "Share which detail helped you rule out other options."),
-    connect: tr("talk_connect", "Share how this idea connects to something from earlier in the lesson."),
-    explain: tr("talk_explain", "Practice explaining your answer in your own words to a partner."),
-    defend: tr("talk_defend", "Be ready to share one piece of evidence that backs up your answer.")
+    analyze: tr2("talk_analyze", "Share which detail helped you rule out other options."),
+    connect: tr2("talk_connect", "Share how this idea connects to something from earlier in the lesson."),
+    explain: tr2("talk_explain", "Practice explaining your answer in your own words to a partner."),
+    defend: tr2("talk_defend", "Be ready to share one piece of evidence that backs up your answer.")
   };
-  return /* @__PURE__ */ React.createElement("div", { ref: overlayRef, "data-concept-quest-student": "true", "data-help-key": "concept_quest_student_overlay", className: "fixed inset-0 z-[9999] overflow-auto bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950 text-white", role: "region", "aria-labelledby": "concept-quest-title" }, /* @__PURE__ */ React.createElement("header", { className: "sticky top-0 z-20 border-b border-indigo-400/30 bg-slate-950/95 backdrop-blur" }, escapeState.isPaused && /* @__PURE__ */ React.createElement("div", { ref: pauseFocusRef, tabIndex: -1, role: "status", className: "border-b border-amber-300 bg-amber-100 p-3 text-center font-bold text-amber-950" }, tr("paused_notice", "Quest paused. Your choices are saved while the teacher prepares the next step.")), /* @__PURE__ */ React.createElement("div", { className: "p-3" }, questSyncError && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "mx-auto mb-2 max-w-6xl rounded-lg border border-red-400/50 bg-red-950 p-3 text-sm text-red-100" }, questSyncError), /* @__PURE__ */ React.createElement("div", { className: "mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "concept-quest-title", className: "text-xl font-black" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5FA}\uFE0F "), quest.title), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-200" }, tr("turn_room", "Turn {turn} \xB7 {room}", { turn: quest.turn, room: currentRoom?.name || "" }), myRoleObj ? ` \xB7 ${gameLabel(myRoleObj, "role")}` : "")), /* @__PURE__ */ React.createElement("div", { role: "group", className: "flex flex-wrap gap-3 text-sm font-bold", "aria-label": tr("party_health_aria", "Party health {current} of {maximum}", { current: quest.party.hp, maximum: quest.party.maxHp }) }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2764\uFE0F "), quest.party.hp, "/", quest.party.maxHp), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F6E1}\uFE0F "), quest.party.shield || 0), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728 "), quest.party.xp || 0, " XP"), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F537} "), (quest.sigils || []).length, "/", neededSigils))), /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": tr("party_hp", "Party HP"), "aria-valuemin": 0, "aria-valuemax": quest.party.maxHp, "aria-valuenow": quest.party.hp, className: "mx-auto mt-2 h-2 max-w-6xl overflow-hidden rounded-full bg-slate-700" }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-emerald-500 transition-all motion-reduce:transition-none", style: { width: `${partyHpPercent}%` } })))), /* @__PURE__ */ React.createElement("div", { className: "mx-auto grid max-w-6xl gap-5 p-4 lg:grid-cols-[1.25fr_.75fr]" }, /* @__PURE__ */ React.createElement("section", { className: "rounded-2xl border border-indigo-400/30 bg-slate-900/80 p-4", "aria-labelledby": "quest-map-heading" }, /* @__PURE__ */ React.createElement("h3", { id: "quest-map-heading", className: "mb-3 text-lg font-black" }, tr("cooperative_map", "Cooperative map")), /* @__PURE__ */ React.createElement("div", { role: "group", className: "relative grid grid-cols-2 gap-2 rounded-xl border border-slate-700 bg-slate-950/70 p-2 sm:block sm:h-[360px] sm:p-0", "aria-label": tr("map_aria", "Eight-room game map") }, /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", className: "pointer-events-none absolute inset-0 hidden h-full w-full sm:block", viewBox: "0 0 100 100", preserveAspectRatio: "none" }, rooms.flatMap((room) => (room.neighbors || []).filter((id) => id > room.id).map((id) => {
+  return /* @__PURE__ */ React.createElement("div", { ref: overlayRef, "data-concept-quest-student": "true", "data-help-key": "concept_quest_student_overlay", className: "fixed inset-0 z-[9999] overflow-auto bg-gradient-to-br from-slate-950 via-indigo-950 to-purple-950 text-white", role: "region", "aria-labelledby": "concept-quest-title" }, /* @__PURE__ */ React.createElement("header", { className: "sticky top-0 z-20 border-b border-indigo-400/30 bg-slate-950/95 backdrop-blur" }, escapeState.isPaused && /* @__PURE__ */ React.createElement("div", { ref: pauseFocusRef, tabIndex: -1, role: "status", className: "border-b border-amber-300 bg-amber-100 p-3 text-center font-bold text-amber-950" }, tr2("paused_notice", "Quest paused. Your choices are saved while the teacher prepares the next step.")), /* @__PURE__ */ React.createElement("div", { className: "p-3" }, questSyncError && /* @__PURE__ */ React.createElement("p", { role: "alert", className: "mx-auto mb-2 max-w-6xl rounded-lg border border-red-400/50 bg-red-950 p-3 text-sm text-red-100" }, questSyncError), /* @__PURE__ */ React.createElement("div", { className: "mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h2", { id: "concept-quest-title", className: "text-xl font-black" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F5FA}\uFE0F "), quest.title), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-200" }, tr2("turn_room", "Turn {turn} \xB7 {room}", { turn: quest.turn, room: currentRoom?.name || "" }), myRoleObj ? ` \xB7 ${gameLabel(myRoleObj, "role")}` : "")), /* @__PURE__ */ React.createElement("div", { role: "group", className: "flex flex-wrap gap-3 text-sm font-bold", "aria-label": tr2("party_health_aria", "Party health {current} of {maximum}", { current: quest.party.hp, maximum: quest.party.maxHp }) }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2764\uFE0F "), quest.party.hp, "/", quest.party.maxHp), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F6E1}\uFE0F "), quest.party.shield || 0), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2728 "), quest.party.xp || 0, " XP"), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F537} "), (quest.sigils || []).length, "/", neededSigils))), /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-label": tr2("party_hp", "Party HP"), "aria-valuemin": 0, "aria-valuemax": quest.party.maxHp, "aria-valuenow": quest.party.hp, className: "mx-auto mt-2 h-2 max-w-6xl overflow-hidden rounded-full bg-slate-700" }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-emerald-500 transition-all motion-reduce:transition-none", style: { width: `${partyHpPercent}%` } })))), /* @__PURE__ */ React.createElement("div", { className: "mx-auto grid max-w-6xl gap-5 p-4 lg:grid-cols-[1.25fr_.75fr]" }, /* @__PURE__ */ React.createElement("section", { className: "rounded-2xl border border-indigo-400/30 bg-slate-900/80 p-4", "aria-labelledby": "quest-map-heading" }, /* @__PURE__ */ React.createElement("h3", { id: "quest-map-heading", className: "mb-3 text-lg font-black" }, tr2("cooperative_map", "Cooperative map")), /* @__PURE__ */ React.createElement("div", { role: "group", className: "relative grid grid-cols-2 gap-2 rounded-xl border border-slate-700 bg-slate-950/70 p-2 sm:block sm:h-[360px] sm:p-0", "aria-label": tr2("map_aria", "Eight-room game map") }, /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", className: "pointer-events-none absolute inset-0 hidden h-full w-full sm:block", viewBox: "0 0 100 100", preserveAspectRatio: "none" }, rooms.flatMap((room) => (room.neighbors || []).filter((id) => id > room.id).map((id) => {
     const other = rooms.find((entry) => entry.id === id);
     return other ? /* @__PURE__ */ React.createElement("line", { key: room.id + id, x1: room.x, y1: room.y, x2: other.x, y2: other.y, stroke: "#64748b", strokeWidth: "0.5" }) : null;
   }))), rooms.map((room) => {
@@ -3881,25 +3893,25 @@ const StudentConceptQuestOverlay = React.memo(({ sessionData, user, activeSessio
     const isLocked = room.kind === "boss" && (quest.sigils || []).length < neededSigils;
     const isMyVote = myVote === room.id;
     const roomVoteCount = voteCountsByRoom[room.id] || 0;
-    const lockedSuffix = isLocked ? tr("room_locked_suffix", ", locked until more concept sigils are earned") : "";
-    const currentSuffix = isCurrent ? tr("room_current_suffix", ", current room") : "";
-    const clearedSuffix = isCleared && !isCurrent ? tr("room_cleared_suffix", ", cleared") : "";
-    return /* @__PURE__ */ React.createElement("button", { key: room.id, type: "button", "data-help-key": "concept_quest_map_vote", disabled: !isAdjacent || isLocked || quest.phase !== "explore" || escapeState.isPaused || isSubmitting, onClick: () => writeChoice("questVotes", room.id), style: { left: `clamp(3.5rem, ${room.x}%, calc(100% - 3.5rem))`, top: `${room.y}%` }, className: `min-h-20 min-w-0 break-words sm:absolute sm:min-h-14 sm:w-24 sm:-translate-x-1/2 sm:-translate-y-1/2 rounded-xl border-2 p-1 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${isCurrent ? "border-yellow-300 bg-yellow-500 text-slate-900" : isMyVote ? "border-yellow-300 bg-indigo-700 ring-2 ring-yellow-300 text-white" : isAdjacent && !isLocked ? "border-cyan-300 bg-indigo-800 hover:bg-indigo-700" : isVisited ? "border-emerald-500 bg-slate-800" : "border-slate-600 bg-slate-900 text-slate-300"} disabled:cursor-default`, "aria-pressed": isMyVote, "aria-current": isCurrent ? "location" : void 0, "aria-label": tr("room_aria", "{name}, {kind}{locked}{current}", { name: room.name, kind: tr(`room_kind_${room.kind}`, room.kind), locked: lockedSuffix, current: currentSuffix }) + clearedSuffix }, /* @__PURE__ */ React.createElement("span", { className: "block text-xl", "aria-hidden": "true" }, isLocked ? "\u{1F512}" : room.emoji, isCleared && !isCurrent ? " \u2713" : ""), room.name, quest.phase === "explore" && isAdjacent && roomVoteCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "mt-0.5 block text-[10px] font-black text-yellow-200" }, "(", roomVoteCount, ")"));
-  })), /* @__PURE__ */ React.createElement("div", { className: "mt-3 rounded-xl bg-indigo-950/60 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, currentRoom?.emoji, " "), currentRoom?.name), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-indigo-100" }, tr("concept_label", "Concept: {concept}", { concept: currentRoom?.concept || "" })), /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement("p", { className: "mb-2 text-sm font-bold" }, tr("choose_role", "Choose a party role")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, (quest.roles || engine.ROLES || []).map((role) => /* @__PURE__ */ React.createElement("button", { key: role.id, type: "button", "data-help-key": "concept_quest_party_role", disabled: !!myAction || isSubmitting || escapeState.isPaused || !["explore", "battle"].includes(quest.phase), onClick: () => {
+    const lockedSuffix = isLocked ? tr2("room_locked_suffix", ", locked until more concept sigils are earned") : "";
+    const currentSuffix = isCurrent ? tr2("room_current_suffix", ", current room") : "";
+    const clearedSuffix = isCleared && !isCurrent ? tr2("room_cleared_suffix", ", cleared") : "";
+    return /* @__PURE__ */ React.createElement("button", { key: room.id, type: "button", "data-help-key": "concept_quest_map_vote", disabled: !isAdjacent || isLocked || quest.phase !== "explore" || escapeState.isPaused || isSubmitting, onClick: () => writeChoice("questVotes", room.id), style: { left: `clamp(3.5rem, ${room.x}%, calc(100% - 3.5rem))`, top: `${room.y}%` }, className: `min-h-20 min-w-0 break-words sm:absolute sm:min-h-14 sm:w-24 sm:-translate-x-1/2 sm:-translate-y-1/2 rounded-xl border-2 p-1 text-center text-xs font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${isCurrent ? "border-yellow-300 bg-yellow-500 text-slate-900" : isMyVote ? "border-yellow-300 bg-indigo-700 ring-2 ring-yellow-300 text-white" : isAdjacent && !isLocked ? "border-cyan-300 bg-indigo-800 hover:bg-indigo-700" : isVisited ? "border-emerald-500 bg-slate-800" : "border-slate-600 bg-slate-900 text-slate-300"} disabled:cursor-default`, "aria-pressed": isMyVote, "aria-current": isCurrent ? "location" : void 0, "aria-label": tr2("room_aria", "{name}, {kind}{locked}{current}", { name: room.name, kind: tr2(`room_kind_${room.kind}`, room.kind), locked: lockedSuffix, current: currentSuffix }) + clearedSuffix }, /* @__PURE__ */ React.createElement("span", { className: "block text-xl", "aria-hidden": "true" }, isLocked ? "\u{1F512}" : room.emoji, isCleared && !isCurrent ? " \u2713" : ""), room.name, quest.phase === "explore" && isAdjacent && roomVoteCount > 0 && /* @__PURE__ */ React.createElement("span", { className: "mt-0.5 block text-[10px] font-black text-yellow-200" }, "(", roomVoteCount, ")"));
+  })), /* @__PURE__ */ React.createElement("div", { className: "mt-3 rounded-xl bg-indigo-950/60 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, currentRoom?.emoji, " "), currentRoom?.name), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-indigo-100" }, tr2("concept_label", "Concept: {concept}", { concept: currentRoom?.concept || "" })), /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement("p", { className: "mb-2 text-sm font-bold" }, tr2("choose_role", "Choose a party role")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, (quest.roles || engine.ROLES || []).map((role) => /* @__PURE__ */ React.createElement("button", { key: role.id, type: "button", "data-help-key": "concept_quest_party_role", disabled: !!myAction || isSubmitting || escapeState.isPaused || !["explore", "battle"].includes(quest.phase), onClick: () => {
     setAbilityId(role.abilityId);
     writeChoice("questRoles", role.id);
-  }, "aria-pressed": myRole === role.id, className: `min-h-14 rounded-lg border p-2 text-left text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${myRole === role.id ? "border-emerald-300 bg-emerald-900" : "border-slate-600 bg-slate-800 hover:bg-slate-700/80"}` }, /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, role.emoji, " "), gameLabel(role, "role")), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-slate-200" }, gameLabel(role, "role", "description")))))), quest.phase === "explore" && /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement("p", { className: "mb-2 text-sm" }, tr("vote_instruction", "Vote for a connected room. Earn {count} concept sigils to unlock the Mastery Gate.", { count: neededSigils })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, adjacent.map((room) => {
+  }, "aria-pressed": myRole === role.id, className: `min-h-14 rounded-lg border p-2 text-left text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${myRole === role.id ? "border-emerald-300 bg-emerald-900" : "border-slate-600 bg-slate-800 hover:bg-slate-700/80"}` }, /* @__PURE__ */ React.createElement("strong", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, role.emoji, " "), gameLabel(role, "role")), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-slate-200" }, gameLabel(role, "role", "description")))))), quest.phase === "explore" && /* @__PURE__ */ React.createElement("div", { className: "mt-3" }, /* @__PURE__ */ React.createElement("p", { className: "mb-2 text-sm" }, tr2("vote_instruction", "Vote for a connected room. Earn {count} concept sigils to unlock the Mastery Gate.", { count: neededSigils })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, adjacent.map((room) => {
     const locked = room.kind === "boss" && (quest.sigils || []).length < neededSigils;
     const count = voteCountsByRoom[room.id] || 0;
     const isCleared = clearedIds.has(room.id);
     return /* @__PURE__ */ React.createElement("button", { key: room.id, type: "button", "data-help-key": "concept_quest_map_vote", disabled: isSubmitting || escapeState.isPaused || locked, onClick: () => writeChoice("questVotes", room.id), "aria-pressed": myVote === room.id, className: `min-h-11 rounded-lg px-3 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:opacity-50 ${myVote === room.id ? "bg-yellow-400 text-slate-950" : "bg-indigo-700 hover:bg-indigo-600 text-white"}` }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, locked ? "\u{1F512}" : room.emoji, " "), room.name, isCleared ? " \u2713" : "", count > 0 ? ` (${count})` : "");
-  })), myVote && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-2 text-sm text-yellow-200" }, tr("vote_recorded", "Your vote is recorded."))))), /* @__PURE__ */ React.createElement("section", { className: `space-y-4 lg:col-start-2 lg:row-start-1 ${quest.phase === "battle" ? "order-first lg:order-none" : ""}`, "aria-label": tr("current_encounter_aria", "Current encounter") }, /* @__PURE__ */ React.createElement("h3", { ref: encounterFocusRef, tabIndex: -1, className: "text-lg font-black focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" }, tr("phase_" + quest.phase, quest.phase === "battle" ? "Choose your action" : quest.phase === "explore" ? "Choose a path together" : quest.phase === "defeat" ? "Regroup with your teacher" : "Quest complete")), isSubmitting && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-sm text-cyan-200" }, tr("saving_choice", "Saving your choice\u2026")), quest.activeEvent && /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border-2 border-amber-300 bg-amber-950/70 p-4", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-black uppercase text-amber-300" }, tr("teacher_event", "Teacher GM event")), /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black" }, _cqLiveMd().inline(quest.activeEvent.title)), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm" }, _cqLiveMd().inline(activeEventDesc))), quest.lastRound && /* @__PURE__ */ React.createElement("div", { "data-cq-student-recap": true, className: "rounded-2xl border border-cyan-400/40 bg-cyan-950/60 p-4", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("p", { className: "font-black" }, tr("round_recap", "Round recap: {correct}/{total} checks succeeded", { correct: quest.lastRound.correct, total: quest.lastRound.total })), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm" }, tr("damage_recap", "The party dealt {damage} damage and took {incoming}.", { damage: quest.lastRound.damage, incoming: quest.lastRound.incoming })), mineForLastRound && quest.lastRound.correctIndex != null && /* @__PURE__ */ React.createElement("p", { "data-cq-personal-feedback": true, className: `mt-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold ${mineForLastRound.answerIndex === quest.lastRound.correctIndex ? "bg-emerald-900/80 text-emerald-100" : "bg-amber-900/80 text-amber-100"}` }, mineForLastRound.answerIndex === quest.lastRound.correctIndex ? tr("personal_correct", "\u2713 Your choice ({letter}) was correct!", { letter: String.fromCharCode(65 + mineForLastRound.answerIndex) }) : tr("personal_incorrect", "You chose {letter}. Correct answer: {correctLetter}. {answer}", { letter: String.fromCharCode(65 + mineForLastRound.answerIndex), correctLetter: String.fromCharCode(65 + quest.lastRound.correctIndex), answer: quest.lastRound.correctAnswer || "" })), quest.lastRound.combo && /* @__PURE__ */ React.createElement("p", { className: "mt-1 font-bold text-yellow-200" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u26A1 "), tr("combo_full", "Concept Combo! Three different abilities worked together.")), quest.lastRound.synergyCount > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-emerald-200" }, tr("role_synergies_activated", "{count} role synergies activated.", { count: quest.lastRound.synergyCount })), quest.lastRound.assistedCount > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-sky-200" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F91D} "), tr("peer_assists_activated", "{count} peer assists activated.", { count: quest.lastRound.assistedCount })), Array.isArray(quest.lastRound.optionCounts) && quest.lastRound.optionCounts.some((c) => c > 0) && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-cyan-200" }, tr("choice_distribution", "Class choices:"), " ", quest.lastRound.optionCounts.map((count, idx) => `${String.fromCharCode(65 + idx)}: ${count}${quest.lastRound.correctIndex === idx ? " \u2713" : ""}`).join(" \xB7 ")), quest.lastRound.encounterRule && /* @__PURE__ */ React.createElement("p", { className: "mt-1 rounded-lg bg-slate-900/60 p-2 text-sm text-cyan-100" }, _cqLiveMd().inline(quest.lastRound.encounterRule)), /* @__PURE__ */ React.createElement("details", { open: true, className: "mt-2 text-sm" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" }, tr("review_concept", "Review the concept")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 font-bold text-cyan-100" }, _cqLiveMd().inline(quest.lastRound.prompt)), quest.lastRound.correctAnswer && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-emerald-200 font-semibold" }, tr("correct_answer_label", "Correct answer: {answer}", { answer: quest.lastRound.correctAnswer })), lastRoundExplanation && /* @__PURE__ */ React.createElement("div", { className: "mt-1 text-cyan-100" }, _cqLiveMd().block(lastRoundExplanation)))), quest.phase === "battle" && currentEnemy && /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border border-fuchsia-400/40 bg-slate-900 p-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-6xl", "aria-hidden": "true" }, currentEnemy.emoji), /* @__PURE__ */ React.createElement("h3", { className: "text-xl font-black" }, currentEnemy.name), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-fuchsia-200" }, tr("misconception_about", "A misconception about {concept}", { concept: currentRoom.concept })), currentRoom.kind === "puzzle" && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-bold text-cyan-200" }, tr("reasoning_lock_student", "Reasoning Lock: reach two-thirds class consensus for bonus damage.")), currentRoom.kind === "boss" && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-bold text-yellow-200" }, tr("mastery_barrier_student", "Mastery Barrier: reach 60% class accuracy to break through."))), /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-valuemin": 0, "aria-valuemax": currentEnemy.maxHp, "aria-valuenow": currentEnemy.hp, className: "my-3 h-3 overflow-hidden rounded-full bg-slate-700", "aria-label": tr("enemy_health_aria", "Enemy health {current} of {maximum}", { current: currentEnemy.hp, maximum: currentEnemy.maxHp }) }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-fuchsia-500 transition-all motion-reduce:transition-none", style: { width: `${enemyHpPercent}%` } })), /* @__PURE__ */ React.createElement("fieldset", { disabled: !!myAction || isSubmitting || escapeState.isPaused, className: "min-w-0 space-y-3" }, /* @__PURE__ */ React.createElement("legend", { className: "max-w-full whitespace-pre-wrap break-words font-bold" }, _cqLiveMd().inline(currentRoom.challenge.prompt)), currentRoom.challenge.question_en && /* @__PURE__ */ React.createElement("p", { "data-concept-quest-question-translation": true, className: "whitespace-pre-wrap break-words text-sm italic text-slate-300" }, _cqLiveMd().inline(currentRoom.challenge.question_en)), currentRoom.challenge.imageUrl && /* @__PURE__ */ React.createElement("img", { "data-concept-quest-question-image": true, src: currentRoom.challenge.imageUrl, alt: currentRoom.challenge.imageAltText || tr("no_image_description", "No visual description provided."), loading: "lazy", decoding: "async", className: "max-h-72 w-full rounded-lg bg-white object-contain" }), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, (quest.abilities || []).map((ability) => {
+  })), myVote && /* @__PURE__ */ React.createElement("p", { role: "status", className: "mt-2 text-sm text-yellow-200" }, tr2("vote_recorded", "Your vote is recorded."))))), /* @__PURE__ */ React.createElement("section", { className: `space-y-4 lg:col-start-2 lg:row-start-1 ${quest.phase === "battle" ? "order-first lg:order-none" : ""}`, "aria-label": tr2("current_encounter_aria", "Current encounter") }, /* @__PURE__ */ React.createElement("h3", { ref: encounterFocusRef, tabIndex: -1, className: "text-lg font-black focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" }, tr2("phase_" + quest.phase, quest.phase === "battle" ? "Choose your action" : quest.phase === "explore" ? "Choose a path together" : quest.phase === "defeat" ? "Regroup with your teacher" : "Quest complete")), isSubmitting && /* @__PURE__ */ React.createElement("p", { role: "status", className: "text-sm text-cyan-200" }, tr2("saving_choice", "Saving your choice\u2026")), quest.activeEvent && /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border-2 border-amber-300 bg-amber-950/70 p-4", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs font-black uppercase text-amber-300" }, tr2("teacher_event", "Teacher GM event")), /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black" }, _cqLiveMd().inline(quest.activeEvent.title)), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm" }, _cqLiveMd().inline(activeEventDesc))), quest.lastRound && /* @__PURE__ */ React.createElement("div", { "data-cq-student-recap": true, className: "rounded-2xl border border-cyan-400/40 bg-cyan-950/60 p-4", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("p", { className: "font-black" }, tr2("round_recap", "Round recap: {correct}/{total} checks succeeded", { correct: quest.lastRound.correct, total: quest.lastRound.total })), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm" }, tr2("damage_recap", "The party dealt {damage} damage and took {incoming}.", { damage: quest.lastRound.damage, incoming: quest.lastRound.incoming })), mineForLastRound && quest.lastRound.correctIndex != null && /* @__PURE__ */ React.createElement("p", { "data-cq-personal-feedback": true, className: `mt-1.5 rounded-lg px-2.5 py-1.5 text-sm font-bold ${mineForLastRound.answerIndex === quest.lastRound.correctIndex ? "bg-emerald-900/80 text-emerald-100" : "bg-amber-900/80 text-amber-100"}` }, mineForLastRound.answerIndex === quest.lastRound.correctIndex ? tr2("personal_correct", "\u2713 Your choice ({letter}) was correct!", { letter: String.fromCharCode(65 + mineForLastRound.answerIndex) }) : tr2("personal_incorrect", "You chose {letter}. Correct answer: {correctLetter}. {answer}", { letter: String.fromCharCode(65 + mineForLastRound.answerIndex), correctLetter: String.fromCharCode(65 + quest.lastRound.correctIndex), answer: quest.lastRound.correctAnswer || "" })), quest.lastRound.combo && /* @__PURE__ */ React.createElement("p", { className: "mt-1 font-bold text-yellow-200" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u26A1 "), tr2("combo_full", "Concept Combo! Three different abilities worked together.")), quest.lastRound.synergyCount > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-emerald-200" }, tr2("role_synergies_activated", "{count} role synergies activated.", { count: quest.lastRound.synergyCount })), quest.lastRound.assistedCount > 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-sky-200" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F91D} "), tr2("peer_assists_activated", "{count} peer assists activated.", { count: quest.lastRound.assistedCount })), Array.isArray(quest.lastRound.optionCounts) && quest.lastRound.optionCounts.some((c) => c > 0) && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-cyan-200" }, tr2("choice_distribution", "Class choices:"), " ", quest.lastRound.optionCounts.map((count, idx) => `${String.fromCharCode(65 + idx)}: ${count}${quest.lastRound.correctIndex === idx ? " \u2713" : ""}`).join(" \xB7 ")), quest.lastRound.encounterRule && /* @__PURE__ */ React.createElement("p", { className: "mt-1 rounded-lg bg-slate-900/60 p-2 text-sm text-cyan-100" }, _cqLiveMd().inline(quest.lastRound.encounterRule)), /* @__PURE__ */ React.createElement("details", { open: true, className: "mt-2 text-sm" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" }, tr2("review_concept", "Review the concept")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 font-bold text-cyan-100" }, _cqLiveMd().inline(quest.lastRound.prompt)), quest.lastRound.correctAnswer && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-emerald-200 font-semibold" }, tr2("correct_answer_label", "Correct answer: {answer}", { answer: quest.lastRound.correctAnswer })), lastRoundExplanation && /* @__PURE__ */ React.createElement("div", { className: "mt-1 text-cyan-100" }, _cqLiveMd().block(lastRoundExplanation)))), quest.phase === "battle" && currentEnemy && /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border border-fuchsia-400/40 bg-slate-900 p-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-6xl", "aria-hidden": "true" }, currentEnemy.emoji), /* @__PURE__ */ React.createElement("h3", { className: "text-xl font-black" }, currentEnemy.name), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-fuchsia-200" }, tr2("misconception_about", "A misconception about {concept}", { concept: currentRoom.concept })), currentRoom.kind === "puzzle" && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-bold text-cyan-200" }, tr2("reasoning_lock_student", "Reasoning Lock: reach two-thirds class consensus for bonus damage.")), currentRoom.kind === "boss" && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs font-bold text-yellow-200" }, tr2("mastery_barrier_student", "Mastery Barrier: reach 60% class accuracy to break through."))), /* @__PURE__ */ React.createElement("div", { role: "progressbar", "aria-valuemin": 0, "aria-valuemax": currentEnemy.maxHp, "aria-valuenow": currentEnemy.hp, className: "my-3 h-3 overflow-hidden rounded-full bg-slate-700", "aria-label": tr2("enemy_health_aria", "Enemy health {current} of {maximum}", { current: currentEnemy.hp, maximum: currentEnemy.maxHp }) }, /* @__PURE__ */ React.createElement("div", { className: "h-full bg-fuchsia-500 transition-all motion-reduce:transition-none", style: { width: `${enemyHpPercent}%` } })), /* @__PURE__ */ React.createElement("fieldset", { disabled: !!myAction || isSubmitting || escapeState.isPaused, className: "min-w-0 space-y-3" }, /* @__PURE__ */ React.createElement("legend", { className: "max-w-full whitespace-pre-wrap break-words font-bold" }, _cqLiveMd().inline(currentRoom.challenge.prompt)), currentRoom.challenge.question_en && /* @__PURE__ */ React.createElement("p", { "data-concept-quest-question-translation": true, className: "whitespace-pre-wrap break-words text-sm italic text-slate-300" }, _cqLiveMd().inline(currentRoom.challenge.question_en)), currentRoom.challenge.imageUrl && /* @__PURE__ */ React.createElement("img", { "data-concept-quest-question-image": true, src: currentRoom.challenge.imageUrl, alt: currentRoom.challenge.imageAltText || tr2("no_image_description", "No visual description provided."), loading: "lazy", decoding: "async", className: "max-h-72 w-full rounded-lg bg-white object-contain" }), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" }, (quest.abilities || []).map((ability) => {
     const hasSynergy = myRoleObj?.abilityId === ability.id;
     return /* @__PURE__ */ React.createElement("button", { type: "button", key: ability.id, "data-help-key": "concept_quest_ability_select", onClick: () => {
       manualAbilityScopeRef.current = actionScope;
       setAbilityId(ability.id);
     }, "aria-pressed": abilityId === ability.id, className: `min-h-16 rounded-lg border p-2 text-left text-xs focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 ${abilityId === ability.id ? "border-cyan-300 bg-cyan-900" : "border-slate-600 bg-slate-800 hover:bg-slate-700/80"}` }, /* @__PURE__ */ React.createElement("span", { className: "font-black" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, ability.emoji, " "), gameLabel(ability, "ability")), hasSynergy && /* @__PURE__ */ React.createElement("span", { "data-cq-role-synergy-badge": true, className: "ml-1 inline-block rounded bg-amber-400/25 px-1.5 py-0.5 text-[10px] font-black text-amber-200" }, "\u2605 +1"), /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-slate-200" }, gameLabel(ability, "ability", "description")));
-  })), peerRoster.length > 2 && /* @__PURE__ */ React.createElement("p", { "data-cq-shared-turn": true, className: "text-xs text-slate-200" }, tr("shared_turn_note", "Your class shares each turn: hits, healing, and shields depend on the share of correct answers.")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, currentRoom.challenge.options.map((option, index) => /* @__PURE__ */ React.createElement("label", { key: index, "data-help-key": "concept_quest_answer_choice", className: `flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${answerIndex === index ? "border-yellow-300 bg-yellow-950" : "border-slate-600 bg-slate-800 hover:bg-slate-700/70"}` }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "concept-quest-answer", checked: answerIndex === index, onChange: () => setAnswerIndex(index), className: "mt-1 h-4 w-4 shrink-0 accent-yellow-400" }), /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1 whitespace-pre-wrap break-words" }, /* @__PURE__ */ React.createElement("span", { className: "mr-2 font-bold" }, String.fromCharCode(65 + index), "."), " ", _cqLiveMd().inline(option), currentRoom.challenge.options_en?.[index] && /* @__PURE__ */ React.createElement("span", { "data-concept-quest-option-translation": index, className: "mt-1 block text-sm italic text-slate-300" }, _cqLiveMd().inline(currentRoom.challenge.options_en[index])), currentRoom.challenge.optionImageUrls?.[index] && /* @__PURE__ */ React.createElement("img", { "data-concept-quest-option-image": index, src: currentRoom.challenge.optionImageUrls[index], alt: currentRoom.challenge.optionImageAltTexts?.[index] || tr("no_image_description", "No visual description provided."), loading: "lazy", decoding: "async", className: "mt-2 max-h-40 w-full rounded bg-white object-contain" }))))), peerRoster.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-cq-peer-support": true, "data-help-key": "concept_quest_peer_support", className: "rounded-xl border border-sky-500/40 bg-sky-950/50 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-sky-100" }, tr("support_teammate", "Support a teammate")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-sky-200" }, tr("support_optional", "Optional: a correct response can help one classmate this turn.")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 grid grid-cols-3 gap-1.5" }, (quest.supports || engine.SUPPORTS || []).map((support) => /* @__PURE__ */ React.createElement("button", { key: support.id, type: "button", onClick: () => setSupportId(support.id), "aria-pressed": supportId === support.id, className: `min-h-11 rounded-lg border p-1.5 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${supportId === support.id ? "border-sky-300 bg-sky-800 text-white" : "border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"}` }, /* @__PURE__ */ React.createElement("span", { className: "block font-bold" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, support.emoji, " "), gameLabel(support, "support")), /* @__PURE__ */ React.createElement("span", { className: "mt-0.5 block text-[10px] font-normal text-sky-100" }, gameLabel(support, "support", "description"))))), /* @__PURE__ */ React.createElement("label", { className: "mt-2 block text-xs font-bold text-sky-100" }, tr("teammate", "Teammate"), /* @__PURE__ */ React.createElement("select", { value: supportTargetUid, onChange: (event) => setSupportTargetUid(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-sky-400 bg-slate-900 p-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" }, /* @__PURE__ */ React.createElement("option", { value: "" }, tr("no_assist", "No assist this turn")), peerRoster.map((peer) => /* @__PURE__ */ React.createElement("option", { key: peer.uid, value: peer.uid }, peer.name || tr("classmate", "Classmate")))))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "concept_quest_commit_turn", onClick: () => answerIndex != null && writeChoice("questActions", { abilityId, roleId: myRole || "", answerIndex, submittedAt: Date.now(), ...quest.actionSchema === 1 ? { turnKey } : {}, ...supportTargetUid ? { supportId, supportTargetUid } : {} }), disabled: answerIndex == null, className: "min-h-12 w-full rounded-xl bg-emerald-700 px-4 py-2 font-black text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:opacity-50" }, tr("commit_turn", "Commit turn"))), myAction && /* @__PURE__ */ React.createElement("div", { role: "status", className: "mt-3 rounded-lg bg-emerald-950 p-2.5 text-center text-sm text-emerald-100" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, tr("committed_notice", "Turn committed. Discuss your reasoning while the co-GM resolves the round.")), talkPromptByAbility[myAction.abilityId] && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-emerald-200" }, talkPromptByAbility[myAction.abilityId]))), quest.phase === "complete" && /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border-2 border-yellow-300 bg-emerald-950 p-6 text-center", role: "status" }, /* @__PURE__ */ React.createElement("div", { className: "text-6xl", "aria-hidden": "true" }, "\u{1F3C6}"), /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black" }, tr("gate_cleared", "Mastery Gate cleared!")), /* @__PURE__ */ React.createElement("p", null, tr("class_won", "The class won by combining its ideas.")), debrief && /* @__PURE__ */ React.createElement(React.Fragment, null, debrief.completeHistory === false && /* @__PURE__ */ React.createElement("p", { "data-concept-quest-history-limit": true, className: "mt-3 text-sm text-emerald-100" }, tr("history_limit", "This older save no longer contains its earliest rounds. These totals include the available saved rounds and all new rounds.")), /* @__PURE__ */ React.createElement("div", { className: "mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3" }, /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.accuracy, "%"), tr("accuracy", "Accuracy")), /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.combos), tr("combos", "Combos")), /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.roleSynergies), tr("role_synergies", "Role synergies")), /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.peerAssists), tr("peer_assists", "Peer assists")), /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.puzzlesSolved), tr("puzzles", "Puzzles")), /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.rounds), tr("rounds", "Rounds"))), debrief.strongestConcept && /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-sm text-emerald-100" }, tr("strongest_concept", "Strongest concept: {concept} ({accuracy}%)", { concept: debrief.strongestConcept.concept, accuracy: debrief.strongestConcept.accuracy })), debrief.needsReview && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-amber-200" }, tr("worth_revisiting", "Worth revisiting together: {concept} ({accuracy}%)", { concept: debrief.needsReview.concept, accuracy: debrief.needsReview.accuracy })), Array.isArray(debrief.conceptBreakdown) && debrief.conceptBreakdown.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-3 grid grid-cols-1 gap-1.5 text-left text-xs sm:grid-cols-2" }, debrief.conceptBreakdown.map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.concept, className: "flex items-center justify-between gap-2 rounded-lg bg-emerald-900/70 px-2.5 py-1.5" }, /* @__PURE__ */ React.createElement("span", null, entry.concept), /* @__PURE__ */ React.createElement("strong", null, entry.accuracy, "%")))))), quest.phase === "defeat" && /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border-2 border-rose-400 bg-rose-950 p-6 text-center", role: "alert" }, /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black" }, tr("regroup_title", "The party needs a regroup")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-rose-100" }, tr("regroup_body_rally", "Ask your teacher to Rally (+3 HP) or use a healing item to revive the party\u2014this is a team regroup, not an individual loss."))), /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border border-slate-700 bg-slate-900 p-4" }, /* @__PURE__ */ React.createElement("h3", { className: "font-black" }, tr("shared_inventory", "Shared inventory")), quest.inventory.length ? /* @__PURE__ */ React.createElement("ul", { className: "mt-2 space-y-2 text-sm" }, quest.inventory.map((item, index) => /* @__PURE__ */ React.createElement("li", { key: `${item.id}-${index}`, className: "rounded-lg bg-slate-800 p-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, item.emoji, " "), /* @__PURE__ */ React.createElement("strong", null, item.name), " \u2014 ", item.description))) : /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm text-slate-300" }, tr("inventory_empty", "Items awarded or generated by the teacher appear here."))))));
+  })), peerRoster.length > 2 && /* @__PURE__ */ React.createElement("p", { "data-cq-shared-turn": true, className: "text-xs text-slate-200" }, tr2("shared_turn_note", "Your class shares each turn: hits, healing, and shields depend on the share of correct answers.")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, currentRoom.challenge.options.map((option, index) => /* @__PURE__ */ React.createElement("label", { key: index, "data-help-key": "concept_quest_answer_choice", className: `flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border p-2 text-sm ${answerIndex === index ? "border-yellow-300 bg-yellow-950" : "border-slate-600 bg-slate-800 hover:bg-slate-700/70"}` }, /* @__PURE__ */ React.createElement("input", { type: "radio", name: "concept-quest-answer", checked: answerIndex === index, onChange: () => setAnswerIndex(index), className: "mt-1 h-4 w-4 shrink-0 accent-yellow-400" }), /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1 whitespace-pre-wrap break-words" }, /* @__PURE__ */ React.createElement("span", { className: "mr-2 font-bold" }, String.fromCharCode(65 + index), "."), " ", _cqLiveMd().inline(option), currentRoom.challenge.options_en?.[index] && /* @__PURE__ */ React.createElement("span", { "data-concept-quest-option-translation": index, className: "mt-1 block text-sm italic text-slate-300" }, _cqLiveMd().inline(currentRoom.challenge.options_en[index])), currentRoom.challenge.optionImageUrls?.[index] && /* @__PURE__ */ React.createElement("img", { "data-concept-quest-option-image": index, src: currentRoom.challenge.optionImageUrls[index], alt: currentRoom.challenge.optionImageAltTexts?.[index] || tr2("no_image_description", "No visual description provided."), loading: "lazy", decoding: "async", className: "mt-2 max-h-40 w-full rounded bg-white object-contain" }))))), peerRoster.length > 0 && /* @__PURE__ */ React.createElement("div", { "data-cq-peer-support": true, "data-help-key": "concept_quest_peer_support", className: "rounded-xl border border-sky-500/40 bg-sky-950/50 p-3" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-sky-100" }, tr2("support_teammate", "Support a teammate")), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-sky-200" }, tr2("support_optional", "Optional: a correct response can help one classmate this turn.")), /* @__PURE__ */ React.createElement("div", { className: "mt-2 grid grid-cols-3 gap-1.5" }, (quest.supports || engine.SUPPORTS || []).map((support) => /* @__PURE__ */ React.createElement("button", { key: support.id, type: "button", onClick: () => setSupportId(support.id), "aria-pressed": supportId === support.id, className: `min-h-11 rounded-lg border p-1.5 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${supportId === support.id ? "border-sky-300 bg-sky-800 text-white" : "border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"}` }, /* @__PURE__ */ React.createElement("span", { className: "block font-bold" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, support.emoji, " "), gameLabel(support, "support")), /* @__PURE__ */ React.createElement("span", { className: "mt-0.5 block text-[10px] font-normal text-sky-100" }, gameLabel(support, "support", "description"))))), /* @__PURE__ */ React.createElement("label", { className: "mt-2 block text-xs font-bold text-sky-100" }, tr2("teammate", "Teammate"), /* @__PURE__ */ React.createElement("select", { value: supportTargetUid, onChange: (event) => setSupportTargetUid(event.target.value), className: "mt-1 min-h-11 w-full rounded-lg border border-sky-400 bg-slate-900 p-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" }, /* @__PURE__ */ React.createElement("option", { value: "" }, tr2("no_assist", "No assist this turn")), peerRoster.map((peer) => /* @__PURE__ */ React.createElement("option", { key: peer.uid, value: peer.uid }, peer.name || tr2("classmate", "Classmate")))))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "concept_quest_commit_turn", onClick: () => answerIndex != null && writeChoice("questActions", { abilityId, roleId: myRole || "", answerIndex, submittedAt: Date.now(), ...quest.actionSchema === 1 ? { turnKey } : {}, ...supportTargetUid ? { supportId, supportTargetUid } : {} }), disabled: answerIndex == null, className: "min-h-12 w-full rounded-xl bg-emerald-700 px-4 py-2 font-black text-white hover:bg-emerald-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:opacity-50" }, tr2("commit_turn", "Commit turn"))), myAction && /* @__PURE__ */ React.createElement("div", { role: "status", className: "mt-3 rounded-lg bg-emerald-950 p-2.5 text-center text-sm text-emerald-100" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold" }, tr2("committed_notice", "Turn committed. Discuss your reasoning while the co-GM resolves the round.")), talkPromptByAbility[myAction.abilityId] && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-xs text-emerald-200" }, talkPromptByAbility[myAction.abilityId]))), quest.phase === "complete" && /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border-2 border-yellow-300 bg-emerald-950 p-6 text-center", role: "status" }, /* @__PURE__ */ React.createElement("div", { className: "text-6xl", "aria-hidden": "true" }, "\u{1F3C6}"), /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black" }, tr2("gate_cleared", "Mastery Gate cleared!")), /* @__PURE__ */ React.createElement("p", null, tr2("class_won", "The class won by combining its ideas.")), debrief && /* @__PURE__ */ React.createElement(React.Fragment, null, debrief.completeHistory === false && /* @__PURE__ */ React.createElement("p", { "data-concept-quest-history-limit": true, className: "mt-3 text-sm text-emerald-100" }, tr2("history_limit", "This older save no longer contains its earliest rounds. These totals include the available saved rounds and all new rounds.")), /* @__PURE__ */ React.createElement("div", { className: "mt-4 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3" }, /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.accuracy, "%"), tr2("accuracy", "Accuracy")), /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.combos), tr2("combos", "Combos")), /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.roleSynergies), tr2("role_synergies", "Role synergies")), /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.peerAssists), tr2("peer_assists", "Peer assists")), /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.puzzlesSolved), tr2("puzzles", "Puzzles")), /* @__PURE__ */ React.createElement("span", { className: "rounded-lg bg-emerald-900 p-2" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-xl" }, debrief.rounds), tr2("rounds", "Rounds"))), debrief.strongestConcept && /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-sm text-emerald-100" }, tr2("strongest_concept", "Strongest concept: {concept} ({accuracy}%)", { concept: debrief.strongestConcept.concept, accuracy: debrief.strongestConcept.accuracy })), debrief.needsReview && /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-amber-200" }, tr2("worth_revisiting", "Worth revisiting together: {concept} ({accuracy}%)", { concept: debrief.needsReview.concept, accuracy: debrief.needsReview.accuracy })), Array.isArray(debrief.conceptBreakdown) && debrief.conceptBreakdown.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-3 grid grid-cols-1 gap-1.5 text-left text-xs sm:grid-cols-2" }, debrief.conceptBreakdown.map((entry) => /* @__PURE__ */ React.createElement("li", { key: entry.concept, className: "flex items-center justify-between gap-2 rounded-lg bg-emerald-900/70 px-2.5 py-1.5" }, /* @__PURE__ */ React.createElement("span", null, entry.concept), /* @__PURE__ */ React.createElement("strong", null, entry.accuracy, "%")))))), quest.phase === "defeat" && /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border-2 border-rose-400 bg-rose-950 p-6 text-center", role: "alert" }, /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black" }, tr2("regroup_title", "The party needs a regroup")), /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-rose-100" }, tr2("regroup_body_rally", "Ask your teacher to Rally (+3 HP) or use a healing item to revive the party\u2014this is a team regroup, not an individual loss."))), /* @__PURE__ */ React.createElement("div", { className: "rounded-2xl border border-slate-700 bg-slate-900 p-4" }, /* @__PURE__ */ React.createElement("h3", { className: "font-black" }, tr2("shared_inventory", "Shared inventory")), quest.inventory.length ? /* @__PURE__ */ React.createElement("ul", { className: "mt-2 space-y-2 text-sm" }, quest.inventory.map((item, index) => /* @__PURE__ */ React.createElement("li", { key: `${item.id}-${index}`, className: "rounded-lg bg-slate-800 p-2" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, item.emoji, " "), /* @__PURE__ */ React.createElement("strong", null, item.name), " \u2014 ", item.description))) : /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm text-slate-300" }, tr2("inventory_empty", "Items awarded or generated by the teacher appear here."))))));
 });
 function alloLiveEscapeHints(puzzle, progress = {}) {
   if (!puzzle) return { steps: [], level: 0, key: "" };
@@ -5184,7 +5196,7 @@ const ClassicEscapeRoomTeacherControls = React.memo(({ sessionData, activeSessio
   )));
 });
 const ConceptQuestTeacherControlsLoader = React.memo((props) => {
-  const tr = (key, fallback) => {
+  const tr2 = (key, fallback) => {
     const fullKey = `concept_quest.${key}`;
     const translated = typeof props.t === "function" ? props.t(fullKey) : "";
     return typeof translated === "string" && translated && translated !== fullKey ? translated : fallback;
@@ -5241,12 +5253,12 @@ const ConceptQuestTeacherControlsLoader = React.memo((props) => {
   const ConceptControls = window.AlloModules?.ConceptQuestTeacherControls;
   if (ready && ConceptControls) return /* @__PURE__ */ React.createElement(ConceptControls, { ...props });
   if (loadFailed) {
-    return /* @__PURE__ */ React.createElement("div", { role: "alert", className: "mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950" }, /* @__PURE__ */ React.createElement("span", null, tr("teacher_controls_load_failed", "Concept Quest co-GM controls could not load. Check your connection and retry.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+    return /* @__PURE__ */ React.createElement("div", { role: "alert", className: "mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950" }, /* @__PURE__ */ React.createElement("span", null, tr2("teacher_controls_load_failed", "Concept Quest co-GM controls could not load. Check your connection and retry.")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       setLoadFailed(false);
       setRetryCount((c) => c + 1);
-    }, className: "min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" }, tr("retry", "Retry")));
+    }, className: "min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" }, tr2("retry", "Retry")));
   }
-  return /* @__PURE__ */ React.createElement("div", { role: "status", className: "rounded-xl bg-indigo-50 p-4 text-indigo-800" }, tr("loading_teacher_controls", "Loading Concept Quest co-GM controls\u2026"));
+  return /* @__PURE__ */ React.createElement("div", { role: "status", className: "rounded-xl bg-indigo-50 p-4 text-indigo-800" }, tr2("loading_teacher_controls", "Loading Concept Quest co-GM controls\u2026"));
 });
 const EscapeRoomTeacherControls = React.memo((props) => {
   if (props.sessionData?.escapeRoomState?.mode === "lesson-board") return /* @__PURE__ */ React.createElement(LessonBoardLoader, { variant: "Teacher", ...props });
@@ -5380,7 +5392,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
   const addConfidencePatternRule = (pattern) => {
     const seed = [currentQuestionIndex].concat(_gradableIdxs.filter((i) => i !== currentQuestionIndex).slice(0, 1));
     if (seed.length < 2) {
-      if (typeof window !== "undefined" && window.AlloFlowUX) window.AlloFlowUX.toast(_alloW2DT("teacher.ui.confidence_rules_need_at_least_2", "Confidence rules need at least 2 gradable questions in this quiz."), "info");
+      if (typeof window !== "undefined" && window.AlloFlowUX) window.AlloFlowUX.toast(tr("teacher.ui.confidence_rules_need_at_least_2", "Confidence rules need at least 2 gradable questions in this quiz."), "info");
       return;
     }
     const firstGroup = groupEntriesForRouting[0] && groupEntriesForRouting[0][0] || "";
@@ -5929,7 +5941,7 @@ Return only JSON: {"title":"...","description":"...","effect":"narrative|rally|e
   const handleEndQuiz = async () => {
     const sessionRef = doc(db, "artifacts", appId2, "public", "data", "sessions", activeSessionCode);
     if (await writeQuiz(sessionRef, { "quizState.isActive": false, "quizState.phase": "closed", "quizState.endedAt": Date.now() })) {
-      addToast?.(t("quiz.session_ended_success") || "Session ended successfully.", "success");
+      addToast?.(tr("quiz.session_ended_success", "Session ended successfully.", void 0, t), "success");
     }
   };
   const handleModeChange = async (e, nextDifficulty = bossDifficulty, restart = false) => {
@@ -7850,7 +7862,7 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
   const handleExportStudySheet = () => {
     const rigorApi = typeof window !== "undefined" ? window.AlloModules?.SocraticRigor : null;
     if (!rigorApi || typeof rigorApi.buildSocraticStudySheetHtml !== "function") {
-      if (addToast) addToast("Socratic Study Sheet exporter is still loading.", "info");
+      if (addToast) addToast(tr("teacher_ui.socratic_exporter_loading", "Socratic Study Sheet exporter is still loading."), "info");
       return;
     }
     const html = rigorApi.buildSocraticStudySheetHtml({
@@ -7887,7 +7899,7 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Socratic Study Sheet exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.socratic_sheet_exported", "Socratic Study Sheet exported."), "success");
     } catch (_) {
     }
   };
@@ -8021,7 +8033,7 @@ const DbqReviewCard = React.memo(({ item, studentName, studentId, studentRespons
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("DBQ Portfolio exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.dbq_portfolio_exported", "DBQ Portfolio exported."), "success");
     } catch (_) {
     }
   };
@@ -8222,7 +8234,7 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Activity Portfolio exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.activity_portfolio_exported", "Activity Portfolio exported."), "success");
     } catch (_) {
     }
   };
@@ -8760,7 +8772,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Writing Scaffolds portfolio exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.writing_scaffolds_exported", "Writing Scaffolds portfolio exported."), "success");
     } catch (_) {
     }
   };
@@ -8867,7 +8879,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Math Lab portfolio exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.math_lab_exported", "Math Lab portfolio exported."), "success");
     } catch (_) {
     }
   };
@@ -8981,7 +8993,7 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Concept Sort portfolio exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.concept_sort_exported", "Concept Sort portfolio exported."), "success");
     } catch (_) {
     }
   };
@@ -9098,7 +9110,7 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Timeline portfolio exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.timeline_exported", "Timeline portfolio exported."), "success");
     } catch (_) {
     }
   };
@@ -9936,7 +9948,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Quiz portfolio exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.quiz_exported", "Quiz portfolio exported."), "success");
     } catch (_) {
     }
   };
@@ -10043,7 +10055,7 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Outline study sheet exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.outline_exported", "Outline study sheet exported."), "success");
     } catch (_) {
     }
   };
@@ -10154,7 +10166,7 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Applied Challenge portfolio exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.applied_challenge_exported", "Applied Challenge portfolio exported."), "success");
     } catch (_) {
     }
   };
@@ -10390,7 +10402,7 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Notebook HTML exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.notebook_html_exported", "Notebook HTML exported."), "success");
     } catch (_) {
     }
   };
@@ -10541,7 +10553,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Memory Aid HTML exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.memory_aid_html_exported", "Memory Aid HTML exported."), "success");
     } catch (_) {
     }
   };
@@ -10637,7 +10649,7 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Vocabulary study sheet exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.vocab_study_sheet_exported", "Vocabulary study sheet exported."), "success");
     } catch (_) {
     }
   };
@@ -10843,7 +10855,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Adapted Reading HTML exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.adapted_reading_html_exported", "Adapted Reading HTML exported."), "success");
     } catch (_) {
     }
   };
@@ -10948,7 +10960,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Directions checklist HTML exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.directions_checklist_html_exported", "Directions checklist HTML exported."), "success");
     } catch (_) {
     }
   };
@@ -11291,7 +11303,7 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
   const handleExportPortfolio = () => {
     const rigorApi = typeof window !== "undefined" ? window.AlloModules?.PersonaRigor : null;
     if (!rigorApi || typeof rigorApi.buildInquiryPortfolioHtml !== "function") {
-      if (addToast) addToast("Inquiry Portfolio exporter is still loading.", "info");
+      if (addToast) addToast(tr("teacher_ui.inquiry_exporter_loading", "Inquiry Portfolio exporter is still loading."), "info");
       return;
     }
     const subject = String(item.title || "").replace(/^Reflection:\s*/i, "").trim() || "Historical Interview";
@@ -11332,7 +11344,7 @@ Evidence: "${entry.evidence}"${entry.evidenceFound ? " [Verified in source]" : "
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast("Persona Inquiry Portfolio exported.", "success");
+      if (addToast) addToast(tr("teacher_ui.persona_inquiry_exported", "Persona Inquiry Portfolio exported."), "success");
     } catch (_) {
     }
   };
@@ -11448,9 +11460,9 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
     if (copied) {
       setCopiedBlurb(true);
       setTimeout(() => setCopiedBlurb(false), 2200);
-      if (addToast) addToast("Teacher writing summary copied to clipboard.", "success");
+      if (addToast) addToast(tr("teacher_ui.writing_summary_copied", "Teacher writing summary copied to clipboard."), "success");
     } else {
-      if (addToast) addToast("Could not copy automatically \u2014 export the HTML portfolio instead.", "info");
+      if (addToast) addToast(tr("teacher_ui.copy_failed_export_html", "Could not copy automatically \u2014 export the HTML portfolio instead."), "info");
     }
   };
   return /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-testid": "teacher-adventure-writing-review", "data-help-key": "review_card_overview" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full border border-purple-200" }, rigorLabel), convLabel && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold bg-amber-50 text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-200" }, convLabel), portfolio.gradeLabel && /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200" }, portfolio.gradeLabel), /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full border border-slate-200" }, "Level ", portfolio.level), (portfolio.standards || []).slice(0, 5).map((s, i) => /* @__PURE__ */ React.createElement("span", { key: i, className: "text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200" }, s.code || s))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, (portfolio.hasRubricData || portfolio.choiceEvaluatedCount > 0) && /* @__PURE__ */ React.createElement(
@@ -11611,11 +11623,11 @@ const ClassNotebookSection = React.memo(({ dashboardData, callGemini, addToast, 
   const handleGenerateClassInsights = React.useCallback(async () => {
     const _aiReady = _teacherAiReady(callGemini, "text");
     if (!_aiReady) {
-      addToast(t("dashboard.class_notebook.no_ai") || "AI is not available right now.", "warning");
+      addToast(tr("dashboard.class_notebook.no_ai", "AI is not available right now.", void 0, t), "warning");
       return;
     }
     if (agg.studentsWithNotebook < 2) {
-      addToast(t("dashboard.class_notebook.need_more_students") || "Need at least 2 students with notebook entries to surface class patterns.", "info");
+      addToast(tr("dashboard.class_notebook.need_more_students", "Need at least 2 students with notebook entries to surface class patterns.", void 0, t), "info");
       return;
     }
     setInsightsLoading(true);
@@ -11692,7 +11704,7 @@ Return ONLY JSON:
       setInsights(parsed);
     } catch (e) {
       console.warn("[ClassNotebookInsights] failed", e);
-      addToast(t("dashboard.class_notebook.error") || "Could not generate class insights right now. Try again in a moment.", "error");
+      addToast(tr("dashboard.class_notebook.error", "Could not generate class insights right now. Try again in a moment.", void 0, t), "error");
     } finally {
       setInsightsLoading(false);
     }
@@ -12091,7 +12103,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       next.set(key, [...list, { id: "c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), text: trimmed, timestamp: (/* @__PURE__ */ new Date()).toISOString() }]);
       return next;
     });
-    if (addToast) addToast(t("dashboard.comments.saved") || "Comment saved.", "success");
+    if (addToast) addToast(tr("dashboard.comments.saved", "Comment saved.", void 0, t), "success");
   };
   const deleteComment = (studentId, resourceId, commentId) => {
     setTeacherComments((prev) => {
@@ -12137,7 +12149,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       }
       return next;
     });
-    if (addToast) addToast(overrideData && (overrideData.score || overrideData.note) ? gradeText("saved", "Teacher grade override saved.") : gradeText("cleared", "Teacher grade override cleared."), "success");
+    if (addToast) addToast(overrideData && (overrideData.score || overrideData.note) ? tr("teacher.grade_review.saved", "Teacher grade override saved.", void 0, t) : tr("teacher.grade_review.cleared", "Teacher grade override cleared.", void 0, t), "success");
   }, [addToast, gradeText]);
   const [studentFilter, setStudentFilter] = useState("all");
   const [studentSearch, setStudentSearch] = useState("");
@@ -12242,7 +12254,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const handleBulkExportTriageSummaryHtml = () => {
     const students = getCurrentFilteredStudents();
     if (students.length === 0) {
-      if (addToast) addToast(t("dashboard.bulk.no_students_in_filter") || "No students in the current filter.", "info");
+      if (addToast) addToast(tr("dashboard.bulk.no_students_in_filter", "No students in the current filter.", void 0, t), "info");
       return;
     }
     const dateStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
@@ -12262,14 +12274,14 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast(`Exported support triage sheet for ${students.length} student${students.length === 1 ? "" : "s"}.`, "success");
+      if (addToast) addToast(students.length === 1 ? tr("teacher_ui.exported_triage_one", "Exported support triage sheet for {count} student.", { count: students.length }, t) : tr("teacher_ui.exported_triage_many", "Exported support triage sheet for {count} students.", { count: students.length }, t), "success");
     } catch (_) {
     }
   };
   const handleBulkExportMasterPortfoliosHtml = () => {
     const students = getCurrentFilteredStudents();
     if (students.length === 0) {
-      if (addToast) addToast(t("dashboard.bulk.no_students_in_filter") || "No students in the current filter.", "info");
+      if (addToast) addToast(tr("dashboard.bulk.no_students_in_filter", "No students in the current filter.", void 0, t), "info");
       return;
     }
     const dateStr = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
@@ -12292,7 +12304,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast(`Exported master conference portfolios for ${students.length} student${students.length === 1 ? "" : "s"}.`, "success");
+      if (addToast) addToast(students.length === 1 ? tr("teacher_ui.exported_master_portfolios_one", "Exported master conference portfolios for {count} student.", { count: students.length }, t) : tr("teacher_ui.exported_master_portfolios_many", "Exported master conference portfolios for {count} students.", { count: students.length }, t), "success");
     } catch (_) {
     }
   };
@@ -12319,14 +12331,14 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast(`Exported full learning portfolio for ${student.studentNickname || "student"}.`, "success");
+      if (addToast) addToast(tr("teacher_ui.exported_full_portfolio_for", "Exported full learning portfolio for {name}.", { name: student.studentNickname || tr("common.student", "student", void 0, t) }, t), "success");
     } catch (_) {
     }
   };
   const handleBulkMarkGraded = () => {
     const students = getCurrentFilteredStudents();
     if (students.length === 0) {
-      if (addToast) addToast(t("dashboard.bulk.no_students_in_filter") || "No students in the current filter.", "info");
+      if (addToast) addToast(tr("dashboard.bulk.no_students_in_filter", "No students in the current filter.", void 0, t), "info");
       return;
     }
     const ids = students.map((s) => s.id);
@@ -12339,14 +12351,14 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           added++;
         }
       });
-      if (addToast) addToast(t("dashboard.bulk.marked_graded", { count: added }) || `Marked ${added} student${added === 1 ? "" : "s"} graded.`, "success");
+      if (addToast) addToast(tr("dashboard.bulk.marked_graded", added === 1 ? "Marked {count} student graded." : "Marked {count} students graded.", { count: added }, t), "success");
       return next;
     });
   };
   const handleBulkUnmarkGraded = () => {
     const students = getCurrentFilteredStudents();
     if (students.length === 0) {
-      if (addToast) addToast(t("dashboard.bulk.no_students_in_filter") || "No students in the current filter.", "info");
+      if (addToast) addToast(tr("dashboard.bulk.no_students_in_filter", "No students in the current filter.", void 0, t), "info");
       return;
     }
     const ids = new Set(students.map((s) => s.id));
@@ -12359,7 +12371,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           removed++;
         }
       });
-      if (addToast) addToast(t("dashboard.bulk.unmarked_graded", { count: removed }) || `Cleared graded flag on ${removed} student${removed === 1 ? "" : "s"}.`, "info");
+      if (addToast) addToast(tr("dashboard.bulk.unmarked_graded", removed === 1 ? "Cleared graded flag on {count} student." : "Cleared graded flag on {count} students.", { count: removed }, t), "info");
       return next;
     });
   };
@@ -12386,12 +12398,12 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       `${student.studentNickname || "Student"} \u2014 Adventure Writing Portfolio`,
       bodyHtml
     );
-    if (addToast) addToast("Adventure writing portfolio downloaded.", "success");
+    if (addToast) addToast(tr("teacher_ui.adventure_portfolio_downloaded", "Adventure writing portfolio downloaded.", void 0, t), "success");
   };
   const handleBulkExportAdventurePortfolios = () => {
     const students = getCurrentFilteredStudents().filter((s) => !!_tdGetStudentLatestAdventure(s));
     if (students.length === 0) {
-      if (addToast) addToast("No filtered students have Adventure sessions to export.", "info");
+      if (addToast) addToast(tr("teacher_ui.no_filtered_adventure_sessions", "No filtered students have Adventure sessions to export.", void 0, t), "info");
       return;
     }
     const sections = students.map((student, idx) => {
@@ -12406,12 +12418,12 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       `Class Adventure Writing Portfolios (${students.length} students)`,
       `<header style="margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #cbd5e1;"><h1 style="margin:0;font-size:20px;">Class Adventure Writing Portfolios</h1><p style="margin:4px 0 0;font-size:12px;color:#475569;">${students.length} student${students.length === 1 ? "" : "s"} \xB7 Exported ${(/* @__PURE__ */ new Date()).toLocaleDateString()} \xB7 Print or Save as PDF from your browser.</p></header>${sections}`
     );
-    if (addToast) addToast(`Exported ${students.length} Adventure writing portfolio${students.length === 1 ? "" : "s"}.`, "success");
+    if (addToast) addToast(students.length === 1 ? tr("teacher_ui.exported_adventure_portfolios_one", "Exported {count} Adventure writing portfolio.", { count: students.length }, t) : tr("teacher_ui.exported_adventure_portfolios_many", "Exported {count} Adventure writing portfolios.", { count: students.length }, t), "success");
   };
   const handleBulkExportPersonaPortfolios = () => {
     const rigorApi = typeof window !== "undefined" ? window.AlloModules?.PersonaRigor : null;
     if (!rigorApi || typeof rigorApi.buildClassroomInquiryPortfoliosHtml !== "function") {
-      if (addToast) addToast("Persona Inquiry Portfolio exporter is still loading.", "info");
+      if (addToast) addToast(tr("teacher_ui.persona_exporter_loading", "Persona Inquiry Portfolio exporter is still loading.", void 0, t), "info");
       return;
     }
     const entries = [];
@@ -12446,7 +12458,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       });
     });
     if (entries.length === 0) {
-      if (addToast) addToast("No filtered students have Persona reflections or Role Swaps to export.", "info");
+      if (addToast) addToast(tr("teacher_ui.no_filtered_persona_reflections", "No filtered students have Persona reflections or Role Swaps to export.", void 0, t), "info");
       return;
     }
     const html = rigorApi.buildClassroomInquiryPortfoliosHtml(entries, {
@@ -12468,14 +12480,14 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast(`Exported ${entries.length} Persona inquiry portfolio${entries.length === 1 ? "" : "s"}.`, "success");
+      if (addToast) addToast(entries.length === 1 ? tr("teacher_ui.exported_persona_portfolios_one", "Exported {count} Persona inquiry portfolio.", { count: entries.length }, t) : tr("teacher_ui.exported_persona_portfolios_many", "Exported {count} Persona inquiry portfolios.", { count: entries.length }, t), "success");
     } catch (_) {
     }
   };
   const handleBulkExportSocraticSheets = () => {
     const rigorApi = typeof window !== "undefined" ? window.AlloModules?.SocraticRigor : null;
     if (!rigorApi || typeof rigorApi.buildClassroomStudySheetsHtml !== "function") {
-      if (addToast) addToast("Socratic Study Sheet exporter is still loading.", "info");
+      if (addToast) addToast(tr("teacher_ui.socratic_exporter_loading", "Socratic Study Sheet exporter is still loading."), "info");
       return;
     }
     const entries = [];
@@ -12507,7 +12519,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       });
     });
     if (entries.length === 0) {
-      if (addToast) addToast("No filtered students have submitted Socratic check-ins or offline study notes to export.", "info");
+      if (addToast) addToast(tr("teacher_ui.no_filtered_socratic_notes", "No filtered students have submitted Socratic check-ins or offline study notes to export.", void 0, t), "info");
       return;
     }
     const html = rigorApi.buildClassroomStudySheetsHtml(entries, {
@@ -12529,7 +12541,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast(`Exported ${entries.length} Socratic study sheet${entries.length === 1 ? "" : "s"}.`, "success");
+      if (addToast) addToast(entries.length === 1 ? tr("teacher_ui.exported_socratic_sheets_one", "Exported {count} Socratic study sheet.", { count: entries.length }, t) : tr("teacher_ui.exported_socratic_sheets_many", "Exported {count} Socratic study sheets.", { count: entries.length }, t), "success");
     } catch (_) {
     }
   };
@@ -12560,7 +12572,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       });
     });
     if (entries.length === 0) {
-      if (addToast) addToast("No filtered students have DBQ submissions to export.", "info");
+      if (addToast) addToast(tr("teacher_ui.no_filtered_dbq_submissions", "No filtered students have DBQ submissions to export.", void 0, t), "info");
       return;
     }
     const dbqHelpers = typeof window !== "undefined" ? window.AlloModules?.DbqView?.helpers : null;
@@ -12588,14 +12600,14 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast(`Exported ${entries.length} DBQ portfolio${entries.length === 1 ? "" : "s"}.`, "success");
+      if (addToast) addToast(entries.length === 1 ? tr("teacher_ui.exported_dbq_portfolios_one", "Exported {count} DBQ portfolio.", { count: entries.length }, t) : tr("teacher_ui.exported_dbq_portfolios_many", "Exported {count} DBQ portfolios.", { count: entries.length }, t), "success");
     } catch (_) {
     }
   };
   const handleBulkExportNotebooksHtml = () => {
     const students = getCurrentFilteredStudents().filter((s) => (s.history || []).some((h) => h && (h.type === "note-taking" || h.type === "anchor-chart")));
     if (students.length === 0) {
-      if (addToast) addToast(t("dashboard.bulk.no_notebook_students") || "No students in the current filter have notebook entries.", "info");
+      if (addToast) addToast(tr("dashboard.bulk.no_notebook_students", "No students in the current filter have notebook entries.", void 0, t), "info");
       return;
     }
     const esc = _tdEscapeHtml;
@@ -12667,21 +12679,21 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
         } catch (_) {
         }
       }, 1e3);
-      if (addToast) addToast(`Exported HTML study packs for ${students.length} student${students.length === 1 ? "" : "s"}.`, "success");
+      if (addToast) addToast(students.length === 1 ? tr("teacher_ui.exported_html_study_packs_one", "Exported HTML study packs for {count} student.", { count: students.length }, t) : tr("teacher_ui.exported_html_study_packs_many", "Exported HTML study packs for {count} students.", { count: students.length }, t), "success");
     } catch (_) {
     }
   };
   const handleBulkExportNotebooksPDF = async () => {
     const students = getCurrentFilteredStudents().filter((s) => (s.history || []).some((h) => h && (h.type === "note-taking" || h.type === "anchor-chart")));
     if (students.length === 0) {
-      if (addToast) addToast(t("dashboard.bulk.no_notebook_students") || "No students in the current filter have notebook entries.", "info");
+      if (addToast) addToast(tr("dashboard.bulk.no_notebook_students", "No students in the current filter have notebook entries.", void 0, t), "info");
       return;
     }
     if (!window.jspdf) {
-      if (addToast) addToast(t("dashboard.bulk.pdf_unavailable") || "PDF library not loaded.", "error");
+      if (addToast) addToast(tr("dashboard.bulk.pdf_unavailable", "PDF library not loaded.", void 0, t), "error");
       return;
     }
-    if (addToast) addToast(t("dashboard.bulk.generating_notebooks_pdf", { count: students.length }) || `Generating notebook PDF for ${students.length} student${students.length === 1 ? "" : "s"}...`, "info");
+    if (addToast) addToast(tr("dashboard.bulk.generating_notebooks_pdf", students.length === 1 ? "Generating notebook PDF for {count} student..." : "Generating notebook PDF for {count} students...", { count: students.length }, t), "info");
     const { jsPDF } = window.jspdf;
     const doc2 = new jsPDF();
     const escapeHtml = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -12739,7 +12751,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       await doc2.html(container, {
         callback: (d) => {
           d.save(`class_notebooks_${(/* @__PURE__ */ new Date()).toISOString().split("T")[0]}.pdf`);
-          if (addToast) addToast(t("dashboard.bulk.notebooks_pdf_saved") || "Class notebooks PDF saved.", "success");
+          if (addToast) addToast(tr("dashboard.bulk.notebooks_pdf_saved", "Class notebooks PDF saved.", void 0, t), "success");
         },
         x: 8,
         y: 8,
@@ -12747,22 +12759,22 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
         windowWidth: 800
       });
     } catch (err) {
-      if (addToast) addToast(_alloW2DT("teacher.ui.pdf_error", "PDF error:") + " " + err.message, "error");
+      if (addToast) addToast(tr("teacher.ui.pdf_error", "PDF error:") + " " + err.message, "error");
     }
     document.body.removeChild(container);
   };
   const handleBulkGenerateFeedback = async () => {
     const students = getCurrentFilteredStudents().filter((s) => (s.history || []).some((h) => h && h.type === "note-taking"));
     if (students.length === 0) {
-      if (addToast) addToast(t("dashboard.bulk.no_notebook_students") || "No students with note-taking entries in the current filter.", "info");
+      if (addToast) addToast(tr("dashboard.bulk.no_notebook_students", "No students with note-taking entries in the current filter.", void 0, t), "info");
       return;
     }
     const _bulkAiReady = _teacherAiReady(callGemini, "text");
     if (!_bulkAiReady) {
-      if (addToast) addToast(t("dashboard.bulk.no_ai") || "AI is not available.", "warning");
+      if (addToast) addToast(tr("dashboard.bulk.no_ai", "AI is not available.", void 0, t), "warning");
       return;
     }
-    if (addToast) addToast(t("dashboard.bulk.generating_feedback", { count: students.length }) || `Generating feedback messages for ${students.length} student${students.length === 1 ? "" : "s"}...`, "info");
+    if (addToast) addToast(tr("dashboard.bulk.generating_feedback", students.length === 1 ? "Generating feedback messages for {count} student..." : "Generating feedback messages for {count} students...", { count: students.length }, t), "info");
     const results = [];
     for (const student of students) {
       const notes = (student.history || []).filter((h) => h && h.type === "note-taking").slice(0, 3);
@@ -12801,7 +12813,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       }
     }
     if (!window.jspdf) {
-      if (addToast) addToast(_alloW2DT("teacher.ui.pdf_library_not_loaded", "PDF library not loaded."), "error");
+      if (addToast) addToast(tr("teacher.ui.pdf_library_not_loaded", "PDF library not loaded."), "error");
       return;
     }
     const { jsPDF } = window.jspdf;
@@ -12829,7 +12841,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       await doc2.html(container, {
         callback: (d) => {
           d.save(`class_feedback_${(/* @__PURE__ */ new Date()).toISOString().split("T")[0]}.pdf`);
-          if (addToast) addToast(t("dashboard.bulk.feedback_pdf_saved") || "Feedback PDF saved.", "success");
+          if (addToast) addToast(tr("dashboard.bulk.feedback_pdf_saved", "Feedback PDF saved.", void 0, t), "success");
         },
         x: 8,
         y: 8,
@@ -12837,7 +12849,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         windowWidth: 800
       });
     } catch (err) {
-      if (addToast) addToast(_alloW2DT("teacher.ui.pdf_error", "PDF error:") + " " + err.message, "error");
+      if (addToast) addToast(tr("teacher.ui.pdf_error", "PDF error:") + " " + err.message, "error");
     }
     document.body.removeChild(container);
   };
@@ -12910,10 +12922,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
   };
   const handleExportResearchPDF = async () => {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-      if (addToast) addToast(_alloW2DT("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), "error");
+      if (addToast) addToast(tr("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), "error");
       return;
     }
-    addToast(_alloW2DT("teacher.ui.generating_research_report", "Generating research report..."), "info");
+    addToast(tr("teacher.ui.generating_research_report", "Generating research report..."), "info");
     const { jsPDF } = window.jspdf;
     const doc2 = new jsPDF();
     const date = (/* @__PURE__ */ new Date()).toLocaleDateString();
@@ -13143,7 +13155,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       await doc2.html(container, {
         callback: (doc3) => {
           doc3.save("alloflow_research_report_" + (/* @__PURE__ */ new Date()).toISOString().split("T")[0] + ".pdf");
-          addToast(_alloW2DT("teacher.ui.research_report_saved", "Research report saved!"), "success");
+          addToast(tr("teacher.ui.research_report_saved", "Research report saved!"), "success");
         },
         x: 10,
         y: 10,
@@ -13151,13 +13163,13 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         windowWidth: 800
       });
     } catch (err) {
-      addToast(_alloW2DT("teacher.ui.pdf_error", "PDF error:") + " " + err.message, "error");
+      addToast(tr("teacher.ui.pdf_error", "PDF error:") + " " + err.message, "error");
     }
     document.body.removeChild(container);
   };
   const handleExportAnalyticsPDF = async () => {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-      if (addToast) addToast(_alloW2DT("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), "error");
+      if (addToast) addToast(tr("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), "error");
       return;
     }
     addToast(t("dashboard.toasts.generating_report"), "info");
@@ -14750,7 +14762,7 @@ const alloCicoDownload = (filename, text) => {
   setTimeout(() => URL.revokeObjectURL(url), 1e3);
 };
 const CicoCardsView = ({ rosterKey, onBack }) => {
-  const tr = (k, fb) => {
+  const tr2 = (k, fb) => {
     const v = typeof window.__alloT === "function" ? window.__alloT(k) : null;
     return typeof v === "string" && v && v !== k ? v : fb;
   };
@@ -14846,7 +14858,7 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
   }, "aria-expanded": showSettings, className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200" }, _alloW2DT("teacher.ui.card_layout", "Card layout")), enrolled.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-help-key": "cico_mtss_triage_export", onClick: () => {
     alloCicoDownload("cico-mtss-triage-rows.csv", alloCicoTriageRows(cls, codenameByLearner));
     setNotice("MTSS Triage rows downloaded: each student's average over their last 10 rated days. Paste them into MTSS Triage and choose higher is better.");
-  }, className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Download, { size: 14 }), " ", _alloW2DT("teacher.ui.mtss_triage_rows", "MTSS Triage rows"))), showSettings && draft && /* @__PURE__ */ React.createElement("div", { "data-help-key": "cico_layout_settings", className: "rounded-xl border border-slate-200 p-3 grid gap-3 sm:grid-cols-3", "data-cico-settings": true }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 flex flex-col gap-1" }, _alloW2DT("teacher.ui.rating_times_one_per_line", "Rating times (one per line)"), /* @__PURE__ */ React.createElement("textarea", { value: draft.periods, onChange: (e) => setDraft(Object.assign({}, draft, { periods: e.target.value })), rows: 5, className: "px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" })), /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 flex flex-col gap-1" }, _alloW2DT("teacher.ui.expectations_one_per_line", "Expectations (one per line)"), /* @__PURE__ */ React.createElement("textarea", { value: draft.expectations, onChange: (e) => setDraft(Object.assign({}, draft, { expectations: e.target.value })), rows: 5, className: "px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 flex flex-col gap-1" }, _alloW2DT("teacher.ui.daily_goal", "Daily goal (%)"), /* @__PURE__ */ React.createElement("input", { type: "number", min: "1", max: "100", value: draft.goalPct, onChange: (e) => setDraft(Object.assign({}, draft, { goalPct: e.target.value })), className: "px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: saveSettings, className: btn + " bg-indigo-700 text-white hover:bg-indigo-800" }, _alloW2DT("teacher.ui.save_layout", "Save layout")))), !enrolled.length ? /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600" }, _alloW2DT("teacher.ui.no_cards_yet_add_a_student", "No cards yet. Add a student who has been placed in check-in/check-out by your team.")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-help-key": "cico_student_selector", className: "flex flex-wrap gap-2", role: "group", "aria-label": tr("teacher.cico_students_with_card_label", "Students with a card") }, enrolled.map((id) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "aria-pressed": id === active, onClick: () => setSelected(id), className: btn + (id === active ? " bg-indigo-700 text-white" : " bg-indigo-50 text-indigo-800 hover:bg-indigo-100") }, codenameByLearner[id]))), /* @__PURE__ */ React.createElement("div", { "data-help-key": "cico_day_checkin_controls", className: "flex flex-wrap items-end gap-3" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 flex flex-col gap-1" }, _alloW2DT("teacher.ui.day", "Day"), /* @__PURE__ */ React.createElement("input", { type: "date", value: date, max: alloCicoDate(), onChange: (e) => {
+  }, className: btn + " bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1" }, /* @__PURE__ */ React.createElement(Download, { size: 14 }), " ", _alloW2DT("teacher.ui.mtss_triage_rows", "MTSS Triage rows"))), showSettings && draft && /* @__PURE__ */ React.createElement("div", { "data-help-key": "cico_layout_settings", className: "rounded-xl border border-slate-200 p-3 grid gap-3 sm:grid-cols-3", "data-cico-settings": true }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 flex flex-col gap-1" }, _alloW2DT("teacher.ui.rating_times_one_per_line", "Rating times (one per line)"), /* @__PURE__ */ React.createElement("textarea", { value: draft.periods, onChange: (e) => setDraft(Object.assign({}, draft, { periods: e.target.value })), rows: 5, className: "px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" })), /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 flex flex-col gap-1" }, _alloW2DT("teacher.ui.expectations_one_per_line", "Expectations (one per line)"), /* @__PURE__ */ React.createElement("textarea", { value: draft.expectations, onChange: (e) => setDraft(Object.assign({}, draft, { expectations: e.target.value })), rows: 5, className: "px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 flex flex-col gap-1" }, _alloW2DT("teacher.ui.daily_goal", "Daily goal (%)"), /* @__PURE__ */ React.createElement("input", { type: "number", min: "1", max: "100", value: draft.goalPct, onChange: (e) => setDraft(Object.assign({}, draft, { goalPct: e.target.value })), className: "px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" })), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: saveSettings, className: btn + " bg-indigo-700 text-white hover:bg-indigo-800" }, _alloW2DT("teacher.ui.save_layout", "Save layout")))), !enrolled.length ? /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600" }, _alloW2DT("teacher.ui.no_cards_yet_add_a_student", "No cards yet. Add a student who has been placed in check-in/check-out by your team.")) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-help-key": "cico_student_selector", className: "flex flex-wrap gap-2", role: "group", "aria-label": tr2("teacher.cico_students_with_card_label", "Students with a card") }, enrolled.map((id) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "aria-pressed": id === active, onClick: () => setSelected(id), className: btn + (id === active ? " bg-indigo-700 text-white" : " bg-indigo-50 text-indigo-800 hover:bg-indigo-100") }, codenameByLearner[id]))), /* @__PURE__ */ React.createElement("div", { "data-help-key": "cico_day_checkin_controls", className: "flex flex-wrap items-end gap-3" }, /* @__PURE__ */ React.createElement("label", { className: "text-xs font-bold text-slate-700 flex flex-col gap-1" }, _alloW2DT("teacher.ui.day", "Day"), /* @__PURE__ */ React.createElement("input", { type: "date", value: date, max: alloCicoDate(), onChange: (e) => {
     if (alloCicoIsDate(e.target.value)) setDate(e.target.value);
   }, className: "px-2 py-1.5 rounded-lg border border-slate-400 text-sm" })), /* @__PURE__ */ React.createElement("label", { className: "text-sm text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!day.checkIn, onChange: () => toggle("checkIn") }), " ", _alloW2DT("teacher.ui.checked_in", "Checked in")), /* @__PURE__ */ React.createElement("label", { className: "text-sm text-slate-800 flex items-center gap-2" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: !!day.checkOut, onChange: () => toggle("checkOut") }), " ", _alloW2DT("teacher.ui.checked_out", "Checked out"))), /* @__PURE__ */ React.createElement("div", { className: "overflow-x-auto" }, /* @__PURE__ */ React.createElement("table", { "data-help-key": "cico_rating_grid", className: "text-xs border-collapse", "data-cico-grid": true }, /* @__PURE__ */ React.createElement("caption", { className: "sr-only" }, codenameByLearner[active], " ", _alloW2DT("teacher.ui.ratings_for", "ratings for"), " ", date, _alloW2DT("teacher.ui.2_met_the_expectation_1_partly", ": 2 met the expectation, 1 partly, 0 not yet. Choose a rating again to clear it.")), /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", { scope: "col", className: "text-left p-1 text-slate-600" }, _alloW2DT("teacher.ui.expectation", "Expectation")), cls.settings.periods.map((p, pi) => /* @__PURE__ */ React.createElement("th", { scope: "col", key: pi, className: "p-1 text-slate-700 font-bold whitespace-nowrap" }, p)))), /* @__PURE__ */ React.createElement("tbody", null, cls.settings.expectations.map((ex, ei) => /* @__PURE__ */ React.createElement("tr", { key: ei }, /* @__PURE__ */ React.createElement("th", { scope: "row", className: "text-left p-1 text-slate-800 font-bold whitespace-nowrap" }, ex), cls.settings.periods.map((p, pi) => {
     const value = day.ratings[pi + ":" + ei];

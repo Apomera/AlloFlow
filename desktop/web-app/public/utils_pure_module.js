@@ -2344,19 +2344,64 @@ const normalizePlannedLanguage = (rawLanguage, knownLanguages = _ALLO_KNOWN_LANG
   return nonEnglish || parts[0];
 };
 
+const _parseWordCountValue = (raw) => {
+  if (raw == null || raw === '') return NaN;
+  if (typeof raw === 'number') return Number.isFinite(raw) ? Math.round(raw) : NaN;
+  const s = String(raw).trim();
+  if (!s) return NaN;
+  const rangeMatch = s.match(/(\d{1,2},\d{3}|\d{2,5})\s*(?:[-–—]|\bto\b)\s*(\d{1,2},\d{3}|\d{2,5})/i);
+  if (rangeMatch) {
+    const a = parseInt(rangeMatch[1].replace(/,/g, ''), 10);
+    const b = parseInt(rangeMatch[2].replace(/,/g, ''), 10);
+    if (Number.isFinite(a) && Number.isFinite(b) && a > 0 && b > 0) return Math.round((a + b) / 2);
+  }
+  const single = s.match(/\d{1,2},\d{3}|\d{2,5}/);
+  return single ? parseInt(single[0].replace(/,/g, ''), 10) : NaN;
+};
+
 const resolvePlannedSourceLength = (rawLength, { gradeLevel = '', userQuery = '', allowDefault = true, maxWords = 5000 } = {}) => {
   const q = String(userQuery || '');
-  const rawNum = rawLength != null ? parseInt(String(rawLength).replace(/[^\d]/g, ''), 10) : NaN;
+  const rawNum = _parseWordCountValue(rawLength);
   let length = Number.isFinite(rawNum) && rawNum >= 50 ? String(Math.min(maxWords, rawNum)) : null;
-  const explicitWordMatch = q.match(/\b(\d{2,4})\s*words?\b/i);
-  const wantsShort = /\b(short|brief|mini|quick|concise|one-?paragraph|1-?paragraph)\b/i.test(q);
-  if (!length && explicitWordMatch) {
-    const n = parseInt(explicitWordMatch[1], 10);
-    if (Number.isFinite(n) && n >= 50) length = String(Math.min(maxWords, n));
+  // Scan all explicit word-count / range mentions and honor the LAST one so a newer
+  // turn in a multi-turn conversation overrides an earlier turn's length.
+  let explicitWordNum = NaN;
+  const wordTokenRe = /\b(\d{1,2},\d{3}|\d{2,4})(?:\s*(?:[-–—]|\bto\b)\s*(\d{1,2},\d{3}|\d{2,4}))?[\s-]*words?\b/gi;
+  let wm;
+  while ((wm = wordTokenRe.exec(q)) !== null) {
+    const a = parseInt(wm[1].replace(/,/g, ''), 10);
+    const b = wm[2] ? parseInt(wm[2].replace(/,/g, ''), 10) : NaN;
+    const candidate = Number.isFinite(b) ? Math.round((a + b) / 2) : a;
+    if (Number.isFinite(candidate) && candidate >= 50) explicitWordNum = candidate;
+  }
+  const hasExplicitWordCount = Number.isFinite(explicitWordNum);
+  // Scan natural-length phrases in order so a newer turn ("deep dive" -> "make it brief") wins cleanly.
+  let lastNatural = null;
+  const naturalLenRe = /\b(deep[\s-]?dive|very\s+long|extended|in[\s-]?depth|comprehensive|short(?!\s+answer\b)|brief|mini|quick|concise|one-?paragraph|1-?paragraph)\b/gi;
+  let nm;
+  while ((nm = naturalLenRe.exec(q)) !== null) {
+    const tok = nm[1].toLowerCase();
+    if (/^(?:deep[\s-]?dive|very\s+long)$/.test(tok)) lastNatural = 'deep-dive';
+    else if (/^(?:extended|in[\s-]?depth|comprehensive)$/.test(tok)) lastNatural = 'extended';
+    else lastNatural = 'short';
+  }
+  const wantsShort = lastNatural === 'short';
+  const wantsDeepDive = lastNatural === 'deep-dive';
+  const wantsExtended = lastNatural === 'extended';
+  // An explicit teacher word count or range in the prompt (e.g. "800 words", "1,200 words", or "600-800 words")
+  // must always win over a grade-based default that the planner model guessed (e.g. "1000").
+  if (hasExplicitWordCount) {
+    length = String(Math.min(maxWords, explicitWordNum));
+  } else if (wantsDeepDive) {
+    length = String(Math.min(maxWords, 2000));
+  } else if (wantsExtended && (!length || parseInt(length, 10) < 1200)) {
+    length = String(Math.min(maxWords, 1200));
+  } else if (wantsShort && (!length || parseInt(length, 10) > 350)) {
+    length = '250';
   }
   const recLen = recommendedSourceLengthForGrade(gradeLevel);
   const recNum = parseInt(recLen, 10);
-  if (!explicitWordMatch && !wantsShort) {
+  if (!hasExplicitWordCount && !wantsShort && !wantsDeepDive && !wantsExtended) {
     const curNum = length ? parseInt(length, 10) : NaN;
     if ((allowDefault && !Number.isFinite(curNum)) || (Number.isFinite(curNum) && recNum >= 500 && curNum < Math.min(500, recNum))) {
       length = recLen;

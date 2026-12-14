@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const modulesDir = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -150,7 +151,7 @@ describe('ordinary Quiz voice boundary', () => {
     });
     expect(source).toContain('selectMcqOption(status.questionIndex, requestedIndex');
     expect(source).toContain('goToAssessmentQuestion(nextQuestionIdx)');
-    const voiceSlice = source.slice(source.indexOf('// QUIZ VOICE SURFACE:'), source.indexOf('if (attemptReceipt &&', source.indexOf('// QUIZ VOICE SURFACE:')));
+    const voiceSlice = sliceBetween(source, '// QUIZ VOICE SURFACE:', 'if (attemptReceipt &&', { file: 'view_quiz_source.jsx', label: 'QUIZ VOICE SURFACE' });
     expect(voiceSlice).not.toContain('.click()');
     expect(voiceSlice).not.toContain('querySelector');
     expect(source).toContain('This Quiz host did not provide a close action.');
@@ -313,9 +314,7 @@ describe('ordinary Quiz voice boundary', () => {
 
   it('never exposes the answer key in pre-check status/read payloads', () => {
     const source = readFileSync(resolve(process.cwd(), 'view_quiz_source.jsx'), 'utf8');
-    const payloadStart = source.indexOf('function _quizVoiceQuestionPayload');
-    const payloadEnd = source.indexOf('function _quizFocusableElements', payloadStart);
-    const payloadSource = source.slice(payloadStart, payloadEnd);
+    const payloadSource = sliceBetween(source, 'function _quizVoiceQuestionPayload', 'function _quizFocusableElements', { file: 'view_quiz_source.jsx', label: '_quizVoiceQuestionPayload' });
     expect(payloadSource).not.toContain('correctAnswer');
     expect(source).toContain("if (action === 'check' || (action === 'submit-or-check' && !draftNamespace))");
     // The verdict is still decided locally, against the option the student
@@ -362,11 +361,7 @@ describe('ordinary Quiz voice boundary', () => {
     const source = readFileSync(resolve(process.cwd(), 'view_quiz_source.jsx'), 'utf8');
     // '// QUIZ_VOICE_EFFECT' never existed, so the slice ran to the end of the file. End where
     // the voice surface's effects end, as the sibling boundary test does.
-    const voiceStart = source.indexOf('// QUIZ VOICE SURFACE:');
-    const voiceEnd = source.indexOf('if (attemptReceipt &&', voiceStart);
-    expect(voiceStart).toBeGreaterThan(0);
-    expect(voiceEnd).toBeGreaterThan(voiceStart);
-    const voiceSlice = source.slice(voiceStart, voiceEnd);
+    const voiceSlice = sliceBetween(source, '// QUIZ VOICE SURFACE:', 'if (attemptReceipt &&', { file: 'view_quiz_source.jsx', label: 'QUIZ VOICE SURFACE' });
     expect(voiceSlice).toContain('window.addEventListener(QUIZ_VOICE_CONTROL_EVENT, handleQuizVoiceControl)');
     expect(voiceSlice).not.toMatch(/\.click\s*\(/);
     expect(voiceSlice).not.toContain('querySelector');

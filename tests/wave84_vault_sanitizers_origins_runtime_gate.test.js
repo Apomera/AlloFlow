@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
 
@@ -32,8 +33,8 @@ describe('Wave 84A — Clinical Vault Gating, Canvas Export Guards & PII Protect
     expect(bl).not.toContain('Draft a DRAFT Behavior Intervention Plan (BIP) for ${studentName}');
 
     // Runtime check on _blScrubStructuredPii
-    const start = bl.indexOf('    function _blScrubStructuredPii(');
-    const end = bl.indexOf('    function useProtectedBehaviorLensTransport(', start);
+    const start = indexOfOrThrow(bl, '    function _blScrubStructuredPii(');
+    const end = indexOfOrThrow(bl, '    function useProtectedBehaviorLensTransport(', { from: start });
     const { scrub, fence } = new Function(
       bl.slice(start, end) + '\nreturn { scrub: _blScrubStructuredPii, fence: _blFenceUntrusted };'
     )();
@@ -66,8 +67,8 @@ describe('Wave 84B — HTML/SVG Sanitizer Bypasses, Multi-Tenant Origin Pinning 
 
   it('hardens SVG data URI sanitizers in packet_playlist_builder.js and packets_handoff.js', () => {
     const ppb = read('packet_playlist_builder.js');
-    const start = ppb.indexOf('function isSafeSvgDataUri(');
-    const end = ppb.indexOf('\n  function ', start + 10);
+    const start = indexOfOrThrow(ppb, 'function isSafeSvgDataUri(');
+    const end = indexOfOrThrow(ppb, '\n  function ', { from: start + 10 });
     const isSafeSvgDataUri = new Function('atob', ppb.slice(start, end) + '\nreturn isSafeSvgDataUri;')(
       (b64) => Buffer.from(b64, 'base64').toString('binary')
     );
@@ -90,8 +91,8 @@ describe('Wave 84B — HTML/SVG Sanitizer Bypasses, Multi-Tenant Origin Pinning 
 
   it('pins multi-tenant Google usercontent origins to ?host= and removes data-lab.test', () => {
     const tutorPlugin = read('data_lab/tutor_plugin.html');
-    const tpOriginStart = tutorPlugin.indexOf('function isTrustedTopOrigin(');
-    const tpOriginEnd = tutorPlugin.indexOf('var verifiedTopOrigin', tpOriginStart);
+    const tpOriginStart = indexOfOrThrow(tutorPlugin, 'function isTrustedTopOrigin(');
+    const tpOriginEnd = indexOfOrThrow(tutorPlugin, 'var verifiedTopOrigin', { from: tpOriginStart });
     expect(tutorPlugin.slice(tpOriginStart, tpOriginEnd)).not.toContain('data-lab.test');
     expect(tutorPlugin).toContain("new URLSearchParams(window.location.search).get('host')");
 
@@ -103,8 +104,8 @@ describe('Wave 84B — HTML/SVG Sanitizer Bypasses, Multi-Tenant Origin Pinning 
     expect((alphaFold.match(/new URLSearchParams\(window\.location\.search\)\.get\('host'\)/g) || []).length).toBeGreaterThanOrEqual(2);
 
     // Behavioral check: unpinned *.usercontent.goog must be rejected without matching ?host=
-    const afFnStart = alphaFold.indexOf('function isTrustedAlphaFoldOpener(origin) {');
-    const afFnEnd = alphaFold.indexOf('function toOpener(payload)', afFnStart);
+    const afFnStart = indexOfOrThrow(alphaFold, 'function isTrustedAlphaFoldOpener(origin) {');
+    const afFnEnd = indexOfOrThrow(alphaFold, 'function toOpener(payload)', { from: afFnStart });
     const checkNoHost = new Function('window', 'URL', 'URLSearchParams', 'var lockedOpenerOrigin = "";\n' + alphaFold.slice(afFnStart, afFnEnd) + '\nreturn isTrustedAlphaFoldOpener;')(
       { location: { origin: 'https://alloflow-cdn.pages.dev', search: '' } },
       URL,

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/nuclear_lab_reference_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 // Nuclear is a topic where students arrive with strong priors from both
 // directions, so this suite checks two things that are usually left untested:
@@ -11,10 +12,8 @@ import { loadTool, renderTool, resetStemLab } from './helpers/nuclear_lab_refere
 const SRC = fs.readFileSync('stem_lab/stem_tool_nuclearlab.js', 'utf8');
 
 function table(startMark) {
-  const a = SRC.indexOf(startMark);
-  const b = SRC.indexOf('\n  ];', a);
-  expect(a, 'data table not found: ' + startMark).toBeGreaterThan(-1);
-  return new Function('return ' + SRC.slice(a + startMark.length - 1, b) + '\n  ]')();
+  const raw = sliceBetween(SRC, startMark, '\n  ];', { file: 'stem_lab/stem_tool_nuclearlab.js', label: startMark });
+  return new Function('return ' + raw.slice(startMark.length - 1) + '\n  ]')();
 }
 
 const ISOTOPES = table('var ISOTOPES = [');
@@ -189,15 +188,11 @@ describe('Decay heat after shutdown', () => {
   // aborts the whole FILE with a bare syntax-style error and reports "no tests"
   // rather than one failure, which hides every other test in here.
   function decayHeatFn() {
-    const open = SRC.indexOf('  var RX_DECAY_K =');
-    const fnOpen = SRC.indexOf('  function rxDecayHeat(');
-    expect(open, 'RX_DECAY_K not found').toBeGreaterThan(-1);
-    expect(fnOpen, 'rxDecayHeat not found').toBeGreaterThan(-1);
-    const fnClose = SRC.indexOf('\n  }', fnOpen) + 4;
     // Keep the newline: the constant's line ends in a // comment, and without
     // it that comment swallows the function declaration joined after it.
-    const constLine = SRC.slice(open, SRC.indexOf('\n', open)) + '\n';
-    return new Function(constLine + SRC.slice(fnOpen, fnClose) + '\nreturn rxDecayHeat;')();
+    const constLine = sliceBetween(SRC, '  var RX_DECAY_K =', '\n', { file: 'stem_lab/stem_tool_nuclearlab.js', label: 'RX_DECAY_K' }) + '\n';
+    const fnBody = sliceBetween(SRC, '  function rxDecayHeat(', '\n  }', { file: 'stem_lab/stem_tool_nuclearlab.js', label: 'rxDecayHeat', includeEnd: true });
+    return new Function(constLine + fnBody + '\nreturn rxDecayHeat;')();
   }
 
   // Published decay heat for a PWR after long operation, as a fraction of
@@ -669,7 +664,7 @@ const COUNT_SOURCES = table('var COUNT_SOURCES = [');
 const GM_WINDOW = Number(/var GM_WINDOW_CM2 = ([\d.]+)/.exec(SRC)[1]);
 const GM_BACKGROUND = Number(/var GM_BACKGROUND = ([\d.]+)/.exec(SRC)[1]);
 const nkPoisson = new Function(
-  'return ' + SRC.slice(SRC.indexOf('function nkPoisson'), SRC.indexOf('function nkClamp'))
+  'return ' + sliceBetween(SRC, 'function nkPoisson', 'function nkClamp', { file: 'stem_lab/stem_tool_nuclearlab.js', label: 'nkPoisson' })
 )();
 
 const netRate = (src, d) => src.gps * (GM_WINDOW / (4 * Math.PI * d * d)) * src.eff;
@@ -1004,13 +999,13 @@ const MU_EN_AIR = table('var MU_EN_AIR = [');
 const PROTECT_SOURCES = table('var PROTECT_SOURCES = [');
 const DOSE_LIMITS = table('var DOSE_LIMITS = [');
 const muEnAir = new Function(
-  'MU_EN_AIR', 'return ' + SRC.slice(SRC.indexOf('function nkMuEnAir'), SRC.indexOf('// mSv per hour at 1 m'))
+  'MU_EN_AIR', 'return ' + sliceBetween(SRC, 'function nkMuEnAir', '// mSv per hour at 1 m', { file: 'stem_lab/stem_tool_nuclearlab.js', label: 'nkMuEnAir' })
 )(MU_EN_AIR);
 const gammaConst = new Function(
-  'nkMuEnAir', 'return ' + SRC.slice(SRC.indexOf('function nkGammaConst'), SRC.indexOf('// Integrate a source'))
+  'nkMuEnAir', 'return ' + sliceBetween(SRC, 'function nkGammaConst', '// Integrate a source', { file: 'stem_lab/stem_tool_nuclearlab.js', label: 'nkGammaConst' })
 )(muEnAir);
 const decayHelpers = new Function(
-  SRC.slice(SRC.indexOf('function nkIntegratedDose'), SRC.indexOf('// Energies in MeV, yields per decay')) +
+  sliceBetween(SRC, 'function nkIntegratedDose', '// Energies in MeV, yields per decay', { file: 'stem_lab/stem_tool_nuclearlab.js', label: 'nkIntegratedDose..nkTimeToDose' }) +
   '\nreturn { nkIntegratedDose, nkTimeToDose };'
 )();
 

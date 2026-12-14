@@ -8,7 +8,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { transformSync } from '@babel/core';
 import { loadAlloModule } from './setup.js';
-import { sliceBetween, expectAnchorCount } from './helpers/anchored_slice.js';
+import { expectAnchorCount, indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
 
 const read = (env, file) => readFileSync(process.env[env] || file, 'utf8');
@@ -22,7 +22,7 @@ const CALLED = new Set([...DISPATCHER.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*
 
 // Slice a declaration by matching its braces from the body brace.
 function sliceBlock(text, start) {
-  const at = text.indexOf(start);
+  const at = indexOfOrThrow(text, start);
   expect(at, 'missing ' + start).toBeGreaterThanOrEqual(0);
   const body = /\)\s*\{|=>\s*\{/g; body.lastIndex = at;
   let depth = 0, i = body.exec(text).index;
@@ -158,7 +158,7 @@ describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
     let data = start;
     const csUpdateData = mutator => { data = mutator(data); return true; };
     const block = ['const csNewId = ', 'const csAddCategory = useCallback(', 'const csDeleteCategory = useCallback(', 'const csAddItemManual = useCallback(']
-      .map(mark => mark === 'const csNewId = ' ? ANTI.slice(ANTI.indexOf(mark), ANTI.indexOf('\n', ANTI.indexOf(mark))) : sliceBlock(ANTI, mark) + ', [csUpdateData]);').join('\n');
+      .map(mark => mark === 'const csNewId = ' ? sliceBetween(ANTI, mark, '\n') : sliceBlock(ANTI, mark) + ', [csUpdateData]);').join('\n');
     const api = new Function('useCallback', 'csUpdateData', 'csInvalidateAsyncRun', block + '\nreturn { csAddCategory, csDeleteCategory, csAddItemManual };')(useCallback, csUpdateData, noop);
     return { api, get data() { return data; } };
   }
@@ -193,8 +193,8 @@ describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
   });
 
   it('opens an unfilled blank Assess / Glossary / Timeline in edit mode, and nothing else', () => {
-    const start = ANTI.indexOf('  const isUnfilledBlankDraft = (item) => {');
-    const end = ANTI.indexOf('}, [generatedContent?.id, isTeacherMode]);', start) + '}, [generatedContent?.id, isTeacherMode]);'.length;
+    const start = indexOfOrThrow(ANTI, '  const isUnfilledBlankDraft = (item) => {');
+    const end = indexOfOrThrow(ANTI, '}, [generatedContent?.id, isTeacherMode]);', { from: start }) + '}, [generatedContent?.id, isTeacherMode]);'.length;
     expect(start).toBeGreaterThan(0);
     const run = (generatedContent, isTeacherMode = true) => {
       const set = { quiz: vi.fn(), glossary: vi.fn(), timeline: vi.fn() };
@@ -231,7 +231,7 @@ describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
   });
 
   it('labels an unfilled blank as a draft that students will not see', () => {
-    const at = ANTI.indexOf('data-help-key="blank_draft_notice"');
+    const at = indexOfOrThrow(ANTI, 'data-help-key="blank_draft_notice"');
     expect(at, 'draft label present').toBeGreaterThan(0);
     const condition = ANTI.slice(ANTI.lastIndexOf('{isTeacherMode', at), at);
     expect(condition).toContain('activeView === generatedContent.type && isUnfilledBlankDraft(generatedContent)');
@@ -239,7 +239,7 @@ describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
   });
 
   it('notes a topic-made resource for the teacher, naming the topic', () => {
-    const at = NOTES.indexOf('data-help-key="topic_seed_notice"');
+    const at = indexOfOrThrow(NOTES, 'data-help-key="topic_seed_notice"');
     expect(at, 'topic note present').toBeGreaterThan(0);
     const condition = NOTES.slice(NOTES.lastIndexOf('{isTeacherMode', at), at);
     expect(condition).toContain("activeView === generatedContent.type && generatedContent.lessonPath?.seed?.kind === 'topic'");
@@ -287,7 +287,7 @@ describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
     expect(ANTI).toContain('glossaryTerms: latestGlossary,');
     expect(ANTI).not.toContain('return g?.data?.terms || [];');
     // latestGlossary is the related glossary's terms array, the shape StoryForge maps (term/def).
-    const memo = ANTI.slice(ANTI.indexOf('  const latestGlossary = React.useMemo('), ANTI.indexOf('  const isClozeComplete'));
+    const memo = sliceBetween(ANTI, '  const latestGlossary = React.useMemo(', '  const isClozeComplete');
     expect(memo).toContain("_findRelatedHistoryItem(history, 'glossary', generatedContent)");
     expect(memo).toContain('if (Array.isArray(item.data)) return item.data;');
   });

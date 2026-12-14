@@ -3011,6 +3011,7 @@ window.StemLab = window.StemLab || {
               canvasEl._wavePointerUp = null;
               canvasEl._waveCleanup = null;
               canvasEl._waveInit = false;
+              if (typeof window !== 'undefined' && window.__testHooks && window.__testHooks.wave) delete window.__testHooks.wave;
               _waveAudioStop();
             }
 
@@ -5854,6 +5855,51 @@ window.StemLab = window.StemLab || {
                 ctx.fillStyle = rrDraw.isWholeMultiple ? '#6ee7b7' : '#e0f2fe';
                 ctx.fillText(rBadge, rbX + 7 * dpr, rbY + 14.5 * dpr);
                 ctx.restore();
+              }
+
+              if (typeof window !== 'undefined' && window.__testHooks) {
+                var _thWaveSpeed = parseFloat(canvasEl.dataset.waveSpeed || '343') || 343;
+                var _thMetrics = waveComputeMetrics({
+                  waveMode: currentMode,
+                  waveType: waveType,
+                  amplitude: amp,
+                  frequency: freq,
+                  waveSpeed: _thWaveSpeed,
+                  showSecond: showSecond,
+                  amplitude2: amp2,
+                  frequency2: freq2,
+                  phase2: phase2Val,
+                  damping: dampOn,
+                  dampingAlpha: dampAlpha,
+                  harmonic: harmonic
+                });
+                var _thParticles = [];
+                for (var _tpi = 0; _tpi < _mediumParticles.length; _tpi++) {
+                  var _tmp = _mediumParticles[_tpi];
+                  var _twt = _tmp.x / cW * Math.PI * 2 * freq - tick * 0.04 * freq * speed;
+                  var _tdisp = Math.sin(_twt) * amp * dpr * 0.3;
+                  _thParticles.push({ x: _tmp.x, baseY: _tmp.baseY, y: _tmp.baseY - _tdisp, disp: _tdisp });
+                }
+                window.__testHooks.wave = {
+                  tick: tick,
+                  mode: currentMode,
+                  paused: isPaused,
+                  width: cW,
+                  height: cH,
+                  dpr: dpr,
+                  amp: amp,
+                  freq: freq,
+                  speed: speed,
+                  waveSpeed: _thWaveSpeed,
+                  metrics: {
+                    wavelength: _thMetrics.wavelength,
+                    period: _thMetrics.period,
+                    wavenumber: _thMetrics.wavenumber,
+                    angularFreq: _thMetrics.angularFreq,
+                    phaseVelocity: _thMetrics.phaseVelocity
+                  },
+                  particles: _thParticles
+                };
               }
 
               scheduleWaveFrame();

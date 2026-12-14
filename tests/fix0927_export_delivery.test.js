@@ -6,6 +6,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const escapeXml = (value) => String(value == null ? '' : value).replace(/[<>&'"]/g, (char) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[char]));
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
@@ -104,16 +105,15 @@ describe('student-facing documents exclude teacher material', () => {
   });
 });
 
-const vepSource = readFileSync(process.env.FIX0927_VEP_SRC || 'view_export_preview_source.jsx', 'utf8');
+const vepFile = process.env.FIX0927_VEP_SRC || 'view_export_preview_source.jsx';
+const vepSource = readFileSync(vepFile, 'utf8');
 function builderPackageExport(scope) {
-  const start = vepSource.indexOf('  const runPackageExport = React.useCallback(');
-  const end = vepSource.indexOf('  // `sink` (optional)', start);
+  const fnSrc = sliceBetween(vepSource, '  const runPackageExport = React.useCallback(', '  // `sink` (optional)', { file: vepFile });
   const names = Object.keys(scope);
-  return new Function('React', ...names, vepSource.slice(start, end) + '\nreturn runPackageExport;')({ useCallback: (fn) => fn }, ...names.map((name) => scope[name]));
+  return new Function('React', ...names, fnSrc + '\nreturn runPackageExport;')({ useCallback: (fn) => fn }, ...names.map((name) => scope[name]));
 }
 // runPackageExport calls this file-level helper; lift the real one so the IMS path runs as shipped.
-const vepHelperStart = vepSource.indexOf('function _removeStudentPackageTeacherSections(root) {');
-const _removeStudentPackageTeacherSections = new Function(vepSource.slice(vepHelperStart, vepSource.indexOf('\nfunction ', vepHelperStart + 10)) + '\nreturn _removeStudentPackageTeacherSections;')();
+const _removeStudentPackageTeacherSections = new Function(sliceBetween(vepSource, 'function _removeStudentPackageTeacherSections(root) {', '\nfunction ', { file: vepFile }) + '\nreturn _removeStudentPackageTeacherSections;')();
 const builderScope = (overrides) => ({
   _removeStudentPackageTeacherSections,
   altExportBusy: '', addToast: vi.fn(), t: () => '', onExportSuccess: vi.fn(), exportConfig: {},
@@ -152,9 +152,8 @@ describe('Builder package export', () => {
     expect(scope.addToast).toHaveBeenCalledWith(expect.stringContaining('student copy only'), 'info');
   });
   it('flags leftover resource links in the export preflight', () => {
-    const start = vepSource.indexOf('const _BUILDER_STYLE_GALLERY');
-    const end = vepSource.indexOf('function ExportPreviewView');
-    const preflight = new Function(vepSource.slice(start, end) + '\nreturn _builderExportPreflight;')();
+    const preflightSrc = sliceBetween(vepSource, 'const _BUILDER_STYLE_GALLERY', 'function ExportPreviewView', { file: vepFile });
+    const preflight = new Function(preflightSrc + '\nreturn _builderExportPreflight;')();
     const doc = new DOMParser().parseFromString('<!DOCTYPE html><html lang="en"><head><title>T</title></head><body><h1>H</h1><p><a href="resource:abc">Quiz</a></p></body></html>', 'text/html');
     expect(preflight(doc, 'html').issues.map((issue) => issue.code)).toContain('resource-links');
   });

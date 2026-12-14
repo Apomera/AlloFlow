@@ -1362,6 +1362,7 @@ try {
     if (typeof text !== 'string' || !text || text === key) text = fallback;
     return text.replace(/\{(\w+)\}/g, function(token, name) { return params && Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : token; });
   }
+  var tr = _acWsText;
   // RFC 4180 quoting; text a spreadsheet would run as a formula stays text.
   function _acCsvCell(value) {
     var text = value == null ? '' : String(value);
@@ -4274,7 +4275,7 @@ try {
     }, [qdProbeTimer, qdProbeActive, qdProbeProblems, qdProbeResults]);
     React.useEffect(() => {
       if (mnProbeResults && !mnProbeResults.endedEarly && mathProbeStudent && numeracySaved.missing_number !== mnProbeResults) {
-        if (saveNumeracyResult(mnProbeResults, mnProbeFormRef.current, mnGrade, mnForm)) addToast(`Probe results saved for ${mathProbeStudent}`, 'success');
+        if (saveNumeracyResult(mnProbeResults, mnProbeFormRef.current, mnGrade, mnForm)) addToast(tr(t, 'class_analytics.probe_results_saved_for', 'Probe results saved for {student}', { student: mathProbeStudent }), 'success');
       }
     }, [mnProbeResults]);
     React.useEffect(() => {
@@ -5414,7 +5415,7 @@ try {
     const exportWordSoundsCSV = part => {
       const result = _acWordSoundsResults(importedStudents);
       if (!result.rows.length) {
-        addToast(wsExportLabel('class_analytics.ws_export_none', 'No imported student has Word Sounds results by sound yet.'), 'warning');
+        addToast(tr(t, 'class_analytics.ws_export_none', 'No imported student has Word Sounds results by sound yet.'), 'warning');
         return;
       }
       const stamp = _acLocalDate(new Date());
@@ -5424,20 +5425,20 @@ try {
         _acDownloadCsv([['Student', 'Sound', 'Attempts', 'Correct', 'Accuracy %', 'Mastered', 'Last practiced', 'First-try items', 'First-try correct', 'First-try accuracy %']].concat(result.rows.map(r => [r.student, r.sound, r.attempts, r.correct, r.accuracy, r.mastered ? 'Yes' : 'No', r.lastPracticed, r.firstTryItems, r.firstTryCorrect, r.firstTryAccuracy])), 'word_sounds_results_' + stamp + '.csv');
       }
       const done = wsExportLabel('class_analytics.ws_export_done', 'Word Sounds results exported. Students included: {count}.', { count: result.included });
-      addToast(result.leftOut ? done + ' ' + wsExportLabel('class_analytics.ws_export_left_out', 'Students left out because they have no Word Sounds results: {count}.', { count: result.leftOut }) : done, 'success');
+      addToast(result.leftOut ? done + ' ' + tr(t, 'class_analytics.ws_export_left_out', 'Students left out because they have no Word Sounds results: {count}.', { count: result.leftOut }) : done, 'success');
     };
     // 'sessions': one row per student x session x activity. 'skills': one row
     // per student, first-try % by skill strand. Saved on this device only.
     const exportWordSoundsSessionsCSV = part => {
       const result = part === 'skills' ? _acWsSkillCsv(importedStudents) : _acWsSessionCsv(importedStudents);
       if (result.rows.length < 2) {
-        addToast(wsExportLabel('class_analytics.ws_sessions_none', 'No imported student has Word Sounds session results yet.'), 'warning');
+        addToast(tr(t, 'class_analytics.ws_sessions_none', 'No imported student has Word Sounds session results yet.'), 'warning');
         return;
       }
       _acDownloadCsv(result.rows, (part === 'skills' ? 'word_sounds_by_skill_' : 'word_sounds_sessions_') + _acLocalDate(new Date()) + '.csv');
       const done = wsExportLabel('class_analytics.ws_export_done', 'Word Sounds results exported. Students included: {count}.', { count: result.included });
-      addToast((result.leftOut ? done + ' ' + wsExportLabel('class_analytics.ws_export_left_out', 'Students left out because they have no Word Sounds results: {count}.', { count: result.leftOut }) : done) +
-        ' ' + wsExportLabel('class_analytics.ws_file_saved_here', 'The file is saved on this device. Nothing is sent anywhere.'), 'success');
+      addToast((result.leftOut ? done + ' ' + tr(t, 'class_analytics.ws_export_left_out', 'Students left out because they have no Word Sounds results: {count}.', { count: result.leftOut }) : done) +
+        ' ' + tr(t, 'class_analytics.ws_file_saved_here', 'The file is saved on this device. Nothing is sent anywhere.'), 'success');
     };
     // Take-home results files: read, show what they hold, add on confirm.
     const takeHomeActions = {
@@ -5472,7 +5473,7 @@ try {
           rows: prev.rows.map(row => addedKeys.indexOf(row.key) >= 0 ? Object.assign({}, row, { status: 'added', justAdded: true }) : row),
           done: { added: result.added, students: result.studentCount }
         }) : prev);
-        addToast && addToast(_acWsText(t, 'class_analytics.th_toast_added', 'Take-home results added: {count}.', { count: result.added }), 'success');
+        addToast && addToast(tr(t, 'class_analytics.th_toast_added', 'Take-home results added: {count}.', { count: result.added }), 'success');
       },
       onClose: () => setThPreview(null),
       onSaveFiles: files => { setThPreview(null); handleFileImport({ target: { files: files } }); },
@@ -5828,7 +5829,7 @@ try {
       link.download = 'AlloFlow_CONFIDENTIAL_Session_Log_' + _acLocalDate(new Date()) + '.csv';
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
       setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      addToast && addToast(t('toasts.session_log_exported') + log.length + ' sessions)', 'success');
+      addToast && addToast(tr(t, 'class_analytics.session_log_exported_count', 'Session log exported ({count} sessions)', { count: log.length }), 'success');
     };
 
     // ── Survey responses CSV export (with timepoints) ──
@@ -5871,7 +5872,7 @@ try {
       link.download = 'AlloFlow_Survey_Responses_' + _acLocalDate(new Date()) + '.csv';
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
       setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      addToast && addToast(t('toasts.survey_responses_exported') + allResponses.length + ' responses)', 'success');
+      addToast && addToast(tr(t, 'class_analytics.survey_responses_exported_count', 'Survey responses exported ({count} responses)', { count: allResponses.length }), 'success');
     };
 
     // ── Full study bundle export/import (Canvas-persistence path) ──
@@ -6085,7 +6086,7 @@ try {
       if (researchStudent === name) setResearchStudent(null);
       if (activeStudent === name) { setActiveStudent(null); setProbeTargetStudent(null); }
       setRecordsRemovalTarget('');
-      addToast((t('toasts.student_records_removed') || 'All records removed for ') + name, 'success');
+      addToast(tr(t, 'toasts.student_records_removed', 'All records removed for ') + name, 'success');
     };
     // ── Roster linkage (finding 5): one child, one identity ──
     // Rewrites the row's name to the codename (every record lookup keys off
@@ -6179,7 +6180,7 @@ try {
       if (activeStudent === fromName) { setActiveStudent(codename); setProbeTargetStudent(codename); }
       safeSessionSetItem(AC_LINK_UNDO_KEY, JSON.stringify(undoSnapshot));
       setLastLinkUndo(undoSnapshot);
-      addToast((t('toasts.student_records_linked') || 'Records linked: ') + fromName + ' \u2192 ' + codename, 'success');
+      addToast(tr(t, 'toasts.student_records_linked', 'Records linked: ') + fromName + ' \u2192 ' + codename, 'success');
     };
     const handleUndoLastLink = async () => {
       const snap = lastLinkUndo;
@@ -6219,7 +6220,7 @@ try {
       safeSessionRemoveItem(AC_LINK_UNDO_KEY);
       safeRemoveItem(AC_LINK_UNDO_KEY);
       setLastLinkUndo(null);
-      addToast((t('toasts.link_undone') || 'Link undone: ') + snap.fromName + ' and ' + snap.toName + ' are separate again.', 'success');
+      addToast(tr(t, 'class_analytics.link_undone_detail', 'Link undone: {from} and {to} are separate again.', { from: snap.fromName, to: snap.toName }), 'success');
     };
     // ── Year-boundary archive: one JSON with every record store, then an
     // explicit, separate clear. The download is gated by the same FERPA
@@ -6244,7 +6245,7 @@ try {
       link.download = 'AlloFlow_Student_Records_Archive_CONFIDENTIAL_' + _acLocalDate(new Date()) + '.json';
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      addToast(t('toasts.year_archive_downloaded') || 'Year archive downloaded. Store it under your district records policy.', 'success');
+      addToast(tr(t, 'toasts.year_archive_downloaded', 'Year archive downloaded. Store it under your district records policy.'), 'success');
     };
     const handleClearAllStudentRecords = async () => {
       const count = listRecordIdentities().length;
@@ -6271,7 +6272,7 @@ try {
       setActiveStudent(null);
       setProbeTargetStudent(null);
       setRecordsRemovalTarget('');
-      addToast(t('toasts.all_student_records_cleared') || 'All student records cleared from this device.', 'success');
+      addToast(tr(t, 'toasts.all_student_records_cleared', 'All student records cleared from this device.'), 'success');
     };
     const [showCBMModal, setShowCBMModal] = React.useState(false);
     const [cbmForm, setCBMForm] = React.useState({
@@ -6729,7 +6730,7 @@ try {
           setShowSurveyModal(null);
           setSurveyAnswers({});
           setSurveyRespondent('');
-          addToast && addToast(typeLabel + ' survey saved!', 'success');
+          addToast && addToast(tr(t, 'class_analytics.survey_saved', '{type} survey saved!', { type: typeLabel }), 'success');
         }
       }, 'Submit Survey'))));
     };
@@ -6771,7 +6772,7 @@ try {
         return await fn(styled);
       } catch (err) {
         console.warn('[Research Suite] image generation failed:', err && err.message);
-        addToast && addToast(t('toasts.image_generation_failed') + (err && err.message || 'unknown error'), 'error');
+        addToast && addToast(tr(t, 'toasts.image_generation_failed', 'Image generation failed: ') + (err && err.message || tr(t, 'class_analytics.unknown_error', 'unknown error')), 'error');
         return null;
       }
     };
@@ -8629,7 +8630,7 @@ try {
     }, [showAlloSheetHandoff]);
     const openAlloSheetHandoff = React.useCallback((event) => {
       if (typeof onOpenAlloSheet !== 'function') {
-        if (addToast) addToast('AlloSheet is still loading. Try again in a moment.', 'error');
+        if (addToast) addToast(tr(t, 'class_analytics.allosheet_loading', 'AlloSheet is still loading. Try again in a moment.'), 'error');
         return;
       }
       var preferredLearner = selectedStudent && saAlloSheetLearnerName(selectedStudent);
@@ -8695,7 +8696,7 @@ try {
         setAlloSheetFeedback({ kind: '', text: '' });
         if (addToast) {
           addToast(
-            'Reviewed Student Analytics tables were received for destination review in AlloSheet.',
+            tr(t, 'class_analytics.allosheet_tables_received', 'Reviewed Student Analytics tables were received for destination review in AlloSheet.'),
             'success'
           );
         }
@@ -10199,7 +10200,7 @@ try {
         // administered. Results come back through the panel's onProbeComplete,
         // which writes to the same probe history the reading probes use.
         if (typeof onLaunchMathProbe !== 'function') {
-          addToast(t('toasts.math_probe_launcher_unavailable') || 'Math probe launcher unavailable. Reload the page.', 'error');
+          addToast(tr(t, 'toasts.math_probe_launcher_unavailable', 'Math probe launcher unavailable. Reload the page.'), 'error');
           return;
         }
         if (typeof setShowClassAnalytics === 'function') setShowClassAnalytics(false);
@@ -11374,7 +11375,7 @@ try {
       disabled: numeracySaved.missing_number === mnProbeResults,
       style: numeracySaved.missing_number === mnProbeResults ? { background: "#e2e8f0", color: "#1e293b", cursor: "default" } : undefined,
       onClick: () => {
-        if (saveNumeracyResult(mnProbeResults, mnProbeFormRef.current, mnGrade, mnForm)) addToast(`Probe results saved for ${mathProbeStudent}`, 'success');
+        if (saveNumeracyResult(mnProbeResults, mnProbeFormRef.current, mnGrade, mnForm)) addToast(tr(t, 'class_analytics.probe_results_saved_for', 'Probe results saved for {student}', { student: mathProbeStudent }), 'success');
       },
       className: "w-full mt-2 px-4 py-2 bg-purple-700 text-white rounded-lg font-bold text-sm hover:bg-purple-600 transition-colors"
     }, numeracySaved.missing_number === mnProbeResults ? "\u2713 Saved to " + mathProbeStudent + "'s record" : "\uD83D\uDCBE Save to Student Record"))), /*#__PURE__*/React.createElement("div", {

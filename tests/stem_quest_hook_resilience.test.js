@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // questHooks come from TOOL PLUGINS — 119 files, >1000 check() functions, most
 // dereferencing their argument directly. The hub called them raw from two
@@ -30,7 +31,7 @@ function extractBalanced(src, openAt, openChar, closeChar) {
 function extractFunction(src, name) {
   const declaration = new RegExp('function ' + name + '\\s*\\(').exec(src);
   expect(declaration, 'hub no longer declares ' + name).not.toBeNull();
-  const openAt = src.indexOf('{', declaration.index);
+  const openAt = indexOfOrThrow(src, '{', { from: declaration.index, file: HUB, label: name + ' open brace' });
   return src.slice(declaration.index, openAt) + extractBalanced(src, openAt, '{', '}');
 }
 
@@ -151,8 +152,7 @@ describe('a misbehaving questHook still renders', () => {
 describe('quest bonus XP is announced as credited', () => {
   it('routes the quest toast through awardStemXP', () => {
     const src = source();
-    const at = src.indexOf('Quest complete: ');
-    expect(at).toBeGreaterThanOrEqual(0);
+    const at = indexOfOrThrow(src, 'Quest complete: ', { file: HUB, label: 'quest toast' });
     const region = src.slice(Math.max(0, at - 1400), at + 400);
     // The toast must be driven by the credited callback, not by totalBonus.
     expect(region).toContain('awardStemXP(\'questBonus\'');
@@ -163,14 +163,14 @@ describe('quest bonus XP is announced as credited', () => {
     const fn = extractFunction(source(), 'awardStemXP');
     expect(fn).toMatch(/function awardStemXP\(activityId, points, reason, onCredited\)/);
     // Both exits must report: the early cap return AND the deferred path.
-    const earlyReturn = fn.slice(0, fn.indexOf('var _creditedRef'));
+    const earlyReturn = fn.slice(0, indexOfOrThrow(fn, 'var _creditedRef', { file: HUB, label: 'awardStemXP _creditedRef' }));
     expect(earlyReturn).toContain('onCredited(0)');
     expect(fn).toContain('onCredited(pts)');
   });
 
   it('drops only the XP clause when the cap refuses, keeping the quest toast', () => {
     const src = source();
-    const at = src.indexOf('Quest complete: ');
+    const at = indexOfOrThrow(src, 'Quest complete: ', { file: HUB, label: 'quest toast' });
     const region = src.slice(Math.max(0, at - 1400), at + 400);
     // The completion is still announced with an empty xpPart, so a student
     // past the cap is still told the quest is done.
@@ -180,7 +180,7 @@ describe('quest bonus XP is announced as credited', () => {
 
   it('suppresses the streak clause too when nothing was credited', () => {
     const src = source();
-    const at = src.indexOf('Quest complete: ');
+    const at = indexOfOrThrow(src, 'Quest complete: ', { file: HUB, label: 'quest toast' });
     const region = src.slice(Math.max(0, at - 1400), at + 400);
     expect(region).toMatch(/streakPart = credited > 0 \? streakText : ''/);
   });

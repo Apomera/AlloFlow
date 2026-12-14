@@ -373,10 +373,10 @@ function _ensureDocxLib() {
 }
 
 // _latexToOmml (2026-06-10, STEM item 7): LaTeX → MathML (temml UMD) →
-// OMML (mathml2omml, ESM via dynamic import — esbuild-safe Function wrap,
-// same pattern as the Harper loader). Returns the OMML string with the m:
-// namespace guaranteed on the root, or null on ANY failure (fail-soft —
-// callers keep the equation image + spoken alt).
+// OMML (mathml2omml, ESM via native ES2020 dynamic import with runtime URL
+// variable so esbuild/webpack never try to statically bundle the remote URL).
+// Returns the OMML string with the m: namespace guaranteed on the root, or
+// null on ANY failure (fail-soft — callers keep the equation image + spoken alt).
 let _ommlToolsPromise = null;
 async function _latexToOmml(latex, opts) {
   try {
@@ -407,8 +407,8 @@ async function _latexToOmml(latex, opts) {
             tryAt(0);
           });
         }
-        const _dynImport = new Function('u', 'return import(u)');
-        const mod = await _dynImport('https://cdn.jsdelivr.net/npm/mathml2omml@0.5.0/+esm');
+        const _ommlUrl = 'https://cdn.jsdelivr.net/npm/mathml2omml@0.5.0/+esm';
+        const mod = await import(/* webpackIgnore: true */ _ommlUrl);
         const mml2omml = mod.mml2omml || (mod.default && mod.default.mml2omml) || mod.default;
         if (typeof mml2omml !== 'function') throw new Error('mathml2omml export shape unexpected');
         return { mml2omml };

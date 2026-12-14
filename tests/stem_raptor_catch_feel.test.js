@@ -5,13 +5,13 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Overridable so a mutation can run against a COPY; other sessions edit this file.
 const source = readFileSync(process.env.RAPTOR_SOURCE || 'stem_lab/stem_tool_raptorhunt.js', 'utf8').replace(/\r\n/g, '\n');
 function body(name) {
-  const start = source.indexOf('function ' + name + '(');
-  if (start < 0) throw new Error('missing function ' + name);
-  let end = source.indexOf('{', start), depth = 1;
+  const start = indexOfOrThrow(source, 'function ' + name + '(');
+  let end = indexOfOrThrow(source, '{', { from: start }), depth = 1;
   while (depth) { end++; if (source[end] === '{') depth++; if (source[end] === '}') depth--; }
   return source.slice(start, end + 1);
 }
@@ -23,13 +23,11 @@ const H = Function(['raptorFocusWanted', 'raptorEaseTimeScale', 'raptorSettlePit
   '\nreturn { raptorFocusWanted, raptorEaseTimeScale, raptorSettlePitch, raptorSpeedAfterCatch, raptorSweptStrikeContact, raptorTerrainCrossing, raptorCatchFlightStep };')();
 
 // Exercise the shipped ground branch after the resolver, including its real crash reset.
-const floorStart = source.indexOf('          if (wasLanded || wasCrashed) {', source.indexOf('// Hard floor and mission-aware ceiling.'));
-const floorEnd = source.indexOf('          if (raptor.y > missionCeiling)', floorStart);
-if (floorStart < 0 || floorEnd < 0) throw new Error('missing flight floor branch');
+const floorStart = indexOfOrThrow(source, '          if (wasLanded || wasCrashed) {', { from: indexOfOrThrow(source, '// Hard floor and mission-aware ceiling.') });
+const floorEnd = indexOfOrThrow(source, '          if (raptor.y > missionCeiling)', { from: floorStart });
 const floorBranch = source.slice(floorStart, floorEnd);
-const driftStart = source.indexOf('var catchVerticalDrift=');
-if (driftStart < 0) throw new Error('missing catch drift calculation');
-const catchDrift = source.slice(driftStart, source.indexOf(';', driftStart) + 1);
+const driftStart = indexOfOrThrow(source, 'var catchVerticalDrift=');
+const catchDrift = source.slice(driftStart, indexOfOrThrow(source, ';', { from: driftStart }) + 1);
 
 // The strike path with the real targeting functions, on flat ground, the bird flying -z.
 function throwFixture(options = {}) {
@@ -675,8 +673,8 @@ describe('raptor focus', () => {
 });
 
 describe('invert pitch', () => {
-  const start = source.indexOf('var RAPTOR_CONTROL_SCHEMES = {');
-  const SCHEMES = Function(source.slice(start, source.indexOf('\n  };\n', start) + 5) + '\nreturn RAPTOR_CONTROL_SCHEMES;')();
+  const start = indexOfOrThrow(source, 'var RAPTOR_CONTROL_SCHEMES = {');
+  const SCHEMES = Function(source.slice(start, indexOfOrThrow(source, '\n  };\n', { from: start }) + 5) + '\nreturn RAPTOR_CONTROL_SCHEMES;')();
   const INV = Function(['raptorSwappedPitchAction', 'raptorInvertPitchScheme'].map(body).join('\n') +
     '\nreturn { raptorSwappedPitchAction, raptorInvertPitchScheme };')();
   const swap = { pitchUp: 'pitchDown', pitchDown: 'pitchUp' };

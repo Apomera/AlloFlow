@@ -1,5 +1,6 @@
 import {afterEach, beforeAll, describe, expect, it, vi} from 'vitest';
 import {readFileSync} from 'node:fs';
+import {sliceBetween} from './helpers/anchored_slice.js';
 
 let THREE, api, makeShape, math, coreMath, nativeMeasurement;
 beforeAll(() => {
@@ -10,11 +11,10 @@ beforeAll(() => {
   new Function(readFileSync('stem_lab/stem_tool_geometryworld_builder.js','utf8'))();
   api=window.StemLab.geometryWorldBuilderPure;
   const core=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
-  makeShape=new Function(core.slice(core.indexOf('  function createShapeGeometry('),core.indexOf('  // Format fractional volume for display'))+'\nreturn createShapeGeometry;')();
-  coreMath=core.slice(core.indexOf('  function formatVolume(vol)'),core.indexOf('  var ACHIEVEMENTS = ['));
+  makeShape=new Function(sliceBetween(core,'  function createShapeGeometry(','  // Format fractional volume for display',{file:'stem_lab/stem_tool_geometryworld.js'})+'\nreturn createShapeGeometry;')();
+  coreMath=sliceBetween(core,'  function formatVolume(vol)','  var ACHIEVEMENTS = [',{file:'stem_lab/stem_tool_geometryworld.js'});
   math=new Function(coreMath+'\nreturn {retrievalMeasurementCount,buildRetrievalCheckpoint,checkRetrievalAnswer};')();
-  const start=core.indexOf('engine.performMeasurement = function(inputMode) {');
-  nativeMeasurement=core.slice(start,core.indexOf('\n        };',start)+'\n        };'.length);
+  nativeMeasurement=sliceBetween(core,'engine.performMeasurement = function(inputMode) {','\n        };',{file:'stem_lab/stem_tool_geometryworld.js',includeEnd:true});
 });
 afterEach(()=>{vi.clearAllTimers();vi.useRealTimers();vi.restoreAllMocks();delete window.__geoWorldEngine;});
 const key=b=>[b.x,b.y,b.z].join(',');
@@ -228,7 +228,7 @@ describe('Editable Geometry World import transactions',()=>{
 describe('queued editable import caller transaction',()=>{
   function caller(app){
     const source=readFileSync('stem_lab/stem_tool_geometryworld_builder.js','utf8');
-    const start=source.indexOf('      function confirmEditableRestore() {'),end=source.indexOf('      function downloadEditableRecovery()',start);
+    const confirmSrc=sliceBetween(source,'      function confirmEditableRestore() {','      function downloadEditableRecovery()',{file:'stem_lab/stem_tool_geometryworld_builder.js'});
     const token={current:4},preview={value:incoming},clear=vi.fn(),error=vi.fn(),announce=vi.fn(),applyFailed={current:false};
     const owner={current:{token:token.current,engine:app.engine,lesson:app.engine._currentLesson,blocks:app.engine.blocks,surface:'studio'}};
     const heading = document.createElement('h3');
@@ -246,9 +246,9 @@ describe('queued editable import caller transaction',()=>{
       editableOwnerRef:owner,editableSurfaceRef:{current:'studio'},toolFocusRequest:{current:0},packageArrival:null,
       workshopFocusAllowed:engine=>engine===window.__geoWorldEngine,
       selectionMeasurement:api.selectionMeasurement,setProjectName:vi.fn(),saveWorldDraft:()=>({ok:true}),savedDraft:vi.fn()};
-    const guard=source.slice(source.indexOf('      function editableRequestIsCurrent('),source.indexOf('      function chooseEditableWorld('));
-    const bindRevision=source.slice(source.indexOf('  function bindPackageRevision('),source.indexOf('  function currentPackageRevision('));
-    const confirm=new Function(...Object.keys(deps),bindRevision+guard+source.slice(start,end)+'\nreturn confirmEditableRestore;')(...Object.values(deps));
+    const guard=sliceBetween(source,'      function editableRequestIsCurrent(','      function chooseEditableWorld(',{file:'stem_lab/stem_tool_geometryworld_builder.js'});
+    const bindRevision=sliceBetween(source,'  function bindPackageRevision(','  function currentPackageRevision(',{file:'stem_lab/stem_tool_geometryworld_builder.js'});
+    const confirm=new Function(...Object.keys(deps),bindRevision+guard+confirmSrc+'\nreturn confirmEditableRestore;')(...Object.values(deps));
     return {confirm,token,clear,error,focus,announce,applyFailed,retry(){app.engine._worldTransitionDepth=1;try{return queued();}finally{delete app.engine._worldTransitionDepth;}}};
   }
   afterEach(()=>document.getElementById('gwe-selected-creation-title')?.remove());

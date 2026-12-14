@@ -2556,6 +2556,10 @@ function DbqPanel(props) {
     dbqCustomEssayFocus, setDbqCustomEssayFocus
   } = props;
   const isEmbedded = embedMode === 'lesson-map';
+  const tr = (key, fallback) => {
+    try { const v = typeof t === 'function' ? t(key) : ''; if (typeof v === 'string' && v && v !== key) return v; } catch (_) {}
+    return fallback;
+  };
   const pfx = idPrefix || (isEmbedded ? 'lm-' : '');
   const [localModeTick, setLocalModeTick] = React.useState(0);
   if (!isEmbedded && (!expandedTools || !expandedTools.includes('dbq'))) return null;
@@ -2679,14 +2683,14 @@ function DbqPanel(props) {
                                                     const dbqVisionOk = _spAiKindUsable('vision', callGeminiVision);
                                                     if (!file || !aiTextAvailable || !dbqVisionOk) return;
                                                     if (Number(file.size) > 20 * 1024 * 1024) {
-                                                        addToast && addToast(t('dbq.ocr_file_too_large') || 'File is too large for OCR (max 20 MB).', 'error');
+                                                        addToast && addToast(tr('dbq.ocr_file_too_large', 'File is too large for OCR (max 20 MB).'), 'error');
                                                         e.target.value = '';
                                                         return;
                                                     }
                                                     addToast && addToast(t("toasts.extracting_text_image"), 'info');
                                                     try {
                                                         const reader = new FileReader();
-                                                        reader.onerror = () => { addToast && addToast(t("errors.file_read_failed") + (reader.error?.message || (t('dbq.unable_to_read_image') || 'Unable to read image')), 'error'); };
+                                                        reader.onerror = () => { addToast && addToast(t("errors.file_read_failed") + (reader.error?.message || tr('dbq.unable_to_read_image', 'Unable to read image')), 'error'); };
                                                         reader.onload = async () => {
                                                             try {
                                                                 const base64 = String(reader.result || '').split(',')[1];
@@ -2718,11 +2722,11 @@ function DbqPanel(props) {
                                                             addToast && addToast(t("toasts.extracting_clipboard"), 'info');
                                                             const blob = await item.getType(imageType);
                                                             if (Number(blob.size) > 20 * 1024 * 1024) {
-                                                                addToast && addToast(t('dbq.ocr_clipboard_too_large') || 'Clipboard image is too large for OCR (max 20 MB).', 'error');
+                                                                addToast && addToast(tr('dbq.ocr_clipboard_too_large', 'Clipboard image is too large for OCR (max 20 MB).'), 'error');
                                                                 return;
                                                             }
                                                             const reader = new FileReader();
-                                                            reader.onerror = () => { addToast && addToast(t("errors.file_read_failed") + (reader.error?.message || (t('dbq.unable_to_read_clipboard_image') || 'Unable to read clipboard image')), 'error'); };
+                                                            reader.onerror = () => { addToast && addToast(t("errors.file_read_failed") + (reader.error?.message || tr('dbq.unable_to_read_clipboard_image', 'Unable to read clipboard image')), 'error'); };
                                                             reader.onload = async () => {
                                                                 try {
                                                                     const base64 = reader.result.split(',')[1];
@@ -2784,7 +2788,7 @@ function DbqPanel(props) {
                             if (!hasSourceOrAnalysis && activeDbqMode === 'custom') {
                                 const customDocs = document.getElementById(pfx + 'dbq-custom-docs')?.value?.trim() || '';
                                 if (!customDocs) {
-                                    if (addToast) addToast(t('dbq.need_custom_docs_hint') || 'Paste or import at least one document in Teacher Docs first.', 'info');
+                                    if (addToast) addToast(tr('dbq.need_custom_docs_hint', 'Paste or import at least one document in Teacher Docs first.'), 'info');
                                     return;
                                 }
                                 handleGenerate('dbq', null, false, customDocs);
@@ -2794,7 +2798,7 @@ function DbqPanel(props) {
                                 const teacherLinks = document.getElementById(pfx + 'dbq-teacher-links')?.value?.trim() || '';
                                 const focusTopic = document.getElementById(pfx + 'dbq-focus-topic')?.value?.trim() || '';
                                 if (!teacherLinks) {
-                                    if (addToast) addToast(t('dbq.need_teacher_links_hint') || 'Paste at least one article URL in Teacher Links first.', 'info');
+                                    if (addToast) addToast(tr('dbq.need_teacher_links_hint', 'Paste at least one article URL in Teacher Links first.'), 'info');
                                     return;
                                 }
                                 handleGenerate('dbq', null, false, focusTopic || teacherLinks);
@@ -2803,7 +2807,7 @@ function DbqPanel(props) {
                             if (!hasSourceOrAnalysis && activeDbqMode === 'search') {
                                 const focusTopic = document.getElementById(pfx + 'dbq-focus-topic')?.value?.trim() || '';
                                 if (!focusTopic) {
-                                    if (addToast) addToast(t('dbq.need_search_topic_hint') || 'Enter a focus topic in Web-Enhanced mode to find archive documents first.', 'info');
+                                    if (addToast) addToast(tr('dbq.need_search_topic_hint', 'Enter a focus topic in Web-Enhanced mode to find archive documents first.'), 'info');
                                     return;
                                 }
                                 handleGenerate('dbq', null, false, focusTopic);
@@ -3376,6 +3380,36 @@ function SourceInputPanel(props) {
     event.preventDefault();
     if (enabled && !event.repeat) action();
   };
+  const [showUrlHelp, setShowUrlHelp] = useState(false);
+  const urlHelpId = 'source-url-help-' + (React.useId ? React.useId().replace(/[^\w-]/g, '') : 'panel');
+  const urlInputId = 'source-url-input-' + (React.useId ? React.useId().replace(/[^\w-]/g, '') : 'field');
+  useEffect(() => {
+    if (!showUrlInput || isUrlSearchMode) setShowUrlHelp(false);
+  }, [showUrlInput, isUrlSearchMode]);
+  const canExtractYouTube = (() => {
+    try {
+      if (!aiTextAvailable) return false;
+      if (typeof window !== 'undefined') {
+        if (window.ALLOFLOW_MANAGED_AI_POLICY != null) return false;
+        if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) return false;
+        const qr = window.__alloQrStudentMode;
+        if (qr === true || (qr && typeof qr === 'object' && qr.active === true && qr.allowAi === false)) return false;
+      }
+      if (isCanvas || (typeof window !== 'undefined' && Boolean(window._isCanvasEnv))) return true;
+      if (typeof window !== 'undefined') {
+        if (typeof window.__alloPastedAiKeyFenceActive === 'function' && window.__alloPastedAiKeyFenceActive() === true) return false;
+        if (window.apiKey) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        const hostRead = typeof window !== 'undefined' ? window.__alloReadStoredAiConfig : null;
+        const cfg = (typeof hostRead === 'function'
+          ? hostRead()
+          : JSON.parse(localStorage.getItem('alloflow_ai_config') || 'null', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v)) || {};
+        if (String(cfg.backend || 'gemini') === 'gemini' && Boolean(String(cfg.apiKey || '').trim())) return true;
+      }
+    } catch (_) {}
+    return false;
+  })();
   if (!expandedTools || !expandedTools.includes('source-input')) return null;
   return (
             <div className="animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200">
@@ -3466,9 +3500,13 @@ function SourceInputPanel(props) {
                           </div>
                       ) : (
                           <div className="animate-in motion-reduce:animate-none fade-in slide-in-from-left-2">
-                            <label className="block text-xs font-medium text-indigo-900 mb-1">{t('wizard.article_url_label')}</label>
+                            <label htmlFor={urlInputId} className="block text-xs font-medium text-indigo-900 mb-1">
+                              {canExtractYouTube
+                                ? panelText('wizard.article_or_video_url_label', 'Article or YouTube URL')
+                                : t('wizard.article_url_label')}
+                            </label>
                             <div className="flex gap-2">
-                                <input aria-label={t('common.common_url_placeholder')}
+                                <input id={urlInputId} aria-label={t('common.common_url_placeholder')}
                                   type="url"
                                   autoComplete="url"
                                   value={urlToFetch}
@@ -3487,7 +3525,66 @@ function SourceInputPanel(props) {
                                     {t('wizard.fetch_action')}
                                 </button>
                             </div>
-                            <p className="text-xs text-indigo-600 mt-1">{t('wizard.fetch_note')}</p>
+                            <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-xs">
+                              <p className="m-0 text-indigo-700">
+                                {canExtractYouTube
+                                  ? panelText('wizard.fetch_note_with_youtube', 'Note: Works best with public articles, blog posts, and YouTube videos.')
+                                  : t('wizard.fetch_note')}
+                              </p>
+                              <button
+                                type="button"
+                                data-url-help-toggle="true"
+                                aria-expanded={showUrlHelp}
+                                aria-controls={urlHelpId}
+                                onClick={() => setShowUrlHelp(prev => !prev)}
+                                className="inline-flex items-center gap-1 font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded px-0.5 py-0.5 shrink-0"
+                              >
+                                <span>{panelText('wizard.fetch_help_toggle', 'What links work?')}</span>
+                                {showUrlHelp ? <ChevronUp size={12} aria-hidden="true" /> : <ChevronDown size={12} aria-hidden="true" />}
+                              </button>
+                            </div>
+                            {showUrlHelp && (
+                              <div
+                                id={urlHelpId}
+                                data-url-help-panel="true"
+                                role="region"
+                                aria-label={panelText('wizard.fetch_help_toggle', 'What links work?')}
+                                className="mt-2 rounded-lg border border-indigo-200 bg-white/95 p-2.5 text-xs text-slate-700 space-y-2 shadow-sm"
+                              >
+                                <div>
+                                  <p className="m-0 font-semibold text-indigo-950">
+                                    {panelText('wizard.fetch_help_works_title', 'Works best with')}
+                                  </p>
+                                  <ul className="mt-1 mb-0 list-disc ps-4 space-y-0.5">
+                                    <li>{panelText('wizard.fetch_help_works_articles', 'Public news articles, blog posts, Wikipedia, and open educational pages.')}</li>
+                                    {canExtractYouTube && (
+                                      <li data-url-help-youtube="true">
+                                        {panelText('wizard.fetch_help_works_youtube', 'Public YouTube videos (youtube.com, youtu.be, Shorts) — automatically extracts the spoken transcript.')}
+                                      </li>
+                                    )}
+                                  </ul>
+                                </div>
+                                <div>
+                                  <p className="m-0 font-semibold text-slate-900">
+                                    {panelText('wizard.fetch_help_blockers_title', 'Common blockers & tips')}
+                                  </p>
+                                  <ul className="mt-1 mb-0 list-disc ps-4 space-y-0.5">
+                                    <li>{panelText('wizard.fetch_help_blocker_auth', 'Paywalls, logins, or private links (Google Docs, Classroom, Canvas LMS, or local/intranet URLs) cannot be fetched.')}</li>
+                                    <li>{panelText('wizard.fetch_help_blocker_bot', 'Bot checks (Cloudflare, CAPTCHA, 403 errors) or heavy JavaScript web apps may block automatic import.')}</li>
+                                    <li>{panelText('wizard.fetch_help_blocker_redirect', 'Google search redirect links (google.com/url) are blocked — open the page first and copy the final address bar URL.')}</li>
+                                    <li>{panelText('wizard.fetch_help_blocker_pdf', 'For PDFs or files on your device, use Upload or Open PDF project instead.')}</li>
+                                    {!canExtractYouTube && (
+                                      <li data-url-help-youtube-note="true">
+                                        {panelText('wizard.fetch_help_youtube_requires_gemini', 'YouTube video transcripts require Gemini Canvas or a connected Gemini API key.')}
+                                      </li>
+                                    )}
+                                  </ul>
+                                  <p className="mt-1.5 mb-0 text-indigo-800 font-medium">
+                                    {panelText('wizard.fetch_help_fallback', 'Blocked link? Copy the text from the page and use Paste or type your own text.')}
+                                  </p>
+                                </div>
+                              </div>
+                            )}
                           </div>
                       )}
                   </div>

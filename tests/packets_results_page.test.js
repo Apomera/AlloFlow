@@ -976,9 +976,9 @@ describe('the page as files', () => {
       else expect(existsSync(address === './' ? 'index.html' : address.replace(/#.*$/, '')), address).toBe(true);
       if (node.tagName !== 'A') loaded.push(address);
     }
-    expect(loaded).toEqual(['packets-mark.svg', 'packets.css', 'packets-results.css', 'packets-page.js', 'packets_handoff.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js']);
+    expect(loaded).toEqual(['packets-mark.svg', 'packets.css', 'packets-results.css', 'packets-page.js', 'packets_handoff.js', 'packets_station_bilingual.js', 'packets_results_reader.js', 'packets_followup.js', 'packets-results.js']);
     const said = [...doc.querySelectorAll('details.proof li')].find((item) => item.textContent.startsWith('This page loads'));
-    expect(said.textContent).toContain('This page loads nine files, all from this site');
+    expect(said.textContent).toContain('This page loads ten files, all from this site');
     expect([...said.querySelectorAll('code')].map((node) => node.textContent)).toEqual(loaded.filter((file) => /\.(?:css|js)$/.test(file)));
     for (const file of SCRIPTS) for (const quoted of read(file).match(/'[\w./-]+\.(?:json|html|js|css|svg)'/g) || []) expect(existsSync(quoted.slice(1, -1)), file + ' -> ' + quoted).toBe(true);
   });
@@ -2125,7 +2125,7 @@ describe('the page: files that are not what they seem', () => {
     // 2026-11-17: the page's own "Practice missed ..." links (a.nav-new-tab) and 2026-11-30 #scan-more-qr link are the only links in main.
     expect(page.d.querySelectorAll('main img, main script, main b, main iframe, main a:not(.nav-new-tab):not(#scan-more-qr)').length).toBe(0);
     for (const link of page.d.querySelectorAll('main a.nav-new-tab:not(#scan-more-qr)')) expect(link.getAttribute('href')).toMatch(/^packets-[a-z-]+\.html#[a-z]+=/);
-    expect(page.d.querySelectorAll('script').length).toBe(5);
+    expect(page.d.querySelectorAll('script').length).toBe(6);
     expect(page.reached).toEqual([]);
     expect(({}).polluted).toBeUndefined();
     page.dom.window.close();

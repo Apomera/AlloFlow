@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const readRepo = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
@@ -24,26 +25,21 @@ function assertWellFormedXml(xmlStr, label) {
 describe('Wave 27 — Phase 13: Cross-Format <pre> Code Blocks (DOCX/ODT/PPTX), 5-Way MathML Isotope/Menclose/Mphantom Parity & Builder Math Fallback', () => {
   it('renders <pre> code blocks with shaded borders in DOCX, P_Code style in ODT, and monospace cards in PPTX', async () => {
     const src = readRepo('view_pdf_audit_source.jsx');
-    const specStart = src.indexOf('function _htmlToDocxSpec(html) {');
-    const odtEnd = src.indexOf('const _ODT_STYLES_XML =', specStart);
-    const docxStart = src.indexOf('async function _buildDocxBlobFromSpec(spec, d, mode) {');
-    const docxEnd = src.indexOf('\nfunction _docxSpecToSlides(spec) {', docxStart);
-    const slidesStart = src.indexOf('function _docxSpecToSlides(spec) {');
-    const slidesEnd = src.indexOf('// end _docxSpecToSlides', slidesStart);
-    const themeStart = src.indexOf('const _PPTX_THEMES = {');
-    const themeEnd = src.indexOf('// end _pptx theme helpers', themeStart);
-    const pptxStart = src.indexOf('async function _buildPptxBlobFromSlides(deck, P, theme) {');
-    const pptxEnd = src.indexOf('\n// Merge multiple TTS audio Blobs', pptxStart);
+    const odtSrc = sliceBetween(src, 'function _htmlToDocxSpec(html) {', 'const _ODT_STYLES_XML =', { file: 'view_pdf_audit_source.jsx' });
+    const docxSrc = sliceBetween(src, 'async function _buildDocxBlobFromSpec(spec, d, mode) {', '\nfunction _docxSpecToSlides(spec) {', { file: 'view_pdf_audit_source.jsx' });
+    const slidesSrc = sliceBetween(src, 'function _docxSpecToSlides(spec) {', '// end _docxSpecToSlides', { file: 'view_pdf_audit_source.jsx' });
+    const themeSrc = sliceBetween(src, 'const _PPTX_THEMES = {', '// end _pptx theme helpers', { file: 'view_pdf_audit_source.jsx' });
+    const pptxSrc = sliceBetween(src, 'async function _buildPptxBlobFromSlides(deck, P, theme) {', '\n// Merge multiple TTS audio Blobs', { file: 'view_pdf_audit_source.jsx' });
 
     const _expXmlEsc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
-    const odtMod = new Function('_expXmlEsc', src.slice(specStart, odtEnd) + '\nreturn { _htmlToDocxSpec, _htmlToOdtPackageParts, _dataImageInfo, _imageDisplayPx };')(_expXmlEsc);
+    const odtMod = new Function('_expXmlEsc', odtSrc + '\nreturn { _htmlToDocxSpec, _htmlToOdtPackageParts, _dataImageInfo, _imageDisplayPx };')(_expXmlEsc);
     const docxMod = new Function(
       '_dataImageInfo', '_imageDisplayPx', '_mathmlToOmmlXml', '_docxTableWidths',
-      src.slice(docxStart, docxEnd) + '\nreturn { _buildDocxBlobFromSpec };'
+      docxSrc + '\nreturn { _buildDocxBlobFromSpec };'
     )(odtMod._dataImageInfo, odtMod._imageDisplayPx, () => '', () => ({ columns: [9026], cellWidth: () => 9026 }));
     const pptxMod = new Function(
       '_resolveActiveBrandForOffice',
-      src.slice(slidesStart, slidesEnd) + '\n' + src.slice(themeStart, themeEnd) + '\n' + src.slice(pptxStart, pptxEnd) + '\nreturn { _docxSpecToSlides, _buildPptxBlobFromSlides };'
+      slidesSrc + '\n' + themeSrc + '\n' + pptxSrc + '\nreturn { _docxSpecToSlides, _buildPptxBlobFromSlides };'
     )(() => null);
 
     const html = '<!doctype html><html lang="en"><body><h1>Python Loop</h1><pre>for i in range(3):\n    print(i)</pre></body></html>';
@@ -106,13 +102,11 @@ describe('Wave 27 — Phase 13: Cross-Format <pre> Code Blocks (DOCX/ODT/PPTX), 
 
   it('linearizes <mmultiscripts> isotopes, <menclose notation="radical">, and omits <mphantom> across speech, spec, and Markdown', () => {
     const src = readRepo('view_pdf_audit_source.jsx');
-    const mdStart = src.indexOf('function _htmlToStructuredText(html, markdown) {');
-    const mdEnd = src.indexOf('\nfunction _htmlToDocxSpec(html) {', mdStart);
-    const speechStart = src.indexOf('function _alloLinearizeSpeechMath(mathEl) {');
-    const speechEnd = src.indexOf('\nfunction _replaceAccessibleMathAndSvgForSpeech(', speechStart);
+    const mdSrc = sliceBetween(src, 'function _htmlToStructuredText(html, markdown) {', '\nfunction _htmlToDocxSpec(html) {', { file: 'view_pdf_audit_source.jsx' });
+    const speechSrc = sliceBetween(src, 'function _alloLinearizeSpeechMath(mathEl) {', '\nfunction _replaceAccessibleMathAndSvgForSpeech(', { file: 'view_pdf_audit_source.jsx' });
 
-    const { _htmlToMarkdownExport } = new Function('_viewSafeHttpUrl', src.slice(mdStart, mdEnd) + '\nreturn { _htmlToMarkdownExport };')(() => '');
-    const { _alloLinearizeSpeechMath } = new Function(src.slice(speechStart, speechEnd) + '\nreturn { _alloLinearizeSpeechMath };')();
+    const { _htmlToMarkdownExport } = new Function('_viewSafeHttpUrl', mdSrc + '\nreturn { _htmlToMarkdownExport };')(() => '');
+    const { _alloLinearizeSpeechMath } = new Function(speechSrc + '\nreturn { _alloLinearizeSpeechMath };')();
 
     const isotopeHtml = '<math><mmultiscripts><mi>C</mi><none/><none/><mprescripts/><mn>6</mn><mn>14</mn></mmultiscripts></math>';
     const radHtml = '<math><menclose notation="radical"><mi>x</mi><mo>+</mo><mn>1</mn></menclose></math>';
@@ -134,9 +128,8 @@ describe('Wave 27 — Phase 13: Cross-Format <pre> Code Blocks (DOCX/ODT/PPTX), 
 
   it('falls back to aria-label/alttext in Document Builder Markdown <math>, types website/features.html back-to-top button, and maintains 4-way mirror parity', () => {
     const prevSrc = readRepo('view_export_preview_source.jsx');
-    const start = prevSrc.indexOf('function _builderMarkdownFromRoot(root, options = {}) {');
-    const end = prevSrc.indexOf('\nfunction _handleBuilderToolbarKeyDown(', start);
-    const _builderMarkdownFromRoot = new Function(prevSrc.slice(start, end) + '\nreturn _builderMarkdownFromRoot;')();
+    const builderMdSrc = sliceBetween(prevSrc, 'function _builderMarkdownFromRoot(root, options = {}) {', '\nfunction _handleBuilderToolbarKeyDown(', { file: 'view_export_preview_source.jsx' });
+    const _builderMarkdownFromRoot = new Function(builderMdSrc + '\nreturn _builderMarkdownFromRoot;')();
 
     const host = document.createElement('div');
     host.innerHTML = '<p><math aria-label="three fourths"><mfrac><mn>3</mn><mn>4</mn></mfrac></math></p>';

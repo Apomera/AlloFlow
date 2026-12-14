@@ -139,6 +139,27 @@
   padding-left: 1.25rem;
   font-size: 0.95rem;
 }
+.lb-board-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+body.lb-text-lg .lb-active-title {
+  font-size: clamp(1.85rem, 4.8vw, 2.65rem);
+}
+body.lb-text-lg .lb-active-note {
+  font-size: 1.32rem;
+}
+body.lb-text-lg .lb-step-item {
+  font-size: 1.15rem;
+}
+body.lb-text-lg .lb-step-meta {
+  font-size: 1.02rem;
+}
+body.lb-text-lg .lb-clock {
+  font-size: clamp(3rem, 7.5vw, 4.4rem);
+}
 body.lb-board-mode header.top,
 body.lb-board-mode footer.foot,
 body.lb-board-mode .lb-hide-board {
@@ -150,12 +171,66 @@ body.lb-board-mode main.maker .wrap {
 body.lb-board-mode .lb-clock {
   font-size: clamp(3rem, 8vw, 4.6rem);
 }
-.lb-step-item .btn:focus-visible {
+.lb-step-item .btn:focus-visible,
+.lb-band-btn:focus-visible {
+  outline: 3px solid var(--accent, #124e45);
+  outline-offset: 2px;
+}
+.lb-band-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.5rem 0 0.85rem;
+}
+.lb-band-btn {
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #c6d6d0);
+  background: var(--card, #fff);
+  color: var(--ink, #163531);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lb-band-btn[aria-pressed="true"] {
+  border-color: var(--accent, #124e45);
+  background: var(--accent, #124e45);
+  color: var(--on-accent, #ffffff);
+}
+.lb-hub-dim {
+  display: none;
+}
+.lb-chip-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+.lb-roster-chip {
+  min-height: 38px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #c6d6d0);
+  background: var(--card, #fff);
+  color: var(--ink, #163531);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lb-roster-chip[aria-pressed="true"] {
+  border-color: var(--accent, #124e45);
+  background: var(--accent, #124e45);
+  color: var(--on-accent, #ffffff);
+}
+.lb-roster-chip:focus-visible {
   outline: 3px solid var(--accent, #124e45);
   outline-offset: 2px;
 }
 @media (forced-colors: active) {
-  .lb-runner-card, .lb-timer-panel, .lb-step-item, .lb-radar-box, .lb-stat {
+  .lb-runner-card, .lb-timer-panel, .lb-step-item, .lb-radar-box, .lb-stat, .lb-band-btn, .lb-roster-chip {
     border: 2px solid CanvasText;
   }
 }

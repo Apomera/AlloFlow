@@ -14,7 +14,7 @@
 const zlib = require('zlib');
 const crypto = require('crypto');
 
-const MAX_HTML_BYTES = 8 * 1024 * 1024;
+const MAX_HTML_BYTES = 24 * 1024 * 1024;
 const MAX_MATHML_FRAGMENTS = 128;
 const MAX_MATHML_FRAGMENT_BYTES = 128 * 1024;
 const MAX_MATHML_TOTAL_BYTES = 2 * 1024 * 1024;
@@ -571,15 +571,42 @@ function detectNonLatinOrShapingScript(html, langHint) {
     bestCount = cjk;
   }
 
+  const hasMathMl = /<math(?=[\s>])/i.test(src);
   const nonWinAnsiCount = (punctNormalized.match(/[^\x20-\xFF\n\r\t]/g) || []).length;
   const isRtl = hasRtlAttr || rtlLang || best === 'arabic' || best === 'hebrew';
-  const needsChromium = isRtl || best !== null || nonWinAnsiCount > 0;
+  const needsChromium = isRtl || best !== null || nonWinAnsiCount > 0 || hasMathMl;
   let reason = null;
   if (isRtl) reason = 'rtl-bidi-shaping';
   else if (best) reason = 'non-latin-script:' + best;
+  else if (hasMathMl) reason = 'mathml-layout-and-af';
   else if (nonWinAnsiCount > 0) reason = 'non-winansi-characters';
 
-  return { needsChromium, script: best, isRtl, nonWinAnsiCount, reason };
+  return { needsChromium, script: best, isRtl, hasMathMl, nonWinAnsiCount, reason };
+}
+
+const DEDICATED_MATH_FONT_RE = /(?:^|[^a-z])(?:cmmi|cmsy|cmex|cmbsy|msam|msbm|eufm|eusm|euex|eurm|eubm|cambriamath|latinmodernmath|lmmath|stix(?:two)?math|stixsize|stixintegrals|stixvariants|stixgeneral|mtextra|mtmi|mtsy|euclidmath|euclidsymbol|euclidextra|txmi|txsy|txex|pxmi|pxsy|newtxmi|newtxsy|newpxmi|rtxmi|zplm|asanamath|xitsmath|minionmath|libertinusmath|firamath|texgyre[a-z]*math|mathematica[1-7]|mathtype)(?=$|[\d_-]|[^a-z])/i;
+const SYMBOL_MATH_FONT_RE = /(?:^|[^a-z])(?:symbol|symbolmt|standardsyml|advps[a-z0-9]*sym)(?=$|[\d_-]|[^a-z])/i;
+
+function detectMathFontsInPdfBytes(pdfBuffer) {
+  const buf = Buffer.isBuffer(pdfBuffer) ? pdfBuffer : Buffer.from(pdfBuffer || '');
+  const src = buf.toString('latin1');
+  const dedicated = new Set();
+  const symbol = new Set();
+  const re = /\/BaseFont\s*\/([A-Za-z0-9_+.,-]{2,120})/g;
+  let m;
+  let hits = 0;
+  while ((m = re.exec(src)) !== null && hits < 4000) {
+    hits += 1;
+    const clean = String(m[1] || '').replace(/^[A-Z]{6}\+/, '').trim();
+    if (!clean) continue;
+    if (DEDICATED_MATH_FONT_RE.test(clean)) dedicated.add(clean);
+    else if (SYMBOL_MATH_FONT_RE.test(clean)) symbol.add(clean);
+  }
+  return {
+    hasDedicatedMathFonts: dedicated.size > 0,
+    dedicatedMathFonts: Array.from(dedicated).sort(),
+    symbolFonts: Array.from(symbol).sort(),
+  };
 }
 
 /**
@@ -594,7 +621,7 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
     throw new Error('Chromium tagged PDF requires non-empty HTML input.');
   }
   if (Buffer.byteLength(rawHtml, 'utf8') > MAX_HTML_BYTES) {
-    throw new Error('HTML input exceeds the 8 MiB limit.');
+    throw new Error('HTML input exceeds the 24 MiB limit.');
   }
   // Inspect only opening HTML tag attribute blocks (never body prose such as
   // "When one = 1, solve for x.") so ordinary text and code examples never trip
@@ -729,6 +756,106 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
     } else {
       html = html.replace(/<html\b([^>]*)>/i, (_m, attrs) => `<html${attrs}><head><meta charset="utf-8"><title>${xmlEscape(finalTitle)}</title></head>`);
     }
+  }
+
+  // Prevent Chromium print-to-PDF from clipping columns of wide tables (7+ columns) off the right
+  // margin or duplicating tfoot across page breaks (which breaks ISO 14289-1 7.2-43 column parity).
+  if (/<table\b/i.test(html)) {
+    let maxTableCols = 0;
+    let multiPageTableCandidate = false;
+    let wideTableCount = 0;
+    let narrowTableCount = 0;
+    // Scan EVERY <table> (up to 500 tables, first 6 rows per table) instead of stopping at row 40.
+    const tableRe = /<table\b([^>]*)>([\s\S]*?)<\/table>/gi;
+    const wideTagInserts = [];
+    let tM;
+    let scannedTables = 0;
+    while ((tM = tableRe.exec(html)) !== null && scannedTables < 500) {
+      scannedTables += 1;
+      const tBody = tM[2] || '';
+      if (/<thead\b/i.test(tBody)) multiPageTableCandidate = true;
+      const trRe = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
+      let trM;
+      let tCols = 0;
+      let tRows = 0;
+      while ((trM = trRe.exec(tBody)) !== null) {
+        tRows += 1;
+        if (tRows <= 6) {
+          let cols = 0;
+          const cellRe = /<(?:th|td)\b([^>]*)>/gi;
+          let cm;
+          while ((cm = cellRe.exec(trM[1])) !== null) {
+            const spanM = /\bcolspan\s*=\s*(?:"(\d+)"|'(\d+)'|(\d+))/i.exec(cm[1] || '');
+            const span = spanM ? Math.max(1, Math.min(40, Number(spanM[1] || spanM[2] || spanM[3]) || 1)) : 1;
+            cols += span;
+          }
+          if (cols > tCols) tCols = cols;
+        }
+        if (tRows >= 10) multiPageTableCandidate = true;
+      }
+      if (tCols > maxTableCols) maxTableCols = tCols;
+      if (tCols >= 8) {
+        wideTableCount += 1;
+        const openAttrs = tM[1] || '';
+        if (!/\ballo-wide-table\b/i.test(openAttrs)) {
+          wideTagInserts.push({ index: tM.index, openLen: 6 + openAttrs.length, openAttrs });
+        }
+      } else {
+        narrowTableCount += 1;
+      }
+    }
+    if (wideTagInserts.length > 0 && !/data-allo-wide-table-print/i.test(html)) {
+      for (let wi = wideTagInserts.length - 1; wi >= 0; wi -= 1) {
+        const ins = wideTagInserts[wi];
+        const nextOpen = /\bclass\s*=\s*"([^"]*)"/i.test(ins.openAttrs)
+          ? '<table' + ins.openAttrs.replace(/\bclass\s*=\s*"([^"]*)"/i, 'class="$1 allo-wide-table"') + '>'
+          : '<table class="allo-wide-table"' + ins.openAttrs + '>';
+        html = html.slice(0, ins.index) + nextOpen + html.slice(ins.index + ins.openLen + 1);
+      }
+    }
+    if (maxTableCols >= 7 && !/data-allo-wide-table-print/i.test(html)) {
+      const hasExplicitPageRule = /@page\b/i.test(html);
+      const fontPt = maxTableCols >= 12 ? '6.5pt' : (maxTableCols >= 9 ? '7.5pt' : '8.5pt');
+      // Use CSS named page `@page wide` when wide tables coexist with portrait narrative/narrow tables
+      // so narrative pages stay portrait while wide financial/allergen tables render landscape.
+      const pageRule = (!hasExplicitPageRule && maxTableCols >= 8)
+        ? (narrowTableCount > 0 || html.length > 12000
+          ? '@page{size:letter portrait;margin:0.6in;}@page wide{size:letter landscape;margin:0.45in;}table.allo-wide-table,.allo-wide-table-wrap{page:wide;}'
+          : '@page{size:letter landscape;margin:0.4in;}')
+        : '';
+      const wideCss = '<style data-allo-wide-table-print="1">'
+        + pageRule
+        + '@media print{body{max-width:none!important;padding:0!important;}div,section,main{overflow:visible!important;max-width:none!important;}'
+        + 'table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;font-size:' + fontPt + '!important;}'
+        + 'th,td{padding:2px 3px!important;overflow-wrap:anywhere!important;word-break:break-word!important;}'
+        + 'thead{display:table-header-group;}tfoot{display:table-row-group;}tr{break-inside:avoid;}}'
+        + '</style>';
+      if (/<\/head>/i.test(html)) {
+        html = html.replace(/<\/head>/i, () => wideCss + '</head>');
+      }
+    } else if (multiPageTableCandidate && !/data-allo-table-pagination-print/i.test(html) && !/data-allo-stitched-print/i.test(html)) {
+      const pageTableCss = '<style data-allo-table-pagination-print="1">'
+        + '@media print{thead{display:table-header-group;}tfoot{display:table-row-group;}tr{break-inside:avoid;}}'
+        + '</style>';
+      if (/<\/head>/i.test(html)) {
+        html = html.replace(/<\/head>/i, () => pageTableCss + '</head>');
+      }
+    }
+  }
+
+  // Offline MathML print typography & page-break guard (Round 13 Track B)
+  if (/<math(?=[\s>])/i.test(html) && !/data-allo-math-print/i.test(html) && /<\/head>/i.test(html)) {
+    const mathPrintCss = '<style data-allo-math-print="1">'
+      + 'math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","DejaVu Math TeX Gyre",math,serif;font-size:1em;}'
+      + 'math[display="block"]{display:block;margin:0.75em auto;text-align:center;break-inside:avoid;page-break-inside:avoid;}'
+      + '</style>';
+    html = html.replace(/<\/head>/i, () => mathPrintCss + '</head>');
+  }
+
+  // Prevent off-screen skip links (e.g. inset-inline-start: -9999px) from shifting Chromium RTL PDF print output
+  if (/\bskip-link\b/i.test(html) && !/data-allo-skiplink-print/i.test(html) && /<\/head>/i.test(html)) {
+    const skipPrintCss = '<style data-allo-skiplink-print="1">@media print{.skip-link{display:none!important;}}</style>';
+    html = html.replace(/<\/head>/i, () => skipPrintCss + '</head>');
   }
 
   return {
@@ -1575,9 +1702,10 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     const childRefs = extractChildRefs(body);
     if (!childRefs.length) continue;
     if (isAltlessFigure) {
-      const strippedKids = arrayKids ? arrayKids[1].replace(/\d+\s+0\s+R/g, '') : '';
-      const hasDirectMcid = /\b\d+\b/.test(strippedKids);
-      if (hasDirectMcid) continue;
+      // Chromium emits an outer alt-less /Figure for HTML <figure> wrapping an inner /Figure WITH /Alt
+      // (e.g., <img alt="..."> or <svg role="img" aria-label="...">). When <figure> also has CSS border
+      // or background styling, Chromium attaches a direct decorative-box MCID alongside the inner /Figure
+      // and /Caption children. Only real alt-less figures (without a descendant /Figure carrying /Alt) stay untouched.
       if (!hasDescendantFigureWithAlt(childRefs, 0, new Set([num]))) continue;
       const hasCaptionChild = childRefs.some((refNum) => structTypeOf(refNum) === 'Caption');
       setReplacement(num, Buffer.from(body.replace(/\/S\s*\/Figure\b/, hasCaptionChild ? '/S /Sect' : '/S /Div') + '\n', 'latin1'));
@@ -1938,63 +2066,78 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
         }
       }
 
-      // 3) ISO 32005:2023 Table 5 (Table-content): Chromium Skia tags CSS border-collapse
-      //    grid rectangles as direct graphics-only MCIDs on /Table. Re-tag those pure-graphics
-      //    MCIDs as /Artifact BMC and detach them from /Table and /ParentTree (never dropping text).
+      // 3) ISO 32005:2023 Table 5 (Table/THead/TBody/TFoot/TR/L/Document/Part/Art/Sect/Aside/BlockQuote-content):
+      //    Chromium Skia tags CSS border-collapse grid rectangles on /Table (including multi-page /MCR dicts),
+      //    zebra-stripe row backgrounds (`tbody tr:nth-child(even) { background: ... }`) on /TR / /TBody,
+      //    and CSS box borders/backgrounds on styled <figure>/<section> (/Sect) as direct graphics-only MCIDs.
+      //    Re-tag those pure-graphics MCIDs as /Artifact BMC and detach them from the container and /ParentTree
+      //    (never dropping any block that contains text operators \bBT\b).
       const tableArtifactMoves = [];
+      const findMcidBlock = (streamStr, targetMcid) => {
+        const openRe = new RegExp(`\\/\\w+\\s*<<[^>]*?\\/MCID\\s+${targetMcid}\\b[^>]*?>>\\s*BDC\\b`);
+        const om = openRe.exec(streamStr);
+        if (!om) return null;
+        const bodyStart = om.index + om[0].length;
+        const opRe = /\b(?:BMC|BDC|EMC)\b/g;
+        opRe.lastIndex = bodyStart;
+        let depth = 1, opm;
+        while ((opm = opRe.exec(streamStr)) !== null) {
+          if (opm[0] === 'EMC') {
+            depth -= 1;
+            if (depth === 0) {
+              return {
+                start: om.index,
+                openEnd: bodyStart,
+                closeStart: opm.index,
+                end: opm.index + 3,
+                inner: streamStr.slice(bodyStart, opm.index),
+              };
+            }
+          } else {
+            depth += 1;
+          }
+        }
+        return null;
+      };
       for (const [tableNum] of objectSpans) {
         const tBody = getObjectText(tableNum);
-        if (!/\/S\s*\/Table\b/.test(tBody)) continue;
+        if (!/\/S\s*\/(?:Table|THead|TBody|TFoot|TR|L|Document|Part|Art|Sect|Aside|BlockQuote)\b/.test(tBody)) continue;
         const pgMatch = /\/Pg\s+(\d+)\s+0\s+R\b/.exec(tBody);
-        if (!pgMatch) continue;
-        const pgNum = Number(pgMatch[1]);
-        const streamNums = pageToContentNums.get(pgNum) || [];
-        if (!streamNums.length) continue;
+        const defaultPgNum = pgMatch ? Number(pgMatch[1]) : null;
         const arrayKids = /\/K\s*\[([^\]]*)\]/.exec(tBody);
-        if (!arrayKids || arrayKids[1].includes('<<')) continue;
+        if (!arrayKids) continue;
         const tokens = [];
-        const tokRe = /(\d+)\s+0\s+R|\b(\d+)\b/g;
+        const tokRe = /(<<[\s\S]*?>>)|(\d+)\s+0\s+R|\b(\d+)\b/g;
         let tm;
         while ((tm = tokRe.exec(arrayKids[1])) !== null) {
-          if (tm[1] !== undefined) tokens.push({ kind: 'ref', raw: `${tm[1]} 0 R` });
-          else tokens.push({ kind: 'mcid', mcid: Number(tm[2]), raw: tm[2] });
+          if (tm[1] !== undefined) {
+            const dict = tm[1];
+            const isMcr = /\/Type\s*\/MCR\b/.test(dict);
+            const mcrMcidM = isMcr && /\/MCID\s+(\d+)\b/.exec(dict);
+            const mcrPgM = isMcr && /\/Pg\s+(\d+)\s+0\s+R\b/.exec(dict);
+            const mcrPg = mcrPgM ? Number(mcrPgM[1]) : defaultPgNum;
+            if (isMcr && mcrMcidM && mcrPg) {
+              tokens.push({ kind: 'mcid', mcid: Number(mcrMcidM[1]), pgNum: mcrPg, raw: dict });
+            } else {
+              tokens.push({ kind: 'other', raw: dict });
+            }
+          } else if (tm[2] !== undefined) {
+            tokens.push({ kind: 'ref', raw: `${tm[2]} 0 R` });
+          } else if (defaultPgNum) {
+            tokens.push({ kind: 'mcid', mcid: Number(tm[3]), pgNum: defaultPgNum, raw: tm[3] });
+          } else {
+            tokens.push({ kind: 'other', raw: tm[3] });
+          }
         }
-        const removedMcids = new Set();
+        const removedByPage = new Map();
         const keptRaw = [];
         for (const tok of tokens) {
           if (tok.kind !== 'mcid') {
             keptRaw.push(tok.raw);
             continue;
           }
+          const streamNums = pageToContentNums.get(tok.pgNum) || [];
           let artifacted = false;
-          // Depth-counting BMC/BDC..EMC scanner handling arbitrary property dicts (<< ... /MCID N ... >> BDC)
-          // and nested marked-content blocks so inner EMC tokens never truncate the outer MCID block.
-          const findMcidBlock = (streamStr, targetMcid) => {
-            const openRe = new RegExp(`\\/\\w+\\s*<<[^>]*?\\/MCID\\s+${targetMcid}\\b[^>]*?>>\\s*BDC\\b`);
-            const om = openRe.exec(streamStr);
-            if (!om) return null;
-            const bodyStart = om.index + om[0].length;
-            const opRe = /\b(?:BMC|BDC|EMC)\b/g;
-            opRe.lastIndex = bodyStart;
-            let depth = 1, opm;
-            while ((opm = opRe.exec(streamStr)) !== null) {
-              if (opm[0] === 'EMC') {
-                depth -= 1;
-                if (depth === 0) {
-                  return {
-                    start: om.index,
-                    openEnd: bodyStart,
-                    closeStart: opm.index,
-                    end: opm.index + 3,
-                    inner: streamStr.slice(bodyStart, opm.index),
-                  };
-                }
-              } else {
-                depth += 1;
-              }
-            }
-            return null;
-          };
           for (const sNum of streamNums) {
             const curStream = readInflatedStream(sNum);
             if (!curStream) continue;
@@ -2013,18 +2156,21 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
             }
           }
           if (artifacted) {
-            removedMcids.add(tok.mcid);
+            if (!removedByPage.has(tok.pgNum)) removedByPage.set(tok.pgNum, new Set());
+            removedByPage.get(tok.pgNum).add(tok.mcid);
             tableBorderMcidsArtifacted += 1;
           } else {
             keptRaw.push(tok.raw);
           }
         }
-        if (removedMcids.size) {
+        if (removedByPage.size) {
           setReplacement(tableNum, Buffer.from(
             tBody.replace(/\/K\s*\[[^\]]*\]/, `/K [${keptRaw.join(' ')}]`) + '\n',
             'latin1',
           ));
-          tableArtifactMoves.push({ pgNum, liNum: tableNum, toRef: 'null', mcids: removedMcids });
+          for (const [pg, mcids] of removedByPage.entries()) {
+            tableArtifactMoves.push({ pgNum: pg, liNum: tableNum, toRef: 'null', mcids });
+          }
         }
       }
       if (tableArtifactMoves.length) {
@@ -2325,6 +2471,7 @@ module.exports = {
   extractMathMlFragmentsFromHtml,
   instrumentMathMlForChromiumPdf,
   detectNonLatinOrShapingScript,
+  detectMathFontsInPdfBytes,
   prepareHtmlForChromiumPdf,
   wrapUntaggedPrefix,
   sanitizeToUnicodeCmapStream,

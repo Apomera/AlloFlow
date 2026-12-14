@@ -743,4 +743,4 @@ html[data-theme="contrast"] .modifiability-row, html[data-reading-theme="highCon
 .vault-recovery-card[hidden] { display: none; }
 .vault-recovery-title { margin: 0 0 0.25rem; font-weight: 700; color: var(--ink); }
 .vault-recovery-code-row { margin: 0.5rem 0; }
-.vault-recovery-code { display: inline-block; padding: 0.45rem 0.75rem; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.06em; user-select: all; }
+.vault-recovery-code { display: inline-block; padding: 0.45rem 0.75rem; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.06em; user-select: all; }

@@ -437,6 +437,7 @@
     show('help-ladder-length-box', mode === 'practice' || (mode === 'dynamic' && state.dynamicFormat !== 'sandwich') || (mode === 'custom' && state.helpAfterMiss !== false));
     show('make-second-form', mode === 'check');
     if ($('print-di-script')) $('print-di-script').hidden = mode === 'check';
+    if (typeof syncWsPreteachLinks === 'function') syncWsPreteachLinks();
     // The line that says what the Teacher script is shows only while its button does.
     if ($('di-script-hint')) $('di-script-hint').hidden = !$('print-di-script') || $('print-di-script').hidden;
     var hasTeachStudio = !!(window.AlloSoundTeachStudio && typeof window.AlloSoundTeachStudio.open === 'function');
@@ -2156,6 +2157,8 @@
     };
     addBtn.addEventListener('click', commit);
     inp.addEventListener('keydown', function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return;
+      if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (ev.key === 'Enter') {
         ev.preventDefault();
         commit();
@@ -2493,9 +2496,19 @@
     $('pick-list').addEventListener('toggle', function () { listLimit = LIST_PAGE; if (this.open && state.hand) listTop = handWords(); drawWordList(); });
     $('word-list').addEventListener('change', function (event) { if (event.target && event.target.type === 'checkbox') listToggle(event.target); });
     $('f-find').addEventListener('input', function () { clearTimeout(listTimer); listTimer = setTimeout(function () { listLimit = LIST_PAGE; drawWordList(); }, 150); });
+    $('f-find').addEventListener('keydown', function (event) {
+      if (!event || event.repeat || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Escape' && $('f-find').value) {
+        event.preventDefault();
+        clearTimeout(listTimer);
+        $('f-find').value = '';
+        listLimit = LIST_PAGE;
+        drawWordList();
+      }
+    });
     $('f-only-pictures').addEventListener('change', function () { if (this.checked && picturesChoice === 'off') picturesChoice = ''; listLimit = LIST_PAGE; drawWordList(); });
     $('add-words').addEventListener('click', addTyped);
-    $('f-add').addEventListener('keydown', function (event) { if (event.key === 'Enter') { event.preventDefault(); addTyped(); } });
+    $('f-add').addEventListener('keydown', function (event) { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter') { if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return; event.preventDefault(); addTyped(); } });
     $('list-all').addEventListener('click', function () {
       startHand();
       var add = shownEntries().map(function (entry) { return entry.word; }).filter(function (word) { return state.chosen.indexOf(word) < 0 && usable(word); });
@@ -2667,8 +2680,14 @@
       if ($('my-words-find')) $('my-words-find').value = '';
       if ($('my-words-filter')) $('my-words-filter').value = 'all';
     }
+    var foldMyWordSearch = function (s) {
+      var raw = String(s == null ? '' : s);
+      try { raw = raw.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, ''); } catch (_) {}
+      return raw.replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').toLowerCase();
+    };
+    var foldedMyQuery = foldMyWordSearch(myWordsQuery);
     var visible = showTools ? rows.filter(function (row) {
-      if (myWordsQuery && String(row.word || '').toLowerCase().indexOf(myWordsQuery) < 0) return false;
+      if (foldedMyQuery && foldMyWordSearch(row.word || '').indexOf(foldedMyQuery) < 0) return false;
       if (myWordsFilter === 'sounds') return !!row.sounds;
       if (myWordsFilter === 'recording') return !!row.clip && row.clipSource !== 'computer-voice';
       if (myWordsFilter === 'computer-voice') return !!row.clip && row.clipSource === 'computer-voice';
@@ -2724,6 +2743,15 @@
       $('my-words-find').addEventListener('input', function () {
         myWordsQuery = String(this.value || '').trim().toLowerCase();
         drawMyWords();
+      });
+      $('my-words-find').addEventListener('keydown', function (ev) {
+        if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.key === 'Escape' && this.value) {
+          ev.preventDefault();
+          this.value = '';
+          myWordsQuery = '';
+          drawMyWords();
+        }
       });
     }
     if ($('my-words-filter')) {
@@ -4292,7 +4320,9 @@
     cropTab.addEventListener('click', function () { selectTab('crop'); });
 
     var onKeyDown = function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return;
       if (ev.key === 'Escape') {
+        if (ev.repeat) return;
         ev.preventDefault();
         closeModal(true);
         return;
@@ -4586,6 +4616,7 @@
     show('worksheet-audio', false);
     show('download-bundle', false);
     show('open-symbol-runner', false);
+    if (typeof syncWsPreteachLinks === 'function') syncWsPreteachLinks();
     show('after-save', false);
     show('build-problem', false);
     // The files for each student follow the same choices: a change means making them again.
@@ -5955,6 +5986,7 @@
       }
     }
     show('save', true);
+    syncWsPreteachLinks();
     setText('practice-now', state.helpMode === 'check' || state.helpMode === 'dynamic' ? 'Open check' : 'Practice now');
     var actionsRow = $('save') && $('save').parentNode;
     if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
@@ -6568,6 +6600,89 @@
         var sum = $('ws-item-editor') && $('ws-item-editor').querySelector('summary');
         if (sum && typeof sum.focus === 'function') sum.focus();
       });
+    }
+  }
+
+  function syncWsPreteachLinks() {
+    var anchor = $('print-di-script');
+    if (!anchor || !anchor.parentNode) return;
+    var bar = $('ws-preteach-links');
+    var isPractice = !!(state && state.helpMode !== 'check');
+    var raw = isPractice ? ((lastManifest && lastManifest.words && Array.isArray(lastManifest.words.used) && lastManifest.words.used.length) ? lastManifest.words.used : fileWords()) : [];
+    var words = [];
+    var seen = Object.create(null);
+    (Array.isArray(raw) ? raw : []).forEach(function (w) {
+      var clean = String(w || '').trim().replace(/\s+/g, ' ');
+      var low = clean.toLowerCase();
+      if (!clean || !/^[A-Za-z][A-Za-z' -]{1,30}$/.test(clean) || seen[low] || words.length >= 16) return;
+      seen[low] = true;
+      words.push(clean);
+    });
+    if (!isPractice || !words.length) {
+      if (bar) bar.hidden = true;
+      return;
+    }
+    if (!bar) {
+      bar = el('span', 'ws-preteach-links no-print');
+      bar.id = 'ws-preteach-links';
+      bar.setAttribute('data-ws-preteach', '1');
+      if (anchor.nextSibling) anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      else anchor.parentNode.appendChild(bar);
+    }
+    bar.hidden = false;
+    bar.textContent = '';
+    var mkLink = function (label, href, attr) {
+      var a = el('a', 'btn btn-small', label);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute(attr, '1');
+      return a;
+    };
+    var hashHref = function (prefix, firstVal, extraPairs) {
+      if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildHashHref === 'function') {
+        return window.AlloPacketHandoff.buildHashHref(prefix, firstVal, extraPairs);
+      }
+      var sep = String.fromCharCode(38);
+      var out = prefix + String(firstVal || '').replace(/,/g, '%2C');
+      (Array.isArray(extraPairs) ? extraPairs : []).forEach(function (p) { out += sep + p[0] + '=' + String(p[1] || '').replace(/,/g, '%2C'); });
+      return out;
+    };
+    bar.appendChild(mkLink('Word-Card DI drill', hashHref('packets-present-export.html#words=', words.join(','), [['script', '1']]), 'data-ws-preteach-cards'));
+    bar.appendChild(mkLink('Vocab Teacher script', hashHref('packets-vocab.html#rehearse=', words.join(','), [['script', '1']]), 'data-ws-preteach-vocab'));
+    var singleWords = words.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt); }).slice(0, 12);
+    if (singleWords.length) {
+      bar.appendChild(mkLink('Teach spelling live', hashHref('packets-spelling-teach.html#words=', singleWords.join(',')), 'data-ws-preteach-spelling'));
+      var hasSylAct = Array.isArray(state && state.activities) && (state.activities.indexOf('syllable_blending') >= 0 || state.activities.indexOf('syllable_counting') >= 0);
+      if (hasSylAct || singleWords.some(function (wTxt) { return wTxt.length >= 6; })) {
+        bar.appendChild(mkLink('Peel morphemes live', hashHref('packets-morphology-teach.html#words=', singleWords.join(',')), 'data-ws-preteach-morphology'));
+      }
+    }
+    if (singleWords.length >= 2) {
+      bar.appendChild(mkLink('Word-chaining live', hashHref('packets-chain-teach.html#words=', singleWords.join(',')), 'data-ws-preteach-chain'));
+      bar.appendChild(mkLink('Quick Naming DI script', hashHref('packets-symbol-runner.html#rehearse=', singleWords.join(','), [['script', '1']]), 'data-ws-preteach-qn'));
+    }
+    if (singleWords.length) {
+      var wsHasSyl = Array.isArray(state && state.activities) && (state.activities.indexOf('syllable_blending') >= 0 || state.activities.indexOf('syllable_counting') >= 0);
+      var wsLbLead = wsHasSyl ? 'morphology' : 'chain';
+      var wsLbTitle = String((state && state.title) || 'Structured Phonics Lesson Block').replace(/\|/g, '-').slice(0, 90);
+      var wsLbSteps = [
+        '5 | ' + (wsHasSyl ? 'Morpheme & Syllable Peel' : 'Sound-by-Sound Word Chaining') + ' | ' + wsLbLead + ' | Model parts and blend aloud together',
+        '6 | Elkonin Sound-Box Dictation | spelling | Tap sounds and write from memory',
+        '4 | Connected Fluency Read | fluency | Transfer decoded words into connected text'
+      ];
+      var wsLbHref = hashHref('packets-lesson-block.html#title=', wsLbTitle, [
+        ['steps', wsLbSteps.join('\n')],
+        ['words', singleWords.join(',')]
+      ]);
+      bar.appendChild(mkLink('Launch Phonics Lesson Block', wsLbHref, 'data-ws-preteach-lesson-block'));
+      var wsOqLines = singleWords.slice(0, 12).map(function (wTxt) {
+        return 'Read and write "' + wTxt + '" carefully, then underline the target sound or word part.';
+      }).join('\n');
+      var wsOqHref = hashHref('packets-quiz-export.html#form-title=', wsLbTitle + ' Exit Ticket', [
+        ['form-lines', wsOqLines]
+      ]);
+      bar.appendChild(mkLink('Offline / paper exit ticket', wsOqHref, 'data-ws-preteach-offline-quiz'));
     }
   }
 
@@ -8564,7 +8679,7 @@
     show('loading', false);
     goTo(rehearseWords.length || soundHelp.sound ? 2 : 1, true);
     // 2026-12-07 / 2026-12-13 (Wave 17): a link that asks for the Teacher script goes on to step 3 when the words
-    // are ready there (including #rehearse=...&script=1 missed-word reteach links; goTo stays on step 2, and says why,
+    // are ready there (including #rehearse=... missed-word reteach links with script mode; goTo stays on step 2, and says why,
     // when they are not). The script opens when the file is made (never in Check mode).
     if (teachFocus.script && state.helpMode !== 'check') goTo(3, true);
     if (rehearseWords.length) {

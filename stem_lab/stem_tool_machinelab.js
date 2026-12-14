@@ -8179,7 +8179,7 @@ window.StemLab = window.StemLab || {
             payload: _mlSafeAssignPlain({ severity: 'high' }, l1Buf && typeof l1Buf === 'object' ? l1Buf : {}, { toolId: 'machineLab', source: src, layer: 'L1', context: norm.slice(0, 100), aiGenerated: false })
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[MachineLab] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: scanForCrisis across SelHub / __alloShared / window (isolated try/catch per namespace & call)
     var l2Fns = [];
@@ -8287,19 +8287,19 @@ window.StemLab = window.StemLab || {
           return v;
         }
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[MachineLab] crisis tier storage read failed:', (e && e.name) || 'Error'); }
     return '';
   }
   function _mlWritePersistedCrisis(profileId, tier) {
     if (tier !== 'critical' && tier !== 'high') return;
     var k = _mlCrisisStorageKey(profileId);
     _mlMemCrisisTier[k] = tier;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (e) { console.warn('[MachineLab] crisis tier storage write failed:', (e && e.name) || 'Error'); }
   }
   function _mlClearPersistedCrisis(profileId) {
     var k = _mlCrisisStorageKey(profileId);
     delete _mlMemCrisisTier[k];
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (e) { console.warn('[MachineLab] crisis tier storage remove failed:', (e && e.name) || 'Error'); }
   }
   function _mlXpLockKey(profileId, labId) {
     return 'alloflow_machinelab_xplock_' + _mlSafeProfileId(profileId) + '_' + String(labId || 'lab').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -8313,13 +8313,13 @@ window.StemLab = window.StemLab || {
         _mlMemXpLocks[k] = true;
         return true;
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[MachineLab] XP lock storage read failed:', (e && e.name) || 'Error'); }
     return false;
   }
   function _mlMarkXpLocked(profileId, labId) {
     var k = _mlXpLockKey(profileId, labId);
     _mlMemXpLocks[k] = true;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (e) { console.warn('[MachineLab] XP lock storage write failed:', (e && e.name) || 'Error'); }
     return k;
   }
 
@@ -8638,7 +8638,7 @@ window.StemLab = window.StemLab || {
         if (typeof onSafetyFlagRef.current === 'function') {
           try {
             onSafetyFlagRef.current(payloadRef.current || { toolId: 'machineLab', severity: 'critical', source: 'stem_machinelab', aiGenerated: false });
-          } catch (_) {}
+          } catch (e) { console.warn('[MachineLab] safety flag callback failed:', (e && e.name) || 'Error'); }
         }
       }, [crisisSig, activeProfileId, liveSnapshot]);
 

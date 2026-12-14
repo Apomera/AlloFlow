@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const help = vm.runInNewContext('(' + readFileSync('help_strings.js', 'utf8') + ')');
 const panels = readFileSync('view_sidebar_panels_source.jsx', 'utf8');
@@ -12,9 +13,10 @@ const textUtil = readFileSync('text_utility_helpers_source.jsx', 'utf8');
 
 // min/max on the element that carries the help key (attributes on either side of it).
 function limits(src, key) {
-  const at = src.indexOf('data-help-key="' + key + '"');
+  const at = indexOfOrThrow(src, 'data-help-key="' + key + '"', { label: key });
   expect(at, key).toBeGreaterThan(0);
-  const tag = src.slice(src.lastIndexOf('<', at), src.indexOf('/>', at));
+  const tagEnd = indexOfOrThrow(src, '/>', { from: at, label: key });
+  const tag = src.slice(src.lastIndexOf('<', at), tagEnd);
   return { min: (tag.match(/min="(\d+)"/) || [])[1], max: (tag.match(/max="(\d+)"/) || [])[1] };
 }
 
@@ -34,8 +36,8 @@ describe('Help Mode ranges match the controls', () => {
     expect(help.math_quantity).toContain(min + ' to ' + max);
   });
   it('FAQ count options', () => {
-    const at = panels.indexOf('data-help-key="faq_count"');
-    const opts = [...panels.slice(at, panels.indexOf('</select>', at)).matchAll(/<option value=\{?"?(\d+)"?\}?>/g)].map((m) => m[1]);
+    const selectHtml = sliceBetween(panels, 'data-help-key="faq_count"', '</select>', { file: 'view_sidebar_panels_source.jsx' });
+    const opts = [...selectHtml.matchAll(/<option value=\{?"?(\d+)"?\}?>/g)].map((m) => m[1]);
     expect(opts.length).toBeGreaterThan(2);
     expect(help.faq_count).toContain(opts.slice(0, -1).join(', ').replace(/\b5\b/, '5 (default)') + ' or ' + opts[opts.length - 1]);
   });

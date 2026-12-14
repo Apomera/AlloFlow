@@ -4378,7 +4378,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         try {
           var winState = (typeof window !== 'undefined' && window.__alloflowFirstResponse) || null;
           var lsState = null;
-          try { lsState = JSON.parse(localStorage.getItem('firstResponse.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
+          try { lsState = JSON.parse(localStorage.getItem('firstResponse.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { console.warn('[FirstResponse] storage state parse failed:', (e && e.name) || 'Error'); }
           var seed = winState || lsState || null;
           if (seed && typeof seed === 'object') {
             var merge = {};
@@ -4395,7 +4395,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }
             if (Object.keys(merge).length > 0) updMulti(merge);
           }
-        } catch (e) {}
+        } catch (e) { console.warn('[FirstResponse] state hydration failed:', (e && e.name) || 'Error'); }
       }
 
       // Keep this hook in the host's fixed hook order, even outside scenarios.
@@ -4524,8 +4524,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             _ts: Date.now()
           };
           window.__alloflowFirstResponse = snapshot;
-          try { localStorage.setItem('firstResponse.state.v1', JSON.stringify(snapshot)); } catch (e) {}
-        } catch (e) {}
+          try { localStorage.setItem('firstResponse.state.v1', JSON.stringify(snapshot)); } catch (e) { console.warn('[FirstResponse] storage state write failed:', (e && e.name) || 'Error'); }
+        } catch (e) { console.warn('[FirstResponse] snapshot persistence failed:', (e && e.name) || 'Error'); }
       }, [d.consentAccepted, d.badges, d.modulesVisited, d.faMastery, d.b3dHandStudy]);
 
       // Hot-reload from project-JSON load mid-session.
@@ -4552,9 +4552,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             });
             restoredSnapshot.b3dHandStudy = _frHandStudyPersistence.current.map || {};
             window.__alloflowFirstResponse = restoredSnapshot;
-            try { localStorage.setItem('firstResponse.state.v1', JSON.stringify(restoredSnapshot)); } catch (e) {}
+            try { localStorage.setItem('firstResponse.state.v1', JSON.stringify(restoredSnapshot)); } catch (e) { console.warn('[FirstResponse] restored state write failed:', (e && e.name) || 'Error'); }
             if (Object.keys(patch).length > 0) updMulti(patch);
-          } catch (e) {}
+          } catch (e) { console.warn('[FirstResponse] restore event handler failed:', (e && e.name) || 'Error'); }
         }
         window.addEventListener('alloflow-firstresponse-restored', onRestore);
         return function () { window.removeEventListener('alloflow-firstresponse-restored', onRestore); };

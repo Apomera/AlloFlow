@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 beforeEach(() => {
   resetStemLab();
@@ -1142,14 +1143,14 @@ describe('Fisher Lab simulator safeguards', () => {
     expect(isCoreSimulatorLaunchCurrent('4', 4, true)).toBe(false);
 
     const source = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const launchStart = source.indexOf('    function clearSimulatorRetryTimer()');
-    const launchBlock = source.slice(launchStart, source.indexOf('    function startSim()', launchStart));
-    const stopStart = source.indexOf('    function stopSim()');
-    const stopBlock = source.slice(stopStart, source.indexOf('    var activeSimRegionRef', stopStart));
-    const cleanupStart = source.indexOf('    useEffect(function() {\n      simLifecycleMountedRef.current = true;');
-    const cleanupBlock = source.slice(cleanupStart, source.indexOf('    var cardStyle', cleanupStart));
-    const retryStart = source.indexOf('                var retryCheckpoint = pendingCheckpointRef.current');
-    const retryBlock = source.slice(retryStart, source.indexOf('              },', retryStart));
+    const launchStart = indexOfOrThrow(source, '    function clearSimulatorRetryTimer()');
+    const launchBlock = source.slice(launchStart, indexOfOrThrow(source, '    function startSim()', { from: launchStart }));
+    const stopStart = indexOfOrThrow(source, '    function stopSim()');
+    const stopBlock = source.slice(stopStart, indexOfOrThrow(source, '    var activeSimRegionRef', { from: stopStart }));
+    const cleanupStart = indexOfOrThrow(source, '    useEffect(function() {\n      simLifecycleMountedRef.current = true;');
+    const cleanupBlock = source.slice(cleanupStart, indexOfOrThrow(source, '    var cardStyle', { from: cleanupStart }));
+    const retryStart = indexOfOrThrow(source, '                var retryCheckpoint = pendingCheckpointRef.current');
+    const retryBlock = source.slice(retryStart, indexOfOrThrow(source, '              },', { from: retryStart }));
 
     expect(launchStart).toBeGreaterThan(-1);
     expect((launchBlock.match(/isCurrentSimulatorLaunch\(launchGeneration\)/g) || [])).toHaveLength(2);
@@ -2266,8 +2267,8 @@ describe('Fisher Lab teaching-figure math', () => {
       // The horizon figure hard-codes 3.7, 11.7 and 15.4 into its labels. If the
       // constant were ever retuned, those captions would quietly become wrong.
       const source = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-      const from = source.indexOf('function flHorizonSvg');
-      const fig = source.slice(from, source.indexOf('function flCompassChainSvg', from));
+      const from = indexOfOrThrow(source, 'function flHorizonSvg');
+      const fig = source.slice(from, indexOfOrThrow(source, 'function flCompassChainSvg', { from: from }));
       expect(from).toBeGreaterThan(-1);
       expect(fig).toContain(core().getCoreHorizonNm(10).toFixed(1));
       expect(fig).toContain(core().getCoreHorizonNm(100).toFixed(1));
@@ -2294,8 +2295,8 @@ describe('Fisher Lab teaching-figure math', () => {
       // Walk the real WATER_COLUMN: a gap or an overlap would draw a column
       // that misrepresents where a species actually sits.
       const source = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-      const from = source.indexOf('var WATER_COLUMN = [');
-      const table = source.slice(from, source.indexOf('\n  ];', from));
+      const from = indexOfOrThrow(source, 'var WATER_COLUMN = [');
+      const table = source.slice(from, indexOfOrThrow(source, '\n  ];', { from: from }));
       const zones = [...table.matchAll(/^ +\{ zone: '([^']*)'/gm)].map((m) => ({ zone: m[1] }));
       expect(zones.length).toBeGreaterThanOrEqual(6);
       const bands = zones.map((z) => core().getCoreZoneDepths(z)).filter(Boolean);
@@ -2390,8 +2391,8 @@ describe('Fisher Lab chart symbols', () => {
 
   it('parses every entry in the shipped table and draws most of them', () => {
     const src = source();
-    const from = src.indexOf('var CHART_SYMBOLS = [');
-    const table = src.slice(from, src.indexOf('\n  ];', from));
+    const from = indexOfOrThrow(src, 'var CHART_SYMBOLS = [');
+    const table = src.slice(from, indexOfOrThrow(src, '\n  ];', { from: from }));
     const items = [...table.matchAll(/^ {6}'((?:[^'\\]|\\.)*)'/gm)].map((m) => m[1].replace(/\\'/g, "'"));
     expect(items.length).toBeGreaterThanOrEqual(30);
     let drawn = 0;
@@ -2411,10 +2412,10 @@ describe('Fisher Lab chart symbols', () => {
     // Every glyph id a rule can produce must have a branch that draws it,
     // or a matched entry silently renders an empty tile.
     const src = source();
-    const rulesFrom = src.indexOf('var CHART_GLYPH_RULES = [');
-    const rules = [...src.slice(rulesFrom, src.indexOf('\n  ];', rulesFrom)).matchAll(/id: '([^']+)'/g)].map((m) => m[1]);
-    const drawFrom = src.indexOf('function flChartGlyphSvg');
-    const drawBody = src.slice(drawFrom, src.indexOf('\n  // ─── Lobster zones', drawFrom));
+    const rulesFrom = indexOfOrThrow(src, 'var CHART_GLYPH_RULES = [');
+    const rules = [...src.slice(rulesFrom, indexOfOrThrow(src, '\n  ];', { from: rulesFrom })).matchAll(/id: '([^']+)'/g)].map((m) => m[1]);
+    const drawFrom = indexOfOrThrow(src, 'function flChartGlyphSvg');
+    const drawBody = src.slice(drawFrom, indexOfOrThrow(src, '\n  // ─── Lobster zones', { from: drawFrom }));
     expect(rules.length).toBeGreaterThanOrEqual(28);
     rules.forEach((id) => expect(drawBody, id).toContain("id === '" + id + "'"));
   });
@@ -2449,8 +2450,8 @@ describe('Fisher Lab lobster zone ribbon', () => {
     // Canadian border and New Hampshire. If the array were ever reordered the
     // drawing would put Kittery on the Canadian line.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const from = src.indexOf('var LOBSTER_ZONES = [');
-    const table = src.slice(from, src.indexOf('\n  ];', from));
+    const from = indexOfOrThrow(src, 'var LOBSTER_ZONES = [');
+    const table = src.slice(from, indexOfOrThrow(src, '\n  ];', { from: from }));
     const ids = [...table.matchAll(/^ +\{ id: '([A-G])'/gm)].map((m) => m[1]);
     expect(ids).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
     expect(table).toMatch(/id: 'A'[\s\S]*?Eastport/);
@@ -2461,8 +2462,8 @@ describe('Fisher Lab fog signals', () => {
   const src = () => fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
   const table = () => {
     const s = src();
-    const from = s.indexOf('var FOG_SIGNALS = [');
-    return s.slice(from, s.indexOf('\n  ];', from));
+    const from = indexOfOrThrow(s, 'var FOG_SIGNALS = [');
+    return s.slice(from, indexOfOrThrow(s, '\n  ];', { from: from }));
   };
 
   it('cites a Rule 35 paragraph for every signal', () => {
@@ -2476,8 +2477,8 @@ describe('Fisher Lab fog signals', () => {
     // The strips are drawn to scale in seconds, so a duration outside that
     // range would draw a blast the rest of the tool calls wrong.
     const s = src();
-    const from = s.indexOf('var BLAST_SEC = {');
-    const durations = s.slice(from, s.indexOf('};', from));
+    const from = indexOfOrThrow(s, 'var BLAST_SEC = {');
+    const durations = s.slice(from, indexOfOrThrow(s, '};', { from: from }));
     const prolonged = Number(durations.match(/prolonged: ([\d.]+)/)[1]);
     const short = Number(durations.match(/short: ([\d.]+)/)[1]);
     expect(prolonged).toBeGreaterThanOrEqual(4);
@@ -2492,7 +2493,7 @@ describe('Fisher Lab fog signals', () => {
     // encounter. If the figure showed a different pattern, the tab would be
     // teaching one thing and the sim marking another.
     const t = table();
-    const entry = t.slice(t.indexOf("id: 'power'"), t.indexOf("id: 'sailfish'"));
+    const entry = sliceBetween(t, "id: 'power'", "id: 'sailfish'");
     expect(entry).toContain("pattern: [{ kind: 'prolonged' }]");
     expect(entry).toContain("every: 'every 2 min'");
   });
@@ -2501,8 +2502,8 @@ describe('Fisher Lab fog signals', () => {
     // At anchor and aground are BELL, not horn — the tab says to listen for the
     // difference, so the two must not share a blast kind.
     const t = table();
-    expect(t.slice(t.indexOf("id: 'anchored'"), t.indexOf("id: 'aground'"))).toContain("kind: 'bell'");
-    const aground = t.slice(t.indexOf("id: 'aground'"));
+    expect(sliceBetween(t, "id: 'anchored'", "id: 'aground'")).toContain("kind: 'bell'");
+    const aground = sliceBetween(t, "id: 'aground'", null);
     expect(aground).toContain('bellgroup');
     // Three strokes, the rapid bell, three strokes again.
     expect((aground.match(/bellgroup/g) || []).length).toBe(2);
@@ -2535,8 +2536,8 @@ describe('Fisher Lab lobster gauge figure', () => {
 
   it('measures the carapace and says so, since that is the mistake students make', () => {
     const source = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const from = source.indexOf('function flLobsterGaugeSvg');
-    const fig = source.slice(from, source.indexOf('\n  // ─── Camera rig geometry', from));
+    const from = indexOfOrThrow(source, 'function flLobsterGaugeSvg');
+    const fig = source.slice(from, indexOfOrThrow(source, '\n  // ─── Camera rig geometry', { from: from }));
     expect(fig).toContain('CARAPACE');
     expect(fig).toContain('not the tail');
     expect(fig).toContain('not the whole animal');
@@ -2584,8 +2585,8 @@ describe('Fisher Lab gear selectivity', () => {
     // Walk the real GEAR list rather than fixtures, and pin the handful whose
     // classification a reader could check by eye against the card beside it.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const from = src.indexOf('var GEAR = [');
-    const table = src.slice(from, src.indexOf('\n  ];', from));
+    const from = indexOfOrThrow(src, 'var GEAR = [');
+    const table = src.slice(from, indexOfOrThrow(src, '\n  ];', { from: from }));
     const rows = [...table.matchAll(/\{ id: '([^']+)'[\s\S]*?tradeoff: '((?:[^'\\]|\\.)*)'/g)]
       .map((m) => ({ id: m[1], tradeoff: m[2].replace(/\\'/g, "'") }));
     expect(rows.length).toBeGreaterThanOrEqual(13);
@@ -2611,8 +2612,8 @@ describe('Fisher Lab species identification', () => {
   const source = () => fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
   const speciesTable = () => {
     const s = source();
-    const from = s.indexOf('var MAINE_SPECIES = [');
-    return s.slice(from, s.indexOf('\n  ];', from));
+    const from = indexOfOrThrow(s, 'var MAINE_SPECIES = [');
+    return s.slice(from, indexOfOrThrow(s, '\n  ];', { from: from }));
   };
 
   it('picks the named parts out of an ID note', () => {
@@ -2645,10 +2646,10 @@ describe('Fisher Lab species identification', () => {
     // therefore appear as a label in the drawing; the rest are general
     // appearance — colour, body shape — which need no diagram to act on.
     const src = source();
-    const from = src.indexOf('var FISH_FEATURE_RULES = [');
-    const rulesSrc = src.slice(from, src.indexOf('\n  ];', from));
-    const anatFrom = src.indexOf('function flFishAnatomySvg');
-    const anat = src.slice(anatFrom, src.indexOf('function flCodHaddockSvg', anatFrom));
+    const from = indexOfOrThrow(src, 'var FISH_FEATURE_RULES = [');
+    const rulesSrc = src.slice(from, indexOfOrThrow(src, '\n  ];', { from: from }));
+    const anatFrom = indexOfOrThrow(src, 'function flFishAnatomySvg');
+    const anat = src.slice(anatFrom, indexOfOrThrow(src, 'function flCodHaddockSvg', { from: anatFrom }));
     const onKey = [...rulesSrc.matchAll(/label: '([^']+)', onKey: true/g)].map((m) => m[1]);
     expect(onKey.length).toBeGreaterThanOrEqual(6);
     onKey.forEach((label) => {
@@ -2674,8 +2675,8 @@ describe('Fisher Lab species identification', () => {
     // something the species data actually says, or the drawing is teaching an
     // identification the rest of the tool does not support.
     const table = speciesTable();
-    const cod = table.slice(table.indexOf("id: 'cod'"), table.indexOf("id: 'haddock'"));
-    const had = table.slice(table.indexOf("id: 'haddock'"), table.indexOf("id: 'pollock'"));
+    const cod = sliceBetween(table, "id: 'cod'", "id: 'haddock'");
+    const had = sliceBetween(table, "id: 'haddock'", "id: 'pollock'");
     expect(cod).toMatch(/lateral line pale/i);
     expect(cod).toMatch(/curved upward over pectoral/i);
     expect(had).toMatch(/thumbprint/i);
@@ -2689,8 +2690,8 @@ describe('Fisher Lab species identification', () => {
 
   it('labels the figure as schematic rather than passing it off as a portrait', () => {
     const src = source();
-    const from = src.indexOf('function flFishAnatomySvg');
-    const anat = src.slice(from, src.indexOf('function flCodHaddockSvg', from));
+    const from = indexOfOrThrow(src, 'function flFishAnatomySvg');
+    const anat = src.slice(from, indexOfOrThrow(src, 'function flCodHaddockSvg', { from: from }));
     expect(anat).toContain('Schematic');
     // And the caption has to admit what varies, or a reader counts three dorsal
     // fins on a striped bass and concludes the key is wrong.
@@ -2743,8 +2744,8 @@ describe('Fisher Lab sim buoys match the buoyage lesson', () => {
     // cone in Y. A regression to side-by-side would have to change x, and the
     // builder has no x term at all.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const from = src.indexOf('function addBuoy');
-    const body = src.slice(from, src.indexOf('\n    }', src.indexOf('buoys.push(g)', from)));
+    const from = indexOfOrThrow(src, 'function addBuoy');
+    const body = src.slice(from, indexOfOrThrow(src, '\n    }', { from: indexOfOrThrow(src, 'buoys.push(g)', { from: from }) }));
     expect(body).toContain('spec.topmark');
     expect(body).not.toMatch(/position\.set\(\s*-?0\.1[0-9]\s*,/);   // the old side-by-side offsets
   });
@@ -2931,8 +2932,8 @@ describe('Fisher Lab chart room accessibility', () => {
 
   it('keeps Portland detail Maine-only and labels every other plan as a schematic', () => {
     const s = src();
-    const regional = s.slice(s.indexOf('function flRegionalTrainingChartSvg'), s.indexOf('// --- CHART tab'));
-    const chart = s.slice(s.indexOf('function chartTab()'), s.indexOf('function flBuoyRow'));
+    const regional = sliceBetween(s, 'function flRegionalTrainingChartSvg', '// --- CHART tab');
+    const chart = sliceBetween(s, 'function chartTab()', 'function flBuoyRow');
 
     expect(regional).toContain("viewBox: '0 0 640 360'");
     expect(regional).toContain("'data-fisherlab-regional-chart': brief.region");
@@ -2950,7 +2951,7 @@ describe('Fisher Lab chart room accessibility', () => {
 describe('Fisher Lab regional home briefing', () => {
   it('does not present the Maine roadmap as regional progress', () => {
     const s = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const home = s.slice(s.indexOf('function homeTab()'), s.indexOf('// --- FIELD JOURNAL tab'));
+    const home = sliceBetween(s, 'function homeTab()', '// --- FIELD JOURNAL tab');
 
     expect(home).toContain("var isMaineCurriculum = region === 'maine'");
     expect(home).toContain("'data-fisherlab-regional-mission': region");
@@ -2994,8 +2995,8 @@ describe('Fisher Lab quiz answer positions', () => {
     // came apart, the quiz would mark the wrong answer right — and the review
     // screen reads q.a[q.correct], so it would explain the wrong one too.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const from = src.indexOf('var QUIZ_QUESTIONS = [');
-    const bank = src.slice(from, src.indexOf('\n  ];', from));
+    const from = indexOfOrThrow(src, 'var QUIZ_QUESTIONS = [');
+    const bank = src.slice(from, indexOfOrThrow(src, '\n  ];', { from: from }));
     const rows = [...bank.matchAll(/correct: (\d+)/g)].map((m) => Number(m[1]));
     expect(rows.length).toBeGreaterThanOrEqual(60);
     rows.forEach((c) => expect(c).toBeGreaterThanOrEqual(0));
@@ -3059,8 +3060,8 @@ describe('Fisher Lab navigation light sides', () => {
     // model and the lesson ever disagree again, one of them is lying.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
     expect(src).toMatch(/red \(port\), green \(starboard\)/i);
-    const from = src.indexOf('function flNavLightSectorsSvg');
-    const fig = src.slice(from, src.indexOf('// What each sector looks like', from));
+    const from = indexOfOrThrow(src, 'function flNavLightSectorsSvg');
+    const fig = src.slice(from, indexOfOrThrow(src, '// What each sector looks like', { from: from }));
     expect(fig).toContain('GREEN');
     expect(fig).toContain('RED');
   });
@@ -3076,8 +3077,8 @@ describe('Fisher Lab navigation light sides', () => {
 describe('Fisher Lab fallback chart buoyage', () => {
   const chart = () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const from = src.indexOf("viewBox: '0 0 600 400'");
-    return src.slice(from, src.indexOf('// compass rose', from));
+    const from = indexOfOrThrow(src, "viewBox: '0 0 600 400'");
+    return src.slice(from, indexOfOrThrow(src, '// compass rose', { from: from }));
   };
   const xs = (letter) => {
     const m = chart().match(new RegExp("\\[\\{ x: (\\d+), y: \\d+, t: '" + letter + "'[\\s\\S]*?\\]"));
@@ -3258,10 +3259,10 @@ describe('Fisher Lab voyage rank progression', () => {
 
   it('describes the medallion and the strip for a screen reader', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const med = src.slice(src.indexOf('function flRankMedallionSvg'), src.indexOf('function flNextRankSvg'));
+    const med = sliceBetween(src, 'function flRankMedallionSvg', 'function flNextRankSvg');
     expect(med).toMatch(/'aria-label':/);
     expect(med).toMatch(/not yet earned/);      // the unearned state is announced too
-    const strip = src.slice(src.indexOf('function flNextRankSvg'), src.indexOf('// ─── Camera rig geometry'));
+    const strip = sliceBetween(src, 'function flNextRankSvg', '// ─── Camera rig geometry');
     // The strip's label has to carry the numbers, since the bars are the whole
     // content and a bar conveys nothing on its own.
     expect(strip).toMatch(/Progress toward/);
@@ -3324,7 +3325,7 @@ describe('Fisher Lab radar relative-motion track', () => {
 
   it('shows the CPA state in the drawing, not just in the numbers', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flRadarSvg'), src.indexOf('// ─── Camera rig geometry'));
+    const fig = sliceBetween(src, 'function flRadarSvg', '// ─── Camera rig geometry');
     expect(fig).toContain("'CPA passed'");
     expect(fig).toContain('track.cpa.ahead');
   });
@@ -3375,7 +3376,7 @@ describe('Fisher Lab radar plot placement', () => {
     // A ring marked 7 beside a readout of "11.2 sim" cannot be compared, and
     // comparing them is the entire purpose of a range ring.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flRadarSvg'), src.indexOf('// ─── Camera rig geometry'));
+    const fig = sliceBetween(src, 'function flRadarSvg', '// ─── Camera rig geometry');
     expect(fig).toContain('Math.round(RADAR_FULL_SCALE * f)');
     expect(fig).not.toContain("'7'], [0.66");
   });
@@ -3421,7 +3422,7 @@ describe('Fisher Lab cast setup preview', () => {
 
   it('★ draws from the published score instead of re-resolving the target', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flCastPreviewSvg'), src.indexOf('function flSetupScoreBarsSvg'));
+    const fig = sliceBetween(src, 'function flCastPreviewSvg', 'function flSetupScoreBarsSvg');
     expect(fig).toContain('score.speciesZone');
     expect(fig).toContain('score.targetDepth');
     // A second lookup of the species table inside the drawing is exactly how
@@ -3433,7 +3434,7 @@ describe('Fisher Lab cast setup preview', () => {
 
   it('★ tells the student which way to move, not just that they are wrong', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flCastPreviewSvg'), src.indexOf('function flSetupScoreBarsSvg'));
+    const fig = sliceBetween(src, 'function flCastPreviewSvg', 'function flSetupScoreBarsSvg');
     expect(fig).toContain("'IN THE ZONE'");
     expect(fig).toContain('DEEPER');
     expect(fig).toContain('SHALLOWER');
@@ -3460,8 +3461,8 @@ describe('Fisher Lab cast setup preview', () => {
     // Both figures are decorative: the affinity progressbar and the evidence
     // list already state all of it, and announcing it twice reads twice.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const preview = src.slice(src.indexOf('function flCastPreviewSvg'), src.indexOf('function flSetupScoreBarsSvg'));
-    const bars = src.slice(src.indexOf('function flSetupScoreBarsSvg'), src.indexOf('// Where a contact sits on the scope'));
+    const preview = sliceBetween(src, 'function flCastPreviewSvg', 'function flSetupScoreBarsSvg');
+    const bars = sliceBetween(src, 'function flSetupScoreBarsSvg', '// Where a contact sits on the scope');
     expect(preview).toContain("'aria-hidden': 'true'");
     expect(bars).toContain("'aria-hidden': 'true'");
     expect(src).toContain(`'aria-label': __alloT('stem.fisherlab.a11y_fishing_setup_affinity', 'Fishing setup affinity')`);
@@ -3499,7 +3500,7 @@ describe('Fisher Lab measuring board', () => {
     expect(noRule.maxInches).toBeNull();
 
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flMeasuringBoardSvg'), src.indexOf('// THE CAST SETUP'));
+    const fig = sliceBetween(src, 'function flMeasuringBoardSvg', '// THE CAST SETUP');
     expect(fig).not.toContain('isFinite(Number(ev.maxInches))');
     expect(fig).toContain('v == null');
   });
@@ -3525,7 +3526,7 @@ describe('Fisher Lab measuring board', () => {
     // A minimum has no upper bound. Reporting "IN THE SLOT" against it teaches
     // a limit the regulation does not have.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flMeasuringBoardSvg'), src.indexOf('// THE CAST SETUP'));
+    const fig = sliceBetween(src, 'function flMeasuringBoardSvg', '// THE CAST SETUP');
     expect(fig).toContain("'MEETS MINIMUM'");
     expect(fig).toContain("hi !== null ? 'IN THE SLOT'");
     expect(fig).toContain("(hi !== null ? 'SLOT ' : 'MIN ')");
@@ -3543,7 +3544,7 @@ describe('Fisher Lab measuring board', () => {
   it('states the shortfall as a number, not just as a colour', () => {
     const fig = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8')
       .slice(0);
-    const body = fig.slice(fig.indexOf('function flMeasuringBoardSvg'), fig.indexOf('// THE CAST SETUP'));
+    const body = sliceBetween(fig, 'function flMeasuringBoardSvg', '// THE CAST SETUP');
     expect(body).toContain("' in under the '");
     expect(body).toContain("' in over the '");
     // Red-versus-green alone is unusable for a colourblind student.
@@ -3558,8 +3559,7 @@ describe('Fisher Lab species identification plates', () => {
     // Against three plates it is the real task: find the described field mark
     // in the picture.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const step = src.slice(src.indexOf("'1. Identify the species from its field marks'"),
-      src.indexOf("'2. Log the selected profile evidence'"));
+    const step = sliceBetween(src, "'1. Identify the species from its field marks'", "'2. Log the selected profile evidence'");
     expect(step).toContain('getCoreSpeciesArt(candidate.id)');
     expect(step).toContain('plate.url');
     // Decorative: the radio's own label already names the species.
@@ -3634,7 +3634,7 @@ describe('Fisher Lab cast placement', () => {
 
   it('★ says the verdict in words, not only in colour', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flCastArcSvg'), src.indexOf('function flPresentationSvg'));
+    const fig = sliceBetween(src, 'function flCastArcSvg', 'function flPresentationSvg');
     ['ON THE FISH', 'FALLING SHORT', 'THROWN PAST'].forEach((w) => expect(fig).toContain(w));
     // And the slider's own label repeats it, for anyone not seeing the figure.
     expect(src).toContain("castPlace.inside ? 'on the fish' : castPlace.short ? 'falling short' : 'thrown past'");
@@ -3646,8 +3646,8 @@ describe('Fisher Lab presentation cadence', () => {
     // The count told you how many times you had pressed the button. It never
     // showed the thing that makes a retrieve worth doing.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const start = src.indexOf('function flPresentationSvg');
-    const fig = src.slice(start, src.indexOf('function flMeasuringBoardSvg', start));
+    const start = indexOfOrThrow(src, 'function flPresentationSvg');
+    const fig = src.slice(start, indexOfOrThrow(src, 'function flMeasuringBoardSvg', { from: start }));
     expect(fig.length).toBeGreaterThan(500);
     ['NOTHING YET', 'SOMETHING NOTICED', 'TRACKING THE RIG', 'CLOSING FAST', 'COMMITTED']
       .forEach((w) => expect(fig).toContain(w));
@@ -3655,7 +3655,7 @@ describe('Fisher Lab presentation cadence', () => {
 
   it('draws the presentation that was actually selected', () => {
     const body = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = body.slice(body.indexOf('function flPresentationSvg'), body.indexOf('function flPresentationSvg') + 3000);
+    const fig = body.slice(indexOfOrThrow(body, 'function flPresentationSvg'), indexOfOrThrow(body, 'function flPresentationSvg') + 3000);
     ['vertical-jig', 'slow-drift', 'fast-retrieve'].forEach((t) => expect(fig).toContain(t));
     // It is handed the session's technique rather than assuming one.
     expect(body).toContain('flPresentationSvg(h, activeFishing.presentationCount, activeFishing.presentationTarget, activeFishing.technique)');
@@ -3676,7 +3676,7 @@ describe('Fisher Lab presentation cadence', () => {
       calls.push(src.slice(i, i + 300));
     }
     expect(calls.length).toBeGreaterThanOrEqual(3);
-    calls.forEach((c) => expect(c.slice(0, c.indexOf('));') + 3), c.slice(0, 70)).toContain('true'));
+    calls.forEach((c) => expect(c.slice(0, indexOfOrThrow(c, '));') + 3), c.slice(0, 70)).toContain('true'));
   });
 });
 
@@ -3711,7 +3711,7 @@ describe('Fisher Lab loss diagnostics', () => {
 
   it('★ gives each failure its own diagram', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const block = src.slice(src.indexOf("var why = activeFishing.lossReason"), src.indexOf('Evidence from this cast'));
+    const block = sliceBetween(src, "var why = activeFishing.lossReason", 'Evidence from this cast');
     expect(block).toContain("why === 'off-target'");
     expect(block).toContain("why === 'missed-bite'");
     expect(block).toContain("why === 'line-break' || why === 'slack-line'");
@@ -3733,7 +3733,7 @@ describe('Fisher Lab loss diagnostics', () => {
     expect(assisted.upper).toBeGreaterThan(plain.upper);
 
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flTensionTraceSvg'), src.indexOf('// PLACING THE CAST'));
+    const fig = sliceBetween(src, 'function flTensionTraceSvg', '// PLACING THE CAST');
     expect(fig).toContain("Math.round(e[0] * 100) + '%'");
     expect(fig).not.toContain("'30%'");
     expect(fig).not.toContain("'72%'");
@@ -3753,7 +3753,7 @@ describe('Fisher Lab loss diagnostics', () => {
 
   it('★ names both fight losses distinctly and says the correction', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flTensionTraceSvg'), src.indexOf('// PLACING THE CAST'));
+    const fig = sliceBetween(src, 'function flTensionTraceSvg', '// PLACING THE CAST');
     expect(fig).toContain("'LINE PARTED'");
     expect(fig).toContain("'HOOK THREW'");
     expect(fig).toContain('give line sooner when it rises');
@@ -3770,13 +3770,13 @@ describe('Fisher Lab size-limit chart', () => {
 
   it('★ takes its bounds from the parser the simulator scores with', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const wiring = src.slice(src.indexOf('var charted = currentSpeciesList.map'), src.indexOf('SHELLFISH GAUGE') + 40);
+    const wiring = src.slice(indexOfOrThrow(src, 'var charted = currentSpeciesList.map'), indexOfOrThrow(src, 'SHELLFISH GAUGE') + 40);
     expect(wiring).toContain('getCoreFishRuleEvidence(0, sp, {})');
     expect(wiring).toContain('ev.minInches');
     expect(wiring).toContain('ev.maxInches');
     // Re-parsing the rule strings in the drawing would let the chart show a
     // limit the sim does not enforce, or hide one it does.
-    const fig = src.slice(src.indexOf('function flSizeLimitChartSvg'), src.indexOf('// LOSING THE FISH'));
+    const fig = sliceBetween(src, 'function flSizeLimitChartSvg', '// LOSING THE FISH');
     expect(fig).not.toContain('.slot');
     expect(fig).not.toContain('minSize');
     expect(fig).not.toContain('carapace');
@@ -3803,7 +3803,7 @@ describe('Fisher Lab size-limit chart', () => {
     // looked the same length. Clipping and SAYING so beats an unreadable
     // technically-complete axis.
     const fig = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const body = fig.slice(fig.indexOf('function flSizeLimitChartSvg'), fig.indexOf('// LOSING THE FISH'));
+    const body = sliceBetween(fig, 'function flSizeLimitChartSvg', '// LOSING THE FISH');
     expect(body).toContain('0.8 * (bounds.length - 1)');
     expect(body).toContain("'≫ ' + clipped + ' beyond '");
     // An off-scale species keeps its real numbers rather than being dropped.
@@ -3814,14 +3814,14 @@ describe('Fisher Lab size-limit chart', () => {
     // The striped bass window is three inches wide; two numbers printed inside
     // it overprinted into nonsense.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const body = src.slice(src.indexOf('function flSizeLimitChartSvg'), src.indexOf('// LOSING THE FISH'));
+    const body = sliceBetween(src, 'function flSizeLimitChartSvg', '// LOSING THE FISH');
     expect(body).toContain('var roomy = (right - left) >= 46');
     expect(body).toContain("textAnchor: roomy ? 'start' : 'end'");
   });
 
   it('collapses unscored species to one line rather than one row each', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const body = src.slice(src.indexOf('function flSizeLimitChartSvg'), src.indexOf('// LOSING THE FISH'));
+    const body = sliceBetween(src, 'function flSizeLimitChartSvg', '// LOSING THE FISH');
     expect(body).toContain("'+' + unscored + ' more'");
     expect(body).toContain('no size limit the simulator scores');
   });
@@ -3889,7 +3889,7 @@ describe('Fisher Lab cold-water timeline', () => {
     // On one linear hour the first minute is seven pixels and unlabellable;
     // on a magnifier alone you never see how short it really is.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flColdWaterTimelineSvg'), src.indexOf('function flHelpHuddleSvg'));
+    const fig = sliceBetween(src, 'function flColdWaterTimelineSvg', 'function flHelpHuddleSvg');
     expect(fig).toContain('minutes, magnified');
     expect(fig).toContain('the minute that drowns people is the narrow one');
     // Phases with no place on the clock are counted, not silently dropped.
@@ -3898,7 +3898,7 @@ describe('Fisher Lab cold-water timeline', () => {
 
   it('draws the two positions the text asks a person to reproduce', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flHelpHuddleSvg'), src.indexOf('// THE SIZE-LIMIT CHART'));
+    const fig = sliceBetween(src, 'function flHelpHuddleSvg', '// THE SIZE-LIMIT CHART');
     expect(fig).toContain('HELP — alone');
     expect(fig).toContain('HUDDLE — together');
     expect(fig).toContain("'aria-hidden': 'true'");
@@ -3943,7 +3943,7 @@ describe('Fisher Lab wind warning ladder', () => {
     // a warning is, in the same glance.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
     expect(src).toContain('flWindLadderSvg(h, WEATHER_SCENARIOS, function(risk) {');
-    const fig = src.slice(src.indexOf('function flWindLadderSvg'), src.indexOf('// COLD WATER'));
+    const fig = sliceBetween(src, 'function flWindLadderSvg', '// COLD WATER');
     expect(fig).toContain('riskInk(r.risk)');
     // The builder holds no colours of its own for the bars.
     expect(fig).not.toContain("'#dc2626'");
@@ -3952,7 +3952,7 @@ describe('Fisher Lab wind warning ladder', () => {
 
   it('counts the scenarios it cannot place instead of dropping them', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flWindLadderSvg'), src.indexOf('// COLD WATER'));
+    const fig = sliceBetween(src, 'function flWindLadderSvg', '// COLD WATER');
     expect(fig).toContain("'+' + other + ' more'");
     expect(fig).toContain('not defined by wind speed');
   });
@@ -3990,7 +3990,7 @@ describe('Fisher Lab VHF triage', () => {
   it('★ orders the rungs by severity, not by authoring order', () => {
     // Working down the ladder IS the decision; any other order teaches nothing.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flVhfTriageSvg'), src.indexOf('// THE WIND WARNING LADDER'));
+    const fig = sliceBetween(src, 'function flVhfTriageSvg', '// THE WIND WARNING LADDER');
     expect(fig).toContain("var order = ['mayday', 'panpan', 'securite', 'general-hail']");
     expect(fig).toContain('WORK DOWN UNTIL ONE FITS');
     expect(fig).toContain('EVERY CALL OPENS ON CHANNEL 16');
@@ -4000,14 +4000,14 @@ describe('Fisher Lab VHF triage', () => {
     // A flow headed "WHICH CALL?" that quietly drops one reads as a complete
     // list of them — a radio check is a fifth script and not a severity rung.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flVhfTriageSvg'), src.indexOf('// THE WIND WARNING LADDER'));
+    const fig = sliceBetween(src, 'function flVhfTriageSvg', '// THE WIND WARNING LADDER');
     expect(fig).toContain('not part of this severity ladder');
     expect(fig).toContain('order.indexOf(v.id) < 0');
   });
 
   it('takes its channels from the scripts rather than restating them', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flVhfTriageSvg'), src.indexOf('// THE WIND WARNING LADDER'));
+    const fig = sliceBetween(src, 'function flVhfTriageSvg', '// THE WIND WARNING LADDER');
     expect(fig).toContain("'Ch ' + (st.channel");
     // The builder holds no call colours of its own; the tab passes the palette
     // the cards below already use.
@@ -4052,7 +4052,7 @@ describe('Fisher Lab licence ladder', () => {
     expect(gate(null)).toBeNull();
 
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flLicenseLadderSvg'), src.indexOf('function getCoreHullLength'));
+    const fig = sliceBetween(src, 'function flLicenseLadderSvg', 'function getCoreHullLength');
     expect(fig).toContain('any age — separate track');
     expect(fig).toContain('return r.gate;');
   });
@@ -4065,7 +4065,7 @@ describe('Fisher Lab licence ladder', () => {
     // 0, 5, 10 and 800 share no usable scale; a bar would render the first
     // three invisible and imply the fishery starts at Class I.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flLicenseLadderSvg'), src.indexOf('function getCoreHullLength'));
+    const fig = sliceBetween(src, 'function flLicenseLadderSvg', 'function getCoreHullLength');
     expect(fig).toContain('share no usable scale');
     expect(fig).toContain("r.traps == null ? '—' : String(r.traps)");
     // Eighteen is marked, because that is where the fishery opens up.
@@ -4075,7 +4075,7 @@ describe('Fisher Lab licence ladder', () => {
   it('takes tier colours from the tab rather than holding its own', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
     expect(src).toContain('flLicenseLadderSvg(h, LOBSTER_LICENSE, function(tier) {');
-    const fig = src.slice(src.indexOf('function flLicenseLadderSvg'), src.indexOf('function getCoreHullLength'));
+    const fig = sliceBetween(src, 'function flLicenseLadderSvg', 'function getCoreHullLength');
     expect(fig).toContain('inkFor(r.tier)');
     expect(fig).not.toContain("'#38bdf8'");
   });
@@ -4103,7 +4103,7 @@ describe('Fisher Lab fleet scale', () => {
     expect(len(null)).toBeNull();
 
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flFleetScaleSvg'), src.indexOf('// THE VHF CALL TRIAGE'));
+    const fig = sliceBetween(src, 'function flFleetScaleSvg', '// THE VHF CALL TRIAGE');
     expect(fig).toContain("'+' + unsized + ' more'");
     expect(fig).toContain('no length given');
   });
@@ -4111,7 +4111,7 @@ describe('Fisher Lab fleet scale', () => {
   it('draws every hull from a common zero so the lengths compare', () => {
     // Bars that each started at their own minimum would compare nothing.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flFleetScaleSvg'), src.indexOf('// THE VHF CALL TRIAGE'));
+    const fig = sliceBetween(src, 'function flFleetScaleSvg', '// THE VHF CALL TRIAGE');
     expect(fig).toContain('var left = at(0)');
     expect(src).toContain('flFleetScaleSvg(h, BOAT_TYPES)');
   });
@@ -4158,7 +4158,7 @@ describe('Fisher Lab coast map', () => {
     // Inventing a shore would put land where the tool has no idea whether
     // there is any, on a figure people will read as a chart.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flCoastMapSvg'), src.indexOf('// THE LICENSE LADDER'));
+    const fig = sliceBetween(src, 'function flCoastMapSvg', '// THE LICENSE LADDER');
     expect(fig).toContain('positions only — no coastline, not for navigation');
     expect(fig).toContain('it is not a route');
     // And it says how many places it could not place.
@@ -4170,7 +4170,7 @@ describe('Fisher Lab coast map', () => {
     // Plotted one-for-one the coast comes out wrong-shaped, which is a false
     // claim rather than a stylistic one.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flCoastMapSvg'), src.indexOf('// THE LICENSE LADDER'));
+    const fig = sliceBetween(src, 'function flCoastMapSvg', '// THE LICENSE LADDER');
     expect(fig).toContain('Math.cos(midLat * Math.PI / 180)');
     expect(fig).toContain('squeeze');
   });
@@ -4179,7 +4179,7 @@ describe('Fisher Lab coast map', () => {
     // A pin in the right-hand third with a label anchored 'start' runs off the
     // plot and is clipped away by the viewBox.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flCoastMapSvg'), src.indexOf('// THE LICENSE LADDER'));
+    const fig = sliceBetween(src, 'function flCoastMapSvg', '// THE LICENSE LADDER');
     expect(fig).toContain('var right = px < PAD + plotW * 0.62');
     expect(fig).not.toContain('var right = i % 2 === 0');
   });
@@ -4230,7 +4230,7 @@ describe('Fisher Lab harbour profiles', () => {
     // One harbour is a 300 ft deep bay. Scaled to it, the fifteen-to-forty foot
     // channels most boats use are squeezed into a tenth of the width.
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flHarborProfileSvg'), src.indexOf('function getCoreServiceHours'));
+    const fig = sliceBetween(src, 'function flHarborProfileSvg', 'function getCoreServiceHours');
     expect(fig).toContain('0.8 * (bounds.length - 1)');
     expect(fig).toContain("'≫ ' + clipped + ' beyond '");
     // A clipped bar keeps its real numbers rather than appearing to end at the rim.
@@ -4239,7 +4239,7 @@ describe('Fisher Lab harbour profiles', () => {
 
   it('names both quantities rather than leaving two bars to be guessed', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flHarborProfileSvg'), src.indexOf('function getCoreServiceHours'));
+    const fig = sliceBetween(src, 'function flHarborProfileSvg', 'function getCoreServiceHours');
     expect(fig).toContain('charted channel depth');
     expect(fig).toContain('tidal range');
     expect(src).toContain('flHarborProfileSvg(h, HARBOR_DETAILS)');
@@ -4280,7 +4280,7 @@ describe('Fisher Lab service intervals', () => {
     expect(hrs(null)).toBeNull();
 
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
-    const fig = src.slice(src.indexOf('function flServiceIntervalSvg'), src.indexOf('// WHERE THESE PLACES ACTUALLY ARE'));
+    const fig = sliceBetween(src, 'function flServiceIntervalSvg', '// WHERE THESE PLACES ACTUALLY ARE');
     expect(fig).toContain('on the calendar, not the hour meter');
     expect(fig).toContain("'+' + calendarOnly + ' more'");
   });
@@ -4294,7 +4294,7 @@ describe('Fisher Lab service intervals', () => {
   it('is wired and orders the systems by how soon they come round', () => {
     const src = fs.readFileSync('stem_lab/stem_tool_fisherlab.js', 'utf8');
     expect(src).toContain('flServiceIntervalSvg(h, ENGINE_MAINT)');
-    const fig = src.slice(src.indexOf('function flServiceIntervalSvg'), src.indexOf('// WHERE THESE PLACES ACTUALLY ARE'));
+    const fig = sliceBetween(src, 'function flServiceIntervalSvg', '// WHERE THESE PLACES ACTUALLY ARE');
     expect(fig).toContain('return a.hours - b.hours');
   });
 });

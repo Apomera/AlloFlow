@@ -2207,7 +2207,7 @@ window.StemLab = window.StemLab || {
     var fireFlagOnce = function(payload) {
       if (fired || typeof onSafetyFlag !== 'function') return;
       fired = true;
-      try { onSafetyFlag(payload); } catch (e) {}
+      try { onSafetyFlag(payload); } catch (e) { console.warn('[StatsLab] safety flag callback failed:', (e && e.name) || 'Error'); }
     };
     // Layer 1: SelHub.safeRehearseCheck
     if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
@@ -2217,7 +2217,7 @@ window.StemLab = window.StemLab || {
           fireFlagOnce({ toolId: 'statsLab', severity: 'crisis', source: 'safeRehearseCheck', text: msg.slice(0, 200) });
           return { blocked: true, crisis: true, action: 'block', layer: 'safeRehearseCheck', message: _SL_CRISIS_MSG };
         }
-      } catch (e) {}
+      } catch (e) { console.warn('[StatsLab] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: SelHub.scanForCrisis
     if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
@@ -3247,7 +3247,7 @@ window.StemLab = window.StemLab || {
           try {
             var winState = (typeof window !== 'undefined' && window.__alloflowStatsLab) || null;
             var lsState = null;
-            try { lsState = JSON.parse(localStorage.getItem('statsLab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
+            try { lsState = JSON.parse(localStorage.getItem('statsLab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) { console.warn('[StatsLab] storage state parse failed:', (e && e.name) || 'Error'); }
             var seed = winState || lsState || null;
             if (seed && typeof seed === 'object') {
               var merge = {};
@@ -3263,7 +3263,7 @@ window.StemLab = window.StemLab || {
                 });
               }
             }
-          } catch (e) {}
+          } catch (e) { console.warn('[StatsLab] mastery hydration failed:', (e && e.name) || 'Error'); }
         }
       }, []);
 
@@ -3296,8 +3296,8 @@ window.StemLab = window.StemLab || {
             _ts: Date.now()
           };
           window.__alloflowStatsLab = snapshot;
-          try { localStorage.setItem('statsLab.state.v1', JSON.stringify(snapshot)); } catch (e) {}
-        } catch (e) {}
+          try { localStorage.setItem('statsLab.state.v1', JSON.stringify(snapshot)); } catch (e) { console.warn('[StatsLab] storage state write failed:', (e && e.name) || 'Error'); }
+        } catch (e) { console.warn('[StatsLab] snapshot persistence failed:', (e && e.name) || 'Error'); }
       }, [d.quizMastery, d.quizCompletedCount]);
 
       // Hot-reload from project-JSON load mid-session.

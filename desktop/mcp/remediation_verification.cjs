@@ -277,11 +277,14 @@ function explainDelivery(summary){
   // A long glued token is marked as cut ("…duckwood" was searched for and not found, worksheet 2026-11-02).
   const allMissing=(s.contentCoverage&&Array.isArray(s.contentCoverage.missingWords))?s.contentCoverage.missingWords.length:0;
   const wordList=missingWords.length?(allMissing>missingWords.length?allMissing+' different words not found in the accessible version; the first '+missingWords.length+': ':'Words not found in the accessible version: ')+missingWords.map(w=>'"'+(w.word.length>60?w.word.slice(0,60)+'…':w.word)+'"'+(w.count>1?' (x'+w.count+')':'')).join(', '):'';
+  const missingNums=(s.contentCoverage&&Array.isArray(s.contentCoverage.missingNumbers))?s.contentCoverage.missingNumbers.map(n=>String(n||'').trim()).filter(Boolean).slice(0,20):[];
+  const numList=missingNums.length?'Numeric values not matched in the accessible version: '+missingNums.map(n=>'"'+n.slice(0,40)+'"').join(', '):'';
+  const coverageDetail=[wordList,numList].filter(Boolean).join(' | ');
   const corrNote=(Array.isArray(s.fidelityNotes)?s.fidelityNotes:[]).find(n=>n&&n.kind==='ocrVisionAlignment'&&n.caution!==true);
   const corrItems=corrNote&&Array.isArray(corrNote.corrections)?corrNote.corrections.slice().sort((a,b)=>(b.number===true)-(a.number===true)):[];
   const corrList=corrItems.length?'Corrections made, numbers first: '+corrItems.slice(0,25).map(c=>'"'+c.from+'" to "'+c.to+'" (page '+c.page+(c.number?', number':'')+')').join('; ')+(corrItems.length>25?'; and '+(corrItems.length-25)+' more in coverageRelease.correctionsToConfirm':''):'';
   const wordingText=wordingDifferenceText(s);
-  if(s.taggedPdfError){add(s.taggedPdfError,s.taggedPdfError==='content_coverage_requires_review'&&wordList?wordList:s.taggedPdfError==='scan_corrections_require_review'&&corrList?corrList:s.taggedPdfError==='wording_requires_review'&&wordingText?wordingText:undefined);
+  if(s.taggedPdfError){add(s.taggedPdfError,s.taggedPdfError==='content_coverage_requires_review'&&coverageDetail?coverageDetail:s.taggedPdfError==='scan_corrections_require_review'&&corrList?corrList:s.taggedPdfError==='wording_requires_review'&&wordingText?wordingText:undefined);
     // (2026-11-05) The confirmation has somewhere to go: release the waiting file, or say plainly why it cannot be released.
     const cr=isPersonReleasableHold(s.taggedPdfError)&&s.coverageRelease&&typeof s.coverageRelease==='object'?s.coverageRelease:null,last=items[items.length-1];
     if(cr&&last){const heldName=String((s.files&&s.files.heldTaggedPdf)||'').split(/[\\/]/).pop();
@@ -425,7 +428,8 @@ function explainDelivery(summary){
     // (2026-11-08) When edit_accessible_html made the changes, say how many are listed; when its log does not match the file, say that.
     const ew=s.personEdit.editedWith,nChanges=ew&&ew.logMatchesFile===true&&Number.isInteger(ew.changeCount)?ew.changeCount:0;
     const editNote=nChanges>0?nChanges+(nChanges===1?' change made with the edit tool is':' changes made with the edit tool are')+' listed in the report. ':(ew&&ew.logMatchesFile===false?'The edit log beside the file does not match it, so changes made outside the edit tool are not listed. ':'');
-    explained.headline='Built from the accessible version '+who+' edited and approved (the AI review was not repeated on the edits). '+editNote
+    const aiRan=s.aiVerificationIncomplete===false&&s.verification&&s.verification.ai&&typeof s.verification.ai.score==='number'&&Number.isFinite(s.verification.ai.score);
+    explained.headline='Built from the accessible version '+who+' edited and approved '+(aiRan?'(reviewed with host-agent AI semantic audit: '+s.verification.ai.score+'/100)':'(the AI review was not repeated on the edits)')+'. '+editNote
       +(!items.length&&!needs.length&&!quickChecks.length?'The automated checks that ran found nothing to fix; a person should still read the PDF once before sharing.':explained.headline);
   }
   return explained;
@@ -697,4 +701,206 @@ async function retryValidatorTimeoutOnce(run,onProgress,signal){
     return run();
   }
 }
-module.exports={isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,parsePdfUaCliReport,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA};
+// Deterministic stratified page selector for rendered-PDF Multimodal Vision QA (Round 13 Track A).
+// Self-contained (no closures over module scope) so the headless driver can serialize it into Chromium.
+function selectStratifiedVisualQaPages(totalPages, opts) {
+  const total = Math.max(0, Math.floor(Number(totalPages) || 0));
+  if (total <= 0) {
+    return { pageNumbers: [], totalPdfPages: 0, samplingStrategy: 'full', maxPagesBudget: 0, batchCount: 0 };
+  }
+  const o = opts || {};
+  const rawMax = o.maxPages;
+  let budget;
+  if (rawMax === 'auto' || rawMax === undefined || rawMax === null) {
+    // Adaptive default budget: full for <=12p, 12 for 13-24p, 16 for 25-60p, 24 for >60p
+    budget = total <= 12 ? total : (total <= 24 ? 12 : (total <= 60 ? 16 : 24));
+  } else {
+    budget = Math.max(1, Math.min(36, Math.floor(Number(rawMax) || 12)));
+  }
+  const pagesPerBatch = Math.max(1, Math.min(12, Math.floor(Number(o.pagesPerBatch) || 8)));
+
+  if (total <= budget) {
+    const all = [];
+    for (let p = 1; p <= total; p += 1) all.push(p);
+    return {
+      pageNumbers: all,
+      totalPdfPages: total,
+      samplingStrategy: 'full',
+      maxPagesBudget: budget,
+      batchCount: Math.ceil(all.length / pagesPerBatch),
+    };
+  }
+
+  const chosen = new Set();
+  // 1. Opening anchors (cover, TOC, first body page)
+  const openCount = budget >= 6 ? 3 : (budget >= 3 ? 2 : 1);
+  for (let p = 1; p <= Math.min(openCount, total) && chosen.size < budget; p += 1) chosen.add(p);
+
+  // 2. Closing anchors (penultimate + final page to catch orphan footers/summaries)
+  const closeCount = budget >= 6 ? 2 : (budget >= 2 ? 1 : 0);
+  for (let p = Math.max(openCount + 1, total - closeCount + 1); p <= total && chosen.size < budget; p += 1) {
+    chosen.add(p);
+  }
+
+  const lo = openCount + 1;
+  const hi = total - closeCount;
+  const interiorRemaining = budget - chosen.size;
+
+  // 3. High-risk priority pages (e.g., landscape pages, math/figure pages), capped at <=50% of interior slots
+  // so priority clusters never starve the rest of the document.
+  const rawPriority = Array.isArray(o.priorityPages) ? o.priorityPages : [];
+  const validPriority = Array.from(new Set(
+    rawPriority
+      .map((n) => Math.floor(Number(n)))
+      .filter((n) => Number.isSafeInteger(n) && n >= lo && n <= hi && !chosen.has(n)),
+  )).sort((a, b) => a - b);
+  const priorityCap = Math.min(validPriority.length, Math.floor(interiorRemaining / 2));
+  if (priorityCap > 0) {
+    for (let i = 0; i < priorityCap; i += 1) {
+      const idx = priorityCap === 1
+        ? Math.floor(validPriority.length / 2)
+        : Math.round((i * (validPriority.length - 1)) / (priorityCap - 1));
+      chosen.add(validPriority[idx]);
+    }
+  }
+
+  // 4. Evenly spaced interior strata across [lo..hi]
+  const strataNeeded = budget - chosen.size;
+  if (strataNeeded > 0 && hi >= lo) {
+    const span = hi - lo + 1;
+    for (let k = 0; k < strataNeeded; k += 1) {
+      let target = Math.min(hi, Math.max(lo, Math.round(lo + ((k + 0.5) * span) / strataNeeded - 0.5)));
+      if (chosen.has(target)) {
+        let found = -1;
+        for (let d = 1; d <= span; d += 1) {
+          if (target + d <= hi && !chosen.has(target + d)) { found = target + d; break; }
+          if (target - d >= lo && !chosen.has(target - d)) { found = target - d; break; }
+        }
+        if (found !== -1) target = found;
+      }
+      chosen.add(target);
+    }
+  }
+
+  const pageNumbers = Array.from(chosen).sort((a, b) => a - b).slice(0, budget);
+  const batchCount = Math.ceil(pageNumbers.length / pagesPerBatch);
+  return {
+    pageNumbers,
+    totalPdfPages: total,
+    samplingStrategy: batchCount > 1 ? 'stratified-multibatch' : 'stratified',
+    maxPagesBudget: budget,
+    batchCount,
+  };
+}
+function formatVisualQaPageRanges(pageNumbers) {
+  const nums = Array.from(new Set(
+    (Array.isArray(pageNumbers) ? pageNumbers : [])
+      .map((n) => Math.floor(Number(n)))
+      .filter((n) => Number.isSafeInteger(n) && n >= 1),
+  )).sort((a, b) => a - b);
+  if (!nums.length) return '';
+  const runs = [];
+  let start = nums[0], prev = nums[0];
+  for (let i = 1; i < nums.length; i += 1) {
+    if (nums[i] === prev + 1) { prev = nums[i]; continue; }
+    runs.push(start === prev ? String(start) : (start + '\u2013' + prev));
+    start = prev = nums[i];
+  }
+  runs.push(start === prev ? String(start) : (start + '\u2013' + prev));
+  return runs.join(', ');
+}
+// Bounded, fail-closed normalizer for Multimodal AI Visual QA payloads across MCP & Web/Desktop.
+function normalizeAiVisualQa(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (!Number.isSafeInteger(raw.pagesInspected) || raw.pagesInspected < 1) return null;
+  const pagesInspected = raw.pagesInspected;
+  const cleanStr = (v, maxLen) => (typeof v === 'string'
+    ? v.replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, maxLen)
+    : '');
+  const validStatus = new Set(['pass', 'pass-with-notes', 'issues-found']);
+  const validStrategy = new Set(['full', 'stratified', 'stratified-multibatch', 'leading-prefix']);
+  const validArea = new Set(['page-break', 'margins', 'cropping', 'alt-text', 'reading-order', 'contrast', 'visual', 'table', 'typography', 'other']);
+  const validSev = new Set(['info', 'minor', 'moderate', 'serious', 'low', 'medium', 'high']);
+
+  const rawPageNums = Array.isArray(raw.pageNumbersInspected) ? raw.pageNumbersInspected : [];
+  const rawTotalPdf = Number.isSafeInteger(raw.totalPdfPages) && raw.totalPdfPages >= 1 ? raw.totalPdfPages : null;
+  const rawTotalPgs = Number.isSafeInteger(raw.totalPages) && raw.totalPages >= 1 ? raw.totalPages : null;
+  const knownTotal = rawTotalPdf !== null || rawTotalPgs !== null
+    ? Math.max(pagesInspected, rawTotalPdf || 0, rawTotalPgs || 0)
+    : null;
+  const pageNumbersInspected = Array.from(new Set(
+    rawPageNums.filter((n) => Number.isSafeInteger(n) && n >= 1 && (knownTotal === null || n <= knownTotal)),
+  )).sort((a, b) => a - b).slice(0, 64);
+
+  const maxInspectedPage = pageNumbersInspected.length ? pageNumbersInspected[pageNumbersInspected.length - 1] : 0;
+  const totalPdfPages = knownTotal !== null ? knownTotal : Math.max(pagesInspected, maxInspectedPage);
+  const totalPages = totalPdfPages;
+
+  const batchesCompleted = Number.isSafeInteger(raw.batchesCompleted) && raw.batchesCompleted >= 0
+    ? Math.min(100, raw.batchesCompleted)
+    : undefined;
+  const batchesRequested = Number.isSafeInteger(raw.batchesRequested) && raw.batchesRequested >= 1
+    ? Math.min(100, raw.batchesRequested)
+    : undefined;
+
+  const rawStrategy = typeof raw.samplingStrategy === 'string' ? raw.samplingStrategy.trim() : '';
+  const isSampled = totalPdfPages > pagesInspected;
+  let samplingStrategy = validStrategy.has(rawStrategy)
+    ? rawStrategy
+    : (isSampled ? ((batchesRequested && batchesRequested > 1) ? 'stratified-multibatch' : 'stratified') : 'full');
+  if (isSampled && samplingStrategy === 'full') {
+    samplingStrategy = (batchesRequested && batchesRequested > 1) ? 'stratified-multibatch' : 'stratified';
+  }
+
+  const findings = [];
+  if (Array.isArray(raw.findings)) {
+    for (let i = 0; i < raw.findings.length && i < 100 && findings.length < 24; i += 1) {
+      const f = raw.findings[i];
+      if (!f || typeof f !== 'object' || Array.isArray(f)) continue;
+      const finding = cleanStr(f.finding, 320);
+      if (!finding) continue;
+      let page = null;
+      if (Number.isSafeInteger(f.page) && f.page >= 1) {
+        page = f.page;
+      } else if (typeof f.page === 'string' && f.page.trim()) {
+        const trimmedPage = f.page.trim();
+        if (/^\d+$/.test(trimmedPage)) {
+          const parsedPage = Number(trimmedPage);
+          page = Number.isSafeInteger(parsedPage) && parsedPage >= 1 ? parsedPage : null;
+        } else {
+          page = cleanStr(trimmedPage, 16) || null;
+        }
+      }
+      const areaRaw = typeof f.area === 'string' ? f.area.trim().toLowerCase() : '';
+      const sevRaw = typeof f.severity === 'string' ? f.severity.trim().toLowerCase() : '';
+      findings.push({
+        page,
+        area: validArea.has(areaRaw) ? areaRaw : 'visual',
+        severity: validSev.has(sevRaw) ? sevRaw : 'info',
+        finding,
+        suggestion: cleanStr(f.suggestion, 220),
+      });
+    }
+  }
+
+  const statusRaw = typeof raw.status === 'string' ? raw.status.trim().toLowerCase() : '';
+  const status = validStatus.has(statusRaw)
+    ? statusRaw
+    : (findings.length ? 'pass-with-notes' : 'pass');
+
+  return {
+    status,
+    pagesInspected,
+    totalPdfPages,
+    totalPages,
+    pageNumbersInspected,
+    samplingStrategy,
+    ...(batchesCompleted !== undefined ? { batchesCompleted } : {}),
+    ...(batchesRequested !== undefined ? { batchesRequested } : {}),
+    ...(Number.isSafeInteger(raw.imagesChecked) && raw.imagesChecked >= 0 ? { imagesChecked: Math.min(10000, raw.imagesChecked) } : {}),
+    layoutSummary: cleanStr(raw.layoutSummary, 600),
+    altTextSummary: cleanStr(raw.altTextSummary, 600),
+    findings,
+  };
+}
+module.exports={isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,parsePdfUaCliReport,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA,selectStratifiedVisualQaPages,formatVisualQaPageRanges,normalizeAiVisualQa};

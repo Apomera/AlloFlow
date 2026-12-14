@@ -14,6 +14,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compileWords } from './helpers/word_sounds_core.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
 const SOURCE = read('word_sounds_setup_source.jsx');
@@ -22,8 +23,8 @@ const compileReviewed = words => compileWords(words, {}, 'en', null, { SIGHT_WOR
 
 /** Execute the real pair-frame join. */
 function loadFrames() {
-  const start = SOURCE.indexOf('const SENTENCE_MATCH_FRAMES');
-  const end = SOURCE.indexOf('// A micro-story is three sentences');
+  const start = indexOfOrThrow(SOURCE, 'const SENTENCE_MATCH_FRAMES');
+  const end = indexOfOrThrow(SOURCE, '// A micro-story is three sentences');
   expect(start, 'frames not found').toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
   const body = SOURCE.slice(start, end);
@@ -73,7 +74,7 @@ describe('the compiled board', () => {
   });
 
   it('tiles ride the Read & Match image manifest — no new generation path', () => {
-    const idx = SOURCE.indexOf('const decodingWords = [...new Set(processed.flatMap((item) => [');
+    const idx = indexOfOrThrow(SOURCE, 'const decodingWords = [...new Set(processed.flatMap((item) => [');
     expect(idx).toBeGreaterThan(0);
     const block = SOURCE.slice(idx, idx + 400);
     expect(block).toMatch(/sentence_match\?\.sequence/);
@@ -88,7 +89,7 @@ describe('the compiled board', () => {
 
 describe('the player treats the sentence as print', () => {
   it('registers in the orthographic tier and the Sentences group', () => {
-    const idx = MODULE.indexOf('id: "sentence_match"');
+    const idx = indexOfOrThrow(MODULE, 'id: "sentence_match"');
     expect(idx).toBeGreaterThan(0);
     expect(MODULE.slice(idx, idx + 400)).toMatch(/tier: "orthographic"/);
     expect(MODULE).toMatch(/sentence_match: { name: 'Picture the Sentence', strand: 'reading_sentences',/);
@@ -97,7 +98,7 @@ describe('the player treats the sentence as print', () => {
   it('is graded, English-only, and word-level like its siblings', () => {
     const nonGraded = MODULE.match(/WS_NON_GRADED_ACTIVITIES = new Set\(\[([^\]]*)\]\)/);
     expect(nonGraded[1]).not.toMatch(/sentence_match/);
-    const gate = MODULE.indexOf('case "read_passage": // same frames');
+    const gate = indexOfOrThrow(MODULE, 'case "read_passage": // same frames');
     expect(MODULE.slice(gate, gate + 200)).toMatch(/case "sentence_match":/);
     const acts = MODULE.match(/_wordLevelActs = \[([^\]]*)\]/);
     expect(acts[1]).toMatch(/sentence_match/);
@@ -123,30 +124,30 @@ describe('the player treats the sentence as print', () => {
     // Marks render on the slots (green keeps, red shakes)...
     expect(MODULE).toMatch(/sentenceMatchMarks\[i\]\s*\?\s*"border-emerald-500/);
     // ...and are held long enough to read before the tray clears.
-    const idx = MODULE.indexOf('setSentenceMatchMarks(null);\n                  }\n                }, 1400);');
+    const idx = indexOfOrThrow(MODULE, 'setSentenceMatchMarks(null);\n                  }\n                }, 1400);');
     expect(idx).toBeGreaterThan(0);
     // Cleared on every board rebuild and activity change.
     expect((MODULE.match(/setSentenceMatchMarks\(null\);/g) || []).length).toBeGreaterThanOrEqual(3);
   });
 
   it('reads the sentence back on correct via the shared read-back map', () => {
-    const idx = MODULE.indexOf('const _rbText =');
+    const idx = indexOfOrThrow(MODULE, 'const _rbText =');
     expect(idx).toBeGreaterThan(0);
     expect(MODULE.slice(idx, idx + 900)).toMatch(/sentenceMatchBoardRef\.current\?\.sentence/);
   });
 
   it('the tray only reveals when EVERY tile has its picture', () => {
     // The player's case (Present to class has its own case "sentence_match" earlier in the file).
-    const idx = MODULE.indexOf('case "sentence_match": {', MODULE.indexOf('// END WORD SOUNDS PRESENT MODE'));
+    const idx = indexOfOrThrow(MODULE, 'case "sentence_match": {', { from: indexOfOrThrow(MODULE, '// END WORD SOUNDS PRESENT MODE') });
     expect(idx).toBeGreaterThan(0);
-    const block = MODULE.slice(idx, MODULE.indexOf('default:', idx));
+    const block = MODULE.slice(idx, indexOfOrThrow(MODULE, 'default:', { from: idx }));
     expect(block).toMatch(/smBoard\.tiles\.every\(\(w\) => smImgFor\(w\)\)/);
   });
 
   it('tap works wherever drag does, and a placed tile can be taken back', () => {
     // The player's case (Present to class has its own case "sentence_match" earlier in the file).
-    const idx = MODULE.indexOf('case "sentence_match": {', MODULE.indexOf('// END WORD SOUNDS PRESENT MODE'));
-    const block = MODULE.slice(idx, MODULE.indexOf('default:', idx));
+    const idx = indexOfOrThrow(MODULE, 'case "sentence_match": {', { from: indexOfOrThrow(MODULE, '// END WORD SOUNDS PRESENT MODE') });
+    const block = MODULE.slice(idx, indexOfOrThrow(MODULE, 'default:', { from: idx }));
     expect(block).toMatch(/onClick: \(\) => smPlace\(w\)/);
     expect(block).toMatch(/onClick: \(\) => smClear\(i\)/);
     expect(block).toMatch(/onDrop:/);
@@ -157,8 +158,8 @@ describe('the player treats the sentence as print', () => {
     // stranding a keyboard user after their first pick. aria-disabled keeps
     // the button focusable; smPlace ignores used tiles.
     // The player's case (Present to class has its own case "sentence_match" earlier in the file).
-    const idx = MODULE.indexOf('case "sentence_match": {', MODULE.indexOf('// END WORD SOUNDS PRESENT MODE'));
-    const block = MODULE.slice(idx, MODULE.indexOf('default:', idx));
+    const idx = indexOfOrThrow(MODULE, 'case "sentence_match": {', { from: indexOfOrThrow(MODULE, '// END WORD SOUNDS PRESENT MODE') });
+    const block = MODULE.slice(idx, indexOfOrThrow(MODULE, 'default:', { from: idx }));
     expect(block).toMatch(/"aria-disabled": used/);
     expect(block).not.toMatch(/\bdisabled: used/);
   });

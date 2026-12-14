@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parse } from '@babel/parser';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('view_export_preview_source.jsx', 'utf8');
 const tree = parse(source, { sourceType: 'script', plugins: ['jsx'] });
@@ -10,11 +11,8 @@ const api = new Function(source.slice(0, component.start) + '\nreturn { _builder
 // a one-line closure over `t` that calls the file-level _builderSafeT. This returns both real definitions as
 // source, to prepend to a callback evaluated on its own (builderText reads the `t` the callback is given).
 function builderTextScopeFrom(previewSource) {
-  const safeTStart = previewSource.indexOf('function _builderSafeT(tFn, key, english, params) {');
-  const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
-  const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
-  if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
-  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+  return sliceBetween(previewSource, 'function _builderSafeT(tFn, key, english, params) {', '\nfunction ExportPreviewView(props) {', { file: 'view_export_preview_source.jsx' })
+    + '\n' + sliceBetween(previewSource, 'const builderText = (key, english, params) => _builderSafeT(t, key, english, params);', '\n', { file: 'view_export_preview_source.jsx' }) + '\n';
 }
 // Host translator for those callbacks: no string registered, so builderText uses its English fallback.
 const hostT = (key) => key;

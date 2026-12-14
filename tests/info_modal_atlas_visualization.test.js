@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('view_info_modal_source.jsx', 'utf8');
 
@@ -89,10 +90,9 @@ describe('Info modal Atlas visualization', () => {
     expect(source).toContain("role=\"list\" aria-label={fmtInfo(t('about.atlas_area_focus_aria') || '{area} focus', { area: area.name })}");
     expect(source).toContain('area.lens.map((focus, i) =>');
     // Every generated area has its own words: no area falls back to the generic line.
-    const hubsStart = source.indexOf('const ATLAS_HUBS = ');
-    const hubs = JSON.parse(source.slice(hubsStart + 'const ATLAS_HUBS = '.length, source.indexOf(';\nconst ATLAS_STEAM_DIRECT_LINKS', hubsStart)));
-    const textStart = source.indexOf('const ATLAS_AREA_TEXT = {');
-    const textBlock = source.slice(textStart, source.indexOf('\n};', textStart));
+    const hubsRaw = sliceBetween(source, 'const ATLAS_HUBS = ', ';\nconst ATLAS_STEAM_DIRECT_LINKS', { file: 'view_info_modal_source.jsx' });
+    const hubs = JSON.parse(hubsRaw.slice('const ATLAS_HUBS = '.length));
+    const textBlock = sliceBetween(source, 'const ATLAS_AREA_TEXT = {', '\n};', { file: 'view_info_modal_source.jsx' });
     for (const hub of hubs) {
       for (const cat of hub.categories) {
         const slug = String(cat.id).replace(/^_cat_/, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').toLowerCase();

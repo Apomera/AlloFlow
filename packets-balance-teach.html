@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Balance-Scale Equations</title>
+<meta name="description" content="On-screen Direct Instruction studio for one-step and two-step linear equations using an SVG balance scale: Identify inverse operations (I do), Model equal moves on both pans of a live SVG balance scale (We do), Solve for x &amp; check by substitution (You do), Small-Group scoring, Undo (Z), delayed return after 2 equations, 1-minute firm-up, printable equation mat, 1-click Google Form Builder, and standard Results CSV. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-balance-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_family_note.js" defer></script>
+<script src="packets_balance_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Every SVG balance scale, inverse-operation move, and mark stays on your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every balance-scale diagram, inverse-operation animation, substitution check, printable worksheet, and Results CSV runs offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>Nothing is saved to this browser unless you turn on optional local firm-up recall below or press Save. Use code names only.</li>
+      <li>Saved teaching records use the standard Packets CSV format (<code>manip_balance_scale</code>) so <a href="packets-results.html">Add up results</a> tracks algebraic reasoning alongside practice and checks.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="bs-hide-board">Teach Balance-Scale Equations</h1>
+    <p class="lead bs-hide-board">Explicit visual routine that builds true equality reasoning: <strong>Identify the inverse operation (I do)</strong> &rarr; <strong>Keep the SVG balance scale level by acting on BOTH sides (We do)</strong> &rarr; <strong>Isolate <code>x</code> &amp; check by substitution (You do)</strong>.</p>
+
+    <section class="strand" id="bs-setup" aria-labelledby="bs-setup-title">
+      <h2 id="bs-setup-title">1. Choose linear equations to teach</h2>
+
+      <div id="bs-firmup-banner" class="bs-firmup-box" hidden>
+        <p><strong id="bs-firmup-heading">1-minute firm-up ready</strong></p>
+        <p id="bs-firmup-list" class="small"></p>
+        <label class="ack"><input type="checkbox" id="bs-include-firmup" checked> <span>Start with this 1-minute firm-up before new equations</span></label>
+        <p class="small">Move-on rule: a firm-up equation graduates after <strong>Got it on the first try</strong> on <select id="bs-move-days" aria-label="Days needed to graduate a firm-up equation"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+      </div>
+
+      <div class="field">
+        <label for="bs-preset">Ready equation progression deck</label>
+        <select id="bs-preset"></select>
+      </div>
+      <div class="field">
+        <label for="bs-equations">Linear equations (one per line: <code>x + 5 = 12</code>, <code>3x = 12</code>, <code>2x + 3 = 11</code>, or <code>3x - 4 = 11</code> — integer solutions <code>x = 1..20</code>)</label>
+        <textarea id="bs-equations" rows="6" spellcheck="false" placeholder="x + 5 = 12&#10;3x = 12&#10;2x + 3 = 11&#10;3x - 4 = 11"></textarea>
+        <p id="bs-equations-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="bs-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
+        <input type="text" id="bs-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+        <div class="actions" data-roster-picker="1" data-roster-target="bs-learner" data-roster-status="bs-setup-status">
+          <button type="button" class="btn btn-small" data-roster-load="1">Load code-name roster (.txt / .json)</button>
+          <input type="file" data-roster-file="1" accept=".txt,.json,text/plain,application/json" hidden aria-label="Code-name roster file">
+          <div class="actions" data-roster-chips="1" role="group" aria-label="Roster code-name chips (pick up to 6)" hidden></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="bs-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
+        <select id="bs-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="bs-remember-firmup"> <span>Remember <strong>Not yet</strong> equations on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="bs-start">Start live balance-scale lesson</button>
+        <button type="button" class="btn" id="bs-print-sheet">Download printable equation mat (.html)</button>
+        <button type="button" class="btn" id="bs-open-form-drive">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="bs-open-offline-quiz">Offline / paper exit ticket</button>
+        <button type="button" class="btn" id="bs-copy-form-lines">Copy Google Form quiz lines</button>
+        <button type="button" class="btn" id="bs-load-firmup">Open saved firm-up file (.json)</button>
+        <input type="file" id="bs-firmup-file" accept=".json,application/json" hidden aria-label="Saved Balance-Scale Studio firm-up file">
+      </div>
+      <p id="bs-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="bs-live" aria-labelledby="bs-live-title" hidden>
+      <div class="bs-stage-top">
+        <h2 id="bs-live-title">Live Balance-Scale Equations</h2>
+        <div>
+          <span id="bs-progress" class="bs-badge">1 of 5</span>
+          <span id="bs-tag" class="bs-badge bs-badge-soft">Equation</span>
+        </div>
+        <div class="bs-board-tools">
+          <button type="button" class="btn" id="bs-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="bs-board-toggle" aria-pressed="false">Board mode (B)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="bs-live" data-speak-targets="bs-prompt,bs-eq-text" aria-pressed="false">Read aloud (S)</button>
+          <div data-pace-timer="1" data-pace-live="bs-live" role="group" aria-label="Small-group pacing timer"></div>
+        </div>
+      </div>
+
+      <div class="bs-stage-card" role="region" aria-live="polite" aria-label="Active balance-scale equation card">
+        <p id="bs-step-label" class="bs-badge">Step 1 · Identify the Inverse Operation (I do)</p>
+        <p id="bs-prompt" class="bs-prompt"></p>
+        <div id="bs-bilingual-bar" class="bs-bilingual-bar" hidden></div>
+
+        <div class="bs-equation-row" id="bs-equation-display">
+          <span id="bs-eq-text"></span>
+          <span class="bs-arrow">&rarr;</span>
+          <span id="bs-ans-box" class="bs-ans-box" aria-label="Solution box">x = ?</span>
+        </div>
+
+        <div id="bs-cue-box" class="bs-cue-box"></div>
+        <div id="bs-visual" class="bs-visual-wrap"></div>
+
+        <div id="bs-wait-wrap" class="bs-wait-wrap" hidden>
+          <p id="bs-wait-label" class="small">Solve for x on boards and plug your value back in to check both sides (5-second guide)…</p>
+          <progress id="bs-wait-bar" class="bs-wait-bar" value="0" max="5000"></progress>
+        </div>
+
+        <div id="bs-group-marks" class="bs-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+
+        <div class="bs-controls">
+          <button type="button" class="btn" id="bs-toggle-inverse" hidden>Show inverse move on both pans (V)</button>
+          <button type="button" class="btn btn-primary" id="bs-next-phase">Model inverse move on scale (Space)</button>
+          <button type="button" class="btn" id="bs-reveal" hidden>Reveal x &amp; substitution check (R)</button>
+          <button type="button" class="btn btn-primary" id="bs-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="bs-not-yet" hidden>Not yet (N)</button>
+          <button type="button" class="btn btn-primary" id="bs-save-group-turn" hidden>Record group marks</button>
+        </div>
+
+        <div id="bs-correction" class="bs-correction" hidden>
+          <p><strong>Fix an equation error right away (4 steps):</strong></p>
+          <ol>
+            <li><strong>Keep the scale balanced:</strong> Whatever you add, subtract, or divide on the left pan MUST happen on the right pan too.</li>
+            <li><strong>Undo constant first, then divide:</strong> <span id="bs-fix-steps"></span></li>
+            <li><strong>Verify by substitution:</strong> <strong id="bs-fix-check"></strong></li>
+            <li><strong>Come back later:</strong> Scheduled automatically after 2 equations.</li>
+          </ol>
+          <div class="bs-controls">
+            <button type="button" class="btn btn-primary" id="bs-fix-continue">Continue (Space)</button>
+          </div>
+        </div>
+
+        <p class="bs-kbd-hint">Keys: <code>Space</code> next · <code>V</code> toggle inverse move · <code>R</code> reveal x · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="bs-undo" hidden>Undo last mark (Z)</button>
+        <button type="button" class="btn" id="bs-finish-early">Finish &amp; save marks</button>
+        <button type="button" class="btn" id="bs-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="bs-done" aria-labelledby="bs-done-title" hidden>
+      <h2 id="bs-done-title">Balance-scale lesson complete</h2>
+      <p id="bs-done-lead" class="sheet-intro"></p>
+      <div class="bs-summary-grid" id="bs-stats"></div>
+      <div id="bs-still-box" class="bs-firmup-box" hidden>
+        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p id="bs-still-list"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="bs-reteach-missed">Re-teach missed equations now</button>
+        </div>
+      </div>
+      <div id="bs-group-breakdown" data-small-group-breakdown="1" hidden></div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="bs-save-csv">Save equation record (.csv)</button>
+        <button type="button" class="btn" id="bs-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="bs-send-drive">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="bs-copy-summary" data-copy-summary="1" data-summary-studio="Balance Scale &amp; Equations" data-summary-learners="bs-learner" data-summary-lead="bs-done-lead" data-summary-stats="bs-stats" data-summary-missed="bs-still-list" data-summary-status="bs-done-status">Copy session note (code names)</button>
+        <button type="button" class="btn" id="bs-save-firmup">Save firm-up file (.json)</button>
+      </div>
+
+      <h3>Next math classroom steps</h3>
+      <div class="actions">
+        <a class="btn" href="packets-manipulatives.html">Explore Interactive Balance Scale</a>
+        <a class="btn" href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
+        <a class="btn" id="bs-done-lesson-block" href="packets-lesson-block.html#preset=algebra_balance_20">Run 20-min Lesson Block</a>
+        <button type="button" class="btn" id="bs-done-sheet">Download printable equation mat (.html)</button>
+        <button type="button" class="btn" id="bs-done-family-note">Download family practice note (.html)</button>
+        <button type="button" class="btn" id="bs-done-open-form">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="bs-done-offline-quiz">Offline / paper exit ticket</button>
+        <button type="button" class="btn" id="bs-done-copy-form">Copy Google Form quiz lines</button>
+      </div>
+      <p id="bs-done-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="bs-teach-again">Teach another equation deck</button>
+      </div>
+    </section>
+
+    <p class="actions bs-hide-board">
+      <a class="btn" href="packets-area-model-teach.html">Teach Area Models</a>
+      <a class="btn" href="packets-fraction-teach.html">Teach Fractions</a>
+      <a class="btn" href="packets-word-problem-teach.html">Word-Problem Schemas</a>
+      <a class="btn" href="packets-manipulatives.html">Visual Math Manipulatives</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-balance-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

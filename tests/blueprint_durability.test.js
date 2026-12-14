@@ -18,6 +18,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const read = (f) => readFileSync(resolve(process.cwd(), f), 'utf8');
 const HOSTS = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
@@ -131,9 +132,7 @@ describe('durability wiring guardrails', () => {
     // clearCanvasWorkspaceState is host-resident on purpose: the Canvas boot recovery effect
     // reaches it before any CDN module has loaded (2026-09-13).
     const src = read(file);
-    const clearStart = src.indexOf('const clearCanvasWorkspaceState = (options = {}) => {');
-    expect(clearStart, 'clearCanvasWorkspaceState must be a real closure in the host').toBeGreaterThan(0);
-    const clear = src.slice(clearStart, src.indexOf('resetCanvasWorkspaceSettings();', clearStart));
+    const clear = sliceBetween(src, 'const clearCanvasWorkspaceState = (options = {}) => {', 'resetCanvasWorkspaceSettings();', { file });
     expect(clear).toContain('setActiveBlueprint(null)');
     expect(clear).toContain('setBlueprintExecutionResult(null)');
     // The Full Pack run record is the same kind of leftover (2026-09-13).
@@ -168,20 +167,20 @@ describe('finished runs file themselves into the active unit', () => {
 
   it.each(HOSTS3)('%s never overwrites a hand-filed resource', (file) => {
     const src = rd(file);
-    const fn = src.slice(src.indexOf("File a finished run's resources"), src.indexOf('// Reconcile the run record against history.'));
+    const fn = sliceBetween(src, "File a finished run's resources", '// Reconcile the run record against history.', { file });
     // `|| item.unitId` short-circuits: an item already in a unit is skipped.
     expect(fn).toContain('!target.has(item.id) || item.unitId');
   });
 
   it.each(HOSTS3)('%s only files real units, never the "all"/"uncategorized" pseudo-ids', (file) => {
     const src = rd(file);
-    const fn = src.slice(src.indexOf("File a finished run's resources"), src.indexOf('// Reconcile the run record against history.'));
+    const fn = sliceBetween(src, "File a finished run's resources", '// Reconcile the run record against history.', { file });
     expect(fn).toMatch(/activeUnitId === 'all' \|\| activeUnitId === 'uncategorized'/);
   });
 
   it.each(HOSTS3)('%s files every successful resource from landed or partial rows', (file) => {
     const src = rd(file);
-    const fn = src.slice(src.indexOf("File a finished run's resources"), src.indexOf('// Reconcile the run record against history.'));
+    const fn = sliceBetween(src, "File a finished run's resources", '// Reconcile the run record against history.', { file });
     // A partially successful fan-out still has real resources to file. Failed
     // variants contribute no resource ID, while fully failed/interrupted rows
     // are excluded by the exact settled-success status allowlist.
@@ -192,7 +191,7 @@ describe('finished runs file themselves into the active unit', () => {
 
   it.each(HOSTS3)('%s safely ignores missing resource IDs and missing history resources', (file) => {
     const src = rd(file);
-    const fn = src.slice(src.indexOf("File a finished run's resources"), src.indexOf('// Reconcile the run record against history.'));
+    const fn = sliceBetween(src, "File a finished run's resources", '// Reconcile the run record against history.', { file });
     // Do not schedule a history write if successful rows have no usable ID,
     // and never stamp an unrelated resource when a claimed ID is no longer in
     // history. The membership check also makes partially deleted fan-outs safe.

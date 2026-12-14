@@ -8,8 +8,9 @@ import { resolve } from 'node:path';
 import { sliceBetween } from './helpers/anchored_slice.js';
 
 const SRC = readFileSync(resolve(process.cwd(), 'desktop/mcp/remediation_headless_driver.cjs'), 'utf8');
-const body = sliceBetween(SRC, 'const activeScan = cur && cur.activeContent;', 'coverageHold = !!contentCoverage.reviewRequired;', { file: 'remediation_headless_driver.cjs', includeStart: true });
-const gate = new Function('cur', 'let activeContentDetected = false, activeContentScanVerified = false;\ntry {\n' + body
+const inspectHelper = sliceBetween(SRC, 'const _inspectActiveContent = () => {', 'if (isPdfInput && !wantTaggedPdf) {', { file: 'remediation_headless_driver.cjs', includeStart: true });
+const body = sliceBetween(SRC, '// (2026-10-28) A finding the scan DID make decides', 'coverageHold = !!contentCoverage.reviewRequired;', { file: 'remediation_headless_driver.cjs', includeStart: true });
+const gate = new Function('cur', 'let activeContentDetected = false, activeContentScanVerified = false;\n' + inspectHelper + '\ntry {\n' + body
   + '\nreturn { ok: true, activeContentDetected, activeContentScanVerified };\n} catch (e) { return { error: e.message, activeContentDetected, activeContentScanVerified }; }');
 const scan = (o) => ({ activeContent: Object.assign({ schema: 1, complete: true, pageScanFailures: 0, unexaminedStructures: 0, any: false, findings: [], externalLinks: 3 }, o) });
 const EMBEDDED = [{ type: 'embedded-files', count: 1, label: 'embedded file attachment(s)' }];
@@ -35,7 +36,7 @@ describe('active-content gate', () => {
 });
 
 // (2026-10-28, NIST CSF pages 8-11 of 32) a page-range run makes no tagged PDF, and says why.
-const rangeBody = sliceBetween(SRC, '// (2026-10-28) A page-range run has HTML', 'const activeScan = cur && cur.activeContent;', { file: 'remediation_headless_driver.cjs' });
+const rangeBody = sliceBetween(SRC, '// (2026-10-28) A page-range run has HTML', '// (2026-10-28) A finding the scan DID make decides', { file: 'remediation_headless_driver.cjs' });
 const rangeGate = (pageRange, audit) => { try { new Function('pageRange', 'audit', rangeBody)(pageRange, audit); return 'continues'; } catch (e) { return e.message; } };
 describe('page-range runs and the tagged PDF', () => {
   it('a slice is refused with its own reason', () => {

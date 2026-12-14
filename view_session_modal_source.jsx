@@ -116,9 +116,34 @@ const _smSanitizeQrSvg = (raw) => {
       return '';
     }
   }
-  if (!/^<svg[\s>]/i.test(trimmed)) return '';
-  if (/<\s*(?:script|foreignObject|iframe|object|embed)\b|\bon[a-z]+\s*=|javascript:|data\s*:\s*text\/html/i.test(trimmed)) return '';
-  return trimmed;
+  if (typeof DOMParser === 'undefined') return '';
+  try {
+    const allowed = new Set(['svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'polygon', 'polyline', 'line', 'title', 'desc', 'defs', 'clippath']);
+    const doc = new DOMParser().parseFromString('<!DOCTYPE html><body>' + trimmed + '</body>', 'text/html');
+    const svg = doc.body.querySelector('svg');
+    if (!svg) return '';
+    const stripAttrs = (el) => {
+      Array.from(el.attributes || []).forEach(attr => {
+        const n = attr.name.toLowerCase();
+        const v = String(attr.value || '').replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '').toLowerCase();
+        if (n.startsWith('on') || n === 'srcdoc' || n === 'href' || n === 'xlink:href' || n === 'src' || n === 'formaction' || n === 'action') {
+          el.removeAttribute(attr.name);
+        } else if (n === 'style' && /(?:@import|expression\s*\(|javascript:|vbscript:|url\s*\()/i.test(String(attr.value || ''))) {
+          el.removeAttribute(attr.name);
+        } else if (/^(?:javascript|vbscript|data):/.test(v)) {
+          el.removeAttribute(attr.name);
+        }
+      });
+    };
+    Array.from(svg.querySelectorAll('*')).forEach(node => {
+      if (!allowed.has(String(node.localName || node.tagName || '').toLowerCase())) node.remove();
+      else stripAttrs(node);
+    });
+    stripAttrs(svg);
+    return svg.outerHTML;
+  } catch (_) {
+    return '';
+  }
 };
 
 const _smManagedAiBlocked = () => {
@@ -803,7 +828,10 @@ function SessionModal({
     const heading = tr('mailbox.print_live', 'AlloFlow live session');
     const joinMode = isMailboxSession ? tr('session_modal.ui.class_mailbox_qr_join', 'Class Mailbox QR join')
       : tr('session_modal.ui.student_qr_join', 'Student QR join');
-    const docHtml = `<!doctype html><html lang="${escapeHtml(lang)}"${document.documentElement?.dir === 'rtl' ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(heading)} ${escapeHtml(safeCode)}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#0f172a;text-align:center;padding:40px;overflow-wrap:anywhere}h1{font-size:28px;margin:0 0 8px;color:#0f172a}.mode{font-weight:700;color:#0e7490;margin-bottom:24px}.qr{width:min(360px, 93%);aspect-ratio:1;margin:0 auto 24px;background:#ffffff;padding:8px;border-radius:12px}.qr svg{width:100%;height:100%}.code{font:900 54px/1.1 monospace;letter-spacing:.18em;margin:12px 0;color:#0f172a;direction:ltr;unicode-bidi:isolate}.note{font-size:15px;color:#475569;margin-top:18px}@media print{:root{color-scheme:light}body{background:#ffffff!important;color:#0f172a!important;padding:20px}}</style></head><body><main><h1>${escapeHtml(heading)}</h1><div class="mode">${escapeHtml(joinMode)} · ${escapeHtml(studentAiLabel)}</div><div class="qr" role="img" aria-label="${escapeHtml(qrLabel)}">${sanitizeSvgGraph(safeSvg)}</div><div>${escapeHtml(tr('session_modal.poster_code', 'Fallback class code'))}</div><div class="code" dir="ltr">${escapeHtml(safeCode)}</div><div class="note">${escapeHtml(tr('session_modal.poster_invite', 'Scan the QR code to join. This invitation works only while the teacher session is active.'))}</div></main></body></html>`;
+    const isRtl = document.documentElement?.dir === 'rtl';
+    const posterCodeLabel = tr('session_modal.poster_code', 'Fallback class code');
+    const posterInviteLabel = tr('session_modal.poster_invite', 'Scan the QR code to join. This invitation works only while the teacher session is active.');
+    const docHtml = `<!doctype html><html lang="${escapeHtml(lang)}"${isRtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(heading)} ${escapeHtml(safeCode)}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#0f172a;text-align:center;padding:40px;overflow-wrap:anywhere}h1{font-size:28px;margin:0 0 8px;color:#0f172a}.mode{font-weight:700;color:#0e7490;margin-bottom:24px}.qr{width:min(360px, 93%);aspect-ratio:1;margin:0 auto 24px;background:#ffffff;padding:8px;border-radius:12px}.qr svg{width:100%;height:100%}.code{font:900 54px/1.1 monospace;letter-spacing:.18em;margin:12px 0;color:#0f172a;direction:ltr;unicode-bidi:isolate}.note{font-size:15px;color:#475569;margin-top:18px}@media print{:root{color-scheme:light}body{background:#ffffff!important;color:#0f172a!important;padding:20px}}</style></head><body><main><h1>${escapeHtml(heading)}</h1><div class="mode">${escapeHtml(joinMode)} · ${escapeHtml(studentAiLabel)}</div><div class="qr" role="img" aria-label="${escapeHtml(qrLabel)}">${sanitizeSvgGraph(safeSvg)}</div><div>${escapeHtml(posterCodeLabel)}</div><div class="code" dir="ltr">${escapeHtml(safeCode)}</div><div class="note">${escapeHtml(posterInviteLabel)}</div></main></body></html>`;
     const popup = window.open('', '_blank', 'width=720,height=900');
     if (!popup) {
       try {
@@ -833,7 +861,7 @@ function SessionModal({
     try { popup.opener = null; } catch (_) {}
     try {
       popup.document.open();
-      popup.document.write(docHtml);
+      popup.document.write(`<!doctype html><html lang="${escapeHtml(lang)}"${isRtl ? ' dir="rtl"' : ''}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(heading)} ${escapeHtml(safeCode)}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Arial,sans-serif;background:#ffffff;color:#0f172a;text-align:center;padding:40px;overflow-wrap:anywhere}h1{font-size:28px;margin:0 0 8px;color:#0f172a}.mode{font-weight:700;color:#0e7490;margin-bottom:24px}.qr{width:min(360px, 93%);aspect-ratio:1;margin:0 auto 24px;background:#ffffff;padding:8px;border-radius:12px}.qr svg{width:100%;height:100%}.code{font:900 54px/1.1 monospace;letter-spacing:.18em;margin:12px 0;color:#0f172a;direction:ltr;unicode-bidi:isolate}.note{font-size:15px;color:#475569;margin-top:18px}@media print{:root{color-scheme:light}body{background:#ffffff!important;color:#0f172a!important;padding:20px}}</style></head><body><main><h1>${escapeHtml(heading)}</h1><div class="mode">${escapeHtml(joinMode)} · ${escapeHtml(studentAiLabel)}</div><div class="qr" role="img" aria-label="${escapeHtml(qrLabel)}">${sanitizeSvgGraph(safeSvg)}</div><div>${escapeHtml(posterCodeLabel)}</div><div class="code" dir="ltr">${escapeHtml(safeCode)}</div><div class="note">${escapeHtml(posterInviteLabel)}</div></main></body></html>`);
       popup.document.close();
     } catch (_) { return; }
     if (printTimerRef.current) clearTimeout(printTimerRef.current);

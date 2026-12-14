@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 const reviewedConstructionCallers = JSON.parse(readFileSync(resolve('tests/fixtures/dinolab_reviewed_beak_construction_callers.json'), 'utf8'));
 
 const THREE = createRequire(import.meta.url)(resolve('vendor/three-r128/three.min.js'));
@@ -76,15 +77,13 @@ function topology(geometry) {
   }
   return { degenerates, counts: Array.from(edges.values()) };
 }
-const chainStart = source.indexOf('function addSoftTissueChain(points, radii, mat, cranialShape, surfaceOptions) {');
-const chainEnd = source.indexOf('function addContourGroup(meshes)', chainStart);
-const callerStart = source.indexOf('if (skeletalProfile.keratinBeak) {', source.indexOf('var cladeName ='));
-const callerEnd = source.indexOf('var integumentSeed =', callerStart);
-if ([chainStart, chainEnd, callerStart, callerEnd].some(index => index < 0)) throw new Error('Actual beak construction was not found');
-const createChain = new Function('THREE', 'props', 'bodyMat', 'model', 'dinoCranialGeometry', 'dinoSurfaceGeometry', source.slice(chainStart, chainEnd) + 'return addSoftTissueChain;');
+const chainSrc = sliceBetween(source, 'function addSoftTissueChain(points, radii, mat, cranialShape, surfaceOptions) {', 'function addContourGroup(meshes)', { file: 'stem_lab/stem_tool_dinolab.js', label: 'addSoftTissueChain' });
+const cladeAt = indexOfOrThrow(source, 'var cladeName =', { file: 'stem_lab/stem_tool_dinolab.js', label: 'cladeName' });
+const callerSrc = sliceBetween(source.slice(cladeAt), 'if (skeletalProfile.keratinBeak) {', 'var integumentSeed =', { file: 'stem_lab/stem_tool_dinolab.js', label: 'keratinBeak caller' });
+const createChain = new Function('THREE', 'props', 'bodyMat', 'model', 'dinoCranialGeometry', 'dinoSurfaceGeometry', chainSrc + 'return addSoftTissueChain;');
 const buildBeak = new Function('THREE', 'dn', 'skeletalProfile', 'head', 'surfaceSnout', 'surfaceHeadLength', 'surfaceHeadHeight', 'surfaceHeadDepth',
   'cranialSurface', 'cladeName', 'vec', 'addSoftTissueChain', 'keratinMat', 'registerCranialMotion', 'dinoBeakSurfaceGeometry', 'dinoBeakGrainCoordinates',
-  source.slice(callerStart, callerEnd) + 'return keratinBeak;');
+  callerSrc + 'return keratinBeak;');
 function caller(data, hasBeak = true) {
   const material = new THREE.MeshBasicMaterial(), model = new THREE.Group(), registered = [], helperCalls = [];
   const chain = createChain(THREE, { showBody: true }, material, model, art.dinoCranialGeometry, art.dinoSurfaceGeometry);
@@ -95,9 +94,7 @@ function caller(data, hasBeak = true) {
 }
 function disposeBuilt(built) { if (built.mesh) built.mesh.geometry.dispose(); built.material.dispose(); }
 function section(startMarker, endMarker, after = 0) {
-  const start = source.indexOf(startMarker, after), end = source.indexOf(endMarker, start);
-  if (start < 0 || end < start) throw new Error('Source preservation seam missing');
-  return source.slice(start, end + endMarker.length);
+  return sliceBetween(after ? source.slice(after) : source, startMarker, endMarker, { file: 'stem_lab/stem_tool_dinolab.js', includeEnd: true });
 }
 const sha = value => createHash('sha256').update(value).digest('hex');
 // Recover the original independent construction guards after exact reviewed
@@ -270,7 +267,7 @@ describe('Dino Lab bounded ceratopsian beak surface', () => {
   it('preserves the exact jaw, eye and skeletal cranial construction blocks', () => {
     expect(sha(preservedConstruction(section('var cranialFaceBefore = model.children.slice();', 'captureCranialMotion(cranialFaceBefore);'), 'jaw and eye'))).toBe('2b81e77a5fa505be745eecd6c26c0cf35b6557456471815f0baed3893fcc3514');
     expect(sha(preservedSkeletalFrame())).toBe('0aa48b531de1c5dcb977239553d69a054f6caf9b6110de72115319f69f4909c0');
-    const skeletalStart = source.indexOf('var cranialBoneBefore = model.children.slice();');
+    const skeletalStart = indexOfOrThrow(source, 'var cranialBoneBefore = model.children.slice();', { file: 'stem_lab/stem_tool_dinolab.js', label: 'skeletalStart' });
     expect(sha(section('} else if (/Oviraptor/i.test(cladeName)) {', '} else if (/Tyrannosaur/i.test(cladeName)', skeletalStart))).toBe('589a3149811aaa70cf3a04127ed42805415891f537ac7b4f038c61689ad06f09');
   });
 });

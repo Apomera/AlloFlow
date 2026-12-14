@@ -89,15 +89,29 @@
       state.clips = Object.assign(Object.create(null), found || {});
     }, function () {});
   }
+  function stopPlayback() {
+    var cur = state.playing;
+    state.playing = null;
+    if (!cur) return false;
+    var wasPlaying = !cur.paused && !cur.ended;
+    try { cur.onended = null; cur.onerror = null; cur.pause(); } catch (_) {}
+    return wasPlaying;
+  }
   function play(text) {
     var clip = state.clips[text];
     if (!clip || !/^data:audio\//i.test(clip.dataUri || '')) return;
-    try { if (state.playing) state.playing.pause(); } catch (_) {}
+    stopPlayback();
     if (typeof win.Audio !== 'function') { setText('meanings-said', 'This browser could not play that recording.'); return; }
     var audio;
     try { audio = new win.Audio(clip.dataUri); } catch (_) { setText('meanings-said', 'This browser could not play that recording.'); return; }
     state.playing = audio;
-    Promise.resolve().then(function () { return audio.play(); }).catch(function () { setText('meanings-said', 'This browser could not play that recording.'); });
+    var release = function () { if (state.playing === audio) state.playing = null; };
+    audio.onended = release;
+    audio.onerror = release;
+    Promise.resolve().then(function () { return audio.play(); }).catch(function () {
+      release();
+      setText('meanings-said', 'This browser could not play that recording.');
+    });
   }
   function draw() {
     var list = $('meaning-rows');
@@ -201,13 +215,14 @@
     $('make-meanings').addEventListener('click', function () { make(needing()); });
     $('stop-meanings').addEventListener('click', function () { if (state.stop) state.stop.abort(); });
     doc.addEventListener('keydown', function (ev) {
-      if (ev.isComposing || ev.keyCode === 229) return;
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key === 'Escape') {
         if (state.making && state.stop) {
           ev.preventDefault();
           state.stop.abort();
         } else if (state.playing && !state.playing.paused) {
-          try { state.playing.pause(); } catch (_) {}
+          ev.preventDefault();
+          if (stopPlayback()) setText('meanings-said', 'Playback stopped.');
         }
       }
     });
@@ -215,8 +230,7 @@
       if (state.stop) { try { state.stop.abort(); } catch (_) {} state.stop = null; }
       state.making = false;
       if (doc.body) doc.body.removeAttribute('data-making-meanings');
-      try { if (state.playing) state.playing.pause(); } catch (_) {}
-      state.playing = null;
+      stopPlayback();
     });
     var readyStorage = myWords && typeof myWords.available === 'function' ? myWords.available() : Promise.resolve(!!myWords);
     readyStorage.then(function (ok) { state.storage = !!ok; }, function () { state.storage = false; })

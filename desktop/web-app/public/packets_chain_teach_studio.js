@@ -51,10 +51,14 @@
     return todayIso(d) + 'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0');
   }
 
+  function cleanCodeName(raw) {
+    var t = String(raw == null ? '' : raw);
+    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
+    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+  }
+
   function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(function (s) {
-      return s.replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    }).filter(Boolean);
+    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
     var out = [];
     for (var i = 0; i < parts.length && out.length < 6; i++) {
       if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
@@ -140,7 +144,7 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
     if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -184,7 +188,7 @@
       });
     });
 
-    return lines.join('\r\n') + '\r\n';
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
   }
 
   function buildChainSheetHtml(words, opts) {
@@ -405,6 +409,7 @@
       $('wc-trail').textContent = trailWords.length ? ('Chain so far: ' + trailWords.join(' → ')) : '';
 
       $('wc-correction').hidden = state.phase !== 'fix';
+      if ($('wc-undo')) $('wc-undo').disabled = !(state.undoStack && state.undoStack.length);
       if (state.phase === 'build') {
         renderGroupChips(false);
         $('wc-reveal').hidden = false;
@@ -438,7 +443,26 @@
       }
     }
 
+    function pushUndo() {
+      if (!state) return;
+      if (!Array.isArray(state.undoStack)) state.undoStack = [];
+      state.undoStack.push({ idx: state.idx, phase: state.phase, recorded: state.recorded.slice() });
+      if (state.undoStack.length > 40) state.undoStack.shift();
+    }
+
+    function performUndo() {
+      if (!state || !Array.isArray(state.undoStack) || !state.undoStack.length) return false;
+      var snap = state.undoStack.pop();
+      state.idx = snap.idx;
+      state.phase = snap.phase;
+      state.recorded = snap.recorded;
+      resetGroupMarks();
+      renderLive();
+      return true;
+    }
+
     function recordStep(marksMap) {
+      pushUndo();
       var diff = state.diffs[state.idx];
       var allRight = state.learners.every(function (c) { return marksMap[c] !== false; });
       state.recorded.push({ diff: diff, marksByLearner: Object.assign({}, marksMap), allRight: allRight });
@@ -489,6 +513,35 @@
         hashBits.unshift('learners=' + encodeURIComponent(state.learners.join(',')));
       }
       if ($('wc-to-spelling')) $('wc-to-spelling').setAttribute('href', 'packets-spelling-teach.html#' + hashBits.join('&'));
+      if ($('wc-done-lesson-block')) {
+        $('wc-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners, lastSummary && lastSummary.words));
+      }
+      var missedSteps = lastSummary.steps.filter(function (s) { return s && !s.allRight && s.diff; });
+      if ($('wc-still-box') && $('wc-still-list')) {
+        if (missedSteps.length) {
+          $('wc-still-box').hidden = false;
+          $('wc-still-list').textContent = missedSteps.map(function (s) {
+            return s.diff.prevWord ? (s.diff.prevWord + ' → ' + s.diff.nextWord) : s.diff.nextWord;
+          }).join(' · ');
+        } else {
+          $('wc-still-box').hidden = true;
+          $('wc-still-list').textContent = '';
+        }
+      }
+      if ($('wc-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
+        win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('wc-group-breakdown'), lastSummary, {
+          studioPage: 'packets-chain-teach.html',
+          offlineQuizHrefOf: function (entries, code) {
+            var wList = [];
+            entries.forEach(function (d) {
+              if (d && d.prevWord && wList[wList.length - 1] !== d.prevWord) wList.push(d.prevWord);
+              if (d && d.nextWord && wList[wList.length - 1] !== d.nextWord) wList.push(d.nextWord);
+            });
+            if (wList.length < 2 && lastSummary && Array.isArray(lastSummary.words)) wList = lastSummary.words.slice(0, 4);
+            return buildOfflineQuizHandoffHref(code + ' — Word-Chain Exit Ticket', buildChainFormLines(wList));
+          }
+        });
+      }
       $('wc-done-status').textContent = '';
     }
 
@@ -510,7 +563,8 @@
         startedAt: Date.now(),
         idx: 0,
         phase: buildFirst ? 'build' : 'check',
-        recorded: []
+        recorded: [],
+        undoStack: []
       };
       resetGroupMarks();
       $('wc-setup-status').textContent = '';
@@ -547,11 +601,13 @@
     $('wc-save-group-turn').addEventListener('click', function () { if (state) recordStep(pendingGroupMarks); });
     $('wc-fix-continue').addEventListener('click', function () {
       if (!state) return;
+      pushUndo();
       state.idx += 1;
       state.phase = state.buildFirst ? 'build' : 'check';
       resetGroupMarks();
       renderLive();
     });
+    if ($('wc-undo')) $('wc-undo').addEventListener('click', function () { performUndo(); });
     $('wc-finish-early').addEventListener('click', function () { if (state) finishChain(); });
     $('wc-cancel').addEventListener('click', function () {
       doc.body.classList.remove('wc-board-mode');
@@ -560,18 +616,64 @@
     $('wc-teach-again').addEventListener('click', function () {
       $('wc-done').hidden = true; $('wc-setup').hidden = false;
     });
+    if ($('wc-reteach-missed')) {
+      $('wc-reteach-missed').addEventListener('click', function () {
+        if (!lastSummary || !Array.isArray(lastSummary.steps)) return;
+        var missedSteps = lastSummary.steps.filter(function (s) { return s && !s.allRight && s.diff; });
+        if (!missedSteps.length) return;
+        var miniWords = [];
+        missedSteps.forEach(function (s) {
+          if (s.diff.prevWord && miniWords[miniWords.length - 1] !== s.diff.prevWord) miniWords.push(s.diff.prevWord);
+          if (s.diff.nextWord && miniWords[miniWords.length - 1] !== s.diff.nextWord) miniWords.push(s.diff.nextWord);
+        });
+        if (miniWords.length < 2 && lastSummary.words && lastSummary.words.length >= 2) {
+          miniWords = lastSummary.words.slice(0, 2);
+        }
+        var diffs = miniWords.map(function (w, i) { return computeChainDiff(i === 0 ? '' : miniWords[i - 1], w); });
+        var buildFirst = !!($('wc-build-first') && $('wc-build-first').checked);
+        state = {
+          title: 'Re-teach Missed Swaps',
+          words: miniWords,
+          diffs: diffs,
+          learners: lastSummary.learners.slice(),
+          buildFirst: buildFirst,
+          startedAt: Date.now(),
+          idx: 0,
+          phase: buildFirst ? 'build' : 'check',
+          recorded: [],
+          undoStack: []
+        };
+        resetGroupMarks();
+        $('wc-done').hidden = true;
+        $('wc-setup').hidden = true;
+        $('wc-live').hidden = false;
+        renderLive();
+      });
+    }
     $('wc-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('wc-board-mode');
       $('wc-board-toggle').setAttribute('aria-pressed', String(on));
     });
+    if ($('wc-text-size')) {
+      $('wc-text-size').addEventListener('click', function () {
+        var on = doc.body.classList.toggle('wc-text-lg');
+        $('wc-text-size').setAttribute('aria-pressed', String(on));
+        $('wc-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+      });
+    }
 
     doc.addEventListener('keydown', function (ev) {
       if ($('wc-live').hidden || !state) return;
-      var tag = ev.target && ev.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
       if (k === 'escape' && doc.body.classList.contains('wc-board-mode')) { ev.preventDefault(); $('wc-board-toggle').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('wc-board-toggle').click(); return; }
+      if (k === 'z') { ev.preventDefault(); performUndo(); return; }
+      var onCtrl = (k === ' ' || k === 'enter') && tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]');
+      if (onCtrl) return;
       if (state.phase === 'build' && (k === 'r' || k === ' ' || k === 'enter')) {
         ev.preventDefault(); $('wc-reveal').click();
       } else if (state.phase === 'check' && (k === 'g' || k === ' ' || k === 'enter')) {
@@ -638,6 +740,98 @@
         }
       });
     }
+    if ($('wc-done-open-form')) {
+      $('wc-done-open-form').addEventListener('click', function () {
+        var words = (lastSummary && lastSummary.words && lastSummary.words.length >= 2)
+          ? lastSummary.words : parseChainWords($('wc-words').value);
+        var href = buildDriveFormHandoffHref(((lastSummary && lastSummary.title) || 'Word Chain') + ' Quick Check', buildChainFormLines(words));
+        if (!href) { $('wc-done-status').textContent = 'Need at least 2 words in the chain to open Google Form Builder.'; return; }
+        win.location.href = href;
+      });
+    }
+    function openOfflineQuiz(wordsList, titleStr, statusEl) {
+      var words = wordsList && wordsList.length >= 2 ? wordsList : parseChainWords($('wc-words').value);
+      var href = buildOfflineQuizHandoffHref((titleStr || 'Word Chain') + ' Exit Ticket', buildChainFormLines(words));
+      if (!href) { if (statusEl) statusEl.textContent = 'Need at least 2 words in the chain to build an exit ticket.'; return; }
+      win.location.href = href;
+    }
+    if ($('wc-open-offline-quiz')) {
+      $('wc-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, 'Word Chain', $('wc-setup-status')); });
+    }
+    if ($('wc-done-offline-quiz')) {
+      $('wc-done-offline-quiz').addEventListener('click', function () {
+        openOfflineQuiz(lastSummary && lastSummary.words, (lastSummary && lastSummary.title) || 'Word Chain', $('wc-done-status'));
+      });
+    }
+    if ($('wc-done-family-note')) {
+      $('wc-done-family-note').addEventListener('click', function () {
+        if (!win.AlloPacketFamilyNote) return;
+        var words = (lastSummary && lastSummary.words && lastSummary.words.length)
+          ? lastSummary.words : parseChainWords($('wc-words').value);
+        var items = words.map(function (w, i) {
+          return { primary: w, secondary: i === 0 ? 'Start word' : (computeChainDiff(words[i - 1], w).cue || 'Change 1 sound') };
+        });
+        var name = 'Packets-word-chain-family-note-' + todayIso() + '.html';
+        win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
+          title: (lastSummary && lastSummary.title) || 'Word Chaining',
+          studioLabel: 'Word Chaining & Sound Swaps',
+          items: items,
+          homeTip: 'Say one word in the chain and ask your child which single sound changed to make the next word!',
+          homeLang: langSelect ? String(langSelect.value || '') : '',
+          stationBilingual: win.AlloPacketStationBilingual
+        });
+        $('wc-done-status').textContent = 'Downloaded ' + name + ' (2-per-page cut-apart family practice slip).';
+      });
+    }
+  }
+
+  function buildChainFormLines(words) {
+    var list = Array.isArray(words) ? words.filter(Boolean) : [];
+    if (list.length < 2) return '';
+    function sanitizePipe(s) {
+      return String(s || '').replace(/\|/g, ' - ').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
+    }
+    var lines = [];
+    for (var i = 1; i < list.length; i++) {
+      var prev = sanitizePipe(list[i - 1]);
+      var cur = sanitizePipe(list[i]);
+      var diff = computeChainDiff(prev, cur);
+      var prompt = 'Start with "' + prev + '". ' + sanitizePipe(diff.cue || ('Change one sound to make the next word in the chain.')) + ' What new word do you make?';
+      var dist = [];
+      for (var j = 0; j < list.length && dist.length < 3; j++) {
+        var cand = sanitizePipe(list[j]);
+        if (cand && cand.toLowerCase() !== cur.toLowerCase() && dist.indexOf(cand) < 0) dist.push(cand);
+      }
+      if (dist.length >= 1) {
+        lines.push(prompt + ' | *' + cur + ' | ' + dist.join(' | '));
+      } else {
+        lines.push(prompt);
+      }
+    }
+    return lines.join('\n');
+  }
+
+  function buildDriveFormHandoffHref(title, linesText) {
+    var t = encodeURIComponent(String(title || 'Word Chain Quick Check').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
+    var l = encodeURIComponent(String(linesText || '').trim());
+    if (!l || l.length > 12000) return '';
+    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
+  }
+
+  function buildOfflineQuizHandoffHref(title, linesText) {
+    var t = encodeURIComponent(String(title || 'Word Chain Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
+    var l = encodeURIComponent(String(linesText || '').trim());
+    if (!l || l.length > 12000) return '';
+    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
+  }
+
+  function buildLessonBlockHandoffHref(learners, words) {
+    var lList = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
+    var wList = (Array.isArray(words) ? words : []).map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 12);
+    var parts = ['preset=literacy_k3_20'];
+    if (lList.length) parts.push('learners=' + encodeURIComponent(lList.join(',')));
+    if (wList.length) parts.push('words=' + encodeURIComponent(wList.join(',')));
+    return 'packets-lesson-block.html#' + parts.join('&');
   }
 
   var api = {
@@ -648,6 +842,10 @@
     computeChainDiff: computeChainDiff,
     buildChainResultCsv: buildChainResultCsv,
     buildChainSheetHtml: buildChainSheetHtml,
+    buildChainFormLines: buildChainFormLines,
+    buildDriveFormHandoffHref: buildDriveFormHandoffHref,
+    buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
+    buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
     mount: mount
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

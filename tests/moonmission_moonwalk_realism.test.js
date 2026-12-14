@@ -9,6 +9,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 // Overridable so a mutation can run against a COPY; other sessions edit this file.
 const FILE = process.env.MM_SOURCE || 'stem_lab/stem_tool_moonmission.js';
@@ -117,7 +118,7 @@ describe('bootprints', () => {
   });
 
   it('share the ground\'s lunar shading and regolith, so there is no seam, and take shadows', () => {
-    const prints = src.slice(src.indexOf('var EVA_BOOTPRINT_CAP'), src.indexOf('function emitEvaBootprint('));
+    const prints = sliceBetween(src, 'var EVA_BOOTPRINT_CAP', 'function emitEvaBootprint(');
     expect(prints).toMatch(/mmLunarShade\(THREE, new THREE\.MeshStandardMaterial\(\{[\s\S]*?map: terrainTex, bumpMap: evaPrintHeightTex[\s\S]*?alphaMap: evaPrintAlphaTex[\s\S]*?\}\), 'print', _evaLowPower\)/);
     expect(prints).toContain('evaBootprints.receiveShadow = true;');
     // Only the ground swaps the bump for world-space regolith; a print keeps its own relief.
@@ -132,7 +133,7 @@ describe('your own shadow', () => {
     // only the main camera's layers, so it cast nothing and the Sun threw two legs.
     expect(src).not.toMatch(/layers\.set\(1\)/);
     expect(src).not.toMatch(/shadow\.camera\.layers\.enable\(1\)/);
-    const body = src.slice(src.indexOf('var suitShadowOnly'), src.indexOf('scene.add(suitGroup);', src.indexOf('var suitShadowOnly')));
+    const body = sliceBetween(src, 'var suitShadowOnly', 'scene.add(suitGroup);');
     expect(body).toContain('new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })');
     expect(body).toContain('.forEach(function (m) { if (m) m.material = suitShadowOnly; });');
     for (const part of ['shadowHelmet', 'shadowOps', 'shadowArm', 'shadowHips']) {
@@ -214,8 +215,8 @@ describe('dust in a vacuum', () => {
     expect(src).toContain("emitDustGrains('splash', x, z, forwardX, forwardZ, 1 + 1.5 * strength, count, 0.24);");
     // Drawn at all: the pool's bounding sphere is computed once, around the idle grains
     // parked 100 m underground, so a culled pool vanished whenever that point was off-screen.
-    const pts = src.indexOf('var lrvDust = new THREE.Points(lrvDustGeo, lrvDustMat);');
-    expect(src.slice(pts, src.indexOf('scene.add(lrvDust);', pts))).toContain('lrvDust.frustumCulled = false;');
+    const pts = indexOfOrThrow(src, 'var lrvDust = new THREE.Points(lrvDustGeo, lrvDustMat);');
+    expect(src.slice(pts, indexOfOrThrow(src, 'scene.add(lrvDust);', { from: pts }))).toContain('lrvDust.frustumCulled = false;');
     // Grains in the air at once, driving flat out without slip, must fit the pool, or a
     // grain in flight is recycled and jumps back to a wheel.
     const pool = src.match(/var LRV_DUST_COUNT = _evaLowPower \? (\d+) : (\d+);/);
@@ -232,12 +233,12 @@ describe('dust in a vacuum', () => {
 describe('the ground at your feet', () => {
   // The shader's own lunarTexB, run in JavaScript: its declaration lines and its return
   // expression are lifted from the source, with vec2 as {x, y}.
-  const body = src.slice(src.indexOf('float lunarTexB(vec2 uv) {'), src.indexOf('float lunarBumpH(vec2 p) {'));
+  const body = sliceBetween(src, 'float lunarTexB(vec2 uv) {', 'float lunarBumpH(vec2 p) {');
   const glsl = [...body.matchAll(/'([^']*)\\n'/g)].map((m) => m[1]).join('\n');
   const decls = [...glsl.matchAll(/vec2 ([^;]+);/g)].map((m) => 'let ' + m[1].replace(/floor\(/g, 'Math.floor(') + ';');
   const names = ['g0', 'g1', 'h0', 'h1'];
   const axis = new Function('uv', 'uLunarBumpRes', decls.join('\n') + '\nreturn [' + names.join(', ') + '];');
-  const ret = glsl.slice(glsl.indexOf('return ') + 7, glsl.lastIndexOf(';'))
+  const ret = glsl.slice(indexOfOrThrow(glsl, 'return ') + 7, glsl.lastIndexOf(';'))
     .replace(/texture2D\(bumpMap, ([^)]*\)?)\)\.x/g, 'T($1)').replace(/vec2\(/g, 'V(');
   const combine = new Function('g0', 'g1', 'h0', 'h1', 'T', 'V', 'return ' + ret + ';');
   const V = (x, y) => ({ x, y });
@@ -298,12 +299,12 @@ describe('the ground at your feet', () => {
 
 describe('samples on the ground', () => {
   it('are rocks (and a core tube), one look per sample, none of them glowing', () => {
-    const table = src.slice(src.indexOf('var MM_EVA_SAMPLE_LOOK = ['), src.indexOf('];', src.indexOf('var MM_EVA_SAMPLE_LOOK = [')));
+    const table = sliceBetween(src, 'var MM_EVA_SAMPLE_LOOK = [', '];');
     const looks = table.match(/\{ (tube: true, )?color: 0x[0-9a-f]{6}/g) || [];
-    const samples = src.slice(src.indexOf('var LUNAR_SAMPLES_DATA = ['), src.indexOf('];', src.indexOf('var LUNAR_SAMPLES_DATA = [')));
+    const samples = sliceBetween(src, 'var LUNAR_SAMPLES_DATA = [', '];');
     expect(looks.length).toBe((samples.match(/\{ name: /g) || []).length);
     expect(table).toContain('tube: true');
-    const build = src.slice(src.indexOf('var lunarSampleOrbs = [];'), src.indexOf('lunarSampleOrbs.push(orbGroup);'));
+    const build = sliceBetween(src, 'var lunarSampleOrbs = [];', 'lunarSampleOrbs.push(orbGroup);');
     expect(build).not.toMatch(/emissive/);
     expect(build).toContain('MM_EVA_SAMPLE_LOOK[sdi % MM_EVA_SAMPLE_LOOK.length]');
   });

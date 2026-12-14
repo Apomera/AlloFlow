@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const read = file => readFileSync(resolve(process.cwd(), file), 'utf8');
 const host = read('AlloFlowANTI.txt');
-const helpers = host.slice(host.indexOf('const TEACHER_ONLY_TYPES = ['), host.indexOf('let globalAudioCtx'));
-const adapterStart = host.indexOf('function _alloBuildDirectionsResultAdapter(');
-const adapterSource = host.slice(adapterStart, host.indexOf('let globalMuteEnabled', adapterStart));
+const helpers = sliceBetween(host, 'const TEACHER_ONLY_TYPES = [', 'let globalAudioCtx', { file: 'AlloFlowANTI.txt' });
+const adapterSource = sliceBetween(host, 'function _alloBuildDirectionsResultAdapter(', 'let globalMuteEnabled', { file: 'AlloFlowANTI.txt' });
 // The helpers word their defaults through the host's module-level t() shim, declared earlier in
 // the file: it defers to window.__alloT once the app has rendered and otherwise returns the
 // string fallback (or undefined, so the caller's `|| 'English'` applies).
-const shimStart = host.indexOf('function t(key, paramsOrFallback, maybeParams) {'), shimEnd = host.indexOf('\nfunction _upgradeAIBackend() {', shimStart);
-if (shimStart < 0 || shimEnd < 0 || shimStart > host.indexOf('const TEACHER_ONLY_TYPES = [')) throw new Error('Module-level t() shim not found before the directions helpers');
-const adapter = new Function('window', 'sanitizeHtml', host.slice(shimStart, shimEnd) + '\n' + helpers + '\n' + adapterSource +'\nreturn _alloBuildDirectionsResultAdapter;')({ AlloModules: {} }, value => String(value));
+const shimStart = indexOfOrThrow(host, 'function t(key, paramsOrFallback, maybeParams) {', { file: 'AlloFlowANTI.txt' });
+const teacherOnlyStart = indexOfOrThrow(host, 'const TEACHER_ONLY_TYPES = [', { file: 'AlloFlowANTI.txt' });
+if (shimStart > teacherOnlyStart) throw new Error('Module-level t() shim not found before the directions helpers');
+const shimSource = sliceBetween(host, 'function t(key, paramsOrFallback, maybeParams) {', '\nfunction _upgradeAIBackend() {', { file: 'AlloFlowANTI.txt' });
+const adapter = new Function('window', 'sanitizeHtml', shimSource + '\n' + helpers + '\n' + adapterSource +'\nreturn _alloBuildDirectionsResultAdapter;')({ AlloModules: {} }, value => String(value));
 
 function build(choices) {
   const item = { id: 'start', type: 'directions', title: 'Start here', data: { body: 'Prepare, then practice.', choiceBoard: { enabled: true, choices } } };
@@ -60,8 +62,8 @@ describe('authored directions steps in a lesson route', () => {
   it('keeps all three host adapters synchronized without changing the presentation module', () => {
     for (const file of ['desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const mirror = read(file);
-      const start = mirror.indexOf('function _alloBuildDirectionsResultAdapter(');
-      expect(mirror.slice(start, mirror.indexOf('let globalMuteEnabled', start)).replace(/\r\n/g, '\n')).toBe(adapterSource.replace(/\r\n/g, '\n'));
+      const mirrorAdapter = sliceBetween(mirror, 'function _alloBuildDirectionsResultAdapter(', 'let globalMuteEnabled', { file });
+      expect(mirrorAdapter.replace(/\r\n/g, '\n')).toBe(adapterSource.replace(/\r\n/g, '\n'));
     }
   });
 });

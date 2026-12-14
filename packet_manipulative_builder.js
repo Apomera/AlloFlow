@@ -1245,7 +1245,7 @@
       autocomplete: 'off',
       'data-bal-x': '',
       placeholder: '?',
-      on: { keydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); } } },
+      on: { keydown: function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.repeat && submitBtn && !submitBtn.disabled) { e.preventDefault(); submitBtn.click(); } } },
     });
     wrap.appendChild(ctx.el('div', { class: 'bal-solve-row' }, [
       ctx.el('label', { for: xInputId, text: 'Value of x =' }),
@@ -1643,7 +1643,7 @@
         'data-clk-input': '',
         placeholder: 'H:MM',
         'aria-label': 'Enter the digital time shown on the clock, such as 3:15',
-        on: { keydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); } } },
+        on: { keydown: function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.repeat && submitBtn && !submitBtn.disabled) { e.preventDefault(); submitBtn.click(); } } },
       });
       var rChildren = [ctx.el('label', { for: readId, text: 'Digital time (H:MM):' }), readInput];
       if (useAmPm) {
@@ -1952,7 +1952,7 @@
       var bT = Math.floor(fB / 10) * 10, bO = fB % 10;
       var eTT = aT * bT, eTO = aT * bO, eOT = aO * bT, eOO = aO * bO, eTot = fA * fB;
       var uid2 = String(item.id || '2').replace(/[^A-Za-z0-9_-]/g, '');
-      var onEnter2 = function (e) { if (e.key === 'Enter') { e.preventDefault(); submit2Btn.click(); } };
+      var onEnter2 = function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.repeat && submit2Btn && !submit2Btn.disabled) { e.preventDefault(); submit2Btn.click(); } };
       var mkIn = function (key, aria) {
         var inAttrs = {
           id: 'am2-' + key + '-' + uid2,
@@ -2102,7 +2102,7 @@
       var onesId = 'am-o-' + uid;
       var sumId = 'am-s-' + uid;
 
-      var onEnter = function (e) { if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); } };
+      var onEnter = function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.repeat && submitBtn && !submitBtn.disabled) { e.preventDefault(); submitBtn.click(); } };
       var tensInput = ctx.el('input', {
         id: tensId,
         type: 'text',

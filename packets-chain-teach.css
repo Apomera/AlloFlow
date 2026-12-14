@@ -164,6 +164,9 @@
   opacity: 0.82;
   margin-top: 0.9rem;
 }
+.wc-board-tools { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+body.wc-text-lg .wc-tile { min-width: 4.2rem; min-height: 4.2rem; font-size: 2.25rem; }
+body.wc-text-lg .wc-prompt { font-size: 1.35rem; }
 body.wc-board-mode header.top,
 body.wc-board-mode footer.foot,
 body.wc-board-mode .wc-hide-board {

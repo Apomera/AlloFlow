@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
-const source = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8').replace(/\r\n/g, '\n');
-const shapeStart = source.indexOf('  var BLOCK_SHAPES =');
-const shapes = new Function(source.slice(shapeStart, source.indexOf('\n  ];', shapeStart) + 5) + '\nreturn BLOCK_SHAPES;')();
-const actionStart = source.indexOf('      function setBuildShape(');
-const actionBody = source.slice(actionStart, source.indexOf('\n      var homeLang', actionStart));
+const FILE = 'stem_lab/stem_tool_geometryworld.js';
+const source = readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
+const shapes = new Function(sliceBetween(source, '  var BLOCK_SHAPES =', '\n  ];', { file: FILE, includeEnd: true }) + '\nreturn BLOCK_SHAPES;')();
+const actionBody = sliceBetween(source, '      function setBuildShape(', '\n      var homeLang', { file: FILE });
 
 function fixture(initial = {}) {
   vi.useFakeTimers();
@@ -18,13 +18,11 @@ function fixture(initial = {}) {
     if ('actionFeedback' in patch) ref.current.feedback = patch.actionFeedback;
   };
   const ctx = { update: (_bucket, key, value) => apply(key, value), updateMulti: (_bucket, patch) => apply(patch) };
-  const publishStart = source.indexOf('      var upd = function (key, val) {');
-  const publishBody = source.slice(publishStart, source.indexOf('      var callGemini', publishStart));
+  const publishBody = sliceBetween(source, '      var upd = function (key, val) {', '      var callGemini', { file: FILE });
   const upd = new Function('ctx', 'shapeActionRef', publishBody + '\nreturn upd;')(ctx, ref);
   const setBuildShape = new Function('window', 'engineKey', 'selectedShape', 'blockRotation', 'BLOCK_SHAPES', 'shapeActionRef', 'upd',
     actionBody + '\nreturn setBuildShape;')({ testEngine: engine }, 'testEngine', 0, 0, shapes, ref, upd);
-  const keyStart = source.indexOf("            case 'KeyQ':");
-  const cases = source.slice(keyStart, source.indexOf("            case 'KeyT':", keyStart));
+  const cases = sliceBetween(source, "            case 'KeyQ':", "            case 'KeyT':", { file: FILE });
   const key = new Function('setBuildShape', 'ev', 'switch(ev.code) {\n' + cases + '\n}').bind(null, setBuildShape);
   return { engine, ref, updates, setBuildShape, key, publish: upd };
 }
@@ -119,8 +117,7 @@ describe('Geometry World feedback ownership and native Space', () => {
     const engine = { velocity: { y: 0 }, onGround: true, flyMode: false, moveState: {} };
     const ev = new KeyboardEvent('keydown', { code: 'Space', key: ' ', cancelable: true, repeat });
     Object.defineProperty(ev, 'target', { value: target });
-    const start = source.indexOf("            case 'Space':");
-    const branch = source.slice(start, source.indexOf("            case 'KeyF':", start));
+    const branch = sliceBetween(source, "            case 'Space':", "            case 'KeyF':", { file: FILE });
     new Function('engine', 'ev', 'upd', 'addToast', 'sfxJump', 'switch(ev.code) {\n' + branch + '\n}')(engine, ev, () => {}, null, () => {});
     return { engine, ev };
   }

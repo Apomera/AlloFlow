@@ -284,6 +284,44 @@ describe('Part 5 — Fact-check flags, human review sign-off, standalone REVIEW-
       expect(res.dropped.some((d) => d.why === 'ai-recall-cap')).toBe(true);
     });
 
+    it('catches budget total errors in ID-column tables (col-1 STATE TOTAL) and injects landscape wide-table print CSS in Chromium PDF prep', () => {
+      const { dom, doc } = makeDoc(`<!DOCTYPE html><html lang="en"><body><main>
+        <table>
+          <thead><tr><th>ORG ID</th><th>SAU Name</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr><th>364</th><td>Portland Public Schools</td><td>$143,190,911.28</td></tr>
+            <tr><th>448</th><td>South Portland</td><td>$64,250,000.00</td></tr>
+          </tbody>
+          <tfoot><tr><th>1</th><th>STATE TOTAL</th><td>$206,440,911.28</td></tr></tfoot>
+        </table>
+      </main></body></html>`);
+      const flags = FactReview.runDeterministicFactChecks(doc);
+      expect(flags.some((f) => f.basis === 'arithmetic-check' && /207440911\.28/.test(f.reason) && /206,440,911\.28/.test(f.reason))).toBe(true);
+      dom.window.close();
+
+      const PdfCore = requireCjs(resolve(ROOT, 'desktop/mcp/remediation_pdf_core.cjs'));
+      const wideCols = Array.from({ length: 14 }, (_, i) => `<th>C${i + 1}</th>`).join('');
+      const wideHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Wide</title></head><body><table><thead><tr>${wideCols}</tr></thead></table></body></html>`;
+      const prepWide = PdfCore.prepareHtmlForChromiumPdf(wideHtml);
+      expect(prepWide.html).toContain('data-allo-wide-table-print');
+      expect(prepWide.html).toContain('size:letter landscape');
+
+      const narrowHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Narrow</title></head><body><table><tr><th>A</th><th>B</th><th>C</th></tr></table></body></html>`;
+      const prepNarrow = PdfCore.prepareHtmlForChromiumPdf(narrowHtml);
+      expect(prepNarrow.html).not.toContain('data-allo-wide-table-print');
+    });
+
+    it('catches Accessibility Relay/TTY code typos (e.g. MAINE RELAY 771 vs standard 711) without flagging valid 711', () => {
+      const { dom, doc } = makeDoc(`<!DOCTYPE html><html lang="en"><body><main>
+        <p>Contact the Dispute Resolution Office at 207-624-6644 or Maine Relay 711.</p>
+        <p>TTY: MAINE RELAY 771</p>
+      </main></body></html>`);
+      const flags = FactReview.runDeterministicFactChecks(doc);
+      expect(flags.some((f) => f.basis === 'arithmetic-check' && /771/.test(f.quote) && /711/.test(f.reason))).toBe(true);
+      expect(flags.some((f) => /207-624-6644/.test(f.quote))).toBe(false);
+      dom.window.close();
+    });
+
     it('applySuggestion preserves NBSPs/newlines, skips math/aria-hidden, and refuses multi-occurrence or cross-markup', () => {
       const { dom, doc } = makeDoc(`<!DOCTYPE html><html lang="en"><body><main>
         <p>\u00A0\u00A0Water boils at 90\u00A0degrees.\n  </p>

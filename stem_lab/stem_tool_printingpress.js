@@ -668,6 +668,99 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         return Object.assign(btn({ background: T.accent, color: T.ink, border: '1px solid ' + T.accent }), extra || {});
       }
 
+      function sanitizeHtml(rawDocHtml) {
+        if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.sanitizePrintHtml === 'function') {
+          return window.StemLab.sanitizePrintHtml(rawDocHtml, { allowStaticSvg: true });
+        }
+        var raw = String(rawDocHtml == null ? '' : rawDocHtml);
+        var escFb = function(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+        var failClosed = function() {
+          return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>PrintingPress</title></head><body><pre>' + escFb(raw) + '</pre></body></html>';
+        };
+        if (typeof DOMParser !== 'function') return failClosed();
+        try {
+          var doc = new DOMParser().parseFromString(raw, 'text/html');
+          if (!doc || !doc.documentElement) return failClosed();
+          var SVG_NS = 'http://www.w3.org/2000/svg';
+          var ALLOWED_SVG = /^(?:svg|g|path|rect|circle|ellipse|line|polyline|polygon|text|tspan|title|desc|defs|lineargradient|radialgradient|stop|clippath|pattern|marker)$/;
+          var FORBIDDEN = /^(?:script|iframe|frame|frameset|object|embed|applet|base|link|noscript|template|math|foreignobject|animate|animatemotion|animatetransform|set|discard|use|portal|marquee)$/;
+          var cleanCss = function(css) {
+            var s = String(css || '');
+            for (var pass = 0; pass < 6; pass++) {
+              var prev = s;
+              s = s.replace(/\/\*[\s\S]*?\*\//g, '')
+                .replace(/\\([0-9a-f]{1,6})\s?/gi, function(_, hx) { var cp = parseInt(hx, 16); return (cp > 0 && cp < 0x110000) ? String.fromCodePoint(cp) : ''; })
+                .replace(/\\([^\r\n\f0-9a-f])/gi, '$1')
+                .replace(/@import\b[^;]*(?:;|$)/gi, '')
+                .replace(/expression\s*\([^()]*\)/gi, '').replace(/expression\s*\([^)]*$/gi, '')
+                .replace(/-moz-binding\s*:[^;]*(?:;|$)/gi, '').replace(/behavior\s*:[^;]*(?:;|$)/gi, '')
+                .replace(/(?:-[a-z]+-)?image-set\s*\([^()]*\)/gi, 'none').replace(/(?:-[a-z]+-)?image-set\s*\([^)]*$/gi, 'none')
+                .replace(/url\s*\(([^()]*)\)/gi, function(m, inner) { var u = String(inner || '').trim().replace(/^['"]|['"]$/g, '').trim(); return /^#[A-Za-z0-9_:-]+$/.test(u) ? m : 'none'; })
+                .replace(/url\s*\([^)]*$/gi, 'none')
+                .replace(/(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)/gi, '');
+              if (s === prev) break;
+            }
+            if (/@import|expression\s*\(|-moz-binding|behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)|(?:-[a-z]+-)?image-set\s*\(/i.test(s)) return '';
+            return s.replace(/</g, '\\3c ');
+          };
+          var nodes = Array.prototype.slice.call(doc.querySelectorAll('*'));
+          for (var i = 0; i < nodes.length; i++) {
+            var el = nodes[i];
+            if (!el || !el.parentNode) continue;
+            var kids = Array.prototype.slice.call(el.childNodes || []);
+            for (var ki = 0; ki < kids.length; ki++) {
+              var ch = kids[ki];
+              if (ch.nodeType === 4) el.replaceChild(doc.createTextNode(ch.nodeValue || ''), ch);
+              else if (ch.nodeType === 8 || ch.nodeType === 7) el.removeChild(ch);
+            }
+            var tag = String(el.tagName || '').toLowerCase();
+            if (FORBIDDEN.test(tag)) { el.parentNode.removeChild(el); continue; }
+            if (tag === 'svg' || el.namespaceURI === SVG_NS) {
+              if (!ALLOWED_SVG.test(tag)) { el.parentNode.removeChild(el); continue; }
+            } else if (tag === 'style') {
+              if (doc.body && doc.body.contains(el)) { el.parentNode.removeChild(el); continue; }
+              el.textContent = cleanCss(el.textContent || '');
+            } else if (tag === 'meta') {
+              var heq = String(el.getAttribute('http-equiv') || '').trim().toLowerCase();
+              var mn = String(el.getAttribute('name') || '').trim().toLowerCase();
+              if (heq === 'content-security-policy' || (!el.hasAttribute('charset') && mn !== 'viewport' && mn !== 'referrer')) {
+                el.parentNode.removeChild(el); continue;
+              }
+            }
+            var attrs = Array.prototype.slice.call(el.attributes || []);
+            for (var j = 0; j < attrs.length; j++) {
+              var an = String(attrs[j].name || '').trim().toLowerCase();
+              var av = String(attrs[j].value || '');
+              var compact = av.replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '').toLowerCase();
+              if (/^on/.test(an) || an === 'srcdoc' || an === 'formaction' || an === 'xlink:href' || an === 'xmlns:xlink' || an === 'ping' || an === 'background') {
+                el.removeAttribute(attrs[j].name); continue;
+              }
+              if ((tag === 'svg' || el.namespaceURI === SVG_NS) && /^(?:fill|stroke|clip-path|mask|marker-start|marker-mid|marker-end|filter)$/.test(an) && /url\s*\(/i.test(av)) {
+                if (!/^\s*url\(\s*['"]?#[A-Za-z0-9_:-]+['"]?\s*\)\s*$/i.test(av)) { el.removeAttribute(attrs[j].name); continue; }
+              }
+              if (an === 'style') {
+                var st = cleanCss(av);
+                if (!st || /@import|expression\s*\(|-moz-binding|behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:|(?:-[a-z]+-)?image-set\s*\(/i.test(st)) el.removeAttribute(attrs[j].name);
+                else if (st !== av) el.setAttribute(attrs[j].name, st);
+                continue;
+              }
+              if (/^(?:href|src|action|data|poster|cite|longdesc|srcset)$/.test(an)) {
+                if (tag === 'a' && an === 'href' && /^(?:https?:\/\/|mailto:|#)/i.test(compact)) el.setAttribute('rel', 'noopener noreferrer');
+                else if (tag === 'img' && an === 'src' && /^data:image\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(av.trim())) continue;
+                else el.removeAttribute(attrs[j].name);
+              }
+            }
+          }
+          if (doc.head) {
+            var cspMeta = doc.createElement('meta');
+            cspMeta.setAttribute('http-equiv', 'Content-Security-Policy');
+            cspMeta.setAttribute('content', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none';");
+            doc.head.insertBefore(cspMeta, doc.head.firstChild);
+          }
+          return '<!doctype html>' + doc.documentElement.outerHTML;
+        } catch (_) { return failClosed(); }
+      }
+
       // Gemini Canvas ignores window.print(), so the page is copied into a
       // light-themed print window (as the broadside does); the in-page print
       // is only the pop-up-blocked fallback.
@@ -697,7 +790,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var popup = window.open('', '_blank');
           if (!popup) throw new Error('popup');
           popup.opener = null;
-          popup.document.write(printDocHtml);
+          popup.document.write(sanitizeHtml(printDocHtml));
           popup.document.close();
           popup.focus();
           popup.print();
@@ -11271,13 +11364,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               var popup = window.open('', '_blank');
               if (!popup) throw new Error('popup');
               popup.opener = null;
-              popup.document.write(html);
+              popup.document.write(sanitizeHtml(html));
               popup.document.close();
               popup.focus();
               popup.print();
               setOutputMessage(__alloT('stem.printingpress.print_opened', 'Broadside opened for printing. Choose Save as PDF in the print dialog to keep a PDF.'));
             } else {
-              var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+              var url = URL.createObjectURL(new Blob([sanitizeHtml(html)], { type: 'text/html;charset=utf-8' }));
               var link = document.createElement('a');
               link.href = url;
               link.download = (content.split('\n')[0].replace(/[^a-z0-9 _-]/gi, '').trim().slice(0, 60) || __alloT('stem.printingpress.my_broadside', 'My broadside')) + '.html';
@@ -13043,7 +13136,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                           '<div class="score">Score: ' + st.score + ' / ' + CQ.length + ' (' + pct + '%)</div>' +
                           '<div class="rule"></div>' +
                           '<p class="motto">festina lente — make haste slowly</p>' +
-                          '<p class="date-line">Conferred · ' + date + '</p>' +
+                          '<p class="date-line">Conferred · ' + String(date == null ? '' : date).replace(/[&<>"']/g, function(ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }) + '</p>' +
                           '</div></body></html>';
                         if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
                           var resCert = window.StemLab.openSafePopup(html, 'printingpress-certificate.html', { features: 'width=800,height=600', autoPrint: true, printDelayMs: 300 });
@@ -13056,7 +13149,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                         var cert = window.open('', '_blank', 'width=800,height=600');
                         try { if (cert) cert.opener = null; } catch (_) {}
                         if (!cert) { addToast(__alloT('stem.printingpress.pop_up_blocked_allow_pop_ups_to_print', 'Pop-up blocked. Allow pop-ups to print the certificate.'), 'warn'); return; }
-                        cert.document.write(html);
+                        cert.document.write(sanitizeHtml(html));
                         cert.document.close();
                         setTimeout(function () { try { if (cert && !cert.closed) cert.print(); } catch (_) {} }, 300);
                       } catch (e) {

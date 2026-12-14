@@ -895,6 +895,9 @@
       if (wsBtn) wsBtn.hidden = true;
       if (viewDiBtn) viewDiBtn.hidden = true;
       if (diBtn) diBtn.hidden = true;
+      if ($('manip-visual-studio-link')) $('manip-visual-studio-link').hidden = true;
+      if ($('manip-lesson-block-link')) $('manip-lesson-block-link').hidden = true;
+      if ($('manip-offline-quiz-link')) $('manip-offline-quiz-link').hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
@@ -1160,6 +1163,116 @@
           fluencyLink.href = actNow === 'manip_area_model' ? 'packets-math-teach.html#family=mul-6'
             : (actNow === 'manip_base_ten' ? 'packets-math-teach.html#family=add-make-10'
               : (actNow === 'manip_number_line' ? 'packets-math-teach.html#family=sub-from-10' : 'packets-math-teach.html'));
+        }
+      }
+      var visStudioMap = {
+        manip_base_ten: { href: 'packets-place-value-teach.html', label: 'Teach place value live on screen' },
+        manip_number_line: { href: 'packets-number-line-teach.html', label: 'Teach number line live on screen' },
+        manip_area_model: { href: 'packets-area-model-teach.html', label: 'Teach area model live on screen' },
+        manip_clock: { href: 'packets-time-teach.html', label: 'Teach time live on screen' },
+        manip_balance_scale: { href: 'packets-balance-teach.html', label: 'Teach equations live on screen' },
+      };
+      var visInfo = !hideDi && cfg && cfg.activity ? visStudioMap[cfg.activity] : null;
+      var visLink = $('manip-visual-studio-link');
+      if (!visLink && visInfo && fluencyLink.parentNode) {
+        visLink = document.createElement('a');
+        visLink.id = 'manip-visual-studio-link';
+        visLink.className = 'btn';
+        visLink.target = '_blank';
+        visLink.rel = 'noopener';
+        visLink.setAttribute('data-manip-visual-studio', '1');
+        fluencyLink.parentNode.insertBefore(visLink, fluencyLink.nextSibling);
+      }
+      if (visLink) {
+        visLink.hidden = !visInfo;
+        if (visInfo) {
+          visLink.href = visInfo.href;
+          visLink.textContent = visInfo.label;
+        }
+      }
+      var lbStudioMap = {
+        manip_base_ten: 'place_value',
+        manip_number_line: 'number_line',
+        manip_area_model: 'area_model',
+        manip_clock: 'time',
+        manip_balance_scale: 'balance',
+        manip_fraction_bars: 'fractions',
+      };
+      var lbKey = !hideDi && cfg && cfg.activity && lbStudioMap[cfg.activity] ? lbStudioMap[cfg.activity] : '';
+      var lbLink = $('manip-lesson-block-link');
+      if (!lbLink && lbKey && fluencyLink.parentNode) {
+        lbLink = document.createElement('a');
+        lbLink.id = 'manip-lesson-block-link';
+        lbLink.className = 'btn';
+        lbLink.target = '_blank';
+        lbLink.rel = 'noopener';
+        lbLink.setAttribute('data-manip-lesson-block', '1');
+        lbLink.textContent = 'Launch Math Lesson Block';
+        var lbAfter = visLink || fluencyLink;
+        lbAfter.parentNode.insertBefore(lbLink, lbAfter.nextSibling);
+      }
+      if (lbLink) {
+        lbLink.hidden = !lbKey;
+        if (lbKey) {
+          var lbTitle = String((cfg && cfg.title) || 'Visual Math Intervention Block').replace(/\|/g, '-').slice(0, 90);
+          var lbSteps = [
+            '8 | Live Visual Math Studio | ' + lbKey + ' | Concrete-to-abstract modeling with group tally',
+            '4 | Related Math Fact Warm-Up | math | Firm up supporting arithmetic facts',
+            '3 | 1-Minute Math Quick Check | math_check | Quick fluency check to close'
+          ];
+          lbLink.href = 'packets-lesson-block.html#title=' + encodeURIComponent(lbTitle) + '&steps=' + encodeURIComponent(lbSteps.join('\n'));
+        }
+      }
+      var oqLink = $('manip-offline-quiz-link');
+      if (!oqLink && lbKey && fluencyLink.parentNode) {
+        oqLink = document.createElement('a');
+        oqLink.id = 'manip-offline-quiz-link';
+        oqLink.className = 'btn';
+        oqLink.target = '_blank';
+        oqLink.rel = 'noopener';
+        oqLink.setAttribute('data-manip-offline-quiz', '1');
+        oqLink.textContent = 'Offline / paper exit ticket';
+        var oqAfter = lbLink || visLink || fluencyLink;
+        oqAfter.parentNode.insertBefore(oqLink, oqAfter.nextSibling);
+      }
+      if (oqLink) {
+        oqLink.hidden = !lbKey;
+        if (lbKey) {
+          var manipQuizMap = {
+            manip_base_ten: [
+              'How many ones equal 1 ten-rod? | *10 ones | 5 ones | 12 ones | 100 ones',
+              'Solve 38 + 25 using tens and ones (regroup 10 ones into 1 ten). | *63 | 53 | 513 | 62',
+              'Explain how you know when you need to trade 10 ones for 1 ten.'
+            ],
+            manip_fraction_bars: [
+              'Compare 1/4 and 1/8 of the same whole. Which statement is true? | *1/4 > 1/8 | 1/4 < 1/8 | 1/4 = 1/8',
+              'Which fraction is equivalent to 1/2? | *2/4 | 1/4 | 2/3 | 3/8',
+              'Explain why a larger denominator means smaller pieces of the same whole.'
+            ],
+            manip_number_line: [
+              'On an open number line, start at 28 and jump +2 to 30, then +5 more. Where do you land? | *35 | 33 | 37 | 23',
+              'Which landmark helps you subtract 42 - 17 mentally? | *Jump back 2 to 40, then back 15 | Add 17 to 42 | Subtract 2 from 7 only',
+              'Draw or describe two friendly jumps on a number line to solve 19 + 8.'
+            ],
+            manip_area_model: [
+              'Break 14 into tens and ones to find 6 x 14 using partial products. | *60 + 24 = 84 | 60 + 14 = 74 | 10 + 24 = 34 | 64',
+              'In an area model for 7 x 15, what are the two partial products? | *70 and 35 | 70 and 15 | 10 and 35 | 35 and 5',
+              'Show how breaking a 2-digit number into tens and ones makes multiplying easier.'
+            ],
+            manip_clock: [
+              'If it is 2:45 and 20 minutes pass, what time is it? | *3:05 | 2:65 | 3:15 | 2:25',
+              'When the minute hand points to the 9, how many minutes past the hour is it? | *45 minutes | 9 minutes | 15 minutes | 30 minutes',
+              'Explain why the hour hand looks close to the next hour at 4:50.'
+            ],
+            manip_balance_scale: [
+              'Solve for x while keeping both pans balanced: x + 6 = 14 | *x = 8 | x = 20 | x = 6 | x = 9',
+              'To isolate x in 3x = 18, what should you do to BOTH sides of the balance scale? | *Divide both sides by 3 | Subtract 3 from one side | Add 3 to both sides',
+              'Explain how substituting your answer back into the equation proves the scale is balanced.'
+            ],
+          };
+          var mqTitle = String((cfg && cfg.title) || 'Visual Math Exit Ticket').replace(/\|/g, '-').slice(0, 90);
+          var mqLines = manipQuizMap[cfg.activity] || manipQuizMap.manip_base_ten;
+          oqLink.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent(mqTitle) + '&form-lines=' + encodeURIComponent(mqLines.join('\n'));
         }
       }
     }

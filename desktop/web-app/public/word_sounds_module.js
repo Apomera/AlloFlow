@@ -11464,13 +11464,73 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         return true;
       } catch (_) { return false; }
     };
+    const sanitizeHtml = (rawHtml) => {
+      const s = String(rawHtml == null ? "" : rawHtml);
+      if (!s) return "";
+      const hadEditScript = s.includes(WS_PRINT_EDIT_SCRIPT);
+      const stripped = hadEditScript ? s.split(WS_PRINT_EDIT_SCRIPT).join("") : s;
+      const cssSafe = (css) => {
+        const out = String(css || "")
+          .replace(/@import\b(?:[^;"']|"[^"]*"|'[^']*')*(?:;|["'][\s\S]*)?/gi, "")
+          .replace(/url\(\s*(?!["']?\s*(?:data:|#))[^)]*\)?/gi, "none")
+          .replace(/expression\s*\([^)]*\)/gi, "none");
+        return /<\/\s*style\b|<!--|<\s*\/?\s*[a-z!?]/i.test(out) ? "" : out;
+      };
+      const cleanTree = (root) => {
+        root.querySelectorAll("script,iframe,frame,frameset,object,embed,form,base,noscript,animate,animateMotion,animateTransform,set,discard,foreignObject,use").forEach((node) => node.remove());
+        root.querySelectorAll("meta").forEach((node) => {
+          const he = String(node.getAttribute("http-equiv") || "").trim().toLowerCase();
+          if (he && he !== "content-security-policy" && he !== "x-ua-compatible") node.remove();
+        });
+        root.querySelectorAll("link").forEach((node) => {
+          const rel = String(node.getAttribute("rel") || "").trim().toLowerCase();
+          const href = String(node.getAttribute("href") || "").trim();
+          if (rel !== "stylesheet" || !/^https:\/\//i.test(href)) node.remove();
+        });
+        root.querySelectorAll("style").forEach((node) => {
+          const cleanCss = cssSafe(node.textContent);
+          if (!cleanCss || /</.test(cleanCss)) node.remove();
+          else if (cleanCss !== node.textContent) node.textContent = cleanCss;
+        });
+        root.querySelectorAll("template").forEach((tpl) => {
+          if (tpl.id === "ws-key-doc" && tpl.content) cleanTree(tpl.content);
+          else tpl.remove();
+        });
+        root.querySelectorAll("*").forEach((el) => {
+          Array.from(el.attributes || []).forEach((attr) => {
+            const name = attr.name.toLowerCase();
+            const compact = String(attr.value || "").replace(/[\u0000-\u0020\u007f-\u00a0]+/g, "").toLowerCase();
+            const isUrlAttr = /^(?:href|xlink:href|src|action|formaction|data|poster|background|cite|lowsrc|dynsrc)$/.test(name);
+            const safeDataImg = (name === "src" || name === "poster") && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i.test(compact);
+            if (name.startsWith("on") || name === "srcdoc" || name === "srcset" || name === "autofocus" || name === "formaction" || name === "action") {
+              el.removeAttribute(attr.name);
+            } else if (isUrlAttr && (/^(?:javascript|vbscript):/.test(compact) || (compact.startsWith("data:") && !safeDataImg))) {
+              el.removeAttribute(attr.name);
+            } else if (name === "style" && /(?:@import|expression\s*\(|javascript:|vbscript:|url\s*\()/i.test(String(attr.value || ""))) {
+              el.removeAttribute(attr.name);
+            }
+          });
+        });
+      };
+      if (typeof DOMParser !== "undefined") {
+        try {
+          const doc = new DOMParser().parseFromString(stripped, "text/html");
+          cleanTree(doc);
+          const out = "<!DOCTYPE html>" + doc.documentElement.outerHTML;
+          if (!hadEditScript) return out;
+          const idx = out.lastIndexOf("</body>");
+          return idx >= 0 ? (out.slice(0, idx) + WS_PRINT_EDIT_SCRIPT + out.slice(idx)) : (out + WS_PRINT_EDIT_SCRIPT);
+        } catch (_) {}
+      }
+      return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"></head><body><pre>" + wsPrintEsc(s) + "</pre></body></html>";
+    };
     const wsPrintOpen = (html, fonts) => {
       let win = null;
       try { win = window.open("", "_blank"); if (win) { try { win.opener = null; } catch (_) {} } } catch (_) { win = null; }
       if (!win) return false;
       try {
         win.document.open();
-        win.document.write(html);
+        win.document.write(sanitizeHtml(html));
         win.document.close();
       } catch (_) { return false; }
       let done = false;
@@ -13078,7 +13138,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         if (win) {
           try {
             win.document.open();
-            win.document.write(html);
+            win.document.write(sanitizeHtml(html));
             win.document.close();
             try { win.focus(); } catch (_) {}
             try { win.print(); } catch (_) { /* its own Print button remains */ }
@@ -13091,7 +13151,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         try { window.print(); } catch (_) {}
         window.removeEventListener("beforeprint", onBefore);
         if (!fired) {
-          if (wsDownloadPrintHtml(html, "word-sounds-lesson-script.html")) {
+          if (wsDownloadPrintHtml(sanitizeHtml(html), "word-sounds-lesson-script.html")) {
             addToast?.(ts("word_sounds.di_script_print_downloaded") || "Printing was blocked here — downloaded printable HTML file instead.", "info");
           } else {
             addToast?.(ts("word_sounds.di_script_print_blocked") || "Printing is blocked here. Allow pop-ups for this page, then press Print again.", "error");

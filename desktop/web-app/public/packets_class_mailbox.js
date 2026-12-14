@@ -13,6 +13,8 @@
   var RETRY = 'Could not reach the Class Mailbox. Check your connection and try again.';
   var INVALID = 'The Class Mailbox returned incomplete data. Try again.';
   var AUTH = 'Check the mailbox address and your private teacher token.';
+  var LITE_TOKEN = 'That token belongs to Mailbox Lite (encrypted live sessions only, zero Google Drive access). Practice links require a full Class Mailbox token.';
+  var LITE_ENDPOINT = 'That address is a Mailbox Lite deployment (encrypted live sessions only, zero Google Drive access). Practice links require a full Class Mailbox.';
 
   function check(ok, message) {
     if (!ok) throw new Error(message || INVALID);
@@ -92,6 +94,7 @@
       var reason = reply && reply.e;
       if (reason === 'no-pack' || reason === 'expired' || reason === 'denied') throw new Error(CLOSED);
       if (reason === 'not-admin') throw new Error(AUTH);
+      if (reason === 'live-only') throw new Error(LITE_ENDPOINT);
       if (reason === 'rate-limited') throw new Error('The Class Mailbox is busy. Try again in a minute.');
       if (reason === 'no-file' && body.a === 'getsubmission') return null;
       if (reason && reason !== 'busy') throw new Error(INVALID);
@@ -162,9 +165,12 @@
 
   async function connect(url, admin) {
     checkDomainLock(url, 'connects to');
-    check(validUrl(url) && typeof admin === 'string' && /^[A-Za-z0-9_-]{24,96}$/.test(admin) && !admin.startsWith('lite1_'), AUTH);
+    check(validUrl(url), AUTH);
+    check(typeof admin !== 'string' || !admin.startsWith('lite1_'), LITE_TOKEN);
+    check(typeof admin === 'string' && /^[A-Za-z0-9_-]{24,96}$/.test(admin), AUTH);
     cryptoApi();
     var hello = await post(url, { a: 'hello' });
+    check(hello.lite !== true, LITE_ENDPOINT);
     check(Number(hello.v) >= 29, 'This needs a full Class Mailbox, version 29 or newer.');
     check((await post(url, { a: 'auth', admin: admin })).admin === true, AUTH);
 

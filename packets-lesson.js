@@ -92,7 +92,19 @@
     $('welcome').hidden = true;
     doc.body.appendChild(frame);
   }
+  const offlineMeta = doc.querySelector('meta[name="alloflow-offline-only"]');
+  const isOfflineOnly = !!(offlineMeta && String(offlineMeta.getAttribute('content') || '').trim() === '1');
+  if (isOfflineOnly) {
+    Array.prototype.forEach.call(doc.querySelectorAll('a[href*="packets-feedback.html"]'), function (a) { a.hidden = true; });
+    const foot = doc.querySelector('footer');
+    if (foot && !foot.querySelector('a:not([hidden])')) foot.hidden = true;
+  }
   async function start() {
+    if (isOfflineOnly) {
+      $('again').hidden = true;
+      $('status').textContent = 'This school site is set up for offline files only. Ask your teacher for your offline practice file.';
+      return;
+    }
     $('again').hidden = true;
     $('status').textContent = 'Opening your lesson…';
     let ready;

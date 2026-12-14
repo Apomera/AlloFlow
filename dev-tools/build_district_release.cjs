@@ -18,8 +18,38 @@ const siteBuilder = require(path.join(ROOT, 'dev-tools', 'build_packets_site.cjs
 const initDistrict = require(path.join(ROOT, 'dev-tools', 'init_district_config.cjs'));
 const verifier = require(path.join(ROOT, 'dev-tools', 'verify_district_build.cjs'));
 const districtSetup = require(path.join(ROOT, 'packets_district_setup.js'));
+const packetDocx = require(path.join(ROOT, 'packets_docx.js'));
+const buildMailboxLite = require(path.join(ROOT, 'dev-tools', 'build_mailbox_lite.cjs'));
 
 const PORTAL_FILES = ['Code.gs', 'Index.html', 'appsscript.json', 'README.md'];
+const LITE_FILES = ['Code.gs', 'appsscript.json', 'README.md'];
+
+function formatMailboxLiteReadme(domain) {
+  const dom = domain || '<your-school-domain>';
+  return [
+    '# AlloFlow Mailbox Lite — Zero-Scope E2EE Live Session Relay',
+    '',
+    'Mailbox Lite runs inside a teacher-owned Google Apps Script project with **zero Google OAuth scopes (`"oauthScopes": []`)**.',
+    'It touches only `CacheService`, `ContentService`, `LockService`, `PropertiesService`, and `Utilities` — never `DriveApp`, `UrlFetchApp`, `Session`, `GmailApp`, `FormApp`, or `ScriptApp`.',
+    '',
+    '## What Mailbox Lite Does (and Does Not Do)',
+    '- **Does:** End-to-end encrypted (`AES-GCM`, per-session 256-bit key in `#allo_mb=L1...` URL fragment) live classroom sessions, polls, roster check-ins, and quiz receipts in AlloFlow.',
+    '- **Does NOT:** Store homework packs, save files to Google Drive, create Google Forms, send email, or accept student uploads. (For Packets Drive delivery, Google Forms, or private practice links, use Full Class Mailbox or `apps-script/packets_domain_portal/`.)',
+    '',
+    '## Deployment Steps (School Account)',
+    '1. Open `script.new` under a school Google Workspace account (`' + dom + '`) and create a private project named **AlloFlow Mailbox Lite**.',
+    '2. Replace `Code.gs` with the `Code.gs` in this folder (or copy directly from AlloFlow -> Live class without accounts -> Mailbox Lite, which auto-generates a `lite1_...` key).',
+    '3. If deploying manually from this folder, set `PRECONFIGURED_ADMIN_TOKEN` to a fresh random secret starting with `lite1_` (at least 24 chars, e.g. `lite1_` + 64 random hex chars). Non-`lite1_` tokens are rejected fail-closed.',
+    '4. *(Recommended for IT)* In **Project Settings**, enable **Show `appsscript.json` manifest file** and paste the included zero-scope `appsscript.json` (`"oauthScopes": []`).',
+    '5. Click **Deploy -> New deployment -> Web app** (`Execute as: Me`). Both `/macros/s/.../exec` and Workspace `/a/macros/' + dom + '/s/.../exec` URLs are supported.',
+    '',
+    '## Retention & Security Notes',
+    '- Live messages expire from `CacheService` in 45 minutes; session markers expire in 6 hours (or immediately when the teacher ends the class).',
+    '- The room encryption key (`L1.<64 hex>`) stays in the browser URL `#fragment` and never reaches Google Apps Script; Apps Script receives only a domain-separated SHA-256 join proof (`lh1_...`).',
+    '- Keep the admin token (`lite1_...`) private like a password; if exposed, rotate it in AlloFlow or delete `admin` in **Project Settings -> Script properties**.',
+    ''
+  ].join('\n');
+}
 
 function parseArgv(argv) {
   const out = {};
@@ -112,10 +142,20 @@ function buildRelease(options) {
       : ''
   });
   const briefPath = path.join(docsOut, 'IT-Security-Review-Brief.html');
+  const briefDocxPath = path.join(docsOut, 'IT-Security-Review-Brief.docx');
+  const runbookPath = path.join(docsOut, 'IT-Go-Live-Runbook.html');
+  const teacherCardPath = path.join(docsOut, 'TEACHER-DAY-1-QUICK-CARD.html');
+  const teacherCardDocxPath = path.join(docsOut, 'TEACHER-DAY-1-QUICK-CARD.docx');
   const checklistPath = path.join(docsOut, 'IT-Allowlist-Checklist.txt');
   const emailPath = path.join(docsOut, 'IT-Approval-Email.txt');
   const gadminPath = path.join(docsOut, 'GOOGLE-WORKSPACE-ADMIN-GUIDE.txt');
   fs.writeFileSync(briefPath, districtSetup.formatItSecurityBriefHtml(setupResult), 'utf8');
+  const briefDocx = districtSetup.buildItSecurityBriefDocx(setupResult, { docxLib: packetDocx });
+  if (briefDocx && briefDocx.bytes) fs.writeFileSync(briefDocxPath, Buffer.from(briefDocx.bytes));
+  fs.writeFileSync(runbookPath, districtSetup.formatDistrictRunbookHtml(setupResult), 'utf8');
+  fs.writeFileSync(teacherCardPath, districtSetup.formatTeacherRolloutCardHtml(setupResult), 'utf8');
+  const teacherCardDocx = districtSetup.buildTeacherRolloutCardDocx(setupResult, { docxLib: packetDocx });
+  if (teacherCardDocx && teacherCardDocx.bytes) fs.writeFileSync(teacherCardDocxPath, Buffer.from(teacherCardDocx.bytes));
   fs.writeFileSync(checklistPath, districtSetup.formatItChecklist(setupResult), 'utf8');
   fs.writeFileSync(emailPath, districtSetup.formatAdminEmailSnippet(setupResult), 'utf8');
   fs.writeFileSync(gadminPath, districtSetup.formatGoogleAdminGuide(setupResult), 'utf8');
@@ -132,6 +172,7 @@ function buildRelease(options) {
   }
 
   let manifestSha256 = '';
+  let checksumsPath = '';
   const manifestPath = path.join(siteDir, 'packets-site-manifest.json');
   if (fs.existsSync(manifestPath)) {
     const manifestRaw = fs.readFileSync(manifestPath);
@@ -140,9 +181,17 @@ function buildRelease(options) {
     if (!manifestAudit.ok) {
       return { ok: false, stage: 'manifest-sanity', errors: ['Manifest sanity check failed: ' + (manifestAudit.error || manifestAudit.reportText)] };
     }
+    const parsedManifest = JSON.parse(manifestRaw.toString('utf8'));
+    const sumLines = (Array.isArray(parsedManifest.entries) ? parsedManifest.entries : [])
+      .filter((e) => e && e.sha256 && e.path)
+      .map((e) => e.sha256 + '  site/' + e.path);
+    sumLines.push(manifestSha256 + '  site/packets-site-manifest.json');
+    checksumsPath = path.join(releaseDir, 'SHA256SUMS.txt');
+    fs.writeFileSync(checksumsPath, sumLines.join('\n') + '\n', 'utf8');
   }
 
   let portalBundled = false;
+  let liteBundled = false;
   if (!offlineOnly) {
     const portalSrcDir = path.join(ROOT, 'apps_script', 'packets_domain_portal');
     const portalOutDir = path.join(releaseDir, 'apps-script', 'packets_domain_portal');
@@ -152,6 +201,13 @@ function buildRelease(options) {
       if (fs.existsSync(src)) fs.copyFileSync(src, path.join(portalOutDir, f));
     }
     portalBundled = true;
+
+    const liteOutDir = path.join(releaseDir, 'apps-script', 'mailbox_lite');
+    fs.mkdirSync(liteOutDir, { recursive: true });
+    fs.writeFileSync(path.join(liteOutDir, 'Code.gs'), buildMailboxLite(), 'utf8');
+    fs.writeFileSync(path.join(liteOutDir, 'appsscript.json'), buildMailboxLite.buildManifest({ access: 'ANYONE_ANONYMOUS' }), 'utf8');
+    fs.writeFileSync(path.join(liteOutDir, 'README.md'), formatMailboxLiteReadme(validatedConfig && validatedConfig.allowedMailboxDomain), 'utf8');
+    liteBundled = true;
   }
 
   // 4. Write zero-secret IT-RELEASE-SUMMARY.txt receipt
@@ -184,18 +240,31 @@ function buildRelease(options) {
     'Post-Build Verification (PASS):'
   );
   for (const c of audit.checks) summaryLines.push('  [OK] ' + c);
+  const verifyCmds = typeof districtSetup.buildVerifyCommands === 'function'
+    ? districtSetup.buildVerifyCommands(setupResult)
+    : { checksumsCommand: 'node dev-tools/verify_district_build.cjs --checksums=SHA256SUMS.txt', smokeTestCommand: 'node dev-tools/smoke_test_district_host.cjs --url=https://packets.your-school.edu' };
   summaryLines.push(
     '',
     'Companion IT Materials (kept outside site/ web root):',
-    '  - docs/IT-Security-Review-Brief.html (1-page printable privacy & CSP review brief)',
+    '  - SHA256SUMS.txt (standard POSIX sha256sum -c verification list for every file in site/)',
+    '  - docs/IT-Security-Review-Brief.html & .docx (1-page printable & editable Word privacy/CSP review brief)',
+    '  - docs/IT-Go-Live-Runbook.html (step-by-step printable IT cutover & smoke-test checklist)',
+    '  - docs/TEACHER-DAY-1-QUICK-CARD.html & .docx (1-page printable & editable Word teacher rollout quick-start card)',
     '  - docs/IT-Allowlist-Checklist.txt (exact domain allowlist & deployment checklist)',
     '  - docs/IT-Approval-Email.txt (ready-to-send IT / principal approval draft)',
     '  - docs/GOOGLE-WORKSPACE-ADMIN-GUIDE.txt (exact Cloud Console & Workspace Admin steps)',
     '  - docs/server-headers/ (drop-in security headers for Nginx, Apache .htaccess, Windows IIS web.config)',
     '  - docs/google_byo_district_playbook.md',
     portalBundled
-      ? '  - apps-script/packets_domain_portal/ (optional DOMAIN-locked Workspace Student Portal)'
+      ? '  - apps-script/packets_domain_portal/ (optional DOMAIN-locked Workspace Student Portal v6: copyable links, reopen/extend, filter/search, formula-safe turn-in checklist CSV)'
       : '  - Apps Script portal omitted (--offline-only mode)',
+    liteBundled
+      ? '  - apps-script/mailbox_lite/ (optional zero-OAuth-scope E2EE Mailbox Lite live-session relay; AST-verified, oauthScopes: [])'
+      : '  - Mailbox Lite bundle omitted (--offline-only mode)',
+    '',
+    'Verification Commands (pre-upload checksums & post-deploy live HTTPS host smoke test):',
+    '  Pre-upload:  node dev-tools/verify_district_build.cjs --checksums="' + checksumsPath + '"',
+    '  Post-deploy: ' + verifyCmds.smokeTestCommand,
     '',
     'Privacy & Security Receipt: Zero student data, zero private keys, and zero admin tokens are included in this release.'
   );
@@ -211,9 +280,11 @@ function buildRelease(options) {
     releaseDir,
     siteDir,
     summaryPath,
+    checksumsPath,
     manifestSha256,
-    itDocs: { briefPath, checklistPath, emailPath, gadminPath, serverHeaders: serverHeaderPaths },
+    itDocs: { briefPath, briefDocxPath, runbookPath, teacherCardPath, teacherCardDocxPath, checklistPath, emailPath, gadminPath, serverHeaders: serverHeaderPaths },
     portalBundled,
+    liteBundled,
     built,
     audit
   };
@@ -245,4 +316,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { buildRelease, parseArgv, runCli, PORTAL_FILES };
+module.exports = { buildRelease, parseArgv, runCli, PORTAL_FILES, LITE_FILES, formatMailboxLiteReadme };

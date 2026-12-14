@@ -13,6 +13,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const GALAXY_PATHS = [
   'stem_lab/stem_tool_galaxy.js',
@@ -148,7 +149,7 @@ describe('galaxy visuals', () => {
   it('draws the Sun and the star on one shared size scale', () => {
     // Scope to the Size Comparison panel — earlier panels also carry inline widths.
     const widthsOf = (html) => {
-      const panel = html.slice(html.indexOf('Size Comparison'));
+      const panel = sliceBetween(html, 'Size Comparison', null);
       expect(panel.length).toBeGreaterThan(0);
       return [...panel.matchAll(/width:\s*([\d.]+)px/g)].map((m) => parseFloat(m[1]));
     };
@@ -200,7 +201,7 @@ describe('galaxy visuals', () => {
     expect(html).toContain(marker);
     // text-amber-100 (#fef3c7) on bg-amber-300/10 over violet-50 is ~1.1:1.
     // The banner lives on a LIGHT card, so it needs dark text.
-    const banner = html.slice(html.indexOf(marker) - 400, html.indexOf(marker));
+    const banner = html.slice(indexOfOrThrow(html, marker) - 400, indexOfOrThrow(html, marker));
     expect(banner).not.toContain('text-amber-100');
     expect(banner).toContain('text-amber-900');
   });
@@ -455,9 +456,9 @@ describe('galaxy visuals', () => {
     // tool's own EPOCH_NARRATION puts the first stars at 0.1 and the first galaxies
     // at 0.4. Structural, not a string match: every milestone age must name an epoch.
     const epochAges = [...source.matchAll(/\{ age: ([\d.]+), title: t\('stem\.galaxy\./g)].map((m) => Number(m[1]));
-    const choicesAt = source.indexOf('"data-galaxy-epoch-choices":');
+    const choicesAt = indexOfOrThrow(source, '"data-galaxy-epoch-choices":');
     expect(choicesAt).toBeGreaterThan(0);
-    const choices = source.slice(choicesAt, source.indexOf('].map(function (m)', choicesAt));
+    const choices = source.slice(choicesAt, indexOfOrThrow(source, '].map(function (m)', { from: choicesAt }));
     const milestoneAges = [...choices.matchAll(/\{ age: ([\d.]+), label:/g)].map((m) => Number(m[1]));
     expect(epochAges.length).toBeGreaterThanOrEqual(8);
     expect(milestoneAges).toEqual([0.1, 0.4, 4.6, 9.2, 13.8]);
@@ -524,8 +525,8 @@ describe('galaxy visuals', () => {
 
     // Run the shipped table: interpolating in log space must satisfy the relation
     // exactly, because log L = 2 log R + 4 log(T/Tsun) is linear in the logs.
-    const block = source.slice(source.indexOf('var ZAMS_TABLE = ['));
-    const table = JSON.parse(block.slice(block.indexOf('['), block.indexOf('];') + 1).replace(/\s+/g, ''));
+    const block = sliceBetween(source, 'var ZAMS_TABLE = [', null);
+    const table = JSON.parse(block.slice(indexOfOrThrow(block, '['), indexOfOrThrow(block, '];') + 1).replace(/\s+/g, ''));
     expect(table.length).toBeGreaterThanOrEqual(10);
     const TSUN = 5778;
     const nodes = table.map(([m, t, l]) => ({ lm: Math.log(m), lt: Math.log(t), ll: Math.log(l), lr: 0.5 * Math.log(l) + 2 * Math.log(TSUN / t) }));
@@ -588,7 +589,7 @@ describe('galaxy visuals', () => {
     // (t('stem.galaxy.nebula')) and three bare English strings, so a Spanish learner
     // read a Spanish question above "Supermassive black hole / Giant star / Neutron
     // star / Nebulosa" and could not answer it.
-    const block = source.slice(source.indexOf('var QUIZ_BANK = ['), source.indexOf('\n          ];', source.indexOf('var QUIZ_BANK = [')));
+    const block = sliceBetween(source, 'var QUIZ_BANK = [', '\n          ];');
     expect(block.length).toBeGreaterThan(2000);
 
     // Mark every character inside a __alloT(...) or t(...) call, then assert no prose
@@ -647,8 +648,8 @@ describe('galaxy visuals', () => {
     expect(source).not.toContain('Neutron Star (Pulsar)');
     expect(source).not.toContain('Nebular Cloud');
     // Every stage in the table must carry both halves the heading needs.
-    const fn = source.slice(source.indexOf('function getStagesForMass(mass) {'));
-    const body = fn.slice(0, fn.indexOf('\n          }'));
+    const fn = sliceBetween(source, 'function getStagesForMass(mass) {', null);
+    const body = fn.slice(0, indexOfOrThrow(fn, '\n          }'));
     const names = body.match(/\bname: /g) || [];
     const translatedNames = body.match(/\bname: (?:t|__alloT)\(/g) || [];
     const emojis = body.match(/\bemoji: /g) || [];
@@ -785,8 +786,8 @@ describe('galaxy visuals', () => {
     expect(block.length).toBeGreaterThan(200);
     // Fully convective branch first, then the solar order, then the inverted one.
     expect(block).toMatch(/mass < FULLY_CONVECTIVE_LIMIT[\s\S]*canvas_zone_fully_convective/);
-    const solar = block.slice(block.indexOf('mass < CONVECTIVE_CORE_LIMIT'), block.indexOf('} else {'));
-    const massive = block.slice(block.indexOf('} else {'));
+    const solar = sliceBetween(block, 'mass < CONVECTIVE_CORE_LIMIT', '} else {');
+    const massive = sliceBetween(block, '} else {', null);
     expect(solar.indexOf('radiativeName')).toBeLessThan(solar.indexOf('convectiveName'));
     expect(massive.indexOf('convectiveName')).toBeLessThan(massive.indexOf('radiativeName'));
   });
@@ -799,8 +800,8 @@ describe('galaxy visuals', () => {
     expect(source.match(/mainSequenceLuminosity\(/g).length).toBeGreaterThanOrEqual(4);
     expect(source.match(/formatSolarLuminosity\(/g).length).toBeGreaterThanOrEqual(3);
     // A red dwarf's 0.0056 must not print as "0.0".
-    const start = source.indexOf('function formatSolarLuminosity(');
-    const body = source.slice(start, source.indexOf('\n  }', start) + 4);
+    const start = indexOfOrThrow(source, 'function formatSolarLuminosity(');
+    const body = source.slice(start, indexOfOrThrow(source, '\n  }', { from: start }) + 4);
     // eslint-disable-next-line no-new-func
     const format = new Function(body + ' return formatSolarLuminosity;')();
     expect(format(0.0056)).toBe('0.0056');
@@ -814,9 +815,9 @@ describe('galaxy visuals', () => {
     // file and to the clipboard - and a saved state is untrusted input. An existing
     // test only checks that normalizeRealSkyAladinUrl is CALLED; this one runs the
     // shipped function, so weakening any single condition fails the build.
-    const start = source.indexOf('var normalizeRealSkyAladinUrl = function (value) {');
+    const start = indexOfOrThrow(source, 'var normalizeRealSkyAladinUrl = function (value) {');
     expect(start).toBeGreaterThan(-1);
-    const body = source.slice(start, source.indexOf('\n          };', start) + 13);
+    const body = source.slice(start, indexOfOrThrow(source, '\n          };', { from: start }) + 13);
     // eslint-disable-next-line no-new-func
     const normalize = new Function('REAL_SKY_VIEW_URL_MAX_LENGTH', body + ' return normalizeRealSkyAladinUrl;')(4096);
 
@@ -990,16 +991,16 @@ describe('galaxy visuals', () => {
     expect(source).toContain('dopplerVelocityFieldGroup.visible = isSpiralMorphology');
     expect(source).toContain('radioPolarizationGroup.visible = isSpiralMorphology');
 
-    const diffuse = source.slice(source.indexOf('var diskGrad ='), source.indexOf('var glowCount ='));
+    const diffuse = sliceBetween(source, 'var diskGrad =', 'var glowCount =');
     expect(diffuse).toContain('if (isSpiralMorphology)');
     expect(diffuse).toContain("var diskTex = isSpiralMorphology ?");
     expect(diffuse).not.toContain('diskSheen = new THREE.Sprite(diskSheenMat)');
     expect(diffuse).not.toContain("gType.arms || (galaxyType === 'elliptical' ? 2 : 3)");
 
-    const dust = source.slice(source.indexOf('// â”€â”€ Dust lanes'), source.indexOf('var gasGroup ='));
-    const gas = source.slice(source.indexOf("var gasGroup = new THREE.Group()"), source.indexOf('// â”€â”€ Layered dust volume'));
-    expect(source.slice(source.indexOf("var dustGroup = new THREE.Group()"), source.indexOf('var gasGroup ='))).toContain("if (galaxyType === 'elliptical') return");
-    expect(source.slice(source.indexOf("var gasGroup = new THREE.Group()"), source.indexOf('var atmosphereGroup ='))).toContain("if (galaxyType === 'elliptical') return");
+    const dust = sliceBetween(source, '// ── Dust lanes', 'var gasGroup =');
+    const gas = sliceBetween(source, "var gasGroup = new THREE.Group()", '// ── Layered dust volume');
+    expect(sliceBetween(source, "var dustGroup = new THREE.Group()", 'var gasGroup =')).toContain("if (galaxyType === 'elliptical') return");
+    expect(sliceBetween(source, "var gasGroup = new THREE.Group()", 'var atmosphereGroup =')).toContain("if (galaxyType === 'elliptical') return");
   });
 
   it.each(GALAXY_PATHS)('%s gives irregulars shared clumps without spiral fallbacks', (filePath) => {
@@ -1019,7 +1020,7 @@ describe('galaxy visuals', () => {
     expect(source).toContain('var dustAnchor = pickIrregularMorphologyAnchor');
     expect(source).toContain('var gasAnchor = pickIrregularMorphologyAnchor');
 
-    const diffuse = source.slice(source.indexOf('var diskGrad ='), source.indexOf('var glowCount ='));
+    const diffuse = sliceBetween(source, 'var diskGrad =', 'var glowCount =');
     expect(diffuse).toContain('Patchy associations replace the logarithmic arm texture');
     expect(diffuse).toContain('if (isSpiralMorphology)');
     expect(diffuse).not.toContain("if (galaxyType !== 'elliptical') { var diskArms");
@@ -1047,7 +1048,7 @@ describe('galaxy visuals', () => {
 
   it.each(GALAXY_PATHS)('%s draws dust after the star field so lanes can darken it', (filePath) => {
     const source = readFileSync(filePath, 'utf8');
-    const dust = source.slice(source.indexOf('var dustMat = new THREE.PointsMaterial'), source.indexOf('// ── Volumetric Emission Gas Clouds ──'));
+    const dust = sliceBetween(source, 'var dustMat = new THREE.PointsMaterial', '// ── Volumetric Emission Gas Clouds ──');
     expect(dust.length).toBeGreaterThan(0);
     // starPoints.renderOrder is 2; anything below that is painted over by the
     // additive stars and can never subtract light.

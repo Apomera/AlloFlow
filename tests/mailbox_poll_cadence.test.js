@@ -16,17 +16,16 @@ import { loadMailboxLive, mailboxLiveSource } from './helpers/mailbox_live.js';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
 const srcMirror = readFileSync(resolve(process.cwd(), 'desktop/web-app/src/AlloFlowANTI.txt'), 'utf8');
 const appJsx = readFileSync(resolve(process.cwd(), 'desktop/web-app/src/App.jsx'), 'utf8');
 
 // ── eval-slice the REAL helper ──────────────────────────────────────────────
-const start = anti.indexOf('const ALLO_MB_RTC_POLL_MS = ');
-const end = anti.indexOf('function _alloCollectResChunk(');
-if (start < 0 || end < 0 || end <= start) throw new Error('poll-delay slice anchors missed');
+const pollDelaySource = sliceBetween(anti, 'const ALLO_MB_RTC_POLL_MS = ', 'function _alloCollectResChunk(', { file: 'AlloFlowANTI.txt' });
 const nextPollDelay = new Function(
-  'const ALLO_MB_POLL_MS = 2500;\n' + anti.slice(start, end) + '\nreturn _alloNextPollDelay;'
+  'const ALLO_MB_POLL_MS = 2500;\n' + pollDelaySource + '\nreturn _alloNextPollDelay;'
 )();
 
 // Jitter is ±10% (0.9 + random*0.2); 0.5 lands exactly on the un-jittered value.
@@ -93,16 +92,14 @@ describe('_alloNextPollDelay: relaxations only ever slow the loop down', () => {
 });
 
 it('shares the Apps Script read cooldown across recv and dget in the same class', async () => {
-  const readStart = anti.indexOf('function _alloMbReadDelay(');
-  const readEnd = anti.indexOf('\n}', readStart) + 2;
-  const callStart = anti.indexOf('async function _alloMailboxCall(');
-  const callEnd = anti.indexOf('async function _alloMailboxCallNow(', callStart);
+  const readSource = sliceBetween(anti, 'function _alloMbReadDelay(', '\n}', { file: 'AlloFlowANTI.txt', includeEnd: true });
+  const callSource = sliceBetween(anti, 'async function _alloMailboxCall(', 'async function _alloMailboxCallNow(', { file: 'AlloFlowANTI.txt' });
   const bridge = { url: 'https://example.test/exec', code: 'ABCDE', recvPending: 0, readCooldownUntil: 0 };
   const server = vi.fn()
     .mockRejectedValueOnce(Object.assign(new Error('rate-limited'), { retryAfterMs: 60000 }))
     .mockResolvedValue({ ok: true });
   const call = new Function('_alloMbBridgeState', '_alloMailboxCallNow',
-    anti.slice(readStart, readEnd) + '\n' + anti.slice(callStart, callEnd)
+    readSource + '\n' + callSource
     + '\nconst _alloMbAcquireSlot = async () => {}; const _alloMbReleaseSlot = () => {}; const _alloMbRecordCall = () => {};'
     + '\nreturn _alloMailboxCall;')(bridge, server);
   const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
@@ -166,9 +163,8 @@ describe('hidden, long-idle and connected students poll much less', () => {
 });
 
 describe('the session-doc pump follows the same policy', () => {
-  const pumpStart = anti.indexOf('function _alloMbPumpDelay(');
-  const pumpEnd = anti.indexOf('\n}\n', pumpStart);
-  const pumpDelay = new Function('const ALLO_MB_LONG_IDLE_MS = 600000;\n' + anti.slice(pumpStart, pumpEnd + 2) + '\nreturn _alloMbPumpDelay;')();
+  const pumpSource = sliceBetween(anti, 'function _alloMbPumpDelay(', '\n}\n', { file: 'AlloFlowANTI.txt', includeEnd: true });
+  const pumpDelay = new Function('const ALLO_MB_LONG_IDLE_MS = 600000;\n' + pumpSource + '\nreturn _alloMbPumpDelay;')();
   const at = (quietMs) => 1e9 - quietMs;
   it('an open data channel slows a student pump; nudges still pull at once', () => {
     const student = { isTeacher: false, rtcOpen: true };
@@ -186,7 +182,7 @@ describe('the session-doc pump follows the same policy', () => {
     expect(pumpDelay({ isTeacher: true, lastChangeAt: at(11 * 60000) }, false, 1e9)).toBe(15000);
   });
   it('a dropped channel returns the student to fast polling at once', () => {
-    const close = mailboxLiveSource.slice(mailboxLiveSource.indexOf('dc.onclose = () => {'), mailboxLiveSource.indexOf('scheduleRetry();', mailboxLiveSource.indexOf('dc.onclose = () => {')));
+    const close = sliceBetween(mailboxLiveSource, 'dc.onclose = () => {', 'scheduleRetry();', { file: 'mailbox_live_module.js' });
     expect(close).toContain('_alloMbSetRtcOpen(false);');
     expect(close).toContain('mbPollNowRef.current?.();');
   });

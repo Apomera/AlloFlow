@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const dp = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
 const view = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), 'utf8');
@@ -16,7 +16,7 @@ const gemMod = readFileSync(resolve(process.cwd(), 'gemini_api_module.js'), 'utf
 describe('H-1: stale OCR window globals are reset per run (cross-document text bleed)', () => {
   it('the Step-1 reset block clears all four OCR-text globals', () => {
     // they must be reset in the SAME block that resets __lastGroundTruth* (before AutoRestore reads them)
-    const block = dp.slice(dp.indexOf('window.__lastGroundTruthCharCount = 0;'), dp.indexOf('Force-OCR escape hatch'));
+    const block = sliceBetween(dp, 'window.__lastGroundTruthCharCount = 0;', 'Force-OCR escape hatch');
     expect(block).toMatch(/window\.__lastOcrTesseractText = ''/);
     expect(block).toMatch(/window\.__lastOcrVisionText = ''/);
     expect(block).toMatch(/window\.__lastOcrDisagreements = \[\]/);
@@ -39,7 +39,7 @@ describe('H-2: image-extraction pdf.js doc is destroyed in a finally (worker/tra
 
 describe('H-3: OCR recovery logs LENGTH only — no document text (PII) in the diagnostics buffer', () => {
   it('the Vision truncation-recovery warnLog uses partial.length, not partial.substring', () => {
-    const block = gem.slice(gem.indexOf('Response JSON truncated'), gem.indexOf('Vision API returned invalid response'));
+    const block = sliceBetween(gem, 'Response JSON truncated', 'Vision API returned invalid response');
     expect(block).toMatch(/warnLog\("\[Vision\] Recovered partial text:", partial\.length \+ ' chars'\)/);
     expect(block).not.toMatch(/partial\.substring\(0, 100\)/);
     expect(gemMod).not.toMatch(/Recovered partial text:", partial\.substring/);   // survives the build
@@ -48,7 +48,7 @@ describe('H-3: OCR recovery logs LENGTH only — no document text (PII) in the d
 
 describe('H-4: reading-order WARN is wired into the high-volume AI fix path (was magnitude-only)', () => {
   it('acceptFixedHtmlDetailed computes the order check and returns readingOrderWarn (non-blocking)', () => {
-    const fn = dp.slice(dp.indexOf('const acceptFixedHtmlDetailed = (fixed, original, opts) => {'), dp.indexOf('const acceptFixedHtml = (fixed, original, opts) =>'));
+    const fn = sliceBetween(dp, 'const acceptFixedHtmlDetailed = (fixed, original, opts) => {', 'const acceptFixedHtml = (fixed, original, opts) =>');
     // 78799283f (2026-09-10): the check reads the same pair through readingInput/readingOutput,
     // which start as original/fixed and are only re-serialized from their parsed bodies.
     expect(fn).toMatch(/let readingInput = original, readingOutput = fixed;/);
@@ -67,8 +67,8 @@ describe('H-4: reading-order WARN is wired into the high-volume AI fix path (was
 describe('H-4 behavior: a block reorder that preserves char/word totals raises readingOrderWarn', () => {
   // Extract acceptFixedHtmlDetailed with injected deps + the REAL checkReadingOrderPreserved, so we exercise
   // the actual wiring: magnitude checks pass (identical totals) yet the reorder is caught and surfaced.
-  const guardSrc = dp.slice(dp.indexOf('function checkReadingOrderPreserved(beforeHtml, afterHtml) {'), dp.indexOf('\n}', dp.indexOf('function checkReadingOrderPreserved(beforeHtml, afterHtml) {')) + 2);
-  const fnSrc = dp.slice(dp.indexOf('const acceptFixedHtmlDetailed = (fixed, original, opts) => {'), dp.indexOf('\n  };', dp.indexOf('const acceptFixedHtmlDetailed = (fixed, original, opts) => {')) + 4);
+  const guardSrc = dp.slice(indexOfOrThrow(dp, 'function checkReadingOrderPreserved(beforeHtml, afterHtml) {'), indexOfOrThrow(dp, '\n}', { from: indexOfOrThrow(dp, 'function checkReadingOrderPreserved(beforeHtml, afterHtml) {') }) + 2);
+  const fnSrc = dp.slice(indexOfOrThrow(dp, 'const acceptFixedHtmlDetailed = (fixed, original, opts) => {'), indexOfOrThrow(dp, '\n  };', { from: indexOfOrThrow(dp, 'const acceptFixedHtmlDetailed = (fixed, original, opts) => {') }) + 4);
   const make = () => new Function('textCharCount', 'detectFabrication', 'warnLog',
     guardSrc + '\n' + fnSrc + '\nreturn acceptFixedHtmlDetailed;'
   )((s) => String(s).replace(/<[^>]*>/g, '').replace(/\s+/g, '').length, () => ({ suspected: false }), () => {});
@@ -91,7 +91,7 @@ describe('H-4 behavior: a block reorder that preserves char/word totals raises r
 
 describe('H-9: _reauditAndScore drops a stale write (score must describe the bytes in state)', () => {
   it('the terminal setPdfFixResult bails when the audited html is no longer current', () => {
-    const fn = view.slice(view.indexOf('const _reauditAndScore = async'), view.indexOf('const _spliceBlock = '));
+    const fn = sliceBetween(view, 'const _reauditAndScore = async', 'const _spliceBlock = ');
     expect(fn).toContain('const _curFix = pdfFixResultRef.current;');
     expect(fn).toContain('let _applied = !!(_reauditIsCurrent() && _curFix && _curFix.accessibleHtml === newHtml);');
     // Routed through _commitAsyncHtmlIfCurrent with an html token — the CAS
@@ -112,7 +112,7 @@ describe('Canvas-test fixes (2026-06-23): conformance overclaim, re-scan save, r
     expect(block).not.toMatch(/'Conformant/);
   });
   it('the veraPDF section shows a STALE note (not "PASSES") when there is no current tagged PDF', () => {
-    const veraBlock = dp.slice(dp.indexOf('const _veraBlock = (() =>'), dp.indexOf('// Issue resolution block'));
+    const veraBlock = sliceBetween(dp, 'const _veraBlock = (() =>', '// Issue resolution block');
     expect(veraBlock).toMatch(/if \(!hasChecks\) \{/);
     expect(veraBlock).toMatch(/no current tagged PDF to validate/);
     // the green pass label must come AFTER the !hasChecks guard (so it can't show without a tagged PDF).
@@ -123,7 +123,7 @@ describe('Canvas-test fixes (2026-06-23): conformance overclaim, re-scan save, r
     expect(veraBlock).not.toMatch(/PASSES PDF\/UA-1/);
   });
   it('Re-scan with OCR confirms + offers to save the project before wiping the result', () => {
-    const fn = view.slice(view.indexOf('const _reRun = async (force) => {'), view.indexOf('const _reRun = async (force) => {') + 2200);
+    const fn = view.slice(indexOfOrThrow(view, 'const _reRun = async (force) => {'), indexOfOrThrow(view, 'const _reRun = async (force) => {') + 2200);
     expect(fn).toMatch(/REPLACES your current results/);                 // the warning
     expect(fn).toMatch(/saveProjectToFile\(false\)/);                    // saves if the user opts in
     expect(fn).toMatch(/pdf_audit\.rescan_save_first/);

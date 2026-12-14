@@ -423,6 +423,13 @@ function DirectionsResultView({
     stopListening: 'directions.stop_listening'
   };
   const text = (key, fallback, maxLength, params) => directionsResultTranslation(t, Object.prototype.hasOwnProperty.call(translationKeys, key) ? translationKeys[key] : key, fallback, params, maxLength);
+  const tr = (key, fallback, params) => {
+    const out = directionsResultTranslation(t, key, fallback, params);
+    if (params && typeof params === 'object' && typeof out === 'string') {
+      return out.replace(/\{([^{}]+)\}/g, (match, name) => Object.prototype.hasOwnProperty.call(params, name) && params[name] != null ? String(params[name]) : match);
+    }
+    return out;
+  };
 
   // Keep the complete host-provided assignment; validate display records without
   // silently removing stations or goals.
@@ -706,7 +713,7 @@ function DirectionsResultView({
     type: "button",
     "data-directions-download-html": "true",
     onClick: downloadDirectionsChecklist,
-    "aria-label": "Download offline HTML checklist",
+    "aria-label": tr('directions_result.download_offline_html_checklist_aria', 'Download offline HTML checklist'),
     className: "min-h-11 text-xs font-bold border rounded-lg px-2.5 py-1 text-slate-700 bg-white border-slate-300 hover:bg-slate-50 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
   }, "\uD83D\uDCC4 Checklist HTML"), stations.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -1004,7 +1011,11 @@ function DirectionsResultView({
     "aria-valuenow": doneCount,
     "aria-valuemin": 0,
     "aria-valuemax": goalTotal,
-    "aria-valuetext": `${doneCount} of ${goalTotal} (${goalProgressPct}%)`,
+    "aria-valuetext": tr('directions_result.goal_progress_valuetext', '{done} of {total} ({percent}%)', {
+      done: doneCount,
+      total: goalTotal,
+      percent: goalProgressPct
+    }),
     className: "mb-3 h-2 w-full overflow-hidden rounded-full bg-slate-200"
   }, /*#__PURE__*/React.createElement("div", {
     className: 'h-full rounded-full transition-all motion-reduce:transition-none ' + (doneCount === goalTotal ? 'bg-emerald-600' : 'bg-amber-500'),

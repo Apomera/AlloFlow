@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_spacestation.js', 'utf8');
-const modelStart = source.indexOf('  var ISS_GM =');
-const modelEnd = source.indexOf('  // Saved investigations');
-const helperStart = source.indexOf('  var ISS_OPS_INPUTS =');
-const helperEnd = source.indexOf('  // User-started clocks', helperStart);
-if ([modelStart, modelEnd, helperStart, helperEnd].some(index => index < 0)) throw new Error('Station reserve planner not found');
-const { planFor, alignmentFor, researchFor, model } = new Function(source.slice(modelStart, modelEnd) + source.slice(helperStart, helperEnd) +
+const modelSrc = sliceBetween(source, '  var ISS_GM =', '  // Saved investigations', { file: 'stem_lab/stem_tool_spacestation.js' });
+const helperSrc = sliceBetween(source, '  var ISS_OPS_INPUTS =', '  // User-started clocks', { file: 'stem_lab/stem_tool_spacestation.js' });
+const { planFor, alignmentFor, researchFor, model } = new Function(modelSrc + helperSrc +
   '\nreturn {planFor:issOpsReservePlan,alignmentFor:issOpsAlignmentPlan,researchFor:issOpsResearchPlan,model:issPowerState};')();
 
 describe('space station starting reserve planner', () => {

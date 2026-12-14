@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync(resolve(process.cwd(), 'immersive_geometry/immersive_geometry.html'), 'utf8');
 
@@ -676,7 +677,7 @@ describe('Immersive Geometry stretch mechanics', () => {
     expect(source).toContain("hand.addEventListener('gripup', function () { endDirectDrag(hand, false); })");
     expect(source).toContain('this.beginResize()');
     expect(source).toContain("this.emitState('Direct stretch started on the ' + ['length X', 'width Z', 'height Y'][index] + ' axis.', false);");
-    const dragStart = source.slice(source.indexOf("beginAxisDrag:"), source.indexOf("updateAxisDrag:"));
+    const dragStart = sliceBetween(source, 'beginAxisDrag:', 'updateAxisDrag:', { file: 'immersive_geometry/immersive_geometry.html', label: 'beginAxisDrag' });
     expect(dragStart).not.toBeNull();
     expect(dragStart).not.toContain("targetPulse");
     expect(dragStart).not.toContain("(t || 0)");
@@ -730,7 +731,7 @@ describe('Immersive Geometry stretch mechanics', () => {
     expect(source).toContain('viewScaleIndex: viewScaleIndex');
     expect(source).toContain('saved.viewScaleIndex');
     expect(source).toContain("query.has('view') ? Number(query.get('view')) : 1");
-    const applyViewScale = source.slice(source.indexOf('function applyViewScale'), source.indexOf('function cycleViewScale'));
+    const applyViewScale = sliceBetween(source, 'function applyViewScale', 'function cycleViewScale', { file: 'immersive_geometry/immersive_geometry.html', label: 'applyViewScale' });
     expect(applyViewScale).not.toContain('remember');
     expect(applyViewScale).not.toContain('history.push');
   });
@@ -838,8 +839,8 @@ describe('Immersive Geometry stretch mechanics', () => {
     expect(source).toContain('remember: function () { this.endNudge(true); this.clearComparison()');
     expect(source).toContain('if (!this.nudgeStart) { this.clearComparison(); this.nudgeStart = this.capture(); }');
     expect(source).toContain('if (!this.resizeStart && this.d > 0) { this.clearComparison(); this.resizeStart = this.capture(); }');
-    const undoBlock = source.slice(source.indexOf('undo: function ()'), source.indexOf('redo: function ()'));
-    const redoBlock = source.slice(source.indexOf('redo: function ()'), source.indexOf('selectAxis: function'));
+    const undoBlock = sliceBetween(source, 'undo: function ()', 'redo: function ()', { file: 'immersive_geometry/immersive_geometry.html', label: 'undo' });
+    const redoBlock = sliceBetween(source, 'redo: function ()', 'selectAxis: function', { file: 'immersive_geometry/immersive_geometry.html', label: 'redo' });
     expect(undoBlock).toContain('this.clearComparison()');
     expect(redoBlock).toContain('this.clearComparison()');
   });
@@ -859,7 +860,7 @@ describe('Immersive Geometry stretch mechanics', () => {
     expect(source).toContain('value <= activeValue + 0.001');
     expect(source).toContain('tick.object3D.visible = visible');
     expect(source).toContain('label.object3D.visible = visible');
-    const rulerUpdate = source.slice(source.indexOf('updateRuler: function ()'), source.indexOf('setTarget: function'));
+    const rulerUpdate = sliceBetween(source, 'updateRuler: function ()', 'setTarget: function', { file: 'immersive_geometry/immersive_geometry.html', label: 'updateRuler' });
     expect(rulerUpdate).not.toContain("setAttribute('visible', visible)");
   });
 

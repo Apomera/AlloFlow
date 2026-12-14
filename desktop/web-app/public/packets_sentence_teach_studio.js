@@ -84,10 +84,14 @@
     return m + '|' + s;
   }
 
+  function cleanCodeName(raw) {
+    var t = String(raw == null ? '' : raw);
+    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
+    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+  }
+
   function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(function (s) {
-      return s.replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    }).filter(Boolean);
+    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
     var out = [];
     for (var i = 0; i < parts.length && out.length < 6; i++) {
       if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
@@ -175,6 +179,29 @@
     return Object.keys(st.items).map(function (k) { return st.items[k]; })
       .filter(function (it) { return it.active; })
       .map(function (it) { return { mode: it.mode, stem: it.stem, cues: it.cues.slice(), model: it.model }; });
+  }
+
+  function mergeFirmUpStores(currentStore, incomingStore) {
+    var base = normalizeFirmUpStore(currentStore);
+    var inc = normalizeFirmUpStore(incomingStore);
+    if (incomingStore && typeof incomingStore === 'object' && incomingStore.moveOnDays) base.moveOnDays = inc.moveOnDays;
+    Object.keys(inc.items).forEach(function (k) {
+      var inItem = inc.items[k];
+      if (!base.items[k]) {
+        base.items[k] = inItem;
+      } else {
+        var mergedDays = Array.from(new Set((base.items[k].firstTryDays || []).concat(inItem.firstTryDays || []))).sort();
+        base.items[k] = Object.assign({}, base.items[k], {
+          firstTryDays: mergedDays,
+          active: mergedDays.length >= base.moveOnDays ? false : (base.items[k].active || inItem.active)
+        });
+      }
+    });
+    return base;
+  }
+
+  function exportFirmUpStoreJson(store) {
+    return JSON.stringify(normalizeFirmUpStore(store), null, 2) + '\n';
   }
 
   function applyOutcomesToFirmUp(store, outcomes, opts) {
@@ -402,7 +429,7 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
     if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -450,7 +477,7 @@
       });
     });
 
-    return lines.join('\r\n') + '\r\n';
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
   }
 
   function buildSentenceWorksheetHtml(entries, opts) {
@@ -626,10 +653,10 @@
             $('se-setup-status').textContent = 'That file is not a saved Sentence Building firm-up file.';
             return;
           }
-          firmUpStore = normalizeFirmUpStore(parsed);
+          firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
           persistFirmUpIfOptedIn();
           renderFirmUpBanner();
-          $('se-setup-status').textContent = 'Loaded ' + activeFirmUpEntries(firmUpStore).length + ' active firm-up stem(s).';
+          $('se-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up stem(s)).';
         }, function () { $('se-setup-status').textContent = 'Could not read that file.'; });
       });
     }
@@ -653,13 +680,17 @@
       stopWaitTimer();
       var bar = $('se-wait-bar'), lbl = $('se-wait-label');
       if (!bar || !lbl) return;
+      var waitMs = (win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.getStudioWaitMs === 'function')
+        ? win.AlloPacketFamilyNote.getStudioWaitMs(doc, WAIT_MS) : WAIT_MS;
+      if (waitMs <= 0) { if ($('se-wait-wrap')) $('se-wait-wrap').hidden = true; return; }
       var t0 = Date.now();
+      bar.max = waitMs;
       bar.value = 0;
-      lbl.textContent = 'Write or share your complete sentence (5-second guide)…';
+      lbl.textContent = 'Write or share your complete sentence (' + Math.round(waitMs / 1000) + '-second guide)…';
       waitTimer = win.setInterval(function () {
-        var dt = Math.min(WAIT_MS, Date.now() - t0);
+        var dt = Math.min(waitMs, Date.now() - t0);
         bar.value = dt;
-        if (dt >= WAIT_MS) {
+        if (dt >= waitMs) {
           stopWaitTimer();
           lbl.textContent = 'Ready — press Show model sentence (R) or mark Got it / Not yet.';
         }
@@ -824,6 +855,16 @@
       } else {
         $('se-still-box').hidden = true;
       }
+      if ($('se-done-lesson-block')) {
+        $('se-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners));
+      }
+      if ($('se-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
+        win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('se-group-breakdown'), lastSummary, {
+          studioPage: 'packets-sentence-teach.html',
+          labelOf: function (e) { return e ? (e.stem || '') : ''; },
+          offlineQuizHrefOf: function (entries, code) { return buildOfflineQuizHandoffHref(code + ' — Sentence Exit Ticket', buildSentenceFormLines(entries)); }
+        });
+      }
       $('se-done-status').textContent = '';
     }
 
@@ -878,21 +919,50 @@
     $('se-teach-again').addEventListener('click', function () {
       $('se-done').hidden = true; $('se-setup').hidden = false;
     });
+    if ($('se-reteach-missed')) {
+      $('se-reteach-missed').addEventListener('click', function () {
+        var missedEntries = lastSummary && Array.isArray(lastSummary.needFirmUp)
+          ? lastSummary.needFirmUp.map(function (o) { return o && o.entry; }).filter(Boolean)
+          : [];
+        if (!missedEntries.length) return;
+        session = createSentenceSession(missedEntries, {
+          firmUpEntries: [],
+          learners: (lastSummary && Array.isArray(lastSummary.learners) && lastSummary.learners.length)
+            ? lastSummary.learners.slice()
+            : parseLearnerCodes($('se-learner').value)
+        });
+        resetGroupMarks();
+        $('se-done').hidden = true;
+        $('se-setup').hidden = true;
+        $('se-live').hidden = false;
+        renderLive();
+      });
+    }
     $('se-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('se-board-mode');
       $('se-board-toggle').setAttribute('aria-pressed', String(on));
     });
+    if ($('se-text-size')) {
+      $('se-text-size').addEventListener('click', function () {
+        var on = doc.body.classList.toggle('se-text-lg');
+        $('se-text-size').setAttribute('aria-pressed', String(on));
+        $('se-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+      });
+    }
 
     doc.addEventListener('keydown', function (ev) {
       if ($('se-live').hidden || !session) return;
-      var tag = ev.target && ev.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
       if (k === 'escape' && doc.body.classList.contains('se-board-mode')) { ev.preventDefault(); $('se-board-toggle').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('se-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
       if (k === ' ' || k === 'enter') {
+        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
         if (ph === 'model' || ph === 'rehearse' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
       } else if (k === 'r' && ph === 'check' && !session.revealed()) {
         ev.preventDefault(); session.reveal(); renderLive();
@@ -937,6 +1007,79 @@
       downloadBlob(doc, win, name, JSON.stringify(firmUpStore, null, 2) + '\n', 'application/json;charset=utf-8');
       $('se-done-status').textContent = 'Saved ' + name + ' (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up stems).';
     });
+    if ($('se-done-open-form')) {
+      $('se-done-open-form').addEventListener('click', function () {
+        var entries = (lastSummary && lastSummary.taughtEntries && lastSummary.taughtEntries.length)
+          ? lastSummary.taughtEntries : parseSentenceLines($('se-stems').value);
+        var href = buildDriveFormHandoffHref(activeTitle + ' Exit Ticket', buildSentenceFormLines(entries));
+        if (!href) { $('se-done-status').textContent = 'Need at least one sentence stem to open Google Form Builder.'; return; }
+        win.location.href = href;
+      });
+    }
+    function openOfflineQuiz(entriesList, statusEl, suffix) {
+      var entries = entriesList && entriesList.length ? entriesList : parseSentenceLines($('se-stems').value);
+      var href = buildOfflineQuizHandoffHref(activeTitle + (suffix || ' Exit Ticket'), buildSentenceFormLines(entries));
+      if (!href) { if (statusEl) statusEl.textContent = 'Need at least one sentence stem to build an exit ticket.'; return; }
+      win.location.href = href;
+    }
+    if ($('se-open-offline-quiz')) {
+      $('se-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, $('se-setup-status'), ' Exit Ticket'); });
+    }
+    if ($('se-done-offline-quiz')) {
+      $('se-done-offline-quiz').addEventListener('click', function () {
+        var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+          ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
+        openOfflineQuiz(missed || (lastSummary && lastSummary.taughtEntries), $('se-done-status'), missed ? ' Firm-Up Exit Ticket' : ' Exit Ticket');
+      });
+    }
+    if ($('se-done-family-note')) {
+      $('se-done-family-note').addEventListener('click', function () {
+        if (!win.AlloPacketFamilyNote) return;
+        var entries = (lastSummary && lastSummary.taughtEntries && lastSummary.taughtEntries.length)
+          ? lastSummary.taughtEntries : parseSentenceLines($('se-stems').value);
+        var name = 'Packets-sentence-family-note-' + todayIso() + '.html';
+        win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
+          title: activeTitle,
+          studioLabel: 'Sentence Building & Combining',
+          items: entries.map(function (e) { return { primary: e.stem, secondary: (e.cues || []).join(' / ') }; }),
+          homeTip: 'Pick one stem above and trade turns finishing the sentence out loud using because, but, or so!',
+          homeLang: langSelect ? String(langSelect.value || '') : '',
+          stationBilingual: win.AlloPacketStationBilingual
+        });
+        $('se-done-status').textContent = 'Downloaded ' + name + ' (2-per-page cut-apart family practice slip).';
+      });
+    }
+  }
+
+  function buildSentenceFormLines(entries) {
+    var list = (Array.isArray(entries) ? entries : []).filter(function (e) { return e && e.stem; });
+    function sanitizePipe(s) {
+      return String(s || '').replace(/\|/g, ' - ').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 320);
+    }
+    return list.map(function (e) {
+      var modeLbl = MODE_LABELS[e.mode] || 'Sentence Building';
+      var cueTxt = Array.isArray(e.cues) && e.cues.length ? (' using (' + e.cues.map(sanitizePipe).join(' / ') + ')') : '';
+      return '[' + sanitizePipe(modeLbl) + '] Write a complete sentence' + cueTxt + ': ' + sanitizePipe(e.stem);
+    }).join('\n');
+  }
+
+  function buildDriveFormHandoffHref(title, linesText) {
+    var t = encodeURIComponent(String(title || 'Sentence Building Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
+    var l = encodeURIComponent(String(linesText || '').trim());
+    if (!l || l.length > 12000) return '';
+    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
+  }
+
+  function buildOfflineQuizHandoffHref(title, linesText) {
+    var t = encodeURIComponent(String(title || 'Sentence Building Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
+    var l = encodeURIComponent(String(linesText || '').trim());
+    if (!l || l.length > 12000) return '';
+    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
+  }
+
+  function buildLessonBlockHandoffHref(learners) {
+    var lList = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
+    return 'packets-lesson-block.html#preset=literacy_k3_20' + (lList.length ? ('&learners=' + encodeURIComponent(lList.join(','))) : '');
   }
 
   var api = {
@@ -947,11 +1090,17 @@
     parseSentenceLines: parseSentenceLines,
     formatSentenceLines: formatSentenceLines,
     normalizeFirmUpStore: normalizeFirmUpStore,
+    mergeFirmUpStores: mergeFirmUpStores,
+    exportFirmUpStoreJson: exportFirmUpStoreJson,
     activeFirmUpEntries: activeFirmUpEntries,
     applyOutcomesToFirmUp: applyOutcomesToFirmUp,
     createSentenceSession: createSentenceSession,
     buildSentenceResultCsv: buildSentenceResultCsv,
     buildSentenceWorksheetHtml: buildSentenceWorksheetHtml,
+    buildSentenceFormLines: buildSentenceFormLines,
+    buildDriveFormHandoffHref: buildDriveFormHandoffHref,
+    buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
+    buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
     mount: mount
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

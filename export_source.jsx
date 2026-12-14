@@ -11,6 +11,7 @@ function _alloW2T(key, fallback, params) {
   }
   return out;
 }
+function __t(key, fallback, params) { return _alloW2T(key, fallback, params); }
 // export_source.jsx — Export pipeline for AlloFlow
 // Extracted from AlloFlowANTI.txt on 2026-04-24.
 //
@@ -3113,7 +3114,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
             }
             if (skippedEntries.length) {
-                addToast(_alloW2T("export.ui.ims_package_created_with_skipped_resource", "IMS package created with {v1} skipped resource(s). See alloflow-object-profile.json for details.", { v1: skippedEntries.length }), "warning");
+                addToast(__t("export.ui.ims_package_created_with_skipped_resource", "IMS package created with {v1} skipped resource(s). See alloflow-object-profile.json for details.", { v1: skippedEntries.length }), "warning");
             } else {
                 addToast(t('export_status.ims_success'), "success");
             }
@@ -3244,7 +3245,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 addToast(result.message, 'success');
                 return true;
             } catch (error) {
-                addToast((_alloW2T("export.ui.slides_export_failed", "Slides export failed:") + " ") + (error?.message || _alloW2T("export.ui.unknown_error", "unknown error")) + _alloW2T("export.ui.your_document_remains_open", ". Your document remains open."), 'error');
+                addToast(__t("export.ui.slides_export_failed_toast", "Slides export failed: {reason}. Your document remains open.", { reason: error?.message || __t("export.ui.unknown_error", "unknown error") }), 'error');
                 return false;
             }
         }
@@ -5554,7 +5555,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     }));
                 }
                 if (typeof addToast === 'function') {
-                    addToast(_alloW2T("export.ui.saved_new_student_controlled_adventure_mode", "Saved new student-controlled Adventure Mode storybook to AlloHaven Portfolio. Open AlloHaven > Portfolio to view it."), "success");
+                    addToast(__t("export.ui.saved_new_student_controlled_adventure_mode", "Saved new student-controlled Adventure Mode storybook to AlloHaven Portfolio. Open AlloHaven > Portfolio to view it."), "success");
                 }
             } catch (saveError) {
                 if (typeof warnLog === 'function') warnLog('Storybook manifest could not be saved', saveError);
@@ -5568,8 +5569,8 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 }
                 if (typeof addToast === 'function') {
                     addToast(readAloudStats.audioClips > 0
-                        ? _alloW2T("export.ui.downloaded_the_storybook_as_html_and", "Downloaded the Storybook as HTML and JSON files with embedded narration. Check the included media counts before sharing.")
-                        : _alloW2T("export.ui.downloaded_the_storybook_as_text_first", "Downloaded the Storybook as text-first HTML and JSON files."), 'success');
+                        ? __t("export.ui.downloaded_the_storybook_as_html_and", "Downloaded the Storybook as HTML and JSON files with embedded narration. Check the included media counts before sharing.")
+                        : __t("export.ui.downloaded_the_storybook_as_text_first", "Downloaded the Storybook as text-first HTML and JSON files."), 'success');
                 }
             } else {
                 const printWindow = window.open('', '_blank');
@@ -5783,7 +5784,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         const cards = rawCardsData
             .filter(item => item && item.isSelected !== false && item.selected !== false && (item.term || item.word))
             .map(item => (item.term ? item : { ...item, term: item.word }));
-        if (!cards.length) { if (addToast) addToast(uiText('flashcards.export_empty', 'Add glossary terms before exporting flashcards.'), 'info'); return; }
+        if (!cards.length) { if (addToast) addToast(_gxText('flashcards.export_empty', 'Add glossary terms before exporting flashcards.'), 'info'); return; }
         // lang/dir for a card side written in a named language ("Arabic"), from
         // the host's language utilities. A name they do not know comes back as
         // English, so unknown names explicitly clear the inherited UI language.
@@ -6810,14 +6811,14 @@ function flashcardExportImageAlt(item) {
             }
             try { if (typeof window.alloAnnounce === 'function') window.alloAnnounce(uiText('flashcards.export_done', 'Flashcards downloaded.')); } catch (_) {}
             if (audioOptions.includeAudio !== false && audioIndex.staleLanguageClips.size && typeof addToast === 'function') addToast(audioIndex.staleLanguageClips.size === 1
-                ? uiText('flashcards.audio_language_stale_one', '1 recording was left out because its saved language no longer matches the card. Refresh the audio to include it.')
-                : uiText('flashcards.audio_language_stale', '{count} recordings were left out because their saved language no longer matches the cards. Refresh the audio to include them.', { count: audioIndex.staleLanguageClips.size }), 'info');
+                ? _gxText('flashcards.audio_language_stale_one', '1 recording was left out because its saved language no longer matches the card. Refresh the audio to include it.')
+                : _gxText('flashcards.audio_language_stale', '{count} recordings were left out because their saved language no longer matches the cards. Refresh the audio to include them.', { count: audioIndex.staleLanguageClips.size }), 'info');
             if (incompleteCards && typeof addToast === 'function') addToast(incompleteCards === 1
-                ? uiText('flashcards.translation_skipped_one', '1 card was skipped because its translation is missing.')
-                : uiText('flashcards.translation_skipped', '{count} cards were skipped because their translations are missing.', { count: incompleteCards }), 'info');
+                ? _gxText('flashcards.translation_skipped_one', '1 card was skipped because its translation is missing.')
+                : _gxText('flashcards.translation_skipped', '{count} cards were skipped because their translations are missing.', { count: incompleteCards }), 'info');
             if (audioSkipped && typeof addToast === 'function') addToast(audioSkipped === 1
-                ? uiText('flashcards.audio_capped_one', '1 recording was left out to keep the file under 20 MB.')
-                : uiText('flashcards.audio_capped', '{count} recordings were left out to keep the file under 20 MB.', { count: audioSkipped }), 'info');
+                ? _gxText('flashcards.audio_capped_one', '1 recording was left out to keep the file under 20 MB.')
+                : _gxText('flashcards.audio_capped', '{count} recordings were left out to keep the file under 20 MB.', { count: audioSkipped }), 'info');
         };
         if (!readerSettings) return download(fullHtml);
         // The font is fetched and embedded first, so the file keeps it offline.

@@ -11,7 +11,7 @@
 //      this app is for.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { indexOfOrThrow } from './helpers/anchored_slice.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const SRC =readFileSync('view_header_source.jsx', 'utf8');
 const MODULE = readFileSync('view_header_module.js', 'utf8');
@@ -31,7 +31,7 @@ describe('the header costs less space by default', () => {
     // 2026-10-29: 68px left 24px of empty bar around the 44px targets; 56px keeps the targets and the context lines.
     expect(SRC).toContain('.allo-premium-appbar { min-height: 56px; }');
     expect(SRC).toContain('.allo-premium-header button { min-height: 44px; }');
-    const compact = SRC.slice(SRC.indexOf('{headerCollapsed && ('), SRC.indexOf('{/* Compact keeps context'));
+    const compact = sliceBetween(SRC, '{headerCollapsed && (', '{/* Compact keeps context', { file: 'view_header_source.jsx', label: 'compact app bar' });
     for (const key of ['header_dashboard', 'header_learning_hub', 'header_educator_hub']) {
       expect(compact).toContain(`data-help-key="${key}"`);
     }
@@ -59,7 +59,7 @@ describe('collapsing is explicit and remembered', () => {
   });
 
   it('defaults to the compact app bar on a first visit', () => {
-    const at = SRC.indexOf("const saved = localStorage.getItem('allo_header_collapsed')");
+    const at = indexOfOrThrow(SRC, "const saved = localStorage.getItem('allo_header_collapsed')", { file: 'view_header_source.jsx', label: 'header collapsed default' });
     const body = SRC.slice(at, at + 350);
     expect(body).toContain('return true;');
     expect(body).not.toContain('window.innerHeight');
@@ -67,7 +67,7 @@ describe('collapsing is explicit and remembered', () => {
   });
 
   it('lets an explicit choice beat the compact default', () => {
-    const at = SRC.indexOf("const saved = localStorage.getItem('allo_header_collapsed')");
+    const at = indexOfOrThrow(SRC, "const saved = localStorage.getItem('allo_header_collapsed')", { file: 'view_header_source.jsx', label: 'header collapsed default' });
     const body = SRC.slice(at, at + 400);
     expect(body.indexOf("saved === 'true'")).toBeLessThan(body.indexOf('return true;'));
     expect(body).toContain("saved === 'false'");
@@ -90,7 +90,7 @@ describe('collapsing is explicit and remembered', () => {
 describe('what collapsing may and may not hide', () => {
   it('keeps the one-time brand copy in the expanded surface', () => {
     expect(SRC).toMatch(/\{!headerCollapsed && \([\s\S]{0,600}header\.tagline/);
-    const expandedMetadata = SRC.slice(SRC.indexOf(") : <div className=\"flex flex-wrap items-center gap-2 mt-2\">"));
+    const expandedMetadata = SRC.slice(indexOfOrThrow(SRC, ") : <div className=\"flex flex-wrap items-center gap-2 mt-2\">", { file: 'view_header_source.jsx', label: 'expanded metadata row' }));
     expect(expandedMetadata).toContain("t('header.rights')");
     expect(SRC).toContain('{compactRoleLabel}');
     expect(SRC).toContain('{compactContextLabel}');
@@ -104,7 +104,7 @@ describe('what collapsing may and may not hide', () => {
   it('NEVER hides the privacy notice', () => {
     // A privacy notice that disappears when the header is tidied is worse than
     // one that takes up room. It stays visible in both states.
-    const at = SRC.indexOf("t('header.pii_warning_plain')");
+    const at = indexOfOrThrow(SRC, "t('header.pii_warning_plain')", { file: 'view_header_source.jsx', label: 'privacy notice' });
     expect(at).toBeGreaterThan(0);
     const before = SRC.slice(Math.max(0, at - 500), at);
     expect(before, 'privacy notice must not sit inside a collapse guard').not.toMatch(/\{!headerCollapsed && \($/);

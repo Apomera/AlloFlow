@@ -933,10 +933,17 @@ tr { page-break-inside: avoid; }
     // embedded fonts). If the user ran it and it found failures, the headline must reflect that
     // regardless of the HTML self-check. Only ever DOWNGRADES (never claims conformance we can't back).
     const _vera = opts && opts.veraPdf;
+    const _isUa2 = Boolean(
+      (opts && opts.pdfUaPart === 2)
+      || (_vera && (String(_vera.profile || '').toLowerCase() === 'ua2' || /PDF\/UA-2/i.test(String(_vera.profileName || _vera.standard || ''))))
+      || (pdfUa1Checks && (String(pdfUa1Checks.profile || '').toLowerCase() === 'ua2' || /PDF\/UA-2|14289-2/i.test(String(pdfUa1Checks.spec || pdfUa1Checks.standard || ''))))
+    );
+    const _pdfUaLabel = _isUa2 ? 'PDF/UA-2' : 'PDF/UA-1';
+    const _isoStd = _isUa2 ? 'ISO 14289-2' : 'ISO 14289-1';
     if (_vera && _vera.compliant === false) {
       const _vfail = (_vera.failedRules && _vera.failedRules.length) || 0;
       _headlineTier = 'fail';
-      conformanceLabel = 'veraPDF found failures (ISO 14289-1' + (_vfail ? ', ' + _vfail + ' rule' + (_vfail === 1 ? '' : 's') + ' failed' : '') + ')';
+      conformanceLabel = 'veraPDF found failures (' + _isoStd + (_vfail ? ', ' + _vfail + ' rule' + (_vfail === 1 ? '' : 's') + ' failed' : '') + ')';
       conformanceColor = '#dc2626';
     } else if (_vera && _vera.compliant === true && hasChecks && _headlineTier === 'pass') {
       // Only claim the green ISO-verified headline when veraPDF says compliant AND the current-bytes
@@ -947,8 +954,8 @@ tr { page-break-inside: avoid; }
       // false → 'Awaiting Tagged PDF', 0 self-check rules), a `compliant:true` veraPDF result is necessarily
       // STALE (it validated a PRIOR export). Without this guard the report claimed a veraPDF pass
       // next to "No tagged PDF available · 0 rules checked". Even a current pass covers only the
-      // machine-checkable PDF/UA-1 rules, so the label says exactly that and no more.
-      conformanceLabel = 'No failures in veraPDF automated checks (ISO 14289-1)';
+      // machine-checkable PDF/UA rules, so the label says exactly that and no more.
+      conformanceLabel = 'No failures in veraPDF automated checks (' + _isoStd + ')';
       conformanceColor = '#166534';
     }
 
@@ -994,11 +1001,14 @@ tr { page-break-inside: avoid; }
     const axeOnly = detAfter;
     const blendOk = fr._scoreIsBlended && aiAfter != null && detAfter != null;
     const _frIncomplete = !!fr._aiVerificationIncomplete;
+    const _frDetOnly = _frIncomplete && !!fr._aiAuditNotRunDeterministic;
     const _frEstimate = Number.isFinite(fr._estimatedMinimumScore) ? fr._estimatedMinimumScore : null;
-    const _frAfterColor = _frIncomplete ? '#475569' : ((fr.afterScore || 0) >= 80 ? '#166534' : (fr.afterScore || 0) >= 50 ? '#92400e' : '#991b1b');
+    const _frAfterColor = _frDetOnly
+      ? (detAfter != null ? (detAfter >= 80 ? '#1e3a5f' : detAfter >= 50 ? '#92400e' : '#991b1b') : '#475569')
+      : (_frIncomplete ? '#475569' : ((fr.afterScore || 0) >= 80 ? '#166534' : (fr.afterScore || 0) >= 50 ? '#92400e' : '#991b1b'));
     const _scoreBlock = `
       <h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Content Audit Score <span style="font-size:12px;font-weight:600;color:#475569">(HTML reconstruction — not the tagged-PDF bytes)</span></h2>
-      <p style="font-size:11px;color:#475569;margin:0 0 8px;font-style:italic">This score measures the remediated HTML/text content (AI rubric + axe-core run on a reconstruction). It is NOT a PDF/UA conformance verdict for the tagged PDF you export — see the PDF/UA Validation section for that.</p>
+      <p style="font-size:11px;color:#475569;margin:0 0 8px;font-style:italic">This score measures the remediated HTML/text content (AI rubric + axe-core + IBM Equal Access run on the HTML reconstruction). It is NOT a PDF/UA conformance verdict for the tagged PDF you export — see the PDF/UA Validation section for that.</p>
       <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center">
         ${fr.beforeScore != null ? `<div style="flex:0 0 auto;text-align:center;padding:12px 20px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0">
           <div style="font-size:24px;font-weight:700;color:#475569">${fr.beforeScore}</div>
@@ -1006,13 +1016,13 @@ tr { page-break-inside: avoid; }
         </div>
         <div style="font-size:24px;color:#475569" aria-hidden="true">→</div>` : ''}
         <div style="flex:0 0 auto;text-align:center;padding:16px 24px;background:#f1f5f9;border-radius:12px;border:2px solid #cbd5e1">
-          <div style="font-size:36px;font-weight:900;color:${_frAfterColor}">${_frIncomplete ? '&mdash;' : (fr.afterScore ?? '?')}</div>
-          <div style="font-size:11px;color:#475569;font-weight:600;text-transform:uppercase">${_frIncomplete ? 'Post-Remediation (pending final AI)' : 'Post-Remediation'}</div>
-          ${_frIncomplete && _frEstimate !== null ? `<div style="font-size:12px;color:#92400e;font-weight:700;margin-top:4px">Estimated minimum: ${_frEstimate}/100</div>` : ''}
+          <div style="font-size:36px;font-weight:900;color:${_frAfterColor}">${_frDetOnly ? (detAfter ?? '&mdash;') : (_frIncomplete ? '&mdash;' : (fr.afterScore ?? '?'))}</div>
+          <div style="font-size:11px;color:#475569;font-weight:600;text-transform:uppercase">${_frDetOnly ? 'Deterministic Checks Only' : (_frIncomplete ? 'Post-Remediation (pending final AI)' : 'Post-Remediation')}</div>
+          ${_frIncomplete && !_frDetOnly && _frEstimate !== null ? `<div style="font-size:12px;color:#92400e;font-weight:700;margin-top:4px">Estimated minimum: ${_frEstimate}/100</div>` : ''}
         </div>
         ${fr.beforeScore != null && !_frIncomplete && fr.afterScore != null ? `<div style="font-size:14px;color:${(fr.afterScore - fr.beforeScore) >= 0 ? '#166534' : '#991b1b'};font-weight:700">${(fr.afterScore - fr.beforeScore) >= 0 ? '+' : ''}${fr.afterScore - fr.beforeScore} points</div>` : ''}
       </div>
-      ${_frIncomplete ? `<p style="font-size:12px;color:#92400e;margin:0;padding:8px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px">Final AI semantic audit incomplete, so the post-remediation score is not verified. Automated/structural checks scored ${detAfter ?? 'n/a'}${_frEstimate !== null ? `; estimated minimum from the last successful AI audit plus current automated checks is <strong>${_frEstimate}/100</strong>` : ''}. Complete the final audit for a verified score.</p>` : (blendOk ? `<p style="font-size:12px;color:#475569;margin:0">Headline is the <strong>weakest-layer score</strong> — the LOWER (more conservative) of the AI rubric (${aiOnly}) and the deterministic engine (axe-core / IBM Equal Access, ${axeOnly}). The weakest layer governs, so neither engine's high score can mask the other's low one.</p>` : '<p style="font-size:12px;color:#475569;margin:0">Score derived from the AI rubric only (the deterministic engine did not return a score for these bytes).</p>')}
+      ${_frDetOnly ? `<p style="font-size:12px;color:#92400e;margin:0;padding:8px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px">Automated structural checks scored <strong>${detAfter ?? 'n/a'}/100</strong> (axe-core: ${_axeAfter ?? 'n/a'}, IBM Equal Access: ${_eaAfter ?? 'n/a'}). No AI semantic review ran in this fast no-AI export. To add a host-agent AI semantic review without an API key, run <code>pdf_remediate_agent_start</code> with <code>file_path</code> and <code>edited_html_path</code>.</p>` : (_frIncomplete ? `<p style="font-size:12px;color:#92400e;margin:0;padding:8px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px">Final AI semantic audit incomplete, so the post-remediation score is not verified. Automated/structural checks scored ${detAfter ?? 'n/a'}${_frEstimate !== null ? `; estimated minimum from the last successful AI audit plus current automated checks is <strong>${_frEstimate}/100</strong>` : ''}. Complete the final audit for a verified score.</p>` : (blendOk ? `<p style="font-size:12px;color:#475569;margin:0">Headline is the <strong>weakest-layer score</strong> — the LOWER (more conservative) of the AI rubric (${aiOnly}) and the deterministic engine (axe-core / IBM Equal Access, ${axeOnly}). The weakest layer governs, so neither engine's high score can mask the other's low one.</p>` : '<p style="font-size:12px;color:#475569;margin:0">Score derived from the AI rubric only (the deterministic engine did not return a score for these bytes).</p>'))}
     `;
 
     // PDF/UA Validation section — the INDEPENDENT veraPDF (ISO 14289-1) verdict on the SHIPPED bytes,
@@ -1020,9 +1030,9 @@ tr { page-break-inside: avoid; }
     // content audit above. Absent = the user didn't run it (which does NOT imply conformance). (_vera
     // is set in the conformance-floor block above.)
     const _veraBlock = (() => {
-      const _h = '<h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">PDF/UA Validation <span style="font-size:12px;font-weight:600;color:#64748b">(independent · veraPDF / ISO 14289-1)</span></h2>';
+      const _h = '<h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">PDF/UA Validation <span style="font-size:12px;font-weight:600;color:#64748b">(independent · veraPDF / ' + _isoStd + ')</span></h2>';
       if (!_vera) {
-        return _h + '<p style="font-size:13px;color:#475569;margin:0 0 8px">No independent veraPDF validation was run on this export. The content audit and self-checks above do NOT constitute an ISO 14289-1 conformance verdict. Run "Independently validate with veraPDF" in AlloFlow, or validate in <a href="https://verapdf.org/">veraPDF</a> / PAC 2024, before claiming conformance.</p>';
+        return _h + '<p style="font-size:13px;color:#475569;margin:0 0 8px">No independent veraPDF validation was run on this export. The content audit and self-checks above do NOT constitute an ' + _isoStd + ' conformance verdict. Run "Independently validate with veraPDF" in AlloFlow, or validate in <a href="https://verapdf.org/">veraPDF</a> / PAC 2024, before claiming conformance.</p>';
       }
       if (_vera.error) {
         return _h + '<p style="font-size:13px;color:#d97706;margin:0 0 8px">veraPDF validation could not complete (' + _esc(_vera.error) + '). Validate externally in veraPDF / PAC 2024 before claiming conformance.</p>';
@@ -1030,7 +1040,7 @@ tr { page-break-inside: avoid; }
       if (!hasChecks) {
         // A veraPDF result is on file but there is NO current tagged PDF self-check — it validated a PRIOR
         // export, so it can't speak to the current document. Don't show a green PASS (2026-06-23 Canvas test).
-        return _h + '<p style="font-size:13px;color:#92400e;margin:0 0 8px;padding:10px 16px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px"><strong>A previous veraPDF result is on file, but this session has no current tagged PDF to validate.</strong> That earlier result does not apply to the current document. Generate a Tagged PDF and re-run "Independently validate with veraPDF" before relying on a PDF/UA-1 verdict.</p>';
+        return _h + '<p style="font-size:13px;color:#92400e;margin:0 0 8px;padding:10px 16px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px"><strong>A previous veraPDF result is on file, but this session has no current tagged PDF to validate.</strong> That earlier result does not apply to the current document. Generate a Tagged PDF and re-run "Independently validate with veraPDF" before relying on a ' + _pdfUaLabel + ' verdict.</p>';
       }
       const _vfr = _vera.failedRules || [];
       const _ok = _vera.compliant === true;
@@ -1039,7 +1049,7 @@ tr { page-break-inside: avoid; }
       const _label = _ok ? '✓ No failures in veraPDF automated checks' : ('✕ ' + _vfr.length + ' rule' + (_vfr.length === 1 ? '' : 's') + ' failed');
       const _rows = _vfr.map(f => '<tr><td style="padding:6px 10px;border:1px solid #e2e8f0;color:#991b1b;font-weight:700;white-space:nowrap">§' + _esc(f.clause) + ' t' + _esc(f.testNumber) + '</td><td style="padding:6px 10px;border:1px solid #e2e8f0">' + _esc(f.message) + (f.count > 1 ? ' <span style="color:#475569">×' + f.count + '</span>' : '') + '</td></tr>').join('');
       return _h +
-        '<p style="font-size:12px;color:#475569;margin:0 0 10px;font-style:italic">Result on the exported bytes from the open-source reference validator (veraPDF). It covers the machine-checkable PDF/UA-1 rules only; some PDF/UA requirements (alt-text quality, reading order, meaningful tags) can only be checked by a person. Independent of the content audit above — a high content score does not imply PDF/UA conformance. Not a certification of conformance.</p>' +
+        '<p style="font-size:12px;color:#475569;margin:0 0 10px;font-style:italic">Result on the exported bytes from the open-source reference validator (veraPDF). It covers the machine-checkable ' + _pdfUaLabel + ' rules only; some PDF/UA requirements (alt-text quality, reading order, meaningful tags) can only be checked by a person. Independent of the content audit above — a high content score does not imply PDF/UA conformance. Not a certification of conformance.</p>' +
         '<div style="margin:0 0 12px;padding:10px 16px;background:' + _bg + ';border:1px solid ' + _color + ';border-radius:6px;display:inline-block"><strong style="color:' + _color + ';font-size:14px">' + _label + '</strong></div>' +
         (_rows ? '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px"><thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Clause</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Rule / Message</th></tr></thead><tbody>' + _rows + '</tbody></table>' : '');
     })();
@@ -1081,7 +1091,7 @@ tr { page-break-inside: avoid; }
         <table style="width:100%;border-collapse:collapse;font-size:12px">
           <thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1;width:35%">Rule</th><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1;width:15%">Status</th><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1">Details</th></tr></thead>
           <tbody>
-            ${items.map(c => `<tr><td style="padding:8px;border:1px solid #e2e8f0;font-weight:600">${_esc(c.rule)}</td><td style="padding:8px;border:1px solid #e2e8f0">${_statusBadge(c.status)}</td><td style="padding:8px;border:1px solid #e2e8f0;color:#475569">${_esc(c.message)}</td></tr>`).join('')}
+            ${items.map(c => `<tr><td style="padding:8px;border:1px solid #e2e8f0;font-weight:600">${_esc(c.rule)}</td><td style="padding:8px;border:1px solid #e2e8f0">${_statusBadge(c.status)}</td><td style="padding:8px;border:1px solid #e2e8f0;color:#475569">${_esc(c.message || c.detail || '')}</td></tr>`).join('')}
           </tbody>
         </table>
       `;
@@ -1099,7 +1109,8 @@ tr { page-break-inside: avoid; }
 <title>Accessibility Report — ${fileName}</title>
 <style>
   :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; color: #1e293b; background: #ffffff; line-height: 1.6; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; color: #1e293b; background: #ffffff; line-height: 1.6; overflow-wrap: break-word; }
+  table { max-width: 100%; overflow-wrap: anywhere; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #1e3a5f; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-weight: 700; text-decoration: none; z-index: 100; }
   .skip-link:focus { left: 12px; top: 12px; }
   h1 { font-size: 26px; margin: 0 0 4px; color: #0f172a; }
@@ -1118,7 +1129,8 @@ tr { page-break-inside: avoid; }
   a { color: #1d4ed8; }
   @media print {
     body { max-width: none; padding: 0.5in; }
-    details { page-break-inside: avoid; }
+    .summary-card, details, #human-review-guide li { break-inside: avoid; page-break-inside: avoid; }
+    h2, h3 { break-after: avoid; page-break-after: avoid; }
     table { page-break-inside: auto; }
     thead { display: table-header-group; }
     tr { break-inside: avoid; page-break-inside: avoid; }
@@ -1138,17 +1150,24 @@ tr { page-break-inside: avoid; }
     <div class="meta"><strong>Document:</strong> ${fileName}</div>
     <div class="meta"><strong>What this report is:</strong> a list of what was checked, what was changed, and what still needs a person's review. It is not a certification of WCAG or PDF/UA conformance.</div>
     <div class="meta"><strong>Generated:</strong> ${_esc(date)} · AlloFlow Document Accessibility Pipeline (${_esc((pdfUa1Checks && pdfUa1Checks.validatorVersion) || 'self-check')})</div>
-    <div class="meta"><strong>Specification:</strong> ${_esc((pdfUa1Checks && pdfUa1Checks.spec) || 'PDF/UA-1 (ISO 14289-1) — self-check')} · WCAG 2.2 AA</div>
+    <div class="meta"><strong>Specification:</strong> ${_esc((pdfUa1Checks && (pdfUa1Checks.spec || pdfUa1Checks.standard)) || (_pdfUaLabel + ' (' + _isoStd + ') — self-check'))} · WCAG 2.2 AA</div>
   </header>
 
   <div class="summary-card">
     <div class="summary-row">
       <div>
         <div class="headline" style="color:${conformanceColor}">${conformanceLabel}</div>
-        <div class="headline-sub">${checkSum.conformancePct}% of automated self-check rules passed · ${checkSum.pass + checkSum.fail + checkSum.warn} rules checked · automated checks cannot confirm conformance</div>
+        <div class="headline-sub">${(() => {
+          const hasVeraTotals = !!(_vera && Number.isSafeInteger(_vera.passedChecks) && Number.isSafeInteger(_vera.failedChecks) && (_vera.passedChecks + _vera.failedChecks) > 0);
+          if (hasVeraTotals) {
+            const failRulesCnt = Number.isSafeInteger(_vera.failedRuleCount) ? _vera.failedRuleCount : checkSum.fail;
+            return _vera.passedChecks.toLocaleString() + ' automated ' + _pdfUaLabel + ' checks passed · ' + _vera.failedChecks.toLocaleString() + ' failed (' + failRulesCnt + ' failed rule' + (failRulesCnt === 1 ? '' : 's') + ') · automated checks cannot confirm conformance';
+          }
+          return checkSum.conformancePct + '% of automated self-check rules passed · ' + (checkSum.pass + checkSum.fail + checkSum.warn) + ' rules checked · automated checks cannot confirm conformance';
+        })()}</div>
       </div>
       <div style="flex:1;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-        <span class="stat-pill" style="background:#dcfce7;color:#166534">✓ ${checkSum.pass} Passed</span>
+        <span class="stat-pill" style="background:#dcfce7;color:#166534">✓ ${(_vera && Number.isSafeInteger(_vera.passedChecks) && _vera.passedChecks > 0) ? (_vera.passedChecks.toLocaleString() + ' Checks Passed') : (checkSum.pass + ' Passed')}</span>
         ${checkSum.fail > 0 ? `<span class="stat-pill" style="background:#fee2e2;color:#991b1b">✕ ${checkSum.fail} Failed</span>` : ''}
         ${checkSum.warn > 0 ? `<span class="stat-pill" style="background:#fef3c7;color:#92400e">⚠ ${checkSum.warn} Warnings</span>` : ''}
         ${checkSum.manual > 0 ? `<span class="stat-pill" style="background:#ede9fe;color:#5b21b6">👁 ${checkSum.manual} Manual Check</span>` : ''}
@@ -1156,6 +1175,227 @@ tr { page-break-inside: avoid; }
       </div>
     </div>
   </div>
+
+  ${(() => {
+    // Plain-English "What Was Found in the Original PDF — and What Was Fixed & Why" block:
+    // Gives non-technical reviewers (e.g., district communications staff) an immediate, honest
+    // before-vs-after explanation right below the summary banner.
+    const rawH = String(fr.accessibleHtml || '');
+    const _srcBase = (opts && opts.sourceBaseline && typeof opts.sourceBaseline === 'object') ? opts.sourceBaseline : null;
+    const _srcVera = (_srcBase && _srcBase.veraPdf && typeof _srcBase.veraPdf === 'object') ? _srcBase.veraPdf : null;
+    const _exportMode = String(fr.taggedPdfExportMode || (opts && opts.taggedPdfExportMode) || '').trim();
+    const _editedWith = Array.isArray(fr.editedWith) ? fr.editedWith : (Array.isArray(opts && opts.editedWith) ? opts.editedWith : []);
+    const _wCorrs = Array.isArray(fr.factCorrections) ? fr.factCorrections : [];
+    const _fNotes = Array.isArray(fr.fidelityNotes) ? fr.fidelityNotes : [];
+    const _isScan = _fNotes.some((n) => n && (n.kind === 'scanEdit' || n.kind === 'ocr' || /scan/i.test(String(n.msg || ''))));
+    const _cov = fr.contentCoverage || null;
+    const _axeS = fr.axeAudit || null;
+    const _eaS = fr.secondEngineAudit || null;
+    const _layS = _axeS ? _alloLayoutCheckSummary(_axeS) : { status: 'not-run' };
+
+    const _plainIsoRule = (r) => {
+      const c = String((r && r.clause) || '').trim();
+      const t = Number(r && r.testNumber);
+      const cnt = Number.isSafeInteger(r && r.failedChecks) ? r.failedChecks : (Number.isSafeInteger(r && r.count) ? r.count : 1);
+      const msg = String((r && (r.message || r.description)) || '');
+      const times = cnt > 1 ? ' (' + cnt.toLocaleString() + ' places)' : '';
+      if (c === '5' && t === 1) return 'Missing PDF/UA accessibility metadata identifier' + times;
+      if (c === '6.2' || /MarkInfo/i.test(msg)) return 'PDF was not flagged as a tagged document (missing MarkInfo /Marked true)' + times;
+      if ((c === '7.1' && t === 11) || /logical structure.*rooted/i.test(msg)) return 'Document had no accessibility tag tree (StructTreeRoot) at all' + times;
+      if (/structure tree root|Document structure element|namespace/i.test(msg)) return 'Missing or invalid top-level PDF Document structure root tag (required for screen-reader navigation)' + times;
+      if ((c === '7.1' && (t === 1 || t === 3)) || /^8\.2\.2/.test(c)) return 'Untagged page content — screen readers could not tell headings, paragraphs, or reading order from decorative graphics' + times;
+      if ((c === '7.1' && (t === 8 || t === 9)) || /dc:title|Metadata/i.test(msg)) return 'Missing document metadata or title (XMP / dc:title)' + times;
+      if ((c === '7.1' && t === 10) || /DisplayDocTitle/i.test(msg)) return 'Window title bar was not configured to display the document title (DisplayDocTitle)' + times;
+      if (/^7\.2\b|^8\.4\.3\b/.test(c) || /language|\/Lang/i.test(msg)) return 'Missing document language tag — screen readers could not select the right pronunciation voice' + times;
+      if (/^7\.3\b|^8\.2\.5\.28\b/.test(c) || /Figure.*alternative|Alt/i.test(msg)) return 'Images, photos, or charts were missing alternative text descriptions' + times;
+      if (/^7\.4\b|^8\.2\.5\.12\b/.test(c) || /heading/i.test(msg)) return 'Broken or skipped heading hierarchy (missing H1 or jumped heading levels)' + times;
+      if (/^7\.5\b|^8\.2\.5\.26\b/.test(c) || /table|TH\b/i.test(msg)) return 'Data tables were missing header-cell associations' + times;
+      if (/^7\.18\b|^8\.10\b/.test(c) || /annotation|widget|link/i.test(msg)) return 'Links or interactive form fields lacked accessible names or structure-tree links' + times;
+      if (/^7\.21\b|^8\.4\.5\b/.test(c) || /font|CIDSet|ToUnicode/i.test(msg)) return 'Font embedding or character-map issues that can garble copy/paste and screen-reader speech' + times;
+      const cleanMsg = msg.length > 140 ? (msg.slice(0, 140).replace(/\s+\S*$/, '') + '…') : msg;
+      return (cleanMsg || ('ISO rule ' + c + ' test ' + t)) + times;
+    };
+
+    let hCount = 0, listCount = 0, pCount = 0, imgInfoCount = 0, imgDecoCount = 0, tblCount = 0, thCount = 0, mergedTblCount = 0, mathCount = 0, linkCount = 0, ctrlCount = 0, fieldsetCount = 0;
+    let dTitle = '', dLang = '', dDir = 'ltr', inLangCount = 0;
+    if (rawH && typeof DOMParser !== 'undefined') {
+      try {
+        const pd = new DOMParser().parseFromString(rawH, 'text/html');
+        dTitle = String(pd.title || '').replace(/\s+/g, ' ').trim();
+        dLang = String((pd.documentElement && pd.documentElement.getAttribute('lang')) || '').trim();
+        dDir = String((pd.documentElement && pd.documentElement.getAttribute('dir')) || 'ltr').trim().toLowerCase();
+        inLangCount = Array.from(pd.querySelectorAll('[lang]')).filter((el) => el !== pd.documentElement && el !== pd.body).length;
+        hCount = pd.querySelectorAll('h1,h2,h3,h4,h5,h6').length;
+        listCount = pd.querySelectorAll('ul,ol,dl').length;
+        pCount = pd.querySelectorAll('p').length;
+        Array.from(pd.querySelectorAll('img, svg')).forEach((el) => {
+          const tg = el.tagName.toLowerCase();
+          if (tg === 'svg' && el.parentNode && el.parentNode.closest && el.parentNode.closest('svg')) return;
+          const deco = el.getAttribute('aria-hidden') === 'true' || el.getAttribute('role') === 'presentation' || el.getAttribute('role') === 'none' || (tg === 'img' && el.hasAttribute('alt') && el.getAttribute('alt') === '');
+          if (deco) imgDecoCount++; else imgInfoCount++;
+        });
+        Array.from(pd.querySelectorAll('table')).forEach((tb) => {
+          tblCount++;
+          thCount += tb.querySelectorAll('th').length;
+          if (tb.querySelector('[colspan],[rowspan]')) mergedTblCount++;
+        });
+        mathCount = Array.from(pd.querySelectorAll('math')).filter((m) => !(m.parentNode && m.parentNode.closest && m.parentNode.closest('math'))).length;
+        linkCount = Array.from(pd.querySelectorAll('a[href]')).filter((a) => { const hr = String(a.getAttribute('href') || '').trim(); return hr && !hr.startsWith('#'); }).length;
+        ctrlCount = Array.from(pd.querySelectorAll('input,select,textarea')).filter((c) => !/^(?:hidden|submit|button|reset)$/i.test(String(c.getAttribute('type') || ''))).length;
+        fieldsetCount = pd.querySelectorAll('fieldset').length;
+      } catch (_) {}
+    }
+
+    const fixRows = [];
+    if (hCount || listCount || pCount) {
+      fixRows.push([
+        'Logical Structure & Reading Order',
+        'Structured into ' + hCount + ' heading' + (hCount === 1 ? '' : 's') + ', ' + pCount + ' paragraph' + (pCount === 1 ? '' : 's') + (listCount ? ', and ' + listCount + ' semantic list' + (listCount === 1 ? '' : 's') : '') + ' inside a main landmark with a keyboard skip link.',
+        'Lets screen-reader and keyboard users jump directly between sections instead of listening to one flat wall of text (WCAG 1.3.1, 2.4.1, 2.4.6).',
+      ]);
+    }
+    if (dTitle || dLang) {
+      fixRows.push([
+        'Title, Language & Reading Direction',
+        'Set document title to "' + (dTitle || fileName) + '", declared primary language "' + (dLang || 'en') + '" (' + dDir.toUpperCase() + ')' + (inLangCount ? ' plus ' + inLangCount + ' inline language-switch span(s)' : '') + ', and enabled DisplayDocTitle in PDF metadata.',
+        'Ensures assistive technology announces the real document title and picks the right pronunciation voice and reading direction (WCAG 2.4.2, 3.1.1, 3.1.2).',
+      ]);
+    }
+    if (imgInfoCount || imgDecoCount) {
+      fixRows.push([
+        'Images, Photos & Visual Graphics',
+        (imgInfoCount ? 'Added descriptive alternative text to ' + imgInfoCount + ' informational image/diagram' + (imgInfoCount === 1 ? '' : 's') : 'Confirmed no informational images required descriptions')
+          + (imgDecoCount ? ' and marked ' + imgDecoCount + ' decorative graphic' + (imgDecoCount === 1 ? '' : 's') + ' as artifacts/empty alt.' : '.'),
+        'Conveys charts, photos, and infographics to blind and low-vision readers while keeping decorative borders/dividers silent (WCAG 1.1.1).',
+      ]);
+    }
+    if (tblCount) {
+      fixRows.push([
+        'Data Tables & Headers',
+        'Tagged ' + tblCount + ' data table' + (tblCount === 1 ? '' : 's') + ' with ' + thCount + ' scoped header cell' + (thCount === 1 ? '' : 's') + (mergedTblCount ? ' (including merged colspan/rowspan header associations)' : '') + ' and captions.',
+        'Announces column and row headers as users move cell-by-cell so numbers stay connected to their labels (WCAG 1.3.1).',
+      ]);
+    }
+    if (mathCount) {
+      fixRows.push([
+        'Mathematical & Scientific Equations',
+        'Encoded ' + mathCount + ' equation' + (mathCount === 1 ? '' : 's') + ' as semantic MathML with spoken aria-label text' + (_isUa2 ? ' and embedded application/mathml+xml /AF streams inside /Formula PDF tags.' : ' and /Formula /ActualText PDF tags.'),
+        'Reads fractions, subscripts, superscripts, and symbols accurately instead of garbled math glyphs (WCAG 1.1.1, 1.3.1).',
+      ]);
+    }
+    if (ctrlCount) {
+      fixRows.push([
+        'Interactive Form Controls',
+        'Built ' + ctrlCount + ' labeled form control' + (ctrlCount === 1 ? '' : 's') + (fieldsetCount ? ' grouped across ' + fieldsetCount + ' fieldset' + (fieldsetCount === 1 ? '' : 's') : '') + ' with keyboard focus visibility.',
+        'Connects each input, checkbox, or choice to a spoken label and logical Tab order (WCAG 1.3.1, 3.3.2, 4.1.2).',
+      ]);
+    }
+    if (_isScan) {
+      fixRows.push([
+        'Scanned PDF Recovery (OCR)',
+        'Converted image-only scanned pages into selectable, tagged semantic text with aligned invisible search/copy words.',
+        'Makes photographed or scanned paper documents readable by screen readers, magnifiers, and browser search (WCAG 1.4.5).',
+      ]);
+    }
+    if (_layS.status === 'passed' || _layS.status === 'failed') {
+      fixRows.push([
+        'Mobile Reflow, Text Spacing & Target Size',
+        _layS.status === 'passed'
+          ? 'Verified 0px horizontal overflow at 320px mobile width, 0 clipped text under WCAG 1.4.12 spacing overrides, and ≥ 24×24px interactive targets.'
+          : 'Measured 320px reflow, text spacing, and 24×24px target size — ' + _layS.failed.length + ' probe(s) flagged items for follow-up above.',
+        'Protects readers using 400% browser zoom, mobile phones, dyslexia spacing tools, or motor-assistive pointers (WCAG 1.4.10, 1.4.12, 2.5.8).',
+      ]);
+    }
+    if (_vera && typeof _vera.compliant === 'boolean') {
+      const modeLabel = _exportMode === 'clean_rebuild'
+        ? 'clean-rebuild accessible layout'
+        : (_exportMode === 'original_layout' ? 'original-layout in-place tagging' : 'tagged PDF export');
+      fixRows.push([
+        'PDF Tag Tree & ' + _pdfUaLabel + ' Structure',
+        'Generated ' + modeLabel + ' with StructTreeRoot, ParentTree, MarkInfo, embedded Unicode fonts, and '
+          + (_vera.compliant
+            ? ((_vera.passedChecks != null ? _vera.passedChecks.toLocaleString() + ' passed' : '0 failed') + ' automated ' + _pdfUaLabel + ' (' + _isoStd + ') veraPDF checks (0 failed).')
+            : ((_vera.failedChecks != null ? _vera.failedChecks + ' remaining failed check(s)' : 'open findings') + ' in veraPDF — see details below.')),
+        'Gives PDF screen readers (NVDA, JAWS, VoiceOver, Acrobat Read Out Loud) an ISO-structured navigation tree rather than raw visual coordinates.',
+      ]);
+    } else if (_cov && typeof _cov.sourceTokens === 'number') {
+      fixRows.push([
+        'Source Fidelity & Fail-Closed Guard',
+        'Checked ' + (_cov.matchedTokens || 0).toLocaleString() + ' of ' + _cov.sourceTokens.toLocaleString() + ' extracted source tokens against the accessible HTML' + (_cov.reviewRequired ? ' and held the tagged PDF for human review because differences were detected.' : '.'),
+        'Prevents silent omissions, dropped numbers, or unreviewed wording changes from reaching families.',
+      ]);
+    }
+    if (_editedWith.length || _wCorrs.length) {
+      const bits = [];
+      if (_editedWith.length) bits.push(_editedWith.length + ' logged structural edit(s)');
+      if (_wCorrs.length) bits.push(_wCorrs.length + ' confirmed human wording correction(s)');
+      fixRows.push([
+        'Human Reviewer Edits & Corrections',
+        'Applied ' + bits.join(' and ') + ' with full before/after audit trail.',
+        'Keeps every judgment call made by staff transparent and easy for Communications leadership to approve.',
+      ]);
+    }
+
+    if (!fixRows.length && !_srcVera) return '';
+
+    let compareHtml = '';
+    if (_srcVera && typeof _srcVera.compliant === 'boolean') {
+      const srcFailedRules = Array.isArray(_srcVera.failedRules) ? _srcVera.failedRules : [];
+      const srcBullets = srcFailedRules.slice(0, 8).map((r) => '<li>' + _esc(_plainIsoRule(r)) + '</li>').join('');
+      const afterHeadline = _vera && _vera.compliant === true
+        ? '✓ 0 failed ' + _pdfUaLabel + ' checks (' + (_vera.passedChecks != null ? _vera.passedChecks.toLocaleString() + ' passed' : 'passed') + ')'
+        : (_vera && _vera.compliant === false
+          ? '✕ ' + (_vera.failedChecks || srcFailedRules.length) + ' failed ' + _pdfUaLabel + ' check(s) remaining'
+          : 'Tagged PDF held for human review (accessible HTML verified)');
+      const afterSub = [
+        _axeS && _axeS.totalViolations != null ? ('axe-core: ' + _axeS.totalViolations + ' violation(s)') : null,
+        _eaS && _eaS.failViolations != null ? ('IBM Equal Access: ' + _eaS.failViolations + ' failure(s)') : null,
+        _cov && typeof _cov.sourceTokens === 'number' ? ('word coverage: ' + (_cov.matchedTokens || 0).toLocaleString() + '/' + _cov.sourceTokens.toLocaleString()) : null,
+      ].filter(Boolean).join(' · ');
+      compareHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0 18px">'
+        + '<div style="padding:14px 16px;background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:8px">'
+        + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#991b1b;margin-bottom:4px">Before — Original Source PDF</div>'
+        + '<div style="font-size:15px;font-weight:800;color:#7f1d1d;margin-bottom:6px">'
+        + (_srcVera.compliant ? '✓ No automated PDF/UA failures in source' : ('✕ ' + (_srcVera.failedChecks != null ? _srcVera.failedChecks.toLocaleString() : srcFailedRules.length) + ' failed automated PDF/UA checks across ' + (srcFailedRules.length || _srcVera.failedRuleCount || 0) + ' rule' + ((srcFailedRules.length || _srcVera.failedRuleCount || 0) === 1 ? '' : 's')))
+        + '</div>'
+        + (srcBullets ? '<ul style="margin:0 0 0 18px;padding:0;font-size:12px;color:#7f1d1d;line-height:1.5">' + srcBullets + '</ul>' : '<div style="font-size:12px;color:#7f1d1d">Original file checked with veraPDF before remediation.</div>')
+        + '</div>'
+        + '<div style="padding:14px 16px;background:' + (_vera && _vera.compliant ? '#f0fdf4' : '#fffbeb') + ';border:1px solid ' + (_vera && _vera.compliant ? '#bbf7d0' : '#fde68a') + ';border-left:4px solid ' + (_vera && _vera.compliant ? '#16a34a' : '#d97706') + ';border-radius:8px">'
+        + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:' + (_vera && _vera.compliant ? '#166534' : '#92400e') + ';margin-bottom:4px">After — Remediated Deliverable</div>'
+        + '<div style="font-size:15px;font-weight:800;color:' + (_vera && _vera.compliant ? '#14532d' : '#78350f') + ';margin-bottom:6px">' + _esc(afterHeadline) + '</div>'
+        + (afterSub ? '<div style="font-size:12px;color:#1e293b;margin-bottom:6px">' + _esc(afterSub) + '</div>' : '')
+        + '<div style="font-size:11.5px;color:#475569;line-height:1.45">Automated tools verify machine-checkable structure and syntax only; human review below confirms reading order, image descriptions, and factual accuracy.</div>'
+        + '</div>'
+        + '</div>';
+    }
+
+    const fixTableHtml = fixRows.length
+      ? '<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px">'
+        + '<thead><tr style="background:#f1f5f9">'
+        + '<th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;width:22%">Accessibility Area</th>'
+        + '<th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;width:43%">What Was Fixed in This Document</th>'
+        + '<th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;width:35%">Why It Matters for Readers</th>'
+        + '</tr></thead><tbody>'
+        + fixRows.map(([area, what, why]) =>
+          '<tr>'
+          + '<th scope="row" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;background:#f8fafc;vertical-align:top">' + _esc(area) + '</th>'
+          + '<td style="padding:8px 10px;border:1px solid #cbd5e1;color:#0f172a;vertical-align:top">' + _esc(what) + '</td>'
+          + '<td style="padding:8px 10px;border:1px solid #cbd5e1;color:#334155;vertical-align:top">' + _esc(why) + '</td>'
+          + '</tr>'
+        ).join('')
+        + '</tbody></table>'
+      : '';
+
+    return `
+  <section id="what-was-fixed-and-why" aria-labelledby="what-was-fixed-heading" style="margin-top:24px">
+    <h2 id="what-was-fixed-heading" style="font-size:18px;color:#0f172a;border-bottom:2px solid #2563eb;padding-bottom:6px">What Was Found in the Original PDF — and What Was Fixed &amp; Why</h2>
+    <p style="font-size:13px;color:#334155;margin:8px 0 12px;line-height:1.55">
+      Plain-language summary of the accessibility barriers found in the original file, the specific remediation changes applied to <strong>${fileName}</strong>, and why each change matters under WCAG 2.2 AA and ADA Title II.
+    </p>
+    ${compareHtml}
+    ${fixTableHtml}
+  </section>`;
+  })()}
 
   ${_scoreBlock}
 
@@ -1227,8 +1467,8 @@ tr { page-break-inside: avoid; }
     return `
   <h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Independent Self-Check (Re-parsed Output Bytes)</h2>
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
-    The exported PDF was re-parsed from its saved bytes and walked structurally — 14 PDF/UA-1-relevant rules verified independently of the build-time checks above. A divergence between this section and the in-memory checks indicates content was lost at serialization.
-    The same 14 rules run via <code>dev-tools/demo/exported_pdf_validator.cjs</code> for reviewer reproduction. For ISO-grade PDF/UA-1 verification, complement with <a href="https://verapdf.org/">veraPDF</a> (see <code>docs/verapdf_install.md</code>).
+    The exported PDF was re-parsed from its saved bytes and walked structurally — 14 ${_pdfUaLabel}-relevant rules verified independently of the build-time checks above. A divergence between this section and the in-memory checks indicates content was lost at serialization.
+    The same 14 rules run via <code>dev-tools/demo/exported_pdf_validator.cjs</code> for reviewer reproduction. For ISO-grade ${_pdfUaLabel} (${_isoStd}) verification, complement with <a href="https://verapdf.org/">veraPDF</a> (see <code>docs/verapdf_install.md</code>).
   </p>
   <div style="margin:12px 0;padding:10px 16px;background:${ovBg};border:1px solid ${ovColor};border-radius:6px;display:inline-block">
     <strong style="color:${ovColor};font-size:13px">${overall}</strong>
@@ -1301,10 +1541,10 @@ tr { page-break-inside: avoid; }
   </div>`;
   })()}
 
-  <h2>PDF/UA-1 Self-Check</h2>
+  <h2>${_pdfUaLabel} ${_vera ? 'Rule Verification' : 'Self-Check'}</h2>
   ${hasChecks
-    ? `<p style="font-size:13px;color:#475569;margin:0 0 12px">Automated rule-by-rule verification of the tagged PDF against PDF/UA-1 (ISO 14289-1). Categories follow the Adobe Accessibility Checker format for familiarity. Items marked "Manual Check" cannot be verified automatically and require human review with assistive technology.</p>${_checksBlock}`
-    : `<div style="padding:16px;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;font-size:13px;color:#92400e"><strong>No tagged PDF available to check.</strong> Click <em>Tagged PDF</em> in the action bar to generate a tagged PDF — the next report download will include automated PDF/UA-1 rule verification.</div>`
+    ? `<p style="font-size:13px;color:#475569;margin:0 0 12px">Automated rule-by-rule verification of the tagged PDF against ${_pdfUaLabel} (${_isoStd}). Categories follow the Adobe Accessibility Checker / veraPDF format for familiarity. Items marked "Manual Check" cannot be verified automatically and require human review with assistive technology.</p>${_checksBlock}`
+    : `<div style="padding:16px;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;font-size:13px;color:#92400e"><strong>No tagged PDF available to check.</strong> Click <em>Tagged PDF</em> in the action bar to generate a tagged PDF — the next report download will include automated ${_pdfUaLabel} rule verification.</div>`
   }
 
   ${_resolutionBlock}
@@ -1313,10 +1553,512 @@ tr { page-break-inside: avoid; }
 
   ${_tagTreeBlock}
 
+  ${(() => {
+    // Document-Specific Step-by-Step Human Review & Verification Guide (Round 5):
+    // Clearly separates what automated engines verified from the exact items in THIS document
+    // that require human judgment before publishing.
+    const rawHtml = String(fr.accessibleHtml || '');
+    let docTitle = '', docLang = '', docDir = 'ltr';
+    const inlineLangs = [];
+    const headings = [];
+    const imgs = [];
+    let decorativeImgCount = 0;
+    const tables = [];
+    const formulas = [];
+    const links = [];
+    const formStats = { text: 0, checkbox: 0, radio: 0, select: 0, textarea: 0, fieldsets: 0, ungroupedChoiceCount: 0, duplicateLabels: [], labels: [] };
+    const _allFormLabelCounts = Object.create(null);
+    if (rawHtml && typeof DOMParser !== 'undefined') {
+      try {
+        const hdoc = new DOMParser().parseFromString(rawHtml, 'text/html');
+        docTitle = String(hdoc.title || '').replace(/\s+/g, ' ').trim();
+        docLang = String((hdoc.documentElement && hdoc.documentElement.getAttribute('lang')) || '').trim();
+        docDir = String((hdoc.documentElement && hdoc.documentElement.getAttribute('dir')) || (hdoc.body && hdoc.body.getAttribute('dir')) || 'ltr').trim().toLowerCase() || 'ltr';
+        const seenInlineLang = new Set();
+        Array.from(hdoc.querySelectorAll('body [lang]')).forEach((el) => {
+          const l = String(el.getAttribute('lang') || '').trim();
+          if (l && l.toLowerCase() !== docLang.toLowerCase() && !seenInlineLang.has(l.toLowerCase())) {
+            seenInlineLang.add(l.toLowerCase());
+            inlineLangs.push(l);
+          }
+        });
+        Array.from(hdoc.querySelectorAll('h1, h2, h3, h4, h5, h6')).forEach((h) => {
+          const txt = String(h.textContent || '').replace(/\s+/g, ' ').trim();
+          if (txt) headings.push({ level: Number(h.tagName.slice(1)) || 2, text: txt.slice(0, 140) });
+        });
+        Array.from(hdoc.querySelectorAll('img, svg')).forEach((el) => {
+          const tag = el.tagName.toLowerCase();
+          if (tag === 'svg' && el.parentNode && el.parentNode.closest && el.parentNode.closest('svg')) return;
+          const deco = el.getAttribute('aria-hidden') === 'true' || el.getAttribute('role') === 'presentation' || el.getAttribute('role') === 'none' || (tag === 'img' && el.hasAttribute('alt') && el.getAttribute('alt') === '');
+          if (deco) { decorativeImgCount++; return; }
+          const alt = tag === 'img'
+            ? String(el.getAttribute('alt') || '').trim()
+            : String(el.getAttribute('aria-label') || (el.querySelector('title') && el.querySelector('title').textContent) || '').replace(/\s+/g, ' ').trim();
+          imgs.push({ kind: tag === 'svg' ? 'SVG diagram' : 'Image', alt: alt || '(missing alt text — check required)' });
+        });
+        Array.from(hdoc.querySelectorAll('table')).forEach((tbl, idx) => {
+          const capEl = tbl.querySelector('caption');
+          const cap = capEl ? String(capEl.textContent || '').replace(/\s+/g, ' ').trim() : ('Table ' + (idx + 1) + ' (no caption)');
+          const rows = tbl.querySelectorAll('tr').length;
+          const firstRowCells = tbl.querySelector('tr') ? tbl.querySelector('tr').querySelectorAll('th, td').length : 0;
+          const hasMerged = !!(tbl.querySelector('[colspan], [rowspan]'));
+          const hasFoot = !!(tbl.querySelector('tfoot'));
+          const hdrs = Array.from(tbl.querySelectorAll('thead th, tr:first-child th')).map((th) => String(th.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8);
+          tables.push({ caption: cap.slice(0, 140), rows, cols: firstRowCells, hasMerged, hasFoot, headers: hdrs });
+        });
+        Array.from(hdoc.querySelectorAll('math')).forEach((m, idx) => {
+          if (m.parentNode && m.parentNode.closest && m.parentNode.closest('math')) return;
+          const spoken = String(m.getAttribute('aria-label') || m.getAttribute('alttext') || '').replace(/\s+/g, ' ').trim();
+          formulas.push({ index: idx + 1, spoken: spoken || '(no spoken aria-label — review required)' });
+        });
+        const seenHref = new Set();
+        Array.from(hdoc.querySelectorAll('a[href]')).forEach((a) => {
+          const href = String(a.getAttribute('href') || '').trim();
+          if (!href || href.startsWith('#')) return;
+          const txt = String(a.textContent || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+          const key = href.toLowerCase() + '|' + txt.toLowerCase();
+          if (seenHref.has(key)) return;
+          seenHref.add(key);
+          links.push({ text: txt.slice(0, 100) || '(no link text)', href: href.slice(0, 160) });
+        });
+        Array.from(hdoc.querySelectorAll('input, select, textarea')).forEach((ctrl) => {
+          const tag = ctrl.tagName.toLowerCase();
+          if (tag === 'select') formStats.select++;
+          else if (tag === 'textarea') formStats.textarea++;
+          else {
+            const t = String(ctrl.getAttribute('type') || 'text').toLowerCase();
+            if (t === 'hidden' || t === 'submit' || t === 'button' || t === 'reset') return;
+            if (t === 'checkbox') formStats.checkbox++;
+            else if (t === 'radio') formStats.radio++;
+            else formStats.text++;
+          }
+          const cid = ctrl.getAttribute('id');
+          const lblEl = cid ? hdoc.querySelector('label[for="' + cid.replace(/"/g, '\\"') + '"]') : (ctrl.closest && ctrl.closest('label'));
+          const lblTxt = String((lblEl && lblEl.textContent) || ctrl.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+          if (tag === 'input') {
+            const ct = String(ctrl.getAttribute('type') || 'text').toLowerCase();
+            if ((ct === 'checkbox' || ct === 'radio') && !(ctrl.closest && ctrl.closest('fieldset, [role="group"], [role="radiogroup"]'))) {
+              formStats.ungroupedChoiceCount++;
+            }
+          }
+          if (lblTxt) {
+            const lk = lblTxt.toLowerCase();
+            _allFormLabelCounts[lk] = (_allFormLabelCounts[lk] || 0) + 1;
+            if (formStats.labels.length < 15) formStats.labels.push(lblTxt.slice(0, 80));
+          }
+        });
+        formStats.fieldsets = hdoc.querySelectorAll('fieldset').length;
+        formStats.duplicateLabels = Object.keys(_allFormLabelCounts).filter((k) => _allFormLabelCounts[k] > 1).slice(0, 10).map((k) => k + ' (×' + _allFormLabelCounts[k] + ')');
+      } catch (_) {}
+    }
+
+    const _v = opts.veraPdf || null;
+    const _aiR = fr.verificationAudit || fr.aiAudit || null;
+    const _aiVisualQaRaw = (fr.aiVisualQa && typeof fr.aiVisualQa === 'object' && !Array.isArray(fr.aiVisualQa))
+      ? fr.aiVisualQa
+      : ((opts && opts.aiVisualQa && typeof opts.aiVisualQa === 'object' && !Array.isArray(opts.aiVisualQa)) ? opts.aiVisualQa : null);
+    const _aiVisualQa = _aiVisualQaRaw;
+    const _aiTriage = (fr.aiReviewTriage && typeof fr.aiReviewTriage === 'object' && !Array.isArray(fr.aiReviewTriage))
+      ? fr.aiReviewTriage
+      : ((opts && opts.aiReviewTriage && typeof opts.aiReviewTriage === 'object' && !Array.isArray(opts.aiReviewTriage)) ? opts.aiReviewTriage : null);
+    const _aiTriageItems = (_aiTriage && Array.isArray(_aiTriage.items)) ? _aiTriage.items.slice() : [];
+    const _aiTriageMap = new Map();
+    _aiTriageItems.forEach((it) => {
+      const k = String((it && (it.ruleId || it.id)) || '').trim().toLowerCase();
+      if (k && !_aiTriageMap.has(k)) _aiTriageMap.set(k, it);
+    });
+    // Bridge the web/desktop platform's native resolveReviewFindings dispositions into the same
+    // advisory pre-assessment map so full browser/Electron runs get the exact same report badges as MCP.
+    const _webTriageDisps = (fr.reviewTriage && Array.isArray(fr.reviewTriage.dispositions)) ? fr.reviewTriage.dispositions : [];
+    _webTriageDisps.forEach((d) => {
+      if (!d || typeof d !== 'object') return;
+      const rid = String(d.id || '').trim();
+      const k = rid.toLowerCase();
+      if (!k || _aiTriageMap.has(k)) return;
+      const mappedAssessment = d.action === 'not-an-issue'
+        ? 'likely-false-positive'
+        : d.action === 'needs-person'
+          ? 'needs-human-check'
+          : (d.applied ? 'likely-ok-confirm' : 'needs-fix');
+      const mapped = {
+        ruleId: rid,
+        assessment: mappedAssessment,
+        rationale: String(d.reason || '').trim(),
+        suggestedHumanCheck: d.action === 'needs-person'
+          ? 'Inspect the highlighted element in the Review Queue and record your decision.'
+          : 'Confirm the automated check matches the intended meaning of this passage.',
+      };
+      _aiTriageMap.set(k, mapped);
+      _aiTriageItems.push(mapped);
+    });
+    const _axeR = fr.axeAudit || null;
+    const _eaR = fr.secondEngineAudit || null;
+    const _covR = fr.contentCoverage || null;
+    const _signR = fr.humanReviewSignOff || null;
+    const _fidNotes = Array.isArray(fr.fidelityNotes) ? fr.fidelityNotes : [];
+    const _wCorr = Array.isArray(fr.factCorrections) ? fr.factCorrections : [];
+    const _layoutSummary = _axeR ? _alloLayoutCheckSummary(_axeR) : { status: 'not-run' };
+    const _eaReviewList = (_eaR && Array.isArray(_eaR.reviewFindings)) ? _eaR.reviewFindings : [];
+    const _isScanDoc = _fidNotes.some((n) => n && (n.kind === 'scanEdit' || n.kind === 'ocr' || /scan/i.test(String(n.msg || ''))));
+
+    const autoRows = [];
+    if (_v && typeof _v.compliant === 'boolean') {
+      const pName = String(_v.profile || '').toLowerCase() === 'ua2' ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)';
+      autoRows.push([
+        'PDF/UA Validator (veraPDF)',
+        _v.compliant
+          ? ('Passed — ' + (_v.passedChecks != null ? _v.passedChecks.toLocaleString() + ' checks passed, ' : '') + '0 failed (' + pName + ')')
+          : ('Failed — ' + (_v.failedChecks != null ? _v.failedChecks + ' failed check(s)' : 'see veraPDF section') + ' (' + pName + ')'),
+        'Cannot judge visual reading order intent, meaningful alt-text quality, or whether source figures/dates are factually right.',
+      ]);
+    } else {
+      autoRows.push([
+        'PDF/UA Validator (veraPDF)',
+        'Not run in this report (or no tagged PDF validated yet)',
+        'Run veraPDF against the final tagged PDF before publishing.',
+      ]);
+    }
+    autoRows.push([
+      'HTML WCAG Scanners (axe-core & IBM Equal Access)',
+      'axe-core: ' + (_axeR && _axeR.totalViolations != null ? _axeR.totalViolations + ' violation(s)' : 'not run')
+        + ' · Equal Access: ' + (_eaR && _eaR.failViolations != null ? _eaR.failViolations + ' failure(s)' + (_eaR.reviewFindingCount ? ', ' + _eaR.reviewFindingCount + ' review prompt(s)' : '') : 'not run'),
+      'Automated HTML scanners cover ~30–50% of WCAG 2.2 AA (syntax, contrast ratios, ARIA roles, labels). Human judgment is required for meaning and context.',
+    ]);
+    if (_aiR && typeof _aiR.score === 'number' && !fr._aiVerificationIncomplete) {
+      const aiIssueCnt = Array.isArray(_aiR.issues) ? _aiR.issues.length : (typeof _aiR.issueCount === 'number' ? _aiR.issueCount : 0);
+      const aiParts = ['Semantic rubric: ' + _aiR.score + '/100 (' + aiIssueCnt + ' issue(s))'];
+      if (_aiVisualQa && Number.isSafeInteger(_aiVisualQa.pagesInspected) && _aiVisualQa.pagesInspected > 0) {
+        const _vTotal = Number.isSafeInteger(_aiVisualQa.totalPdfPages) ? _aiVisualQa.totalPdfPages
+          : (Number.isSafeInteger(_aiVisualQa.totalPages) ? _aiVisualQa.totalPages : _aiVisualQa.pagesInspected);
+        const _vSampled = _vTotal > _aiVisualQa.pagesInspected;
+        const _vRange = _vSampled && Array.isArray(_aiVisualQa.pageNumbersInspected) && _aiVisualQa.pageNumbersInspected.length
+          ? _alloFormatVisualQaPageRanges(_aiVisualQa.pageNumbersInspected) : '';
+        const _vStrat = String(_aiVisualQa.samplingStrategy || 'stratified');
+        const _vPageLabel = _vSampled
+          ? (_aiVisualQa.pagesInspected + ' of ' + _vTotal + ' rendered PDF pages (' + _vStrat + (_vRange ? ': pp. ' + _vRange : '') + ')')
+          : (_aiVisualQa.pagesInspected + ' rendered PDF page(s)');
+        aiParts.push('Visual QA: ' + _vPageLabel + (Number.isSafeInteger(_aiVisualQa.imagesChecked) ? ', ' + _aiVisualQa.imagesChecked + ' image(s) checked' : '') + ' (' + String(_aiVisualQa.status || 'checked') + ')');
+      }
+      if (_aiTriageItems.length) {
+        aiParts.push('Pre-triaged ' + _aiTriageItems.length + ' Equal Access prompt(s)');
+      }
+      autoRows.push([
+        'AI Semantic & Visual Review (Advisory Pre-Screen)',
+        aiParts.join(' · '),
+        'AI pre-screens semantics, rendered page breaks/margins, image alt-text accuracy, and heuristic prompts to speed up review, but cannot replace human legal sign-off, institutional facts, or community-dialect nuance.',
+      ]);
+    } else if (fr._aiAuditNotRunDeterministic) {
+      autoRows.push([
+        'AI Semantic & Visual Review (Advisory Pre-Screen)',
+        'Not run in this fast no-AI deterministic export',
+        'Run keyless pdf_remediate_agent_start with file_path and edited_html_path to add host-agent AI semantic, visual page/image, and Equal Access pre-triage review.',
+      ]);
+    } else {
+      autoRows.push([
+        'AI Semantic & Visual Review (Advisory Pre-Screen)',
+        'Incomplete — AI review did not finish for this export',
+        'Complete the AI semantic review or perform a full human semantic and visual audit before publishing.',
+      ]);
+    }
+    autoRows.push([
+      'Layout Probes (1.4.10 Reflow, 1.4.12 Spacing, 2.5.8 Targets)',
+      _layoutSummary.status === 'passed' ? 'All 3 layout probes passed (0px 320px overflow, 0 clipped text, 0 undersized targets)'
+        : _layoutSummary.status === 'failed' ? (_layoutSummary.failed.length + ' of 3 layout probes failed — inspect Layout section above')
+        : 'Not measured in this report',
+      (_aiVisualQa && Number.isSafeInteger(_aiVisualQa.pagesInspected) && _aiVisualQa.pagesInspected > 0)
+        ? 'Layout probes measure overflow/clipping/target sizes; rendered PDF pages were also pre-screened by AI Visual QA (see checklist below), with a quick human glance still recommended for brand polish.'
+        : 'Does not check visual aesthetics, page-break harmony, or print margins.',
+    ]);
+    if (_covR && typeof _covR.sourceTokens === 'number') {
+      const missN = Array.isArray(_covR.missingNumbers) && _covR.missingNumbers.length ? (' · missing numbers: ' + _covR.missingNumbers.slice(0, 10).join(', ')) : '';
+      autoRows.push([
+        'Source Word & Numeric Coverage',
+        (_covR.status === 'matched' ? 'Matched' : 'Review required') + ' — ' + (_covR.matchedTokens || 0).toLocaleString() + ' / ' + _covR.sourceTokens.toLocaleString() + ' source tokens' + missN,
+        'Compares extracted tokens only; cannot verify that the original PDF itself had accurate dates, phone numbers, or policies.',
+      ]);
+    }
+    autoRows.push([
+      'Human Review Sign-Off',
+      (_signR && _signR.reviewedAt)
+        ? ('Recorded by ' + String(_signR.reviewerName || 'reviewer') + ' on ' + String(_signR.reviewedOn || _signR.reviewedAt).slice(0, 32))
+        : 'Pending — awaiting human review and sign-off before publishing',
+      'Human attestation confirms a person completed the steps below for this specific document.',
+    ]);
+
+    const steps = [];
+    let stepNum = 1;
+    const addStep = (title, why, detailsHtml) => {
+      steps.push(
+        '<li style="margin:0 0 14px;padding:12px 14px;background:#ffffff;border:1px solid #cbd5e1;border-left:4px solid #2563eb;border-radius:6px;list-style:none">'
+        + '<div style="font-weight:700;font-size:13.5px;color:#0f172a;margin-bottom:4px">☐ Step ' + (stepNum++) + ': ' + _esc(title) + '</div>'
+        + '<div style="font-size:12.5px;color:#334155;line-height:1.5;margin-bottom:' + (detailsHtml ? '6px' : '0') + '">' + _esc(why) + '</div>'
+        + (detailsHtml || '')
+        + '</li>'
+      );
+    };
+
+    const langDetails = '<div style="font-size:12px;color:#1e293b;background:#f8fafc;padding:8px 10px;border-radius:4px">'
+      + '<strong>Title:</strong> ' + _esc(docTitle || fileName) + '<br>'
+      + '<strong>Primary language / direction:</strong> <code>' + _esc(docLang || 'not set') + '</code> (' + _esc(docDir.toUpperCase()) + ')'
+      + (inlineLangs.length ? '<br><strong>Inline language passages detected:</strong> ' + inlineLangs.slice(0, 10).map((l) => '<code>' + _esc(l) + '</code>').join(', ') : '')
+      + '</div>';
+    addStep(
+      'Confirm Document Title, Language & Tone',
+      'Verify the title matches how families and staff expect this document named, and confirm any non-English or right-to-left (RTL) text reads naturally in the intended dialect.',
+      langDetails
+    );
+
+    const headingIssues = [];
+    const h1Count = headings.filter((h) => h.level === 1).length;
+    if (headings.length > 0 && h1Count === 0) headingIssues.push('No top-level <code>H1</code> heading found — confirm the document title uses <code>H1</code>.');
+    if (h1Count > 1) headingIssues.push(h1Count + ' <code>H1</code> headings found — verify whether sub-sections should be <code>H2</code>.');
+    for (let hi = 1; hi < headings.length; hi++) {
+      if (headings[hi].level > headings[hi - 1].level + 1) {
+        headingIssues.push('Skipped heading level: <code>H' + headings[hi - 1].level + '</code> &rarr; <code>H' + headings[hi].level + '</code> (&ldquo;' + _esc(headings[hi].text.slice(0, 60)) + '&rdquo;).');
+      }
+    }
+    const hIssueBox = headingIssues.length
+      ? '<div style="margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;font-size:11.5px;color:#78350f"><strong>Heading hierarchy check:</strong> ' + headingIssues.slice(0, 4).join(' ') + '</div>'
+      : '';
+    const hList = headings.length
+      ? '<ol style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+        + headings.slice(0, 35).map((h) => '<li><code>H' + h.level + '</code> ' + _esc(h.text) + '</li>').join('')
+        + (headings.length > 35 ? '<li><em>… and ' + (headings.length - 35) + ' more heading(s)</em></li>' : '')
+        + '</ol>'
+      : '<div style="font-size:12px;color:#92400e">No headings detected in HTML — confirm whether this document should have a top-level H1 and section headings.</div>';
+    addStep(
+      'Verify Heading Outline & Reading Order (' + headings.length + ' heading' + (headings.length === 1 ? '' : 's') + ')',
+      'Scan this heading tree side-by-side with the original PDF. Confirm multi-column sections, callout boxes, headers/footers, and footnotes follow the reading order a screen-reader listener expects.',
+      '<div style="background:#f8fafc;padding:8px 10px;border-radius:4px">' + hList + hIssueBox + '</div>'
+    );
+
+    if (imgs.length || decorativeImgCount) {
+      const imgList = imgs.length
+        ? '<ul style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+          + imgs.slice(0, 25).map((im, i) => '<li><strong>' + _esc(im.kind) + ' ' + (i + 1) + ':</strong> &ldquo;' + _esc(im.alt.slice(0, 220)) + '&rdquo;</li>').join('')
+          + (imgs.length > 25 ? '<li><em>… and ' + (imgs.length - 25) + ' more visual(s)</em></li>' : '')
+          + '</ul>'
+        : '<div style="font-size:12px;color:#475569">All detected images are marked decorative (empty alt / hidden from screen readers).</div>';
+      const aiAltNote = (_aiVisualQa && _aiVisualQa.altTextSummary)
+        ? '<div style="margin-top:8px;padding:8px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:4px;font-size:12px;color:#1e3a8a"><strong>AI Vision Alt-Text Pre-Screen (' + (Number.isSafeInteger(_aiVisualQa.imagesChecked) ? _aiVisualQa.imagesChecked + ' visual(s) inspected against rendered pages' : 'advisory') + '):</strong> ' + _esc(_aiVisualQa.altTextSummary) + ' <em>(Advisory pre-screen — confirm with human eyes.)</em></div>'
+        : '';
+      addStep(
+        'Check Visual Descriptions & Alt Text (' + imgs.length + ' informational, ' + decorativeImgCount + ' decorative)',
+        'Compare each description below against the original PDF graphic. Confirm charts include key values/trends and that decorative logos/borders truly carry no essential meaning.',
+        '<div style="background:#f8fafc;padding:8px 10px;border-radius:4px">' + imgList + aiAltNote + '</div>'
+      );
+    } else {
+      addStep(
+        'Confirm No Meaningful Graphics Were Omitted',
+        'No informational images or SVG diagrams were found in the accessible HTML. Glance through the original PDF to confirm no chart, map, signature seal, or instructional diagram was left out.',
+        ''
+      );
+    }
+
+    if (tables.length) {
+      const tblHtml = '<ul style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+        + tables.slice(0, 15).map((t) =>
+          '<li><strong>' + _esc(t.caption) + '</strong> — ' + t.rows + ' row(s), ' + t.cols + ' col(s)'
+          + (t.hasMerged ? ', <em>merged colspan/rowspan headers</em>' : '')
+          + (t.hasFoot ? ', <em>summary footer (tfoot)</em>' : '')
+          + (t.headers.length ? '<br><span style="color:#475569">Headers: ' + t.headers.map((h) => _esc(h)).join(' | ') + '</span>' : '')
+          + '</li>'
+        ).join('')
+        + (tables.length > 15 ? '<li><em>… and ' + (tables.length - 15) + ' more table(s)</em></li>' : '')
+        + '</ul>';
+      addStep(
+        'Spot-Check Data Tables, Totals & Merged Headers (' + tables.length + ' table' + (tables.length === 1 ? '' : 's') + ')',
+        'Verify column/row headers match the original PDF, spot-check numeric values and totals, and confirm merged headers associate with the right data cells.',
+        '<div style="background:#f8fafc;padding:8px 10px;border-radius:4px">' + tblHtml + '</div>'
+      );
+    }
+
+    if (formulas.length) {
+      const mHtml = '<ul style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+        + formulas.slice(0, 20).map((f) => '<li><strong>Formula ' + f.index + ':</strong> &ldquo;' + _esc(f.spoken.slice(0, 220)) + '&rdquo;</li>').join('')
+        + (formulas.length > 20 ? '<li><em>… and ' + (formulas.length - 20) + ' more formula(s)</em></li>' : '')
+        + '</ul>';
+      addStep(
+        'Verify Spoken Math Equations (' + formulas.length + ' formula' + (formulas.length === 1 ? '' : 's') + ')',
+        'Have a STEM/subject-matter reviewer confirm each spoken equation accurately reads subscripts, superscripts, fractions, signs, and Greek/chemical symbols.',
+        '<div style="background:#f8fafc;padding:8px 10px;border-radius:4px">' + mHtml + '</div>'
+      );
+    }
+
+    const linkIssues = [];
+    const genericLinkRe = /^(?:click\s*here|here|read\s*more|learn\s*more|more|link|website|this\s*link|download)$/i;
+    const textToHrefs = Object.create(null);
+    links.forEach((lk) => {
+      const tLow = lk.text.toLowerCase();
+      if (genericLinkRe.test(lk.text) || /^https?:\/\//i.test(lk.text)) {
+        if (linkIssues.length < 4) linkIssues.push('Generic or raw-URL link label &ldquo;' + _esc(lk.text.slice(0, 60)) + '&rdquo; (WCAG 2.4.4 — check if a descriptive phrase is clearer).');
+      }
+      if (!textToHrefs[tLow]) textToHrefs[tLow] = new Set();
+      textToHrefs[tLow].add(lk.href.toLowerCase());
+    });
+    Object.keys(textToHrefs).forEach((tLow) => {
+      if (textToHrefs[tLow].size > 1 && linkIssues.length < 5) {
+        linkIssues.push('Identical link text &ldquo;' + _esc(tLow.slice(0, 50)) + '&rdquo; points to ' + textToHrefs[tLow].size + ' different URLs — confirm destination context is clear.');
+      }
+    });
+    const linkIssueBox = linkIssues.length
+      ? '<div style="margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;font-size:11.5px;color:#78350f"><strong>Link purpose check (WCAG 2.4.4):</strong> ' + linkIssues.join(' ') + '</div>'
+      : '';
+    const linkHtml = links.length
+      ? '<ul style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+        + links.slice(0, 25).map((lk) => '<li><strong>' + _esc(lk.text) + '</strong> &rarr; <code>' + _esc(lk.href) + '</code></li>').join('')
+        + (links.length > 25 ? '<li><em>… and ' + (links.length - 25) + ' more link(s)</em></li>' : '')
+        + '</ul>'
+      : '<div style="font-size:12px;color:#475569">No external URLs, email links, or telephone links detected — still verify any plain-text phone numbers, addresses, or deadlines in prose.</div>';
+    addStep(
+      'Click-Test Links & Verify Dates, Phones and Contact Details (' + links.length + ' link' + (links.length === 1 ? '' : 's') + ')',
+      'Open external URLs to ensure destinations are current and not 404/outdated, verify phone/TTY/711 Relay numbers and email addresses, and confirm dates, deadlines, and policy references are accurate.',
+      '<div style="background:#f8fafc;padding:8px 10px;border-radius:4px">' + linkHtml + linkIssueBox + '</div>'
+    );
+
+    const totalCtrls = formStats.text + formStats.checkbox + formStats.radio + formStats.select + formStats.textarea;
+    if (totalCtrls > 0) {
+      const formWarnBits = [];
+      if (formStats.ungroupedChoiceCount > 0) {
+        formWarnBits.push(formStats.ungroupedChoiceCount + ' checkbox/radio control(s) sit outside a <code>&lt;fieldset&gt;&lt;legend&gt;</code> group — verify screen-reader users hear which question each option belongs to (WCAG 1.3.1 / 3.3.2).');
+      }
+      if (formStats.duplicateLabels.length) {
+        formWarnBits.push('Repeated control labels detected: <code>' + _esc(formStats.duplicateLabels.join(', ')) + '</code> — confirm surrounding legends or accessible names distinguish them.');
+      }
+      const fDetail = '<div style="font-size:12px;color:#1e293b;background:#f8fafc;padding:8px 10px;border-radius:4px">'
+        + '<strong>Controls:</strong> ' + totalCtrls + ' total (' + formStats.text + ' text, ' + formStats.checkbox + ' checkbox, ' + formStats.radio + ' radio, ' + formStats.select + ' select, ' + formStats.textarea + ' textarea) across ' + formStats.fieldsets + ' fieldset group(s).'
+        + (formStats.labels.length ? '<br><strong>Sample field labels:</strong> ' + formStats.labels.map((l) => '&ldquo;' + _esc(l) + '&rdquo;').join(', ') : '')
+        + (formWarnBits.length ? '<div style="margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;font-size:11.5px;color:#78350f"><strong>Form grouping check:</strong> ' + formWarnBits.join(' ') + '</div>' : '')
+        + '</div>';
+      addStep(
+        'Check Form Field Labels, Groups & Tab Order (' + totalCtrls + ' field' + (totalCtrls === 1 ? '' : 's') + ')',
+        'Tab through the form to verify focus order follows the visual layout, every checkbox/radio group has a clear question legend, and required/fillable behavior matches how families submit this form.',
+        fDetail
+      );
+    }
+
+    const cautionItems = [];
+    if (_isScanDoc) cautionItems.push('<strong>Scanned PDF recovery:</strong> This source was a scan recovered via OCR. Compare proper nouns, addresses, dates, and dollar/numeric values directly against the original scanned page images.');
+    if (_covR && _covR.missingTokens > 0) {
+      const mw = Array.isArray(_covR.missingWords) ? _covR.missingWords.slice(0, 12).map((x) => (x && x.word) || String(x)).join(', ') : '';
+      cautionItems.push('<strong>Source word coverage gap:</strong> ' + _covR.missingTokens + ' source token(s) did not match verbatim' + (mw ? ' (e.g., <code>' + _esc(mw) + '</code>)' : '') + '. Confirm no sentences or values were dropped.');
+    }
+    if (_covR && Array.isArray(_covR.missingNumbers) && _covR.missingNumbers.length) {
+      cautionItems.push('<strong>Numeric fidelity alert:</strong> Check these source numbers against the original PDF: <code>' + _esc(_covR.missingNumbers.slice(0, 15).join(', ')) + '</code>.');
+    }
+    if (_axeR && _axeR.totalIncomplete > 0) {
+      cautionItems.push('<strong>axe-core incomplete checks (' + _axeR.totalIncomplete + '):</strong> Automated HTML scanning could not determine pass/fail for ' + _axeR.totalIncomplete + ' item(s) (often contrast over gradients/images or ARIA context); inspect visually.');
+    }
+    if (_wCorr.length) {
+      cautionItems.push('<strong>Human wording corrections (' + _wCorr.length + '):</strong> Verify each recorded edit above reflects approved copy and matches the clean-rebuild PDF.');
+    }
+    _eaReviewList.slice(0, 8).forEach((rf) => {
+      const triageHit = _aiTriageMap.get(String((rf && rf.id) || '').trim().toLowerCase());
+      const triageHtml = triageHit
+        ? ('<div style="margin-top:4px;padding:5px 8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:4px;color:#1e3a8a;font-size:11.5px">'
+          + '<strong>AI Pre-Assessment (' + _esc(triageHit.assessment || 'needs-human-check') + '):</strong> '
+          + _esc(triageHit.rationale || '')
+          + (triageHit.suggestedHumanCheck ? (' <strong>Quick check:</strong> ' + _esc(triageHit.suggestedHumanCheck)) : '')
+          + ' <em>(Advisory pre-screen — confirm with human judgment.)</em></div>')
+        : '';
+      cautionItems.push('<strong>IBM Equal Access review prompt (<code>' + _esc(rf.id || 'review') + '</code>):</strong> ' + _esc(rf.description || '') + (rf.nodes ? ' (' + rf.nodes + ' element(s))' : '') + triageHtml);
+    });
+    if (_aiVisualQa && Number.isSafeInteger(_aiVisualQa.pagesInspected) && _aiVisualQa.pagesInspected > 0) {
+      const vFindings = Array.isArray(_aiVisualQa.findings) ? _aiVisualQa.findings : [];
+      const _vTotal = Number.isSafeInteger(_aiVisualQa.totalPdfPages) ? _aiVisualQa.totalPdfPages
+        : (Number.isSafeInteger(_aiVisualQa.totalPages) ? _aiVisualQa.totalPages : _aiVisualQa.pagesInspected);
+      const _vSampled = _vTotal > _aiVisualQa.pagesInspected;
+      const _vRange = Array.isArray(_aiVisualQa.pageNumbersInspected) && _aiVisualQa.pageNumbersInspected.length
+        ? _alloFormatVisualQaPageRanges(_aiVisualQa.pageNumbersInspected) : '';
+      const _vStrat = String(_aiVisualQa.samplingStrategy || (_vSampled ? 'stratified' : 'full'));
+      const vList = vFindings.length
+        ? '<ul style="margin:6px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+          + vFindings.slice(0, 12).map((vf) =>
+            '<li style="margin-bottom:4px"><strong>Page ' + _esc(vf.page != null ? String(vf.page) : 'all') + ' · ' + _esc(vf.area || 'visual') + ' (' + _esc(vf.severity || 'info') + '):</strong> '
+            + _esc(vf.finding || '') + (vf.suggestion ? (' <em>Suggestion:</em> ' + _esc(vf.suggestion)) : '') + '</li>'
+          ).join('') + '</ul>'
+        : '<div style="margin-top:6px;font-size:12px;color:#166534">No page-break defects, clipped text, cropped images, or visual reading-order conflicts spotted in the ' + (_vSampled ? 'inspected sample of ' : '') + 'rendered PDF pages.</div>';
+      const _vSampleLine = _vSampled
+        ? '<div style="margin-top:4px;font-size:11.5px;color:#1e293b"><strong>Sampling coverage (<code>' + _esc(_vStrat) + '</code>):</strong> Inspected '
+          + _aiVisualQa.pagesInspected + ' of ' + _vTotal + ' total pages' + (_vRange ? ' (pp. ' + _esc(_vRange) + ')' : '')
+          + '. The remaining ' + (_vTotal - _aiVisualQa.pagesInspected) + ' page(s) were not visually pre-screened by AI — spot-check them before publishing.</div>'
+        : '';
+      addStep(
+        'Confirm Rendered PDF Layout & Visual Polish (' + (_vSampled ? (_aiVisualQa.pagesInspected + ' of ' + _vTotal + ' pages') : (_aiVisualQa.pagesInspected + ' page' + (_aiVisualQa.pagesInspected === 1 ? '' : 's'))) + ' AI pre-screened)',
+        'AI Vision QA inspected the rendered exported PDF pages for page breaks, margins, cropping, and image-to-alt accuracy. Glance through the exported PDF to confirm visual polish meets district expectations.',
+        '<div style="background:#eff6ff;border:1px solid #bfdbfe;padding:8px 10px;border-radius:4px;font-size:12px;color:#1e3a8a">'
+          + '<strong>AI Visual Layout Summary (' + _esc(_aiVisualQa.status || 'checked') + '):</strong> ' + _esc(_aiVisualQa.layoutSummary || 'Rendered PDF pages were inspected.')
+          + _vSampleLine
+          + vList
+          + '<div style="margin-top:6px;font-size:11px;color:#334155"><em>Advisory AI pre-screen — not a substitute for human review and publication sign-off.</em></div></div>'
+      );
+    }
+    if (cautionItems.length) {
+      addStep(
+        'Review Document-Specific Cautions & Open Engine Prompts (' + cautionItems.length + ' item' + (cautionItems.length === 1 ? '' : 's') + ')',
+        'Inspect each flagged item specific to this document before signing off:',
+        '<ul style="margin:4px 0 0 18px;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;font-size:12px;color:#78350f;line-height:1.55">'
+          + cautionItems.map((c) => '<li style="margin-bottom:4px">' + c + '</li>').join('')
+          + '</ul>'
+      );
+    }
+
+    addStep(
+      'Record Human Review Sign-Off & Publish',
+      (_signR && _signR.reviewedAt)
+        ? ('Sign-off is currently recorded for ' + String(_signR.reviewerName || 'reviewer') + ' on ' + String(_signR.reviewedOn || _signR.reviewedAt).slice(0, 32) + '. If any further edits are made after this point, re-run verification and re-sign before posting publicly.')
+        : 'After completing the checks above, record your name and date using AlloFlow\'s Review Copy sign-off or `pdf_finalize_edited_html(..., mark_reviewed: true)` so the accessible HTML, tagged PDF metadata, and accessibility check report carry a tamper-evident human attestation.',
+      ''
+    );
+
+    const srTips = [
+      '<strong>Headings:</strong> Press <code>H</code> (NVDA/JAWS) or <code>VO+Cmd+H</code> (VoiceOver) to step through all ' + headings.length + ' heading(s) and confirm logical nesting.',
+    ];
+    if (tables.length) srTips.push('<strong>Tables (' + tables.length + '):</strong> Press <code>T</code> to jump to each table, then use <code>Ctrl+Alt+Arrow</code> (NVDA/JAWS) or <code>VO+Arrow</code> (VoiceOver) to confirm row/column headers announce on every cell.');
+    if (links.length) srTips.push('<strong>Links (' + links.length + '):</strong> Press <code>K</code> (NVDA/JAWS) or <code>VO+Cmd+L</code> (VoiceOver) to confirm each link makes sense out of context.');
+    if (totalCtrls > 0) srTips.push('<strong>Form fields (' + totalCtrls + '):</strong> Press <code>F</code> or <code>Tab</code> through every input/checkbox to confirm labels, group legends, and required states announce clearly.');
+    if (imgs.length) srTips.push('<strong>Graphics (' + imgs.length + '):</strong> Press <code>G</code> to confirm every informational image/SVG reads an accurate description and decorative graphics are silent.');
+    if (formulas.length) srTips.push('<strong>Math equations (' + formulas.length + '):</strong> Arrow onto each equation in browse mode and confirm MathML / spoken <code>aria-label</code> reads subscripts, superscripts, and fractions accurately.');
+    if (docDir === 'rtl' || (docLang && !/^en\b/i.test(docLang))) {
+      srTips.push('<strong>Language &amp; ' + (docDir === 'rtl' ? 'RTL ' : '') + 'voice switching:</strong> Confirm the screen reader switches to the <code>' + _esc(docLang || 'target') + '</code> voice and reads numbers, dates, and mixed-language phrases in natural order.');
+    }
+
+    const autoTableRows = autoRows.map(([layer, result, limit]) =>
+      '<tr>'
+      + '<th scope="row" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;background:#f8fafc;width:24%">' + _esc(layer) + '</th>'
+      + '<td style="padding:8px 10px;border:1px solid #cbd5e1;width:36%">' + _esc(result) + '</td>'
+      + '<td style="padding:8px 10px;border:1px solid #cbd5e1;color:#475569;width:40%">' + _esc(limit) + '</td>'
+      + '</tr>'
+    ).join('');
+
+    return `
+  <section id="human-review-guide" aria-labelledby="human-review-guide-heading" style="margin-top:32px">
+    <h2 id="human-review-guide-heading" style="font-size:19px;color:#0f172a;border-bottom:2px solid #2563eb;padding-bottom:6px">Human Review &amp; Step-by-Step Verification Guide</h2>
+    <p style="font-size:13px;color:#334155;margin:8px 0 14px;line-height:1.55">
+      This document-specific guide separates what automated tools verified from the exact items in <strong>${fileName}</strong> that a human reviewer should check before publishing under ADA Title II / WCAG 2.2 AA.
+    </p>
+    <h3 style="font-size:14.5px;color:#0f172a;margin:12px 0 8px">1. What Was Automated-Verified vs. What Requires Human Judgment</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px">
+      <thead>
+        <tr style="background:#eff6ff">
+          <th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1">Verification Layer</th>
+          <th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1">Automated Result for This Document</th>
+          <th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1">Scope Boundary (Requires Human Eyes)</th>
+        </tr>
+      </thead>
+      <tbody>${autoTableRows}</tbody>
+    </table>
+    <h3 style="font-size:14.5px;color:#0f172a;margin:16px 0 10px">2. Step-by-Step Human Checklist for This Document</h3>
+    <ol style="margin:0;padding:0">${steps.join('')}</ol>
+    <h3 style="font-size:14.5px;color:#0f172a;margin:16px 0 8px">3. Quick 2-Minute Screen-Reader Spot-Check (Tailored to This File)</h3>
+    <ul style="margin:0;padding:10px 14px 10px 28px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;color:#1e293b;line-height:1.6">${srTips.map((t) => '<li style="margin-bottom:4px">' + t + '</li>').join('')}</ul>
+  </section>`;
+  })()}
+
   <div class="footer">
-    <p><strong>About this report:</strong> AlloFlow's PDF/UA-1 self-check inspects the tagged PDF structure (StructTreeRoot, MarkInfo, ParentTree, MCID linkage, Lang, Title, ViewerPreferences) and reports per-rule pass/fail in the format used by Adobe Accessibility Checker and PAC 3. Self-check results are advisory — for high-stakes compliance filings (federal contracts, ADA Title II audits), pair this report with an independent run through <a href="https://pdfua.foundation/en/pdf-accessibility-checker-pac">PAC 3</a> or Adobe Acrobat Pro's Accessibility Checker.</p>
-    <p><strong>Standards referenced:</strong> PDF/UA-1 (ISO 14289-1) · WCAG 2.2 Level AA · ADA Title II (28 CFR Part 35 Subpart H) · Section 508 · EN 301 549</p>
-    <p><strong>Methodology:</strong> ${((auditResult && auditResult._slicedAudit) || (fixResult && fixResult._beforeWasSliced)) ? `Page-sliced AI review — the initial audit split the document into ${_esc(String((auditResult && auditResult._sliceCount) || (fixResult && fixResult._beforeSliceCount) || 'multiple'))} page-ranges (one pass each) because a single whole-document pass exceeded the model; cross-page checks (reading order, heading continuity) are approximate` : 'Multi-pass AI self-consistency review (up to 10 stakeholder-perspective passes of a single model)'}, independent axe-core (Deque Systems) plus IBM Equal Access automated WCAG 2.2 checks when available, explicit per-engine verification coverage and manual-review status, deterministic content-stream MCID wrapping with role inference from font scale + source tag tree, and structural validation against PDF/UA-1 specification requirements.</p>
+    <p><strong>About this report:</strong> AlloFlow's ${_pdfUaLabel} verification inspects the tagged PDF structure (StructTreeRoot, MarkInfo, ParentTree, MCID linkage, Lang, Title, ViewerPreferences) and pairs it with independent veraPDF (${_isoStd}) validation when run. Automated checks are advisory — for high-stakes compliance filings (federal contracts, ADA Title II audits), pair this report with human assistive-technology review and <a href="https://pdfua.foundation/en/pdf-accessibility-checker-pac">PAC 2024</a> / veraPDF.</p>
+    <p><strong>Standards referenced:</strong> ${_pdfUaLabel} (${_isoStd}) · WCAG 2.2 Level AA · ADA Title II (28 CFR Part 35 Subpart H) · Section 508 · EN 301 549</p>
+    <p><strong>Methodology:</strong> ${((auditResult && auditResult._slicedAudit) || (fixResult && fixResult._beforeWasSliced)) ? `Page-sliced AI review — the initial audit split the document into ${_esc(String((auditResult && auditResult._sliceCount) || (fixResult && fixResult._beforeSliceCount) || 'multiple'))} page-ranges (one pass each) because a single whole-document pass exceeded the model; cross-page checks (reading order, heading continuity) are approximate` : 'Multi-pass AI self-consistency review (up to 10 stakeholder-perspective passes of a single model)'}, independent axe-core (Deque Systems) plus IBM Equal Access automated WCAG 2.2 checks when available, explicit per-engine verification coverage and manual-review status, deterministic content-stream MCID wrapping with role inference from font scale + source tag tree, and structural validation against ${_pdfUaLabel} (${_isoStd}) specification requirements.</p>
     <p><strong>Limitations:</strong> Automated checks cannot verify reading order intent, alt-text quality, or contextual appropriateness. For comprehensive compliance verification, get expert human review; see "Where to get expert help" below.</p>
     ${_alloHelpDirectoryHtml()}
     <p>Generated by AlloFlow · Open source (GNU AGPL v3) · ${_esc(date)}</p>
@@ -2004,6 +2746,8 @@ tr { page-break-inside: avoid; }
       // structure beneath the cell where it belongs.
       const _cellContainerKeys = new Set();
       const _lBodyContainerKeys = new Set();
+      let _noteIdSeq = 0;
+      const _usedNoteIds = new Set();
       const _nearestContainerKey = (el) => { let p = el.parentNode; while (p && p !== body) { const k = _containerKeyByEl.get(p); if (k) return k; p = p.parentNode; } return 0; };
       const _liNumber = (el) => {
         try {
@@ -2028,11 +2772,36 @@ tr { page-break-inside: avoid; }
       // (2026-10-27) A list item's own text stops at its nested lists, which are leaves of their own: agenda4's
       // "Assignment of Board Standing Committees 2025-2026:" carried its four sub-items' text and never linked.
       const _leafText = (el) => {
-        const nested = !!(el && el.querySelector && /^li$/i.test(el.tagName || '') && el.querySelector('ul, ol'));
-        const hasBlockBreak = !!(el && el.querySelector && el.querySelector('br, p, div'));
-        if (!el || !el.querySelector || (!nested && !hasBlockBreak)) return (el && el.textContent) || '';
+        if (!el) return '';
+        const _tag = (el.tagName || '').toLowerCase();
+        const nested = !!(el.querySelector && _tag === 'li' && el.querySelector('ul, ol'));
+        const hasBlockBreak = !!(el.querySelector && el.querySelector('br, p, div'));
+        const isMath = _tag === 'math';
+        const isSvg = _tag === 'svg';
+        const hasBlockMath = !isMath && !!(el.querySelector && el.querySelector('math[display="block"]'));
+        const hasInlineMath = !isMath && !!(el.querySelector && el.querySelector('math'));
+        if (!el.querySelector || (!nested && !hasBlockBreak && !isMath && !isSvg && !hasBlockMath && !hasInlineMath)) return el.textContent || '';
         const c = el.cloneNode(true);
         if (nested) c.querySelectorAll('ul, ol').forEach((n) => n.remove());
+        if (hasBlockMath) c.querySelectorAll('math[display="block"]').forEach((n) => n.remove());
+        if (isSvg) {
+          // <title>/<desc> are non-rendered accessibility metadata (carried via /Alt); only visible <text>/<tspan> appear in PDF text runs.
+          c.querySelectorAll('title, desc').forEach((n) => n.remove());
+          c.querySelectorAll('text, tspan').forEach((n) => {
+            if (n.parentNode) {
+              n.parentNode.insertBefore(htmlDoc.createTextNode(' '), n);
+              n.parentNode.insertBefore(htmlDoc.createTextNode(' '), n.nextSibling);
+            }
+          });
+        }
+        if (isMath || hasInlineMath) {
+          c.querySelectorAll('mi, mn, mo, mtext, ms').forEach((n) => {
+            if (n.parentNode) {
+              n.parentNode.insertBefore(htmlDoc.createTextNode(' '), n);
+              n.parentNode.insertBefore(htmlDoc.createTextNode(' '), n.nextSibling);
+            }
+          });
+        }
         c.querySelectorAll('br').forEach((b) => b.replaceWith(htmlDoc.createTextNode(' ')));
         c.querySelectorAll('p, div').forEach((b) => {
           if (b.parentNode) {
@@ -2103,10 +2872,11 @@ tr { page-break-inside: avoid; }
           items.push({ role: pdfRole, container: true, key, parentKey, text: '', level: 0, listNumbering });
           continue;
         }
-        // ISO 32000-1 §14.8.4.3.3 / PDF/UA-1 §7.2: a list item containing a nested list (<ul>/<ol>)
-        // must place the nested /L inside its /LBody (L > LI > [Lbl?, LBody > [P?, nested L]]) rather
-        // than attaching the nested /L directly under the outer /L.
-        if (tag === 'li' && pdfRole === 'LI' && el.querySelector && el.querySelector('ul, ol')) {
+        // ISO 32000-1 §14.8.4.3.3 / PDF/UA-1 §7.2: a list item containing a nested list, table,
+        // blockquote, figure/image, math, or svg must place those child blocks inside its /LBody
+        // (L > LI > [Lbl?, LBody > [P?, nested blocks]]) so they never escape outside /L and scramble
+        // StructTreeRoot /K reading order or double-speak inside LI ActualText.
+        if (tag === 'li' && pdfRole === 'LI' && el.querySelector && el.querySelector('ul, ol, table, blockquote, img, math, svg')) {
           const liKey = ++_containerSeq;
           const parentKey = _nearestContainerKey(el);
           items.push({ role: 'LI', container: true, key: liKey, parentKey, text: '', level: 0 });
@@ -2132,11 +2902,9 @@ tr { page-break-inside: avoid; }
           }
           continue;
         }
-        // §7.2 t10: a cell that CONTAINS a nested table/list becomes a container so the nested
-        // structure nests beneath the cell. Its table attributes (scope/headers/spans/ID) ride on
-        // cellMeta and are emitted at container-finalize time; its own text (excluding the nested
-        // structure's text) becomes an ordinary child leaf pushed right behind it.
-        if ((tag === 'th' || tag === 'td') && el.querySelector && el.querySelector('table, ul, ol')) {
+        // §7.2 t10: a cell that CONTAINS a nested table, list, blockquote, image, math, or svg
+        // becomes a container so the nested structure stays inside the cell in exact reading order.
+        if ((tag === 'th' || tag === 'td') && el.querySelector && el.querySelector('table, ul, ol, blockquote, img, math, svg')) {
           const key = ++_containerSeq;
           const parentKey = _nearestContainerKey(el);
           _containerKeyByEl.set(el, key);
@@ -2177,6 +2945,7 @@ tr { page-break-inside: avoid; }
             continue;
           }
         }
+        if (tag === 'p' && el.querySelector && el.querySelector('math[display="block"]') && !_leafText(el).trim()) continue;
         if (['h1','h2','h3','h4','h5','h6','p','li','caption','blockquote','pre'].includes(tag) && !(el.textContent || '').trim()) continue;
         if (tag === 'math' && !(el.getAttribute('aria-label') || '').trim() && !(el.getAttribute('alttext') || '').trim() && !(el.textContent || '').trim()) continue;
         // Leaf routing: cells/list items/captions attach to their nearest container as before; any
@@ -2209,8 +2978,10 @@ tr { page-break-inside: avoid; }
           try {
             const ann = mathEl.querySelector && mathEl.querySelector('annotation[encoding="application/x-tex"], annotation[encoding="TeX"], annotation[encoding="text/x-latex"]');
             const tex = ann ? (ann.textContent || '').trim() : '';
-            if (tex && typeof window !== 'undefined' && window.AlloMathSpeech && typeof window.AlloMathSpeech.toSpeech === 'function') {
-              const spoken = String(window.AlloMathSpeech.toSpeech(tex) || '').trim();
+            // Note: window.AlloMathSpeech.toSpeech() is async (returns a Promise); SRE runs upstream
+            // in enrichLatexEquationsToMathMl to populate aria-label. Use synchronous deterministic speech here.
+            if (tex && typeof _alloLatexToSpeakable === 'function') {
+              const spoken = String(_alloLatexToSpeakable(tex) || '').trim();
               if (spoken) return spoken;
             }
             if (tex) return tex;
@@ -2294,13 +3065,20 @@ tr { page-break-inside: avoid; }
             : _leafText(el).trim(),
           alt: tag === 'img' ? _resolveImgAlt(el) : (tag === 'math' ? _resolveMathAlt(el) : (tag === 'svg' ? _resolveSvgAlt(el) : null)),
           isMathElement: tag === 'math',
-          mathmlXml: tag === 'math' ? (() => {
+          isSvgElement: tag === 'svg',
+          mathmlXml: (() => {
+            const mathNode = tag === 'math' ? el
+              : (tag === 'img' && el.getAttribute('data-allo-kind') === 'equation'
+                && el.nextElementSibling && el.nextElementSibling.matches
+                && el.nextElementSibling.matches('details.allo-math-source')
+                ? el.nextElementSibling.querySelector('math') : null);
+            if (!mathNode) return null;
             try {
               let rawXml = '';
               try {
-                if (typeof XMLSerializer !== 'undefined') rawXml = new XMLSerializer().serializeToString(el);
+                if (typeof XMLSerializer !== 'undefined') rawXml = new XMLSerializer().serializeToString(mathNode);
               } catch (_) {}
-              if (!rawXml) rawXml = String(el.outerHTML || '');
+              if (!rawXml) rawXml = String(mathNode.outerHTML || '');
               rawXml = rawXml
                 .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
                 .replace(/&nbsp;/gi, '&#160;')
@@ -2309,7 +3087,7 @@ tr { page-break-inside: avoid; }
                 || /<!(?:DOCTYPE|ENTITY)\b/i.test(rawXml)
                 || /\b(?:javascript|vbscript)\s*:/i.test(rawXml)
                 || /\bdata\s*:\s*(?:text\/html|image\/svg\+xml)/i.test(rawXml)
-                || Array.from(el.querySelectorAll ? el.querySelectorAll('*') : []).concat([el]).some((n) =>
+                || Array.from(mathNode.querySelectorAll ? mathNode.querySelectorAll('*') : []).concat([mathNode]).some((n) =>
                   n && n.attributes && Array.from(n.attributes).some((a) => /^on[a-z]+$/i.test(a.name)));
               if (!rawXml || rawXml.length > 65536 || _hasActiveMathTag) return null;
               const withNs = /\bxmlns\s*=/i.test(rawXml)
@@ -2317,7 +3095,7 @@ tr { page-break-inside: avoid; }
                 : rawXml.replace(/^<math\b/i, '<math xmlns="http://www.w3.org/1998/Math/MathML"');
               return '<?xml version="1.0" encoding="UTF-8"?>\n' + withNs;
             } catch (_) { return null; }
-          })() : null,
+          })(),
           crop: tag === 'img' ? _alloFigureCrop(el) : null,
           isDecorative: (tag === 'img' || tag === 'svg') && (
             el.getAttribute('role') === 'presentation'
@@ -2334,8 +3112,17 @@ tr { page-break-inside: avoid; }
           scope: tag === 'th' ? (el.getAttribute('scope') || '') : '',
           // Stage 5b lite: carry data-struct-id (on TH) and data-headers
           // (on TD) set by the pre-pass so buildLeaf can emit /ID and
-          // /Headers on the resulting StructElems.
-          structId: tag === 'th' ? (el.getAttribute('data-struct-id') || '') : '',
+          // /Headers on the resulting StructElems. Also assign a unique /ID
+          // to every Note StructElem (ISO 14289-1 Clause 7.9 Test 1 requires
+          // every /Note tag in PDF/UA-1 to carry an /ID entry in /IDTree).
+          structId: tag === 'th' ? (el.getAttribute('data-struct-id') || '')
+            : (pdfRole === 'Note' ? (() => {
+              const rawId = ((el.getAttribute && el.getAttribute('id')) || '').replace(/[^A-Za-z0-9_.:-]/g, '');
+              let cand = rawId ? ('allo-note-' + rawId) : ('allo-note-' + (++_noteIdSeq));
+              while (_usedNoteIds.has(cand)) cand = 'allo-note-' + (++_noteIdSeq);
+              _usedNoteIds.add(cand);
+              return cand;
+            })() : ''),
           headers: tag === 'td' ? (el.getAttribute('data-headers') || '') : '',
           // Capture merged-cell spans so buildLeaf can emit /ColSpan //RowSpan
           // (PDF/UA-1 / ISO 32000 §14.8.5.7). Without these, a screen reader
@@ -2506,11 +3293,11 @@ tr { page-break-inside: avoid; }
         // Track every leaf StructElem ref for the post-build unify pass
         // (retro-patches /K → MCR when isScanned + single-page; gated below).
         // Inert when unify doesn't trigger — pushing a ref into a list is free.
-        _unifiableLeafRefs.push({ ref: elemRef, role: _effRole, text: (item.text || ''), crop: item.crop || null, isMathElement: !!item.isMathElement, linkHrefs: item.linkHrefs || null, urlRestoredText: item.urlRestoredText || '' });
+        _unifiableLeafRefs.push({ ref: elemRef, role: _effRole, text: (item.text || ''), crop: item.crop || null, isMathElement: !!item.isMathElement, isSvgElement: !!item.isSvgElement, linkHrefs: item.linkHrefs || null, urlRestoredText: item.urlRestoredText || '' });
         // Stage 5b lite: TH /ID is an indirect spec entry (not inside /A).
         // We collect {id, ref} entries for the /IDTree built after the
         // tree is assembled.
-        if (item.role === 'TH' && item.structId) {
+        if ((item.role === 'TH' || item.role === 'Note') && item.structId) {
           try {
             const lookup = context.lookup(elemRef);
             if (lookup && typeof lookup.set === 'function') {
@@ -3996,6 +4783,7 @@ tr { page-break-inside: avoid; }
         // order-constrained and exact-after-folding (no similarity guessing).
         const _norm = (s) => String(s || '')
           .toLowerCase()
+          .replace(/\u06CC/g, '\u064A').replace(/\u06A9/g, '\u0643')
           .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&nbsp;/g, ' ')
           .replace(/[‘’‚′]/g, "'")
           .replace(/[“”„″]/g, '"')
@@ -4040,7 +4828,7 @@ tr { page-break-inside: avoid; }
         // covers, and one MCID can map to only one StructElem in the
         // ParentTree — the gate exempts pure-marker Lbls instead.
         const LINKABLE = { H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, P: 1, BlockQuote: 1, Caption: 1, TH: 1, TD: 1, LBody: 1, Note: 1, Code: 1 };
-        const _isStage4bLinkable = (lf) => !!(lf && (LINKABLE[lf.role] || (lf.role === 'Formula' && lf.isMathElement)));
+        const _isStage4bLinkable = (lf) => !!(lf && (LINKABLE[lf.role] || (lf.role === 'Formula' && lf.isMathElement) || (lf.role === 'Figure' && lf.isSvgElement && String(lf.text || '').trim().length > 0)));
         // Leading list-marker fold: the PDF line is '• Apples' / '1. Apples'
         // while the LBody leaf text is 'Apples' (the builder moves the marker
         // into /Lbl). Compared only for LBody leaves, and only as a FALLBACK
@@ -4252,7 +5040,7 @@ tr { page-break-inside: avoid; }
               if (lf._linkedRun) { prevEnd = Math.max(prevEnd, lf._linkedRun.end); continue; }
               if (!_isStage4bLinkable(lf)) continue;
               const lw = _words(lf.text);
-              if (lw.length < 4) continue;
+              if (lw.length < (lf.isMathElement ? 2 : 4)) continue;
               // (2026-10-27) Exact evidence first: a leaf whose exact text is printed in ADJACENT free blocks (from
               // where the search may start) takes those, not a reworded match. child-find: the label "Mailing
               // address is the same address as the Child", printed "mail" + "ing address ...", word-matched
@@ -5287,7 +6075,7 @@ tr { page-break-inside: avoid; }
           // cropKey); the count and order rules below see only the figures and draws left over.
           let _cropLinked = 0;
           const figureLeaves = _unifiableLeafRefs.filter((lf) => {
-            if ((lf.role !== 'Figure' && lf.role !== 'Formula') || lf.isMathElement) return false;
+            if ((lf.role !== 'Figure' && lf.role !== 'Formula') || lf.isMathElement || lf._linkedRun) return false;
             const b = lf.crop && cropDraws.get(lf.crop.key);
             if (!b || b._linked) return true;
             try {

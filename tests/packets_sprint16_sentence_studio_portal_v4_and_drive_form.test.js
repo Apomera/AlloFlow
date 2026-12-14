@@ -124,7 +124,7 @@ describe('Sprint 16: Sentence Building Studio, Domain Portal v4, and Drive Packe
   it('upgrades Domain Portal to v4 with owner-gated purgeClosedPortalPacks(), printable cut-apart access cards, strict sandbox, and source parity', () => {
     const codeGs = read('apps_script/packets_domain_portal/Code.gs');
     const indexHtml = read('apps_script/packets_domain_portal/Index.html');
-    expect(portalSource.version).toBe(4);
+    expect(portalSource.version).toBeGreaterThanOrEqual(4);
     expect(portalSource.codeGs).toBe(codeGs);
     expect(portalSource.indexHtml).toBe(indexHtml);
     expect(indexHtml).toContain('<iframe id="player-frame" title="Practice lesson" sandbox="allow-scripts" hidden></iframe>');

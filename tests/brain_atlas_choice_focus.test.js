@@ -12,6 +12,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resetStemLab, loadTool, renderTool } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const FILE = 'stem_lab/stem_tool_brainatlas.js';
 const render = (state) => renderTool('brainAtlas', { brainAtlas: state || {} });
@@ -34,8 +35,7 @@ describe('brainAtlas choices keep keyboard focus after answering', () => {
     expect(choices.length).toBe(4);
     expect(html).toMatch(/aria-disabled="true"[^>]*data-brainatlas-headline-choice/);
     // the answered row must not carry the HTML disabled attribute
-    const row = html.slice(html.indexOf('data-brainatlas-headline-choice'));
-    const upToFeedback = row.slice(0, row.indexOf('data-brainatlas-headline-feedback'));
+    const upToFeedback = sliceBetween(html, 'data-brainatlas-headline-choice', 'data-brainatlas-headline-feedback', { label: 'answered headline choices' });
     expect(upToFeedback).not.toMatch(/\sdisabled(=|\s|>)/);
   });
 
@@ -48,17 +48,18 @@ describe('brainAtlas choices keep keyboard focus after answering', () => {
     const html = render({ view: 'stimulate', stimIdx: 0, stimFeedback: { chosen: 0, correct: false } });
     expect(html).toMatch(/role="radio"/);
     expect(html).toMatch(/aria-disabled="true"/);
-    const panel = html.slice(html.indexOf('Predict the effect of stimulation'));
+    const panel = sliceBetween(html, 'Predict the effect of stimulation', null, { label: 'stimulation lab panel' });
     expect(panel.slice(0, 2000)).not.toMatch(/\sdisabled(=|\s|>)/);
   });
 
   it('a second click cannot overwrite a locked answer', () => {
     const src = readFileSync(FILE, 'utf8');
     // headline: guard runs before the state write
-    const headline = src.slice(src.indexOf('data-brainatlas-headline-choice'), src.indexOf('data-brainatlas-headline-feedback'));
+    const headline = sliceBetween(src, 'data-brainatlas-headline-choice', 'data-brainatlas-headline-feedback', { file: FILE });
     expect(headline).toMatch(/if \(hlShow\) return;[\s\S]{0,120}mythHeadlineFeedback/);
     // stimulation lab: same shape
-    const stim = src.slice(src.indexOf("upd('stimFeedback'") - 200, src.indexOf("upd('stimFeedback'") + 80);
+    const stimAt = indexOfOrThrow(src, "upd('stimFeedback'", { file: FILE });
+    const stim = src.slice(Math.max(0, stimAt - 200), stimAt + 80);
     expect(stim).toContain('if (show) return;');
   });
 });

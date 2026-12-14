@@ -108,6 +108,7 @@ function _alloW2DT(key, english, params) {
   }
   return out;
 }
+const tr = _alloW2DT;
 const _pic_genId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 const _pic_normalizeGuess = (s) => String(s || "").toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, " ").trim();
 const _pic_guessLooksRight = (guess, concept) => {
@@ -3452,9 +3453,9 @@ Return ONLY a JSON object: { "concepts": ["concept 1", "concept 2", ...] }`;
             }
           }, 1500);
         }
-        if (typeof addToast === "function") addToast(_alloW2DT("pictionary.ui.round_debrief_downloaded", "Round debrief HTML downloaded."), "success");
+        if (typeof addToast === "function") addToast(tr("pictionary.ui.round_debrief_downloaded", "Round debrief HTML downloaded."), "success");
       } catch (_) {
-        if (typeof addToast === "function") addToast(_alloW2DT("pictionary.ui.round_debrief_download_failed", "Could not download the round debrief."), "error");
+        if (typeof addToast === "function") addToast(tr("pictionary.ui.round_debrief_download_failed", "Could not download the round debrief."), "error");
       }
     }, className: "min-h-11 px-3.5 py-2 text-xs font-bold rounded-full border border-emerald-700 bg-white text-emerald-900 hover:bg-emerald-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1" }, _alloW2DT("pictionary.ui.export_round_debrief_html", "Export debrief (HTML)")))) : null), activityMode === PICTIONARY_ACTIVITY_MODE ? /* @__PURE__ */ React.createElement("div", { className: "bg-white border border-slate-200 rounded-xl p-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 mb-2 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs font-bold uppercase tracking-wider text-slate-700" }, _alloW2DT("pictionary.ui.guesses", "Guesses ("), guessFeed.length, ")"), flaggedNearMisses.length > 0 ? /* @__PURE__ */ React.createElement("span", { className: "text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5" }, _alloW2DT("pictionary.ui.near_misses_flagged", "Near-misses flagged: {v1}", { v1: flaggedNearMisses.length })) : null), mutedUids.length > 0 ? /* @__PURE__ */ React.createElement("div", { className: "mb-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold text-slate-700" }, _alloW2DT("pictionary.ui.muted_guessers", "Muted ({v1}):", { v1: mutedUids.length })), mutedUids.map((uid) => {
       const label = projectorMode ? _alloW2DT("pictionary.ui.student", "Student") : roster[uid] && roster[uid].name || connectedGuests[uid] || _alloW2DT("pictionary.ui.student", "Student");

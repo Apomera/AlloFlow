@@ -1,11 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
-const host = readFileSync(process.env.ALLO_ANTI_CANDIDATE || 'AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
-const start = host.indexOf('  useEffect(() => {\n    if (!lzLoaded) return;');
-const end = host.indexOf('  const offlineHistoryWriteRef =', start);
-if (start < 0 || end < start) throw Error('Missing local recovery effect');
-const effect = host.slice(start, end);
+const HOST_FILE = process.env.ALLO_ANTI_CANDIDATE || 'AlloFlowANTI.txt';
+const host = readFileSync(HOST_FILE, 'utf8').replace(/\r\n/g, '\n');
+const effect = sliceBetween(host, '  useEffect(() => {\n    if (!lzLoaded) return;', '  const offlineHistoryWriteRef =', { file: HOST_FILE, label: 'local recovery effect' });
 const packet = [{ id: 'homework-A', type: 'simplified', data: 'Delivered reading' }];
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 
@@ -64,17 +63,14 @@ describe('student-entry recovery and homework startup', () => {
 
 describe('production startup history upgrade tracking', () => {
   function bridge(items) {
-    const a = host.indexOf('  const bootHistoryHydrationRef = useRef(null);');
-    const b = host.indexOf('  useEffect(() => {\n    if (!lzLoaded) return;', a);
-    const h = host.indexOf('function _alloRehydrateShimHistory(items) {');
-    const e = host.indexOf('\n}', h) + 2;
-    if (a < 0 || b < a || h < 0 || e < h) throw Error('Missing startup upgrade bridge');
+    const bridgeSrc = sliceBetween(host, '  const bootHistoryHydrationRef = useRef(null);', '  useEffect(() => {\n    if (!lzLoaded) return;', { file: HOST_FILE, label: 'startup upgrade bridge' });
+    const shimSrc = sliceBetween(host, 'function _alloRehydrateShimHistory(items) {', '\n}', { file: HOST_FILE, includeEnd: true });
     let current = items, cleanup; const window = new EventTarget();
     const hydrateHistory = vi.fn(rows => rows.map(item => ({ ...item, data: 'Normalized reading', dataEncoding: 'text/v1' })));
-    const normalize = new Function('hydrateHistory', host.slice(h, e) + '; return _alloRehydrateShimHistory;')(hydrateHistory);
+    const normalize = new Function('hydrateHistory', shimSrc + '; return _alloRehydrateShimHistory;')(hydrateHistory);
     const setHistory = vi.fn(update => { current = update(current); });
     const canonicalize = vi.fn(rows => rows.map(item => ({ ...item, artifactInstanceId: 'canonical-instance' })));
-    const ref = new Function('window', 'useRef', 'useEffect', '_setHistory', '_alloRehydrateShimHistory', 'normalizeArtifactInstanceIds', host.slice(a, b) + '\nreturn bootHistoryHydrationRef;')(
+    const ref = new Function('window', 'useRef', 'useEffect', '_setHistory', '_alloRehydrateShimHistory', 'normalizeArtifactInstanceIds', bridgeSrc + '\nreturn bootHistoryHydrationRef;')(
       window, value => ({ current: value }), fn => { cleanup = fn(); }, setHistory, normalize, canonicalize,
     );
     return { ref, setHistory, get current() { return current; }, upgrade: () => window.dispatchEvent(new Event('allo-firestore-sync-upgraded')), cleanup: () => cleanup() };

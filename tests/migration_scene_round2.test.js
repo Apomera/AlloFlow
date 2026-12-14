@@ -2,17 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const THREE = require('../vendor/three-r128/three.min.js');
-let source = fs.readFileSync(path.join(process.cwd(), 'stem_lab/stem_tool_migration.js'), 'utf8');
-const anatomyStart = source.indexOf('      function createMigrationWingGeometry(');
-const anatomyEnd = source.indexOf('      function migrationFormationPositions(', anatomyStart);
-const anatomy = new Function(source.slice(anatomyStart, anatomyEnd) + '\nreturn { createMigrationFlyer, createMigrationAnatomyMarkers };')();
+const FILE = 'stem_lab/stem_tool_migration.js';
+let source = fs.readFileSync(path.join(process.cwd(), FILE), 'utf8');
+const anatomy = new Function(sliceBetween(source, '      function createMigrationWingGeometry(', '      function migrationFormationPositions(', { file: FILE }) + '\nreturn { createMigrationFlyer, createMigrationAnatomyMarkers };')();
 
-const speedVectorStart = source.indexOf('      function createMigrationSpeedVectors(');
-const speedVectorEnd = source.indexOf('      function initMigrationFlightScene(', speedVectorStart);
-const createSpeedVectors = new Function(source.slice(speedVectorStart, speedVectorEnd) + '\nreturn createMigrationSpeedVectors;')();
+const createSpeedVectors = new Function(sliceBetween(source, '      function createMigrationSpeedVectors(', '      function initMigrationFlightScene(', { file: FILE }) + '\nreturn createMigrationSpeedVectors;')();
 
 function fixture(id = 'canada_goose', count = 1) {
   const scene = new THREE.Scene();
@@ -26,9 +24,8 @@ function fixture(id = 'canada_goose', count = 1) {
     flockRoot.add(flyer);
     engine.flyers.push(flyer);
   }
-  const overlayStart = source.indexOf('          var WAKE_BIRDS = 5;');
-  const overlayEnd = source.indexOf('          engine.rebuildFlock =', overlayStart);
-  new Function('THREE', 'scene', 'flockRoot', 'engine', 'createMigrationAnatomyMarkers', 'createMigrationSpeedVectors', source.slice(overlayStart, overlayEnd))(THREE, scene, flockRoot, engine, anatomy.createMigrationAnatomyMarkers, createSpeedVectors);
+  const overlaySrc = sliceBetween(source, '          var WAKE_BIRDS = 5;', '          engine.rebuildFlock =', { file: FILE });
+  new Function('THREE', 'scene', 'flockRoot', 'engine', 'createMigrationAnatomyMarkers', 'createMigrationSpeedVectors', overlaySrc)(THREE, scene, flockRoot, engine, anatomy.createMigrationAnatomyMarkers, createSpeedVectors);
   return { scene, flockRoot, engine };
 }
 

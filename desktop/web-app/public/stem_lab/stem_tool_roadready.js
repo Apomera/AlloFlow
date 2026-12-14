@@ -6955,7 +6955,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var info = gl && typeof gl.getExtension === 'function' ? gl.getExtension('WEBGL_debug_renderer_info') : null;
       var name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : null;
       if (typeof name === 'string' && name) env.renderer = name.slice(0, 160);
-    } catch (e2) {}
+    } catch (e2) { env.renderer = env.renderer || null; }
     try { var lose = gl && typeof gl.getExtension === 'function' ? gl.getExtension('WEBGL_lose_context') : null; if (lose) lose.loseContext(); } catch (e3) {}
     var profile = rrGfxProfileDevice(env);
     try { if (w) w.__rrGfxDevice = profile; } catch (e4) {}
@@ -13818,10 +13818,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               else if (bi.nudge || (bsev !== 'low' && bsev !== 'none')) l1Insp.nudge = true;
             }
             mark('L1', l1Insp, (l1Buffered && typeof l1Buffered === 'object') ? l1Buffered : (l1Out && typeof l1Out === 'object' ? l1Out : null));
-          } catch (l1Err) { /* L1 error never blocks L2-L4 */ }
+          } catch (l1Err) { console.warn('[RoadReady] L1 safety check failed:', l1Err && l1Err.name || 'Error'); }
         }
       }
-    } catch (l1Outer) { /* ignore */ }
+    } catch (l1OuterErr) { console.warn('[RoadReady] L1 safety wrapper failed:', l1OuterErr && l1OuterErr.name || 'Error'); }
     // Layer 2: scanForCrisis
     try {
       var shared = (win.__alloShared && typeof win.__alloShared === 'object') ? win.__alloShared : null;
@@ -13965,7 +13965,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (rec && typeof rec === 'object' && !Array.isArray(rec)) out[pid] = _rrSafeCopy(rec);
         }
       }
-    } catch (e) { /* storage blocked */ }
+    } catch (e) { console.warn('[RoadReady] XP lock storage read failed:', e && e.name || 'Error'); }
     return out;
   }
   function _rrWriteLsXpLocks(pid, labKey) {
@@ -13981,7 +13981,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         if (_rrIsSafeKey(pids[i])) plain[pids[i]] = _rrSafeMerge({}, all[pids[i]]);
       }
       localStorage.setItem(_RR_LAB_XP_LS_KEY, JSON.stringify(plain));
-    } catch (e) { /* storage blocked */ }
+    } catch (e) { console.warn('[RoadReady] XP lock storage write failed:', e && e.name || 'Error'); }
   }
   function _rrIsLabXpLocked(c, labKey, persistedByProfile) {
     if (!_rrIsSafeKey(labKey)) return false;
@@ -14426,7 +14426,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (typeof window !== 'undefined' && window.__alloflowRoadReady && window.__alloflowRoadReady.permitMastery) {
             savedMastery = window.__alloflowRoadReady.permitMastery;
           }
-        } catch (e) {}
+        } catch (e) { savedMastery = null; console.warn('[RoadReady] saved permit mastery read failed:', e && e.name || 'Error'); }
         if (!savedMastery) savedMastery = lsGet('roadReady.permitMastery.v1', null);
         if (savedMastery && d.permitMastery === undefined) upd('permitMastery', savedMastery);
       }, []);
@@ -14512,7 +14512,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (rrNow === undefined && rrNextJson === '{}') return;
           if (rrNextJson !== JSON.stringify(rrNow)) upd('permitMastery', rrNext);
           if (rrNextJson !== JSON.stringify(rrDev)) lsSet('roadReady.permitMastery.v1', rrNext);
-        } catch (e) {}
+        } catch (e) { console.warn('[RoadReady] permit mastery sync failed:', e && e.name || 'Error'); }
       }, [d.permitMastery, rrHostPersisted, rrPermitLangSig]);
       // Whether this device keeps progress after the page closes (rrDeviceKeeps). Asked again when the
       // app's device storage reports in or a write fails, so no message promises a save that is not made.
@@ -14610,7 +14610,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var instructorTTSOpts = function() {
         var opts = {};
         var narration = null;
-        try { narration = localStorage.getItem('alloflow_canvas_narrate'); } catch (e) {}
+        try { narration = localStorage.getItem('alloflow_canvas_narrate'); } catch (e) { narration = null; }
         if (narration == null) opts.force = true;
         try {
           if (!instructorAbortRef.current && typeof AbortController !== 'undefined') instructorAbortRef.current = new AbortController();
@@ -14645,7 +14645,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var lm2 = localStorage.getItem('allo_global_muted');
               if (lm1 === '1' || lm1 === 'true' || lm2 === '1' || lm2 === 'true') return true;
             }
-          } catch (storageErr) { /* storage blocked: not a mute signal */ }
+          } catch (storageErr) { return false; }
           return false;
         } catch (e) { return true; }
       };
@@ -14963,6 +14963,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             cvs.width = window.innerWidth;
             cvs.height = window.innerHeight;
             var cctx = cvs.getContext('2d');
+            if (!cctx) return;
             var parts = [];
             var colors = ['#fbbf24','#f472b6','#a78bfa','#22d3ee','#4ade80','#ef4444','#f97316'];
             for (var pi = 0; pi < 120; pi++) {
@@ -15811,7 +15812,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         if (prev && prev.pid === _rrPid && prev.sig === _rrCrisisSig) return;
         _rrCrisisEmittedRef.current = { pid: _rrPid, sig: _rrCrisisSig };
         if (latestCtx && typeof latestCtx.onSafetyFlag === 'function') {
-          try { latestCtx.onSafetyFlag(payload); } catch (eFlag) { /* isolate host callback */ }
+          try { latestCtx.onSafetyFlag(payload); } catch (flagErr) { console.warn('[RoadReady] safety flag callback failed:', flagErr && flagErr.name || 'Error'); }
         }
       }, [_rrCrisisSig]);
       var _rrRenderCrisisBanner = function() {
@@ -16415,7 +16416,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
             }, 1500);
           }
-        } catch (e) { /* audio unavailable */ }
+        } catch (e) { if (audioRef.current) audioRef.current.ctx = null; }
         // Start position: on the road, right lane, heading north, away from intersections
         // Start position: right lane, heading north, away from intersections
         var startY = Math.floor(MAP_SIZE * 0.85);

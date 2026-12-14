@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (name) => fs.readFileSync(path.join(process.cwd(), name), 'utf8');
 const viewSource = read('view_persona_chat_source.jsx');
@@ -20,8 +21,8 @@ describe('Persona interview UI resilience', () => {
   });
 
   it('keeps panel choices visible until core accepts a valid, non-duplicate turn', () => {
-    const uiHandlerStart = viewSource.indexOf('var _handlePanelChoice = function (option)');
-    const uiHandlerEnd = viewSource.indexOf('var _openPersonaSummary = function', uiHandlerStart);
+    const uiHandlerStart = indexOfOrThrow(viewSource, 'var _handlePanelChoice = function (option)');
+    const uiHandlerEnd = indexOfOrThrow(viewSource, 'var _openPersonaSummary = function', { from: uiHandlerStart });
     const uiHandler = viewSource.slice(uiHandlerStart, uiHandlerEnd);
     expect(uiHandlerStart).toBeGreaterThanOrEqual(0);
     expect(uiHandler).toContain('setPanelChoicePending(true)');
@@ -29,8 +30,8 @@ describe('Persona interview UI resilience', () => {
     expect(uiHandler).not.toContain('setPersonaState');
     expect(uiHandler).not.toContain('panelSuggestions: []');
 
-    const coreHandlerStart = personaCoreSource.indexOf('const handlePanelChatSubmit = async');
-    const coreHandlerEnd = personaCoreSource.indexOf('// ─── handlePersonaChatSubmit', coreHandlerStart);
+    const coreHandlerStart = indexOfOrThrow(personaCoreSource, 'const handlePanelChatSubmit = async');
+    const coreHandlerEnd = indexOfOrThrow(personaCoreSource, '// ─── handlePersonaChatSubmit', { from: coreHandlerStart });
     const coreHandler = personaCoreSource.slice(coreHandlerStart, coreHandlerEnd);
     const choiceGuard = coreHandler.indexOf("if (!isPersonaFreeResponse && (!fromSuggestion || !allowedPanelChoices.includes(userText.trim())))");
     const busyGuard = coreHandler.indexOf('if (personaState.isLoading || activeTurnRequest) return;');
@@ -71,8 +72,8 @@ describe('Persona interview UI resilience', () => {
   });
 
   it('lets nested dialogs consume Escape without closing the parent interview', () => {
-    const outerHandlerStart = viewSource.indexOf('var handleDialogKeyDown = function (event)');
-    const outerHandlerEnd = viewSource.indexOf("dialog.addEventListener('keydown', handleDialogKeyDown)", outerHandlerStart);
+    const outerHandlerStart = indexOfOrThrow(viewSource, 'var handleDialogKeyDown = function (event)');
+    const outerHandlerEnd = indexOfOrThrow(viewSource, "dialog.addEventListener('keydown', handleDialogKeyDown)", { from: outerHandlerStart });
     const outerHandler = viewSource.slice(outerHandlerStart, outerHandlerEnd);
     expect(outerHandler).toContain("event.target.closest('[data-persona-definition-dialog], [data-persona-reflection-dialog], [data-persona-summary-dialog], [data-persona-archive-dialog]')");
     expect(outerHandler.indexOf('return;')).toBeLessThan(outerHandler.indexOf('personaCloseHandlerRef.current()'));
@@ -83,8 +84,8 @@ describe('Persona interview UI resilience', () => {
     expect(reflectionScope).toBeGreaterThan(summaryScope);
     expect(definitionScope).toBeGreaterThan(reflectionScope);
 
-    const reflectionStart = viewSource.indexOf('{isPersonaReflectionOpen && (');
-    const summaryStart = viewSource.indexOf('{isPersonaSummaryOpen && (');
+    const reflectionStart = indexOfOrThrow(viewSource, '{isPersonaReflectionOpen && (');
+    const summaryStart = indexOfOrThrow(viewSource, '{isPersonaSummaryOpen && (');
     const reflectionDialog = viewSource.slice(reflectionStart, summaryStart);
     const summaryDialog = viewSource.slice(summaryStart);
     expect(reflectionDialog).toContain("if (e.key === 'Escape' && !reflectionBusy)");
@@ -99,8 +100,8 @@ describe('Persona interview UI resilience', () => {
     expect(viewSource).toContain('var personaSummaryDialogRef = React.useRef(null)');
     expect(viewSource).toContain('var personaSummaryReturnFocusRef = React.useRef(null)');
     expect(viewSource).toContain('ref={personaSummaryDialogRef}');
-    const effectStart = viewSource.indexOf('if (!isPersonaSummaryOpen) return undefined;');
-    const effectEnd = viewSource.indexOf('}, [isPersonaSummaryOpen]);', effectStart);
+    const effectStart = indexOfOrThrow(viewSource, 'if (!isPersonaSummaryOpen) return undefined;');
+    const effectEnd = indexOfOrThrow(viewSource, '}, [isPersonaSummaryOpen]);', { from: effectStart });
     const focusEffect = viewSource.slice(effectStart, effectEnd);
     expect(effectStart).toBeGreaterThanOrEqual(0);
     expect(focusEffect).toContain('personaSummaryReturnFocusRef.current = document.activeElement');
@@ -153,8 +154,8 @@ describe('Persona interview UI resilience', () => {
     expect(viewSource).toContain('_dsTopicSparkCount, _dsSuggestionFingerprint');
     expect(viewSource).toContain("while (chatHistory.length && chatHistory[chatHistory.length - 1].role === 'user') chatHistory.pop();");
     expect(viewSource).toContain('if (!_personaSnapshotEnabled || personaState.isLoading || (_dsChatLen < 2 && !_dsRoleSwapSanitized) || personaResumeOffer)');
-    const resumeStart = viewSource.indexOf('var _handleResumeSnapshot = function ()');
-    const resumeEnd = viewSource.indexOf('var _handleDiscardSnapshot', resumeStart);
+    const resumeStart = indexOfOrThrow(viewSource, 'var _handleResumeSnapshot = function ()');
+    const resumeEnd = indexOfOrThrow(viewSource, 'var _handleDiscardSnapshot', { from: resumeStart });
     const resumeHandler = viewSource.slice(resumeStart, resumeEnd);
     expect(resumeHandler).toContain('stopPlayback()');
     expect(resumeHandler).toContain('setPersonaAutoRead(false)');

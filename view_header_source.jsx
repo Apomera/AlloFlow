@@ -534,6 +534,17 @@ function HeaderBar(props) {
     gemini: 'Sends each completed spoken turn to Gemini for cloud transcription. Requires internet access and a configured Gemini key.',
     off: 'Voice input and hands-free listening stay off. Spoken output remains available.'
   };
+  const tr = (key, fallback, params) => {
+    let out = fallback;
+    try {
+      const value = params !== undefined ? t(key, params) : t(key);
+      if (typeof value === 'string' && value && value !== key) out = value;
+    } catch (_) {}
+    if (params && typeof params === 'object' && typeof out === 'string') {
+      return out.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(params, k) ? String(params[k]) : m));
+    }
+    return out;
+  };
   const chooseVoiceInputEngine = (value) => {
     const next = ['auto', 'whisper', 'webspeech', 'gemini', 'off'].includes(value) ? value : 'auto';
     setVoiceInputEngine(next);
@@ -553,9 +564,9 @@ function HeaderBar(props) {
       if (next === 'off') {
         if (shared && typeof shared.stopActiveVoiceSession === 'function') shared.stopActiveVoiceSession('voice-input-off');
         else if (wasListening && loop && typeof loop.stop === 'function') loop.stop();
-        if (wasListening && typeof addToast === 'function') addToast(t('header.voice_input_stopped') || 'Voice input is off and the active listening session was stopped.', 'info');
+        if (wasListening && typeof addToast === 'function') addToast(tr('header.voice_input_stopped', 'Voice input is off and the active listening session was stopped.'), 'info');
       } else if (wasListening && typeof addToast === 'function') {
-        addToast(t('header.voice_input_changes_next_start') || 'Voice-input changes apply the next time listening starts.', 'info');
+        addToast(tr('header.voice_input_changes_next_start', 'Voice-input changes apply the next time listening starts.'), 'info');
       }
     } catch (_) {}
   };
@@ -573,7 +584,7 @@ function HeaderBar(props) {
     const ask = String(pollAsk || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/<\s*\/?\s*UNTRUSTED_[A-Z0-9_]*\b[^>]*>/gi, '[tag]').trim().slice(0, 600);
     if (!ask || pollAiBusy) return;
     if (!_aiUsable('text', win && win.callGemini)) {
-      if (typeof addToast === 'function') addToast(t('header.assistant_unavailable_type_options') || 'The assistant is not available right now. You can still type the options yourself.', 'info');
+      if (typeof addToast === 'function') addToast(tr('header.assistant_unavailable_type_options', 'The assistant is not available right now. You can still type the options yourself.'), 'info');
       return;
     }
     setPollAiBusy(true);
@@ -594,13 +605,13 @@ function HeaderBar(props) {
         .filter(Boolean)
         .slice(0, 12);
       if (!lines.length) {
-        if (typeof addToast === 'function') addToast(t('header.assistant_no_times') || 'The assistant did not suggest any times. Try describing the window you have in mind.', 'info');
+        if (typeof addToast === 'function') addToast(tr('header.assistant_no_times', 'The assistant did not suggest any times. Try describing the window you have in mind.'), 'info');
         return;
       }
       setSharedAssignmentActivity(previous => ({ ...(previous || {}), optionsText: lines.join('\n') }));
-      if (typeof addToast === 'function') addToast(t('header.suggested_options', { count: lines.length }) || ('Suggested ' + lines.length + ' options. Edit them before you share.'), 'success');
+      if (typeof addToast === 'function') addToast(tr('header.suggested_options', 'Suggested {count} options. Edit them before you share.', { count: lines.length }), 'success');
     } catch (error) {
-      if (typeof addToast === 'function') addToast((t('header.suggest_times_failed') || 'Could not suggest times: {error}').replace('{error}', (error && error.message) || 'unknown'), 'error');
+      if (typeof addToast === 'function') addToast(tr('header.suggest_times_failed', 'Could not suggest times: {error}', { error: (error && error.message) || 'unknown' }), 'error');
     } finally {
       setPollAiBusy(false);
     }
@@ -839,7 +850,8 @@ function HeaderBar(props) {
     leaveLessonMapForGuided();
     setShowSetupPathMenu(false);
     setShowWizard(false);
-    if (typeof addToast === 'function') addToast(t('guided.started_from_header') || 'Guided Mode started.', 'success');
+    const tt = (k, fb) => { const v = typeof t === 'function' ? t(k) : ''; return typeof v === 'string' && v && v !== k ? v : fb; };
+    if (typeof addToast === 'function') addToast(tt('guided.started_from_header', 'Guided Mode started.'), 'success');
   };
   const startGuidedModeFromHeader = () => {
     if (!canUseTeacherGuidedMode) return;
@@ -848,7 +860,8 @@ function HeaderBar(props) {
     leaveLessonMapForGuided();
     setShowSetupPathMenu(false);
     setShowWizard(false);
-    if (typeof addToast === 'function') addToast(t('guided.resumed') || 'Resumed your guided tutorial.', 'success');
+    const tt = (k, fb) => { const v = typeof t === 'function' ? t(k) : ''; return typeof v === 'string' && v && v !== k ? v : fb; };
+    if (typeof addToast === 'function') addToast(tt('guided.resumed', 'Resumed your guided tutorial.'), 'success');
   };
   const isDesktopBundledApp = typeof window !== 'undefined' && !!window._isDesktopBundledApp;
   const isLocalVoiceMode = ai?._ttsProvider === 'local'
@@ -901,15 +914,15 @@ function HeaderBar(props) {
     setKokoroDownloading(true);
     addToast(
       kokoroCapability.isIOS
-        ? (t('header.voice_kokoro_downloading_ios') || 'Getting the on-device voice (88 MB). It reads offline afterwards, though this browser may ask for it again after a few weeks unused.')
-        : (t('header.voice_kokoro_downloading') || 'Getting the on-device voice (88 MB, one time). You can keep working.'),
+        ? tr('header.voice_kokoro_downloading_ios', 'Getting the on-device voice (88 MB). It reads offline afterwards, though this browser may ask for it again after a few weeks unused.')
+        : tr('header.voice_kokoro_downloading', 'Getting the on-device voice (88 MB, one time). You can keep working.'),
       'info'
     );
     Promise.resolve().then(() => window.__loadKokoroTTS()).then(ok => {
-      if (ok) addToast(t('header.voice_kokoro_ready_toast') || 'On-device voice ready. It is saved on this device.', 'success');
-      else addToast(t('header.voice_kokoro_failed_toast') || 'The on-device voice could not be prepared. Retry the download or select another spoken-output voice.', 'error');
+      if (ok) addToast(tr('header.voice_kokoro_ready_toast', 'On-device voice ready. It is saved on this device.'), 'success');
+      else addToast(tr('header.voice_kokoro_failed_toast', 'The on-device voice could not be prepared. Retry the download or select another spoken-output voice.'), 'error');
     }).catch(() => {
-      addToast(t('header.voice_kokoro_failed_toast') || 'The on-device voice could not be prepared. Retry the download or select another spoken-output voice.', 'error');
+      addToast(tr('header.voice_kokoro_failed_toast', 'The on-device voice could not be prepared. Retry the download or select another spoken-output voice.'), 'error');
     }).finally(() => {
       window.__kokoroTTSDownloading = false;
       window.__kokoroLoadUserInitiated = false;
@@ -972,7 +985,7 @@ function HeaderBar(props) {
       try { win?.dispatchEvent?.(new win.CustomEvent('alloflow:tts-config-updated', { detail: { piperOutputLanguages: next } })); } catch (_) {}
       return true;
     } catch (_) {
-      addToast(voiceText('audio_setting_save_failed', 'Could not save this audio setting.'), 'error');
+      addToast(tr('header.audio_setting_save_failed', 'Could not save this audio setting.'), 'error');
       return false;
     }
   };
@@ -994,9 +1007,14 @@ function HeaderBar(props) {
   }, [showVoiceSettings, kokoroCapability.ok, allPiperLanguages, loadPiper]);
   const startPiperLangDownload = async (langCode, langLabel) => {
     if (!langCode || piperDownloadingLang || !kokoroCapability.ok) return;
+    const tt = (k, fb, p) => {
+      let out = fb;
+      try { const v = typeof t === 'function' ? t(k, p) : ''; if (typeof v === 'string' && v && v !== k) out = v; } catch (_) {}
+      return p && typeof out === 'string' ? out.replace(/\{(\w+)\}/g, (m, n) => (Object.prototype.hasOwnProperty.call(p, n) ? String(p[n]) : m)) : out;
+    };
     setPiperDownloadingLang(langCode);
     setPiperDownloadPct(5);
-    addToast(t('header.piper_downloading_toast', { lang: langLabel || langCode }) || `Downloading offline ${langLabel || langCode} voice (~30–60 MB, one time). You can keep working.`, 'info');
+    addToast(tt('header.piper_downloading_toast', 'Downloading offline {lang} voice (~30–60 MB, one time). You can keep working.', { lang: langLabel || langCode }), 'info');
     try {
       const piper = await loadPiper();
       const ok = await piper?.preloadLanguage?.(langCode, {
@@ -1004,13 +1022,13 @@ function HeaderBar(props) {
       });
       if (ok) {
         setPiperSavedByLang(prev => ({ ...prev, [langCode]: true }));
-        addToast(t('header.piper_ready_toast', { lang: langLabel || langCode }) || `Offline ${langLabel || langCode} voice is ready and saved on this device.`, 'success');
+        addToast(tt('header.piper_ready_toast', 'Offline {lang} voice is ready and saved on this device.', { lang: langLabel || langCode }), 'success');
         return true;
       } else {
-        addToast(t('header.piper_download_failed_toast', { lang: langLabel || langCode }) || `Could not download the offline ${langLabel || langCode} voice. Cloud or device voices remain available.`, 'error');
+        addToast(tt('header.piper_download_failed_toast', 'Could not download the offline {lang} voice. Cloud or device voices remain available.', { lang: langLabel || langCode }), 'error');
       }
     } catch (_) {
-      addToast(t('header.piper_download_failed_toast', { lang: langLabel || langCode }) || `Could not download the offline ${langLabel || langCode} voice. Cloud or device voices remain available.`, 'error');
+      addToast(tt('header.piper_download_failed_toast', 'Could not download the offline {lang} voice. Cloud or device voices remain available.', { lang: langLabel || langCode }), 'error');
     } finally {
       setPiperDownloadingLang('');
       setPiperDownloadPct(0);
@@ -1019,6 +1037,11 @@ function HeaderBar(props) {
   };
   const removePiperLangDownload = async (langCode, langLabel) => {
     if (!langCode || piperRemovingLang) return;
+    const tt = (k, fb, p) => {
+      let out = fb;
+      try { const v = typeof t === 'function' ? t(k, p) : ''; if (typeof v === 'string' && v && v !== k) out = v; } catch (_) {}
+      return p && typeof out === 'string' ? out.replace(/\{(\w+)\}/g, (m, n) => (Object.prototype.hasOwnProperty.call(p, n) ? String(p[n]) : m)) : out;
+    };
     setPiperRemovingLang(langCode);
     try {
       const piper = await loadPiper();
@@ -1026,10 +1049,10 @@ function HeaderBar(props) {
       if (removed) {
         setPiperSavedByLang(prev => ({ ...prev, [langCode]: false }));
         if (piperOutputLanguages[langCode] === true) setPiperOutput(langCode, false);
-        addToast(t('header.piper_removed_toast', { lang: langLabel || langCode }) || `Removed cached offline ${langLabel || langCode} voice from this device.`, 'info');
+        addToast(tt('header.piper_removed_toast', 'Removed cached offline {lang} voice from this device.', { lang: langLabel || langCode }), 'info');
       }
     } catch (_) {
-      addToast(t('header.piper_remove_failed_toast', { lang: langLabel || langCode }) || `Could not remove the cached ${langLabel || langCode} voice.`, 'error');
+      addToast(tt('header.piper_remove_failed_toast', 'Could not remove the cached {lang} voice.', { lang: langLabel || langCode }), 'error');
     } finally {
       setPiperRemovingLang('');
     }
@@ -1089,12 +1112,12 @@ function HeaderBar(props) {
   const previewVoice = async (source, voice, label, language) => {
     if (voicePreviewRef.current || !win || speechProvider === 'off') return;
     if (_hdrIsGlobalMuted()) {
-      addToast(voiceText('voice_test_global_muted', 'Unmute the app and try again.'), 'warning');
+      addToast(tr('header.voice_test_global_muted', 'Unmute the app and try again.'), 'warning');
       return;
     }
     const volume = Number.isFinite(Number(voiceVolume)) ? Math.max(0, Math.min(1, Number(voiceVolume))) : 1;
     if (volume === 0) {
-      addToast(voiceText('voice_test_volume_zero', 'Raise the voice volume and try again.'), 'warning');
+      addToast(tr('header.voice_test_volume_zero', 'Raise the voice volume and try again.'), 'warning');
       return;
     }
     const preview = { controller: new AbortController() };
@@ -1107,13 +1130,13 @@ function HeaderBar(props) {
     const fail = () => {
       if (voicePreviewRef.current !== preview) return;
       finishVoicePreview(preview, true);
-      addToast(voiceText('voice_preview_unavailable', 'Could not preview ' + actualLabel + '.', { voice: actualLabel }), 'error');
+      addToast(tr('header.voice_preview_unavailable', 'Could not preview {voice}.', { voice: actualLabel }), 'error');
     };
     const onStart = () => {
       if (started || voicePreviewRef.current !== preview) return;
       started = true;
       clearTimeout(preview.timer);
-      addToast(voiceText('voice_preview_playing', 'Playing ' + actualLabel, { voice: actualLabel }), 'info');
+      addToast(tr('header.voice_preview_playing', 'Playing {voice}', { voice: actualLabel }), 'info');
     };
     try {
       if (source === 'browser') {
@@ -3501,7 +3524,7 @@ function HeaderBar(props) {
                                                 <label htmlFor="header-spoken-output-voice" className={`text-xs uppercase font-bold ${_skin.label} block mb-1`}>{t('header.spoken_output_voice') || 'Spoken-output voice'}</label>
                                                 <select id="header-spoken-output-voice"
                                                     value={outputVoice}
-                                                    onChange={e => { chooseOutputVoice(e.target.value).catch(() => addToast(voiceText('audio_setting_save_failed', 'Could not save this audio setting.'), 'error')); }}
+                                                    onChange={e => { chooseOutputVoice(e.target.value).catch(() => addToast(tr('header.audio_setting_save_failed', 'Could not save this audio setting.'), 'error')); }}
                                                     data-help-key="header_settings_voice_select"
                                                     className={`w-full text-xs p-2 rounded-lg border ${_skin.field} focus:ring-2 focus:ring-indigo-500 outline-none`}
                                                 >
@@ -3613,7 +3636,7 @@ function HeaderBar(props) {
                                                                     localStorage.setItem('alloflow_ai_config', JSON.stringify({ ...cur, browserTtsFallback: requested }));
                                                                 } catch (_) {
                                                                     e.currentTarget.checked = !requested;
-                                                                    addToast(t('header.audio_setting_save_failed') || 'This audio setting could not be saved. Your previous choice is still active.', 'error');
+                                                                    addToast(tr('header.audio_setting_save_failed', 'This audio setting could not be saved. Your previous choice is still active.'), 'error');
                                                                 }
                                                             }}
                                                             aria-label={t('header.browser_tts_fallback_aria') || 'Use browser voice as fallback when Gemini TTS refuses or fails'}
@@ -3685,7 +3708,7 @@ function HeaderBar(props) {
                                                                         try { win?.dispatchEvent?.(new win.CustomEvent('alloflow:tts-config-updated', { detail: { preferOfflineNonEnglishVoice: checked } })); } catch (_) {}
                                                                     } catch (_) {
                                                                         setPreferOfflineNonEnglish(!checked);
-                                                                        addToast(voiceText('audio_setting_save_failed', 'Could not save this audio setting.'), 'error');
+                                                                        addToast(tr('header.audio_setting_save_failed', 'Could not save this audio setting.'), 'error');
                                                                     }
                                                                 }}
                                                             />

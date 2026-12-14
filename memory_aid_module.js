@@ -3900,20 +3900,45 @@ function MemoryAidView(props) {
     if (typeof window === "undefined" || typeof document === "undefined") return;
     const escapeHtml = (v) => String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     const sanitizeHtml = (html) => {
-      const s = String(html || "");
+      const s = String(html == null ? "" : html);
+      if (!s) return "";
       if (typeof window !== "undefined" && typeof window.sanitizeHtml === "function") {
         try {
           return String(window.sanitizeHtml(s) || "");
         } catch (_) {
         }
       }
-      return s.replace(/<script\b[\s\S]*?<\/script>/gi, "").replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+      if (typeof DOMParser !== "undefined") {
+        try {
+          const doc = new DOMParser().parseFromString("<!DOCTYPE html><body>" + s + "</body>", "text/html");
+          doc.body.querySelectorAll("script,style,iframe,frame,frameset,object,embed,form,link,meta,base,noscript,template,svg,math,foreignObject").forEach((node) => node.remove());
+          doc.body.querySelectorAll("*").forEach((el) => {
+            Array.from(el.attributes || []).forEach((attr) => {
+              const name = attr.name.toLowerCase();
+              const compact = String(attr.value || "").replace(/[\u0000-\u0020\u007f-\u00a0]+/g, "").toLowerCase();
+              const isUrlAttr = /^(?:href|xlink:href|src|action|formaction|data|poster|background|cite|lowsrc|dynsrc)$/.test(name);
+              const safeDataImg = name === "src" && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i.test(compact);
+              if (name.startsWith("on") || name === "srcdoc" || name === "srcset" || name === "autofocus" || name === "formaction" || name === "action") {
+                el.removeAttribute(attr.name);
+              } else if (isUrlAttr && (/^(?:javascript|vbscript):/.test(compact) || compact.startsWith("data:") && !safeDataImg)) {
+                el.removeAttribute(attr.name);
+              } else if (name === "style" && /(?:@import|expression\s*\(|javascript:|vbscript:|url\s*\()/i.test(String(attr.value || ""))) {
+                el.removeAttribute(attr.name);
+              }
+            });
+          });
+          return doc.body.innerHTML;
+        } catch (_) {
+        }
+      }
+      return escapeHtml(s);
     };
     const rawLang = String(data?.lessonRef?.language || data?.language || document.documentElement?.lang || "en").trim();
     const langMap = { arabic: "ar", hebrew: "he", persian: "fa", farsi: "fa", urdu: "ur", pashto: "ps", kurdish: "ckb", sindhi: "sd", uyghur: "ug", yiddish: "yi", dhivehi: "dv" };
     const lang = langMap[rawLang.toLowerCase()] || rawLang.replace(/[^\w-]/g, "") || "en";
-    const dir = document.documentElement?.dir === "rtl" || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:[-_]|$)/i.test(lang) ? "rtl" : "ltr";
-    const docHtml = '<!doctype html><html lang="' + escapeHtml(lang) + '" dir="' + dir + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>` + escapeHtml(printable.title || "Memory Aid") + "</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#0f172a;margin:24px}</style></head><body>" + sanitizeHtml(renderMemoryAidPreset(printable.data, preset, tr)) + "</body></html>";
+    const isRtl = document.documentElement?.dir === "rtl" || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:[-_]|$)/i.test(lang);
+    const presetHtml = renderMemoryAidPreset(printable.data, preset, tr);
+    const docHtml = '<!doctype html><html lang="' + escapeHtml(lang) + '" dir="' + (isRtl ? "rtl" : "ltr") + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>` + escapeHtml(printable.title || "Memory Aid") + "</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#0f172a;margin:24px}</style></head><body>" + sanitizeHtml(presetHtml) + "</body></html>";
     let popup = null;
     try {
       popup = window.open("", "_blank");
@@ -3948,7 +3973,9 @@ function MemoryAidView(props) {
     }
     try {
       popup.document.open();
-      popup.document.write(docHtml);
+      popup.document.write(
+        '<!doctype html><html lang="' + escapeHtml(lang) + '" dir="' + (isRtl ? "rtl" : "ltr") + `"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: blob: https:; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>` + escapeHtml(printable.title || "Memory Aid") + "</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#0f172a;margin:24px}</style></head><body>" + sanitizeHtml(presetHtml) + "</body></html>"
+      );
       popup.document.close();
       popup.focus();
       popup.print();

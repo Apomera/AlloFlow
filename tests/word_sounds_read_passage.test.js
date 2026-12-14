@@ -13,7 +13,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
 const SOURCE = read('word_sounds_setup_source.jsx');
@@ -21,11 +21,7 @@ const MODULE = read('word_sounds_module.js');
 
 /** Evaluate the real gate helpers, story gate included. */
 function loadHelpers(tables) {
-  const start = SOURCE.indexOf('let _k2Known = null;');
-  const end = SOURCE.indexOf('// ── eSpeak G2P');
-  expect(start, 'helpers not found').toBeGreaterThan(0);
-  expect(end).toBeGreaterThan(start);
-  const body = SOURCE.slice(start, end);
+  const body = sliceBetween(SOURCE, 'let _k2Known = null;', '// ── eSpeak G2P', { file: 'word_sounds_setup_source.jsx', label: 'gate helpers' });
   const harness = `
     const PACK_COMMON_WORDS = ['cat', 'dog', 'sun', 'bun'];
     const window = { AlloModules: { AlloData: ${JSON.stringify(tables || {})} } };
@@ -103,7 +99,7 @@ describe('the compiled pack carries the board', () => {
 
 describe('the player treats the story as print', () => {
   it('registers in the orthographic tier and the Sentences group', () => {
-    const idx = MODULE.indexOf('id: "read_passage"');
+    const idx = indexOfOrThrow(MODULE, 'id: "read_passage"', { file: 'word_sounds_module.js' });
     expect(idx).toBeGreaterThan(0);
     expect(MODULE.slice(idx, idx + 400)).toMatch(/tier: "orthographic"/);
     expect(MODULE).toMatch(/read_passage: { name: 'Read the Story', strand: 'reading_sentences',/);
@@ -112,7 +108,7 @@ describe('the player treats the story as print', () => {
   it('is graded, English-only, and word-level like its siblings', () => {
     const nonGraded = MODULE.match(/WS_NON_GRADED_ACTIVITIES = new Set\(\[([^\]]*)\]\)/);
     expect(nonGraded[1]).not.toMatch(/read_passage/);
-    const gate = MODULE.indexOf('case "read_sentence": // sight-word frames');
+    const gate = indexOfOrThrow(MODULE, 'case "read_sentence": // sight-word frames', { file: 'word_sounds_module.js' });
     expect(MODULE.slice(gate, gate + 200)).toMatch(/case "read_passage":/);
     const acts = MODULE.match(/_wordLevelActs = \[([^\]]*)\]/);
     expect(acts[1]).toMatch(/read_passage/);
@@ -124,7 +120,7 @@ describe('the player treats the story as print', () => {
   });
 
   it('reads the whole story back on correct, never mid-probe', () => {
-    const idx = MODULE.indexOf('const _rbText =');
+    const idx = indexOfOrThrow(MODULE, 'const _rbText =', { file: 'word_sounds_module.js' });
     expect(idx).toBeGreaterThan(0);
     const block = MODULE.slice(idx, idx + 900);
     expect(block).toMatch(/readPassageBoardRef\.current\?\.story/);
@@ -132,7 +128,7 @@ describe('the player treats the story as print', () => {
   });
 
   it('the read-back follows along line by line, and never highlights the wrong line', () => {
-    const idx = MODULE.indexOf('const _rbLines =');
+    const idx = indexOfOrThrow(MODULE, 'const _rbLines =', { file: 'word_sounds_module.js' });
     expect(idx).toBeGreaterThan(0);
     const block = MODULE.slice(idx, idx + 1400);
     // Sequential per-line playback with a highlight...
@@ -147,7 +143,7 @@ describe('the player treats the story as print', () => {
   });
 
   it('the pack carries a clip per story sentence so the follow-along stays in sync', () => {
-    const idx = SOURCE.indexOf('tasks.add(boards.read_passage.story);');
+    const idx = indexOfOrThrow(SOURCE, 'tasks.add(boards.read_passage.story);', { file: 'word_sounds_setup_source.jsx' });
     expect(idx).toBeGreaterThan(0);
     expect(SOURCE.slice(idx, idx + 600)).toMatch(/\.split\(\/\(\?<=\[\.!\?\]\)\\s\+\/\)/);
   });
@@ -170,8 +166,9 @@ describe('the player treats the story as print', () => {
   });
 
   it('requires a reviewed prepared board instead of fabricating a local story', () => {
-    const start = MODULE.indexOf('      React.useEffect(() => {', MODULE.indexOf('const readPassagePreparedForRef'));
-    const end = MODULE.indexOf('      }, [wordSoundsActivity', start);
+    const refAt = indexOfOrThrow(MODULE, 'const readPassagePreparedForRef', { file: 'word_sounds_module.js' });
+    const start = indexOfOrThrow(MODULE, '      React.useEffect(() => {', { file: 'word_sounds_module.js', from: refAt });
+    const end = indexOfOrThrow(MODULE, '      }, [wordSoundsActivity', { file: 'word_sounds_module.js', from: start });
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
     const effect = MODULE.slice(start, end) + '\n});';

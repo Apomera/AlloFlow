@@ -18,6 +18,7 @@ import {
   makeCtx,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROCKS_FILE = 'stem_lab/stem_tool_rocks.js';
 const PATHS = [
@@ -33,8 +34,8 @@ function gridSwatches(markup) {
   const re = /data-rk-grid-tile="(\w+)"/g;
   let m;
   while ((m = re.exec(markup))) {
-    const a = markup.indexOf('<svg', m.index);
-    out[m[1]] = markup.slice(a, markup.indexOf('</svg>', a) + 6);
+    const a = indexOfOrThrow(markup, '<svg', { from: m.index });
+    out[m[1]] = markup.slice(a, indexOfOrThrow(markup, '</svg>', { from: a }) + 6);
   }
   return out;
 }
@@ -198,7 +199,7 @@ describe('rock specimen ID visuals', () => {
   it('never calls Math.random inside the swatch renderers', () => {
     PATHS.forEach((p) => {
       const src = readFileSync(p, 'utf8');
-      const art = src.slice(src.indexOf('function rkRockSwatch'), src.indexOf('var RK_TEXTURE_GLOSS'));
+      const art = sliceBetween(src, 'function rkRockSwatch', 'var RK_TEXTURE_GLOSS');
       expect(art, p).not.toContain('Math.random');
       expect(art, p).toContain('rkSeed(');
     });
@@ -207,10 +208,10 @@ describe('rock specimen ID visuals', () => {
   it('covers every texture in the ROCKS data with a gloss', () => {
     PATHS.forEach((p) => {
       const src = readFileSync(p, 'utf8');
-      const rocksData = src.slice(src.indexOf('var RK_ROCKS = ['), src.indexOf('function rkRockSwatch('));
+      const rocksData = sliceBetween(src, 'var RK_ROCKS = [', 'function rkRockSwatch(');
       const textures = [...new Set([...rocksData.matchAll(/texture: '([^']+)'/g)].map((m) => m[1]))];
       expect(textures.length).toBeGreaterThan(8);
-      const gloss = src.slice(src.indexOf('var RK_TEXTURE_GLOSS'), src.indexOf('var RK_TEXTURE_GLOSS') + 2000);
+      const gloss = src.slice(indexOfOrThrow(src, 'var RK_TEXTURE_GLOSS'), indexOfOrThrow(src, 'var RK_TEXTURE_GLOSS') + 2000);
       textures.forEach((tex) => {
         expect(gloss, `no gloss for texture "${tex}"`).toContain("'" + tex + "'");
       });
@@ -498,7 +499,7 @@ describe('specimen art — the picture shows what the words promise', () => {
     };
 
     const s = swatches();
-    const block = src.slice(src.indexOf('var RK_ROCKS = ['), src.indexOf('function rkRockSwatch('));
+    const block = sliceBetween(src, 'var RK_ROCKS = [', 'function rkRockSwatch(');
     ['chalk', 'limestone', 'marble', 'sandstone', 'granite', 'obsidian'].forEach((id) => {
       const body = /<path[^>]*fill="(#[0-9a-fA-F]{6})"/.exec(s[id]);
       expect(body, `${id} has no body fill`).toBeTruthy();
@@ -513,8 +514,8 @@ describe('specimen art — the picture shows what the words promise', () => {
 
     // ...and the grain colours themselves are still the ones in the data.
     ['sandstone', 'rhyolite', 'conglom'].forEach((id) => {
-      const at = block.indexOf("{ id: '" + id + "',");
-      const row = block.slice(at, block.indexOf('\n', at));
+      const at = indexOfOrThrow(block, "{ id: '" + id + "',");
+      const row = block.slice(at, indexOfOrThrow(block, '\n', { from: at }));
       const cols = [...(/grainColors:\s*\[([^\]]*)\]/.exec(row)[1]).matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0]);
       cols.slice(1).forEach((c) => {
         expect(s[id].toLowerCase(), `${id}: grain colour ${c} was repainted`).toContain(c.toLowerCase());
@@ -545,7 +546,7 @@ describe('specimen art — the picture shows what the words promise', () => {
     // on "{ id: x, type: y" and hit a compact id/type lookup list elsewhere in
     // the file, tagging eight unrelated entries one position off.
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const block = src.slice(src.indexOf('var RK_ROCKS = ['), src.indexOf('function rkRockSwatch('));
+    const block = sliceBetween(src, 'var RK_ROCKS = [', 'function rkRockSwatch(');
     const tagged = {};
     [...block.matchAll(/\{ id: '(\w+)', type: '\w+', art: '(\w+)'/g)].forEach((m) => { tagged[m[1]] = m[2]; });
     expect(tagged).toEqual({
@@ -567,15 +568,15 @@ describe('specimen art — the picture shows what the words promise', () => {
     // an ID tool that renders sandstone in saturated orange and tuff in canary
     // yellow trains the wrong search image.
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const block = src.slice(src.indexOf('var RK_ROCKS = ['), src.indexOf('function rkRockSwatch('));
+    const block = sliceBetween(src, 'var RK_ROCKS = [', 'function rkRockSwatch(');
     const sat = (hex) => {
       const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
       const mx = Math.max(...c), mn = Math.min(...c);
       return mx === 0 ? 0 : (mx - mn) / mx;
     };
     ['sandstone', 'tuff'].forEach((id) => {
-      const at = block.indexOf("{ id: '" + id + "',");
-      const row = block.slice(at, block.indexOf('\n', at));
+      const at = indexOfOrThrow(block, "{ id: '" + id + "',");
+      const row = block.slice(at, indexOfOrThrow(block, '\n', { from: at }));
       const cols = [...(/grainColors:\s*\[([^\]]*)\]/.exec(row)[1]).matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0]);
       expect(cols.length).toBeGreaterThan(2);
       cols.forEach((c) => {
@@ -591,7 +592,7 @@ describe('specimen art — the picture shows what the words promise', () => {
     // announced and quizzed, so adding art words there would have changed what
     // the tool SAYS as a side effect of changing what it DRAWS.
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const gloss = src.slice(src.indexOf('var RK_TEXTURE_GLOSS = {'), src.indexOf('}', src.indexOf('var RK_TEXTURE_GLOSS = {')));
+    const gloss = sliceBetween(src, 'var RK_TEXTURE_GLOSS = {', '}');
     ['conchoidal', 'saltpepper', 'slaty', 'crenulated', 'schistose', 'bandedporous', 'flowbanded']
       .forEach((a) => expect(gloss, `${a} leaked into the texture vocabulary`).not.toContain("'" + a + "'"));
   });
@@ -623,8 +624,8 @@ describe('mineral habit — the crystal is the shape the words name', () => {
     expect(markup.indexOf('data-mineral-grid'), 'mineral grid marker').toBeGreaterThan(-1);
     const out = {};
     for (const m of markup.matchAll(/data-rk-mineral-tile="(\w+)"/g)) {
-      const a = markup.indexOf('<svg', m.index);
-      out[m[1]] = markup.slice(a, markup.indexOf('</svg>', a) + 6);
+      const a = indexOfOrThrow(markup, '<svg', { from: m.index });
+      out[m[1]] = markup.slice(a, indexOfOrThrow(markup, '</svg>', { from: a }) + 6);
     }
     expect(Object.keys(out).sort(), 'mineral rows and tiles are out of step').toEqual(ids.slice().sort());
     return out;
@@ -642,7 +643,7 @@ describe('mineral habit — the crystal is the shape the words name', () => {
   it('tags exactly the minerals whose descriptions name a habit', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
     const tagged = {};
-    src.slice(src.indexOf('const MINERALS = ['), src.indexOf('// ── Quiz bank ──')).split('\n').filter((l) => /streak:/.test(l) && /luster:/.test(l) && /habit:/.test(l))
+    sliceBetween(src, 'const MINERALS = [', '// ── Quiz bank ──').split('\n').filter((l) => /streak:/.test(l) && /luster:/.test(l) && /habit:/.test(l))
       .forEach((l) => { tagged[/\{\s*id:\s*'(\w+)'/.exec(l)[1]] = /habit:\s*'(\w+)'/.exec(l)[1]; });
     expect(tagged).toEqual({
       magnetite: 'octahedral',
@@ -672,7 +673,7 @@ describe('mineral habit — the crystal is the shape the words name', () => {
       barrel: /barrel/i, platy: /plates/i, bipyramidal: /pyramid/i,
     };
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const rows = src.slice(src.indexOf('const MINERALS = ['), src.indexOf('// ── Quiz bank ──')).split('\n').filter((l) => /streak:/.test(l) && /luster:/.test(l) && /habit:/.test(l));
+    const rows = sliceBetween(src, 'const MINERALS = [', '// ── Quiz bank ──').split('\n').filter((l) => /streak:/.test(l) && /luster:/.test(l) && /habit:/.test(l));
     expect(rows.length).toBe(12);
     rows.forEach((l) => {
       const id = /\{\s*id:\s*'(\w+)'/.exec(l)[1];
@@ -838,7 +839,7 @@ describe('swatch renderers declare their loop counters', () => {
     // it is a ReferenceError. check_free_vars caught it, not the suite.
     const src = readFileSync(ROCKS_FILE, 'utf8');
     ['function rkRockSwatch', 'function rkMineralSwatch'].forEach((fn) => {
-      const body = src.slice(src.indexOf(fn), src.indexOf('\n  }\n', src.indexOf(fn)));
+      const body = sliceBetween(src, fn, '\n  }\n');
       expect(body, `${fn} loops without declaring a counter`).toMatch(/\n\s*var i;/);
     });
   });
@@ -937,8 +938,8 @@ describe('quiz bank is answerable', () => {
 
   function quizLength() {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const start = src.indexOf('const QUIZ_BANK = [');
-    const bank = src.slice(start, src.indexOf('\n          ];', start));
+    const start = indexOfOrThrow(src, 'const QUIZ_BANK = [');
+    const bank = src.slice(start, indexOfOrThrow(src, '\n          ];', { from: start }));
     return bank.split(/\n            \{\n/).length - 1;
   }
 
@@ -973,8 +974,8 @@ describe('quiz bank is answerable', () => {
     // wrongFeedback is indexed by the option the student chose, so a short
     // array hands the LAST options an undefined explanation.
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const start = src.indexOf('const QUIZ_BANK = [');
-    const bank = src.slice(start, src.indexOf('\n          ];', start));
+    const start = indexOfOrThrow(src, 'const QUIZ_BANK = [');
+    const bank = src.slice(start, indexOfOrThrow(src, '\n          ];', { from: start }));
     const entries = bank.split(/\n            \{\n/).slice(1);
     const countTop = (body) => {
       let depth = 0, quote = null, n = body.trim() ? 1 : 0;
@@ -1004,7 +1005,7 @@ describe('quiz bank is answerable', () => {
 describe('the catalogue gaps closed in round 15', () => {
   const block = () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    return src.slice(src.indexOf('var RK_ROCKS = ['), src.indexOf('function rkRockSwatch('));
+    return sliceBetween(src, 'var RK_ROCKS = [', 'function rkRockSwatch(');
   };
 
   it('carries gabbro, the rock the transformation machine already named', () => {
@@ -1014,8 +1015,8 @@ describe('the catalogue gaps closed in round 15', () => {
     // there was no gabbro specimen to look at.
     expect(src).toContain('Basalt or Gabbro');
     expect(block()).toContain("{ id: 'gabbro', type: 'igneous'");
-    const row = block().slice(block().indexOf("{ id: 'gabbro'"));
-    expect(row.slice(0, row.indexOf('\n'))).toContain("texture: 'coarse-grained'");
+    const row = sliceBetween(block(), "{ id: 'gabbro'", null);
+    expect(row.slice(0, indexOfOrThrow(row, '\n'))).toContain("texture: 'coarse-grained'");
   });
 
   it('draws breccia with angular clasts, not conglomerate rounded ones', () => {
@@ -1031,7 +1032,7 @@ describe('the catalogue gaps closed in round 15', () => {
     expect(src).toContain("} else if (tex === 'clastic-angular') {");
     expect(src).toContain("g.push(h('polygon', { key: 'ac' + i");
     // Both textures need their plain-English gloss.
-    const gloss = src.slice(src.indexOf('var RK_TEXTURE_GLOSS'), src.indexOf('var RK_TEXTURE_GLOSS') + 2000);
+    const gloss = src.slice(indexOfOrThrow(src, 'var RK_TEXTURE_GLOSS'), indexOfOrThrow(src, 'var RK_TEXTURE_GLOSS') + 2000);
     expect(gloss).toContain("'clastic-angular'");
   });
 
@@ -1039,7 +1040,7 @@ describe('the catalogue gaps closed in round 15', () => {
     const { markup } = renderRocks({ mode: 'rocks' });
     const tiles = gridSwatches(markup);
     const ids = [...block().matchAll(/\{ id: '(\w+)', type: '/g)]
-      .filter((m) => block().slice(m.index, block().indexOf('\n', m.index)).includes('desc:'))
+      .filter((m) => block().slice(m.index, indexOfOrThrow(block(), '\n', { from: m.index })).includes('desc:'))
       .map((m) => m[1]);
     expect(ids).toContain('gabbro');
     expect(ids).toContain('breccia');
@@ -1051,7 +1052,7 @@ describe('the catalogue gaps closed in round 15', () => {
 
   it('completes the Mohs index set with apatite at 5', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const minerals = src.slice(src.indexOf('const MINERALS = ['), src.indexOf('const QUIZ_BANK'));
+    const minerals = sliceBetween(src, 'const MINERALS = [', 'const QUIZ_BANK');
     const byHardness = {};
     // Several minerals share a whole number (gypsum and sulfur are both 2), so
     // collect every id at each value rather than letting the last one win.
@@ -1072,8 +1073,8 @@ describe('the catalogue gaps closed in round 15', () => {
     // The two array literals themselves, not the surrounding comment that
     // explains why apatite is missing from them.
     const literal = (name) => {
-      const at = src.indexOf('var ' + name + ' = ');
-      return src.slice(at, src.indexOf(';', at));
+      const at = indexOfOrThrow(src, 'var ' + name + ' = ');
+      return src.slice(at, indexOfOrThrow(src, ';', { from: at }));
     };
     expect(literal('WB_POOL')).toContain("'quartz'");
     expect(literal('WB_POOL')).not.toContain('apatite');
@@ -1084,10 +1085,10 @@ describe('the catalogue gaps closed in round 15', () => {
 
   it('gives apatite an honest structure entry rather than an invented one', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const lattice = src.slice(src.indexOf('var RK_LATTICE = {'), src.indexOf('var RK_CELL_GEOMETRY'));
+    const lattice = sliceBetween(src, 'var RK_LATTICE = {', 'var RK_CELL_GEOMETRY');
     expect(lattice).toContain('apatite:');
-    const row = lattice.slice(lattice.indexOf('apatite:'));
-    const line = row.slice(0, row.indexOf('\n'));
+    const row = sliceBetween(lattice, 'apatite:', null);
+    const line = row.slice(0, indexOfOrThrow(row, '\n'));
     expect(line).toContain('exact: false'); // the channel anions are not drawn
     expect(line).toContain('fluorapatite');
     expect(src).toContain("P:  { color: 0xf472b6");
@@ -1097,7 +1098,7 @@ describe('the catalogue gaps closed in round 15', () => {
 describe('the last two catalogue gaps: grain size and organic rock', () => {
   const block = () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    return src.slice(src.indexOf('var RK_ROCKS = ['), src.indexOf('function rkRockSwatch('));
+    return sliceBetween(src, 'var RK_ROCKS = [', 'function rkRockSwatch(');
   };
   const rowFor = (id) => block().split('\n').filter((l) => l.includes("{ id: '" + id + "',"))[0] || '';
 
@@ -1123,10 +1124,10 @@ describe('the last two catalogue gaps: grain size and organic rock', () => {
 
   it('glosses and silhouettes both new textures', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const gloss = src.slice(src.indexOf('var RK_TEXTURE_GLOSS'), src.indexOf('var RK_TEXTURE_GLOSS') + 2000);
+    const gloss = src.slice(indexOfOrThrow(src, 'var RK_TEXTURE_GLOSS'), indexOfOrThrow(src, 'var RK_TEXTURE_GLOSS') + 2000);
     ['clastic-fine', 'organic-banded'].forEach((tex) => {
       expect(gloss, tex).toContain("'" + tex + "'");
-      expect(src.slice(src.indexOf('var RK_SILHOUETTE = {'), src.indexOf('function rkSilhouettePath')), tex).toContain("'" + tex + "'");
+      expect(sliceBetween(src, 'var RK_SILHOUETTE = {', 'function rkSilhouettePath'), tex).toContain("'" + tex + "'");
     });
   });
 
@@ -1134,7 +1135,7 @@ describe('the last two catalogue gaps: grain size and organic rock', () => {
     const { markup } = renderRocks({ mode: 'rocks' });
     const tiles = gridSwatches(markup);
     const ids = [...block().matchAll(/\{ id: '(\w+)', type: '/g)]
-      .filter((m) => block().slice(m.index, block().indexOf('\n', m.index)).includes('desc:'))
+      .filter((m) => block().slice(m.index, indexOfOrThrow(block(), '\n', { from: m.index })).includes('desc:'))
       .map((m) => m[1]);
     expect(ids).toContain('coal');
     expect(ids).toContain('siltstone');
@@ -1148,40 +1149,40 @@ describe('the last two catalogue gaps: grain size and organic rock', () => {
 
   it('makes coal opaque in the thin section instead of inventing crystals', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const optics = src.slice(src.indexOf('var RK_OPTICS = {'), src.indexOf('var RK_THIN_SECTION'));
+    const optics = sliceBetween(src, 'var RK_OPTICS = {', 'var RK_THIN_SECTION');
     expect(optics).toContain('organic:');
-    const organic = optics.slice(optics.indexOf('organic:'));
-    const line = organic.slice(0, organic.indexOf('\n'));
+    const organic = sliceBetween(optics, 'organic:', null);
+    const line = organic.slice(0, indexOfOrThrow(organic, '\n'));
     expect(line).toContain('opaque: true');
     expect(line).toContain('REFLECTED light');
-    const sections = src.slice(src.indexOf('var RK_THIN_SECTION = {'), src.indexOf('function rkThinSectionSvg'));
-    expect(sections.slice(sections.indexOf('coal:'), sections.indexOf('\n', sections.indexOf('coal:')))).toContain("['organic', 0.93]");
+    const sections = sliceBetween(src, 'var RK_THIN_SECTION = {', 'function rkThinSectionSvg');
+    expect(sliceBetween(sections, 'coal:', '\n')).toContain("['organic', 0.93]");
   });
 
   it('pairs graphite against diamond: same element, opposite structure', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const minerals = src.slice(src.indexOf('const MINERALS = ['), src.indexOf('const QUIZ_BANK'));
-    const g = minerals.slice(minerals.indexOf("{ id: 'graphite'"));
-    const row = g.slice(0, g.indexOf('\n'));
+    const minerals = sliceBetween(src, 'const MINERALS = [', 'const QUIZ_BANK');
+    const g = sliceBetween(minerals, "{ id: 'graphite'", null);
+    const row = g.slice(0, indexOfOrThrow(g, '\n'));
     expect(row).toContain("formula: 'C'");
     expect(row).toContain('hardness: 1.5');
-    const diamond = minerals.slice(minerals.indexOf("{ id: 'diamond'"));
-    expect(diamond.slice(0, diamond.indexOf('\n'))).toContain("formula: 'C'");
+    const diamond = sliceBetween(minerals, "{ id: 'diamond'", null);
+    expect(diamond.slice(0, indexOfOrThrow(diamond, '\n'))).toContain("formula: 'C'");
     // The structure, not the composition, has to carry the explanation.
-    const lattice = src.slice(src.indexOf('var RK_LATTICE = {'), src.indexOf('var RK_CELL_GEOMETRY'));
-    const gl = lattice.slice(lattice.indexOf('graphite:'));
-    expect(gl.slice(0, gl.indexOf('\n'))).toContain('exact: true');
+    const lattice = sliceBetween(src, 'var RK_LATTICE = {', 'var RK_CELL_GEOMETRY');
+    const gl = sliceBetween(lattice, 'graphite:', null);
+    expect(gl.slice(0, indexOfOrThrow(gl, '\n'))).toContain('exact: true');
     expect(src).toContain("} else if (kind === 'graphite') {");
   });
 
   it('adds graphite to the challenge set, where the bench can actually resolve it', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const at = src.indexOf('var WB_POOL_CHALLENGE = ');
-    expect(src.slice(at, src.indexOf(';', at))).toContain("'graphite'");
+    const at = indexOfOrThrow(src, 'var WB_POOL_CHALLENGE = ');
+    expect(src.slice(at, indexOfOrThrow(src, ';', { from: at }))).toContain("'graphite'");
     // The pool label and its help text must agree with the array.
     // The label is DERIVED from the array now, so assert on what renders and
     // on the array it came from, never on a hand-typed number in the source.
-    const literalArr = src.slice(at, src.indexOf(';', at));
+    const literalArr = src.slice(at, indexOfOrThrow(src, ';', { from: at }));
     // WB_POOL_CHALLENGE = WB_POOL.concat([...]), so the literal holds only
     // the additions; the standard twelve come from WB_POOL.
     const count = 12 + (literalArr.match(/'/g) || []).length / 2;
@@ -1195,11 +1196,11 @@ describe('the last two catalogue gaps: grain size and organic rock', () => {
 describe('the mica pair and the Mohs index set', () => {
   const minerals = () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    return src.slice(src.indexOf('const MINERALS = ['), src.indexOf('const QUIZ_BANK'));
+    return sliceBetween(src, 'const MINERALS = [', 'const QUIZ_BANK');
   };
   const rowFor = (id) => {
     const at = minerals().indexOf("{ id: '" + id + "'");
-    return at < 0 ? '' : minerals().slice(at, minerals().indexOf('\n', at));
+    return at < 0 ? '' : minerals().slice(at, indexOfOrThrow(minerals(), '\n', { from: at }));
   };
 
   it('carries both micas, sharing everything the bench measures', () => {
@@ -1220,7 +1221,7 @@ describe('the mica pair and the Mohs index set', () => {
 
   it('keeps biotite out of the workbench pools for that reason', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const literal = (name) => { const at = src.indexOf('var ' + name + ' = '); return src.slice(at, src.indexOf(';', at)); };
+    const literal = (name) => { const at = indexOfOrThrow(src, 'var ' + name + ' = '); return src.slice(at, indexOfOrThrow(src, ';', { from: at })); };
     expect(literal('WB_POOL')).not.toContain('biotite');
     expect(literal('WB_POOL_CHALLENGE')).not.toContain('biotite');
     expect(src).toContain('refuses to accept as an answer');
@@ -1228,8 +1229,8 @@ describe('the mica pair and the Mohs index set', () => {
 
   it('has every one of the ten minerals that define the Mohs scale', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const at = src.indexOf('var RK_MOHS_INDEX = [');
-    const table = src.slice(at, src.indexOf('];', at));
+    const at = indexOfOrThrow(src, 'var RK_MOHS_INDEX = [');
+    const table = src.slice(at, indexOfOrThrow(src, '];', { from: at }));
     const steps = [...table.matchAll(/\['(\w+)', (\d+)\]/g)].map((m) => [m[1], Number(m[2])]);
     expect(steps.map((r) => r[1])).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     steps.forEach(([id, n]) => {
@@ -1319,7 +1320,7 @@ describe('every tab has to render something, and the copy has to match the data'
     // maxWidth and auto margins were on the SVG while the border was on the
     // wrapper, so the artwork stopped well short of its own frame.
     const s = src();
-    const svg = s.slice(s.indexOf('function rkWeatheringSvg'), s.indexOf('// ══ 3D crystal structure lab'));
+    const svg = sliceBetween(s, 'function rkWeatheringSvg', '// ══ 3D crystal structure lab');
     expect(svg).toContain("style: { display: 'block' }");
     expect(svg).not.toContain("maxWidth: '420px'");
     expect(s).toContain("style: { borderColor: sm.border, maxWidth: '420px', margin: '0 auto' }");
@@ -1327,9 +1328,9 @@ describe('every tab has to render something, and the copy has to match the data'
 
   it('states catalogue sizes in the blurb that match the tables', () => {
     const s = src();
-    const rocks = [...s.slice(s.indexOf('var RK_ROCKS = ['), s.indexOf('function rkRockSwatch('))
+    const rocks = [...sliceBetween(s, 'var RK_ROCKS = [', 'function rkRockSwatch(')
       .matchAll(/\{ id: '(\w+)', type: '/g)].length;
-    const minerals = [...s.slice(s.indexOf('const MINERALS = ['), s.indexOf('const QUIZ_BANK'))
+    const minerals = [...sliceBetween(s, 'const MINERALS = [', 'const QUIZ_BANK')
       .matchAll(/\{ id: '(\w+)', label:/g)].length;
     const claim = /identify (\d+) rock specimens and (\d+) minerals/.exec(s);
     expect(claim, 'catalogue blurb').toBeTruthy();

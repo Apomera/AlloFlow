@@ -2,13 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_flightsim.js', 'utf8');
 const lighting = {};
-const solarStart = source.indexOf('  function getFlightSolarFrame(');
-const lightEnd = source.indexOf('  function getTerrainSunLight(', solarStart);
-if (solarStart < 0 || lightEnd <= solarStart) throw new Error('Production solar helpers were not found');
-runInNewContext(source.slice(solarStart, lightEnd), lighting);
+runInNewContext(sliceBetween(source, '  function getFlightSolarFrame(', '  function getTerrainSunLight(', { file: 'stem_lab/stem_tool_flightsim.js', label: 'solar lighting helpers' }), lighting);
 const frame = hour => lighting.getFlightLightingFrame(hour);
 const legacyBoundaries = [0.2, 0.4].flatMap(value => {
   const offset = Math.acos(value) * 12 / Math.PI;
@@ -56,16 +54,14 @@ describe('continuous city illumination', () => {
 
 // Isolate the authored Canvas pass, retaining its lighting and paint logic.
 // Fixed dry terrain makes opacity checks independent of geographic node luck.
-const overlayStart = source.indexOf('      var drawNightGroundLights = function(');
-const overlayEnd = source.indexOf('      // -- Atmospheric cloud-shadow compositor', overlayStart);
-if (overlayStart < 0 || overlayEnd <= overlayStart) throw new Error('Production night-ground-light pass was not found');
+const overlaySource = sliceBetween(source, '      var drawNightGroundLights = function(', '      // -- Atmospheric cloud-shadow compositor', { file: 'stem_lab/stem_tool_flightsim.js', label: 'drawNightGroundLights' });
 const overlay = {
   getFlightLightingFrame: lighting.getFlightLightingFrame,
   getSceneryQualityBudget: () => ({ microDetails: false }),
   isWater: () => false,
   terrainHash: () => 0.85,
 };
-runInNewContext(source.slice(overlayStart, overlayEnd), overlay);
+runInNewContext(overlaySource, overlay);
 const rgbaAlpha = value => Number(value.slice(value.lastIndexOf(',') + 1, -1));
 function groundLightPaint(hour) {
   const paints = [];

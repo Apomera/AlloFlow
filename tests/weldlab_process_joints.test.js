@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab, React, ReactDOMClient, makeCtx } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 const SRC = process.env.WELDLAB_SRC || 'stem_lab/stem_tool_weldlab.js';
 const require = createRequire(import.meta.url);
 const { act } = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/test-utils'));
@@ -65,7 +66,7 @@ describe('Job Matcher ranks processes from the shared scoring table', () => {
   it('shows that ranking in the rendered matcher, with reasons for each move', () => {
     const html = R({ view: 'processCompare', proc2_job: { mat: 'stainless', thk: 'sheet', loc: 'shop', pos: 'flat', vol: 'batch', look: 'sanitary', surf: 'clean', budget: 'mid', port: 'cart' } });
     const t = text(html);
-    const ranking = t.slice(t.indexOf('Ranking for this job'));
+    const ranking = sliceBetween(t, 'Ranking for this job', null);
     expect(ranking.indexOf('TIG / GTAW')).toBeLessThan(ranking.indexOf('Best match'));
     expect(ranking.indexOf('Best match')).toBeLessThan(ranking.indexOf('MIG / GMAW'));
     expect(ranking).toContain('Why it rises');
@@ -135,7 +136,7 @@ describe('Ratings: one cheapest, one slowest, one direction', () => {
 
   it('keeps the rating dots readable in the contrast theme and gradients off it', () => {
     // The shared BackBar is outside this lane; check only this module's content.
-    const mine = (x) => x.slice(x.indexOf('</h1></div>'));
+    const mine = (x) => sliceBetween(x, '</h1></div>', null);
     const html = mine(R({ view: 'processCompare' }, { isContrast: true }));
     expect(html.includes('proc2-matcher')).toBe(true);
     expect(/linear-gradient/.test(html), 'inline gradient under contrast').toBe(false);
@@ -166,9 +167,9 @@ describe('Every process the Sleuth scores is taught in Process Comparison', () =
   it('numbers each cutaway part once, matching its legend', () => {
     P().IDS.forEach((id) => {
       const html = R({ view: 'processCompare', proc2_sel: id });
-      const svg = html.slice(html.indexOf('data-proc2="cutaway-'), html.indexOf('</svg>', html.indexOf('data-proc2="cutaway-')));
+      const svg = sliceBetween(html, 'data-proc2="cutaway-', '</svg>');
       const nums = [...svg.matchAll(/<text[^>]*>(\d+)<\/text>/g)].map((m) => Number(m[1]));
-      const legend = html.slice(html.indexOf('Numbered parts'), html.indexOf('lg:col-span-2', html.indexOf('Numbered parts')));
+      const legend = sliceBetween(html, 'Numbered parts', 'lg:col-span-2');
       const items = (legend.match(/aria-pressed=/g) || []).length;
       expect(nums, id).toEqual(Array.from({ length: items }, (_, i) => i + 1));
       expect(items, id).toBeGreaterThanOrEqual(6);
@@ -202,9 +203,9 @@ describe('Decision guide: predict first, answers agree with the matcher', () => 
 
 describe('Joint Catalog drawings', () => {
   function rectsAndWelds(html, tag) {
-    const at = html.indexOf('data-proc2="' + tag + '"');
+    const at = indexOfOrThrow(html, 'data-proc2="' + tag + '"');
     expect(at, tag + ' not rendered').toBeGreaterThan(-1);
-    const svg = html.slice(at, html.indexOf('</svg>', at));
+    const svg = html.slice(at, indexOfOrThrow(html, '</svg>', { from: at }));
     const rects = [...svg.matchAll(/<rect data-part="plate" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map((m) => m.slice(1, 5).map(Number));
     const welds = [...svg.matchAll(/<polygon data-part="weld" points="([^"]+)"/g)].map((m) => m[1].split(' ').map((q) => q.split(',').map(Number)));
     return { rects, welds };
@@ -246,9 +247,9 @@ describe('Joint Catalog drawings', () => {
     ['1G', '2G', '3G', '4G', '1F', '2F', '3F', '4F', '5G', '6G'].forEach((c) => {
       expect(codes).toContain(c);
       const html = R({ view: 'jointCatalog', proc2_pos: c });
-      const at = html.indexOf('data-proc2="pos-' + c + '"');
+      const at = indexOfOrThrow(html, 'data-proc2="pos-' + c + '"');
       expect(at, c).toBeGreaterThan(-1);
-      const svg = html.slice(at, html.indexOf('</svg>', at));
+      const svg = html.slice(at, indexOfOrThrow(html, '</svg>', { from: at }));
       expect((svg.match(/<polygon/g) || []).length, c + ' has no geometry').toBeGreaterThan(6);
       expect(svg, c + ' gravity arrow').toContain('>g</text>');
     });
@@ -288,13 +289,13 @@ describe('Joint quiz v2: transfer, honest feedback', () => {
     const items = P().jqBuild(77);
     items.forEach((it, i) => {
       const html = R({ view: 'jointCatalog', proc2_jqOn: true, proc2_jqSeed: 77, proc2_jqIdx: i, proc2_jqAns: items.slice(0, i).map((x) => x.joint) });
-      const at = html.indexOf('data-proc2="jq-figure"');
+      const at = indexOfOrThrow(html, 'data-proc2="jq-figure"');
       expect(at, 'figure ' + i).toBeGreaterThan(-1);
-      const open = html.slice(html.lastIndexOf('<svg', at), html.indexOf('>', at));
+      const open = html.slice(html.lastIndexOf('<svg', at), indexOfOrThrow(html, '>', { from: at }));
       const label = /aria-label="([^"]*)"/.exec(open)[1];
       expect(label, label).not.toMatch(NAMES);
       expect(label.length).toBeGreaterThan(40);
-      const svg = html.slice(at, html.indexOf('</svg>', at));
+      const svg = html.slice(at, indexOfOrThrow(html, '</svg>', { from: at }));
       expect(svg).not.toMatch(/aria-label/);
     });
   });

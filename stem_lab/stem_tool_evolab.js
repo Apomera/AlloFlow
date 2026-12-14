@@ -756,7 +756,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   // ── localStorage helpers (versioned keys, wrapped in try/catch for file://
   // and privacy-mode contexts that disable storage) ──
   function lsGet(key, fallback) { try { var v = localStorage.getItem(key); return v ? _evoSafeJsonParse(v) : fallback; } catch(e) { return fallback; } }
-  function lsSet(key, val)      { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
+  function lsSet(key, val)      { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { console.warn('[EvoLab] storage write failed:', (e && e.name) || 'Error'); } }
 
   // ── Tiny math helpers ──
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -6913,7 +6913,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var quiet = function() {
           try { if (typeof window !== 'undefined' && typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted()) return true; } catch (e) {}
           if (typeof window !== 'undefined' && (window._alloGlobalMute || window.__alloGlobalMuted === true || window.__alloSoundMuted === true)) return true;
-          try { if (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem('allo_global_muted') === '1') return true; } catch (_) {}
+          try { if (typeof window !== 'undefined' && window.localStorage && window.localStorage.getItem('allo_global_muted') === '1') return true; } catch (e) { console.warn('[EvoLab] mute preference read failed:', (e && e.name) || 'Error'); }
           return false;
         };
         if (quiet()) return;
@@ -18103,9 +18103,15 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var pvRipplesRef = useRef(null);
         if (!pvRipplesRef.current) pvRipplesRef.current = _evoCreateRipplePool(16);
         var rafRef = useRef(null);
+        var frameCountRef = useRef(0);
+        var msgTimerRef = useRef(null);
         var roundState = useState(0), round = roundState[0], setRound = roundState[1];
+        var roundRef = useRef(round);
+        roundRef.current = round;
         var killsState = useState(0), kills = killsState[0], setKills = killsState[1];
         var totalKillsState = useState(0), totalKills = totalKillsState[0], setTotalKills = totalKillsState[1];
+        var totalKillsRef = useRef(totalKills);
+        totalKillsRef.current = totalKills;
         var roundStartRef = useRef(performance.now());
         var roundTimesState = useState([]), roundTimes = roundTimesState[0], setRoundTimes = roundTimesState[1];
         var phaseState = useState('intro'), phase = phaseState[0], setPhase = phaseState[1]; // intro | hunting | done
@@ -18233,7 +18239,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             } else {
               if (round + 1 >= 5 && Math.abs(meanSurvivors - envRef.current.idealTrait) < 0.1) detectExperiment('predatorVision', 'chart', 'Check the chart');
               setMsg('Round ' + (round + 1) + ' survivors reproduce → fresh population. Keep hunting!');
-              setTimeout(function() { setMsg(''); }, 2200);
+              if (msgTimerRef.current) clearTimeout(msgTimerRef.current);
+              msgTimerRef.current = setTimeout(function() { msgTimerRef.current = null; setMsg(''); }, 2200);
             }
           }
         };
@@ -18292,11 +18299,89 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               }
             }
             drawCanvas(ctx, canvas.width, canvas.height, now * 0.001, dt);
+            frameCountRef.current += 1;
             rafRef.current = requestAnimationFrame(loop);
           };
           rafRef.current = requestAnimationFrame(loop);
-          return function() { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+          return function() {
+            if (rafRef.current) cancelAnimationFrame(rafRef.current);
+            rafRef.current = 0;
+            if (msgTimerRef.current) { clearTimeout(msgTimerRef.current); msgTimerRef.current = null; }
+          };
         }, []); // eslint-disable-line — RAF reads from refs
+
+        var evoHookActionsRef = useRef(null);
+        evoHookActionsRef.current = { startHunt: startHunt, setEnvId: setEnvId, huntRoundByRule: huntRoundByRule };
+        useEffect(function() {
+          if (typeof window === 'undefined' || !window.__testHooks) return undefined;
+          window.__testHooks.evoLab = {
+            getState: function() {
+              var pop = popRef.current || [];
+              var alive = pop.filter(function(p) { return p && p.alive; });
+              var sum = 0, minT = Infinity, maxT = -Infinity;
+              for (var i = 0; i < alive.length; i++) {
+                var tr = alive[i].trait;
+                sum += tr;
+                if (tr < minT) minT = tr;
+                if (tr > maxT) maxT = tr;
+              }
+              var cv = canvasRef.current;
+              var pixelSum = 0;
+              if (cv && cv.width > 0 && cv.height > 0) {
+                try {
+                  var c2d = cv.getContext('2d');
+                  if (c2d) {
+                    var stepX = Math.max(1, Math.floor(cv.width / 12));
+                    var stepY = Math.max(1, Math.floor(cv.height / 12));
+                    var img = c2d.getImageData(0, 0, cv.width, cv.height).data;
+                    for (var py = 0; py < cv.height; py += stepY) {
+                      for (var px = 0; px < cv.width; px += stepX) {
+                        var off = (py * cv.width + px) * 4;
+                        pixelSum += img[off] + img[off + 1] + img[off + 2];
+                      }
+                    }
+                  }
+                } catch (e) { pixelSum = -1; }
+              }
+              return {
+                view: 'predatorVision',
+                envId: envIdRef.current,
+                idealTrait: envRef.current ? envRef.current.idealTrait : 0.55,
+                phase: phaseRef.current,
+                round: roundRef.current,
+                totalKills: totalKillsRef.current,
+                popSize: pop.length,
+                aliveCount: alive.length,
+                meanTrait: alive.length > 0 ? sum / alive.length : 0,
+                minTrait: alive.length > 0 ? minT : 0,
+                maxTrait: alive.length > 0 ? maxT : 0,
+                historyLen: historyRef.current.length,
+                history: historyRef.current.slice(),
+                frames: frameCountRef.current,
+                canvasW: cv ? cv.width : 0,
+                canvasH: cv ? cv.height : 0,
+                canvasPixelSum: pixelSum,
+                samplePositions: pop.slice(0, 12).map(function(p) { return { id: p.id, x: p.x, y: p.y, trait: p.trait, alive: p.alive }; })
+              };
+            },
+            startHunt: function() {
+              if (evoHookActionsRef.current) evoHookActionsRef.current.startHunt();
+            },
+            setEnv: function(nextEnv) {
+              if (evoHookActionsRef.current && ENVIRONMENTS[nextEnv]) {
+                envIdRef.current = nextEnv;
+                envRef.current = ENVIRONMENTS[nextEnv];
+                evoHookActionsRef.current.setEnvId(nextEnv);
+              }
+            },
+            stepGeneration: function() {
+              if (evoHookActionsRef.current) evoHookActionsRef.current.huntRoundByRule();
+            }
+          };
+          return function() {
+            if (window.__testHooks && window.__testHooks.evoLab) delete window.__testHooks.evoLab;
+          };
+        }, []);
 
         // Trait-to-color: maps trait [0, 1] to a color that's lighter/darker.
         // The closer to env.idealTrait, the harder to see against the background.

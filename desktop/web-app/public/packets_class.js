@@ -182,7 +182,7 @@
   }
   function safeCsvCell(value) {
     let s = String(value == null ? '' : value).replace(/\r\n?|\n/g, ' ');
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
     return /[",]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function decisionRecordCsv(group, filterCode) {

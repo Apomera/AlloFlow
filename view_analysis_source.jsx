@@ -98,6 +98,23 @@ var _lazyIcon = function (name) {
     document.head.appendChild(style);
   }
   _ensureAnalysisViewA11yCss();
+  function _analysisCleanTextForSpeech(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const withoutRefs = s
+      .replace(/\r?\n*^[ \t]*#{1,6}[ \t]+(?:Source[ \t]+Text[ \t]+References|Accuracy[ \t]+Check[ \t]+References|Verified[ \t]+Sources|Additional[ \t]+sources[ \t]+found|Your[ \t]+Document[ \t]+References|Research[ \t]+Review|References|Works[ \t]+Cited|Bibliography)[ \t]*:?[ \t]*[\s\S]*$/mi, '')
+      .replace(/\r?\n*^[ \t]*---+[ \t]*\r?\n+\*About this document:[\s\S]*$/mi, '');
+    return withoutRefs
+      .replace(/[ \t]*\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '')
+      .replace(/\[([^\]\n]+)\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '$1')
+      .replace(/^[ \t]*#{1,6}[ \t]+/gm, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*\n]+)\*/g, '$1')
+      .replace(/^[ \t]*---+[ \t]*$/gm, '')
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
   function _analysisEscapeHtml(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -114,7 +131,13 @@ var _lazyIcon = function (name) {
     const rawVocab = d.vocabulary ?? d.tier2Words;
     const vocabulary = (Array.isArray(rawVocab) ? rawVocab : (rawVocab ? [rawVocab] : [])).map(toText).filter(Boolean);
     const passage = String(cfg.shownPassage || d.originalText || '').trim();
-    const wordCount = passage ? passage.split(/\s+/).filter(Boolean).length : 0;
+    const proseForWords = passage
+      .replace(/\r?\n*^[ \t]*#{1,6}[ \t]+(?:Source[ \t]+Text[ \t]+References|Accuracy[ \t]+Check[ \t]+References|Verified[ \t]+Sources|Additional[ \t]+sources[ \t]+found|Your[ \t]+Document[ \t]+References|Research[ \t]+Review|References|Works[ \t]+Cited|Bibliography)[ \t]*:?[ \t]*[\s\S]*$/mi, '')
+      .replace(/\r?\n*^[ \t]*---+[ \t]*\r?\n+\*About this document:[\s\S]*$/mi, '')
+      .replace(/[ \t]*\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '')
+      .replace(/\[([^\]\n]+)\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '$1')
+      .trim();
+    const wordCount = proseForWords ? proseForWords.split(/\s+/).filter((tok) => /[\p{L}\p{N}]/u.test(tok)).length : 0;
     const rl = (d.readingLevel && typeof d.readingLevel === 'object') ? d.readingLevel : null;
     const readingRange = rl ? toText(rl.range) : toText(d.readingLevel);
     const readingExplanation = rl ? toText(rl.explanation) : '';
@@ -187,9 +210,86 @@ var _lazyIcon = function (name) {
           : '')
       )
       : '';
-    const passageHtml = audit.passage
-      ? audit.passage.split(/\r?\n\r?\n+/).map((p) => '<p>' + esc(p.trim()).replace(/\r?\n/g, '<br>') + '</p>').join('')
-      : '<p class="muted">No passage text recorded.</p>';
+    const formatBriefInline = (line) => {
+      const tokens = [];
+      let out = String(line || '').replace(/\[([^\]\n]+)\]\(((?:[^\s()\n]|\([^()\s\n]*\))+)\)/g, (match, label, rawUrl) => {
+        try {
+          const parsed = new URL(rawUrl.trim());
+          if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && !parsed.username && !parsed.password) {
+            const idx = tokens.length;
+            tokens.push('<a href="' + esc(parsed.href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>');
+            return '\uE001LINK' + idx + '\uE002';
+          }
+        } catch (_) {}
+        return label;
+      });
+      out = esc(out)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
+      return out.replace(/\uE001LINK(\d+)\uE002/g, (_m, i) => tokens[Number(i)] || '');
+    };
+    const exportPassage = includeTeacherNotes
+      ? audit.passage
+      : String(audit.passage || '')
+          .replace(/\r?\n*^[ \t]*#{1,6}[ \t]+(?:Additional[ \t]+sources[ \t]+found|Research[ \t]+Review)[ \t]*:?[ \t]*[\s\S]*$/mi, '')
+          .replace(/\r?\n*^[ \t]*---+[ \t]*\r?\n+\*About this document:[\s\S]*$/mi, '')
+          .trim();
+    const passageHtml = (() => {
+      if (!exportPassage) return '<p class="muted">No passage text recorded.</p>';
+      const lines = exportPassage.split(/\r?\n/);
+      const out = [];
+      let listTag = '';
+      let paraLines = [];
+      const flushPara = () => {
+        if (paraLines.length) {
+          out.push('<p>' + paraLines.map((l) => formatBriefInline(l)).join('<br>') + '</p>');
+          paraLines = [];
+        }
+      };
+      const closeList = () => {
+        if (listTag) {
+          out.push('</' + listTag + '>');
+          listTag = '';
+        }
+      };
+      lines.forEach((rawLine) => {
+        const trimmed = rawLine.trim();
+        if (!trimmed) { flushPara(); closeList(); return; }
+        if (/^(?:---+|\*\*\*+)$/.test(trimmed)) { flushPara(); closeList(); out.push('<hr>'); return; }
+        const hMatch = trimmed.match(/^(#{1,4})[ \t]+(.+)$/);
+        if (hMatch) {
+          flushPara(); closeList();
+          const lvl = Math.min(4, Math.max(2, hMatch[1].length + 1));
+          out.push('<h' + lvl + '>' + formatBriefInline(hMatch[2]) + '</h' + lvl + '>');
+          return;
+        }
+        const ulMatch = trimmed.match(/^[-*•][ \t]+(.+)$/);
+        if (ulMatch) {
+          flushPara();
+          if (listTag !== 'ul') { closeList(); out.push('<ul>'); listTag = 'ul'; }
+          out.push('<li>' + formatBriefInline(ulMatch[1]) + '</li>');
+          return;
+        }
+        const olMatch = trimmed.match(/^(\d+)\.[ \t]+(.+)$/);
+        if (olMatch) {
+          flushPara();
+          if (listTag !== 'ol') { closeList(); out.push('<ol>'); listTag = 'ol'; }
+          out.push('<li value="' + Number(olMatch[1]) + '">' + formatBriefInline(olMatch[2]) + '</li>');
+          return;
+        }
+        const bqMatch = trimmed.match(/^>[ \t]+(.+)$/);
+        if (bqMatch) {
+          flushPara(); closeList();
+          out.push('<blockquote>' + formatBriefInline(bqMatch[1]) + '</blockquote>');
+          return;
+        }
+        closeList();
+        paraLines.push(trimmed);
+      });
+      flushPara();
+      closeList();
+      return out.join('') || '<p class="muted">No passage text recorded.</p>';
+    })();
     const readingTheme = String(cfg.readingTheme || 'default');
     const palettes = {
       warm:         { bg: '#fff1e6', fg: '#432714', cardBg: '#fffaf5', subBg: '#f6dcc9', border: '#a85b2f', accent: '#c2410c', title: '#432714', heading: '#7c2d12', muted: '#5c3318', chipBg: '#f6dcc9', chipBorder: '#a85b2f', chipFg: '#432714', tealBg: '#eef7ec', tealBorder: '#15803d', tealFg: '#123f21', scheme: 'light' },
@@ -211,7 +311,7 @@ var _lazyIcon = function (name) {
     return '<!DOCTYPE html><html lang="' + esc(_anLang) + '" dir="' + _anDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
       + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">'
       + '<title>' + esc(title) + '</title>'
-      + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px 18px;color:' + pal.fg + ';line-height:1.65;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:12px;padding:16px 18px;margin-bottom:16px;page-break-inside:avoid}.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.stat{flex:1;min-width:110px;background:' + pal.subBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:8px;padding:8px 10px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:' + pal.title + '}.stat-lbl{font-size:11px;color:' + pal.muted + ';text-transform:uppercase}.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:' + pal.chipBg + ';border:1px solid ' + pal.chipBorder + ';color:' + pal.chipFg + ';font-size:12px;font-weight:600;margin:2px 3px 2px 0}.chip-teal{background:' + pal.tealBg + ';border-color:' + pal.tealBorder + ';color:' + pal.tealFg + '}.passage{font-family:Georgia,serif;font-size:15px;line-height:1.75;color:' + pal.fg + '}.muted{color:' + pal.muted + ';font-style:italic}footer{margin-top:20px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:8px}header{border-bottom-color:#4f46e5}h1,.stat-val{color:#1e1b4b}.card{background:#fff;border:1px solid #cbd5e1}.card h2{color:#4338ca}.stat{background:#f8fafc;border-color:#e2e8f0}.chip{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}.chip-teal{background:#f0fdfa;border-color:#99f6e4;color:#115e59}.meta,.stat-lbl,.muted,footer{color:#475569}}</style>'
+      + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px 18px;color:' + pal.fg + ';line-height:1.65;background:' + pal.bg + '}a{color:' + pal.accent + ';text-decoration:underline;text-underline-offset:2px}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:12px;padding:16px 18px;margin-bottom:16px;page-break-inside:avoid}.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.stat{flex:1;min-width:110px;background:' + pal.subBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:8px;padding:8px 10px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:' + pal.title + '}.stat-lbl{font-size:11px;color:' + pal.muted + ';text-transform:uppercase}.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:' + pal.chipBg + ';border:1px solid ' + pal.chipBorder + ';color:' + pal.chipFg + ';font-size:12px;font-weight:600;margin:2px 3px 2px 0}.chip-teal{background:' + pal.tealBg + ';border-color:' + pal.tealBorder + ';color:' + pal.tealFg + '}.passage{font-family:Georgia,serif;font-size:15px;line-height:1.75;color:' + pal.fg + '}.muted{color:' + pal.muted + ';font-style:italic}footer{margin-top:20px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:8px}a{color:#1d4ed8}header{border-bottom-color:#4f46e5}h1,.stat-val{color:#1e1b4b}.card{background:#fff;border:1px solid #cbd5e1}.card h2{color:#4338ca}.stat{background:#f8fafc;border-color:#e2e8f0}.chip{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}.chip-teal{background:#f0fdfa;border-color:#99f6e4;color:#115e59}.meta,.stat-lbl,.muted,footer{color:#475569}}</style>'
       + '</head><body>'
       + '<header><h1>' + esc(title) + '</h1>'
       + '<div class="meta"><span><strong>Mode:</strong> ' + (includeTeacherNotes ? 'Teacher Analysis Brief' : 'Student Reading Copy') + '</span>'
@@ -600,10 +700,32 @@ var _lazyIcon = function (name) {
       ['textStructure', analysisLabel('analysis.barriers_structure', 'Text structure')],
       ['biasRepresentation', analysisLabel('analysis.barriers_bias', 'Bias and representation')]
     ].map(([key, label]) => ({ key, label, items: (Array.isArray(barrierSource[key]) ? barrierSource[key] : []).map(asText).filter(item => item.trim()) })).filter(group => group.items.length) : [];
+    const parseFigurativeBarrierParts = (raw) => {
+      const text = String(raw || '').trim();
+      if (!text) return null;
+      const parenMatch = text.match(/^(.+?)\s*\(([^()]+)\)\.?$/);
+      if (parenMatch && parenMatch[1].trim() && parenMatch[2].trim()) {
+        return { phrase: parenMatch[1].trim(), meaning: parenMatch[2].trim() };
+      }
+      const dashMatch = text.match(/^((?:["“][^"”]+["”]|['‘][^'’]+['’]))\s*(?:—|–|--|:)\s*(.+)$/);
+      if (dashMatch && dashMatch[1].trim() && dashMatch[2].trim()) {
+        return { phrase: dashMatch[1].trim(), meaning: dashMatch[2].trim().replace(/\.$/, '') };
+      }
+      return null;
+    };
+    const renderBarrierItem = (groupKey, item) => {
+      if (groupKey === 'figurativeLanguage') {
+        const parts = parseFigurativeBarrierParts(item);
+        if (parts) {
+          return <React.Fragment><span data-idiom-phrase className="font-medium text-slate-900">{formatInlineText(parts.phrase, false)}</span>{' '}<span data-idiom-meaning className="text-slate-600">({formatInlineText(parts.meaning, false)})</span></React.Fragment>;
+        }
+      }
+      return formatInlineText(item, false);
+    };
     const learnerBarriersCard = barrierGroups.length > 0 && <section data-analysis-learner-barriers className="bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6 text-sm text-slate-700">
       <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-1">{analysisLabel('analysis.barriers_title', 'Possible learner barriers')}</h4>
       <p className="text-xs text-slate-600 mb-3">{analysisLabel('analysis.barriers_note', 'AI suggestions to check against what you know about your students.')}</p>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{barrierGroups.map(group => <div key={group.key} data-barrier-group={group.key}><h5 className="text-xs font-bold text-slate-700 mb-1">{group.label}</h5><ul className="list-disc ps-5 space-y-1">{group.items.map((item, index) => <li key={index}>{formatInlineText(item, false)}</li>)}</ul></div>)}</div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{barrierGroups.map(group => <div key={group.key} data-barrier-group={group.key}><h5 className="text-xs font-bold text-slate-700 mb-1">{group.label}</h5><ul className="list-disc ps-5 space-y-1">{group.items.map((item, index) => <li key={index}>{renderBarrierItem(group.key, item)}</li>)}</ul></div>)}</div>
     </section>;
     const isTranslatedDisplay = typeof analysisData.translatedText === 'string' && !!analysisData.translatedText.trim();
     const canChangeReportNotes = isTeacherMode && !isTranslatedReport;
@@ -817,7 +939,7 @@ var _lazyIcon = function (name) {
         }
       };
     }, []);
-    const activePassageText = String(shownPassage && !isEditingAnalysis ? shownPassage : (generatedContent?.data?.originalText || '')).trim();
+    const activePassageText = _analysisCleanTextForSpeech(shownPassage && !isEditingAnalysis ? shownPassage : (generatedContent?.data?.originalText || ''));
     const canSpeakPassage = Boolean(
       activePassageText && typeof window !== 'undefined' && (
         (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') ||
@@ -1006,7 +1128,15 @@ var _lazyIcon = function (name) {
           return <>{unreadableNotice}<div className={`mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 ${hasDiscrepancies ? 'md:grid-cols-2' : ''} gap-4`}>{hasVerifiedFacts && <section data-analysis-facts="verified" className="rounded border border-green-100 bg-green-50 p-3">
               <h5 className="mb-2 text-xs font-bold text-green-800">{t('analysis.verified_facts')}</h5>
               <ol className="list-decimal space-y-3 ps-5 text-sm">{verifiedFactList.map((row, i) => <li key={i}>
-                <p>{row.text}</p><ul className="mt-1 flex flex-wrap gap-x-3">{row.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-800 underline">{source.title}</a></li>)}</ul>
+                <p>{row.text}</p><ul className="mt-1 flex flex-wrap gap-x-3">{row.sources.map((source, sIdx) => {
+                  const safeUrl = (() => {
+                    try {
+                      const u = new URL(String(source && source.url || '').trim());
+                      return (u.protocol === 'http:' || u.protocol === 'https:') && !u.username && !u.password ? u.href : '';
+                    } catch (_) { return ''; }
+                  })();
+                  return <li key={(source && source.url) || sIdx}>{safeUrl ? <a href={safeUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue-800 underline">{source.title}</a> : <span className="font-semibold text-slate-700">{source && source.title}</span>}</li>;
+                })}</ul>
               </li>)}</ol></section>}
               {unsourcedFactList.length > 0 && <section data-analysis-facts="unsourced" className="rounded border border-amber-200 bg-amber-50 p-3"><h5 className="mb-2 text-xs font-bold text-amber-900">{analysisLabel('analysis.needs_source', 'Needs a source')}</h5>
                 <ul className="list-disc space-y-2 ps-5 text-sm">{unsourcedFactList.map((row, i) => <li key={i}>{row.text}</li>)}</ul></section>}{hasDiscrepancies && <div className="bg-red-50 p-3 rounded border border-red-100 relative"><h5 className="text-xs font-bold text-red-800 uppercase tracking-wider mb-2 flex items-center gap-1"><AlertCircle size={10} /> {t('analysis.discrepancies')}</h5><div className="space-y-2 mb-3">{rawDiscrepancies.map((d, i) => {
@@ -1216,14 +1346,27 @@ ${safeOriginalText}
               addToast(t('analysis.grammar_dismissed') || 'Grammar notices cleared.', 'success');
             }} className="w-full flex items-center justify-center gap-2 bg-green-50 border border-green-200 text-green-800 hover:bg-green-100 px-3 py-1.5 rounded text-xs font-bold transition-colors shadow-sm"><CheckCircle2 size={12} />{t('analysis.dismiss_fixed') || 'Dismiss Fixed Notices'}</button>}</> : unreadableGrammarNotes > 0 ? null : <div className="flex items-center gap-2 text-sm text-green-800"><CheckCircle2 size={16} /><span>{t('analysis.no_grammar_errors') || 'No grammar or spelling issues detected.'}</span></div>}{unreadableGrammarNotes > 0 && <p role="status" className="mt-3 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">{analysisLabel('analysis.grammar_unreadable', 'Some grammar notes could not be read. Run the analysis again to review them.')}</p>}</div>;
       })()}</>}{analysisSourceUndo && <div data-analysis-source-undo className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950"><p role="status" className="m-0 flex-1">{analysisLabel('analysis.source_updated_note', 'Your passage was updated in the source box too. The earlier wording is kept.')}</p><button type="button" data-analysis-source-undo-button onClick={undoAnalysisSourceEdit} className="min-h-11 rounded-full border border-violet-300 bg-white px-3 font-bold text-violet-800 hover:bg-violet-100">{analysisLabel('analysis.source_updated_undo', 'Undo this change')}</button></div>}<div id="analysis-sec-source" data-help-key="analysis_source_tools" tabIndex={-1} data-karaoke-active={passageIsSpeaking && useAnalysisKaraoke ? 'true' : undefined} className={'bg-slate-50 p-6 rounded-xl border relative group transition-colors motion-reduce:transition-none ' + (passageIsSpeaking && useAnalysisKaraoke ? 'border-amber-400 ring-2 ring-amber-400' : 'border-slate-400')}><div className="flex justify-between items-center mb-3 flex-wrap gap-2"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{shownPassage && !isEditingAnalysis ? <>{analysisLabel('analysis.translated_passage', 'Translated passage')} · {languageLabel(shownPassageLanguage)}</> : t('output.common_original')}</h4><div className="flex flex-wrap items-center gap-2">{(canSpeakPassage || useAnalysisKaraoke) && <button type="button" data-analysis-listen aria-pressed={passageIsSpeaking} onClick={onPassageListen} className="no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2"><span aria-hidden="true">{passageIsSpeaking ? '⏹' : '🔊'}</span><span>{passageIsSpeaking ? analysisLabel('common.stop', 'Stop') : analysisLabel('common.listen', 'Listen')}</span></button>}{isTeacherMode && analysisKR && analysisAudio && analysisAudio.totalCount > 0 && <analysisKR.KaraokeAudioControls audio={analysisAudio} isTeacherMode={true} t={t} hidePlayButton />}<button type="button" data-analysis-download-brief="true" disabled={!canDownloadAnalysisBrief} onClick={handleDownloadAnalysisBrief} className="no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2">{isTeacherMode ? '📄 Analysis Brief HTML' : '📄 Reading Copy HTML'}</button>{isTeacherMode && <><button type="button" title={t('common.download_audio')} data-help-key="analysis_download_audio" onClick={() => handleDownloadAudio && (shownPassage && !isEditingAnalysis
-                ? handleDownloadAudio(shownPassage, 'passage-' + (shownPassageLanguage.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'translated'), 'dl-analysis-source', shownPassageLanguage)
-                : handleDownloadAudio(analysisData.originalText, 'original-source-text', 'dl-analysis-source'))} disabled={downloadingContentId === 'dl-analysis-source' || !analysisData.originalText} className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed">{downloadingContentId === 'dl-analysis-source' ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Download size={14} />}{downloadingContentId === 'dl-analysis-source' ? t('common.downloading') : t('common.download_audio')}</button><button type="button" aria-pressed={!!isEditingAnalysis} onClick={handleToggleIsEditingAnalysis} className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold transition-all ${isEditingAnalysis ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100'}`}>{isEditingAnalysis ? <CheckCircle2 size={14} /> : <Pencil size={14} />}{isEditingAnalysis ? t('common.done') : t('common.edit')}</button></>}</div></div>{isTeacherMode && analysisAiOff && typeof window.AlloAiSetupNotice === 'function' && <div data-analysis-ai-setup className="mb-2"><window.AlloAiSetupNotice t={t} /></div>}{isTeacherMode && <div className="mb-4 flex gap-2 animate-in fade-in motion-reduce:animate-none slide-in-from-top-1"><div className="relative flex-grow"><div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-indigo-600"><Sparkles size={14} /></div><input aria-label={t('common.enter_source_refine_instruction')} type="text" value={sourceRefineInstruction} onChange={e => setSourceRefineInstruction(e.target.value)} onKeyDown={e => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !analysisAiOff) handleAiRefineSource(); }} placeholder={t('analysis.refine_placeholder')} className="w-full ps-9 pe-3 py-2 text-xs border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 transition-all shadow-sm bg-white" disabled={isProcessing} aria-busy={isProcessing} /></div><button type="button" aria-label={t('common.ai_refine_source')} onClick={handleAiRefineSource} disabled={!sourceRefineInstruction.trim() || isProcessing || analysisAiOff} title={analysisAiTitle} aria-busy={isProcessing} className="bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-4 py-2 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">{isProcessing ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Send size={14} />}</button></div>}{isTeacherMode && isEditingAnalysis ? <div className="w-full bg-white border border-indigo-200 rounded-lg overflow-hidden shadow-sm"><div className="flex flex-wrap items-center gap-1 p-2 bg-indigo-50 border-b border-indigo-100"><button type="button" aria-label={t('formatting.bold') || 'Bold'} onClick={() => handleFormatText('bold', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.bold')}><Bold size={16} strokeWidth={3} /></button><button type="button" aria-label={t('formatting.italic') || 'Italic'} onClick={() => handleFormatText('italic', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.italic')}><Italic size={16} /></button><button type="button" aria-label={t('formatting.highlight') || 'Highlight'} onClick={() => handleFormatText('highlight', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.highlight')}><Highlighter size={16} /></button><div className="w-px h-4 bg-indigo-200 mx-1" /><button type="button" aria-label={t('formatting.h1') || 'Heading 1'} onClick={() => handleFormatText('h1', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h1')}>H1</button><button type="button" aria-label={t('formatting.h2') || 'Heading 2'} onClick={() => handleFormatText('h2', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h2')}>H2</button><button type="button" aria-label={t('formatting.h3') || 'Heading 3'} onClick={() => handleFormatText('h3', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h3') || 'Heading 3'}>H3</button><div className="w-px h-4 bg-indigo-200 mx-1" /><button type="button" aria-label={t('formatting.list') || 'Bulleted list'} onClick={() => handleFormatText('list', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.list')}><List size={16} /></button><button type="button" aria-label={t('formatting.numlist') || 'Numbered list'} onClick={() => handleFormatText('numlist', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.numlist') || 'Numbered List'}><ListOrdered size={16} /></button>{(() => { const TableChartTools = window.AlloModules && window.AlloModules.ViewRenderers && window.AlloModules.ViewRenderers.TableChartTools; return TableChartTools ? <TableChartTools t={t} textareaRef={analysisEditorRef} getText={() => analysisData.originalText} onChange={handleAnalysisTextChange} tone="indigo" /> : null; })()}</div><textarea aria-label={t('common.edit_source_text') || 'Edit source text'} data-allo-textundo="analysis" ref={analysisEditorRef} value={analysisData.originalText} onChange={e => handleAnalysisTextChange(e.target.value)} className="w-full min-h-[300px] bg-white p-4 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 text-sm text-slate-700 font-serif leading-relaxed resize-y" style={passageFontStyle} placeholder={t('common.edit_source_text')} spellCheck={true} /></div> : <div className="text-sm text-slate-700 font-serif leading-relaxed max-w-none" style={passageFontStyle}>{passageLanguageBar}{shownPassage ? <div data-passage-shown={shownPassageLanguage} lang={shownPassageLanguage && shownPassageLanguage !== 'English' && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(shownPassageLanguage) : undefined}>{renderFormattedText(shownPassage, false)}</div> : (() => {
+                ? handleDownloadAudio(_analysisCleanTextForSpeech(shownPassage), 'passage-' + (shownPassageLanguage.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'translated'), 'dl-analysis-source', shownPassageLanguage)
+                : handleDownloadAudio(_analysisCleanTextForSpeech(analysisData.originalText), 'original-source-text', 'dl-analysis-source'))} disabled={downloadingContentId === 'dl-analysis-source' || !analysisData.originalText} className="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed">{downloadingContentId === 'dl-analysis-source' ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Download size={14} />}{downloadingContentId === 'dl-analysis-source' ? t('common.downloading') : t('common.download_audio')}</button><button type="button" aria-pressed={!!isEditingAnalysis} onClick={handleToggleIsEditingAnalysis} className={`flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold transition-all ${isEditingAnalysis ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100'}`}>{isEditingAnalysis ? <CheckCircle2 size={14} /> : <Pencil size={14} />}{isEditingAnalysis ? t('common.done') : t('common.edit')}</button></>}</div></div>{isTeacherMode && analysisAiOff && typeof window.AlloAiSetupNotice === 'function' && <div data-analysis-ai-setup className="mb-2"><window.AlloAiSetupNotice t={t} /></div>}{isTeacherMode && <div className="mb-4 flex gap-2 animate-in fade-in motion-reduce:animate-none slide-in-from-top-1"><div className="relative flex-grow"><div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none text-indigo-600"><Sparkles size={14} /></div><input aria-label={t('common.enter_source_refine_instruction')} type="text" value={sourceRefineInstruction} onChange={e => setSourceRefineInstruction(e.target.value)} onKeyDown={e => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && !analysisAiOff) handleAiRefineSource(); }} placeholder={t('analysis.refine_placeholder')} className="w-full ps-9 pe-3 py-2 text-xs border border-indigo-600 rounded-lg focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 transition-all shadow-sm bg-white" disabled={isProcessing} aria-busy={isProcessing} /></div><button type="button" aria-label={t('common.ai_refine_source')} onClick={handleAiRefineSource} disabled={!sourceRefineInstruction.trim() || isProcessing || analysisAiOff} title={analysisAiTitle} aria-busy={isProcessing} className="bg-indigo-100 text-indigo-700 hover:bg-indigo-200 px-4 py-2 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">{isProcessing ? <RefreshCw size={14} className="animate-spin motion-reduce:animate-none" /> : <Send size={14} />}</button></div>}{isTeacherMode && isEditingAnalysis ? <div className="w-full bg-white border border-indigo-200 rounded-lg overflow-hidden shadow-sm"><div className="flex flex-wrap items-center gap-1 p-2 bg-indigo-50 border-b border-indigo-100"><button type="button" aria-label={t('formatting.bold') || 'Bold'} onClick={() => handleFormatText('bold', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.bold')}><Bold size={16} strokeWidth={3} /></button><button type="button" aria-label={t('formatting.italic') || 'Italic'} onClick={() => handleFormatText('italic', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.italic')}><Italic size={16} /></button><button type="button" aria-label={t('formatting.highlight') || 'Highlight'} onClick={() => handleFormatText('highlight', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.highlight')}><Highlighter size={16} /></button><div className="w-px h-4 bg-indigo-200 mx-1" /><button type="button" aria-label={t('formatting.h1') || 'Heading 1'} onClick={() => handleFormatText('h1', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h1')}>H1</button><button type="button" aria-label={t('formatting.h2') || 'Heading 2'} onClick={() => handleFormatText('h2', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h2')}>H2</button><button type="button" aria-label={t('formatting.h3') || 'Heading 3'} onClick={() => handleFormatText('h3', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors font-bold text-xs" title={t('formatting.h3') || 'Heading 3'}>H3</button><div className="w-px h-4 bg-indigo-200 mx-1" /><button type="button" aria-label={t('formatting.list') || 'Bulleted list'} onClick={() => handleFormatText('list', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.list')}><List size={16} /></button><button type="button" aria-label={t('formatting.numlist') || 'Numbered list'} onClick={() => handleFormatText('numlist', analysisEditorRef, analysisData.originalText, handleAnalysisTextChange)} className="p-1.5 rounded hover:bg-indigo-200 text-indigo-800 transition-colors" title={t('formatting.numlist') || 'Numbered List'}><ListOrdered size={16} /></button>{(() => { const TableChartTools = window.AlloModules && window.AlloModules.ViewRenderers && window.AlloModules.ViewRenderers.TableChartTools; return TableChartTools ? <TableChartTools t={t} textareaRef={analysisEditorRef} getText={() => analysisData.originalText} onChange={handleAnalysisTextChange} tone="indigo" /> : null; })()}</div><textarea aria-label={t('common.edit_source_text') || 'Edit source text'} data-allo-textundo="analysis" ref={analysisEditorRef} value={analysisData.originalText} onChange={e => handleAnalysisTextChange(e.target.value)} className="w-full min-h-[300px] bg-white p-4 focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 text-sm text-slate-700 font-serif leading-relaxed resize-y" style={passageFontStyle} placeholder={t('common.edit_source_text')} spellCheck={true} /></div> : <div className="text-sm text-slate-700 font-serif leading-relaxed max-w-none" style={passageFontStyle}>{passageLanguageBar}{shownPassage ? (() => {
+            const _shownParts = typeof splitReferencesFromBody === 'function'
+              ? (splitReferencesFromBody(shownPassage) || { body: shownPassage, references: '' })
+              : { body: shownPassage, references: '' };
+            return <><div data-passage-shown={shownPassageLanguage} lang={shownPassageLanguage && shownPassageLanguage !== 'English' && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(shownPassageLanguage) : undefined}>{renderFormattedText(_shownParts.body, false)}</div>{_shownParts.references && SourceReferencesPanel && <SourceReferencesPanel referencesText={_shownParts.references} />}</>;
+          })() : (() => {
             const _fullOrig = analysisData.originalText || '';
             const {
               body: _bodyNoRefs,
               references: _refs
-            } = splitReferencesFromBody(_fullOrig);
-            return <>{renderFormattedText(_bodyNoRefs, false)}{analysisData.rawEnglishText && analysisData.translatedText && normalizedText(analysisData.rawEnglishText) !== normalizedText(_fullOrig) && <div lang="en" className="mt-8 pt-8 border-t border-slate-200 text-slate-700"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2"><FileText size={14} aria-hidden="true" /> {t('output.original_source_label')}</h4>{renderFormattedText(analysisData.rawEnglishText, false)}</div>}{_refs && <SourceReferencesPanel referencesText={_refs} />}</>;
+            } = typeof splitReferencesFromBody === 'function'
+              ? (splitReferencesFromBody(_fullOrig) || { body: _fullOrig, references: '' })
+              : { body: _fullOrig, references: '' };
+            const _rawEngParts = analysisData.rawEnglishText
+              ? (typeof splitReferencesFromBody === 'function'
+                ? (splitReferencesFromBody(analysisData.rawEnglishText) || { body: analysisData.rawEnglishText, references: '' })
+                : { body: analysisData.rawEnglishText, references: '' })
+              : { body: '', references: '' };
+            const _effectiveRefs = _refs || _rawEngParts.references;
+            return <>{renderFormattedText(_bodyNoRefs, false)}{analysisData.rawEnglishText && analysisData.translatedText && normalizedText(analysisData.rawEnglishText) !== normalizedText(_fullOrig) && <div lang="en" className="mt-8 pt-8 border-t border-slate-200 text-slate-700"><h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-4 flex items-center gap-2"><FileText size={14} aria-hidden="true" /> {t('output.original_source_label')}</h4>{renderFormattedText(_rawEngParts.body, false)}</div>}{_effectiveRefs && SourceReferencesPanel && <SourceReferencesPanel referencesText={_effectiveRefs} />}</>;
           })()}</div>}</div></div>;
   }
-  AnalysisView.helpers = Object.freeze({ analysisAuditReport, analysisBuildBriefHtml });
+  AnalysisView.helpers = Object.freeze({ analysisAuditReport, analysisBuildBriefHtml, cleanTextForSpeech: _analysisCleanTextForSpeech });

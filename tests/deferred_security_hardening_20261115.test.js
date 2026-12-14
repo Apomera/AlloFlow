@@ -57,11 +57,7 @@ describe('2. view_pdf_audit toggleBionic & _latexToOmml hardening', () => {
   const pdfAuditSrc = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
 
   it('toggleBionic uses text nodes rather than innerHTML/outerHTML on toggle ON and OFF', () => {
-    const start = pdfAuditSrc.indexOf('var _bionicOn = false;');
-    const end = pdfAuditSrc.indexOf('var _lineGuideOn = false;', start);
-    expect(start).toBeGreaterThan(0);
-    expect(end).toBeGreaterThan(start);
-    const snippet = pdfAuditSrc.slice(start, end);
+    const snippet = sliceBetween(pdfAuditSrc, 'var _bionicOn = false;', 'var _lineGuideOn = false;', { file: 'view_pdf_audit_source.jsx' });
 
     const frameDoc = document.implementation.createHTMLDocument('preview');
     const p = frameDoc.createElement('p');
@@ -92,11 +88,7 @@ describe('2. view_pdf_audit toggleBionic & _latexToOmml hardening', () => {
   });
 
   it('_latexToOmml returns null without injecting CDN scripts on bundled desktop /app/ URLs', async () => {
-    const start = pdfAuditSrc.indexOf('let _ommlToolsPromise = null;');
-    const end = pdfAuditSrc.indexOf("if (typeof window !== 'undefined') window.__alloLatexToOmml = _latexToOmml;", start);
-    expect(start).toBeGreaterThan(0);
-    expect(end).toBeGreaterThan(start);
-    const snippet = pdfAuditSrc.slice(start, end);
+    const snippet = sliceBetween(pdfAuditSrc, 'let _ommlToolsPromise = null;', "if (typeof window !== 'undefined') window.__alloLatexToOmml = _latexToOmml;", { file: 'view_pdf_audit_source.jsx' });
 
     const headScriptsBefore = document.head.querySelectorAll('script').length;
     const savedTemml = window.temml;
@@ -127,9 +119,8 @@ describe('3. TeacherDashboard resource preview sanitization', () => {
     window.__alloT = key => key;
     window.AlloIcons = window.AlloIcons || {};
     window.__alloFocusTrapStack = [];
-    const hookStart = ANTI.indexOf('const useFocusTrap = (ref, isOpen, onEscape) => {');
-    const hookEnd = ANTI.indexOf('window.__alloHooks = { useFocusTrap };', hookStart);
-    window.__alloHooks = { useFocusTrap: new Function('useRef', 'useEffect', ANTI.slice(hookStart, hookEnd) + '\nreturn useFocusTrap;')(React.useRef, React.useEffect) };
+    const hookSource = sliceBetween(ANTI, 'const useFocusTrap = (ref, isOpen, onEscape) => {', 'window.__alloHooks = { useFocusTrap };', { file: 'AlloFlowANTI.txt' });
+    window.__alloHooks = { useFocusTrap: new Function('useRef', 'useEffect', hookSource + '\nreturn useFocusTrap;')(React.useRef, React.useEffect) };
     window.AlloModules = window.AlloModules || {};
     new Function(readFileSync(resolve(ROOT, 'teacher_module.js'), 'utf8'))();
     const Dashboard = window.AlloModules.TeacherDashboard;

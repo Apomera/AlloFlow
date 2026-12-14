@@ -334,7 +334,9 @@
         wordTextScale: bounded(options.wordTextScale == null ? 1 : options.wordTextScale, 1, 0.85, 1.4),
         meaningTextScale: bounded(options.meaningTextScale == null ? 1 : options.meaningTextScale, 1, 0.85, 1.4),
         translationTextScale: bounded(options.translationTextScale == null ? 1 : options.translationTextScale, 1, 0.85, 1.4),
-        cardTheme: ['paper', 'cream', 'mist', 'sage', 'midnight'].includes(options.cardTheme) ? options.cardTheme : 'paper'
+        cardTheme: ['paper', 'cream', 'mist', 'sage', 'midnight'].includes(options.cardTheme) ? options.cardTheme : 'paper',
+        cardTransition: ['gentle', 'slide', 'zoom', 'flip', 'none'].includes(options.cardTransition) ? options.cardTransition : 'gentle',
+        cardTransitionPace: ['snappy', 'normal', 'calm'].includes(options.cardTransitionPace) ? options.cardTransitionPace : 'normal'
       };
     }
     // A shared allowlist keeps saved sets, offline cards and slides consistent.
@@ -714,6 +716,31 @@
         // -f / -fe -> -ves: leaf -> leaves, knife -> knives
         if (/(?:f|fe)$/i.test(low) && low.length >= 3) {
           parts.push(esc(low.replace(/fe?$/i, '')) + 'ves');
+        }
+        // -z -> -ces (Spanish/Portuguese): luz -> luces, pez -> peces
+        if (/z$/i.test(low) && low.length >= 3) {
+          parts.push(esc(low.slice(0, -1)) + 'ces');
+        }
+      } else if (/[\u00C0-\u024F]/.test(norm)) {
+        // Accented European inflections where plurals drop or shift accent (corazón -> corazones, lápiz -> lápices, château -> châteaux)
+        const folded = norm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (folded && folded.toLowerCase() !== norm.toLowerCase()) {
+          parts.push(esc(folded) + "(?:s|es|en|n|x)?");
+        }
+        if (/z$/i.test(norm) && norm.length >= 3) {
+          parts.push(esc(norm.slice(0, -1)) + 'ces');
+          if (folded && /z$/i.test(folded)) parts.push(esc(folded.slice(0, -1)) + 'ces');
+        }
+        if (/eau$/i.test(norm) && norm.length >= 4) {
+          parts.push(esc(norm) + 'x');
+        }
+      } else if (/^[\u0600-\u06FF]{2,}$/.test(norm)) {
+        // Arabic optional definite article prefix (ال) and interleaved harakat / tatweel
+        const bare = norm.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/^ال/, '');
+        if (bare.length >= 2) {
+          const h = '[\\u064B-\\u065F\\u0670\\u0640]*';
+          const flex = Array.from(bare).map(ch => esc(ch) + h).join('');
+          parts.push('(?:\u0627' + h + '\u0644' + h + ')?' + flex);
         }
       }
       return '(?:' + parts.join('|') + ')';

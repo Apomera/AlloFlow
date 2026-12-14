@@ -31,13 +31,13 @@
       if (window.AlloAudio && typeof window.AlloAudio.isMuted === 'function') return !!window.AlloAudio.isMuted();
       try {
         if (window.localStorage && window.localStorage.getItem('alloflow-global-muted') === 'true') return true;
-      } catch (_) {}
+      } catch (e) { console.warn('[TitrationLab] mute preference read failed:', (e && e.name) || 'Error'); }
       return false;
     } catch (_) {
       return true;
     }
   }
-  function getTitrAC() { if (!_titrAC) { try { _titrAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_titrAC && _titrAC.state==="suspended") { try { _titrAC.resume(); } catch(e) {} } return _titrAC; }
+  function getTitrAC() { if (!_titrAC) { try { _titrAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[TitrationLab] audio context init failed:', (e && e.name) || 'Error'); } } if (_titrAC && _titrAC.state==="suspended") { try { _titrAC.resume(); } catch(e) {} } return _titrAC; }
   function titrTone(f,d,tp,v) { if (_titrIsGlobalMuted()) return; var ac=getTitrAC(); if(!ac) return; try { var o=ac.createOscillator(); var g=ac.createGain(); o.type=tp||"sine"; o.frequency.value=f; g.gain.setValueAtTime(v||0.07,ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
   function sfxTitrClick() { titrTone(600,0.03,"sine",0.04); }
   function sfxTitrSuccess() { titrTone(523,0.08,"sine",0.07); setTimeout(function(){titrTone(659,0.08,"sine",0.07);},70); setTimeout(function(){titrTone(784,0.1,"sine",0.08);},140); }
@@ -202,7 +202,7 @@
     var fireFlag = function (payload) {
       if (fired || typeof onFlag !== 'function') return;
       fired = true;
-      try { onFlag(payload); } catch (_) {}
+      try { onFlag(payload); } catch (e) { console.warn('[TitrationLab] safety flag callback failed:', (e && e.name) || 'Error'); }
     };
     var l1FlagCapture = function (payload) {
       if (!l1BufferedPayload) l1BufferedPayload = payload || { severity: 'high', source: src, context: norm.slice(0, 100), aiGenerated: false };
@@ -235,7 +235,7 @@
             message: (r1 && typeof r1 === 'object' && typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _TITR_NUDGE_MSG
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[TitrationLab] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: SelHub.scanForCrisis
     try {
@@ -1739,6 +1739,7 @@ function titrAnimCanvasRef(cvEl) {
             var start = performance.now();
             var paused = cvEl.getAttribute('data-titration-paused') === 'true';
             var pausedT = 0;
+            var frameCount = 0;
             var alive = true;
             var reducedMotion = false;
             var ro = null;
@@ -1762,6 +1763,7 @@ function titrAnimCanvasRef(cvEl) {
               titrAnimCanvases.delete(cvEl);
               cvEl._ttCleanup = null;
               cvEl._ttSetPaused = null;
+              if (typeof window !== 'undefined' && window.__testHooks && window.__testHooks.titrationLab) delete window.__testHooks.titrationLab;
             }
             function onTitrationVisibilityChange() {
               if (!alive) return;
@@ -1801,6 +1803,7 @@ function titrAnimCanvasRef(cvEl) {
               cvEl._ttAnim = null;
               if (!cvEl.isConnected) { cleanupTitrationAnim(); return; }
               if (isTitrationHidden()) { cancelTitrationFrame(); return; }
+              frameCount += 1;
               var t = reducedMotion ? 5 : (performance.now() - start) / 1000;
               if (paused && !reducedMotion) t = pausedT;
               var cyc = (t * 0.10) % 1; // 0 = no base added, 1 = excess base
@@ -2047,6 +2050,31 @@ function titrAnimCanvasRef(cvEl) {
               c2.restore();
               // The explanatory sentence is rendered as responsive HTML below the
               // canvas instead of being clipped into bitmap pixels on narrow screens.
+              if (typeof window !== 'undefined' && window.__testHooks) {
+                var _thCurveSample = [];
+                for (var _thI = 0; _thI <= 20; _thI++) {
+                  var _thP = _thI / 20;
+                  _thCurveSample.push({ progress: _thP, pH: titrationReferencePH(_thP) });
+                }
+                window.__testHooks.titrationLab = {
+                  frameCount: frameCount,
+                  t: t,
+                  paused: paused,
+                  reducedMotion: reducedMotion,
+                  width: W,
+                  height: H,
+                  cyc: cyc,
+                  pH: pH,
+                  indMix: indMix,
+                  burH: burH,
+                  burLiqH: burLiqH,
+                  eqJump: titrationReferencePH(0.52) - titrationReferencePH(0.48),
+                  pH0: titrationReferencePH(0),
+                  pHEq: titrationReferencePH(0.5),
+                  pH1: titrationReferencePH(1),
+                  curveSample: _thCurveSample
+                };
+              }
               scheduleTitrationFrame();
             }
             drawTt();

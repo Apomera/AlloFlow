@@ -3,6 +3,13 @@
 (function (w) {
   'use strict';
   const kit = w.AlloPacketClass, returns = w.AlloPacketClassReturns;
+  const foldCodeSearch = (s) => {
+    let t = String(s == null ? '' : s).trim().toLowerCase();
+    if (t.normalize) {
+      t = t.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, '').normalize('NFC');
+    }
+    return t.replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A');
+  };
   function mount({ $, add, button, detail, many, show, say, followup, closeLink }) {
     const cards = new Map(), groups = new Map(), copied = new Set();
     const buttons = ['all', 'waiting', 'received', 'copy'];
@@ -31,6 +38,13 @@
     }
     for (const id of buttons) $('view-' + id).onclick = () => choose(id);
     $('return-find').oninput = () => choose(filter);
+    $('return-find').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && !ev.repeat && !ev.isComposing && ev.keyCode !== 229 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && $('return-find').value) {
+        ev.preventDefault();
+        $('return-find').value = '';
+        choose(filter);
+      }
+    });
     $('return-show-all').onclick = () => {
       $('return-find').value = '';
       choose('all');
@@ -46,7 +60,7 @@
     function showRows() {
       if (!state) return;
       const {rows, received, combined} = state;
-      const find = $('return-find').value.trim().toLowerCase();
+      const find = foldCodeSearch($('return-find').value);
       let matches = 0, toCopy = 0;
       const focused = $('returns').ownerDocument.activeElement;
       for (const [code, group] of groups) {
@@ -62,7 +76,7 @@
           any = any || visible;
         }
         if (combined) group.heading.textContent = code + ' · ' + done + ' of ' + group.cards.length + ' received';
-        const match = any && code.toLowerCase().includes(find);
+        const match = any && foldCodeSearch(code).includes(find);
         if (match) matches++;
         group.host.hidden = !match || matches > limit;
         for (const card of group.cards) {
@@ -115,23 +129,55 @@
         const link = state.links.get(id);
         if (!link || !card.openLink) return;
         if (card.expires <= Date.now()) { update(state); return; }
+        let copiedOk = false;
         try {
-          await w.navigator.clipboard.writeText(link);
+          if (w.navigator && w.navigator.clipboard && typeof w.navigator.clipboard.writeText === 'function') {
+            await w.navigator.clipboard.writeText(link);
+            copiedOk = true;
+          }
+        } catch (_) {}
+        if (!copiedOk) {
+          try {
+            const d = w.document;
+            if (d && d.body && typeof d.execCommand === 'function') {
+              const prev = d.activeElement;
+              const ta = d.createElement('textarea');
+              ta.value = link;
+              ta.readOnly = true;
+              ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+              d.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              try { copiedOk = !!d.execCommand('copy'); } catch (_) { copiedOk = false; }
+              d.body.removeChild(ta);
+              if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+            }
+          } catch (_) { copiedOk = false; }
+        }
+        if (copiedOk) {
           if (state?.links.get(id) === link && row.isConnected) markCopied(card);
-        } catch (_) {
-          if (state?.links.get(id) !== link || !row.isConnected) return;
-          card.manual.replaceChildren();
-          const label = add(card.manual, 'label', 'Copy this private link for ' + code);
-          const input = add(label, 'input');
-          input.type = 'text'; input.readOnly = true; input.autocomplete = 'off'; input.value = link;
-          button(card.manual, 'I copied it', () => markCopied(card));
-          button(card.manual, 'Hide link', () => {
+          return;
+        }
+        if (state?.links.get(id) !== link || !row.isConnected) return;
+        card.manual.replaceChildren();
+        const label = add(card.manual, 'label', 'Copy this private link for ' + code);
+        const input = add(label, 'input');
+        input.type = 'text'; input.readOnly = true; input.autocomplete = 'off'; input.value = link;
+        input.addEventListener('keydown', ev => {
+          if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
             card.manual.replaceChildren();
             card.copy.focus();
-          }).className = 'bare';
-          input.focus();
-          input.select();
-        }
+          }
+        });
+        button(card.manual, 'I copied it', () => markCopied(card));
+        button(card.manual, 'Hide link', () => {
+          card.manual.replaceChildren();
+          card.copy.focus();
+        }).className = 'bare';
+        input.focus();
+        input.select();
       });
       if (scan.available) {
         card.scan = button(actions, 'Show QR', () => scan.open(card));

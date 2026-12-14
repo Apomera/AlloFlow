@@ -11,6 +11,19 @@ function _alloW2DT(key, english, params) {
   }
   return out;
 }
+function tr(key, fallback, params, tFn) {
+  if (typeof tFn === 'function') {
+    try {
+      const v = params !== undefined ? tFn(key, params) : tFn(key);
+      if (typeof v === 'string' && v.trim() && v !== key) {
+        return params && typeof params === 'object'
+          ? v.replace(/\{([^{}]+)\}/g, (m, k) => (params[k] !== undefined && params[k] !== null ? String(params[k]) : m))
+          : v;
+      }
+    } catch (_) {}
+  }
+  return _alloW2DT(key, fallback, params);
+}
 // WCAG 2.4.3: Focus management — save/restore focus on modal open/close.
 // Added in commit ba27e92 to module.js only; back-ported here to close source/module drift.
 // Actually USED in teacher by the Escape-to-close handler (vs dead code in games/visual_panel/story_forge).
@@ -2739,7 +2752,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
     const duplicate = Object.keys(students).some(name => alloNormalizeRosterCodenameKey(name) === normalizedCodename);
     if (duplicate) {
       announceRoster('That codename is already in this roster. Generate another one.', 'warning');
-      if (window.AlloFlowUX) window.AlloFlowUX.toast(_alloW2DT("teacher.ui.that_codename_is_already_in_this", "That codename is already in this roster. Generate another one."), 'warn');
+      if (window.AlloFlowUX) window.AlloFlowUX.toast(tr("teacher.ui.that_codename_is_already_in_this", "That codename is already in this roster. Generate another one."), 'warn');
       randomizeRosterName();
       return;
     }
@@ -5741,7 +5754,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
     const addConfidencePatternRule = (pattern) => {
       const seed = [currentQuestionIndex].concat(_gradableIdxs.filter(i => i !== currentQuestionIndex).slice(0, 1));
       if (seed.length < 2) {
-        if (typeof window !== 'undefined' && window.AlloFlowUX) window.AlloFlowUX.toast(_alloW2DT("teacher.ui.confidence_rules_need_at_least_2", "Confidence rules need at least 2 gradable questions in this quiz."), 'info');
+        if (typeof window !== 'undefined' && window.AlloFlowUX) window.AlloFlowUX.toast(tr("teacher.ui.confidence_rules_need_at_least_2", "Confidence rules need at least 2 gradable questions in this quiz."), 'info');
         return;
       }
       const firstGroup = (groupEntriesForRouting[0] && groupEntriesForRouting[0][0]) || '';
@@ -6422,7 +6435,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
     const handleEndQuiz = async () => {
         const sessionRef = doc(db, 'artifacts', appId, 'public', 'data', 'sessions', activeSessionCode);
         if (await writeQuiz(sessionRef, { 'quizState.isActive': false, 'quizState.phase': 'closed', 'quizState.endedAt': Date.now() })) {
-            addToast?.(t('quiz.session_ended_success') || 'Session ended successfully.', 'success');
+            addToast?.(tr('quiz.session_ended_success', 'Session ended successfully.', undefined, t), 'success');
         }
     };
     const handleModeChange = async (e, nextDifficulty = bossDifficulty, restart = false) => {
@@ -8857,7 +8870,7 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
   const handleExportStudySheet = () => {
     const rigorApi = typeof window !== 'undefined' ? window.AlloModules?.SocraticRigor : null;
     if (!rigorApi || typeof rigorApi.buildSocraticStudySheetHtml !== 'function') {
-      if (addToast) addToast('Socratic Study Sheet exporter is still loading.', 'info');
+      if (addToast) addToast(tr('teacher_ui.socratic_exporter_loading', 'Socratic Study Sheet exporter is still loading.'), 'info');
       return;
     }
     const html = rigorApi.buildSocraticStudySheetHtml({
@@ -8889,7 +8902,7 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Socratic Study Sheet exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.socratic_sheet_exported', 'Socratic Study Sheet exported.'), 'success');
     } catch (_) {}
   };
 
@@ -9147,7 +9160,7 @@ const DbqReviewCard = React.memo(({ item, studentName, studentId, studentRespons
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('DBQ Portfolio exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.dbq_portfolio_exported', 'DBQ Portfolio exported.'), 'success');
     } catch (_) {}
   };
 
@@ -9493,7 +9506,7 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Activity Portfolio exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.activity_portfolio_exported', 'Activity Portfolio exported.'), 'success');
     } catch (_) {}
   };
 
@@ -10116,7 +10129,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Writing Scaffolds portfolio exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.writing_scaffolds_exported', 'Writing Scaffolds portfolio exported.'), 'success');
     } catch (_) {}
   };
 
@@ -10319,7 +10332,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Math Lab portfolio exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.math_lab_exported', 'Math Lab portfolio exported.'), 'success');
     } catch (_) {}
   };
 
@@ -10557,7 +10570,7 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Concept Sort portfolio exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.concept_sort_exported', 'Concept Sort portfolio exported.'), 'success');
     } catch (_) {}
   };
 
@@ -10773,7 +10786,7 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Timeline portfolio exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.timeline_exported', 'Timeline portfolio exported.'), 'success');
     } catch (_) {}
   };
 
@@ -11724,7 +11737,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Quiz portfolio exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.quiz_exported', 'Quiz portfolio exported.'), 'success');
     } catch (_) {}
   };
 
@@ -11904,7 +11917,7 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Outline study sheet exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.outline_exported', 'Outline study sheet exported.'), 'success');
     } catch (_) {}
   };
 
@@ -12092,7 +12105,7 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Applied Challenge portfolio exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.applied_challenge_exported', 'Applied Challenge portfolio exported.'), 'success');
     } catch (_) {}
   };
 
@@ -12447,7 +12460,7 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Notebook HTML exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.notebook_html_exported', 'Notebook HTML exported.'), 'success');
     } catch (_) {}
   };
 
@@ -12689,7 +12702,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Memory Aid HTML exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.memory_aid_html_exported', 'Memory Aid HTML exported.'), 'success');
     } catch (_) {}
   };
 
@@ -12893,7 +12906,7 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Vocabulary study sheet exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.vocab_study_sheet_exported', 'Vocabulary study sheet exported.'), 'success');
     } catch (_) {}
   };
 
@@ -13176,7 +13189,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Adapted Reading HTML exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.adapted_reading_html_exported', 'Adapted Reading HTML exported.'), 'success');
     } catch (_) {}
   };
 
@@ -13343,7 +13356,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Directions checklist HTML exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.directions_checklist_html_exported', 'Directions checklist HTML exported.'), 'success');
     } catch (_) {}
   };
 
@@ -13884,7 +13897,7 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
   const handleExportPortfolio = () => {
     const rigorApi = typeof window !== 'undefined' ? window.AlloModules?.PersonaRigor : null;
     if (!rigorApi || typeof rigorApi.buildInquiryPortfolioHtml !== 'function') {
-      if (addToast) addToast('Inquiry Portfolio exporter is still loading.', 'info');
+      if (addToast) addToast(tr('teacher_ui.inquiry_exporter_loading', 'Inquiry Portfolio exporter is still loading.'), 'info');
       return;
     }
     const subject = String(item.title || '').replace(/^Reflection:\s*/i, '').trim() || 'Historical Interview';
@@ -13922,7 +13935,7 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (addToast) addToast('Persona Inquiry Portfolio exported.', 'success');
+      if (addToast) addToast(tr('teacher_ui.persona_inquiry_exported', 'Persona Inquiry Portfolio exported.'), 'success');
     } catch (_) {}
   };
 
@@ -14220,9 +14233,9 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
     if (copied) {
       setCopiedBlurb(true);
       setTimeout(() => setCopiedBlurb(false), 2200);
-      if (addToast) addToast('Teacher writing summary copied to clipboard.', 'success');
+      if (addToast) addToast(tr('teacher_ui.writing_summary_copied', 'Teacher writing summary copied to clipboard.'), 'success');
     } else {
-      if (addToast) addToast('Could not copy automatically — export the HTML portfolio instead.', 'info');
+      if (addToast) addToast(tr('teacher_ui.copy_failed_export_html', 'Could not copy automatically — export the HTML portfolio instead.'), 'info');
     }
   };
 
@@ -14762,11 +14775,11 @@ const ClassNotebookSection = React.memo(({ dashboardData, callGemini, addToast, 
   const handleGenerateClassInsights = React.useCallback(async () => {
     const _aiReady = _teacherAiReady(callGemini, 'text');
     if (!_aiReady) {
-      addToast(t('dashboard.class_notebook.no_ai') || 'AI is not available right now.', 'warning');
+      addToast(tr('dashboard.class_notebook.no_ai', 'AI is not available right now.', undefined, t), 'warning');
       return;
     }
     if (agg.studentsWithNotebook < 2) {
-      addToast(t('dashboard.class_notebook.need_more_students') || 'Need at least 2 students with notebook entries to surface class patterns.', 'info');
+      addToast(tr('dashboard.class_notebook.need_more_students', 'Need at least 2 students with notebook entries to surface class patterns.', undefined, t), 'info');
       return;
     }
     setInsightsLoading(true);
@@ -14836,7 +14849,7 @@ Return ONLY JSON:
       setInsights(parsed);
     } catch (e) {
       console.warn('[ClassNotebookInsights] failed', e);
-      addToast(t('dashboard.class_notebook.error') || 'Could not generate class insights right now. Try again in a moment.', 'error');
+      addToast(tr('dashboard.class_notebook.error', 'Could not generate class insights right now. Try again in a moment.', undefined, t), 'error');
     } finally {
       setInsightsLoading(false);
     }
@@ -15703,7 +15716,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           next.set(key, [...list, { id: 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), text: trimmed, timestamp: new Date().toISOString() }]);
           return next;
       });
-      if (addToast) addToast(t('dashboard.comments.saved') || 'Comment saved.', 'success');
+      if (addToast) addToast(tr('dashboard.comments.saved', 'Comment saved.', undefined, t), 'success');
   };
   const deleteComment = (studentId, resourceId, commentId) => {
       setTeacherComments(prev => {
@@ -15748,8 +15761,8 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           return next;
       });
       if (addToast) addToast(overrideData && (overrideData.score || overrideData.note)
-        ? gradeText('saved', 'Teacher grade override saved.')
-        : gradeText('cleared', 'Teacher grade override cleared.'), 'success');
+        ? tr('teacher.grade_review.saved', 'Teacher grade override saved.', undefined, t)
+        : tr('teacher.grade_review.cleared', 'Teacher grade override cleared.', undefined, t), 'success');
   }, [addToast, gradeText]);
   const [studentFilter, setStudentFilter] = useState('all');
   const [studentSearch, setStudentSearch] = useState('');
@@ -15859,7 +15872,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const handleBulkExportTriageSummaryHtml = () => {
       const students = getCurrentFilteredStudents();
       if (students.length === 0) {
-          if (addToast) addToast(t('dashboard.bulk.no_students_in_filter') || 'No students in the current filter.', 'info');
+          if (addToast) addToast(tr('dashboard.bulk.no_students_in_filter', 'No students in the current filter.', undefined, t), 'info');
           return;
       }
       const dateStr = new Date().toISOString().split('T')[0];
@@ -15874,13 +15887,15 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           a.click();
           document.body.removeChild(a);
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-          if (addToast) addToast(`Exported support triage sheet for ${students.length} student${students.length === 1 ? '' : 's'}.`, 'success');
+          if (addToast) addToast(students.length === 1
+            ? tr('teacher_ui.exported_triage_one', 'Exported support triage sheet for {count} student.', { count: students.length }, t)
+            : tr('teacher_ui.exported_triage_many', 'Exported support triage sheet for {count} students.', { count: students.length }, t), 'success');
       } catch (_) {}
   };
   const handleBulkExportMasterPortfoliosHtml = () => {
       const students = getCurrentFilteredStudents();
       if (students.length === 0) {
-          if (addToast) addToast(t('dashboard.bulk.no_students_in_filter') || 'No students in the current filter.', 'info');
+          if (addToast) addToast(tr('dashboard.bulk.no_students_in_filter', 'No students in the current filter.', undefined, t), 'info');
           return;
       }
       const dateStr = new Date().toISOString().split('T')[0];
@@ -15898,7 +15913,9 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           a.click();
           document.body.removeChild(a);
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-          if (addToast) addToast(`Exported master conference portfolios for ${students.length} student${students.length === 1 ? '' : 's'}.`, 'success');
+          if (addToast) addToast(students.length === 1
+            ? tr('teacher_ui.exported_master_portfolios_one', 'Exported master conference portfolios for {count} student.', { count: students.length }, t)
+            : tr('teacher_ui.exported_master_portfolios_many', 'Exported master conference portfolios for {count} students.', { count: students.length }, t), 'success');
       } catch (_) {}
   };
   const handleExportStudentFullPortfolioHtml = (student) => {
@@ -15919,13 +15936,13 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           a.click();
           document.body.removeChild(a);
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-          if (addToast) addToast(`Exported full learning portfolio for ${student.studentNickname || 'student'}.`, 'success');
+          if (addToast) addToast(tr('teacher_ui.exported_full_portfolio_for', 'Exported full learning portfolio for {name}.', { name: student.studentNickname || tr('common.student', 'student', undefined, t) }, t), 'success');
       } catch (_) {}
   };
   const handleBulkMarkGraded = () => {
       const students = getCurrentFilteredStudents();
       if (students.length === 0) {
-          if (addToast) addToast(t('dashboard.bulk.no_students_in_filter') || 'No students in the current filter.', 'info');
+          if (addToast) addToast(tr('dashboard.bulk.no_students_in_filter', 'No students in the current filter.', undefined, t), 'info');
           return;
       }
       const ids = students.map(s => s.id);
@@ -15933,14 +15950,14 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           const next = new Set(prev);
           let added = 0;
           ids.forEach(id => { if (!next.has(id)) { next.add(id); added++; } });
-          if (addToast) addToast((t('dashboard.bulk.marked_graded', { count: added }) || `Marked ${added} student${added === 1 ? '' : 's'} graded.`), 'success');
+          if (addToast) addToast(tr('dashboard.bulk.marked_graded', added === 1 ? 'Marked {count} student graded.' : 'Marked {count} students graded.', { count: added }, t), 'success');
           return next;
       });
   };
   const handleBulkUnmarkGraded = () => {
       const students = getCurrentFilteredStudents();
       if (students.length === 0) {
-          if (addToast) addToast(t('dashboard.bulk.no_students_in_filter') || 'No students in the current filter.', 'info');
+          if (addToast) addToast(tr('dashboard.bulk.no_students_in_filter', 'No students in the current filter.', undefined, t), 'info');
           return;
       }
       const ids = new Set(students.map(s => s.id));
@@ -15948,7 +15965,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           const next = new Set(prev);
           let removed = 0;
           ids.forEach(id => { if (next.has(id)) { next.delete(id); removed++; } });
-          if (addToast) addToast((t('dashboard.bulk.unmarked_graded', { count: removed }) || `Cleared graded flag on ${removed} student${removed === 1 ? '' : 's'}.`), 'info');
+          if (addToast) addToast(tr('dashboard.bulk.unmarked_graded', removed === 1 ? 'Cleared graded flag on {count} student.' : 'Cleared graded flag on {count} students.', { count: removed }, t), 'info');
           return next;
       });
   };
@@ -15975,12 +15992,12 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           `${student.studentNickname || 'Student'} — Adventure Writing Portfolio`,
           bodyHtml
       );
-      if (addToast) addToast('Adventure writing portfolio downloaded.', 'success');
+      if (addToast) addToast(tr('teacher_ui.adventure_portfolio_downloaded', 'Adventure writing portfolio downloaded.', undefined, t), 'success');
   };
   const handleBulkExportAdventurePortfolios = () => {
       const students = getCurrentFilteredStudents().filter(s => !!_tdGetStudentLatestAdventure(s));
       if (students.length === 0) {
-          if (addToast) addToast('No filtered students have Adventure sessions to export.', 'info');
+          if (addToast) addToast(tr('teacher_ui.no_filtered_adventure_sessions', 'No filtered students have Adventure sessions to export.', undefined, t), 'info');
           return;
       }
       const sections = students.map((student, idx) => {
@@ -15995,12 +16012,14 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           `Class Adventure Writing Portfolios (${students.length} students)`,
           `<header style="margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #cbd5e1;"><h1 style="margin:0;font-size:20px;">Class Adventure Writing Portfolios</h1><p style="margin:4px 0 0;font-size:12px;color:#475569;">${students.length} student${students.length === 1 ? '' : 's'} · Exported ${new Date().toLocaleDateString()} · Print or Save as PDF from your browser.</p></header>${sections}`
       );
-      if (addToast) addToast(`Exported ${students.length} Adventure writing portfolio${students.length === 1 ? '' : 's'}.`, 'success');
+      if (addToast) addToast(students.length === 1
+        ? tr('teacher_ui.exported_adventure_portfolios_one', 'Exported {count} Adventure writing portfolio.', { count: students.length }, t)
+        : tr('teacher_ui.exported_adventure_portfolios_many', 'Exported {count} Adventure writing portfolios.', { count: students.length }, t), 'success');
   };
   const handleBulkExportPersonaPortfolios = () => {
       const rigorApi = typeof window !== 'undefined' ? window.AlloModules?.PersonaRigor : null;
       if (!rigorApi || typeof rigorApi.buildClassroomInquiryPortfoliosHtml !== 'function') {
-          if (addToast) addToast('Persona Inquiry Portfolio exporter is still loading.', 'info');
+          if (addToast) addToast(tr('teacher_ui.persona_exporter_loading', 'Persona Inquiry Portfolio exporter is still loading.', undefined, t), 'info');
           return;
       }
       const entries = [];
@@ -16037,7 +16056,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           });
       });
       if (entries.length === 0) {
-          if (addToast) addToast('No filtered students have Persona reflections or Role Swaps to export.', 'info');
+          if (addToast) addToast(tr('teacher_ui.no_filtered_persona_reflections', 'No filtered students have Persona reflections or Role Swaps to export.', undefined, t), 'info');
           return;
       }
       const html = rigorApi.buildClassroomInquiryPortfoliosHtml(entries, {
@@ -16054,13 +16073,15 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           a.click();
           document.body.removeChild(a);
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-          if (addToast) addToast(`Exported ${entries.length} Persona inquiry portfolio${entries.length === 1 ? '' : 's'}.`, 'success');
+          if (addToast) addToast(entries.length === 1
+            ? tr('teacher_ui.exported_persona_portfolios_one', 'Exported {count} Persona inquiry portfolio.', { count: entries.length }, t)
+            : tr('teacher_ui.exported_persona_portfolios_many', 'Exported {count} Persona inquiry portfolios.', { count: entries.length }, t), 'success');
       } catch (_) {}
   };
   const handleBulkExportSocraticSheets = () => {
       const rigorApi = typeof window !== 'undefined' ? window.AlloModules?.SocraticRigor : null;
       if (!rigorApi || typeof rigorApi.buildClassroomStudySheetsHtml !== 'function') {
-          if (addToast) addToast('Socratic Study Sheet exporter is still loading.', 'info');
+          if (addToast) addToast(tr('teacher_ui.socratic_exporter_loading', 'Socratic Study Sheet exporter is still loading.'), 'info');
           return;
       }
       const entries = [];
@@ -16092,7 +16113,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           });
       });
       if (entries.length === 0) {
-          if (addToast) addToast('No filtered students have submitted Socratic check-ins or offline study notes to export.', 'info');
+          if (addToast) addToast(tr('teacher_ui.no_filtered_socratic_notes', 'No filtered students have submitted Socratic check-ins or offline study notes to export.', undefined, t), 'info');
           return;
       }
       const html = rigorApi.buildClassroomStudySheetsHtml(entries, {
@@ -16109,7 +16130,9 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           a.click();
           document.body.removeChild(a);
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-          if (addToast) addToast(`Exported ${entries.length} Socratic study sheet${entries.length === 1 ? '' : 's'}.`, 'success');
+          if (addToast) addToast(entries.length === 1
+            ? tr('teacher_ui.exported_socratic_sheets_one', 'Exported {count} Socratic study sheet.', { count: entries.length }, t)
+            : tr('teacher_ui.exported_socratic_sheets_many', 'Exported {count} Socratic study sheets.', { count: entries.length }, t), 'success');
       } catch (_) {}
   };
   const handleBulkExportDbqPortfolios = () => {
@@ -16139,7 +16162,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           });
       });
       if (entries.length === 0) {
-          if (addToast) addToast('No filtered students have DBQ submissions to export.', 'info');
+          if (addToast) addToast(tr('teacher_ui.no_filtered_dbq_submissions', 'No filtered students have DBQ submissions to export.', undefined, t), 'info');
           return;
       }
       const dbqHelpers = typeof window !== 'undefined' ? window.AlloModules?.DbqView?.helpers : null;
@@ -16162,13 +16185,15 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           a.click();
           document.body.removeChild(a);
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-          if (addToast) addToast(`Exported ${entries.length} DBQ portfolio${entries.length === 1 ? '' : 's'}.`, 'success');
+          if (addToast) addToast(entries.length === 1
+            ? tr('teacher_ui.exported_dbq_portfolios_one', 'Exported {count} DBQ portfolio.', { count: entries.length }, t)
+            : tr('teacher_ui.exported_dbq_portfolios_many', 'Exported {count} DBQ portfolios.', { count: entries.length }, t), 'success');
       } catch (_) {}
   };
   const handleBulkExportNotebooksHtml = () => {
       const students = getCurrentFilteredStudents().filter(s => (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart')));
       if (students.length === 0) {
-          if (addToast) addToast(t('dashboard.bulk.no_notebook_students') || 'No students in the current filter have notebook entries.', 'info');
+          if (addToast) addToast(tr('dashboard.bulk.no_notebook_students', 'No students in the current filter have notebook entries.', undefined, t), 'info');
           return;
       }
       const esc = _tdEscapeHtml;
@@ -16227,20 +16252,22 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           a.click();
           document.body.removeChild(a);
           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-          if (addToast) addToast(`Exported HTML study packs for ${students.length} student${students.length === 1 ? '' : 's'}.`, 'success');
+          if (addToast) addToast(students.length === 1
+            ? tr('teacher_ui.exported_html_study_packs_one', 'Exported HTML study packs for {count} student.', { count: students.length }, t)
+            : tr('teacher_ui.exported_html_study_packs_many', 'Exported HTML study packs for {count} students.', { count: students.length }, t), 'success');
       } catch (_) {}
   };
   const handleBulkExportNotebooksPDF = async () => {
       const students = getCurrentFilteredStudents().filter(s => (s.history || []).some(h => h && (h.type === 'note-taking' || h.type === 'anchor-chart')));
       if (students.length === 0) {
-          if (addToast) addToast(t('dashboard.bulk.no_notebook_students') || 'No students in the current filter have notebook entries.', 'info');
+          if (addToast) addToast(tr('dashboard.bulk.no_notebook_students', 'No students in the current filter have notebook entries.', undefined, t), 'info');
           return;
       }
       if (!window.jspdf) {
-          if (addToast) addToast(t('dashboard.bulk.pdf_unavailable') || 'PDF library not loaded.', 'error');
+          if (addToast) addToast(tr('dashboard.bulk.pdf_unavailable', 'PDF library not loaded.', undefined, t), 'error');
           return;
       }
-      if (addToast) addToast((t('dashboard.bulk.generating_notebooks_pdf', { count: students.length }) || `Generating notebook PDF for ${students.length} student${students.length === 1 ? '' : 's'}...`), 'info');
+      if (addToast) addToast(tr('dashboard.bulk.generating_notebooks_pdf', students.length === 1 ? 'Generating notebook PDF for {count} student...' : 'Generating notebook PDF for {count} students...', { count: students.length }, t), 'info');
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
       const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -16295,27 +16322,27 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
       document.body.appendChild(container);
       try {
           await doc.html(container, {
-              callback: (d) => { d.save(`class_notebooks_${new Date().toISOString().split('T')[0]}.pdf`); if (addToast) addToast(t('dashboard.bulk.notebooks_pdf_saved') || 'Class notebooks PDF saved.', 'success'); },
+              callback: (d) => { d.save(`class_notebooks_${new Date().toISOString().split('T')[0]}.pdf`); if (addToast) addToast(tr('dashboard.bulk.notebooks_pdf_saved', 'Class notebooks PDF saved.', undefined, t), 'success'); },
               x: 8, y: 8, width: 195,
               windowWidth: 800,
           });
       } catch (err) {
-          if (addToast) addToast((_alloW2DT("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error');
+          if (addToast) addToast((tr("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error');
       }
       document.body.removeChild(container);
   };
   const handleBulkGenerateFeedback = async () => {
       const students = getCurrentFilteredStudents().filter(s => (s.history || []).some(h => h && h.type === 'note-taking'));
       if (students.length === 0) {
-          if (addToast) addToast(t('dashboard.bulk.no_notebook_students') || 'No students with note-taking entries in the current filter.', 'info');
+          if (addToast) addToast(tr('dashboard.bulk.no_notebook_students', 'No students with note-taking entries in the current filter.', undefined, t), 'info');
           return;
       }
       const _bulkAiReady = _teacherAiReady(callGemini, 'text');
       if (!_bulkAiReady) {
-          if (addToast) addToast(t('dashboard.bulk.no_ai') || 'AI is not available.', 'warning');
+          if (addToast) addToast(tr('dashboard.bulk.no_ai', 'AI is not available.', undefined, t), 'warning');
           return;
       }
-      if (addToast) addToast((t('dashboard.bulk.generating_feedback', { count: students.length }) || `Generating feedback messages for ${students.length} student${students.length === 1 ? '' : 's'}...`), 'info');
+      if (addToast) addToast(tr('dashboard.bulk.generating_feedback', students.length === 1 ? 'Generating feedback messages for {count} student...' : 'Generating feedback messages for {count} students...', { count: students.length }, t), 'info');
       // Generate one teacher-facing summary feedback per student. Strengths-first
       // framing per the existing per-instance pattern. Output goes into a PDF
       // bundle so the teacher can print + hand back individual sheets.
@@ -16358,7 +16385,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
           }
       }
       if (!window.jspdf) {
-          if (addToast) addToast(_alloW2DT("teacher.ui.pdf_library_not_loaded", "PDF library not loaded."), 'error');
+          if (addToast) addToast(tr("teacher.ui.pdf_library_not_loaded", "PDF library not loaded."), 'error');
           return;
       }
       const { jsPDF } = window.jspdf;
@@ -16384,12 +16411,12 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
       document.body.appendChild(container);
       try {
           await doc.html(container, {
-              callback: (d) => { d.save(`class_feedback_${new Date().toISOString().split('T')[0]}.pdf`); if (addToast) addToast((t('dashboard.bulk.feedback_pdf_saved') || 'Feedback PDF saved.'), 'success'); },
+              callback: (d) => { d.save(`class_feedback_${new Date().toISOString().split('T')[0]}.pdf`); if (addToast) addToast(tr('dashboard.bulk.feedback_pdf_saved', 'Feedback PDF saved.', undefined, t), 'success'); },
               x: 8, y: 8, width: 195,
               windowWidth: 800,
           });
       } catch (err) {
-          if (addToast) addToast((_alloW2DT("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error');
+          if (addToast) addToast((tr("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error');
       }
       document.body.removeChild(container);
   };
@@ -16464,10 +16491,10 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
   };
   const handleExportResearchPDF = async () => {
     if (!window.jspdf || !window.jspdf.jsPDF) {
-      if (addToast) addToast(_alloW2DT("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), 'error');
+      if (addToast) addToast(tr("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), 'error');
       return;
     }
-    addToast(_alloW2DT("teacher.ui.generating_research_report", "Generating research report..."), 'info');
+    addToast(tr("teacher.ui.generating_research_report", "Generating research report..."), 'info');
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
     const date = new Date().toLocaleDateString();
@@ -16701,17 +16728,17 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
         await doc.html(container, {
             callback: (doc) => {
                 doc.save('alloflow_research_report_' + new Date().toISOString().split('T')[0] + '.pdf');
-                addToast(_alloW2DT("teacher.ui.research_report_saved", "Research report saved!"), 'success');
+                addToast(tr("teacher.ui.research_report_saved", "Research report saved!"), 'success');
             },
             x: 10, y: 10, width: 190,
             windowWidth: 800,
         });
-    } catch (err) { addToast((_alloW2DT("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error'); }
+    } catch (err) { addToast((tr("teacher.ui.pdf_error", "PDF error:") + " ") + err.message, 'error'); }
     document.body.removeChild(container);
   };
   const handleExportAnalyticsPDF = async () => {
       if (!window.jspdf || !window.jspdf.jsPDF) {
-          if (addToast) addToast(_alloW2DT("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), 'error');
+          if (addToast) addToast(tr("teacher.ui.pdf_library_is_still_loading_please", "PDF library is still loading. Please try again in a moment."), 'error');
           return;
       }
       addToast(t('dashboard.toasts.generating_report'), "info");

@@ -108,14 +108,33 @@
         return bits.join(' ');
       });
       var out = lines.join('\n');
+      var onOk = function () {
+        setText('use-line', 'Copied Direct Instruction intro lines for ' + savedEntries.length + (savedEntries.length === 1 ? ' word.' : ' words.'));
+      };
+      var onFail = function () { setText('use-line', out); };
+      var viaTa = function () {
+        try {
+          if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+          var prev = doc.activeElement;
+          var ta = doc.createElement('textarea');
+          ta.value = out;
+          ta.readOnly = true;
+          ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = false;
+          try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
+          doc.body.removeChild(ta);
+          if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+          return ok;
+        } catch (_) { return false; }
+      };
+      var fb = function () { if (viaTa()) onOk(); else onFail(); };
       if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-        win.navigator.clipboard.writeText(out).then(function () {
-          setText('use-line', 'Copied Direct Instruction intro lines for ' + savedEntries.length + (savedEntries.length === 1 ? ' word.' : ' words.'));
-        }, function () {
-          setText('use-line', out);
-        });
+        win.navigator.clipboard.writeText(out).then(onOk, fb);
       } else {
-        setText('use-line', out);
+        fb();
       }
     });
     host.appendChild(copyBtn);
@@ -241,7 +260,7 @@
         return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
       });
     };
-    window.fetch(API + encodeURIComponent(word.toLowerCase()), opts).then(function (reply) {
+    win.fetch(API + encodeURIComponent(word.toLowerCase()), opts).then(function (reply) {
       if (reply.status === 404) return null;
       if (!reply.ok) { var err = new Error('answered ' + reply.status); err.status = reply.status; throw err; }
       var cl = Number(reply.headers && typeof reply.headers.get === 'function' ? reply.headers.get('content-length') : NaN);
@@ -367,15 +386,24 @@
     lookEl.addEventListener('click', look);
     if ($('skip-word')) $('skip-word').addEventListener('click', skipWord);
     wordEl.addEventListener('input', function () {
-      if (activeStop) { abortActive(); lookRun++; setBusy(false); }
+      if (activeStop || activeTimer !== null) { abortActive(); lookRun++; setBusy(false); }
       if (found || ($('found') && !$('found').hidden)) clearStaleFound();
     });
     wordEl.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229) {
+      if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
         if (lookEl.disabled) return;
         look();
       }
+    });
+    doc.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!activeStop && activeTimer === null) return;
+      e.preventDefault();
+      abortActive();
+      lookRun++;
+      setBusy(false);
+      setText('look-line', 'Cancelled.');
     });
     onlineEl.addEventListener('change', function () {
       allowed = !!this.checked;

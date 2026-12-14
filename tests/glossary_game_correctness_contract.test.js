@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('games_source.jsx', 'utf8');
 const built = readFileSync('games_module.js', 'utf8');
@@ -7,7 +8,7 @@ const deployed = readFileSync('desktop/web-app/public/games_module.js', 'utf8');
 
 describe('Glossary game correctness improvements', () => {
   it('keeps Memory image cards identifiable to nonvisual players', () => {
-    const component = source.slice(source.indexOf('const MemoryGame ='), source.indexOf('const MatchingGame ='));
+    const component = sliceBetween(source, 'const MemoryGame =', 'const MatchingGame =', { file: 'games_source.jsx', label: 'MemoryGame' });
     expect(component).toContain('meaningfulImageLabel');
     expect(component).toContain('accessibleLabel: accessibleLabel1');
     expect(component).toContain('accessibleLabel: accessibleLabel2');
@@ -16,7 +17,7 @@ describe('Glossary game correctness improvements', () => {
   });
 
   it('prevents revealed Crosswords from receiving credit and supports touch entry', () => {
-    const component = source.slice(source.indexOf('const CrosswordGame ='), source.indexOf('const SyntaxScramble ='));
+    const component = sliceBetween(source, 'const CrosswordGame =', 'const SyntaxScramble =', { file: 'games_source.jsx', label: 'CrosswordGame' });
     expect(component).toContain('const [wasRevealed, setWasRevealed] = useState(false)');
     expect(component).toContain('if (isWon || wasRevealed) return;');
     // 674ad195a5: a fully hinted board now scores 0; otherwise the same hint penalty.
@@ -29,7 +30,7 @@ describe('Glossary game correctness improvements', () => {
   });
 
   it('stops hidden Bingo caller work and prefers saved audio', () => {
-    const component = source.slice(source.indexOf('const BingoGame ='), source.indexOf('const StudentBingoGame ='));
+    const component = sliceBetween(source, 'const BingoGame =', 'const StudentBingoGame =', { file: 'games_source.jsx', label: 'BingoGame' });
     expect(component).toContain('const stopCallerPlayback = () =>');
     expect(component).toContain('clearTimeout(autoPlayTimerRef.current)');
     expect(component).toContain('onClick={handleExitCaller}');
@@ -39,7 +40,7 @@ describe('Glossary game correctness improvements', () => {
   });
 
   it('bounds Word Scramble and fully resets replay state', () => {
-    const component = source.slice(source.indexOf('const WordScrambleGame ='), source.indexOf('const _MultiZoneColorMap'));
+    const component = sliceBetween(source, 'const WordScrambleGame =', 'const _MultiZoneColorMap', { file: 'games_source.jsx', label: 'WordScrambleGame' });
     expect(source).toContain('SCRAMBLE_MAX_SHUFFLE_ATTEMPTS');
     expect(source).not.toContain('return result === word ? scrambleWord(word) : result');
     // Eligibility moved off the raw term and onto its LETTERS (fleet L1/G4):

@@ -1,0 +1,641 @@
+'use strict';
+
+/**
+ * Post-Chromium Interactive AcroForm Widget Overlay for PDF/UA-2 & PDF/UA-1.
+ *
+ * Uses zero-layout-shift CSS Anchor Positioning (`anchor-name` + sibling `<a>` sentinel)
+ * inside Chromium print mode to harvest exact multi-page & `@page wide` landscape coordinates
+ * and logical reading-order `/StructParent` mappings, then promotes each sentinel `/Link`
+ * in-place into a PDF/UA-2 (ISO 14289-2) & PDF/UA-1 (ISO 14289-1) compliant `/Widget` and
+ * renames its `/S /Link` StructElem in-place to `/S /Form`.
+ *
+ * Standards invariants:
+ *   - Explicit `/AP << /N ... >>` on every widget using embedded TrueType font (never Standard-14)
+ *   - Pure vector checkbox/radio appearances (zero ZapfDingbats)
+ *   - NO `/NeedAppearances` key (forbidden in PDF/UA-2 §8.10 / PDF 2.0)
+ *   - `/F 4` (Print), `/P <pageRef>`, `/TU`, `/Contents`, `/Tabs /S`, `/StructParent` preserved
+ *   - Saved with `useObjectStreams: false, updateFieldAppearances: false` for `finalizeTaggedPdfBytes`
+ */
+
+const fs = require('fs');
+const path = require('path');
+
+const MAX_ACROFORM_WIDGETS = 400;
+const SENTINEL_HOST = 'https://alloflow-field.invalid';
+
+function hasInteractiveFormControls(html) {
+  return /<(?:input|textarea|select)\b/i.test(String(html || ''));
+}
+
+function pdfNum(n) {
+  return Number.isFinite(n) ? Number(n.toFixed(3)) : 0;
+}
+
+function sanitizePdfNameToken(raw, fallback) {
+  const cleaned = String(raw || '').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48);
+  return cleaned || fallback;
+}
+
+function resolveAcroFormDependencies(opts) {
+  const o = opts || {};
+  let PDFLib = o.PDFLib || null;
+  if (!PDFLib) {
+    const pdfLibCandidates = [
+      path.join(__dirname, 'vendor', 'pdf-lib.min.js'),
+      path.join(__dirname, '..', '..', 'desktop', 'mcp', 'vendor', 'pdf-lib.min.js'),
+      'pdf-lib',
+    ];
+    for (const cand of pdfLibCandidates) {
+      try {
+        if (cand !== 'pdf-lib' && !fs.existsSync(cand)) continue;
+        PDFLib = require(cand);
+        if (PDFLib && typeof PDFLib.PDFDocument === 'function') break;
+      } catch (_) {
+        PDFLib = null;
+      }
+    }
+  }
+  if (!PDFLib || typeof PDFLib.PDFDocument !== 'function') return null;
+
+  let fontkit = o.fontkit || null;
+  if (!fontkit) {
+    const fkCandidates = [
+      path.join(__dirname, 'vendor', 'fontkit.umd.min.js'),
+      path.join(__dirname, '..', '..', 'desktop', 'mcp', 'vendor', 'fontkit.umd.min.js'),
+      '@pdf-lib/fontkit',
+    ];
+    for (const cand of fkCandidates) {
+      try {
+        if (cand !== '@pdf-lib/fontkit' && !fs.existsSync(cand)) continue;
+        fontkit = require(cand);
+        if (fontkit) break;
+      } catch (_) {
+        fontkit = null;
+      }
+    }
+  }
+  if (!fontkit) return null;
+
+  let fontBytes = null;
+  if (o.fontBytes && (Buffer.isBuffer(o.fontBytes) || o.fontBytes instanceof Uint8Array) && o.fontBytes.length > 1000) {
+    fontBytes = Buffer.from(o.fontBytes);
+  }
+  if (!fontBytes) {
+    const fontCandidates = [
+      o.fontPath,
+      path.join(__dirname, 'assets', 'vendor', 'fonts', 'substitutes', 'LiberationSans-Regular.ttf'),
+      path.join(__dirname, '..', '..', 'app', 'vendor', 'fonts', 'substitutes', 'LiberationSans-Regular.ttf'),
+      path.join(__dirname, '..', 'web-app', 'public', 'app', 'vendor', 'fonts', 'substitutes', 'LiberationSans-Regular.ttf'),
+      'C:/Windows/Fonts/arial.ttf',
+      '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+      '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+      '/System/Library/Fonts/Supplemental/Arial.ttf',
+    ].filter(Boolean);
+    for (const fp of fontCandidates) {
+      try {
+        if (fs.existsSync(fp)) {
+          const buf = fs.readFileSync(fp);
+          if (buf && buf.length > 1000) {
+            fontBytes = buf;
+            break;
+          }
+        }
+      } catch (_) {}
+    }
+  }
+  if (!fontBytes) return null;
+
+  return { PDFLib, fontkit, fontBytes };
+}
+
+/**
+ * In-page DOM instrumentation (runs in print media right before page.pdf).
+ * Works cleanly even when BrowserContext has javaScriptEnabled: false.
+ */
+async function instrumentFormControlsInPage(page, nonce, opts) {
+  const o = opts || {};
+  const cap = Number.isSafeInteger(o.maxWidgets) && o.maxWidgets >= 1
+    ? Math.min(2000, o.maxWidgets)
+    : MAX_ACROFORM_WIDGETS;
+  return page.evaluate(({ nonce: n, maxWidgets: limit, sentinelHost }) => {
+    const SKIP_TYPES = new Set(['hidden', 'submit', 'button', 'reset', 'file', 'image']);
+    const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+
+    function getAccessibleLabel(el) {
+      const lby = el.getAttribute('aria-labelledby');
+      if (lby) {
+        const parts = lby.trim().split(/\s+/).map((id) => {
+          const t = document.getElementById(id);
+          return t ? norm(t.textContent) : '';
+        }).filter(Boolean);
+        if (parts.length) return parts.join(' ');
+      }
+      const al = norm(el.getAttribute('aria-label'));
+      if (al) return al;
+      if (el.id) {
+        try {
+          const lbl = document.querySelector('label[for="' + CSS.escape(el.id) + '"]');
+          if (lbl) {
+            const txt = norm(lbl.textContent);
+            if (txt) return txt;
+          }
+        } catch (_) {}
+      }
+      const wrapLbl = el.closest('label');
+      if (wrapLbl) {
+        const clone = wrapLbl.cloneNode(true);
+        clone.querySelectorAll('input,textarea,select').forEach((c) => c.remove());
+        const txt = norm(clone.textContent);
+        if (txt) return txt;
+      }
+      return norm(el.getAttribute('title')) || norm(el.getAttribute('placeholder')) || norm(el.name) || norm(el.id) || 'Form field';
+    }
+
+    function getFieldsetLegend(el) {
+      const fs = el.closest('fieldset');
+      if (!fs) return '';
+      const leg = fs.querySelector(':scope > legend');
+      return leg ? norm(leg.textContent) : '';
+    }
+
+    const controls = Array.from(document.querySelectorAll('input, textarea, select'));
+    const fields = [];
+    let skippedCount = 0;
+    let truncated = false;
+
+    for (const el of controls) {
+      const tag = el.tagName.toLowerCase();
+      const type = tag === 'input' ? (el.getAttribute('type') || 'text').toLowerCase() : tag;
+      if (tag === 'input' && SKIP_TYPES.has(type)) { skippedCount += 1; continue; }
+      if (el.disabled) { skippedCount += 1; continue; }
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) {
+        skippedCount += 1;
+        continue;
+      }
+      const rect = el.getBoundingClientRect();
+      if (rect.width < 2 || rect.height < 2) { skippedCount += 1; continue; }
+      if (fields.length >= limit) {
+        truncated = true;
+        skippedCount += 1;
+        continue;
+      }
+
+      const idx = fields.length;
+      const baseLabel = getAccessibleLabel(el);
+      const legend = getFieldsetLegend(el);
+      const tooltip = (legend && !baseLabel.toLowerCase().includes(legend.toLowerCase()))
+        ? (legend + ': ' + baseLabel)
+        : baseLabel;
+
+      fields.push({
+        index: idx,
+        tag,
+        type,
+        id: el.id || '',
+        name: el.getAttribute('name') || el.id || ('field_' + idx),
+        label: baseLabel,
+        legend,
+        tooltip: tooltip.slice(0, 300),
+        required: !!el.required || el.getAttribute('aria-required') === 'true',
+        readOnly: !!el.readOnly,
+        value: tag === 'select'
+          ? (el.selectedIndex >= 0 && el.options[el.selectedIndex] ? norm(el.options[el.selectedIndex].textContent) : '')
+          : String(el.value || ''),
+        checked: (type === 'checkbox' || type === 'radio') ? !!el.checked : false,
+        optValue: (type === 'checkbox' || type === 'radio') ? (el.getAttribute('value') || baseLabel || ('opt_' + idx)) : '',
+        options: tag === 'select'
+          ? Array.from(el.options).map((opt) => ({ text: norm(opt.textContent), value: opt.value, selected: opt.selected }))
+          : [],
+        fontSizePx: parseFloat(cs.fontSize) || 12,
+      });
+
+      const anchorName = '--allo-af-' + idx;
+      el.style.setProperty('anchor-name', anchorName);
+      el.setAttribute('aria-hidden', 'true');
+      if (type === 'checkbox' || type === 'radio') {
+        // Preserve the element's rendered box before stripping native chrome; otherwise unstyled
+        // default checkboxes/radios collapse to 0x0 and Chromium omits their anchor-positioned link.
+        const cw = Math.max(12, Math.round(rect.width));
+        const ch = Math.max(12, Math.round(rect.height));
+        el.style.setProperty('-webkit-appearance', 'none', 'important');
+        el.style.setProperty('appearance', 'none', 'important');
+        el.style.setProperty('display', 'inline-block', 'important');
+        el.style.setProperty('width', cw + 'px', 'important');
+        el.style.setProperty('height', ch + 'px', 'important');
+        el.style.setProperty('border', '0', 'important');
+        el.style.setProperty('background', 'transparent', 'important');
+        el.style.setProperty('box-shadow', 'none', 'important');
+      } else {
+        el.style.setProperty('color', 'transparent', 'important');
+        if (tag === 'select') {
+          el.style.setProperty('-webkit-appearance', 'none', 'important');
+          el.style.setProperty('appearance', 'none', 'important');
+        }
+      }
+
+      const a = document.createElement('a');
+      a.href = sentinelHost + '/f/' + n + '/' + idx;
+      a.setAttribute('data-allo-af', String(idx));
+      a.setAttribute('aria-label', tooltip);
+      a.setAttribute('style', [
+        'position:absolute',
+        'position-anchor:' + anchorName,
+        'left:anchor(left)',
+        'top:anchor(top)',
+        'right:auto',
+        'bottom:auto',
+        'width:anchor-size(width)',
+        'height:anchor-size(height)',
+        'display:block',
+        'margin:0',
+        'padding:0',
+        'border:0',
+        'min-height:0',
+        'min-width:0',
+        'background:transparent',
+        'text-decoration:none',
+        'box-sizing:border-box',
+        'outline:none',
+      ].map((d) => d + ' !important').join(';'));
+      el.insertAdjacentElement('afterend', a);
+    }
+    return { fields, skippedCount, truncated };
+  }, { nonce, maxWidgets: cap, sentinelHost: SENTINEL_HOST });
+}
+
+function makeAppearanceStream(PDFLib, context, w, h, streamBody, fontRef, fontResName) {
+  const { PDFName, PDFNumber, PDFRawStream } = PDFLib;
+  const dictObj = {
+    Type: PDFName.of('XObject'),
+    Subtype: PDFName.of('Form'),
+    FormType: PDFNumber.of(1),
+    BBox: context.obj([0, 0, pdfNum(w), pdfNum(h)]),
+    Resources: (fontRef && fontResName)
+      ? context.obj({ Font: context.obj({ [fontResName]: fontRef }) })
+      : context.obj({}),
+  };
+  const dict = context.obj(dictObj);
+  const bytes = Buffer.from(streamBody, 'latin1');
+  return context.register(PDFRawStream.of(dict, bytes));
+}
+
+function encodeEmbeddedTextHex(embeddedFont, text) {
+  const s = String(text || '').replace(/[\r\n]+/g, ' ').trim();
+  if (!s) return null;
+  try {
+    return embeddedFont.encodeText(s).toString();
+  } catch (_) {
+    return null;
+  }
+}
+
+function buildTextAppearance(PDFLib, context, w, h, value, embeddedFont, fontRef, fontSizePt, multiline) {
+  const fs = Math.max(7, Math.min(12, fontSizePt || 10));
+  const rawVal = String(value || '');
+  const lines = multiline
+    ? rawVal.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, Math.max(1, Math.floor((h - 6) / (fs * 1.25))))
+    : (rawVal.trim() ? [rawVal.replace(/[\r\n]+/g, ' ').trim()] : []);
+  const encodedLines = lines.map((l) => encodeEmbeddedTextHex(embeddedFont, l)).filter(Boolean);
+  let body = '/Tx BMC\n';
+  if (encodedLines.length) {
+    body += `q\n2 2 ${pdfNum(Math.max(1, w - 4))} ${pdfNum(Math.max(1, h - 4))} re W n\nBT\n/F1 ${pdfNum(fs)} Tf\n0.06 0.09 0.16 rg\n`;
+    if (multiline) {
+      const leading = fs * 1.25;
+      const startY = Math.max(4, h - fs - 4);
+      body += `${pdfNum(leading)} TL\n4 ${pdfNum(startY)} Td\n`;
+      encodedLines.forEach((hex, idx) => {
+        body += idx === 0 ? `${hex} Tj\n` : `T* ${hex} Tj\n`;
+      });
+    } else {
+      const y = Math.max(3, (h - fs) / 2 + 1.5);
+      body += `4 ${pdfNum(y)} Td\n${encodedLines[0]} Tj\n`;
+    }
+    body += 'ET\nQ\n';
+  }
+  body += 'EMC\n';
+  return makeAppearanceStream(PDFLib, context, w, h, body, encodedLines.length ? fontRef : null, encodedLines.length ? 'F1' : null);
+}
+
+function buildCheckboxAppearances(PDFLib, context, w, h) {
+  const s = Math.min(w, h);
+  const ox = (w - s) / 2;
+  const oy = (h - s) / 2;
+  const pad = Math.max(0.75, s * 0.08);
+  const bx = ox + pad;
+  const by = oy + pad;
+  const bs = Math.max(2, s - pad * 2);
+  const offBody = [
+    'q',
+    '1 1 1 rg',
+    `${pdfNum(bx)} ${pdfNum(by)} ${pdfNum(bs)} ${pdfNum(bs)} re f`,
+    '0.28 0.33 0.41 RG',
+    '1 w',
+    `${pdfNum(bx)} ${pdfNum(by)} ${pdfNum(bs)} ${pdfNum(bs)} re S`,
+    'Q',
+  ].join('\n') + '\n';
+  const x1 = bx + bs * 0.22;
+  const y1 = by + bs * 0.50;
+  const x2 = bx + bs * 0.42;
+  const y2 = by + bs * 0.26;
+  const x3 = bx + bs * 0.80;
+  const y3 = by + bs * 0.74;
+  const onBody = [
+    'q',
+    '0.04 0.18 0.36 rg',
+    `${pdfNum(bx)} ${pdfNum(by)} ${pdfNum(bs)} ${pdfNum(bs)} re f`,
+    '0.04 0.18 0.36 RG',
+    '1 w',
+    `${pdfNum(bx)} ${pdfNum(by)} ${pdfNum(bs)} ${pdfNum(bs)} re S`,
+    '1 1 1 RG',
+    `${pdfNum(Math.max(1.2, bs * 0.14))} w 1 J 1 j`,
+    `${pdfNum(x1)} ${pdfNum(y1)} m ${pdfNum(x2)} ${pdfNum(y2)} l ${pdfNum(x3)} ${pdfNum(y3)} l S`,
+    'Q',
+  ].join('\n') + '\n';
+  return {
+    offRef: makeAppearanceStream(PDFLib, context, w, h, offBody, null, null),
+    onRef: makeAppearanceStream(PDFLib, context, w, h, onBody, null, null),
+  };
+}
+
+function circlePathOps(cx, cy, r) {
+  const k = r * 0.55228475;
+  return [
+    `${pdfNum(cx + r)} ${pdfNum(cy)} m`,
+    `${pdfNum(cx + r)} ${pdfNum(cy + k)} ${pdfNum(cx + k)} ${pdfNum(cy + r)} ${pdfNum(cx)} ${pdfNum(cy + r)} c`,
+    `${pdfNum(cx - k)} ${pdfNum(cy + r)} ${pdfNum(cx - r)} ${pdfNum(cy + k)} ${pdfNum(cx - r)} ${pdfNum(cy)} c`,
+    `${pdfNum(cx - r)} ${pdfNum(cy - k)} ${pdfNum(cx - k)} ${pdfNum(cy - r)} ${pdfNum(cx)} ${pdfNum(cy - r)} c`,
+    `${pdfNum(cx + k)} ${pdfNum(cy - r)} ${pdfNum(cx + r)} ${pdfNum(cy - k)} ${pdfNum(cx + r)} ${pdfNum(cy)} c`,
+    'h',
+  ].join('\n');
+}
+
+function buildRadioAppearances(PDFLib, context, w, h) {
+  const s = Math.min(w, h);
+  const cx = w / 2;
+  const cy = h / 2;
+  const r = Math.max(2, s / 2 - 1);
+  const ir = Math.max(1, r * 0.48);
+  const outer = circlePathOps(cx, cy, r);
+  const inner = circlePathOps(cx, cy, ir);
+  const offBody = `q\n1 1 1 rg\n${outer}\nf\n0.28 0.33 0.41 RG\n1 w\n${outer}\nS\nQ\n`;
+  const onBody = `q\n1 1 1 rg\n${outer}\nf\n0.04 0.18 0.36 RG\n1.2 w\n${outer}\nS\n0.04 0.18 0.36 rg\n${inner}\nf\nQ\n`;
+  return {
+    offRef: makeAppearanceStream(PDFLib, context, w, h, offBody, null, null),
+    onRef: makeAppearanceStream(PDFLib, context, w, h, onBody, null, null),
+  };
+}
+
+async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
+  if (!Array.isArray(fields) || !fields.length || !deps || !deps.PDFLib || !deps.fontkit || !deps.fontBytes) {
+    return { bytes: rawPdfBytes, widgetCount: 0, radioGroupCount: 0, duplicateSentinelsRemoved: 0 };
+  }
+  const { PDFLib, fontkit, fontBytes } = deps;
+  const { PDFDocument, PDFName, PDFString, PDFHexString, PDFNumber, PDFArray, PDFDict } = PDFLib;
+
+  const pdfInput = Buffer.isBuffer(rawPdfBytes) || rawPdfBytes instanceof Uint8Array
+    ? Buffer.from(rawPdfBytes).toString('base64')
+    : rawPdfBytes;
+  const doc = await PDFDocument.load(pdfInput, { updateMetadata: false });
+  doc.registerFontkit(fontkit);
+  const fontInput = Buffer.isBuffer(fontBytes) || fontBytes instanceof Uint8Array
+    ? Buffer.from(fontBytes).toString('base64')
+    : fontBytes;
+  const embeddedFont = await doc.embedFont(fontInput, { subset: false });
+  const fontRef = embeddedFont.ref;
+  const context = doc.context;
+
+  const sentinelPrefix = SENTINEL_HOST + '/f/' + nonce + '/';
+  const fieldsByIndex = new Map(fields.map((f) => [f.index, f]));
+
+  // 1. Scan all pages for sentinel /Link annotations; deduplicate split sentinels by keeping largest area
+  const pages = doc.getPages();
+  const candidatesByIdx = new Map();
+  for (const page of pages) {
+    page.node.set(PDFName.of('Tabs'), PDFName.of('S'));
+    const rawAnnots = page.node.get(PDFName.of('Annots'));
+    const annots = rawAnnots ? context.lookup(rawAnnots) : null;
+    if (!annots || typeof annots.size !== 'function') continue;
+    for (let i = 0; i < annots.size(); i += 1) {
+      const aRef = annots.get(i);
+      const aDict = context.lookup(aRef);
+      if (!aDict || typeof aDict.get !== 'function') continue;
+      if (String(aDict.get(PDFName.of('Subtype')) || '') !== '/Link') continue;
+      const act = context.lookup(aDict.get(PDFName.of('A')));
+      if (!act || typeof act.get !== 'function') continue;
+      const uriObj = context.lookup(act.get(PDFName.of('URI')));
+      const uri = uriObj && typeof uriObj.decodeText === 'function' ? uriObj.decodeText() : '';
+      if (!uri.startsWith(sentinelPrefix)) continue;
+      const idx = Number(uri.slice(sentinelPrefix.length));
+      const field = fieldsByIndex.get(idx);
+      if (!field) continue;
+      const rectArr = context.lookup(aDict.get(PDFName.of('Rect')));
+      const rect = rectArr ? [0, 1, 2, 3].map((k) => rectArr.get(k).asNumber()) : [0, 0, 10, 10];
+      const area = Math.abs(rect[2] - rect[0]) * Math.abs(rect[3] - rect[1]);
+      if (!candidatesByIdx.has(idx)) candidatesByIdx.set(idx, []);
+      candidatesByIdx.get(idx).push({ field, annotRef: aRef, annotDict: aDict, pageRef: page.ref, annots, rect, area });
+    }
+  }
+
+  const matchedAnnots = [];
+  const dupSentinelRefs = new Set();
+  const dupRemovals = [];
+  for (const list of candidatesByIdx.values()) {
+    list.sort((a, b) => b.area - a.area);
+    matchedAnnots.push(list[0]);
+    for (let d = 1; d < list.length; d += 1) {
+      dupSentinelRefs.add(list[d].annotRef.toString());
+      dupRemovals.push(list[d]);
+    }
+  }
+
+  if (!matchedAnnots.length) {
+    return { bytes: rawPdfBytes, widgetCount: 0, radioGroupCount: 0, duplicateSentinelsRemoved: 0 };
+  }
+
+  // Remove any duplicate split sentinel /Link annotations from /Annots so zero sentinel URIs ever leak
+  for (const dup of dupRemovals) {
+    for (let i = dup.annots.size() - 1; i >= 0; i -= 1) {
+      if (dup.annots.get(i).toString() === dup.annotRef.toString()) {
+        dup.annots.remove(i);
+      }
+    }
+    dup.annotDict.delete(PDFName.of('A'));
+  }
+
+  // 2. Map annotRef -> /S /Link StructElem so we can upgrade /S /Link -> /S /Form in-place (and unlink duplicates)
+  const annotToStructElem = new Map();
+  for (const [ref, obj] of context.enumerateIndirectObjects()) {
+    if (!(obj instanceof PDFDict)) continue;
+    if (String(obj.get(PDFName.of('Type')) || '') !== '/StructElem') continue;
+    if (String(obj.get(PDFName.of('S')) || '') !== '/Link') continue;
+    const kVal = obj.get(PDFName.of('K'));
+    const inspectK = (item) => {
+      const d = context.lookup(item);
+      if (d instanceof PDFDict && String(d.get(PDFName.of('Type')) || '') === '/OBJR') {
+        const objRef = d.get(PDFName.of('Obj'));
+        if (objRef) {
+          const key = objRef.toString();
+          if (dupSentinelRefs.has(key)) return 'dup';
+          annotToStructElem.set(key, { ref, dict: obj });
+        }
+      }
+      return null;
+    };
+    const resolvedK = context.lookup(kVal);
+    if (resolvedK instanceof PDFArray) {
+      for (let i = resolvedK.size() - 1; i >= 0; i -= 1) {
+        if (inspectK(resolvedK.get(i)) === 'dup') resolvedK.remove(i);
+      }
+    } else if (resolvedK) {
+      if (inspectK(resolvedK) === 'dup') obj.delete(PDFName.of('K'));
+    }
+  }
+
+  // 3. Deduplicate field names and convert each sentinel /Link in-place to /Widget
+  const usedNames = new Set();
+  const uniqueName = (base) => {
+    const clean = String(base || 'field').replace(/[.]/g, '_').slice(0, 64) || 'field';
+    if (!usedNames.has(clean)) { usedNames.add(clean); return clean; }
+    let n = 2;
+    while (usedNames.has(clean + '_' + n)) n += 1;
+    usedNames.add(clean + '_' + n);
+    return clean + '_' + n;
+  };
+
+  const radioGroups = new Map();
+  const acroFormFieldRefs = [];
+
+  for (const item of matchedAnnots) {
+    const { field, annotRef, annotDict, pageRef, rect } = item;
+    const w = Math.max(2, Math.abs(rect[2] - rect[0]));
+    const h = Math.max(2, Math.abs(rect[3] - rect[1]));
+    const fontSizePt = Math.max(8, Math.min(12, (field.fontSizePx || 12) * 0.75));
+
+    const se = annotToStructElem.get(annotRef.toString());
+    if (se) {
+      se.dict.set(PDFName.of('S'), PDFName.of('Form'));
+      se.dict.delete(PDFName.of('Alt'));
+    }
+
+    annotDict.delete(PDFName.of('A'));
+    annotDict.delete(PDFName.of('Border'));
+    annotDict.set(PDFName.of('Type'), PDFName.of('Annot'));
+    annotDict.set(PDFName.of('Subtype'), PDFName.of('Widget'));
+    annotDict.set(PDFName.of('F'), PDFNumber.of(4));
+    annotDict.set(PDFName.of('P'), pageRef);
+    annotDict.set(PDFName.of('Contents'), PDFHexString.fromText(field.tooltip || 'Form field'));
+    annotDict.set(PDFName.of('BS'), context.obj({ W: PDFNumber.of(0) }));
+
+    if (field.type === 'radio') {
+      const gKey = field.name || ('radio_group_' + field.index);
+      if (!radioGroups.has(gKey)) radioGroups.set(gKey, []);
+      const groupList = radioGroups.get(gKey);
+      let onToken = sanitizePdfNameToken(field.optValue, 'Opt' + groupList.length);
+      if (onToken === 'Off' || groupList.some((g) => g.onName === onToken)) {
+        onToken = onToken + '_' + groupList.length;
+      }
+      const { offRef, onRef } = buildRadioAppearances(PDFLib, context, w, h);
+      annotDict.set(PDFName.of('AP'), context.obj({
+        N: context.obj({ [onToken]: onRef, Off: offRef }),
+      }));
+      annotDict.set(PDFName.of('AS'), PDFName.of(field.checked ? onToken : 'Off'));
+      annotDict.set(PDFName.of('MK'), context.obj({}));
+      groupList.push({ item, onName: onToken });
+      continue;
+    }
+
+    const fieldT = uniqueName(field.name);
+    annotDict.set(PDFName.of('T'), PDFHexString.fromText(fieldT));
+    annotDict.set(PDFName.of('TU'), PDFHexString.fromText(field.tooltip || fieldT));
+
+    let ff = 0;
+    if (field.required) ff |= (1 << 1);
+    if (field.readOnly) ff |= (1 << 0);
+
+    if (field.type === 'checkbox') {
+      annotDict.set(PDFName.of('FT'), PDFName.of('Btn'));
+      if (ff) annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
+      const { offRef, onRef } = buildCheckboxAppearances(PDFLib, context, w, h);
+      annotDict.set(PDFName.of('AP'), context.obj({
+        N: context.obj({ Yes: onRef, Off: offRef }),
+      }));
+      const state = PDFName.of(field.checked ? 'Yes' : 'Off');
+      annotDict.set(PDFName.of('AS'), state);
+      annotDict.set(PDFName.of('V'), state);
+    } else if (field.tag === 'select') {
+      ff |= (1 << 17);
+      annotDict.set(PDFName.of('FT'), PDFName.of('Ch'));
+      annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
+      annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
+      const optArr = context.obj(
+        (Array.isArray(field.options) ? field.options : []).map((opt) => PDFHexString.fromText(opt.text || opt.value || '')),
+      );
+      annotDict.set(PDFName.of('Opt'), optArr);
+      const selText = field.value || (field.options && field.options[0] ? field.options[0].text : '');
+      if (selText) annotDict.set(PDFName.of('V'), PDFHexString.fromText(selText));
+      const apRef = buildTextAppearance(PDFLib, context, w, h, selText, embeddedFont, fontRef, fontSizePt, false);
+      annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
+    } else {
+      const isMultiline = field.tag === 'textarea';
+      if (isMultiline) ff |= (1 << 12);
+      annotDict.set(PDFName.of('FT'), PDFName.of('Tx'));
+      if (ff) annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
+      annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
+      if (field.value) annotDict.set(PDFName.of('V'), PDFHexString.fromText(field.value));
+      const apRef = buildTextAppearance(PDFLib, context, w, h, field.value, embeddedFont, fontRef, fontSizePt, isMultiline);
+      annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
+    }
+
+    acroFormFieldRefs.push(annotRef);
+  }
+
+  // 4. Create parent /FT /Btn field dicts for radio groups
+  for (const [gKey, members] of radioGroups.entries()) {
+    const parentName = uniqueName(gKey);
+    const firstField = members[0].item.field;
+    const groupTooltip = firstField.legend || firstField.tooltip || parentName;
+    const checkedMember = members.find((m) => m.item.field.checked);
+    let ff = (1 << 15) | (1 << 14);
+    if (members.some((m) => m.item.field.required)) ff |= (1 << 1);
+    const parentDict = context.obj({
+      FT: PDFName.of('Btn'),
+      Ff: PDFNumber.of(ff),
+      T: PDFHexString.fromText(parentName),
+      TU: PDFHexString.fromText(groupTooltip),
+      V: PDFName.of(checkedMember ? checkedMember.onName : 'Off'),
+      Kids: context.obj(members.map((m) => m.item.annotRef)),
+    });
+    const parentRef = context.register(parentDict);
+    for (const m of members) {
+      m.item.annotDict.set(PDFName.of('Parent'), parentRef);
+    }
+    acroFormFieldRefs.push(parentRef);
+  }
+
+  // 5. Attach /AcroForm to Catalog (NO /NeedAppearances — forbidden in PDF/UA-2!)
+  const acroFormDict = context.obj({
+    Fields: context.obj(acroFormFieldRefs),
+    DA: PDFString.of('/F1 10 Tf 0.06 0.09 0.16 rg'),
+    DR: context.obj({ Font: context.obj({ F1: fontRef }) }),
+  });
+  const acroFormRef = context.register(acroFormDict);
+  doc.catalog.set(PDFName.of('AcroForm'), acroFormRef);
+
+  const outBytes = Buffer.from(await doc.save({ useObjectStreams: false, updateFieldAppearances: false }));
+  return {
+    bytes: outBytes,
+    widgetCount: matchedAnnots.length,
+    radioGroupCount: radioGroups.size,
+    duplicateSentinelsRemoved: dupRemovals.length,
+  };
+}
+
+module.exports = {
+  MAX_ACROFORM_WIDGETS,
+  SENTINEL_HOST,
+  hasInteractiveFormControls,
+  resolveAcroFormDependencies,
+  instrumentFormControlsInPage,
+  overlayAcroFormWidgets,
+};

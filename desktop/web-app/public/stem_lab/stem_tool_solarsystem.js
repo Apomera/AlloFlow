@@ -14955,6 +14955,7 @@ var i = 0;
 
                 canvas._solarCleanup = null;
                 canvas._solarInit = false;
+                if (typeof window !== 'undefined' && window.__testHooks && window.__testHooks.solarSystem) delete window.__testHooks.solarSystem;
               }
 
               function onSolarVisibilityChange() {
@@ -15672,6 +15673,47 @@ var i = 0;
                     renderer.render(scene, camera);
                   }
                 } else renderer.render(scene, camera);
+
+                if (typeof window !== 'undefined' && window.__testHooks) {
+                  var _thBodies = [];
+                  var _thComet = null;
+                  for (var _tbi = 0; _tbi < planetMeshes.length; _tbi++) {
+                    var _tm = planetMeshes[_tbi];
+                    if (_tm.userData && _tm.userData.isComet) {
+                      _thComet = {
+                        meanAnomaly: _tm._meanAnomaly,
+                        x: _tm.position.x,
+                        y: _tm.position.y,
+                        z: _tm.position.z,
+                        radiusFromSun: _tm.position.length()
+                      };
+                      continue;
+                    }
+                    var _tb = _tm._orbitBody;
+                    if (!_tb) continue;
+                    _thBodies.push({
+                      key: _tb.key,
+                      dist: _tb.dist,
+                      orbitE: _tb.orbitE || 0,
+                      orbitSpeed: _tm._orbitSpeed,
+                      meanAnomaly: _tm._meanAnomaly,
+                      x: _tm.position.x,
+                      y: _tm.position.y,
+                      z: _tm.position.z,
+                      radiusFromSun: _tm.position.length(),
+                      spinY: _tm.rotation.y
+                    });
+                  }
+                  window.__testHooks.solarSystem = {
+                    time: time,
+                    speed: speed,
+                    paused: isPaused,
+                    ephemerisMode: ephemerisMode,
+                    sunSpinY: sun.rotation.y,
+                    bodies: _thBodies,
+                    comet: _thComet
+                  };
+                }
 
                 scheduleSolarFrame();
 

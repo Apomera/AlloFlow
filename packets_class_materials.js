@@ -4,6 +4,13 @@
   const kit = w.AlloPacketClass, build = w.AlloPacketClassBuild, levels = w.AlloPacketClassLevels;
   const types = ['passage', 'words', 'facts'];
   const nouns = { passage:'sentence', words:'word', facts:'fact' };
+  function foldCodeSearch(raw) {
+    let s = String(raw || '').trim().toLowerCase();
+    if (!s) return '';
+    try { s = s.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, '').normalize('NFC'); }
+    catch (_) { s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, ''); }
+    return s.replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064a');
+  }
   function create({ $, add, button, show, say, many, brief, fields, getClass, go, problem }) {
     const excluded = new Set(), overrides = new Map(), controls = new Map();
     const lists = new Map(), paused = new Map();
@@ -165,10 +172,10 @@
       for (const type of types) inspect(type, false);
     }
     function search() {
-      const q = $('pick-search').value.trim().toLowerCase();
+      const q = foldCodeSearch($('pick-search').value);
       let found = false;
       for (const [code, c] of controls) {
-        c.host.hidden = !code.toLowerCase().includes(q);
+        c.host.hidden = !foldCodeSearch(code).includes(q);
         if (!c.host.hidden) found = true;
       }
       show('pick-empty', !found);
@@ -445,6 +452,14 @@
       return state;
     }
     $('pick-search').oninput = search;
+    $('pick-search').onkeydown = ev => {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape' && $('pick-search').value) {
+        ev.preventDefault();
+        $('pick-search').value = '';
+        search();
+      }
+    };
     $('pick-all').onclick = () => choose(() => true);
     $('pick-none').onclick = () => choose(() => false);
     $('pick-group').onchange = () => {

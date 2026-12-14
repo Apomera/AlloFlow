@@ -168,8 +168,47 @@ function buildWalkthroughReadinessSummary(steps, presenterCuesByResourceId = {},
   return parts.join(' ');
 }
 
-function buildLiveLessonAudiences(groups, roster, labels = {}) {
+function _collectLiveLessonPaceUidSet(labels = {}, options = {}) {
+  const out = new Set();
+  const addList = (list) => {
+    if (!list) return;
+    if (list instanceof Set) {
+      list.forEach(uid => { if (uid) out.add(String(uid)); });
+    } else if (Array.isArray(list)) {
+      list.forEach(uid => { if (uid) out.add(String(uid)); });
+    }
+  };
+  if (labels && typeof labels === 'object') {
+    addList(labels.excludeUids);
+    addList(labels.needsMoreTimeUids);
+  }
+  if (options && typeof options === 'object') {
+    addList(options.excludeUids);
+    addList(options.needsMoreTimeUids);
+  }
+  return out;
+}
+
+function _isLiveLessonEntryNeedingMoreTime(uid, entry, explicitUidSet) {
+  if (!entry || typeof entry !== 'object') return false;
+  if (explicitUidSet && explicitUidSet.has(uid)) return true;
+  if (entry.needsMoreTime === true) return true;
+  if (entry.paceSignal === 'needs-more-time' || entry.paceSignal === 'needs_more_time') return true;
+  return false;
+}
+
+function buildLiveLessonAudiences(groups, roster, labels = {}, options = {}) {
   const safeRoster = roster && typeof roster === 'object' ? roster : {};
+  const validEntries = Object.entries(safeRoster).filter(([, entry]) => entry && typeof entry === 'object');
+  const explicitPaceSet = _collectLiveLessonPaceUidSet(labels, options);
+  const needsTimeUids = validEntries
+    .filter(([uid, entry]) => _isLiveLessonEntryNeedingMoreTime(uid, entry, explicitPaceSet))
+    .map(([uid]) => uid);
+  const needsTimeSet = new Set(needsTimeUids);
+  const readyUids = validEntries
+    .filter(([uid]) => !needsTimeSet.has(uid))
+    .map(([uid]) => uid);
+
   const audiences = [{
     key: 'class',
     kind: 'class',
@@ -178,19 +217,42 @@ function buildLiveLessonAudiences(groups, roster, labels = {}) {
     memberCount: Object.keys(safeRoster).length,
   }];
 
+  const paceRows = needsTimeUids.length > 0 ? [
+    {
+      key: 'ready-only',
+      kind: 'ready-only',
+      id: null,
+      label: labels.readyOnlyLabel || _alloW2T("live_lesson.ui.ready_only", "Everyone except needing time"),
+      memberCount: readyUids.length,
+      uids: readyUids,
+      excludedCount: needsTimeUids.length,
+    },
+    {
+      key: 'needs-time',
+      kind: 'needs-time',
+      id: null,
+      label: labels.needsTimeLabel || _alloW2T("live_lesson.ui.needs_more_time_only", "Only students needing more time"),
+      memberCount: needsTimeUids.length,
+      uids: needsTimeUids,
+    },
+  ] : [];
+
   const groupRows = Object.entries(groups && typeof groups === 'object' ? groups : {})
     .filter(([, group]) => group && typeof group === 'object')
-    .map(([id, group], index) => ({
-      key: `group:${id}`,
-      kind: 'group',
-      id,
-      label: String(group.name || `${labels.groupLabel || 'Group'} ${index + 1}`),
-      memberCount: Object.values(safeRoster).filter(entry => entry && entry.groupId === id).length,
-    }))
+    .map(([id, group], index) => {
+      const rawColor = typeof group.color === 'string' ? group.color.trim() : '';
+      return {
+        key: `group:${id}`,
+        kind: 'group',
+        id,
+        label: String(group.name || `${labels.groupLabel || 'Group'} ${index + 1}`),
+        color: /^#[0-9a-f]{3,8}$/i.test(rawColor) ? rawColor : '',
+        memberCount: Object.values(safeRoster).filter(entry => entry && entry.groupId === id).length,
+      };
+    })
     .sort((a, b) => a.label.localeCompare(b.label));
 
-  const studentRows = Object.entries(safeRoster)
-    .filter(([, entry]) => entry && typeof entry === 'object')
+  const studentRows = validEntries
     .map(([id, entry], index) => ({
       key: `student:${id}`,
       kind: 'student',
@@ -200,7 +262,7 @@ function buildLiveLessonAudiences(groups, roster, labels = {}) {
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
 
-  return audiences.concat(groupRows, studentRows);
+  return audiences.concat(paceRows, groupRows, studentRows);
 }
 
 function resolveLiveLessonAudience(audiences, audienceKey) {
@@ -210,11 +272,21 @@ function resolveLiveLessonAudience(audiences, audienceKey) {
     || audiences[0];
 }
 
-function summarizeLiveLessonDelivery(resourceId, audience, roster) {
+function summarizeLiveLessonDelivery(resourceId, audience, roster, options = {}) {
+  const explicitPaceSet = _collectLiveLessonPaceUidSet({}, options);
+  const audienceUidSet = audience && Array.isArray(audience.uids) ? new Set(audience.uids) : null;
   const entries = Object.entries(roster && typeof roster === 'object' ? roster : {})
     .filter(([, entry]) => entry && typeof entry === 'object')
     .filter(([uid, entry]) => {
       if (!audience || audience.kind === 'class') return true;
+      if (audience.kind === 'ready-only') {
+        if (audienceUidSet) return audienceUidSet.has(uid);
+        return !_isLiveLessonEntryNeedingMoreTime(uid, entry, explicitPaceSet);
+      }
+      if (audience.kind === 'needs-time') {
+        if (audienceUidSet) return audienceUidSet.has(uid);
+        return _isLiveLessonEntryNeedingMoreTime(uid, entry, explicitPaceSet);
+      }
       if (audience.kind === 'group') return entry.groupId === audience.id;
       return audience.kind === 'student' && uid === audience.id;
     });
@@ -1560,6 +1632,23 @@ function liveActivityPhaseLabel(phase) {
   })[phase] || 'Activity';
 }
 
+function _resolveLiveLessonGroupPresetCount(explicitCount) {
+  if (typeof explicitCount === 'number' && Number.isFinite(explicitCount) && explicitCount >= 0) {
+    return Math.floor(explicitCount);
+  }
+  try {
+    const reader = typeof window !== 'undefined'
+      && window.AlloModules
+      && window.AlloModules.LiveShareView
+      && window.AlloModules.LiveShareView.readLiveShareGroupPresets;
+    if (typeof reader === 'function') {
+      const list = reader();
+      return Array.isArray(list) ? list.length : 0;
+    }
+  } catch (_) {}
+  return 0;
+}
+
 function _ensureLiveLessonRunA11yCss() {
   if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
   if (document.getElementById('allo-live-lesson-run-a11y-css')) return;
@@ -1572,7 +1661,7 @@ function _ensureLiveLessonRunA11yCss() {
     '@media (prefers-reduced-motion: reduce){[data-live-lesson-run],[data-live-lesson-run] *,[data-lesson-walkthrough-bar="true"],[data-lesson-walkthrough-bar="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
     /* Warm / Sepia / Dim reading-theme parity */
     ':is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run]{background:var(--allo-rt-bg,#fdf6ec) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}' +
-    ':is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *){background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}' +
+    ':is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *):not([data-group-color-dot="true"]){background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}' +
     ':is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *):not(button[aria-pressed="true"] *){color:var(--allo-rt-fg,#432714) !important}' +
     ':is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(input,select,textarea,button:not([aria-pressed="true"])){background:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important}' +
     ':is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] button[aria-pressed="true"]{background:var(--allo-rt-accent,#7c2d12) !important;color:#ffffff !important;border-color:var(--allo-rt-accent,#7c2d12) !important}' +
@@ -1588,7 +1677,7 @@ function _ensureLiveLessonRunA11yCss() {
     'html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(input,select,textarea){background:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important}' +
     /* Dark mode parity */
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run]{background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important}' +
-    'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *){background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important}' +
+    'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *):not([data-group-color-dot="true"]){background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *){color:#f1f5f9 !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(input,select,textarea){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important}' +
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button{background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#64748b !important}' +
@@ -1600,7 +1689,7 @@ function _ensureLiveLessonRunA11yCss() {
     'html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #93c5fd !important;outline-offset:2px !important}' +
     /* High Contrast parity */
     ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}' +
-    ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(section,article,details,div[style*="border"],div[style*="background"],input,select,textarea,button):not([role="progressbar"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}' +
+    ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(section,article,details,div[style*="border"],div[style*="background"],input,select,textarea,button):not([role="progressbar"]):not([data-group-color-dot="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}' +
     ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"] *):not(button[aria-pressed="true"] *):not([data-walkthrough-next="true"] *){color:#ffffff !important}' +
     ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]){background:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important}' +
     ':is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]) *{color:#000000 !important}' +
@@ -1626,6 +1715,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
     activeUnitLabel = '',
     groups = {},
     roster = {},
+    savedGroupPresetCount: propSavedGroupPresetCount = null,
     getTitle = item => item && (item.title || item.type) || 'Resource',
     getIcon = () => null,
     onOpenResource,
@@ -1691,6 +1781,8 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
       classLabel: t('live_lesson.whole_class') || 'Whole class',
       groupLabel: t('common.group') || 'Group',
       studentLabel: t('live_dock.student') || 'Student',
+      readyOnlyLabel: _alloW2T("live_lesson.ui.ready_only", "Everyone except needing time"),
+      needsTimeLabel: _alloW2T("live_lesson.ui.needs_more_time_only", "Only students needing more time"),
     }),
     [groups, roster, t]
   );
@@ -1705,6 +1797,8 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
   const previousIndex = adjacentLiveLessonIndex(steps.length, focusIndex, 'previous');
   const nextIndex = adjacentLiveLessonIndex(steps.length, focusIndex, 'next');
   const selectedAudience = resolveLiveLessonAudience(audiences, audienceKey);
+  const groupAudiences = audiences.filter(audience => audience.kind === 'group');
+  const savedGroupPresetCount = _resolveLiveLessonGroupPresetCount(propSavedGroupPresetCount);
   const effectiveAudienceKey = selectedAudience ? selectedAudience.key : 'class';
   const delivery = summarizeLiveLessonDelivery(
     focusItem && focusItem.id,
@@ -2124,6 +2218,17 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
 
   const deliverFocused = () => {
     if (!focusItem || !selectedAudience) return;
+    if (selectedAudience.kind === 'ready-only' || selectedAudience.kind === 'needs-time') {
+      const targetUids = (Array.isArray(selectedAudience.uids) ? selectedAudience.uids : [])
+        .filter(uid => Object.prototype.hasOwnProperty.call(roster, uid));
+      if (targetUids.length === 0) return;
+      if (typeof onSendToStudents === 'function') {
+        onSendToStudents(targetUids, focusItem);
+      } else if (typeof onSendToStudent === 'function') {
+        targetUids.forEach(uid => onSendToStudent(uid, focusItem));
+      }
+      return;
+    }
     if (selectedAudience.kind === 'group') {
       if (typeof onSendToGroup === 'function') onSendToGroup(selectedAudience.id, focusItem);
       return;
@@ -2137,16 +2242,23 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
 
   const actionAvailable = !!focusItem && !!selectedAudience && (
     (selectedAudience.kind === 'class' && typeof onOpenResource === 'function')
+    || ((selectedAudience.kind === 'ready-only' || selectedAudience.kind === 'needs-time')
+      && selectedAudience.memberCount > 0
+      && (typeof onSendToStudents === 'function' || typeof onSendToStudent === 'function'))
     || (selectedAudience.kind === 'group' && typeof onSendToGroup === 'function')
     || (selectedAudience.kind === 'student' && typeof onSendToStudent === 'function')
   );
-  const actionLabel = selectedAudience && selectedAudience.kind === 'group'
-    ? (t('live_lesson.send_group') || 'Send to group')
-    : selectedAudience && selectedAudience.kind === 'student'
-      ? (t('live_lesson.send_student') || 'Send to student')
-      : teacherPaced
-        ? (t('live_lesson.present_class') || 'Present to class')
-        : (t('live_lesson.open_teacher') || 'Open on teacher screen');
+  const actionLabel = selectedAudience && selectedAudience.kind === 'ready-only'
+    ? _alloW2T("live_lesson.ui.send_ready_only", "Send to ready students ({count})", { count: selectedAudience.memberCount })
+    : selectedAudience && selectedAudience.kind === 'needs-time'
+      ? _alloW2T("live_lesson.ui.send_needs_time", "Send to students needing time ({count})", { count: selectedAudience.memberCount })
+      : selectedAudience && selectedAudience.kind === 'group'
+        ? (t('live_lesson.send_group') || 'Send to group')
+        : selectedAudience && selectedAudience.kind === 'student'
+          ? (t('live_lesson.send_student') || 'Send to student')
+          : teacherPaced
+            ? (t('live_lesson.present_class') || 'Present to class')
+            : (t('live_lesson.open_teacher') || 'Open on teacher screen');
 
   const buttonBase = {
     minHeight: 44,
@@ -2707,6 +2819,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                     {attentionCohorts.map(cohort => {
                       const group = groups[cohort.groupId] || {};
                       const groupName = String(group.name || (t('common.group') || 'Group'));
+                      const groupColor = typeof group.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(group.color.trim()) ? group.color.trim() : '';
                       const cohortSelected = cohort.uids.every(uid => validAttentionSelectedUids.includes(uid));
                       const reason = liveAttentionReasonLabel(cohort.topReasonCodes[0]);
                       return (
@@ -2734,7 +2847,25 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                           }}
                         >
                           <span style={{ minWidth: 0 }}>
-                            <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.62rem', fontWeight: 900 }}>{groupName}</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.62rem', fontWeight: 900 }}>
+                              {groupColor && (
+                                <span
+                                  data-group-color-dot="true"
+                                  data-live-lesson-cohort-color={groupColor}
+                                  aria-hidden="true"
+                                  style={{
+                                    display: 'inline-block',
+                                    width: 9,
+                                    height: 9,
+                                    flexShrink: 0,
+                                    borderRadius: 999,
+                                    backgroundColor: groupColor,
+                                    border: '1.5px solid rgba(15, 23, 42, 0.35)',
+                                  }}
+                                />
+                              )}
+                              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}><bdi>{groupName}</bdi></span>
+                            </span>
                             <span style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.56rem' }}>{reason}</span>
                           </span>
                           <span style={{ fontSize: '0.58rem', fontWeight: 900, whiteSpace: 'nowrap' }}>
@@ -3458,6 +3589,15 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                     {audience.label} ({audience.memberCount})
                   </option>
                 ))}
+                {audiences.some(audience => audience.kind === 'ready-only' || audience.kind === 'needs-time') && (
+                  <optgroup label={_alloW2T("live_lesson.ui.pace_filters_group", "Pace filters")}>
+                    {audiences.filter(audience => audience.kind === 'ready-only' || audience.kind === 'needs-time').map(audience => (
+                      <option key={audience.key} value={audience.key}>
+                        {audience.label} ({audience.memberCount})
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
                 {audiences.some(audience => audience.kind === 'group') && (
                   <optgroup label={t('live_lesson.groups') || 'Groups'}>
                     {audiences.filter(audience => audience.kind === 'group').map(audience => (
@@ -3478,6 +3618,82 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                 )}
               </select>
             </label>
+            {selectedAudience && selectedAudience.kind === 'group' && selectedAudience.color && (
+              <div
+                data-live-lesson-audience-group-color={selectedAudience.color}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  marginTop: 5,
+                  padding: '0.18rem 0.48rem',
+                  borderRadius: 999,
+                  border: '1px solid #93c5fd',
+                  background: 'white',
+                  color: '#1e3a8a',
+                  fontSize: '0.6rem',
+                  fontWeight: 800,
+                }}
+              >
+                <span
+                  data-group-color-dot="true"
+                  aria-hidden="true"
+                  style={{
+                    display: 'inline-block',
+                    width: 9,
+                    height: 9,
+                    flexShrink: 0,
+                    borderRadius: 999,
+                    backgroundColor: selectedAudience.color,
+                    border: '1.5px solid rgba(15, 23, 42, 0.35)',
+                  }}
+                />
+                <span><bdi>{selectedAudience.label}</bdi> ({selectedAudience.memberCount})</span>
+              </div>
+            )}
+            {(groupAudiences.length > 0 || savedGroupPresetCount > 0) && (
+              <div
+                data-live-lesson-group-summary=""
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 6,
+                  marginTop: 5,
+                  color: '#1e3a8a',
+                  fontSize: '0.58rem',
+                  fontWeight: 700,
+                }}
+              >
+                {groupAudiences.length > 0 && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }} aria-hidden="true">
+                      {groupAudiences.slice(0, 6).filter(g => g.color).map(g => (
+                        <span
+                          key={g.key}
+                          data-group-color-dot="true"
+                          style={{
+                            display: 'inline-block',
+                            width: 8,
+                            height: 8,
+                            borderRadius: 999,
+                            backgroundColor: g.color,
+                            border: '1px solid rgba(15, 23, 42, 0.35)',
+                          }}
+                        />
+                      ))}
+                    </span>
+                    <span>{_alloW2T("live_lesson.ui.groups_active_summary", "{count} groups active", { count: groupAudiences.length })}</span>
+                  </span>
+                )}
+                {savedGroupPresetCount > 0 && (
+                  <span data-live-lesson-saved-presets-count={savedGroupPresetCount}>
+                    {groupAudiences.length > 0 ? '· ' : ''}
+                    {_alloW2T("live_lesson.ui.saved_presets_count", "{count} saved presets", { count: savedGroupPresetCount })}
+                  </span>
+                )}
+              </div>
+            )}
             <button
               type="button"
               data-help-key="live_lesson_audience_deliver"

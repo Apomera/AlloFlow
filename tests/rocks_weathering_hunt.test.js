@@ -13,6 +13,7 @@ import {
   makeCtx,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROCKS_FILE = 'stem_lab/stem_tool_rocks.js';
 const PATHS = [
@@ -134,7 +135,7 @@ describe('weathering outcrop illustration', () => {
         // name, which would make every pair differ for free.
         const k = m.indexOf('data-rk-wx-scene');
         expect(k, rock + ' ' + key).toBeGreaterThan(-1);
-        return m.slice(m.indexOf('>', k) + 1, m.indexOf('</svg>', k)).replace(/rk-wx-clip-[a-zA-Z]+-[a-z]+/g, 'CLIP');
+        return m.slice(indexOfOrThrow(m, '>', { from: k }) + 1, indexOfOrThrow(m, '</svg>', { from: k })).replace(/rk-wx-clip-[a-zA-Z]+-[a-z]+/g, 'CLIP');
       });
       expect(new Set(svgs).size, key).toBe(3);
     });
@@ -147,8 +148,8 @@ describe('weathering outcrop illustration', () => {
     // draw identically.
     const a = render({ tempSwing: 40, rainfall: 10, pH: 7 }).markup;
     const b = render({ tempSwing: 50, rainfall: 30, pH: 7.2 }).markup;
-    const svgA = a.slice(a.indexOf('<svg'), a.indexOf('</svg>'));
-    const svgB = b.slice(b.indexOf('<svg'), b.indexOf('</svg>'));
+    const svgA = sliceBetween(a, '<svg', '</svg>');
+    const svgB = sliceBetween(b, '<svg', '</svg>');
     expect(svgA).toEqual(svgB);
   });
 
@@ -162,7 +163,7 @@ describe('weathering outcrop illustration', () => {
       const src = readFileSync(p, 'utf8');
       expect(src).toContain('function rkWeatheringSvg(h, state, T, rock)');
       expect(src).toContain('rkWeatheringSvg(h, state, __alloT, wxRock)');
-      const fn = src.slice(src.indexOf('function rkWeatheringSvg'), src.indexOf('// ═══ 🔬 rocks'));
+      const fn = sliceBetween(src, 'function rkWeatheringSvg', '// ═══ 🔬 rocks');
       // No slider names reachable inside the renderer.
       expect(fn).not.toContain('tempSwing');
       expect(fn).not.toContain('rainfall');
@@ -227,7 +228,7 @@ describe('weathering trial log', () => {
       // Anchored on the widget itself (2026-11-29, round 4b): the bare
       // "mode === 'weathHunt'" first matched an earlier assess-mode check, so
       // the slice spanned 700 KB of unrelated code and failed on its sorts.
-      const block = src.slice(src.indexOf("mode === 'weathHunt' && (function"), src.indexOf('// Bottom controls'));
+      const block = sliceBetween(src, "mode === 'weathHunt' && (function", '// Bottom controls');
       expect(block.length).toBeGreaterThan(1000);
       expect(block.length).toBeLessThan(60000);
       // The design note pins no rate score / no reveal. The log must not sort,
@@ -248,7 +249,7 @@ describe('weathering outcrop art', () => {
     const anchor = markup.indexOf('viewBox="0 0 200 110"');
     expect(anchor, `no outcrop rendered for ${JSON.stringify(weathHunt)}`).toBeGreaterThan(-1);
     const start = markup.lastIndexOf('<svg', anchor);
-    return markup.slice(start, markup.indexOf('</svg>', anchor) + 6);
+    return markup.slice(start, indexOfOrThrow(markup, '</svg>', { from: anchor }) + 6);
   }
 
   // One representative setting per reachable state.
@@ -330,7 +331,7 @@ const stateOf = (w) => stateIn(render(Object.assign({ hypothesis: '', log: [] },
 const PLACES = [...SRC.matchAll(/\{ id: '(\w+)', icon: '[^']*', sw: (\d+), mm: (\d+), label: __alloT\('stem\.rocks\.wx_place_/g)].map((m) => ({ id: m[1], sw: Number(m[2]), mm: Number(m[3]) }));
 const mapOf = (markup) => {
   const at = markup.indexOf('data-wx-map=');
-  return markup.slice(markup.indexOf('<svg', at), markup.indexOf('</svg>', at) + 6);
+  return markup.slice(indexOfOrThrow(markup, '<svg', { from: at }), indexOfOrThrow(markup, '</svg>', { from: at }) + 6);
 };
 
 describe('rainfall in real millimetres', () => {
@@ -437,11 +438,11 @@ describe('trials map: the student\'s own evidence, never the answer', () => {
     const map = mapOf(m);
     const TAG = { physDom: '<rect', chemDom: '<circle', mixed: '<path', minimal: '<path' };
     log.forEach((e, i) => {
-      const at = map.indexOf('data-wx-trial="' + (i + 1) + ':same"');
+      const at = indexOfOrThrow(map, 'data-wx-trial="' + (i + 1) + ':same"');
       expect(at, 'trial ' + (i + 1)).toBeGreaterThan(-1);
-      const g = map.slice(at, map.indexOf('</g>', at));
+      const g = map.slice(at, indexOfOrThrow(map, '</g>', { from: at }));
       expect(g).toContain('data-wx-shape="' + e.st + '"');
-      expect(g.slice(g.indexOf('<')).startsWith(TAG[e.st]), 'shape of ' + e.st).toBe(true);
+      expect(sliceBetween(g, '<', null).startsWith(TAG[e.st]), 'shape of ' + e.st).toBe(true);
       expect(g).toContain('fill="' + INK[e.st] + '"');
       expect(g).toContain('>' + (i + 1) + '</text>');
       const num = /<text x="([\d.]+)" y="([\d.]+)"/.exec(g);
@@ -461,7 +462,7 @@ describe('trials map: the student\'s own evidence, never the answer', () => {
     Object.keys(TAG).forEach((k) => {
       const at = m.indexOf('data-wx-key-shape="' + k + '"');
       expect(at, k).toBeGreaterThan(-1);
-      expect(m.slice(m.indexOf('>', at) + 1).startsWith(TAG[k]), 'key ' + k).toBe(true);
+      expect(m.slice(indexOfOrThrow(m, '>', { from: at }) + 1).startsWith(TAG[k]), 'key ' + k).toBe(true);
     });
   });
 
@@ -474,8 +475,8 @@ describe('trials map: the student\'s own evidence, never the answer', () => {
     const m = render({ tempSwing: 20, rainMm: 1200, pH: 5.6, rock: 'granite', log }).markup;
     const map = mapOf(m);
     expect([...map.matchAll(/data-wx-trial="(\d+):(\w+)"/g)].map((t) => t[1] + ':' + t[2])).toEqual(['1:other', '2:same', '3:other']);
-    const hollow = map.slice(map.indexOf('data-wx-trial="1:other"'));
-    expect(hollow.slice(0, hollow.indexOf('</g>'))).toContain('fill="#ffffff"');
+    const hollow = sliceBetween(map, 'data-wx-trial="1:other"', null);
+    expect(hollow.slice(0, indexOfOrThrow(hollow, '</g>'))).toContain('fill="#ffffff"');
     expect(m).toContain('data-wx-hollow-note');
   });
 
@@ -484,7 +485,7 @@ describe('trials map: the student\'s own evidence, never the answer', () => {
     const map = mapOf(render({ log }).markup);
     // Numbered by position in the log, like the list.
     expect([...map.matchAll(/data-wx-trial="(\d+):/g)].map((t) => t[1])).toEqual(['5']);
-    const g = map.slice(map.indexOf('data-wx-trial="5:'));
+    const g = sliceBetween(map, 'data-wx-trial="5:', null);
     expect(Number(/<text x="([\d.]+)"/.exec(g)[1])).toBeCloseTo(x(120), 5);
   });
 
@@ -610,7 +611,7 @@ describe('the model map is earned', () => {
     [['granite', 5.6], ['limestone', 4.2], ['sandstone', 7]].forEach(([rock, pH]) => {
       const m = render({ modelOn: true, rock, pH, log: [] }, { isTeacherMode: true }).markup;
       const at = m.indexOf('data-wx-model-places');
-      const words = m.slice(m.indexOf('>', at) + 1, m.indexOf('</p>', at)).replace(/<[^>]*>/g, '');
+      const words = m.slice(indexOfOrThrow(m, '>', { from: at }) + 1, indexOfOrThrow(m, '</p>', { from: at })).replace(/<[^>]*>/g, '');
       PLACES.forEach((p) => {
         const label = { desert: 'Hot desert', temperate: 'Temperate lowland', mountains: 'High mountains', rainforest: 'Rainforest' }[p.id];
         expect(words, rock + ' ' + p.id).toContain(label + ': ' + SHORT[rule(p.sw, p.mm, pH, rock)]);

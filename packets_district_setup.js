@@ -174,9 +174,10 @@
     if (result.mode === 'apps-script' || result.mode === 'oauth') {
       lines.push(
         '',
-        '3. Google Workspace Apps Script Option (Mode B1 / B2):',
-        '   - Standard Class Mailbox: allow /a/macros/' + (cfg.allowedMailboxDomain || '<your-domain>') + '/s/.../exec.',
-        '   - Strict DOMAIN-only Student Portal (no public Anyone web apps): deploy <out>/apps-script/packets_domain_portal/ with Execute as: Me and Access: Anyone within your domain.'
+        '3. Google Workspace Apps Script Options (Mode B0 / B1 / B2):',
+        '   - Mode B0 · Mailbox Lite (zero OAuth scopes, E2EE live sessions only): deploy <out>/apps-script/mailbox_lite/ (oauthScopes: []; zero Drive/email/external access).',
+        '   - Mode B1 · Full Class Mailbox (Drive delivery, Forms, practice links): allow /a/macros/' + (cfg.allowedMailboxDomain || '<your-domain>') + '/s/.../exec.',
+        '   - Mode B2 · Strict DOMAIN-only Student Portal (no public Anyone web apps): deploy <out>/apps-script/packets_domain_portal/ with Execute as: Me and Access: Anyone within your domain.'
       );
     }
     if (result.mode === 'oauth' && cfg.classroomOAuth) {
@@ -289,6 +290,7 @@
       '<tr><th>AI at student use time</th><td><strong>None.</strong> Zero generative AI calls, zero student profiling, zero behavioral telemetry.</td></tr>',
       '<tr><th>Student identity</th><td><strong>Code names only</strong> (real names remain strictly on the teacher device). Offline student files require zero accounts and enforce <code>connect-src \'none\'</code>.</td></tr>',
       '<tr><th>Mailbox domain lock</th><td>' + escHtml(cfg.allowedMailboxDomain ? ('Locked strictly to ' + cfg.allowedMailboxDomain + ' (/a/macros/' + cfg.allowedMailboxDomain + '/s/.../exec)') : 'Not locked (personal or Workspace /exec URLs allowed)') + '</td></tr>',
+      (result.mode !== 'offline' ? '<tr><th>Zero-scope live option</th><td><strong>Mailbox Lite</strong> (<code>apps-script/mailbox_lite/</code>) runs with <code>"oauthScopes": []</code> (zero Drive, email, or external request scopes) and end-to-end encrypts live session content in the browser.</td></tr>' : ''),
       '<tr><th>RTI recovery key</th><td>' + escHtml(cfg.rtiDistrictPublicKey ? 'District X25519 public key (AFPK1) embedded; private recovery key held solely in district vault.' : 'Optional (not enabled in this config)') + '</td></tr>',
       '</tbody></table>',
       '<h2>2. External Network Allowlist</h2>',
@@ -365,7 +367,9 @@
     var kind = String(hostType || 'nginx').toLowerCase();
     var cfg = (result && result.config) || {};
     var district = cfg.districtName || 'District';
-    var offlineNote = (result && result.mode === 'offline') ? ' (Offline-Only Mode A)' : '';
+    var isOffline = !!(result && result.mode === 'offline');
+    var offlineNote = isOffline ? ' (Offline-Only Mode A)' : '';
+    var micRegex = isOffline ? '^packets-(make|read-along)(\\.html)?$' : '^packets-(make|voice|read-along)(\\.html)?$';
     if (kind === 'apache') {
       return {
         filename: 'alloflow-packets.htaccess',
@@ -382,7 +386,7 @@
           '  <FilesMatch "^packets-qr(\\.html)?$">',
           '    Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=()"',
           '  </FilesMatch>',
-          '  <FilesMatch "^packets-(voice|read-along)(\\.html)?$">',
+          '  <FilesMatch "' + micRegex + '">',
           '    Header always set Permissions-Policy "camera=(), microphone=(self), geolocation=()"',
           '  </FilesMatch>',
           '</IfModule>'
@@ -414,6 +418,18 @@
           '      <add name="Permissions-Policy" value="camera=(self), microphone=(), geolocation=()" />',
           '    </customHeaders></httpProtocol></system.webServer>',
           '  </location>',
+          '  <location path="packets-make.html">',
+          '    <system.webServer><httpProtocol><customHeaders>',
+          '      <remove name="Permissions-Policy" />',
+          '      <add name="Permissions-Policy" value="camera=(), microphone=(self), geolocation=()" />',
+          '    </customHeaders></httpProtocol></system.webServer>',
+          '  </location>',
+          '  <location path="packets-read-along.html">',
+          '    <system.webServer><httpProtocol><customHeaders>',
+          '      <remove name="Permissions-Policy" />',
+          '      <add name="Permissions-Policy" value="camera=(), microphone=(self), geolocation=()" />',
+          '    </customHeaders></httpProtocol></system.webServer>',
+          '  </location>',
           '</configuration>'
         ].join('\n') + '\n'
       };
@@ -433,12 +449,14 @@
           '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
           '/packets-qr.html',
           '  Permissions-Policy: camera=(self), microphone=(), geolocation=()',
+          '/packets-make.html',
+          '  Permissions-Policy: camera=(), microphone=(self), geolocation=()',
           '/packets-read-along.html',
           '  Permissions-Policy: camera=(), microphone=(self), geolocation=()'
         ].join('\n') + '\n'
       };
     }
-    // Default: Nginx
+    // Default: Nginx (repeat base security headers inside each location block because Nginx does not inherit add_header)
     return {
       filename: 'alloflow-packets-nginx.conf',
       content: [
@@ -456,7 +474,26 @@
         '  add_header Content-Security-Policy "frame-ancestors \'none\'" always;',
         '  add_header X-Content-Type-Options "nosniff" always;',
         '  add_header Referrer-Policy "no-referrer" always;',
+        '  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;',
         '  add_header Permissions-Policy "camera=(self), microphone=(), geolocation=()" always;',
+        '}',
+        '',
+        'location = /packets-make.html {',
+        '  add_header X-Frame-Options "DENY" always;',
+        '  add_header Content-Security-Policy "frame-ancestors \'none\'" always;',
+        '  add_header X-Content-Type-Options "nosniff" always;',
+        '  add_header Referrer-Policy "no-referrer" always;',
+        '  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;',
+        '  add_header Permissions-Policy "camera=(), microphone=(self), geolocation=()" always;',
+        '}',
+        '',
+        'location = /packets-read-along.html {',
+        '  add_header X-Frame-Options "DENY" always;',
+        '  add_header Content-Security-Policy "frame-ancestors \'none\'" always;',
+        '  add_header X-Content-Type-Options "nosniff" always;',
+        '  add_header Referrer-Policy "no-referrer" always;',
+        '  add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;',
+        '  add_header Permissions-Policy "camera=(), microphone=(self), geolocation=()" always;',
         '}'
       ].join('\n') + '\n'
     };
@@ -504,9 +541,10 @@
         '   - Configure OAuth App Name or Client ID: ' + cid,
         '   - Scope access to Teachers Organizational Unit ONLY (never Students OU) -> Trusted.',
         '',
-        '3. Optional School Apps Script Domain Portal (DOMAIN-locked):',
-        '   - Deploy apps-script/packets_domain_portal/ with Execute as: Me, Access: Anyone within ' + domain + '.',
-        '   - Set Script Property ALLOWED_DOMAIN = ' + domain + '.'
+        '3. Optional School Apps Script Bundles (Mode B0 / B2):',
+        '   - Zero-scope E2EE Live Sessions (Mailbox Lite): deploy apps-script/mailbox_lite/ (oauthScopes: []; zero Drive/email/external permissions).',
+        '   - Strict DOMAIN-locked Student Portal: deploy apps-script/packets_domain_portal/ with Execute as: Me, Access: Anyone within ' + domain + '.',
+        '   - Set Script Property ALLOWED_DOMAIN = ' + domain + ' on the Domain Portal.'
       ].join('\n') + '\n';
     }
     return [
@@ -520,13 +558,18 @@
       '   - Apps -> Additional Google services -> Google Apps Script: ON for Teachers OU.',
       '   - Firewall / Chromebook allowlist: script.google.com and script.googleusercontent.com.',
       '',
-      '2. Deploy DOMAIN-Locked School Portal (apps-script/packets_domain_portal/ v4):',
+      '2. Deploy DOMAIN-Locked School Portal (apps-script/packets_domain_portal/ v5):',
       '   - Open script.google.com under a ' + domain + ' teacher account -> paste Code.gs, Index.html, appsscript.json.',
       '   - Project Settings -> Script Properties -> Add ALLOWED_DOMAIN = ' + domain + '.',
       '   - Deploy -> New deployment -> Web app:',
       '       Execute as: Me (USER_DEPLOYING)',
       '       Who has access: Anyone within ' + domain + ' (DOMAIN)',
-      '   - Mailbox lock in built site enforces: https://script.google.com/a/macros/' + domain + '/s/.../exec'
+      '   - Built-in Teacher Console supports copyable links, +7d extend/reopen, and code-name-only turn-in checks.',
+      '   - Mailbox lock in built site enforces: https://script.google.com/a/macros/' + domain + '/s/.../exec',
+      '',
+      '3. Optional Zero-Scope Live Sessions (Mode B0 · apps-script/mailbox_lite/):',
+      '   - For live classroom sessions in AlloFlow with zero Google Drive or email permissions, deploy apps-script/mailbox_lite/ ("oauthScopes": []).',
+      '   - Live payloads are end-to-end encrypted in the browser (room key stays in the URL #fragment, never sent to Google).'
     ].join('\n') + '\n';
   }
 
@@ -621,10 +664,17 @@
       if (e.path === 'classroom-import.html') hasClassroom = true;
     });
     var totalMiB = ((Number(parsed.bytes) || 0) / 1048576).toFixed(1);
-    var posture = !hasDrive && !hasClassroom
-      ? 'Air-Gapped Offline-Only (no Drive or Classroom OAuth pages)'
+    var offlineFlag = parsed.offlineOnly === true;
+    var activeExternalSites = Array.isArray(parsed.otherSites)
+      ? parsed.otherSites.filter(function (s) { return s && !/plain links/i.test(String(s.when || '')); })
+      : [];
+    var posture = (offlineFlag || (!hasDrive && !hasClassroom))
+      ? (offlineFlag
+        ? 'Air-Gapped Offline-Only (--offline-only; browser-enforced zero-egress CSP)'
+        : 'Air-Gapped Offline-Only (no Drive or Classroom OAuth pages)')
       : (hasClassroom ? 'Mode C (includes Teacher Google Classroom OAuth helper + Drive)' : 'Mode B (includes Google Drive / Apps Script helper)');
-    var ok = badHashes === 0 && secretFiles.length === 0 && hasHeaders;
+    var offlineEgressClean = !offlineFlag || (activeExternalSites.length === 0 && !hasDrive && !hasClassroom);
+    var ok = badHashes === 0 && secretFiles.length === 0 && hasHeaders && offlineEgressClean;
     var lines = [
       'Packets Site Manifest Audit: ' + (ok ? 'PASS' : 'CHECK ISSUES'),
       'Built at:       ' + String(parsed.built || '(unknown)'),
@@ -635,8 +685,16 @@
       'Security _headers: ' + (hasHeaders ? 'Present' : 'MISSING'),
       'Secret-file scan:  ' + (secretFiles.length === 0 ? 'Clean (0 secret/config files inside site/)' : 'FLAGGED: ' + secretFiles.join(', '))
     ];
+    if (offlineFlag) {
+      lines.push('Air-gap egress:    ' + (offlineEgressClean
+        ? 'Verified clean (0 active external fetch endpoints; external CSP hosts stripped)'
+        : 'CHECK: unexpected external endpoint(s) listed in offline-only manifest'));
+    }
     return {
       ok: ok,
+      offlineOnly: offlineFlag,
+      offlineEgressClean: offlineEgressClean,
+      activeExternalSitesCount: activeExternalSites.length,
       pagesCount: pages.length,
       entriesCount: parsed.entries.length,
       badHashes: badHashes,
@@ -649,9 +707,591 @@
     };
   }
 
+  function inspectSha256Sums(rawText) {
+    var txt = String(rawText || '').replace(/^\uFEFF/, '');
+    if (SECRET_LEAK_RE.test(txt)) {
+      return { ok: false, error: 'Refused file: detected secret key or private credential material inside checksum text.' };
+    }
+    var rawLines = txt.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    if (!rawLines.length) {
+      return { ok: false, error: 'That checksum file is empty. Choose SHA256SUMS.txt or DISTRICT-SHA256SUMS.txt from a built release folder.' };
+    }
+    var entriesCount = 0;
+    var malformedLines = [];
+    var duplicatePaths = [];
+    var secretPaths = [];
+    var seenPaths = Object.create(null);
+    var schoolsMap = Object.create(null);
+    var hasManifest = false;
+    var hasIndexCsv = false;
+
+    for (var i = 0; i < rawLines.length; i++) {
+      var line = rawLines[i];
+      var m = /^([a-f0-9]{64}) [ *](.+)$/i.exec(line);
+      if (!m) {
+        malformedLines.push(i + 1);
+        continue;
+      }
+      var relPath = m[2].trim();
+      if (!relPath || relPath.charAt(0) === '/' || /^[A-Za-z]:[\\/]/.test(relPath) || /(?:^|[\\/])\.\.(?:[\\/]|$)/.test(relPath)) {
+        malformedLines.push(i + 1);
+        continue;
+      }
+      entriesCount += 1;
+      if (seenPaths[relPath]) duplicatePaths.push(relPath);
+      seenPaths[relPath] = true;
+      if (/\.(?:pem|key|p12)$/i.test(relPath) || /private-recovery-key|district-config\.json/i.test(relPath)) {
+        secretPaths.push(relPath);
+      }
+      var sm = /^schools\/([^/]+)\/site\//.exec(relPath);
+      if (sm && sm[1]) schoolsMap[sm[1]] = true;
+      if (/(?:^|\/)site\/packets-site-manifest\.json$/i.test(relPath)) hasManifest = true;
+      if (relPath === 'DISTRICT-ROLLOUT-INDEX.csv') hasIndexCsv = true;
+    }
+
+    var schools = Object.keys(schoolsMap).sort();
+    var scope = schools.length > 0 || hasIndexCsv ? 'multi-school' : 'single-school';
+    var ok = entriesCount > 0 && malformedLines.length === 0 && duplicatePaths.length === 0 && secretPaths.length === 0 && hasManifest;
+    var lines = [
+      'POSIX SHA256SUMS Audit: ' + (ok ? 'PASS' : 'CHECK ISSUES'),
+      'Scope:           ' + (scope === 'multi-school' ? ('Multi-School District Rollout (' + schools.length + ' school' + (schools.length === 1 ? '' : 's') + ')') : 'Single-School Release'),
+      'Valid entries:   ' + entriesCount + ' of ' + rawLines.length + ' line(s)',
+      'Manifest listed: ' + (hasManifest ? 'Yes (packets-site-manifest.json covered)' : 'MISSING (site/packets-site-manifest.json not covered)'),
+      'Malformed lines: ' + (malformedLines.length === 0 ? 'None (all 64-hex POSIX sha256sum entries)' : ('Line(s): ' + malformedLines.slice(0, 10).join(', '))),
+      'Duplicate paths: ' + (duplicatePaths.length === 0 ? 'None' : duplicatePaths.slice(0, 5).join(', ')),
+      'Secret-path scan: ' + (secretPaths.length === 0 ? 'Clean (0 secret/config paths listed)' : ('FLAGGED: ' + secretPaths.join(', ')))
+    ];
+    if (scope === 'multi-school') {
+      lines.push('Rollout index:   ' + (hasIndexCsv ? 'Covered (DISTRICT-ROLLOUT-INDEX.csv)' : 'Not listed'));
+      if (schools.length) lines.push('Schools covered: ' + schools.join(', '));
+    }
+    lines.push('CLI verify:      sha256sum -c ' + (scope === 'multi-school' ? 'DISTRICT-SHA256SUMS.txt' : 'SHA256SUMS.txt'));
+
+    return {
+      ok: ok,
+      scope: scope,
+      entriesCount: entriesCount,
+      schoolCount: schools.length,
+      schools: schools,
+      malformedLines: malformedLines,
+      duplicatePaths: duplicatePaths,
+      secretPaths: secretPaths,
+      hasManifest: hasManifest,
+      hasIndexCsv: hasIndexCsv,
+      reportText: lines.join('\n')
+    };
+  }
+
+  function buildVerifyCommands(result) {
+    var r = result || {};
+    var cfg = r.config || {};
+    var mode = r.mode || 'apps-script';
+    var slug = r.slug || slugify(cfg.districtName || cfg.allowedMailboxDomain || 'district');
+    var domain = cfg.allowedMailboxDomain || '';
+    var origins = (cfg.classroomOAuth && Array.isArray(cfg.classroomOAuth.allowedOrigins)) ? cfg.classroomOAuth.allowedOrigins : [];
+    var hostOrigin = origins[0] || (domain ? ('https://packets.' + domain) : 'https://packets.your-school.edu');
+    var checksumsCommand = 'node dev-tools/verify_district_build.cjs --checksums=./' + slug + '-release/SHA256SUMS.txt';
+    var smokeParts = ['node dev-tools/smoke_test_district_host.cjs', '--url=' + hostOrigin];
+    if (mode === 'offline') smokeParts.push('--offline-only');
+    else if (domain) smokeParts.push('--domain=' + domain);
+    return {
+      hostOrigin: hostOrigin,
+      checksumsCommand: checksumsCommand,
+      smokeTestCommand: smokeParts.join(' ')
+    };
+  }
+
+  function formatDistrictRunbookHtml(result) {
+    var cfg = (result && result.config) || {};
+    var mode = (result && result.mode) || 'apps-script';
+    var name = cfg.districtName || 'School District';
+    var domain = cfg.allowedMailboxDomain || '';
+    var verifyCmds = buildVerifyCommands(result);
+    var hostOrigin = verifyCmds.hostOrigin;
+    var modeTitle = mode === 'offline'
+      ? 'Mode A — Air-Gapped Offline Static Build (--offline-only)'
+      : (mode === 'oauth' ? 'Mode C — Internal Teacher Classroom OAuth + Domain Lock' : 'Mode B — School Google Workspace Apps Script Mailbox & DOMAIN Portal');
+
+    var smokeSteps = mode === 'offline'
+      ? [
+          'Open <code>packets.html</code> and <code>packets-verify.html</code> in Chrome DevTools → Network tab.',
+          'Confirm <strong>0 external requests</strong> occur during lesson building, teaching studios, and CSV Results inspection.',
+          'Confirm Google-connected pages (<code>packets-drive.html</code>, <code>classroom-import.html</code>) are absent from <code>site/</code>.'
+        ]
+      : (mode === 'oauth'
+        ? [
+            'Sign in as a test <strong>Teacher</strong> in <code>' + escHtml(domain || 'your-district.edu') + '</code> on <code>classroom-import.html</code> and verify OAuth consent shows ONLY 2 read-only Classroom scopes.',
+            'Sign in as a test <strong>Student</strong> account and confirm Classroom Roster Import is blocked (Teachers OU only in Workspace Admin Console).',
+            'Verify Class Mailbox &amp; <code>DOMAIN</code>-locked Portal refuse external Gmail accounts and any URL outside <code>/a/macros/' + escHtml(domain || 'your-district.edu') + '/</code>.'
+          ]
+        : [
+            'Deploy <code>apps-script/packets_domain_portal/</code> under a district Google Workspace account (Execute as: Me; Who has access: Anyone within <code>' + escHtml(domain || 'your-district.edu') + '</code>) and set Script Property <code>ALLOWED_DOMAIN</code>.',
+            'Test opening a published student link from a test <strong>Student</strong> account in <code>' + escHtml(domain || 'your-district.edu') + '</code> and verify submission saves to Drive without storing student email.',
+            'Confirm personal <code>@gmail.com</code> accounts are denied by Google before the portal runs.'
+          ]);
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
+      '<title>AlloFlow Packets — IT Go-Live &amp; Cutover Runbook (' + escHtml(name) + ')</title>\n' +
+      '<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:20px auto;max-width:780px;line-height:1.45}' +
+      'h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1.05rem;margin:16px 0 6px;border-bottom:1.5px solid #124e45;padding-bottom:3px}' +
+      '.meta{font-size:.9rem;color:#333;margin:0 0 12px}.box{border:1px solid #124e45;border-radius:8px;padding:10px 12px;background:#eef6f3;margin:10px 0}' +
+      'ul.chk{list-style:none;padding-left:0}ul.chk li{margin:6px 0;padding-left:1.5rem;text-indent:-1.5rem}' +
+      'pre{background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:8px 10px;font-size:.82rem;white-space:pre-wrap;word-break:break-all}' +
+      'code{font-family:ui-monospace,Consolas,monospace;font-size:.88em}@media print{body{margin:10px}}</style>\n' +
+      '</head>\n<body>\n' +
+      '<h1>AlloFlow Packets — IT Go-Live &amp; Cutover Runbook</h1>\n' +
+      '<p class="meta"><strong>District:</strong> ' + escHtml(name) + ' &nbsp;|&nbsp; <strong>Posture:</strong> ' + escHtml(modeTitle) + '</p>\n' +
+      '<div class="box"><strong>Golden Rule:</strong> Upload <em>only</em> the verified <code>site/</code> folder to your static web host. Keep <code>docs/</code>, <code>PRIVATE-RECOVERY-KEY.txt</code>, and <code>IT-RELEASE-SUMMARY.txt</code> strictly inside your IT repository/vault.</div>\n' +
+      '<h2>Phase 1 · Build &amp; Cryptographic Integrity Check</h2>\n' +
+      '<pre>' + escHtml((result && result.command) || 'node dev-tools/build_district_release.cjs --out=./district-release --district-config=./district-config.json') + '</pre>\n' +
+      '<ul class="chk">' +
+      '<li>&#9744; Confirm <code>IT-RELEASE-SUMMARY.txt</code> reports <strong>Post-Build Verification (PASS)</strong> and record the 64-hex <code>Manifest SHA256</code> in your change ticket.</li>' +
+      '<li>&#9744; Verify every file inside <code>site/</code> against <code>SHA256SUMS.txt</code> (cross-platform: <code>' + escHtml(verifyCmds.checksumsCommand) + '</code>, or POSIX <code>sha256sum -c SHA256SUMS.txt</code> / <code>DISTRICT-SHA256SUMS.txt</code>) before uploading.</li>' +
+      '<li>&#9744; Confirm zero secret files (<code>PRIVATE-RECOVERY-KEY.txt</code>, <code>.env</code>, <code>client_secret</code>) exist inside <code>site/</code>.</li>' +
+      '</ul>\n' +
+      '<h2>Phase 2 · Static Hosting, Security Headers &amp; Live Host Smoke Test</h2>\n' +
+      '<ul class="chk">' +
+      '<li>&#9744; Deploy <code>site/</code> to <code>' + escHtml(hostOrigin) + '</code> (HTTPS only) and apply the matching server config from <code>docs/server-headers/</code> (or Cloudflare Pages automatic <code>_headers</code>).</li>' +
+      '<li>&#9744; Verify HTTP response headers include <code>X-Frame-Options: DENY</code>, <code>X-Content-Type-Options: nosniff</code>, <code>Referrer-Policy: no-referrer</code>, and HSTS.</li>' +
+      '<li>&#9744; Run the automated live HTTPS host smoke test (verifies manifest SHA-256 parity, headers, Permissions-Policy, and posture rules):</li>' +
+      '</ul>\n' +
+      '<pre>' + escHtml(verifyCmds.smokeTestCommand) + '</pre>\n' +
+      '<ul class="chk">' +
+      '<li>&#9744; Open <code>' + escHtml(hostOrigin) + '/packets-verify.html</code> and confirm built-in self-check passes cleanly.</li>' +
+      '</ul>\n' +
+      '<h2>Phase 3 · Posture-Specific Smoke Tests</h2>\n' +
+      '<ul class="chk">' + smokeSteps.map(function (s) { return '<li>&#9744; ' + s + '</li>'; }).join('\n') + '</ul>\n' +
+      '<h2>Phase 4 · Pilot Teacher Launch &amp; Sign-Off</h2>\n' +
+      '<ul class="chk">' +
+      '<li>&#9744; Share <code>' + escHtml(hostOrigin) + '/packets.html</code> and <code>/packets-lesson-block.html</code> with pilot teachers and instructional coaches.</li>' +
+      '<li>&#9744; Remind teachers: use code names only; student files require zero accounts and zero AI.</li>' +
+      '<li>&#9744; IT Lead Sign-Off: ___________________________ &nbsp; Date: ______________</li>' +
+      '</ul>\n' +
+      '<p class="meta">AlloFlow Packets · Zero scripts · Zero vendor backend · Zero student PII.</p>\n' +
+      '</body>\n</html>\n';
+  }
+
+  function formatTeacherRolloutCardHtml(result) {
+    var cfg = (result && result.config) || {};
+    var mode = (result && result.mode) || 'apps-script';
+    var district = cfg.districtName || 'Your School District';
+    var domain = cfg.allowedMailboxDomain || '';
+    var origins = (cfg.classroomOAuth && Array.isArray(cfg.classroomOAuth.allowedOrigins)) ? cfg.classroomOAuth.allowedOrigins : [];
+    var hostOrigin = origins[0] || (domain ? ('https://packets.' + domain) : 'https://packets.your-school.edu');
+    var modeBadge = mode === 'offline'
+      ? 'Mode A · Zero-Google Offline Static Site'
+      : (mode === 'oauth' ? 'Mode C · District Site + Teacher-Only Google Classroom Import' : 'Mode B · School Google Workspace Apps Script & DOMAIN Portal');
+
+    var step1Html = mode === 'offline'
+      ? '<p>Open <code>packets-class.html</code> and enter student <strong>code names</strong> (never real names). Save offline student <code>.html</code> files to share via your school LMS or Chromebook folder — or turn on <strong>Sealed QR</strong> (<code>packets-qr.html</code>) to scan results offline.</p>'
+      : (mode === 'oauth'
+        ? '<p>Open <code>classroom-import.html</code> and sign in once with your <strong>@' + escHtml(domain || 'school.edu') + '</strong> teacher Google account (read-only). Packets automatically maps your Google Classroom roster to private <strong>code names</strong> on your device — students never sign in.</p>'
+        : '<p>Open <code>packets-class.html</code>, add student <strong>code names</strong>, and connect your school <strong>@' + escHtml(domain || 'school.edu') + '</strong> Class Mailbox or <code>DOMAIN</code>-locked Student Portal (<code>packets-drive.html</code>) so completed work returns privately to your own Google Drive.</p>');
+
+    var step3Extra = mode === 'offline'
+      ? 'Export 2-up multilingual <strong>Family Practice Notes</strong> (22 languages), printable worksheets, and air-gapped self-grading student quizzes or paper quiz keys in <code>packets-quiz-export.html</code>. Drop returned CSV/JSON files into <code>packets-results.html</code>.'
+      : 'Export 2-up multilingual <strong>Family Practice Notes</strong> (22 languages), 1-click <strong>Google Form quizzes, offline student quizzes, or paper quiz backups</strong> (<code>packets-drive.html</code> / <code>packets-quiz-export.html</code>), and send CSV/Docs/Slides directly to your school Google Drive.';
+
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src \'none\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' +
+      '<meta name="referrer" content="no-referrer">\n' +
+      '<title>AlloFlow Packets — Teacher Day-1 Quick-Start Card (' + escHtml(district) + ')</title>\n' +
+      '<style>@page{size:letter;margin:12mm}body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#111;margin:18px auto;max-width:760px;line-height:1.42}' +
+      'h1{font-size:1.38rem;margin:0 0 4px}h2{font-size:1.05rem;margin:14px 0 4px;color:#124e45}' +
+      '.meta{font-size:.9rem;color:#333;margin:0 0 12px}.banner{border:2px solid #124e45;border-radius:10px;padding:10px 14px;background:#eef6f3;margin:0 0 14px}' +
+      '.grid{display:grid;grid-template-columns:1fr;gap:10px}.card{border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 14px;background:#fff}' +
+      '.card p{margin:4px 0 0;font-size:.93rem}.keys{border:1.5px solid #124e45;border-radius:8px;padding:8px 12px;background:#f8fafc;margin-top:14px;font-size:.88rem}' +
+      'code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:#f1f5f9;padding:1px 4px;border-radius:4px}@media print{body{margin:0}}</style>\n' +
+      '</head>\n<body>\n' +
+      '<h1>AlloFlow Packets — Teacher Day-1 Quick-Start Card</h1>\n' +
+      '<p class="meta"><strong>School / District:</strong> ' + escHtml(district) + ' &nbsp;|&nbsp; <strong>Posture:</strong> ' + escHtml(modeBadge) + '</p>\n' +
+      '<div class="banner"><strong>Bookmark your district Packets site:</strong> <code>' + escHtml(hostOrigin) + '</code><br>' +
+      '<span>Zero AI at student use time · Zero student accounts for offline files · Always use code names only (no student real names in Packets files).</span></div>\n' +
+      '<div class="grid">\n' +
+      '<div class="card"><h2>Step 1 · Set Up Your Small Groups or Class (2 minutes)</h2>' + step1Html + '</div>\n' +
+      '<div class="card"><h2>Step 2 · Run Mon–Fri Small-Group Studios &amp; Timed Lesson Blocks</h2>' +
+      '<p>Open <code>packets-week-planner.html</code> to organize Mon–Fri small groups across all 14 K–8 Literacy &amp; Visual Math studios, then click <strong>Launch rotation in Lesson Block</strong> (<code>packets-lesson-block.html</code>) for timed steps, Board mode, and the 12-studio Firm-Up Radar.</p></div>\n' +
+      '<div class="card"><h2>Step 3 · Share Practice, Family Notes &amp; Check Progress</h2>' +
+      '<p>' + step3Extra + '</p></div>\n' +
+      '</div>\n' +
+      '<div class="keys"><strong>On-Screen Teaching Studio Shortcuts:</strong> <code>Space</code> next step &nbsp;|&nbsp; <code>V</code> toggle visual scaffold &nbsp;|&nbsp; <code>R</code> reveal answer &nbsp;|&nbsp; <code>G</code> Got it · <code>N</code> Not yet &nbsp;|&nbsp; <code>Z</code> Undo &nbsp;|&nbsp; <code>B</code>/<code>Esc</code> Board mode</div>\n' +
+      '<p class="meta">AlloFlow Packets · District Teacher Rollout Handout · Open-source AGPL-3.0 · Zero scripts · Zero tracking.</p>\n' +
+      '</body>\n</html>\n';
+  }
+
+  function resolveDocxLib(opts) {
+    var o = opts || {};
+    var lib = o.docxLib || (root && root.AlloPacketDocx);
+    if (!lib && typeof require === 'function') {
+      try { lib = require('./packets_docx.js'); } catch (_) {}
+    }
+    return lib && typeof lib.buildGeneralHandoutDocx === 'function' ? lib : null;
+  }
+
+  function buildItSecurityBriefDocx(result, opts) {
+    var docxLib = resolveDocxLib(opts);
+    if (!docxLib) return null;
+    var r = result || {};
+    var cfg = r.config || {};
+    var slug = r.slug || slugify(cfg.districtName || cfg.allowedMailboxDomain || 'district');
+    var district = cfg.districtName || cfg.allowedMailboxDomain || 'Your School District';
+    var modeLabel = r.mode === 'offline'
+      ? 'Mode A · Zero-Google Air-Gapped Offline (--offline-only)'
+      : (r.mode === 'oauth' ? 'Mode C · District-Hosted Site + Teacher-Only Internal Google Classroom OAuth' : 'Mode B · School Google Apps Script (DOMAIN Portal / Class Mailbox)');
+    var domains = r.mode === 'offline'
+      ? 'None — 100% air-gapped static HTML/JS (connect-src none everywhere)'
+      : (r.mode === 'oauth'
+        ? 'script.google.com, script.googleusercontent.com, accounts.google.com, classroom.googleapis.com, oauth2.googleapis.com'
+        : 'script.google.com, script.googleusercontent.com');
+    var rows = [
+      ['Deployment posture', modeLabel],
+      ['Vendor server / cloud', 'None. Static files hosted by the district; zero data passes through AlloFlow servers.'],
+      ['AI at student use time', 'None. Zero generative AI calls, zero student profiling, zero behavioral telemetry.'],
+      ['Student identity', 'Code names only (real names stay strictly on the teacher device). Offline student files enforce connect-src none.'],
+      ['Mailbox domain lock', cfg.allowedMailboxDomain ? ('Locked strictly to ' + cfg.allowedMailboxDomain + ' (/a/macros/' + cfg.allowedMailboxDomain + '/s/.../exec)') : 'Not locked (personal or Workspace /exec URLs allowed)'],
+      ['External network allowlist', domains],
+      ['RTI recovery key', cfg.rtiDistrictPublicKey ? 'District X25519 public key (AFPK1) embedded; private key stays solely in IT vault.' : 'Optional (not enabled in this config)'],
+      ['Verified build command', r.command || 'node dev-tools/build_district_release.cjs --out=./district-release']
+    ];
+    if (r.mode !== 'offline') {
+      rows.splice(5, 0, ['Zero-scope live option', 'Mailbox Lite (apps-script/mailbox_lite/) uses oauthScopes: [] (zero Drive/email/external permissions) with browser E2EE.']);
+    }
+    if (r.mode === 'oauth' && cfg.classroomOAuth) {
+      rows.push(['Internal OAuth Client ID', cfg.classroomOAuth.clientId + ' (public ID only; zero client secret; Teachers OU read-only scopes)']);
+      rows.push(['Authorized HTTPS origins', (cfg.classroomOAuth.allowedOrigins || []).join(', ')]);
+    }
+    return docxLib.buildGeneralHandoutDocx({
+      title: 'AlloFlow Packets — IT Security & Privacy Review Brief',
+      subtitle: 'Prepared for: ' + district + ' · Open-source AGPL-3.0 · Zero vendor backend · Zero AI',
+      directions: 'Editable district review brief. Every built file is SHA-256 verified against packets-site-manifest.json and SHA256SUMS.txt, scanned for secret leaks, and shipped with DENY framing & no-referrer headers.',
+      hideHeaderFields: true,
+      answerKeyOn: false,
+      density: 'compact',
+      sections: [{
+        type: 'table',
+        heading: 'Security, Privacy & Network Summary',
+        columns: ['Control / Area', 'District Configuration & Fact'],
+        rows: rows
+      }]
+    }, {
+      filename: slug + '-IT-Security-Review-Brief.docx',
+      hideHeaderFields: true,
+      answerKeyOn: false,
+      density: 'compact'
+    });
+  }
+
+  function buildTeacherRolloutCardDocx(result, opts) {
+    var docxLib = resolveDocxLib(opts);
+    if (!docxLib) return null;
+    var r = result || {};
+    var cfg = r.config || {};
+    var slug = r.slug || slugify(cfg.districtName || cfg.allowedMailboxDomain || 'district');
+    var mode = r.mode || 'apps-script';
+    var district = cfg.districtName || 'Your School District';
+    var domain = cfg.allowedMailboxDomain || '';
+    var origins = (cfg.classroomOAuth && Array.isArray(cfg.classroomOAuth.allowedOrigins)) ? cfg.classroomOAuth.allowedOrigins : [];
+    var hostOrigin = origins[0] || (domain ? ('https://packets.' + domain) : 'https://packets.your-school.edu');
+    var modeBadge = mode === 'offline'
+      ? 'Mode A · Zero-Google Offline Static Site'
+      : (mode === 'oauth' ? 'Mode C · District Site + Teacher-Only Google Classroom Import' : 'Mode B · School Google Workspace Apps Script & DOMAIN Portal');
+    var step1 = mode === 'offline'
+      ? 'Open packets-class.html and enter student code names (never real names). Save offline .html files for your LMS/Chromebook folder or enable Sealed QR (packets-qr.html).'
+      : (mode === 'oauth'
+        ? ('Open classroom-import.html and sign in once with your @' + (domain || 'school.edu') + ' teacher account (read-only) to map your roster to private code names. Students never sign in.')
+        : ('Open packets-class.html, enter student code names, and connect your @' + (domain || 'school.edu') + ' Class Mailbox or DOMAIN-locked Student Portal (packets-drive.html) so work saves privately to your Drive.'));
+    var step3 = mode === 'offline'
+      ? 'Export 2-up 22-language Family Practice Notes, Word/HTML worksheets, and air-gapped self-grading student quizzes or Classroom Quiz Kits (.zip) in packets-quiz-export.html. Drop CSV/JSON files into packets-results.html.'
+      : 'Export 2-up 22-language Family Practice Notes, 1-click Google Forms, offline student quizzes, Word quizzes, or Classroom Quiz Kits (.zip), and send CSV/Docs/Slides straight to your school Drive.';
+    return docxLib.buildGeneralHandoutDocx({
+      title: 'AlloFlow Packets — Teacher Day-1 Quick-Start Card',
+      subtitle: district + ' · ' + modeBadge + ' · Site: ' + hostOrigin,
+      directions: 'Customize this editable card with your school helpdesk or instructional coach contact info. Zero AI at student use time · Zero student accounts for offline files · Always use code names only.',
+      hideHeaderFields: true,
+      answerKeyOn: false,
+      density: 'compact',
+      sections: [{
+        type: 'table',
+        heading: '3-Step Classroom Quick Start (14 K–8 Studios)',
+        columns: ['Step', 'What to Do'],
+        rows: [
+          ['Step 1 · Set Up Small Groups (2 min)', step1],
+          ['Step 2 · Run Mon–Fri Studios & Blocks', 'Open packets-week-planner.html for Mon–Fri groups across all 14 K–8 Literacy & Visual Math studios, then click Launch rotation in Lesson Block (packets-lesson-block.html) for timers, Board mode, and the 12-studio Firm-Up Radar.'],
+          ['Step 3 · Share Practice & Check Results', step3],
+          ['Studio Keyboard Shortcuts', 'Space next step · V visual scaffold · R reveal answer · G Got it / N Not yet · Z Undo · A+ Larger text · B / Esc Board mode']
+        ]
+      }]
+    }, {
+      filename: slug + '-Teacher-Day-1-Quick-Card.docx',
+      hideHeaderFields: true,
+      answerKeyOn: false,
+      density: 'compact'
+    });
+  }
+
+  function buildDistrictItKitZip(result, opts) {
+    var o = opts || {};
+    var r = result || {};
+    if (!r.ok) return null;
+    var zipLib = o.zipLib || (root && root.AlloPacketZip);
+    if (!zipLib && typeof require === 'function') {
+      try { zipLib = require('./packets_zip.js'); } catch (_) {}
+    }
+    if (!zipLib || typeof zipLib.create !== 'function') return null;
+
+    var cfg = r.config || {};
+    var slug = r.slug || slugify(cfg.districtName || cfg.allowedMailboxDomain || 'district');
+    var docxLib = resolveDocxLib(o);
+    var zip = zipLib.create();
+    var files = [];
+
+    function addTextSafe(name, text) {
+      var str = String(text || '');
+      if (SECRET_LEAK_RE.test(str)) {
+        throw new Error('Refused to package District IT Kit: secret key material detected in ' + name);
+      }
+      zip.add(name, str);
+      files.push(name);
+    }
+    function addBytes(name, bytes) {
+      zip.add(name, bytes);
+      files.push(name);
+    }
+
+    addTextSafe(r.configFileName || (slug + '-district-config.json'), r.serialized);
+    if (r.mode === 'oauth' && r.oauthLoader) {
+      addTextSafe(slug + '-classroom-oauth-loader.json', JSON.stringify(r.oauthLoader, null, 2) + '\n');
+    }
+    addTextSafe('docs/IT-Security-Review-Brief.html', formatItSecurityBriefHtml(r));
+    if (docxLib) {
+      var briefDocx = buildItSecurityBriefDocx(r, { docxLib: docxLib });
+      if (briefDocx && briefDocx.bytes) addBytes('docs/IT-Security-Review-Brief.docx', briefDocx.bytes);
+    }
+    addTextSafe('docs/IT-Go-Live-Runbook.html', formatDistrictRunbookHtml(r));
+    addTextSafe('docs/TEACHER-DAY-1-QUICK-CARD.html', formatTeacherRolloutCardHtml(r));
+    if (docxLib) {
+      var cardDocx = buildTeacherRolloutCardDocx(r, { docxLib: docxLib });
+      if (cardDocx && cardDocx.bytes) addBytes('docs/TEACHER-DAY-1-QUICK-CARD.docx', cardDocx.bytes);
+    }
+    addTextSafe('docs/IT-Allowlist-Checklist.txt', formatItChecklist(r));
+    addTextSafe('docs/IT-Approval-Email.txt', formatAdminEmailSnippet(r));
+    addTextSafe('docs/GOOGLE-WORKSPACE-ADMIN-GUIDE.txt', formatGoogleAdminGuide(r));
+
+    ['nginx', 'apache', 'iis', 'cloudflare'].forEach(function (hostKind) {
+      var hdr = formatServerHeadersConfig(hostKind, r);
+      if (hdr && hdr.filename && hdr.content) {
+        addTextSafe('server-headers/' + hdr.filename, hdr.content);
+      }
+    });
+
+    var verifyCmds = buildVerifyCommands(r);
+    var readme = [
+      'AlloFlow Packets — District IT Review & Rollout Kit',
+      '===================================================',
+      'District: ' + (cfg.districtName || '(not set)'),
+      'Mode:     ' + r.mode,
+      'Domain:   ' + (cfg.allowedMailboxDomain || '(open / offline-only)'),
+      '',
+      'Security Guarantee:',
+      '  - Zero secrets, zero client secrets, and zero private RTI recovery keys are included in this ZIP.',
+      '  - Keep any PRIVATE-RECOVERY-KEY.txt strictly in your IT password vault (never inside this kit or site/).',
+      '',
+      'Step 1 — One-Command Verified Static Site Build:',
+      '  ' + (r.command || 'node dev-tools/build_district_release.cjs --out=./district-release'),
+      '',
+      'Step 2 — Cross-Platform Pre-Upload Checksum Audit (Windows/macOS/Linux):',
+      '  ' + verifyCmds.checksumsCommand,
+      '',
+      'Step 3 — Post-Deploy Live HTTPS Host Smoke Test:',
+      '  ' + verifyCmds.smokeTestCommand,
+      '',
+      'Included Files (' + (files.length + 1) + '):',
+      files.map(function (f) { return '  - ' + f; }).join('\n'),
+      '  - README-START-HERE.txt',
+      ''
+    ].join('\n');
+    addTextSafe('README-START-HERE.txt', readme);
+
+    return {
+      filename: slug + '-district-it-kit.zip',
+      parts: zip.finish(),
+      files: files,
+      count: files.length,
+      bytes: zip.bytes
+    };
+  }
+
+  function buildMultiSchoolRoster(linesText, baseResult) {
+    var raw = String(linesText || '');
+    if (/\bAFSK1\.|\bGOCSPX-|PRIVATE KEY/i.test(raw)) {
+      return { ok: false, error: 'Refused: never paste private keys or client secrets into the school roster.' };
+    }
+    var cfg = (baseResult && baseResult.config) || {};
+    var slug = (baseResult && baseResult.slug) || slugify(cfg.districtName || 'district');
+    var defaultMode = (baseResult && baseResult.mode) || 'apps-script';
+    var lines = raw.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var schools = [];
+    var seen = Object.create(null);
+
+    for (var i = 0; i < lines.length && schools.length < 50; i++) {
+      var parts = lines[i].split('|').map(function (s) { return s.trim(); });
+      var name = String(parts[0] || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 100);
+      if (!name) continue;
+      var rawMode = String(parts[1] || defaultMode).toLowerCase();
+      var mode = rawMode === 'offline' || rawMode === 'a' ? 'offline' : (rawMode === 'oauth' || rawMode === 'c' ? 'oauth' : 'apps-script');
+      var baseId = slugify(name);
+      var id = baseId;
+      var n = 2;
+      while (seen[id]) { id = baseId + '-' + n; n += 1; }
+      seen[id] = true;
+      var entry = { id: id, name: name, mode: mode };
+      if (parts[2] && /^https:\/\//i.test(parts[2])) entry.origins = [parts[2]];
+      schools.push(entry);
+    }
+
+    if (!schools.length) {
+      return { ok: false, error: 'Enter at least one school (e.g., Cedar Elementary | offline).' };
+    }
+    var roster = {
+      kind: 'alloflow-multi-school-roster/1',
+      version: 1,
+      districtName: cfg.districtName || 'School District',
+      allowedMailboxDomain: cfg.allowedMailboxDomain || '',
+      schools: schools
+    };
+    if (cfg.rtiDistrictPublicKey) roster.rtiDistrictPublicKey = cfg.rtiDistrictPublicKey;
+    if (cfg.classroomOAuth && cfg.classroomOAuth.clientId) {
+      roster.classroomOAuth = { clientId: cfg.classroomOAuth.clientId };
+    }
+    var filename = slug + '-schools-roster.json';
+    var rolloutDir = './' + slug + '-rollout';
+    var planCommand = 'node dev-tools/build_multi_school_release.cjs --roster=./' + filename + ' --plan';
+    var command = 'node dev-tools/build_multi_school_release.cjs --roster=./' + filename + ' --out=' + rolloutDir;
+    var checksumsCommand = 'node dev-tools/verify_district_build.cjs --checksums=' + rolloutDir + '/DISTRICT-SHA256SUMS.txt';
+    var smokeTestCommand = 'node dev-tools/smoke_test_district_host.cjs --rollout-index=' + rolloutDir + '/DISTRICT-ROLLOUT-INDEX.csv';
+    var matrix = schools.map(function (sc) {
+      var modeLabel = sc.mode === 'offline' ? 'Mode A (Offline)' : (sc.mode === 'oauth' ? 'Mode C (OAuth)' : 'Mode B (Apps Script)');
+      var hasClient = !!(roster.classroomOAuth && roster.classroomOAuth.clientId);
+      var hasOrigin = !!(Array.isArray(sc.origins) && sc.origins.length);
+      var status = 'pass';
+      var note = sc.mode === 'offline'
+        ? 'Air-gapped static build (--offline-only).'
+        : (sc.mode === 'oauth'
+          ? (hasClient && hasOrigin
+            ? ('OAuth ready for ' + sc.origins[0])
+            : ('Needs ' + (!hasClient ? 'Mode C OAuth Client ID above' : '') + (!hasClient && !hasOrigin ? ' + ' : '') + (!hasOrigin ? '3rd column https:// origin' : '') + '.'))
+          : (roster.allowedMailboxDomain ? ('Mailbox locked to ' + roster.allowedMailboxDomain) : 'Open Apps Script mailbox (optional: set domain above).'));
+      if (sc.mode === 'oauth' && (!hasClient || !hasOrigin)) status = 'fail';
+      else if (sc.mode === 'apps-script' && !roster.allowedMailboxDomain) status = 'warn';
+      return {
+        id: sc.id,
+        name: sc.name,
+        mode: sc.mode,
+        modeLabel: modeLabel,
+        origin: hasOrigin ? sc.origins[0] : '',
+        status: status,
+        note: note
+      };
+    });
+    return {
+      ok: true,
+      filename: filename,
+      planCommand: planCommand,
+      command: command,
+      checksumsCommand: checksumsCommand,
+      smokeTestCommand: smokeTestCommand,
+      matrix: matrix,
+      roster: roster,
+      serialized: JSON.stringify(roster, null, 2) + '\n'
+    };
+  }
+
+  function parseExistingMultiSchoolRoster(rawText) {
+    var txt = String(rawText || '');
+    if (SECRET_LEAK_RE.test(txt)) {
+      return { ok: false, error: 'Refused file: detected secret key or client secret material inside the roster JSON.' };
+    }
+    var parsed = null;
+    try {
+      parsed = JSON.parse(txt, function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return { ok: false, error: 'Could not parse that file as valid JSON.' };
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || parsed.kind !== 'alloflow-multi-school-roster/1' || !Array.isArray(parsed.schools) || !parsed.schools.length) {
+      return { ok: false, error: 'Choose a valid alloflow-multi-school-roster/1 JSON file with at least one school.' };
+    }
+    var lines = parsed.schools.slice(0, 50).map(function (sc) {
+      if (!sc || typeof sc !== 'object' || !sc.name) return '';
+      var mode = sc.mode === 'offline' ? 'offline' : (sc.mode === 'oauth' ? 'oauth' : 'apps-script');
+      var origin = Array.isArray(sc.origins) && sc.origins[0] ? String(sc.origins[0]).trim() : '';
+      return origin ? (sc.name + ' | ' + mode + ' | ' + origin) : (sc.name + ' | ' + mode);
+    }).filter(Boolean);
+    if (!lines.length) {
+      return { ok: false, error: 'No valid school rows were found inside that roster JSON.' };
+    }
+    return {
+      ok: true,
+      districtName: typeof parsed.districtName === 'string' ? parsed.districtName : '',
+      domain: typeof parsed.allowedMailboxDomain === 'string' ? parsed.allowedMailboxDomain : '',
+      rtiPublicKey: typeof parsed.rtiDistrictPublicKey === 'string' ? parsed.rtiDistrictPublicKey : '',
+      clientId: parsed.classroomOAuth && typeof parsed.classroomOAuth.clientId === 'string' ? parsed.classroomOAuth.clientId : '',
+      firstOrigin: (parsed.schools.find(function (sc) { return sc && Array.isArray(sc.origins) && sc.origins[0]; }) || { origins: [''] }).origins[0] || '',
+      linesText: lines.join('\n'),
+      schoolCount: lines.length
+    };
+  }
+
+  function diffDistrictConfigs(prevFields, nextFields) {
+    var prev = prevFields || {};
+    var next = nextFields || {};
+    var modeName = function (m) {
+      if (m === 'offline') return 'Mode A (Air-Gapped Offline)';
+      if (m === 'oauth') return 'Mode C (Internal Classroom OAuth)';
+      return 'Mode B (Apps Script Mailbox & Portal)';
+    };
+    var normText = function (v) { return String(v == null ? '' : v).trim(); };
+    var normLines = function (v) {
+      return String(v == null ? '' : v).split(/[\r\n,]+/).map(function (s) { return s.trim(); }).filter(Boolean).sort().join(', ');
+    };
+    var summarizeKey = function (k) {
+      var s = normText(k);
+      if (!s) return '(none)';
+      return s.length > 22 ? (s.slice(0, 12) + '…' + s.slice(-6)) : s;
+    };
+
+    var specs = [
+      { field: 'mode', label: 'Deployment mode', before: modeName(prev.mode), after: modeName(next.mode), impact: 'high' },
+      { field: 'name', label: 'District / school label', before: normText(prev.name) || '(blank)', after: normText(next.name) || '(blank)', impact: 'low' },
+      { field: 'domain', label: 'Google Workspace domain lock', before: normText(prev.domain).toLowerCase() || '(none)', after: normText(next.domain).toLowerCase() || '(none)', impact: 'high' },
+      { field: 'clientId', label: 'OAuth Client ID', before: normText(prev.clientId) || '(none)', after: normText(next.clientId) || '(none)', impact: 'high' },
+      { field: 'origins', label: 'Authorized HTTPS origins', before: normLines(prev.origins) || '(none)', after: normLines(next.origins) || '(none)', impact: 'high' },
+      { field: 'allowedAccountIds', label: 'Allowed teacher account IDs', before: normLines(prev.allowedAccountIds) || '(any Internal teacher)', after: normLines(next.allowedAccountIds) || '(any Internal teacher)', impact: 'medium' },
+      { field: 'rtiPublicKey', label: 'RTI recovery public key', before: summarizeKey(prev.rtiPublicKey), after: summarizeKey(next.rtiPublicKey), impact: 'high' }
+    ];
+
+    var changes = specs.filter(function (sp) { return sp.before !== sp.after; });
+    var requiresRebuild = changes.some(function (c) { return c.impact === 'high' || c.impact === 'medium' || c.field === 'name'; });
+    var summary = changes.length
+      ? (changes.length + (changes.length === 1 ? ' field changed' : ' fields changed') + (requiresRebuild ? ' — re-run build_district_release.cjs and redeploy site/ after downloading.' : '.'))
+      : 'No changes yet compared to loaded config.';
+
+    return {
+      changed: changes.length > 0,
+      count: changes.length,
+      requiresRebuild: requiresRebuild,
+      summary: summary,
+      changes: changes
+    };
+  }
+
   function triggerDownload(doc, win, fileName, text, mime) {
+    var blobParts = Array.isArray(text) ? text : [text];
     var url = win.URL && typeof win.URL.createObjectURL === 'function'
-      ? win.URL.createObjectURL(new win.Blob([text], { type: mime || 'text/plain;charset=utf-8' })) : '';
+      ? win.URL.createObjectURL(new win.Blob(blobParts, { type: mime || 'text/plain;charset=utf-8' })) : '';
     if (!url) return false;
     var a = doc.createElement('a');
     a.href = url;
@@ -668,6 +1308,7 @@
     if (!doc || !doc.getElementById('ds-download-config')) return;
     var $ = function (id) { return doc.getElementById(id); };
     var generatedRecovery = null;
+    var loadedBaseline = null;
 
     function activeMode() {
       if ($('ds-mode-a') && $('ds-mode-a').checked) return 'offline';
@@ -700,9 +1341,30 @@
           : ('Fix before downloading: ' + res.errors.join(' '));
       }
       if ($('ds-download-config')) $('ds-download-config').disabled = !res.ok;
+      if ($('ds-download-kit-zip')) $('ds-download-kit-zip').disabled = !res.ok;
       if ($('ds-download-oauth')) {
         $('ds-download-oauth').hidden = mode !== 'oauth';
         $('ds-download-oauth').disabled = !res.ok || !res.oauthLoader;
+      }
+      if ($('ds-diff-box') && $('ds-diff-list') && $('ds-diff-heading')) {
+        if (!loadedBaseline) {
+          $('ds-diff-box').hidden = true;
+        } else {
+          var diff = diffDistrictConfigs(loadedBaseline.fields, readFields());
+          $('ds-diff-box').hidden = false;
+          $('ds-diff-box').classList.toggle('ds-diff-clean', !diff.changed);
+          $('ds-diff-heading').textContent = 'Compared to ' + loadedBaseline.fileName + ': ' + diff.summary;
+          var dUl = $('ds-diff-list');
+          dUl.replaceChildren();
+          diff.changes.forEach(function (ch) {
+            var li = doc.createElement('li');
+            var st = doc.createElement('strong');
+            st.textContent = ch.label + ': ';
+            li.appendChild(st);
+            li.appendChild(doc.createTextNode(ch.before + ' → ' + ch.after));
+            dUl.appendChild(li);
+          });
+        }
       }
       if ($('ds-preflight-list')) {
         var ul = $('ds-preflight-list');
@@ -726,15 +1388,117 @@
         $('ds-headers-preview').textContent = formatServerHeadersConfig(hostKind, res).content;
       }
       if ($('ds-json-preview')) $('ds-json-preview').textContent = res.serialized;
+      if ($('ds-multi-cmd')) {
+        var mRes = buildMultiSchoolRoster($('ds-multi-schools') ? $('ds-multi-schools').value : '', res);
+        $('ds-multi-cmd').textContent = mRes.ok
+          ? ('# 1. Dry-run check (0 files written):\n' + mRes.planCommand + '\n# 2. Build & SHA-256 verify all ' + mRes.roster.schools.length + ' school(s):\n' + mRes.command + '\n# 3. Cross-platform pre-upload checksum audit:\n' + mRes.checksumsCommand + '\n# 4. Post-deploy live HTTPS smoke test (all schools):\n' + mRes.smokeTestCommand)
+          : ('node dev-tools/build_multi_school_release.cjs --roster=./' + res.slug + '-schools-roster.json --plan\nnode dev-tools/build_multi_school_release.cjs --roster=./' + res.slug + '-schools-roster.json --out=./' + res.slug + '-rollout');
+        var mUl = $('ds-multi-matrix');
+        if (mUl) {
+          mUl.replaceChildren();
+          if (mRes.ok && Array.isArray(mRes.matrix) && mRes.matrix.length) {
+            mRes.matrix.forEach(function (row) {
+              var li = doc.createElement('li');
+              li.className = 'ds-pf-item ds-pf-' + row.status;
+              var badge = row.status === 'pass' ? '[READY] ' : (row.status === 'warn' ? '[ADVISORY] ' : '[FIX] ');
+              var st = doc.createElement('strong');
+              st.textContent = badge + row.name + ' (' + row.id + ' · ' + row.modeLabel + '): ';
+              li.appendChild(st);
+              li.appendChild(doc.createTextNode(row.note));
+              mUl.appendChild(li);
+            });
+            mUl.hidden = false;
+          } else {
+            mUl.hidden = true;
+          }
+        }
+      }
       return res;
     }
 
     ['ds-mode-a', 'ds-mode-b', 'ds-mode-c'].forEach(function (id) {
       if ($(id)) $(id).addEventListener('change', refresh);
     });
-    ['ds-name', 'ds-domain', 'ds-client-id', 'ds-origins', 'ds-accounts', 'ds-rti-pub'].forEach(function (id) {
+    ['ds-name', 'ds-domain', 'ds-client-id', 'ds-origins', 'ds-accounts', 'ds-rti-pub', 'ds-multi-schools'].forEach(function (id) {
       if ($(id)) $(id).addEventListener('input', refresh);
     });
+    if ($('ds-download-roster')) {
+      $('ds-download-roster').addEventListener('click', function () {
+        var res = refresh();
+        var mRes = buildMultiSchoolRoster($('ds-multi-schools') ? $('ds-multi-schools').value : '', res);
+        if (!mRes.ok) {
+          if ($('ds-multi-status')) $('ds-multi-status').textContent = mRes.error;
+          return;
+        }
+        triggerDownload(doc, win, mRes.filename, mRes.serialized, 'application/json;charset=utf-8');
+        if ($('ds-multi-status')) $('ds-multi-status').textContent = 'Downloaded ' + mRes.filename + ' (' + mRes.roster.schools.length + ' school(s)). Run the command above to build & verify every school.';
+      });
+    }
+    if ($('ds-load-roster') && $('ds-roster-file')) {
+      $('ds-load-roster').addEventListener('click', function () { $('ds-roster-file').click(); });
+      $('ds-roster-file').addEventListener('change', function () {
+        var f = $('ds-roster-file').files && $('ds-roster-file').files[0];
+        $('ds-roster-file').value = '';
+        if (!f) return;
+        f.text().then(function (txt) {
+          var loaded = parseExistingMultiSchoolRoster(txt);
+          if (!loaded.ok) {
+            if ($('ds-multi-status')) $('ds-multi-status').textContent = loaded.error;
+            return;
+          }
+          if ($('ds-multi-schools')) $('ds-multi-schools').value = loaded.linesText;
+          if (loaded.districtName && $('ds-name') && !$('ds-name').value.trim()) $('ds-name').value = loaded.districtName;
+          if (loaded.domain && $('ds-domain') && !$('ds-domain').value.trim()) $('ds-domain').value = loaded.domain;
+          if (loaded.rtiPublicKey && $('ds-rti-pub') && !$('ds-rti-pub').value.trim()) $('ds-rti-pub').value = loaded.rtiPublicKey;
+          if (loaded.clientId && $('ds-client-id') && !$('ds-client-id').value.trim()) {
+            $('ds-client-id').value = loaded.clientId;
+            if ($('ds-mode-c')) $('ds-mode-c').checked = true;
+            if (loaded.firstOrigin && $('ds-origins') && !$('ds-origins').value.trim()) $('ds-origins').value = loaded.firstOrigin;
+          }
+          refresh();
+          if ($('ds-multi-status')) $('ds-multi-status').textContent = 'Loaded ' + loaded.schoolCount + ' school(s) from ' + f.name + '. Review the Rollout Matrix above.';
+        }, function () {
+          if ($('ds-multi-status')) $('ds-multi-status').textContent = 'Could not read that roster JSON file.';
+        });
+      });
+    }
+    function copyTextOffline(txt, onOk, onFail) {
+      var viaTa = function () {
+        try {
+          if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+          var prev = doc.activeElement;
+          var ta = doc.createElement('textarea');
+          ta.value = String(txt);
+          ta.readOnly = true;
+          ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = false;
+          try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
+          doc.body.removeChild(ta);
+          if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+          return ok;
+        } catch (_) { return false; }
+      };
+      var fb = function () { if (viaTa()) onOk(); else onFail(); };
+      if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+        win.navigator.clipboard.writeText(txt).then(onOk, fb);
+      } else {
+        fb();
+      }
+    }
+    if ($('ds-copy-multi-cmd')) {
+      $('ds-copy-multi-cmd').addEventListener('click', function () {
+        var txt = $('ds-multi-cmd') ? String($('ds-multi-cmd').textContent || '') : '';
+        if (!txt) return;
+        copyTextOffline(
+          txt,
+          function () { if ($('ds-multi-status')) $('ds-multi-status').textContent = 'Copied multi-school --plan and build commands.'; },
+          function () { if ($('ds-multi-status')) $('ds-multi-status').textContent = 'Select and copy the commands shown above.'; }
+        );
+      });
+    }
 
     if ($('ds-gen-rti')) {
       $('ds-gen-rti').addEventListener('click', function () {
@@ -777,6 +1541,24 @@
       $('ds-out-status').textContent = 'Downloaded ' + res.configFileName + ' (verified schema, zero secrets).';
     });
 
+    if ($('ds-download-kit-zip')) {
+      $('ds-download-kit-zip').addEventListener('click', function () {
+        var res = refresh();
+        if (!res.ok) return;
+        try {
+          var kit = buildDistrictItKitZip(res, { zipLib: win.AlloPacketZip, docxLib: win.AlloPacketDocx });
+          if (!kit) {
+            $('ds-out-status').textContent = 'District IT Kit (.zip) export is unavailable in this browser.';
+            return;
+          }
+          triggerDownload(doc, win, kit.filename, kit.parts, 'application/zip');
+          $('ds-out-status').textContent = 'Downloaded ' + kit.filename + ' (' + kit.count + ' zero-secret IT files: config, HTML & Word briefs/cards, runbook, allowlist, email, Workspace guide & server headers).';
+        } catch (err) {
+          $('ds-out-status').textContent = (err && err.message) || 'Could not package District IT Kit.';
+        }
+      });
+    }
+
     if ($('ds-download-oauth')) {
       $('ds-download-oauth').addEventListener('click', function () {
         var res = refresh();
@@ -809,6 +1591,7 @@
           if ($('ds-client-id')) $('ds-client-id').value = fld.clientId;
           if ($('ds-origins')) $('ds-origins').value = fld.origins;
           if ($('ds-accounts')) $('ds-accounts').value = fld.allowedAccountIds;
+          loadedBaseline = { fileName: f.name || 'district-config.json', fields: Object.assign({}, fld) };
           if ($('ds-load-status')) $('ds-load-status').textContent = 'Loaded ' + f.name + '. Review or update fields below.';
           refresh();
         }, function () {
@@ -836,19 +1619,61 @@
       });
     }
 
+    if ($('ds-download-brief-docx')) {
+      $('ds-download-brief-docx').addEventListener('click', function () {
+        var res = refresh();
+        if (!res.ok) return;
+        var docxRes = buildItSecurityBriefDocx(res, { docxLib: win.AlloPacketDocx });
+        if (!docxRes || !win.AlloPacketDocx || !win.AlloPacketDocx.downloadDocx(docxRes, win, doc)) {
+          $('ds-out-status').textContent = 'Word (.docx) export is unavailable in this browser.';
+          return;
+        }
+        $('ds-out-status').textContent = 'Downloaded ' + docxRes.filename + ' (editable Word IT security & privacy review brief).';
+      });
+    }
+
+    if ($('ds-download-runbook')) {
+      $('ds-download-runbook').addEventListener('click', function () {
+        var res = refresh();
+        if (!res.ok) return;
+        var fname = res.slug + '-IT-Go-Live-Runbook.html';
+        triggerDownload(doc, win, fname, formatDistrictRunbookHtml(res), 'text/html;charset=utf-8');
+        $('ds-out-status').textContent = 'Downloaded ' + fname + ' (step-by-step printable IT cutover & verification runbook).';
+      });
+    }
+
+    if ($('ds-download-teacher-card')) {
+      $('ds-download-teacher-card').addEventListener('click', function () {
+        var res = refresh();
+        if (!res.ok) return;
+        var fname = res.slug + '-Teacher-Day-1-Quick-Card.html';
+        triggerDownload(doc, win, fname, formatTeacherRolloutCardHtml(res), 'text/html;charset=utf-8');
+        $('ds-out-status').textContent = 'Downloaded ' + fname + ' (1-page printable teacher rollout handout for ' + (res.config.districtName || 'your district') + ').';
+      });
+    }
+
+    if ($('ds-download-teacher-card-docx')) {
+      $('ds-download-teacher-card-docx').addEventListener('click', function () {
+        var res = refresh();
+        if (!res.ok) return;
+        var docxRes = buildTeacherRolloutCardDocx(res, { docxLib: win.AlloPacketDocx });
+        if (!docxRes || !win.AlloPacketDocx || !win.AlloPacketDocx.downloadDocx(docxRes, win, doc)) {
+          $('ds-out-status').textContent = 'Word (.docx) export is unavailable in this browser.';
+          return;
+        }
+        $('ds-out-status').textContent = 'Downloaded ' + docxRes.filename + ' (editable Word Teacher Day-1 Quick-Start Card).';
+      });
+    }
+
     if ($('ds-copy-email')) {
       $('ds-copy-email').addEventListener('click', function () {
         var res = refresh();
         var draft = formatAdminEmailSnippet(res);
-        if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-          win.navigator.clipboard.writeText(draft).then(function () {
-            $('ds-out-status').textContent = 'Copied ready-to-send IT / Principal approval email.';
-          }, function () {
-            $('ds-out-status').textContent = 'Open the email preview below to copy or download the draft.';
-          });
-        } else {
-          $('ds-out-status').textContent = 'Open the email preview below to copy or download the draft.';
-        }
+        copyTextOffline(
+          draft,
+          function () { $('ds-out-status').textContent = 'Copied ready-to-send IT / Principal approval email.'; },
+          function () { $('ds-out-status').textContent = 'Open the email preview below to copy or download the draft.'; }
+        );
       });
     }
 
@@ -865,15 +1690,11 @@
       $('ds-copy-gadmin').addEventListener('click', function () {
         var res = refresh();
         var guide = formatGoogleAdminGuide(res);
-        if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-          win.navigator.clipboard.writeText(guide).then(function () {
-            $('ds-out-status').textContent = 'Copied Google Workspace Admin Console guide.';
-          }, function () {
-            $('ds-out-status').textContent = 'Select and copy the Google Admin Console guide above.';
-          });
-        } else {
-          $('ds-out-status').textContent = 'Select and copy the Google Admin Console guide above.';
-        }
+        copyTextOffline(
+          guide,
+          function () { $('ds-out-status').textContent = 'Copied Google Workspace Admin Console guide.'; },
+          function () { $('ds-out-status').textContent = 'Select and copy the Google Admin Console guide above.'; }
+        );
       });
     }
 
@@ -885,15 +1706,11 @@
         var res = refresh();
         var hostKind = $('ds-host-type') ? $('ds-host-type').value : 'nginx';
         var snippet = formatServerHeadersConfig(hostKind, res);
-        if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-          win.navigator.clipboard.writeText(snippet.content).then(function () {
-            $('ds-out-status').textContent = 'Copied ' + snippet.filename + ' server security headers.';
-          }, function () {
-            $('ds-out-status').textContent = 'Select and copy the server header block above.';
-          });
-        } else {
-          $('ds-out-status').textContent = 'Select and copy the server header block above.';
-        }
+        copyTextOffline(
+          snippet.content,
+          function () { $('ds-out-status').textContent = 'Copied ' + snippet.filename + ' server security headers.'; },
+          function () { $('ds-out-status').textContent = 'Select and copy the server header block above.'; }
+        );
       });
     }
     if ($('ds-download-headers')) {
@@ -928,18 +1745,36 @@
       });
     }
 
+    if ($('ds-load-sums') && $('ds-sums-file')) {
+      $('ds-load-sums').addEventListener('click', function () { $('ds-sums-file').click(); });
+      $('ds-sums-file').addEventListener('change', function () {
+        var f = $('ds-sums-file').files && $('ds-sums-file').files[0];
+        $('ds-sums-file').value = '';
+        if (!f) return;
+        f.text().then(function (txt) {
+          var out = inspectSha256Sums(txt);
+          var box = $('ds-manifest-report');
+          if (box) {
+            box.hidden = false;
+            box.textContent = out.ok ? out.reportText : (out.reportText || out.error);
+          }
+          $('ds-out-status').textContent = out.ok
+            ? ('Checksum list verified (' + out.entriesCount + ' SHA-256 entries, ' + (out.scope === 'multi-school' ? (out.schoolCount + ' school(s)') : 'single release') + ', 0 secret paths).')
+            : (out.error || 'Checksum audit flagged issues — review report above.');
+        }, function () {
+          $('ds-out-status').textContent = 'Could not read that checksum file.';
+        });
+      });
+    }
+
     if ($('ds-copy-cmd')) {
       $('ds-copy-cmd').addEventListener('click', function () {
         var res = refresh();
-        if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-          win.navigator.clipboard.writeText(res.command).then(function () {
-            $('ds-out-status').textContent = 'Copied one-command district release command.';
-          }, function () {
-            $('ds-out-status').textContent = 'Select and copy the command shown above.';
-          });
-        } else {
-          $('ds-out-status').textContent = 'Select and copy the command shown above.';
-        }
+        copyTextOffline(
+          res.command,
+          function () { $('ds-out-status').textContent = 'Copied one-command district release command.'; },
+          function () { $('ds-out-status').textContent = 'Select and copy the command shown above.'; }
+        );
       });
     }
 
@@ -953,11 +1788,21 @@
     formatRecoveryKeyTxt: formatRecoveryKeyTxt,
     formatItChecklist: formatItChecklist,
     formatItSecurityBriefHtml: formatItSecurityBriefHtml,
+    buildItSecurityBriefDocx: buildItSecurityBriefDocx,
+    buildVerifyCommands: buildVerifyCommands,
+    formatDistrictRunbookHtml: formatDistrictRunbookHtml,
+    formatTeacherRolloutCardHtml: formatTeacherRolloutCardHtml,
+    buildTeacherRolloutCardDocx: buildTeacherRolloutCardDocx,
+    buildDistrictItKitZip: buildDistrictItKitZip,
     formatAdminEmailSnippet: formatAdminEmailSnippet,
     formatServerHeadersConfig: formatServerHeadersConfig,
     formatGoogleAdminGuide: formatGoogleAdminGuide,
     evaluateDistrictPreflight: evaluateDistrictPreflight,
     inspectBuiltSiteManifest: inspectBuiltSiteManifest,
+    inspectSha256Sums: inspectSha256Sums,
+    buildMultiSchoolRoster: buildMultiSchoolRoster,
+    parseExistingMultiSchoolRoster: parseExistingMultiSchoolRoster,
+    diffDistrictConfigs: diffDistrictConfigs,
     slugify: slugify,
     mount: mount
   };

@@ -4609,7 +4609,8 @@
       'bStop.addEventListener("click",function(){stopAll();status.textContent="Stopped.";});',
       'bPrev.addEventListener("click",function(){if(idx>0){stopAll();idx--;sync();}});',
       'bNext.addEventListener("click",function(){if(idx<DATA.items.length-1){stopAll();idx++;sync();}});',
-      'document.addEventListener("keydown",function(e){if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.keyCode===229)return;var t=e.target;var tag=(t&&t.tagName)||"";if(tag==="SELECT"||tag==="INPUT"||tag==="TEXTAREA"||(t&&t.isContentEditable))return;var isInter=!!(t&&(/^(BUTTON|A|SUMMARY)$/.test(tag)||(t.getAttribute&&/^(button|link|checkbox|switch|tab|menuitem)$/i.test(String(t.getAttribute("role")||"")))));if(e.code==="Space"||e.key===" "){if(isInter)return;e.preventDefault();if(playing)stopAll();else playCurrent(false);}else if(e.key==="r"||e.key==="R"){e.preventDefault();playCurrent(true);}else if(e.key==="ArrowRight"){e.preventDefault();if(idx<DATA.items.length-1){stopAll();idx++;sync();}}else if(e.key==="ArrowLeft"){e.preventDefault();if(idx>0){stopAll();idx--;sync();}}else if(e.key==="s"||e.key==="S"){e.preventDefault();slow=!slow;iSlow.checked=slow;buildPrintRecord();status.textContent=slow?"Slow playback (0.75x) on.":"Standard playback (1.0x).";}else if(e.key==="a"||e.key==="A"){e.preventDefault();showAns=!showAns;iAns.checked=showAns;sync();status.textContent=showAns?"Teacher answers shown.":"Teacher answers hidden.";}else if(e.key==="1"){e.preventDefault();markStarted();var r1=recOf(idx);if(scoredByIdx[idx]!==false)r1.score=r1.score===1?null:1;else r1.done=!r1.done;sync();}else if(e.key==="0"&&scoredByIdx[idx]!==false){e.preventDefault();markStarted();var r0=recOf(idx);r0.score=r0.score===0?null:0;sync();}else if((e.key==="p"||e.key==="P")&&scoredByIdx[idx]!==false){e.preventDefault();markStarted();var rp=recOf(idx);rp.repeats=(rp.repeats||0)+1;sync();}});',
+      'document.addEventListener("keydown",function(e){if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.keyCode===229)return;var t=e.target;var tag=(t&&t.tagName)||"";if(tag==="SELECT"||tag==="INPUT"||tag==="TEXTAREA"||(t&&t.isContentEditable))return;var isInter=!!(t&&(/^(BUTTON|A|SUMMARY)$/.test(tag)||(t.getAttribute&&/^(button|link|checkbox|switch|tab|menuitem)$/i.test(String(t.getAttribute("role")||"")))));if(e.code==="Space"||e.key===" "){if(isInter)return;e.preventDefault();if(playing)stopAll();else playCurrent(false);}else if(e.key==="r"||e.key==="R"){e.preventDefault();playCurrent(true);}else if(e.key==="ArrowRight"){e.preventDefault();if(idx<DATA.items.length-1){stopAll();idx++;sync();}}else if(e.key==="ArrowLeft"){e.preventDefault();if(idx>0){stopAll();idx--;sync();}}else if(e.key==="s"||e.key==="S"||e.key==="l"||e.key==="L"){e.preventDefault();slow=!slow;iSlow.checked=slow;buildPrintRecord();status.textContent=slow?"Slow playback (0.75x) on.":"Standard playback (1.0x).";}else if(e.key==="a"||e.key==="A"){e.preventDefault();showAns=!showAns;iAns.checked=showAns;sync();status.textContent=showAns?"Teacher answers shown.":"Teacher answers hidden.";}else if(e.key==="1"){e.preventDefault();markStarted();var r1=recOf(idx);if(scoredByIdx[idx]!==false)r1.score=r1.score===1?null:1;else r1.done=!r1.done;sync();}else if(e.key==="0"&&scoredByIdx[idx]!==false){e.preventDefault();markStarted();var r0=recOf(idx);r0.score=r0.score===0?null:0;sync();}else if((e.key==="p"||e.key==="P")&&scoredByIdx[idx]!==false){e.preventDefault();markStarted();var rp=recOf(idx);rp.repeats=(rp.repeats||0)+1;sync();}});',
+      'window.addEventListener("pagehide",stopAll);',
       'buildPrintRecord();sync();',
       '})();'
     ].join('\n');
@@ -9306,6 +9307,7 @@ function createWordSoundsTeachingFocus() {
       var diOpen = !!(diView && !diView.hidden);
       if (!cardsOpen && !wsOpen && !vocabOpen && !raOpen && !audioOpen && !diOpen) return;
       if (event.key === 'Escape' && !event.defaultPrevented) {
+        if (event.repeat || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
         event.preventDefault();
         if (diOpen) closeDirectInstructionScript();
         else if (audioOpen) closeWorksheetAudio();
@@ -9316,7 +9318,7 @@ function createWordSoundsTeachingFocus() {
         return;
       }
       if (audioOpen && !event.defaultPrevented) {
-        if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.keyCode === 229) return;
+        if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.keyCode === 229) return;
         var tgt = event.target;
         var tag = (tgt && tgt.tagName) || '';
         if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA' || (tgt && tgt.isContentEditable)) return;
@@ -9330,7 +9332,7 @@ function createWordSoundsTeachingFocus() {
         else if (event.key === 'r' || event.key === 'R') { event.preventDefault(); playCurrentAudioItem(true); }
         else if (event.key === 'ArrowRight') { event.preventDefault(); stepAudioItem(1); }
         else if (event.key === 'ArrowLeft') { event.preventDefault(); stepAudioItem(-1); }
-        else if (event.key === 's' || event.key === 'S') {
+        else if (event.key === 's' || event.key === 'S' || event.key === 'l' || event.key === 'L') {
           event.preventDefault();
           audioOpts.slow = !audioOpts.slow;
           var slowEl = doc.getElementById && doc.getElementById('pc-audio-slow');
@@ -11318,6 +11320,7 @@ function createWordSoundsTeachingFocus() {
       };
       savePresetBtn.addEventListener('click', handleSavePreset);
       presetNameInput.addEventListener('keydown', function (ev) {
+        if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
         if (ev.key === 'Enter') {
           ev.preventDefault();
           handleSavePreset();
@@ -15314,10 +15317,15 @@ function createWordSoundsTeachingFocus() {
       actions.appendChild(timerWrap);
       actions.appendChild(backBtn);
       diView.addEventListener('keydown', function (ev) {
-        if (!ev || ev.defaultPrevented || diView.hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (!ev || ev.defaultPrevented || diView.hidden || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         var tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
         var k = String(ev.key || '');
+        if ((k === 't' || k === 'T') && timerToggle && !timerToggle.disabled && !timerToggle.hidden) {
+          ev.preventDefault();
+          timerToggle.click();
+          return;
+        }
         if ((k === 'f' || k === 'F') && diView.querySelector('[data-di-filter-missed="1"]')) {
           ev.preventDefault();
           diView.querySelector('[data-di-filter-missed="1"]').click();
@@ -15339,7 +15347,8 @@ function createWordSoundsTeachingFocus() {
           if (curIdx >= 0) {
             var nextIdx = k === 'ArrowDown' ? curIdx + 1 : curIdx - 1;
             if (nextIdx >= 0 && nextIdx < rows.length) {
-              var nextBtn = rows[nextIdx].querySelector('[data-di-mark="ok"]');
+              var onMiss = !!(ev.target && typeof ev.target.closest === 'function' && ev.target.closest('[data-di-mark="miss"]'));
+              var nextBtn = rows[nextIdx].querySelector(onMiss ? '[data-di-mark="miss"]' : '[data-di-mark="ok"]') || rows[nextIdx].querySelector('[data-di-mark="ok"]');
               if (nextBtn && typeof nextBtn.focus === 'function') { ev.preventDefault(); nextBtn.focus(); }
             }
           }
@@ -15355,17 +15364,38 @@ function createWordSoundsTeachingFocus() {
       diView.appendChild(bar);
       diView.appendChild(host);
       doc.body.appendChild(diView);
+      var copyTextWithFallback = function (txt, onOk, onFail) {
+        var viaTextarea = function () {
+          try {
+            if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+            var prev = doc.activeElement;
+            var ta = doc.createElement('textarea');
+            ta.value = String(txt);
+            ta.readOnly = true;
+            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+            doc.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = false;
+            try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
+            doc.body.removeChild(ta);
+            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+            return ok;
+          } catch (_) { return false; }
+        };
+        var fallback = function () { if (viaTextarea()) onOk(); else onFail(); };
+        try {
+          if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+            var p = win.navigator.clipboard.writeText(txt);
+            if (p && typeof p.then === 'function') { p.then(onOk, fallback); return; }
+          }
+        } catch (_) {}
+        fallback();
+      };
       copyBtn.addEventListener('click', function () {
         if (!diModel) return;
         var plain = directInstructionScriptToText(diModel);
-        var done = function () { status.textContent = 'Copied the Teacher script.'; };
-        try {
-          if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-            win.navigator.clipboard.writeText(plain).then(done, function () { status.textContent = 'Copy unavailable in this browser; use Print or Download HTML.'; });
-            return;
-          }
-        } catch (_) {}
-        status.textContent = 'Copy unavailable in this browser; use Print or Download HTML.';
+        copyTextWithFallback(plain, function () { status.textContent = 'Copied the Teacher script.'; }, function () { status.textContent = 'Copy unavailable in this browser; use Print or Download HTML.'; });
       });
       dlBtn.addEventListener('click', function () {
         if (!diModel) return;
@@ -15535,6 +15565,32 @@ function createWordSoundsTeachingFocus() {
             mCheck.rel = 'noopener';
             missedBar.appendChild(doc.createTextNode(' '));
             missedBar.appendChild(mCheck);
+            var mqLines = mathFacts.slice(0, 12).map(function (expr) {
+              var fm = /^(\d{1,3})\s*([+\-\u2212\u00D7xX*\u00F7/])\s*(\d{1,3})$/.exec(String(expr || '').trim());
+              if (!fm) return '';
+              var fa = Number(fm[1]), fop = fm[2], fb = Number(fm[3]);
+              var fans = NaN, fsym = fop;
+              if (fop === '+') { fans = fa + fb; fsym = '+'; }
+              else if (fop === '-' || fop === '\u2212') { fans = fa - fb; fsym = '\u2212'; }
+              else if (fop === '\u00D7' || fop === 'x' || fop === 'X' || fop === '*') { fans = fa * fb; fsym = '\u00D7'; }
+              else if (fb !== 0 && fa % fb === 0) { fans = fa / fb; fsym = '\u00F7'; }
+              if (!isFinite(fans) || fans < 0) return '';
+              var fCands = [fans + 1, fans - 1, fans + 2, fans + 10, fans + 3];
+              var fDist = [];
+              for (var fi = 0; fi < fCands.length && fDist.length < 3; fi++) {
+                if (fCands[fi] >= 0 && fCands[fi] !== fans && fDist.indexOf(fCands[fi]) < 0) fDist.push(fCands[fi]);
+              }
+              return 'What is ' + fa + ' ' + fsym + ' ' + fb + '? | *' + fans + ' | ' + fDist.join(' | ');
+            }).filter(Boolean).join('\n');
+            if (mqLines) {
+              var mOffline = el('a', 'btn btn-small', 'Offline / paper quiz');
+              mOffline.setAttribute('data-di-offline-quiz', 'math');
+              mOffline.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent('Missed Math Facts Exit Ticket') + '&form-lines=' + encodeURIComponent(mqLines);
+              mOffline.target = '_blank';
+              mOffline.rel = 'noopener';
+              missedBar.appendChild(doc.createTextNode(' '));
+              missedBar.appendChild(mOffline);
+            }
           } else if (missedSymbols.length) {
             var sDrill = el('a', 'btn btn-small', 'Rehearse missed symbols');
             sDrill.setAttribute('data-di-followup-drill', 'symbols');
@@ -15559,6 +15615,13 @@ function createWordSoundsTeachingFocus() {
               vDrill.rel = 'noopener';
               missedBar.appendChild(doc.createTextNode(' '));
               missedBar.appendChild(vDrill);
+              var vLive = el('a', 'btn btn-small', 'Teach vocab live');
+              vLive.setAttribute('data-di-teach-live', 'vocab');
+              vLive.href = 'packets-vocab-teach.html#words=' + encodeURIComponent(drillWords.join(','));
+              vLive.target = '_blank';
+              vLive.rel = 'noopener';
+              missedBar.appendChild(doc.createTextNode(' '));
+              missedBar.appendChild(vLive);
               var singleVmMissed = drillWords.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(w); });
               if (singleVmMissed.length) {
                 var vmBlend = el('a', 'btn btn-small', 'Blend missed words (' + singleVmMissed.length + ')');
@@ -15568,6 +15631,15 @@ function createWordSoundsTeachingFocus() {
                 vmBlend.rel = 'noopener';
                 missedBar.appendChild(doc.createTextNode(' '));
                 missedBar.appendChild(vmBlend);
+                if (singleVmMissed.some(function (w) { return w.length >= 6; })) {
+                  var vmMorph = el('a', 'btn btn-small', 'Peel morphemes live');
+                  vmMorph.setAttribute('data-di-teach-live', 'morphology');
+                  vmMorph.href = 'packets-morphology-teach.html#words=' + encodeURIComponent(singleVmMissed.join(','));
+                  vmMorph.target = '_blank';
+                  vmMorph.rel = 'noopener';
+                  missedBar.appendChild(doc.createTextNode(' '));
+                  missedBar.appendChild(vmMorph);
+                }
               }
             } else if (scriptKind === 'di_script' || scriptKind === 'word_cards_di_script') {
               var pDrill = el('a', 'btn btn-small', 'Phonics practice (missed)');
@@ -15619,6 +15691,29 @@ function createWordSoundsTeachingFocus() {
                   missedBar.appendChild(doc.createTextNode(' '));
                   missedBar.appendChild(bLink);
                 }
+                var spLive = el('a', 'btn btn-small', 'Teach spelling live');
+                spLive.setAttribute('data-di-teach-live', 'spelling');
+                spLive.href = 'packets-spelling-teach.html#words=' + encodeURIComponent(singleMissed.join(','));
+                spLive.target = '_blank';
+                spLive.rel = 'noopener';
+                missedBar.appendChild(doc.createTextNode(' '));
+                missedBar.appendChild(spLive);
+                var chLive = el('a', 'btn btn-small', 'Word chain live');
+                chLive.setAttribute('data-di-teach-live', 'chain');
+                chLive.href = 'packets-chain-teach.html#words=' + encodeURIComponent(singleMissed.join(','));
+                chLive.target = '_blank';
+                chLive.rel = 'noopener';
+                missedBar.appendChild(doc.createTextNode(' '));
+                missedBar.appendChild(chLive);
+                if (singleMissed.some(function (w) { return w.length >= 6; })) {
+                  var moLive = el('a', 'btn btn-small', 'Peel morphemes live');
+                  moLive.setAttribute('data-di-teach-live', 'morphology');
+                  moLive.href = 'packets-morphology-teach.html#words=' + encodeURIComponent(singleMissed.join(','));
+                  moLive.target = '_blank';
+                  moLive.rel = 'noopener';
+                  missedBar.appendChild(doc.createTextNode(' '));
+                  missedBar.appendChild(moLive);
+                }
               }
             }
           }
@@ -15630,14 +15725,31 @@ function createWordSoundsTeachingFocus() {
           var summaryText = (diModel.packetTitle || 'Teacher script')
             + ' \u2014 Got it: ' + okCount + ', Ask again: ' + unique.length
             + (unique.length ? (' (' + unique.join(', ') + ')') : '') + '.';
+          var viaTa = function () {
+            try {
+              if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+              var prev = doc.activeElement;
+              var ta = doc.createElement('textarea');
+              ta.value = summaryText;
+              ta.readOnly = true;
+              ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+              doc.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              var ok = false;
+              try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
+              doc.body.removeChild(ta);
+              if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+              return ok;
+            } catch (_) { return false; }
+          };
+          var onOk = function () { diNodes.status.textContent = 'Copied live tally summary.'; };
+          var onFail = function () { diNodes.status.textContent = summaryText; };
+          var fb = function () { if (viaTa()) onOk(); else onFail(); };
           if (root.navigator && root.navigator.clipboard && typeof root.navigator.clipboard.writeText === 'function') {
-            root.navigator.clipboard.writeText(summaryText).then(function () {
-              diNodes.status.textContent = 'Copied live tally summary.';
-            }, function () {
-              diNodes.status.textContent = 'Copy unavailable on this browser.';
-            });
+            root.navigator.clipboard.writeText(summaryText).then(onOk, fb);
           } else {
-            diNodes.status.textContent = summaryText;
+            fb();
           }
         });
         missedBar.appendChild(doc.createTextNode(' '));
@@ -15649,7 +15761,7 @@ function createWordSoundsTeachingFocus() {
         csvTallyBtn.addEventListener('click', function () {
           var csvCell = function (v) {
             var s = String(v == null ? '' : v);
-            if (/^[ \t\r\n]*[=+\-@|]/.test(s)) s = "'" + s;
+            if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
             return '"' + s.replace(/"/g, '""') + '"';
           };
           var day = new Date().toISOString().slice(0, 10);
@@ -15884,15 +15996,17 @@ function createWordSoundsTeachingFocus() {
               });
               var rowIndex = rowControls.length;
               var onDiTallyKey = function (ev) {
-                if (!ev) return;
+                if (!ev || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
                 var k = ev.key;
                 if (k === '+' || k === '=') {
+                  if (ev.repeat) return;
                   ev.preventDefault();
                   ev.stopPropagation();
                   if (okBtn.getAttribute('aria-pressed') !== 'true') okBtn.click();
                   var nextOk = rowControls[rowIndex + 1];
                   if (nextOk && nextOk.okBtn && typeof nextOk.okBtn.focus === 'function') nextOk.okBtn.focus();
                 } else if (k === '-' || k === '_') {
+                  if (ev.repeat) return;
                   ev.preventDefault();
                   ev.stopPropagation();
                   if (missBtn.getAttribute('aria-pressed') !== 'true') missBtn.click();
@@ -16214,6 +16328,14 @@ function createWordSoundsTeachingFocus() {
         density: wsNormalizeDensity(cust.density),
         easier: !!cust.easier
       };
+    }
+
+    if (win && typeof win.addEventListener === 'function') {
+      win.addEventListener('pagehide', function () {
+        stopAudioPlayback();
+        stopDiAudio();
+        stopDiTimer();
+      });
     }
 
     return {

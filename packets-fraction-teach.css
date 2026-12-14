@@ -196,6 +196,9 @@
   opacity: 0.82;
   margin-top: 0.9rem;
 }
+.fr-board-tools { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+body.fr-text-lg .fr-pair-row { font-size: clamp(2.4rem, 7vw, 3.8rem); }
+body.fr-text-lg .fr-prompt { font-size: 1.35rem; }
 body.fr-board-mode header.top,
 body.fr-board-mode footer.foot,
 body.fr-board-mode .fr-hide-board {

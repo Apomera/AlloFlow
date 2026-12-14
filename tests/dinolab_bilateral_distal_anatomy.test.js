@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const THREE = createRequire(import.meta.url)(resolve('vendor/three-r128/three.min.js'));
 const source = readFileSync(resolve('stem_lab/stem_tool_dinolab.js'), 'utf8');
@@ -22,8 +23,7 @@ function samePoint(a, b) { a.forEach((value, index) => expect(value).toBeCloseTo
 // Execute the actual skeleton and skin fan builders, so a helper-only test
 // cannot pass while one renderer still uses unmirrored world-Z coordinates.
 function buildFoot(dn, front, side, scale = 1) {
-  const start = source.indexOf('            function addDigitFan(');
-  const end = source.indexOf('            function surfaceAnchor(', start);
+  const fanSource = sliceBetween(source, '            function addDigitFan(', '            function surfaceAnchor(', { file: 'stem_lab/stem_tool_dinolab.js', label: 'addDigitFan..surfaceAnchor' });
   const records = [], model = new THREE.Group(), material = new THREE.MeshBasicMaterial();
   const record = (kind, points, radii) => {
     records.push({ kind, points: points.map(point => point.toArray()), radii });
@@ -47,7 +47,7 @@ function buildFoot(dn, front, side, scale = 1) {
     addBodyContour: mesh => mesh,
     addBodyPartAnchor: (id, point) => record('anchor:' + id, [point])
   };
-  const fan = new Function('context', 'with (context) {' + source.slice(start, end) + '\nreturn { addDigitFan, addSoftTissueDigitFan };}')(context);
+  const fan = new Function('context', 'with (context) {' + fanSource + '\nreturn { addDigitFan, addSoftTissueDigitFan };}')(context);
   const root = v(0, .03 * scale, side * .6 * scale);
   fan.addDigitFan(root, front, side);
   fan.addSoftTissueDigitFan(root, front, side, front ? 1 : skeletalProfile.distalLegScale);
@@ -226,15 +226,13 @@ function nativeManualClaw(dn, side, folded) {
     dinoMarkSpecialPart() {}
   };
   const nativeFunction = (name, next) => {
-    const start = source.indexOf('            function ' + name + '('), end = source.indexOf('            function ' + next + '(', start);
-    expect(start).toBeGreaterThan(0); expect(end).toBeGreaterThan(start);
-    return new Function('context', 'with (context) {' + source.slice(start, end) + '\nreturn ' + name + ';}')(context);
+    const fnSource = sliceBetween(source, '            function ' + name + '(', '            function ' + next + '(', { file: 'stem_lab/stem_tool_dinolab.js', label: name + '..' + next });
+    return new Function('context', 'with (context) {' + fnSource + '\nreturn ' + name + ';}')(context);
   };
   context.addSkeletonCone = nativeFunction('addSkeletonCone', 'addDorsalSpine');
   context.addKeratinCone = nativeFunction('addKeratinCone', 'addIntegumentFilament');
-  const start = source.indexOf('                  if (manualUngualVisible) {'), end = source.indexOf('                  else {', start);
-  expect(start).toBeGreaterThan(0); expect(end).toBeGreaterThan(start);
-  new Function('context', 'with (context) {' + source.slice(start, end) + '\n}')(context);
+  const ungualSource = sliceBetween(source, '                  if (manualUngualVisible) {', '                  else {', { file: 'stem_lab/stem_tool_dinolab.js', label: 'manualUngualVisible branch' });
+  new Function('context', 'with (context) {' + ungualSource + '\n}')(context);
   model.updateMatrixWorld(true);
   return {
     model, core: model.children[0], sheath: model.children[1], root: manualLayout.tip,

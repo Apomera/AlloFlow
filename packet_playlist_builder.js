@@ -200,6 +200,154 @@
     render: renderPlaylistRoadmap,
   };
 
+  // Self-contained Offline Exit Ticket Quiz adapter (so quizzes from packets-quiz-export.html / packets-drive.html
+  // compile and run seamlessly inside multi-stage Unit Playlists with unified Results CSV export).
+  var EXIT_TICKET_CSS = [
+    '.et-wrap{display:grid;gap:12px}',
+    '.et-prompt{margin:0;font-size:1.12rem;font-weight:700;line-height:1.45}',
+    '.et-choices{display:grid;gap:8px}',
+    '.et-opt{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 14px;border:2px solid var(--line,#cbd5e1);border-radius:10px;background:var(--card,#fff);color:var(--ink,#111);font:inherit;text-align:left;cursor:pointer}',
+    '.et-opt:focus-visible,.et-input:focus-visible{outline:3px solid var(--accent,#124e45);outline-offset:2px}',
+    '.et-opt.is-right{border-color:#065f46;background:#ecfdf5;font-weight:700}',
+    '.et-opt.is-tried{opacity:.65;border-style:dashed}',
+    '.et-opt.is-missed{border-color:#991b1b;background:#fef2f2}',
+    '.et-input{width:100%;padding:10px 12px;border:2px solid var(--line,#94a3b8);border-radius:10px;font:inherit;background:var(--card,#fff);color:var(--ink,#111);box-sizing:border-box}',
+    '.et-note{margin:0;font-size:.9rem;color:var(--muted,#475569)}',
+    '@media (forced-colors:active){.et-opt,.et-input{border:2px solid CanvasText}}',
+  ].join('');
+
+  function renderExitTicketItem(item, ctx) {
+    var locked = false;
+    var letters = 'ABCDEFGHIJKL';
+    var choices = (item && item.type === 'mc' && Array.isArray(item.choices) && item.choices.length) ? item.choices : [];
+    var expected = String((item && (item.answer != null ? item.answer : item.target)) || '').trim();
+    var wrap = ctx.el('div', { class: 'et-wrap', 'data-et-item': '' });
+    wrap.appendChild(ctx.el('p', {
+      class: 'et-prompt',
+      text: String((item && (item.prompt || item.word)) || 'Answer the question below.'),
+    }));
+
+    var buttons = [];
+    var textarea = null;
+    var saveBtn = null;
+    var tried = Object.create(null);
+
+    if (choices.length) {
+      var list = ctx.el('div', { class: 'et-choices', role: 'group', 'aria-label': 'Answer choices' });
+      choices.forEach(function (ch, idx) {
+        var labelText = (letters.charAt(idx) || String(idx + 1)) + '. ' + String(ch);
+        var btn = ctx.el('button', {
+          type: 'button',
+          class: 'et-opt',
+          'data-et-choice': String(ch),
+          text: labelText,
+          on: {
+            click: function () {
+              if (locked || ctx.isDone() || tried[idx]) return;
+              if (!expected) {
+                locked = true;
+                buttons.forEach(function (b, bi) {
+                  b.disabled = true;
+                  if (bi === idx) { b.className = 'et-opt is-right'; b.setAttribute('aria-pressed', 'true'); }
+                });
+                ctx.practice(String(ch), 'Choice recorded for teacher review.', { advance: true });
+                return;
+              }
+              var isRight = String(ch).trim().toLowerCase() === expected.toLowerCase();
+              var outcome = ctx.answer(String(ch), isRight, {
+                correctText: 'Correct!',
+                retryText: 'Not quite — check the question and try another choice.',
+                missedText: 'The best answer here is "' + expected + '".',
+              });
+              if (outcome === 'correct' || outcome === 'recorded') {
+                locked = true;
+                buttons.forEach(function (b, bi) {
+                  b.disabled = true;
+                  if (bi === idx) { b.className = 'et-opt is-right'; b.setAttribute('aria-pressed', 'true'); }
+                });
+              } else if (outcome === 'retry') {
+                tried[idx] = true;
+                btn.className = 'et-opt is-tried';
+                btn.setAttribute('aria-disabled', 'true');
+              } else if (outcome === 'missed') {
+                locked = true;
+                buttons.forEach(function (b, bi) {
+                  b.disabled = true;
+                  var val = String(choices[bi] || '').trim().toLowerCase();
+                  if (val === expected.toLowerCase()) b.className = 'et-opt is-right';
+                  else if (bi === idx) b.className = 'et-opt is-missed';
+                });
+              }
+            },
+          },
+        });
+        buttons.push(btn);
+        list.appendChild(btn);
+      });
+      wrap.appendChild(list);
+    } else {
+      textarea = ctx.el('textarea', {
+        class: 'et-input',
+        rows: '3',
+        maxlength: '400',
+        placeholder: 'Type your response here…',
+        'aria-label': 'Your response',
+      });
+      var noteEl = ctx.el('p', { class: 'et-note', role: 'status', text: 'Short response (recorded for teacher review).' });
+      saveBtn = ctx.el('button', {
+        type: 'button',
+        class: 'primary',
+        'data-et-submit': '',
+        text: 'Save response',
+        on: {
+          click: function () {
+            if (locked || ctx.isDone()) return;
+            var val = String(textarea.value || '').trim();
+            if (!val) {
+              noteEl.textContent = 'Type a short response above before continuing.';
+              textarea.focus();
+              return;
+            }
+            locked = true;
+            textarea.disabled = true;
+            saveBtn.disabled = true;
+            ctx.practice(val, 'Response recorded for teacher review.', { advance: true });
+          },
+        },
+      });
+      wrap.appendChild(textarea);
+      wrap.appendChild(noteEl);
+      wrap.appendChild(ctx.el('div', { class: 'pl-actions' }, [saveBtn]));
+    }
+
+    ctx.root.appendChild(wrap);
+    var lockUi = function () {
+      locked = true;
+      buttons.forEach(function (b) { b.disabled = true; });
+      if (textarea) textarea.disabled = true;
+      if (saveBtn) saveBtn.disabled = true;
+    };
+    var revealUi = function () {
+      lockUi();
+      if (expected && buttons.length) {
+        buttons.forEach(function (b, bi) {
+          if (String(choices[bi] || '').trim().toLowerCase() === expected.toLowerCase()) b.className = 'et-opt is-right';
+        });
+      }
+    };
+    return {
+      stop: function (lock) { if (lock !== false) lockUi(); },
+      reveal: revealUi,
+    };
+  }
+
+  var EXIT_TICKET_ADAPTER = {
+    id: 'exit_ticket',
+    title: 'Quick Check',
+    labels: { exit_ticket_title: 'Quick Check' },
+    render: renderExitTicketItem,
+  };
+
   // Curated catalog of pickable stages across Wave 2-4 builders.
   var STAGE_CATALOG = [
     { id: 'st_states_matter_sort', source: 'choice', activity: 'concept_sort', starterId: 'sci_states_matter_sort', domain: 'Science', gradeBand: 'Grades 3-5', label: 'States of Matter Concept Sort', summary: 'Sort real-world examples into Solid, Liquid, and Gas.', defaultMaxItems: 0 },
@@ -521,6 +669,7 @@
     vocab_blank: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Vocabulary in Context', summary: 'Pick the vocabulary word that fits a sentence.', defaultStarterId: '' },
     vocab_picture: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Vocabulary Pictures', summary: 'Connect vocabulary words with offline pictures.', defaultStarterId: '' },
     vocab_picture_word: { source: 'builtin', domain: 'Vocabulary', badge: 'Vocabulary', label: 'Picture to Word', summary: 'Choose the word that matches an offline picture.', defaultStarterId: '' },
+    exit_ticket: { source: 'exitTicket', domain: 'Quick Check', badge: 'Quick Check', label: 'Offline Exit Ticket Quiz', summary: 'Answer auto-graded multiple-choice and short-response exit ticket questions.', defaultStarterId: '' },
   };
 
   function resolveSourceForActivity(act) {
@@ -531,6 +680,7 @@
     if (/^life_/.test(act)) return 'lifeSkills';
     if (/^sel_/.test(act)) return 'sel';
     if (act === 'aac_board') return 'aac';
+    if (act === 'exit_ticket') return 'exitTicket';
     if (/^(?:vocab_|math_|read_along$|symbol_runner$|missing_number$|quantity_discrimination$)/.test(act)) return 'builtin';
     if (/^(?:isolation|blending|segmentation|counting|mapping|rhyming|sound_sort|missing_letter|word_families|word_scramble|spelling_bee|decoding|orthography|read_sentence|read_passage|sentence_match|letter_tracing|syllable_counting|syllable_blending|manipulation)$/.test(act)) return 'wordSounds';
     return '';
@@ -722,6 +872,16 @@
         var aacl = builders.aac.lessonFromAac({ starterId: starterId || 'aac_core_3x4' });
         items = clone(aacl.blocks[0].items);
       }
+    } else if (source === 'exitTicket' && Array.isArray(spec && spec.items) && spec.items.length) {
+      adapter = EXIT_TICKET_ADAPTER;
+      extraCss = EXIT_TICKET_CSS;
+      extraLabels = EXIT_TICKET_ADAPTER.labels;
+      items = clone(spec.items).map(function (it) {
+        if (!it || typeof it !== 'object') return it;
+        if (!it.word && it.prompt) it.word = str(it.prompt, 80);
+        if (!it.target && it.answer != null && it.answer !== '') it.target = str(it.answer, 80);
+        return it;
+      });
     } else if ((source === 'builtin' || source === 'wordSounds' || (spec && spec.importedPacket)) && Array.isArray(spec && spec.items) && spec.items.length) {
       items = clone(spec.items);
     } else {
@@ -800,6 +960,9 @@
     }
     if (src === 'aac' && builders.aac && builders.aac.ADAPTERS && builders.aac.ADAPTERS[activity]) {
       return { source: 'aac', adapter: builders.aac.ADAPTERS[activity], extraCss: builders.aac.EXTRA_CSS || '', extraLabels: null, needsWsCore: false };
+    }
+    if (src === 'exitTicket') {
+      return { source: 'exitTicket', adapter: EXIT_TICKET_ADAPTER, extraCss: EXIT_TICKET_CSS, extraLabels: EXIT_TICKET_ADAPTER.labels, needsWsCore: false };
     }
     if (loader && loader.CHECK_ADAPTERS && loader.CHECK_ADAPTERS[activity]) {
       return { source: 'builtin', adapter: loader.CHECK_ADAPTERS[activity], extraCss: '', extraLabels: null, needsWsCore: false, isCheckAdapter: true };
@@ -1103,6 +1266,10 @@
           if (seenIds[rawId]) rawId = 's' + (sIdx + 1) + '-' + rawId;
           seenIds[rawId] = true;
           it.id = rawId;
+          if (b.activity === 'exit_ticket') {
+            if (!it.word && it.prompt) it.word = str(it.prompt, 80);
+            if (!it.target && it.answer != null && it.answer !== '') it.target = str(it.answer, 80);
+          }
           if (isStageCheck) {
             delete it.workedExample;
             delete it.hint;

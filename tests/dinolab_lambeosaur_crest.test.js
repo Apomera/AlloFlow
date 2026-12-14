@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const THREE = createRequire(import.meta.url)(resolve('vendor/three-r128/three.min.js'));
 const source = readFileSync(process.env.DINO_LAMBEOSAUR_BODY_SOURCE || 'stem_lab/stem_tool_dinolab.js', 'utf8');
@@ -16,9 +17,7 @@ const vec = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 const animal = id => art.DINOS.find(d => d.id === id);
 
 function section(start, end) {
-  const a = source.indexOf(start), b = source.indexOf(end, a);
-  if (a < 0 || b < 0) throw new Error('Missing native crest/head assembly seam: ' + start);
-  return source.slice(a, b);
+  return sliceBetween(source, start, end, { file: 'stem_lab/stem_tool_dinolab.js' });
 }
 
 function nativeSurfaces(id, scale, softTissue = .90, transformed = false) {
@@ -161,10 +160,10 @@ describe('mature lambeosaur crests use distinct, rounded, nested external outlin
 
   it('preserves every original fallback primitive exactly for unreviewed species', () => {
     const normalized = source.replace(/\r/g, '');
-    const a = normalized.indexOf('                  var crestBase = head.clone().add(vec(len * 0.010, surfaceHeadHeight * 0.70, 0));');
-    const b = normalized.indexOf("                }\n                dinoTagSpecialParts(cranialFeatureBefore, 'crest');", a);
-    const c = normalized.indexOf('                  var crestBaseBone = head.clone().add(vec(skullLength * 0.12, skullHeight * 0.64, 0));');
-    const d = normalized.indexOf("                  dinoTagSpecialParts(crestPartsBefore, 'crest');", c);
+    const a = indexOfOrThrow(normalized, '                  var crestBase = head.clone().add(vec(len * 0.010, surfaceHeadHeight * 0.70, 0));');
+    const b = indexOfOrThrow(normalized, "                }\n                dinoTagSpecialParts(cranialFeatureBefore, 'crest');", { from: a });
+    const c = indexOfOrThrow(normalized, '                  var crestBaseBone = head.clone().add(vec(skullLength * 0.12, skullHeight * 0.64, 0));');
+    const d = indexOfOrThrow(normalized, "                  dinoTagSpecialParts(crestPartsBefore, 'crest');", { from: c });
     expect(a).toBeGreaterThan(0); expect(b).toBeGreaterThan(a); expect(c).toBeGreaterThan(b); expect(d).toBeGreaterThan(c);
     let life = normalized.slice(a, b), bone = normalized.slice(c, d);
     if (integrated) {
@@ -181,8 +180,8 @@ describe('mature lambeosaur crests use distinct, rounded, nested external outlin
 
   it.runIf(integrated)('uses the native life/bone branches and links species-specific exploration to primary sources', () => {
     const life = section("} else if (/Hadrosaur|Lambeosaur/i.test(cladeName)) {", "} else if (/Pachycephalosaur/i.test(cladeName) && hasAnatomyPart('dome')) {");
-    const boneStart = source.indexOf('var duckBillCenter = snout.clone()');
-    const boneEnd = source.indexOf("} else if (/Pachycephalosaur/i.test(cladeName) && hasAnatomyPart('dome')) {", boneStart);
+    const boneStart = indexOfOrThrow(source, 'var duckBillCenter = snout.clone()');
+    const boneEnd = indexOfOrThrow(source, "} else if (/Pachycephalosaur/i.test(cladeName) && hasAnatomyPart('dome')) {", { from: boneStart });
     expect(life).toContain('dinoAddLambeosaurCrest(THREE, dn, model, head, len, ht, reconstructionProfile.head, anatomyAccentMat, false, headShell)');
     expect(source.slice(boneStart, boneEnd)).toContain('dinoAddLambeosaurCrest(THREE, dn, model, head, len, ht, reconstructionProfile.head, boneMat, true, cranialVault)');
     for (const id of species) {

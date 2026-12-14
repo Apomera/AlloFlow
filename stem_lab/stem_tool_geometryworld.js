@@ -246,7 +246,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var lm2 = localStorage.getItem('allo_global_muted');
           if (lm1 === '1' || lm1 === 'true' || lm2 === '1' || lm2 === 'true') return true;
         }
-      } catch (storageError) { /* storage blocked: not a mute signal */ }
+      } catch (storageError) { return false; }
       return false;
     } catch (e) { return true; }
   }
@@ -413,10 +413,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               else if (bi.nudge || (bsev !== 'low' && bsev !== 'none')) l1Insp.nudge = true;
             }
             mark('L1', l1Insp, (l1Buffered && typeof l1Buffered === 'object') ? l1Buffered : (l1Out && typeof l1Out === 'object' ? l1Out : null));
-          } catch (l1Error) { /* a throwing L1 never blocks L2-L4 */ }
+          } catch (l1Error) { console.warn('[GeometryWorld] L1 safety check failed:', l1Error && l1Error.name || 'Error'); }
         }
       }
-    } catch (l1Outer) { /* ignore */ }
+    } catch (l1OuterErr) { console.warn('[GeometryWorld] L1 safety wrapper failed:', l1OuterErr && l1OuterErr.name || 'Error'); }
     // Layer 2: scanForCrisis
     try {
       var shared = (win.__alloShared && typeof win.__alloShared === 'object') ? win.__alloShared : null;
@@ -662,7 +662,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   // Mute is a flag, not a suspended context: the context is the lab's shared one (StemLab.audioContext), so
   // suspending it would silence every other tool and any other tool's sound would undo this mute.
   var _gwMuted = false;
-  function getAC() { if (_gwMuted) return null; if (_gwIsGlobalMuted()) return null; if (!_ac) { try { _ac = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } return _ac; }
+  function getAC() { if (_gwMuted) return null; if (_gwIsGlobalMuted()) return null; if (!_ac) { try { _ac = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) { _ac = null; } } return _ac; }
   function tone(f, d, t, v) { var ac = getAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = t||'sine'; o.frequency.value = f; g.gain.setValueAtTime(v||0.1, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.15)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.15)); } catch(e) {} }
   // Noise burst helper — for footsteps, impacts
   function noiseBurst(duration, volume, filterFreq) {
@@ -2335,6 +2335,90 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeHtml(rawDocHtml) {
+    if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.sanitizePrintHtml === 'function') {
+      return window.StemLab.sanitizePrintHtml(rawDocHtml, { allowStaticSvg: false });
+    }
+    var raw = String(rawDocHtml == null ? '' : rawDocHtml);
+    var failClosed = function() {
+      return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>Geometry World</title></head><body><pre>' + escapeReportHtml(raw) + '</pre></body></html>';
+    };
+    if (typeof DOMParser !== 'function') return failClosed();
+    try {
+      var doc = new DOMParser().parseFromString(raw, 'text/html');
+      if (!doc || !doc.documentElement) return failClosed();
+      var FORBIDDEN = /^(?:script|iframe|frame|frameset|object|embed|applet|base|link|noscript|template|svg|math|foreignobject|animate|animatemotion|animatetransform|set|discard|use|portal|marquee)$/;
+      var cleanCss = function(css) {
+        var s = String(css || '');
+        for (var pass = 0; pass < 6; pass++) {
+          var prev = s;
+          s = s.replace(/\/\*[\s\S]*?\*\//g, '')
+            .replace(/\\([0-9a-f]{1,6})\s?/gi, function(_, hx) { var cp = parseInt(hx, 16); return (cp > 0 && cp < 0x110000) ? String.fromCodePoint(cp) : ''; })
+            .replace(/\\([^\r\n\f0-9a-f])/gi, '$1')
+            .replace(/@import\b[^;]*(?:;|$)/gi, '')
+            .replace(/expression\s*\([^()]*\)/gi, '').replace(/expression\s*\([^)]*$/gi, '')
+            .replace(/-moz-binding\s*:[^;]*(?:;|$)/gi, '').replace(/behavior\s*:[^;]*(?:;|$)/gi, '')
+            .replace(/(?:-[a-z]+-)?image-set\s*\([^()]*\)/gi, 'none').replace(/(?:-[a-z]+-)?image-set\s*\([^)]*$/gi, 'none')
+            .replace(/url\s*\([^()]*\)/gi, 'none').replace(/url\s*\([^)]*$/gi, 'none')
+            .replace(/(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)/gi, '');
+          if (s === prev) break;
+        }
+        if (/@import|expression\s*\(|-moz-binding|behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)|(?:-[a-z]+-)?image-set\s*\(/i.test(s)) return '';
+        return s.replace(/</g, '\\3c ');
+      };
+      var nodes = Array.prototype.slice.call(doc.querySelectorAll('*'));
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        if (!el || !el.parentNode) continue;
+        var kids = Array.prototype.slice.call(el.childNodes || []);
+        for (var ki = 0; ki < kids.length; ki++) {
+          var ch = kids[ki];
+          if (ch.nodeType === 4) el.replaceChild(doc.createTextNode(ch.nodeValue || ''), ch);
+          else if (ch.nodeType === 8 || ch.nodeType === 7) el.removeChild(ch);
+        }
+        var tag = String(el.tagName || '').toLowerCase();
+        if (FORBIDDEN.test(tag)) { el.parentNode.removeChild(el); continue; }
+        if (tag === 'style') {
+          if (doc.body && doc.body.contains(el)) { el.parentNode.removeChild(el); continue; }
+          el.textContent = cleanCss(el.textContent || '');
+        } else if (tag === 'meta') {
+          var heq = String(el.getAttribute('http-equiv') || '').trim().toLowerCase();
+          var mn = String(el.getAttribute('name') || '').trim().toLowerCase();
+          if (heq === 'content-security-policy' || (!el.hasAttribute('charset') && mn !== 'viewport' && mn !== 'referrer')) {
+            el.parentNode.removeChild(el); continue;
+          }
+        }
+        var attrs = Array.prototype.slice.call(el.attributes || []);
+        for (var j = 0; j < attrs.length; j++) {
+          var an = String(attrs[j].name || '').trim().toLowerCase();
+          var av = String(attrs[j].value || '');
+          var compact = av.replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '').toLowerCase();
+          if (/^on/.test(an) || an === 'srcdoc' || an === 'formaction' || an === 'xlink:href' || an === 'xmlns:xlink' || an === 'ping' || an === 'background') {
+            el.removeAttribute(attrs[j].name); continue;
+          }
+          if (an === 'style') {
+            var st = cleanCss(av);
+            if (!st || /@import|expression\s*\(|-moz-binding|behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:|(?:-[a-z]+-)?image-set\s*\(/i.test(st)) el.removeAttribute(attrs[j].name);
+            else if (st !== av) el.setAttribute(attrs[j].name, st);
+            continue;
+          }
+          if (/^(?:href|src|action|data|poster|cite|longdesc|srcset)$/.test(an)) {
+            if (tag === 'img' && an === 'src' && /^data:image\/(?:png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(av.trim())) continue;
+            if (tag === 'a' && an === 'href' && /^(?:https?:\/\/|mailto:|#)/i.test(compact)) { el.setAttribute('rel', 'noopener noreferrer'); continue; }
+            el.removeAttribute(attrs[j].name);
+          }
+        }
+      }
+      if (doc.head) {
+        var cspMeta = doc.createElement('meta');
+        cspMeta.setAttribute('http-equiv', 'Content-Security-Policy');
+        cspMeta.setAttribute('content', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none';");
+        doc.head.insertBefore(cspMeta, doc.head.firstChild);
+      }
+      return '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+    } catch (_) { return failClosed(); }
   }
 
   function misconceptionGuidance(code) {
@@ -7599,10 +7683,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     if (!storage || !progressKey) return;
     var done = geometryReadStored(storage, GW_COMPLETED_LESSONS_KEY) || {};
     done[progressKey] = true;
-    try { storage.setItem(GW_COMPLETED_LESSONS_KEY, JSON.stringify(done)); } catch (e) {}
+    try { storage.setItem(GW_COMPLETED_LESSONS_KEY, JSON.stringify(done)); } catch (e) { console.warn('[GeometryWorld] completed lessons save failed:', e && e.name || 'Error'); }
   }
   function geometryClearLessonProgress(storage, lesson) {
-    try { if (storage) storage.removeItem(geometryProgressKey(lesson)); } catch (e) {}
+    try { if (storage) storage.removeItem(geometryProgressKey(lesson)); } catch (e) { console.warn('[GeometryWorld] lesson progress clear failed:', e && e.name || 'Error'); }
   }
   function geometryLessonCompleted(storage, lesson) {
     var total = geometryQuestionCount(lesson);
@@ -8485,7 +8569,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     };
   }
   function geometryPracticeSave(storage, rec) {
-    try { if (storage) storage.setItem(GW_PRACTICE_KEY, JSON.stringify(rec)); } catch (e) {}
+    try { if (storage) storage.setItem(GW_PRACTICE_KEY, JSON.stringify(rec)); } catch (e) { console.warn('[GeometryWorld] practice record save failed:', e && e.name || 'Error'); }
   }
   // Starting a round drops the unfinished answers of the round it replaces.
   function geometryPracticeBegin(storage, key) {
@@ -9283,7 +9367,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var fireKey = _gwProfileId(lc) + '|' + channel + '|' + hit.action;
         if (tracked[fireKey]) return;
         tracked[fireKey] = true;
-        try { flagFn(_safeMerge({}, hit.payload || {}, { toolId: 'geometryWorld', channel: channel, action: hit.action, layer: hit.layer, severity: hit.action === 'crisis' ? 'critical' : 'high' })); } catch (e) {}
+        try { flagFn(_safeMerge({}, hit.payload || {}, { toolId: 'geometryWorld', channel: channel, action: hit.action, layer: hit.layer, severity: hit.action === 'crisis' ? 'critical' : 'high' })); } catch (e) { console.warn('[GeometryWorld] safety flag callback failed:', e && e.name || 'Error'); }
       };
       var _gwLiveSlice = function() {
         var lc = _gwLatestCtxRef.current || ctx;
@@ -10481,7 +10565,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   }
                 });
               }
-            } catch(e) { /* ignore parse errors */ }
+            } catch(e) { console.warn('[GeometryWorld] collab shared block sync failed:', e && e.name || 'Error'); }
           }
         });
         upd('collabUnsubscribe', unsub);
@@ -11377,7 +11461,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             engine.applyEnvironmentMap();
             if (old) { try { old.dispose(); } catch (e) {} }
             pmrem.dispose(); cube.dispose();
-          } catch (e) {}
+          } catch (e) { console.warn('[GeometryWorld] environment map refresh failed:', e && e.name || 'Error'); }
         };
         // Only the materials flagged reflective (gold, diamond, glass, water, ice)
         // take the map. Feeding it to every material through scene.environment
@@ -13663,7 +13747,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var savedProgress = geometryResumableProgress(geometryStorage(), lesson);
           // Restore chat history from localStorage
           var savedChat = null;
-          try { savedChat = _gwSafeJsonParse(sessionStorage.getItem('gw_chat_' + gwChatKey(lesson))); } catch(e) {}
+          try { savedChat = _gwSafeJsonParse(sessionStorage.getItem('gw_chat_' + gwChatKey(lesson))); } catch(e) { savedChat = null; console.warn('[GeometryWorld] lesson chat restore failed:', e && e.name || 'Error'); }
           // engine.blocksPlaced was reset to 0 at the top of loadLesson — mirror to React state
           // so the HUD + build_10 quest don't display stale counts from a prior session/lesson.
           engine._predictionState = { input: '', strategy: '', reason: '', commitment: null, observedTargetKeys: [], history: [] };
@@ -16793,7 +16877,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             window.StemLab.openSafePopup(h, 'geometryworld-mtss-report.html');
           } else {
             var win = window.open('', '_blank');
-            if (win) { win.opener = null; win.document.write(h); win.document.close(); }
+            if (win) { win.opener = null; win.document.write(sanitizeHtml(h)); win.document.close(); }
           }
 
           return report;
@@ -17139,7 +17223,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           _myLessonsCache = null; // invalidate since storage is changing
           var lib = _gwSafeJsonParse(localStorage.getItem('gw_my_lessons') || '[]').filter(function(l) { return l._id !== id; });
           localStorage.setItem('gw_my_lessons', JSON.stringify(lib));
-        } catch(e) {}
+        } catch(e) { console.warn('[GeometryWorld] custom lesson delete failed:', e && e.name || 'Error'); }
       }
 
       // ── Multi-pass AI generation handler ──
@@ -17558,7 +17642,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var win = window.open('', '_blank');
         if (!win) {
           try {
-            var _gwUrl = URL.createObjectURL(new Blob([wsHtml], { type: 'text/html;charset=utf-8' }));
+            var _gwUrl = URL.createObjectURL(new Blob([sanitizeHtml(wsHtml)], { type: 'text/html;charset=utf-8' }));
             var _gwA = document.createElement('a'); _gwA.href = _gwUrl; _gwA.download = 'geometry-world-worksheet.html'; _gwA.style.display = 'none';
             document.body.appendChild(_gwA);
             try { _gwA.click(); } finally { _gwA.remove(); setTimeout(function () { try { URL.revokeObjectURL(_gwUrl); } catch (_) {} }, 1500); }
@@ -17571,7 +17655,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         }
         win.opener = null;
         try {
-          win.document.open(); win.document.write(wsHtml); win.document.close();
+          win.document.open(); win.document.write(sanitizeHtml(wsHtml)); win.document.close();
           if (window.StemLab && typeof window.StemLab.bindSafePrintControls === 'function') window.StemLab.bindSafePrintControls(win);
           else { try { var _gwb = win.document.querySelector('[data-allo-print="1"]'); if (_gwb) _gwb.addEventListener('click', function () { try { win.print(); } catch (_) {} }); } catch (_) {} }
           if (eng && eng.logEvent) eng.logEvent('worksheet_preview', {lesson:target.title, format:mode || 'student'});
@@ -18314,7 +18398,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   else if (addToast) addToast('\uD83E\uDDF1 Build card ready to print!', 'success');
                 } else {
                   var win = window.open('', '_blank');
-                  if (win) { win.opener = null; win.document.write(card); win.document.close(); win.print(); }
+                  if (win) { win.opener = null; win.document.write(sanitizeHtml(card)); win.document.close(); win.print(); }
                   if (addToast) addToast('\uD83E\uDDF1 Build card ready to print!', 'success');
                 }
                 var eng = window[engineKey];
@@ -20469,7 +20553,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               upd({ npcChatHistory: updatedHist, npcChatLoading: false });
               if (npcSpeechAuto && npcSpeechRef.current.request === chatRequest) { npcSpeechRef.current.request--; speakNpcLine(response, data, { language: data.language }); }
               // Must use gwChatKey - loadLesson READS with it.
-              try { sessionStorage.setItem('gw_chat_' + gwChatKey(currentLesson), JSON.stringify(updatedHist)); } catch(e) {}
+              try { sessionStorage.setItem('gw_chat_' + gwChatKey(currentLesson), JSON.stringify(updatedHist)); } catch(e) { console.warn('[GeometryWorld] lesson chat save failed:', e && e.name || 'Error'); }
               var eng = window[engineKey];
               if (eng && eng.logEvent) eng.logEvent('npc_chat', { npc: data.name, question: userMsg, response: response.substring(0, 100) });
             }).catch(function() {
@@ -20668,7 +20752,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     // The last station reports once the round is counted, below.
                     if (currentLesson.practice && newScore < totalQ) reportPracticeToTeacher(currentLesson.practice.key, newScore, false);
                     // Auto-save progress to localStorage
-                    try { var pk = eng && eng._progressKey; if (pk) localStorage.setItem(pk, JSON.stringify({ score: newScore, answeredNpcs: newAnswered, npcFollowUpStep: npcFollowUpStep })); } catch(e) {}
+                    try { var pk = eng && eng._progressKey; if (pk) localStorage.setItem(pk, JSON.stringify({ score: newScore, answeredNpcs: newAnswered, npcFollowUpStep: npcFollowUpStep })); } catch(e) { console.warn('[GeometryWorld] lesson progress auto-save failed:', e && e.name || 'Error'); }
                     if (addToast) addToast('\u2705 Correct! +1', 'success');
                     if (typeof awardXP === 'function') awardXP('geometryWorld', 5, 'Correct answer: ' + data.name);
                     announceToSR(__alloFill(__alloT('stem.geometryworld.sr_correct_score_is_now_of', 'Correct! Score is now {value1} of {value2}'), { value1: newScore, value2: totalQ }));

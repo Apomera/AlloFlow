@@ -124,7 +124,7 @@ window.StemLab = window.StemLab || {
     var fireFlag = function(payload) {
       if (fired || typeof onFlag !== 'function') return;
       fired = true;
-      try { onFlag(payload); } catch (eFlag) {}
+      try { onFlag(payload); } catch (flagErr) { console.warn('[PhysicsLab] safety flag callback failed:', flagErr && flagErr.name || 'Error'); }
     };
     var rehearseFn = (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function')
       ? window.SelHub.safeRehearseCheck
@@ -146,7 +146,7 @@ window.StemLab = window.StemLab || {
         if (res && typeof res === 'object' && res.action === 'nudge') {
           l1Nudge = true;
         }
-      } catch (eL1) {}
+      } catch (l1Err) { console.warn('[PhysicsLab] L1 safety check failed:', l1Err && l1Err.name || 'Error'); }
     }
     if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
       try {
@@ -251,7 +251,7 @@ window.StemLab = window.StemLab || {
   // ── Audio System (auto-injected, isolated global mute guarded) ──
   var _phyAC = null;
   // The host owns and caches the shared context, so ask it every time rather than pinning one copy here.
-  function getPhyAC() { if (physIsGlobalMuted()) return null; if (window.StemLab && window.StemLab.audioContext) { try { _phyAC = window.StemLab.audioContext(); } catch(e) { _phyAC = null; } } else if (!_phyAC) { try { _phyAC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } if (_phyAC && _phyAC.state === "suspended") { try { _phyAC.resume(); } catch(e) {} } return _phyAC; }
+  function getPhyAC() { if (physIsGlobalMuted()) return null; if (window.StemLab && window.StemLab.audioContext) { try { _phyAC = window.StemLab.audioContext(); } catch(e) { _phyAC = null; } } else if (!_phyAC) { try { _phyAC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) { _phyAC = null; } } if (_phyAC && _phyAC.state === "suspended") { try { _phyAC.resume(); } catch(e) { console.warn('[PhysicsLab] audio resume failed:', e && e.name || 'Error'); } } return _phyAC; }
   function phyTone(f,d,tp,v) { if (physIsGlobalMuted()) return; var ac = getPhyAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = tp||"sine"; o.frequency.value = f; g.gain.setValueAtTime(v||0.07, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
   function sfxPhyLaunch() { phyTone(200,0.15,"sine",0.07); }
   function sfxPhyCollide() { phyTone(150,0.1,"sawtooth",0.08); }
@@ -2118,7 +2118,7 @@ window.StemLab = window.StemLab || {
         try {
           var winSt = (typeof window !== 'undefined' && window.__alloflowPhysics) || null;
           var lsSt = null;
-          try { lsSt = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('physics.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) {}
+          try { lsSt = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('physics.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) { lsSt = null; console.warn('[PhysicsLab] persisted state JSON parse failed:', e && e.name || 'Error'); }
           var restoredSlot = winSt || lsSt || null;
           if (restoredSlot && typeof restoredSlot === 'object' && restoredSlot.physicsMastery) {
             setLabToolData(function(prev) {
@@ -2129,7 +2129,7 @@ window.StemLab = window.StemLab || {
               return Object.assign({}, prev, { physics: Object.assign({}, prev.physics, { physicsMastery: merged }) });
             });
           }
-        } catch (e) {}
+        } catch (e) { console.warn('[PhysicsLab] state restore failed:', e && e.name || 'Error'); }
       }
       var hasWinEv = typeof window !== 'undefined' && typeof window.addEventListener === 'function';
       if (hasWinEv) window.addEventListener('alloflow-state-restored', onPhysStateRestored);
@@ -2270,12 +2270,12 @@ window.StemLab = window.StemLab || {
             try {
               var winSeed = (typeof window !== 'undefined' && window.__alloflowPhysics) || null;
               var lsSeed = null;
-              try { lsSeed = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('physics.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) {}
+              try { lsSeed = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('physics.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) { lsSeed = null; console.warn('[PhysicsLab] mastery seed JSON parse failed:', e && e.name || 'Error'); }
               var slotSeed = winSeed || lsSeed || null;
               if (slotSeed && typeof slotSeed === 'object' && slotSeed.physicsMastery) {
                 seededMastery = physComputeMastery({ physicsMastery: slotSeed.physicsMastery });
               }
-            } catch (e) {}
+            } catch (e) { console.warn('[PhysicsLab] mastery seed restore failed:', e && e.name || 'Error'); }
             setLabToolData(function(prev) {
               return Object.assign({}, prev, { physics: {
                 angle: 45, velocity: 25, gravity: 9.8, mass: 1, launchHeight: 0, airResist: false,
@@ -2321,9 +2321,9 @@ window.StemLab = window.StemLab || {
               var snap = { physicsMastery: masteryMap || {}, _ts: Date.now() };
               if (typeof window !== 'undefined') window.__alloflowPhysics = snap;
               if (typeof localStorage !== 'undefined') {
-                try { localStorage.setItem('physics.state.v1', JSON.stringify(snap)); } catch (e) {}
+                try { localStorage.setItem('physics.state.v1', JSON.stringify(snap)); } catch (e) { console.warn('[PhysicsLab] mastery storage write failed:', e && e.name || 'Error'); }
               }
-            } catch (e) {}
+            } catch (e) { console.warn('[PhysicsLab] mastery sync failed:', e && e.name || 'Error'); }
           }
           var masterySig = JSON.stringify(d.physicsMastery || {});
           try {
@@ -3713,7 +3713,7 @@ window.StemLab = window.StemLab || {
                 canvasEl._inspection.trail.forEach(function(point) { rangeBound = Math.max(rangeBound, point.mX); heightBound = Math.max(heightBound, point.mY); });
               }
               if (!inspection && canvasEl._settings.targetMode) {
-                try { JSON.parse(canvasEl.dataset.targetList || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).forEach(function(tgt) { rangeBound = Math.max(rangeBound, tgt.x + (tgt.radius || 0)); }); } catch (e) {}
+                try { JSON.parse(canvasEl.dataset.targetList || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }).forEach(function(tgt) { rangeBound = Math.max(rangeBound, tgt.x + (tgt.radius || 0)); }); } catch (e) { console.warn('[PhysicsLab] target list parse failed:', e && e.name || 'Error'); }
               }
               if (!inspection && canvasEl._settings.challengeTier) rangeBound = Math.max(rangeBound, [50, 100, 200][canvasEl._settings.challengeTier - 1] || 0);
               if (!inspection && canvasEl._settings.obstacleId) {
@@ -5093,7 +5093,7 @@ window.StemLab = window.StemLab || {
                         ctx.restore();
                       }
                     });
-                  } catch(e) {}
+                  } catch(e) { console.warn('[PhysicsLab] target canvas draw failed:', e && e.name || 'Error'); }
                 }
 
               }
@@ -5627,7 +5627,7 @@ window.StemLab = window.StemLab || {
                   (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text).then(function () { resolve(true); }, function () { resolve(physCopyFallback(text)); });
                   return;
                 }
-              } catch (e) {}
+              } catch (e) { console.warn('[PhysicsLab] clipboard write failed; using fallback:', e && e.name || 'Error'); }
               resolve(physCopyFallback(text));
             });
           }

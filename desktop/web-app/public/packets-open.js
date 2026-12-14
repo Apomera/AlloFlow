@@ -56,6 +56,7 @@
     sel: { href: 'packets-sel.html', name: 'Focus & Calm-Down Tools', reopens: true },
     playlist: { href: 'packets-playlist.html', name: 'Unit Playlists', reopens: true },
     compile: { href: 'packets-compile.html', name: 'Compile Activity', reopens: true },
+    quick_check: { href: 'packets-drive.html', name: 'Quick Check builder', reopens: false },
   };
 
   var verify = null, handoff = null;
@@ -584,6 +585,202 @@
     tl: 'Tagalog',
   };
 
+  // In-tab STORE .zip picker (opens Class Packs and Personalized Quiz Packs on phones/tablets without external unzipping).
+  var activeZipRender = null;
+
+  function hideZipPicker() {
+    var sec = $('zip-picker');
+    if (sec) sec.hidden = true;
+  }
+
+  function extractZipPackets(rawBytes) {
+    var out = [];
+    if (!rawBytes || !verify || typeof verify.readParts !== 'function') return out;
+    var bytes = rawBytes instanceof Uint8Array
+      ? rawBytes
+      : (ArrayBuffer.isView(rawBytes)
+        ? new Uint8Array(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength)
+        : (typeof rawBytes.byteLength === 'number' ? new Uint8Array(rawBytes) : null));
+    if (!bytes || bytes.length < 22) return out;
+    var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var decoder = new TextDecoder('utf-8');
+    var minEocd = Math.max(0, bytes.length - 65557);
+    var eocd = -1;
+    for (var pos = bytes.length - 22; pos >= minEocd; pos--) {
+      if (view.getUint32(pos, true) === 0x06054b50) { eocd = pos; break; }
+    }
+    if (eocd < 0) return out;
+    var cdSize = view.getUint32(eocd + 12, true);
+    var cdOff = view.getUint32(eocd + 16, true);
+    var cdEnd = cdOff + cdSize;
+    if (cdOff >= bytes.length || cdEnd > bytes.length || cdEnd < cdOff) return out;
+    var p = cdOff;
+    var totalExtracted = 0;
+    var MAX_ENTRIES = 60;
+    var MAX_SINGLE = 30 * 1024 * 1024;
+    var MAX_TOTAL = 60 * 1024 * 1024;
+    while (p + 46 <= cdEnd && out.length < MAX_ENTRIES) {
+      if (view.getUint32(p, true) !== 0x02014b50) break;
+      var flags = view.getUint16(p + 8, true);
+      var method = view.getUint16(p + 10, true);
+      var compSize = view.getUint32(p + 20, true);
+      var uncompSize = view.getUint32(p + 24, true);
+      var nameLen = view.getUint16(p + 28, true);
+      var extraLen = view.getUint16(p + 30, true);
+      var commentLen = view.getUint16(p + 32, true);
+      var localOff = view.getUint32(p + 42, true);
+      var nextP = p + 46 + nameLen + extraLen + commentLen;
+      if (nextP > cdEnd) break;
+      var rawName = decoder.decode(bytes.subarray(p + 46, p + 46 + nameLen)).replace(/\\/g, '/');
+      p = nextP;
+      if (!rawName || rawName.charAt(rawName.length - 1) === '/') continue;
+      if ((flags & 1) || method !== 0 || compSize !== uncompSize) continue;
+      if (uncompSize === 0 || uncompSize > MAX_SINGLE || totalExtracted + uncompSize > MAX_TOTAL) continue;
+      if (rawName.indexOf('\0') >= 0 || rawName.charAt(0) === '/' || /^[A-Za-z]:/.test(rawName)) continue;
+      var segs = rawName.split('/');
+      var unsafe = segs.some(function (seg) { return seg === '..' || seg === '__MACOSX' || seg.indexOf('._') === 0; });
+      if (unsafe || !/\.html?$/i.test(rawName)) continue;
+      if (localOff + 30 > bytes.length || view.getUint32(localOff, true) !== 0x04034b50) continue;
+      var lhNameLen = view.getUint16(localOff + 26, true);
+      var lhExtraLen = view.getUint16(localOff + 28, true);
+      var dataStart = localOff + 30 + lhNameLen + lhExtraLen;
+      if (dataStart + uncompSize > bytes.length) continue;
+      var entryBytes = bytes.slice(dataStart, dataStart + uncompSize);
+      totalExtracted += uncompSize;
+      var parts = verify.readParts(entryBytes);
+      if (!parts || !parts.ok || !parts.lesson || parts.manifestError) continue;
+      var info = describe(parts);
+      var baseName = segs[segs.length - 1] || 'practice.html';
+      out.push({
+        path: rawName,
+        name: baseName.slice(0, 160),
+        bytes: entryBytes,
+        title: (info && info.title) || baseName,
+        label: (info && info.label) || 'Practice file',
+        learner: (info && info.learner) || ''
+      });
+    }
+    return out;
+  }
+
+  function showZipPicker(zipName, entries) {
+    current = null;
+    pendingProblemFile = null;
+    show('found', false);
+    show('problem', false);
+    show('drop', true);
+    var sec = $('zip-picker');
+    if (!sec) {
+      sec = doc.createElement('section');
+      sec.id = 'zip-picker';
+      sec.className = 'open-shelf';
+      sec.setAttribute('aria-labelledby', 'zip-picker-title');
+      sec.tabIndex = -1;
+      var h2 = doc.createElement('h2');
+      h2.id = 'zip-picker-title';
+      h2.textContent = 'Choose a file from this .zip';
+      sec.appendChild(h2);
+      var metaP = doc.createElement('p');
+      metaP.id = 'zip-picker-meta';
+      metaP.className = 'hint';
+      sec.appendChild(metaP);
+      var filterWrap = doc.createElement('p');
+      filterWrap.id = 'zip-picker-filter-wrap';
+      var filterLbl = doc.createElement('label');
+      filterLbl.setAttribute('for', 'zip-picker-filter');
+      filterLbl.textContent = 'Find by code name or file name: ';
+      var filterInp = doc.createElement('input');
+      filterInp.type = 'search';
+      filterInp.id = 'zip-picker-filter';
+      filterInp.autocomplete = 'off';
+      filterInp.spellcheck = false;
+      filterInp.placeholder = 'Type your code name\u2026';
+      filterInp.setAttribute('aria-label', 'Find by code name or file name');
+      filterInp.addEventListener('input', function () {
+        if (typeof activeZipRender === 'function') activeZipRender(filterInp.value);
+      });
+      filterWrap.appendChild(filterLbl);
+      filterWrap.appendChild(filterInp);
+      sec.appendChild(filterWrap);
+      var ul = doc.createElement('ul');
+      ul.id = 'zip-picker-list';
+      ul.className = 'shelf-list';
+      sec.appendChild(ul);
+      var act = doc.createElement('div');
+      act.className = 'shelf-actions';
+      var closeBtn = doc.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.id = 'zip-picker-close';
+      closeBtn.className = 'btn btn-small';
+      closeBtn.textContent = 'Close list';
+      closeBtn.addEventListener('click', function () {
+        hideZipPicker();
+        say('Closed the .zip file list.');
+      });
+      act.appendChild(closeBtn);
+      sec.appendChild(act);
+      var pickSec = $('pick');
+      if (pickSec && pickSec.parentNode) pickSec.parentNode.insertBefore(sec, pickSec.nextSibling);
+    }
+    var listEl = $('zip-picker-list');
+    var filterWrapEl = $('zip-picker-filter-wrap');
+    var filterInpEl = $('zip-picker-filter');
+    var cleanZip = String(zipName || 'class-pack.zip').slice(0, 120);
+    setText('zip-picker-meta', count(entries.length, 'practice file', 'practice files') + ' inside ' + cleanZip + '. Choose yours to open it (stays on this device).');
+    function renderEntries(query) {
+      var q = String(query || '').trim().toLowerCase();
+      listEl.replaceChildren();
+      var shown = 0;
+      entries.forEach(function (entry) {
+        var hay = (entry.learner + ' ' + entry.title + ' ' + entry.name + ' ' + entry.label).toLowerCase();
+        if (q && hay.indexOf(q) < 0) return;
+        shown++;
+        var li = doc.createElement('li');
+        li.className = 'shelf-row';
+        var infoBox = doc.createElement('div');
+        infoBox.className = 'shelf-info';
+        var titleEl = doc.createElement('strong');
+        titleEl.textContent = entry.learner ? (entry.learner + ' \u2014 ' + entry.title) : entry.title;
+        infoBox.appendChild(titleEl);
+        var subEl = doc.createElement('span');
+        subEl.className = 'hint';
+        subEl.textContent = entry.label + ' \u00b7 ' + entry.name;
+        infoBox.appendChild(subEl);
+        li.appendChild(infoBox);
+        var openBtn = doc.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'btn btn-small';
+        openBtn.textContent = 'Open';
+        openBtn.setAttribute('aria-label', 'Open ' + (entry.learner || entry.title));
+        openBtn.addEventListener('click', function () {
+          hideZipPicker();
+          choose({
+            name: entry.name,
+            size: entry.bytes.byteLength,
+            arrayBuffer: function () { return Promise.resolve(entry.bytes.buffer.slice(entry.bytes.byteOffset, entry.bytes.byteOffset + entry.bytes.byteLength)); }
+          });
+        });
+        li.appendChild(openBtn);
+        listEl.appendChild(li);
+      });
+      if (!shown) {
+        var emptyLi = doc.createElement('li');
+        emptyLi.className = 'hint';
+        emptyLi.textContent = 'No matching file in this .zip. Clear the search box to see all files.';
+        listEl.appendChild(emptyLi);
+      }
+    }
+    activeZipRender = renderEntries;
+    if (filterWrapEl && filterInpEl) {
+      filterWrapEl.hidden = entries.length < 2;
+      filterInpEl.value = '';
+    }
+    renderEntries('');
+    sec.hidden = false;
+    sec.focus();
+    say('Found ' + count(entries.length, 'practice file', 'practice files') + ' inside ' + cleanZip + '. Choose one to open.');
+  }
+
   // What kind of file it is, from its two JSON blocks (as packets_reopen.js tells them apart).
   function describe(parts) {
     var m = parts.manifest || {}, lesson = isObject(parts.lesson) ? parts.lesson : {};
@@ -615,6 +812,7 @@
       : every(/^life_/) ? 'life'
       : every(/^aac_board$/) ? 'aac'
       : every(/^sel_/) ? 'sel'
+      : every(/^exit_ticket$/) ? 'quick_check'
       : (check && !isHelpCheck) ? 'check'
       : every(/^math_/) ? 'math'
       : 'words';
@@ -631,6 +829,7 @@
       : kind === 'sel' ? 'Focus & UDL toolkit'
       : kind === 'playlist' ? (allCheckPlaylist ? 'Unit playlist (Check)' : 'Unit playlist')
       : kind === 'compile' ? (check ? 'Compiled activity check' : 'Compiled activity')
+      : kind === 'quick_check' ? 'Offline quick check'
       : kind === 'check' ? 'A check'
       : kind === 'math' ? 'Math fact practice'
       : kind === 'read' ? 'A read-along'
@@ -638,7 +837,10 @@
     var all = blocks.reduce(function (list, block) { return list.concat(block.items); }, []);
     var items = isObject(m.check) && Number(m.check.items) > 0 ? Number(m.check.items) : all.filter(function (item) { return !(isObject(item) && item.practice); }).length;
     var title = String(m.title || lesson.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
-    var learner = typeof m.learner === 'string' ? m.learner.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+    var learnerRaw = typeof m.learner === 'string' && m.learner.trim()
+      ? m.learner
+      : (typeof lesson.defaultLearner === 'string' ? lesson.defaultLearner : '');
+    var learner = learnerRaw ? learnerRaw.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
     var named = Array.isArray(m.stores) && isObject(m.stores[0]) && typeof m.stores[0].key === 'string' ? m.stores[0].key : '';
     var fallbackBase = typeof lesson.lessonId === 'string' && lesson.lessonId && typeof lesson.revision === 'string' && lesson.revision
       ? KEY_PREFIX + lesson.lessonId + ':' + lesson.revision : '';
@@ -745,7 +947,7 @@
       var addPw = function (raw) {
         var clean = String(raw || '').replace(/\s+/g, ' ').trim();
         var low = clean.toLowerCase();
-        if (!clean || !/^[A-Za-z][A-Za-z' -]{0,24}$/.test(clean) || clean.split(/\s+/).length > 2 || seenPw[low] || practiceWords.length >= 16) return;
+        if (!clean || !/^[A-Za-z][A-Za-z\x27 -]{0,24}$/.test(clean) || clean.split(/\s+/).length > 2 || seenPw[low] || practiceWords.length >= 16) return;
         seenPw[low] = true;
         practiceWords.push(clean);
       };
@@ -763,6 +965,7 @@
 
   function problem(line, link) {
     current = null;
+    hideZipPicker();
     pendingProblemFile = link && link.file ? { file: link.file, href: link.href, hash: link.hash } : null;
     show('found', false);
     show('drop', true);
@@ -809,6 +1012,7 @@
     var run = ++chooseRun;
     show('problem', false);
     show('change-note', false);
+    hideZipPicker();
     say('Reading the file.');
     readBytes(file).then(function (bytes) {
       if (run !== chooseRun || session) return null;
@@ -826,6 +1030,11 @@
         return null;
       }
       if (parts.kind === 'zip') {
+        var zipEntries = extractZipPackets(bytes);
+        if (zipEntries.length > 0) {
+          showZipPicker(file.name, zipEntries);
+          return null;
+        }
         problem('This is a .zip folder, not a single practice file. Unzip it first and choose one .html file inside. If it holds student results, open it on Add up results.', {
           href: 'packets-results.html',
           name: 'Add up results',
@@ -927,7 +1136,7 @@
         if (openPw.length) wcDrill.href = 'packets-present-export.html#words=' + encodeURIComponent(openPw.join(',')) + '&script=1';
       }
       var singleOpenPw = current.kind === 'words'
-        ? openPw.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(w); })
+        ? openPw.filter(function (w) { return /^[A-Za-z][A-Za-z\x27-]{0,23}$/.test(w); })
         : [];
       var blendOpen = $('open-blend-words');
       if (!blendOpen && singleOpenPw.length) {
@@ -1215,6 +1424,47 @@
     var canShare = !!shareableFile(session.file);
     show('run-share', canShare);
     if ($('run-share')) $('run-share').classList.toggle('btn-primary', canShare);
+    if (liteTurnInConfig) sendToLiteTurnIn(session.file);
+  }
+
+  var liteTurnInConfig = null;
+  var liteTurnInSending = false;
+  function updateLiteTurnInBanner(msg, showRetry) {
+    var banner = $('lite-turnin-banner');
+    if (!banner) return;
+    banner.hidden = !liteTurnInConfig;
+    if (!liteTurnInConfig) return;
+    setText('lite-turnin-text', msg);
+    show('lite-turnin-retry', !!showRetry);
+  }
+  function initLiteTurnIn() {
+    var lite = window.AlloPacketMailboxLiteTurnIn;
+    if (!lite || typeof lite.parseStudentTurnInHash !== 'function') return;
+    var parsed = lite.parseStudentTurnInHash(window.location && window.location.hash);
+    if (!parsed) return;
+    liteTurnInConfig = parsed;
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    updateLiteTurnInBanner('Live turn-in ready (Room ' + parsed.code + '). Open your activity file below; finished work sends automatically to your teacher\'s device (encrypted, no Google login).', false);
+  }
+  function sendToLiteTurnIn(file) {
+    var lite = window.AlloPacketMailboxLiteTurnIn;
+    if (!liteTurnInConfig || !lite || !file || liteTurnInSending) return;
+    liteTurnInSending = true;
+    updateLiteTurnInBanner('Sending encrypted results to Room ' + liteTurnInConfig.code + '…', false);
+    lite.sendStudentResult({
+      endpoint: liteTurnInConfig.endpoint,
+      code: liteTurnInConfig.code,
+      roomKey: liteTurnInConfig.roomKey,
+      file: file
+    }).then(function () {
+      liteTurnInSending = false;
+      updateLiteTurnInBanner('Sent to teacher (Room ' + liteTurnInConfig.code + ')! You can also keep a copy on this device if you want.', false);
+      note('Sent to teacher (Room ' + liteTurnInConfig.code + ').');
+    }, function (err) {
+      liteTurnInSending = false;
+      var msg = (err && err.message) ? err.message : 'Could not send to teacher right now.';
+      updateLiteTurnInBanner(msg + ' You can try sending again or save the file on this device.', true);
+    });
   }
 
   window.addEventListener('message', function (event) {
@@ -1459,7 +1709,13 @@
       var target = pendingProblemFile;
       handoff.redirect(target.file, target.href, target.hash).catch(function () { window.location.href = target.href; });
     });
-    doc.addEventListener('keydown', function (event) { if (session && event.key === 'Escape' && doc.activeElement !== session.frame) requestClose(); });
+    doc.addEventListener('keydown', function (event) {
+      if (!session || !event || event.key !== 'Escape' || event.repeat || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (doc.activeElement !== session.frame) {
+        event.preventDefault();
+        requestClose();
+      }
+    });
     window.addEventListener('popstate', function () {
       if (pendingBack > 0) { pendingBack--; return; }
       if (session) stop(true);
@@ -1616,6 +1872,13 @@
       return;
     }
     wire();
+    initLiteTurnIn();
+    if ($('lite-turnin-retry')) {
+      $('lite-turnin-retry').addEventListener('click', function () {
+        if (session && session.file) sendToLiteTurnIn(session.file);
+      });
+    }
+    window.addEventListener('hashchange', initLiteTurnIn);
     syncForget();
     drawProgress();
     drawShelf();

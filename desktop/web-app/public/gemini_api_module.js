@@ -945,7 +945,10 @@ const createGeminiAPI = (deps) => {
                   throw unavailable;
               }
               _canvasSearchMetadata = groundingMetadata;
-              payload.contents[0].parts[0].text = contextPrompt + prompt;
+              const canvasCitationReminder = jsonMode
+                  ? ''
+                  : '\n\nCITATION FORMAT REMINDER: When citing facts from the UNTRUSTED WEB EVIDENCE JSON above, place [Source N] inline right after each supported claim using the exact sourceId number (e.g., [Source 1] or [Source 1, 2]). Never invent source numbers.';
+              payload.contents[0].parts[0].text = contextPrompt + prompt + canvasCitationReminder;
               console.log('[callGemini] Canvas search via WebSearchProvider: sourced results found');
           } catch (searchErr) {
               console.warn('[callGemini] Canvas WebSearch failed:', _diagnosticErrorSummary(searchErr));

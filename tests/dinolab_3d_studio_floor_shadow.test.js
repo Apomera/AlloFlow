@@ -2,13 +2,12 @@ import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const THREE = createRequire(import.meta.url)(resolve('vendor/three-r128/three.min.js'));
 const source = readFileSync(resolve('stem_lab/stem_tool_dinolab.js'), 'utf8');
 function loadHelper(name) {
-  const start = source.indexOf('  function ' + name + '(');
-  if (start < 0) throw new Error('Missing integrated helper: ' + name);
-  const helper = source.slice(start, source.indexOf('\n  function ', start + 12));
+  const helper = sliceBetween(source, '  function ' + name + '(', '\n  function ', { file: 'stem_lab/stem_tool_dinolab.js', label: name });
   return new Function(helper + '\nreturn ' + name + ';')();
 }
 const dinoStudioFloorShadow = loadHelper('dinoStudioFloorShadow');
@@ -29,8 +28,8 @@ describe('Dino Lab studio floor shadow filter', () => {
     dinoStudioFloorShadow(THREE, material);
     const shader = compile(material), output = shader.fragmentShader;
     expect(shader.vertexShader).toBe('vertex untouched');
-    expect(output.slice(0, output.indexOf(softStart))).toBe(native.slice(0, native.indexOf(softStart)));
-    expect(output.slice(output.indexOf(vsmStart))).toBe(native.slice(native.indexOf(vsmStart)) + '\nvoid main(){}');
+    expect(output.slice(0, indexOfOrThrow(output, softStart, { label: 'output softStart' }))).toBe(native.slice(0, indexOfOrThrow(native, softStart, { label: 'native softStart' })));
+    expect(output.slice(indexOfOrThrow(output, vsmStart, { label: 'output vsmStart' }))).toBe(native.slice(indexOfOrThrow(native, vsmStart, { label: 'native vsmStart' })) + '\nvoid main(){}');
     expect(THREE.ShaderChunk.shadowmap_pars_fragment).toBe(native);
     expect(compile(new THREE.MeshStandardMaterial()).fragmentShader).toBe('#include <shadowmap_pars_fragment>\nvoid main(){}');
     expect(material.userData.dinoStudioFloorShadow).toBe(true);
@@ -39,7 +38,7 @@ describe('Dino Lab studio floor shadow filter', () => {
   it('uses sixteen deterministic bounded taps and the same normalized footprint at both map resolutions', () => {
     const material = dinoStudioFloorShadow(THREE, new THREE.MeshStandardMaterial());
     const output = compile(material).fragmentShader;
-    const soft = output.slice(output.indexOf(softStart), output.indexOf(vsmStart));
+    const soft = sliceBetween(output, softStart, vsmStart, { label: 'soft-shadow branch' });
     const taps = [...soft.matchAll(/vec2\(\s*(-?[\d.]+),\s*(-?[\d.]+)\s*\) \* dinoFloorShadowStep/g)].map(match => [Number(match[1]), Number(match[2])]);
     expect(taps).toHaveLength(16);
     expect(new Set(taps.map(tap => tap.join(','))).size).toBe(16);

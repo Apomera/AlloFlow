@@ -165,9 +165,16 @@ function _alloE2T(key, fallback, params) {
     var setStemLabTool = props.setStemLabTool;
 
     // Live region: the Lab's announceToSR stayed with the Lab.
-    function tr(key, fallback) {
-      var v = typeof t === 'function' ? t(key) : '';
-      return typeof v === 'string' && v.trim() && v !== key ? v : fallback;
+    function tr(key, fallback, params) {
+      var v = '';
+      if (typeof t === 'function') {
+        try { v = params !== undefined ? t(key, params) : t(key); } catch (_) { v = ''; }
+      }
+      var out = typeof v === 'string' && v.trim() && v !== key ? v : fallback;
+      if (params && typeof params === 'object' && typeof out === 'string') {
+        Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+      }
+      return out;
     }
     var _sr = React.useState('');
     var srMsg = _sr[0], setSrMsg = _sr[1];
@@ -557,7 +564,7 @@ function _alloE2T(key, fallback, params) {
               // Not the old "Fluency drill started!" key: nothing has started —
               // the panel opened, and saying otherwise is how this button lied
               // for a month. Fallback-first pattern matches the rest of this file.
-              addToast(t('stem.fluency.panel_opened') || 'Fluency Probes is open in the Math panel. Set the operation and press Start.', 'info');
+              addToast(tr('stem.fluency.panel_opened', 'Fluency Probes is open in the Math panel. Set the operation and press Start.'), 'info');
               return;
             }
             const nonFluencyBlocks = assessmentBlocks.filter(b => b.type !== 'fluency');
@@ -571,10 +578,10 @@ function _alloE2T(key, fallback, params) {
               addToast(t('stem.fluency.mixed_blocks_note') || ('Note: ' + fluencyBlocks.length + ' fluency block(s) are not part of the generated document. Run them from the Math panel’s Fluency Probes mode.'), 'warning');
             }
             if (assessmentRunRef.current) return;
-            if (_isAiTextBlocked(callGemini)) { addToast(_alloE2T("math_create.ui.ai_text_generation_is_disabled_or", "AI text generation is disabled or locked right now."), 'warning'); return; }
-            if (nonFluencyBlocks.reduce((sum, block) => sum + _safeBlockQty(block), 0) > 200) { addToast(_alloE2T("math_create.ui.an_assessment_can_contain_up_to", "An assessment can contain up to 200 problems. Reduce the section quantities and try again."), 'warning'); return; }
+            if (_isAiTextBlocked(callGemini)) { addToast(tr("math_create.ui.ai_text_generation_is_disabled_or", "AI text generation is disabled or locked right now."), 'warning'); return; }
+            if (nonFluencyBlocks.reduce((sum, block) => sum + _safeBlockQty(block), 0) > 200) { addToast(tr("math_create.ui.an_assessment_can_contain_up_to", "An assessment can contain up to 200 problems. Reduce the section quantities and try again."), 'warning'); return; }
             const helpers = window.AlloModules && window.AlloModules.GenerationHelpers;
-            if (!helpers || typeof helpers.generateMathAssessment !== 'function') { addToast(_alloE2T("math_create.ui.math_preparation_is_still_loading_please", "Math preparation is still loading. Please try again."), 'warning'); return; }
+            if (!helpers || typeof helpers.generateMathAssessment !== 'function') { addToast(tr("math_create.ui.math_preparation_is_still_loading_please", "Math preparation is still loading. Please try again."), 'warning'); return; }
             assessmentRunRef.current = true;
             setAssessmentBusy(true);
             const signature = assessmentSignature;
@@ -587,7 +594,7 @@ function _alloE2T(key, fallback, params) {
             }).then(result => {
               if (!assessmentMountedRef.current) return;
               if (!result || !result.content || !result.content.preparation || !Array.isArray(result.sections)) {
-                addToast(_alloE2T("math_create.ui.assessment_preparation_returned_an_incomplet", "Assessment preparation returned an incomplete result. Please try again."), 'error');
+                addToast(tr("math_create.ui.assessment_preparation_returned_an_incomplet", "Assessment preparation returned an incomplete result. Please try again."), 'error');
                 return;
               }
               assessmentCacheRef.current = { signature, result };
@@ -601,8 +608,8 @@ function _alloE2T(key, fallback, params) {
               }
               const p = result.content.preparation;
               const missingCount = Math.max(0, (Number(p.requested) || 0) - (Number(p.accepted) || 0));
-              addToast(p.requested + (" " + _alloE2T("math_create.ui.requested", "requested,") + " ") + (p.prepared ?? p.accepted) + (" " + _alloE2T("math_create.ui.prepared_2", "prepared,") + " ") + (p.verified || 0) + (" " + _alloE2T("math_create.ui.answer_calculations_verified_2", "answer calculations verified,") + " ") + p.reviewRequired + (" " + _alloE2T("math_create.ui.need_teacher_review_2", "need teacher review;") + " ") + missingCount + (" " + _alloE2T("math_create.ui.missing", "missing.")), p.verificationStatus === 'verified' ? 'success' : 'warning');
-            }).catch(error => { if (assessmentMountedRef.current) addToast(_alloE2T("math_create.ui.assessment_preparation_failed_please_try_aga", "Assessment preparation failed. Please try again."), 'error'); })
+              addToast(tr("math_create.ui.assessment_preparation_summary_toast", "{requested} requested, {prepared} prepared, {verified} answer calculations verified, {reviewRequired} need teacher review; {missing} missing.", { requested: p.requested, prepared: p.prepared ?? p.accepted, verified: p.verified || 0, reviewRequired: p.reviewRequired, missing: missingCount }), p.verificationStatus === 'verified' ? 'success' : 'warning');
+            }).catch(error => { if (assessmentMountedRef.current) addToast(tr("math_create.ui.assessment_preparation_failed_please_try_aga", "Assessment preparation failed. Please try again."), 'error'); })
               .finally(() => { assessmentRunRef.current = false; if (assessmentMountedRef.current) setAssessmentBusy(false); });
           },
           style: { minWidth: "220px" },
@@ -629,7 +636,7 @@ function _alloE2T(key, fallback, params) {
               }
             };
             setHistory(prev => [...(Array.isArray(prev) ? prev : []), stemAssessment]);
-            addToast(_alloE2T("math_create.ui.assessment_plan_saved_to_resources", "Assessment plan saved to Resources (") + assessmentBlocks.length + (" " + _alloE2T("math_create.ui.blocks_generated_questions_are_saved_separat", "blocks). Generated questions are saved separately.")), 'success');
+            addToast(tr("math_create.ui.assessment_plan_saved_toast", "Assessment plan saved to Resources ({count} blocks). Generated questions are saved separately.", { count: assessmentBlocks.length }), 'success');
           },
           className: "min-h-[44px] py-3 px-5 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-bold rounded-xl text-sm hover:from-emerald-800 hover:to-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 transition-all shadow-lg shadow-emerald-200 flex items-center justify-center gap-2"
         }, _alloE2T("math_create.ui.save_plan_to_resources_2", "💾 Save plan to Resources"))), React.createElement("p", { className: "text-sm text-slate-700", role: "note" }, _alloE2T("math_create.ui.save_plan_stores_the_block_settings", "Save plan stores the block settings. Generated questions, answer keys, and steps save automatically as a separate math resource. Student answers are saved when submitted; unsubmitted answers are not saved.")))
@@ -666,7 +673,7 @@ function _alloE2T(key, fallback, params) {
             if (typeof setMathMode === 'function') setMathMode('Fluency Probes');
             if (typeof setExpandedTools === 'function') setExpandedTools(prev => (Array.isArray(prev) && prev.includes('math')) ? prev : [...(Array.isArray(prev) ? prev : []), 'math']);
             onClose();
-            addToast(t('stem.fluency.panel_opened') || 'Fluency Probes is open in the Math panel. Set the operation and press Start.', 'info');
+            addToast(tr('stem.fluency.panel_opened', 'Fluency Probes is open in the Math panel. Set the operation and press Start.'), 'info');
           },
           className: "min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold bg-white text-indigo-700 border-2 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-all flex items-center gap-2"
         }, "\u23F1\uFE0F " + (t('stem.fluency.probe_button') || 'Fluency Probe')), /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": _alloE2T("math_create.ui.open_assessment_builder", "Open assessment builder"),
@@ -735,7 +742,7 @@ function _alloE2T(key, fallback, params) {
           className: "text-sm font-bold text-indigo-700 w-8 text-center"
         }, mathQuantity))), /*#__PURE__*/React.createElement("button", { type: "button", "aria-label": tr("math.generate_problems_aria", "Generate math problems"),
           onClick: () => {
-            if (_isAiTextBlocked(callGemini)) { addToast(_alloE2T("math_create.ui.ai_text_generation_is_disabled_or", "AI text generation is disabled or locked right now."), 'warning'); return; }
+            if (_isAiTextBlocked(callGemini)) { addToast(tr("math_create.ui.ai_text_generation_is_disabled_or", "AI text generation is disabled or locked right now."), 'warning'); return; }
             // Resolve the mode ONCE and hand it to handleGenerateMath as
             // modeOverride. This button used to stage the mode and navigate to
             // the math view without ever generating — the teacher had to find

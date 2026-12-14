@@ -411,6 +411,15 @@
       area.rows = 8;
       area.setAttribute('aria-label', 'Batch summary as CSV');
       area.value = text;
+      area.addEventListener('keydown', function (ev) {
+        if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          box.hidden = true;
+          var cb = $('copy-batch-csv');
+          if (cb && typeof cb.focus === 'function') cb.focus();
+        }
+      });
       while (box.firstChild) box.removeChild(box.firstChild);
       add(box, area);
       box.hidden = false;
@@ -422,13 +431,32 @@
       if (box) box.hidden = true;
       say('Copied batch CSV summary for ' + count(checked.length, 'file') + '.');
     };
+    var viaTextarea = function () {
+      try {
+        if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+        var prev = doc.activeElement;
+        var ta = el('textarea', 'copy-text');
+        ta.value = String(text);
+        ta.readOnly = true;
+        ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+        doc.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        var copied = false;
+        try { copied = !!doc.execCommand('copy'); } catch (_) { copied = false; }
+        doc.body.removeChild(ta);
+        if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+        return copied;
+      } catch (_) { return false; }
+    };
+    var fallback = function () { if (viaTextarea()) ok(); else manual(); };
     try {
       var clip = win.navigator && win.navigator.clipboard;
-      if (!clip || typeof clip.writeText !== 'function') { manual(); return; }
+      if (!clip || typeof clip.writeText !== 'function') { fallback(); return; }
       var writing = clip.writeText(text);
-      if (!writing || typeof writing.then !== 'function') { manual(); return; }
-      writing.then(ok, manual);
-    } catch (_) { manual(); }
+      if (!writing || typeof writing.then !== 'function') { fallback(); return; }
+      writing.then(ok, fallback);
+    } catch (_) { fallback(); }
   }
   function syncBatchCopyButton() {
     var clearEl = $('clear');

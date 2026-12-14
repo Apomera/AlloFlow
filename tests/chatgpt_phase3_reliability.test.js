@@ -21,14 +21,15 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const dp = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
 const view = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), 'utf8');
 const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8') /* extracted-sources appended 2026-07-20 */ + ['misc_handlers_source.jsx','view_export_preview_source.jsx','udl_chat_source.jsx'].map(f => readFileSync(resolve(process.cwd(), f), 'utf8')).join('\n');
 
 // ── shared: the GeminiGate closure harness (same slice as gemini_pacing_stagger) ──
-const _gs = dp.indexOf('var _GEMINI_MAX_CONCURRENT = 3;');
-const _ge = dp.indexOf('var _pulsePipelineWatchdog');
+const _gs = indexOfOrThrow(dp, 'var _GEMINI_MAX_CONCURRENT = 3;');
+const _ge = indexOfOrThrow(dp, 'var _pulsePipelineWatchdog');
 const gateBlock = dp.slice(_gs, _ge);
 function makeGate() {
   const timers = [];
@@ -94,8 +95,8 @@ describe('#3 — aborted waiters never start', () => {
 });
 
 // ── #6: the recompute helper, extracted with its real normalizer + htmlToPlainText ──
-const _fs = dp.indexOf('const htmlToPlainText = (html) => {');
-const _fe = dp.indexOf('// acceptFixedHtmlDetailed: strict guard', _fs);
+const _fs = indexOfOrThrow(dp, 'const htmlToPlainText = (html) => {');
+const _fe = indexOfOrThrow(dp, '// acceptFixedHtmlDetailed: strict guard', { from: _fs });
 const { _recomputeContentFidelity } = new Function(dp.slice(_fs, _fe) + '\nreturn { _recomputeContentFidelity };')();
 
 describe('#6 — content fidelity is re-measured after html mutations', () => {
@@ -170,16 +171,15 @@ describe('#15 — run identity + honest outcome + honest counters', () => {
 });
 
 // ── #12: intake preflight, extracted from the view with a toast collector ──
-const _ps2 = view.indexOf('const _BATCH_MAX_FILES = 60;');
-const _maxFilesEnd = view.indexOf('\n', view.indexOf('const _BATCH_BROWSER_MAX_FILE_BYTES', _ps2)) + 1;
-const _budgetStart = view.indexOf('const _BATCH_MAX_FILE_BYTES', _maxFilesEnd);
-const _pe2 = view.indexOf('// One file', _budgetStart);
+const _ps2 = indexOfOrThrow(view, 'const _BATCH_MAX_FILES = 60;', { file: 'view_pdf_audit_source.jsx' });
+const _maxFilesEnd = indexOfOrThrow(view, '\n', { from: indexOfOrThrow(view, 'const _BATCH_BROWSER_MAX_FILE_BYTES', { from: _ps2, file: 'view_pdf_audit_source.jsx' }), file: 'view_pdf_audit_source.jsx' }) + 1;
+const _budgetStart = indexOfOrThrow(view, 'const _BATCH_MAX_FILE_BYTES', { from: _maxFilesEnd });
+const _pe2 = indexOfOrThrow(view, '// One file', { from: _budgetStart });
 // The preflight words its toasts through the view's own `__t` (a closure over the host `t` and the
 // module's _pdfSafeT): the real pair is cut from the same source and put in scope.
 const _viewCut = (from, to, after = 0) => {
-  const a = view.indexOf(from, after);
-  const b = a < 0 ? -1 : view.indexOf(to, a + from.length);
-  if (a < 0 || b < 0) throw new Error('view_pdf_audit_source.jsx: anchor not found: ' + (a < 0 ? from : to));
+  const a = indexOfOrThrow(view, from, { from: after, file: 'view_pdf_audit_source.jsx' });
+  const b = indexOfOrThrow(view, to, { from: a + from.length, file: 'view_pdf_audit_source.jsx' });
   return view.slice(a, b);
 };
 const _viewAt = view.indexOf('function PdfAuditView(props) {');
@@ -265,7 +265,7 @@ describe('#12 — batch intake budgets run BEFORE any read', () => {
       setPdfBatchQueue: fn => queued.push(typeof fn === 'function' ? fn([]) : fn),
       runPdfBatchRemediation: ({ resumeQueue }) => expect(resumeQueue).toBe(queued[1]),
     };
-    const source = view.slice(_ps2, view.indexOf('// M24', _pe2));
+    const source = view.slice(_ps2, indexOfOrThrow(view, '// M24', { from: _pe2 }));
     const actions = new Function(...Object.keys(args), _viewTSource + source +
       '\nreturn { pick: _alloEnqueueBatchFilesOwned, folder: _alloLoadDesktopFolder };')(...Object.values(args));
     expect(await actions.pick([makeFile('oversized.pdf', 60), ...files])).toBe(2);
@@ -297,11 +297,11 @@ describe('#13 — ZIP export: collision-safe names + ownership lock', () => {
 });
 
 // ── #16: neutralizer (node exercises the DOMParser-unavailable fallback) + fail-closed sanitizer ──
-const _ns = dp.indexOf('const _neutralizeForAuditFrame = (html) => {');
-const _ne = dp.indexOf('// ── axe-core Accessibility Checker', _ns);
+const _ns = indexOfOrThrow(dp, 'const _neutralizeForAuditFrame = (html) => {');
+const _ne = indexOfOrThrow(dp, '// ── axe-core Accessibility Checker', { from: _ns });
 const _neutralize = new Function(dp.slice(_ns, _ne) + '\nreturn _neutralizeForAuditFrame;')();
-const _ss = dp.indexOf('const _RAWHTML_PURIFY_CFG = {');
-const _se = dp.indexOf('// Best-effort warm-up at module init', _ss);
+const _ss = indexOfOrThrow(dp, 'const _RAWHTML_PURIFY_CFG = {');
+const _se = indexOfOrThrow(dp, '// Best-effort warm-up at module init', { from: _ss });
 const _sanitize = new Function('_ensureDOMPurify', dp.slice(_ss, _se) + '\nreturn _sanitizeRawHtmlBlock;')(() => Promise.resolve(null));
 
 describe('#16 — audit-frame neutralization + pinned engines + fail-closed sanitizer', () => {
@@ -348,8 +348,8 @@ describe('#16 — audit-frame neutralization + pinned engines + fail-closed sani
 });
 
 // ── #17: the archive guard, driven with fake central directories ──
-const _os = dp.indexOf('const _OOXML_MAX_ENTRIES =');
-const _oe = dp.indexOf('const _officeMediaFromPart', _os);
+const _os = indexOfOrThrow(dp, 'const _OOXML_MAX_ENTRIES =');
+const _oe = indexOfOrThrow(dp, 'const _officeMediaFromPart', { from: _os });
 const { _ooxmlGuardArchive } = new Function(dp.slice(_os, _oe) + '\nreturn { _ooxmlGuardArchive };')();
 const fakeZip = (entries) => ({ forEach: (cb) => entries.forEach((e, i) => cb('part' + i, { _data: { uncompressedSize: e } })) });
 const expectArchiveLimit = (fn, message) => {

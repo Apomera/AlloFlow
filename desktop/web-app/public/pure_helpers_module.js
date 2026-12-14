@@ -9,26 +9,32 @@ const repairSourceMarkdown = (rawText, deps) => {
   try { if (window._DEBUG_PURE_HELPERS) console.log("[PureHelpers] repairSourceMarkdown fired"); } catch(_) {}
     if (!rawText) return rawText;
 
-    const bibMatch = rawText.match(/(\n---\n|\n#{2,3} Source Text References)/s);
+    const bibMatch = rawText.match(/(\n---\n|\n#{2,3} (?:Source Text References|Additional sources found))/s);
     let body = bibMatch ? rawText.substring(0, bibMatch.index) : rawText;
     const bib = bibMatch ? rawText.substring(bibMatch.index) : '';
     const trimmedBody = body.trimEnd();
     if (trimmedBody.length > 50) {
+        const bodyForSearch = trimmedBody.replace(/\[[^\]]*\]\((?:[^()\n]|\([^()\n]*\))*\)/g, (m) => ' '.repeat(m.length));
         const lastSentenceEnd = Math.max(
-            trimmedBody.lastIndexOf('.'),
-            trimmedBody.lastIndexOf('!'),
-            trimmedBody.lastIndexOf('?')
+            bodyForSearch.lastIndexOf('.'),
+            bodyForSearch.lastIndexOf('!'),
+            bodyForSearch.lastIndexOf('?')
         );
         if (lastSentenceEnd > 0 && (trimmedBody.length - lastSentenceEnd) < 120) {
-            const afterPunctuation = trimmedBody.substring(lastSentenceEnd + 1).trim();
+            const afterPunctuation = trimmedBody.substring(lastSentenceEnd + 1)
+                .replace(/\[Your document \d+\]/gi, '')
+                .replace(/\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\((?:[^()\n]|\([^()\n]*\))*\)/g, '')
+                .replace(/`[^`\n]+`/g, '')
+                .trim();
             if (afterPunctuation.length > 5 && !/[.!?]/.test(afterPunctuation)) {
-                body = trimmedBody.substring(0, lastSentenceEnd + 1);
+                const citeTail = trimmedBody.substring(lastSentenceEnd + 1).match(/^(?:[ \t]*(?:\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\((?:[^()\n]|\([^()\n]*\))*\)|\[Your document \d+\]))+/i);
+                body = trimmedBody.substring(0, lastSentenceEnd + 1 + (citeTail ? citeTail[0].length : 0));
             }
         }
     }
     rawText = body + bib;
 
-    rawText = rawText.replace(/([.!?])\s*(#{1,6}\s+)/g, '$1\n\n$2');
+    rawText = rawText.replace(/([.!?])((?:\s*\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\((?:[^()\n]|\([^()\n]*\))*\))*)\s*(#{1,6}\s+)/g, '$1$2\n\n$3');
 
     let lines = rawText.split('\n');
     let titleProcessed = false;

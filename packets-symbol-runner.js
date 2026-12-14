@@ -869,6 +869,8 @@
     };
     addBtn.addEventListener('click', commit);
     inp.addEventListener('keydown', function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return;
+      if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (ev.key === 'Enter') {
         ev.preventDefault();
         commit();
@@ -904,7 +906,88 @@
     quantity_stroop: 'packets-math-teach.html',
     number_size_stroop: 'packets-math-teach.html',
   };
+  var SR_LITERACY_MODES = {
+    confusable_letters: 1, letters_lower: 1, letters_upper: 1, letter_sounds: 1,
+    bigrams_rimes: 1, vowel_teams_r: 1, sight_words: 1, sight_words_g1: 1,
+    sight_words_g2_3: 1, multisyllable_words: 1, morpheme_chunks: 1, custom: 1
+  };
+  function syncLiteracyDiLinks() {
+    if (!diScriptBtn || !diScriptBtn.parentNode) return;
+    var isCheck = packetModeValue() === 'check';
+    var hasCustom = !!(customInput && customInput.value && customInput.value.trim());
+    var modeId = !hasCustom && modeSelect ? String(modeSelect.value || '') : 'custom';
+    var isLiteracyMode = !!(modeId && Object.prototype.hasOwnProperty.call(SR_LITERACY_MODES, modeId));
+    var blendLink = $('sr-teach-blend');
+    var cardsLink = $('sr-word-cards-di');
+    if (isCheck || !isLiteracyMode) {
+      if (blendLink) blendLink.hidden = true;
+      if (cardsLink) cardsLink.hidden = true;
+      return;
+    }
+    var pool = currentPool();
+    var words = [];
+    var seen = Object.create(null);
+    var alphaCount = 0;
+    var mathLike = false;
+    pool.forEach(function (sym) {
+      var cand = String((sym && (sym.answer || sym.display)) || '').trim();
+      if (!cand) return;
+      if (/[0-9+\-\u2212\u00d7\u00f7=<>]/.test(cand)) { mathLike = true; return; }
+      if (/^[A-Za-z][A-Za-z'-]{0,23}$/.test(cand)) alphaCount++;
+      if (/^[A-Za-z][A-Za-z'-]{1,23}$/.test(cand)) {
+        var low = cand.toLowerCase();
+        if (!seen[low] && words.length < 16) {
+          seen[low] = true;
+          words.push(cand);
+        }
+      }
+    });
+    if (mathLike && !alphaCount) {
+      if (blendLink) blendLink.hidden = true;
+      if (cardsLink) cardsLink.hidden = true;
+      return;
+    }
+    if (!blendLink) {
+      blendLink = doc.createElement('a');
+      blendLink.id = 'sr-teach-blend';
+      blendLink.className = 'btn btn-small no-print';
+      blendLink.target = '_blank';
+      blendLink.rel = 'noopener';
+      blendLink.setAttribute('data-sr-teach-blend', '1');
+      if (diScriptBtn.nextSibling) diScriptBtn.parentNode.insertBefore(blendLink, diScriptBtn.nextSibling);
+      else diScriptBtn.parentNode.appendChild(blendLink);
+    }
+    if (words.length >= 2) {
+      blendLink.hidden = false;
+      blendLink.textContent = 'Teach & blend words';
+      blendLink.href = 'packets-make.html#rehearse=' + encodeURIComponent(words.slice(0, 12).join(',')) + '&teach=words';
+    } else if (alphaCount > 0) {
+      blendLink.hidden = false;
+      blendLink.textContent = 'Teach sounds (Watch \u00b7 Say \u00b7 Try)';
+      blendLink.href = 'packets-make.html#teach=1';
+    } else {
+      blendLink.hidden = true;
+    }
+    if (!cardsLink) {
+      cardsLink = doc.createElement('a');
+      cardsLink.id = 'sr-word-cards-di';
+      cardsLink.className = 'btn btn-small no-print';
+      cardsLink.target = '_blank';
+      cardsLink.rel = 'noopener';
+      cardsLink.setAttribute('data-sr-word-cards-di', '1');
+      cardsLink.textContent = 'Word-Card DI drill';
+      if (blendLink.nextSibling) diScriptBtn.parentNode.insertBefore(cardsLink, blendLink.nextSibling);
+      else diScriptBtn.parentNode.appendChild(cardsLink);
+    }
+    if (words.length >= 2) {
+      cardsLink.hidden = false;
+      cardsLink.href = 'packets-present-export.html#words=' + encodeURIComponent(words.join(',')) + '&script=1';
+    } else {
+      cardsLink.hidden = true;
+    }
+  }
   function syncMathTeachLiveLink() {
+    syncLiteracyDiLinks();
     if (!teachMathLiveBtn) return;
     var isCheck = packetModeValue() === 'check';
     var hasCustom = !!(customInput && customInput.value && customInput.value.trim());
@@ -914,6 +997,56 @@
       : '';
     teachMathLiveBtn.hidden = isCheck || !href;
     teachMathLiveBtn.href = href || 'packets-math-teach.html';
+    var srLbLink = $('sr-lesson-block-link');
+    if (!srLbLink && !isCheck && href && teachMathLiveBtn.parentNode) {
+      srLbLink = document.createElement('a');
+      srLbLink.id = 'sr-lesson-block-link';
+      srLbLink.className = 'btn';
+      srLbLink.target = '_blank';
+      srLbLink.rel = 'noopener';
+      srLbLink.setAttribute('data-sr-lesson-block', '1');
+      srLbLink.textContent = 'Launch Math Fluency Block';
+      teachMathLiveBtn.parentNode.insertBefore(srLbLink, teachMathLiveBtn.nextSibling);
+    }
+    if (srLbLink) {
+      srLbLink.hidden = isCheck || !href;
+      if (!isCheck && href) {
+        var srSteps = [
+          '5 | Explicit Math Fact Teaching | math | Model derived strategy + 3s Cover & Ask',
+          '5 | Open Number Line Visual | number_line | Connect rapid facts to number-line jumps',
+          '5 | 1-Minute Math Quick Check | math_check | Independent fluency check'
+        ];
+        srLbLink.href = 'packets-lesson-block.html#title=' + encodeURIComponent('Quick Naming Math Fluency Block') + '&steps=' + encodeURIComponent(srSteps.join('\n'));
+      }
+    }
+    var srOqLink = $('sr-offline-quiz-link');
+    if (!srOqLink && !isCheck && teachMathLiveBtn.parentNode) {
+      srOqLink = document.createElement('a');
+      srOqLink.id = 'sr-offline-quiz-link';
+      srOqLink.className = 'btn';
+      srOqLink.target = '_blank';
+      srOqLink.rel = 'noopener';
+      srOqLink.setAttribute('data-sr-offline-quiz', '1');
+      srOqLink.textContent = 'Offline / paper exit ticket';
+      var srOqAfter = srLbLink || teachMathLiveBtn;
+      srOqAfter.parentNode.insertBefore(srOqLink, srOqAfter.nextSibling);
+    }
+    if (srOqLink) {
+      srOqLink.hidden = isCheck;
+      if (!isCheck) {
+        var srQuizLines = href
+          ? [
+              'What is 7 + 8? | *15 | 14 | 16 | 13',
+              'What is 13 - 6? | *7 | 8 | 6 | 9',
+              'What is 6 x 7? | *42 | 36 | 48 | 49'
+            ]
+          : [
+              'Read each target symbol or letter from today’s set smoothly and accurately.',
+              'Circle or write two tricky look-alike symbols (such as b/d or p/q) and say each sound aloud.'
+            ];
+        srOqLink.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent('Quick Naming Fluency Exit Ticket') + '&form-lines=' + encodeURIComponent(srQuizLines.join('\n'));
+      }
+    }
   }
   function drawModeLine() {
     syncSetChooser();
@@ -3195,6 +3328,7 @@
           drawModeLine();
         }
         drawCustomChips();
+        syncLiteracyDiLinks();
         syncAutoTitle(false);
       });
       customInput.addEventListener('change', function () {
@@ -3203,6 +3337,7 @@
           drawModeLine();
         }
         drawCustomChips();
+        syncLiteracyDiLinks();
         syncAutoTitle(false);
         savePreferences();
         loadMyWordsPictures().then(function () {

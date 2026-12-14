@@ -18,6 +18,7 @@
 
 import fs from 'node:fs';
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const SRC_PATH = 'stem_lab/stem_tool_punnett.js';
 let built;
@@ -35,17 +36,14 @@ function dist(qs) {
 
 beforeAll(() => {
   const src = fs.readFileSync(SRC_PATH, 'utf8').replace(/\r\n/g, '\n');
-  const hStart = src.indexOf('  function punnettRotateQuestion(q, seedIdx) {');
-  const hEnd = src.indexOf('  var CHALLENGE_QS = {');
-  const cEnd = src.indexOf('\n  };', hEnd);
-  const bStart = src.indexOf('  var BATTLE_QS = [');
-  const bEnd = src.indexOf('\n  ];', bStart);
-  if (hStart < 0 || hEnd < 0 || bStart < 0) throw new Error('punnett source markers not found');
+  const helperSrc = sliceBetween(src, '  function punnettRotateQuestion(q, seedIdx) {', '  var CHALLENGE_QS = {', { file: SRC_PATH, label: 'punnettRotateQuestion' });
+  const challengeSrc = sliceBetween(src, '  var CHALLENGE_QS = {', '\n  };', { file: SRC_PATH, label: 'CHALLENGE_QS', includeEnd: true });
+  const battleSrc = sliceBetween(src, '  var BATTLE_QS = [', '\n  ];', { file: SRC_PATH, label: 'BATTLE_QS', includeEnd: true });
 
   built = new Function(
-    src.slice(hStart, hEnd) + '\n' +
-    src.slice(hEnd, cEnd + 5) + '\n' +
-    src.slice(bStart, bEnd + 5) + '\n' +
+    helperSrc + '\n' +
+    challengeSrc + '\n' +
+    battleSrc + '\n' +
     'return {' +
     '  authored: { CHALLENGE_QS: CHALLENGE_QS, BATTLE_QS: BATTLE_QS },' +
     '  rotated: { CHALLENGE_QS: punnettRotateBank(CHALLENGE_QS), BATTLE_QS: punnettRotateBank(BATTLE_QS) },' +

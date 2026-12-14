@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -41,7 +42,7 @@ describe('Code.gs — sharePortalReleasedEvaluation', () => {
   });
 
   it('strengths come first and are the evaluator\'s own words, never generated', () => {
-    const docFn = gs.slice(gs.indexOf('function buildReleasedEvaluationDoc_'));
+    const docFn = sliceBetween(gs, 'function buildReleasedEvaluationDoc_', null);
     const strengthsAt = docFn.indexOf('Your strengths');
     const ratingsAt = docFn.indexOf('Your overall rating, in plain language');
     const growthAt = docFn.indexOf('Growth focus');
@@ -102,13 +103,13 @@ describe('Code.gs — 2026-08-16 refinement batch', () => {
     // sanitizeStoredWorkspace_ rebuilds every teacher through sanitizeTeacher_
     // at commit time — a field missing there evaporates before reaching disk
     // (this is exactly how the first releasedDoc write was silently lost).
-    const sanitizer = gs.slice(gs.indexOf('function sanitizeTeacher_'), gs.indexOf('function sanitizeReleasedDoc_'));
+    const sanitizer = sliceBetween(gs, 'function sanitizeTeacher_', 'function sanitizeReleasedDoc_');
     expect(sanitizer).toMatch(/releasedDoc:sanitizeReleasedDoc_\(v\.releasedDoc\)/);
     expect(sanitizer).toMatch(/educatorStatement:sanitizeEducatorStatement_\(v\.educatorStatement\)/);
   });
 
   it('persists bounded server-owned ACL evidence and a durable release registry', () => {
-    const releasedDocSanitizer = gs.slice(gs.indexOf('function sanitizeReleasedDoc_'), gs.indexOf('function sanitizeEducatorStatement_'));
+    const releasedDocSanitizer = sliceBetween(gs, 'function sanitizeReleasedDoc_', 'function sanitizeEducatorStatement_');
     expect(releasedDocSanitizer).toMatch(/grants/);
     expect(releasedDocSanitizer).toMatch(/aclVerifiedAt/);
     expect(releasedDocSanitizer).toMatch(/aclMode/);
@@ -136,19 +137,19 @@ describe('Code.gs — 2026-08-16 refinement batch', () => {
   it('the released-summary open receipt is teacher-only and honestly labeled', () => {
     expect(gs).toMatch(/function recordReleasedSummaryOpened\(request\)/);
     expect(gs).toMatch(/Educator opened the released summary link/);
-    const fn = gs.slice(gs.indexOf('function recordReleasedSummaryOpened'), gs.indexOf('function getPortalSetupHealth'));
+    const fn = sliceBetween(gs, 'function recordReleasedSummaryOpened', 'function getPortalSetupHealth');
     expect(fn).toMatch(/actor\.role !== 'teacher'/);
   });
 
   it('setup health is admin-only and reports counts, never member emails', () => {
-    const fn = gs.slice(gs.indexOf('function getPortalSetupHealth'), gs.indexOf('/* ---------------- district administrator operations ---------------- */'));
+    const fn = sliceBetween(gs, 'function getPortalSetupHealth', '/* ---------------- district administrator operations ---------------- */');
     expect(fn).toMatch(/requireAdmin_\(\)/);
     expect(fn).toMatch(/educatorsWithoutMemberAccount/);
     expect(fn).not.toMatch(/m\.email|member\.email|\.email\b.*push/);
   });
 
   it('notification email uses only the validated generic portal root', () => {
-    const fn = gs.slice(gs.indexOf('function notificationPortalBody_'), gs.indexOf('function notificationAuditEntry_'));
+    const fn = sliceBetween(gs, 'function notificationPortalBody_', 'function notificationAuditEntry_');
     expect(fn).toMatch(/var url = safePortalUrl_\(configured \|\| fallback\)/);
     expect(fn).toMatch(/\+ url;/);
     expect(fn).toMatch(/no evaluation content, ratings, evidence, comments, educator name, or record identifier/);
@@ -156,7 +157,7 @@ describe('Code.gs — 2026-08-16 refinement batch', () => {
   });
 
   it('the summary leads with the educator\'s own words and mines published walkthroughs only', () => {
-    const docFn = gs.slice(gs.indexOf('function buildReleasedEvaluationDoc_'));
+    const docFn = sliceBetween(gs, 'function buildReleasedEvaluationDoc_', null);
     const ownWordsAt = docFn.indexOf('In your own words');
     const strengthsAt = docFn.indexOf('Your strengths');
     expect(ownWordsAt).toBeGreaterThan(-1);

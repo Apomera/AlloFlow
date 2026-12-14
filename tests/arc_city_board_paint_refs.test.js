@@ -12,6 +12,7 @@
 // that turn the defs on and off.
 import { describe, it, expect, afterEach } from 'vitest';
 import { render } from './helpers/arc_harness.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 function all(tree, pred) {
   const out = [];
@@ -149,7 +150,7 @@ describe('Arc City — the board pins its own theme variables for every theme', 
     expect(sheet).toContain('.theme-dark #allo-arccity-root{');
     expect(sheet).toContain('.theme-contrast #allo-arccity-root{');
     for (const sel of ['.theme-dark #allo-arccity-root{', '.theme-contrast #allo-arccity-root{']) {
-      const block = sheet.slice(sheet.indexOf(sel), sheet.indexOf('}', sheet.indexOf(sel)));
+      const block = sliceBetween(sheet, sel, '}', { label: sel + ' CSS block' });
       expect(block, sel + ' must set its own ink').toMatch(/--allo-stem-text:/);
       expect(block, sel + ' must set its own canvas').toMatch(/--allo-stem-canvas:/);
     }
@@ -158,7 +159,7 @@ describe('Arc City — the board pins its own theme variables for every theme', 
   it('gives the dark theme LIGHT ink, not the light-theme fallback', () => {
     render(state());
     const sheet = css();
-    const block = sheet.slice(sheet.indexOf('.theme-dark #allo-arccity-root{'));
+    const block = sliceBetween(sheet, '.theme-dark #allo-arccity-root{', '}', { label: 'dark theme CSS block' });
     const ink = (block.match(/--allo-stem-text:(#[0-9a-f]{6})/i) || [])[1];
     const canvas = (block.match(/--allo-stem-canvas:(#[0-9a-f]{6})/i) || [])[1];
     expect(ink).toBeTruthy();
@@ -248,7 +249,7 @@ describe('Arc City board — information-bearing marks keep 3:1 as DRAWN', () =>
     const sel = theme === 'light' ? '#allo-arccity-root{' : '.theme-' + theme + ' #allo-arccity-root{';
     const at = sheet.indexOf(sel);
     if (at === -1) return null;
-    const block = sheet.slice(at, sheet.indexOf('}', at));
+    const block = sheet.slice(at, indexOfOrThrow(sheet, '}', { from: at, label: sel + ' closing brace' }));
     const m = block.match(/--allo-stem-text:(#[0-9a-fA-F]{6})/);
     return m ? m[1].toLowerCase() : null;
   }
@@ -371,7 +372,7 @@ describe('Arc City battle board — its marks hold up as DRAWN', () => {
     const sel = theme === 'light' ? '#allo-arccity-root{' : '.theme-' + theme + ' #allo-arccity-root{';
     const at = sheet.indexOf(sel);
     if (at === -1) return null;
-    const block = sheet.slice(at, sheet.indexOf('}', at));
+    const block = sheet.slice(at, indexOfOrThrow(sheet, '}', { from: at, label: sel + ' closing brace' }));
     const m = block.match(/--allo-stem-text:(#[0-9a-fA-F]{6})/);
     return m ? m[1].toLowerCase() : null;
   }

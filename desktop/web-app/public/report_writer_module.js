@@ -6907,6 +6907,50 @@ Return ONLY valid JSON:
             }
         };
 
+        const sanitizeHtml = (rawDocHtml) => {
+            const s = String(rawDocHtml == null ? '' : rawDocHtml);
+            if (!s) return '';
+            const allowedSvg = new Set(['svg', 'g', 'line', 'rect', 'circle', 'ellipse', 'polygon', 'polyline', 'path', 'text', 'tspan', 'title', 'desc', 'defs', 'clippath']);
+            if (typeof DOMParser !== 'undefined') {
+                try {
+                    const doc = new DOMParser().parseFromString(s, 'text/html');
+                    doc.querySelectorAll('script,iframe,frame,frameset,object,embed,form,link,base,noscript,template,math,animate,animateMotion,animateTransform,set,discard,foreignObject,use').forEach(node => node.remove());
+                    doc.querySelectorAll('meta').forEach(node => {
+                        const he = String(node.getAttribute('http-equiv') || '').trim().toLowerCase();
+                        if (he && he !== 'content-security-policy' && he !== 'x-ua-compatible') node.remove();
+                    });
+                    doc.querySelectorAll('style').forEach(node => {
+                        const css = String(node.textContent || '')
+                            .replace(/@import\b(?:[^;"']|"[^"]*"|'[^']*')*(?:;|["'][\s\S]*)?/gi, '')
+                            .replace(/url\(\s*(?!["']?\s*(?:data:|#))[^)]*\)?/gi, 'none')
+                            .replace(/expression\s*\([^)]*\)/gi, 'none');
+                        if (!css || /<\/\s*style\b|<!--|<\s*\/?\s*[a-z!?]/i.test(css)) node.remove();
+                        else if (css !== node.textContent) node.textContent = css;
+                    });
+                    doc.querySelectorAll('svg *').forEach(node => {
+                        if (!allowedSvg.has(String(node.localName || node.tagName || '').toLowerCase())) node.remove();
+                    });
+                    doc.querySelectorAll('*').forEach(el => {
+                        const inSvg = String(el.localName || el.tagName || '').toLowerCase() === 'svg' || !!(el.closest && el.closest('svg'));
+                        Array.from(el.attributes || []).forEach(attr => {
+                            const name = attr.name.toLowerCase();
+                            const compact = String(attr.value || '').replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '').toLowerCase();
+                            const isUrlAttr = /^(?:href|xlink:href|src|action|formaction|data|poster|background|cite|lowsrc|dynsrc)$/.test(name);
+                            const safeDataImg = !inSvg && (name === 'src' || name === 'poster') && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i.test(compact);
+                            if (name.startsWith('on') || name === 'srcdoc' || name === 'srcset' || name === 'autofocus' || name === 'formaction' || name === 'action' || (inSvg && (name === 'href' || name === 'xlink:href' || name === 'src'))) {
+                                el.removeAttribute(attr.name);
+                            } else if (isUrlAttr && (/^(?:javascript|vbscript):/.test(compact) || (compact.startsWith('data:') && !safeDataImg))) {
+                                el.removeAttribute(attr.name);
+                            } else if (name === 'style' && /(?:@import|expression\s*\(|javascript:|vbscript:|url\s*\()/i.test(String(attr.value || ''))) {
+                                el.removeAttribute(attr.name);
+                            }
+                        });
+                    });
+                    return '<!doctype html>' + doc.documentElement.outerHTML;
+                } catch (_) {}
+            }
+            return '<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><pre>' + escapeHtml(s) + '</pre></body></html>';
+        };
         const printReport = async () => {
             if (!requireFormalExportReady()) return;
             if (!(await allowReadableExportAsync('print'))) return;
@@ -6915,13 +6959,13 @@ Return ONLY valid JSON:
             try {
                 w = window.open('', '_blank');
                 if (!w) {
-                    const downloaded = typeof downloadHtmlFile === 'function' ? downloadHtmlFile(html, 'CONFIDENTIAL-evaluation-report-printable.html') : false;
+                    const downloaded = typeof downloadHtmlFile === 'function' ? downloadHtmlFile(sanitizeHtml(html), 'CONFIDENTIAL-evaluation-report-printable.html') : false;
                     if (addToast) addToast(downloaded ? __alloT('report_writer.toast_popup_blocked_downloaded_html', 'Pop-ups were blocked — downloaded printable HTML file instead.') : __alloT('report_writer.toast_the_print_window_was_blocked_allow', 'The print window was blocked. Allow pop-ups and try again.'), downloaded ? 'info' : 'error');
                     return downloaded;
                 }
                 try { if (window.AlloModules?.SensitiveWorkspace?.registerDetachedWindow) window.AlloModules.SensitiveWorkspace.registerDetachedWindow(w); } catch (_) {}
                 try { w.opener = null; } catch { /* browser may prevent opener reassignment */ }
-                w.document.write(html);
+                w.document.write(sanitizeHtml(html));
                 w.document.close();
                 w.print();
                 started = true;

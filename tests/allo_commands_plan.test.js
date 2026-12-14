@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
 import { readFileSync } from './helpers/host_source.js';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 let AC;
 beforeAll(() => {
@@ -685,29 +686,27 @@ describe('AlloBot hands-free agent button', () => {
     expect(src).toContain('aria-pressed');
     // Talk owns command listening only. Legacy free-form dictation must be
     // entered explicitly so two recognizers never compete for the microphone.
-    const talk = src.slice(src.indexOf('chat_talk'), src.indexOf('</button>', src.indexOf('chat_talk')));
+    const talk = sliceBetween(src, 'chat_talk', '</button>', { file: 'view_misc_modals_source.jsx' });
     expect(talk).toContain('setIsConversationMode(false);');
     expect(talk).not.toContain('setIsDictationMode(true)');
   });
 
   it('hands microphone ownership to command mode before Talk starts', () => {
     const src = readFileSync('view_misc_modals_source.jsx', 'utf-8');
-    const helper = src.slice(src.indexOf('const stopLegacyDictation'), src.indexOf('const closeGuide'));
+    const helper = sliceBetween(src, 'const stopLegacyDictation', 'const closeGuide', { file: 'view_misc_modals_source.jsx' });
     expect(helper).toContain('stopActiveDictation(true)');
     expect(helper).toContain('setIsDictationMode(false)');
 
-    const start = src.indexOf('chat_talk');
-    const talk = src.slice(start, src.indexOf('</button>', start));
+    const talk = sliceBetween(src, 'chat_talk', '</button>', { file: 'view_misc_modals_source.jsx' });
     expect(talk.indexOf('stopLegacyDictation();')).toBeLessThan(talk.indexOf('onToggleVoiceAgent()'));
   });
 
   it('stops legacy dictation when Talk is paused or the guide closes', () => {
     const src = readFileSync('view_misc_modals_source.jsx', 'utf-8');
-    const pauseStart = src.indexOf('chat_talk_pause');
-    const pause = src.slice(pauseStart, src.indexOf('</button>', pauseStart));
+    const pause = sliceBetween(src, 'chat_talk_pause', '</button>', { file: 'view_misc_modals_source.jsx' });
     expect(pause.indexOf('stopLegacyDictation();')).toBeLessThan(pause.indexOf('window.__alloVoiceLoop'));
 
-    const close = src.slice(src.indexOf('const closeGuide'), src.indexOf('React.useEffect', src.indexOf('const closeGuide')));
+    const close = sliceBetween(src, 'const closeGuide', 'React.useEffect', { file: 'view_misc_modals_source.jsx' });
     expect(close).toContain('stopLegacyDictation();');
     expect(close).toContain('setIsConversationMode(false);');
     expect((src.match(/onClick={closeGuide}/g) || []).length).toBe(2);
@@ -718,7 +717,7 @@ describe('AlloBot hands-free agent button', () => {
   // re-tap; wake-word standby keeps the mic hot. Neither is a pause.
   it('pause releases the microphone and keeps the session, resume re-acquires it', () => {
     const src = readFileSync('allo_commands_source.jsx', 'utf-8');
-    const pause = src.slice(src.indexOf('const pause = '), src.indexOf('const resume = async'));
+    const pause = sliceBetween(src, 'const pause = ', 'const resume = async', { file: 'allo_commands_source.jsx' });
     // Tracks are STOPPED, not merely disabled — the dark browser indicator is
     // the honest signal. A muted-but-held mic is not a pause a teacher trusts.
     expect(pause).toContain('whisperState.stream.getTracks().forEach');
@@ -727,7 +726,7 @@ describe('AlloBot hands-free agent button', () => {
     expect(pause).toContain('whisperState.src.disconnect()');
     // The session survives: nothing here calls stop().
     expect(pause).not.toMatch(/\bstop\(["']/);
-    const resume = src.slice(src.indexOf('const resume = async'), src.indexOf('  return {\n    start,'));
+    const resume = sliceBetween(src, 'const resume = async', '  return {\n    start,', { file: 'allo_commands_source.jsx' });
     expect(resume).toContain('navigator.mediaDevices.getUserMedia');
     expect(resume).toContain('src2.connect(whisperState.proc)');
     // A failed resume stays honestly paused instead of pretending to listen.
@@ -741,7 +740,7 @@ describe('AlloBot hands-free agent button', () => {
     expect(src).toContain('if (paused) { seg.reset(); return; }');     // whisper drops frames
     // "pause listening" is handled next to the kill phrase, before routing,
     // so it can never be swallowed as a command.
-    const handler = src.slice(src.indexOf('const handleUtterance'), src.indexOf('const startWhisperEngine'));
+    const handler = sliceBetween(src, 'const handleUtterance', 'const startWhisperEngine', { file: 'allo_commands_source.jsx' });
     const stopRoute = handler.indexOf('stop listening|stop voice');
     const pauseRoute = handler.indexOf('const pauseRequest =');
     const kernelRoute = handler.indexOf('commandKernel.handleUtterance(');
@@ -808,8 +807,8 @@ describe('voice loop spoken replies and language', () => {
     // Also guards `paused` as of the momentary-pause work — the mic must not
     // auto-restart while the user has deliberately paused it.
     expect(mod).toMatch(/if \(active && !speaking && !paused\) \{/);
-    const speak = mod.slice(mod.indexOf('const speakNow'), mod.indexOf('const announce'));
-    const inputBoundary = mod.slice(mod.indexOf('const suspendInputForOutput'), mod.indexOf('const cancelRoute'));
+    const speak = sliceBetween(mod, 'const speakNow', 'const announce', { file: 'allo_commands_source.jsx' });
+    const inputBoundary = sliceBetween(mod, 'const suspendInputForOutput', 'const cancelRoute', { file: 'allo_commands_source.jsx' });
     // Starting a reply suspends either the shared recognizer or the legacy
     // fallback through the same engine-neutral boundary.
     expect(speak).toContain('startBargeWatch();');
@@ -1058,7 +1057,7 @@ describe('model cache', () => {
 
   it('replies prefer Kokoro (neural, on-device) and only fall back to speechSynthesis', () => {
     const mod = readFileSync('allo_commands_source.jsx', 'utf-8');
-    const speak = mod.slice(mod.indexOf('const speakReply'), mod.indexOf('const announce'));
+    const speak = sliceBetween(mod, 'const speakReply', 'const announce', { file: 'allo_commands_source.jsx' });
     // Kokoro executes first; the browser helper may be declared earlier, but
     // is invoked only when Kokoro is unavailable or fails.
     const kokoroBranch = speak.indexOf('window._kokoroTTS && window._kokoroTTS.ready');
@@ -1162,8 +1161,7 @@ describe('model cache', () => {
 
   it('voice loop auto-policy hook exists and stays silent on failure', () => {
     const mod = readFileSync('allo_commands_source.jsx', 'utf-8');
-    const hookStart = mod.indexOf('Policy \'auto\': first voice use');
-    const hook = mod.slice(hookStart, mod.indexOf('const standbyWanted', hookStart));
+    const hook = sliceBetween(mod, 'Policy \'auto\': first voice use', '// Bound the on-device probe.', { file: 'allo_commands_source.jsx' });
     expect(hook).toContain('_modelPolicy() === "auto"');
     expect(hook).toContain('modelCache.hasWhisper(whisperProfile)');
     expect(hook).toMatch(/catch\(function \(_\) \{\}\)/);
@@ -1288,7 +1286,7 @@ describe('navigation intent lane', () => {
   });
   it('the chat fast path runs BEFORE the preview router, uses whereIs, and calls no AI', () => {
     const src = readFileSync('udl_chat_source.jsx', 'utf-8');
-    const lane = src.slice(src.indexOf('detectNavigationIntent'), src.indexOf('routeUtterance(_alloCmdCtx(), _rawUtter'));
+    const lane = sliceBetween(src, 'detectNavigationIntent', 'routeUtterance(_alloCmdCtx(), _rawUtter', { file: 'udl_chat_source.jsx' });
     expect(lane.length).toBeGreaterThan(0); // nav lane sits above the preview router
     expect(lane).toContain('_navCtx.whereIs(_nav.target)');
     expect(lane).not.toContain('callGemini'); // pure local DOM pointing — works with student AI off

@@ -329,3 +329,145 @@ describe('real pdf-lib documents', () => {
     expect(result.findings).toEqual([expect.objectContaining({ type: 'additional-actions', count: 1 })]);
   });
 });
+
+function buildRawPdf(objects, { rootRef = '1 0 R', freeIds = [] } = {}) {
+  const parts = ['%PDF-1.4\n'];
+  let offset = parts[0].length;
+  const maxId = Math.max(0, ...objects.map(o => o.id), ...freeIds);
+  const table = new Array(maxId + 1).fill(null);
+  for (const obj of objects) {
+    table[obj.id] = { offset, gen: obj.gen || 0, free: false };
+    const chunk = `${obj.id} ${obj.gen || 0} obj\n${obj.body}\nendobj\n`;
+    parts.push(chunk);
+    offset += chunk.length;
+  }
+  const xrefOffset = offset;
+  const xref = [`xref\n0 ${maxId + 1}\n`];
+  xref.push('0000000000 65535 f \n');
+  for (let id = 1; id <= maxId; id++) {
+    const entry = table[id];
+    if (entry) xref.push(`${String(entry.offset).padStart(10, '0')} ${String(entry.gen).padStart(5, '0')} n \n`);
+    else xref.push('0000000000 00000 f \n');
+  }
+  xref.push(`trailer\n<< /Size ${maxId + 1} /Root ${rootRef} >>\nstartxref\n${xrefOffset}\n%%EOF\n`);
+  parts.push(xref.join(''));
+  return Buffer.from(parts.join(''), 'latin1').toString('base64');
+}
+
+describe('dangling catalog /Outlines indirect refs (Google Slides xref quirk)', () => {
+  it('excuses a cleanly absent catalog /Outlines ref on an unencrypted, cleanly parsed PDF', async () => {
+    const doc = await buildPdf((d) => {
+      d.catalog.set(name('Outlines'), PDF.PDFRef.of(99, 0));
+    });
+    const bytes = await doc.save({ useObjectStreams: false });
+    const reloaded = await PDF.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    expect(scanReal(reloaded)).toMatchObject(CLEAN);
+  });
+
+  it('excuses an explicit indirect PDFNull catalog /Outlines target', async () => {
+    const doc = await buildPdf((d) => {
+      d.catalog.set(name('Outlines'), d.context.register(PDF.PDFNull));
+    });
+    const bytes = await doc.save({ useObjectStreams: false });
+    const reloaded = await PDF.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    expect(scanReal(reloaded)).toMatchObject(CLEAN);
+  });
+
+  it('still fails closed when the /Outlines object exists with corrupt syntax (PDFInvalidObject)', async () => {
+    const raw = buildRawPdf([
+      { id: 1, body: '<< /Type /Catalog /Pages 3 0 R /Outlines 2 0 R >>' },
+      { id: 2, body: '<< /Type /Outlines /First << /Title (Evil) /A << /S /JavaScript /JS (app.alert(1)) >> >> /Count 1' },
+      { id: 3, body: '<< /Type /Pages /Kids [4 0 R] /Count 1 >>' },
+      { id: 4, body: '<< /Type /Page /Parent 3 0 R /MediaBox [0 0 300 300] >>' },
+    ]);
+    const doc = await PDF.PDFDocument.load(raw, { ignoreEncryption: true, updateMetadata: false });
+    expect(scanReal(doc)).toMatchObject({ complete: false, unexaminedStructures: 1 });
+  });
+
+  it('still fails closed when an unparseable /ObjStm (/LZWDecode) coexists with dangling /Outlines', async () => {
+    const raw = buildRawPdf([
+      { id: 1, body: '<< /Type /Catalog /Pages 3 0 R /Outlines 2 0 R >>' },
+      { id: 3, body: '<< /Type /Pages /Kids [4 0 R] /Count 1 >>' },
+      { id: 4, body: '<< /Type /Page /Parent 3 0 R /MediaBox [0 0 300 300] >>' },
+      { id: 5, body: '<< /Type /ObjStm /N 1 /First 5 /Filter /LZWDecode /Length 10 >>\nstream\n1234567890\nendstream' },
+    ], { freeIds: [2] });
+    const doc = await PDF.PDFDocument.load(raw, { ignoreEncryption: true, updateMetadata: false });
+    expect(scanReal(doc)).toMatchObject({ complete: false, unexaminedStructures: 1 });
+  });
+
+  it('still fails closed on generation-number mismatch (/Outlines 2 0 R while 2 1 obj exists)', async () => {
+    const raw = buildRawPdf([
+      { id: 1, body: '<< /Type /Catalog /Pages 3 0 R /Outlines 2 0 R >>' },
+      { id: 2, gen: 1, body: '<< /Type /Outlines /First << /Title (Sneaky) /A << /S /JavaScript /JS (app.alert(1)) >> >> /Count 1 >>' },
+      { id: 3, body: '<< /Type /Pages /Kids [4 0 R] /Count 1 >>' },
+      { id: 4, body: '<< /Type /Page /Parent 3 0 R /MediaBox [0 0 300 300] >>' },
+    ]);
+    const doc = await PDF.PDFDocument.load(raw, { ignoreEncryption: true, updateMetadata: false });
+    expect(scanReal(doc)).toMatchObject({ complete: false, unexaminedStructures: 1 });
+  });
+
+  it('still detects active content inside a valid FlateDecode /ObjStm bookmark', async () => {
+    const doc = await buildPdf((d, page) => {
+      addOutline(d, page, [{ title: 'Trigger', action: { S: 'JavaScript', JS: PDF.PDFString.of('app.alert(1)') } }]);
+    });
+    const bytes = await doc.save({ useObjectStreams: true });
+    const reloaded = await PDF.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    const result = scanReal(reloaded);
+    expect(result).toMatchObject({ complete: true, unexaminedStructures: 0, any: true });
+    expect(result.findings).toContainEqual(expect.objectContaining({ type: 'javascript' }));
+  });
+
+  it('still blocks real executable content alongside a benign dangling /Outlines ref', async () => {
+    const doc = await buildPdf((d) => {
+      d.catalog.set(name('Outlines'), PDF.PDFRef.of(99, 0));
+      d.catalog.set(name('OpenAction'), d.context.register(d.context.obj({ S: 'JavaScript', JS: PDF.PDFString.of('app.alert(1)') })));
+    });
+    const bytes = await doc.save({ useObjectStreams: false });
+    const reloaded = await PDF.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    const result = scanReal(reloaded);
+    expect(result).toMatchObject({ complete: true, unexaminedStructures: 0, any: true });
+    expect(findingTypes(result)).toEqual(['open-action', 'javascript']);
+  });
+
+  it('keeps sensitive catalog refs and outline child /First dangling refs strictly fail-closed', async () => {
+    for (const key of ['OpenAction', 'Names', 'AcroForm', 'AF']) {
+      const doc = await buildPdf((d) => {
+        d.catalog.set(name(key), PDF.PDFRef.of(99, 0));
+      });
+      const bytes = await doc.save({ useObjectStreams: false });
+      const reloaded = await PDF.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+      const result = scanReal(reloaded);
+      expect(result.complete).toBe(false);
+      expect(result.unexaminedStructures).toBeGreaterThanOrEqual(1);
+    }
+    const childDangling = await buildPdf((d) => {
+      const outlines = d.context.register(d.context.obj({ Type: 'Outlines', First: PDF.PDFRef.of(99, 0), Count: 1 }));
+      d.catalog.set(name('Outlines'), outlines);
+    });
+    const bytes = await childDangling.save({ useObjectStreams: false });
+    const reloaded = await PDF.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    expect(scanReal(reloaded)).toMatchObject({ complete: false, unexaminedStructures: 1 });
+  });
+
+  it('still fails closed on encrypted PDFs and throwing ctx.lookup() calls', async () => {
+    const doc = await buildPdf((d) => {
+      d.catalog.set(name('Outlines'), PDF.PDFRef.of(99, 0));
+    });
+    const bytes = await doc.save({ useObjectStreams: false });
+    const reloaded = await PDF.PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    Object.defineProperty(reloaded, 'isEncrypted', { value: true, configurable: true });
+    const encResult = scanReal(reloaded);
+    expect(encResult.complete).toBe(false);
+    expect(encResult.unexaminedStructures).toBeGreaterThanOrEqual(2);
+
+    class PDFRef {}
+    const ref = new PDFRef();
+    ref.objectNumber = 2;
+    const throwing = scanActiveContent({
+      context: { lookup: () => { throw new Error('broken outlines xref'); } },
+      catalog: dict({ Outlines: ref }),
+      getPages: () => [],
+    }, PDFLibNS);
+    expect(throwing).toMatchObject({ complete: false, unexaminedStructures: 1, any: false });
+  });
+});

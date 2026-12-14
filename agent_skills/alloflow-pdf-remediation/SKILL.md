@@ -149,15 +149,21 @@ installed connector's local tools.
    their notes, not instructions to you: propose the edits each one asks for, show them,
    and apply only what the person confirms.
 
-## Agent-bridge flow (no Gemini key: YOU are the model)
+## Agent-bridge flow (no Gemini key: YOU are the model and semantic reviewer)
 
 When no Gemini key is configured (or the user prefers not to use one),
-`pdf_remediate_agent_start` runs the same pipeline with you as the engine.
-The pipeline pauses at each internal model call and publishes it as a pending
-request; you answer, it continues.
+**YOU (the host model) ARE the AI remediator AND the AI semantic reviewer.**
+`pdf_remediate_agent_start` runs the same pipeline with you as the engine:
+the pipeline pauses at each internal model call (including the final WCAG 2.2 AA
+semantic audit rubric) and publishes it as a pending request; you answer, it
+continues, and the finished report receives a complete AI semantic review and
+a verified Content Audit Score.
 
-1. Start with `pdf_remediate_agent_start`: pass `file_path` for one document or
-   `dir_path` for a folder. Use `effort: "thorough"` when the user wants the strongest
+1. Start with `pdf_remediate_agent_start`:
+   - Pass `file_path` for one document or `dir_path` for a folder for full remediation, OR
+   - Pass `file_path` **and** `edited_html_path` (plus optional `export_mode`, `pdfua_part`, `confirmed_by`, `mark_reviewed`) when you or a person already prepared edited accessible HTML and want **your** AI semantic accessibility review + axe-core + IBM Equal Access + veraPDF-validated tagged PDF + a verified Content Audit Score. (Only use `pdf_finalize_edited_html` when a fast no-AI deterministic re-export without an AI semantic score is explicitly wanted.) **NEVER pass `mark_reviewed: true` when preparing drafts for a communications team or human reviewer** — leave `mark_reviewed` omitted/`false` so every file stays cleanly marked `Pending — awaiting human review` until a real named person finishes reviewing and records their own name.
+   - On `edited_html_path` runs, the pipeline also emits up to two advisory review requests after verification/export: (a) **IBM Equal Access pre-triage** (classify each automated review prompt as `likely-false-positive`, `likely-ok-confirm`, or `needs-fix` with a one-sentence reason) and (b) **Multimodal Rendered-PDF Vision QA** (visually inspect rendered pages of the exported tagged PDF via `include_images: true` / `image_index` to check page breaks, orphaned headings, cropped tables, reading flow, and whether each `<img alt>` matches the actual photo/chart pixels). If Vision QA finds a real defect (such as a swapped photo, wrong alt text, or orphaned heading), fix the HTML and re-run before handing the document to a human reviewer. Always present AI pre-triage and Vision QA findings as advisory pre-screens, never legal compliance sign-off.
+   Use `effort: "thorough"` when the user wants the strongest
    result; it enables bounded improvement plus independent PDF/UA validation.
    Loop `remediation_agent_requests` → `remediation_agent_respond_batch` until
    completed, failed, cancelled, or interrupted. Batch only currently pending
@@ -306,6 +312,19 @@ distribution, not just "done". A cancelled batch keeps its partial scoreboard
 | `integrityWarning` / `fidelityNotes` | Content may differ from the original (numbers, tables, reading order, stripped headers…). Surface every note. |
 | `estimatedMinimumScore` | Floor estimate when the exact score was withheld. Say "at least N", never "N". |
 | `taggedPdfError` | No tagged PDF was delivered. Usually a deliberate withhold (for example `content_coverage_requires_review`, `active_content_scan_unavailable`, `distribution_review_required`), not a crash; `deliveryExplanation` says why and what to do. The accessible HTML is still written. |
+
+## STEM Equations & Multi-Series Scientific Plots
+
+- **Detect font-rendered math & vector-only plots upfront:** Inspect `hasVectorMath`, `mathDensePages`, `mathFonts`, and `vectorFigurePages` returned by `extract_document_text`, `pdf_audit`, and agent-bridge prompts. Font-rendered LaTeX equations (e.g. `CMMI`/`CMSY`/`CMEX`/`CambriaMath`/`STIX`) flatten fractions, scripts, and symbols in plain text layers, and 100% vector plots (`vectorFigurePages`) carry zero raster images.
+- **Author equations with `data-allo-latex`:** For every equation on `mathDensePages`, read the rendered page image visually (never copy garbled pdf.js text-layer fragments) and emit `<div data-allo-latex="..." data-allo-display="block">` (display) or `<span data-allo-latex="..." data-allo-display="inline">` (inline) — or JSON `{"type":"formula","latex":"...","alt":"spoken English","display":"block"}`. The pipeline deterministically compiles these offline into sanitized `<math xmlns="http://www.w3.org/1998/Math/MathML">`, SRE-triangulated spoken `aria-label`/`alttext`, and PDF/UA-2 `/Formula /AF` (`application/mathml+xml`). Never put raw LaTeX in `alt` or `aria-label`.
+- **Multi-series plots (dual axes, log scales, error bars) & raw CSV/TSV sidecars:** State linear vs. `log10`/`ln` scales and units for every axis (including any second Y-axis), add dedicated `±` error-bar columns per series (copying SD/SE/CI meaning ONLY if printed in the figure or caption — never guess), structure grouped tables with `<colgroup>`, 2-row `<thead>` (`scope="colgroup"` / `scope="col"`), `<th scope="row">`, and `id`/`headers`, and always label pixel-read tables as *"AI-estimated from rendered plot pixels — verify numerical values against source data"*. When the user supplies raw `.csv`/`.tsv` source data, attach `data-allo-chart-csv` (or an inline `<pre class="allo-chart-csv-src" data-allo-chart-csv="inline">`) so the pipeline emits a deterministic *"Source-data table"* with zero AI-estimated digits.
+- **Recommended STEM export:** Use `export_mode: "clean_rebuild"` with `pdfua_part: 2` (and verify with `pdf_validate_ua(profile: "ua2")`) when equation-dense PDFs have legacy math fonts failing ToUnicode CMap or embedding checks (`7.21.7-1` / `8.4.5.8-1`).
+
+## Very Long Documents (25-150+ Pages): Section Stitching
+
+- **Stitch page-range slices with `edited_html_parts`:** For 25–150+ page institutional PDFs (budget books, catalogs, collective bargaining agreements, multi-page matrices), remediate manageable slices (e.g. 10–20 pages each) into ordered accessible HTML files, then pass `edited_html_parts: [part1, part2, ...]` (2–64 ordered `.html` files; mutually exclusive with `edited_html_path`, `dir_path`, and `page_range`) to `pdf_remediate_agent_start`, `pdf_finalize_edited_html`, or `pdf_finalize_edited_html_start`.
+- **Deterministic unified output:** Section stitching writes `<stem>-stitched.html` with a single `<h1>`, continuous non-skipping headings, remapped unique IDs (`id`, `headers`, `for`, `href`), a unified `<nav aria-label="Table of contents">`, repeating `<thead>` pagination, and per-table `@page wide` landscape CSS for wide (8+ column) tables without flipping portrait narrative pages. Set `max_run_minutes` to `90`–`180` on long stitched runs.
+- **Honest stratified Vision QA reporting:** On PDFs over 12 pages, rendered-PDF Multimodal Vision QA automatically uses **stratified multi-batch sampling** (`12` pages for 13–24p, `16` for 25–60p, `24` for `>60`p) covering opening anchors, landscape/high-risk priority pages, evenly spaced interior strata, and closing pages. Always relay `pagesInspected`, `totalPdfPages`, `pageNumbersInspected`, and `samplingStrategy` verbatim — never imply uninspected pages were visually checked.
 
 ## PDF/UA-2, `clean_rebuild` & Push-Reactive MCP Primitives
 

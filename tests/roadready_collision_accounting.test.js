@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 let RR, makeTrafficUpdate, makeCollisionCheck;
 beforeAll(() => {
@@ -9,15 +10,10 @@ beforeAll(() => {
   loadTool('stem_lab/stem_tool_roadready.js', 'roadReady');
   RR = window.__RR_TEST_EXPORTS__.roadReady;
   const source = readFileSync('stem_lab/stem_tool_roadready.js', 'utf8');
-  const trafficStart = source.indexOf('        var updateTraffic = function(dt) {');
-  const trafficEnd = source.indexOf('        var updateWildlife = function(dt)', trafficStart);
-  const collisionStart = source.indexOf('        var checkCollisions = function');
-  const collisionEnd = source.indexOf('        var threeReady =', collisionStart);
-  if ([trafficStart, trafficEnd, collisionStart, collisionEnd].some(index => index < 0)) {
-    throw new Error('Cannot locate production traffic and collision handlers');
-  }
-  makeTrafficUpdate = new Function('scope', 'with(scope) {' + source.slice(trafficStart, trafficEnd) + '\nreturn updateTraffic;}');
-  makeCollisionCheck = new Function('scope', 'with(scope) {' + source.slice(collisionStart, collisionEnd) + '\nreturn checkCollisions;}');
+  const trafficSrc = sliceBetween(source, '        var updateTraffic = function(dt) {', '        var updateWildlife = function(dt)', { file: 'stem_lab/stem_tool_roadready.js' });
+  const collisionSrc = sliceBetween(source, '        var checkCollisions = function', '        var threeReady =', { file: 'stem_lab/stem_tool_roadready.js' });
+  makeTrafficUpdate = new Function('scope', 'with(scope) {' + trafficSrc + '\nreturn updateTraffic;}');
+  makeCollisionCheck = new Function('scope', 'with(scope) {' + collisionSrc + '\nreturn checkCollisions;}');
 });
 
 function collisionFixture(player, other, historySpeed = 0) {

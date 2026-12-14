@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parse } from 'acorn';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 /**
  * Plate Tectonics — approachability, and the contrast that carries it.
@@ -62,7 +63,7 @@ describe('Landing screen — a way in', () => {
     const text = src();
     expect(text).toMatch(/'data-pt-start-here': 'true'/);
     expect(text).toMatch(/var START_STEPS = \[/);
-    const strip = text.slice(text.indexOf('var START_STEPS'), text.indexOf('];', text.indexOf('var START_STEPS')));
+    const strip = sliceBetween(text, 'var START_STEPS', '];');
     // Four steps since 2026-09-27, numbered, each with a verb first: see it,
     // take it apart, find the mechanism, explain it (and then the quiz).
     expect((strip.match(/n: '[1234]'/g) || []).length).toBe(4);
@@ -88,14 +89,14 @@ describe('Landing screen — a way in', () => {
     const text = src();
     // Focus runs after the destination has mounted. This also works from the
     // Hub, where no simulation is rendered yet.
-    const effect = text.slice(text.indexOf('var ptPendingTopicFocus ='), text.indexOf('function onPtKey(e)'));
+    const effect = sliceBetween(text, 'var ptPendingTopicFocus =', 'function onPtKey(e)');
     expect(effect).toMatch(/requestAnimationFrame/);
     expect(effect).toMatch(/document\.getElementById\(targetId\)/);
     expect(effect).toMatch(/scrollIntoView/);
     expect(effect).toMatch(/canvas\[tabindex=/);
     expect(effect).toMatch(/focus\(/);
     expect(effect).toMatch(/prefers-reduced-motion/);
-    const step = text.slice(text.indexOf("setTab('sim', st.scrollTo)"), text.indexOf("setTab('sim', st.scrollTo)") + 700);
+    const step = text.slice(indexOfOrThrow(text, "setTab('sim', st.scrollTo)"), indexOfOrThrow(text, "setTab('sim', st.scrollTo)") + 700);
     expect(step).toMatch(/ptSetShelf\(true, 'sim'\)/);
     expect(step).toMatch(/announceToSR/);
   });
@@ -104,7 +105,7 @@ describe('Landing screen — a way in', () => {
 describe('Three boundary types panel — the first summary a student meets', () => {
   it('gives each type its own captioned cell', () => {
     const text = src();
-    const panel = text.slice(text.indexOf('var CELLS = ['), text.indexOf('var CELLS = [') + 1400);
+    const panel = text.slice(indexOfOrThrow(text, 'var CELLS = ['), indexOfOrThrow(text, 'var CELLS = [') + 1400);
     expect(panel).toMatch(/CONVERGENT/);
     expect(panel).toMatch(/DIVERGENT/);
     expect(panel).toMatch(/TRANSFORM/);
@@ -293,8 +294,8 @@ describe('Motion — the canvases honour prefers-reduced-motion', () => {
 
   it('stops the globe drifting but leaves the user-driven time-lapse alone', () => {
     const text = src();
-    const start = text.indexOf('function drawEarth(now)');
-    const frame = text.slice(start, text.indexOf('drawEarth();', start));
+    const start = indexOfOrThrow(text, 'function drawEarth(now)');
+    const frame = text.slice(start, indexOfOrThrow(text, 'drawEarth();', { from: start }));
     // Viewing longitude belongs to the learner. Ambient cloud/star animation
     // may run, but it must not rotate the globe during an era comparison.
     expect(frame).toContain('lon0: canvas._geoLongitude');
@@ -321,13 +322,13 @@ describe('Keyboard — the 3D views can be driven without a mouse', () => {
     // Both labels call their model "rotatable", and until now the only way to
     // rotate either was to drag it: a keyboard user tabbed from the view toggle
     // straight past the model to the buttons beside it.
-    const vent = text.slice(text.indexOf("'data-pt-vent-gl': 'true'"), text.indexOf("'data-pt-vent-gl': 'true'") + 2200);
-    const block = text.slice(text.indexOf("'data-tect-gl': 'true'"), text.indexOf("'data-tect-gl': 'true'") + 2200);
+    const vent = text.slice(indexOfOrThrow(text, "'data-pt-vent-gl': 'true'"), indexOfOrThrow(text, "'data-pt-vent-gl': 'true'") + 2200);
+    const block = text.slice(indexOfOrThrow(text, "'data-tect-gl': 'true'"), indexOfOrThrow(text, "'data-tect-gl': 'true'") + 2200);
     expect(vent).toMatch(/tabIndex: ptVent3D \? 0 : -1/);
     expect(vent).toContain("'aria-hidden': !ptVent3D");
     expect(block).toMatch(/tabIndex: tectGlLive \? 0 : -1/);
     expect(text).toContain("'aria-hidden': !tectGlLive");
-    const section = text.slice(text.indexOf('ref: canvasRef,', text.indexOf('var tectGlLive')), text.indexOf("'data-tect-section': 'true'"));
+    const section = text.slice(indexOfOrThrow(text, 'ref: canvasRef,', { from: indexOfOrThrow(text, 'var tectGlLive') }), indexOfOrThrow(text, "'data-tect-section': 'true'"));
     expect(section).toContain('tabIndex: tectGlLive ? -1 : 0');
     expect(section).toContain("'aria-hidden': tectGlLive");
     expect(vent).toMatch(/onKeyDown: function \(ev\)/);
@@ -336,12 +337,12 @@ describe('Keyboard — the 3D views can be driven without a mouse', () => {
 
   it('turns, zooms and resets from the keyboard', () => {
     const text = src();
-    const vent = text.slice(text.indexOf("'data-pt-vent-gl': 'true'"), text.indexOf("'data-pt-vent-gl': 'true'") + 2200);
+    const vent = text.slice(indexOfOrThrow(text, "'data-pt-vent-gl': 'true'"), indexOfOrThrow(text, "'data-pt-vent-gl': 'true'") + 2200);
     expect(vent).toMatch(/VentGL\.nudge\(-step, 0\)/);
     expect(vent).toMatch(/VentGL\.zoom\(0\.15\)/);
     // Home restores orientation, zoom and the camera target together.
     expect(vent).toMatch(/(?:k|key) === 'Home'\)\s*\{\s*VentGL\.resetView\(\);/);
-    const block = text.slice(text.indexOf("'data-tect-gl': 'true'"), text.indexOf("'data-tect-gl': 'true'") + 2200);
+    const block = text.slice(indexOfOrThrow(text, "'data-tect-gl': 'true'"), indexOfOrThrow(text, "'data-tect-gl': 'true'") + 2200);
     expect(block).toMatch(/rotY: view3d\.rotY - step/);
     expect(block).toMatch(/scale: Math\.min\(2\.6, view3d\.scale \+ 0\.15\)/);
   });
@@ -350,8 +351,8 @@ describe('Keyboard — the 3D views can be driven without a mouse', () => {
     const text = src();
     // The failure that makes a canvas feel dead: you press an arrow and the page
     // moves under you while the model sits still.
-    const vent = text.slice(text.indexOf("'data-pt-vent-gl': 'true'"), text.indexOf("'data-pt-vent-gl': 'true'") + 2200);
-    const block = text.slice(text.indexOf("'data-tect-gl': 'true'"), text.indexOf("'data-tect-gl': 'true'") + 2200);
+    const vent = text.slice(indexOfOrThrow(text, "'data-pt-vent-gl': 'true'"), indexOfOrThrow(text, "'data-pt-vent-gl': 'true'") + 2200);
+    const block = text.slice(indexOfOrThrow(text, "'data-tect-gl': 'true'"), indexOfOrThrow(text, "'data-tect-gl': 'true'") + 2200);
     expect(vent).toMatch(/ev\.preventDefault\(\)/);
     expect(block).toMatch(/ev\.preventDefault\(\)/);
   });
@@ -434,7 +435,7 @@ describe('Nonvisual — the description says what is on screen, not what could b
     expect(text).toMatch(/'aria-describedby': 'pt-scene-desc'/);
     expect(text).toMatch(/id: 'pt-scene-desc', className: 'sr-only'/);
     // It reports the live state, not a fixed sentence.
-    const scene = text.slice(text.indexOf('var ptSceneText'), text.indexOf('var ptLiveLine', text.indexOf('var ptSceneText')));
+    const scene = sliceBetween(text, 'var ptSceneText', 'var ptLiveLine');
     expect(scene).toMatch(/ptFocusBoundary\.a/);
     expect(scene).toMatch(/ptDrift\s*\n?\s*\?/);
     expect(scene).toMatch(/d\.quakeCount/);
@@ -445,8 +446,8 @@ describe('Nonvisual — the description says what is on screen, not what could b
     // The explainer used to be aria-live: five paragraphs fired at a screen
     // reader on every boundary change, which under mantle drift is every few
     // seconds. That is being talked over, not kept informed.
-    const expl = text.slice(text.indexOf("'data-pt-boundary-explainer': 'true'"),
-                            text.indexOf("'data-pt-boundary-explainer': 'true'") + 700);
+    const expl = text.slice(indexOfOrThrow(text, "'data-pt-boundary-explainer': 'true'"),
+                            indexOfOrThrow(text, "'data-pt-boundary-explainer': 'true'") + 700);
     expect(expl).not.toMatch(/'aria-live'/);
     expect(expl).toMatch(/role: 'region'/);
     // One sentence carries the change instead.
@@ -466,7 +467,7 @@ describe('Nonvisual — the description says what is on screen, not what could b
 
   it('gives every boundary type a plain-language mechanism', () => {
     const text = src();
-    const gist = text.slice(text.indexOf('var PT_BOUNDARY_GIST'), text.indexOf('};', text.indexOf('var PT_BOUNDARY_GIST')));
+    const gist = sliceBetween(text, 'var PT_BOUNDARY_GIST', '};');
     ['subduction', 'collision', 'divergent'].forEach((k) => {
       expect(gist).toMatch(new RegExp(k + ':'));
     });
@@ -495,7 +496,7 @@ describe('Seismogram — the trace shows what the panels around it claim', () =>
 
   it('orders the three by size the way a real record does', () => {
     const text = src();
-    const seis = text.slice(text.indexOf('var yP = Math.sin'), text.indexOf('var yP = Math.sin') + 700);
+    const seis = text.slice(indexOfOrThrow(text, 'var yP = Math.sin'), indexOfOrThrow(text, 'var yP = Math.sin') + 700);
     const amp = [...seis.matchAll(/A \* ([\d.]+) \* env/g)].map(m => +m[1]);
     expect(amp.length).toBe(3);
     // P smallest, then S, then the surface train largest.
@@ -576,7 +577,7 @@ describe('Magnitude vs intensity — the panel draws both scales', () => {
 
   it('varies intensity with distance for ONE earthquake', () => {
     const text = src();
-    const places = text.slice(text.indexOf('var PLACES = ['), text.indexOf('var PLACES = [') + 900);
+    const places = text.slice(indexOfOrThrow(text, 'var PLACES = ['), indexOfOrThrow(text, 'var PLACES = [') + 900);
     // Mercalli's own Roman numerals, four distances, one quake.
     ['IX', 'VII', 'V', 'II'].forEach(n => expect(places).toMatch(new RegExp("num: '" + n + "'")));
     [10, 60, 200, 600].forEach(k => expect(places).toMatch(new RegExp('km: ' + k + ',')));
@@ -637,7 +638,7 @@ describe('Learn panel — the reference that sits on every screen', () => {
     // The panel's container was theme-aware; its headings and table cells were
     // not — red-800 and slate-600 on a dark card, in a state the contrast sweeps
     // never measured because the accordion is collapsed by default.
-    const learn = text.slice(text.indexOf("Learn: Earth's Layers"), text.indexOf("Learn: Earth's Layers") + 3200);
+    const learn = text.slice(indexOfOrThrow(text, "Learn: Earth's Layers"), indexOfOrThrow(text, "Learn: Earth's Layers") + 3200);
     expect(learn).not.toMatch(/"font-black text-red-800 mb-1"/);
     expect(learn).not.toMatch(/"py-1\.5 text-slate-600/);
     expect(learn).toMatch(/isDark \? "text-red-300" : "text-red-800"/);
@@ -770,14 +771,14 @@ describe('Contrast — colour coding and legibility split apart', () => {
       // eslint-disable-next-line no-unused-vars
       const __alloT = (k, fb) => fb;
       // eslint-disable-next-line no-eval
-      return eval(text.slice(text.indexOf('[[', at), text.indexOf('];', at) + 1));
+      return eval(text.slice(indexOfOrThrow(text, '[[', { from: at }), indexOfOrThrow(text, '];', { from: at }) + 1));
     };
     const homeMap = () => {
       const text = src();
       const at = text.indexOf('var HOME = {');
       expect(at, 'activity link map not found').toBeGreaterThan(-1);
       // eslint-disable-next-line no-eval
-      return eval('(' + text.slice(text.indexOf('{', at), text.indexOf('};', at) + 1) + ')');
+      return eval('(' + text.slice(indexOfOrThrow(text, '{', { from: at }), indexOfOrThrow(text, '};', { from: at }) + 1) + ')');
     };
 
     it('offers a grade band filter and a search, like its sibling tabs', () => {
@@ -872,8 +873,8 @@ describe('Contrast — colour coding and legibility split apart', () => {
     // The bail-out must clear the spinner, not just set an error. Scoped to the
     // guard body: a wider window also caught the .catch further down, so the
     // assertion passed with the spinner left running.
-    const gAt = block.indexOf("typeof aiPromise.then !== 'function'");
-    const guardBody = block.slice(gAt, block.indexOf('}', gAt));
+    const gAt = indexOfOrThrow(block, "typeof aiPromise.then !== 'function'");
+    const guardBody = block.slice(gAt, indexOfOrThrow(block, '}', { from: gAt }));
     expect(guardBody, 'bail-out leaves the spinner running').toMatch(/aiLoading: false/);
     expect(text, 'AI result is still consumed without a thenable check')
       .not.toMatch(/callGemini\(prompt, false, false, 0\.5\)\.then/);
@@ -930,8 +931,8 @@ describe('The reference shelf is not an answer key', () => {
 describe('The magnitude panel can name the earthquakes the tool makes', () => {
   it('covers the full magnitude range without treating size as a damage forecast', () => {
     const text = src();
-    const begin = text.indexOf("{ range: '1-3'");
-    const bands = text.slice(begin, text.indexOf('].map(function(d2)', begin));
+    const begin = indexOfOrThrow(text, "{ range: '1-3'");
+    const bands = text.slice(begin, indexOfOrThrow(text, '].map(function(d2)', { from: begin }));
     expect(bands).toMatch(/range: '1-3', lo: 0, hi: 4, label: 'M1\.0–3\.9'/);
     expect(bands).toMatch(/range: '4-5', lo: 4, hi: 6, label: 'M4\.0–5\.9'/);
     expect(bands).toMatch(/range: '6-7', lo: 6, hi: 8, label: 'M6\.0–7\.9'/);
@@ -1010,7 +1011,7 @@ describe('Phone legibility — figures drawn in a fixed space', () => {
     const start = text.indexOf('var CASC_KEY = [');
     expect(start).toBeGreaterThan(0);
     const body = text.slice(start, start + 9000);
-    const entries = body.slice(0, body.indexOf('];')).match(/\{ n: \d, at: \[/g) || [];
+    const entries = body.slice(0, indexOfOrThrow(body, '];')).match(/\{ n: \d, at: \[/g) || [];
     expect(entries).toHaveLength(7);
     expect(body).toMatch(/var geom = kids\.filter\(function \(k\) \{ return k && k\.type !== 'text'; \}\)/);
     expect(body).toMatch(/e\('g', \{ key: 'geom', transform: 'scale\(0\.5\)' \}, geom\)/);
@@ -1028,10 +1029,10 @@ describe('Phone legibility — figures drawn in a fixed space', () => {
 
   it('scales the epicenter map text and readings box by the canvas shrink, and redraws when that changes', () => {
     const text = src();
-    const start = text.indexOf('function draw(ctx, cur) {');
+    const start = indexOfOrThrow(text, 'function draw(ctx, cur) {');
     // To the end of draw(), not a byte budget: the mystery-quake branch made
     // the function longer without changing any of this.
-    const body = text.slice(start, text.indexOf('function pointAt(e)', start));
+    const body = text.slice(start, indexOfOrThrow(text, 'function pointAt(e)', { from: start }));
     expect(body).toMatch(/var ui = Math\.max\(1, Math\.min\(1\.7, W_CANVAS \/ \(\(cvNode && cvNode\.clientWidth\) \|\| W_CANVAS\)\)\)/);
     // the HUD grows with its text: width, height, row step and x all follow ui
     expect(body).toMatch(/var rowH = 14 \* ui, hudW = 170 \* ui, hudX = W_CANVAS - 8 - hudW/);
@@ -1042,7 +1043,7 @@ describe('Phone legibility — figures drawn in a fixed space', () => {
     fonts.forEach((f) => expect(f).toMatch(/\* ui\)/));
     // Input commits and resize events repaint without a polling loop. The
     // behavior suite also checks reduced-motion inputs and detached cleanup.
-    const widget = text.slice(text.indexOf('window.AlloTectonicsEpicenter = function(props)'), text.indexOf('window.AlloX.InteractiveEpicenter = window.AlloTectonicsEpicenter'));
+    const widget = sliceBetween(text, 'window.AlloTectonicsEpicenter = function(props)', 'window.AlloX.InteractiveEpicenter = window.AlloTectonicsEpicenter');
     expect(widget).toContain('drawRef.current(ctx, sRef.current);');
     expect(widget).toContain('new ResizeObserver(repaint)');
     expect(widget).toContain("window.addEventListener('resize', repaint)");
@@ -1072,7 +1073,7 @@ describe('The 3D volcano view owns its own screen furniture', () => {
   });
   it('keeps the depth ticks readable and the resting glow off', () => {
     const text = src();
-    const scale = text.slice(text.indexOf("[-25,   '10 km',   '#cbd5e1']"), text.indexOf("[-25,   '10 km',   '#cbd5e1']") + 2200);
+    const scale = text.slice(indexOfOrThrow(text, "[-25,   '10 km',   '#cbd5e1']"), indexOfOrThrow(text, "[-25,   '10 km',   '#cbd5e1']") + 2200);
     const m = scale.match(/tl\.scale\.multiplyScalar\(([\d.]+)\)/);
     expect(m).not.toBeNull();
     expect(parseFloat(m[1])).toBeGreaterThanOrEqual(0.85);
@@ -1130,14 +1131,14 @@ describe('Quick-Review cards are flash cards, not an answer sheet', () => {
     expect((blk.match(/ptReviewAnswer\(\d+, __alloT\(/g) || []).length).toBe(60);
     // no answer is rendered as a bare labelled div any more
     expect(blk).not.toMatch(/React\.createElement\('span', \{ className: 'font-bold text-indigo-700' \}, "Answer: "\)/);
-    const helper = text.slice(text.indexOf('var ptReviewAnswer = function (n, text)'), text.indexOf('var ptReviewAnswer = function (n, text)') + 2600);
+    const helper = text.slice(indexOfOrThrow(text, 'var ptReviewAnswer = function (n, text)'), indexOfOrThrow(text, 'var ptReviewAnswer = function (n, text)') + 2600);
     expect(helper).toMatch(/var open = !!\(d\._ptRevealed \|\| \{\}\)\[n\]/);
     expect(helper).toMatch(/'data-pt-review-reveal': String\(n\)/);
   });
 
   it('keeps the button in place as a toggle, so activating it does not destroy the focused element', () => {
     const text = src();
-    const helper = text.slice(text.indexOf('var ptReviewAnswer = function (n, text)'), text.indexOf('var ptReviewAnswer = function (n, text)') + 2600);
+    const helper = text.slice(indexOfOrThrow(text, 'var ptReviewAnswer = function (n, text)'), indexOfOrThrow(text, 'var ptReviewAnswer = function (n, text)') + 2600);
     // The button is rendered unconditionally and the answer hangs off it.
     expect(helper).toMatch(/React\.createElement\('button', \{\s*type: 'button', 'data-pt-review-reveal': String\(n\)/);
     expect(helper).toMatch(/'aria-expanded': open \? 'true' : 'false', 'aria-controls': aid/);
@@ -1158,17 +1159,17 @@ describe('Quick-Review cards are flash cards, not an answer sheet', () => {
     // no separate reveal-all flag survives anywhere
     expect(text).not.toMatch(/_ptRevealAll/);
     // and the count the control iterates matches the cards the markup renders
-    const blk = text.slice(text.indexOf('simTab === "review"'), text.indexOf('simTab === "faq"'));
+    const blk = sliceBetween(text, 'simTab === "review"', 'simTab === "faq"');
     const n = parseInt((text.match(/var PT_REVIEW_CARDS = (\d+)/) || [])[1], 10);
     expect((blk.match(/ptReviewAnswer\(\d+, __alloT\(/g) || []).length).toBe(n);
   });
 
   it('renders each field label once, by stripping the value that repeats it', () => {
     const text = src();
-    const i = text.indexOf('simTab === "review"');
-    const blk = text.slice(i, text.indexOf('simTab === "faq"', i));
+    const i = indexOfOrThrow(text, 'simTab === "review"');
+    const blk = text.slice(i, indexOfOrThrow(text, 'simTab === "faq"', { from: i }));
     expect((blk.match(/ptReviewField\("(Concept|Question): ", __alloT\(/g) || []).length).toBe(120);
-    const strip = text.slice(text.indexOf('var ptStripLabel = function (label, text)'), text.indexOf('var ptStripLabel = function (label, text)') + 700);
+    const strip = text.slice(indexOfOrThrow(text, 'var ptStripLabel = function (label, text)'), indexOfOrThrow(text, 'var ptStripLabel = function (label, text)') + 700);
     // The label can never carry regex punctuation into new RegExp: everything
     // but letters, digits and spaces is stripped before the pattern is built.
     expect(strip).toMatch(/replace\(\/\[\^A-Za-z0-9 \]\+\/g, ' '\)/);
@@ -1180,7 +1181,7 @@ describe('Quick-Review cards are flash cards, not an answer sheet', () => {
 
   it('keeps the review card ink light, because the card is white in both themes', () => {
     const text = src();
-    const field = text.slice(text.indexOf('var ptReviewField = function (label, text)'), text.indexOf('var ptReviewField = function (label, text)') + 600);
+    const field = text.slice(indexOfOrThrow(text, 'var ptReviewField = function (label, text)'), indexOfOrThrow(text, 'var ptReviewField = function (label, text)') + 600);
     expect(field).toMatch(/className: 'text-\[12px\] text-slate-700 mb-1'/);
     expect(field).not.toMatch(/isDark/);
   });
@@ -1339,7 +1340,7 @@ describe('A field label is printed once', () => {
 describe('Controls are big enough to hit', () => {
   it('lifts sliders and check boxes to a 24px target, scoped to this tool', () => {
     const text = src();
-    const css = text.slice(text.indexOf(".pt-metric-grid{display:grid"), text.indexOf(".pt-tb-shell{aspect-ratio"));
+    const css = sliceBetween(text, ".pt-metric-grid{display:grid", ".pt-tb-shell{aspect-ratio");
     expect(css).toMatch(/\.pt-sim-shell input\[type=range\],\.plate-tectonics-container input\[type=range\]\{min-height:24px\}/);
     expect(css).toMatch(/\.pt-sim-shell input\[type=checkbox\],\.plate-tectonics-container input\[type=checkbox\]\{min-width:24px;min-height:24px\}/);
     // This stylesheet is injected into the document head, so an unscoped
@@ -1377,7 +1378,7 @@ describe('The plate encyclopedia cards do something', () => {
 
   it('names each review reveal by its question, so sixty stops are not sixty identical ones', () => {
     const text = src();
-    const helper = text.slice(text.indexOf('var ptReviewAnswer = function (n, text)'), text.indexOf('var ptReviewAnswer = function (n, text)') + 1900);
+    const helper = text.slice(indexOfOrThrow(text, 'var ptReviewAnswer = function (n, text)'), indexOfOrThrow(text, 'var ptReviewAnswer = function (n, text)') + 1900);
     // The visible words stay at the FRONT of the accessible name, so speaking
     // the label still matches what is written on the control (WCAG 2.5.3).
     expect(helper).toMatch(/'aria-label': \(open \? __alloT\('stem\.platetectonics\.hide_answer'[^)]*\) : __alloT\('stem\.platetectonics\.show_answer'[^)]*\)\) \+/);
@@ -1463,10 +1464,10 @@ describe('The plate encyclopedia cards do something', () => {
 
   it('resets the whole pass when the student runs it again', () => {
     const text = src();
-    const i = text.indexOf("'data-pt-quiz-restart'");
+    const i = indexOfOrThrow(text, "'data-pt-quiz-restart'");
     expect(i, 'restart button missing').toBeGreaterThan(-1);
     // Slice to the end of this button's props, whatever follows it.
-    const btn = text.slice(i, text.indexOf('}, __alloT', i));
+    const btn = text.slice(i, indexOfOrThrow(text, '}, __alloT', { from: i }));
     // A restart that kept the old score or the old miss list would make the
     // next results card report a lap that never happened. All four move.
     ['quizIdx: 0', 'quizScore: 0', 'quizAnswer: null', 'quizMissed: []'].forEach((k) =>
@@ -1475,9 +1476,9 @@ describe('The plate encyclopedia cards do something', () => {
 
   it('speaks the verdict, because answering destroys the buttons that showed it', () => {
     const text = src();
-    const i = text.indexOf("var correct = oi === qz.ans;");
+    const i = indexOfOrThrow(text, "var correct = oi === qz.ans;");
     expect(i).toBeGreaterThan(-1);
-    const handler = text.slice(i, text.indexOf('className: "p-3 rounded-xl text-sm font-bold border-2', i));
+    const handler = text.slice(i, indexOfOrThrow(text, 'className: "p-3 rounded-xl text-sm font-bold border-2', { from: i }));
     // The option buttons are replaced by plain divs, so nothing carries the
     // result to a screen reader unless it is announced here.
     expect(handler).toContain('announceToSR(correct');
@@ -1491,9 +1492,9 @@ describe('The plate encyclopedia cards do something', () => {
 
   it('picks focus back up only when answering actually dropped it', () => {
     const text = src();
-    const i = text.indexOf("'data-pt-quiz-next': 'true'");
+    const i = indexOfOrThrow(text, "'data-pt-quiz-next': 'true'");
     expect(i).toBeGreaterThan(-1);
-    const btn = text.slice(i, text.indexOf('onClick', i));
+    const btn = text.slice(i, indexOfOrThrow(text, 'onClick', { from: i }));
     // Measured: focus landed on <body> after every one of the eight answers.
     // The guard matters as much as the focus() — an unconditional focus would
     // yank back a student who had already tabbed onward.
@@ -1516,9 +1517,9 @@ describe('The plate encyclopedia cards do something', () => {
     // than the 540x360 map above it. The widget's own ref was in scope.
     expect(text).not.toMatch(/_cs\.sort\(function\(a,b\)\{ return \(b\.width\*b\.height\)/);
     expect(text).not.toMatch(/querySelectorAll\('canvas'\)\); if \(!_cs\.length\) return;/);
-    const i = text.indexOf("save_epicenter_png_aria");
+    const i = indexOfOrThrow(text, "save_epicenter_png_aria");
     expect(i, 'PNG button missing').toBeGreaterThan(-1);
-    const btn = text.slice(i, text.indexOf('marginLeft', i));
+    const btn = text.slice(i, indexOfOrThrow(text, 'marginLeft', { from: i }));
     expect(btn).toContain('var _c = canvasRef.current;');
     // The file name should say what the picture is of.
     expect(btn).toContain("'epicenter_triangulation_'");
@@ -1529,8 +1530,8 @@ describe('The plate encyclopedia cards do something', () => {
 
   it('tells the student when the image could not be saved', () => {
     const text = src();
-    const i = text.indexOf("save_epicenter_png_aria");
-    const btn = text.slice(i, text.indexOf('marginLeft', i));
+    const i = indexOfOrThrow(text, "save_epicenter_png_aria");
+    const btn = text.slice(i, indexOfOrThrow(text, 'marginLeft', { from: i }));
     // The old handler was `catch (e) {}` around a bare `return`, so a failed
     // save and a successful one looked identical from the outside: nothing.
     expect(btn).not.toMatch(/catch \(e\) \{\}/);
@@ -1546,9 +1547,9 @@ describe('The plate encyclopedia cards do something', () => {
     // AlloTectonicsEpicenter is a top-level component, so the tool's own
     // __alloT is out of its scope. Every string in the panel was therefore
     // unreachable by any language pack.
-    const i = text.indexOf('window.AlloTectonicsEpicenter = function(props)');
+    const i = indexOfOrThrow(text, 'window.AlloTectonicsEpicenter = function(props)');
     expect(i).toBeGreaterThan(-1);
-    const head = text.slice(i, text.indexOf('var useState = React.useState;', i));
+    const head = text.slice(i, indexOfOrThrow(text, 'var useState = React.useState;', { from: i }));
     expect(head).toContain('var f = props && props.t;');
     // The host has to actually pass it, or the fallback silently wins forever.
     expect(text).toMatch(/window\.AlloTectonicsEpicenter, \{[^}]*t: __alloT[,\s}]/);
@@ -1563,9 +1564,9 @@ describe('The plate encyclopedia cards do something', () => {
     // The same hole, found by generalising the last one: AlloTectonicsInteractive
     // is also a top-level component, so the tool's __alloT was out of scope and
     // all 1,155 lines of the panel were English for every language.
-    const i = text.indexOf('window.AlloTectonicsInteractive = function(props)');
+    const i = indexOfOrThrow(text, 'window.AlloTectonicsInteractive = function(props)');
     expect(i).toBeGreaterThan(-1);
-    const head = text.slice(i, text.indexOf('var st = useState(', i));
+    const head = text.slice(i, indexOfOrThrow(text, 'var st = useState(', { from: i }));
     expect(head).toContain('var f = props && props.t;');
     const instance = syntax().calls.find(call => {
       const component = call.arguments[0];
@@ -1736,7 +1737,7 @@ describe('The plate encyclopedia cards do something', () => {
     // Bounded by the element's OWN content, not a byte count: a fixed window
     // ran past the closing paren into the sr-only span that follows, which does
     // carry aria-live, so the assertion graded the wrong element.
-    const span = text.slice(text.lastIndexOf("h('span'", i), text.indexOf('depthSummary', i) + 12);
+    const span = text.slice(text.lastIndexOf("h('span'", i), indexOfOrThrow(text, 'depthSummary', { from: i }) + 12);
     // The element carrying the tick-by-tick count and the currently-active
     // depth must NOT be a live region.
     expect(span).not.toContain("aria-live");
@@ -1748,7 +1749,7 @@ describe('The plate encyclopedia cards do something', () => {
     const text = src();
     const i = text.indexOf("'data-pt-sim-depth-band'");
     expect(i, 'depth band live region missing').toBeGreaterThan(-1);
-    const live = text.slice(text.lastIndexOf("h('span'", i), text.indexOf('depthBandLine', i) + 20);
+    const live = text.slice(text.lastIndexOf("h('span'", i), indexOfOrThrow(text, 'depthBandLine', { from: i }) + 20);
     expect(live).toContain("aria-live': 'polite'");
     expect(live).toContain("className: 'sr-only'");
     // The band comes from the deepest focus SEEN. Deriving it from the active
@@ -1792,7 +1793,7 @@ describe('The plate encyclopedia cards do something', () => {
     expect(text).toContain("'data-tect-view': view3d.rotX + ',' + view3d.rotY + ',' + view3d.scale.toFixed(2),");
     // and the block must still be reachable by keyboard at all
     const i = text.indexOf("'data-tect-gl': 'true'");
-    const el = text.slice(text.lastIndexOf("h('canvas'", i), text.indexOf('onKeyDown', i));
+    const el = text.slice(text.lastIndexOf("h('canvas'", i), indexOfOrThrow(text, 'onKeyDown', { from: i }));
     expect(el).toContain('tabIndex: tectGlLive ? 0 : -1');
     expect(el).toContain("'aria-hidden': !tectGlLive");
   });
@@ -2148,7 +2149,7 @@ describe('The plate encyclopedia cards do something', () => {
     expect(wrapped, 'myth strings not translated').toBe(38);
     // No statement or explanation may sit as a bare literal beside them.
     const bare = [...bank.matchAll(/\b(s|why):\s*(['"])/g)]
-      .filter((m) => bank.slice(m.index, m.index + 40).indexOf('__alloT') === -1);
+      .filter((m) => !bank.slice(m.index, m.index + 40).includes('__alloT'));
     expect(bare, 'a myth string is still a bare literal').toHaveLength(0);
     // The truth flag is data, not text - translating it would break grading.
     expect(bank).toMatch(/t: (?:true|false),/);
@@ -2229,12 +2230,12 @@ describe('The plate encyclopedia cards do something', () => {
     // `volcanoes` holds proper nouns, so both stay as authored.
     ['tsu_note_', 'tsu_place_', 'hs_note', 'hs_plat', 'fa_note', 'fa_regi'].forEach((k) =>
       expect(text, 'no keys with prefix ' + k).toContain('stem.platetectonics.' + k));
-    const hs = text.slice(text.indexOf('var HOTSPOT_DB = ['), text.indexOf('var ROCK_DB = ['));
+    const hs = sliceBetween(text, 'var HOTSPOT_DB = [', 'var ROCK_DB = [');
     expect(hs, 'volcano names must not be translated').toMatch(/volcanoes: "[^"]+"/);
     expect(hs).not.toMatch(/volcanoes: __alloT/);
     // `source` duplicated `mag` under a name promising the tsunami's cause, and
     // nothing rendered it - a trap for whoever showed it next.
-    const tsu = text.slice(text.indexOf('var TSUNAMI_DB = ['), text.indexOf('var FAULT_DB = ['));
+    const tsu = sliceBetween(text, 'var TSUNAMI_DB = [', 'var FAULT_DB = [');
     expect(tsu, 'the dead source field is back').not.toMatch(/source:/);
   });
 
@@ -2292,7 +2293,7 @@ describe('The plate encyclopedia cards do something', () => {
     expect(text, 'the section stopped reading the table').toMatch(/BOUNDARIES\.map\(/);
     ['process', 'features', 'examples', 'hazards'].forEach((f) =>
       expect(text, 'the ' + f + ' field is not rendered').toContain('bd.' + f));
-    const table = text.slice(text.indexOf('var BOUNDARIES = ['), text.indexOf('var EARTHQUAKE_DB = ['));
+    const table = sliceBetween(text, 'var BOUNDARIES = [', 'var EARTHQUAKE_DB = [');
     expect((table.match(/\bid: \d+/g) || []).length, 'boundary count regressed').toBe(5);
     // The comparison table above stays: it splits convergent into subduction
     // and collision, which is the distinction students get wrong, and these
@@ -2303,7 +2304,7 @@ describe('The plate encyclopedia cards do something', () => {
 
   it('translates the boundary prose and leaves the place names alone', () => {
     const text = src();
-    const table = text.slice(text.indexOf('var BOUNDARIES = ['), text.indexOf('var EARTHQUAKE_DB = ['));
+    const table = sliceBetween(text, 'var BOUNDARIES = [', 'var EARTHQUAKE_DB = [');
     // Three prose fields on five rows. `examples` is a list of proper nouns -
     // Iceland, the Mariana Trench, the Andes - and stays as authored, the same
     // call HOTSPOT_DB's volcano names get.
@@ -2535,7 +2536,7 @@ describe('The plate encyclopedia cards do something', () => {
 function lessonLiteral(text) {
   const at = text.indexOf('var L = [["Graham Cracker');
   if (at < 0) throw new Error('activity list not found');
-  return text.slice(at, text.indexOf('];', at));
+  return text.slice(at, indexOfOrThrow(text, '];', { from: at }));
 }
 function lessonRows(text) {
   const at = text.indexOf('var L = [["Graham Cracker');
@@ -2543,7 +2544,7 @@ function lessonRows(text) {
   // eslint-disable-next-line no-unused-vars
   const __alloT = (k, fb) => fb;
   // eslint-disable-next-line no-eval
-  return eval(text.slice(text.indexOf('[[', at), text.indexOf('];', at) + 1));
+  return eval(text.slice(indexOfOrThrow(text, '[[', { from: at }), indexOfOrThrow(text, '];', { from: at }) + 1));
 }
 
 function bioTable(text) {

@@ -650,7 +650,7 @@ function _ptReadXpLock(profileId, challengeId) {
         return rec;
       }
     }
-  } catch (_) {}
+  } catch (e) { console.warn('[PlateTectonics] XP lock storage read failed:', (e && e.name) || 'Error'); }
   var mem = _ptXpLockMem[key];
   return (mem && mem.locked === true) ? { locked: true, awarded: !!mem.awarded, firstCorrect: !!mem.firstCorrect } : null;
 }
@@ -667,7 +667,7 @@ function _ptClaimFirstRevealXp(profileId, challengeId, isCorrect, awardFn, reaso
     if (typeof window !== 'undefined' && window.localStorage && typeof window.localStorage.setItem === 'function') {
       window.localStorage.setItem(key, JSON.stringify(rec));
     }
-  } catch (_) {}
+  } catch (e) { console.warn('[PlateTectonics] XP lock storage write failed:', (e && e.name) || 'Error'); }
   var xp = 0;
   if (isCorrect) {
     xp = 15;
@@ -690,7 +690,7 @@ function _ptReadPersistedCrisis(profileId) {
         return { flagged: true, critical: !!parsed.critical, field: String(parsed.field || ''), at: Number(parsed.at || 0) };
       }
     }
-  } catch (_) {}
+  } catch (e) { console.warn('[PlateTectonics] crisis state storage read failed:', (e && e.name) || 'Error'); }
   var mem = _ptCrisisPersistMem[key];
   return (mem && mem.flagged === true) ? { flagged: true, critical: !!mem.critical, field: String(mem.field || ''), at: Number(mem.at || 0) } : null;
 }
@@ -702,7 +702,7 @@ function _ptWritePersistedCrisis(profileId, rec) {
     if (typeof window !== 'undefined' && window.localStorage && typeof window.localStorage.setItem === 'function') {
       window.localStorage.setItem(key, JSON.stringify(clean));
     }
-  } catch (_) {}
+  } catch (e) { console.warn('[PlateTectonics] crisis state storage write failed:', (e && e.name) || 'Error'); }
 }
 
 function _ptCoachDraftKey(profileId) {
@@ -715,7 +715,7 @@ function _ptReadCoachDraft(profileId) {
       var v = window.localStorage.getItem(key);
       if (typeof v === 'string') return v;
     }
-  } catch (_) {}
+  } catch (e) { console.warn('[PlateTectonics] coach draft storage read failed:', (e && e.name) || 'Error'); }
   return typeof _ptCoachDraftMem[key] === 'string' ? _ptCoachDraftMem[key] : '';
 }
 function _ptWriteCoachDraft(profileId, text) {
@@ -727,7 +727,7 @@ function _ptWriteCoachDraft(profileId, text) {
       if (!clean && typeof window.localStorage.removeItem === 'function') window.localStorage.removeItem(key);
       else if (typeof window.localStorage.setItem === 'function') window.localStorage.setItem(key, clean);
     }
-  } catch (_) {}
+  } catch (e) { console.warn('[PlateTectonics] coach draft storage write failed:', (e && e.name) || 'Error'); }
 }
 
 function ptSpeakText(text, callTTS) {
@@ -776,7 +776,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
   var _tectAC = null;
   function getTectAC() {
     if (typeof window === 'undefined' || _ptIsGlobalMuted()) return null;
-    if (!_tectAC) { try { _tectAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} }
+    if (!_tectAC) { try { _tectAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[PlateTectonics] audio context init failed:', (e && e.name) || 'Error'); } }
     if (_tectAC && _tectAC.state === 'suspended' && typeof _tectAC.resume === 'function') {
       try {
         var r = _tectAC.resume();
@@ -10656,7 +10656,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
               document.body.appendChild(dlLink);
               try { dlLink.click(); downloaded = true; } finally { dlLink.remove(); setTimeout(function () { try { URL.revokeObjectURL(dlUrl); } catch (_) {} }, 1500); }
             }
-          } catch (_) {}
+          } catch (e) { console.warn('[PlateTectonics] investigation export download failed:', (e && e.name) || 'Error'); }
           setMessage(downloaded
             ? t('stem.platetectonics.rpt_print_blocked_dl', 'The print window could not open — downloaded a printable HTML copy instead. Your saved work is unchanged.')
             : t('stem.platetectonics.rpt_print_blocked', 'The print window could not open. Allow pop-ups for this app, then try again. Your saved work is unchanged.'));
@@ -19122,12 +19122,12 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                 notifiedFns.push(ctx.onSafetyFlag);
                 ctx.onSafetyFlag(payload);
               }
-            } catch (_) {}
+            } catch (e) { console.warn('[PlateTectonics] safety flag callback failed:', (e && e.name) || 'Error'); }
             try {
               if (typeof window !== 'undefined' && typeof window.onSafetyFlag === 'function' && notifiedFns.indexOf(window.onSafetyFlag) === -1) {
                 window.onSafetyFlag(payload);
               }
-            } catch (_) {}
+            } catch (e) { console.warn('[PlateTectonics] window safety flag callback failed:', (e && e.name) || 'Error'); }
           }, [ptHasCrisis, ptCrisisSig, ptActiveProfileId]);
 
           var ptPendingTopicFocus = React.useRef(null);
@@ -36008,7 +36008,7 @@ var d = (_rawPt && typeof _rawPt === 'object' && !Array.isArray(_rawPt)) ? _rawP
                 });
               },
               onSave: function (rec) { upd({ ptCER: rec }); },
-              onSnapshot: function (label, data) { if (ptSaveSnapshot) { try { ptSaveSnapshot('plateTectonics', label, data); } catch (e) {} } },
+              onSnapshot: function (label, data) { if (ptSaveSnapshot) { try { ptSaveSnapshot('plateTectonics', label, data); } catch (e) { console.warn('[PlateTectonics] snapshot save failed:', (e && e.name) || 'Error'); } } },
               onGo: function (tab) {
                 if (ptNavigateTopic) ptNavigateTopic(tab, tab === 'sim' ? 'pt-boundary-simulator' : true);
                 if (tab === 'sim') ptSetShelf(true, 'sim');

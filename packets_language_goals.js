@@ -24,24 +24,28 @@
       label: 'Explain a reading clue (Writing / Explain)',
       domain: 'Writing',
       keyUse: 'Explain',
+      contentGoal: 'Determine word meaning using context clues in a grade-level passage.',
       goal: 'Use causal connectors (because, since, as a result) in 1-2 sentences to explain which context clue supports a word choice.'
     },
     {
       label: 'Justify an answer orally (Speaking / Argue)',
       domain: 'Speaking',
       keyUse: 'Argue',
+      contentGoal: 'Solve a multi-step math or reading task and defend the reasoning.',
       goal: 'State a claim and support it with one piece of evidence from the text or math model during partner or group discussion.'
     },
     {
       label: 'Use academic vocabulary in context (Reading / Inform)',
       domain: 'Reading',
       keyUse: 'Inform',
+      contentGoal: 'Comprehend key concepts in a core unit reading passage.',
       goal: 'Identify and apply target unit vocabulary accurately when reading a short grade-level passage.'
     },
     {
       label: 'Follow multi-step academic directions (Listening / General Academic)',
       domain: 'Listening',
       keyUse: 'General Academic',
+      contentGoal: 'Complete a multi-step classroom lab or structured practice routine.',
       goal: 'Listen to multi-step academic directions and paraphrase the next step using sequence words (first, next, then).'
     }
   ];
@@ -119,6 +123,8 @@
         keyUse: cleanKeyUse(row.keyUse),
         goal: goal
       };
+      var cg = cleanText(row.contentGoal, 220);
+      if (cg) item.contentGoal = cg;
       var td = cleanDay(row.targetDate);
       if (td) item.targetDate = td;
       out.push(item);
@@ -202,7 +208,7 @@
 
   function csvCell(value) {
     var s = value == null ? '' : String(value);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
     if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -210,7 +216,7 @@
   function buildLanguageGoalsCsv(goals, checks) {
     var summary = summarizeLanguageGoals(goals, checks);
     var header = [
-      'student_code', 'domain', 'key_use', 'language_goal', 'target_date',
+      'student_code', 'domain', 'key_use', 'content_objective', 'language_goal', 'target_date',
       'check_ins', 'first_level', 'latest_level', 'level_change',
       'reached_independent', 'latest_date', 'latest_scaffold', 'latest_note'
     ];
@@ -222,6 +228,7 @@
         r.goal.learnerLabel || r.goal.learner,
         r.goal.domain,
         r.goal.keyUse,
+        r.goal.contentGoal || '',
         r.goal.goal,
         r.goal.targetDate || '',
         String(r.count),
@@ -235,7 +242,92 @@
       ];
       lines.push(cols.map(csvCell).join(','));
     });
-    return lines.join('\r\n') + '\r\n';
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
+  }
+
+  function escHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function buildLanguageGoalsHtml(goals, checks, opts) {
+    opts = opts || {};
+    var summary = summarizeLanguageGoals(goals, checks);
+    var title = cleanText(opts.title, 120) || 'Co-Taught Language Goals Summary';
+    var dateStr = cleanDay(opts.date) || '';
+    var domainBits = [];
+    DOMAINS.forEach(function (d) {
+      var b = summary.byDomain[d];
+      if (!b || !b.goals) return;
+      domainBits.push(d + ': ' + b.goals + (b.goals === 1 ? ' goal' : ' goals')
+        + ' (' + b.checks + (b.checks === 1 ? ' check-in' : ' check-ins')
+        + (b.independent ? ', ' + b.independent + ' independent' : '') + ')');
+    });
+    var rowsHtml = summary.rows.map(function (r) {
+      var fInfo = levelInfo(r.firstLevel);
+      var lInfo = levelInfo(r.latestLevel);
+      var prog = 'No check-ins yet';
+      if (r.count) {
+        prog = r.count === 1
+          ? (lInfo ? lInfo.short : String(r.latestLevel))
+          : (fInfo ? fInfo.short : String(r.firstLevel)) + ' -> ' + (lInfo ? lInfo.short : String(r.latestLevel));
+        if (r.reachedIndependent) prog += ' (Independent reached)';
+      }
+      var notes = [r.latestDate, r.latestScaffold, r.latestNote].filter(Boolean).join(' - ');
+      var goalCell = r.goal.goal + (r.goal.targetDate ? ' (Target: ' + r.goal.targetDate + ')' : '');
+      if (r.goal.contentGoal) goalCell = 'Content: ' + r.goal.contentGoal + ' | Language: ' + goalCell;
+      return '<tr>'
+        + '<td>' + escHtml(r.goal.learnerLabel || r.goal.learner) + '</td>'
+        + '<td>' + escHtml(r.goal.domain + ' / ' + r.goal.keyUse) + '</td>'
+        + '<td>' + escHtml(goalCell) + '</td>'
+        + '<td>' + escHtml(String(r.count)) + '</td>'
+        + '<td>' + escHtml(prog) + '</td>'
+        + '<td>' + escHtml(notes) + '</td>'
+        + '</tr>';
+    }).join('\n');
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    return [
+      '<!doctype html>',
+      '<html lang="en">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + csp + '">',
+      '<meta name="referrer" content="no-referrer">',
+      '<title>' + escHtml(title) + '</title>',
+      '<style>',
+      '@page{size:letter;margin:12mm}',
+      'body{margin:0;padding:12mm;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.42;color:#111;background:#fff}',
+      'h1{margin:0 0 4px;font-size:1.35em}',
+      '.meta{margin:0 0 10px;color:#333;font-size:.94em}',
+      '.strip{border:1.5px solid #222;border-radius:6px;padding:7px 10px;margin:0 0 12px;background:#f7f7f7}',
+      'table{width:100%;border-collapse:collapse;margin:6px 0 12px}',
+      'th,td{border:1px solid #333;padding:6px 8px;text-align:left;vertical-align:top}',
+      'th{background:#f0f0f0;font-size:.92em}',
+      '.note{margin:8px 0 0;font-size:.86em;color:#444}',
+      '@media print{body{padding:0}}',
+      '</style>',
+      '</head>',
+      '<body>',
+      '<main>',
+      '<h1>' + escHtml(title) + '</h1>',
+      '<p class="meta">' + escHtml(summary.totalGoals + (summary.totalGoals === 1 ? ' language goal' : ' language goals') + ' · ' + summary.totalChecks + (summary.totalChecks === 1 ? ' check-in' : ' check-ins') + (dateStr ? ' · ' + dateStr : '')) + '</p>',
+      domainBits.length ? ('<p class="strip">' + escHtml(domainBits.join(' | ')) + '</p>') : '',
+      '<table>',
+      '<thead><tr><th>Student code</th><th>Domain &amp; use</th><th>Language goal</th><th>Check-ins</th><th>Progress</th><th>Latest observation</th></tr></thead>',
+      '<tbody>',
+      rowsHtml,
+      '</tbody>',
+      '</table>',
+      '<p class="note">' + escHtml(DISCLAIMER) + '</p>',
+      '</main>',
+      '</body>',
+      '</html>'
+    ].join('\n');
   }
 
   function makeId(prefix) {
@@ -250,8 +342,10 @@
     var goals = Array.isArray(opts.goals) ? opts.goals : [];
     var checks = Array.isArray(opts.checks) ? opts.checks : [];
     var todayStr = cleanDay(opts.today) || new Date().toISOString().slice(0, 10);
+    var activeLearner = cleanText(opts.activeLearner, 80);
     var onChange = typeof opts.onChange === 'function' ? opts.onChange : function () {};
     var onExportCsv = typeof opts.onExportCsv === 'function' ? opts.onExportCsv : null;
+    var onExportHtml = typeof opts.onExportHtml === 'function' ? opts.onExportHtml : null;
     var say = typeof opts.say === 'function' ? opts.say : function () {};
 
     var el = function (tag, cls, txt) {
@@ -302,6 +396,9 @@
       o.value = l.key;
       stuSel.appendChild(o);
     });
+    if (activeLearner && learners.some(function (l) { return l.key === activeLearner; })) {
+      stuSel.value = activeLearner;
+    }
     if (!learners.length) {
       var noneOpt = el('option', '', 'Load student results first');
       noneOpt.value = '';
@@ -363,12 +460,25 @@
     goalField.appendChild(goalInput);
     addWrap.appendChild(goalField);
 
+    var contentField = el('div', 'field');
+    var contentLabel = el('label', '', 'Paired content objective (optional)');
+    contentLabel.setAttribute('for', 'lg-content-goal');
+    var contentInput = el('input', '');
+    contentInput.id = 'lg-content-goal';
+    contentInput.type = 'text';
+    contentInput.maxLength = 220;
+    contentInput.placeholder = 'Example: Determine word meaning using context clues in a Grade 9 passage.';
+    contentField.appendChild(contentLabel);
+    contentField.appendChild(contentInput);
+    addWrap.appendChild(contentField);
+
     tplSel.addEventListener('change', function () {
       var idx = Number(tplSel.value);
       if (tplSel.value === '' || !STARTER_TEMPLATES[idx]) return;
       domSel.value = STARTER_TEMPLATES[idx].domain;
       useSel.value = STARTER_TEMPLATES[idx].keyUse;
       goalInput.value = STARTER_TEMPLATES[idx].goal;
+      contentInput.value = STARTER_TEMPLATES[idx].contentGoal || '';
     });
 
     var addBtn = el('button', 'btn btn-small btn-primary', 'Add language goal');
@@ -387,6 +497,7 @@
         : learners.filter(function (l) { return l.key === stuSel.value; });
       if (!targets.length) return;
       var added = 0;
+      var cgVal = cleanText(contentInput.value, 220);
       targets.forEach(function (t) {
         if (goals.length >= MAX_GOALS) return;
         var entry = {
@@ -397,6 +508,7 @@
           keyUse: cleanKeyUse(useSel.value),
           goal: textVal
         };
+        if (cgVal) entry.contentGoal = cgVal;
         var td = cleanDay(dateInput.value);
         if (td) entry.targetDate = td;
         goals.push(entry);
@@ -404,10 +516,18 @@
       });
       if (added) {
         goalInput.value = '';
+        contentInput.value = '';
         tplSel.value = '';
         say('Added ' + added + ' language ' + (added === 1 ? 'goal.' : 'goals.'));
         onChange();
       }
+    });
+    [goalInput, contentInput].forEach(function (inp) {
+      inp.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter' || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+        ev.preventDefault();
+        if (!addBtn.disabled) addBtn.click();
+      });
     });
     addWrap.appendChild(addBtn);
     host.appendChild(addWrap);
@@ -516,13 +636,74 @@
         say('Logged level ' + lv + ' check-in for ' + (goalObj.learnerLabel || goalObj.learner) + '.');
         onChange();
       });
+      [scafInput, noteInput].forEach(function (inp) {
+        inp.addEventListener('keydown', function (ev) {
+          if (ev.key !== 'Enter' || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+          ev.preventDefault();
+          logBtn.click();
+        });
+      });
       chkWrap.appendChild(logBtn);
       host.appendChild(chkWrap);
     }
 
-    // --- 3. Summary table + CSV export ---
+    // --- 3. Domain summary strip, filter, table + CSV export ---
     var summary = summarizeLanguageGoals(goals, checks);
     if (summary.rows.length) {
+      var stripParts = [];
+      DOMAINS.forEach(function (d) {
+        var b = summary.byDomain[d];
+        if (!b || !b.goals) return;
+        stripParts.push(d + ': ' + b.goals + (b.goals === 1 ? ' goal' : ' goals')
+          + ' (' + b.checks + (b.checks === 1 ? ' check-in' : ' check-ins')
+          + (b.independent ? ', ' + b.independent + ' independent' : '') + ')');
+      });
+      var strip = el('p', 'note', stripParts.join(' | '));
+      strip.id = 'lg-domain-summary';
+      host.appendChild(strip);
+
+      var filterRow = el('div', 'manual-merge-row');
+      var filterWrap = el('div', 'field');
+      var filterLabel = el('label', '', 'Filter by domain');
+      filterLabel.setAttribute('for', 'lg-filter-domain');
+      var filterSel = el('select', '');
+      filterSel.id = 'lg-filter-domain';
+      var allDomOpt = el('option', '', 'All domains (' + summary.rows.length + ')');
+      allDomOpt.value = '';
+      filterSel.appendChild(allDomOpt);
+      DOMAINS.forEach(function (d) {
+        var b = summary.byDomain[d];
+        if (!b || !b.goals) return;
+        var o = el('option', '', d + ' (' + b.goals + ')');
+        o.value = d;
+        filterSel.appendChild(o);
+      });
+      filterWrap.appendChild(filterLabel);
+      filterWrap.appendChild(filterSel);
+      filterRow.appendChild(filterWrap);
+
+      var stuFilterWrap = el('div', 'field');
+      var stuFilterLabel = el('label', '', 'Filter by student');
+      stuFilterLabel.setAttribute('for', 'lg-filter-student');
+      var stuFilterSel = el('select', '');
+      stuFilterSel.id = 'lg-filter-student';
+      var allStuOpt = el('option', '', 'All students');
+      allStuOpt.value = '';
+      stuFilterSel.appendChild(allStuOpt);
+      var seenStu = Object.create(null);
+      summary.rows.forEach(function (r) {
+        if (seenStu[r.goal.learner]) return;
+        seenStu[r.goal.learner] = true;
+        var o = el('option', '', r.goal.learnerLabel || r.goal.learner);
+        o.value = r.goal.learner;
+        stuFilterSel.appendChild(o);
+      });
+      if (activeLearner && seenStu[activeLearner]) stuFilterSel.value = activeLearner;
+      stuFilterWrap.appendChild(stuFilterLabel);
+      stuFilterWrap.appendChild(stuFilterSel);
+      filterRow.appendChild(stuFilterWrap);
+      host.appendChild(filterRow);
+
       var tbl = el('table', 'results-table');
       var thead = doc.createElement('thead');
       var htr = doc.createElement('tr');
@@ -533,52 +714,107 @@
       tbl.appendChild(thead);
 
       var tbody = doc.createElement('tbody');
-      summary.rows.forEach(function (r) {
-        var tr = doc.createElement('tr');
-        tr.appendChild(el('td', '', r.goal.learnerLabel || r.goal.learner));
-        tr.appendChild(el('td', '', r.goal.domain + ' / ' + r.goal.keyUse));
-        var gTd = el('td', '', r.goal.goal + (r.goal.targetDate ? ' (Target: ' + r.goal.targetDate + ')' : ''));
-        tr.appendChild(gTd);
-        tr.appendChild(el('td', '', String(r.count)));
-        var progText = 'No check-ins yet';
-        if (r.count) {
-          var fInfo = levelInfo(r.firstLevel);
-          var lInfo = levelInfo(r.latestLevel);
-          progText = r.count === 1
-            ? (lInfo ? lInfo.short : String(r.latestLevel))
-            : (fInfo ? fInfo.short : String(r.firstLevel)) + ' -> ' + (lInfo ? lInfo.short : String(r.latestLevel));
-          if (r.reachedIndependent) progText += ' (Independent reached)';
-        }
-        tr.appendChild(el('td', '', progText));
-        var actTd = doc.createElement('td');
-        var rmBtn = el('button', 'btn btn-text btn-small', 'Remove');
-        rmBtn.type = 'button';
-        rmBtn.addEventListener('click', function () {
-          for (var i = goals.length - 1; i >= 0; i--) {
-            if (goals[i].id === r.goal.id) goals.splice(i, 1);
+      var drawRows = function () {
+        tbody.textContent = '';
+        var activeDomain = filterSel.value;
+        var activeStu = stuFilterSel.value;
+        summary.rows.forEach(function (r) {
+          if (activeDomain && r.goal.domain !== activeDomain) return;
+          if (activeStu && r.goal.learner !== activeStu) return;
+          var tr = doc.createElement('tr');
+          tr.appendChild(el('td', '', r.goal.learnerLabel || r.goal.learner));
+          tr.appendChild(el('td', '', r.goal.domain + ' / ' + r.goal.keyUse));
+          var gTd = doc.createElement('td');
+          if (r.goal.contentGoal) {
+            var cgLine = el('div', 'hint', 'Content: ' + r.goal.contentGoal);
+            gTd.appendChild(cgLine);
           }
-          for (var j = checks.length - 1; j >= 0; j--) {
-            if (checks[j].goalId === r.goal.id) checks.splice(j, 1);
+          gTd.appendChild(el('div', '', r.goal.goal + (r.goal.targetDate ? ' (Target: ' + r.goal.targetDate + ')' : '')));
+          tr.appendChild(gTd);
+          tr.appendChild(el('td', '', String(r.count)));
+          var progTd = doc.createElement('td');
+          var progText = 'No check-ins yet';
+          if (r.count) {
+            var fInfo = levelInfo(r.firstLevel);
+            var lInfo = levelInfo(r.latestLevel);
+            progText = r.count === 1
+              ? (lInfo ? lInfo.short : String(r.latestLevel))
+              : (fInfo ? fInfo.short : String(r.firstLevel)) + ' -> ' + (lInfo ? lInfo.short : String(r.latestLevel));
+            if (r.reachedIndependent) progText += ' (Independent reached)';
           }
-          say('Removed language goal for ' + (r.goal.learnerLabel || r.goal.learner) + '.');
-          onChange();
+          progTd.appendChild(el('div', '', progText));
+          if (r.checks.length) {
+            var hist = doc.createElement('details');
+            hist.className = 'lg-history';
+            hist.appendChild(el('summary', '', 'Check-in history (' + r.checks.length + ')'));
+            var ul = doc.createElement('ul');
+            r.checks.forEach(function (chk) {
+              var li = doc.createElement('li');
+              var cInfo = levelInfo(chk.level);
+              var bits = [chk.date, cInfo ? cInfo.short : ('Level ' + chk.level)];
+              if (chk.scaffold) bits.push(chk.scaffold);
+              if (chk.note) bits.push(chk.note);
+              li.appendChild(doc.createTextNode(bits.join(' - ') + ' '));
+              var delChk = el('button', 'btn btn-text btn-small', 'Delete');
+              delChk.type = 'button';
+              delChk.addEventListener('click', function () {
+                for (var k = checks.length - 1; k >= 0; k--) {
+                  if (checks[k].id === chk.id) checks.splice(k, 1);
+                }
+                say('Deleted check-in from ' + chk.date + '.');
+                onChange();
+              });
+              li.appendChild(delChk);
+              ul.appendChild(li);
+            });
+            hist.appendChild(ul);
+            progTd.appendChild(hist);
+          }
+          tr.appendChild(progTd);
+          var actTd = doc.createElement('td');
+          var rmBtn = el('button', 'btn btn-text btn-small', 'Remove');
+          rmBtn.type = 'button';
+          rmBtn.addEventListener('click', function () {
+            for (var i = goals.length - 1; i >= 0; i--) {
+              if (goals[i].id === r.goal.id) goals.splice(i, 1);
+            }
+            for (var j = checks.length - 1; j >= 0; j--) {
+              if (checks[j].goalId === r.goal.id) checks.splice(j, 1);
+            }
+            say('Removed language goal for ' + (r.goal.learnerLabel || r.goal.learner) + '.');
+            onChange();
+          });
+          actTd.appendChild(rmBtn);
+          tr.appendChild(actTd);
+          tbody.appendChild(tr);
         });
-        actTd.appendChild(rmBtn);
-        tr.appendChild(actTd);
-        tbody.appendChild(tr);
-      });
+      };
+      drawRows();
+      filterSel.addEventListener('change', drawRows);
+      stuFilterSel.addEventListener('change', drawRows);
       tbl.appendChild(tbody);
       host.appendChild(tbl);
 
-      if (onExportCsv) {
+      if (onExportCsv || onExportHtml) {
         var expRow = el('div', 'take-row');
-        var expBtn = el('button', 'btn btn-small', 'Save language goals (CSV)');
-        expBtn.type = 'button';
-        expBtn.id = 'lg-export-csv';
-        expBtn.addEventListener('click', function () {
-          onExportCsv(buildLanguageGoalsCsv(goals, checks));
-        });
-        expRow.appendChild(expBtn);
+        if (onExportCsv) {
+          var expBtn = el('button', 'btn btn-small', 'Save language goals (CSV)');
+          expBtn.type = 'button';
+          expBtn.id = 'lg-export-csv';
+          expBtn.addEventListener('click', function () {
+            onExportCsv(buildLanguageGoalsCsv(goals, checks));
+          });
+          expRow.appendChild(expBtn);
+        }
+        if (onExportHtml) {
+          var htmlBtn = el('button', 'btn btn-small', 'Save printable summary (HTML)');
+          htmlBtn.type = 'button';
+          htmlBtn.id = 'lg-export-html';
+          htmlBtn.addEventListener('click', function () {
+            onExportHtml(buildLanguageGoalsHtml(goals, checks, { date: todayStr }));
+          });
+          expRow.appendChild(htmlBtn);
+        }
         host.appendChild(expRow);
       }
     }
@@ -594,6 +830,7 @@
     cleanLanguageChecks: cleanLanguageChecks,
     summarizeLanguageGoals: summarizeLanguageGoals,
     buildLanguageGoalsCsv: buildLanguageGoalsCsv,
+    buildLanguageGoalsHtml: buildLanguageGoalsHtml,
     renderPanel: renderPanel
   };
 });

@@ -346,6 +346,25 @@
         var aria = norm(tbl.getAttribute('aria-label') || '');
         if (aria) extras.push('table-label:' + aria);
       }
+      var svgs = root.querySelectorAll('svg');
+      for (var si = 0; si < svgs.length; si++) {
+        var svg = svgs[si];
+        if (svg.parentNode && svg.parentNode.closest && svg.parentNode.closest('svg')) continue;
+        if (_hasExcludedAncestor(svg, root, excludeFooter)) continue;
+        if (svg.hasAttribute('hidden') || svg.getAttribute('aria-hidden') === 'true') continue;
+        var svgTitleEl = svg.querySelector('title');
+        var svgAlt = norm(svg.getAttribute('aria-label') || (svgTitleEl ? svgTitleEl.textContent : '') || '');
+        if (svgAlt) extras.push('svg-alt:' + svgAlt);
+      }
+      var maths = root.querySelectorAll('math');
+      for (var mi = 0; mi < maths.length; mi++) {
+        var mEl = maths[mi];
+        if (mEl.parentNode && mEl.parentNode.closest && mEl.parentNode.closest('math')) continue;
+        if (_hasExcludedAncestor(mEl, root, excludeFooter)) continue;
+        if (mEl.hasAttribute('hidden') || mEl.getAttribute('aria-hidden') === 'true') continue;
+        var mathAlt = norm(mEl.getAttribute('aria-label') || mEl.getAttribute('alttext') || '');
+        if (mathAlt) extras.push('math-alt:' + mathAlt);
+      }
     }
     return extras.length ? (prose + '\n---MEDIA---\n' + extras.join('\n')) : prose;
   }
@@ -442,43 +461,56 @@
           for (var c = 0; c < cells.length; c++) rowVals.push(norm(extractVisibleProse(cells[c])));
           if (rowVals.length >= 2) grid.push({ tr: rows[r], cells: rowVals });
         }
+        var TOTAL_ROW_RE = /^(?:(?:grand|sub|state|district|school|overall|net|combined)\s+)?total\b|^sum\b/i;
+        var _totalLabelCol = function (rowCells) {
+          if (!rowCells || rowCells.length < 2) return -1;
+          if (TOTAL_ROW_RE.test(rowCells[0] || '')) return 0;
+          if (rowCells.length >= 3 && (!rowCells[0] || /^(?:[\u2014\u2013\-*#]+|\d+)$/.test(rowCells[0])) && TOTAL_ROW_RE.test(rowCells[1] || '')) return 1;
+          return -1;
+        };
         for (var ri = 2; ri < grid.length; ri++) {
-          var labelCell = grid[ri].cells[0] || '';
-          if (!/^(?:grand\s+|sub)?total\b|^sum\b/i.test(labelCell)) continue;
+          var labelCol = _totalLabelCol(grid[ri].cells);
+          if (labelCol < 0) continue;
           var colCount = grid[ri].cells.length;
-          for (var ci = 1; ci < colCount; ci++) {
+          for (var ci = labelCol + 1; ci < colCount; ci++) {
             var printed = _parseCellNumber(grid[ri].cells[ci]);
             if (!printed) continue;
             var addends = [];
             var allPct = printed.isPct;
+            var allExactDecimals = /\.\d{2}\b/.test(printed.raw);
             for (var prev = ri - 1; prev >= 0; prev--) {
               if (grid[prev].cells.length !== colCount) break;
-              var prevLabel = grid[prev].cells[0] || '';
-              if (/^(?:grand\s+|sub)?total\b|^sum\b/i.test(prevLabel)) break;
+              if (_totalLabelCol(grid[prev].cells) >= 0) break;
               var parsed = _parseCellNumber(grid[prev].cells[ci]);
               if (!parsed) {
                 if (addends.length === 0) continue; // skip blank or header above
                 break;
               }
               if (parsed.isPct !== printed.isPct) { allPct = false; break; }
+              if (!/\.\d{2}\b/.test(parsed.raw)) allExactDecimals = false;
               addends.push(parsed.value);
             }
             if (addends.length < 2) continue;
             var sum = 0;
             for (var k = 0; k < addends.length; k++) sum += addends[k];
             var diff = Math.abs(sum - printed.value);
-            var tol = Math.max(0.02, Math.abs(sum) * 0.005);
+            var tol = allPct
+              ? Math.max(0.5, addends.length * 0.15)
+              : (allExactDecimals ? Math.max(0.02, addends.length * 0.01) : Math.max(0.5, addends.length * 0.5));
             if (diff > tol) {
               var rowText = norm(extractVisibleProse(grid[ri].tr));
               var quote = grid[ri].cells[ci].length >= 8 ? grid[ri].cells[ci] : rowText;
               if (quote.length >= 8 && quote.length <= 400) {
                 var suffix = allPct ? '%' : '';
+                var formulaStr = addends.length <= 12
+                  ? (addends.slice().reverse().map(_formatNum).join(' + ') + ' = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')')
+                  : ('Sum of ' + addends.length + ' rows = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')');
                 rawFlags.push({
                   quote: quote,
                   basis: 'arithmetic-check',
                   reason: 'The ' + addends.length + ' values above this total add up to ' + _formatNum(sum) + suffix + ', not ' + printed.raw + '.',
                   evidence: {
-                    formula: addends.slice().reverse().map(_formatNum).join(' + ') + ' = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')',
+                    formula: formulaStr,
                   },
                 });
               }
@@ -488,9 +520,13 @@
       }
     }
 
-    // 2. Impossible calendar dates & inverted year ranges in prose blocks
+    // 2. Impossible calendar dates, weekday-to-date mismatches & inverted year ranges in prose blocks
     var blocks = extractNumberedBlocks(root, 400);
     var dateRe = /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,\s*(\d{4}))?\b/gi;
+    var WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var WEEKDAY_INDEX = { sunday: 0, sun: 0, monday: 1, mon: 1, tuesday: 2, tue: 2, tues: 2, wednesday: 3, wed: 3, thursday: 4, thu: 4, thur: 4, thurs: 4, friday: 5, fri: 5, saturday: 6, sat: 6 };
+    var MONTH_INDEX = { january: 0, jan: 0, february: 1, feb: 1, march: 2, mar: 2, april: 3, apr: 3, may: 4, june: 5, jun: 5, july: 6, jul: 6, august: 7, aug: 7, september: 8, sep: 8, sept: 8, october: 9, oct: 9, november: 10, nov: 10, december: 11, dec: 11 };
+    var weekdayDateRe = /\b(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sun|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat)\.?,?\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,\s+(1[6-9]\d{2}|2[0-9]\d{2})\b/gi;
     var rangeRe = /\b(?:from\s+)?(1[0-9]{3}|20[0-9]{2})\s*(?:to|through|[\u2013\u2014\-])\s*(1[0-9]{3}|20[0-9]{2})\b/gi;
     for (var bi = 0; bi < blocks.length; bi++) {
       var bText = blocks[bi].text;
@@ -516,6 +552,30 @@
           }
         }
       }
+      var wd;
+      weekdayDateRe.lastIndex = 0;
+      while ((wd = weekdayDateRe.exec(bText)) !== null) {
+        var wKey = wd[1].toLowerCase();
+        var wmKey = wd[2].toLowerCase();
+        var wDay = Number(wd[3]);
+        var wYear = Number(wd[4]);
+        var wMax = MONTH_DAYS[wmKey];
+        if (wmKey === 'february' || wmKey === 'feb') wMax = _isLeapYear(wYear) ? 29 : 28;
+        if (wDay >= 1 && wDay <= wMax && Object.prototype.hasOwnProperty.call(WEEKDAY_INDEX, wKey) && Object.prototype.hasOwnProperty.call(MONTH_INDEX, wmKey)) {
+          var actualDayIdx = new Date(Date.UTC(wYear, MONTH_INDEX[wmKey], wDay)).getUTCDay();
+          if (actualDayIdx !== WEEKDAY_INDEX[wKey]) {
+            var wdSnippet = clip(bText, 240);
+            if (wdSnippet.length >= 8) {
+              rawFlags.push({
+                quote: wdSnippet,
+                basis: 'arithmetic-check',
+                reason: '"' + wd[0] + '" lists ' + wd[1] + ', but ' + wd[2] + ' ' + wDay + ', ' + wYear + ' is a ' + WEEKDAY_NAMES[actualDayIdx] + '.',
+                evidence: { formula: 'Calendar weekday check: ' + wd[2] + ' ' + wDay + ', ' + wYear + ' = ' + WEEKDAY_NAMES[actualDayIdx] + ' (written: ' + wd[1] + ')' },
+              });
+            }
+          }
+        }
+      }
       var rm;
       rangeRe.lastIndex = 0;
       while ((rm = rangeRe.exec(bText)) !== null) {
@@ -533,6 +593,87 @@
               reason: 'Year range "' + rm[0] + '" starts later (' + y1 + ') than it ends (' + y2 + ').',
               evidence: { formula: 'Year range check: ' + y1 + ' > ' + y2 },
             });
+          }
+        }
+      }
+    }
+    // 3. Telecommunications Relay / TTY service-code consistency check (e.g. "MAINE RELAY 771" vs standard 711)
+    var fullBlocksText = blocks.map(function (b) { return b.text; }).join('\n');
+    var has711Elsewhere = /\b(?:relay|replay|tty|tdd|trs)\b[^.\n]{0,24}\b711\b/i.test(fullBlocksText);
+    var relayRe = /\b(?:(?:tty|tdd|trs)\s*[:\-]?\s*)?(?:[A-Za-z]+\s+)?relay\s*(?:service\s*)?(?:#|number\s*)?(\d{3})\b/gi;
+    for (var rbi = 0; rbi < blocks.length; rbi++) {
+      var rbText = blocks[rbi].text;
+      var rlm;
+      relayRe.lastIndex = 0;
+      while ((rlm = relayRe.exec(rbText)) !== null) {
+        var rCode = rlm[1];
+        if (rCode === '711') continue;
+        var near711 = has711Elsewhere
+          || /\b(?:tty|tdd|trs|telecommunications|hearing|accommodations?|disabilit)/i.test(rbText)
+          || /^(?:771|717|117|712|701|710|721)$/.test(rCode);
+        if (!near711) continue;
+        var rlSnippet = clip(rbText, 240);
+        if (rlSnippet.length >= 8) {
+          rawFlags.push({
+            quote: rlSnippet,
+            basis: 'arithmetic-check',
+            reason: 'Telecommunications Relay / TTY number is listed as "' + rCode + '" ("' + rlm[0] + '"), but the U.S./Canada Telecommunications Relay Service code is 711' + (has711Elsewhere ? ' (which this document also lists elsewhere).' : '.'),
+            evidence: { formula: 'Relay service code check: ' + rlm[0] + ' (expected 711)' },
+          });
+        }
+      }
+    }
+    // 4. Deterministic mailto: and tel: hyperlink target vs. visible link text mismatch check
+    if (root.querySelectorAll) {
+      var anchors = root.querySelectorAll('a[href]');
+      var emailInTextRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+      var phoneInTextRe = /(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\d{3}[-.\s]\d{4}\b/;
+      var normPhoneDigits = function (s) {
+        var d = String(s || '').replace(/\D+/g, '');
+        if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+        return d;
+      };
+      for (var ai = 0; ai < anchors.length; ai++) {
+        var anc = anchors[ai];
+        if (_isExcludedElement(anc, excludeFooter) || _hasExcludedAncestor(anc, root, excludeFooter)) continue;
+        var rawHref = String(anc.getAttribute('href') || '').trim();
+        var visLink = norm(extractVisibleProse(anc));
+        if (!rawHref || !visLink) continue;
+        var blkParent = anc.closest ? anc.closest(BLOCK_SELECTOR) : null;
+        var blkText = norm(extractVisibleProse(blkParent || anc));
+        var linkQuote = clip(visLink.length >= 8 ? visLink : blkText, 240);
+        if (linkQuote.length < 8) continue;
+        if (/^mailto:/i.test(rawHref)) {
+          var visEmailM = emailInTextRe.exec(visLink);
+          if (visEmailM) {
+            var visEmail = visEmailM[0].toLowerCase();
+            var rawMailTarget = rawHref.slice(7).split('?')[0];
+            try { rawMailTarget = decodeURIComponent(rawMailTarget); } catch (_) {}
+            var targetEmails = rawMailTarget.split(/[;,]/).map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+            if (targetEmails.length && targetEmails.indexOf(visEmail) === -1) {
+              rawFlags.push({
+                quote: linkQuote,
+                basis: 'arithmetic-check',
+                reason: 'Visible link text shows "' + visEmailM[0] + '", but the clickable link opens "mailto:' + targetEmails[0] + '".',
+                evidence: { formula: 'Link target mismatch: text=' + visEmail + ' vs href=mailto:' + targetEmails[0] },
+              });
+            }
+          }
+        } else if (/^tel:/i.test(rawHref)) {
+          var visPhoneM = phoneInTextRe.exec(visLink);
+          if (visPhoneM) {
+            var visDigits = normPhoneDigits(visPhoneM[0]);
+            var hrefPhoneRaw = rawHref.slice(4).split(/[;,#?]/)[0];
+            try { hrefPhoneRaw = decodeURIComponent(hrefPhoneRaw); } catch (_) {}
+            var hrefDigits = normPhoneDigits(hrefPhoneRaw);
+            if (visDigits.length >= 7 && hrefDigits.length >= 7 && visDigits !== hrefDigits) {
+              rawFlags.push({
+                quote: linkQuote,
+                basis: 'arithmetic-check',
+                reason: 'Visible link text shows "' + visPhoneM[0] + '", but the clickable link dials "' + hrefPhoneRaw.trim() + '".',
+                evidence: { formula: 'Link target mismatch: text=' + visDigits + ' vs href=tel:' + hrefDigits },
+              });
+            }
           }
         }
       }

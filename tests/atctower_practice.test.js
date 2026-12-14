@@ -1,23 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 // Execute the shipped simulation and its integrated practice helpers.
 // These checks measure reachable outcomes,
 // rather than duplicating the aircraft physics or checking source strings.
 const source = fs.readFileSync(path.join(process.cwd(), 'stem_lab/stem_tool_atctower.js'), 'utf8');
-const modelSource = source.slice(source.indexOf('  var toRad ='), source.indexOf('  // ── AIRPORT CONFIGURATIONS ──'));
-const airportSource = source.slice(source.indexOf('  var AIRPORTS ='), source.indexOf('  // ── AIRCRAFT TYPES ──'));
-const typeStart = source.indexOf('  var AC_TYPES =');
-const typeSource = source.slice(typeStart, source.indexOf('  ];', typeStart) + 5);
-const practiceStart = source.indexOf('  // ── ATC PURPOSEFUL PRACTICE ──');
-const practiceEnd = source.indexOf('  // ── END ATC PURPOSEFUL PRACTICE ──');
-if (practiceStart < 0 || practiceEnd <= practiceStart) throw new Error('The canonical ATC tool must contain its purposeful-practice helpers.');
+const modelSource = sliceBetween(source, '  var toRad =', '  // ── AIRPORT CONFIGURATIONS ──');
+const airportSource = sliceBetween(source, '  var AIRPORTS =', '  // ── AIRCRAFT TYPES ──');
+const typeStart = indexOfOrThrow(source, '  var AC_TYPES =');
+const typeSource = source.slice(typeStart, indexOfOrThrow(source, '  ];', { from: typeStart }) + 5);
+const practiceStart = indexOfOrThrow(source, '  // ── ATC PURPOSEFUL PRACTICE ──');
+const practiceEnd = indexOfOrThrow(source, '  // ── END ATC PURPOSEFUL PRACTICE ──', { from: practiceStart });
 const practiceSource = source.slice(practiceStart, practiceEnd);
 // Shift recording now updates the canonical durable practice rollup, which is
 // defined between the objective helpers and the recovery helpers.
-const learningSource = source.slice(practiceEnd, source.indexOf('  // ── ATC SHIFT RECOVERY ──'));
-const recovery = source.slice(source.indexOf('  // ── ATC SHIFT RECOVERY ──'), source.indexOf('  // ── CALLSIGNS ──'));
+const learningSource = source.slice(practiceEnd, indexOfOrThrow(source, '  // ── ATC SHIFT RECOVERY ──'));
+const recovery = sliceBetween(source, '  // ── ATC SHIFT RECOVERY ──', '  // ── CALLSIGNS ──');
 const model = new Function(modelSource + airportSource + typeSource + practiceSource + learningSource + recovery + '\nreturn { AIRPORTS, AC_TYPES, ATC_PRACTICE_SCENARIOS, createPracticeShift, scenarioProgress, atcPracticeSnapshot, atcExerciseResultSnapshot, recordPracticeOutcome, aircraftEtaMinutes, aircraftSeparation, advanceAircraft, runwayAvailable, reserveRunway, serializeAtcShift, restoreAtcShift, recordAtcShift, atcShiftHistory };')();
 
 function clear(ac) {

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 const reviewedCranialCallers=JSON.parse(readFileSync(resolve('tests/fixtures/dinolab_reviewed_construction_callers.json'),'utf8'));
 const reviewedFaceCallers=JSON.parse(readFileSync(resolve('tests/fixtures/dinolab_reviewed_beak_construction_callers.json'),'utf8'));
 const reviewedForelegCallers=JSON.parse(readFileSync(resolve('tests/fixtures/dinolab_reviewed_foreleg_construction.json'),'utf8'));
@@ -29,9 +30,7 @@ function preservedConstruction(text,label,fixture,key='historical'){
   return text;
 }
 function block(text, startMarker, endMarker) {
-  const start = text.indexOf(startMarker), end = text.indexOf(endMarker, start);
-  if (start < 0 || end <= start) throw new Error('Actual construction seam missing: ' + startMarker);
-  return text.slice(start, end);
+  return sliceBetween(text, startMarker, endMarker, { file: 'stem_lab/stem_tool_dinolab.js' });
 }
 const legCode = block(source, 'function addLeg(x, z, front) {', 'var stance =');
 const chainCode = block(source, 'function addSoftTissueChain(points, radii, mat, cranialShape, surfaceOptions) {', 'function addContourGroup(meshes)');
@@ -350,7 +349,7 @@ describe('Dino Lab bounded ceratopsid foreleg skin taper', () => {
       // 7d9bda5674 inserted only the dinoCavityShading and dinoMouthCreaseShading helpers in the
       // eye block; that exact insertion is pinned, and removing it must recover the prior block.
       if(start==='function dinoEyeSurfaceFrame(THREE, normal, side, maxTurn) {'){
-        const from=reviewed.indexOf(shadingHelpersStart), to=reviewed.indexOf(shadingHelpersEnd)+shadingHelpersEnd.length;
+        const from=indexOfOrThrow(reviewed,shadingHelpersStart,{file:'stem_lab/stem_tool_dinolab.js'}), to=indexOfOrThrow(reviewed,shadingHelpersEnd,{from,file:'stem_lab/stem_tool_dinolab.js'})+shadingHelpersEnd.length;
         expect([reviewed.split(shadingHelpersStart).length,reviewed.split(shadingHelpersEnd).length]).toEqual([2,2]);
         expect(sha(reviewed.slice(from,to))).toBe('08c08ecd169179f1a1d2e5f72ef1304282cf7f690aa7e9113d1e2973645178bc');
         reviewed=reviewed.slice(0,from)+reviewed.slice(to);
@@ -361,18 +360,18 @@ describe('Dino Lab bounded ceratopsid foreleg skin taper', () => {
       if(start==='function dinoEyeGeometry(THREE, radius) {'){
         for(const [current,prior] of irisLidShadeReview){expect(reviewed.split(current)).toHaveLength(2);reviewed=reviewed.replace(current,prior);}
         expect(reviewed.split(studioFloorStart)).toHaveLength(2);
-        const from=reviewed.indexOf(studioFloorStart), tail=reviewed.slice(from);
+        const from=indexOfOrThrow(reviewed,studioFloorStart,{file:'stem_lab/stem_tool_dinolab.js'}), tail=reviewed.slice(from);
         expect(tail.endsWith('    return material;\n  }\n\n  ')).toBe(true);
         expect(sha(tail.slice(0,-2))).toBe('19714147b12221262804b678abe51c258c84251abdd515b3bd6fb37c4ce2faa1');
         reviewed=reviewed.slice(0,from)+'  ';
       }
       expect(sha(reviewed)).toBe(distalAnatomyDigests[start] || digest);
     }
-    expect(sha(preservedConstruction(legCode.slice(0, legCode.indexOf('var upperLimbShell =')),'limb prefix',reviewedForelegCallers))).toBe('0817f718c622092e193107bcda30d9e4d0377383f9b74797682c035d9cdeb0b1');
+    expect(sha(preservedConstruction(legCode.slice(0, indexOfOrThrow(legCode, 'var upperLimbShell =', { file: 'stem_lab/stem_tool_dinolab.js' })),'limb prefix',reviewedForelegCallers))).toBe('0817f718c622092e193107bcda30d9e4d0377383f9b74797682c035d9cdeb0b1');
     // The later shading passes add two registration fields (f7b4d993f widened the forelimb blend
     // to ceratopsians and added the tyrannosauroid hindlimb blend). Remove only those exact
     // additions, then retain the original planting/anchor/motion guard.
-    const registration = preservedConstruction(legCode.slice(legCode.indexOf('upperLimbShell.userData.dinoRegion')),'limb registration',reviewedForelegCallers);
+    const registration = preservedConstruction(sliceBetween(legCode, 'upperLimbShell.userData.dinoRegion', null, { file: 'stem_lab/stem_tool_dinolab.js' }),'limb registration',reviewedForelegCallers);
     const forelimbField = '                  forelimbBlendWidth: front && (isSauropod || /Ceratops/i.test(cladeName)) ? Math.min(thighRadius, surfaceBodyDepth) * 0.30 : 0,\n';
     const hindlimbField = "                  hindlimbBlendWidth: !front && postcranialSurface.id === 'powerful-theropod' ? Math.min(thighRadius, surfaceBodyDepth) * 0.30 : 0,\n";
     expect(registration.split(forelimbField)).toHaveLength(2);

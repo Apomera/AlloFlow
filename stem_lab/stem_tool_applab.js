@@ -32,7 +32,7 @@ window.StemLab = window.StemLab || {
       if (typeof window.isAlloMuted === 'function' && window.isAlloMuted()) return true;
       if (window._alloGlobalMute === true) return true;
       if (window.localStorage && (window.localStorage.getItem('alloflow-global-muted') === '1' || window.localStorage.getItem('alloflow_muted') === '1' || window.localStorage.getItem('alloflow_muted') === 'true')) return true;
-    } catch (_) {}
+    } catch (e) { console.warn('[AppLab] mute preference read failed:', (e && e.name) || 'Error'); }
     return false;
   }
   function _alIsAiBlocked(callGeminiFn) {
@@ -148,7 +148,7 @@ window.StemLab = window.StemLab || {
       }
     });
   }
-  function getApplabAC() { if (_alIsGlobalMuted()) return null; if (!_applabAC) { try { _applabAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_applabAC && _applabAC.state === "suspended") { try { Promise.resolve(_applabAC.resume()).catch(function() {}); } catch(e) {} } return _applabAC; }
+  function getApplabAC() { if (_alIsGlobalMuted()) return null; if (!_applabAC) { try { _applabAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[AppLab] audio context init failed:', (e && e.name) || 'Error'); } } if (_applabAC && _applabAC.state === "suspended") { try { Promise.resolve(_applabAC.resume()).catch(function() {}); } catch(e) {} } return _applabAC; }
   function applabTone(f,d,tp,v) { if (_alIsGlobalMuted()) return; var ac = getApplabAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = tp||"sine"; o.frequency.value = f; g.gain.setValueAtTime(v||0.07, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
   function sfxApplabClick() { applabTone(600, 0.03, "sine", 0.04); }
 
@@ -18871,7 +18871,7 @@ test('no a11y violations', async () => {
         try {
           var saved = _alSafeJsonParse(localStorage.getItem('alloAppLabPipeline') || 'null', null);
           if (Array.isArray(saved) && saved.length && saved.every(function(c) { return c && typeof c === 'object' && typeof c.id === 'string'; })) return saved;
-        } catch(e) {}
+        } catch (e) { console.warn('[AppLab] pipeline storage read failed:', (e && e.name) || 'Error'); }
         return PIPELINE_AGENTS.map(function(a) { return { id: a.id, enabled: a.defaultOn }; });
       });
       var pipelineConfig = _pipelineConfig[0]; var setPipelineConfig = _pipelineConfig[1];
@@ -18885,7 +18885,7 @@ test('no a11y violations', async () => {
           return c.id === agentId ? { id: c.id, enabled: !c.enabled } : c;
         });
         setPipelineConfig(updated);
-        try { localStorage.setItem('alloAppLabPipeline', JSON.stringify(updated)); } catch(e) {}
+        try { localStorage.setItem('alloAppLabPipeline', JSON.stringify(updated)); } catch (e) { console.warn('[AppLab] pipeline storage write failed:', (e && e.name) || 'Error'); }
       }
       function moveAgent(agentId, direction) {
         var idx = pipelineConfig.findIndex(function(c) { return c.id === agentId; });
@@ -18895,7 +18895,7 @@ test('no a11y violations', async () => {
         var updated = pipelineConfig.slice();
         var temp = updated[idx]; updated[idx] = updated[newIdx]; updated[newIdx] = temp;
         setPipelineConfig(updated);
-        try { localStorage.setItem('alloAppLabPipeline', JSON.stringify(updated)); } catch(e) {}
+        try { localStorage.setItem('alloAppLabPipeline', JSON.stringify(updated)); } catch (e) { console.warn('[AppLab] pipeline storage write failed:', (e && e.name) || 'Error'); }
       }
 
       // Restore the in-progress app so a reload/crash does not throw away a
@@ -19074,7 +19074,7 @@ test('no a11y violations', async () => {
             attempt = attempt.slice(0, attempt.length - 1);
           }
         }
-        try { localStorage.setItem(STORAGE_GALLERY, '[]'); } catch(e2) {}
+        try { localStorage.setItem(STORAGE_GALLERY, '[]'); } catch (e2) { console.warn('[AppLab] gallery storage reset failed:', (e2 && e2.name) || 'Error'); }
         return null;
       }
 
@@ -19158,7 +19158,7 @@ test('no a11y violations', async () => {
       React.useEffect(function() {
         if (!html) return;
         var handle = setTimeout(function() {
-          try { localStorage.setItem(STORAGE_DRAFT, JSON.stringify({ html: html, prompt: prompt })); } catch(e) {}
+          try { localStorage.setItem(STORAGE_DRAFT, JSON.stringify({ html: html, prompt: prompt })); } catch (e) { console.warn('[AppLab] draft storage write failed:', (e && e.name) || 'Error'); }
         }, 800);
         return function() { clearTimeout(handle); };
       }, [html, prompt]);
@@ -19180,14 +19180,14 @@ test('no a11y violations', async () => {
           try {
             var r = window.SelHub.safeRehearseCheck(msg, { toolId: toolTag || 'appLab_prompt', onSafetyFlag: onFlag });
             if (r && r.action === 'block') return true;
-          } catch (_) {}
+          } catch (e) { console.warn('[AppLab] L1 safety check failed:', (e && e.name) || 'Error'); }
         }
         var checker = (window.__alloShared && window.__alloShared.SafetyContentChecker) || window.SafetyContentChecker || null;
         var flags = null;
         try { flags = (checker && checker.check) ? checker.check(msg) : null; } catch (_) { flags = null; }
         var crit = Array.isArray(flags) && flags.find(function(f) { return f && f.severity === 'critical'; });
         if (crit) {
-          if (onFlag) { try { onFlag(Object.assign({}, crit, { source: 'stem_' + (toolTag || 'appLab_prompt'), context: msg.slice(0, 100), aiGenerated: false })); } catch (_) {} }
+          if (onFlag) { try { onFlag(Object.assign({}, crit, { source: 'stem_' + (toolTag || 'appLab_prompt'), context: msg.slice(0, 100), aiGenerated: false })); } catch (e) { console.warn('[AppLab] safety flag callback failed:', (e && e.name) || 'Error'); } }
           return true;
         }
         if (window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
@@ -19891,7 +19891,7 @@ test('no a11y violations', async () => {
       var activeTab = _activeTab[0]; var setActiveTab = _activeTab[1];
       var goToTab = function(id) {
         setActiveTab(id);
-        try { localStorage.setItem('alloAppLabTab', id); } catch(e) {}
+        try { localStorage.setItem('alloAppLabTab', id); } catch (e) { console.warn('[AppLab] active tab storage write failed:', (e && e.name) || 'Error'); }
         if (announceToSR) announceToSR('Switched to ' + id + ' tab');
       };
       var _activeTopic = useState({});
@@ -20041,13 +20041,13 @@ test('no a11y violations', async () => {
               best: Number.isFinite(Number(parsed.best)) ? Math.max(0, Math.floor(Number(parsed.best))) : 0
             };
           }
-        } catch(e) {}
+        } catch (e) { console.warn('[AppLab] quiz score storage read failed:', (e && e.name) || 'Error'); }
         return { correct: 0, total: 0, streak: 0, best: 0 };
       });
       var quizScore = _quizScore[0]; var setQuizScore = _quizScore[1];
       var saveQuizScore = function(next) {
         setQuizScore(next);
-        try { localStorage.setItem('alloAppLabQuizScore', JSON.stringify(next)); } catch(e) {}
+        try { localStorage.setItem('alloAppLabQuizScore', JSON.stringify(next)); } catch (e) { console.warn('[AppLab] quiz score storage write failed:', (e && e.name) || 'Error'); }
       };
       var resetQuizScore = function() {
         var blank = { correct: 0, total: 0, streak: 0, best: 0 };
@@ -21296,7 +21296,7 @@ test('no a11y violations', async () => {
                 disabled: isGenerating, 'aria-label': __alloT('stem.applab.enhancement_prompt', 'Enhancement prompt') }),
               _aiOn && h('button', { type: 'button', onClick: enhanceApp, disabled: !enhancePrompt.trim() || isGenerating,
                 style: btn(PURPLE, '#fff', !enhancePrompt.trim() || isGenerating) }, isGenerating ? '\u23F3' : '\u2728 Enhance'),
-              h('button', { type: 'button', onClick: function() { setHtml(''); setEditHtml(''); setPrompt(''); resetHistory(null); try { localStorage.removeItem(STORAGE_DRAFT); } catch(e) {} },
+              h('button', { type: 'button', onClick: function() { setHtml(''); setEditHtml(''); setPrompt(''); resetHistory(null); try { localStorage.removeItem(STORAGE_DRAFT); } catch (e) { console.warn('[AppLab] draft storage remove failed:', (e && e.name) || 'Error'); } },
                 style: btn('#fee2e2', '#991b1b', false), title: __alloT('stem.applab.start_over', 'Start over') }, __alloT('stem.applab.new', '\uD83D\uDDD1\uFE0F New'))
             )
           )

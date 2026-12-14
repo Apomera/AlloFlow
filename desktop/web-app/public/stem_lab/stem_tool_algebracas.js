@@ -197,7 +197,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     }
     try {
       if (window.localStorage && window.localStorage.getItem('allo_global_muted') === '1') return true;
-    } catch (_) {}
+    } catch (e) { console.warn('[AlgebraCAS] mute preference read failed:', (e && e.name) || 'Error'); }
     return false;
   }
 
@@ -276,7 +276,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var fireFlag = function(payload) {
       if (fired || typeof onFlag !== 'function') return;
       fired = true;
-      try { onFlag(payload); } catch (_) {}
+      try { onFlag(payload); } catch (e) { console.warn('[AlgebraCAS] safety flag callback failed:', (e && e.name) || 'Error'); }
     };
     var l1FlagCapture = function(payload) {
       if (!l1BufferedPayload) l1BufferedPayload = payload || { severity: 'high', source: src, context: norm.slice(0, 100), aiGenerated: false };
@@ -307,7 +307,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             message: (typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _CAS_NUDGE_MSG
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[AlgebraCAS] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: SelHub.scanForCrisis
     try {
@@ -412,7 +412,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   /* ============ Sound Engine (Web Audio API) ============ */
   var _audioCtx = null;
   function getAudioCtx() {
-    if (!_audioCtx) { try { _audioCtx = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} }
+    if (!_audioCtx) { try { _audioCtx = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[AlgebraCAS] audio context init failed:', (e && e.name) || 'Error'); } }
     return _audioCtx;
   }
   function playTone(freq, dur, type, vol) {
@@ -1767,7 +1767,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         return function (info) {
           if (_safetyFlaggedRef.current[normKey]) return;
           _safetyFlaggedRef.current[normKey] = true;
-          try { onSafetyFlag(info); } catch (_) {}
+          try { onSafetyFlag(info); } catch (e) { console.warn('[AlgebraCAS] safety flag dispatch failed:', (e && e.name) || 'Error'); }
         };
       };
 

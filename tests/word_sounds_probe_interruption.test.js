@@ -13,16 +13,15 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
+const FILE = 'word_sounds_module.js';
 const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
-const MODULE = read('word_sounds_module.js');
+const MODULE = read(FILE);
 
 /** The real accounting helpers, executed rather than pattern-matched. */
 function loadClock() {
-  const start = MODULE.indexOf('const probeHiddenMsRef = React.useRef(0);');
-  const end = MODULE.indexOf('const PROBE_INTERRUPTION_MS');
-  expect(start, 'hidden-time refs not found').toBeGreaterThan(0);
-  const body = MODULE.slice(start, end)
+  const body = sliceBetween(MODULE, 'const probeHiddenMsRef = React.useRef(0);', 'const PROBE_INTERRUPTION_MS', { file: FILE, label: 'hidden-time refs' })
     // Drop the React effect; only the accounting is under test here.
     .replace(/React\.useEffect\([\s\S]*?\}, \[isProbeMode\]\);/, '');
   const harness = `
@@ -68,7 +67,7 @@ describe('the threshold is set where it means something', () => {
 
 describe('every completion path carries it', () => {
   it('all three probe payloads report hidden time and the flag', () => {
-    const payload = MODULE.slice(MODULE.indexOf('const buildProbePayload'), MODULE.indexOf('const emitProbeComplete'));
+    const payload = sliceBetween(MODULE, 'const buildProbePayload', 'const emitProbeComplete', { file: FILE });
     expect(payload).toContain('const hiddenMs = Math.round(probeHiddenMs())');
     expect(payload).toContain('hiddenMs,');
     expect(payload).toContain('interrupted: hiddenMs >= PROBE_INTERRUPTION_MS');
@@ -80,15 +79,15 @@ describe('every completion path carries it', () => {
     // Otherwise the second probe of a session inherits the first one's
     // interruption and is wrongly flagged.
     const marker = 'probeStartTimeRef.current = Date.now();';
-    let index = MODULE.indexOf(marker);
+    let index = indexOfOrThrow(MODULE, marker, { file: FILE });
     let starts = 0;
-    while (index >= 0) {
+    while (index !== -1) {
       starts += 1;
       expect(MODULE.slice(index, index + 220)).toContain('probeHiddenMsRef.current = 0;');
       index = MODULE.indexOf(marker, index + marker.length);
     }
     expect(starts).toBeGreaterThan(0);
-    const reset = MODULE.slice(MODULE.indexOf('const resetRuntimeSession'), MODULE.indexOf('const runtimeIdentityKey'));
+    const reset = sliceBetween(MODULE, 'const resetRuntimeSession', 'const runtimeIdentityKey', { file: FILE });
     expect(reset).toContain('probeHiddenMsRef.current = 0;');
     expect(reset).toContain('probeHiddenSinceRef.current = null;');
   });
@@ -103,9 +102,8 @@ describe('every completion path carries it', () => {
 
 describe('the teacher is told on the screen that shows the rate', () => {
   it('a note appears above the threshold', () => {
-    const idx = MODULE.indexOf('word_sounds.probe_interrupted');
-    expect(idx).toBeGreaterThan(0);
-    expect(MODULE.slice(idx - 900, idx)).toMatch(/probeHiddenMs\(\) >= PROBE_INTERRUPTION_MS/);
+    const idx = indexOfOrThrow(MODULE, 'word_sounds.probe_interrupted', { file: FILE });
+    expect(MODULE.slice(Math.max(0, idx - 900), idx)).toMatch(/probeHiddenMs\(\) >= PROBE_INTERRUPTION_MS/);
   });
 
   it('and it says which way the number is wrong', () => {

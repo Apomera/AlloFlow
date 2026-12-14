@@ -2,14 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // The installed source is the default; preview runs can pin an exact candidate.
 const source = readFileSync(process.env.DINO_EYE_FRAME_SOURCE || resolve('stem_lab/stem_tool_dinolab.js'), 'utf8');
 const T = createRequire(import.meta.url)(resolve('vendor/three-r128/three.min.js'));
 function sourceFunctionText(name) {
-  const start = source.indexOf('  function ' + name + '(');
-  if (start < 0) throw Error('Missing actual source helper: ' + name);
-  const open = source.indexOf('{', start);
+  const start = indexOfOrThrow(source, '  function ' + name + '(', { file: 'stem_lab/stem_tool_dinolab.js', label: name });
+  const open = indexOfOrThrow(source, '{', { from: start, file: 'stem_lab/stem_tool_dinolab.js', label: name + ' open brace' });
   let depth = 1, end = open + 1;
   while (depth && end < source.length) {
     if (source[end] === '{') depth++;
@@ -35,10 +35,7 @@ const speciesCases = ['tyrannosaurus', 'triceratops', 'microraptor', 'brachiosau
 
 // Execute the actual six-mesh construction and in-place transform section. The
 // surface hit is a controlled math fixture, with the production frame helper.
-const eyeStart = source.indexOf('                var eyePos = head.clone().add(');
-const eyeEnd = source.indexOf('                idleMotion.eyes.push(', eyeStart);
-if (eyeStart < 0 || eyeEnd < 0) throw Error('Missing actual eye construction block.');
-const eyeBlock = source.slice(eyeStart, eyeEnd);
+const eyeBlock = sliceBetween(source, '                var eyePos = head.clone().add(', '                idleMotion.eyes.push(', { file: 'stem_lab/stem_tool_dinolab.js', label: 'eye construction block' });
 function constructEyes(side, size, normal, species = 'tyrannosaurus', headShell = {}) {
   const material = new T.MeshBasicMaterial();
   const model = new T.Group();
@@ -71,10 +68,9 @@ function constructEyes(side, size, normal, species = 'tyrannosaurus', headShell 
   return { ...result, parts, model, facialStrips, anchorCalls,
     dispose: () => { parts.forEach(part => part.geometry.dispose()); material.dispose(); } };
 }
-const blinkStart = source.indexOf('                  idleMotion.eyes.forEach(function (eyeRig) {');
-const blinkOpen = source.indexOf('{', blinkStart);
-const blinkClose = source.indexOf('                  });', blinkOpen);
-if (blinkStart < 0 || blinkClose < 0) throw Error('Missing actual local blink update.');
+const blinkStart = indexOfOrThrow(source, '                  idleMotion.eyes.forEach(function (eyeRig) {', { file: 'stem_lab/stem_tool_dinolab.js', label: 'local blink update' });
+const blinkOpen = indexOfOrThrow(source, '{', { from: blinkStart, file: 'stem_lab/stem_tool_dinolab.js', label: 'local blink open brace' });
+const blinkClose = indexOfOrThrow(source, '                  });', { from: blinkOpen, file: 'stem_lab/stem_tool_dinolab.js', label: 'local blink close' });
 const applyBlink = new Function('dinoUpdateEyelid', 'eyeRig', 'blinkAmount', source.slice(blinkOpen + 1, blinkClose)).bind(null, updateEyelid);
 function blinkRig(eyes) {
   return { ...eyes, eyeBaseY: eyes.eye.scale.y, pupilBaseY: eyes.pupil.scale.y,

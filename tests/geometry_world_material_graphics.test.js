@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 let THREE, makeShape, random;
 beforeAll(()=>{
   const exports={};new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(exports,{exports});THREE=exports;window.THREE=THREE;
   const source=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
-  makeShape=new Function(source.slice(source.indexOf('  function createShapeGeometry('),source.indexOf('  // Format fractional volume for display'))+'return createShapeGeometry;')();
-  const start=source.indexOf('        function surfaceRandom('),end=source.indexOf('        function makeStoneTexture()',start);
-  random=new Function(source.slice(start,end)+'return surfaceRandom;')();
+  makeShape=new Function(sliceBetween(source,'  function createShapeGeometry(','  // Format fractional volume for display',{file:'stem_lab/stem_tool_geometryworld.js',label:'createShapeGeometry'})+'return createShapeGeometry;')();
+  random=new Function(sliceBetween(source,'        function surfaceRandom(','        function makeStoneTexture()',{file:'stem_lab/stem_tool_geometryworld.js',label:'surfaceRandom'})+'return surfaceRandom;')();
 });
 
 describe('Geometry World material mapping',()=>{
@@ -38,10 +38,8 @@ describe('Geometry World material mapping',()=>{
 describe('Geometry World finish compatibility',()=>{
   it('configures real r128 material clones without mutating the shared template',()=>{
     const source=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
-    const start=source.indexOf('        engine.configureBlockFinish = function');
-    const end=source.indexOf('        // Block edge wireframe',start);
     const engine={_renderProfile:{tier:'detail'}};
-    new Function('engine','THREE',source.slice(start,end))(engine,THREE);
+    new Function('engine','THREE',sliceBetween(source,'        engine.configureBlockFinish = function','        // Block edge wireframe',{file:'stem_lab/stem_tool_geometryworld.js',label:'configureBlockFinish'}))(engine,THREE);
     const template=new THREE.MeshStandardMaterial(),originalHook=template.onBeforeCompile;
     const cube=template.clone(),slab=template.clone();
     // r128's standard materials do not initialize an extensions object. This

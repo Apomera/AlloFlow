@@ -2811,6 +2811,24 @@ function _alloReadMailboxEntryParam(name, entryUrl = null) {
         return null;
     }
 }
+function _alloScrubLiteRoomKeyFromHash(win = typeof window !== 'undefined' ? window : null) {
+    if (!win || !win.location || !win.history || typeof win.history.replaceState !== 'function') return false;
+    const rawHash = String(win.location.hash || '').replace(/^#/, '');
+    if (!rawHash) return false;
+    try {
+        const hashParams = new URLSearchParams(rawHash);
+        const secret = hashParams.get('allo_mb');
+        if (!/^L1\.[a-f0-9]{64}$/.test(secret || '')) return false;
+        hashParams.delete('allo_mb');
+        const nextUrl = new URL(String(win.location.href || ''));
+        const remaining = hashParams.toString();
+        nextUrl.hash = remaining ? ('#' + remaining) : '';
+        win.history.replaceState(win.history.state || {}, '', nextUrl.toString());
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
 // A saved student link binds its pack capability to one exact mailbox deployment.
 // Never combine an old pack id with the currently selected mailbox's credentials.
 function _alloResolveHostedShareMailbox(share) {
@@ -18098,9 +18116,9 @@ const handleGetMathHint = async (resourceId, problemIdx, question, correctAnswer
     window.__alloLazySharedActivity();
     loadModule('GuidedModeConfig', 'https://alloflow-cdn.pages.dev/guided_mode_config_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
     loadModule('UIPolish', 'https://alloflow-cdn.pages.dev/ui_polish_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
-    window.__alloEnsureSidebarPanels = () => { loadModule('SidebarPanels', 'https://alloflow-cdn.pages.dev/view_sidebar_panels_module.js?v=ad099e5e'); };
+    window.__alloEnsureSidebarPanels = () => { loadModule('SidebarPanels', 'https://alloflow-cdn.pages.dev/view_sidebar_panels_module.js?v=c9e4acba'); };
     window.__alloLazySidebarPractice = () => { loadModule('SidebarPractice', 'https://alloflow-cdn.pages.dev/view_sidebar_practice_module.js?v=82e2b0b6'); };
-    window.__alloLazySidebarActivities = () => { loadModule('SidebarActivities', 'https://alloflow-cdn.pages.dev/view_sidebar_activities_module.js?v=c918440c'); };
+    window.__alloLazySidebarActivities = () => { loadModule('SidebarActivities', 'https://alloflow-cdn.pages.dev/view_sidebar_activities_module.js?v=cc635c07'); };
     window.__alloEnsureSidebarPanels();
     loadModule('ModuleScopeExtras', 'https://alloflow-cdn.pages.dev/module_scope_extras_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
     // ModuleScopeExtras exposes isRtlLang, getSpeechLangCode, ErrorBoundary, etc.
@@ -18245,7 +18263,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
     loadModule('OnboardingCoach', 'https://alloflow-cdn.pages.dev/onboarding_coach_module.js');
     loadModule('AlloCommands', 'https://alloflow-cdn.pages.dev/allo_commands_module.js?v=c549ee50');
     loadModule('AlloCommandContext', 'https://alloflow-cdn.pages.dev/allo_command_context_module.js?v=b45398d7');
-    loadModule('HostHandlers', 'https://alloflow-cdn.pages.dev/host_handlers_module.js?v=e1be6d50');
+    loadModule('HostHandlers', 'https://alloflow-cdn.pages.dev/host_handlers_module.js?v=c879eaa3');
     loadModule('OnboardingHelpers', 'https://alloflow-cdn.pages.dev/onboarding_helpers_module.js');
     loadModule('ViewAdventureModule', 'https://alloflow-cdn.pages.dev/view_adventure_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
     loadModule('PhaseNHelpersModule', 'https://alloflow-cdn.pages.dev/phase_n_misc_helpers_module.js?v=11a22da39251328b9ae0e9eae2a683418dc840af');
@@ -26784,6 +26802,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
             const savedHistory = await storageDB.get('allo_offline_history');
             if (!hydrationIsCurrent()) return;
             if (!isTeacherMode && (activeSessionCode || _alloMbBridgeActive()
+                || window.__alloQrStudentMode?.type === 'mailbox-live'
                 || _alloReadMailboxEntryParam('allo_mb') || _alloReadMailboxEntryParam('allo_mbp'))) {
                 return;
             }
@@ -28193,6 +28212,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
   const [mbJoinRetryable, setMbJoinRetryable] = useState(false);
   const [studentHomeworkLoadFailed, setStudentHomeworkLoadFailed] = useState(false);
   const [mbJoinAttempt, setMbJoinAttempt] = useState(0);
+  const mbJoinEntryRef = useRef(null);
   const [standardResumeAttempt, setStandardResumeAttempt] = useState(0);
   const [mbHandUp, setMbHandUp] = useState(false);
   const mbStudentCursorRef = useRef(0);
@@ -28409,10 +28429,13 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       const connection = mbConfig;
       const ready = !!(connection && connection.url && connection.admin && !String(connection.admin).startsWith('lite1_'));
       const call = payload => _alloMailboxCallWithRetry(connection.url, { ...payload, admin: connection.admin });
+      const isLite = !!(connection && connection.url && String(connection.admin || '').startsWith('lite1_'));
       window.__alloMailboxSubmissions = {
-          connected: ready,
+          connected: ready && !isLite,
+          liteConnected: isLite,
           openSetup: () => setMbPanelOpen(true),
           pull: async ({ all = false, rescan = false, skip = [], onProgress = null } = {}) => {
+              if (isLite) return { ok: false, e: 'live-only' };
               if (!ready) return { ok: false, e: 'not-connected' };
               const hi = await _alloMailboxCallWithRetry(connection.url, { a: 'hello' });
               if (Number(hi && hi.v || 0) < 29) return { ok: false, e: 'update-needed', v: Number(hi && hi.v || 0) };
@@ -39090,7 +39113,12 @@ const _alloNormalizeResearchSettings = function normalizeResearchSettings(value)
   // join-only secret for a server-signed participant capability. The
   // participant credential is then used by the standard session bridge.
   useEffect(() => {
-      const entry = _alloReadMailboxEntryParam('allo_mb');
+      const freshEntry = _alloReadMailboxEntryParam('allo_mb');
+      if (freshEntry && freshEntry.c && freshEntry.k) {
+          mbJoinEntryRef.current = freshEntry;
+          if (freshEntry.lite === 1) _alloScrubLiteRoomKeyFromHash();
+      }
+      const entry = freshEntry || mbJoinEntryRef.current;
       if (!entry || !entry.c || !entry.k) return undefined;
       const mbJoinCode = String(entry.c).toUpperCase();
       window.__alloMailboxParticipantVersion = 0;
@@ -41965,7 +41993,7 @@ const handleSubmitOrganizerReflection = async (...__a) => _alloHostHandlers().ha
         isInteractiveReflection, isReflectionPlaying, setIsReflectionPlaying,
         closeReflection: () => { setIsReflectionPlaying(false); setIsInteractiveReflection(false); },
         organizerLearnerId: user?.uid || studentNickname || 'local',
-        reflectionSubmissionMethod: _alloLanConfig() ? 'lan' : mbStudent?.url ? 'mailbox' : 'download',
+        reflectionSubmissionMethod: _alloLanConfig() ? 'lan' : (mbStudent?.url && !mbStudent.liveOnly) ? 'mailbox' : 'download',
         organizerReflectionRequest: _alloLanConfig() ? organizerReflectionRequest : null,
         liveOrganizer: sessionData?.interactiveOrganizer, handleSubmitOrganizerReflection,
         getLiveOrganizerReadiness,

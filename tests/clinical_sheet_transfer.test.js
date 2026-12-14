@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { sliceBetween, expectAnchorCount } from './helpers/anchored_slice.js';
 const require = createRequire(import.meta.url);
 const SW = require('../sensitive_workspace_module.js');
 const Crypto = require('../allo_crypto_module.js');
@@ -9,18 +10,13 @@ const services = [];
 const clone = value => value == null ? value : JSON.parse(JSON.stringify(value));
 const daSource = readFileSync('dynamic_assessment_module.js', 'utf8');
 const marker = 'onOpenAlloSheet: function (artifact) {';
-const start = daSource.indexOf(marker), end = daSource.indexOf('\n      }\n    }, daBlockedParentCallbacks', start);
-if (start < 0 || end < 0 || daSource.indexOf(marker, start + marker.length) !== -1) throw new Error('DA callback source anchors changed');
-const callbackSource = daSource.slice(start + 'onOpenAlloSheet: '.length, end + '\n      }'.length);
-const contextStart = daSource.indexOf('    function captureContextGuard() {');
-const contextEnd = daSource.indexOf('    return { wrap:', contextStart);
-if (contextStart < 0 || contextEnd < 0) throw new Error('DA context guard anchors changed');
+expectAnchorCount(daSource, marker, 1, { file: 'dynamic_assessment_module.js', label: 'onOpenAlloSheet' });
+const callbackSource = sliceBetween(daSource, marker, '\n      }\n    }, daBlockedParentCallbacks', { file: 'dynamic_assessment_module.js', label: 'onOpenAlloSheet' }).slice('onOpenAlloSheet: '.length) + '\n      }';
+const contextGuardSource = sliceBetween(daSource, '    function captureContextGuard() {', '    return { wrap:', { file: 'dynamic_assessment_module.js', label: 'captureContextGuard' });
 const bridgeSource = readFileSync('allo_sheet/host_bridge.js', 'utf8');
 const blSource = readFileSync('behavior_lens_module.js', 'utf8');
 function sourceBetween(source, first, last) {
-  const start = source.indexOf(first), end = source.indexOf(last, start);
-  if (start < 0 || end <= start) throw new Error('Clinical transfer source anchors changed');
-  return source.slice(start, end);
+  return sliceBetween(source, first, last, { label: first + ' .. ' + last });
 }
 const blHelper = sourceBetween(blSource, '    function blOpenProtectedSheetTransfer(', '    function blCreateDownloadLink(');
 const blCallback = sourceBetween(blSource, '        const handleAlloSheetHandoffTransfer = useCallback(', '\n        }, [\n            onOpenAlloSheet,') + '\n        });';
@@ -49,7 +45,7 @@ async function fixture() {
   const workspace = service.getSession('dynamic-assessment'), epoch = workspace.captureEpoch(), h = bridgeHarness();
   const doc = { documentElement: { classList: { contains: () => false } }, body: { classList: { contains: () => false } } };
   const live = { mounted: true, version: 0 };
-  const captureContextGuard = new Function('live', daSource.slice(contextStart, contextEnd) + '\nreturn captureContextGuard;')(live);
+  const captureContextGuard = new Function('live', contextGuardSource + '\nreturn captureContextGuard;')(live);
   const callback = new Function('workspace', 'epoch', 'window', 'document', 'host', 'aiReview', 'return (' + callbackSource + ');')(workspace, epoch, h.fakeWindow, doc, { addToast: vi.fn() }, { captureContextGuard });
   const artifact = { kind: 'alloflow.tabular.v1', version: 1, title: 'Synthetic clinical transfer', source: { tool: 'dynamic-assessment', label: 'Dynamic Assessment' },
     classification: { level: 'sensitive-education-record', studentIdentifierIncluded: true },

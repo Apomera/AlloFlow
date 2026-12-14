@@ -1754,7 +1754,17 @@
     }
     if ($('t-sym-go')) $('t-sym-go').addEventListener('click', runSymbolSearch);
     if ($('t-sym-query')) $('t-sym-query').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); runSymbolSearch(); }
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runSymbolSearch(); }
+      else if (e.key === 'Escape' && $('t-sym-panel') && !$('t-sym-panel').hidden) {
+        e.preventDefault();
+        $('t-sym-panel').hidden = true;
+        if ($('t-sym-find')) {
+          $('t-sym-find').setAttribute('aria-expanded', 'false');
+          $('t-sym-find').focus();
+        }
+      }
     });
 
     if ($('t-img-clear')) $('t-img-clear').addEventListener('click', function () {

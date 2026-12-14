@@ -371,7 +371,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
       if (win2 && win2.speechSynthesis && typeof win2.speechSynthesis.cancel === 'function') win2.speechSynthesis.cancel();
     } catch (_) {}
   }
-  function getWCAC() { if (_wcIsGlobalMuted()) return null; if (!_wcAC) { try { _wcAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_wcAC && _wcAC.state === 'suspended') { try { _wcAC.resume(); } catch(e) {} } return _wcAC; }
+  function getWCAC() { if (_wcIsGlobalMuted()) return null; if (!_wcAC) { try { _wcAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[WaterCycle] audio context init failed:', (e && e.name) || 'Error'); } } if (_wcAC && _wcAC.state === 'suspended') { try { _wcAC.resume(); } catch(e) {} } return _wcAC; }
   function wcTone(f, d2, t, v) { if (_wcIsGlobalMuted()) return; var ac = getWCAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = t||'sine'; o.frequency.value = f; g.gain.setValueAtTime(v||0.06, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d2||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d2||0.1)); } catch(e) {} }
   function wcNoise(dur, vol, hz, type) { if (_wcIsGlobalMuted()) return; var ac = getWCAC(); if (!ac) return; try { var bs = Math.floor(ac.sampleRate*(dur||0.1)); var b = ac.createBuffer(1,bs,ac.sampleRate); var dd = b.getChannelData(0); for(var i=0;i<bs;i++) dd[i]=(Math.random()*2-1)*(1-i/bs); var s = ac.createBufferSource(); s.buffer=b; var f = ac.createBiquadFilter(); f.type=type||'lowpass'; f.frequency.value=hz||600; var g = ac.createGain(); g.gain.setValueAtTime(vol||0.04,ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+(dur||0.1)); s.connect(f); f.connect(g); g.connect(ac.destination); s.start(); } catch(e) {} }
   
@@ -7485,7 +7485,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
             payload: _wcSafeAssignPlain({ severity: 'high' }, l1Buf && typeof l1Buf === 'object' ? l1Buf : {}, { toolId: 'waterCycle', source: src, layer: 'L1', context: norm.slice(0, 100), aiGenerated: false })
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[WaterCycle] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: scanForCrisis across SelHub / __alloShared / window (isolated try/catch per namespace & call)
     var l2Fns = [];
@@ -7590,19 +7590,19 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
           return v;
         }
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[WaterCycle] crisis tier storage read failed:', (e && e.name) || 'Error'); }
     return '';
   }
   function _wcWritePersistedCrisis(profileId, tier) {
     if (tier !== 'critical' && tier !== 'high') return;
     var k = _wcCrisisStorageKey(profileId);
     _wcMemCrisisTier[k] = tier;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (e) { console.warn('[WaterCycle] crisis tier storage write failed:', (e && e.name) || 'Error'); }
   }
   function _wcClearPersistedCrisis(profileId) {
     var k = _wcCrisisStorageKey(profileId);
     delete _wcMemCrisisTier[k];
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (e) { console.warn('[WaterCycle] crisis tier storage remove failed:', (e && e.name) || 'Error'); }
   }
   function _wcXpLockKey(profileId, labId) {
     return 'alloflow_watercycle_xplock_' + _wcSafeProfileId(profileId) + '_' + String(labId || 'lab').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -7616,13 +7616,13 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
         _wcMemXpLocks[k] = true;
         return true;
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[WaterCycle] XP lock storage read failed:', (e && e.name) || 'Error'); }
     return false;
   }
   function _wcMarkXpLocked(profileId, labId) {
     var k = _wcXpLockKey(profileId, labId);
     _wcMemXpLocks[k] = true;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (e) { console.warn('[WaterCycle] XP lock storage write failed:', (e && e.name) || 'Error'); }
     return k;
   }
 
@@ -8057,7 +8057,7 @@ if (typeof window !== 'undefined') window.WaterCycleAirProfile = wcPrecipAirProf
         if (typeof onSafetyFlagRef.current === 'function') {
           try {
             onSafetyFlagRef.current(payloadRef.current || { toolId: 'waterCycle', severity: 'critical', source: 'stem_watercycle', aiGenerated: false });
-          } catch (_) {}
+          } catch (e) { console.warn('[WaterCycle] safety flag callback failed:', (e && e.name) || 'Error'); }
         }
       }, [crisisSig, activeProfileId, liveSnapshot]);
 
@@ -31257,6 +31257,7 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               canvasEl._wc2dSetPaused = null;
               canvasEl._wcRedraw = null;
               canvasEl._wcCleanup = null;
+              if (typeof window !== 'undefined' && window.__testHooks && window.__testHooks.waterCycle) delete window.__testHooks.waterCycle;
             }
 
             function onWaterCycleVisibilityChange() {
@@ -34198,6 +34199,38 @@ const d = (rawWc && typeof rawWc === 'object' && !Array.isArray(rawWc)) ? rawWc 
               ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.textAlign = 'left';
 
               ctx.fillText('\uD83C\uDF0D 71% of Earth is water \u2022 97% is saltwater', 8 * dpr, cH - 10 * dpr);
+
+              if (typeof window !== 'undefined' && window.__testHooks) {
+                window.__testHooks.waterCycle = {
+                  tick: tick,
+                  width: cW,
+                  height: cH,
+                  dpr: dpr,
+                  reducedMotion: wcMotionReduced,
+                  activeProcess: activeProcess2d,
+                  climSolar: solarInput2d,
+                  climTemp: tempInput2d,
+                  climWind: windInput2d,
+                  evaporationPotential: evaporationPotential2d,
+                  transpirationPotential: transpirationPotential2d,
+                  rainActivity: rainActivity2d,
+                  runoffIndex: runoffIndex2d,
+                  infiltrationIndex: infiltrationIndex2d,
+                  activeEvapCount: activeEvapCount2d,
+                  rainParticleCount: rainParticleCount2d,
+                  infiltrationParticleCount: infiltrationParticleCount2d,
+                  activeRiverParticleCount: activeRiverParticleCount2d,
+                  journey: {
+                    state: journey.state,
+                    progress: journey.progress,
+                    trailLen: journey.particleTrail ? journey.particleTrail.length : 0
+                  },
+                  evapSample: evapPs.slice(0, activeEvapCount2d).map(function (p) { return { x: p.x, y: p.y }; }),
+                  rainSample: rainPs.slice(0, rainParticleCount2d).map(function (p) { return { x: p.x, y: p.y }; }),
+                  cloudSample: cloudPs.map(function (p) { return { x: p.x, y: p.y }; }),
+                  riverSample: riverPs.slice(0, activeRiverParticleCount2d).map(function (p) { return { t: p.t, speed: p.speed }; })
+                };
+              }
 
 
 

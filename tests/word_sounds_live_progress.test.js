@@ -15,6 +15,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 let anti, codegs;
 beforeAll(() => {
@@ -34,7 +35,7 @@ function buildValidators(src, label) {
 
 describe('Tier-1 allowlist + write-path source pins (AlloFlowANTI.txt)', () => {
   it('SESSION_TIER1_LEAVES allows wsProgress and wsProbeResult with justification comments', () => {
-    const leavesBlock = anti.slice(anti.indexOf('const SESSION_TIER1_LEAVES'), anti.indexOf(']);', anti.indexOf('const SESSION_TIER1_LEAVES')));
+    const leavesBlock = sliceBetween(anti, 'const SESSION_TIER1_LEAVES', ']);', { file: 'AlloFlowANTI.txt' });
     expect(leavesBlock).toContain("'wsProgress'");
     expect(leavesBlock).toContain("'wsProbeResult'");
     // Justifications must survive: transport-not-storage is the FERPA posture.
@@ -42,20 +43,20 @@ describe('Tier-1 allowlist + write-path source pins (AlloFlowANTI.txt)', () => {
   });
 
   it('SESSION_TIER1_LEAVES allows aiPolicy with justification, and writeToSession shape-enforces it', () => {
-    const leavesBlock = anti.slice(anti.indexOf('const SESSION_TIER1_LEAVES'), anti.indexOf(']);', anti.indexOf('const SESSION_TIER1_LEAVES')));
+    const leavesBlock = sliceBetween(anti, 'const SESSION_TIER1_LEAVES', ']);', { file: 'AlloFlowANTI.txt' });
     expect(leavesBlock).toContain("'aiPolicy'");
     // Justification: teacher-set enum only, no student-typed content.
     expect(leavesBlock).toMatch(/aiPolicy[\s\S]*?Enum-only, teacher-set/);
     // The write path must coerce to the strict enum shape (fail-closed to 'off'):
     // without this, the allowlisted leaf could carry arbitrary objects.
-    const writeBlock = anti.slice(anti.indexOf('const writeToSession'), anti.indexOf('return updateDoc(sessionRef, safePayload);'));
+    const writeBlock = sliceBetween(anti, 'const writeToSession', 'return updateDoc(sessionRef, safePayload).then(', { file: 'AlloFlowANTI.txt' });
     expect(writeBlock).toMatch(/hasOwnProperty\.call\(safePayload, 'aiPolicy'\)/);
     expect(writeBlock).toMatch(/studentAi === 'student-byok' \? 'student-byok' : 'off'/);
   });
 
   it('student practice-progress effect writes roster.{uid}.wsProgress (debounced, probe-excluded)', () => {
     expect(anti).toMatch(/roster\.\$\{user\.uid\}\.wsProgress/);
-    const effect = anti.slice(anti.indexOf('const wsProgressSigRef'), anti.indexOf('const wsProbeBankedRef'));
+    const effect = sliceBetween(anti, 'const wsProgressSigRef', 'const wsProbeBankedRef', { file: 'AlloFlowANTI.txt' });
     expect(effect).toMatch(/if \(!isWordSoundsMode \|\| isProbeMode\) return;/);
     expect(effect).toMatch(/setTimeout/);
   });
@@ -66,7 +67,7 @@ describe('Tier-1 allowlist + write-path source pins (AlloFlowANTI.txt)', () => {
   });
 
   it('teacher banking effect uses ONE functional setProbeHistory per snapshot batch', () => {
-    const bank = anti.slice(anti.indexOf('const wsProbeBankedRef'), anti.indexOf('// Live-session pushes previously set only generatedContent'));
+    const bank = sliceBetween(anti, 'const wsProbeBankedRef', '// Live-session pushes previously set only generatedContent', { file: 'AlloFlowANTI.txt' });
     expect(bank).toMatch(/setProbeHistory\(prev =>/);
     expect(bank).toMatch(/wsProbeBankedRef\.current\[seenKey\]/);
     expect(bank).toMatch(/alloflow_probe_history/);
@@ -109,7 +110,7 @@ describe('shape validators (functional Mailbox server contract)', () => {
   });
 
   it('Mailbox roster patches and the shell write gate include the progress leaves', () => {
-    const map = codegs.slice(codegs.indexOf('var rosterFields = {'), codegs.indexOf('};', codegs.indexOf('var rosterFields = {')));
+    const map = sliceBetween(codegs, 'var rosterFields = {', '};', { file: 'apps_script/session_mailbox/Code.gs' });
     expect(map).toContain('wsProgress: 1');
     expect(map).toContain('wsProbeResult: 1');
     expect(codegs).toMatch(/if \(field === 'wsProgress'\) return validWsProgressValue\(value\);/);

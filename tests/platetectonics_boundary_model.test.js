@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync , existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 /**
  * Plate Tectonics — the cross-section's teaching model.
@@ -64,7 +65,7 @@ describe('Plate Tectonics cross-section — depth frame', () => {
   });
 
   it('gives the tectonic zone a real kilometre scale', () => {
-    const geo = src().slice(src().indexOf('var GEO = (function ()'));
+    const geo = sliceBetween(src(), 'var GEO = (function ()', null);
     expect(geo).toMatch(/TECT_KM = 400/);
     // Half the canvas for 400 km. The whole point of the rebuild is that the
     // boundary zone, not the core, owns the frame.
@@ -72,9 +73,9 @@ describe('Plate Tectonics cross-section — depth frame', () => {
   });
 
   it('keeps oceanic lithosphere thinner than continental, and lower', () => {
-    const geo = src().slice(src().indexOf('var TOP_KM'), src().indexOf('var TOP_KM') + 400);
+    const geo = src().slice(indexOfOrThrow(src(), 'var TOP_KM'), indexOfOrThrow(src(), 'var TOP_KM') + 400);
     const top = /oceanic: (-?\d+),\s*continental: (-?\d+)/.exec(geo);
-    const base = /oceanic: (-?\d+),\s*continental: (-?\d+)/.exec(geo.slice(geo.indexOf('BASE_KM')));
+    const base = /oceanic: (-?\d+),\s*continental: (-?\d+)/.exec(sliceBetween(geo, 'BASE_KM', null));
     expect(top, 'TOP_KM not parseable').toBeTruthy();
     expect(base, 'BASE_KM not parseable').toBeTruthy();
     const oTop = +top[1], cTop = +top[2], oBase = +base[1], cBase = +base[2];
@@ -90,7 +91,7 @@ describe('Plate Tectonics cross-section — depth frame', () => {
     // Depth labels are only honest above the scale break. If a number is ever
     // drawn below deepTop the compression silently becomes a false reading.
     const text = src();
-    const ruler = text.slice(text.indexOf('// ── Depth ruler'), text.indexOf('// ── Depth ruler') + 2000);
+    const ruler = text.slice(indexOfOrThrow(text, '// ── Depth ruler'), indexOfOrThrow(text, '// ── Depth ruler') + 2000);
     expect(ruler).toMatch(/\[0, 100, 200, 300, 400\]/);
     expect(ruler).toMatch(/GEO\.dY\(km\)/);
     expect(text).toMatch(/scale break/);
@@ -163,7 +164,7 @@ describe('Plate Tectonics cross-section — what each boundary produces', () => 
     expect(text).toMatch(/'trench'/);
     expect(text).toMatch(/'volcanic arc'/);
     // Foci get deeper with distance from the trench, on the slab.
-    const wb = text.slice(text.indexOf('for (var wq = 0'), text.indexOf('for (var wq = 0') + 700);
+    const wb = text.slice(indexOfOrThrow(text, 'for (var wq = 0'), indexOfOrThrow(text, 'for (var wq = 0') + 700);
     expect(wb).toMatch(/wqY = slabTop \+ \(reachY - slabTop\) \* frac/);
     expect(wb).toMatch(/wqX = B\.mid \+ dirS \* \(runX \* frac/);
   });
@@ -193,7 +194,7 @@ describe('Plate Tectonics cross-section — what each boundary produces', () => 
 
   it('gives a rift a valley and a ridge a crest, not the same wall for both', () => {
     const text = src();
-    const div = text.slice(text.indexOf("if (B.kind === 'divergent') {"));
+    const div = sliceBetween(text, "if (B.kind === 'divergent') {", null);
     expect(div.slice(0, 1600)).toMatch(/bothOc/);
     expect(text).toMatch(/'rift valley'/);
     expect(text).toMatch(/ridge — new sea floor/);
@@ -202,7 +203,7 @@ describe('Plate Tectonics cross-section — what each boundary produces', () => 
   it('matches a collision range with a root below it', () => {
     const text = src();
     expect(text).toMatch(/'crustal root'/);
-    const col = text.slice(text.indexOf("} else if (B.kind === 'collision') {"));
+    const col = sliceBetween(text, "} else if (B.kind === 'collision') {", null);
     // Both grow with the same squeeze, so the pair cannot drift apart.
     expect(col.slice(0, 900)).toMatch(/squeeze = Math\.max\(0, -B\.gap\)/);
   });
@@ -261,7 +262,7 @@ describe('Plate Tectonics — the explanation beside the picture', () => {
   it('answers the same four questions for all three boundary types', () => {
     const text = src();
     // The whole object, not a byte budget: translating the fields made it longer.
-    const panel = text.slice(text.indexOf('var BOUNDARY_NOTES'), text.indexOf('var TONES', text.indexOf('var BOUNDARY_NOTES')));
+    const panel = sliceBetween(text, 'var BOUNDARY_NOTES', 'var TONES');
     ['subduction', 'collision', 'divergent'].forEach((k) => {
       expect(panel).toMatch(new RegExp(k + ': \\{'));
     });
@@ -406,9 +407,9 @@ describe('Plate Tectonics — deployed copies', () => {
 
     it('earns the M8 badge from a quake the sim made, never from the slider', () => {
       const text = src();
-      const at = text.indexOf("id: 'major_quake'");
+      const at = indexOfOrThrow(text, "id: 'major_quake'");
       expect(at).toBeGreaterThan(-1);
-      const ch = text.slice(at, text.indexOf('},', at) + 2);
+      const ch = text.slice(at, indexOfOrThrow(text, '},', { from: at }) + 2);
       // ptMadeMaxMag: the largest quake the STUDENT made. maxQuakeMag also
       // counts quakes mantle drift makes while nobody touches anything.
       expect(ch).toMatch(/s\.ptMadeMaxMag/);
@@ -457,7 +458,7 @@ describe('Plate Tectonics — deployed copies', () => {
       // and the drift loop is the one caller that says so
       expect(text).toMatch(/settleBoundary\(ds, true\);/);
       ['first_quake', 'erupt_volcano', 'five_eruptions'].forEach((id) => {
-        const c = text.slice(text.indexOf("id: '" + id + "'"), text.indexOf('} },', text.indexOf("id: '" + id + "'")) + 4);
+        const c = text.slice(indexOfOrThrow(text, "id: '" + id + "'"), indexOfOrThrow(text, '} },', { from: indexOfOrThrow(text, "id: '" + id + "'") }) + 4);
         expect(c, id + ' reads a student-made counter').toMatch(/s\.ptMade(Quakes|Eruptions)/);
       });
     });
@@ -622,7 +623,7 @@ describe('Plate Tectonics — a gap is not a boundary until the plates say so', 
     // vx decides whether a gap is opening or closing. A plate you let go of is
     // not moving, and leaving the last drag direction on it would let a boundary
     // nobody is touching be judged by a movement that finished.
-    const up = text.slice(text.indexOf('var mouseUp = function()'), text.indexOf('// Publish which plate', text.indexOf('var mouseUp = function()')));
+    const up = sliceBetween(text, 'var mouseUp = function()', '// Publish which plate');
     // ★ The first draft of this asserted only /plates\[dragIdx\]\.vx = 0/, which
     // matched happily when the statement was disabled as
     // `if (false && plates[dragIdx]) plates[dragIdx].vx = 0;`. Calibration caught
@@ -686,8 +687,8 @@ describe('Plate Boundary Simulator — the clock multiplies out', () => {
 
   it('keeps the flow markers on their own pace, not the 60,000 yr/s clock', () => {
     const text = src();
-    const i = text.indexOf('var flowPhase = ');
-    const line = text.slice(i, text.indexOf('\n', i));
+    const i = indexOfOrThrow(text, 'var flowPhase = ');
+    const line = text.slice(i, indexOfOrThrow(text, '\n', { from: i }));
     expect(line).toMatch(/animYr/);
     expect(line).not.toMatch(/cur\.years/);
   });
@@ -717,9 +718,9 @@ describe('Plate Boundary Simulator — the clock multiplies out', () => {
 
   it('paints the mantle as solid rock, not red magma', () => {
     const text = src();
-    const i = text.indexOf('var mantle = ctx.createLinearGradient(0, H * 0.5, 0, H);');
+    const i = indexOfOrThrow(text, 'var mantle = ctx.createLinearGradient(0, H * 0.5, 0, H);');
     expect(i).toBeGreaterThan(-1);
-    const blk = text.slice(i, text.indexOf('ctx.fillStyle = mantle;', i));
+    const blk = text.slice(i, indexOfOrThrow(text, 'ctx.fillStyle = mantle;', { from: i }));
     const stops = [...blk.matchAll(/addColorStop\([^,]+, '#([0-9a-f]{6})'\)/g)].map((m) => m[1]);
     expect(stops.length).toBe(6);
     stops.forEach((hex) => {
@@ -744,7 +745,7 @@ describe('Quiz bank — reasoning, and the right answer about what moves plates'
     const text = src();
     const start = text.indexOf('var QUIZZES = ptBalanceAnswers([');
     const end = text.indexOf('\n          ]);', start);
-    const literal = text.slice(text.indexOf('[', start), end + 12).replace(/\);\s*$/, '');
+    const literal = text.slice(indexOfOrThrow(text, '[', { from: start }), end + 12).replace(/\);\s*$/, '');
     // eslint-disable-next-line no-new-func
     return new Function('__alloT', 'return (' + literal + ');')((k, fb) => fb);
   };
@@ -782,7 +783,7 @@ describe('Quiz bank — reasoning, and the right answer about what moves plates'
 describe('Quick review — sixty cards, not ten printed six times', () => {
   it('has sixty different questions and sixty different answers', () => {
     const text = src();
-    const blk = text.slice(text.indexOf('simTab === "review"'), text.indexOf('simTab === "faq"'));
+    const blk = sliceBetween(text, 'simTab === "review"', 'simTab === "faq"');
     const answers = [...blk.matchAll(/ptReviewAnswer\(\d+, __alloT\('[^']+', "([^"]+)"\)/g)].map((m) => m[1]);
     const questions = [...blk.matchAll(/ptReviewField\("Question: ", __alloT\('[^']+', "([^"]+)"\)/g)].map((m) => m[1]);
     expect(answers.length).toBe(60);
@@ -803,7 +804,7 @@ describe('Catalogue facts corrected 2026-09-27', () => {
 
   it('lists each hotspot once', () => {
     const text = src();
-    const hs = text.slice(text.indexOf('var HOTSPOT_DB = ['), text.indexOf('];', text.indexOf('var HOTSPOT_DB = [')));
+    const hs = sliceBetween(text, 'var HOTSPOT_DB = [', '];');
     const names = [...hs.matchAll(/name: (?:__alloT\('[^']+', )?"([^"]+)"/g)].map((m) => m[1]);
     expect(names.length).toBeGreaterThan(30);
     expect(new Set(names).size).toBe(names.length);
@@ -820,9 +821,9 @@ describe('Catalogue facts corrected 2026-09-27', () => {
 describe('Main sim — an opening boundary is drawn as what it is (2026-09-28)', () => {
   const ridgeBlock = () => {
     const text = src();
-    const i = text.indexOf("if (B.kind === 'divergent') {");
+    const i = indexOfOrThrow(text, "if (B.kind === 'divergent') {");
     expect(i).toBeGreaterThan(-1);
-    return text.slice(i, text.indexOf("} else if (B.kind === 'collision') {", i));
+    return text.slice(i, indexOfOrThrow(text, "} else if (B.kind === 'collision') {", { from: i }));
   };
 
   it('no longer fills the gap with a full-thickness block of orange', () => {
@@ -850,8 +851,8 @@ describe('Main sim — an opening boundary is drawn as what it is (2026-09-28)',
 describe('Main sim — a collision builds its range at the seam (2026-09-28)', () => {
   it('grows the range with the squeeze and keeps the root about twice its drawn height', () => {
     const text = src();
-    const col = text.slice(text.indexOf("} else if (B.kind === 'collision') {"));
-    const blk = col.slice(0, col.indexOf("fig_crustal_root"));
+    const col = sliceBetween(text, "} else if (B.kind === 'collision') {", null);
+    const blk = col.slice(0, indexOfOrThrow(col, "fig_crustal_root"));
     expect(blk).toMatch(/var collH = Math\.min\(cH \* [\d.]+, cH \* [\d.]+ \+ squeeze \* [\d.]+\);/);
     expect(blk).toMatch(/collH \* 2/);
     expect(blk).toMatch(/B\.mid \+ pk\[0\] \* collW/);
@@ -877,8 +878,8 @@ describe('Sim tab — the model comes first (2026-09-28)', () => {
 describe('Simulation teaching text reaches every language (2026-09-28)', () => {
   it('routes every explainer field through __alloT and shows boundary labels translated', () => {
     const text = src();
-    const i = text.indexOf('var BOUNDARY_NOTES');
-    const panel = text.slice(i, text.indexOf('var TONES', i));
+    const i = indexOfOrThrow(text, 'var BOUNDARY_NOTES');
+    const panel = text.slice(i, indexOfOrThrow(text, 'var TONES', { from: i }));
     expect(panel).not.toMatch(/\b(motion|rock|look|inquiry|real\w*): '/);
     expect((panel.match(/: __alloT\('stem\.platetectonics\.bn_/g) || []).length).toBe(18);
     // labels stay English inside the model and are translated at display
@@ -890,7 +891,7 @@ describe('Simulation teaching text reaches every language (2026-09-28)', () => {
     const text = src();
     const goes = [...text.matchAll(/tryIt: __alloT\('stem\.platetectonics\.mytry_\d+', "[^"]+"\), go: '([a-z_]+)'/g)].map((m) => m[1]);
     expect(goes.length).toBe(19);
-    const cats = text.slice(text.indexOf('var PT_CATEGORIES = ['), text.indexOf('var PT_CATEGORY_INK'));
+    const cats = sliceBetween(text, 'var PT_CATEGORIES = [', 'var PT_CATEGORY_INK');
     goes.forEach((g) => { if (g !== 'edu') expect(cats.includes('"' + g + '"'), g + ' is a real tab').toBe(true); });
     // the three that pointed at nothing
     expect(text).not.toMatch(/Open the Seafloor tab and look at the age of the crust/);

@@ -181,6 +181,9 @@
   opacity: 0.82;
   margin-top: 0.9rem;
 }
+.st-board-tools { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+body.st-text-lg .st-box { min-width: 4.2rem; min-height: 4.2rem; font-size: 2.2rem; }
+body.st-text-lg .st-prompt, body.st-text-lg .st-sentence { font-size: 1.35rem; }
 body.st-board-mode header.top,
 body.st-board-mode footer.foot,
 body.st-board-mode .st-hide-board {

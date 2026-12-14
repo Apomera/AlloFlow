@@ -7549,6 +7549,110 @@ mode === 'stretch' && (function() {
                 ),
                 !net && h('p', { className: 'text-[10.5px] text-amber-300/90' }, t('stem.geosandbox.net_oblique', 'Turn off Oblique to unfold this prism — a slanted prism has non-rectangular flaps.')),
                 netOpen && net && (function() {
+                  var _escHtml = function(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }); };
+                  var sanitizeSvgGraph = function(rawSvg) {
+                    if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.sanitizeSvgGraph === 'function') {
+                      return window.StemLab.sanitizeSvgGraph(rawSvg);
+                    }
+                    if (typeof DOMParser !== 'function') return '';
+                    try {
+                      var sdoc = new DOMParser().parseFromString(String(rawSvg == null ? '' : rawSvg), 'image/svg+xml');
+                      var root = (sdoc && sdoc.documentElement && String(sdoc.documentElement.tagName || '').toLowerCase() === 'svg' && !sdoc.querySelector('parsererror')) ? sdoc.documentElement : null;
+                      if (!root) { var hd = new DOMParser().parseFromString(String(rawSvg == null ? '' : rawSvg), 'text/html'); root = hd ? hd.querySelector('svg') : null; }
+                      if (!root) return '';
+                      var ownerDoc = root.ownerDocument || sdoc;
+                      var ALLOWED_SVG = /^(?:svg|g|path|rect|circle|ellipse|line|polyline|polygon|text|tspan|title|desc|defs)$/;
+                      var list = [root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
+                      for (var si = 0; si < list.length; si++) {
+                        var el = list[si];
+                        if (!el || (el !== root && !el.parentNode)) continue;
+                        if (!ALLOWED_SVG.test(String(el.tagName || '').toLowerCase())) { if (el.parentNode) el.parentNode.removeChild(el); continue; }
+                        var skids = Array.prototype.slice.call(el.childNodes || []);
+                        for (var ski = 0; ski < skids.length; ski++) {
+                          var sch = skids[ski];
+                          if (sch.nodeType === 4) el.replaceChild(ownerDoc.createTextNode(sch.nodeValue || ''), sch);
+                          else if (sch.nodeType === 8 || sch.nodeType === 7) el.removeChild(sch);
+                        }
+                        var attrs = Array.prototype.slice.call(el.attributes || []);
+                        for (var sj = 0; sj < attrs.length; sj++) {
+                          var an = String(attrs[sj].name || '').trim().toLowerCase();
+                          if (/^on/.test(an) || /^(?:href|xlink:href|xmlns:xlink|src|srcdoc|action|formaction|data|style)$/.test(an)) el.removeAttribute(attrs[sj].name);
+                        }
+                      }
+                      var outSvg = typeof XMLSerializer === 'function' ? new XMLSerializer().serializeToString(root) : (root.outerHTML || '');
+                      return /<!\[CDATA\[|<!--|<\?/.test(outSvg) ? '' : outSvg;
+                    } catch (_) { return ''; }
+                  };
+                  var sanitizeHtml = function(rawDocHtml) {
+                    if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.sanitizePrintHtml === 'function') {
+                      return window.StemLab.sanitizePrintHtml(rawDocHtml, { allowStaticSvg: true });
+                    }
+                    var raw = String(rawDocHtml == null ? '' : rawDocHtml);
+                    var failClosed = function() {
+                      return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><title>Prism net</title></head><body><pre>' + _escHtml(raw) + '</pre></body></html>';
+                    };
+                    if (typeof DOMParser !== 'function') return failClosed();
+                    try {
+                      var doc = new DOMParser().parseFromString(raw, 'text/html');
+                      if (!doc || !doc.documentElement) return failClosed();
+                      var SVG_NS = 'http://www.w3.org/2000/svg';
+                      var ALLOWED_SVG = /^(?:svg|g|path|rect|circle|ellipse|line|polyline|polygon|text|tspan|title|desc|defs)$/;
+                      var FORBIDDEN = /^(?:script|iframe|frame|frameset|object|embed|applet|base|link|noscript|template|math|foreignobject|animate|animatemotion|animatetransform|set|discard|use|portal|marquee)$/;
+                      var cleanCss = function(css) {
+                        var s = String(css || '');
+                        for (var pass = 0; pass < 6; pass++) {
+                          var prev = s;
+                          s = s.replace(/\/\*[\s\S]*?\*\//g, '')
+                            .replace(/\\([0-9a-f]{1,6})\s?/gi, function(_, hx) { var cp = parseInt(hx, 16); return (cp > 0 && cp < 0x110000) ? String.fromCodePoint(cp) : ''; })
+                            .replace(/\\([^\r\n\f0-9a-f])/gi, '$1')
+                            .replace(/@import\b[^;]*(?:;|$)/gi, '')
+                            .replace(/expression\s*\([^()]*\)/gi, '').replace(/expression\s*\([^)]*$/gi, '')
+                            .replace(/-moz-binding\s*:[^;]*(?:;|$)/gi, '').replace(/behavior\s*:[^;]*(?:;|$)/gi, '')
+                            .replace(/(?:-[a-z]+-)?image-set\s*\([^()]*\)/gi, 'none').replace(/(?:-[a-z]+-)?image-set\s*\([^)]*$/gi, 'none')
+                            .replace(/url\s*\([^()]*\)/gi, 'none').replace(/url\s*\([^)]*$/gi, 'none')
+                            .replace(/(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)/gi, '');
+                          if (s === prev) break;
+                        }
+                        if (/@import|expression\s*\(|-moz-binding|behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)|(?:-[a-z]+-)?image-set\s*\(/i.test(s)) return '';
+                        return s.replace(/</g, '\\3c ');
+                      };
+                      var nodes = Array.prototype.slice.call(doc.querySelectorAll('*'));
+                      for (var i = 0; i < nodes.length; i++) {
+                        var el = nodes[i];
+                        if (!el || !el.parentNode) continue;
+                        var kids = Array.prototype.slice.call(el.childNodes || []);
+                        for (var ki = 0; ki < kids.length; ki++) {
+                          var ch = kids[ki];
+                          if (ch.nodeType === 4) el.replaceChild(doc.createTextNode(ch.nodeValue || ''), ch);
+                          else if (ch.nodeType === 8 || ch.nodeType === 7) el.removeChild(ch);
+                        }
+                        var tag = String(el.tagName || '').toLowerCase();
+                        if (FORBIDDEN.test(tag)) { el.parentNode.removeChild(el); continue; }
+                        if (tag === 'svg' || el.namespaceURI === SVG_NS) { if (!ALLOWED_SVG.test(tag)) { el.parentNode.removeChild(el); continue; } }
+                        else if (tag === 'style') { if (doc.body && doc.body.contains(el)) { el.parentNode.removeChild(el); continue; } el.textContent = cleanCss(el.textContent || ''); }
+                        else if (tag === 'meta') {
+                          var heq = String(el.getAttribute('http-equiv') || '').trim().toLowerCase();
+                          var mn = String(el.getAttribute('name') || '').trim().toLowerCase();
+                          if (heq === 'content-security-policy' || (!el.hasAttribute('charset') && mn !== 'viewport' && mn !== 'referrer')) { el.parentNode.removeChild(el); continue; }
+                        }
+                        var attrs = Array.prototype.slice.call(el.attributes || []);
+                        for (var j = 0; j < attrs.length; j++) {
+                          var an = String(attrs[j].name || '').trim().toLowerCase();
+                          var av = String(attrs[j].value || '');
+                          if (/^on/.test(an) || an === 'srcdoc' || an === 'formaction' || an === 'xlink:href' || an === 'xmlns:xlink' || an === 'ping' || an === 'background') { el.removeAttribute(attrs[j].name); continue; }
+                          if (an === 'style') { var st = cleanCss(av); if (!st || /@import|expression\s*\(|-moz-binding|behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:|(?:-[a-z]+-)?image-set\s*\(/i.test(st)) el.removeAttribute(attrs[j].name); else if (st !== av) el.setAttribute(attrs[j].name, st); continue; }
+                          if (/^(?:href|src|action|data|poster|cite|longdesc|srcset)$/.test(an)) el.removeAttribute(attrs[j].name);
+                        }
+                      }
+                      if (doc.head) {
+                        var cspMeta = doc.createElement('meta');
+                        cspMeta.setAttribute('http-equiv', 'Content-Security-Policy');
+                        cspMeta.setAttribute('content', "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none';");
+                        doc.head.insertBefore(cspMeta, doc.head.firstChild);
+                      }
+                      return '<!doctype html>' + doc.documentElement.outerHTML;
+                    } catch (_) { return failClosed(); }
+                  };
                   var pad = 6, scale = Math.min(240 / net.width, 150 / net.height);
                   var W = net.width * scale + pad * 2, H = net.height * scale + pad * 2;
                   var faceColors = { top: '#38bdf8', bottom: '#0ea5e9', front: '#22d3ee', back: '#06b6d4', left: '#818cf8', right: '#6366f1' };
@@ -7556,22 +7660,21 @@ mode === 'stretch' && (function() {
                     net.faces.map(function(f) {
                       var x = (f.x * scale + pad).toFixed(1), y = (f.y * scale + pad).toFixed(1), w = (f.w * scale).toFixed(1), h2 = (f.h * scale).toFixed(1);
                       return '<g><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h2 + '" fill="' + (faceColors[f.label] || '#38bdf8') + '" fill-opacity="0.5" stroke="#0f172a" stroke-width="1.5"/>' +
-                        '<text x="' + (f.x * scale + pad + f.w * scale / 2).toFixed(1) + '" y="' + (f.y * scale + pad + f.h * scale / 2).toFixed(1) + '" font-size="9" fill="#0f172a" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">' + f.label + '</text></g>';
+                        '<text x="' + (f.x * scale + pad + f.w * scale / 2).toFixed(1) + '" y="' + (f.y * scale + pad + f.h * scale / 2).toFixed(1) + '" font-size="9" fill="#0f172a" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">' + _escHtml(f.label) + '</text></g>';
                     }).join('') + '</svg>';
                   return h('div', { id: 'geo-stretch-net-panel', role: 'region', 'aria-label': t('stem.geosandbox.printable_prism_net', 'Printable prism net'), className: 'space-y-2' },
-                    h('div', { className: 'bg-white rounded-lg p-2 flex justify-center', dangerouslySetInnerHTML: { __html: svg } }),
+                    h('div', { className: 'bg-white rounded-lg p-2 flex justify-center', dangerouslySetInnerHTML: { __html: sanitizeSvgGraph(svg) } }),
                     h('div', { className: 'text-[0.625rem] text-sky-200/80' }, t('stem.geosandbox.net_faces', '6 faces · edges {a}×{b}×{c}')
                       .replace('{a}', net.dims.a.toFixed(1)).replace('{b}', net.dims.b.toFixed(1)).replace('{c}', net.dims.c.toFixed(1))),
                     h('button', { type: 'button',
                       onClick: function() {
                         try {
-                          var _escHtml = function(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]; }); };
                           var _netTitle = _escHtml(t('stem.geosandbox.net_title', 'Prism net'));
                           var _printLbl = _escHtml(t('common.print', 'Print'));
                           var _netLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
                           var _netDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(ar|he|iw|fa|ur|ps|ku|ckb|sd|ug|yi|dv)(?:$|[-_])/i.test(_netLang) ? 'rtl' : 'ltr';
                           var _netHtml = '<!doctype html><html lang="' + _netLang + '" dir="' + _netDir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>' + _netTitle + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{margin:24px;font-family:sans-serif;background:#ffffff;color:#0f172a}svg{width:100%;max-width:640px;height:auto}button{margin-bottom:16px;padding:8px 16px;font-weight:bold}@media print{button{display:none}}</style></head><body>' +
-                            '<button type="button" data-allo-print="1">' + _printLbl + '</button><h3>' + _netTitle + '</h3>' + svg.replace('width="' + W.toFixed(0) + '" height="' + H.toFixed(0) + '"', 'width="640"') + '</body></html>';
+                            '<button type="button" data-allo-print="1">' + _printLbl + '</button><h3>' + _netTitle + '</h3>' + sanitizeSvgGraph(svg).replace('width="' + W.toFixed(0) + '" height="' + H.toFixed(0) + '"', 'width="640"') + '</body></html>';
                           if (window.StemLab && typeof window.StemLab.openSafePopup === 'function') {
                             var resNet = window.StemLab.openSafePopup(_netHtml, 'geosandbox-prism-net.html');
                             if (resNet && !resNet.opened && resNet.downloaded) { addToast(t('stem.geosandbox.net_downloaded', 'Pop-up blocked — downloaded printable prism net HTML instead.'), 'info'); }
@@ -7581,7 +7684,7 @@ mode === 'stretch' && (function() {
                           var win = window.open('', '_blank');
                           try { if (win) win.opener = null; } catch (_) {}
                           if (!win) { addToast(t('stem.geosandbox.net_popup', 'Allow pop-ups to print the net.'), 'info'); return; }
-                          win.document.write(_netHtml);
+                          win.document.write(sanitizeHtml(_netHtml));
                           win.document.close();
                           if (window.StemLab && typeof window.StemLab.bindSafePrintControls === 'function') window.StemLab.bindSafePrintControls(win);
                         } catch (e) {}

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 let core;
 beforeEach(() => {
@@ -74,9 +75,9 @@ describe('Micro Lab portable evidence projection', () => {
       revealed: ['context', 'size'], evidence: ['behavior', 'size'], reasoning: 'Unfinished revised reasoning.'
     } } } };
     const text = section(seed, 'mystery').text;
-    const saved = text.slice(text.indexOf('Current saved evidence'), text.indexOf('Previous saved evidence'));
-    const previous = text.slice(text.indexOf('Previous saved evidence'), text.indexOf('Current working notes'));
-    const working = text.slice(text.indexOf('Current working notes'));
+    const saved = sliceBetween(text, 'Current saved evidence', 'Previous saved evidence');
+    const previous = sliceBetween(text, 'Previous saved evidence', 'Current working notes');
+    const working = sliceBetween(text, 'Current working notes', null);
     expect(saved).toContain('Current saved claim.'); expect(saved).toContain('many cilia beat together');
     expect(previous).toContain('Previous saved claim.'); expect(previous).toContain('two nuclei');
     expect(working).toContain('Unfinished revised reasoning.'); expect(working).toContain('about 200 µm long');
@@ -104,7 +105,7 @@ describe('Micro Lab portable evidence projection', () => {
     expect(text).toContain('Absolute difference from the drawing reference (%): 12.5');
     expect(text).toContain('em; 10000×; display zoom 1×'); expect(text).toContain('Field width (µm): 4; scale bar (µm): 1');
     expect(text).toContain('Original estimate: 3.100 um');
-    const draft = text.slice(text.indexOf('Unchecked working estimate'));
+    const draft = sliceBetween(text, 'Unchecked working estimate', null);
     expect(draft).not.toContain('Drawing reference (µm):'); expect(draft).not.toContain('Absolute difference from');
   });
 
@@ -139,7 +140,7 @@ describe('Micro Lab portable evidence projection', () => {
   it('reconstructs all saved Growth hours against each original control, leaving the original prediction literal', () => {
     const original = trial(), second = trial(8, { control: conditions({ tempC: 20 }), prediction: 'lower', hypothesis: 'A different original control.' });
     const text = section({ growthInvestigation: { trials: [original, second], control: conditions({ tempC: 80 }), prediction: 'unsure' }, growthReviewHour: 3 }, 'growth').text;
-    const firstText = text.slice(text.indexOf('Current saved evidence — Trial 7'), text.indexOf('Current saved evidence — Trial 8'));
+    const firstText = sliceBetween(text, 'Current saved evidence — Trial 7', 'Current saved evidence — Trial 8');
     const expected = core.growth.compare(original.control, original.conditions);
     expect(firstText).toContain('Temperature (°C): 37');
     expect(firstText).not.toContain('Temperature (°C): 80');
@@ -173,8 +174,8 @@ describe('Micro Lab portable evidence projection', () => {
     const text = section({ growthInvestigation: { sweep, previousSweep } }, 'growth').text;
     expect(text).toContain('Current saved sweep'); expect(text).toContain('Previous saved sweep (available to restore)');
     expect(text).toContain('Thermus aquaticus'); expect(text).toContain('maximum modeled rate 0.4 per hour');
-    const current = text.slice(text.indexOf('Current saved sweep'), text.indexOf('Previous saved sweep'));
-    const previous = text.slice(text.indexOf('Previous saved sweep'));
+    const current = sliceBetween(text, 'Current saved sweep', 'Previous saved sweep');
+    const previous = sliceBetween(text, 'Previous saved sweep', null);
     expect(current.match(/^\d+\t/gm)).toHaveLength(core.growth.sweepSteps.oxygen.length);
     expect(previous.match(/^\d+\t/gm)).toHaveLength(core.growth.sweepSteps.tempC.length);
     expect(current).toContain('Temperature (°C): 37'); expect(previous).toContain('pH: 7.5');

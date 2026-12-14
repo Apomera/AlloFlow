@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const FILE = process.env.LOGICLAB_R2_SRC || 'stem_lab/stem_tool_logiclab.js';
 const SRC = readFileSync(resolve(process.cwd(), FILE), 'utf8');
@@ -36,16 +37,14 @@ afterEach(async () => {
 
 // The render-scope engine and rule cards (same slice the soundness suite runs).
 function renderEngine() {
-  const a = SRC.indexOf('var CONN = {');
-  const b = SRC.indexOf('// ── Proof Challenges', a);
+  const engineSrc = sliceBetween(SRC, 'var CONN = {', '// ── Proof Challenges', { file: 'stem_lab/stem_tool_logiclab.js' });
   // eslint-disable-next-line no-new-func
-  return new Function('t', SRC.slice(a, b) + '\nreturn { genTable, RULES, propCanon };')(tFn);
+  return new Function('t', engineSrc + '\nreturn { genTable, RULES, propCanon };')(tFn);
 }
 function sliceArray(name) {
-  const a = SRC.indexOf('var ' + name + ' = [');
-  const b = SRC.indexOf('];', a) + 2;
+  const arrSrc = sliceBetween(SRC, 'var ' + name + ' = [', '];', { file: 'stem_lab/stem_tool_logiclab.js', includeEnd: true });
   // eslint-disable-next-line no-new-func
-  return new Function('t', SRC.slice(a, b) + '\nreturn ' + name + ';')(tFn);
+  return new Function('t', arrSrc + '\nreturn ' + name + ';')(tFn);
 }
 const GATES = ['AND', 'OR', 'NOT', 'NAND', 'NOR', 'XOR', 'XNOR'];
 const fig = (html, sel) => { const div = document.createElement('div'); div.innerHTML = html; return div.querySelector(sel); };

@@ -11,13 +11,15 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Script } from 'node:vm';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const PAGE = 'it_coach/it_coach.html';
 const html = readFileSync(resolve(process.cwd(), PAGE), 'utf-8');
 const moduleText = readFileSync(resolve(process.cwd(), 'video_studio_module.js'), 'utf-8');
 const inlineScript = () => {
-  const start = html.indexOf('<script>');
+  const start = indexOfOrThrow(html, '<script>', { file: PAGE, label: 'inline script start' });
   const end = html.lastIndexOf('</script>');
+  if (end <= start) throw new Error(`Closing </script> not found after <script> in ${PAGE}`);
   return html.slice(start + '<script>'.length, end);
 };
 
@@ -37,7 +39,7 @@ describe('standalone IT coach page', () => {
   });
 
   it('disables itself when the clamp is missing rather than guessing', () => {
-    const guard = html.slice(html.indexOf("if (typeof sanitizeAdvice !== 'function')"), html.indexOf('// ── Backend settings'));
+    const guard = sliceBetween(html, "if (typeof sanitizeAdvice !== 'function')", '// ── Backend settings', { file: PAGE });
     expect(guard).toContain("$('coachSuggestBtn').disabled = true");
     expect(guard).toContain("$('coachWatchBtn').disabled = true");
     // And the ask path refuses to run even if something re-enabled the button.
@@ -48,7 +50,7 @@ describe('standalone IT coach page', () => {
     expect(html).toContain("var posture = 'learner';");
     expect(html).toContain("applyPosture('learner');");
     expect(html).not.toContain("params.get('posture') === 'educator'");
-    const ping = html.slice(html.indexOf("ev.data.type !== 'allostudio-ping'"), html.indexOf('// ── Backend settings'));
+    const ping = sliceBetween(html, "ev.data.type !== 'allostudio-ping'", '// ── Backend settings', { file: PAGE });
     expect(ping).toContain("ev.data.coachPosture === 'educator'");
     expect(ping).toContain('isTrustedEducatorOpenerOrigin(realOrigin)');
     expect(ping).toContain('applyPosture(pingPosture)');
@@ -56,7 +58,7 @@ describe('standalone IT coach page', () => {
   });
 
   it('keeps the classification contract in step with the module prompt', () => {
-    const handler = moduleText.slice(moduleText.indexOf("ev.data.type === 'allostudio-coach-request'"), moduleText.indexOf("ev.data.type === 'allostudio-lesson-request'"));
+    const handler = sliceBetween(moduleText, "ev.data.type === 'allostudio-coach-request'", "ev.data.type === 'allostudio-lesson-request'", { file: 'video_studio_module.js' });
     for (const clause of [
       'THE USER IS A STUDENT',
       '"kind":"navigation"|"content"',
@@ -70,14 +72,14 @@ describe('standalone IT coach page', () => {
   });
 
   it('gates the outgoing frame on consent while allowing local review first', () => {
-    const suggest = html.slice(html.indexOf('async function suggest(fromAuto, reviewedCapture)'), html.indexOf("$('coachSuggestBtn').addEventListener"));
+    const suggest = sliceBetween(html, 'async function suggest(fromAuto, reviewedCapture)', "$('coachSuggestBtn').addEventListener", { file: PAGE });
     expect(suggest.indexOf("coachPrivacyAck').checked")).toBeLessThan(suggest.indexOf('capture = reviewedCapture || grabFrame();'));
     expect(suggest).toContain('captureActive()');
   });
 
   it('treats a refusal as not-guidance', () => {
-    const suggest = html.slice(html.indexOf('async function suggest(fromAuto, reviewedCapture)'), html.indexOf("$('coachSuggestBtn').addEventListener"));
-    const refusal = suggest.slice(suggest.indexOf('if (resp.refused)'));
+    const suggest = sliceBetween(html, 'async function suggest(fromAuto, reviewedCapture)', "$('coachSuggestBtn').addEventListener", { file: PAGE });
+    const refusal = sliceBetween(suggest, 'if (resp.refused)', null, { file: PAGE, label: 'refusal branch' });
     expect(refusal).toContain('hideOverlay()');
     expect(refusal).toContain('stopAuto()');
     expect(refusal).toContain('lastAdvice = null');
@@ -219,7 +221,7 @@ describe('Learning Hub card', () => {
   // way a student reaches the unrestricted posture. The page defaults to
   // learner anyway; this pins that the learner surface never even asks.
   it('always opens the learner posture, never the educator one', () => {
-    const card = hubSrc.slice(hubSrc.indexOf('data-hub-id="screen-coach"'), hubSrc.indexOf('data-hub-id="research-hub"'));
+    const card = sliceBetween(hubSrc, 'data-hub-id="screen-coach"', 'data-hub-id="research-hub"', { file: 'view_learning_hub_modal_source.jsx' });
     expect(card).toContain('it_coach.html?posture=learner');
     expect(card).toContain("window.__alloPendingCoachPosture = 'learner'");
     expect(card).not.toContain('posture=educator');
@@ -229,7 +231,7 @@ describe('Learning Hub card', () => {
   });
 
   it('carries the same favourite control and naming as its neighbours', () => {
-    const card = hubSrc.slice(hubSrc.indexOf('data-hub-id="screen-coach"'), hubSrc.indexOf('data-hub-id="research-hub"'));
+    const card = sliceBetween(hubSrc, 'data-hub-id="screen-coach"', 'data-hub-id="research-hub"', { file: 'view_learning_hub_modal_source.jsx' });
     expect(card).toContain("aria-pressed={hubFavoriteIds.includes('screen-coach')}");
     expect(card).toContain("toggleHubFavorite('screen-coach')");
     expect(card).toContain('aria-hidden="true"');
@@ -274,7 +276,7 @@ describe('bridge transport', () => {
 
   // The page must not trust the opener to have kept the learner contract.
   it('re-clamps the bridge reply on arrival', () => {
-    const suggest = html.slice(html.indexOf('async function suggest(fromAuto, reviewedCapture)'), html.indexOf("$('coachSuggestBtn').addEventListener"));
+    const suggest = sliceBetween(html, 'async function suggest(fromAuto, reviewedCapture)', "$('coachSuggestBtn').addEventListener", { file: PAGE });
     expect(suggest.indexOf('sanitizeAdvice(parsed, { posture: posture })')).toBeGreaterThan(suggest.indexOf('bridgeRequest('));
     // Token and origin are both checked on the way in.
     expect(html).toContain('if (bridgeToken && ev.data.bridge !== bridgeToken) return;');
@@ -298,11 +300,11 @@ describe('bridge transport', () => {
   });
 
   it('derives posture from the exact app-held coach session, never the request body', () => {
-    const opener = moduleText.slice(moduleText.indexOf('function vsOpenCoachWindow(posture)'), moduleText.indexOf('var VS_HELPERS'));
+    const opener = sliceBetween(moduleText, 'function vsOpenCoachWindow(posture)', 'var VS_HELPERS', { file: 'video_studio_module.js' });
     expect(opener).toContain("var normalizedPosture = posture === 'educator' ? 'educator' : 'learner';");
     expect(opener).toContain('store.coachPosture = normalizedPosture;');
     expect(opener).toContain('vsPingBridgeWindow(existing);');
-    const handler = moduleText.slice(moduleText.indexOf("ev.data.type === 'allostudio-coach-request'"), moduleText.indexOf("ev.data.type === 'allostudio-lesson-request'"));
+    const handler = sliceBetween(moduleText, "ev.data.type === 'allostudio-coach-request'", "ev.data.type === 'allostudio-lesson-request'", { file: 'video_studio_module.js' });
     expect(handler).toContain('ev.source === vsTakeStore.coachWin');
     expect(handler).toContain("vsTakeStore.coachPosture === 'educator'");
     expect(handler).not.toContain('creq.posture');
@@ -310,10 +312,7 @@ describe('bridge transport', () => {
 
   it('relays desktop overlay guidance only from the exact coach window and leaves native matching to Desktop', () => {
     expect(moduleText).toContain("'allostudio-coach-overlay',");
-    const handler = moduleText.slice(
-      moduleText.indexOf("ev.data.type === 'allostudio-coach-overlay'"),
-      moduleText.indexOf("ev.data.type === 'allostudio-ai-cancel'")
-    );
+    const handler = sliceBetween(moduleText, "ev.data.type === 'allostudio-coach-overlay'", "ev.data.type === 'allostudio-ai-cancel'", { file: 'video_studio_module.js' });
     expect(handler).toContain('ev.source !== vsTakeStore.coachWin');
     expect(handler).toContain('vsSanitizeCoachAdvice');
     expect(handler).toContain("overlaySurface === 'monitor' || overlaySurface === 'window'");
@@ -364,15 +363,15 @@ describe('request cancellation', () => {
 
   it('cancels on timeout, on stopping the watch, and on leaving the page', () => {
     expect(html).toContain('timer = setTimeout(function () { cancelBridgeRequest(id); finish({ error: \'timed out\' }); }');
-    const stop = html.slice(html.indexOf('function stopWatch(expectedStream)'), html.indexOf('async function startPip'));
+    const stop = sliceBetween(html, 'function stopWatch(expectedStream)', 'async function togglePip()', { file: PAGE });
     expect(stop).toContain('resetCoachContext({ resetConsent: true });');
-    const reset = html.slice(html.indexOf('function resetCoachContext(opts)'), html.indexOf('function captureActive()'));
+    const reset = sliceBetween(html, 'function resetCoachContext(opts)', 'function captureActive()', { file: PAGE });
     expect(reset).toContain('cancelActiveRequest();');
     expect(html).toContain("window.addEventListener('pagehide', function () { try { cancelActiveRequest(); stopWatch(); }");
   });
 
   it('settles cancellation locally and removes listeners so late replies are ignored', () => {
-    const fn = html.slice(html.indexOf('function bridgeRequest('), html.indexOf('// ── Backend settings'));
+    const fn = sliceBetween(html, 'function bridgeRequest(', '// ── Backend settings', { file: PAGE });
     expect(fn).toContain("signal.addEventListener('abort', onAbort, { once: true })");
     expect(fn).toContain("window.removeEventListener('message', onMsg)");
     expect(fn).toContain("signal.removeEventListener('abort', onAbort)");
@@ -395,14 +394,14 @@ describe('canvas hardening', () => {
     expect(moduleText).toContain("var bridgeToken = (vsTakeStore.token && vsTakeStore.coachWin && !vsTakeStore.coachWin.closed)");
     // And a blocked Studio popup must not clear a token the coach still holds.
     expect(moduleText).toContain('if (!vsTakeStore.coachWin || vsTakeStore.coachWin.closed) vsTakeStore.setToken(null);');
-    const closed = moduleText.slice(moduleText.indexOf("if (ev.data.type === 'allostudio-closed')"), moduleText.indexOf("if (ev.data.type !== 'allostudio-video')"));
+    const closed = sliceBetween(moduleText, "if (ev.data.type === 'allostudio-closed')", "if (ev.data.type !== 'allostudio-video')", { file: 'video_studio_module.js' });
     expect(closed).toContain('vsTakeStore.studioWin = null;');
     expect(closed).toContain('if (!vsTakeStore.coachWin || vsTakeStore.coachWin.closed) vsTakeStore.setToken(null);');
     expect(closed).not.toMatch(/\n\s*vsTakeStore\.setToken\(null\);/);
   });
 
   it('uses exact first-party origins for educator elevation, not multi-tenant host suffixes', () => {
-    const gate = html.slice(html.indexOf('function isTrustedEducatorOpenerOrigin'), html.indexOf('// ?allo_origin='));
+    const gate = sliceBetween(html, 'function isTrustedEducatorOpenerOrigin', '// ?allo_origin=', { file: PAGE });
     expect(gate).toContain('https://alloflow-cdn.pages.dev');
     // The retired Prismflow HOSTING origins must stay out: that host still
     // answers 200 with a frozen pre-migration bundle, so re-adding it would let
@@ -415,7 +414,7 @@ describe('canvas hardening', () => {
   });
 
   it('reuses the Video Studio outbound-origin confirmation pattern for screenshots', () => {
-    const consent = html.slice(html.indexOf('var bridgeSendApproved'), html.indexOf('// Answer the app\'s ping'));
+    const consent = sliceBetween(html, 'var bridgeSendApproved', '// Answer the app\'s ping', { file: PAGE });
     expect(consent).toContain('function confirmBridgeScreenshotSend()');
     expect(consent).toContain('window.confirm');
     expect(consent).toContain('target');
@@ -423,7 +422,7 @@ describe('canvas hardening', () => {
     expect(consent).toContain('bridgeAvailable = false');
     expect(consent).toContain("applyPosture('learner')");
     expect(consent).toContain('Nothing was sent');
-    const suggest = html.slice(html.indexOf('async function suggest(fromAuto, reviewedCapture)'), html.indexOf("$('coachSuggestBtn').addEventListener"));
+    const suggest = sliceBetween(html, 'async function suggest(fromAuto, reviewedCapture)', "$('coachSuggestBtn').addEventListener", { file: PAGE });
     expect(suggest).toContain('if (bridgeAvailable && !confirmBridgeScreenshotSend())');
     expect(suggest.indexOf('confirmBridgeScreenshotSend()')).toBeLessThan(suggest.indexOf('capture = reviewedCapture || grabFrame();'));
   });
@@ -432,7 +431,7 @@ describe('canvas hardening', () => {
     expect(moduleText).toContain('function vsSetCoachPosture(posture)');
     expect(moduleText).toContain('VS_HELPERS.setCoachPosture = vsSetCoachPosture');
     const app = readFileSync(resolve(process.cwd(), 'desktop/web-app/src/App.jsx'), 'utf-8');
-    const sync = app.slice(app.indexOf('A coach popup can outlive a role transition'), app.indexOf('// stripUndefined'));
+    const sync = sliceBetween(app, 'A coach popup can outlive a role transition', '// stripUndefined', { file: 'desktop/web-app/src/App.jsx' });
     expect(sync).toContain("isTeacherMode && !isParentMode ? 'educator' : 'learner'");
     expect(sync).toContain('window.__alloPendingCoachPosture = posture');
     expect(sync).toContain("typeof VS.setCoachPosture === 'function'");
@@ -444,7 +443,7 @@ describe('canvas hardening', () => {
   // missing, so teachers on the primary surface were warned their own app was
   // an unrecognised site before every first Send.
   it('recognises the Canvas hosts the rest of the repo already knows', () => {
-    const fn = popup.slice(popup.indexOf('function openerOriginRecognised'), popup.indexOf('var unknownOriginSendApproved'));
+    const fn = sliceBetween(popup, 'function openerOriginRecognised', 'var unknownOriginSendApproved', { file: 'video_studio/video_studio.html' });
     for (const host of ['usercontent', 'idx.google', 'googleusercontent']) {
       expect(fn, `openerOriginRecognised is missing ${host}`).toContain(host);
     }
@@ -457,7 +456,7 @@ describe('canvas hardening', () => {
   });
 
   it('no longer treats "no destination" as consent', () => {
-    const fn = popup.slice(popup.indexOf('function confirmUnknownOriginSend'), popup.indexOf('function postToOpener'));
+    const fn = sliceBetween(popup, 'function confirmUnknownOriginSend', 'function postToOpener', { file: 'video_studio/video_studio.html' });
     expect(fn).toContain('if (!target) return false;');
     expect(fn).not.toContain('if (!target || openerOriginRecognised(target)');
   });
@@ -474,7 +473,7 @@ describe('canvas hardening', () => {
   });
 
   it('names the real cause when AlloFlow opened it but the link is dead', () => {
-    const gate = html.slice(html.indexOf('var p = bridgeAvailable ? null : getProvider();'), html.indexOf('capture = reviewedCapture || grabFrame();'));
+    const gate = sliceBetween(html, 'var p = bridgeAvailable ? null : getProvider();', 'capture = reviewedCapture || grabFrame();', { file: PAGE });
     expect(gate).toContain('the two windows could not connect');
     expect(gate).toContain('if (opener && !opener.closed)');
     // The "configure a backend" advice survives only for a genuine cold open.
@@ -497,7 +496,9 @@ describe('canvas hardening', () => {
   });
 
   it('lets the coach learn a REAL origin from the ping, never an opaque one', () => {
-    const listener = html.slice(html.indexOf("ev.data.type !== 'allostudio-ping'") - 400, html.indexOf('// ── Backend settings'));
+    const pingAt = indexOfOrThrow(html, "ev.data.type !== 'allostudio-ping'", { file: PAGE });
+    const backendAt = indexOfOrThrow(html, '// ── Backend settings', { file: PAGE, from: pingAt });
+    const listener = html.slice(Math.max(0, pingAt - 400), backendAt);
     expect(listener).toContain("var realOrigin = (ev.origin && ev.origin !== 'null') ? ev.origin : '';");
     expect(listener).toContain('if (!openerOrigin && realOrigin) openerOrigin = realOrigin;');
     expect(listener).toContain('if (isTrustedEducatorOpenerOrigin(realOrigin)) bridgeSendApproved = true;');
@@ -536,7 +537,9 @@ describe('token handoff', () => {
   });
 
   it('upgrades the page from standalone to bridged, once, from a named origin', () => {
-    const listener = html.slice(html.indexOf("ev.data.type !== 'allostudio-ping'") - 300, html.indexOf('// ── Backend settings'));
+    const pingAt = indexOfOrThrow(html, "ev.data.type !== 'allostudio-ping'", { file: PAGE });
+    const backendAt = indexOfOrThrow(html, '// ── Backend settings', { file: PAGE, from: pingAt });
+    const listener = html.slice(Math.max(0, pingAt - 300), backendAt);
     expect(listener).toContain('if (!bridgeToken && ev.data.bridge && realOrigin) bridgeToken = String(ev.data.bridge);');
     // An opaque sender is not a destination we will ever adopt.
     expect(listener).toContain("var realOrigin = (ev.origin && ev.origin !== 'null') ? ev.origin : '';");
@@ -599,7 +602,7 @@ describe('coach accessibility', () => {
   // of the spoken guidance: three channels for one message. The Studio popup
   // had to unpick the same storm.
   it('announces each suggestion once, not twice', () => {
-    const suggest = html.slice(html.indexOf('async function suggest(fromAuto, reviewedCapture)'), html.indexOf("$('coachSuggestBtn').addEventListener"));
+    const suggest = sliceBetween(html, 'async function suggest(fromAuto, reviewedCapture)', "$('coachSuggestBtn').addEventListener", { file: PAGE });
     expect(suggest).not.toContain("announce('Coach: '");
     expect(html).not.toContain('function announce(');
     expect(html).not.toContain('id="live"');
@@ -611,7 +614,7 @@ describe('coach accessibility', () => {
   // reader gets nothing from it unless the position is also said in words.
   it('says where the highlight landed, not just that there is one', () => {
     expect(html).toContain('function describeTarget(box)');
-    const suggest = html.slice(html.indexOf('async function suggest(fromAuto, reviewedCapture)'), html.indexOf("$('coachSuggestBtn').addEventListener"));
+    const suggest = sliceBetween(html, 'async function suggest(fromAuto, reviewedCapture)', "$('coachSuggestBtn').addEventListener", { file: PAGE });
     expect(suggest).toContain('var where = describeTarget(resp.target);');
     expect(suggest).toContain("' Look at the ' + where");
     // Spoken guidance carries it too, for a user who is not reading the page.
@@ -621,8 +624,8 @@ describe('coach accessibility', () => {
   });
 
   it('does not drop keyboard focus while a request is in flight', () => {
-    const suggest = html.slice(html.indexOf('async function suggest(fromAuto, reviewedCapture)'), html.indexOf("$('coachSuggestBtn').addEventListener"));
-    const helper = html.slice(html.indexOf('function setSuggestBusy(on)'), html.indexOf('function requestStillCurrent(req)'));
+    const suggest = sliceBetween(html, 'async function suggest(fromAuto, reviewedCapture)', "$('coachSuggestBtn').addEventListener", { file: PAGE });
+    const helper = sliceBetween(html, 'function setSuggestBusy(on)', 'function requestStillCurrent(req)', { file: PAGE });
     expect(suggest).toContain('setSuggestBusy(true);');
     expect(helper).toContain("setAttribute('aria-disabled', 'true')");
     expect(helper).toContain("setAttribute('aria-busy', 'true')");

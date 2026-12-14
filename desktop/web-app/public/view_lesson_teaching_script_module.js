@@ -449,21 +449,47 @@ function LessonSpokenDirections({
         setStatus(tr('downloaded', 'Script text downloaded.'));
         return;
       }
-      const escape = value => String(value).replace(/[&<>"']/g, char => ({
+      const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
         '&': '&amp;',
         '<': '&lt;',
         '>': '&gt;',
         '"': '&quot;',
         "'": '&#39;'
       })[char]);
+      const sanitizeHtml = rawHtml => {
+        const s = String(rawHtml == null ? '' : rawHtml);
+        if (!s) return '';
+        if (typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function') {
+          try {
+            return String(window.sanitizeHtml(s) || '');
+          } catch (_) {}
+        }
+        if (typeof DOMParser !== 'undefined') {
+          try {
+            const doc = new DOMParser().parseFromString('<!DOCTYPE html><body>' + s + '</body>', 'text/html');
+            doc.body.querySelectorAll('script,style,iframe,frame,frameset,object,embed,form,link,meta,base,noscript,template,svg,math,foreignObject').forEach(node => node.remove());
+            doc.body.querySelectorAll('*').forEach(el => {
+              Array.from(el.attributes || []).forEach(attr => {
+                const name = attr.name.toLowerCase();
+                const compact = String(attr.value || '').replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '').toLowerCase();
+                const isUrlAttr = /^(?:href|xlink:href|src|action|formaction|data|poster|background|cite|lowsrc|dynsrc)$/.test(name);
+                const safeDataImg = name === 'src' && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i.test(compact);
+                if (name.startsWith('on') || name === 'srcdoc' || name === 'srcset' || name === 'autofocus' || name === 'formaction' || name === 'action') el.removeAttribute(attr.name);else if (isUrlAttr && (/^(?:javascript|vbscript):/.test(compact) || compact.startsWith('data:') && !safeDataImg)) el.removeAttribute(attr.name);else if (name === 'style' && /(?:@import|expression\s*\(|javascript:|vbscript:|url\s*\()/i.test(String(attr.value || ''))) el.removeAttribute(attr.name);
+              });
+            });
+            return doc.body.innerHTML;
+          } catch (_) {}
+        }
+        return escapeHtml(s);
+      };
       const sections = safeSteps.map((step, index) => {
         const spoken = exportSegments.filter(segment => segment.stepIndex === index);
-        return spoken.length ? '<section><h2 dir="auto">' + escape(index + 1 + '. ' + _ltsText(step?.title)) + '</h2>' + spoken.map(segment => '<p dir="auto">' + escape(segment.spokenText) + '</p>').join('') + '</section>' : '';
+        return spoken.length ? '<section><h2 dir="auto">' + escapeHtml(index + 1 + '. ' + _ltsText(step?.title)) + '</h2>' + spoken.map(segment => '<p dir="auto">' + escapeHtml(segment.spokenText) + '</p>').join('') + '</section>' : '';
       }).join('');
       const safeVersionTitle = _ltsText(version.title);
       const printLang = _ltsResolveLangTag(audioLanguage || version?.inputSnapshot?.settings?.language || document.documentElement.lang);
-      const printDir = _ltsIsRtl(printLang, [safeVersionTitle].concat(exportSegments.map(s => s.spokenText)).join(' ')) ? 'rtl' : 'ltr';
-      const spokenPrintHtml = '<!doctype html><html lang="' + escape(printLang) + '" dir="' + printDir + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escape(safeVersionTitle) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:18px/1.6 system-ui;color:#111;background:#fff;margin:0;padding:24px}main{max-width:48rem;margin:auto}p{white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}h1,h2{overflow-wrap:anywhere}h1{font-size:24px}h2{font-size:20px}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style></head><body><main><h1 dir="auto">' + escape(safeVersionTitle) + '</h1>' + (draft ? '<p><strong>' + escape(draftLabel) + '</strong><br>' + escape(draftHint) + '</p>' : '') + sections + '</main></body></html>';
+      const isPrintRtl = _ltsIsRtl(printLang, [safeVersionTitle].concat(exportSegments.map(s => s.spokenText)).join(' '));
+      const spokenPrintHtml = '<!doctype html><html lang="' + escapeHtml(printLang) + '" dir="' + (isPrintRtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(safeVersionTitle) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:18px/1.6 system-ui;color:#111;background:#fff;margin:0;padding:24px}main{max-width:48rem;margin:auto}p{white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}h1,h2{overflow-wrap:anywhere}h1{font-size:24px}h2{font-size:20px}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style></head><body><main><h1 dir="auto">' + escapeHtml(safeVersionTitle) + '</h1>' + (draft ? '<p><strong>' + escapeHtml(draftLabel) + '</strong><br>' + escapeHtml(draftHint) + '</p>' : '') + sanitizeHtml(sections) + '</main></body></html>';
       let popup = null;
       try {
         popup = window.open('', '_blank', 'width=800,height=700');
@@ -474,7 +500,7 @@ function LessonSpokenDirections({
         try {
           popup.opener = null;
         } catch (_) {}
-        popup.document.write(spokenPrintHtml);
+        popup.document.write('<!doctype html><html lang="' + escapeHtml(printLang) + '" dir="' + (isPrintRtl ? 'rtl' : 'ltr') + '">' + '<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + escapeHtml(safeVersionTitle) + '</title>' + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:18px/1.6 system-ui;color:#111;background:#fff;margin:0;padding:24px}main{max-width:48rem;margin:auto}p{white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}h1,h2{overflow-wrap:anywhere}h1{font-size:24px}h2{font-size:20px}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style>' + '</head><body><main><h1 dir="auto">' + escapeHtml(safeVersionTitle) + '</h1>' + (draft ? '<p><strong>' + escapeHtml(draftLabel) + '</strong><br>' + escapeHtml(draftHint) + '</p>' : '') + sanitizeHtml(sections) + '</main></body></html>');
         popup.document.close();
         try {
           popup.focus();
@@ -1850,27 +1876,54 @@ function LessonTeachingScriptPanel(props) {
         if (!copied) throw new Error(tr('copy_unavailable', 'Copy is unavailable here. Download the text instead.'));
         if (mounted.current) setNotice(tr('copied', 'Script text copied.'));
       } else if (kind === 'print') {
-        const escape = value => String(value).replace(/[&<>"']/g, char => ({
+        const escapeHtml = value => String(value == null ? '' : value).replace(/[&<>"']/g, char => ({
           '&': '&amp;',
           '<': '&lt;',
           '>': '&gt;',
           '"': '&quot;',
           "'": '&#39;'
         })[char]);
+        const sanitizeHtml = rawHtml => {
+          const s = String(rawHtml == null ? '' : rawHtml);
+          if (!s) return '';
+          if (typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function') {
+            try {
+              return String(window.sanitizeHtml(s) || '');
+            } catch (_) {}
+          }
+          if (typeof DOMParser !== 'undefined') {
+            try {
+              const doc = new DOMParser().parseFromString('<!DOCTYPE html><body>' + s + '</body>', 'text/html');
+              doc.body.querySelectorAll('script,style,iframe,frame,frameset,object,embed,form,link,meta,base,noscript,template,svg,math,foreignObject').forEach(node => node.remove());
+              doc.body.querySelectorAll('*').forEach(el => {
+                Array.from(el.attributes || []).forEach(attr => {
+                  const name = attr.name.toLowerCase();
+                  const compact = String(attr.value || '').replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '').toLowerCase();
+                  const isUrlAttr = /^(?:href|xlink:href|src|action|formaction|data|poster|background|cite|lowsrc|dynsrc)$/.test(name);
+                  const safeDataImg = name === 'src' && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i.test(compact);
+                  if (name.startsWith('on') || name === 'srcdoc' || name === 'srcset' || name === 'autofocus' || name === 'formaction' || name === 'action') el.removeAttribute(attr.name);else if (isUrlAttr && (/^(?:javascript|vbscript):/.test(compact) || compact.startsWith('data:') && !safeDataImg)) el.removeAttribute(attr.name);else if (name === 'style' && /(?:@import|expression\s*\(|javascript:|vbscript:|url\s*\()/i.test(String(attr.value || ''))) el.removeAttribute(attr.name);
+                });
+              });
+              return doc.body.innerHTML;
+            } catch (_) {}
+          }
+          return escapeHtml(s);
+        };
         const safePrintTitle = _ltsText(version.title) || tr('title', 'Teaching script');
         const printLang = _ltsResolveLangTag(version?.inputSnapshot?.settings?.language || typeof document !== 'undefined' && document.documentElement?.lang);
-        const printDir = _ltsIsRtl(printLang, text) ? 'rtl' : 'ltr';
+        const isPrintRtl = _ltsIsRtl(printLang, text);
         const _bpApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.BrandProfile || null;
         const _bp = _bpApi && typeof _bpApi.getActiveBrandProfile === 'function' ? _bpApi.getActiveBrandProfile() : null;
         const _brandHeader = _bp && _bpApi && typeof _bpApi.brandProfileToHeaderHTML === 'function' ? _bpApi.brandProfileToHeaderHTML(_bp) : '';
         const _brandFooter = _bp && _bpApi && typeof _bpApi.brandProfileToFooterHTML === 'function' ? _bpApi.brandProfileToFooterHTML(_bp) : '';
-        const printHtml = '<!doctype html><html lang="' + escape(printLang || 'en') + '" dir="' + printDir + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'; connect-src \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escape(safePrintTitle) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:24px}main{max-width:50rem;margin:auto}h1{font-size:24px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style></head><body>' + _brandHeader + '<main><h1>' + escape(tr('print_title', 'Full teaching script')) + '</h1><pre dir="auto">' + escape(text) + '</pre></main>' + _brandFooter + '</body></html>';
+        const printHeading = tr('print_title', 'Full teaching script');
+        const printHtml = '<!doctype html><html lang="' + escapeHtml(printLang || 'en') + '" dir="' + (isPrintRtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'; connect-src \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escapeHtml(safePrintTitle) + '</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:24px}main{max-width:50rem;margin:auto}h1{font-size:24px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style></head><body>' + sanitizeHtml(_brandHeader) + '<main><h1>' + escapeHtml(printHeading) + '</h1><pre dir="auto">' + escapeHtml(text) + '</pre></main>' + sanitizeHtml(_brandFooter) + '</body></html>';
         const popup = window.open('', '_blank', 'width=850,height=800');
         if (popup) {
           try {
             popup.opener = null;
           } catch (_) {}
-          popup.document.write(printHtml);
+          popup.document.write('<!doctype html><html lang="' + escapeHtml(printLang || 'en') + '" dir="' + (isPrintRtl ? 'rtl' : 'ltr') + '">' + '<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'; connect-src \'none\';"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + escapeHtml(safePrintTitle) + '</title>' + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;color:#111;background:#fff;margin:0;padding:24px}main{max-width:50rem;margin:auto}h1{font-size:24px}pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}@page{margin:18mm}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}main{max-width:none}}</style>' + '</head><body>' + sanitizeHtml(_brandHeader) + '<main><h1>' + escapeHtml(printHeading) + '</h1><pre dir="auto">' + escapeHtml(text) + '</pre></main>' + sanitizeHtml(_brandFooter) + '</body></html>');
           popup.document.close();
           try {
             popup.focus();

@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
 import { validAudioBase64 } from './lib/audio_fixtures.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 let KS, createService, createBridge, createArtifact;
 const profile = { voice: 'Kore', language: 'English', synthesisRate: 1, provider: 'gemini', voiceResolverVersion: 2 };
@@ -183,11 +184,11 @@ describe('resumable portable narration', () => {
 });
 
 const utils = readFileSync('utils_pure_source.jsx', 'utf8');
-const writeStart = utils.indexOf('const writeVerifiedStorageSnapshot =');
-const writeEnd = utils.indexOf('\n};', writeStart) + 3;
+const writeStart = indexOfOrThrow(utils, 'const writeVerifiedStorageSnapshot =');
+const writeEnd = indexOfOrThrow(utils, '\n};', { from: writeStart }) + 3;
 const writeVerified = new Function(utils.slice(writeStart, writeEnd) + '; return writeVerifiedStorageSnapshot;')();
 function writerHarness(set) {
-  const start = utils.indexOf('  set: async (key, value, options)'), end = utils.indexOf('  del: async', start);
+  const start = indexOfOrThrow(utils, '  set: async (key, value, options)'), end = indexOfOrThrow(utils, '  del: async', { from: start });
   return new Function('window', 'warnLog', '_dsMirrorSet', 'return ({' + utils.slice(start, end) + '}).set;')({ idbKeyval: { set } }, vi.fn(), vi.fn());
 }
 describe('verified device save receipts', () => {
@@ -332,8 +333,8 @@ describe('export epilogue recovery', () => {
 describe('host autosave media receipts', () => {
   it.each(['quota', 'false', 'readback', 'ok'])('reports the actual %s save result without changing in-memory media', async mode => {
     const host = readFileSync('AlloFlowANTI.txt', 'utf8');
-    const start = host.indexOf('        const retention = ALLO_WORKSPACE_RECOVERY.resolvePolicy(', host.indexOf('const saveHistory ='));
-    const end = host.indexOf('\n    }).finally', start);
+    const start = indexOfOrThrow(host, '        const retention = ALLO_WORKSPACE_RECOVERY.resolvePolicy(', { from: indexOfOrThrow(host, 'const saveHistory =') });
+    const end = indexOfOrThrow(host, '\n    }).finally', { from: start });
     const original = { id: 'r', type: 'simplified', data: 'One.', timestamp: '2026-09-26', karaokeAudio: { version: 4, entries: {} },
       readingSupports: { annotations: [{ id: 'picture-1', image: { src: 'data:image/png;base64,abcd' }, text: 'Help' }] } };
     let saved, writes = 0;
@@ -362,8 +363,8 @@ describe('host autosave media receipts', () => {
 
   it('reads local device state, reports active preparation, and drops obsolete readiness requests', async () => {
     const host = readFileSync('AlloFlowANTI.txt', 'utf8');
-    const start = host.indexOf('  window.__alloGetReadAloudReadiness =');
-    const end = host.indexOf('  window.__alloRetryReadAloudPersistence =', start);
+    const start = indexOfOrThrow(host, '  window.__alloGetReadAloudReadiness =');
+    const end = indexOfOrThrow(host, '  window.__alloRetryReadAloudPersistence =', { from: start });
     const bind = new Function('storageDB', '_getReadAloudBridge', 'generatedContent', host.slice(start, end));
     const bridge = { readiness: vi.fn((_sentences, _lane, options) => ({ state: options.preparing ? 'preparing' : 'session-only' })) };
     const get = vi.fn(async () => ({ items: [{ id: 'r', offlineMediaOmissions: [{ id: 'p' }] }] }));

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Multisyllabic Words &amp; Morphology (On Screen)</title>
+<meta name="description" content="Offline teacher-led Direct Instruction studio for multisyllabic word decoding, prefixes, roots, and suffixes (Grades 2-8). Peel color-coded morphemes, toggle syllable scoops and morpheme meanings, score 1-6 small-group code names, track 2-day firm-ups, export Results CSV, printable matrices, 22-language family notes, and Google Form quizzes. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-morphology-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_family_note.js" defer></script>
+<script src="packets_morphology_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-lesson-block.html">Lesson Block Runner</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Everything stays on your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every morpheme breakdown, syllable scaffold, small-group mark, printable word matrix, family note, and Results CSV runs offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>Optional 1-minute firm-up review stays on this device only when you check the box below, and uses no student names.</li>
+      <li>All exports use code names only and work with <a href="packets-results.html">Add up results</a> or optional Google Form / Paper Quiz delivery.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="mt-hide-board">Teach Multisyllabic Words &amp; Morphology (On Screen)</h1>
+    <p class="lead mt-hide-board">Guide Grades 2–8 students to peel prefixes and suffixes, blend syllables, and unlock academic word meanings — with color-coded morpheme tiles, small-group scoring, delayed return, and 1-click exports.</p>
+
+    <section class="strand" id="mt-setup" aria-labelledby="mt-setup-title">
+      <h2 id="mt-setup-title">1. Choose multisyllabic words to teach</h2>
+      <div id="mt-firmup-banner" class="mt-firmup-box" hidden role="region" aria-label="1-minute morphology firm-up queue">
+        <p><strong id="mt-firmup-text"></strong></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="mt-start-firmup">Run 1-minute firm-up first</button>
+          <button type="button" class="btn" id="mt-clear-firmup">Clear firm-up list</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="mt-preset">Ready grade-band morphology deck</label>
+        <select id="mt-preset"></select>
+      </div>
+      <div class="field">
+        <label for="mt-words">Words to teach (one per line: <code>prefix + base + suffix | whole meaning | example sentence</code> — or plain words for auto prefix/suffix split)</label>
+        <textarea id="mt-words" rows="6" spellcheck="true"></textarea>
+        <p id="mt-words-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="mt-learners">Student or small-group code name(s) (1–6 comma-separated — leave out real names)</label>
+        <input type="text" id="mt-learners" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+        <div class="actions" data-roster-picker="1" data-roster-target="mt-learners" data-roster-status="mt-setup-status">
+          <button type="button" class="btn btn-small" data-roster-load="1">Load code-name roster (.txt / .json)</button>
+          <input type="file" data-roster-file="1" accept=".txt,.json,text/plain,application/json" hidden aria-label="Code-name roster file">
+          <div class="actions" data-roster-chips="1" role="group" aria-label="Roster code-name chips (pick up to 6)" hidden></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="mt-home-lang">Optional home-language prompt strip &amp; family note banner (22 languages, offline)</label>
+        <select id="mt-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="mt-remember-firmup"> <span>Remember "Not yet" words on this device for tomorrow’s 1-minute firm-up (no student names stored)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="mt-start">Start morphology lesson</button>
+        <button type="button" class="btn" id="mt-print-sheet">Download printable word matrix (.html)</button>
+        <button type="button" class="btn" id="mt-open-offline-quiz">Offline / paper exit ticket</button>
+      </div>
+      <p id="mt-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="mt-live" aria-labelledby="mt-live-title" hidden>
+      <div class="mt-top-row">
+        <h2 id="mt-live-title">Teaching Together</h2>
+        <div>
+          <span id="mt-progress-badge" class="mt-badge">Word 1 of 6</span>
+          <span id="mt-phase-badge" class="mt-badge mt-badge-soft">Step 1 · Peel Parts</span>
+        </div>
+        <div class="mt-board-tools">
+          <button type="button" class="btn" id="mt-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="mt-board-toggle" aria-pressed="false">Board mode (B)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="mt-live" data-speak-targets="mt-script-line" aria-pressed="false">Read aloud (S)</button>
+          <div data-pace-timer="1" data-pace-live="mt-live" role="group" aria-label="Small-group pacing timer"></div>
+        </div>
+      </div>
+
+      <div id="mt-bilingual-bar" class="mt-bilingual-bar" hidden></div>
+
+      <div class="mt-stage-card" role="region" aria-live="polite" aria-label="Active multisyllabic word card">
+        <div id="mt-whole-word" class="mt-whole-word"></div>
+        <div id="mt-tile-row" class="mt-tile-row" aria-label="Color-coded morpheme tiles"></div>
+        <div id="mt-syllable-bar" class="mt-syllable-bar" hidden></div>
+
+        <div id="mt-reveal-box" class="mt-reveal-box" hidden>
+          <p id="mt-meaning-text" class="mt-meaning-text"></p>
+          <p id="mt-example-text" class="mt-example-text"></p>
+        </div>
+
+        <p id="mt-script-line" class="mt-script-line"></p>
+        <div id="mt-fix-box" class="mt-fix-box" hidden></div>
+
+        <div class="mt-controls">
+          <button type="button" class="btn" id="mt-toggle-scaffold" aria-pressed="false">Show meanings &amp; syllables (V)</button>
+          <button type="button" class="btn" id="mt-reveal-btn" aria-pressed="false">Reveal full meaning (R)</button>
+          <button type="button" class="btn btn-primary" id="mt-next-step">Next step (Space)</button>
+        </div>
+
+        <div id="mt-group-wrap" class="mt-group-wrap" hidden>
+          <p class="small">Tap each student code name to score individually (or press <strong>Got it</strong> / <strong>Not yet</strong> for the whole group):</p>
+          <div id="mt-group-chips" class="mt-group-chips"></div>
+        </div>
+
+        <div class="mt-controls" id="mt-score-row" hidden>
+          <button type="button" class="btn btn-primary" id="mt-got-it">Got it (G)</button>
+          <button type="button" class="btn" id="mt-not-yet">Not yet — fix &amp; return (N)</button>
+          <button type="button" class="btn" id="mt-undo" disabled>Undo last mark (Z)</button>
+        </div>
+
+        <p class="mt-kbd-hint">Keys: <code>Space</code> next step · <code>V</code> toggle morpheme meanings &amp; syllables · <code>R</code> reveal full meaning · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> Undo · <code>B</code>/<code>Esc</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="mt-finish-early">Finish &amp; save results</button>
+        <button type="button" class="btn" id="mt-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="mt-done" aria-labelledby="mt-done-title" hidden>
+      <h2 id="mt-done-title">Morphology lesson complete</h2>
+      <p id="mt-done-lead" class="sheet-intro"></p>
+      <div class="mt-summary-grid" id="mt-done-stats"></div>
+      <div id="mt-still-box" class="mt-firmup-box" hidden>
+        <p><strong>Queued for firm-up (Not yet):</strong></p>
+        <p id="mt-still-list"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="mt-reteach-missed">Re-teach missed words now</button>
+        </div>
+      </div>
+      <div id="mt-group-breakdown" data-small-group-breakdown="1" hidden></div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="mt-save-csv">Save results (.csv)</button>
+        <button type="button" class="btn" id="mt-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="mt-send-drive">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="mt-copy-summary" data-copy-summary="1" data-summary-studio="Morphology &amp; Multisyllabic Word Study" data-summary-learners="mt-learners" data-summary-lead="mt-done-lead" data-summary-stats="mt-done-stats" data-summary-missed="mt-still-list" data-summary-status="mt-done-status">Copy session note (code names)</button>
+      </div>
+
+      <h3>Follow-up practice &amp; family handoffs</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="mt-done-open-form">Open in Google Form / Paper Quiz Builder</button>
+        <button type="button" class="btn" id="mt-done-offline-quiz">Offline / paper exit ticket</button>
+        <a class="btn" id="mt-done-lesson-block" href="packets-lesson-block.html#preset=morphology_upper_20">Run 20-min Lesson Block</a>
+        <button type="button" class="btn" id="mt-done-family-note">Download family practice note (.html)</button>
+        <button type="button" class="btn" id="mt-done-print-sheet">Download printable word matrix (.html)</button>
+        <a class="btn" id="mt-open-vocab" href="packets-vocab-teach.html">Practice words in Vocabulary Studio</a>
+        <button type="button" class="btn" id="mt-run-again">Teach another set</button>
+      </div>
+      <p id="mt-done-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="actions mt-hide-board">
+      <a class="btn" href="packets-vocab-teach.html">Vocabulary Studio</a>
+      <a class="btn" href="packets-spelling-teach.html">Spelling &amp; Dictation Studio</a>
+      <a class="btn" href="packets-lesson-block.html">Small-Group Lesson Block</a>
+      <a class="btn" href="packets-week-planner.html">Weekly Rotation Planner</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-morphology-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

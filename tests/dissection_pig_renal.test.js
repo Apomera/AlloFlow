@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_dissection.js', 'utf8');
 function production(name, bindings = {}) {
   const matches = [...source.matchAll(new RegExp('^([ \\t]*)(?:};[ \\t]*)?function ' + name + '\\(', 'gm'))];
   if (matches.length !== 1) throw Error('Expected one production function: ' + name);
-  const match = matches[0], start = source.indexOf('function ' + name + '(', match.index);
+  const match = matches[0], start = indexOfOrThrow(source, 'function ' + name + '(', { from: match.index, file: 'stem_lab/stem_tool_dissection.js', label: name });
   const ending = new RegExp('^' + match[1] + '}[ \\t]*\\r?$', 'gm'); ending.lastIndex = start;
   const end = ending.exec(source);
   if (!end) throw Error('Missing standalone function ending: ' + name);
@@ -117,9 +118,9 @@ function actualAnchors(W, H) {
   return new Function('W', 'H', 'cx', 'cy', anchor[0] + '; return { pigStomachX, pigStomachY };')(W, H, W * .5, H * .45);
 }
 function executeSection(startMarker, endMarker, W, H, extras = {}, fromMarker = false, includeEnd = false) {
-  const marker = source.indexOf(startMarker), begin = fromMarker ? marker : source.indexOf('ctx.beginPath()', marker);
-  const end = source.indexOf(endMarker, begin);
-  if (marker < 0 || begin < marker || end < begin) throw Error('Missing production path: ' + startMarker);
+  const marker = indexOfOrThrow(source, startMarker, { file: 'stem_lab/stem_tool_dissection.js', label: startMarker });
+  const begin = fromMarker ? marker : indexOfOrThrow(source, 'ctx.beginPath()', { from: marker, file: 'stem_lab/stem_tool_dissection.js', label: startMarker + ' ctx.beginPath()' });
+  const end = indexOfOrThrow(source, endMarker, { from: begin, file: 'stem_lab/stem_tool_dissection.js', label: startMarker + ' -> ' + endMarker });
   const ctx = new Context(), bindings = { ...actualAnchors(W, H), ...(typeof extras === 'function' ? extras(ctx) : extras) };
   const suffix = '; return { pigBladderX: typeof pigBladderX === "number" ? pigBladderX : null, pigBladderY: typeof pigBladderY === "number" ? pigBladderY : null };';
   const variables = new Function('ctx', 'W', 'H', 'cx', 'cy', ...Object.keys(bindings),
@@ -127,11 +128,10 @@ function executeSection(startMarker, endMarker, W, H, extras = {}, fromMarker = 
   return { ctx, variables };
 }
 function actualJejunum(W, H) {
-  const marker = source.indexOf('// Jejunal loops sit ventrally while the porcine spiral colon forms a watch-spring coil.');
-  const begin = source.indexOf('drawEntericBowel(', marker), ending = "'pig-small-intestine');", end = source.indexOf(ending, begin);
-  if (marker < 0 || begin < marker || end < begin) throw Error('Missing actual pig jejunum');
+  const marker = indexOfOrThrow(source, '// Jejunal loops sit ventrally while the porcine spiral colon forms a watch-spring coil.', { file: 'stem_lab/stem_tool_dissection.js', label: 'pig jejunum marker' });
+  const jejunumSource = sliceBetween(source.slice(marker), 'drawEntericBowel(', "'pig-small-intestine');", { file: 'stem_lab/stem_tool_dissection.js', label: 'pig jejunum', includeEnd: true });
   let result;
-  new Function('drawEntericBowel', 'W', 'H', 'cx', 'cy', source.slice(begin, end + ending.length))((start, curves, width) => {
+  new Function('drawEntericBowel', 'W', 'H', 'cx', 'cy', jejunumSource)((start, curves, width) => {
     const ctx = new Context(); ctx.beginPath(); ctx.moveTo(...start); for (const curve of curves) ctx.bezierCurveTo(...curve);
     result = { name: 'jejunum', start, curves, width, paths: samplePath(ctx.path) };
   }, W, H, W * .5, H * .45);
@@ -164,8 +164,9 @@ function actualLaterPaths(W, H) {
   const lineEvents = (ctx, name) => ctx.events.filter(e => e.operation === 'stroke').map((e, i) => ({
     name: name + (i ? '-' + i : ''), paths: samplePath(e.path), width: e.width }));
   const strokes = [actualJejunum(W, H)];
-  const colonStart = source.indexOf('var colonCx ='), tubeStart = source.indexOf('strokeAnatomicalTube(', colonStart), colonEnd = source.indexOf(');', tubeStart) + 2;
-  if (colonStart < 0 || tubeStart < colonStart || colonEnd <= tubeStart) throw Error('Missing actual spiral colon');
+  const colonStart = indexOfOrThrow(source, 'var colonCx =', { file: 'stem_lab/stem_tool_dissection.js', label: 'spiral colon' });
+  const tubeStart = indexOfOrThrow(source, 'strokeAnatomicalTube(', { from: colonStart, file: 'stem_lab/stem_tool_dissection.js', label: 'spiral colon tube' });
+  const colonEnd = indexOfOrThrow(source, ');', { from: tubeStart, file: 'stem_lab/stem_tool_dissection.js', label: 'spiral colon end' }) + 2;
   const colon = new Context();
   new Function('ctx', 'W', 'H', 'cx', 'cy', 'strokeAnatomicalTube', source.slice(colonStart, colonEnd))(
     colon, W, H, W * .5, H * .45, width => { colon.lineWidth = width; colon.stroke(); });
@@ -200,18 +201,15 @@ function fixture(overrides = {}, matrix) {
   return { ctx, options, contact, finish, draw: () => draw(ctx, options), rawDraw: draw };
 }
 function actualTorso(W, H) {
-  const ctx = new Context(), start = source.indexOf('var tracePigBody = function tracePigBody()'), end = source.indexOf('function drawPigLimb', start);
-  if (start < 0 || end <= start) throw Error('Missing actual pig torso');
-  new Function('ctx', 'W', 'H', 'cx', 'cy', source.slice(start, end) + ';tracePigBody();')(ctx, W, H, W * .5, H * .45);
+  const ctx = new Context(), torsoSource = sliceBetween(source, 'var tracePigBody = function tracePigBody()', 'function drawPigLimb', { file: 'stem_lab/stem_tool_dissection.js', label: 'pig torso' });
+  new Function('ctx', 'W', 'H', 'cx', 'cy', torsoSource + ';tracePigBody();')(ctx, W, H, W * .5, H * .45);
   return ctx.path;
 }
 function actualOpening(W, H) {
   const ctx = new Context(); production('tracePigCoelom', { ctx, W, H, cx: W * .5, cy: H * .45 })(ctx); return ctx.path;
 }
 function nativeRenalBlock() {
-  const start = source.indexOf('// Bean-shaped kidneys stay dorsal and posterior, one partly occluded by bowel.'),
-    end = source.indexOf('// Monogastric stomach, spleen, and pancreas share a visible spatial relationship.', start);
-  if (start < 0 || end <= start) throw Error('Missing native pig renal section'); return source.slice(start, end);
+  return sliceBetween(source, '// Bean-shaped kidneys stay dorsal and posterior, one partly occluded by bowel.', '// Monogastric stomach, spleen, and pancreas share a visible spatial relationship.', { file: 'stem_lab/stem_tool_dissection.js', label: 'native pig renal section' });
 }
 function runNative(W, H, { detail = true, accessible = false, highContrast = false } = {}) {
   const ctx = new Context(); ctx.globalAlpha = accessible ? .95 : .84;

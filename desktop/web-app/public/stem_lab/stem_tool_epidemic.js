@@ -82,7 +82,7 @@ window.StemLab = window.StemLab || {
     }
     try {
       if (window.localStorage && window.localStorage.getItem('allo_global_muted') === '1') return true;
-    } catch (_) {}
+    } catch (e) { console.warn('[EpidemicSim] mute preference read failed:', (e && e.name) || 'Error'); }
     return false;
   }
 
@@ -248,7 +248,7 @@ window.StemLab = window.StemLab || {
     var fireFlag = function(payload) {
       if (fired || typeof onFlag !== 'function') return;
       fired = true;
-      try { onFlag(payload); } catch (_) {}
+      try { onFlag(payload); } catch (e) { console.warn('[EpidemicSim] safety flag callback failed:', (e && e.name) || 'Error'); }
     };
     var l1FlagCapture = function(payload) {
       if (!l1BufferedPayload) l1BufferedPayload = payload || { severity: 'high', source: src, context: norm.slice(0, 100), aiGenerated: false };
@@ -276,7 +276,7 @@ window.StemLab = window.StemLab || {
             message: (typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _EPI_NUDGE_MSG
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[EpidemicSim] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: SelHub.scanForCrisis
     try {
@@ -374,7 +374,7 @@ window.StemLab = window.StemLab || {
 
   // ── Epidemic Lab Audio System ──
   var _epAC = null;
-  function getEpAC() { if (!_epAC) { try { _epAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_epAC && _epAC.state === 'suspended') { try { _epAC.resume(); } catch(e) {} } return _epAC; }
+  function getEpAC() { if (!_epAC) { try { _epAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[EpidemicSim] audio context init failed:', (e && e.name) || 'Error'); } } if (_epAC && _epAC.state === 'suspended') { try { _epAC.resume(); } catch(e) {} } return _epAC; }
   function epTone(f, d, t, v) { if (_epiIsGlobalMuted()) return; var ac = getEpAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = t||'sine'; o.frequency.value = f; g.gain.setValueAtTime(v||0.07, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
   function sfxInfectionSpread() { epTone(200, 0.12, 'sawtooth', 0.05); setTimeout(function() { epTone(250, 0.1, 'sawtooth', 0.04); }, 60); }
   function sfxVaccinate() { epTone(523, 0.06, 'sine', 0.06); setTimeout(function() { epTone(659, 0.06, 'sine', 0.06); }, 50); setTimeout(function() { epTone(784, 0.08, 'sine', 0.07); }, 100); }
@@ -3259,6 +3259,7 @@ window.StemLab = window.StemLab || {
             if (window._epiMapTimer) { clearTimeout(window._epiMapTimer); window._epiMapTimer = null; }
             if (window._epiBadgeToastTimer) { clearTimeout(window._epiBadgeToastTimer); window._epiBadgeToastTimer = null; }
             if (window._epiParticles && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(window._epiParticles); window._epiParticles = null; }
+            if (window.__testHooks && window.__testHooks.epidemicSim) delete window.__testHooks.epidemicSim;
           }
         } catch (_) {}
         try {
@@ -4407,6 +4408,47 @@ window.StemLab = window.StemLab || {
           cx.fillStyle = isHC ? '#ff5555' : '#f87171'; cx.fillText('\u2297 I Infected', 112, ch - 7.5);
           cx.fillStyle = isHC ? '#00ff00' : '#4ade80'; cx.fillText('\u25A0 R Immune/Vax', 198, ch - 7.5);
           cx.restore();
+
+          if (typeof window !== 'undefined' && window.__testHooks) {
+            var _thAgents = [];
+            for (var _tai = 0; _tai < numP; _tai++) {
+              _thAgents.push({ x: pX[_tai], y: pY[_tai], vx: pVx[_tai], vy: pVy[_tai], state: pState[_tai], vacc: pVacc[_tai] });
+            }
+            var _thHist = [];
+            for (var _thi = 0; _thi < histLen; _thi++) {
+              _thHist.push({ s: histS[_thi], i: histI[_thi], r: histR[_thi] });
+            }
+            var _thSirLast = (Array.isArray(sirData) && sirData.length) ? sirData[sirData.length - 1] : null;
+            window.__testHooks.epidemicSim = {
+              frameCount: frameCount,
+              width: cw,
+              height: ch,
+              numP: numP,
+              r0: r0,
+              vaccRate: vaccRate,
+              infectPeriod: infectPeriod,
+              popSize: popSize,
+              cS: cS,
+              cI: cI,
+              cR: cR,
+              liveEffR0: liveEffR0,
+              supercritical: supercritical,
+              histLen: histLen,
+              history: _thHist,
+              agents: _thAgents,
+              sirSummary: _thSirLast ? {
+                days: sirData.length,
+                finalS: _thSirLast.S,
+                finalI: _thSirLast.I,
+                finalR: _thSirLast.R,
+                effR0: effR0,
+                peakI: peakI,
+                peakDay: peakDay,
+                totalInf: totalInf,
+                herdThresh: herdThresh
+              } : null
+            };
+          }
         }
 
         initParticles();
@@ -4414,7 +4456,11 @@ window.StemLab = window.StemLab || {
         function animate() {
           // Self-terminate when the canvas leaves the DOM (tab switch, tool exit) —
           // otherwise the loop runs forever against a detached canvas.
-          if (!document.contains(canvas)) { window._epiParticles = null; return; }
+          if (!document.contains(canvas)) {
+            window._epiParticles = null;
+            if (window.__testHooks && window.__testHooks.epidemicSim) delete window.__testHooks.epidemicSim;
+            return;
+          }
           if (epidemicPrefersReducedMotion()) { draw(); window._epiParticles = null; return; }
           step();
           draw();

@@ -4911,8 +4911,14 @@
     };
     var onKey = function (ev) {
       if (!root.isConnected) { halt(); return; }
-      var k = String((ev && ev.key) || '');
-      if (/^([1-9rR]|Esc|Escape)$/.test(k)) halt();
+      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      var tg = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : '';
+      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
+      var k = String(ev.key || '');
+      if (/^([1-9rR]|Esc|Escape)$/.test(k)) {
+        if (k === 'Escape' || k === 'Esc') ev.preventDefault();
+        halt();
+      }
     };
     var onClick = function (ev) {
       var b = ev && ev.target && ev.target.closest ? ev.target.closest('button') : null;

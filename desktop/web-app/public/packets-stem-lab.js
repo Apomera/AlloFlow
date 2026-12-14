@@ -1230,6 +1230,8 @@
       if (viewDiBtn) viewDiBtn.hidden = true;
       if (diBtn) diBtn.hidden = true;
       if (stemMathLive) stemMathLive.hidden = true;
+      if ($('stem-lesson-block-link')) $('stem-lesson-block-link').hidden = true;
+      if ($('stem-offline-quiz-link')) $('stem-offline-quiz-link').hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
@@ -1526,6 +1528,72 @@
         } else {
           stemMathLive.href = 'packets-word-problem-teach.html';
           stemMathLive.textContent = 'Teach word-problem schemas live';
+        }
+      }
+      var sLbLink = $('stem-lesson-block-link');
+      if (!sLbLink && !hideStemDi && stemMathLive.parentNode) {
+        sLbLink = document.createElement('a');
+        sLbLink.id = 'stem-lesson-block-link';
+        sLbLink.className = 'btn';
+        sLbLink.target = '_blank';
+        sLbLink.rel = 'noopener';
+        sLbLink.setAttribute('data-stem-lesson-block', '1');
+        sLbLink.textContent = 'Launch STEM Math Lesson Block';
+        stemMathLive.parentNode.insertBefore(sLbLink, stemMathLive.nextSibling);
+      }
+      if (sLbLink) {
+        sLbLink.hidden = hideStemDi;
+        if (!hideStemDi) {
+          var sLbKey = ((cfg && cfg.activity) === 'stem_geometry_grid') ? 'area_model' : 'word_problem';
+          var sLbTitle = String((cfg && cfg.title) || 'STEM Applied Math Block').replace(/\|/g, '-').slice(0, 90);
+          var sLbSteps = [
+            '8 | Applied Math Modeling | ' + sLbKey + ' | Model core STEM relationships visually',
+            '4 | Supporting Math Facts | math | Warm up key arithmetic facts',
+            '3 | 1-Minute Math Quick Check | math_check | Quick fluency check'
+          ];
+          sLbLink.href = 'packets-lesson-block.html#title=' + encodeURIComponent(sLbTitle) + '&steps=' + encodeURIComponent(sLbSteps.join('\n'));
+        }
+      }
+      var sOqLink = $('stem-offline-quiz-link');
+      if (!sOqLink && !hideStemDi && stemMathLive.parentNode) {
+        sOqLink = document.createElement('a');
+        sOqLink.id = 'stem-offline-quiz-link';
+        sOqLink.className = 'btn';
+        sOqLink.target = '_blank';
+        sOqLink.rel = 'noopener';
+        sOqLink.setAttribute('data-stem-offline-quiz', '1');
+        sOqLink.textContent = 'Offline / paper exit ticket';
+        var sOqAfter = sLbLink || stemMathLive;
+        sOqAfter.parentNode.insertBefore(sOqLink, sOqAfter.nextSibling);
+      }
+      if (sOqLink) {
+        sOqLink.hidden = hideStemDi;
+        if (!hideStemDi) {
+          var stemQuizMap = {
+            stem_circuit: [
+              'What happens to electric current when a series circuit has an open switch? | *Current stops flowing | Current doubles | Only the last bulb lights',
+              'Which claim best describes a complete circuit? | *Electricity travels in a closed loop from source to load and back | One wire touching one battery end is enough | Plastic wires conduct fastest',
+              'Write one Claim-Evidence-Reasoning sentence explaining what changed when you tested the circuit.'
+            ],
+            stem_data_explorer: [
+              'Before making a claim from a graph or table, what should you check first? | *Axis labels, units, and exact data values | Only the title color | Guess the highest bar without reading numbers',
+              'If a group has values 4, 6, and 8, what is the mean (average)? | *6 | 4 | 9 | 18',
+              'Cite one exact data point from today’s lab to support your conclusion.'
+            ],
+            stem_geometry_grid: [
+              'A rectangle on a grid is 4 units wide and 6 units long. What is its area? | *24 square units | 20 square units | 10 square units | 12 square units',
+              'What is the perimeter of a 4-by-6 rectangle? | *20 units | 24 units | 10 units | 16 units',
+              'Explain the difference between area (inside squares) and perimeter (distance around the outside).'
+            ],
+            stem_forces_lever: [
+              'On a balanced lever, moving the fulcrum closer to the heavy load makes lifting the load require: | *Less effort force | More effort force | No fulcrum at all',
+              'Which quantity measures the turning effect on a lever? | *Force times distance from the fulcrum | Weight only | Distance only',
+              'Describe one change you tested in the Forces & Lever lab and what the evidence showed.'
+            ],
+          };
+          var sOqTitle = String((cfg && cfg.title) || 'STEM Lab Exit Ticket').replace(/\|/g, '-').slice(0, 90);
+          var sOqLines = stemQuizMap[cfg && cfg.activity] || stemQuizMap.stem_data_explorer;
+          sOqLink.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent(sOqTitle) + '&form-lines=' + encodeURIComponent(sOqLines.join('\n'));
         }
       }
     }

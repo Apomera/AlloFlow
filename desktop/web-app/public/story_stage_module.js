@@ -806,11 +806,11 @@
         beginScript(parsed);
         setStoryTitle(parsed.title);
         setPhase('assign');
-        addToast && addToast(tr('Script created! ') + parsed.characters.length + ' characters, ' + parsed.lines.length + ' lines.', 'success');
+        addToast && addToast(tr('Script created! {characters} characters, {lines} lines.', { characters: parsed.characters.length, lines: parsed.lines.length }), 'success');
       } catch (err) {
         if (storyEpoch !== storyEpochRef.current) return;
         warnLog('Script extraction failed:', (err && err.name) || 'Error');
-        addToast && addToast('Script extraction failed: ' + ((err && err.message) || 'Unknown error'), 'error');
+        addToast && addToast(tr('Script extraction failed: {error}', { error: (err && err.message) || tr('Unknown error') }), 'error');
       } finally { if (storyEpoch === storyEpochRef.current) { setIsLoading(false); setLoadingMsg(''); } }
     }, [onCallGemini, gradeLevel, genGradeLevel, storyTitle, isLoading, addToast]);
 
@@ -914,7 +914,7 @@
           setGenerationDraft('');
           setSourceText(fullStory.trim());
           setInputMode('paste');
-          addToast && addToast(tr('Story generated! ') + fullStory.trim().split(/\s+/).length + ' words. Review it, then click "Create Script".', 'success');
+          addToast && addToast(tr('Story generated! {words} words. Review it, then click "Create Script".', { words: fullStory.trim().split(/\s+/).length }), 'success');
         } else {
           throw new Error(tr('Generation returned too little text. Try again.'));
         }
@@ -922,7 +922,7 @@
         if (storyEpoch !== storyEpochRef.current) return;
         setGenerationError(tr('The story could not be completed. Try again or review the draft below, if available.'));
         if (typeof fullStory === 'string' && fullStory.trim().length > 50) setGenerationDraft(fullStory.trim());
-        addToast && addToast(tr('Story generation failed: ') + ((err && err.message) || 'Unknown error'), 'error');
+        addToast && addToast(tr('Story generation failed: {error}', { error: (err && err.message) || tr('Unknown error') }), 'error');
       } finally { if (storyEpoch === storyEpochRef.current) { setIsLoading(false); setLoadingMsg(''); } }
     }, [onCallGemini, gradeLevel, genGradeLevel, genGenre, genPrompt, genCharCount, genLength, customWordCount, customWordCountValid, isLoading, addToast]);
 
@@ -1542,7 +1542,7 @@
         addToast && addToast(tr('Feedback received!'), 'success');
       } catch (err) { if (storyEpoch !== storyEpochRef.current || feedbackEpoch !== feedbackEpochRef.current) return;
         setAnalysisFeedback({ error: tr('Feedback was incomplete or unavailable. Try again; your responses are still here.') });
-        addToast && addToast('Feedback failed: ' + ((err && err.message) || 'Unknown error'), 'error');
+        addToast && addToast(tr('Feedback failed: {error}', { error: (err && err.message) || tr('Unknown error') }), 'error');
       }
     }, [onCallGemini, script, storyTitle, gradeLevel, analysisResponses, emotionLog, selectedStandard, analysisFeedback, handleScoreUpdate, addToast]);
 
@@ -1721,11 +1721,11 @@
     var importStoryUrl = useCallback(async function (url) {
       var trimmed = String(url || '').trim();
       if (!trimmed || !/^https?:\/\//i.test(trimmed)) {
-        addToast && addToast(tr('Import failed: ') + 'URL must start with http:// or https://', 'error');
+        addToast && addToast(tr('Import failed: URL must start with http:// or https://'), 'error');
         return;
       }
       if (!window.__alloUtils || typeof window.__alloUtils.fetchAndCleanUrl !== 'function') {
-        addToast && addToast(tr('Import failed: ') + 'URL import is unavailable.', 'error');
+        addToast && addToast(tr('Import failed: URL import is unavailable.'), 'error');
         return;
       }
       setIsLoading(true); setLoadingMsg(tr('Fetching from URL...'));
@@ -1737,7 +1737,7 @@
           announceLitLab(tr('Text imported from URL.'));
         }
       } catch (err) {
-        addToast && addToast(tr('Import failed: ') + ((err && err.message) || 'Unknown error'), 'error');
+        addToast && addToast(tr('Import failed: {error}', { error: (err && err.message) || tr('Unknown error') }), 'error');
         announceLitLab(tr('URL import failed.'));
       } finally {
         setIsLoading(false); setLoadingMsg('');
@@ -1822,7 +1822,7 @@
     var generateAllImages = useCallback(async function () {
       var storyEpoch = storyEpochRef.current;
       if (!_aiUsable('image', onCallImagen) || !script) return;
-      addToast && addToast('Generating illustrations for all ' + totalPages + ' pages...', 'info');
+      addToast && addToast(tr('Generating illustrations for all {count} pages...', { count: totalPages }), 'info');
       for (var i = 0; i < totalPages; i++) {
         if (storyEpoch !== storyEpochRef.current) return;
         if (!pageImages[i]) {

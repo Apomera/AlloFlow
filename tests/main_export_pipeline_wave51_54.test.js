@@ -12,6 +12,7 @@ import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -25,20 +26,17 @@ function sha256(filePath) {
 }
 
 function loadAuditHelpers() {
-  const src = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
-  const structuredStart = src.indexOf('function _htmlToStructuredText(html, markdown) {');
-  const docxStart = src.indexOf('function _htmlToDocxSpec(html) {');
-  const brfEnd = src.indexOf('\n// _buildDocxBlobFromSpec:', docxStart);
-  const speechStart = src.indexOf('const _ALLO_TEACHER_ONLY_SEL =');
-  const speechEnd = src.indexOf('function _audioReadyText(', speechStart);
-  if ([structuredStart, docxStart, brfEnd, speechStart, speechEnd].some((i) => i < 0)) {
-    throw new Error('Extraction markers missing in view_pdf_audit_source.jsx');
-  }
+  const file = 'view_pdf_audit_source.jsx';
+  const src = readFileSync(resolve(ROOT, file), 'utf8');
+  const structuredStart = indexOfOrThrow(src, 'function _htmlToStructuredText(html, markdown) {', { file });
+  const docxStart = indexOfOrThrow(src, 'function _htmlToDocxSpec(html) {', { file, from: structuredStart });
+  const brfEnd = indexOfOrThrow(src, '\n// _buildDocxBlobFromSpec:', { file, from: docxStart });
+  const speechSrc = sliceBetween(src, 'const _ALLO_TEACHER_ONLY_SEL =', 'function _audioReadyText(', { file });
   const standaloneStructuredText = new Function(
     src.slice(structuredStart, docxStart) + '; return _htmlToStructuredText;'
   )();
   const integrated = new Function(
-    src.slice(speechStart, speechEnd) + '\n' +
+    speechSrc + '\n' +
     src.slice(structuredStart, brfEnd) +
     '; return { _htmlToStructuredText, _htmlToPlainTextExport, _htmlToMarkdownExport, _htmlToDtbookXml, _buildEpubPackageFiles, _altFmtHtmlToPlainText };'
   )();
@@ -165,7 +163,7 @@ beforeAll(() => {
 
   const epSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
   preflight = new Function(
-    epSrc.slice(epSrc.indexOf('function _builderH5PCompatibility'), epSrc.indexOf('function _builderEditorPageCss')) +
+    sliceBetween(epSrc, 'function _builderH5PCompatibility', 'function _builderEditorPageCss', { file: 'view_export_preview_source.jsx' }) +
     '\nreturn _builderH5PCompatibility;'
   )();
   auditHelpers = loadAuditHelpers();

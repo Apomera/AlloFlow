@@ -4,10 +4,11 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (file) => readFileSync(resolve(process.cwd(), file), 'utf8');
 const dispatcher = read('generate_dispatcher_source.jsx');
-const h = new Function(dispatcher.slice(0, dispatcher.indexOf('const handleGenerate')) + `
+const h = new Function(dispatcher.slice(0, indexOfOrThrow(dispatcher, 'const handleGenerate', { file: 'generate_dispatcher_source.jsx' })) + `
   return { computeCognitiveLoad, applyAuditPacingReview, applyAuditReviewStatus, computeReadinessScore, computeVocabularyFit, _parseMinutes,
     _auditTextAccessEvidence, harvestExistingAuditSignals, computeDifferentiationCoverage, computeContentAccuracy, selectCurriculumArtifacts, computeContentAccessibility, extractAuditArtifactText, _auditColorOnlyPhrases };`)();
 
@@ -84,12 +85,12 @@ describe('reasons and language', () => {
   });
 
   it('gives the raters a scale, except for factual accuracy', () => {
-    const accuracy = dispatcher.slice(dispatcher.indexOf('const accuracyTask'), dispatcher.indexOf('const differentiationTask'));
+    const accuracy = sliceBetween(dispatcher, 'const accuracyTask', 'const differentiationTask', { file: 'generate_dispatcher_source.jsx' });
     expect(accuracy.length).toBeGreaterThan(500);
     expect(accuracy.includes('AUDIT_STATUS_RUBRIC')).toBe(false);
     for (const [from, to] of [['const vocabTask', 'const engagementTask'], ['const engagementTask', 'const accessTask'], ['const accessTask', 'const udlTask'],
       ['const udlTask', 'const accuracyTask'], ['const differentiationTask', 'const cognitiveLoadTask'], ['const cognitiveLoadTask', 'const culturalTask'], ['const culturalTask', 'Curriculum Readiness Score (roll-up)']]) {
-      expect(dispatcher.slice(dispatcher.indexOf(from), dispatcher.indexOf(to)).includes('AUDIT_STATUS_RUBRIC'), from).toBe(true);
+      expect(sliceBetween(dispatcher, from, to, { file: 'generate_dispatcher_source.jsx' }).includes('AUDIT_STATUS_RUBRIC'), from).toBe(true);
     }
   });
 });
@@ -251,8 +252,7 @@ describe('vocabulary: a short list, not a long one', () => {
 
 describe('finding and measuring the main reading', () => {
   const host = read('host_handlers_source.jsx');
-  const start = host.indexOf('const calculateReadability');
-  const calculateReadability = new Function(host.slice(start, host.indexOf('\n};', start) + 3) + ';return calculateReadability')();
+  const calculateReadability = new Function(sliceBetween(host, 'const calculateReadability', '\n};', { file: 'host_handlers_source.jsx', includeEnd: true }) + ';return calculateReadability')();
   const context = () => new Function('window', 'module', read('instructional_context_module.js'))(window, undefined);
   beforeEach(() => { window.AlloModules = {}; context(); });
   afterEach(() => { delete window.AlloModules; });

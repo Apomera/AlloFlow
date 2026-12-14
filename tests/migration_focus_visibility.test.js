@@ -1,16 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const source = fs.readFileSync(path.join(process.cwd(), 'stem_lab/stem_tool_migration.js'), 'utf8');
-const start = source.indexOf('    migrationStyle.textContent = [');
-const end = source.indexOf("    ].join('\\n');", start);
-if (start < 0 || end < start) throw new Error('Migration stylesheet not found');
+const start = indexOfOrThrow(source, '    migrationStyle.textContent = [', { file: 'stem_lab/stem_tool_migration.js' });
+const end = indexOfOrThrow(source, "    ].join('\\n');", { from: start, file: 'stem_lab/stem_tool_migration.js' });
 // Evaluate the stylesheet's literal array, without executing the simulation.
 const css = new Function('return [' + source.slice(start + '    migrationStyle.textContent = ['.length, end) + '].join("\\n");')();
-const focusStart = css.indexOf('/* WCAG focus remains visible');
-if (focusStart < 0) throw new Error('Migration focus rules not found');
-const focusCss = css.slice(focusStart, css.indexOf('@media (any-pointer:coarse)', focusStart));
+const focusCss = sliceBetween(css, '/* WCAG focus remains visible', '@media (any-pointer:coarse)', { file: 'stem_lab/stem_tool_migration.js' });
 
 function declaration(block, name) {
   const match = block.match(new RegExp('(?:^|[;{])' + name + ':([^;}]+)'));
@@ -18,9 +16,8 @@ function declaration(block, name) {
   return match[1];
 }
 function block(selector, within = css) {
-  const first = within.indexOf(selector + '{');
-  if (first < 0) throw new Error('Missing CSS selector: ' + selector);
-  return within.slice(first + selector.length, within.indexOf('}', first) + 1);
+  const first = indexOfOrThrow(within, selector + '{', { file: 'stem_lab/stem_tool_migration.js' });
+  return within.slice(first + selector.length, indexOfOrThrow(within, '}', { from: first }) + 1);
 }
 function luminance(hex) {
   const digits = hex.slice(1);
@@ -87,7 +84,7 @@ describe('Migration visible focus and contrast', () => {
   });
 
   it('preserves focus and pressed-state distinctions when colors are replaced by the operating system', () => {
-    const forced = focusCss.slice(focusCss.indexOf('@media(forced-colors:active)'));
+    const forced = sliceBetween(focusCss, '@media(forced-colors:active)', null);
     expect(declaration(block(focusSelector, forced), 'outline-color')).toBe('Highlight');
     const stateRule = block('.migration-tool-shell[data-migration-tool="true"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current="step"])', forced);
     expect(declaration(stateRule, 'border')).toBe('3px double ButtonText!important');

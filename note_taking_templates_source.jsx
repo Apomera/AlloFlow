@@ -850,6 +850,10 @@ function _notesDraftFingerprint(templateType, data) {
 function _notesFeedbackIsEarlier(feedback, draft) { return !!feedback && (!feedback.draftFingerprint || feedback.draftFingerprint !== draft); }
 if (typeof window !== 'undefined') { window.AlloModules = window.AlloModules || {}; window.AlloModules.NoteTakingDraftFingerprint = data => _notesDraftFingerprint((data && data.templateType) || 'cornell-notes', data || {}); }
 function _noteText(t,key,fallback) { const value=typeof t==='function'?t(key):null; return value && value!==key ? value : fallback; }
+function tr(key, fallback, tFn, params) {
+  const val = _noteText(tFn, key, '');
+  return val || _alloW2T(key, fallback, params);
+}
 function _useNotesFeedback(props, templateType) { if (props && typeof props.t === 'function') _alloW2PropT = props.t; 
   const feedback = props.generatedContent?.data?.feedback || null;
   const [isLoading, setIsLoading] = React.useState(false);
@@ -867,7 +871,7 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
 
   const requestFeedback = React.useCallback(async () => {
     if (typeof callGemini !== 'function') {
-      addToast(t('notes_feedback.no_ai') || 'AI feedback is not available right now.', 'warning');
+      addToast(tr('notes_feedback.no_ai', 'AI feedback is not available right now.', t), 'warning');
       return;
     }
     const data = (generatedContent && generatedContent.data) || {};
@@ -907,7 +911,7 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
       if (_ntCrisisHit) {
         const _ntFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : null;
         if (_ntFlag) { try { _ntFlag(Object.assign({}, _ntCrisisHit, { source: 'note_taking_' + templateType, context: _studentNoteText.slice(0, 100), aiGenerated: false })); } catch (_) {} }
-        addToast(_alloW2T("note_taking.ui.we_paused_feedback_for_a_moment", "We paused feedback for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone."), 'warn');
+        addToast(tr("note_taking.ui.we_paused_feedback_for_a_moment", "We paused feedback for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone.", t), 'warn');
         if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
           try { window.SelHub.showCrisisModal({ toolName: 'Note-Taking Feedback', contentSnippet: _studentNoteText.slice(0, 200) }); } catch (_) {}
         }
@@ -919,7 +923,7 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
     const sameDraft = !!data.feedback && data.feedback.draftFingerprint === request.draft;
     const requestIsCurrent = () => mounted.current && feedbackRequest.current === request.serial && current.current.id === request.id && current.current.draft === request.draft && current.current.sourceScope.sourceFingerprint === request.sourceScope.sourceFingerprint && current.current.allowed;
     setIsLoading(true);
-    addToast(t('notes_feedback.thinking') || 'Reading your notes...', 'info');
+    addToast(tr('notes_feedback.thinking', 'Reading your notes...', t), 'info');
     try {
       const prompt = _buildNotesFeedbackPrompt(templateType, data, inputText);
       const raw = await callGemini(prompt, true);
@@ -961,7 +965,7 @@ function _useNotesFeedback(props, templateType) { if (props && typeof props.t ==
     } catch (e) {
       if (!requestIsCurrent()) return;
       console.warn('[NotesFeedback] failed', e);
-      addToast(_noteText(props.t, 'notes_feedback.error', 'Could not generate feedback right now. Try again in a moment.'), 'error');
+      addToast(tr('notes_feedback.error', 'Could not generate feedback right now. Try again in a moment.', props.t), 'error');
     } finally {
       if (mounted.current && feedbackRequest.current === request.serial) setIsLoading(false);
     }
@@ -2858,7 +2862,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
 
   const handleGenerateInsights = React.useCallback(async () => {
     if (typeof callGemini !== 'function') {
-      addToast(t('note_insights.no_ai') || 'AI is not available right now.', 'warning');
+      addToast(tr('note_insights.no_ai', 'AI is not available right now.', t), 'warning');
       return;
     }
     if (noteEntries.length < 2) {
@@ -2881,7 +2885,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
     if (_insightCrisisHit) {
       const _ntFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : null;
       if (_ntFlag) { try { _ntFlag(Object.assign({}, _insightCrisisHit, { source: 'note_taking_insights', context: _allInsightText.slice(0, 100), aiGenerated: false })); } catch (_) {} }
-      addToast(_alloW2T("note_taking.ui.we_paused_feedback_for_a_moment", "We paused feedback for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone."), 'warn');
+      addToast(tr("note_taking.ui.we_paused_feedback_for_a_moment", "We paused feedback for a moment because what you wrote sounds heavy. Please talk to a trusted adult, call or text 988 (Suicide & Crisis Lifeline), or text HOME to 741741 (Crisis Text Line). You are not alone.", t), 'warn');
       if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.showCrisisModal === 'function') {
         try { window.SelHub.showCrisisModal({ toolName: 'Note-Taking Insights', contentSnippet: _allInsightText.slice(0, 200) }); } catch (_) {}
       }
@@ -2946,7 +2950,7 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
   // window: Gemini Canvas ignores window.print(), and the list only holds previews.
   const handlePrintAll = () => {
     if (!filtered.length) {
-      addToast(_noteText(t, 'notebook.print_nothing', 'There are no notebook entries to print.'), 'info');
+      addToast(tr('notebook.print_nothing', 'There are no notebook entries to print.', t), 'info');
       return;
     }
     try {
@@ -2973,12 +2977,12 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
       setTimeout(() => { try { popup.focus(); popup.print(); } catch (_) {} }, 120);
     } catch (e) {
       console.warn('[Notebook] print failed', e);
-      addToast(_noteText(t, 'notebook.print_failed', 'The notebook could not be printed. Try again.'), 'error');
+      addToast(tr('notebook.print_failed', 'The notebook could not be printed. Try again.', t), 'error');
     }
   };
   const handleDownloadStudyPack = () => {
     if (!filtered.length) {
-      addToast(_noteText(t, 'notebook.print_nothing', 'There are no notebook entries to print.'), 'info');
+      addToast(tr('notebook.print_nothing', 'There are no notebook entries to print.', t), 'info');
       return;
     }
     try {
@@ -2993,10 +2997,10 @@ const NotebookOverlay = React.memo((props) => { if (props && typeof props.t === 
       a.click();
       a.remove();
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      addToast(_noteText(t, 'notebook.study_pack_downloaded', 'Study notebook HTML downloaded.'), 'success');
+      addToast(tr('notebook.study_pack_downloaded', 'Study notebook HTML downloaded.', t), 'success');
     } catch (e) {
       console.warn('[Notebook] download failed', e);
-      addToast(_noteText(t, 'notebook.download_failed', 'Could not download the notebook file. Try again.'), 'error');
+      addToast(tr('notebook.download_failed', 'Could not download the notebook file. Try again.', t), 'error');
     }
   };
   const filters = [

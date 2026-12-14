@@ -73,6 +73,7 @@
     "*_HANDOFF_*.md",
     "HANDOFF_*.md",
     "CLAUDE_*.md",
-    "NOVAK_FEEDBACK_HANDOFF.md"
+    "NOVAK_FEEDBACK_HANDOFF.md",
+    "review_kits"
   ]
 }

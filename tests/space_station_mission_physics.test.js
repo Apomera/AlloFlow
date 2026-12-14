@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_spacestation.js', 'utf8');
-const reactionSource = source.slice(source.indexOf('  function issEvaReaction('), source.indexOf('  function issMomentumTrial('));
+const reactionSource = sliceBetween(source, '  function issEvaReaction(', '  function issMomentumTrial(', { file: 'stem_lab/stem_tool_spacestation.js', label: 'issEvaReaction' });
 const reaction = new Function(reactionSource + '\nreturn issEvaReaction;')();
-const begin = source.indexOf('      function dockingCanvasRef(cv) {');
-const end = source.indexOf('      // ── EVA repair minigame', begin);
-const buildSimulator = new Function('d', 'upd', 'addToast', 'awardXP', 'announceToSR', '__alloT', '__alloFill', '_prefersReducedMotion', source.slice(begin, end) + '\nreturn dockingCanvasRef;');
+const dockingSource = sliceBetween(source, '      function dockingCanvasRef(cv) {', '      // ── EVA repair minigame', { file: 'stem_lab/stem_tool_spacestation.js', label: 'dockingCanvasRef' });
+const buildSimulator = new Function('d', 'upd', 'addToast', 'awardXP', 'announceToSR', '__alloT', '__alloFill', '_prefersReducedMotion', dockingSource + '\nreturn dockingCanvasRef;');
 let cleanups = [];
 
 function flight({ orbital = false, timeScale = 1, startPaused = false } = {}) {
@@ -69,7 +69,7 @@ afterEach(() => { cleanups.forEach((fn) => fn()); cleanups = []; vi.unstubAllGlo
 
 describe('docking chase-camera geometry', () => {
   const THREE = createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
-  const pose = new Function(source.slice(source.indexOf('  function issDockChasePose('), source.indexOf('  function issExteriorScene(')) +
+  const pose = new Function(sliceBetween(source, '  function issDockChasePose(', '  function issExteriorScene(', { file: 'stem_lab/stem_tool_spacestation.js', label: 'issDockChasePose' }) +
     '\nreturn issDockChasePose;')();
   const V = THREE.Vector3;
   it('keeps the target, nose, service trunk and aft cap inside the frame through camera turns and the range transition', () => {
@@ -106,8 +106,8 @@ describe('docking chase-camera geometry', () => {
 
 describe('docking orbit windows', () => {
   const sun = new Function(
-    source.slice(source.indexOf('  var ISS_GM ='), source.indexOf('  function issTransferPlan(')) +
-    source.slice(source.indexOf('  function issDockLightWindow('), source.indexOf('  function issExteriorScene(')) +
+    sliceBetween(source, '  var ISS_GM =', '  function issTransferPlan(', { file: 'stem_lab/stem_tool_spacestation.js', label: 'ISS_GM' }) +
+    sliceBetween(source, '  function issDockLightWindow(', '  function issExteriorScene(', { file: 'stem_lab/stem_tool_spacestation.js', label: 'issDockLightWindow' }) +
     '\nreturn issDockLightWindow;'
   )();
 
@@ -547,8 +547,7 @@ describe('space station docking physics', () => {
   });
 
   it('compares only simultaneous rehearsal points and preserves each fractional contact', () => {
-    const atTime = new Function(source.slice(source.indexOf('  function issDockPairedSample('),
-      source.indexOf('  function issDockFlightDeck(')) + ';return issDockPairedSample;')();
+    const atTime = new Function(sliceBetween(source, '  function issDockPairedSample(', '  function issDockFlightDeck(', { file: 'stem_lab/stem_tool_spacestation.js', label: 'issDockPairedSample' }) + ';return issDockPairedSample;')();
     const {canvas, state} = flight({ orbital: true });
     canvas._dockSetScenario('double');
     const start = JSON.stringify(state);

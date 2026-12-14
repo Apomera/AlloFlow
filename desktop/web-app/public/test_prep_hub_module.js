@@ -521,6 +521,9 @@ function _alloE2T(key, fallback, params) {
   }
   return out;
 }
+function tr(key, fallback, params) {
+  return _alloE2T(key, fallback, params);
+}
 function _testPrepExecCopyFallback(s) {
   try {
     if (typeof document === "undefined" || !document.body || typeof document.execCommand !== "function") return false;
@@ -12482,12 +12485,12 @@ function TestPrepHub(props) {
           },
           className: "h-4 w-4 rounded border-emerald-600 text-emerald-700 focus:ring-emerald-600"
         }
-      ), /* @__PURE__ */ React.createElement("span", null, "Hide completed sections (", completedSectionCount, ")")), allChapterSections.length >= 3 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2", role: "search", "aria-label": "Search chapter sections" }, /* @__PURE__ */ React.createElement(
+      ), /* @__PURE__ */ React.createElement("span", null, "Hide completed sections (", completedSectionCount, ")")), allChapterSections.length >= 3 && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2", role: "search", "aria-label": tr("test_prep.ui.search_chapter_sections_aria", "Search chapter sections") }, /* @__PURE__ */ React.createElement(
         "input",
         {
           type: "search",
           "data-test-prep-chapter-sections-search": "true",
-          "aria-label": "Search sections in this chapter",
+          "aria-label": tr("test_prep.ui.search_sections_in_chapter_aria", "Search sections in this chapter"),
           value: chapterSectionsSearch,
           onChange: (event) => setChapterSectionsSearch(event.target.value),
           onKeyDown: (event) => _tpHandleSearchEscape(event, chapterSectionsSearch, () => {
@@ -12641,7 +12644,7 @@ function TestPrepHub(props) {
       } else {
         announce(_alloE2T("test_prep.ui.clipboard_copy_is_unavailable_in_this", "Clipboard copy is unavailable in this browser."), "info");
       }
-    }, className: "min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600" }, _alloE2T("test_prep.ui.copy_notes", "Copy notes")), packAnnotations.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-test-prep-notes-export": "true", onClick: () => exportPackAnnotationsMarkdown(filteredAnnotations.length ? filteredAnnotations : packAnnotations), className: "min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600" }, _alloE2T("test_prep.ui.export_notes_md", "Export notes (.md)")), packAnnotations.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-test-prep-notes-export-html": "true", onClick: () => exportPackAnnotationsHtml(filteredAnnotations.length ? filteredAnnotations : packAnnotations), className: "min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600" }, _alloE2T("test_prep.ui.export_notes_html", "Printable HTML")), packAnnotations.length > 0 && (!confirmClearPackNotes ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-test-prep-notes-clear-all": "true", onClick: () => setConfirmClearPackNotes(true), className: "min-h-11 rounded-lg border border-rose-400 bg-white px-3 py-2 text-sm font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600" }, "Clear pack notes") : /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-black text-rose-950", role: "group", "aria-label": "Confirm clearing study notes" }, /* @__PURE__ */ React.createElement("span", null, "Clear ", packAnnotations.length, "?"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-test-prep-notes-confirm-clear": "true", onClick: () => {
+    }, className: "min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-900 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600" }, _alloE2T("test_prep.ui.copy_notes", "Copy notes")), packAnnotations.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-test-prep-notes-export": "true", onClick: () => exportPackAnnotationsMarkdown(filteredAnnotations.length ? filteredAnnotations : packAnnotations), className: "min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600" }, _alloE2T("test_prep.ui.export_notes_md", "Export notes (.md)")), packAnnotations.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-test-prep-notes-export-html": "true", onClick: () => exportPackAnnotationsHtml(filteredAnnotations.length ? filteredAnnotations : packAnnotations), className: "min-h-11 rounded-lg border border-indigo-400 bg-white px-3 py-2 text-sm font-black text-indigo-950 hover:bg-indigo-50 focus:ring-2 focus:ring-indigo-600" }, _alloE2T("test_prep.ui.export_notes_html", "Printable HTML")), packAnnotations.length > 0 && (!confirmClearPackNotes ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-test-prep-notes-clear-all": "true", onClick: () => setConfirmClearPackNotes(true), className: "min-h-11 rounded-lg border border-rose-400 bg-white px-3 py-2 text-sm font-black text-rose-900 hover:bg-rose-50 focus:ring-2 focus:ring-rose-600" }, "Clear pack notes") : /* @__PURE__ */ React.createElement("span", { className: "inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1.5 text-xs font-black text-rose-950", role: "group", "aria-label": tr("test_prep.ui.confirm_clearing_study_notes_aria", "Confirm clearing study notes") }, /* @__PURE__ */ React.createElement("span", null, "Clear ", packAnnotations.length, "?"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-test-prep-notes-confirm-clear": "true", onClick: () => {
       const packNoteIds = new Set(packAnnotations.map((record) => record.id));
       setAnnotations((current) => writeTestPrepAnnotations({ records: normalizeTestPrepAnnotations(current).records.filter((record) => !packNoteIds.has(record.id)) }));
       setConfirmClearPackNotes(false);

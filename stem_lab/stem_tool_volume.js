@@ -1363,7 +1363,7 @@ window.StemLab = window.StemLab || {
             payload: _volSafeAssignPlain({ severity: 'high' }, l1Buf || {}, { toolId: 'volume', source: src, layer: 'L1', context: norm.slice(0, 100), aiGenerated: false })
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[VolumeLab] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: scanForCrisis across SelHub / __alloShared / window (isolated try/catch per namespace & call)
     var l2Fns = [];
@@ -1471,17 +1471,17 @@ window.StemLab = window.StemLab || {
           return v;
         }
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[VolumeLab] crisis tier storage read failed:', (e && e.name) || 'Error'); }
     return '';
   }
   function _volWritePersistedCrisis(profileId, tier) {
     var k = _volCrisisStorageKey(profileId);
     if (tier === 'critical' || tier === 'high') {
       _volMemCrisisTier[k] = tier;
-      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (_) {}
+      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (e) { console.warn('[VolumeLab] crisis tier storage write failed:', (e && e.name) || 'Error'); }
     } else {
       delete _volMemCrisisTier[k];
-      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (_) {}
+      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (e) { console.warn('[VolumeLab] crisis tier storage remove failed:', (e && e.name) || 'Error'); }
     }
   }
   function _volClearPersistedCrisis(profileId) {
@@ -1504,13 +1504,13 @@ window.StemLab = window.StemLab || {
         _volMemXpLocks[k] = true;
         return true;
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[VolumeLab] XP lock storage read failed:', (e && e.name) || 'Error'); }
     return false;
   }
   function _volMarkW43XpLock(profileId, labId, setToolData) {
     var k = _volW43XpKey(profileId, labId);
     _volMemXpLocks[k] = true;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (e) { console.warn('[VolumeLab] XP lock storage write failed:', (e && e.name) || 'Error'); }
     if (typeof setToolData === 'function') {
       setToolData(function (prev) {
         var safePrev = _volSafeAssignPlain(prev);
@@ -1867,7 +1867,7 @@ window.StemLab = window.StemLab || {
       if (typeof onSafetyFlagRef.current === 'function') {
         try {
           onSafetyFlagRef.current(crisisPayloadRef.current || { toolId: 'volume', severity: 'critical', source: 'stem_volume', aiGenerated: false });
-        } catch (_) {}
+        } catch (e) { console.warn('[VolumeLab] safety flag callback failed:', (e && e.name) || 'Error'); }
       }
     }, [crisisSig, activeProfileId, allDraftsEmpty]);
 

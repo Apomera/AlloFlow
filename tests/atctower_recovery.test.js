@@ -3,6 +3,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { act } = require(path.join(process.cwd(), 'desktop/web-app/node_modules/react-dom/test-utils'));
@@ -10,10 +11,10 @@ const { act } = require(path.join(process.cwd(), 'desktop/web-app/node_modules/r
 // Exercise the exact private model shipped to browsers, without copying its
 // serialization logic or depending on a drawing canvas.
 const source = fs.readFileSync(path.join(process.cwd(), 'stem_lab/stem_tool_atctower.js'), 'utf8');
-const modelSource = source.slice(source.indexOf('  var toRad ='), source.indexOf('  // ── AIRPORT CONFIGURATIONS ──'));
-const airportSource = source.slice(source.indexOf('  var AIRPORTS ='), source.indexOf('  // ── AIRCRAFT TYPES ──'));
-const typeSource = source.slice(source.indexOf('  var AC_TYPES ='), source.indexOf('  // ── ATC SHIFT RECOVERY ──'));
-const recoverySource = source.slice(source.indexOf('  // ── ATC SHIFT RECOVERY ──'), source.indexOf('  // ── CALLSIGNS ──'));
+const modelSource = sliceBetween(source, '  var toRad =', '  // ── AIRPORT CONFIGURATIONS ──', { file: 'stem_lab/stem_tool_atctower.js', label: 'toRad..AIRPORT CONFIGURATIONS' });
+const airportSource = sliceBetween(source, '  var AIRPORTS =', '  // ── AIRCRAFT TYPES ──', { file: 'stem_lab/stem_tool_atctower.js', label: 'AIRPORTS' });
+const typeSource = sliceBetween(source, '  var AC_TYPES =', '  // ── ATC SHIFT RECOVERY ──', { file: 'stem_lab/stem_tool_atctower.js', label: 'AC_TYPES' });
+const recoverySource = sliceBetween(source, '  // ── ATC SHIFT RECOVERY ──', '  // ── CALLSIGNS ──', { file: 'stem_lab/stem_tool_atctower.js', label: 'ATC SHIFT RECOVERY' });
 const model = new Function(modelSource + airportSource + typeSource + recoverySource + '\nreturn { AIRPORTS, AC_TYPES, serializeAtcShift, restoreAtcShift, recordAtcShift, atcShiftHistory };')();
 
 function game(extra = {}) {

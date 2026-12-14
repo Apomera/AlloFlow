@@ -671,7 +671,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
         }
         return (_swXpLockMem[k] && _swXpLockMem[k].memOnly) ? { locked: true, awarded: !!_swXpLockMem[k].awarded } : null;
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[SwimLab] XP lock storage read failed:', e && e.name || 'Error'); }
     return _swXpLockMem[k] ? { locked: true, awarded: !!_swXpLockMem[k].awarded } : null;
   }
   function _swWriteXpLock(profileId, benchId, awarded) {
@@ -682,7 +682,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
         window.localStorage.setItem(k, JSON.stringify({ locked: true, awarded: !!awarded }));
         wroteLs = true;
       }
-    } catch (_) {}
+    } catch (e) { wroteLs = false; console.warn('[SwimLab] XP lock storage write failed:', e && e.name || 'Error'); }
     _swXpLockMem[k] = { locked: true, awarded: !!awarded, memOnly: !wroteLs };
   }
 
@@ -710,7 +710,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
       };
       var next = prev.concat([entry]).slice(-20);
       window.localStorage.setItem(_swCrisisStorageKey(profileId), JSON.stringify(next));
-    } catch (_) {}
+    } catch (e) { console.warn('[SwimLab] crisis history storage write failed:', e && e.name || 'Error'); }
   }
 
   // ── 4-Layer Dual-Pass Normalized Crisis Screening ──
@@ -1264,7 +1264,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             ok = true;
           }
-        } catch (_) {}
+        } catch (e) { ok = false; console.warn('[SwimLab] summary download failed:', e && e.name || 'Error'); }
         var msg = ok ? __alloT('stem.swimlab.summary_downloaded', 'Study summary downloaded.') : __alloT('stem.swimlab.summary_download_failed', 'Download unavailable in this browser.');
         addToast(msg, ok ? 'success' : 'error');
         if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
@@ -1285,7 +1285,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
         try {
           var winState = (typeof window !== 'undefined' && window.__alloflowSwimLab) || null;
           var lsState = null;
-          try { lsState = JSON.parse(localStorage.getItem('swimLab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
+          try { lsState = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('swimLab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) { lsState = null; console.warn('[SwimLab] persisted state JSON parse failed:', e && e.name || 'Error'); }
           var seed = winState || lsState || null;
           if (seed && _isPlainObj(seed)) {
             var merge = {};
@@ -1296,7 +1296,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             if (_isPlainObj(seed.labResults) && d.labResults === undefined) merge.labResults = seed.labResults;
             if (Object.keys(merge).length > 0) updMulti(merge);
           }
-        } catch (e) {}
+        } catch (e) { console.warn('[SwimLab] state hydration failed:', e && e.name || 'Error'); }
       }, []);
 
       // Persist on change
@@ -1309,9 +1309,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
             quizResults: d.quizResults || {},
             labResults: d.labResults || {}
           };
-          window.__alloflowSwimLab = snap;
-          localStorage.setItem('swimLab.state.v1', JSON.stringify(snap));
-        } catch (e) {}
+          if (typeof window !== 'undefined') window.__alloflowSwimLab = snap;
+          if (typeof localStorage !== 'undefined') localStorage.setItem('swimLab.state.v1', JSON.stringify(snap));
+        } catch (e) { console.warn('[SwimLab] state persistence write failed:', e && e.name || 'Error'); }
       }, [d.consentAccepted, d.badges, d.modulesVisited, d.quizResults, d.labResults]);
 
       // ── SR live region + lifecycle refs (fixed hook budget) ──
@@ -1493,7 +1493,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
               profileId: activeProfileId
             });
           }
-        } catch (_) {}
+        } catch (e) { console.warn('[SwimLab] safety flag callback failed:', e && e.name || 'Error'); }
       }, [activeProfileId, activeCrisisKey]);
 
       // View-switch & initial-mount crisis sync: screens persisted drafts on mount/return and clears unrelated banners

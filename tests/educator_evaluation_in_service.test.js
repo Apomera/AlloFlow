@@ -24,6 +24,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const root = process.cwd();
 const read = (p) => readFileSync(resolve(root, p), 'utf8');
@@ -78,8 +79,11 @@ describe('the manual is reachable from inside the app', () => {
   const URL = 'https://alloflow-cdn.pages.dev/educator-evaluation-manual';
   it('a persistent header link, not only the one buried in the Setup tab', () => {
     expect(source).toContain('data-help-key="ae_manual_link"');
-    const at = source.indexOf('data-help-key="ae_manual_link"');
-    const tag = source.slice(source.lastIndexOf('<a', at), source.indexOf('</a>', at));
+    const at = indexOfOrThrow(source, 'data-help-key="ae_manual_link"', { file: 'educator_evaluation_source.jsx' });
+    const openAt = source.lastIndexOf('<a', at);
+    if (openAt === -1) throw new Error('Opening <a not found before ae_manual_link');
+    const closeAt = indexOfOrThrow(source, '</a>', { file: 'educator_evaluation_source.jsx', from: at });
+    const tag = source.slice(openAt, closeAt);
     expect(tag).toContain(URL);
     expect(tag).toContain('target="_blank"');
     expect(tag).toContain('rel="noopener noreferrer"');
@@ -113,17 +117,18 @@ describe('the teacher view holds up when a principal demos it', () => {
     // The heading used to say "Setup, sources, and sharing" in both, so the
     // teacher view a principal shows off opened a config screen under About.
     expect(source).toContain("role === 'teacher' ? t(\"educator_evaluation.about_this_workspace_k0ohsf\"");
-    const at = source.indexOf("educator_evaluation.about_this_workspace_k0ohsf");
+    const at = indexOfOrThrow(source, "educator_evaluation.about_this_workspace_k0ohsf", { file: 'educator_evaluation_source.jsx' });
     const block = source.slice(at, at + 420);
     expect(block).toMatch(/Where your records live/);
     expect(block, 'the evaluator wording must still be there for evaluators')
       .toContain('Setup, sources, and ');
   });
   it('both roles still get the same tab ids, so no panel becomes unreachable', () => {
-    const at = source.indexOf("const tabs = role === 'teacher' ?");
+    const at = indexOfOrThrow(source, "const tabs = role === 'teacher' ?", { file: 'educator_evaluation_source.jsx' });
     const block = source.slice(at, at + 700);
-    const teacherIds = [...block.slice(0, block.indexOf('] : [')).matchAll(/\['(\w+)',/g)].map((m) => m[1]);
-    const evaluatorIds = [...block.slice(block.indexOf('] : [')).matchAll(/\['(\w+)',/g)].map((m) => m[1]);
+    const splitAt = indexOfOrThrow(block, '] : [', { file: 'educator_evaluation_source.jsx', label: 'role tabs branch split' });
+    const teacherIds = [...block.slice(0, splitAt).matchAll(/\['(\w+)',/g)].map((m) => m[1]);
+    const evaluatorIds = [...block.slice(splitAt).matchAll(/\['(\w+)',/g)].map((m) => m[1]);
     expect(teacherIds.length).toBeGreaterThan(5);
     expect(new Set(teacherIds)).toEqual(new Set(evaluatorIds.filter((id) => id !== 'staff')));
   });

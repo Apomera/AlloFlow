@@ -10,6 +10,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -25,14 +26,14 @@ beforeAll(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   // FOCUS_TRAP_ANTI points the test at another copy of the host file (to see it fail on an old one).
   const anti = readFileSync(resolve(process.cwd(), process.env.FOCUS_TRAP_ANTI || 'AlloFlowANTI.txt'), 'utf8');
-  const from = anti.indexOf('const useFocusTrap = (ref, isOpen, onEscape) => {');
-  const to = anti.indexOf('window.__alloHooks = { useFocusTrap };', from);
+  const from = indexOfOrThrow(anti, 'const useFocusTrap = (ref, isOpen, onEscape) => {', { file: 'AlloFlowANTI.txt' });
+  const to = indexOfOrThrow(anti, 'window.__alloHooks = { useFocusTrap };', { from, file: 'AlloFlowANTI.txt' });
   expect(from).toBeGreaterThan(0);
   expect(to).toBeGreaterThan(from);
   // eslint-disable-next-line no-new-func
   useFocusTrap = new Function('useRef', 'useEffect', anti.slice(from, to) + '\nreturn useFocusTrap;')(React.useRef, React.useEffect);
-  const netFrom = anti.indexOf("if (typeof window !== 'undefined' && !window.__alloEscapeNetInstalled) {", to);
-  const netTo = anti.indexOf('window.UiLanguageSelector = UiLanguageSelector;', netFrom);
+  const netFrom = indexOfOrThrow(anti, "if (typeof window !== 'undefined' && !window.__alloEscapeNetInstalled) {", { from: to, file: 'AlloFlowANTI.txt' });
+  const netTo = indexOfOrThrow(anti, 'window.UiLanguageSelector = UiLanguageSelector;', { from: netFrom, file: 'AlloFlowANTI.txt' });
   expect(netFrom).toBeGreaterThan(0);
   expect(netTo).toBeGreaterThan(netFrom);
   netSource = anti.slice(netFrom, netTo);

@@ -53,6 +53,7 @@ function _alloW2DT(key, english, params) {
   }
   return out;
 }
+const tr = _alloW2DT;
 // concept_pictionary_source.jsx
 // Concept Pictionary + Sketch Response — two live drawing modes on one engine.
 //
@@ -3490,9 +3491,9 @@ const PictionaryHostView = React.memo((props) => { if (typeof props?.t === 'func
                         const a = document.createElement('a'); a.href = url; a.download = (!projectorMode && (guessFeed.length > 0 || roundResolved.winnerUid) ? 'CONFIDENTIAL-' : '') + 'concept-pictionary-debrief.html';
                         document.body.appendChild(a);
                         try { a.click(); } finally { a.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
-                        if (typeof addToast === 'function') addToast(_alloW2DT("pictionary.ui.round_debrief_downloaded", "Round debrief HTML downloaded."), 'success');
+                        if (typeof addToast === 'function') addToast(tr("pictionary.ui.round_debrief_downloaded", "Round debrief HTML downloaded."), 'success');
                       } catch (_) {
-                        if (typeof addToast === 'function') addToast(_alloW2DT("pictionary.ui.round_debrief_download_failed", "Could not download the round debrief."), 'error');
+                        if (typeof addToast === 'function') addToast(tr("pictionary.ui.round_debrief_download_failed", "Could not download the round debrief."), 'error');
                       }
                     }} className="min-h-11 px-3.5 py-2 text-xs font-bold rounded-full border border-emerald-700 bg-white text-emerald-900 hover:bg-emerald-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1">{_alloW2DT("pictionary.ui.export_round_debrief_html", "Export debrief (HTML)")}</button>
                   </div>

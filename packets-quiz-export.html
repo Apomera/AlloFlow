@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Offline Quiz &amp; Paper Exit-Ticket Builder</title>
+<meta name="description" content="100% air-gapped offline exit-ticket builder for Mode A, B, and C schools. Turn any question list into a self-grading single-file offline student quiz (.html, SHA-256 CSP, exports standard Results CSV) or a printable paper quiz with detached teacher answer key and 22-language directions. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_verify_core.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_docx.js" defer></script>
+<script src="packets_qr_crypto.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_quiz_export.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Completely air-gapped — zero external hosts (<code>connect-src 'none'</code>).</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Included in both standard and <code>--offline-only</code> Mode A district builds. Nothing leaves your browser.</li>
+      <li>Offline student quizzes carry an exact <code>script-src 'sha256-…'</code> policy and <code>connect-src 'none'</code>, pass <a href="packets-verify.html">Look inside a file</a> cleanly, and export standard Results CSV.</li>
+      <li>Paper quizzes use zero scripts (<code>script-src 'none'</code>) with a page-broken Teacher Answer Key.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1>Offline Quiz &amp; Paper Exit-Ticket Builder</h1>
+    <p class="lead">Build a verified offline self-grading student quiz (<code>.html</code>, zero accounts, exports Results CSV) or a printable paper quiz with detached answer key — completely air-gapped on your device.</p>
+
+    <section class="strand" aria-labelledby="qe-form-title">
+      <h2 id="qe-form-title">1. Enter, paste, or import quiz questions</h2>
+      <p class="sheet-intro">One question per line: <code>Question | Choice A | Choice B | *Correct Choice | Choice D</code> (mark the right answer with a leading <code>*</code> for auto-grading, or enter a prompt alone for short answer).</p>
+      <div class="actions">
+        <button type="button" class="btn" id="qe-import-packet">Import questions from a saved Packet (.html)</button>
+        <input type="file" id="qe-packet-file" accept=".html,.htm,text/html" hidden aria-label="Saved Packets HTML file to extract questions from">
+        <button type="button" class="btn" id="qe-import-bank">Import CSV / Aiken quiz (.csv, .txt)</button>
+        <input type="file" id="qe-bank-file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden aria-label="CSV, TSV, or Aiken plain-text quiz bank file">
+        <button type="button" class="btn" id="qe-save-json">Save draft (.json)</button>
+        <button type="button" class="btn" id="qe-load-json">Open saved draft (.json)</button>
+        <input type="file" id="qe-json-file" accept=".json,application/json" hidden aria-label="Saved Offline Quiz draft JSON file">
+      </div>
+      <div class="field">
+        <label for="qe-template">Optional ready-to-edit K–8 starter exit ticket</label>
+        <select id="qe-template">
+          <option value="">Choose a starter template (or type below)…</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="qe-title">Quiz title</label>
+        <input type="text" id="qe-title" maxlength="120" autocomplete="off" placeholder="Unit 4 Exit Ticket">
+      </div>
+      <div class="field">
+        <label for="qe-items">Questions (one per line)</label>
+        <textarea id="qe-items" rows="7" spellcheck="true" placeholder="What is 3/4 equivalent to? | 1/2 | *6/8 | 2/3&#10;Explain your strategy in one sentence."></textarea>
+        <p id="qe-parse-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="qe-home-lang">Optional student home-language directions banner (22 languages, offline)</label>
+        <select id="qe-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="radio"><input type="checkbox" id="qe-shuffle"> <span>Form B: shuffle answer choice order (keeps the * answer key matched across digital, paper &amp; Word exports)</span></label>
+      </div>
+      <div class="field">
+        <label class="radio"><input type="checkbox" id="qe-check-mode"> <span>Check / Assessment mode: single submission, hides right/wrong answer feedback on screen (still auto-grades into CSV &amp; Sealed QR)</span></label>
+      </div>
+      <div class="field">
+        <label class="radio"><input type="checkbox" id="qe-read-aloud"> <span>On-device Read Aloud accommodation: adds a Read aloud button on every question using local device voices only (zero network)</span></label>
+      </div>
+      <details id="qe-qr-fold">
+        <summary>Optional: Show encrypted Sealed QR code (<code>AFQR1:</code>) at end (scan on <code>packets-qr.html</code> — zero file transfer)</summary>
+        <p class="sheet-intro">Enter a teacher QR password (8+ characters) or paste an <code>AFPK1</code>/<code>AFPK2</code> public key. Students show an encrypted QR code on screen when finished; scan the room in 30 seconds on <a href="packets-qr.html">Collect by sealed QR</a> using the same password.</p>
+        <div class="field">
+          <label for="qe-qr-pass">Teacher QR password (optional, 8+ characters — never saved)</label>
+          <input type="password" id="qe-qr-pass" maxlength="120" autocomplete="off" placeholder="Leave blank for CSV-only turn-in">
+        </div>
+        <div class="field">
+          <label for="qe-qr-pub">Or paste an existing teacher QR public key (<code>AFPK1…</code> / <code>AFPK2…</code>)</label>
+          <input type="text" id="qe-qr-pub" maxlength="240" autocomplete="off" spellcheck="false" placeholder="Optional — takes priority over password above">
+        </div>
+      </details>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="qe-download-offline">Download offline student quiz (.html)</button>
+        <button type="button" class="btn" id="qe-download-paper">Download paper quiz &amp; key (.html)</button>
+        <button type="button" class="btn" id="qe-download-docx">Download Word quiz &amp; key (.docx)</button>
+        <button type="button" class="btn" id="qe-download-zip">Download Classroom Quiz Kit (.zip)</button>
+        <button type="button" class="btn" id="qe-export-csv">Export question bank (.csv)</button>
+        <button type="button" class="btn" id="qe-export-aiken">Export Aiken (.txt)</button>
+      </div>
+      <div class="actions" id="qe-handoff-actions"></div>
+      <details id="qe-class-pack-fold">
+        <summary>Make one personalized file per student (Class Quiz Pack <code>.zip</code> — auto-alternating Form A / Form B)</summary>
+        <p class="sheet-intro">Pre-fills each student’s code name inside their own verified offline quiz and alternates Form A &amp; Form B across students to deter peeking. Unzip and share via Chromebook folders, your LMS, or batch-upload straight into the <code>DOMAIN</code> School Portal.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="qe-import-roster">Import code names from Class / Classroom file (.json)</button>
+          <input type="file" id="qe-roster-file" accept=".json,application/json" hidden aria-label="Class or Google Classroom codename roster JSON file">
+        </div>
+        <div class="field">
+          <label for="qe-roster-codes">Student code names (up to 40, comma- or newline-separated — never type real names)</label>
+          <textarea id="qe-roster-codes" rows="3" spellcheck="false" placeholder="BlueFox, RedPanda, GreenOwl, GoldFinch"></textarea>
+        </div>
+        <div class="field">
+          <label class="radio"><input type="checkbox" id="qe-alternate-forms" checked> <span>Alternate Form A and Form B across students (includes Form A &amp; B paper backups + Teacher Assignment Map CSV)</span></label>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="qe-download-class-zip">Download Personalized Class Quiz Pack (.zip)</button>
+        </div>
+      </details>
+      <p id="qe-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="actions">
+      <a class="btn" href="packets-lesson-block.html">Small-Group Lesson Block</a>
+      <a class="btn" href="packets-week-planner.html">Weekly Rotation Planner</a>
+      <a class="btn" href="packets-results.html">Add up results</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-quiz-export">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

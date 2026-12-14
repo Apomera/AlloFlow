@@ -3,6 +3,7 @@ import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 const THREE=createRequire(import.meta.url)(resolve('vendor/three-r128/three.min.js'));
 const source=readFileSync(process.env.DINO_TERMINAL_SOURCE||resolve('stem_lab/stem_tool_dinolab.js'),'utf8');
 // The former compact-terminal caller is a frozen reference for placement,
@@ -12,8 +13,8 @@ const newCaller='                    var hoof = new THREE.Mesh(dinoBluntTerminal
 const oldCaller='                    var hoof = addEllipsoid(hoofCenter, vec(padX * 0.19, Math.max(0.010 * detailScale, padHeight * 0.16), padZ / Math.max(4.0, digitCount * 1.10)), keratinMat);\n';
 if(source.split(newCaller).length!==2)throw Error('Native blunt-terminal caller not found.');
 const before=source.replace(newCaller,oldCaller);
-const helperStart = source.indexOf('  function dinoBluntTerminalGeometry(');
-const helperEnd = source.indexOf('  // Seven swept fibers',helperStart);
+const helperStart = indexOfOrThrow(source, '  function dinoBluntTerminalGeometry(');
+const helperEnd = indexOfOrThrow(source, '  // Seven swept fibers', { from: helperStart });
 const terminal = new Function(source.slice(helperStart,helperEnd)+'\nreturn dinoBluntTerminalGeometry;')();
 const reports = [];
 function check(name, fn) { it(name,fn); }
@@ -44,15 +45,15 @@ const geometry=[];
 for(const scale of [.03,1,12])check('closed finite bounded terminal at scale '+scale,()=>geometry.push(geometryContract(.08*scale,.02*scale,.045*scale)));
 for(const bad of [[0,.02,.03],[-.01,.02,.03],[.01,NaN,.03],[.01,.02,Infinity]])check('reject invalid radii '+String(bad),()=>assert.equal(terminal(THREE,...bad),null));
 function nativeFan(text,dn,front,showBody=true) {
- const a=text.indexOf('            function addSoftTissueDigitFan('),b=text.indexOf('            function surfaceAnchor(',a);
- const start=text.indexOf('  function dinoFootSurfaceProfileFor('),end=text.indexOf('  // Rounded dorsal contour',start);
+ const a=indexOfOrThrow(text, '            function addSoftTissueDigitFan('),b=indexOfOrThrow(text, '            function surfaceAnchor(', { from: a });
+ const start=indexOfOrThrow(text, '  function dinoFootSurfaceProfileFor('),end=indexOfOrThrow(text, '  // Rounded dorsal contour', { from: start });
  const profileFor=new Function(text.slice(start,end)+'\nreturn dinoFootSurfaceProfileFor;')();
  const model=new THREE.Group(),mat=new THREE.MeshStandardMaterial(),anchors=[],skeletal={weightBearingForelimbs:true,hoofedDigits:true,manualDigits:5,pedalDigits:4,manualUnguals:0,pedalUnguals:0};
  const factory=new Function('THREE','props','skeletalProfile','dinoFootSurfaceProfileFor','dn','detailScale','len','ht','isSauropod','bodyDepth','vec','dinoPlantarGeometry','headMat','keratinMat','model','tagDistalSurface','addBodyPartAnchor','dinoIguanodontThumbEnabled','addEllipsoid','addKeratinCone','dinoBluntTerminalGeometry','dinoCompactFootGeometry','dinoCompactDigitGeometry',text.slice(a,b)+'\nreturn addSoftTissueDigitFan;');
- const plantarStart=text.indexOf('  function dinoPlantarGeometry('),plantarEnd=text.indexOf('\n  function ',plantarStart+10);
+ const plantarStart=indexOfOrThrow(text, '  function dinoPlantarGeometry('),plantarEnd=indexOfOrThrow(text, '\n  function ', { from: plantarStart+10 });
  const plantar=new Function(text.slice(plantarStart,plantarEnd)+'\nreturn dinoPlantarGeometry;')();
- const compactFootStart=text.indexOf('  function dinoCompactFootGeometry('),compactFootEnd=text.indexOf('\n  function ',compactFootStart+10);
- const compactDigitStart=text.indexOf('  function dinoCompactDigitGeometry('),compactDigitEnd=text.indexOf('\n  function ',compactDigitStart+10);
+ const compactFootStart=indexOfOrThrow(text, '  function dinoCompactFootGeometry('),compactFootEnd=indexOfOrThrow(text, '\n  function ', { from: compactFootStart+10 });
+ const compactDigitStart=indexOfOrThrow(text, '  function dinoCompactDigitGeometry('),compactDigitEnd=indexOfOrThrow(text, '\n  function ', { from: compactDigitStart+10 });
  const compactFoot=new Function('dinoPlantarGeometry',text.slice(compactFootStart,compactFootEnd)+'\nreturn dinoCompactFootGeometry;')(plantar);
  const compactDigit=new Function('dinoBluntTerminalGeometry',text.slice(compactDigitStart,compactDigitEnd)+'\nreturn dinoCompactDigitGeometry;')(terminal);
  const vec=(x,y,z)=>new THREE.Vector3(x,y,z);

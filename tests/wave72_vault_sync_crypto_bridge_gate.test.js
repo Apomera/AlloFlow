@@ -12,6 +12,7 @@ import { webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -36,9 +37,11 @@ beforeAll(() => {
 describe('Wave 72A — Storage bridge FERPA exclusion & crash-wipe clinical preservation', () => {
   it('excludes all 10 clinical vault prefixes and 9 private classroom/teacher keys from ls_prefs/all', async () => {
     const utilsSrc = read('utils_pure_source.jsx');
-    const prefsBlock = utilsSrc.slice(
-      utilsSrc.indexOf('const _isPrivateClassroomStorageKey ='),
-      utilsSrc.indexOf('const storageDB =')
+    const prefsBlock = sliceBetween(
+      utilsSrc,
+      'const _isPrivateClassroomStorageKey =',
+      'const storageDB =',
+      { file: 'utils_pure_source.jsx' }
     );
     const values = new Map(Object.entries({
       allo_theme: 'dark',
@@ -104,9 +107,11 @@ describe('Wave 72A — Storage bridge FERPA exclusion & crash-wipe clinical pres
 describe('Wave 72B — Fail-closed FirestoreSync shims, live-session filters & sequence-sense shuffle', () => {
   it('makes pre-load sanitizeHistoryForCloud & prepareSessionResourcesForWrite shims fail closed and gates writers', () => {
     const anti = read('AlloFlowANTI.txt');
-    const shimBlock = anti.slice(
-      anti.indexOf('let stripUndefined ='),
-      anti.indexOf('function _upgradeFirestoreSync()')
+    const shimBlock = sliceBetween(
+      anti,
+      'let stripUndefined =',
+      'function _upgradeFirestoreSync()',
+      { file: 'AlloFlowANTI.txt' }
     );
     const shims = new Function(shimBlock + '; return { sanitizeHistoryForCloud, prepareSessionResourcesForWrite };')();
     expect(() => shims.sanitizeHistoryForCloud([{ type: 'persona-transcript' }])).toThrow(/FirestoreSync/);
@@ -208,7 +213,7 @@ describe('Wave 72C — Device Vault, Access Code, Crypto, Recovery Integration &
     await expect(vault.setPolicy('compact', 'compact', { requireUnlocked: true })).rejects.toMatchObject({ code: 'VAULT_LOCKED' });
 
     const hostSrc = read('host_handlers_source.jsx');
-    const pressureStart = hostSrc.indexOf('if (__d.canvasRecoveryVaultState.enabled) {');
+    const pressureStart = indexOfOrThrow(hostSrc, 'if (__d.canvasRecoveryVaultState.enabled) {', { file: 'host_handlers_source.jsx' });
     const pressureSlice = hostSrc.slice(pressureStart, pressureStart + 600);
     expect(pressureSlice).toContain('if (__d.canvasRecoveryVaultState.locked)');
     expect(pressureSlice.indexOf('if (__d.canvasRecoveryVaultState.locked)')).toBeLessThan(
@@ -226,15 +231,8 @@ describe('Wave 72C — Device Vault, Access Code, Crypto, Recovery Integration &
     expect((await dac.verify('Teacher-Code-1', { iterations: 10000 })).ok).toBe(true);
 
     const anti = read('AlloFlowANTI.txt');
-    const grabFn = (mark) => {
-      const s = anti.indexOf(mark);
-      const e = anti.indexOf('\n}', s) + 2;
-      return anti.slice(s, e);
-    };
-    const grabLine = (mark) => {
-      const s = anti.indexOf(mark);
-      return anti.slice(s, anti.indexOf('\n', s));
-    };
+    const grabFn = (mark) => sliceBetween(anti, mark, '\n}', { file: 'AlloFlowANTI.txt', includeEnd: true });
+    const grabLine = (mark) => sliceBetween(anti, mark, '\n', { file: 'AlloFlowANTI.txt' });
     const runStored = (learner) => new Function([
       'const _isCanvasEnv = true;',
       'const _alloHasAnyStudentEntry = () => false;',
@@ -297,10 +295,9 @@ describe('Wave 72C — Device Vault, Access Code, Crypto, Recovery Integration &
     expect(sanitized[2].data.cards[0]).not.toHaveProperty('retrievalAttempts');
 
     const miscSrc = read('misc_handlers_source.jsx');
-    const start = miscSrc.indexOf('const _miscUtf8ByteLength =');
-    const end = miscSrc.indexOf('const handleLoadProject =');
+    const extractSrc = sliceBetween(miscSrc, 'const _miscUtf8ByteLength =', 'const handleLoadProject =', { file: 'misc_handlers_source.jsx' });
     const _miscIsBlockedKey = (k) => k === '__proto__' || k === 'constructor' || k === 'prototype';
-    const extractFn = new Function('window', 'globalThis', 'DOMParser', '_miscIsBlockedKey', miscSrc.slice(start, end) + '; return _extractLessonFromHtml;')(
+    const extractFn = new Function('window', 'globalThis', 'DOMParser', '_miscIsBlockedKey', extractSrc + '; return _extractLessonFromHtml;')(
       {},
       { crypto: null },
       window.DOMParser,

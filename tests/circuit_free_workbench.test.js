@@ -1593,9 +1593,13 @@ describe('Circuit Builder free build',()=>{
     expect(saved.board.parts.find(p=>p.id===lever.id).closed).toBe(true);
     expect(saved.timing.events).toEqual([]);
     expect(board()).toBe(base);
+    const dt=Number(host.querySelector('.cf-play [aria-label="Simulated time per step"]').value)/20;
+    expect(dt).toBeCloseTo(.47/16,10);
     await click('Use as timed trial');const take=latest._circuitFree.learning.timing;
-    expect(take.duration).toBeCloseTo(.15);
-    expect(take.events).toEqual([{id:lever.id,time:.1,closed:true}]);
+    expect(take.duration).toBeCloseTo(3*dt,10);
+    expect(take.events).toHaveLength(1);
+    expect(take.events[0]).toMatchObject({id:lever.id,closed:true});
+    expect(take.events[0].time).toBeCloseTo(2*dt,10);
     const replay=window.StemLab.circuitFreeTrial(board(),take);
     expect(replay.ok).toBe(true);
     expect(replay.frames.at(-1).rows[cap.id].voltage).toBeCloseTo(saved.timing.initial[cap.id],9);

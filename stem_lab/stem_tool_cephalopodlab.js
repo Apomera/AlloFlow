@@ -3117,7 +3117,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         } catch (_) { return { colorPalette: 'default', highContrast: false, captionMode: false, reducedMotion: false, largeText: false }; }
       }
       function saveA11ySettings(s) {
-        try { window.localStorage.setItem(ACCESSIBILITY_KEY, JSON.stringify(s)); } catch (_) {}
+        try { window.localStorage.setItem(ACCESSIBILITY_KEY, JSON.stringify(s)); } catch (e) { console.warn('[CephalopodLab] accessibility storage write failed:', (e && e.name) || 'Error'); }
       }
       // Colorblind-aware palettes for the HUD bars + entity dots.
       // Source: ColorBrewer + IBM accessibility guidelines for safe contrast.
@@ -10969,7 +10969,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         } catch (_) { return {}; }
       }
       function saveAchievements(a) {
-        try { window.localStorage.setItem(ACHIEVEMENT_KEY, JSON.stringify(a)); } catch (_) {}
+        try { window.localStorage.setItem(ACHIEVEMENT_KEY, JSON.stringify(a)); } catch (e) { console.warn('[CephalopodLab] achievements storage write failed:', (e && e.name) || 'Error'); }
       }
       // Full achievement catalog: id → { title, condition desc, fact, citation }
       var ACHIEVEMENTS = {
@@ -11863,7 +11863,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         } catch (_) { return { volume: 0.5, muted: false }; }
       }
       function saveAudioSettings(s) {
-        try { window.localStorage.setItem(AUDIO_KEY, JSON.stringify(s)); } catch (_) {}
+        try { window.localStorage.setItem(AUDIO_KEY, JSON.stringify(s)); } catch (e) { console.warn('[CephalopodLab] audio settings storage write failed:', (e && e.name) || 'Error'); }
       }
 
       // ─── Persistent pearl-treasure inventory ───
@@ -11878,7 +11878,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
         } catch (_) { return { total: 0, byLandmark: {} }; }
       }
       function savePearls(p) {
-        try { window.localStorage.setItem(PEARL_KEY, JSON.stringify(p)); } catch (_) {}
+        try { window.localStorage.setItem(PEARL_KEY, JSON.stringify(p)); } catch (e) { console.warn('[CephalopodLab] pearls storage write failed:', (e && e.name) || 'Error'); }
       }
 
       // ─── Persistent leaderboard helpers ───
@@ -11898,7 +11898,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
       }
       function loadLegacyLeaderboard() { return clHuntReadRecordBook(LEGACY_LEADERBOARD_KEY); }
       function saveLeaderboard(lb) {
-        try { window.localStorage.setItem(LEADERBOARD_KEY,JSON.stringify(lb)); } catch (_) {}
+        try { window.localStorage.setItem(LEADERBOARD_KEY,JSON.stringify(lb)); } catch (e) { console.warn('[CephalopodLab] leaderboard storage write failed:', (e && e.name) || 'Error'); }
       }
       function clHuntRecordNumber(value) { return typeof value==='number'&&Number.isFinite(value)&&value>=0?Math.min(value,Number.MAX_SAFE_INTEGER):0; }
       function clHuntNormalizeRecord(record) {
@@ -14773,7 +14773,7 @@ function createCLHuntFish(T,index){
           var summary={species:species.name,speciesId:species.id,score:gameState.score,seconds:Math.round(gameNow/1000),
             reason:reason,seed:initialSeed,mode:diveSetup.mode,stats:Object.assign({},gameState.runStats),events:gameState.events.slice(),
             missionComplete:!!gameState.missionComplete,inkRemaining:gameState.inkReserves};
-          try{window.localStorage.setItem('allo.cephalopodlab.lastRun.v2',JSON.stringify(summary));}catch(e){}
+          try{window.localStorage.setItem('allo.cephalopodlab.lastRun.v2',JSON.stringify(summary));}catch(e){console.warn('[CephalopodLab] last-run storage write failed:', (e && e.name) || 'Error');}
           if(reason!=='left')setCL({huntLastRun:summary});
           if(show){renderStatsOverlay();statsOverlay.scrollTop=0;var title=statsOverlay.querySelector('#cl-dive-results-title');if(title)title.focus();clAnnounce('Dive ended. Review your results.');}
         }
@@ -16584,7 +16584,7 @@ function createCLHuntFish(T,index){
             ambientGain.connect(masterGain);
             ambientSource.start();
             audioEnabled = true;
-          } catch (_) { /* silent fail — no audio support */ }
+          } catch (e) { console.warn('[CephalopodLab] ambient audio init failed:', (e && e.name) || 'Error'); }
         }
         // Sound effect helpers
         function sfxBubble() {

@@ -10,26 +10,26 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const gem = readFileSync(resolve(process.cwd(), 'gemini_api_source.jsx'), 'utf8');
 const dp = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
 
 // ── Extract the REAL classifier + thrower from gemini_api ──
-const clsStart = gem.indexOf('const _classifyGeminiError = (err) => {');
-const clsEnd = gem.indexOf("return { kind: 'other', userMessage: msg || 'Unknown Gemini API error.', model: null };", clsStart);
-const clsTail = gem.indexOf('\n    };', clsEnd) + 7; // the FUNCTION's close, not the return object's
+const clsStart = indexOfOrThrow(gem, 'const _classifyGeminiError = (err) => {');
+const clsEnd = indexOfOrThrow(gem, "return { kind: 'other', userMessage: msg || 'Unknown Gemini API error.', model: null };", { from: clsStart });
+const clsTail = indexOfOrThrow(gem, '\n    };', { from: clsEnd }) + 7; // the FUNCTION's close, not the return object's
 // _isCanvasEnv is only consulted for user-facing WORDING inside the auth branch — kind is env-free.
 const _classifyGeminiError = new Function('_isCanvasEnv', gem.slice(clsStart, clsTail) + '\nreturn _classifyGeminiError;')(false);
 
-const twStart = gem.indexOf('const _throwClassified = (err, showBanner = true) => {');
-if (twStart < 0) throw new Error('typed thrower source anchor not found');
-const twEnd = gem.indexOf('\n    };', twStart) + 7;
+const twStart = indexOfOrThrow(gem, 'const _throwClassified = (err, showBanner = true) => {');
+const twEnd = indexOfOrThrow(gem, '\n    };', { from: twStart }) + 7;
 const mkThrower = new Function('_classifyGeminiError', '_showQuotaBanner', '_isCanvasEnv',
   gem.slice(twStart, twEnd) + '\nreturn _throwClassified;');
 
 // ── Extract the REAL pipeline predicates ──
-const btStart = dp.indexOf('var _isBurstQuotaErr = function (e) {');
-const btEnd = dp.indexOf('// Per-attempt gated call with breaker-aware retry.', btStart);
+const btStart = indexOfOrThrow(dp, 'var _isBurstQuotaErr = function (e) {');
+const btEnd = indexOfOrThrow(dp, '// Per-attempt gated call with breaker-aware retry.', { from: btStart });
 const { _isBurstQuotaErr, _isThrottleErr } = new Function(dp.slice(btStart, btEnd) + '\nreturn { _isBurstQuotaErr, _isThrottleErr };')();
 
 // ── Extract _geminiCall's REAL permanence decision (the classification → retry-path table) ──
@@ -48,8 +48,8 @@ const GC_ANCHOR = 'var _geminiCall = function(';
 const gcHits = dp.split(GC_ANCHOR).length - 1;
 if (gcHits !== 1) throw new Error('expected exactly 1 _geminiCall declaration, found ' + gcHits + ' — re-point this anchor before trusting the slice');
 const gcStart = dp.indexOf(GC_ANCHOR);;
-const pmStart = dp.indexOf('var isPermanent = err && (err.isAuth', gcStart);
-const pmEnd = dp.indexOf('if (isPermanent) {', pmStart);
+const pmStart = indexOfOrThrow(dp, 'var isPermanent = err && (err.isAuth', { from: gcStart });
+const pmEnd = indexOfOrThrow(dp, 'if (isPermanent) {', { from: pmStart });
 const decide = new Function('err', '_isBurstQuotaErr',
   dp.slice(pmStart, pmEnd) + '\nreturn { isPermanent, canvasAuthRetry: _canvasAuthRetry, burstQuota: _burstQuota };');
 

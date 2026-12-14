@@ -2,24 +2,19 @@
 // Fail-first check: NUTRITIONLAB_FILE=C:/tmp/sports_labs_1123/nutritionlab/start.js npx vitest run <this file>
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const FILE = process.env.NUTRITIONLAB_FILE || 'stem_lab/stem_tool_nutritionlab.js';
 const src = fs.readFileSync(FILE, 'utf8');
 const T = (key, fallback) => fallback;
 
 function slice(startTok, endTok) {
-  const a = src.indexOf(startTok);
-  if (a < 0) throw new Error('missing ' + startTok);
-  const b = src.indexOf(endTok, a);
-  if (b < 0) throw new Error('missing end ' + endTok);
-  return src.slice(a, b);
+  return sliceBetween(src, startTok, endTok, { file: FILE });
 }
 function arrayVar(name) {
-  const a = src.indexOf('var ' + name + ' = [');
-  if (a < 0) throw new Error('missing ' + name);
-  const b = src.indexOf('\n  ];', a);
+  const arrSrc = sliceBetween(src, 'var ' + name + ' = [', '\n  ];', { file: FILE, includeEnd: true });
   // eslint-disable-next-line no-new-func
-  return new Function('__alloT', src.slice(a, b) + '\n  ];\nreturn ' + name + ';')(T);
+  return new Function('__alloT', arrSrc + '\nreturn ' + name + ';')(T);
 }
 
 describe('crisis and helpline contacts are current', () => {

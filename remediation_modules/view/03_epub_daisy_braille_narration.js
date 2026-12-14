@@ -1046,6 +1046,17 @@ function _altFmtXhtmlFromHtml(html, opts) {
         }
       });
     });
+    // DPUB-ARIA 1.1 / EPUB 3.3 (EPUBCheck RSC-005/RSC-017, DAISY Ace aria-deprecated-role, Equal Access aria_role_valid):
+    // role="doc-footnote" is invalid on <li> and role="doc-endnote" is deprecated; strip both from <li>
+    // (preserving implicit listitem role) and place role="doc-endnotes" on an enclosing <section> if unmarked.
+    d.querySelectorAll('li[role]').forEach((li) => {
+      const r = String(li.getAttribute('role') || '').trim().toLowerCase();
+      if (r === 'doc-footnote' || r === 'doc-endnote') {
+        li.removeAttribute('role');
+        const sec = li.closest && li.closest('section');
+        if (sec && !sec.hasAttribute('role')) sec.setAttribute('role', 'doc-endnotes');
+      }
+    });
     d.querySelectorAll('link[rel~="stylesheet"][href]').forEach((link) => {
       const href = String(link.getAttribute('href') || '').trim();
       if (/^(?:https?:)?\/\//i.test(href)) link.remove();
@@ -1104,7 +1115,7 @@ function _altFmtXhtmlFromHtml(html, opts) {
     });
     xhtml = new XMLSerializer().serializeToString(d.documentElement).replace(/\sxmlns="([^"]+)"(?=[^<>]*\sxmlns="\1")/g, '');
   } catch (_) {
-    xhtml = String(html).replace(/<br>/g, '<br/>').replace(/<hr>/g, '<hr/>').replace(/<img([^>]*[^/])>/g, '<img$1/>').replace(/&nbsp;/g, '&#160;');
+    xhtml = String(html).replace(/(<li\b[^>]*?)\s+role=(["'])\s*doc-(?:footnote|endnote)\s*\2/gi, '$1').replace(/<br>/g, '<br/>').replace(/<hr>/g, '<hr/>').replace(/<img([^>]*[^/])>/g, '<img$1/>').replace(/&nbsp;/g, '&#160;');
   }
   // ALWAYS restore the XHTML namespace on the ROOT element. The old `!includes('xmlns')`
   // test was defeated by any child xmlns (one MathML or SVG equation), leaving the root

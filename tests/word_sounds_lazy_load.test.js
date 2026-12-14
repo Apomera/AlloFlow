@@ -16,6 +16,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 let anti;
 
@@ -41,8 +42,7 @@ describe('Word Sounds is lazy-loaded, not booted eagerly', () => {
     if (ready) {
       new Function('globalThis', 'module', readFileSync('word_sounds_readiness_contract.js', 'utf8'))({ window: host }, undefined);
     }
-    const start = anti.indexOf('const sharedWordSoundsUrl =');
-    const end = anti.indexOf('window.__alloRetryModule = function', start);
+    const sharedWordSoundsSlice = sliceBetween(anti, 'const sharedWordSoundsUrl =', 'window.__alloRetryModule = function', { file: 'AlloFlowANTI.txt' });
     const lazy = anti.split(/\r?\n/).find(line => line.includes('window.__alloLazyWordSounds ='));
     new Function('window', 'document', `
       const __alloBootstrappingModules = false, __alloDeferredModuleNames = {}, __alloModuleRegistry = {};
@@ -51,7 +51,7 @@ describe('Word Sounds is lazy-loaded, not booted eagerly', () => {
       const __alloPromoteModuleDeps = () => {}, localizeModuleUrl = url => url;
       const _alloBrowserDeliveryManifest = { assets: { 'word_sounds_shared_module.js': { integrity: 'sha384-+/aaBBcc1234' } } };
       const __alloBrowserDelivery = { configureScript: (script, url) => { script.src = url; } };
-      ${anti.slice(start, end)}
+      ${sharedWordSoundsSlice}
       ${lazy}
     `)(host, { createElement: () => ({}), head: { appendChild: script => scripts.push(script) } });
     expect(scripts).toHaveLength(0);
@@ -103,7 +103,7 @@ describe('every path that renders the player also triggers the load', () => {
     // isWordSoundsMode, the effect above stops covering every entry point.
     const render = anti.split(/\r?\n/).find((l) => /const WS = window\.AlloModules && window\.AlloModules\.WordSoundsModal/.test(l));
     expect(render, 'render site not found — re-check the lazy trigger').toBeTruthy();
-    const idx = anti.indexOf(render);
+    const idx = indexOfOrThrow(anti, render, { file: 'AlloFlowANTI.txt' });
     const gate = anti.slice(Math.max(0, idx - 400), idx);
     expect(gate, 'the modal must remain gated behind isWordSoundsMode').toMatch(/\{isWordSoundsMode &&/);
   });
@@ -122,9 +122,9 @@ describe('every path that renders the player also triggers the load', () => {
     // specifically — several other modules have their own loading fallbacks.
     // The setup screen's own stub (WordSoundsGenerator) now uses the same
     // name, so anchor on the card at the modal's render site.
-    const site = anti.indexOf('const WS = window.AlloModules && window.AlloModules.WordSoundsModal');
+    const site = indexOfOrThrow(anti, 'const WS = window.AlloModules && window.AlloModules.WordSoundsModal', { file: 'AlloFlowANTI.txt' });
     expect(site, 'render site not found').toBeGreaterThan(0);
-    const idx = anti.indexOf("loading_module', { name: 'Word Sounds' }", site);
+    const idx = indexOfOrThrow(anti, "loading_module', { name: 'Word Sounds' }", { from: site, file: 'AlloFlowANTI.txt' });
     expect(idx, 'Word Sounds loading fallback not found').toBeGreaterThan(0);
     // Same block: the modal's props sit between the two, then the failed check.
     expect(idx - site, 'the fallback must belong to the modal render site').toBeLessThan(20000);
@@ -135,7 +135,7 @@ describe('every path that renders the player also triggers the load', () => {
       .toMatch(/setIsWordSoundsMode\(false\)/);
     // The card also has a "could not load" state. Close must show in both:
     // it may not sit behind either branch of the failed check.
-    const close = card.slice(0, card.indexOf('common.close'));
+    const close = card.slice(0, indexOfOrThrow(card, 'common.close', { file: 'AlloFlowANTI.txt', label: 'loading card' }));
     const button = close.slice(close.lastIndexOf('<button'));
     expect(button, 'Close is the button that exits the mode').toMatch(/setIsWordSoundsMode\(false\)/);
     expect(close.slice(close.lastIndexOf('\n')), 'Close must not depend on the load state').not.toMatch(/wsLoadFailed/);

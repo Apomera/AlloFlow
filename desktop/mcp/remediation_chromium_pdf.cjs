@@ -6,7 +6,9 @@
  * and PDF/UA-1 & PDF/UA-2 incremental-update finalization to remediation_pdf_core.cjs.
  */
 
+const crypto = require('crypto');
 const Core = require('./remediation_pdf_core.cjs');
+const AcroFormOverlay = require('./remediation_acroform_overlay.cjs');
 
 async function renderHtmlToTaggedPdf(browser, html, opts) {
   const o = opts || {};
@@ -28,8 +30,20 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     : (rawPdfUa === 2 || rawPdfUa === '2' || rawPdfUa === 'ua2'
       ? 2
       : (rawPdfUa === 'auto' ? 'auto' : 1));
-  const timeout = Number.isFinite(Number(o.timeoutMs)) ? Math.max(5000, Number(o.timeoutMs)) : 30000;
+  const htmlBytes = Buffer.byteLength(String(html || ''), 'utf8');
+  const envTimeout = Number(process.env.ALLOFLOW_MCP_CHROMIUM_PDF_TIMEOUT_MS);
+  const defaultTimeout = Math.min(300000, Math.max(60000, 30000 + Math.ceil(htmlBytes / (256 * 1024)) * 15000));
+  const hasExplicitTimeout = o.timeoutMs !== undefined && o.timeoutMs !== null && o.timeoutMs !== '' && Number.isFinite(Number(o.timeoutMs));
+  const timeout = hasExplicitTimeout
+    ? Math.max(5000, Number(o.timeoutMs))
+    : (Number.isFinite(envTimeout) && envTimeout >= 5000 ? Math.min(300000, envTimeout) : defaultTimeout);
 
+  const wantsInteractiveForms = o.interactiveForms !== false && AcroFormOverlay.hasInteractiveFormControls(mathInstrumented.html);
+  const acroDeps = wantsInteractiveForms
+    ? AcroFormOverlay.resolveAcroFormDependencies({ fontBytes: o.acroFormFontBytes, fontPath: o.acroFormFontPath })
+    : null;
+  const acroNonce = acroDeps ? crypto.randomBytes(6).toString('hex') : null;
+  let acroInstrumentation = { fields: [], skippedCount: 0, truncated: false };
   let context;
   let blockedNetworkRequests = 0;
   let rawPdf;
@@ -90,6 +104,12 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     const page = await raceBounded(context.newPage(), 'page creation');
     await raceBounded(page.setContent(mathInstrumented.html, { waitUntil: 'load', timeout }), 'setContent');
     await raceBounded(page.emulateMedia({ media: 'print', colorScheme: 'light', reducedMotion: 'reduce' }), 'emulateMedia');
+    if (acroDeps && acroNonce) {
+      acroInstrumentation = await raceBounded(
+        AcroFormOverlay.instrumentFormControlsInPage(page, acroNonce, { maxWidgets: o.maxAcroFormWidgets }),
+        'acroform instrumentation',
+      );
+    }
     rawPdf = await raceBounded(
       page.pdf({
         format: 'Letter',
@@ -116,7 +136,31 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     throw new Error('Chromium returned PDF bytes without the required tagged-PDF structural markers.');
   }
 
-  const finalized = Core.finalizeTaggedPdfBytes(rawPdf, {
+  let acroFormOverlay = {
+    enabled: Boolean(acroDeps),
+    widgetCount: 0,
+    radioGroupCount: 0,
+    skippedCount: acroInstrumentation.skippedCount || 0,
+    truncated: Boolean(acroInstrumentation.truncated),
+    duplicateSentinelsRemoved: 0,
+  };
+  let preFinalizePdf = rawPdf;
+  if (acroDeps && acroNonce && Array.isArray(acroInstrumentation.fields) && acroInstrumentation.fields.length) {
+    const overlaid = await AcroFormOverlay.overlayAcroFormWidgets(
+      rawPdf,
+      acroInstrumentation.fields,
+      acroNonce,
+      acroDeps,
+    );
+    preFinalizePdf = overlaid.bytes;
+    acroFormOverlay = Object.assign(acroFormOverlay, {
+      widgetCount: overlaid.widgetCount,
+      radioGroupCount: overlaid.radioGroupCount,
+      duplicateSentinelsRemoved: overlaid.duplicateSentinelsRemoved || 0,
+    });
+  }
+
+  const finalized = Core.finalizeTaggedPdfBytes(preFinalizePdf, {
     title: prepared.title,
     subject: typeof o.subject === 'string' ? o.subject : '',
     pdfuaPart,
@@ -136,7 +180,8 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
     title: prepared.title,
     lang: prepared.lang,
     structuralMarkers: markers,
-    pdfUaFinalization: finalized.summary,
+    pdfUaFinalization: Object.assign({}, finalized.summary, { acroFormOverlay }),
+    acroFormOverlay,
     blockedNetworkRequests,
     networkPolicy: 'deny',
   };
@@ -144,4 +189,6 @@ async function renderHtmlToTaggedPdf(browser, html, opts) {
 
 module.exports = Object.assign({}, Core, {
   renderHtmlToTaggedPdf,
+  hasInteractiveFormControls: AcroFormOverlay.hasInteractiveFormControls,
+  MAX_ACROFORM_WIDGETS: AcroFormOverlay.MAX_ACROFORM_WIDGETS,
 });

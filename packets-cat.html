@@ -196,8 +196,8 @@
         <button type="button" class="btn" id="cat-next-pool">Try next pool</button>
         <button type="button" class="btn btn-text" id="cat-open-btn">Open a file I made</button>
         <button type="button" class="btn btn-text" id="cat-local-pool-btn">Use a local pool JSON</button>
-        <input type="file" id="cat-open-file" accept=".html,text/html" hidden>
-        <input type="file" id="cat-local-pool-file" accept=".json,application/json" hidden>
+        <input type="file" id="cat-open-file" accept=".html,text/html" aria-label="Reopen a saved Word Reading Check HTML file" hidden>
+        <input type="file" id="cat-local-pool-file" accept=".json,application/json" aria-label="Load a local Word Reading Check word pool JSON file" hidden>
       </p>
       <p id="cat-setup-said" class="hint" role="status"></p>
 
@@ -254,7 +254,7 @@
       </p>
       <details class="sc-shortcuts-box" id="cat-shortcuts" hidden>
         <summary>Keyboard shortcuts</summary>
-        <p class="hint">T: Start or stop timer · R: Hear word · 1 or Q: Quick (&lt; 2.5 s) · 2 or S: Slow (2.5+ s) · 3 or M: Missed · Z: Undo last word.</p>
+        <p class="hint">T: Start or stop timer · R: Hear word · L: Slow audio (0.75×) · 1 or Q: Quick (&lt; 2.5 s) · 2 or S: Slow (2.5+ s) · 3 or M: Missed · Z: Undo last word.</p>
       </details>
     </section>
 

@@ -2,13 +2,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { React, ReactDOMClient, makeCtx, resetStemLab, loadTool } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url), THREE = require('../vendor/three-r128/three.min.js');
 const source = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8');
-const entryStart = source.indexOf('          // Free Build is immediately interactive.');
-const entryEnd = source.indexOf('          // Reset undo stacks on lesson load', entryStart);
-if (entryStart < 0 || entryEnd < entryStart) throw Error('Missing production entry block');
-const enter = new Function('engine', 'lesson', source.slice(entryStart, entryEnd));
+const enter = new Function('engine', 'lesson', sliceBetween(source, '          // Free Build is immediately interactive.', '          // Reset undo stacks on lesson load', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'Free Build entry block' }));
 
 describe('Free Build arrives ready for direct input', () => {
   function fixture() {
@@ -46,10 +44,7 @@ describe('Free Build arrives ready for direct input', () => {
 // Reuse the existing mounted core fixture; all UI under test comes from the
 // current registered production module, not report scripts or copied markup.
 const fixtureSource = readFileSync('tests/geometry_world_discoverability.test.js', 'utf8');
-const fixtureStart = fixtureSource.indexOf('function makeThreeStub() {');
-const fixtureEnd = fixtureSource.indexOf("describe('mounted affordances'", fixtureStart);
-if (fixtureStart < 0 || fixtureEnd < fixtureStart) throw Error('Missing mounted discoverability fixture');
-const fixtures = new Function('document', 'React', 'ReactDOMClient', 'makeCtx', fixtureSource.slice(fixtureStart, fixtureEnd) + '\nreturn {makeThreeStub,fakeEngine,mountTool};')(document, React, ReactDOMClient, makeCtx);
+const fixtures = new Function('document', 'React', 'ReactDOMClient', 'makeCtx', sliceBetween(fixtureSource, 'function makeThreeStub() {', "describe('mounted affordances'", { file: 'tests/geometry_world_discoverability.test.js', label: 'mounted discoverability fixture' }) + '\nreturn {makeThreeStub,fakeEngine,mountTool};')(document, React, ReactDOMClient, makeCtx);
 let cfg, mounted;
 const originalWidth = window.innerWidth;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;

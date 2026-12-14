@@ -1,22 +1,22 @@
 import {beforeAll,describe,it,expect,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
+import {sliceBetween} from './helpers/anchored_slice.js';
 
 const source=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
 const fixtureSource=readFileSync('tests/geometry_world_placement_transaction.test.js','utf8');
 let THREE,makeFixture;
 beforeAll(()=>{
  const exports={};new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(exports,{exports});THREE=exports;window.THREE=THREE;
- const makeShape=new Function(source.slice(source.indexOf('  function createShapeGeometry('),source.indexOf('  // Format fractional volume for display'))+'\nreturn createShapeGeometry;')();
- const helpers=fixtureSource.slice(fixtureSource.indexOf('function engineFunction('),fixtureSource.indexOf('\nfunction seed('));
+ const makeShape=new Function(sliceBetween(source,'  function createShapeGeometry(','  // Format fractional volume for display',{file:'stem_lab/stem_tool_geometryworld.js',label:'createShapeGeometry'})+'\nreturn createShapeGeometry;')();
+ const helpers=sliceBetween(fixtureSource,'function engineFunction(','\nfunction seed(',{file:'tests/geometry_world_placement_transaction.test.js',label:'engineFunction fixture'});
  const base=new Function('source','THREE','makeShape','vi',helpers+'\nreturn fixture;')(source,THREE,makeShape,vi);
  makeFixture=()=>{
   const f=base(),engine=f.engine;
   engine._worldActive=true;engine._modalState={};engine.releaseInput=vi.fn();
-  const start=source.indexOf('        // Atomic student construction:'),end=source.indexOf('        // End bounded drawing previews.',start);
-  if(start<0 || end<0)throw Error('Production drawing implementation is not installed');
-  const history=source.slice(source.indexOf('        var MAX_UNDO = 200;'),source.indexOf('        engine.undo = function()'));
+  const construction=sliceBetween(source,'        // Atomic student construction:','        // End bounded drawing previews.',{file:'stem_lab/stem_tool_geometryworld.js',label:'atomic construction'});
+  const history=sliceBetween(source,'        var MAX_UNDO = 200;','        engine.undo = function()',{file:'stem_lab/stem_tool_geometryworld.js',label:'undo history'});
   const deps={engine,THREE,MAX_BLOCKS:1500,BLOCK_TYPES:[{id:'stone',color:0x998877},{id:'wood',color:0x886644}],BLOCK_SHAPES:[{id:'cube'},{id:'halfB'},{id:'halfA'},{id:'quarter'}],createShapeGeometry:makeShape,upd:(k,v)=>f.updates.push({key:k,value:v}),announceToSR:f.effects.sr,__alloT:(k,fb)=>(fb==null?k:fb)};
-  new Function(...Object.keys(deps),history+source.slice(start,end))(...Object.values(deps));
+  new Function(...Object.keys(deps),history+construction)(...Object.values(deps));
   return f;
  };
 });
@@ -54,8 +54,7 @@ describe('bounded Line / Floor / Wall drawing',()=>{
   const f=makeFixture(),e=f.engine,ground=place(f,block(0,0,0));ground.userData._lessonBlock=true;ground.updateMatrixWorld(true);e._undoStack=[];e.raycaster=new THREE.Raycaster();e.raycaster.far=8;
   e.camera.position.set(.5,40,.5);e.camera.lookAt(.5,.5,.5);e.camera.updateMatrixWorld(true);e.setDrawMode('floor');
   if(view==='focused')e._creationFocus={manual:false,lesson:e._currentLesson};else e._viewPreset=view;
-  const pointerStart=source.indexOf('        function drawingPointerCell('),pointerEnd=source.indexOf("        canvas.addEventListener('pointerdown'",pointerStart);
-  const pointer=new Function('canvas','engine','THREE',source.slice(pointerStart,pointerEnd)+'return drawingPointerCell;')({getBoundingClientRect:()=>({left:100,top:50,width:800,height:600})},e,THREE);
+  const pointer=new Function('canvas','engine','THREE',sliceBetween(source,'        function drawingPointerCell(',"        canvas.addEventListener('pointerdown'",{file:'stem_lab/stem_tool_geometryworld.js',label:'drawingPointerCell'})+'return drawingPointerCell;')({getBoundingClientRect:()=>({left:100,top:50,width:800,height:600})},e,THREE);
   expect(pointer({clientX:500,clientY:350},false)).toEqual({x:0,y:1,z:0});expect(e.drawingHitAt().distance).toBeCloseTo(39);expect(e.drawAtCrosshair()).toBe(true);expect(e._drawStart).toEqual({x:0,y:1,z:0});expect(e.raycaster.far).toBe(8);
   e.setDrawMode('single');expect(e.getDrawingReach()).toBe(8);const before=Object.keys(e.blocks);expect(e.interactAtCrosshair('place')).toBeNull();expect(Object.keys(e.blocks)).toEqual(before);
  });

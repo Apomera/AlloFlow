@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const WATER_CYCLE_PATHS = [
   'stem_lab/stem_tool_watercycle.js',
@@ -11,19 +12,13 @@ function sourceFor(filePath) {
 }
 
 function regionBetween(source, startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  expect(start, `missing start marker: ${startMarker}`).toBeGreaterThanOrEqual(0);
-  const end = source.indexOf(endMarker, start + startMarker.length);
-  expect(end, `missing end marker after ${startMarker}: ${endMarker}`).toBeGreaterThan(start);
-  return source.slice(start, end);
+  return sliceBetween(source, startMarker, endMarker, { label: `${startMarker}..${endMarker}` });
 }
 
 function functionRegion(source, functionName) {
   const marker = `function ${functionName}(`;
-  const start = source.indexOf(marker);
-  expect(start, `missing function: ${functionName}`).toBeGreaterThanOrEqual(0);
-  const bodyStart = source.indexOf('{', start + marker.length);
-  expect(bodyStart, `missing body for function: ${functionName}`).toBeGreaterThan(start);
+  const start = indexOfOrThrow(source, marker, { label: functionName });
+  const bodyStart = indexOfOrThrow(source, '{', { from: start + marker.length, label: `${functionName} body` });
 
   let depth = 0;
   let quote = '';
@@ -80,20 +75,17 @@ function assignmentRegion(source, variableName) {
   const match = declarationPattern.exec(source);
   expect(match, `missing assignment for ${variableName}`).not.toBeNull();
   const start = match.index;
-  const end = source.indexOf(';', start);
-  expect(end, `missing assignment terminator for ${variableName}`).toBeGreaterThan(start);
+  const end = indexOfOrThrow(source, ';', { from: start, label: `assignment terminator for ${variableName}` });
   return source.slice(start, end + 1);
 }
 
 describe('Water Cycle 2D process-evidence visuals', () => {
   it.each(WATER_CYCLE_PATHS)('%s exposes the active process and existing land-routing evidence', (filePath) => {
     const source = sourceFor(filePath);
-    const canvasId = source.indexOf('id: "wcCanvas"');
-    expect(canvasId, 'missing wcCanvas').toBeGreaterThanOrEqual(0);
+    const canvasId = indexOfOrThrow(source, 'id: "wcCanvas"', { file: filePath, label: 'wcCanvas' });
     const canvasStart = source.lastIndexOf('React.createElement("canvas", {', canvasId);
-    const canvasEnd = source.indexOf("journeyView === '3d' && React.createElement(\"p\"", canvasId);
+    const canvasEnd = indexOfOrThrow(source, "journeyView === '3d' && React.createElement(\"p\"", { from: canvasId, file: filePath, label: '2D canvas end' });
     expect(canvasStart, 'missing 2D canvas start').toBeGreaterThanOrEqual(0);
-    expect(canvasEnd, 'missing 2D canvas end').toBeGreaterThan(canvasId);
     const canvasMarkup = source.slice(canvasStart, canvasEnd);
 
     [

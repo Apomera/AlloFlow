@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { parseExpressionAt } from 'acorn';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_spacestation.js', 'utf8');
 const vendor = {};
@@ -18,7 +19,7 @@ function expression(start) {
 function namedFunction(name) { return expression(source.indexOf('function ' + name + '(')); }
 const geometryFactory = new Function('return ' + namedFunction('issArmHandGeometry'))();
 const capture = new Function('return ' + namedFunction('issGrappleCapture'))();
-const armMath = new Function(source.slice(source.indexOf('  var ISS_GM ='), source.indexOf('  function issTransferPlan(')) +
+const armMath = new Function(sliceBetween(source, '  var ISS_GM =', '  function issTransferPlan(', { file: 'stem_lab/stem_tool_spacestation.js' }) +
   '\nreturn {pose:issMapArmPose,target:issMapArmTarget,step:issMapArmStep};')();
 const resources = new Set();
 function keep(resource) {
@@ -183,9 +184,8 @@ describe('conceptual grapple capture sequence', () => {
   });
 });
 
-const assemblyStart = source.indexOf('          var armMat =');
-const assemblyEnd = source.indexOf('          function updateArm()', assemblyStart);
-if (assemblyStart < 0 || assemblyEnd < assemblyStart) throw new Error('Robotic arm assembly block missing');
+const assemblyStart = indexOfOrThrow(source, '          var armMat =', { file: 'stem_lab/stem_tool_spacestation.js' });
+const assemblyEnd = indexOfOrThrow(source, '          function updateArm()', { from: assemblyStart, file: 'stem_lab/stem_tool_spacestation.js' });
 function armFixture() {
   const context = {
     THREE, ISS_TRUSS_Y: .9, scene: new THREE.Scene(), station: new THREE.Group(),
@@ -267,11 +267,10 @@ describe('robotic hand renderer integration', () => {
   it('releases the private hand geometry and material with normal scene cleanup', () => {
     const context = armFixture(), disposed = [];
     for (const resource of [context.armHand.geometry, context.armHand.material]) resource.addEventListener('dispose', () => disposed.push(resource.uuid));
-    const start = source.indexOf('var geometries = new Set()', assemblyEnd);
-    const end = source.indexOf('renderer.dispose();', start) + 'renderer.dispose();'.length;
-    if (start < 0 || end < start) throw new Error('Station resource cleanup missing');
+    const cleanupStart = indexOfOrThrow(source, 'var geometries = new Set()', { from: assemblyEnd, file: 'stem_lab/stem_tool_spacestation.js' });
+    const cleanupEnd = indexOfOrThrow(source, 'renderer.dispose();', { from: cleanupStart, file: 'stem_lab/stem_tool_spacestation.js' }) + 'renderer.dispose();'.length;
     context.planetScene = new THREE.Scene(); context.renderer = { dispose: vi.fn() };
-    runInNewContext(source.slice(start, end), context);
+    runInNewContext(source.slice(cleanupStart, cleanupEnd), context);
     expect(disposed).toHaveLength(2); expect(new Set(disposed).size).toBe(2);
     expect(context.renderer.dispose).toHaveBeenCalledOnce();
   });
@@ -302,8 +301,8 @@ function cameraFixture(aspect = 1.6) {
   runInNewContext(['applyCameraPose', 'updateGrappleEnvelope', 'syncGrappleCamera', 'settleCameraFit',
     'cancelCameraTween', 'moveCamera', 'onKey'].map(namedFunction).join('\n'), context);
   for (const key of ['_issCameraOrbit', '_issCameraZoom', '_issCameraPan', '_issSetView', '_issFitCamera', '_issFocusModule']) {
-    const start = source.indexOf('cv.' + key + ' = function');
-    runInNewContext('cv.' + key + ' = ' + expression(source.indexOf('function', start)) + ';', context);
+    const start = indexOfOrThrow(source, 'cv.' + key + ' = function', { file: 'stem_lab/stem_tool_spacestation.js' });
+    runInNewContext('cv.' + key + ' = ' + expression(indexOfOrThrow(source, 'function', { from: start, file: 'stem_lab/stem_tool_spacestation.js' })) + ';', context);
   }
   return context;
 }

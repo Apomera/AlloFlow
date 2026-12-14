@@ -2,15 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const THREE = createRequire(import.meta.url)(resolve('vendor/three-r128/three.min.js'));
 const source = readFileSync(process.env.DINO_HIGHLIGHT_SOURCE || resolve('stem_lab/stem_tool_dinolab.js'), 'utf8');
 
 function productionFunction(name) {
-  const start = source.indexOf('  function ' + name + '(');
-  if (start < 0) throw new Error('Missing production function: ' + name);
-  const end = source.indexOf('\n  function ', start + 1);
-  return new Function(source.slice(start, end) + '\nreturn ' + name + ';')();
+  const body = sliceBetween(source, '  function ' + name + '(', '\n  function ', { file: 'stem_lab/stem_tool_dinolab.js', label: name });
+  return new Function(body + '\nreturn ' + name + ';')();
 }
 
 const glintShading = productionFunction('dinoGlintShading');
@@ -26,11 +25,9 @@ function shaderFor(type) {
 }
 
 function eyeMaterials(fallback = false) {
-  const start = source.indexOf('            var irisColor =');
-  const end = source.indexOf('            var mouthMat =', start);
-  if (start < 0 || end < 0) throw new Error('Missing production eye material block');
+  const block = sliceBetween(source, '            var irisColor =', '            var mouthMat =', { file: 'stem_lab/stem_tool_dinolab.js', label: 'eye material block' });
   const types = fallback ? { ...THREE, MeshStandardMaterial: undefined, MeshPhysicalMaterial: undefined } : THREE;
-  return new Function('THREE', 'dinoIrisShading', 'dinoGlintShading', source.slice(start, end) +
+  return new Function('THREE', 'dinoIrisShading', 'dinoGlintShading', block +
     '\nreturn { eyeMat, eyePupilMat, eyeGlintMat, corneaMat };')(types, irisShading, glintShading);
 }
 

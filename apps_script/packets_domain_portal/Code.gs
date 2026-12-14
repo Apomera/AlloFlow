@@ -28,7 +28,7 @@
  *      never written into submission files.
  */
 
-var PORTAL_VERSION = 4;
+var PORTAL_VERSION = 6;
 var PORTAL_FOLDER_NAME = 'AlloFlow Class Mailbox';
 var MAX_PORTAL_PACK_CHARS = 8 * 1024 * 1024;
 var MAX_PORTAL_SUBMISSION_CHARS = 2 * 1024 * 1024;
@@ -354,25 +354,96 @@ function listPortalPacks() {
       packFiles.push(f);
     }
   }
+  var baseUrl = portalServiceUrl_();
   var packs = [];
   for (var i = 0; i < packFiles.length && packs.length < 100; i++) {
     try {
       var rec = portalSafeParse_(packFiles[i].getBlob().getDataAsString('UTF-8'));
       if (!rec || typeof rec !== 'object') continue;
       var pid = String(rec.packId || packFiles[i].getName().replace(/^pack-|\.json$/g, ''));
+      var closed = portalIsClosed_(rec);
+      var kVal = String(rec.k || rec.secret || '');
+      var url = (!closed && kVal)
+        ? (baseUrl ? (baseUrl + '?id=' + encodeURIComponent(pid) + '&k=' + encodeURIComponent(kVal))
+          : ('?id=' + encodeURIComponent(pid) + '&k=' + encodeURIComponent(kVal)))
+        : '';
       packs.push({
         packId: pid,
         title: String(rec.title || pid).slice(0, 120),
         createdAt: rec.createdAt || '',
         expiresAt: rec.expiresAt || '',
-        closed: portalIsClosed_(rec),
+        closed: closed,
         revoked: rec.revoked === true,
-        submissions: subCounts[pid] || 0
+        submissions: subCounts[pid] || 0,
+        studentUrl: url
       });
     } catch (e) {}
   }
   packs.sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
   return { ok: true, packs: packs };
+}
+
+function extendPortalPack(packId, addDays) {
+  var owner = portalVerifyOwner_();
+  if (!owner.ok) return { ok: false, e: owner.e };
+  if (!portalValidPackId_(packId)) return { ok: false, e: 'bad-request' };
+  var found = portalReadPackFile_(packId);
+  if (!found) return { ok: false, e: 'no-pack' };
+  var days = Math.max(1, Math.min(30, Math.round(Number(addDays) || 7)));
+  var curMs = found.rec.expiresAt && isFinite(Date.parse(found.rec.expiresAt)) ? Date.parse(found.rec.expiresAt) : 0;
+  var baseMs = Math.max(Date.now(), curMs);
+  var nextExp = new Date(baseMs + days * 86400000).toISOString();
+  found.rec.expiresAt = nextExp;
+  found.rec.revoked = false;
+  delete found.rec.revokedAt;
+  found.file.setContent(JSON.stringify(found.rec));
+  var kVal = String(found.rec.k || found.rec.secret || '');
+  var baseUrl = portalServiceUrl_();
+  var url = kVal
+    ? (baseUrl ? (baseUrl + '?id=' + encodeURIComponent(packId) + '&k=' + encodeURIComponent(kVal))
+      : ('?id=' + encodeURIComponent(packId) + '&k=' + encodeURIComponent(kVal)))
+    : '';
+  return { ok: true, packId: packId, expiresAt: nextExp, revoked: false, studentUrl: url };
+}
+
+function portalExtractCodeName_(text, ext) {
+  var raw = String(text || '').replace(/^\uFEFF/, '');
+  if (!raw) return '';
+  if (ext === 'json') {
+    var obj = portalSafeParse_(raw);
+    if (!obj || typeof obj !== 'object') return '';
+    var cand = obj.studentName || obj.learner || (obj.takeHomeResult && (obj.takeHomeResult.learner || obj.takeHomeResult.learnerName)) || '';
+    return String(cand || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
+  }
+  // CSV: read learner column from header + first data row (never email addresses)
+  var lines = raw.split(/\r?\n/);
+  if (lines.length < 2) return '';
+  function splitRow(ln) {
+    var cols = [], cur = '', inQ = false;
+    for (var i = 0; i < ln.length; i++) {
+      var ch = ln.charAt(i);
+      if (inQ) {
+        if (ch === '"' && ln.charAt(i + 1) === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else if (ch === '"') inQ = true;
+      else if (ch === ',') { cols.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    cols.push(cur);
+    return cols;
+  }
+  var hdr = splitRow(lines[0]).map(function (c) { return String(c || '').replace(/^'/, '').trim().toLowerCase(); });
+  var idx = hdr.indexOf('learner');
+  if (idx < 0) return '';
+  for (var r = 1; r < lines.length && r < 6; r++) {
+    var ln = String(lines[r] || '').trim();
+    if (!ln || ln.charAt(0) === '#') continue;
+    var row = splitRow(ln);
+    var val = String(row[idx] || '').replace(/^'/, '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
+    if (val) return val;
+  }
+  return '';
 }
 
 function revokePortalPack(packId) {
@@ -399,13 +470,22 @@ function listPortalSubmissions(packId) {
     var f = files.next();
     var name = String(f.getName() || '');
     if (!SUBMISSION_FILE_RE.test(name) || name.indexOf(prefix) !== 0) continue;
+    var ext = name.slice(-4) === '.csv' ? 'csv' : 'json';
     var created = '';
     try { created = f.getDateCreated ? f.getDateCreated().toISOString() : ''; } catch (e) {}
     var bytes = 0;
     try { bytes = f.getSize ? f.getSize() : 0; } catch (e) {}
+    var codeName = '';
+    try {
+      var preview = f.getBlob ? f.getBlob().getDataAsString('UTF-8') : '';
+      if (preview && preview.length <= MAX_PORTAL_SUBMISSION_CHARS) {
+        codeName = portalExtractCodeName_(preview.slice(0, 4096), ext);
+      }
+    } catch (e) {}
     out.push({
       fileName: name,
-      ext: name.slice(-4) === '.csv' ? 'csv' : 'json',
+      ext: ext,
+      codeName: codeName,
       createdAt: created,
       bytes: bytes
     });

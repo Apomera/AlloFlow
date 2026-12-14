@@ -23,6 +23,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
 
@@ -30,8 +31,8 @@ describe('a probe knows whose record it belongs in', () => {
   it('the setup screen collects a student for assessment runs', () => {
     const src = read('word_sounds_setup_source.jsx');
     expect(src, 'assessment mode needs a student field').toMatch(/probe_student/);
-    const start = src.indexOf('const probeOptions = isAssessment');
-    const end = src.indexOf('const sessionConfig =', start);
+    const start = indexOfOrThrow(src, 'const probeOptions = isAssessment');
+    const end = indexOfOrThrow(src, 'const sessionConfig =', { from: start });
     const probeOptions = src.slice(start, end);
     expect(probeOptions).toContain('isProbe: true');
     expect(probeOptions).toContain('activity: probeActivitySel');
@@ -48,9 +49,9 @@ describe('a probe knows whose record it belongs in', () => {
 
   it('the host sets the target from that value, including to null', () => {
     const src = read('AlloFlowANTI.txt');
-    const idx = src.indexOf('setIsProbeMode(_isProbe);');
+    const idx = indexOfOrThrow(src, 'setIsProbeMode(_isProbe);');
     expect(idx, 'onStartGame probe branch not found').toBeGreaterThan(0);
-    const block = src.slice(idx, src.indexOf('let initialActivity;', idx));
+    const block = src.slice(idx, indexOfOrThrow(src, 'let initialActivity;', { from: idx }));
     expect(block, 'a probe launch must set the target student explicitly')
       .toMatch(/setProbeTargetStudent\(\s*\(probeOptions && probeOptions\.student\) \|\| null,?\s*\)/);
   });
@@ -60,8 +61,8 @@ describe('a probe knows whose record it belongs in', () => {
     // onStartGame and relies on the selector's value surviving. Clearing here
     // on every launch would break banking for that flow instead.
     const src = read('AlloFlowANTI.txt');
-    const idx = src.indexOf('setIsProbeMode(_isProbe);');
-    const block = src.slice(idx, src.indexOf('let initialActivity;', idx));
+    const idx = indexOfOrThrow(src, 'setIsProbeMode(_isProbe);');
+    const block = src.slice(idx, indexOfOrThrow(src, 'let initialActivity;', { from: idx }));
     expect(block, 'the write must be guarded by if (_isProbe)').toMatch(/if \(_isProbe\) \{[\s\S]*?setProbeTargetStudent\(/);
   });
 
@@ -77,8 +78,8 @@ describe('a probe knows whose record it belongs in', () => {
 
   it('portable resources stay anonymous and anonymous reopens clear stale targets', () => {
     const src = read('AlloFlowANTI.txt');
-    const resourceStart = src.indexOf('const wordSoundsResource = {');
-    const resourceEnd = src.indexOf('setGeneratedContent(wordSoundsResource);', resourceStart);
+    const resourceStart = indexOfOrThrow(src, 'const wordSoundsResource = {');
+    const resourceEnd = indexOfOrThrow(src, 'setGeneratedContent(wordSoundsResource);', { from: resourceStart });
     const resource = src.slice(resourceStart, resourceEnd);
     expect(resource).not.toMatch(/probeStudent\s*:/);
     expect(resource).not.toMatch(/learnerId\s*:/);
@@ -88,11 +89,11 @@ describe('a probe knows whose record it belongs in', () => {
     // The resource-reopen branch moved into misc_handlers during the
     // 2026-08-22 modularization; the sync hydrator below stayed in the host.
     const handlers = read('misc_handlers_source.jsx');
-    const reopenStart = handlers.indexOf("if (item.type === 'word-sounds') {");
-    const reopenEnd = handlers.indexOf("if (item.type === 'adventure'", reopenStart);
+    const reopenStart = indexOfOrThrow(handlers, "if (item.type === 'word-sounds') {");
+    const reopenEnd = indexOfOrThrow(handlers, "if (item.type === 'adventure'", { from: reopenStart });
     expect(handlers.slice(reopenStart, reopenEnd)).toContain('setProbeTargetStudent(null)');
-    const syncStart = src.indexOf('const hydrateWordSoundsFromSync =');
-    const syncEnd = src.indexOf('// Hydration safety net.', syncStart);
+    const syncStart = indexOfOrThrow(src, 'const hydrateWordSoundsFromSync =');
+    const syncEnd = indexOfOrThrow(src, '// Hydration safety net.', { from: syncStart });
     expect(src.slice(syncStart, syncEnd)).toContain('setProbeTargetStudent(null)');
   });
 
@@ -122,7 +123,7 @@ describe('items per minute means one thing', () => {
     const src = moduleSrc();
     expect(src, 'the panel must not divide total attempts by time')
       .not.toMatch(/Math\.round\(\(total \/ totalTime\) \* 60 \* 10\) \/ 10/);
-    const payload = src.slice(src.indexOf('const buildProbePayload'), src.indexOf('const emitProbeComplete'));
+    const payload = sliceBetween(src, 'const buildProbePayload', 'const emitProbeComplete');
     expect(payload).toContain('itemsPerMin: Math.round((correct / elapsedMinutes) * 10) / 10');
   });
 
@@ -136,10 +137,10 @@ describe('items per minute means one thing', () => {
 
   it('the panel payload carries elapsed, like the other two', () => {
     const src = moduleSrc();
-    const idx = src.indexOf('const finishProbe = () => {');
+    const idx = indexOfOrThrow(src, 'const finishProbe = () => {');
     expect(idx, 'finishProbe not found').toBeGreaterThan(0);
     expect(src.slice(idx, idx + 300)).toContain('emitProbeComplete(wordSoundsScore)');
-    const payload = src.slice(src.indexOf('const buildProbePayload'), src.indexOf('const emitProbeComplete'));
+    const payload = sliceBetween(src, 'const buildProbePayload', 'const emitProbeComplete');
     expect(payload).toContain('elapsed: Math.round(totalTime)');
   });
 

@@ -155,7 +155,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       if (typeof localStorage !== 'undefined') {
         if (localStorage.getItem('alloflow-global-muted') === 'true' || localStorage.getItem('alloflow_muted') === '1' || localStorage.getItem('allo_global_muted') === '1') return true;
       }
-    } catch (e) {}
+    } catch (e) { return false; }
     return false;
   }
   function _musSafeJsonParse(raw, fallback) {
@@ -329,7 +329,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     var fireFlag = function (payload) {
       if (fired || typeof onFlag !== 'function') return;
       fired = true;
-      try { onFlag(payload); } catch (_) {}
+      try { onFlag(payload); } catch (e) { console.warn('[MusicLab] safety flag callback failed:', e && e.name || 'Error'); }
     };
     var l1FlagCapture = function (payload) {
       if (!l1BufferedPayload) l1BufferedPayload = payload || { severity: 'high', source: src, context: norm.slice(0, 100), aiGenerated: false };
@@ -362,7 +362,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
             message: (typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : _MUS_NUDGE_MSG
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[MusicLab] L1 safety check failed:', e && e.name || 'Error'); }
     }
     // Layer 2: SelHub.scanForCrisis
     try {
@@ -1336,7 +1336,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
       if (!SOUNDS[sound]) return;
       try {
         localStorage.setItem(SOUND_KEY, sound);
-      } catch {}
+      } catch (e) { console.warn('[MusicLab] sound preference write failed:', e && e.name || 'Error'); }
       document.dispatchEvent(new CustomEvent('sound:change', { detail: sound }));
     }
     
@@ -1423,7 +1423,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
     function saveVoiceType(v) {
       try {
         localStorage.setItem(VOICE_KEY, v);
-      } catch {}
+      } catch (e) { console.warn('[MusicLab] voice preference write failed:', e && e.name || 'Error'); }
     }
     
     // ---- Notes -------------------------------------------------------------------------
@@ -7673,9 +7673,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                       var name = String(d.bpCompName || '').trim() || ('Beat ' + new Date().toLocaleDateString());
                       var comp = { name: name, grid: _safePlainCopy(d.seqGrid || {}), melody: (d.beatMelody || []).slice(), bpm: d.seqBPM || 120, kit: d.activeKit || '', swing: d.seqSwing || '0', scale: d.bpScale || 'major', timestamp: Date.now() };
                       var saved = [];
-                      try { var _sb = _musSafeJsonParse(localStorage.getItem('alloflow_beats') || '[]', []); if (Array.isArray(_sb)) saved = _sb; } catch (_e) {}
+                      try { var _sb = _musSafeJsonParse(localStorage.getItem('alloflow_beats') || '[]', []); if (Array.isArray(_sb)) saved = _sb; } catch (err) { saved = []; console.warn('[MusicLab] saved beats read failed:', err && err.name || 'Error'); }
                       saved.push(comp);
-                      try { localStorage.setItem('alloflow_beats', JSON.stringify(saved)); } catch (_e) {}
+                      try { localStorage.setItem('alloflow_beats', JSON.stringify(saved)); } catch (err) { console.warn('[MusicLab] saved beats write failed:', err && err.name || 'Error'); }
                       upd('bpCompName', '');
                       upd('beatSaveRefresh', Date.now());
                       addToast(__alloT('stem.music.beat_saved', '\uD83D\uDCBE Beat saved!'), 'success');
@@ -7702,7 +7702,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                 ),
                 (function () {
                   var saved = [];
-                  try { var _sb = _musSafeJsonParse(localStorage.getItem('alloflow_beats') || '[]', []); if (Array.isArray(_sb)) saved = _sb; } catch (_e) {}
+                  try { var _sb = _musSafeJsonParse(localStorage.getItem('alloflow_beats') || '[]', []); if (Array.isArray(_sb)) saved = _sb; } catch (err) { saved = []; console.warn('[MusicLab] saved beats list read failed:', err && err.name || 'Error'); }
                   if (saved.length === 0) return React.createElement("p", { className: "text-[0.6875rem] text-emerald-700 italic" }, __alloT('stem.music.no_saved_beats_yet_create_a_pattern_an', "No saved beats yet. Create a pattern and click Save!"));
                   return React.createElement("div", { className: "flex flex-col gap-1 max-h-28 overflow-y-auto" },
                     saved.map(function (comp, ci) {
@@ -7723,9 +7723,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                         React.createElement("button", { type: 'button', "aria-label": __alloFmt('stem.music.aria_delete_saved_beat', 'Delete saved beat: {name}', { name: comp.name }),
                           onClick: function () {
                             var s = [];
-                            try { var _sb2 = _musSafeJsonParse(localStorage.getItem('alloflow_beats') || '[]', []); if (Array.isArray(_sb2)) s = _sb2; } catch (_e) {}
+                            try { var _sb2 = _musSafeJsonParse(localStorage.getItem('alloflow_beats') || '[]', []); if (Array.isArray(_sb2)) s = _sb2; } catch (err) { s = []; console.warn('[MusicLab] saved beats delete read failed:', err && err.name || 'Error'); }
                             s.splice(ci, 1);
-                            try { localStorage.setItem('alloflow_beats', JSON.stringify(s)); } catch (_e) {}
+                            try { localStorage.setItem('alloflow_beats', JSON.stringify(s)); } catch (err) { console.warn('[MusicLab] saved beats delete write failed:', err && err.name || 'Error'); }
                             upd('beatSaveRefresh', Date.now());
                           },
                           className: "transition-colors motion-reduce:transition-none px-1.5 py-0.5 rounded text-[0.6875rem] font-bold text-red-700 hover:text-red-700 hover:bg-red-50"

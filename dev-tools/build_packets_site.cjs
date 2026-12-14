@@ -49,7 +49,7 @@ const RUNTIME = [
   { from: 'packets_vocab_media.js', how: 'fetch / adds a script', files: ['word_audio_shards/index.json', 'packets_audio_kit.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js'] },
   { from: 'packets-read-along.js', how: 'adds a script', files: ['word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js', 'packets_my_words.js', 'packets_vocab_bank_en.js', 'packets_docx.js', 'packets-print-cards.css', 'packets-print-cards.js'] },
   { from: 'packets-vocab.js', how: 'adds a script', files: ['packets_audio_kit.js', 'syllable_table_en.js'] },
-  { from: 'packets-print-cards.js', how: 'adds a script', files: ['syllable_table_en.js', 'packets_docx.js'] },
+  { from: 'packets-print-cards.js', how: 'adds a script', files: ['syllable_table_en.js', 'packets_docx.js', 'packets_zip.js'] },
   { from: 'word_practice_media.js', how: 'adds a script', files: ['syllable_table_en.js'] },
   { from: 'packets-pictures.js', how: 'adds a script', files: ['word_picture_matcher.js', 'packets_zip.js', 'packets_docx.js'] },
   { from: 'packets_audio_kit.js', how: 'adds a script (MP3 encoder)', files: ['lame.min.js'] },
@@ -69,7 +69,7 @@ const RUNTIME = [
   { from: 'packets-open.js', how: 'registers an opt-in offline launcher service worker for packets-open.html shell files only', files: ['packets-open-sw.js'] },
   { from: 'packets-class.js', how: 'adds optional passphrase vault scripts on demand when locking or unlocking class files', files: ['packets_qr_crypto.js', 'packets_rti_vault.js'] },
   { from: 'packets-class.js', how: 'adds a script (Class Mailbox setup wizard on demand)', files: ['mailbox_script_source_module.js'] },
-  { from: 'packets_drive_deliver.js', how: 'adds a script (DOMAIN-locked School Portal setup wizard on demand)', files: ['packets_domain_portal_source.js'] },
+  { from: 'packets_drive_deliver.js', how: 'adds a script (DOMAIN-locked School Portal and zero-scope Mailbox Lite setup wizards on demand)', files: ['packets_domain_portal_source.js', 'packets_mailbox_lite_source.js'] },
   { from: 'packets-qr.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
   { from: 'packets-results.js', how: 'adds a script (Word/ZIP exports, L1 phonology, language goals, and optional passphrase vault on demand)', files: ['packets_zip.js', 'packets_docx.js', 'word_sounds_phonemes_en.js', 'packets_l1_phonology.js', 'packets_language_goals.js', 'packets_qr_crypto.js', 'packets_rti_vault.js'] },
   { from: 'packets-sel.js', how: 'adds a script (Word worksheet export)', files: ['packets_docx.js'] },
@@ -458,6 +458,22 @@ function loadDistrictConfig(source) {
   return out;
 }
 
+function stripExternalCspHosts(html) {
+  return String(html || '').replace(
+    /(<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*\bcontent=")([^"]*)(")/gi,
+    function (_, before, policy, after) {
+      const directives = policy.split(';').map((raw) => raw.trim()).filter(Boolean).map((dir) => {
+        const tokens = dir.split(/\s+/);
+        const name = tokens[0];
+        const kept = tokens.slice(1).filter((tok) => !/^https?:\/\//i.test(tok));
+        if (!kept.length && tokens.length > 1) kept.push("'none'");
+        return kept.length ? (name + ' ' + kept.join(' ')) : name;
+      });
+      return before + directives.join('; ') + after;
+    }
+  );
+}
+
 function build(options) {
   const opt = options || {};
   const out = checkOut(opt.out);
@@ -491,6 +507,35 @@ function build(options) {
   };
   for (const f of [...p.files.keys()].sort()) copy(f, f);
   copy('packets.html', 'index.html');
+  if (opt.offlineOnly) {
+    const offlineMeta = '<meta name="alloflow-offline-only" content="1">';
+    let stampedCount = 0;
+    let tightenedCspCount = 0;
+    for (const page of p.pages.concat(['index.html'])) {
+      const pagePath = path.join(out, page);
+      if (!fs.existsSync(pagePath)) continue;
+      const html = fs.readFileSync(pagePath, 'utf8');
+      let updated = html;
+      if (!updated.includes('name="alloflow-offline-only"')) {
+        updated = updated.includes('<meta name="referrer" content="no-referrer">')
+          ? updated.replace('<meta name="referrer" content="no-referrer">', '<meta name="referrer" content="no-referrer">\n' + offlineMeta)
+          : updated.replace('</head>', offlineMeta + '\n</head>');
+      }
+      const stripped = stripExternalCspHosts(updated);
+      if (stripped !== updated) {
+        tightenedCspCount++;
+        updated = stripped;
+      }
+      if (updated === html) continue;
+      const buf = Buffer.from(updated, 'utf8');
+      fs.writeFileSync(pagePath, buf);
+      const idx = entries.findIndex((e) => e.path === page);
+      if (idx >= 0) entries[idx] = { path: page, bytes: buf.length, sha256: sha256(buf) };
+      stampedCount++;
+    }
+    log('  Air-gapped Mode A marker stamped into ' + stampedCount + ' built HTML page(s)' +
+      (tightenedCspCount ? ' (stripped external CSP origins from ' + tightenedCspCount + ' page(s)).' : '.'));
+  }
   if (districtRtiKey && p.pages.includes('packets-rti.html')) {
     const rtiPath = path.join(out, 'packets-rti.html');
     const rtiHtml = fs.readFileSync(rtiPath, 'utf8');
@@ -573,8 +618,15 @@ function build(options) {
   const count = entries.length + 1;
   if (count > MAX_FILES) fail(count + ' files; Cloudflare Pages takes at most ' + MAX_FILES + ' in one project.');
   const total = entries.reduce((s, e) => s + e.bytes, 0);
-  const manifest = { kind: 'alloflow-packets-site/1', built: new Date().toISOString(), source: 'dev-tools/build_packets_site.cjs', files: entries.length, bytes: total,
-    runtime: p.runtime, otherSites: OTHER_SITES, entries };
+  const manifestOtherSites = opt.offlineOnly
+    ? OTHER_SITES
+        .filter((s) => /plain links/i.test(s.when))
+        .map((s) => ({ ...s, pages: s.pages.filter((pg) => p.pages.includes(pg)) }))
+        .filter((s) => s.pages.length)
+    : OTHER_SITES;
+  const manifest = { kind: 'alloflow-packets-site/1', built: new Date().toISOString(), source: 'dev-tools/build_packets_site.cjs',
+    offlineOnly: !!opt.offlineOnly, files: entries.length, bytes: total,
+    runtime: p.runtime, otherSites: manifestOtherSites, entries };
   fs.writeFileSync(path.join(out, MANIFEST), JSON.stringify(manifest, null, 1) + '\n');
   log('Built ' + out);
   log('  ' + count + ' files (with ' + MANIFEST + '), ' + total + ' bytes (' + (total / 1048576).toFixed(1) + ' MiB) besides the manifest.');
@@ -583,7 +635,7 @@ function build(options) {
   log('  Loaded at run time (read from the code):');
   p.runtime.forEach((r) => log('    ' + r.from + '  ' + r.file + '  [' + r.how + ']'));
   log('  Other sites the pages may contact (not copied):');
-  OTHER_SITES.forEach((s) => log('    ' + s.site + ' <- ' + s.pages.join(', ') + ': ' + s.when));
+  manifestOtherSites.forEach((s) => log('    ' + s.site + ' <- ' + s.pages.join(', ') + ': ' + s.when));
   return { out, count, total, entries, plan: p, headers, redirects };
 }
 
@@ -641,4 +693,4 @@ if (require.main === module) {
     }
   } catch (e) { console.error(e.packetsSite ? 'build_packets_site: ' + e.message : e); process.exitCode = 1; }
 }
-module.exports = { plan, build, headersText, redirectsText, checkOut, copyMeaningAudio, inspectMeaningAudio, validateDistrictRtiKey, loadDistrictConfig, OUTBOUND_OPTIONAL_PAGES, MEANING_DIR, RUNTIME, INDEXES, OTHER_SITES, PERMISSIONS, ALLOW, EXCLUDED, MANIFEST, MAX_FILES, MAX_FILE_BYTES };
+module.exports = { plan, build, headersText, redirectsText, stripExternalCspHosts, checkOut, copyMeaningAudio, inspectMeaningAudio, validateDistrictRtiKey, loadDistrictConfig, OUTBOUND_OPTIONAL_PAGES, MEANING_DIR, RUNTIME, INDEXES, OTHER_SITES, PERMISSIONS, ALLOW, EXCLUDED, MANIFEST, MAX_FILES, MAX_FILE_BYTES };

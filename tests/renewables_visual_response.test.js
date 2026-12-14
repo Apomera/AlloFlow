@@ -1,18 +1,19 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {describe,it,expect} from 'vitest';
+import {indexOfOrThrow} from './helpers/anchored_slice.js';
 
 // Execute the real private scene helpers. No production test hook or rendering
 // stub is needed to check the time integration independently of WebGL/GPU load.
-const source=fs.readFileSync('stem_lab/stem_tool_renewables.js','utf8');
-const sceneStart=source.indexOf('function RenewablesEnergyScene(props)');
-const helperStart=source.indexOf('var responses={}',sceneStart);
-const helperEnd=source.indexOf('function particles(',helperStart);
-const clockStart=source.indexOf('var animate=p.animate&&!reducedMotion,dt=',helperEnd);
-const clockEnd=source.indexOf('lastFrame=timestamp;',clockStart)+'lastFrame=timestamp;'.length;
-const frameStart=source.indexOf('dimensionSettling=false;responseSettling=false;var visualProps=',clockEnd);
-const frameEnd=source.indexOf('lastVisualPhase=p.phase;',frameStart)+'lastVisualPhase=p.phase;'.length;
-if([sceneStart,helperStart,helperEnd,clockStart,frameStart].some(index=>index<0))throw new Error('Renewables scene response helpers were not found');
+const FILE='stem_lab/stem_tool_renewables.js';
+const source=fs.readFileSync(FILE,'utf8');
+const sceneStart=indexOfOrThrow(source,'function RenewablesEnergyScene(props)',{file:FILE});
+const helperStart=indexOfOrThrow(source,'var responses={}',{file:FILE,from:sceneStart});
+const helperEnd=indexOfOrThrow(source,'function particles(',{file:FILE,from:helperStart});
+const clockStart=indexOfOrThrow(source,'var animate=p.animate&&!reducedMotion,dt=',{file:FILE,from:helperEnd});
+const clockEnd=indexOfOrThrow(source,'lastFrame=timestamp;',{file:FILE,from:clockStart})+'lastFrame=timestamp;'.length;
+const frameStart=indexOfOrThrow(source,'dimensionSettling=false;responseSettling=false;var visualProps=',{file:FILE,from:clockEnd});
+const frameEnd=indexOfOrThrow(source,'lastVisualPhase=p.phase;',{file:FILE,from:frameStart})+'lastVisualPhase=p.phase;'.length;
 
 function createResponse(){
   return vm.runInNewContext(`(function(){

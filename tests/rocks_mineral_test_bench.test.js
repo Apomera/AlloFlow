@@ -14,6 +14,7 @@ import {
   makeCtx,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROCKS_FILE = 'stem_lab/stem_tool_rocks.js';
 const PATHS = [
@@ -210,7 +211,7 @@ describe('test-bench implementation', () => {
   it('animates with CSS keyframes, not new JS timers', () => {
     PATHS.forEach((p) => {
       const src = readFileSync(p, 'utf8');
-      const bench = src.slice(src.indexOf('function rkEnsureBenchCss'), src.indexOf('// ═══ 🔬 rocks'));
+      const bench = sliceBetween(src, 'function rkEnsureBenchCss', '// ═══ 🔬 rocks');
       expect(bench).toContain('@keyframes rkBubbleRise');
       expect(bench).toContain('@keyframes rkSmear');
       // No timers inside the renderers — the reduced-motion block already
@@ -477,7 +478,7 @@ describe('evidence-first Mineral Workbench learning flow', () => {
     expect(markup).toContain('Best expected split: about ');
     expect(markup).toContain('Estimate assumes each remaining candidate is equally likely.');
     // The notebook records the observation, while the coach never names calcite.
-    const coach = markup.slice(markup.indexOf('Next scientific move'), markup.indexOf('Instrument tray'));
+    const coach = sliceBetween(markup, 'Next scientific move', 'Instrument tray');
     expect(coach).not.toContain('Calcite');
   });
 
@@ -711,7 +712,7 @@ describe('evidence-first Mineral Workbench learning flow', () => {
     expect(markup).toContain('Possible reference outcomes');
     expect(markup).toContain('Optional prediction: what do you think you will observe?');
     expect(markup).toContain('A prediction is a hypothesis, not a grade.');
-    const forecast = markup.slice(markup.indexOf('Plan before you test'), markup.indexOf('Instrument tray'));
+    const forecast = sliceBetween(markup, 'Plan before you test', 'Instrument tray');
     // Conditional branches may name reference candidates, but never identify
     // which branch the unknown will actually follow before the test runs.
     expect(forecast).not.toContain('The unknown is');
@@ -798,7 +799,7 @@ describe('evidence-first Mineral Workbench learning flow', () => {
     expect(markup).toContain('Acid: no fizz');
     // A strikethrough made the very information students needed to compare
     // harder to read; state is now carried by text, icon, border and color.
-    const candidateBoard = markup.slice(markup.indexOf('Evidence comparison board'));
+    const candidateBoard = sliceBetween(markup, 'Evidence comparison board', null);
     expect(candidateBoard).not.toContain('line-through');
   });
 
@@ -918,7 +919,7 @@ describe('evidence-first Mineral Workbench learning flow', () => {
       expect(markup).toContain(`data-wb-guide-graphic="${property}"`);
     });
     expect((markup.match(/data-wb-guide-state="available"/g) || []).length).toBe(7);
-    const guide = markup.slice(markup.indexOf('data-wb-property-guide="progressive"'), markup.indexOf('Next scientific move'));
+    const guide = sliceBetween(markup, 'data-wb-property-guide="progressive"', 'Next scientific move');
     expect(guide).not.toContain(' open=""');
   });
 
@@ -1035,7 +1036,7 @@ describe('evidence-first Mineral Workbench learning flow', () => {
     expect(markup).toContain('Your claim');
     expect(markup).toContain('Closest alternative');
     expect(markup).toContain('Properties that can distinguish this pair');
-    const faceoff = markup.slice(markup.indexOf('data-wb-lookalike-faceoff='), markup.indexOf('data-wb-claim-ready='));
+    const faceoff = sliceBetween(markup, 'data-wb-lookalike-faceoff=', 'data-wb-claim-ready=');
     expect(faceoff).toContain('data-wb-faceoff-separator="hardness"');
     expect(faceoff).toContain('data-wb-faceoff-separator="acid"');
     expect(faceoff).not.toContain('data-wb-faceoff-separator="luster"');
@@ -1364,7 +1365,7 @@ describe('streak plate — the powder is visible for every mineral', () => {
     const anchor = markup.indexOf('viewBox="0 0 168 80"');
     expect(anchor, `no streak plate rendered for ${id}`).toBeGreaterThan(-1);
     const start = markup.lastIndexOf('<svg', anchor);
-    return markup.slice(start, markup.indexOf('</svg>', anchor) + 6);
+    return markup.slice(start, indexOfOrThrow(markup, '</svg>', { from: anchor }) + 6);
   }
 
   it('separates every streak colour from the plate it is drawn on', () => {
@@ -1406,7 +1407,7 @@ describe('streak plate — the powder is visible for every mineral', () => {
     // The mineral's answer must stay true: quartz streaks white, and the plate
     // is what changed.
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const table = src.slice(src.indexOf('var RK_STREAK_HEX = {'), src.indexOf('};', src.indexOf('var RK_STREAK_HEX = {')));
+    const table = sliceBetween(src, 'var RK_STREAK_HEX = {', '};');
     expect(table).toContain("'White': '#ffffff'");
     // And the plate is no longer paper white.
     expect(src).not.toContain("key: 'plate', x: 4, y: 8, width: 116, height: 62, rx: 5, fill: '#fbfbfa'");
@@ -1458,7 +1459,7 @@ describe('scratch bench — the mark is visible on every specimen', () => {
     const anchor = markup.indexOf('viewBox="0 0 168 118"');
     expect(anchor, `no scratch bench for ${mineralId}/${toolId}`).toBeGreaterThan(-1);
     const start = markup.lastIndexOf('<svg', anchor);
-    return markup.slice(start, markup.indexOf('</svg>', anchor) + 6);
+    return markup.slice(start, indexOfOrThrow(markup, '</svg>', { from: anchor }) + 6);
   }
 
   it('separates both the groove and the smear from the body they are drawn on', () => {

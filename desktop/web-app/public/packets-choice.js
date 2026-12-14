@@ -1604,6 +1604,7 @@
       if (wsBtn) wsBtn.hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       if (scriptBtn) scriptBtn.hidden = true;
+      if ($('choice-preteach-links')) $('choice-preteach-links').hidden = true;
       return;
     }
 
@@ -1704,6 +1705,88 @@
     if (wsBtn) wsBtn.hidden = false;
     if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
     if (scriptBtn) scriptBtn.hidden = !!choiceIsCheck;
+    syncChoicePreteachLinks(prep, choiceIsCheck);
+  }
+
+  function syncChoicePreteachLinks(prep, isCheck) {
+    var anchor = $('print-choice-di-script');
+    if (!anchor || !anchor.parentNode) return;
+    var bar = $('choice-preteach-links');
+    var terms = [];
+    var seen = Object.create(null);
+    var pushTerm = function (raw) {
+      var clean = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!clean || clean.split(' ').length > 3 || !/^[A-Za-z][A-Za-z' -]{1,30}$/.test(clean)) return;
+      var low = clean.toLowerCase();
+      if (seen[low] || terms.length >= 16) return;
+      seen[low] = true;
+      terms.push(clean);
+    };
+    var collectFromData = function (data) {
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data.wordBank)) data.wordBank.forEach(pushTerm);
+      if (Array.isArray(data.bankCards)) data.bankCards.forEach(function (c) { pushTerm(c && c.text); });
+    };
+    if (!isCheck && prep && typeof prep === 'object') {
+      collectFromData(prep.data);
+      if (Array.isArray(prep.pathways)) {
+        prep.pathways.forEach(function (pw) { if (pw && pw.data) collectFromData(pw.data); });
+      }
+    }
+    var hasWriting = !!(prep && (prep.activity === 'tiered_writing'
+      || (prep.activity === 'choice_board' && Array.isArray(prep.pathways)
+        && prep.pathways.some(function (pw) { return pw && pw.kind === 'tiered_writing'; }))));
+    if (isCheck || (!terms.length && !hasWriting)) {
+      if (bar) bar.hidden = true;
+      return;
+    }
+    if (!bar) {
+      bar = el('span', 'choice-preteach-links no-print');
+      bar.id = 'choice-preteach-links';
+      bar.setAttribute('data-choice-preteach', '1');
+      if (anchor.nextSibling) anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      else anchor.parentNode.appendChild(bar);
+    }
+    bar.hidden = false;
+    bar.textContent = '';
+    var mkLink = function (label, href, attr) {
+      var a = el('a', 'btn btn-small', label);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute(attr, '1');
+      return a;
+    };
+    if (terms.length) {
+      bar.appendChild(mkLink('Word-Card DI drill', 'packets-present-export.html#words=' + encodeURIComponent(terms.join(',')) + '&script=1', 'data-choice-preteach-cards'));
+      bar.appendChild(mkLink('Vocab Teacher script', 'packets-vocab.html#rehearse=' + encodeURIComponent(terms.join(',')) + '&script=1', 'data-choice-preteach-vocab'));
+      var singleTerms = terms.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt); }).slice(0, 12);
+      if (singleTerms.length) {
+        bar.appendChild(mkLink('Teach vocab live', 'packets-vocab-teach.html#words=' + encodeURIComponent(singleTerms.join(',')), 'data-choice-preteach-vocab-live'));
+        bar.appendChild(mkLink('Teach & blend terms', 'packets-make.html#rehearse=' + encodeURIComponent(singleTerms.join(',')) + '&teach=words', 'data-choice-preteach-blend'));
+        if (singleTerms.some(function (wTxt) { return wTxt.length >= 6; })) {
+          bar.appendChild(mkLink('Peel morphemes live', 'packets-morphology-teach.html#words=' + encodeURIComponent(singleTerms.join(',')), 'data-choice-preteach-morphology'));
+        }
+      }
+    }
+    if (hasWriting) {
+      bar.appendChild(mkLink('Teach sentences live', 'packets-sentence-teach.html', 'data-choice-preteach-sentence'));
+    }
+    var chLbTitle = String((state && state.title) || 'Choice & Writing Lesson Block').replace(/\|/g, '-').slice(0, 90);
+    var chSingle = terms.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt); }).slice(0, 12);
+    var chLbSteps = hasWriting
+      ? ['5 | Pre-Teach Unit Vocabulary | vocab | Model core terms aloud', '8 | Sentence Expansion & Writing | sentence | Oral partner rehearsal then written response']
+      : ['6 | Explicit Concept Vocabulary | vocab | Model category rules and examples', '6 | Fluency & Discussion | fluency | Read and explain category proofs aloud'];
+    var chLbHref = 'packets-lesson-block.html#title=' + encodeURIComponent(chLbTitle) + '&steps=' + encodeURIComponent(chLbSteps.join('\n'))
+      + (chSingle.length ? ('&words=' + encodeURIComponent(chSingle.join(','))) : '');
+    bar.appendChild(mkLink('Launch Lesson Block', chLbHref, 'data-choice-preteach-lesson-block'));
+    if (terms.length) {
+      var chOqLines = terms.slice(0, 10).map(function (tTxt) {
+        return 'Explain "' + String(tTxt || '').replace(/\|/g, '-') + '" in your own words or give one clear example.';
+      }).join('\n');
+      var chOqHref = 'packets-quiz-export.html#form-title=' + encodeURIComponent(chLbTitle + ' Exit Ticket') + '&form-lines=' + encodeURIComponent(chOqLines);
+      bar.appendChild(mkLink('Offline / paper exit ticket', chOqHref, 'data-choice-preteach-offline-quiz'));
+    }
   }
 
   function buildPrintableChoiceHtml(cfg, overrides) {

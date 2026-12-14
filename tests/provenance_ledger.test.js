@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
 import { readFileSync } from './helpers/host_source.js';
 import { createRequire } from 'node:module';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require2 = createRequire(import.meta.url);
 const P = require2('../allo_provenance_module.js');
@@ -322,7 +323,7 @@ describe('P3 — checkpoint safety rules', () => {
     // HARM: a word minimum measures expressive language and English
     // proficiency, then presents the result as evidence about authorship.
     const src = readFileSync('allo_provenance_module.js', 'utf-8');
-    const cp = src.slice(src.indexOf('P3: comprehension checkpoints'), src.indexOf('P1 (view half)'));
+    const cp = sliceBetween(src, 'P3: comprehension checkpoints', 'P1 (view half)', { file: 'allo_provenance_module.js' });
     expect(cp).not.toMatch(/minWords|minLength|minChars|at least \d+ words/i);
     expect(cp).toContain('NO PRODUCTION FLOOR');
   });
@@ -419,7 +420,7 @@ describe('constraints in the module text itself', () => {
   });
   it('the AI wrapper is transparent — same call through, properties preserved', () => {
     const app = readFileSync('AlloFlowANTI.txt', 'utf-8');
-    const w = app.slice(app.indexOf('function _alloWrapCallGeminiForProvenance'), app.indexOf('function _isQrStudentAiDisabled'));
+    const w = sliceBetween(app, 'function _alloWrapCallGeminiForProvenance', 'function _isQrStudentAiDisabled', { file: 'AlloFlowANTI.txt' });
     expect(w).toContain('return fn.apply(this, args);');       // never alters the call
     expect(w).toContain('_alloflowBackend');                    // local-backend detection survives
     expect(w).toContain("if (typeof fn !== 'function' || fn._alloProvWrapped) return fn;"); // no double-wrap
@@ -480,7 +481,7 @@ describe('constraints in the module text itself', () => {
   });
   it('P2: the panel shows observations and never a verdict', () => {
     const src = readFileSync('allo_provenance_module.js', 'utf-8');
-    const panel = src.slice(src.indexOf('function ProcessPanel'), src.indexOf('GLOBAL.AlloModules = GLOBAL.AlloModules'));
+    const panel = sliceBetween(src, 'function ProcessPanel', 'GLOBAL.AlloModules = GLOBAL.AlloModules', { file: 'allo_provenance_module.js' });
     expect(panel).toContain('model.summaryLine');                  // one-line default view
     expect(panel).toContain('model.integrity.disclaimer');         // stated, always
     expect(panel).toMatch(/origin not recorded|'not recorded'/);   // unknown renders neutrally
@@ -491,7 +492,7 @@ describe('constraints in the module text itself', () => {
   // P3 surface — the eight UI invariants from doc §13.5, as behaviour.
   it('P3 surface: the checkpoint card never blocks and never gates on length', () => {
     const src = readFileSync('allo_provenance_module.js', 'utf-8');
-    const cp = src.slice(src.indexOf('function CheckpointPanel'), src.indexOf('// ── P2 (surface)'));
+    const cp = sliceBetween(src, 'function CheckpointPanel', '// ── P2 (surface)', { file: 'allo_provenance_module.js' });
     expect(cp).toContain("h('section'");                       // a card, not a modal
     expect(cp).not.toMatch(/role: ['"]dialog|aria-modal|position: ?['"]fixed/);
     expect(cp).toContain('checkpoint.later');                   // defer always available
@@ -503,7 +504,7 @@ describe('constraints in the module text itself', () => {
   });
   it('P3 surface: all four response modes ship, and the work stays visible', () => {
     const src = readFileSync('allo_provenance_module.js', 'utf-8');
-    const cp = src.slice(src.indexOf('function CheckpointPanel'), src.indexOf('// ── P2 (surface)'));
+    const cp = sliceBetween(src, 'function CheckpointPanel', '// ── P2 (surface)', { file: 'allo_provenance_module.js' });
     for (const mode of ['text', 'audio', 'choice', 'point']) expect(cp, mode).toContain("modeBtn('" + mode + "'");
     expect(cp).toContain('q.sourceExcerpt');
     // Radio groups are scoped per question: a fixed name silently links two
@@ -529,7 +530,7 @@ describe('constraints in the module text itself', () => {
   });
   it('P3 teacher view: answer first, guidance fixed, non-answers neutral, no metrics', () => {
     const src = readFileSync('allo_provenance_module.js', 'utf-8');
-    const panel = src.slice(src.indexOf('function ProcessPanel'), src.indexOf('GLOBAL.AlloModules = GLOBAL.AlloModules'));
+    const panel = sliceBetween(src, 'function ProcessPanel', 'GLOBAL.AlloModules = GLOBAL.AlloModules', { file: 'allo_provenance_module.js' });
     const answerIdx = panel.indexOf('c.answerText');
     const questionIdx = panel.indexOf("'Question: '");
     expect(answerIdx).toBeGreaterThan(-1);
@@ -874,7 +875,7 @@ describe('P7 — tier-1 instrumentation (§15.6)', () => {
   it('recording never alters or delays playback', () => {
     for (const p of COPIES) {
       const src = anti(p);
-      const w = src.slice(src.indexOf('const _instrumentedSpeak'), src.indexOf('window.AlloSpeechPlayer = {'));
+      const w = sliceBetween(src, 'const _instrumentedSpeak', 'window.AlloSpeechPlayer = {', { file: p });
       expect(w, p).toContain('return speak.apply(this, arguments);');
       expect(w, p).toContain('try {');
       expect(w, p).not.toContain('await');
@@ -942,7 +943,7 @@ describe('P7 follow-up — the checkpoint record has BOTH a writer and a reader'
 
   it('and renders it as provision, never a count', () => {
     const src = readFileSync('allo_provenance_module.js', 'utf8');
-    const panel = src.slice(src.indexOf('function ProcessPanel'), src.indexOf('GLOBAL.AlloModules ='));
+    const panel = sliceBetween(src, 'function ProcessPanel', 'GLOBAL.AlloModules =', { file: 'allo_provenance_module.js' });
     expect(panel).not.toMatch(/supportsProvided.length +/);
     expect(panel).not.toContain('times');
   });
@@ -965,7 +966,7 @@ describe('P3 wiring — checkpoints finally have a producer', () => {
   it('the generator is handed artifact text ONLY — the firewall is the signature', () => {
     for (const p of COPIES) {
       const src = anti(p);
-      const gen = src.slice(src.indexOf('const _alloGenerateCheckpoints'), src.indexOf('const _alloRecordCheckpoint'));
+      const gen = sliceBetween(src, 'const _alloGenerateCheckpoints', 'const _alloRecordCheckpoint', { file: p });
       // A question aimed at a doubted span would be an accusation delivered to
       // a child in the second person. There must be no path from the ledger
       // into generation.
@@ -978,7 +979,7 @@ describe('P3 wiring — checkpoints finally have a producer', () => {
   it('honours no-egress: AI off means templates, not a degraded AI call', () => {
     for (const p of COPIES) {
       const src = anti(p);
-      const gen = src.slice(src.indexOf('const _alloGenerateCheckpoints'), src.indexOf('const _alloRecordCheckpoint'));
+      const gen = sliceBetween(src, 'const _alloGenerateCheckpoints', 'const _alloRecordCheckpoint', { file: p });
       expect(gen, p).toContain('const aiAllowed = !_isQrStudentAiDisabled()');
       expect(gen, p).toContain('if (aiAllowed) {');
       // The fallback also catches generation FAILURE, so a student never meets
@@ -990,7 +991,7 @@ describe('P3 wiring — checkpoints finally have a producer', () => {
   it('the ledger gets a hash, never the answer', () => {
     for (const p of COPIES) {
       const src = anti(p);
-      const rec = src.slice(src.indexOf('const _alloRecordCheckpoint'), src.indexOf('const _alloCheckpointSupportsRef'));
+      const rec = sliceBetween(src, 'const _alloRecordCheckpoint', 'const _alloCheckpointSupportsRef', { file: p });
       expect(rec, p).toContain('P.hashCheckpointAnswer(_alloCheckpointSaltRef.current, answerText)');
       expect(rec, p).not.toMatch(/append\('checkpoint', \{[^}]*answerText/);
     }

@@ -383,11 +383,12 @@ function _htmlToDocxSpec(html) {
     if (el.getAttribute && el.getAttribute('aria-hidden') === 'true') return true;
     if (upperTag === 'INPUT' && String(el.getAttribute('type') || '').toLowerCase() === 'hidden') return true;
     if (upperTag === 'SVG' && el.closest && el.closest('.alloflow-inline-chart')) return true;
+    const cls = (el.className && String(el.className)) || '';
+    if (upperTag === 'A' && (/\b(?:allo-)?skip-link\b/i.test(cls) || (/^#(?:main-content|main|content|a11y-report-main)$/i.test(String(el.getAttribute('href') || '').trim()) && /^\s*skip\s+to\b/i.test(String(el.textContent || ''))))) return true;
     if (SKIP[upperTag]) return true;
     // allo-block editor chrome (controls, remove buttons, upload labels) is
     // interactive scaffolding, not document content.
     if (el.getAttribute && el.getAttribute('contenteditable') === 'false' && !(el.hasAttribute && (el.hasAttribute('data-allo-page-break') || el.hasAttribute('data-allo-section-break') || el.hasAttribute('data-allo-toc'))) && !(el.querySelector && el.querySelector('.alloflow-venn-card, .alloflow-cs-strip, input, select, textarea'))) return true;
-    const cls = (el.className && String(el.className)) || '';
     return _CHROME_CLS_RE.test(cls);
   };
   const _mathReadableText = (mathEl) => {

@@ -260,8 +260,80 @@ body.mt-board-mode .wrap-narrow {
 body.mt-board-mode .mt-equation {
   font-size: clamp(3.4rem, 11vw, 6.2rem);
 }
+body.mt-text-lg .mt-equation {
+  font-size: clamp(3.1rem, 9vw, 5.2rem);
+}
+body.mt-text-lg .mt-prompt {
+  font-size: 1.42rem;
+}
+body.mt-text-lg .mt-cue,
+body.mt-text-lg .mt-bilingual-bar {
+  font-size: 1.18rem;
+}
+.mt-tri-poly {
+  fill: var(--soft, #e8f3ef);
+  stroke: var(--accent, #124e45);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mt-tri-op {
+  fill: var(--accent, #124e45);
+  font-size: 15px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.mt-tri-num {
+  fill: var(--ink, #0f172a);
+  font-size: 26px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+.mt-tri-top {
+  fill: var(--accent, #124e45);
+  font-size: 28px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+.mt-nl-axis {
+  stroke: var(--ink, #0f172a);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.mt-nl-arc {
+  fill: none;
+  stroke: var(--accent, #124e45);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.mt-nl-arc-sub {
+  fill: none;
+  stroke: #991b1b;
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
+  stroke-linecap: round;
+}
+.mt-nl-dot {
+  fill: var(--accent, #124e45);
+}
+.mt-nl-tick {
+  fill: var(--ink, #0f172a);
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.mt-nl-hop {
+  fill: var(--accent, #124e45);
+  font-size: 14px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.mt-student-chip:focus-visible,
+.mt-controls .btn:focus-visible {
+  outline: 3px solid var(--accent, #124e45);
+  outline-offset: 2px;
+}
 @media (forced-colors: active) {
-  .mt-stage-card, .mt-cue, .mt-correction, .mt-stat, .mt-firmup-box {
+  .mt-stage-card, .mt-cue, .mt-correction, .mt-stat, .mt-firmup-box, .mt-student-chip {
     border: 2px solid CanvasText;
   }
 }

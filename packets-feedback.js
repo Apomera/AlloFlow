@@ -137,7 +137,11 @@
     var dev = deviceOf(root.navigator);
     var BROWSER_WORDS = { chrome: 'Chrome', edge: 'Edge', safari: 'Safari', firefox: 'Firefox', other: 'another browser' };
     var KIND_LABELS = { broken: 'Something is broken', confusing: 'Something is confusing', idea: 'An idea', worked: 'Something worked well' };
-    var sending = false, current = { text: '', counts: {} };
+    var sending = false, current = { text: '', counts: {} }, activeControl = null, activeTimer = null, sendRun = 0;
+    var abortSend = function () {
+      if (activeTimer !== null) { root.clearTimeout(activeTimer); activeTimer = null; }
+      if (activeControl) { try { activeControl.abort(); } catch (_) {} activeControl = null; }
+    };
     // Opened from a page's footer: that page is chosen (packets-feedback.html#from-packets-make).
     var from = /^#from-([a-z-]+)$/.exec(String(root.location && root.location.hash || ''));
     if (from && PAGES.indexOf(from[1]) >= 0) pageSel.value = from[1];
@@ -146,7 +150,8 @@
       current = clean(msg.value);
       var n = current.text.length;
       $('fb-count').textContent = n > MAX ? 'Too long: ' + n + ' of ' + MAX + ' characters after cleaning.' : n + ' of ' + MAX + ' characters.';
-      $('fb-sent-page').textContent = pageSel.options[pageSel.selectedIndex].textContent;
+      var opt = pageSel.options[pageSel.selectedIndex];
+      $('fb-sent-page').textContent = opt ? opt.textContent : '';
       $('fb-sent-kind').textContent = kind() ? KIND_LABELS[kind()] : '(choose one above)';
       $('fb-sent-device').textContent = BROWSER_WORDS[dev.browser] + ', ' + (dev.device === 'unknown' ? 'device not known' : dev.device);
       $('fb-sent-message').textContent = current.text || '(write your message above)';
@@ -181,15 +186,28 @@
       sending = true;
       send.disabled = true;
       said.textContent = 'Sending.';
+      abortSend();
+      var run = ++sendRun;
       var control = typeof root.AbortController === 'function' ? new root.AbortController() : null;
-      var timer = root.setTimeout(function () { if (control) control.abort(); }, 15000);
+      activeControl = control;
+      var timer = root.setTimeout(function () { if (control) { try { control.abort(); } catch (_) {} } }, 15000);
+      activeTimer = timer;
       var body = JSON.stringify(payload(pageSel.value, kind(), current.text, dev));
       var opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', mode: 'cors' };
       if (control) opts.signal = control.signal;
-      var done = function (text) { root.clearTimeout(timer); sending = false; send.disabled = false; said.textContent = text; };
+      var done = function (text) {
+        root.clearTimeout(timer);
+        if (activeTimer === timer) activeTimer = null;
+        if (activeControl === control) activeControl = null;
+        if (run !== sendRun) return;
+        sending = false;
+        send.disabled = false;
+        said.textContent = text;
+      };
       root.fetch(ENDPOINT, opts).then(function (reply) {
         return reply.json().then(function (data) { return { status: reply.status, data: data }; }, function () { return { status: reply.status, data: null }; });
       }).then(function (r) {
+        if (run !== sendRun) return;
         if (r.status === 201 && r.data && r.data.ok) {
           msg.value = '';
           draw();
@@ -209,6 +227,23 @@
       }, function () {
         done('Could not reach the inbox. Nothing was sent. Check the connection, or try again later.');
       });
+    });
+    doc.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!sending) return;
+      e.preventDefault();
+      sendRun++;
+      abortSend();
+      sending = false;
+      send.disabled = false;
+      said.textContent = 'Cancelled. Nothing was sent.';
+    });
+    if (typeof root.addEventListener === 'function') root.addEventListener('pagehide', function () {
+      if (!sending) return;
+      sendRun++;
+      abortSend();
+      sending = false;
+      send.disabled = false;
     });
     [pageSel, msg].forEach(function (n) { n.addEventListener('input', draw); n.addEventListener('change', draw); });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="fb-kind"]'), function (r) { r.addEventListener('change', draw); });

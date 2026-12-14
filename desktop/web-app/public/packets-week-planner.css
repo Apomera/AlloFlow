@@ -1,0 +1,179 @@
+/* AlloFlow Packets: Weekly Small-Group Rotation Planner (strict CSP, zero inline styles) */
+.wk-add-fold {
+  margin: 0.75rem 0 0.9rem;
+  padding: 0.75rem 0.95rem;
+  border: 1.5px solid var(--line, #c6d6d0);
+  border-radius: 12px;
+  background: var(--soft, #e8f3ef);
+}
+.wk-add-fold summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.wk-add-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.55rem 0.75rem;
+  margin-top: 0.75rem;
+}
+.wk-day-selects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.5rem 0.65rem;
+  margin-top: 0.55rem;
+}
+.wk-board-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.55rem;
+}
+.wk-chip-tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0.25rem;
+}
+.wk-roster-chip {
+  min-height: 38px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line, #c6d6d0);
+  background: var(--card, #fff);
+  color: var(--ink, #163531);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wk-roster-chip[aria-pressed="true"] {
+  border-color: var(--accent, #124e45);
+  background: var(--accent, #124e45);
+  color: var(--on-accent, #ffffff);
+}
+.wk-roster-chip:focus-visible {
+  outline: 3px solid var(--accent, #124e45);
+  outline-offset: 2px;
+}
+.wk-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+.wk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.wk-grid-wrap {
+  overflow-x: auto;
+  margin: 0.5rem 0 0.85rem;
+}
+.wk-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card, #fff);
+}
+.wk-table th,
+.wk-table td {
+  border: 1.5px solid var(--line, #c6d6d0);
+  padding: 0.6rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+.wk-table th {
+  background: var(--soft, #e8f3ef);
+  font-weight: 800;
+  font-size: 0.92rem;
+}
+.wk-table th.wk-today-col {
+  background: #d1fae5;
+  color: #065f46;
+  border-color: #047857;
+}
+.wk-group-cell {
+  min-width: 10.5rem;
+}
+.wk-group-time {
+  display: block;
+  font-size: 0.82rem;
+  opacity: 0.82;
+  margin-top: 0.15rem;
+}
+.wk-group-codes {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+.wk-cell-link {
+  display: inline-block;
+  padding: 0.42rem 0.65rem;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid var(--accent, #124e45);
+  background: var(--soft, #e8f3ef);
+  color: var(--ink, #163531);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+.wk-cell-link:hover {
+  background: var(--accent, #124e45);
+  color: var(--on-accent, #ffffff);
+}
+.wk-cell-link:focus-visible {
+  outline: 3px solid var(--accent, #124e45);
+  outline-offset: 2px;
+}
+.wk-cell-rest {
+  font-size: 0.84rem;
+  opacity: 0.65;
+}
+.wk-firmup-pill {
+  display: inline-block;
+  margin-top: 0.3rem;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  border: 1px solid #b45309;
+  color: #78350f;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.wk-kbd-hint {
+  font-size: 0.84rem;
+  opacity: 0.82;
+  margin-top: 0.7rem;
+}
+body.wk-text-lg .wk-table {
+  font-size: 1.15rem;
+}
+body.wk-text-lg .wk-cell-link {
+  font-size: 1.05rem;
+  padding: 0.55rem 0.85rem;
+}
+body.wk-board-mode header.top,
+body.wk-board-mode footer.foot,
+body.wk-board-mode .wk-hide-board {
+  display: none;
+}
+body.wk-board-mode main.maker .wrap {
+  max-width: 1180px;
+}
+@media (prefers-color-scheme: dark) {
+  .wk-table th.wk-today-col { background: #064e3b; color: #d1fae5; border-color: #34d399; }
+  .wk-firmup-pill { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
+}
+html[data-theme="dark"] .wk-table th.wk-today-col, html[data-reading-theme="dark"] .wk-table th.wk-today-col { background: #064e3b; color: #d1fae5; border-color: #34d399; }
+html[data-theme="dark"] .wk-firmup-pill, html[data-reading-theme="dark"] .wk-firmup-pill { background: #3b2606; border-color: #fbbf24; color: #fef3c7; }
+@media (forced-colors: active) {
+  .wk-table th, .wk-table td, .wk-cell-link, .wk-firmup-pill, .wk-add-fold, .wk-roster-chip {
+    border: 2px solid CanvasText;
+  }
+}

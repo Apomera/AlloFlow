@@ -1,24 +1,19 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { sliceBetween, expectAnchorCount } from './helpers/anchored_slice.js';
 
 const require=createRequire(import.meta.url),THREE=require('../vendor/three-r128/three.min.js');
-const source=readFileSync('stem_lab/stem_tool_cephalopodlab.js','utf8').replace(/\r\n/g,'\n');
+const FILE='stem_lab/stem_tool_cephalopodlab.js';
+const source=readFileSync(FILE,'utf8').replace(/\r\n/g,'\n');
 function expressionBetween(label,before,after){
-  const start=source.indexOf(before);
-  if(start<0)throw Error(`${label}: missing opening source anchor ${JSON.stringify(before)}`);
-  if(source.indexOf(before,start+before.length)>=0)throw Error(`${label}: duplicate opening source anchor ${JSON.stringify(before)}`);
-  const end=source.indexOf(after,start+before.length);
-  if(end<0)throw Error(`${label}: missing closing source anchor ${JSON.stringify(after)}`);
-  const expression=source.slice(start+before.length,end).trim();
+  expectAnchorCount(source,before,1,{file:FILE,label});
+  const expression=sliceBetween(source,before,after,{file:FILE,label}).slice(before.length).trim();
   if(!expression||expression.includes(';'))throw Error(`${label}: source anchors did not isolate one expression`);
   return expression;
 }
-const rigStart=source.indexOf('function createCLHuntAnimal('),rigEnd=source.indexOf('// Compact, individually owned prey rig.',rigStart);
-const terrainStart=source.indexOf('function terrainHeight(x,z){'),terrainEnd=source.indexOf('function distance3(',terrainStart);
-if(rigStart<0||rigEnd<=rigStart||terrainStart<0||terrainEnd<=terrainStart)throw Error('Cannot isolate production rig and terrain');
-const build=new Function('T','species','Math',source.slice(rigStart,rigEnd)+';return createCLHuntAnimal(T,species);');
-const terrainHeight=new Function(source.slice(terrainStart,terrainEnd)+';return terrainHeight;')();
+const build=new Function('T','species','Math',sliceBetween(source,'function createCLHuntAnimal(','// Compact, individually owned prey rig.',{file:FILE})+';return createCLHuntAnimal(T,species);');
+const terrainHeight=new Function(sliceBetween(source,'function terrainHeight(x,z){','function distance3(',{file:FILE})+';return terrainHeight;')();
 const baseRest=Number(source.match(/var FLOOR_REST_Y = ([\d.]+);/)[1]);
 const restMatch=source.match(/var floorRestY=([^;]+);/);
 if(!restMatch)throw Error('Species-local floor rest height is missing');
@@ -27,9 +22,7 @@ const rootY=new Function('gameState','isJetting','now','return '+source.match(/o
 const aboveFloor=new Function('gameState','octopus','terrainHeight','floorRestY','return '+expressionBetween('Propulsion floor distance','aboveFloor:',',recovering:')+';');
 const substrateDistance=new Function('gameState','octopus','terrainHeight','floorRestY','return '+expressionBetween('Substrate floor distance','var distFromFloor = ',';\n            var substrateContact = ')+';');
 // Stop at horizontal clearance selection; this suite exercises only the altitude clamp.
-const motionStart=source.indexOf('gameState.verticalY = (gameState.verticalY ||'),motionEnd=source.indexOf('var proposedCrevice=',motionStart);
-if(motionStart<0||motionEnd<=motionStart)throw Error('Cannot isolate production altitude clamp');
-const move=new Function('gameState','octopus','terrainHeight','floorRestY','vertInput','vertSpeed','dt','capabilities',source.slice(motionStart,motionEnd)+';return gameState.verticalY;');
+const move=new Function('gameState','octopus','terrainHeight','floorRestY','vertInput','vertSpeed','dt','capabilities',sliceBetween(source,'gameState.verticalY = (gameState.verticalY ||','var proposedCrevice=',{file:FILE})+';return gameState.verticalY;');
 const noRandom=Object.assign(Object.create(Math),{random(){throw Error('Grounding consumed dive RNG');}}),allocated=[];
 const ids=['commonOcto','blueRinged','mimicOcto','giantPacific','caribReef','coconutOcto','humboldtSquid','nautilus','cuttlefish','bobtailSquid','dumboOcto','vampireSquid'];
 function rig(id){const animal=build(THREE,{id,bodyColor:0xbc6048},noRandom);allocated.push(animal);return animal;}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // A reflection quest completes as soon as the response reaches minLength, and
 // the textarea used to render only while `!disp.done`. So the moment the quest
@@ -34,7 +35,7 @@ function extractBalanced(src, openAt, openChar, closeChar) {
 function extractFunction(src, name) {
   const declaration = new RegExp('function ' + name + '\\s*\\(').exec(src);
   expect(declaration, 'hub no longer declares ' + name).not.toBeNull();
-  const openAt = src.indexOf('{', declaration.index);
+  const openAt = indexOfOrThrow(src, '{', { file: HUB, from: declaration.index, label: name + ' {' });
   return src.slice(declaration.index, openAt) + extractBalanced(src, openAt, '{', '}');
 }
 
@@ -72,18 +73,17 @@ describe('a completed reflection stays visible and editable', () => {
 
   it('renders the textarea for a completed reflection too', () => {
     const src = source();
-    const at = src.indexOf("quest.type === 'freeResponse' && React.createElement(\"div\"");
-    expect(at, 'free-response block moved').toBeGreaterThanOrEqual(0);
+    const at = indexOfOrThrow(src, "quest.type === 'freeResponse' && React.createElement(\"div\"", { file: HUB, label: 'free-response block' });
     const region = src.slice(at, at + 2000);
     expect(region).toContain('React.createElement("textarea"');
     // The textarea must NOT be gated on completion inside the block either.
-    const textareaAt = region.indexOf('React.createElement("textarea"');
+    const textareaAt = indexOfOrThrow(region, 'React.createElement("textarea"', { file: HUB });
     expect(region.slice(0, textareaAt)).not.toContain('!disp.done &&');
   });
 
   it('labels the box once the quest is complete', () => {
     const src = source();
-    const at = src.indexOf("quest.type === 'freeResponse' && React.createElement(\"div\"");
+    const at = indexOfOrThrow(src, "quest.type === 'freeResponse' && React.createElement(\"div\"", { file: HUB, label: 'free-response block' });
     const region = src.slice(at, at + 2000);
     expect(region).toContain('disp.done && React.createElement("label"');
     expect(region).toContain('you can still edit it');
@@ -91,7 +91,7 @@ describe('a completed reflection stays visible and editable', () => {
 
   it('ties that label to the textarea for assistive tech', () => {
     const src = source();
-    const at = src.indexOf("quest.type === 'freeResponse' && React.createElement(\"div\"");
+    const at = indexOfOrThrow(src, "quest.type === 'freeResponse' && React.createElement(\"div\"", { file: HUB, label: 'free-response block' });
     const region = src.slice(at, at + 2000);
     // htmlFor / id must agree, or the label names nothing.
     expect(region).toContain("htmlFor: 'stem-quest-response-' + quest.qid");
@@ -123,8 +123,7 @@ describe('a completed reflection stays visible and editable', () => {
 describe('a failed save of student writing is surfaced', () => {
   const saveRegion = () => {
     const src = source();
-    const at = src.indexOf('_questSaveFailedRef');
-    expect(at, 'quest-save guard is gone').toBeGreaterThanOrEqual(0);
+    const at = indexOfOrThrow(src, '_questSaveFailedRef', { file: HUB, label: 'quest-save guard' });
     return src.slice(at, at + 1600);
   };
 

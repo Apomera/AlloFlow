@@ -10,6 +10,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 let MP;
 beforeAll(() => {
@@ -933,8 +934,8 @@ describe('MemoryPalace view — own image + recall order wiring', () => {
     expect(v).toContain('MP.applyOwnMnemonic(palaceRef.current, id, own)');
     // myMnemonics must stay OUT of dataKey or every save would rebuild the
     // scene and throw the walker back to the entrance.
-    const mpv = v.slice(v.indexOf('const MemoryPalaceView = ('));
-    const dataKey = mpv.slice(mpv.indexOf('const dataKey = JSON.stringify({'), mpv.indexOf('const nowISO'));
+    const mpv = sliceBetween(v, 'const MemoryPalaceView = (', null);
+    const dataKey = sliceBetween(mpv, 'const dataKey = JSON.stringify({', 'const nowISO');
     expect(dataKey).not.toContain('myMnemonics');
   });
 
@@ -957,7 +958,7 @@ describe('MemoryPalace view — own image + recall order wiring', () => {
 
   it('keeps the harder orders as a next step, not a fourth start button', () => {
     const v = view();
-    const summary = v.slice(v.indexOf("t('memory_palace.order_practice')"));
+    const summary = sliceBetween(v, "t('memory_palace.order_practice')", null);
     expect(summary.slice(0, 2000)).toContain("t('memory_palace.order_backward')");
     // offered from the finished-run summary
     expect(v.indexOf("t('memory_palace.order_practice')")).toBeGreaterThan(v.indexOf('{finished && ('));
@@ -1199,8 +1200,8 @@ describe('MemoryPalace view — build wiring', () => {
 
   it('rebuilds the scene for structural additions (unlike a rewritten image)', () => {
     const v = view();
-    const mpv = v.slice(v.indexOf('const MemoryPalaceView = ('));
-    const dataKey = mpv.slice(mpv.indexOf('const dataKey = JSON.stringify({'), mpv.indexOf('const nowISO'));
+    const mpv = sliceBetween(v, 'const MemoryPalaceView = (', null);
+    const dataKey = sliceBetween(mpv, 'const dataKey = JSON.stringify({', 'const nowISO');
     expect(dataKey).toContain('extraRooms');
     expect(dataKey).toContain('extraLoci');
     expect(dataKey).not.toContain('myMnemonics');
@@ -1208,7 +1209,7 @@ describe('MemoryPalace view — build wiring', () => {
 
   it('removing a student spot also clears anything hung on it', () => {
     const v = view();
-    const fn = v.slice(v.indexOf('const removeMineLocus'), v.indexOf('const removeMineLocus') + 900);
+    const fn = v.slice(indexOfOrThrow(v, 'const removeMineLocus'), indexOfOrThrow(v, 'const removeMineLocus') + 900);
     ['images', 'depths', 'objects', 'stamps', 'myMnemonics', 'mastery'].forEach((k) => {
       expect(fn).toContain(k);
     });
@@ -1218,7 +1219,7 @@ describe('MemoryPalace view — build wiring', () => {
 describe('Memory Palace generation prompt', () => {
   it('asks for a walkable palace of about 16 loci without padding', () => {
     const src = readFileSync(resolve(process.cwd(), 'generate_dispatcher_module.js'), 'utf8');
-    const block = src.slice(src.indexOf("case 'Memory Palace':"), src.indexOf("case 'Memory Palace':") + 1400);
+    const block = src.slice(indexOfOrThrow(src, "case 'Memory Palace':"), indexOfOrThrow(src, "case 'Memory Palace':") + 1400);
     expect(block).toContain('about 16 loci');
     expect(block).toContain('4 ROOMS of 4');
     expect(block).toMatch(/never pad/i);
@@ -1386,7 +1387,7 @@ describe('MemoryPalace view — assessment spine wiring', () => {
 
   it('a focused walk only scores what it actually covered', () => {
     const v = view();
-    const fn = v.slice(v.indexOf('const finishRecall'), v.indexOf('const finishRecall') + 1200);
+    const fn = v.slice(indexOfOrThrow(v, 'const finishRecall'), indexOfOrThrow(v, 'const finishRecall') + 1200);
     expect(fn).toContain('recallOrderRef.current');
     expect(fn).not.toMatch(/const targets = palaceRef\.current\.route\.filter/);
   });
@@ -1504,7 +1505,7 @@ describe('MemoryPalace — graceful degradation and reachability', () => {
     expect(mod()).toContain("if (typeof opts.onFallback === 'function')");
     // fires from showFallback, which covers no-WebGL, load failure and mount throw
     const src = mod();
-    const fn = src.slice(src.indexOf('function showFallback'), src.indexOf('function showFallback') + 700);
+    const fn = src.slice(indexOfOrThrow(src, 'function showFallback'), indexOfOrThrow(src, 'function showFallback') + 700);
     expect(fn).toContain('opts.onFallback');
   });
 

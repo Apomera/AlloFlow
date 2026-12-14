@@ -17,6 +17,7 @@
 
 import fs from 'node:fs';
 import { describe, it, expect, beforeAll } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const SRC_PATH = 'stem_lab/stem_tool_geometryworld.js';
 let built;
@@ -52,15 +53,12 @@ function dist(lessons) {
 
 beforeAll(() => {
   const src = fs.readFileSync(SRC_PATH, 'utf8').replace(/\r\n/g, '\n');
-  const ls = src.indexOf('  var SAMPLE_LESSONS = {');
-  const le = src.indexOf('\n  };', ls);
-  const hs = src.indexOf('  function gwRotateQuestionTree(node, counter) {');
-  const he = src.indexOf('\n  })();', hs);
-  if (ls < 0 || hs < 0) throw new Error('geometryWorld source markers not found');
+  const lessonsSrc = sliceBetween(src, '  var SAMPLE_LESSONS = {', '\n  };', { file: SRC_PATH, label: 'SAMPLE_LESSONS', includeEnd: true });
+  const rotateSrc = sliceBetween(src, '  function gwRotateQuestionTree(node, counter) {', '\n  })();', { file: SRC_PATH, label: 'gwRotateQuestionTree', includeEnd: true });
   built = new Function(
-    src.slice(ls, le + 5) + '\n' +
+    lessonsSrc + '\n' +
     'var AUTHORED = JSON.parse(JSON.stringify(SAMPLE_LESSONS));\n' +
-    src.slice(hs, he + 8) + '\n' +
+    rotateSrc + '\n' +
     'return { authored: AUTHORED, rotated: SAMPLE_LESSONS };'
   )();
 });

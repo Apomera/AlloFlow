@@ -18,6 +18,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 import { readFileSync } from './helpers/host_source.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const HOSTS = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 // Blueprint handlers moved to host_handlers_source.jsx (09-13): host files are read with them inlined at their shims.
@@ -145,7 +146,7 @@ describe('host wiring guardrails', () => {
 
   it.each(HOSTS)('%s restore refuses mid-run and never touches persistedLessonDNA', (file) => {
     const src = read(file);
-    const fn = src.slice(src.indexOf('const handleRestoreArchivedPlan'), src.indexOf('const handleDeleteArchivedPlan'));
+    const fn = sliceBetween(src, 'const handleRestoreArchivedPlan', 'const handleDeleteArchivedPlan', { file });
     expect(fn).toContain('if (isExecutingBlueprint)');
     // The DA-leak class: a restore is a view of an old plan, not a workspace
     // time machine. Retargeting ambient DNA here would leak it app-wide.
@@ -154,7 +155,7 @@ describe('host wiring guardrails', () => {
 
   it.each(HOSTS)('%s workspace clear files the plan first and leaves the cabinet alone (red-team iv)', (file) => {
     const src = read(file);
-    const clear = src.slice(src.indexOf('const clearCanvasWorkspaceState'), src.indexOf('resetCanvasWorkspaceSettings();', src.indexOf('const clearCanvasWorkspaceState')));
+    const clear = sliceBetween(src, 'const clearCanvasWorkspaceState', 'resetCanvasWorkspaceSettings();', { file });
     expect(clear.indexOf('archiveLivePlan();')).toBeGreaterThan(-1);
     expect(clear.indexOf('archiveLivePlan();')).toBeLessThan(clear.indexOf('setActiveBlueprint(null)'));
     expect(clear).not.toContain('BLUEPRINT_ARCHIVE');
@@ -162,7 +163,7 @@ describe('host wiring guardrails', () => {
 
   it.each(HOSTS)('%s template apply files the outgoing plan before replacing it', (file) => {
     const src = read(file);
-    const fn = src.slice(src.indexOf('const handleApplyLessonTemplate'), src.indexOf('const handleDeleteLessonTemplate'));
+    const fn = sliceBetween(src, 'const handleApplyLessonTemplate', 'const handleDeleteLessonTemplate', { file });
     expect(fn.indexOf('archiveLivePlan();')).toBeGreaterThan(-1);
     expect(fn.indexOf('archiveLivePlan();')).toBeLessThan(fn.indexOf('setActiveBlueprint(S.applyLessonTemplate'));
   });
@@ -214,13 +215,16 @@ describe('module wiring guardrails (red-team i + ii)', () => {
   it('the modal source mounts the blueprint card exactly once (one cancel path)', () => {
     const src = read('view_misc_modals_source.jsx');
     expect((src.match(/<InteractiveBlueprintCard\b/g) || []).length).toBe(1);
-    const card = src.slice(src.indexOf('<InteractiveBlueprintCard'), src.indexOf('/>', src.indexOf('onCancel=', src.indexOf('<InteractiveBlueprintCard'))));
+    const cardStart = indexOfOrThrow(src, '<InteractiveBlueprintCard', { file: 'view_misc_modals_source.jsx' });
+    const cancelAt = indexOfOrThrow(src, 'onCancel=', { file: 'view_misc_modals_source.jsx', from: cardStart });
+    const cardEnd = indexOfOrThrow(src, '/>', { file: 'view_misc_modals_source.jsx', from: cancelAt });
+    const card = src.slice(cardStart, cardEnd);
     expect(card).toContain("if (typeof archiveLivePlan === 'function') archiveLivePlan();");
   });
 
   it('modal destructures every archive prop it renders', () => {
     const src = read('view_misc_modals_source.jsx');
-    const destructure = src.slice(0, src.indexOf('} = props;'));
+    const destructure = src.slice(0, indexOfOrThrow(src, '} = props;', { file: 'view_misc_modals_source.jsx' }));
     for (const name of ['archivedPlans', 'handleRestoreArchivedPlan', 'handleDeleteArchivedPlan', 'archiveLivePlan']) {
       expect(destructure).toContain(name);
     }

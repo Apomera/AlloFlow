@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = fs.readFileSync('adventure_source.jsx', 'utf8');
-const engineStart = source.indexOf('// Shared Adventure mixer.');
-const ambienceStart = source.indexOf('const AdventureAmbience = React.memo');
-const engineSource = source.slice(engineStart, ambienceStart);
-const analyzerStart = engineSource.indexOf('const analyzeAdventureRenderedAudio =');
-const lifecycleStart = engineSource.indexOf('const isAdventureAudioDocumentHidden =');
-const analyzerSource = engineSource.slice(analyzerStart, lifecycleStart);
+const engineSource = sliceBetween(source, '// Shared Adventure mixer.', 'const AdventureAmbience = React.memo', { file: 'adventure_source.jsx', label: 'Adventure mixer' });
+const analyzerSource = sliceBetween(engineSource, 'const analyzeAdventureRenderedAudio =', 'const isAdventureAudioDocumentHidden =', { file: 'adventure_source.jsx', label: 'analyzeAdventureRenderedAudio' });
 const analyzeRenderedAudio = new Function(`${analyzerSource}; return analyzeAdventureRenderedAudio;`)();
 
 const renderSmoothProbe = (sampleRate = 12000, duration = 1.1) => {

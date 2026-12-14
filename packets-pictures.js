@@ -772,6 +772,7 @@
         list.appendChild(add(el('li'), image, wordEl, el('p', 'mine-credit', store.creditLine(entry.picture.credit)), button));
       });
       syncWordHomographWarn();
+      drawPicturesDiActions(entries);
       setText('mine-line', entries.length ? count(entries.length, 'word has a picture.', 'words have a picture.') + ' They are kept in this browser, on this device.' : 'No pictures yet.');
       show('remove-all', entries.length > 1);
       if (entries.length < 2) show('remove-all-ask', false);
@@ -780,6 +781,55 @@
       setText('mine-line', 'Could not read saved pictures in this browser.');
       return 0;
     });
+  }
+  function drawPicturesDiActions(entries) {
+    var anchor = $('download-word-wall-docx') || $('download-word-wall') || $('mine-line');
+    if (!anchor || !anchor.parentNode) return;
+    var host = $('pictures-di-actions');
+    var words = [];
+    var seen = Object.create(null);
+    (Array.isArray(entries) ? entries : []).forEach(function (entry) {
+      var clean = String((entry && entry.word) || '').trim().replace(/\s+/g, ' ');
+      var low = clean.toLowerCase();
+      if (!clean || !/^[A-Za-z][A-Za-z' -]{0,30}$/.test(clean) || seen[low] || words.length >= 20) return;
+      seen[low] = true;
+      words.push(clean);
+    });
+    if (!words.length) {
+      if (host) host.hidden = true;
+      return;
+    }
+    if (!host) {
+      host = el('p', 'actions no-print');
+      host.id = 'pictures-di-actions';
+      host.setAttribute('data-pictures-di-actions', '1');
+      if (anchor.parentNode.parentNode && anchor.parentNode.classList && anchor.parentNode.classList.contains('actions')) {
+        if (anchor.parentNode.nextSibling) anchor.parentNode.parentNode.insertBefore(host, anchor.parentNode.nextSibling);
+        else anchor.parentNode.parentNode.appendChild(host);
+      } else if (anchor.nextSibling) {
+        anchor.parentNode.insertBefore(host, anchor.nextSibling);
+      } else {
+        anchor.parentNode.appendChild(host);
+      }
+    }
+    host.hidden = false;
+    host.textContent = '';
+    var mkLink = function (label, href, attr) {
+      var a = el('a', 'btn btn-small', label);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute(attr, '1');
+      return a;
+    };
+    host.appendChild(mkLink('Word-Card DI drill', 'packets-present-export.html#words=' + encodeURIComponent(words.join(',')) + '&script=1', 'data-pictures-di-cards'));
+    host.appendChild(mkLink('Vocab Teacher script', 'packets-vocab.html#rehearse=' + encodeURIComponent(words.join(',')) + '&script=1', 'data-pictures-di-vocab'));
+    var singleWords = words.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt); }).slice(0, 12);
+    if (singleWords.length) {
+      host.appendChild(mkLink('Teach vocab live', 'packets-vocab-teach.html#words=' + encodeURIComponent(singleWords.join(',')), 'data-pictures-di-vocab-live'));
+      host.appendChild(mkLink('Teach spelling live', 'packets-spelling-teach.html#words=' + encodeURIComponent(singleWords.join(',')), 'data-pictures-di-spelling-live'));
+      host.appendChild(mkLink('Teach & blend saved words', 'packets-make.html#rehearse=' + encodeURIComponent(singleWords.join(',')) + '&teach=words', 'data-pictures-di-blend'));
+    }
   }
   function removeOne(word) {
     var buttons = Array.prototype.slice.call($('mine-list').querySelectorAll('button[data-word]'));
@@ -1332,7 +1382,7 @@
     tabDraw.addEventListener('click', function () { switchTab('draw'); });
     tabCrop.addEventListener('click', function () { switchTab('crop'); });
     tabs.addEventListener('keydown', function (ev) {
-      if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      if (!ev || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
         ev.preventDefault();
         var next = activeTab === 'draw' ? 'crop' : 'draw';
@@ -1431,7 +1481,7 @@
     }
     var onKey = function (ev) {
       if (!ev || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
-      if (ev.key === 'Escape') { ev.preventDefault(); closeStudio(true); return; }
+      if (ev.key === 'Escape' && !ev.repeat) { ev.preventDefault(); closeStudio(true); return; }
       if (ev.key === 'Tab') {
         var list = studioFocusables();
         if (!list.length) return;
@@ -1705,7 +1755,14 @@
     drawQueueNote();
     syncWordHomographWarn();
     input.addEventListener('input', function () { takeWord(input.value); });
-    input.addEventListener('keydown', function (event) { if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter' && !event.repeat && state.online) { event.preventDefault(); search(); } });
+    input.addEventListener('keydown', function (event) {
+      if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key === 'Enter' && !event.repeat) {
+        event.preventDefault();
+        if (state.online) search();
+        else searchOfflineDiagrams();
+      }
+    });
     root.addEventListener('hashchange', function () {
       var word = wordFromAddress();
       var more = queueFromAddress(word);
@@ -1753,7 +1810,7 @@
     });
     $('remove-all-yes').addEventListener('click', removeAll);
     $('remove-all-no').addEventListener('click', function () { show('remove-all-ask', false); $('remove-all').focus(); });
-    if ($('remove-all-ask')) $('remove-all-ask').addEventListener('keydown', function (event) { if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape') { event.preventDefault(); show('remove-all-ask', false); $('remove-all').focus(); } });
+    if ($('remove-all-ask')) $('remove-all-ask').addEventListener('keydown', function (event) { if (event.repeat || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape') { event.preventDefault(); show('remove-all-ask', false); $('remove-all').focus(); } });
 
     store.available().then(function (yes) {
       show('not-keeping', !yes);

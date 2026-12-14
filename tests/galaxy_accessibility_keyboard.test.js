@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 import { installCanvas2DStub, installLoopStubs, installThreeStub } from './helpers/galaxy_three_stub.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 vi.setConfig({ testTimeout: 120000 });
 const source = readFileSync('stem_lab/stem_tool_galaxy.js', 'utf8');
@@ -167,8 +168,8 @@ describe('Galaxy keyboard accessibility', () => {
 // Execute the actual native event handler with controlled scene dependencies.
 // Building the optical renderer is unnecessary to verify whether this listener
 // consumes a browser shortcut before it reaches zoom or fragment controls.
-const bhStart = source.indexOf('function onBhKey(e){');
-const bhEnd = source.indexOf("\n            canvas.addEventListener('pointerdown'", bhStart);
+const bhStart = indexOfOrThrow(source, 'function onBhKey(e){');
+const bhEnd = indexOfOrThrow(source, "\n            canvas.addEventListener('pointerdown'", { from: bhStart });
 const blackHoleKeyboard = new Function('canvas', 'blackHoleLaunchCommit', '__alloT', `
   var activeBhPointer = null, opticalEnabled = true, yaw = 0, pitch = 0, zooms = [];
   function onBhCancel() {}
@@ -204,14 +205,14 @@ describe('Black hole native keyboard shortcut boundaries', () => {
   });
 });
 
-const launchBlock = source.slice(source.indexOf("id:'black-hole-launch-handle'"));
-const launchStart = launchBlock.indexOf('onKeyDown:') + 'onKeyDown:'.length;
-const launchKeyboard = new Function('blackHoleCanvasActive', 'return (' + launchBlock.slice(launchStart, launchBlock.indexOf(',onClick:', launchStart)) + ');');
-const focusStart = source.indexOf('function galaxyFocusOnKey(event)');
-const focusSource = source.slice(focusStart, source.indexOf('canvasEl._galaxySetFocusView = function', focusStart));
+const launchBlock = sliceBetween(source, "id:'black-hole-launch-handle'", null);
+const launchStart = indexOfOrThrow(launchBlock, 'onKeyDown:') + 'onKeyDown:'.length;
+const launchKeyboard = new Function('blackHoleCanvasActive', 'return (' + launchBlock.slice(launchStart, indexOfOrThrow(launchBlock, ',onClick:', { from: launchStart })) + ');');
+const focusStart = indexOfOrThrow(source, 'function galaxyFocusOnKey(event)');
+const focusSource = source.slice(focusStart, indexOfOrThrow(source, 'canvasEl._galaxySetFocusView = function', { from: focusStart }));
 const focusKeyboard = new Function('canvasEl', 'galaxyFocusFrame', 'galaxyFocusReveal', 'var galaxyFocusActive=true;' + focusSource + ';return galaxyFocusOnKey;');
-const fullscreenStart = source.indexOf('function galaxyFsOnKey(event)');
-const fullscreenSource = source.slice(fullscreenStart, source.indexOf('// Native fullscreen paints', fullscreenStart));
+const fullscreenStart = indexOfOrThrow(source, 'function galaxyFsOnKey(event)');
+const fullscreenSource = source.slice(fullscreenStart, indexOfOrThrow(source, '// Native fullscreen paints', { from: fullscreenStart }));
 const fullscreenKeyboard = new Function('canvasEl', 'galaxyFsExitCss', 'galaxyCssFullscreen', 'galaxyFocusActive', fullscreenSource + ';return galaxyFsOnKey;');
 
 describe('Keyboard boundaries around launch handles and immersive views', () => {

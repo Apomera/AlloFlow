@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Analog Clocks &amp; Elapsed Time</title>
+<meta name="description" content="On-screen Direct Instruction studio for telling time and elapsed time: Read analog clocks with hour-zone &amp; minute-ring overlays (I do), Model elapsed time using Mountains, Hills &amp; Rocks open number-line jumps (We do), Solve &amp; explain on boards (You do), Small-Group scoring, Undo (Z), delayed return after 2 items, 1-minute firm-up, printable clock &amp; number-line worksheet, 1-click Google Form Builder, and standard Results CSV. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-time-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_family_note.js" defer></script>
+<script src="packets_time_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Every SVG clock face, elapsed-time jump, and mark stays on your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every analog clock face, hour-zone shading, Mountains/Hills/Rocks open number line, printable worksheet, and Results CSV runs offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>Nothing is saved to this browser unless you turn on optional local firm-up recall below or press Save. Use code names only.</li>
+      <li>Saved teaching records use the standard Packets CSV format (<code>manip_clock</code>) so <a href="packets-results.html">Add up results</a> tracks time-telling and elapsed-time fluency alongside practice and checks.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="tm-hide-board">Teach Analog Clocks &amp; Elapsed Time</h1>
+    <p class="lead tm-hide-board">Explicit visual routine that beats near-hour clock traps and base-100 elapsed-time errors: <strong>Inspect &amp; estimate (I do)</strong> &rarr; <strong>Model hour zones, minute rings &amp; Mountains/Hills/Rocks jumps (We do)</strong> &rarr; <strong>Write time &amp; explain (You do)</strong>.</p>
+
+    <section class="strand" id="tm-setup" aria-labelledby="tm-setup-title">
+      <h2 id="tm-setup-title">1. Choose clock or elapsed-time problems</h2>
+
+      <div id="tm-firmup-banner" class="tm-firmup-box" hidden>
+        <p><strong id="tm-firmup-heading">1-minute firm-up ready</strong></p>
+        <p id="tm-firmup-list" class="small"></p>
+        <label class="ack"><input type="checkbox" id="tm-include-firmup" checked> <span>Start with this 1-minute firm-up before new problems</span></label>
+        <p class="small">Move-on rule: a firm-up problem graduates after <strong>Got it on the first try</strong> on <select id="tm-move-days" aria-label="Days needed to graduate a firm-up problem"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+      </div>
+
+      <div class="field">
+        <label for="tm-preset">Ready clock &amp; elapsed-time progression deck</label>
+        <select id="tm-preset"></select>
+      </div>
+      <div class="field">
+        <label for="tm-problems">Problems (one per line: <code>2:50</code> to tell time, <code>10:45 + 25m</code> or <code>2:40 + 1h 35m</code> to find end time, or <code>8:20 -&gt; 9:05</code> to find elapsed duration)</label>
+        <textarea id="tm-problems" rows="6" spellcheck="false" placeholder="2:50&#10;10:45 + 25m&#10;8:20 -> 9:05"></textarea>
+        <p id="tm-problems-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="tm-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
+        <input type="text" id="tm-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+        <div class="actions" data-roster-picker="1" data-roster-target="tm-learner" data-roster-status="tm-setup-status">
+          <button type="button" class="btn btn-small" data-roster-load="1">Load code-name roster (.txt / .json)</button>
+          <input type="file" data-roster-file="1" accept=".txt,.json,text/plain,application/json" hidden aria-label="Code-name roster file">
+          <div class="actions" data-roster-chips="1" role="group" aria-label="Roster code-name chips (pick up to 6)" hidden></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tm-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
+        <select id="tm-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="tm-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="tm-start">Start live clock lesson</button>
+        <button type="button" class="btn" id="tm-print-sheet">Download printable clock worksheet (.html)</button>
+        <button type="button" class="btn" id="tm-open-form-drive">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="tm-open-offline-quiz">Offline / paper exit ticket</button>
+        <button type="button" class="btn" id="tm-copy-form-lines">Copy Google Form quiz lines</button>
+        <button type="button" class="btn" id="tm-load-firmup">Open saved firm-up file (.json)</button>
+        <input type="file" id="tm-firmup-file" accept=".json,application/json" hidden aria-label="Saved Clock &amp; Time Studio firm-up file">
+      </div>
+      <p id="tm-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="tm-live" aria-labelledby="tm-live-title" hidden>
+      <div class="tm-stage-top">
+        <h2 id="tm-live-title">Live Analog Clock &amp; Elapsed Time</h2>
+        <div>
+          <span id="tm-progress" class="tm-badge">1 of 5</span>
+          <span id="tm-tag" class="tm-badge tm-badge-soft">Clock &amp; Time</span>
+        </div>
+        <div class="tm-board-tools">
+          <button type="button" class="btn" id="tm-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="tm-board-toggle" aria-pressed="false">Board mode (B)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="tm-live" data-speak-targets="tm-prompt" aria-pressed="false">Read aloud (S)</button>
+          <div data-pace-timer="1" data-pace-live="tm-live" role="group" aria-label="Small-group pacing timer"></div>
+        </div>
+      </div>
+
+      <div class="tm-stage-card" role="region" aria-live="polite" aria-label="Active clock and elapsed-time card">
+        <p id="tm-step-label" class="tm-badge">Step 1 · Inspect &amp; Estimate (I do)</p>
+        <p id="tm-prompt" class="tm-prompt"></p>
+        <div id="tm-bilingual-bar" class="tm-bilingual-bar" hidden></div>
+
+        <div class="tm-headline-row" id="tm-headline-display">
+          <span id="tm-task-text"></span>
+          <span id="tm-ans-box" class="tm-ans-box" aria-label="Answer box">?</span>
+        </div>
+
+        <div id="tm-cue-box" class="tm-cue-box"></div>
+        <div id="tm-visual" class="tm-visual-wrap"></div>
+
+        <div id="tm-wait-wrap" class="tm-wait-wrap" hidden>
+          <p id="tm-wait-label" class="small">Write the time or elapsed minutes on boards and explain your jump strategy (5-second guide)…</p>
+          <progress id="tm-wait-bar" class="tm-wait-bar" value="0" max="5000"></progress>
+        </div>
+
+        <div id="tm-group-marks" class="tm-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+
+        <div class="tm-controls">
+          <button type="button" class="btn" id="tm-toggle-scaffold" hidden>Show hour zone / jump arcs (V)</button>
+          <button type="button" class="btn btn-primary" id="tm-next-phase">Model hour zone &amp; jumps (Space)</button>
+          <button type="button" class="btn" id="tm-reveal" hidden>Reveal answer &amp; proof (R)</button>
+          <button type="button" class="btn btn-primary" id="tm-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="tm-not-yet" hidden>Not yet (N)</button>
+          <button type="button" class="btn btn-primary" id="tm-save-group-turn" hidden>Record group marks</button>
+        </div>
+
+        <div id="tm-correction" class="tm-correction" hidden>
+          <p><strong>Fix a clock or elapsed-time error right away (4 steps):</strong></p>
+          <ol>
+            <li><strong>Check the shorter hour hand first:</strong> It stays in the current hour zone until it fully passes the next number (60 minutes = 1 hour, not 100!).</li>
+            <li><strong>Trace the visual proof:</strong> <span id="tm-fix-proof"></span></li>
+            <li><strong>Say the answer together:</strong> <strong id="tm-fix-answer"></strong>.</li>
+            <li><strong>Come back later:</strong> Scheduled automatically after 2 problems.</li>
+          </ol>
+          <div class="tm-controls">
+            <button type="button" class="btn btn-primary" id="tm-fix-continue">Continue (Space)</button>
+          </div>
+        </div>
+
+        <p class="tm-kbd-hint">Keys: <code>Space</code> next · <code>V</code> toggle scaffold · <code>R</code> reveal answer · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="tm-undo" hidden>Undo last mark (Z)</button>
+        <button type="button" class="btn" id="tm-finish-early">Finish &amp; save marks</button>
+        <button type="button" class="btn" id="tm-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="tm-done" aria-labelledby="tm-done-title" hidden>
+      <h2 id="tm-done-title">Clock &amp; elapsed-time lesson complete</h2>
+      <p id="tm-done-lead" class="sheet-intro"></p>
+      <div class="tm-summary-grid" id="tm-stats"></div>
+      <div id="tm-still-box" class="tm-firmup-box" hidden>
+        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p id="tm-still-list"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="tm-reteach-missed">Re-teach missed problems now</button>
+        </div>
+      </div>
+      <div id="tm-group-breakdown" data-small-group-breakdown="1" hidden></div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="tm-save-csv">Save clock &amp; time record (.csv)</button>
+        <button type="button" class="btn" id="tm-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="tm-send-drive">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="tm-copy-summary" data-copy-summary="1" data-summary-studio="Elapsed Time &amp; Clocks" data-summary-learners="tm-learner" data-summary-lead="tm-done-lead" data-summary-stats="tm-stats" data-summary-missed="tm-still-list" data-summary-status="tm-done-status">Copy session note (code names)</button>
+        <button type="button" class="btn" id="tm-save-firmup">Save firm-up file (.json)</button>
+      </div>
+
+      <h3>Next math &amp; life-skills steps</h3>
+      <div class="actions">
+        <a class="btn" href="packets-manipulatives.html">Explore Interactive Clock Manipulative</a>
+        <a class="btn" href="packets-life-skills.html">Practice Schedules &amp; Life Skills</a>
+        <a class="btn" id="tm-done-lesson-block" href="packets-lesson-block.html#preset=time_elapsed_20">Run 20-min Lesson Block</a>
+        <button type="button" class="btn" id="tm-done-sheet">Download printable clock worksheet (.html)</button>
+        <button type="button" class="btn" id="tm-done-family-note">Download family practice note (.html)</button>
+        <button type="button" class="btn" id="tm-done-open-form">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="tm-done-offline-quiz">Offline / paper exit ticket</button>
+        <button type="button" class="btn" id="tm-done-copy-form">Copy Google Form quiz lines</button>
+      </div>
+      <p id="tm-done-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="tm-teach-again">Teach another clock deck</button>
+      </div>
+    </section>
+
+    <p class="actions tm-hide-board">
+      <a class="btn" href="packets-place-value-teach.html">Teach Place Value</a>
+      <a class="btn" href="packets-area-model-teach.html">Teach Area Models</a>
+      <a class="btn" href="packets-word-problem-teach.html">Word-Problem Schemas</a>
+      <a class="btn" href="packets-fraction-teach.html">Teach Fractions</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-time-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

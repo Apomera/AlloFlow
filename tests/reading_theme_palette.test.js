@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Reading themes offer optional comfort colors while preserving accessible
 // text, controls and focus. The reader now uses white by default and pale
@@ -188,8 +189,8 @@ describe('reading theme palette', () => {
   });
 
   it('gives explicit reading themes final precedence inside dark and contrast shells', () => {
-    const bridgeStart = APP_STYLES.indexOf('App-theme / reading-theme compatibility bridge');
-    expect(bridgeStart).toBeGreaterThan(APP_STYLES.indexOf('.theme-contrast [class*="bg-"]'));
+    const bridgeStart = indexOfOrThrow(APP_STYLES, 'App-theme / reading-theme compatibility bridge', { file: 'app_styles_source.jsx' });
+    expect(bridgeStart).toBeGreaterThan(indexOfOrThrow(APP_STYLES, '.theme-contrast [class*="bg-"]', { file: 'app_styles_source.jsx' }));
 
     const bridge = APP_STYLES.slice(bridgeStart);
     expect(bridge).toContain(':is(.theme-dark, .theme-contrast) .allo-docsuite [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"])');
@@ -207,9 +208,7 @@ describe('reading theme palette', () => {
   });
 
   it('normalizes reading-theme controls and protects picker previews from app-theme overrides', () => {
-    const layerStart = APP_STYLES.indexOf('Reading-color interaction layer');
-    const bridgeStart = APP_STYLES.indexOf('App-theme / reading-theme compatibility bridge');
-    const layer = APP_STYLES.slice(layerStart, bridgeStart);
+    const layer = sliceBetween(APP_STYLES, 'Reading-color interaction layer', 'App-theme / reading-theme compatibility bridge', { file: 'app_styles_source.jsx' });
 
     expect(layer).toMatch(/:where\(button, \[role="button"\]\):where\(:not\(\[data-immersive-word\], \[data-karaoke-sentence\], #focus-reader-stage, #perspective-crawl-stage\)\) \{[\s\S]*?background-color: var\(--allo-rt-control\) !important;/);
     expect(layer).not.toMatch(/:where\(button:not\(\[class\*="bg-"\]\)/);
@@ -227,9 +226,7 @@ describe('reading theme palette', () => {
   });
 
   it('switches palettes atomically and prints every theme as legible black on white', () => {
-    const interactionStart = APP_STYLES.indexOf('Reading-color interaction layer');
-    const bridgeStart = APP_STYLES.indexOf('App-theme / reading-theme compatibility bridge');
-    const interaction = APP_STYLES.slice(interactionStart, bridgeStart);
+    const interaction = sliceBetween(APP_STYLES, 'Reading-color interaction layer', 'App-theme / reading-theme compatibility bridge', { file: 'app_styles_source.jsx' });
     expect(interaction).not.toMatch(/transition:\s*(?:background-)?color/);
 
     const printStart = APP_STYLES.lastIndexOf('@media print');
@@ -247,7 +244,7 @@ describe('reading theme palette', () => {
     expect(HEADER).toContain('allo-header-settings-dialog');
     expect(HEADER).toContain('max-height: calc(100dvh - 8rem)');
     expect(HEADER).toContain('overflow-y: auto');
-    const mobileDialog = HEADER.slice(HEADER.indexOf('@media (max-width: 639px)'));
+    const mobileDialog = sliceBetween(HEADER, '@media (max-width: 639px)', null, { file: 'view_header_source.jsx' });
     expect(mobileDialog).toContain('left: .75rem !important');
     expect(mobileDialog).toContain('right: .75rem !important');
     expect(HEADER).toContain('allo-reading-theme-grid');

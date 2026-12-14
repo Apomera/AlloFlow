@@ -10,6 +10,7 @@
 // Tools load from process.env.STEM_TOOL_DIR || 'stem_lab'.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { React, ReactDOMClient, loadTool, makeCtx, newStore, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -198,8 +199,9 @@ describe('2. duplicate keys', () => {
 
   it('Cell: the sim canvas has ONE aria-keyshortcuts carrying both the play keys and the anatomy keys', () => {
     const s = src('cell');
-    const start = s.indexOf('"data-cell-sim-canvas": ""');
-    const block = s.slice(start, s.indexOf('tabIndex: 0', start) + 400);
+    const start = indexOfOrThrow(s, '"data-cell-sim-canvas": ""', { file: 'stem_lab/stem_tool_cell.js' });
+    const tabIdx = indexOfOrThrow(s, 'tabIndex: 0', { from: start, file: 'stem_lab/stem_tool_cell.js' });
+    const block = s.slice(start, tabIdx + 400);
     const keys = block.match(/"aria-keyshortcuts":/g) || [];
     expect(keys.length).toBe(1);
     expect(block).toContain('"ArrowUp ArrowDown ArrowLeft ArrowRight W A S D"');
@@ -208,10 +210,11 @@ describe('2. duplicate keys', () => {
 
   it('Dissection: each copy button has one aria-label, and it contains the visible label (label in name)', () => {
     const s = src('dissection');
-    const report = s.slice(s.lastIndexOf('React.createElement("button"', s.indexOf("}, 'Copy lab report')")), s.indexOf("}, 'Copy lab report')"));
+    const reportEnd = indexOfOrThrow(s, "}, 'Copy lab report')", { file: 'stem_lab/stem_tool_dissection.js' });
+    const report = s.slice(s.lastIndexOf('React.createElement("button"', reportEnd), reportEnd);
     expect((report.match(/"aria-label"/g) || []).length).toBe(1);
     expect(report).toContain("'Copy lab report to clipboard'");
-    const endLog = s.indexOf("}, masteryComplete ? '\\uD83C\\uDF93 Copy verified summary' : 'Copy practice log')");
+    const endLog = indexOfOrThrow(s, "}, masteryComplete ? '\\uD83C\\uDF93 Copy verified summary' : 'Copy practice log')", { file: 'stem_lab/stem_tool_dissection.js' });
     expect(endLog).toBeGreaterThan(0);
     const log = s.slice(s.lastIndexOf('React.createElement("button"', endLog), endLog);
     expect((log.match(/"aria-label"/g) || []).length).toBe(1);
@@ -220,7 +223,7 @@ describe('2. duplicate keys', () => {
 
   it('Data Plot: the Log this draw button has one style, and it still carries chipStyle', () => {
     const s = src('dataplot');
-    const end = s.indexOf("t('stem.dataplot.log_this_draw'");
+    const end = indexOfOrThrow(s, "t('stem.dataplot.log_this_draw'", { file: 'stem_lab/stem_tool_dataplot.js' });
     const btn = s.slice(s.lastIndexOf("h('button'", end), end);
     expect((btn.match(/\bstyle:/g) || []).length).toBe(1);
     expect(btn).toContain('}, chipStyle)');

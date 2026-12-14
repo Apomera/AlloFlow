@@ -48,7 +48,7 @@
   }
   function csvCell(v) {
     let s = String(v == null ? '' : v).replace(/\r?\n/g, ' ');
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   }
   function openLinksCsv(entries) {

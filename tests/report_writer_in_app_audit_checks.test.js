@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const fixture = JSON.parse(readFileSync(resolve(process.cwd(), 'tests/fixtures/report_writer_python_parity.json'), 'utf8'));
@@ -131,8 +132,7 @@ describe('sample score reports: the Python audit and the app\'s score verifier',
   });
 
   it('the Python audit no longer runs the label and percentile checks', () => {
-    const start = pythonSource.indexOf('def audit(report_sections_json');
-    const body = pythonSource.slice(start, pythonSource.indexOf('def ', start + 10) > 0 ? pythonSource.indexOf('\ndef ', start + 10) : undefined);
+    const body = sliceBetween(pythonSource, 'def audit(report_sections_json', '\ndef ', { file: 'pyodide_runtime_module.js' });
     expect(body).toContain('check_date_arithmetic,');
     expect(body).not.toMatch(/^\s+check_classification_mismatch,$/m);
     expect(body).not.toMatch(/^\s+check_ss_percentile_consistency,$/m);
@@ -141,8 +141,8 @@ describe('sample score reports: the Python audit and the app\'s score verifier',
 
 describe('the embedded Python stays loadable', () => {
   it('has no backtick or ${ inside the Python text, which would end the JavaScript string around it', () => {
-    const start = pythonSource.indexOf('const REPORT_CHECKS_PY = String.raw`') + 'const REPORT_CHECKS_PY = String.raw`'.length;
-    const python = pythonSource.slice(start, pythonSource.indexOf('`;', start));
+    const marker = 'const REPORT_CHECKS_PY = String.raw`';
+    const python = sliceBetween(pythonSource, marker, '`;', { file: 'pyodide_runtime_module.js' }).slice(marker.length);
     expect(python.length).toBeGreaterThan(30000);
     expect(python).not.toContain('${');
     expect(python).toContain('def audit(');

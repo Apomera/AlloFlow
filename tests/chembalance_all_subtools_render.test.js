@@ -16,6 +16,7 @@
 
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 import {
   loadTool,
   renderTool,
@@ -32,11 +33,9 @@ function subtoolIds(source) {
 
 // The catalog the hub actually offers, which is the set a student can reach.
 function catalogIds(source) {
-  const start = source.indexOf('var SUBTOOLS');
-  const end = source.indexOf('var CHEM_CATEGORIES');
-  if (start < 0 || end < 0) return [];
+  const catalog = sliceBetween(source, 'var SUBTOOLS', 'var CHEM_CATEGORIES', { file: CHEMBALANCE, label: 'SUBTOOLS catalog' });
   return [...new Set(
-    [...source.slice(start, end).matchAll(/\{ id: '([a-z_A-Z]+)'/g)].map((m) => m[1])
+    [...catalog.matchAll(/\{ id: '([a-z_A-Z]+)'/g)].map((m) => m[1])
   )];
 }
 
@@ -136,10 +135,9 @@ describe('chemBalance — every subtool renders behind its tab', () => {
     // Scope to the SUBTOOLS catalog. A file-wide scan also picks up progress
     // metrics ({ id: 'balance', label: 'Unique equations' }) whose label is not
     // a page title at all, and grades pages against the wrong string.
-    const catalogStart = source.indexOf('var SUBTOOLS');
-    const catalogEnd = source.indexOf('var CHEM_CATEGORIES');
+    const catalog = sliceBetween(source, 'var SUBTOOLS', 'var CHEM_CATEGORIES', { file: CHEMBALANCE, label: 'SUBTOOLS catalog' });
     const labels = new Map(
-      [...source.slice(catalogStart, catalogEnd)
+      [...catalog
         .matchAll(/\{ id: '([a-zA-Z_]+)',[^}]*?label: '([^']+)'/g)]
         .map((m) => [m[1], m[2]])
     );

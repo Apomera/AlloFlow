@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const dp = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
 const view = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), 'utf8');
@@ -18,18 +19,15 @@ const view = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), '
 // so the extraction below missed them and every test here died with
 // "_untrustedPromptDataBlock is not defined" — a broken extraction, not broken
 // product code. Sliced in by marker like everything else.
-const helpers = dp.slice(dp.indexOf('function _neutralizePromptFence(s) {'), dp.indexOf('\n// Cross-check AI audit issues'));
-const span = dp.slice(dp.indexOf('function checkReadingOrderPreserved(beforeHtml, afterHtml) {'), dp.indexOf('\n// Convert an INTERACTIVE image-placeholder'));
-const _ps = dp.indexOf('const proposeRestyles = async (html, opts) => {');
-const _pe = dp.indexOf('\n  };', _ps) + '\n  };'.length;
-if (span.length < 100 || _ps === -1 || _pe < 0) throw new Error('extraction markers for proposeRestyles missing');
+const helpers = sliceBetween(dp, 'function _neutralizePromptFence(s) {', '\n// Cross-check AI audit issues', { file: 'doc_pipeline_source.jsx' });
+const span = sliceBetween(dp, 'function checkReadingOrderPreserved(beforeHtml, afterHtml) {', '\n// Convert an INTERACTIVE image-placeholder', { file: 'doc_pipeline_source.jsx' });
+const propSrc = sliceBetween(dp, 'const proposeRestyles = async (html, opts) => {', '\n  };', { file: 'doc_pipeline_source.jsx', includeEnd: true }).replace('const proposeRestyles', 'var proposeRestyles');
+if (span.length < 100) throw new Error('extraction markers for proposeRestyles missing');
 if (helpers.length < 100 || !/_untrustedPromptDataBlock/.test(helpers)) throw new Error('extraction markers for the untrusted-prompt helpers missing');
-const propSrc = dp.slice(_ps, _pe).replace('const proposeRestyles', 'var proposeRestyles');
 // 07ab565373 parses the model reply with the file-level prototype-safe reviver (line 2 of the file); without
 // it the parse threw inside proposeRestyles' own try/catch and every run quietly returned null.
-const _rv = dp.indexOf('const _dpSafeJsonReviver = ');
-const reviver = dp.slice(_rv, dp.indexOf('\n', _rv));
-if (_rv === -1 || !/__proto__/.test(reviver)) throw new Error('extraction marker for _dpSafeJsonReviver missing');
+const reviver = sliceBetween(dp, 'const _dpSafeJsonReviver = ', '\n', { file: 'doc_pipeline_source.jsx' });
+if (!/__proto__/.test(reviver)) throw new Error('extraction marker for _dpSafeJsonReviver missing');
 const make = (callGemini) => new Function('callGemini', 'stripFence',
   reviver + '\n' + helpers + '\n' + span + '\n' + propSrc + '\nreturn proposeRestyles;'
 )(callGemini, (s) => String(s || '').replace(/```json|```/gi, '').trim());
@@ -194,7 +192,8 @@ describe('anti-drift: exported + wired into an accept/revert plan UI', () => {
     expect(dp).toMatch(/proposeRestyles: proposeRestyles,/);
   });
   it('_suggestRestyles fetches gated proposals; _applyProposal splices + snapshots revert + re-audits', () => {
-    const s = view.slice(view.indexOf('const _suggestRestyles = async'), view.indexOf('const _suggestRestyles = async') + 2400);
+    const sAt = indexOfOrThrow(view, 'const _suggestRestyles = async', { file: 'view_pdf_audit_source.jsx' });
+    const s = view.slice(sAt, sAt + 2400);
     // The call was later given cancellation support, so the argument moved from
     // the literal pdfFixResult.accessibleHtml into a sourceHtml local carrying
     // an abort signal. Pin the invariant — proposals are requested through the
@@ -203,7 +202,8 @@ describe('anti-drift: exported + wired into an accept/revert plan UI', () => {
     expect(s).toMatch(/const sourceHtml = String\(\(source && source\.accessibleHtml\)/);
     // 2600, not 1400: the cancellation rework pushed the re-audit call past the
     // old window, so the assertion below was reading a truncated body.
-    const a = view.slice(view.indexOf('const _applyProposal = async'), view.indexOf('const _applyProposal = async') + 2600);
+    const aAt = indexOfOrThrow(view, 'const _applyProposal = async', { file: 'view_pdf_audit_source.jsx' });
+    const a = view.slice(aAt, aAt + 2600);
     // Same refactor as above: the splice reads the accessible HTML through the
     // sourceHtml local the operation ticket is built from.
     expect(a).toMatch(/const sourceHtml = String\(\(source && source\.accessibleHtml\)/);

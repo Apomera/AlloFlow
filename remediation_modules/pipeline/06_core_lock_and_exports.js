@@ -204,6 +204,16 @@
     runPairedDeterministicAudits: _wrapAsync(runPairedDeterministicAudits),
     equalAccessUnavailable: _equalAccessUnavailable,
     visionAltSpotCheck: _visionAltSpotCheck, // sampled alt-vs-image ground truth (fail-soft; 2026-07-13)
+    preTriageEqualAccessPrompts: _wrapAsync(preTriageEqualAccessPrompts), // advisory Equal Access pre-triage (fail-soft; Round 12)
+    inspectRenderedPdfVisualQa: _wrapAsync(inspectRenderedPdfVisualQa), // post-export rendered-PDF Visual QA (fail-soft; Round 12)
+    selectStratifiedVisualQaPages: _alloSelectStratifiedVisualQaPages, // Round 13 Track A
+    formatVisualQaPageRanges: _alloFormatVisualQaPageRanges, // Round 13 Track A
+    stitchRemediatedHtmlSections: _alloStitchRemediatedHtmlSections, // Round 13 Track A
+    detectMathDensePages: _alloDetectMathDensePages, // Round 13 Track B
+    parseDelimitedTable: _alloParseDelimitedTable, // Round 13 Track B
+    enrichLatexEquationsToMathMl: _wrapAsync(enrichLatexEquationsToMathMl), // Round 13 Track B
+    buildSourceDataChartTable: _wrap(buildSourceDataChartTable), // Round 13 Track B
+    enrichChartCsvSidecars: _wrap(enrichChartCsvSidecars), // Round 13 Track B
     describeAndClassifyImages: _wrapAsync(describeAndClassifyImages),
     executableActiveContentFindings: _alloExecutableActiveContentFindings,
     activeContentDecision: _alloActiveContentDecision,
@@ -416,6 +426,11 @@ window.AlloModules.createDocPipeline.applyToAxeTargetDoc = _applyToAxeTargetDoc;
 window.AlloModules.createDocPipeline.applyToAxeTarget = _applyToAxeTarget; // static: string-path applier (P5 equivalence tests)
 window.AlloModules.createDocPipeline.serializeDomEdit = _serializeDomEdit; // static: shape-matched serializer (P5 head-hoist pin)
 window.AlloModules.createDocPipeline.relatedClozeGlossary = _alloRelatedClozeGlossary;
+window.AlloModules.createDocPipeline.selectStratifiedVisualQaPages = _alloSelectStratifiedVisualQaPages;
+window.AlloModules.createDocPipeline.formatVisualQaPageRanges = _alloFormatVisualQaPageRanges;
+window.AlloModules.createDocPipeline.stitchRemediatedHtmlSections = _alloStitchRemediatedHtmlSections;
+window.AlloModules.createDocPipeline.detectMathDensePages = _alloDetectMathDensePages;
+window.AlloModules.createDocPipeline.parseDelimitedTable = _alloParseDelimitedTable;
 window.AlloModules.createDocPipeline.RUN_CONTEXT_KEYS = ALLO_RUN_CONTEXT_KEYS;
 window.AlloModules.createDocPipeline.createRemediationRunContext = _alloCreateRemediationRunContext;
 window.AlloModules.createDocPipeline.resetRemediationRunContext = _alloResetRemediationRunContext;

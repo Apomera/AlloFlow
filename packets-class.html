@@ -41,6 +41,8 @@
 <script src="packets_class_personal.js" defer></script>
 <script src="packets_class_materials.js" defer></script>
 <script src="packets_class_mailbox.js" defer></script>
+<script src="packets_mailbox_lite_source.js" defer></script>
+<script src="packets_mailbox_lite_turnin.js" defer></script>
 <script src="packets-class.js" defer></script>
 </head>
 <body>
@@ -84,12 +86,12 @@
     <div id="empty" hidden>
       <p id="qr-handoff-note" class="brief" role="status" hidden></p>
       <p>Open a saved class or lesson draft. You can also start with up to 40 code names.</p>
-      <div class="actions"><button class="btn btn-primary" id="open">Open class file</button><button type="button" class="btn" id="open-folder" hidden>Open my Class Folder</button><button type="button" class="bare" id="classroom-import-btn" hidden>Import from Google Classroom</button><button class="btn" id="sample">Try a sample class</button></div>
+      <div class="actions"><button type="button" class="btn btn-primary" id="open">Open class file</button><button type="button" class="btn" id="open-folder" hidden>Open my Class Folder</button><button type="button" class="bare" id="classroom-import-btn" hidden>Import from Google Classroom</button><button type="button" class="btn" id="sample">Try a sample class</button></div>
       <details>
         <summary>Start with code names</summary>
         <label for="codes">One code name per line. Leave out real names.</label>
         <textarea id="codes" rows="4" placeholder="BlueFox&#10;RedPanda" spellcheck="false" autocomplete="off" maxlength="2500"></textarea>
-        <button class="btn" id="use">Use these students</button>
+        <button type="button" class="btn" id="use">Use these students</button>
       </details>
       <details><summary>Which files can I open?</summary>
         <p>To finish a lesson, open its draft file by itself. To use the same materials with a different class, open that class first and choose Add materials.</p>
@@ -98,11 +100,11 @@
         <p>Use the same class throughout. Check that each code name still belongs to the same student.</p>
       </details>
     </div>
-    <input type="file" id="source" multiple accept=".txt,.json,.csv,.zip,text/plain,application/json" hidden>
+    <input type="file" id="source" multiple accept=".txt,.json,.csv,.zip,text/plain,application/json" aria-label="Choose class roster or practice results files" hidden>
     <div id="students" hidden>
       <p class="brief" id="roll"></p>
       <p class="small" id="sample-start" hidden>Try a lesson with the sample words or review fictional results.</p>
-      <button class="bare" id="class-checklist" hidden>Check returned files</button>
+      <button type="button" class="bare" id="class-checklist" hidden>Check returned files</button>
       <p id="draft-note" class="small" hidden></p>
       <div id="first-practice" hidden></div>
       <details id="defaults" name="class-settings">
@@ -115,17 +117,17 @@
         <label id="find-box" hidden>Find a code name<input type="search" id="find" autocomplete="off" spellcheck="false"></label>
         <div class="class-tools">
           <span id="find-count" class="small" role="status"></span>
-          <button id="find-clear" class="bare" hidden>Show everyone</button>
+          <button type="button" id="find-clear" class="bare" hidden>Show everyone</button>
         </div>
         <div id="individuals"></div>
-        <button class="bare" id="find-more" hidden>Show more students</button>
+        <button type="button" class="bare" id="find-more" hidden>Show more students</button>
       </details>
       <details id="setting-edits" name="class-settings" hidden>
         <summary id="setting-edits-title">Review unsaved changes</summary>
         <div id="setting-edits-list"></div>
       </details>
-      <div class="actions"><button class="btn btn-primary" id="next">Add materials</button><button class="btn" id="progress-open">Review progress</button></div>
-      <div class="class-tools"><button class="bare" id="save-class">Save class settings</button><button class="bare" id="clear">Change class</button></div>
+      <div class="actions"><button type="button" class="btn btn-primary" id="next">Add materials</button><button type="button" class="btn" id="progress-open">Review progress</button></div>
+      <div class="class-tools"><button type="button" class="bare" id="save-class">Save class settings</button><button type="button" class="bare" id="clear">Change class</button></div>
       <label class="ack" id="class-totals-option" hidden><input type="checkbox" id="class-totals">Include earlier first-try totals when I save class settings</label>
       <label class="ack" id="class-lock-option"><input type="checkbox" id="class-lock">Lock saved class file with a passphrase (optional)</label>
       <p class="small" id="class-save-note" role="status">Save class settings to reuse them next time.</p>
@@ -142,8 +144,8 @@
   </section>
   <section class="sheet" id="progress" hidden aria-labelledby="progress-title">
     <h2 id="progress-title" tabindex="-1">Review progress</h2>
-    <input type="file" hidden id="progress-files" multiple accept=".json,.zip,.csv">
-    <input type="file" hidden id="progress-class" accept=".json,application/json">
+    <input type="file" hidden id="progress-files" multiple accept=".json,.zip,.csv" aria-label="Choose returned practice result files for progress review">
+    <input type="file" hidden id="progress-class" accept=".json,application/json" aria-label="Choose a class settings JSON file for progress review">
     <div id="progress-content"></div>
   </section>
   <section class="sheet" id="materials" hidden>
@@ -159,15 +161,15 @@
       <summary id="lesson-summary">Choose students or adjust practice for today</summary>
       <p class="small">Check who gets this lesson. Open a code name to change their practice for today only.</p>
       <div class="class-tools" id="pick-tools">
-        <button id="pick-all" class="bare">Select all</button>
-        <button id="pick-none" class="bare">Clear selection</button>
-        <button id="pick-reset" class="bare" hidden>Reset today</button>
+        <button type="button" id="pick-all" class="bare">Select all</button>
+        <button type="button" id="pick-none" class="bare">Clear selection</button>
+        <button type="button" id="pick-reset" class="bare" hidden>Reset today</button>
       </div>
       <label id="pick-group-label" hidden>Select by usual practice<select id="pick-group"></select></label>
       <label id="pick-search-label" hidden>Find a code name<input type="search" id="pick-search" autocomplete="off" spellcheck="false"></label>
       <div id="pick-list"></div>
       <p id="pick-empty" class="small" hidden>No matching code name.</p>
-      <button class="btn" id="pick-done">Done</button>
+      <button type="button" class="btn" id="pick-done">Done</button>
     </details>
     <p class="small" id="pick-status" role="status" hidden></p>
     <div id="personal-lists" hidden>
@@ -180,7 +182,7 @@
       <label id="personal-find-label" hidden>Find a list by code name<input type="search" id="personal-find" autocomplete="off" spellcheck="false"></label>
       <p class="small" id="personal-count" role="status"></p>
       <div id="personal-rows"></div>
-      <button class="bare" id="personal-more" hidden>Show more lists</button>
+      <button type="button" class="bare" id="personal-more" hidden>Show more lists</button>
     </div>
     <div id="passage-box" hidden>
       <label for="passage">Passage</label>
@@ -229,7 +231,7 @@
     </details>
     <p class="small" id="targeted-note" hidden>This lesson tracks individual items. Difficulty suggestions use regular lessons.</p>
     <label class="ack" id="guided-di-wrap" hidden><input type="checkbox" id="guided-di-warmups"> <span>Include Direct Instruction warm-up for Guided students (model first 2 sound items, preview vocabulary words, re-check missed math facts at end)</span></label>
-    <div class="actions"><button class="btn btn-primary" id="make">Review lessons</button><button class="bare" id="back">Back to class</button></div>
+    <div class="actions"><button type="button" class="btn btn-primary" id="make">Review lessons</button><button type="button" class="bare" id="back">Back to class</button></div>
     <details id="draft-tools">
       <summary id="draft-summary">Save for later or reuse materials</summary>
       <p class="small" id="draft-privacy">Keep this file private. It includes class settings and materials, even unfinished lists for students left out today. Results, return checklists and private links stay out.</p>
@@ -238,8 +240,8 @@
       <p id="draft-name-help" class="small">Appears in the file name. Leave out student names.</p>
       <label class="ack" id="draft-clips-label" hidden><input type="checkbox" id="draft-clips" checked> <span id="draft-clips-text">Include matching recordings</span></label>
       <div class="actions">
-        <button class="btn" id="save-draft" aria-describedby="draft-privacy">Save lesson draft</button>
-        <button class="bare" id="reuse-draft">Use materials from a draft</button>
+        <button type="button" class="btn" id="save-draft" aria-describedby="draft-privacy">Save lesson draft</button>
+        <button type="button" class="bare" id="reuse-draft">Use materials from a draft</button>
       </div>
       <input type="file" id="draft-file" hidden accept=".json,application/json" aria-label="Lesson draft">
       <p id="draft-status" class="small" role="status"></p>
@@ -271,7 +273,7 @@
     </div>
     <div id="versions"></div>
     <label class="ack" hidden id="approval"><input type="checkbox" id="approve"> <span id="acknowledge">I reviewed these lessons.</span></label>
-    <div class="actions"><button class="btn btn-primary" id="share">Choose how to share</button><button type="button" class="btn" id="class-di-script" hidden>Teacher script</button><button class="bare" id="revise">Change materials</button><button class="bare" id="revise-students">Change settings</button></div>
+    <div class="actions"><button type="button" class="btn btn-primary" id="share">Choose how to share</button><button type="button" class="btn" id="class-di-script" hidden>Teacher script</button><button type="button" class="bare" id="revise">Change materials</button><button type="button" class="bare" id="revise-students">Change settings</button></div>
   </section>
   <section class="sheet class-script-panel" id="class-script-panel" hidden aria-labelledby="class-script-title">
     <h2 id="class-script-title" tabindex="-1">Class Teacher Script (I do, we do, you do)</h2>
@@ -292,7 +294,7 @@
     <details id="recipients"><summary id="recipient-label">Who gets a lesson?</summary><p id="recipient-names"></p><p class="small" id="not-included"></p></details>
     <div id="offline">
       <p id="file-count"></p>
-      <button class="btn btn-primary" id="download">Save student files (.zip)</button>
+      <button type="button" class="btn btn-primary" id="download">Save student files (.zip)</button>
       <details id="zip-groups" hidden>
         <summary>Save smaller ZIPs</summary>
         <p class="small">Download one group at a time. Each student appears once. Use the same teacher copy to check all returns.</p>
@@ -300,7 +302,7 @@
       </details>
       <details id="one-file"><summary>Save one student’s file</summary>
         <label for="one-code">Student code name</label><select id="one-code"></select>
-        <button class="btn" id="download-one">Save this file</button>
+        <button type="button" class="btn" id="download-one">Save this file</button>
       </details>
       <p class="small" id="offline-tip">Unzip the folder. Give each student only their own file. They can work offline and return a results file.</p>
       <details id="class-qr-fold">
@@ -326,8 +328,8 @@
         <p id="file-plan" class="small"></p>
         <p class="small">Keep the teacher copy private. It includes class settings and a return checklist. Open it with student results to check who finished.</p>
         <div class="class-tools">
-          <button class="btn" id="save-checklist">Save teacher copy</button>
-          <button class="bare" id="file-dashboard">Check returns now</button>
+          <button type="button" class="btn" id="save-checklist">Save teacher copy</button>
+          <button type="button" class="bare" id="file-dashboard">Check returns now</button>
         </div>
       </details>
     </div>
@@ -343,7 +345,7 @@
         <label for="owner">Admin token (private)</label>
         <input id="owner" type="password" autocomplete="off" spellcheck="false">
         <p class="small">Use the matching address and admin token from your own AlloFlow Class Mailbox setup, version 29 or later. Check both the Packets site and mailbox address before entering the token. This connection lasts only in this tab.</p>
-        <button class="btn" id="connect">Connect to my mailbox</button>
+        <button type="button" class="btn" id="connect">Connect to my mailbox</button>
         <details id="mailbox-setup-wizard">
           <summary>Need a school Class Mailbox? 2-minute setup</summary>
           <p class="small">This runs inside your own Google account at <code>script.google.com</code>. AlloFlow never hosts your files or sees your admin token.</p>
@@ -370,11 +372,52 @@
       <div id="publishing" hidden>
         <label for="life">Keep links open for</label>
         <select id="life"><option value="1">1 day</option><option selected value="7">7 days</option><option value="14">14 days</option></select>
-        <div class="actions"><button class="btn btn-primary" id="publish">Create student links</button><button class="bare" id="cancel">Disconnect</button></div>
+        <div class="actions"><button type="button" class="btn btn-primary" id="publish">Create student links</button><button type="button" class="bare" id="cancel">Disconnect</button></div>
       </div>
     </details>
+    <details id="lite-turnin-panel">
+      <summary>Live turn-in with Mailbox Lite (zero Google Drive access) · Same-session</summary>
+      <p>Use an end-to-end encrypted <strong>Mailbox Lite</strong> relay (<code>"oauthScopes": []</code>, zero Google Drive permissions) to collect coded student results automatically during class. Because Mailbox Lite keeps nothing in Google Drive, choose a folder on this device so every received result auto-saves locally across sessions.</p>
+      <p class="small" id="lite-folder-status" role="status"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="lite-folder-pick">Choose folder on this device</button>
+        <button type="button" class="btn" id="lite-folder-reconnect" hidden>Reconnect folder</button>
+        <button type="button" class="bare" id="lite-folder-open-results" hidden>Open saved folder in Add up results</button>
+      </div>
+      <label for="lite-endpoint">Mailbox Lite web app address</label>
+      <input id="lite-endpoint" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+      <label for="lite-owner">Mailbox Lite admin token (starts with <code>lite1_</code>, private)</label>
+      <input id="lite-owner" type="password" autocomplete="off" spellcheck="false">
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="lite-start">Start live turn-in</button>
+      </div>
+      <details>
+        <summary>Need a zero-scope Mailbox Lite script? 2-minute setup</summary>
+        <p class="small">Mailbox Lite declares <code>"oauthScopes": []</code> (no Google Drive, Gmail, or external fetch access). Payloads are encrypted in the browser with AES-256-GCM before leaving the student's device.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="lite-gen-script">Generate Mailbox Lite script</button>
+          <button type="button" class="btn" id="lite-copy-code" disabled>Copy Code.gs</button>
+          <button type="button" class="btn" id="lite-copy-manifest" disabled>Copy appsscript.json</button>
+        </div>
+        <p class="small" id="lite-script-status" role="status"></p>
+      </details>
+      <div id="lite-active-box" hidden>
+        <p class="brief">Live room <strong id="lite-room-code"></strong> is open. Share this link with students (the encryption key stays in the <code>#</code> fragment and never reaches any server):</p>
+        <input id="lite-student-link" type="text" readonly aria-label="Student live turn-in link">
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="lite-copy-link">Copy student link</button>
+          <button type="button" class="btn" id="lite-check-now">Check now</button>
+          <button type="button" class="btn" id="lite-open-received" disabled>Open received in Add up results</button>
+          <button type="button" class="bare" id="lite-download-all" disabled>Download all collected</button>
+          <button type="button" class="bare" id="lite-stop">End live turn-in</button>
+        </div>
+        <p class="small" id="lite-received-count" role="status"></p>
+        <ul id="lite-received-list" class="small"></ul>
+      </div>
+      <p class="small" id="lite-status" role="status"></p>
+    </details>
     <p class="small">Want to copy saved files into Google Drive, Docs, Slides, Sheets, or Forms? Open <a href="packets-drive.html" target="_blank" rel="noopener">Send to Google Drive</a> (optional, uses your own school Class Mailbox).</p>
-    <button class="bare" id="return">Back</button>
+    <button type="button" class="bare" id="return">Back</button>
   </section>
   <section class="sheet" id="dashboard" hidden>
     <h2 tabindex="-1">Class returns</h2>
@@ -386,23 +429,23 @@
       <p id="copy-status" class="small" role="status" hidden></p>
     </div>
     <div class="class-tools" id="return-actions">
-      <button class="btn btn-primary" id="add-returns">Add result files</button>
-      <button class="btn" id="progress-returns" hidden>Review progress</button>
-      <button class="btn" id="track">Save tracking file</button>
-      <button class="bare" id="refresh">Check now</button>
+      <button type="button" class="btn btn-primary" id="add-returns">Add result files</button>
+      <button type="button" class="btn" id="progress-returns" hidden>Review progress</button>
+      <button type="button" class="btn" id="track">Save tracking file</button>
+      <button type="button" class="bare" id="refresh">Check now</button>
       <details id="return-more" hidden>
         <summary>More options</summary>
         <p id="keep" class="small">Share each private link or QR code before you leave. The tracking file lets you check returns later, but it cannot reopen links.</p>
         <div class="class-tools">
-          <button class="bare" id="import-fallback">Add saved results</button>
-          <button class="bare" id="download-link-slips" hidden>Print QR link slips (.html)</button>
-          <button class="bare" id="download-link-csv" hidden>Save open links (.csv)</button>
-          <button class="bare" id="results" hidden>Save mailbox results (.zip)</button>
-          <button class="bare" id="open-in-results" hidden>Open in Add up results</button>
+          <button type="button" class="bare" id="import-fallback">Add saved results</button>
+          <button type="button" class="bare" id="download-link-slips" hidden>Print QR link slips (.html)</button>
+          <button type="button" class="bare" id="download-link-csv" hidden>Save open links (.csv)</button>
+          <button type="button" class="bare" id="results" hidden>Save mailbox results (.zip)</button>
+          <button type="button" class="bare" id="open-in-results" hidden>Open in Add up results</button>
         </div>
       </details>
     </div>
-    <input type="file" id="return-files" multiple accept=".json,.zip,.csv" hidden>
+    <input type="file" id="return-files" multiple accept=".json,.zip,.csv" aria-label="Choose returned student files to check off" hidden>
     <p id="receipt" role="status" class="small"></p>
     <p id="file-report" role="status" class="small" hidden></p>
     <div id="return-filters" role="group" aria-label="Show lessons">
@@ -412,17 +455,17 @@
       <button type="button" id="view-copy" aria-pressed="false" hidden>To share</button>
     </div>
     <label id="return-search" hidden><input type="search" id="return-find" aria-label="Find a code name" placeholder="Find a code name" autocomplete="off" spellcheck="false"></label>
-    <div id="no-returns" hidden><p id="return-empty" class="small" role="status"></p><button id="return-show-all" class="bare">Show all lessons</button></div>
+    <div id="no-returns" hidden><p id="return-empty" class="small" role="status"></p><button type="button" id="return-show-all" class="bare">Show all lessons</button></div>
     <div id="returns"></div>
     <button type="button" class="bare" id="more-returns" hidden>Show more students</button>
-    <div class="actions"><button class="btn" id="retry" hidden>Make remaining links</button><button class="bare" id="disconnect">Disconnect and close</button></div>
+    <div class="actions"><button type="button" class="btn" id="retry" hidden>Make remaining links</button><button type="button" class="bare" id="disconnect">Disconnect and close</button></div>
     <p id="poll-note" class="small">Checks for new work every minute while this tab is visible. Open saved results in <a href="packets-results.html">Add up results</a> to plan follow-up practice.</p>
   </section>
   <p id="notice" role="status" aria-live="polite"></p>
   <p id="problem" role="alert" tabindex="-1"></p>
   <div id="resume" hidden>
-    <button class="bare" id="reopen">Check a previous assignment</button>
-    <input type="file" id="tracking-file" multiple accept=".json,.csv,.zip,.txt" hidden>
+    <button type="button" class="bare" id="reopen">Check a previous assignment</button>
+    <input type="file" id="tracking-file" multiple accept=".json,.csv,.zip,.txt" aria-label="Choose an assignment tracking file" hidden>
   </div>
   <footer class="small" id="local">
     <p>Your class file stays in this tab. Practice files work offline.</p>

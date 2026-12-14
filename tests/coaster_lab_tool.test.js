@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadTool, resetStemLab, React } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -1901,17 +1902,19 @@ describe('coaster lab — you can ride any row, and shape hills to win rows', ()
     // prediction they just filed
     expect(src).toContain('function activeSeat(){ return (sim.cert || sim.ride) ? 0 : Math.min(rideSeat, TRAIN_CARS - 1); }');
     // and riding the front row leaves the reference physics untouched
-    const s = src.indexOf('function updateHUD(){');
-    const hud = src.slice(s, src.indexOf('\n}', src.indexOf('drawMiniMap();', s)));
+    const s = indexOfOrThrow(src, 'function updateHUD(){', { file: p, label: 'updateHUD' });
+    const miniMapAt = indexOfOrThrow(src, 'drawMiniMap();', { from: s, file: p, label: 'drawMiniMap in updateHUD' });
+    const hudEnd = indexOfOrThrow(src, '\n}', { from: miniMapAt, file: p, label: 'end of updateHUD' });
+    const hud = src.slice(s, hudEnd);
     expect(hud).toContain('// the reference point itself — left bit-for-bit as it always was');
     expect(hud).toContain('gV = tr0.upY + sim.v * sim.v * tr0.kUp / G0;');
   });
 
   it.each(TOOL_PATHS)('%s: the riders are posed by their own row, and stand down when told to', (p) => {
     const src = readFileSync(resolve(process.cwd(), p), 'utf8');
-    const s = src.indexOf('function updateRiders(everyone){');
-    const e = src.indexOf('\n}', src.indexOf('r.arms[1].rotation.x = -armUp;', s));
-    expect(s).toBeGreaterThan(-1);
+    const s = indexOfOrThrow(src, 'function updateRiders(everyone){', { file: p, label: 'updateRiders' });
+    const armsAt = indexOfOrThrow(src, 'r.arms[1].rotation.x = -armUp;', { from: s, file: p, label: 'arms in updateRiders' });
+    const e = indexOfOrThrow(src, '\n}', { from: armsAt, file: p, label: 'end of updateRiders' });
     const body = src.slice(s, e);
     // each car reads ITS OWN place on the track, at the shared rigid-train speed
     expect(body).toContain('const trc = trackAt(sim.S - c * CAR_GAP);');
@@ -1963,10 +1966,7 @@ describe('coaster lab — you can ride any row, and shape hills to win rows', ()
 
   it.each(TOOL_PATHS)('%s: Explore compares ungraded hypotheses with real-run evidence', (p) => {
     const src = readFileSync(resolve(process.cwd(), p), 'utf8');
-    const s = src.indexOf('function renderExplore(){');
-    const e = src.indexOf('\nfunction checkPredictions(){', s);
-    expect(s).toBeGreaterThan(-1);
-    const lane = src.slice(s, e);
+    const lane = sliceBetween(src, 'function renderExplore(){', '\nfunction checkPredictions(){', { file: p, label: 'renderExplore' });
     // both questions are asked, in language a young rider can answer
     expect(lane).toContain("card('q5', 'Hypothesis 5 · What holds you in'");
     expect(lane).toContain("card('q6', 'Hypothesis 6 · Where you sit'");
@@ -1997,8 +1997,7 @@ describe('coaster lab — you can ride any row, and shape hills to win rows', ()
     expect(src).toContain("a.download = 'coaster_lab_ride_card.png';");
     // one gather feeds both the text summary and the card, so they cannot drift
     expect(src).toContain('function rideCardFacts(){');
-    const s = src.indexOf('function buildRideCard(cb){');
-    const card = src.slice(s, src.indexOf('__clabGet(\'clab-btnRideCard\')', s));
+    const card = sliceBetween(src, 'function buildRideCard(cb){', "__clabGet('clab-btnRideCard')", { file: p, label: 'buildRideCard' });
     // the photo is laid down BEFORE the background, or it gets painted over
     expect(card).toContain('// the photo goes down FIRST — the background above would paint straight over it');
     expect(card).toContain('function draw(img){');
@@ -2036,9 +2035,7 @@ describe('coaster lab — you can ride any row, and shape hills to win rows', ()
 
   it('train length is validated, clamped, and survives a round trip', () => {
     const src = readFileSync(resolve(process.cwd(), TOOL_PATHS[0]), 'utf8');
-    const s = src.indexOf('/* @clab-design-normalize-start');
-    const e = src.indexOf('/* @clab-design-normalize-end');
-    const api = new Function(src.slice(s, e) + '\nreturn { normalizeDesign, DESIGN_BOUNDS };')();
+    const api = new Function(sliceBetween(src, '/* @clab-design-normalize-start', '/* @clab-design-normalize-end', { file: TOOL_PATHS[0], label: 'design-normalize' }) + '\nreturn { normalizeDesign, DESIGN_BOUNDS };')();
     const pts = Array.from({ length: 8 }, (_, i) => ({ x: i * 10, y: 4, z: 0, bank: 0 }));
     const B = api.DESIGN_BOUNDS;
     // a design that predates train length still loads, at the standard length
@@ -2064,7 +2061,7 @@ describe('coaster lab — you can ride any row, and shape hills to win rows', ()
     const src = readFileSync(resolve(process.cwd(), p), 'utf8');
     // riders cast no shadow — at eight cars that would be 32 more shadow casters
     expect(src).toContain('// riders deliberately cast no shadow: they sit inside a car that already');
-    const rider = src.slice(src.indexOf('const rowRiders = [];'), src.indexOf('riderCars.push(rowRiders);'));
+    const rider = sliceBetween(src, 'const rowRiders = [];', 'riderCars.push(rowRiders);', { file: p, label: 'rowRiders construction' });
     expect(rider).not.toContain('castShadow');
     // every checkpoint photo is a whole extra scene render, so Lite keeps one
     expect(src).toContain("(!fxLite || key === 'B')");
@@ -2374,7 +2371,7 @@ it.each(TOOL_PATHS)('%s: orbit and scenic cameras gain a tapered train progress 
   ]) expect(src).toContain(marker);
   expect(src.indexOf('function updateProgressTracer(){'))
     .toBeLessThan(src.indexOf('function updateParkAtmosphere(dt){'));
-  const parkBody = src.slice(src.indexOf('function updateParkAtmosphere(dt){'), src.indexOf('function placeCamera(){'));
+  const parkBody = sliceBetween(src, 'function updateParkAtmosphere(dt){', 'function placeCamera(){', { file: p, label: 'updateParkAtmosphere' });
   expect(parkBody).toContain('if(fxLite || reducedMotion()) return;');
 });
 
@@ -2452,11 +2449,11 @@ it.each(TOOL_PATHS)('%s: station guidance lights sweep to the exit and launch an
     'puck.mesh.scale.set(1 + wave * 0.35, 1 + wave * 0.85, 1);',
     'Platform edge lights sweep toward the exit during dispatch, while loading gates open before departure.',
   ]) expect(src).toContain(marker);
-  const launchHelper = src.indexOf('function updateLaunchVisuals(now){');
-  const stationHelper = src.indexOf('function updateStationVisuals(now){');
+  const launchHelper = indexOfOrThrow(src, 'function updateLaunchVisuals(now){', { file: p, label: 'updateLaunchVisuals' });
+  const stationHelper = indexOfOrThrow(src, 'function updateStationVisuals(now){', { file: p, label: 'updateStationVisuals' });
   expect(launchHelper).toBeGreaterThan(0);
   expect(launchHelper).toBeLessThan(stationHelper);
-  const stationBody = src.slice(stationHelper, src.indexOf('const dispatchEl', stationHelper));
+  const stationBody = sliceBetween(src, 'function updateStationVisuals(now){', 'const dispatchEl', { file: p, label: 'updateStationVisuals body' });
   expect(stationBody).not.toContain('function updateLaunchVisuals(now){');
 });
 

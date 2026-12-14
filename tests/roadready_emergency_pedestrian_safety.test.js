@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const sourcePath = process.env.RR_EMERGENCY_PEDESTRIAN_SOURCE || 'stem_lab/stem_tool_roadready.js';
 let RR, makeUpdater, makePedestrianUpdater;
@@ -8,13 +9,10 @@ beforeAll(() => {
   resetStemLab(); window.__RR_TEST_EXPORTS__ = {};
   loadTool(sourcePath, 'roadReady'); RR = window.__RR_TEST_EXPORTS__.roadReady;
   const source = readFileSync(sourcePath, 'utf8');
-  const start = source.indexOf('        var _nextDrillSpawn = 20;');
-  const end = source.indexOf('        var updateCyclists = function(dt)', start);
-  const pedStart = source.indexOf('        var updatePeds = function(dt) {');
-  const pedEnd = source.indexOf('        // scanSpatialHazards:', pedStart);
-  if (start < 0 || end < start || pedStart < 0 || pedEnd < pedStart) throw Error('Actual updater not found');
-  makeUpdater = new Function('scope', 'with(scope){' + source.slice(start, end) + '\nreturn updateEmergency;}');
-  makePedestrianUpdater = new Function('scope', 'with(scope){' + source.slice(pedStart, pedEnd) + '\nreturn updatePeds;}');
+  const emergencySrc = sliceBetween(source, '        var _nextDrillSpawn = 20;', '        var updateCyclists = function(dt)', { file: sourcePath });
+  const pedSrc = sliceBetween(source, '        var updatePeds = function(dt) {', '        // scanSpatialHazards:', { file: sourcePath });
+  makeUpdater = new Function('scope', 'with(scope){' + emergencySrc + '\nreturn updateEmergency;}');
+  makePedestrianUpdater = new Function('scope', 'with(scope){' + pedSrc + '\nreturn updatePeds;}');
 });
 
 function encounter({ kind = 'firetruck', direction = -1, theta = 0, bend = 0, finite = false,

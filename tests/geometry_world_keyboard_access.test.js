@@ -20,6 +20,7 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMClient, makeCtx, resetStemLab, loadTool } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const FILE = 'stem_lab/stem_tool_geometryworld.js';
 const SOURCE = readFileSync(FILE, 'utf8');
@@ -99,8 +100,10 @@ function mountTool(cfg, bucket) {
 
 /** Pull applyKeyLook (+ its constants) out of the IIFE without running the tool. */
 function loadLookMath() {
-  const start = SOURCE.indexOf('  var KEY_LOOK_SPEED');
-  const end = SOURCE.indexOf('\n', SOURCE.indexOf('  }', SOURCE.indexOf('function applyKeyLook')));
+  const start = indexOfOrThrow(SOURCE, '  var KEY_LOOK_SPEED', { file: FILE, label: 'KEY_LOOK_SPEED' });
+  const fnAt = indexOfOrThrow(SOURCE, 'function applyKeyLook', { from: start, file: FILE, label: 'applyKeyLook' });
+  const closeAt = indexOfOrThrow(SOURCE, '  }', { from: fnAt, file: FILE, label: 'applyKeyLook close' });
+  const end = indexOfOrThrow(SOURCE, '\n', { from: closeAt, file: FILE, label: 'applyKeyLook end' });
   const body = SOURCE.slice(start, end);
   // eslint-disable-next-line no-new-func
   return new Function(body + '\nreturn { applyKeyLook, KEY_LOOK_SPEED, PITCH_LIMIT };')();
@@ -536,11 +539,8 @@ describe('Geometry World single measurement path', () => {
 
   it('routes the exact Surface and Net reveal through the same estimate gate', () => {
     // N's body moved into engine.useNetTool (2026-09-24) so buttons reach it too.
-    expect(SOURCE.slice(SOURCE.indexOf("case 'KeyN':"), SOURCE.indexOf("case 'ShiftLeft':", SOURCE.indexOf("case 'KeyN':")))).toContain('engine.useNetTool();');
-    const netCase = SOURCE.slice(
-      SOURCE.indexOf('engine.useNetTool = function() {'),
-      SOURCE.indexOf('        };\n', SOURCE.indexOf('engine.useNetTool = function() {')),
-    );
+    expect(sliceBetween(SOURCE, "case 'KeyN':", "case 'ShiftLeft':", { file: FILE, label: 'KeyN case' })).toContain('engine.useNetTool();');
+    const netCase = sliceBetween(SOURCE, 'engine.useNetTool = function() {', '        };\n', { file: FILE, label: 'engine.useNetTool' });
     expect(netCase).toContain("engine.performMeasurement('surface');");
     expect(netCase).not.toContain('engine.measureStructure(');
     expect(netCase).toContain('nm.accessibleMeasurementAnnouncement');
@@ -551,10 +551,7 @@ describe('Geometry World single measurement path', () => {
     // The mobile copy never drew the dimension lines or the selection glow — the
     // main visual affordance for reading L x W x H — gave no first-measurement XP,
     // and never advanced past tutorial step 2.
-    const fn = SOURCE.slice(
-      SOURCE.indexOf('engine.performMeasurement = function(inputMode) {'),
-      SOURCE.indexOf('// Shared crosshair interaction'),
-    );
+    const fn = sliceBetween(SOURCE, 'engine.performMeasurement = function(inputMode) {', '// Shared crosshair interaction', { file: FILE, label: 'engine.performMeasurement' });
     expect(fn).toContain('showDimLines(m, m.minX, m.minY, m.minZ);');
     expect(fn).toContain('if (m.blocks) showSelectionGlow(m.blocks);');
     expect(fn).toContain("awardXP('geometryWorld', 5, 'First measurement');");
@@ -612,8 +609,7 @@ describe('Geometry World application mode is scoped to the 3D surface', () => {
 
   it('keeps the imperative canvas out of the tree because the viewport owns its semantics', () => {
     for (const source of [SOURCE, PUBLIC_SOURCE]) {
-      const start = source.indexOf("var cnv = document.createElement('canvas');");
-      const setup = source.slice(start, source.indexOf('engine.renderer = new THREE.WebGLRenderer', start));
+      const setup = sliceBetween(source, "var cnv = document.createElement('canvas');", 'engine.renderer = new THREE.WebGLRenderer', { file: FILE, label: 'canvas setup' });
       expect(setup).toContain("cnv.setAttribute('aria-hidden', 'true');");
       expect(setup).toContain('container.appendChild(cnv);');
     }

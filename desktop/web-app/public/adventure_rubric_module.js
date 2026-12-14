@@ -1578,16 +1578,16 @@
 
   function _normWordsForCopy(text) {
     var cleaned = String(text || '').replace(/\[¶\d+\]/g, ' ');
-    var hasNoSpaceScript = /[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF]/u.test(cleaned);
+    var folded = cleaned.normalize
+      ? cleaned.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '').normalize('NFC')
+      : cleaned;
+    var hasNoSpaceScript = /[\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF\u0E00-\u0EFF\u1000-\u109F\u1780-\u17FF]/u.test(folded);
     if (hasNoSpaceScript) {
-      return _arSegmentWords(cleaned, 'und')
+      return _arSegmentWords(folded, 'und')
         .map(function (w) { return String(w || '').toLowerCase(); })
         .filter(Boolean);
     }
-    var norm = cleaned.normalize
-      ? cleaned.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '')
-      : cleaned;
-    return norm
+    return folded
       .toLowerCase()
       .replace(/[^\p{L}\p{N}\s']/gu, ' ')
       .split(/\s+/)
@@ -2331,7 +2331,12 @@
     var spiraledMastered = [];
     var spiraledMasteredSet = Object.create(null);
     var pendingSpiralTag = '';
-    var _normSpiral = function (s) { return cleanStr(s, 180).toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim(); };
+    var _normSpiral = function (s) {
+      var str = cleanStr(s, 180);
+      if (str.normalize) str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return str.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+        .toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
+    };
     for (var j = 0; j < history.length; j++) {
       var hEntry = history[j];
       if (!isObj(hEntry)) continue;
@@ -2491,7 +2496,10 @@
 
       var seenForStudent = Object.create(null);
       (portfolio.misconceptions || []).forEach(function (m) {
-        var key = m.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().slice(0, 120);
+        var mNorm = String(m || '');
+        if (mNorm.normalize) mNorm = mNorm.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        var key = mNorm.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+          .toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 120);
         if (!key || seenForStudent[key]) return;
         seenForStudent[key] = true;
         if (!misconceptStudents[key]) misconceptStudents[key] = { text: m, count: 0 };
@@ -2949,8 +2957,17 @@
     if (!isObj(scene) || !Array.isArray(scene.options) || !Array.isArray(scene.choiceDesign) || scene.options.length < 2 || scene.choiceDesign.length < 2) {
       return empty;
     }
-    var virtueRe = /\b(carefully|thoughtfully|strategically|scientifically|collaboratively|responsibly|ethically|patiently|respectfully)\b/i;
-    var absoluteRe = /\b(always|never|only|completely ignore|refuse to|give up)\b/i;
+    var virtueRe = /\b(carefully|thoughtfully|strategically|scientifically|collaboratively|responsibly|ethically|patiently|respectfully|cuidadosamente|estrategicamente|cientificamente|responsablemente|soigneusement|strategiquement|scientifiquement|sorgfaltig|strategisch|wissenschaftlich|verantwortungsbewusst)\b/i;
+    var virtueNonLatinRe = /(仔细|仔細|谨慎|謹慎|科学地|科學地|丁寧に|慎重に|科学的に|بعناية|بحكمة|بمسؤولية)/;
+    var absoluteRe = /\b(always|never|only|completely ignore|refuse to|give up|siempre|nunca|ignorar por completo|toujours|jamais|ignorer completement|immer|niemals|vollig ignorieren|sempre|mai)\b/i;
+    var absoluteNonLatinRe = /(总是|總是|从不|從不|完全忽视|完全忽視|必ず|絶対に|完全に無視|دائما|ابدا|تجاهل تماما)/;
+    var foldChoice = function (t) {
+      var s = String(t || '');
+      if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي');
+    };
+    var hasVirtue = function (t) { var f = foldChoice(t); return virtueRe.test(f) || virtueNonLatinRe.test(f); };
+    var hasAbsolute = function (t) { var f = foldChoice(t); return absoluteRe.test(f) || absoluteNonLatinRe.test(f); };
 
     var optimalTexts = [];
     var distractorTexts = [];
@@ -2980,15 +2997,15 @@
       reasons.push('optimal option is ' + ratio + '× longer than distractors');
       fixes.push('make all options nearly equal length (within ±20% word count — do NOT make the optimal option longer or more detailed than distractors)');
     }
-    var optHasVirtue = optimalTexts.some(function (t) { return virtueRe.test(t); });
-    var distHasVirtue = distractorTexts.some(function (t) { return virtueRe.test(t); });
+    var optHasVirtue = optimalTexts.some(hasVirtue);
+    var distHasVirtue = distractorTexts.some(hasVirtue);
     if (optHasVirtue && !distHasVirtue) {
       flags.push('virtue_tell');
       reasons.push('virtue-signaling adverb appears only in the optimal option');
       fixes.push('remove virtuous adverbs ("carefully", "thoughtfully", "strategically", "scientifically") from the optimal option so every option shares the same calm, neutral register');
     }
-    var distHasAbs = distractorTexts.some(function (t) { return absoluteRe.test(t); });
-    var optHasAbs = optimalTexts.some(function (t) { return absoluteRe.test(t); });
+    var distHasAbs = distractorTexts.some(hasAbsolute);
+    var optHasAbs = optimalTexts.some(hasAbsolute);
     if (distHasAbs && !optHasAbs) {
       flags.push('absolute_tell');
       reasons.push('absolute or cartoon-flaw wording appears only in distractors');
@@ -3011,7 +3028,12 @@
     if (!Array.isArray(prevDesign) || prevDesign.length < 2 || !Array.isArray(newOptions) || newOptions.length < 2) {
       return null;
     }
-    var norm = function (s) { return stripChoiceGiveawayPrefix(s).toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim(); };
+    var norm = function (s) {
+      var str = stripChoiceGiveawayPrefix(s);
+      if (str.normalize) str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return str.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+        .toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
+    };
     var aligned = [];
     for (var i = 0; i < newOptions.length; i++) {
       var rawOpt = newOptions[i];
@@ -3032,7 +3054,12 @@
     var o = isObj(opts) ? opts : {};
     var designList = isObj(scene) && Array.isArray(scene.choiceDesign) ? scene.choiceDesign : [];
     if (!designList.length) return null;
-    var norm = function (s) { return stripChoiceGiveawayPrefix(s).toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim(); };
+    var norm = function (s) {
+      var str = stripChoiceGiveawayPrefix(s);
+      if (str.normalize) str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return str.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+        .toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
+    };
     var target = norm(chosenText);
     if (!target) return null;
 
@@ -3149,7 +3176,10 @@
     var maxGap = Number.isFinite(Number(o.maxGap)) ? Math.max(minGap, Number(o.maxGap)) : 4;
 
     var normKey = function (s) {
-      return cleanStr(s, 180).toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+      var str = cleanStr(s, 180);
+      if (str.normalize) str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return str.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+        .toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
     };
 
     var hist = Array.isArray(history) ? history : [];
@@ -3283,7 +3313,12 @@
     var designList = isObj(scene) && Array.isArray(scene.choiceDesign) ? scene.choiceDesign : [];
     if (!opts.length || !designList.length) return null;
 
-    var norm = function (s) { return stripChoiceGiveawayPrefix(s).toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim(); };
+    var norm = function (s) {
+      var str = stripChoiceGiveawayPrefix(s);
+      if (str.normalize) str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return str.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي')
+        .toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
+    };
     var votes = isObj(votesMap) ? Object.values(votesMap) : [];
     var totalVotes = votes.length;
 

@@ -21,27 +21,23 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const modulesDir = resolve(process.cwd(), 'desktop/web-app/node_modules');
-const source = readFileSync(resolve(process.cwd(), 'view_alignment_report_source.jsx'), 'utf8');
+const FILE = 'view_alignment_report_source.jsx';
+const source = readFileSync(resolve(process.cwd(), FILE), 'utf8');
 
 // Lift the real helper (and the key lists it closes over) out of the shipped source.
-const keysStart = source.indexOf('var AUDIT_TEXT_LEAD_KEYS');
-const helperStart = source.indexOf('function auditText(entry) {');
-const helperEnd = source.indexOf('\n  }', helperStart);
-if (keysStart < 0 || helperStart < 0 || helperEnd < 0) {
-  throw new Error('auditText / AUDIT_TEXT_* not found in view_alignment_report_source.jsx');
-}
+const keysStart = indexOfOrThrow(source, 'var AUDIT_TEXT_LEAD_KEYS', { file: FILE });
+const helperStart = indexOfOrThrow(source, 'function auditText(entry) {', { file: FILE, from: keysStart });
+const helperEnd = indexOfOrThrow(source, '\n  }', { file: FILE, from: helperStart });
 const helperSource = source.slice(keysStart, helperEnd + 4);
 
 // Lift the real boundary too, so a change to its recovery UI is caught here.
 // Start at _ReactBase: the boundary inherits from it, and taking the real
 // declaration means this exercises the shipped React.Component wiring.
-const boundaryStart = source.indexOf('var _ReactBase =');
-const boundaryEnd = source.indexOf('function ComprehensiveBlock', boundaryStart);
-if (boundaryStart < 0 || boundaryEnd < 0) throw new Error('DimensionBoundary / _ReactBase not found');
-const boundarySource = source.slice(boundaryStart, boundaryEnd);
+const boundarySource = sliceBetween(source, 'var _ReactBase =', 'function ComprehensiveBlock', { file: FILE });
 
 let React;
 let ReactDOMClient;
@@ -63,7 +59,7 @@ beforeAll(() => {
   // createElement so the class can be exercised without a JSX transform here.
   // Everything else (getDerivedStateFromError, componentDidCatch, the state
   // shape, the 240-char message clamp) is the shipped code, lifted verbatim.
-  const jsxStart = boundarySource.indexOf('DimensionBoundary.prototype.render');
+  const jsxStart = indexOfOrThrow(boundarySource, 'DimensionBoundary.prototype.render', { file: FILE });
   const lifted = boundarySource.slice(0, jsxStart);
   DimensionBoundary = new Function('React', 'window', lifted + `
     DimensionBoundary.prototype.render = function () {

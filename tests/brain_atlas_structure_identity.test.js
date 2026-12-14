@@ -1,13 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_brainatlas.js', 'utf8');
 
 function helperRange(first, next) {
-  const start = source.indexOf('function ' + first + '(');
-  const end = source.indexOf('function ' + next + '(', start);
-  if (start < 0 || end <= start) throw new Error('Missing Brain Atlas helper range: ' + first + ' → ' + next);
-  return source.slice(start, end);
+  return sliceBetween(source, 'function ' + first + '(', 'function ' + next + '(', { file: 'stem_lab/stem_tool_brainatlas.js', label: first + ' -> ' + next });
 }
 
 const helpers = [
@@ -25,11 +23,9 @@ const { canonical, humanize, family, pronunciation, mapRegion } = new Function(h
   };
 `)();
 
-const poolStart = source.indexOf('var BRAIN_3D_CHALLENGE_POOL = [');
-const poolEnd = source.indexOf('var brain3DChallenge = ', poolStart);
-if (poolStart < 0 || poolEnd <= poolStart) throw new Error('Missing Brain Atlas challenge catalog');
+const poolSource = sliceBetween(source, 'var BRAIN_3D_CHALLENGE_POOL = [', 'var brain3DChallenge = ', { file: 'stem_lab/stem_tool_brainatlas.js', label: 'BRAIN_3D_CHALLENGE_POOL' });
 const { challenges, challengeMatches } = new Function(
-  source.slice(poolStart, poolEnd)
+  poolSource
   + helperRange('brainAtlas3DChallengeMatches', 'brainAtlas3DChallengeRepresentative')
   + ';return {challenges:BRAIN_3D_CHALLENGE_POOL,challengeMatches:brainAtlas3DChallengeMatches};'
 )();

@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from './helpers/host_source.js';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Host callbacks for word help on ADAPTED texts (2026-09-24), run from the real
 // handler source in AlloFlowANTI.txt, as tests/novak_gloss_host_callbacks does.
@@ -23,8 +24,7 @@ function fixture() {
 function harness(rows, generate = vi.fn(), teacher = true) {
   const stateRef = { current: { history: rows, generatedContent: rows[0], isTeacherMode: teacher } };
   const source = readFileSync(ANTI, 'utf8');
-  const from = source.indexOf('  const handleUpdateReadingSupports =');
-  const to = source.indexOf('  const getFilteredHistory =', from);
+  const handlerSrc = sliceBetween(source, '  const handleUpdateReadingSupports =', '  const getFilteredHistory =', { file: 'AlloFlowANTI.txt' });
   // Like the host's: an instance id narrows the change to that one copy.
   const onUpdateResource = (id, updater, options = {}) => {
     const match = row => row.id === id && (!options.instanceId || row._artifactInstanceId === options.instanceId);
@@ -38,7 +38,7 @@ function harness(rows, generate = vi.fn(), teacher = true) {
   const getArtifactInstanceId = item => item && typeof item._artifactInstanceId === 'string' ? item._artifactInstanceId : '';
   window.AlloModules.GenDispatcher = { generateReadingSupports: generate };
   const callbacks = new Function('window', '_resourceMutationStateRef', 'onUpdateResource', 'callGemini', 'cleanJson', 'gradeLevel', 'leveledTextLanguage', 'getArtifactInstanceId',
-    source.slice(from, to) + '\nreturn { edit: handleUpdateReadingSupports, generate: handleGenerateReadingSupports };')(window, stateRef, onUpdateResource, vi.fn(), vi.fn(), '5', 'English', getArtifactInstanceId);
+    handlerSrc + '\nreturn { edit: handleUpdateReadingSupports, generate: handleGenerateReadingSupports };')(window, stateRef, onUpdateResource, vi.fn(), vi.fn(), '5', 'English', getArtifactInstanceId);
   return { ...callbacks, stateRef, row: id => stateRef.current.history.find(row => row.id === id) };
 }
 const at = (quote, extra = {}) => { const start = PASSAGE.indexOf(quote); return { id: 'a-' + start, start, end: start + quote.length, quote, text: 'Meaning of ' + quote, ...extra }; };
@@ -161,7 +161,8 @@ describe('adapted word help host callbacks', () => {
     const { runInNewContext } = await import('node:vm');
     const source = readFileSync(process.env.ADAPTED_HELP_DISPATCHER || 'generate_dispatcher_source.jsx', 'utf8');
     const sandbox = { window: { AlloModules: { InstructionalContext: api } }, Intl, console, Date, setTimeout, clearTimeout };
-    runInNewContext(source.slice(0, source.indexOf('const handleGenerate =')) + '\nglobalThis.generate = generateReadingSupports;', sandbox);
+    const handleGenAt = indexOfOrThrow(source, 'const handleGenerate =', { file: 'generate_dispatcher_source.jsx' });
+    runInNewContext(source.slice(0, handleGenAt) + '\nglobalThis.generate = generateReadingSupports;', sandbox);
     const { adapted } = fixture();
     const snapshot = api.adaptedGenerationSnapshot(adapted, undefined);
     const prompts = [];
@@ -184,10 +185,8 @@ describe('adapted word help host callbacks', () => {
     h.edit(h.row('adapted-1'), { type: 'show', shown: true });
     // The real serializer from the autosave effect; it copies an explicit list of fields.
     const source = readFileSync(ANTI, 'utf8');
-    const from = source.indexOf('        const serializeItems = (items, stripImages) => {');
-    const to = source.indexOf('\n        try {\n            const fullPayload', from);
-    expect(from).toBeGreaterThan(0);
-    const serializeItems = new Function('warnLog', source.slice(from, to) + '\nreturn serializeItems;')(() => {});
+    const serializeSrc = sliceBetween(source, '        const serializeItems = (items, stripImages) => {', '\n        try {\n            const fullPayload', { file: 'AlloFlowANTI.txt' });
+    const serializeItems = new Function('warnLog', serializeSrc + '\nreturn serializeItems;')(() => {});
     for (const stripImages of [false, true]) {
       const saved = JSON.parse(JSON.stringify(serializeItems([h.row('adapted-1')], stripImages)));
       const restored = window.hydrateHistory(saved)[0];

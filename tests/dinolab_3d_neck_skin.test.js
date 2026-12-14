@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const THREE = createRequire(import.meta.url)(resolve('vendor/three-r128/three.min.js'));
 const source = readFileSync(process.env.DINO_NECK_SHOULDER_SOURCE || resolve('stem_lab/stem_tool_dinolab.js'), 'utf8');
@@ -56,14 +57,11 @@ function topology(geometry) {
   }
   return { degenerates, counts: Array.from(edges.values()) };
 }
-const chainStart = source.indexOf('function addSoftTissueChain(points, radii, mat, cranialShape, surfaceOptions) {');
-const chainEnd = source.indexOf('function addContourGroup(meshes)', chainStart);
-const callerStart = source.indexOf('var neckSkinEnvelope = dinoCervicalSkinEnvelope(');
-const callerEnd = source.indexOf('var tailMidA =', callerStart);
-if ([chainStart, chainEnd, callerStart, callerEnd].some(index => index < 0)) throw new Error('Neck skin construction was not found');
+const chainSource = sliceBetween(source, 'function addSoftTissueChain(points, radii, mat, cranialShape, surfaceOptions) {', 'function addContourGroup(meshes)', { file: 'stem_lab/stem_tool_dinolab.js', label: 'addSoftTissueChain' });
+const callerSource = sliceBetween(source, 'var neckSkinEnvelope = dinoCervicalSkinEnvelope(', 'var tailMidA =', { file: 'stem_lab/stem_tool_dinolab.js', label: 'neckSkinEnvelope caller' });
 const createChain = new Function('THREE', 'props', 'bodyMat', 'model', 'dinoCranialGeometry', 'dinoSurfaceGeometry',
-  source.slice(chainStart, chainEnd) + 'return addSoftTissueChain;');
-const buildNeck = new Function('context','with(context){'+source.slice(callerStart,callerEnd)+'return {neckMeshes,neckSkinEnvelope,neckSurfaceCurve,neckContours};}');
+  chainSource + 'return addSoftTissueChain;');
+const buildNeck = new Function('context','with(context){'+callerSource+'return {neckMeshes,neckSkinEnvelope,neckSurfaceCurve,neckContours};}');
 function caller(data, clade = data.dn.clade, frill = true) {
   const model = new THREE.Group(), material = new THREE.MeshBasicMaterial(), idleMotion = { breathingMeshes: [] }, contourSnapshots = [];
   const chain = createChain(THREE, { showBody: true }, material, model, art.dinoCranialGeometry, art.dinoSurfaceGeometry);

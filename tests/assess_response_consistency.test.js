@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 const require = createRequire(import.meta.url);
 const babel = require('@babel/core');
 const React = require('../desktop/web-app/node_modules/react');
@@ -29,7 +30,7 @@ beforeAll(() => {
   const compiled = babel.transformSync(readFileSync('view_quiz_source.jsx', 'utf8'), { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code;
   api = new Function('React', 'window', 'sequenceSenseTruth', 'describeSequenceMisplaced', compiled + ';return {McqEnhancements,MultiSelectCard,AnswerEvidenceCard,NumericResponseCard,FreeformItemCard,SequenceSenseCard,RelationMismatchCard,DeferredAssessmentItem,read:_quizReadWorkingDraft,write:_quizWriteDraftField,answer:_quizAttemptAnswer,snapshot:_quizResponseSnapshot,confidence:_quizAttemptConfidence,answered:_quizQuestionAnswered,withLock:_quizWithDraftLock,finalize:_quizFinalizeAttempt,receipt:_quizReadAttemptReceipt,persisted:_quizReadDraft,notify:_quizNotifyDraftSync};')(React, window, grader.sequenceSenseTruth, grader.describeSequenceMisplaced);
   const source = readFileSync('view_submission_inbox_source.jsx', 'utf8');
-  inbox = new Function('window', 'siResponseText', source.slice(source.indexOf('var SI_ASSESSMENT_KIND'), source.indexOf('var SI_ASSESSMENT_VERDICT_STYLE')) + ';return siAssessmentReport;')(window, (value, max) => typeof value === 'string' ? value.slice(0, max) : '');
+  inbox = new Function('window', 'siResponseText', sliceBetween(source, 'var SI_ASSESSMENT_KIND', 'var SI_ASSESSMENT_VERDICT_STYLE') + ';return siAssessmentReport;')(window, (value, max) => typeof value === 'string' ? value.slice(0, max) : '');
 });
 afterEach(async () => {
   if (root) await act(async () => root.unmount());
@@ -114,8 +115,8 @@ describe('partial work and confidence survive teacher snapshots', () => {
 describe('confirmed final delivery preserves confidence', () => {
   it('sends saved confidence, explicit skips and partial choices in the final packets', async () => {
     const source = readFileSync('view_quiz_source.jsx', 'utf8');
-    const start = source.indexOf('async function deliverAssessmentReceipt(');
-    const end = source.indexOf('function downloadAssessmentAttempt(', start);
+    const start = indexOfOrThrow(source, 'async function deliverAssessmentReceipt(');
+    const end = indexOfOrThrow(source, 'function downloadAssessmentAttempt(', { from: start });
     const onSubmitLiveAnswer = vi.fn().mockResolvedValue({ status: 'received' });
     const namespace = 'alloflow_assess_draft_v1:delivery-' + (++serial);
     expect(await api.write(namespace, 'root', 'attemptMeta', { attemptId: 'attempt', status: 'in-progress' })).toBe(true);
@@ -141,8 +142,8 @@ describe('confirmed final delivery preserves confidence', () => {
 
   it.each(['knew', 'guessed', 'no-idea', 'unexpected'])('bounds and forwards %s on the confirmed transport', async confidence => {
     const source = readFileSync('host_handlers_source.jsx', 'utf8');
-    const start = source.indexOf('const handleSubmitLiveAnswer = async (payload) => {');
-    const end = source.indexOf('      if (!__d.activeSessionCode || !__d.user || !__d.user.uid) return;', start);
+    const start = indexOfOrThrow(source, 'const handleSubmitLiveAnswer = async (payload) => {');
+    const end = indexOfOrThrow(source, '      if (!__d.activeSessionCode || !__d.user || !__d.user.uid) return;', { from: start });
     const sendConfirmedResponse = vi.fn().mockResolvedValue({ status: 'received' });
     const handle = new Function('__d', source.slice(start, end) + '};return handleSubmitLiveAnswer;')({ activeSessionCode: 'ROOM', user: { uid: 'learner' }, sessionData: { quizState: { activityId: 'active', isActive: true } }, quizGuestRef: { current: { sendConfirmedResponse } } });
     await handle({ requireConfirmation: true, activityId: 'active', questionIdx: 0, itemType: 'mcq', answer: { optionIdx: 0 }, questionSignature: 'assess-item-v1:original', confidence, requestId: 'attempt-q0' });
@@ -151,8 +152,8 @@ describe('confirmed final delivery preserves confidence', () => {
 
   it('preserves the question version through immediate live transport too', () => {
     const source = readFileSync('host_handlers_source.jsx', 'utf8');
-    const start = source.indexOf('const STRUCTURED_ITEM_TYPES = new Set(');
-    const end = source.indexOf('// FERPA-first transport:', start);
+    const start = indexOfOrThrow(source, 'const STRUCTURED_ITEM_TYPES = new Set(');
+    const end = indexOfOrThrow(source, '// FERPA-first transport:', { from: start });
     const packet = new Function('payload', '__d', source.slice(start, end) + ';return responsePayload;')(
       { questionIdx: 0, itemType: 'relation-mismatch', answer: { clickedPairIdx: 1, partnerAnswer: 'Water' }, questionSignature: 'assess-item-v1:original', assessmentAttemptId: 'attempt-current', assessmentAttemptStartedAt: 123 },
       { sessionData: { quizState: { activityId: 'activity-current' } } }

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadTool, resetStemLab, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 // An analysis captured nothing identifying the photo it was started for. Clear
 // or replace the photo mid-analysis and the old result still landed, describing
@@ -61,8 +62,7 @@ describe('Access Lens stale-result guard', () => {
   it('captures the photo token before the async call, not after', () => {
     // If the token were read inside .then(), it would compare the ref to itself
     // and the guard would always pass.
-    const i = src.indexOf('function analyze(');
-    const body = src.slice(i, src.indexOf('\n    }', i));
+    const body = sliceBetween(src, 'function analyze(', '\n    }', { file: 'stem_lab/stem_tool_accesslens.js', label: 'analyze' });
     const tokenAt = body.indexOf('var token = photoTokenRef.current;');
     const visionAt = body.indexOf('vision(prompt');
     expect(tokenAt).toBeGreaterThan(-1);
@@ -71,14 +71,12 @@ describe('Access Lens stale-result guard', () => {
   });
 
   it('guards both the success and the failure path', () => {
-    const i = src.indexOf('function analyze(');
-    const body = src.slice(i, src.indexOf('\n    }', i));
+    const body = sliceBetween(src, 'function analyze(', '\n    }', { file: 'stem_lab/stem_tool_accesslens.js', label: 'analyze' });
     expect(body.split('if (token !== photoTokenRef.current) return;').length - 1).toBeGreaterThanOrEqual(2);
   });
 
   it('clearing a photo bumps the token and releases the busy lock', () => {
-    const i = src.indexOf('function clearPhoto()');
-    const body = src.slice(i, src.indexOf('\n    }', i));
+    const body = sliceBetween(src, 'function clearPhoto()', '\n    }', { file: 'stem_lab/stem_tool_accesslens.js', label: 'clearPhoto' });
     expect(body).toContain('photoTokenRef.current++');
     // busy was never cleared, so the analyze button stayed disabled after a
     // clear that happened during an analysis.
@@ -86,8 +84,7 @@ describe('Access Lens stale-result guard', () => {
   });
 
   it('a new photo claims a fresh token and ends the previous analysis', () => {
-    const i = src.indexOf('function acceptPhoto(');
-    const body = src.slice(i, src.indexOf('\n    }\n', i));
+    const body = sliceBetween(src, 'function acceptPhoto(', '\n    }\n', { file: 'stem_lab/stem_tool_accesslens.js', label: 'acceptPhoto' });
     expect(body).toContain('var token = ++photoTokenRef.current;');
     expect(body).toContain('if (token !== photoTokenRef.current) return;');
     expect(body).toContain("setBusy('')");

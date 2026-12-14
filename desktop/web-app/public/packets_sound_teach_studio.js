@@ -651,6 +651,7 @@
       'button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}',
       'button.primary,button[aria-pressed="true"],button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent);}',
       '.tabs button[data-off-word-done="true"]:not([aria-pressed="true"]),.tabs button[data-off-sound-done="true"]:not([aria-pressed="true"]){border-color:var(--ok);background:var(--ok-bg);color:var(--ok);}',
+      '.tabs button[data-off-missed="true"]:not([aria-pressed="true"]){border-color:#d97706;background:#fffbeb;color:#92400e;font-weight:800;}',
       'button[data-blend-ready="true"]{background:var(--ok);color:#fff;border-color:var(--ok);}',
       '.hero{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:1.35rem 1.35rem 1.25rem;margin-bottom:1rem;display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem;box-shadow:inset 0 5px 0 0 var(--accent),0 14px 28px -20px rgba(15,23,42,0.28);}',
       '.off-progress-row{display:flex;flex-wrap:wrap;align-items:center;gap:0.55rem 0.85rem;margin-bottom:0.85rem;}',
@@ -729,7 +730,7 @@
       '  function wait(ms, run){ return new Promise(function(res){ setTimeout(function(){ res(run === playRun); }, ms); }); }',
       '  function stepGapMs(st, nextSt, elapsed, isSlow){ var e = Math.max(0, Number(elapsed) || 0); var isPh = !!(st && typeof st.phonemeIndex === "number" && st.phonemeIndex >= 0); if (st && st.choralPause) return isSlow ? 1100 : 850; if (nextSt && nextSt.afterBlendPause){ var pre = isSlow ? 620 : 460; return isPh ? Math.max(pre, (isSlow ? 760 : 580) - e) : pre; } if (isPh) return Math.max(isSlow ? 340 : 240, (isSlow ? 760 : 580) - e); if (st && st.afterBlendPause) return isSlow ? 620 : 460; return isSlow ? 460 : 340; }',
       '  function clipFor(step){ if (!step) return ""; if (step.sound) return (data.audio.phonemes && data.audio.phonemes[step.sound]) || ""; if (step.word) return (data.audio.words && data.audio.words[step.word]) || ""; if (step.clipKey) return (data.audio.teach && data.audio.teach[step.clipKey]) || ""; return ""; }',
-      '  function playOne(uri, run){ return new Promise(function(resolve){ if (!uri || run !== playRun || typeof Audio !== "function"){ resolve(false); return; } if (!audioEl) audioEl = new Audio(); var a = audioEl, doneCalled = false, wd = null; var clr = function(){ if (wd !== null){ try { clearTimeout(wd); } catch(_){} wd = null; } }; var done = function(ok){ if (doneCalled) return; doneCalled = true; clr(); if (activeCancel === cancelSelf) activeCancel = null; a.onended = a.onerror = a.onloadedmetadata = null; resolve(ok); }; var cancelSelf = function(){ done(false); }; var arm = function(){ clr(); var rate = slow ? 0.75 : 1; var dur = (typeof a.duration === "number" && isFinite(a.duration) && a.duration > 0) ? a.duration : 4; var ms = Math.max(4500, Math.min(20000, Math.ceil((dur / rate) * 1000) + 1800)); wd = setTimeout(function(){ if (!doneCalled){ try { a.pause(); } catch(_){} done(run === playRun); } }, ms); }; activeCancel = cancelSelf; a.onended = function(){ done(true); }; a.onerror = function(){ done(false); }; a.onloadedmetadata = function(){ if (!doneCalled) arm(); }; try { a.pause(); a.src = uri; a.preservesPitch = true; a.playbackRate = slow ? 0.75 : 1; var p = a.play(); if (p && typeof p.catch === "function") p.catch(function(){ done(false); }); if (!doneCalled) arm(); } catch(_){ done(false); } }); }',
+      '  function playOne(uri, run){ return new Promise(function(resolve){ if (!uri || run !== playRun || typeof Audio !== "function"){ resolve(false); return; } if (!audioEl) audioEl = new Audio(); var a = audioEl, doneCalled = false, wd = null; var clr = function(){ if (wd !== null){ try { clearTimeout(wd); } catch(_){} wd = null; } }; var done = function(ok){ if (doneCalled) return; doneCalled = true; clr(); if (activeCancel === cancelSelf) activeCancel = null; a.onended = a.onerror = a.onloadedmetadata = null; resolve(ok); }; var cancelSelf = function(){ done(false); }; var arm = function(){ clr(); var rate = slow ? 0.75 : 1; var dur = (typeof a.duration === "number" && isFinite(a.duration) && a.duration > 0) ? a.duration : 4; var ms = Math.max(4500, Math.min(20000, Math.ceil((dur / rate) * 1000) + 1800)); wd = setTimeout(function(){ if (!doneCalled){ try { a.pause(); } catch(_){} done(run === playRun); } }, ms); }; activeCancel = cancelSelf; a.onended = function(){ done(true); }; a.onerror = function(){ done(false); }; a.onloadedmetadata = function(){ if (!doneCalled) arm(); }; try { a.pause(); a.src = uri; var rate = slow ? 0.75 : 1; if ("preservesPitch" in a) a.preservesPitch = true; else if ("mozPreservesPitch" in a) a.mozPreservesPitch = true; else if ("webkitPreservesPitch" in a) a.webkitPreservesPitch = true; a.defaultPlaybackRate = rate; a.playbackRate = rate; var p = a.play(); if (p && typeof p.catch === "function") p.catch(function(){ done(false); }); if (!doneCalled) arm(); } catch(_){ done(false); } }); }',
       '  function playSteps(steps, beatId){ var run = ++playRun; highlight(beatId); highlightPhoneme(-1); var i = 0, playedAny = false; function next(){ if (run !== playRun) return Promise.resolve(false); if (i >= steps.length){ highlight(""); highlightPhoneme(-1); if (!playedAny) sayStatus("No recorded clip for this step; read the lines aloud."); return Promise.resolve(true); } var st = steps[i++]; var nextSt = i < steps.length ? steps[i] : null; highlightPhoneme(typeof st.phonemeIndex === "number" ? st.phonemeIndex : (st && st.word && st.afterBlendPause ? "all" : -1)); var uri = clipFor(st); var t0 = Date.now(); return playOne(uri, run).then(function(ok){ if (ok) playedAny = true; return wait(stepGapMs(st, nextSt, Date.now() - t0, slow), run); }).then(function(alive){ return alive ? next() : false; }); } return next(); }',
       '  function playFull(m){ var run = ++playRun; var seq = [m.beats.watch, m.beats.together, m.beats.turn]; var bi = 0; function nextBeat(){ if (run !== playRun || bi >= seq.length){ highlight(""); highlightPhoneme(-1); if (run === playRun && bi >= seq.length){ if (m && m.kind === "word") markDone(m); else markSoundDone(m); } return Promise.resolve(); } var b = seq[bi++]; highlight(b.id); sayStatus(b.title); var si = 0; function nextStep(){ if (run !== playRun) return Promise.resolve(); if (si >= b.steps.length){ highlightPhoneme(-1); return wait(slow ? 800 : 600, run).then(function(alive){ return alive ? nextBeat() : undefined; }); } var st = b.steps[si++]; var nextSt = si < b.steps.length ? b.steps[si] : null; highlightPhoneme(typeof st.phonemeIndex === "number" ? st.phonemeIndex : (st && st.word && st.afterBlendPause ? "all" : -1)); var uri = clipFor(st); var t0 = Date.now(); return playOne(uri, run).then(function(){ return wait(stepGapMs(st, nextSt, Date.now() - t0, slow), run); }).then(function(alive){ return alive ? nextStep() : undefined; }); } return nextStep(); } return nextBeat(); }',
       '  function syncTaps(wm){ if (!wm || !wm.phonemes) return; var cnt = 0; wm.phonemes.forEach(function(p){ var on = !!tapped[p.index]; if (on) cnt++; var tb = document.querySelector(".phoneme-tile[data-pi=\\"" + p.index + "\\"]"); if (tb) tb.setAttribute("data-tapped", on ? "true" : "false"); var dot = document.querySelector(".tap-dot[data-dot=\\"" + p.index + "\\"]"); if (dot) dot.setAttribute("data-tapped", on ? "true" : "false"); }); var all = wm.phonemes.length > 0 && cnt === wm.phonemes.length; var hw = document.getElementById("off-hear-word"); if (hw){ hw.setAttribute("data-blend-ready", all ? "true" : "false"); hw.textContent = all ? "Blend it! (Hear whole word)" : "Hear word"; } var tn = document.getElementById("off-tap-next"); if (tn){ tn.setAttribute("data-blend-ready", all ? "true" : "false"); tn.textContent = all ? "Blend it!" : "Tap next sound"; } var pr = document.getElementById("off-tap-progress"); if (pr){ pr.textContent = all ? ("All " + wm.phonemes.length + " sounds tapped \u2014 blend into \\"" + (revealWord ? wm.word : "the word") + "\\".") : (cnt + " of " + wm.phonemes.length + " sounds tapped"); } var clr = document.getElementById("off-clear-taps"); if (clr) clr.hidden = cnt === 0; }',
@@ -741,7 +742,7 @@
       '  function tapNext(wm){ if (!wm || !wm.phonemes || !wm.phonemes.length) return; var nxt = null; for (var i = 0; i < wm.phonemes.length; i++){ if (!tapped[wm.phonemes[i].index]){ nxt = wm.phonemes[i]; break; } } if (nxt){ tapped[nxt.index] = true; syncTaps(wm); sayStatus("Sound " + (nxt.index + 1) + " of " + wm.phonemes.length + ": " + nxt.display); playSteps([{ sound: nxt.sound, phonemeIndex: nxt.index }], "turn"); return; } tapped = Object.create(null); markDone(wm); if (!revealWord && mode === "words"){ revealWord = true; render(); } else { syncTaps(wm); } sayStatus("Blended: \\"" + wm.word + "\\". Press T to tap through again."); playSteps([{ word: wm.wordKey, afterBlendPause: true }], "watch"); }',
       '  function el(tag, cls, txt){ var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }',
       '  function toggleMissed(){ if (mode === "words" && data.wordModels && data.wordModels.length){ var wm = data.wordModels[wordIdx] || data.wordModels[0]; if (!wm || !wm.wordKey) return; if (missedWords[wm.wordKey]){ delete missedWords[wm.wordKey]; sayStatus("Cleared ask-again flag for \\"" + wm.word + "\\"."); } else { missedWords[wm.wordKey] = wm.word; sayStatus("Flagged \\"" + wm.word + "\\" to ask again."); } render(); return; } var m = data.models[idx] || data.models[0]; if (!m || !m.target) return; if (missedSounds[m.target]){ delete missedSounds[m.target]; sayStatus("Cleared ask-again flag for " + m.display + "."); } else { missedSounds[m.target] = m.display; sayStatus("Flagged " + m.display + " to ask again."); } render(); }',
-      '  function buildOffMissedBar(){ var mwKeys = Object.keys(missedWords), msKeys = Object.keys(missedSounds), tot = mwKeys.length + msKeys.length; if (!tot) return null; var box = el("section", "missed-bar no-print"); box.setAttribute("data-off-missed-bar", "1"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); box.appendChild(el("strong", "", "Ask again before closing (" + tot + "): ")); mwKeys.forEach(function(wk){ var jb = el("button", "drill-btn", missedWords[wk] || wk); jb.type = "button"; jb.setAttribute("data-off-jump-word", wk); jb.addEventListener("click", function(){ for (var i = 0; i < data.wordModels.length; i++){ if (data.wordModels[i].wordKey === wk){ mode = "words"; wordIdx = i; tapped = Object.create(null); render(); return; } } }); box.appendChild(jb); }); msKeys.forEach(function(sk){ var sb = el("button", "drill-btn", missedSounds[sk] || sk); sb.type = "button"; sb.setAttribute("data-off-jump-sound", sk); sb.addEventListener("click", function(){ for (var i = 0; i < data.models.length; i++){ if (data.models[i].target === sk){ mode = "sounds"; idx = i; swapped = false; render(); return; } } }); box.appendChild(sb); }); var allLabels = mwKeys.map(function(k){ return missedWords[k] || k; }).concat(msKeys.map(function(k){ return missedSounds[k] || k; })); var cpBtn = el("button", "drill-btn", "Copy missed"); cpBtn.type = "button"; cpBtn.setAttribute("data-off-copy-missed", "1"); cpBtn.addEventListener("click", function(){ var s = "Sound Teaching Deck \\u2014 Ask again: " + allLabels.join(", ") + "."; if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === "function"){ window.navigator.clipboard.writeText(s).then(function(){ sayStatus("Copied ask-again list."); }, function(){ sayStatus(s); }); } else { sayStatus(s); } }); box.appendChild(cpBtn); var cvBtn = el("button", "drill-btn", "Download tally (.csv)"); cvBtn.type = "button"; cvBtn.setAttribute("data-off-csv-missed", "1"); cvBtn.addEventListener("click", function(){ var Q = String.fromCharCode(34), cc = function(v){ var s = String(v == null ? "" : v); if (/^[ \\t\\r\\n]*[=+\\-@|]/.test(s)) s = "\\x27" + s; return Q + s.split(Q).join(Q + Q) + Q; }; var day = new Date().toISOString().slice(0, 10), rows = [[cc("date"), cc("studio_mode"), cc("item"), cc("status")].join(",")]; mwKeys.forEach(function(wk){ rows.push([cc(day), cc("words"), cc(missedWords[wk] || wk), cc("Ask again")].join(",")); }); Object.keys(practiced).forEach(function(wk){ if (!missedWords[wk]) rows.push([cc(day), cc("words"), cc(wk), cc("Got it")].join(",")); }); msKeys.forEach(function(sk){ rows.push([cc(day), cc("sounds"), cc(missedSounds[sk] || sk), cc("Ask again")].join(",")); }); Object.keys(practicedSounds).forEach(function(sk){ if (!missedSounds[sk]) rows.push([cc(day), cc("sounds"), cc(sk), cc("Got it")].join(",")); }); var csv = "\\ufeff" + rows.join("\\r\\n") + "\\r\\n", u = ""; try { u = (window.URL || URL).createObjectURL(new (window.Blob || Blob)([csv], { type: "text/csv;charset=utf-8" })); } catch(_){ u = ""; } if (u && document.body){ var a = document.createElement("a"); a.href = u; a.download = "sound-teach-tally-" + day + ".csv"; document.body.appendChild(a); a.click(); a.remove(); if (typeof window.setTimeout === "function") window.setTimeout(function(){ try { (window.URL || URL).revokeObjectURL(u); } catch(_){} }, 5000); sayStatus("Downloaded Sound Teaching Deck tally CSV."); } }); box.appendChild(cvBtn); var clBtn = el("button", "drill-btn", "Clear"); clBtn.type = "button"; clBtn.setAttribute("data-off-clear-missed", "1"); clBtn.addEventListener("click", function(){ missedWords = Object.create(null); missedSounds = Object.create(null); render(); }); box.appendChild(clBtn); return box; }',
+      '  function buildOffMissedBar(){ var mwKeys = Object.keys(missedWords), msKeys = Object.keys(missedSounds), tot = mwKeys.length + msKeys.length; if (!tot) return null; var box = el("section", "missed-bar no-print"); box.setAttribute("data-off-missed-bar", "1"); box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite"); box.appendChild(el("strong", "", "Ask again before closing (" + tot + "): ")); mwKeys.forEach(function(wk){ var jb = el("button", "drill-btn", missedWords[wk] || wk); jb.type = "button"; jb.setAttribute("data-off-jump-word", wk); jb.addEventListener("click", function(){ for (var i = 0; i < data.wordModels.length; i++){ if (data.wordModels[i].wordKey === wk){ mode = "words"; wordIdx = i; tapped = Object.create(null); render(); return; } } }); box.appendChild(jb); }); msKeys.forEach(function(sk){ var sb = el("button", "drill-btn", missedSounds[sk] || sk); sb.type = "button"; sb.setAttribute("data-off-jump-sound", sk); sb.addEventListener("click", function(){ for (var i = 0; i < data.models.length; i++){ if (data.models[i].target === sk){ mode = "sounds"; idx = i; swapped = false; render(); return; } } }); box.appendChild(sb); }); var allLabels = mwKeys.map(function(k){ return missedWords[k] || k; }).concat(msKeys.map(function(k){ return missedSounds[k] || k; })); var cpBtn = el("button", "drill-btn", "Copy missed"); cpBtn.type = "button"; cpBtn.setAttribute("data-off-copy-missed", "1"); cpBtn.addEventListener("click", function(){ var s = "Sound Teaching Deck \\u2014 Ask again: " + allLabels.join(", ") + ".", onOk = function(){ sayStatus("Copied ask-again list."); }, onFail = function(){ sayStatus(s); }, viaT = function(){ try { if (!document.body || typeof document.execCommand !== "function") return false; var pr = document.activeElement, ta = document.createElement("textarea"); ta.value = s; ta.readOnly = true; ta.style.position = "fixed"; ta.style.top = "-9999px"; ta.style.left = "-9999px"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.focus(); ta.select(); var c = false; try { c = !!document.execCommand("copy"); } catch(_){ c = false; } document.body.removeChild(ta); if (pr && typeof pr.focus === "function"){ try { pr.focus(); } catch(_){} } return c; } catch(_){ return false; } }, fb = function(){ if (viaT()) onOk(); else onFail(); }; if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === "function"){ window.navigator.clipboard.writeText(s).then(onOk, fb); } else { fb(); } }); box.appendChild(cpBtn); var cvBtn = el("button", "drill-btn", "Download tally (.csv)"); cvBtn.type = "button"; cvBtn.setAttribute("data-off-csv-missed", "1"); cvBtn.addEventListener("click", function(){ var Q = String.fromCharCode(34), cc = function(v){ var s = String(v == null ? "" : v); if (/^[ \\t\\r\\n]*[=+\\-@|]|^[\\t\\r]/.test(s)) s = "\\x27" + s; return Q + s.split(Q).join(Q + Q) + Q; }; var day = new Date().toISOString().slice(0, 10), rows = [[cc("date"), cc("studio_mode"), cc("item"), cc("status")].join(",")]; mwKeys.forEach(function(wk){ rows.push([cc(day), cc("words"), cc(missedWords[wk] || wk), cc("Ask again")].join(",")); }); Object.keys(practiced).forEach(function(wk){ if (!missedWords[wk]) rows.push([cc(day), cc("words"), cc(wk), cc("Got it")].join(",")); }); msKeys.forEach(function(sk){ rows.push([cc(day), cc("sounds"), cc(missedSounds[sk] || sk), cc("Ask again")].join(",")); }); Object.keys(practicedSounds).forEach(function(sk){ if (!missedSounds[sk]) rows.push([cc(day), cc("sounds"), cc(sk), cc("Got it")].join(",")); }); var csv = "\\ufeff" + rows.join("\\r\\n") + "\\r\\n", u = ""; try { u = (window.URL || URL).createObjectURL(new (window.Blob || Blob)([csv], { type: "text/csv;charset=utf-8" })); } catch(_){ u = ""; } if (u && document.body){ var a = document.createElement("a"); a.href = u; a.download = "sound-teach-tally-" + day + ".csv"; document.body.appendChild(a); a.click(); a.remove(); if (typeof window.setTimeout === "function") window.setTimeout(function(){ try { (window.URL || URL).revokeObjectURL(u); } catch(_){} }, 5000); sayStatus("Downloaded Sound Teaching Deck tally CSV."); } }); box.appendChild(cvBtn); var clBtn = el("button", "drill-btn", "Clear"); clBtn.type = "button"; clBtn.setAttribute("data-off-clear-missed", "1"); clBtn.addEventListener("click", function(){ missedWords = Object.create(null); missedSounds = Object.create(null); render(); }); box.appendChild(clBtn); return box; }',
       '  function render(){',
       '    stopAudio();',
       '    syncBoard();',
@@ -782,7 +783,7 @@
       '      var wGrid = el("div", "beats");',
       '      [wm.beats.watch, wm.beats.together, wm.beats.turn].forEach(function(b){ var sec = el("section", "beat"); sec.setAttribute("data-beat", b.id); var bh = el("div", "beat-head"); var pb = el("button", "", "Play " + b.title); pb.type = "button"; pb.addEventListener("click", function(){ playSteps(b.steps, b.id); }); bh.append(el("span", "beat-num", "Beat " + b.number + " \u00b7 " + b.role), pb); sec.append(bh, el("h2", "", b.title), el("p", "", b.id === "turn" ? b.promptText : (wm.soundRow + " \u2192 " + (revealWord ? wm.word : "blend the word")))); if (b.id === "turn"){ var cStart = wm.soundCount <= 2 ? 1 : wm.soundCount <= 4 ? 2 : Math.max(2, wm.soundCount - 2); var cRow = el("div", "count-row no-print"); cRow.setAttribute("role", "group"); cRow.setAttribute("aria-label", "How many sounds?"); var cFb = el("p", "count-fb", ""); cFb.setAttribute("role", "status"); cFb.setAttribute("data-off-count-feedback", "1"); [cStart, cStart + 1, cStart + 2, cStart + 3].forEach(function(n){ var cb = el("button", "count-btn", String(n)); cb.type = "button"; cb.setAttribute("data-off-count-choice", String(n)); cb.addEventListener("click", function(){ Array.prototype.forEach.call(cRow.children, function(x){ x.classList.remove("is-right", "is-wrong"); }); var ok = n === wm.soundCount; cb.classList.add(ok ? "is-right" : "is-wrong"); var letters = String(wm.word || "").replace(/[^a-zA-Z]/g, "").length; if (ok){ markDone(wm); var msg = (revealWord && letters > 0 && letters !== wm.soundCount) ? ("Yes! \\"" + wm.word + "\\" has " + wm.soundCount + " sounds (" + wm.soundRow + ") from " + letters + " letters.") : ("Yes! " + (revealWord ? ("\\"" + wm.word + "\\"") : "This word") + " has " + wm.soundCount + " sounds (" + wm.soundRow + ")."); cFb.textContent = msg; sayStatus(msg); playSteps(wm.phonemes.map(function(p){ return { sound: p.sound, phonemeIndex: p.index }; }), "turn"); } else { var retry = "Listen and tap each sound box together \u2014 count the sounds, not just the letters."; cFb.textContent = retry; sayStatus(retry); } }); cRow.appendChild(cb); }); sec.append(el("p", "drill-label no-print", "How many sounds?"), cRow, cFb); } wGrid.appendChild(sec); });',
       '      rootEl.appendChild(wGrid);',
-      '      if (data.wordModels.length > 1){ var pg = el("section", "print-word-grid"); pg.appendChild(el("h3", "print-grid-title", "Lesson words \u2014 Elkonin sound boxes (" + data.wordModels.length + " words)")); var pr = el("div", "print-grid-rows"); data.wordModels.forEach(function(item){ var r = el("div", "print-word-row"); var isM = !!missedWords[item.wordKey], isD = !!practiced[item.wordKey]; var lbl = (isM ? "! " : (isD ? "\\u2713 " : "")) + item.word + (isM ? " [Ask again]" : ""); var stEl = el("strong", "", lbl); stEl.setAttribute("data-off-print-word", item.wordKey); r.appendChild(stEl); var bx = el("span", "print-boxes"); item.phonemes.forEach(function(p){ bx.appendChild(el("span", "print-box", p.tile)); }); r.appendChild(bx); pr.appendChild(r); }); pg.appendChild(pr); rootEl.appendChild(pg); }',
+      '      if (data.wordModels.length > 1){ var pg = el("section", "print-word-grid"); pg.appendChild(el("h3", "print-grid-title", "Lesson words \u2014 Elkonin sound boxes (" + data.wordModels.length + " words)")); var pr = el("div", "print-grid-rows"); data.wordModels.forEach(function(item){ var r = el("div", "print-word-row"); var isM = !!missedWords[item.wordKey], isD = !!practiced[item.wordKey]; if (isM) r.setAttribute("data-off-print-missed", "true"); var lbl = (isM ? "! " : (isD ? "\\u2713 " : "")) + item.word + (isM ? " [Ask again]" : ""); var stEl = el("strong", "", lbl); stEl.setAttribute("data-off-print-word", item.wordKey); r.appendChild(stEl); var bx = el("span", "print-boxes"); item.phonemes.forEach(function(p){ bx.appendChild(el("span", "print-box", p.tile)); }); r.appendChild(bx); pr.appendChild(r); }); pg.appendChild(pr); rootEl.appendChild(pg); }',
       '      var wMb = buildOffMissedBar(); if (wMb) rootEl.appendChild(wMb);',
       '      syncTaps(wm); return;',
       '    }',
@@ -861,7 +862,8 @@
       '    rootEl.appendChild(grid);',
       '    var sMb = buildOffMissedBar(); if (sMb) rootEl.appendChild(sMb);',
       '  }',
-      '  document.addEventListener("keydown", function(e){ if (!e || e.ctrlKey || e.metaKey || e.altKey) return; var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return; var k = e.key || ""; var cur = (mode === "words" && data.wordModels && data.wordModels.length) ? (data.wordModels[wordIdx] || data.wordModels[0]) : (data.models[idx] || data.models[0]); if (!cur) return; if (k === "Escape" && boardMode){ e.preventDefault(); boardMode = false; render(); return; } if (k === "m" || k === "M"){ e.preventDefault(); toggleMissed(); return; } if (k === "n" || k === "N"){ e.preventDefault(); jumpOffUnpracticed(); return; } if (k === "f" || k === "F"){ e.preventDefault(); boardMode = !boardMode; render(); return; } if (k === "ArrowLeft"){ if (mode === "words" && wordIdx > 0){ e.preventDefault(); wordIdx--; tapped = Object.create(null); render(); } else if (mode === "sounds" && idx > 0){ e.preventDefault(); idx--; swapped = false; render(); } } else if (k === "ArrowRight"){ if (mode === "words" && wordIdx < data.wordModels.length - 1){ e.preventDefault(); wordIdx++; tapped = Object.create(null); render(); } else if (mode === "sounds" && idx < data.models.length - 1){ e.preventDefault(); idx++; swapped = false; render(); } } else if (k === "1"){ e.preventDefault(); playSteps(cur.beats.watch.steps, "watch"); } else if (k === "2"){ e.preventDefault(); playSteps(cur.beats.together.steps, "together"); } else if (k === "3"){ e.preventDefault(); playSteps(cur.beats.turn.steps, "turn"); } else if (k === "s" || k === "S"){ e.preventDefault(); slow = !slow; render(); } else if ((k === "h" || k === "H") && mode === "words"){ e.preventDefault(); revealWord = !revealWord; render(); } else if ((k === "t" || k === "T") && mode === "words"){ e.preventDefault(); tapNext(cur); } else if ((k === "b" || k === "B") && mode === "words"){ e.preventDefault(); sweepWord(cur); } else if ((k === "x" || k === "X") && mode === "words"){ e.preventDefault(); tapped = Object.create(null); syncTaps(cur); sayStatus("Cleared sound taps."); } else if (k === "w" || k === "W"){ e.preventDefault(); playSteps(mode === "words" ? [{ word: cur.wordKey }] : [{ sound: cur.target }], "watch"); } else if ((k === "c" || k === "C") && mode === "sounds" && cur.contrast){ e.preventDefault(); playSteps([{ sound: cur.contrast }], "watch"); } else if (k === "p" || k === "P"){ e.preventDefault(); showPictures = !showPictures; render(); } else if ((k === " " || e.code === "Space") && !(t && /^(BUTTON|A)$/.test(t.tagName))){ e.preventDefault(); playFull(cur); } });',
+      '  document.addEventListener("keydown", function(e){ if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; var isInter = !!(t && (/^(BUTTON|A|SUMMARY)$/.test(t.tagName) || (t.getAttribute && /^(button|link|tab)$/i.test(String(t.getAttribute("role") || ""))))); var k = e.key || ""; var cur = (mode === "words" && data.wordModels && data.wordModels.length) ? (data.wordModels[wordIdx] || data.wordModels[0]) : (data.models[idx] || data.models[0]); if (!cur) return; if (k === "Escape" && boardMode){ e.preventDefault(); boardMode = false; render(); return; } if (k === "m" || k === "M"){ e.preventDefault(); toggleMissed(); return; } if (k === "n" || k === "N"){ e.preventDefault(); jumpOffUnpracticed(); return; } if (k === "f" || k === "F"){ e.preventDefault(); boardMode = !boardMode; render(); return; } if (k === "ArrowLeft"){ if (mode === "words" && wordIdx > 0){ e.preventDefault(); wordIdx--; tapped = Object.create(null); render(); } else if (mode === "sounds" && idx > 0){ e.preventDefault(); idx--; swapped = false; render(); } } else if (k === "ArrowRight"){ if (mode === "words" && wordIdx < data.wordModels.length - 1){ e.preventDefault(); wordIdx++; tapped = Object.create(null); render(); } else if (mode === "sounds" && idx < data.models.length - 1){ e.preventDefault(); idx++; swapped = false; render(); } } else if (k === "1"){ e.preventDefault(); playSteps(cur.beats.watch.steps, "watch"); } else if (k === "2"){ e.preventDefault(); playSteps(cur.beats.together.steps, "together"); } else if (k === "3"){ e.preventDefault(); playSteps(cur.beats.turn.steps, "turn"); } else if (k === "s" || k === "S" || k === "l" || k === "L"){ e.preventDefault(); slow = !slow; render(); sayStatus(slow ? "Slow playback (0.75x) on." : "Standard playback (1.0x)."); } else if ((k === "h" || k === "H") && mode === "words"){ e.preventDefault(); revealWord = !revealWord; render(); } else if ((k === "t" || k === "T") && mode === "words"){ e.preventDefault(); tapNext(cur); } else if ((k === "b" || k === "B") && mode === "words"){ e.preventDefault(); sweepWord(cur); } else if ((k === "x" || k === "X") && mode === "words"){ e.preventDefault(); tapped = Object.create(null); syncTaps(cur); sayStatus("Cleared sound taps."); } else if (k === "w" || k === "W"){ e.preventDefault(); playSteps(mode === "words" ? [{ word: cur.wordKey }] : [{ sound: cur.target }], "watch"); } else if ((k === "c" || k === "C") && mode === "sounds" && cur.contrast){ e.preventDefault(); playSteps([{ sound: cur.contrast }], "watch"); } else if ((k === "v" || k === "V") && mode === "sounds"){ e.preventDefault(); swapped = !swapped; render(); sayStatus("Swapped choice order."); } else if (k === "p" || k === "P"){ e.preventDefault(); showPictures = !showPictures; render(); } else if ((k === " " || e.code === "Space") && !isInter){ e.preventDefault(); playFull(cur); } });',
+      '  window.addEventListener("pagehide", stopAudio);',
       '  render();',
       '})();'
     ].join('\n');
@@ -884,7 +886,7 @@
       '</header>',
       '<div id="sts-root"></div>',
       '<p id="sts-status" class="status" role="status" aria-live="polite"></p>',
-      '<p class="key-hint no-print">Keys: Space play &middot; 1/2/3 beats &middot; &larr;/&rarr; prev/next &middot; N next unpracticed &middot; T tap/blend &middot; B sweep-blend &middot; X clear taps &middot; W hear &middot; C contrast &middot; S slow &middot; H hide word &middot; P pictures &middot; M ask again &middot; F board view</p>',
+      '<p class="key-hint no-print">Keys: Space play &middot; 1/2/3 beats &middot; &larr;/&rarr; prev/next &middot; N next unpracticed &middot; T tap/blend &middot; B sweep-blend &middot; X clear taps &middot; W hear &middot; C contrast &middot; V swap choices &middot; S/L slow &middot; H hide word &middot; P pictures &middot; M ask again &middot; F board view</p>',
       '<div class="di-paper-log" data-di-paper-log="1"><p><strong>Quick session log</strong> &mdash; Date: ____________ &nbsp; Group / code: ________________ &nbsp; Got it (+): ____ / ____</p><p>Ask again next session: ___________________________________________________________</p></div>',
       '</main>',
       '<script type="application/json" id="sts-data">' + safeJsonScript(payload) + '</script>',
@@ -1137,8 +1139,12 @@
       try {
         a.pause();
         a.src = uri;
-        a.preservesPitch = true;
-        a.playbackRate = ui.slow ? 0.75 : 1;
+        var rate = ui.slow ? 0.75 : 1;
+        if ('preservesPitch' in a) a.preservesPitch = true;
+        else if ('mozPreservesPitch' in a) a.mozPreservesPitch = true;
+        else if ('webkitPreservesPitch' in a) a.webkitPreservesPitch = true;
+        a.defaultPlaybackRate = rate;
+        a.playbackRate = rate;
         var p = a.play();
         if (p && typeof p.catch === 'function') p.catch(function () { done(false); });
         if (!settled) armWatchdog();
@@ -1379,7 +1385,7 @@
 
   function onDocKeyDown(ev) {
     if (!ev || !view || view.hidden) return;
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
+    if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
     var k = ev.key || '';
     if (k === 'Escape') {
       ev.preventDefault();
@@ -1411,7 +1417,7 @@
     } else if (k === '3' && model && model.beats && model.beats.turn) {
       ev.preventDefault();
       playBeatSteps(model, model.beats.turn.steps, 'turn', 'Beat 3 (Your turn)');
-    } else if (k === 's' || k === 'S') {
+    } else if (k === 's' || k === 'S' || k === 'l' || k === 'L') {
       ev.preventDefault();
       if (nodes && nodes.slowBtn) nodes.slowBtn.click();
     } else if ((k === 'h' || k === 'H') && ui.mode === 'words' && ui.wordModels.length) {
@@ -1440,6 +1446,11 @@
     } else if ((k === 'c' || k === 'C') && model && model.kind === 'sound' && model.contrast) {
       ev.preventDefault();
       playBeatSteps(model, [{ kind: 'sound', sound: model.contrast }], 'watch', 'Playing ' + model.contrastDisplay);
+    } else if ((k === 'v' || k === 'V') && ui.mode === 'sounds' && model && model.kind === 'sound') {
+      ev.preventDefault();
+      ui.swapChoices = !ui.swapChoices;
+      renderStage();
+      setStatus('Swapped choice order.');
     } else if (k === 'p' || k === 'P') {
       ev.preventDefault();
       if (nodes && nodes.picBtn) nodes.picBtn.click();
@@ -1763,7 +1774,7 @@
     progressBar.setAttribute('aria-label', 'Practiced lesson progress');
     navRow.append(prevSoundBtn, nextSoundBtn, nextUnpracticedBtn, posNote, progressBar);
 
-    var keyHint = mk('p', 'sts-key-hint no-print', 'Keys: Space play · 1/2/3 beats · \u2190/\u2192 prev/next · N next unpracticed · T tap/blend · B sweep-blend · X clear taps · W hear · C contrast · S slow · H hide word · P pictures · M ask again · F board view · Esc close');
+    var keyHint = mk('p', 'sts-key-hint no-print', 'Keys: Space play · 1/2/3 beats · \u2190/\u2192 prev/next · N next unpracticed · T tap/blend · B sweep-blend · X clear taps · W hear · C contrast · V swap choices · S/L slow · H hide word · P pictures · M ask again · F board view · Esc close');
     controls.append(modeTabs, queueWrap, pickerGrid, navRow, keyHint);
     bar.append(heading, intro, actions, controls, status);
 
@@ -2051,14 +2062,31 @@
     copyBtn.setAttribute('data-sts-copy-missed', '1');
     copyBtn.addEventListener('click', function () {
       var summary = 'Sound Teaching Studio \u2014 Ask again: ' + missedWordsArr.concat(missedSoundsArr).join(', ') + '.';
+      var onOk = function () { setStatus('Copied ask-again list.'); };
+      var onFail = function () { setStatus(summary); };
+      var viaTa = function () {
+        try {
+          if (!d || !d.body || typeof d.execCommand !== 'function') return false;
+          var prev = d.activeElement;
+          var ta = d.createElement('textarea');
+          ta.value = summary;
+          ta.readOnly = true;
+          ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          d.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          var ok = false;
+          try { ok = !!d.execCommand('copy'); } catch (_) { ok = false; }
+          d.body.removeChild(ta);
+          if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+          return ok;
+        } catch (_) { return false; }
+      };
+      var fb = function () { if (viaTa()) onOk(); else onFail(); };
       if (root && root.navigator && root.navigator.clipboard && typeof root.navigator.clipboard.writeText === 'function') {
-        root.navigator.clipboard.writeText(summary).then(function () {
-          setStatus('Copied ask-again list.');
-        }, function () {
-          setStatus(summary);
-        });
+        root.navigator.clipboard.writeText(summary).then(onOk, fb);
       } else {
-        setStatus(summary);
+        fb();
       }
     });
     actRow.appendChild(copyBtn);
@@ -2069,7 +2097,7 @@
     csvBtn.addEventListener('click', function () {
       var csvCell = function (v) {
         var s = String(v == null ? '' : v);
-        if (/^[ \t\r\n]*[=+\-@|]/.test(s)) s = "'" + s;
+        if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
         return '"' + s.replace(/"/g, '""') + '"';
       };
       var day = new Date().toISOString().slice(0, 10);
@@ -2474,6 +2502,7 @@
       ui.wordModels.forEach(function (item) {
         var row = mk('div', 'sts-print-word-row');
         var isMissW = !!ui.missedWords[item.wordKey], isDoneW = !!ui.practicedWords[item.wordKey];
+        if (isMissW) row.setAttribute('data-sts-print-missed', 'true');
         var printTerm = (isMissW ? '! ' : (isDoneW ? '\u2713 ' : '')) + item.word + (isMissW ? ' [Ask again]' : '');
         var termNode = mk('strong', 'sts-print-word-term', printTerm);
         termNode.setAttribute('data-sts-print-word', item.wordKey);
@@ -2763,6 +2792,7 @@
       ui.wordModels.forEach(function (item) {
         var row = mk('div', 'sts-print-word-row');
         var isMissW = !!ui.missedWords[item.wordKey], isDoneW = !!ui.practicedWords[item.wordKey];
+        if (isMissW) row.setAttribute('data-sts-print-missed', 'true');
         var printTerm = (isMissW ? '! ' : (isDoneW ? '\u2713 ' : '')) + item.word + (isMissW ? ' [Ask again]' : '');
         var termNode = mk('strong', 'sts-print-word-term', printTerm);
         termNode.setAttribute('data-sts-print-word', item.wordKey);
@@ -2830,6 +2860,10 @@
     d.body.classList.add('pc-on');
     if (!docEscBound) {
       d.addEventListener('keydown', onDocKeyDown);
+      var wBind = (d && d.defaultView) || root;
+      if (wBind && typeof wBind.addEventListener === 'function') {
+        wBind.addEventListener('pagehide', stopPlayback);
+      }
       docEscBound = true;
     }
     if (root && typeof root.scrollTo === 'function') {
@@ -2850,6 +2884,10 @@
     view.hidden = true;
     if (d && docEscBound) {
       d.removeEventListener('keydown', onDocKeyDown);
+      var wUnbind = (d && d.defaultView) || root;
+      if (wUnbind && typeof wUnbind.removeEventListener === 'function') {
+        wUnbind.removeEventListener('pagehide', stopPlayback);
+      }
       docEscBound = false;
     }
     if (d && d.body) d.body.classList.remove('pc-on');

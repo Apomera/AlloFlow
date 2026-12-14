@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disability Services Center — Academic and Housing Provider Form | University of Southern Maine</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f7fb;
+      --border: #475569;
+      --border-light: #cbd5e1;
+      --accent: #003366;
+      --accent-soft: #e6eef6;
+      --text: #111827;
+      --muted: #374151;
+      --link: #004488;
+      --link-visited: #4b2a7b;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.55;
+      overflow-wrap: break-word;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 0.625rem 1rem;
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+      text-decoration: underline;
+      font-weight: 600;
+      z-index: 1000;
+    }
+    .skip-link:focus {
+      left: 0.75rem;
+      top: 0.75rem;
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+    .page-shell {
+      max-width: 54rem;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 2.5rem;
+    }
+    header.doc-header {
+      text-align: center;
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .usm-logo {
+      display: block;
+      margin: 0 auto 0.75rem;
+      max-width: 100%;
+      width: 260px;
+      height: auto;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1.25;
+      color: var(--accent);
+    }
+    section.form-section, section.intro-section, section.return-section {
+      margin-bottom: 1.35rem;
+    }
+    h2 {
+      margin: 1.25rem 0 0.65rem;
+      font-size: 1.18rem;
+      line-height: 1.3;
+      color: var(--accent);
+      border-bottom: 1.5px solid var(--border-light);
+      padding-bottom: 0.25rem;
+      break-after: avoid;
+    }
+    p {
+      margin: 0 0 0.65rem;
+    }
+    .intro-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      padding: 0.85rem 1rem;
+    }
+    .intro-box p:last-child { margin-bottom: 0; }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem 1rem;
+    }
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      margin-bottom: 0.8rem;
+      break-inside: avoid;
+    }
+    .field-grid .field-row {
+      margin-bottom: 0;
+    }
+    .field-row.span-2 {
+      grid-column: 1 / -1;
+    }
+    label.field-label {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.96em;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      padding: 0.5rem 0.65rem;
+      min-height: 2.5rem;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+      line-height: 1.45;
+    }
+    textarea {
+      resize: vertical;
+    }
+    input:focus-visible,
+    textarea:focus-visible,
+    .table-wrap:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .table-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      margin: 0.85rem 0 1rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    table.impact-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    table.impact-table caption {
+      caption-side: top;
+      text-align: left;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1.5px solid var(--border);
+    }
+    table.impact-table th,
+    table.impact-table td {
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.45rem;
+      vertical-align: middle;
+    }
+    table.impact-table thead th {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      text-align: center;
+    }
+    table.impact-table thead th:first-child {
+      text-align: left;
+    }
+    table.impact-table tbody th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--text);
+      background: #ffffff;
+    }
+    table.impact-table tbody tr:nth-child(even) th,
+    table.impact-table tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    td.radio-cell {
+      text-align: center;
+      width: 11.5%;
+    }
+    label.radio-hit {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      min-height: 28px;
+      cursor: pointer;
+    }
+    label.radio-hit input[type="radio"] {
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .return-card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      padding: 0.85rem 1rem;
+      break-inside: avoid;
+    }
+    address.return-address {
+      font-style: normal;
+      margin: 0;
+    }
+    address.return-address p {
+      margin: 0.15rem 0;
+    }
+    a {
+      color: var(--link);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+    a:visited {
+      color: var(--link-visited);
+    }
+    footer.doc-footer {
+      margin-top: 1.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.88em;
+      color: var(--muted);
+    }
+    footer.doc-footer p {
+      margin: 0.2rem 0;
+    }
+    @media (max-width: 600px) {
+      .page-shell { padding: 1rem 0.75rem 1.5rem; }
+      .field-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 1.3rem; }
+    }
+    @page {
+      size: letter;
+      margin: 0.5in 0.6in;
+    }
+    @media print {
+      body {
+        font-size: 9.2pt;
+        line-height: 1.38;
+      }
+      .skip-link { display: none; }
+      .page-shell { max-width: none; padding: 0; }
+      header.doc-header { margin-bottom: 0.65rem; padding-bottom: 0.5rem; }
+      .usm-logo { width: 205px; margin-bottom: 0.4rem; }
+      h1 { font-size: 13.5pt; }
+      h2 { font-size: 10.6pt; margin: 0.75rem 0 0.4rem; }
+      section.form-section, section.intro-section, section.return-section { margin-bottom: 0.65rem; }
+      .intro-box { padding: 0.5rem 0.7rem; }
+      .intro-box p { margin-bottom: 0.38rem; }
+      .field-grid { gap: 0.4rem 0.7rem; }
+      .field-row { gap: 0.15rem; margin-bottom: 0.42rem; }
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"] {
+        min-height: 1.65rem;
+        padding: 0.22rem 0.4rem;
+      }
+      textarea {
+        padding: 0.25rem 0.4rem;
+        min-height: 2.2rem;
+      }
+      .page-break-before {
+        break-before: page;
+        page-break-before: always;
+      }
+      .table-wrap { overflow: visible; margin: 0.45rem 0 0.55rem; }
+      table.impact-table { font-size: 8.3pt; }
+      table.impact-table caption { padding: 0.35rem 0.5rem; }
+      table.impact-table th,
+      table.impact-table td { padding: 0.17rem 0.32rem; }
+      label.radio-hit { min-width: 18px; min-height: 18px; }
+      label.radio-hit input[type="radio"] { width: 12px; height: 12px; }
+      .return-card { padding: 0.5rem 0.7rem; }
+      footer.doc-footer { margin-top: 0.75rem; padding-top: 0.4rem; font-size: 8.2pt; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="doc-header">
+      <img class="usm-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA/0AAAEOCAYAAADbpnf+AAAQAElEQVR4AeydB4BbxbX3zxlpd10wHQz2eiWtZBtMx5gSAnFCCnnphfT6PdJeOikvvb/0kOSll5feSa8EUiAEEorpGGxLK2l3bTCm47a70pzvP/Ia1uuVbtFV3aO9s7q6c+bMOb+ZO+1eXRnSlxJQAkpACSgBJaAElIASUAJKQAkoASXQlQSmTPq70j91SgkoASWgBJSAElACSkAJKAEloASUwKwlMPOkf9biUMeVgBJQAkpACSgBJaAElIASUAJKQAl0DwHPSX/3uKqeKAEloASUgBJQAkpACSgBJaAElIASmF0Egkz6ZxcZ9VYJKAEloASUgBJQAkpACSgBJaAElECHEwg56e9wr9V8JaAElIASUAJKQAkoASWgBJSAElACs4BA/ZP+WQBJXVQCSkAJKAEloASUgBJQAkpACSgBJdCJBCKd9HciALVZCSgBJaAElIASUAJKQAkoASWgBJRAtxJo1KS/W3mpX0pACSgBJaAElIASUAJKQAkoASWgBDqGQBMm/R3DQg1VAkpACSgBJaAElIASUAJKQAkoASXQVQSaO+nvKnTqjBJQAkpACSgBJaAElIASUAJKQAkogfYm0LJJf3tjUeuUgBJQAkpACSgBJaAElIASUAJKQAl0PoF2mPR3PkX1QAkoASWgBJSAElACSkAJKAEloASUQBsSaLNJfxsSUpOUgBJQAkpACSgBJaAElIASUAJKQAl0KIH2nfR3KFA1WwkoASWgBJSAElACSkAJKAEloASUQLsQ6IhJf7vAUjuUgBJQAkpACSgBJaAElIASUAJKQAl0EoFOm/R3Elu1VQkoASWgBJSAElACSkAJKAEloASUQEsJdPCkv6XcNHMloASUgBJQAkpACSgBJaAElIASUAJtT6A7Jv1tj1kNVAJKQAkoASWgBJSAElACSkAJKAEl0HwCXTfpbz5CzVEJKAEloASUgBJQAkpACSgBJaAElEB7EujmSX97ElerlIASUAJKQAkoASWgBJSAElACSkAJNInALJn0N4mmZqMElIASUAJKQAkoASWgBJSAElACSqCNCMy+SX8bwVdTlIASUAJKQAkoASWgBJSAElACSkAJNJLArJ70NxKs6lYCSkAJKAEloASUgBJQAkpACSgBJdBqAjrp31UC+l8JKAEloASUgBJQAkpACSgBJaAElEDXEdBJ/15FqgeUgBJQAkpACSgBJaAElIASUAJKQAl0BwGd9NcqR41TAkpACSgBJaAElIASUAJKQAkoASXQwQR00u+z8FRMCSgBJaAElIASUAJKQAkoASWgBJRApxHQSX/wEtMUSkAJKAEloASUgBJQAkpACSgBJaAEOoKATvrrKiZNrASUgBJQAkpACSgBJaAElIASUAJKoH0J6KQ/qrJRPUpACSgBJaAElIASUAJKQAkoASWgBNqMgE76G1AgqlIJKAEloASUgBJQAkpACSgBJaAElEA7ENBJf2NLQbUrASWgBJSAElACSkAJKAEloASUgBJoGQGd9DcNvWakBJSAElACSkAJKAEloASUgBJQAkqguQR00t9c3rty0/9KQAkoASWgBJSAElACSkAJKAEloASaQEAn/U2AXCsLjVMCSkAJKAEloASUgBJQAkpACSgBJdAoAjrpbxTZ4Ho1hRJQAkpACSgBJaAElIASUAJKQAkogUgJ6KQ/UpxRKVM9SkAJKAEloASUgBJQAkpACSgBJaAE6iegk/76GTZWg2pXAkpACSgBJaAElIASUAJKQAkoASUQkoBO+kOCa0UyzVMJKAEloASUgBJQAkpACSgBJaAElEAQAjrpD0KrfWTVEiWgBJSAElACSkAJKAEloASUgBJQAp4EdNLviajdBdQ+JaAElIASUAJKQAkoASWgBJSAElACMxPQSf/MXDrzqFqtBJSAElACSkAJKAEloASUgBJQAkpgCgGd9E+B0U276osSUAJKQAkoASWgBJSAElACSkAJKAGd9Hd/HVAPlYASUAJKQAkoASWgBJSAElACSmCWEtBJ/6wqeHVWCSgBJaAElIASUAJKQAkoASWgBGYTAZ30z6bSnuqr7isBJaAElIASUAJKQAkoASWgBJRA1xPQSX/XF7G3gyqhBJSAElACSkAJKAEloASUgBJQAt1JQCf93VmuYb3SdEpACSgBJaAElIASUAJKQAkoASXQRQR00t9FhRmtK6pNCSgBJaAElIASUAJKQAkoASWgBDqdgE76O70Em2G/5qEElIASUAJKQAkoASWgBJSAElACHUlg1k/6V69eHV++fPmCjiy9FhitWSoBJaAElIASUAJKQAkoASWgBJRA5xCY9ZP+O++805THxs7NZDJ9nVNsbWGpGqEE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m4keUQJKQAkoASWgBJRAZxNQ65WAElACSkAJTBLQSf8kCH1TAkpACSgBJaAElEA3ElCflIASUAJKYHYT0En/7C5/9V4JKAEloASUgBKYPQTUUyWgBJSAEpiFBHTSPwsLXV1WAkpACSgBJaAEZjsB9V8JKAEloARmCwGd9M+WklY/lYASUAJKQAkoASUwEwE9pgSUgBJQAl1NQCf9XV286pwSUAJKQAkoASWgBPwTUEkloASUgBLoPgI66e++MlWPlIASUAJKQAkoASVQLwFNrwSUgBJQAl1CQCf9XVKQ6oYSUAJKQAkoASWgBBpDQLUqASWgBJRAJxPQSX8nl57argSUgBJQAkpACSiBZhLQvJSAElACSqDjCOikv+OKTA1WAkpACSgBJaAElEDrCagFSkAJKAEl0BkEdNLfGeWkVioBJaAElIASUAJKoF0JqF1KQAkoASXQxgR00t/GhaOmKQEloASUgBJQAkqgswiotUpACSgBJdBuBHTS324lovYoASWgBJSAElACSqAbCKgPSkAJKAEl0BYEdNLfFsWgRigBJaAElIASUAJKoHsJqGdKQAkoASXQOgI66W8de81ZCSgBJaAElIASUAKzjYD6qwSUgBJQAk0moJP+JgPX7JSAElACSkAJKAEloAQcAQ1KQAkoASXQDAI66W8GZc1DCSgBJaAElIASUAJKoDoBjVECSkAJKIGGEdBJf8PQqmIloASUgBJQAkpACSiBoARUXgkoASWgBKIloJP+aHmqNiWgBJSAElACSkAJKIFoCKgWJaAElIASiICATvojgKgqlIASx6DPxwAAApdJREFUUAJKQAkoASWgBBpJQHUrASWgBJRAWAI66Q9LTtMpASWgBJSAElACSkAJNJ+A5qgElIASUAKBCOikPxAuFVYCSkAJKAEloASUgBJoFwJqhxJQAkpACXgT0Em/NyOVUAJKQAkoASWgBJSAEmhvAmqdElACSkAJVCGgk/4qYPSwElACSkAJKAEloASUQCcSUJuVgBJQAkpgKgGd9E+loftKQAkoASWgBJSAElAC3UNAPVECSkAJKAHSSb9WAiWgBJSAElACSkAJKIGuJ6AOKgEloARmKwGd9M/Wkle/lYASUAJKQAkoASUwOwmo10pACSiBWUVAJ/2zqrjVWSWgBJSAElACSkAJKIGHCeieElACSqD7Ceikv/vLWD1UAkpACSgBJaAElIAS8CKg8UpACSiBLiWgk/4uLVh1SwkoASWgBJSAElACSiAcAU2lBJSAEugmAjrp76bSVF+UgBJQAkpACSgBJaAEoiSgupSAElACHU9AJ/0dX4TqgBJQAkpACSgBJaAElEDjCWgOSkAJKIHOJKCT/s4sN7VaCSgBJaAElIASUAJKoFUENF8loASUQAcR0El/BxWWmqoElIASUAJKQAkoASXQXgTUGiWgBJRAuxPQSX+7l5DapwSUgBJQAkpACSgBJdAJBNRGJaAElEBbEtBJf1sWixqlBJSAElACSkAJKAEl0LkE1HIloASUQPsQ0El/+5SFWqIElIASUAJKQAkoASXQbQTUHyWgBJRAiwnopL/FBaDZKwEloASUgBJQAkpACcwOAuqlElACSqAVBHTS3wrqmqcSUAJKQAkoASWgBJTAbCagvisBJaAEmkZAJ/1NQ60ZKQEloASUgBJQAkpACSiB6QT0sxJQAkqgsQT+PwAAAP//XsJD4QAAAAZJREFUAwAVZ5uQ/ofR8wAAAABJRU5ErkJggg==" alt="University of Southern Maine" width="260" height="69">
+      <h1>Disability Services Center — Academic and Housing Provider Form</h1>
+    </header>
+
+    <main id="main-content">
+      <section class="intro-section" aria-labelledby="sec-overview">
+        <h2 id="sec-overview">Overview &amp; Instructions</h2>
+        <div class="intro-box">
+          <p>The Disability Services Center (DSC) invites students to request accommodations via the Accommodate Request Form on the DSC website. Students will then meet with a staff member either on zoom or in-person to discuss their past use of accommodations and any disability related barriers they anticipate or are experiencing at the University.</p>
+          <p>The DSC requests that students submit documentation that supports for the need accommodations requested <strong>prior to this meeting whenever possible</strong>.</p>
+          <p>Documentation can be psychoeducational testing, educational records such as an IEP or 504 plan, or previous medical or mental health documentation provided to support accommodations at another institution. You can also use this form to support your accommodation request.</p>
+          <p><strong>Provider:</strong> You should complete this form if you are the medical or mental healthcare provider who has knowledge of the student and the impact of their disability symptoms and how these symptoms would create barriers in the academic or housing setting. This information along with the student’s self-report will help us determine reasonable accommodations at the University of Southern Maine. You can also <em>refer to this general documentation handout</em> if you prefer to write your own letter.</p>
+        </div>
+      </section>
+
+      <form aria-label="Academic and Housing Provider Form">
+        <section class="form-section" aria-labelledby="sec-student-info">
+          <h2 id="sec-student-info">Student Information:</h2>
+          <div class="field-grid">
+            <div class="field-row">
+              <label class="field-label" for="student-name">Student Name:</label>
+              <input type="text" id="student-name" name="student_name" autocomplete="name">
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="student-dob">DOB:</label>
+              <input type="text" id="student-dob" name="student_dob" autocomplete="bday">
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="sec-provider-info">
+          <h2 id="sec-provider-info">Provider Information:</h2>
+          <div class="field-grid">
+            <div class="field-row">
+              <label class="field-label" for="provider-name">Provider Name:</label>
+              <input type="text" id="provider-name" name="provider_name" autocomplete="name">
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="provider-title">Title:</label>
+              <input type="text" id="provider-title" name="provider_title" autocomplete="organization-title">
+            </div>
+            <div class="field-row span-2">
+              <label class="field-label" for="provider-license">License/Cert Number and Issuing State:</label>
+              <input type="text" id="provider-license" name="provider_license">
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="provider-email">Email:</label>
+              <input type="email" id="provider-email" name="provider_email" autocomplete="email">
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="provider-phone">Phone:</label>
+              <input type="tel" id="provider-phone" name="provider_phone" autocomplete="tel">
+            </div>
+            <div class="field-row span-2">
+              <label class="field-label" for="provider-address">Address:</label>
+              <textarea id="provider-address" name="provider_address" rows="2" autocomplete="street-address"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section page-break-before" aria-labelledby="sec-visit-summary">
+          <h2 id="sec-visit-summary">Professional Visit Summary:</h2>
+          <div class="field-grid">
+            <div class="field-row">
+              <label class="field-label" for="initial-contact-date">Date of Initial Contact with Student:</label>
+              <input type="text" id="initial-contact-date" name="initial_contact_date">
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="recent-contact-date">Date if Most Recent Contact:</label>
+              <input type="text" id="recent-contact-date" name="recent_contact_date">
+            </div>
+            <div class="field-row span-2">
+              <label class="field-label" for="contact-frequency">Frequency of Contact since Initial:</label>
+              <input type="text" id="contact-frequency" name="contact_frequency">
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="sec-disability-info">
+          <h2 id="sec-disability-info">Student Disability Information:</h2>
+          <div class="field-row">
+            <label class="field-label" for="student-diagnosis">Please provide the student’s diagnosis(es):</label>
+            <textarea id="student-diagnosis" name="student_diagnosis" rows="2"></textarea>
+          </div>
+
+          <div class="table-wrap" tabindex="0" role="region" aria-labelledby="impact-table-caption">
+            <table class="impact-table">
+              <caption id="impact-table-caption">Please check which of the following, if any, are affected by the student’s disability and to the extent that they would create barriers in a higher education setting.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Life Activity</th>
+                  <th scope="col">No Impact</th>
+                  <th scope="col">Mild Impact</th>
+                  <th scope="col">Moderate Impact</th>
+                  <th scope="col">Severe Impact</th>
+                  <th scope="col">Don’t Know</th>
+                </tr>
+              </thead>
+              <tbody>
+          <tr>
+            <th scope="row" id="act-1">Attending Class</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-1-none"><input type="radio" id="act-1-none" name="life_activity_1" value="none" aria-label="Attending Class: No Impact"><span class="sr-only">Attending Class: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-1-mild"><input type="radio" id="act-1-mild" name="life_activity_1" value="mild" aria-label="Attending Class: Mild Impact"><span class="sr-only">Attending Class: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-1-moderate"><input type="radio" id="act-1-moderate" name="life_activity_1" value="moderate" aria-label="Attending Class: Moderate Impact"><span class="sr-only">Attending Class: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-1-severe"><input type="radio" id="act-1-severe" name="life_activity_1" value="severe" aria-label="Attending Class: Severe Impact"><span class="sr-only">Attending Class: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-1-unknown"><input type="radio" id="act-1-unknown" name="life_activity_1" value="unknown" aria-label="Attending Class: Don’t Know"><span class="sr-only">Attending Class: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-2">Auditory Processing</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-2-none"><input type="radio" id="act-2-none" name="life_activity_2" value="none" aria-label="Auditory Processing: No Impact"><span class="sr-only">Auditory Processing: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-2-mild"><input type="radio" id="act-2-mild" name="life_activity_2" value="mild" aria-label="Auditory Processing: Mild Impact"><span class="sr-only">Auditory Processing: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-2-moderate"><input type="radio" id="act-2-moderate" name="life_activity_2" value="moderate" aria-label="Auditory Processing: Moderate Impact"><span class="sr-only">Auditory Processing: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-2-severe"><input type="radio" id="act-2-severe" name="life_activity_2" value="severe" aria-label="Auditory Processing: Severe Impact"><span class="sr-only">Auditory Processing: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-2-unknown"><input type="radio" id="act-2-unknown" name="life_activity_2" value="unknown" aria-label="Auditory Processing: Don’t Know"><span class="sr-only">Auditory Processing: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-3">Concentration</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-3-none"><input type="radio" id="act-3-none" name="life_activity_3" value="none" aria-label="Concentration: No Impact"><span class="sr-only">Concentration: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-3-mild"><input type="radio" id="act-3-mild" name="life_activity_3" value="mild" aria-label="Concentration: Mild Impact"><span class="sr-only">Concentration: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-3-moderate"><input type="radio" id="act-3-moderate" name="life_activity_3" value="moderate" aria-label="Concentration: Moderate Impact"><span class="sr-only">Concentration: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-3-severe"><input type="radio" id="act-3-severe" name="life_activity_3" value="severe" aria-label="Concentration: Severe Impact"><span class="sr-only">Concentration: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-3-unknown"><input type="radio" id="act-3-unknown" name="life_activity_3" value="unknown" aria-label="Concentration: Don’t Know"><span class="sr-only">Concentration: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-4">Eating</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-4-none"><input type="radio" id="act-4-none" name="life_activity_4" value="none" aria-label="Eating: No Impact"><span class="sr-only">Eating: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-4-mild"><input type="radio" id="act-4-mild" name="life_activity_4" value="mild" aria-label="Eating: Mild Impact"><span class="sr-only">Eating: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-4-moderate"><input type="radio" id="act-4-moderate" name="life_activity_4" value="moderate" aria-label="Eating: Moderate Impact"><span class="sr-only">Eating: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-4-severe"><input type="radio" id="act-4-severe" name="life_activity_4" value="severe" aria-label="Eating: Severe Impact"><span class="sr-only">Eating: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-4-unknown"><input type="radio" id="act-4-unknown" name="life_activity_4" value="unknown" aria-label="Eating: Don’t Know"><span class="sr-only">Eating: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-5">Executive functioning</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-5-none"><input type="radio" id="act-5-none" name="life_activity_5" value="none" aria-label="Executive functioning: No Impact"><span class="sr-only">Executive functioning: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-5-mild"><input type="radio" id="act-5-mild" name="life_activity_5" value="mild" aria-label="Executive functioning: Mild Impact"><span class="sr-only">Executive functioning: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-5-moderate"><input type="radio" id="act-5-moderate" name="life_activity_5" value="moderate" aria-label="Executive functioning: Moderate Impact"><span class="sr-only">Executive functioning: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-5-severe"><input type="radio" id="act-5-severe" name="life_activity_5" value="severe" aria-label="Executive functioning: Severe Impact"><span class="sr-only">Executive functioning: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-5-unknown"><input type="radio" id="act-5-unknown" name="life_activity_5" value="unknown" aria-label="Executive functioning: Don’t Know"><span class="sr-only">Executive functioning: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-6">Hearing</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-6-none"><input type="radio" id="act-6-none" name="life_activity_6" value="none" aria-label="Hearing: No Impact"><span class="sr-only">Hearing: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-6-mild"><input type="radio" id="act-6-mild" name="life_activity_6" value="mild" aria-label="Hearing: Mild Impact"><span class="sr-only">Hearing: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-6-moderate"><input type="radio" id="act-6-moderate" name="life_activity_6" value="moderate" aria-label="Hearing: Moderate Impact"><span class="sr-only">Hearing: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-6-severe"><input type="radio" id="act-6-severe" name="life_activity_6" value="severe" aria-label="Hearing: Severe Impact"><span class="sr-only">Hearing: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-6-unknown"><input type="radio" id="act-6-unknown" name="life_activity_6" value="unknown" aria-label="Hearing: Don’t Know"><span class="sr-only">Hearing: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-7">Making and Keeping Appointments</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-7-none"><input type="radio" id="act-7-none" name="life_activity_7" value="none" aria-label="Making and Keeping Appointments: No Impact"><span class="sr-only">Making and Keeping Appointments: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-7-mild"><input type="radio" id="act-7-mild" name="life_activity_7" value="mild" aria-label="Making and Keeping Appointments: Mild Impact"><span class="sr-only">Making and Keeping Appointments: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-7-moderate"><input type="radio" id="act-7-moderate" name="life_activity_7" value="moderate" aria-label="Making and Keeping Appointments: Moderate Impact"><span class="sr-only">Making and Keeping Appointments: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-7-severe"><input type="radio" id="act-7-severe" name="life_activity_7" value="severe" aria-label="Making and Keeping Appointments: Severe Impact"><span class="sr-only">Making and Keeping Appointments: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-7-unknown"><input type="radio" id="act-7-unknown" name="life_activity_7" value="unknown" aria-label="Making and Keeping Appointments: Don’t Know"><span class="sr-only">Making and Keeping Appointments: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-8">Managing Internal Distractions</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-8-none"><input type="radio" id="act-8-none" name="life_activity_8" value="none" aria-label="Managing Internal Distractions: No Impact"><span class="sr-only">Managing Internal Distractions: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-8-mild"><input type="radio" id="act-8-mild" name="life_activity_8" value="mild" aria-label="Managing Internal Distractions: Mild Impact"><span class="sr-only">Managing Internal Distractions: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-8-moderate"><input type="radio" id="act-8-moderate" name="life_activity_8" value="moderate" aria-label="Managing Internal Distractions: Moderate Impact"><span class="sr-only">Managing Internal Distractions: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-8-severe"><input type="radio" id="act-8-severe" name="life_activity_8" value="severe" aria-label="Managing Internal Distractions: Severe Impact"><span class="sr-only">Managing Internal Distractions: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-8-unknown"><input type="radio" id="act-8-unknown" name="life_activity_8" value="unknown" aria-label="Managing Internal Distractions: Don’t Know"><span class="sr-only">Managing Internal Distractions: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-9">Managing External Distractions</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-9-none"><input type="radio" id="act-9-none" name="life_activity_9" value="none" aria-label="Managing External Distractions: No Impact"><span class="sr-only">Managing External Distractions: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-9-mild"><input type="radio" id="act-9-mild" name="life_activity_9" value="mild" aria-label="Managing External Distractions: Mild Impact"><span class="sr-only">Managing External Distractions: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-9-moderate"><input type="radio" id="act-9-moderate" name="life_activity_9" value="moderate" aria-label="Managing External Distractions: Moderate Impact"><span class="sr-only">Managing External Distractions: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-9-severe"><input type="radio" id="act-9-severe" name="life_activity_9" value="severe" aria-label="Managing External Distractions: Severe Impact"><span class="sr-only">Managing External Distractions: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-9-unknown"><input type="radio" id="act-9-unknown" name="life_activity_9" value="unknown" aria-label="Managing External Distractions: Don’t Know"><span class="sr-only">Managing External Distractions: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-10">Participation in on-campus living</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-10-none"><input type="radio" id="act-10-none" name="life_activity_10" value="none" aria-label="Participation in on-campus living: No Impact"><span class="sr-only">Participation in on-campus living: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-10-mild"><input type="radio" id="act-10-mild" name="life_activity_10" value="mild" aria-label="Participation in on-campus living: Mild Impact"><span class="sr-only">Participation in on-campus living: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-10-moderate"><input type="radio" id="act-10-moderate" name="life_activity_10" value="moderate" aria-label="Participation in on-campus living: Moderate Impact"><span class="sr-only">Participation in on-campus living: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-10-severe"><input type="radio" id="act-10-severe" name="life_activity_10" value="severe" aria-label="Participation in on-campus living: Severe Impact"><span class="sr-only">Participation in on-campus living: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-10-unknown"><input type="radio" id="act-10-unknown" name="life_activity_10" value="unknown" aria-label="Participation in on-campus living: Don’t Know"><span class="sr-only">Participation in on-campus living: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-11">Physical (walking, lifting, standing, sitting, etc)</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-11-none"><input type="radio" id="act-11-none" name="life_activity_11" value="none" aria-label="Physical (walking, lifting, standing, sitting, etc): No Impact"><span class="sr-only">Physical (walking, lifting, standing, sitting, etc): No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-11-mild"><input type="radio" id="act-11-mild" name="life_activity_11" value="mild" aria-label="Physical (walking, lifting, standing, sitting, etc): Mild Impact"><span class="sr-only">Physical (walking, lifting, standing, sitting, etc): Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-11-moderate"><input type="radio" id="act-11-moderate" name="life_activity_11" value="moderate" aria-label="Physical (walking, lifting, standing, sitting, etc): Moderate Impact"><span class="sr-only">Physical (walking, lifting, standing, sitting, etc): Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-11-severe"><input type="radio" id="act-11-severe" name="life_activity_11" value="severe" aria-label="Physical (walking, lifting, standing, sitting, etc): Severe Impact"><span class="sr-only">Physical (walking, lifting, standing, sitting, etc): Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-11-unknown"><input type="radio" id="act-11-unknown" name="life_activity_11" value="unknown" aria-label="Physical (walking, lifting, standing, sitting, etc): Don’t Know"><span class="sr-only">Physical (walking, lifting, standing, sitting, etc): Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-12">Reading</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-12-none"><input type="radio" id="act-12-none" name="life_activity_12" value="none" aria-label="Reading: No Impact"><span class="sr-only">Reading: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-12-mild"><input type="radio" id="act-12-mild" name="life_activity_12" value="mild" aria-label="Reading: Mild Impact"><span class="sr-only">Reading: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-12-moderate"><input type="radio" id="act-12-moderate" name="life_activity_12" value="moderate" aria-label="Reading: Moderate Impact"><span class="sr-only">Reading: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-12-severe"><input type="radio" id="act-12-severe" name="life_activity_12" value="severe" aria-label="Reading: Severe Impact"><span class="sr-only">Reading: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-12-unknown"><input type="radio" id="act-12-unknown" name="life_activity_12" value="unknown" aria-label="Reading: Don’t Know"><span class="sr-only">Reading: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-13">Self-Care</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-13-none"><input type="radio" id="act-13-none" name="life_activity_13" value="none" aria-label="Self-Care: No Impact"><span class="sr-only">Self-Care: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-13-mild"><input type="radio" id="act-13-mild" name="life_activity_13" value="mild" aria-label="Self-Care: Mild Impact"><span class="sr-only">Self-Care: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-13-moderate"><input type="radio" id="act-13-moderate" name="life_activity_13" value="moderate" aria-label="Self-Care: Moderate Impact"><span class="sr-only">Self-Care: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-13-severe"><input type="radio" id="act-13-severe" name="life_activity_13" value="severe" aria-label="Self-Care: Severe Impact"><span class="sr-only">Self-Care: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-13-unknown"><input type="radio" id="act-13-unknown" name="life_activity_13" value="unknown" aria-label="Self-Care: Don’t Know"><span class="sr-only">Self-Care: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-14">Sleeping</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-14-none"><input type="radio" id="act-14-none" name="life_activity_14" value="none" aria-label="Sleeping: No Impact"><span class="sr-only">Sleeping: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-14-mild"><input type="radio" id="act-14-mild" name="life_activity_14" value="mild" aria-label="Sleeping: Mild Impact"><span class="sr-only">Sleeping: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-14-moderate"><input type="radio" id="act-14-moderate" name="life_activity_14" value="moderate" aria-label="Sleeping: Moderate Impact"><span class="sr-only">Sleeping: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-14-severe"><input type="radio" id="act-14-severe" name="life_activity_14" value="severe" aria-label="Sleeping: Severe Impact"><span class="sr-only">Sleeping: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-14-unknown"><input type="radio" id="act-14-unknown" name="life_activity_14" value="unknown" aria-label="Sleeping: Don’t Know"><span class="sr-only">Sleeping: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-15">Social Interactions and Communication</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-15-none"><input type="radio" id="act-15-none" name="life_activity_15" value="none" aria-label="Social Interactions and Communication: No Impact"><span class="sr-only">Social Interactions and Communication: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-15-mild"><input type="radio" id="act-15-mild" name="life_activity_15" value="mild" aria-label="Social Interactions and Communication: Mild Impact"><span class="sr-only">Social Interactions and Communication: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-15-moderate"><input type="radio" id="act-15-moderate" name="life_activity_15" value="moderate" aria-label="Social Interactions and Communication: Moderate Impact"><span class="sr-only">Social Interactions and Communication: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-15-severe"><input type="radio" id="act-15-severe" name="life_activity_15" value="severe" aria-label="Social Interactions and Communication: Severe Impact"><span class="sr-only">Social Interactions and Communication: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-15-unknown"><input type="radio" id="act-15-unknown" name="life_activity_15" value="unknown" aria-label="Social Interactions and Communication: Don’t Know"><span class="sr-only">Social Interactions and Communication: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-16">Stress Management</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-16-none"><input type="radio" id="act-16-none" name="life_activity_16" value="none" aria-label="Stress Management: No Impact"><span class="sr-only">Stress Management: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-16-mild"><input type="radio" id="act-16-mild" name="life_activity_16" value="mild" aria-label="Stress Management: Mild Impact"><span class="sr-only">Stress Management: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-16-moderate"><input type="radio" id="act-16-moderate" name="life_activity_16" value="moderate" aria-label="Stress Management: Moderate Impact"><span class="sr-only">Stress Management: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-16-severe"><input type="radio" id="act-16-severe" name="life_activity_16" value="severe" aria-label="Stress Management: Severe Impact"><span class="sr-only">Stress Management: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-16-unknown"><input type="radio" id="act-16-unknown" name="life_activity_16" value="unknown" aria-label="Stress Management: Don’t Know"><span class="sr-only">Stress Management: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-17">Time Management/Organization</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-17-none"><input type="radio" id="act-17-none" name="life_activity_17" value="none" aria-label="Time Management/Organization: No Impact"><span class="sr-only">Time Management/Organization: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-17-mild"><input type="radio" id="act-17-mild" name="life_activity_17" value="mild" aria-label="Time Management/Organization: Mild Impact"><span class="sr-only">Time Management/Organization: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-17-moderate"><input type="radio" id="act-17-moderate" name="life_activity_17" value="moderate" aria-label="Time Management/Organization: Moderate Impact"><span class="sr-only">Time Management/Organization: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-17-severe"><input type="radio" id="act-17-severe" name="life_activity_17" value="severe" aria-label="Time Management/Organization: Severe Impact"><span class="sr-only">Time Management/Organization: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-17-unknown"><input type="radio" id="act-17-unknown" name="life_activity_17" value="unknown" aria-label="Time Management/Organization: Don’t Know"><span class="sr-only">Time Management/Organization: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-18">Timely Submission of Assignments</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-18-none"><input type="radio" id="act-18-none" name="life_activity_18" value="none" aria-label="Timely Submission of Assignments: No Impact"><span class="sr-only">Timely Submission of Assignments: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-18-mild"><input type="radio" id="act-18-mild" name="life_activity_18" value="mild" aria-label="Timely Submission of Assignments: Mild Impact"><span class="sr-only">Timely Submission of Assignments: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-18-moderate"><input type="radio" id="act-18-moderate" name="life_activity_18" value="moderate" aria-label="Timely Submission of Assignments: Moderate Impact"><span class="sr-only">Timely Submission of Assignments: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-18-severe"><input type="radio" id="act-18-severe" name="life_activity_18" value="severe" aria-label="Timely Submission of Assignments: Severe Impact"><span class="sr-only">Timely Submission of Assignments: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-18-unknown"><input type="radio" id="act-18-unknown" name="life_activity_18" value="unknown" aria-label="Timely Submission of Assignments: Don’t Know"><span class="sr-only">Timely Submission of Assignments: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-19">Verbal Communication</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-19-none"><input type="radio" id="act-19-none" name="life_activity_19" value="none" aria-label="Verbal Communication: No Impact"><span class="sr-only">Verbal Communication: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-19-mild"><input type="radio" id="act-19-mild" name="life_activity_19" value="mild" aria-label="Verbal Communication: Mild Impact"><span class="sr-only">Verbal Communication: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-19-moderate"><input type="radio" id="act-19-moderate" name="life_activity_19" value="moderate" aria-label="Verbal Communication: Moderate Impact"><span class="sr-only">Verbal Communication: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-19-severe"><input type="radio" id="act-19-severe" name="life_activity_19" value="severe" aria-label="Verbal Communication: Severe Impact"><span class="sr-only">Verbal Communication: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-19-unknown"><input type="radio" id="act-19-unknown" name="life_activity_19" value="unknown" aria-label="Verbal Communication: Don’t Know"><span class="sr-only">Verbal Communication: Don’t Know</span></label></td>
+          </tr>
+          <tr>
+            <th scope="row" id="act-20">Writing</th>
+            <td class="radio-cell"><label class="radio-hit" for="act-20-none"><input type="radio" id="act-20-none" name="life_activity_20" value="none" aria-label="Writing: No Impact"><span class="sr-only">Writing: No Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-20-mild"><input type="radio" id="act-20-mild" name="life_activity_20" value="mild" aria-label="Writing: Mild Impact"><span class="sr-only">Writing: Mild Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-20-moderate"><input type="radio" id="act-20-moderate" name="life_activity_20" value="moderate" aria-label="Writing: Moderate Impact"><span class="sr-only">Writing: Moderate Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-20-severe"><input type="radio" id="act-20-severe" name="life_activity_20" value="severe" aria-label="Writing: Severe Impact"><span class="sr-only">Writing: Severe Impact</span></label></td>
+            <td class="radio-cell"><label class="radio-hit" for="act-20-unknown"><input type="radio" id="act-20-unknown" name="life_activity_20" value="unknown" aria-label="Writing: Don’t Know"><span class="sr-only">Writing: Don’t Know</span></label></td>
+          </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="field-row">
+            <label class="field-label" for="other-barriers">Please list any other barriers not listed above and their impact:</label>
+            <textarea id="other-barriers" name="other_barriers" rows="2"></textarea>
+          </div>
+        </section>
+
+        <section class="form-section page-break-before" aria-labelledby="sec-clinical-narrative">
+          <h2 id="sec-clinical-narrative">Presenting Concerns, Symptoms &amp; Medications</h2>
+          <div class="field-row">
+            <label class="field-label" for="presenting-concerns">Provide information regarding the student’s current presenting concerns and current symptoms. Please address academic, and if needed housing concerns. Please indicate the severity level (substantial, moderate or mild), treatment and expected prognosis of the condition.</label>
+            <textarea id="presenting-concerns" name="presenting_concerns" rows="5"></textarea>
+          </div>
+          <div class="field-row">
+            <label class="field-label" for="medication-side-effects">Are there any side-effects of prescribed medications that would impact the student’s learning or campus experience?</label>
+            <textarea id="medication-side-effects" name="medication_side_effects" rows="3"></textarea>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="sec-recommendations">
+          <h2 id="sec-recommendations">Provider Recommendations:</h2>
+          <div class="field-row">
+            <label class="field-label" for="provider-recommendations">Please provide any recommendations for academic and/or housing accommodations that you would find appropriate based on the student’s current disability-related barriers. Determination of reasonable academic or housing accommodations will be based on the student’s self-report, the disability representative professional’s experience, and the documentation provided.</label>
+            <textarea id="provider-recommendations" name="provider_recommendations" rows="4"></textarea>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="sec-certification">
+          <h2 id="sec-certification">Certification:</h2>
+          <div class="field-grid">
+            <div class="field-row">
+              <label class="field-label" for="provider-signature">Provider Signature:</label>
+              <input type="text" id="provider-signature" name="provider_signature">
+            </div>
+            <div class="field-row">
+              <label class="field-label" for="certification-date">Date:</label>
+              <input type="text" id="certification-date" name="certification_date">
+            </div>
+          </div>
+        </section>
+      </form>
+
+      <section class="return-section" aria-labelledby="sec-return">
+        <div class="return-card">
+          <h2 id="sec-return">Please return completed form to:</h2>
+          <address class="return-address">
+            <p>University of Southern Maine</p>
+            <p>Disability Services Center</p>
+            <p>PO Box 9300 242 Luther Bonney Hall</p>
+            <p>Portland, ME 04104</p>
+            <p>Phone: <a href="tel:2077804706">207-780-4706</a></p>
+            <p>Fax: 207-780-4403</p>
+            <p>Email: <a href="mailto:dsc-usm@maine.edu">dsc-usm@maine.edu</a></p>
+          </address>
+        </div>
+      </section>
+    </main>
+
+    <footer class="doc-footer">
+      <p>University of Southern Maine — Disability Services Center (Academic and Housing Provider Form, July 2023)</p>
+    </footer>
+  </div>
+</body>
+</html>

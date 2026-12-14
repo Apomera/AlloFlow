@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { parseExpressionAt } from 'acorn';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_spacestation.js', 'utf8'), vendor = {};
 runInNewContext(readFileSync('vendor/three-r128/three.min.js', 'utf8'), vendor);
@@ -180,9 +181,9 @@ describe('Quest two-chamber exterior geometry', () => {
   });
 });
 
-const modules = runInNewContext(expression(source.indexOf('[', source.indexOf('  var MODULES ='))), { ISS_TRUSS_Y: .9 });
-const assemblyStart = source.lastIndexOf('          var station =', source.indexOf('MODULES.forEach(function (m)'));
-const assemblyEnd = source.indexOf('          // Shared cell and insulation atlases', assemblyStart);
+const modules = runInNewContext(expression(indexOfOrThrow(source, '[', { from: indexOfOrThrow(source, '  var MODULES =', { file: 'stem_lab/stem_tool_spacestation.js' }), file: 'stem_lab/stem_tool_spacestation.js' })), { ISS_TRUSS_Y: .9 });
+const assemblyStart = source.lastIndexOf('          var station =', indexOfOrThrow(source, 'MODULES.forEach(function (m)', { file: 'stem_lab/stem_tool_spacestation.js' }));
+const assemblyEnd = indexOfOrThrow(source, '          // Shared cell and insulation atlases', { from: assemblyStart, file: 'stem_lab/stem_tool_spacestation.js' });
 if (assemblyStart < 0 || assemblyEnd < assemblyStart) throw new Error('Station module assembly missing');
 function fixture(withTextures = false) {
   const images = new Map();
@@ -204,7 +205,7 @@ function fixture(withTextures = false) {
 function updateDetails(context, daylight = 1) {
   Object.assign(context, { earthLightsMat: null, earthExposureMat: null, milkyWay: { userData: { starMaterial: {} } }, daylight01: daylight });
   if (!context.setLabToolData) context.setLabToolData = vi.fn();
-  const start = source.indexOf('            var lampOn =', assemblyEnd), end = source.indexOf('            if (curSel)', start);
+  const start = indexOfOrThrow(source, '            var lampOn =', { from: assemblyEnd, file: 'stem_lab/stem_tool_spacestation.js' }), end = indexOfOrThrow(source, '            if (curSel)', { from: start, file: 'stem_lab/stem_tool_spacestation.js' });
   if (start < 0 || end < start) throw new Error('Station detail update missing');
   runInNewContext(source.slice(start, end), context);
 }
@@ -237,7 +238,7 @@ describe('Quest renderer integration', () => {
       expect(context[key][kind]).not.toBe(second[key][kind]);
       context[key][kind].addEventListener('dispose', () => disposed.push(context[key][kind].uuid));
     }
-    const start = source.indexOf('var geometries = new Set()', assemblyEnd), end = source.indexOf('renderer.dispose();', start) + 'renderer.dispose();'.length;
+    const start = indexOfOrThrow(source, 'var geometries = new Set()', { from: assemblyEnd, file: 'stem_lab/stem_tool_spacestation.js' }), end = indexOfOrThrow(source, 'renderer.dispose();', { from: start, file: 'stem_lab/stem_tool_spacestation.js' }) + 'renderer.dispose();'.length;
     context.planetScene = new THREE.Scene(); context.renderer = { dispose: vi.fn() }; runInNewContext(source.slice(start, end), context);
     expect(disposed).toHaveLength(6); expect(new Set(disposed).size).toBe(6); expect(context.renderer.dispose).toHaveBeenCalledOnce();
   });
@@ -302,8 +303,8 @@ function cameraFixture(aspect = 1.6) {
   context.camera.position.set(8, 4, 10);
   runInNewContext(['applyCameraPose', 'settleCameraFit', 'cancelCameraTween', 'moveCamera', 'onKey'].map(namedFunction).join('\n'), context);
   for (const key of ['_issCameraOrbit', '_issCameraZoom', '_issCameraPan', '_issSetView', '_issFitCamera', '_issFocusModule']) {
-    const start = source.indexOf('cv.' + key + ' = function');
-    runInNewContext('cv.' + key + ' = ' + expression(source.indexOf('function', start)) + ';', context);
+    const start = indexOfOrThrow(source, 'cv.' + key + ' = function', { file: 'stem_lab/stem_tool_spacestation.js' });
+    runInNewContext('cv.' + key + ' = ' + expression(indexOfOrThrow(source, 'function', { from: start, file: 'stem_lab/stem_tool_spacestation.js' })) + ';', context);
   }
   return context;
 }

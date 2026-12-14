@@ -15,7 +15,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { sliceBetween } from './helpers/anchored_slice.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
 const SOURCE = read('word_sounds_setup_source.jsx');
@@ -23,8 +23,8 @@ const MODULE = read('word_sounds_module.js');
 
 /** Evaluate the real helpers — decodability screen plus sentence assembly. */
 function loadHelpers(tables) {
-  const start = SOURCE.indexOf('let _k2Known = null;');
-  const end = SOURCE.indexOf('// ── eSpeak G2P');
+  const start = indexOfOrThrow(SOURCE, 'let _k2Known = null;');
+  const end = indexOfOrThrow(SOURCE, '// ── eSpeak G2P');
   expect(start, 'helpers not found').toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
   const body = SOURCE.slice(start, end);
@@ -127,7 +127,7 @@ describe('the compiled pack carries the board', () => {
   });
 
   it('distractors prefer same-family look-alikes and never reuse a sentence word', () => {
-    const idx = SOURCE.indexOf('const rsOptions = boardWithAnswer(word, [');
+    const idx = indexOfOrThrow(SOURCE, 'const rsOptions = boardWithAnswer(word, [');
     expect(idx).toBeGreaterThan(0);
     const block = SOURCE.slice(idx, idx + 500);
     expect(block).toMatch(/item\.sentenceDistractors/);
@@ -170,7 +170,7 @@ describe('the compiled pack carries the board', () => {
 
 describe('the player treats the target as print, not sound', () => {
   it('registers the activity in the orthographic tier', () => {
-    const idx = MODULE.indexOf('id: "read_sentence"');
+    const idx = indexOfOrThrow(MODULE, 'id: "read_sentence"');
     expect(idx).toBeGreaterThan(0);
     expect(MODULE.slice(idx, idx + 600)).toMatch(/tier: "orthographic"/);
   });
@@ -182,7 +182,7 @@ describe('the player treats the target as print, not sound', () => {
   });
 
   it('is English-only, alongside the other English-machinery activities', () => {
-    const gate = MODULE.indexOf('case "letter_tracing": // LETTER_SVG_PATHS covers a–z only');
+    const gate = indexOfOrThrow(MODULE, 'case "letter_tracing": // LETTER_SVG_PATHS covers a–z only');
     expect(gate).toBeGreaterThan(0);
     expect(MODULE.slice(gate, gate + 200)).toMatch(/case "read_sentence":/);
   });
@@ -203,7 +203,7 @@ describe('the player treats the target as print, not sound', () => {
   });
 
   it('reads the completed sentence back on a correct answer, never mid-probe', () => {
-    const idx = MODULE.indexOf('const _rbText =');
+    const idx = indexOfOrThrow(MODULE, 'const _rbText =');
     expect(idx).toBeGreaterThan(0);
     const block = MODULE.slice(idx, idx + 900);
     expect(block).toMatch(/readSentenceBoardRef\.current\?\.sentence/);
@@ -227,7 +227,7 @@ describe('the player treats the target as print, not sound', () => {
   });
 
   it('the adaptive ladder culminates in connected text — English sessions only', () => {
-    const idx = MODULE.indexOf('const ORTHO_ORDER = [');
+    const idx = indexOfOrThrow(MODULE, 'const ORTHO_ORDER = [');
     expect(idx).toBeGreaterThan(0);
     const ladder = MODULE.slice(idx, idx + 900);
     expect(ladder).toMatch(/"missing_letter",/);
@@ -243,7 +243,7 @@ describe('the player treats the target as print, not sound', () => {
   });
 
   it('the tapped chip itself shows right/wrong, where the child is looking', () => {
-    const idx = MODULE.indexOf('const rsChipClass = (w) =>');
+    const idx = indexOfOrThrow(MODULE, 'const rsChipClass = (w) =>');
     expect(idx).toBeGreaterThan(0);
     const block = MODULE.slice(idx, idx + 500);
     expect(block).toMatch(/ws-bounce/);
@@ -261,9 +261,9 @@ describe('the player treats the target as print, not sound', () => {
   });
 
   it('tap works wherever drag does (WCAG 2.5.7)', () => {
-    const idx = MODULE.indexOf('case "read_sentence": {');
+    const idx = indexOfOrThrow(MODULE, 'case "read_sentence": {');
     expect(idx).toBeGreaterThan(0);
-    const block = MODULE.slice(idx, MODULE.indexOf('default:', idx));
+    const block = MODULE.slice(idx, indexOfOrThrow(MODULE, 'default:', { from: idx }));
     expect(block).toMatch(/onClick: \(\) => rsCheck\(w\)/);
     expect(block).toMatch(/onDrop:/);
   });

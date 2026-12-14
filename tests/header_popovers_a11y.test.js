@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('view_header_source.jsx', 'utf8');
 
@@ -30,17 +31,17 @@ describe('Header popover semantics and dismissal', () => {
   });
 
   it('uses dialog semantics and viewport-bounded scrolling for Documents export controls', () => {
-    const start = source.indexOf('aria-labelledby="header-documents-dialog-title"');
-    const end = source.indexOf('<div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowExportMenuToFalse}>', start);
+    const start = indexOfOrThrow(source, 'aria-labelledby="header-documents-dialog-title"', { file: 'view_header_source.jsx' });
+    const end = indexOfOrThrow(source, '<div aria-hidden="true" className="fixed inset-0 z-[10000]" onClick={handleSetShowExportMenuToFalse}>', { from: start, file: 'view_header_source.jsx' });
     expect(end).toBeGreaterThan(start);
     const documents = source.slice(start, end);
     expect(documents).toContain('fixed top-4 right-4 max-h-[calc(100vh-2rem)]');
     expect(documents).toContain('overflow-y-auto overscroll-contain');
     // Link length lives in the separate "Share with students" dialog, not the Documents list.
     expect(documents).not.toContain('id="homework-qr-expiry"');
-    const shareAt = source.indexOf('aria-labelledby="header-share-students-title"');
+    const shareAt = indexOfOrThrow(source, 'aria-labelledby="header-share-students-title"', { file: 'view_header_source.jsx' });
     expect(shareAt).toBeGreaterThan(end);
-    expect(source.slice(shareAt, source.indexOf('onClick={closeShareStudents}></div>', shareAt))).toContain('id="homework-qr-expiry"');
+    expect(sliceBetween(source, 'aria-labelledby="header-share-students-title"', 'onClick={closeShareStudents}></div>', { file: 'view_header_source.jsx' })).toContain('id="homework-qr-expiry"');
     expect(documents).not.toContain('role="menuitem"');
     expect(source).not.toContain('aria-haspopup="menu"');
     expect(source).not.toContain('role="menu"');
@@ -91,7 +92,7 @@ describe('Header popover semantics and dismissal', () => {
     expect(source).toContain('id="tour-header-settings" className={`relative z-[60]');
     // The click-outside backdrop has to travel with its panel, or it lands
     // behind the pill and the panel can no longer be dismissed by tapping away.
-    const voice = source.slice(source.indexOf('{showVoiceSettings && _headerPortal('));
+    const voice = sliceBetween(source, '{showVoiceSettings && _headerPortal(', null, { file: 'view_header_source.jsx' });
     expect(voice.slice(0, 400)).toContain('className="fixed inset-0 z-[10000]"');
   });
 

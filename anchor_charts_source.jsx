@@ -556,6 +556,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
 
   const t = typeof props.t === 'function' ? props.t : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : ((k, fb) => fb || k));
   const tx = (k, fb) => { try { const v = t(k); return v && v !== k ? v : fb; } catch (_) { return fb; } };
+  const tr = tx;
   const rawImageEdit = props.allowRuntimeAi !== false ? (props.callGeminiImageEdit === undefined ? (typeof window !== 'undefined' && window.callGeminiImageEdit) : props.callGeminiImageEdit) : null;
   const imageEditUsable = _ac_aiUsable('imageEdit', rawImageEdit);
   const imageEditDoorway = typeof window !== 'undefined' && typeof window.__alloAiSetupDoorway === 'function' ? window.__alloAiSetupDoorway('imageEdit', t) : null;
@@ -569,7 +570,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
 
   const handleRefineIcon = async () => {
     if (!imageEditUsable || imageEditDoorway?.disabled || !rawImageEdit) {
-      addToast((imageEditDoorway && imageEditDoorway.title) || tx('anchor_chart.image_refine_unavailable', 'Image refinement is not available.'), 'error');
+      addToast((imageEditDoorway && imageEditDoorway.title) || tr('anchor_chart.image_refine_unavailable', 'Image refinement is not available.'), 'error');
       return;
     }
     const trimmed = (refinePrompt || '').trim();
@@ -587,12 +588,12 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
       if (resultB64) {
         if (props.onIconChange) props.onIconChange(resultB64); else onChange(_ac_withIcon(section, resultB64));
         setRefinePrompt('');
-        addToast(tx('anchor_chart.image_refined', 'Image refined successfully!'), 'success');
+        addToast(tr('anchor_chart.image_refined', 'Image refined successfully!'), 'success');
       }
     } catch (e) {
       if (!sectionMountedRef.current || refineSeqRef.current !== seq) return;
       console.error('[AnchorChart] refinement failed', e);
-      addToast(tx('anchor_chart.image_refine_failed', 'Failed to refine image.'), 'error');
+      addToast(tr('anchor_chart.image_refine_failed', 'Failed to refine image.'), 'error');
     } finally {
       if (sectionMountedRef.current && refineSeqRef.current === seq) setIsRefining(false);
     }
@@ -951,11 +952,11 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                           e.target.value = '';
                           if (!file) return;
                           if (!/^image\/(png|jpeg|webp|gif)$/i.test(String(file.type || ''))) {
-                            addToast(tx('anchor_chart.icon_unsupported_type', 'Please choose a PNG, JPG, WebP, or GIF image.'), 'warning');
+                            addToast(tr('anchor_chart.icon_unsupported_type', 'Please choose a PNG, JPG, WebP, or GIF image.'), 'warning');
                             return;
                           }
                           if (file.size > 4 * 1024 * 1024) {
-                            addToast(tx('anchor_chart.icon_too_large', 'Image must be 4 MB or smaller.'), 'warning');
+                            addToast(tr('anchor_chart.icon_too_large', 'Image must be 4 MB or smaller.'), 'warning');
                             return;
                           }
                           if (iconReaderRef.current && typeof iconReaderRef.current.abort === 'function') {
@@ -973,7 +974,7 @@ const AnchorChartSection = React.memo((props) => { if (props && typeof props.t =
                           };
                           reader.onerror = () => {
                             if (iconReaderRef.current === reader) iconReaderRef.current = null;
-                            if (sectionMountedRef.current) addToast(tx('anchor_chart.icon_read_failed', 'Could not read the selected image file.'), 'error');
+                            if (sectionMountedRef.current) addToast(tr('anchor_chart.icon_read_failed', 'Could not read the selected image file.'), 'error');
                           };
                           reader.readAsDataURL(file);
                         }}
@@ -1536,7 +1537,7 @@ const AnchorChartView = React.memo((props) => { if (props && typeof props.t === 
   const handleRegenIcon = async (idx, promptOverride) => {
     if (!callImagen) {
       if (typeof props.addToast === 'function') {
-        props.addToast(tx('anchor_chart.image_gen_unavailable', 'Icon generation requires AI image setup.'), 'info');
+        props.addToast(t('anchor_chart.image_gen_unavailable', 'Icon generation requires AI image setup.'), 'info');
       }
       return;
     }

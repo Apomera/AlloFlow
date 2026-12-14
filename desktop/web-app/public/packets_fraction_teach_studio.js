@@ -144,10 +144,14 @@
     return out;
   }
 
+  function cleanCodeName(raw) {
+    var t = String(raw == null ? '' : raw);
+    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
+    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+  }
+
   function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(function (s) {
-      return s.replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    }).filter(Boolean);
+    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
     var out = [];
     for (var i = 0; i < parts.length && out.length < 6; i++) {
       if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
@@ -262,6 +266,29 @@
   function activeFirmUpEntries(store) {
     var st = normalizeFirmUpStore(store);
     return Object.keys(st.items).map(function (k) { return st.items[k]; }).filter(function (it) { return it.active; });
+  }
+
+  function mergeFirmUpStores(currentStore, incomingStore) {
+    var base = normalizeFirmUpStore(currentStore);
+    var inc = normalizeFirmUpStore(incomingStore);
+    if (incomingStore && typeof incomingStore === 'object' && incomingStore.moveOnDays) base.moveOnDays = inc.moveOnDays;
+    Object.keys(inc.items).forEach(function (k) {
+      var inItem = inc.items[k];
+      if (!base.items[k]) {
+        base.items[k] = inItem;
+      } else {
+        var mergedDays = Array.from(new Set((base.items[k].firstTryDays || []).concat(inItem.firstTryDays || []))).sort();
+        base.items[k] = Object.assign({}, base.items[k], {
+          firstTryDays: mergedDays,
+          active: mergedDays.length >= base.moveOnDays ? false : (base.items[k].active || inItem.active)
+        });
+      }
+    });
+    return base;
+  }
+
+  function exportFirmUpStoreJson(store) {
+    return JSON.stringify(normalizeFirmUpStore(store), null, 2) + '\n';
   }
 
   function applyOutcomesToFirmUp(store, outcomes, opts) {
@@ -447,7 +474,7 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
     if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -495,7 +522,7 @@
       });
     });
 
-    return lines.join('\r\n') + '\r\n';
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
   }
 
   function buildFractionWorksheetHtml(pairs, opts) {
@@ -545,6 +572,55 @@
     a.remove();
     setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 15000);
     return true;
+  }
+
+  function copyTextViaTextarea(doc, text) {
+    if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+    var ta = doc.createElement('textarea');
+    ta.value = String(text == null ? '' : text);
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    ta.style.opacity = '0';
+    var prev = doc.activeElement;
+    doc.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
+      ok = !!doc.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    } finally {
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+      if (prev && typeof prev.focus === 'function') {
+        try { prev.focus(); } catch (_) {}
+      }
+    }
+    return ok;
+  }
+
+  function copyTextOffline(doc, win, text, onOk, onFail) {
+    var payload = String(text == null ? '' : text);
+    var fallback = function () {
+      if (copyTextViaTextarea(doc, payload)) {
+        if (typeof onOk === 'function') onOk();
+      } else if (typeof onFail === 'function') {
+        onFail();
+      }
+    };
+    if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+      try {
+        var p = win.navigator.clipboard.writeText(payload);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { if (typeof onOk === 'function') onOk(); }, fallback);
+          return;
+        }
+      } catch (_) {}
+    }
+    fallback();
   }
 
   function mount(doc, win) {
@@ -657,10 +733,10 @@
             $('fr-setup-status').textContent = 'That file is not a saved Fraction Studio firm-up file.';
             return;
           }
-          firmUpStore = normalizeFirmUpStore(parsed);
+          firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
           persistFirmUpIfOptedIn();
           renderFirmUpBanner();
-          $('fr-setup-status').textContent = 'Loaded ' + activeFirmUpEntries(firmUpStore).length + ' active firm-up pair(s).';
+          $('fr-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' active firm-up pair(s)).';
         }, function () { $('fr-setup-status').textContent = 'Could not read that file.'; });
       });
     }
@@ -684,13 +760,17 @@
       stopWaitTimer();
       var bar = $('fr-wait-bar'), lbl = $('fr-wait-label');
       if (!bar || !lbl) return;
+      var waitMs = (win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.getStudioWaitMs === 'function')
+        ? win.AlloPacketFamilyNote.getStudioWaitMs(doc, WAIT_MS) : WAIT_MS;
+      if (waitMs <= 0) { if ($('fr-wait-wrap')) $('fr-wait-wrap').hidden = true; return; }
       var t0 = Date.now();
+      bar.max = waitMs;
       bar.value = 0;
-      lbl.textContent = 'Write <, =, or > on boards and explain why (5-second guide)…';
+      lbl.textContent = 'Write <, =, or > on boards and explain why (' + Math.round(waitMs / 1000) + '-second guide)…';
       waitTimer = win.setInterval(function () {
-        var dt = Math.min(WAIT_MS, Date.now() - t0);
+        var dt = Math.min(waitMs, Date.now() - t0);
         bar.value = dt;
-        if (dt >= WAIT_MS) {
+        if (dt >= waitMs) {
           stopWaitTimer();
           lbl.textContent = 'Boards up — press Reveal symbol & proof (R).';
         }
@@ -851,6 +931,16 @@
       } else {
         $('fr-still-box').hidden = true;
       }
+      if ($('fr-done-lesson-block')) {
+        $('fr-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners));
+      }
+      if ($('fr-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
+        win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('fr-group-breakdown'), lastSummary, {
+          studioPage: 'packets-fraction-teach.html',
+          labelOf: function (e) { return e ? (e.labelA + ' vs ' + e.labelB) : ''; },
+          offlineQuizHrefOf: function (entries, code) { return buildOfflineQuizHandoffHref(code + ' — Fraction Exit Ticket', buildFractionFormLines(entries)); }
+        });
+      }
       $('fr-done-status').textContent = '';
     }
 
@@ -882,26 +972,58 @@
     }
     $('fr-print-sheet').addEventListener('click', function () { downloadSheet(null, $('fr-setup-status')); });
     $('fr-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('fr-done-status')); });
+    if ($('fr-done-family-note')) {
+      $('fr-done-family-note').addEventListener('click', function () {
+        if (!win.AlloPacketFamilyNote) return;
+        var pairs = (lastSummary && lastSummary.taughtEntries && lastSummary.taughtEntries.length)
+          ? lastSummary.taughtEntries : parseFractionLines($('fr-pairs').value);
+        var name = 'Packets-fraction-family-note-' + todayIso() + '.html';
+        win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
+          title: activeTitle,
+          studioLabel: 'Fraction Comparison & Equivalence',
+          items: pairs.map(function (p) { return { primary: p.labelA + ' ' + p.rel + ' ' + p.labelB, secondary: p.strategy }; }),
+          homeTip: 'While cooking or sharing snacks, ask: if we cut the same sandwich into 4 pieces vs. 8 pieces, which pieces are bigger?',
+          homeLang: langSelect ? String(langSelect.value || '') : '',
+          stationBilingual: win.AlloPacketStationBilingual
+        });
+        $('fr-done-status').textContent = 'Downloaded ' + name + ' (2-per-page cut-apart family practice slip).';
+      });
+    }
 
     function copyFormLinesFor(list, statusEl) {
       var pairs = list && list.length ? list : parseFractionLines($('fr-pairs').value);
       var text = buildFractionFormLines(pairs);
       if (!text) { if (statusEl) statusEl.textContent = 'Enter at least one fraction pair first.'; return; }
       var doneMsg = 'Copied ' + pairs.length + ' auto-graded Google Form questions — paste into Google Drive & Forms Delivery (packets-drive.html) to build a quiz.';
-      if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-        win.navigator.clipboard.writeText(text).then(function () {
-          if (statusEl) statusEl.textContent = doneMsg;
-        }, function () {
-          downloadBlob(doc, win, 'Packets-fraction-form-quiz-' + todayIso() + '.txt', text + '\n', 'text/plain;charset=utf-8');
-          if (statusEl) statusEl.textContent = 'Downloaded Google Form quiz lines (.txt) — paste into packets-drive.html.';
-        });
-      } else {
+      copyTextOffline(doc, win, text, function () {
+        if (statusEl) statusEl.textContent = doneMsg;
+      }, function () {
         downloadBlob(doc, win, 'Packets-fraction-form-quiz-' + todayIso() + '.txt', text + '\n', 'text/plain;charset=utf-8');
         if (statusEl) statusEl.textContent = 'Downloaded Google Form quiz lines (.txt) — paste into packets-drive.html.';
-      }
+      });
     }
     if ($('fr-copy-form-lines')) $('fr-copy-form-lines').addEventListener('click', function () { copyFormLinesFor(null, $('fr-setup-status')); });
     if ($('fr-done-copy-form')) $('fr-done-copy-form').addEventListener('click', function () { copyFormLinesFor(lastSummary && lastSummary.taughtEntries, $('fr-done-status')); });
+    function openDriveForm(list, statusEl) {
+      var pairs = list && list.length ? list : parseFractionLines($('fr-pairs').value);
+      var href = buildDriveFormHandoffHref(activeTitle + ' Quick Check', buildFractionFormLines(pairs));
+      if (!href) { if (statusEl) statusEl.textContent = 'Enter at least one fraction pair first.'; return; }
+      win.location.href = href;
+    }
+    if ($('fr-open-form-drive')) $('fr-open-form-drive').addEventListener('click', function () { openDriveForm(null, $('fr-setup-status')); });
+    if ($('fr-done-open-form')) $('fr-done-open-form').addEventListener('click', function () { openDriveForm(lastSummary && lastSummary.taughtEntries, $('fr-done-status')); });
+    function openOfflineQuiz(list, statusEl, suffix) {
+      var pairs = list && list.length ? list : parseFractionLines($('fr-pairs').value);
+      var href = buildOfflineQuizHandoffHref(activeTitle + (suffix || ' Exit Ticket'), buildFractionFormLines(pairs));
+      if (!href) { if (statusEl) statusEl.textContent = 'Enter at least one fraction pair first.'; return; }
+      win.location.href = href;
+    }
+    if ($('fr-open-offline-quiz')) $('fr-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, $('fr-setup-status'), ' Exit Ticket'); });
+    if ($('fr-done-offline-quiz')) $('fr-done-offline-quiz').addEventListener('click', function () {
+      var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+        ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
+      openOfflineQuiz(missed || (lastSummary && lastSummary.taughtEntries), $('fr-done-status'), missed ? ' Firm-Up Exit Ticket' : ' Exit Ticket');
+    });
 
     $('fr-next-phase').addEventListener('click', function () { if (session) { session.advancePhase(); resetGroupMarks(); renderLive(); } });
     $('fr-reveal').addEventListener('click', function () { if (session) { session.reveal(); renderLive(); } });
@@ -925,21 +1047,50 @@
     $('fr-teach-again').addEventListener('click', function () {
       $('fr-done').hidden = true; $('fr-setup').hidden = false;
     });
+    if ($('fr-reteach-missed')) {
+      $('fr-reteach-missed').addEventListener('click', function () {
+        var missedEntries = lastSummary && Array.isArray(lastSummary.needFirmUp)
+          ? lastSummary.needFirmUp.map(function (o) { return o && o.entry; }).filter(Boolean)
+          : [];
+        if (!missedEntries.length) return;
+        session = createFractionSession(missedEntries, {
+          firmUpEntries: [],
+          learners: (lastSummary && Array.isArray(lastSummary.learners) && lastSummary.learners.length)
+            ? lastSummary.learners.slice()
+            : parseLearnerCodes($('fr-learner').value)
+        });
+        resetGroupMarks();
+        $('fr-done').hidden = true;
+        $('fr-setup').hidden = true;
+        $('fr-live').hidden = false;
+        renderLive();
+      });
+    }
     $('fr-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('fr-board-mode');
       $('fr-board-toggle').setAttribute('aria-pressed', String(on));
     });
+    if ($('fr-text-size')) {
+      $('fr-text-size').addEventListener('click', function () {
+        var on = doc.body.classList.toggle('fr-text-lg');
+        $('fr-text-size').setAttribute('aria-pressed', String(on));
+        $('fr-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+      });
+    }
 
     doc.addEventListener('keydown', function (ev) {
       if ($('fr-live').hidden || !session) return;
-      var tag = ev.target && ev.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
       if (k === 'escape' && doc.body.classList.contains('fr-board-mode')) { ev.preventDefault(); $('fr-board-toggle').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('fr-board-toggle').click(); return; }
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
       if (k === ' ' || k === 'enter') {
+        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
         if (ph === 'estimate' || ph === 'visual' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
       } else if (k === 'r' && ph === 'check' && !session.revealed()) {
         ev.preventDefault(); session.reveal(); renderLive();
@@ -998,6 +1149,25 @@
     }).join('\n');
   }
 
+  function buildDriveFormHandoffHref(title, linesText) {
+    var t = encodeURIComponent(cleanStr(title || 'Fraction Comparison Quick Check', 120));
+    var l = encodeURIComponent(String(linesText || '').trim());
+    if (!l || l.length > 12000) return '';
+    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
+  }
+
+  function buildOfflineQuizHandoffHref(title, linesText) {
+    var t = encodeURIComponent(cleanStr(title || 'Fraction Comparison Exit Ticket', 120));
+    var l = encodeURIComponent(String(linesText || '').trim());
+    if (!l || l.length > 12000) return '';
+    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
+  }
+
+  function buildLessonBlockHandoffHref(learners) {
+    var list = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
+    return 'packets-lesson-block.html#preset=fractions_mastery_20' + (list.length ? ('&learners=' + encodeURIComponent(list.join(','))) : '');
+  }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
@@ -1006,7 +1176,12 @@
     parseLearnerCodes: parseLearnerCodes,
     buildFractionCompareSvg: buildFractionCompareSvg,
     buildFractionFormLines: buildFractionFormLines,
+    buildDriveFormHandoffHref: buildDriveFormHandoffHref,
+    buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
+    buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
     normalizeFirmUpStore: normalizeFirmUpStore,
+    mergeFirmUpStores: mergeFirmUpStores,
+    exportFirmUpStoreJson: exportFirmUpStoreJson,
     activeFirmUpEntries: activeFirmUpEntries,
     applyOutcomesToFirmUp: applyOutcomesToFirmUp,
     createFractionSession: createFractionSession,

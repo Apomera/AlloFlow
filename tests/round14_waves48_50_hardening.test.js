@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -22,8 +23,8 @@ describe('Round 14 (Waves 48–50) Runtime Loaders, Offline Packets & Core API/D
   // ── Wave 48: Runtime Security Loaders ──
   it('Wave 48 — data_kernel_loader.js: blocks tagged dollar quotes, comma/list file literals, DuckDB metadata funcs, and preserves string literals during data rewrite', async () => {
     const src = readRepo('data_kernel_loader.js');
-    const fnStart = src.indexOf('function stripCtl(');
-    const fnEnd = src.indexOf('function safeResultValue(');
+    const fnStart = indexOfOrThrow(src, 'function stripCtl(');
+    const fnEnd = indexOfOrThrow(src, 'function safeResultValue(');
     const safeQuery = new Function(src.slice(fnStart, fnEnd) + '\nreturn safeQuery;')();
     expect(() => safeQuery('SELECT * FROM $a$secret.csv$a$')).toThrow();
     expect(() => safeQuery("SELECT * FROM data, 'secret.csv'")).toThrow();
@@ -56,8 +57,8 @@ describe('Round 14 (Waves 48–50) Runtime Loaders, Offline Packets & Core API/D
       runScripts: 'outside-only',
     });
     try {
-      const mStart = sreSrc.indexOf('var ALLOWED_MATHML_TAGS =');
-      const mEnd = sreSrc.indexOf('function latexToMathML(', mStart);
+      const mStart = indexOfOrThrow(sreSrc, 'var ALLOWED_MATHML_TAGS =');
+      const mEnd = indexOfOrThrow(sreSrc, 'function latexToMathML(', { from: mStart });
       const sanitizeMathML = new Function('DOMParser', sreSrc.slice(mStart, mEnd) + '\nreturn sanitizeMathML;')(dom.window.DOMParser);
       const math = sanitizeMathML('<math><mtext>one = 1</mtext></math>');
       expect(math).toContain('one = 1');
@@ -195,8 +196,8 @@ describe('Round 14 (Waves 48–50) Runtime Loaders, Offline Packets & Core API/D
     const { DOMParser } = dom.window;
     try {
       // Extract & execute _neutralizeForAuditFrame
-      const nStart = dpSrc.indexOf('const _neutralizeForAuditFrame = (html) => {');
-      const nEnd = dpSrc.indexOf('var _axeSourceCache', nStart);
+      const nStart = indexOfOrThrow(dpSrc, 'const _neutralizeForAuditFrame = (html) => {');
+      const nEnd = indexOfOrThrow(dpSrc, 'var _axeSourceCache', { from: nStart });
       expect(nStart).toBeGreaterThan(0);
       expect(nEnd).toBeGreaterThan(nStart);
       const neutralize = new Function('DOMParser', dpSrc.slice(nStart, nEnd) + '\nreturn _neutralizeForAuditFrame;')(DOMParser);
@@ -207,8 +208,8 @@ describe('Round 14 (Waves 48–50) Runtime Loaders, Offline Packets & Core API/D
       expect(out).toContain('about:blank#neutralized');
 
       // Extract & execute _sanitizeRawHtmlBlock with DOMPurify unavailable
-      const sStart = dpSrc.indexOf('const _sanitizeRawHtmlBlock = (rawHtml) => {');
-      const sEnd = dpSrc.indexOf('// Best-effort warm-up at module init', sStart);
+      const sStart = indexOfOrThrow(dpSrc, 'const _sanitizeRawHtmlBlock = (rawHtml) => {');
+      const sEnd = indexOfOrThrow(dpSrc, '// Best-effort warm-up at module init', { from: sStart });
       expect(sStart).toBeGreaterThan(0);
       expect(sEnd).toBeGreaterThan(sStart);
       const sanitizeRaw = new Function('DOMParser', '_approvedDOMPurify', '_ensureDOMPurify', '_RAWHTML_PURIFY_CFG',
@@ -220,8 +221,8 @@ describe('Round 14 (Waves 48–50) Runtime Loaders, Offline Packets & Core API/D
       expect(sanitizeRaw('<p>Safe paragraph</p>')).toBe('<p>Safe paragraph</p>');
 
       // Extract & execute _alloStructureOnlyEdit
-      const eStart = dpSrc.indexOf('function _alloTriageVisibleText(');
-      const eEnd = dpSrc.indexOf('function _alloParseTriageReply(', eStart);
+      const eStart = indexOfOrThrow(dpSrc, 'function _alloTriageVisibleText(');
+      const eEnd = indexOfOrThrow(dpSrc, 'function _alloParseTriageReply(', { from: eStart });
       expect(eStart).toBeGreaterThan(0);
       const structEdit = new Function('DOMParser', dpSrc.slice(eStart, eEnd) + '\nreturn _alloStructureOnlyEdit;')(DOMParser);
       expect(structEdit('<p>Hello</p>', '<p class="x"onclick="alert(1)">Hello</p>').ok).toBe(false);

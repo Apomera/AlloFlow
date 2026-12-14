@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const BUILDER_SOURCE = readFileSync('stem_lab/stem_tool_geometryworld_builder.js', 'utf8');
 const CORE_SOURCE = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8');
-const MATH_SOURCE = CORE_SOURCE.slice(CORE_SOURCE.indexOf('  function formatVolume(vol)'), CORE_SOURCE.indexOf('  var ACHIEVEMENTS = ['));
+const MATH_SOURCE = sliceBetween(CORE_SOURCE, '  function formatVolume(vol)', '  var ACHIEVEMENTS = [', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'formatVolume..ACHIEVEMENTS' });
 const math = new Function(MATH_SOURCE + '\nreturn { retrievalMeasurementCount, buildRetrievalCheckpoint };')();
 
 function builderHelper(name) {
@@ -39,13 +40,11 @@ function engine() {
 }
 
 function installNativeMeasurement(target, update) {
-  const start = CORE_SOURCE.indexOf('engine.performMeasurement = function(inputMode) {');
-  const end = CORE_SOURCE.indexOf('\n        };', start);
-  if (start < 0 || end < 0) throw new Error('Missing native measurement handler');
+  const nativeMeasurement = sliceBetween(CORE_SOURCE, 'engine.performMeasurement = function(inputMode) {', '\n        };', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'engine.performMeasurement', includeEnd: true });
   const noop = () => {};
   new Function('engine', 'upd', 'setLayerFocus', 'sfxMeasure', 'showDimLines', 'showSelectionGlow',
     'spawnPlaceParticles', 'announceToSR', 'runAchievementCheck', 'awardXP',
-    MATH_SOURCE + '\n' + CORE_SOURCE.slice(start, end + '\n        };'.length))
+    MATH_SOURCE + '\n' + nativeMeasurement)
   (target, update, noop, noop, noop, noop, noop, noop, noop, noop);
 }
 
@@ -112,8 +111,8 @@ describe('Geometry World recovery cadence validation', () => {
   });
 
   it('publishes restored cadence before state in both complete-workspace recovery paths', () => {
-    const returning = BUILDER_SOURCE.slice(BUILDER_SOURCE.indexOf('  function restoreProject('), BUILDER_SOURCE.indexOf('  function restoreDraft('));
-    const rollback = BUILDER_SOURCE.slice(BUILDER_SOURCE.indexOf('  function restoreEditableImportRecovery('), BUILDER_SOURCE.indexOf('  function restoreEditableWorld('));
+    const returning = sliceBetween(BUILDER_SOURCE, '  function restoreProject(', '  function restoreDraft(', { file: 'stem_lab/stem_tool_geometryworld_builder.js', label: 'restoreProject' });
+    const rollback = sliceBetween(BUILDER_SOURCE, '  function restoreEditableImportRecovery(', '  function restoreEditableWorld(', { file: 'stem_lab/stem_tool_geometryworld_builder.js', label: 'restoreEditableImportRecovery' });
     expect(returning.indexOf('restoreRetrievalCadence(engine,patch.measureHistory,saved.retrievalMeasurementCount);')).toBeGreaterThanOrEqual(0);
     expect(rollback.indexOf('restoreRetrievalCadence(engine,restoredState.measureHistory,saved.retrievalMeasurementCount);')).toBeGreaterThanOrEqual(0);
     expect(returning.indexOf('restoreRetrievalCadence(engine,patch.measureHistory,saved.retrievalMeasurementCount);'))

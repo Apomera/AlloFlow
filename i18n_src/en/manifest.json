@@ -879,7 +879,13 @@
     "lesson_map",
     "prompt_dialog",
     "surprise_topic",
-    "live_share"
+    "live_share",
+    "directions_result",
+    "haven_ui",
+    "command_context",
+    "lesson_handoff",
+    "video_studio",
+    "teacher_ui"
   ],
   "stemOrder": [
     "coasterlab",

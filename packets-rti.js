@@ -223,7 +223,7 @@
           input.select();
         }
       }, () => finish(reject, new Error('Not opened.')));
-      input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+      input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && !go.disabled) { e.preventDefault(); go.click(); } });
       d.showModal();
       input.focus();
     });
@@ -254,8 +254,8 @@
         d.removeAttribute('aria-describedby');
         showRecovery(d, made, value => finish(resolve, value), () => finish(reject, new Error('Not saved. The study is still open in this tab.')));
       }, () => finish(reject, new Error('Not saved. The study is still open in this tab.')));
-      first.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); second.focus(); } });
-      second.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+      first.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); second.focus(); } });
+      second.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && !go.disabled) { e.preventDefault(); go.click(); } });
       d.showModal();
       first.focus();
     });
@@ -267,8 +267,31 @@
     const copy = el('button', 'Copy code', 'btn');
     copy.type = 'button';
     copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(made.recoveryCode); copy.textContent = 'Copied'; }
-      catch (_) { getSelection().selectAllChildren(code); copy.textContent = 'Selected. Copy it now'; }
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(made.recoveryCode);
+          copy.textContent = 'Copied';
+          return;
+        }
+      } catch (_) {}
+      let copied = false;
+      try {
+        if (document.body && typeof document.execCommand === 'function') {
+          const prev = document.activeElement;
+          const ta = document.createElement('textarea');
+          ta.value = made.recoveryCode;
+          ta.readOnly = true;
+          ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try { copied = !!document.execCommand('copy'); } catch (_) { copied = false; }
+          document.body.removeChild(ta);
+          if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+        }
+      } catch (_) { copied = false; }
+      if (copied) { copy.textContent = 'Copied'; }
+      else { getSelection().selectAllChildren(code); copy.textContent = 'Selected. Copy it now'; }
     });
     const tick = el('label', null, 'tick'), box = el('input');
     box.type = 'checkbox';
@@ -1487,54 +1510,149 @@
     notify('Restricted day list includes all calendar and extra days. Keep it with authorized staff.');
   });
   on('print-delivery', () => print(heading('Instructional delivery'), $('delivery-report')));
-  function drawProgress() {
-    const id = val('student'), area = $('progress'), spec = F.specs[db.config.measure];
+  function syncDiLinksForMeasure(measure) {
     const diLink = $('rti-di-script-link');
     const teachLink = $('rti-teach-sounds-link');
     const mathTeachLink = $('rti-teach-math-link');
-    if (db && db.config && db.config.measure) {
-      const mId = String(db.config.measure).toLowerCase();
-      const isMathMeasure = /math|arithmetic|comp|missing|quantity|qd|mn|frac|word.?prob|story/.test(mId);
-      if (diLink) {
-        diLink.href = /maze/.test(mId) ? 'packets-maze.html#practice-mode&script=1'
-          : /vocab/.test(mId) ? 'packets-vocab.html#practice-mode&script=1'
-          : /orf/.test(mId) ? 'packets-read-along.html#script=1'
-          : /nwf/.test(mId) ? 'packets-make.html#activities=blending,decoding&script=1'
-          : isMathMeasure ? 'packets-math-practice.html#script=1'
-          : /lnf|ran/.test(mId) ? 'packets-symbol-runner.html#script=1'
-          : 'packets-make.html#script=1';
+    if (!measure) return;
+    const mId = String(measure).toLowerCase();
+    const isMathMeasure = /math|arithmetic|math_comp|computation|missing_?num|^missing$|quantity|qd|mn|frac|word.?prob/.test(mId)
+      && !/read|lit|vocab|maze|orf|nwf|lnf|ran|phon|sound/.test(mId);
+    if (diLink) {
+      diLink.href = /maze/.test(mId) ? 'packets-maze.html#practice-mode&script=1'
+        : /vocab/.test(mId) ? 'packets-vocab.html#practice-mode&script=1'
+        : /orf/.test(mId) ? 'packets-read-along.html#script=1'
+        : /nwf/.test(mId) ? 'packets-make.html#activities=blending,decoding&script=1'
+        : isMathMeasure ? 'packets-math-practice.html#script=1'
+        : /read|comp|story/.test(mId) ? 'packets-read-along.html#practice-mode&script=1'
+        : /lnf|ran/.test(mId) ? 'packets-symbol-runner.html#script=1'
+        : 'packets-make.html#script=1';
+    }
+    if (teachLink) {
+      teachLink.hidden = isMathMeasure;
+      if (!isMathMeasure) {
+        teachLink.href = /vocab/.test(mId) ? 'packets-present-export.html#script=1'
+          : /nwf/.test(mId) ? 'packets-make.html#activities=blending,decoding&teach=words'
+          : /orf|maze|read|comp|story/.test(mId) ? 'packets-make.html#teach=words'
+          : 'packets-make.html#teach=1';
+        teachLink.textContent = /vocab/.test(mId) ? 'Word-Card DI drill'
+          : /nwf|orf|maze|read|comp|story/.test(mId) ? 'Teach & blend words'
+          : 'Teach sounds (Watch \u00b7 Say \u00b7 Try)';
       }
-      if (teachLink) {
-        teachLink.hidden = isMathMeasure;
-        if (!isMathMeasure) {
-          teachLink.href = /vocab/.test(mId) ? 'packets-present-export.html#script=1'
-            : /nwf/.test(mId) ? 'packets-make.html#activities=blending,decoding&teach=words'
-            : /orf|maze|read/.test(mId) ? 'packets-make.html#teach=words'
-            : 'packets-make.html#teach=1';
+      if (teachLink.parentNode) {
+        let wcLink = $('rti-word-cards-link');
+        if (!wcLink) {
+          wcLink = document.createElement('a');
+          wcLink.className = 'btn';
+          wcLink.id = 'rti-word-cards-link';
+          wcLink.setAttribute('data-rti-word-cards', '1');
+          wcLink.href = 'packets-present-export.html#script=1';
+          wcLink.textContent = 'Word-Card DI drill';
+          teachLink.parentNode.insertBefore(wcLink, teachLink.nextSibling);
         }
-      }
-      if (mathTeachLink) {
-        mathTeachLink.hidden = !isMathMeasure;
-        if (isMathMeasure) {
-          if (/quantity|qd/.test(mId)) {
-            mathTeachLink.href = 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_place_value_g2&script=1';
-            mathTeachLink.textContent = 'Teach place value visually';
-          } else if (/missing|mn/.test(mId)) {
-            mathTeachLink.href = 'packets-manipulatives.html#activity=manip_number_line&starter=nl_add_sub_g2&script=1';
-            mathTeachLink.textContent = 'Teach missing numbers visually';
-          } else if (/frac/.test(mId)) {
-            mathTeachLink.href = 'packets-fraction-teach.html';
-            mathTeachLink.textContent = 'Teach fractions live';
-          } else if (/word.?prob|story/.test(mId)) {
-            mathTeachLink.href = 'packets-word-problem-teach.html';
-            mathTeachLink.textContent = 'Teach word-problem schemas live';
+        wcLink.hidden = isMathMeasure || /vocab/.test(mId);
+        let litStudioLink = $('rti-teach-lit-studio-link');
+        if (!litStudioLink) {
+          litStudioLink = document.createElement('a');
+          litStudioLink.className = 'btn';
+          litStudioLink.id = 'rti-teach-lit-studio-link';
+          litStudioLink.setAttribute('data-rti-lit-studio-live', '1');
+          litStudioLink.target = '_blank';
+          litStudioLink.rel = 'noopener';
+          wcLink.parentNode.insertBefore(litStudioLink, wcLink.nextSibling);
+        }
+        litStudioLink.hidden = isMathMeasure;
+        if (!isMathMeasure) {
+          if (/vocab/.test(mId)) {
+            litStudioLink.href = 'packets-vocab-teach.html';
+            litStudioLink.textContent = 'Teach vocab live';
+          } else if (/syllable|morph/.test(mId)) {
+            litStudioLink.href = 'packets-morphology-teach.html';
+            litStudioLink.textContent = 'Peel morphemes live';
+          } else if (/maze/.test(mId)) {
+            litStudioLink.href = 'packets-sentence-teach.html';
+            litStudioLink.textContent = 'Teach sentences live';
+          } else if (/orf|read|comp|story/.test(mId)) {
+            litStudioLink.href = 'packets-fluency-teach.html';
+            litStudioLink.textContent = 'Teach fluency live';
+          } else if (/nwf/.test(mId)) {
+            litStudioLink.href = 'packets-spelling-teach.html';
+            litStudioLink.textContent = 'Teach spelling live';
           } else {
-            mathTeachLink.href = 'packets-math-teach.html';
-            mathTeachLink.textContent = 'Teach math facts live';
+            litStudioLink.href = 'packets-chain-teach.html';
+            litStudioLink.textContent = 'Word-chaining live';
           }
         }
       }
     }
+    if (mathTeachLink) {
+      mathTeachLink.hidden = !isMathMeasure;
+      if (isMathMeasure) {
+        if (/quantity|qd/.test(mId)) {
+          mathTeachLink.href = 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_place_value_g2&script=1';
+          mathTeachLink.textContent = 'Teach place value visually';
+        } else if (/missing|mn/.test(mId)) {
+          mathTeachLink.href = 'packets-manipulatives.html#activity=manip_number_line&starter=nl_add_sub_g2&script=1';
+          mathTeachLink.textContent = 'Teach missing numbers visually';
+        } else if (/frac/.test(mId)) {
+          mathTeachLink.href = 'packets-fraction-teach.html';
+          mathTeachLink.textContent = 'Teach fractions live';
+        } else if (/word.?prob/.test(mId)) {
+          mathTeachLink.href = 'packets-word-problem-teach.html';
+          mathTeachLink.textContent = 'Teach word-problem schemas live';
+        } else {
+          mathTeachLink.href = 'packets-math-teach.html';
+          mathTeachLink.textContent = 'Teach math facts live';
+        }
+      }
+    }
+    const anchorForLb = mathTeachLink || teachLink || diLink;
+    if (anchorForLb && anchorForLb.parentNode) {
+      let lbLink = $('rti-lesson-block-link');
+      if (!lbLink) {
+        lbLink = document.createElement('a');
+        lbLink.className = 'btn';
+        lbLink.id = 'rti-lesson-block-link';
+        lbLink.setAttribute('data-rti-lesson-block', '1');
+        lbLink.target = '_blank';
+        lbLink.rel = 'noopener';
+        lbLink.textContent = 'Launch 15-min Lesson Block';
+        anchorForLb.parentNode.insertBefore(lbLink, anchorForLb.nextSibling);
+      }
+      const lbSteps = isMathMeasure
+        ? (/quantity|qd/.test(mId)
+          ? ['8 | Place Value & Base-10 | place_value | Compare and decompose multi-digit numbers', '4 | Supporting Math Facts | math | Quick fluency warm-up', '3 | 1-Minute Math Check | math_check | Progress check']
+          : /missing|mn/.test(mId)
+            ? ['8 | Open Number Line & Missing Numbers | number_line | Solve missing-addend jumps visually', '4 | Balance-Scale Equivalence | balance | Reinforce relational equals sign', '3 | 1-Minute Math Check | math_check | Progress check']
+            : /frac/.test(mId)
+              ? ['8 | Fraction Comparison & Equivalence | fractions | Compare benchmarks and unit fractions', '4 | Number-Line Fractions | number_line | Place fractions on a 0-1 number line', '3 | 1-Minute Math Check | math_check | Progress check']
+              : /word.?prob/.test(mId)
+                ? ['8 | Word-Problem Schema & Bar Models | word_problem | Name schema and map bar model', '4 | Math Fact Firm-Up | math | Firm up supporting facts', '3 | 1-Minute Math Check | math_check | Progress check']
+                : ['5 | Math Fact Strategy Teaching | math | Model derived strategy + 3s Cover & Ask', '5 | Concrete Visual Model | number_line | Step back to number line on missed facts', '5 | 1-Minute Math Check | math_check | Progress check'])
+        : (/vocab/.test(mId)
+          ? ['6 | Explicit Vocabulary Teaching | vocab | Say & see -> partner talk -> 3s check', '5 | Morpheme & Word-Part Peel | morphology | Connect prefixes, roots, and suffixes', '4 | Sentence Application | sentence | Use target words in complete sentences']
+          : /syllable|morph/.test(mId)
+            ? ['6 | Multisyllabic & Morpheme Peel | morphology | Peel affixes and blend syllable scoops', '5 | Sound-Box Dictation | spelling | Spell multisyllabic words cleanly', '4 | Connected Fluency Read | fluency | Read smoothly in context']
+            : /maze/.test(mId)
+              ? ['5 | Pre-Teach Target Words | vocab | Preview context words aloud', '5 | Fluency & Context Reading | fluency | Read past blanks to test meaning', '5 | Syntax & Sentence Combining | sentence | Test grammar fit aloud']
+              : /orf|read|comp|story/.test(mId)
+                ? ['7 | Model, Echo & Fluency Read | fluency | Phrase scooping, prosody, and gist look-back', '4 | Key Passage Vocabulary | vocab | Explicit oral definitions', '4 | Evidence Sentence Response | sentence | Summarize using text evidence']
+                : /nwf/.test(mId)
+                  ? ['5 | Sound-by-Sound Word Chaining | chain | Tap and swap phonemes cleanly', '6 | Elkonin Sound-Box Dictation | spelling | Map and write CVC/blend words', '4 | Connected Fluency Read | fluency | Apply decoding to connected text']
+                  : ['5 | Phonics & Sound Warm-Up | phonics | Watch -> Say -> Try target sounds', '5 | Word-Chain Practice | chain | Build rapid sound-symbol automaticity', '5 | Elkonin Sound-Box Dictation | spelling | Spell target patterns cleanly']);
+      const rawCode = String(val('student') || '');
+      let curCode = '';
+      try { curCode = (rawCode.normalize ? rawCode.normalize('NFC') : rawCode).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { curCode = rawCode.replace(/[^\w .-]+/g, ''); }
+      curCode = curCode.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+      const lbTitle = 'RTI Intervention Block (' + String(measure).replace(/\|/g, '-').slice(0, 50) + ')';
+      lbLink.href = 'packets-lesson-block.html#title=' + encodeURIComponent(lbTitle)
+        + '&steps=' + encodeURIComponent(lbSteps.join('\n'))
+        + (curCode ? ('&learners=' + encodeURIComponent(curCode)) : '');
+    }
+  }
+  function drawProgress() {
+    const id = val('student'), area = $('progress'), spec = F.specs[db.config.measure];
+    if (db && db.config && db.config.measure) syncDiLinksForMeasure(db.config.measure);
     area.replaceChildren();
     put('visit-student', id ? 'Recording for ' + id + '. Verify attendance, minutes and delivery from the original record.' : 'Select a student code first.');
     drawDelivery(id);
@@ -1893,5 +2011,6 @@
     notify('Saved unmatched codes and reasons only. Keep the file in restricted storage.');
   });
   on('print-evidence', () => print(heading('Evidence review'), $('research')));
+  window.AlloPacketRtiTools = { syncDiLinksForMeasure };
   load(null);
 })();

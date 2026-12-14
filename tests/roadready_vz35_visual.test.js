@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 // Round 35, lane visual (tag vz35). Road Ready 3D:
 // - the player's headlights reach what the lesson teaches (Maine manual: low beams about 250 ft, high beams
@@ -20,7 +21,7 @@ beforeAll(async () => {
   HL = window.__RR_TEST_EXPORTS__.roadReadyHeadlights;
   SKY = window.__RR_TEST_EXPORTS__.roadReadySky;
   SOURCE = readFileSync(TOOL, 'utf8');
-  UPDATE = SOURCE.slice(SOURCE.indexOf('        function updateThreeScene(s3) {'));
+  UPDATE = sliceBetween(SOURCE, '        function updateThreeScene(s3) {', null, { file: TOOL });
 }, 300000);
 
 const FT_PER_M = 3.28084;
@@ -29,8 +30,8 @@ const num = (re, text) => { const m = (text || SOURCE).match(re); expect(m, Stri
 const falloff = (d, distance, decay) => Math.pow(Math.max(0, Math.min(1, 1 - d / distance)), decay);
 // The frame code's headlight block, cut out of the source and run on stand-in lamps.
 function runHeadlightBlock(highBeams, weather) {
-  const start = UPDATE.indexOf('          // High beam toggle + headlight direction tracking');
-  const end = UPDATE.indexOf('          // 3D Dashboard updates', start);
+  const start = indexOfOrThrow(UPDATE, '          // High beam toggle + headlight direction tracking', { file: TOOL });
+  const end = indexOfOrThrow(UPDATE, '          // 3D Dashboard updates', { from: start, file: TOOL });
   expect(start).toBeGreaterThan(0); expect(end).toBeGreaterThan(start);
   const lamp = () => ({ distance: 30, decay: 1, angle: 0, intensity: 0, target: { position: { set() {} } } });
   const s3 = { headlightL: lamp(), headlightR: lamp() };
@@ -48,7 +49,7 @@ describe('vz35: the 3D headlights reach what the lesson says', () => {
   });
   it('every place the tool states the reach equals the constant', () => {
     const { low, high } = HL.RR_HEADLIGHT_REACH_FT;
-    const lessonAt = SOURCE.indexOf('At night your low beams let you see clearly only about');
+    const lessonAt = indexOfOrThrow(SOURCE, 'At night your low beams let you see clearly only about', { file: TOOL });
     expect(lessonAt).toBeGreaterThan(0);
     const lesson = SOURCE.slice(lessonAt, lessonAt + 1900);
     expect(num(/only about (\d+) feet ahead \(Maine driver's manual\)/, lesson)).toBe(low);

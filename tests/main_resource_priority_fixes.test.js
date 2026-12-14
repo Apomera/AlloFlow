@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
@@ -30,11 +31,11 @@ beforeAll(() => {
   for (const file of ['view_dbq_module.js', 'view_image_module.js', 'view_brainstorm_module.js']) new Function(read(file))();
   ({ DbqView, ImageView, BrainstormView } = window.AlloModules);
   const host = read('AlloFlowANTI.txt');
-  const start = host.indexOf('{(!isCanvas || isCloudSyncEnabled) && !((saveChipHidden || pdfAuditResult || pdfAuditLoading) && !_saveChipIsWarning) && (');
-  const end = host.indexOf('{/* ── Export Preview & Customization Modal', start);
+  const start = indexOfOrThrow(host, '{(!isCanvas || isCloudSyncEnabled) && !((saveChipHidden || pdfAuditResult || pdfAuditLoading) && !_saveChipIsWarning) && (', { file: 'AlloFlowANTI.txt' });
+  const end = indexOfOrThrow(host, '{/* ── Export Preview & Customization Modal', { from: start, file: 'AlloFlowANTI.txt' });
   expect(start).toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
-  const declarations = host.slice(host.indexOf('  const _saveChipIsWarning ='), host.indexOf('  const [saveChipHidden,'));
+  const declarations = sliceBetween(host, '  const _saveChipIsWarning =', '  const [saveChipHidden,', { file: 'AlloFlowANTI.txt' });
   const jsx = host.slice(start, end).trim().slice(1, -1);
   const code = `function SaveChip(p) { const {isTeacherMode,isCanvas,isCloudSyncEnabled,pdfAuditResult,pdfAuditLoading,saveChipHidden,isDraftSaving,pendingSync,studentWorkStatus,cloudSyncStatus,isStorageDisabled,t,retryStudentWorkSave}=p; ${declarations} return (${jsx}); }`;
   SaveChip = new Function('React', transformSync(code, { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code + '; return SaveChip;')(React);
@@ -98,7 +99,7 @@ describe('truthful save feedback', () => {
   });
   it('passes the real learner save state and retry to Activities', () => {
     const host = read('AlloFlowANTI.txt');
-    const block = host.slice(host.indexOf("{activeView === 'brainstorm'"), host.indexOf('{adventureState.isReviewingCharacters'));
+    const block = sliceBetween(host, "{activeView === 'brainstorm'", '{adventureState.isReviewingCharacters', { file: 'AlloFlowANTI.txt' });
     expect(block).toContain('studentWorkStatus');
     expect(block).toContain('onRetrySave: retryStudentWorkSave');
   });

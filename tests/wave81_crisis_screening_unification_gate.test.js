@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -44,9 +45,7 @@ describe('Wave 81A: Repair broken/dead/single-category view & studio crisis chec
 
   it('screens all 3 categories + NFKC/zero-width obfuscation in view_math, student_interaction, view_dbq, and view_quiz', () => {
     const mathSrc = read('view_math_source.jsx');
-    const mathStart = mathSrc.indexOf('var _MATH_CRISIS_SELF_RE');
-    const mathEnd = mathSrc.indexOf('\nfunction _mathSanitizeInlineSvg');
-    const _mathScreenCrisis = evalHelper(mathSrc.slice(mathStart, mathEnd), '_mathScreenCrisis');
+    const _mathScreenCrisis = evalHelper(sliceBetween(mathSrc, 'var _MATH_CRISIS_SELF_RE', '\nfunction _mathSanitizeInlineSvg', { file: 'view_math_source.jsx' }), '_mathScreenCrisis');
 
     // Array-returning SafetyContentChecker with SelHub absent
     const flags = [];
@@ -65,9 +64,7 @@ describe('Wave 81A: Repair broken/dead/single-category view & studio crisis chec
 
     // student_interaction _siScreenCrisis
     const siSrc = read('student_interaction_source.jsx');
-    const siStart = siSrc.indexOf('const _SI_CRISIS_SELF_RE');
-    const siEnd = siSrc.indexOf('\nconst cx =');
-    const _siScreenCrisis = evalHelper(siSrc.slice(siStart, siEnd), '_siScreenCrisis');
+    const _siScreenCrisis = evalHelper(sliceBetween(siSrc, 'const _SI_CRISIS_SELF_RE', '\nconst cx =', { file: 'student_interaction_source.jsx' }), '_siScreenCrisis');
     window.SafetyContentChecker = {
       check: () => [{ category: 'self_harm', severity: 'critical' }]
     };
@@ -78,9 +75,7 @@ describe('Wave 81A: Repair broken/dead/single-category view & studio crisis chec
 
     // view_dbq dbqCheckStudentSelfHarm
     const dbqSrc = read('view_dbq_source.jsx');
-    const dbqStart = dbqSrc.indexOf('const DBQ_SAFETY_PAUSE_MSG');
-    const dbqEnd = dbqSrc.indexOf('\n// Only the deadline');
-    const dbqCheck = evalHelper(dbqSrc.slice(dbqStart, dbqEnd), 'dbqCheckStudentSelfHarm');
+    const dbqCheck = evalHelper(sliceBetween(dbqSrc, 'const DBQ_SAFETY_PAUSE_MSG', '\n// Only the deadline', { file: 'view_dbq_source.jsx' }), 'dbqCheckStudentSelfHarm');
     const dbqFlags = [];
     expect(dbqCheck('my mom beats me and I am not safe at home', 'essay', (f) => dbqFlags.push(f))).toBe(true);
     expect(dbqFlags[0].category).toBe('abuse_disclosure');
@@ -88,9 +83,7 @@ describe('Wave 81A: Repair broken/dead/single-category view & studio crisis chec
 
     // view_quiz _quizCheckCrisisSafety
     const quizSrc = read('view_quiz_source.jsx');
-    const qStart = quizSrc.indexOf('var _QUIZ_CRISIS_SELF_RE');
-    const qEnd = quizSrc.indexOf('\nfunction _quizBuildGroundedExplainerPrompt');
-    const _quizCheck = evalHelper(quizSrc.slice(qStart, qEnd), '_quizCheckCrisisSafety');
+    const _quizCheck = evalHelper(sliceBetween(quizSrc, 'var _QUIZ_CRISIS_SELF_RE', '\nfunction _quizBuildGroundedExplainerPrompt', { file: 'view_quiz_source.jsx' }), '_quizCheckCrisisSafety');
     expect(_quizCheck('I am not safe at home', 'quiz_frq')).toMatchObject({ blocked: true, category: 'abuse_disclosure' });
     expect(_quizCheck('bomb the school', 'quiz_frq')).toMatchObject({ blocked: true, category: 'harm_to_others' });
     expect(_quizCheck('The mitochondria is the powerhouse of the cell', 'quiz_frq').blocked).toBe(false);
@@ -127,9 +120,7 @@ describe('Wave 81B: Add 3-category crisis screening + role="alert" UI to 5 unscr
     expect(qbSrc).toContain("'data-qb-crisis-banner': 'true'");
 
     // Evaluate _qbScreenCrisis directly
-    const start = qbSrc.indexOf('var _QB_CRISIS_SELF_RE');
-    const end = qbSrc.indexOf('\n    function QuestionBoardStudent');
-    const screen = evalHelper(qbSrc.slice(start, end), '_qbScreenCrisis');
+    const screen = evalHelper(sliceBetween(qbSrc, 'var _QB_CRISIS_SELF_RE', '\n    function QuestionBoardStudent', { file: 'question_board_module.js' }), '_qbScreenCrisis');
     const flags = [];
     const modalSpy = vi.fn();
     window.SelHub = { showCrisisModal: modalSpy };

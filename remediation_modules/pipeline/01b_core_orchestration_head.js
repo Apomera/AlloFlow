@@ -5310,21 +5310,62 @@ var createDocPipeline = function(deps) {
         while ((m = _FILLABLE_CHECK_RE.exec(text))) found.push({ kind: 'checkbox', start: m.index, len: m[0].length });
         if (!found.length) return;
         found.sort((x, y) => x.start - y.start);
-        found.forEach((f) => {
+        // Determine whether checkboxes in this text node carry their labels BEFORE the box
+        // (e.g. "Yes ☐ No ☐", "Parent ☐ Guardian ☐") or AFTER the box ("☐ Yes ☐ No").
+        const checkHits = found.filter((x) => x.kind === 'checkbox');
+        let checkLabelPos = 'after';
+        if (checkHits.length) {
+          const firstC = checkHits[0];
+          const lastC = checkHits[checkHits.length - 1];
+          const beforeFirst = text.slice(0, firstC.start).trim();
+          const afterLast = text.slice(lastC.start + lastC.len).trim();
+          if (!afterLast && beforeFirst && !/[:?]$/.test(beforeFirst)) {
+            checkLabelPos = 'before';
+          }
+        }
+        found.forEach((f, fi) => {
           const before = text.slice(0, f.start);
           const after = text.slice(f.start + f.len);
           let label = '';
+          let labelPosition = f.kind === 'checkbox' ? checkLabelPos : 'before';
           if (f.kind === 'text') {
-            const bm = before.match(/([A-Za-z\u00C0-\u024F][^.!?\n_]{0,60}?)\s*[:\-–]?\s*$/);
+            // If a checkbox precedes this blank on the same line separated by em/en dash or semicolon
+            // (e.g. "☐ Mother is Restricted — Reason Right Restricted: _____"), scope the text label
+            // to the segment after the separator so each control gets its own visible label.
+            const prevHit = fi > 0 ? found[fi - 1] : null;
+            let textBefore = before;
+            if (prevHit && prevHit.kind === 'checkbox') {
+              const between = text.slice(prevHit.start + prevHit.len, f.start);
+              const sepM = between.match(/^(?:[\s\S]*?(?:\s*[—–;]\s*|\s+-\s+))([\s\S]+)$/);
+              if (sepM && sepM[1].trim()) textBefore = sepM[1];
+            }
+            const bm = textBefore.match(/([A-Za-z\u00C0-\u024F][^.!?\n_]{0,60}?\??)\s*[:\-–]?\s*$/);
             label = bm ? bm[1].trim() : '';
+          } else if (checkLabelPos === 'before') {
+            const prevEnd = fi > 0 ? (found[fi - 1].start + found[fi - 1].len) : 0;
+            let segBefore = text.slice(prevEnd, f.start).trim();
+            if (fi === 0) {
+              // Strip leading question/colon intro ("Are you willing to participate in mediation? Yes")
+              const introM = segBefore.match(/^[\s\S]*[?:]\s+([^\n]+)$/);
+              if (introM && introM[1].trim()) segBefore = introM[1].trim();
+            }
+            label = segBefore.replace(/^[\s,;•·\-–—]+|[\s:]+$/g, '').trim();
           } else {
-            const am = after.match(/^\s*([^.!?\n_]{2,80})/);
+            const nextHit = fi + 1 < found.length ? found[fi + 1] : null;
+            let afterSeg = after.split(/\u2610|\u25A1|\u25A2|\[\s?_?\s?\]|\(\s\)/)[0] || '';
+            if (nextHit && nextHit.kind === 'text') {
+              const between = text.slice(f.start + f.len, nextHit.start);
+              const splitM = between.match(/(\s*[—–;]\s*|\s+-\s+)([A-Za-z\u00C0-\u024F][^.!?\n_]{1,60}?\??\s*:\s*)$/);
+              if (splitM) afterSeg = between.slice(0, splitM.index);
+            }
+            const am = afterSeg.match(/^\s*([^.!?\n_]{1,80})/);
             label = am ? am[1].trim() : '';
           }
           visit({
             id: 'f' + (fieldIdx++),
             kind: f.kind,
             label,
+            labelPosition,
             widthCh: f.kind === 'text' ? Math.max(6, Math.min(40, f.len)) : 0,
             context: (before.slice(-40) + '⟦' + (f.kind === 'text' ? '____' : '☐') + '⟧' + after.slice(0, 40)).trim(),
             node, start: f.start, len: f.len, block,
@@ -5361,38 +5402,112 @@ var createDocPipeline = function(deps) {
         const h = arr[hi];
         if (h.start < cursor) continue; // overlapping range guard
         const ov = accepted[h.id] || {};
-        const label = String(ov.label != null ? ov.label : h.label || '').trim();
+        const label = String(ov.label != null ? ov.label : h.label || '')
+          .replace(/\u27E6[^\u27E7]*\u27E7/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
         const base = (label || 'field').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'field';
         let name = base, _k = 1;
         while (usedNames[name]) { _k++; name = base + '_' + _k; }
         usedNames[name] = true;
         const beforeTxt = text.slice(cursor, h.start);
-        if (beforeTxt) frag.appendChild(doc.createTextNode(beforeTxt));
         const nextStart = (hi + 1 < arr.length) ? arr[hi + 1].start : text.length;
         const segmentAfter = text.slice(h.start + h.len, nextStart);
         const input = doc.createElement('input');
         input.setAttribute('data-allo-field', h.kind);
         input.setAttribute('name', name);
         if (h.kind === 'text') {
+          let fieldId = 'allo-f-' + name, _idK = 1;
+          while (doc.getElementById(fieldId)) { _idK++; fieldId = 'allo-f-' + name + '-' + _idK; }
+          input.setAttribute('id', fieldId);
           input.setAttribute('type', 'text');
-          input.setAttribute('style', 'width:' + h.widthCh + 'ch;max-width:100%;border:none;border-bottom:1.5px solid #475569;background:transparent;font:inherit;padding:0 2px');
-          if (label) input.setAttribute('aria-label', label);
-          else input.setAttribute('aria-label', 'Fill-in field');
+          input.setAttribute('style', 'width:' + h.widthCh + 'ch;max-width:100%;min-height:24px;border:none;border-bottom:1.5px solid #475569;background:transparent;font:inherit;padding:2px 4px');
+          // Associate visible preceding label text via <label for="..."> when it matches the field label,
+          // satisfying visible-label checks (WCAG 3.3.2 / IBM Equal Access input_label_visible).
+          let linkedVisibleLabel = false;
+          if (label && beforeTxt) {
+            const lowerBefore = beforeTxt.toLowerCase();
+            const lowerLabel = label.toLowerCase();
+            const idx = lowerBefore.lastIndexOf(lowerLabel);
+            if (idx >= 0) {
+              const afterLbl = beforeTxt.slice(idx + label.length);
+              const charBefore = idx > 0 ? beforeTxt[idx - 1] : '';
+              if (/^[\s:\-–—.)]*$/.test(afterLbl) && (!charBefore || /[\s*#(>[\u2014\u2013\-:;,.!?]/.test(charBefore))) {
+                let wrapStart = idx;
+                const leadM = beforeTxt.slice(0, idx).match(/([*#]\s*)$/);
+                if (leadM) wrapStart = idx - leadM[1].length;
+                const prefixTxt = beforeTxt.slice(0, wrapStart);
+                const rawLbl = beforeTxt.slice(wrapStart);
+                const trimmedLbl = rawLbl.replace(/\s+$/, '');
+                const trailingWs = rawLbl.slice(trimmedLbl.length);
+                if (trimmedLbl) {
+                  if (prefixTxt) frag.appendChild(doc.createTextNode(prefixTxt));
+                  const labEl = doc.createElement('label');
+                  labEl.setAttribute('for', fieldId);
+                  labEl.textContent = trimmedLbl;
+                  frag.appendChild(labEl);
+                  if (trailingWs) frag.appendChild(doc.createTextNode(trailingWs));
+                  linkedVisibleLabel = true;
+                }
+              }
+            }
+          }
+          if (!linkedVisibleLabel) {
+            if (beforeTxt) frag.appendChild(doc.createTextNode(beforeTxt));
+            input.setAttribute('aria-label', label || 'Fill-in field');
+          }
           frag.appendChild(input);
           cursor = h.start + h.len;
         } else {
           input.setAttribute('type', 'checkbox');
+          input.setAttribute('style', 'width:24px;height:24px;min-width:24px;min-height:24px;margin:0;flex-shrink:0;vertical-align:middle;accent-color:#1e40af');
           const lab = doc.createElement('label');
-          lab.setAttribute('style', 'display:inline-flex;align-items:baseline;gap:6px');
-          lab.appendChild(input);
-          if (segmentAfter.trim()) {
-            lab.appendChild(doc.createTextNode(segmentAfter));
-            cursor = nextStart;
-          } else {
-            if (label) lab.appendChild(doc.createTextNode(label));
+          lab.setAttribute('style', 'display:inline-flex;align-items:center;gap:6px;min-height:24px;cursor:pointer');
+          if (h.labelPosition === 'before') {
+            // Label sits BEFORE the checkbox ("Yes ☐ No ☐", "Parent ☐ Guardian ☐").
+            let leadPrefix = '';
+            let visCheckLbl = beforeTxt;
+            if (hi === 0) {
+              const introM = beforeTxt.match(/^([\s\S]*?[?:]\s+)([\s\S]+)$/);
+              if (introM && introM[2].trim()) {
+                leadPrefix = introM[1];
+                visCheckLbl = introM[2];
+              }
+            }
+            const leadingWsM = visCheckLbl.match(/^(\s+)/);
+            if (leadingWsM) {
+              leadPrefix += leadingWsM[1];
+              visCheckLbl = visCheckLbl.slice(leadingWsM[1].length);
+            }
+            if (leadPrefix) frag.appendChild(doc.createTextNode(leadPrefix));
+            const cleanLbl = visCheckLbl.trim() || label;
+            if (cleanLbl) lab.appendChild(doc.createTextNode(cleanLbl + ' '));
+            lab.appendChild(input);
+            frag.appendChild(lab);
             cursor = h.start + h.len;
+          } else {
+            if (beforeTxt) frag.appendChild(doc.createTextNode(beforeTxt));
+            lab.appendChild(input);
+            // If a text blank immediately follows on the same line after " — Label:", stop the
+            // checkbox label before the separator so the text blank retains its own visible <label for>.
+            let checkAfter = segmentAfter;
+            let nextCursor = nextStart;
+            if (hi + 1 < arr.length && arr[hi + 1].kind === 'text') {
+              const splitM = segmentAfter.match(/(\s*[—–;]\s*|\s+-\s+)([A-Za-z\u00C0-\u024F][^.!?\n_]{1,60}?\??\s*:\s*)$/);
+              if (splitM && splitM.index > 0) {
+                checkAfter = segmentAfter.slice(0, splitM.index);
+                nextCursor = h.start + h.len + splitM.index;
+              }
+            }
+            if (checkAfter.trim()) {
+              lab.appendChild(doc.createTextNode(checkAfter));
+              cursor = nextCursor;
+            } else {
+              if (label) lab.appendChild(doc.createTextNode(label));
+              cursor = h.start + h.len;
+            }
+            frag.appendChild(lab);
           }
-          frag.appendChild(lab);
         }
         converted++;
       }

@@ -5100,6 +5100,13 @@
     var h = React.createElement;
     var t = props.t || function () { return ''; };
     var TT = function (k, fb) { try { var s = t(k); return s && s !== k ? s : fb; } catch (_) { return fb; } };
+    var tr = function (k, fb, params) {
+      var out = TT(k, fb);
+      if (params && typeof params === 'object' && typeof out === 'string') {
+        Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+      }
+      return out;
+    };
     var addToast = props.addToast || function () {};
     // A Word Sounds worksheet also arrives as initialResource but has no Activity to save back to.
     var isWordSoundsHandoff = props.initialAction === 'worksheet-from-word-sounds';
@@ -5306,7 +5313,7 @@
     var requestClose = function () {
       commitFocusedField();
       if (!flushRecovery().ok) {
-        addToast(TT('studio.recovery_close_failed', 'Your latest changes could not be saved on this device. Download a project copy before leaving.'), 'error');
+        addToast(tr('studio.recovery_close_failed', 'Your latest changes could not be saved on this device. Download a project copy before leaving.'), 'error');
         return;
       }
       if (typeof props.onClose === 'function') props.onClose();
@@ -5452,7 +5459,7 @@
         if (op && hasLinkedActivityWorksheet) setLinkedSaveState('dirty');
         bump();
         return op;
-      } catch (err) { addToast('AlloStudio: ' + (err && err.message || 'op failed'), 'error'); }
+      } catch (err) { addToast(tr('studio.op_failed_toast', 'AlloStudio: {error}', { error: (err && err.message) || tr('studio.op_failed', 'op failed') }), 'error'); }
       return null;
     };
     var dispatchGesture = function (opBodies, actor, label, gestureId) {
@@ -5461,7 +5468,7 @@
         if (applied.length && hasLinkedActivityWorksheet) setLinkedSaveState('dirty');
         if (applied.length) bump();
         return applied;
-      } catch (err) { addToast('AlloStudio: ' + (err && err.message || 'grouped edit failed'), 'error'); }
+      } catch (err) { addToast(tr('studio.grouped_edit_failed_toast', 'AlloStudio: {error}', { error: (err && err.message) || tr('studio.grouped_edit_failed', 'grouped edit failed') }), 'error'); }
       return [];
     };
     // Language/direction are document settings, not scene edits: they change
@@ -5472,7 +5479,7 @@
       var raw = String(value == null ? '' : value).trim();
       var next = field === 'lang' ? stSafeLang(raw) : stSafeDir(raw);
       if (raw && !next) {
-        addToast(TT('studio.doc_language_invalid', 'Use a language code such as en, es or ar.'), 'error');
+        addToast(tr('studio.doc_language_invalid', 'Use a language code such as en, es or ar.'), 'error');
         return false;
       }
       if ((d[field] || '') === next) return true;
@@ -5540,7 +5547,7 @@
       return target;
     };
     var addPageAfter = function () {
-      if (!doc || studioPageCount >= ST_MAX_PAGES) { addToast(TT('studio.page_limit', 'Page limit reached.'), 'info'); return; }
+      if (!doc || studioPageCount >= ST_MAX_PAGES) { addToast(tr('studio.page_limit', 'Page limit reached.'), 'info'); return; }
       var at = activePageIndex + 1;
       dispatch({ type: 'page.add', at: at }, 'user');
       clearSelection();
@@ -5548,7 +5555,7 @@
       stAnnounce(TT('studio.page_added', 'Page added') + ' ' + (at + 1));
     };
     var duplicateActivePage = function () {
-      if (!doc || studioPageCount >= ST_MAX_PAGES) { addToast(TT('studio.page_limit', 'Page limit reached.'), 'info'); return; }
+      if (!doc || studioPageCount >= ST_MAX_PAGES) { addToast(tr('studio.page_limit', 'Page limit reached.'), 'info'); return; }
       var at = activePageIndex + 1;
       var bodies = [{ type: 'page.add', at: at }];
       pageObjects.forEach(function (o) {
@@ -5672,24 +5679,24 @@
       stAnnounce(TT('studio.a11y_started', 'Started a new document from template') + ': ' + tpl.name);
     };
     var buildDeckFromResources = function () {
-      if (!resourceCues.length) { addToast(TT('studio.deck_no_resources', 'Generate some lesson content in the main app first — the deck builds from your resource history.'), 'info'); return; }
+      if (!resourceCues.length) { addToast(tr('studio.deck_no_resources', 'Generate some lesson content in the main app first — the deck builds from your resource history.'), 'info'); return; }
       var built = stDeckFromResourceCues(resourceCues, { title: stCleanText(resourceCues[0] && resourceCues[0].sourceTitle, 120) || 'Class deck', now: Date.now() });
       _docRef.current = built.doc;
       setPageIndex(0);
       setView('edit'); clearSelection(); bump();
-      addToast('📽️ ' + TT('studio.deck_built', 'Deck drafted: a title slide plus one slide per resource. Reorder, edit, then export to PowerPoint.') + (built.skipped ? ' (' + built.skipped + ' ' + TT('studio.deck_skipped', 'resources beyond the page limit were left out') + ')' : ''), 'success');
+      addToast('📽️ ' + tr('studio.deck_built', 'Deck drafted: a title slide plus one slide per resource. Reorder, edit, then export to PowerPoint.') + (built.skipped ? ' (' + built.skipped + ' ' + tr('studio.deck_skipped', 'resources beyond the page limit were left out') + ')' : ''), 'success');
       stAnnounce(TT('studio.a11y_deck_built', 'Deck drafted from resources') + ': ' + built.used);
     };
     var buildActivityWorksheet = function () {
       if (!props.initialResource) {
-        addToast('The Activity worksheet could not be opened.', 'error');
+        addToast(tr('studio.activity_ws_open_failed', 'The Activity worksheet could not be opened.'), 'error');
         return;
       }
       var built = stActivityWorksheetDocFromResource(props.initialResource, { now: Date.now() });
       _docRef.current = built;
       setPageIndex(0);
       setView('edit'); clearSelection(); bump();
-      addToast('Worksheet opened as editable Page Designer text objects.', 'success');
+      addToast(tr('studio.activity_ws_opened', 'Worksheet opened as editable Page Designer text objects.'), 'success');
       stAnnounce('Activity worksheet opened in Page Designer');
     };
     var buildWordSoundsWorksheet = function () {
@@ -5709,19 +5716,19 @@
         });
       } catch (_) { built = null; }
       if (!built) {
-        addToast(TT('studio.ws_open_failed', 'The Word Sounds worksheet could not be opened.'), 'error');
+        addToast(tr('studio.ws_open_failed', 'The Word Sounds worksheet could not be opened.'), 'error');
         return;
       }
       _docRef.current = built;
       setPageIndex(0);
       setView('edit'); clearSelection(); bump();
-      addToast(TT('studio.ws_opened', 'Worksheet opened. Every item is editable.'), 'success');
+      addToast(tr('studio.ws_opened', 'Worksheet opened. Every item is editable.'), 'success');
       stAnnounce(TT('studio.a11y_ws_opened', 'Word Sounds worksheet opened in Page Designer'));
     };
     var insertArtworkFromTool = function (artwork) {
       var source = artwork && stSafeDataImage(artwork.src, ST_MAX_IMAGE_SRC_LENGTH);
       if (!source) {
-        addToast(TT('studio.visual_asset_failed', 'That visual asset could not be added.'), 'error');
+        addToast(tr('studio.visual_asset_failed', 'That visual asset could not be added.'), 'error');
         return;
       }
       var now = Date.now();
@@ -5776,8 +5783,8 @@
       if (insertedId) selectOnly(insertedId);
       bump();
       addToast(isSourcebook
-        ? TT('studio.sourcebook_asset_added', 'Sourcebook asset added with its source and reuse information. Review its alt text before exporting.')
-        : TT('studio.artstudio_image_added', 'Art Studio artwork added. Review its alt text before exporting.'), 'success');
+        ? tr('studio.sourcebook_asset_added', 'Sourcebook asset added with its source and reuse information. Review its alt text before exporting.')
+        : tr('studio.artstudio_image_added', 'Art Studio artwork added. Review its alt text before exporting.'), 'success');
       stAnnounce(isSourcebook
         ? TT('studio.sourcebook_asset_added_a11y', 'Sourcebook asset added to Page Designer with provenance')
         : TT('studio.artstudio_image_added_a11y', 'Art Studio artwork added to Page Designer'));
@@ -5813,11 +5820,11 @@
       ev.target.value = '';
       if (!f) return;
       if (typeof f.size === 'number' && f.size > 20 * 1024 * 1024) {
-        addToast(TT('studio.image_too_large', 'Image exceeds the 20 MB safety limit.'), 'error');
+        addToast(tr('studio.image_too_large', 'Image exceeds the 20 MB safety limit.'), 'error');
         return;
       }
       if (/svg/i.test(String(f.type || '')) || /\.svg$/i.test(String(f.name || ''))) {
-        addToast(TT('studio.image_svg_blocked', 'SVG images are not allowed here. Use PNG, JPG, GIF, or WebP.'), 'error');
+        addToast(tr('studio.image_svg_blocked', 'SVG images are not allowed here. Use PNG, JPG, GIF, or WebP.'), 'error');
         return;
       }
       var startDoc = _docRef.current;
@@ -5828,12 +5835,12 @@
         // Downscaled first so a camera photo doesn't bloat the save file.
         stImportImageDataUrl(e.target.result, 1600).then(function (src) {
           if (!mountedRef.current || _docRef.current !== startDoc) return;
-          if (!src) { addToast(TT('studio.image_import_failed', 'That file could not be imported as an image.'), 'error'); return; }
+          if (!src) { addToast(tr('studio.image_import_failed', 'That file could not be imported as an image.'), 'error'); return; }
           selectFromOp(dispatch({ type: 'object.add', object: placeInsertedObject(stMakeImage(src, '', { x: 100, y: 100, w: 320, h: 240 }, 'upload')) }, 'import'));
-          addToast(TT('studio.image_added', '🖼️ Image added — give it alt text (or mark it decorative) before exporting.'), 'info');
+          addToast(tr('studio.image_added', '🖼️ Image added — give it alt text (or mark it decorative) before exporting.'), 'info');
         });
       };
-      r.onerror = function () { if (mountedRef.current) addToast(TT('studio.image_import_failed', 'That file could not be imported as an image.'), 'error'); };
+      r.onerror = function () { if (mountedRef.current) addToast(tr('studio.image_import_failed', 'That file could not be imported as an image.'), 'error'); };
       r.onabort = function () {};
       r.readAsDataURL(f);
     };
@@ -5846,7 +5853,7 @@
       var newIds = applied.map(function (op) { return op && op.object && op.object.id; }).filter(Boolean);
       if (newIds.length) { setSelectedIds(newIds); setSelectedId(newIds[newIds.length - 1]); }
       stAnnounce(TT('studio.resource_inserted_a11y', 'Resource inserted into Studio'));
-      addToast(TT('studio.resource_inserted', 'Resource added as editable Studio objects.'), 'success');
+      addToast(tr('studio.resource_inserted', 'Resource added as editable Studio objects.'), 'success');
     };
     var readyActionLabel = function (action) {
       if (!action) return '';
@@ -5963,9 +5970,9 @@
       if (action.type === 'optimize-image' && action.targetId) {
         var heavy = doc.objects.filter(function (o) { return o && o.id === action.targetId; })[0];
         if (!heavy || heavy.type !== 'image' || !heavy.src) return;
-        if (aiBusy) { addToast(TT('studio.optimize_busy', 'Another Studio action is running. Try again in a moment.'), 'info'); return; }
+        if (aiBusy) { addToast(tr('studio.optimize_busy', 'Another Studio action is running. Try again in a moment.'), 'info'); return; }
         var beforeInfo = action.imageWeight || stImageWeightInfo(heavy.src);
-        if (!beforeInfo.canOptimize) { addToast(TT('studio.optimize_unavailable', 'This image cannot be optimized in the browser.'), 'info'); return; }
+        if (!beforeInfo.canOptimize) { addToast(tr('studio.optimize_unavailable', 'This image cannot be optimized in the browser.'), 'info'); return; }
         var optStartDoc = _docRef.current;
         setAiBusy('optimize-image');
         stOptimizeImageDataUrl(heavy.src, action.optimizeMaxDim || ST_IMAGE_OPTIMIZE_MAX_DIM).then(function (optimized) {
@@ -5975,7 +5982,7 @@
           var live = _docRef.current && _docRef.current.objects ? _docRef.current.objects.filter(function (o) { return o && o.id === action.targetId; })[0] : null;
           if (!live || live.type !== 'image') return;
           if (!optimized || optimized.length >= String(live.src || '').length) {
-            addToast(TT('studio.optimize_no_gain', 'Image is already as small as Studio can make it safely.'), 'info');
+            addToast(tr('studio.optimize_no_gain', 'Image is already as small as Studio can make it safely.'), 'info');
             return;
           }
           var afterInfo = stImageWeightInfo(optimized);
@@ -5983,18 +5990,18 @@
           dispatch({ type: 'object.update', target: live.id, patch: stOptimizedImagePatch(live, optimized, beforeInfo, afterInfo) }, 'user');
           advancePreflightGuideAfter(action, beforeOptimizeFix);
           stAnnounce(TT('studio.a11y_image_optimized', 'Image optimized'));
-          addToast(TT('studio.optimize_done', 'Image optimized.') + ' ' + beforeInfo.approxKb + ' KB → ' + afterInfo.approxKb + ' KB', 'success');
+          addToast(tr('studio.optimize_done', 'Image optimized.') + ' ' + beforeInfo.approxKb + ' KB → ' + afterInfo.approxKb + ' KB', 'success');
         }).catch(function () {
           if (!mountedRef.current) return;
           setAiBusy(null);
-          addToast(TT('studio.optimize_failed', 'Could not optimize the image.'), 'error');
+          addToast(tr('studio.optimize_failed', 'Could not optimize the image.'), 'error');
         });
         return;
       }
       if (action.type === 'review-reading-order') {
         revealNavigator('reading');
         stAnnounce(TT('studio.a11y_review_reading_order', 'Review the reading order list on the right'));
-        addToast(TT('studio.review_reading_order', 'Use the reading-order list on the right to match the screen-reader order.'), 'info');
+        addToast(tr('studio.review_reading_order', 'Use the reading-order list on the right to match the screen-reader order.'), 'info');
         return;
       }
       stAnnounce(action.title || TT('studio.a11y_ready_action', 'Ready to share action selected'));
@@ -6005,17 +6012,17 @@
       if (!doc) return;
       var plan = stBuildA11yAutoFixPlan(doc);
       if (!plan.ops.length) {
-        addToast(TT('studio.a11y_no_quick_fixes', 'No simple accessibility fixes are available. Review the remaining items.'), 'info');
+        addToast(tr('studio.a11y_no_quick_fixes', 'No simple accessibility fixes are available. Review the remaining items.'), 'info');
         return;
       }
       dispatchGesture(plan.ops, 'user', 'Fix accessibility');
       stAnnounce(TT('studio.a11y_quick_fixed', 'Simple accessibility fixes applied'));
-      addToast(TT('studio.a11y_quick_fixed', 'Simple accessibility fixes applied') + ' (' + plan.fixedTypes.length + ')', 'success');
+      addToast(tr('studio.a11y_quick_fixed', 'Simple accessibility fixes applied') + ' (' + plan.fixedTypes.length + ')', 'success');
     };
 
     var runGenerateImage = function () {
       var prompt = String(aiGenPrompt || '').trim();
-      if (!prompt) { addToast(TT('studio.ai_need_prompt', 'Describe the image you want first.'), 'info'); return; }
+      if (!prompt) { addToast(tr('studio.ai_need_prompt', 'Describe the image you want first.'), 'info'); return; }
       if (!_stAiUsable('images', props.onGenerateImage) || aiBusy) return;
       if (_stCrisisBlocked(prompt)) { addToast('If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away.', 'error'); try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'AlloStudio', contentSnippet: prompt.slice(0, 200) }); } catch (_) {} return; }
       var startDoc = _docRef.current;
@@ -6024,7 +6031,7 @@
         if (!mountedRef.current) return;
         setAiBusy(null);
         if (_docRef.current !== startDoc) return;
-        if (!stIsSafeDataImage(dataUrl, ST_MAX_IMAGE_SRC_LENGTH)) { addToast(TT('studio.ai_gen_failed', 'Could not generate an image.'), 'error'); return; }
+        if (!stIsSafeDataImage(dataUrl, ST_MAX_IMAGE_SRC_LENGTH)) { addToast(tr('studio.ai_gen_failed', 'Could not generate an image.'), 'error'); return; }
         // actor 'ai': the pixels came from a model through our own API seam. The
         // prompt lives in provenance. Alt stays EMPTY — a generation prompt is
         // not screen-reader alt text, so the gate still makes the teacher (or
@@ -6034,8 +6041,8 @@
         selectFromOp(dispatch({ type: 'object.add', object: activePageObject(obj) }, 'ai'));
         setAiGenOpen(false); setAiGenPrompt('');
         stAnnounce(TT('studio.a11y_ai_generated', 'AI image added — remember to add alt text'));
-        addToast(TT('studio.ai_gen_ok', '✨ Image generated (logged as AI in your process). Add alt text before exporting.'), 'success');
-      }).catch(function (err) { if (!mountedRef.current) return; setAiBusy(null); addToast(TT('studio.ai_gen_failed', 'Could not generate an image.') + ' ' + (err && err.message || ''), 'error'); });
+        addToast(tr('studio.ai_gen_ok', '✨ Image generated (logged as AI in your process). Add alt text before exporting.'), 'success');
+      }).catch(function (err) { if (!mountedRef.current) return; setAiBusy(null); addToast(tr('studio.ai_gen_failed', 'Could not generate an image.') + ' ' + (err && err.message || ''), 'error'); });
     };
     var runSuggestAlt = function () {
       if (!selected || selected.type !== 'image' || !selected.src || !_stAiUsable('vision', props.onSuggestAlt) || aiBusy) return;
@@ -6047,14 +6054,14 @@
         setAiBusy(null);
         if (_docRef.current !== startDoc) return;
         var alt = String(text || '').replace(/\s+/g, ' ').trim();
-        if (!alt) { addToast(TT('studio.ai_alt_failed', 'Could not draft alt text.'), 'error'); return; }
+        if (!alt) { addToast(tr('studio.ai_alt_failed', 'Could not draft alt text.'), 'error'); return; }
         // actor 'ai': recorded honestly as an AI DRAFT. The teacher reviews and
         // any edit lands as a 'user' op, so the ledger stays truthful.
         dispatch({ type: 'object.update', target: id, patch: { alt: alt } }, 'ai');
         setAltNonce(function (n) { return n + 1; }); // remount the alt field to show the draft
         stAnnounce(TT('studio.a11y_ai_alt', 'Draft alt text added — review it'));
-        addToast(TT('studio.ai_alt_ok', '✨ Draft alt text added (logged as AI). Please review and edit it.'), 'info');
-      }).catch(function (err) { if (!mountedRef.current) return; setAiBusy(null); addToast(TT('studio.ai_alt_failed', 'Could not draft alt text.') + ' ' + (err && err.message || ''), 'error'); });
+        addToast(tr('studio.ai_alt_ok', '✨ Draft alt text added (logged as AI). Please review and edit it.'), 'info');
+      }).catch(function (err) { if (!mountedRef.current) return; setAiBusy(null); addToast(tr('studio.ai_alt_failed', 'Could not draft alt text.') + ' ' + (err && err.message || ''), 'error'); });
     };
 
     // One agent request → one reviewable plan. `refineOf` carries the previous
@@ -6087,19 +6094,19 @@
         setAgentFollowUp('');
         if (normalized.ops.length) {
           stAnnounce(TT('studio.a11y_agent_plan_ready', 'AI edit proposal ready'));
-          addToast(TT('studio.agent_plan_ready', 'AI proposed changes. Review before applying.'), 'info');
+          addToast(tr('studio.agent_plan_ready', 'AI proposed changes. Review before applying.'), 'info');
         } else {
-          addToast(TT('studio.agent_no_safe_changes', 'AI did not return safe editable changes.'), 'error');
+          addToast(tr('studio.agent_no_safe_changes', 'AI did not return safe editable changes.'), 'error');
         }
       }).catch(function (err) {
         if (!mountedRef.current) return;
         setAiBusy(null);
-        addToast(TT('studio.agent_failed', 'AI edit failed.') + ' ' + (err && err.message || ''), 'error');
+        addToast(tr('studio.agent_failed', 'AI edit failed.') + ' ' + (err && err.message || ''), 'error');
       });
     };
     var runAgentEdit = function () {
       var prompt = String(agentPrompt || '').trim();
-      if (!prompt) { addToast(TT('studio.agent_need_prompt', 'Tell the AI what to change first.'), 'info'); return; }
+      if (!prompt) { addToast(tr('studio.agent_need_prompt', 'Tell the AI what to change first.'), 'info'); return; }
       requestAgentPlan(prompt, null);
     };
     var runAgentRefine = function () {
@@ -6111,7 +6118,7 @@
       if (!agentPlan || !agentPlan.ops || !agentPlan.ops.length || aiBusy) return;
       var selectedIndexes = Array.isArray(agentSelectedOps) ? agentSelectedOps : [];
       var opsToApply = agentPlan.ops.filter(function (_, idx) { return selectedIndexes.indexOf(idx) >= 0; });
-      if (!opsToApply.length) { addToast(TT('studio.agent_select_change', 'Choose at least one change to apply.'), 'info'); return; }
+      if (!opsToApply.length) { addToast(tr('studio.agent_select_change', 'Choose at least one change to apply.'), 'info'); return; }
       var beforeCounts = stAnalyzeDoc(_docRef.current).counts;
       var batch = agentPlan.batch || mintBatchId();
       var promptText = agentPlan.prompt || '';
@@ -6142,7 +6149,7 @@
         var msg = TT('studio.agent_applied', 'Applied AI changes and logged them in the process history.') + ' ' + delta.text;
         if (failedImages) msg += ' — ' + failedImages + ' ' + TT('studio.agent_images_failed', 'image(s) could not be generated');
         if (delta.direction === 'worse') {
-          addToast(msg + '. ' + TT('studio.agent_worse_hint', 'The accessibility check got worse — "Undo AI changes" reverts this in one step.'), 'error');
+          addToast(msg + '. ' + tr('studio.agent_worse_hint', 'The accessibility check got worse — "Undo AI changes" reverts this in one step.'), 'error');
         } else {
           addToast(msg, failedImages ? 'info' : 'success');
         }
@@ -6185,7 +6192,7 @@
       setAgentSelectedOps([]);
       clearAgentPreview();
       stAnnounce(TT('studio.a11y_agent_undone', 'AI changes undone'));
-      addToast(TT('studio.agent_undone', 'Undid the last AI batch') + ' (' + n + ')', 'success');
+      addToast(tr('studio.agent_undone', 'Undid the last AI batch') + ' (' + n + ')', 'success');
     };
 
     // Whole-image AI edit (the app-wide Gemini image-edit seam anchor charts +
@@ -6195,7 +6202,7 @@
     var runEditImage = function () {
       if (!selected || selected.type !== 'image' || !selected.src || !_stAiUsable('images', props.onEditImage) || role === 'student' || aiBusy) return;
       var instruction = String(imgEditPrompt || '').trim();
-      if (!instruction) { addToast(TT('studio.ai_edit_need_prompt', 'Describe how the image should change first.'), 'info'); return; }
+      if (!instruction) { addToast(tr('studio.ai_edit_need_prompt', 'Describe how the image should change first.'), 'info'); return; }
       if (_stCrisisBlocked(instruction)) { addToast('If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away.', 'error'); try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'AlloStudio', contentSnippet: instruction.slice(0, 200) }); } catch (_) {} return; }
       var id = selected.id;
       var startDoc = _docRef.current;
@@ -6205,13 +6212,13 @@
         if (!mountedRef.current) return;
         setAiBusy(null);
         if (_docRef.current !== startDoc) return;
-        if (!stIsSafeDataImage(dataUrl, ST_MAX_IMAGE_SRC_LENGTH)) { addToast(TT('studio.ai_edit_failed', 'Could not edit the image.'), 'error'); return; }
+        if (!stIsSafeDataImage(dataUrl, ST_MAX_IMAGE_SRC_LENGTH)) { addToast(tr('studio.ai_edit_failed', 'Could not edit the image.'), 'error'); return; }
         dispatch({ type: 'object.update', target: id, patch: { src: dataUrl, provenance: { origin: 'ai-edited', prompt: instruction, prior: priorOrigin } } }, 'ai');
         setImgEditPrompt('');
         setImgEditOpen(false);
         stAnnounce(TT('studio.a11y_ai_edited', 'AI edited the image — review the alt text'));
-        addToast(TT('studio.ai_edit_ok', '✨ Image edited (logged as AI). Review the alt text — the picture may have changed.'), 'info');
-      }).catch(function (err) { if (!mountedRef.current) return; setAiBusy(null); addToast(TT('studio.ai_edit_failed', 'Could not edit the image.') + ' ' + (err && err.message || ''), 'error'); });
+        addToast(tr('studio.ai_edit_ok', '✨ Image edited (logged as AI). Review the alt text — the picture may have changed.'), 'info');
+      }).catch(function (err) { if (!mountedRef.current) return; setAiBusy(null); addToast(tr('studio.ai_edit_failed', 'Could not edit the image.') + ' ' + (err && err.message || ''), 'error'); });
     };
 
     // Bulk alt drafting: every unlabeled image gets an AI DRAFT, presented
@@ -6223,7 +6230,7 @@
       var byId = Object.create(null);
       doc.objects.forEach(function (o) { if (o && o.id) byId[o.id] = o; });
       var targets = stAltGate(doc.objects).map(function (m) { return byId[m.id]; }).filter(function (o) { return o && o.src; }).slice(0, 12);
-      if (!targets.length) { addToast(TT('studio.ai_alt_none', 'Every image already has alt text or is marked decorative.'), 'info'); return; }
+      if (!targets.length) { addToast(tr('studio.ai_alt_none', 'Every image already has alt text or is marked decorative.'), 'info'); return; }
       setAiBusy('alt-all');
       var ops = [];
       var failed = 0;
@@ -6233,7 +6240,7 @@
         if (_docRef.current !== startDoc) { setAiBusy(null); return; }
         if (!queue.length || !_stAiUsable('vision', props.onSuggestAlt)) {
           setAiBusy(null);
-          if (!ops.length) { addToast(TT('studio.ai_alt_failed', 'Could not draft alt text.'), 'error'); return; }
+          if (!ops.length) { addToast(tr('studio.ai_alt_failed', 'Could not draft alt text.'), 'error'); return; }
           setAgentOpen(true);
           setAgentPlan({
             summary: TT('studio.ai_alt_all_summary', 'Draft alt text for review') + ' (' + ops.length + ')',
@@ -6244,7 +6251,7 @@
           });
           setAgentSelectedOps(ops.map(function (_, idx) { return idx; }));
           stAnnounce(TT('studio.a11y_alt_all_ready', 'Alt text drafts ready — review before applying'));
-          addToast(TT('studio.ai_alt_all_ready', 'Alt text drafts ready. Review each one before applying.'), 'info');
+          addToast(tr('studio.ai_alt_all_ready', 'Alt text drafts ready. Review each one before applying.'), 'info');
           return;
         }
         var o = queue.shift();
@@ -6268,7 +6275,7 @@
       var feedbackFailed = function (err) {
         if (!mountedRef.current) return;
         setAiBusy(null);
-        addToast(TT('studio.feedback_failed', 'Could not get design feedback.') + (err && err.message ? ' ' + err.message : ''), 'error');
+        addToast(tr('studio.feedback_failed', 'Could not get design feedback.') + (err && err.message ? ' ' + err.message : ''), 'error');
       };
       stRenderPng(doc, 0.6, activePageIndex).then(function (blob) {
         if (!mountedRef.current || _docRef.current !== startDoc) { if (mountedRef.current) setAiBusy(null); return; }
@@ -6281,7 +6288,7 @@
             setAiBusy(null);
             if (_docRef.current !== startDoc) return;
             var body = String(text || '').trim().slice(0, 1600);
-            if (!body) { addToast(TT('studio.feedback_failed', 'Could not get design feedback.'), 'error'); return; }
+            if (!body) { addToast(tr('studio.feedback_failed', 'Could not get design feedback.'), 'error'); return; }
             setDesignFeedback({ text: body });
             setPreflightOpen(true);
             stAnnounce(TT('studio.a11y_feedback_ready', 'Design feedback ready'));
@@ -6299,7 +6306,7 @@
       if (!agentPlan || !agentPlan.ops || aiBusy) return;
       var selectedIndexes = Array.isArray(agentSelectedOps) ? agentSelectedOps : [];
       var opsToPreview = agentPlan.ops.filter(function (_, idx) { return selectedIndexes.indexOf(idx) >= 0; });
-      if (!opsToPreview.length) { addToast(TT('studio.agent_select_change', 'Choose at least one change to apply.'), 'info'); return; }
+      if (!opsToPreview.length) { addToast(tr('studio.agent_select_change', 'Choose at least one change to apply.'), 'info'); return; }
       var liveDoc = _docRef.current;
       if (!liveDoc) return;
       setAiBusy('plan-preview');
@@ -6309,14 +6316,14 @@
         setAiBusy(null);
         setAgentPreview(function (prev) { _revokePreview(prev); return { before: URL.createObjectURL(blobs[0]), after: URL.createObjectURL(blobs[1]) }; });
         stAnnounce(TT('studio.a11y_preview_ready', 'Before and after preview rendered'));
-      }).catch(function () { if (mountedRef.current) { setAiBusy(null); addToast(TT('studio.preview_failed', 'Could not render the preview.'), 'error'); } });
+      }).catch(function () { if (mountedRef.current) { setAiBusy(null); addToast(tr('studio.preview_failed', 'Could not render the preview.'), 'error'); } });
     };
 
     // Compose-from-prompt: blank canvas + one agent request, landing in the
     // SAME review panel — the flagship "start with AI" flow (teacher-only).
     var startWithAi = function () {
       var text = String(composePrompt || '').trim();
-      if (!text) { addToast(TT('studio.compose_need_prompt', 'Describe the page you want first.'), 'info'); return; }
+      if (!text) { addToast(tr('studio.compose_need_prompt', 'Describe the page you want first.'), 'info'); return; }
       if (!_stAiUsable('text', props.onAgentEdit) || role === 'student' || aiBusy) return;
       if (_stCrisisBlocked(text)) { addToast('If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away.', 'error'); try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'AlloStudio', contentSnippet: text.slice(0, 200) }); } catch (_) {} return; }
       var blank = stTemplates().filter(function (tpl) { return tpl.key === 'blank'; })[0];
@@ -6353,20 +6360,20 @@
         runDraftAllAlt();
         acted = true;
       } else if (needsStructure && canAgentEdit) {
-        addToast(TT('studio.a11y_structure_ready', 'A structure-fix request is ready in the AI panel — press "Preview changes".'), 'info');
+        addToast(tr('studio.a11y_structure_ready', 'A structure-fix request is ready in the AI panel — press "Preview changes".'), 'info');
       }
-      if (!acted) addToast(TT('studio.a11y_nothing', 'Nothing to fix automatically — review the remaining items.'), 'info');
+      if (!acted) addToast(tr('studio.a11y_nothing', 'Nothing to fix automatically — review the remaining items.'), 'info');
     };
 
     var restoreAutosave = function () {
       var saved = stReadAutosave();
-      if (!saved) { addToast(TT('studio.autosave_gone', 'No autosaved work found.'), 'info'); bump(); return; }
+      if (!saved) { addToast(tr('studio.autosave_gone', 'No autosaved work found.'), 'info'); bump(); return; }
       _docRef.current = saved.doc;
       if (!Array.isArray(_docRef.current._redo)) _docRef.current._redo = [];
       setPageIndex(0);
       setView('edit'); clearSelection();
       stAnnounce(TT('studio.a11y_restored', 'Restored unsaved work'));
-      addToast(TT('studio.autosave_restored', '💾 Restored your unsaved work, including its process history.'), 'success');
+      addToast(tr('studio.autosave_restored', '💾 Restored your unsaved work, including its process history.'), 'success');
     };
 
     // ── in-editor crop ──
@@ -6394,7 +6401,7 @@
       var o = doc && id ? doc.objects.filter(function (x) { return x.id === id; })[0] : null;
       var safeSrc = o && o.src ? stSafeDataImage(o.src, ST_MAX_IMAGE_SRC_LENGTH) : '';
       if (!o || !safeSrc) { setCropId(null); return; }
-      if (!cropRect || cropRect.w < 0.02 || cropRect.h < 0.02) { addToast(TT('studio.crop_too_small', 'Drag a larger area to crop.'), 'info'); return; }
+      if (!cropRect || cropRect.w < 0.02 || cropRect.h < 0.02) { addToast(tr('studio.crop_too_small', 'Drag a larger area to crop.'), 'info'); return; }
       var rect = cropRect;
       var im = new Image();
       im.onload = function () {
@@ -6408,10 +6415,10 @@
           stScrubObjectSrc(_docRef.current, id, cropped);
           setCropId(null); setCropRect(null); bump();
           stAnnounce(TT('studio.a11y_cropped', 'Image cropped'));
-          addToast(TT('studio.cropped_ok', '✂ Image cropped — the trimmed pixels are removed, including from your saved file.'), 'success');
-        }).catch(function () { if (mountedRef.current) addToast(TT('studio.crop_failed', 'Could not crop the image.'), 'error'); });
+          addToast(tr('studio.cropped_ok', '✂ Image cropped — the trimmed pixels are removed, including from your saved file.'), 'success');
+        }).catch(function () { if (mountedRef.current) addToast(tr('studio.crop_failed', 'Could not crop the image.'), 'error'); });
       };
-      im.onerror = function () { if (mountedRef.current) addToast(TT('studio.crop_failed', 'Could not crop the image.'), 'error'); };
+      im.onerror = function () { if (mountedRef.current) addToast(tr('studio.crop_failed', 'Could not crop the image.'), 'error'); };
       im.src = safeSrc;
     };
     var setCropPreset = function (key) {
@@ -6704,7 +6711,7 @@
         commitFocusedField();
         var altFailures = stAltGate(_docRef.current.objects);
         if (altFailures.length) {
-          addToast(TT('studio.alt_gate_toast', '♿ Export blocked: every image needs alt text or an explicit "decorative" mark. The offenders are listed in the export panel.'), 'error');
+          addToast(tr('studio.alt_gate_toast', '♿ Export blocked: every image needs alt text or an explicit "decorative" mark. The offenders are listed in the export panel.'), 'error');
           setExportOpen(true);
           setPreflightIssueFilter('fix');
           setPreflightGuideIndex(0);
@@ -6739,7 +6746,7 @@
     };
     var exportHtml = gateOr(function () {
       download(new Blob([_stInjectExportCsp(stExportHtml(doc, exportLangOpts(doc)))], { type: 'text/html;charset=utf-8' }), safeName() + '.html');
-      addToast(TT('studio.exported_html', '📄 Accessible HTML downloaded — reading order and alt text ride along.'), 'success');
+      addToast(tr('studio.exported_html', '📄 Accessible HTML downloaded — reading order and alt text ride along.'), 'success');
     });
     var exportPng = gateOr(function () {
       var page = activePageIndex;
@@ -6766,9 +6773,9 @@
       var fallbackDownloadPrintHtml = function () {
         try {
           download(new Blob([html], { type: 'text/html;charset=utf-8' }), safeName(doc) + '-print.html');
-          addToast(TT('studio.print_fallback_downloaded', 'Print dialog was blocked — downloaded a printable HTML copy instead. Open it and press Ctrl+P to print or save as PDF.'), 'info');
+          addToast(tr('studio.print_fallback_downloaded', 'Print dialog was blocked — downloaded a printable HTML copy instead. Open it and press Ctrl+P to print or save as PDF.'), 'info');
         } catch (_) {
-          addToast(TT('studio.print_failed', 'Print was blocked in this environment — download the PNG or HTML instead.'), 'error');
+          addToast(tr('studio.print_failed', 'Print was blocked in this environment — download the PNG or HTML instead.'), 'error');
         }
       };
       var frame = document.createElement('iframe');
@@ -6789,7 +6796,7 @@
       };
       document.body.appendChild(frame);
       frame.srcdoc = html;
-      addToast(TT('studio.print_opening', '🖨️ Opening the print dialog — choose "Save as PDF" for a pixel-faithful copy. For accessibility, share the Tagged PDF.'), 'info');
+      addToast(tr('studio.print_opening', '🖨️ Opening the print dialog — choose "Save as PDF" for a pixel-faithful copy. For accessibility, share the Tagged PDF.'), 'info');
     });
     var exportPptx = gateOr(function () {
       return runExportJob('pptx', TT('studio.powerpoint_label', 'PowerPoint'), function (snapshot) {
@@ -6804,12 +6811,12 @@
     var exportWorksheet = function () {
       commitFocusedField();
       download(new Blob([JSON.stringify(stExportWorksheetData(doc), null, 2)], { type: 'application/json;charset=utf-8' }), safeName() + '.worksheet.json');
-      addToast(TT('studio.exported_worksheet', 'Worksheet data downloaded.'), 'success');
+      addToast(tr('studio.exported_worksheet', 'Worksheet data downloaded.'), 'success');
     };
     var exportWorksheetHtml = function () {
       commitFocusedField();
       download(new Blob([_stInjectExportCsp(stExportWorksheetHtml(doc, exportLangOpts(doc)))], { type: 'text/html;charset=utf-8' }), safeName() + '.worksheet.html');
-      addToast(TT('studio.exported_worksheet_html', '📝 Structured worksheet HTML downloaded — real questions and answer spaces.'), 'success');
+      addToast(tr('studio.exported_worksheet_html', '📝 Structured worksheet HTML downloaded — real questions and answer spaces.'), 'success');
     };
     var exportWorksheetPdf = function () {
       return runExportJob('worksheet-pdf', TT('studio.worksheet_pdf_label', 'Worksheet PDF'), function (snapshot) {
@@ -6820,7 +6827,7 @@
     var exportProcess = function () {
       commitFocusedField();
       download(new Blob([stExportProcessMarkdown(doc, role)], { type: 'text/markdown;charset=utf-8' }), safeName() + '.process.md');
-      addToast(TT('studio.exported_process', 'Process reflection downloaded.'), 'success');
+      addToast(tr('studio.exported_process', 'Process reflection downloaded.'), 'success');
     };
     var saveDoc = function () {
       commitFocusedField();
@@ -6828,13 +6835,13 @@
       var recent = stSaveRecentProject(doc);
       setRecentTick(function (n) { return n + 1; });
       flushRecovery(); // Retain recovery until the browser's download is safely in the user's hands.
-      addToast(TT('studio.project_download_started', 'Project download started. Keep this file to reopen and edit your design, including its process history.'), 'success');
-      if (!recent.ok) addToast(TT('studio.recent_save_failed', 'Recent-project shelf could not update, but your file downloaded.'), 'info');
+      addToast(tr('studio.project_download_started', 'Project download started. Keep this file to reopen and edit your design, including its process history.'), 'success');
+      if (!recent.ok) addToast(tr('studio.recent_save_failed', 'Recent-project shelf could not update, but your file downloaded.'), 'info');
     };
     var saveLinkedArtifact = function () {
       commitFocusedField();
       if (!hasLinkedActivityWorksheet) {
-        addToast('This document is not linked to an Activity worksheet.', 'info');
+        addToast(tr('studio.not_linked_activity_ws', 'This document is not linked to an Activity worksheet.'), 'info');
         return;
       }
       var resource = props.initialResource;
@@ -6852,27 +6859,27 @@
         });
       } catch (error) {
         setLinkedSaveState('conflict');
-        addToast('The worksheet could not be saved back to Activities. Reopen it and try again.', 'error');
+        addToast(tr('studio.ws_save_back_failed', 'The worksheet could not be saved back to Activities. Reopen it and try again.'), 'error');
         return;
       }
       if (result === false || (result && result.ok === false)) {
         setLinkedSaveState('conflict');
-        addToast('The worksheet was not saved back to Activities. Reopen it if the source changed.', 'error');
+        addToast(tr('studio.ws_save_back_conflict', 'The worksheet was not saved back to Activities. Reopen it if the source changed.'), 'error');
         return;
       }
       if (result && typeof result === 'object' && result.sourceRevision != null) {
         linkedRevisionRef.current = String(result.sourceRevision);
       }
       setLinkedSaveState('saved');
-      addToast('Worksheet changes saved back to Activities.', 'success');
+      addToast(tr('studio.ws_saved_back', 'Worksheet changes saved back to Activities.'), 'success');
     };
     var saveToPortfolio = function () {
       var result = stSavePortfolioArtifact(doc, { now: new Date().toISOString() });
       if (result.ok) {
         stAnnounce(TT('studio.portfolio_saved_a11y', 'Page Designer product saved to portfolio'));
-        addToast(TT('studio.portfolio_saved', 'Saved a read-only product card to AlloHaven Portfolio.'), 'success');
+        addToast(tr('studio.portfolio_saved', 'Saved a read-only product card to AlloHaven Portfolio.'), 'success');
       } else {
-        addToast(TT('studio.portfolio_unavailable', 'Portfolio save was not available in this browser.'), 'error');
+        addToast(tr('studio.portfolio_unavailable', 'Portfolio save was not available in this browser.'), 'error');
       }
     };
     var applyStyleKit = function (key) {
@@ -6881,14 +6888,14 @@
         return { type: 'object.update', target: p.id, patch: p.patch };
       }));
       dispatchGesture(ops, 'user', 'Apply style kit');
-      addToast(TT('studio.style_applied', 'Style kit applied') + ': ' + plan.name, 'success');
+      addToast(tr('studio.style_applied', 'Style kit applied') + ': ' + plan.name, 'success');
     };
     var onLoadFile = function (ev) {
       var f = ev.target.files && ev.target.files[0];
       ev.target.value = '';
       if (!f) return;
       if (typeof f.size === 'number' && f.size > 25 * 1024 * 1024) {
-        addToast(TT('studio.load_failed', 'Could not open: ') + 'file exceeds 25 MB limit', 'error');
+        addToast(tr('studio.load_failed', 'Could not open: ') + tr('studio.file_exceeds_25mb', 'file exceeds 25 MB limit'), 'error');
         return;
       }
       var r = new FileReader();
@@ -6897,14 +6904,14 @@
         try {
           var parsed = JSON.parse(e.target.result, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           var errs = stValidateDoc(parsed);
-          if (errs.length) { addToast(TT('studio.load_failed', 'Could not open: ') + errs[0], 'error'); return; }
+          if (errs.length) { addToast(tr('studio.load_failed', 'Could not open: ') + errs[0], 'error'); return; }
           _docRef.current = stCanonicalizeDoc(parsed);
           setPageIndex(0);
           setView('edit'); clearSelection(); bump();
-          addToast(TT('studio.loaded', '📂 Opened — process history intact.'), 'success');
-        } catch (_) { addToast(TT('studio.load_failed', 'Could not open: ') + 'not valid JSON', 'error'); }
+          addToast(tr('studio.loaded', '📂 Opened — process history intact.'), 'success');
+        } catch (_) { addToast(tr('studio.load_failed', 'Could not open: ') + tr('studio.not_valid_json', 'not valid JSON'), 'error'); }
       };
-      r.onerror = function () { if (mountedRef.current) addToast(TT('studio.load_failed', 'Could not open: ') + 'read failed', 'error'); };
+      r.onerror = function () { if (mountedRef.current) addToast(tr('studio.load_failed', 'Could not open: ') + tr('studio.read_failed', 'read failed'), 'error'); };
       r.onabort = function () {};
       r.readAsText(f);
     };
@@ -6913,11 +6920,11 @@
       ev.target.value = '';
       if (!f) return;
       var Zip = typeof window !== 'undefined' ? window.JSZip : null;
-      if (!Zip) { addToast(TT('studio.pptx_import_nolib', 'The import library is still loading — try again in a moment, or open Page Designer from the main app.'), 'error'); return; }
-      addToast(TT('studio.pptx_importing', '📽️ Importing the lesson deck…'), 'info');
+      if (!Zip) { addToast(tr('studio.pptx_import_nolib', 'The import library is still loading — try again in a moment, or open Page Designer from the main app.'), 'error'); return; }
+      addToast(tr('studio.pptx_importing', '📽️ Importing the lesson deck…'), 'info');
       stImportPptxFile(f, Zip, Date.now()).then(function (res) {
         if (!mountedRef.current) return;
-        if (!res || res.error) { addToast(TT('studio.pptx_import_failed', 'Could not import: ') + ((res && res.error) || 'unknown error'), 'error'); return; }
+        if (!res || res.error) { addToast(tr('studio.pptx_import_failed', 'Could not import: ') + ((res && res.error) || tr('studio.unknown_error', 'unknown error')), 'error'); return; }
         _docRef.current = res.doc;
         setPageIndex(0);
         setView('edit'); clearSelection(); bump();
@@ -6925,11 +6932,11 @@
         var skippedTotal = Object.keys(s.skipped).reduce(function (n, k) { return n + s.skipped[k]; }, 0);
         var parts = [s.slides + ' ' + TT('studio.pptx_slides', 'slides'), s.texts + ' ' + TT('studio.pptx_texts', 'text blocks'), s.images + ' ' + TT('studio.pptx_images', 'images')];
         if (skippedTotal) parts.push(skippedTotal + ' ' + TT('studio.pptx_skipped', 'not importable') + ' (' + Object.keys(s.skipped).map(function (k) { return k + ' ×' + s.skipped[k]; }).join(', ') + ')');
-        addToast('📽️ ' + TT('studio.pptx_imported', 'Lesson deck imported: ') + parts.join(' · '), skippedTotal ? 'info' : 'success');
-        addToast(TT('studio.pptx_activity_hint', 'Interactive features from Curipod, Nearpod, Pear Deck, or other presentation tools do not travel inside PowerPoint files. Recreate them as AlloFlow activities and launch them from the Live Dashboard.'), 'info');
-        if (s.altMissing) addToast('♿ ' + s.altMissing + ' ' + TT('studio.pptx_import_alt', 'imported image(s) arrived without alt text — export stays blocked until each gets a description or a decorative mark.'), 'info');
+        addToast('📽️ ' + tr('studio.pptx_imported', 'Lesson deck imported: ') + parts.join(' · '), skippedTotal ? 'info' : 'success');
+        addToast(tr('studio.pptx_activity_hint', 'Interactive features from Curipod, Nearpod, Pear Deck, or other presentation tools do not travel inside PowerPoint files. Recreate them as AlloFlow activities and launch them from the Live Dashboard.'), 'info');
+        if (s.altMissing) addToast('♿ ' + s.altMissing + ' ' + tr('studio.pptx_import_alt', 'imported image(s) arrived without alt text — export stays blocked until each gets a description or a decorative mark.'), 'info');
         stAnnounce(TT('studio.a11y_pptx_imported', 'PowerPoint imported') + ': ' + s.slides + ' ' + TT('studio.pptx_slides', 'slides'));
-      }).catch(function (err) { if (mountedRef.current) addToast(TT('studio.pptx_import_failed', 'Could not import: ') + ((err && err.message) || 'unknown'), 'error'); });
+      }).catch(function (err) { if (mountedRef.current) addToast(tr('studio.pptx_import_failed', 'Could not import: ') + ((err && err.message) || tr('studio.unknown_error', 'unknown error')), 'error'); });
     };
     // Moved below onImportPptxFile (var-use-before-assign scan): the effect
     // fires post-render so this was runtime-safe, but the scan keeps calls
@@ -7026,11 +7033,11 @@
     var openRecentProject = function (entry) {
       if (!entry || !entry.doc) return;
       var errs = stValidateDoc(entry.doc);
-      if (errs.length) { addToast(TT('studio.recent_invalid', 'That recent project could not be reopened.'), 'error'); return; }
+      if (errs.length) { addToast(tr('studio.recent_invalid', 'That recent project could not be reopened.'), 'error'); return; }
       _docRef.current = stCanonicalizeDoc(entry.doc);
       setPageIndex(0);
       setView('edit'); clearSelection(); bump();
-      addToast(TT('studio.recent_opened', 'Recent project opened.'), 'success');
+      addToast(tr('studio.recent_opened', 'Recent project opened.'), 'success');
     };
 
     if (!doc || view === 'templates') {
@@ -7442,20 +7449,20 @@
     var replaceText = function (ids) {
       var result = stReplaceTextInObjects(doc.objects, findQuery, replaceQuery, ids ? { ids: ids } : {});
       if (!result.patches.length) {
-        if (result.skippedLocked) addToast(TT('studio.replace_locked', 'Locked text was skipped. Unlock it before replacing.'), 'info');
-        else addToast(TT('studio.replace_none', 'No editable text matches were found.'), 'info');
+        if (result.skippedLocked) addToast(tr('studio.replace_locked', 'Locked text was skipped. Unlock it before replacing.'), 'info');
+        else addToast(tr('studio.replace_none', 'No editable text matches were found.'), 'info');
         return;
       }
       dispatchGesture(result.patches.map(function (item) { return { type: 'object.update', target: item.id, patch: item.patch }; }), 'user', 'Replace text');
       setFindResultIndex(0);
       stAnnounce(TT('studio.replace_done', 'Text replaced') + ': ' + result.matchCount);
-      addToast(TT('studio.replace_done', 'Text replaced') + ': ' + result.matchCount + ' ' + (result.matchCount === 1 ? TT('studio.find_match_one', 'match') : TT('studio.find_matches', 'matches')) + (result.skippedLocked ? ' - ' + result.skippedLocked + ' ' + TT('studio.replace_locked_skipped', 'locked block skipped') : ''), 'success');
+      addToast(tr('studio.replace_done', 'Text replaced') + ': ' + result.matchCount + ' ' + (result.matchCount === 1 ? tr('studio.find_match_one', 'match') : tr('studio.find_matches', 'matches')) + (result.skippedLocked ? ' - ' + result.skippedLocked + ' ' + tr('studio.replace_locked_skipped', 'locked block skipped') : ''), 'success');
     };
     var replaceCurrentText = function () {
       if (activeFindIndex < 0 || !findMatches[activeFindIndex]) return;
       var match = findMatches[activeFindIndex];
       var target = doc.objects.filter(function (o) { return o && o.id === match.id; })[0];
-      if (target && stIsLockedObject(target)) { addToast(TT('studio.replace_locked', 'Locked text was skipped. Unlock it before replacing.'), 'info'); return; }
+      if (target && stIsLockedObject(target)) { addToast(tr('studio.replace_locked', 'Locked text was skipped. Unlock it before replacing.'), 'info'); return; }
       replaceText([match.id]);
     };
     var replaceAllText = function () { replaceText(null); };
@@ -8395,11 +8402,11 @@
             ev.target.value = '';
             if (!f2) return;
             if (typeof f2.size === 'number' && f2.size > 20 * 1024 * 1024) {
-              addToast(TT('studio.image_too_large', 'Image exceeds the 20 MB safety limit.'), 'error');
+              addToast(tr('studio.image_too_large', 'Image exceeds the 20 MB safety limit.'), 'error');
               return;
             }
             if (/svg/i.test(String(f2.type || '')) || /\.svg$/i.test(String(f2.name || ''))) {
-              addToast(TT('studio.image_svg_blocked', 'SVG images are not allowed here. Use PNG, JPG, GIF, or WebP.'), 'error');
+              addToast(tr('studio.image_svg_blocked', 'SVG images are not allowed here. Use PNG, JPG, GIF, or WebP.'), 'error');
               return;
             }
             var startDoc2 = _docRef.current;
@@ -8407,14 +8414,14 @@
             r2.onload = function (e2) {
               stImportImageDataUrl(e2.target.result, 1600).then(function (src2) {
                 if (!mountedRef.current || _docRef.current !== startDoc2) return;
-                if (!src2) { addToast(TT('studio.image_import_failed', 'That file could not be imported as an image.'), 'error'); return; }
+                if (!src2) { addToast(tr('studio.image_import_failed', 'That file could not be imported as an image.'), 'error'); return; }
                 var liveReplace = _docRef.current && _docRef.current.objects ? _docRef.current.objects.filter(function (o) { return o && o.id === replaceId; })[0] : null;
                 var beforeReplaceImage = stAnalyzeDoc(_docRef.current);
                 dispatch({ type: 'object.update', target: replaceId, patch: stUploadedImagePatch(liveReplace, src2) }, 'import');
                 advancePreflightGuideAfter({ type: 'replace-image', targetId: replaceId, issueType: 'empty-image' }, beforeReplaceImage);
               });
             };
-            r2.onerror = function () { if (mountedRef.current) addToast(TT('studio.image_import_failed', 'That file could not be imported as an image.'), 'error'); };
+            r2.onerror = function () { if (mountedRef.current) addToast(tr('studio.image_import_failed', 'That file could not be imported as an image.'), 'error'); };
             r2.onabort = function () {};
             r2.readAsDataURL(f2);
           } }),
@@ -8604,6 +8611,7 @@
   AlloStudio.createHostActions = function createHostActions({
     t, addToast, createTypesetTaggedPdf, safeDownloadBlob, callImagen, callGeminiVision, callGemini, callGeminiImageEdit,
   }) {
+    var tr = function (k, fb) { try { var s = typeof t === 'function' ? t(k) : ''; return s && s !== k ? s : fb; } catch (_) { return fb; } };
     return {
       // Born-accessible tagged PDF (docs/studio_design.md §6): the studio's
       // reading-order HTML rides the SAME typeset tagged-PDF path the
@@ -8613,13 +8621,13 @@
           try {
               const _result = await createTypesetTaggedPdf({ accessibleHtml: html }, { title: title || 'Page Designer document', lang: (_stOpts && _stOpts.lang) || 'en', subject: 'Created in Page Designer (AlloStudio) and tagged for accessibility by AlloFlow' });
               const _bytes = _result && _result.bytes ? _result.bytes : _result;
-              if (!_bytes) { addToast(t('toasts.tagged_pdf_generation_returned_bytes') || 'Tagged PDF generation returned no bytes.', 'error'); return false; }
+              if (!_bytes) { addToast(tr('toasts.tagged_pdf_generation_returned_bytes', 'Tagged PDF generation returned no bytes.'), 'error'); return false; }
               const _rt = (_result && _result.roundTrip) || null;
-              if (_rt && _rt.ok === false) { addToast('⚠ ' + (t('toasts.typeset_failed_check') || 'The tagged PDF failed its post-save structure check — use the HTML export instead.'), 'error'); return false; }
+              if (_rt && _rt.ok === false) { addToast('⚠ ' + tr('toasts.typeset_failed_check', 'The tagged PDF failed its post-save structure check — use the HTML export instead.'), 'error'); return false; }
               safeDownloadBlob(new Blob([_bytes], { type: 'application/pdf' }), (title || 'allostudio').replace(/[^\w\u00C0-\uFFFF -]+/g, '').trim().replace(/ +/g, '_') + '-tagged.pdf');
               return true;
           } catch (err) {
-              addToast((t('toasts.tagged_pdf_failed') || 'Tagged PDF failed: ') + (err?.message || 'unknown error'), 'error');
+              addToast(tr('toasts.tagged_pdf_failed', 'Tagged PDF failed: ') + (err?.message || tr('studio.unknown_error', 'unknown error')), 'error');
               return false;
           }
       },

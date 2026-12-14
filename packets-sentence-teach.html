@@ -15,6 +15,7 @@
 <script src="packets-page.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_handoff.js" defer></script>
+<script src="packets_family_note.js" defer></script>
 <script src="packets_sentence_teach_studio.js" defer></script>
 </head>
 <body>
@@ -74,6 +75,11 @@
       <div class="field">
         <label for="se-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
         <input type="text" id="se-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+        <div class="actions" data-roster-picker="1" data-roster-target="se-learner" data-roster-status="se-setup-status">
+          <button type="button" class="btn btn-small" data-roster-load="1">Load code-name roster (.txt / .json)</button>
+          <input type="file" data-roster-file="1" accept=".txt,.json,text/plain,application/json" hidden aria-label="Code-name roster file">
+          <div class="actions" data-roster-chips="1" role="group" aria-label="Roster code-name chips (pick up to 6)" hidden></div>
+        </div>
       </div>
       <div class="field">
         <label for="se-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
@@ -87,6 +93,7 @@
       <div class="actions">
         <button type="button" class="btn btn-primary" id="se-start">Start live sentence lesson</button>
         <button type="button" class="btn" id="se-print-sheet">Download printable worksheet &amp; key (.html)</button>
+        <button type="button" class="btn" id="se-open-offline-quiz">Offline / paper exit ticket</button>
         <button type="button" class="btn" id="se-load-firmup">Open saved firm-up file (.json)</button>
         <input type="file" id="se-firmup-file" accept=".json,application/json" hidden aria-label="Saved Sentence Building firm-up file">
       </div>
@@ -100,7 +107,12 @@
           <span id="se-progress" class="se-badge">1 of 3</span>
           <span id="se-tag" class="se-badge se-badge-soft" hidden></span>
         </div>
-        <button type="button" class="btn" id="se-board-toggle" aria-pressed="false">Board mode (B)</button>
+        <div class="se-board-tools">
+          <button type="button" class="btn" id="se-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="se-board-toggle" aria-pressed="false">Board mode (B)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="se-live" data-speak-targets="se-prompt,se-kernel" aria-pressed="false">Read aloud (S)</button>
+          <div data-pace-timer="1" data-pace-live="se-live" role="group" aria-label="Small-group pacing timer"></div>
+        </div>
       </div>
 
       <div class="se-stage-card" role="region" aria-live="polite" aria-label="Active sentence building card">
@@ -159,13 +171,18 @@
       <div id="se-still-box" class="se-firmup-box" hidden>
         <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
         <p id="se-still-list"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="se-reteach-missed">Re-teach missed stems now</button>
+        </div>
       </div>
+      <div id="se-group-breakdown" data-small-group-breakdown="1" hidden></div>
 
       <h3>Leave a mark in Results</h3>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="se-save-csv">Save writing record (.csv)</button>
         <button type="button" class="btn" id="se-open-results">Open in Add up results</button>
         <button type="button" class="btn" id="se-send-sheets">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="se-copy-summary" data-copy-summary="1" data-summary-studio="Sentence Building &amp; Combining" data-summary-learners="se-learner" data-summary-lead="se-done-lead" data-summary-stats="se-stats" data-summary-missed="se-still-list" data-summary-status="se-done-status">Copy session note (code names)</button>
         <button type="button" class="btn" id="se-save-firmup">Save firm-up file (.json)</button>
       </div>
 
@@ -175,6 +192,10 @@
         <a class="btn" href="packets-vocab-teach.html">Teach unit Vocabulary</a>
         <a class="btn" href="packets-fluency-teach.html">Teach Fluency &amp; Echo Reading</a>
         <button type="button" class="btn" id="se-done-sheet">Download printable worksheet &amp; key (.html)</button>
+        <button type="button" class="btn" id="se-done-family-note">Download family practice note (.html)</button>
+        <button type="button" class="btn" id="se-done-open-form">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="se-done-offline-quiz">Offline / paper exit ticket</button>
+        <a class="btn" id="se-done-lesson-block" href="packets-lesson-block.html#preset=literacy_k3_20">Run 20-min Lesson Block</a>
       </div>
       <p id="se-done-status" class="hint" role="status" aria-live="polite"></p>
       <div class="actions">

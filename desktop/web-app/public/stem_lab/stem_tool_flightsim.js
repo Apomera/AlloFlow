@@ -16455,6 +16455,8 @@ function getFlightCityLayout(city) {
           } catch (e) {
             // The observations remain available when a browser cannot start
             // the file. Retry uses a fresh request and the current owner.
+            started = false;
+            console.warn('[FlightSim] observation CSV export failed:', e && e.name || 'Error');
           } finally {
             if (resource.anchor) { try { resource.anchor.remove(); } catch (e) {} resource.anchor = null; }
             if (started) resource.timer = window.setTimeout(function() { releaseObservationExport(resource); }, 1000);
@@ -17230,7 +17232,7 @@ function getFlightCityLayout(city) {
       selectedCityRef.current = selectedCity;
       useEffect(function() {
         var alive = true, database;
-        try { database = window.indexedDB; } catch (e) {}
+        try { database = window.indexedDB; } catch (e) { database = null; console.warn('[FlightSim] IndexedDB access unavailable:', e && e.name || 'Error'); }
         var loader = createFlightCityLoader({
           fetch: typeof window.fetch === 'function' ? window.fetch.bind(window) : null,
           cache: createFlightCityCache(database), builtinPacks: FLIGHT_CITY_DISTRICTS,
@@ -29342,7 +29344,7 @@ function getFlightCityLayout(city) {
             lfo.start();
             sh.lfo = lfo;
             sh.lfoGain = lfoGain;
-          } catch(e) {}
+          } catch(e) { sh.active = false; }
         } else if (!stalling && sh.active) {
           try {
             // Disconnect every node — not just osc/lfo. The gain and
@@ -29357,7 +29359,7 @@ function getFlightCityLayout(city) {
             if (sh.gain)    { sh.gain.disconnect();                     sh.gain   = null; }
             if (sh.lfoGain) { sh.lfoGain.disconnect();                  sh.lfoGain = null; }
             sh.active = false;
-          } catch(e) {}
+          } catch(e) { sh.osc = null; sh.lfo = null; sh.gain = null; sh.lfoGain = null; sh.active = false; }
         }
       };
 
@@ -35095,6 +35097,8 @@ function getFlightCityLayout(city) {
               } catch (e) {
                 // Keep the review and its evidence available when the browser
                 // cannot start a download; the same control can safely retry.
+                started = false;
+                console.warn('[FlightSim] journal JSON export failed:', e && e.name || 'Error');
               } finally {
                 if (resource.anchor) { try { resource.anchor.remove(); } catch (e) {} resource.anchor = null; }
                 if (started) resource.timer = window.setTimeout(function() { releaseJournalExport(resource); }, 1000);
@@ -37935,6 +37939,8 @@ function getFlightCityLayout(city) {
             } catch (e) {
               // A browser can refuse a download. Keep the activity and drafts
               // available so the learner can retry without losing their work.
+              started = false;
+              console.warn('[FlightSim] stall investigation export failed:', e && e.name || 'Error');
             } finally {
               if (resource.anchor) { try { resource.anchor.remove(); } catch (e) {} resource.anchor = null; }
               if (started) resource.timer = window.setTimeout(function() { releaseInvestigationExport(resource); }, 1000);

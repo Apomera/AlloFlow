@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { readEmbeddedManifest } = require('../dev-tools/build_browser_delivery_manifest.cjs');
@@ -37,24 +38,23 @@ function harness(file, { desktop = false, fallback = true } = {}) {
     _upgradeAIBackend: () => { upgrades++; },
   });
   vm.runInContext(policy + '\nconst __alloBrowserDelivery = _alloCreateBrowserDeliveryPolicy(manifest, options);\nvar moduleFallbackUrl = url => __alloBrowserDelivery.fallbackUrl(url);', context);
-  const start = source.indexOf('    const __alloLoadModuleNow = (name, url) => {');
-  const end = source.indexOf('    const loadModule = (name, url) => {', start);
-  if (start < 0 || end < start) throw new Error('Missing actual core loader');
+  const start = indexOfOrThrow(source, '    const __alloLoadModuleNow = (name, url) => {');
+  const end = indexOfOrThrow(source, '    const loadModule = (name, url) => {', { from: start });
   vm.runInContext(source.slice(start, end) + '\nthis.load = __alloLoadModuleNow;', context);
-  const configStart = source.indexOf('function configurePlugin(s, mod, attempt)');
-  const configEnd = source.indexOf('function attach(api)', configStart);
+  const configStart = indexOfOrThrow(source, 'function configurePlugin(s, mod, attempt)');
+  const configEnd = indexOfOrThrow(source, 'function attach(api)', { from: configStart });
   vm.runInContext(fs.readFileSync('hub_plugin_loader_module.js', 'utf8'), context);
   vm.runInContext(source.slice(configStart, configEnd) +
     '\nthis.loadPlugin = window.AlloModules.HubPluginLoader.create({label, states, publicState, syncLoadingFlag, fireProgress, configurePlugin}).load;', context);
-  const aiStart = source.lastIndexOf('    (function() {', source.indexOf('// The hosted/desktop shell loads this bridge'));
-  const aiEnd = source.indexOf("    loadModule('AlloData',", aiStart);
-  if (aiStart < 0 || aiEnd < aiStart) throw new Error('Missing actual AI loader');
+  const aiStart = source.lastIndexOf('    (function() {', indexOfOrThrow(source, '// The hosted/desktop shell loads this bridge'));
+  if (aiStart < 0) throw new Error('Missing actual AI loader');
+  const aiEnd = indexOfOrThrow(source, "    loadModule('AlloData',", { from: aiStart });
   const runAi = () => vm.runInContext(source.slice(aiStart, aiEnd), context);
-  const optionalStart = source.indexOf('      window.__loadPiperTTS = async () => {');
-  const optionalEnd = source.indexOf('      // Kokoro is intentionally opt-in', optionalStart);
+  const optionalStart = indexOfOrThrow(source, '      window.__loadPiperTTS = async () => {');
+  const optionalEnd = indexOfOrThrow(source, '      // Kokoro is intentionally opt-in', { from: optionalStart });
   vm.runInContext(source.slice(optionalStart, optionalEnd), context);
-  const ttsStart = source.indexOf('        const loadTTSScript = (url) =>');
-  const ttsEnd = source.indexOf('        await loadTTSScript(', ttsStart);
+  const ttsStart = indexOfOrThrow(source, '        const loadTTSScript = (url) =>');
+  const ttsEnd = indexOfOrThrow(source, '        await loadTTSScript(', { from: ttsStart });
   vm.runInContext(source.slice(ttsStart, ttsEnd) + '\nthis.loadTTSScript = loadTTSScript;', context);
   const optional = kind => kind === 'piper' ? window.__loadPiperTTS() : kind === 'kokoro'
     ? context.loadTTSScript(context.pluginCdnBase + 'kokoro_tts_loader.js?v=fixture')

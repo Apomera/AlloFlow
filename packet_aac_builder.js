@@ -1457,7 +1457,7 @@
     var scanStatusLine = el('p', { class: 'aac-scan-status', hidden: true, 'data-aac-scan-status': '' });
 
     var onScanKey = function (ev) {
-      if (!scan.active || disposed || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      if (!scan.active || disposed || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
       if (ev.key === 'Escape' || ev.key === 'Esc') {
         ev.preventDefault();
         ev.stopPropagation();
@@ -1851,10 +1851,21 @@
     paintStats();
     updateVoiceBanner();
 
+    var onPageHide = function () {
+      stopScan(false);
+      stopSpeech();
+    };
+    if (win && typeof win.addEventListener === 'function') {
+      win.addEventListener('pagehide', onPageHide);
+    }
+
     var cleanup = function () {
       disposed = true;
       stopScan(false);
       stopSpeech();
+      if (win && typeof win.removeEventListener === 'function') {
+        try { win.removeEventListener('pagehide', onPageHide); } catch (_) {}
+      }
       if (syn && typeof syn.removeEventListener === 'function') {
         try { syn.removeEventListener('voiceschanged', onVoicesChanged); } catch (_) {}
       }

@@ -2,6 +2,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const renderer = readFileSync('stem_lab/universe_flight_scene.js', 'utf8');
 const ui = readFileSync('stem_lab/stem_tool_universe.js', 'utf8');
@@ -44,12 +45,13 @@ describe('Finite dust on the distant neighborhood band', () => {
   it('limits the added shader column to existing distant-band records and skips zero-length rays', () => {
     const exposed = {}; new Function('window', renderer.replace('global.UniverseFlight = {', 'global.__depthShader = VERTEX; global.UniverseFlight = {'))(exposed);
     const shader = exposed.__depthShader;
-    const outer = shader.indexOf('if (u_galacticBand > 0.5 && isCloud > 0.5 && a_size > 600.0 && a_size < 1600.0)'), radial = shader.indexOf('if (sourceRadius > 16000.0 && sourceRadius < 50000.0)', outer);
-    const bandDust = shader.indexOf('if (u_dust > 0.5 && distance > 0.00001) v_dustTransmission = stellarDust(n,distance);', radial);
+    const outer = indexOfOrThrow(shader, 'if (u_galacticBand > 0.5 && isCloud > 0.5 && a_size > 600.0 && a_size < 1600.0)', { file: 'stem_lab/universe_flight_scene.js' });
+    const radial = indexOfOrThrow(shader, 'if (sourceRadius > 16000.0 && sourceRadius < 50000.0)', { file: 'stem_lab/universe_flight_scene.js', from: outer });
+    const bandDust = indexOfOrThrow(shader, 'if (u_dust > 0.5 && distance > 0.00001) v_dustTransmission = stellarDust(n,distance);', { file: 'stem_lab/universe_flight_scene.js', from: radial });
     expect(outer).toBeGreaterThan(0); expect(radial).toBeGreaterThan(outer); expect(bandDust).toBeGreaterThan(radial);
-    expect(bandDust).toBeLessThan(shader.indexOf('vec3 bandSource', radial));
-    expect(shader.slice(bandDust).indexOf('v_color = mix(sourceColor*v_dustTransmission,tint*transmittedPeak,abs(shift))')).toBeGreaterThan(0);
-    expect(shader.indexOf('float D = u_gamma * (1.0 + u_beta * n.z)')).toBeLessThan(bandDust);
+    expect(bandDust).toBeLessThan(indexOfOrThrow(shader, 'vec3 bandSource', { file: 'stem_lab/universe_flight_scene.js', from: radial }));
+    expect(indexOfOrThrow(shader, 'v_color = mix(sourceColor*v_dustTransmission,tint*transmittedPeak,abs(shift))', { file: 'stem_lab/universe_flight_scene.js', from: bandDust })).toBeGreaterThan(bandDust);
+    expect(indexOfOrThrow(shader, 'float D = u_gamma * (1.0 + u_beta * n.z)', { file: 'stem_lab/universe_flight_scene.js' })).toBeLessThan(bandDust);
   });
 });
 
@@ -59,13 +61,14 @@ describe('Depth-view source and flight preservation', () => {
     // LF, while a Windows work tree can hold CRLF lines. The old pins were taken
     // from a CRLF work tree, so they could never match on CI.
     const lf = renderer.replace(/\r\n/g, '\n');
-    const prefix = lf.slice(0, lf.indexOf('  var VERTEX = ['));
+    const prefix = lf.slice(0, indexOfOrThrow(lf, '  var VERTEX = [', { file: 'stem_lab/universe_flight_scene.js' }));
     // Updated after Wave 36 SSR/null/prototype/cleanup hardening (catalogs, dust, clocks, shaders unchanged).
     expect(hash(prefix)).toBe('6e0ada324ec010d23857fc2efc53480868931732caa2d6c0bf3e9263b3f8690f');
     // Resolved stellar shading has its own appearance tests. Preserve other
     // fragment, dust, resource, navigation and physical-clock line from 75.
-    const suffix = lf.slice(lf.indexOf('  var FRAGMENT = ['));
-    const coronaStart = suffix.indexOf("    '  float corona = 0.0;',"), coronaEnd = suffix.indexOf("    '  float arches = 0.0;',", coronaStart);
+    const suffix = sliceBetween(lf, '  var FRAGMENT = [', null, { file: 'stem_lab/universe_flight_scene.js' });
+    const coronaStart = indexOfOrThrow(suffix, "    '  float corona = 0.0;',", { file: 'stem_lab/universe_flight_scene.js' });
+    const coronaEnd = indexOfOrThrow(suffix, "    '  float arches = 0.0;',", { file: 'stem_lab/universe_flight_scene.js', from: coronaStart });
     expect(coronaStart).toBeGreaterThan(0); expect(coronaEnd).toBeGreaterThan(coronaStart);
     expect(hash(suffix.slice(0, coronaStart))).toBe('0dc556370021c865710e1d56a524f7ac7c99ff9cdb1a2c2e6492fc77a84206a1');
     expect(hash(suffix.slice(coronaEnd))).toBe('3759686bf2acc688ebb793436ad60e7aed356282649235963519d3ce7ca7dac7');
@@ -84,8 +87,9 @@ describe('Depth-view source and flight preservation', () => {
   });
 });
 
-const fitStart = ui.indexOf('  function universeFlightDockBodySpace('), start = ui.indexOf('  function UniverseFlightJourneyCheckpoint('), end = ui.indexOf('  function UniverseFlightInViewDestinations(', start);
-if (fitStart < 0 || start < fitStart || end < start) throw new Error('Journey checkpoint component unavailable');
+const fitStart = indexOfOrThrow(ui, '  function universeFlightDockBodySpace(', { file: 'stem_lab/stem_tool_universe.js' });
+const start = indexOfOrThrow(ui, '  function UniverseFlightJourneyCheckpoint(', { file: 'stem_lab/stem_tool_universe.js', from: fitStart });
+const end = indexOfOrThrow(ui, '  function UniverseFlightInViewDestinations(', { file: 'stem_lab/stem_tool_universe.js', from: start });
 const componentSource = ui.slice(fitStart, end);
 const checkpoint = vm.runInNewContext(componentSource + '\nUniverseFlightJourneyCheckpoint;', {
   Object, document,

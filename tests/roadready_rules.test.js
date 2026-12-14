@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 // The two copies that are actually served:
 //   stem_lab/…                       -> the CDN (web + Canvas)
@@ -55,7 +56,7 @@ function extractRoadReadyFallbacks(src) {
 }
 
 function arrayBlock(src, declaration) {
-  const start = src.indexOf(declaration);
+  const start = indexOfOrThrow(src, declaration);
   expect(start).toBeGreaterThanOrEqual(0);
   const end = src.indexOf('\n  ];', start);
   expect(end).toBeGreaterThan(start);
@@ -63,7 +64,7 @@ function arrayBlock(src, declaration) {
 }
 
 function viewBlock(src, view) {
-  const start = src.indexOf(`if (view === '${view}')`);
+  const start = indexOfOrThrow(src, `if (view === '${view}')`);
   expect(start).toBeGreaterThanOrEqual(0);
   const next = src.indexOf("\n      if (view === '", start + 1);
   return src.slice(start, next === -1 ? src.length : next);
@@ -73,7 +74,7 @@ function viewBlock(src, view) {
 // at render scope and feeds both the menu and the Help Hub, so feature-card
 // assertions read it from wherever it lives rather than from the helpHub branch.
 function catalogBlock(src) {
-  const start = src.indexOf('var features = [');
+  const start = indexOfOrThrow(src, 'var features = [');
   expect(start).toBeGreaterThanOrEqual(0);
   const goals = src.indexOf('var goals = [', start);
   expect(goals).toBeGreaterThan(start);
@@ -82,7 +83,7 @@ function catalogBlock(src) {
 }
 
 function windowAfter(text, needle, chars = 1600) {
-  const start = text.indexOf(needle);
+  const start = indexOfOrThrow(text, needle);
   expect(start).toBeGreaterThanOrEqual(0);
   return text.slice(start, start + chars);
 }
@@ -1382,8 +1383,8 @@ describe('RoadReady rules-of-road content', () => {
     for (const relPath of ROADREADY_FILES) {
       const src = readRoadReady(relPath);
       const block = viewBlock(src, 'signsView');
-      const libraryStart = block.indexOf('var signLibrary = [');
-      const libraryEnd = block.indexOf('var selCat', libraryStart);
+      const libraryStart = indexOfOrThrow(block, 'var signLibrary = [');
+      const libraryEnd = indexOfOrThrow(block, 'var selCat', { from: libraryStart });
       const library = block.slice(libraryStart, libraryEnd);
       const entries = library.match(/\{ cat: /g) || [];
 
@@ -1395,7 +1396,7 @@ describe('RoadReady rules-of-road content', () => {
       expect(block).toContain('correctPos: choiceIndices.indexOf(correctIdx)');
 
       for (const name of SIGN_LIBRARY_ITEMS) {
-        const namePos = library.indexOf(name);
+        const namePos = indexOfOrThrow(library, name);
         const sign = library.slice(Math.max(0, namePos - 180), namePos + 1200);
 
         expect(namePos).toBeGreaterThanOrEqual(0);
@@ -1430,8 +1431,8 @@ describe('RoadReady rules-of-road content', () => {
   it('keeps scenario parking configs wired to playable RoadReady views', () => {
     for (const relPath of ROADREADY_FILES) {
       const src = readRoadReady(relPath);
-      const parkingStart = src.indexOf('var PARKING_SCENARIOS = {');
-      const parkingEnd = src.indexOf('function ScenarioParkingMode', parkingStart);
+      const parkingStart = indexOfOrThrow(src, 'var PARKING_SCENARIOS = {');
+      const parkingEnd = indexOfOrThrow(src, 'function ScenarioParkingMode', { from: parkingStart });
       const parkingBlock = src.slice(parkingStart, parkingEnd);
 
       expect(parkingStart).toBeGreaterThanOrEqual(0);
@@ -1487,7 +1488,7 @@ describe('RoadReady rules-of-road content', () => {
 
       for (const hazard of HAZARD_EVENTS) {
         const needle = `type: '${hazard.type}', reactionLimit: ${hazard.reactionLimit}`;
-        const pos = block.indexOf(needle);
+        const pos = indexOfOrThrow(block, needle);
         const event = block.slice(Math.max(0, pos - 260), pos + needle.length + 80);
 
         expect(pos).toBeGreaterThanOrEqual(0);
@@ -1570,8 +1571,8 @@ describe('RoadReady rules-of-road content', () => {
     for (const relPath of ROADREADY_FILES) {
       const src = readRoadReady(relPath);
       const block = viewBlock(src, 'dailyChallenge');
-      const poolStart = block.indexOf('var dailyPool = [');
-      const poolEnd = block.indexOf('var todayChallenge', poolStart);
+      const poolStart = indexOfOrThrow(block, 'var dailyPool = [');
+      const poolEnd = indexOfOrThrow(block, 'var todayChallenge', { from: poolStart });
       const pool = block.slice(poolStart, poolEnd);
       const entries = pool.match(/\{ icon: /g) || [];
 
@@ -1640,7 +1641,7 @@ describe('RoadReady rules-of-road content', () => {
         // copy for translation pushed correctIdx out of it; widening the count
         // then let the window reach into the following entry and borrow ITS
         // fields, which made this assertion pass with the field deleted.
-        const from = gameBlock.indexOf(`id: '${id}'`);
+        const from = indexOfOrThrow(gameBlock, `id: '${id}'`);
         expect(from).toBeGreaterThanOrEqual(0);
         const nextId = gameBlock.slice(from + 1).search(/\bid: '[a-z_]+'/);
         const light = gameBlock.slice(from, nextId === -1 ? undefined : from + 1 + nextId);
@@ -2434,7 +2435,7 @@ describe('RoadReady visual geometry invariants', () => {
     expect(src).toContain('var hudTopStackY = Math.max(72, Math.ceil(H * 0.14))');
     expect(src).toContain('var signX = W - 70, signY2 = hudTopStackY');
     expect(src).toContain('var compassY = mirrorY + Math.max(4, mirrorH - 20)');
-    const drawHud = src.slice(src.indexOf('var drawHUD = function'), src.indexOf('// ── Main render loop'));
+    const drawHud = sliceBetween(src, 'var drawHUD = function', '// ── Main render loop');
     expect(drawHud).not.toMatch(/\bs3\b/);
   });
 });

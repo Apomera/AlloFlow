@@ -231,7 +231,7 @@ window.StemLab = window.StemLab || {
       return null;
     }
     if (!_tlAC) {
-      try { _tlAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) {}
+      try { _tlAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { _tlAC = null; }
     }
     if (_tlAC && _tlAC.state === 'suspended') { try { _tlAC.resume(); } catch (e) {} }
     return _tlAC;
@@ -2976,7 +2976,7 @@ window.StemLab = window.StemLab || {
             payload: _tlSafeAssignPlain({ severity: 'high' }, l1Buf || {}, { toolId: 'throwlab', source: src, layer: 'L1', context: norm.slice(0, 100), aiGenerated: false })
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[ThrowLab] L1 safety check failed:', e && e.name || 'Error'); }
     }
     // Layer 2: scanForCrisis across SelHub / __alloShared / window (isolated try/catch per namespace & call)
     var l2Fns = [];
@@ -3063,7 +3063,7 @@ window.StemLab = window.StemLab || {
     }
     if (!finalRes) finalRes = nudge || { action: 'continue', flagged: false, crisis: false, isCrisis: false, nudge: false, severity: 'none', tier: 'none', layer: 'none', message: '', payload: null };
     if (finalRes.flagged && typeof onSafetyFlag === 'function' && finalRes.payload) {
-      try { onSafetyFlag(finalRes.payload); } catch (_) {}
+      try { onSafetyFlag(finalRes.payload); } catch (e) { console.warn('[ThrowLab] safety flag callback failed:', e && e.name || 'Error'); }
     }
     return finalRes;
   }
@@ -3088,17 +3088,17 @@ window.StemLab = window.StemLab || {
           return v;
         }
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[ThrowLab] safety tier storage read failed:', e && e.name || 'Error'); }
     return '';
   }
   function _tlWritePersistedCrisis(profileId, tier) {
     var k = _tlCrisisStorageKey(profileId);
     if (tier === 'critical' || tier === 'high') {
       _tlMemCrisisTier[k] = tier;
-      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (_) {}
+      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (e) { console.warn('[ThrowLab] safety tier storage write failed:', e && e.name || 'Error'); }
     } else {
       delete _tlMemCrisisTier[k];
-      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (_) {}
+      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (e) { console.warn('[ThrowLab] safety tier storage clear failed:', e && e.name || 'Error'); }
     }
   }
   function _tlClearPersistedCrisis(profileId) {
@@ -3121,13 +3121,13 @@ window.StemLab = window.StemLab || {
         _tlMemXpLocks[k] = true;
         return true;
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[ThrowLab] XP lock storage read failed:', e && e.name || 'Error'); }
     return false;
   }
   function _tlMarkW44XpLock(profileId, labId, setToolData) {
     var k = _tlW44XpKey(profileId, labId);
     _tlMemXpLocks[k] = true;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (e) { console.warn('[ThrowLab] XP lock storage write failed:', e && e.name || 'Error'); }
     if (typeof setToolData === 'function') {
       setToolData(function (prev) {
         var safePrev = _tlSafeAssignPlain(prev);
@@ -3745,7 +3745,7 @@ window.StemLab = window.StemLab || {
         try {
           var winSt = (typeof window !== 'undefined' && window.__alloflowThrowLab) || null;
           var lsSt = null;
-          try { lsSt = JSON.parse(localStorage.getItem('throwlab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (e) {}
+          try { lsSt = typeof localStorage !== 'undefined' ? JSON.parse(localStorage.getItem('throwlab.state.v1') || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) : null; } catch (e) { lsSt = null; console.warn('[ThrowLab] persisted state JSON parse failed:', e && e.name || 'Error'); }
           var seed = winSt || lsSt || null;
           if (seed && typeof seed === 'object' && seed.pitchLocker && !d.pitchLocker) {
             setLabToolData(function (prev) {
@@ -3754,7 +3754,7 @@ window.StemLab = window.StemLab || {
               return sp;
             });
           }
-        } catch (e) {}
+        } catch (e) { console.warn('[ThrowLab] state hydration failed:', e && e.name || 'Error'); }
       }
 
       // First-strike celebration state — fires when a pitch type is thrown for

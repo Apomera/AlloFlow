@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 
@@ -24,8 +25,8 @@ const MODULE = read('student_analytics_module.js');
 
 /** Execute the real passage builder. */
 function loadBuilder() {
-  const start = MODULE.indexOf('const DECODABLE_ORF_FRAMES');
-  const end = MODULE.indexOf('const handleLaunchDecodableORF');
+  const start = indexOfOrThrow(MODULE, 'const DECODABLE_ORF_FRAMES');
+  const end = indexOfOrThrow(MODULE, 'const handleLaunchDecodableORF');
   expect(start, 'builder not found').toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
   const body = MODULE.slice(start, end);
@@ -35,12 +36,12 @@ function loadBuilder() {
 
 /** Execute the real norm-mapping guard (it reads the shared AlloSheet measure table). */
 function loadProbeTypeAndScore() {
-  const start = MODULE.indexOf('var _probeTypeAndScore = function');
-  const end = MODULE.indexOf('var _internals', start);
+  const start = indexOfOrThrow(MODULE, 'var _probeTypeAndScore = function');
+  const end = indexOfOrThrow(MODULE, 'var _internals', { from: start });
   expect(start, '_probeTypeAndScore not found').toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
-  const mStart = MODULE.indexOf('var SA_ALLOSHEET_MEASURES = {');
-  const mEnd = MODULE.indexOf('function saAlloSheetGrade', mStart);
+  const mStart = indexOfOrThrow(MODULE, 'var SA_ALLOSHEET_MEASURES = {');
+  const mEnd = indexOfOrThrow(MODULE, 'function saAlloSheetGrade', { from: mStart });
   expect(mStart, 'measure table not found').toBeGreaterThan(0);
   expect(mEnd).toBeGreaterThan(mStart);
   const body = MODULE.slice(mStart, mEnd) + MODULE.slice(start, end);
@@ -152,7 +153,7 @@ describe('the score never touches grade-level machinery', () => {
   });
 
   it('saves under its own activity id, into probeHistory', () => {
-    const idx = MODULE.indexOf("activity: 'orf_decodable'");
+    const idx = indexOfOrThrow(MODULE, "activity: 'orf_decodable'");
     expect(idx).toBeGreaterThan(0);
     expect(MODULE.slice(idx - 400, idx)).toMatch(/saveProbeResult\(mathProbeStudent/);
   });

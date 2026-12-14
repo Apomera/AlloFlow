@@ -11,6 +11,7 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { parse } = require('@babel/parser');
@@ -160,11 +161,9 @@ afterEach(() => {
 // a one-line closure over `t` that calls the file-level _builderSafeT. This returns both real definitions as
 // source, to prepend to a callback evaluated on its own (builderText reads the `t` the callback is given).
 function builderTextScopeFrom(previewSource) {
-  const safeTStart = previewSource.indexOf('function _builderSafeT(tFn, key, english, params) {');
-  const safeTEnd = previewSource.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
-  const textStart = previewSource.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
-  if (safeTStart < 0 || safeTEnd < 0 || textStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
-  return previewSource.slice(safeTStart, safeTEnd) + '\n' + previewSource.slice(textStart, previewSource.indexOf('\n', textStart)) + '\n';
+  const safeT = sliceBetween(previewSource, 'function _builderSafeT(tFn, key, english, params) {', '\nfunction ExportPreviewView(props) {', { file: 'view_export_preview_source.jsx' });
+  const textLine = sliceBetween(previewSource, 'const builderText = (key, english, params) => _builderSafeT(t, key, english, params);', '\n', { file: 'view_export_preview_source.jsx' });
+  return safeT + '\n' + textLine + '\n';
 }
 // Host translator for those callbacks: no string registered, so builderText uses its English fallback.
 const hostT = (key) => key;
@@ -1008,14 +1007,10 @@ describe('Wave 34 · Submission Inbox Feedback/Grading/CSV & Mirror Parity', () 
     window.callGemini = vi.fn(async () => '{}');
 
     // gradeRow derives a teacher anchor's status through the file-level siScoreToStatus: lift the real one.
-    const scoreStatusStart = inboxSrc.indexOf('function siScoreToStatus(score) {');
-    const scoreStatusEnd = inboxSrc.indexOf('\nfunction ', scoreStatusStart + 10);
-    if (scoreStatusStart < 0 || scoreStatusEnd < 0) throw new Error('view_submission_inbox_source.jsx: siScoreToStatus not found');
+    const scoreStatusSrc = sliceBetween(inboxSrc, 'function siScoreToStatus(score) {', '\nfunction ', { file: 'view_submission_inbox_source.jsx' });
     // ...and words its feedback through the file's own translator shim _alloS2T (English fallback when no pack is loaded).
-    const s2tStart = inboxSrc.indexOf('function _alloS2T(key, fallback, params) {');
-    const s2tEnd = inboxSrc.indexOf('\n}\n', s2tStart);
-    if (s2tStart < 0 || s2tEnd < 0) throw new Error('view_submission_inbox_source.jsx: _alloS2T not found');
-    const siScoreToStatusSrc = inboxSrc.slice(s2tStart, s2tEnd + 2) + '\n' + inboxSrc.slice(scoreStatusStart, scoreStatusEnd);
+    const s2tSrc = sliceBetween(inboxSrc, 'function _alloS2T(key, fallback, params) {', '\n}\n', { file: 'view_submission_inbox_source.jsx', includeEnd: true });
+    const siScoreToStatusSrc = s2tSrc + '\n' + scoreStatusSrc;
     const compileGradeRow = new Function(
       'queue', 'rubrics', 'rowRubrics', 'globalRubric', 'anchors', 'history', 'addToast', 'tr',
       'siResponseEntryModels', 'siLookupTrustedHistoryPrompt', 'siCalibrationSamplesForKey',

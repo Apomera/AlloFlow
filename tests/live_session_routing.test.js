@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { routingSource } from './helpers/live_session_routing.js';
 import { createCoordinator } from './helpers/live_hydration_harness.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const host = readFileSync('AlloFlowANTI.txt', 'utf8');
 const script = readFileSync('live_session_routing_module.js', 'utf8');
@@ -31,8 +32,9 @@ it('routes confidence-wrapped and peer answers once per learner across channels'
 // Execute the raw listener's loader and dependency handoff, including its
 // snapshot guard. Unused UI callbacks are stubbed for this individual push.
 function listener() {
-  const start = host.indexOf('let routing = window.AlloModules?.LiveSessionRouting;');
-  const end = host.indexOf('\n                  });', host.indexOf('return routing.routeStudent({', start));
+  const start = indexOfOrThrow(host, 'let routing = window.AlloModules?.LiveSessionRouting;', { file: 'AlloFlowANTI.txt' });
+  const routeAt = indexOfOrThrow(host, 'return routing.routeStudent({', { from: start, file: 'AlloFlowANTI.txt' });
+  const end = indexOfOrThrow(host, '\n                  });', { from: routeAt, file: 'AlloFlowANTI.txt' });
   expect(start).toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
   const body = host.slice(start, end) + '\n});';
@@ -103,8 +105,8 @@ it('drops a translation completed after the session ends', async () => {
 it('cancels a pending quiz retry when leaving the question', async () => {
   vi.useFakeTimers();
   try {
-    const start = host.indexOf('const qIdx = sessionData.quizState.currentQuestionIndex;');
-    const end = host.indexOf('\n  }, [isTeacherMode, activeSessionCode, activeSessionAppId,', start);
+    const start = indexOfOrThrow(host, 'const qIdx = sessionData.quizState.currentQuestionIndex;', { file: 'AlloFlowANTI.txt' });
+    const end = indexOfOrThrow(host, '\n  }, [isTeacherMode, activeSessionCode, activeSessionAppId,', { from: start, file: 'AlloFlowANTI.txt' });
     expect(start).toBeGreaterThan(0);
     expect(end).toBeGreaterThan(start);
     const window = {

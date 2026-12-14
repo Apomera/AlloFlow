@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:;">
+<title>AlloFlow Accessibility Preview — Southern Maine Community College (3 Public Documents)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; color: #111827; background: #f8fafc; margin: 0; padding: 0; line-height: 1.56; overflow-wrap: break-word; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; word-break: break-word; }
+  .sr-only { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .skip-link { position: absolute; left: -9999px; top: 0; background: #0b2545; color: #ffffff; padding: 10px 16px; font-weight: 700; text-decoration: none; }
+  .skip-link:focus { position: fixed; left: 12px; top: 12px; z-index: 100; outline: 3px solid #ffd166; outline-offset: 2px; }
+  a:focus-visible { outline: 3px solid #005a8d; outline-offset: 2px; border-radius: 3px; }
+  header.hero a:focus-visible, footer a:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+  header.hero { background: #0b2545; color: #ffffff; padding: 32px 20px; border-bottom: 5px solid #f4c44e; }
+  header.hero .inner, main, footer .inner { max-width: 1180px; margin: 0 auto; }
+  .hero-kicker { margin: 0 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #fde68a; }
+  header.hero h1 { margin: 0 0 10px; font-size: 1.84rem; line-height: 1.22; color: #ffffff; }
+  header.hero p { margin: 0 0 16px; color: #e2e8f0; max-width: 920px; font-size: 0.97rem; }
+  header.hero code { background: #14365f; color: #fde68a; padding: 1px 5px; border-radius: 4px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  main { padding: 26px 20px 48px; }
+  section { margin-bottom: 34px; scroll-margin-top: 16px; }
+  h2 { color: #0b2545; font-size: 1.4rem; border-left: 5px solid #005a8d; padding-left: 12px; margin: 0 0 14px; }
+  h3 { color: #0b2545; font-size: 1.14rem; margin: 0 0 6px; }
+  p { margin: 0 0 12px; }
+  .notice { background: #ffffff; border: 1px solid #cbd5e1; border-left: 5px solid #005a8d; border-radius: 8px; padding: 16px 20px; margin-bottom: 22px; }
+  .notice strong { color: #0b2545; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; margin-bottom: 26px; }
+  .kpi { background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #005a8d; border-radius: 8px; padding: 14px 16px; }
+  .kpi-val { font-size: 1.28rem; font-weight: 800; color: #0b2545; line-height: 1.2; margin-bottom: 4px; }
+  .kpi-lbl { font-size: 0.84rem; color: #334155; }
+  .primary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+  .doc-card { background: #ffffff; border: 2px solid #0b2545; border-radius: 10px; padding: 20px; box-shadow: 0 3px 10px rgba(11, 37, 69, 0.08); display: flex; flex-direction: column; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .badge { display: inline-block; align-self: flex-start; background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 9px; border-radius: 999px; }
+  .badge.interactive { background: #dcfce7; color: #14532d; border-color: #86efac; }
+  .badge.safety { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
+  .badge.stem { background: #e0f2fe; color: #0b2545; border-color: #7dd3fc; }
+  .doc-meta { margin: 0 0 12px; color: #475569; font-size: 0.86rem; font-weight: 600; }
+  .ba-strip { display: flex; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .ba-before, .ba-after { flex: 1; min-width: 120px; }
+  .ba-before span, .ba-after span { display: block; font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; }
+  .ba-before span { color: #991b1b; }
+  .ba-before strong { color: #7f1d1d; font-size: 0.9rem; }
+  .ba-after span { color: #166534; }
+  .ba-after strong { color: #14532d; font-size: 0.9rem; }
+  .ba-after.hold span { color: #78350f; }
+  .ba-after.hold strong { color: #78350f; }
+  .ba-arrow { font-size: 1.35rem; color: #475569; font-weight: 700; }
+  .doc-summary { font-size: 0.9rem; color: #1e293b; margin: 0 0 10px; }
+  .mode-note { font-size: 0.84rem; color: #334155; background: #f1f5f9; border-left: 3px solid #475569; padding: 8px 10px; border-radius: 4px; margin: 0 0 14px; }
+  .mode-note.highlight { background: #f0fdf4; border-left-color: #166534; color: #14532d; }
+  .mode-note.safety { background: #fef3c7; border-left-color: #b45309; color: #78350f; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  .btn { position: relative; display: inline-flex; align-items: center; text-decoration: none; font-weight: 600; border-radius: 6px; border: 1px solid #cbd5e1; background: #ffffff; color: #0b2545; padding: 8px 12px; font-size: 0.85rem; min-height: 36px; }
+  .btn:hover { background: #eff6ff; border-color: #005a8d; text-decoration: underline; }
+  .btn.primary { background: #005a8d; color: #ffffff; border-color: #005a8d; }
+  .btn.primary:hover { background: #0b2545; color: #ffffff; }
+  .btn.accent { background: #f0fdf4; color: #14532d; border-color: #86efac; }
+  .btn.accent:hover { background: #dcfce7; color: #14532d; border-color: #166534; }
+  .btn.hero-btn { background: #ffd166; color: #0b2545; border-color: #ffd166; }
+  .btn.hero-btn:hover { background: #ffffff; color: #0b2545; border-color: #ffffff; }
+  .btn.hero-btn-ghost { background: #14365f; color: #ffffff; border-color: #7dd3fc; }
+  .btn.hero-btn-ghost:hover { background: #ffffff; color: #0b2545; border-color: #ffffff; }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; margin-bottom: 24px; }
+  .step-card { background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #005a8d; border-radius: 8px; padding: 14px 16px; }
+  .step-card h3 { margin: 0 0 6px; font-size: 1rem; color: #0b2545; }
+  .step-card p { margin: 0; font-size: 0.87rem; color: #334155; }
+  .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+  .arch-card { background: #ffffff; border: 1px solid #cbd5e1; border-top: 4px solid #005a8d; border-radius: 8px; padding: 16px; }
+  .arch-card p { margin: 0; font-size: 0.88rem; color: #334155; }
+  footer { background: #0b2545; color: #e2e8f0; padding: 22px 20px; font-size: 0.86rem; }
+  footer p { margin: 0 0 6px; }
+  footer code { background: #14365f; color: #fde68a; padding: 1px 5px; border-radius: 4px; }
+  @media print {
+    body { background: #ffffff; color: #000000; }
+    .skip-link, .hero-actions { display: none !important; }
+    header.hero { background: #ffffff; color: #0b2545; border-bottom: 3px solid #0b2545; padding: 12px 0; }
+    header.hero h1, header.hero p, .hero-kicker { color: #0b2545; }
+    .doc-card, .arch-card, .step-card, .notice, .kpi { break-inside: avoid; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="hero">
+  <div class="inner">
+    <p class="hero-kicker">Prepared for Southern Maine Community College (SMCC) · Open-Source ADA Title II Preview · Dec 2026</p>
+    <h1>AlloFlow Accessibility Preview: 3 Public SMCC Documents</h1>
+    <p>One-click browser preview of three publicly posted Southern Maine Community College PDFs: the <strong>Free College Scholarship Flowchart</strong>, the <strong>Computer Science Degree Pathway</strong>, and the <strong>2025&ndash;26 Concurrent Enrollment Student Guide</strong>. Beyond fixing structural accessibility, AlloFlow&rsquo;s semantic and fail-closed Document Safety checks surfaced real source-document errors (a missing letter in a printed URL, a degree-title/prerequisite mismatch, and two leaked internal <code>file://staffserver2</code> links) for staff review.</p>
+    <div class="hero-actions">
+      <a class="btn hero-btn" href="#documents">1. Remediated Documents (3)</a>
+      <a class="btn hero-btn-ghost" href="#how-to-inspect">2. How to Inspect &amp; Verify</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <div class="notice">
+    <strong>Honest Verification Scope, Local Privacy &amp; Unsigned Review Policy:</strong> Every file in this preview is a 100% publicly posted document &mdash; zero student records, IEPs, or confidential internal files. AlloFlow is free open-source software (AGPL-3.0) that runs completely locally with zero cloud servers, zero logins, and zero institutional data egress. Every deliverable arrives intentionally <strong>unsigned</strong>. Automated checks (<strong>veraPDF 1.30.2</strong> PDF/UA-2 &amp; PDF/UA-1, <strong>axe-core</strong>, <strong>IBM Equal Access</strong>) plus semantic review and page-by-page visual QA check machine-verifiable structure and layout only &mdash; they never replace human review and do not constitute formal legal WCAG 2.2 AA or ADA Title II conformance certification.
+  </div>
+
+  <div class="kpi-row" aria-label="Preview verification highlights">
+    <div class="kpi">
+      <div class="kpi-val">2,545 &rarr; 0 Failed</div>
+      <div class="kpi-lbl">Baseline PDF/UA-2 failures eliminated on released PDFs (102,151 checks passed)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">96&ndash;98 / 100</div>
+      <div class="kpi-lbl">High accessibility scores across all 3 documents with 0 axe violations &amp; 0 px @ 320 px</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">3 Real Source Catches</div>
+      <div class="kpi-lbl">Caught www.smcME.edu URL typo, degree/prereq mismatch &amp; 2 leaked file://staffserver2 UNC links</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-val">Fail-Closed Safety</div>
+      <div class="kpi-lbl">Held PDF release on Concurrent Enrollment Guide pending removal of leaked internal file-server links</div>
+    </div>
+  </div>
+
+  <section id="documents" aria-labelledby="documents-heading">
+    <h2 id="documents-heading">1. 3 Public SMCC Documents</h2>
+    <p>Open any document&rsquo;s Accessibility Check Report, Original PDF, Remediated PDF/UA-2 (where released), Responsive Accessible Web HTML, or Unsigned Human Review Copy.</p>
+    <div class="primary-grid">
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 1 · Decision Flowchart · 98/100</span></div>
+        <h3>SMCC Free College Scholarship Flowchart (7/24)</h3>
+        <p class="doc-meta">1 pp &rarr; 3 pp PDF/UA-2 · Score 98/100 · AI 100 · axe 100 (0 px @ 320 px)</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>2,532 failed checks (5 rules)</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (25,045 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Converted a heavily visual 1-page scholarship decision flowchart into a clear, linear PDF/UA-2 and WCAG 2.2 AA web guide so screen-reader and mobile users can follow every eligibility branch without guessing visual arrows.</p>
+        <p class="mode-note highlight"><strong>Source-Error Catch:</strong> Semantic review flagged a printed URL typo in the original flyer (<code>www.smcME.edu/freecollege</code> missing a &ldquo;c&rdquo; in <code>smccme.edu</code>) for human editors to fix at the source.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/smcc_free_college_flowchart/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; SMCC Free College Scholarship Flowchart</span></a>
+          <a class="btn" href="remediated_documents/smcc_free_college_flowchart/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> &mdash; SMCC Free College Scholarship Flowchart</span></a>
+          <a class="btn" href="remediated_documents/smcc_free_college_flowchart/01_ORIGINAL_SMCC-Free-College-Flowchart-7.24.pdf">Original PDF<span class="sr-only"> &mdash; SMCC Free College Scholarship Flowchart</span></a>
+          <a class="btn" href="remediated_documents/smcc_free_college_flowchart/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; SMCC Free College Scholarship Flowchart</span></a>
+          <a class="btn accent" href="remediated_documents/smcc_free_college_flowchart/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; SMCC Free College Scholarship Flowchart</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 2 · Academic Pathway Tables · 98/100</span></div>
+        <h3>SMCC Computer Science Degree Pathway (2025&ndash;2026)</h3>
+        <p class="doc-meta">Score 98/100 · AI 100 · axe 100 (0 px @ 320 px) · Scoped Semester Tables</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>13 failed checks</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after"><span>Clean-Rebuild PDF/UA-2</span><strong>0 failed (77,106 passed)</strong></div>
+        </div>
+        <p class="doc-summary">Rebuilt semester-by-semester course grids and credit totals with semantic <code>&lt;th&gt;</code> headers and clean reading order, passing 77,106 veraPDF PDF/UA-2 checks with zero failures.</p>
+        <p class="mode-note highlight"><strong>Source-Error Catch:</strong> Surfaced a degree-title and prerequisite mismatch in the source pathway worksheet for Academic Affairs to confirm before republishing.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/smcc_computer_science_pathway/05_ACCESSIBILITY_CHECK_REPORT.html">Report (What Was Fixed &amp; Guide)<span class="sr-only"> &mdash; SMCC Computer Science Degree Pathway</span></a>
+          <a class="btn" href="remediated_documents/smcc_computer_science_pathway/02_ACCESSIBLE_TAGGED_PDF_UA2.pdf">PDF/UA-2<span class="sr-only"> &mdash; SMCC Computer Science Degree Pathway</span></a>
+          <a class="btn" href="remediated_documents/smcc_computer_science_pathway/01_ORIGINAL_SMCC-Computer-Science-Pathway.pdf">Original PDF<span class="sr-only"> &mdash; SMCC Computer Science Degree Pathway</span></a>
+          <a class="btn" href="remediated_documents/smcc_computer_science_pathway/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; SMCC Computer Science Degree Pathway</span></a>
+          <a class="btn accent" href="remediated_documents/smcc_computer_science_pathway/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; SMCC Computer Science Degree Pathway</span></a>
+        </div>
+      </article>
+
+      <article class="doc-card">
+        <div class="badge-row"><span class="badge">Doc 3 · Handbook + Campus Maps · 96/100</span><span class="badge safety">Fail-Closed Document Safety Hold</span></div>
+        <h3>SMCC 2025&ndash;26 Concurrent Enrollment Student Guide</h3>
+        <p class="doc-meta">4 Files (Web HTML + Review Copy + Report + Original) · Score 96/100 · 4 Image-Only Campus Maps/ADA Pages Transcribed</p>
+        <div class="ba-strip">
+          <div class="ba-before"><span>Original PDF (UA-2 check)</span><strong>17 failed checks + 2 leaked UNC links</strong></div>
+          <div class="ba-arrow" aria-hidden="true">&rarr;</div>
+          <div class="ba-after hold"><span>Document Safety Gate</span><strong>96/100 Web HTML · PDF Held for Safety Review</strong></div>
+        </div>
+        <p class="doc-summary">Transcribed 4 image-only campus maps and ADA access pages into a 96/100 accessible web handbook and unsigned review copy. No tagged PDF is shipped in this folder because AlloFlow&rsquo;s fail-closed Document Safety gate automatically held PDF export upon detecting active/local-file URIs.</p>
+        <p class="mode-note safety"><strong>Document Safety Catch:</strong> Original public PDF embeds 2 leaked internal file-server links (<code>file://staffserver2/departments/techprep/.../www.my.smccm.edu</code> on p. 3 and <code>.../www.smccme.edu/visit</code> on p. 4). AlloFlow flagged both for IT/staff cleanup instead of silently passing them through.</p>
+        <div class="btn-row">
+          <a class="btn primary" href="remediated_documents/smcc_concurrent_enrollment_guide/05_ACCESSIBILITY_CHECK_REPORT.html">Report (Safety Hold &amp; Guide)<span class="sr-only"> &mdash; SMCC Concurrent Enrollment Student Guide</span></a>
+          <a class="btn" href="remediated_documents/smcc_concurrent_enrollment_guide/03_ACCESSIBLE_WEB_VERSION.html">Accessible Web HTML<span class="sr-only"> &mdash; SMCC Concurrent Enrollment Student Guide</span></a>
+          <a class="btn" href="remediated_documents/smcc_concurrent_enrollment_guide/01_ORIGINAL_SMCC-2025-26-Concurrent-Enrollment-Student-Handbook.pdf">Original PDF<span class="sr-only"> &mdash; SMCC Concurrent Enrollment Student Guide</span></a>
+          <a class="btn accent" href="remediated_documents/smcc_concurrent_enrollment_guide/04_HUMAN_REVIEW_COPY_UNSIGNED.html">Unsigned Review Copy<span class="sr-only"> &mdash; SMCC Concurrent Enrollment Student Guide</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="how-to-inspect" aria-labelledby="inspect-heading">
+    <h2 id="inspect-heading">2. How to Inspect &amp; Verification Architecture</h2>
+    <p>Open any file directly in your browser with zero setup, zero downloads required, and zero JavaScript running on this hub page:</p>
+
+    <div class="steps-grid" aria-label="Three steps to inspect any document">
+      <div class="step-card">
+        <h3>Step 1: Open the Accessibility Check Report</h3>
+        <p>Click <strong>Report (What Was Fixed &amp; Guide)</strong> on any card to read the plain-English summary of Before vs. After veraPDF counts, automated checks, visual QA findings, and tailored human review prompts.</p>
+      </div>
+      <div class="step-card">
+        <h3>Step 2: Compare Original, PDF/UA-2 &amp; Web HTML</h3>
+        <p>Inspect the untouched <strong>Original PDF</strong> alongside the tagged <strong>PDF/UA-2</strong> (with interactive AcroForm fields or MathML where applicable) and responsive <strong>Accessible Web HTML</strong> (0 px horizontal overflow at 320 px).</p>
+      </div>
+      <div class="step-card">
+        <h3>Step 3: Review the Unsigned Human Review Copy</h3>
+        <p>Open <strong>Unsigned Review Copy</strong> to walk through flagged headings, tables, links, or image descriptions and optionally save a clean reviewed copy bound to a SHA-256 digest &mdash; 100% locally in your browser.</p>
+      </div>
+    </div>
+
+    <div class="arch-grid">
+      <div class="arch-card">
+        <h3>Multi-Engine Automated Checks</h3>
+        <p>Validated locally with <strong>veraPDF 1.30.2</strong> (ISO 14289-2 PDF/UA-2), <strong>axe-core</strong> (including 320 px WCAG 1.4.10 reflow), and <strong>IBM Equal Access</strong>, plus fail-closed Document Safety scanning for active content or leaked local file URIs.</p>
+      </div>
+      <div class="arch-card">
+        <h3>Semantic &amp; Visual Page QA</h3>
+        <p>Combines reading-order verification, heading and table semantics, source-token recall checks, and rendered-page visual inspection to catch layout spills, clipped text, or source typos before human review.</p>
+      </div>
+      <div class="arch-card">
+        <h3>100% Local &amp; Open-Source (AGPL-3.0)</h3>
+        <p>Zero vendor lock-in, zero per-page remediation fees, zero accounts, and zero document uploads. Designed for schools, colleges, and public agencies preparing for ADA Title II.</p>
+      </div>
+      <div class="arch-card">
+        <h3>Human-in-the-Loop Sign-Off</h3>
+        <p>Automated checkers verify roughly 30&ndash;50% of accessibility criteria. Every AlloFlow package arrives unsigned so a human editor or accessibility specialist owns final accuracy and sign-off.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <p><strong>AlloFlow Accessibility Preview for Southern Maine Community College (3 Public Documents)</strong> &middot; Prepared December 2026 by Aaron Pomeranz, PsyD (AlloFlow, open-source AGPL-3.0) &middot; Strict zero-JS dashboard (<code>script-src 'none'</code>) &middot; Zero JSON files.</p>
+    <p><strong>Hosted Online or Local Folder:</strong> Both <code>index.html</code> and an identical <code>00_START_HERE.html</code> are included. All outputs are unsigned drafts prepared for practitioner inspection; automated validation verifies machine-checkable PDF/UA and WCAG 2.2 AA rules only and does not replace human review or constitute legal conformance certification.</p>
+  </div>
+</footer>
+</body>
+</html>

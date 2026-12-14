@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = fs.readFileSync('view_guided_mode_banner_source.jsx', 'utf8');
-const component = source.slice(source.indexOf('function GuidedModeBanner'));
+const component = sliceBetween(source, 'function GuidedModeBanner', null, { file: 'view_guided_mode_banner_source.jsx' });
 
 describe('Guided Mode banner accessibility', () => {
   it('names the persistent banner region and uses non-submitting controls', () => {
@@ -17,7 +18,7 @@ describe('Guided Mode banner accessibility', () => {
   // and four collapsed disclosures. It leads now. This test pins the order, because the
   // fix is entirely an ordering fix and a later edit could quietly undo it.
   it('puts the one next action above every orientation panel', () => {
-    const body = component.slice(component.indexOf('{!isCollapsed && <div id="guided-banner-details">'));
+    const body = sliceBetween(component, '{!isCollapsed && <div id="guided-banner-details">', null, { file: 'view_guided_mode_banner_source.jsx' });
     const stepLabel = body.indexOf("{step.label || (t('guided.complete')");
     const action = body.indexOf('{step.action && (');
     const focusButton = body.indexOf("t('guided.focus_tool')");
@@ -43,7 +44,7 @@ describe('Guided Mode banner accessibility', () => {
   // Only ONE thing may draw the eye at a time. The cue is the ring the host paints on
   // the tool card itself; nothing inside the banner may compete with it.
   it('adds no second attention animation inside the banner', () => {
-    const body = component.slice(component.indexOf('{!isCollapsed && <div id="guided-banner-details">'));
+    const body = sliceBetween(component, '{!isCollapsed && <div id="guided-banner-details">', null, { file: 'view_guided_mode_banner_source.jsx' });
     expect(body).not.toMatch(/animate-pulse|animate-bounce|animate-ping/);
   });
 
@@ -207,7 +208,7 @@ describe('Guided Mode resilience and responsive safeguards', () => {
     expect(component).toContain('role="region" aria-labelledby="guided-launchpad-title"');
   });
   it('declutters the active step by tucking examples & Ask Guide inside More options and moving Customize/About to a quiet utility footer', () => {
-    const body = component.slice(component.indexOf('{!isCollapsed && <div id="guided-banner-details">'));
+    const body = sliceBetween(component, '{!isCollapsed && <div id="guided-banner-details">', null, { file: 'view_guided_mode_banner_source.jsx' });
     const progressBar = body.indexOf('className="allo-guided-step-progress"');
     const stepCard = body.indexOf('className="allo-guided-step-card"');
     const planNavigation = body.indexOf('className="allo-guided-focus-more allo-guided-collapsible"');

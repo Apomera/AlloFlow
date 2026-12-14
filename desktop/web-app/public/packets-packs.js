@@ -1633,6 +1633,219 @@
     return null;
   }
 
+  function packLitLiveStudioAction(packOrId) {
+    var pack = resolvePack(packOrId) || packOrId;
+    if (!pack || isCheckStarterPack(pack)) return null;
+    var cfg = pack.buildConfig || {};
+    var draft = (pack.draft && typeof pack.draft === 'object') ? pack.draft : {};
+    var kind = String(pack.buildKind || draft.kind || '').toLowerCase();
+    var act = String(cfg.activity || '').toLowerCase();
+    var words = [];
+    var seenW = Object.create(null);
+    var pushWord = function (raw) {
+      var clean = String(raw || '').replace(/\s+/g, ' ').trim();
+      var low = clean.toLowerCase();
+      if (!clean || clean.length > 36 || seenW[low] || words.length >= 12) return;
+      seenW[low] = true;
+      words.push(clean);
+    };
+    if (Array.isArray(draft.entries)) draft.entries.forEach(function (e) { if (e) pushWord(e.word || e.term); });
+    if (Array.isArray(draft.words)) draft.words.forEach(function (w) { pushWord(typeof w === 'string' ? w : (w && (w.word || w.term))); });
+    if (Array.isArray(cfg.words)) cfg.words.forEach(function (w) { pushWord(typeof w === 'string' ? w : (w && (w.word || w.term))); });
+    if (kind === 'vocab') {
+      return {
+        label: 'Teach vocab live on screen',
+        href: words.length ? ('packets-vocab-teach.html#words=' + encodeURIComponent(words.join(','))) : 'packets-vocab-teach.html',
+      };
+    }
+    if (kind === 'word_sounds') {
+      var singleW = words.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(w); });
+      var wsActs = []
+        .concat(Array.isArray(draft.activities) ? draft.activities : [])
+        .concat(Array.isArray(cfg.activities) ? cfg.activities : [])
+        .concat(act ? [act] : [])
+        .map(function (a) { return String(a || '').toLowerCase(); });
+      if (wsActs.indexOf('syllable_blending') >= 0 || wsActs.indexOf('syllable_counting') >= 0) {
+        return {
+          label: 'Peel morphemes live on screen',
+          href: singleW.length ? ('packets-morphology-teach.html#words=' + encodeURIComponent(singleW.join(','))) : 'packets-morphology-teach.html',
+        };
+      }
+      return {
+        label: 'Teach spelling live on screen',
+        href: singleW.length ? ('packets-spelling-teach.html#words=' + encodeURIComponent(singleW.join(','))) : 'packets-spelling-teach.html',
+      };
+    }
+    if (kind === 'read_along' || kind === 'maze') {
+      return { label: 'Teach fluency live on screen', href: 'packets-fluency-teach.html' };
+    }
+    if (kind === 'choice' && act === 'tiered_writing') {
+      return { label: 'Teach sentences live on screen', href: 'packets-sentence-teach.html' };
+    }
+    return null;
+  }
+
+  function packLessonBlockHref(packOrId) {
+    var pack = resolvePack(packOrId) || packOrId;
+    if (!pack || isCheckStarterPack(pack)) return '';
+    var cfg = pack.buildConfig || {};
+    var draft = (pack.draft && typeof pack.draft === 'object') ? pack.draft : {};
+    var kind = String(pack.buildKind || draft.kind || '').toLowerCase();
+    var act = String(cfg.activity || '').toLowerCase();
+    var wsActs = []
+      .concat(Array.isArray(draft.activities) ? draft.activities : [])
+      .concat(Array.isArray(cfg.activities) ? cfg.activities : [])
+      .concat(act ? [act] : [])
+      .map(function (a) { return String(a || '').toLowerCase(); });
+    var words = [];
+    var seenW = Object.create(null);
+    var pushWord = function (raw) {
+      var clean = String(raw || '').replace(/\s+/g, ' ').trim();
+      var low = clean.toLowerCase();
+      if (!clean || !/^[A-Za-z][A-Za-z'-]{1,23}$/.test(clean) || seenW[low] || words.length >= 16) return;
+      seenW[low] = true;
+      words.push(clean);
+    };
+    if (Array.isArray(draft.entries)) draft.entries.forEach(function (e) { if (e) pushWord(e.word || e.term); });
+    if (Array.isArray(draft.words)) draft.words.forEach(function (w) { pushWord(typeof w === 'string' ? w : (w && (w.word || w.term))); });
+    if (Array.isArray(cfg.words)) cfg.words.forEach(function (w) { pushWord(typeof w === 'string' ? w : (w && (w.word || w.term))); });
+
+    var steps = [];
+    if (kind === 'math_practice') {
+      steps = [
+        '5 | On-Screen Math Fact Strategy Teaching | math | Model derived strategy + 3s Cover & Ask',
+        '5 | Concrete Visual Model | number_line | Build facts visually before fluency practice',
+        '5 | 1-Minute Math Quick Check | math_check | Independent fluency check on today\'s facts'
+      ];
+    } else if (kind === 'manipulatives') {
+      var mKey = act === 'manip_base_ten' ? 'place_value'
+        : act === 'manip_area_model' ? 'area_model'
+        : act === 'manip_fraction_bars' ? 'fractions'
+        : act === 'manip_clock' ? 'time'
+        : act === 'manip_balance_scale' ? 'balance'
+        : act === 'manip_number_line' ? 'number_line'
+        : 'manipulatives';
+      steps = [
+        '8 | Live Visual Math Studio | ' + mKey + ' | Concrete-to-abstract modeling with group tally',
+        '4 | Math Fact Warm-Up | math | Connect visual model to fast fact retrieval',
+        '3 | 1-Minute Math Quick Check | math_check | Quick fluency check to close'
+      ];
+    } else if (kind === 'stem_lab' || kind === 'life_skills') {
+      var slKey = (act === 'life_calendar' || act === 'life_transit') ? 'time'
+        : act === 'life_kitchen' ? 'fractions'
+        : act === 'stem_geometry_grid' ? 'area_model'
+        : 'word_problem';
+      steps = [
+        '8 | Live Applied Math Modeling | ' + slKey + ' | Step through real-world problem schema aloud',
+        '5 | Related Math Fact Firm-Up | math | Firm up supporting arithmetic facts'
+      ];
+    } else if (kind === 'vocab') {
+      steps = [
+        '6 | Explicit Vocabulary Teaching | vocab | Say & see -> partner talk -> 3s meaning check',
+        '5 | Morpheme & Word-Part Peel | morphology | Connect prefixes, roots, and suffixes',
+        '4 | Sentence Application | sentence | Use target words in complete oral & written sentences'
+      ];
+    } else if (kind === 'word_sounds') {
+      var isMorph = wsActs.indexOf('syllable_blending') >= 0 || wsActs.indexOf('syllable_counting') >= 0;
+      steps = isMorph
+        ? [
+          '6 | Multisyllabic & Morpheme Peel | morphology | Peel word parts and blend syllables smoothly',
+          '5 | Elkonin Sound-Box Dictation | spelling | Map & spell multisyllabic words cleanly',
+          '4 | Connected Fluency Read | fluency | Read target words smoothly in context'
+        ]
+        : [
+          '5 | Sound-by-Sound Word Chaining | chain | Tap & swap phonemes smoothly',
+          '6 | Elkonin Sound-Box Dictation | spelling | Map sounds and write from memory',
+          '4 | Fluency & Echo Reading | fluency | Transfer decodable words to connected text'
+        ];
+    } else if (kind === 'read_along' || kind === 'maze') {
+      steps = [
+        '5 | Explicit Pre-Teach Vocabulary | vocab | Preview key passage words aloud',
+        '6 | Model & Echo Fluency Read | fluency | Echo read with prosody & look-back',
+        '5 | Evidence & Sentence Response | sentence | Connect key ideas in complete sentences'
+      ];
+    } else if (kind === 'choice' && act === 'tiered_writing') {
+      steps = [
+        '5 | Key Vocabulary Review | vocab | Model target content vocabulary first',
+        '8 | Sentence Expansion & Combining | sentence | Oral partner rehearsal then independent writing'
+      ];
+    } else {
+      return '';
+    }
+    var blockTitle = String(pack.title || 'Starter Pack Lesson Block').replace(/\|/g, '-').replace(/\s+/g, ' ').trim().slice(0, 100);
+    var parts = [
+      'title=' + encodeURIComponent(blockTitle),
+      'steps=' + encodeURIComponent(steps.join('\n'))
+    ];
+    if (words.length && (kind === 'vocab' || kind === 'word_sounds' || kind === 'read_along' || kind === 'maze')) {
+      parts.push('words=' + encodeURIComponent(words.join(',')));
+    }
+    return 'packets-lesson-block.html#' + parts.join('&');
+  }
+
+  function packOfflineQuizHref(packOrId) {
+    var pack = resolvePack(packOrId) || packOrId;
+    if (!pack || isCheckStarterPack(pack)) return '';
+    var cfg = pack.buildConfig || {};
+    var draft = (pack.draft && typeof pack.draft === 'object') ? pack.draft : {};
+    var kind = String(pack.buildKind || draft.kind || '').toLowerCase();
+    var lines = [];
+    var cleanPipe = function (s) {
+      return String(s || '').replace(/\|/g, '-').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
+    };
+    var vocabItems = Array.isArray(cfg.items) ? cfg.items : (Array.isArray(draft.items) ? draft.items : []);
+    if (kind === 'vocab' && vocabItems.length >= 2) {
+      var vList = vocabItems.filter(function (it) { return it && it.word && (it.meaning || it.def); }).slice(0, 6);
+      vList.forEach(function (entry, idx) {
+        var w = cleanPipe(entry.word);
+        var right = cleanPipe(entry.meaning || entry.def);
+        var dist = [];
+        for (var s = 1; s < vList.length && dist.length < 3; s++) {
+          var cand = cleanPipe(vList[(idx + s) % vList.length].meaning || vList[(idx + s) % vList.length].def);
+          if (cand && cand.toLowerCase() !== right.toLowerCase() && dist.indexOf(cand) < 0) dist.push(cand);
+        }
+        if (dist.length) lines.push('What does "' + w + '" mean? | *' + right + ' | ' + dist.join(' | '));
+      });
+    }
+    if (!lines.length && (kind === 'math_practice' || kind === 'math')) {
+      var rawFacts = Array.isArray(cfg.facts) ? cfg.facts : (Array.isArray(draft.facts) ? draft.facts : []);
+      rawFacts.slice(0, 6).forEach(function (f) {
+        var str = typeof f === 'string' ? f : (f && f.a != null && f.b != null && f.op ? (f.a + ' ' + f.op + ' ' + f.b) : '');
+        var m = /^(\d{1,3})\s*([+\-\u2212\u00D7xX*\u00F7/])\s*(\d{1,3})$/.exec(String(str).trim());
+        if (!m) return;
+        var a = Number(m[1]), op = m[2], b = Number(m[3]);
+        var ans = op === '+' ? (a + b) : (op === '-' || op === '\u2212') ? (a - b) : (op === '\u00F7' || op === '/') ? (b ? Math.round(a / b) : NaN) : (a * b);
+        if (!isFinite(ans)) return;
+        var d1 = Math.max(0, ans + 1), d2 = Math.max(0, ans === 0 ? 2 : ans - 1), d3 = ans + (ans >= 10 ? 10 : 2);
+        lines.push('Solve: ' + cleanPipe(str) + ' | *' + ans + ' | ' + d1 + ' | ' + d2 + ' | ' + d3);
+      });
+    }
+    if (!lines.length) {
+      var words = [];
+      var pushW = function (w) {
+        var c = cleanPipe(w);
+        if (c && /^[A-Za-z][A-Za-z' -]{1,28}$/.test(c) && words.indexOf(c) < 0 && words.length < 6) words.push(c);
+      };
+      if (Array.isArray(cfg.words)) cfg.words.forEach(pushW);
+      if (Array.isArray(draft.words)) draft.words.forEach(pushW);
+      vocabItems.forEach(function (it) { if (it && it.word) pushW(it.word); });
+      if (words.length) {
+        words.forEach(function (w) {
+          lines.push('Read and write "' + w + '" carefully, then explain its sounds, parts, or meaning.');
+        });
+      } else {
+        var t = cleanPipe(pack.title || 'today’s practice');
+        lines.push('Show your work on one key problem or idea from "' + t + '".');
+        lines.push('Which strategy helped you most during "' + t + '"? Explain in 1–2 sentences.');
+        lines.push('Write one question or example of your own that matches "' + t + '".');
+      }
+    }
+    var qTitle = cleanPipe((pack.title || 'Starter Pack') + ' Exit Ticket').slice(0, 110);
+    var encLines = encodeURIComponent(lines.join('\n'));
+    if (!encLines || encLines.length > 11000) return '';
+    return 'packets-quiz-export.html#form-title=' + encodeURIComponent(qTitle) + '&form-lines=' + encLines;
+  }
+
   function downloadPackDiScript(pack) {
     var resolved = resolvePack(pack) || pack;
     if (!resolved || isCheckStarterPack(resolved)) return false;
@@ -2685,10 +2898,17 @@
           var mCfg = pack.buildConfig || {};
           var mAct = String(mCfg.activity || '');
           var mLiveHref = mAct === 'manip_fraction_bars' ? 'packets-fraction-teach.html'
-            : (mAct === 'manip_area_model' ? 'packets-math-teach.html#family=mul-6'
-              : (mAct === 'manip_base_ten' ? 'packets-math-teach.html#family=add-make-10'
-                : (mAct === 'manip_number_line' ? 'packets-math-teach.html#family=sub-from-10' : 'packets-math-teach.html')));
-          var mLiveLabel = mAct === 'manip_fraction_bars' ? 'Teach fractions live on screen' : 'Teach math facts live';
+            : (mAct === 'manip_area_model' ? 'packets-area-model-teach.html'
+              : (mAct === 'manip_base_ten' ? 'packets-place-value-teach.html'
+                : (mAct === 'manip_clock' ? 'packets-time-teach.html'
+                  : (mAct === 'manip_balance_scale' ? 'packets-balance-teach.html'
+                    : (mAct === 'manip_number_line' ? 'packets-number-line-teach.html' : 'packets-math-teach.html')))));
+          var mLiveLabel = mAct === 'manip_fraction_bars' ? 'Teach fractions live on screen'
+            : (mAct === 'manip_area_model' ? 'Teach area model live on screen'
+              : (mAct === 'manip_base_ten' ? 'Teach place value live on screen'
+                : (mAct === 'manip_clock' ? 'Teach time live on screen'
+                  : (mAct === 'manip_balance_scale' ? 'Teach equations live on screen'
+                    : (mAct === 'manip_number_line' ? 'Teach number line live on screen' : 'Teach math facts live')))));
           var mLiveBtn = el('a', 'btn btn-small', mLiveLabel);
           mLiveBtn.href = mLiveHref;
           mLiveBtn.target = '_blank';
@@ -2700,11 +2920,13 @@
           var slAct = String(slCfg.activity || '');
           var slHref = slAct === 'stem_geometry_grid' ? 'packets-math-teach.html#family=mul-6'
             : (slAct === 'life_kitchen' ? 'packets-fraction-teach.html'
-              : ((slAct === 'life_money' || slAct === 'life_calendar' || slAct === 'life_transit' || /^stem_/i.test(slAct))
-                ? 'packets-word-problem-teach.html' : ''));
+              : ((slAct === 'life_calendar' || slAct === 'life_transit') ? 'packets-time-teach.html'
+                : ((slAct === 'life_money' || /^stem_/i.test(slAct))
+                  ? 'packets-word-problem-teach.html' : '')));
           if (slHref) {
             var slLabel = slAct === 'stem_geometry_grid' ? 'Teach multiplication facts live'
-              : (slAct === 'life_kitchen' ? 'Teach fractions live on screen' : 'Teach word-problem schemas live');
+              : (slAct === 'life_kitchen' ? 'Teach fractions live on screen'
+                : ((slAct === 'life_calendar' || slAct === 'life_transit') ? 'Teach time & schedules live' : 'Teach word-problem schemas live'));
             var slLiveBtn = el('a', 'btn btn-small', slLabel);
             slLiveBtn.href = slHref;
             slLiveBtn.target = '_blank';
@@ -2722,6 +2944,33 @@
             litLiveBtn.setAttribute('data-pack-lit-teach-live', pack.id);
             moreActions.appendChild(litLiveBtn);
           }
+          var litStudio = packLitLiveStudioAction(pack);
+          if (litStudio) {
+            var litStudioBtn = el('a', 'btn btn-small', litStudio.label);
+            litStudioBtn.href = litStudio.href;
+            litStudioBtn.target = '_blank';
+            litStudioBtn.rel = 'noopener';
+            litStudioBtn.setAttribute('data-pack-lit-studio-live', pack.id);
+            moreActions.appendChild(litStudioBtn);
+          }
+        }
+        var packLbHref = packLessonBlockHref(pack);
+        if (packLbHref) {
+          var packLbBtn = el('a', 'btn btn-small', 'Run as live Lesson Block');
+          packLbBtn.href = packLbHref;
+          packLbBtn.target = '_blank';
+          packLbBtn.rel = 'noopener';
+          packLbBtn.setAttribute('data-pack-lesson-block', pack.id);
+          moreActions.appendChild(packLbBtn);
+        }
+        var packOqHref = packOfflineQuizHref(pack);
+        if (packOqHref) {
+          var packOqBtn = el('a', 'btn btn-small', 'Offline / paper exit ticket');
+          packOqBtn.href = packOqHref;
+          packOqBtn.target = '_blank';
+          packOqBtn.rel = 'noopener';
+          packOqBtn.setAttribute('data-pack-offline-quiz', pack.id);
+          moreActions.appendChild(packOqBtn);
         }
       }
 
@@ -2846,7 +3095,7 @@
       }
       searchEl.addEventListener('input', function (e) { highlightedPackId = ''; filters.query = e.target.value; drawFeaturePills(); drawGrid(); });
       searchEl.addEventListener('keydown', function (ev) {
-        if (ev && ev.key === 'Escape' && searchEl.value) {
+        if (ev && !ev.isComposing && ev.keyCode !== 229 && ev.key === 'Escape' && searchEl.value) {
           ev.preventDefault();
           highlightedPackId = '';
           filters.query = '';
@@ -2856,11 +3105,12 @@
         }
       });
       document.addEventListener('keydown', function (ev) {
-        if (!ev || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         var t = ev.target;
         var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-        if (searchEl.disabled || searchEl.hidden) return;
+        if (t && t.closest && t.closest('[role="dialog"]')) return;
+        if (searchEl.disabled || searchEl.hidden || (searchEl.closest && searchEl.closest('[hidden]'))) return;
         ev.preventDefault();
         if (typeof searchEl.focus === 'function') searchEl.focus();
         if (typeof searchEl.select === 'function') searchEl.select();
@@ -2943,6 +3193,8 @@
     buildPackDiScriptHtml: buildPackDiScriptHtml,
     downloadPackDiScript: downloadPackDiScript,
     packLitTeachAction: packLitTeachAction,
+    packLessonBlockHref: packLessonBlockHref,
+    packOfflineQuizHref: packOfflineQuizHref,
   };
   window.AlloPacketPacks = publicApi;
 

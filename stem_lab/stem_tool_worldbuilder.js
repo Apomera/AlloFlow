@@ -95,7 +95,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
 
   // ── Audio System (auto-injected) ──
   var _wbAC = null;
-  function getWbAC() { if (!_wbAC) { try { _wbAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_wbAC && _wbAC.state === "suspended") { try { _wbAC.resume(); } catch(e) {} } return _wbAC; }
+  function getWbAC() { if (!_wbAC) { try { _wbAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[WorldBuilder] audio context init failed:', (e && e.name) || 'Error'); } } if (_wbAC && _wbAC.state === "suspended") { try { _wbAC.resume(); } catch(e) {} } return _wbAC; }
   function wbTone(f,d,tp,v) { if (_wbIsGlobalMuted()) return; var ac = getWbAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = tp||"sine"; o.frequency.value = f; g.gain.setValueAtTime(v||0.07, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
   function sfxWbCreate() { wbTone(440,0.06,"sine",0.06); }
   function sfxWbMagic() { wbTone(880,0.08,"sine",0.05); }
@@ -3480,10 +3480,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
                 flagSent = true;
               } else if (onFlag && !flagSent) {
                 flagSent = true;
-                try { onFlag(Object.assign({}, flagged, { source: 'stem_worldBuilder_' + surface, context: msg.slice(0, 100), aiGenerated: false })); } catch (_) {}
+                try { onFlag(Object.assign({}, flagged, { source: 'stem_worldBuilder_' + surface, context: msg.slice(0, 100), aiGenerated: false })); } catch (e) { console.warn('[WorldBuilder] safety flag callback failed:', (e && e.name) || 'Error'); }
               }
             }
-          } catch (_) { /* fall through to next safety layer */ }
+          } catch (e) { console.warn('[WorldBuilder] L1 safety check failed:', (e && e.name) || 'Error'); /* fall through to next safety layer */ }
         }
         if (!blocked && window && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
           try {
@@ -3500,10 +3500,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
               flagged = (sc && typeof sc === 'object') ? sc : { category: 'self_harm', severity: 'critical', resources: '988 / 741741 / 911' };
               if (onFlag && !flagSent) {
                 flagSent = true;
-                try { onFlag(Object.assign({ severity: 'critical', category: 'self_harm' }, flagged, { source: 'stem_worldBuilder_' + surface, context: msg.slice(0, 100), aiGenerated: false })); } catch (_) {}
+                try { onFlag(Object.assign({ severity: 'critical', category: 'self_harm' }, flagged, { source: 'stem_worldBuilder_' + surface, context: msg.slice(0, 100), aiGenerated: false })); } catch (e) { console.warn('[WorldBuilder] crisis safety flag callback failed:', (e && e.name) || 'Error'); }
               }
             }
-          } catch (_) { /* fall through to direct checker */ }
+          } catch (e) { console.warn('[WorldBuilder] crisis scanner failed:', (e && e.name) || 'Error'); /* fall through to direct checker */ }
         }
         var checker = (window && window.__alloShared && window.__alloShared.SafetyContentChecker) || (window && window.SafetyContentChecker) || null;
         if (!blocked && checker) {
@@ -3549,7 +3549,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
             flagged = crit || { category: 'self_harm', severity: 'critical', resources: '988 / 741741 / 911' };
             if (onFlag && !flagSent) {
               flagSent = true;
-              try { onFlag(Object.assign({ severity: 'critical', category: 'self_harm' }, flagged, { source: 'stem_worldBuilder_' + surface, context: msg.slice(0, 100), aiGenerated: false })); } catch (_) {}
+              try { onFlag(Object.assign({ severity: 'critical', category: 'self_harm' }, flagged, { source: 'stem_worldBuilder_' + surface, context: msg.slice(0, 100), aiGenerated: false })); } catch (e) { console.warn('[WorldBuilder] direct crisis flag callback failed:', (e && e.name) || 'Error'); }
             }
           }
         }
@@ -3562,7 +3562,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
             flagged = { category: 'self_harm', severity: 'critical', match: shMatch[0], resources: '988 / 741741 / 911' };
             if (onFlag && !flagSent) {
               flagSent = true;
-              try { onFlag(Object.assign({}, flagged, { source: 'stem_worldBuilder_' + surface, context: msg.slice(0, 100), aiGenerated: false })); } catch (_) {}
+              try { onFlag(Object.assign({}, flagged, { source: 'stem_worldBuilder_' + surface, context: msg.slice(0, 100), aiGenerated: false })); } catch (e) { console.warn('[WorldBuilder] direct safety flag callback failed:', (e && e.name) || 'Error'); }
             }
           }
         }
@@ -3954,7 +3954,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
                 if (Array.isArray(quests) && quests.length > 0) {
                   upd('npcQuests', _wbSafeCloneAssign(npcQuests, npcKey, quests));
                 }
-              } catch(e) {}
+              } catch (e) { console.warn('[WorldBuilder] NPC quest JSON parse failed:', (e && e.name) || 'Error'); }
             }, function() {});
           }
         }

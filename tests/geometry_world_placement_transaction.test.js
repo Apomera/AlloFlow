@@ -1,20 +1,26 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
-const source = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8');
+const FILE = 'stem_lab/stem_tool_geometryworld.js';
+const source = readFileSync(FILE, 'utf8');
 let THREE, makeShape;
 beforeAll(() => {
   const exports = {};
   new Function('exports', 'module', readFileSync('vendor/three-r128/three.min.js', 'utf8'))(exports, { exports });
   THREE = exports; window.THREE = THREE;
-  makeShape = new Function(source.slice(source.indexOf('  function createShapeGeometry('), source.indexOf('  // Format fractional volume for display')) + '\nreturn createShapeGeometry;')();
+  makeShape = new Function(sliceBetween(source, '  function createShapeGeometry(', '  // Format fractional volume for display', { file: FILE }) + '\nreturn createShapeGeometry;')();
 });
 
+// Sibling geometry_world_* tests lift these helpers into a standalone new Function scope,
+// so keep them self-contained and fail-closed with no outer module bindings.
 function engineFunction(name, from = 0) {
   const start = source.indexOf('        engine.' + name + ' = function(', from);
+  if (start === -1) throw new Error('Missing runtime function ' + name);
   const endMark = '\n        };';
-  if (start < 0) throw Error('Missing runtime function ' + name);
-  return source.slice(start, source.indexOf(endMark, start) + endMark.length);
+  const end = source.indexOf(endMark, start);
+  if (end === -1) throw new Error('Missing end of runtime function ' + name);
+  return source.slice(start, end + endMark.length);
 }
 
 // Run the production creation, action, preview, and history implementations with
@@ -36,16 +42,17 @@ function fixture() {
     raycaster: { setFromCamera() {}, intersectObjects(objects) { return objects.length ? hits : []; } }
   };
   const helperNames = ['_disposeBlockMesh', 'placementCellForHit', 'getPlacementEligibility', 'placementForHit', 'publishPlacementPreview', 'getBlocksArr'];
-  const historyStart = source.indexOf('        var MAX_UNDO = 200;');
-  const historyEnd = source.indexOf('        // ── Ambient occlusion', historyStart);
-  const wrapperStart = source.indexOf('        var origPlace = engine.placeBlock;');
-  const wrapperEnd = source.indexOf('        var origRemove = engine.removeBlock;', wrapperStart);
-  const ghostStart = source.indexOf('        function updateGhostPreview() {');
-  const ghostEnd = source.indexOf('        // ── Collision helper', ghostStart);
+  const sliceRegion = (startAnchor, endAnchor) => {
+    const startIdx = source.indexOf(startAnchor);
+    if (startIdx === -1) throw new Error('Missing anchor: ' + startAnchor);
+    const endIdx = source.indexOf(endAnchor, startIdx + startAnchor.length);
+    if (endIdx === -1) throw new Error('Missing end anchor: ' + endAnchor);
+    return source.slice(startIdx, endIdx);
+  };
   const body = helperNames.map(n => engineFunction(n)).join('\n') + '\n'
-    + source.slice(historyStart, historyEnd) + '\n'
-    + engineFunction('placeBlock') + '\n' + source.slice(wrapperStart, wrapperEnd) + '\n'
-    + engineFunction('interactAtCrosshair') + '\n' + source.slice(ghostStart, ghostEnd);
+    + sliceRegion('        var MAX_UNDO = 200;', '        // ── Ambient occlusion') + '\n'
+    + engineFunction('placeBlock') + '\n' + sliceRegion('        var origPlace = engine.placeBlock;', '        var origRemove = engine.removeBlock;') + '\n'
+    + engineFunction('interactAtCrosshair') + '\n' + sliceRegion('        function updateGhostPreview() {', '        // ── Collision helper');
   const deps = {
     engine, THREE, MAX_BLOCKS: 1500, createShapeGeometry: makeShape,
     BLOCK_TYPES: [{ id: 'stone' }, { id: 'wood' }],

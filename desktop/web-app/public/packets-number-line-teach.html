@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Teach Open Number Lines, Integers &amp; Decimals</title>
+<meta name="description" content="On-screen Direct Instruction studio for open number lines, friendly-ten jumps, decimals, and signed integers crossing zero: Estimate direction &amp; magnitude (I do), Model directional jump arcs across friendly tens, wholes, and zero on a live SVG number line (We do), Solve &amp; explain (You do), Small-Group scoring, Undo (Z), delayed return after 2 items, 1-minute firm-up, printable open number-line worksheet, 1-click Google Form Builder, and standard Results CSV. Runs without AI. No accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-number-line-teach.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packets_family_note.js" defer></script>
+<script src="packets_number_line_teach_studio.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Every SVG number line, jump arc, and mark stays on your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Every open number line, friendly-ten / zero-bridge jump arc, printable worksheet, and Results CSV runs offline in your browser (<code>connect-src 'none'</code>).</li>
+      <li>Nothing is saved to this browser unless you turn on optional local firm-up recall below or press Save. Use code names only.</li>
+      <li>Saved teaching records use the standard Packets CSV format (<code>manip_number_line</code>) so <a href="packets-results.html">Add up results</a> tracks number-line reasoning alongside practice and checks.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <h1 class="nl-hide-board">Teach Open Number Lines, Integers &amp; Decimals</h1>
+    <p class="lead nl-hide-board">Explicit visual routine spanning Grades 1–7: <strong>Predict direction &amp; friendly landmark (I do)</strong> &rarr; <strong>Trace SVG jump arcs across tens, wholes, or zero (We do)</strong> &rarr; <strong>Land &amp; explain on boards (You do)</strong>.</p>
+
+    <section class="strand" id="nl-setup" aria-labelledby="nl-setup-title">
+      <h2 id="nl-setup-title">1. Choose open number-line problems</h2>
+
+      <div id="nl-firmup-banner" class="nl-firmup-box" hidden>
+        <p><strong id="nl-firmup-heading">1-minute firm-up ready</strong></p>
+        <p id="nl-firmup-list" class="small"></p>
+        <label class="ack"><input type="checkbox" id="nl-include-firmup" checked> <span>Start with this 1-minute firm-up before new problems</span></label>
+        <p class="small">Move-on rule: a firm-up problem graduates after <strong>Got it on the first try</strong> on <select id="nl-move-days" aria-label="Days needed to graduate a firm-up problem"><option value="1">1 day</option><option value="2" selected>2 different days</option><option value="3">3 different days</option></select>.</p>
+      </div>
+
+      <div class="field">
+        <label for="nl-preset">Ready number-line progression deck</label>
+        <select id="nl-preset"></select>
+      </div>
+      <div class="field">
+        <label for="nl-problems">Problems (one per line: <code>28 + 15</code>, <code>1.4 + 0.8</code>, <code>-5 + 8</code>, or <code>3 - 7</code> — landmark jumps are computed automatically)</label>
+        <textarea id="nl-problems" rows="6" spellcheck="false" placeholder="28 + 15&#10;1.4 + 0.8&#10;-5 + 8&#10;3 - 7"></textarea>
+        <p id="nl-problems-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="nl-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
+        <input type="text" id="nl-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+        <div class="actions" data-roster-picker="1" data-roster-target="nl-learner" data-roster-status="nl-setup-status">
+          <button type="button" class="btn btn-small" data-roster-load="1">Load code-name roster (.txt / .json)</button>
+          <input type="file" data-roster-file="1" accept=".txt,.json,text/plain,application/json" hidden aria-label="Code-name roster file">
+          <div class="actions" data-roster-chips="1" role="group" aria-label="Roster code-name chips (pick up to 6)" hidden></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="nl-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
+        <select id="nl-home-lang">
+          <option value="">English only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="ack"><input type="checkbox" id="nl-remember-firmup"> <span>Remember <strong>Not yet</strong> problems on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="nl-start">Start live number-line lesson</button>
+        <button type="button" class="btn" id="nl-print-sheet">Download printable number-line worksheet (.html)</button>
+        <button type="button" class="btn" id="nl-open-form-drive">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="nl-open-offline-quiz">Offline / paper exit ticket</button>
+        <button type="button" class="btn" id="nl-copy-form-lines">Copy Google Form quiz lines</button>
+        <button type="button" class="btn" id="nl-load-firmup">Open saved firm-up file (.json)</button>
+        <input type="file" id="nl-firmup-file" accept=".json,application/json" hidden aria-label="Saved Number-Line Studio firm-up file">
+      </div>
+      <p id="nl-setup-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="strand" id="nl-live" aria-labelledby="nl-live-title" hidden>
+      <div class="nl-stage-top">
+        <h2 id="nl-live-title">Live Open Number Line</h2>
+        <div>
+          <span id="nl-progress" class="nl-badge">1 of 5</span>
+          <span id="nl-tag" class="nl-badge nl-badge-soft">Number Line</span>
+        </div>
+        <div class="nl-board-tools">
+          <button type="button" class="btn" id="nl-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="nl-board-toggle" aria-pressed="false">Board mode (B)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="nl-live" data-speak-targets="nl-prompt" aria-pressed="false">Read aloud (S)</button>
+          <div data-pace-timer="1" data-pace-live="nl-live" role="group" aria-label="Small-group pacing timer"></div>
+        </div>
+      </div>
+
+      <div class="nl-stage-card" role="region" aria-live="polite" aria-label="Active open number-line card">
+        <p id="nl-step-label" class="nl-badge">Step 1 · Predict Direction &amp; Landmark (I do)</p>
+        <p id="nl-prompt" class="nl-prompt"></p>
+        <div id="nl-bilingual-bar" class="nl-bilingual-bar" hidden></div>
+
+        <div class="nl-equation-row" id="nl-equation-display">
+          <span id="nl-expr-text"></span>
+          <span class="nl-eq-sign">=</span>
+          <span id="nl-ans-box" class="nl-ans-box" aria-label="Landing value box">?</span>
+        </div>
+
+        <div id="nl-cue-box" class="nl-cue-box"></div>
+        <div id="nl-visual" class="nl-visual-wrap"></div>
+
+        <div id="nl-wait-wrap" class="nl-wait-wrap" hidden>
+          <p id="nl-wait-label" class="small">Sketch your open number-line jumps on boards and label the landing point (5-second guide)…</p>
+          <progress id="nl-wait-bar" class="nl-wait-bar" value="0" max="5000"></progress>
+        </div>
+
+        <div id="nl-group-marks" class="nl-group-grid" role="group" aria-label="Per-student Got it or Not yet marks" hidden></div>
+
+        <div class="nl-controls">
+          <button type="button" class="btn" id="nl-toggle-jumps" hidden>Show jump arcs (V)</button>
+          <button type="button" class="btn btn-primary" id="nl-next-phase">Model jump arcs on number line (Space)</button>
+          <button type="button" class="btn" id="nl-reveal" hidden>Reveal landing point &amp; proof (R)</button>
+          <button type="button" class="btn btn-primary" id="nl-got-it" hidden>Got it (G)</button>
+          <button type="button" class="btn" id="nl-not-yet" hidden>Not yet (N)</button>
+          <button type="button" class="btn btn-primary" id="nl-save-group-turn" hidden>Record group marks</button>
+        </div>
+
+        <div id="nl-correction" class="nl-correction" hidden>
+          <p><strong>Fix a direction or jump error right away (4 steps):</strong></p>
+          <ol>
+            <li><strong>Check direction first:</strong> Adding moves <strong>right (&rarr;)</strong>; subtracting moves <strong>left (&larr;)</strong>.</li>
+            <li><strong>Bridge to the friendly landmark (ten, whole, or 0):</strong> <span id="nl-fix-jumps"></span></li>
+            <li><strong>Read the equation together:</strong> <strong id="nl-fix-equation"></strong>.</li>
+            <li><strong>Come back later:</strong> Scheduled automatically after 2 problems.</li>
+          </ol>
+          <div class="nl-controls">
+            <button type="button" class="btn btn-primary" id="nl-fix-continue">Continue (Space)</button>
+          </div>
+        </div>
+
+        <p class="nl-kbd-hint">Keys: <code>Space</code> next · <code>V</code> toggle jump arcs · <code>R</code> reveal landing point · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>B</code>/<code>Esc</code> Board mode</p>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="nl-undo" hidden>Undo last mark (Z)</button>
+        <button type="button" class="btn" id="nl-finish-early">Finish &amp; save marks</button>
+        <button type="button" class="btn" id="nl-cancel">Back to setup</button>
+      </div>
+    </section>
+
+    <section class="strand" id="nl-done" aria-labelledby="nl-done-title" hidden>
+      <h2 id="nl-done-title">Number-line lesson complete</h2>
+      <p id="nl-done-lead" class="sheet-intro"></p>
+      <div class="nl-summary-grid" id="nl-stats"></div>
+      <div id="nl-still-box" class="nl-firmup-box" hidden>
+        <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
+        <p id="nl-still-list"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="nl-reteach-missed">Re-teach missed problems now</button>
+        </div>
+      </div>
+      <div id="nl-group-breakdown" data-small-group-breakdown="1" hidden></div>
+
+      <h3>Leave a mark in Results</h3>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="nl-save-csv">Save number-line record (.csv)</button>
+        <button type="button" class="btn" id="nl-open-results">Open in Add up results</button>
+        <button type="button" class="btn" id="nl-send-drive">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="nl-copy-summary" data-copy-summary="1" data-summary-studio="Open Number Lines" data-summary-learners="nl-learner" data-summary-lead="nl-done-lead" data-summary-stats="nl-stats" data-summary-missed="nl-still-list" data-summary-status="nl-done-status">Copy session note (code names)</button>
+        <button type="button" class="btn" id="nl-save-firmup">Save firm-up file (.json)</button>
+      </div>
+
+      <h3>Next math classroom steps</h3>
+      <div class="actions">
+        <a class="btn" href="packets-manipulatives.html">Explore Interactive Number Line</a>
+        <a class="btn" href="packets-place-value-teach.html">Teach Place Value &amp; Regrouping</a>
+        <a class="btn" href="packets-balance-teach.html">Teach Balance-Scale Equations</a>
+        <a class="btn" id="nl-done-lesson-block" href="packets-lesson-block.html#preset=number_line_20">Run 20-min Lesson Block</a>
+        <button type="button" class="btn" id="nl-done-sheet">Download printable number-line worksheet (.html)</button>
+        <button type="button" class="btn" id="nl-done-family-note">Download family practice note (.html)</button>
+        <button type="button" class="btn" id="nl-done-open-form">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="nl-done-offline-quiz">Offline / paper exit ticket</button>
+        <button type="button" class="btn" id="nl-done-copy-form">Copy Google Form quiz lines</button>
+      </div>
+      <p id="nl-done-status" class="hint" role="status" aria-live="polite"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="nl-teach-again">Teach another number-line deck</button>
+      </div>
+    </section>
+
+    <p class="actions nl-hide-board">
+      <a class="btn" href="packets-place-value-teach.html">Teach Place Value</a>
+      <a class="btn" href="packets-area-model-teach.html">Teach Area Models</a>
+      <a class="btn" href="packets-fraction-teach.html">Teach Fractions</a>
+      <a class="btn" href="packets-balance-teach.html">Teach Equations</a>
+      <a class="btn" href="packets.html">Packets home</a>
+    </p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-feedback.html#from-packets-number-line-teach">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

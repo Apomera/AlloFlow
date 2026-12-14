@@ -15,6 +15,7 @@
 <script src="packets-page.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_handoff.js" defer></script>
+<script src="packets_family_note.js" defer></script>
 <script src="packets_word_problem_teach_studio.js" defer></script>
 </head>
 <body>
@@ -74,6 +75,11 @@
       <div class="field">
         <label for="wp-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
         <input type="text" id="wp-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+        <div class="actions" data-roster-picker="1" data-roster-target="wp-learner" data-roster-status="wp-setup-status">
+          <button type="button" class="btn btn-small" data-roster-load="1">Load code-name roster (.txt / .json)</button>
+          <input type="file" data-roster-file="1" accept=".txt,.json,text/plain,application/json" hidden aria-label="Code-name roster file">
+          <div class="actions" data-roster-chips="1" role="group" aria-label="Roster code-name chips (pick up to 6)" hidden></div>
+        </div>
       </div>
       <div class="field">
         <label for="wp-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
@@ -87,6 +93,8 @@
       <div class="actions">
         <button type="button" class="btn btn-primary" id="wp-start">Start live schema lesson</button>
         <button type="button" class="btn" id="wp-print-sheet">Download printable bar-model worksheet (.html)</button>
+        <button type="button" class="btn" id="wp-open-form-drive">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="wp-open-offline-quiz">Offline / paper exit ticket</button>
         <button type="button" class="btn" id="wp-copy-form-lines">Copy Google Form quiz lines</button>
         <button type="button" class="btn" id="wp-load-firmup">Open saved firm-up file (.json)</button>
         <input type="file" id="wp-firmup-file" accept=".json,application/json" hidden aria-label="Saved Word-Problem Schema firm-up file">
@@ -101,7 +109,12 @@
           <span id="wp-progress" class="wp-badge">1 of 4</span>
           <span id="wp-tag" class="wp-badge wp-badge-soft">Total Schema</span>
         </div>
-        <button type="button" class="btn" id="wp-board-toggle" aria-pressed="false">Board mode (B)</button>
+        <div class="wp-board-tools">
+          <button type="button" class="btn" id="wp-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="wp-board-toggle" aria-pressed="false">Board mode (B)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="wp-live" data-speak-targets="wp-prompt,wp-story" aria-pressed="false">Read aloud (S)</button>
+          <div data-pace-timer="1" data-pace-live="wp-live" role="group" aria-label="Small-group pacing timer"></div>
+        </div>
       </div>
 
       <div class="wp-stage-card" role="region" aria-live="polite" aria-label="Active word problem card">
@@ -158,13 +171,18 @@
       <div id="wp-still-box" class="wp-firmup-box" hidden>
         <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
         <p id="wp-still-list"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="wp-reteach-missed">Re-teach missed problems now</button>
+        </div>
       </div>
+      <div id="wp-group-breakdown" data-small-group-breakdown="1" hidden></div>
 
       <h3>Leave a mark in Results</h3>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="wp-save-csv">Save schema record (.csv)</button>
         <button type="button" class="btn" id="wp-open-results">Open in Add up results</button>
         <button type="button" class="btn" id="wp-send-drive">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="wp-copy-summary" data-copy-summary="1" data-summary-studio="Word-Problem Schemas" data-summary-learners="wp-learner" data-summary-lead="wp-done-lead" data-summary-stats="wp-stats" data-summary-missed="wp-still-list" data-summary-status="wp-done-status">Copy session note (code names)</button>
         <button type="button" class="btn" id="wp-save-firmup">Save firm-up file (.json)</button>
       </div>
 
@@ -174,6 +192,10 @@
         <a class="btn" href="packets-manipulatives.html">Model with Visual Manipulatives</a>
         <a class="btn" href="packets-check.html">Run 1-Minute Math Check</a>
         <button type="button" class="btn" id="wp-done-sheet">Download printable bar-model worksheet (.html)</button>
+        <button type="button" class="btn" id="wp-done-family-note">Download family practice note (.html)</button>
+        <button type="button" class="btn" id="wp-done-open-form">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="wp-done-offline-quiz">Offline / paper exit ticket</button>
+        <a class="btn" id="wp-done-lesson-block" href="packets-lesson-block.html#preset=math_schema_20">Run 20-min Lesson Block</a>
         <button type="button" class="btn" id="wp-done-copy-form">Copy Google Form quiz lines</button>
       </div>
       <p id="wp-done-status" class="hint" role="status" aria-live="polite"></p>

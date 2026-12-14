@@ -11987,7 +11987,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             payload: _arSafeAssignPlain({ severity: 'high' }, l1Buf && typeof l1Buf === 'object' ? l1Buf : {}, { toolId: 'autoRepair', source: src, layer: 'L1', context: norm.slice(0, 100), aiGenerated: false })
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[AutoRepair] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: scanForCrisis across SelHub / __alloShared / window (isolated try/catch per namespace & call)
     var l2Fns = [];
@@ -12094,19 +12094,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return v;
         }
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[AutoRepair] persisted crisis tier read failed:', (e && e.name) || 'Error'); }
     return '';
   }
   function _arWritePersistedCrisis(profileId, tier) {
     if (tier !== 'critical' && tier !== 'high') return;
     var k = _arCrisisStorageKey(profileId);
     _arMemCrisisTier[k] = tier;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (e) { console.warn('[AutoRepair] persisted crisis tier write failed:', (e && e.name) || 'Error'); }
   }
   function _arClearPersistedCrisis(profileId) {
     var k = _arCrisisStorageKey(profileId);
     delete _arMemCrisisTier[k];
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (e) { console.warn('[AutoRepair] persisted crisis tier clear failed:', (e && e.name) || 'Error'); }
   }
   function _arXpLockKey(profileId, labId) {
     return 'alloflow_autorepair_xplock_' + _arSafeProfileId(profileId) + '_' + String(labId || 'lab').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -12120,13 +12120,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         _arMemXpLocks[k] = true;
         return true;
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[AutoRepair] XP lock read failed:', (e && e.name) || 'Error'); }
     return false;
   }
   function _arMarkXpLocked(profileId, labId) {
     var k = _arXpLockKey(profileId, labId);
     _arMemXpLocks[k] = true;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (e) { console.warn('[AutoRepair] XP lock write failed:', (e && e.name) || 'Error'); }
     return k;
   }
 
@@ -12440,7 +12440,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         if (typeof onSafetyFlagRef.current === 'function') {
           try {
             onSafetyFlagRef.current(payloadRef.current || { toolId: 'autoRepair', severity: 'critical', source: 'stem_autorepair', aiGenerated: false });
-          } catch (_) {}
+          } catch (e) { console.warn('[AutoRepair] safety flag callback failed:', (e && e.name) || 'Error'); }
         }
       }, [crisisSig, activeProfileId, liveSnapshot]);
 

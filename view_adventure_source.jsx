@@ -1380,6 +1380,8 @@ function AdventureView(props) {
   var stopOptionAudio = React.useCallback(function () {
     if (optionAudioRef.current) {
       try {
+        optionAudioRef.current.onended = null;
+        optionAudioRef.current.onerror = null;
         optionAudioRef.current.pause();
         optionAudioRef.current.currentTime = 0;
       } catch (_) {}
@@ -1387,7 +1389,21 @@ function AdventureView(props) {
     }
   }, []);
   React.useEffect(() => {
-    return () => stopOptionAudio();
+    var onMute = function () {
+      var mutedNow = typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' ? !!window.__alloIsGlobalMuted() : (!!window.__alloGlobalMute || !!window._alloGlobalMute || !!window.__alloGlobalMuted));
+      if (mutedNow) stopOptionAudio();
+    };
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('alloflow-mute-changed', onMute);
+      window.addEventListener('pagehide', stopOptionAudio);
+    }
+    return () => {
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('alloflow-mute-changed', onMute);
+        window.removeEventListener('pagehide', stopOptionAudio);
+      }
+      stopOptionAudio();
+    };
   }, [stopOptionAudio]);
   React.useEffect(() => {
     stopOptionAudio();
@@ -1631,7 +1647,7 @@ function AdventureView(props) {
               </span>
             </summary>
             <div className="border-t border-[var(--av-line)] p-3 space-y-2">
-              {numberedSrc.paragraphs.length > 4 && (
+              {(numberedSrc.paragraphs.length > 4 || sourceFilter) && (
                 <div className="flex items-center gap-2">
                   <input
                     type="search"
@@ -1644,6 +1660,11 @@ function AdventureView(props) {
                         e.preventDefault();
                         e.stopPropagation();
                         if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+                        if (numberedSrc.paragraphs.length <= 4) {
+                          var det = e.currentTarget.closest && e.currentTarget.closest('details');
+                          var sum = det && det.querySelector('summary');
+                          try { if (sum && typeof sum.focus === 'function') sum.focus(); } catch (_) {}
+                        }
                         setSourceFilter('');
                       }
                     }}
@@ -1654,7 +1675,16 @@ function AdventureView(props) {
                     <button
                       type="button"
                       data-adventure-source-filter-clear
-                      onClick={function (e) { var prev = e.currentTarget.previousElementSibling; setSourceFilter(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }}
+                      onClick={function (e) {
+                        var prev = e.currentTarget.previousElementSibling;
+                        var target = prev;
+                        if (numberedSrc.paragraphs.length <= 4) {
+                          var det = e.currentTarget.closest && e.currentTarget.closest('details');
+                          target = (det && det.querySelector('summary')) || prev;
+                        }
+                        setSourceFilter('');
+                        try { target && typeof target.focus === 'function' && target.focus(); } catch (_) {}
+                      }}
                       aria-label="Clear source paragraph filter"
                       className="min-h-11 min-w-11 px-2.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs font-bold text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
                     >Clear</button>
@@ -1937,7 +1967,7 @@ function AdventureView(props) {
                     Check citation: {draftCitations.outOfRangeRefs.map(function (n) { return '¶' + n; }).join(', ')} is outside this reading (¶1–¶{numberedSource.paragraphs.length}).
                   </p>
                 )}
-                {numberedSource.paragraphs.length > 4 && (
+                {(numberedSource.paragraphs.length > 4 || sourceFilter) && (
                   <div className="flex items-center gap-2">
                     <input
                       type="search"
@@ -1950,6 +1980,11 @@ function AdventureView(props) {
                           e.preventDefault();
                           e.stopPropagation();
                           if (e.nativeEvent && typeof e.nativeEvent.stopPropagation === 'function') e.nativeEvent.stopPropagation();
+                          if (numberedSource.paragraphs.length <= 4) {
+                            var det = e.currentTarget.closest && e.currentTarget.closest('details');
+                            var sum = det && det.querySelector('summary');
+                            try { if (sum && typeof sum.focus === 'function') sum.focus(); } catch (_) {}
+                          }
                           setSourceFilter('');
                         }
                       }}
@@ -1960,7 +1995,16 @@ function AdventureView(props) {
                       <button
                         type="button"
                         data-adventure-source-filter-clear
-                        onClick={function (e) { var prev = e.currentTarget.previousElementSibling; setSourceFilter(''); try { prev && typeof prev.focus === 'function' && prev.focus(); } catch (_) {} }}
+                        onClick={function (e) {
+                          var prev = e.currentTarget.previousElementSibling;
+                          var target = prev;
+                          if (numberedSource.paragraphs.length <= 4) {
+                            var det = e.currentTarget.closest && e.currentTarget.closest('details');
+                            target = (det && det.querySelector('summary')) || prev;
+                          }
+                          setSourceFilter('');
+                          try { target && typeof target.focus === 'function' && target.focus(); } catch (_) {}
+                        }}
                         aria-label="Clear source paragraph filter"
                         className="min-h-11 min-w-11 px-2.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-surface)] text-xs font-bold text-[var(--av-ink)] hover:bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
                       >Clear</button>
@@ -2098,7 +2142,31 @@ function AdventureView(props) {
             <ul className="m-0 pl-0 list-none space-y-1 text-xs">
               {pendingReview.evaluation.evidenceChecks.map(function (ec, idx) {
                 var tag = ec.status === 'accurate' ? '✓ Verified' : ec.status === 'partial' ? '◐ Partial' : ec.status === 'misread' ? '! Misreads source' : ec.status === 'not_in_source' ? '✕ Not in source' : '! Needs evidence';
-                return <li key={idx} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] px-2.5 py-1.5"><strong>{tag}{ec.paragraphRef ? ' (' + ec.paragraphRef + ')' : ''}:</strong> {ec.studentClaim}{ec.note ? ' — ' + ec.note : ''}</li>;
+                var refNumM = String(ec.paragraphRef || '').match(/\d+/);
+                var refNum = refNumM ? Number(refNumM[0]) : 0;
+                var canJumpSource = !!(numberedSource && Array.isArray(numberedSource.paragraphs) && numberedSource.paragraphs.length > 0 && ec.status !== 'accurate');
+                var validRefJump = canJumpSource && refNum >= 1 && refNum <= numberedSource.paragraphs.length;
+                return <li key={idx} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-surface)] px-2.5 py-1.5 flex flex-wrap items-start justify-between gap-2">
+                  <span className="flex-1 min-w-0"><strong>{tag}{ec.paragraphRef ? ' (' + ec.paragraphRef + ')' : ''}:</strong> {ec.studentClaim}{ec.note ? ' — ' + ec.note : ''}</span>
+                  {canJumpSource && (
+                    <button
+                      type="button"
+                      data-adventure-evidence-jump={validRefJump ? ('¶' + refNum) : 'all'}
+                      onClick={function (e) {
+                        setSourceFilter(validRefJump ? ('¶' + refNum) : '');
+                        var sec = e.currentTarget && e.currentTarget.closest && e.currentTarget.closest('section');
+                        var drawer = (sec && sec.querySelector('[data-adventure-source-drawer]')) || document.querySelector('[data-adventure-source-drawer]');
+                        if (drawer) {
+                          drawer.open = true;
+                          var sum = drawer.querySelector('summary');
+                          if (sum && typeof sum.focus === 'function') sum.focus();
+                          if (typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                      }}
+                      className="shrink-0 min-h-8 px-2 py-0.5 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-accent)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                    >{validRefJump ? ('Check ¶' + refNum) : 'Open reading'}</button>
+                  )}
+                </li>;
               })}
             </ul>
           )}
@@ -2645,7 +2713,14 @@ function AdventureView(props) {
           if (typeof stopPlayback === 'function') stopPlayback();
           const audio = new Audio(safeAudioUrl);
           optionAudioRef.current = audio;
-          Promise.resolve(audio.play()).catch(() => {});
+          var releaseAudio = function () {
+            if (optionAudioRef.current === audio) optionAudioRef.current = null;
+            audio.onended = null;
+            audio.onerror = null;
+          };
+          audio.onended = releaseAudio;
+          audio.onerror = releaseAudio;
+          Promise.resolve(audio.play()).catch(releaseAudio);
         } else if (handleSpeak) {
           handleSpeak(optionText, 'adventure-option-' + idx);
         }

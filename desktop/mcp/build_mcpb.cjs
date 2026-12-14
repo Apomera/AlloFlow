@@ -56,19 +56,19 @@ const MCPB_CLI_VERSION = '2.1.2';
 
 // zip_writer.cjs is required by the driver at load time — omitting it makes the packaged server
 // fail to start, not merely lose a feature.
-const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
+const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'agent_core_stdio_security.cjs', 'remediation_headless_driver.cjs', 'remediation_node_exporters.cjs', 'offline_export_shims.cjs', 'remediation_pdf_core.cjs', 'remediation_chromium_pdf.cjs', 'remediation_acroform_overlay.cjs', 'zip_writer.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'fact_review_core.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_worker.cjs', 'remediation_ace_browser.cjs', 'connector_version.cjs', 'README_REMEDIATION.md'];
 // The driver resolves this beside itself and verifies every byte against vendor/manifest.json.
 // Omitting it produces a bundle that starts but fails as soon as a browser-backed tool runs.
 const SERVER_DIRS = ['vendor'];
 // document_exporters_module.js is the React-free ~245 KB bundle carrying AccessibleOfficeExport
 // (DOCX/ODT), AltFormatExports (EPUB/DAISY/BRF), and DocumentNarrationExports. view_pdf_audit_module.js
 // remains included for legacy fallback/browser tooling parity.
-const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'document_exporters_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js', 'lame.min.js'];
+const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'document_exporters_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js', 'lame.min.js', 'sre_loader.js'];
 const ASSET_DIRS = ['verapdf'];
-// Vendored Stage 7 substitute TTF fonts (LiberationSans, Tinos, DejaVuSerif, DejaVuSansMono).
-// Optional so narrow sparse checkouts that omit vendor/fonts/substitutes/ still stage cleanly,
-// while full checkouts and release builds bundle all 16 metric-compatible TTFs offline.
-const OPTIONAL_ASSET_DIRS = ['vendor/fonts/substitutes'];
+// Vendored Stage 7 substitute TTF fonts (LiberationSans, Tinos, DejaVuSerif, DejaVuSansMono)
+// and offline SRE 4.1.4 + locale mathmaps (sre-assets/). Optional so narrow sparse checkouts
+// still stage cleanly while full checkouts and release builds bundle both directories offline.
+const OPTIONAL_ASSET_DIRS = ['vendor/fonts/substitutes', 'sre-assets'];
 const SKILL_DIRS = ['alloflow-pdf-remediation'];
 
 function log(m) { process.stderr.write('[build-mcpb] ' + m + '\n'); }
@@ -352,13 +352,22 @@ function getBundleSourceFiles({ includeRuntime = true } = {}) {
   const files = {};
   for (const file of SERVER_FILES) files['server/' + file] = path.join(MCP_DIR, file);
   for (const file of ASSET_FILES) files['assets/' + file.replace(/\\/g, '/')] = path.join(REPO_ROOT, file);
+  const walkOptionalDir = (absDir, relPrefix) => {
+    for (const entry of fs.readdirSync(absDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      if (entry.isSymbolicLink()) continue;
+      const entryAbs = path.join(absDir, entry.name);
+      const entryRel = relPrefix + '/' + entry.name;
+      if (entry.isDirectory()) {
+        walkOptionalDir(entryAbs, entryRel);
+      } else if (entry.isFile()) {
+        files[entryRel] = entryAbs;
+      }
+    }
+  };
   for (const dir of OPTIONAL_ASSET_DIRS) {
     const srcDir = path.join(REPO_ROOT, dir);
     if (!fs.existsSync(srcDir)) continue;
-    for (const entry of fs.readdirSync(srcDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (!entry.isFile() || entry.isSymbolicLink()) continue;
-      files['assets/' + dir + '/' + entry.name] = path.join(srcDir, entry.name);
-    }
+    walkOptionalDir(srcDir, 'assets/' + dir);
   }
   for (const file of require('./remediation_headless_driver.cjs').readDocumentRuntime(REPO_ROOT).sourceFiles) {
     files['assets/' + file] = path.join(REPO_ROOT, file);

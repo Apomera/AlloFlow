@@ -102,7 +102,7 @@ describe('Wave R11: Exported Reader App CSP, veraPDF bridge, Project Hydration, 
 
     // Desktop folder batch converts sheets/CSV/MD via shared helper & locks _batchActionBusyRef
     expect(VIEW_SRC).toContain('const _alloConvertBatchTextOrSheetPayload = async');
-    expect(VIEW_SRC).toContain('entryBase64 = await _alloConvertBatchTextOrSheetPayload(');
+    expect(VIEW_SRC).toContain('convertedBase64 = await _alloConvertBatchTextOrSheetPayload(');
 
     // Batch dashboard pending status + complete-for-tested-scope + Diagnostics Log count ternary
     expect(VIEW_SRC).toContain("'complete-for-tested-scope'");

@@ -11,10 +11,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
-const PAGE = readFileSync(resolve(ROOT, 'school-rewards-practice.html'), 'utf8');
-const STUB = PAGE.slice(PAGE.indexOf('/* SR_PRACTICE_START */'), PAGE.indexOf('/* SR_PRACTICE_END */'));
+const PAGE_FILE = 'school-rewards-practice.html';
+const PAGE = readFileSync(resolve(ROOT, PAGE_FILE), 'utf8');
+const STUB = sliceBetween(PAGE, '/* SR_PRACTICE_START */', '/* SR_PRACTICE_END */', { file: PAGE_FILE });
 
 function boot(role = 'staff', settings) {
   localStorage.clear();
@@ -137,7 +139,7 @@ describe('practice page', () => {
     expect(PAGE).toContain('id="practice-tour-list"');
     expect(PAGE).toContain('id="practice-add-step"');
     // No JSON is ever typed by a person: rows and step cards only.
-    const ui = PAGE.slice(PAGE.indexOf('/* SR_PRACTICE_UI_START */'), PAGE.indexOf('/* SR_PRACTICE_UI_END */'));
+    const ui = sliceBetween(PAGE, '/* SR_PRACTICE_UI_START */', '/* SR_PRACTICE_UI_END */', { file: PAGE_FILE });
     expect(ui).toContain('renderTour');
     expect(ui).not.toContain('practice-tour-steps');
     expect(ui).not.toContain('JSON.parse($(');
@@ -148,7 +150,8 @@ describe('practice page', () => {
     const portal = readFileSync(resolve(ROOT, 'apps_script/school_rewards/Portal.html'), 'utf8').replace(/\r\n/g, '\n');
     const portalMainStart = portal.search(/<main\b[^>]*\bclass="shell"[^>]*>/);
     expect(portalMainStart).toBeGreaterThan(-1);
-    expect(PAGE.replace(/\r\n/g, '\n')).toContain(portal.slice(portalMainStart, portal.indexOf('<script>')));
+    const portalScriptStart = indexOfOrThrow(portal, '<script>', { file: 'apps_script/school_rewards/Portal.html', from: portalMainStart });
+    expect(PAGE.replace(/\r\n/g, '\n')).toContain(portal.slice(portalMainStart, portalScriptStart));
     expect(readFileSync(resolve(ROOT, 'desktop/web-app/public/school-rewards-practice.html'), 'utf8')).toBe(PAGE);
   });
 
@@ -158,7 +161,7 @@ describe('practice page', () => {
   });
 
   it('ships a default tour with a step for every role', () => {
-    const literal = STUB.slice(STUB.indexOf('var DEFAULT_TOUR=') + 'var DEFAULT_TOUR='.length, STUB.indexOf(';\n', STUB.indexOf('var DEFAULT_TOUR=')));
+    const literal = sliceBetween(STUB, 'var DEFAULT_TOUR=', ';\n', { file: PAGE_FILE }).slice('var DEFAULT_TOUR='.length);
     // eslint-disable-next-line no-new-func
     const tour = new Function('return ' + literal)();
     const roles = new Set(tour.map((s) => s.role));
@@ -175,7 +178,10 @@ describe('practice wrapper Spanish coverage', () => {
   // This walks the generated page and proves every wrapper string is covered.
   const dict = JSON.parse(PAGE.match(/var WRAP_ES=(\{[\s\S]*?\});\n/)[1]);
   const keys = new Set(Object.keys(dict));
-  const head = PAGE.slice(PAGE.indexOf('<body'), PAGE.search(/<main\b[^>]*\bclass="shell"[^>]*>/))
+  const bodyStart = indexOfOrThrow(PAGE, '<body', { file: PAGE_FILE });
+  const mainShellAt = PAGE.search(/<main\b[^>]*\bclass="shell"[^>]*>/);
+  if (mainShellAt <= bodyStart) throw new Error('Main shell not found after <body in ' + PAGE_FILE);
+  const head = PAGE.slice(bodyStart, mainShellAt)
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<style[\s\S]*?<\/style>/g, '');
   const unescape = (t) => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
@@ -196,8 +202,7 @@ describe('practice wrapper Spanish coverage', () => {
       : [];
     expect(scenarios.length).toBeGreaterThanOrEqual(3);
     expect(scenarios.filter((s) => !keys.has(s))).toEqual([]);
-    const tourBlock = PAGE.slice(PAGE.indexOf('var DEFAULT_TOUR='));
-    const tour = tourBlock.slice(0, tourBlock.indexOf('];') + 2);
+    const tour = sliceBetween(PAGE, 'var DEFAULT_TOUR=', '];', { file: PAGE_FILE, includeEnd: true });
     const strings = [
       ...Array.from(tour.matchAll(/title:'((?:[^'\\]|\\.)*)'/g), (m) => m[1]),
       ...Array.from(tour.matchAll(/text:'((?:[^'\\]|\\.)*)'/g), (m) => m[1]),

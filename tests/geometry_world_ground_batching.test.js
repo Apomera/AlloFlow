@@ -1,38 +1,29 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Exercise the shipped renderer helper and block operations with the same Three
 // r128 geometry/raycaster used in the app. No report artifacts or helper copies
 // participate in these tests.
-const source = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8').replace(/\r\n/g, '\n');
+const FILE = 'stem_lab/stem_tool_geometryworld.js';
+const source = readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
 let THREE, installGround, fillLessonGroundAndStructures, garden;
 const engines = new Set();
 
 function implementation(name) {
-  const start = source.indexOf('        engine.' + name + ' = function(');
-  if (start < 0) throw Error('Missing production engine method ' + name);
-  const end = source.indexOf('\n        };', start);
-  if (end < 0) throw Error('Unterminated production engine method ' + name);
-  return source.slice(start, end + '\n        };'.length);
+  return sliceBetween(source, '        engine.' + name + ' = function(', '\n        };', { file: FILE, includeEnd: true, label: name });
 }
 
 beforeAll(() => {
   const exports = {};
   new Function('exports', 'module', readFileSync('vendor/three-r128/three.min.js', 'utf8'))(exports, { exports });
   THREE = exports;
-  const start = source.indexOf('        function installGeometryGround(');
-  const end = source.indexOf('        installGeometryGround(engine, THREE, getBlockMaterial, geometryWorldGroundTint);', start);
-  if (start < 0 || end < 0) throw Error('Missing production terrain installer');
-  installGround = new Function(source.slice(start, end) + '\nreturn installGeometryGround;')();
-  const loadStart = source.indexOf('        engine.loadLesson = function(lesson) {');
-  const fillStart = source.indexOf('          // Place ground and structures as indestructible lesson blocks', loadStart);
-  const fillEnd = source.indexOf('          engine.refreshAllAO();', fillStart);
-  if (loadStart < 0 || fillStart < 0 || fillEnd < 0) throw Error('Missing production lesson ground/structure loading stage');
+  installGround = new Function(sliceBetween(source, '        function installGeometryGround(', '        installGeometryGround(engine, THREE, getBlockMaterial, geometryWorldGroundTint);', { file: FILE }) + '\nreturn installGeometryGround;')();
+  const loadStart = indexOfOrThrow(source, '        engine.loadLesson = function(lesson) {', { file: FILE });
+  const fillStart = indexOfOrThrow(source, '          // Place ground and structures as indestructible lesson blocks', { file: FILE, from: loadStart });
+  const fillEnd = indexOfOrThrow(source, '          engine.refreshAllAO();', { file: FILE, from: fillStart });
   fillLessonGroundAndStructures = new Function('engine', 'lesson', source.slice(fillStart, fillEnd));
-  const gardenStart = source.indexOf('    geometryGarden: {');
-  const gardenEnd = source.indexOf('    compositeVolume:', gardenStart);
-  if (gardenStart < 0 || gardenEnd < 0) throw Error('Missing original Garden fixture');
-  garden = new Function('return ({' + source.slice(gardenStart, gardenEnd) + '}).geometryGarden;')();
+  garden = new Function('return ({' + sliceBetween(source, '    geometryGarden: {', '    compositeVolume:', { file: FILE }) + '}).geometryGarden;')();
 });
 
 function fixture() {

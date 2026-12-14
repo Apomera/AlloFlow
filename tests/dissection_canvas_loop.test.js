@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const { act } = React;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -154,16 +155,10 @@ describe('dissection canvas animation loop', () => {
       expect(source).toContain("if (!d.quizMode && (activeLayer === 'nervous' || activeLayer === 'conduction'");
 
       const assessmentResetFields = ['traceNervous', 'traceCirculation', 'traceDigestion', 'traceRespiration', 'traceExcretory', 'showEndocrine', 'livingFunctionEnabled', 'livingFunctionPaused'];
-      const quizEntryStart = source.indexOf("} else if (route === 'quiz')");
-      const quizEntrySource = source.slice(quizEntryStart, source.indexOf('} else {', quizEntryStart));
-      const practicalEntryStart = source.indexOf('var practicalIds = visibleQuizPool.map');
-      const practicalEntrySource = source.slice(practicalEntryStart, source.indexOf('} else closeTimedPractical();', practicalEntryStart));
-      const resetStart = source.indexOf('function resetAssessmentTeachingState()');
-      const assessmentResetSource = source.slice(resetStart, source.indexOf('function restartAssessmentSession(', resetStart));
-      const restartSource = source.slice(source.indexOf('function restartAssessmentSession('), source.indexOf('function setStudyRoute('));
-      expect(quizEntryStart).toBeGreaterThan(-1);
-      expect(practicalEntryStart).toBeGreaterThan(-1);
-      expect(resetStart).toBeGreaterThan(-1);
+      const quizEntrySource = sliceBetween(source, "} else if (route === 'quiz')", '} else {', { file: filePath, label: 'quiz route entry' });
+      const practicalEntrySource = sliceBetween(source, 'var practicalIds = visibleQuizPool.map', '} else closeTimedPractical();', { file: filePath, label: 'practical route entry' });
+      const assessmentResetSource = sliceBetween(source, 'function resetAssessmentTeachingState()', 'function restartAssessmentSession(', { file: filePath, label: 'resetAssessmentTeachingState' });
+      const restartSource = sliceBetween(source, 'function restartAssessmentSession(', 'function setStudyRoute(', { file: filePath, label: 'restartAssessmentSession' });
       assessmentResetFields.forEach((field) => {
         expect(assessmentResetSource).toContain(`${field}: false`);
       });

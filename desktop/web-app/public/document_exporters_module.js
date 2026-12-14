@@ -92,8 +92,11 @@ async function _latexToOmml(latex, opts) {
             tryAt(0);
           });
         }
-        const _dynImport = new Function("u", "return import(u)");
-        const mod = await _dynImport("https://cdn.jsdelivr.net/npm/mathml2omml@0.5.0/+esm");
+        const _ommlUrl = "https://cdn.jsdelivr.net/npm/mathml2omml@0.5.0/+esm";
+        const mod = await import(
+          /* webpackIgnore: true */
+          _ommlUrl
+        );
         const mml2omml = mod.mml2omml || mod.default && mod.default.mml2omml || mod.default;
         if (typeof mml2omml !== "function") throw new Error("mathml2omml export shape unexpected");
         return { mml2omml };
@@ -193,9 +196,10 @@ function _htmlToDocxSpec(html) {
     if (el.getAttribute && el.getAttribute("aria-hidden") === "true") return true;
     if (upperTag === "INPUT" && String(el.getAttribute("type") || "").toLowerCase() === "hidden") return true;
     if (upperTag === "SVG" && el.closest && el.closest(".alloflow-inline-chart")) return true;
+    const cls = el.className && String(el.className) || "";
+    if (upperTag === "A" && (/\b(?:allo-)?skip-link\b/i.test(cls) || /^#(?:main-content|main|content|a11y-report-main)$/i.test(String(el.getAttribute("href") || "").trim()) && /^\s*skip\s+to\b/i.test(String(el.textContent || "")))) return true;
     if (SKIP[upperTag]) return true;
     if (el.getAttribute && el.getAttribute("contenteditable") === "false" && !(el.hasAttribute && (el.hasAttribute("data-allo-page-break") || el.hasAttribute("data-allo-section-break") || el.hasAttribute("data-allo-toc"))) && !(el.querySelector && el.querySelector(".alloflow-venn-card, .alloflow-cs-strip, input, select, textarea"))) return true;
-    const cls = el.className && String(el.className) || "";
     return _CHROME_CLS_RE.test(cls);
   };
   const _mathReadableText = (mathEl) => {
@@ -2057,6 +2061,14 @@ function _altFmtXhtmlFromHtml(html, opts) {
         }
       });
     });
+    d.querySelectorAll("li[role]").forEach((li) => {
+      const r = String(li.getAttribute("role") || "").trim().toLowerCase();
+      if (r === "doc-footnote" || r === "doc-endnote") {
+        li.removeAttribute("role");
+        const sec = li.closest && li.closest("section");
+        if (sec && !sec.hasAttribute("role")) sec.setAttribute("role", "doc-endnotes");
+      }
+    });
     d.querySelectorAll('link[rel~="stylesheet"][href]').forEach((link) => {
       const href = String(link.getAttribute("href") || "").trim();
       if (/^(?:https?:)?\/\//i.test(href)) link.remove();
@@ -2115,7 +2127,7 @@ function _altFmtXhtmlFromHtml(html, opts) {
     });
     xhtml = new XMLSerializer().serializeToString(d.documentElement).replace(/\sxmlns="([^"]+)"(?=[^<>]*\sxmlns="\1")/g, "");
   } catch (_) {
-    xhtml = String(html).replace(/<br>/g, "<br/>").replace(/<hr>/g, "<hr/>").replace(/<img([^>]*[^/])>/g, "<img$1/>").replace(/&nbsp;/g, "&#160;");
+    xhtml = String(html).replace(/(<li\b[^>]*?)\s+role=(["'])\s*doc-(?:footnote|endnote)\s*\2/gi, "$1").replace(/<br>/g, "<br/>").replace(/<hr>/g, "<hr/>").replace(/<img([^>]*[^/])>/g, "<img$1/>").replace(/&nbsp;/g, "&#160;");
   }
   if (!/^<html\b[^>]*\sxmlns=/i.test(xhtml)) xhtml = xhtml.replace(/^<html\b/i, '<html xmlns="http://www.w3.org/1999/xhtml"');
   return xhtml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");

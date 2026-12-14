@@ -476,7 +476,8 @@
         if (gen !== playGen || !audioPlaying || typeof window.setTimeout !== 'function') return;
         var rate = slowAudio ? 0.75 : 1;
         var dur = (typeof activeAudio.duration === 'number' && isFinite(activeAudio.duration) && activeAudio.duration > 0) ? activeAudio.duration : 4;
-        var ms = Math.max(4500, Math.min(20000, Math.ceil((dur / rate) * 1000) + 1800));
+        var AUDIO_WATCHDOG_MAX_MS = 20000;
+        var ms = Math.max(4500, Math.min(AUDIO_WATCHDOG_MAX_MS, Math.ceil((dur / rate) * 1000) + 1800));
         audioWatchdog = window.setTimeout(function () {
           audioWatchdog = null;
           if (gen === playGen && audioPlaying) {
@@ -874,6 +875,7 @@
       nextBox.appendChild(el('h3', '', 'All checked decoding steps were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower decoding pattern was missed in this check. Continue with vocabulary, multisyllabic reading, or Maze reading practice.'));
       if (!hideTeacher) {
+        var catAdvLearnerHash = codeName ? ('#learners=' + encodeURIComponent(codeName)) : '';
         var advWrap = el('p', 'actions');
         var vocabLink = el('a', 'btn btn-small', 'Open Vocabulary Teacher script');
         vocabLink.setAttribute('data-cat-vocab-script', '1');
@@ -885,6 +887,12 @@
         mazeLink.setAttribute('data-cat-maze-script', '1');
         mazeLink.href = 'packets-maze.html#practice-mode&script=1';
         advWrap.appendChild(mazeLink);
+        var fluencyLive = el('a', 'btn btn-small', 'Teach fluency live');
+        fluencyLive.setAttribute('data-cat-fluency-live', '1');
+        fluencyLive.href = 'packets-fluency-teach.html' + catAdvLearnerHash;
+        fluencyLive.target = '_blank';
+        fluencyLive.rel = 'noopener';
+        advWrap.appendChild(fluencyLive);
         nextBox.appendChild(advWrap);
       }
       if (link) link.href = (rehearsePrefix || catL1Param) ? ('packets-make.html#' + rehearsePrefix + (catL1Param ? catL1Param.slice(1) : '')).replace(/&$/, '') : 'packets-make.html';
@@ -892,24 +900,57 @@
       if (teachLink) teachLink.href = 'packets-make.html#' + rehearsePrefix + (missedRehearseWords.length ? 'teach=words' : 'teach=1') + catL1Param;
     }
     if (!hideTeacher && missedRehearseWords.length) {
+      var catMissedLearnerTail = codeName ? ('&learners=' + encodeURIComponent(codeName)) : '';
+      var catMissedSlice = missedRehearseWords.slice(0, 12);
       var wcWrap = el('p', 'actions');
       var wcBtn = el('a', 'btn btn-small', 'Word-Card DI drill (missed words)');
       wcBtn.setAttribute('data-cat-word-cards-script', '1');
-      wcBtn.href = 'packets-present-export.html#words=' + encodeURIComponent(missedRehearseWords.slice(0, 12).join(',')) + '&script=1';
+      wcBtn.href = 'packets-present-export.html#words=' + encodeURIComponent(catMissedSlice.join(',')) + '&script=1';
       wcWrap.appendChild(wcBtn);
+      var catSpLive = el('a', 'btn btn-small', 'Teach spelling live');
+      catSpLive.setAttribute('data-cat-spelling-live', '1');
+      catSpLive.href = 'packets-spelling-teach.html#words=' + encodeURIComponent(catMissedSlice.join(',')) + catMissedLearnerTail;
+      catSpLive.target = '_blank';
+      catSpLive.rel = 'noopener';
+      wcWrap.appendChild(catSpLive);
+      if (catMissedSlice.length >= 2) {
+        var catChLive = el('a', 'btn btn-small', 'Word-chaining live');
+        catChLive.setAttribute('data-cat-chain-live', '1');
+        catChLive.href = 'packets-chain-teach.html#words=' + encodeURIComponent(catMissedSlice.join(',')) + catMissedLearnerTail;
+        catChLive.target = '_blank';
+        catChLive.rel = 'noopener';
+        wcWrap.appendChild(catChLive);
+      }
       var cpMissedBtn = el('button', 'btn btn-small', 'Copy missed words');
       cpMissedBtn.type = 'button';
       cpMissedBtn.setAttribute('data-cat-copy-missed', '1');
       cpMissedBtn.addEventListener('click', function () {
         var txt = missedRehearseWords.slice(0, 20).join(', ');
+        var onOk = function () { cpMissedBtn.textContent = 'Copied missed words'; };
+        var onFail = function () { cpMissedBtn.textContent = 'Copy unavailable'; };
+        var viaTa = function () {
+          try {
+            if (!document.body || typeof document.execCommand !== 'function') return false;
+            var prev = document.activeElement;
+            var ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.readOnly = true;
+            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = false;
+            try { ok = !!document.execCommand('copy'); } catch (_) { ok = false; }
+            document.body.removeChild(ta);
+            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+            return ok;
+          } catch (_) { return false; }
+        };
+        var fb = function () { if (viaTa()) onOk(); else onFail(); };
         if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-          window.navigator.clipboard.writeText(txt).then(function () {
-            cpMissedBtn.textContent = 'Copied missed words';
-          }, function () {
-            cpMissedBtn.textContent = 'Copy unavailable';
-          });
+          window.navigator.clipboard.writeText(txt).then(onOk, fb);
         } else {
-          cpMissedBtn.textContent = 'Copied: ' + txt.slice(0, 40);
+          fb();
         }
       });
       wcWrap.appendChild(cpMissedBtn);
@@ -1476,17 +1517,33 @@
         ev.returnValue = '';
         return '';
       });
+      window.addEventListener('pagehide', function () {
+        stopTimer();
+        stopAudio();
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      });
     }
 
     document.addEventListener('keydown', function (ev) {
       if (!engine || ($('cat-run') && $('cat-run').hidden)) return;
-      if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      var ltp = $('lt-panel');
+      if (ltp && !ltp.hidden) return;
+      if (ev.target && ev.target.closest && ev.target.closest('#lt-panel,[role="dialog"]')) return;
       var tg = ev.target && ev.target.tagName;
-      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
       if (ev.key === 'r' || ev.key === 'R') {
         ev.preventDefault();
         $('cat-play').click();
         return;
+      }
+      if (ev.key === 'l' || ev.key === 'L') {
+        var slowBtn = $('cat-slow');
+        if (slowBtn && !slowBtn.hidden && !slowBtn.disabled) {
+          ev.preventDefault();
+          slowBtn.click();
+          return;
+        }
       }
       if (currentMode === 'adult') {
         if (ev.key === 't' || ev.key === 'T') { ev.preventDefault(); if ($('cat-timer-toggle')) $('cat-timer-toggle').click(); return; }

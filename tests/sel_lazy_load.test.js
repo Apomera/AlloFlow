@@ -22,6 +22,7 @@ import { describe, expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const GATE = resolve(process.cwd(), 'dev-tools/check_sel_lazy_load.cjs');
 const HUB = resolve(process.cwd(), 'sel_hub/sel_hub_module.js');
@@ -62,8 +63,7 @@ describe('SEL lazy loading', () => {
     // for. The request is what makes a card openable.
     const src = readFileSync(HUB, 'utf8');
     expect(src).toMatch(/__alloEnsureSelPluginLoaded/);
-    const open = src.slice(src.indexOf('function openSelToolById'));
-    const body = open.slice(0, open.indexOf('\n      }'));
+    const body = sliceBetween(src, 'function openSelToolById', '\n      }', { file: 'sel_hub/sel_hub_module.js', label: 'openSelToolById' });
     expect(body, 'openSelToolById must request the module it needs')
       .toMatch(/__alloEnsureSelPluginLoaded/);
   });
@@ -82,9 +82,7 @@ describe('SEL lazy loading', () => {
 
   it('openability is decided by the catalog, not by what has loaded', () => {
     const src = readFileSync(HUB, 'utf8');
-    const at = src.indexOf('function _selToolIsOpenable');
-    expect(at, '_selToolIsOpenable is missing').toBeGreaterThan(-1);
-    const body = src.slice(at, src.indexOf('\n      }', at));
+    const body = sliceBetween(src, 'function _selToolIsOpenable', '\n      }', { file: 'sel_hub/sel_hub_module.js', label: '_selToolIsOpenable' });
     // Registered tools stay openable even with no loader, so an older host that
     // still batch-loads is unaffected.
     expect(body).toMatch(/isRegistered\(toolId\)\)\s*return true/);
@@ -96,8 +94,7 @@ describe('SEL lazy loading', () => {
     // If the loader is missing, saying "loading..." is a lie the student waits
     // on. The failure branch must say the tool could not be opened.
     const src = readFileSync(HUB, 'utf8');
-    const open = src.slice(src.indexOf('function openSelToolById'));
-    const body = open.slice(0, open.indexOf('\n      }'));
+    const body = sliceBetween(src, 'function openSelToolById', '\n      }', { file: 'sel_hub/sel_hub_module.js', label: 'openSelToolById' });
     expect(body).toMatch(/could not be opened/);
   });
 });

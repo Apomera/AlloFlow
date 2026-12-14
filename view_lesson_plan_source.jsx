@@ -695,6 +695,7 @@ function LessonPlanView(props) {
   // Headings follow the audience the guide was generated for; older plans fall back to the viewer's role.
   var headerMode = _lessonPlanHeaderMode(generatedContent, isIndependentMode, isParentMode);
   var tl = (key, fallback) => t(key) || fallback;
+  var tr = tl;
   // Students, families, self-study learners and any delivered copy read the guide
   // as-is: no editing, teaching scripts, criteria results, stations or next-lesson tools.
   var audienceView = !isTeacherMode || !!isParentMode || !!isIndependentMode || generatedContent.studentProjection === true;
@@ -805,7 +806,7 @@ function LessonPlanView(props) {
       a.click();
       document.body.removeChild(a);
       setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1000);
-      if (typeof addToast === 'function') addToast(audienceView ? 'Study guide HTML downloaded.' : '1-page lesson summary HTML downloaded.', 'success');
+      if (typeof addToast === 'function') addToast(audienceView ? tr('lesson_plan.study_guide_html_downloaded', 'Study guide HTML downloaded.') : tr('lesson_plan.summary_html_downloaded', '1-page lesson summary HTML downloaded.'), 'success');
     } catch (_) {}
   };
   var handleExport = props.handleExport;
@@ -1117,7 +1118,7 @@ function LessonPlanView(props) {
                                             data-lesson-plan-download-summary="true"
                                             data-help-key="lesson_plan_download_html"
                                             className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                                            title="Download the 1-page lesson summary as an offline-safe HTML file."
+                                            title={tr('lesson_plan.download_summary_html_title', 'Download the 1-page lesson summary as an offline-safe HTML file.')}
                                         >
                                             📄 Download HTML
                                         </button>
@@ -1129,7 +1130,7 @@ function LessonPlanView(props) {
                                             data-lesson-plan-download-study="true"
                                             data-help-key="lesson_plan_download_html"
                                             className="flex min-h-11 items-center gap-1 text-sm font-bold bg-white text-indigo-700 hover:bg-indigo-100 border border-indigo-300 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                                            title="Download a clean offline-safe HTML study guide."
+                                            title={tr('lesson_plan.download_study_guide_html_title', 'Download a clean offline-safe HTML study guide.')}
                                         >
                                             📄 Study Guide HTML
                                         </button>
@@ -1566,7 +1567,7 @@ function LessonPlanView(props) {
                                                 if (!Array.isArray(existing)) throw new Error('Station storage is not a list');
                                                 localStorage.setItem('alloflow_stem_stations', JSON.stringify(existing.concat(station)));
                                             } catch (_) {
-                                                addToast && addToast(tl('lesson_plan.stem_station_save_failed', 'The STEAM station could not be saved on this device. Your saved stations have been kept. Try again after checking device storage.'), 'error');
+                                                addToast && addToast(tr('lesson_plan.stem_station_save_failed', 'The STEAM station could not be saved on this device. Your saved stations have been kept. Try again after checking device storage.'), 'error');
                                                 return;
                                             }
                                             setActiveStation && setActiveStation(station);

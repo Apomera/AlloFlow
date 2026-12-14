@@ -1,20 +1,23 @@
 import {beforeAll,afterAll,beforeEach,afterEach,describe,it,expect,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
-const core=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
-const fixtureSource=readFileSync('tests/geometry_world_placement_transaction.test.js','utf8');
+import {sliceBetween} from './helpers/anchored_slice.js';
+const CORE_FILE='stem_lab/stem_tool_geometryworld.js';
+const FIXTURE_FILE='tests/geometry_world_placement_transaction.test.js';
+const core=readFileSync(CORE_FILE,'utf8');
+const fixtureSource=readFileSync(FIXTURE_FILE,'utf8');
 const originalLab=window.StemLab,originalThree=window.THREE;
 let THREE,makeShape,makeFixture,api,style,fixtures=[];
 beforeAll(()=>{
   const exports={};new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(exports,{exports});THREE=exports;window.THREE=THREE;
-  makeShape=new Function(core.slice(core.indexOf('  function createShapeGeometry('),core.indexOf('  // Format fractional volume for display'))+'\nreturn createShapeGeometry;')();
-  const helpers=fixtureSource.slice(fixtureSource.indexOf('function engineFunction('),fixtureSource.indexOf('\nfunction seed('));
+  makeShape=new Function(sliceBetween(core,'  function createShapeGeometry(','  // Format fractional volume for display',{file:CORE_FILE})+'\nreturn createShapeGeometry;')();
+  const helpers=sliceBetween(fixtureSource,'function engineFunction(','\nfunction seed(',{file:FIXTURE_FILE});
   const base=new Function('source','THREE','makeShape','vi',helpers+'\nreturn fixture;')(core,THREE,makeShape,vi);
   makeFixture=()=>{
     const f=base(),engine=f.engine;engine._worldActive=true;engine._modalState={};engine.releaseInput=vi.fn();
-    const start=core.indexOf('        // Atomic student construction:'),end=core.indexOf('        // End bounded drawing previews.',start);
-    const history=core.slice(core.indexOf('        var MAX_UNDO = 200;'),core.indexOf('        engine.undo = function()'));
+    const atomicBlock=sliceBetween(core,'        // Atomic student construction:','        // End bounded drawing previews.',{file:CORE_FILE});
+    const history=sliceBetween(core,'        var MAX_UNDO = 200;','        engine.undo = function()',{file:CORE_FILE});
     const deps={engine,THREE,MAX_BLOCKS:1500,BLOCK_TYPES:[{id:'stone',color:0x998877},{id:'wood',color:0x886644},{id:'grass',color:0x669955}],BLOCK_SHAPES:[{id:'cube'},{id:'halfB'},{id:'halfA'},{id:'quarter'}],createShapeGeometry:makeShape,upd:(k,v)=>f.updates.push({key:k,value:v}),announceToSR:f.effects.sr};
-    new Function(...Object.keys(deps),history+core.slice(start,end))(...Object.values(deps));fixtures.push(f);return f;
+    new Function(...Object.keys(deps),history+atomicBlock)(...Object.values(deps));fixtures.push(f);return f;
   };
   window.StemLab={_registry:{geometryWorld:{aliases:[],render(){return null;}}}};
   if(!document.getElementById('allo-geometryworld-builder-css')){style=document.createElement('style');style.id='allo-geometryworld-builder-css';document.head.appendChild(style);}
@@ -45,11 +48,12 @@ describe('local Free Build recovery and project shelf',()=>{
   it('refuses stale writes from a second tab and does not silently evict saved projects',()=>{const store=memoryStorage(),a=selected(),b=selected();api.saveWorldDraft(a.engine,'First',store);b.engine._workshopProjectId=a.engine._workshopProjectId;b.engine._workshopProjectVersion=a.engine._workshopProjectVersion;place(a,block(10));api.saveWorldDraft(a.engine,null,store);expect(api.saveWorldDraft(b.engine,'Stale',store).reason).toContain('another tab');for(let i=1;i<8;i++)expect(api.saveWorldDraft(selected().engine,'World '+i,store).ok).toBe(true);const before=store.raw();expect(api.saveWorldDraft(selected().engine,'Ninth',store).ok).toBe(false);expect(store.raw()).toBe(before);});
   it('saves before lesson replacement, resets draft identity, and restores the load handler on disposal',()=>{
     vi.useFakeTimers();const f=selected(),store=memoryStorage(),e=f.engine;
-    const guardStart=core.indexOf('  function geometryInstallWorldTransitionGuard('),guardEnd=core.indexOf('  function geometryReflectionSupportModel(',guardStart);
-    const install=new Function(core.slice(guardStart,guardEnd)+'\nreturn geometryInstallWorldTransitionGuard;')();install(e);
+    const guardSrc=sliceBetween(core,'  function geometryInstallWorldTransitionGuard(','  function geometryReflectionSupportModel(',{file:CORE_FILE});
+    const install=new Function(guardSrc+'\nreturn geometryInstallWorldTransitionGuard;')();install(e);
     const original=vi.fn(function(lesson){
-      var a=core.indexOf('        engine.loadLesson = function(lesson) {')+'        engine.loadLesson = function(lesson) {'.length,b=core.indexOf('          if(engine.endShowcase)',a);
-      const accepted=new Function('engine','lesson',core.slice(a,b)+'return true; });')(this,lesson);
+      const loadMarker='        engine.loadLesson = function(lesson) {';
+      const loadBody=sliceBetween(core,loadMarker,'          if(engine.endShowcase)',{file:CORE_FILE}).slice(loadMarker.length);
+      const accepted=new Function('engine','lesson',loadBody+'return true; });')(this,lesson);
       if(accepted===false)return false;this.blocks={};this._currentLesson=lesson;return true;
     }),notify=vi.fn();
     e.loadLesson=original;const dispose=api.installWorldAutosave(e,notify,store);e.loadLesson({sandbox:false});

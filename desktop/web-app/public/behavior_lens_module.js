@@ -1197,6 +1197,61 @@
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
     };
+    const _BL_ALLOWED_SVG_TAGS = new Set(['svg', 'g', 'line', 'rect', 'circle', 'ellipse', 'polygon', 'polyline', 'path', 'text', 'tspan', 'title', 'desc', 'defs', 'clippath', 'marker']);
+    const _blSanitizeElementAttrs = (el, isSvg) => {
+        Array.from(el.attributes || []).forEach(attr => {
+            const name = attr.name.toLowerCase();
+            const compact = String(attr.value || '').replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '').toLowerCase();
+            const isUrlAttr = /^(?:href|xlink:href|src|action|formaction|data|poster|background|cite|lowsrc|dynsrc)$/.test(name);
+            const safeDataImg = !isSvg && (name === 'src' || name === 'poster') && /^data:image\/(?:png|jpeg|jpg|gif|webp);base64,[a-z0-9+/=]+$/i.test(compact);
+            if (name.startsWith('on') || name === 'srcdoc' || name === 'srcset' || name === 'autofocus' || name === 'formaction' || name === 'action' || (isSvg && (name === 'href' || name === 'xlink:href' || name === 'src'))) {
+                el.removeAttribute(attr.name);
+            } else if (isUrlAttr && (/^(?:javascript|vbscript):/.test(compact) || (compact.startsWith('data:') && !safeDataImg))) {
+                el.removeAttribute(attr.name);
+            } else if (name === 'style' && /(?:@import|expression\s*\(|javascript:|vbscript:|url\s*\()/i.test(String(attr.value || ''))) {
+                el.removeAttribute(attr.name);
+            }
+        });
+    };
+    const sanitizeSvgGraph = (rawSvg) => {
+        const s = String(rawSvg == null ? '' : rawSvg).trim();
+        if (!s || typeof DOMParser === 'undefined') return '';
+        try {
+            const doc = new DOMParser().parseFromString('<!DOCTYPE html><body>' + s + '</body>', 'text/html');
+            const svg = doc.body.querySelector('svg');
+            if (!svg) return '';
+            Array.from(svg.querySelectorAll('*')).forEach(node => {
+                if (!_BL_ALLOWED_SVG_TAGS.has(String(node.localName || node.tagName || '').toLowerCase())) {
+                    node.remove();
+                } else {
+                    _blSanitizeElementAttrs(node, true);
+                }
+            });
+            _blSanitizeElementAttrs(svg, true);
+            return svg.outerHTML;
+        } catch (_) {
+            return '';
+        }
+    };
+    const sanitizeHtml = (rawHtml) => {
+        const s = String(rawHtml == null ? '' : rawHtml);
+        if (!s) return '';
+        if (typeof DOMParser !== 'undefined') {
+            try {
+                const doc = new DOMParser().parseFromString('<!DOCTYPE html><body>' + s + '</body>', 'text/html');
+                doc.body.querySelectorAll('script,iframe,frame,frameset,object,embed,form,link,meta,base,noscript,template,style,math,animate,animateMotion,animateTransform,set,discard,foreignObject,use').forEach(node => node.remove());
+                doc.body.querySelectorAll('svg *').forEach(node => {
+                    if (!_BL_ALLOWED_SVG_TAGS.has(String(node.localName || node.tagName || '').toLowerCase())) node.remove();
+                });
+                doc.body.querySelectorAll('*').forEach(el => {
+                    const tag = String(el.localName || el.tagName || '').toLowerCase();
+                    _blSanitizeElementAttrs(el, tag === 'svg' || !!(el.closest && el.closest('svg')));
+                });
+                return doc.body.innerHTML;
+            } catch (_) { /* fail closed below */ }
+        }
+        return esc(s);
+    };
     const fmtTime = (iso) => {
         if (!iso) return '';
         const d = new Date(iso);
@@ -4981,7 +5036,8 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
             clone.querySelectorAll('script, iframe, object, embed').forEach(el => el.remove());
             clone.querySelectorAll('button').forEach(button => button.replaceWith(document.createTextNode(button.textContent)));
             const ld = blDocLangDir();
-            const reviewHtml = '<!doctype html><html lang="' + ld.lang + '" dir="' + ld.dir + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Behavior Lens review</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:auto;margin:18mm}body{font:12pt Georgia,serif;color:#111;background:#fff;line-height:1.5;max-width:190mm;margin:auto}h1,h2,h3{break-after:avoid}figure{margin:20px 0;break-inside:avoid}svg{width:100%;height:auto}table{width:100%;border-collapse:collapse;font-size:10pt}th,td{padding:8px;border-bottom:1px solid #aaa;text-align:start;overflow-wrap:anywhere}tr{break-inside:avoid}thead{display:table-header-group}p{white-space:pre-wrap;overflow-wrap:anywhere}button{font:inherit}.bl-document-table,.bl-document-graph{overflow:visible!important}.bl-document-graph svg{min-width:0!important}@media print{body{margin:0}}</style></head><body><main>' + clone.innerHTML + '</main></body></html>';
+            const reviewBodyHtml = clone.innerHTML;
+            const reviewHtml = '<!doctype html><html lang="' + esc(ld.lang) + '" dir="' + (ld.dir === 'rtl' ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'"><meta name="referrer" content="no-referrer"><title>Behavior Lens review</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:auto;margin:18mm}body{font:12pt Georgia,serif;color:#111;background:#fff;line-height:1.5;max-width:190mm;margin:auto}h1,h2,h3{break-after:avoid}figure{margin:20px 0;break-inside:avoid}svg{width:100%;height:auto}table{width:100%;border-collapse:collapse;font-size:10pt}th,td{padding:8px;border-bottom:1px solid #aaa;text-align:start;overflow-wrap:anywhere}tr{break-inside:avoid}thead{display:table-header-group}p{white-space:pre-wrap;overflow-wrap:anywhere}button{font:inherit}.bl-document-table,.bl-document-graph{overflow:visible!important}.bl-document-graph svg{min-width:0!important}@media print{body{margin:0}}</style></head><body><main>' + sanitizeHtml(reviewBodyHtml) + '</main></body></html>';
             const popup = blOpenReadableWindow('', '_blank');
             if (!popup || !popup.document) {
                 if (blDownloadHtmlFallback(reviewHtml, 'CONFIDENTIAL_behavior-lens-review.html')) { setPrintError(''); return; }
@@ -4990,7 +5046,14 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
             try {
                 try { popup.opener = null; } catch (_) {}
                 if (typeof popup.document.open === 'function') popup.document.open();
-                popup.document.write(reviewHtml);
+                popup.document.write(
+                    '<!doctype html><html lang="' + esc(ld.lang) + '" dir="' + (ld.dir === 'rtl' ? 'rtl' : 'ltr') + '">'
+                    + '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                    + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'
+                    + '<meta name="referrer" content="no-referrer"><title>Behavior Lens review</title>'
+                    + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:auto;margin:18mm}body{font:12pt Georgia,serif;color:#111;background:#fff;line-height:1.5;max-width:190mm;margin:auto}h1,h2,h3{break-after:avoid}figure{margin:20px 0;break-inside:avoid}svg{width:100%;height:auto}table{width:100%;border-collapse:collapse;font-size:10pt}th,td{padding:8px;border-bottom:1px solid #aaa;text-align:start;overflow-wrap:anywhere}tr{break-inside:avoid}thead{display:table-header-group}p{white-space:pre-wrap;overflow-wrap:anywhere}button{font:inherit}.bl-document-table,.bl-document-graph{overflow:visible!important}.bl-document-graph svg{min-width:0!important}@media print{body{margin:0}}</style>'
+                    + '</head><body><main>' + sanitizeHtml(reviewBodyHtml) + '</main></body></html>'
+                );
                 popup.document.close();
                 if (typeof popup.focus === 'function') popup.focus();
                 popup.print();
@@ -21161,7 +21224,9 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
             if (!svg) return;
             const svgData = new XMLSerializer().serializeToString(svg);
             const ld = blDocLangDir();
-            const graphHtml = `<!DOCTYPE html><html lang="${ld.lang}" dir="${ld.dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><title>${esc(graphTitle) || 'ABA Graph'}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{margin:20px;font-family:Arial,sans-serif;color:#1e293b;background:#ffffff}h1{font-size:16px;margin:0 0 12px;color:#0f172a}svg{width:100%;max-width:800px}@media print{body{margin:0}}</style></head><body><main><h1>${esc(graphTitle) || 'ABA Graph'}</h1>${svgData}<p style="font-size:10px;color:#475569">Generated by BehaviorLens — ${esc(new Date().toLocaleDateString())}</p></main></body></html>`;
+            const safeGraphTitle = graphTitle || 'ABA Graph';
+            const generatedDate = new Date().toLocaleDateString();
+            const graphHtml = `<!DOCTYPE html><html lang="${esc(ld.lang)}" dir="${ld.dir === 'rtl' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><title>${esc(safeGraphTitle)}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{margin:20px;font-family:Arial,sans-serif;color:#1e293b;background:#ffffff}h1{font-size:16px;margin:0 0 12px;color:#0f172a}svg{width:100%;max-width:800px}@media print{body{margin:0}}</style></head><body><main><h1>${esc(safeGraphTitle)}</h1>${sanitizeSvgGraph(svgData)}<p style="font-size:10px;color:#475569">Generated by BehaviorLens — ${esc(generatedDate)}</p></main></body></html>`;
             const printWin = blOpenReadableWindow('', '_blank');
             if (!printWin || !printWin.document) {
                 if (blDownloadHtmlFallback(graphHtml, 'CONFIDENTIAL_aba_graph.html', addToast)) return;
@@ -21170,7 +21235,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
             }
             try {
                 if (typeof printWin.document.open === 'function') printWin.document.open();
-                printWin.document.write(graphHtml);
+                printWin.document.write(`<!DOCTYPE html><html lang="${esc(ld.lang)}" dir="${ld.dir === 'rtl' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><title>${esc(safeGraphTitle)}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{margin:20px;font-family:Arial,sans-serif;color:#1e293b;background:#ffffff}h1{font-size:16px;margin:0 0 12px;color:#0f172a}svg{width:100%;max-width:800px}@media print{body{margin:0}}</style></head><body><main><h1>${esc(safeGraphTitle)}</h1>${sanitizeSvgGraph(svgData)}<p style="font-size:10px;color:#475569">Generated by BehaviorLens — ${esc(generatedDate)}</p></main></body></html>`);
                 printWin.document.close();
                 if (typeof printWin.focus === 'function') printWin.focus();
                 printWin.print();

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { Blob as NodeBlob } from 'node:buffer';
 import { loadWordSoundsDeliveryHydrator } from './helpers/word_sounds_delivery_host_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const live = read('live_aac_source.jsx');
@@ -11,10 +12,7 @@ const extras = read('module_scope_extras_source.jsx');
 const misc = read('misc_handlers_source.jsx');
 const anti = read('AlloFlowANTI.txt');
 function between(source, start, end) {
-  const from = source.indexOf(start);
-  const to = source.indexOf(end, from);
-  if (from < 0 || to < 0) throw new Error(`Missing production boundary: ${start}`);
-  return source.slice(from, to);
+  return sliceBetween(source, start, end);
 }
 // 79e3e5eae (2026-10-10) added this module-scope helper that both serializers call.
 function provenanceHelper(source) {
@@ -78,12 +76,11 @@ function assertContentAndBytes(received, original, base64 = wave()) {
 }
 function projectFile(history) {
   const source = read('export_handlers_module.js');
-  const start = source.indexOf('const projectFile = { name: _htmlName');
   // The statement's own end: its Blob type now holds a ';' ("application/json;charset=utf-8"),
   // so the first ';' after the start is inside that string, not the end of the statement.
-  const end = source.indexOf(';\n', start);
-  if (start < 0 || end < start || source.slice(start, end).includes('\n')) throw new Error('Missing actual project backup Blob');
-  return new Function('history', '_htmlName', 'Blob', `${source.slice(start, end + 1)}\nreturn projectFile;`)(history, 'synthetic-practice', NodeBlob);
+  const stmt = sliceBetween(source, 'const projectFile = { name: _htmlName', ';\n', { file: 'export_handlers_module.js' });
+  if (stmt.includes('\n')) throw new Error('Missing actual project backup Blob');
+  return new Function('history', '_htmlName', 'Blob', `${stmt};\nreturn projectFile;`)(history, 'synthetic-practice', NodeBlob);
 }
 function importer(win) {
   const state = { history: ['previous-project'], audioLibrary: { old: true }, dailyProgress: { old: true } };
@@ -149,8 +146,10 @@ function sender(box, prepared) {
   };
   // _mbPushOneResource alone, through its own useCallback dependency line. The follow refs and the
   // P2P adventure callbacks now declared between it and pushResourceToMailbox are other features.
-  const pushStart = anti.indexOf('  const _mbPushOneResource = useCallback('), pushClose = anti.indexOf('\n  }, [', pushStart), pushEnd = anti.indexOf(');\n', pushClose);
-  if (pushStart < 0 || pushClose < 0 || pushEnd < 0 || anti.indexOf('  const pushResourceToMailbox =', pushStart) < pushEnd) throw new Error('Missing production boundary:   const _mbPushOneResource = useCallback(');
+  const pushStart = indexOfOrThrow(anti, '  const _mbPushOneResource = useCallback(', { file: 'AlloFlowANTI.txt' });
+  const pushClose = indexOfOrThrow(anti, '\n  }, [', { from: pushStart, file: 'AlloFlowANTI.txt' });
+  const pushEnd = indexOfOrThrow(anti, ');\n', { from: pushClose, file: 'AlloFlowANTI.txt' });
+  if (indexOfOrThrow(anti, '  const pushResourceToMailbox =', { from: pushStart, file: 'AlloFlowANTI.txt' }) < pushEnd) throw new Error('Missing production boundary:   const _mbPushOneResource = useCallback(');
   const send = new Function(...Object.keys(env), `${anti.slice(pushStart, pushEnd + 2)}\nreturn _mbPushOneResource;`)(...Object.values(env));
   return { packets, send };
 }
@@ -188,7 +187,10 @@ function firebaseServices(win) {
     }), console: { log: vi.fn(), error: vi.fn() },
   };
   const endMarker = '  return hydrated;\n};';
-  const block = extras.slice(extras.indexOf('const SESSION_RESOURCE_INLINE_LIMIT ='), extras.indexOf(endMarker, extras.indexOf('const hydrateSessionAssets =')) + endMarker.length);
+  const blockStart = indexOfOrThrow(extras, 'const SESSION_RESOURCE_INLINE_LIMIT =', { file: 'module_scope_extras_source.jsx' });
+  const hydrateStart = indexOfOrThrow(extras, 'const hydrateSessionAssets =', { from: blockStart, file: 'module_scope_extras_source.jsx' });
+  const blockEnd = indexOfOrThrow(extras, endMarker, { from: hydrateStart, file: 'module_scope_extras_source.jsx' }) + endMarker.length;
+  const block = extras.slice(blockStart, blockEnd);
   if (!block.startsWith('const SESSION_RESOURCE_INLINE_LIMIT') || !block.endsWith('};')) throw new Error('Missing exact Firebase asset-function boundary');
   const api = new Function(...Object.keys(env), `${provenanceHelper(extras)}${block}\nreturn { upload: uploadSessionAssets, hydrate: hydrateSessionAssets };`)(...Object.values(env));
   return { ...api, docs, reads, env };

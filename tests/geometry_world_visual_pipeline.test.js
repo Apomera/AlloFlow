@@ -11,6 +11,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 import { readFileSync } from 'node:fs';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 let tint;
 beforeAll(() => {
@@ -298,7 +299,7 @@ describe('colour pipeline source contract', () => {
   it('gives every time-of-day preset its own sun position', () => {
     // A preset without sunEl/sunAz would silently fall back to noon, so the sky
     // would recolour while the shadows stayed put — the defect this pass fixed.
-    const presets = src.slice(src.indexOf('var ENV_PRESETS = {'), src.indexOf('// Centralized display profiles'));
+    const presets = sliceBetween(src, 'var ENV_PRESETS = {', '// Centralized display profiles', { file: 'stem_lab/stem_tool_geometryworld.js' });
     for (const key of ['day', 'sunrise', 'sunset', 'night', 'golden']) {
       const line = presets.split('\n').find((l) => l.trim().startsWith(key + ':'));
       expect(line, key).toBeTruthy();
@@ -309,10 +310,11 @@ describe('colour pipeline source contract', () => {
 
   it('moves and snaps the shadow volume around exploration or an inspected subject', () => {
     const exports={};new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(exports,{exports});const T=exports;
-    const a=src.indexOf('  function geometryWorldShadowAnchor('),b=src.indexOf('  // Interpolate two bearings',a);
-    const anchor=new Function(src.slice(a,b)+'return geometryWorldShadowAnchor;')();
-    const c=src.lastIndexOf('            var sdir = geometryWorldSunVector('),d=src.indexOf('            if(engine._skyDome)',c);
-    const update=new Function('engine','geometryWorldSunVector','geometryWorldShadowAnchor',src.slice(c,d));
+    const anchor = new Function(sliceBetween(src, '  function geometryWorldShadowAnchor(', '  // Interpolate two bearings', { file: 'stem_lab/stem_tool_geometryworld.js' }) + 'return geometryWorldShadowAnchor;')();
+    const c = src.lastIndexOf('            var sdir = geometryWorldSunVector(');
+    if (c === -1) throw new Error('Shadow sun vector update not found');
+    const d = indexOfOrThrow(src, '            if(engine._skyDome)', { file: 'stem_lab/stem_tool_geometryworld.js', from: c });
+    const update = new Function('engine', 'geometryWorldSunVector', 'geometryWorldShadowAnchor', src.slice(c, d));
     const engine={camera:new T.PerspectiveCamera(),sun:new T.DirectionalLight(),_sunTarget:new T.Object3D(),_sunAngles:{el:48,az:45},_sunDistance:120,_currentLesson:{ground:{y:4}},_viewPreset:'free'};
     engine.sun.shadow.camera.left=-30;engine.sun.shadow.camera.right=30;engine.sun.shadow.mapSize.set(1024,1024);engine.camera.position.set(50.04,12,-31.02);
     const texel=60/1024,snap=v=>Math.round(v/texel)*texel,vector=()=>({x:.5,y:Math.SQRT1_2,z:.5});
@@ -329,8 +331,7 @@ describe('colour pipeline source contract', () => {
     // diagonal across each face and read as a blob instead of the cell being filled.
     // strip line comments: the explanation of this very fix mentions wireframe
     const code = (t) => t.split('\n').map((l) => l.replace(/\/\/.*$/, '')).join('\n');
-    const start = src.indexOf('// ── Placement ghost');
-    const ghost = code(src.slice(start, src.indexOf('// Position based on shape type', start)));
+    const ghost = code(sliceBetween(src, '// ── Placement ghost', '// Position based on shape type', { file: 'stem_lab/stem_tool_geometryworld.js' }));
     expect(ghost).not.toMatch(/wireframe:\s*true/);
     expect(ghost).toContain('new THREE.EdgesGeometry(gGeo)');
     expect(ghost).toContain('engine._ghostMesh.add(gEdges);');
@@ -355,7 +356,7 @@ describe('colour pipeline source contract', () => {
   it('draws dimension labels colour-true without scene-lighting changes', () => {
     // the pill and coloured text were gamma-encoded twice and read as faded pastel,
     // the same defect the character labels had before they were tagged sRGB
-    const label = src.slice(src.indexOf('function makeDimLabel'), src.indexOf('function showDimLines'));
+    const label = sliceBetween(src, 'function makeDimLabel', 'function showDimLines', { file: 'stem_lab/stem_tool_geometryworld.js' });
     expect(label).toContain('dimTex.encoding = THREE.sRGBEncoding');
     expect(label).toContain('toneMapped:false');
     expect(label).toContain('cx.fillText(text,c.width/2,41,c.width-36)');
@@ -397,7 +398,7 @@ describe('colour pipeline source contract', () => {
   it('draws L, W and H as bars that read at distance, not one-pixel lines', () => {
     // WebGL ignores linewidth, so the old LineSegments were a single pixel wide
     // at any distance and vanished under the layer glow
-    const fn = src.slice(src.indexOf('function dimLine(ax, ay, az, bx, by, bz, color)'), src.indexOf('// ── Sequential formula buildup'));
+    const fn = sliceBetween(src, 'function dimLine(ax, ay, az, bx, by, bz, color)', '// ── Sequential formula buildup', { file: 'stem_lab/stem_tool_geometryworld.js' });
     expect(fn).toContain('new THREE.BoxGeometry(Math.abs(bx - ax) + thick, Math.abs(by - ay) + thick, Math.abs(bz - az) + thick)');
     expect(fn).toContain('depthTest: false');
     expect(fn).not.toContain('LineSegments');
@@ -492,7 +493,7 @@ describe('colour pipeline source contract', () => {
 
   it('reads live engine state in the minimap loop rather than a render closure', () => {
     // a loop that outlives a render would hold that render's engine and answered set
-    const fn = src.slice(src.indexOf('function drawMinimap()'), src.indexOf('var scale = 3; // pixels per block'));
+    const fn = sliceBetween(src, 'function drawMinimap()', 'var scale = 3; // pixels per block', { file: 'stem_lab/stem_tool_geometryworld.js' });
     expect(fn).toContain('var engine = window.__geoWorldEngine;');
     expect(fn).toContain('var answeredNpcs = engine._answeredRef || {};');
     // and a map does not need every frame
@@ -502,7 +503,7 @@ describe('colour pipeline source contract', () => {
   it('shrink-wraps the action bar instead of stretching it across the world', () => {
     // pinned left AND right it was a glass panel nearly the width of the screen
     // holding three small buttons, which reads as an empty band over the play area
-    const bar = src.slice(src.indexOf("el('div', { className: 'gw-action-bar',"), src.indexOf("// Fly mode toggle (always visible)"));
+    const bar = sliceBetween(src, "el('div', { className: 'gw-action-bar',", "// Fly mode toggle (always visible)", { file: 'stem_lab/stem_tool_geometryworld.js' });
     expect(bar).not.toContain("left: '130px'");
     expect(bar).not.toContain("right: '120px'");
     expect(bar).toContain("left: '50%'");

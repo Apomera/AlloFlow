@@ -1888,8 +1888,10 @@
           if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
         };
         var onDocKey = function (e) {
-          var k = String((e && e.key) || '');
-          if (!ctx.root.isConnected || k === 'Escape' || k === 'Esc') halt();
+          if (!ctx.root.isConnected) { halt(); return; }
+          if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          var k = String(e.key || '');
+          if (k === 'Escape' || k === 'Esc') halt();
         };
         var watchStop = function (on) {
           if (!doc || !doc.addEventListener || watchingStop === on) return;
@@ -3360,8 +3362,10 @@
           if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
         };
         var onDocKey = function (e) {
-          var k = String((e && e.key) || '');
-          if (!ctx.root.isConnected || k === 'Escape' || k === 'Esc') halt();
+          if (!ctx.root.isConnected) { halt(); return; }
+          if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          var k = String(e.key || '');
+          if (k === 'Escape' || k === 'Esc') halt();
         };
         var watchStop = function (on) {
           if (!doc || !doc.addEventListener || watchingStop === on) return;
@@ -4760,8 +4764,10 @@
           if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
         };
         var onDocKey = function (e) {
-          var k = String((e && e.key) || '');
-          if (!ctx.root.isConnected || k === 'Escape' || k === 'Esc') halt();
+          if (!ctx.root.isConnected) { halt(); return; }
+          if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          var k = String(e.key || '');
+          if (k === 'Escape' || k === 'Esc') halt();
         };
         var watchStop = function (on) {
           if (!doc || !doc.addEventListener || watchingStop === on) return;
@@ -5247,8 +5253,10 @@
           if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
         };
         var onDocKey = function (e) {
-          var k = String((e && e.key) || '');
-          if (!ctx.root.isConnected || k === 'Escape' || k === 'Esc') halt();
+          if (!ctx.root.isConnected) { halt(); return; }
+          if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          var k = String(e.key || '');
+          if (k === 'Escape' || k === 'Esc') halt();
         };
         var watchStop = function (on) {
           if (!doc || !doc.addEventListener || watchingStop === on) return;
@@ -6426,8 +6434,10 @@
           if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
         };
         var onDocKey = function (e) {
-          var k = String((e && e.key) || '');
-          if (!ctx.root.isConnected || k === 'Escape' || k === 'Esc') halt();
+          if (!ctx.root.isConnected) { halt(); return; }
+          if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          var k = String(e.key || '');
+          if (k === 'Escape' || k === 'Esc') halt();
         };
         var watchStop = function (on) {
           if (!doc || !doc.addEventListener || watchingStop === on) return;
@@ -6991,8 +7001,10 @@
           if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
         };
         var onDocKey = function (e) {
-          var k = String((e && e.key) || '');
-          if (!ctx.root.isConnected || k === 'Escape' || k === 'Esc') halt();
+          if (!ctx.root.isConnected) { halt(); return; }
+          if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          var k = String(e.key || '');
+          if (k === 'Escape' || k === 'Esc') halt();
         };
         var watchStop = function (on) {
           if (!doc || !doc.addEventListener || watchingStop === on) return;
@@ -7547,8 +7559,10 @@
           if (!ctx.root.isConnected || (e && e.target && e.target.closest && e.target.closest('[data-player-stop-audio]'))) halt();
         };
         var onDocKey = function (e) {
-          var k = String((e && e.key) || '');
-          if (!ctx.root.isConnected || k === 'Escape' || k === 'Esc') halt();
+          if (!ctx.root.isConnected) { halt(); return; }
+          if (!e || e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+          var k = String(e.key || '');
+          if (k === 'Escape' || k === 'Esc') halt();
         };
         var watchStop = function (on) {
           if (!doc || !doc.addEventListener || watchingStop === on) return;
@@ -9693,6 +9707,7 @@
             setActiveSentence(targetIdx, true);
           });
           progBar.addEventListener('keydown', function (ev) {
+            if (ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
             if (guardMic() || !item.lines.length) return;
             var isRtl = win.getComputedStyle && win.getComputedStyle(progBar).direction === 'rtl';
             var fwd = isRtl ? 'ArrowLeft' : 'ArrowRight';
@@ -11516,8 +11531,8 @@
           };
           var onKey = function (e) {
             if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-            if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(true); return; }
-            if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'Escape' || e.key === 'Esc') { if (e.repeat) return; e.preventDefault(); close(true); return; }
+            if (e.target && (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable)) return;
             if (e.target === rsvpProg) {
               var isRtlBar = win.getComputedStyle && win.getComputedStyle(rsvpProg).direction === 'rtl';
               var fwdKey = isRtlBar ? 'ArrowLeft' : 'ArrowRight';
@@ -11527,7 +11542,12 @@
               if (e.key === 'PageDown') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx += 5; drawStage(); return; }
               if (e.key === 'PageUp') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx -= 5; drawStage(); return; }
             }
-            if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); toggle(); }
+            if (e.key === ' ' || e.key === 'Spacebar') {
+              var otherBtn = e.target && e.target !== playBtn && e.target !== stage && typeof e.target.closest === 'function' && e.target.closest('button,a[href],summary,[role="button"]');
+              if (otherBtn) return;
+              e.preventDefault();
+              if (!e.repeat) toggle();
+            }
             else if (e.key === 'ArrowRight') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx++; drawStage(); }
             else if (e.key === 'ArrowLeft') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx--; drawStage(); }
             else if (e.key === 'PageDown') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx += 5; drawStage(); }
@@ -11539,8 +11559,8 @@
             else if (e.key === '0') { rsvpTextSize = 100; if (cache) cache.rsvpTextSize = 100; applyRsvpTextSize(); announceRsvp('Text size 100%'); }
             else if (e.key === '[') { setChunkSizeKeepWord(chunkSize - 1); announceRsvp(chunkSize === 1 ? '1 word' : chunkSize + ' words'); }
             else if (e.key === ']') { setChunkSizeKeepWord(chunkSize + 1); announceRsvp(chunkSize === 1 ? '1 word' : chunkSize + ' words'); }
-            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); rsvpPlaying = false; countdown = 0; clearT(); chunkIdx = 0; drawStage(); announceRsvp('Returned to start'); }
-            else if (e.key === 'p' || e.key === 'P') { punctPauses = !punctPauses; if (cache) cache.rsvpPunctPauses = punctPauses; punctBtn.setAttribute('aria-pressed', String(punctPauses)); announceRsvp(punctPauses ? 'Pause at punctuation on' : 'Pause at punctuation off'); }
+            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) { rsvpPlaying = false; countdown = 0; clearT(); chunkIdx = 0; drawStage(); announceRsvp('Returned to start'); } }
+            else if (e.key === 'p' || e.key === 'P') { if (!e.repeat) { punctPauses = !punctPauses; if (cache) cache.rsvpPunctPauses = punctPauses; punctBtn.setAttribute('aria-pressed', String(punctPauses)); announceRsvp(punctPauses ? 'Pause at punctuation on' : 'Pause at punctuation off'); } }
           };
           var savedInert = [];
           var close = function (restoreFocus) {
@@ -11874,8 +11894,8 @@
           };
           var onKey = function (e) {
             if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-            if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(true); return; }
-            if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
+            if (e.key === 'Escape' || e.key === 'Esc') { if (e.repeat) return; e.preventDefault(); close(true); return; }
+            if (e.target && (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable)) return;
             if (e.target === crawlProg) {
               var isRtlBar = win.getComputedStyle && win.getComputedStyle(crawlProg).direction === 'rtl';
               var fwdKey = isRtlBar ? 'ArrowLeft' : 'ArrowRight';
@@ -11892,10 +11912,15 @@
               else if (e.key === 'End') nextRatio = 1;
               if (nextRatio !== null) { e.preventDefault(); seekCrawlRatio(nextRatio); return; }
             }
-            if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); setCrawlPlay(!crawlPlaying); announceCrawl(crawlPlaying ? 'Crawl playing' : 'Crawl paused'); }
-            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); restartCrawl(); announceCrawl('Crawl restarted'); }
-            else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleAmbient(); announceCrawl(ambientOn ? 'Ambient sound on' : 'Ambient sound off'); }
-            else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleCrawlFlat(); }
+            if (e.key === ' ' || e.key === 'Spacebar') {
+              var otherBtn = e.target && e.target !== playBtn && e.target !== viewport && typeof e.target.closest === 'function' && e.target.closest('button,a[href],summary,[role="button"]');
+              if (otherBtn) return;
+              e.preventDefault();
+              if (!e.repeat) { setCrawlPlay(!crawlPlaying); announceCrawl(crawlPlaying ? 'Crawl playing' : 'Crawl paused'); }
+            }
+            else if (e.key === 'r' || e.key === 'R') { e.preventDefault(); if (!e.repeat) { restartCrawl(); announceCrawl('Crawl restarted'); } }
+            else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); if (!e.repeat) { toggleAmbient(); announceCrawl(ambientOn ? 'Ambient sound on' : 'Ambient sound off'); } }
+            else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); if (!e.repeat) toggleCrawlFlat(); }
             else if (e.key === '[') { e.preventDefault(); speed = Math.max(10, speed - 10); if (cache) cache.crawlSpeed = speed; speedInput.value = String(speed); speedOut.textContent = speed + ' px/s'; setCrawlProgressPct(crawlProg.getAttribute('aria-valuenow')); announceCrawl(speed + ' pixels per second'); }
             else if (e.key === ']') { e.preventDefault(); speed = Math.min(140, speed + 10); if (cache) cache.crawlSpeed = speed; speedInput.value = String(speed); speedOut.textContent = speed + ' px/s'; setCrawlProgressPct(crawlProg.getAttribute('aria-valuenow')); announceCrawl(speed + ' pixels per second'); }
             else if (e.key === '+' || e.key === '=') { e.preventDefault(); crawlSize = Math.min(180, crawlSize + 10); if (cache) cache.crawlSize = crawlSize; applyCrawlSize(); announceCrawl('Text size ' + crawlSize + '%'); }
@@ -12475,13 +12500,12 @@
           if (!longer) submitAnswer(raw);
         };
         textInput.addEventListener('keydown', function (e) {
-          if (e.repeat || e.isComposing || e.keyCode === 229) return;
+          if (e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
           if (e.key === 'Enter') {
             e.preventDefault();
             submitAnswer(textInput.value);
             return;
           }
-          if (e.ctrlKey || e.metaKey || e.altKey) return;
           if (phase !== 'play' || !lockedOn || ctx.isDone() || sealedPick) return;
           if (isSingleKeyItem && !textInput.value && e.key && e.key.length === 1) {
             var instant = resolveInstantKey(e.key, !!item.stroopInk);
@@ -14312,9 +14336,9 @@
         touch = false;
         P = { x: Math.max(0, Math.min(win.innerWidth, P.x + d[0] * n)), y: Math.max(0, Math.min(win.innerHeight, P.y + d[1] * n)) };
         queue();
-      } else if (d && !d[0] && p.focus === 3 && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) { moveRuler(rulerY + d[1] * n); }
+      } else if (d && !d[0] && p.focus === 3 && !(e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable))) { moveRuler(rulerY + d[1] * n); }
       else if (d && !d[0] && (p.focus === 1 || p.focus === 2) && text && e.target === text) { at += d[1]; paint(); }
-      else if (/^Esc/.test(String(e.key || '')) && p.lens) { set('lens', 0); if (e.target === grip) aa.focus(); }
+      else if (!e.repeat && /^Esc/.test(String(e.key || '')) && p.lens) { set('lens', 0); if (e.target === grip) aa.focus(); }
       else return;
       e.preventDefault();
     });
@@ -14591,6 +14615,7 @@
     var clipRun = 0;
     var player = null;
     var gapTimer = 0;
+    var clipTimer = 0;
     var lit = null;
     var clearWait = function () { if (waitTimer && view) { view.clearTimeout(waitTimer); waitTimer = 0; } if (startTimer && view) { view.clearTimeout(startTimer); startTimer = 0; } };
 
@@ -14631,10 +14656,11 @@
     var stopClips = function () {
       clipRun++;
       if (gapTimer && view) { view.clearTimeout(gapTimer); gapTimer = 0; }
+      if (clipTimer && view) { view.clearTimeout(clipTimer); clipTimer = 0; }
       if (player) {
         var a = player;
         player = null;
-        a.onended = a.onerror = a.onplaying = null;
+        a.onended = a.onerror = a.onplaying = a.onloadedmetadata = null;
         try { a.pause(); } catch (_) {}
       }
       unlight();
@@ -14677,7 +14703,8 @@
 
     var onKeyDown = function (ev) {
       if (!root.isConnected) { cleanup(); return; }
-      var k = ev && ev.key;
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var k = ev.key;
       if ((k === 'Escape' || k === 'Esc') && speaking) stopSpeech();
     };
 
@@ -14822,7 +14849,19 @@
           if (rate < 1) ctx.support('slowAudio');
         }
       };
+      var clearClipTimer = function () {
+        if (clipTimer && view) { view.clearTimeout(clipTimer); clipTimer = 0; }
+      };
+      var armClipTimer = function (ms) {
+        clearClipTimer();
+        if (!view || !view.setTimeout) return;
+        clipTimer = view.setTimeout(function () {
+          clipTimer = 0;
+          if (mine === clipRun && !disposed && speaking) failed();
+        }, ms);
+      };
       var next = function () {
+        clearClipTimer();
         if (mine !== clipRun || disposed || !speaking) return;
         if (at >= listed.length) { player = null; unlight(); setBtnState(false); return; }
         var piece = listed[at++];
@@ -14830,22 +14869,34 @@
         var a;
         try { a = new view.Audio(); } catch (_) { failed(); return; }
         player = a;
+        var safeRate = Math.max(0.5, Number(rate) || 1);
         a.onplaying = begin;
+        a.onloadedmetadata = function () {
+          if (mine !== clipRun || disposed || !speaking) return;
+          var dur = Number(a.duration);
+          if (isFinite(dur) && dur > 0) {
+            armClipTimer(Math.max(8000, Math.min(45000, Math.ceil((dur / safeRate) * 1000) + 5000)));
+          }
+        };
         a.onended = function () {
+          clearClipTimer();
           if (mine !== clipRun) return;
           begin();
           gapTimer = view.setTimeout(function () { gapTimer = 0; next(); }, piece.gap);
         };
-        a.onerror = function () { if (mine === clipRun) failed(); };
+        a.onerror = function () { clearClipTimer(); if (mine === clipRun) failed(); };
         try {
           if ('preservesPitch' in a) a.preservesPitch = true;
+          else if ('mozPreservesPitch' in a) a.mozPreservesPitch = true;
+          else if ('webkitPreservesPitch' in a) a.webkitPreservesPitch = true;
           a.src = piece.uri;
           a.defaultPlaybackRate = rate;
           a.playbackRate = rate;
         } catch (_) {}
+        armClipTimer(Math.max(12000, Math.ceil(12000 / safeRate)));
         var played;
-        try { played = a.play(); } catch (_) { failed(); return; }
-        if (played && typeof played.then === 'function') played.then(begin, function () { if (mine === clipRun) failed(); });
+        try { played = a.play(); } catch (_) { clearClipTimer(); failed(); return; }
+        if (played && typeof played.then === 'function') played.then(begin, function () { clearClipTimer(); if (mine === clipRun) failed(); });
       };
       if (view && view.setTimeout) startTimer = view.setTimeout(function () { startTimer = 0; if (mine === clipRun && !disposed && speaking && !began) failed(); }, 6000);
       next();
@@ -14894,7 +14945,7 @@
           else if (syn.speaking) waitTimer = view.setTimeout(wait, 1000);
           else stopSpeech();
         };
-        var full = 2000 + text.length * 130;
+        var full = Math.ceil((2000 + text.length * 130) / Math.max(0.5, rate));
         waitTimer = view.setTimeout(wait, full);
         // A long passage has a long wait. A voice that is not even speaking after 6 seconds has not started: say so
         // then. (One that is speaking but sends no start event is left to the wait above.)
@@ -15716,7 +15767,7 @@
     doc.addEventListener('keydown', function () { pressed = true; lastInput = 'key'; settle(); }, true);
     doc.addEventListener('click', function () { pressed = true; settle(); }, true);
     doc.addEventListener('keydown', function (e) {
-      if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.repeat || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
       var k = String(e.key || '');
       var tgt = e.target, tg = tgt && tgt.tagName ? String(tgt.tagName).toUpperCase() : '';
       var inField = tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || !!(tgt && tgt.isContentEditable);
@@ -16062,7 +16113,7 @@
         if (typing) cnNote.hidden = true; else if (byStudent) syncCodeName();
       };
       var onStartKey = function (e) {
-        if (e && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && buttons[0]) {
+        if (e && e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && buttons[0] && !buttons[0].disabled) {
           e.preventDefault();
           buttons[0].click();
         }
@@ -19569,7 +19620,8 @@
           u.onend = function () { end(tok === sayToken); }; u.onerror = function () { end(false); };
           synth.speak(u);
         } catch (_) { end(false); return; }
-        if (!over && view) sayTimer = view.setTimeout(function () { end(false); }, 2000 + String(text).length * 130);
+        var sayMs = Math.ceil((2000 + String(text).length * 130) / Math.max(0.5, baseRate));
+        if (!over && view) sayTimer = view.setTimeout(function () { try { if (synth) synth.cancel(); } catch (_) {} end(false); }, sayMs);
       });
     };
     var wake = function () { if (!synth || !voice()) return; try { var u = new view.SpeechSynthesisUtterance(''); u.volume = 0; synth.speak(u); } catch (_) {} };
@@ -19891,7 +19943,7 @@
         next,
       ]));
     input.addEventListener('input', function () { set(input.value); });
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); press('next'); } });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); press('next'); } });
     grid.addEventListener('keydown', function (e) {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing || e.keyCode === 229) return;
       var k = String(e.key || '');
@@ -20463,7 +20515,7 @@
               api.save();
             }, 30);
           };
-          code.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); tryCode(); } });
+          code.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); tryCode(); } });
           teacher = [el('h3', { style: 'margin:0 0 8px;font-size:1.1rem', text: L.check_teacher_title }), el('label', { for: 'teacher-code', text: L.check_teacher_code }),
             el('div', { class: 'row' }, [code, el('button', { type: 'button', 'data-teacher-show': '', on: { click: tryCode }, text: L.check_teacher_show })]), message];
         }

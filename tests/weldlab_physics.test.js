@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 const WELD_SRC = process.env.WELDLAB_SRC || 'stem_lab/stem_tool_weldlab.js';
 
 /**
@@ -464,7 +465,7 @@ describe('WeldLab menu card colours are measured', () => {
     // 3:1 (1.92:1 on yellow-500), 15 subtitles and 20 pills under 4.5:1. axe
     // cannot see any of it — it files gradient-backed text as `incomplete`.
     const src = readFileSync(resolve(process.cwd(), WELD_SRC), 'utf8');
-    const helpers = src.slice(src.indexOf('  var TW_HEX = {'), src.indexOf('  // ── localStorage helpers ──'));
+    const helpers = sliceBetween(src, '  var TW_HEX = {', '  // ── localStorage helpers ──');
     const box = {};
     // eslint-disable-next-line no-new-func
     new Function('exports', helpers + '\nexports.cardGradient=cardGradient;exports.contrastWithWhite=contrastWithWhite;')(box);
@@ -590,13 +591,13 @@ describe('WeldLab 3D defect legend matches the markers it labels', () => {
     });
 
     // Neither the swatch list nor the material list may carry a literal again.
-    const legendBlock = src.slice(src.indexOf('var defectLegend = ['), src.indexOf('var defectLegend = [') + 1400);
+    const legendBlock = src.slice(indexOfOrThrow(src, 'var defectLegend = ['), indexOfOrThrow(src, 'var defectLegend = [') + 1400);
     expect(legendBlock).not.toMatch(/color:\s*'(?!.*DEFECT_3D_COLOR)[^']*'/);
     keys.forEach((k) => {
       expect(legendBlock).toContain('DEFECT_3D_COLOR.' + k);
     });
 
-    const matBlock = src.slice(src.indexOf('var defectMatBlack'), src.indexOf('var defectMatBlack') + 900);
+    const matBlock = src.slice(indexOfOrThrow(src, 'var defectMatBlack'), indexOfOrThrow(src, 'var defectMatBlack') + 900);
     expect(matBlock).not.toMatch(/color:\s*0x[0-9a-f]{6}/i);
     keys.forEach((k) => {
       expect(matBlock).toContain('DEFECT_3D_COLOR.' + k);
@@ -680,8 +681,8 @@ describe('WeldLab quiz chips are readable', () => {
     // declaration. The Defect Diagnose "Technique error" chip did exactly that
     // and rendered with no tint and no border while its five siblings had both.
     const blocks = [
-      src.slice(src.indexOf('var PROCESSES = ['), src.indexOf('var PROCESSES = [') + 1600),
-      src.slice(src.indexOf('var CAUSES = ['), src.indexOf('var CAUSES = [') + 1900),
+      src.slice(indexOfOrThrow(src, 'var PROCESSES = ['), indexOfOrThrow(src, 'var PROCESSES = [') + 1600),
+      src.slice(indexOfOrThrow(src, 'var CAUSES = ['), indexOfOrThrow(src, 'var CAUSES = [') + 1900),
     ];
     blocks.forEach((b) => {
       const colours = [...b.matchAll(/color:\s*'([^']+)'/g)].map((m) => m[1]);
@@ -766,7 +767,7 @@ describe('WeldLab radiogroups honour the keyboard contract', () => {
 
   it('handles both arrow axes plus Home and End', () => {
     const src = read();
-    const fn = src.slice(src.indexOf('function radioGroupKeys('), src.indexOf('function radioGroupKeys(') + 1800);
+    const fn = src.slice(indexOfOrThrow(src, 'function radioGroupKeys('), indexOfOrThrow(src, 'function radioGroupKeys(') + 1800);
     ['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown', 'Home', 'End'].forEach((k) => {
       expect(fn, 'radioGroupKeys ignores ' + k).toContain("'" + k + "'");
     });
@@ -870,7 +871,7 @@ describe('WeldLab progress bars survive the contrast theme', () => {
     // colour, which the contrast theme forces to yellow and light leaves dark —
     // so it is legible against whatever ground it lands on. A hardcoded slate
     // would be invisible on the contrast theme's black.
-    const helper = src.slice(src.indexOf('var BAR_TRACK_STYLE = '), src.indexOf('var BAR_TRACK_STYLE = ') + 600);
+    const helper = src.slice(indexOfOrThrow(src, 'var BAR_TRACK_STYLE = '), indexOfOrThrow(src, 'var BAR_TRACK_STYLE = ') + 600);
     expect(helper).toMatch(/border:\s*'1px solid currentColor'/);
     expect(helper).toMatch(/borderRight:.*'2px solid currentColor'/);
   });
@@ -889,7 +890,7 @@ describe('WeldLab progress bars survive the contrast theme', () => {
 
   it('drops the marker at 100%, where there is no edge to mark', () => {
     const src = read();
-    const helper = src.slice(src.indexOf('function barFillStyle('), src.indexOf('function barFillStyle(') + 400);
+    const helper = src.slice(indexOfOrThrow(src, 'function barFillStyle('), indexOfOrThrow(src, 'function barFillStyle(') + 400);
     expect(helper).toMatch(/p > 0 && p < 100/);
   });
 });
@@ -906,7 +907,7 @@ describe('WeldLab rating dots survive the contrast theme', () => {
 
   it('distinguishes filled from empty by border style, not only by fill', () => {
     const src = read();
-    const fn = src.slice(src.indexOf('function ratingDots('), src.indexOf('function ratingDots(') + 900);
+    const fn = src.slice(indexOfOrThrow(src, 'function ratingDots('), indexOfOrThrow(src, 'function ratingDots(') + 900);
     // border-style is untouched by a background-color override, so solid vs
     // dashed survives any palette the host forces.
     expect(fn).toMatch(/border:\s*'2px solid currentColor'/);
@@ -917,7 +918,7 @@ describe('WeldLab rating dots survive the contrast theme', () => {
 
   it('still carries an accessible count for readers who see no dots at all', () => {
     const src = read();
-    const fn = src.slice(src.indexOf('function ratingDots('), src.indexOf('function ratingDots(') + 1200);
+    const fn = src.slice(indexOfOrThrow(src, 'function ratingDots('), indexOfOrThrow(src, 'function ratingDots(') + 1200);
     expect(fn).toContain("'aria-hidden': true");
     expect(fn).toMatch(/role: 'img', 'aria-label': n \+ ' of ' \+ max/);
   });
@@ -934,9 +935,9 @@ describe('WeldLab print stylesheet keeps its promises', () => {
   const read = () => readFileSync(resolve(process.cwd(), WELD_SRC), 'utf8');
 
   function printBlock(src) {
-    const at = src.indexOf("'@media print {'");
+    const at = indexOfOrThrow(src, "'@media print {'");
     expect(at, 'no print stylesheet').toBeGreaterThan(-1);
-    const raw = src.slice(at, src.indexOf(".join('", at));
+    const raw = src.slice(at, indexOfOrThrow(src, ".join('", { from: at }));
     // Strip the JS comments before scanning: a comment naming a selector is not
     // a rule, and one of them deliberately records the dead `.weldlab-page-break`
     // rule that was removed. A gate that cannot tell prose from CSS reports the
@@ -978,7 +979,7 @@ describe('WeldLab print stylesheet keeps its promises', () => {
   it('tags the back button as chrome, not content', () => {
     const src = read();
     // The bar itself carries the module title, which a printed page wants.
-    const bar = src.slice(src.indexOf('function BackBar('), src.indexOf('function StatCard('));
+    const bar = sliceBetween(src, 'function BackBar(', 'function StatCard(');
     expect(bar).toMatch(/className: 'weldlab-no-print px-3 py-1\.5 rounded-lg/);
     expect(bar).toContain("bg-white hover:bg-slate-100 text-orange-900");
   });
@@ -1009,15 +1010,15 @@ describe('WeldLab saved progress uses one precedence rule', () => {
     });
     // No collection may still read localStorage directly at hydration time —
     // that is exactly how badges came to ignore a loaded project.
-    const hyd = src.slice(src.indexOf('// Hydrate persisted state once on mount.'),
-      src.indexOf('// Hydrate persisted state once on mount.') + 900);
+    const hyd = src.slice(indexOfOrThrow(src, '// Hydrate persisted state once on mount.'),
+      indexOfOrThrow(src, '// Hydrate persisted state once on mount.') + 900);
     expect(hyd).not.toMatch(/lsGet\(/);
   });
 
   it('mirrors all three into the slot the project file is built from', () => {
     const src = read();
-    const mirror = src.slice(src.indexOf('window.__alloflowWeldLab = Object.assign'),
-      src.indexOf('window.__alloflowWeldLab = Object.assign') + 420);
+    const mirror = src.slice(indexOfOrThrow(src, 'window.__alloflowWeldLab = Object.assign'),
+      indexOfOrThrow(src, 'window.__alloflowWeldLab = Object.assign') + 420);
     ['defectCatalog:', 'badges:', 'speedBest:'].forEach((k) => {
       expect(mirror, k + ' is not mirrored to the slot').toContain(k);
     });
@@ -1027,7 +1028,7 @@ describe('WeldLab saved progress uses one precedence rule', () => {
 
   it('restores all three when the host signals a project load', () => {
     const src = read();
-    const onRestore = src.slice(src.indexOf('function onRestore()'), src.indexOf('function onRestore()') + 420);
+    const onRestore = src.slice(indexOfOrThrow(src, 'function onRestore()'), indexOfOrThrow(src, 'function onRestore()') + 420);
     expect(onRestore).toContain("upd('defectCatalog'");
     expect(onRestore).toContain("upd('weldBadges'");
     expect(onRestore).toContain("upd('speedBest'");
@@ -1062,7 +1063,7 @@ describe('WeldLab treats a saved project as untrusted input', () => {
     expect(plainNumeric, 'numeric key still on the unchecked helper').toEqual([]);
 
     // and the helper must actually do both jobs
-    const fn = src.slice(src.indexOf('function usePersistedNumber('), src.indexOf('function usePersistedNumber(') + 700);
+    const fn = src.slice(indexOfOrThrow(src, 'function usePersistedNumber('), indexOfOrThrow(src, 'function usePersistedNumber(') + 700);
     expect(fn).toMatch(/parseFloat\(raw\)/);
     expect(fn).toMatch(/isFinite\(n\)/);
     expect(fn).toMatch(/clamp\(n, min, max\)/);
@@ -1079,7 +1080,7 @@ describe('WeldLab treats a saved project as untrusted input', () => {
     expect(src).not.toMatch(/d\.psIdx == null \? -1 : d\.psIdx/);
     expect(src).not.toMatch(/d\.dd2Idx == null \? -1 : d\.dd2Idx/);
 
-    const fn = src.slice(src.indexOf('function persistedIndex('), src.indexOf('function persistedIndex(') + 400);
+    const fn = src.slice(indexOfOrThrow(src, 'function persistedIndex('), indexOfOrThrow(src, 'function persistedIndex(') + 400);
     expect(fn).toMatch(/Math\.floor\(n\)/);
     expect(fn).toMatch(/n >= 0 && n < len/);
   });
@@ -1119,7 +1120,7 @@ describe('WeldLab heat-input inquiry notebook', () => {
 
   it('carries the full inquiry cycle on the calculator', () => {
     const src = read();
-    const calc = src.slice(src.indexOf('function HeatInputCalculator('), src.indexOf('function WeldBeadLab('));
+    const calc = sliceBetween(src, 'function HeatInputCalculator(', 'function WeldBeadLab(');
     expect(calc).toContain("id: 'hi-hypothesis'");
     expect(calc).toContain('Log this setting');
     expect(calc).toContain('Stuck? Show me some prompts');
@@ -1132,7 +1133,7 @@ describe('WeldLab heat-input inquiry notebook', () => {
 
   it('treats the saved notebook as untrusted input', () => {
     const src = read();
-    const calc = src.slice(src.indexOf('function HeatInputCalculator('), src.indexOf('function WeldBeadLab('));
+    const calc = sliceBetween(src, 'function HeatInputCalculator(', 'function WeldBeadLab(');
     // Same discipline as usePersistedNumber: a project file can carry anything.
     expect(calc).toMatch(/var hiNotebook = \(function \(raw\)/);
     expect(calc).toMatch(/if \(!Array\.isArray\(out\.log\)\) out\.log = \[\];/);
@@ -1141,7 +1142,7 @@ describe('WeldLab heat-input inquiry notebook', () => {
 
   it('logs the calculator\'s own numbers, in the calculator\'s own units', () => {
     const src = read();
-    const calc = src.slice(src.indexOf('function HeatInputCalculator('), src.indexOf('function WeldBeadLab('));
+    const calc = sliceBetween(src, 'function HeatInputCalculator(', 'function WeldBeadLab(');
     // The log row is built from the live V/A/TS/net/tier, not a second formula.
     expect(calc).toMatch(/net: Number\(net\.toFixed\(1\)\), tier: tier/);
     // and caps at eight, so the table cannot grow without bound
@@ -1216,8 +1217,8 @@ describe('WeldLab Speed Challenge does not narrate the run', () => {
   // readouts are not aria-live contains the words "aria-live", and a gate that
   // cannot tell prose from code reports its own explanation as the defect.
   const strip = (s) => s.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
-  const speed = (src) => strip(src.slice(src.indexOf('function SpeedChallenge('), src.indexOf('function ComingSoon(')));
-  const narrator = (src) => strip(src.slice(src.indexOf('function runMakeNarrator('), src.indexOf('function runSimulate(')));
+  const speed = (src) => strip(sliceBetween(src, 'function SpeedChallenge(', 'function ComingSoon('));
+  const narrator = (src) => strip(sliceBetween(src, 'function runMakeNarrator(', 'function runSimulate('));
 
   it('keeps the countdown and the in-spec card out of live regions', () => {
     const sc = speed(read());
@@ -1291,7 +1292,7 @@ describe('WeldLab Speed Challenge does not narrate the run', () => {
   it('still announces the result once, where a live region belongs', () => {
     const sc = speed(read());
     // The result is announced from finishRun, in ONE announce() call...
-    const fin = sc.slice(sc.indexOf('function finishRun('), sc.indexOf('function stopRun('));
+    const fin = sliceBetween(sc, 'function finishRun(', 'function stopRun(');
     expect(fin.length).toBeGreaterThan(200);
     expect((fin.match(/announce\(/g) || []).length).toBe(1);
     expect(fin).toContain("'stem.weldlab.run_sr_result'");
@@ -1299,7 +1300,7 @@ describe('WeldLab Speed Challenge does not narrate the run', () => {
     expect(fin).toContain("'stem.weldlab.run_sr_stopped'");
     // ...and the review card is NOT a live region, so it is not read a second
     // time; focus moves to its heading instead.
-    const rv = sc.slice(sc.indexOf('function renderReview('), sc.indexOf('var stationPlan'));
+    const rv = sliceBetween(sc, 'function renderReview(', 'var stationPlan');
     expect(rv).not.toMatch(/aria-live/);
     expect(rv).toMatch(/ref: reviewRef, tabIndex: -1/);
   });

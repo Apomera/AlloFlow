@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
 import { readFileSync } from './helpers/host_source.js';
 import { resolve } from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
 const mirror = readFileSync(resolve(process.cwd(), 'desktop/web-app/src/AlloFlowANTI.txt'), 'utf8');
@@ -27,11 +28,7 @@ describe('take-home: teacher side', () => {
     // Objectives Phase 1: data is the plain markdown string UNLESS goals exist (structured build
     // pinned in tests/directions_objectives.test.js).
     expect(anti).toContain("const item = { id: generateUUID(), type: 'directions', title, timestamp: new Date().toISOString(), data: _dirData, ...(d.derivedFrom ? { meta: { derivedFrom: d.derivedFrom } } : {}) };");
-    const addStart = anti.indexOf('const addDirectionsToPack = useCallback(');
-    const addEnd = anti.indexOf('const deriveDirectionsDraft = useCallback(', addStart);
-    const addBody = anti.slice(addStart, addEnd);
-    expect(addStart).toBeGreaterThan(0);
-    expect(addEnd).toBeGreaterThan(addStart);
+    const addBody = sliceBetween(anti, 'const addDirectionsToPack = useCallback(', 'const deriveDirectionsDraft = useCallback(', { file: 'AlloFlowANTI.txt' });
     expect(addBody).toContain('setHistory(prev => [...(Array.isArray(prev) ? prev : []), item])');
     // due date is markdown INSIDE the body — no new schema field to drift
     expect(anti).toContain("(due ? '**Due:** ' + due + '\\n\\n' : '') + body");
@@ -52,8 +49,7 @@ describe('take-home: teacher side', () => {
     expect(anti).toContain('setShowDirectionsComposer(true)');
   });
   it('v2: derivation context = lesson plan (intent) + STUDENT-SAFE pack manifest (tasks), with the privacy rule pinned', () => {
-    const idx = anti.indexOf('const deriveDirectionsDraft = useCallback(');
-    expect(idx).toBeGreaterThan(0);
+    const idx = indexOfOrThrow(anti, 'const deriveDirectionsDraft = useCallback(', { file: 'AlloFlowANTI.txt' });
     const body = anti.slice(idx, idx + 3200);
     // manifest excludes teacher-only items AND prior directions; titles/types only, no content
     // (2026-07-20: shared candidate rule + local 'directions' exclusion)
@@ -74,7 +70,8 @@ describe('take-home: teacher side', () => {
     expect(anti).toContain('const firstResource = _dirFirst || restoredResources.find(item => item && item.id === firstId) || restoredResources[0];');
   });
   it("'directions' is student-safe (NOT in TEACHER_ONLY_TYPES) and registered (icon + title)", () => {
-    const teacherOnly = anti.slice(anti.indexOf('const TEACHER_ONLY_TYPES = ['), anti.indexOf('const TEACHER_ONLY_TYPES = [') + 600);
+    const teacherOnlyAt = indexOfOrThrow(anti, 'const TEACHER_ONLY_TYPES = [', { file: 'AlloFlowANTI.txt' });
+    const teacherOnly = anti.slice(teacherOnlyAt, teacherOnlyAt + 600);
     expect(teacherOnly).not.toContain("'directions'");
     expect(anti).toContain("case 'directions': return <ClipboardList size={16} />;");
     // 91652c2fe (2026-10-12) renamed the resource "Lesson Directions" (directions.title).
@@ -84,8 +81,7 @@ describe('take-home: teacher side', () => {
 
 describe('take-home: student side', () => {
   it("dispatcher persists the student-safe pack on kind:'takehome' via storageDB, honoring the boolean write contract", () => {
-    const idx = mailboxLiveSource.indexOf("if (v.kind === 'takehome') {");
-    expect(idx).toBeGreaterThan(0);
+    const idx = indexOfOrThrow(mailboxLiveSource, "if (v.kind === 'takehome') {", { file: 'mailbox_live' });
     const branch = mailboxLiveSource.slice(idx, idx + 2200);
     // f238731dd (09-05) replaced the inline TEACHER_ONLY filter with the shared student-safe rule.
     expect(branch).toContain('const items = _alloStudentSafeResources(hydratedHistoryRef.current || []);');
@@ -102,8 +98,7 @@ describe('take-home: student side', () => {
     expect(anti).toMatch(/homeworkShelf\.resources\.length > 0 && !mbLive && !mbStudent && !activeSessionCode && !isTeacherMode/);
   });
   it('opening the shelf mirrors the homework-QR assignment loader state path, directions first', () => {
-    const idx = anti.indexOf('const openHomeworkShelf = useCallback(');
-    expect(idx).toBeGreaterThan(0);
+    const idx = indexOfOrThrow(anti, 'const openHomeworkShelf = useCallback(', { file: 'AlloFlowANTI.txt' });
     const body = anti.slice(idx, idx + 1600);
     for (const setter of ['setHasSelectedMode(true)', 'setIsStudentLinkMode(true)', 'setHistory(shelf.resources)', 'hydratedHistoryRef.current = shelf.resources']) {
       expect(body).toContain(setter);

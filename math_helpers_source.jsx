@@ -874,10 +874,19 @@ const lockMathEvaluation = (rawEval, opts = {}) => {
 
 const _handleCheckMathWorkCore = async (resourceId, problemIdx, question, correctAnswer, steps, studentWork, deps = {}) => {
   const { mathCheckResults = {}, mathHintData = {}, setMathCheckResults, addToast, t, callGemini, warnLog, handleScoreUpdate } = deps;
+  const tr = (key, fallback) => {
+    try {
+      if (typeof t === 'function') {
+        const value = t(key);
+        if (typeof value === 'string' && value && value !== key) return value;
+      }
+    } catch (_) {}
+    return fallback;
+  };
   try { if (window._DEBUG_MATH_HELPERS) console.log("[MathHelpers] handleCheckMathWork fired"); } catch(_) {}
       const trimmedStudentWork = studentWork.trim();
       if (!trimmedStudentWork) {
-          addToast(t('math.check.empty_answer') || 'Please enter an answer before checking!', 'info');
+          addToast(tr('math.check.empty_answer', 'Please enter an answer before checking!'), 'info');
           return;
       }
       const existing = mathCheckResults[resourceId]?.[problemIdx];
@@ -907,7 +916,7 @@ const _handleCheckMathWorkCore = async (resourceId, problemIdx, question, correc
                   }
               };
           });
-          addToast(t('math.check.try_first_step') || 'Try sharing your first step or estimate!', 'info');
+          addToast(tr('math.check.try_first_step', 'Try sharing your first step or estimate!'), 'info');
           return;
       }
       if (areMathAnswersEquivalent(studentWork, correctAnswer)

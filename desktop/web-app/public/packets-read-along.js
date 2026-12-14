@@ -335,6 +335,7 @@
     if (useGistFrame()) out.push('gist frame');
     if (useFluencyPath()) out.push('3-step fluency on');
     setText('fluency-comprehension-now', isReadAlongCheckMode() ? 'Off in Check mode' : (out.length ? out.join(' · ') : 'None selected'));
+    if (typeof syncReadAlongPreteachLinks === 'function') syncReadAlongPreteachLinks();
   }
   function useStudentMic() { return !!($('f-student-mic') && $('f-student-mic').checked); }
   function useDeviceVoice() { return !!($('f-device-voice') && $('f-device-voice').checked); }
@@ -2822,6 +2823,7 @@
     show('download-worksheet', false);
     show('preview-script', false);
     show('download-script', false);
+    if ($('ra-preteach-links')) $('ra-preteach-links').hidden = true;
     show('download-talk-sheet', false);
     show('download-docx', false);
     show('download-cornell', false);
@@ -2994,6 +2996,7 @@
     show('preview-script', !isReadAlongCheckMode());
     show('download-script', !isReadAlongCheckMode());
     show('download-talk-sheet', !isReadAlongCheckMode() && state.sentences.length > 0);
+    syncReadAlongPreteachLinks();
     show('download-docx', true);
     show('download-cornell', true);
     show('download-cornell-docx', true);
@@ -3004,6 +3007,79 @@
     show('print-dict-wrap', !paperIsCheck && !!(state.made && state.made.dictionary));
     show('print-supports-wrap', !paperIsCheck && customSupsForPaper.length > 0);
     syncSupportCards();
+  }
+
+  function syncReadAlongPreteachLinks() {
+    var anchor = $('preview-script');
+    if (!anchor || !anchor.parentNode) return;
+    var bar = $('ra-preteach-links');
+    var isCheck = isReadAlongCheckMode();
+    var words = [];
+    var seen = Object.create(null);
+    var pushWord = function (raw) {
+      var clean = String(raw || '').trim().replace(/\s+/g, ' ');
+      var low = clean.toLowerCase();
+      if (!clean || !/^[A-Za-z][A-Za-z' -]{1,30}$/.test(clean) || seen[low] || words.length >= 16) return;
+      seen[low] = true;
+      words.push(clean);
+    };
+    if (!isCheck) {
+      var pws = previewWordsPayload();
+      if (Array.isArray(pws)) pws.forEach(function (pw) { pushWord(typeof pw === 'string' ? pw : (pw && (pw.w || pw.word))); });
+      var gloss = cleanGlossaryObj(state && state.bilingualGlossary);
+      if (gloss && typeof gloss === 'object') Object.keys(gloss).forEach(pushWord);
+      if (state && state.customSupports && typeof state.customSupports === 'object') {
+        Object.keys(state.customSupports).forEach(pushWord);
+      }
+    }
+    if (isCheck || !words.length) {
+      if (bar) bar.hidden = true;
+      return;
+    }
+    if (!bar) {
+      bar = el('span', 'ra-preteach-links no-print');
+      bar.id = 'ra-preteach-links';
+      bar.setAttribute('data-ra-preteach', '1');
+      if (anchor.nextSibling) anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      else anchor.parentNode.appendChild(bar);
+    }
+    bar.hidden = false;
+    bar.textContent = '';
+    var mkLink = function (label, href, attr) {
+      var a = el('a', 'btn btn-small', label);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute(attr, '1');
+      return a;
+    };
+    bar.appendChild(mkLink('Teach fluency live', 'packets-fluency-teach.html', 'data-ra-preteach-fluency'));
+    bar.appendChild(mkLink('Teach vocab live', 'packets-vocab-teach.html#words=' + encodeURIComponent(words.join(',')), 'data-ra-preteach-vocab-live'));
+    bar.appendChild(mkLink('Word-Card DI drill', 'packets-present-export.html#words=' + encodeURIComponent(words.join(',')) + '&script=1', 'data-ra-preteach-cards'));
+    bar.appendChild(mkLink('Vocab Teacher script', 'packets-vocab.html#rehearse=' + encodeURIComponent(words.join(',')) + '&script=1', 'data-ra-preteach-vocab'));
+    var singleWords = words.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt); }).slice(0, 12);
+    if (singleWords.length) {
+      bar.appendChild(mkLink('Teach & blend words', 'packets-make.html#rehearse=' + encodeURIComponent(singleWords.join(',')) + '&teach=words', 'data-ra-preteach-blend'));
+      if (singleWords.some(function (wTxt) { return wTxt.length >= 6; })) {
+        bar.appendChild(mkLink('Peel morphemes live', 'packets-morphology-teach.html#words=' + encodeURIComponent(singleWords.join(',')), 'data-ra-preteach-morphology'));
+      }
+    }
+    var raLbTitle = String((state && state.title) || 'Read-Along Comprehension Block').replace(/\|/g, '-').slice(0, 90);
+    var raLbSteps = [
+      '5 | Explicit Pre-Teach Vocabulary | vocab | Preview key passage words aloud',
+      '6 | Model & Echo Fluency Read | fluency | Choral/echo read with prosody & look-back',
+      '5 | Evidence & Sentence Response | sentence | Summarize main idea in complete sentences'
+    ];
+    var raLbHref = 'packets-lesson-block.html#title=' + encodeURIComponent(raLbTitle) + '&steps=' + encodeURIComponent(raLbSteps.join('\n'))
+      + (singleWords.length ? ('&words=' + encodeURIComponent(singleWords.join(','))) : '');
+    bar.appendChild(mkLink('Launch Reading Lesson Block', raLbHref, 'data-ra-preteach-lesson-block'));
+    if (singleWords.length) {
+      var raOqLines = singleWords.slice(0, 10).map(function (wTxt) {
+        return 'Explain what "' + wTxt + '" means in the passage or use it in a complete sentence.';
+      }).join('\n');
+      var raOqHref = 'packets-quiz-export.html#form-title=' + encodeURIComponent(raLbTitle + ' Exit Ticket') + '&form-lines=' + encodeURIComponent(raOqLines);
+      bar.appendChild(mkLink('Offline / paper exit ticket', raOqHref, 'data-ra-preteach-offline-quiz'));
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -3757,7 +3833,8 @@
     }
   }
   function onRaScriptKeyDown(ev) {
-    if (ev && ev.key === 'Escape' && raScriptView && !raScriptView.hidden) {
+    if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.key === 'Escape' && raScriptView && !raScriptView.hidden) {
       ev.preventDefault();
       closeReadAloudScriptPreview();
     }
@@ -3780,19 +3857,40 @@
       var copyBtn = el('button', 'btn', 'Copy text');
       copyBtn.type = 'button';
       copyBtn.id = 'pc-ra-script-copy';
+      var copyTextRa = function (txt, onOk, onFail) {
+        var viaTa = function () {
+          try {
+            if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+            var prev = doc.activeElement;
+            var ta = doc.createElement('textarea');
+            ta.value = String(txt);
+            ta.readOnly = true;
+            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+            doc.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = false;
+            try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
+            doc.body.removeChild(ta);
+            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+            return ok;
+          } catch (_) { return false; }
+        };
+        var fb = function () { if (viaTa()) onOk(); else onFail(); };
+        try {
+          if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+            var p = win.navigator.clipboard.writeText(txt);
+            if (p && typeof p.then === 'function') { p.then(onOk, fb); return; }
+          }
+        } catch (_) {}
+        fb();
+      };
       copyBtn.addEventListener('click', function () {
         var hostNow = $('pc-ra-script-host');
         var statusNow = $('pc-ra-script-status');
         var plain = hostNow ? String(hostNow.getAttribute('data-ra-plain') || '').trim() : '';
         if (!plain) return;
-        var done = function () { if (statusNow) statusNow.textContent = 'Copied the Teacher script (read-aloud).'; };
-        try {
-          if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-            win.navigator.clipboard.writeText(plain).then(done, function () { if (statusNow) statusNow.textContent = 'Copy unavailable in this browser; use Print or Download HTML.'; });
-            return;
-          }
-        } catch (_) {}
-        if (statusNow) statusNow.textContent = 'Copy unavailable in this browser; use Print or Download HTML.';
+        copyTextRa(plain, function () { if (statusNow) statusNow.textContent = 'Copied the Teacher script (read-aloud).'; }, function () { if (statusNow) statusNow.textContent = 'Copy unavailable in this browser; use Print or Download HTML.'; });
       });
       var dlBtn = el('button', 'btn', 'Download HTML');
       dlBtn.type = 'button';
@@ -3839,10 +3937,15 @@
       backBtn.addEventListener('click', closeReadAloudScriptPreview);
       actions.append(printBtn, copyBtn, dlBtn, timerWrapRa, backBtn);
       raScriptView.addEventListener('keydown', function (ev) {
-        if (!ev || ev.defaultPrevented || raScriptView.hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (!ev || ev.defaultPrevented || raScriptView.hidden || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         var tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
         var k = String(ev.key || '');
+        if ((k === 't' || k === 'T') && raTimerToggle && !raTimerToggle.disabled && !raTimerToggle.hidden) {
+          ev.preventDefault();
+          raTimerToggle.click();
+          return;
+        }
         if ((k === 'f' || k === 'F') && raScriptView.querySelector('[data-di-filter-missed="1"]')) {
           ev.preventDefault();
           raScriptView.querySelector('[data-di-filter-missed="1"]').click();
@@ -3856,6 +3959,19 @@
         } else if (k === '-' || k === '_') {
           var msB = rowEl.querySelector('[data-di-mark="miss"]');
           if (msB) { ev.preventDefault(); msB.click(); }
+        } else if (k === 'ArrowDown' || k === 'ArrowUp') {
+          var rows = Array.prototype.slice.call(raScriptView.querySelectorAll('.pc-di-item')).filter(function (n) {
+            return n.querySelector('[data-di-mark="ok"]') && (!raScriptView.querySelector('.pc-di-sheet.is-di-missed-only') || n.classList.contains('is-tally-miss'));
+          });
+          var curIdx = rows.indexOf(rowEl);
+          if (curIdx >= 0) {
+            var nextIdx = k === 'ArrowDown' ? curIdx + 1 : curIdx - 1;
+            if (nextIdx >= 0 && nextIdx < rows.length) {
+              var onMiss = !!(ev.target && typeof ev.target.closest === 'function' && ev.target.closest('[data-di-mark="miss"]'));
+              var nextBtn = rows[nextIdx].querySelector(onMiss ? '[data-di-mark="miss"]' : '[data-di-mark="ok"]') || rows[nextIdx].querySelector('[data-di-mark="ok"]');
+              if (nextBtn && typeof nextBtn.focus === 'function') { ev.preventDefault(); nextBtn.focus(); }
+            }
+          }
         }
       });
       var status = el('p', 'pc-said', '');
@@ -3974,6 +4090,29 @@
             raBlend.rel = 'noopener';
             missedBar.appendChild(doc.createTextNode(' '));
             missedBar.appendChild(raBlend);
+            var raVocLive = el('a', 'btn btn-small', 'Teach vocab live');
+            raVocLive.setAttribute('data-di-followup-drill', 'vocab-live');
+            raVocLive.href = 'packets-vocab-teach.html#words=' + encodeURIComponent(raSingle.join(','));
+            raVocLive.target = '_blank';
+            raVocLive.rel = 'noopener';
+            missedBar.appendChild(doc.createTextNode(' '));
+            missedBar.appendChild(raVocLive);
+            var raSpLive = el('a', 'btn btn-small', 'Teach spelling live');
+            raSpLive.setAttribute('data-di-followup-drill', 'spelling-live');
+            raSpLive.href = 'packets-spelling-teach.html#words=' + encodeURIComponent(raSingle.join(','));
+            raSpLive.target = '_blank';
+            raSpLive.rel = 'noopener';
+            missedBar.appendChild(doc.createTextNode(' '));
+            missedBar.appendChild(raSpLive);
+            if (raSingle.some(function (w) { return w.length >= 6; })) {
+              var raMoLive = el('a', 'btn btn-small', 'Peel morphemes live');
+              raMoLive.setAttribute('data-di-followup-drill', 'morphology-live');
+              raMoLive.href = 'packets-morphology-teach.html#words=' + encodeURIComponent(raSingle.join(','));
+              raMoLive.target = '_blank';
+              raMoLive.rel = 'noopener';
+              missedBar.appendChild(doc.createTextNode(' '));
+              missedBar.appendChild(raMoLive);
+            }
           }
         }
       }
@@ -3983,14 +4122,31 @@
       copyBtnRa.addEventListener('click', function () {
         var summaryText = (title || 'Read-Along') + ' \u2014 Got it: ' + okCount + ', Ask again: ' + unique.length
           + (unique.length ? (' (' + unique.join(', ') + ')') : '') + '.';
+        var viaTa = function () {
+          try {
+            if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+            var prev = doc.activeElement;
+            var ta = doc.createElement('textarea');
+            ta.value = summaryText;
+            ta.readOnly = true;
+            ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+            doc.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = false;
+            try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
+            doc.body.removeChild(ta);
+            if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+            return ok;
+          } catch (_) { return false; }
+        };
+        var onOk = function () { if (statusNode) statusNode.textContent = 'Copied live tally summary.'; };
+        var onFail = function () { if (statusNode) statusNode.textContent = summaryText; };
+        var fb = function () { if (viaTa()) onOk(); else onFail(); };
         if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-          win.navigator.clipboard.writeText(summaryText).then(function () {
-            if (statusNode) statusNode.textContent = 'Copied live tally summary.';
-          }, function () {
-            if (statusNode) statusNode.textContent = 'Copy unavailable on this browser.';
-          });
-        } else if (statusNode) {
-          statusNode.textContent = summaryText;
+          win.navigator.clipboard.writeText(summaryText).then(onOk, fb);
+        } else {
+          fb();
         }
       });
       missedBar.appendChild(doc.createTextNode(' '));
@@ -4001,7 +4157,7 @@
       csvBtnRa.addEventListener('click', function () {
         var csvCell = function (v) {
           var s = String(v == null ? '' : v);
-          if (/^[ \t\r\n]*[=+\-@|]/.test(s)) s = "'" + s;
+          if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
           return '"' + s.replace(/"/g, '""') + '"';
         };
         var day = new Date().toISOString().slice(0, 10);
@@ -4085,15 +4241,17 @@
       });
       var rowIndex = rowControls.length;
       var onTallyKey = function (ev) {
-        if (!ev) return;
+        if (!ev || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         var k = ev.key;
         if (k === '+' || k === '=') {
+          if (ev.repeat) return;
           ev.preventDefault();
           ev.stopPropagation();
           if (okBtn.getAttribute('aria-pressed') !== 'true') okBtn.click();
           var nextOk = rowControls[rowIndex + 1];
           if (nextOk && nextOk.okBtn && typeof nextOk.okBtn.focus === 'function') nextOk.okBtn.focus();
         } else if (k === '-' || k === '_') {
+          if (ev.repeat) return;
           ev.preventDefault();
           ev.stopPropagation();
           if (missBtn.getAttribute('aria-pressed') !== 'true') missBtn.click();
@@ -5377,6 +5535,7 @@
     show('download-worksheet', false);
     show('preview-script', false);
     show('download-script', false);
+    if ($('ra-preteach-links')) $('ra-preteach-links').hidden = true;
     show('download-talk-sheet', false);
     show('download-docx', false);
     show('download-cornell', false);
@@ -5840,7 +5999,9 @@
     if ($('sup-pic-search')) {
       $('sup-pic-search').addEventListener('input', function () { searchOfflineSupportPics(this.value); });
       $('sup-pic-search').addEventListener('keydown', function (ev) {
-        if (ev && ev.key === 'Escape') {
+        if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
           closeSupportPicPicker();
           if ($('sup-pic-offline')) $('sup-pic-offline').focus();
         }

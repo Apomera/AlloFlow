@@ -19,6 +19,7 @@
 <script src="packets-page.js" defer></script>
 <script src="packets_verify_core.js" defer></script>
 <script src="packets_handoff.js" defer></script>
+<script src="packets_mailbox_lite_turnin.js" defer></script>
 <script src="packets-open.js" defer></script>
 </head>
 <body>
@@ -58,6 +59,10 @@
     <h1>Open a practice file or check</h1>
     <p class="opener-lead">On any device: a phone, a tablet or a computer. Choose the practice file or check your teacher sent. It runs here.</p>
     <p id="offline-net-banner" class="open-offline-banner" role="status" hidden>Offline right now &mdash; this launcher works without Wi-Fi. Choose any saved practice file from this device.</p>
+    <div id="lite-turnin-banner" class="note" role="status" hidden>
+      <p id="lite-turnin-text"></p>
+      <p><button type="button" class="btn btn-small" id="lite-turnin-retry" hidden>Send finished work to teacher</button></p>
+    </div>
     <noscript><p class="note note-problem">This page needs JavaScript to open the file.</p></noscript>
     <p id="said" class="sr-only" role="status" aria-live="polite"></p>
 

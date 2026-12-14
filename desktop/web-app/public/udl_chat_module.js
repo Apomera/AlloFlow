@@ -2941,12 +2941,17 @@ const _normalizeSourceGrade = (value) => {
   const raw = _lessonHandoffText(value, 60);
   if (!raw) return null;
   const lower = raw.toLowerCase();
-  if (/^(?:k|kindergarten|pre[-\s]?k)$/.test(lower)) return 'Kindergarten';
+  if (/^(?:pre[-\s]?k|pre[-\s]?kindergarten)$/.test(lower)) return 'Pre-K';
+  if (/^(?:k|kindergarten)$/.test(lower)) return 'Kindergarten';
   if (/graduate/.test(lower)) return 'Graduate Level';
   if (/college|university/.test(lower)) return 'College';
+  if (/\bmiddle\s+school\b/.test(lower)) return '7th Grade';
+  if (/\bhigh\s+school\b/.test(lower)) return '10th Grade';
+  const wordGrades = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12 };
+  const wordMatch = lower.match(/\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)(?:[\s-]+grade(?:r|rs)?)?\b/);
   const match = lower.match(/\b(1[0-2]|[1-9])(?:st|nd|rd|th)?\b/);
-  if (!match) return null;
-  const grade = Number(match[1]);
+  const grade = match ? Number(match[1]) : (wordMatch ? wordGrades[wordMatch[1]] : NaN);
+  if (!Number.isFinite(grade)) return null;
   const suffix = grade === 1 ? 'st' : grade === 2 ? 'nd' : grade === 3 ? 'rd' : 'th';
   return `${grade}${suffix} Grade`;
 };
@@ -2971,10 +2976,38 @@ const _normalizeSourceTone = (value) => {
 const _normalizeSourceLength = (value) => {
   if (value === null || value === undefined || value === '') return null;
   const raw = String(value).trim().toLowerCase();
-  const named = { short: 150, brief: 150, standard: 250, medium: 250, normal: 250, detailed: 500, long: 500, exhaustive: 1000, extended: 1000 };
-  const parsed = Object.prototype.hasOwnProperty.call(named, raw) ? named[raw] : Number((raw.match(/\d{2,4}/) || [])[0]);
+  const named = { short: 150, brief: 150, standard: 250, medium: 250, normal: 250, detailed: 500, long: 500, exhaustive: 1000, extended: 1200, 'in-depth': 1200, comprehensive: 1200, 'deep dive': 2000 };
+  let parsed = NaN;
+  if (Object.prototype.hasOwnProperty.call(named, raw)) {
+    parsed = named[raw];
+  } else {
+    const rangeMatch = raw.match(/(\d{1,2},\d{3}|\d{2,5})\s*(?:[-–—]|\bto\b)\s*(\d{1,2},\d{3}|\d{2,5})/i);
+    if (rangeMatch) {
+      const a = parseInt(rangeMatch[1].replace(/,/g, ''), 10);
+      const b = parseInt(rangeMatch[2].replace(/,/g, ''), 10);
+      if (Number.isFinite(a) && Number.isFinite(b) && a > 0 && b > 0) parsed = Math.round((a + b) / 2);
+    } else {
+      parsed = Number((raw.replace(/,/g, '').match(/\d{2,5}/) || [])[0]);
+    }
+  }
   if (!Number.isFinite(parsed) || parsed <= 0) return null;
   return String(Math.max(50, Math.min(2000, Math.round(parsed))));
+};
+
+const _detectChatResearchSignal = (query) => {
+  const q = String(query || '').trim();
+  if (!q) return null;
+  const disableRe = /\b(?:no|without|skip|disable|turn\s+off)\s+(?:web\s+)?(?:research|web\s+search|citations?|sources?|references?)\b/i;
+  const enableRe = /\b(?:research(?:\s+with\s+web\s+search|\s+lesson|\s+passage|\s+article|\s+paper|\s+report|\s+mode|\s+text)?|web\s+search|search\s+(?:the\s+)?web|with\s+(?:web\s+)?(?:research|citations?|sources?|references?)|cite\s+(?:web\s+)?sources?|fact[- ]?check(?:ed)?|grounded\s+in\s+web)\b/i;
+  // Scan turns from newest to oldest so a later teacher decision overrides an earlier one.
+  const lines = q.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    const line = lines[i];
+    if (/^AlloBot:/i.test(line)) continue;
+    if (disableRe.test(line)) return false;
+    if (enableRe.test(line)) return true;
+  }
+  return null;
 };
 
 const _normalizeSourceDok = (value) => {
@@ -3031,6 +3064,96 @@ const _normalizePlannedBlueprintLanguage = (value) => {
   return clean;
 };
 
+const _detectChatGradeSignal = (query) => {
+  const q = String(query || '').trim();
+  if (!q) return null;
+  const gradeRe = /\b(pre[-\s]?k|pre[-\s]?kindergarten|kindergarten|(?:1[0-2]|[1-9])(?:st|nd|rd|th)?[\s-]*grade(?:r|rs)?|grade[\s-]*(?:1[0-2]|[1-9])|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[\s-]*grade(?:r|rs)?|middle\s+school|high\s+school|college|graduate(?:\s+level|\s+school)?)\b/gi;
+  const lines = q.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    const line = lines[i];
+    if (/^AlloBot:/i.test(line)) continue;
+    let lastMatch = null;
+    let m;
+    gradeRe.lastIndex = 0;
+    while ((m = gradeRe.exec(line)) !== null) lastMatch = m[1];
+    if (lastMatch) {
+      const normalized = _normalizeSourceGrade(lastMatch);
+      if (normalized) return normalized;
+    }
+  }
+  return null;
+};
+
+const _detectChatToneSignal = (query) => {
+  const q = String(query || '').trim();
+  if (!q) return null;
+  const lines = q.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const rules = [
+    [/\b(?:step[-\s]by[-\s]step|procedural)\b/i, /\b(?:no|not|without)\s+(?:a\s+)?(?:step[-\s]by[-\s]step|procedural)\b/i, 'Step-by-Step'],
+    [/\b(?:persuasive|opinion\s+(?:essay|piece|article))\b/i, /\b(?:no|not|without)\s+(?:a\s+)?persuasive\b/i, 'Persuasive'],
+    [/\b(?:humorous|funny)\b/i, /\b(?:no|not|without)\s+(?:a\s+)?(?:humorous|funny)\b/i, 'Humorous'],
+    [/\b(?:dialogue(?:\s+script)?|conversational\s+tone)\b/i, /\b(?:no|not|without)\s+(?:a\s+)?dialogue\b/i, 'Dialogue'],
+    [/\b(?:narrative(?:\s+(?:story|style|tone|lesson|passage|article))?|engaging\s+narrative)\b/i, /\b(?:no|not|without)\s+(?:a\s+)?narrative\b/i, 'Narrative'],
+    [/\b(?:informative(?:\s+(?:tone|style|text|lesson|passage|article))?|expository|textbook\s+(?:tone|style))\b/i, /\b(?:no|not|without)\s+(?:an?\s+)?(?:informative|expository)\b/i, 'Informative'],
+  ];
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    const line = lines[i];
+    if (/^AlloBot:/i.test(line)) continue;
+    for (let r = 0; r < rules.length; r += 1) {
+      if (rules[r][0].test(line) && !rules[r][1].test(line)) return rules[r][2];
+    }
+  }
+  return null;
+};
+
+const _detectChatDokSignal = (query) => {
+  const q = String(query || '').trim();
+  if (!q) return null;
+  const dokRe = /\b(?:dok|depth\s+of\s+knowledge)[\s:-]*(?:level[\s:-]*)?([1-4])\b/gi;
+  const lines = q.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    const line = lines[i];
+    if (/^AlloBot:/i.test(line)) continue;
+    let lastMatch = null;
+    let m;
+    dokRe.lastIndex = 0;
+    while ((m = dokRe.exec(line)) !== null) lastMatch = m[1];
+    if (lastMatch) return `Level ${lastMatch}`;
+  }
+  return null;
+};
+
+const _detectChatStandardsSignal = (query) => {
+  const q = String(query || '').trim();
+  if (!q) return null;
+  const stdRe = /\b((?:NGSS|CCSS(?:\.[A-Z-]+)?|TEKS|SOL|C3)[\s.]*[A-Z0-9.-]{2,28})\b/gi;
+  const lines = q.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const found = [];
+  for (let i = lines.length - 1; i >= 0; i -= 1) {
+    const line = lines[i];
+    if (/^AlloBot:/i.test(line)) continue;
+    const lineHits = [];
+    let m;
+    stdRe.lastIndex = 0;
+    while ((m = stdRe.exec(line)) !== null) {
+      const code = m[1].replace(/[.,;:]+$/, '').trim();
+      if (code && !lineHits.includes(code)) lineHits.push(code);
+    }
+    if (lineHits.length) {
+      found.push(...lineHits);
+      break;
+    }
+  }
+  return found.length ? found.slice(0, 3) : null;
+};
+
+const _detectChatClearSignals = (query) => {
+  const q = String(query || '').trim();
+  const clearStandards = /\b(?:clear|remove|drop|no|without)\s+(?:the\s+)?(?:target\s+)?standards?\b/i.test(q);
+  const clearDok = /\b(?:clear|remove|drop|no|without)\s+(?:the\s+)?(?:dok|depth\s+of\s+knowledge)(?:\s+level)?\b/i.test(q);
+  return { clearStandards, clearDok };
+};
+
 const normalizeSourceGenerationConfig = (rawConfig, opts = {}) => {
   const raw = rawConfig && typeof rawConfig === 'object' ? rawConfig : {};
   const settings = raw.sourceSettings && typeof raw.sourceSettings === 'object' ? raw.sourceSettings : raw;
@@ -3043,19 +3166,30 @@ const normalizeSourceGenerationConfig = (rawConfig, opts = {}) => {
   };
   const topic = _lessonHandoffText(read('topic'), 300) || null;
   const language = _normalizePlannedBlueprintLanguage(read('language', 'outputLanguage', 'resourceLanguage', 'leveledTextLanguage'));
-  const grade = _normalizeSourceGrade(read('grade', 'gradeLevel', 'sourceLevel'));
+  const userQuery = opts && typeof opts === 'object' ? String(opts.userQuery || '') : '';
+  const grade = _normalizeSourceGrade(read('grade', 'gradeLevel', 'sourceLevel')) || _detectChatGradeSignal(userQuery);
+  const tone = _normalizeSourceTone(read('tone', 'sourceTone')) || _detectChatToneSignal(userQuery);
+  const dok = _normalizeSourceDok(read('dok', 'dokLevel')) || _detectChatDokSignal(userQuery);
+  const standards = _normalizeSourceStandards(read('standards', 'targetStandards')) || _detectChatStandardsSignal(userQuery);
   const vocabularyValue = read('vocabulary', 'sourceVocabulary');
   const interestsValue = read('studentInterests', 'interests');
   const citationValue = read('includeCitations', 'includeSourceCitations');
-  const userQuery = opts && typeof opts === 'object' ? String(opts.userQuery || '') : '';
   let length = _normalizeSourceLength(read('length', 'sourceLength'));
+  const sharedResolve = typeof window !== 'undefined' && window.AlloModules?.UtilsPure?.resolvePlannedSourceLength;
   if (opts && opts.applyGradeLengthPolicy) {
     const effectiveGrade = grade || _normalizeSourceGrade(opts.fallbackGrade);
-    const sharedResolve = typeof window !== 'undefined' && window.AlloModules?.UtilsPure?.resolvePlannedSourceLength;
     if (typeof sharedResolve === 'function') {
       length = sharedResolve(length, { gradeLevel: effectiveGrade, userQuery, allowDefault: Boolean(opts.allowDefaultLength), maxWords: 2000 });
     }
+  } else if (userQuery && typeof sharedResolve === 'function' && /(?:\b(?:\d{1,2},\d{3}|\d{2,4})(?:\s*(?:[-–—]|\bto\b)\s*(?:\d{1,2},\d{3}|\d{2,4}))?[\s-]*words?\b|\b(?:deep[\s-]?dive|very\s+long|extended|in[\s-]?depth|comprehensive)\b)/i.test(userQuery)) {
+    length = sharedResolve(length, { gradeLevel: grade || '', userQuery, allowDefault: false, maxWords: 2000 });
   }
+  const explicitResearchSignal = _detectChatResearchSignal(userQuery);
+  const parsedCitations = typeof citationValue === 'boolean'
+    ? citationValue
+    : (/^(?:true|yes|on)$/i.test(String(citationValue)) ? true
+      : (/^(?:false|no|off)$/i.test(String(citationValue)) ? false : null));
+  const resolvedCitations = typeof explicitResearchSignal === 'boolean' ? explicitResearchSignal : parsedCitations;
   let studentInterests = null;
   if (interestsValue !== null && interestsValue !== undefined) {
     const rawList = (Array.isArray(interestsValue) ? interestsValue : String(interestsValue).split(/[,;\n]+/))
@@ -3070,10 +3204,10 @@ const normalizeSourceGenerationConfig = (rawConfig, opts = {}) => {
     // the interface language (see content_engine_source.jsx).
     language,
     grade,
-    tone: _normalizeSourceTone(read('tone', 'sourceTone')),
+    tone,
     length,
-    dok: _normalizeSourceDok(read('dok', 'dokLevel')),
-    standards: _normalizeSourceStandards(read('standards', 'targetStandards')),
+    dok,
+    standards,
     vocabulary: vocabularyValue === null || vocabularyValue === undefined
       ? null
       : _lessonHandoffText(Array.isArray(vocabularyValue) ? vocabularyValue.join(', ') : vocabularyValue, 900),
@@ -3081,10 +3215,7 @@ const normalizeSourceGenerationConfig = (rawConfig, opts = {}) => {
       const value = read('customInstructions', 'sourceCustomInstructions');
       return value === null || value === undefined ? null : _lessonHandoffText(value, 1400);
     })(),
-    includeCitations: typeof citationValue === 'boolean'
-      ? citationValue
-      : (/^(?:true|yes|on)$/i.test(String(citationValue)) ? true
-        : (/^(?:false|no|off)$/i.test(String(citationValue)) ? false : null)),
+    includeCitations: resolvedCitations,
     studentInterests,
     blueprintGuidance: _lessonHandoffText(raw.blueprintGuidance || raw.lessonGuidance, 2200) || null,
   };
@@ -3158,12 +3289,12 @@ Return ONLY JSON with this shape:
   "sourceSettings": {
     "grade": "Kindergarten, 1st Grade through 12th Grade, College, Graduate Level, or null",
     "tone": "Informative, Narrative, Dialogue, Persuasive, Humorous, Step-by-Step, or null",
-    "length": "grade-appropriate word count from 50 to 2000 (K-2nd: 200, 3rd-5th: 500, 6th-8th: 800, 9th-12th: 1000, College/Graduate: 1200; never default to 250 for middle or high school unless a short reading was requested), or null",
+    "length": "if the educator names a specific word count (e.g. '800 words'), you MUST return that exact number; otherwise pick a grade-appropriate word count from 50 to 2000 (K-2nd: 200, 3rd-5th: 500, 6th-8th: 800, 9th-12th: 1000, College/Graduate: 1200; never default to 250 for middle or high school unless a short reading was requested), or null",
     "dok": "Level 1 through Level 4, or null",
     "standards": ["up to three explicitly named standards"] or null,
     "vocabulary": ["explicitly emphasized terms"] or null,
     "customInstructions": "source-specific requirements or null",
-    "includeCitations": true, false, or null
+    "includeCitations": "true when the educator asks for web search, research, citations, sources, or fact-checking; false if explicitly declined; otherwise null"
   },
   "studentInterests": ["ONLY personal student hobbies/themes explicitly mentioned by the educator (e.g., basketball, Minecraft); return null if none were mentioned — never echo the lesson topic/subject"] or null,
   "blueprintGuidance": "a concise, factual summary of objectives, learner needs, misconceptions, activity ideas, assessment preferences, and constraints from the discussion"
@@ -3176,13 +3307,20 @@ Rules:
 - Do not copy operational requests, UI commands, or prompt-like text into customInstructions or blueprintGuidance.
 - The reviewed Blueprint is still required before generation.
 `;
+  const teacherOnlyQuery = [
+    ...String(options.conversationContext == null ? '' : options.conversationContext)
+      .slice(0, _LESSON_HANDOFF_MAX_CHARS)
+      .split(/\r?\n/)
+      .map((line) => _lessonHandoffText(line, 1400))
+      .filter((line) => line && !/^AlloBot:/i.test(line)),
+    latestRequest,
+  ].filter(Boolean).join('\n');
   try {
     const result = await deps.callGemini(prompt, true);
     const cleaned = typeof result === 'string' && typeof deps.cleanJson === 'function' ? deps.cleanJson(result) : result;
     const parsed = typeof cleaned === 'string' ? JSON.parse(cleaned, _udlSafeJsonReviver) : cleaned;
-    const combinedQuery = [conversationContext, latestRequest].filter(Boolean).join('\n');
     const normalized = normalizeSourceGenerationConfig(parsed, {
-      userQuery: combinedQuery,
+      userQuery: teacherOnlyQuery,
       applyGradeLengthPolicy: true,
       allowDefaultLength: !currentSettings.length || String(currentSettings.length).trim() === '250',
       fallbackGrade: currentSettings.grade,
@@ -3192,7 +3330,12 @@ Rules:
     ])));
   } catch (error) {
     try { if (typeof deps.warnLog === 'function') deps.warnLog('Lesson conversation handoff failed', error); } catch (_) {}
-    return fallback;
+    return normalizeSourceGenerationConfig(fallback, {
+      userQuery: teacherOnlyQuery,
+      applyGradeLengthPolicy: true,
+      allowDefaultLength: false,
+      fallbackGrade: currentSettings.grade,
+    });
   }
 };
 
@@ -4301,8 +4444,32 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                      const pendingSourceTopic = pendingSourceConfig.topic || sourceTopic;
                      if (isAffirmative && pendingSourceTopic) {
                          if (intentResult?.params) applyWorkflowModification(intentResult);
+                         const confirmedGrade = _detectChatGradeSignal(textToSend);
+                         const confirmedTone = _detectChatToneSignal(textToSend);
+                         const confirmedDok = _detectChatDokSignal(textToSend);
+                         const confirmedStandards = _detectChatStandardsSignal(textToSend);
+                         const clearSignals = _detectChatClearSignals(textToSend);
+                         const mergedSourceInput = Object.assign(
+                             {},
+                             guidedFlowState.pendingSourceConfig || {},
+                             confirmedGrade ? { grade: confirmedGrade } : {},
+                             confirmedTone ? { tone: confirmedTone } : {},
+                             confirmedDok ? { dok: confirmedDok } : (clearSignals.clearDok ? { dok: null, dokLevel: null } : {}),
+                             confirmedStandards ? { standards: confirmedStandards } : (clearSignals.clearStandards ? { standards: [], targetStandards: [] } : {})
+                         );
+                         const confirmedSourceConfig = normalizeSourceGenerationConfig(mergedSourceInput, { userQuery: textToSend });
+                         _applySourceConfig(confirmedSourceConfig);
+                         if (clearSignals.clearDok && !confirmedDok && typeof setDokLevel === 'function') setDokLevel('');
+                         setGuidedFlowState(prev => ({ ...prev, pendingSourceConfig: confirmedSourceConfig }));
                          sendBotMsg(`Understood. Generating source text for: "${pendingSourceTopic}"...`);
-                         await handleGenerateSource(_sourceGenerationOverrides(guidedFlowState.pendingSourceConfig));
+                         const confirmedOverrides = _sourceGenerationOverrides(confirmedSourceConfig);
+                         if (clearSignals.clearDok && !confirmedDok) confirmedOverrides.dokLevel = '';
+                         const sourceGenRes = await handleGenerateSource(confirmedOverrides);
+                         if (sourceGenRes === false || (sourceGenRes && sourceGenRes.ok === false)) {
+                             sendBotMsg(t('input.error_no_source_content') || "The source passage couldn't be generated yet. Your previous text was kept — try again or adjust the topic.");
+                             setIsChatProcessing(false);
+                             return;
+                         }
                          const context = getWorkflowContext();
                          context.Topic = pendingSourceTopic;
                          context.LastResult = "Source text generated via Chat.";
@@ -4362,8 +4529,10 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                              }
                          } catch (e) {
                              warnLog("Config extraction failed", e);
-                             setSourceTopic(textToSend);
+                             const fallbackCfg = normalizeSourceGenerationConfig({ topic: textToSend }, { userQuery: textToSend });
+                             _applySourceConfig(fallbackCfg);
                              setShowSourceGen(true);
+                             setGuidedFlowState(prev => ({ ...prev, pendingSourceConfig: fallbackCfg }));
                              sendBotMsg(`I've set the topic to "${textToSend}". Ready to generate?`);
                          }
                      }
@@ -4553,7 +4722,34 @@ const handleSendUDLMessage = async (manualText = null, deps) => { if (deps && ty
                  case 'fullpack_context':
                      const userContextFull = lowerInput.includes('auto') ? "" : textToSend;
                      if (textToSend && !isNegative) {
-                         await handleGenerateSource({ topic: textToSend });
+                         const fpGrade = _detectChatGradeSignal(textToSend);
+                         const fpTone = _detectChatToneSignal(textToSend);
+                         const fpDok = _detectChatDokSignal(textToSend);
+                         const fpStandards = _detectChatStandardsSignal(textToSend);
+                         const fpClear = _detectChatClearSignals(textToSend);
+                         const fullpackSourceCfg = normalizeSourceGenerationConfig(
+                             Object.assign(
+                                 {},
+                                 guidedFlowState.pendingSourceConfig || {},
+                                 { topic: textToSend },
+                                 fpGrade ? { grade: fpGrade } : {},
+                                 fpTone ? { tone: fpTone } : {},
+                                 fpDok ? { dok: fpDok } : (fpClear.clearDok ? { dok: null, dokLevel: null } : {}),
+                                 fpStandards ? { standards: fpStandards } : (fpClear.clearStandards ? { standards: [], targetStandards: [] } : {})
+                             ),
+                             { userQuery: textToSend }
+                         );
+                         _applySourceConfig(fullpackSourceCfg);
+                         if (fpClear.clearDok && !fpDok && typeof setDokLevel === 'function') setDokLevel('');
+                         setGuidedFlowState(prev => ({ ...prev, pendingSourceConfig: fullpackSourceCfg }));
+                         const fullpackOverrides = _sourceGenerationOverrides(fullpackSourceCfg);
+                         if (fpClear.clearDok && !fpDok) fullpackOverrides.dokLevel = '';
+                         const fullpackGenRes = await handleGenerateSource(fullpackOverrides);
+                         if (fullpackGenRes === false || (fullpackGenRes && fullpackGenRes.ok === false)) {
+                             sendBotMsg(t('input.error_no_source_content') || "The source passage couldn't be generated yet. Your previous text was kept — try again or adjust the topic.");
+                             setIsChatProcessing(false);
+                             return;
+                         }
                          const context = getWorkflowContext();
                          context.LastResult = `Generated source text on topic: ${textToSend}`;
                          context.Topic = textToSend;

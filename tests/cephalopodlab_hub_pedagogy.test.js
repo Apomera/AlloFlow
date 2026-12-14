@@ -12,6 +12,7 @@ import {
   renderTool,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const SOURCE = 'stem_lab/stem_tool_cephalopodlab.js';
 
@@ -248,8 +249,8 @@ describe('Cephalopod Lab Quiz', () => {
   });
 
   it('recap groups results by area, weakest first, with a captioned table and a retake-missed button', () => {
-    const src = readFileSync('stem_lab/stem_tool_cephalopodlab.js', 'utf8');
-    const seg = src.slice(src.indexOf('var QUIZ_QUESTIONS = ['), src.indexOf('\n      ];', src.indexOf('var QUIZ_QUESTIONS = [')));
+    const src = readFileSync(SOURCE, 'utf8');
+    const seg = sliceBetween(src, 'var QUIZ_QUESTIONS = [', '\n      ];', { file: SOURCE });
     const ids = Array.from(seg.matchAll(/id: '([a-z0-9_]+)'/g)).map((m) => m[1]);
     expect(ids).toHaveLength(40);
     const answers = {};
@@ -926,8 +927,7 @@ describe('Cephalopod Lab ocean sound spectrum', () => {
 describe('Cephalopod Lab quiz does not reward always picking one position', () => {
   const bank = () => {
     const src = readFileSync(SOURCE, 'utf8');
-    const start = src.indexOf('var QUIZ_QUESTIONS = [');
-    const seg = src.slice(start, src.indexOf('\n      ];', start));
+    const seg = sliceBetween(src, 'var QUIZ_QUESTIONS = [', '\n      ];', { file: SOURCE });
     // eslint-disable-next-line no-new-func
     const Q = new Function('__alloT', 'return ' + seg.replace('var QUIZ_QUESTIONS = ', '') + '\n]')((k, fb) => fb);
     expect(Q).toHaveLength(40);
@@ -1030,9 +1030,7 @@ describe('Cephalopod Lab Jet Lab speeds and verdict follow the physics', () => {
   // A species block of JET_SPECIES, so presets are read from the tool, not restated.
   const speciesBlock = (id) => {
     const src = readFileSync(SOURCE, 'utf8');
-    const i = src.indexOf(id + ': { name: __alloT(');
-    expect(i, id).toBeGreaterThan(0);
-    return src.slice(i, src.indexOf('notes:', i));
+    return sliceBetween(src, id + ': { name: __alloT(', 'notes:', { file: SOURCE, label: id });
   };
   const presetOf = (id) => {
     const seg = speciesBlock(id);
@@ -1042,8 +1040,7 @@ describe('Cephalopod Lab Jet Lab speeds and verdict follow the physics', () => {
 
   it("gives the Humboldt squid the top speed this tool's own quiz grades", () => {
     const src = readFileSync(SOURCE, 'utf8');
-    const start = src.indexOf('var QUIZ_QUESTIONS = [');
-    const seg = src.slice(start, src.indexOf('\n      ];', start));
+    const seg = sliceBetween(src, 'var QUIZ_QUESTIONS = [', '\n      ];', { file: SOURCE });
     // eslint-disable-next-line no-new-func
     const Q = new Function('__alloT', 'return ' + seg.replace('var QUIZ_QUESTIONS = ', '') + '\n]')((k, fb) => fb);
     const q = Q.find((x) => x.id === 'q36_squid_speed');
@@ -1300,14 +1297,13 @@ describe('Cephalopod Lab species text is translatable everywhere it appears', ()
   const FIELDS = ['name', 'size', 'lifespan', 'weird', 'conservation', 'notes'];
   const base = () => {
     const src = readFileSync(SOURCE, 'utf8');
-    const a = src.indexOf('\n  var SPECIES = [\n');
-    const b = src.indexOf('\n  ];\n', a) + 5;
+    const block = sliceBetween(src, '\n  var SPECIES = [\n', '\n  ];\n', { file: SOURCE, includeEnd: true });
     // eslint-disable-next-line no-new-func
-    return new Function(src.slice(a, b) + '\nreturn SPECIES;')();
+    return new Function(block + '\nreturn SPECIES;')();
   };
   const registry = (file) => {
     const t = readFileSync(file, 'utf8');
-    return JSON.parse(t.slice(t.indexOf('{')).trim().replace(/;\s*$/, '')).stem.cephalopodlab;
+    return JSON.parse(sliceBetween(t, '{', null, { file }).trim().replace(/;\s*$/, '')).stem.cephalopodlab;
   };
 
   it('registers every species field under its key, with the English it localises', () => {

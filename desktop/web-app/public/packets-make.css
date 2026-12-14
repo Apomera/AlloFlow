@@ -493,3 +493,19 @@ details.strand > :last-child { margin-bottom: 0.75rem; }
 /* 2026-12-09: "More help choices", the fold under the three help choices in view (step 1). */
 .more-help > summary { cursor: pointer; padding: 0.6rem 0.2rem; font-weight: 600; color: var(--accent); }
 .more-help > .radio { display: flex; margin-top: 0.5rem; }
+
+/* 2026-12-13 (Wave 29): Word Editor live oral-blending Direct Instruction cue callout. */
+.wp-di-cue {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0.35rem;
+  color: var(--ink);
+}
+@media (forced-colors: active) {
+  .wp-di-cue {
+    border: 1px solid CanvasText;
+    border-inline-start: 3px solid Highlight;
+  }
+}

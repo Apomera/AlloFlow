@@ -15950,7 +15950,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
                   runtime.audioContext = new (window.AudioContext || window.webkitAudioContext)();
                   runtime.audioOwned = true;
                 }
-              } catch(e) {}
+              } catch (e) { console.warn('[Aquarium] audio context init failed:', (e && e.name) || 'Error'); }
             }
             if (runtime.audioContext && runtime.audioContext.state === 'suspended') { try { runtime.audioContext.resume(); } catch(e) {} }
             return runtime.audioContext;
@@ -16150,6 +16150,74 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
               if (runtimeRef.current.audioOwned && ac && typeof ac.close === 'function') { try { ac.close(); } catch(e) {} }
               runtimeRef.current.audioContext = null;
               runtimeRef.current.audioOwned = false;
+            };
+          }, []);
+
+          var aqTestHookRef = React.useRef(null);
+          React.useEffect(function() {
+            if (typeof window === 'undefined' || !window.__testHooks) return undefined;
+            window.__testHooks.aquarium = {
+              getState: function() {
+                var cur = aqTestHookRef.current;
+                if (!cur) return { _pending: true };
+                var wc = cur.waterChem || {};
+                var hl = cur.hungerLevels || {};
+                var ids = cur.fishInstanceIds || [];
+                var quar = cur.quarantinedFish || {};
+                var hSum = 0, hCount = 0;
+                for (var hi = 0; hi < ids.length; hi++) {
+                  if (quar[ids[hi]]) continue;
+                  var hv = hl[ids[hi]] !== undefined ? hl[ids[hi]] : 50;
+                  hSum += hv;
+                  hCount++;
+                }
+                var mLog = cur.maintenanceLog || [];
+                var mountEl = typeof document !== 'undefined' ? document.getElementById('stem-mount') : null;
+                var chemBtns = mountEl ? Array.prototype.map.call(mountEl.querySelectorAll('[data-aquarium-chem-toggle]'), function(n) { return String(n.textContent || '').replace(/\s+/g, ' ').trim(); }).join(' | ') : '';
+                var domText = chemBtns || (mountEl ? String(mountEl.textContent || '').replace(/\s+/g, ' ').slice(0, 1200) : '');
+                var canvasCount = mountEl ? mountEl.querySelectorAll('canvas').length : 0;
+                var svgCount = mountEl ? mountEl.querySelectorAll('svg').length : 0;
+                var health = typeof cur.getTankHealth === 'function' ? cur.getTankHealth() : { score: 0 };
+                return {
+                  selectedTank: cur.selectedTank,
+                  mode: cur.mode,
+                  fishCount: (cur.tankFish || []).length,
+                  plantCount: (cur.tankPlants || []).length,
+                  simTick: cur.simTick,
+                  simDay: cur.simDay,
+                  simHour: cur.simHour,
+                  waterChem: {
+                    ammonia: wc.ammonia,
+                    nitrite: wc.nitrite,
+                    nitrate: wc.nitrate,
+                    pH: wc.pH,
+                    temp: wc.temp,
+                    dissolvedO2: wc.dissolvedO2,
+                    co2: wc.co2
+                  },
+                  avgHunger: hCount > 0 ? hSum / hCount : 0,
+                  chemHistoryLen: (cur.chemHistory || []).length,
+                  maintenanceLogLen: mLog.length,
+                  lastMaintenance: mLog.length > 0 ? mLog[mLog.length - 1] : null,
+                  eventLogLen: (cur.eventLog || []).length,
+                  healthScore: health ? health.score : 0,
+                  canvasCount: canvasCount,
+                  svgCount: svgCount,
+                  domChemSnippet: domText.slice(0, 500)
+                };
+              },
+              feed: function() {
+                if (aqTestHookRef.current && typeof aqTestHookRef.current.feedFish === 'function') aqTestHookRef.current.feedFish();
+              },
+              stepHour: function() {
+                if (aqTestHookRef.current && typeof aqTestHookRef.current.simStep === 'function') aqTestHookRef.current.simStep();
+              },
+              waterChange: function(pct, treated) {
+                if (aqTestHookRef.current && typeof aqTestHookRef.current.doWaterChange === 'function') aqTestHookRef.current.doWaterChange(pct, treated);
+              }
+            };
+            return function() {
+              if (window.__testHooks && window.__testHooks.aquarium) delete window.__testHooks.aquarium;
             };
           }, []);
 
@@ -20269,7 +20337,7 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
 
                   }
 
-                } catch (e) { /* fall through to fallback */ }
+                } catch (e) { console.warn('[Aquarium] AI event JSON parse failed:', (e && e.name) || 'Error'); }
 
                 // Fallback on parse failure
 
@@ -23394,6 +23462,28 @@ var d = (_rawAq && typeof _rawAq === 'object' && !Array.isArray(_rawAq)) ? _rawA
 
             return { score: Math.max(0, score), tips: tips };
 
+          };
+
+          aqTestHookRef.current = {
+            selectedTank: selectedTank,
+            mode: mode,
+            tankFish: tankFish,
+            tankPlants: tankPlants,
+            waterChem: waterChem,
+            hungerLevels: hungerLevels,
+            fishInstanceIds: fishInstanceIds,
+            quarantinedFish: quarantinedFish,
+            simTick: simTick,
+            simDay: simDay,
+            simHour: simHour,
+            chemHistory: chemHistory,
+            maintenanceLog: maintenanceLog,
+            feedingLog: feedingLog,
+            eventLog: eventLog,
+            getTankHealth: getTankHealth,
+            feedFish: feedFish,
+            doWaterChange: doWaterChange,
+            simStep: simStep
           };
 
           // ── Ocean Ecology helpers ──

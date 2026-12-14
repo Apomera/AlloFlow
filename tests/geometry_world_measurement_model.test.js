@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const SOURCE = fs.readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8');
 
@@ -64,9 +65,7 @@ describe('Geometry World animation runtime', () => {
 });
 
 function loadMeasurementMath() {
-  const start = SOURCE.indexOf('  function formatVolume(vol)');
-  const end = SOURCE.indexOf('  var ACHIEVEMENTS = [', start);
-  const body = SOURCE.slice(start, end);
+  const body = sliceBetween(SOURCE, '  function formatVolume(vol)', '  var ACHIEVEMENTS = [', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'measurement math' });
   return new Function(body + '\nreturn { measuredVolume, enrichMeasurement, formatVolume, parseVolumePrediction, compareVolumePrediction, diagnoseVolumePrediction, comparePredictionRevision, evaluateVolumePrediction, geometryMeasurementTargetKey, normalizeVolumeEstimateTargetKeys, commitVolumeEstimateDraft, resolveVolumeEstimateMeasurement, objectiveEvidenceFor, buildEvidenceReflectionPrompt, buildVolumeRepresentations, buildRepresentationExploration, recommendVolumeRepresentation, buildRepresentationConnectionReadiness, buildRepresentationSentenceStarter, determinePredictionScaffold, buildRetrievalCheckpoint, checkRetrievalAnswer, escapeReportHtml, misconceptionGuidance, summarizeLearningEvidence, countExposedCubeFaces, completeMeasurementRecords, summarizePredictionAccuracy, serializeEventDetailValue, formatSessionEventDetails, measurementDetailsForReport, elapsedSecondsForEvent, questionDetailsForReport, compareMeasurementRecords, measurementLayerFor, belongsToMeasuredComponent };')();
 }
 
@@ -468,9 +467,7 @@ describe('Geometry World measurement model', () => {
   });
 
   it('allows view switching after a representation explanation is saved', () => {
-    const helperStart = SOURCE.indexOf('  function hasUnsavedRepresentationConnection');
-    const helperEnd = SOURCE.indexOf('  function buildRepresentationSentenceStarter', helperStart);
-    const hasUnsavedDraft = new Function(SOURCE.slice(helperStart, helperEnd) + '\nreturn hasUnsavedRepresentationConnection;')();
+    const hasUnsavedDraft = new Function(sliceBetween(SOURCE, '  function hasUnsavedRepresentationConnection', '  function buildRepresentationSentenceStarter', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'hasUnsavedRepresentationConnection' }) + '\nreturn hasUnsavedRepresentationConnection;')();
 
     expect(hasUnsavedDraft('Both views equal 24.', false)).toBe(true);
     expect(hasUnsavedDraft('Both views equal 24.', true)).toBe(false);

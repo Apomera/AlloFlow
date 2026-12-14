@@ -125,7 +125,7 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
         if (c && Number.isInteger(c.page) && c.page >= 1 && Number.isFinite(c.x0) && Number.isFinite(c.y0) && Number.isFinite(c.x1) && Number.isFinite(c.y1) && c.x1 > c.x0 && c.y1 > c.y0) item.crop = c;
       }
       counts[item.kind] = (counts[item.kind] || 0) + 1;
-      if (!(wanted.has(item.kind) || (wanted.has('language') && item.lang))) continue;
+      if (!(wanted.has(item.kind) || (wanted.has('language') && item.lang) || (wanted.has('svg') && t === 'SVG'))) continue;
       if (needle) {
         const hay = [item.text, item.alt, item.caption, item.firstRow, item.label].filter(Boolean).join(' ').toLowerCase();
         if (!hay.includes(needle)) continue;
@@ -428,8 +428,455 @@ function accessibleHtmlTool(html, mode, payload, DOMParserCtor) {
   };
 }
 
+/**
+ * Deterministically stitch 2..64 remediated HTML sections (e.g., page_range slices)
+ * into a single WCAG 2.2 AA HTML document with:
+ *   - Unified <head>, deduplicated safe <style> blocks, single <a class="skip-link">, single <main>
+ *   - Global ID collision remapping (preserving intra-part href="#...", headers, for, aria-labelledby/describedby)
+ *   - Continuous heading hierarchy (exactly one <h1>; duplicate title H1s removed; distinct H1s demoted to H2 with relative child shift)
+ *   - Unified <nav class="allo-toc" aria-label="Table of contents">
+ *   - Multi-page repeating thead { display: table-header-group; } + tfoot { display: table-row-group; }
+ *   - Per-table CSS named page `@page wide { size: letter landscape; margin: 0.45in; }` for 8+ col tables
+ *   - Fail-closed active-content rejection and word-preservation invariant
+ *
+ * Self-contained pure function (zero closures over module scope) so the headless driver can
+ * execute it directly inside Chromium's page context and Vitest can call it with jsdom's DOMParser.
+ */
+function stitchRemediatedHtmlSections(parts, opts, DOMParserCtor) {
+  const Parser = DOMParserCtor || (typeof DOMParser !== 'undefined' ? DOMParser : null);
+  if (!Parser) throw new Error('stitch_dom_parser_unavailable');
+  if (!Array.isArray(parts) || parts.length < 2 || parts.length > 64) {
+    throw new Error('stitch_requires_2_to_64_parts');
+  }
+  const o = opts || {};
+  const wideMinCols = Math.max(6, Math.min(20, Math.floor(Number(o.wideTableMinCols) || 8)));
+  const includeToc = o.includeToc !== false;
+  const tocMinHeadings = Math.max(1, Math.floor(Number(o.tocMinHeadings) || 4));
+  const ACTIVE_TAG_RE = /<(?:script|iframe|object|embed|base)\b/i;
+  const ACTIVE_URL_RE = /^(?:javascript:|vbscript:|data:\s*(?:text\/html|image\/svg\+xml))/i;
+  const IDREF_SINGLE = ['for'];
+  const IDREF_LIST = ['headers', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-owns'];
+  const RTL_CODES = new Set(['ar', 'arc', 'he', 'iw', 'fa', 'prs', 'ur', 'ps', 'ku', 'ckb', 'sd', 'ug', 'yi', 'dv', 'syr', 'nqo']);
+
+  const normalizeText = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const countWords = (node) => {
+    let n = 0;
+    const w = node.ownerDocument.createTreeWalker(node, 4);
+    while (w.nextNode()) {
+      const m = String(w.currentNode.nodeValue || '').match(/\S+/g);
+      if (m) n += m.length;
+    }
+    return n;
+  };
+  const slugify = (text, fallback) => {
+    const base = normalizeText(text).toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+    return base || fallback;
+  };
+  const computeTableCols = (tableEl) => {
+    let maxCols = 0;
+    const rows = Array.from(tableEl.querySelectorAll('tr'));
+    for (let r = 0; r < rows.length; r += 1) {
+      let cols = 0;
+      const cells = rows[r].children;
+      for (let c = 0; c < cells.length; c += 1) {
+        const tn = String(cells[c].tagName || '').toUpperCase();
+        if (tn !== 'TH' && tn !== 'TD') continue;
+        const span = Math.max(1, Math.min(40, parseInt(cells[c].getAttribute('colspan') || '1', 10) || 1));
+        cols += span;
+      }
+      if (cols > maxCols) maxCols = cols;
+    }
+    return maxCols;
+  };
+
+  // Parse & fail-closed validate every part
+  const parsedParts = parts.map((entry, idx) => {
+    const rawHtml = typeof entry === 'string' ? entry : (entry && typeof entry.html === 'string' ? entry.html : '');
+    if (!rawHtml.trim()) throw new Error('stitch_part_empty: part ' + (idx + 1));
+    if (ACTIVE_TAG_RE.test(rawHtml)) throw new Error('stitch_active_html_blocked: part ' + (idx + 1));
+    const doc = new Parser().parseFromString(rawHtml, 'text/html');
+    if (!doc || !doc.body) throw new Error('stitch_part_unreadable: part ' + (idx + 1));
+    // Fail-closed check for inline event handlers or active URL schemes
+    for (const el of Array.from(doc.querySelectorAll('*'))) {
+      for (const attr of Array.from(el.attributes || [])) {
+        const an = attr.name.toLowerCase();
+        if (/^on[a-z]+$/.test(an)) throw new Error('stitch_active_handler_blocked: part ' + (idx + 1));
+        if (an === 'href' || an === 'src' || an === 'action' || an === 'formaction' || an === 'xlink:href') {
+          const v = String(attr.value || '').replace(/[\u0000-\u0020]+/g, '');
+          if (ACTIVE_URL_RE.test(v)) throw new Error('stitch_active_url_blocked: part ' + (idx + 1));
+        }
+      }
+    }
+    return {
+      index: idx,
+      doc,
+      pageRange: (entry && typeof entry === 'object' && typeof entry.pageRange === 'string') ? entry.pageRange.trim() : '',
+      label: (entry && typeof entry === 'object' && typeof entry.label === 'string') ? entry.label.trim() : '',
+    };
+  });
+
+  const firstDoc = parsedParts[0].doc;
+  const rawLang = String(o.lang || firstDoc.documentElement.getAttribute('lang') || 'en').trim();
+  const lang = /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(rawLang) ? rawLang : 'en';
+  const dir = o.dir === 'rtl' || o.dir === 'ltr'
+    ? o.dir
+    : (String(firstDoc.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl' || RTL_CODES.has(lang.toLowerCase().split(/[-_]/)[0]) ? 'rtl' : 'ltr');
+
+  const cleanSliceTitle = (t) => normalizeText(t)
+    .replace(/\s*[\(\[—–-]\s*(?:pages?\s*\d+(?:\s*[-–]\s*\d+)?|part\s*\d+(?:\s*of\s*\d+)?)\s*[\)\]]?\s*$/i, '')
+    .trim();
+  const firstH1 = firstDoc.body.querySelector('h1');
+  const docTitle = normalizeText(o.title)
+    || cleanSliceTitle(firstDoc.title)
+    || (firstH1 ? cleanSliceTitle(firstH1.textContent) : '')
+    || 'Accessible Document';
+
+  // Assemble clean output document
+  const outDoc = new Parser().parseFromString(
+    '<!DOCTYPE html><html lang="' + lang + '"' + (dir === 'rtl' ? ' dir="rtl"' : '') + '>'
+    + '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    + '<title></title></head><body></body></html>',
+    'text/html',
+  );
+  outDoc.title = docTitle;
+
+  // Deduplicate safe <style> blocks across parts (strip conflicting global landscape @page rules)
+  const seenCss = new Set();
+  for (const part of parsedParts) {
+    for (const st of Array.from(part.doc.querySelectorAll('style'))) {
+      let css = String(st.textContent || '').trim();
+      if (!css || /@import\b/i.test(css) || /url\(\s*["']?(?!data:|#)/i.test(css)) continue;
+      if (st.hasAttribute('data-allo-wide-table-print') || st.hasAttribute('data-allo-stitched-print')) continue;
+      css = css.replace(/@page\s*\{[^}]*landscape[^}]*\}/gi, '');
+      const key = css.replace(/\s+/g, ' ').trim();
+      if (!key || seenCss.has(key)) continue;
+      seenCss.add(key);
+      const styleEl = outDoc.createElement('style');
+      styleEl.textContent = css;
+      outDoc.head.appendChild(styleEl);
+    }
+  }
+
+  // Skip link + single <main id="main-content">
+  const skip = outDoc.createElement('a');
+  skip.setAttribute('href', '#main-content');
+  skip.setAttribute('class', 'skip-link');
+  skip.textContent = 'Skip to main content';
+  outDoc.body.appendChild(skip);
+
+  // Preserve Part 1's top-level <header> and last part's top-level <footer> if outside <main>
+  const firstTopHeader = Array.from(firstDoc.body.children).find((el) => String(el.tagName).toUpperCase() === 'HEADER');
+  const lastDoc = parsedParts[parsedParts.length - 1].doc;
+  const lastTopFooter = Array.from(lastDoc.body.children).reverse().find((el) => String(el.tagName).toUpperCase() === 'FOOTER');
+
+  const usedIds = new Set(['main-content', 'toc-heading', 'allo-toc']);
+  let idsRemapped = 0;
+  let duplicateHeadingsRemoved = 0;
+  let wordsBefore = 0;
+  let removedChromeWords = 0;
+
+  const remapFragmentIds = (container, partNum) => {
+    const idMap = new Map();
+    for (const el of Array.from(container.querySelectorAll('[id]'))) {
+      const oldId = el.getAttribute('id');
+      if (!oldId) continue;
+      let nextId = oldId;
+      if (usedIds.has(nextId)) {
+        nextId = oldId + '-p' + partNum;
+        let suffix = 2;
+        while (usedIds.has(nextId)) { nextId = oldId + '-p' + partNum + '-' + (suffix++); }
+        el.setAttribute('id', nextId);
+        idMap.set(oldId, nextId);
+        idsRemapped += 1;
+      }
+      usedIds.add(nextId);
+    }
+    if (!idMap.size) return;
+    // Rewrite intra-section fragment links and ARIA / table / label IDREFS
+    for (const el of Array.from(container.querySelectorAll('*'))) {
+      const href = el.getAttribute('href');
+      if (href && href.charAt(0) === '#' && idMap.has(href.slice(1))) {
+        el.setAttribute('href', '#' + idMap.get(href.slice(1)));
+      }
+      for (const a of IDREF_SINGLE) {
+        const val = el.getAttribute(a);
+        if (val && idMap.has(val)) el.setAttribute(a, idMap.get(val));
+      }
+      for (const a of IDREF_LIST) {
+        const val = el.getAttribute(a);
+        if (!val) continue;
+        const toks = val.trim().split(/\s+/);
+        let changed = false;
+        const mapped = toks.map((t) => {
+          if (idMap.has(t)) { changed = true; return idMap.get(t); }
+          return t;
+        });
+        if (changed) el.setAttribute(a, mapped.join(' '));
+      }
+    }
+  };
+
+  if (firstTopHeader) {
+    const hdrClone = outDoc.importNode(firstTopHeader, true);
+    remapFragmentIds(hdrClone, 1);
+    outDoc.body.appendChild(hdrClone);
+  }
+
+  const main = outDoc.createElement('main');
+  main.setAttribute('id', 'main-content');
+  main.setAttribute('tabindex', '-1');
+  outDoc.body.appendChild(main);
+
+  // Track primary H1 text for duplicate-title dedupe in Parts 2..N
+  let primaryH1Norm = firstH1 ? normalizeText(firstH1.textContent).toLowerCase() : docTitle.toLowerCase();
+  let havePrimaryH1 = false;
+
+  for (const part of parsedParts) {
+    const srcRoot = part.doc.body.querySelector('main') || part.doc.body;
+    const section = outDoc.createElement('section');
+    section.setAttribute('class', 'allo-stitched-section');
+    section.setAttribute('data-allo-section-index', String(part.index + 1));
+    if (part.pageRange) section.setAttribute('data-allo-page-range', part.pageRange);
+
+    for (const child of Array.from(srcRoot.childNodes)) {
+      if (child.nodeType === 1) {
+        const tn = String(child.tagName || '').toUpperCase();
+        // Drop duplicate skip links, top-level headers/footers when fallback srcRoot === body, and per-slice auto TOCs
+        if (tn === 'A' && /\bskip-link\b/i.test(child.getAttribute('class') || '')) continue;
+        if (srcRoot === part.doc.body && (tn === 'HEADER' || tn === 'FOOTER')) continue;
+        if (tn === 'NAV' && (/\ballo-toc\b/i.test(child.getAttribute('class') || '') || /table of contents/i.test(child.getAttribute('aria-label') || ''))) {
+          removedChromeWords += countWords(child);
+          continue;
+        }
+      }
+      section.appendChild(outDoc.importNode(child, true));
+    }
+
+    wordsBefore += countWords(section);
+    remapFragmentIds(section, part.index + 1);
+
+    // Heading normalization: single H1 across the stitched document
+    const partHeadings = Array.from(section.querySelectorAll('h1,h2,h3,h4,h5,h6'));
+    const hasPartH1 = partHeadings.some((h) => String(h.tagName).toUpperCase() === 'H1');
+    if (part.index === 0) {
+      for (const h of partHeadings) {
+        if (String(h.tagName).toUpperCase() === 'H1') {
+          if (!havePrimaryH1) {
+            havePrimaryH1 = true;
+            primaryH1Norm = normalizeText(h.textContent).toLowerCase();
+          } else {
+            const h2 = outDoc.createElement('h2');
+            for (const a of Array.from(h.attributes)) h2.setAttribute(a.name, a.value);
+            while (h.firstChild) h2.appendChild(h.firstChild);
+            h.replaceWith(h2);
+          }
+        }
+      }
+    } else if (hasPartH1) {
+      let shiftAllByOne = false;
+      for (const h of partHeadings) {
+        if (String(h.tagName).toUpperCase() === 'H1') {
+          const norm = cleanSliceTitle(h.textContent).toLowerCase();
+          if (norm && (norm === primaryH1Norm || norm === docTitle.toLowerCase())) {
+            removedChromeWords += countWords(h);
+            h.remove();
+            duplicateHeadingsRemoved += 1;
+          } else {
+            shiftAllByOne = true;
+          }
+        }
+      }
+      if (shiftAllByOne) {
+        for (const h of Array.from(section.querySelectorAll('h1,h2,h3,h4,h5,h6'))) {
+          const lvl = parseInt(String(h.tagName).slice(1), 10);
+          const nextLvl = Math.min(6, lvl + 1);
+          if (nextLvl !== lvl) {
+            const nh = outDoc.createElement('h' + nextLvl);
+            for (const a of Array.from(h.attributes)) nh.setAttribute(a.name, a.value);
+            while (h.firstChild) nh.appendChild(h.firstChild);
+            h.replaceWith(nh);
+          }
+        }
+      }
+    }
+    main.appendChild(section);
+  }
+
+  // Ensure a top-level H1 exists if Part 1 lacked one
+  if (!havePrimaryH1 && !outDoc.body.querySelector('h1')) {
+    const h1 = outDoc.createElement('h1');
+    h1.setAttribute('id', 'doc-title');
+    h1.textContent = docTitle;
+    main.insertBefore(h1, main.firstChild);
+  }
+
+  // Prevent skipped heading levels globally (h2 -> h4 clamped to h3) & assign continuous heading IDs
+  const allHeadings = Array.from(main.querySelectorAll('h1,h2,h3,h4,h5,h6'));
+  let prevLevel = 1;
+  const tocItems = [];
+  for (let i = 0; i < allHeadings.length; i += 1) {
+    let h = allHeadings[i];
+    let lvl = parseInt(String(h.tagName).slice(1), 10);
+    if (i > 0 && lvl > prevLevel + 1) {
+      lvl = prevLevel + 1;
+      const nh = outDoc.createElement('h' + lvl);
+      for (const a of Array.from(h.attributes)) nh.setAttribute(a.name, a.value);
+      while (h.firstChild) nh.appendChild(h.firstChild);
+      h.replaceWith(nh);
+      h = nh;
+    }
+    prevLevel = lvl;
+    let hid = h.getAttribute('id');
+    if (!hid) {
+      const base = 'sec-' + (i + 1) + '-' + slugify(h.textContent, 'heading');
+      hid = base;
+      let k = 2;
+      while (usedIds.has(hid)) { hid = base + '-' + (k++); }
+      h.setAttribute('id', hid);
+      usedIds.add(hid);
+    }
+    if (lvl === 2 || lvl === 3) {
+      tocItems.push({ level: lvl, id: hid, text: normalizeText(h.textContent) });
+    }
+  }
+
+  // Build unified <nav aria-label="Table of contents">
+  let tocInserted = 0;
+  if (includeToc && tocItems.length >= tocMinHeadings) {
+    const nav = outDoc.createElement('nav');
+    nav.setAttribute('id', 'allo-toc');
+    nav.setAttribute('class', 'allo-toc');
+    nav.setAttribute('aria-label', 'Table of contents');
+    const tocH2 = outDoc.createElement('h2');
+    tocH2.setAttribute('id', 'toc-heading');
+    tocH2.textContent = 'Table of Contents';
+    nav.appendChild(tocH2);
+    const ol = outDoc.createElement('ol');
+    let currentH2Li = null;
+    let currentSubOl = null;
+    for (const item of tocItems.slice(0, 250)) {
+      const li = outDoc.createElement('li');
+      const a = outDoc.createElement('a');
+      a.setAttribute('href', '#' + item.id);
+      a.textContent = item.text;
+      li.appendChild(a);
+      if (item.level === 2 || !currentH2Li) {
+        ol.appendChild(li);
+        currentH2Li = li;
+        currentSubOl = null;
+      } else {
+        if (!currentSubOl) {
+          currentSubOl = outDoc.createElement('ol');
+          currentH2Li.appendChild(currentSubOl);
+        }
+        currentSubOl.appendChild(li);
+      }
+      tocInserted += 1;
+    }
+    nav.appendChild(ol);
+    const firstH1InMain = main.querySelector('h1');
+    if (firstH1InMain && firstH1InMain.parentNode === main) {
+      main.insertBefore(nav, firstH1InMain.nextSibling);
+    } else {
+      main.insertBefore(nav, main.firstChild);
+    }
+  }
+
+  // Scan ALL tables across the full stitched document: normalize <thead> & tag 8+ col wide tables for @page wide
+  const tables = Array.from(main.querySelectorAll('table'));
+  let wideTablesTagged = 0;
+  let maxTableCols = 0;
+  for (const tbl of tables) {
+    const firstTr = tbl.querySelector('tr');
+    if (firstTr && firstTr.parentElement && String(firstTr.parentElement.tagName).toUpperCase() !== 'THEAD') {
+      const cells = Array.from(firstTr.children).filter((c) => /^(?:TH|TD)$/i.test(c.tagName));
+      if (cells.length > 0 && cells.every((c) => String(c.tagName).toUpperCase() === 'TH')) {
+        const thead = outDoc.createElement('thead');
+        let anchor = tbl.firstElementChild;
+        while (anchor && /^(?:CAPTION|COLGROUP)$/i.test(anchor.tagName)) anchor = anchor.nextElementSibling;
+        if (anchor) tbl.insertBefore(thead, anchor); else tbl.appendChild(thead);
+        thead.appendChild(firstTr);
+      }
+    }
+    const cols = computeTableCols(tbl);
+    if (cols > maxTableCols) maxTableCols = cols;
+    if (cols >= wideMinCols) {
+      tbl.classList.add('allo-wide-table');
+      tbl.setAttribute('data-allo-cols', String(cols));
+      if (!tbl.parentElement || !tbl.parentElement.classList.contains('allo-wide-table-wrap')) {
+        const wrap = outDoc.createElement('div');
+        wrap.setAttribute('class', 'allo-wide-table-wrap');
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+      }
+      wideTablesTagged += 1;
+    }
+  }
+
+  // Inject unified print + responsive screen CSS
+  const printStyle = outDoc.createElement('style');
+  printStyle.setAttribute('data-allo-stitched-print', '1');
+  if (wideTablesTagged > 0) printStyle.setAttribute('data-allo-wide-table-print', '1');
+  const wideFontPt = maxTableCols >= 12 ? '6.5pt' : (maxTableCols >= 9 ? '7.5pt' : '8.5pt');
+  printStyle.textContent = [
+    '@page { size: letter portrait; margin: 0.6in; }',
+    '@page wide { size: letter landscape; margin: 0.45in; }',
+    '.skip-link { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }',
+    '.skip-link:focus { position: fixed; top: 8px; inset-inline-start: 8px; width: auto; height: auto; margin: 0; padding: 8px 14px; overflow: visible; clip: auto; background: #0f172a; color: #ffffff; z-index: 9999; border-radius: 4px; }',
+    '@media screen { .allo-wide-table-wrap { overflow-x: auto; max-width: 100%; } }',
+    '@media print {',
+    '  .skip-link { display: none !important; }',
+    '  body { max-width: none !important; padding: 0 !important; }',
+    '  main, section, .allo-wide-table-wrap { overflow: visible !important; max-width: none !important; }',
+    '  .allo-toc { break-after: page; page-break-after: always; }',
+    '  h1, h2, h3, h4, h5, h6 { break-after: avoid; page-break-after: avoid; }',
+    '  table { width: 100%; border-collapse: collapse; }',
+    '  thead { display: table-header-group; }',
+    '  tfoot { display: table-row-group; }',
+    '  tr, figure { break-inside: avoid; page-break-inside: avoid; }',
+    '  .allo-wide-table-wrap, table.allo-wide-table { page: wide; }',
+    '  .allo-wide-table-wrap table, table.allo-wide-table { table-layout: fixed !important; font-size: ' + wideFontPt + ' !important; width: 100% !important; }',
+    '  .allo-wide-table-wrap th, .allo-wide-table-wrap td, table.allo-wide-table th, table.allo-wide-table td { padding: 2px 3px !important; overflow-wrap: anywhere !important; word-break: break-word !important; }',
+    '}',
+  ].join('\n');
+  outDoc.head.appendChild(printStyle);
+
+  if (lastTopFooter && lastTopFooter !== firstTopHeader) {
+    const ftrClone = outDoc.importNode(lastTopFooter, true);
+    remapFragmentIds(ftrClone, parsedParts.length);
+    outDoc.body.appendChild(ftrClone);
+  }
+
+  // Word-preservation verification (excluding newly generated TOC)
+  const tocEl = outDoc.getElementById('allo-toc');
+  const tocWords = tocEl ? countWords(tocEl) : 0;
+  const wordsAfter = countWords(main) - tocWords;
+  if (wordsAfter + removedChromeWords < Math.floor(wordsBefore * 0.99)) {
+    throw new Error('stitch_word_loss_guard: wordsBefore=' + wordsBefore + ', wordsAfter=' + wordsAfter);
+  }
+
+  return {
+    ok: true,
+    html: '<!DOCTYPE html>\n' + outDoc.documentElement.outerHTML + '\n',
+    stats: {
+      partsStitched: parsedParts.length,
+      headingsCount: allHeadings.length,
+      tocEntries: tocInserted,
+      idsRemapped,
+      duplicateHeadingsRemoved,
+      tablesTotal: tables.length,
+      wideTablesTagged,
+      maxTableCols,
+      wordsBefore,
+      wordsAfter,
+    },
+  };
+}
+
 module.exports = {
   accessibleHtmlTool,
+  stitchRemediatedHtmlSections,
   OPERATION_NAMES: Object.freeze(['set_heading_level', 'make_paragraph', 'set_alt_text', 'set_table_header', 'set_table_caption', 'set_title', 'set_language', 'make_list', 'list_to_paragraphs', 'move_element', 'delete_element']),
   OPERATION_KEYS: Object.freeze({
     set_heading_level: ['op', 'id', 'level'],

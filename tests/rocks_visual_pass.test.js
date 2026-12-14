@@ -17,11 +17,12 @@ import {
   makeCtx,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROCKS_FILE = 'stem_lab/stem_tool_rocks.js';
 const PUBLIC_FILE = 'desktop/web-app/public/stem_lab/stem_tool_rocks.js';
 const SRC = readFileSync(ROCKS_FILE, 'utf8');
-const ROCKS = [...SRC.slice(SRC.indexOf('var RK_ROCKS = ['), SRC.indexOf('function rkRockSwatch(')).matchAll(/\{ id: '(\w+)', type: '(\w+)'[^\n]*?texture: '([^']+)', grainColors: \[([^\]]*)\]/g)]
+const ROCKS = [...sliceBetween(SRC, 'var RK_ROCKS = [', 'function rkRockSwatch(').matchAll(/\{ id: '(\w+)', type: '(\w+)'[^\n]*?texture: '([^']+)', grainColors: \[([^\]]*)\]/g)]
   .map((m) => ({ id: m[1], type: m[2], texture: m[3], cols: [...m[4].matchAll(/#[0-9a-fA-F]{6}/g)].map((x) => x[0].toLowerCase()) }));
 
 function mk(rocks) {
@@ -49,8 +50,8 @@ function findAll(node, pred, acc = []) {
 function svgAfter(markup, attr) {
   const at = markup.indexOf(attr);
   expect(at, attr).toBeGreaterThan(-1);
-  const a = markup.indexOf('<svg', at);
-  return markup.slice(a, markup.indexOf('</svg>', a) + 6);
+  const a = indexOfOrThrow(markup, '<svg', { from: at });
+  return markup.slice(a, indexOfOrThrow(markup, '</svg>', { from: a }) + 6);
 }
 const count = (s, re) => (s.match(re) || []).length;
 
@@ -90,7 +91,7 @@ describe('specimen art tells the look-alikes apart', () => {
 
   it('shows limestone its fossils and chalk none it could not show', () => {
     // Chalk's grains ARE fossils, far too small to see: its lens note says so.
-    const lensNote = /chalk: '([^']+)'/.exec(SRC.slice(SRC.indexOf('var RK_LENS_NOTE = {')))[1];
+    const lensNote = /chalk: '([^']+)'/.exec(sliceBetween(SRC, 'var RK_LENS_NOTE = {', null))[1];
     expect(lensNote).toMatch(/too small/);
     const arcs = (svg) => count(svg, /<path[^>]*d="M[^"]* A[\d.]+,[\d.]+ 0 0,1/g);
     expect(arcs(tile('chalk'))).toBe(0);
@@ -124,7 +125,7 @@ describe('rock grid tiles and card', () => {
     ROCKS.forEach((r) => {
       const at = m.indexOf('data-rk-grid-tile="' + r.id + '"');
       expect(at, r.id).toBeGreaterThan(-1);
-      const open = m.slice(m.lastIndexOf('<button', at), m.indexOf('>', at));
+      const open = m.slice(m.lastIndexOf('<button', at), indexOfOrThrow(m, '>', { from: at }));
       expect(open, r.id).toContain('border-top-color:' + TYPE_COLOR[r.type]);
       expect(svgAfter(m, 'data-rk-grid-tile="' + r.id + '"'), r.id).toContain('width="68"');
     });
@@ -149,9 +150,9 @@ describe('rock grid tiles and card', () => {
     const empty = render({ mode: 'rocks' });
     const full = render({ mode: 'rocks', collection: { granite: 'drill', shale: 'key', gneiss: 'drill' } });
     ['granite', 'shale', 'gneiss'].forEach((id) => {
-      const silD = /<path d="([^"]+)"/.exec(empty.slice(empty.indexOf('data-rk-silhouette="' + id + '"')))[1];
-      const slot = full.slice(full.indexOf('data-rk-slot="' + id + '"'));
-      const bodyD = /<path d="([^"]+)" fill="#/.exec(slot.slice(slot.indexOf('<svg')))[1];
+      const silD = /<path d="([^"]+)"/.exec(sliceBetween(empty, 'data-rk-silhouette="' + id + '"', null))[1];
+      const slot = sliceBetween(full, 'data-rk-slot="' + id + '"', null);
+      const bodyD = /<path d="([^"]+)" fill="#/.exec(sliceBetween(slot, '<svg', null))[1];
             expect(silD, id).toBe(bodyD);
     });
     expect(count(empty, /data-rk-silhouette="/g)).toBe(24);
@@ -206,9 +207,9 @@ describe('rock cycle network', () => {
     let n = 0;
     fams.forEach((a) => fams.forEach((b) => {
       if (a === b) return;
-      const at = m.indexOf('data-rk-cyc-arrow="' + a + '-' + b + '"');
+      const at = indexOfOrThrow(m, 'data-rk-cyc-arrow="' + a + '-' + b + '"');
       expect(at, a + '-' + b).toBeGreaterThan(-1);
-      expect(m.slice(at, m.indexOf('/>', at)), a + '-' + b).toContain('stroke="' + COLOR[b] + '"');
+      expect(m.slice(at, indexOfOrThrow(m, '>', { from: at })), a + '-' + b).toContain('stroke="' + COLOR[b] + '"');
       n++;
     }));
     expect(n).toBe(6);

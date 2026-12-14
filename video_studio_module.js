@@ -4089,6 +4089,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       var postToStudio = vsPostToStudio;
       var addToast = vsHostToast;
       var T = vsHostT;
+      var tr = T;
       var studioWinRef = { current: (ev.source && typeof ev.source.postMessage === 'function') ? ev.source : vsTakeStore.studioWin };
 
       if (_vsAiPolicyBlocked('text', propsRef.current.callGemini) &&
@@ -4657,10 +4658,10 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         var txFn = propsRef.current.onSendTranscriptToFlow || propsRef.current.onAddTranscriptResource || propsRef.current.onAddResource || propsRef.current.addResource || (typeof window !== 'undefined' ? window.__alloflowAddResource : null);
         if (typeof txFn === 'function') {
           Promise.resolve().then(function () { return txFn(txResource); }).then(function (res) {
-            addToast(T('video_studio.transcript_sent', 'Transcript sent to AlloFlow Source and saved in history.'), 'success');
+            addToast(tr('video_studio.transcript_sent', 'Transcript sent to AlloFlow Source and saved in history.'), 'success');
             txRespond({ ok: true, id: (res && res.id) || txResource.id, message: 'Transcript sent to AlloFlow Source and saved in history.' });
           }).catch(function (e) {
-            addToast(T('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
+            addToast(tr('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
             txRespond({ ok: false, message: String((e && e.message) || e || 'Transcript could not be added automatically.').slice(0, 200) });
           });
         } else {
@@ -4736,9 +4737,9 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       } else if (ev.data.type === 'allostudio-open-cinematic') {
         if (propsRef.current.onOpenCinematicStudio) {
           try { propsRef.current.onOpenCinematicStudio(); } catch (_) {}
-          addToast(T('video_studio.cinematic_opened', 'Cinematic Studio opened from Video Studio.'), 'success');
+          addToast(tr('video_studio.cinematic_opened', 'Cinematic Studio opened from Video Studio.'), 'success');
         } else {
-          addToast(T('video_studio.cinematic_unavailable', 'Cinematic Studio is not available from this view.'), 'error');
+          addToast(tr('video_studio.cinematic_unavailable', 'Cinematic Studio is not available from this view.'), 'error');
         }
       }
     } catch (_) {}
@@ -4790,11 +4791,15 @@ function vsPcmToWav(pcmBytes, sampleRate) {
   }
 
   function makeT(t) {
-    return function (key, fallback) {
+    return function (key, fallback, params) {
+      var out = fallback;
       if (typeof t === 'function') {
-        try { var v = t(key); if (v && v !== key) return v; } catch (_) {}
+        try { var v = params !== undefined ? t(key, params) : t(key); if (v && v !== key) out = v; } catch (_) {}
       }
-      return fallback;
+      if (params && typeof params === 'object' && typeof out === 'string') {
+        Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+      }
+      return out;
     };
   }
 
@@ -4925,7 +4930,8 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       var f = propsRef.current.addToast;
       if (typeof f === 'function') { try { f(msg, kind); } catch (_) {} }
     };
-    var T = function (key, fallback) { return makeT(propsRef.current.t)(key, fallback); };
+    var T = function (key, fallback, params) { return makeT(propsRef.current.t)(key, fallback, params); };
+    var tr = T;
 
     var _st = useState('closed'); var studioState = _st[0], setStudioState = _st[1]; // closed | opening | open | blocked
     var _vd = useState([]); var videos = _vd[0], setVideos = _vd[1];
@@ -5025,10 +5031,10 @@ function vsPcmToWav(pcmBytes, sampleRate) {
           if (extra && extra.dropped) {
             // Honest eviction notice rather than a video quietly disappearing.
             var _names = (extra.droppedNames || []).filter(Boolean).join(', ');
-            addToast(T('video_studio.evicted',
-              'Storage is full at ' + VS_MAX_STORED_TAKES + ' videos, so the oldest ' +
-              (extra.dropped === 1 ? 'one was' : extra.dropped + ' were') + ' removed to make room' +
-              (_names ? ' (' + _names + ')' : '') + '. Download videos you want to keep.'), 'error');
+            var _namesSuffix = _names ? ' (' + _names + ')' : '';
+            addToast(extra.dropped === 1
+              ? tr('video_studio.evicted_one', 'Storage is full at {max} videos, so the oldest one was removed to make room{names}. Download videos you want to keep.', { max: VS_MAX_STORED_TAKES, names: _namesSuffix })
+              : tr('video_studio.evicted_many', 'Storage is full at {max} videos, so the oldest {count} were removed to make room{names}. Download videos you want to keep.', { max: VS_MAX_STORED_TAKES, count: extra.dropped, names: _namesSuffix }), 'error');
           }
         } else if (kind === 'studio') {
           studioWinRef.current = vsTakeStore.studioWin;
@@ -5090,7 +5096,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         // a coach window that is alive and holding it.
         if (!vsTakeStore.coachWin || vsTakeStore.coachWin.closed) vsTakeStore.setToken(null);
         setStudioState('blocked');
-        addToast(T('video_studio.popup_blocked', 'The Studio window was blocked. Allow pop-ups for this page, then try again.'), 'error');
+        addToast(tr('video_studio.popup_blocked', 'The Studio window was blocked. Allow pop-ups for this page, then try again.'), 'error');
         return;
       }
       studioWinRef.current = w;
@@ -5122,7 +5128,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       removalReturnFocusRef.current = closeButtonRef.current;
       setPendingRemoval(null);
       vsTakeStore.removeTake(v.id);
-      addToast(T('video_studio.removed', 'Video removed.'), 'success');
+      addToast(tr('video_studio.removed', 'Video removed.'), 'success');
       announce(T('video_studio.removed_sr', 'Video removed from the gallery.'));
     }
 
@@ -5130,7 +5136,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       var ref = vsPackReferenceForTake(v);
       var text = JSON.stringify(ref, null, 2);
       var done = function () { addToast(T('video_studio.ref_copied', 'Pack reference copied — paste it wherever the resource lives. The video bytes stay in the downloaded file.'), 'success'); };
-      var failed = function () { addToast(T('video_studio.ref_copy_failed', 'Could not copy pack reference to the clipboard. Try again or download the .allopack bundle instead.'), 'error'); };
+      var failed = function () { addToast(tr('video_studio.ref_copy_failed', 'Could not copy pack reference to the clipboard. Try again or download the .allopack bundle instead.'), 'error'); };
       try {
         if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
           Promise.resolve(window.alloCopyText(text)).then(function (ok) { if (ok === false) failed(); else done(); }, failed);
@@ -5265,44 +5271,44 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       }
       if (localizations.length) entries.push({ name: 'localizations.json', data: new TextEncoder().encode(JSON.stringify(localizations, null, 2)) });
       downloadBlob(new Blob([vsBuildZip(entries)], { type: 'application/zip' }), base + (opts.audience === 'student_family' ? '_student_family_packet.zip' : '_accessibility_packet.zip'));
-      addToast(opts.audience === 'student_family' ? T('video_studio.student_packet_done', 'Student/family packet saved with transcript, captions, and sharing notes.') : T('video_studio.access_packet_done', 'Accessibility packet saved with transcript, captions, and metadata.'), 'success');
+      addToast(opts.audience === 'student_family' ? tr('video_studio.student_packet_done', 'Student/family packet saved with transcript, captions, and sharing notes.') : tr('video_studio.access_packet_done', 'Accessibility packet saved with transcript, captions, and metadata.'), 'success');
     }, []);
 
     var sendTranscriptResource = useCallback(function (v) {
       var cues = v && v.vtt ? vsParseVtt(v.vtt) : [];
       if (!v || !cues.length) {
-        addToast(T('video_studio.transcript_missing', 'Add captions before sending a transcript to AlloFlow Source.'), 'error');
+        addToast(tr('video_studio.transcript_missing', 'Add captions before sending a transcript to AlloFlow Source.'), 'error');
         return;
       }
       var resource = vsBuildTranscriptResource({ title: v.title || 'Teacher video', cues: cues, chapters: v.chapters || [], duration: v.duration || 0 });
       var fn = propsRef.current.onSendTranscriptToFlow || propsRef.current.onAddTranscriptResource || propsRef.current.onAddResource || propsRef.current.addResource || (typeof window !== 'undefined' ? window.__alloflowAddResource : null);
       if (typeof fn === 'function') {
         Promise.resolve().then(function () { return fn(resource); }).then(function () {
-          addToast(T('video_studio.transcript_sent', 'Transcript sent to AlloFlow Source and saved in history.'), 'success');
+          addToast(tr('video_studio.transcript_sent', 'Transcript sent to AlloFlow Source and saved in history.'), 'success');
         }).catch(function () {
-          addToast(T('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
+          addToast(tr('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
         });
         return;
       }
       try {
         if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
           Promise.resolve(window.alloCopyText(resource.text || '')).then(function (ok) {
-            addToast(ok !== false ? T('video_studio.transcript_copied', 'Transcript copied. Paste it into AlloFlow Source to generate supports.') : T('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), ok !== false ? 'success' : 'error');
+            addToast(ok !== false ? tr('video_studio.transcript_copied', 'Transcript copied. Paste it into AlloFlow Source to generate supports.') : tr('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), ok !== false ? 'success' : 'error');
           }, function () {
-            addToast(T('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
+            addToast(tr('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
           });
           return;
         }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(resource.text || '').then(function () {
-            addToast(T('video_studio.transcript_copied', 'Transcript copied. Paste it into AlloFlow Source to generate supports.'), 'success');
+            addToast(tr('video_studio.transcript_copied', 'Transcript copied. Paste it into AlloFlow Source to generate supports.'), 'success');
           }, function () {
-            addToast(T('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
+            addToast(tr('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
           });
           return;
         }
       } catch (_) {}
-      addToast(T('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
+      addToast(tr('video_studio.transcript_send_failed', 'Transcript could not be added automatically.'), 'error');
     }, []);
 
     // Teacher-pasted hosted link (YouTube/Drive/LMS). https-only; stored on
@@ -5310,12 +5316,12 @@ function vsPcmToWav(pcmBytes, sampleRate) {
     var setHostedUrl = useCallback(function (v, raw) {
       var u = String(raw || '').trim();
       if (u && (u.length > 500 || !/^https:\/\/\S+$/i.test(u))) {
-        addToast(T('video_studio.hosted_link_invalid', 'Hosted link must be a single https:// address (YouTube, Drive, or your LMS).'), 'error');
+        addToast(tr('video_studio.hosted_link_invalid', 'Hosted link must be a single https:// address (YouTube, Drive, or your LMS).'), 'error');
         return;
       }
       if ((v.hostedUrl || '') === u) return;
       vsTakeStore.patchTake(v.id, { hostedUrl: u || null });
-      addToast(u ? T('video_studio.hosted_link_saved', 'Hosted link saved — pack references and bundles now point viewers to it.') : T('video_studio.hosted_link_cleared', 'Hosted link cleared.'), 'success');
+      addToast(u ? tr('video_studio.hosted_link_saved', 'Hosted link saved — pack references and bundles now point viewers to it.') : tr('video_studio.hosted_link_cleared', 'Hosted link cleared.'), 'success');
     }, []);
 
     // Save the reference into Resource History so it travels with packs and
@@ -5377,7 +5383,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         downloadBlob(new Blob([vsBuildZip(entries)], { type: 'application/zip' }), base + '.allopack');
         addToast(T('video_studio.bundle_done', 'Bundle saved — one file with the video, captions, and metadata. Drop it back into the Studio any time to re-edit.'), 'success');
       }).catch(function () {
-        addToast(T('video_studio.bundle_failed', 'Could not build the .allopack bundle. Try downloading the video and captions separately.'), 'error');
+        addToast(tr('video_studio.bundle_failed', 'Could not build the .allopack bundle. Try downloading the video and captions separately.'), 'error');
       });
     }, []);
 

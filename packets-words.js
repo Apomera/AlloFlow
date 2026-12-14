@@ -520,6 +520,9 @@
           if (mine && dict && dict.sounds.join(' ') !== mine.sounds.join(' ')) lines.push(fmt(TEXT.dictionaryHas, { list: dict.sounds.map(soundName).join(', ') }));
           if (!chunks) lines.push(TEXT.noLetters);
           body.appendChild(el('p', 'wp-line', lines.join(' ')));
+          var diCueP = el('p', 'hint wp-di-cue', 'Direct Instruction model \u2014 I do: say ' + sounds.map(soundName).join(' \u00b7 ') + ' smoothly, then blend "' + word + '". We do: blend together. You do: student reads "' + word + '" solo.');
+          diCueP.setAttribute('data-wp-di-cue', '1');
+          body.appendChild(diCueP);
         } else body.appendChild(el('p', 'wp-line', TEXT.notInDictionary));
         var row = el('p', 'wp-row');
         var change = button(sounds && sounds.length ? TEXT.change : TEXT.set);
@@ -527,6 +530,15 @@
         change.disabled = !canKeep;
         change.addEventListener('click', openEditor);
         row.appendChild(change);
+        if (sounds && sounds.length && /^[A-Za-z][A-Za-z'-]{0,23}$/.test(String(word || '').trim())) {
+          var teachWordLink = el('a', 'btn btn-text btn-small', 'Teach & blend this word');
+          teachWordLink.href = 'packets-make.html#rehearse=' + String(word).trim() + '&teach=words';
+          teachWordLink.target = '_blank';
+          teachWordLink.rel = 'noopener';
+          teachWordLink.setAttribute('data-wp-teach-word', '1');
+          teachWordLink.setAttribute('aria-label', 'Teach and blend ' + word + ' (opens in a new tab)');
+          row.appendChild(teachWordLink);
+        }
         if (mine) {
           var back = button(dict ? TEXT.backToDictionary : TEXT.removeSounds);
           back.setAttribute('data-wp', 'remove-sounds');
@@ -978,6 +990,18 @@
           drawBank();
         });
         input.addEventListener('input', function () { lettersTouched = true; problem.textContent = ''; });
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            if (!keep.disabled) keep.click();
+          }
+        });
+        form.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !e.repeat && !e.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault();
+            cancel.click();
+          }
+        });
         cancel.addEventListener('click', function () { stopSequence(); stopAudio(); state.editing = false; drawSounds('change-sounds'); });
         keep.addEventListener('click', function () {
           var spelling = readLetters();
@@ -1039,6 +1063,12 @@
             if (typeof Player !== 'function') return Promise.reject(new Error('no player'));
             var audio = new Player(address);
             state.audio = audio;
+            var release = function () {
+              if (state.audio === audio) state.audio = null;
+              audio.onended = audio.onerror = null;
+            };
+            audio.onended = release;
+            audio.onerror = release;
             var going = audio.play();
             return going && typeof going.then === 'function' ? going : Promise.resolve();
           };
@@ -1335,6 +1365,8 @@
       drawClip();
       drawPicture();
       if (wantOpenEditor && canKeep) { wantOpenEditor = false; openEditor(); }
+      var onPageHide = function () { stopSequence(); stopAudio(); endRecording(); };
+      if (root && typeof root.addEventListener === 'function') root.addEventListener('pagehide', onPageHide);
       return {
         root: panel,
         word: word,
@@ -1351,6 +1383,7 @@
         focus: function () { title.focus(); },
         destroy: function () {
           state.gone = true;
+          if (root && typeof root.removeEventListener === 'function') root.removeEventListener('pagehide', onPageHide);
           stopSequence();
           stopAudio();
           endRecording();

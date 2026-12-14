@@ -4,6 +4,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { React, baseProps, setupBehaviorLens } from './helpers/behavior_lens_harness.js';
 import { attachRequestControlsFixture } from './helpers/protected_request_controls_fixture.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
@@ -231,9 +232,8 @@ describe('BehaviorLens protected operation adapters', () => {
   });
 
   it('requires approved AI, preserves arguments, and rejects results from a previous epoch', async () => {
-    const start = source.indexOf('    function blAiUsable(');
-    const end = source.indexOf('    function getBehaviorLensWorkspaceRuntime()', start);
-    const useTransport = new Function('React', source.slice(start, end) + '\nreturn useProtectedBehaviorLensTransport;')({ useMemo: factory => factory() });
+    const transportSrc = sliceBetween(source, '    function blAiUsable(', '    function getBehaviorLensWorkspaceRuntime()', { file: 'behavior_lens_module.js' });
+    const useTransport = new Function('React', transportSrc + '\nreturn useProtectedBehaviorLensTransport;')({ useMemo: factory => factory() });
     protection.unlock();
     const provider = vi.fn(async (...args) => args[0]);
     const wrapped = useTransport(provider, protection.session);
@@ -252,11 +252,10 @@ describe('BehaviorLens protected operation adapters', () => {
   });
 
   it('suppresses an old file reader callback after the protected epoch changes', () => {
-    const start = source.indexOf('    function blCreateProtectedReader()');
-    const end = source.indexOf('    function blCancelProtectedReaders()', start);
+    const readerSrc = sliceBetween(source, '    function blCreateProtectedReader()', '    function blCancelProtectedReaders()', { file: 'behavior_lens_module.js' });
     const active = new Set();
     class Reader extends window.EventTarget { abort() {} }
-    const makeReader = new Function('blRequireProtectedSession', 'FileReader', 'blActiveReaders', source.slice(start, end) + '\nreturn blCreateProtectedReader;')(() => protection.session, Reader, active);
+    const makeReader = new Function('blRequireProtectedSession', 'FileReader', 'blActiveReaders', readerSrc + '\nreturn blCreateProtectedReader;')(() => protection.session, Reader, active);
     protection.unlock();
     const reader = makeReader(); const onLoad = vi.fn(); reader.onload = onLoad; reader.addEventListener('load', onLoad);
     protection.expire(); reader.dispatchEvent(new window.Event('load'));
@@ -266,10 +265,9 @@ describe('BehaviorLens protected operation adapters', () => {
   });
 
   it('guards the actual download click and refuses a stale or declined export', () => {
-    const start = source.indexOf('    function blCreateDownloadLink()');
-    const end = source.indexOf('    function blOpenReadableWindow(', start);
+    const downloadSrc = sliceBetween(source, '    function blCreateDownloadLink()', '    function blOpenReadableWindow(', { file: 'behavior_lens_module.js' });
     protection.unlock();
-    const createLink = new Function('blRequireProtectedSession', 'document', source.slice(start, end) + '\nreturn blCreateDownloadLink;')(() => protection.session, document);
+    const createLink = new Function('blRequireProtectedSession', 'document', downloadSrc + '\nreturn blCreateDownloadLink;')(() => protection.session, document);
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const declined = createLink();
     protection.session.assertCanExport.mockImplementation(() => { throw abort(); });

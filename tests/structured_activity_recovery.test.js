@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = fs.readFileSync('generate_dispatcher_source.jsx', 'utf8');
 const built = fs.readFileSync('generate_dispatcher_module.js', 'utf8');
@@ -7,7 +8,7 @@ const windowStub = { AlloModules: {} };
 new Function('window', built)(windowStub);
 const dispatcher = windowStub.AlloModules.GenDispatcher;
 const utils = fs.readFileSync('utils_pure_source.jsx', 'utf8');
-const cleanJson = new Function(utils.slice(utils.indexOf('const cleanJson ='), utils.indexOf('const calculateTextEntropy =')) + '\nreturn cleanJson;')();
+const cleanJson = new Function(sliceBetween(utils, 'const cleanJson =', 'const calculateTextEntropy =', { file: 'utils_pure_source.jsx' }) + '\nreturn cleanJson;')();
 const discussionRequirements = 'Discussion requires a non-empty title and questionSets with literal, inferential, or evaluative depth and non-empty question text.';
 
 // Execute the production recovery closure with deterministic provider replies.
@@ -23,13 +24,11 @@ function recoveryHarness(replies, signal = { aborted: false }) {
   const throwIfGenerationAborted = () => {
     if (signal.aborted) throw Object.assign(new Error('Generation cancelled'), { name: 'AbortError' });
   };
-  const closure = source.slice(source.indexOf('    const parseJsonLenient ='), source.indexOf('    const unwrapArray ='));
+  const closure = sliceBetween(source, '    const parseJsonLenient =', '    const unwrapArray =', { file: 'generate_dispatcher_source.jsx' });
   // The closure words its status lines through the module's own translator shim (_alloW2T, top of the file): the real one.
-  const shimVar = source.indexOf('var _alloW2PropT = null;');
-  const shimFn = source.indexOf('function _alloW2T(key, fallback, params) {');
-  const shimEnd = source.indexOf('\n}\n', shimFn);
-  if (shimVar < 0 || shimFn < 0 || shimEnd < 0) throw new Error('generate_dispatcher_source.jsx: _alloW2T shim not found');
-  const w2t = source.slice(shimVar, source.indexOf('\n', shimVar) + 1) + source.slice(shimFn, shimEnd + 3);
+  const shimVarLine = sliceBetween(source, 'var _alloW2PropT = null;', '\n', { file: 'generate_dispatcher_source.jsx', includeEnd: true });
+  const shimFnSrc = sliceBetween(source, 'function _alloW2T(key, fallback, params) {', '\n}\n', { file: 'generate_dispatcher_source.jsx', includeEnd: true });
+  const w2t = shimVarLine + shimFnSrc;
   const generate = new Function('callGemini', 'cleanJson', 'generationSignal', 'throwIfGenerationAborted', 'setGenerationStatus', 'setTimeout', 'parseStructuredActivityResponse',
     w2t + closure + '\nreturn generateStructuredActivityWithRecovery;')(
     callGemini, cleaner, signal, throwIfGenerationAborted, setGenerationStatus, resolve => resolve(), dispatcher.parseStructuredActivityResponse

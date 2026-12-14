@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 function renderFireEcology(state = {}) {
   return renderTool('fireEcology', { fireEcology: state });
@@ -89,7 +90,9 @@ describe('Fire Ecology cross-screen number agreement', () => {
   // each other rather than maintained by hand: the quiz previously keyed "5-10x LESS"
   // while CARBON_DATA implied about 13x.
   function carbonPerAcre(source, key) {
-    const block = source.slice(source.indexOf(`${key}: {`, source.indexOf('var CARBON_DATA')));
+    const tableAt = indexOfOrThrow(source, 'var CARBON_DATA', { file: 'stem_lab/stem_tool_fireecology.js' });
+    const blockAt = indexOfOrThrow(source, `${key}: {`, { file: 'stem_lab/stem_tool_fireecology.js', from: tableAt });
+    const block = source.slice(blockAt);
     return Number(block.match(/co2PerAcre:\s*([0-9.]+)/)[1]);
   }
 
@@ -104,7 +107,7 @@ describe('Fire Ecology cross-screen number agreement', () => {
 
   it('gives every quiz item an explanation and an activity to revisit', () => {
     const source = fs.readFileSync('stem_lab/stem_tool_fireecology.js', 'utf8');
-    const bank = source.slice(source.indexOf('var QUIZ_QUESTIONS = ['), source.indexOf('// The authored bank put'));
+    const bank = sliceBetween(source, 'var QUIZ_QUESTIONS = [', '// The authored bank put', { file: 'stem_lab/stem_tool_fireecology.js' });
     const questions = (bank.match(/\{ q: '/g) || []).length;
     const whys = (bank.match(/ why: '/g) || []).length;
     expect(questions).toBeGreaterThan(0);
@@ -117,16 +120,16 @@ describe('Fire Ecology cross-screen number agreement', () => {
     // The simulator advances in ten-year steps, so its carbon term has to agree: it used to
     // subtract on every burn and add only for suppression, which taught the opposite.
     const source = fs.readFileSync('stem_lab/stem_tool_fireecology.js', 'utf8');
-    const ledger = source.slice(source.indexOf('var CARBON_DATA'));
-    const net = (key) => Number(ledger.slice(ledger.indexOf(`${key}: {`)).match(/netCarbon10yr:\s*(-?[0-9.]+)/)[1]);
+    const ledger = sliceBetween(source, 'var CARBON_DATA', null, { file: 'stem_lab/stem_tool_fireecology.js' });
+    const net = (key) => Number(sliceBetween(ledger, `${key}: {`, null, { file: 'stem_lab/stem_tool_fireecology.js' }).match(/netCarbon10yr:\s*(-?[0-9.]+)/)[1]);
     expect(net('culturalBurn')).toBeLessThan(0);
     expect(net('prescribedBurn')).toBe(0);
 
     // 2026-11-23: the rules moved into the single pure fireSimAdvance(), which the main
     // simulator and the comparison both call (tests/fireecology_model_accuracy.test.js runs it).
-    const cultural = source.slice(source.indexOf("if (action === 'culturalBurn')"), source.indexOf("} else if (action === 'prescribe')"));
+    const cultural = sliceBetween(source, "if (action === 'culturalBurn')", "} else if (action === 'prescribe')", { file: 'stem_lab/stem_tool_fireecology.js' });
     expect(cultural).toContain('n.carbonStored = c(s.carbonStored + 2, 0, 200)');
-    const prescribed = source.slice(source.indexOf("} else if (action === 'prescribe')"), source.indexOf('// Natural recovery'));
+    const prescribed = sliceBetween(source, "} else if (action === 'prescribe')", '// Natural recovery', { file: 'stem_lab/stem_tool_fireecology.js' });
     expect(prescribed).toContain('n.carbonStored = c(s.carbonStored, 0, 200)');
     expect(prescribed).not.toContain('s.carbonStored - ');
   });

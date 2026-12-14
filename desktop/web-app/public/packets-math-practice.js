@@ -1284,6 +1284,8 @@
     addBtn.addEventListener('click', function () { commit(false); });
     turnBtn.addEventListener('click', function () { commit(true); });
     inp.addEventListener('keydown', function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return;
+      if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (ev.key === 'Enter') {
         ev.preventDefault();
         commit(false);
@@ -1491,6 +1493,8 @@
     show('download-docx', false);
     show('view-di-script', false);
     show('teach-facts-live', false);
+    if ($('teach-visual-companion')) $('teach-visual-companion').hidden = true;
+    if ($('teach-lesson-block')) $('teach-lesson-block').hidden = true;
     show('download-routine', false);
     show('download-bundle', false);
     show('paper-choices', false);
@@ -1773,6 +1777,50 @@
         ? ('packets-math-teach.html#rehearse=' + encodeURIComponent(liveFactList.join(',')) + (state.learner ? ('&learner=' + encodeURIComponent(state.learner)) : ''))
         : 'packets-math-teach.html';
       show('teach-facts-live', true);
+      var hasMulDiv = activeFacts.some(function (f) { return f && (f.op === 'mul' || f.op === 'div'); });
+      var compHref = (hasMulDiv ? 'packets-area-model-teach.html' : 'packets-number-line-teach.html')
+        + (state.learner ? ('#learners=' + encodeURIComponent(state.learner)) : '');
+      var compLabel = hasMulDiv ? 'Model arrays live' : 'Model on number line live';
+      var compLink = $('teach-visual-companion');
+      if (!compLink && $('teach-facts-live').parentNode) {
+        compLink = doc.createElement('a');
+        compLink.id = 'teach-visual-companion';
+        compLink.className = 'btn';
+        compLink.target = '_blank';
+        compLink.rel = 'noopener';
+        compLink.setAttribute('data-math-visual-studio', '1');
+        $('teach-facts-live').parentNode.insertBefore(compLink, $('teach-facts-live').nextSibling);
+      }
+      if (compLink) {
+        compLink.href = compHref;
+        compLink.textContent = compLabel;
+        compLink.hidden = !activeFacts.length;
+      }
+      var lbLink = $('teach-lesson-block');
+      if (!lbLink && $('teach-facts-live').parentNode) {
+        lbLink = doc.createElement('a');
+        lbLink.id = 'teach-lesson-block';
+        lbLink.className = 'btn';
+        lbLink.target = '_blank';
+        lbLink.rel = 'noopener';
+        lbLink.setAttribute('data-math-lesson-block', '1');
+        lbLink.textContent = 'Run 15-minute live block';
+        var lbAfter = compLink || $('teach-facts-live');
+        lbAfter.parentNode.insertBefore(lbLink, lbAfter.nextSibling);
+      }
+      if (lbLink) {
+        var lbVisKey = hasMulDiv ? 'area_model' : 'number_line';
+        var lbTitle = String(state.title || 'Math Facts Live Block').replace(/\|/g, '-').slice(0, 90);
+        var lbSteps = [
+          '5 | Concrete Visual Model | ' + lbVisKey + ' | Model strategy visually before fluency',
+          '5 | On-Screen Fact Teaching | math | Show, say together, cover and ask',
+          '5 | Independent Fluency Follow-Up | math | Review missed facts together'
+        ];
+        lbLink.href = 'packets-lesson-block.html#title=' + encodeURIComponent(lbTitle)
+          + '&steps=' + encodeURIComponent(lbSteps.join('\n'))
+          + (state.learner ? ('&learners=' + encodeURIComponent(state.learner)) : '');
+        lbLink.hidden = !activeFacts.length;
+      }
     }
     show('download-routine', true);
     show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function'));

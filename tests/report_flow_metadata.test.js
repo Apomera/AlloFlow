@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { buildGuidedModeConfigModule } = require('../_build_guided_mode_config_module.js');
@@ -38,22 +39,15 @@ function originalAction(options = {}) {
     setHistory: vi.fn(update => { const next = typeof update === 'function' ? update(history) : update; history.splice(0, history.length, ...next); }),
   };
   const host = readFileSync(process.env.ALLO_ANTI_CANDIDATE || resolve('AlloFlowANTI.txt'), 'utf8');
-  const start = host.indexOf('  const handleReadOriginal = (selected = null');
-  const end = host.indexOf('  const handleCreateAdaptedCompanion =', start);
-  if (start < 0 || end <= start) throw new Error('Original-reading host action boundaries changed');
+  const handlerSource = sliceBetween(host, '  const handleReadOriginal = (selected = null', '  const handleCreateAdaptedCompanion =', { file: 'AlloFlowANTI.txt' });
   // Based on's effective choice comes from the host rule (Automatic = the source in use outside a unit).
-  const ruleStart = host.indexOf('  const _alloReadingSourceChoice = () =>');
-  if (ruleStart < 0) throw new Error('Based on rule boundaries changed');
-  const rule = host.slice(ruleStart, host.indexOf('\n', ruleStart) + 1);
+  const rule = sliceBetween(host, '  const _alloReadingSourceChoice = () =>', '\n', { file: 'AlloFlowANTI.txt', includeEnd: true });
   // The moved handler words its messages through host_handlers_source.jsx's translator shim
   // (_alloW2T, top of that file): the real shim, cut from the module.
   const handlersModule = readFileSync(resolve('host_handlers_source.jsx'), 'utf8').replace(/\r\n/g, '\n');
-  const shimVar = handlersModule.indexOf('var _alloW2PropT = null;');
-  const shimFn = handlersModule.indexOf('function _alloW2T(key, fallback, params) {');
-  const shimEnd = handlersModule.indexOf('\n}\n', shimFn);
-  if (shimVar < 0 || shimFn < 0 || shimEnd < 0) throw new Error('host_handlers_source.jsx: _alloW2T shim not found');
-  const w2t = handlersModule.slice(shimVar, handlersModule.indexOf('\n', shimVar) + 1) + handlersModule.slice(shimFn, shimEnd + 3);
-  const run = new Function('deps', 'const {window, history, supportDraftSessionRef, requestReadingSupportTransition, selectedReadingSourceId, activeUnitId, inputText, leveledTextLanguage, gradeLevel, sourceTopic, addToast, handleGenerate, openReadingArtifact, setHistory} = deps;\n' + w2t + rule + host.slice(start, end) + '\nreturn handleReadOriginal;')(deps);
+  const w2t = sliceBetween(handlersModule, 'var _alloW2PropT = null;', '\n', { file: 'host_handlers_source.jsx', includeEnd: true })
+    + sliceBetween(handlersModule, 'function _alloW2T(key, fallback, params) {', '\n}\n', { file: 'host_handlers_source.jsx', includeEnd: true });
+  const run = new Function('deps', 'const {window, history, supportDraftSessionRef, requestReadingSupportTransition, selectedReadingSourceId, activeUnitId, inputText, leveledTextLanguage, gradeLevel, sourceTopic, addToast, handleGenerate, openReadingArtifact, setHistory} = deps;\n' + w2t + rule + handlerSource + '\nreturn handleReadOriginal;')(deps);
   return { run, deps, api, history };
 }
 

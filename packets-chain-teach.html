@@ -15,6 +15,7 @@
 <script src="packets-page.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_handoff.js" defer></script>
+<script src="packets_family_note.js" defer></script>
 <script src="packets_chain_teach_studio.js" defer></script>
 </head>
 <body>
@@ -66,6 +67,11 @@
       <div class="field">
         <label for="wc-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
         <input type="text" id="wc-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+        <div class="actions" data-roster-picker="1" data-roster-target="wc-learner" data-roster-status="wc-setup-status">
+          <button type="button" class="btn btn-small" data-roster-load="1">Load code-name roster (.txt / .json)</button>
+          <input type="file" data-roster-file="1" accept=".txt,.json,text/plain,application/json" hidden aria-label="Code-name roster file">
+          <div class="actions" data-roster-chips="1" role="group" aria-label="Roster code-name chips (pick up to 6)" hidden></div>
+        </div>
       </div>
       <div class="field">
         <label for="wc-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
@@ -79,6 +85,7 @@
       <div class="actions">
         <button type="button" class="btn btn-primary" id="wc-start">Start live word chain</button>
         <button type="button" class="btn" id="wc-print-sheet">Download printable chain script &amp; tiles (.html)</button>
+        <button type="button" class="btn" id="wc-open-offline-quiz">Offline / paper exit ticket</button>
       </div>
       <p id="wc-setup-status" class="hint" role="status" aria-live="polite"></p>
     </section>
@@ -90,7 +97,12 @@
           <span id="wc-progress" class="wc-badge">Step 1 of 8</span>
           <span id="wc-mode-tag" class="wc-badge wc-badge-soft">Start word</span>
         </div>
-        <button type="button" class="btn" id="wc-board-toggle" aria-pressed="false">Board mode (B)</button>
+        <div class="wc-board-tools">
+          <button type="button" class="btn" id="wc-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="wc-board-toggle" aria-pressed="false">Board mode (B)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="wc-live" data-speak-targets="wc-prompt" aria-pressed="false">Read aloud (S)</button>
+          <div data-pace-timer="1" data-pace-live="wc-live" role="group" aria-label="Small-group pacing timer"></div>
+        </div>
       </div>
 
       <div class="wc-stage-card" role="region" aria-live="polite" aria-label="Active word chain step">
@@ -121,10 +133,11 @@
           </div>
         </div>
 
-        <p class="wc-kbd-hint">Keys: <code>R</code> reveal · <code>G</code> / <code>Space</code> Got it &amp; next · <code>N</code> Not yet · <code>B</code> Board mode</p>
+        <p class="wc-kbd-hint">Keys: <code>R</code> reveal · <code>G</code> / <code>Space</code> Got it &amp; next · <code>N</code> Not yet · <code>Z</code> Undo · <code>B</code> Board mode</p>
       </div>
 
       <div class="actions">
+        <button type="button" class="btn" id="wc-undo" disabled>Undo last step (Z)</button>
         <button type="button" class="btn" id="wc-finish-early">Finish chain &amp; save marks</button>
         <button type="button" class="btn" id="wc-cancel">Back to setup</button>
       </div>
@@ -134,12 +147,20 @@
       <h2 id="wc-done-title">Word chain complete</h2>
       <p id="wc-done-lead" class="sheet-intro"></p>
       <div class="wc-summary-grid" id="wc-stats"></div>
+      <div id="wc-still-box" class="wc-diff-banner" hidden>
+        <p><strong>Swaps to firm up (Not yet):</strong> <span id="wc-still-list"></span></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="wc-reteach-missed">Re-teach missed swaps now</button>
+        </div>
+      </div>
+      <div id="wc-group-breakdown" data-small-group-breakdown="1" hidden></div>
 
       <h3>Leave a mark in Results</h3>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="wc-save-csv">Save word-chain record (.csv)</button>
         <button type="button" class="btn" id="wc-open-results">Open in Add up results</button>
         <button type="button" class="btn" id="wc-send-drive">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="wc-copy-summary" data-copy-summary="1" data-summary-studio="Word Chaining" data-summary-learners="wc-learner" data-summary-lead="wc-done-lead" data-summary-stats="wc-stats" data-summary-missed="wc-still-list" data-summary-status="wc-done-status">Copy session note (code names)</button>
       </div>
 
       <h3>Teach first, practice &amp; dictate after</h3>
@@ -147,6 +168,10 @@
         <button type="button" class="btn btn-primary" id="wc-open-phonics-maker">Open these words in Phonics Practice Maker</button>
         <a class="btn" id="wc-to-spelling" href="packets-spelling-teach.html">Dictate chain words in Spelling Studio</a>
         <button type="button" class="btn" id="wc-done-sheet">Download printable chain script &amp; tiles (.html)</button>
+        <button type="button" class="btn" id="wc-done-family-note">Download family practice note (.html)</button>
+        <button type="button" class="btn" id="wc-done-open-form">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="wc-done-offline-quiz">Offline / paper exit ticket</button>
+        <a class="btn" id="wc-done-lesson-block" href="packets-lesson-block.html#preset=literacy_k3_20">Run 20-min Lesson Block</a>
       </div>
       <p id="wc-done-status" class="hint" role="status" aria-live="polite"></p>
       <div class="actions">

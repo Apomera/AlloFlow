@@ -483,6 +483,8 @@
     inp.addEventListener('input', syncPreview);
     addBtn.addEventListener('click', commit);
     inp.addEventListener('keydown', function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return;
+      if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (ev.key === 'Enter') {
         ev.preventDefault();
         commit();

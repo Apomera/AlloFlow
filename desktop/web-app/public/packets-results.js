@@ -1348,7 +1348,6 @@
     pick.value = state.learner;
     drawView();
     syncLearnerControls();
-    drawLanguageGoals();
     drawKeep();
   }
   function ensureLanguageGoals() {
@@ -1374,6 +1373,7 @@
       if (!api || typeof api.renderPanel !== 'function') return;
       api.renderPanel(host, {
         learners: model && Array.isArray(model.learners) ? model.learners : [],
+        activeLearner: state.view === 'learner' ? state.learner : '',
         goals: state.languageGoals,
         checks: state.languageChecks,
         today: today(),
@@ -1386,6 +1386,12 @@
         onExportCsv: function (csvText) {
           var name = (state.sample ? 'sample-' : '') + 'language-goals__' + today() + '.csv';
           if (saveFile(name, csvText, 'text/csv;charset=utf-8')) {
+            setText('take-said', 'Saved ' + name + '.');
+          }
+        },
+        onExportHtml: function (htmlText) {
+          var name = (state.sample ? 'sample-' : '') + 'language-goals__' + today() + '.html';
+          if (saveFile(name, htmlText, 'text/html;charset=utf-8')) {
             setText('take-said', 'Saved ' + name + '.');
           }
         }
@@ -1505,6 +1511,7 @@
     if (state.view === 'group') drawGroup(); else drawLearner();
     setPrintHead();
     syncLearnerControls();
+    drawLanguageGoals();
     // A table measured while its view was hidden is measured again now it shows.
     measureCues();
   }
@@ -1686,7 +1693,8 @@
   }
   function foldSearch(s) {
     var t = String(s == null ? '' : s);
-    try { t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (_) {}
+    try { t = t.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, '').normalize('NFC'); } catch (_) {}
+    t = t.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي');
     return t.toLowerCase();
   }
   function filteredLearners() {
@@ -1781,6 +1789,28 @@
     link.rel = 'noopener';
     add(link, el('span', 'sr-only', NEW_TAB));
     return link;
+  }
+  function buildFamilyNoteLangSelect(attrName) {
+    var bi = typeof window !== 'undefined' && window.AlloPacketStationBilingual;
+    if (!bi || typeof bi.listAllLanguages !== 'function') return null;
+    var langs = bi.listAllLanguages();
+    if (!Array.isArray(langs) || !langs.length) return null;
+    var sel = doc.createElement('select');
+    sel.className = 'btn btn-small no-print';
+    sel.setAttribute('aria-label', 'Home language for Family Practice Notes');
+    if (attrName) sel.setAttribute(attrName, '1');
+    var enOpt = doc.createElement('option');
+    enOpt.value = '';
+    enOpt.textContent = 'Family note: English only';
+    sel.appendChild(enOpt);
+    langs.forEach(function (item) {
+      if (!item || !item.code) return;
+      var opt = doc.createElement('option');
+      opt.value = String(item.code);
+      opt.textContent = (item.name || item.code) + (item.nativeName ? (' (' + item.nativeName + ')') : '');
+      sel.appendChild(opt);
+    });
+    return sel;
   }
   // 2026-12-07 (round 3): when handing a draft to a maker fails, the button becomes the plain link it already is (its
   // own address, in a new tab) and is followed once. This page opens no window by script; if the browser does not
@@ -2260,6 +2290,63 @@
         });
         add(huddleRow, huddleCsvBtn);
       }
+      if (typeof reader.smallGroupWeekPlanJson === 'function') {
+        var weekPlanBtn = button('btn btn-small no-print', 'Download weekly rotation (.json)');
+        weekPlanBtn.setAttribute('data-group-week-plan-json', '1');
+        weekPlanBtn.addEventListener('click', function () {
+          var wkJson = reader.smallGroupWeekPlanJson(activeLearners, { openMarks: state.openMarks });
+          if (wkJson) {
+            saveFile('small-group-weekly-rotation__' + today() + '.json', wkJson, 'application/json;charset=utf-8');
+            say('Downloaded weekly small-group rotation JSON for Weekly Rotation Planner.');
+          }
+        });
+        add(huddleRow, weekPlanBtn);
+      }
+      if (typeof reader.smallGroupLessonBlockHref === 'function') {
+        var lbHref = reader.smallGroupLessonBlockHref(activeLearners, { openMarks: state.openMarks });
+        if (lbHref) {
+          var lbBtn = navButton('Launch live Lesson Block', lbHref);
+          lbBtn.setAttribute('data-group-lesson-block-launch', '1');
+          add(huddleRow, lbBtn);
+        }
+      }
+      if (typeof reader.smallGroupOfflineQuizHref === 'function') {
+        var oqHref = reader.smallGroupOfflineQuizHref(activeLearners, { openMarks: state.openMarks });
+        if (oqHref) {
+          var oqBtn = navButton('Build offline / paper exit ticket', oqHref);
+          oqBtn.setAttribute('data-group-offline-quiz', '1');
+          add(huddleRow, oqBtn);
+        }
+      }
+      if (typeof reader.persistenceBriefHtml === 'function' && huddleRep.persistentTargets && huddleRep.persistentTargets.length) {
+        var persBriefBtn = button('btn btn-small no-print', 'Download persistence brief (.html)');
+        persBriefBtn.setAttribute('data-group-persistence-brief', '1');
+        persBriefBtn.addEventListener('click', function () {
+          var briefHtml = reader.persistenceBriefHtml(activeLearners, { date: today(), openMarks: state.openMarks });
+          if (briefHtml) {
+            saveFile('multi-date-persistence-brief__' + today() + '.html', briefHtml, 'text/html;charset=utf-8');
+            say('Downloaded 1-page multi-date persistence intervention brief.');
+          }
+        });
+        add(huddleRow, persBriefBtn);
+        if (typeof reader.persistenceBriefText === 'function') {
+          var persCopyBtn = button('btn btn-small no-print', 'Copy persistence brief');
+          persCopyBtn.setAttribute('data-group-persistence-copy', '1');
+          persCopyBtn.addEventListener('click', function () {
+            var briefTxt = reader.persistenceBriefText(activeLearners, { openMarks: state.openMarks });
+            if (!briefTxt) return;
+            if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+              window.navigator.clipboard.writeText(briefTxt).then(
+                function () { say('Copied multi-date persistence intervention brief.'); },
+                function () { say('Copy unavailable in this browser; use Download persistence brief.'); }
+              );
+            } else {
+              say('Copy unavailable in this browser; use Download persistence brief.');
+            }
+          });
+          add(huddleRow, persCopyBtn);
+        }
+      }
       add(host, huddleRow);
       var huddleFold = el('details', 'help-needed-section no-print');
       huddleFold.setAttribute('data-group-di-huddle-card', '1');
@@ -2296,10 +2383,55 @@
           var hFracBtn = navButton('Teach fractions live', 'packets-fraction-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
           hFracBtn.setAttribute('data-huddle-teach-live', 'fractions');
           add(tdAct, doc.createTextNode(' '), hFracBtn);
+        } else if ((String(st.key || '').indexOf('misc:manip_base_ten:') === 0 || st.key === 'math_check:regrouping_tens' || st.key === 'math_check:place_value_align') && st.students && st.students.length) {
+          var hPvBtn = navButton('Teach place value live', 'packets-place-value-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
+          hPvBtn.setAttribute('data-huddle-teach-live', 'place_value');
+          add(tdAct, doc.createTextNode(' '), hPvBtn);
+        } else if (String(st.key || '').indexOf('misc:manip_area_model:') === 0 && st.students && st.students.length) {
+          var hAmBtn = navButton('Teach area model live', 'packets-area-model-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
+          hAmBtn.setAttribute('data-huddle-teach-live', 'area_model');
+          add(tdAct, doc.createTextNode(' '), hAmBtn);
+        } else if ((String(st.key || '').indexOf('misc:manip_clock:') === 0 || String(st.key || '').indexOf('misc:life_calendar:') === 0 || String(st.key || '').indexOf('misc:life_transit:') === 0) && st.students && st.students.length) {
+          var hTmBtn = navButton('Teach time live', 'packets-time-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
+          hTmBtn.setAttribute('data-huddle-teach-live', 'time');
+          add(tdAct, doc.createTextNode(' '), hTmBtn);
+        } else if (String(st.key || '').indexOf('misc:manip_balance_scale:') === 0 && st.students && st.students.length) {
+          var hBsBtn = navButton('Teach equations live', 'packets-balance-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
+          hBsBtn.setAttribute('data-huddle-teach-live', 'balance');
+          add(tdAct, doc.createTextNode(' '), hBsBtn);
+        } else if (String(st.key || '').indexOf('misc:manip_number_line:') === 0 && st.students && st.students.length) {
+          var hNlBtn = navButton('Teach number line live', 'packets-number-line-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
+          hNlBtn.setAttribute('data-huddle-teach-live', 'number_line');
+          add(tdAct, doc.createTextNode(' '), hNlBtn);
         } else if (st.key === 'word_problem_schemas' && st.students && st.students.length) {
           var hWpBtn = navButton('Teach word problems live', 'packets-word-problem-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
           hWpBtn.setAttribute('data-huddle-teach-live', 'word_problems');
           add(tdAct, doc.createTextNode(' '), hWpBtn);
+        } else if (st.key === 'vocab_teach' && st.items && st.items.length) {
+          var hVocHref = 'packets-vocab-teach.html#words=' + encodeURIComponent(st.items.slice(0, 12).join(','))
+            + (st.students && st.students.length ? ('&learners=' + encodeURIComponent(st.students.slice(0, 6).join(','))) : '');
+          var hVocBtn = navButton('Teach vocab live', hVocHref);
+          hVocBtn.setAttribute('data-huddle-teach-live', 'vocab');
+          add(tdAct, doc.createTextNode(' '), hVocBtn);
+        } else if (st.key === 'literacy_scaffolds' && st.items && st.items.length) {
+          var hSpHref = 'packets-spelling-teach.html#words=' + encodeURIComponent(st.items.slice(0, 12).join(','))
+            + (st.students && st.students.length ? ('&learners=' + encodeURIComponent(st.students.slice(0, 6).join(','))) : '');
+          var hSpBtn = navButton('Teach spelling live', hSpHref);
+          hSpBtn.setAttribute('data-huddle-teach-live', 'spelling');
+          add(tdAct, doc.createTextNode(' '), hSpBtn);
+          var hMoHref = 'packets-morphology-teach.html#words=' + encodeURIComponent(st.items.slice(0, 12).join(','))
+            + (st.students && st.students.length ? ('&learners=' + encodeURIComponent(st.students.slice(0, 6).join(','))) : '');
+          var hMoBtn = navButton('Peel morphemes live', hMoHref);
+          hMoBtn.setAttribute('data-huddle-teach-live', 'morphology');
+          add(tdAct, doc.createTextNode(' '), hMoBtn);
+        } else if ((st.key === 'comp:echoread' || st.key === 'comp:evidencejump' || String(st.key || '').indexOf('read_along_comp:') === 0 || st.key === 'maze_context') && st.students && st.students.length) {
+          var hFlBtn = navButton('Teach fluency live', 'packets-fluency-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
+          hFlBtn.setAttribute('data-huddle-teach-live', 'fluency');
+          add(tdAct, doc.createTextNode(' '), hFlBtn);
+        } else if ((st.key === 'comp:sentence_routine' || st.key === 'comp:diag_seq_anchor') && st.students && st.students.length) {
+          var hSeBtn = navButton('Teach sentences live', 'packets-sentence-teach.html#learners=' + encodeURIComponent(st.students.slice(0, 6).join(',')));
+          hSeBtn.setAttribute('data-huddle-teach-live', 'sentence');
+          add(tdAct, doc.createTextNode(' '), hSeBtn);
         }
         add(tr, tdTitle, tdStudents, tdTargets, tdAct);
         add(hTbody, tr);
@@ -2645,6 +2777,8 @@
     var groupQuickNaming = typeof reader.groupQuickNamingRehearsalReport === 'function' ? reader.groupQuickNamingRehearsalReport(shown) : null;
     var groupCompDi = typeof reader.groupComprehensionDiReport === 'function' ? reader.groupComprehensionDiReport(shown) : null;
     var groupMathDi = typeof reader.groupMathTeachingReport === 'function' ? reader.groupMathTeachingReport(shown) : null;
+    var groupMathFam = typeof reader.groupMathFamilyMasteryReport === 'function' ? reader.groupMathFamilyMasteryReport(shown) : null;
+    var groupLitSkill = typeof reader.groupLiteracySkillMasteryReport === 'function' ? reader.groupLiteracySkillMasteryReport(shown) : null;
     var allGroupSessions = [];
     shown.forEach(function (lrn) {
       if (lrn && Array.isArray(lrn.sessions)) allGroupSessions = allGroupSessions.concat(lrn.sessions);
@@ -2662,7 +2796,9 @@
     var hasGroupComp = !!(groupCompGuide && groupCompGuide.hasData);
     var hasGroupCompDi = !!(groupCompDi && groupCompDi.hasData);
     var hasGroupMathDi = !!(groupMathDi && groupMathDi.hasData);
-    if (!hasGroupHelp && !hasGroupScaf && !hasGroupVocab && !hasGroupQn && !hasGroupComp && !hasGroupCompDi && !hasGroupMathDi) { host.hidden = true; return; }
+    var hasGroupMathFam = !!(groupMathFam && groupMathFam.hasData);
+    var hasGroupLitSkill = !!(groupLitSkill && groupLitSkill.hasData);
+    if (!hasGroupHelp && !hasGroupScaf && !hasGroupVocab && !hasGroupQn && !hasGroupComp && !hasGroupCompDi && !hasGroupMathDi && !hasGroupMathFam && !hasGroupLitSkill) { host.hidden = true; return; }
     host.hidden = false;
     if (hasGroupHelp) {
       var sec = el('section', 'help-needed-section');
@@ -2753,6 +2889,11 @@
         ];
       });
       add(scSec, plainTable('Decoding and spelling scaffolds across this group', ['Word', 'Activity', 'Scaffolds used', 'Students', 'Outcome'], scRows, 'wide'));
+      if (groupScaffolds.persistentSummary) {
+        var gLitPers = el('p', 'note', groupScaffolds.persistentSummary);
+        gLitPers.setAttribute('data-group-literacy-persistent', '1');
+        add(scSec, gLitPers);
+      }
       var scActions = el('div', 'next-practice-links no-print');
       if (typeof reader.groupLiteracyScaffoldCsv === 'function') {
         var gScCsvBtn = button('btn btn-small', 'Download group scaffolds CSV');
@@ -2776,6 +2917,20 @@
           var grpScBlend = navButton('Teach & blend group words', 'packets-make.html#rehearse=' + encodeURIComponent(grpScBlendWords.join(',')) + '&teach=words');
           grpScBlend.setAttribute('data-group-literacy-scaffolds-blend', '1');
           scActions.appendChild(grpScBlend);
+          var gScCodes = [];
+          (groupScaffolds.rows || []).forEach(function (r) {
+            (r.students || []).forEach(function (c) { if (c && gScCodes.indexOf(c) < 0 && gScCodes.length < 6) gScCodes.push(c); });
+          });
+          var gScTail = gScCodes.length ? ('&learners=' + encodeURIComponent(gScCodes.join(','))) : '';
+          var gSpBtn = navButton('Teach spelling live', 'packets-spelling-teach.html#words=' + encodeURIComponent(grpScBlendWords.join(',')) + gScTail);
+          gSpBtn.setAttribute('data-group-spelling-teach-live', '1');
+          scActions.appendChild(gSpBtn);
+          var gChBtn = navButton('Word-chaining live', 'packets-chain-teach.html#words=' + encodeURIComponent(grpScBlendWords.join(',')) + gScTail);
+          gChBtn.setAttribute('data-group-chain-teach-live', '1');
+          scActions.appendChild(gChBtn);
+          var gMoBtn = navButton('Peel morphemes live', 'packets-morphology-teach.html#words=' + encodeURIComponent(grpScBlendWords.join(',')) + gScTail);
+          gMoBtn.setAttribute('data-group-morphology-teach-live', '1');
+          scActions.appendChild(gMoBtn);
         }
       }
       add(scSec, scActions);
@@ -2797,6 +2952,11 @@
         ];
       });
       add(gvSec, plainTable('Response to vocabulary teaching across this group', ['Word', 'Students taught', 'Held', 'Partly / Not yet', 'Students to reteach'], gvRows, 'wide'));
+      if (groupVocabTeach.persistentSummary) {
+        var gVocPers = el('p', 'note', groupVocabTeach.persistentSummary);
+        gVocPers.setAttribute('data-group-vocab-persistent', '1');
+        add(gvSec, gVocPers);
+      }
       var gvActions = el('div', 'next-practice-links no-print');
       if (typeof reader.groupVocabTeachingCsv === 'function') {
         var gvCsvBtn = button('btn btn-small', 'Download group vocab teaching CSV');
@@ -2821,6 +2981,13 @@
           gvBlend.setAttribute('data-group-vocab-teaching-blend', '1');
           gvActions.appendChild(gvBlend);
         }
+        var gVocCodes = [];
+        (groupVocabTeach.rows || []).forEach(function (r) {
+          (r.reteachStudents || r.students || []).forEach(function (c) { if (c && gVocCodes.indexOf(c) < 0 && gVocCodes.length < 6) gVocCodes.push(c); });
+        });
+        var gVocLive = navButton('Teach vocab live', 'packets-vocab-teach.html#words=' + encodeURIComponent(groupVocabTeach.wordsToReteach.join(',')) + (gVocCodes.length ? ('&learners=' + encodeURIComponent(gVocCodes.join(','))) : ''));
+        gVocLive.setAttribute('data-group-vocab-teach-live', '1');
+        gvActions.appendChild(gVocLive);
       }
       add(gvSec, gvActions);
       host.appendChild(gvSec);
@@ -2882,11 +3049,29 @@
         gcdActions.appendChild(gcdCsvBtn);
       }
       var seenGcdHref = Object.create(null);
+      var gcdFluencyCodes = [];
+      var gcdSentCodes = [];
       groupCompDi.rows.forEach(function (r) {
+        if ((/Read-Along|Maze/i.test(String(r.domain || '')) || r.key === 'echoread' || r.key === 'evidencejump') && Array.isArray(r.students)) {
+          r.students.forEach(function (c) { if (c && gcdFluencyCodes.indexOf(c) < 0 && gcdFluencyCodes.length < 6) gcdFluencyCodes.push(c); });
+        }
+        if ((/Sentence|Sequence/i.test(String(r.domain || '')) || r.key === 'sentence_routine' || r.key === 'diag_seq_anchor') && Array.isArray(r.students)) {
+          r.students.forEach(function (c) { if (c && gcdSentCodes.indexOf(c) < 0 && gcdSentCodes.length < 6) gcdSentCodes.push(c); });
+        }
         if (!r.href || seenGcdHref[r.href] || gcdActions.children.length >= 4) return;
         seenGcdHref[r.href] = true;
         gcdActions.appendChild(navButton(r.linkLabel || 'Open Teacher DI script', r.href));
       });
+      if (gcdFluencyCodes.length) {
+        var gFlBtn = navButton('Teach fluency live', 'packets-fluency-teach.html#learners=' + encodeURIComponent(gcdFluencyCodes.join(',')));
+        gFlBtn.setAttribute('data-group-fluency-teach-live', '1');
+        gcdActions.appendChild(gFlBtn);
+      }
+      if (gcdSentCodes.length) {
+        var gSeBtn = navButton('Teach sentences live', 'packets-sentence-teach.html#learners=' + encodeURIComponent(gcdSentCodes.join(',')));
+        gSeBtn.setAttribute('data-group-sentence-teach-live', '1');
+        gcdActions.appendChild(gSeBtn);
+      }
       add(gcdSec, gcdActions);
       host.appendChild(gcdSec);
     }
@@ -2946,15 +3131,52 @@
         gmdActions.appendChild(gmdCheckBtn);
       }
       var fracStudents = [];
+      var pvStudents = [];
+      var amStudents = [];
+      var tmStudents = [];
+      var bsStudents = [];
+      var nlStudents = [];
       groupMathDi.misconceptionRows.forEach(function (r) {
         if (r.activity === 'manip_fraction_bars' && Array.isArray(r.students)) {
           r.students.forEach(function (code) {
             if (code && fracStudents.indexOf(code) < 0 && fracStudents.length < 6) fracStudents.push(code);
           });
         }
+        if (r.activity === 'manip_base_ten' && Array.isArray(r.students)) {
+          r.students.forEach(function (code) {
+            if (code && pvStudents.indexOf(code) < 0 && pvStudents.length < 6) pvStudents.push(code);
+          });
+        }
+        if (r.activity === 'manip_area_model' && Array.isArray(r.students)) {
+          r.students.forEach(function (code) {
+            if (code && amStudents.indexOf(code) < 0 && amStudents.length < 6) amStudents.push(code);
+          });
+        }
+        if ((r.activity === 'manip_clock' || r.activity === 'life_calendar' || r.activity === 'life_transit') && Array.isArray(r.students)) {
+          r.students.forEach(function (code) {
+            if (code && tmStudents.indexOf(code) < 0 && tmStudents.length < 6) tmStudents.push(code);
+          });
+        }
+        if (r.activity === 'manip_balance_scale' && Array.isArray(r.students)) {
+          r.students.forEach(function (code) {
+            if (code && bsStudents.indexOf(code) < 0 && bsStudents.length < 6) bsStudents.push(code);
+          });
+        }
+        if (r.activity === 'manip_number_line' && Array.isArray(r.students)) {
+          r.students.forEach(function (code) {
+            if (code && nlStudents.indexOf(code) < 0 && nlStudents.length < 6) nlStudents.push(code);
+          });
+        }
         if (!r.href || seenGmdHref[r.href] || gmdActions.children.length >= 5) return;
         seenGmdHref[r.href] = true;
         gmdActions.appendChild(navButton('Open ' + r.activityName + ' DI script', r.href));
+      });
+      (groupMathDi.checkPatternRows || []).forEach(function (r) {
+        if ((r.code === 'regrouping_tens' || r.code === 'place_value_align') && Array.isArray(r.students)) {
+          r.students.forEach(function (code) {
+            if (code && pvStudents.indexOf(code) < 0 && pvStudents.length < 6) pvStudents.push(code);
+          });
+        }
       });
       if (fracStudents.length) {
         var gFracHref = 'packets-fraction-teach.html#learners=' + encodeURIComponent(fracStudents.join(','));
@@ -2963,6 +3185,51 @@
           var gFracBtn = navButton('Teach fractions live', gFracHref);
           gFracBtn.setAttribute('data-group-frac-teach-live', '1');
           gmdActions.appendChild(gFracBtn);
+        }
+      }
+      if (pvStudents.length) {
+        var gPvHref = 'packets-place-value-teach.html#learners=' + encodeURIComponent(pvStudents.join(','));
+        if (!seenGmdHref[gPvHref]) {
+          seenGmdHref[gPvHref] = true;
+          var gPvBtn = navButton('Teach place value live', gPvHref);
+          gPvBtn.setAttribute('data-group-pv-teach-live', '1');
+          gmdActions.appendChild(gPvBtn);
+        }
+      }
+      if (amStudents.length) {
+        var gAmHref = 'packets-area-model-teach.html#learners=' + encodeURIComponent(amStudents.join(','));
+        if (!seenGmdHref[gAmHref]) {
+          seenGmdHref[gAmHref] = true;
+          var gAmBtn = navButton('Teach area model live', gAmHref);
+          gAmBtn.setAttribute('data-group-am-teach-live', '1');
+          gmdActions.appendChild(gAmBtn);
+        }
+      }
+      if (tmStudents.length) {
+        var gTmHref = 'packets-time-teach.html#learners=' + encodeURIComponent(tmStudents.join(','));
+        if (!seenGmdHref[gTmHref]) {
+          seenGmdHref[gTmHref] = true;
+          var gTmBtn = navButton('Teach time live', gTmHref);
+          gTmBtn.setAttribute('data-group-time-teach-live', '1');
+          gmdActions.appendChild(gTmBtn);
+        }
+      }
+      if (bsStudents.length) {
+        var gBsHref = 'packets-balance-teach.html#learners=' + encodeURIComponent(bsStudents.join(','));
+        if (!seenGmdHref[gBsHref]) {
+          seenGmdHref[gBsHref] = true;
+          var gBsBtn = navButton('Teach equations live', gBsHref);
+          gBsBtn.setAttribute('data-group-balance-teach-live', '1');
+          gmdActions.appendChild(gBsBtn);
+        }
+      }
+      if (nlStudents.length) {
+        var gNlHref = 'packets-number-line-teach.html#learners=' + encodeURIComponent(nlStudents.join(','));
+        if (!seenGmdHref[gNlHref]) {
+          seenGmdHref[gNlHref] = true;
+          var gNlBtn = navButton('Teach number line live', gNlHref);
+          gNlBtn.setAttribute('data-group-nl-teach-live', '1');
+          gmdActions.appendChild(gNlBtn);
         }
       }
       (groupMathDi.checkPatternRows || []).forEach(function (r) {
@@ -2988,6 +3255,440 @@
       }
       add(gmdSec, gmdActions);
       host.appendChild(gmdSec);
+    }
+    if (hasGroupMathFam) {
+      var gmfSec = el('section', 'help-needed-section');
+      gmfSec.setAttribute('data-group-math-family-mastery', '1');
+      add(gmfSec, el('h4', 'learner-sub', 'Math fact-family mastery across this group'));
+      add(gmfSec, el('p', 'hint', groupMathFam.disclaimer));
+      var gmfRows = groupMathFam.buckets.map(function (b) {
+        var famAct = b.firstTryPct < 85
+          ? navButton('Teach family live', b.familyHref + (b.studentsNeedingFocus.length ? ('&learners=' + encodeURIComponent(b.studentsNeedingFocus.slice(0, 6).join(','))) : ''))
+          : 'Solid';
+        return [
+          b.label,
+          b.firstTryRight + ' / ' + b.items + ' (' + b.firstTryPct + '%)',
+          b.status,
+          b.trendLabel || '1 date',
+          b.sampleMissed.length ? b.sampleMissed.join(', ') : 'None',
+          famAct,
+        ];
+      });
+      add(gmfSec, plainTable('Math fact-family mastery across this group', ['Fact family', 'First-try accuracy', 'Status', 'Trend', 'Sample misses', 'Action'], gmfRows, 'wide'));
+      var gmfActions = el('div', 'next-practice-links no-print');
+      if (typeof reader.mathFamilyMasteryCsv === 'function') {
+        var gmfCsvBtn = button('btn btn-small no-print', 'Download math family mastery CSV');
+        gmfCsvBtn.setAttribute('data-group-math-family-csv', '1');
+        gmfCsvBtn.addEventListener('click', function () {
+          saveFile('group-math-family-mastery.csv', reader.mathFamilyMasteryCsv(groupMathFam, 'Group'), 'text/csv;charset=utf-8');
+        });
+        gmfActions.appendChild(gmfCsvBtn);
+      }
+      if (typeof reader.mathFamilyFocusOfflineQuizHref === 'function') {
+        var gmfQuizHref = reader.mathFamilyFocusOfflineQuizHref(groupMathFam, 'Group');
+        if (gmfQuizHref) {
+          var gmfQuizBtn = navButton('Offline exit ticket on focus math facts', gmfQuizHref);
+          gmfQuizBtn.setAttribute('data-group-math-family-quiz', '1');
+          gmfActions.appendChild(gmfQuizBtn);
+        }
+      }
+      if (!hasGroupLitSkill && typeof reader.masteryMatrixBriefHtml === 'function') {
+        var gmfBriefBtn = button('btn btn-small no-print', 'Print 1-page MTSS Mastery Brief (.html)');
+        gmfBriefBtn.setAttribute('data-group-mastery-brief', '1');
+        gmfBriefBtn.addEventListener('click', function () {
+          var html = reader.masteryMatrixBriefHtml(groupMathFam, groupLitSkill, { scope: 'Group' });
+          if (html) saveFile('group-mtss-mastery-brief__' + today() + '.html', html, 'text/html;charset=utf-8');
+        });
+        gmfActions.appendChild(gmfBriefBtn);
+      }
+      if (!hasGroupLitSkill && typeof reader.groupFamilyMasteryNotesHtml === 'function') {
+        var gmfLangSel = buildFamilyNoteLangSelect('data-group-family-lang');
+        if (gmfLangSel) gmfActions.appendChild(gmfLangSel);
+        var gmfFamBtn = button('btn btn-small no-print', 'Print all Family Practice Notes (.html)');
+        gmfFamBtn.setAttribute('data-group-family-notes', '1');
+        gmfFamBtn.addEventListener('click', function () {
+          var lang = gmfLangSel ? String(gmfLangSel.value || '') : '';
+          var html = reader.groupFamilyMasteryNotesHtml(shown, { homeLang: lang, bilingualLib: (typeof window !== 'undefined' && window.AlloPacketStationBilingual) || null });
+          if (html) saveFile('class-family-practice-notes__' + today() + '.html', html, 'text/html;charset=utf-8');
+        });
+        gmfActions.appendChild(gmfFamBtn);
+      }
+      if (!hasGroupLitSkill && typeof reader.masteryFocusWeekPlanJson === 'function') {
+        var gmfWpJson = reader.masteryFocusWeekPlanJson(groupMathFam, groupLitSkill, { title: 'Group Math Mastery Focus Rotation' });
+        if (gmfWpJson) {
+          var gmfWpBtn = button('btn btn-small no-print', 'Download Focus Weekly Rotation (.json)');
+          gmfWpBtn.setAttribute('data-group-mastery-week-plan', '1');
+          gmfWpBtn.addEventListener('click', function () {
+            saveFile('group-mastery-focus-week-plan__' + today() + '.json', gmfWpJson, 'application/json;charset=utf-8');
+          });
+          gmfActions.appendChild(gmfWpBtn);
+        }
+      }
+      if (!hasGroupLitSkill && typeof reader.masteryFocusWeekPlanHref === 'function') {
+        var gmfWpHref = reader.masteryFocusWeekPlanHref(groupMathFam, groupLitSkill, { title: 'Group Math Mastery Focus Weekly Rotation' });
+        if (gmfWpHref) {
+          var gmfOpenWpBtn = navButton('Open in Weekly Rotation Planner', gmfWpHref);
+          gmfOpenWpBtn.setAttribute('data-group-mastery-open-week', '1');
+          gmfActions.appendChild(gmfOpenWpBtn);
+        }
+      }
+      if (!hasGroupLitSkill && typeof reader.masteryFocusLessonBlockHref === 'function') {
+        var gmfLbHref = reader.masteryFocusLessonBlockHref(groupMathFam, groupLitSkill, { title: 'Group Math Mastery Focus Block' });
+        if (gmfLbHref) {
+          var gmfLbBtn = navButton('Launch Focus Lesson Block', gmfLbHref);
+          gmfLbBtn.setAttribute('data-group-mastery-lesson-block', '1');
+          gmfActions.appendChild(gmfLbBtn);
+        }
+      }
+      if (gmfActions.childNodes.length) add(gmfSec, gmfActions);
+      host.appendChild(gmfSec);
+    }
+    if (hasGroupLitSkill) {
+      var glsSec = el('section', 'help-needed-section');
+      glsSec.setAttribute('data-group-literacy-skill-mastery', '1');
+      add(glsSec, el('h4', 'learner-sub', 'Literacy skill-family mastery across this group'));
+      add(glsSec, el('p', 'hint', groupLitSkill.disclaimer));
+      var glsRows = groupLitSkill.buckets.map(function (b) {
+        var skAct = b.firstTryPct < 85 && b.studioHref
+          ? navButton('Teach skill live', b.studioHref + (b.studentsNeedingFocus.length ? ('&learners=' + encodeURIComponent(b.studentsNeedingFocus.slice(0, 6).join(','))) : ''))
+          : 'Solid';
+        return [
+          b.label,
+          b.firstTryRight + ' / ' + b.items + ' (' + b.firstTryPct + '%)',
+          b.status,
+          b.trendLabel || '1 date',
+          b.sampleMissed.length ? b.sampleMissed.join(', ') : 'None',
+          skAct,
+        ];
+      });
+      add(glsSec, plainTable('Literacy skill-family mastery across this group', ['Skill family', 'First-try accuracy', 'Status', 'Trend', 'Sample misses', 'Action'], glsRows, 'wide'));
+      var glsActions = el('div', 'next-practice-links no-print');
+      if (typeof reader.literacySkillMasteryCsv === 'function') {
+        var glsCsvBtn = button('btn btn-small no-print', 'Download literacy skill mastery CSV');
+        glsCsvBtn.setAttribute('data-group-literacy-skill-csv', '1');
+        glsCsvBtn.addEventListener('click', function () {
+          saveFile('group-literacy-skill-mastery.csv', reader.literacySkillMasteryCsv(groupLitSkill, 'Group'), 'text/csv;charset=utf-8');
+        });
+        glsActions.appendChild(glsCsvBtn);
+      }
+      if (typeof reader.literacySkillFocusOfflineQuizHref === 'function') {
+        var glsQuizHref = reader.literacySkillFocusOfflineQuizHref(groupLitSkill, 'Group');
+        if (glsQuizHref) {
+          var glsQuizBtn = navButton('Offline exit ticket on focus literacy words', glsQuizHref);
+          glsQuizBtn.setAttribute('data-group-literacy-skill-quiz', '1');
+          glsActions.appendChild(glsQuizBtn);
+        }
+      }
+      if (typeof reader.masteryMatrixBriefHtml === 'function') {
+        var glsBriefBtn = button('btn btn-small no-print', 'Print 1-page MTSS Mastery Brief (.html)');
+        glsBriefBtn.setAttribute('data-group-mastery-brief', '1');
+        glsBriefBtn.addEventListener('click', function () {
+          var html = reader.masteryMatrixBriefHtml(groupMathFam, groupLitSkill, { scope: 'Group' });
+          if (html) saveFile('group-mtss-mastery-brief__' + today() + '.html', html, 'text/html;charset=utf-8');
+        });
+        glsActions.appendChild(glsBriefBtn);
+      }
+      if (typeof reader.groupFamilyMasteryNotesHtml === 'function') {
+        var glsLangSel = buildFamilyNoteLangSelect('data-group-family-lang');
+        if (glsLangSel) glsActions.appendChild(glsLangSel);
+        var glsFamBtn = button('btn btn-small no-print', 'Print all Family Practice Notes (.html)');
+        glsFamBtn.setAttribute('data-group-family-notes', '1');
+        glsFamBtn.addEventListener('click', function () {
+          var lang = glsLangSel ? String(glsLangSel.value || '') : '';
+          var html = reader.groupFamilyMasteryNotesHtml(shown, { homeLang: lang, bilingualLib: (typeof window !== 'undefined' && window.AlloPacketStationBilingual) || null });
+          if (html) saveFile('class-family-practice-notes__' + today() + '.html', html, 'text/html;charset=utf-8');
+        });
+        glsActions.appendChild(glsFamBtn);
+      }
+      if (typeof reader.masteryFocusWeekPlanJson === 'function') {
+        var glsWpJson = reader.masteryFocusWeekPlanJson(groupMathFam, groupLitSkill, { title: 'Group Mastery Focus Weekly Rotation' });
+        if (glsWpJson) {
+          var glsWpBtn = button('btn btn-small no-print', 'Download Focus Weekly Rotation (.json)');
+          glsWpBtn.setAttribute('data-group-mastery-week-plan', '1');
+          glsWpBtn.addEventListener('click', function () {
+            saveFile('group-mastery-focus-week-plan__' + today() + '.json', glsWpJson, 'application/json;charset=utf-8');
+          });
+          glsActions.appendChild(glsWpBtn);
+        }
+      }
+      if (typeof reader.masteryFocusWeekPlanHref === 'function') {
+        var glsWpHref = reader.masteryFocusWeekPlanHref(groupMathFam, groupLitSkill, { title: 'Group Mastery Focus Weekly Rotation' });
+        if (glsWpHref) {
+          var glsOpenWpBtn = navButton('Open in Weekly Rotation Planner', glsWpHref);
+          glsOpenWpBtn.setAttribute('data-group-mastery-open-week', '1');
+          glsActions.appendChild(glsOpenWpBtn);
+        }
+      }
+      if (typeof reader.masteryFocusLessonBlockHref === 'function') {
+        var glsLbHref = reader.masteryFocusLessonBlockHref(groupMathFam, groupLitSkill, { title: 'Group Mastery Focus Lesson Block' });
+        if (glsLbHref) {
+          var glsLbBtn = navButton('Launch Focus Lesson Block', glsLbHref);
+          glsLbBtn.setAttribute('data-group-mastery-lesson-block', '1');
+          glsActions.appendChild(glsLbBtn);
+        }
+      }
+      if (glsActions.childNodes.length) add(glsSec, glsActions);
+      host.appendChild(glsSec);
+    }
+    var groupStalled = typeof reader.stalledSkillStepBackReport === 'function'
+      ? reader.stalledSkillStepBackReport(groupMathFam, groupLitSkill, { title: 'Group Tier-3 Step-Back Lesson Block' })
+      : null;
+    if (groupStalled && groupStalled.hasData) {
+      var gstSec = el('section', 'help-needed-section');
+      gstSec.setAttribute('data-group-stalled-stepback', '1');
+      add(gstSec, el('h4', 'learner-sub', 'Stalled skills across 2+ dates — Concrete step-back plan'));
+      add(gstSec, el('p', 'hint', groupStalled.disclaimer));
+      var gstRows = groupStalled.items.map(function (it) {
+        return [
+          it.domain + ' · ' + it.label,
+          it.trendLabel,
+          it.stepBackCue,
+          navButton('Step-back live', it.stepBackHref),
+        ];
+      });
+      add(gstSec, plainTable('Stalled skills across 2+ dates for this group', ['Skill family', 'Multi-date trend', 'Concrete step-back plan', 'Action'], gstRows, 'wide'));
+      var gstActions = el('div', 'next-practice-links no-print');
+      var gstCopyStatus = el('span', 'hint', '');
+      gstCopyStatus.setAttribute('role', 'status');
+      if (typeof reader.stalledSkillStepBackText === 'function') {
+        var gstCopyBtn = button('btn btn-small no-print', 'Copy MTSS step-back note');
+        gstCopyBtn.setAttribute('data-group-stalled-copy', '1');
+        gstCopyBtn.addEventListener('click', function () {
+          var txt = reader.stalledSkillStepBackText(groupStalled, 'Group');
+          if (!txt) return;
+          if (typeof window !== 'undefined' && window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(txt).then(function () {
+              gstCopyStatus.textContent = 'Copied MTSS step-back note (code names only).';
+            }, function () {
+              saveFile('group-mtss-stepback-note.txt', txt + '\n', 'text/plain;charset=utf-8');
+              gstCopyStatus.textContent = 'Downloaded group-mtss-stepback-note.txt.';
+            });
+          } else {
+            saveFile('group-mtss-stepback-note.txt', txt + '\n', 'text/plain;charset=utf-8');
+            gstCopyStatus.textContent = 'Downloaded group-mtss-stepback-note.txt.';
+          }
+        });
+        gstActions.appendChild(gstCopyBtn);
+      }
+      if (groupStalled.stepBackLessonBlockHref) {
+        var gstLbBtn = navButton('Launch Tier-3 Step-Back Lesson Block', groupStalled.stepBackLessonBlockHref);
+        gstLbBtn.setAttribute('data-group-stalled-lesson-block', '1');
+        gstActions.appendChild(gstLbBtn);
+      }
+      add(gstSec, gstActions, gstCopyStatus);
+      host.appendChild(gstSec);
+    }
+    var groupFlex = (shown.length >= 2 && typeof reader.flexibleSmallGroupsReport === 'function')
+      ? reader.flexibleSmallGroupsReport(shown, { maxGroupSize: 6 })
+      : null;
+    if (groupFlex && groupFlex.hasData) {
+      var gflSec = el('section', 'help-needed-section');
+      gflSec.setAttribute('data-group-flexible-groups', '1');
+      add(gflSec, el('h4', 'learner-sub', 'Suggested flexible small groups (max 6 per table)'));
+      add(gflSec, el('p', 'hint', groupFlex.disclaimer));
+      if (groupFlex.summaryLine) add(gflSec, el('p', 'hint', groupFlex.summaryLine));
+      var gflLangSel = typeof reader.groupFamilyMasteryNotesHtml === 'function' ? buildFamilyNoteLangSelect('data-group-flexible-lang') : null;
+      if (groupFlex.groups.length) {
+        var gflRows = groupFlex.groups.map(function (g) {
+          var rowBtns = el('div', 'next-practice-links no-print');
+          if (g.teachLiveHref) {
+            var tb = navButton('Teach group live', g.teachLiveHref);
+            tb.setAttribute('data-flex-teach-live', g.id);
+            rowBtns.appendChild(tb);
+          }
+          if (g.lessonBlockHref) {
+            var lb = navButton('Lesson Block', g.lessonBlockHref);
+            lb.setAttribute('data-flex-lesson-block', g.id);
+            rowBtns.appendChild(lb);
+          }
+          if (g.offlineQuizHref) {
+            var qb = navButton('Offline exit ticket', g.offlineQuizHref);
+            qb.setAttribute('data-flex-offline-quiz', g.id);
+            rowBtns.appendChild(qb);
+          }
+          if (typeof reader.groupFamilyMasteryNotesHtml === 'function') {
+            var fb = button('btn btn-small no-print', 'Family Notes (.html)');
+            fb.setAttribute('data-flex-family-notes', g.id);
+            fb.addEventListener('click', function () {
+              var codeSet = Object.create(null);
+              (g.learners || []).forEach(function (c) { codeSet[String(c || '').trim()] = true; });
+              var subLearners = shown.filter(function (lrn) { return lrn && codeSet[String(lrn.label || reader.NO_NAME).trim()]; });
+              var lang = gflLangSel ? String(gflLangSel.value || '') : '';
+              var html = reader.groupFamilyMasteryNotesHtml(subLearners, {
+                title: g.name + ' — Family Practice Notes',
+                homeLang: lang,
+                bilingualLib: (typeof window !== 'undefined' && window.AlloPacketStationBilingual) || null,
+              });
+              if (html) saveFile('family-notes__' + fileSafeName(g.id, 'group') + '.html', html, 'text/html;charset=utf-8');
+            });
+            rowBtns.appendChild(fb);
+          }
+          if (typeof reader.groupStudentMtssBriefsHtml === 'function') {
+            var mb = button('btn btn-small no-print', 'MTSS Briefs (.html)');
+            mb.setAttribute('data-flex-mtss-briefs', g.id);
+            mb.addEventListener('click', function () {
+              var codeSet = Object.create(null);
+              (g.learners || []).forEach(function (c) { codeSet[String(c || '').trim()] = true; });
+              var subLearners = shown.filter(function (lrn) { return lrn && codeSet[String(lrn.label || reader.NO_NAME).trim()]; });
+              var html = reader.groupStudentMtssBriefsHtml(subLearners, { title: g.name + ' — Student MTSS Progress Briefs' });
+              if (html) saveFile('mtss-progress-briefs__' + fileSafeName(g.id, 'group') + '.html', html, 'text/html;charset=utf-8');
+            });
+            rowBtns.appendChild(mb);
+          }
+          return [
+            g.name,
+            g.learners.join(', '),
+            g.avgFirstTryPct + '%',
+            g.sampleMissed.length ? g.sampleMissed.join(', ') : 'None',
+            rowBtns,
+          ];
+        });
+        add(gflSec, plainTable('Suggested flexible small groups for this class', ['Flexible table', 'Student code names', 'Avg first-try', 'Sample misses', 'Launch'], gflRows, 'wide'));
+      }
+      if (groupFlex.solidLearners && groupFlex.solidLearners.length) {
+        var solidP = el('p', 'hint');
+        solidP.setAttribute('data-group-flexible-solid', '1');
+        solidP.appendChild(el('strong', '', 'Independent / Maintenance Ready (\u226585%): '));
+        solidP.appendChild(doc.createTextNode(groupFlex.solidLearners.join(', ') + ' '));
+        if (groupFlex.maintenanceHref) {
+          var mBtn = navButton('Mixed maintenance review', groupFlex.maintenanceHref);
+          mBtn.setAttribute('data-flex-maintenance', '1');
+          solidP.appendChild(mBtn);
+        }
+        add(gflSec, solidP);
+      }
+      var gflActions = el('div', 'next-practice-links no-print');
+      var gflStatus = el('span', 'hint', '');
+      gflStatus.setAttribute('role', 'status');
+      if (gflLangSel) gflActions.appendChild(gflLangSel);
+      if (typeof reader.flexibleSmallGroupsText === 'function') {
+        var gflCopyBtn = button('btn btn-small no-print', 'Copy Flexible Groups Roster (code names)');
+        gflCopyBtn.setAttribute('data-group-flexible-copy', '1');
+        gflCopyBtn.addEventListener('click', function () {
+          var txt = reader.flexibleSmallGroupsText(groupFlex);
+          if (!txt) return;
+          if (typeof window !== 'undefined' && window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(txt).then(function () {
+              gflStatus.textContent = 'Copied flexible small-group roster (code names only).';
+            }, function () {
+              saveFile('flexible-small-groups-roster.txt', txt + '\n', 'text/plain;charset=utf-8');
+              gflStatus.textContent = 'Downloaded flexible-small-groups-roster.txt.';
+            });
+          } else {
+            saveFile('flexible-small-groups-roster.txt', txt + '\n', 'text/plain;charset=utf-8');
+            gflStatus.textContent = 'Downloaded flexible-small-groups-roster.txt.';
+          }
+        });
+        gflActions.appendChild(gflCopyBtn);
+      }
+      if (typeof reader.flexibleSmallGroupsCsv === 'function') {
+        var gflCsvBtn = button('btn btn-small no-print', 'Download Small-Group Roster CSV');
+        gflCsvBtn.setAttribute('data-group-flexible-csv', '1');
+        gflCsvBtn.addEventListener('click', function () {
+          saveFile('flexible-small-groups-roster.csv', reader.flexibleSmallGroupsCsv(groupFlex), 'text/csv;charset=utf-8');
+        });
+        gflActions.appendChild(gflCsvBtn);
+      }
+      if (typeof reader.flexibleSmallGroupsHtml === 'function') {
+        var gflHtmlBtn = button('btn btn-small no-print', 'Print Small-Group Table Cards (.html)');
+        gflHtmlBtn.setAttribute('data-group-flexible-html', '1');
+        gflHtmlBtn.addEventListener('click', function () {
+          var html = reader.flexibleSmallGroupsHtml(groupFlex, { title: 'Flexible Small-Group Table Cards' });
+          if (html) saveFile('flexible-small-group-table-cards__' + today() + '.html', html, 'text/html;charset=utf-8');
+        });
+        gflActions.appendChild(gflHtmlBtn);
+      }
+      if (typeof reader.flexibleSmallGroupsWeekPlanJson === 'function') {
+        var gflWpJson = reader.flexibleSmallGroupsWeekPlanJson(groupFlex, { title: 'Flexible Small-Group Skill Rotation' });
+        if (gflWpJson) {
+          var gflWpBtn = button('btn btn-small no-print', 'Download Flexible Groups Rotation (.json)');
+          gflWpBtn.setAttribute('data-group-flexible-week-plan', '1');
+          gflWpBtn.addEventListener('click', function () {
+            saveFile('flexible-small-groups-week-plan__' + today() + '.json', gflWpJson, 'application/json;charset=utf-8');
+          });
+          gflActions.appendChild(gflWpBtn);
+        }
+      }
+      if (typeof reader.flexibleSmallGroupsWeekPlanHref === 'function') {
+        var gflWpHref = reader.flexibleSmallGroupsWeekPlanHref(groupFlex, { title: 'Flexible Small-Group Skill Rotation' });
+        if (gflWpHref) {
+          var gflOpenWpBtn = navButton('Open in Weekly Rotation Planner', gflWpHref);
+          gflOpenWpBtn.setAttribute('data-group-flexible-open-week', '1');
+          gflActions.appendChild(gflOpenWpBtn);
+        }
+      }
+      if (typeof reader.mtssMeetingBinderHtml === 'function') {
+        var gflBinderBtn = button('btn btn-small no-print', 'Print Complete MTSS Meeting Binder (.html)');
+        gflBinderBtn.setAttribute('data-group-mtss-binder', '1');
+        gflBinderBtn.addEventListener('click', function () {
+          var html = reader.mtssMeetingBinderHtml(shown, { scope: 'Group', maxGroupSize: 6 });
+          if (html) saveFile('mtss-data-meeting-binder__' + today() + '.html', html, 'text/html;charset=utf-8');
+        });
+        gflActions.appendChild(gflBinderBtn);
+      }
+      if (typeof reader.groupStudentMtssBriefsHtml === 'function') {
+        var gflAllBriefsBtn = button('btn btn-small no-print', 'Print all Student MTSS Progress Briefs (.html)');
+        gflAllBriefsBtn.setAttribute('data-group-student-mtss-briefs', '1');
+        gflAllBriefsBtn.addEventListener('click', function () {
+          var html = reader.groupStudentMtssBriefsHtml(shown, { title: 'Class Individual MTSS Progress Briefs' });
+          if (html) saveFile('class-student-mtss-progress-briefs__' + today() + '.html', html, 'text/html;charset=utf-8');
+        });
+        gflActions.appendChild(gflAllBriefsBtn);
+      }
+      if (gflActions.childNodes.length) add(gflSec, gflActions, gflStatus);
+      host.appendChild(gflSec);
+    }
+    var groupGrowth = typeof reader.groupGrowthCelebrationReport === 'function'
+      ? reader.groupGrowthCelebrationReport(shown)
+      : null;
+    if (groupGrowth && groupGrowth.hasData) {
+      var ggrSec = el('section', 'help-needed-section');
+      ggrSec.setAttribute('data-group-growth-celebration', '1');
+      add(ggrSec, el('h4', 'learner-sub', 'Multi-date growth & ready-to-fade celebrations'));
+      add(ggrSec, el('p', 'hint', groupGrowth.disclaimer));
+      if (groupGrowth.summaryLine) add(ggrSec, el('p', 'hint', groupGrowth.summaryLine));
+      var ggrRows = groupGrowth.items.map(function (it) {
+        return [
+          it.codeName,
+          it.domain + ' \u00b7 ' + it.skillLabel,
+          it.trendLabel,
+          it.statusLabel,
+        ];
+      });
+      add(ggrSec, plainTable('Multi-date growth and ready-to-fade celebrations', ['Student (code)', 'Skill family', 'Multi-date trend', 'Milestone'], ggrRows, 'wide'));
+      var ggrActions = el('div', 'next-practice-links no-print');
+      var ggrStatus = el('span', 'hint', '');
+      ggrStatus.setAttribute('role', 'status');
+      if (typeof reader.groupGrowthCelebrationText === 'function') {
+        var ggrCopyBtn = button('btn btn-small no-print', 'Copy Growth Celebrations (code names)');
+        ggrCopyBtn.setAttribute('data-group-growth-copy', '1');
+        ggrCopyBtn.addEventListener('click', function () {
+          var txt = reader.groupGrowthCelebrationText(groupGrowth);
+          if (!txt) return;
+          if (typeof window !== 'undefined' && window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(txt).then(function () {
+              ggrStatus.textContent = 'Copied growth celebrations (code names only).';
+            }, function () {
+              saveFile('mtss-growth-celebrations.txt', txt + '\n', 'text/plain;charset=utf-8');
+              ggrStatus.textContent = 'Downloaded mtss-growth-celebrations.txt.';
+            });
+          } else {
+            saveFile('mtss-growth-celebrations.txt', txt + '\n', 'text/plain;charset=utf-8');
+            ggrStatus.textContent = 'Downloaded mtss-growth-celebrations.txt.';
+          }
+        });
+        ggrActions.appendChild(ggrCopyBtn);
+      }
+      if (typeof reader.groupGrowthCelebrationCsv === 'function') {
+        var ggrCsvBtn = button('btn btn-small no-print', 'Download Growth Celebrations CSV');
+        ggrCsvBtn.setAttribute('data-group-growth-csv', '1');
+        ggrCsvBtn.addEventListener('click', function () {
+          saveFile('mtss-growth-celebrations.csv', reader.groupGrowthCelebrationCsv(groupGrowth), 'text/csv;charset=utf-8');
+        });
+        ggrActions.appendChild(ggrCsvBtn);
+      }
+      if (ggrActions.childNodes.length) add(ggrSec, ggrActions, ggrStatus);
+      host.appendChild(ggrSec);
     }
     if (hasGroupComp) {
       var cgSec = el('section', 'help-needed-section');
@@ -3053,7 +3754,7 @@
       demoSay: 'Think aloud: "Let me look back in the passage to find the proving sentence before I answer."',
       items: cItems,
       misconceptions: compGuide.focusSkills.slice(0, 4).map(function (sk) { return [sk.name, sk.model + ' ' + sk.lead]; }),
-      closeSay: 'Ask again any marked item above and have the student point to the proving sentence in the passage.',
+      closeSay: 'Ask again any flagged item above and have the student point to the proving sentence in the passage.',
     };
     var fallbackDl = function () {
       var escH = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
@@ -3798,7 +4499,7 @@
           applyGroupSearch(input.value);
         });
         input.addEventListener('keydown', function (ev) {
-          if (ev && ev.key === 'Escape' && input.value) {
+          if (ev && !ev.isComposing && ev.keyCode !== 229 && ev.key === 'Escape' && input.value) {
             ev.preventDefault();
             input.value = '';
             applyGroupSearch('');
@@ -4653,7 +5354,7 @@
     said.id = 'paper-said';
     said.setAttribute('role', 'status');
     var fields = [date, name, score, formInput, note];
-    fields.forEach(function (input) { input.addEventListener('keydown', function (event) { if (event.key === 'Enter') { event.preventDefault(); go.click(); } }); });
+    fields.forEach(function (input) { input.addEventListener('keydown', function (event) { if (event.isComposing || event.keyCode === 229) return; if (event.key === 'Enter') { event.preventDefault(); go.click(); } }); });
     go.addEventListener('click', function () {
       fields.forEach(function (input) { input.removeAttribute('aria-invalid'); });
       var day = reader.dayText(String(date.value || '').trim());
@@ -4766,6 +5467,24 @@
     if (k === 'tools') return 'Concrete visual model tool (Math Studio)';
     if (k === 'teacher_modeled') return 'Modeled live in Math Teach Studio';
     if (k === 'firm_up') return '1-minute firm-up review fact';
+    if (k === 'fraction_bars') return 'Fraction Bars Studio (visual equivalence)';
+    if (k === 'bar_model') return 'Word-Problem Schema Studio (bar model)';
+    if (k === 'base10_regroup_studio') return 'Place Value & Regrouping Studio (Base-10)';
+    if (k === 'area_model_studio') return 'Area Model & Partial Products Studio';
+    if (k === 'clock_elapsed_studio') return 'Analog Clock & Elapsed Time Studio';
+    if (k === 'balance_scale_studio') return 'Balance-Scale Equations Studio';
+    if (k === 'number_line_studio') return 'Open Number Line Studio';
+    if (k === 'elkonin_boxes') return 'Spelling Studio (Elkonin sound boxes)';
+    if (k === 'word_chain_swap') return 'Word-Chaining Studio (sound swap)';
+    if (k === 'word_chain_add') return 'Word-Chaining Studio (sound add)';
+    if (k === 'word_chain_delete') return 'Word-Chaining Studio (sound delete)';
+    if (k === 'word_chain_start') return 'Word-Chaining Studio (anchor word)';
+    if (k === 'echo_read') return 'Fluency Studio (Echo Reading)';
+    if (k === 'flagged_during_echo') return 'Flagged tricky word in Echo Reading';
+    if (k === 'sentence_routine') return 'Sentence Building Studio (syntax routine)';
+    if (k === 'morpheme_tiles') return 'Morphology Studio (color-coded morpheme tiles)';
+    if (k === 'delayed_return') return 'Live Studio (delayed-return review item)';
+    if (k === 'offline_quiz') return 'Air-gapped Offline Student Quiz (exit ticket)';
     if (/^(?:workedexample|worked_example)$/.test(k)) return 'Worked examples';
     if (/^(?:bilingual|bilingual_glossary|lang_|home_lang)/.test(k)) return 'Bilingual home-language support';
     if (/^(?:planningtip|plantip|choiceplan)$/.test(k)) return 'Planning tips';
@@ -5947,6 +6666,275 @@
       return { fold: fold, read: readDomRating };
     };
     var mathTeach = typeof reader.mathTeachingReport === 'function' ? reader.mathTeachingReport(learner.sessions) : null;
+    var learnerMathFam = typeof reader.mathFamilyMasteryReport === 'function' ? reader.mathFamilyMasteryReport(learner.sessions) : null;
+    var learnerLitSkill = typeof reader.literacySkillMasteryReport === 'function' ? reader.literacySkillMasteryReport(learner.sessions) : null;
+    if (learnerMathFam && learnerMathFam.hasData) {
+      var lmfSec = el('section', 'dynamic-card');
+      lmfSec.setAttribute('data-learner-math-family-mastery', '1');
+      add(lmfSec, el('h4', 'learner-sub', 'Math fact-family mastery'));
+      add(lmfSec, el('p', 'hint', learnerMathFam.disclaimer));
+      var lmfTail = learner.label && learner.label !== reader.NO_NAME ? ('&learner=' + encodeURIComponent(learner.label)) : '';
+      var lmfRows = learnerMathFam.buckets.map(function (b) {
+        return [
+          b.label,
+          b.firstTryRight + ' / ' + b.items + ' (' + b.firstTryPct + '%)',
+          b.status,
+          b.trendLabel || '1 date',
+          b.sampleMissed.length ? b.sampleMissed.join(', ') : 'None',
+          b.firstTryPct < 85 ? navButton('Teach family live', b.familyHref + lmfTail) : 'Solid',
+        ];
+      });
+      add(lmfSec, plainTable('Math fact-family mastery for ' + learner.label, ['Fact family', 'First-try accuracy', 'Status', 'Trend', 'Sample misses', 'Action'], lmfRows, 'narrow'));
+      var lmfActions = el('div', 'next-practice-links no-print');
+      if (typeof reader.mathFamilyMasteryCsv === 'function') {
+        var lmfCsvBtn = button('btn btn-small no-print', 'Download math family mastery CSV');
+        lmfCsvBtn.setAttribute('data-learner-math-family-csv', '1');
+        lmfCsvBtn.addEventListener('click', function () {
+          saveFile('math-family-mastery__' + fileSafeName(learner.label, 'student') + '.csv', reader.mathFamilyMasteryCsv(learnerMathFam, learner.label), 'text/csv;charset=utf-8');
+        });
+        lmfActions.appendChild(lmfCsvBtn);
+      }
+      if (typeof reader.mathFamilyFocusOfflineQuizHref === 'function') {
+        var lmfQuizHref = reader.mathFamilyFocusOfflineQuizHref(learnerMathFam, learner.label !== reader.NO_NAME ? learner.label : '');
+        if (lmfQuizHref) {
+          var lmfQuizBtn = navButton('Offline exit ticket on focus math facts', lmfQuizHref);
+          lmfQuizBtn.setAttribute('data-learner-math-family-quiz', '1');
+          lmfActions.appendChild(lmfQuizBtn);
+        }
+      }
+      if (!(learnerLitSkill && learnerLitSkill.hasData) && typeof reader.masteryMatrixBriefHtml === 'function') {
+        var lmfBriefBtn = button('btn btn-small no-print', 'Print 1-page MTSS Mastery Brief (.html)');
+        lmfBriefBtn.setAttribute('data-learner-mastery-brief', '1');
+        lmfBriefBtn.addEventListener('click', function () {
+          var html = reader.masteryMatrixBriefHtml(learnerMathFam, learnerLitSkill, { scope: learner.label });
+          if (html) saveFile('mtss-mastery-brief__' + fileSafeName(learner.label, 'student') + '.html', html, 'text/html;charset=utf-8');
+        });
+        lmfActions.appendChild(lmfBriefBtn);
+      }
+      if (!(learnerLitSkill && learnerLitSkill.hasData) && typeof reader.learnerMtssProgressHtml === 'function') {
+        var lmfProgBtn = button('btn btn-small no-print', 'Print Student MTSS Progress Brief (.html)');
+        lmfProgBtn.setAttribute('data-learner-mtss-progress-brief', '1');
+        lmfProgBtn.addEventListener('click', function () {
+          var html = reader.learnerMtssProgressHtml(learner, { codeName: learner.label });
+          if (html) saveFile('student-mtss-progress-brief__' + fileSafeName(learner.label, 'student') + '.html', html, 'text/html;charset=utf-8');
+        });
+        lmfActions.appendChild(lmfProgBtn);
+      }
+      if (!(learnerLitSkill && learnerLitSkill.hasData) && typeof reader.learnerFamilyMasteryNoteHtml === 'function') {
+        var lmfLangSel = buildFamilyNoteLangSelect('data-learner-family-lang');
+        if (lmfLangSel) lmfActions.appendChild(lmfLangSel);
+        var lmfFamBtn = button('btn btn-small no-print', 'Print Family Practice Note (.html)');
+        lmfFamBtn.setAttribute('data-learner-family-note', '1');
+        lmfFamBtn.addEventListener('click', function () {
+          var lang = lmfLangSel ? String(lmfLangSel.value || '') : '';
+          var html = reader.learnerFamilyMasteryNoteHtml(learnerMathFam, learnerLitSkill, { codeName: learner.label, homeLang: lang, bilingualLib: (typeof window !== 'undefined' && window.AlloPacketStationBilingual) || null });
+          if (html) saveFile('family-practice-note__' + fileSafeName(learner.label, 'student') + '.html', html, 'text/html;charset=utf-8');
+        });
+        lmfActions.appendChild(lmfFamBtn);
+      }
+      if (!(learnerLitSkill && learnerLitSkill.hasData) && typeof reader.masteryFocusWeekPlanJson === 'function') {
+        var lmfLearners = learner.label && learner.label !== reader.NO_NAME ? [learner.label] : [];
+        var lmfWpJson = reader.masteryFocusWeekPlanJson(learnerMathFam, learnerLitSkill, { title: (lmfLearners[0] ? (lmfLearners[0] + ' — ') : '') + 'Math Focus Weekly Plan', learners: lmfLearners });
+        if (lmfWpJson) {
+          var lmfWpBtn = button('btn btn-small no-print', 'Download Focus Weekly Rotation (.json)');
+          lmfWpBtn.setAttribute('data-learner-mastery-week-plan', '1');
+          lmfWpBtn.addEventListener('click', function () {
+            saveFile('mastery-focus-week-plan__' + fileSafeName(learner.label, 'student') + '.json', lmfWpJson, 'application/json;charset=utf-8');
+          });
+          lmfActions.appendChild(lmfWpBtn);
+        }
+      }
+      if (!(learnerLitSkill && learnerLitSkill.hasData) && typeof reader.masteryFocusLessonBlockHref === 'function') {
+        var lmfLbLearners = learner.label && learner.label !== reader.NO_NAME ? [learner.label] : [];
+        var lmfLbHref = reader.masteryFocusLessonBlockHref(learnerMathFam, learnerLitSkill, { title: (lmfLbLearners[0] ? (lmfLbLearners[0] + ' — ') : '') + 'Math Focus Lesson Block', learners: lmfLbLearners });
+        if (lmfLbHref) {
+          var lmfLbBtn = navButton('Launch Focus Lesson Block', lmfLbHref);
+          lmfLbBtn.setAttribute('data-learner-mastery-lesson-block', '1');
+          lmfActions.appendChild(lmfLbBtn);
+        }
+      }
+      if (lmfActions.childNodes.length) add(lmfSec, lmfActions);
+      add(body, lmfSec);
+    }
+    if (learnerLitSkill && learnerLitSkill.hasData) {
+      var llsSec = el('section', 'dynamic-card');
+      llsSec.setAttribute('data-learner-literacy-skill-mastery', '1');
+      add(llsSec, el('h4', 'learner-sub', 'Literacy skill-family mastery'));
+      add(llsSec, el('p', 'hint', learnerLitSkill.disclaimer));
+      var llsTail = learner.label && learner.label !== reader.NO_NAME ? ('&learners=' + encodeURIComponent(learner.label)) : '';
+      var llsRows = learnerLitSkill.buckets.map(function (b) {
+        return [
+          b.label,
+          b.firstTryRight + ' / ' + b.items + ' (' + b.firstTryPct + '%)',
+          b.status,
+          b.trendLabel || '1 date',
+          b.sampleMissed.length ? b.sampleMissed.join(', ') : 'None',
+          b.firstTryPct < 85 && b.studioHref ? navButton('Teach skill live', b.studioHref + llsTail) : 'Solid',
+        ];
+      });
+      add(llsSec, plainTable('Literacy skill-family mastery for ' + learner.label, ['Skill family', 'First-try accuracy', 'Status', 'Trend', 'Sample misses', 'Action'], llsRows, 'narrow'));
+      var llsActions = el('div', 'next-practice-links no-print');
+      if (typeof reader.literacySkillMasteryCsv === 'function') {
+        var llsCsvBtn = button('btn btn-small no-print', 'Download literacy skill mastery CSV');
+        llsCsvBtn.setAttribute('data-learner-literacy-skill-csv', '1');
+        llsCsvBtn.addEventListener('click', function () {
+          saveFile('literacy-skill-mastery__' + fileSafeName(learner.label, 'student') + '.csv', reader.literacySkillMasteryCsv(learnerLitSkill, learner.label), 'text/csv;charset=utf-8');
+        });
+        llsActions.appendChild(llsCsvBtn);
+      }
+      if (typeof reader.literacySkillFocusOfflineQuizHref === 'function') {
+        var llsQuizHref = reader.literacySkillFocusOfflineQuizHref(learnerLitSkill, learner.label !== reader.NO_NAME ? learner.label : '');
+        if (llsQuizHref) {
+          var llsQuizBtn = navButton('Offline exit ticket on focus literacy words', llsQuizHref);
+          llsQuizBtn.setAttribute('data-learner-literacy-skill-quiz', '1');
+          llsActions.appendChild(llsQuizBtn);
+        }
+      }
+      if (typeof reader.masteryMatrixBriefHtml === 'function') {
+        var llsBriefBtn = button('btn btn-small no-print', 'Print 1-page MTSS Mastery Brief (.html)');
+        llsBriefBtn.setAttribute('data-learner-mastery-brief', '1');
+        llsBriefBtn.addEventListener('click', function () {
+          var html = reader.masteryMatrixBriefHtml(learnerMathFam, learnerLitSkill, { scope: learner.label });
+          if (html) saveFile('mtss-mastery-brief__' + fileSafeName(learner.label, 'student') + '.html', html, 'text/html;charset=utf-8');
+        });
+        llsActions.appendChild(llsBriefBtn);
+      }
+      if (typeof reader.learnerMtssProgressHtml === 'function') {
+        var llsProgBtn = button('btn btn-small no-print', 'Print Student MTSS Progress Brief (.html)');
+        llsProgBtn.setAttribute('data-learner-mtss-progress-brief', '1');
+        llsProgBtn.addEventListener('click', function () {
+          var html = reader.learnerMtssProgressHtml(learner, { codeName: learner.label });
+          if (html) saveFile('student-mtss-progress-brief__' + fileSafeName(learner.label, 'student') + '.html', html, 'text/html;charset=utf-8');
+        });
+        llsActions.appendChild(llsProgBtn);
+      }
+      if (typeof reader.learnerFamilyMasteryNoteHtml === 'function') {
+        var llsLangSel = buildFamilyNoteLangSelect('data-learner-family-lang');
+        if (llsLangSel) llsActions.appendChild(llsLangSel);
+        var llsFamBtn = button('btn btn-small no-print', 'Print Family Practice Note (.html)');
+        llsFamBtn.setAttribute('data-learner-family-note', '1');
+        llsFamBtn.addEventListener('click', function () {
+          var lang = llsLangSel ? String(llsLangSel.value || '') : '';
+          var html = reader.learnerFamilyMasteryNoteHtml(learnerMathFam, learnerLitSkill, { codeName: learner.label, homeLang: lang, bilingualLib: (typeof window !== 'undefined' && window.AlloPacketStationBilingual) || null });
+          if (html) saveFile('family-practice-note__' + fileSafeName(learner.label, 'student') + '.html', html, 'text/html;charset=utf-8');
+        });
+        llsActions.appendChild(llsFamBtn);
+      }
+      if (typeof reader.masteryFocusWeekPlanJson === 'function') {
+        var llsLearners = learner.label && learner.label !== reader.NO_NAME ? [learner.label] : [];
+        var llsWpJson = reader.masteryFocusWeekPlanJson(learnerMathFam, learnerLitSkill, { title: (llsLearners[0] ? (llsLearners[0] + ' — ') : '') + 'Mastery Focus Weekly Plan', learners: llsLearners });
+        if (llsWpJson) {
+          var llsWpBtn = button('btn btn-small no-print', 'Download Focus Weekly Rotation (.json)');
+          llsWpBtn.setAttribute('data-learner-mastery-week-plan', '1');
+          llsWpBtn.addEventListener('click', function () {
+            saveFile('mastery-focus-week-plan__' + fileSafeName(learner.label, 'student') + '.json', llsWpJson, 'application/json;charset=utf-8');
+          });
+          llsActions.appendChild(llsWpBtn);
+        }
+      }
+      if (typeof reader.masteryFocusLessonBlockHref === 'function') {
+        var llsLbLearners = learner.label && learner.label !== reader.NO_NAME ? [learner.label] : [];
+        var llsLbHref = reader.masteryFocusLessonBlockHref(learnerMathFam, learnerLitSkill, { title: (llsLbLearners[0] ? (llsLbLearners[0] + ' — ') : '') + 'Mastery Focus Lesson Block', learners: llsLbLearners });
+        if (llsLbHref) {
+          var llsLbBtn = navButton('Launch Focus Lesson Block', llsLbHref);
+          llsLbBtn.setAttribute('data-learner-mastery-lesson-block', '1');
+          llsActions.appendChild(llsLbBtn);
+        }
+      }
+      if (llsActions.childNodes.length) add(llsSec, llsActions);
+      add(body, llsSec);
+    }
+    var learnerStalledLearners = learner.label && learner.label !== reader.NO_NAME ? [learner.label] : [];
+    var learnerStalled = typeof reader.stalledSkillStepBackReport === 'function'
+      ? reader.stalledSkillStepBackReport(learnerMathFam, learnerLitSkill, {
+          title: (learnerStalledLearners[0] ? (learnerStalledLearners[0] + ' — ') : '') + 'Tier-3 Step-Back Lesson Block',
+          learners: learnerStalledLearners,
+        })
+      : null;
+    if (learnerStalled && learnerStalled.hasData) {
+      var lstSec = el('section', 'dynamic-card');
+      lstSec.setAttribute('data-learner-stalled-stepback', '1');
+      add(lstSec, el('h4', 'learner-sub', 'Stalled skills across 2+ dates — Concrete step-back plan'));
+      add(lstSec, el('p', 'hint', learnerStalled.disclaimer));
+      var lstRows = learnerStalled.items.map(function (it) {
+        return [
+          it.domain + ' · ' + it.label,
+          it.trendLabel,
+          it.stepBackCue,
+          navButton('Step-back live', it.stepBackHref),
+        ];
+      });
+      add(lstSec, plainTable('Stalled skills across 2+ dates for ' + learner.label, ['Skill family', 'Multi-date trend', 'Concrete step-back plan', 'Action'], lstRows, 'narrow'));
+      var lstActions = el('div', 'next-practice-links no-print');
+      var lstCopyStatus = el('span', 'hint', '');
+      lstCopyStatus.setAttribute('role', 'status');
+      if (typeof reader.stalledSkillStepBackText === 'function') {
+        var lstCopyBtn = button('btn btn-small no-print', 'Copy MTSS step-back note');
+        lstCopyBtn.setAttribute('data-learner-stalled-copy', '1');
+        lstCopyBtn.addEventListener('click', function () {
+          var txt = reader.stalledSkillStepBackText(learnerStalled, learner.label);
+          if (!txt) return;
+          if (typeof window !== 'undefined' && window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(txt).then(function () {
+              lstCopyStatus.textContent = 'Copied MTSS step-back note (code names only).';
+            }, function () {
+              saveFile('mtss-stepback-note__' + fileSafeName(learner.label, 'student') + '.txt', txt + '\n', 'text/plain;charset=utf-8');
+              lstCopyStatus.textContent = 'Downloaded MTSS step-back note (.txt).';
+            });
+          } else {
+            saveFile('mtss-stepback-note__' + fileSafeName(learner.label, 'student') + '.txt', txt + '\n', 'text/plain;charset=utf-8');
+            lstCopyStatus.textContent = 'Downloaded MTSS step-back note (.txt).';
+          }
+        });
+        lstActions.appendChild(lstCopyBtn);
+      }
+      if (learnerStalled.stepBackLessonBlockHref) {
+        var lstLbBtn = navButton('Launch Tier-3 Step-Back Lesson Block', learnerStalled.stepBackLessonBlockHref);
+        lstLbBtn.setAttribute('data-learner-stalled-lesson-block', '1');
+        lstActions.appendChild(lstLbBtn);
+      }
+      add(lstSec, lstActions, lstCopyStatus);
+      add(body, lstSec);
+    }
+    var learnerGrowth = typeof reader.groupGrowthCelebrationReport === 'function'
+      ? reader.groupGrowthCelebrationReport([learner])
+      : null;
+    if (learnerGrowth && learnerGrowth.hasData) {
+      var lgrSec = el('section', 'dynamic-card');
+      lgrSec.setAttribute('data-learner-growth-celebration', '1');
+      add(lgrSec, el('h4', 'learner-sub', 'Multi-date growth & ready-to-fade celebrations'));
+      add(lgrSec, el('p', 'hint', learnerGrowth.disclaimer));
+      if (learnerGrowth.summaryLine) add(lgrSec, el('p', 'hint', learnerGrowth.summaryLine));
+      var lgrRows = learnerGrowth.items.map(function (it) {
+        return [it.domain + ' \u00b7 ' + it.skillLabel, it.trendLabel, it.statusLabel];
+      });
+      add(lgrSec, plainTable('Multi-date growth celebrations for ' + learner.label, ['Skill family', 'Multi-date trend', 'Milestone'], lgrRows, 'narrow'));
+      var lgrActions = el('div', 'next-practice-links no-print');
+      var lgrStatus = el('span', 'hint', '');
+      lgrStatus.setAttribute('role', 'status');
+      if (typeof reader.groupGrowthCelebrationText === 'function') {
+        var lgrCopyBtn = button('btn btn-small no-print', 'Copy Growth Celebrations (code name)');
+        lgrCopyBtn.setAttribute('data-learner-growth-copy', '1');
+        lgrCopyBtn.addEventListener('click', function () {
+          var txt = reader.groupGrowthCelebrationText(learnerGrowth, { title: learner.label + ' — Growth & Ready-to-Fade Celebrations' });
+          if (!txt) return;
+          if (typeof window !== 'undefined' && window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+            window.navigator.clipboard.writeText(txt).then(function () {
+              lgrStatus.textContent = 'Copied student growth celebrations (code name only).';
+            }, function () {
+              saveFile('growth-celebrations__' + fileSafeName(learner.label, 'student') + '.txt', txt + '\n', 'text/plain;charset=utf-8');
+              lgrStatus.textContent = 'Downloaded student growth celebrations (.txt).';
+            });
+          } else {
+            saveFile('growth-celebrations__' + fileSafeName(learner.label, 'student') + '.txt', txt + '\n', 'text/plain;charset=utf-8');
+            lgrStatus.textContent = 'Downloaded student growth celebrations (.txt).';
+          }
+        });
+        lgrActions.appendChild(lgrCopyBtn);
+      }
+      add(lgrSec, lgrActions, lgrStatus);
+      add(body, lgrSec);
+    }
     if (mathTeach && mathTeach.hasData) {
       var mtSec = el('section', 'dynamic-card');
       mtSec.setAttribute('data-math-teaching-card', '1');
@@ -6007,6 +6995,62 @@
         lFracBtn.setAttribute('data-learner-frac-teach-live', '1');
         mtBtns.push(lFracBtn);
       }
+      var hasPvMisc = mathTeach.placeValueFollowup
+        || mathTeach.topManipActivity === 'manip_base_ten'
+        || mathTeach.studioTopic === 'place_value'
+        || (Array.isArray(mathTeach.misconceptions) && mathTeach.misconceptions.some(function (m) { return m && m.activity === 'manip_base_ten'; }));
+      if (hasPvMisc) {
+        var lPvCode = learner.label && learner.label !== reader.NO_NAME ? learner.label : 'Student';
+        var lPvBtn = navButton('Teach place value live', 'packets-place-value-teach.html#learners=' + encodeURIComponent(lPvCode));
+        lPvBtn.setAttribute('data-learner-pv-teach-live', '1');
+        mtBtns.push(lPvBtn);
+      }
+      var hasAmMisc = mathTeach.areaModelFollowup
+        || mathTeach.topManipActivity === 'manip_area_model'
+        || mathTeach.studioTopic === 'area_model'
+        || (Array.isArray(mathTeach.misconceptions) && mathTeach.misconceptions.some(function (m) { return m && m.activity === 'manip_area_model'; }));
+      if (hasAmMisc) {
+        var lAmCode = learner.label && learner.label !== reader.NO_NAME ? learner.label : 'Student';
+        var lAmBtn = navButton('Teach area model live', 'packets-area-model-teach.html#learners=' + encodeURIComponent(lAmCode));
+        lAmBtn.setAttribute('data-learner-am-teach-live', '1');
+        mtBtns.push(lAmBtn);
+      }
+      var hasTimeMisc = mathTeach.timeLiveFollowup
+        || mathTeach.topManipActivity === 'manip_clock'
+        || mathTeach.studioTopic === 'time'
+        || (Array.isArray(mathTeach.misconceptions) && mathTeach.misconceptions.some(function (m) {
+          return m && (m.activity === 'manip_clock' || m.activity === 'life_calendar' || m.activity === 'life_transit');
+        }));
+      if (hasTimeMisc) {
+        var lTmCode = learner.label && learner.label !== reader.NO_NAME ? learner.label : 'Student';
+        var lTmBtn = navButton('Teach time live', 'packets-time-teach.html#learners=' + encodeURIComponent(lTmCode));
+        lTmBtn.setAttribute('data-learner-time-teach-live', '1');
+        mtBtns.push(lTmBtn);
+      }
+      var hasBalanceMisc = mathTeach.balanceLiveFollowup
+        || mathTeach.topManipActivity === 'manip_balance_scale'
+        || mathTeach.studioTopic === 'equations'
+        || (Array.isArray(mathTeach.misconceptions) && mathTeach.misconceptions.some(function (m) {
+          return m && m.activity === 'manip_balance_scale';
+        }));
+      if (hasBalanceMisc) {
+        var lBsCode = learner.label && learner.label !== reader.NO_NAME ? learner.label : 'Student';
+        var lBsBtn = navButton('Teach equations live', 'packets-balance-teach.html#learners=' + encodeURIComponent(lBsCode));
+        lBsBtn.setAttribute('data-learner-balance-teach-live', '1');
+        mtBtns.push(lBsBtn);
+      }
+      var hasNlMisc = mathTeach.numberLineLiveFollowup
+        || mathTeach.topManipActivity === 'manip_number_line'
+        || mathTeach.studioTopic === 'number_line'
+        || (Array.isArray(mathTeach.misconceptions) && mathTeach.misconceptions.some(function (m) {
+          return m && m.activity === 'manip_number_line';
+        }));
+      if (hasNlMisc) {
+        var lNlCode = learner.label && learner.label !== reader.NO_NAME ? learner.label : 'Student';
+        var lNlBtn = navButton('Teach number line live', 'packets-number-line-teach.html#learners=' + encodeURIComponent(lNlCode));
+        lNlBtn.setAttribute('data-learner-nl-teach-live', '1');
+        mtBtns.push(lNlBtn);
+      }
       if (mathTeach.wordProblemFollowup || mathTeach.studioTopic === 'word_problems') {
         var lWpCode = learner.label && learner.label !== reader.NO_NAME ? learner.label : 'Student';
         var lWpBtn = navButton('Teach word-problem schemas live', 'packets-word-problem-teach.html#learners=' + encodeURIComponent(lWpCode));
@@ -6036,6 +7080,11 @@
       vtSec.setAttribute('data-vocab-teaching-card', '1');
       add(vtSec, el('h4', 'learner-sub', 'Response to vocabulary teaching'));
       if (vocabTeach.summaryLine) add(vtSec, el('p', 'hint', vocabTeach.summaryLine));
+      if (vocabTeach.persistentSummary) {
+        var vPers = el('p', 'note', vocabTeach.persistentSummary);
+        vPers.setAttribute('data-vocab-persistent-cue', '1');
+        add(vtSec, vPers);
+      }
       add(vtSec, plainTable('Response to vocabulary teaching for ' + learner.label, ['Word', 'Times taught', 'Outcome', 'Notes'],
         vocabTeach.taughtWords.map(function (row) {
           return [row.word, String(row.taughtCount || (row.adultFlag ? 2 : 1)), row.verdict, row.detail];
@@ -6065,6 +7114,10 @@
           vtCardBlend.setAttribute('data-vocab-teaching-card-blend', '1');
           vtBtns.push(vtCardBlend);
         }
+        var lVocCode1 = learner.label && learner.label !== reader.NO_NAME ? ('&learners=' + encodeURIComponent(learner.label)) : '';
+        var vtCardLive = navButton('Teach vocab live', 'packets-vocab-teach.html#words=' + encodeURIComponent(vocabTeach.wordsToTeachAgain.join(',')) + lVocCode1);
+        vtCardLive.setAttribute('data-learner-vocab-teach-live', '1');
+        vtBtns.push(vtCardLive);
       }
       if (vtBtns.length) {
         var vtRow = el('div', 'next-practice-links no-print');
@@ -6103,6 +7156,11 @@
       add(vtSec, el('h4', 'learner-sub', 'Response to vocabulary teaching'));
       if (vocabTeach.disclaimer) add(vtSec, el('p', 'hint', vocabTeach.disclaimer));
       if (vocabTeach.summaryLine) add(vtSec, el('p', 'hint', vocabTeach.summaryLine));
+      if (vocabTeach.persistentSummary) {
+        var vPers = el('p', 'note', vocabTeach.persistentSummary);
+        vPers.setAttribute('data-vocab-persistent-cue', '1');
+        add(vtSec, vPers);
+      }
       if (vocabTeach.taughtWords.length) {
         add(vtSec, plainTable('Response to vocabulary teaching for ' + learner.label, ['Word', 'Times taught', 'Outcome', 'Notes'],
           vocabTeach.taughtWords.map(function (row) {
@@ -6149,6 +7207,11 @@
       add(lsSec, el('h4', 'learner-sub', 'Decoding & spelling scaffolds used in practice'));
       if (litScaf.disclaimer) add(lsSec, el('p', 'hint', litScaf.disclaimer));
       if (litScaf.summaryLine) add(lsSec, el('p', 'hint', litScaf.summaryLine));
+      if (litScaf.persistentSummary) {
+        var lsPers = el('p', 'note', litScaf.persistentSummary);
+        lsPers.setAttribute('data-literacy-persistent-cue', '1');
+        add(lsSec, lsPers);
+      }
       if (litScaf.wordRows.length) {
         add(lsSec, plainTable('Decoding and spelling scaffolds used by ' + learner.label, ['Word', 'Activity', 'Scaffolds used', 'Outcome'],
           litScaf.wordRows.slice(0, 20).map(function (row) {
@@ -6177,6 +7240,16 @@
           var lsBlend = navButton('Teach & blend words', 'packets-make.html#rehearse=' + encodeURIComponent(lsSingle.join(',')) + '&teach=words');
           lsBlend.setAttribute('data-literacy-scaffolds-blend', '1');
           lsBtns.push(lsBlend);
+          var lLitCode = learner.label && learner.label !== reader.NO_NAME ? ('&learners=' + encodeURIComponent(learner.label)) : '';
+          var lSpBtn = navButton('Teach spelling live', 'packets-spelling-teach.html#words=' + encodeURIComponent(lsSingle.join(',')) + lLitCode);
+          lSpBtn.setAttribute('data-learner-spelling-teach-live', '1');
+          lsBtns.push(lSpBtn);
+          var lChBtn = navButton('Word-chaining live', 'packets-chain-teach.html#words=' + encodeURIComponent(lsSingle.join(',')) + lLitCode);
+          lChBtn.setAttribute('data-learner-chain-teach-live', '1');
+          lsBtns.push(lChBtn);
+          var lMoBtn = navButton('Peel morphemes live', 'packets-morphology-teach.html#words=' + encodeURIComponent(lsSingle.join(',')) + lLitCode);
+          lMoBtn.setAttribute('data-learner-morphology-teach-live', '1');
+          lsBtns.push(lMoBtn);
         }
       }
       if (lsBtns.length) {
@@ -6210,11 +7283,26 @@
         cdBtns.push(cdCsvBtn);
       }
       var seenCdHref = Object.create(null);
+      var lNeedFluency = false;
+      var lNeedSentence = false;
       compDi.signals.forEach(function (sig) {
+        if (/Read-Along|Maze/i.test(String(sig.domain || '')) || sig.key === 'echoread' || sig.key === 'evidencejump') lNeedFluency = true;
+        if (/Sentence|Sequence/i.test(String(sig.domain || '')) || sig.key === 'sentence_routine' || sig.key === 'diag_seq_anchor') lNeedSentence = true;
         if (!sig.href || seenCdHref[sig.href] || cdBtns.length >= 4) return;
         seenCdHref[sig.href] = true;
         cdBtns.push(navButton(sig.linkLabel || 'Open Teacher DI script', sig.href));
       });
+      var lCompCode = learner.label && learner.label !== reader.NO_NAME ? learner.label : 'Student';
+      if (lNeedFluency) {
+        var lFlBtn = navButton('Teach fluency live', 'packets-fluency-teach.html#learners=' + encodeURIComponent(lCompCode));
+        lFlBtn.setAttribute('data-learner-fluency-teach-live', '1');
+        cdBtns.push(lFlBtn);
+      }
+      if (lNeedSentence) {
+        var lSeBtn = navButton('Teach sentences live', 'packets-sentence-teach.html#learners=' + encodeURIComponent(lCompCode));
+        lSeBtn.setAttribute('data-learner-sentence-teach-live', '1');
+        cdBtns.push(lSeBtn);
+      }
       if (cdBtns.length) {
         var cdRow = el('div', 'next-practice-links no-print');
         cdBtns.forEach(function (b) { cdRow.appendChild(b); });
@@ -6494,6 +7582,79 @@
         });
         add(lDiRow, lPlanCsvBtn);
       }
+      if (typeof reader.smallGroupLessonBlockHref === 'function') {
+        var lLbHref = reader.smallGroupLessonBlockHref([learner], {
+          title: '1-on-1 DI Block: ' + learner.label,
+          openMarks: state.openMarks,
+        });
+        if (lLbHref) {
+          var lLbBtn = navButton('Launch 1-on-1 Lesson Block', lLbHref);
+          lLbBtn.setAttribute('data-learner-lesson-block-launch', '1');
+          add(lDiRow, lLbBtn);
+        }
+      }
+      if (typeof reader.smallGroupWeekPlanJson === 'function') {
+        var lWkBtn = button('btn btn-small no-print', 'Download 1-on-1 weekly rotation (.json)');
+        lWkBtn.setAttribute('data-learner-week-plan-json', '1');
+        lWkBtn.addEventListener('click', function () {
+          var lWkJson = reader.smallGroupWeekPlanJson([learner], {
+            title: '1-on-1 Weekly Rotation: ' + learner.label,
+            openMarks: state.openMarks,
+          });
+          if (lWkJson) {
+            saveFile('1on1-weekly-rotation-' + lPlanSlug + '__' + today() + '.json', lWkJson, 'application/json;charset=utf-8');
+            say('Downloaded 1-on-1 weekly rotation JSON for ' + learner.label + '.');
+          }
+        });
+        add(lDiRow, lWkBtn);
+      }
+      if (typeof reader.smallGroupOfflineQuizHref === 'function') {
+        var lOqHref = reader.smallGroupOfflineQuizHref([learner], {
+          title: '1-on-1 Exit Ticket: ' + learner.label,
+          openMarks: state.openMarks,
+        });
+        if (lOqHref) {
+          var lOqBtn = navButton('Build 1-on-1 exit ticket', lOqHref);
+          lOqBtn.setAttribute('data-learner-offline-quiz', '1');
+          add(lDiRow, lOqBtn);
+        }
+      }
+      if (typeof reader.persistenceBriefHtml === 'function' && learnerHuddle.persistentTargets && learnerHuddle.persistentTargets.length) {
+        var lPersDlBtn = button('btn btn-small no-print', 'Download persistence brief (.html)');
+        lPersDlBtn.setAttribute('data-learner-persistence-brief', '1');
+        lPersDlBtn.addEventListener('click', function () {
+          var lBriefHtml = reader.persistenceBriefHtml([learner], {
+            title: 'Multi-Date Persistence Brief: ' + learner.label,
+            date: today(),
+            openMarks: state.openMarks,
+          });
+          if (lBriefHtml) {
+            saveFile('persistence-brief-' + lPlanSlug + '__' + today() + '.html', lBriefHtml, 'text/html;charset=utf-8');
+            say('Downloaded 1-page multi-date persistence brief for ' + learner.label + '.');
+          }
+        });
+        add(lDiRow, lPersDlBtn);
+        if (typeof reader.persistenceBriefText === 'function') {
+          var lPersCopyBtn = button('btn btn-small no-print', 'Copy persistence brief');
+          lPersCopyBtn.setAttribute('data-learner-persistence-copy', '1');
+          lPersCopyBtn.addEventListener('click', function () {
+            var lBriefTxt = reader.persistenceBriefText([learner], {
+              title: 'Multi-Date Persistence Brief: ' + learner.label,
+              openMarks: state.openMarks,
+            });
+            if (!lBriefTxt) return;
+            if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
+              window.navigator.clipboard.writeText(lBriefTxt).then(
+                function () { say('Copied multi-date persistence brief for ' + learner.label + '.'); },
+                function () { say('Copy unavailable in this browser; use Download persistence brief.'); }
+              );
+            } else {
+              say('Copy unavailable in this browser; use Download persistence brief.');
+            }
+          });
+          add(lDiRow, lPersCopyBtn);
+        }
+      }
       add(body, lDiRow);
       var lFocusFold = el('details', 'help-needed-section no-print');
       lFocusFold.setAttribute('data-learner-di-card', '1');
@@ -6529,10 +7690,49 @@
           var lFracLiveBtn = navButton('Teach fractions live', 'packets-fraction-teach.html#learners=' + encodeURIComponent(lCodeSafe));
           lFracLiveBtn.setAttribute('data-learner-teach-live', 'fractions');
           add(tdAct, doc.createTextNode(' '), lFracLiveBtn);
+        } else if (String(st.key || '').indexOf('misc:manip_base_ten:') === 0 || st.key === 'math_check:regrouping_tens' || st.key === 'math_check:place_value_align') {
+          var lPvLiveBtn = navButton('Teach place value live', 'packets-place-value-teach.html#learners=' + encodeURIComponent(lCodeSafe));
+          lPvLiveBtn.setAttribute('data-learner-teach-live', 'place_value');
+          add(tdAct, doc.createTextNode(' '), lPvLiveBtn);
+        } else if (String(st.key || '').indexOf('misc:manip_area_model:') === 0) {
+          var lAmLiveBtn = navButton('Teach area model live', 'packets-area-model-teach.html#learners=' + encodeURIComponent(lCodeSafe));
+          lAmLiveBtn.setAttribute('data-learner-teach-live', 'area_model');
+          add(tdAct, doc.createTextNode(' '), lAmLiveBtn);
+        } else if (String(st.key || '').indexOf('misc:manip_clock:') === 0 || String(st.key || '').indexOf('misc:life_calendar:') === 0 || String(st.key || '').indexOf('misc:life_transit:') === 0) {
+          var lTmLiveBtn = navButton('Teach time live', 'packets-time-teach.html#learners=' + encodeURIComponent(lCodeSafe));
+          lTmLiveBtn.setAttribute('data-learner-teach-live', 'time');
+          add(tdAct, doc.createTextNode(' '), lTmLiveBtn);
+        } else if (String(st.key || '').indexOf('misc:manip_balance_scale:') === 0) {
+          var lBsLiveBtn = navButton('Teach equations live', 'packets-balance-teach.html#learners=' + encodeURIComponent(lCodeSafe));
+          lBsLiveBtn.setAttribute('data-learner-teach-live', 'balance');
+          add(tdAct, doc.createTextNode(' '), lBsLiveBtn);
+        } else if (String(st.key || '').indexOf('misc:manip_number_line:') === 0) {
+          var lNlLiveBtn = navButton('Teach number line live', 'packets-number-line-teach.html#learners=' + encodeURIComponent(lCodeSafe));
+          lNlLiveBtn.setAttribute('data-learner-teach-live', 'number_line');
+          add(tdAct, doc.createTextNode(' '), lNlLiveBtn);
         } else if (st.key === 'word_problem_schemas') {
           var lWpLiveBtn = navButton('Teach word problems live', 'packets-word-problem-teach.html#learners=' + encodeURIComponent(lCodeSafe));
           lWpLiveBtn.setAttribute('data-learner-teach-live', 'word_problems');
           add(tdAct, doc.createTextNode(' '), lWpLiveBtn);
+        } else if (st.key === 'vocab_teach' && st.items && st.items.length) {
+          var lVocLiveBtn = navButton('Teach vocab live', 'packets-vocab-teach.html#words=' + encodeURIComponent(st.items.slice(0, 12).join(',')) + '&learners=' + encodeURIComponent(lCodeSafe));
+          lVocLiveBtn.setAttribute('data-learner-teach-live', 'vocab');
+          add(tdAct, doc.createTextNode(' '), lVocLiveBtn);
+        } else if (st.key === 'literacy_scaffolds' && st.items && st.items.length) {
+          var lSpLiveBtn = navButton('Teach spelling live', 'packets-spelling-teach.html#words=' + encodeURIComponent(st.items.slice(0, 12).join(',')) + '&learners=' + encodeURIComponent(lCodeSafe));
+          lSpLiveBtn.setAttribute('data-learner-teach-live', 'spelling');
+          add(tdAct, doc.createTextNode(' '), lSpLiveBtn);
+          var lMoLiveBtn = navButton('Peel morphemes live', 'packets-morphology-teach.html#words=' + encodeURIComponent(st.items.slice(0, 12).join(',')) + '&learners=' + encodeURIComponent(lCodeSafe));
+          lMoLiveBtn.setAttribute('data-learner-teach-live', 'morphology');
+          add(tdAct, doc.createTextNode(' '), lMoLiveBtn);
+        } else if (st.key === 'comp:echoread' || st.key === 'comp:evidencejump' || String(st.key || '').indexOf('read_along_comp:') === 0 || st.key === 'maze_context') {
+          var lFlLiveBtn = navButton('Teach fluency live', 'packets-fluency-teach.html#learners=' + encodeURIComponent(lCodeSafe));
+          lFlLiveBtn.setAttribute('data-learner-teach-live', 'fluency');
+          add(tdAct, doc.createTextNode(' '), lFlLiveBtn);
+        } else if (st.key === 'comp:sentence_routine' || st.key === 'comp:diag_seq_anchor') {
+          var lSeLiveBtn = navButton('Teach sentences live', 'packets-sentence-teach.html#learners=' + encodeURIComponent(lCodeSafe));
+          lSeLiveBtn.setAttribute('data-learner-teach-live', 'sentence');
+          add(tdAct, doc.createTextNode(' '), lSeLiveBtn);
         }
         add(tr, tdTitle, tdTargets, tdCue, tdAct);
         add(lTbody, tr);
@@ -6697,7 +7897,7 @@
         applySessionSearch(sessionSearch.value);
       });
       sessionSearch.addEventListener('keydown', function (ev) {
-        if (ev && ev.key === 'Escape' && sessionSearch.value) {
+        if (ev && !ev.isComposing && ev.keyCode !== 229 && ev.key === 'Escape' && sessionSearch.value) {
           ev.preventDefault();
           sessionSearch.value = '';
           applySessionSearch('');
@@ -7023,7 +8223,7 @@
         if (!created || !created.session) return '';
         resultsVaultSession = created.session;
         var locked = vault.lock(bundleNow(), resultsVaultSession);
-        var name = (state.sample ? 'sample-' : '') + 'results-all__' + today() + '.locked.json';
+        var name = (state.sample ? 'sample-' : '') + 'results-all__' + today() + '.locked' + '.json';
         if (saveFile(name, JSON.stringify(locked), 'application/json')) {
           unsavedEdits = false;
           if (created.recoveryCode) showResultsRecoveryCode(created.recoveryCode);
@@ -8864,10 +10064,11 @@
       say(model.learners[next].label + ', student ' + (next + 1) + ' of ' + model.learners.length + '.');
     }
     doc.addEventListener('keydown', function (ev) {
-      if (!ev || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var t = ev.target;
       var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (t && t.closest && t.closest('[role="dialog"]')) return;
       if (state.screen !== 'results') return;
       var targetSearch = state.view === 'learner' ? $('session-search') : $('group-search');
       if (!targetSearch || targetSearch.disabled || targetSearch.hidden || (targetSearch.closest && targetSearch.closest('[hidden]'))) return;

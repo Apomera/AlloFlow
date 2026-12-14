@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const sourcePath = path.join(process.cwd(), 'stem_lab', 'stem_tool_fisherlab.js');
 const publicPath = path.join(process.cwd(), 'desktop/web-app', 'public', 'stem_lab', 'stem_tool_fisherlab.js');
@@ -23,7 +24,7 @@ describe('Fisher Lab active panel accessibility', () => {
 
   it('keeps selected-region scope visible inside every non-Maine section', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const main = source.slice(source.indexOf('// ─── Main render'), source.indexOf("tab === 'home' ? homeTab()"));
+    const main = sliceBetween(source, '// ─── Main render', "tab === 'home' ? homeTab()");
 
     expect(main).toContain('var activeSectionScope = getCoreSectionScope(tab, region)');
     expect(main).toContain("activeSectionScope.visible ? h('aside'");
@@ -38,7 +39,7 @@ describe('Fisher Lab active panel accessibility', () => {
 
   it('labels the regulations provenance note and opens official sources securely', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const regs = source.slice(source.indexOf('function regsTab()'), source.indexOf('// ─── LICENSE LADDER tab'));
+    const regs = sliceBetween(source, 'function regsTab()', '// ─── LICENSE LADDER tab');
 
     expect(regs).toContain("'data-fisherlab-regulation-provenance': regulationProvenance.status");
     expect(regs).toContain("'data-fisherlab-regulation-reviewed-on': regulationProvenance.reviewedOn");
@@ -50,7 +51,7 @@ describe('Fisher Lab active panel accessibility', () => {
 
   it('uses the regional gear action in both pointer and keyboard controls', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const sim = source.slice(source.indexOf('function simTab()'), source.indexOf('function headingToCompass'));
+    const sim = sliceBetween(source, 'function simTab()', 'function headingToCompass');
 
     expect(sim).toContain('var trapActionLabel = getCoreTrapActionLabel(region)');
     expect(sim).toContain("trapActionLabel + ' (H)'");
@@ -61,7 +62,7 @@ describe('Fisher Lab active panel accessibility', () => {
 
   it('contains keyboard focus inside every simulator dialog with one shared handler', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const sim = source.slice(source.indexOf('function simTab()'), source.indexOf('function chartTab()'));
+    const sim = sliceBetween(source, 'function simTab()', 'function chartTab()');
     const handler = source.slice(
       source.indexOf('function handleSimulatorDialogKeyDown'),
       source.indexOf('function recordObservation')
@@ -136,9 +137,9 @@ describe('Fisher Lab active panel accessibility', () => {
 
   it('restores the simulator launcher after every simulator exit', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const refs = source.slice(source.indexOf('var canvasRef = useRef(null)'), source.indexOf('var expandHook = useState(false)'));
-    const stop = source.slice(source.indexOf('function stopSim()'), source.indexOf('var activeSimRegionRef = useRef(region)'));
-    const sim = source.slice(source.indexOf('function simTab()'), source.indexOf('function chartTab()'));
+    const refs = sliceBetween(source, 'var canvasRef = useRef(null)', 'var expandHook = useState(false)');
+    const stop = sliceBetween(source, 'function stopSim()', 'var activeSimRegionRef = useRef(region)');
+    const sim = sliceBetween(source, 'function simTab()', 'function chartTab()');
 
     expect(refs).toContain('var simLaunchRef = useRef(null)');
     expect(sim.split('ref: savedVoyageCheckpoint ? null : simLaunchRef').length - 1).toBe(2);
@@ -150,7 +151,7 @@ describe('Fisher Lab active panel accessibility', () => {
 
   it('restores canvas focus after traffic decisions without masking the result announcement', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const sim = source.slice(source.indexOf('function simTab()'), source.indexOf('function chartTab()'));
+    const sim = sliceBetween(source, 'function simTab()', 'function chartTab()');
     const resolverAt = source.indexOf('function resolveSimulatorTrafficChoice(action)');
     const resolverEnd = source.indexOf('\n    function ', resolverAt + 1);
     const resolver = resolverAt < 0 ? '' : source.slice(resolverAt, resolverEnd);
@@ -179,7 +180,7 @@ describe('Fisher Lab active panel accessibility', () => {
 
   it('keeps the traffic overlay and decision card reachable in short simulator stages', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const sim = source.slice(source.indexOf('function simTab()'), source.indexOf('function chartTab()'));
+    const sim = sliceBetween(source, 'function simTab()', 'function chartTab()');
     const traffic = sim.slice(
       sim.indexOf("activeTraffic ? h('section'"),
       sim.indexOf('activeFish ? (function()')
@@ -207,7 +208,7 @@ describe('Fisher Lab active panel accessibility', () => {
     expect(shouldIgnoreCoreRepeatedKey('p', false)).toBe(false);
 
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const onKeyDown = source.slice(source.indexOf('function onKeyDown(e)'), source.indexOf('function onKeyUp(e)'));
+    const onKeyDown = sliceBetween(source, 'function onKeyDown(e)', 'function onKeyUp(e)');
     const repeatGuardAt = onKeyDown.indexOf('shouldIgnoreCoreRepeatedKey(pressedKey, e.repeat)');
     const keyStateAt = onKeyDown.indexOf('keys[pressedKey] = true');
 
@@ -219,13 +220,13 @@ describe('Fisher Lab active panel accessibility', () => {
 
   it('gives every held helm control pointer, keyboard, assistive-tech, and blur release parity', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const sim = source.slice(source.indexOf('function simTab()'), source.indexOf('function headingToCompass'));
-    const handlers = sim.slice(sim.indexOf('function setHeldControl'), sim.indexOf('function toggleSimulatorPause'));
+    const sim = sliceBetween(source, 'function simTab()', 'function headingToCompass');
+    const handlers = sliceBetween(sim, 'function setHeldControl', 'function toggleSimulatorPause');
     const touch = sim.slice(
       sim.indexOf("h('div', { className: 'fl-sim-touch'"),
       sim.indexOf('activeFishing ? (function()')
     );
-    const controlDefinitions = touch.slice(touch.indexOf('['), touch.indexOf('].map(function(control)'));
+    const controlDefinitions = sliceBetween(touch, '[', '].map(function(control)');
 
     expect((controlDefinitions.match(/\{ key:/g) || [])).toHaveLength(5);
     expect(controlDefinitions).toContain("{ key: 'arrowleft', label: 'Turn port'");
@@ -256,8 +257,8 @@ describe('Fisher Lab active panel accessibility', () => {
 
   it('returns focus to the simulator canvas when the toolbar resumes a voyage', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const sim = source.slice(source.indexOf('function simTab()'), source.indexOf('function headingToCompass'));
-    const toggle = sim.slice(sim.indexOf('function toggleSimulatorPause()'), sim.indexOf('function restartCoreMission()'));
+    const sim = sliceBetween(source, 'function simTab()', 'function headingToCompass');
+    const toggle = sliceBetween(sim, 'function toggleSimulatorPause()', 'function restartCoreMission()');
     const resumeBranchAt = toggle.indexOf('if (!nextPaused)');
     const queueAt = toggle.indexOf('setTimeout(function()');
     const focusAt = toggle.indexOf('focusCoreElement(canvasRef)');
@@ -275,13 +276,13 @@ describe('Fisher Lab active panel accessibility', () => {
 
   it('exposes saved motion, caption, and text preferences in the active lab UI', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    const bar = source.slice(source.indexOf('function accessibilityBar()'), source.indexOf('var TABS = ['));
-    const sim = source.slice(source.indexOf('function simTab()'), source.indexOf('function headingToCompass'));
+    const bar = sliceBetween(source, 'function accessibilityBar()', 'var TABS = [');
+    const sim = sliceBetween(source, 'function simTab()', 'function headingToCompass');
     const captions = sim.slice(
       sim.indexOf("h('div', { className: 'fl-sim-log'"),
       sim.indexOf("h('div', { className: 'fl-sim-touch'")
     );
-    const root = source.slice(source.indexOf('var activeTabEntry = TABS.find'), source.indexOf("tab === 'home' ? homeTab()"));
+    const root = sliceBetween(source, 'var activeTabEntry = TABS.find', "tab === 'home' ? homeTab()");
 
     expect(bar).toContain("className: 'fl-accessibility-controls'");
     expect(bar).toContain(`'aria-label': __alloT('stem.fisherlab.a11y_accessibility_preferences', 'Accessibility preferences')`);

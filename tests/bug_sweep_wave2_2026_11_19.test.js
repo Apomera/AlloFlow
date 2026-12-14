@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const read = (rel) => readFileSync(resolve(process.cwd(), rel), 'utf8');
 
@@ -13,8 +14,8 @@ const adventureSrc = read('view_adventure_source.jsx');
 const personaSrc = read('view_persona_chat_source.jsx');
 
 describe('Bug sweep wave 2 (Wave A): Teacher Dashboard analytics, surveys, and filters', () => {
-  const start = teacherSrc.indexOf('const _tdNormalizeSurveyList =');
-  const end = teacherSrc.indexOf('\n};', teacherSrc.indexOf('avgAdventureLevel: Number')) + 3;
+  const start = indexOfOrThrow(teacherSrc, 'const _tdNormalizeSurveyList =');
+  const end = indexOfOrThrow(teacherSrc, '\n};', { from: indexOfOrThrow(teacherSrc, 'avgAdventureLevel: Number') }) + 3;
   const teacherHelpers = new Function(
     teacherSrc.slice(start, end) + '\nreturn { _tdNormalizeSurveyList, _tdSurveyConstructScore, _tdEvaluateQuizForStudent, calculateAnalyticsMetrics };'
   )();
@@ -88,17 +89,14 @@ describe('Bug sweep wave 2 (Wave A): Teacher Dashboard analytics, surveys, and f
 });
 
 describe('Bug sweep wave 2 (Wave A): Submission Inbox grading, fallback, and CSV/diff hygiene', () => {
-  const start = inboxSrc.indexOf('var SI_RESPONSE_MANIFEST_SCHEMA_VERSION = 1;');
-  const end = inboxSrc.indexOf('function siAutoGradesFromKeys(');
-  const helperEnd = end > start ? end : inboxSrc.indexOf('function siSubmissionTitle(');
   // Extract core pure helpers via the compiled module on a minimal window stub
   const loadInboxHelpers = () => {
-    const helperStart = inboxSrc.indexOf('var SI_RESPONSE_MANIFEST_SCHEMA_VERSION = 1;');
-    const helperStop = inboxSrc.indexOf('function siFormatAssessmentSnapshotText(');
-    const reportStart = inboxSrc.indexOf('function siAssessmentReport(');
-    const reportStop = inboxSrc.indexOf('function siAssessmentAutoSummary(');
-    const pureStart = inboxSrc.indexOf('function siNormQuizType(');
-    const pureStop = inboxSrc.indexOf('function siAssessmentGrade(');
+    const helperStart = indexOfOrThrow(inboxSrc, 'var SI_RESPONSE_MANIFEST_SCHEMA_VERSION = 1;');
+    const helperStop = indexOfOrThrow(inboxSrc, 'function siFormatAssessmentSnapshotText(');
+    const reportStart = indexOfOrThrow(inboxSrc, 'function siAssessmentReport(');
+    const reportStop = indexOfOrThrow(inboxSrc, 'function SiAssessmentReport(', { from: reportStart });
+    const pureStart = indexOfOrThrow(inboxSrc, 'function siNormQuizType(');
+    const pureStop = indexOfOrThrow(inboxSrc, 'function siAssessmentGrade(');
     const extraStubs = `
       var SI_ASSESSMENT_REVIEW_TYPES = ['short-answer', 'self-explanation', 'reasoning', 'reflection'];
       function siIsTfType(v) { return /^(?:true-?false|tf)$/i.test(String(v || '')); }

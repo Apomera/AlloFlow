@@ -2231,8 +2231,11 @@ async function _latexToOmml(latex, opts) {
             tryAt(0);
           });
         }
-        const _dynImport = new Function("u", "return import(u)");
-        const mod = await _dynImport("https://cdn.jsdelivr.net/npm/mathml2omml@0.5.0/+esm");
+        const _ommlUrl = "https://cdn.jsdelivr.net/npm/mathml2omml@0.5.0/+esm";
+        const mod = await import(
+          /* webpackIgnore: true */
+          _ommlUrl
+        );
         const mml2omml = mod.mml2omml || mod.default && mod.default.mml2omml || mod.default;
         if (typeof mml2omml !== "function") throw new Error("mathml2omml export shape unexpected");
         return { mml2omml };
@@ -3602,9 +3605,10 @@ function _htmlToDocxSpec(html) {
     if (el.getAttribute && el.getAttribute("aria-hidden") === "true") return true;
     if (upperTag === "INPUT" && String(el.getAttribute("type") || "").toLowerCase() === "hidden") return true;
     if (upperTag === "SVG" && el.closest && el.closest(".alloflow-inline-chart")) return true;
+    const cls = el.className && String(el.className) || "";
+    if (upperTag === "A" && (/\b(?:allo-)?skip-link\b/i.test(cls) || /^#(?:main-content|main|content|a11y-report-main)$/i.test(String(el.getAttribute("href") || "").trim()) && /^\s*skip\s+to\b/i.test(String(el.textContent || "")))) return true;
     if (SKIP[upperTag]) return true;
     if (el.getAttribute && el.getAttribute("contenteditable") === "false" && !(el.hasAttribute && (el.hasAttribute("data-allo-page-break") || el.hasAttribute("data-allo-section-break") || el.hasAttribute("data-allo-toc"))) && !(el.querySelector && el.querySelector(".alloflow-venn-card, .alloflow-cs-strip, input, select, textarea"))) return true;
-    const cls = el.className && String(el.className) || "";
     return _CHROME_CLS_RE.test(cls);
   };
   const _mathReadableText = (mathEl) => {
@@ -5713,6 +5717,14 @@ function _altFmtXhtmlFromHtml(html, opts) {
         }
       });
     });
+    d.querySelectorAll("li[role]").forEach((li) => {
+      const r = String(li.getAttribute("role") || "").trim().toLowerCase();
+      if (r === "doc-footnote" || r === "doc-endnote") {
+        li.removeAttribute("role");
+        const sec = li.closest && li.closest("section");
+        if (sec && !sec.hasAttribute("role")) sec.setAttribute("role", "doc-endnotes");
+      }
+    });
     d.querySelectorAll('link[rel~="stylesheet"][href]').forEach((link) => {
       const href = String(link.getAttribute("href") || "").trim();
       if (/^(?:https?:)?\/\//i.test(href)) link.remove();
@@ -5771,7 +5783,7 @@ function _altFmtXhtmlFromHtml(html, opts) {
     });
     xhtml = new XMLSerializer().serializeToString(d.documentElement).replace(/\sxmlns="([^"]+)"(?=[^<>]*\sxmlns="\1")/g, "");
   } catch (_) {
-    xhtml = String(html).replace(/<br>/g, "<br/>").replace(/<hr>/g, "<hr/>").replace(/<img([^>]*[^/])>/g, "<img$1/>").replace(/&nbsp;/g, "&#160;");
+    xhtml = String(html).replace(/(<li\b[^>]*?)\s+role=(["'])\s*doc-(?:footnote|endnote)\s*\2/gi, "$1").replace(/<br>/g, "<br/>").replace(/<hr>/g, "<hr/>").replace(/<img([^>]*[^/])>/g, "<img$1/>").replace(/&nbsp;/g, "&#160;");
   }
   if (!/^<html\b[^>]*\sxmlns=/i.test(xhtml)) xhtml = xhtml.replace(/^<html\b/i, '<html xmlns="http://www.w3.org/1999/xhtml"');
   return xhtml.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "");
@@ -9474,6 +9486,10 @@ var imgs=root.querySelectorAll('img');
 for(var i=0;i<imgs.length;i++){if(isExcl(imgs[i],exclF)||hasExclAnc(imgs[i],root,exclF))continue;var alt=String(imgs[i].getAttribute('alt')||'').replace(/[\\u00a0\\s]+/g,' ').trim();if(alt)extras.push('img-alt:'+alt);}
 var tbls=root.querySelectorAll('table');
 for(var j=0;j<tbls.length;j++){if(isExcl(tbls[j],exclF)||hasExclAnc(tbls[j],root,exclF))continue;var aria=String(tbls[j].getAttribute('aria-label')||'').replace(/[\\u00a0\\s]+/g,' ').trim();if(aria)extras.push('table-label:'+aria);}
+var svgs=root.querySelectorAll('svg');
+for(var si=0;si<svgs.length;si++){var sv=svgs[si];if(sv.parentNode&&sv.parentNode.closest&&sv.parentNode.closest('svg'))continue;if(hasExclAnc(sv,root,exclF)||sv.hasAttribute('hidden')||sv.getAttribute('aria-hidden')==='true')continue;var st=sv.querySelector('title');var sa=String(sv.getAttribute('aria-label')||(st?st.textContent:'')||'').replace(/[\\u00a0\\s]+/g,' ').trim();if(sa)extras.push('svg-alt:'+sa);}
+var maths=root.querySelectorAll('math');
+for(var mi=0;mi<maths.length;mi++){var me=maths[mi];if(me.parentNode&&me.parentNode.closest&&me.parentNode.closest('math'))continue;if(hasExclAnc(me,root,exclF)||me.hasAttribute('hidden')||me.getAttribute('aria-hidden')==='true')continue;var ma=String(me.getAttribute('aria-label')||me.getAttribute('alttext')||'').replace(/[\\u00a0\\s]+/g,' ').trim();if(ma)extras.push('math-alt:'+ma);}
 }
 return extras.length?(prose+'\\n---MEDIA---\\n'+extras.join('\\n')):prose;
 }
@@ -10687,6 +10703,7 @@ function PdfAuditView(props) {
       setLastTaggedValidation(null);
       setVeraPdfResult(null);
       setVeraPdfAutoSkipped(null);
+      setVisualQaResult(null);
       _selectTaggedArtifact(null);
       _setLastTaggedDelivery(null);
       if (_clearedPriorReview) {
@@ -11369,6 +11386,22 @@ function PdfAuditView(props) {
     } catch (_) {
     }
   }, [pdfAutoVeraPdf]);
+  const [pdfAutoVisualQa, setPdfAutoVisualQa] = useState(() => {
+    try {
+      return localStorage.getItem("alloflow_pdf_auto_visual_qa") !== "false";
+    } catch (_) {
+      return true;
+    }
+  });
+  React.useEffect(() => {
+    try {
+      localStorage.setItem("alloflow_pdf_auto_visual_qa", String(pdfAutoVisualQa));
+    } catch (_) {
+    }
+  }, [pdfAutoVisualQa]);
+  const [visualQaBusy, setVisualQaBusy] = useState(false);
+  const [visualQaResult, setVisualQaResult] = useState(null);
+  const _visualQaGenerationRef = useRef(0);
   const [pdfUaPart, setPdfUaPart] = useState(() => {
     try {
       return localStorage.getItem("alloflow_pdfua_part") === "2" ? 2 : 1;
@@ -11395,7 +11428,9 @@ function PdfAuditView(props) {
     _taggedArtifactGenerationRef.current = ticket.generation;
     _lastTaggedBytesRef.current = ticket.bytes;
     _veraPdfValidationGenerationRef.current += 1;
+    _visualQaGenerationRef.current += 1;
     setVeraPdfBusy(false);
+    setVisualQaBusy(false);
     return ticket;
   };
   const _currentTaggedArtifactTicket = () => ({
@@ -11419,12 +11454,75 @@ function PdfAuditView(props) {
   const _renderTaggedArtifactTicket = _currentTaggedArtifactTicket();
   const _currentTaggedValidation = _viewValidationMatchesHtml(lastTaggedValidation, pdfFixResult && pdfFixResult.accessibleHtml) && _viewTaggedArtifactProofMatches(lastTaggedValidation, _renderTaggedArtifactTicket) ? lastTaggedValidation : null;
   const _currentVeraPdfResult = _currentTaggedValidation ? _viewTaggedArtifactProofMatches(veraPdfResult, _renderTaggedArtifactTicket) ? veraPdfResult : _currentTaggedValidation.veraPdf || null : null;
+  const _currentVisualQaResult = _currentTaggedValidation ? _viewTaggedArtifactProofMatches(visualQaResult, _renderTaggedArtifactTicket) ? visualQaResult : _currentTaggedValidation.aiVisualQa || null : null;
+  const _formatVisualQaPages = (pageNumbers) => {
+    if (_docPipeline && typeof _docPipeline.formatVisualQaPageRanges === "function") {
+      return _docPipeline.formatVisualQaPageRanges(pageNumbers);
+    }
+    const nums = Array.from(new Set(
+      (Array.isArray(pageNumbers) ? pageNumbers : []).map((n) => Math.floor(Number(n))).filter((n) => Number.isSafeInteger(n) && n >= 1)
+    )).sort((a, b) => a - b);
+    if (!nums.length) return "";
+    const runs = [];
+    let start = nums[0], prev = nums[0];
+    for (let i = 1; i < nums.length; i += 1) {
+      if (nums[i] === prev + 1) {
+        prev = nums[i];
+        continue;
+      }
+      runs.push(start === prev ? String(start) : start + "\u2013" + prev);
+      start = prev = nums[i];
+    }
+    runs.push(start === prev ? String(start) : start + "\u2013" + prev);
+    return runs.join(", ");
+  };
+  const _runExportedPdfVisualQa = async (ticket, validation, sourceHtml, opts) => {
+    const _inspect = _docPipeline && _docPipeline.inspectRenderedPdfVisualQa;
+    if (typeof _inspect !== "function" || !_taggedArtifactTicketIsCurrent(ticket)) return null;
+    const _auto = !!(opts && opts.auto);
+    if (_auto) {
+      const _ti = _docPipeline && typeof _docPipeline.geminiThrottleInfo === "function" ? _docPipeline.geminiThrottleInfo() : null;
+      if (_ti && (_ti.recentlyThrottled || _ti.storming)) return null;
+    }
+    const _op = ++_visualQaGenerationRef.current;
+    const _valGen = _taggedValidationGenerationRef.current;
+    const _src = String(sourceHtml == null ? "" : sourceHtml);
+    const _isCurrent = () => !!(_op === _visualQaGenerationRef.current && _valGen === _taggedValidationGenerationRef.current && _taggedArtifactTicketIsCurrent(ticket) && String(pdfFixResultRef.current && pdfFixResultRef.current.accessibleHtml || "") === _src);
+    setVisualQaBusy(true);
+    if (!_auto) setVisualQaResult(null);
+    try {
+      const _res = await _inspect(ticket.bytes, _src, { maxPages: "auto" });
+      if (!_isCurrent()) return null;
+      if (!_res) {
+        if (!_auto) setVisualQaResult(_viewAttachTaggedArtifactProof({ error: "AI Vision QA unavailable (configure a vision-capable AI backend or check connection)." }, ticket));
+        return null;
+      }
+      const _vbh = await _sha256OfBytes(ticket.bytes);
+      if (!_isCurrent()) return null;
+      const _withHash = { ..._res, bytesHash: _vbh };
+      const _liveVal = _lastTaggedValidationRef.current || validation;
+      if (_liveVal) {
+        const _patched = _viewPatchBoundValidation(_liveVal, { aiVisualQa: _withHash, aiVisualQaBytesHash: _vbh });
+        setLastTaggedValidation(_viewAttachTaggedArtifactProof(_patched, ticket));
+      }
+      setVisualQaResult(_viewAttachTaggedArtifactProof({ ..._withHash }, ticket));
+      return _withHash;
+    } catch (e) {
+      if (_isCurrent() && !_auto) {
+        setVisualQaResult(_viewAttachTaggedArtifactProof({ error: String(e && e.message || e) }, ticket));
+      }
+      return null;
+    } finally {
+      if (_op === _visualQaGenerationRef.current) setVisualQaBusy(false);
+    }
+  };
   React.useEffect(() => {
     const ticket = _currentTaggedArtifactTicket();
     if (!lastTaggedValidation || _viewValidationMatchesHtml(lastTaggedValidation, pdfFixResult && pdfFixResult.accessibleHtml) && _viewTaggedArtifactProofMatches(lastTaggedValidation, ticket)) return;
     setLastTaggedValidation(null);
     setVeraPdfResult(null);
     setVeraPdfAutoSkipped(null);
+    setVisualQaResult(null);
     _selectTaggedArtifact(null);
     _setLastTaggedDelivery(null);
   }, [lastTaggedValidation, pdfFixResult && pdfFixResult.accessibleHtml]);
@@ -11474,6 +11572,7 @@ function PdfAuditView(props) {
       _setLastTaggedDelivery(null);
       setLastTaggedValidation(null);
       setVeraPdfResult(null);
+      setVisualQaResult(null);
       const _typesetValidation = await _viewBindValidationToHtml({
         fileName: pendingPdfFile?.name || "document.pdf",
         pdfUa1Checks: _result && _result.pdfUa1Checks || null,
@@ -11501,6 +11600,10 @@ function PdfAuditView(props) {
       }
       safeDownloadBlob(new Blob([taggedBytes], { type: "application/pdf" }), _viewRemediationBaseName(pendingPdfFile?.name) + (_sanitized ? "-tagged-clean.pdf" : "-tagged-typeset.pdf"));
       _setLastTaggedDelivery({ withheld: false });
+      if (pdfAutoVisualQa) {
+        void _runExportedPdfVisualQa(_typesetArtifact, _typesetValidation, _typesetSourceHtml, { auto: true }).catch(() => {
+        });
+      }
       const _s = _result && _result.summary || {};
       if (_s.typesetFont) {
         addToast("\u{1F233} " + (t("toasts.typeset_unicode_font") || "Non-Latin text detected \u2014 embedded ") + _s.typesetFont.family + (t("toasts.typeset_unicode_font2") || " so the PDF keeps the real characters (script: ") + _s.typesetFont.script + ").", "info");
@@ -11638,6 +11741,7 @@ function PdfAuditView(props) {
       _setLastTaggedDelivery(null);
       setLastTaggedValidation(null);
       setVeraPdfResult(null);
+      setVisualQaResult(null);
       const _boundTaggedValidation = await _viewBindValidationToHtml({
         fileName: pendingPdfFile?.name || "document.pdf",
         title,
@@ -11687,6 +11791,10 @@ function PdfAuditView(props) {
       safeDownloadBlob(blob, (pendingPdfFile?.name || "document").replace(/\.pdf$/i, "") + "-tagged.pdf");
       _setLastTaggedDelivery({ withheld: false });
       _exportDiag("Tagged PDF export delivered");
+      if (pdfAutoVisualQa) {
+        void _runExportedPdfVisualQa(_taggedArtifact, _boundTaggedValidation, _tagSourceHtml, { auto: true }).catch(() => {
+        });
+      }
       const _rpt = [];
       if (_autoRestoreLine) _rpt.push(_autoRestoreLine);
       if (ocrTextLayer && typeof ocrTextLayer.coveragePct === "number" && (ocrTextLayer.coveragePct < 100 || ocrTextLayer.nonLatinDropped)) {
@@ -14012,6 +14120,14 @@ function PdfAuditView(props) {
       if (!_reauditIsCurrent()) return { ok: false, score: null, stale: true, verificationState: "unavailable" };
       const _freshBinding = await _viewCreateVerificationHtmlBinding(newHtml, _docPipeline);
       if (!_reauditIsCurrent()) return { ok: false, score: null, stale: true, verificationState: "unavailable" };
+      let _freshAiTriage = null;
+      if (_wvOk && _weaOk && Array.isArray(_wea.reviewFindings) && _wea.reviewFindings.length > 0 && _docPipeline && typeof _docPipeline.preTriageEqualAccessPrompts === "function") {
+        const _ti = typeof _docPipeline.geminiThrottleInfo === "function" ? _docPipeline.geminiThrottleInfo() : null;
+        if (!(_ti && (_ti.recentlyThrottled || _ti.storming))) {
+          _freshAiTriage = await _safeAudit(() => _docPipeline.preTriageEqualAccessPrompts(newHtml, _wea.reviewFindings, { signal: _reauditSignal }));
+          if (!_reauditIsCurrent()) return { ok: false, score: null, stale: true, verificationState: "unavailable" };
+        }
+      }
       const _curFix = pdfFixResultRef.current;
       let _applied = !!(_reauditIsCurrent() && _curFix && _curFix.accessibleHtml === newHtml);
       let _verification = _deriveVerificationState({ ai: _wv, axe: _wa, equalAccess: _wea, pdfUaSelfCheck: "not-run" });
@@ -14061,6 +14177,7 @@ function PdfAuditView(props) {
           axeAudit: _waOk ? _wa : null,
           axeViolations: _waOk ? _wa.totalViolations : null,
           secondEngineAudit: _weaOk ? _wea : null,
+          aiReviewTriage: _freshAiTriage || null,
           verificationCoverage: _verification.coverage,
           verificationState: _verification.verificationState,
           executionState: _verification.executionState || "unavailable",
@@ -20673,11 +20790,12 @@ Return ONLY JSON:
         const postExportValidator = cached && cached.postExportValidator ? cached.postExportValidator : null;
         const roundTrip = cached && cached.roundTrip ? cached.roundTrip : null;
         const veraPdf = cached && cached.veraPdf ? cached.veraPdf : null;
+        const aiVisualQa = cached && cached.aiVisualQa ? cached.aiVisualQa : null;
         const rawReportHtml = _docPipeline.generateAccessibilityReportHtml(
           pdfFixResult,
           pdfAuditResult,
           checks,
-          { fileName: pendingPdfFile?.name || "document.pdf", postExportValidator, roundTrip, veraPdf }
+          { fileName: pendingPdfFile?.name || "document.pdf", postExportValidator, roundTrip, veraPdf, aiVisualQa }
         );
         const html = _viewSanitizeMarkupForExport(rawReportHtml, _docPipeline);
         const blob = new Blob([html], { type: "text/html;charset=utf-8" });
@@ -20828,7 +20946,29 @@ Return ONLY JSON:
         className: "mt-1.5 block font-bold text-emerald-700 hover:underline disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 rounded"
       },
       veraPdfFixing ? "\u23F3 " + (t("pdf_audit.verapdf.applying_fixes") || "Applying veraPDF auto-fixes (validate, repair, then check again)...") : "\u{1F527} " + (t("pdf_audit.verapdf.autofix") || "Auto-fix remaining issues (veraPDF closed loop)")
-    ), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-600 italic mt-1" }, t("pdf_audit.verapdf.disclaimer") || "Independent open-source validation \u2014 not a legal accessibility certificate; human review still recommended."))), (() => {
+    ), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-600 italic mt-1" }, t("pdf_audit.verapdf.disclaimer") || "Independent open-source validation \u2014 not a legal accessibility certificate; human review still recommended."))), _currentTaggedValidation && _lastTaggedBytesRef.current && _docPipeline && typeof _docPipeline.inspectRenderedPdfVisualQa === "function" && /* @__PURE__ */ React.createElement("div", { className: "mt-1 mx-2 px-3 py-2 text-xs border border-sky-200 rounded-lg bg-sky-50/50" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        disabled: visualQaBusy,
+        "data-help-ignore": "true",
+        onClick: () => {
+          const _vArt = _currentTaggedArtifactTicket();
+          const _vVal = _lastTaggedValidationRef.current;
+          const _vHtml = String(pdfFixResultRef.current && pdfFixResultRef.current.accessibleHtml || "");
+          if (!_taggedArtifactTicketIsCurrent(_vArt) || !_viewValidationMatchesHtml(_vVal, _vHtml) || !_viewTaggedArtifactProofMatches(_vVal, _vArt)) return;
+          void _runExportedPdfVisualQa(_vArt, _vVal, _vHtml, { auto: false });
+        },
+        className: "font-bold text-sky-800 hover:underline disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 rounded"
+      },
+      visualQaBusy ? "\u23F3 Running AI Visual QA on rendered PDF pages\u2026" : "\u{1F441}\uFE0F AI Visual QA \u2014 Inspect Rendered PDF Pages"
+    ), /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-1.5 mt-1 text-[10px] text-slate-600 cursor-pointer", title: "When on, AlloFlow renders the exported tagged PDF pages after download and runs a non-blocking AI Visual QA check for page breaks, cropping, and image alt-text accuracy." }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: pdfAutoVisualQa, onChange: (e) => setPdfAutoVisualQa(e.target.checked), className: "mt-0.5 rounded", "aria-label": "Auto-run AI Visual QA after Tagged PDF export" }), /* @__PURE__ */ React.createElement("span", null, "Auto-run AI Visual QA after Tagged PDF export (page breaks, cropping & photo alt-text)")), _currentVisualQaResult && _currentVisualQaResult.error && /* @__PURE__ */ React.createElement("p", { className: "text-amber-700 mt-1" }, _currentVisualQaResult.error), _currentVisualQaResult && !_currentVisualQaResult.error && /* @__PURE__ */ React.createElement("div", { className: "mt-1.5 space-y-1 text-[11px] text-slate-700" }, /* @__PURE__ */ React.createElement("p", { className: "font-bold text-sky-900" }, (() => {
+      const _insp = _currentVisualQaResult.pagesInspected || 0;
+      const _tot = _currentVisualQaResult.totalPdfPages || _currentVisualQaResult.totalPages || _insp;
+      const _sampled = _tot > _insp;
+      const _pgStr = Array.isArray(_currentVisualQaResult.pageNumbersInspected) && _currentVisualQaResult.pageNumbersInspected.length ? _formatVisualQaPages(_currentVisualQaResult.pageNumbersInspected) : "";
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, _currentVisualQaResult.status === "issues-found" ? "\u26A0\uFE0F" : "\u2705", " AI Visual QA (", _currentVisualQaResult.status || "checked", ") \u2014 ", _sampled ? `${_insp} of ${_tot} rendered pages (${_currentVisualQaResult.samplingStrategy || "stratified"}${_pgStr ? `: pp. ${_pgStr}` : ""})` : `${_insp} rendered page(s)`, Number.isSafeInteger(_currentVisualQaResult.imagesChecked) ? `, ${_currentVisualQaResult.imagesChecked} image(s) checked` : "");
+    })()), _currentVisualQaResult.layoutSummary && /* @__PURE__ */ React.createElement("p", null, _currentVisualQaResult.layoutSummary), _currentVisualQaResult.altTextSummary && /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("strong", null, "Alt-text visual check:"), " ", _currentVisualQaResult.altTextSummary), Array.isArray(_currentVisualQaResult.findings) && _currentVisualQaResult.findings.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "list-disc pl-4 space-y-0.5" }, _currentVisualQaResult.findings.slice(0, 8).map((vf, vi) => /* @__PURE__ */ React.createElement("li", { key: vi }, /* @__PURE__ */ React.createElement("strong", null, "Page ", vf.page || "all", " \xB7 ", vf.area || "visual", " (", vf.severity || "info", "):"), " ", vf.finding, vf.suggestion ? ` \u2014 ${vf.suggestion}` : ""))), /* @__PURE__ */ React.createElement("p", { className: "text-[10px] text-slate-600 italic" }, "Advisory AI pre-screen \u2014 not a legal certificate or replacement for human visual review."))), (() => {
       const td = _currentTaggedValidation && _currentTaggedValidation.roundTrip && _currentTaggedValidation.roundTrip.textDiff;
       if (!pdfFixResult || !pdfFixResult.accessibleHtml) return null;
       const sourceText = pdfFixResult.sourceText || typeof window !== "undefined" && (window.__lastGroundTruthPageMap || []).map((p) => p && p.text).filter(Boolean).join("\n\n") || "";
@@ -21118,6 +21258,18 @@ Return ONLY JSON:
           },
           validation: {
             pdfUA: veraPdfTrail,
+            visualQa: _currentTaggedValidation && _currentTaggedValidation.aiVisualQa && !_currentTaggedValidation.aiVisualQa.error && shippedFingerprint && _currentTaggedValidation.aiVisualQaBytesHash === shippedFingerprint ? {
+              advisory: true,
+              status: _currentTaggedValidation.aiVisualQa.status || "checked",
+              pagesInspected: _currentTaggedValidation.aiVisualQa.pagesInspected || 0,
+              totalPdfPages: _currentTaggedValidation.aiVisualQa.totalPdfPages || _currentTaggedValidation.aiVisualQa.totalPages || _currentTaggedValidation.aiVisualQa.pagesInspected || 0,
+              ...Array.isArray(_currentTaggedValidation.aiVisualQa.pageNumbersInspected) && _currentTaggedValidation.aiVisualQa.pageNumbersInspected.length ? { pageNumbersInspected: _currentTaggedValidation.aiVisualQa.pageNumbersInspected } : {},
+              ..._currentTaggedValidation.aiVisualQa.samplingStrategy ? { samplingStrategy: _currentTaggedValidation.aiVisualQa.samplingStrategy } : {},
+              imagesChecked: _currentTaggedValidation.aiVisualQa.imagesChecked || 0,
+              findingCount: Array.isArray(_currentTaggedValidation.aiVisualQa.findings) ? _currentTaggedValidation.aiVisualQa.findings.length : 0,
+              inspectedAt: _currentTaggedValidation.aiVisualQa.inspectedAt || null,
+              bytesHash: { algo: "SHA-256", hash: _currentTaggedValidation.aiVisualQaBytesHash }
+            } : null,
             note: veraPdfTrail && !veraPdfTrail.error ? "Independent ISO 14289-1 (PDF/UA-1) verdict on the shipped bytes from the open-source reference validator (veraPDF). Authoritative at the PDF level and independent of the content score above \u2014 a high content score does not by itself imply PDF/UA conformance. Not a legal accessibility certificate; human review (alt-text quality, reading order) still recommended." : _veraStale ? 'A prior veraPDF verdict exists but was computed on a DIFFERENT set of bytes than the PDF fingerprinted here (new tagged bytes were produced after validating), so it is withheld to avoid misrepresenting the shipped artifact. Re-run "Independently validate with veraPDF" on the shipped PDF before claiming conformance.' : 'No independent veraPDF / PDF-UA validation verdict was recorded for the shipped PDF. The scores above are AlloFlow self-checks plus the AI/axe content audit \u2014 NOT an ISO 14289-1 conformance verdict. Run "Independently validate with veraPDF" (or validate externally in veraPDF / PAC 2024) before claiming conformance.'
           },
           remediation: {

@@ -1414,7 +1414,7 @@
         autocomplete: 'off',
         'data-cir-input': '',
         on: {
-          keydown: function (ev) { if (ev.key === 'Enter' && submitBtn && !submitBtn.disabled) { ev.preventDefault(); submitBtn.click(); } },
+          keydown: function (ev) { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && !ev.repeat && submitBtn && !submitBtn.disabled) { ev.preventDefault(); submitBtn.click(); } },
         },
       });
       submitBtn = el('button', {
@@ -1839,7 +1839,7 @@
         class: 'stem-num-input',
         autocomplete: 'off',
         'data-dat-input': '',
-        on: { keydown: function (ev) { if (ev.key === 'Enter' && submitBtn && !submitBtn.disabled) { ev.preventDefault(); submitBtn.click(); } } },
+        on: { keydown: function (ev) { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && !ev.repeat && submitBtn && !submitBtn.disabled) { ev.preventDefault(); submitBtn.click(); } } },
       });
       submitBtn = el('button', {
         type: 'button',
@@ -2989,7 +2989,7 @@
           class: 'stem-num-input',
           autocomplete: 'off',
           'data-frc-input': '',
-          on: { keydown: function (ev) { if (ev.key === 'Enter' && submitBtn && !submitBtn.disabled) { ev.preventDefault(); submitBtn.click(); } } },
+          on: { keydown: function (ev) { if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229 && !ev.repeat && submitBtn && !submitBtn.disabled) { ev.preventDefault(); submitBtn.click(); } } },
         });
         submitBtn = el('button', {
           type: 'button',

@@ -34,6 +34,14 @@ function DbqPanel(props) {
     setDbqCustomEssayFocus
   } = props;
   const isEmbedded = embedMode === "lesson-map";
+  const tr = (key, fallback) => {
+    try {
+      const v = typeof t === "function" ? t(key) : "";
+      if (typeof v === "string" && v && v !== key) return v;
+    } catch (_) {
+    }
+    return fallback;
+  };
   const pfx = idPrefix || (isEmbedded ? "lm-" : "");
   const [localModeTick, setLocalModeTick] = React.useState(0);
   if (!isEmbedded && (!expandedTools || !expandedTools.includes("dbq"))) return null;
@@ -151,7 +159,7 @@ function DbqPanel(props) {
         const dbqVisionOk = _spAiKindUsable("vision", callGeminiVision);
         if (!file || !aiTextAvailable || !dbqVisionOk) return;
         if (Number(file.size) > 20 * 1024 * 1024) {
-          addToast && addToast(t("dbq.ocr_file_too_large") || "File is too large for OCR (max 20 MB).", "error");
+          addToast && addToast(tr("dbq.ocr_file_too_large", "File is too large for OCR (max 20 MB)."), "error");
           e.target.value = "";
           return;
         }
@@ -159,7 +167,7 @@ function DbqPanel(props) {
         try {
           const reader = new FileReader();
           reader.onerror = () => {
-            addToast && addToast(t("errors.file_read_failed") + (reader.error?.message || (t("dbq.unable_to_read_image") || "Unable to read image")), "error");
+            addToast && addToast(t("errors.file_read_failed") + (reader.error?.message || tr("dbq.unable_to_read_image", "Unable to read image")), "error");
           };
           reader.onload = async () => {
             try {
@@ -209,12 +217,12 @@ function DbqPanel(props) {
               addToast && addToast(t("toasts.extracting_clipboard"), "info");
               const blob = await item.getType(imageType);
               if (Number(blob.size) > 20 * 1024 * 1024) {
-                addToast && addToast(t("dbq.ocr_clipboard_too_large") || "Clipboard image is too large for OCR (max 20 MB).", "error");
+                addToast && addToast(tr("dbq.ocr_clipboard_too_large", "Clipboard image is too large for OCR (max 20 MB)."), "error");
                 return;
               }
               const reader = new FileReader();
               reader.onerror = () => {
-                addToast && addToast(t("errors.file_read_failed") + (reader.error?.message || (t("dbq.unable_to_read_clipboard_image") || "Unable to read clipboard image")), "error");
+                addToast && addToast(t("errors.file_read_failed") + (reader.error?.message || tr("dbq.unable_to_read_clipboard_image", "Unable to read clipboard image")), "error");
               };
               reader.onload = async () => {
                 try {
@@ -275,7 +283,7 @@ function DbqPanel(props) {
         if (!hasSourceOrAnalysis && activeDbqMode === "custom") {
           const customDocs = document.getElementById(pfx + "dbq-custom-docs")?.value?.trim() || "";
           if (!customDocs) {
-            if (addToast) addToast(t("dbq.need_custom_docs_hint") || "Paste or import at least one document in Teacher Docs first.", "info");
+            if (addToast) addToast(tr("dbq.need_custom_docs_hint", "Paste or import at least one document in Teacher Docs first."), "info");
             return;
           }
           handleGenerate("dbq", null, false, customDocs);
@@ -285,7 +293,7 @@ function DbqPanel(props) {
           const teacherLinks = document.getElementById(pfx + "dbq-teacher-links")?.value?.trim() || "";
           const focusTopic = document.getElementById(pfx + "dbq-focus-topic")?.value?.trim() || "";
           if (!teacherLinks) {
-            if (addToast) addToast(t("dbq.need_teacher_links_hint") || "Paste at least one article URL in Teacher Links first.", "info");
+            if (addToast) addToast(tr("dbq.need_teacher_links_hint", "Paste at least one article URL in Teacher Links first."), "info");
             return;
           }
           handleGenerate("dbq", null, false, focusTopic || teacherLinks);
@@ -294,7 +302,7 @@ function DbqPanel(props) {
         if (!hasSourceOrAnalysis && activeDbqMode === "search") {
           const focusTopic = document.getElementById(pfx + "dbq-focus-topic")?.value?.trim() || "";
           if (!focusTopic) {
-            if (addToast) addToast(t("dbq.need_search_topic_hint") || "Enter a focus topic in Web-Enhanced mode to find archive documents first.", "info");
+            if (addToast) addToast(tr("dbq.need_search_topic_hint", "Enter a focus topic in Web-Enhanced mode to find archive documents first."), "info");
             return;
           }
           handleGenerate("dbq", null, false, focusTopic);

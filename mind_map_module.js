@@ -1266,6 +1266,13 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
     var onClose = props.onClose || function () {};
     var addToast = props.addToast || function () {};
     var t = props.t || function (k) { return k; };
+    var tr = function (key, fallback) {
+      try {
+        var v = typeof t === 'function' ? t(key) : '';
+        if (typeof v === 'string' && v && v !== key) return v;
+      } catch (_) {}
+      return fallback;
+    };
     var hostHistory = Array.isArray(props.history) ? props.history : [];
     var currentLesson = props.currentLesson || null;
     var inLiveSession = !!props.inLiveSession;
@@ -2846,7 +2853,7 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
     function importAlignmentGraphFile(file) {
       if (!file || !onImportAlignmentGraph) return;
       if (Number(file.size) > MAX_ALIGNMENT_IMPORT_BYTES) {
-        addToast(t('alignment_graph.toast_too_large') || 'That graph file is too large. Open an AlloFlow alignment export smaller than 2 MB.', 'error');
+        addToast(tr('alignment_graph.toast_too_large', 'That graph file is too large. Open an AlloFlow alignment export smaller than 2 MB.'), 'error');
         return;
       }
       var reader = new FileReader();
@@ -2874,13 +2881,13 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
           });
           setShowAlignmentGraph(true);
           setShowOutline(false);
-          addToast(t('alignment_graph.toast_opened') || 'Alignment graph opened read-only.', 'success');
+          addToast(tr('alignment_graph.toast_opened', 'Alignment graph opened read-only.'), 'success');
         } catch (e) {
-          addToast(t('alignment_graph.toast_invalid') || 'Could not open that alignment graph. Export a valid AlloFlow graph JSON file.', 'error');
+          addToast(tr('alignment_graph.toast_invalid', 'Could not open that alignment graph. Export a valid AlloFlow graph JSON file.'), 'error');
         }
       };
-      reader.onerror = function () { addToast(t('alignment_graph.toast_unreadable') || 'Could not read that alignment graph file.', 'error'); };
-      reader.onabort = function () { addToast(t('alignment_graph.toast_unreadable') || 'Could not read that alignment graph file.', 'error'); };
+      reader.onerror = function () { addToast(tr('alignment_graph.toast_unreadable', 'Could not read that alignment graph file.'), 'error'); };
+      reader.onabort = function () { addToast(tr('alignment_graph.toast_unreadable', 'Could not read that alignment graph file.'), 'error'); };
       reader.readAsText(file);
     }
 
@@ -3422,8 +3429,98 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
       h('div', { style: { padding: 12, borderTop: '1px solid #e2e8f0', display: 'flex', gap: 8 } },
         h('button', { type: 'button', onClick: function () {
           try {
-            var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
-            var docLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en';
+            var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+            var sanitizeHtml = function (rawDocHtml) {
+              var raw = String(rawDocHtml == null ? '' : rawDocHtml);
+              var failClosed = function () {
+                return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; connect-src \'none\'; base-uri \'none\'; form-action \'none\';"><meta name="referrer" content="no-referrer"><title>Unit Outline</title></head><body><pre>' + esc(raw) + '</pre></body></html>';
+              };
+              if (typeof DOMParser !== 'function') return failClosed();
+              try {
+                var doc = new DOMParser().parseFromString(raw, 'text/html');
+                if (!doc || !doc.documentElement) return failClosed();
+                var FORBIDDEN_TAGS = /^(?:script|iframe|frame|frameset|object|embed|applet|base|link|noscript|template|svg|math|foreignobject|animate|animatemotion|animatetransform|set|discard|use|portal|marquee)$/;
+                var sanitizeCss = function (cssText) {
+                  var s = String(cssText || '');
+                  for (var pass = 0; pass < 6; pass++) {
+                    var prev = s;
+                    s = s.replace(/\/\*[\s\S]*?\*\//g, '')
+                      .replace(/\\([0-9a-f]{1,6})\s?/gi, function (_, hex) { var cp = parseInt(hex, 16); return (cp > 0 && cp < 0x110000) ? String.fromCodePoint(cp) : ''; })
+                      .replace(/\\([^\r\n\f0-9a-f])/gi, '$1')
+                      .replace(/@import\b[^;]*(?:;|$)/gi, '')
+                      .replace(/expression\s*\([^()]*\)/gi, '')
+                      .replace(/expression\s*\([^)]*$/gi, '')
+                      .replace(/-moz-binding\s*:[^;]*(?:;|$)/gi, '')
+                      .replace(/behavior\s*:[^;]*(?:;|$)/gi, '')
+                      .replace(/(?:-[a-z]+-)?image-set\s*\([^()]*\)/gi, 'none')
+                      .replace(/(?:-[a-z]+-)?image-set\s*\([^)]*$/gi, 'none')
+                      .replace(/url\s*\([^()]*\)/gi, 'none')
+                      .replace(/url\s*\([^)]*$/gi, 'none')
+                      .replace(/(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)/gi, '');
+                    if (s === prev) break;
+                  }
+                  if (/@import|expression\s*\(|-moz-binding|behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg)|(?:-[a-z]+-)?image-set\s*\(/i.test(s)) return '';
+                  return s.replace(/</g, '\\3c ');
+                };
+                var all = Array.prototype.slice.call(doc.querySelectorAll('*'));
+                for (var i = 0; i < all.length; i++) {
+                  var el = all[i];
+                  if (!el || !el.parentNode) continue;
+                  var kids = Array.prototype.slice.call(el.childNodes || []);
+                  for (var ki = 0; ki < kids.length; ki++) {
+                    var ch = kids[ki];
+                    if (ch.nodeType === 4) el.replaceChild(doc.createTextNode(ch.nodeValue || ''), ch);
+                    else if (ch.nodeType === 8 || ch.nodeType === 7) el.removeChild(ch);
+                  }
+                  var tag = String(el.tagName || '').toLowerCase();
+                  if (FORBIDDEN_TAGS.test(tag)) { el.parentNode.removeChild(el); continue; }
+                  if (tag === 'style') {
+                    if (doc.body && doc.body.contains(el)) { el.parentNode.removeChild(el); continue; }
+                    el.textContent = sanitizeCss(el.textContent || '');
+                  } else if (tag === 'meta') {
+                    var heq = String(el.getAttribute('http-equiv') || '').trim().toLowerCase();
+                    var mn = String(el.getAttribute('name') || '').trim().toLowerCase();
+                    if (heq === 'content-security-policy' || (!el.hasAttribute('charset') && mn !== 'viewport' && mn !== 'referrer')) {
+                      el.parentNode.removeChild(el);
+                      continue;
+                    }
+                  }
+                  var attrs = Array.prototype.slice.call(el.attributes || []);
+                  for (var j = 0; j < attrs.length; j++) {
+                    var an = String(attrs[j].name || '').trim().toLowerCase();
+                    var av = String(attrs[j].value || '');
+                    var compact = av.replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '').toLowerCase();
+                    if (/^on/.test(an) || an === 'srcdoc' || an === 'formaction' || an === 'xlink:href' || an === 'xmlns:xlink' || an === 'ping' || an === 'background') {
+                      el.removeAttribute(attrs[j].name);
+                      continue;
+                    }
+                    if (an === 'style') {
+                      var safeSt = sanitizeCss(av);
+                      if (!safeSt || /@import|expression\s*\(|-moz-binding|behavior\s*:|(?:javascript|vbscript)\s*:|data\s*:|(?:-[a-z]+-)?image-set\s*\(/i.test(safeSt)) el.removeAttribute(attrs[j].name);
+                      else if (safeSt !== av) el.setAttribute(attrs[j].name, safeSt);
+                      continue;
+                    }
+                    if (/^(?:href|src|action|data|poster|cite|longdesc|srcset)$/.test(an)) {
+                      if (tag === 'a' && an === 'href' && /^(?:https?:\/\/|mailto:|#)/i.test(compact)) {
+                        el.setAttribute('rel', 'noopener noreferrer');
+                      } else {
+                        el.removeAttribute(attrs[j].name);
+                      }
+                    }
+                  }
+                }
+                if (doc.head) {
+                  var cspMeta = doc.createElement('meta');
+                  cspMeta.setAttribute('http-equiv', 'Content-Security-Policy');
+                  cspMeta.setAttribute('content', "default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none';");
+                  doc.head.insertBefore(cspMeta, doc.head.firstChild);
+                }
+                return '<!doctype html>' + doc.documentElement.outerHTML;
+              } catch (_) {
+                return failClosed();
+              }
+            };
+            var docLang = String((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').replace(/[^\w-]/g, '') || 'en';
             var docDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|fa|he|iw|ur|ps|sd|yi|ckb|dv|ug)(?:-|$)/i.test(docLang) ? 'rtl' : 'ltr';
             var rows = outline.order.map(function (nid, idx) {
               var node = nodeById[nid]; if (!node) return '';
@@ -3436,12 +3533,12 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
             try { popup = window.open('', '_blank', 'width=760,height=840'); } catch (_) { popup = null; }
             if (popup && popup.document) {
               try { popup.opener = null; } catch (_) {}
-              popup.document.open(); popup.document.write(html); popup.document.close();
+              popup.document.open(); popup.document.write(sanitizeHtml(html)); popup.document.close();
               try { popup.focus(); popup.print(); } catch (_) {}
               return;
             }
             if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
-              var u = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+              var u = URL.createObjectURL(new Blob([sanitizeHtml(html)], { type: 'text/html;charset=utf-8' }));
               var a = document.createElement('a'); a.href = u; a.download = 'throughline-unit-outline.html';
               document.body.appendChild(a); try { a.click(); } finally { a.remove(); }
               setTimeout(function () { try { URL.revokeObjectURL(u); } catch (_) {} }, 1500);
@@ -3456,10 +3553,10 @@ Place "lesson-plan" LAST in a lesson's resources when it is a full teaching bloc
             var txt = 'UNIT OUTLINE — ' + (unit.title || 'Untitled') + (unit.essentialQuestion ? ' (“' + unit.essentialQuestion + '”)' : '') + '\n\n' +
               outline.order.map(function (nid, i) { var n = nodeById[nid]; var it = n && resolveLesson(n.lessonId); return (i + 1) + '. ' + (it ? (it.title || typeLabel(it.type)) : 'Planned lesson') + (it ? '  [' + typeLabel(it.type) + ']' : ''); }).join('\n');
             if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') {
-              Promise.resolve(window.alloCopyText(txt)).then(function (ok) { addToast(ok !== false ? (t('throughline.copied') || 'Outline copied') : (t('throughline.copy_failed') || 'Copy failed'), ok !== false ? 'success' : 'error'); }, function () { addToast(t('throughline.copy_failed') || 'Copy failed', 'error'); });
+              Promise.resolve(window.alloCopyText(txt)).then(function (ok) { addToast(ok !== false ? tr('throughline.copied', 'Outline copied') : tr('throughline.copy_failed', 'Copy failed'), ok !== false ? 'success' : 'error'); }, function () { addToast(tr('throughline.copy_failed', 'Copy failed'), 'error'); });
             } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-              Promise.resolve(navigator.clipboard.writeText(txt)).then(function () { addToast(t('throughline.copied') || 'Outline copied', 'success'); }, function () { addToast(t('throughline.copy_failed') || 'Copy failed', 'error'); });
-            } else { addToast(t('throughline.copy_failed') || 'Copy failed', 'error'); }
+              Promise.resolve(navigator.clipboard.writeText(txt)).then(function () { addToast(tr('throughline.copied', 'Outline copied'), 'success'); }, function () { addToast(tr('throughline.copy_failed', 'Copy failed'), 'error'); });
+            } else { addToast(tr('throughline.copy_failed', 'Copy failed'), 'error'); }
           },
           style: { flex: 1, padding: '7px', borderRadius: 8, border: '1px solid #cbd5e1', background: '#fff', fontWeight: 700, fontSize: 12, cursor: 'pointer', color: '#334155' } },
           '📋 ' + (t('throughline.copy') || 'Copy'))

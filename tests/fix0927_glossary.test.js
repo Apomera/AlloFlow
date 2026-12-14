@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Glossary review fixes (2026-09-27). Env vars swap in scratch copies so the
 // suite can be mutation-checked against pre-fix code.
@@ -18,12 +19,14 @@ const { glossaryMediaProps } = require('./helpers/glossary_media_fixture.cjs');
 const noop = () => {};
 let GH, PhaseN, Dispatcher, glossaryBranch;
 
-const memoStart = ANTI.indexOf('  const latestGlossary = React.useMemo(');
+const memoStart = indexOfOrThrow(ANTI, '  const latestGlossary = React.useMemo(', { file: 'AlloFlowANTI.txt' });
 const helperStart = ANTI.indexOf('  const _findRelatedHistoryItem =');
-const memoRegion = ANTI.slice(helperStart >= 0 && helperStart < memoStart ? helperStart : memoStart, ANTI.indexOf('  const isClozeComplete', memoStart));
+const regionStart = helperStart !== -1 && helperStart < memoStart ? helperStart : memoStart;
+const regionEnd = indexOfOrThrow(ANTI, '  const isClozeComplete', { file: 'AlloFlowANTI.txt', from: memoStart });
+const memoRegion = ANTI.slice(regionStart, regionEnd);
 const hostLatestGlossary = (history, generatedContent) => new Function('React', 'history', 'generatedContent', 'warnLog',
   memoRegion + '\nreturn latestGlossary;')({ useMemo: fn => fn() }, history, generatedContent, noop);
-const hostResolver = () => new Function(memoRegion.slice(0, memoRegion.indexOf('  const latestGlossary')) + '\nreturn typeof _findRelatedHistoryItem === "function" ? _findRelatedHistoryItem : null;')();
+const hostResolver = () => new Function(memoRegion.slice(0, indexOfOrThrow(memoRegion, '  const latestGlossary', { file: 'AlloFlowANTI.txt' })) + '\nreturn typeof _findRelatedHistoryItem === "function" ? _findRelatedHistoryItem : null;')();
 
 beforeAll(() => {
   window.React = React;
@@ -184,7 +187,7 @@ describe('G3: cloud glossary output is normalized like the local path', () => {
     const GLOSSARY_IN_TEXT_RULES = new Function(DISPATCH.match(/const GLOSSARY_IN_TEXT_RULES = [^\n]+/)[0] + '; return GLOSSARY_IN_TEXT_RULES;')();
     // 2026-12-08: the branch also reads module-level one-liners (the JSON.parse reviver, whose absence the branch's own parse
     // catch swallows, and the language-name helpers). Run the real definitions, cut from the same source.
-    const moduleLine = name => { const at = DISPATCH.indexOf('const ' + name + ' = '); if (at < 0) throw new Error('generate_dispatcher_source.jsx: ' + name + ' definition was not found'); return DISPATCH.slice(at, DISPATCH.indexOf('\n', at)); };
+    const moduleLine = name => sliceBetween(DISPATCH, 'const ' + name + ' = ', '\n', { file: 'generate_dispatcher_source.jsx', label: name });
     const moduleLines = ['_GD_SAFE_JSON_REVIVER', '_generationLanguageName', '_isEnglishLanguageName'].map(moduleLine).join('\n') + '\n';
     // Its last step (quote language) reads handleGenerate's source-resolution locals: resolve the typed source with the real resolver.
     const _selectedSource = Dispatcher.resolveGenerationSource({ type: 'glossary', textOverride: 'Source.', inputText: '', history: [], config: {} });

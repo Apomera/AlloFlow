@@ -4,19 +4,19 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from './helpers/host_source.js';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const host = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
 const generationSource = readFileSync(resolve(process.cwd(), 'generation_helpers_source.jsx'), 'utf8');
-const privacyStart = host.indexOf('// BEGIN GENERATION_DIAGNOSTIC_PRIVACY');
-const privacyEnd = host.indexOf('// END GENERATION_DIAGNOSTIC_PRIVACY');
-if (privacyStart < 0 || privacyEnd < privacyStart) throw new Error('Production diagnostic privacy section was not found');
+const privacyStart = indexOfOrThrow(host, '// BEGIN GENERATION_DIAGNOSTIC_PRIVACY', { file: 'AlloFlowANTI.txt' });
+const privacyBlock = sliceBetween(host, '// BEGIN GENERATION_DIAGNOSTIC_PRIVACY', '// END GENERATION_DIAGNOSTIC_PRIVACY', { file: 'AlloFlowANTI.txt' });
 // The section words its safe summaries through the host's module-level t() shim, declared
 // earlier in the file (window.__alloT once the app has rendered, else the string fallback or
 // undefined, so each `t(key) || 'English'` yields the English summary). Run the real shim with it.
-const shimStart = host.indexOf('function t(key, paramsOrFallback, maybeParams) {');
-const shimEnd = host.indexOf('\nfunction _upgradeAIBackend() {', shimStart);
-if (shimStart < 0 || shimEnd < 0 || shimStart > privacyStart) throw new Error('Production module-level t() shim was not found');
-const privacySource = host.slice(shimStart, shimEnd) + '\n' + host.slice(privacyStart, privacyEnd);
+const shimStart = indexOfOrThrow(host, 'function t(key, paramsOrFallback, maybeParams) {', { file: 'AlloFlowANTI.txt' });
+if (shimStart > privacyStart) throw new Error('Production module-level t() shim was not found');
+const shimBlock = sliceBetween(host, 'function t(key, paramsOrFallback, maybeParams) {', '\nfunction _upgradeAIBackend() {', { file: 'AlloFlowANTI.txt' });
+const privacySource = shimBlock + '\n' + privacyBlock;
 
 loadAlloModule('generation_helpers_module.js');
 const GenerationHelpers = window.AlloModules.GenerationHelpers;
@@ -38,12 +38,7 @@ const buildFullPackDiagnostic = (fullPackRun, observability = {}) =>
     ...diagnosticDeps,
     metricsSnapshot: () => observability,
   });
-const extractCompactor = marker => {
-  const start = host.indexOf(marker);
-  const end = host.indexOf('  useEffect(() => {', start);
-  if (start < 0 || end < start) throw new Error(`Production compactor was not found: ${marker}`);
-  return host.slice(start, end);
-};
+const extractCompactor = marker => sliceBetween(host, marker, '  useEffect(() => {', { file: 'AlloFlowANTI.txt', label: marker });
 const compactorSource = [
   extractCompactor('  const _alloCompactRunDeps = () => ({'),
   extractCompactor('  const _compactFullPackRunForStorage = (run, diagnosticsOnly = false) =>'),
@@ -166,9 +161,7 @@ describe('generation diagnostic privacy', () => {
   });
 
   it('Blueprint export sanitizes raw failure text and omits row/resource identifiers', () => {
-    const start = host.indexOf('  const buildSanitizedBlueprintDiagnostic = () => {');
-    const end = host.indexOf('  const _copySanitizedDiagnostic', start);
-    const source = host.slice(start, end);
+    const source = sliceBetween(host, '  const buildSanitizedBlueprintDiagnostic = () => {', '  const _copySanitizedDiagnostic', { file: 'AlloFlowANTI.txt' });
     expect(source).toContain('_alloDiagnosticReason(row.failReason)');
     expect(source).toContain('_alloDiagnosticResourceType(row.tool)');
     expect(source).toContain('_alloDiagnosticRunId(blueprintExecutionResult.runId');
@@ -300,9 +293,7 @@ describe('generation diagnostic privacy', () => {
     expect(fullPack.groups['group-1'].planPayload).toBeNull();
     expect(JSON.stringify(fullPack)).not.toMatch(/SENTINEL_FP_/);
   });  it('aggregate runtime metrics accept only bounded counters and timing fields', () => {
-    const metricsStart = host.indexOf('const ALLO_GENERATION_METRICS = (() => {');
-    const metricsEnd = host.indexOf('const ALLO_WORKSPACE_RECOVERY_NAMESPACE', metricsStart);
-    const metricsSource = host.slice(metricsStart, metricsEnd);
+    const metricsSource = sliceBetween(host, 'const ALLO_GENERATION_METRICS = (() => {', 'const ALLO_WORKSPACE_RECOVERY_NAMESPACE', { file: 'AlloFlowANTI.txt' });
     const storage = new Map();
     const localStorage = {
       getItem: key => storage.get(key) || null,

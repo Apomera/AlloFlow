@@ -4,27 +4,20 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from './helpers/host_source.js';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const { createSession } = createRequire(import.meta.url)('../reader_support_drafts.js');
 
 let Context;
 const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
-const handlerStart = shell.indexOf('  const openReadingArtifact = ');
-const handlerEnd = shell.indexOf('  const handleCreateAdaptedCompanion = ', handlerStart);
-if (handlerStart < 0 || handlerEnd < 0) throw new Error('Original reader handlers could not be found');
-const handlerSource = shell.slice(handlerStart, handlerEnd);
+const handlerSource = sliceBetween(shell, '  const openReadingArtifact = ', '  const handleCreateAdaptedCompanion = ', { file: 'AlloFlowANTI.txt' });
 // Based on's effective choice is computed by the host (Automatic = the source in use outside a unit).
-const ruleStart = shell.indexOf('  const _alloReadingSourceChoice = () =>');
-if (ruleStart < 0) throw new Error('Based on rule could not be found');
-const ruleSource = shell.slice(ruleStart, shell.indexOf('\n', ruleStart) + 1);
+const ruleSource = sliceBetween(shell, '  const _alloReadingSourceChoice = () =>', '\n', { file: 'AlloFlowANTI.txt', includeEnd: true });
 // Handlers moved to host_handlers_source.jsx word their messages through that module's translator
 // shim (_alloW2T, top of the file): the real shim, cut from the module.
 const handlersModule = readFileSync('host_handlers_source.jsx', 'utf8').replace(/\r\n/g, '\n');
-const shimVar = handlersModule.indexOf('var _alloW2PropT = null;');
-const shimFn = handlersModule.indexOf('function _alloW2T(key, fallback, params) {');
-const shimEnd = handlersModule.indexOf('\n}\n', shimFn);
-if (shimVar < 0 || shimFn < 0 || shimEnd < 0) throw new Error('host_handlers_source.jsx: _alloW2T shim not found');
-const w2tSource = handlersModule.slice(shimVar, handlersModule.indexOf('\n', shimVar) + 1) + handlersModule.slice(shimFn, shimEnd + 3);
+const w2tSource = sliceBetween(handlersModule, 'var _alloW2PropT = null;', '\n', { file: 'host_handlers_source.jsx', includeEnd: true })
+  + sliceBetween(handlersModule, 'function _alloW2T(key, fallback, params) {', '\n}\n', { file: 'host_handlers_source.jsx', includeEnd: true });
 const buildHandlers = new Function('deps', `
   ${w2tSource}
   const {

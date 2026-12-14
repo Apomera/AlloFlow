@@ -165,6 +165,9 @@
   font-size: 0.86rem;
   opacity: 0.85;
 }
+.vt-board-tools { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+body.vt-text-lg .vt-word { font-size: clamp(2.8rem, 7.5vw, 4.4rem); }
+body.vt-text-lg .vt-prompt, body.vt-text-lg .vt-meaning { font-size: 1.35rem; }
 body.vt-board-mode .top,
 body.vt-board-mode .foot,
 body.vt-board-mode .vt-hide-board {

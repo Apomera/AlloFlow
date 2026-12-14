@@ -4,20 +4,18 @@ import { readFileSync } from './helpers/host_source.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const host = readFileSync('AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
-const start = host.indexOf('  const glossaryHealthTaskRef =');
-const middle = host.indexOf('  const fetchReplacementSuggestion =', start);
-const effect = host.indexOf('  useEffect(() => {', middle);
-const end = host.indexOf('  const resilientJsonParse =', effect);
+const start = indexOfOrThrow(host, '  const glossaryHealthTaskRef =', { file: 'AlloFlowANTI.txt' });
+const middle = indexOfOrThrow(host, '  const fetchReplacementSuggestion =', { from: start, file: 'AlloFlowANTI.txt' });
+const effect = indexOfOrThrow(host, '  useEffect(() => {', { from: middle, file: 'AlloFlowANTI.txt' });
+const end = indexOfOrThrow(host, '  const resilientJsonParse =', { from: effect, file: 'AlloFlowANTI.txt' });
 // Handlers moved to host_handlers_source.jsx word their messages through that module's translator
 // shim (_alloW2T, top of the file): the real shim, cut from the module.
 const handlersModule = readFileSync('host_handlers_source.jsx', 'utf8').replace(/\r\n/g, '\n');
-const shimVar = handlersModule.indexOf('var _alloW2PropT = null;');
-const shimFn = handlersModule.indexOf('function _alloW2T(key, fallback, params) {');
-const shimEnd = handlersModule.indexOf('\n}\n', shimFn);
-if (shimVar < 0 || shimFn < 0 || shimEnd < 0) throw new Error('host_handlers_source.jsx: _alloW2T shim not found');
-const w2t = handlersModule.slice(shimVar, handlersModule.indexOf('\n', shimVar) + 1) + handlersModule.slice(shimFn, shimEnd + 3);
+const w2t = sliceBetween(handlersModule, 'var _alloW2PropT = null;', '\n', { file: 'host_handlers_source.jsx', includeEnd: true })
+  + sliceBetween(handlersModule, 'function _alloW2T(key, fallback, params) {', '\n}\n', { file: 'host_handlers_source.jsx', includeEnd: true });
 const useHealth = new Function('React', 'scope', w2t + 'with (scope) { ' + host.slice(start, middle) + host.slice(effect, end) + '; return runGlossaryHealthCheck; }');
 const deferred = () => { let resolve; const promise = new Promise(yes => { resolve = yes; }); return { promise, resolve }; };
 let cleanup;

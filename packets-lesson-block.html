@@ -13,7 +13,11 @@
 <link rel="stylesheet" href="packets-make.css">
 <link rel="stylesheet" href="packets-lesson-block.css">
 <script src="packets-page.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_family_note.js" defer></script>
 <script src="packets_handoff.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_docx.js" defer></script>
 <script src="packets_lesson_block.js" defer></script>
 </head>
 <body>
@@ -58,6 +62,7 @@
         <ul id="lb-radar-list" class="lb-radar-list"></ul>
         <div class="actions">
           <button type="button" class="btn btn-primary" id="lb-build-auto-firmup">Build auto firm-up block from waiting items</button>
+          <button type="button" class="btn" id="lb-print-firmup-sheet">Print firm-up clipboard sheet (.html)</button>
         </div>
       </div>
       <div class="field">
@@ -71,6 +76,11 @@
       <div class="field">
         <label for="lb-learners">Small-group code name(s) (1–6 code names, comma-separated — leave out real names)</label>
         <input type="text" id="lb-learners" maxlength="200" autocomplete="off" spellcheck="false" placeholder="BlueFox, RedPanda, GreenOwl">
+        <div class="actions">
+          <button type="button" class="btn" id="lb-import-roster">Pick code names from Class / Classroom file (.json)</button>
+          <input type="file" id="lb-roster-file" accept=".json,application/json" hidden aria-label="Class or Google Classroom codename roster file">
+        </div>
+        <div id="lb-roster-chips" class="lb-chip-tray" hidden role="group" aria-label="Click code names to select up to 6 students for this lesson block"></div>
       </div>
       <div class="field">
         <label for="lb-words">Optional focus words to carry into Spelling &amp; Vocabulary studios (comma-separated)</label>
@@ -83,7 +93,9 @@
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="lb-start">Start lesson block</button>
+        <a class="btn" id="lb-build-quiz" href="packets-quiz-export.html">Build Exit Ticket Quiz</a>
         <button type="button" class="btn" id="lb-print-plan">Download sub-ready plan (.html)</button>
+        <button type="button" class="btn" id="lb-print-plan-docx">Download Word plan (.docx)</button>
         <button type="button" class="btn" id="lb-save-plan">Save reusable plan (.json)</button>
         <button type="button" class="btn" id="lb-load-plan">Open saved plan (.json)</button>
         <input type="file" id="lb-plan-file" accept=".json,application/json" hidden aria-label="Saved Lesson Block plan file">
@@ -103,7 +115,10 @@
           <span id="lb-progress-badge" class="lb-badge">Step 1 of 4</span>
           <span id="lb-total-badge" class="lb-badge lb-badge-soft">20 min total</span>
         </div>
-        <button type="button" class="btn" id="lb-board-toggle" aria-pressed="false">Board mode (B)</button>
+        <div class="lb-board-tools">
+          <button type="button" class="btn" id="lb-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="lb-board-toggle" aria-pressed="false">Board mode (B)</button>
+        </div>
       </div>
 
       <div class="lb-runner-card" role="region" aria-live="polite" aria-label="Active lesson block step">
@@ -118,6 +133,7 @@
           <div class="lb-controls">
             <button type="button" class="btn btn-primary" id="lb-timer-toggle">Start timer (T)</button>
             <button type="button" class="btn" id="lb-timer-reset">Reset step timer</button>
+            <label class="ack"><input type="checkbox" id="lb-sound-chime"> <span>Soft bell at 00:00</span></label>
           </div>
         </div>
 
@@ -131,7 +147,7 @@
 
         <ul id="lb-step-list" class="lb-step-list" aria-label="Lesson block checklist"></ul>
 
-        <p class="lb-kbd-hint">Keys: <code>T</code> start/pause timer · <code>Space</code> mark step done &amp; advance · <code>B</code> Board mode</p>
+        <p class="lb-kbd-hint">Keys: <code>T</code> start/pause timer · <code>Space</code> mark step done &amp; advance · <code>B</code>/<code>Esc</code> Board mode</p>
       </div>
 
       <div class="actions">
@@ -148,30 +164,66 @@
       <h3>Leave a mark in Results</h3>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="lb-save-csv">Save block log (.csv)</button>
+        <button type="button" class="btn" id="lb-copy-summary">Copy block summary (code names)</button>
         <button type="button" class="btn" id="lb-open-results">Open in Add up results</button>
+        <a class="btn" id="lb-done-build-quiz" href="packets-quiz-export.html">Build Exit Ticket Quiz</a>
         <button type="button" class="btn" id="lb-send-drive">Send to Google Drive / Sheets</button>
       </div>
 
       <h3>Keep or reuse this plan</h3>
       <div class="actions">
+        <button type="button" class="btn btn-primary" id="lb-done-zip">Download MTSS Evidence Packet (.zip)</button>
+        <button type="button" class="btn" id="lb-done-receipt">Download intervention log receipt (.html)</button>
+        <button type="button" class="btn" id="lb-done-receipt-docx">Download Word MTSS log (.docx)</button>
         <button type="button" class="btn" id="lb-done-print">Download sub-ready plan (.html)</button>
+        <button type="button" class="btn" id="lb-done-print-docx">Download Word plan (.docx)</button>
+        <button type="button" class="btn" id="lb-done-family-note">Download Family Practice Slip (.html)</button>
+        <label for="lb-family-lang" class="small">Family slip language:</label>
+        <select id="lb-family-lang" aria-label="Optional home language for family practice slip">
+          <option value="">English only</option>
+        </select>
         <button type="button" class="btn" id="lb-done-save-plan">Save reusable plan (.json)</button>
         <button type="button" class="btn" id="lb-run-again">Run another block</button>
       </div>
       <p id="lb-done-status" class="hint" role="status" aria-live="polite"></p>
     </section>
 
-    <p class="actions lb-hide-board">
-      <a class="btn" href="packets-spelling-teach.html">Teach Spelling</a>
-      <a class="btn" href="packets-vocab-teach.html">Teach Vocabulary</a>
-      <a class="btn" href="packets-fluency-teach.html">Teach Fluency</a>
-      <a class="btn" href="packets-sentence-teach.html">Teach Sentences</a>
-      <a class="btn" href="packets-math-teach.html">Teach Math Facts</a>
-      <a class="btn" href="packets-place-value-teach.html">Teach Place Value</a>
-      <a class="btn" href="packets-word-problem-teach.html">Word-Problem Schemas</a>
-      <a class="btn" href="packets-fraction-teach.html">Teach Fractions</a>
-      <a class="btn" href="packets.html">Packets home</a>
-    </p>
+    <section class="strand lb-hide-board" id="lb-studio-hub" aria-labelledby="lb-hub-title">
+      <h2 id="lb-hub-title">Quick-launch any on-screen teaching studio</h2>
+      <p class="small">Every studio link below automatically carries any small-group code names and focus words you entered above.</p>
+      <div class="lb-band-bar" role="group" aria-label="Filter teaching studios by grade band">
+        <button type="button" class="lb-band-btn" data-lb-band="all" aria-pressed="true">All K–8 (14)</button>
+        <button type="button" class="lb-band-btn" data-lb-band="k2" aria-pressed="false">Grades K–2</button>
+        <button type="button" class="lb-band-btn" data-lb-band="g35" aria-pressed="false">Grades 3–5</button>
+        <button type="button" class="lb-band-btn" data-lb-band="g68" aria-pressed="false">Grades 6–8</button>
+      </div>
+      <h3>Literacy &amp; language studios (Grades K–8)</h3>
+      <p class="actions">
+        <a class="btn" data-lb-studio="chain" data-lb-bands="k2 g35" href="packets-chain-teach.html">Word Chaining</a>
+        <a class="btn" data-lb-studio="spelling" data-lb-bands="k2 g35" href="packets-spelling-teach.html">Spelling &amp; Dictation</a>
+        <a class="btn" data-lb-studio="morphology" data-lb-bands="g35 g68" href="packets-morphology-teach.html">Morphology &amp; Multisyllabic</a>
+        <a class="btn" data-lb-studio="vocab" data-lb-bands="k2 g35 g68" href="packets-vocab-teach.html">Vocabulary</a>
+        <a class="btn" data-lb-studio="fluency" data-lb-bands="k2 g35 g68" href="packets-fluency-teach.html">Fluency &amp; Echo</a>
+        <a class="btn" data-lb-studio="sentence" data-lb-bands="k2 g35 g68" href="packets-sentence-teach.html">Sentence Building</a>
+      </p>
+      <h3>Visual math &amp; algebra studios (Grades K–8)</h3>
+      <p class="actions">
+        <a class="btn" data-lb-studio="math" data-lb-bands="k2 g35 g68" href="packets-math-teach.html">Math Facts</a>
+        <a class="btn" data-lb-studio="place_value" data-lb-bands="k2 g35" href="packets-place-value-teach.html">Place Value &amp; Regrouping</a>
+        <a class="btn" data-lb-studio="number_line" data-lb-bands="k2 g35 g68" href="packets-number-line-teach.html">Open Number Lines &amp; Integers</a>
+        <a class="btn" data-lb-studio="area_model" data-lb-bands="g35" href="packets-area-model-teach.html">Area Models</a>
+        <a class="btn" data-lb-studio="time" data-lb-bands="k2 g35" href="packets-time-teach.html">Clocks &amp; Elapsed Time</a>
+        <a class="btn" data-lb-studio="word_problem" data-lb-bands="k2 g35 g68" href="packets-word-problem-teach.html">Word-Problem Schemas</a>
+        <a class="btn" data-lb-studio="fractions" data-lb-bands="g35 g68" href="packets-fraction-teach.html">Fraction Comparison</a>
+        <a class="btn" data-lb-studio="balance" data-lb-bands="g35 g68" href="packets-balance-teach.html">Balance-Scale Equations</a>
+        <a class="btn" href="packets.html">Packets home</a>
+      </p>
+      <div class="actions">
+        <a class="btn" href="packets-week-planner.html">Weekly Rotation Planner</a>
+        <a class="btn" href="packets-quiz-export.html">Offline Quiz &amp; Paper Exit Ticket</a>
+        <button type="button" class="btn" id="lb-print-directory">Print K–8 studio directory &amp; shortcuts (.html)</button>
+      </div>
+    </section>
   </div>
 </main>
 

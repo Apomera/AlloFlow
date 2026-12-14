@@ -23,6 +23,7 @@ import {
   makeCtx,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROCKS_FILE = 'stem_lab/stem_tool_rocks.js';
 const PUBLIC_FILE = 'desktop/web-app/public/stem_lab/stem_tool_rocks.js';
@@ -62,10 +63,10 @@ function fnSource(name) {
   throw new Error('unbalanced function ' + name);
 }
 
-const ROCK_ROWS = [...SRC.slice(SRC.indexOf('var RK_ROCKS = ['), SRC.indexOf('function rkRockSwatch('))
+const ROCK_ROWS = [...sliceBetween(SRC, 'var RK_ROCKS = [', 'function rkRockSwatch(', { file: ROCKS_FILE })
   .matchAll(/\{ id: '(\w+)', type: '(\w+)'.*?labelKey: 'stem\.rocks\.(\w+)'.*?texture: '([\w-]+)'/g)]
   .map((m) => ({ id: m[1], type: m[2], label: S[m[3]], texture: m[4] }));
-const MINERAL_ROWS = [...SRC.slice(SRC.indexOf('const MINERALS = ['), SRC.indexOf('// ── Quiz bank ──'))
+const MINERAL_ROWS = [...sliceBetween(SRC, 'const MINERALS = [', '// ── Quiz bank ──', { file: ROCKS_FILE })
   .matchAll(/\{ id: '(\w+)', label: t\('stem\.rocks\.(\w+)'.*?streak: '([^']+)'/g)]
   .map((m) => ({ id: m[1], label: S[m[2]], streak: m[3] }));
 const LINKS = literalAfter('var RK_ROCK_LINKS = {');
@@ -534,8 +535,8 @@ describe('crystalline swatches tile', () => {
   }
   it('covers the whole specimen square with grains: no rock showing between crystals', () => {
     const { markup } = render({ mode: 'rocks', selectedRock: 'granite' });
-    const at = markup.indexOf('aria-label="Rock texture close-up');
-    const svg = markup.slice(markup.indexOf('<svg', at), markup.indexOf('</svg>', at));
+    const at = indexOfOrThrow(markup, 'aria-label="Rock texture close-up', { label: 'rock texture close-up' });
+    const svg = sliceBetween(markup.slice(at), '<svg', '</svg>', { label: 'rock texture svg' });
     const { sum, n } = grainArea(svg);
         expect(n).toBeGreaterThanOrEqual(25);
     // The swatch is S x S; a tiling mosaic covers it to rounding error.
@@ -601,8 +602,7 @@ describe('rock-cycle arrows with real examples', () => {
         const ex = exampleOf(m);
         expect(ex[1], arrow).toBe(arrow);
         seen.push(ex[2]);
-        const at = m.indexOf('data-rk-cyc-example=');
-        const panel = m.slice(at, m.indexOf('</li>', at));
+        const panel = sliceBetween(m, 'data-rk-cyc-example=', '</li>', { label: 'rock cycle example panel' });
         const row = want.find((w) => w.id === ex[2]).row;
         // The sentence is the one on the rock's own card.
         expect(panel, arrow + ' ' + ex[2]).toContain(row[2]);
@@ -700,7 +700,7 @@ describe('rock-cycle network during the tour', () => {
 
   it('marks the focused arrow or family itself, not a box round the hit area', () => {
     const m = render({ mode: 'landscape' }).markup;
-    const style = /<style>([^<]*)<\/style>/.exec(m.slice(m.indexOf('data-rk-cycle-net')))[1];
+    const style = /<style>([^<]*)<\/style>/.exec(sliceBetween(m, 'data-rk-cycle-net', null, { label: 'rock cycle network' }))[1];
     expect(style).toContain('.rk-cyc-btn{outline:none}');
     expect(style).toContain('.rk-cyc-btn:focus-visible .rk-cyc-halo{stroke:#0f172a');
     // Forced colours keep a system outline.
@@ -716,8 +716,7 @@ describe('rock-cycle network during the tour', () => {
 
   it('takes the tour state from the canvas, which owns it', () => {
     // The canvas cannot run in jsdom, so run its own sync function as written.
-    const at = SRC.indexOf('function rkLsTourSync() {');
-    const body = SRC.slice(at, SRC.indexOf('\n            }\n', at) + 14);
+    const body = sliceBetween(SRC, 'function rkLsTourSync() {', '\n            }\n', { file: ROCKS_FILE, includeEnd: true });
     const make = new Function('rkLsTour', 'setLabToolData', body + '; return rkLsTourSync;');
     const run = (stage, rocks) => {
       let out;

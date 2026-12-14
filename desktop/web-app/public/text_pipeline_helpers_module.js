@@ -684,7 +684,7 @@ const fixCitationPlacement = (text) => {
     let fixed = text;
     fixed = fixed.replace(/(^|\n)(#{1,6})([^\s#])/gm, '$1$2 $3');
     // Unambiguous linear-time separators avoid exponential backtracking when citations are not followed by [.!?].
-    fixed = fixed.replace(/(\s*\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\([^)]+\)(?:(?:[ \t]*,[ \t]*|[ \t]+)\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\([^)]+\))*[ \t]*)([.!?])/g, '$2$1');
+    fixed = fixed.replace(/(\s*\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\((?:[^()\n]|\([^()\n]*\))+\)(?:(?:[ \t]*,[ \t]*|[ \t]+)\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\((?:[^()\n]|\([^()\n]*\))+\))*[ \t]*)([.!?])/g, '$2$1');
     fixed = fixed.replace(/(\s*\[\d+\](?:(?:[ \t]*,[ \t]*|[ \t]+)\[\d+\])*[ \t]*)([.!?])/g, '$2$1');
     return fixed;
 };
@@ -819,30 +819,30 @@ const sanitizeTruncatedCitations = (text) => {
     // Rule R1: Normalize whitespace INSIDE citation URLs. Gemini quirk: inserts spaces at URL dots
     //   like "webmd. com/articles/284378". Strip any whitespace between "(" and the closing ")".
     //   Requires a closing ")" to be present so we don't over-reach on truncated ones.
-    text = text.replace(/(\[⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\()([^)]+)(\))/g, (match, open, url, close) => {
+    text = text.replace(/(\[⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\()((?:[^()\n]|\([^()\n]*\))+)(\))/g, (match, open, url, close) => {
         return open + url.replace(/\s+/g, '') + close;
     });
     // Rule R2: Also normalize whitespace in bibliography list links: "1. [Title](broken url)".
     //   Only the URL portion has whitespace stripped — the title is left alone.
-    text = text.replace(/(\d+\.\s*\[[^\]]+\]\()([^)]+)(\))/g, (match, open, url, close) => {
+    text = text.replace(/(\d+\.\s*\[[^\]]+\]\()((?:[^()\n]|\([^()\n]*\))+)(\))/g, (match, open, url, close) => {
         if (!/^https?:\/\//.test(url.trim()) && !url.includes(' ')) return match;
         return open + url.replace(/\s+/g, '') + close;
     });
     // Rule R3: Restore missing "https://" prefix on citation URLs (Gemini sometimes drops protocol).
     //   Heuristic: if URL inside a citation link starts with a hostname-looking token, prepend https://.
-    text = text.replace(/(\[⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\()(?!https?:\/\/|mailto:|#|\/)([a-z0-9][a-z0-9\-.]+\.[a-z]{2,}[^)]*)(\))/gi, '$1https://$2$3');
+    text = text.replace(/(\[⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\()(?!https?:\/\/|mailto:|#|\/)([a-z0-9][a-z0-9\-.]+\.[a-z]{2,}(?:[^()\n]|\([^()\n]*\))*)(\))/gi, '$1https://$2$3');
     // Rule R4: Restore missing ⁽ in otherwise-complete citations: [N⁾](url) → [⁽N⁾](url)
-    text = text.replace(/\[([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁾\]\(([^)]+)\)/g, '[⁽$1⁾]($2)');
+    text = text.replace(/\[([⁰¹²³⁴⁵⁶⁷⁸⁹]+)⁾\]\(((?:[^()\n]|\([^()\n]*\))+)\)/g, '[⁽$1⁾]($2)');
     // Rule R5: Add missing closing ")" before whitespace: [⁽¹⁾](url  → [⁽¹⁾](url)
-    text = text.replace(/(\[⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\(https?:\/\/[^\s)]+)(\s)/g, '$1)$2');
+    text = text.replace(/(\[⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\(https?:\/\/(?:[^\s()]|\([^()\s]*\))+)(\s)/g, '$1)$2');
     // STRIP RULES — only for things that couldn't be repaired:
-    // Rule S1: Remove truncated citation link at end of line (no closing paren found): [⁽¹⁴⁾](https://partial.url
-    // Char-class is [^)\n] (not [^)\s\n]) so trailing whitespace before the newline is also
-    // consumed. Gemini sometimes emits "...sleepfoundation.  \n" — the old regex stopped at
-    // the whitespace and then $ wouldn't match, leaving the truncated URL visible.
-    text = text.replace(/\[⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\([^)\n]*$/gm, '');
-    // Rule S2: Same at end of entire text.
-    text = text.replace(/\[⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\([^)]{0,200}$/, '');
+    // Rule S1: Remove truncated citation link at end of line (no outer closing paren found):
+    //   e.g. [⁽¹⁴⁾](https://partial.url  or  [⁽¹⁾](https://en.wikipedia.org/wiki/Louvre_(museum)
+    //   Uses balanced-paren scanning so valid complete parenthesized URLs are never stripped,
+    //   while truncated parenthesized URLs missing their outer ")" are removed cleanly.
+    text = text.replace(/\[⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\([^()\n]*(?:\([^()\n]*\)[^()\n]*)*(?:\([^()\n]*)?$/gm, '');
+    // Rule S2: Same at end of entire text (handles multi-line unclosed citation URLs).
+    text = text.replace(/\[⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\([^()]*(?:\([^()]*\)[^()]*)*(?:\([^()]*)?$/, (match) => (match.length <= 240 ? '' : match));
     // Rule S3: Remove orphan superscript citations at end of line with no []() wrapper.
     text = text.replace(/\s*\[?⁽?[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]?\s*$/gm, (match, offset) => {
         const before = text.substring(Math.max(0, offset - 5), offset);
@@ -1152,7 +1152,7 @@ const validateCitationConservation = (original, candidate) => {
     };
 };
 
-const _REFERENCE_HEADER_LINE_RE = /^(#{1,6})[ \t]+(?:Source[ \t]+Text[ \t]+References|Your[ \t]+Document[ \t]+References|Research[ \t]+Review|Accuracy[ \t]+Check[ \t]+References|Verified[ \t]+Sources|Referenced[ \t]+Sources|Sources|References|Bibliography|Works[ \t]+Cited|R\u00e9f\u00e9rences|Sources[ \t]+du[ \t]+texte|Referencias|Quellen)[ \t]*:?[ \t]*$/i;
+const _REFERENCE_HEADER_LINE_RE = /^(#{1,6})[ \t]+(?:Source[ \t]+Text[ \t]+References|Additional[ \t]+sources[ \t]+found|Your[ \t]+Document[ \t]+References|Research[ \t]+Review|Accuracy[ \t]+Check[ \t]+References|Verified[ \t]+Sources|Referenced[ \t]+Sources|Sources|References|Bibliography|Works[ \t]+Cited|R\u00e9f\u00e9rences|Sources[ \t]+du[ \t]+texte|Referencias|Quellen)[ \t]*:?[ \t]*$/i;
 const _BILINGUAL_DELIMITER_LINE_RE = /^[ \t]*---[ \t]+ENGLISH[ \t]+TRANSLATION[ \t]+---[ \t]*$/i;
 
 const _findMarkdownLineOutsideFences = (source, linePattern, fromIndex = 0) => {
@@ -1193,8 +1193,21 @@ const splitReferencesFromBody = (text) => {
     if (second) {
         const extra = after.slice(second.index).trim();
         after = after.slice(0, second.index).trim();
-        const known = new Set(parseReferenceItems(references).map(item => item.url).filter(Boolean));
-        if (parseReferenceItems(extra).some(item => item.url && !known.has(item.url))) references += '\n\n' + extra;
+        const canonicalRefUrl = (rawUrl) => {
+            const s = String(rawUrl || '').trim();
+            if (!s) return '';
+            try {
+                const u = new URL(s);
+                const proto = u.protocol === 'http:' ? 'https:' : u.protocol;
+                const host = u.hostname.toLowerCase();
+                const path = u.pathname.replace(/%28/gi, '(').replace(/%29/gi, ')').replace(/\/+$/, '') || '/';
+                return `${proto}//${host}${path}${u.search}`;
+            } catch (_) {
+                return s.replace(/%28/gi, '(').replace(/%29/gi, ')').replace(/\/+$/, '').toLowerCase();
+            }
+        };
+        const known = new Set(parseReferenceItems(references).map(item => canonicalRefUrl(item.url)).filter(Boolean));
+        if (parseReferenceItems(extra).some(item => item.url && !known.has(canonicalRefUrl(item.url)))) references += '\n\n' + extra;
     }
     const body = before && after ? `${before}\n\n${after}` : (before || after);
     return { body, references };
@@ -2001,8 +2014,8 @@ const studentSources = (() => {
   };
   const fallback = (text, previous) => {
     const split = parts(text), citations = citationLinks(text);
-    // Only the bibliography, not raw review/private appendices, supplies labels.
-    const referenceText = split.references.split(/^#{1,6}[ \t]+(?:Your Document References|Research Review)[ \t]*:?[ \t]*\r?$/mi)[0];
+    // Only the cited bibliography, not raw review/private/unmatched appendices, supplies labels.
+    const referenceText = split.references.split(/^#{1,6}[ \t]+(?:Your Document References|Research Review|Additional[ \t]+sources[ \t]+found)[ \t]*:?[ \t]*\r?$/mi)[0];
     const references = links(referenceText);
     const candidates = citations.length ? citations : references;
     return sanitize({ version: 1, bodyKey: bodyKey(text), sources: candidates.map(item => ({

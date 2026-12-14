@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parseExpressionAt } from 'acorn';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 import { loadAvianFeatherArt } from './helpers/avian_feather_art_fixture.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const CANONICAL = 'stem_lab/stem_tool_raptorhunt.js';
 const MIRROR = 'desktop/web-app/public/stem_lab/stem_tool_raptorhunt.js';
@@ -21,7 +22,7 @@ function functionBody(text, name) {
   if (!functionCache.has(text)) functionCache.set(text, new Map());
   const cache = functionCache.get(text);
   if (cache.has(name)) return cache.get(name);
-  const start = text.indexOf(`function ${name}(`);
+  const start = indexOfOrThrow(text, `function ${name}(`, { file: CANONICAL, label: name });
   expect(start, `Expected ${name} to exist`).toBeGreaterThanOrEqual(0);
   // Shader strings and regexes can contain unmatched braces inside initHuntSim.
   const { end } = parseExpressionAt(text, start, { ecmaVersion: 'latest' });
@@ -2123,7 +2124,7 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
     expect(staleHtml).toContain('data-physiology-lens="route"');
 
     const text = source();
-    const data = text.slice(text.indexOf('var PHYSIOLOGY_LENSES = ['), text.indexOf('// NEW v0.38: ECOLOGY + FOOD WEBS'));
+    const data = sliceBetween(text, 'var PHYSIOLOGY_LENSES = [', '// NEW v0.38: ECOLOGY + FOOD WEBS', { file: CANONICAL });
     const renderer = functionBody(text, 'renderPhysiology');
     expect(data).toContain("reviewed: '2026-08-31'");
     ids.forEach((id) => expect(data).toContain("id: '" + id + "'"));
@@ -2256,7 +2257,7 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
     expect(staleHtml).toContain('data-behavior-lens="observe"');
 
     const text = source();
-    const data = text.slice(text.indexOf('var BEHAVIOR_CATEGORIES = ['), text.indexOf('// NEW v0.37: URBAN RAPTORS'));
+    const data = sliceBetween(text, 'var BEHAVIOR_CATEGORIES = [', '// NEW v0.37: URBAN RAPTORS', { file: CANONICAL });
     const renderer = functionBody(text, 'renderBehavior');
     expect(new Set(ids).size).toBe(24);
     ids.forEach((id) => expect(data).toContain("id: '" + id + "'"));
@@ -2366,7 +2367,7 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
     expect(staleStateHtml).toContain('data-call-directory-toggle="true"');
 
     const text = source();
-    const callsData = text.slice(text.indexOf('var RAPTOR_CALLS = {'), text.indexOf('// NEW v0.37: HUNTING STRATEGIES'));
+    const callsData = sliceBetween(text, 'var RAPTOR_CALLS = {', '// NEW v0.37: HUNTING STRATEGIES', { file: CANONICAL });
     expect(new Set(ids).size).toBe(20);
     ids.forEach((id) => expect(callsData).toContain(`id: '${id}'`));
     expect(callsData).toContain("reviewed: '2026-08-31'");
@@ -2659,8 +2660,7 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
 
     const text = source();
     const renderer = functionBody(text, 'renderFlightDynamics');
-    const flightDataStart = text.indexOf('var FLIGHT_FAMILIES = [');
-    const flightData = text.slice(flightDataStart, text.indexOf('var SOCIAL_MEDIA =', flightDataStart));
+    const flightData = sliceBetween(text, 'var FLIGHT_FAMILIES = [', 'var SOCIAL_MEDIA =', { file: CANONICAL });
     expect(text).toContain('var FLIGHT_FAMILIES = [');
     expect(text).toContain('var FLIGHT_LENSES = [');
     expect(text).toContain("reviewed: '2026-08-30'");
@@ -3610,7 +3610,7 @@ describe('Raptor Hunt configurable controls and key guide', () => {
     for (const id of ['classic', 'arrows', 'lefthand', 'simple']) {
       expect(text).toContain(id + ": { id: '" + id + "'");
     }
-    const table = text.slice(text.indexOf('var RAPTOR_CONTROL_SCHEMES'), text.indexOf('var RAPTOR_KEY_NAMES'));
+    const table = sliceBetween(text, 'var RAPTOR_CONTROL_SCHEMES', 'var RAPTOR_KEY_NAMES', { file: CANONICAL });
     expect(table.match(/p: 'pause'/g)).toHaveLength(4);
     expect(table.match(/v: 'view'/g)).toHaveLength(4);
     expect(table.match(/t: 'assist'/g)).toHaveLength(4);
@@ -3666,7 +3666,7 @@ describe('Raptor Hunt configurable controls and key guide', () => {
     // G tolerance also stoop slowly, so the cap binds for only one of the twenty, the
     // osprey (5 G, 80 mph). The guard still matters, because it now holds for any
     // future edit to a stoop speed or a tolerance.
-    const roster = text.slice(text.indexOf('var SPECIES = ['));
+    const roster = sliceBetween(text, 'var SPECIES = [', null, { file: CANONICAL });
     const entries = [...roster.matchAll(/{ id: '([a-zA-Z]+)'/g)].slice(0, 20);
     let checked = 0;
     let wouldHaveExceeded = 0;
@@ -3730,7 +3730,7 @@ describe('Raptor Hunt configurable controls and key guide', () => {
 
     // And every shipped species must land inside the clamp, so no one is pinned to a
     // bound that would quietly erase its own data.
-    const source = text.slice(text.indexOf('var SPECIES = ['));
+    const source = sliceBetween(text, 'var SPECIES = [', null, { file: CANONICAL });
     const ids = [...source.matchAll(/\{ id: '([a-zA-Z]+)'/g)].slice(0, 20);
     let measured = 0;
     ids.forEach((match) => {
@@ -3801,7 +3801,7 @@ describe('Raptor Hunt configurable controls and key guide', () => {
     expect(text).toContain("tutorialSignal === 'acuity'");
     expect(text).toContain("add('zoom', 'Acuity zoom', true);");
     // The step sits before target acquisition: see the prey, then align on it.
-    const steps = text.slice(text.indexOf('var HUNT_TUTORIAL = ['), text.indexOf('function finishHuntTutorial'));
+    const steps = sliceBetween(text, 'var HUNT_TUTORIAL = [', 'function finishHuntTutorial', { file: CANONICAL });
     expect(steps.indexOf("signal: 'acuity'")).toBeGreaterThan(steps.indexOf("signal: 'altitude'"));
     expect(steps.indexOf("signal: 'acuity'")).toBeLessThan(steps.indexOf("signal: 'target'"));
   });
@@ -3826,7 +3826,7 @@ describe('Raptor Hunt configurable controls and key guide', () => {
     expect(text).toContain("'data-raptor-cue': cueState || undefined,");
     // A disabled strike button must not glow as if it were actionable.
     expect(text).toContain("'data-raptor-cue': strikeButtonState ? undefined : (simUI.controlCues || {}).strike || undefined,");
-    const recovery = text.slice(text.indexOf("} else if (simUI.strikeReady === false) {"), text.indexOf("if (!strikeButtonLabel)"));
+    const recovery = sliceBetween(text, "} else if (simUI.strikeReady === false) {", "if (!strikeButtonLabel)", { file: CANONICAL });
     expect(recovery).toContain("strikeButtonState = __alloT('stem.raptorhunt.fly_recovery_state', 'Recovering')");
     expect(recovery).toContain("strikeHelp = __alloT('stem.raptorhunt.fly_reset_strike', 'Wait for the talons to reset')");
     // Static ring, no opacity animation, so reduced motion needs no special case.
@@ -4687,7 +4687,10 @@ describe('Raptor Hunt visual field and target lock cone', () => {
   const init = functionBody(text, 'initHuntSim');
 
   const roster = [...text.matchAll(/\{ id: '([a-zA-Z]+)', name: '([^']+)'[\s\S]{0,700}?visualFieldDeg: (\d+)/g)]
-    .map((m) => ({ id: m[1], name: m[2], fov: Number(m[3]), isOwl: /isOwl: true/.test(text.slice(text.indexOf("id: '" + m[1] + "'"), text.indexOf("id: '" + m[1] + "'") + 300)) }));
+    .map((m) => {
+      const idAt = indexOfOrThrow(text, "id: '" + m[1] + "'", { file: CANONICAL });
+      return { id: m[1], name: m[2], fov: Number(m[3]), isOwl: /isOwl: true/.test(text.slice(idAt, idAt + 300)) };
+    });
 
   const lockFieldDeg = (fov) => Math.max(90, Math.min(180, fov || 120));
   const lockConeDot = (fov) => Math.cos((lockFieldDeg(fov) / 2) * Math.PI / 180);
@@ -4756,7 +4759,7 @@ describe('Raptor Hunt species call shape', () => {
   const byId = Object.fromEntries(catalogue.map((c) => [c.id, c]));
   // Parse the alias table itself, not every `id: 'value'` pair in a 3 MB file: the
   // loose version of this caught a silhouette map's greatHorned: 'owl' first.
-  const aliasBlock = text.slice(text.indexOf('var RAPTOR_CALL_ALIASES = {'), text.indexOf('function raptorCallProfile'));
+  const aliasBlock = sliceBetween(text, 'var RAPTOR_CALL_ALIASES = {', 'function raptorCallProfile', { file: CANONICAL });
   const aliases = Object.fromEntries([...aliasBlock.matchAll(/(\w+): '([a-z-]+)'/g)].map((m) => [m[1], m[2]]));
 
   it('bridges the two id conventions the tool uses for the same birds', () => {

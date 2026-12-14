@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8');
 let THREE;
@@ -9,16 +10,12 @@ beforeAll(() => {
   THREE = exports;
 });
 function engineFunction(name) {
-  const start = source.indexOf('        engine.' + name + ' = function(');
-  if (start < 0) throw Error('Missing function ' + name);
-  return source.slice(start, source.indexOf('\n        };', start) + '\n        };'.length);
+  return sliceBetween(source, '        engine.' + name + ' = function(', '\n        };', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'engine.' + name, includeEnd: true });
 }
 function fixture(tier = 'balanced') {
   const engine = { blocks: {}, scene: new THREE.Scene(), _renderProfile: {tier}, _matCache: {},
     renderer: {setPixelRatio: vi.fn(), shadowMap: {}}, _undoStack: [{action:'place',x:2,y:1,z:0}], _redoStack: [] };
-  const start = source.indexOf('        var _edgeMatCache = engine._edgeMatCache');
-  const end = source.indexOf('        // Block geometry belongs', start);
-  const add = new Function('engine','THREE',source.slice(start,end)+'\nreturn addBlockEdges;')(engine,THREE);
+  const add = new Function('engine','THREE',sliceBetween(source,'        var _edgeMatCache = engine._edgeMatCache','        // Block geometry belongs',{file:'stem_lab/stem_tool_geometryworld.js',label:'addBlockEdges'})+'\nreturn addBlockEdges;')(engine,THREE);
   const resolve = preference => ({tier:preference,postFx:false,ambientMotion:false,maxPixelRatio:1,shadows:preference !== 'saver'});
   new Function('engine','isMobile','container','resolveGeometryRenderProfile',engineFunction('applyRenderQuality'))(engine,false,{},resolve);
   function place(x, ground, slab = false) {

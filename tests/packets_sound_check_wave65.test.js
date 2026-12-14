@@ -167,7 +167,8 @@ describe('Item 2.9 — Adaptive Sound Skills Check & Teacher Guide', () => {
     }
     // 2026-11-28: packets-sound-check.html and packets-cat.html include the shared Switch maker menu (24 pages).
     // 2026-12-01 (Decision 1): packets-literacy-cbm.html also includes the shared Switch maker menu (25 pages).
-    expect(menuCount).toBe(25);
+    // 2026-12-13 (Wave 26): packets-rti.html synced with the shared Switch maker menu (26 pages).
+    expect(menuCount).toBe(26);
   });
 
   it('supports Sealed QR result return and bilingual RTL/LTR directions with zero banned words', async () => {

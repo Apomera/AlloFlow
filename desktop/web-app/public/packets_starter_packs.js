@@ -1887,9 +1887,10 @@
     var s = String(str == null ? '' : str).toLowerCase();
     try {
       if (typeof s.normalize === 'function') {
-        s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        s = s.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, '').normalize('NFC');
       }
     } catch (_) {}
+    s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي');
     return s;
   }
 

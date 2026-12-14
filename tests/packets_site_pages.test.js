@@ -353,7 +353,14 @@ describe('the pages as files', () => {
       // 2026-12-07: the Word Sounds goal also links straight to the maker with Dynamic practice chosen.
       'packets-make.html#help=dynamic',
       // 2026-12-13: Math Intervention Studio launcher and "What Packets is based on" research page.
-      'packets-math-studio.html', 'packets-research.html'].sort());
+      'packets-math-studio.html', 'packets-research.html',
+      // 2026-12-13 (Wave 56): Live Direct Instruction studios & lesson planners indexed in #more-words, #more-math, #more-packs.
+      'packets-area-model-teach.html', 'packets-balance-teach.html', 'packets-chain-teach.html',
+      'packets-fluency-teach.html', 'packets-fraction-teach.html', 'packets-lesson-block.html',
+      'packets-math-teach.html', 'packets-morphology-teach.html', 'packets-number-line-teach.html',
+      'packets-place-value-teach.html', 'packets-sentence-teach.html', 'packets-spelling-teach.html',
+      'packets-time-teach.html', 'packets-vocab-teach.html', 'packets-week-planner.html',
+      'packets-word-problem-teach.html'].sort());
     expect(pairs(doc, 'a[href="packets-it.html"]').map((pair, i) => [pair[0], !!doc.querySelectorAll('a[href="packets-it.html"]')[i].closest('#check')])).toEqual([['Guide for school IT', true], ['Guide for school IT', false]]);
     // Results: one box. The QR page is a link inside it, said in plain words.
     const results = doc.querySelector('.door-results');
@@ -395,12 +402,40 @@ describe('the pages as files', () => {
       ['Make a read-along', 'packets-read-along.html'],
       ['Make recordings with a computer voice', 'packets-voice.html'],
     ]);
-    // 2026-12-10: the same thirteen links, each under its subject (preserving 2026-12-09 plain wording).
+    // 2026-12-10 / 2026-12-13 (Wave 56): subject directory links, including the live DI teach studios & lesson planners.
     expect(folds.map((fold) => pairs(fold, 'a'))).toEqual([
-      [['Choice, Sort & Write', 'packets-choice.html'], ['Present & print word cards', 'packets-present-export.html'], ['Find a picture', 'packets-pictures.html']],
-      [['Visual Math Manipulatives', 'packets-manipulatives.html'], ['Math Intervention Studio', 'packets-math-studio.html'], ['STEM quick checks', 'packets-stem-lab.html']],
+      [
+        ['Teach Vocabulary (On Screen)', 'packets-vocab-teach.html'],
+        ['Teach Word Chaining', 'packets-chain-teach.html'],
+        ['Teach Spelling & Sound-Box Dictation', 'packets-spelling-teach.html'],
+        ['Teach Multisyllabic Words & Morphology', 'packets-morphology-teach.html'],
+        ['Teach Fluency & Echo Reading', 'packets-fluency-teach.html'],
+        ['Teach Sentence Building & Combining', 'packets-sentence-teach.html'],
+        ['Choice, Sort & Write', 'packets-choice.html'],
+        ['Present & print word cards', 'packets-present-export.html'],
+        ['Find a picture', 'packets-pictures.html'],
+      ],
+      [
+        ['Teach Math Facts (On Screen)', 'packets-math-teach.html'],
+        ['Teach Place Value & Regrouping', 'packets-place-value-teach.html'],
+        ['Teach Multiplication Area Models', 'packets-area-model-teach.html'],
+        ['Teach Word-Problem Schemas', 'packets-word-problem-teach.html'],
+        ['Teach Fraction Comparison & Equivalence', 'packets-fraction-teach.html'],
+        ['Teach Clocks & Elapsed Time', 'packets-time-teach.html'],
+        ['Teach Balance-Scale Equations', 'packets-balance-teach.html'],
+        ['Teach Open Number Lines & Integers', 'packets-number-line-teach.html'],
+        ['Visual Math Manipulatives', 'packets-manipulatives.html'],
+        ['Math Intervention Studio', 'packets-math-studio.html'],
+        ['STEM quick checks', 'packets-stem-lab.html'],
+      ],
       [['Life Skills & Transition', 'packets-life-skills.html'], ['AAC Boards', 'packets-aac.html'], ['Focus & Calm-Down Tools', 'packets-sel.html']],
-      [['Starter Pack Library', 'packets-packs.html'], ['Unit Playlists', 'packets-playlist.html'], ['Turn an AlloFlow activity into a packet', 'packets-compile.html']],
+      [
+        ['Small-Group Lesson Block Runner', 'packets-lesson-block.html'],
+        ['Weekly Small-Group Rotation Planner', 'packets-week-planner.html'],
+        ['Starter Pack Library', 'packets-packs.html'],
+        ['Unit Playlists', 'packets-playlist.html'],
+        ['Turn an AlloFlow activity into a packet', 'packets-compile.html'],
+      ],
       pairs(voiceDoor, 'a'),
     ]);
     expect(more.textContent).toContain('PowerPoint slides');
@@ -489,10 +524,11 @@ describe('the pages as files', () => {
     // 2026-12-04: scripts grew to ~5.04 MB across Waves 61-136 + L1 contrastive phonology.
     // 2026-12-11: the initial scripts total 5.84 MB.
     // 2026-12-12: the initial scripts total ~6.31 MB after DI flow upgrades and direct Sound Teaching Sequences studio.
-    expect(read('packets-make.html')).toContain('Getting the word lists, about 6.3 MB.');
-    expect(Math.abs(megabytes - 6.3)).toBeLessThan(0.2);
+    // 2026-12-13: the initial scripts total ~6.63 MB after Wave 26-56 DI flow, handoff & live-studio bridges.
+    expect(read('packets-make.html')).toContain('Getting the word lists, about 6.6 MB.');
+    expect(Math.abs(megabytes - 6.6)).toBeLessThan(0.2);
     expect(megabytes).toBeGreaterThan(4.0);
-    expect(megabytes).toBeLessThan(6.6);
+    expect(megabytes).toBeLessThan(6.9);
   });
 
   it('the maker says exactly what the server can see, now that some sound files depend on the words', () => {

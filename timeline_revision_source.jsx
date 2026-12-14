@@ -60,6 +60,7 @@ function updateTimelineResource(ctx, expectedData, transform, isCurrent, matches
 }
 
 function _timelineReviewText(t,key,fallback,params) { var value=typeof t==='function'?t(key,params):''; var text=typeof value==='string'&&value.trim()&&value!==key?value:fallback; Object.keys(params||{}).forEach(function(k){text=text.split('{'+k+'}').join(String(params[k]));}); return text; }
+const tr = _timelineReviewText;
 function _trHasOwn(obj, key) {
   return Boolean(obj && typeof obj === 'object' && typeof key === 'string' && Object.prototype.hasOwnProperty.call(obj, key));
 }
@@ -327,7 +328,7 @@ var createTimelineRevision = function(deps) {
     if (typeof input !== 'string' || !input.trim() || !generatedContent || generatedContent.type !== 'timeline' || generatedContent.id == null || !generatedContent.data) return;
     var geminiFn = _trHasOwn(safeCtx, 'callGemini') ? safeCtx.callGemini : callGemini;
     if (!_trAiUsable('text', geminiFn)) {
-      addToast(_timelineReviewText(t, 'ai.unavailable_toast', 'AI is unavailable right now.'), 'warning');
+      addToast(tr(t, 'ai.unavailable_toast', 'AI is unavailable right now.'), 'warning');
       return;
     }
     var isCurrent = beginTimelineRequest(generatedContent.id, 'revision');
@@ -443,10 +444,10 @@ var createTimelineRevision = function(deps) {
       var revisedCheck = validateSequenceStructure(revisedData, revisedMode);
       if (!revisedCheck.ok) revisedData.validationIssues = revisedCheck.issues;
       updateTimelineResource(safeCtx, currentData, function () { return revisedData; }, isCurrent);
-      addToast((typeof t === 'function' && t('timeline.revision_success')) || 'Sequence revised successfully!', 'success');
+      addToast(tr(t, 'timeline.revision_success', 'Sequence revised successfully!'), 'success');
       setTimelineRevisionInput(function (currentInput) { return currentInput === input ? '' : currentInput; });
       if (includeTimelineVisuals && revisedItems.length > 0 && _trAiUsable('images', callImagen)) {
-        addToast((typeof t === 'function' && t('timeline.visuals.regenerating_batch')) || 'Regenerating visuals...', 'info');
+        addToast(tr(t, 'timeline.visuals.regenerating_batch', 'Regenerating visuals...'), 'info');
         var POOL_SIZE = 5;
         var MAX_RETRIES = 3;
         var progression = revisedData.progressionLabel || 'sequential order';
@@ -493,13 +494,12 @@ var createTimelineRevision = function(deps) {
           });
         }, isCurrent);
         if (failCount > 0) {
-          var msg = typeof t === 'function' && t('timeline.visuals.failed', { failed: failCount, total: output.length });
-          addToast((msg && msg !== 'timeline.visuals.failed') ? msg : failCount + ' of ' + output.length + ' visuals couldn\'t be generated.', 'warning');
+          addToast(tr(t, 'timeline.visuals.failed', "{failed} of {total} visuals couldn't be generated.", { failed: failCount, total: output.length }), 'warning');
         }
       }
     } catch (error) {
       warnLog("Timeline Revision Error:", error);
-      addToast((typeof t === 'function' && t('timeline.revision_error')) || 'Failed to revise sequence. Please try again.', 'error');
+      addToast(tr(t, 'timeline.revision_error', 'Failed to revise sequence. Please try again.'), 'error');
     } finally {
       if (isCurrent.ownsStatus()) setIsRevisingTimeline(false);
     }
@@ -519,7 +519,7 @@ var createTimelineRevision = function(deps) {
     if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.items) || !Array.isArray(data.validationIssues) || data.validationIssues.length === 0) return;
     var geminiFn = _trHasOwn(safeCtx, 'callGemini') ? safeCtx.callGemini : callGemini;
     if (!_trAiUsable('text', geminiFn)) {
-      addToast(_timelineReviewText(t, 'ai.unavailable_toast', 'AI is unavailable right now.'), 'warning');
+      addToast(tr(t, 'ai.unavailable_toast', 'AI is unavailable right now.'), 'warning');
       return;
     }
     var isCurrent = beginTimelineRequest(generatedContent.id, 'auto-fix');
@@ -584,15 +584,15 @@ var createTimelineRevision = function(deps) {
       var revalid = validateSequenceStructure(newData, data.mode);
       if (!revalid.ok) {
         newData.validationIssues = revalid.issues;
-        addToast((typeof t === 'function' && t('timeline.validation.partial_fix', { remaining: revalid.issues.length })) || ('Fixed some issues, ' + revalid.issues.length + ' remain.'), 'warning');
+        addToast(tr(t, 'timeline.validation.partial_fix', 'Fixed some issues, {remaining} remain.', { remaining: revalid.issues.length }), 'warning');
       } else {
         delete newData.validationIssues;
-        addToast((typeof t === 'function' && t('timeline.validation.all_fixed')) || 'All validation issues fixed.', 'success');
+        addToast(tr(t, 'timeline.validation.all_fixed', 'All validation issues fixed.'), 'success');
       }
       updateTimelineResource(safeCtx, data, function () { return newData; }, isCurrent);
     } catch (e) {
       warnLog('Timeline auto-fix failed:', e);
-      addToast((typeof t === 'function' && t('timeline.validation.fix_failed')) || "Couldn't auto-fix. Please revise manually.", 'error');
+      addToast(tr(t, 'timeline.validation.fix_failed', "Couldn't auto-fix. Please revise manually."), 'error');
     } finally {
       if (isCurrent.ownsStatus()) setIsAutoFixingTimeline(false);
     }
@@ -614,7 +614,7 @@ var createTimelineRevision = function(deps) {
     if (items.length === 0) return;
     var geminiFn = _trHasOwn(safeCtx, 'callGemini') ? safeCtx.callGemini : callGemini;
     if (!_trAiUsable('text', geminiFn)) {
-      addToast(_timelineReviewText(t, 'ai.unavailable_toast', 'AI is unavailable right now.'), 'warning');
+      addToast(tr(t, 'ai.unavailable_toast', 'AI is unavailable right now.'), 'warning');
       return;
     }
     var isCurrent = beginTimelineRequest(generatedContent.id, 'verification');
@@ -674,15 +674,15 @@ var createTimelineRevision = function(deps) {
       var concerns = verdicts.filter(function(v) { return v && (v.factual === false || v.position === false); }).length;
       var counts={checked:checked,total:items.length,count:concerns};
       if (checked < items.length) {
-        addToast(_timelineReviewText(t,'timeline.ai_review.partial','AI reviewed {checked} of {total} items; {count} flagged for your review. The remaining items were not checked. AI suggestions are not an evidence-backed fact check.',counts),'warning');
+        addToast(tr(t,'timeline.ai_review.partial','AI reviewed {checked} of {total} items; {count} flagged for your review. The remaining items were not checked. AI suggestions are not an evidence-backed fact check.',counts),'warning');
       } else if (concerns === 0) {
-        addToast(_timelineReviewText(t,'timeline.ai_review.clean','AI review flagged no issues in {checked} items. This is an AI suggestion only — not an evidence-backed fact check.',counts),'success');
+        addToast(tr(t,'timeline.ai_review.clean','AI review flagged no issues in {checked} items. This is an AI suggestion only — not an evidence-backed fact check.',counts),'success');
       } else {
-        addToast(_timelineReviewText(t,'timeline.ai_review.concerns','AI reviewed {checked} items and flagged {count} for your review. AI suggestions are not source-verified — check key claims against reliable sources.',counts),'warning');
+        addToast(tr(t,'timeline.ai_review.concerns','AI reviewed {checked} items and flagged {count} for your review. AI suggestions are not source-verified — check key claims against reliable sources.',counts),'warning');
       }
     } catch (e) {
       warnLog('Timeline AI review failed:', e);
-      addToast(_timelineReviewText(t, 'timeline.ai_review.failed', "Couldn't run AI review right now. Try again later, or check items against your source materials."), 'error');
+      addToast(tr(t, 'timeline.ai_review.failed', "Couldn't run AI review right now. Try again later, or check items against your source materials."), 'error');
     } finally {
       if (isCurrent.ownsStatus()) setIsVerifyingTimeline(false);
     }
@@ -711,7 +711,7 @@ var createTimelineRevision = function(deps) {
     var canImagen = _trAiUsable('images', callImagen);
     var hasExistingRefine = Boolean(customPromptOverride && originalItem.image);
     if (hasExistingRefine ? (!canEdit && !canImagen) : !canImagen) {
-      addToast(_timelineReviewText(t, 'ai.unavailable_toast', 'AI is unavailable right now.'), 'warning');
+      addToast(tr(t, 'ai.unavailable_toast', 'AI is unavailable right now.'), 'warning');
       return;
     }
     var originalItemSignature = timelineDataSignature(originalItem);
@@ -793,11 +793,11 @@ var createTimelineRevision = function(deps) {
         var nextData = prevIsArray ? nextItems : Object.assign({}, prevData, { items: nextItems });
         return nextData;
       }, isCurrent, function (data) { return findOriginalItem(data) !== -1; });
-      addToast((typeof t === 'function' && t('timeline.visuals.regen_success')) || 'Image updated.', 'success');
+      addToast(tr(t, 'timeline.visuals.regen_success', 'Image updated.'), 'success');
     } catch (e) {
       if (!isCurrent()) return;
       warnLog('Timeline image regen failed', e);
-      addToast((typeof t === 'function' && t('timeline.visuals.regen_failed')) || "Couldn't regenerate image right now.", 'error');
+      addToast(tr(t, 'timeline.visuals.regen_failed', "Couldn't regenerate image right now."), 'error');
     } finally {
       clearTimeout(hangGuard);
       if (baseCurrent.ownsStatus()) setIsGeneratingTimelineImage(function(prev) { var next = Object.assign({}, prev); next[index] = false; return next; });

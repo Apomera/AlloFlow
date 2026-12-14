@@ -162,7 +162,7 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
     if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -235,7 +235,7 @@
       });
     });
 
-    return lines.join('\r\n') + '\r\n';
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
   }
 
   function buildFluencyDeskSheetHtml(parsed, previewWords, opts) {
@@ -299,6 +299,55 @@
     a.click();
     a.remove();
     setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+  }
+
+  function copyTextViaTextarea(doc, text) {
+    if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+    var ta = doc.createElement('textarea');
+    ta.value = String(text == null ? '' : text);
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    ta.style.opacity = '0';
+    var prev = doc.activeElement;
+    doc.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
+      ok = !!doc.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    } finally {
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+      if (prev && typeof prev.focus === 'function') {
+        try { prev.focus(); } catch (_) {}
+      }
+    }
+    return ok;
+  }
+
+  function copyTextOffline(doc, win, text, onOk, onFail) {
+    var payload = String(text == null ? '' : text);
+    var fallback = function () {
+      if (copyTextViaTextarea(doc, payload)) {
+        if (typeof onOk === 'function') onOk();
+      } else if (typeof onFail === 'function') {
+        onFail();
+      }
+    };
+    if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+      try {
+        var p = win.navigator.clipboard.writeText(payload);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { if (typeof onOk === 'function') onOk(); }, fallback);
+          return;
+        }
+      } catch (_) {}
+    }
+    fallback();
   }
 
   function mount(doc, win) {
@@ -458,6 +507,37 @@
       });
     }
 
+    function syncUndoBtn() {
+      if ($('ft-undo')) $('ft-undo').disabled = !(state && Array.isArray(state.undoStack) && state.undoStack.length);
+    }
+
+    function pushUndo() {
+      if (!state) return;
+      if (!Array.isArray(state.undoStack)) state.undoStack = [];
+      state.undoStack.push({
+        stage: state.stage,
+        sentenceIdx: state.sentenceIdx,
+        flagged: Object.assign(Object.create(null), state.flagged),
+        errors: Object.assign(Object.create(null), state.errors),
+        lastWordIndex: state.lastWordIndex
+      });
+      if (state.undoStack.length > 40) state.undoStack.shift();
+      syncUndoBtn();
+    }
+
+    function performUndo() {
+      if (!state || !Array.isArray(state.undoStack) || !state.undoStack.length) return false;
+      var snap = state.undoStack.pop();
+      if (snap.stage !== 'timed') stopTimer();
+      state.stage = snap.stage;
+      state.sentenceIdx = snap.sentenceIdx;
+      state.flagged = snap.flagged;
+      state.errors = snap.errors;
+      state.lastWordIndex = snap.lastWordIndex;
+      renderLive();
+      return true;
+    }
+
     function renderEchoStage() {
       var s = state.parsed.sentences[state.sentenceIdx];
       var box = $('ft-sentence-box');
@@ -470,6 +550,7 @@
         btn.setAttribute('data-token-idx', String(tok.index));
         btn.textContent = tok.display;
         btn.addEventListener('click', function () {
+          pushUndo();
           state.flagged[tok.index] = !state.flagged[tok.index];
           renderEchoStage();
         });
@@ -490,6 +571,7 @@
       $('ft-echo-next').textContent = state.sentenceIdx + 1 >= state.parsed.sentences.length
         ? 'Move to 60s fluency read (Space)'
         : 'Next sentence (Space)';
+      syncUndoBtn();
     }
 
     function renderTimedStage() {
@@ -513,6 +595,7 @@
         btn.setAttribute('data-timed-idx', String(tok.index));
         btn.textContent = tok.display;
         btn.addEventListener('click', function () {
+          pushUndo();
           if (state.tapMode === 'stop') {
             state.lastWordIndex = tok.index;
           } else {
@@ -524,6 +607,7 @@
       });
 
       renderMetricsBox($('ft-metrics'), currentMetrics());
+      syncUndoBtn();
     }
 
     function renderGistStage() {
@@ -578,6 +662,7 @@
       $('ft-stage-timed').hidden = state.stage !== 'timed';
       $('ft-stage-gist').hidden = state.stage !== 'gist';
       renderBilingualBar(state.stage);
+      syncUndoBtn();
 
       var sub = $('ft-sub-badge');
       if (state.stage === 'preview') {
@@ -652,6 +737,21 @@
       var suffix = handoffWords.length ? ('#words=' + encodeURIComponent(handoffWords.join(','))) : '';
       if ($('ft-teach-vocab')) $('ft-teach-vocab').setAttribute('href', 'packets-vocab-teach.html' + suffix);
       if ($('ft-teach-spelling')) $('ft-teach-spelling').setAttribute('href', 'packets-spelling-teach.html' + suffix);
+      if ($('ft-done-lesson-block')) {
+        $('ft-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners, lastSummary && lastSummary.flaggedWords));
+      }
+      if ($('ft-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
+        win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('ft-group-breakdown'), lastSummary, {
+          studioPage: 'packets-fluency-teach.html',
+          offlineQuizHrefOf: function (_entries, code) {
+            return buildOfflineQuizHandoffHref(code + ' — Fluency Exit Ticket', buildFluencyFormLines({
+              title: lastSummary.title,
+              previewWords: lastSummary.previewWords,
+              flaggedWords: lastSummary.flaggedWords
+            }));
+          }
+        });
+      }
       $('ft-done-status').textContent = '';
     }
 
@@ -700,7 +800,8 @@
         tapMode: 'error',
         elapsedSec: 0,
         timerRunning: false,
-        gistByLearner: gistMap
+        gistByLearner: gistMap,
+        undoStack: []
       };
       $('ft-setup-status').textContent = '';
       $('ft-setup').hidden = true;
@@ -730,17 +831,18 @@
       downloadDeskSheet(lastSummary.parsed, lastSummary.previewWords, lastSummary.title, $('ft-done-status'));
     });
 
-    $('ft-preview-next').addEventListener('click', function () { if (state) { state.stage = 'echo'; renderLive(); } });
+    $('ft-preview-next').addEventListener('click', function () { if (state) { pushUndo(); state.stage = 'echo'; renderLive(); } });
     $('ft-echo-prev').addEventListener('click', function () {
-      if (state && state.sentenceIdx > 0) { state.sentenceIdx -= 1; renderLive(); }
+      if (state && state.sentenceIdx > 0) { pushUndo(); state.sentenceIdx -= 1; renderLive(); }
     });
     $('ft-echo-next').addEventListener('click', function () {
       if (!state) return;
+      pushUndo();
       if (state.sentenceIdx + 1 < state.parsed.sentences.length) { state.sentenceIdx += 1; }
       else { state.stage = 'timed'; }
       renderLive();
     });
-    $('ft-echo-to-timed').addEventListener('click', function () { if (state) { state.stage = 'timed'; renderLive(); } });
+    $('ft-echo-to-timed').addEventListener('click', function () { if (state) { pushUndo(); state.stage = 'timed'; renderLive(); } });
 
     $('ft-timer-toggle').addEventListener('click', toggleTimer);
     $('ft-timer-reset').addEventListener('click', function () {
@@ -754,7 +856,8 @@
     ['ft-pro-phrasing', 'ft-pro-punct', 'ft-pro-expr'].forEach(function (id) {
       if ($(id)) $(id).addEventListener('change', function () { if (state) renderMetricsBox($('ft-metrics'), currentMetrics()); });
     });
-    $('ft-timed-next').addEventListener('click', function () { if (state) { stopTimer(); state.stage = 'gist'; renderLive(); } });
+    $('ft-timed-next').addEventListener('click', function () { if (state) { pushUndo(); stopTimer(); state.stage = 'gist'; renderLive(); } });
+    if ($('ft-undo')) $('ft-undo').addEventListener('click', function () { performUndo(); });
 
     $('ft-gist-got').addEventListener('click', function () {
       if (!state) return;
@@ -776,20 +879,69 @@
     $('ft-teach-again').addEventListener('click', function () {
       $('ft-done').hidden = true; $('ft-setup').hidden = false;
     });
+    if ($('ft-reteach-missed')) {
+      $('ft-reteach-missed').addEventListener('click', function () {
+        if (!lastSummary || !lastSummary.parsed || !Array.isArray(lastSummary.flaggedWords) || !lastSummary.flaggedWords.length) return;
+        var prevDefs = Object.create(null);
+        (lastSummary.previewWords || []).forEach(function (pw) {
+          if (pw && pw.word) prevDefs[String(pw.word).toLowerCase()] = pw.def || pw.meaning || '';
+        });
+        var newPreview = lastSummary.flaggedWords.slice(0, 10).map(function (w) {
+          return { word: w, def: prevDefs[String(w).toLowerCase()] || 'Preview sounds & syllables before reading smoothly.' };
+        });
+        var gistMap = {};
+        (lastSummary.learners || ['SmallGroup']).forEach(function (c) { gistMap[c] = true; });
+        if ($('ft-pro-phrasing')) $('ft-pro-phrasing').checked = false;
+        if ($('ft-pro-punct')) $('ft-pro-punct').checked = false;
+        if ($('ft-pro-expr')) $('ft-pro-expr').checked = false;
+        state = {
+          title: lastSummary.title,
+          parsed: lastSummary.parsed,
+          previewWords: newPreview,
+          learners: (lastSummary.learners || ['SmallGroup']).slice(),
+          startedAt: localIso(),
+          stage: 'preview',
+          sentenceIdx: 0,
+          flagged: Object.create(null),
+          errors: Object.create(null),
+          lastWordIndex: lastSummary.parsed.wordCount - 1,
+          tapMode: 'error',
+          elapsedSec: 0,
+          timerRunning: false,
+          gistByLearner: gistMap,
+          undoStack: []
+        };
+        $('ft-done').hidden = true;
+        $('ft-setup').hidden = true;
+        $('ft-live').hidden = false;
+        renderLive();
+      });
+    }
     $('ft-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('ft-board-mode');
       $('ft-board-toggle').setAttribute('aria-pressed', String(on));
     });
+    if ($('ft-text-size')) {
+      $('ft-text-size').addEventListener('click', function () {
+        var on = doc.body.classList.toggle('ft-text-lg');
+        $('ft-text-size').setAttribute('aria-pressed', String(on));
+        $('ft-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+      });
+    }
 
     doc.addEventListener('keydown', function (ev) {
       if ($('ft-live').hidden || !state) return;
-      var tag = ev.target && ev.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
       if (k === 'escape' && doc.body.classList.contains('ft-board-mode')) { ev.preventDefault(); $('ft-board-toggle').click(); return; }
       if (k === 'b') { ev.preventDefault(); $('ft-board-toggle').click(); return; }
+      if (k === 'z') { ev.preventDefault(); performUndo(); return; }
       if (k === 't' && state.stage === 'timed') { ev.preventDefault(); toggleTimer(); return; }
       if (k === ' ' || k === 'enter') {
+        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
         if (state.stage === 'preview') { ev.preventDefault(); $('ft-preview-next').click(); }
         else if (state.stage === 'echo') { ev.preventDefault(); $('ft-echo-next').click(); }
         else if (state.stage === 'timed') { ev.preventDefault(); $('ft-timed-next').click(); }
@@ -855,17 +1007,127 @@
       $('ft-copy-flagged').addEventListener('click', function () {
         if (!lastSummary || !lastSummary.flaggedWords.length) return;
         var text = lastSummary.flaggedWords.join('\n');
-        if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-          win.navigator.clipboard.writeText(text).then(function () {
-            $('ft-done-status').textContent = 'Copied ' + lastSummary.flaggedWords.length + ' flagged words.';
-          }, function () {
-            $('ft-done-status').textContent = 'Flagged words: ' + lastSummary.flaggedWords.join(', ');
-          });
-        } else {
+        copyTextOffline(doc, win, text, function () {
+          $('ft-done-status').textContent = 'Copied ' + lastSummary.flaggedWords.length + ' flagged words.';
+        }, function () {
           $('ft-done-status').textContent = 'Flagged words: ' + lastSummary.flaggedWords.join(', ');
-        }
+        });
       });
     }
+    if ($('ft-done-open-form')) {
+      $('ft-done-open-form').addEventListener('click', function () {
+        if (!lastSummary) return;
+        var lines = buildFluencyFormLines({
+          title: lastSummary.title,
+          previewWords: lastSummary.previewWords,
+          flaggedWords: lastSummary.flaggedWords
+        });
+        var href = buildDriveFormHandoffHref((lastSummary.title || 'Fluency') + ' Exit Ticket', lines);
+        if (!href) { $('ft-done-status').textContent = 'Could not build Google Form questions for this passage.'; return; }
+        win.location.href = href;
+      });
+    }
+    if ($('ft-open-offline-quiz')) {
+      $('ft-open-offline-quiz').addEventListener('click', function () {
+        var titleStr = ($('ft-title') && $('ft-title').value.trim()) || 'Fluency Passage';
+        var lines = buildFluencyFormLines({
+          title: titleStr,
+          previewWords: parsePreviewWords($('ft-preview-words') ? $('ft-preview-words').value : ''),
+          flaggedWords: []
+        });
+        var href = buildOfflineQuizHandoffHref(titleStr + ' Exit Ticket', lines);
+        if (!href) { if ($('ft-setup-status')) $('ft-setup-status').textContent = 'Add a passage title or preview words first.'; return; }
+        win.location.href = href;
+      });
+    }
+    if ($('ft-done-offline-quiz')) {
+      $('ft-done-offline-quiz').addEventListener('click', function () {
+        if (!lastSummary) return;
+        var lines = buildFluencyFormLines({
+          title: lastSummary.title,
+          previewWords: lastSummary.previewWords,
+          flaggedWords: lastSummary.flaggedWords
+        });
+        var href = buildOfflineQuizHandoffHref((lastSummary.title || 'Fluency') + ' Exit Ticket', lines);
+        if (!href) { $('ft-done-status').textContent = 'Could not build exit ticket questions for this passage.'; return; }
+        win.location.href = href;
+      });
+    }
+    if ($('ft-done-family-note')) {
+      $('ft-done-family-note').addEventListener('click', function () {
+        if (!win.AlloPacketFamilyNote || !lastSummary) return;
+        var items = [];
+        (lastSummary.previewWords || []).forEach(function (w) {
+          items.push({ primary: w.word, secondary: w.meaning || w.def || 'Pre-taught passage word' });
+        });
+        (lastSummary.flaggedWords || []).forEach(function (w) {
+          if (!items.some(function (x) { return x.primary.toLowerCase() === String(w).toLowerCase(); })) {
+            items.push({ primary: w, secondary: 'Practice reading smoothly in context' });
+          }
+        });
+        var name = 'Packets-fluency-family-note-' + todayIso() + '.html';
+        win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
+          title: lastSummary.title || 'Fluency & Echo Reading',
+          studioLabel: 'Fluency & Echo Reading',
+          items: items,
+          homeTip: 'Ask your child to read 2 sentences aloud with smooth phrasing and tell you what the passage was mostly about in 10 words or fewer!',
+          homeLang: langSel ? String(langSel.value || '') : '',
+          stationBilingual: win.AlloPacketStationBilingual
+        });
+        $('ft-done-status').textContent = 'Downloaded ' + name + ' (2-per-page cut-apart family practice slip).';
+      });
+    }
+  }
+
+  function buildFluencyFormLines(opts) {
+    var o = opts || {};
+    function sanitizePipe(s) {
+      return String(s || '').replace(/\|/g, ' - ').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220);
+    }
+    var title = sanitizePipe(o.title || 'today’s passage');
+    var pre = (Array.isArray(o.previewWords) ? o.previewWords : []).filter(function (w) { return w && w.word && (w.meaning || w.def); });
+    var flagged = (Array.isArray(o.flaggedWords) ? o.flaggedWords : []).map(sanitizePipe).filter(Boolean);
+    var lines = [];
+    lines.push('In 10 words or fewer, tell the main gist of "' + title + '" and cite one detail from the text.');
+    if (pre.length >= 2) {
+      pre.forEach(function (entry, idx) {
+        var w = sanitizePipe(entry.word);
+        var m = sanitizePipe(entry.meaning || entry.def);
+        var dist = [];
+        for (var step = 1; step < pre.length && dist.length < 3; step++) {
+          var cand = sanitizePipe(pre[(idx + step) % pre.length].meaning || pre[(idx + step) % pre.length].def);
+          if (cand && cand.toLowerCase() !== m.toLowerCase() && dist.indexOf(cand) < 0) dist.push(cand);
+        }
+        if (dist.length) lines.push('In "' + title + '", what does "' + w + '" mean? | *' + m + ' | ' + dist.join(' | '));
+      });
+    }
+    if (flagged.length) {
+      lines.push('Choose one tricky word from "' + title + '" (' + flagged.slice(0, 6).join(', ') + ') and use it in a complete sentence.');
+    }
+    return lines.join('\n');
+  }
+
+  function buildDriveFormHandoffHref(title, linesText) {
+    var t = encodeURIComponent(String(title || 'Fluency Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
+    var l = encodeURIComponent(String(linesText || '').trim());
+    if (!l || l.length > 12000) return '';
+    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
+  }
+
+  function buildOfflineQuizHandoffHref(title, linesText) {
+    var t = encodeURIComponent(String(title || 'Fluency Exit Ticket').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120));
+    var l = encodeURIComponent(String(linesText || '').trim());
+    if (!l || l.length > 12000) return '';
+    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
+  }
+
+  function buildLessonBlockHandoffHref(learners, words) {
+    var lList = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
+    var wList = (Array.isArray(words) ? words : []).map(function (w) { return String(w || '').trim(); }).filter(Boolean).slice(0, 12);
+    var parts = ['preset=literacy_upper_20'];
+    if (lList.length) parts.push('learners=' + encodeURIComponent(lList.join(',')));
+    if (wList.length) parts.push('words=' + encodeURIComponent(wList.join(',')));
+    return 'packets-lesson-block.html#' + parts.join('&');
   }
 
   var api = {
@@ -876,6 +1138,10 @@
     computeFluencyMetrics: computeFluencyMetrics,
     buildFluencyResultCsv: buildFluencyResultCsv,
     buildFluencyDeskSheetHtml: buildFluencyDeskSheetHtml,
+    buildFluencyFormLines: buildFluencyFormLines,
+    buildDriveFormHandoffHref: buildDriveFormHandoffHref,
+    buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
+    buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
     mount: mount
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

@@ -135,14 +135,24 @@ function _alloE2T(key, fallback, params) {
   // Translator. Mirrors reading_library_module.js: reads the host's window.__alloT,
   // treats a key echoed back unchanged as a miss, and falls back to English.
   // Never a bare t() — an unresolved free t() takes the whole module down.
-  function tr(key, fallback) {
+  function tr(key, fallback, params) {
     try {
-      if (typeof window.__alloT === 'function') {
-        var r = window.__alloT(key);
-        if (r && typeof r === 'string' && r !== key) return r;
+      var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
+      if (fn) {
+        var r = params !== undefined ? fn(key, params) : fn(key);
+        if (r && typeof r === 'string' && r !== key) {
+          if (params && typeof params === 'object') {
+            Object.keys(params).forEach(function (name) { r = r.split('{' + name + '}').join(String(params[name])); });
+          }
+          return r;
+        }
       }
     } catch (_) {}
-    return fallback || key;
+    var out = fallback || key;
+    if (params && typeof params === 'object' && typeof out === 'string') {
+      Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
+    }
+    return out;
   }
   var useState = React.useState;
   var useEffect = React.useEffect;
@@ -4407,7 +4417,7 @@ function _alloE2T(key, fallback, params) {
                 reader.onload = function () {
                   var res; try { res = importPdHistory(_catSafeJsonParse(String(reader.result || ''))); } catch (e) { res = { ok: false, error: tr('catalog_could_not_read_that_file', 'Could not read that file.') }; }
                   if (res.ok) { setHistTick(function (n) { return n + 1; }); addToast && addToast((_alloE2T("catalog.ui.imported_2", "Imported —") + " ") + res.count + (" " + _alloE2T("catalog.ui.module", "module")) + (res.count !== 1 ? 's' : '') + (" " + _alloE2T("catalog.ui.in_your_history", "in your history.")), 'success'); }
-                  else { addToast && addToast(res.error || _alloE2T("catalog.ui.import_failed", "Import failed."), 'error'); }
+                  else { addToast && addToast(res.error || tr("catalog.ui.import_failed", "Import failed."), 'error'); }
                 };
                 reader.onerror = function () { addToast && addToast(tr('catalog_could_not_read_that_file', 'Could not read that file.'), 'error'); };
                 reader.onabort = function () { addToast && addToast(tr('catalog_could_not_read_that_file', 'Could not read that file.'), 'error'); };
@@ -4435,7 +4445,7 @@ function _alloE2T(key, fallback, params) {
                         else addToast && addToast(_alloE2T("catalog.ui.reviewed_achievement_valid", "✓ Reviewed achievement valid — \"") + (s.moduleTitle || s.moduleId || _alloE2T("catalog.ui.module", "module")) + _alloE2T("catalog.ui.remains_a_valid_signed_completion_but", "\" remains a valid signed completion, but its accessibility verification window has expired. Check the credential status reference and reverify before claiming current WCAG 2.2 AA assurance."), 'info');
                       }
                       else addToast && addToast(_alloE2T("catalog.ui.self_paced_attestation_signature_valid", "✓ Self-paced attestation signature valid — \"") + (s.moduleTitle || s.moduleId || _alloE2T("catalog.ui.module", "module")) + _alloE2T("catalog.ui.is_unaltered", "\" is unaltered (") + (res.method || '') + (" " + _alloE2T("catalog.ui.check_it_is_explicitly_not_institutionally", "check). It is explicitly NOT institutionally reviewed, accredited, or contact-hour-bearing.")), 'info');
-                    } else { addToast && addToast(res.error ? ((_alloE2T("catalog.ui.could_not_verify", "Could not verify:") + " ") + res.error) : _alloE2T("catalog.ui.signature_did_not_verify_this_credential", "✗ Signature did not verify — this credential may be altered or from a different issuer."), 'error'); }
+                    } else { addToast && addToast(res.error ? tr("catalog.ui.could_not_verify_error", "Could not verify: {error}", { error: res.error }) : tr("catalog.ui.signature_did_not_verify_this_credential", "✗ Signature did not verify — this credential may be altered or from a different issuer."), 'error'); }
                   });
                 };
                 reader.onerror = function () { addToast && addToast(tr('catalog_could_not_read_that_file', 'Could not read that file.'), 'error'); };

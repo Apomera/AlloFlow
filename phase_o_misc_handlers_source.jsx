@@ -1908,13 +1908,101 @@ let _blueprintRunInFlight = false;
 // this is about THE run in flight, and the card's Stop handler has no access to
 // the executing closure.
 let _blueprintAbortCtl = null;
+let _blueprintStoppingNotify = null;
 const handleStopBlueprintRun = () => {
     // Aborting is safe at any time: between steps the loop breaks; during a
     // step the abort lands after the current resource settles (cooperative),
     // which is why the UI copy says "stopping after this step".
+    const hadActive = !!_blueprintAbortCtl;
     try { if (_blueprintAbortCtl) _blueprintAbortCtl.abort(); } catch (_) {}
-    return !!_blueprintAbortCtl;
+    try { if (hadActive && typeof _blueprintStoppingNotify === 'function') _blueprintStoppingNotify(); } catch (_) {}
+    return hadActive;
 };
+const _bpToolLabel = (toolId) => ({
+    analysis: 'Source Analysis',
+    simplified: 'Adapted Reading',
+    glossary: 'Glossary',
+    quiz: 'Quiz / Check',
+    'sentence-frames': 'Writing Scaffolds',
+    outline: 'Visual Organizer',
+    'lesson-plan': 'Lesson Plan',
+    'note-taking': 'Note-Taking',
+    'anchor-chart': 'Anchor Chart',
+    'memory-aid': 'Memory Aid',
+    image: 'Visual Diagram',
+    brainstorm: 'Activities',
+    'applied-challenge': 'Applied Challenge',
+    persona: 'Character Interview',
+    timeline: 'Timeline',
+    'concept-sort': 'Concept Sort',
+    math: 'Math Practice',
+    adventure: 'Interactive Story',
+    dbq: 'DBQ',
+    faq: 'FAQ / Study Guide',
+    'alignment-report': 'Standards Audit',
+    'gemini-bridge': 'Interactive Simulation',
+}[String(toolId || '').trim()] || String(toolId || 'Resource').replace(/[-_]/g, ' '));
+
+const _BP_DONE_STATUSES = new Set(['landed', 'done', 'reused', 'completed', 'success', 'skipped']);
+const _BP_FAILED_STATUSES = new Set(['failed', 'error', 'interrupted', 'partial']);
+
+const _dispatchBlueprintProgressSnapshot = ({ runId, rowsMap, phaseName, narrationOverride, source, label, cancellable, onProgress }) => {
+    const ordered = Object.values(rowsMap || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
+    const total = ordered.length;
+    if (!total) return null;
+    let doneCount = 0;
+    let failedCount = 0;
+    let runningRow = null;
+    let nextPlannedRow = null;
+    const rows = ordered.map((row) => {
+        const st = String(row.status || 'planned');
+        if (_BP_DONE_STATUSES.has(st)) doneCount++;
+        else if (_BP_FAILED_STATUSES.has(st)) failedCount++;
+        else if (st === 'running' && !runningRow) runningRow = row;
+        else if (st === 'planned' && !nextPlannedRow) nextPlannedRow = row;
+        return { uiId: row.uiId, tool: row.tool, label: _bpToolLabel(row.tool), status: st };
+    });
+    const remainingCount = Math.max(0, total - doneCount - failedCount);
+    const queuedCount = Math.max(0, remainingCount - (runningRow ? 1 : 0));
+    const activeRow = runningRow || nextPlannedRow;
+    const currentIndex = runningRow
+        ? Math.min(total, doneCount + failedCount + 1)
+        : Math.min(total, doneCount + failedCount);
+    const currentLabel = activeRow ? _bpToolLabel(activeRow.tool) : '';
+    const narration = narrationOverride || (runningRow
+        ? `Resource ${currentIndex} of ${total} (${remainingCount} left): ${currentLabel}`
+        : remainingCount > 0
+            ? `${doneCount} of ${total} ready · ${remainingCount} remaining`
+            : failedCount > 0
+                ? `${doneCount} of ${total} ready · ${failedCount} failed`
+                : `Finished ${doneCount} of ${total} resource${total === 1 ? '' : 's'}.`);
+    const snapshot = {
+        runId,
+        phase: phaseName || 'generating',
+        total,
+        currentIndex,
+        doneCount,
+        failedCount,
+        remainingCount,
+        queuedCount,
+        currentTool: activeRow ? activeRow.tool : null,
+        currentLabel,
+        narration,
+        rows,
+        at: Date.now(),
+    };
+    if (source) snapshot.source = source;
+    if (label) snapshot.label = label;
+    if (typeof cancellable === 'boolean') snapshot.cancellable = cancellable;
+    try { if (typeof onProgress === 'function') onProgress(snapshot); } catch (_) {}
+    try {
+        if (typeof window !== 'undefined' && window.dispatchEvent && window.CustomEvent) {
+            window.dispatchEvent(new window.CustomEvent('alloflow:blueprint-progress', { detail: snapshot }));
+        }
+    } catch (_) {}
+    return snapshot;
+};
+
 const handleExecuteBlueprint = async (deps) => {
   const { gradeLevel, leveledTextLanguage, currentUiLanguage, selectedLanguages, studentInterests, sourceTopic, inputText, history, generatedContent, apiKey, standardsInput, targetStandards, dokLevel, useEmojis, rosterKey, sessionData, user, appId, activeSessionAppId, activeSessionCode, studentNickname, sourceLength, sourceTone, textFormat, differentiationRange, differentiationTypes, differentiationCustomGrades, fullPackTargetGroup, isAutoConfigEnabled, resourceCount, creativeMode, noText, fillInTheBlank, imageGenerationStyle, imageAspectRatio, useLowQualityVisuals, autoRemoveWords, globalPoints, wizardData, isWizardOpen, standardsLookupRegion, standardsLookupGoal, pdfFixResult, showExportPreview, aiStandardQuery, aiStandardRegion, imageRefinementInput, activeBlueprint, ai, webSearchProvider, alloBotRef, pdfPreviewRef, exportPreviewRef, setError, setIsProcessing, setGenerationStep, setGeneratedContent, setHistory, setActiveView, setActiveSessionCode, setActiveSessionAppId, setStudentNickname, setIsWizardOpen, setShowSourceGen, setSourceTopic, setSourceCustomInstructions, setSourceLength, setSourceTone, setTextFormat, setSelectedLanguages, setGradeLevel, setStandardsInput, setTargetStandards, setDokLevel, setStudentInterests, setSuggestedStandards, setIsLookingUpStandards, setStandardsLookupGoal, setStandardsLookupRegion, setExpandedTools, setShowUDLGuide, setUdlMessages, setGuidedFlowState, setIsRefiningImage, setShowImageRefineModal, setIsExecutingBlueprint, setBlueprintExecutionResult, setShowExportPreview, setInputText, setIsTeacherMode, setIsParentMode, setIsIndependentMode, setActiveSidebarTab, setDoc, setSessionData, setShowSessionModal, setImageRefinementInput, setIsFindingStandards, setShowWizard, setSourceLevel, setSourceVocabulary, setIncludeSourceCitations, setLeveledTextLanguage, setActiveBlueprint, setPersistedLessonDNA, addToast, t, warnLog, debugLog, callGemini, callGeminiVision, callImagen, callGeminiImageEdit, cleanJson, safeJsonParse, sanitizeTruncatedCitations, normalizeResourceLinks, flyToElement, getDefaultTitle, storageDB, updateDoc, doc, db, playSound, playAdventureEventSound, generateSessionCode, stripUndefined, uploadSessionAssets, safeSetItem, handleGenerateSource, applyDetailedAutoConfig, handleGenerate, fileInputRef } = deps;
   const translationMode = deps && deps.translationMode;
@@ -2190,11 +2278,23 @@ const handleExecuteBlueprint = async (deps) => {
             )
         };
     });
+    const _onBlueprintProgress = deps && typeof deps.onBlueprintProgress === 'function' ? deps.onBlueprintProgress : null;
+    const _liveProgressRows = {};
+    Object.keys(_runRows).forEach((k) => { _liveProgressRows[k] = Object.assign({}, _runRows[k]); });
+    const _emitBlueprintProgress = (phaseName, narrationOverride, extra = {}) => _dispatchBlueprintProgressSnapshot({
+        runId: _blueprintRunId,
+        rowsMap: _liveProgressRows,
+        phaseName,
+        narrationOverride,
+        onProgress: _onBlueprintProgress,
+        ...(extra && typeof extra === 'object' ? extra : {}),
+    });
     setIsExecutingBlueprint(true);
     let commandResult = { ok: false, status: 'failed' };
     const _blueprintStartedAt = Date.now();
     const _blueprintRunId = 'blueprint-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
     setBlueprintExecutionResult({ runId: _blueprintRunId, status: 'running', startedAt: new Date().toISOString(), settingsSnapshot: _blueprintSettingsSnapshot, settingsStale: _settingsDrift.length > 0, staleSettings: _settingsDrift, sourceSelection: _sourceSelection.metadata, generationSummary: Object.assign({}, _plannedGenerationSummary, { exact: true }), generationMatrixUnavailable: false, generationMatrixStatus: 'ready', generationMatrixGuarantees: { exactDedupe: true, exactFanOut: true, dispatchBlocked: false }, matrixUnavailableRows: [], instructionalContext: _blueprintInstructionalContext, rows: _runRows, done: false });
+    _emitBlueprintProgress('starting');
     // The chat panel used to be force-closed here, which threw away the
     // conversation the plan came out of — and, because the guided-flow stage
     // was never cleared, reopening it stranded every later message in the
@@ -2230,6 +2330,10 @@ const handleExecuteBlueprint = async (deps) => {
         // The controller outlives this closure via the module slot so the card's
         // Stop button (which runs in a different call stack) can reach it.
         _blueprintAbortCtl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        _blueprintStoppingNotify = () => {
+            _blueprintStoppingNotify = null;
+            _emitBlueprintProgress('generating', t('cmd.cancelled') || 'Stopping after the current resource finishes...', { cancellable: false });
+        };
         const { items: _landedItems, dnaOut, nulls, failedRows } = await executeOneBlueprint(activeBlueprint, {
             handleGenerate,
             warnLog,   // routes step diagnostics through the in-app log, not bare console
@@ -2242,6 +2346,8 @@ const handleExecuteBlueprint = async (deps) => {
             initialSourceText: currentSourceText,
             onStep: (step) => {
                 if (!step || !step.uiId || _phaseOIsBlockedKey(step.uiId)) return;
+                _liveProgressRows[step.uiId] = Object.assign({}, _liveProgressRows[step.uiId], step);
+                _emitBlueprintProgress('generating');
                 setBlueprintExecutionResult(prev => {
                     // If the record was cleared while this run was in flight
                     // (Cancel, or a new plan installed from the chat), do NOT
@@ -2292,6 +2398,13 @@ const handleExecuteBlueprint = async (deps) => {
         // instead of a spinner that never resolves.
         const _wasStopped = !!(_blueprintAbortCtl && _blueprintAbortCtl.signal && _blueprintAbortCtl.signal.aborted);
         if (_wasStopped) {
+            Object.keys(_liveProgressRows).forEach((k) => {
+                const r = _liveProgressRows[k];
+                if (r && (r.status === 'running' || r.status === 'planned')) {
+                    _liveProgressRows[k] = Object.assign({}, r, { status: 'interrupted' });
+                }
+            });
+            _emitBlueprintProgress('stopped');
             setBlueprintExecutionResult(prev => {
                 if (!prev || prev.runId !== _blueprintRunId || !prev.rows) return prev;
                 const rows = {};
@@ -2338,11 +2451,13 @@ const handleExecuteBlueprint = async (deps) => {
                     + ' Distinct reasons: ' + (reasons.length ? reasons.join(' | ') : '(none captured)'));
             }
             const _finalBpStatus = _landedItems.length ? 'partial' : 'failed';
+            _emitBlueprintProgress(_finalBpStatus);
             setBlueprintExecutionResult(prev => prev && prev.runId === _blueprintRunId ? Object.assign({}, prev, { status: _finalBpStatus, finishedAt: new Date().toISOString() }) : prev);
             commandResult = { ok: false, status: _finalBpStatus, partial: _landedItems.length > 0, narration: warnMsg, count: _landedItems.length };
             addToast(warnMsg, "warning");
             setUdlMessages(prev => [...prev, { role: 'model', text: warnMsg }]);
         } else {
+            _emitBlueprintProgress('completed');
             setBlueprintExecutionResult(prev => prev && prev.runId === _blueprintRunId ? Object.assign({}, prev, { status: 'completed', finishedAt: new Date().toISOString() }) : prev);
             commandResult = { ok: true, status: 'completed', count: _landedItems.length };
             addToast(t('blueprint.execution_complete'), "success");
@@ -2360,6 +2475,11 @@ const handleExecuteBlueprint = async (deps) => {
             try { if (typeof warnLog === 'function') warnLog('[Blueprint] generation paused: Generation Matrix resolution unavailable; retry is safe.', _redactBlueprintDiagnosticText(e && e.message)); } catch (_) {}
             try { if (typeof addToast === 'function') addToast(loadingMessage, 'warning'); } catch (_) {}
             if (typeof setUdlMessages === 'function') setUdlMessages(prev => [...prev, { role: 'model', text: loadingMessage }]);
+            Object.keys(_liveProgressRows).forEach((k) => {
+                const r = _liveProgressRows[k];
+                if (r && r.status === 'running') _liveProgressRows[k] = Object.assign({}, r, { status: 'planned' });
+            });
+            _emitBlueprintProgress('failed', loadingMessage);
             setBlueprintExecutionResult(prev => {
                 if (!prev || prev.runId !== _blueprintRunId || !prev.rows) return prev;
                 const rows = {};
@@ -2394,6 +2514,13 @@ const handleExecuteBlueprint = async (deps) => {
         warnLog("Unhandled error:", _redactBlueprintDiagnosticText(e && (e.message || e.name)));
         addToast(t('blueprint.execution_error'), "error");
         setUdlMessages(prev => [...prev, { role: 'model', text: t('blueprint.execution_error') }]);
+        Object.keys(_liveProgressRows).forEach((k) => {
+            const r = _liveProgressRows[k];
+            if (r && (r.status === 'running' || r.status === 'planned')) {
+                _liveProgressRows[k] = Object.assign({}, r, { status: 'interrupted' });
+            }
+        });
+        _emitBlueprintProgress('failed', commandResult.narration);
         // An interrupted run must not leave rows frozen at 'running' forever —
         // unbuildable and undismissable. Mark them interrupted so the board can
         // offer a retry instead of a spinner that never resolves.
@@ -2411,6 +2538,7 @@ const handleExecuteBlueprint = async (deps) => {
     } finally {
         _blueprintRunInFlight = false;
         _blueprintAbortCtl = null;   // a Stop pressed after this is a harmless no-op
+        _blueprintStoppingNotify = null;
         setIsProcessing(false);
         setIsExecutingBlueprint(false);
         setBlueprintExecutionResult(prev => prev && prev.runId === _blueprintRunId ? Object.assign({}, prev, { done: true, status: prev.status || 'completed', finishedAt: prev.finishedAt || new Date().toISOString() }) : prev);
@@ -2521,6 +2649,36 @@ const handleRebuildBlueprintStep = async (deps, uiId, options = {}) => {
       })
     });
   });
+  const _rebuildProgressRows = {};
+  const _prevRebuildRows = (blueprintExecutionResult && blueprintExecutionResult.rows && typeof blueprintExecutionResult.rows === 'object')
+    ? blueprintExecutionResult.rows : {};
+  plan.forEach((planRow, idx) => {
+    if (!planRow) return;
+    const key = planRow.uiId || planRow.stepId || (String(planRow.tool || planRow.type || 'step') + '-' + idx);
+    if (_phaseOIsBlockedKey(key)) return;
+    const prevRow = Object.prototype.hasOwnProperty.call(_prevRebuildRows, key) ? _prevRebuildRows[key] : null;
+    _rebuildProgressRows[key] = {
+      uiId: key,
+      tool: planRow.tool || planRow.type || (prevRow && prevRow.tool) || 'resource',
+      index: idx,
+      status: key === uiId ? 'running' : ((prevRow && prevRow.status) || 'planned'),
+    };
+  });
+  if (!_rebuildProgressRows[uiId]) {
+    _rebuildProgressRows[uiId] = { uiId, tool: row.tool || row.type || 'resource', index: 0, status: 'running' };
+  }
+  const _onRebuildProgress = deps && typeof deps.onBlueprintProgress === 'function' ? deps.onBlueprintProgress : null;
+  const _rebuildRowLabel = _bpToolLabel(row.tool || row.type);
+  const _emitRebuildProgress = (phaseName, narrationOverride) => _dispatchBlueprintProgressSnapshot({
+    runId: _rebuildRunId,
+    rowsMap: _rebuildProgressRows,
+    phaseName,
+    narrationOverride,
+    source: 'blueprint-rebuild',
+    cancellable: false,
+    onProgress: _onRebuildProgress,
+  });
+  _emitRebuildProgress('generating', `Rebuilding ${_rebuildRowLabel}...`);
   try {
     const rebuildSettingsSnapshot = (blueprintExecutionResult && blueprintExecutionResult.settingsSnapshot) || null;
     const rebuildInstructionalContext = _resolveBlueprintInstructionalContext(activeBlueprint, rebuildSettingsSnapshot, persistedLessonDNA);
@@ -2621,7 +2779,8 @@ const handleRebuildBlueprintStep = async (deps, uiId, options = {}) => {
     const failedVariantCount = variantResults.filter(v => v.status === 'failed').length;
     const successfulVariantCount = variantResults.filter(v => v.status === 'landed').length;
     const resultItem = rebuiltItems[0] || null;
-    patch({ status: resultItem ? (failedVariantCount ? 'partial' : 'landed') : 'failed',
+    const rebuiltStatus = resultItem ? (failedVariantCount ? 'partial' : 'landed') : 'failed';
+    patch({ status: rebuiltStatus,
             resourceId: (resultItem && (resultItem.id || resultItem.resourceId || resultItem.artifactId)) || null,
             resourceIds: variantResults.map(v => v.resourceId).filter(Boolean),
             successfulVariantCount,
@@ -2634,6 +2793,25 @@ const handleRebuildBlueprintStep = async (deps, uiId, options = {}) => {
             variantResults,
             instructionalText: rebuildInstructionalText,
             rebuilt: true });
+    _rebuildProgressRows[uiId] = Object.assign({}, _rebuildProgressRows[uiId], { status: rebuiltStatus });
+    const _rebuildVals = Object.values(_rebuildProgressRows);
+    const _anyRebuildFailed = _rebuildVals.some((r) => r && _BP_FAILED_STATUSES.has(String(r.status || '')));
+    const _rebuildDoneCount = _rebuildVals.filter((r) => r && _BP_DONE_STATUSES.has(String(r.status || ''))).length;
+    const _anyRebuildDone = _rebuildDoneCount > 0;
+    const _anyRebuildPlanned = _rebuildVals.some((r) => r && String(r.status || 'planned') === 'planned');
+    const _rebuildSettledPhase = rebuiltStatus === 'landed'
+      ? (_anyRebuildFailed ? 'partial' : 'completed')
+      : (_anyRebuildDone ? 'partial' : 'failed');
+    _emitRebuildProgress(
+      _rebuildSettledPhase,
+      rebuiltStatus === 'landed'
+        ? (_anyRebuildFailed
+          ? `Rebuilt ${_rebuildRowLabel}. Some other resources still need attention.`
+          : _anyRebuildPlanned
+            ? `Rebuilt ${_rebuildRowLabel} (${_rebuildDoneCount} of ${_rebuildVals.length} ready).`
+            : `Rebuilt ${_rebuildRowLabel} — all ${_rebuildVals.length} resource${_rebuildVals.length === 1 ? '' : 's'} ready.`)
+        : `Could not rebuild ${_rebuildRowLabel}.`
+    );
     if (options.reportCompletion) return {
       ok: !!resultItem && !failedVariantCount,
       status: resultItem ? (failedVariantCount ? 'partial' : 'completed') : 'failed',
@@ -2653,10 +2831,16 @@ const handleRebuildBlueprintStep = async (deps, uiId, options = {}) => {
         resourceId: null,
         rebuilt: false,
       });
-      try { addToast(t('blueprint.matrix_unavailable_retry') || 'Generation planning is still loading. This step was not rebuilt; choose Rebuild again to retry.', 'warning'); } catch (_) {}
+      const matrixRetryMsg = t('blueprint.matrix_unavailable_retry') || 'Generation planning is still loading. This step was not rebuilt; choose Rebuild again to retry.';
+      _rebuildProgressRows[uiId] = Object.assign({}, _rebuildProgressRows[uiId], { status: 'failed' });
+      _emitRebuildProgress('failed', matrixRetryMsg);
+      try { addToast(matrixRetryMsg, 'warning'); } catch (_) {}
     } else {
       warnLog && warnLog('[Blueprint] rebuild failed:', _redactBlueprintDiagnosticText(e && (e.message || e.name)));
       patch({ status: 'failed', resourceId: null, rebuilt: true });
+      _rebuildProgressRows[uiId] = Object.assign({}, _rebuildProgressRows[uiId], { status: 'failed' });
+      const _anyDoneAfterErr = Object.values(_rebuildProgressRows).some((r) => r && _BP_DONE_STATUSES.has(String(r.status || '')));
+      _emitRebuildProgress(_anyDoneAfterErr ? 'partial' : 'failed', `Could not rebuild ${_rebuildRowLabel}.`);
     }
     return null;
   } finally {

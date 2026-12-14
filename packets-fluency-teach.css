@@ -140,7 +140,7 @@
 }
 .ft-mode-toggle .btn[aria-pressed="true"] {
   background: var(--accent, #124e45);
-  color: #fff;
+  color: var(--on-accent, #ffffff);
   border-color: var(--accent, #124e45);
 }
 .ft-metrics-grid {
@@ -231,6 +231,8 @@
   opacity: 0.82;
   margin-top: 0.9rem;
 }
+.ft-board-tools { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+body.ft-text-lg .ft-sentence-box, body.ft-text-lg .ft-passage-box { font-size: clamp(1.5rem, 3.8vw, 2.2rem); line-height: 1.55; }
 body.ft-board-mode header.top,
 body.ft-board-mode footer.foot,
 body.ft-board-mode .ft-hide-board {

@@ -637,6 +637,98 @@
         return _csPages;
       };
       pdf = await _patient(window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise, 60000, 'pdf.js getDocument (text layer)');
+      // Round 13 Track B (B2): optional single-pass pdf-lib /Resources /Font scan (47-72ms whole PDF)
+      // so tagged PDFs can detect font-rendered math without calling pdf.js getOperatorList on every page.
+      // Uses _csBackupBytes or re-decoded bytes only when window.PDFLib is already loaded (fail-soft).
+      const _pdfLibPageFonts = new Map();
+      try {
+        const _pl = (typeof window !== 'undefined' && window.PDFLib && window.PDFLib.PDFDocument && window.PDFLib.PDFName) ? window.PDFLib : null;
+        if (_pl) {
+          const _estBytes = _csBackupBytes ? _csBackupBytes.byteLength : (_isBytes ? 0 : Math.floor(String(base64 || '').length * 0.75));
+          const _plBytes = (_estBytes > 0 && _estBytes <= 35 * 1024 * 1024)
+            ? (_csBackupBytes || _b64ToBytes(base64))
+            : null;
+          if (_plBytes && _plBytes.byteLength > 0 && _plBytes.byteLength <= 35 * 1024 * 1024) {
+            const _plDoc = await _withTimeout(_pl.PDFDocument.load(_plBytes, { ignoreEncryption: true, updateMetadata: false, throwOnInvalidObject: false }), 10000, 'pdf-lib font scan');
+            const _ctx = _plDoc.context;
+            const _N = (s) => _pl.PDFName.of(s);
+            const _lookup = (obj) => {
+              if (!obj) return null;
+              try { return typeof _ctx.lookup === 'function' ? _ctx.lookup(obj) : obj; } catch (_) { return obj; }
+            };
+            const _extractBaseFont = (bfObj) => {
+              const bf = _lookup(bfObj);
+              if (!bf) return '';
+              if (typeof bf.decodeText === 'function') return String(bf.decodeText() || '').replace(/^\/+/, '');
+              if (typeof bf.asString === 'function') return String(bf.asString() || '').replace(/^\/+/, '');
+              if (bf.encodedName) return String(bf.encodedName).replace(/^\/+/, '');
+              return '';
+            };
+            const _collectResFonts = (resObj, outSet, visited, depth) => {
+              if (!resObj || depth > 5 || visited.size > 400) return;
+              const res = _lookup(resObj);
+              if (!res || typeof res.get !== 'function' || visited.has(res)) return;
+              visited.add(res);
+              const fontDict = _lookup(res.get(_N('Font')));
+              if (fontDict && typeof fontDict.entries === 'function') {
+                for (const pair of fontDict.entries()) {
+                  const fObj = _lookup(pair[1]);
+                  if (!fObj || typeof fObj.get !== 'function') continue;
+                  const bfName = _extractBaseFont(fObj.get(_N('BaseFont')));
+                  if (bfName) outSet.add(bfName);
+                  const desc = _lookup(fObj.get(_N('DescendantFonts')));
+                  if (desc && typeof desc.asArray === 'function') {
+                    for (const dRef of desc.asArray().slice(0, 4)) {
+                      const dObj = _lookup(dRef);
+                      const dName = dObj && typeof dObj.get === 'function' ? _extractBaseFont(dObj.get(_N('BaseFont'))) : '';
+                      if (dName) outSet.add(dName);
+                    }
+                  }
+                }
+              }
+              const xobjDict = _lookup(res.get(_N('XObject')));
+              if (xobjDict && typeof xobjDict.entries === 'function') {
+                let xCount = 0;
+                for (const pair of xobjDict.entries()) {
+                  if (++xCount > 200) break;
+                  const xObj = _lookup(pair[1]);
+                  const xDict = xObj && xObj.dict ? xObj.dict : xObj;
+                  if (!xDict || typeof xDict.get !== 'function') continue;
+                  const subName = _extractBaseFont(xDict.get(_N('Subtype')));
+                  if (subName === 'Form') _collectResFonts(xDict.get(_N('Resources')), outSet, visited, depth + 1);
+                }
+              }
+            };
+            const _plPages = _plDoc.getPages();
+            for (let _pi = 0; _pi < _plPages.length && _pi < 300; _pi++) {
+              const _fSet = new Set();
+              const _pNode = _plPages[_pi] && _plPages[_pi].node;
+              if (_pNode && typeof _pNode.get === 'function') {
+                _collectResFonts(_pNode.get(_N('Resources')), _fSet, new Set(), 0);
+                if (_fSet.size === 0 && typeof _pNode.normalizedEntries === 'function') {
+                  try {
+                    const _ne = _pNode.normalizedEntries();
+                    if (_ne && _ne.Resources) _collectResFonts(_ne.Resources, _fSet, new Set(), 0);
+                  } catch (_) {}
+                }
+              }
+              if (_fSet.size > 0) _pdfLibPageFonts.set(_pi + 1, Array.from(_fSet));
+            }
+          }
+        }
+      } catch (_) { /* pdf-lib font scan is best-effort; pdf.js opList fallback runs per page */ }
+      const _pdfOps = (window.pdfjsLib && window.pdfjsLib.OPS) || {};
+      const _pathOpSet = new Set([
+        _pdfOps.constructPath, _pdfOps.stroke, _pdfOps.closeStroke,
+        _pdfOps.fill, _pdfOps.eoFill, _pdfOps.fillStroke, _pdfOps.eoFillStroke,
+        _pdfOps.closeFillStroke, _pdfOps.closeEOFillStroke,
+      ].filter((v) => typeof v === 'number'));
+      const _imgOpSet = new Set([
+        _pdfOps.paintImageXObject, _pdfOps.paintInlineImageXObject,
+        _pdfOps.paintImageMaskXObject, _pdfOps.paintImageXObjectRepeat,
+        _pdfOps.paintImageMaskXObjectRepeat, _pdfOps.paintJpegXObject,
+      ].filter((v) => typeof v === 'number'));
+      const _mathPageRecords = [];
       const pages = [];
       // 2026-06-08: per-page try/catch — a single-page parse error previously
       // threw all the way out of the loop, the outer catch returned
@@ -686,6 +778,7 @@
       let _srcFieldsNamed = 0;
       for (let p = 1; p <= pdf.numPages; p++) {
         let page = null;
+        let _pageOpList = null;
         try {
           page = await _patient(pdf.getPage(p), 30000, 'getPage (text layer) p' + p);
           const _pageLinkAnnots = [];
@@ -755,6 +848,7 @@
           if ((tc.items || []).some((it) => _ALLO_ALEF_LAM.test((it && it.str) || ''))) {
             try {
               const _ol = await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 30000, 'getOperatorList (ligature order) p' + p);
+              _pageOpList = _ol;
               const _runs = [];
               for (let oi = 0; oi < _ol.fnArray.length; oi++) if (_ol.fnArray[oi] === window.pdfjsLib.OPS.showText) _runs.push(_ol.argsArray[oi][0]);
               const _lig = _alloRepairRtlLigatures(tc.items || [], _runs);
@@ -846,7 +940,8 @@
                 _shown = _alloTaggedTablesOnPage(_tree, _pageMarkedItems ? _alloTextByMarkedId(_pageMarkedItems) : null);
               } catch (_) { _shown = []; }
               if (!_shown.length && (tc.items || []).length >= 4) {
-                const _tol = await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 30000, 'getOperatorList (tables) p' + p);
+                const _tol = _pageOpList || await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 30000, 'getOperatorList (tables) p' + p);
+                _pageOpList = _tol;
                 const _tv = page.view || [0, 0, 612, 792];
                 _shown = _alloRuledTablesOnPage(_tol.fnArray, _tol.argsArray, window.pdfjsLib.OPS, tc.items, Math.abs(_tv[2] - _tv[0]), true) || [];
               }
@@ -936,6 +1031,59 @@
           }
           pages.push({ pageNum: p, text: pageText, columns: _ordered.applied ? _ordered.columns : 1 });
           if (_unread.unreadable) pages[pages.length - 1].textLayerUnreadable = true;
+          // Round 13 Track B (B2): per-page math font + vector/image op capture (fail-soft).
+          try {
+            const _plFonts = _pdfLibPageFonts.get(p) || [];
+            const _hasPlMathHint = _plFonts.some((fn) => /cmmi|cmsy|cmex|cmbsy|stix|cambria.*math|latinmodern.*math|lmmath|mtextra|euclid|symbol|standardsyml|txmi|pxmi|math/i.test(String(fn || '')));
+            if (!_pageOpList && p <= 250 && ((!_pdfLibPageFonts.has(p) && (tc.items || []).length > 0) || (_hasPlMathHint && p <= 50))) {
+              try {
+                _pageOpList = await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 15000, 'getOperatorList (math/vector scan) p' + p);
+              } catch (_) { _pageOpList = null; }
+            }
+            const _pageFontSet = new Set(_plFonts);
+            let _pagePathOps = 0;
+            let _pageImgOps = 0;
+            if (_pageOpList && Array.isArray(_pageOpList.fnArray)) {
+              const _fns = _pageOpList.fnArray;
+              const _args = _pageOpList.argsArray || [];
+              const _setFontOp = _pdfOps.setFont;
+              for (let _oi = 0; _oi < _fns.length; _oi++) {
+                const _fn = _fns[_oi];
+                if (_fn === _setFontOp) {
+                  const _fid = _args[_oi] && _args[_oi][0];
+                  if (_fid && page.commonObjs && typeof page.commonObjs.has === 'function' && page.commonObjs.has(_fid)) {
+                    try {
+                      const _fo = page.commonObjs.get(_fid);
+                      if (_fo && _fo.name) _pageFontSet.add(String(_fo.name));
+                    } catch (_) {}
+                  }
+                } else if (_pathOpSet.has(_fn)) {
+                  _pagePathOps++;
+                } else if (_imgOpSet.has(_fn)) {
+                  _pageImgOps++;
+                }
+              }
+            }
+            if (tc && tc.styles && page.commonObjs && typeof page.commonObjs.has === 'function') {
+              const _styleKeys = Object.keys(tc.styles);
+              for (let _si = 0; _si < _styleKeys.length; _si++) {
+                const _sk = _styleKeys[_si];
+                if (page.commonObjs.has(_sk)) {
+                  try {
+                    const _fo2 = page.commonObjs.get(_sk);
+                    if (_fo2 && _fo2.name) _pageFontSet.add(String(_fo2.name));
+                  } catch (_) {}
+                }
+              }
+            }
+            _mathPageRecords.push({
+              pageNum: p,
+              text: pageText,
+              fonts: Array.from(_pageFontSet),
+              pathOps: _pagePathOps,
+              imgOps: _pageImgOps,
+            });
+          } catch (_) { /* math/vector telemetry is strictly fail-soft */ }
         } catch (pageErr) {
           _recordPipelineNonFatal('extractPdfTextDeterministic', 'page_text_extract');
           const _pmsg = (pageErr && pageErr.message) || String(pageErr);
@@ -1006,6 +1154,31 @@
       if (_ligFixed > 0) { try { warnLog('[PDF Det] Arabic ligature order repaired: ' + _ligFixed + ' lam-alef ligature(s) put back in reading order'); } catch (_) {} }
       if (_overlayDupDropped > 0) { try { warnLog('[PDF Det] read once: ' + _overlayDupDropped + ' text item(s) the source marks as page decoration that repeat text the page already prints (an overlay copy)'); } catch (_) {} }
       const fullText = pages.map(p => p.text).filter(Boolean).join('\n\n');
+      let _mathMeta = { hasVectorMath: false, mathDensePages: [], mathFonts: [], vectorFigurePages: [], pageDetails: [] };
+      try {
+        if (typeof _alloDetectMathDensePages === 'function') {
+          const _mRes = _alloDetectMathDensePages(_mathPageRecords);
+          if (_mRes && typeof _mRes === 'object') _mathMeta = _mRes;
+        }
+      } catch (_) {}
+      try {
+        if (deps.publishSourceTelemetry !== false && typeof window !== 'undefined') {
+          window.__alloSourceMathMeta = {
+            hasVectorMath: !!_mathMeta.hasVectorMath,
+            mathDensePages: Array.isArray(_mathMeta.mathDensePages) ? _mathMeta.mathDensePages.slice() : [],
+            mathFonts: Array.isArray(_mathMeta.mathFonts) ? _mathMeta.mathFonts.slice() : [],
+            vectorFigurePages: Array.isArray(_mathMeta.vectorFigurePages) ? _mathMeta.vectorFigurePages.slice() : [],
+          };
+        }
+      } catch (_) {}
+      if (_mathMeta.hasVectorMath) {
+        try {
+          warnLog('[PDF Det] vector/font-rendered math detected on ' + _mathMeta.mathDensePages.length
+            + ' page(s) [' + _mathMeta.mathDensePages.slice(0, 20).join(', ') + ']'
+            + (_mathMeta.mathFonts.length ? (' — math fonts: ' + _mathMeta.mathFonts.slice(0, 8).join(', ')) : '')
+            + (_mathMeta.vectorFigurePages && _mathMeta.vectorFigurePages.length ? ('; vector-only figure page(s): [' + _mathMeta.vectorFigurePages.slice(0, 20).join(', ') + ']') : ''));
+        } catch (_) {}
+      }
       // Denominator fix: average against pages that ACTUALLY produced text. A
       // 20-page doc where 1 page failed and 19 produced text shouldn't get
       // an inflated /20 denominator that drops avgCharsPerPage below the
@@ -1025,6 +1198,11 @@
         hasMixedScannedPages,
         pageErrors,
         unreadablePages,
+        hasVectorMath: !!_mathMeta.hasVectorMath,
+        mathDensePages: Array.isArray(_mathMeta.mathDensePages) ? _mathMeta.mathDensePages : [],
+        mathFonts: Array.isArray(_mathMeta.mathFonts) ? _mathMeta.mathFonts : [],
+        vectorFigurePages: Array.isArray(_mathMeta.vectorFigurePages) ? _mathMeta.vectorFigurePages : [],
+        mathPageDetails: Array.isArray(_mathMeta.pageDetails) ? _mathMeta.pageDetails : [],
       };
     } catch (e) {
       const msg = e?.message || '';
@@ -1350,6 +1528,7 @@
 
       for (let p = 1; p <= pdf.numPages; p++) {
         let page = null;
+        let _pageOpList = null;
         try {
         page = await _withTimeout(pdf.getPage(p), 30000, 'getPage (structTree) p' + p);
         let structTree = null;
@@ -3737,6 +3916,7 @@
           continue;
         }
         let page = null;
+        let _pageOpList = null;
         try {
           if (typeof onProgress === 'function') onProgress({ page: p, total: _ocrLastPage, phase: 'render' });
           page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (OCR p' + p + ')'); // bound getPage too — pdf.js worker can stall
@@ -3871,6 +4051,7 @@
         if (p < 1 || p > pdf.numPages) continue;
         let canvas = null; // hoisted so the finally frees it on failure too (was success-path only → leak)
         let page = null;
+        let _pageOpList = null;
         try {
           page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (mixed-page OCR p' + p + ')'); // bound getPage — pdf.js worker can stall
           const viewport = page.getViewport({ scale: 2.0 });

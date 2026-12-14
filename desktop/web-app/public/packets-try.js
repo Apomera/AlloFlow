@@ -351,6 +351,7 @@
     diToggleBtn.hidden = false;
     diToggleBtn.setAttribute('aria-expanded', String(diOpen));
     diDrawer.hidden = !diOpen;
+    if (typeof syncTryDrawSlideSlot === 'function') syncTryDrawSlideSlot();
     if (!diOpen) return;
     var idx = Math.max(0, Math.min(diIndex, diDeck.items.length - 1));
     var item = diDeck.items[idx];
@@ -600,6 +601,15 @@
           vsLink.textContent = 'Vocab script (missed)';
           mBar.appendChild(doc.createTextNode(' '));
           mBar.appendChild(vsLink);
+          var vtLive = doc.createElement('a');
+          vtLive.className = 'btn btn-small';
+          vtLive.setAttribute('data-try-di-teach-vocab', '1');
+          vtLive.href = "packets-vocab-teach.html#words=" + encodeURIComponent(missedWords.join(","));
+          vtLive.target = '_blank';
+          vtLive.rel = 'noopener';
+          vtLive.textContent = 'Teach vocab live';
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(vtLive);
         }
         var missedPhonicsWords = missedWords.filter(function (w) { return /^[A-Za-z][A-Za-z'-]{0,23}$/.test(w); });
         if (diDeck.isPhonics && missedPhonicsWords.length) {
@@ -621,6 +631,35 @@
           tsLink.textContent = 'Teach missed sounds';
           mBar.appendChild(doc.createTextNode(' '));
           mBar.appendChild(tsLink);
+          var spLive = doc.createElement('a');
+          spLive.className = 'btn btn-small';
+          spLive.setAttribute('data-try-di-teach-spelling', '1');
+          spLive.href = "packets-spelling-teach.html#words=" + encodeURIComponent(missedPhonicsWords.join(","));
+          spLive.target = '_blank';
+          spLive.rel = 'noopener';
+          spLive.textContent = 'Teach spelling live';
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(spLive);
+          var chLive = doc.createElement('a');
+          chLive.className = 'btn btn-small';
+          chLive.setAttribute('data-try-di-teach-chain', '1');
+          chLive.href = "packets-chain-teach.html#words=" + encodeURIComponent(missedPhonicsWords.join(","));
+          chLive.target = '_blank';
+          chLive.rel = 'noopener';
+          chLive.textContent = 'Word chain live';
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(chLive);
+        }
+        if ((diDeck.isPhonics || diDeck.isVocab) && missedPhonicsWords.some(function (w) { return w.length >= 6; })) {
+          var moLive = doc.createElement('a');
+          moLive.className = 'btn btn-small';
+          moLive.setAttribute('data-try-di-teach-morphology', '1');
+          moLive.href = "packets-morphology-teach.html#words=" + encodeURIComponent(missedPhonicsWords.join(","));
+          moLive.target = '_blank';
+          moLive.rel = 'noopener';
+          moLive.textContent = 'Peel morphemes live';
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(moLive);
         }
       }
       if (diDeck.isArithmetic && !hideAnswers && missedFacts.length) {
@@ -651,6 +690,33 @@
         mqLink.textContent = 'Timed quiz (missed)';
         mBar.appendChild(doc.createTextNode(' '));
         mBar.appendChild(mqLink);
+        var oqLines = missedFacts.slice(0, 12).map(function (expr) {
+          var fm = /^(\d{1,3})\s*([+\-\u2212\u00D7xX*\u00F7/])\s*(\d{1,3})$/.exec(String(expr || '').trim());
+          if (!fm) return '';
+          var fa = Number(fm[1]), fop = fm[2], fb = Number(fm[3]);
+          var fans = NaN, fsym = fop;
+          if (fop === '+') { fans = fa + fb; fsym = '+'; }
+          else if (fop === '-' || fop === '\u2212') { fans = fa - fb; fsym = '\u2212'; }
+          else if (fop === '\u00D7' || fop === 'x' || fop === 'X' || fop === '*') { fans = fa * fb; fsym = '\u00D7'; }
+          else if (fb !== 0 && fa % fb === 0) { fans = fa / fb; fsym = '\u00F7'; }
+          if (!isFinite(fans) || fans < 0) return '';
+          var fDist = [];
+          [fans + 1, fans - 1, fans + 2, fans + 10, fans + 3].forEach(function (c) {
+            if (c >= 0 && c !== fans && fDist.indexOf(c) < 0 && fDist.length < 3) fDist.push(c);
+          });
+          return "What is " + fa + " " + fsym + " " + fb + "? | *" + fans + " | " + fDist.join(" | ");
+        }).filter(Boolean).join("\n");
+        if (oqLines) {
+          var moqLink = doc.createElement('a');
+          moqLink.className = 'btn btn-small';
+          moqLink.setAttribute('data-try-di-offline-ticket', '1');
+          moqLink.href = "packets-quiz-export.html#form-title=" + encodeURIComponent("Missed Facts Exit Ticket") + "&form-lines=" + encodeURIComponent(oqLines);
+          moqLink.target = '_blank';
+          moqLink.rel = 'noopener';
+          moqLink.textContent = 'Offline exit ticket';
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(moqLink);
+        }
       }
       if (diDeck.isSymbolRunner && !hideAnswers && missedSymbols.length) {
         var srLink = doc.createElement('a');
@@ -683,6 +749,56 @@
           frLink.textContent = 'Teach fractions live';
           mBar.appendChild(doc.createTextNode(' '));
           mBar.appendChild(frLink);
+        } else if (diDeck.primaryManipAct === 'manip_base_ten') {
+          var pvLink = doc.createElement('a');
+          pvLink.className = 'btn btn-small';
+          pvLink.setAttribute('data-try-di-teach-place-value', '1');
+          pvLink.href = "packets-place-value-teach.html";
+          pvLink.target = '_blank';
+          pvLink.rel = 'noopener';
+          pvLink.textContent = 'Teach place value live';
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(pvLink);
+        } else if (diDeck.primaryManipAct === 'manip_area_model') {
+          var amLink = doc.createElement('a');
+          amLink.className = 'btn btn-small';
+          amLink.setAttribute('data-try-di-teach-area-model', '1');
+          amLink.href = "packets-area-model-teach.html";
+          amLink.target = '_blank';
+          amLink.rel = 'noopener';
+          amLink.textContent = 'Teach area model live';
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(amLink);
+        } else if (diDeck.primaryManipAct === 'manip_clock') {
+          var tmLink = doc.createElement('a');
+          tmLink.className = 'btn btn-small';
+          tmLink.setAttribute('data-try-di-teach-time', '1');
+          tmLink.href = "packets-time-teach.html";
+          tmLink.target = '_blank';
+          tmLink.rel = 'noopener';
+          tmLink.textContent = 'Teach time live';
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(tmLink);
+        } else if (diDeck.primaryManipAct === 'manip_balance_scale') {
+          var bsLink = doc.createElement('a');
+          bsLink.className = 'btn btn-small';
+          bsLink.setAttribute('data-try-di-teach-balance', '1');
+          bsLink.href = "packets-balance-teach.html";
+          bsLink.target = '_blank';
+          bsLink.rel = 'noopener';
+          bsLink.textContent = 'Teach equations live';
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(bsLink);
+        } else if (diDeck.primaryManipAct === 'manip_number_line') {
+          var nlLink = doc.createElement('a');
+          nlLink.className = 'btn btn-small';
+          nlLink.setAttribute('data-try-di-teach-number-line', '1');
+          nlLink.href = "packets-number-line-teach.html";
+          nlLink.target = '_blank';
+          nlLink.rel = 'noopener';
+          nlLink.textContent = 'Teach number line live';
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(nlLink);
         }
       }
       if (diDeck.primaryStemAct && !hideAnswers) {
@@ -695,6 +811,19 @@
         stLabLink.textContent = 'Open lab DI script';
         mBar.appendChild(doc.createTextNode(' '));
         mBar.appendChild(stLabLink);
+        var stLive = doc.createElement('a');
+        stLive.className = 'btn btn-small';
+        stLive.setAttribute('data-try-di-stem-live', '1');
+        stLive.href = diDeck.primaryStemAct === 'stem_geometry_grid'
+          ? "packets-math-teach.html#family=mul-6"
+          : "packets-word-problem-teach.html";
+        stLive.target = '_blank';
+        stLive.rel = 'noopener';
+        stLive.textContent = diDeck.primaryStemAct === 'stem_geometry_grid'
+          ? 'Teach facts live'
+          : 'Teach bar models live';
+        mBar.appendChild(doc.createTextNode(' '));
+        mBar.appendChild(stLive);
       }
       if (diDeck.primaryLifeAct && !hideAnswers) {
         var lfLink = doc.createElement('a');
@@ -706,6 +835,26 @@
         lfLink.textContent = 'Open scenario DI script';
         mBar.appendChild(doc.createTextNode(' '));
         mBar.appendChild(lfLink);
+        var lifeLiveAct = diDeck.primaryLifeAct;
+        if (lifeLiveAct === 'life_kitchen' || lifeLiveAct === 'life_money' || lifeLiveAct === 'life_calendar' || lifeLiveAct === 'life_transit') {
+          var lfLive = doc.createElement('a');
+          lfLive.className = 'btn btn-small';
+          lfLive.setAttribute('data-try-di-life-live', '1');
+          lfLive.href = lifeLiveAct === 'life_kitchen'
+            ? "packets-fraction-teach.html"
+            : ((lifeLiveAct === 'life_calendar' || lifeLiveAct === 'life_transit')
+              ? "packets-time-teach.html"
+              : "packets-word-problem-teach.html");
+          lfLive.target = '_blank';
+          lfLive.rel = 'noopener';
+          lfLive.textContent = lifeLiveAct === 'life_kitchen'
+            ? 'Teach fractions live'
+            : ((lifeLiveAct === 'life_calendar' || lifeLiveAct === 'life_transit')
+              ? 'Teach time live'
+              : 'Teach bar models live');
+          mBar.appendChild(doc.createTextNode(' '));
+          mBar.appendChild(lfLive);
+        }
       }
       var copyTryBtn = doc.createElement('button');
       copyTryBtn.type = 'button';
@@ -1043,12 +1192,16 @@
     var msg = { kind: NAV_KIND, token: navToken, action: action };
     if (index !== undefined) msg.index = index;
     try { frame.contentWindow.postMessage(msg, '*'); } catch (_) {}
+    pulseTryFrameTransition(action === 'prev' ? 'prev' : 'next');
   }
   window.addEventListener('pagehide', function () {
     closed = true;
     clearFetchTimer();
     clearBusyTimer();
     stopTryTimer();
+    if (typeof stopTryThink === 'function') stopTryThink();
+    if (typeof stopTrySignal === 'function') stopTrySignal();
+    if (typeof stopTryClock === 'function') stopTryClock();
     if (fetchCtrl) { try { fetchCtrl.abort(); } catch (_) {} }
     stopSpeech();
     revokeBlob();
@@ -1092,6 +1245,8 @@
         renderDiDrawer();
       }
     }
+    if (typeof syncTryNavPill === 'function') syncTryNavPill();
+    if (typeof syncTryDrawSlideSlot === 'function') syncTryDrawSlideSlot();
     barHost.textContent = '';
     if (!bar || bar.hidden) { clearBusyTimer(); busyBar = false; barHost.hidden = true; return; }
     busyBar = !!bar.busy;
@@ -1298,6 +1453,1856 @@
   var presenting = false;
   var wentFull = false;
   var answersByPresent = false;
+  var tryDimStage = false;
+  var tryMotionOn = true;
+  var tryTransStyle = 'slide';
+  var tryTransTimer = null;
+  function pulseTryFrameTransition(dir) {
+    if (!tryMotionOn || !frame) return;
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    } catch (_) {}
+    if (tryTransTimer) { clearTimeout(tryTransTimer); tryTransTimer = null; }
+    frame.setAttribute('data-try-nav-dir', dir || 'next');
+    frame.setAttribute('data-try-trans', tryTransStyle);
+    frame.classList.remove('try-frame-enter');
+    try { void frame.offsetWidth; } catch (_) {}
+    frame.classList.add('try-frame-enter');
+    tryTransTimer = setTimeout(function () {
+      tryTransTimer = null;
+      if (frame) frame.classList.remove('try-frame-enter');
+    }, 300);
+  }
+  var tryDimBtn = null;
+  var tryMotionBtn = null;
+  var tryTransSelect = null;
+  if (presentBtn && presentBtn.parentNode) {
+    tryDimBtn = doc.createElement('button');
+    tryDimBtn.type = 'button';
+    tryDimBtn.id = 'try-dim-toggle';
+    tryDimBtn.className = 'btn btn-small try-visual-btn';
+    tryDimBtn.setAttribute('data-try-dim', '1');
+    tryDimBtn.setAttribute('aria-pressed', 'false');
+    tryDimBtn.textContent = 'Spotlight frame';
+    tryDimBtn.title = 'Spotlight frame around packet';
+    tryDimBtn.hidden = true;
+    tryDimBtn.addEventListener('click', function () {
+      tryDimStage = !tryDimStage;
+      doc.body.classList.toggle('try-dim-stage', presenting && tryDimStage);
+      tryDimBtn.setAttribute('aria-pressed', String(tryDimStage));
+      tryDimBtn.textContent = tryDimStage ? 'Spotlight frame: On' : 'Spotlight frame';
+    });
+    presentBtn.parentNode.insertBefore(tryDimBtn, presentBtn);
+
+    tryMotionBtn = doc.createElement('button');
+    tryMotionBtn.type = 'button';
+    tryMotionBtn.id = 'try-motion-toggle';
+    tryMotionBtn.className = 'btn btn-small try-visual-btn';
+    tryMotionBtn.setAttribute('data-try-motion', '1');
+    tryMotionBtn.setAttribute('aria-pressed', 'true');
+    tryMotionBtn.textContent = 'Transitions: On';
+    tryMotionBtn.hidden = true;
+    tryMotionBtn.addEventListener('click', function () {
+      tryMotionOn = !tryMotionOn;
+      doc.body.setAttribute('data-try-motion', tryMotionOn ? 'on' : 'off');
+      tryMotionBtn.setAttribute('aria-pressed', String(tryMotionOn));
+      tryMotionBtn.textContent = tryMotionOn ? 'Transitions: On' : 'Transitions: Off';
+      if (tryTransSelect) tryTransSelect.disabled = !tryMotionOn;
+      if (tryMotionOn) pulseTryFrameTransition('next');
+    });
+    presentBtn.parentNode.insertBefore(tryMotionBtn, presentBtn);
+
+    tryTransSelect = doc.createElement('select');
+    tryTransSelect.id = 'try-transition-style';
+    tryTransSelect.className = 'try-visual-select';
+    tryTransSelect.setAttribute('data-try-trans-select', '1');
+    tryTransSelect.setAttribute('aria-label', 'Transition style');
+    tryTransSelect.hidden = true;
+    [['slide', 'Slide'], ['fade', 'Fade'], ['zoom', 'Zoom']].forEach(function (pair) {
+      var opt = doc.createElement('option');
+      opt.value = pair[0];
+      opt.textContent = pair[1];
+      tryTransSelect.appendChild(opt);
+    });
+    tryTransSelect.value = tryTransStyle;
+    tryTransSelect.addEventListener('change', function () {
+      var val = String(tryTransSelect.value || 'slide');
+      tryTransStyle = (val === 'fade' || val === 'zoom') ? val : 'slide';
+      doc.body.setAttribute('data-try-trans', tryTransStyle);
+      if (tryMotionOn) pulseTryFrameTransition('next');
+    });
+    presentBtn.parentNode.insertBefore(tryTransSelect, presentBtn);
+  }
+  var tryBlankOn = false;
+  var tryBlankBtn = null;
+  var tryBlankCurtain = null;
+  var tryGuideOn = false;
+  var tryGuidePct = 45;
+  var tryGuideBtn = null;
+  var tryGuideBar = null;
+  var tryGuideHandle = null;
+  var tryThinkOpen = false;
+  var tryThinkTotal = 0;
+  var tryThinkRem = 0;
+  var tryThinkRunning = false;
+  var tryThinkHandle = 0;
+  var tryThinkBtn = null;
+  var tryThinkPill = null;
+  var tryThinkReadout = null;
+  var tryThinkPauseBtn = null;
+  function stopTryThink() {
+    if (tryThinkHandle) { try { clearInterval(tryThinkHandle); } catch (_) {} tryThinkHandle = 0; }
+    tryThinkRunning = false;
+  }
+  function syncTryThink() {
+    var show = !!(presenting && tryThinkOpen && !tryBlankOn);
+    if (tryThinkPill) {
+      tryThinkPill.hidden = !show;
+      var done = tryThinkTotal > 0 && tryThinkRem === 0;
+      tryThinkPill.setAttribute('data-try-think-done', done ? 'true' : 'false');
+    }
+    if (tryThinkReadout) {
+      if (tryThinkTotal <= 0) tryThinkReadout.textContent = 'Think timer';
+      else if (tryThinkRem === 0) tryThinkReadout.textContent = '0:00 · Time\u2019s up!';
+      else tryThinkReadout.textContent = '\u23f1 ' + formatTryTimer(tryThinkRem);
+    }
+    if (tryThinkPauseBtn) {
+      tryThinkPauseBtn.disabled = !(tryThinkTotal > 0 && tryThinkRem > 0);
+      tryThinkPauseBtn.textContent = tryThinkRunning ? 'Pause' : 'Resume';
+    }
+    if (tryThinkBtn) {
+      tryThinkBtn.setAttribute('aria-pressed', String(!!(presenting && tryThinkOpen)));
+      tryThinkBtn.textContent = (presenting && tryThinkOpen) ? 'Think timer: On' : 'Think timer';
+    }
+  }
+  function setTryThinkOpen(on) {
+    tryThinkOpen = !!(presenting && on);
+    if (!tryThinkOpen) { stopTryThink(); tryThinkTotal = 0; tryThinkRem = 0; }
+    syncTryThink();
+    if (typeof syncTryDock === 'function') syncTryDock();
+  }
+  var tryThinkChimeOn = true;
+  function playTryThinkChime() {
+    if (!tryThinkChimeOn) return;
+    if (tryThinkPill) tryThinkPill.setAttribute('data-try-chime-played', '1');
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (typeof AC !== 'function') return;
+    try {
+      var ctx = new AC();
+      var now = ctx.currentTime;
+      [[523.25, 0], [659.25, 0.14]].forEach(function (pair) {
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(pair[0], now + pair[1]);
+        gain.gain.setValueAtTime(0.0001, now + pair[1]);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + pair[1] + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + pair[1] + 0.36);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + pair[1]); osc.stop(now + pair[1] + 0.38);
+      });
+      setTimeout(function () { try { ctx.close(); } catch (_) {} }, 900);
+    } catch (_) {}
+  }
+  function startTryThink(secs) {
+    stopTryThink();
+    tryThinkTotal = Math.max(1, Math.round(Number(secs) || 5));
+    tryThinkRem = tryThinkTotal;
+    tryThinkRunning = true;
+    tryThinkOpen = true;
+    syncTryThink();
+    tryThinkHandle = setInterval(function () {
+      if (!tryThinkRunning) return;
+      if (tryThinkRem > 0) {
+        tryThinkRem -= 1;
+        syncTryThink();
+        if (tryThinkRem === 0) { stopTryThink(); syncTryThink(); playTryThinkChime(); }
+      } else {
+        stopTryThink();
+        syncTryThink();
+      }
+    }, 1000);
+  }
+  function extendTryThink(extraSecs) {
+    var add = Math.max(1, Math.round(Number(extraSecs) || 10));
+    if (tryThinkTotal <= 0) { startTryThink(add); return; }
+    var wasDone = tryThinkRem === 0;
+    tryThinkTotal += add;
+    tryThinkRem += add;
+    if (wasDone) {
+      tryThinkRunning = true;
+      tryThinkHandle = setInterval(function () {
+        if (!tryThinkRunning || closed) return;
+        if (tryThinkRem > 0) {
+          tryThinkRem -= 1;
+          syncTryThink();
+          if (tryThinkRem === 0) { stopTryThink(); syncTryThink(); playTryThinkChime(); }
+        } else {
+          stopTryThink();
+          syncTryThink();
+        }
+      }, 1000);
+    }
+    syncTryThink();
+  }
+  function toggleTryThinkPause() {
+    if (tryThinkTotal <= 0 || tryThinkRem <= 0) return;
+    if (tryThinkRunning) {
+      stopTryThink();
+      syncTryThink();
+    } else {
+      tryThinkRunning = true;
+      syncTryThink();
+      tryThinkHandle = setInterval(function () {
+        if (!tryThinkRunning) return;
+        if (tryThinkRem > 0) {
+          tryThinkRem -= 1;
+          syncTryThink();
+          if (tryThinkRem === 0) { stopTryThink(); syncTryThink(); playTryThinkChime(); }
+        } else {
+          stopTryThink();
+          syncTryThink();
+        }
+      }, 1000);
+    }
+  }
+  function syncTryGuide() {
+    var show = !!(presenting && tryGuideOn && !tryBlankOn);
+    if (tryGuideBar) {
+      tryGuideBar.hidden = !show;
+      tryGuideBar.style.top = tryGuidePct + '%';
+    }
+    if (tryGuideHandle) {
+      tryGuideHandle.setAttribute('aria-valuenow', String(tryGuidePct));
+    }
+    if (tryGuideBtn) {
+      tryGuideBtn.setAttribute('aria-pressed', String(!!(presenting && tryGuideOn)));
+      tryGuideBtn.textContent = (presenting && tryGuideOn) ? 'Reading guide: On' : 'Reading guide';
+    }
+  }
+  function setTryGuide(on) {
+    tryGuideOn = !!(presenting && on);
+    syncTryGuide();
+    if (typeof syncTryDock === 'function') syncTryDock();
+  }
+  function setTryGuidePos(pct) {
+    tryGuidePct = Math.max(10, Math.min(90, Math.round(Number(pct) || 45)));
+    syncTryGuide();
+  }
+  var tryShadeOn = false;
+  var tryShadeTopPct = 50;
+  var tryShadeBtn = null;
+  var tryShadePanel = null;
+  var tryShadeHandle = null;
+  function syncTryShade() {
+    var show = !!(presenting && tryShadeOn && !tryBlankOn);
+    if (tryShadePanel) {
+      tryShadePanel.hidden = !show;
+      tryShadePanel.style.height = (100 - tryShadeTopPct) + '%';
+    }
+    if (tryShadeHandle) tryShadeHandle.setAttribute('aria-valuenow', String(tryShadeTopPct));
+    if (tryShadeBtn) {
+      tryShadeBtn.setAttribute('aria-pressed', String(!!(presenting && tryShadeOn)));
+      tryShadeBtn.textContent = (presenting && tryShadeOn) ? 'Shade: On' : 'Shade';
+    }
+  }
+  function setTryShade(on) {
+    tryShadeOn = !!(presenting && on);
+    syncTryShade();
+    if (typeof syncTryDock === 'function') syncTryDock();
+  }
+  function setTryShadeTop(pct) {
+    tryShadeTopPct = Math.max(10, Math.min(95, Math.round(Number(pct) || 50)));
+    syncTryShade();
+  }
+  var TRY_SPOT_RADII = [90, 140, 200];
+  var trySpotOn = false;
+  var trySpotRadIdx = 1;
+  var trySpotBtn = null;
+  var trySpotLayer = null;
+  function syncTrySpot() {
+    var active = !!(presenting && trySpotOn && !tryBlankOn && !tryDrawActive && !tryPointerOn);
+    if (trySpotLayer) {
+      trySpotLayer.hidden = !active;
+      var rad = TRY_SPOT_RADII[trySpotRadIdx] || 140;
+      trySpotLayer.style.setProperty('--try-spot-r', rad + 'px');
+      trySpotLayer.setAttribute('data-try-spot-radius', String(rad));
+    }
+    if (trySpotBtn) {
+      trySpotBtn.setAttribute('aria-pressed', String(!!(presenting && trySpotOn)));
+      trySpotBtn.textContent = (presenting && trySpotOn) ? 'Spotlight: On' : 'Spotlight';
+    }
+    if (typeof syncTryDock === 'function') syncTryDock();
+  }
+  function setTrySpot(on) {
+    trySpotOn = !!(presenting && on);
+    if (trySpotOn) {
+      setOpen(false);
+      if (trySpotBtn && trySpotBtn.blur) trySpotBtn.blur();
+      if (tryDrawActive) setTryDrawActive(false);
+      if (tryPointerOn) setTryPointer(false);
+    }
+    syncTrySpot();
+  }
+  function stepTrySpotRadius(delta) {
+    trySpotRadIdx = Math.max(0, Math.min(TRY_SPOT_RADII.length - 1, trySpotRadIdx + delta));
+    syncTrySpot();
+  }
+  var TRY_ZOOM_LEVELS = [100, 110, 125];
+  var tryZoomPct = 100;
+  var tryZoomBtn = null;
+  function setTryZoom(pct) {
+    var next = TRY_ZOOM_LEVELS.indexOf(pct) >= 0 ? pct : 100;
+    tryZoomPct = presenting ? next : 100;
+    if (presenting && tryZoomPct !== 100) doc.body.setAttribute('data-try-zoom', String(tryZoomPct));
+    else doc.body.removeAttribute('data-try-zoom');
+    if (tryZoomBtn) {
+      tryZoomBtn.setAttribute('aria-pressed', String(tryZoomPct !== 100));
+      tryZoomBtn.setAttribute('aria-label', 'Projector zoom ' + tryZoomPct + ' percent');
+      tryZoomBtn.textContent = 'Zoom: ' + tryZoomPct + '%';
+    }
+  }
+  function setTryBlank(on) {
+    tryBlankOn = !!(presenting && on);
+    doc.body.classList.toggle('try-blank-screen', tryBlankOn);
+    if (tryBlankCurtain) tryBlankCurtain.hidden = !tryBlankOn;
+    if (tryBlankBtn) {
+      tryBlankBtn.setAttribute('aria-pressed', String(tryBlankOn));
+      tryBlankBtn.textContent = tryBlankOn ? 'Resume screen' : 'Pause screen';
+    }
+    if (frame) {
+      if (tryBlankOn) frame.setAttribute('aria-hidden', 'true');
+      else frame.removeAttribute('aria-hidden');
+    }
+    if (tryBlankOn) stopTrySignal();
+    syncTryGuide();
+    syncTryShade();
+    syncTrySpot();
+    syncTryThink();
+    syncTryDiPhase();
+    syncTryNavPill();
+    syncTryDraw();
+    syncTryPointer();
+    syncTrySpot();
+    syncTryDock();
+  }
+  var TRY_SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+  var TRY_DRAW_TOOLS = [['pen', 'Pen'], ['highlighter', 'Highlight'], ['line', 'Line'], ['arrow', 'Arrow'], ['rect', 'Box'], ['ellipse', 'Circle'], ['erase', 'Erase'], ['text', 'Text'], ['stamp', 'Stamp \u2665']];
+  var TRY_STAMPS = [['\u2665', '#dc2626', 'Heart'], ['\u2713', '#16a34a', "Check"], ['\u2605', '#d97706', 'Star']];
+  var tryStampIdx = 0;
+  var TRY_DRAW_COLORS = [['#dc2626', 'Red'], ['#2563eb', 'Blue'], ['#16a34a', 'Green'], ['#d97706', 'Amber'], ['#111827', 'Black']];
+  var TRY_DRAW_WIDTHS = [[2.5, 'S', 'Thin'], [4, 'M', 'Medium'], [7, 'L', 'Bold']];
+  var TRY_DRAW_BGS = [['clear', 'Board: Overlay'], ['white', 'Board: White'], ['dots', 'Board: Dots'], ['lines', 'Board: Lines'], ['frayer', 'Board: Frayer 4'], ['phonemes', 'Board: Sound Boxes'], ['morphemes', 'Board: Word Parts'], ['tchart', 'Board: T-Chart'], ['venn', 'Board: Venn 2'], ['sequence', 'Board: Sequence 4']];
+  var tryDrawActive = false;
+  var tryDrawTool = 'pen';
+  var tryDrawColor = '#dc2626';
+  var tryDrawWidthIdx = 1;
+  var tryDrawWidth = TRY_DRAW_WIDTHS[1][0];
+  var tryDrawBgIdx = 0;
+  var tryDrawBg = 'clear';
+  var tryDrawPerSlide = false;
+  var tryDrawActiveSlot = '__shared__';
+  var tryDrawSlideStates = Object.create(null);
+  var tryDrawStrokes = [];
+  var tryDrawRedo = [];
+  var tryDrawCur = null;
+  var tryDrawBtn = null;
+  var tryDrawScopeBtn = null;
+  var tryDrawSvg = null;
+  var tryDrawBgGroup = null;
+  var tryDrawBgRect = null;
+  var tryDrawDotsRect = null;
+  var tryDrawLinesRect = null;
+  var tryDrawFrayerGroup = null;
+  var tryDrawPhonemesGroup = null;
+  var tryDrawMorphemesGroup = null;
+  var tryDrawTchartGroup = null;
+  var tryDrawVennGroup = null;
+  var tryDrawSequenceGroup = null;
+  var tryDrawBar = null;
+  var tryDrawBgBtn = null;
+  var tryDrawBgSelect = null;
+  var tryDrawSizeBtn = null;
+  var tryDrawUndoBtn = null;
+  var tryDrawRedoBtn = null;
+  var tryDrawClearBtn = null;
+  var tryDrawSaveBtn = null;
+  var tryDrawSavePngBtn = null;
+  var tryDrawToolBtns = [];
+  var tryDrawColorBtns = [];
+  var tryPointerOn = false;
+  var tryPointerBtn = null;
+  var tryPointerLayer = null;
+  var tryPointerDot = null;
+  var tryDock = null;
+  var tryDockDiBtn = null;
+  var tryDockDrawBtn = null;
+  var tryDockPtrBtn = null;
+  var tryDockKeysBtn = null;
+  var tryDockResetBtn = null;
+  var tryClockBtn = null;
+  var tryClockSec = 0;
+  var tryClockRunning = true;
+  var tryClockHandle = null;
+  function stopTryClock() {
+    if (tryClockHandle !== null) { try { clearInterval(tryClockHandle); } catch (_) {} tryClockHandle = null; }
+  }
+  function syncTryClock() {
+    if (!tryClockBtn) return;
+    tryClockBtn.setAttribute('aria-pressed', String(tryClockRunning));
+    tryClockBtn.textContent = (tryClockRunning ? '\u23f1 ' : '\u23f8 ') + formatTryTimer(tryClockSec);
+  }
+  function startTryClock() {
+    stopTryClock();
+    tryClockSec = 0;
+    tryClockRunning = true;
+    syncTryClock();
+    tryClockHandle = setInterval(function () {
+      if (closed || !presenting || !tryClockRunning || tryBlankOn || doc.hidden) return;
+      tryClockSec += 1;
+      syncTryClock();
+    }, 1000);
+  }
+  function syncTryDock() {
+    if (tryDock) tryDock.hidden = !(presenting && !tryBlankOn);
+    if (tryDockDiBtn) tryDockDiBtn.setAttribute('aria-pressed', String(!!(presenting && tryDiPhaseOn)));
+    if (tryDockDrawBtn) tryDockDrawBtn.setAttribute('aria-pressed', String(!!(presenting && tryDrawActive)));
+    if (tryDockPtrBtn) tryDockPtrBtn.setAttribute('aria-pressed', String(!!(presenting && tryPointerOn)));
+    if (tryDockKeysBtn) tryDockKeysBtn.setAttribute('aria-pressed', String(!!(presenting && tryShortcutsOpen)));
+    if (tryDockResetBtn) {
+      var hasAnySlideInk = Object.keys(tryDrawSlideStates).some(function (k) { return tryDrawSlideStates[k] && tryDrawSlideStates[k].strokes && tryDrawSlideStates[k].strokes.length > 0; });
+      var anyActive = !!(presenting && (tryDrawActive || tryDrawStrokes.length > 0 || hasAnySlideInk || tryPointerOn || trySpotOn || tryShadeOn || tryGuideOn || tryDiPhaseOn || tryThinkOpen));
+      tryDockResetBtn.hidden = !anyActive;
+    }
+  }
+  function resetTryOverlays() {
+    setTryDrawActive(false);
+    clearTryDrawInk(true);
+    setTryPointer(false);
+    setTrySpot(false);
+    setTryShade(false);
+    setTryGuide(false);
+    setTryDiPhaseOpen(false);
+    setTryThinkOpen(false);
+    stopTrySignal();
+    setTryShortcuts(false);
+    syncTryDock();
+  }
+  function syncTryPointer() {
+    var active = !!(presenting && tryPointerOn && !tryBlankOn && !tryDrawActive);
+    if (tryPointerLayer) tryPointerLayer.hidden = !active;
+    if (tryPointerDot && !active) tryPointerDot.hidden = true;
+    if (tryPointerBtn) {
+      tryPointerBtn.setAttribute('aria-pressed', String(!!(presenting && tryPointerOn)));
+      tryPointerBtn.textContent = (presenting && tryPointerOn) ? 'Pointer: On' : 'Pointer';
+    }
+    syncTryDock();
+  }
+  function setTryPointer(on) {
+    tryPointerOn = !!(presenting && on);
+    if (tryPointerOn) { setOpen(false); if (tryPointerBtn && tryPointerBtn.blur) tryPointerBtn.blur(); }
+    if (tryPointerOn && tryDrawActive) setTryDrawActive(false);
+    syncTryPointer();
+    syncTrySpot();
+  }
+  function currentTryDrawSlotKey() {
+    if (!tryDrawPerSlide) return '__shared__';
+    var nav = lastBar && lastBar.nav && typeof lastBar.nav === 'object' ? lastBar.nav : null;
+    var slideIdx = nav && Number.isFinite(Number(nav.index)) ? Number(nav.index) : diIndex;
+    return 'slide:' + Math.max(0, slideIdx);
+  }
+  function switchTryDrawSlot(nextKey) {
+    if (nextKey === tryDrawActiveSlot) { syncTryDraw(); return; }
+    tryDrawSlideStates[tryDrawActiveSlot] = {
+      strokes: tryDrawStrokes.slice(),
+      redo: tryDrawRedo.slice(),
+      bgIdx: tryDrawBgIdx,
+    };
+    while (tryDrawStrokes.length) {
+      var el = tryDrawStrokes.pop();
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+    tryDrawRedo.length = 0;
+    tryDrawActiveSlot = nextKey;
+    var saved = tryDrawSlideStates[nextKey];
+    if (saved) {
+      saved.strokes.forEach(function (node) {
+        if (node && tryDrawSvg) tryDrawSvg.appendChild(node);
+        tryDrawStrokes.push(node);
+      });
+      saved.redo.forEach(function (item) { tryDrawRedo.push(item); });
+      tryDrawBgIdx = Math.max(0, Math.min(TRY_DRAW_BGS.length - 1, Number(saved.bgIdx) || 0));
+      tryDrawBg = TRY_DRAW_BGS[tryDrawBgIdx][0];
+    } else {
+      tryDrawBgIdx = 0;
+      tryDrawBg = 'clear';
+    }
+    syncTryDraw();
+  }
+  function syncTryDrawSlideSlot() {
+    if (!tryDrawPerSlide) return;
+    var key = currentTryDrawSlotKey();
+    if (key !== tryDrawActiveSlot) switchTryDrawSlot(key);
+    else syncTryDraw();
+  }
+  function toggleTryDrawScope(force) {
+    tryDrawPerSlide = typeof force === 'boolean' ? force : !tryDrawPerSlide;
+    switchTryDrawSlot(currentTryDrawSlotKey());
+  }
+  function syncTryDraw() {
+    var hasInk = tryDrawStrokes.length > 0;
+    var showSvg = !!(presenting && !tryBlankOn && (tryDrawActive || hasInk));
+    var showBar = !!(presenting && !tryBlankOn && tryDrawActive);
+    if (tryDrawSvg) {
+      var activeBg = showBar ? tryDrawBg : 'clear';
+      tryDrawSvg.hidden = !showSvg;
+      tryDrawSvg.classList.toggle('is-active', showBar);
+      tryDrawSvg.setAttribute('data-try-draw-tool', tryDrawTool);
+      tryDrawSvg.setAttribute('data-try-draw-bg', activeBg);
+      tryDrawSvg.setAttribute('data-try-stroke-count', String(tryDrawStrokes.length));
+      if (tryDrawBgRect) tryDrawBgRect.setAttribute('fill', activeBg === 'clear' ? 'none' : '#ffffff');
+      if (tryDrawDotsRect) tryDrawDotsRect.setAttribute('display', activeBg === 'dots' ? '' : 'none');
+      if (tryDrawLinesRect) tryDrawLinesRect.setAttribute('display', activeBg === 'lines' ? '' : 'none');
+      if (tryDrawFrayerGroup) tryDrawFrayerGroup.setAttribute('display', activeBg === 'frayer' ? '' : 'none');
+      if (tryDrawPhonemesGroup) tryDrawPhonemesGroup.setAttribute('display', activeBg === 'phonemes' ? '' : 'none');
+      if (tryDrawMorphemesGroup) tryDrawMorphemesGroup.setAttribute('display', activeBg === 'morphemes' ? '' : 'none');
+      if (tryDrawTchartGroup) tryDrawTchartGroup.setAttribute('display', activeBg === 'tchart' ? '' : 'none');
+      if (tryDrawVennGroup) tryDrawVennGroup.setAttribute('display', activeBg === 'venn' ? '' : 'none');
+      if (tryDrawSequenceGroup) tryDrawSequenceGroup.setAttribute('display', activeBg === 'sequence' ? '' : 'none');
+    }
+    if (tryDrawBar) tryDrawBar.hidden = !showBar;
+    if (tryDrawBgBtn) {
+      var bgInfo = TRY_DRAW_BGS[tryDrawBgIdx] || TRY_DRAW_BGS[0];
+      tryDrawBgBtn.textContent = bgInfo[1];
+      tryDrawBgBtn.setAttribute('data-try-draw-bg-mode', bgInfo[0]);
+      tryDrawBgBtn.setAttribute('aria-pressed', String(bgInfo[0] !== 'clear'));
+    }
+    if (tryDrawScopeBtn) {
+      var navForLbl = lastBar && lastBar.nav && typeof lastBar.nav === 'object' ? lastBar.nav : null;
+      var sNum = (navForLbl && Number.isFinite(Number(navForLbl.index)) ? Number(navForLbl.index) : diIndex) + 1;
+      tryDrawScopeBtn.setAttribute('aria-pressed', String(tryDrawPerSlide));
+      tryDrawScopeBtn.setAttribute('data-try-draw-scope-mode', tryDrawPerSlide ? 'slide' : 'shared');
+      tryDrawScopeBtn.textContent = tryDrawPerSlide ? ('Slide ' + sNum) : 'Shared';
+    }
+    if (tryDrawBgSelect) {
+      var selBg = (TRY_DRAW_BGS[tryDrawBgIdx] || TRY_DRAW_BGS[0])[0];
+      if (tryDrawBgSelect.value !== selBg) tryDrawBgSelect.value = selBg;
+    }
+    if (tryDrawUndoBtn) tryDrawUndoBtn.disabled = !hasInk;
+    if (tryDrawRedoBtn) tryDrawRedoBtn.disabled = tryDrawRedo.length === 0;
+    if (tryDrawClearBtn) tryDrawClearBtn.disabled = !hasInk;
+    if (tryDrawSaveBtn) tryDrawSaveBtn.disabled = !hasInk;
+    if (tryDrawSavePngBtn) tryDrawSavePngBtn.disabled = !hasInk;
+    if (tryDrawSizeBtn) {
+      var wInfo = TRY_DRAW_WIDTHS[tryDrawWidthIdx] || TRY_DRAW_WIDTHS[1];
+      tryDrawSizeBtn.textContent = wInfo[1];
+      tryDrawSizeBtn.setAttribute('data-try-draw-width', String(wInfo[0]));
+      tryDrawSizeBtn.setAttribute('aria-label', 'Pen size: ' + wInfo[2]);
+    }
+    if (tryDrawBtn) {
+      tryDrawBtn.setAttribute('aria-pressed', String(!!(presenting && tryDrawActive)));
+      tryDrawBtn.textContent = (presenting && tryDrawActive) ? 'Draw: On' : 'Draw';
+    }
+    tryDrawToolBtns.forEach(function (b) {
+      var tid = b.getAttribute('data-try-draw-tool');
+      b.setAttribute('aria-pressed', String(tid === tryDrawTool));
+      if (tid === 'stamp') {
+        var st = TRY_STAMPS[tryStampIdx] || TRY_STAMPS[0];
+        b.textContent = 'Stamp ' + st[0];
+        b.setAttribute('data-try-stamp-kind', st[2]);
+        b.title = 'Stamp ' + st[2] + ' (9 — click or press 9 again to cycle \u2665 / \u2713 / \u2605)';
+      }
+    });
+    tryDrawColorBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-try-draw-color') === tryDrawColor)); });
+    syncTryDock();
+  }
+  function setTryDrawActive(on) {
+    tryDrawActive = !!(presenting && on);
+    if (tryDrawActive) { setOpen(false); if (tryDrawBtn && tryDrawBtn.blur) tryDrawBtn.blur(); }
+    if (!tryDrawActive) {
+      tryDrawCur = null;
+      tryDrawBgIdx = 0;
+      tryDrawBg = 'clear';
+    }
+    syncTryDraw();
+    syncTryPointer();
+    syncTrySpot();
+    if (tryDrawActive && tryDrawBar) {
+      var doneBtn = tryDrawBar.querySelector('[data-try-draw-done="1"]');
+      if (doneBtn && doneBtn.focus) try { doneBtn.focus({ preventScroll: true }); } catch (_) {}
+    }
+  }
+  function setTryDrawBgById(id) {
+    var idx = TRY_DRAW_BGS.findIndex(function (p) { return p[0] === id; });
+    tryDrawBgIdx = idx >= 0 ? idx : 0;
+    tryDrawBg = TRY_DRAW_BGS[tryDrawBgIdx][0];
+    syncTryDraw();
+  }
+  function cycleTryDrawBg(dir) {
+    var step = dir === -1 ? -1 : 1;
+    tryDrawBgIdx = (tryDrawBgIdx + step + TRY_DRAW_BGS.length) % TRY_DRAW_BGS.length;
+    tryDrawBg = TRY_DRAW_BGS[tryDrawBgIdx][0];
+    syncTryDraw();
+  }
+  function cycleTryDrawWidth() {
+    tryDrawWidthIdx = (tryDrawWidthIdx + 1) % TRY_DRAW_WIDTHS.length;
+    tryDrawWidth = TRY_DRAW_WIDTHS[tryDrawWidthIdx][0];
+    syncTryDraw();
+  }
+  function cycleTryDrawColor(dir) {
+    var step = dir === -1 ? -1 : 1;
+    var idx = TRY_DRAW_COLORS.findIndex(function (p) { return p[0] === tryDrawColor; });
+    var next = TRY_DRAW_COLORS[(idx + step + TRY_DRAW_COLORS.length) % TRY_DRAW_COLORS.length];
+    if (next) tryDrawColor = next[0];
+    syncTryDraw();
+  }
+  function undoTryDraw() {
+    var last = tryDrawStrokes.pop();
+    if (!last) return;
+    if (last.parentNode) last.parentNode.removeChild(last);
+    tryDrawRedo.push(last);
+    syncTryDraw();
+  }
+  function redoTryDraw() {
+    var item = tryDrawRedo.pop();
+    if (!item || !tryDrawSvg) return;
+    if (Array.isArray(item)) {
+      item.forEach(function (el) { if (el) { tryDrawSvg.appendChild(el); tryDrawStrokes.push(el); } });
+    } else {
+      tryDrawSvg.appendChild(item);
+      tryDrawStrokes.push(item);
+    }
+    syncTryDraw();
+  }
+  function clearTryDrawInk(purge) {
+    if (purge) {
+      while (tryDrawStrokes.length) {
+        var el = tryDrawStrokes.pop();
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+      }
+      tryDrawRedo.length = 0;
+      tryDrawSlideStates = Object.create(null);
+    } else if (tryDrawStrokes.length) {
+      var cleared = tryDrawStrokes.splice(0, tryDrawStrokes.length);
+      cleared.forEach(function (el) { if (el && el.parentNode) el.parentNode.removeChild(el); });
+      tryDrawRedo.push(cleared);
+    }
+    syncTryDraw();
+  }
+  function removeTryDrawHit(target) {
+    var stroke = target && target.closest ? target.closest('[data-try-draw-stroke="1"]') : null;
+    if (!stroke) return;
+    var idx = tryDrawStrokes.indexOf(stroke);
+    if (idx >= 0) tryDrawStrokes.splice(idx, 1);
+    if (stroke.parentNode) stroke.parentNode.removeChild(stroke);
+    tryDrawRedo.push(stroke);
+    syncTryDraw();
+  }
+  function buildTryDrawSvgMarkup() {
+    if (!tryDrawSvg || !tryDrawStrokes.length) return '';
+    var body = '';
+    var inkKids = Array.prototype.slice.call(tryDrawSvg.children || []).filter(function (c) {
+      return !c.getAttribute || c.getAttribute('data-try-draw-backdrop') !== '1';
+    });
+    if (typeof window.XMLSerializer === 'function') {
+      var ser = new window.XMLSerializer();
+      body = inkKids.map(function (c) { return ser.serializeToString(c); }).join('');
+    } else {
+      body = inkKids.map(function (c) { return c.outerHTML || ''; }).join('');
+    }
+    var bgMarkup = '';
+    if (tryDrawBg === 'white') bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/>';
+    else if (tryDrawBg === 'dots') bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><defs><pattern id="tryDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.4" fill="#cbd5e1"/></pattern></defs><rect width="1000" height="600" fill="url(#tryDots)"/>';
+    else if (tryDrawBg === 'lines') bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><defs><pattern id="tryLines" width="1000" height="60" patternUnits="userSpaceOnUse"><line x1="0" y1="30" x2="1000" y2="30" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="6 4"/><line x1="0" y1="60" x2="1000" y2="60" stroke="#cbd5e1" stroke-width="1.5"/></pattern></defs><rect width="1000" height="600" fill="url(#tryLines)"/>';
+    else if (tryDrawBg === 'frayer') bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><g><line x1="500" y1="0" x2="500" y2="600" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="8 6"/><line x1="0" y1="300" x2="1000" y2="300" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="8 6"/><ellipse cx="500" cy="300" rx="115" ry="46" fill="#f8fafc" stroke="#294fc3" stroke-width="3"/><text x="24" y="36" fill="#64748b" font-size="20" font-weight="700">Definition</text><text x="524" y="36" fill="#64748b" font-size="20" font-weight="700">Example</text><text x="24" y="334" fill="#64748b" font-size="20" font-weight="700">Non-Example</text><text x="636" y="334" fill="#64748b" font-size="20" font-weight="700">Sketch / Clue</text></g>';
+    else if (tryDrawBg === 'phonemes' && tryDrawPhonemesGroup) bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><g>' + (typeof window.XMLSerializer === 'function' ? Array.prototype.slice.call(tryDrawPhonemesGroup.children || []).map(function (c) { return new window.XMLSerializer().serializeToString(c); }).join('') : (tryDrawPhonemesGroup.innerHTML || '')) + '</g>';
+    else if (tryDrawBg === 'morphemes' && tryDrawMorphemesGroup) bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><g>' + (typeof window.XMLSerializer === 'function' ? Array.prototype.slice.call(tryDrawMorphemesGroup.children || []).map(function (c) { return new window.XMLSerializer().serializeToString(c); }).join('') : (tryDrawMorphemesGroup.innerHTML || '')) + '</g>';
+    else if (tryDrawBg === 'tchart' && tryDrawTchartGroup) bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><g>' + (typeof window.XMLSerializer === 'function' ? Array.prototype.slice.call(tryDrawTchartGroup.children || []).map(function (c) { return new window.XMLSerializer().serializeToString(c); }).join('') : (tryDrawTchartGroup.innerHTML || '')) + '</g>';
+    else if (tryDrawBg === 'venn' && tryDrawVennGroup) bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><g>' + (typeof window.XMLSerializer === 'function' ? Array.prototype.slice.call(tryDrawVennGroup.children || []).map(function (c) { return new window.XMLSerializer().serializeToString(c); }).join('') : (tryDrawVennGroup.innerHTML || '')) + '</g>';
+    else if (tryDrawBg === 'sequence' && tryDrawSequenceGroup) bgMarkup = '<rect width="1000" height="600" fill="#ffffff"/><g>' + (typeof window.XMLSerializer === 'function' ? Array.prototype.slice.call(tryDrawSequenceGroup.children || []).map(function (c) { return new window.XMLSerializer().serializeToString(c); }).join('') : (tryDrawSequenceGroup.innerHTML || '')) + '</g>';
+    return '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="' + TRY_SVG_NS + '" viewBox="0 0 1000 600" width="1000" height="600">' + bgMarkup + body + '</svg>';
+  }
+  function saveTryDrawSvg() {
+    var svgText = buildTryDrawSvgMarkup();
+    if (!svgText) return;
+    tryDrawSvg.setAttribute('data-try-last-export-bytes', String(svgText.length));
+    if (window.URL && typeof window.URL.createObjectURL === 'function') {
+      var blob = new window.Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+      var url = window.URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      a.href = url;
+      a.download = "projector-ink.svg";
+      try { doc.body.appendChild(a); a.click(); } finally { a.remove(); window.setTimeout(function () { try { window.URL.revokeObjectURL(url); } catch (_) {} }, 10000); }
+    }
+  }
+  function saveTryDrawPng() {
+    var svgText = buildTryDrawSvgMarkup();
+    if (!svgText) return;
+    tryDrawSvg.setAttribute('data-try-last-png-attempt', String(svgText.length));
+    var canvas = doc.createElement('canvas');
+    canvas.width = 1000;
+    canvas.height = 600;
+    var ctx = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : null;
+    if (!ctx || typeof window.Image !== 'function') { saveTryDrawSvg(); return; }
+    var img = new window.Image();
+    img.onload = function () {
+      try {
+        ctx.drawImage(img, 0, 0, 1000, 600);
+        var pngUrl = canvas.toDataURL('image/png');
+        var a = doc.createElement('a');
+        a.href = pngUrl;
+        a.download = 'projector-ink.png';
+        try { doc.body.appendChild(a); a.click(); } finally { a.remove(); }
+        tryDrawSvg.setAttribute('data-try-last-png-export', '1');
+      } catch (_) { saveTryDrawSvg(); }
+    };
+    img.onerror = function () { saveTryDrawSvg(); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+  }
+  var TRY_DI_PHASES = [
+    ['ido', '1. I Do'],
+    ['wedo', '2. We Do'],
+    ['youdo', '3. You Do'],
+  ];
+  var TRY_RESPONSE_CUES = [
+    ['choral', 'Choral'],
+    ['partner', 'Partner'],
+    ['silent', 'Silent'],
+    ['coldcall', 'Cold Call'],
+  ];
+  var tryDiPhaseOn = false;
+  var tryDiPhase = 'ido';
+  var tryResponseCue = 'choral';
+  var tryDiPhaseBtn = null;
+  var tryDiPhasePill = null;
+  var tryDiPhaseButtons = [];
+  var tryCueButtons = [];
+  var trySignalBadge = null;
+  var trySignalTimers = [];
+  var TRY_COLD_CALL_SIZES = [12, 18, 24, 30];
+  var tryColdCallSizeIdx = 2;
+  var tryColdCallBag = [];
+  var tryColdCallBtn = null;
+  function stopTrySignal() {
+    while (trySignalTimers.length) { try { clearTimeout(trySignalTimers.pop()); } catch (_) {} }
+    if (trySignalBadge) {
+      trySignalBadge.hidden = true;
+      trySignalBadge.removeAttribute('data-try-signal-step');
+      trySignalBadge.removeAttribute('data-try-pick-seat');
+      trySignalBadge.removeAttribute('data-try-pick-remaining');
+    }
+  }
+  function refillTryColdCallBag() {
+    var sz = TRY_COLD_CALL_SIZES[tryColdCallSizeIdx] || 24;
+    tryColdCallBag = [];
+    for (var i = 1; i <= sz; i += 1) tryColdCallBag.push(i);
+    for (var j = tryColdCallBag.length - 1; j > 0; j -= 1) {
+      var k = Math.floor(Math.random() * (j + 1));
+      var tmp = tryColdCallBag[j]; tryColdCallBag[j] = tryColdCallBag[k]; tryColdCallBag[k] = tmp;
+    }
+  }
+  function cycleTryColdCallSize() {
+    tryColdCallSizeIdx = (tryColdCallSizeIdx + 1) % TRY_COLD_CALL_SIZES.length;
+    var sz = TRY_COLD_CALL_SIZES[tryColdCallSizeIdx];
+    tryColdCallBag = [];
+    if (tryColdCallBtn) tryColdCallBtn.setAttribute('data-try-coldcall-size', String(sz));
+    stopTrySignal();
+    if (presenting && !tryBlankOn && trySignalBadge) {
+      trySignalBadge.hidden = false;
+      trySignalBadge.setAttribute('data-try-signal-step', 'pick');
+      trySignalBadge.textContent = 'Seats: 1\u2013' + sz;
+      trySignalTimers.push(setTimeout(function () { if (!closed) stopTrySignal(); }, 2200));
+    }
+  }
+  function pickTryColdCallSeat() {
+    if (!presenting || tryBlankOn || !trySignalBadge) return;
+    if (!tryColdCallBag.length) refillTryColdCallBag();
+    var seat = tryColdCallBag.pop();
+    var rem = tryColdCallBag.length;
+    stopTrySignal();
+    trySignalBadge.hidden = false;
+    trySignalBadge.setAttribute('data-try-signal-step', 'pick');
+    trySignalBadge.setAttribute('data-try-pick-seat', String(seat));
+    trySignalBadge.setAttribute('data-try-pick-remaining', String(rem));
+    trySignalBadge.textContent = 'Seat #' + seat;
+    playTryThinkChime();
+    trySignalTimers.push(setTimeout(function () { if (!closed) stopTrySignal(); }, 3800));
+  }
+  function startTrySignal() {
+    stopTrySignal();
+    if (!presenting || tryBlankOn || !trySignalBadge) return;
+    [['3', '3', 0], ['2', '2', 650], ['1', '1', 1300], ['go', 'Together!', 1950]].forEach(function (entry) {
+      var tid = setTimeout(function () {
+        if (closed || !presenting || tryBlankOn || !trySignalBadge) return;
+        trySignalBadge.hidden = false;
+        trySignalBadge.setAttribute('data-try-signal-step', entry[0]);
+        trySignalBadge.textContent = entry[1];
+        if (entry[0] === 'go') playTryThinkChime();
+      }, entry[2]);
+      trySignalTimers.push(tid);
+    });
+    trySignalTimers.push(setTimeout(function () { if (!closed) stopTrySignal(); }, 3450));
+  }
+  function syncTryDiPhase() {
+    var show = !!(presenting && tryDiPhaseOn && !tryBlankOn);
+    if (tryDiPhasePill) {
+      tryDiPhasePill.hidden = !show;
+      tryDiPhasePill.setAttribute('data-try-di-phase', tryDiPhase);
+      tryDiPhasePill.setAttribute('data-try-response-cue', tryResponseCue);
+    }
+    tryDiPhaseButtons.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-try-di-phase-btn') === tryDiPhase));
+    });
+    tryCueButtons.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-try-cue') === tryResponseCue));
+    });
+    if (tryDiPhaseBtn) {
+      tryDiPhaseBtn.setAttribute('aria-pressed', String(!!(presenting && tryDiPhaseOn)));
+      tryDiPhaseBtn.textContent = (presenting && tryDiPhaseOn) ? 'DI phase: On' : 'DI phase';
+    }
+  }
+  function setTryResponseCue(cue) {
+    var ok = TRY_RESPONSE_CUES.some(function (c) { return c[0] === cue; });
+    tryResponseCue = ok ? cue : 'choral';
+    syncTryDiPhase();
+  }
+  function setTryDiPhaseOpen(on) {
+    tryDiPhaseOn = !!(presenting && on);
+    syncTryDiPhase();
+    syncTryDock();
+  }
+  function setTryDiPhase(phase) {
+    var ok = TRY_DI_PHASES.some(function (p) { return p[0] === phase; });
+    tryDiPhase = ok ? phase : 'ido';
+    syncTryDiPhase();
+  }
+  function stepTryDiPhase() {
+    if (!tryDiPhaseOn) { setTryDiPhase('ido'); setTryDiPhaseOpen(true); return; }
+    var idx = TRY_DI_PHASES.findIndex(function (p) { return p[0] === tryDiPhase; });
+    setTryDiPhase(TRY_DI_PHASES[(idx + 1) % TRY_DI_PHASES.length][0]);
+  }
+  if (presentBtn && presentBtn.parentNode) {
+    tryDrawBtn = doc.createElement('button');
+    tryDrawBtn.type = 'button';
+    tryDrawBtn.id = 'try-draw-toggle';
+    tryDrawBtn.className = 'btn btn-small try-visual-btn';
+    tryDrawBtn.setAttribute('data-try-draw', '1');
+    tryDrawBtn.setAttribute('aria-pressed', 'false');
+    tryDrawBtn.textContent = 'Draw';
+    tryDrawBtn.title = 'Draw / annotate over slide (K)';
+    tryDrawBtn.hidden = true;
+    tryDrawBtn.addEventListener('click', function () { setTryDrawActive(!tryDrawActive); });
+    presentBtn.parentNode.insertBefore(tryDrawBtn, presentBtn);
+
+    tryPointerBtn = doc.createElement('button');
+    tryPointerBtn.type = 'button';
+    tryPointerBtn.id = 'try-pointer-toggle';
+    tryPointerBtn.className = 'btn btn-small try-visual-btn';
+    tryPointerBtn.setAttribute('data-try-pointer', '1');
+    tryPointerBtn.setAttribute('aria-pressed', 'false');
+    tryPointerBtn.textContent = 'Pointer';
+    tryPointerBtn.title = 'Classroom laser pointer (P)';
+    tryPointerBtn.hidden = true;
+    tryPointerBtn.addEventListener('click', function () { setTryPointer(!tryPointerOn); });
+    presentBtn.parentNode.insertBefore(tryPointerBtn, presentBtn);
+
+    tryShadeBtn = doc.createElement('button');
+    tryShadeBtn.type = 'button';
+    tryShadeBtn.id = 'try-shade-toggle';
+    tryShadeBtn.className = 'btn btn-small try-visual-btn';
+    tryShadeBtn.setAttribute('data-try-shade', '1');
+    tryShadeBtn.setAttribute('aria-pressed', 'false');
+    tryShadeBtn.textContent = 'Shade';
+    tryShadeBtn.title = 'Draggable reveal shade curtain (O)';
+    tryShadeBtn.hidden = true;
+    tryShadeBtn.addEventListener('click', function () { setTryShade(!tryShadeOn); });
+    presentBtn.parentNode.insertBefore(tryShadeBtn, presentBtn);
+
+    trySpotBtn = doc.createElement('button');
+    trySpotBtn.type = 'button';
+    trySpotBtn.id = 'try-spotlight-toggle';
+    trySpotBtn.className = 'btn btn-small try-visual-btn';
+    trySpotBtn.setAttribute('data-try-spotlight', '1');
+    trySpotBtn.setAttribute('aria-pressed', 'false');
+    trySpotBtn.textContent = 'Spotlight';
+    trySpotBtn.title = 'Spotlight focus circle (Q; [ / ] or click to resize)';
+    trySpotBtn.hidden = true;
+    trySpotBtn.addEventListener('click', function () { setTrySpot(!trySpotOn); });
+    presentBtn.parentNode.insertBefore(trySpotBtn, presentBtn);
+
+    tryDiPhaseBtn = doc.createElement('button');
+    tryDiPhaseBtn.type = 'button';
+    tryDiPhaseBtn.id = 'try-di-phase-toggle';
+    tryDiPhaseBtn.className = 'btn btn-small try-visual-btn';
+    tryDiPhaseBtn.setAttribute('data-try-di-phase-toggle', '1');
+    tryDiPhaseBtn.setAttribute('aria-pressed', 'false');
+    tryDiPhaseBtn.textContent = 'DI phase';
+    tryDiPhaseBtn.title = 'Direct Instruction phase (I / Shift+I)';
+    tryDiPhaseBtn.hidden = true;
+    tryDiPhaseBtn.addEventListener('click', function () { setTryDiPhaseOpen(!tryDiPhaseOn); });
+    presentBtn.parentNode.insertBefore(tryDiPhaseBtn, presentBtn);
+
+    tryThinkBtn = doc.createElement('button');
+    tryThinkBtn.type = 'button';
+    tryThinkBtn.id = 'try-think-toggle';
+    tryThinkBtn.className = 'btn btn-small try-visual-btn';
+    tryThinkBtn.setAttribute('data-try-think', '1');
+    tryThinkBtn.setAttribute('aria-pressed', 'false');
+    tryThinkBtn.textContent = 'Think timer';
+    tryThinkBtn.title = 'Think / wait-time timer (W)';
+    tryThinkBtn.hidden = true;
+    tryThinkBtn.addEventListener('click', function () { setTryThinkOpen(!tryThinkOpen); });
+    presentBtn.parentNode.insertBefore(tryThinkBtn, presentBtn);
+
+    tryGuideBtn = doc.createElement('button');
+    tryGuideBtn.type = 'button';
+    tryGuideBtn.id = 'try-guide-toggle';
+    tryGuideBtn.className = 'btn btn-small try-visual-btn';
+    tryGuideBtn.setAttribute('data-try-guide', '1');
+    tryGuideBtn.setAttribute('aria-pressed', 'false');
+    tryGuideBtn.textContent = 'Reading guide';
+    tryGuideBtn.title = 'Line-focus reading guide (U)';
+    tryGuideBtn.hidden = true;
+    tryGuideBtn.addEventListener('click', function () { setTryGuide(!tryGuideOn); });
+    presentBtn.parentNode.insertBefore(tryGuideBtn, presentBtn);
+
+    tryZoomBtn = doc.createElement('button');
+    tryZoomBtn.type = 'button';
+    tryZoomBtn.id = 'try-zoom-toggle';
+    tryZoomBtn.className = 'btn btn-small try-visual-btn';
+    tryZoomBtn.setAttribute('data-try-zoom', '1');
+    tryZoomBtn.setAttribute('aria-pressed', 'false');
+    tryZoomBtn.setAttribute('aria-label', 'Projector zoom 100 percent');
+    tryZoomBtn.textContent = 'Zoom: 100%';
+    tryZoomBtn.hidden = true;
+    tryZoomBtn.addEventListener('click', function () {
+      var nextIdx = (TRY_ZOOM_LEVELS.indexOf(tryZoomPct) + 1) % TRY_ZOOM_LEVELS.length;
+      setTryZoom(TRY_ZOOM_LEVELS[nextIdx]);
+    });
+    presentBtn.parentNode.insertBefore(tryZoomBtn, presentBtn);
+
+    tryBlankBtn = doc.createElement('button');
+    tryBlankBtn.type = 'button';
+    tryBlankBtn.id = 'try-blank-toggle';
+    tryBlankBtn.className = 'btn btn-small try-visual-btn';
+    tryBlankBtn.setAttribute('data-try-blank', '1');
+    tryBlankBtn.setAttribute('aria-pressed', 'false');
+    tryBlankBtn.textContent = 'Pause screen';
+    tryBlankBtn.title = 'Pause screen curtain (.)';
+    tryBlankBtn.hidden = true;
+    tryBlankBtn.addEventListener('click', function () { setTryBlank(!tryBlankOn); });
+    presentBtn.parentNode.insertBefore(tryBlankBtn, presentBtn);
+  }
+  var mainHostEl = doc.getElementById('try-main');
+  if (mainHostEl && !doc.getElementById('try-blank-curtain')) {
+    tryBlankCurtain = doc.createElement('div');
+    tryBlankCurtain.id = 'try-blank-curtain';
+    tryBlankCurtain.className = 'try-blank-curtain';
+    tryBlankCurtain.setAttribute('data-try-blank-curtain', '1');
+    tryBlankCurtain.setAttribute('role', 'status');
+    tryBlankCurtain.hidden = true;
+    var bBadge = doc.createElement('span');
+    bBadge.className = 'try-blank-badge';
+    bBadge.setAttribute('aria-hidden', 'true');
+    bBadge.textContent = '\u23f8';
+    var bTitle = doc.createElement('p');
+    bTitle.className = 'try-blank-title';
+    bTitle.textContent = 'Screen paused';
+    var bSub = doc.createElement('p');
+    bSub.className = 'try-blank-sub';
+    bSub.textContent = 'Eyes up \u2014 listen to your teacher. Press . or Esc to resume.';
+    var bResume = doc.createElement('button');
+    bResume.type = 'button';
+    bResume.className = 'btn btn-primary';
+    bResume.setAttribute('data-try-blank-resume', '1');
+    bResume.textContent = 'Resume screen';
+    bResume.addEventListener('click', function () { setTryBlank(false); });
+    tryBlankCurtain.appendChild(bBadge);
+    tryBlankCurtain.appendChild(bTitle);
+    tryBlankCurtain.appendChild(bSub);
+    tryBlankCurtain.appendChild(bResume);
+    mainHostEl.appendChild(tryBlankCurtain);
+  }
+  if (mainHostEl && !doc.getElementById('try-reading-guide')) {
+    tryGuideBar = doc.createElement('div');
+    tryGuideBar.id = 'try-reading-guide';
+    tryGuideBar.className = 'try-reading-guide';
+    tryGuideBar.setAttribute('data-try-reading-guide', '1');
+    tryGuideBar.hidden = true;
+    tryGuideHandle = doc.createElement('button');
+    tryGuideHandle.type = 'button';
+    tryGuideHandle.className = 'try-guide-handle';
+    tryGuideHandle.setAttribute('data-try-guide-handle', '1');
+    tryGuideHandle.setAttribute('role', 'slider');
+    tryGuideHandle.setAttribute('aria-label', 'Reading guide position');
+    tryGuideHandle.setAttribute('aria-orientation', 'vertical');
+    tryGuideHandle.setAttribute('aria-valuemin', '10');
+    tryGuideHandle.setAttribute('aria-valuemax', '90');
+    tryGuideHandle.setAttribute('aria-valuenow', String(tryGuidePct));
+    tryGuideHandle.textContent = '\u2195 Guide';
+    var draggingGuide = false;
+    tryGuideHandle.addEventListener('pointerdown', function (ev) {
+      draggingGuide = true;
+      try { if (tryGuideHandle.setPointerCapture) tryGuideHandle.setPointerCapture(ev.pointerId); } catch (_) {}
+      ev.preventDefault();
+    });
+    tryGuideHandle.addEventListener('pointermove', function (ev) {
+      if (!draggingGuide || !mainHostEl) return;
+      var rect = mainHostEl.getBoundingClientRect ? mainHostEl.getBoundingClientRect() : { top: 0, height: 1 };
+      var h = Math.max(1, rect.height || 1);
+      setTryGuidePos(((ev.clientY - rect.top) / h) * 100);
+    });
+    var endGuideDrag = function () { draggingGuide = false; };
+    tryGuideHandle.addEventListener('pointerup', endGuideDrag);
+    tryGuideHandle.addEventListener('pointercancel', endGuideDrag);
+    tryGuideHandle.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowUp') { ev.preventDefault(); setTryGuidePos(tryGuidePct - 4); }
+      else if (ev.key === 'ArrowDown') { ev.preventDefault(); setTryGuidePos(tryGuidePct + 4); }
+      else if (ev.key === 'Home') { ev.preventDefault(); setTryGuidePos(10); }
+      else if (ev.key === 'End') { ev.preventDefault(); setTryGuidePos(90); }
+    });
+    tryGuideBar.appendChild(tryGuideHandle);
+    mainHostEl.appendChild(tryGuideBar);
+  }
+  if (mainHostEl && !doc.getElementById('try-shade')) {
+    tryShadePanel = doc.createElement('div');
+    tryShadePanel.id = 'try-shade';
+    tryShadePanel.className = 'try-shade-panel';
+    tryShadePanel.setAttribute('data-try-shade-panel', '1');
+    tryShadePanel.hidden = true;
+    tryShadeHandle = doc.createElement('div');
+    tryShadeHandle.id = 'try-shade-handle';
+    tryShadeHandle.className = 'try-shade-handle';
+    tryShadeHandle.setAttribute('data-try-shade-handle', '1');
+    tryShadeHandle.setAttribute('role', 'slider');
+    tryShadeHandle.setAttribute('tabindex', '0');
+    tryShadeHandle.setAttribute('aria-label', 'Reveal shade position');
+    tryShadeHandle.setAttribute('aria-orientation', 'vertical');
+    tryShadeHandle.setAttribute('aria-valuemin', '10');
+    tryShadeHandle.setAttribute('aria-valuemax', '95');
+    tryShadeHandle.setAttribute('aria-valuenow', String(tryShadeTopPct));
+    tryShadeHandle.textContent = 'Shade \u2195';
+    var draggingShade = false;
+    tryShadeHandle.addEventListener('pointerdown', function (ev) {
+      draggingShade = true;
+      try { if (tryShadeHandle.setPointerCapture) tryShadeHandle.setPointerCapture(ev.pointerId); } catch (_) {}
+      ev.preventDefault();
+    });
+    tryShadeHandle.addEventListener('pointermove', function (ev) {
+      if (!draggingShade || !mainHostEl) return;
+      var rect = mainHostEl.getBoundingClientRect ? mainHostEl.getBoundingClientRect() : { top: 0, height: 1 };
+      var h = Math.max(1, rect.height || 1);
+      setTryShadeTop(((ev.clientY - rect.top) / h) * 100);
+    });
+    var endShadeDrag = function () { draggingShade = false; };
+    tryShadeHandle.addEventListener('pointerup', endShadeDrag);
+    tryShadeHandle.addEventListener('pointercancel', endShadeDrag);
+    tryShadeHandle.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowUp') { ev.preventDefault(); setTryShadeTop(tryShadeTopPct - 5); }
+      else if (ev.key === 'ArrowDown') { ev.preventDefault(); setTryShadeTop(tryShadeTopPct + 5); }
+      else if (ev.key === 'Home') { ev.preventDefault(); setTryShadeTop(10); }
+      else if (ev.key === 'End') { ev.preventDefault(); setTryShadeTop(95); }
+    });
+    tryShadePanel.appendChild(tryShadeHandle);
+    mainHostEl.appendChild(tryShadePanel);
+  }
+  if (mainHostEl && !doc.getElementById('try-spotlight-layer')) {
+    trySpotLayer = doc.createElement('div');
+    trySpotLayer.id = 'try-spotlight-layer';
+    trySpotLayer.className = 'try-spotlight-layer';
+    trySpotLayer.setAttribute('data-try-spotlight-layer', '1');
+    trySpotLayer.setAttribute('data-try-spot-radius', String(TRY_SPOT_RADII[trySpotRadIdx]));
+    trySpotLayer.setAttribute('aria-hidden', 'true');
+    trySpotLayer.hidden = true;
+    trySpotLayer.addEventListener('pointermove', function (ev) {
+      if (!trySpotOn || !presenting || tryBlankOn || tryDrawActive || tryPointerOn) return;
+      var rect = trySpotLayer.getBoundingClientRect ? trySpotLayer.getBoundingClientRect() : { left: 0, top: 0 };
+      trySpotLayer.style.setProperty('--try-spot-x', Math.max(0, Math.round((Number(ev.clientX) || 0) - (rect.left || 0))) + 'px');
+      trySpotLayer.style.setProperty('--try-spot-y', Math.max(0, Math.round((Number(ev.clientY) || 0) - (rect.top || 0))) + 'px');
+    });
+    trySpotLayer.addEventListener('click', function () {
+      if (!trySpotOn) return;
+      trySpotRadIdx = (trySpotRadIdx + 1) % TRY_SPOT_RADII.length;
+      syncTrySpot();
+    });
+    mainHostEl.appendChild(trySpotLayer);
+  }
+  if (mainHostEl && !doc.getElementById('try-think-pill')) {
+    tryThinkPill = doc.createElement('div');
+    tryThinkPill.id = 'try-think-pill';
+    tryThinkPill.className = 'try-think-pill';
+    tryThinkPill.setAttribute('data-try-think-pill', '1');
+    tryThinkPill.setAttribute('role', 'region');
+    tryThinkPill.setAttribute('aria-label', 'Think timer');
+    tryThinkPill.hidden = true;
+    tryThinkReadout = doc.createElement('span');
+    tryThinkReadout.className = 'try-think-readout';
+    tryThinkReadout.setAttribute('data-try-think-readout', '1');
+    tryThinkReadout.setAttribute('role', 'status');
+    tryThinkReadout.textContent = 'Think timer';
+    tryThinkPill.appendChild(tryThinkReadout);
+    [[5, '5s'], [15, '15s'], [30, '30s'], [60, '1m']].forEach(function (pair) {
+      var pb = doc.createElement('button');
+      pb.type = 'button';
+      pb.className = 'btn btn-small';
+      pb.setAttribute('data-try-think-preset', String(pair[0]));
+      pb.textContent = pair[1];
+      pb.addEventListener('click', function () { startTryThink(pair[0]); });
+      tryThinkPill.appendChild(pb);
+    });
+    tryThinkPauseBtn = doc.createElement('button');
+    tryThinkPauseBtn.type = 'button';
+    tryThinkPauseBtn.className = 'btn btn-small';
+    tryThinkPauseBtn.setAttribute('data-try-think-pause', '1');
+    tryThinkPauseBtn.textContent = 'Pause';
+    tryThinkPauseBtn.disabled = true;
+    tryThinkPauseBtn.addEventListener('click', toggleTryThinkPause);
+    var tAdd10 = doc.createElement('button');
+    tAdd10.type = 'button';
+    tAdd10.className = 'btn btn-small';
+    tAdd10.setAttribute('data-try-think-add', '10');
+    tAdd10.title = 'Add 10 seconds to Think timer';
+    tAdd10.textContent = '+10s';
+    tAdd10.addEventListener('click', function () { extendTryThink(10); });
+    tryThinkPill.appendChild(tAdd10);
+    tryThinkPill.appendChild(tryThinkPauseBtn);
+    var tChime = doc.createElement('button');
+    tChime.type = 'button';
+    tChime.className = 'btn btn-small';
+    tChime.setAttribute('data-try-think-chime', '1');
+    tChime.setAttribute('aria-pressed', 'true');
+    tChime.title = 'Play soft chime when timer finishes';
+    tChime.textContent = 'Chime: On';
+    tChime.addEventListener('click', function () {
+      tryThinkChimeOn = !tryThinkChimeOn;
+      tChime.setAttribute('aria-pressed', String(tryThinkChimeOn));
+      tChime.textContent = tryThinkChimeOn ? 'Chime: On' : 'Chime: Off';
+    });
+    tryThinkPill.appendChild(tChime);
+    var tClose = doc.createElement('button');
+    tClose.type = 'button';
+    tClose.className = 'btn btn-small';
+    tClose.setAttribute('data-try-think-close', '1');
+    tClose.textContent = 'Hide';
+    tClose.addEventListener('click', function () { setTryThinkOpen(false); });
+    tryThinkPill.appendChild(tClose);
+    mainHostEl.appendChild(tryThinkPill);
+  }
+  if (mainHostEl && !doc.getElementById('try-di-phase-pill')) {
+    tryDiPhasePill = doc.createElement('div');
+    tryDiPhasePill.id = 'try-di-phase-pill';
+    tryDiPhasePill.className = 'try-di-phase-pill';
+    tryDiPhasePill.setAttribute('data-try-di-phase-pill', '1');
+    tryDiPhasePill.setAttribute('role', 'region');
+    tryDiPhasePill.setAttribute('aria-label', 'Direct Instruction phase');
+    tryDiPhasePill.hidden = true;
+    TRY_DI_PHASES.forEach(function (pair) {
+      var pb = doc.createElement('button');
+      pb.type = 'button';
+      pb.className = 'btn btn-small try-di-phase-btn';
+      pb.setAttribute('data-try-di-phase-btn', pair[0]);
+      pb.setAttribute('aria-pressed', String(pair[0] === tryDiPhase));
+      pb.textContent = pair[1];
+      pb.addEventListener('click', function () { setTryDiPhase(pair[0]); });
+      tryDiPhaseButtons.push(pb);
+      tryDiPhasePill.appendChild(pb);
+    });
+    var sep = doc.createElement('span');
+    sep.className = 'try-di-sep';
+    sep.setAttribute('aria-hidden', 'true');
+    tryDiPhasePill.appendChild(sep);
+    TRY_RESPONSE_CUES.forEach(function (pair) {
+      var cb = doc.createElement('button');
+      cb.type = 'button';
+      cb.className = 'btn btn-small try-di-cue-btn';
+      cb.setAttribute('data-try-cue', pair[0]);
+      cb.setAttribute('aria-pressed', String(pair[0] === tryResponseCue));
+      cb.textContent = pair[1];
+      cb.addEventListener('click', function () { setTryResponseCue(pair[0]); });
+      tryCueButtons.push(cb);
+      tryDiPhasePill.appendChild(cb);
+    });
+    var sigBtn = doc.createElement('button');
+    sigBtn.type = 'button';
+    sigBtn.className = 'btn btn-small try-di-cue-btn';
+    sigBtn.setAttribute('data-try-signal-btn', '1');
+    sigBtn.title = 'Run a 3-2-1 visual choral response countdown (Shift+S)';
+    sigBtn.textContent = '3-2-1 Signal';
+    sigBtn.addEventListener('click', function () { startTrySignal(); });
+    tryDiPhasePill.appendChild(sigBtn);
+    tryColdCallBtn = doc.createElement('button');
+    tryColdCallBtn.type = 'button';
+    tryColdCallBtn.className = 'btn btn-small try-di-cue-btn';
+    tryColdCallBtn.setAttribute('data-try-coldcall-btn', '1');
+    tryColdCallBtn.setAttribute('data-try-coldcall-size', String(TRY_COLD_CALL_SIZES[tryColdCallSizeIdx]));
+    tryColdCallBtn.title = 'Fair no-repeat Cold Call seat picker (Shift+N; Shift+click to change class size 12/18/24/30)';
+    tryColdCallBtn.textContent = 'Pick #';
+    tryColdCallBtn.addEventListener('click', function (ev) {
+      if (ev && ev.shiftKey) cycleTryColdCallSize();
+      else pickTryColdCallSeat();
+    });
+    tryDiPhasePill.appendChild(tryColdCallBtn);
+    mainHostEl.appendChild(tryDiPhasePill);
+    trySignalBadge = doc.createElement('div');
+    trySignalBadge.id = 'try-signal-badge';
+    trySignalBadge.className = 'try-signal-badge';
+    trySignalBadge.setAttribute('data-try-signal-badge', '1');
+    trySignalBadge.setAttribute('role', 'status');
+    trySignalBadge.setAttribute('aria-live', 'polite');
+    trySignalBadge.hidden = true;
+    mainHostEl.appendChild(trySignalBadge);
+  }
+  var tryNavPill = null;
+  var tryNavPrevBtn = null;
+  var tryNavCountEl = null;
+  var tryNavNextBtn = null;
+  function syncTryNavPill() {
+    if (!tryNavPill) return;
+    var nav = lastBar && !lastBar.hidden && lastBar.nav && typeof lastBar.nav === 'object' ? lastBar.nav : null;
+    var show = !!(presenting && !tryBlankOn && nav && Number(nav.total) > 0);
+    tryNavPill.hidden = !show;
+    if (!show) return;
+    var total = Number(nav.total) || 0;
+    if (tryNavCountEl) {
+      if (nav.finished) tryNavCountEl.textContent = 'Done (' + total + ')';
+      else if (nav.started) tryNavCountEl.textContent = ((Number(nav.index) || 0) + 1) + ' / ' + total;
+      else tryNavCountEl.textContent = 'Start (' + total + ')';
+    }
+    if (tryNavPrevBtn) tryNavPrevBtn.disabled = !!(busyBar || !nav.canPrev);
+    if (tryNavNextBtn) tryNavNextBtn.disabled = !!(busyBar || !nav.canNext);
+  }
+  if (mainHostEl && !doc.getElementById('try-nav-pill')) {
+    tryNavPill = doc.createElement('nav');
+    tryNavPill.id = 'try-nav-pill';
+    tryNavPill.className = 'try-nav-pill';
+    tryNavPill.setAttribute('data-try-nav-pill', '1');
+    tryNavPill.setAttribute('aria-label', 'Slide quick navigation');
+    tryNavPill.hidden = true;
+    tryNavPrevBtn = doc.createElement('button');
+    tryNavPrevBtn.type = 'button';
+    tryNavPrevBtn.className = 'btn btn-small try-nav-pill-btn';
+    tryNavPrevBtn.setAttribute('data-try-quick-nav', 'prev');
+    tryNavPrevBtn.setAttribute('aria-label', 'Previous question');
+    tryNavPrevBtn.textContent = '\u2039';
+    tryNavPrevBtn.addEventListener('click', function () {
+      if (!tryNavPrevBtn.disabled) sendNav('prev', undefined, 'prev');
+    });
+    tryNavCountEl = doc.createElement('span');
+    tryNavCountEl.className = 'try-nav-pill-count';
+    tryNavCountEl.setAttribute('data-try-nav-count', '1');
+    tryNavNextBtn = doc.createElement('button');
+    tryNavNextBtn.type = 'button';
+    tryNavNextBtn.className = 'btn btn-small try-nav-pill-btn';
+    tryNavNextBtn.setAttribute('data-try-quick-nav', 'next');
+    tryNavNextBtn.setAttribute('aria-label', 'Next question');
+    tryNavNextBtn.textContent = '\u203a';
+    tryNavNextBtn.addEventListener('click', function () {
+      if (!tryNavNextBtn.disabled) sendNav('next', undefined, 'next');
+    });
+    tryNavPill.appendChild(tryNavPrevBtn);
+    tryNavPill.appendChild(tryNavCountEl);
+    tryNavPill.appendChild(tryNavNextBtn);
+    mainHostEl.appendChild(tryNavPill);
+  }
+  if (mainHostEl && !doc.getElementById('try-draw-layer')) {
+    tryDrawSvg = doc.createElementNS(TRY_SVG_NS, 'svg');
+    tryDrawSvg.id = 'try-draw-layer';
+    tryDrawSvg.setAttribute('class', 'try-draw-layer');
+    tryDrawSvg.setAttribute('data-try-draw-layer', '1');
+    tryDrawSvg.setAttribute('viewBox', '0 0 1000 600');
+    tryDrawSvg.setAttribute('preserveAspectRatio', 'none');
+    tryDrawSvg.setAttribute('aria-label', 'Projector ink overlay');
+    tryDrawSvg.hidden = true;
+    tryDrawBgGroup = doc.createElementNS(TRY_SVG_NS, 'g');
+    tryDrawBgGroup.setAttribute('data-try-draw-backdrop', '1');
+    tryDrawBgGroup.setAttribute('pointer-events', 'none');
+    var bgDefs = doc.createElementNS(TRY_SVG_NS, 'defs');
+    var bgPat = doc.createElementNS(TRY_SVG_NS, 'pattern');
+    bgPat.setAttribute('id', 'tryBoardDotsPat');
+    bgPat.setAttribute('width', '22');
+    bgPat.setAttribute('height', '22');
+    bgPat.setAttribute('patternUnits', 'userSpaceOnUse');
+    var bgDot = doc.createElementNS(TRY_SVG_NS, 'circle');
+    bgDot.setAttribute('cx', '11');
+    bgDot.setAttribute('cy', '11');
+    bgDot.setAttribute('r', '1.4');
+    bgDot.setAttribute('fill', '#cbd5e1');
+    bgPat.appendChild(bgDot);
+    bgDefs.appendChild(bgPat);
+    var lnPat = doc.createElementNS(TRY_SVG_NS, 'pattern');
+    lnPat.setAttribute('id', 'tryBoardLinesPat');
+    lnPat.setAttribute('width', '1000');
+    lnPat.setAttribute('height', '60');
+    lnPat.setAttribute('patternUnits', 'userSpaceOnUse');
+    var lnMid = doc.createElementNS(TRY_SVG_NS, 'line');
+    lnMid.setAttribute('x1', '0'); lnMid.setAttribute('y1', '30'); lnMid.setAttribute('x2', '1000'); lnMid.setAttribute('y2', '30');
+    lnMid.setAttribute('stroke', '#93c5fd'); lnMid.setAttribute('stroke-width', '1.5'); lnMid.setAttribute('stroke-dasharray', '6 4');
+    var lnBase = doc.createElementNS(TRY_SVG_NS, 'line');
+    lnBase.setAttribute('x1', '0'); lnBase.setAttribute('y1', '60'); lnBase.setAttribute('x2', '1000'); lnBase.setAttribute('y2', '60');
+    lnBase.setAttribute('stroke', '#cbd5e1'); lnBase.setAttribute('stroke-width', '1.5');
+    lnPat.appendChild(lnMid);
+    lnPat.appendChild(lnBase);
+    bgDefs.appendChild(lnPat);
+    tryDrawBgRect = doc.createElementNS(TRY_SVG_NS, 'rect');
+    tryDrawBgRect.setAttribute('width', '1000');
+    tryDrawBgRect.setAttribute('height', '600');
+    tryDrawBgRect.setAttribute('fill', 'none');
+    tryDrawDotsRect = doc.createElementNS(TRY_SVG_NS, 'rect');
+    tryDrawDotsRect.setAttribute('width', '1000');
+    tryDrawDotsRect.setAttribute('height', '600');
+    tryDrawDotsRect.setAttribute('fill', 'url(#tryBoardDotsPat)');
+    tryDrawDotsRect.setAttribute('display', 'none');
+    tryDrawLinesRect = doc.createElementNS(TRY_SVG_NS, 'rect');
+    tryDrawLinesRect.setAttribute('width', '1000');
+    tryDrawLinesRect.setAttribute('height', '600');
+    tryDrawLinesRect.setAttribute('fill', 'url(#tryBoardLinesPat)');
+    tryDrawLinesRect.setAttribute('display', 'none');
+    tryDrawFrayerGroup = doc.createElementNS(TRY_SVG_NS, 'g');
+    tryDrawFrayerGroup.setAttribute('data-try-draw-frayer', '1');
+    tryDrawFrayerGroup.setAttribute('display', 'none');
+    var addFrayerEl = function (tag, attrs, txt) {
+      var el = doc.createElementNS(TRY_SVG_NS, tag);
+      Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+      if (txt) el.textContent = txt;
+      tryDrawFrayerGroup.appendChild(el);
+    };
+    addFrayerEl('line', { x1: 500, y1: 0, x2: 500, y2: 600, stroke: '#94a3b8', 'stroke-width': 2.5, 'stroke-dasharray': '8 6' });
+    addFrayerEl('line', { x1: 0, y1: 300, x2: 1000, y2: 300, stroke: '#94a3b8', 'stroke-width': 2.5, 'stroke-dasharray': '8 6' });
+    addFrayerEl('ellipse', { cx: 500, cy: 300, rx: 115, ry: 46, fill: '#f8fafc', stroke: '#294fc3', 'stroke-width': 3 });
+    addFrayerEl('text', { x: 24, y: 36, fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Definition');
+    addFrayerEl('text', { x: 524, y: 36, fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Example');
+    addFrayerEl('text', { x: 24, y: 334, fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Non-Example');
+    addFrayerEl('text', { x: 636, y: 334, fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Sketch / Clue');
+    tryDrawPhonemesGroup = doc.createElementNS(TRY_SVG_NS, 'g');
+    tryDrawPhonemesGroup.setAttribute('data-try-draw-phonemes', '1');
+    tryDrawPhonemesGroup.setAttribute('display', 'none');
+    var addLayerEl = function (grp, tag, attrs, txt) {
+      var el = doc.createElementNS(TRY_SVG_NS, tag);
+      Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+      if (txt) el.textContent = txt;
+      grp.appendChild(el);
+    };
+    addLayerEl(tryDrawPhonemesGroup, 'text', { x: 40, y: 40, fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Sound Boxes (Elkonin)');
+    for (var pbi = 0; pbi < 6; pbi++) {
+      var pbx = 40 + pbi * 156;
+      addLayerEl(tryDrawPhonemesGroup, 'rect', { x: pbx, y: 60, width: 140, height: 164, rx: 12, fill: 'rgba(41, 79, 195, 0.04)', stroke: '#294fc3', 'stroke-width': 3 });
+      addLayerEl(tryDrawPhonemesGroup, 'circle', { cx: pbx + 70, cy: 254, r: 9, fill: 'none', stroke: '#94a3b8', 'stroke-width': 2.5 });
+    }
+    addLayerEl(tryDrawPhonemesGroup, 'line', { x1: 30, y1: 300, x2: 970, y2: 300, stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '8 6' });
+    addLayerEl(tryDrawPhonemesGroup, 'text', { x: 40, y: 340, fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Syllables / Word');
+    addLayerEl(tryDrawPhonemesGroup, 'line', { x1: 40, y1: 400, x2: 960, y2: 400, stroke: '#93c5fd', 'stroke-width': 2, 'stroke-dasharray': '8 6' });
+    addLayerEl(tryDrawPhonemesGroup, 'line', { x1: 40, y1: 448, x2: 960, y2: 448, stroke: '#64748b', 'stroke-width': 2.5 });
+    addLayerEl(tryDrawPhonemesGroup, 'line', { x1: 40, y1: 506, x2: 960, y2: 506, stroke: '#93c5fd', 'stroke-width': 2, 'stroke-dasharray': '8 6' });
+    addLayerEl(tryDrawPhonemesGroup, 'line', { x1: 40, y1: 554, x2: 960, y2: 554, stroke: '#64748b', 'stroke-width': 2.5 });
+    tryDrawMorphemesGroup = doc.createElementNS(TRY_SVG_NS, 'g');
+    tryDrawMorphemesGroup.setAttribute('data-try-draw-morphemes', '1');
+    tryDrawMorphemesGroup.setAttribute('display', 'none');
+    addLayerEl(tryDrawMorphemesGroup, 'text', { x: 40, y: 40, fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Word Parts (Morphology)');
+    addLayerEl(tryDrawMorphemesGroup, 'rect', { x: 36, y: 60, width: 268, height: 224, rx: 12, fill: 'rgba(41, 79, 195, 0.04)', stroke: '#94a3b8', 'stroke-width': 2.5 });
+    addLayerEl(tryDrawMorphemesGroup, 'rect', { x: 326, y: 60, width: 348, height: 224, rx: 12, fill: 'rgba(41, 79, 195, 0.07)', stroke: '#294fc3', 'stroke-width': 3 });
+    addLayerEl(tryDrawMorphemesGroup, 'rect', { x: 696, y: 60, width: 268, height: 224, rx: 12, fill: 'rgba(41, 79, 195, 0.04)', stroke: '#94a3b8', 'stroke-width': 2.5 });
+    addLayerEl(tryDrawMorphemesGroup, 'text', { x: 170, y: 96, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Prefix');
+    addLayerEl(tryDrawMorphemesGroup, 'text', { x: 500, y: 96, 'text-anchor': 'middle', fill: '#294fc3', 'font-size': 20, 'font-weight': 800 }, 'Root / Base');
+    addLayerEl(tryDrawMorphemesGroup, 'text', { x: 830, y: 96, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Suffix');
+    addLayerEl(tryDrawMorphemesGroup, 'text', { x: 315, y: 194, 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': 26, 'font-weight': 800 }, '+');
+    addLayerEl(tryDrawMorphemesGroup, 'text', { x: 685, y: 194, 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': 26, 'font-weight': 800 }, '+');
+    addLayerEl(tryDrawMorphemesGroup, 'line', { x1: 30, y1: 312, x2: 970, y2: 312, stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '8 6' });
+    addLayerEl(tryDrawMorphemesGroup, 'text', { x: 40, y: 352, fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Meaning / New Word');
+    addLayerEl(tryDrawMorphemesGroup, 'line', { x1: 40, y1: 410, x2: 960, y2: 410, stroke: '#93c5fd', 'stroke-width': 2, 'stroke-dasharray': '8 6' });
+    addLayerEl(tryDrawMorphemesGroup, 'line', { x1: 40, y1: 456, x2: 960, y2: 456, stroke: '#64748b', 'stroke-width': 2.5 });
+    addLayerEl(tryDrawMorphemesGroup, 'line', { x1: 40, y1: 512, x2: 960, y2: 512, stroke: '#93c5fd', 'stroke-width': 2, 'stroke-dasharray': '8 6' });
+    addLayerEl(tryDrawMorphemesGroup, 'line', { x1: 40, y1: 558, x2: 960, y2: 558, stroke: '#64748b', 'stroke-width': 2.5 });
+    tryDrawTchartGroup = doc.createElementNS(TRY_SVG_NS, 'g');
+    tryDrawTchartGroup.setAttribute('data-try-draw-tchart', '1');
+    tryDrawTchartGroup.setAttribute('display', 'none');
+    addLayerEl(tryDrawTchartGroup, 'line', { x1: 30, y1: 100, x2: 970, y2: 100, stroke: '#294fc3', 'stroke-width': 3.5 });
+    addLayerEl(tryDrawTchartGroup, 'line', { x1: 500, y1: 100, x2: 500, y2: 575, stroke: '#294fc3', 'stroke-width': 3.5 });
+    addLayerEl(tryDrawTchartGroup, 'text', { x: 250, y: 80, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 22, 'font-weight': 800 }, 'Column A');
+    addLayerEl(tryDrawTchartGroup, 'text', { x: 750, y: 80, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 22, 'font-weight': 800 }, 'Column B');
+    [190, 282, 374, 466, 558].forEach(function (ry) {
+      addLayerEl(tryDrawTchartGroup, 'line', { x1: 40, y1: ry, x2: 480, y2: ry, stroke: '#cbd5e1', 'stroke-width': 1.5, 'stroke-dasharray': '6 6' });
+      addLayerEl(tryDrawTchartGroup, 'line', { x1: 520, y1: ry, x2: 960, y2: ry, stroke: '#cbd5e1', 'stroke-width': 1.5, 'stroke-dasharray': '6 6' });
+    });
+    tryDrawVennGroup = doc.createElementNS(TRY_SVG_NS, 'g');
+    tryDrawVennGroup.setAttribute('data-try-draw-venn', '1');
+    tryDrawVennGroup.setAttribute('display', 'none');
+    addLayerEl(tryDrawVennGroup, 'circle', { cx: 365, cy: 320, r: 220, fill: 'rgba(41, 79, 195, 0.06)', stroke: '#294fc3', 'stroke-width': 3 });
+    addLayerEl(tryDrawVennGroup, 'circle', { cx: 635, cy: 320, r: 220, fill: 'rgba(13, 148, 136, 0.06)', stroke: '#0d9488', 'stroke-width': 3 });
+    addLayerEl(tryDrawVennGroup, 'text', { x: 270, y: 74, 'text-anchor': 'middle', fill: '#294fc3', 'font-size': 22, 'font-weight': 800 }, 'Topic A');
+    addLayerEl(tryDrawVennGroup, 'text', { x: 500, y: 136, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 20, 'font-weight': 800 }, 'Both');
+    addLayerEl(tryDrawVennGroup, 'text', { x: 730, y: 74, 'text-anchor': 'middle', fill: '#0d9488', 'font-size': 22, 'font-weight': 800 }, 'Topic B');
+    tryDrawSequenceGroup = doc.createElementNS(TRY_SVG_NS, 'g');
+    tryDrawSequenceGroup.setAttribute('data-try-draw-sequence', '1');
+    tryDrawSequenceGroup.setAttribute('display', 'none');
+    ['1. First', '2. Next', '3. Then', '4. Last'].forEach(function (lbl, idx) {
+      var bx = 24 + idx * 244;
+      addLayerEl(tryDrawSequenceGroup, 'rect', { x: bx, y: 66, width: 220, height: 298, rx: 12, fill: 'rgba(41, 79, 195, 0.04)', stroke: '#294fc3', 'stroke-width': 2.5 });
+      addLayerEl(tryDrawSequenceGroup, 'text', { x: bx + 110, y: 98, 'text-anchor': 'middle', fill: '#294fc3', 'font-size': 20, 'font-weight': 800 }, lbl);
+      addLayerEl(tryDrawSequenceGroup, 'line', { x1: bx + 14, y1: 114, x2: bx + 206, y2: 114, stroke: '#cbd5e1', 'stroke-width': 1.5 });
+      if (idx < 3) addLayerEl(tryDrawSequenceGroup, 'text', { x: bx + 232, y: 220, 'text-anchor': 'middle', fill: '#64748b', 'font-size': 26, 'font-weight': 800 }, '\u2192');
+    });
+    addLayerEl(tryDrawSequenceGroup, 'line', { x1: 24, y1: 396, x2: 976, y2: 396, stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '8 6' });
+    addLayerEl(tryDrawSequenceGroup, 'text', { x: 32, y: 432, fill: '#64748b', 'font-size': 20, 'font-weight': 700 }, 'Main Idea / Summary');
+    addLayerEl(tryDrawSequenceGroup, 'line', { x1: 32, y1: 482, x2: 968, y2: 482, stroke: '#93c5fd', 'stroke-width': 2, 'stroke-dasharray': '8 6' });
+    addLayerEl(tryDrawSequenceGroup, 'line', { x1: 32, y1: 516, x2: 968, y2: 516, stroke: '#64748b', 'stroke-width': 2.5 });
+    addLayerEl(tryDrawSequenceGroup, 'line', { x1: 32, y1: 552, x2: 968, y2: 552, stroke: '#93c5fd', 'stroke-width': 2, 'stroke-dasharray': '8 6' });
+    addLayerEl(tryDrawSequenceGroup, 'line', { x1: 32, y1: 580, x2: 968, y2: 580, stroke: '#64748b', 'stroke-width': 2.5 });
+    tryDrawBgGroup.appendChild(bgDefs);
+    tryDrawBgGroup.appendChild(tryDrawBgRect);
+    tryDrawBgGroup.appendChild(tryDrawDotsRect);
+    tryDrawBgGroup.appendChild(tryDrawLinesRect);
+    tryDrawBgGroup.appendChild(tryDrawFrayerGroup);
+    tryDrawBgGroup.appendChild(tryDrawPhonemesGroup);
+    tryDrawBgGroup.appendChild(tryDrawMorphemesGroup);
+    tryDrawBgGroup.appendChild(tryDrawTchartGroup);
+    tryDrawBgGroup.appendChild(tryDrawVennGroup);
+    tryDrawBgGroup.appendChild(tryDrawSequenceGroup);
+    tryDrawSvg.appendChild(tryDrawBgGroup);
+    var tryDrawPt = function (ev) {
+      var rect = tryDrawSvg.getBoundingClientRect ? tryDrawSvg.getBoundingClientRect() : { left: 0, top: 0, width: 1000, height: 600 };
+      var w = Math.max(1, rect.width || 1000), h = Math.max(1, rect.height || 600);
+      return {
+        x: Math.max(0, Math.min(1000, Math.round((((Number(ev.clientX) || 0) - (rect.left || 0)) / w) * 1000))),
+        y: Math.max(0, Math.min(600, Math.round((((Number(ev.clientY) || 0) - (rect.top || 0)) / h) * 600))),
+      };
+    };
+    tryDrawSvg.addEventListener('pointerdown', function (ev) {
+      if (!tryDrawActive) return;
+      ev.preventDefault();
+      var pt = tryDrawPt(ev);
+      if (tryDrawTool === 'erase') {
+        removeTryDrawHit(ev.target);
+        tryDrawCur = { kind: 'erase' };
+        return;
+      }
+      if (tryDrawTool === 'stamp') {
+        var st = TRY_STAMPS[tryStampIdx] || TRY_STAMPS[0];
+        var sEl = doc.createElementNS(TRY_SVG_NS, 'text');
+        sEl.setAttribute('data-try-draw-stroke', '1');
+        sEl.setAttribute('data-try-draw-stamp', st[2]);
+        sEl.setAttribute('x', String(pt.x));
+        sEl.setAttribute('y', String(pt.y));
+        sEl.setAttribute('text-anchor', 'middle');
+        sEl.setAttribute('dominant-baseline', 'central');
+        sEl.setAttribute('fill', st[1]);
+        sEl.setAttribute('font-size', '38');
+        sEl.setAttribute('font-weight', '800');
+        sEl.textContent = st[0];
+        tryDrawSvg.appendChild(sEl);
+        tryDrawStrokes.push(sEl);
+        tryDrawRedo.length = 0;
+        syncTryDraw();
+        return;
+      }
+      if (tryDrawTool === 'text') {
+        var oldInp = mainHostEl.querySelector('.try-draw-text-input');
+        if (oldInp) oldInp.remove();
+        var inp = doc.createElement('input');
+        inp.type = 'text';
+        inp.className = 'try-draw-text-input';
+        inp.setAttribute('data-try-draw-text-input', '1');
+        inp.placeholder = 'Type label\u2026';
+        inp.style.left = Math.min(72, Math.max(2, (pt.x / 1000) * 100)) + '%';
+        inp.style.top = Math.min(82, Math.max(4, (pt.y / 600) * 100)) + '%';
+        var commitTxt = function () {
+          var val = String(inp.value || '').trim();
+          inp.remove();
+          if (!val) return;
+          var tEl = doc.createElementNS(TRY_SVG_NS, 'text');
+          tEl.setAttribute('data-try-draw-stroke', '1');
+          tEl.setAttribute('x', String(pt.x));
+          tEl.setAttribute('y', String(Math.max(28, pt.y)));
+          tEl.setAttribute('fill', tryDrawColor);
+          tEl.setAttribute('font-size', '28');
+          tEl.setAttribute('font-weight', '700');
+          tEl.textContent = val;
+          tryDrawSvg.appendChild(tEl);
+          tryDrawStrokes.push(tEl);
+          tryDrawRedo.length = 0;
+          syncTryDraw();
+        };
+        inp.addEventListener('keydown', function (ke) {
+          ke.stopPropagation();
+          if (ke.key === 'Enter') { ke.preventDefault(); commitTxt(); }
+          else if (ke.key === 'Escape') { ke.preventDefault(); inp.remove(); }
+        });
+        inp.addEventListener('blur', commitTxt);
+        mainHostEl.appendChild(inp);
+        inp.focus();
+        return;
+      }
+      tryDrawRedo.length = 0;
+      if (tryDrawTool === 'pen' || tryDrawTool === 'highlighter') {
+        var pl = doc.createElementNS(TRY_SVG_NS, 'polyline');
+        pl.setAttribute('data-try-draw-stroke', '1');
+        pl.setAttribute('fill', 'none');
+        pl.setAttribute('stroke', tryDrawTool === 'highlighter' ? '#facc15' : tryDrawColor);
+        pl.setAttribute('stroke-width', tryDrawTool === 'highlighter' ? String(Math.round(tryDrawWidth * 4.5)) : String(tryDrawWidth));
+        pl.setAttribute('stroke-linecap', 'round');
+        pl.setAttribute('stroke-linejoin', 'round');
+        if (tryDrawTool === 'highlighter') pl.setAttribute('stroke-opacity', '0.42');
+        var pts = pt.x + ',' + pt.y;
+        pl.setAttribute('points', pts);
+        tryDrawSvg.appendChild(pl);
+        tryDrawStrokes.push(pl);
+        tryDrawCur = { kind: 'poly', el: pl, pts: pts };
+      } else if (tryDrawTool === 'line') {
+        var sLn = doc.createElementNS(TRY_SVG_NS, 'line');
+        sLn.setAttribute('data-try-draw-stroke', '1');
+        sLn.setAttribute('stroke', tryDrawColor);
+        sLn.setAttribute('stroke-width', String(tryDrawWidth));
+        sLn.setAttribute('stroke-linecap', 'round');
+        sLn.setAttribute('x1', String(pt.x)); sLn.setAttribute('y1', String(pt.y));
+        sLn.setAttribute('x2', String(pt.x)); sLn.setAttribute('y2', String(pt.y));
+        tryDrawSvg.appendChild(sLn);
+        tryDrawStrokes.push(sLn);
+        tryDrawCur = { kind: 'line', el: sLn, start: pt };
+      } else if (tryDrawTool === 'rect') {
+        var rc = doc.createElementNS(TRY_SVG_NS, 'rect');
+        rc.setAttribute('data-try-draw-stroke', '1');
+        rc.setAttribute('fill', 'none');
+        rc.setAttribute('stroke', tryDrawColor);
+        rc.setAttribute('stroke-width', String(tryDrawWidth));
+        rc.setAttribute('rx', '6');
+        rc.setAttribute('x', String(pt.x)); rc.setAttribute('y', String(pt.y));
+        rc.setAttribute('width', '1'); rc.setAttribute('height', '1');
+        tryDrawSvg.appendChild(rc);
+        tryDrawStrokes.push(rc);
+        tryDrawCur = { kind: 'rect', el: rc, start: pt };
+      } else if (tryDrawTool === 'ellipse') {
+        var elp = doc.createElementNS(TRY_SVG_NS, 'ellipse');
+        elp.setAttribute('data-try-draw-stroke', '1');
+        elp.setAttribute('fill', 'none');
+        elp.setAttribute('stroke', tryDrawColor);
+        elp.setAttribute('stroke-width', String(tryDrawWidth));
+        elp.setAttribute('cx', String(pt.x)); elp.setAttribute('cy', String(pt.y));
+        elp.setAttribute('rx', '1'); elp.setAttribute('ry', '1');
+        tryDrawSvg.appendChild(elp);
+        tryDrawStrokes.push(elp);
+        tryDrawCur = { kind: 'ellipse', el: elp, start: pt };
+      } else if (tryDrawTool === 'arrow') {
+        var g = doc.createElementNS(TRY_SVG_NS, 'g');
+        g.setAttribute('data-try-draw-stroke', '1');
+        var ln = doc.createElementNS(TRY_SVG_NS, 'line');
+        ln.setAttribute('stroke', tryDrawColor);
+        ln.setAttribute('stroke-width', String(tryDrawWidth));
+        ln.setAttribute('stroke-linecap', 'round');
+        ln.setAttribute('x1', String(pt.x)); ln.setAttribute('y1', String(pt.y));
+        ln.setAttribute('x2', String(pt.x)); ln.setAttribute('y2', String(pt.y));
+        var hd = doc.createElementNS(TRY_SVG_NS, 'polygon');
+        hd.setAttribute('fill', tryDrawColor);
+        hd.setAttribute('points', pt.x + ',' + pt.y);
+        g.appendChild(ln); g.appendChild(hd);
+        tryDrawSvg.appendChild(g);
+        tryDrawStrokes.push(g);
+        tryDrawCur = { kind: 'arrow', el: g, ln: ln, hd: hd, start: pt };
+      }
+      syncTryDraw();
+    });
+    tryDrawSvg.addEventListener('pointermove', function (ev) {
+      if (!tryDrawCur || !tryDrawActive) return;
+      if (tryDrawCur.kind === 'erase') { removeTryDrawHit(ev.target); return; }
+      var pt = tryDrawPt(ev);
+      if (tryDrawCur.kind === 'poly') {
+        tryDrawCur.pts += ' ' + pt.x + ',' + pt.y;
+        tryDrawCur.el.setAttribute('points', tryDrawCur.pts);
+      } else if (tryDrawCur.kind === 'line') {
+        tryDrawCur.el.setAttribute('x2', String(pt.x));
+        tryDrawCur.el.setAttribute('y2', String(pt.y));
+      } else if (tryDrawCur.kind === 'rect') {
+        tryDrawCur.el.setAttribute('x', String(Math.min(tryDrawCur.start.x, pt.x)));
+        tryDrawCur.el.setAttribute('y', String(Math.min(tryDrawCur.start.y, pt.y)));
+        tryDrawCur.el.setAttribute('width', String(Math.max(2, Math.abs(pt.x - tryDrawCur.start.x))));
+        tryDrawCur.el.setAttribute('height', String(Math.max(2, Math.abs(pt.y - tryDrawCur.start.y))));
+      } else if (tryDrawCur.kind === 'ellipse') {
+        tryDrawCur.el.setAttribute('cx', String(Math.round((tryDrawCur.start.x + pt.x) / 2)));
+        tryDrawCur.el.setAttribute('cy', String(Math.round((tryDrawCur.start.y + pt.y) / 2)));
+        tryDrawCur.el.setAttribute('rx', String(Math.max(2, Math.round(Math.abs(pt.x - tryDrawCur.start.x) / 2))));
+        tryDrawCur.el.setAttribute('ry', String(Math.max(2, Math.round(Math.abs(pt.y - tryDrawCur.start.y) / 2))));
+      } else if (tryDrawCur.kind === 'arrow') {
+        tryDrawCur.ln.setAttribute('x2', String(pt.x));
+        tryDrawCur.ln.setAttribute('y2', String(pt.y));
+        var ang = Math.atan2(pt.y - tryDrawCur.start.y, pt.x - tryDrawCur.start.x);
+        var p1x = Math.round(pt.x - 16 * Math.cos(ang - 0.45)), p1y = Math.round(pt.y - 16 * Math.sin(ang - 0.45));
+        var p2x = Math.round(pt.x - 16 * Math.cos(ang + 0.45)), p2y = Math.round(pt.y - 16 * Math.sin(ang + 0.45));
+        tryDrawCur.hd.setAttribute('points', pt.x + ',' + pt.y + ' ' + p1x + ',' + p1y + ' ' + p2x + ',' + p2y);
+      }
+    });
+    var endTryDraw = function () { tryDrawCur = null; };
+    tryDrawSvg.addEventListener('pointerup', endTryDraw);
+    tryDrawSvg.addEventListener('pointercancel', endTryDraw);
+    tryDrawSvg.addEventListener('pointerleave', endTryDraw);
+    mainHostEl.appendChild(tryDrawSvg);
+
+    tryDrawBar = doc.createElement('div');
+    tryDrawBar.id = 'try-draw-bar';
+    tryDrawBar.className = 'try-draw-bar';
+    tryDrawBar.setAttribute('data-try-draw-bar', '1');
+    tryDrawBar.setAttribute('role', 'toolbar');
+    tryDrawBar.setAttribute('aria-label', 'Projector ink tools');
+    tryDrawBar.hidden = true;
+    TRY_DRAW_TOOLS.forEach(function (pair, idx) {
+      var tb = doc.createElement('button');
+      tb.type = 'button';
+      tb.className = 'btn btn-small';
+      tb.setAttribute('data-try-draw-tool', pair[0]);
+      tb.setAttribute('aria-pressed', String(pair[0] === tryDrawTool));
+      tb.title = pair[1] + ' (' + (idx + 1) + ')';
+      tb.textContent = pair[1];
+      tb.addEventListener('click', function () {
+        if (pair[0] === 'stamp' && tryDrawTool === 'stamp') tryStampIdx = (tryStampIdx + 1) % TRY_STAMPS.length;
+        tryDrawTool = pair[0];
+        syncTryDraw();
+      });
+      tryDrawToolBtns.push(tb);
+      tryDrawBar.appendChild(tb);
+    });
+    TRY_DRAW_COLORS.forEach(function (pair) {
+      var cb = doc.createElement('button');
+      cb.type = 'button';
+      cb.className = 'btn btn-small try-draw-swatch';
+      cb.setAttribute('data-try-draw-color', pair[0]);
+      cb.setAttribute('aria-label', pair[1]);
+      cb.setAttribute('aria-pressed', String(pair[0] === tryDrawColor));
+      var dot = doc.createElement('span');
+      dot.className = 'try-draw-swatch-dot';
+      dot.style.background = pair[0];
+      cb.appendChild(dot);
+      cb.addEventListener('click', function () { tryDrawColor = pair[0]; syncTryDraw(); });
+      tryDrawColorBtns.push(cb);
+      tryDrawBar.appendChild(cb);
+    });
+    tryDrawSizeBtn = doc.createElement('button');
+    tryDrawSizeBtn.type = 'button';
+    tryDrawSizeBtn.className = 'btn btn-small';
+    tryDrawSizeBtn.setAttribute('data-try-draw-size', '1');
+    tryDrawSizeBtn.setAttribute('data-try-draw-width', String(tryDrawWidth));
+    tryDrawSizeBtn.setAttribute('aria-label', 'Pen size: Medium');
+    tryDrawSizeBtn.title = 'Cycle stroke size (S)';
+    tryDrawSizeBtn.textContent = 'M';
+    tryDrawSizeBtn.addEventListener('click', cycleTryDrawWidth);
+    tryDrawBgBtn = doc.createElement('button');
+    tryDrawBgBtn.type = 'button';
+    tryDrawBgBtn.className = 'btn btn-small';
+    tryDrawBgBtn.setAttribute('data-try-draw-bg', '1');
+    tryDrawBgBtn.setAttribute('data-try-draw-bg-mode', 'clear');
+    tryDrawBgBtn.setAttribute('aria-pressed', 'false');
+    tryDrawBgBtn.title = 'Cycle board template (B / Shift+B; or Shift+click for previous)';
+    tryDrawBgBtn.textContent = 'Board: Overlay';
+    tryDrawBgBtn.addEventListener('click', function (ev) { cycleTryDrawBg(ev && ev.shiftKey ? -1 : 1); });
+    tryDrawBgSelect = doc.createElement('select');
+    tryDrawBgSelect.id = 'try-draw-bg-select';
+    tryDrawBgSelect.className = 'try-draw-bg-select';
+    tryDrawBgSelect.setAttribute('data-try-draw-bg-select', '1');
+    tryDrawBgSelect.setAttribute('aria-label', 'Choose board template');
+    tryDrawBgSelect.title = 'Jump directly to any board template';
+    TRY_DRAW_BGS.forEach(function (pair) {
+      var opt = doc.createElement('option');
+      opt.value = pair[0];
+      opt.textContent = pair[1].replace(/^Board:\s*/, '');
+      tryDrawBgSelect.appendChild(opt);
+    });
+    tryDrawBgSelect.value = 'clear';
+    tryDrawBgSelect.addEventListener('change', function () {
+      setTryDrawBgById(tryDrawBgSelect.value);
+      if (tryDrawBgSelect.blur) tryDrawBgSelect.blur();
+    });
+    tryDrawUndoBtn = doc.createElement('button');
+    tryDrawUndoBtn.type = 'button';
+    tryDrawUndoBtn.className = 'btn btn-small';
+    tryDrawUndoBtn.setAttribute('data-try-draw-undo', '1');
+    tryDrawUndoBtn.title = 'Undo (Ctrl+Z)';
+    tryDrawUndoBtn.textContent = 'Undo';
+    tryDrawUndoBtn.disabled = true;
+    tryDrawUndoBtn.addEventListener('click', undoTryDraw);
+    tryDrawRedoBtn = doc.createElement('button');
+    tryDrawRedoBtn.type = 'button';
+    tryDrawRedoBtn.className = 'btn btn-small';
+    tryDrawRedoBtn.setAttribute('data-try-draw-redo', '1');
+    tryDrawRedoBtn.title = 'Redo (Ctrl+Y)';
+    tryDrawRedoBtn.textContent = 'Redo';
+    tryDrawRedoBtn.disabled = true;
+    tryDrawRedoBtn.addEventListener('click', redoTryDraw);
+    tryDrawClearBtn = doc.createElement('button');
+    tryDrawClearBtn.type = 'button';
+    tryDrawClearBtn.className = 'btn btn-small';
+    tryDrawClearBtn.setAttribute('data-try-draw-clear', '1');
+    tryDrawClearBtn.title = 'Clear ink (press Ctrl+Y or Redo to restore)';
+    tryDrawClearBtn.textContent = 'Clear';
+    tryDrawClearBtn.disabled = true;
+    tryDrawClearBtn.addEventListener('click', function () { clearTryDrawInk(false); });
+    tryDrawSaveBtn = doc.createElement('button');
+    tryDrawSaveBtn.type = 'button';
+    tryDrawSaveBtn.className = 'btn btn-small';
+    tryDrawSaveBtn.setAttribute('data-try-draw-save', '1');
+    tryDrawSaveBtn.title = 'Download ink overlay as SVG';
+    tryDrawSaveBtn.textContent = 'Save SVG';
+    tryDrawSaveBtn.disabled = true;
+    tryDrawSaveBtn.addEventListener('click', saveTryDrawSvg);
+    tryDrawSavePngBtn = doc.createElement('button');
+    tryDrawSavePngBtn.type = 'button';
+    tryDrawSavePngBtn.className = 'btn btn-small';
+    tryDrawSavePngBtn.setAttribute('data-try-draw-save-png', '1');
+    tryDrawSavePngBtn.title = 'Download ink overlay as PNG image';
+    tryDrawSavePngBtn.textContent = 'Save PNG';
+    tryDrawSavePngBtn.disabled = true;
+    tryDrawSavePngBtn.addEventListener('click', saveTryDrawPng);
+    var tdDone = doc.createElement('button');
+    tdDone.type = 'button';
+    tdDone.className = 'btn btn-small btn-primary';
+    tdDone.setAttribute('data-try-draw-done', '1');
+    tdDone.textContent = 'Done';
+    tdDone.addEventListener('click', function () { setTryDrawActive(false); });
+    tryDrawScopeBtn = doc.createElement('button');
+    tryDrawScopeBtn.type = 'button';
+    tryDrawScopeBtn.className = 'btn btn-small';
+    tryDrawScopeBtn.setAttribute('data-try-draw-scope', '1');
+    tryDrawScopeBtn.setAttribute('data-try-draw-scope-mode', 'shared');
+    tryDrawScopeBtn.setAttribute('aria-pressed', 'false');
+    tryDrawScopeBtn.title = 'Switch between Shared ink across all slides and independent Per-Slide ink';
+    tryDrawScopeBtn.textContent = 'Shared';
+    tryDrawScopeBtn.addEventListener('click', function () { toggleTryDrawScope(); });
+    tryDrawBar.appendChild(tryDrawSizeBtn);
+    tryDrawBar.appendChild(tryDrawScopeBtn);
+    tryDrawBar.appendChild(tryDrawBgBtn);
+    tryDrawBar.appendChild(tryDrawBgSelect);
+    tryDrawBar.appendChild(tryDrawUndoBtn);
+    tryDrawBar.appendChild(tryDrawRedoBtn);
+    tryDrawBar.appendChild(tryDrawClearBtn);
+    tryDrawBar.appendChild(tryDrawSaveBtn);
+    tryDrawBar.appendChild(tryDrawSavePngBtn);
+    tryDrawBar.appendChild(tdDone);
+    mainHostEl.appendChild(tryDrawBar);
+  }
+  if (mainHostEl && !doc.getElementById('try-pointer-layer')) {
+    tryPointerLayer = doc.createElement('div');
+    tryPointerLayer.id = 'try-pointer-layer';
+    tryPointerLayer.className = 'try-pointer-layer';
+    tryPointerLayer.setAttribute('data-try-pointer-layer', '1');
+    tryPointerLayer.setAttribute('aria-hidden', 'true');
+    tryPointerLayer.hidden = true;
+    tryPointerDot = doc.createElement('div');
+    tryPointerDot.id = 'try-pointer-dot';
+    tryPointerDot.className = 'try-laser-dot';
+    tryPointerDot.setAttribute('data-try-pointer-dot', '1');
+    tryPointerDot.setAttribute('aria-hidden', 'true');
+    tryPointerDot.hidden = true;
+    tryPointerLayer.appendChild(tryPointerDot);
+    tryPointerLayer.addEventListener('pointermove', function (ev) {
+      if (!tryPointerOn || !presenting || tryBlankOn || tryDrawActive) return;
+      var rect = tryPointerLayer.getBoundingClientRect ? tryPointerLayer.getBoundingClientRect() : { left: 0, top: 0 };
+      tryPointerDot.hidden = false;
+      tryPointerDot.style.left = Math.max(0, Math.round((Number(ev.clientX) || 0) - (rect.left || 0))) + 'px';
+      tryPointerDot.style.top = Math.max(0, Math.round((Number(ev.clientY) || 0) - (rect.top || 0))) + 'px';
+    });
+    tryPointerLayer.addEventListener('pointerleave', function () {
+      if (tryPointerDot) tryPointerDot.hidden = true;
+    });
+    mainHostEl.appendChild(tryPointerLayer);
+  }
+  if (mainHostEl && !doc.getElementById('try-dock')) {
+    tryDock = doc.createElement('div');
+    tryDock.id = 'try-dock';
+    tryDock.className = 'try-dock';
+    tryDock.setAttribute('data-try-dock', '1');
+    tryDock.setAttribute('role', 'toolbar');
+    tryDock.setAttribute('aria-label', 'Quick projector controls');
+    tryDock.hidden = true;
+    var mkDockBtn = function (id, label, ariaLabel, hint, onClick) {
+      var b = doc.createElement('button');
+      b.type = 'button';
+      b.className = 'btn btn-small try-dock-btn';
+      b.setAttribute('data-try-dock-btn', id);
+      if (ariaLabel) b.setAttribute('aria-label', ariaLabel);
+      b.title = hint;
+      b.textContent = label;
+      b.addEventListener('click', onClick);
+      tryDock.appendChild(b);
+      return b;
+    };
+    tryClockBtn = mkDockBtn('clock', '\u23f1 0:00', 'Elapsed lesson clock', 'Elapsed lesson clock — click to pause/resume, Shift+click to reset', function (ev) {
+      if (ev && ev.shiftKey) { tryClockSec = 0; tryClockRunning = true; }
+      else tryClockRunning = !tryClockRunning;
+      syncTryClock();
+    });
+    tryClockBtn.id = 'try-clock';
+    tryClockBtn.setAttribute('data-try-clock', '1');
+    tryClockBtn.setAttribute('aria-pressed', 'true');
+    tryDockDiBtn = mkDockBtn('di', 'DI', 'Direct Instruction bar', 'Direct Instruction: I Do / We Do / You Do, 3-2-1 Signal & Pick # (I)', function () { setTryDiPhaseOpen(!tryDiPhaseOn); });
+    tryDockDiBtn.setAttribute('aria-pressed', 'false');
+    tryDockDrawBtn = mkDockBtn('draw', 'Draw', 'Draw over slide', 'Draw / whiteboard (K)', function () { setTryDrawActive(!tryDrawActive); });
+    tryDockDrawBtn.setAttribute('aria-pressed', 'false');
+    tryDockPtrBtn = mkDockBtn('pointer', 'Pointer', 'Laser pointer', 'Laser pointer (P)', function () { setTryPointer(!tryPointerOn); });
+    tryDockPtrBtn.setAttribute('aria-pressed', 'false');
+    mkDockBtn('pause', 'Pause', 'Pause screen', 'Pause screen curtain (.)', function () { setTryBlank(!tryBlankOn); });
+    tryDockKeysBtn = mkDockBtn('keys', '?', 'Present mode shortcuts', 'Keyboard shortcuts (?)', function () { setTryShortcuts(!tryShortcutsOpen); });
+    tryDockKeysBtn.setAttribute('aria-pressed', 'false');
+    tryDockResetBtn = mkDockBtn('reset', 'Reset', 'Clear all projector overlays and ink', 'Turn off all active overlays & clear ink', resetTryOverlays);
+    tryDockResetBtn.hidden = true;
+    mainHostEl.appendChild(tryDock);
+  }
+  var tryShortcutsOpen = false;
+  var tryShortcutsOverlay = null;
+  function setTryShortcuts(on) {
+    tryShortcutsOpen = !!(presenting && on);
+    if (tryShortcutsOverlay) tryShortcutsOverlay.hidden = !tryShortcutsOpen;
+    if (tryShortcutsOpen && tryShortcutsOverlay) {
+      var cb = tryShortcutsOverlay.querySelector('[data-try-shortcuts-close="1"]');
+      if (cb && cb.focus) cb.focus();
+    }
+    syncTryDock();
+  }
+  if (mainHostEl && !doc.getElementById('try-shortcuts-overlay')) {
+    tryShortcutsOverlay = doc.createElement('div');
+    tryShortcutsOverlay.id = 'try-shortcuts-overlay';
+    tryShortcutsOverlay.className = 'try-shortcuts-overlay';
+    tryShortcutsOverlay.setAttribute('data-try-shortcuts', '1');
+    tryShortcutsOverlay.setAttribute('role', 'region');
+    tryShortcutsOverlay.setAttribute('aria-label', 'Present mode keyboard shortcuts');
+    tryShortcutsOverlay.hidden = true;
+    var scBox = doc.createElement('div');
+    scBox.className = 'try-shortcuts-card';
+    var scHead = doc.createElement('div');
+    scHead.className = 'try-shortcuts-head';
+    var scTitle = doc.createElement('h2');
+    scTitle.textContent = 'Present mode shortcuts';
+    var scClose = doc.createElement('button');
+    scClose.type = 'button';
+    scClose.className = 'btn btn-small';
+    scClose.setAttribute('data-try-shortcuts-close', '1');
+    scClose.textContent = 'Close';
+    scClose.addEventListener('click', function () { setTryShortcuts(false); });
+    scHead.appendChild(scTitle);
+    scHead.appendChild(scClose);
+    var scList = doc.createElement('ul');
+    scList.className = 'try-shortcuts-list';
+    [
+      ['.', 'Pause / resume screen curtain'],
+      ['K', 'Draw / annotate over slide'],
+      ['1\u20139 / S / C / B', 'Ink tool / stroke size / color / board backdrop (while drawing)'],
+      ['Ctrl+Z / Ctrl+Y', 'Undo / redo ink (while drawing)'],
+      ['P / U / O', 'Toggle laser pointer / reading guide / reveal shade'],
+      ['Q / [ ]', 'Spotlight focus circle / shrink or grow spotlight'],
+      ['I / Shift+I', 'Direct Instruction phase (I Do / We Do / You Do)'],
+      ['Shift+S / Shift+N', 'Run 3-2-1 choral signal / Cold Call seat #'],
+      ['W', 'Toggle Think / wait-time timer'],
+      ['?', 'Show or hide these shortcuts'],
+      ['Esc', 'Close overlay / resume / exit Present'],
+    ].forEach(function (row) {
+      var li = doc.createElement('li');
+      var sp = doc.createElement('span');
+      sp.textContent = row[1];
+      var kb = doc.createElement('kbd');
+      kb.textContent = row[0];
+      li.appendChild(sp);
+      li.appendChild(kb);
+      scList.appendChild(li);
+    });
+    scBox.appendChild(scHead);
+    scBox.appendChild(scList);
+    tryShortcutsOverlay.appendChild(scBox);
+    tryShortcutsOverlay.addEventListener('click', function (ev) { if (ev.target === tryShortcutsOverlay) setTryShortcuts(false); });
+    mainHostEl.appendChild(tryShortcutsOverlay);
+  }
   function fullNow() { return doc.fullscreenElement || doc.webkitFullscreenElement || null; }
   function setOpen(open) {
     doc.body.classList.toggle('try-open', !!open);
@@ -1307,11 +3312,28 @@
     if (!!on === presenting) return;
     presenting = !!on;
     doc.body.classList.toggle('try-present', presenting);
+    doc.body.classList.toggle('try-dim-stage', presenting && tryDimStage);
+    doc.body.setAttribute('data-try-motion', tryMotionOn ? 'on' : 'off');
     doc.body.classList.remove('try-no-full');
     presentBtn.setAttribute('aria-pressed', String(presenting));
     presentBtn.textContent = presenting ? 'Exit present' : 'Present';
+    if (tryDimBtn) tryDimBtn.hidden = !presenting;
+    if (tryMotionBtn) tryMotionBtn.hidden = !presenting;
+    if (tryTransSelect) { tryTransSelect.hidden = !presenting; tryTransSelect.disabled = !tryMotionOn; }
+    if (tryGuideBtn) tryGuideBtn.hidden = !presenting;
+    if (tryShadeBtn) tryShadeBtn.hidden = !presenting;
+    if (trySpotBtn) trySpotBtn.hidden = !presenting;
+    if (tryDrawBtn) tryDrawBtn.hidden = !presenting;
+    if (tryPointerBtn) tryPointerBtn.hidden = !presenting;
+    if (tryDiPhaseBtn) tryDiPhaseBtn.hidden = !presenting;
+    if (tryThinkBtn) tryThinkBtn.hidden = !presenting;
+    if (tryZoomBtn) tryZoomBtn.hidden = !presenting;
+    if (tryBlankBtn) tryBlankBtn.hidden = !presenting;
+    if (!presenting) { stopTryClock(); stopTrySignal(); tryClockSec = 0; tryClockRunning = true; syncTryClock(); tryDrawPerSlide = false; tryDrawActiveSlot = '__shared__'; setTryDrawActive(false); clearTryDrawInk(true); setTryPointer(false); setTrySpot(false); setTryShortcuts(false); setTryBlank(false); setTryGuide(false); setTryShade(false); setTryDiPhaseOpen(false); setTryThinkOpen(false); setTryZoom(100); syncTryNavPill(); syncTryDock(); }
+    else { doc.body.setAttribute('data-try-trans', tryTransStyle); startTryClock(); syncTryGuide(); syncTryShade(); syncTrySpot(); syncTryDiPhase(); syncTryThink(); syncTryNavPill(); syncTryDraw(); syncTryPointer(); syncTryDock(); }
     tab.hidden = !presenting;
     setOpen(false);
+    if (presenting) pulseTryFrameTransition('next');
     if (presenting && !hideAnswers) { hideAnswers = true; answersByPresent = true; if (lastBar) renderBar(lastBar); renderDiDrawer(); }
     if (!presenting && answersByPresent) { hideAnswers = false; answersByPresent = false; if (lastBar) renderBar(lastBar); renderDiDrawer(); }
     var root = doc.documentElement;
@@ -1349,7 +3371,131 @@
     presentBtn.addEventListener('click', function () { setPresent(!presenting); });
     tab.addEventListener('click', function () { setOpen(!doc.body.classList.contains('try-open')); });
     var onEscape = function (event) {
-      if (!presenting || !event || event.isComposing || event.keyCode === 229 || event.key !== 'Escape') return;
+      if (!presenting || !event || event.isComposing || event.keyCode === 229) return;
+      var tgt = event.target;
+      var inField = !!(tgt && (tgt.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tgt.tagName)));
+      if (tryDrawActive && !tryBlankOn && !tryShortcutsOpen && !inField && (event.ctrlKey || event.metaKey) && !event.altKey) {
+        var modKey = typeof event.key === 'string' ? event.key.toLowerCase() : '';
+        if (modKey === 'z' && !event.shiftKey) { event.preventDefault(); undoTryDraw(); return; }
+        if ((modKey === 'z' && event.shiftKey) || modKey === 'y') { event.preventDefault(); redoTryDraw(); return; }
+      }
+      if (tryDrawActive && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (/^[1-9]$/.test(event.key)) {
+          var drawToolPair = TRY_DRAW_TOOLS[Number(event.key) - 1];
+          if (drawToolPair) {
+            event.preventDefault();
+            if (drawToolPair[0] === 'stamp' && tryDrawTool === 'stamp') tryStampIdx = (tryStampIdx + 1) % TRY_STAMPS.length;
+            tryDrawTool = drawToolPair[0];
+            syncTryDraw();
+            return;
+          }
+        }
+        if (event.key === 's' || event.key === 'S') {
+          event.preventDefault();
+          cycleTryDrawWidth();
+          return;
+        }
+        if (event.key === 'c' || event.key === 'C') {
+          event.preventDefault();
+          cycleTryDrawColor(event.shiftKey ? -1 : 1);
+          return;
+        }
+        if (event.key === 'b' || event.key === 'B') {
+          event.preventDefault();
+          cycleTryDrawBg(event.shiftKey ? -1 : 1);
+          return;
+        }
+      }
+      if (event.key === '.' && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        if (tryShortcutsOpen) setTryShortcuts(false);
+        setTryBlank(!tryBlankOn);
+        return;
+      }
+      if (event.key === '?' && !tryBlankOn && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        if (tryDrawActive) setTryDrawActive(false);
+        setTryShortcuts(!tryShortcutsOpen);
+        return;
+      }
+      if ((event.key === 'k' || event.key === 'K') && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        setTryDrawActive(!tryDrawActive);
+        return;
+      }
+      if ((event.key === 'p' || event.key === 'P') && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        setTryPointer(!tryPointerOn);
+        return;
+      }
+      if ((event.key === 'u' || event.key === 'U') && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        setTryGuide(!tryGuideOn);
+        return;
+      }
+      if ((event.key === 'o' || event.key === 'O') && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        setTryShade(!tryShadeOn);
+        return;
+      }
+      if ((event.key === 'q' || event.key === 'Q') && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        setTrySpot(!trySpotOn);
+        return;
+      }
+      if (trySpotOn && (event.key === '[' || event.key === ']') && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        stepTrySpotRadius(event.key === ']' ? 1 : -1);
+        return;
+      }
+      if ((event.key === 'w' || event.key === 'W') && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        setTryThinkOpen(!tryThinkOpen);
+        return;
+      }
+      if ((event.key === 'i' || event.key === 'I') && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        if (event.shiftKey) stepTryDiPhase();
+        else setTryDiPhaseOpen(!tryDiPhaseOn);
+        return;
+      }
+      if (!tryDrawActive && (event.key === 's' || event.key === 'S') && event.shiftKey && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        startTrySignal();
+        return;
+      }
+      if (!tryDrawActive && (event.key === 'n' || event.key === 'N') && event.shiftKey && !tryBlankOn && !tryShortcutsOpen && !inField && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        pickTryColdCallSeat();
+        return;
+      }
+      if (event.key !== 'Escape') return;
+      if (tryDrawActive) {
+        event.preventDefault();
+        setTryDrawActive(false);
+        return;
+      }
+      if (tryPointerOn) {
+        event.preventDefault();
+        setTryPointer(false);
+        return;
+      }
+      if (trySpotOn) {
+        event.preventDefault();
+        setTrySpot(false);
+        return;
+      }
+      if (tryShortcutsOpen) {
+        event.preventDefault();
+        setTryShortcuts(false);
+        return;
+      }
+      if (tryBlankOn) {
+        event.preventDefault();
+        setTryBlank(false);
+        if (tryBlankBtn) tryBlankBtn.focus();
+        return;
+      }
       setPresent(false);
       presentBtn.focus();
     };

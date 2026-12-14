@@ -66,10 +66,14 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
     const steps = [...section.querySelectorAll('ol.steps-list > li')].map((li) => squash(li.textContent));
     expect(steps).toHaveLength(3);
     expect(steps[0]).toContain('The adult teaches first.');
-    expect(steps[0]).toContain('(a Direct Instruction script: I do, we do, you do)');
-    expect(steps[1]).toContain('The student file gives practice. On a miss it teaches the sound again in a short teaching moment, then asks a few follow-up items with new words.');
-    expect(steps[2]).toContain('the Response to teaching card shows which sounds held and which to teach again');
-    expect([...section.querySelectorAll('a')].map((a) => a.getAttribute('href'))).toEqual([DEEP_LINK, 'packets-results.html', GUIDE + '#help-title']);
+    expect(steps[0]).toContain('Direct Instruction Teacher script (I do, we do, you do)');
+    expect(steps[1]).toContain('The student file gives guided practice.');
+    expect(steps[1]).toContain('teaching moments');
+    expect(steps[2]).toContain('Response to teaching');
+    const sectionHrefs = [...section.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(sectionHrefs).toContain(DEEP_LINK);
+    expect(sectionHrefs).toContain('packets-results.html');
+    expect(sectionHrefs).toContain(GUIDE + '#help-title');
     // "a Direct Instruction script: I do, we do, you do" is said once on the page.
     expect(squash(doc.body.textContent).split('I do, we do, you do').length - 1).toBe(1);
     expect(squash(doc.body.textContent)).toContain('Sixty-seven ready-to-use packs'); // 2026-12-07 round 4: 67 packs

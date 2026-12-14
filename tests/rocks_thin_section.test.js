@@ -22,6 +22,7 @@ import {
   makeCtx,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROCKS_FILE = 'stem_lab/stem_tool_rocks.js';
 const PATHS = [
@@ -45,7 +46,7 @@ function section(markup) {
   const i = markup.indexOf('rkts-');
   if (i < 0) return '';
   const start = markup.lastIndexOf('<svg', i);
-  return markup.slice(start, markup.indexOf('</svg>', start));
+  return markup.slice(start, indexOfOrThrow(markup, '</svg>', { from: start }));
 }
 
 beforeEach(() => {
@@ -58,9 +59,9 @@ describe('thin section — coverage', () => {
     // conglomerate silently had none: its rock id is `conglom` but the section
     // table was keyed `conglomerate`, so the panel just never rendered for it.
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const keys = [...src.slice(src.indexOf('var RK_THIN_SECTION = {'), src.indexOf('function rkThinSectionSvg'))
+    const keys = [...sliceBetween(src, 'var RK_THIN_SECTION = {', 'function rkThinSectionSvg')
       .matchAll(/^\s{4}(\w+):/gm)].map((m) => m[1]);
-    const rocks = [...src.slice(src.indexOf('var RK_ROCKS = ['), src.indexOf('function rkRockSwatch('))
+    const rocks = [...sliceBetween(src, 'var RK_ROCKS = [', 'function rkRockSwatch(')
       .matchAll(/\{ id: '(\w+)'/g)].map((m) => m[1]);
 
     expect(rocks.length).toBe(24);
@@ -71,7 +72,7 @@ describe('thin section — coverage', () => {
 
   it('modal proportions add up', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const block = src.slice(src.indexOf('var RK_THIN_SECTION = {'), src.indexOf('function rkThinSectionSvg'));
+    const block = sliceBetween(src, 'var RK_THIN_SECTION = {', 'function rkThinSectionSvg');
     // `fabric` sits between mag and parts, so do not assume they are adjacent.
     const rows = [...block.matchAll(/(\w+):\s*\{ mag: \d+,[^[]*parts: \[([\s\S]*?)\],\s*look:/g)];
     expect(rows.length).toBe(24);
@@ -84,9 +85,9 @@ describe('thin section — coverage', () => {
 
   it('every mineral named in a section has optical properties', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const optics = new Set([...src.slice(src.indexOf('var RK_OPTICS = {'), src.indexOf('var RK_THIN_SECTION'))
+    const optics = new Set([...sliceBetween(src, 'var RK_OPTICS = {', 'var RK_THIN_SECTION')
       .matchAll(/^\s{4}(\w+):/gm)].map((m) => m[1]));
-    const used = new Set([...src.slice(src.indexOf('var RK_THIN_SECTION = {'), src.indexOf('function rkThinSectionSvg'))
+    const used = new Set([...sliceBetween(src, 'var RK_THIN_SECTION = {', 'function rkThinSectionSvg')
       .matchAll(/\['(\w+)',\s*[\d.]+\]/g)].map((m) => m[1]));
     expect(used.size).toBeGreaterThan(8);
     used.forEach((m) => expect(optics.has(m), `${m} has no RK_OPTICS entry`).toBe(true));
@@ -143,7 +144,7 @@ describe('thin section — the optics have to be right', () => {
     expect(section(render('granite', { xpl: true, stage: 15 })))
       .toEqual(section(render('granite', { xpl: true, stage: 15 })));
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const fn = src.slice(src.indexOf('function rkThinSectionSvg'), src.indexOf('function rkThinSectionSvg') + 4200);
+    const fn = src.slice(indexOfOrThrow(src, 'function rkThinSectionSvg'), indexOfOrThrow(src, 'function rkThinSectionSvg') + 4200);
     expect(fn).not.toContain('Math.random');
   });
 });
@@ -156,7 +157,7 @@ describe('thin section — the texture has to match the caption', () => {
   // Texture is half of what a thin section tells you.
   it('tags every section with a fabric', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const block = src.slice(src.indexOf('var RK_THIN_SECTION = {'), src.indexOf('function rkThinSectionSvg'));
+    const block = sliceBetween(src, 'var RK_THIN_SECTION = {', 'function rkThinSectionSvg');
     const rows = [...block.matchAll(/^\s{4}(\w+):\s*\{ mag: \d+, fabric: '(\w+)'/gm)];
     expect(rows.length).toBe(24);
     rows.forEach((r) => {
@@ -306,7 +307,7 @@ describe('thin section — the layered rocks are drawn layered', () => {
     // This is the whole difference between gneiss and schist. Without it the
     // two sections were the same picture under different captions.
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const row = src.slice(src.indexOf('    gneiss:'), src.indexOf('\n', src.indexOf('    gneiss:')));
+    const row = sliceBetween(src, '    gneiss:', '\n');
     expect(row).toMatch(/banded:\s*\d+/);
     expect(row).toContain("fabric: 'foliated'");
 
@@ -346,7 +347,7 @@ describe('thin section — the layered rocks are drawn layered', () => {
     // plankton". It was drawing a fine-grained marble — an interlocking mosaic,
     // which is the one texture chalk definitely is not.
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const row = src.slice(src.indexOf('    chalk:'), src.indexOf('\n', src.indexOf('    chalk:')));
+    const row = sliceBetween(src, '    chalk:', '\n');
     expect(row).toContain("fabric: 'plates'");
 
     // Fragmental fabrics paint a matrix first; a mosaic has nothing between the
@@ -370,7 +371,7 @@ describe('thin section — the layered rocks are drawn layered', () => {
     // a false history for a coccolith. Chalk is not a clastic rock.
     const src = readFileSync(ROCKS_FILE, 'utf8');
     expect(src).toContain('a coccolith plate simply grew as a disc');
-    const row = src.slice(src.indexOf('    chalk:'), src.indexOf('\n', src.indexOf('    chalk:')));
+    const row = sliceBetween(src, '    chalk:', '\n');
     expect(row).not.toContain("fabric: 'clastic'");
   });
 });

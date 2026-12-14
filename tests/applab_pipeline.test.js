@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const sourcePath = path.join(process.cwd(), 'stem_lab', 'stem_tool_applab.js');
 let source;
@@ -377,8 +378,7 @@ describe('App Lab preview frame', () => {
   it('only trusts error messages posted by its own preview frame', () => {
     // The token alone is not proof of origin: any page, extension, or other
     // frame could post it. stem_tool_forge.js guards its channel the same way.
-    const listener = source.slice(source.indexOf('function onMessage(ev) {'));
-    const body = listener.slice(0, listener.indexOf('window.addEventListener'));
+    const body = sliceBetween(source, 'function onMessage(ev) {', 'window.addEventListener', { file: 'stem_lab/stem_tool_applab.js', label: 'onMessage listener' });
     expect(body).toContain('ev.source !== frame.contentWindow');
     // And a runaway app must not be able to stuff the parent UI.
     expect(body).toContain('.slice(0, 500)');
@@ -407,8 +407,7 @@ describe('App Lab preview frame', () => {
     expect(source).toContain('var fixReportedErrors = useCallback(');
     expect(source).toContain("onClick: fixReportedErrors");
     // It must go through the same truncation guard as every other AI pass.
-    const fn = source.slice(source.indexOf('var fixReportedErrors = useCallback('));
-    const body = fn.slice(0, fn.indexOf('// ── Version diff'));
+    const body = sliceBetween(source, 'var fixReportedErrors = useCallback(', '// ── Version diff', { file: 'stem_lab/stem_tool_applab.js', label: 'fixReportedErrors' });
     expect(body).toContain('tooBigForModel(html)');
     expect(body).toContain('looksCompleteDoc(fixed)');
     expect(body).toContain('pushHistory(fixed)');

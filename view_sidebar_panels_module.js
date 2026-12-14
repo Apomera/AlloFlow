@@ -2921,6 +2921,35 @@ function SourceInputPanel(props) {
     event.preventDefault();
     if (enabled && !event.repeat) action();
   };
+  const [showUrlHelp, setShowUrlHelp] = useState(false);
+  const urlHelpId = "source-url-help-" + (React.useId ? React.useId().replace(/[^\w-]/g, "") : "panel");
+  const urlInputId = "source-url-input-" + (React.useId ? React.useId().replace(/[^\w-]/g, "") : "field");
+  useEffect(() => {
+    if (!showUrlInput || isUrlSearchMode) setShowUrlHelp(false);
+  }, [showUrlInput, isUrlSearchMode]);
+  const canExtractYouTube = (() => {
+    try {
+      if (!aiTextAvailable) return false;
+      if (typeof window !== "undefined") {
+        if (window.ALLOFLOW_MANAGED_AI_POLICY != null) return false;
+        if (window.__alloStudentAiDisabled === true || window.__alloAiSecretsLocked === true) return false;
+        const qr = window.__alloQrStudentMode;
+        if (qr === true || qr && typeof qr === "object" && qr.active === true && qr.allowAi === false) return false;
+      }
+      if (isCanvas || typeof window !== "undefined" && Boolean(window._isCanvasEnv)) return true;
+      if (typeof window !== "undefined") {
+        if (typeof window.__alloPastedAiKeyFenceActive === "function" && window.__alloPastedAiKeyFenceActive() === true) return false;
+        if (window.apiKey) return true;
+      }
+      if (typeof localStorage !== "undefined") {
+        const hostRead = typeof window !== "undefined" ? window.__alloReadStoredAiConfig : null;
+        const cfg = (typeof hostRead === "function" ? hostRead() : JSON.parse(localStorage.getItem("alloflow_ai_config") || "null", (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v)) || {};
+        if (String(cfg.backend || "gemini") === "gemini" && Boolean(String(cfg.apiKey || "").trim())) return true;
+      }
+    } catch (_) {
+    }
+    return false;
+  })();
   if (!expandedTools || !expandedTools.includes("source-input")) return null;
   return /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200" }, showUrlInput && /* @__PURE__ */ React.createElement("div", { className: "p-4 bg-indigo-50/50 border-b border-indigo-100 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-center bg-white p-1 rounded-lg border border-indigo-100 mb-2 shadow-sm" }, /* @__PURE__ */ React.createElement(
     "button",
@@ -2999,9 +3028,10 @@ function SourceInputPanel(props) {
       },
       /* @__PURE__ */ React.createElement(ExternalLink, { size: 14, "aria-hidden": "true" })
     ) : null;
-  })()))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-600 mt-2" }, t("wizard.ai_search_note"))) : /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none fade-in slide-in-from-left-2" }, /* @__PURE__ */ React.createElement("label", { className: "block text-xs font-medium text-indigo-900 mb-1" }, t("wizard.article_url_label")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
+  })()))), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-600 mt-2" }, t("wizard.ai_search_note"))) : /* @__PURE__ */ React.createElement("div", { className: "animate-in motion-reduce:animate-none fade-in slide-in-from-left-2" }, /* @__PURE__ */ React.createElement("label", { htmlFor: urlInputId, className: "block text-xs font-medium text-indigo-900 mb-1" }, canExtractYouTube ? panelText("wizard.article_or_video_url_label", "Article or YouTube URL") : t("wizard.article_url_label")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2" }, /* @__PURE__ */ React.createElement(
     "input",
     {
+      id: urlInputId,
       "aria-label": t("common.common_url_placeholder"),
       type: "url",
       autoComplete: "url",
@@ -3022,7 +3052,30 @@ function SourceInputPanel(props) {
     },
     isExtracting ? /* @__PURE__ */ React.createElement(RefreshCw, { className: "animate-spin motion-reduce:animate-none", size: 14 }) : /* @__PURE__ */ React.createElement(Download, { size: 14 }),
     t("wizard.fetch_action")
-  )), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-indigo-600 mt-1" }, t("wizard.fetch_note")))), showSourceGen && window.AlloModules && window.AlloModules.SourceGenPanel && React.createElement(window.AlloModules.SourceGenPanel, {
+  )), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-xs" }, /* @__PURE__ */ React.createElement("p", { className: "m-0 text-indigo-700" }, canExtractYouTube ? panelText("wizard.fetch_note_with_youtube", "Note: Works best with public articles, blog posts, and YouTube videos.") : t("wizard.fetch_note")), /* @__PURE__ */ React.createElement(
+    "button",
+    {
+      type: "button",
+      "data-url-help-toggle": "true",
+      "aria-expanded": showUrlHelp,
+      "aria-controls": urlHelpId,
+      onClick: () => setShowUrlHelp((prev) => !prev),
+      className: "inline-flex items-center gap-1 font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded px-0.5 py-0.5 shrink-0"
+    },
+    /* @__PURE__ */ React.createElement("span", null, panelText("wizard.fetch_help_toggle", "What links work?")),
+    showUrlHelp ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 12, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(ChevronDown, { size: 12, "aria-hidden": "true" })
+  )), showUrlHelp && /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      id: urlHelpId,
+      "data-url-help-panel": "true",
+      role: "region",
+      "aria-label": panelText("wizard.fetch_help_toggle", "What links work?"),
+      className: "mt-2 rounded-lg border border-indigo-200 bg-white/95 p-2.5 text-xs text-slate-700 space-y-2 shadow-sm"
+    },
+    /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "m-0 font-semibold text-indigo-950" }, panelText("wizard.fetch_help_works_title", "Works best with")), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 mb-0 list-disc ps-4 space-y-0.5" }, /* @__PURE__ */ React.createElement("li", null, panelText("wizard.fetch_help_works_articles", "Public news articles, blog posts, Wikipedia, and open educational pages.")), canExtractYouTube && /* @__PURE__ */ React.createElement("li", { "data-url-help-youtube": "true" }, panelText("wizard.fetch_help_works_youtube", "Public YouTube videos (youtube.com, youtu.be, Shorts) \u2014 automatically extracts the spoken transcript.")))),
+    /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "m-0 font-semibold text-slate-900" }, panelText("wizard.fetch_help_blockers_title", "Common blockers & tips")), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 mb-0 list-disc ps-4 space-y-0.5" }, /* @__PURE__ */ React.createElement("li", null, panelText("wizard.fetch_help_blocker_auth", "Paywalls, logins, or private links (Google Docs, Classroom, Canvas LMS, or local/intranet URLs) cannot be fetched.")), /* @__PURE__ */ React.createElement("li", null, panelText("wizard.fetch_help_blocker_bot", "Bot checks (Cloudflare, CAPTCHA, 403 errors) or heavy JavaScript web apps may block automatic import.")), /* @__PURE__ */ React.createElement("li", null, panelText("wizard.fetch_help_blocker_redirect", "Google search redirect links (google.com/url) are blocked \u2014 open the page first and copy the final address bar URL.")), /* @__PURE__ */ React.createElement("li", null, panelText("wizard.fetch_help_blocker_pdf", "For PDFs or files on your device, use Upload or Open PDF project instead.")), !canExtractYouTube && /* @__PURE__ */ React.createElement("li", { "data-url-help-youtube-note": "true" }, panelText("wizard.fetch_help_youtube_requires_gemini", "YouTube video transcripts require Gemini Canvas or a connected Gemini API key."))), /* @__PURE__ */ React.createElement("p", { className: "mt-1.5 mb-0 text-indigo-800 font-medium" }, panelText("wizard.fetch_help_fallback", "Blocked link? Copy the text from the page and use Paste or type your own text.")))
+  ))), showSourceGen && window.AlloModules && window.AlloModules.SourceGenPanel && React.createElement(window.AlloModules.SourceGenPanel, {
     addToast,
     aiStandardQuery,
     aiStandardRegion,
@@ -3914,7 +3967,7 @@ function GeneratorActionsView(props) {
     CheckSquare,
     ChevronDown: ChevronDown2,
     ChevronRight,
-    ChevronUp,
+    ChevronUp: ChevronUp2,
     ClipboardList,
     Clock,
     Cloud,
@@ -4532,7 +4585,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-sky-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Globe2, { size: 16 }), " ", isParentMode ? t("glossary.word_helper") : t("sidebar.tool_glossary")),
-    expandedTools.includes("glossary") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("glossary") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("glossary") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartBlank: canStartBlank("glossary") ? () => startBlank("glossary") : void 0, onStartFromWordList: isTeacherMode ? () => openWordListStart("glossary") : void 0, wordListWithoutAi: true }), expandedTools.includes("glossary") && window.AlloModules && window.AlloModules.GlossaryPanel && React.createElement(window.AlloModules.GlossaryPanel, {
     expandedTools,
     InfoTooltip,
@@ -4597,7 +4650,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-indigo-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(BookOpen2, { size: 16 }), " ", isParentMode ? t("simplified.parent_mode_label") : t("sidebar.tool_simplified")),
-    expandedTools.includes("simplified") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("simplified") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("simplified") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("simplified") && window.AlloModules && window.AlloModules.SimplifiedPanel && React.createElement(window.AlloModules.SimplifiedPanel, {
     expandedTools,
     handleGenerate,
@@ -4627,7 +4680,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-pink-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-pink-100 p-1 rounded-md text-pink-700" }, /* @__PURE__ */ React.createElement(Volume2, { size: 16 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-slate-700 block" }, t("sidebar.tool_wordsounds") || "Word Sounds"))),
-    expandedTools.includes("ui-tool-wordsounds") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("ui-tool-wordsounds") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("ui-tool-wordsounds") && window.AlloModules && window.AlloModules.UiToolWordsoundsPanel && React.createElement(window.AlloModules.UiToolWordsoundsPanel, {
     expandedTools,
     handleOpenWordSounds,
@@ -4649,7 +4702,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-orange-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Layout2, { size: 16 }), " ", t("sidebar.tool_outline")),
-    expandedTools.includes("outline") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("outline") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("outline") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("outline", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("outline") ? () => startBlank("outline") : void 0 }), expandedTools.includes("outline") && window.AlloModules && window.AlloModules.OutlinePanel && React.createElement(window.AlloModules.OutlinePanel, {
     expandedTools,
     handleGenerate,
@@ -4673,7 +4726,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-violet-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(BookOpen2, { size: 16 }), " ", t("sidebar.tool_note_taking") || "Note-Taking Templates"),
-    expandedTools.includes("note-taking") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("note-taking") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("note-taking") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("note-taking", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("note-taking") ? () => startBlank("note-taking") : void 0 }), expandedTools.includes("note-taking") && window.AlloModules && window.AlloModules.NoteTakingPanel && React.createElement(window.AlloModules.NoteTakingPanel, {
     expandedTools,
     handleGenerate,
@@ -4697,7 +4750,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-amber-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(FileText, { size: 16 }), " ", t("sidebar.tool_anchor_chart") || "Anchor Chart"),
-    expandedTools.includes("anchor-chart") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("anchor-chart") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("anchor-chart") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("anchor-chart", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("anchor-chart") ? () => startBlank("anchor-chart") : void 0 }), expandedTools.includes("anchor-chart") && window.AlloModules && window.AlloModules.AnchorChartPanel && React.createElement(window.AlloModules.AnchorChartPanel, {
     anchorChartCustomInstructions,
     anchorChartType,
@@ -4721,7 +4774,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-teal-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Lightbulb, { size: 16 }), " ", t("sidebar.tool_memory_aid") || "Memory Aid Studio"),
-    expandedTools.includes("memory-aid") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("memory-aid") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("memory-aid") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("memory-aid", null, false, null, { seed: { kind: "topic", text: topic } }), onStartFromWordList: isTeacherMode ? () => openWordListStart("memory-aid") : void 0, onStartBlank: canStartBlank("memory-aid") ? () => startBlank("memory-aid") : void 0 }), expandedTools.includes("memory-aid") && window.AlloModules && window.AlloModules.MemoryAidPanel && React.createElement(window.AlloModules.MemoryAidPanel, {
     expandedTools,
     handleGenerate,
@@ -4758,7 +4811,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-purple-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(ImageIcon, { size: 16 }), " ", t("sidebar.tool_visual")),
-    expandedTools.includes("image") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("image") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("image") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("image", null, false, null, { seed: { kind: "topic", text: topic } }) }), expandedTools.includes("image") && window.AlloModules && window.AlloModules.ImagePanel && React.createElement(window.AlloModules.ImagePanel, {
     expandedTools,
     creativeMode,
@@ -4794,7 +4847,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-cyan-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(FileQuestion, { size: 16 }), " ", t("sidebar.tool_faq")),
-    expandedTools.includes("faq") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("faq") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("faq") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("faq", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("faq") ? () => startBlank("faq") : void 0 }), expandedTools.includes("faq") && window.AlloModules && window.AlloModules.FaqPanel && React.createElement(window.AlloModules.FaqPanel, {
     expandedTools,
     faqCount,
@@ -4817,7 +4870,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-rose-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Quote, { size: 16 }), " ", isIndependentMode ? t("scaffolds.title_independent") : t(isParentMode ? "sidebar.tool_scaffolds_parent" : "sidebar.tool_scaffolds")),
-    expandedTools.includes("sentence-frames") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("sentence-frames") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("sentence-frames") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("sentence-frames", null, false, null, { seed: { kind: "topic", text: topic } }), onStartFromWordList: isTeacherMode ? () => openWordListStart("sentence-frames") : void 0, onStartBlank: canStartBlank("sentence-frames") ? () => startBlank("sentence-frames") : void 0 }), expandedTools.includes("sentence-frames") && window.AlloModules && window.AlloModules.SentenceFramesPanel && React.createElement(window.AlloModules.SentenceFramesPanel, {
     expandedTools,
     frameCustomInstructions,
@@ -4840,7 +4893,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-yellow-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Lightbulb, { size: 16 }), " ", t("sidebar.tool_brainstorm")),
-    expandedTools.includes("brainstorm") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("brainstorm") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("brainstorm") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("brainstorm", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("brainstorm") ? () => startBlank("brainstorm") : void 0 }), expandedTools.includes("brainstorm") && window.AlloModules && window.AlloModules.BrainstormPanel && React.createElement(window.AlloModules.BrainstormPanel, {
     expandedTools,
     BRIDGE_MODES,
@@ -4868,7 +4921,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-orange-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Target, { size: 16 }), " ", t("sidebar.tool_applied_challenge") || "Applied Challenge Studio"),
-    expandedTools.includes("applied-challenge") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("applied-challenge") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("applied-challenge") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("applied-challenge", null, false, null, { seed: { kind: "topic", text: topic } }) }), expandedTools.includes("applied-challenge") && window.AlloModules && window.AlloModules.AppliedChallengePanel && React.createElement(window.AlloModules.AppliedChallengePanel, {
     expandedTools,
     handleGenerate,
@@ -4899,7 +4952,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-indigo-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(History2, { size: 16 }), " ", t("persona.title")),
-    expandedTools.includes("persona") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("persona") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("persona") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("persona", null, false, null, { seed: { kind: "topic", text: topic } }) }), expandedTools.includes("persona") && window.AlloModules && window.AlloModules.PersonaPanel && React.createElement(window.AlloModules.PersonaPanel, {
     expandedTools,
     ListChecks,
@@ -4936,7 +4989,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-teal-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(ListOrdered, { size: 16 }), " ", t("timeline.title")),
-    expandedTools.includes("timeline") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("timeline") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("timeline") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("timeline", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("timeline") ? () => startBlank("timeline") : void 0 }), expandedTools.includes("timeline") && window.AlloModules && window.AlloModules.TimelinePanel && React.createElement(window.AlloModules.TimelinePanel, {
     expandedTools,
     TIMELINE_MODE_DEFINITIONS,
@@ -4966,7 +5019,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-amber-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Filter, { size: 16 }), " ", t("concept_sort.title")),
-    expandedTools.includes("concept-sort") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("concept-sort") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("concept-sort") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("concept-sort", null, false, null, { seed: { kind: "topic", text: topic } }), onStartFromWordList: isTeacherMode ? () => openWordListStart("concept-sort") : void 0, onStartBlank: canStartBlank("concept-sort") ? () => startBlank("concept-sort") : void 0 }), expandedTools.includes("concept-sort") && window.AlloModules && window.AlloModules.ConceptSortPanel && React.createElement(window.AlloModules.ConceptSortPanel, {
     expandedTools,
     addConcept,
@@ -4999,7 +5052,7 @@ function GeneratorActionsView(props) {
       className: "flex-1 p-3 flex justify-between items-center text-start"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(Calculator, { size: 16 }), " ", t("math.title")),
-    expandedTools.includes("math") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("math") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), /* @__PURE__ */ React.createElement(
     "button",
     {
@@ -5082,7 +5135,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-purple-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("div", { className: "bg-purple-100 p-1 rounded-md text-purple-700" }, /* @__PURE__ */ React.createElement(MapIcon, { size: 16 })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "text-sm font-bold text-slate-700 block" }, t("sidebar.tool_adventure")))),
-    expandedTools.includes("adventure") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("adventure") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("adventure") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("adventure", null, false, null, { seed: { kind: "topic", text: topic } }) }), expandedTools.includes("adventure") && window.AlloModules && window.AlloModules.AdventurePanel && React.createElement(window.AlloModules.AdventurePanel, {
     expandedTools,
     Cloud,
@@ -5171,7 +5224,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-rose-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(FileText, { size: 16 }), " ", t("dbq.title") || "Document Analysis (DBQ)"),
-    expandedTools.includes("dbq") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("dbq") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("dbq") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput }), expandedTools.includes("dbq") && window.AlloModules && window.AlloModules.DbqPanel && React.createElement(window.AlloModules.DbqPanel, {
     expandedTools,
     addToast,
@@ -5197,7 +5250,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-emerald-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(CheckSquare, { size: 16 }), " ", t("sidebar.tool_quiz")),
-    expandedTools.includes("quiz") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("quiz") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("quiz") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("quiz", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("quiz") ? () => startBlank("quiz") : void 0 }), expandedTools.includes("quiz") && window.AlloModules && window.AlloModules.QuizPanel && React.createElement(window.AlloModules.QuizPanel, {
     expandedTools,
     InfoTooltip,
@@ -5235,7 +5288,7 @@ function GeneratorActionsView(props) {
       className: "w-full p-3 bg-slate-50 border-b border-slate-100 flex justify-between items-center hover:bg-indigo-50 transition-colors motion-reduce:transition-none"
     },
     /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-slate-700 flex gap-2 items-center" }, /* @__PURE__ */ React.createElement(ClipboardList, { size: 16, className: "text-indigo-600" }), isIndependentMode ? t("common.study_guide") : isParentMode ? t("lesson_plan.family_guide") : t("lesson_plan.title")),
-    expandedTools.includes("lesson-plan") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
+    expandedTools.includes("lesson-plan") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, className: "text-slate-600" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, className: "text-slate-600" })
   ), expandedTools.includes("lesson-plan") && !hasSourceOrAnalysis && /* @__PURE__ */ React.createElement(SourceNeededNotice, { t, onAddSource: openSourceInput, busy: isProcessing, onStartFromTopic: (topic) => handleGenerate("lesson-plan", null, false, null, { seed: { kind: "topic", text: topic } }), onStartBlank: canStartBlank("lesson-plan") ? () => startBlank("lesson-plan") : void 0 }), expandedTools.includes("lesson-plan") && window.AlloModules && window.AlloModules.LessonPlanPanel && React.createElement(window.AlloModules.LessonPlanPanel, {
     expandedTools,
     activeView,
@@ -5475,7 +5528,7 @@ function SourceInputShellView(props) {
     BookOpen: BookOpen2,
     CheckSquare,
     ChevronDown: ChevronDown2,
-    ChevronUp,
+    ChevronUp: ChevronUp2,
     ClipboardList,
     FileDown,
     FileText,
@@ -5804,7 +5857,7 @@ function SourceInputShellView(props) {
     }
   };
   if (typeof window !== "undefined") window.__alloOpenPdfProjectFile = openPdfProjectFile;
-  return /* @__PURE__ */ React.createElement("div", { style: { display: isGuidedToolVisible("source-input") ? void 0 : "none" }, id: "tour-input-panel", "data-help-key": "source_input", className: `bg-white rounded-3xl shadow-indigo-500/10 border transition-all motion-reduce:transition-none overflow-hidden shrink-0 ${activeView === "input" ? "border-indigo-600 shadow-indigo-500/20" : "border-slate-200 hover:border-indigo-200"}` }, /* @__PURE__ */ React.createElement("style", null, '.allo-source-action-grid{display:grid;min-width:0;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}.allo-source-action-grid>button,.allo-source-action-grid>label{min-height:44px;justify-content:center;text-align:center}#tour-input-panel :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation}#tour-input-panel :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors:active){#tour-input-panel :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}}@media (prefers-reduced-motion:reduce){#tour-input-panel,#tour-input-panel *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}'), /* @__PURE__ */ React.createElement("div", { className: `border-b border-slate-100 bg-slate-50 ${showWaysIn ? "p-4" : "px-3.5 py-2.5"}` }, /* @__PURE__ */ React.createElement("h2", { id: "source-ready-title", tabIndex: -1, className: "m-0 text-sm font-semibold text-slate-700" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-expanded": expandedTools.includes("source-input"), onClick: () => toggleTool("source-input"), className: "flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-start hover:bg-indigo-50 focus-visible:outline-indigo-600" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(FileText, { size: 16 }), " ", isParentMode ? t("family_start.title") || "Start with your child's reading" : t("tools.source")), expandedTools.includes("source-input") ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 16, "aria-hidden": "true", className: "shrink-0" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, "aria-hidden": "true", className: "shrink-0" }))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 " + sourceActionGrid }, /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { style: { display: isGuidedToolVisible("source-input") ? void 0 : "none" }, id: "tour-input-panel", "data-help-key": "source_input", className: `bg-white rounded-3xl shadow-indigo-500/10 border transition-all motion-reduce:transition-none overflow-hidden shrink-0 ${activeView === "input" ? "border-indigo-600 shadow-indigo-500/20" : "border-slate-200 hover:border-indigo-200"}` }, /* @__PURE__ */ React.createElement("style", null, '.allo-source-action-grid{display:grid;min-width:0;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}.allo-source-action-grid>button,.allo-source-action-grid>label{min-height:44px;justify-content:center;text-align:center}#tour-input-panel :where(button,a,summary,[role="button"],input,select,textarea,label){touch-action:manipulation}#tour-input-panel :where(button,a,summary,[role="button"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}@media (forced-colors:active){#tour-input-panel :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}}@media (prefers-reduced-motion:reduce){#tour-input-panel,#tour-input-panel *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}'), /* @__PURE__ */ React.createElement("div", { className: `border-b border-slate-100 bg-slate-50 ${showWaysIn ? "p-4" : "px-3.5 py-2.5"}` }, /* @__PURE__ */ React.createElement("h2", { id: "source-ready-title", tabIndex: -1, className: "m-0 text-sm font-semibold text-slate-700" }, /* @__PURE__ */ React.createElement("button", { type: "button", "aria-expanded": expandedTools.includes("source-input"), onClick: () => toggleTool("source-input"), className: "flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-start hover:bg-indigo-50 focus-visible:outline-indigo-600" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(FileText, { size: 16 }), " ", isParentMode ? t("family_start.title") || "Start with your child's reading" : t("tools.source")), expandedTools.includes("source-input") ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 16, "aria-hidden": "true", className: "shrink-0" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 16, "aria-hidden": "true", className: "shrink-0" }))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 " + sourceActionGrid }, /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("common.upload_file"),
@@ -5929,7 +5982,7 @@ function SourceInputShellView(props) {
       style: { gridColumn: "1 / -1", justifySelf: "start", minHeight: "44px" },
       className: "inline-flex items-center gap-1 rounded px-1 py-1 text-xs font-medium text-slate-600 hover:text-indigo-700 hover:underline underline-offset-2 transition-colors motion-reduce:transition-none"
     },
-    otherWaysVisible ? /* @__PURE__ */ React.createElement(ChevronUp, { size: 12, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 12, "aria-hidden": "true" }),
+    otherWaysVisible ? /* @__PURE__ */ React.createElement(ChevronUp2, { size: 12, "aria-hidden": "true" }) : /* @__PURE__ */ React.createElement(ChevronDown2, { size: 12, "aria-hidden": "true" }),
     headerText("sidebar.other_ways_to_start", "Other ways to start")
   ), /* @__PURE__ */ React.createElement("div", { id: otherWaysId, "data-source-other-ways": true, hidden: !otherWaysVisible, style: { gridColumn: "1 / -1" }, className: "min-w-0 space-y-2" }, expandedTools.includes("source-input") && /* @__PURE__ */ React.createElement(SourceStartingPointChooser, { t, hasSource: false, compact: true, handleGenerate, gradeLevel, busy: isProcessing || isExtracting || isGeneratingSource, onReveal: revealOtherWays }))), changeOpen && /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-change-cancel": true, onClick: cancelChange, disabled: isExtracting || isGeneratingSource, style: { gridColumn: "1 / -1" }, className: sourcePillClass }, headerText("sidebar.source_change_cancel", "Keep my source"))))), /* @__PURE__ */ React.createElement(SourceShellWatch, { inputText, sourceStatus, sourceReplacement, setSourceReplacement, openSourceView }), showTranscriptShortcuts && /* @__PURE__ */ React.createElement("div", { className: "mx-3 mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3 shadow-sm" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1.5 text-xs font-black uppercase tracking-wide text-emerald-800" }, /* @__PURE__ */ React.createElement(FileText, { size: 13 }), t("sidebar.video_transcript_loaded") || "Video transcript loaded"), /* @__PURE__ */ React.createElement("div", { className: "mt-1 truncate text-sm font-bold text-slate-800" }, videoTranscriptSourceContext.title), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs font-semibold text-slate-600" }, /* @__PURE__ */ React.createElement("span", null, t("sidebar.transcript_word_count", { count: Number(videoTranscriptSourceContext?.wordCount || 0).toLocaleString() }) || `${Number(videoTranscriptSourceContext?.wordCount || 0).toLocaleString()} words`), Number(videoTranscriptSourceContext?.cueCount || 0) > 0 && /* @__PURE__ */ React.createElement("span", null, t("sidebar.transcript_caption_count", { count: Number(videoTranscriptSourceContext.cueCount).toLocaleString() }) || `${Number(videoTranscriptSourceContext.cueCount).toLocaleString()} caption lines`), Number(videoTranscriptSourceContext?.chapterCount || 0) > 0 && /* @__PURE__ */ React.createElement("span", null, t("sidebar.transcript_chapter_count", { count: Number(videoTranscriptSourceContext.chapterCount) }) || `${Number(videoTranscriptSourceContext.chapterCount)} chapters`), videoTranscriptSourceContext?.durationLabel && /* @__PURE__ */ React.createElement("span", null, videoTranscriptSourceContext.durationLabel))), /* @__PURE__ */ React.createElement(
     "button",

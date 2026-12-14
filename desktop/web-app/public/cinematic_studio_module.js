@@ -23,6 +23,7 @@ function _alloF2T(key, english, params) {
   }
   return out;
 }
+var tr = _alloF2T;
 
 // WCAG 4.1.3: status live region for dynamic announcements
   (function () {
@@ -1019,7 +1020,7 @@ function _alloF2T(key, english, params) {
     function improvePrompt() {
       if (!csAiUsable(callGemini)) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.ai_is_not_available_here_the", "AI is not available here; the prompt above already works"), 'info'); return; }
       if ((window.__alloStudentView === true || Boolean(window.__alloQrStudentMode) || props.role === 'student' || props.isTeacherMode === false) && csStudentCrisisBlocked(assembled)) {
-        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
+        if (addToast) addToast(tr("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
         try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Cinematic Studio', contentSnippet: String(assembled || '').slice(0, 200) }); } catch (_) {}
         return;
       }
@@ -1063,7 +1064,7 @@ function _alloF2T(key, english, params) {
       announce(_alloF2T("cinematic_studio.ui.re_prompt_drafted", "Re-prompt drafted"));
       if (!csAiUsable(callGemini)) return;
       if ((window.__alloStudentView === true || Boolean(window.__alloQrStudentMode) || props.role === 'student' || props.isTeacherMode === false) && csStudentCrisisBlocked(base)) {
-        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
+        if (addToast) addToast(tr("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
         try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Cinematic Studio', contentSnippet: String(base || '').slice(0, 200) }); } catch (_) {}
         return;
       }
@@ -1132,13 +1133,13 @@ function _alloF2T(key, english, params) {
     function onImportCaptions(file) {
       if (!file) return;
       if (file.size > 5 * 1024 * 1024) {
-        if (addToast) addToast(_alloF2T("cinematic_studio.ui.caption_file_exceeds_the_5_mb", "Caption file exceeds the 5 MB limit"), 'error');
+        if (addToast) addToast(tr("cinematic_studio.ui.caption_file_exceeds_the_5_mb", "Caption file exceeds the 5 MB limit"), 'error');
         return;
       }
       var MAX_CAPTION_SEGS = 2000;
       var reader = new FileReader();
-      reader.onerror = function () { if (mountedRef.current && addToast) addToast(_alloF2T("cinematic_studio.ui.could_not_read_the_file", "Could not read the file"), 'error'); };
-      reader.onabort = function () { if (mountedRef.current && addToast) addToast(_alloF2T("cinematic_studio.ui.caption_import_was_cancelled", "Caption import was cancelled"), 'info'); };
+      reader.onerror = function () { if (mountedRef.current && addToast) addToast(tr("cinematic_studio.ui.could_not_read_the_file", "Could not read the file"), 'error'); };
+      reader.onabort = function () { if (mountedRef.current && addToast) addToast(tr("cinematic_studio.ui.caption_import_was_cancelled", "Caption import was cancelled"), 'info'); };
       reader.onload = function () {
         if (!mountedRef.current) return;
         var txt = String(reader.result || '');
@@ -1159,7 +1160,7 @@ function _alloF2T(key, english, params) {
       if (!csAiUsable(callGemini)) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.ai_translation_is_not_available_here", "AI translation is not available here"), 'info'); return; }
       var captionJoined = segs.map(function (s) { return s.text || ''; }).join('\n');
       if ((window.__alloStudentView === true || Boolean(window.__alloQrStudentMode) || props.role === 'student' || props.isTeacherMode === false) && csStudentCrisisBlocked(captionJoined)) {
-        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
+        if (addToast) addToast(tr("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
         try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Cinematic Studio', contentSnippet: String(captionJoined || '').slice(0, 200) }); } catch (_) {}
         return;
       }
@@ -1204,7 +1205,7 @@ function _alloF2T(key, english, params) {
       if (kind === 'srt') ok = downloadText(base + '.srt', buildSrt(source), 'text/plain;charset=utf-8');
       else if (kind === 'vtt') ok = downloadText(base + '.vtt', buildVtt(source), 'text/vtt;charset=utf-8');
       else ok = downloadText(base + '.txt', source.map(function (s) { return s.text; }).join('\n'), 'text/plain;charset=utf-8');
-      if (addToast) addToast(ok ? ((_alloF2T("cinematic_studio.ui.exported", "Exported") + " ") + base + '.' + kind) : _alloF2T("cinematic_studio.ui.caption_export_failed", "Could not export captions in this browser."), ok ? 'success' : 'error');
+      if (addToast) addToast(ok ? tr("cinematic_studio.ui.exported_file_toast", "Exported {file}", { file: base + '.' + kind }) : tr("cinematic_studio.ui.caption_export_failed", "Could not export captions in this browser."), ok ? 'success' : 'error');
     }
 
     // ── Wave 3: Compose handlers ──
@@ -1212,9 +1213,9 @@ function _alloF2T(key, english, params) {
     function runOutline() {
       if (!cDoc || !cDoc.trim()) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.paste_a_source_document_first", "Paste a source document first"), 'info'); return; }
       if (!cFerpa) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.please_confirm_the_document_has_no", "Please confirm the document has no student names / PII first"), 'info'); return; }
-      if (!csAiUsable(callGemini)) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.ai_is_not_available_here", "AI is not available here"), 'info'); return; }
+      if (!csAiUsable(callGemini)) { if (addToast) addToast(tr("cinematic_studio.ui.ai_is_not_available_here", "AI is not available here"), 'info'); return; }
       if ((window.__alloStudentView === true || Boolean(window.__alloQrStudentMode) || props.role === 'student' || props.isTeacherMode === false) && csStudentCrisisBlocked(cDoc)) {
-        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
+        if (addToast) addToast(tr("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
         try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Cinematic Studio', contentSnippet: String(cDoc || '').slice(0, 200) }); } catch (_) {}
         return;
       }
@@ -1226,13 +1227,13 @@ function _alloF2T(key, english, params) {
           return { id: 'o' + i, type: s.type, heading: String(s.heading || '').slice(0, 100), narrationIntent: String(s.narrationIntent || ''), estDurationSec: +s.estDurationSec || 6 };
         });
         if (!scenes.length) throw new Error('Stage 2 (outline): no valid scenes were proposed');
-        if (proposed.length > scenes.length && addToast) addToast((proposed.length - scenes.length) + (" " + _alloF2T("cinematic_studio.ui.proposed_scene_s_used_an_unsupported", "proposed scene(s) used an unsupported layout and were dropped.")), 'info');
+        if (proposed.length > scenes.length && addToast) addToast(tr("cinematic_studio.ui.dropped_scenes_toast", "{count} proposed scene(s) used an unsupported layout and were dropped.", { count: proposed.length - scenes.length }), 'info');
         setCOutline({ title: String((o && o.title) || fields.topic || 'Lesson video'), scenes: scenes });
         setCStage('review'); setCStatus(''); announce(scenes.length + (" " + _alloF2T("cinematic_studio.ui.scenes_proposed_review_before_generating", "scenes proposed; review before generating")));
       }).catch(function (e) {
         if (!mountedRef.current) return;
         setCErr((e && e.message) || String(e)); setCStage('error');
-        if (addToast) addToast((e && e.message) || _alloF2T("cinematic_studio.ui.outline_failed", "Outline failed"), 'error'); announce(_alloF2T("cinematic_studio.ui.outline_failed", "Outline failed"));
+        if (addToast) addToast((e && e.message) || tr("cinematic_studio.ui.outline_failed", "Outline failed"), 'error'); announce(_alloF2T("cinematic_studio.ui.outline_failed", "Outline failed"));
       }).then(function () { if (mountedRef.current) setCBusy(false); });
     }
     function updateOutlineScene(id, patch) { setCOutline(function (p) { return (p && Array.isArray(p.scenes)) ? { title: p.title, scenes: p.scenes.map(function (s) { return s && s.id === id ? Object.assign({}, s, patch) : s; }) } : p; }); }
@@ -1248,10 +1249,10 @@ function _alloF2T(key, english, params) {
     }
     function runScenes() {
       if (!cOutline || !cOutline.scenes.length) return;
-      if (!csAiUsable(callGemini)) { if (addToast) addToast(_alloF2T("cinematic_studio.ui.ai_is_not_available_here", "AI is not available here"), 'info'); return; }
+      if (!csAiUsable(callGemini)) { if (addToast) addToast(tr("cinematic_studio.ui.ai_is_not_available_here", "AI is not available here"), 'info'); return; }
       var sceneCheckText = [cDoc || '', cOutline.title || ''].concat(cOutline.scenes.map(function (s) { return (s && (s.heading + ' ' + s.narrationIntent)) || ''; })).join('\n');
       if ((window.__alloStudentView === true || Boolean(window.__alloQrStudentMode) || props.role === 'student' || props.isTeacherMode === false) && csStudentCrisisBlocked(sceneCheckText)) {
-        if (addToast) addToast(_alloF2T("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
+        if (addToast) addToast(tr("cinematic_studio.ui.if_you_or_someone_you_know", "If you or someone you know is in crisis, call or text 988 (Suicide & Crisis Lifeline), text HOME to 741741, call 911, or talk to a trusted adult right away."), 'error');
         try { if (window.SelHub && typeof window.SelHub.showCrisisModal === 'function') window.SelHub.showCrisisModal({ toolName: 'Cinematic Studio', contentSnippet: String(sceneCheckText || '').slice(0, 200) }); } catch (_) {}
         return;
       }
@@ -1275,17 +1276,17 @@ function _alloF2T(key, english, params) {
         var sb = assembleStoryboard({ title: cOutline.title, gradeBand: fields.gradeBand, lang: 'en' }, raw);
         setCStoryboard({ sb: sb, validation: validateStoryboard(sb, docSeen), fabrication: detectFabrication(sb, docSeen), truncated: cDoc.length > DOC_LIMIT });
         setCStage('done'); setCStatus('');
-        if (addToast) addToast((_alloF2T("cinematic_studio.ui.storyboard_ready", "Storyboard ready:") + " ") + sb.scenes.length + (" " + _alloF2T("cinematic_studio.ui.scenes_review_before_use", "scenes. Review before use.")), 'success');
+        if (addToast) addToast(tr("cinematic_studio.ui.storyboard_ready_toast", "Storyboard ready: {count} scenes. Review before use.", { count: sb.scenes.length }), 'success');
         announce((_alloF2T("cinematic_studio.ui.storyboard_ready_with", "Storyboard ready with") + " ") + sb.scenes.length + (" " + _alloF2T("cinematic_studio.ui.scenes", "scenes")));
       }).catch(function (e) {
         if (!mountedRef.current) return;
         if (e && e.message === '__cancelled__') {
           setCStage('review'); setCStatus(''); // keep the reviewed outline intact
-          if (addToast) addToast(_alloF2T("cinematic_studio.ui.stopped_your_outline_is_kept_edit", "Stopped. Your outline is kept; edit it and try again."), 'info'); announce(_alloF2T("cinematic_studio.ui.scene_generation_stopped", "Scene generation stopped"));
+          if (addToast) addToast(tr("cinematic_studio.ui.stopped_your_outline_is_kept_edit", "Stopped. Your outline is kept; edit it and try again."), 'info'); announce(_alloF2T("cinematic_studio.ui.scene_generation_stopped", "Scene generation stopped"));
           return;
         }
         setCErr((e && e.message) || String(e)); setCStage('error');
-        if (addToast) addToast((e && e.message) || _alloF2T("cinematic_studio.ui.scene_generation_failed", "Scene generation failed"), 'error'); announce(_alloF2T("cinematic_studio.ui.scene_generation_failed", "Scene generation failed"));
+        if (addToast) addToast((e && e.message) || tr("cinematic_studio.ui.scene_generation_failed", "Scene generation failed"), 'error'); announce(_alloF2T("cinematic_studio.ui.scene_generation_failed", "Scene generation failed"));
       }).then(function () { if (mountedRef.current) setCBusy(false); });
     }
     function stopScenes() { cancelRef.current = true; setCStatus('Stopping...'); }
@@ -1298,7 +1299,7 @@ function _alloF2T(key, english, params) {
       if (!name && rawSb) { var _sh = 2166136261 >>> 0; for (var _si = 0; _si < rawSb.length; _si++) { _sh ^= rawSb.charCodeAt(_si); _sh = Math.imul(_sh, 16777619) >>> 0; } name = 'storyboard-' + ('00000000' + _sh.toString(16)).slice(-8); }
       name = name || 'storyboard';
       var ok = downloadText(name + '.storyboard.json', JSON.stringify(cStoryboard.sb, null, 2), 'application/json;charset=utf-8');
-      if (addToast) addToast(ok ? ((_alloF2T("cinematic_studio.ui.downloaded", "Downloaded") + " ") + name + _alloF2T("cinematic_studio.ui.storyboard_json", ".storyboard.json")) : _alloF2T("cinematic_studio.ui.storyboard_download_failed", "Could not download storyboard in this browser."), ok ? 'success' : 'error');
+      if (addToast) addToast(ok ? tr("cinematic_studio.ui.storyboard_downloaded_toast", "Downloaded {name}.storyboard.json", { name: name }) : tr("cinematic_studio.ui.storyboard_download_failed", "Could not download storyboard in this browser."), ok ? 'success' : 'error');
     }
 
     // ── small render helpers ──

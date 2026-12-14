@@ -22,6 +22,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
 import { readFileSync } from './helpers/host_source.js';
 import { execFileSync } from 'node:child_process';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 let anti;
 let ac;
@@ -45,7 +46,8 @@ describe('outbound: Assessment Center hands off instead of administering', () =>
   });
 
   it('it closes the modal and calls the host launcher, like the reading probes', () => {
-    const btn = ac.slice(ac.indexOf('"aria-label": "Start math probe"') - 1600, ac.indexOf('"aria-label": "Start math probe"'));
+    const btnAt = indexOfOrThrow(ac, '"aria-label": "Start math probe"', { file: 'student_analytics_module.js' });
+    const btn = ac.slice(Math.max(0, btnAt - 1600), btnAt);
     expect(btn).toContain('setShowClassAnalytics(false)');
     expect(btn).toContain('onLaunchMathProbe(grade, form, mathProbeStudent || null)');
     // A missing host callback must say so, not fail silently as before.
@@ -53,7 +55,8 @@ describe('outbound: Assessment Center hands off instead of administering', () =>
   });
 
   it('the host launcher parks a validated config and navigates to the panel', () => {
-    const fn = anti.slice(anti.indexOf('const handleLaunchMathProbe ='), anti.indexOf('const handleLaunchMathProbe =') + 1800);
+    const fnAt = indexOfOrThrow(anti, 'const handleLaunchMathProbe =', { file: 'AlloFlowANTI.txt' });
+    const fn = anti.slice(fnAt, fnAt + 1800);
     expect(fn).toContain("mode: 'benchmark'");
     expect(fn).toContain('window.__alloFluencyPendingConfig');
     expect(fn).toContain("new CustomEvent('alloflow:fluency-pending-config')");
@@ -70,7 +73,7 @@ describe('outbound: Assessment Center hands off instead of administering', () =>
 
 describe('the panel accepts a standardized handoff', () => {
   it('consumes mode, form, grade and student, each validated', () => {
-    const eff = panel.slice(panel.indexOf('function consumePending()'), panel.indexOf('consumePending();'));
+    const eff = sliceBetween(panel, 'function consumePending()', 'consumePending();', { file: 'math_fluency_module.js' });
     expect(eff).toContain("pending.mode === 'benchmark'");
     expect(eff).toContain('/^[ABC]$/.test(String(pending.form');
     expect(eff).toContain('normalizeGrade(pending.grade)');
@@ -79,14 +82,14 @@ describe('the panel accepts a standardized handoff', () => {
   });
 
   it('a handoff may set benchmark mode but never clear it', () => {
-    const eff = panel.slice(panel.indexOf('function consumePending()'), panel.indexOf('consumePending();'));
+    const eff = sliceBetween(panel, 'function consumePending()', 'consumePending();', { file: 'math_fluency_module.js' });
     expect(eff).toContain("if (isBenchmark) { setProbeMode('benchmark');");
     expect(eff).not.toContain("setProbeMode('practice')");
   });
 
   it('a later practice handoff clears the student a benchmark handoff set', () => {
     // Otherwise the next practice run would be written into that learner's record.
-    const eff = panel.slice(panel.indexOf('function consumePending()'), panel.indexOf('consumePending();'));
+    const eff = sliceBetween(panel, 'function consumePending()', 'consumePending();', { file: 'math_fluency_module.js' });
     expect(eff).toContain('setProbeStudent(isBenchmark && student ? student : null)');
   });
 
@@ -116,7 +119,8 @@ describe('inbound: a completed standardized probe reaches probe history', () => 
   });
 
   it('only a valid benchmark run with a student is recorded', () => {
-    const h = anti.slice(anti.indexOf('onProbeComplete={(entry) => {'), anti.indexOf('onProbeComplete={(entry) => {') + 5000);
+    const hAt = indexOfOrThrow(anti, 'onProbeComplete={(entry) => {', { file: 'AlloFlowANTI.txt' });
+    const h = anti.slice(hAt, hAt + 5000);
     expect(h).toContain("r.mode !== 'benchmark' || !r.student");
     // Probe history carries no validity flag, so an interrupted or early run
     // would be read as a real CBM by the tier calculation.
@@ -126,7 +130,8 @@ describe('inbound: a completed standardized probe reaches probe history', () => 
   });
 
   it('a rejected run is announced, not dropped silently', () => {
-    const h = anti.slice(anti.indexOf('onProbeComplete={(entry) => {'), anti.indexOf('onProbeComplete={(entry) => {') + 5000);
+    const hAt = indexOfOrThrow(anti, 'onProbeComplete={(entry) => {', { file: 'AlloFlowANTI.txt' });
+    const h = anti.slice(hAt, hAt + 5000);
     expect(h).toContain('MathFluencyComponent.probeWarning(r, t)');
     expect(panel).toContain("t('math_fluency.probe_not_recorded')");
     expect(h).toContain("'warning'");
@@ -136,7 +141,8 @@ describe('inbound: a completed standardized probe reaches probe history', () => 
     // Assessment Center reads itemsPerMin via _probeTypeAndScore and dcpm via the
     // AlloSheet score walker. If these diverged, two surfaces would report
     // different scores for one probe.
-    const h = anti.slice(anti.indexOf('onProbeComplete={(entry) => {'), anti.indexOf('onProbeComplete={(entry) => {') + 5000);
+    const hAt = indexOfOrThrow(anti, 'onProbeComplete={(entry) => {', { file: 'AlloFlowANTI.txt' });
+    const h = anti.slice(hAt, hAt + 5000);
     // Regex, not a newline-anchored substring: this tree is CRLF on disk.
     expect(h).toMatch(/\bdcpm,\s/);
     expect(panel).toContain('itemsPerMin: dcpm,');

@@ -2194,7 +2194,31 @@ function startAgentRun(filePath, outDir, opts, workflow = {}) {
         activeFileAbortController = fileAbortController;
         try {
           let summary;
-          if (!run.workflow.narrationOnly) {
+          if (run.workflow.editedFinalize) {
+            const ef = run.workflow.editedFinalize;
+            const finArgs = Object.assign({
+              file_path: file,
+              ...(Array.isArray(ef.editedHtmlParts) && ef.editedHtmlParts.length
+                ? { edited_html_parts: ef.editedHtmlParts }
+                : { edited_html_path: ef.editedHtmlPath }),
+              output_dir: outDir,
+              confirmed_by: ef.confirmedBy,
+              export_mode: ef.exportMode,
+              validate_ua: ef.validateUa,
+              pdfua_part: ef.pdfuaPart,
+              mark_reviewed: ef.markReviewed === true,
+            },
+              ef.note ? { note: ef.note } : {},
+              ef.reportPath ? { report_path: ef.reportPath } : {},
+            );
+            summary = await TOOL_HANDLERS.pdf_finalize_edited_html(finArgs, {
+              agentRun: true,
+              modelBridge,
+              maxRunMinutes: opts.maxRunMinutes,
+              onProgress: rlog,
+              signal: fileAbortController.signal,
+            });
+          } else if (!run.workflow.narrationOnly) {
             const compatibility = { inputSha256: await sha256File(file), optionsSha256: checkpointOptionsDigest(opts), engineSha256: checkpointEngineDigest() };
             const prior = run.workflow.skipExisting !== false && await findValidCompletionManifest(file, outDir, compatibility);
             summary = prior ? Object.assign({}, prior.summary, { reused: true }) : await remediateOneFile(
@@ -3645,10 +3669,32 @@ async function writeRunArtifacts({ filePath, outDir, opts, out, compatibility, j
     // Compact per-engine audit evidence from the driver, re-normalised here (the page context is
     // untrusted), and the same per-engine status summary the app derives from these objects.
     verification: Verification.compactVerificationEvidence(out.verification),
-    verificationChecks: Verification.auditChecks(Verification.compactVerificationEvidence(out.verification) || {}),
+    verificationChecks: Verification.auditChecks(Object.assign(
+      {},
+      Verification.compactVerificationEvidence(out.verification) || {},
+      out.aiAuditSkippedDeterministic === true ? { includeAi: false } : {},
+    )),
     reviewTriage: (out.reviewTriage && typeof out.reviewTriage === 'object' && !Array.isArray(out.reviewTriage)) ? out.reviewTriage : null,
+    ...(out.aiReviewTriage && typeof out.aiReviewTriage === 'object' && Array.isArray(out.aiReviewTriage.items)
+      ? { aiReviewTriage: out.aiReviewTriage } : {}),
+    ...(Verification.normalizeAiVisualQa(out.aiVisualQa)
+      ? { aiVisualQa: Verification.normalizeAiVisualQa(out.aiVisualQa) } : {}),
     verificationState: safeVerificationState(out.verificationState),
     verificationHtmlBound: safeEvidenceBoolean(out.verificationHtmlBound),
+    ...(out.verificationHtmlBinding && typeof out.verificationHtmlBinding === 'object'
+      && out.verificationHtmlBinding.version === 1
+      && out.verificationHtmlBinding.algorithm === 'SHA-256'
+      && /^[0-9a-f]{64}$/.test(String(out.verificationHtmlBinding.digest || ''))
+      && Number.isSafeInteger(out.verificationHtmlBinding.utf8ByteLength)
+      ? {
+        verificationHtmlBinding: {
+          version: 1,
+          algorithm: 'SHA-256',
+          digest: out.verificationHtmlBinding.digest,
+          utf8ByteLength: out.verificationHtmlBinding.utf8ByteLength,
+        },
+      }
+      : {}),
     remainingAxeViolations: boundedEvidenceCount(out.remainingAxeViolations),
     remainingEqualAccessFailures: boundedEvidenceCount(out.remainingEqualAccessFailures),
     taggedPdfDelivery: safeTaggedPdfDelivery(out.taggedPdfDelivery),
@@ -3921,6 +3967,8 @@ const TOOLS = [
         accessible_html: { type: 'string' },
         output_path: { type: 'string' },
         document_name: { type: 'string' },
+        source_pdf: { type: 'string' },
+        source_verapdf_json: { type: 'string' },
       },
       additionalProperties: false,
     },
@@ -4095,7 +4143,7 @@ const TOOLS = [
   {
     name: 'audit_html',
     title: 'Audit an HTML file for accessibility',
-    description: 'Audit local HTML (<5MB) with axe-core, IBM Equal Access, and (when keyed) AI content rubric; reports canonical verificationState.',
+    description: 'Audit local HTML (<5MB) with axe-core + Equal Access (adds AI rubric only with Gemini key; for keyless AI review use pdf_remediate_agent_start).',
     inputSchema: {
       type: 'object',
       required: ['file_path'],
@@ -4218,10 +4266,11 @@ const TOOLS = [
     description: 'Background job for pdf_finalize_edited_html (supports MCP elicitation when confirmed_by is omitted). Returns jobId immediately; no AI model.',
     inputSchema: {
       type: 'object',
-      required: ['file_path', 'edited_html_path'],
+      required: ['file_path'],
       properties: {
         file_path: { type: 'string' },
         edited_html_path: { type: 'string' },
+        edited_html_parts: { type: 'array', minItems: 2, maxItems: 64, items: { type: 'string' } },
         confirmed_by: { type: 'string', minLength: 2, maxLength: 200 },
         note: { type: 'string', maxLength: 1000 },
         output_dir: { type: 'string' },
@@ -4238,13 +4287,14 @@ const TOOLS = [
   {
     name: 'pdf_finalize_edited_html',
     title: 'Finalize edited HTML',
-    description: 'Rebuild/verify tagged PDF (PDF/UA-1 or -2) from PDF + edited HTML (axe, Equal Access, coverage, veraPDF; optional mark_reviewed human sign-off; no AI).',
+    description: 'Fast no-AI tagged PDF rebuild from PDF + edited HTML (axe, Equal Access, veraPDF; skips AI score—use pdf_remediate_agent_start with edited_html_path for keyless AI review).',
     inputSchema: {
       type: 'object',
-      required: ['file_path', 'edited_html_path'],
+      required: ['file_path'],
       properties: {
         file_path: { type: 'string' },
         edited_html_path: { type: 'string' },
+        edited_html_parts: { type: 'array', minItems: 2, maxItems: 64, items: { type: 'string' } },
         confirmed_by: { type: 'string', minLength: 2, maxLength: 200 },
         note: { type: 'string', maxLength: 1000 },
         output_dir: { type: 'string' },
@@ -4375,13 +4425,19 @@ const TOOLS = [
       {
         name: 'pdf_remediate_agent_start',
         title: 'Start client-model run',
-        description: 'Start keyless client-model remediation (MCP sampling/createMessage or polling) for exactly one of file_path or dir_path; optional Kokoro/Piper narration.',
+        description: 'Keyless AI remediation or edited-HTML semantic review: YOU answer model/audit requests via polling or sampling (no Gemini key). Pass file_path or dir_path (+ optional edited_html_path).',
         inputSchema: {
           type: 'object',
           properties: Object.assign(
             {
               file_path: { type: 'string' },
               dir_path: { type: 'string' },
+              edited_html_path: { type: 'string' },
+              edited_html_parts: { type: 'array', minItems: 2, maxItems: 64, items: { type: 'string' } },
+              confirmed_by: { type: 'string', minLength: 2, maxLength: 200 },
+              note: { type: 'string', maxLength: 1000 },
+              report_path: { type: 'string' },
+              mark_reviewed: { type: 'boolean' },
               skip_existing: { type: 'boolean' },
               narration: { type: 'string', enum: ['none','accessible','natural'] },
               narration_voice: { type: 'string' },
@@ -4688,6 +4744,7 @@ const S_AUDIT = obj({
   score: S_NUM,
   summary: S_STR, documentLanguage: { type: ['string', 'null'] },
   isScanned: S_BOOL, hasSearchableText: S_BOOL, pageCount: { type: ['number', 'null'] },
+  hasVectorMath: S_BOOL,
   issueCounts: obj({ critical: S_NUM, serious: S_NUM, moderate: S_NUM, minor: S_NUM }),
   issues: { type: 'array', items: obj({ issue: S_STR, wcag: S_STR, severity: S_STR }) },
 });
@@ -4852,6 +4909,10 @@ const OUTPUT_SCHEMAS = {
     pageCount: { type: ['number', 'null'] }, isScanned: { type: ['boolean', 'null'] }, pageErrors: { type: ['number', 'null'] },
     unmappedGlyphRatio: { type: ['number', 'null'] },
     textLayerUsable: S_BOOL,
+    hasVectorMath: S_BOOL,
+    mathDensePages: { type: 'array', items: S_NUM },
+    mathFonts: { type: 'array', items: S_STR },
+    vectorFigurePages: { type: 'array', items: S_NUM },
   }, ['input', 'kind', 'characters']),
   detect_form_fields: obj({
     input: S_STR, count: S_NUM, unlabelled: S_NUM, blanks: { type: 'array' }, note: S_STR,
@@ -5359,17 +5420,23 @@ const TOOL_HANDLERS = {
       const inspected = Driver.NodeExporters.inspectBrailleExportNode({ html, assetsRoot: Driver.ASSETS_ROOT });
       if (inspected && inspected.supported) {
         const sum = inspected.omissionSummary || { hasOmissions: false, hasNonLatinOmissions: false, droppedCount: 0, scripts: [], recommendedAlternatives: [], warningText: '' };
+        const diacriticsSimplified = Number(sum.diacriticsSimplified) || 0;
+        const needsReview = Boolean(sum.hasOmissions || diacriticsSimplified > 0);
+        const warns = [];
+        if (sum.warningText) warns.push(sum.warningText);
+        if (diacriticsSimplified > 0 && sum.diacriticsNote && !warns.includes(sum.diacriticsNote)) warns.push(sum.diacriticsNote);
         return {
           input: htmlPath, output: null, format: 'brf', dryRun: true, bytes: 0, modelFree: true,
           grade: 1, code: 'ASCII-BRF',
           droppedCharacters: Number(sum.droppedCount) || 0,
+          diacriticsSimplified,
           droppedScripts: Array.isArray(sum.scripts) ? sum.scripts : [],
           nonLatinOmitted: Boolean(sum.hasNonLatinOmissions),
           omissionSummary: sum,
           recommendedAlternatives: Array.isArray(sum.recommendedAlternatives) ? sum.recommendedAlternatives : [],
-          reviewRequired: Boolean(sum.hasOmissions),
-          deliveryStatus: sum.hasOmissions ? 'review_required' : 'preview',
-          warnings: sum.warningText ? [sum.warningText] : [],
+          reviewRequired: needsReview,
+          deliveryStatus: needsReview ? 'review_required' : 'preview',
+          warnings: warns,
           note: 'Dry-run Braille omission inspection only; no .brf file was written. Review droppedScripts and omissionSummary before exporting.',
         };
       }
@@ -5405,15 +5472,21 @@ const TOOL_HANDLERS = {
     };
     if (format === 'brf') {
       const sum = out.omissionSummary || null;
+      const diacriticsSimplified = Number(sum && sum.diacriticsSimplified) || 0;
+      if (diacriticsSimplified > 0 && sum && sum.diacriticsNote && !res.warnings.includes(sum.diacriticsNote)) {
+        res.warnings.push(sum.diacriticsNote);
+      }
+      const needsReview = out.reviewRequired === true || out.droppedCharacters > 0 || diacriticsSimplified > 0;
       Object.assign(res, {
         grade: out.grade, code: out.code,
         droppedCharacters: out.droppedCharacters, sourceCharacters: out.sourceCharacters,
+        diacriticsSimplified,
         droppedScripts: Array.isArray(out.droppedScripts) ? out.droppedScripts : ((sum && Array.isArray(sum.scripts)) ? sum.scripts : []),
         nonLatinOmitted: out.nonLatinOmitted === true || Boolean(sum && sum.hasNonLatinOmissions),
         omissionSummary: sum,
         recommendedAlternatives: Array.isArray(out.recommendedAlternatives) ? out.recommendedAlternatives : ((sum && Array.isArray(sum.recommendedAlternatives)) ? sum.recommendedAlternatives : []),
-        reviewRequired: out.reviewRequired === true || out.droppedCharacters > 0,
-        deliveryStatus: out.droppedCharacters > 0 ? 'review_required' : (dryRun ? 'preview' : (out.deliveryStatus || 'generated')),
+        reviewRequired: needsReview,
+        deliveryStatus: needsReview ? 'review_required' : (dryRun ? 'preview' : (out.deliveryStatus || 'generated')),
         note: (dryRun ? 'Dry-run only; no .brf file was written. ' : '') + 'Uncontracted (Grade 1) braille. Most experienced braille readers expect contracted UEB (Grade 2), which this connector cannot produce — say so rather than implying this is the finished article. Have a certified transcriber review anything going to a student.',
       });
     } else {
@@ -5452,7 +5525,7 @@ const TOOL_HANDLERS = {
   },
 
   async generate_conformance_report(args) {
-    assertAllowedKeys(args, ['audit_json', 'verapdf_json', 'tagged_pdf', 'accessible_html', 'output_path', 'document_name'], 'arguments');
+    assertAllowedKeys(args, ['audit_json', 'verapdf_json', 'tagged_pdf', 'accessible_html', 'output_path', 'document_name', 'source_pdf', 'source_verapdf_json'], 'arguments');
     const auditPath = enforceAllowedRoot(path.resolve(String(args.audit_json || '')), 'arguments.audit_json');
     if (!fs.existsSync(auditPath)) throw invalidParams('arguments.audit_json does not exist: ' + auditPath);
     if (typeof args.output_path !== 'string' || !args.output_path.trim()) throw invalidParams('arguments.output_path is required');
@@ -5468,22 +5541,59 @@ const TOOL_HANDLERS = {
     const _num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
     const _ver = (audit && audit.verification) || {};
     const _axeIn = _ver.axe || (audit && audit.axe && typeof audit.axe === 'object' ? audit.axe : audit) || {};
+    const _rawLayoutChecks = (_axeIn.wcag22LayoutChecks && typeof _axeIn.wcag22LayoutChecks === 'object')
+      ? _axeIn.wcag22LayoutChecks
+      : ((_axeIn.layoutChecks && typeof _axeIn.layoutChecks === 'object') ? _axeIn.layoutChecks : null);
+    const _normalizedLayoutChecks = _rawLayoutChecks
+      ? Object.assign(
+          {
+            skipped: _rawLayoutChecks.skipped === false
+              ? false
+              : !(_rawLayoutChecks.status === 'passed' || _rawLayoutChecks.status === 'failed'),
+          },
+          _rawLayoutChecks
+        )
+      : null;
     const axeAudit = {
       score: _num(_axeIn.score) !== undefined ? _axeIn.score : _num(_axeIn.axeScore),
       totalViolations: _num(_axeIn.totalViolations) !== undefined ? _axeIn.totalViolations
         : (_num(_axeIn.violations) !== undefined ? _axeIn.violations : (Array.isArray(_axeIn.violations) ? _axeIn.violations.length : undefined)),
       totalIncomplete: _num(_axeIn.totalIncomplete) !== undefined ? _axeIn.totalIncomplete : _num(_axeIn.incomplete),
       violations: Array.isArray(_axeIn.violations) ? _axeIn.violations : [],
+      ...(_normalizedLayoutChecks ? { wcag22LayoutChecks: _normalizedLayoutChecks } : {}),
     };
     const _eaIn = _ver.equalAccess || (audit && audit.equalAccess) || null;
     const equalAccessAudit = _eaIn && _num(_eaIn.score) !== undefined ? {
       score: _eaIn.score, failViolations: _num(_eaIn.failViolations), potentialViolations: _num(_eaIn.potentialViolations),
       manualViolations: _num(_eaIn.manualViolations), reviewFindingCount: _num(_eaIn.reviewFindingCount),
+      ...(Array.isArray(_eaIn.reviewFindings) ? { reviewFindings: _eaIn.reviewFindings } : {}),
+      ...(Array.isArray(_eaIn.fails) ? { fails: _eaIn.fails } : {}),
     } : null;
     const _aiIn = _ver.ai || null;
-    const aiAudit = _aiIn && _num(_aiIn.score) !== undefined ? { score: _aiIn.score, issues: Array.isArray(_aiIn.issues) ? _aiIn.issues : undefined } : null;
+    const aiAudit = _aiIn && _num(_aiIn.score) !== undefined ? {
+      score: _aiIn.score,
+      issues: Array.isArray(_aiIn.issues) ? _aiIn.issues : [],
+      ...(_num(_aiIn.issueCount) !== undefined ? { issueCount: _aiIn.issueCount } : {}),
+      ...(_num(_aiIn.reviewIssueCount) !== undefined ? { reviewCount: _aiIn.reviewIssueCount, reviewIssueCount: _aiIn.reviewIssueCount } : {}),
+      ...(_num(_aiIn.passCount) !== undefined ? { passCount: _aiIn.passCount } : {}),
+      ...(_num(_aiIn.chunksAudited) !== undefined ? { chunksAudited: _aiIn.chunksAudited } : {}),
+      ...(_num(_aiIn.chunksRequested) !== undefined ? { chunksRequested: _aiIn.chunksRequested } : {}),
+      ...(_aiIn.partial === true ? { _partialAudit: true, partial: true } : {}),
+      ...(_aiIn.scoreDegraded === true ? { _scoreDegraded: true, scoreDegraded: true } : {}),
+    } : null;
+    const _aiComplete = !!(aiAudit && !aiAudit._partialAudit && !aiAudit._scoreDegraded && audit && audit.aiVerificationIncomplete !== true);
+    const _aiNotRunDeterministic = Boolean(
+      !aiAudit && (
+        (audit && audit.verificationChecks && audit.verificationChecks.ai && audit.verificationChecks.ai.status === 'not-run')
+        || (audit && audit.auditCoverage && audit.auditCoverage.configuredAuditorCap === 0 && audit.auditCoverage.requestedAuditors === 0)
+        || (audit && audit.personEdit && (!audit.verification || !audit.verification.ai))
+      )
+    );
     const _engineScores = [axeAudit.score, equalAccessAudit && equalAccessAudit.score].filter((s) => _num(s) !== undefined);
-    const afterScore = _num(audit && audit.afterScore) !== undefined ? audit.afterScore : (_engineScores.length ? Math.min(..._engineScores) : undefined);
+    const _detMin = _engineScores.length ? Math.min(..._engineScores) : undefined;
+    const afterScore = _num(audit && audit.afterScore) !== undefined
+      ? audit.afterScore
+      : (_aiComplete && _detMin !== undefined ? Math.min(aiAudit.score, _detMin) : (_aiComplete ? aiAudit.score : _detMin));
 
     let vera = null;
     if (args.verapdf_json !== undefined) {
@@ -5491,23 +5601,34 @@ const TOOL_HANDLERS = {
       if (!fs.existsSync(vp)) throw invalidParams('arguments.verapdf_json does not exist: ' + vp);
       try { vera = _readBoundedJsonFileSync(vp, 16 * 1024 * 1024, true); }
       catch (e) { throw invalidParams('arguments.verapdf_json is not readable JSON: ' + ((e && e.message) || e)); }
+    } else if (audit && audit.pdfUa && typeof audit.pdfUa === 'object' && !Array.isArray(audit.pdfUa) && typeof audit.pdfUa.compliant === 'boolean') {
+      // A -remediation-report.json already embeds the hash-bound veraPDF verdict in audit.pdfUa;
+      // validate it with the exact same fail-closed checks and byte-binding verification.
+      vera = audit.pdfUa;
+    } else if (audit && audit.heldTaggedPdf && audit.heldTaggedPdf.pdfUa && typeof audit.heldTaggedPdf.pdfUa === 'object' && !Array.isArray(audit.heldTaggedPdf.pdfUa) && typeof audit.heldTaggedPdf.pdfUa.compliant === 'boolean') {
+      // When the fail-closed coverage gate holds the tagged PDF pending human word-coverage confirmation,
+      // the hash-bound veraPDF verdict lives on audit.heldTaggedPdf.pdfUa (still SHA-256 bound to tagged_pdf below).
+      vera = audit.heldTaggedPdf.pdfUa;
+    }
+    if (vera !== null) {
+      const srcLabel = args.verapdf_json !== undefined ? 'arguments.verapdf_json' : 'arguments.audit_json.pdfUa';
       if (!vera || typeof vera !== 'object' || Array.isArray(vera)) {
-        throw invalidParams('arguments.verapdf_json must contain a JSON object');
+        throw invalidParams(srcLabel + ' must contain a JSON object');
       }
       if (typeof vera.compliant !== 'boolean') {
-        throw invalidParams('arguments.verapdf_json must include an explicit boolean compliant field');
+        throw invalidParams(srcLabel + ' must include an explicit boolean compliant field');
       }
       if (vera.failedRules !== undefined && !Array.isArray(vera.failedRules)) {
-        throw invalidParams('arguments.verapdf_json.failedRules must be an array when present');
+        throw invalidParams(srcLabel + '.failedRules must be an array when present');
       }
       if (vera.passedChecks !== undefined && (!Number.isSafeInteger(vera.passedChecks) || vera.passedChecks < 0)) {
-        throw invalidParams('arguments.verapdf_json.passedChecks must be a non-negative integer');
+        throw invalidParams(srcLabel + '.passedChecks must be a non-negative integer');
       }
       if (vera.failedChecks !== undefined && (!Number.isSafeInteger(vera.failedChecks) || vera.failedChecks < 0)) {
-        throw invalidParams('arguments.verapdf_json.failedChecks must be a non-negative integer');
+        throw invalidParams(srcLabel + '.failedChecks must be a non-negative integer');
       }
       if (vera.passedChecks !== undefined && vera.failedChecks !== undefined && (vera.passedChecks + vera.failedChecks <= 0)) {
-        throw invalidParams('arguments.verapdf_json reported zero checks');
+        throw invalidParams(srcLabel + ' reported zero checks');
       }
     }
     let accessibleHtml = '';
@@ -5593,17 +5714,99 @@ const TOOL_HANDLERS = {
         : 0,
     };
 
+    const _personEditIn = (audit && audit.personEdit && typeof audit.personEdit === 'object') ? audit.personEdit : null;
+    const _signOffIn = (_personEditIn && _personEditIn.humanReviewSignOff && typeof _personEditIn.humanReviewSignOff === 'object')
+      ? _personEditIn.humanReviewSignOff
+      : ((audit && audit.humanReviewSignOff && typeof audit.humanReviewSignOff === 'object') ? audit.humanReviewSignOff : null);
+    const _wordingCorrIn = (_personEditIn && Array.isArray(_personEditIn.wordingCorrections)) ? _personEditIn.wordingCorrections : null;
+    const _editedWithIn = (_personEditIn && Array.isArray(_personEditIn.editedWith))
+      ? _personEditIn.editedWith
+      : ((audit && Array.isArray(audit.editedWith)) ? audit.editedWith : null);
+
+    // Optional Before (Original Source PDF) baseline for plain-English "What Was Found -> Fixed & Why":
+    let sourceVera = null;
+    let sourcePdfName = null;
+    if (args.source_verapdf_json !== undefined) {
+      const svp = enforceAllowedRoot(path.resolve(String(args.source_verapdf_json)), 'arguments.source_verapdf_json');
+      if (!fs.existsSync(svp)) throw invalidParams('arguments.source_verapdf_json does not exist: ' + svp);
+      try { sourceVera = _readBoundedJsonFileSync(svp, 16 * 1024 * 1024, true); }
+      catch (e) { throw invalidParams('arguments.source_verapdf_json is not readable JSON: ' + ((e && e.message) || e)); }
+    } else if (args.source_pdf !== undefined) {
+      const sp = _requireFileOfType({ file_path: args.source_pdf }, /\.pdf$/i, '.pdf');
+      sourcePdfName = path.basename(sp);
+      try {
+        sourceVera = await withPdfUaSlot(null, null, () => validatePdfUaLocally(sp, null, null, veraProfile));
+      } catch (_) { sourceVera = null; }
+    } else if (audit && audit.sourcePdfUa && typeof audit.sourcePdfUa === 'object' && typeof audit.sourcePdfUa.compliant === 'boolean') {
+      sourceVera = audit.sourcePdfUa;
+    } else if (audit && typeof audit.input === 'string' && /\.pdf$/i.test(audit.input) && path.isAbsolute(audit.input)) {
+      try {
+        const sp = enforceAllowedRoot(path.resolve(audit.input), 'audit.input');
+        if (fs.existsSync(sp) && fs.statSync(sp).isFile()) {
+          sourcePdfName = path.basename(sp);
+          sourceVera = await withPdfUaSlot(null, null, () => validatePdfUaLocally(sp, null, null, veraProfile));
+        }
+      } catch (_) { sourceVera = null; }
+    }
+    const _sourceBaseline = sourceVera && typeof sourceVera.compliant === 'boolean'
+      ? { veraPdf: sourceVera, fileName: sourcePdfName || (audit && audit.input ? path.basename(String(audit.input)) : '') }
+      : null;
+
+    // Cryptographically re-bind accessibleHtml ONLY when its SHA-256 digest matches audit_json.
+    let _verificationHtmlBinding = null;
+    if (accessibleHtml) {
+      const _expectedHtmlSha = (audit && audit.verificationHtmlBinding && typeof audit.verificationHtmlBinding.digest === 'string' && /^[a-f0-9]{64}$/i.test(audit.verificationHtmlBinding.digest))
+        ? audit.verificationHtmlBinding.digest.toLowerCase()
+        : (audit && audit.contentCoverage && typeof audit.contentCoverage.htmlSha256 === 'string' && /^[a-f0-9]{64}$/i.test(audit.contentCoverage.htmlSha256)
+          ? audit.contentCoverage.htmlSha256.toLowerCase()
+          : null);
+      if (_expectedHtmlSha) {
+        const _htmlBytes = Buffer.from(accessibleHtml, 'utf8');
+        const _actualHtmlSha = sha256Bytes(_htmlBytes);
+        if (_actualHtmlSha === _expectedHtmlSha) {
+          _verificationHtmlBinding = {
+            version: 1,
+            algorithm: 'SHA-256',
+            digest: _actualHtmlSha,
+            utf8ByteLength: _htmlBytes.length,
+          };
+        }
+      }
+    }
+
     const html = await withSingleFlight('generate_conformance_report', () => getDriver().buildConformanceReport({
       fixResult: Object.assign({
         accessibleHtml,
         axeAudit,
         afterScore, beforeScore: _num(audit && audit.beforeScore) !== undefined ? audit.beforeScore : null,
-        _aiVerificationIncomplete: !aiAudit, // no AI verification in the input: the report must say so
-        verificationCoverage: { pdfUaSelfCheck: !!(vera || taggedPdfBase64) },
-      }, equalAccessAudit ? { secondEngineAudit: equalAccessAudit } : {}, aiAudit ? { verificationAudit: aiAudit } : {}),
+        _aiVerificationIncomplete: !_aiComplete,
+        _aiAuditNotRunDeterministic: _aiNotRunDeterministic,
+        _scoreIsBlended: Boolean(_aiComplete && _detMin !== undefined),
+        verificationCoverage: { pdfUaSelfCheck: (vera && vera.compliant === true) ? 'complete' : (vera ? 'failed' : (taggedPdfBase64 ? 'complete' : 'not-run')) },
+      },
+        _verificationHtmlBinding ? { verificationHtmlBinding: _verificationHtmlBinding } : {},
+        equalAccessAudit ? { secondEngineAudit: equalAccessAudit } : {},
+        aiAudit ? { verificationAudit: aiAudit } : {},
+        (audit && Verification.normalizeAiVisualQa(audit.aiVisualQa))
+          ? { aiVisualQa: Verification.normalizeAiVisualQa(audit.aiVisualQa) } : {},
+        (audit && audit.aiReviewTriage && typeof audit.aiReviewTriage === 'object' && Array.isArray(audit.aiReviewTriage.items))
+          ? { aiReviewTriage: audit.aiReviewTriage } : {},
+        (audit && audit.contentCoverage && typeof audit.contentCoverage === 'object') ? { contentCoverage: audit.contentCoverage } : {},
+        (audit && Array.isArray(audit.fidelityNotes)) ? { fidelityNotes: audit.fidelityNotes } : {},
+        (audit && typeof audit.taggedPdfExportMode === 'string')
+          ? { taggedPdfExportMode: audit.taggedPdfExportMode }
+          : (audit && audit.heldTaggedPdf && typeof audit.heldTaggedPdf.exportMode === 'string' ? { taggedPdfExportMode: audit.heldTaggedPdf.exportMode } : {}),
+        (_editedWithIn && _editedWithIn.length) ? { editedWith: _editedWithIn } : {},
+        _signOffIn ? { humanReviewSignOff: _signOffIn } : {},
+        (_wordingCorrIn && _wordingCorrIn.length) ? { factCorrections: _wordingCorrIn } : {},
+      ),
       auditResult: { score: null, summary: 'Source audit not performed by a triangulated auditor panel in this flow.', issues: [] },
-      pdfUa: vera ? { checks, summary, profile: veraProfile, standard: pdfUaName + ' (' + isoStandard + ')' } : null,
-      reportOpts: Object.assign({ fileName: args.document_name || path.basename(auditPath) }, vera ? { veraPdf: vera, pdfUaPart: veraProfile === 'ua2' ? 2 : 1 } : {}),
+      pdfUa: vera ? { checks, summary, profile: veraProfile, standard: pdfUaName + ' (' + isoStandard + ')', spec: pdfUaName + ' (' + isoStandard + ') — veraPDF' } : null,
+      reportOpts: Object.assign(
+        { fileName: args.document_name || path.basename(auditPath) },
+        vera ? { veraPdf: vera, pdfUaPart: veraProfile === 'ua2' ? 2 : 1 } : {},
+        _sourceBaseline ? { sourceBaseline: _sourceBaseline } : {},
+      ),
       taggedPdfBase64,
     }));
     authorizedWriteFileSync(outPath, html, 'utf8');
@@ -5721,6 +5924,11 @@ const TOOL_HANDLERS = {
     else if (out.kind === 'pdf' && junk) note = 'The text layer decodes mostly to unmapped glyph codes (' + Math.round(out.unmappedGlyphRatio * 100) + '% control or replacement characters): the fonts carry no ToUnicode map, so this text is not readable by assistive technology. Treat the PDF as image-only; the remediation tools rasterize the pages for the model and OCR them.';
     else if (out.kind === 'pdf' && out.isScanned === true) note = 'The text layer averages fewer than 50 characters per non-blank page across ' + pages + ': most of the content is probably in page images. This tool does not run OCR; the remediation tools do.';
     else if (out.pageErrors) note = out.pageErrors + ' page(s) failed to parse; their text is missing from this result.';
+    if (out.hasVectorMath === true && Array.isArray(out.mathDensePages) && out.mathDensePages.length) {
+      const mNote = 'Vector/font-rendered equations were detected on page(s) ' + out.mathDensePages.slice(0, 20).join(', ')
+        + '. Plain text extraction flattens fractions, scripts, and math glyphs — inspect these pages visually and emit data-allo-latex / MathML during remediation.';
+      note = note ? (note + ' ' + mNote) : mNote;
+    }
     return {
       input: filePath, output: dest, kind: out.kind,
       characters: out.text.length, method: out.method, error: out.error || undefined,
@@ -5730,6 +5938,10 @@ const TOOL_HANDLERS = {
       pageErrors: out.pageErrors === undefined ? null : out.pageErrors,
       unmappedGlyphRatio: out.unmappedGlyphRatio === undefined ? null : out.unmappedGlyphRatio,
       textLayerUsable: usable,
+      hasVectorMath: out.hasVectorMath === true,
+      mathDensePages: Array.isArray(out.mathDensePages) ? out.mathDensePages : [],
+      mathFonts: Array.isArray(out.mathFonts) ? out.mathFonts : [],
+      vectorFigurePages: Array.isArray(out.vectorFigurePages) ? out.vectorFigurePages : [],
       // Bounded so a 200-page extraction cannot blow the MCP payload; output_path gets it all.
       text: out.text.length > 20000 ? out.text.slice(0, 20000) + '\n…[truncated; pass output_path for the full text]' : out.text,
       note,
@@ -5969,7 +6181,11 @@ const TOOL_HANDLERS = {
       throw invalidParams('Nothing was written: ' + out.failed + ' of ' + out.results.length + ' operation(s) could not be applied. ' + lines.join(' | '));
     }
     const changes = out.results.map(({ index, op, id, summary, changed }) => ({ index, op, id, summary, changed }));
-    const common = { input: htmlPath, inputSha256: sha256, applied: out.applied, changes, words: out.words, headingSkips: out.headingSkips, warnings: out.warnings };
+    const editWarnings = Array.isArray(out.warnings) ? out.warnings.slice() : [];
+    if (out.applied > 0 && /data-allo-reviewed(?:=|\s|>)/i.test(html)) {
+      editWarnings.push('This document carried an earlier human review sign-off; re-verify and re-sign after these structural edits before publishing.');
+    }
+    const common = { input: htmlPath, inputSha256: sha256, applied: out.applied, changes, words: out.words, headingSkips: out.headingSkips, warnings: editWarnings };
     if (args.dry_run === true) return { ...common, dryRun: true, note: 'Dry run: nothing was written. These operations apply cleanly.' };
     if (out.applied === 0) return { ...common, note: 'Nothing needed changing, so nothing was written.' };
     let dest;
@@ -6413,7 +6629,7 @@ const TOOL_HANDLERS = {
   },
 
   async pdf_finalize_edited_html(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'edited_html_parts', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed'], 'arguments');
     const filePath = requirePdfPath(args);
     let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
     let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
@@ -6429,16 +6645,71 @@ const TOOL_HANDLERS = {
       throw invalidParams('arguments.export_mode must be original_layout or clean_rebuild');
     }
     const exportMode = args.export_mode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
-    if (typeof args.edited_html_path !== 'string' || !path.isAbsolute(args.edited_html_path) || !/\.html?$/i.test(args.edited_html_path)) {
-      throw invalidParams('arguments.edited_html_path must be the absolute path of an .html file');
+    const hasSingleHtml = args.edited_html_path !== undefined;
+    const hasPartHtmls = args.edited_html_parts !== undefined;
+    if (hasSingleHtml === hasPartHtmls) {
+      throw invalidParams('Pass exactly one of arguments.edited_html_path or arguments.edited_html_parts');
     }
-    const htmlPath = enforceAllowedRoot(path.resolve(args.edited_html_path), 'arguments.edited_html_path');
-    let htmlStat;
-    try { htmlStat = fs.statSync(htmlPath); } catch (_) { throw invalidParams('No file at ' + htmlPath); }
-    if (!htmlStat.isFile() || htmlStat.size < 20 || htmlStat.size > 25 * 1024 * 1024) throw invalidParams('arguments.edited_html_path must be a non-empty HTML file under 25MB');
-    const html = authorizedReadFileSync(htmlPath, 'utf8');
-    if (!/<(?:html|body|main)[\s>]/i.test(html)) throw invalidParams('That file does not look like an HTML document (no <html>, <body> or <main>).');
     const outDir = resolveOutputDir(args, filePath);
+    let htmlPath = null;
+    let html = '';
+    let stitchedPartsMeta = null;
+    let stitchStats = null;
+    if (hasPartHtmls) {
+      if (!Array.isArray(args.edited_html_parts) || args.edited_html_parts.length < 2 || args.edited_html_parts.length > 64) {
+        throw invalidParams('arguments.edited_html_parts must be an array of 2 to 64 absolute .html file paths');
+      }
+      let totalBytes = 0;
+      const partInputs = [];
+      const partMeta = [];
+      for (let pi = 0; pi < args.edited_html_parts.length; pi += 1) {
+        const rawP = args.edited_html_parts[pi];
+        if (typeof rawP !== 'string' || !path.isAbsolute(rawP) || !/\.html?$/i.test(rawP)) {
+          throw invalidParams('arguments.edited_html_parts[' + pi + '] must be the absolute path of an .html file');
+        }
+        const resolvedP = enforceAllowedRoot(path.resolve(rawP), 'arguments.edited_html_parts[' + pi + ']');
+        let st;
+        try { st = fs.statSync(resolvedP); } catch (_) { throw invalidParams('No file at ' + resolvedP); }
+        if (!st.isFile() || st.size < 20 || st.size > 25 * 1024 * 1024) {
+          throw invalidParams('arguments.edited_html_parts[' + pi + '] must be a non-empty HTML file under 25MB');
+        }
+        totalBytes += st.size;
+        if (totalBytes > 25 * 1024 * 1024) {
+          throw invalidParams('Combined arguments.edited_html_parts size exceeds 25MB limit');
+        }
+        const content = authorizedReadFileSync(resolvedP, 'utf8');
+        if (!/<(?:html|body|main)[\s>]/i.test(content)) {
+          throw invalidParams('arguments.edited_html_parts[' + pi + '] does not look like an HTML document');
+        }
+        partInputs.push({ html: content, label: path.basename(resolvedP) });
+        partMeta.push({ file: path.basename(resolvedP), sha256: sha256Bytes(Buffer.from(content, 'utf8')) });
+      }
+      const stitched = await getDriver().stitchHtmlSections({
+        parts: partInputs,
+        signal: ctx && ctx.signal,
+        onLog: ctx && ctx.onProgress,
+      });
+      if (!stitched || !stitched.ok || typeof stitched.html !== 'string') {
+        throw new Error('Could not stitch edited_html_parts into a single accessible HTML document.');
+      }
+      html = stitched.html;
+      stitchStats = stitched.stats || null;
+      stitchedPartsMeta = partMeta;
+      fs.mkdirSync(outDir, { recursive: true });
+      const stitchStem = path.basename(filePath).replace(/\.pdf$/i, '') + '-stitched';
+      htmlPath = claimOutputPath(outDir, stitchStem, '.html');
+      fs.writeFileSync(htmlPath, html, 'utf8');
+    } else {
+      if (typeof args.edited_html_path !== 'string' || !path.isAbsolute(args.edited_html_path) || !/\.html?$/i.test(args.edited_html_path)) {
+        throw invalidParams('arguments.edited_html_path must be the absolute path of an .html file');
+      }
+      htmlPath = enforceAllowedRoot(path.resolve(args.edited_html_path), 'arguments.edited_html_path');
+      let htmlStat;
+      try { htmlStat = fs.statSync(htmlPath); } catch (_) { throw invalidParams('No file at ' + htmlPath); }
+      if (!htmlStat.isFile() || htmlStat.size < 20 || htmlStat.size > 25 * 1024 * 1024) throw invalidParams('arguments.edited_html_path must be a non-empty HTML file under 25MB');
+      html = authorizedReadFileSync(htmlPath, 'utf8');
+      if (!/<(?:html|body|main)[\s>]/i.test(html)) throw invalidParams('That file does not look like an HTML document (no <html>, <body> or <main>).');
+    }
     const sourceSha256 = await sha256File(filePath);
     // An earlier run's report for THIS PDF lets the result credit what that run took out on purpose.
     let furnitureTexts = null, derivedFrom = null, scanReading = null;
@@ -6497,7 +6768,7 @@ const TOOL_HANDLERS = {
     // Elicit human confirmation ONLY after file, HTML, root, option, edit-history, and report checks pass.
     // When mark_reviewed is true and the client supports elicitation, ALWAYS elicit explicit confirmation
     // (unless this is a background job already confirmed in pdf_finalize_edited_html_start).
-    const needElicit = canUseClientElicitation(ctx) && !(ctx && ctx.jobRun === true)
+    const needElicit = canUseClientElicitation(ctx) && !(ctx && (ctx.jobRun === true || ctx.agentRun === true))
       && (markReviewedFlag || !confirmedBy || confirmedBy.length < 2);
     if (needElicit) {
       const elicited = await elicitHumanConfirmation({
@@ -6515,6 +6786,9 @@ const TOOL_HANDLERS = {
       if (!note && elicited.note) note = elicited.note;
     }
     if (confirmedBy.length < 2 || confirmedBy.length > 200) throw invalidParams('arguments.confirmed_by must name the person who edited and approved the accessible version (2-200 characters)');
+    if (markReviewedFlag && _looksLikeNonHumanReviewerName(confirmedBy)) {
+      throw invalidParams('arguments.confirmed_by ("' + confirmedBy + '") looks like an AI, tool, or pilot placeholder rather than a real person\'s name. Leave mark_reviewed false (default) when preparing drafts for a communications team or human reviewer; only set mark_reviewed: true after a real named person completes the review.');
+    }
 
     // If mark_reviewed is true, stamp the "Reviewed by a person" footer + synchronous SHA-256 digest
     // BEFORE running axe-core, Equal Access, tagging, and manifest hashing so every hash binds to the exact reviewed bytes.
@@ -6553,19 +6827,25 @@ const TOOL_HANDLERS = {
     }
     const finalHtmlSha256 = sha256Bytes(Buffer.from(finalHtml, 'utf8'));
     const validateUa = args.validate_ua !== false;
+    const hasModelBridge = !!(ctx && typeof ctx.modelBridge === 'function');
     // A distinct options digest keeps this result from ever being taken for the completion of a remediation of the same PDF.
     const compatibility = {
       inputSha256: sourceSha256,
-      optionsSha256: jsonSha256({ kind: 'finalize-edited-html', htmlSha256: finalHtmlSha256, validateUa, ...(markReviewedFlag ? { markReviewed: true } : {}), ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}), ...(exportMode === 'clean_rebuild' ? { exportMode: 'clean_rebuild' } : {}), scanReadingSha256: scanReading ? scanReading.sha256 : null }),
+      optionsSha256: jsonSha256({ kind: hasModelBridge ? 'finalize-edited-html-agent-review' : 'finalize-edited-html', htmlSha256: finalHtmlSha256, validateUa, ...(markReviewedFlag ? { markReviewed: true } : {}), ...(pdfuaPart === 2 ? { pdfuaPart: 2 } : {}), ...(exportMode === 'clean_rebuild' ? { exportMode: 'clean_rebuild' } : {}), scanReadingSha256: scanReading ? scanReading.sha256 : null }),
       engineSha256: checkpointEngineDigest(),
     };
-    const flight = ctx && ctx.jobRun === true ? (name, fn) => fn() : withSingleFlight;
+    const flight = (ctx && (ctx.jobRun === true || ctx.agentRun === true)) ? (name, fn) => fn() : withSingleFlight;
     return flight('pdf_finalize_edited_html', async () => {
       const onLog = (ctx && ctx.onProgress) || null;
       const signal = ctx && ctx.signal;
       let out;
       try {
-        out = await getDriver().finalizeEdited({ filePath, editedHtml: finalHtml, pdfuaPart, exportMode, pdfSubject, wordingCorrections, furnitureTexts, reviewer: confirmedBy, scanReading: scanReading ? scanReading.reading : null, onLog, signal });
+        out = await getDriver().finalizeEdited({
+          filePath, editedHtml: finalHtml, pdfuaPart, exportMode, pdfSubject, wordingCorrections, furnitureTexts,
+          reviewer: confirmedBy, scanReading: scanReading ? scanReading.reading : null,
+          ...(hasModelBridge ? { modelBridge: ctx.modelBridge } : {}),
+          onLog, signal,
+        });
       } catch (e) {
         // Say what these two refusals mean, keeping the code first for a program reading the message.
         const msg = String((e && e.message) || e);
@@ -6580,6 +6860,8 @@ const TOOL_HANDLERS = {
       const personEdit = {
         confirmedBy, ...(note ? { note } : {}), at: new Date().toISOString(),
         editedHtmlFile: path.basename(htmlPath), editedHtmlSha256: htmlSha256,
+        ...(stitchedPartsMeta ? { stitchedParts: stitchedPartsMeta } : {}),
+        ...(stitchStats ? { stitchStats } : {}),
         ...(finalHtmlSha256 !== htmlSha256 ? { reviewedHtmlSha256: finalHtmlSha256 } : {}),
         ...(derivedFrom ? { derivedFrom } : {}),
         ...(editHistory ? { editedWith: editHistory } : {}),
@@ -6587,23 +6869,44 @@ const TOOL_HANDLERS = {
         ...(humanReviewSignOff ? { humanReviewSignOff } : {}),
         ...(scanReading && Array.isArray(out.fidelityNotes) && out.fidelityNotes.some((n) => n && n.kind === 'scanEdit')
           ? { scanReading: { file: path.basename(scanReading.file), sha256: scanReading.sha256, pages: scanReading.reading.pages.length, method: scanReading.reading.method } } : {}),
-        basis: 'As stated to AlloFlow; not verified by it. The AI review was not repeated on the edits.',
+        basis: hasModelBridge && out.aiVerificationIncomplete !== true
+          ? 'Reviewed with host-agent AI semantic audit (keyless agent-bridge), axe-core, IBM Equal Access, source coverage, and PDF checks. Human review attestation recorded as stated to AlloFlow; not a certification of conformance.'
+          : 'As stated to AlloFlow; not verified by it. The AI review was not repeated on the edits.',
       };
       const stem = path.basename(filePath).replace(/\.pdf$/i, '') + '-reviewed';
       return writeRunArtifacts({ filePath, outDir, opts: { validateUa, pdfuaPart }, out, compatibility, job: null, signal, onLog, stemOverride: stem, personEdit });
     });
   },
   async pdf_finalize_edited_html_start(args, ctx) {
-    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed'], 'arguments');
+    assertAllowedKeys(args, ['file_path', 'edited_html_path', 'edited_html_parts', 'confirmed_by', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed'], 'arguments');
     const filePath = requirePdfPath(args);
     let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
     let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
     if (args.confirmed_by !== undefined && (confirmedBy.length < 2 || confirmedBy.length > 200)) {
       throw invalidParams('arguments.confirmed_by must name the person who edited and approved the accessible version (2-200 characters)');
     }
-    if (typeof args.edited_html_path !== 'string' || !path.isAbsolute(args.edited_html_path) || !/\.html?$/i.test(args.edited_html_path)) throw invalidParams('arguments.edited_html_path must be the absolute path of an .html file');
-    const htmlPath = enforceAllowedRoot(path.resolve(args.edited_html_path), 'arguments.edited_html_path');
-    if (!fs.existsSync(htmlPath)) throw invalidParams('No file at ' + args.edited_html_path);
+    const hasSingleHtml = args.edited_html_path !== undefined;
+    const hasPartHtmls = args.edited_html_parts !== undefined;
+    if (hasSingleHtml === hasPartHtmls) throw invalidParams('Pass exactly one of arguments.edited_html_path or arguments.edited_html_parts');
+    let htmlPath = null;
+    let htmlLabel = '';
+    if (hasPartHtmls) {
+      if (!Array.isArray(args.edited_html_parts) || args.edited_html_parts.length < 2 || args.edited_html_parts.length > 64) {
+        throw invalidParams('arguments.edited_html_parts must be an array of 2 to 64 absolute .html file paths');
+      }
+      for (let pi = 0; pi < args.edited_html_parts.length; pi += 1) {
+        const rawP = args.edited_html_parts[pi];
+        if (typeof rawP !== 'string' || !path.isAbsolute(rawP) || !/\.html?$/i.test(rawP)) throw invalidParams('arguments.edited_html_parts[' + pi + '] must be the absolute path of an .html file');
+        const resolvedP = enforceAllowedRoot(path.resolve(rawP), 'arguments.edited_html_parts[' + pi + ']');
+        if (!fs.existsSync(resolvedP)) throw invalidParams('No file at ' + rawP);
+      }
+      htmlLabel = args.edited_html_parts.length + ' stitched HTML section(s)';
+    } else {
+      if (typeof args.edited_html_path !== 'string' || !path.isAbsolute(args.edited_html_path) || !/\.html?$/i.test(args.edited_html_path)) throw invalidParams('arguments.edited_html_path must be the absolute path of an .html file');
+      htmlPath = enforceAllowedRoot(path.resolve(args.edited_html_path), 'arguments.edited_html_path');
+      if (!fs.existsSync(htmlPath)) throw invalidParams('No file at ' + args.edited_html_path);
+      htmlLabel = path.basename(htmlPath);
+    }
     if (args.validate_ua !== undefined && typeof args.validate_ua !== 'boolean') throw invalidParams('arguments.validate_ua must be a boolean');
     if (args.mark_reviewed !== undefined && typeof args.mark_reviewed !== 'boolean') throw invalidParams('arguments.mark_reviewed must be a boolean');
     const markReviewedFlag = args.mark_reviewed === true;
@@ -6612,14 +6915,16 @@ const TOOL_HANDLERS = {
       throw invalidParams('arguments.export_mode must be original_layout or clean_rebuild');
     }
     const exportMode = args.export_mode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout';
-    try {
-      const startHtml = authorizedReadFileSync(htmlPath, 'utf8');
-      const startHistory = loadEditHistory(htmlPath, sha256Bytes(Buffer.from(startHtml, 'utf8')), null);
-      if (startHistory && Array.isArray(startHistory.personWordingCorrections) && startHistory.personWordingCorrections.length > 0 && exportMode !== 'clean_rebuild') {
-        throw invalidParams('This HTML has ' + startHistory.personWordingCorrections.length + ' wording correction(s) made by a person. Original-layout PDF export cannot reflect changed words — re-run with export_mode: "clean_rebuild".');
+    if (htmlPath) {
+      try {
+        const startHtml = authorizedReadFileSync(htmlPath, 'utf8');
+        const startHistory = loadEditHistory(htmlPath, sha256Bytes(Buffer.from(startHtml, 'utf8')), null);
+        if (startHistory && Array.isArray(startHistory.personWordingCorrections) && startHistory.personWordingCorrections.length > 0 && exportMode !== 'clean_rebuild') {
+          throw invalidParams('This HTML has ' + startHistory.personWordingCorrections.length + ' wording correction(s) made by a person. Original-layout PDF export cannot reflect changed words — re-run with export_mode: "clean_rebuild".');
+        }
+      } catch (e) {
+        if (e && e.code === -32602) throw e;
       }
-    } catch (e) {
-      if (e && e.code === -32602) throw e;
     }
     const outDir = resolveOutputDir(args, filePath);
     if (canUseClientElicitation(ctx) && (markReviewedFlag || !confirmedBy || confirmedBy.length < 2)) {
@@ -6628,8 +6933,8 @@ const TOOL_HANDLERS = {
           ? 'Confirm human review sign-off and start background finalization'
           : 'Start background finalization of edited accessible HTML into tagged PDF',
         details: markReviewedFlag
-          ? ('Confirm you have read the entire document (' + path.basename(htmlPath) + ') and checked it against ' + path.basename(filePath) + ', and want to stamp "Reviewed by a person" on the HTML and PDF.')
-          : ('Confirm you reviewed and approved the structural edits in ' + path.basename(htmlPath) + ' for ' + path.basename(filePath) + '.'),
+          ? ('Confirm you have read the entire document (' + htmlLabel + ') and checked it against ' + path.basename(filePath) + ', and want to stamp "Reviewed by a person" on the HTML and PDF.')
+          : ('Confirm you reviewed and approved the structural edits in ' + htmlLabel + ' for ' + path.basename(filePath) + '.'),
         signal: ctx && ctx.signal,
         ctx,
       });
@@ -6638,8 +6943,11 @@ const TOOL_HANDLERS = {
       if (!note && elicited.note) note = elicited.note;
     }
     if (confirmedBy.length < 2 || confirmedBy.length > 200) throw invalidParams('arguments.confirmed_by must name the person who edited and approved the accessible version (2-200 characters)');
+    if (markReviewedFlag && _looksLikeNonHumanReviewerName(confirmedBy)) {
+      throw invalidParams('arguments.confirmed_by ("' + confirmedBy + '") looks like an AI, tool, or pilot placeholder rather than a real person\'s name. Leave mark_reviewed false (default) when preparing drafts for a communications team or human reviewer; only set mark_reviewed: true after a real named person completes the review.');
+    }
     const stored = {};
-    for (const k of ['file_path', 'edited_html_path', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed']) if (args[k] !== undefined) stored[k] = args[k];
+    for (const k of ['file_path', 'edited_html_path', 'edited_html_parts', 'note', 'output_dir', 'report_path', 'validate_ua', 'pdfua_part', 'export_mode', 'mark_reviewed']) if (args[k] !== undefined) stored[k] = args[k];
     stored.confirmed_by = confirmedBy;
     if (note) stored.note = note;
     const execution = storedExecution(
@@ -6888,20 +7196,103 @@ const TOOL_HANDLERS = {
     return { ok: true, jobId: job.jobId, status: job.status, wasRunning, killedRun };
   },
 
-  pdf_remediate_agent_start(args) {
-    assertAllowedKeys(args, ['file_path','dir_path','skip_existing','effort','narration','narration_voice','narration_provider','narration_language','readalong_epub','repeat_table_headers','output_dir','target_score','fix_passes','polish_passes','tagged_pdf','auto_continue','auto_continue_rounds','validate_ua','pdfua_part','export_mode','ocr_language','page_range','max_run_minutes'], 'arguments');
+  async pdf_remediate_agent_start(args, ctx) {
+    assertAllowedKeys(args, ['file_path','dir_path','edited_html_path','edited_html_parts','confirmed_by','note','report_path','mark_reviewed','skip_existing','effort','narration','narration_voice','narration_provider','narration_language','readalong_epub','repeat_table_headers','output_dir','target_score','fix_passes','polish_passes','tagged_pdf','auto_continue','auto_continue_rounds','validate_ua','pdfua_part','export_mode','ocr_language','page_range','max_run_minutes'], 'arguments');
     if (!!args.file_path === !!args.dir_path) throw invalidParams('Pass exactly one of file_path or dir_path');
+    if (args.edited_html_path !== undefined && args.edited_html_parts !== undefined) throw invalidParams('Pass only one of edited_html_path or edited_html_parts');
     if(args.skip_existing !== undefined && typeof args.skip_existing !== 'boolean')throw invalidParams('skip_existing must be a boolean');
-    const files = args.dir_path ? listBatchInputs(args.dir_path, BATCH_LIMIT_REMEDIATE, 'keyless remediation').files : [requireDocPath(args)];
+    let editedFinalize = null;
+    let files;
+    if (args.edited_html_path !== undefined || args.edited_html_parts !== undefined) {
+      if (args.dir_path) throw invalidParams('edited_html_path / edited_html_parts requires file_path (a single PDF), not dir_path');
+      if (args.page_range !== undefined && args.edited_html_parts !== undefined) throw invalidParams('edited_html_parts stitches full-document sections and cannot be combined with page_range');
+      const pdfFile = requirePdfPath(args);
+      let htmlPath = null;
+      let resolvedParts = null;
+      let htmlLabel = '';
+      if (args.edited_html_parts !== undefined) {
+        if (!Array.isArray(args.edited_html_parts) || args.edited_html_parts.length < 2 || args.edited_html_parts.length > 64) {
+          throw invalidParams('arguments.edited_html_parts must be an array of 2 to 64 absolute .html file paths');
+        }
+        resolvedParts = [];
+        for (let pi = 0; pi < args.edited_html_parts.length; pi += 1) {
+          const rawP = args.edited_html_parts[pi];
+          if (typeof rawP !== 'string' || !path.isAbsolute(rawP) || !/\.html?$/i.test(rawP)) throw invalidParams('arguments.edited_html_parts[' + pi + '] must be the absolute path of an .html file');
+          const rp = enforceAllowedRoot(path.resolve(rawP), 'arguments.edited_html_parts[' + pi + ']');
+          if (!fs.existsSync(rp)) throw invalidParams('No file at ' + rawP);
+          resolvedParts.push(rp);
+        }
+        htmlLabel = resolvedParts.length + ' stitched HTML section(s)';
+      } else {
+        if (typeof args.edited_html_path !== 'string' || !path.isAbsolute(args.edited_html_path) || !/\.html?$/i.test(args.edited_html_path)) {
+          throw invalidParams('arguments.edited_html_path must be the absolute path of an .html file');
+        }
+        htmlPath = enforceAllowedRoot(path.resolve(args.edited_html_path), 'arguments.edited_html_path');
+        if (!fs.existsSync(htmlPath)) throw invalidParams('No file at ' + args.edited_html_path);
+        htmlLabel = path.basename(htmlPath);
+      }
+      if (args.mark_reviewed !== undefined && typeof args.mark_reviewed !== 'boolean') throw invalidParams('arguments.mark_reviewed must be a boolean');
+      const markReviewed = args.mark_reviewed === true;
+      let confirmedBy = typeof args.confirmed_by === 'string' ? args.confirmed_by.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim() : '';
+      let note = typeof args.note === 'string' ? args.note.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 1000) : '';
+      if (args.confirmed_by !== undefined && (confirmedBy.length < 2 || confirmedBy.length > 200)) {
+        throw invalidParams('arguments.confirmed_by must be 2-200 characters');
+      }
+      if (markReviewed && canUseClientElicitation(ctx)) {
+        const elicited = await elicitHumanConfirmation({
+          actionLabel: 'Confirm human review sign-off and start keyless AI semantic review',
+          details: 'Confirm you have read ' + htmlLabel + ' against ' + path.basename(pdfFile) + ' and want to stamp "Reviewed by a person" on the finalized outputs.',
+          signal: ctx && ctx.signal,
+          ctx,
+        });
+        if (!elicited || !elicited.approved) throw invalidParams('Finalization cancelled: confirmation prompt was declined.');
+        confirmedBy = elicited.confirmedBy;
+        if (!note && elicited.note) note = elicited.note;
+      }
+      if (markReviewed && (confirmedBy.length < 2 || confirmedBy.length > 200)) {
+        throw invalidParams('arguments.confirmed_by must name the person who reviewed the document (2-200 characters) when mark_reviewed is true');
+      }
+      if (markReviewed && _looksLikeNonHumanReviewerName(confirmedBy)) {
+        throw invalidParams('arguments.confirmed_by ("' + confirmedBy + '") looks like an AI, tool, or pilot placeholder rather than a real person\'s name. Leave mark_reviewed false (default) when preparing drafts for a communications team or human reviewer; only set mark_reviewed: true after a real named person completes the review.');
+      }
+      if (!confirmedBy) confirmedBy = 'Keyless host-agent semantic review';
+      let reportPath = null;
+      if (args.report_path !== undefined) {
+        if (typeof args.report_path !== 'string' || !path.isAbsolute(args.report_path) || !/-remediation-report(-\d+)?\.json$/i.test(args.report_path)) {
+          throw invalidParams('arguments.report_path must be the absolute path of a <name>-remediation-report.json');
+        }
+        reportPath = enforceAllowedRoot(path.resolve(args.report_path), 'arguments.report_path');
+      }
+      files = [pdfFile];
+      editedFinalize = {
+        ...(resolvedParts ? { editedHtmlParts: resolvedParts } : { editedHtmlPath: htmlPath }),
+        confirmedBy,
+        ...(note ? { note } : {}),
+        ...(reportPath ? { reportPath } : {}),
+        markReviewed,
+        exportMode: args.export_mode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout',
+        pdfuaPart: args.pdfua_part === 2 ? 2 : 1,
+        validateUa: args.validate_ua !== false,
+      };
+    } else {
+      files = args.dir_path ? listBatchInputs(args.dir_path, BATCH_LIMIT_REMEDIATE, 'keyless remediation').files : [requireDocPath(args)];
+    }
     const opts = Object.assign(validateRemediateOptions(args), validateNarrationOptions(args), { modelTransport: 'agent-bridge' });
     const maxRunMinutes = optionalBoundedNumber(args, 'max_run_minutes', 1, 180);
     opts.maxRunMinutes = maxRunMinutes === undefined ? Math.max(60, opts.maxRunMinutes) : maxRunMinutes;
     const outDir = resolveOutputDir(args, files[0]);
     if(busyWith)throw invalidParams('A run is already in progress' + (busyWith === 'pdf_remediate_agent' && agentRun ? ' (run_id ' + agentRun.runId + '; continue it with remediation_agent_requests)' : ' (' + busyWith + ')') + '. Continue its requests or cancel it before starting another.');
     fs.mkdirSync(outDir, { recursive: true });
-    agentRun = startAgentRun(files[0], outDir, opts, { files, skipExisting: args.skip_existing === true || (!!args.dir_path && args.skip_existing !== false) });
+    agentRun = startAgentRun(files[0], outDir, opts, {
+      files,
+      skipExisting: args.skip_existing === true || (!!args.dir_path && args.skip_existing !== false),
+      ...(editedFinalize ? { editedFinalize } : {}),
+    });
     return { runId: agentRun.runId, status: 'running', modelTransport: 'agent-bridge',
-      note: 'Use remediation_agent_requests and answer the pending requests until terminal. Folder files run sequentially. After restart use remediation_agent_resume; verified completed files are reused. Optional narration uses local Kokoro/Piper and may download public dependencies.' };
+      ...(editedFinalize ? { mode: 'edited-html-semantic-review' } : {}),
+      note: editedFinalize
+        ? 'Edited-HTML semantic review started: poll remediation_agent_requests and answer the WCAG 2.2 AA semantic audit rubric prompt(s) yourself so the report receives a complete AI semantic review, verified Content Audit Score, and veraPDF-checked tagged PDF.'
+        : 'Use remediation_agent_requests and answer the pending requests until terminal. Folder files run sequentially. After restart use remediation_agent_resume; verified completed files are reused. Optional narration uses local Kokoro/Piper and may download public dependencies.' };
   },
   async document_narration_preflight(args, ctx) {
     assertAllowedKeys(args,['file_path','dir_path','narration','narration_voice','narration_provider','narration_language','repeat_table_headers'],'arguments');
@@ -6953,7 +7344,23 @@ const TOOL_HANDLERS = {
     const opts=Object.assign(validateRemediateOptions(args2),validateNarrationOptions({narration:old.narration,narration_voice:old.narrationVoice,narration_provider:old.narrationProvider,narration_language:old.narrationLanguage,readalong_epub:old.readalongEpub,repeat_table_headers:old.repeatTableHeaders===true}),
       {modelTransport:'agent-bridge',maxRunMinutes:Math.min(180,Math.max(1,Number(old.maxRunMinutes)||60))});
     fs.mkdirSync(outDir,{recursive:true});
-    agentRun=startAgentRun(files[0],outDir,opts,{files,narrationOnly:record.workflow.narrationOnly===true,skipExisting:true,resumeId:record.runId});
+    let editedFinalize = null;
+    if (record.workflow && record.workflow.editedFinalize && typeof record.workflow.editedFinalize === 'object') {
+      const ef = record.workflow.editedFinalize;
+      const htmlPath = enforceAllowedRoot(path.resolve(String(ef.editedHtmlPath || '')), 'saved edited_html_path');
+      const reportPath = ef.reportPath ? enforceAllowedRoot(path.resolve(String(ef.reportPath)), 'saved report_path') : null;
+      editedFinalize = {
+        editedHtmlPath: htmlPath,
+        confirmedBy: String(ef.confirmedBy || 'Keyless host-agent semantic review').slice(0, 200),
+        ...(ef.note ? { note: String(ef.note).slice(0, 1000) } : {}),
+        ...(reportPath ? { reportPath } : {}),
+        markReviewed: ef.markReviewed === true,
+        exportMode: ef.exportMode === 'clean_rebuild' ? 'clean_rebuild' : 'original_layout',
+        pdfuaPart: ef.pdfuaPart === 2 ? 2 : 1,
+        validateUa: ef.validateUa !== false,
+      };
+    }
+    agentRun=startAgentRun(files[0],outDir,opts,{files,narrationOnly:record.workflow.narrationOnly===true,skipExisting:true,resumeId:record.runId,...(editedFinalize?{editedFinalize}:{})});
     return {runId:agentRun.runId,status:'running',note:'Resumed. Hash-verified completed documents and audio sections are reused; requests the unfinished document already asked are answered from saved replies when unchanged.'};
   },
   async remediation_agent_respond_batch(args, ctx) {
@@ -7216,6 +7623,15 @@ function canUseClientElicitation(ctx) {
   return Boolean(CLIENT_CAPABILITIES && CLIENT_CAPABILITIES.elicitation && canSendServerRequest());
 }
 
+// Round 12 (Upgrade #57): Guardrail preventing AI agents or pilot scripts from accidentally
+// stamping "Reviewed by a person (...)" with a synthetic/bot/pilot/tool name when preparing drafts
+// for a human communications team. Real person names pass; AI/tool/pilot placeholders are rejected.
+function _looksLikeNonHumanReviewerName(name) {
+  const s = String(name || '').trim();
+  if (!s) return true;
+  return /\b(ai|bot|agent|assistant|claude|gemini|gpt|chatgpt|llm|alloflow|antigravity|pilot|automated|automation|system|script|placeholder|synthetic|model|unknown|tbd|n\/a)\b/i.test(s);
+}
+
 async function elicitHumanConfirmation({ actionLabel, details, signal, ctx }) {
   if (!canUseClientElicitation(ctx)) return null;
   const res = await sendServerRequest('elicitation/create', {
@@ -7386,7 +7802,8 @@ async function handleRequest(msg, session) {
           "AlloFlow local document-remediation connector.",
           "Call remediation_capabilities first, follow onboarding, and inspect dataHandling before opening a document.",
           "A false fullAiPipelineReady does not disable keyless tools. offlineToolNames make no external network request; publicDependencyDownloadToolNames fetch software dependencies but do not intentionally send document content.",
-          "For full remediation default to pdf_remediate_agent_start with file_path or dir_path: YOUR model answers requests, without a Gemini key. Use effort: thorough when the user requests the strongest result. Loop requests/respond_batch automatically; find saved runs with remediation_agent_runs and resume interrupted runs with remediation_agent_resume. Use document_narration_preflight before large audio jobs to check content coverage, languages, settings and reusable clips locally. Review contentCoverage issues; never treat a completed run as proof of source fidelity. Optional narration: accessible (structure announced) or natural uses local Kokoro/Piper. Use Gemini jobs only when that provider is selected and authorized.",
+          "KEYLESS AI WORKFLOW (no Gemini key): YOU (the host model) ARE the AI remediator AND the AI semantic reviewer! Default to pdf_remediate_agent_start: pass file_path or dir_path for full remediation, OR pass file_path + edited_html_path to run YOUR AI semantic accessibility review + axe-core + Equal Access + tagged PDF export on already-edited HTML so the Accessibility Check Report gets a complete AI semantic review and a verified Content Audit Score (never leaving AI semantic review unavailable). Loop remediation_agent_requests / remediation_agent_respond_batch autonomously until completed. Reserve pdf_finalize_edited_html for fast no-AI deterministic re-exports where skipping the AI semantic score is explicitly intended.",
+          "Use effort: thorough when the user requests the strongest result; find saved runs with remediation_agent_runs and resume interrupted runs with remediation_agent_resume. Use document_narration_preflight before large audio jobs to check content coverage, languages, settings and reusable clips locally. Review contentCoverage issues; never treat a completed run as proof of source fidelity. Optional narration: accessible (structure announced) or natural uses local Kokoro/Piper. Use Gemini jobs only when that provider is selected and authorized.",
           "For synchronous long runs, send _meta.progressToken for progress and notifications/cancelled to stop the request.",
           "A bundled alloflow-pdf-remediation skill supplies the safe tool sequence and honesty-reporting rules to clients that support MCP skill import.",
         ].join(' ')      });

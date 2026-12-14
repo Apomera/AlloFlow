@@ -40,6 +40,21 @@
   var DEFAULT_MAX_BYTES = 50 * 1024 * 1024;
   var NONCE_RE = /^[A-Za-z0-9_-]{8,128}$/;
 
+  function tr(key, fallback, translateFn, winRef) {
+    var fn = typeof translateFn === 'function'
+      ? translateFn
+      : (winRef && typeof winRef.__alloT === 'function'
+        ? winRef.__alloT
+        : (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null));
+    if (fn) {
+      try {
+        var v = fn(key, fallback);
+        if (typeof v === 'string' && v.trim() && v.trim() !== key) return v;
+      } catch (_) {}
+    }
+    return fallback;
+  }
+
   function normalizeExpectedOrigin(raw) {
     if (typeof raw !== 'string') return '';
     var v = raw.trim();
@@ -255,7 +270,7 @@
           reason: 'This file exceeds the 50 MB safety limit.'
         });
         if (typeof opts.addToast === 'function') {
-          opts.addToast('This lesson file exceeds the 50 MB safety limit.', 'error');
+          opts.addToast(tr('lesson_handoff.file_exceeds_50mb', 'This lesson file exceeds the 50 MB safety limit.', opts.t, win), 'error');
         }
         notifySettled({ status: 'too-large' });
         return;

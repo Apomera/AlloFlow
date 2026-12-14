@@ -12,6 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const crypto = require('crypto');
 
 // When running inside the AlloFlow repo, share the canonical PDF/HTML engine from
 // desktop/mcp/remediation_pdf_core.cjs so resource-scanner hardening and PDF/UA finalization
@@ -23,7 +24,13 @@ try {
   if (fs.existsSync(corePath)) SHARED_PDF_CORE = require(corePath);
 } catch (_) {}
 
-const MAX_HTML_BYTES = 8 * 1024 * 1024;
+let SHARED_ACROFORM_OVERLAY = null;
+try {
+  const overlayPath = path.resolve(__dirname, '..', '..', '..', 'desktop', 'mcp', 'remediation_acroform_overlay.cjs');
+  if (fs.existsSync(overlayPath)) SHARED_ACROFORM_OVERLAY = require(overlayPath);
+} catch (_) {}
+
+const MAX_HTML_BYTES = 24 * 1024 * 1024;
 const MAX_MATHML_FRAGMENTS = 128;
 const MAX_MATHML_FRAGMENT_BYTES = 128 * 1024;
 const MAX_MATHML_TOTAL_BYTES = 2 * 1024 * 1024;
@@ -1659,9 +1666,15 @@ async function render() {
   const direction = htmlDirMatch ? htmlDirMatch[1].toLowerCase() : 'ltr';
   const disableFinalize = process.env.ALLOFLOW_PORTABLE_DISABLE_UA_FINALIZE === '1';
   const attachMathMlAf = !disableFinalize && !process.argv.includes('--no-mathml-af');
+  const interactiveForms = !disableFinalize && !process.argv.includes('--no-interactive-forms');
   const mathInstrumented = attachMathMlAf
     ? instrumentMathMlForChromiumPdf(input.html)
     : { html: input.html, fragments: [] };
+  const acroDeps = (interactiveForms && SHARED_ACROFORM_OVERLAY && SHARED_ACROFORM_OVERLAY.hasInteractiveFormControls(mathInstrumented.html))
+    ? SHARED_ACROFORM_OVERLAY.resolveAcroFormDependencies({})
+    : null;
+  const acroNonce = acroDeps ? crypto.randomBytes(6).toString('hex') : null;
+  let acroInstrumentation = { fields: [], skippedCount: 0, truncated: false };
   const loaded = loadPlaywright();
   if (!loaded) throw new Error('A local Playwright or Playwright Core package is required.');
 
@@ -1686,6 +1699,9 @@ async function render() {
     const page = await context.newPage();
     await page.setContent(mathInstrumented.html, { waitUntil: 'load', timeout: 30_000 });
     await page.emulateMedia({ media: 'print', colorScheme: 'light', reducedMotion: 'reduce' });
+    if (acroDeps && acroNonce) {
+      acroInstrumentation = await SHARED_ACROFORM_OVERLAY.instrumentFormControlsInPage(page, acroNonce, {});
+    }
     await page.pdf({
       path: input.pdfPath,
       format: 'Letter',
@@ -1710,6 +1726,28 @@ async function render() {
   if (!markers.structTreeRoot || !markers.markInfo || !markers.marked) {
     try { fs.rmSync(input.pdfPath, { force: true }); } catch (_) {}
     throw new Error('Chromium returned PDF bytes without the required tagged-PDF structural markers.');
+  }
+
+  let acroFormOverlay = {
+    enabled: Boolean(acroDeps),
+    widgetCount: 0,
+    radioGroupCount: 0,
+    skippedCount: acroInstrumentation.skippedCount || 0,
+    truncated: Boolean(acroInstrumentation.truncated),
+  };
+  if (acroDeps && acroNonce && Array.isArray(acroInstrumentation.fields) && acroInstrumentation.fields.length) {
+    const rawBytes = fs.readFileSync(input.pdfPath);
+    const overlaid = await SHARED_ACROFORM_OVERLAY.overlayAcroFormWidgets(
+      rawBytes,
+      acroInstrumentation.fields,
+      acroNonce,
+      acroDeps,
+    );
+    fs.writeFileSync(input.pdfPath, overlaid.bytes);
+    acroFormOverlay = Object.assign(acroFormOverlay, {
+      widgetCount: overlaid.widgetCount,
+      radioGroupCount: overlaid.radioGroupCount,
+    });
   }
 
   let finalize;
@@ -1742,6 +1780,7 @@ async function render() {
     bytes: fs.statSync(input.pdfPath).size,
     structuralMarkers: markers,
     pdfUaFinalization: finalize,
+    acroFormOverlay,
     blockedNetworkRequests,
     networkPolicy: 'deny',
   };

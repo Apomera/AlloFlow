@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const React = require('../desktop/web-app/node_modules/react');
@@ -386,36 +387,36 @@ describe('Bug Sweep Wave 5 (2026-11-20) — 28 Fixes Regression Suite', () => {
 
     it('#24 & #25 connected_escape_room: keeps learnerMode firstView on openSaved/openImported and stores normalized prepareRoom output on save/startSolo', () => {
       const src = readSrc('connected_escape_room_source.jsx');
-      const openSavedSlice = src.slice(src.indexOf('const openSaved ='), src.indexOf('const removeSaved ='));
+      const openSavedSlice = sliceBetween(src, 'const openSaved =', 'const removeSaved =');
       expect(openSavedSlice).toContain('setView(firstView)');
       expect(openSavedSlice).not.toContain("setView('review')");
 
-      const openImportedSlice = src.slice(src.indexOf('const openImported ='), src.indexOf('const editReviewedObject ='));
+      const openImportedSlice = sliceBetween(src, 'const openImported =', 'const editReviewedObject =');
       expect(openImportedSlice).toContain('setView(firstView)');
       expect(openImportedSlice).not.toContain("setView('review')");
 
-      const saveSlice = src.slice(src.indexOf('const save ='), src.indexOf('const openSaved ='));
+      const saveSlice = sliceBetween(src, 'const save =', 'const openSaved =');
       expect(saveSlice).toContain('valid = engine.prepareRoom(room, source)');
       expect(saveSlice).toContain('setRoom(valid)');
       // fec534c0da: the library goes through cerLibraryStorage() (sessionStorage on shared student devices).
       expect(saveSlice).toContain('saveLibraryRoom(cerLibraryStorage(), source, language, valid)');
 
-      const soloSlice = src.slice(src.indexOf('const startSolo ='), src.indexOf('const previewAction ='));
+      const soloSlice = sliceBetween(src, 'const startSolo =', 'const previewAction =');
       expect(soloSlice).toContain('const valid = engine.prepareRoom(room, source)');
       expect(soloSlice).toContain('setRoom(valid)');
     });
 
     it('#25 & #27 lesson_board: persists normalized prepareBoard output in save/play and preserves reportAttemptId in resumeSaved', () => {
       const src = readSrc('lesson_board_source.jsx');
-      const resumeSlice = src.slice(src.indexOf('const resumeSaved ='), src.indexOf('const offerReplacement ='));
+      const resumeSlice = sliceBetween(src, 'const resumeSaved =', 'const offerReplacement =');
       expect(resumeSlice).toContain("reportAttemptId: saved.reportAttemptId || current.current.reportAttemptId || engine.identity('learning')");
 
-      const saveSlice = src.slice(src.indexOf('const save ='), src.indexOf('const play ='));
+      const saveSlice = sliceBetween(src, 'const save =', 'const play =');
       expect(saveSlice).toContain('const valid = engine.prepareBoard(board, source)');
       expect(saveSlice).toContain('saveBoard(localStorage, source, language, valid)');
       expect(saveSlice).toContain('keepSupport(valid)');
 
-      const playSlice = src.slice(src.indexOf('const play ='), src.indexOf('const launch ='));
+      const playSlice = sliceBetween(src, 'const play =', 'const launch =');
       expect(playSlice).toContain('const valid = engine.prepareBoard(board, source)');
       expect(playSlice).toContain('keepInLibrary(valid)');
     });

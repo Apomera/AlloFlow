@@ -63,6 +63,19 @@ it('refuses a veraPDF result that validated different bytes than tagged_pdf',asy
   verapdf_json:c.file('vera.json',JSON.stringify({compliant:true,failedRules:[],inputSha256:'0'.repeat(64)})),tagged_pdf:c.file('doc-tagged.pdf',pdf),output_path:join(c.dir,'out.html')}))
   .rejects.toThrow(/inputSha256 mismatch/);
 });
+it('reads embedded audit.pdfUa from a -remediation-report.json when verapdf_json is omitted and enforces tagged_pdf hash binding',async()=>{
+ const c=client();await c.init();
+ const reportWithUa={...report,pdfUa:{status:'passed',compliant:true,passedChecks:8365,failedChecks:0,failedRules:[],inputSha256:sha}};
+ const r=await c.call('generate_conformance_report',{audit_json:c.file('doc-remediation-report.json',JSON.stringify(reportWithUa)),
+  tagged_pdf:c.file('doc-tagged.pdf',pdf),output_path:join(c.dir,'out-embedded.html')});
+ expect(r.pdfUaIncluded).toBe(true);
+ const o=c.seen();
+ expect(o.reportOpts.veraPdf).toMatchObject({compliant:true,passedChecks:8365});
+ const badReport={...report,pdfUa:{status:'passed',compliant:true,passedChecks:100,failedChecks:0,failedRules:[],inputSha256:'0'.repeat(64)}};
+ await expect(c.call('generate_conformance_report',{audit_json:c.file('bad-remediation-report.json',JSON.stringify(badReport)),
+  tagged_pdf:c.file('doc-tagged-2.pdf',pdf),output_path:join(c.dir,'out-bad.html')}))
+  .rejects.toThrow(/inputSha256 mismatch/);
+});
 it('EPUB validation creates a missing state dir instead of failing at mkdtemp',async()=>{
  const E=require('../desktop/mcp/remediation_epub_validation.cjs');
  const stateDir=join(mkdtempSync(join(tmpdir(),'alloflow-epub-state-')),'not-yet-created');

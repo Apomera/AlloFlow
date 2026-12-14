@@ -931,6 +931,7 @@ const createPersonas = (deps) => {
         } catch (_) {}
         return fallback;
     };
+    const tr = translateOrFallback;
     const resolvePersonaGuardrails = (character) => (
         character
         && character.guardrailsSource === 'teacher'
@@ -1257,7 +1258,7 @@ const createPersonas = (deps) => {
         }
         if (sourceResolution?.status === 'missing' && (selectedReadingSourceId || sourceConfig.inputArtifactId
             || sourceConfig.selectedReadingSourceId || (Array.isArray(history) && history.some(item => item && ['analysis', 'simplified'].includes(item.type))))) {
-            addToast('The selected reading is no longer in this lesson. Choose another under "Make activities from".', 'info');
+            addToast(tr(t, 'persona.toasts.selected_reading_removed', {}, 'The selected reading is no longer in this lesson. Choose another under "Make activities from".'), 'info');
             return;
         }
         if (!sourceText.trim() && !String(sourceTopic || '').trim()) return;
@@ -1492,7 +1493,7 @@ const createPersonas = (deps) => {
                     if (_personaCanOpenAiSetup() && typeof window.__alloOpenAiSetup === 'function') {
                         window.__alloOpenAiSetup();
                     }
-                    addToast(t('toasts.ai_available') || 'AI is not available right now.', "error");
+                    addToast(tr(t, 'toasts.ai_available', {}, 'AI is not available right now.'), "error");
                 } else {
                     const [key, fallback] = getPersonaCandidateRecovery(err);
                     let recovery = candidateRecoveryText(t, key, fallback);
@@ -1695,7 +1696,7 @@ const createPersonas = (deps) => {
                     avatarGenerationFailed: true
                 };
             });
-            addToast(translateOrFallback(
+            addToast(tr(
                 t,
                 'persona.toasts.portrait_retry_failed',
                 {},
@@ -2420,7 +2421,7 @@ const createPersonas = (deps) => {
                 const doorway = window.__alloAiSetupDoorway('text', t);
                 if (doorway && typeof doorway.onDoorway === 'function') doorway.onDoorway();
             } else {
-                addToast(t('toasts.ai_available') || 'AI is not available right now.', "error");
+                addToast(tr(t, 'toasts.ai_available', {}, 'AI is not available right now.'), "error");
             }
             return;
         }
@@ -2544,7 +2545,7 @@ const createPersonas = (deps) => {
                     topicSparkError: 'persona.topic_spark_failed'
                 }));
             }
-            addToast(translateOrFallback(
+            addToast(tr(
                 t,
                 'persona.topic_spark_failed',
                 {},
@@ -2957,7 +2958,7 @@ const createPersonas = (deps) => {
                 playSound('correct');
             }
             if (harmonyDelta > 0) {
-                addToast(translateOrFallback(
+                addToast(tr(
                     t,
                     'persona.toasts.harmony_increased',
                     { delta: harmonyDelta },
@@ -3005,7 +3006,7 @@ const createPersonas = (deps) => {
                 if (_personaCanOpenAiSetup() && typeof window.__alloOpenAiSetup === 'function') {
                     window.__alloOpenAiSetup();
                 }
-                addToast(t('toasts.ai_available') || 'AI is not available right now.', "error");
+                addToast(tr(t, 'toasts.ai_available', {}, 'AI is not available right now.'), "error");
             } else {
                 addToast(t('toasts.debate_stalled'), "error");
             }
@@ -3366,7 +3367,7 @@ const createPersonas = (deps) => {
                 remainingXp -= actualReward;
                 if (actualReward > 0) {
                     handleScoreUpdate(actualReward, "Rapport Building", resourceId);
-                    addToast(translateOrFallback(
+                    addToast(tr(
                         t,
                         'persona.toasts.rapport_increased_xp',
                         { delta, xp: actualReward, bonus: bonusLabel },
@@ -3374,7 +3375,7 @@ const createPersonas = (deps) => {
                     ), "success");
                     playSound('click');
                 } else {
-                    addToast(translateOrFallback(
+                    addToast(tr(
                         t,
                         'persona.toasts.rapport_increased_cap',
                         { delta },
@@ -3382,7 +3383,7 @@ const createPersonas = (deps) => {
                     ), "info");
                 }
             } else if (delta < 0) {
-                addToast(translateOrFallback(
+                addToast(tr(
                     t,
                     'persona.toasts.rapport_decreased',
                     { delta },
@@ -3467,7 +3468,7 @@ const createPersonas = (deps) => {
                 }
             }
             if (resultParsed.questBlockedReason || questWasBlocked) {
-                addToast(translateOrFallback(t, 'persona.toasts.story_bonus_pending', {}, 'Optional story bonus pending. Lesson answers remain available at every rapport level.'), "info");
+                addToast(tr(t, 'persona.toasts.story_bonus_pending', {}, 'Optional story bonus pending. Lesson answers remain available at every rapport level.'), "info");
             }
             const suggestionCount = isPersonaFreeResponse ? 2 : 6;
             generatePersonaFollowUps(finalHistory, personaState.selectedCharacter, suggestionCount);
@@ -3491,7 +3492,7 @@ const createPersonas = (deps) => {
                 if (_personaCanOpenAiSetup() && typeof window.__alloOpenAiSetup === 'function') {
                     window.__alloOpenAiSetup();
                 }
-                addToast(t('toasts.ai_available') || 'AI is not available right now.', "error");
+                addToast(tr(t, 'toasts.ai_available', {}, 'AI is not available right now.'), "error");
             } else {
                 addToast(t('toasts.figure_silent'), "error");
             }
@@ -3834,7 +3835,7 @@ const createPersonas = (deps) => {
                 personaSummary: summary,
                 personaSummaryError: null
             }));
-            addToast(translateOrFallback(
+            addToast(tr(
                 t,
                 force ? 'persona.summary.regenerated' : 'persona.summary.saved',
                 {},
@@ -3853,9 +3854,9 @@ const createPersonas = (deps) => {
                 if (_personaCanOpenAiSetup() && typeof window.__alloOpenAiSetup === 'function') {
                     window.__alloOpenAiSetup();
                 }
-                addToast(t('toasts.ai_available') || 'AI is not available right now.', 'error');
+                addToast(tr(t, 'toasts.ai_available', {}, 'AI is not available right now.'), 'error');
             } else {
-                addToast(translateOrFallback(t, 'persona.summary.failed', {}, 'Could not generate the interview summary. Please try again.'), 'error');
+                addToast(tr(t, 'persona.summary.failed', {}, 'Could not generate the interview summary. Please try again.'), 'error');
             }
             return null;
         } finally {

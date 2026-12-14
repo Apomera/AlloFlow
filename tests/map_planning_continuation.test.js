@@ -7,6 +7,7 @@ const desktopRequire = createRequire(path.resolve('desktop/web-app/package.json'
 const React = desktopRequire('react');
 const {renderToStaticMarkup} = desktopRequire('react-dom/server');
 import {execFileSync} from 'node:child_process';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 // Keep esbuild in Node's own typed-array realm; the repository setup uses jsdom.
 const transformSync = source => ({ code: execFileSync(process.execPath, ['-e',
   "process.stdout.write(require('esbuild').transformSync(require('fs').readFileSync(0,'utf8'),{loader:'jsx'}).code)"
@@ -87,7 +88,7 @@ describe('saved organizer synchronization',()=>{
  it.each(['AlloFlowANTI.txt','desktop/web-app/src/AlloFlowANTI.txt','desktop/web-app/src/App.jsx'])('persists synchronized edits through the actual %s handler',file=>{
   const {window}=runtime(),source=fs.readFileSync(file,'utf8');
   let active={id:'saved',type:'outline',data:saved(base)},history=[active];
-  const a=source.indexOf('const handleOutlineChange ='),b=source.indexOf('const handleTimelineChange =',a);
+  const a=indexOfOrThrow(source, 'const handleOutlineChange ='),b=indexOfOrThrow(source, 'const handleTimelineChange =', { from: a });
   const deps={get generatedContent(){return active;},setGeneratedContent:v=>active=v,setHistory:f=>history=f(history),addToast:vi.fn()};
   const handlers=currentHostHandlers(window,deps);
   const handler=new Function('_alloHostHandlers',source.slice(a,b)+';return handleOutlineChange;')(()=>handlers);
@@ -220,11 +221,11 @@ describe('canonical saved flow graphs',()=>{
 
 function dispatcherHarness(options={}){
  const r=planningRuntime(),source=fs.readFileSync('generate_dispatcher_source.jsx','utf8');
- const a=source.indexOf("      } else if (type === 'lesson-plan') {"),b=source.indexOf("      } else if (type === 'adventure')",a);
- const body=source.slice(source.indexOf('\n',a)+1,b);
+ const a=indexOfOrThrow(source, "      } else if (type === 'lesson-plan') {"),b=indexOfOrThrow(source, "      } else if (type === 'adventure')", { from: a });
+ const body=source.slice(indexOfOrThrow(source, '\n', { from: a })+1,b);
  // localExcerpt sizes itself with localCharBudget (defined just above it), which reads usesLocalTextBackend and window.
- const localStart=source.indexOf('    const localCharBudget ='),localEnd=source.indexOf('    const parseJsonLenient =',localStart);
- if(localStart<0||localEnd<0||source.indexOf('    const localExcerpt =',localStart)>localEnd||source.indexOf('    const localExcerpt =',localStart)<0) throw new Error('generate_dispatcher_source.jsx: localCharBudget/localExcerpt were not found');
+ const localStart=indexOfOrThrow(source,'    const localCharBudget ='),localEnd=indexOfOrThrow(source,'    const parseJsonLenient =',{from:localStart});
+ if(indexOfOrThrow(source,'    const localExcerpt =',{from:localStart})>localEnd) throw new Error('generate_dispatcher_source.jsx: localCharBudget/localExcerpt were not found');
  const localExcerpt=new Function('usesLocalTextBackend','window',source.slice(localStart,localEnd)+';return localExcerpt;')(options.usesLocalTextBackend===true,r.window);
  const history=options.history || [{id:'terms',type:'glossary',title:'Vocabulary',data:[{term:'Water'}]},{id:'quiz',type:'quiz',title:'Exit ticket',data:{questions:[{}]}}];
  const deps={history,configOverride:{},isIndependentMode:false,isParentMode:false,effectiveLanguage:'English',effectiveGrade:'3',effCustomInstructions:'',usesLocalTextBackend:false,standardsDirective:'',dokDirective:'',interestsDirective:'',setGenerationStep:vi.fn(),setGenerationTaskProgress:vi.fn(),t:k=>k,getLessonContext:(scope,options)=>r.context(scope,{history,targetStandards:[],inputText:'Source input',trace:options.trace}),getAssetManifest:r.utils.getAssetManifest,buildStudyGuidePrompt:c=>c,buildParentGuidePrompt:c=>c,buildLessonPlanPrompt:(c,m)=>c+m,localExcerpt,assertLocalTaskSupported:vi.fn(),localSchemaArg:()=>undefined,callGemini:vi.fn().mockResolvedValue('{"objectives":["Learn"],"extensions":[]}'),safeJsonParse:JSON.parse,parseJsonLenient:JSON.parse,cleanJson:v=>v,warnLog:vi.fn(),...options};
@@ -235,10 +236,7 @@ function dispatcherHarness(options={}){
  const names=Object.keys(deps);
  // The branch reads handleGenerate's own `_seed` local: run the real statement that derives it,
  // with the real normalizeGenerationSeed cut from the same source.
- const seedFnFrom=source.indexOf('function normalizeGenerationSeed(type, raw) {'),seedFnTo=source.indexOf('function isIndependentGenerationSeed(',seedFnFrom);
- const seedFrom=source.indexOf('let _seed;'),seedTo=source.indexOf("const _blankStart = _seed?.kind === 'blank';",seedFrom);
- if(seedFnFrom<0||seedFnTo<0||seedFrom<0||seedTo<0) throw new Error('generate_dispatcher_source.jsx: the _seed derivation (normalizeGenerationSeed + let _seed) was not found');
- const seedPrelude=source.slice(seedFnFrom,seedFnTo)+"const type='lesson-plan';"+source.slice(seedFrom,seedTo);
+ const seedPrelude=sliceBetween(source,'function normalizeGenerationSeed(type, raw) {','function isIndependentGenerationSeed(')+"const type='lesson-plan';"+sliceBetween(source,'let _seed;',"const _blankStart = _seed?.kind === 'blank';");
  const run=new Function('window','deps','return (async()=>{const {'+names.join(',')+'}=deps;let planningGenerationInputs,content,metaInfo;'+seedPrelude+body+';return {planningGenerationInputs,content,metaInfo};})()');
  return {...r,deps,run:()=>run(r.window,deps)};
 }
@@ -271,7 +269,7 @@ describe('dispatcher guide provenance',()=>{
  });
  it.each(['AlloFlowANTI.txt','desktop/web-app/src/AlloFlowANTI.txt','desktop/web-app/src/App.jsx'])('wires traced context, scoped map cancellation and safe resource opening in %s',file=>{
   const host=fs.readFileSync(file,'utf8');
-  const a=host.indexOf('const getLessonContext ='),b=host.indexOf('\n  };',a)+5;
+  const a=indexOfOrThrow(host, 'const getLessonContext ='),b=indexOfOrThrow(host, '\n  };', { from: a })+5;
   const getLessonContext=vi.fn(),trace=vi.fn(),window={AlloModules:{ExportHandlers:{getLessonContext}}};
   const wrapper=new Function('window','history','targetStandards','inputText','activeUnitId','selectedReadingSourceId','_alloReadingSourceChoice',host.slice(a,b)+';return getLessonContext;')(window,[],[],'','unit','source',()=>'source');
   wrapper([],{trace});

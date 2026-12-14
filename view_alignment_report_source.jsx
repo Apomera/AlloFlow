@@ -1054,16 +1054,52 @@ var _lazyIcon = function (name) {
     var handlePrintAuditSummary = function () {
       if (typeof window === 'undefined') return;
       var esc = function (v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+      var sanitizeHtml = function (rawHtml) {
+        var s = String(rawHtml == null ? '' : rawHtml);
+        if (!s) return '';
+        if (typeof window !== 'undefined' && typeof window.sanitizeHtml === 'function') {
+          try { return String(window.sanitizeHtml(s) || ''); } catch (_) {}
+        }
+        if (typeof DOMParser !== 'undefined') {
+          try {
+            var doc = new DOMParser().parseFromString('<!DOCTYPE html><body>' + s + '</body>', 'text/html');
+            doc.body.querySelectorAll('script,style,iframe,frame,frameset,object,embed,form,link,meta,base,noscript,template,svg,math,foreignObject').forEach(function (node) { node.remove(); });
+            doc.body.querySelectorAll('*').forEach(function (el) {
+              Array.from(el.attributes || []).forEach(function (attr) {
+                var name = attr.name.toLowerCase();
+                var compact = String(attr.value || '').replace(/[\u0000-\u0020\u007f-\u00a0]+/g, '').toLowerCase();
+                if (name.startsWith('on') || name === 'srcdoc' || name === 'srcset' || name === 'autofocus' || name === 'formaction' || name === 'action') {
+                  el.removeAttribute(attr.name);
+                } else if (/^(?:href|xlink:href|src|action|formaction|data|poster|background|cite|lowsrc|dynsrc)$/.test(name) && /^(?:javascript|vbscript|data):/.test(compact)) {
+                  el.removeAttribute(attr.name);
+                } else if (name === 'style' && /(?:@import|expression\s*\(|javascript:|vbscript:|url\s*\()/i.test(String(attr.value || ''))) {
+                  el.removeAttribute(attr.name);
+                }
+              });
+            });
+            return doc.body.innerHTML;
+          } catch (_) {}
+        }
+        return esc(s);
+      };
       var reportLang = resolveAuditLanguageTag(c);
+      var safeLang = reportLang && reportLang !== 'und' ? reportLang : 'en';
       var summaryRaw = buildAdminSummaryText();
       var langPrimary = String(reportLang || '').toLowerCase().split('-')[0];
       var isPrintRtl = ['ar', 'he', 'iw', 'fa', 'ur', 'ps', 'yi', 'dv', 'sd', 'ug', 'ku', 'ckb'].indexOf(langPrimary) !== -1 || /[\u0590-\u08FF]/.test(summaryRaw);
       var summaryHtml = summaryRaw.split('\n').map(function (line) { return '<p dir="auto" style="margin:4px 0">' + esc(line) + '</p>'; }).join('');
-      var docHtml = '<!doctype html><html lang="' + esc(reportLang && reportLang !== 'und' ? reportLang : 'en') + '" dir="' + (isPrintRtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; connect-src \'none\';"><meta name="referrer" content="no-referrer"><title>Lesson Audit Summary</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;background:#ffffff;line-height:1.5}h1{font-size:20px;border-bottom:2px solid #4f46e5;padding-bottom:8px}</style></head><body><main><h1>Lesson Audit Summary</h1>' + summaryHtml + '</main></body></html>';
+      var docHtml = '<!doctype html><html lang="' + esc(safeLang) + '" dir="' + (isPrintRtl ? 'rtl' : 'ltr') + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; connect-src \'none\';"><meta name="referrer" content="no-referrer"><title>Lesson Audit Summary</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;background:#ffffff;line-height:1.5}h1{font-size:20px;border-bottom:2px solid #4f46e5;padding-bottom:8px}</style></head><body><main><h1>Lesson Audit Summary</h1>' + sanitizeHtml(summaryHtml) + '</main></body></html>';
       var popup = typeof window.open === 'function' ? window.open('', '_blank', 'width=850,height=700') : null;
       if (popup) {
         try { popup.opener = null; } catch (_) {}
-        popup.document.write(docHtml);
+        popup.document.write(
+          '<!doctype html><html lang="' + esc(safeLang) + '" dir="' + (isPrintRtl ? 'rtl' : 'ltr') + '">'
+          + '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+          + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; connect-src \'none\';">'
+          + '<meta name="referrer" content="no-referrer"><title>Lesson Audit Summary</title>'
+          + '<style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:800px;margin:0 auto;padding:24px;color:#0f172a;background:#ffffff;line-height:1.5}h1{font-size:20px;border-bottom:2px solid #4f46e5;padding-bottom:8px}</style>'
+          + '</head><body><main><h1>Lesson Audit Summary</h1>' + sanitizeHtml(summaryHtml) + '</main></body></html>'
+        );
         popup.document.close();
         try { popup.focus(); popup.print(); } catch (_) {}
         return;

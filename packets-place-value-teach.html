@@ -15,6 +15,7 @@
 <script src="packets-page.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_handoff.js" defer></script>
+<script src="packets_family_note.js" defer></script>
 <script src="packets_place_value_teach_studio.js" defer></script>
 </head>
 <body>
@@ -74,6 +75,11 @@
       <div class="field">
         <label for="pv-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
         <input type="text" id="pv-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+        <div class="actions" data-roster-picker="1" data-roster-target="pv-learner" data-roster-status="pv-setup-status">
+          <button type="button" class="btn btn-small" data-roster-load="1">Load code-name roster (.txt / .json)</button>
+          <input type="file" data-roster-file="1" accept=".txt,.json,text/plain,application/json" hidden aria-label="Code-name roster file">
+          <div class="actions" data-roster-chips="1" role="group" aria-label="Roster code-name chips (pick up to 6)" hidden></div>
+        </div>
       </div>
       <div class="field">
         <label for="pv-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
@@ -87,6 +93,8 @@
       <div class="actions">
         <button type="button" class="btn btn-primary" id="pv-start">Start live place-value lesson</button>
         <button type="button" class="btn" id="pv-print-sheet">Download printable Base-10 worksheet (.html)</button>
+        <button type="button" class="btn" id="pv-open-form-drive">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="pv-open-offline-quiz">Offline / paper exit ticket</button>
         <button type="button" class="btn" id="pv-copy-form-lines">Copy Google Form quiz lines</button>
         <button type="button" class="btn" id="pv-load-firmup">Open saved firm-up file (.json)</button>
         <input type="file" id="pv-firmup-file" accept=".json,application/json" hidden aria-label="Saved Place Value Studio firm-up file">
@@ -101,7 +109,12 @@
           <span id="pv-progress" class="pv-badge">1 of 5</span>
           <span id="pv-tag" class="pv-badge pv-badge-soft">Regrouping</span>
         </div>
-        <button type="button" class="btn" id="pv-board-toggle" aria-pressed="false">Board mode (B)</button>
+        <div class="pv-board-tools">
+          <button type="button" class="btn" id="pv-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="pv-board-toggle" aria-pressed="false">Board mode (B)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="pv-live" data-speak-targets="pv-prompt" aria-pressed="false">Read aloud (S)</button>
+          <div data-pace-timer="1" data-pace-live="pv-live" role="group" aria-label="Small-group pacing timer"></div>
+        </div>
       </div>
 
       <div class="pv-stage-card" role="region" aria-live="polite" aria-label="Active place-value problem card">
@@ -166,13 +179,18 @@
       <div id="pv-still-box" class="pv-firmup-box" hidden>
         <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
         <p id="pv-still-list"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="pv-reteach-missed">Re-teach missed problems now</button>
+        </div>
       </div>
+      <div id="pv-group-breakdown" data-small-group-breakdown="1" hidden></div>
 
       <h3>Leave a mark in Results</h3>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="pv-save-csv">Save place-value record (.csv)</button>
         <button type="button" class="btn" id="pv-open-results">Open in Add up results</button>
         <button type="button" class="btn" id="pv-send-drive">Send to Google Drive / Sheets</button>
+        <button type="button" class="btn" id="pv-copy-summary" data-copy-summary="1" data-summary-studio="Place Value &amp; Regrouping" data-summary-learners="pv-learner" data-summary-lead="pv-done-lead" data-summary-stats="pv-stats" data-summary-missed="pv-still-list" data-summary-status="pv-done-status">Copy session note (code names)</button>
         <button type="button" class="btn" id="pv-save-firmup">Save firm-up file (.json)</button>
       </div>
 
@@ -180,8 +198,11 @@
       <div class="actions">
         <a class="btn" href="packets-manipulatives.html">Explore Interactive Base-10 Blocks</a>
         <a class="btn" href="packets-word-problem-teach.html">Teach Word-Problem Schemas</a>
-        <a class="btn" href="packets-lesson-block.html">Back to Lesson Block Runner</a>
+        <a class="btn" id="pv-done-lesson-block" href="packets-lesson-block.html#preset=place_value_regroup_20">Run 20-min Lesson Block</a>
         <button type="button" class="btn" id="pv-done-sheet">Download printable Base-10 worksheet (.html)</button>
+        <button type="button" class="btn" id="pv-done-family-note">Download family practice note (.html)</button>
+        <button type="button" class="btn" id="pv-done-open-form">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="pv-done-offline-quiz">Offline / paper exit ticket</button>
         <button type="button" class="btn" id="pv-done-copy-form">Copy Google Form quiz lines</button>
       </div>
       <p id="pv-done-status" class="hint" role="status" aria-live="polite"></p>

@@ -49,7 +49,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       if (typeof window.isAlloMuted === 'function' && window.isAlloMuted()) return true;
       if (window._alloGlobalMute === true) return true;
       if (window.localStorage && (window.localStorage.getItem('alloflow-global-muted') === '1' || window.localStorage.getItem('alloflow_muted') === '1' || window.localStorage.getItem('alloflow_muted') === 'true')) return true;
-    } catch (_) {}
+    } catch (e) { console.warn('[Singing] mute preference read failed:', (e && e.name) || 'Error'); }
     return false;
   }
   function _singIsAiBlocked(callGeminiFn) {
@@ -4842,7 +4842,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       if (!SOUNDS[sound]) return;
       try {
         localStorage.setItem(SOUND_KEY, sound);
-      } catch {}
+      } catch (e) { console.warn('[Singing] sound preset storage write failed:', (e && e.name) || 'Error'); }
       document.dispatchEvent(new CustomEvent('sound:change', { detail: sound }));
     }
     
@@ -4929,7 +4929,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     function saveVoiceType(v) {
       try {
         localStorage.setItem(VOICE_KEY, v);
-      } catch {}
+      } catch (e) { console.warn('[Singing] voice type storage write failed:', (e && e.name) || 'Error'); }
     }
     
     // ---- Notes -------------------------------------------------------------------------
@@ -6613,7 +6613,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       if (!ROOMS[room]) return;
       try {
         localStorage.setItem(ROOM_KEY, room);
-      } catch {}
+      } catch (e) { console.warn('[Singing] room acoustic storage write failed:', (e && e.name) || 'Error'); }
       if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('microom:change', { detail: room }));
     }
     const PHRASE_GAP = 0.3; // seconds of silence that end a phrase
@@ -7235,7 +7235,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         // Full effects even on a slow device (set localStorage 'rp-vis-quality' to 'high'; used for testing).
         try {
           this.forceHigh = localStorage.getItem('rp-vis-quality') === 'high';
-        } catch {}
+        } catch (e) { console.warn('[Singing] visualizer quality storage read failed:', (e && e.name) || 'Error'); }
         this.resize();
       }
     
@@ -11841,7 +11841,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       if (opsRef.current.length) q.set('edit', VS.formatEdits(opsRef.current));
       var url = window.location.origin + window.location.pathname + '?' + q.toString().replace(/%3A/gi, ':').replace(/%2C/gi, ',');
       setShareLink(url);
-      try { Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(url)).then(function () { if (p.announce) p.announce(t('stem.singing.vs_lib_link_copied', 'Link copied.')); }, function () { /* the box shows it */ }); } catch (e) { /* the box shows it */ }
+      try { Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(url)).then(function () { if (p.announce) p.announce(t('stem.singing.vs_lib_link_copied', 'Link copied.')); }, function () { /* the box shows it */ }); } catch (e) { console.warn('[Singing] share link clipboard write failed:', (e && e.name) || 'Error'); }
     }
 
     // ---- Edit notes ----
@@ -13182,7 +13182,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       if (info && info.voiceParts && info.voiceParts.length > 1 && ps && ps.myPart) q.set('part', ps.myPart);
       var url = window.location.origin + window.location.pathname + '?' + q.toString();
       setLink(url);
-      try { Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(url)).then(function () { if (p.announce) p.announce(t('stem.singing.vs_lib_link_copied', 'Link copied.')); }, function () { /* the box shows it */ }); } catch (e) { /* the box shows it */ }
+      try { Promise.resolve((window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(url)).then(function () { if (p.announce) p.announce(t('stem.singing.vs_lib_link_copied', 'Link copied.')); }, function () { /* the box shows it */ }); } catch (e) { console.warn('[Singing] library link clipboard write failed:', (e && e.name) || 'Error'); }
     }
 
     // An optional spoken cue for people who cannot see the lane (a setting, off by default): the verdict on what you are singing,

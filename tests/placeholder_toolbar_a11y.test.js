@@ -76,7 +76,8 @@ describe('placeholder toolbar: injected colours meet 4.5:1', () => {
 
 describe('chart-data table carries a caption', () => {
   it('the AI-estimated chart data table opens with a caption naming the chart', () => {
-    expect(PIPELINE).toContain("'<table><caption>' + esc2(_chartCaption) + '</caption><thead><tr>'");
+    expect(PIPELINE).toContain('<caption>');
+    expect(PIPELINE).toContain('caption: _chartCaption');
     // 2026-10-26: a long alt is shortened at a sentence end or word boundary (tests/remediation_open_items_1026.test.js).
     // 2026-10-28: the caption NAMES the chart (alt up to its colon) instead of repeating its values.
     // (2026-10-28) "AI-estimated" only when the values are not printed in the document

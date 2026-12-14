@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const paths = ['games_source.jsx', 'games_module.js', 'desktop/web-app/public/games_module.js'];
 const files = paths.map(path => [path, fs.readFileSync(path, 'utf8')]);
@@ -31,10 +32,8 @@ describe('Shared MultiZone sorter WCAG 2.2 accessibility', () => {
 
   it('uses native item buttons and noninteractive named drop groups', () => {
     const source = files[0][1];
-    const start = source.indexOf('const MultiZoneSortGame =');
-    const end = source.indexOf('const FrayerSortGame =', start);
-    const component = source.slice(start, end);
-    const renderer = component.slice(component.indexOf('const renderMultiZoneItem'), component.indexOf('const renderZone'));
+    const component = sliceBetween(source, 'const MultiZoneSortGame =', 'const FrayerSortGame =', { file: 'games_source.jsx', label: 'MultiZoneSortGame' });
+    const renderer = sliceBetween(component, 'const renderMultiZoneItem', 'const renderZone', { file: 'games_source.jsx', label: 'renderMultiZoneItem' });
     expect(renderer).toContain('<button');
     expect(renderer).toContain('type="button"');
     expect(renderer).toContain('aria-pressed={selected}');
@@ -45,9 +44,7 @@ describe('Shared MultiZone sorter WCAG 2.2 accessibility', () => {
 
   it('provides 44 CSS-pixel actions, visible focus, reflow, and reduced motion', () => {
     const source = files[0][1];
-    const start = source.indexOf('const MultiZoneSortGame =');
-    const end = source.indexOf('const FrayerSortGame =', start);
-    const component = source.slice(start, end);
+    const component = sliceBetween(source, 'const MultiZoneSortGame =', 'const FrayerSortGame =', { file: 'games_source.jsx', label: 'MultiZoneSortGame' });
     expect(component.split('min-h-11').length - 1).toBeGreaterThanOrEqual(8);
     expect(component).toContain('focus:ring-offset-2');
     expect(component).toContain('grid-cols-1 sm:grid-cols-2');

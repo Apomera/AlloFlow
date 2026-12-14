@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { behaviorLensInternals } from './helpers/behavior_lens_component_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('behavior_lens_module.js', 'utf8');
 new Function(readFileSync('behavior_lens_workspace_module.js', 'utf8'))();
@@ -11,8 +12,7 @@ let nextId = 0;
 // Exercise the actual component callbacks with controlled hooks. Memo/effect
 // dependencies are retained, allowing the graph export feedback path to be checked.
 function componentHarness(name, props) {
-  const start = source.indexOf('    const ' + name + ' =');
-  const end = source.indexOf('\n    };', start) + '\n    };'.length;
+  const componentSource = sliceBetween(source, '    const ' + name + ' =', '\n    };', { file: 'behavior_lens_module.js', label: name, includeEnd: true });
   const slots = []; let cursor = 0; const effects = new Map(); let tree;
   const equal = (left, right) => left && right && left.length === right.length && left.every((value, index) => Object.is(value, right[index]));
   const useState = initial => {
@@ -47,12 +47,12 @@ function componentHarness(name, props) {
   // the real module; the stubs above still win.
   const lookup = behaviorLensInternals();
   const reserved = /^(null|true|false|this|new|return|if|else|for|const|let|var|function|typeof|in|of|do|while|switch|case|break|continue|try|catch|finally|throw|delete|void|instanceof|class|extends|super|import|export|default|yield|await|async|undefined|NaN|Infinity|arguments|eval|get|set|static|enum|with|debugger)$/;
-  for (const id of new Set(source.slice(start, end).match(/\b[A-Za-z_$][\w$]*\b/g) || [])) {
+  for (const id of new Set(componentSource.match(/\b[A-Za-z_$][\w$]*\b/g) || [])) {
     if (id in env || id === name || reserved.test(id)) continue;
     const value = lookup(id);
     if (value !== undefined && value !== globalThis[id]) env[id] = value;
   }
-  const component = new Function(...Object.keys(env), source.slice(start, end) + '\nreturn ' + name)(...Object.values(env));
+  const component = new Function(...Object.keys(env), componentSource + '\nreturn ' + name)(...Object.values(env));
   const render = (runEffects = false) => { cursor = 0; tree = component(props); if (runEffects) { const pending = [...effects.values()]; effects.clear(); pending.forEach(effect => effect()); } return tree; };
   const all = (predicate, node = tree, result = []) => { if (node && typeof node === 'object') { if (predicate(node)) result.push(node); node.children.forEach(child => all(predicate, child, result)); } return result; };
   const text = node => node && typeof node === 'object' ? node.children.map(text).join('') : String(node ?? '');
@@ -152,10 +152,9 @@ describe('Behavior Lens measurement flows', () => {
   });
 
   it('saves timed zero-event observations and retains both zero and nonzero bridge counters', () => {
-    const start = source.indexOf('        const handleSaveObsSession = (sessionData) => {');
-    const end = source.indexOf('\n        };', start) + '\n        };'.length;
+    const saveSource = sliceBetween(source, '        const handleSaveObsSession = (sessionData) => {', '\n        };', { file: 'behavior_lens_module.js', label: 'handleSaveObsSession', includeEnd: true });
     let history = []; let observations = [];
-    const save = new Function('setObservationSessions', 'setSessionHistory', 'getBehaviorLensWorkspaceRuntime', 'uid', source.slice(start, end) + '\nreturn handleSaveObsSession;')(
+    const save = new Function('setObservationSessions', 'setSessionHistory', 'getBehaviorLensWorkspaceRuntime', 'uid', saveSource + '\nreturn handleSaveObsSession;')(
       update => observations = update(observations), update => history = update(history), () => runtime, () => 'test-obs');
     save({ id: 'obs', timestamp: '2026-09-01T12:23:45Z', method: 'frequency', duration: 60, data: { counters: [{ label: 'A', count: 2 }, { label: 'B', count: 0 }] } });
     expect(history.map(record => record.count)).toEqual([2, 0]); expect(observations).toHaveLength(1);

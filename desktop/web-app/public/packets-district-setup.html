@@ -14,6 +14,8 @@
 <link rel="stylesheet" href="packets-district-setup.css">
 <script src="packets-page.js" defer></script>
 <script src="packets_qr_crypto.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_docx.js" defer></script>
 <script src="packets_district_setup.js" defer></script>
 </head>
 <body>
@@ -123,13 +125,22 @@
     <section class="strand" aria-labelledby="ds-out-title">
       <h2 id="ds-out-title">3. Download config &amp; run one-command verified release</h2>
       <p id="ds-validation" class="hint" role="status" aria-live="polite"></p>
+      <div id="ds-diff-box" class="ds-diff-box" hidden role="region" aria-label="Changes since loaded district configuration">
+        <p><strong id="ds-diff-heading">Changes since loaded config</strong></p>
+        <ul id="ds-diff-list" class="ds-diff-list"></ul>
+      </div>
       <ul id="ds-preflight-list" class="ds-preflight-list" aria-label="District configuration pre-flight checks"></ul>
 
       <div class="actions">
         <button type="button" class="btn btn-primary" id="ds-download-config">Download district-config.json</button>
+        <button type="button" class="btn btn-primary" id="ds-download-kit-zip">Download Complete District IT Kit (.zip)</button>
         <button type="button" class="btn" id="ds-download-oauth" hidden>Download Classroom OAuth loader (.json)</button>
         <button type="button" class="btn" id="ds-download-checklist">Download IT Allowlist &amp; Checklist (.txt)</button>
         <button type="button" class="btn" id="ds-download-brief">Download 1-Page IT Security Brief (.html)</button>
+        <button type="button" class="btn" id="ds-download-brief-docx">Download IT Brief (.docx)</button>
+        <button type="button" class="btn" id="ds-download-runbook">Download Go-Live Runbook (.html)</button>
+        <button type="button" class="btn" id="ds-download-teacher-card">Download Teacher Day-1 Card (.html)</button>
+        <button type="button" class="btn" id="ds-download-teacher-card-docx">Download Teacher Card (.docx)</button>
         <button type="button" class="btn" id="ds-copy-email">Copy IT / Principal Approval Email</button>
       </div>
 
@@ -179,13 +190,33 @@
       </details>
 
       <details id="ds-manifest-fold">
-        <summary>Audit a built <code>packets-site-manifest.json</code> offline (zero network)</summary>
-        <p class="sheet-intro">Open the <code>packets-site-manifest.json</code> file inside your built <code>site/</code> folder to inspect file count, SHA-256 integrity formatting, included pages, and offline-only vs. Google-connected posture before uploading.</p>
+        <summary>Audit a built <code>packets-site-manifest.json</code> or <code>SHA256SUMS.txt</code> offline (zero network)</summary>
+        <p class="sheet-intro">Open the <code>packets-site-manifest.json</code> inside your built <code>site/</code> folder — or the release-level <code>SHA256SUMS.txt</code> / <code>DISTRICT-SHA256SUMS.txt</code> checksum file — to verify file counts, 64-hex SHA-256 integrity formatting, zero secret paths, and offline-only vs. Google-connected posture before uploading.</p>
         <div class="actions">
           <button type="button" class="btn" id="ds-load-manifest">Inspect packets-site-manifest.json</button>
           <input type="file" id="ds-manifest-file" accept=".json,application/json" hidden aria-label="Built packets-site-manifest.json file">
+          <button type="button" class="btn" id="ds-load-sums">Inspect SHA256SUMS.txt</button>
+          <input type="file" id="ds-sums-file" accept=".txt,text/plain" hidden aria-label="Built SHA256SUMS.txt or DISTRICT-SHA256SUMS.txt file">
         </div>
         <pre id="ds-manifest-report" class="ds-code-box" hidden></pre>
+      </details>
+
+      <details id="ds-multi-fold">
+        <summary>Multi-school district batch roster builder (up to 50 schools in one command)</summary>
+        <p class="sheet-intro">Rolling out to multiple schools? List one school per line below to generate an <code>alloflow-multi-school-roster/1</code> JSON file for <code>dev-tools/build_multi_school_release.cjs</code>. Each school inherits your district name, domain lock, and OAuth Client ID above while keeping its own posture (<code>offline</code>, <code>apps-script</code>, or <code>oauth</code>).</p>
+        <div class="field">
+          <label for="ds-multi-schools">Schools (one per line: <code>School Name | offline / apps-script / oauth | optional https origin</code>)</label>
+          <textarea id="ds-multi-schools" rows="4" spellcheck="false" placeholder="Cedar Elementary | offline&#10;River Middle | apps-script&#10;Valley High | oauth | https://packets-hs.district.edu"></textarea>
+        </div>
+        <ul id="ds-multi-matrix" class="ds-preflight-list" hidden aria-label="Multi-school rollout readiness preview"></ul>
+        <pre id="ds-multi-cmd" class="ds-code-box"></pre>
+        <div class="actions">
+          <button type="button" class="btn" id="ds-download-roster">Download multi-school roster (.json)</button>
+          <button type="button" class="btn" id="ds-load-roster">Open existing roster (.json)</button>
+          <input type="file" id="ds-roster-file" accept=".json,application/json" hidden aria-label="Existing multi-school roster JSON file">
+          <button type="button" class="btn" id="ds-copy-multi-cmd">Copy batch commands</button>
+        </div>
+        <p id="ds-multi-status" class="hint" role="status" aria-live="polite"></p>
       </details>
 
       <p id="ds-out-status" class="hint" role="status" aria-live="polite"></p>

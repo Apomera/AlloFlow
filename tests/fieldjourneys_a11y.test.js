@@ -18,6 +18,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -41,9 +42,11 @@ function contrast(a, b) {
 // Read a custom property out of the tool's own stylesheet, so these tests track
 // the shipped palette instead of a copy of it.
 function token(name, scope) {
-  const block = scope
-    ? src.slice(src.indexOf(scope), src.indexOf(scope) + 400)
-    : src;
+  let block = src;
+  if (scope) {
+    const scopeAt = indexOfOrThrow(src, scope, { file: TOOL, label: scope });
+    block = src.slice(scopeAt, scopeAt + 400);
+  }
   const match = block.match(new RegExp('--' + name + ':(#[0-9a-fA-F]{3,6})'));
   expect(match, `--${name} should be defined${scope ? ' in ' + scope : ''}`).toBeTruthy();
   return match[1].length === 4
@@ -53,7 +56,8 @@ function token(name, scope) {
 
 describe('the tool is findable, not just browsable', () => {
   it('registers a description for catalog search and context labels', () => {
-    const block = src.slice(src.indexOf('registerTool("fieldJourneys"'), src.indexOf('registerTool("fieldJourneys"') + 700);
+    const at = indexOfOrThrow(src, 'registerTool("fieldJourneys"', { file: TOOL });
+    const block = src.slice(at, at + 700);
     const desc = block.match(/desc:\s*"([^"]+)"/);
     expect(desc, 'registerTool should carry a desc').toBeTruthy();
     // The gate's own bar: anything shorter reads as a placeholder.
@@ -64,17 +68,20 @@ describe('the tool is findable, not just browsable', () => {
     // Two registries describe this tool. They drifted once — the tile had a
     // description and registerTool did not — so pin that they agree.
     const registry = read('stem_lab/stem_lab_module.js');
-    const tile = registry.slice(registry.indexOf("id: 'fieldJourneys'"), registry.indexOf("id: 'fieldJourneys'") + 500);
+    const tileAt = indexOfOrThrow(registry, "id: 'fieldJourneys'", { file: 'stem_lab/stem_lab_module.js' });
+    const tile = registry.slice(tileAt, tileAt + 500);
     const tileDesc = tile.match(/desc:\s*'([^']+)'/);
     expect(tileDesc).toBeTruthy();
 
-    const toolBlock = src.slice(src.indexOf('registerTool("fieldJourneys"'), src.indexOf('registerTool("fieldJourneys"') + 700);
+    const toolAt = indexOfOrThrow(src, 'registerTool("fieldJourneys"', { file: TOOL });
+    const toolBlock = src.slice(toolAt, toolAt + 700);
     const toolDesc = toolBlock.match(/desc:\s*"([^"]+)"/);
     expect(toolDesc[1]).toBe(tileDesc[1]);
   });
 
   it('keeps a specific category, not the generic bucket', () => {
-    const block = src.slice(src.indexOf('registerTool("fieldJourneys"'), src.indexOf('registerTool("fieldJourneys"') + 700);
+    const at = indexOfOrThrow(src, 'registerTool("fieldJourneys"', { file: TOOL });
+    const block = src.slice(at, at + 700);
     const category = block.match(/category:\s*"([^"]+)"/);
     expect(category).toBeTruthy();
     expect(category[1]).not.toBe('general');
@@ -96,7 +103,8 @@ describe('control boundaries meet WCAG 1.4.11 (3:1 non-text contrast)', () => {
   it('the control rule actually uses that token', () => {
     // The fix is worthless if the rule still points at --line.
     expect(src).toContain('border:1px solid var(--control-line)');
-    const rule = src.slice(src.indexOf('button{min-height:44px'), src.indexOf('button{min-height:44px') + 200);
+    const ruleAt = indexOfOrThrow(src, 'button{min-height:44px', { file: TOOL });
+    const rule = src.slice(ruleAt, ruleAt + 200);
     expect(rule).toContain('var(--control-line)');
     expect(rule).not.toContain('var(--line)');
   });
@@ -112,10 +120,8 @@ describe('control boundaries meet WCAG 1.4.11 (3:1 non-text contrast)', () => {
   it('the high-contrast theme overrides the control token too', () => {
     // Without an override the control border keeps its light-mode value on a
     // black ground. It happens to still pass there, but on coincidence.
-    const contrastBlock = src.slice(
-      src.indexOf(':host([data-theme="contrast"]){'),
-      src.indexOf(':host([data-theme="contrast"]){') + 300,
-    );
+    const contrastAt = indexOfOrThrow(src, ':host([data-theme="contrast"]){', { file: TOOL });
+    const contrastBlock = src.slice(contrastAt, contrastAt + 300);
     expect(contrastBlock).toContain('--control-line:');
     const overridden = token('control-line', ':host([data-theme="contrast"]){');
     expect(contrast(overridden, '#000000')).toBeGreaterThanOrEqual(3);

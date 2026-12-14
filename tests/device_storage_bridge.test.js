@@ -4,6 +4,7 @@ import { describe, expect, it, beforeAll } from 'vitest';
 import { readFileSync } from './helpers/host_source.js';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const moduleSrc = readFileSync(resolve(process.cwd(), 'allo_device_storage_module.js'), 'utf8');
 const bridgeSrc = readFileSync(resolve(process.cwd(), 'storage_bridge.html'), 'utf8');
@@ -73,8 +74,7 @@ describe('device storage bridge — file contracts', () => {
   it('connectWithApproval retries the iframe and never switches Canvas to the popup', () => {
     // A popup is top-level, so it reads the UNPARTITIONED bucket. Switching
     // channels mid-session would show an empty store and read as data loss.
-    const fn = moduleSrc.slice(moduleSrc.indexOf('connectWithApproval: function ()'));
-    const body = fn.slice(0, fn.indexOf('disconnect:'));
+    const body = sliceBetween(moduleSrc, 'connectWithApproval: function ()', 'disconnect:', { file: 'allo_device_storage_module.js' });
     expect(body).not.toContain("state.backendName = 'bridge-popup'");
   });
 
@@ -97,17 +97,13 @@ describe('device storage bridge — file contracts', () => {
     expect(moduleSrc).toContain("mutateRecovery: function (ns, key, mutation, opts)");
     expect(moduleSrc).toContain("guarded('mutateRecovery', { ns: ns, key: key, mutation: mutation }, opts)");
 
-    const bridgeStart = bridgeSrc.indexOf('function kvMutateRecovery(');
-    const bridgeEnd = bridgeSrc.indexOf('function kvDelete(', bridgeStart);
-    const bridgeMutation = bridgeSrc.slice(bridgeStart, bridgeEnd);
+    const bridgeMutation = sliceBetween(bridgeSrc, 'function kvMutateRecovery(', 'function kvDelete(', { file: 'storage_bridge.html' });
     expect(bridgeMutation).toContain("db.transaction(STORE, 'readwrite')");
     expect(bridgeMutation).toContain('store.get(recKey(ns, key))');
     expect(bridgeMutation).toContain('applyRecoveryMutation(request.result ? request.result.value : null, mutation)');
     expect(bridgeMutation).toContain('value: result.store');
 
-    const directStart = moduleSrc.indexOf("} else if (op === 'mutateRecovery') {");
-    const directEnd = moduleSrc.indexOf("} else if (op === 'delete')", directStart);
-    const directMutation = moduleSrc.slice(directStart, directEnd);
+    const directMutation = sliceBetween(moduleSrc, "} else if (op === 'mutateRecovery') {", "} else if (op === 'delete')", { file: 'allo_device_storage_module.js' });
     expect(directMutation).toContain('store.get(k)');
     expect(directMutation).toContain('applyRecoveryMutation(recoveryGet.result ? recoveryGet.result.value : null, params.mutation)');
     expect(directMutation).toContain('value: result.store');
@@ -143,28 +139,20 @@ describe('device storage bridge — file contracts', () => {
   });
 
   it('deduplicates connection handshakes and preserves failed queued writes', () => {
-    const connectStart = moduleSrc.indexOf('BridgeTransport.prototype.connect');
-    const connectEnd = moduleSrc.indexOf('BridgeTransport.prototype.request', connectStart);
-    const connect = moduleSrc.slice(connectStart, connectEnd);
+    const connect = sliceBetween(moduleSrc, 'BridgeTransport.prototype.connect', 'BridgeTransport.prototype.request', { file: 'allo_device_storage_module.js' });
     expect(connect).toContain('if (self.connectPromise) return self.connectPromise');
     expect(connect).toContain('self.connectTimer = setTimeout');
     expect(connect).toContain('self.helloTimer = setInterval(sendHello, 250)');
     expect(connect).toContain('self.connectReject = reject');
 
-    const flushStart = moduleSrc.indexOf('function flushQueue()');
-    const flushEnd = moduleSrc.indexOf('function guarded(', flushStart);
-    const flush = moduleSrc.slice(flushStart, flushEnd);
+    const flush = sliceBetween(moduleSrc, 'function flushQueue()', 'function guarded(', { file: 'allo_device_storage_module.js' });
     expect(flush).toContain('if (state.flushPromise) return state.flushPromise');
     expect(flush).toContain('state.writeQueue = queued.slice(applied).concat(state.writeQueue)');
     expect(flush).not.toContain('backend.request(item.op, item.params).catch(function () {})');
-    const guardedStart = moduleSrc.indexOf('function guarded(');
-    const guardedEnd = moduleSrc.indexOf('var api =', guardedStart);
-    const guarded = moduleSrc.slice(guardedStart, guardedEnd);
+    const guarded = sliceBetween(moduleSrc, 'function guarded(', 'var api =', { file: 'allo_device_storage_module.js' });
     expect(guarded).toContain('if (state.flushPromise) return state.flushPromise.then');
 
-    const teardownStart = moduleSrc.indexOf('BridgeTransport.prototype.teardown');
-    const teardownEnd = moduleSrc.indexOf('// ── Direct backend', teardownStart);
-    const teardown = moduleSrc.slice(teardownStart, teardownEnd);
+    const teardown = sliceBetween(moduleSrc, 'BridgeTransport.prototype.teardown', '// ── Direct backend', { file: 'allo_device_storage_module.js' });
     expect(teardown).toContain("connectReject(storageError('allo/storage-disconnected'");
   });
 

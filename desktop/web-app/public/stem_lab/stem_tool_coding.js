@@ -578,7 +578,7 @@
     } catch (e) {}
     return !!(window._alloGlobalMute || window.__alloGlobalMuted === true);
   }
-  function getCodeAC() { if (isCodingMuted()) return null; if (!_codeAC) { try { _codeAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} } if (_codeAC && _codeAC.state === 'suspended') { try { _codeAC.resume(); } catch(e) {} } return _codeAC; }
+  function getCodeAC() { if (isCodingMuted()) return null; if (!_codeAC) { try { _codeAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[CodingLab] audio context init failed:', (e && e.name) || 'Error'); } } if (_codeAC && _codeAC.state === 'suspended') { try { _codeAC.resume(); } catch(e) {} } return _codeAC; }
   function codeTone(f, d, t, v) { if (isCodingMuted()) return; var ac = getCodeAC(); if (!ac) return; try { var o = ac.createOscillator(); var g = ac.createGain(); o.type = t||'sine'; o.frequency.value = f; g.gain.setValueAtTime(v||0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(d||0.1)); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(d||0.1)); } catch(e) {} }
   function sfxCodeRun() { if (isCodingMuted()) return; codeTone(440, 0.06, 'sine', 0.06); setTimeout(function() { codeTone(554, 0.06, 'sine', 0.06); }, 50); setTimeout(function() { codeTone(659, 0.08, 'sine', 0.07); }, 100); }
   function sfxCodeError() { if (isCodingMuted()) return; codeTone(220, 0.15, 'sawtooth', 0.06); setTimeout(function() { codeTone(180, 0.12, 'sawtooth', 0.05); }, 80); }
@@ -1273,7 +1273,7 @@
       var fireFlagOnce = function (payload) {
         if (flagFired || typeof onFlag !== 'function') return;
         flagFired = true;
-        try { onFlag(payload); } catch (eF) {}
+        try { onFlag(payload); } catch (e) { console.warn('[CodingLab] safety flag callback failed:', (e && e.name) || 'Error'); }
       };
       // Layer 1: SelHub.safeRehearseCheck
       if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.safeRehearseCheck === 'function') {
@@ -1284,7 +1284,7 @@
             return Object.freeze({ action: 'block', crisis: true, message: CODING_CRISIS_TEXT });
           }
           if (res && res.action === 'nudge') return Object.freeze({ action: 'nudge', crisis: false, message: '' });
-        } catch (e) {}
+        } catch (e) { console.warn('[CodingLab] L1 safety check failed:', (e && e.name) || 'Error'); }
       }
       // Layer 2: SelHub.scanForCrisis
       if (typeof window !== 'undefined' && window.SelHub && typeof window.SelHub.scanForCrisis === 'function') {
@@ -4691,7 +4691,7 @@
                 osc.start();
                 gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + noteDur);
                 osc.stop(audioCtx.currentTime + noteDur + 0.05);
-              } catch (e) { /* Audio not available */ }
+              } catch (e) { console.warn('[CodingLab] tone synthesis failed:', (e && e.name) || 'Error'); }
             }
             function step() {
               if (runToken != null && runToken !== _codeRunToken) { return; }
@@ -5211,7 +5211,7 @@
                 o.start(); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.3);
                 o.stop(actx.currentTime + 0.35);
                 noteIdx++;
-              } catch(e) {}
+              } catch (e) { console.warn('[CodingLab] melody step synthesis failed:', (e && e.name) || 'Error'); }
             }, 400);
           }
 

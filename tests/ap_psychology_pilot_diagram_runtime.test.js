@@ -3,6 +3,7 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -17,10 +18,7 @@ const { transformSync } = require(resolve(modulesDir, '@babel/core'));
 const transformReactJsx = require(resolve(modulesDir, '@babel/plugin-transform-react-jsx'));
 
 function loadDiagramApi() {
-  const start = source.indexOf('function testPrepSafeHttpsUrl(');
-  const end = source.indexOf('\nfunction TestPrepHub(props)', start);
-  expect(start).toBeGreaterThanOrEqual(0);
-  expect(end).toBeGreaterThan(start);
+  const body = sliceBetween(source, 'function testPrepSafeHttpsUrl(', '\nfunction TestPrepHub(props)', { file: 'test_prep_hub_source.jsx', label: 'native diagram helpers' });
   const expose = `
 globalThis.__apDiagramApi = {
   payloads: testPrepLearningLibraryDiagramPayloads,
@@ -32,12 +30,11 @@ globalThis.__apDiagramApi = {
   Diagram: TestPrepNativeDiagramPlacement
 };`;
   // The helpers word their labels through the module's own translator shim (top of the file): bring the real one into scope.
-  const shimStart = source.indexOf('var _alloE2PropT = null;');
-  const shimFn = source.indexOf('function _alloE2T(key, fallback, params) {', shimStart);
-  const shimEnd = source.indexOf('\n}\n', shimFn);
-  if (shimStart < 0 || shimFn < 0 || shimEnd < 0) throw new Error('test_prep_hub_source.jsx: _alloE2T shim not found');
+  const shimStart = indexOfOrThrow(source, 'var _alloE2PropT = null;', { file: 'test_prep_hub_source.jsx', label: '_alloE2PropT' });
+  const shimFn = indexOfOrThrow(source, 'function _alloE2T(key, fallback, params) {', { from: shimStart, file: 'test_prep_hub_source.jsx', label: '_alloE2T' });
+  const shimEnd = indexOfOrThrow(source, '\n}\n', { from: shimFn, file: 'test_prep_hub_source.jsx', label: '_alloE2T end' });
   const shim = source.slice(shimStart, shimEnd + 3);
-  const compiled = transformSync(shim + source.slice(start, end) + expose, {
+  const compiled = transformSync(shim + body + expose, {
     babelrc: false,
     configFile: false,
     plugins: [[transformReactJsx, {

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { React, ReactDOMClient, resetStemLab, loadTool, makeCtx } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const { act } = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/test-utils'));
@@ -28,11 +29,10 @@ beforeAll(() => {
   new Function(readFileSync('stem_lab/stem_tool_geometryworld_builder.js', 'utf8'))();
   builder = window.StemLab.geometryWorldBuilderPure;
   const core = readFileSync('stem_lab/stem_tool_geometryworld.js', 'utf8');
-  makeShape = new Function(core.slice(core.indexOf('  function createShapeGeometry('), core.indexOf('  // Format fractional volume for display')) + '\nreturn createShapeGeometry;')();
-  coreMath = core.slice(core.indexOf('  function formatVolume(vol)'), core.indexOf('  var ACHIEVEMENTS = ['));
+  makeShape = new Function(sliceBetween(core, '  function createShapeGeometry(', '  // Format fractional volume for display', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'createShapeGeometry' }) + '\nreturn createShapeGeometry;')();
+  coreMath = sliceBetween(core, '  function formatVolume(vol)', '  var ACHIEVEMENTS = [', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'formatVolume..ACHIEVEMENTS' });
   math = new Function(coreMath + '\nreturn { retrievalMeasurementCount, buildRetrievalCheckpoint, checkRetrievalAnswer };')();
-  const start = core.indexOf('engine.performMeasurement = function(inputMode) {');
-  nativeMeasurement = core.slice(start, core.indexOf('\n        };', start) + '\n        };'.length);
+  nativeMeasurement = sliceBetween(core, 'engine.performMeasurement = function(inputMode) {', '\n        };', { file: 'stem_lab/stem_tool_geometryworld.js', label: 'engine.performMeasurement', includeEnd: true });
 });
 afterEach(() => {
   ['__alloGeometryWorldReturnProject', '__alloPrintLabPendingHandoff', '__alloGeometryWorldPendingBuild', '__geoWorldEngine',
@@ -187,7 +187,7 @@ describe('coming back to Geometry World through the app', () => {
     // The mount effect is inside the enhanced render; the behaviour is tested above,
     // this pins that the effect uses it rather than loading an empty sandbox.
     const source = readFileSync('stem_lab/stem_tool_geometryworld_builder.js', 'utf8');
-    const effect = source.slice(source.indexOf('if (restorePendingEditableBuild(ctx, engine)) return;'), source.indexOf('attempts += 1;', source.indexOf('if (restorePendingEditableBuild(ctx, engine)) return;')));
+    const effect = sliceBetween(source, 'if (restorePendingEditableBuild(ctx, engine)) return;', 'attempts += 1;', { file: 'stem_lab/stem_tool_geometryworld_builder.js', label: 'mount effect' });
     expect(effect).toContain('var resumed=resumeSandboxWorkspace(ctx, engine);');
     expect(effect).toContain('if (resumed===false) engine.loadLesson(FREE_BUILD_LESSON);');
     expect(effect).toContain("engine._currentLesson.sandbox !== true");

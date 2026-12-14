@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadTool, resetStemLab, React } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const MODULES_DIR = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -327,7 +328,7 @@ describe('space station tool', () => {
       // Texture generation must stay deterministic. The GL smoke test compares
       // two mounts pixel-for-pixel; a Math.random() in the map painter would
       // either fail it or hide a real regression behind noise.
-      const painter = source.slice(source.indexOf('function issEarthCanvases'), source.indexOf('function issGlowCanvas'));
+      const painter = sliceBetween(source, 'function issEarthCanvases', 'function issGlowCanvas', { file: 'stem_lab/stem_tool_spacestation.js' });
       expect(painter.length).toBeGreaterThan(500);
       expect(painter).not.toIncludeText('Math.random');
       // Painted once per quality tier and reused across mounts.
@@ -640,7 +641,7 @@ describe('space station tool', () => {
       expect(source).toIncludeText('sightBrackets(.47,.011)');
       expect(source).toIncludeText('sightBrackets(transferSafeRadius,.014)');
       const THREE = require(resolve('vendor/three-r128/three.min.js'));
-      const geometryCode = source.slice(source.indexOf('function paddedBox('), source.indexOf('var guideMat =', source.indexOf('function paddedBox(')));
+      const geometryCode = sliceBetween(source, 'function paddedBox(', 'var guideMat =', { file: 'stem_lab/stem_tool_spacestation.js' });
       const shapes = runInNewContext(geometryCode + '\n({paddedBox,sightBrackets})', { THREE });
       const bag = shapes.paddedBox(.78,.52,.58,.102);
       bag.computeBoundingBox();
@@ -4762,7 +4763,7 @@ describe('space station tool', () => {
       // by any behavioural assertion: a DRAWN COUNT that disagrees with a number
       // printed everywhere else, and hardware drawn floating unattached.
       const cupola = mountWithSeed({ ...BASE, tab: 'map', selModule: 'cupola' });
-      const dome = cupola.slice(cupola.indexOf('MODULE BLUEPRINT'));
+      const dome = sliceBetween(cupola, 'MODULE BLUEPRINT', null, { label: 'cupola blueprint' });
       // The blueprint drew FIVE while the timeline says "the seven-window
       // Cupola", the shutter task says "all seven pressure windows", and the
       // 3-D scene builds 1 + 6. Count the window circles in the dome art.
@@ -4778,7 +4779,7 @@ describe('space station tool', () => {
       // The truss blueprint's four wings hung 15-22 units clear of the beam
       // with nothing joining them; each now has a mast and a rotary joint.
       const truss = mountWithSeed({ ...BASE, tab: 'map', selModule: 'truss' });
-      const trussArt = truss.slice(truss.indexOf('MODULE BLUEPRINT'));
+      const trussArt = sliceBetween(truss, 'MODULE BLUEPRINT', null, { label: 'truss blueprint' });
       expect((trussArt.match(/<rect[^>]*fill="#a86e16"/g) || []).length).toBe(4);
       expect((trussArt.match(/<line[^>]*stroke="#cbd5e1"[^>]*stroke-width="2.4"/g) || []).length).toBe(4);
     }, 30000);
@@ -4810,7 +4811,7 @@ describe('space station tool', () => {
       // that happened.
       const p6X = (assemblyIdx) => {
         const html = mountWithSeed({ ...BASE, tab: 'history', assemblyIdx });
-        const group = html.slice(html.indexOf('data-iss-array-wing="p6"'));
+        const group = sliceBetween(html, 'data-iss-array-wing="p6"', null, { label: 'p6 solar array wing' });
         const hit = group.match(/x="(-?\d+(?:\.\d+)?)"/);
         return hit ? Number(hit[1]) : null;
       };

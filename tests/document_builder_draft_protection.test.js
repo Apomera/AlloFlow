@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { TextEncoder } from 'node:util';
 import { parse } from '@babel/parser';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('view_export_preview_source.jsx', 'utf8');
 const hostSource = readFileSync('AlloFlowANTI.txt', 'utf8');
@@ -13,18 +14,15 @@ const api = new Function('TextEncoder', source.slice(0, component.start) + '\nre
 // The Builder's callbacks word their messages through the component's own builderText(key, english, params):
 // a one-line closure over `t` that calls the file-level _builderSafeT. Lift both real definitions so a callback
 // evaluated on its own still has them (builderText reads `t` from the bindings).
-const safeTStart = source.indexOf('function _builderSafeT(tFn, key, english, params) {');
-const safeTEnd = source.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
-const builderTextStart = source.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
-if (safeTStart < 0 || safeTEnd < 0 || builderTextStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
-const builderTextScope = source.slice(safeTStart, safeTEnd) + '\n' + source.slice(builderTextStart, source.indexOf('\n', builderTextStart)) + '\n';
+const builderTextScope = sliceBetween(source, 'function _builderSafeT(tFn, key, english, params) {', '\nfunction ExportPreviewView(props) {', { file: 'view_export_preview_source.jsx' })
+  + '\n' + sliceBetween(source, 'const builderText = (key, english, params) => _builderSafeT(t, key, english, params);', '\n', { file: 'view_export_preview_source.jsx' }) + '\n';
 function callback(name, bindings) {
   const declaration = component.body.body.flatMap(n => n.declarations || []).find(n => n.id.name === name);
   const fn = declaration.init.arguments[0];
   return new Function(...Object.keys(bindings), builderTextScope + 'return (' + source.slice(fn.start, fn.end) + ');')(...Object.values(bindings));
 }
 function hostCapture(bindings) {
-  const start = hostSource.indexOf('  const _captureBuilderDraft =');
+  const start = indexOfOrThrow(hostSource, '  const _captureBuilderDraft =', { file: 'AlloFlowANTI.txt' });
   // Up to the function's own closing line: what the host declares after it (hooks included) is not part of this test.
   const close = /\r?\n  \};\r?\n/.exec(hostSource.slice(start));
   return new Function(...Object.keys(bindings), hostSource.slice(start, start + close.index + close[0].length) + 'return _captureBuilderDraft;')(...Object.values(bindings));
@@ -129,7 +127,7 @@ describe('owned and flushable Builder capture', () => {
     expect(f.capture(f.document)).toBe(true);expect(window.__alloBuilderEditedPack.html).toBe('Keep history draft');
   });
   it('uses the same flush seam before host close and removes unattributed session writers', () => {
-    const sync=hostSource.slice(hostSource.indexOf('  const _syncBuilderEditsToRemediation ='),hostSource.indexOf('  const NON_EXPORTABLE_TYPES'));
+    const sync=sliceBetween(hostSource,'  const _syncBuilderEditsToRemediation =','  const NON_EXPORTABLE_TYPES',{file:'AlloFlowANTI.txt'});
     expect(sync).toContain('iframe?.__alloBuilderFlushDraft?.()');
     expect(sync.indexOf('_syncBuilderEditsToRemediation();')).toBeLessThan(sync.indexOf('_builderDraftOwnerRef.current = null;'));
     expect(source).not.toContain('window.__alloBuilderEditedPack =');
@@ -230,10 +228,10 @@ describe('capture to project packing continuity', () => {
     vi.useFakeTimers();const f=captureFixture();
     const controller=api._builderCreateDraftCapture({capture:()=>f.capture(f.document),isCurrent:()=>f.bindings.mountedRef.current});
     controller.schedule();vi.advanceTimersByTime(100);controller.flush();controller.cancel();f.bindings.mountedRef.current=false;f.bindings.exportPreviewRef.current=null;vi.advanceTimersByTime(1000);
-    const start=hostSource.indexOf('  const _getBuilderDraftForProject ='),end=hostSource.indexOf('  const _restoreBuilderDraftFromProject =',start);
+    const getDraftSource=sliceBetween(hostSource,'  const _getBuilderDraftForProject =','  const _restoreBuilderDraftFromProject =',{file:'AlloFlowANTI.txt'});
     const bindings={_syncBuilderEditsToRemediation:()=>{},_getBuilderHistorySignature:()=>f.owner.historySignature,
       _sanitizeBuilderProjectDraft:(content,signature)=>({html:content,historySignature:signature}),_packBuilderProjectDraft:async draft=>({...draft,version:2})};
-    const pack=new Function(...Object.keys(bindings),hostSource.slice(start,end)+';return _getBuilderDraftForProject;')(...Object.values(bindings));
+    const pack=new Function(...Object.keys(bindings),getDraftSource+';return _getBuilderDraftForProject;')(...Object.values(bindings));
     await expect(pack()).resolves.toMatchObject({version:2,resourceIds:['a'],historySignature:'current-history-signature',html:expect.stringContaining('Current edited lesson')});
   });
 });

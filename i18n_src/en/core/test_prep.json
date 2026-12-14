@@ -1019,7 +1019,10 @@
       "your_answer": "Your answer:",
       "your_answer_2": "Your answer",
       "your_practice_draft_unscored": "Your practice draft (unscored)",
-      "your_saved_practice_set": "your saved practice set"
+      "your_saved_practice_set": "your saved practice set",
+      "search_chapter_sections_aria": "Search chapter sections",
+      "search_sections_in_chapter_aria": "Search sections in this chapter",
+      "confirm_clearing_study_notes_aria": "Confirm clearing study notes"
     }
   }
 }

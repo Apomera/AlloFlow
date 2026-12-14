@@ -23,15 +23,19 @@
   button.secondary { background: #fff; color: #124e45; }
   button.small { min-height: 36px; padding: 0.35rem 0.75rem; font-size: 0.9rem; }
   button:disabled { opacity: 0.55; cursor: wait; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #9e4d00; outline-offset: 2px; }
   .status { margin-top: 0.85rem; padding: 0.75rem; border-radius: 8px; background: #e8f3ef; font-size: 0.95rem; }
   .receipt-bar { background: #166534; color: #fff; padding: 0.65rem 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.95rem; }
   .receipt-bar button { min-height: 34px; padding: 0.25rem 0.75rem; font-size: 0.88rem; border-color: #fff; background: #fff; color: #166534; }
   .pack-list { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.65rem; }
   .pack-item { border: 1px solid #d4e0dc; border-radius: 10px; padding: 0.8rem 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
   .pack-meta { font-size: 0.88rem; color: #47625c; }
+  .code-chips { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.35rem; }
+  .code-chip { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 999px; background: #e8f3ef; border: 1px solid #9dbbb1; font-size: 0.82rem; font-weight: 600; }
   .link-box { margin-top: 0.75rem; padding: 0.75rem; border: 1px solid #9dbbb1; border-radius: 8px; background: #f8fbfa; word-break: break-all; font-size: 0.9rem; }
   iframe#player-frame { flex: 1; width: 100%; min-height: calc(100vh - 3.5rem); border: 0; display: block; background: #fff; }
   [hidden] { display: none !important; }
+  @media (forced-colors: active) { .panel, .pack-item, .status, .link-box, .code-chip, button, input, select { border: 2px solid CanvasText; } }
 </style>
 </head>
 <body>
@@ -41,7 +45,10 @@
 </header>
 <div id="turnin-bar" class="receipt-bar" role="status" aria-live="polite" hidden>
   <span id="turnin-text"></span>
-  <button type="button" id="turnin-backup-dl" hidden>Save local copy</button>
+  <span class="row" style="margin-top:0">
+    <button type="button" id="turnin-retry" hidden>Retry turn-in</button>
+    <button type="button" id="turnin-backup-dl" hidden>Save local copy</button>
+  </span>
 </div>
 <main id="main">
   <section id="gate" class="panel">
@@ -89,6 +96,15 @@
     </div>
     <h2>Published lessons &amp; collected returns</h2>
     <p class="pack-meta">Download a single returns <code>.zip</code> below and drop it straight onto AlloFlow Packets <strong>Add up results</strong> or <strong>Make for my class</strong>.</p>
+    <div class="row" style="margin-bottom:0.5rem">
+      <select id="t-filter" aria-label="Filter published lessons by status" style="width:auto;min-width:10rem">
+        <option value="all" selected>All lessons</option>
+        <option value="open">Open only</option>
+        <option value="closed">Closed only</option>
+      </select>
+      <input id="t-search" type="search" maxlength="80" autocomplete="off" placeholder="Filter by title or lesson ID…" aria-label="Search published lessons" style="flex:1;min-width:12rem">
+      <span id="t-filter-count" class="pack-meta" role="status" aria-live="polite"></span>
+    </div>
     <ul id="t-packs" class="pack-list"></ul>
   </section>
 
@@ -106,17 +122,27 @@
   var statusEl = document.getElementById('status');
   var turninBar = document.getElementById('turnin-bar');
   var turninText = document.getElementById('turnin-text');
+  var turninRetryBtn = document.getElementById('turnin-retry');
   var turninDlBtn = document.getElementById('turnin-backup-dl');
   var activePackId = '';
   var activeSecret = '';
   var lastSavedLocal = null;
+  var lastPendingSubmit = null;
 
   function say(msg) { statusEl.textContent = String(msg || ''); }
-  function showTurnin(msg, backup) {
+  function showTurnin(msg, backup, canRetry) {
     turninText.textContent = String(msg || '');
     lastSavedLocal = backup || null;
     turninDlBtn.hidden = !lastSavedLocal;
+    if (turninRetryBtn) turninRetryBtn.hidden = !(canRetry && lastPendingSubmit);
     turninBar.hidden = false;
+  }
+
+  if (turninRetryBtn) {
+    turninRetryBtn.addEventListener('click', function () {
+      if (!lastPendingSubmit) return;
+      submitPayload(lastPendingSubmit.payloadText, lastPendingSubmit.opts, lastPendingSubmit.localBackup);
+    });
   }
 
   turninDlBtn.addEventListener('click', function () {
@@ -166,19 +192,22 @@
 
   function submitPayload(payloadText, opts, localBackup) {
     if (!activePackId || !activeSecret) return;
-    showTurnin('Turning in your work privately to your teacher\u2019s school Drive\u2026', localBackup);
+    lastPendingSubmit = { payloadText: payloadText, opts: opts || {}, localBackup: localBackup || null };
+    showTurnin('Turning in your work privately to your teacher\u2019s school Drive\u2026', localBackup, false);
     google.script.run
       .withSuccessHandler(function (res) {
         var ok = !!(res && res.ok);
+        if (ok) lastPendingSubmit = null;
         showTurnin(
           ok ? 'Turned in privately to your teacher\u2019s school Drive. You can close this tab.'
-            : 'Could not turn in automatically (' + ((res && res.e) || 'error') + '). Use Save local copy.',
-          localBackup
+            : 'Could not turn in automatically (' + ((res && res.e) || 'error') + '). Try Retry turn-in or Save local copy.',
+          localBackup,
+          !ok
         );
         try { frame.contentWindow.postMessage({ type: 'alloflow-portal-receipt', ok: ok }, '*'); } catch (_) {}
       })
       .withFailureHandler(function () {
-        showTurnin('Could not reach the school portal. Use Save local copy to keep your results.', localBackup);
+        showTurnin('Could not reach the school portal. Try Retry turn-in or Save local copy.', localBackup, true);
         try { frame.contentWindow.postMessage({ type: 'alloflow-portal-receipt', ok: false }, '*'); } catch (_) {}
       })
       .putPortalSubmission(activePackId, activeSecret, payloadText, opts || {});
@@ -276,8 +305,12 @@
     var cardsBtn = document.getElementById('t-download-link-cards');
     var csvBtn = document.getElementById('t-download-links-csv');
     var packsUl = document.getElementById('t-packs');
+    var filterSel = document.getElementById('t-filter');
+    var searchIn = document.getElementById('t-search');
+    var filterCountEl = document.getElementById('t-filter-count');
     var latestUrl = '';
     var latestBatchLinks = [];
+    var cachedPacks = [];
 
     function tsay(m) { tStatus.textContent = String(m || ''); }
 
@@ -333,67 +366,189 @@
       }).downloadPortalReturnsZip(packId || '');
     }
 
+    function renderPacks() {
+      packsUl.replaceChildren();
+      var mode = filterSel ? String(filterSel.value || 'all') : 'all';
+      var q = searchIn ? String(searchIn.value || '').trim().toLowerCase() : '';
+      var visible = cachedPacks.filter(function (p) {
+        if (mode === 'open' && p.closed) return false;
+        if (mode === 'closed' && !p.closed) return false;
+        if (q) {
+          var hay = (String(p.title || '') + ' ' + String(p.packId || '')).toLowerCase();
+          if (hay.indexOf(q) < 0) return false;
+        }
+        return true;
+      });
+      if (filterCountEl) {
+        filterCountEl.textContent = cachedPacks.length
+          ? ('Showing ' + visible.length + ' of ' + cachedPacks.length)
+          : '';
+      }
+      if (!visible.length) {
+        var empty = document.createElement('li');
+        empty.className = 'pack-meta';
+        empty.textContent = cachedPacks.length ? 'No lessons match that filter.' : 'No published lessons yet.';
+        packsUl.appendChild(empty);
+        return;
+      }
+      visible.forEach(function (p) {
+        var li = document.createElement('li');
+        li.className = 'pack-item';
+        var left = document.createElement('div');
+        var strong = document.createElement('strong');
+        strong.textContent = p.title || p.packId;
+        left.appendChild(strong);
+        var meta = document.createElement('div');
+        meta.className = 'pack-meta';
+        meta.textContent = (p.closed ? 'Closed' : 'Open') + ' · ' + p.submissions + ' submission(s) · ' + p.packId;
+        left.appendChild(meta);
+        li.appendChild(left);
+
+        var btns = document.createElement('div');
+        btns.className = 'row';
+        btns.style.marginTop = '0';
+        var chipsBox = document.createElement('div');
+        chipsBox.className = 'code-chips';
+        chipsBox.hidden = true;
+        if (!p.closed && p.studentUrl) {
+          var copyPackBtn = document.createElement('button');
+          copyPackBtn.type = 'button';
+          copyPackBtn.className = 'small secondary';
+          copyPackBtn.textContent = 'Copy link';
+          copyPackBtn.addEventListener('click', function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(p.studentUrl).then(function () {
+                tsay('Copied domain-locked link for "' + (p.title || p.packId) + '".');
+              }, function () {
+                latestUrl = p.studentUrl;
+                linkText.textContent = p.studentUrl;
+                linkBox.hidden = false;
+                tsay('Link shown above for "' + (p.title || p.packId) + '".');
+              });
+            } else {
+              latestUrl = p.studentUrl;
+              linkText.textContent = p.studentUrl;
+              linkBox.hidden = false;
+              tsay('Link shown above for "' + (p.title || p.packId) + '".');
+            }
+          });
+          btns.appendChild(copyPackBtn);
+        }
+        if (p.submissions > 0) {
+          var whoBtn = document.createElement('button');
+          whoBtn.type = 'button';
+          whoBtn.className = 'small secondary';
+          whoBtn.textContent = 'Who turned in?';
+          whoBtn.addEventListener('click', function () {
+            if (!chipsBox.hidden) { chipsBox.hidden = true; return; }
+            whoBtn.disabled = true;
+            google.script.run.withSuccessHandler(function (lRes) {
+              whoBtn.disabled = false;
+              chipsBox.replaceChildren();
+              if (!lRes || !lRes.ok || !Array.isArray(lRes.submissions) || !lRes.submissions.length) {
+                tsay('No submission files found yet.');
+                return;
+              }
+              lRes.submissions.forEach(function (sub) {
+                var chip = document.createElement('span');
+                chip.className = 'code-chip';
+                chip.textContent = (sub.codeName || '(unnamed)') + ' (' + sub.ext.toUpperCase() + ')';
+                chipsBox.appendChild(chip);
+              });
+              var checkCsvBtn = document.createElement('button');
+              checkCsvBtn.type = 'button';
+              checkCsvBtn.className = 'small secondary turnin-csv-btn';
+              checkCsvBtn.textContent = 'Turn-in checklist (.csv)';
+              checkCsvBtn.addEventListener('click', function () {
+                var rows = ['"pack_title","pack_id","code_name","format","submitted_iso","file_name"'];
+                lRes.submissions.forEach(function (sub) {
+                  rows.push([
+                    csvCell(p.title || p.packId),
+                    csvCell(p.packId),
+                    csvCell(sub.codeName || '(unnamed)'),
+                    csvCell(String(sub.ext || '').toUpperCase()),
+                    csvCell(sub.updatedIso || ''),
+                    csvCell(sub.fileName || '')
+                  ].join(','));
+                });
+                var slug = String(p.title || p.packId || 'lesson').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'lesson';
+                downloadLocalText('TurnIn-Checklist-' + slug + '.csv', '\uFEFF' + rows.join('\r\n') + '\r\n', 'csv');
+                tsay('Downloaded TurnIn-Checklist-' + slug + '.csv (' + lRes.submissions.length + ' code-name return(s), zero student emails).');
+              });
+              chipsBox.appendChild(checkCsvBtn);
+              chipsBox.hidden = false;
+              tsay('Showing ' + lRes.submissions.length + ' returned code name(s) for "' + (p.title || p.packId) + '".');
+            }).withFailureHandler(function () {
+              whoBtn.disabled = false;
+              tsay('Could not load submitted code names.');
+            }).listPortalSubmissions(p.packId);
+          });
+          btns.appendChild(whoBtn);
+
+          var dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'small secondary';
+          dlBtn.textContent = 'Download returns ZIP (' + p.submissions + ')';
+          dlBtn.addEventListener('click', function () {
+            downloadReturnsAsZip(p.packId, p.title || p.packId, dlBtn);
+          });
+          btns.appendChild(dlBtn);
+        }
+        var extBtn = document.createElement('button');
+        extBtn.type = 'button';
+        extBtn.className = 'small secondary';
+        extBtn.textContent = p.closed ? 'Reopen (+7d)' : '+7 days';
+        extBtn.addEventListener('click', function () {
+          extBtn.disabled = true;
+          google.script.run.withSuccessHandler(function (eRes) {
+            if (eRes && eRes.ok) {
+              tsay((p.closed ? 'Reopened ' : 'Extended ') + '"' + (p.title || p.packId) + '" for 7 more days.');
+              loadPacks();
+            } else {
+              extBtn.disabled = false;
+              tsay('Could not extend link.');
+            }
+          }).withFailureHandler(function () {
+            extBtn.disabled = false;
+            tsay('Could not extend link.');
+          }).extendPortalPack(p.packId, 7);
+        });
+        btns.appendChild(extBtn);
+        if (!p.closed) {
+          var closeBtn = document.createElement('button');
+          closeBtn.type = 'button';
+          closeBtn.className = 'small secondary';
+          closeBtn.textContent = 'Close link';
+          closeBtn.addEventListener('click', function () {
+            closeBtn.disabled = true;
+            google.script.run.withSuccessHandler(function () {
+              tsay('Closed link for ' + p.title + '.');
+              loadPacks();
+            }).withFailureHandler(function () {
+              closeBtn.disabled = false;
+              tsay('Could not close link.');
+            }).revokePortalPack(p.packId);
+          });
+          btns.appendChild(closeBtn);
+        }
+        li.appendChild(btns);
+        li.appendChild(chipsBox);
+        packsUl.appendChild(li);
+      });
+    }
+
     function loadPacks() {
       packsUl.replaceChildren();
       google.script.run
         .withSuccessHandler(function (res) {
           if (!res || !res.ok || !Array.isArray(res.packs)) return;
-          if (!res.packs.length) {
-            var empty = document.createElement('li');
-            empty.className = 'pack-meta';
-            empty.textContent = 'No published lessons yet.';
-            packsUl.appendChild(empty);
-            return;
-          }
-          res.packs.forEach(function (p) {
-            var li = document.createElement('li');
-            li.className = 'pack-item';
-            var left = document.createElement('div');
-            var strong = document.createElement('strong');
-            strong.textContent = p.title || p.packId;
-            left.appendChild(strong);
-            var meta = document.createElement('div');
-            meta.className = 'pack-meta';
-            meta.textContent = (p.closed ? 'Closed' : 'Open') + ' · ' + p.submissions + ' submission(s) · ' + p.packId;
-            left.appendChild(meta);
-            li.appendChild(left);
-
-            var btns = document.createElement('div');
-            btns.className = 'row';
-            btns.style.marginTop = '0';
-            if (p.submissions > 0) {
-              var dlBtn = document.createElement('button');
-              dlBtn.type = 'button';
-              dlBtn.className = 'small secondary';
-              dlBtn.textContent = 'Download returns ZIP (' + p.submissions + ')';
-              dlBtn.addEventListener('click', function () {
-                downloadReturnsAsZip(p.packId, p.title || p.packId, dlBtn);
-              });
-              btns.appendChild(dlBtn);
-            }
-            if (!p.closed) {
-              var closeBtn = document.createElement('button');
-              closeBtn.type = 'button';
-              closeBtn.className = 'small secondary';
-              closeBtn.textContent = 'Close link';
-              closeBtn.addEventListener('click', function () {
-                closeBtn.disabled = true;
-                google.script.run.withSuccessHandler(function () {
-                  tsay('Closed link for ' + p.title + '.');
-                  loadPacks();
-                }).withFailureHandler(function () {
-                  closeBtn.disabled = false;
-                  tsay('Could not close link.');
-                }).revokePortalPack(p.packId);
-              });
-              btns.appendChild(closeBtn);
-            }
-            li.appendChild(btns);
-            packsUl.appendChild(li);
-          });
+          cachedPacks = res.packs.slice();
+          renderPacks();
         })
         .listPortalPacks();
     }
+    if (filterSel) filterSel.addEventListener('change', renderPacks);
+    if (searchIn) searchIn.addEventListener('input', renderPacks);
 
     pubBtn.addEventListener('click', function () {
       var files = fileIn.files ? Array.prototype.slice.call(fileIn.files, 0, 40) : [];

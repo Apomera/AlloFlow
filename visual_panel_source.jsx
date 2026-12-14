@@ -11,6 +11,10 @@ function _ensureVisualPanelA11yCss() {
     var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]', 'html body .theme-contrast', 'html body [data-reading-theme="highContrast"]'];
     var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + SC + ':not(:where(.allo-rt-light *))' + suf; }).join(', '); };
     st.textContent = [
+      SC + ' { --allo-vp-active-bg: #4f46e5; --allo-vp-active-fg: #f8fafc; --allo-vp-danger-bg: #dc2626; --allo-vp-violet-bg: #6d28d9; --allo-vp-dialog-shadow: 0 20px 60px rgba(15,23,42,0.25); }',
+      RT + ' ' + SC + ' { --allo-vp-active-bg: #3730a3; --allo-vp-active-fg: #f8fafc; --allo-vp-danger-bg: #b91c1c; --allo-vp-violet-bg: #5b21b6; }',
+      on(DARK, '') + ' { --allo-vp-active-bg: #4338ca; --allo-vp-active-fg: #f8fafc; --allo-vp-danger-bg: #b91c1c; --allo-vp-violet-bg: #6d28d9; --allo-vp-dialog-shadow: 0 20px 60px rgba(2,6,23,0.6); }',
+      on(HC, '') + ' { --allo-vp-active-bg: #000000; --allo-vp-active-fg: #ffff00; --allo-vp-danger-bg: #000000; --allo-vp-violet-bg: #000000; --allo-vp-dialog-shadow: 0 0 0 2px #ffff00; }',
       SC + ' :where(button, a, input, select, textarea, summary, [role="button"]) { touch-action: manipulation; }',
       SC + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }',
       '@media (prefers-reduced-motion: reduce) { ' + SC + ', ' + SC + ' * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
@@ -1570,7 +1574,7 @@ Return ONLY valid JSON:
                 aria-pressed={active}
                 aria-label={placeT('visuals.label_move_aria', 'Move label {text}: select it, then click the picture where it should go', { text })}
                 title={placeT('visuals.label_move_title', 'Move: click here, then click the picture')}
-                style={{ cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: 'var(--allo-rt-link, #5b21b6)', padding: 0, marginLeft: '4px', minWidth: '32px', minHeight: '32px', border: '1px solid var(--allo-rt-border, #c4b5fd)', borderRadius: '6px', background: active ? 'var(--allo-rt-surface-hover, #ede9fe)' : 'var(--allo-rt-surface, #ffffff)' }}
+                style={{ cursor: 'pointer', fontSize: '14px', lineHeight: 1, color: 'var(--allo-rt-link, #5b21b6)', padding: 0, marginLeft: '4px', minWidth: '32px', minHeight: '32px', border: '1px solid var(--allo-rt-border, #c4b5fd)', borderRadius: '6px', background: active ? 'var(--allo-rt-surface-hover, #ede9fe)' : 'var(--allo-rt-surface, #f8fafc)' }}
             ><span aria-hidden="true">✥</span></button>
         );
     };
@@ -2353,7 +2357,7 @@ Return ONLY valid JSON:
                         onClick={() => setLabelsHidden(!labelsHidden)}
                         className={labelsHidden ? 'active' : ''}
                         title={labelsHidden ? _alloW2T("visual_panel.ui.show_labels", "Show Labels") : _alloW2T("visual_panel.ui.hide_labels_self_test", "Hide Labels (Self-Test)")}
-                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #cbd5e1)', background: labelsHidden ? '#4f46e5' : 'var(--allo-rt-surface, white)', color: labelsHidden ? 'white' : 'var(--allo-rt-muted, #475569)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #cbd5e1)', background: labelsHidden ? 'var(--allo-vp-active-bg, #4f46e5)' : 'var(--allo-rt-surface, #f8fafc)', color: labelsHidden ? 'var(--allo-vp-active-fg, #f8fafc)' : 'var(--allo-rt-muted, #475569)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
                     >
                         {labelsHidden ? _alloW2T("visual_panel.ui.show", "👁️ Show") : _alloW2T("visual_panel.ui.labels", "🏷️ Labels")}
                     </button>
@@ -2362,21 +2366,21 @@ Return ONLY valid JSON:
                         onClick={() => setAddingLabelPanel(addingLabelPanel !== null ? null : -1)}
                         className={addingLabelPanel !== null ? 'active' : ''}
                         title={t('common.click_then_click_on_a_panel_to_place_a_label')}
-                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #cbd5e1)', background: addingLabelPanel !== null ? '#4f46e5' : 'var(--allo-rt-surface, white)', color: addingLabelPanel !== null ? 'white' : 'var(--allo-rt-muted, #475569)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
+                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '5px 12px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #cbd5e1)', background: addingLabelPanel !== null ? 'var(--allo-vp-active-bg, #4f46e5)' : 'var(--allo-rt-surface, #f8fafc)', color: addingLabelPanel !== null ? 'var(--allo-vp-active-fg, #f8fafc)' : 'var(--allo-rt-muted, #475569)', fontSize: '12px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}
                     >{_alloW2T("visual_panel.ui.add_label", "➕ Add Label")}</button>
                 </div>
                 )}
                 <div style={{ width: '1px', height: '20px', background: 'var(--allo-rt-border, #e2e8f0)' }} />
                 <div style={{ display: 'flex', gap: '2px', alignItems: 'center' }}>
-                    <button type="button" onClick={handleUndo} disabled={labelHistoryIndex <= 0} title={t('common.undo')} aria-label={t('common.undo')} style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #e2e8f0)', background: 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px', opacity: labelHistoryIndex <= 0 ? 0.4 : 1 }}>↩️</button>
-                    <button type="button" onClick={handleRedo} disabled={labelHistoryIndex >= labelHistory.length - 1} title={t('common.redo')} aria-label={t('common.redo')} style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #e2e8f0)', background: 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px', opacity: labelHistoryIndex >= labelHistory.length - 1 ? 0.4 : 1 }}>↪️</button>
+                    <button type="button" onClick={handleUndo} disabled={labelHistoryIndex <= 0} title={t('common.undo')} aria-label={t('common.undo')} style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #e2e8f0)', background: 'var(--allo-rt-surface, #f8fafc)', cursor: 'pointer', fontSize: '14px', opacity: labelHistoryIndex <= 0 ? 0.4 : 1 }}>↩️</button>
+                    <button type="button" onClick={handleRedo} disabled={labelHistoryIndex >= labelHistory.length - 1} title={t('common.redo')} aria-label={t('common.redo')} style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #e2e8f0)', background: 'var(--allo-rt-surface, #f8fafc)', cursor: 'pointer', fontSize: '14px', opacity: labelHistoryIndex >= labelHistory.length - 1 ? 0.4 : 1 }}>↪️</button>
                 </div>
                 <div style={{ width: '1px', height: '20px', background: 'var(--allo-rt-border, #e2e8f0)' }} />
                 <div style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
-                    <button type="button" aria-pressed={drawingMode === 'freehand'} onClick={() => setDrawingMode(drawingMode === 'freehand' ? null : 'freehand')} className={drawingMode === 'freehand' ? 'active' : ''} title={t('common.freehand_draw')} aria-label={t('common.freehand_draw')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'freehand' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'freehand' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px' }}>✏️</button>
-                    <button type="button" aria-pressed={drawingMode === 'arrow'} onClick={() => setDrawingMode(drawingMode === 'arrow' ? null : 'arrow')} className={drawingMode === 'arrow' ? 'active' : ''} title={t('common.draw_arrow')} aria-label={t('common.draw_arrow')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'arrow' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'arrow' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px' }}>➡️</button>
-                    <button type="button" aria-pressed={drawingMode === 'circle'} onClick={() => setDrawingMode(drawingMode === 'circle' ? null : 'circle')} className={drawingMode === 'circle' ? 'active' : ''} title={t('common.draw_circle')} aria-label={t('common.draw_circle')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'circle' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'circle' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px' }}>⭕</button>
-                    <button type="button" aria-pressed={drawingMode === 'highlight'} onClick={() => setDrawingMode(drawingMode === 'highlight' ? null : 'highlight')} className={drawingMode === 'highlight' ? 'active' : ''} title={t('common.highlighter')} aria-label={t('common.highlighter')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'highlight' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'highlight' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, white)', cursor: 'pointer', fontSize: '14px' }}>🖍️</button>
+                    <button type="button" aria-pressed={drawingMode === 'freehand'} onClick={() => setDrawingMode(drawingMode === 'freehand' ? null : 'freehand')} className={drawingMode === 'freehand' ? 'active' : ''} title={t('common.freehand_draw')} aria-label={t('common.freehand_draw')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'freehand' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'freehand' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, #f8fafc)', cursor: 'pointer', fontSize: '14px' }}>✏️</button>
+                    <button type="button" aria-pressed={drawingMode === 'arrow'} onClick={() => setDrawingMode(drawingMode === 'arrow' ? null : 'arrow')} className={drawingMode === 'arrow' ? 'active' : ''} title={t('common.draw_arrow')} aria-label={t('common.draw_arrow')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'arrow' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'arrow' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, #f8fafc)', cursor: 'pointer', fontSize: '14px' }}>➡️</button>
+                    <button type="button" aria-pressed={drawingMode === 'circle'} onClick={() => setDrawingMode(drawingMode === 'circle' ? null : 'circle')} className={drawingMode === 'circle' ? 'active' : ''} title={t('common.draw_circle')} aria-label={t('common.draw_circle')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'circle' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'circle' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, #f8fafc)', cursor: 'pointer', fontSize: '14px' }}>⭕</button>
+                    <button type="button" aria-pressed={drawingMode === 'highlight'} onClick={() => setDrawingMode(drawingMode === 'highlight' ? null : 'highlight')} className={drawingMode === 'highlight' ? 'active' : ''} title={t('common.highlighter')} aria-label={t('common.highlighter')} style={{ padding: '4px 8px', borderRadius: '6px', border: drawingMode === 'highlight' ? '1px solid #4f46e5' : '1px solid var(--allo-rt-border, #e2e8f0)', background: drawingMode === 'highlight' ? 'var(--allo-rt-surface-hover, #eef2ff)' : 'var(--allo-rt-surface, #f8fafc)', cursor: 'pointer', fontSize: '14px' }}>🖍️</button>
                 </div>
                 <div role="radiogroup" aria-label={t?.('common.drawing_color') || 'Drawing color'} style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
                     {(() => {
@@ -2420,7 +2424,7 @@ Return ONLY valid JSON:
                     onBlur={() => { if (confirmClearDrawings) setConfirmClearDrawings(false); }}
                     title={confirmClearDrawings ? _alloW2T("visual_panel.ui.click_again_to_clear_drawings_undo", "Click again to clear drawings (Undo available)") : t('common.clear_drawings')}
                     aria-label={confirmClearDrawings ? _alloW2T("visual_panel.ui.confirm_clear_all_drawings", "Confirm clear all drawings") : t('common.clear_all_drawings')}
-                    style={{ padding: '4px 8px', borderRadius: '6px', border: confirmClearDrawings ? '1px solid #dc2626' : '1px solid #fecaca', background: confirmClearDrawings ? '#dc2626' : 'var(--allo-rt-surface-raised, #fff1f2)', color: confirmClearDrawings ? 'white' : 'var(--allo-rt-err, #b91c1c)', cursor: 'pointer', fontSize: '12px', fontWeight: 600, marginLeft: 'auto' }}
+                    style={{ padding: '4px 8px', borderRadius: '6px', border: confirmClearDrawings ? '1px solid var(--allo-vp-danger-bg, #dc2626)' : '1px solid var(--allo-rt-border, #fecaca)', background: confirmClearDrawings ? 'var(--allo-vp-danger-bg, #dc2626)' : 'var(--allo-rt-surface-raised, #fff1f2)', color: confirmClearDrawings ? 'var(--allo-vp-active-fg, #f8fafc)' : 'var(--allo-rt-err, #b91c1c)', cursor: 'pointer', fontSize: '12px', fontWeight: 600, marginLeft: 'auto' }}
                 >{confirmClearDrawings ? _alloW2T("visual_panel.ui.confirm_clear", "Confirm clear?") : _alloW2T("visual_panel.ui.clear", "🗑️ Clear")}</button>
                 <div style={{ width: "1px", height: "20px", background: "var(--allo-rt-border, #e2e8f0)" }} />
                 {!isStudentChallenge && (
@@ -2432,7 +2436,7 @@ Return ONLY valid JSON:
                         }}
                         title={t('common.download_all_panels_as_png_images')}
                         aria-label={t('common.export_all_panels_as_png_images')}
-                        style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid var(--allo-rt-border, #cbd5e1)", background: "var(--allo-rt-surface, white)", color: "var(--allo-rt-muted, #475569)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+                        style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid var(--allo-rt-border, #cbd5e1)", background: "var(--allo-rt-surface, #f8fafc)", color: "var(--allo-rt-muted, #475569)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
                     >{_alloW2T("visual_panel.ui.export_all", "📸 Export All")}</button>
                 )}
                 {isTeacherMode && !isStudentChallenge && (
@@ -2448,7 +2452,7 @@ Return ONLY valid JSON:
                             <button type="button"
                                 onClick={() => setChallengeType(challengeType === 'fill-blank' ? 'scratch' : 'fill-blank')}
                                 title={t('common.switch_challenge_mode')}
-                                style={{ display: "flex", alignItems: "center", gap: "3px", padding: "5px 10px", borderRadius: "6px", border: "1px solid var(--allo-rt-border, #d1d5db)", background: "var(--allo-rt-surface, white)", color: "var(--allo-rt-muted, #475569)", fontSize: "11px", fontWeight: 600, cursor: "pointer" }}
+                                style={{ display: "flex", alignItems: "center", gap: "3px", padding: "5px 10px", borderRadius: "6px", border: "1px solid var(--allo-rt-border, #d1d5db)", background: "var(--allo-rt-surface, #f8fafc)", color: "var(--allo-rt-muted, #475569)", fontSize: "11px", fontWeight: 600, cursor: "pointer" }}
                             >{_alloW2T("visual_panel.ui.switch", "🔄 Switch")}</button>
                         </div>
                     ) : (
@@ -2478,7 +2482,7 @@ Return ONLY valid JSON:
                                 onClick={() => setAddingLabelPanel(addingLabelPanel !== null ? null : -1)}
                                 aria-label={addingLabelPanel !== null ? _alloW2T("visual_panel.ui.cancel_adding_label", "Cancel adding label") : _alloW2T("visual_panel.ui.add_a_label_to_the_diagram", "Add a label to the diagram")}
                                 aria-pressed={addingLabelPanel !== null}
-                                style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: addingLabelPanel !== null ? "1px solid #4f46e5" : "1px solid var(--allo-rt-border, #cbd5e1)", background: addingLabelPanel !== null ? "#4f46e5" : "var(--allo-rt-surface, white)", color: addingLabelPanel !== null ? "white" : "var(--allo-rt-muted, #475569)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+                                style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: addingLabelPanel !== null ? "1px solid var(--allo-vp-active-bg, #4f46e5)" : "1px solid var(--allo-rt-border, #cbd5e1)", background: addingLabelPanel !== null ? "var(--allo-vp-active-bg, #4f46e5)" : "var(--allo-rt-surface, #f8fafc)", color: addingLabelPanel !== null ? "var(--allo-vp-active-fg, #f8fafc)" : "var(--allo-rt-muted, #475569)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
                             >{_alloW2T("visual_panel.ui.add_label", "➕ Add Label")}</button>
                         )}
                         {isFillBlank && (
@@ -2487,7 +2491,7 @@ Return ONLY valid JSON:
                                 value={String(hintTier)}
                                 onChange={(e) => setHintTier(parseInt(e.target.value, 10) || 0)}
                                 aria-label={_alloW2T("visual_panel.ui.hint_level_aria", "Label hint level")}
-                                style={{ minHeight: "32px", padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--allo-rt-border, #cbd5e1)", background: "var(--allo-rt-surface, white)", color: "var(--allo-rt-fg, #1e293b)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
+                                style={{ minHeight: "32px", padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--allo-rt-border, #cbd5e1)", background: "var(--allo-rt-surface, #f8fafc)", color: "var(--allo-rt-fg, #1e293b)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
                             >
                                 <option value="0">{_alloW2T("visual_panel.ui.hints_off", "Hints: Off")}</option>
                                 <option value="1">{_alloW2T("visual_panel.ui.hint_tier_1", "Hint 1: First letter & length")}</option>
@@ -2511,13 +2515,13 @@ Return ONLY valid JSON:
                 })()}
                 {challengeSubmitted && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
-                        <button type="button" onClick={() => setShowComparison(!showComparison)} aria-label={showComparison ? _alloW2T("visual_panel.ui.hide_label_comparison_results", "Hide label comparison results") : _alloW2T("visual_panel.ui.show_label_comparison_results", "Show label comparison results")} aria-expanded={showComparison} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #6366f1", background: showComparison ? "#4f46e5" : "var(--allo-rt-surface-hover, #eef2ff)", color: showComparison ? "white" : "var(--allo-rt-link, #4338ca)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
+                        <button type="button" onClick={() => setShowComparison(!showComparison)} aria-label={showComparison ? _alloW2T("visual_panel.ui.hide_label_comparison_results", "Hide label comparison results") : _alloW2T("visual_panel.ui.show_label_comparison_results", "Show label comparison results")} aria-expanded={showComparison} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #6366f1", background: showComparison ? "var(--allo-vp-active-bg, #4f46e5)" : "var(--allo-rt-surface-hover, #eef2ff)", color: showComparison ? "var(--allo-vp-active-fg, #f8fafc)" : "var(--allo-rt-link, #4338ca)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>
                             {showComparison ? _alloW2T("visual_panel.ui.hide_comparison", "📋 Hide Comparison") : _alloW2T("visual_panel.ui.show_comparison", "📋 Show Comparison")}
                         </button>
                         <button type="button" onClick={handleResetChallenge} aria-label={t('common.reset_the_challenge_and_try_again')} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "5px 12px", borderRadius: "6px", border: "1px solid #f59e0b", background: "var(--allo-rt-surface-raised, #fffbeb)", color: "var(--allo-rt-fg, #92400e)", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}>{_alloW2T("visual_panel.ui.try_again", "🔄 Try Again")}</button>
                         {challengeResult && !challengeResult.error && (
                             <>
-                                <label style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "12px", fontWeight: 600, color: "var(--allo-rt-fg, #1e293b)", cursor: "pointer", padding: "2px 6px", borderRadius: "6px", background: "var(--allo-rt-surface, white)", border: "1px solid var(--allo-rt-border, #cbd5e1)" }}>
+                                <label style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "12px", fontWeight: 600, color: "var(--allo-rt-fg, #1e293b)", cursor: "pointer", padding: "2px 6px", borderRadius: "6px", background: "var(--allo-rt-surface, #f8fafc)", border: "1px solid var(--allo-rt-border, #cbd5e1)" }}>
                                     <input
                                         type="checkbox"
                                         role="switch"
@@ -2527,7 +2531,7 @@ Return ONLY valid JSON:
                                     />
                                     <span>{_alloW2T("visual_panel.ui.compare_answer_key", "Compare Key")}</span>
                                 </label>
-                                <label style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "12px", fontWeight: 600, color: "var(--allo-rt-fg, #1e293b)", cursor: "pointer", padding: "2px 6px", borderRadius: "6px", background: "var(--allo-rt-surface, white)", border: "1px solid var(--allo-rt-border, #cbd5e1)" }}>
+                                <label style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "12px", fontWeight: 600, color: "var(--allo-rt-fg, #1e293b)", cursor: "pointer", padding: "2px 6px", borderRadius: "6px", background: "var(--allo-rt-surface, #f8fafc)", border: "1px solid var(--allo-rt-border, #cbd5e1)" }}>
                                     <input
                                         type="checkbox"
                                         data-vp-retry-missed-only=""
@@ -2562,7 +2566,7 @@ Return ONLY valid JSON:
                             <datalist id={wordBankListId}>
                                 {wordBankTerms.map((term, wi) => <option key={wi} value={term} />)}
                             </datalist>
-                            <details data-vp-word-bank="" style={{ marginTop: "8px", textAlign: "left", background: "var(--allo-rt-surface, rgba(255,255,255,0.92))", borderRadius: "8px", border: "1px solid var(--allo-rt-border, #86efac)", padding: "6px 10px" }}>
+                            <details data-vp-word-bank="" style={{ marginTop: "8px", textAlign: "left", background: "var(--allo-rt-surface, rgba(248,250,252,0.92))", borderRadius: "8px", border: "1px solid var(--allo-rt-border, #86efac)", padding: "6px 10px" }}>
                                 <summary style={{ cursor: "pointer", fontSize: "12px", fontWeight: 700, color: "var(--allo-rt-fg, #166534)", userSelect: "none" }}>
                                     {_alloW2T("visual_panel.ui.word_bank_toggle", "Word Bank ({v1} terms — optional support)", { v1: wordBankTerms.length })}
                                 </summary>
@@ -2627,14 +2631,14 @@ Return ONLY valid JSON:
                                     >
                                         <span className="sr-only">{placeT('visuals.label_place_sr', 'Place label')}</span>
                                     </button>
-                                    <div role="group" aria-label={placeT('visuals.label_placement_group', 'Label placement')} style={{ position: 'absolute', top: 6, right: 6, zIndex: 9, display: 'flex', gap: 4, background: 'var(--allo-rt-surface, rgba(255,255,255,0.95))', border: '1px solid var(--allo-rt-border, #c4b5fd)', borderRadius: 8, padding: 3 }}>
+                                    <div role="group" aria-label={placeT('visuals.label_placement_group', 'Label placement')} style={{ position: 'absolute', top: 6, right: 6, zIndex: 9, display: 'flex', gap: 4, background: 'var(--allo-rt-surface, rgba(248,250,252,0.95))', border: '1px solid var(--allo-rt-border, #c4b5fd)', borderRadius: 8, padding: 3 }}>
                                         {[['label', placeT('visuals.label_target_label', 'Label')], ['anchor', placeT('visuals.label_target_anchor', 'Leader-line anchor')]].map(([target, name]) => (
                                             <button key={target} type="button" aria-pressed={placingLabel.target === target}
                                                 onClick={(e) => { e.stopPropagation(); setPlacingLabel(prev => prev ? { ...prev, target } : prev); }}
-                                                style={{ minHeight: 28, padding: '2px 8px', borderRadius: 6, border: '1px solid #7c3aed', background: placingLabel.target === target ? '#6d28d9' : 'var(--allo-rt-surface, white)', color: placingLabel.target === target ? 'white' : 'var(--allo-rt-link, #5b21b6)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{name}</button>
+                                                style={{ minHeight: 28, padding: '2px 8px', borderRadius: 6, border: '1px solid #7c3aed', background: placingLabel.target === target ? 'var(--allo-vp-violet-bg, #6d28d9)' : 'var(--allo-rt-surface, #f8fafc)', color: placingLabel.target === target ? 'var(--allo-vp-active-fg, #f8fafc)' : 'var(--allo-rt-link, #5b21b6)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{name}</button>
                                         ))}
                                         <button type="button" onClick={(e) => { e.stopPropagation(); setPlacingLabel(null); setLabelMoveStatus(''); }}
-                                            style={{ minHeight: 28, padding: '2px 8px', borderRadius: 6, border: '1px solid var(--allo-rt-border, #cbd5e1)', background: 'var(--allo-rt-surface, white)', color: 'var(--allo-rt-fg, #334155)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
+                                            style={{ minHeight: 28, padding: '2px 8px', borderRadius: 6, border: '1px solid var(--allo-rt-border, #cbd5e1)', background: 'var(--allo-rt-surface, #f8fafc)', color: 'var(--allo-rt-fg, #334155)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>{t('common.cancel') || 'Cancel'}</button>
                                     </div>
                                 </>
                             )}
@@ -2703,7 +2707,7 @@ Return ONLY valid JSON:
                                 <div data-panel-failed="true" style={{ minHeight: 120, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 12, background: 'var(--allo-rt-surface-raised, #fef2f2)', color: 'var(--allo-rt-err, #7f1d1d)', textAlign: 'center' }}>
                                     <p role="status" style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>{ts('visuals.panel_failed') || _alloW2T("visual_panel.ui.this_picture_could_not_be_made", "This picture could not be made.")}</p>
                                     {isTeacherMode && typeof onRetryFailed === 'function' && (
-                                        <button type="button" onClick={(e) => { e.stopPropagation(); onRetryFailed(); }} style={{ minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1px solid #b91c1c', background: 'var(--allo-rt-surface, white)', color: 'var(--allo-rt-err, #7f1d1d)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{ts('visuals.panel_failed_retry') || _alloW2T("visual_panel.ui.make_the_pictures_again", "Make the pictures again")}</button>
+                                        <button type="button" onClick={(e) => { e.stopPropagation(); onRetryFailed(); }} style={{ minHeight: 44, padding: '6px 12px', borderRadius: 8, border: '1px solid #b91c1c', background: 'var(--allo-rt-surface, #f8fafc)', color: 'var(--allo-rt-err, #7f1d1d)', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{ts('visuals.panel_failed_retry') || _alloW2T("visual_panel.ui.make_the_pictures_again", "Make the pictures again")}</button>
                                     )}
                                 </div>
                             ) : (
@@ -2724,7 +2728,7 @@ Return ONLY valid JSON:
                                 const overridePos = aiLabelPositions[panelIdx + '-' + labelIdx];
                                 const pos = overridePos ? { position: 'absolute', left: overridePos.left, top: overridePos.top } : defaultPos;
                                 return (
-                                    <details key={`peek-ai-${labelIdx}`} data-vp-peek-label={panelIdx + '-' + labelIdx} style={{ ...pos, zIndex: 4, background: 'var(--allo-rt-surface, rgba(255,255,255,0.94))', border: '2px dashed #6366f1', borderRadius: '8px', padding: '4px 10px', fontSize: '12px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', boxShadow: '0 2px 8px rgba(99,102,241,0.18)' }}>
+                                    <details key={`peek-ai-${labelIdx}`} data-vp-peek-label={panelIdx + '-' + labelIdx} style={{ ...pos, zIndex: 4, background: 'var(--allo-rt-surface, rgba(248,250,252,0.94))', border: '2px dashed #6366f1', borderRadius: '8px', padding: '4px 10px', fontSize: '12px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', boxShadow: '0 2px 8px rgba(99,102,241,0.18)' }}>
                                         <summary style={{ cursor: 'pointer', listStyle: 'none', minHeight: '24px', display: 'inline-flex', alignItems: 'center', gap: '4px' }} aria-label={_alloW2T("visual_panel.ui.peek_hidden_label", "Peek at hidden label {v1} on panel {v2}", { v1: labelIdx + 1, v2: panelIdx + 1 })}>
                                             <span aria-hidden="true">?</span>
                                             <span>{_alloW2T("visual_panel.ui.peek_label", "Reveal")}</span>
@@ -2736,7 +2740,7 @@ Return ONLY valid JSON:
                             {labelsHidden && !isStudentChallenge && (userLabels[panelIdx] || []).map((uLabel, uIdx) => {
                                 if (!uLabel || !String(uLabel.text || '').trim()) return null;
                                 return (
-                                    <details key={`peek-user-${uLabel.id}`} data-vp-peek-label={`user-${panelIdx}-${uLabel.id}`} style={{ position: 'absolute', left: `${uLabel.x}%`, top: `${uLabel.y}%`, zIndex: 4, background: 'var(--allo-rt-surface, rgba(255,255,255,0.94))', border: '2px dashed #8b5cf6', borderRadius: '8px', padding: '4px 10px', fontSize: '12px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', boxShadow: '0 2px 8px rgba(139,92,246,0.18)' }}>
+                                    <details key={`peek-user-${uLabel.id}`} data-vp-peek-label={`user-${panelIdx}-${uLabel.id}`} style={{ position: 'absolute', left: `${uLabel.x}%`, top: `${uLabel.y}%`, zIndex: 4, background: 'var(--allo-rt-surface, rgba(248,250,252,0.94))', border: '2px dashed #8b5cf6', borderRadius: '8px', padding: '4px 10px', fontSize: '12px', fontWeight: 700, color: 'var(--allo-rt-fg, #1e1b4b)', boxShadow: '0 2px 8px rgba(139,92,246,0.18)' }}>
                                         <summary style={{ cursor: 'pointer', listStyle: 'none', minHeight: '24px', display: 'inline-flex', alignItems: 'center', gap: '4px' }} aria-label={_alloW2T("visual_panel.ui.peek_hidden_label", "Peek at hidden label {v1} on panel {v2}", { v1: uIdx + 1, v2: panelIdx + 1 })}>
                                             <span aria-hidden="true">?</span>
                                             <span>{_alloW2T("visual_panel.ui.peek_label", "Reveal")}</span>
@@ -2763,7 +2767,7 @@ Return ONLY valid JSON:
                                     : (showFillInput ? '2px solid #86efac' : '2px solid rgba(99,102,241,0.5)');
                                 const fillBg = showFillInput && challengeSubmitted
                                     ? (fillVerdict === 'correct' ? 'var(--allo-rt-surface-raised, rgba(220,252,231,0.95))' : fillVerdict === 'close' ? 'var(--allo-rt-surface-raised, rgba(254,249,195,0.95))' : 'var(--allo-rt-surface-raised, rgba(254,226,226,0.95))')
-                                    : (showFillInput ? 'var(--allo-rt-surface, rgba(255,255,255,0.95))' : 'var(--allo-rt-surface, rgba(255,255,255,0.92))');
+                                    : (showFillInput ? 'var(--allo-rt-surface, rgba(248,250,252,0.95))' : 'var(--allo-rt-surface, rgba(248,250,252,0.92))');
                                 const hintStr = (showFillInput && !challengeSubmitted && hintTier > 0) ? _vpFormatLabelHint(labelText, hintTier) : '';
                                 return (
                                     <div
@@ -2854,7 +2858,7 @@ Return ONLY valid JSON:
                                     : (isUserFillBlank ? '2px solid #86efac' : '2px solid rgba(139,92,246,0.5)');
                                 const uBg = isUserFillBlank && challengeSubmitted
                                     ? (uVerdict === 'correct' ? 'var(--allo-rt-surface-raised, rgba(220,252,231,0.95))' : uVerdict === 'close' ? 'var(--allo-rt-surface-raised, rgba(254,249,195,0.95))' : 'var(--allo-rt-surface-raised, rgba(254,226,226,0.95))')
-                                    : (isUserFillBlank ? 'var(--allo-rt-surface, rgba(255,255,255,0.95))' : 'var(--allo-rt-surface-raised, rgba(245,243,255,0.95))');
+                                    : (isUserFillBlank ? 'var(--allo-rt-surface, rgba(248,250,252,0.95))' : 'var(--allo-rt-surface-raised, rgba(245,243,255,0.95))');
                                 const uHintStr = (isUserFillBlank && !challengeSubmitted && hintTier > 0) ? _vpFormatLabelHint(uLabel.text, hintTier) : '';
                                 const isEditingUser = editingLabel?.panelIdx === panelIdx && editingLabel?.labelIdx === `user-${uLabel.id}`;
                                 return (
@@ -3108,7 +3112,7 @@ Return ONLY valid JSON:
                                             onKeyDown={(e) => { if (_vpIsImeComposing(e)) return; if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); setSpeakingCaptionIdx(null); setEditingCaptionIdx(panelIdx); } }}
                                             aria-label={_alloW2T("visual_panel.ui.edit_caption_for_panel", "Edit caption for panel {v1}", { v1: panelIdx + 1 })}
                                             title={t('common.edit') || 'Edit caption'}
-                                            style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '32px', minWidth: '44px', padding: '2px 8px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #cbd5e1)', background: 'var(--allo-rt-surface, #ffffff)', color: 'var(--allo-rt-fg, #334155)', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}
+                                            style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minHeight: '32px', minWidth: '44px', padding: '2px 8px', borderRadius: '6px', border: '1px solid var(--allo-rt-border, #cbd5e1)', background: 'var(--allo-rt-surface, #f8fafc)', color: 'var(--allo-rt-fg, #334155)', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }}
                                         >
                                             {t('common.edit') || 'Edit'}
                                         </span>
@@ -3214,7 +3218,7 @@ Return ONLY valid JSON:
                                                         padding: 0,
                                                         border: isRegenOpen ? '2px solid #7c3aed' : (isAnchor ? '2px solid #fbbf24' : '1px solid var(--allo-rt-border, #cbd5e1)'),
                                                         borderRadius: 6, overflow: 'hidden', cursor: 'pointer',
-                                                        background: 'var(--allo-rt-surface, white)', position: 'relative'
+                                                        background: 'var(--allo-rt-surface, #f8fafc)', position: 'relative'
                                                     }}
                                                 >
                                                     {src && <img src={src} alt={_alloW2T("visual_panel.ui.frame", "Frame {v1}", { v1: fIdx + 1 })} style={{ display: 'block', width: 56, height: 56, objectFit: 'cover' }} />}
@@ -3367,7 +3371,7 @@ Return ONLY valid JSON:
         <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', animation: prefersReducedMotion ? 'none' : 'fadeIn 0.2s ease-out' }}
         onMouseDown={(e) => { if (e.target === e.currentTarget) setShowComparison(false); }}
         role="dialog" aria-modal="true" aria-label={t('common.label_challenge_results')}>
-        <div ref={comparisonDialogRef} tabIndex={-1} style={{ background: 'var(--allo-rt-surface, white)', borderRadius: '16px', boxShadow: '0 20px 60px rgba(0,0,0,0.25)', maxWidth: '520px', width: '90%', maxHeight: '80vh', display: 'flex', flexDirection: 'column', animation: prefersReducedMotion ? 'none' : 'slideUp 0.25s ease-out', overflow: 'hidden' }}>
+        <div ref={comparisonDialogRef} tabIndex={-1} style={{ background: 'var(--allo-rt-surface, #f8fafc)', borderRadius: '16px', boxShadow: 'var(--allo-vp-dialog-shadow, 0 20px 60px rgba(15,23,42,0.25))', maxWidth: '520px', width: '90%', maxHeight: '80vh', display: 'flex', flexDirection: 'column', animation: prefersReducedMotion ? 'none' : 'slideUp 0.25s ease-out', overflow: 'hidden' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid var(--allo-rt-border, #e2e8f0)', background: 'var(--allo-rt-surface, linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%))' }}>
         <h4 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--allo-rt-ok, #166534)' }}><span aria-hidden="true">🏆</span> {placeT('visual_panel.challenge_results_title', 'Label Challenge Results')}</h4>
         <button type="button" onClick={() => setShowComparison(false)} style={{ minWidth: 44, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', fontSize: '20px', cursor: 'pointer', color: 'var(--allo-rt-fg, #374151)', padding: '4px 8px', borderRadius: '6px', lineHeight: 1 }} aria-label={t('common.close_results')}>✕</button>
@@ -3411,7 +3415,7 @@ Return ONLY valid JSON:
         {!challengeResult.error && challengeSubmitted && (
         <button type="button" onClick={() => { setAnswerKeyRevealed(true); setLabelsHidden(false); setShowComparison(false); }} style={{ minHeight: 44, padding: '10px 24px', borderRadius: '10px', border: '1px solid #6366f1', background: '#4f46e5', color: 'white', fontSize: '14px', fontWeight: 700, cursor: 'pointer', transition: 'all 0.2s' }}><span aria-hidden="true">👁️</span> {placeT('visual_panel.show_answer_key', 'Show Answer Key')}</button>
         )}
-        <button type="button" onClick={() => setShowComparison(false)} style={{ minHeight: 44, padding: '10px 24px', borderRadius: '10px', border: '1px solid var(--allo-rt-border, #d1d5db)', background: 'var(--allo-rt-surface, white)', color: 'var(--allo-rt-fg, #374151)', fontSize: '14px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}>{t("ui_common.close")}</button>
+        <button type="button" onClick={() => setShowComparison(false)} style={{ minHeight: 44, padding: '10px 24px', borderRadius: '10px', border: '1px solid var(--allo-rt-border, #d1d5db)', background: 'var(--allo-rt-surface, #f8fafc)', color: 'var(--allo-rt-fg, #374151)', fontSize: '14px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s' }}>{t("ui_common.close")}</button>
         </div>
         </div>
         </div>

@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const SOURCE = 'stem_lab/stem_tool_treelab.js';
 const MIRROR = 'desktop/web-app/public/stem_lab/stem_tool_treelab.js';
@@ -613,9 +614,7 @@ describe('Tree Life Lab — banks and mirrors', () => {
     // default screen while implying it had taken them somewhere. Nothing failed;
     // it just quietly did not work.
     const src = readFileSync(resolve(process.cwd(), SOURCE), 'utf8');
-    const start = src.indexOf('function handoff(');
-    expect(start, 'handoff() not found').toBeGreaterThan(0);
-    const body = src.slice(start, src.indexOf('\n      }', start));
+    const body = sliceBetween(src, 'function handoff(', '\n      }', { file: SOURCE, label: 'handoff()' });
 
     const TARGETS = {
       cell: 'stem_lab/stem_tool_cell.js',
@@ -713,8 +712,7 @@ describe('Tree Life Lab — banks and mirrors', () => {
 
     // 3. The loader resolves a registration id to a file with its own normaliser, so
     //    use the REAL rule rather than a copy of it that could drift.
-    const normSrc = anti.slice(anti.indexOf('function normalizedToolKey'));
-    const body = normSrc.slice(0, normSrc.indexOf('\n        }') + 10);
+    const body = sliceBetween(anti, 'function normalizedToolKey', '\n        }', { file: 'AlloFlowANTI.txt', includeEnd: true });
     // eslint-disable-next-line no-new-func
     const normalizedToolKey = new Function(body + '; return normalizedToolKey;')();
     expect(normalizedToolKey('treeLab'), 'the id no longer normalises to the filename')
@@ -745,9 +743,7 @@ describe('Tree Life Lab — banks and mirrors', () => {
     const MIRROR_HOST = 'desktop/web-app/public/stem_lab/stem_lab_module.js';
     for (const file of [HOST, MIRROR_HOST]) {
       const src = readFileSync(resolve(process.cwd(), file), 'utf8');
-      const start = src.indexOf('_pluginOnlyTools = {');
-      expect(start, `${file}: _pluginOnlyTools not found`).toBeGreaterThan(0);
-      const map = src.slice(start, src.indexOf('};', start));
+      const map = sliceBetween(src, '_pluginOnlyTools = {', '};', { file, label: '_pluginOnlyTools' });
       expect(/\btreeLab\s*:\s*true\b/.test(map), `${file}: treeLab is not in _pluginOnlyTools, so it renders null`).toBe(true);
     }
   });
@@ -919,7 +915,7 @@ describe('Tree Life Lab — banks and mirrors', () => {
     expect(spring).toContain('Stored reserves');
     expect(spring).toContain('New leaves');
     // The route is seasonal, but the bars remain the complete whole-year plan.
-    const springPlan = spring.slice(spring.indexOf('Where the whole-year carbon plan goes'));
+    const springPlan = sliceBetween(spring, 'Where the whole-year carbon plan goes', null, { label: 'spring carbon plan' });
     expect(springPlan).toContain('Whole-year source: canopy photosynthesis');
     expect(springPlan).toContain('Stored reserves');
     expect(spring).not.toContain('Source right now');
@@ -1033,8 +1029,7 @@ describe('Tree Life Lab — banks and mirrors', () => {
     // The 3D scene reads its clone count straight from spreadTotals, and resetTree did
     // not clear it, so a fresh seedling rendered the previous tree's whole stand.
     const src = readFileSync(resolve(process.cwd(), SOURCE), 'utf8');
-    const start = src.indexOf('function resetTree(');
-    const body = src.slice(start, src.indexOf('\n      }', start));
+    const body = sliceBetween(src, 'function resetTree(', '\n      }', { file: SOURCE });
     expect(body, 'resetTree leaves spreadTotals behind').toContain('spreadTotals');
     expect(body).toContain('spreadLog');
   });
@@ -1111,9 +1106,9 @@ describe('Tree Life Lab — banks and mirrors', () => {
 
   it('shares the visible growth goal across playback and year-step controls', () => {
     const src = readFileSync(resolve(process.cwd(), SOURCE), 'utf8');
-    const step = src.slice(src.indexOf('function stepYears('), src.indexOf('function tick('));
-    const tick = src.slice(src.indexOf('function tick('), src.indexOf('CLOCK.beat('));
-    const reset = src.slice(src.indexOf('function resetTree('), src.indexOf('CLOCK.stop()', src.indexOf('function resetTree(')));
+    const step = sliceBetween(src, 'function stepYears(', 'function tick(', { file: SOURCE });
+    const tick = sliceBetween(src, 'function tick(', 'CLOCK.beat(', { file: SOURCE });
+    const reset = sliceBetween(src, 'function resetTree(', 'CLOCK.stop()', { file: SOURCE });
     expect(step).toContain('treeGoalReached(st)');
     expect(step).toContain('goalReached');
     expect(tick).toContain('treeGoalReached(st)');
@@ -1163,7 +1158,7 @@ describe('Tree Life Lab — banks and mirrors', () => {
     expect(ordinary).not.toContain('data-tree-fullstage="true"');
 
     const src = readFileSync(resolve(process.cwd(), SOURCE), 'utf8');
-    const trap = src.slice(src.indexOf('function handleFullScreenKey('), src.indexOf('// A read-out chip'));
+    const trap = sliceBetween(src, 'function handleFullScreenKey(', '// A read-out chip', { file: SOURCE });
     expect(trap).toContain("e.key !== 'Tab'");
     expect(trap).toContain('querySelectorAll');
     expect(src).toContain('FULLSCREEN_RETURN_FOCUS');
@@ -1703,9 +1698,7 @@ describe('Tree Life Lab — response curves', () => {
     const html = chem({ light: 0.12 });
     expect([...html.matchAll(/LIMITING/g)].length).toBe(1);
     // In deep shade with everything else ample, light is what the engine reports.
-    const limitingStart = html.indexOf('allo-tree-curve-panel is-limiting');
-    const limitingHeader = html.slice(limitingStart, html.indexOf('<svg', limitingStart));
-    expect(limitingStart, 'no curve panel has the limiting treatment').toBeGreaterThan(-1);
+    const limitingHeader = sliceBetween(html, 'allo-tree-curve-panel is-limiting', '<svg', { label: 'limiting curve panel' });
     expect(limitingHeader, 'the badge is not on the light panel').toContain('Light');
   });
 
@@ -1769,7 +1762,7 @@ describe('Tree Life Lab — the comparison chart', () => {
     const found = hues(html);
     expect(Object.keys(found).sort()).toEqual(['aspen', 'oak', 'pine', 'redwood', 'willow']);
     // All of them inside a single <svg>, or they are not sharing axes.
-    const firstSvg = html.slice(html.indexOf('<svg'), html.indexOf('</svg>'));
+    const firstSvg = sliceBetween(html, '<svg', '</svg>', { label: 'comparison chart svg' });
     expect([...firstSvg.matchAll(/data-species=/g)].length).toBe(5);
   });
 

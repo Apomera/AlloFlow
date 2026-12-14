@@ -495,7 +495,9 @@
     var auditAllowsFallback = !citationAudit ||
       (citationAudit.enabled === true && Number(citationAudit.sourceCitationCount || 0) > 0);
     if (!auditAllowsFallback || !simplifiedBodyHasCitationMarkers(adaptedBody)) return '';
-    return String(inputReferences || '');
+    return String(inputReferences || '')
+      .replace(/\r?\n*^[ \t]*#{1,6}[ \t]+Additional[ \t]+sources[ \t]+found[ \t]*:?[ \t]*[\s\S]*$/mi, '')
+      .trim();
   }
 
   // Reading resources keep their renderer type ("simplified") separate from
@@ -1427,7 +1429,7 @@
   }
   function simplifiedPlainInline(text) {
     try { const shared = window.AlloModules?.TextPipelineHelpers?.readingText; if (shared) return shared.plain(String(text || '')); } catch (_) {}
-    return String(text || '').replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1').replace(/\*\*|__|~~|`/g, '').replace(/\*([^*]+)\*/g, '$1');
+    return String(text || '').replace(/\[([^\]]+)\]\((?:[^()\n]|\([^()\n]*\))+\)/g, '$1').replace(/\*\*|__|~~|`/g, '').replace(/\*([^*]+)\*/g, '$1');
   }
   // Named as in formatInteractiveText (phase_n): "Source 1, opens in a new tab",
   // not "superscript one". The superscript digits and brackets are char codes.
@@ -1457,13 +1459,13 @@
     }
     // Optional source offsets keep glosses anchored to the stored Markdown.
     var cursor = sourceOffset || 0, withOffsets = Number.isInteger(sourceOffset);
-    return String(text || '').split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^\)]+\))/g).map(function (part, index) {
+    return String(text || '').split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\((?:[^()\n]|\([^()\n]*\))+\))/g).map(function (part, index) {
       var start = cursor; cursor += part.length;
       if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(part)) return <React.Fragment key={index}>{leaf(part.slice(1), withOffsets ? start + 1 : undefined, false)}</React.Fragment>;
       if (/^(\*\*|__)/.test(part)) return <strong key={index}>{simplifiedInline(part.slice(2, -2), leaf, withOffsets ? start + 2 : undefined)}</strong>;
       if (/^\*[^*]/.test(part)) return <em key={index}>{simplifiedInline(part.slice(1, -1), leaf, withOffsets ? start + 1 : undefined)}</em>;
       if (/^`/.test(part)) return <code key={index}>{withOffsets ? leaf(part.slice(1, -1), start + 1, false) : part.slice(1, -1)}</code>;
-      var link = part.match(/^\[([^\]]+)\]\(([^\)]+)\)$/);
+      var link = part.match(/^\[([^\]]+)\]\(((?:[^()\n]|\([^()\n]*\))+)\)$/);
       if (link) {
         var label = withOffsets ? leaf(link[1], start + 1, false) : link[1];
         return /^(https?:\/\/|mailto:|#|\/)/i.test(link[2]) ? <a key={index} href={link[2]} aria-label={simplifiedLinkLabel(link[1], link[2])} aria-haspopup={/^#allo-doc-[a-z0-9-]+$/.test(link[2]) ? "dialog" : undefined} target={/^#allo-doc-[a-z0-9-]+$/.test(link[2]) ? undefined : "_blank"} rel="noopener noreferrer" className="underline decoration-2 underline-offset-2 rounded focus-visible:ring-2 focus-visible:ring-indigo-600" onClick={e => e.stopPropagation()}>{label}</a> : <React.Fragment key={index}>{label}</React.Fragment>;
@@ -2080,7 +2082,7 @@
       if (before.length > room) { before = before.slice(before.length - room); before = before.slice(Math.max(0, before.search(/\s/) + 1)); clippedBefore = true; }
       if (after.length > room) { after = after.slice(0, room); after = after.slice(0, Math.max(0, after.search(/\s\S*$/))); clippedAfter = true; }
     }
-    const tidy = value => value.replace(/^[ \t]*(?:#{1,6}|>|[-+*]|\d+[.)])[ \t]+/gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*|__|~~|`/g, '').replace(/\s+/g, ' ');
+    const tidy = value => value.replace(/^[ \t]*(?:#{1,6}|>|[-+*]|\d+[.)])[ \t]+/gm, '').replace(/\[([^\]]+)\]\((?:[^()\n]|\([^()\n]*\))+\)/g, '$1').replace(/\*\*|__|~~|`/g, '').replace(/\s+/g, ' ');
     const parts = { before: (clippedBefore ? '…' : '') + tidy(before).replace(/^\s+/, ''), quote: source.slice(start, end), after: tidy(after).replace(/\s+$/, '') + (clippedAfter ? '…' : '') };
     parts.text = parts.before + parts.quote + parts.after;
     return parts;
@@ -2891,7 +2893,12 @@
 
   function SimplifiedPreviewReferences({ referencesText }) {
     if (!referencesText) return null;
-    return <section data-preview-references className="mt-4 whitespace-pre-wrap text-sm">{simplifiedInline(referencesText, function (text) { return text; })}</section>;
+    var studentSafe = String(referencesText)
+      .replace(/\r?\n*^[ \t]*#{1,6}[ \t]+(?:Additional[ \t]+sources[ \t]+found|Research[ \t]+Review)[ \t]*:?[ \t]*[\s\S]*$/mi, '')
+      .replace(/\r?\n*^[ \t]*---+[ \t]*\r?\n+\*About this document:[\s\S]*$/mi, '')
+      .trim();
+    if (!studentSafe) return null;
+    return <section data-preview-references className="mt-4 whitespace-pre-wrap text-sm">{simplifiedInline(studentSafe, function (text) { return text; })}</section>;
   }
   function SimplifiedPreviewReader({ snapshot, limitsId }) {
     var [mode, setMode] = React.useState('read');
@@ -3976,7 +3983,7 @@
         var _pk = window.AlloModules && window.AlloModules.PhaseKHelpers;
         if (_pk && typeof _pk.toSpokenText === 'function') return _pk.toSpokenText(sentence);
       } catch (_) {}
-      return String(sentence || '').replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1').replace(/\[?⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]?/g, '').replace(/\[Source\s+\d+\]/gi, '').replace(/\[\d+\]/g, '').replace(/^#{1,6}\s+/gm, '').replace(/\*\*/g, '').replace(/\*/g, '').replace(/__|_/g, '').replace(/~~/g, '').replace(/`/g, '').replace(/^>\s?/gm, '').replace(/^[-*+]\s/gm, '').replace(/^\d+\.\s/gm, '').replace(/\s+/g, ' ').trim();
+      return String(sentence || '').replace(/\[([^\]]+)\]\((?:[^()\n]|\([^()\n]*\))+\)/g, '$1').replace(/\[?⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]?/g, '').replace(/\[Source\s+\d+\]/gi, '').replace(/\[\d+\]/g, '').replace(/^#{1,6}\s+/gm, '').replace(/\*\*/g, '').replace(/\*/g, '').replace(/__|_/g, '').replace(/~~/g, '').replace(/`/g, '').replace(/^>\s?/gm, '').replace(/^[-*+]\s/gm, '').replace(/^\d+\.\s/gm, '').replace(/\s+/g, ' ').trim();
     };
     var getReadAloudStore = function () {
       try {
@@ -7716,9 +7723,9 @@
               // sentence button could not be heard or opened. Links at the end go after
               // the button; a sentence with a link inside it stays plain text and gets
               // its own read button, shown when it has focus.
-              var trailingLinks = (cleanText.match(/(?:\s*\[[^\]]*\]\([^)]*\))+\s*$/) || [''])[0];
+              var trailingLinks = (cleanText.match(/(?:\s*\[[^\]]*\]\((?:[^()\n]|\([^()\n]*\))*\))+\s*$/) || [''])[0];
               var sentenceText = trailingLinks ? cleanText.slice(0, cleanText.length - trailingLinks.length) : cleanText;
-              var innerLink = /\[[^\]]*\]\([^)]*\)|<a\b/i.test(sentenceText) || readerGlossarySegments(sentenceText, section.label).some(segment => segment.item);
+              var innerLink = /\[[^\]]*\]\((?:[^()\n]|\([^()\n]*\))*\)|<a\b/i.test(sentenceText) || readerGlossarySegments(sentenceText, section.label).some(segment => segment.item);
               var speakSentence = function (event) {
                 var control = event.target.closest('a,button,input,select,textarea,.allo-glossary-term');
                 if (control && control !== event.currentTarget) return;
@@ -8205,19 +8212,28 @@
     const esc = simplifiedEscapeHtml;
     const title = String(cfg.title || 'Adapted Reading').trim() || 'Adapted Reading';
     const rawText = String(cfg.text || '').trim();
-    const cleanText = rawText.replace(/<[^>]+>/g, '');
+    const exportText = rawText
+      .replace(/<[^>]+>/g, '')
+      .replace(/\r?\n*^[ \t]*#{1,6}[ \t]+(?:Additional[ \t]+sources[ \t]+found|Research[ \t]+Review)[ \t]*:?[ \t]*[\s\S]*$/mi, '')
+      .replace(/\r?\n*^[ \t]*---+[ \t]*\r?\n+\*About this document:[\s\S]*$/mi, '')
+      .trim();
+    const proseForWordCount = exportText
+      .replace(/\r?\n*^[ \t]*#{1,6}[ \t]+(?:Source[ \t]+Text[ \t]+References|Accuracy[ \t]+Check[ \t]+References|Verified[ \t]+Sources|Your[ \t]+Document[ \t]+References|Research[ \t]+Review|References|Works[ \t]+Cited|Bibliography)[ \t]*:?[ \t]*[\s\S]*$/mi, '')
+      .replace(/[ \t]*\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '')
+      .replace(/\[([^\]]+)\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '$1')
+      .trim();
     const wordCount = (() => {
-      if (!cleanText) return 0;
+      if (!proseForWordCount) return 0;
       try {
         if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
           let c = 0;
-          for (const seg of new Intl.Segmenter(undefined, { granularity: 'word' }).segment(cleanText)) {
+          for (const seg of new Intl.Segmenter(undefined, { granularity: 'word' }).segment(proseForWordCount)) {
             if (seg.isWordLike) c += 1;
           }
           return c;
         }
       } catch (_) {}
-      return (cleanText.match(/[\p{L}\p{M}\p{N}]+/gu) || []).length;
+      return (proseForWordCount.match(/[\p{L}\p{M}\p{N}]+/gu) || []).length;
     })();
     const gradeLevel = String(cfg.gradeLevel || '').trim();
     const language = String(cfg.language || 'English').trim() || 'English';
@@ -8240,10 +8256,25 @@
     const _langLow = _rawLang.toLowerCase();
     const _htmlLang = _LANG_MAP[_langLow] || _rawLang.split(/[\s(]/)[0] || 'en';
     const _htmlDir = /^(ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)\b/i.test(_htmlLang) || /^(arabic|hebrew|persian|farsi|urdu|pashto|sindhi|yiddish)/i.test(_langLow) ? 'rtl' : 'ltr';
-    const _inlineMd = (s) => esc(s)
-      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
-      .replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    const _inlineMd = (s) => {
+      const linkTokens = [];
+      const withLinks = String(s || '').replace(/\[([^\]\n]+)\]\(((?:[^\s()\n]|\([^()\s\n]*\))+)\)/g, (match, label, rawUrl) => {
+        try {
+          const parsed = new URL(rawUrl.trim());
+          if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && !parsed.username && !parsed.password) {
+            const idx = linkTokens.length;
+            linkTokens.push(`<a href="${esc(parsed.href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`);
+            return '\uE001SLINK' + idx + '\uE002';
+          }
+        } catch (_) {}
+        return label;
+      });
+      return esc(withLinks)
+        .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em>$1</em>')
+        .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+        .replace(/\uE001SLINK(\d+)\uE002/g, (_m, i) => linkTokens[Number(i)] || '');
+    };
     const _renderChartToken = (jsonStr) => {
       try {
         const ch = JSON.parse(jsonStr, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
@@ -8274,6 +8305,7 @@
         if (!tr) { closeList(); return; }
         const cm = tr.match(/^@@ALLO_CHART_(\d+)@@$/);
         if (cm) { closeList(); out.push(chartTokens[Number(cm[1])] || ''); return; }
+        if (/^(?:---+|\*\*\*+)$/.test(tr)) { closeList(); out.push(`<hr style="border:none;border-top:1px solid ${pal.border};margin:16px 0;">`); return; }
         const hm = tr.match(/^(#{1,4})\s+(.+)$/);
         if (hm) { closeList(); const lvl = Math.min(4, hm[1].length + 1); out.push(`<h${lvl} style="font-family:system-ui,sans-serif;margin:18px 0 8px;">${_inlineMd(hm[2])}</h${lvl}>`); return; }
         const ul = tr.match(/^[-*•]\s+(.+)$/);
@@ -8288,7 +8320,7 @@
       closeList();
       return out.join('') || '<p class="muted">No passage text recorded.</p>';
     };
-    const paragraphs = _formatPassageHtml(cleanText);
+    const paragraphs = _formatPassageHtml(exportText);
     const wordHelpList = (Array.isArray(cfg.wordHelp) ? cfg.wordHelp : []).filter(Boolean);
     const wordHelpHtml = wordHelpList.length
       ? `<section class="sheet word-help" style="margin-top:16px;"><h2 style="font-family:system-ui,sans-serif;font-size:15px;margin:0 0 8px;">Word Help</h2><dl style="margin:0;">${wordHelpList.map(w => {
@@ -8300,7 +8332,7 @@
     return `<!DOCTYPE html><html lang="${esc(_htmlLang)}" dir="${_htmlDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
       + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer">`
       + `<title>${esc(title)}</title>`
-      + `<style>:root{color-scheme:${pal.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Georgia,"Times New Roman",serif;max-width:760px;margin:0 auto;padding:26px 20px;color:${pal.fg};background:${pal.bg};line-height:1.8;font-size:16px}header{font-family:system-ui,-apple-system,sans-serif;border-bottom:3px solid ${pal.accent};padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px}header .meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:${pal.muted}}.sheet{background:${pal.cardBg};border:${theme === 'highContrast' ? '2px' : '1px'} solid ${pal.border};border-radius:12px;padding:20px 22px}.sheet p{margin:0 0 14px}.chart-table th,.chart-table td{border:1px solid ${pal.border};padding:6px 8px;text-align:start}.muted{font-style:italic;color:${pal.muted}}footer{font-family:system-ui,-apple-system,sans-serif;margin-top:18px;font-size:11px;color:${pal.muted};text-align:center}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}header{border-bottom-color:#c2410c!important}header .meta,.muted,footer{color:#475569!important}.sheet{border:none!important;padding:0;background:#fff!important;color:#111!important}}</style>`
+      + `<style>:root{color-scheme:${pal.scheme};-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:Georgia,"Times New Roman",serif;max-width:760px;margin:0 auto;padding:26px 20px;color:${pal.fg};background:${pal.bg};line-height:1.8;font-size:16px}a{color:${pal.accent};text-decoration:underline;text-underline-offset:2px}header{font-family:system-ui,-apple-system,sans-serif;border-bottom:3px solid ${pal.accent};padding-bottom:10px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px}header .meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:${pal.muted}}.sheet{background:${pal.cardBg};border:${theme === 'highContrast' ? '2px' : '1px'} solid ${pal.border};border-radius:12px;padding:20px 22px}.sheet p{margin:0 0 14px}.chart-table th,.chart-table td{border:1px solid ${pal.border};padding:6px 8px;text-align:start}.muted{font-style:italic;color:${pal.muted}}footer{font-family:system-ui,-apple-system,sans-serif;margin-top:18px;font-size:11px;color:${pal.muted};text-align:center}@media print{:root{color-scheme:light}body{background:#fff!important;color:#111!important;padding:0}a{color:#1d4ed8!important}header{border-bottom-color:#c2410c!important}header .meta,.muted,footer{color:#475569!important}.sheet{border:none!important;padding:0;background:#fff!important;color:#111!important}}</style>`
       + `</head><body>`
       + `<header><h1>${esc(title)}</h1><div class="meta">`
       + (gradeLevel ? `<span><strong>Level:</strong> ${esc(gradeLevel)}</span>` : '')

@@ -364,7 +364,7 @@
       drawPassages();
     });
     inp.addEventListener('keydown', function (ev) {
-      if (ev && ev.key === 'Escape' && inp.value) {
+      if (ev && !ev.repeat && !ev.isComposing && ev.keyCode !== 229 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && ev.key === 'Escape' && inp.value) {
         ev.preventDefault();
         inp.value = '';
         passageFilterQuery = '';
@@ -382,10 +382,11 @@
     row.appendChild(countNote);
     host.parentNode.insertBefore(row, host);
     document.addEventListener('keydown', function (ev) {
-      if (!ev || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       var t = ev.target;
       var tag = t && t.tagName ? String(t.tagName).toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (t && t.closest && t.closest('[role="dialog"]')) return;
       if (inp.disabled || inp.hidden || (inp.closest && inp.closest('[hidden]'))) return;
       ev.preventDefault();
       if (typeof inp.focus === 'function') inp.focus();
@@ -393,9 +394,16 @@
     });
   }
 
+  function foldPassageSearchText(s) {
+    var raw = String(s == null ? '' : s);
+    try { raw = raw.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, ''); } catch (_) {}
+    return raw.replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A').toLowerCase();
+  }
+
   function passageMatchesQuery(p, qLower) {
-    var hay = [p.title, p.summary, p.gradeBand, p.form ? ('Form ' + p.form) : '', p.passage ? String(p.passage).slice(0, 240) : ''].join(' ').toLowerCase();
-    return hay.indexOf(qLower) >= 0;
+    var hay = foldPassageSearchText([p.title, p.summary, p.gradeBand, p.form ? ('Form ' + p.form) : '', p.passage ? String(p.passage).slice(0, 240) : ''].join(' '));
+    var needle = foldPassageSearchText(qLower);
+    return hay.indexOf(needle) >= 0;
   }
 
   function drawPassages() {
@@ -486,6 +494,7 @@
     if (paperTitle) paperTitle.textContent = isProbe ? 'Print paper check & answer key' : 'Print practice & answer key';
     setText('print-paper-maze', isProbe ? 'Print paper check' : 'Print practice sheet');
     if ($('print-maze-di-script') && isProbe) $('print-maze-di-script').hidden = true;
+    if ($('maze-preteach-links') && isProbe) $('maze-preteach-links').hidden = true;
     $('check-opts').hidden = !isProbe;
     if ($('practice-opts')) $('practice-opts').hidden = isProbe;
     if ($('f-read-aloud')) $('f-read-aloud').checked = !isProbe && !!state.readAloud;
@@ -789,6 +798,7 @@
     if ($('download-docx')) $('download-docx').hidden = true;
     if ($('download-bundle')) $('download-bundle').hidden = true;
     if ($('print-maze-di-script')) $('print-maze-di-script').hidden = true;
+    if ($('maze-preteach-links')) $('maze-preteach-links').hidden = true;
     $('after-save').hidden = true;
     $('making').hidden = false;
     setText('making-line', 'Building the Maze file in this browser tab...');
@@ -1164,6 +1174,7 @@
       if ($('download-docx')) $('download-docx').hidden = true;
       if ($('download-bundle')) $('download-bundle').hidden = true;
       if ($('print-maze-di-script')) $('print-maze-di-script').hidden = true;
+      if ($('maze-preteach-links')) $('maze-preteach-links').hidden = true;
       return;
     }
     var opts = getPaperPrintOpts();
@@ -1280,11 +1291,79 @@
     }
 
     host.setAttribute('data-ready', '1');
-    if ($('print-maze-di-script')) $('print-maze-di-script').hidden = !(res && res.mode === 'practice' && gen.items.length > 0);
+    var showMazeDi = !!(res && res.mode === 'practice' && gen.items.length > 0);
+    if ($('print-maze-di-script')) $('print-maze-di-script').hidden = !showMazeDi;
+    syncMazePreteachLinks(showMazeDi ? gen : null, showMazeDi ? res : null);
     if ($('download-docx')) $('download-docx').hidden = false;
     if ($('download-bundle')) $('download-bundle').hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
     var fold = $('paper-maze-fold');
     host.hidden = !(fold && fold.open);
+  }
+
+  function syncMazePreteachLinks(gen, res) {
+    var anchor = $('print-maze-di-script');
+    if (!anchor || !anchor.parentNode) return;
+    var bar = $('maze-preteach-links');
+    var isPractice = !!(res && res.mode === 'practice' && gen && Array.isArray(gen.items) && gen.items.length > 0);
+    var words = [];
+    var seen = Object.create(null);
+    if (isPractice) {
+      gen.items.forEach(function (it) {
+        var clean = String((it && it.answer) || '').trim().replace(/\s+/g, ' ');
+        var low = clean.toLowerCase();
+        if (!clean || !/^[A-Za-z][A-Za-z' -]{1,30}$/.test(clean) || seen[low] || words.length >= 16) return;
+        seen[low] = true;
+        words.push(clean);
+      });
+    }
+    if (!isPractice || !words.length) {
+      if (bar) bar.hidden = true;
+      return;
+    }
+    if (!bar) {
+      bar = el('span', 'maze-preteach-links no-print');
+      bar.id = 'maze-preteach-links';
+      bar.setAttribute('data-maze-preteach', '1');
+      if (anchor.nextSibling) anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      else anchor.parentNode.appendChild(bar);
+    }
+    bar.hidden = false;
+    bar.textContent = '';
+    var mkLink = function (label, href, attr) {
+      var a = el('a', 'btn btn-small', label);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute(attr, '1');
+      return a;
+    };
+    bar.appendChild(mkLink('Word-Card DI drill', 'packets-present-export.html#words=' + encodeURIComponent(words.join(',')) + '&script=1', 'data-maze-preteach-cards'));
+    bar.appendChild(mkLink('Vocab Teacher script', 'packets-vocab.html#rehearse=' + encodeURIComponent(words.join(',')) + '&script=1', 'data-maze-preteach-vocab'));
+    var singleWords = words.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt); }).slice(0, 12);
+    if (singleWords.length) {
+      bar.appendChild(mkLink('Teach vocab live', 'packets-vocab-teach.html#words=' + encodeURIComponent(singleWords.join(',')), 'data-maze-preteach-vocab-live'));
+      bar.appendChild(mkLink('Teach & blend words', 'packets-make.html#rehearse=' + encodeURIComponent(singleWords.join(',')) + '&teach=words', 'data-maze-preteach-blend'));
+      if (singleWords.some(function (wTxt) { return wTxt.length >= 6; })) {
+        bar.appendChild(mkLink('Peel morphemes live', 'packets-morphology-teach.html#words=' + encodeURIComponent(singleWords.join(',')), 'data-maze-preteach-morphology'));
+      }
+    }
+    bar.appendChild(mkLink('Teach fluency live', 'packets-fluency-teach.html', 'data-maze-preteach-fluency'));
+    var mzLbTitle = String((state && state.title) || 'Maze Fluency & Context Block').replace(/\|/g, '-').slice(0, 90);
+    var mzLbSteps = [
+      '5 | Pre-Teach Target Words | vocab | Model meaning & context clues',
+      '5 | Fluency & Context Reading | fluency | Read past each blank to test meaning',
+      '5 | Syntax & Sentence Combining | sentence | Check grammar fit in complete sentences'
+    ];
+    var mzLbHref = 'packets-lesson-block.html#title=' + encodeURIComponent(mzLbTitle) + '&steps=' + encodeURIComponent(mzLbSteps.join('\n'))
+      + (singleWords.length ? ('&words=' + encodeURIComponent(singleWords.join(','))) : '');
+    bar.appendChild(mkLink('Launch Fluency & Syntax Block', mzLbHref, 'data-maze-preteach-lesson-block'));
+    if (singleWords.length) {
+      var mzOqLines = singleWords.slice(0, 10).map(function (wTxt) {
+        return 'Use "' + wTxt + '" accurately in a complete sentence that shows its meaning.';
+      }).join('\n');
+      var mzOqHref = 'packets-quiz-export.html#form-title=' + encodeURIComponent(mzLbTitle + ' Exit Ticket') + '&form-lines=' + encodeURIComponent(mzOqLines);
+      bar.appendChild(mkLink('Offline / paper exit ticket', mzOqHref, 'data-maze-preteach-offline-quiz'));
+    }
   }
 
   function buildPrintableMazeHtml(genArg, resArg, overrides) {

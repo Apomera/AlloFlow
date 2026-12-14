@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { loadAlloModule } from './setup.js';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -212,8 +213,8 @@ function loadPurePreviewHelpers() {
     epSrc.indexOf('function _removeStudentPackageTeacherSections('),
     epSrc.indexOf('function _guidedStudentDocumentSnapshot(')
   );
-  const formQuizStart = epSrc.indexOf('function _formSeededOrder(');
-  const formQuizEnd = epSrc.indexOf('\n}', epSrc.indexOf('function _alloFormQuizzesFromHistory(') + 20) + 2;
+  const formQuizStart = indexOfOrThrow(epSrc, 'function _formSeededOrder(');
+  const formQuizEnd = indexOfOrThrow(epSrc, '\n}', { from: indexOfOrThrow(epSrc, 'function _alloFormQuizzesFromHistory(') + 20 }) + 2;
   const formQuizCode = epSrc.slice(formQuizStart, formQuizEnd);
 
   return new Function(
@@ -224,11 +225,11 @@ function loadPurePreviewHelpers() {
 
 function loadAuditHelpers() {
   const src = readFileSync(resolve(ROOT, 'view_pdf_audit_source.jsx'), 'utf8');
-  const structuredStart = src.indexOf('function _htmlToStructuredText(html, markdown) {');
-  const docxStart = src.indexOf('function _htmlToDocxSpec(html) {');
-  const brfEnd = src.indexOf('\n// _buildDocxBlobFromSpec:', docxStart);
-  const speechStart = src.indexOf('const _ALLO_TEACHER_ONLY_SEL =');
-  const speechEnd = src.indexOf('function _audioReadyText(', speechStart);
+  const structuredStart = indexOfOrThrow(src, 'function _htmlToStructuredText(html, markdown) {');
+  const docxStart = indexOfOrThrow(src, 'function _htmlToDocxSpec(html) {');
+  const brfEnd = indexOfOrThrow(src, '\n// _buildDocxBlobFromSpec:', { from: docxStart });
+  const speechStart = indexOfOrThrow(src, 'const _ALLO_TEACHER_ONLY_SEL =');
+  const speechEnd = indexOfOrThrow(src, 'function _audioReadyText(', { from: speechStart });
   if ([structuredStart, docxStart, brfEnd, speechStart, speechEnd].some((i) => i < 0)) {
     throw new Error('Extraction markers missing in view_pdf_audit_source.jsx');
   }

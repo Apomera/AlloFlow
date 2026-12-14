@@ -264,11 +264,21 @@ function _builderFindUniqueSuggestionTarget(doc, original) {
 function _builderReplaceSuggestionHtml(doc, original, replacementHtml) {
   const located = _builderFindUniqueSuggestionTarget(doc, original);
   if (!located.ok) return located;
-  const sanitized = _builderSanitizeTemplateHtml(doc, String(replacementHtml || '').trim());
-  if (!sanitized || !sanitized.trim()) return { ok: false, reason: 'invalid-replacement' };
-  const template = doc.createElement('template');
-  template.innerHTML = sanitized.trim();
-  const nodes = Array.from(template.content.childNodes).filter((node) => node.nodeType !== 3 || String(node.textContent || '').trim());
+  const sanitizeHtml = (raw) => _builderSanitizeTemplateHtml(doc, String(raw || '').trim()).trim();
+  const sanitized = sanitizeHtml(replacementHtml);
+  if (!sanitized) return { ok: false, reason: 'invalid-replacement' };
+  const ParserCtor = doc.defaultView?.DOMParser || (typeof DOMParser !== 'undefined' ? DOMParser : null);
+  let nodes;
+  if (ParserCtor) {
+    const parsed = new ParserCtor().parseFromString('<!DOCTYPE html><body>' + sanitized + '</body>', 'text/html');
+    nodes = Array.from(parsed.body.childNodes)
+      .filter((node) => node.nodeType !== 3 || String(node.textContent || '').trim())
+      .map((node) => (typeof doc.importNode === 'function' ? doc.importNode(node, true) : node));
+  } else {
+    const template = doc.createElement('template');
+    template.innerHTML = sanitizeHtml(replacementHtml);
+    nodes = Array.from(template.content.childNodes).filter((node) => node.nodeType !== 3 || String(node.textContent || '').trim());
+  }
   if (nodes.length !== 1 || nodes[0].nodeType !== 1) return { ok: false, reason: 'invalid-replacement' };
   const beforeHtml = located.element.outerHTML;
   const replacement = nodes[0];

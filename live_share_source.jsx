@@ -160,6 +160,186 @@ function listLiveShareCodenameChoices(count = 12) {
   return list;
 }
 
+const LIVE_SHARE_GROUP_COLORS = ['#4338ca', '#0f766e', '#b45309', '#be185d', '#0369a1', '#6d28d9'];
+const LIVE_SHARE_GROUP_COLOR_META = Object.freeze([
+  { hex: '#4338ca', key: 'live_share.color_indigo', fallback: 'Indigo' },
+  { hex: '#0f766e', key: 'live_share.color_teal', fallback: 'Teal' },
+  { hex: '#b45309', key: 'live_share.color_amber', fallback: 'Amber' },
+  { hex: '#be185d', key: 'live_share.color_rose', fallback: 'Rose' },
+  { hex: '#0369a1', key: 'live_share.color_blue', fallback: 'Ocean blue' },
+  { hex: '#6d28d9', key: 'live_share.color_violet', fallback: 'Violet' }
+]);
+const LIVE_SHARE_GROUP_PRESETS_KEY = 'alloflow_live_share_group_presets_v1';
+const LIVE_SHARE_MAX_GROUP_PRESETS = 24;
+const _LS_CODENAME_ADJ_SET = new Set(LIVE_SHARE_CODENAME_ADJECTIVES.map(w => w.toLowerCase()));
+const _LS_CODENAME_ANIMAL_SET = new Set(LIVE_SHARE_CODENAME_ANIMALS.map(w => w.toLowerCase()));
+
+function normalizeLiveShareGroupColor(color, fallbackIdx = 0) {
+  const clean = String(color || '').trim().toLowerCase();
+  if (LIVE_SHARE_GROUP_COLORS.includes(clean)) return clean;
+  return LIVE_SHARE_GROUP_COLORS[Math.abs(Math.floor(Number(fallbackIdx) || 0)) % LIVE_SHARE_GROUP_COLORS.length];
+}
+
+function getLiveShareGroupColorLabel(hex, tx) {
+  const clean = String(hex || '').trim().toLowerCase();
+  const meta = LIVE_SHARE_GROUP_COLOR_META.find(m => m.hex === clean) || LIVE_SHARE_GROUP_COLOR_META[0];
+  return typeof tx === 'function' ? tx(meta.key, meta.fallback) : meta.fallback;
+}
+
+// FERPA strict allowlist: only AlloFlow generated "<Adjective> <Animal>" session codenames
+// (optionally with a numeric suffix) may be stored in local group presets — never real names,
+// emails, or external student IDs.
+function isLiveShareNonPiiCodename(raw) {
+  if (typeof raw !== 'string') return false;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 48) return false;
+  if (/[@:/\\<>|]/.test(trimmed)) return false;
+  const parts = trimmed.split(/\s+/);
+  if (parts.length < 2 || parts.length > 3) return false;
+  if (!_LS_CODENAME_ADJ_SET.has(parts[0].toLowerCase())) return false;
+  if (!_LS_CODENAME_ANIMAL_SET.has(parts[1].toLowerCase())) return false;
+  if (parts.length === 3 && !/^#?\d{1,3}$/.test(parts[2])) return false;
+  return true;
+}
+
+function _lsSanitizeGroupPresetEntry(raw, idx = 0) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const name = String(raw.name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  if (!name) return null;
+  const rawGroups = Array.isArray(raw.groups) ? raw.groups : [];
+  const cleanGroups = [];
+  for (let i = 0; i < rawGroups.length && cleanGroups.length < 16; i += 1) {
+    const g = rawGroups[i];
+    if (!g || typeof g !== 'object') continue;
+    const gName = String(g.name || '').trim().slice(0, 36);
+    if (!gName) continue;
+    cleanGroups.push({
+      name: gName,
+      color: normalizeLiveShareGroupColor(g.color, cleanGroups.length)
+    });
+  }
+  if (!cleanGroups.length) return null;
+  const codenameBindings = {};
+  if (raw.codenameBindings && typeof raw.codenameBindings === 'object' && !Array.isArray(raw.codenameBindings)) {
+    let count = 0;
+    for (const [rawCode, rawGroupIdx] of Object.entries(raw.codenameBindings)) {
+      if (count >= 120) break;
+      if (rawCode === '__proto__' || rawCode === 'constructor' || rawCode === 'prototype') continue;
+      if (!isLiveShareNonPiiCodename(rawCode)) continue;
+      const gIdx = Number(rawGroupIdx);
+      if (!Number.isInteger(gIdx) || gIdx < 0 || gIdx >= cleanGroups.length) continue;
+      const normKey = rawCode.trim().toLowerCase().replace(/\s+/g, ' ');
+      codenameBindings[normKey] = gIdx;
+      count += 1;
+    }
+  }
+  const rawId = typeof raw.id === 'string' && /^[a-z0-9_-]{3,48}$/i.test(raw.id.trim())
+    ? raw.id.trim()
+    : `preset_${Date.now().toString(36)}_${idx}`;
+  const savedAt = Number.isFinite(Number(raw.savedAt)) && Number(raw.savedAt) > 0
+    ? Math.floor(Number(raw.savedAt))
+    : Date.now();
+  return {
+    id: rawId,
+    name,
+    savedAt,
+    groups: cleanGroups,
+    codenameBindings
+  };
+}
+
+function readLiveShareGroupPresets() {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    const raw = localStorage.getItem(LIVE_SHARE_GROUP_PRESETS_KEY);
+    if (!raw) return [];
+    const parsed = _lsSafeJsonParse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const out = [];
+    const seenIds = new Set();
+    for (let i = 0; i < parsed.length && out.length < LIVE_SHARE_MAX_GROUP_PRESETS; i += 1) {
+      const clean = _lsSanitizeGroupPresetEntry(parsed[i], i);
+      if (!clean || seenIds.has(clean.id)) continue;
+      seenIds.add(clean.id);
+      out.push(clean);
+    }
+    return out;
+  } catch (_) {
+    return [];
+  }
+}
+
+function _lsWriteLiveShareGroupPresets(list) {
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    localStorage.setItem(LIVE_SHARE_GROUP_PRESETS_KEY, JSON.stringify(list));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function saveLiveShareGroupPreset({ name = '', groups = [], codenameBindings = null, id = '' } = {}) {
+  const existing = readLiveShareGroupPresets();
+  const cleanName = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+  if (!cleanName) return null;
+  const matchByName = existing.find(p => p.name.toLowerCase() === cleanName.toLowerCase());
+  const presetId = (typeof id === 'string' && /^[a-z0-9_-]{3,48}$/i.test(id.trim()))
+    ? id.trim()
+    : (matchByName ? matchByName.id : `preset_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`);
+  const entry = _lsSanitizeGroupPresetEntry({
+    id: presetId,
+    name: cleanName,
+    savedAt: Date.now(),
+    groups,
+    codenameBindings: codenameBindings || {}
+  });
+  if (!entry) return null;
+  const next = [entry, ...existing.filter(p => p.id !== entry.id && p.name.toLowerCase() !== entry.name.toLowerCase())].slice(0, LIVE_SHARE_MAX_GROUP_PRESETS);
+  _lsWriteLiveShareGroupPresets(next);
+  return { preset: entry, presets: next };
+}
+
+function deleteLiveShareGroupPreset(presetId) {
+  const cleanId = String(presetId || '').trim();
+  const existing = readLiveShareGroupPresets();
+  const next = existing.filter(p => p.id !== cleanId);
+  _lsWriteLiveShareGroupPresets(next);
+  return next;
+}
+
+// Strict WCAG 2.1.4 editable-target guard: suppresses shortcuts while typing in any
+// input, textarea, select, or contenteditable element (or inside a contenteditable ancestor).
+function _lsIsEditableNode(node) {
+  if (!node) return false;
+  let el = node.nodeType === 1 ? node : node.parentElement;
+  if (!el) return false;
+  const tag = String(el.tagName || '').toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if (el.isContentEditable === true) return true;
+  let cur = el;
+  while (cur && cur.nodeType === 1) {
+    if (cur.isContentEditable === true) return true;
+    const ce = typeof cur.getAttribute === 'function' ? cur.getAttribute('contenteditable') : null;
+    if (ce !== null) {
+      const lower = String(ce).trim().toLowerCase();
+      if (lower === 'false') return false;
+      if (lower === '' || lower === 'true' || lower === 'plaintext-only') return true;
+    }
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
+function isLiveShareEditableTarget(ev) {
+  const targetNode = ev && typeof ev === 'object' && 'target' in ev ? ev.target : ev;
+  if (_lsIsEditableNode(targetNode)) return true;
+  if (typeof document !== 'undefined' && document.activeElement && document.activeElement !== targetNode) {
+    if (_lsIsEditableNode(document.activeElement)) return true;
+  }
+  return false;
+}
+
 function sanitizeLiveShareMatchmakerUrl(raw) {
   let trimmed = String(raw || '').trim();
   if (!trimmed) return '';
@@ -1961,7 +2141,6 @@ function createLiveShareTeacherHub(options = {}) {
   let groupSeq = 1;
   let activeGroupWorkspace = null;
 
-  const LIVE_SHARE_GROUP_COLORS = ['#4338ca', '#0f766e', '#b45309', '#be185d', '#0369a1', '#6d28d9'];
   const LIVE_SHARE_DEFAULT_WORKSPACE_COLUMNS = ['Ideas', 'Evidence', 'Draft Response'];
   const LIVE_SHARE_MAX_GROUPS = 16;
   const LIVE_SHARE_MAX_CARDS_PER_GROUP = 40;
@@ -2132,20 +2311,44 @@ function createLiveShareTeacherHub(options = {}) {
     if (!activePulse) return null;
     const isText = activePulse.responseType === 'text';
     const counts = {};
+    const countsByIndex = !isText ? activePulse.options.map(() => 0) : [];
     if (!isText) {
       for (const opt of activePulse.options) counts[opt] = 0;
     }
     const replies = [];
     for (const [peerId, rec] of activePulse.replies.entries()) {
-      if (!isText && rec.choice in counts) counts[rec.choice] += 1;
-      replies.push({ peerId, codename: rec.codename, choice: rec.choice, at: rec.at, safetyFlag: !!rec.safetyFlag, quarantined: !!rec.quarantined });
+      const optIdx = !isText
+        ? (Number.isInteger(rec.optionIndex) && rec.optionIndex >= 0 && rec.optionIndex < activePulse.options.length
+          ? rec.optionIndex
+          : activePulse.options.indexOf(rec.choice))
+        : -1;
+      if (!isText && optIdx >= 0) {
+        countsByIndex[optIdx] += 1;
+        const canonicalOpt = activePulse.options[optIdx];
+        counts[canonicalOpt] = (counts[canonicalOpt] || 0) + 1;
+      } else if (!isText && rec.choice in counts) {
+        counts[rec.choice] += 1;
+      }
+      replies.push({
+        peerId,
+        codename: rec.codename,
+        choice: rec.choice,
+        optionIndex: optIdx,
+        at: rec.at,
+        safetyFlag: !!rec.safetyFlag,
+        quarantined: !!rec.quarantined
+      });
     }
     return {
       id: activePulse.id,
+      presetId: activePulse.presetId || '',
       question: activePulse.question,
+      questionKey: activePulse.questionKey || '',
       responseType: isText ? 'text' : 'choice',
       options: activePulse.options.slice(),
+      optionKeys: Array.isArray(activePulse.optionKeys) ? activePulse.optionKeys.slice() : [],
       counts,
+      countsByIndex,
       totalReplies: replies.length,
       replies
     };
@@ -2169,6 +2372,7 @@ function createLiveShareTeacherHub(options = {}) {
       state: p.state,
       transport: p.transport,
       handRaised: !!p.handRaised,
+      needsMoreTime: !!p.needsMoreTime,
       answerCount: p.answerCount || 0,
       lastResourceTitle: p.lastResourceTitle || '',
       groupId: p.groupId || '',
@@ -2386,13 +2590,19 @@ function createLiveShareTeacherHub(options = {}) {
       }
       // Send active Quick Pulse to late joiner if one is open.
       if (activePulse) {
-        sendToPeer(peer, {
+        const latePulseMsg = {
           kind: 'pulse-open',
           id: activePulse.id,
           question: activePulse.question,
           responseType: activePulse.responseType || 'choice',
           options: activePulse.options
-        });
+        };
+        if (activePulse.presetId) latePulseMsg.presetId = activePulse.presetId;
+        if (activePulse.questionKey) latePulseMsg.questionKey = activePulse.questionKey;
+        if (Array.isArray(activePulse.optionKeys) && activePulse.optionKeys.length === activePulse.options.length) {
+          latePulseMsg.optionKeys = activePulse.optionKeys;
+        }
+        sendToPeer(peer, latePulseMsg);
       }
       // Sync active Eyes-Up pause screen to late joiner if teacher currently has screens paused.
       if (attentionPaused) {
@@ -2433,6 +2643,13 @@ function createLiveShareTeacherHub(options = {}) {
       return;
     }
 
+    // Private student-to-teacher pace signal — NEVER broadcast to other students.
+    if (msg.kind === 'pace-signal' || msg.type === 'pace-signal') {
+      peer.needsMoreTime = !!msg.needsMoreTime;
+      notify();
+      return;
+    }
+
     if (msg.kind === 'student-left') {
       if (peer.closeTimer) { clearTimeout(peer.closeTimer); peer.closeTimer = null; }
       try { peer.dc && peer.dc.close(); } catch (_) {}
@@ -2444,18 +2661,49 @@ function createLiveShareTeacherHub(options = {}) {
 
     if (msg.kind === 'pulse-reply' && activePulse && msg.pulseId === activePulse.id) {
       const isText = activePulse.responseType === 'text';
-      const choice = String(msg.choice || '').trim().slice(0, isText ? 240 : 60);
-      if (choice && (isText || activePulse.options.includes(choice))) {
+      const rawChoice = String(msg.choice || '').trim().slice(0, isText ? 240 : 60);
+      let resolvedIdx = -1;
+      if (!isText) {
+        if (Number.isInteger(msg.optionIndex) && msg.optionIndex >= 0 && msg.optionIndex < activePulse.options.length) {
+          resolvedIdx = msg.optionIndex;
+        } else if (rawChoice) {
+          resolvedIdx = activePulse.options.indexOf(rawChoice);
+        }
+      }
+      const validChoice = isText ? Boolean(rawChoice) : (resolvedIdx >= 0);
+      if (validChoice) {
+        const canonicalChoice = isText
+          ? rawChoice
+          : (Array.isArray(activePulse.optionKeys) && activePulse.optionKeys[resolvedIdx]
+            ? tx(activePulse.optionKeys[resolvedIdx], activePulse.options[resolvedIdx])
+            : activePulse.options[resolvedIdx]);
         const now = Date.now();
-        const safety = isText ? _lsScreenPulseTextSafety(choice) : { flagged: false, crisis: false, result: null };
+        const safety = isText ? _lsScreenPulseTextSafety(rawChoice) : { flagged: false, crisis: false, result: null };
         const hadPriorReply = activePulse.replies.has(peer.peerId);
         activePulse.replies.set(peer.peerId, {
           codename: peer.codename,
-          choice: safety.flagged ? '[Held for private teacher safety review]' : choice,
+          choice: safety.flagged ? '[Held for private teacher safety review]' : canonicalChoice,
+          optionIndex: resolvedIdx,
           at: now,
           safetyFlag: safety.flagged,
           quarantined: safety.flagged
         });
+        // Auto-link pacing/feeling poll replies to private peer.needsMoreTime status (teacher-only, synced only back to this student).
+        if (!isText) {
+          const isPacingPoll = activePulse.presetId === 'pacing'
+            || (Array.isArray(activePulse.optionKeys) && activePulse.optionKeys[1] === 'live_share.poll_pacing_more_time');
+          const isFeelingPoll = activePulse.presetId === 'feeling'
+            || (Array.isArray(activePulse.optionKeys) && activePulse.optionKeys[1] === 'live_share.poll_wait');
+          if (isPacingPoll || isFeelingPoll) {
+            if (resolvedIdx === 1) {
+              peer.needsMoreTime = true;
+              sendToPeer(peer, { kind: 'pace-sync', needsMoreTime: true });
+            } else if (resolvedIdx === 0 && peer.needsMoreTime) {
+              peer.needsMoreTime = false;
+              sendToPeer(peer, { kind: 'pace-sync', needsMoreTime: false });
+            }
+          }
+        }
         const entry = {
           id: 'pls_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
           pulseId: activePulse.id,
@@ -2463,8 +2711,8 @@ function createLiveShareTeacherHub(options = {}) {
           codename: peer.codename,
           resourceId: `pulse:${activePulse.question.slice(0, 40)}`,
           payload: isText
-            ? { answer: safety.flagged ? '[Held for private teacher safety review]' : choice, safetyFlag: safety.flagged, quarantined: safety.flagged }
-            : { choice },
+            ? { answer: safety.flagged ? '[Held for private teacher safety review]' : rawChoice, safetyFlag: safety.flagged, quarantined: safety.flagged }
+            : { choice: canonicalChoice, optionIndex: resolvedIdx },
           safetyFlag: safety.flagged,
           quarantined: safety.flagged,
           at: now,
@@ -2484,7 +2732,7 @@ function createLiveShareTeacherHub(options = {}) {
             onSafetyFlag({
               source: 'live-share-pulse',
               student: peer.codename,
-              text: choice,
+              text: rawChoice,
               crisis: safety.crisis,
               result: safety.result
             });
@@ -2703,6 +2951,7 @@ function createLiveShareTeacherHub(options = {}) {
       codename: '',
       verified: false,
       handRaised: false,
+      needsMoreTime: false,
       answerCount: 0,
       lastResourceTitle: '',
       groupId: '',
@@ -2884,15 +3133,16 @@ function createLiveShareTeacherHub(options = {}) {
     return { itemsSent: valid.length, delivered: totalDelivered, failed: totalFailed, total: lastTargets };
   };
 
-  const focusResource = (resourceId, title = '') => {
+  const focusResource = (resourceId, title = '', opts = {}) => {
     const cleanId = String(resourceId || '').trim();
     if (!cleanId) return { focused: 0, total: 0 };
-    lastFocusedResourceId = cleanId;
+    const targetedPeerIds = opts && Array.isArray(opts.peerIds) ? new Set(opts.peerIds) : null;
+    if (!targetedPeerIds) lastFocusedResourceId = cleanId;
     const cleanTitle = String(title || '').trim().slice(0, 48);
     let focused = 0;
     let total = 0;
     for (const peer of peers.values()) {
-      if (peer.verified && peer.dc && peer.dc.readyState === 'open') {
+      if (peer.verified && peer.dc && peer.dc.readyState === 'open' && (!targetedPeerIds || targetedPeerIds.has(peer.peerId))) {
         total += 1;
         if (sendToPeer(peer, { kind: 'focus-resource', resourceId: cleanId, title: cleanTitle })) {
           focused += 1;
@@ -2904,18 +3154,43 @@ function createLiveShareTeacherHub(options = {}) {
     return { focused, total };
   };
 
-  const sendPulsePrompt = ({ question = 'How are you feeling about this?', responseType = 'choice', options: opts = ['✅ Got it', '⏳ Need a moment', '❓ Question'] } = {}) => {
+  const sendPulsePrompt = ({ question = 'How are you feeling about this?', responseType = 'choice', options: opts = ['✅ Got it', '⏳ Need a moment', '❓ Question'], presetId = '', questionKey = '', optionKeys = [] } = {}) => {
     const cleanQ = String(question || '').trim().slice(0, 140) || 'Quick check-in';
     const isText = responseType === 'text';
     const cleanOpts = isText
       ? []
       : (Array.isArray(opts) ? opts : []).map(o => String(o || '').trim().slice(0, 48)).filter(Boolean).slice(0, 6);
     if (!isText && cleanOpts.length < 2) return null;
+    const cleanPresetId = typeof presetId === 'string' && /^[a-z0-9_-]{1,24}$/i.test(presetId.trim()) ? presetId.trim() : '';
+    const cleanQuestionKey = typeof questionKey === 'string' && /^live_share\.[a-z0-9_]{1,64}$/i.test(questionKey.trim()) ? questionKey.trim() : '';
+    const rawOptKeys = !isText && Array.isArray(optionKeys) && optionKeys.length === cleanOpts.length
+      ? optionKeys.map(k => (typeof k === 'string' && /^live_share\.[a-z0-9_]{1,64}$/i.test(k.trim()) ? k.trim() : ''))
+      : [];
+    const cleanOptionKeys = rawOptKeys.some(Boolean) ? rawOptKeys : [];
     const id = 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-    activePulse = { id, question: cleanQ, responseType: isText ? 'text' : 'choice', options: cleanOpts, replies: new Map() };
+    activePulse = {
+      id,
+      presetId: cleanPresetId,
+      question: cleanQ,
+      questionKey: cleanQuestionKey,
+      responseType: isText ? 'text' : 'choice',
+      options: cleanOpts,
+      optionKeys: cleanOptionKeys,
+      replies: new Map()
+    };
+    const wirePulse = {
+      kind: 'pulse-open',
+      id,
+      question: cleanQ,
+      responseType: activePulse.responseType,
+      options: cleanOpts
+    };
+    if (cleanPresetId) wirePulse.presetId = cleanPresetId;
+    if (cleanQuestionKey) wirePulse.questionKey = cleanQuestionKey;
+    if (cleanOptionKeys.length) wirePulse.optionKeys = cleanOptionKeys;
     for (const peer of peers.values()) {
       if (peer.verified && peer.dc && peer.dc.readyState === 'open') {
-        sendToPeer(peer, { kind: 'pulse-open', id, question: cleanQ, responseType: activePulse.responseType, options: cleanOpts });
+        sendToPeer(peer, wirePulse);
       }
     }
     notify();
@@ -3258,16 +3533,50 @@ function createLiveShareTeacherHub(options = {}) {
     if (changed) notify();
   };
 
-  const createGroup = (name = '') => {
+  const clearNeedsMoreTime = (peerId) => {
+    const peer = peers.get(peerId);
+    if (!peer || !peer.needsMoreTime) return;
+    peer.needsMoreTime = false;
+    sendToPeer(peer, { kind: 'pace-reset' });
+    notify();
+  };
+
+  const clearAllNeedsMoreTime = () => {
+    let changed = false;
+    for (const peer of peers.values()) {
+      if (peer.needsMoreTime) {
+        peer.needsMoreTime = false;
+        sendToPeer(peer, { kind: 'pace-reset' });
+        changed = true;
+      }
+    }
+    if (changed) notify();
+  };
+
+  const createGroup = (name = '', color = '') => {
     if (groups.size >= LIVE_SHARE_MAX_GROUPS) return null;
     const cleanName = String(name || '').trim().slice(0, 36) || `Group ${groupSeq}`;
     const id = 'grp_' + (groupSeq++) + '_' + Math.random().toString(36).slice(2, 5);
-    const color = LIVE_SHARE_GROUP_COLORS[(groups.size) % LIVE_SHARE_GROUP_COLORS.length];
-    const rec = { id, name: cleanName, color, resourceId: '', resourceTitle: '', lastPushedRecord: null, workspaceLocked: false };
+    const resolvedColor = color
+      ? normalizeLiveShareGroupColor(color, groups.size)
+      : LIVE_SHARE_GROUP_COLORS[(groups.size) % LIVE_SHARE_GROUP_COLORS.length];
+    const rec = { id, name: cleanName, color: resolvedColor, resourceId: '', resourceTitle: '', lastPushedRecord: null, workspaceLocked: false };
     groups.set(id, rec);
     if (activeGroupWorkspace) ensureWorkspaceBoard(id);
     notify();
     return { id: rec.id, name: rec.name, color: rec.color, resourceId: '', resourceTitle: '', memberCount: 0, members: [], workspaceLocked: false };
+  };
+
+  const setGroupColor = (groupId, color) => {
+    const g = groups.get(groupId);
+    const cleanColor = String(color || '').trim().toLowerCase();
+    if (!g || !LIVE_SHARE_GROUP_COLORS.includes(cleanColor)) return false;
+    if (g.color === cleanColor) return true;
+    g.color = cleanColor;
+    syncGroupMembershipPeers([groupId]);
+    if (activeGroupWorkspace) broadcastGroupWorkspaceToGroup(groupId);
+    notify();
+    return true;
   };
 
   const renameGroup = (groupId, name) => {
@@ -3332,26 +3641,119 @@ function createLiveShareTeacherHub(options = {}) {
     return true;
   };
 
-  const autoSplitGroups = (count = 2) => {
-    const verifiedList = Array.from(peers.values()).filter(p => p.verified);
-    const targetCount = Math.max(2, Math.min(8, Math.floor(Number(count) || 2)));
-    while (groups.size < targetCount) {
-      createGroup(`Group ${groups.size + 1}`);
+  const _makeUniqueNumberedGroupName = (startIdx = 1) => {
+    const used = new Set(Array.from(groups.values()).map(g => String(g.name || '').trim().toLowerCase()));
+    let n = Math.max(1, startIdx);
+    while (used.has(`group ${n}`)) n += 1;
+    return `Group ${n}`;
+  };
+
+  const autoBalanceGroups = (options = {}) => {
+    const opts = typeof options === 'number' ? { count: options } : (options && typeof options === 'object' ? options : {});
+    const maxCap = Number.isInteger(opts._maxCount) ? opts._maxCount : 6;
+    const useExisting = Boolean(opts.useExisting) && groups.size > 0;
+    const verifiedList = Array.from(peers.values())
+      .filter(p => p.verified)
+      .sort((a, b) => ((a.joinedAt || 0) - (b.joinedAt || 0))
+        || String(a.codename || '').localeCompare(String(b.codename || ''))
+        || String(a.peerId || '').localeCompare(String(b.peerId || '')));
+    let targetGroupIds;
+    if (useExisting) {
+      targetGroupIds = Array.from(groups.keys());
+    } else {
+      const requested = Math.max(2, Math.min(maxCap, Math.floor(Number(opts.count) || (groups.size >= 2 ? groups.size : 2))));
+      while (groups.size < requested) {
+        createGroup(_makeUniqueNumberedGroupName(groups.size + 1));
+      }
+      targetGroupIds = Array.from(groups.keys()).slice(0, requested);
     }
-    const groupIds = Array.from(groups.keys()).slice(0, targetCount);
-    if (groupIds.length === 0) return buildGroupSummaries();
+    if (targetGroupIds.length === 0) {
+      return { assignedCount: 0, groupCount: 0, groupIds: [], groups: buildGroupSummaries() };
+    }
+    const allGroupIds = Array.from(groups.keys());
     verifiedList.forEach((p, idx) => {
-      const gid = groupIds[idx % groupIds.length];
+      const gid = targetGroupIds[idx % targetGroupIds.length];
       p.groupId = gid;
       const cnKey = _lsNormCodenameKey(p.codename);
       if (cnKey) peerGroupByCodename.set(cnKey, gid);
     });
-    syncGroupMembershipPeers(groupIds);
+    syncGroupMembershipPeers(allGroupIds);
     if (activeGroupWorkspace) {
-      groupIds.forEach(gid => broadcastGroupWorkspaceToGroup(gid));
+      allGroupIds.forEach(gid => broadcastGroupWorkspaceToGroup(gid));
     }
     notify();
-    return buildGroupSummaries();
+    return {
+      assignedCount: verifiedList.length,
+      groupCount: targetGroupIds.length,
+      groupIds: targetGroupIds,
+      groups: buildGroupSummaries()
+    };
+  };
+
+  const autoSplitGroups = (count = 2) => {
+    const res = autoBalanceGroups({ count, _maxCount: 8 });
+    return res.groups;
+  };
+
+  const applyGroupPreset = (rawPreset) => {
+    const clean = _lsSanitizeGroupPresetEntry(rawPreset);
+    if (!clean || !clean.groups.length) {
+      return { groupCount: 0, matchedCount: 0, unmatchedCount: 0, groups: buildGroupSummaries() };
+    }
+    groups.clear();
+    peerGroupByCodename.clear();
+    if (activeGroupWorkspace) activeGroupWorkspace.boards.clear();
+    const createdIds = [];
+    clean.groups.forEach((gDef, idx) => {
+      const id = 'grp_' + (groupSeq++) + '_' + Math.random().toString(36).slice(2, 5);
+      const rec = {
+        id,
+        name: gDef.name,
+        color: normalizeLiveShareGroupColor(gDef.color, idx),
+        resourceId: '',
+        resourceTitle: '',
+        lastPushedRecord: null,
+        workspaceLocked: false
+      };
+      groups.set(id, rec);
+      createdIds.push(id);
+      if (activeGroupWorkspace) ensureWorkspaceBoard(id);
+    });
+    const bindings = clean.codenameBindings || {};
+    const bindingKeys = Object.keys(bindings);
+    const matchedBindings = new Set();
+    for (const [normCode, gIdx] of Object.entries(bindings)) {
+      if (gIdx >= 0 && gIdx < createdIds.length) {
+        peerGroupByCodename.set(normCode, createdIds[gIdx]);
+      }
+    }
+    let matchedCount = 0;
+    for (const p of peers.values()) {
+      const norm = _lsNormCodenameKey(p.codename).replace(/\s+/g, ' ');
+      const gIdx = Object.prototype.hasOwnProperty.call(bindings, norm) ? bindings[norm] : -1;
+      if (p.verified && isLiveShareNonPiiCodename(p.codename) && gIdx >= 0 && gIdx < createdIds.length) {
+        p.groupId = createdIds[gIdx];
+        matchedCount += 1;
+        matchedBindings.add(norm);
+      } else {
+        p.groupId = '';
+      }
+      sendGroupAssignmentToPeer(p);
+      if (activeGroupWorkspace && !p.groupId && p.verified && p.dc && p.dc.readyState === 'open') {
+        sendToPeer(p, { kind: 'group-workspace-close', id: activeGroupWorkspace.id });
+      }
+    }
+    syncGroupMembershipPeers(createdIds);
+    if (activeGroupWorkspace) {
+      createdIds.forEach(gid => broadcastGroupWorkspaceToGroup(gid));
+    }
+    notify();
+    return {
+      groupCount: createdIds.length,
+      matchedCount,
+      unmatchedCount: Math.max(0, bindingKeys.length - matchedBindings.size),
+      groups: buildGroupSummaries()
+    };
   };
 
   const pushResourceToGroup = async (groupId, item, opts = {}) => {
@@ -3486,6 +3888,8 @@ function createLiveShareTeacherHub(options = {}) {
     for (const peer of peers.values()) {
       if (peer.handRaised) sendToPeer(peer, { kind: 'hand-reset' });
       peer.handRaised = false;
+      if (peer.needsMoreTime) sendToPeer(peer, { kind: 'pace-reset' });
+      peer.needsMoreTime = false;
       peer.answerCount = 0;
     }
     notify();
@@ -3545,10 +3949,13 @@ function createLiveShareTeacherHub(options = {}) {
     pushAllResources,
     focusResource,
     createGroup,
+    setGroupColor,
     renameGroup,
     deleteGroup,
     assignPeerToGroup,
     autoSplitGroups,
+    autoBalanceGroups,
+    applyGroupPreset,
     openGroupWorkspace,
     closeGroupWorkspace,
     setGroupWorkspaceLocked,
@@ -3564,6 +3971,8 @@ function createLiveShareTeacherHub(options = {}) {
     clearTimer,
     lowerHand,
     lowerAllHands,
+    clearNeedsMoreTime,
+    clearAllNeedsMoreTime,
     removePeer,
     clearClassData,
     endSession,
@@ -3606,9 +4015,11 @@ function createLiveShareStudentClient(options = {}) {
   let status = 'connecting'; // connecting | connected | reconnecting | pin_rejected | blocked | not_found | teacher_offline | ended
   let transport = 'unknown';
   let handRaised = false;
+  let needsMoreTime = false;
   let hasConnectedOnce = false;
-  let activePulse = null; // { id, question, options }
+  let activePulse = null; // { id, presetId, question, questionKey, options, optionKeys }
   let myPulseChoice = '';
+  let myPulseOptionIndex = -1;
   let attentionPaused = false;
   let attentionMessage = 'Eyes up — teacher is speaking';
   let followTeacher = false;
@@ -3636,9 +4047,15 @@ function createLiveShareStudentClient(options = {}) {
     transport,
     signalTransport,
     handRaised,
+    needsMoreTime,
     hasConnectedOnce,
-    activePulse: activePulse ? { ...activePulse, options: activePulse.options.slice() } : null,
+    activePulse: activePulse ? {
+      ...activePulse,
+      options: activePulse.options.slice(),
+      optionKeys: Array.isArray(activePulse.optionKeys) ? activePulse.optionKeys.slice() : []
+    } : null,
     myPulseChoice,
+    myPulseOptionIndex,
     attentionPaused,
     attentionMessage,
     followTeacher,
@@ -3786,6 +4203,9 @@ function createLiveShareStudentClient(options = {}) {
       if (status === 'pin_rejected' || status === 'room_locked') return;
       status = msg.reason === 'wrong_pin' ? 'pin_rejected' : (msg.reason === 'room_locked' ? 'room_locked' : 'ended');
       activePulse = null;
+      myPulseChoice = '';
+      myPulseOptionIndex = -1;
+      needsMoreTime = false;
       attentionPaused = false;
       followTeacher = false;
       lockedResourceId = '';
@@ -3813,6 +4233,7 @@ function createLiveShareStudentClient(options = {}) {
       groupWorkspace = msg.workspace;
       if (msg.workspace.groupId) groupId = String(msg.workspace.groupId);
       if (msg.workspace.groupName) groupName = String(msg.workspace.groupName);
+      if (msg.workspace.groupColor) groupColor = String(msg.workspace.groupColor);
       if (Array.isArray(msg.workspace.members)) groupMembers = msg.workspace.members.slice();
       notify();
       return;
@@ -3862,14 +4283,37 @@ function createLiveShareStudentClient(options = {}) {
       return;
     }
 
+    if (msg.kind === 'pace-reset') {
+      if (needsMoreTime) {
+        needsMoreTime = false;
+        notify();
+      }
+      return;
+    }
+
+    if (msg.kind === 'pace-sync') {
+      const nextPace = !!msg.needsMoreTime;
+      if (needsMoreTime !== nextPace) {
+        needsMoreTime = nextPace;
+        notify();
+      }
+      return;
+    }
+
     if (msg.kind === 'pulse-open' && msg.id && (msg.responseType === 'text' || Array.isArray(msg.options))) {
+      const opts = Array.isArray(msg.options) ? msg.options.map(o => String(o || '')).filter(Boolean) : [];
+      const rawOptKeys = Array.isArray(msg.optionKeys) ? msg.optionKeys.map(k => (typeof k === 'string' && /^live_share\.[a-z0-9_]{1,64}$/i.test(k.trim()) ? k.trim() : '')) : [];
       activePulse = {
         id: String(msg.id),
+        presetId: typeof msg.presetId === 'string' && /^[a-z0-9_-]{1,24}$/i.test(msg.presetId.trim()) ? msg.presetId.trim() : '',
         question: String(msg.question || 'Quick check-in'),
+        questionKey: typeof msg.questionKey === 'string' && /^live_share\.[a-z0-9_]{1,64}$/i.test(msg.questionKey.trim()) ? msg.questionKey.trim() : '',
         responseType: msg.responseType === 'text' ? 'text' : 'choice',
-        options: Array.isArray(msg.options) ? msg.options.map(o => String(o || '')).filter(Boolean) : []
+        options: opts,
+        optionKeys: rawOptKeys.length === opts.length && rawOptKeys.some(Boolean) ? rawOptKeys : []
       };
       myPulseChoice = '';
+      myPulseOptionIndex = -1;
       notify();
       return;
     }
@@ -3878,6 +4322,7 @@ function createLiveShareStudentClient(options = {}) {
       if (!msg.id || (activePulse && activePulse.id === msg.id)) {
         activePulse = null;
         myPulseChoice = '';
+        myPulseOptionIndex = -1;
         notify();
       }
       return;
@@ -4342,16 +4787,41 @@ function createLiveShareStudentClient(options = {}) {
     notify();
   };
 
+  const setNeedsMoreTime = (needed) => {
+    needsMoreTime = !!needed;
+    sendData({ kind: 'pace-signal', type: 'pace-signal', needsMoreTime });
+    notify();
+  };
+
   const sendAnswer = (resourceId, payload) => sendData({ kind: 'answer', resourceId, payload });
 
-  const sendPulseReply = (choice) => {
+  const sendPulseReply = (choice, optionIndex = undefined) => {
     if (!activePulse) return false;
     const isText = activePulse.responseType === 'text';
-    const clean = String(choice || '').trim().slice(0, isText ? 240 : 60);
-    if (!clean) return false;
-    if (!isText && !activePulse.options.includes(clean)) return false;
-    myPulseChoice = clean;
-    const ok = sendData({ kind: 'pulse-reply', pulseId: activePulse.id, choice: clean });
+    if (isText) {
+      const clean = String(choice || '').trim().slice(0, 240);
+      if (!clean) return false;
+      myPulseChoice = clean;
+      myPulseOptionIndex = -1;
+      const ok = sendData({ kind: 'pulse-reply', pulseId: activePulse.id, choice: clean });
+      notify();
+      return ok;
+    }
+    let resolvedIdx = -1;
+    if (Number.isInteger(optionIndex) && optionIndex >= 0 && optionIndex < activePulse.options.length) {
+      resolvedIdx = optionIndex;
+    } else if (typeof choice === 'number' && Number.isInteger(choice) && choice >= 0 && choice < activePulse.options.length) {
+      resolvedIdx = choice;
+    } else {
+      const clean = String(choice || '').trim().slice(0, 60);
+      if (!clean) return false;
+      resolvedIdx = activePulse.options.indexOf(clean);
+    }
+    if (resolvedIdx < 0) return false;
+    const canonicalChoice = activePulse.options[resolvedIdx];
+    myPulseChoice = canonicalChoice;
+    myPulseOptionIndex = resolvedIdx;
+    const ok = sendData({ kind: 'pulse-reply', pulseId: activePulse.id, choice: canonicalChoice, optionIndex: resolvedIdx });
     notify();
     return ok;
   };
@@ -4418,6 +4888,9 @@ function createLiveShareStudentClient(options = {}) {
     }
     status = 'ended';
     activePulse = null;
+    myPulseChoice = '';
+    myPulseOptionIndex = -1;
+    needsMoreTime = false;
     attentionPaused = false;
     followTeacher = false;
     lockedResourceId = '';
@@ -4454,6 +4927,7 @@ function createLiveShareStudentClient(options = {}) {
     connect,
     reconnectNow,
     setHandRaised,
+    setNeedsMoreTime,
     sendAnswer,
     sendPulseReply,
     addWorkspaceCard,
@@ -4506,6 +4980,15 @@ const LIVE_SHARE_THEME_CSS = `
 .theme-contrast [data-live-share-student-workspace] :is(.allo-live-share-card, [data-live-share-student-workspace-card], .bg-indigo-100, .bg-slate-50) { background: #000 !important; border: 2px solid #fff !important; color: #fff !important; }
 .theme-contrast [data-live-share-student-workspace] button:is(.bg-indigo-700, .bg-emerald-700) { background: #facc15 !important; border: 2px solid #facc15 !important; color: #000 !important; }
 .theme-contrast [data-live-share-student-bar] .allo-live-share-student-chip { background: #000 !important; border: 2px solid #facc15 !important; color: #fef08a !important; }
+.allo-live-share-color-swatch { border: 2px solid rgba(15, 23, 42, 0.25); }
+.allo-live-share-color-swatch[aria-pressed="true"] { border-color: #0f172a; box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #0f172a; }
+.theme-dark .allo-live-share-color-swatch { border: 2px solid rgba(255, 255, 255, 0.7); }
+.theme-dark .allo-live-share-color-swatch[aria-pressed="true"] { border-color: #ffffff; box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #ffffff; }
+.theme-contrast .allo-live-share-color-swatch { border: 2px solid #ffffff !important; }
+.theme-contrast .allo-live-share-color-swatch[aria-pressed="true"] { border-color: #facc15 !important; box-shadow: 0 0 0 2px #000000, 0 0 0 4px #facc15 !important; }
+.allo-live-share-color-dot { border: 1.5px solid rgba(15, 23, 42, 0.28); }
+.theme-dark .allo-live-share-color-dot { border: 1.5px solid rgba(255, 255, 255, 0.78); }
+.theme-contrast .allo-live-share-color-dot { border: 1.5px solid #ffffff !important; }
 `;
 
 function _lsSvgToDataUrl(svgText) {
@@ -4675,9 +5158,23 @@ function LiveSharePanel(props) {
   const [pulseQuestionInput, setPulseQuestionInput] = React.useState('');
   const [recentPulses, setRecentPulses] = React.useState(() => _lsReadRecentPulses());
   const [selectedPeerIds, setSelectedPeerIds] = React.useState([]);
+  const [targetMode, setTargetMode] = React.useState('all'); // 'all' | 'custom'
+  const [stagedEmptyGroupId, setStagedEmptyGroupId] = React.useState('');
+  const [preferredGroupTargetId, setPreferredGroupTargetId] = React.useState('');
+  const [bulkAssignGroupId, setBulkAssignGroupId] = React.useState('');
+  const [includeSelectedInNewGroup, setIncludeSelectedInNewGroup] = React.useState(true);
   const [rosterFilter, setRosterFilter] = React.useState('');
   const [activeGroupFilter, setActiveGroupFilter] = React.useState('all');
   const [newGroupNameInput, setNewGroupNameInput] = React.useState('');
+  const [newGroupColor, setNewGroupColor] = React.useState(LIVE_SHARE_GROUP_COLORS[0]);
+  const [editingColorGroupId, setEditingColorGroupId] = React.useState('');
+  const [autoBalanceCount, setAutoBalanceCount] = React.useState(2);
+  const [groupPresets, setGroupPresets] = React.useState(() => readLiveShareGroupPresets());
+  const [presetNameInput, setPresetNameInput] = React.useState('');
+  const [includePresetCodenames, setIncludePresetCodenames] = React.useState(true);
+  const [shortcutsOpen, setShortcutsOpen] = React.useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = React.useState({ text: '', seq: 0 });
+  const teacherShortcutHandlersRef = React.useRef(null);
   const [workspacePromptInput, setWorkspacePromptInput] = React.useState('');
   const [confirmEndClass, setConfirmEndClass] = React.useState(false);
   const [recovery, setRecovery] = React.useState('');
@@ -4766,12 +5263,23 @@ function LiveSharePanel(props) {
     }
   }, []);
 
+  const announcePolite = React.useCallback((text) => {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    setLiveAnnouncement(prev => ({ text: clean, seq: prev.seq + 1 }));
+  }, []);
+
   React.useEffect(() => {
-    if (minimized) return undefined;
+    if (minimized && !shortcutsOpen) return undefined;
     const onKey = (ev) => {
       if (ev.defaultPrevented) return;
       if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.key !== 'Escape') return;
+      if (shortcutsOpen) {
+        ev.preventDefault();
+        setShortcutsOpen(false);
+        return;
+      }
       if (projectorOpen) {
         closeProjector();
         return;
@@ -4781,7 +5289,40 @@ function LiveSharePanel(props) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [projectorOpen, minimized, isLive, onClose, closeProjector]);
+  }, [projectorOpen, minimized, shortcutsOpen, isLive, onClose, closeProjector]);
+
+  // Strict WCAG 2.1.4 input-safe teacher keyboard shortcuts (Alt+Shift+P/F/L/M/Slash)
+  React.useEffect(() => {
+    if (!isLive) return undefined;
+    const onShortcutKey = (ev) => {
+      if (ev.defaultPrevented) return;
+      if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) return;
+      if (!ev.altKey || !ev.shiftKey || ev.ctrlKey || ev.metaKey) return;
+      if (isLiveShareEditableTarget(ev)) return;
+      const handlers = teacherShortcutHandlersRef.current;
+      if (!handlers) return;
+      const k = String(ev.key || '').toLowerCase();
+      const code = String(ev.code || '');
+      if (k === 'p' || code === 'KeyP') {
+        ev.preventDefault();
+        handlers.push();
+      } else if (k === 'f' || code === 'KeyF') {
+        ev.preventDefault();
+        handlers.focus();
+      } else if (k === 'l' || code === 'KeyL') {
+        ev.preventDefault();
+        handlers.toggleScreenLock();
+      } else if (k === 'm' || code === 'KeyM') {
+        ev.preventDefault();
+        handlers.toggleMinimize();
+      } else if (k === '/' || k === '?' || code === 'Slash') {
+        ev.preventDefault();
+        handlers.toggleShortcutsHelp();
+      }
+    };
+    window.addEventListener('keydown', onShortcutKey);
+    return () => window.removeEventListener('keydown', onShortcutKey);
+  }, [isLive]);
 
   React.useEffect(() => () => {
     selfTestSeqRef.current += 1;
@@ -4939,37 +5480,67 @@ function LiveSharePanel(props) {
   const handleLaunchPulse = (preset) => {
     if (!hubRef.current || typeof hubRef.current.sendPulsePrompt !== 'function') return;
     const customQ = pulseQuestionInput.trim();
-    if (preset === 'abcd') {
+    if (preset === 'pacing') {
       hubRef.current.sendPulsePrompt({
+        presetId: 'pacing',
+        question: customQ || tx('live_share.poll_pacing_q', 'Need more time on this step?'),
+        questionKey: customQ ? '' : 'live_share.poll_pacing_q',
+        options: [
+          tx('live_share.poll_pacing_ready', '✅ Ready to move on'),
+          tx('live_share.poll_pacing_more_time', '⏳ Need more time'),
+          tx('live_share.poll_pacing_hint', '🛟 Need a hint')
+        ],
+        optionKeys: [
+          'live_share.poll_pacing_ready',
+          'live_share.poll_pacing_more_time',
+          'live_share.poll_pacing_hint'
+        ]
+      });
+    } else if (preset === 'abcd') {
+      hubRef.current.sendPulsePrompt({
+        presetId: 'abcd',
         question: customQ || tx('live_share.poll_quick', 'Quick multiple-choice check'),
+        questionKey: customQ ? '' : 'live_share.poll_quick',
         options: ['A', 'B', 'C', 'D']
       });
     } else if (preset === 'tf') {
       hubRef.current.sendPulsePrompt({
+        presetId: 'tf',
         question: customQ || tx('live_share.poll_boolean', 'True or False?'),
-        options: [tx('live_share.poll_true', '👍 True / Agree'), tx('live_share.poll_false', '👎 False / Disagree')]
+        questionKey: customQ ? '' : 'live_share.poll_boolean',
+        options: [tx('live_share.poll_true', '👍 True / Agree'), tx('live_share.poll_false', '👎 False / Disagree')],
+        optionKeys: ['live_share.poll_true', 'live_share.poll_false']
       });
     } else if (preset === 'text') {
       hubRef.current.sendPulsePrompt({
+        presetId: 'text',
         question: customQ || tx('live_share.poll_exit', 'Exit ticket: Share one key takeaway in your own words.'),
+        questionKey: customQ ? '' : 'live_share.poll_exit',
         responseType: 'text',
         options: []
       });
     } else {
       hubRef.current.sendPulsePrompt({
+        presetId: 'feeling',
         question: customQ || tx('live_share.poll_feeling', 'How are you feeling about this?'),
-        options: [tx('live_share.poll_ok', '✅ Got it'), tx('live_share.poll_wait', '⏳ Need a moment'), tx('live_share.poll_question', '❓ Question')]
+        questionKey: customQ ? '' : 'live_share.poll_feeling',
+        options: [tx('live_share.poll_ok', '✅ Got it'), tx('live_share.poll_wait', '⏳ Need a moment'), tx('live_share.poll_question', '❓ Question')],
+        optionKeys: ['live_share.poll_ok', 'live_share.poll_wait', 'live_share.poll_question']
       });
     }
     if (customQ) setRecentPulses(_lsSaveRecentPulse(customQ));
     setPulseQuestionInput('');
   };
 
-  const handleFocusTarget = () => {
+  const handleFocusTarget = (peerIdsOverride = null) => {
     if (!hubRef.current || !targetResource || typeof hubRef.current.focusResource !== 'function') return;
     const title = targetResource.title || targetResource.type || tx('live_share.lesson_label', 'lesson');
-    const res = hubRef.current.focusResource(targetResource.id, title);
-    setPushStatus(tx('live_share.focus_result', 'Brought {count} of {total} device(s) to "{title}".', { count: res.focused, total: res.total, title }));
+    const res = Array.isArray(peerIdsOverride)
+      ? hubRef.current.focusResource(targetResource.id, title, { peerIds: peerIdsOverride })
+      : hubRef.current.focusResource(targetResource.id, title);
+    const msg = tx('live_share.focus_result', 'Brought {count} of {total} device(s) to "{title}".', { count: res.focused, total: res.total, title });
+    setPushStatus(msg);
+    announcePolite(msg);
   };
 
   const handlePushTarget = async () => {
@@ -4978,36 +5549,162 @@ function LiveSharePanel(props) {
     const res = await hubRef.current.pushResource(targetResource, { open: true });
     if (res && res.blocked) {
       addToast(tr('live_share.blocked_teacher_resource', 'Teacher-only guides and private student submissions cannot be broadcast to students.'), 'warning');
-      setPushStatus(tx('live_share.private_blocked', 'Blocked teacher-only or private submission item from student broadcast.'));
+      const blockedMsg = tx('live_share.private_blocked', 'Blocked teacher-only or private submission item from student broadcast.');
+      setPushStatus(blockedMsg);
+      announcePolite(blockedMsg);
       return;
     }
-    setPushStatus(tx('live_share.sent_direct', 'Sent "{title}" directly to {count} of {total} device(s).', { title: targetResource.title || tx('live_share.lesson_label', 'lesson'), count: res.delivered, total: res.total }));
+    const sentMsg = tx('live_share.sent_direct', 'Sent "{title}" directly to {count} of {total} device(s).', { title: targetResource.title || tx('live_share.lesson_label', 'lesson'), count: res.delivered, total: res.total });
+    setPushStatus(sentMsg);
+    announcePolite(sentMsg);
   };
 
   const handlePushToPeer = async (peer) => {
     if (!hubRef.current || !targetResource || !peer || !peer.peerId) return;
     setPushStatus(tx('live_share.sending_private', 'Sending "{title}" privately to {name}…', { title: targetResource.title || tx('live_share.lesson_label', 'lesson'), name: peer.codename }));
     const res = await hubRef.current.pushResource(targetResource, { open: true, peerIds: [peer.peerId] });
-    setPushStatus(
-      res.delivered > 0
-        ? tx('live_share.sent_private', 'Sent "{title}" privately to {name}.', { title: targetResource.title || tx('live_share.lesson_label', 'lesson'), name: peer.codename })
-        : tx('live_share.delivery_pending', 'Could not deliver to {name} yet.', { name: peer.codename })
-    );
+    const msg = res.delivered > 0
+      ? tx('live_share.sent_private', 'Sent "{title}" privately to {name}.', { title: targetResource.title || tx('live_share.lesson_label', 'lesson'), name: peer.codename })
+      : tx('live_share.delivery_pending', 'Could not deliver to {name} yet.', { name: peer.codename });
+    setPushStatus(msg);
+    announcePolite(msg);
   };
 
   const handlePushToSelected = async (peerIds) => {
     if (!hubRef.current || !targetResource || !Array.isArray(peerIds) || !peerIds.length) return;
     setPushStatus(tx('live_share.sending_selected', 'Sending "{title}" privately to {count} selected student(s)…', { title: targetResource.title || tx('live_share.lesson_label', 'lesson'), count: peerIds.length }));
     const res = await hubRef.current.pushResource(targetResource, { open: true, peerIds });
-    setPushStatus(tx('live_share.sent_selected', 'Sent "{title}" privately to {count} of {total} selected student(s).', { title: targetResource.title || tx('live_share.lesson_label', 'lesson'), count: res.delivered, total: res.total }));
+    const msg = tx('live_share.sent_selected', 'Sent "{title}" privately to {count} of {total} selected student(s).', { title: targetResource.title || tx('live_share.lesson_label', 'lesson'), count: res.delivered, total: res.total });
+    setPushStatus(msg);
+    announcePolite(msg);
   };
 
   const handleCreateP2pGroup = () => {
     if (!hubRef.current || typeof hubRef.current.createGroup !== 'function') return;
-    const created = hubRef.current.createGroup(newGroupNameInput);
+    const created = hubRef.current.createGroup(newGroupNameInput, newGroupColor);
     if (created) {
+      if (includeSelectedInNewGroup && selectedVerifiedPeerIds.length > 0 && typeof hubRef.current.assignPeerToGroup === 'function') {
+        selectedVerifiedPeerIds.forEach((pid) => hubRef.current.assignPeerToGroup(pid, created.id));
+        const assignMsg = tr('live_share.bulk_assigned_toast', 'Assigned {count} student(s) to {group}.', { count: selectedVerifiedPeerIds.length, group: created.name });
+        addToast(assignMsg, 'success');
+        announcePolite(assignMsg);
+      }
       setNewGroupNameInput('');
+      const curIdx = LIVE_SHARE_GROUP_COLORS.indexOf(newGroupColor);
+      setNewGroupColor(LIVE_SHARE_GROUP_COLORS[(curIdx + 1) % LIVE_SHARE_GROUP_COLORS.length]);
       setActiveGroupFilter(created.id);
+    }
+  };
+
+  const handleChangeGroupColor = (groupId, hex) => {
+    if (!hubRef.current || typeof hubRef.current.setGroupColor !== 'function') return;
+    const ok = hubRef.current.setGroupColor(groupId, hex);
+    if (!ok) return;
+    const grp = (hubState?.groups || []).find(g => g.id === groupId);
+    const colorLabel = getLiveShareGroupColorLabel(hex, tr);
+    const msg = tr('live_share.group_color_updated', 'Updated {group} color to {color}.', {
+      group: grp?.name || tr('live_share.group_fallback', 'Group'),
+      color: colorLabel
+    });
+    setEditingColorGroupId('');
+    addToast(msg, 'success');
+    announcePolite(msg);
+  };
+
+  const handleAutoBalanceGroups = (modeOrCount) => {
+    if (!hubRef.current || typeof hubRef.current.autoBalanceGroups !== 'function') return;
+    const res = modeOrCount === 'existing'
+      ? hubRef.current.autoBalanceGroups({ useExisting: true })
+      : hubRef.current.autoBalanceGroups({ count: Number(modeOrCount) || autoBalanceCount });
+    if (!res) return;
+    setStagedEmptyGroupId('');
+    setPreferredGroupTargetId('');
+    if (res.assignedCount === 0) {
+      const msg = tr('live_share.auto_balance_empty_toast', 'No connected students yet — {groups} groups are ready.', { groups: res.groupCount });
+      addToast(msg, 'info');
+      announcePolite(msg);
+    } else {
+      const msg = tr('live_share.auto_balance_done_toast', 'Auto-balanced {count} students across {groups} groups.', { count: res.assignedCount, groups: res.groupCount });
+      addToast(msg, 'success');
+      announcePolite(msg);
+    }
+  };
+
+  const handleSaveGroupPreset = () => {
+    const cleanName = String(presetNameInput || '').trim();
+    const currentGroups = Array.isArray(hubState?.groups) ? hubState.groups : [];
+    if (!cleanName || currentGroups.length === 0) {
+      const warn = tr('live_share.preset_need_groups_toast', 'Add at least one group and enter a preset name before saving.');
+      addToast(warn, 'warning');
+      announcePolite(warn);
+      return;
+    }
+    const groupDefs = currentGroups.map(g => ({ name: g.name, color: g.color }));
+    const codenameBindings = {};
+    // Strict FERPA privacy: only save non-PII session codenames (never real student names/IDs)
+    if (includePresetCodenames && !hubState?.allowFirstNames) {
+      for (const peer of (hubState?.peers || [])) {
+        if (!peer.verified || !peer.groupId) continue;
+        if (!isLiveShareNonPiiCodename(peer.codename)) continue;
+        const gIdx = currentGroups.findIndex(g => g.id === peer.groupId);
+        if (gIdx >= 0) {
+          codenameBindings[String(peer.codename).trim().toLowerCase().replace(/\s+/g, ' ')] = gIdx;
+        }
+      }
+    }
+    const saved = saveLiveShareGroupPreset({ name: cleanName, groups: groupDefs, codenameBindings });
+    if (!saved) {
+      const warn = tr('live_share.preset_need_groups_toast', 'Add at least one group and enter a preset name before saving.');
+      addToast(warn, 'warning');
+      announcePolite(warn);
+      return;
+    }
+    setGroupPresets(saved.presets);
+    setPresetNameInput('');
+    const msg = tr('live_share.preset_saved_toast', 'Saved group preset "{name}" ({groups} groups) locally.', {
+      name: saved.preset.name,
+      groups: saved.preset.groups.length
+    });
+    addToast(msg, 'success');
+    announcePolite(msg);
+  };
+
+  const handleLoadGroupPreset = (preset) => {
+    if (!hubRef.current || typeof hubRef.current.applyGroupPreset !== 'function' || !preset) return;
+    const res = hubRef.current.applyGroupPreset(preset);
+    setActiveGroupFilter('all');
+    setEditingColorGroupId('');
+    setStagedEmptyGroupId('');
+    setPreferredGroupTargetId('');
+    setBulkAssignGroupId('');
+    const msg = tr('live_share.preset_loaded_toast', 'Loaded preset "{name}" ({groups} groups, {matched} matched).', {
+      name: preset.name,
+      groups: res.groupCount,
+      matched: res.matchedCount
+    });
+    addToast(msg, 'success');
+    announcePolite(msg);
+  };
+
+  const handleDeleteGroupPreset = (preset) => {
+    if (!preset) return;
+    const next = deleteLiveShareGroupPreset(preset.id);
+    setGroupPresets(next);
+    const msg = tr('live_share.preset_deleted_toast', 'Deleted group preset "{name}".', { name: preset.name });
+    addToast(msg, 'info');
+    announcePolite(msg);
+  };
+
+  const handleBulkAssignGroup = (peerIdsToAssign, groupId) => {
+    if (!hubRef.current || typeof hubRef.current.assignPeerToGroup !== 'function') return;
+    const ids = Array.isArray(peerIdsToAssign) ? peerIdsToAssign.filter(Boolean) : [];
+    if (!ids.length) return;
+    ids.forEach((pid) => hubRef.current.assignPeerToGroup(pid, groupId || ''));
+    if (groupId) {
+      const grp = (hubState?.groups || []).find(g => g.id === groupId);
+      addToast(tr('live_share.bulk_assigned_toast', 'Assigned {count} student(s) to {group}.', { count: ids.length, group: grp?.name || tx('live_share.group_fallback', 'Group') }), 'success');
+    } else {
+      addToast(tr('live_share.bulk_cleared_toast', 'Cleared group for {count} student(s).', { count: ids.length }), 'success');
     }
   };
 
@@ -5018,11 +5715,15 @@ function LiveSharePanel(props) {
     setPushStatus(_lsGroupMessage(tx('live_share.group_sending', 'Sending to {group}…'), label));
     const res = await hubRef.current.pushResourceToGroup(groupId, targetResource, { open: true });
     if (res?.blocked) {
-      setPushStatus(tx('live_share.blocked_private', 'Teacher-only notes stay private and cannot be sent.'));
+      const blockedMsg = tx('live_share.blocked_private', 'Teacher-only notes stay private and cannot be sent.');
+      setPushStatus(blockedMsg);
+      announcePolite(blockedMsg);
     } else if (res?.staged) {
       setPushStatus(_lsGroupMessage(tx('live_share.group_queued', 'Staged for {group} — students assigned to this group will receive it automatically.'), label));
+      announcePolite(tx('live_share.group_queued', 'Staged for {group} — students assigned to this group will receive it automatically.', { group: label }));
     } else {
       setPushStatus(_lsGroupMessage(tx('live_share.group_delivered', 'Delivered to {group} ({count}/{total}).', { count: res.delivered, total: res.total }), label));
+      announcePolite(tx('live_share.group_delivered', 'Delivered to {group} ({count}/{total}).', { group: label, count: res.delivered, total: res.total }));
     }
   };
 
@@ -5038,6 +5739,13 @@ function LiveSharePanel(props) {
   };
 
   const togglePeerSelected = (peerId) => {
+    setStagedEmptyGroupId('');
+    setPreferredGroupTargetId('');
+    if (targetMode === 'all') {
+      setTargetMode('custom');
+      setSelectedPeerIds([peerId]);
+      return;
+    }
     setSelectedPeerIds(prev => (prev.includes(peerId) ? prev.filter(id => id !== peerId) : [...prev, peerId]));
   };
 
@@ -5095,9 +5803,15 @@ function LiveSharePanel(props) {
     setProjectorOpen(false);
     setMinimized(false);
     setDockCollapsed(false);
+    setShortcutsOpen(false);
+    setEditingColorGroupId('');
     prevRaisedPeerIdsRef.current.clear();
     setConfirmEndClass(false);
     setSelectedPeerIds([]);
+    setTargetMode('all');
+    setStagedEmptyGroupId('');
+    setPreferredGroupTargetId('');
+    setBulkAssignGroupId('');
     setRosterFilter('');
     if (hubRef.current) {
       hubRef.current.endSession();
@@ -5202,16 +5916,267 @@ function LiveSharePanel(props) {
   };
   const verifiedPeerIdSet = new Set(verifiedPeers.map(p => p.peerId));
   const selectedVerifiedPeerIds = selectedPeerIds.filter(id => verifiedPeerIdSet.has(id));
+  const selectedVerifiedSet = new Set(selectedVerifiedPeerIds);
   const p2pGroups = Array.isArray(hubState?.groups) ? hubState.groups : [];
   const activeGroupObj = p2pGroups.find(g => g.id === activeGroupFilter) || null;
   const effectiveGroupFilter = activeGroupFilter === 'all' || activeGroupFilter === 'unassigned' || activeGroupObj ? activeGroupFilter : 'all';
   const unassignedPeerCount = (hubState?.peers || []).filter(p => !p.groupId).length;
+  const unassignedVerifiedPeerIds = verifiedPeers.filter(p => !p.groupId).map(p => p.peerId);
   const raisedCount = (hubState?.peers || []).filter(p => p.handRaised).length;
+  const raisedVerifiedPeers = verifiedPeers.filter(p => p.handRaised);
+  const needsMoreTimePeers = verifiedPeers.filter(p => p.needsMoreTime);
+  const needsMoreTimeCount = needsMoreTimePeers.length;
+  const readyVerifiedPeers = verifiedPeers.filter(p => !p.needsMoreTime);
+  const verifiedMembersForGroup = (gid) => verifiedPeers.filter(p => p.groupId === gid);
+  const stagedEmptyGroup = stagedEmptyGroupId
+    ? (p2pGroups.find(g => g.id === stagedEmptyGroupId && verifiedMembersForGroup(g.id).length === 0) || null)
+    : null;
+  const exactTargetedGroup = (() => {
+    if (targetMode !== 'custom') return null;
+    if (stagedEmptyGroup && selectedVerifiedPeerIds.length === 0) return stagedEmptyGroup;
+    if (!preferredGroupTargetId || selectedVerifiedPeerIds.length === 0) return null;
+    const preferred = p2pGroups.find(g => g.id === preferredGroupTargetId);
+    if (!preferred) return null;
+    const members = verifiedMembersForGroup(preferred.id);
+    if (members.length > 0
+      && members.length === selectedVerifiedPeerIds.length
+      && members.every(m => selectedVerifiedSet.has(m.peerId))) {
+      return preferred;
+    }
+    return null;
+  })();
+  const exactTargetedGroupVerifiedCount = exactTargetedGroup ? verifiedMembersForGroup(exactTargetedGroup.id).length : 0;
+  const activeTargetPeerIds = targetMode === 'all'
+    ? verifiedPeers.map(p => p.peerId)
+    : selectedVerifiedPeerIds;
+  const isTargetingWholeClass = targetMode === 'all'
+    || (!exactTargetedGroup && verifiedCount > 0 && activeTargetPeerIds.length === verifiedCount);
+  const isTargetingExceptPace = targetMode === 'custom'
+    && needsMoreTimeCount > 0
+    && readyVerifiedPeers.length > 0
+    && activeTargetPeerIds.length === readyVerifiedPeers.length
+    && readyVerifiedPeers.every(p => selectedVerifiedSet.has(p.peerId));
+  const isTargetingOnlyPace = targetMode === 'custom'
+    && needsMoreTimeCount > 0
+    && activeTargetPeerIds.length === needsMoreTimeCount
+    && needsMoreTimePeers.every(p => selectedVerifiedSet.has(p.peerId));
+  const isTargetingOnlyHands = targetMode === 'custom'
+    && raisedVerifiedPeers.length > 0
+    && activeTargetPeerIds.length === raisedVerifiedPeers.length
+    && raisedVerifiedPeers.every(p => selectedVerifiedSet.has(p.peerId));
+  const bulkAssignPeerIds = selectedVerifiedPeerIds.length > 0
+    ? selectedVerifiedPeerIds
+    : (effectiveGroupFilter === 'unassigned' ? unassignedVerifiedPeerIds : []);
+  const effectiveBulkAssignGroupId = p2pGroups.some(g => g.id === bulkAssignGroupId)
+    ? bulkAssignGroupId
+    : (p2pGroups[0]?.id || '');
+
+  const handleToggleWholeClassTarget = () => {
+    setStagedEmptyGroupId('');
+    setPreferredGroupTargetId('');
+    if (isTargetingWholeClass) {
+      setTargetMode('custom');
+      setSelectedPeerIds([]);
+    } else {
+      setTargetMode('custom');
+      setSelectedPeerIds(verifiedPeers.map(p => p.peerId));
+    }
+  };
+
+  const handleToggleGroupTarget = (grp) => {
+    if (!grp) return;
+    const memberIds = verifiedMembersForGroup(grp.id).map(p => p.peerId);
+    if (memberIds.length === 0) {
+      if (stagedEmptyGroupId === grp.id && targetMode === 'custom' && selectedVerifiedPeerIds.length === 0) {
+        setStagedEmptyGroupId('');
+        setPreferredGroupTargetId('');
+        setTargetMode('all');
+        setSelectedPeerIds([]);
+      } else {
+        setTargetMode('custom');
+        setSelectedPeerIds([]);
+        setStagedEmptyGroupId(grp.id);
+        setPreferredGroupTargetId(grp.id);
+      }
+      return;
+    }
+    setStagedEmptyGroupId('');
+    if (targetMode === 'all') {
+      setTargetMode('custom');
+      setSelectedPeerIds(memberIds);
+      setPreferredGroupTargetId(grp.id);
+      return;
+    }
+    const memberSet = new Set(memberIds);
+    const allIn = memberIds.every(id => selectedVerifiedSet.has(id));
+    if (allIn) {
+      const next = selectedVerifiedPeerIds.filter(id => !memberSet.has(id));
+      const nextSet = new Set(next);
+      const remainingMatches = next.length > 0
+        ? p2pGroups.filter((g) => {
+            const members = verifiedMembersForGroup(g.id);
+            return members.length > 0
+              && members.length === next.length
+              && members.every(m => nextSet.has(m.peerId));
+          })
+        : [];
+      setSelectedPeerIds(next);
+      setPreferredGroupTargetId(remainingMatches.length === 1 ? remainingMatches[0].id : '');
+    } else {
+      const next = Array.from(new Set([...selectedVerifiedPeerIds, ...memberIds]));
+      setSelectedPeerIds(next);
+      setPreferredGroupTargetId(next.length === memberIds.length ? grp.id : '');
+    }
+  };
+
+  const handleSelectExceptPace = () => {
+    setStagedEmptyGroupId('');
+    setPreferredGroupTargetId('');
+    setTargetMode('custom');
+    setSelectedPeerIds(readyVerifiedPeers.map(p => p.peerId));
+  };
+
+  const handleSelectOnlyPace = () => {
+    setStagedEmptyGroupId('');
+    setPreferredGroupTargetId('');
+    setTargetMode('custom');
+    setSelectedPeerIds(needsMoreTimePeers.map(p => p.peerId));
+  };
+
+  const handleSelectOnlyHands = () => {
+    setStagedEmptyGroupId('');
+    setPreferredGroupTargetId('');
+    setTargetMode('custom');
+    setSelectedPeerIds(raisedVerifiedPeers.map(p => p.peerId));
+  };
+
+  const handleClearRecipientSelection = () => {
+    setTargetMode('all');
+    setSelectedPeerIds([]);
+    setStagedEmptyGroupId('');
+    setPreferredGroupTargetId('');
+  };
+
+  const handleUnifiedPush = () => {
+    if (!hubRef.current || !targetResource) return;
+    if (exactTargetedGroup) return handlePushToGroup(exactTargetedGroup.id);
+    if (isTargetingWholeClass) return handlePushTarget();
+    if (activeTargetPeerIds.length > 0) return handlePushToSelected(activeTargetPeerIds);
+  };
+
+  const handleUnifiedFocus = () => {
+    if (isTargetingWholeClass) return handleFocusTarget();
+    if (activeTargetPeerIds.length > 0) return handleFocusTarget(activeTargetPeerIds);
+  };
   const targetAlreadySent = Boolean(
     targetResource && Array.isArray(hubState?.sentResourceIds) && hubState.sentResourceIds.includes(targetResource.id)
   );
   const targetNeedsPushForFollow = Boolean(
     isLive && hubState?.followTeacher && targetResource && !targetAlreadySent && verifiedCount > 0
+  );
+
+  const handleToggleScreenLock = () => {
+    if (!hubRef.current || typeof hubRef.current.setFollowTeacher !== 'function') return;
+    const nextLocked = !Boolean(hubState?.followTeacher);
+    hubRef.current.setFollowTeacher(nextLocked, targetAlreadySent ? targetResource?.id : '');
+    announcePolite(
+      nextLocked
+        ? tr('live_share.shortcut_lock_on', 'Follow-teacher screen lock turned on.')
+        : tr('live_share.shortcut_lock_off', 'Follow-teacher screen lock turned off.')
+    );
+  };
+
+  teacherShortcutHandlersRef.current = {
+    push: () => {
+      if (!targetResource) {
+        announcePolite(tr('live_share.open_resource', 'Open or generate a resource to push'));
+        return;
+      }
+      if (!exactTargetedGroup && activeTargetPeerIds.length === 0) {
+        announcePolite(tr('live_share.target_none_selected', 'Select at least one student or group to push'));
+        return;
+      }
+      handleUnifiedPush();
+    },
+    focus: () => {
+      if (!targetResource || activeTargetPeerIds.length === 0) return;
+      handleUnifiedFocus();
+    },
+    toggleScreenLock: () => {
+      handleToggleScreenLock();
+    },
+    toggleMinimize: () => {
+      const nextMin = !minimized;
+      setShortcutsOpen(false);
+      setMinimized(nextMin);
+      announcePolite(
+        nextMin
+          ? tr('live_share.minimize_panel', 'Minimize Live Share panel')
+          : tr('live_share.expand_dock_aria', 'Expand Live Class Share controls')
+      );
+    },
+    toggleShortcutsHelp: () => {
+      setShortcutsOpen((prev) => {
+        const next = !prev;
+        announcePolite(tr('live_share.shortcuts_heading', 'Keyboard shortcuts'));
+        return next;
+      });
+    }
+  };
+
+  const renderTeacherShortcutsPopover = () => (
+    shortcutsOpen ? (
+      <div
+        data-live-share-shortcuts-popover
+        role="dialog"
+        aria-label={tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}
+        className="allo-live-share-dialog fixed right-4 top-16 z-[10070] w-80 max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-indigo-400 bg-white p-4 text-xs text-slate-900 shadow-2xl no-print"
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+          <h3 className="text-sm font-black text-indigo-950">{tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}</h3>
+          <button
+            type="button"
+            data-live-share-shortcuts-close
+            onClick={() => setShortcutsOpen(false)}
+            aria-label={tr('common.close', 'Close')}
+            className="allo-live-share-soft-btn inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          >
+            ✕
+          </button>
+        </div>
+        <ul className="mt-2.5 space-y-1.5">
+          {[
+            { keys: 'Alt+Shift+P', desc: tr('live_share.shortcut_push_desc', 'Push active resource to current target') },
+            { keys: 'Alt+Shift+F', desc: tr('live_share.shortcut_focus_desc', 'Bring current target to active resource') },
+            { keys: 'Alt+Shift+L', desc: tr('live_share.shortcut_screen_lock_desc', 'Toggle follow-teacher screen lock') },
+            { keys: 'Alt+Shift+M', desc: tr('live_share.shortcut_minimize_desc', 'Toggle minimized teacher dock') },
+            { keys: 'Alt+Shift+/', desc: tr('live_share.shortcut_help_desc', 'Toggle keyboard shortcuts help') }
+          ].map((row) => (
+            <li key={row.keys} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 allo-live-share-card">
+              <span className="font-semibold text-slate-800">{row.desc}</span>
+              <kbd dir="ltr" className="shrink-0 rounded-md border border-indigo-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-black text-indigo-950 allo-live-share-soft-btn">
+                {row.keys}
+              </kbd>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2.5 text-[11px] text-slate-600 leading-relaxed">
+          {tr('live_share.shortcuts_input_guard_note', 'Shortcuts pause automatically while typing in text fields, menus, or editors.')}
+        </p>
+      </div>
+    ) : null
+  );
+
+  const liveAnnouncerNode = (
+    <div
+      data-live-share-live-announce
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      className="sr-only"
+    >
+      {liveAnnouncement.text}
+    </div>
   );
 
   // Notify teacher with a gentle toast + optional soft chime when a new hand goes up while minimized/collapsed.
@@ -5228,11 +6193,16 @@ function LiveSharePanel(props) {
     }
   }, [isLive, minimized, handAlertSound, hubState?.peers]);
 
-  // When Follow Teacher is on, switching to another already-pushed resource automatically brings students along (zero re-upload).
+  // When Follow Teacher is on, switching to another already-pushed resource automatically brings targeted students along (zero re-upload).
   React.useEffect(() => {
     if (!hubState?.followTeacher || !activeResource?.id || !hubRef.current?.focusResource) return;
     if (!Array.isArray(hubState?.sentResourceIds) || !hubState.sentResourceIds.includes(activeResource.id)) return;
-    hubRef.current.focusResource(activeResource.id, activeResource.title || activeResource.type || '');
+    const title = activeResource.title || activeResource.type || '';
+    if (isTargetingWholeClass) {
+      hubRef.current.focusResource(activeResource.id, title);
+    } else if (activeTargetPeerIds.length > 0) {
+      hubRef.current.focusResource(activeResource.id, title, { peerIds: activeTargetPeerIds });
+    }
   }, [hubState?.followTeacher, activeResource?.id]);
 
   // Compact floating dock when teacher minimizes while live (keeps WebRTC hub alive across Lesson Map & viewers!)
@@ -5241,6 +6211,8 @@ function LiveSharePanel(props) {
       return (
         <>
           <style>{LIVE_SHARE_THEME_CSS}</style>
+          {liveAnnouncerNode}
+          {renderTeacherShortcutsPopover()}
           <div
             data-live-share-dock
             data-live-share-dock-collapsed="true"
@@ -5268,6 +6240,11 @@ function LiveSharePanel(props) {
                   ✋ {raisedCount}
                 </span>
               )}
+              {needsMoreTimeCount > 0 && (
+                <span data-live-share-dock-pace className="rounded-full bg-amber-100 px-1.5 py-0.5 text-[11px] font-black text-amber-950">
+                  ⏳ {needsMoreTimeCount}
+                </span>
+              )}
               {targetNeedsPushForFollow && (
                 <span
                   data-live-share-dock-follow-nudge
@@ -5291,6 +6268,8 @@ function LiveSharePanel(props) {
     return (
       <>
         <style>{LIVE_SHARE_THEME_CSS}</style>
+        {liveAnnouncerNode}
+        {renderTeacherShortcutsPopover()}
         <div
           data-live-share-dock
           data-help-key="live_share_dock"
@@ -5316,6 +6295,20 @@ function LiveSharePanel(props) {
                 className="min-h-8 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-950 hover:bg-amber-200"
               >
                 ✋ {raisedCount}
+              </button>
+            );
+          })()}
+          {needsMoreTimeCount > 0 && (() => {
+            const paceNames = needsMoreTimePeers.map(p => p.codename).join(', ');
+            return (
+              <button
+                type="button"
+                data-live-share-dock-pace
+                onClick={() => setMinimized(false)}
+                title={`${paceNames} — ${tx('live_share.click_open_roster', 'click to open roster')}`}
+                className="min-h-8 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-950 hover:bg-amber-200"
+              >
+                ⏳ {tx('live_share.pace_dock_badge', '{count} need time', { count: needsMoreTimeCount })}
               </button>
             );
           })()}
@@ -5363,7 +6356,7 @@ function LiveSharePanel(props) {
             data-live-share-dock-follow
             data-help-key="live_share_follow_teacher"
             aria-pressed={Boolean(hubState.followTeacher)}
-            onClick={() => hubRef.current && hubRef.current.setFollowTeacher && hubRef.current.setFollowTeacher(!hubState.followTeacher, targetAlreadySent ? targetResource?.id : '')}
+            onClick={handleToggleScreenLock}
             title={tx('live_share.follow_teacher_title', 'Lock students to the page you push or focus')}
             className={`min-h-9 rounded-xl border px-2.5 py-1 text-xs font-bold ${hubState.followTeacher ? 'border-indigo-500 bg-indigo-600 text-white hover:bg-indigo-700' : 'allo-live-share-soft-btn border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`}
           >
@@ -5374,9 +6367,11 @@ function LiveSharePanel(props) {
               type="button"
               data-live-share-dock-focus
               data-help-key="live_share_push_resource"
-              disabled={verifiedCount === 0}
-              onClick={handleFocusTarget}
-              title={tx('live_share.dock_focus_title', 'Switch all students back to this already-sent page (instant, zero re-send)')}
+              disabled={activeTargetPeerIds.length === 0}
+              onClick={handleUnifiedFocus}
+              title={isTargetingWholeClass
+                ? tx('live_share.dock_focus_title', 'Switch all students back to this already-sent page (instant, zero re-send)')
+                : tx('live_share.bring_target_title', 'Switch only the targeted students to this already-sent page (instant, zero re-send)')}
               className="allo-live-share-soft-btn min-h-9 rounded-xl border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-950 hover:bg-emerald-100 disabled:opacity-50"
             >
               🎯 {tx('live_share.bring_here_short', 'Focus here')}
@@ -5387,8 +6382,8 @@ function LiveSharePanel(props) {
             data-live-share-dock-push
             data-help-key="live_share_push_resource"
             data-live-share-follow-nudge={targetNeedsPushForFollow ? 'true' : undefined}
-            disabled={!targetResource || verifiedCount === 0}
-            onClick={handlePushTarget}
+            disabled={!targetResource || (!exactTargetedGroup && activeTargetPeerIds.length === 0)}
+            onClick={handleUnifiedPush}
             title={targetNeedsPushForFollow ? tx('live_share.follow_push_tooltip', 'Follow teacher is ON — click to push this new page to students (unpushed pages stay private)') : undefined}
             className={`min-h-9 rounded-xl px-3 py-1 text-xs font-bold text-white disabled:opacity-50 ${targetNeedsPushForFollow ? 'bg-indigo-700 hover:bg-indigo-800 ring-2 ring-indigo-300' : 'bg-emerald-700 hover:bg-emerald-800'}`}
           >
@@ -5398,9 +6393,20 @@ function LiveSharePanel(props) {
             type="button"
             data-live-share-dock-expand
             onClick={() => setMinimized(false)}
-            className="allo-live-share-soft-btn min-h-9 rounded-xl border border-slate-300 bg-white px-3 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100"
+            className="allo-live-share-soft-btn min-h-10 rounded-xl border border-slate-300 bg-white px-3 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100"
           >
             {tx('live_share.open_panel', 'Open panel')}
+          </button>
+          <button
+            type="button"
+            data-live-share-shortcuts-btn
+            aria-expanded={shortcutsOpen}
+            onClick={() => setShortcutsOpen(v => !v)}
+            title={tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}
+            aria-label={tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}
+            className="allo-live-share-soft-btn inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-indigo-300 bg-white px-2 py-1 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+          >
+            ?
           </button>
           <button
             type="button"
@@ -5486,19 +6492,34 @@ function LiveSharePanel(props) {
   return (
     <>
       <style>{LIVE_SHARE_THEME_CSS}</style>
+      {liveAnnouncerNode}
+      {renderTeacherShortcutsPopover()}
       <div role="dialog" aria-modal="true" aria-labelledby="live-share-title" data-live-share-panel data-help-key="live_share_panel" className="fixed inset-0 z-[10050] flex items-center justify-center bg-black/70 p-4 no-print">
         <div className="allo-docsuite allo-live-share-dialog relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl space-y-4">
           <div className="absolute right-3 top-3 flex items-center gap-1">
             {isLive && (
-              <button
-                type="button"
-                data-live-share-minimize
-                data-help-key="live_share_minimize"
-                onClick={() => setMinimized(true)}
-                className="allo-live-share-soft-btn min-h-10 rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100"
-              >
-                {tx('live_share.minimize_keep_live', 'Minimize & keep live')}
-              </button>
+              <>
+                <button
+                  type="button"
+                  data-live-share-shortcuts-btn
+                  aria-expanded={shortcutsOpen}
+                  onClick={() => setShortcutsOpen(v => !v)}
+                  title={tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}
+                  aria-label={tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}
+                  className="allo-live-share-soft-btn inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-indigo-300 bg-white px-2 py-1 text-xs font-black text-indigo-900 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                >
+                  ?
+                </button>
+                <button
+                  type="button"
+                  data-live-share-minimize
+                  data-help-key="live_share_minimize"
+                  onClick={() => setMinimized(true)}
+                  className="allo-live-share-soft-btn min-h-10 rounded-xl border border-slate-300 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                >
+                  {tx('live_share.minimize_keep_live', 'Minimize & keep live')}
+                </button>
+              </>
             )}
             <button
               type="button"
@@ -5918,7 +6939,7 @@ function LiveSharePanel(props) {
                       data-live-share-follow-teacher
                       data-help-key="live_share_follow_teacher"
                       aria-pressed={Boolean(hubState.followTeacher)}
-                      onClick={() => hubRef.current && hubRef.current.setFollowTeacher && hubRef.current.setFollowTeacher(!hubState.followTeacher, targetAlreadySent ? targetResource?.id : '')}
+                      onClick={handleToggleScreenLock}
                       title={tx('live_share.follow_lock_detail', 'Lock students to the page you push or focus (prevents switching to other resources)')}
                       className={`min-h-10 rounded-xl border px-3 py-1.5 text-xs font-bold ${hubState.followTeacher ? 'border-indigo-600 bg-indigo-600 text-white hover:bg-indigo-700' : 'allo-live-share-soft-btn border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`}
                     >
@@ -5949,7 +6970,7 @@ function LiveSharePanel(props) {
                 </div>
               </div>
 
-              <div className="allo-live-share-card space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3">
+              <div className="allo-live-share-card space-y-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0 flex-1 text-xs text-slate-700">
                     {safeHistory.length > 1 ? (
@@ -5981,65 +7002,155 @@ function LiveSharePanel(props) {
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {targetAlreadySent && (
+                </div>
+
+                {/* Unified Recipient & Group Targeting Bar */}
+                <div data-live-share-audience-bar className="space-y-2 border-t border-slate-200/80 pt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-700">
+                      {tx('live_share.target_heading', 'Who gets this push?')}
+                    </span>
+                    {targetMode === 'custom' && (selectedVerifiedPeerIds.length > 0 || stagedEmptyGroup) && (
                       <button
                         type="button"
-                        data-live-share-focus-here
-                        data-help-key="live_share_push_resource"
-                        disabled={verifiedCount === 0}
-                        onClick={handleFocusTarget}
-                        title={tx('live_share.dock_focus_title', 'Switch all students back to this already-sent page (instant, zero re-send)')}
-                        className="allo-live-share-soft-btn min-h-10 rounded-xl border border-emerald-400 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-950 hover:bg-emerald-100 disabled:opacity-50"
+                        data-live-share-audience-reset
+                        onClick={handleClearRecipientSelection}
+                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
                       >
-                        🎯 {tx('live_share.bring_class_here', 'Bring class here')}
-                      </button>
-                    )}
-                    {activeGroupObj && (
-                      <button
-                        type="button"
-                        data-live-share-push-group={activeGroupObj.id}
-                        disabled={!targetResource}
-                        onClick={() => handlePushToGroup(activeGroupObj.id)}
-                        className="min-h-10 rounded-xl bg-indigo-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
-                      >
-                        👥 {_lsGroupMessage(tx('live_share.send_named_group', 'Send to {group}'), activeGroupObj.name)} ({activeGroupObj.memberCount})
-                      </button>
-                    )}
-                    {selectedVerifiedPeerIds.length > 0 && (
-                      <button
-                        type="button"
-                        data-live-share-push-selected
-                        disabled={!targetResource}
-                        onClick={() => handlePushToSelected(selectedVerifiedPeerIds)}
-                        className="min-h-10 rounded-xl bg-indigo-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
-                      >
-                        {tx('live_share.send_to_selected', 'Send to selected')} ({selectedVerifiedPeerIds.length})
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      data-live-share-push
-                      data-help-key="live_share_push_resource"
-                      disabled={!targetResource || verifiedCount === 0}
-                      onClick={handlePushTarget}
-                      className="min-h-10 rounded-xl bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
-                    >
-                      {tx('live_share.push_page_directly', 'Push page directly')}
-                    </button>
-                    {safeHistory.length > 1 && (
-                      <button
-                        type="button"
-                        data-live-share-push-all
-                        data-help-key="live_share_push_resource"
-                        disabled={verifiedCount === 0}
-                        onClick={handlePushAll}
-                        className="allo-live-share-soft-btn min-h-10 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-900 hover:bg-emerald-50 disabled:opacity-50"
-                      >
-                        {tx('live_share.push_count', 'Push all ({count})', { count: safeHistory.length })}
+                        {tx('live_share.target_whole_class', 'Whole class ({count})', { count: verifiedCount })}
                       </button>
                     )}
                   </div>
+                  <div role="group" aria-label={tx('live_share.target_aria', 'Choose who receives this push')} className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-live-share-target-all
+                      aria-pressed={isTargetingWholeClass}
+                      disabled={verifiedCount === 0}
+                      onClick={handleToggleWholeClassTarget}
+                      className={`min-h-10 rounded-full border px-3 py-1 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-50 ${isTargetingWholeClass ? 'border-emerald-700 bg-emerald-700 text-white' : 'allo-live-share-soft-btn border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`}
+                    >
+                      {tx('live_share.target_whole_class', 'Whole class ({count})', { count: verifiedCount })}
+                    </button>
+                    {p2pGroups.map((grp) => {
+                      const gMembers = verifiedMembersForGroup(grp.id);
+                      const isGroupPressed = targetMode === 'custom' && (
+                        (gMembers.length === 0 && stagedEmptyGroup?.id === grp.id)
+                        || (gMembers.length > 0 && gMembers.every(m => selectedVerifiedSet.has(m.peerId)))
+                      );
+                      return (
+                        <button
+                          key={grp.id}
+                          type="button"
+                          data-live-share-target-group={grp.id}
+                          aria-pressed={isGroupPressed}
+                          title={tx('live_share.target_group_toggle_aria', 'Toggle {group} ({count}) in push recipients', { group: grp.name, count: gMembers.length })}
+                          onClick={() => handleToggleGroupTarget(grp)}
+                          className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${isGroupPressed ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-soft-btn border-indigo-300 bg-white text-indigo-950 hover:bg-indigo-100'}`}
+                        >
+                          <span
+                            data-live-share-target-group-color={grp.color}
+                            aria-hidden="true"
+                            className="allo-live-share-color-dot inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                            style={{ backgroundColor: grp.color }}
+                          />
+                          <span><bdi>{grp.name}</bdi> ({gMembers.length})</span>
+                        </button>
+                      );
+                    })}
+                    {needsMoreTimeCount > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          data-live-share-target-except-pace
+                          aria-pressed={isTargetingExceptPace}
+                          disabled={readyVerifiedPeers.length === 0}
+                          onClick={handleSelectExceptPace}
+                          className={`min-h-10 rounded-full border px-3 py-1 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50 ${isTargetingExceptPace ? 'border-emerald-700 bg-emerald-700 text-white' : 'allo-live-share-soft-btn border-emerald-400 bg-emerald-50 text-emerald-950 hover:bg-emerald-100'}`}
+                        >
+                          ✅ {tx('live_share.target_except_pace', 'Everyone except needing time ({count})', { count: readyVerifiedPeers.length })}
+                        </button>
+                        <button
+                          type="button"
+                          data-live-share-target-only-pace
+                          aria-pressed={isTargetingOnlyPace}
+                          onClick={handleSelectOnlyPace}
+                          className={`min-h-10 rounded-full border px-3 py-1 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${isTargetingOnlyPace ? 'border-amber-600 bg-amber-500 text-amber-950' : 'allo-live-share-soft-btn border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100'}`}
+                        >
+                          ⏳ {tx('live_share.target_only_pace', 'Only needing time ({count})', { count: needsMoreTimeCount })}
+                        </button>
+                      </>
+                    )}
+                    {raisedVerifiedPeers.length > 0 && (
+                      <button
+                        type="button"
+                        data-live-share-target-hands
+                        aria-pressed={isTargetingOnlyHands}
+                        onClick={handleSelectOnlyHands}
+                        className={`min-h-10 rounded-full border px-3 py-1 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${isTargetingOnlyHands ? 'border-amber-600 bg-amber-500 text-amber-950' : 'allo-live-share-soft-btn border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'}`}
+                      >
+                        ✋ {tx('live_share.target_only_hands', 'Only raised hands ({count})', { count: raisedVerifiedPeers.length })}
+                      </button>
+                    )}
+                  </div>
+                  {targetMode === 'custom' && activeTargetPeerIds.length === 0 && !exactTargetedGroup && verifiedCount > 0 && (
+                    <p data-live-share-target-empty-note role="status" className="text-[11px] font-semibold text-amber-900">
+                      {tx('live_share.target_none_selected', 'Select at least one student or group to push')}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                  <button
+                    type="button"
+                    data-live-share-push
+                    data-live-share-push-group={exactTargetedGroup ? exactTargetedGroup.id : undefined}
+                    data-help-key="live_share_push_resource"
+                    disabled={!targetResource || (!exactTargetedGroup && activeTargetPeerIds.length === 0)}
+                    onClick={handleUnifiedPush}
+                    className={`min-h-10 rounded-xl px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-50 ${exactTargetedGroup ? 'bg-indigo-700 hover:bg-indigo-800' : 'bg-emerald-700 hover:bg-emerald-800'}`}
+                  >
+                    {exactTargetedGroup
+                      ? (exactTargetedGroupVerifiedCount === 0
+                        ? _lsGroupMessage(tx('live_share.push_cta_stage_group', 'Stage for {group} (0)'), exactTargetedGroup.name)
+                        : _lsGroupMessage(tx('live_share.push_cta_group', 'Push to {group} ({count})', { count: exactTargetedGroupVerifiedCount }), exactTargetedGroup.name))
+                      : isTargetingWholeClass
+                        ? tx('live_share.push_cta_whole_class', 'Push to whole class ({count})', { count: verifiedCount })
+                        : isTargetingExceptPace
+                          ? tx('live_share.push_cta_excl_pace', 'Push to {count} of {total} students (excl. {excluded} needing time)', { count: activeTargetPeerIds.length, total: verifiedCount, excluded: needsMoreTimeCount })
+                          : activeTargetPeerIds.length > 0
+                            ? tx('live_share.push_cta_subset', 'Push to {count} of {total} students', { count: activeTargetPeerIds.length, total: verifiedCount })
+                            : tx('live_share.push_page_directly', 'Push page directly')}
+                  </button>
+                  {targetAlreadySent && (
+                    <button
+                      type="button"
+                      data-live-share-focus-here
+                      data-help-key="live_share_push_resource"
+                      disabled={activeTargetPeerIds.length === 0}
+                      onClick={handleUnifiedFocus}
+                      title={isTargetingWholeClass
+                        ? tx('live_share.dock_focus_title', 'Switch all students back to this already-sent page (instant, zero re-send)')
+                        : tx('live_share.bring_target_title', 'Switch only the targeted students to this already-sent page (instant, zero re-send)')}
+                      className="allo-live-share-soft-btn min-h-10 rounded-xl border border-emerald-400 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-950 hover:bg-emerald-100 disabled:opacity-50"
+                    >
+                      🎯 {isTargetingWholeClass
+                        ? tx('live_share.bring_class_here', 'Bring class here')
+                        : tx('live_share.bring_target_here', 'Bring {count} here', { count: activeTargetPeerIds.length })}
+                    </button>
+                  )}
+                  {safeHistory.length > 1 && (
+                    <button
+                      type="button"
+                      data-live-share-push-all
+                      data-help-key="live_share_push_resource"
+                      disabled={verifiedCount === 0}
+                      onClick={handlePushAll}
+                      className="allo-live-share-soft-btn min-h-10 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-900 hover:bg-emerald-50 disabled:opacity-50"
+                    >
+                      {tx('live_share.push_count', 'Push all ({count})', { count: safeHistory.length })}
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -6134,7 +7245,7 @@ function LiveSharePanel(props) {
                 {hubState.activePulse ? (
                   <div data-live-share-pulse-results className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-900">
-                      <span>{hubState.activePulse.question}</span>
+                      <span>{hubState.activePulse.questionKey ? tx(hubState.activePulse.questionKey, hubState.activePulse.question) : hubState.activePulse.question}</span>
                       <span data-live-share-pulse-participation className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-black text-indigo-900">
                         {verifiedCount > 0
                           ? `${hubState.activePulse.totalReplies} / ${verifiedCount} ${tx('live_share.replied_short', 'replied')}`
@@ -6165,15 +7276,19 @@ function LiveSharePanel(props) {
                     ) : (
                       <>
                         <div className="space-y-1.5">
-                          {hubState.activePulse.options.map((opt) => {
-                            const count = hubState.activePulse.counts[opt] || 0;
+                          {hubState.activePulse.options.map((opt, optIdx) => {
+                            const optKey = Array.isArray(hubState.activePulse.optionKeys) ? hubState.activePulse.optionKeys[optIdx] : '';
+                            const displayOpt = optKey ? tx(optKey, opt) : opt;
+                            const count = Array.isArray(hubState.activePulse.countsByIndex) && optIdx < hubState.activePulse.countsByIndex.length
+                              ? (hubState.activePulse.countsByIndex[optIdx] || 0)
+                              : (hubState.activePulse.counts[opt] || 0);
                             const pct = hubState.activePulse.totalReplies > 0
                               ? Math.round((count / hubState.activePulse.totalReplies) * 100)
                               : 0;
                             return (
-                              <div key={opt} className="space-y-0.5 text-xs">
+                              <div key={optIdx} data-live-share-pulse-bar={optIdx} className="space-y-0.5 text-xs">
                                 <div className="flex items-center justify-between font-semibold text-slate-800">
-                                  <span>{opt}</span>
+                                  <span>{displayOpt}</span>
                                   <span>{count} ({pct}%)</span>
                                 </div>
                                 <div className="h-2 w-full overflow-hidden rounded-full bg-indigo-100">
@@ -6189,12 +7304,22 @@ function LiveSharePanel(props) {
                               {tx('live_share.pulse_who_answered', 'See individual replies')} ({hubState.activePulse.replies.length})
                             </summary>
                             <ul className="mt-1.5 max-h-36 space-y-1 overflow-y-auto">
-                              {hubState.activePulse.replies.map((rep, rIdx) => (
-                                <li key={rep.peerId || rep.codename || rIdx} className="flex items-center justify-between gap-2 rounded-lg border border-indigo-200/70 bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-slate-800 allo-live-share-card">
-                                  <span>{hidePulseNames ? `${tx('live_share.anon_student', 'Student')} #${rIdx + 1}` : rep.codename}</span>
-                                  <span className="font-bold text-indigo-900">{rep.choice}</span>
-                                </li>
-                              ))}
+                              {hubState.activePulse.replies.map((rep, rIdx) => {
+                                const repOptIdx = Number.isInteger(rep.optionIndex) ? rep.optionIndex : -1;
+                                const repOptKey = repOptIdx >= 0 && Array.isArray(hubState.activePulse.optionKeys)
+                                  ? hubState.activePulse.optionKeys[repOptIdx]
+                                  : '';
+                                const repFallback = repOptIdx >= 0 && hubState.activePulse.options[repOptIdx]
+                                  ? hubState.activePulse.options[repOptIdx]
+                                  : rep.choice;
+                                const displayReply = repOptKey ? tx(repOptKey, repFallback) : rep.choice;
+                                return (
+                                  <li key={rep.peerId || rep.codename || rIdx} className="flex items-center justify-between gap-2 rounded-lg border border-indigo-200/70 bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-slate-800 allo-live-share-card">
+                                    <span>{hidePulseNames ? `${tx('live_share.anon_student', 'Student')} #${rIdx + 1}` : rep.codename}</span>
+                                    <span className="font-bold text-indigo-900">{displayReply}</span>
+                                  </li>
+                                );
+                              })}
                             </ul>
                           </details>
                         )}
@@ -6239,10 +7364,19 @@ function LiveSharePanel(props) {
                     <div className="flex flex-wrap gap-1.5">
                       <button
                         type="button"
+                        data-live-share-pulse-pacing
+                        disabled={verifiedCount === 0}
+                        onClick={() => handleLaunchPulse('pacing')}
+                        className="allo-live-share-soft-btn min-h-10 rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-50"
+                      >
+                        {tx('live_share.poll_pacing_preset', '⏱ Need more time?')}
+                      </button>
+                      <button
+                        type="button"
                         data-live-share-pulse-status
                         disabled={verifiedCount === 0}
                         onClick={() => handleLaunchPulse('status')}
-                        className="allo-live-share-soft-btn min-h-9 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                        className="allo-live-share-soft-btn min-h-10 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                       >
                         {tx('live_share.poll_quick_feedback', '✅ Got it / ⏳ Need a moment / ❓')}
                       </button>
@@ -6251,7 +7385,7 @@ function LiveSharePanel(props) {
                         data-live-share-pulse-abcd
                         disabled={verifiedCount === 0}
                         onClick={() => handleLaunchPulse('abcd')}
-                        className="allo-live-share-soft-btn min-h-9 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                        className="allo-live-share-soft-btn min-h-10 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                       >
                         {tx('live_share.poll_quick_choice', 'Quick A / B / C / D')}
                       </button>
@@ -6260,7 +7394,7 @@ function LiveSharePanel(props) {
                         data-live-share-pulse-tf
                         disabled={verifiedCount === 0}
                         onClick={() => handleLaunchPulse('tf')}
-                        className="allo-live-share-soft-btn min-h-9 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                        className="allo-live-share-soft-btn min-h-10 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                       >
                         {tx('live_share.poll_quick_boolean', '👍 True / Agree · 👎 False')}
                       </button>
@@ -6269,11 +7403,14 @@ function LiveSharePanel(props) {
                         data-live-share-pulse-text
                         disabled={verifiedCount === 0}
                         onClick={() => handleLaunchPulse('text')}
-                        className="allo-live-share-soft-btn min-h-9 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
+                        className="allo-live-share-soft-btn min-h-10 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50"
                       >
                         💬 {tx('live_share.short_answer_preset', 'Short answer')}
                       </button>
                     </div>
+                    <p className="text-[11px] font-medium text-slate-600">
+                      {tx('live_share.poll_multilingual_hint', "Built-in check-ins display in each student's app language.")}
+                    </p>
                   </div>
                 )}
               </div>
@@ -6293,8 +7430,8 @@ function LiveSharePanel(props) {
                             key={cnt}
                             type="button"
                             data-live-share-auto-split={cnt}
-                            onClick={() => hubRef.current && hubRef.current.autoSplitGroups && hubRef.current.autoSplitGroups(cnt)}
-                            className="allo-live-share-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                            onClick={() => handleAutoBalanceGroups(cnt)}
+                            className="allo-live-share-soft-btn min-h-10 min-w-10 rounded-lg border border-indigo-300 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                           >
                             {cnt}
                           </button>
@@ -6306,7 +7443,7 @@ function LiveSharePanel(props) {
                         type="button"
                         data-live-share-open-group-modal
                         onClick={() => { setMinimized(true); onOpenGroupModal(); }}
-                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
+                        className="allo-live-share-soft-btn min-h-10 rounded-lg border border-indigo-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         {tx('live_share.open_session_groups', 'Session groups')}
                       </button>
@@ -6316,7 +7453,7 @@ function LiveSharePanel(props) {
                         type="button"
                         data-live-share-open-live-dock
                         onClick={() => { setMinimized(true); onOpenLiveDock(); }}
-                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-800 hover:bg-slate-100"
+                        className="allo-live-share-soft-btn min-h-10 rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-800 hover:bg-slate-100"
                       >
                         {tx('live_share.open_live_dock', 'Live Dashboard')}
                       </button>
@@ -6324,98 +7461,331 @@ function LiveSharePanel(props) {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <input dir="auto"
-                    type="text"
-                    data-live-share-group-name-input
-                    maxLength={36}
-                    value={newGroupNameInput}
-                    onChange={(e) => setNewGroupNameInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
-                      if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        handleCreateP2pGroup();
-                      }
-                    }}
-                    placeholder={tx('live_share.new_group_placeholder', 'New group name (e.g., Reading Group A)…')}
-                    aria-label={tx('live_share.new_group_aria', 'New group name')}
-                    className="allo-live-share-input min-h-9 flex-1 min-w-[160px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900"
-                  />
+                {/* 1-Click Auto-Balance Students into 2–6 or Existing Groups */}
+                <div data-live-share-auto-balance-bar className="flex flex-wrap items-center gap-1.5 rounded-lg border border-indigo-200/80 bg-white/80 px-2.5 py-2 allo-live-share-card">
+                  <select
+                    data-live-share-auto-balance-select
+                    value={autoBalanceCount}
+                    onChange={(e) => setAutoBalanceCount(Math.max(2, Math.min(6, Number(e.target.value) || 2)))}
+                    aria-label={tr('live_share.auto_balance_count_aria', 'Number of groups for auto-balance')}
+                    className="allo-live-share-input min-h-10 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                  >
+                    {[2, 3, 4, 5, 6].map((cnt) => (
+                      <option key={cnt} value={cnt}>
+                        {tr('live_share.auto_balance_option', '{count} groups', { count: cnt })}
+                      </option>
+                    ))}
+                  </select>
                   <button
                     type="button"
-                    data-live-share-create-group
-                    onClick={handleCreateP2pGroup}
-                    className="min-h-9 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800"
+                    data-live-share-auto-balance-btn
+                    onClick={() => handleAutoBalanceGroups(autoBalanceCount)}
+                    className="min-h-10 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                   >
-                    + {tx('live_share.add_group_btn', 'Add group')}
+                    ⚖️ {tr('live_share.auto_balance_btn', 'Auto-balance')}
                   </button>
+                  {p2pGroups.length >= 2 && (
+                    <button
+                      type="button"
+                      data-live-share-auto-balance-existing
+                      onClick={() => handleAutoBalanceGroups('existing')}
+                      aria-label={tr('live_share.auto_balance_existing_aria', 'Evenly distribute connected students across {count} existing groups', { count: p2pGroups.length })}
+                      className="allo-live-share-soft-btn min-h-10 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-xs font-bold text-indigo-950 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      {tr('live_share.auto_balance_existing_btn', 'Balance existing ({count})', { count: p2pGroups.length })}
+                    </button>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <input dir="auto"
+                      type="text"
+                      data-live-share-group-name-input
+                      maxLength={36}
+                      value={newGroupNameInput}
+                      onChange={(e) => setNewGroupNameInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          handleCreateP2pGroup();
+                        }
+                      }}
+                      placeholder={tx('live_share.new_group_placeholder', 'New group name (e.g., Reading Group A)…')}
+                      aria-label={tx('live_share.new_group_aria', 'New group name')}
+                      className="allo-live-share-input min-h-10 flex-1 min-w-[160px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900"
+                    />
+                    <button
+                      type="button"
+                      data-live-share-create-group
+                      onClick={handleCreateP2pGroup}
+                      className="min-h-10 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      + {tx('live_share.add_group_btn', 'Add group')}
+                    </button>
+                    {selectedVerifiedPeerIds.length > 0 && (
+                      <label
+                        title={tx('live_share.new_group_from_selected_aria', 'Assign the {count} selected students to this new group', { count: selectedVerifiedPeerIds.length })}
+                        className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-950"
+                      >
+                        <input
+                          type="checkbox"
+                          data-live-share-new-group-from-selected
+                          checked={includeSelectedInNewGroup}
+                          onChange={(e) => setIncludeSelectedInNewGroup(e.target.checked)}
+                        />
+                        <span>{tx('live_share.new_group_from_selected', 'Include {count} selected', { count: selectedVerifiedPeerIds.length })}</span>
+                      </label>
+                    )}
+                  </div>
+                  <div
+                    data-live-share-new-group-colors
+                    role="group"
+                    aria-label={tr('live_share.group_color_picker_aria', 'Choose group color')}
+                    className="flex flex-wrap items-center gap-1.5"
+                  >
+                    {LIVE_SHARE_GROUP_COLOR_META.map((item) => {
+                      const isSelected = newGroupColor === item.hex;
+                      const colorLabel = tr(item.key, item.fallback);
+                      const ariaText = tr('live_share.group_color_select_aria', 'Select {color} group color', { color: colorLabel });
+                      return (
+                        <button
+                          key={item.hex}
+                          type="button"
+                          data-live-share-new-group-color={item.hex}
+                          aria-pressed={isSelected}
+                          aria-label={ariaText}
+                          title={colorLabel}
+                          onClick={() => setNewGroupColor(item.hex)}
+                          className="allo-live-share-color-swatch inline-flex min-h-10 min-w-10 items-center justify-center rounded-full text-xs font-black text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                          style={{ backgroundColor: item.hex }}
+                        >
+                          <span aria-hidden="true">{isSelected ? '✓' : ''}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 {p2pGroups.length > 0 && (
-                  <div data-live-share-group-pills role="group" aria-label={tx('live_share.group_filter_aria', 'Filter students and target by group')} className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      data-live-share-group-filter="all"
-                      aria-pressed={effectiveGroupFilter === 'all'}
-                      onClick={() => setActiveGroupFilter('all')}
-                      className={`min-h-8 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${effectiveGroupFilter === 'all' ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-soft-btn border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`}
-                    >
-                      {tx('live_share.filter_all_students', 'All')} ({hubState.peers.length})
-                    </button>
-                    {p2pGroups.map((grp) => {
-                      const active = effectiveGroupFilter === grp.id;
-                      return (
-                        <div key={grp.id} className="inline-flex items-center gap-0.5">
-                          <button
-                            type="button"
-                            data-live-share-group-filter={grp.id}
-                            aria-pressed={active}
-                            onClick={() => setActiveGroupFilter(active ? 'all' : grp.id)}
-                            className={`min-h-8 rounded-l-full border px-2.5 py-0.5 text-[11px] font-bold ${active ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-soft-btn border-indigo-300 bg-white text-indigo-950 hover:bg-indigo-100'}`}
-                          >
-                            <bdi>{grp.name}</bdi> ({grp.memberCount}){grp.resourceTitle ? ` · 📄 ${grp.resourceTitle.slice(0, 18)}` : ''}
-                          </button>
-                          <button
-                            type="button"
-                            data-live-share-group-send-quick={grp.id}
-                            disabled={!targetResource}
-                            onClick={() => handlePushToGroup(grp.id)}
-                            title={tx('live_share.send_group_quick_title', 'Send selected lesson to this group')}
-                            aria-label={tx('live_share.send_named_group', 'Send to {group}', { group: grp.name })}
-                            className="allo-live-share-soft-btn min-h-8 border-y border-r border-emerald-400 bg-emerald-50 px-2 py-0.5 text-[11px] font-black text-emerald-950 hover:bg-emerald-100 disabled:opacity-45"
-                          >
-                            →
-                          </button>
-                          <button
-                            type="button"
-                            data-live-share-delete-group={grp.id}
-                            onClick={() => {
-                              if (activeGroupFilter === grp.id) setActiveGroupFilter('all');
-                              hubRef.current && hubRef.current.deleteGroup && hubRef.current.deleteGroup(grp.id);
-                            }}
-                            title={tx('live_share.delete_group_title', 'Remove group')}
-                            aria-label={tx('live_share.remove_named_group', 'Remove group {group}', { group: grp.name })}
-                            className="allo-live-share-soft-btn min-h-8 rounded-r-full border-y border-r border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-800"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      );
-                    })}
-                    {unassignedPeerCount > 0 && (
+                  <div className="space-y-1.5">
+                    <div data-live-share-group-pills role="group" aria-label={tx('live_share.group_filter_aria', 'Filter students and target by group')} className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
-                        data-live-share-group-filter="unassigned"
-                        aria-pressed={effectiveGroupFilter === 'unassigned'}
-                        onClick={() => setActiveGroupFilter(effectiveGroupFilter === 'unassigned' ? 'all' : 'unassigned')}
-                        className={`min-h-8 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${effectiveGroupFilter === 'unassigned' ? 'border-amber-700 bg-amber-700 text-white' : 'allo-live-share-soft-btn border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'}`}
+                        data-live-share-group-filter="all"
+                        aria-pressed={effectiveGroupFilter === 'all'}
+                        onClick={() => setActiveGroupFilter('all')}
+                        className={`min-h-10 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${effectiveGroupFilter === 'all' ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-soft-btn border-slate-300 bg-white text-slate-800 hover:bg-slate-100'}`}
                       >
-                        {tx('live_share.unassigned_label', 'Unassigned')} ({unassignedPeerCount})
+                        {tx('live_share.filter_all_students', 'All')} ({hubState.peers.length})
                       </button>
-                    )}
+                      {p2pGroups.map((grp) => {
+                        const active = effectiveGroupFilter === grp.id;
+                        const isEditingColor = editingColorGroupId === grp.id;
+                        return (
+                          <div key={grp.id} className="inline-flex items-center gap-0.5">
+                            <button
+                              type="button"
+                              data-live-share-edit-group-color={grp.id}
+                              aria-expanded={isEditingColor}
+                              onClick={() => setEditingColorGroupId(isEditingColor ? '' : grp.id)}
+                              title={tr('live_share.edit_group_color_aria', 'Change color for {group}', { group: grp.name })}
+                              aria-label={tr('live_share.edit_group_color_aria', 'Change color for {group}', { group: grp.name })}
+                              className="allo-live-share-soft-btn inline-flex min-h-10 min-w-10 items-center justify-center rounded-l-full border border-indigo-300 bg-white px-2 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                            >
+                              <span
+                                data-live-share-group-color-dot={grp.color}
+                                aria-hidden="true"
+                                className="allo-live-share-color-dot inline-block h-3.5 w-3.5 rounded-full"
+                                style={{ backgroundColor: grp.color }}
+                              />
+                            </button>
+                            <button
+                              type="button"
+                              data-live-share-group-filter={grp.id}
+                              aria-pressed={active}
+                              onClick={() => setActiveGroupFilter(active ? 'all' : grp.id)}
+                              className={`min-h-10 border-y border-r px-2.5 py-0.5 text-[11px] font-bold ${active ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-soft-btn border-indigo-300 bg-white text-indigo-950 hover:bg-indigo-100'}`}
+                            >
+                              <bdi>{grp.name}</bdi> ({grp.memberCount}){grp.resourceTitle ? ` · 📄 ${grp.resourceTitle.slice(0, 18)}` : ''}
+                            </button>
+                            <button
+                              type="button"
+                              data-live-share-group-send-quick={grp.id}
+                              disabled={!targetResource}
+                              onClick={() => handlePushToGroup(grp.id)}
+                              title={tx('live_share.send_group_quick_title', 'Send selected lesson to this group')}
+                              aria-label={tx('live_share.send_named_group', 'Send to {group}', { group: grp.name })}
+                              className="allo-live-share-soft-btn min-h-10 border-y border-r border-emerald-400 bg-emerald-50 px-2 py-0.5 text-[11px] font-black text-emerald-950 hover:bg-emerald-100 disabled:opacity-45"
+                            >
+                              →
+                            </button>
+                            <button
+                              type="button"
+                              data-live-share-delete-group={grp.id}
+                              onClick={() => {
+                                if (activeGroupFilter === grp.id) setActiveGroupFilter('all');
+                                if (editingColorGroupId === grp.id) setEditingColorGroupId('');
+                                if (stagedEmptyGroupId === grp.id) setStagedEmptyGroupId('');
+                                if (preferredGroupTargetId === grp.id) setPreferredGroupTargetId('');
+                                if (bulkAssignGroupId === grp.id) setBulkAssignGroupId('');
+                                hubRef.current && hubRef.current.deleteGroup && hubRef.current.deleteGroup(grp.id);
+                              }}
+                              title={tx('live_share.delete_group_title', 'Remove group')}
+                              aria-label={tx('live_share.remove_named_group', 'Remove group {group}', { group: grp.name })}
+                              className="allo-live-share-soft-btn min-h-10 rounded-r-full border-y border-r border-slate-300 bg-white px-2 py-0.5 text-[11px] font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-800"
+                            >
+                              ×
+                            </button>
+                          </div>
+                        );
+                      })}
+                      {unassignedPeerCount > 0 && (
+                        <button
+                          type="button"
+                          data-live-share-group-filter="unassigned"
+                          aria-pressed={effectiveGroupFilter === 'unassigned'}
+                          onClick={() => setActiveGroupFilter(effectiveGroupFilter === 'unassigned' ? 'all' : 'unassigned')}
+                          className={`min-h-10 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${effectiveGroupFilter === 'unassigned' ? 'border-amber-700 bg-amber-700 text-white' : 'allo-live-share-soft-btn border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100'}`}
+                        >
+                          {tx('live_share.unassigned_label', 'Unassigned')} ({unassignedPeerCount})
+                        </button>
+                      )}
+                    </div>
+                    {editingColorGroupId && (() => {
+                      const editGrp = p2pGroups.find(g => g.id === editingColorGroupId);
+                      if (!editGrp) return null;
+                      return (
+                        <div
+                          data-live-share-group-color-editor={editGrp.id}
+                          role="group"
+                          aria-label={tr('live_share.edit_group_color_aria', 'Change color for {group}', { group: editGrp.name })}
+                          className="allo-live-share-card flex flex-wrap items-center gap-1.5 rounded-lg border border-indigo-300 bg-white px-2.5 py-2"
+                        >
+                          <span className="font-bold text-indigo-950">
+                            <bdi>{editGrp.name}</bdi>:
+                          </span>
+                          {LIVE_SHARE_GROUP_COLOR_META.map((item) => {
+                            const isCurrent = String(editGrp.color || '').toLowerCase() === item.hex;
+                            const colorLabel = tr(item.key, item.fallback);
+                            const ariaText = tr('live_share.group_color_select_aria', 'Select {color} group color', { color: colorLabel });
+                            return (
+                              <button
+                                key={item.hex}
+                                type="button"
+                                data-live-share-set-group-color={item.hex}
+                                aria-pressed={isCurrent}
+                                aria-label={ariaText}
+                                title={colorLabel}
+                                onClick={() => handleChangeGroupColor(editGrp.id, item.hex)}
+                                className="allo-live-share-color-swatch inline-flex min-h-10 min-w-10 items-center justify-center rounded-full text-xs font-black text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+                                style={{ backgroundColor: item.hex }}
+                              >
+                                <span aria-hidden="true">{isCurrent ? '✓' : ''}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
+
+                {/* FERPA-Safe Local-Only Named Period Group Presets */}
+                <div data-live-share-presets-box className="space-y-2 border-t border-indigo-200/80 pt-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <strong className="text-xs font-black text-indigo-950">
+                      💾 {tr('live_share.presets_heading', 'Period Group Presets')} ({groupPresets.length})
+                    </strong>
+                  </div>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    {tr('live_share.presets_privacy_note', 'Saved locally in this browser only — stores preset names, group labels/colors, and optional non-PII codenames (never student names or IDs).')}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <input dir="auto"
+                      type="text"
+                      data-live-share-preset-name-input
+                      maxLength={60}
+                      value={presetNameInput}
+                      onChange={(e) => setPresetNameInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          handleSaveGroupPreset();
+                        }
+                      }}
+                      placeholder={tr('live_share.preset_name_placeholder', 'Preset name (e.g., Period 2 — Reading Tables)…')}
+                      aria-label={tr('live_share.preset_name_aria', 'Period group preset name')}
+                      className="allo-live-share-input min-h-10 flex-1 min-w-[170px] rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-900"
+                    />
+                    <button
+                      type="button"
+                      data-live-share-preset-save
+                      disabled={p2pGroups.length === 0 || !presetNameInput.trim()}
+                      onClick={handleSaveGroupPreset}
+                      className="min-h-10 rounded-lg bg-indigo-700 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                    >
+                      {tr('live_share.preset_save_btn', 'Save preset')}
+                    </button>
+                  </div>
+                  <label className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 text-[11px] font-semibold text-slate-700 ${hubState.allowFirstNames ? 'opacity-60' : ''}`}>
+                    <input
+                      type="checkbox"
+                      data-live-share-preset-include-codenames
+                      disabled={Boolean(hubState.allowFirstNames)}
+                      checked={Boolean(includePresetCodenames && !hubState.allowFirstNames)}
+                      onChange={(e) => setIncludePresetCodenames(e.target.checked)}
+                    />
+                    <span>{tr('live_share.preset_include_codenames', 'Include non-PII codename seats')}</span>
+                  </label>
+                  {groupPresets.length > 0 && (
+                    <ul data-live-share-preset-list className="space-y-1.5">
+                      {groupPresets.map((preset) => (
+                        <li
+                          key={preset.id}
+                          data-live-share-preset-item={preset.id}
+                          className="allo-live-share-card flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5"
+                        >
+                          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+                            <span className="font-bold text-slate-900"><bdi>{preset.name}</bdi></span>
+                            <span className="inline-flex items-center gap-1" aria-hidden="true">
+                              {preset.groups.slice(0, 6).map((gDef, gIdx) => (
+                                <span
+                                  key={gIdx}
+                                  className="allo-live-share-color-dot inline-block h-2.5 w-2.5 rounded-full"
+                                  style={{ backgroundColor: gDef.color }}
+                                />
+                              ))}
+                            </span>
+                            <span className="text-[11px] font-semibold text-slate-600">({preset.groups.length})</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              data-live-share-preset-load={preset.id}
+                              onClick={() => handleLoadGroupPreset(preset)}
+                              aria-label={tr('live_share.preset_load_aria', 'Load group preset {name}', { name: preset.name })}
+                              className="allo-live-share-soft-btn min-h-10 rounded-lg border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-950 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                            >
+                              {tr('live_share.preset_load_btn', 'Load')}
+                            </button>
+                            <button
+                              type="button"
+                              data-live-share-preset-delete={preset.id}
+                              onClick={() => handleDeleteGroupPreset(preset)}
+                              aria-label={tr('live_share.preset_delete_aria', 'Delete group preset {name}', { name: preset.name })}
+                              className="allo-live-share-soft-btn min-h-10 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+                            >
+                              {tr('common.delete', 'Delete')}
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
 
                 {/* Real-Time Collaborative Group Workspaces */}
                 <div data-live-share-workspace-box data-help-key="live_share_group_workspace" className="space-y-2 border-t border-indigo-200/80 pt-2.5">
@@ -6490,11 +7860,21 @@ function LiveSharePanel(props) {
                         {tx('live_share.workspace_active_prompt', 'Prompt:')} {hubState.activeGroupWorkspace.prompt}
                       </p>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        {hubState.activeGroupWorkspace.groups.map((gb) => (
+                        {hubState.activeGroupWorkspace.groups.map((gb) => {
+                          const boardColor = gb.color || gb.groupColor || '';
+                          return (
                           <div key={gb.groupId} data-live-share-workspace-board={gb.groupId} className="allo-live-share-card space-y-1.5 rounded-xl border border-indigo-200 bg-white p-2.5">
                             <div className="flex flex-wrap items-center justify-between gap-1.5">
-                              <div className="font-black text-slate-900">
-                                <bdi>{gb.groupName}</bdi> <span className="font-semibold text-slate-500">({gb.memberCount})</span>
+                              <div className="inline-flex flex-wrap items-center gap-1.5 font-black text-slate-900">
+                                {boardColor && (
+                                  <span
+                                    data-live-share-workspace-board-color={boardColor}
+                                    aria-hidden="true"
+                                    className="allo-live-share-color-dot inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                                    style={{ backgroundColor: boardColor }}
+                                  />
+                                )}
+                                <span><bdi>{gb.groupName}</bdi> <span className="font-semibold text-slate-500">({gb.memberCount})</span></span>
                                 {gb.resourceTitle && (
                                   <span data-live-share-workspace-board-resource={gb.groupId} className="ms-1.5 font-semibold text-indigo-900"><span aria-hidden="true">📄</span> {gb.resourceTitle}</span>
                                 )}
@@ -6547,7 +7927,8 @@ function LiveSharePanel(props) {
                               </div>
                             )}
                           </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -6565,10 +7946,20 @@ function LiveSharePanel(props) {
                       <button
                         type="button"
                         data-live-share-clear-selection
-                        onClick={() => setSelectedPeerIds([])}
+                        onClick={handleClearRecipientSelection}
                         className="allo-live-share-soft-btn min-h-8 rounded-lg border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-900 hover:bg-indigo-100"
                       >
                         {tx('live_share.clear_selected', 'Clear selected')} ({selectedVerifiedPeerIds.length})
+                      </button>
+                    )}
+                    {needsMoreTimeCount > 0 && (
+                      <button
+                        type="button"
+                        data-live-share-clear-all-pace
+                        onClick={() => hubRef.current && hubRef.current.clearAllNeedsMoreTime && hubRef.current.clearAllNeedsMoreTime()}
+                        className="allo-live-share-soft-btn min-h-8 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-950 hover:bg-amber-100"
+                      >
+                        {tx('live_share.clear_all_pace', 'Clear all pace signals ({count})', { count: needsMoreTimeCount })}
                       </button>
                     )}
                     {raisedCount > 0 && (
@@ -6586,6 +7977,72 @@ function LiveSharePanel(props) {
                     </span>
                   </div>
                 </div>
+                {bulkAssignPeerIds.length > 0 && (
+                  <div data-live-share-bulk-assign-bar className="allo-live-share-card flex flex-wrap items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-xs">
+                    <span className="font-black text-indigo-950">
+                      {tx('live_share.bulk_assign_heading', 'Assign selected ({count}):', { count: bulkAssignPeerIds.length })}
+                    </span>
+                    {p2pGroups.length > 0 && p2pGroups.length <= 5 && (
+                      <div role="group" aria-label={tx('live_share.bulk_assign_select_aria', 'Choose group for selected students')} className="flex flex-wrap items-center gap-1">
+                        {p2pGroups.map((grp) => (
+                          <button
+                            key={grp.id}
+                            type="button"
+                            data-live-share-bulk-assign-pill={grp.id}
+                            onClick={() => handleBulkAssignGroup(bulkAssignPeerIds, grp.id)}
+                            className="allo-live-share-soft-btn min-h-9 rounded-full border border-indigo-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-indigo-950 hover:bg-indigo-100"
+                          >
+                            → <bdi>{grp.name}</bdi>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {p2pGroups.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1">
+                        <select
+                          data-live-share-bulk-assign-select
+                          value={effectiveBulkAssignGroupId}
+                          onChange={(e) => setBulkAssignGroupId(e.target.value)}
+                          aria-label={tx('live_share.bulk_assign_select_aria', 'Choose group for selected students')}
+                          className="allo-live-share-input min-h-9 rounded-lg border border-indigo-300 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-950"
+                        >
+                          {p2pGroups.map((grp) => (
+                            <option key={grp.id} value={grp.id}>{grp.name}</option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          data-live-share-bulk-assign-btn
+                          disabled={!effectiveBulkAssignGroupId}
+                          onClick={() => handleBulkAssignGroup(bulkAssignPeerIds, effectiveBulkAssignGroupId)}
+                          className="min-h-9 rounded-lg bg-indigo-700 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-indigo-800 disabled:opacity-50"
+                        >
+                          {tx('live_share.bulk_assign_apply', 'Assign')}
+                        </button>
+                      </div>
+                    )}
+                    {p2pGroups.length > 0 && (
+                      <button
+                        type="button"
+                        data-live-share-bulk-clear-group
+                        onClick={() => handleBulkAssignGroup(bulkAssignPeerIds, '')}
+                        className="allo-live-share-soft-btn min-h-9 rounded-lg border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-700 hover:bg-slate-100"
+                      >
+                        {tx('live_share.bulk_assign_clear', 'Clear group')}
+                      </button>
+                    )}
+                    {selectedVerifiedPeerIds.length > 0 && targetResource && (
+                      <button
+                        type="button"
+                        data-live-share-push-selected
+                        onClick={() => handlePushToSelected(selectedVerifiedPeerIds)}
+                        className="min-h-9 rounded-lg bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-emerald-800"
+                      >
+                        {tx('live_share.send_to_selected', 'Send to selected')} ({selectedVerifiedPeerIds.length})
+                      </button>
+                    )}
+                  </div>
+                )}
                 {hubState.peers.length >= 6 && (
                   <div className="relative flex items-center gap-2">
                     <input dir="auto"
@@ -6631,14 +8088,14 @@ function LiveSharePanel(props) {
                         return !q || String(peer.codename || '').toLowerCase().includes(q);
                       })
                       .slice()
-                      .sort((a, b) => Number(Boolean(b.handRaised)) - Number(Boolean(a.handRaised)))
+                      .sort((a, b) => (Number(Boolean(b.handRaised)) * 2 + Number(Boolean(b.needsMoreTime))) - (Number(Boolean(a.handRaised)) * 2 + Number(Boolean(a.needsMoreTime))))
                       .map((peer) => {
                       const badge = transportBadge(peer);
                       const isSelected = selectedPeerIds.includes(peer.peerId);
                       return (
                         <li key={peer.peerId} data-live-share-roster-peer={peer.peerId} className="allo-live-share-card flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs">
-                          <div className="flex items-center gap-2 font-bold text-slate-900">
-                            {verifiedCount >= 2 && peer.verified && (
+                          <div className="flex flex-wrap items-center gap-2 font-bold text-slate-900">
+                            {verifiedCount >= 1 && peer.verified && (
                               <input
                                 type="checkbox"
                                 data-live-share-select-peer={peer.peerId}
@@ -6649,6 +8106,20 @@ function LiveSharePanel(props) {
                             )}
                             {peer.handRaised && <span role="img" aria-label={tx('live_share.hand_raised_aria', 'Hand raised')}>✋</span>}
                             <span><bdi>{peer.codename}</bdi></span>
+                            {peer.needsMoreTime && (
+                              <span data-live-share-peer-needs-time={peer.peerId} className="inline-flex items-center gap-1 rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-[10px] font-black text-amber-950">
+                                <span>{tx('live_share.needs_more_time_badge', '⏳ Needs more time')}</span>
+                                <button
+                                  type="button"
+                                  data-live-share-clear-pace={peer.peerId}
+                                  onClick={() => hubRef.current && hubRef.current.clearNeedsMoreTime && hubRef.current.clearNeedsMoreTime(peer.peerId)}
+                                  aria-label={tx('live_share.clear_pace_aria', 'Clear need more time signal for {name}', { name: peer.codename })}
+                                  className="ml-0.5 rounded px-1 py-0.5 text-[10px] font-black text-amber-950 hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                                >
+                                  {tx('common.clear', 'Clear')}
+                                </button>
+                              </span>
+                            )}
                             {peer.lastResourceTitle && (
                               <span
                                 data-live-share-peer-resource={peer.peerId}
@@ -6900,6 +8371,14 @@ function LiveShareStudentJoin(props) {
   };
   const [firstNameInput, setFirstNameInput] = React.useState(() => codenameLists.initialFirstName || '');
   const [pinInput, setPinInput] = React.useState(() => rememberedJoin?.pin || '');
+  const [studentShortcutsOpen, setStudentShortcutsOpen] = React.useState(false);
+  const [studentAnnouncement, setStudentAnnouncement] = React.useState({ text: '', seq: 0 });
+  const studentShortcutHandlersRef = React.useRef(null);
+  const announceStudentPolite = React.useCallback((text) => {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    setStudentAnnouncement(prev => ({ text: clean, seq: prev.seq + 1 }));
+  }, []);
   const [pulseTextDraft, setPulseTextDraft] = React.useState('');
   const [workspaceOpen, setWorkspaceOpen] = React.useState(false);
   const [workspaceColumn, setWorkspaceColumn] = React.useState('Ideas');
@@ -7071,15 +8550,145 @@ function LiveShareStudentJoin(props) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showStickyStudentBar, onExit]);
 
+  // Strict WCAG 2.1.4 input-safe student keyboard shortcuts (Alt+Shift+H/N/B/Slash)
+  React.useEffect(() => {
+    if (!showStickyStudentBar) return undefined;
+    const onStudentShortcutKey = (ev) => {
+      if (ev.defaultPrevented) return;
+      if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) return;
+      if (ev.key === 'Escape' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+        const handlers = studentShortcutHandlersRef.current;
+        if (handlers && handlers.closeShortcutsIfOpen()) {
+          ev.preventDefault();
+        }
+        return;
+      }
+      if (!ev.altKey || !ev.shiftKey || ev.ctrlKey || ev.metaKey) return;
+      if (isLiveShareEditableTarget(ev)) return;
+      const handlers = studentShortcutHandlersRef.current;
+      if (!handlers) return;
+      const k = String(ev.key || '').toLowerCase();
+      const code = String(ev.code || '');
+      if (k === 'h' || code === 'KeyH') {
+        ev.preventDefault();
+        handlers.toggleHand();
+      } else if (k === 'n' || code === 'KeyN') {
+        ev.preventDefault();
+        handlers.togglePace();
+      } else if (k === 'b' || code === 'KeyB') {
+        ev.preventDefault();
+        handlers.toggleBar();
+      } else if (k === '/' || k === '?' || code === 'Slash') {
+        ev.preventDefault();
+        handlers.toggleShortcutsHelp();
+      }
+    };
+    window.addEventListener('keydown', onStudentShortcutKey);
+    return () => window.removeEventListener('keydown', onStudentShortcutKey);
+  }, [showStickyStudentBar]);
+
   if (showStickyStudentBar) {
     const isReconnecting = clientState.status === 'reconnecting' || clientState.status === 'teacher_offline';
     const isFollowingTeacher = Boolean(clientState.followTeacher);
     const transportTooltip = clientState.transport === 'relayed'
       ? tx('live_share.relayed', 'Relayed')
       : tx('live_share.direct_encrypted', 'Direct encrypted');
+    studentShortcutHandlersRef.current = {
+      closeShortcutsIfOpen: () => {
+        if (!studentShortcutsOpen) return false;
+        setStudentShortcutsOpen(false);
+        return true;
+      },
+      toggleHand: () => {
+        if (isReconnecting || !clientRef.current || typeof clientRef.current.setHandRaised !== 'function') return;
+        const nextHand = !Boolean(clientState.handRaised);
+        clientRef.current.setHandRaised(nextHand);
+        announceStudentPolite(
+          nextHand
+            ? tr('live_share.hand_raised_aria', 'Hand raised')
+            : tr('live_share.shortcut_hand_lowered', 'Hand lowered.')
+        );
+      },
+      togglePace: () => {
+        if (isReconnecting || !clientRef.current || typeof clientRef.current.setNeedsMoreTime !== 'function') return;
+        const nextPace = !Boolean(clientState.needsMoreTime);
+        clientRef.current.setNeedsMoreTime(nextPace);
+        announceStudentPolite(
+          nextPace
+            ? tr('live_share.shortcut_pace_on', 'Private need more time status turned on.')
+            : tr('live_share.shortcut_pace_off', 'Private need more time status cleared.')
+        );
+      },
+      toggleBar: () => {
+        if (isReconnecting) return;
+        const nextCollapsed = !barCollapsed;
+        setBarCollapsed(nextCollapsed);
+        announceStudentPolite(
+          nextCollapsed
+            ? tr('live_share.collapse_student_bar', 'Collapse Live Share bar')
+            : tr('live_share.expand_student_bar', 'Expand Live Share bar')
+        );
+      },
+      toggleShortcutsHelp: () => {
+        setStudentShortcutsOpen(prev => !prev);
+        announceStudentPolite(tr('live_share.shortcuts_heading', 'Keyboard shortcuts'));
+      }
+    };
+    const studentAnnouncerNode = (
+      <div
+        data-live-share-student-live-announce
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {studentAnnouncement.text}
+      </div>
+    );
+    const studentShortcutsPopover = studentShortcutsOpen ? (
+      <div
+        data-live-share-student-shortcuts-popover
+        role="dialog"
+        aria-label={tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}
+        className="allo-live-share-dialog fixed right-3 top-14 z-[10070] w-80 max-w-[calc(100vw-1.5rem)] rounded-2xl border-2 border-emerald-400 bg-white p-4 text-xs text-slate-900 shadow-2xl no-print"
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+          <h3 className="text-sm font-black text-emerald-950">{tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}</h3>
+          <button
+            type="button"
+            data-live-share-student-shortcuts-close
+            onClick={() => setStudentShortcutsOpen(false)}
+            aria-label={tr('common.close', 'Close')}
+            className="allo-live-share-soft-btn inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+          >
+            ✕
+          </button>
+        </div>
+        <ul className="mt-2.5 space-y-1.5">
+          {[
+            { keys: 'Alt+Shift+H', desc: tr('live_share.shortcut_student_hand_desc', 'Toggle raise hand') },
+            { keys: 'Alt+Shift+N', desc: tr('live_share.shortcut_student_pace_desc', 'Toggle private need more time status') },
+            { keys: 'Alt+Shift+B', desc: tr('live_share.shortcut_student_bar_desc', 'Toggle student Live Share bar') },
+            { keys: 'Alt+Shift+/', desc: tr('live_share.shortcut_help_desc', 'Toggle keyboard shortcuts help') }
+          ].map((row) => (
+            <li key={row.keys} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 allo-live-share-card">
+              <span className="font-semibold text-slate-800">{row.desc}</span>
+              <kbd dir="ltr" className="shrink-0 rounded-md border border-emerald-300 bg-white px-1.5 py-0.5 font-mono text-[11px] font-black text-emerald-950 allo-live-share-soft-btn">
+                {row.keys}
+              </kbd>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2.5 text-[11px] text-slate-600 leading-relaxed">
+          {tr('live_share.shortcuts_input_guard_note', 'Shortcuts pause automatically while typing in text fields, menus, or editors.')}
+        </p>
+      </div>
+    ) : null;
     return (
       <>
         <style>{LIVE_SHARE_THEME_CSS}</style>
+        {studentAnnouncerNode}
+        {studentShortcutsPopover}
         {barCollapsed && !isReconnecting ? (
           <div data-live-share-student-bar data-live-share-student-bar-collapsed="true" className="no-print">
             <div className="fixed top-2 right-3 z-40 flex items-center gap-1 rounded-full border border-emerald-400 bg-emerald-50/95 px-2 py-1 text-[11px] font-bold text-emerald-950 shadow-md backdrop-blur-sm allo-live-share-student-strip">
@@ -7115,6 +8724,17 @@ function LiveShareStudentJoin(props) {
               </button>
               <button
                 type="button"
+                data-live-share-need-time-btn
+                aria-pressed={Boolean(clientState.needsMoreTime)}
+                onClick={() => clientRef.current && clientRef.current.setNeedsMoreTime && clientRef.current.setNeedsMoreTime(!clientState.needsMoreTime)}
+                title={clientState.needsMoreTime ? tx('live_share.need_more_time_active', '⏳ Needing time') : tx('live_share.need_more_time_btn', '⏳ Need more time')}
+                aria-label={clientState.needsMoreTime ? tx('live_share.need_more_time_active', '⏳ Needing time') : tx('live_share.need_more_time_btn', '⏳ Need more time')}
+                className={`min-h-10 min-w-10 rounded-full border px-2 py-0.5 text-[11px] font-bold ${clientState.needsMoreTime ? 'border-amber-500 bg-amber-400 text-amber-950' : 'allo-live-share-student-chip border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100'}`}
+              >
+                ⏳
+              </button>
+              <button
+                type="button"
                 data-live-share-student-bar-uncollapse
                 aria-expanded="false"
                 onClick={() => setBarCollapsed(false)}
@@ -7133,7 +8753,12 @@ function LiveShareStudentJoin(props) {
                   aria-label={tx('live_share.quick_checkin_aria', 'Teacher quick check-in')}
                   className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs text-indigo-950"
                 >
-                  <strong className="font-black">{tx('live_share.quick_checkin_prefix', 'Quick check-in:')} {clientState.activePulse.question}</strong>
+                  <strong className="font-black">
+                    {tx('live_share.quick_checkin_prefix', 'Quick check-in:')}{' '}
+                    {clientState.activePulse.questionKey
+                      ? tx(clientState.activePulse.questionKey, clientState.activePulse.question)
+                      : clientState.activePulse.question}
+                  </strong>
                   {clientState.activePulse.responseType === 'text' ? (
                     <div className="flex flex-1 min-w-[200px] max-w-md items-center gap-1.5">
                       <input dir="auto"
@@ -7174,18 +8799,23 @@ function LiveShareStudentJoin(props) {
                     </div>
                   ) : (
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {clientState.activePulse.options.map((opt) => {
-                        const chosen = clientState.myPulseChoice === opt;
+                      {clientState.activePulse.options.map((opt, idx) => {
+                        const optKey = Array.isArray(clientState.activePulse.optionKeys) ? clientState.activePulse.optionKeys[idx] : '';
+                        const displayOpt = optKey ? tx(optKey, opt) : opt;
+                        const chosen = (typeof clientState.myPulseOptionIndex === 'number' && clientState.myPulseOptionIndex >= 0)
+                          ? clientState.myPulseOptionIndex === idx
+                          : clientState.myPulseChoice === opt;
                         return (
                           <button
-                            key={opt}
+                            key={idx}
                             type="button"
                             data-live-share-pulse-choice={opt}
+                            data-live-share-pulse-index={idx}
                             aria-pressed={chosen}
-                            onClick={() => clientRef.current && clientRef.current.sendPulseReply && clientRef.current.sendPulseReply(opt)}
-                            className={`min-h-8 rounded-xl border px-2.5 py-0.5 font-bold transition-colors ${chosen ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-student-chip border-indigo-300 bg-white text-indigo-950 hover:bg-indigo-100'}`}
+                            onClick={() => clientRef.current && clientRef.current.sendPulseReply && (clientState.activePulse.options.indexOf(opt) === idx ? clientRef.current.sendPulseReply(opt) : clientRef.current.sendPulseReply(opt, idx))}
+                            className={`min-h-10 rounded-xl border px-2.5 py-0.5 font-bold transition-colors ${chosen ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-student-chip border-indigo-300 bg-white text-indigo-950 hover:bg-indigo-100'}`}
                           >
-                            {chosen ? '✓ ' : ''}{opt}
+                            {chosen ? '✓ ' : ''}{displayOpt}
                           </button>
                         );
                       })}
@@ -7211,9 +8841,19 @@ function LiveShareStudentJoin(props) {
               {clientState.groupName && (
                 <span
                   data-live-share-student-group-badge
-                  className="allo-live-share-student-chip rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[11px] font-black text-indigo-950"
+                  className="allo-live-share-student-chip inline-flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-[11px] font-black text-indigo-950"
                 >
-                  👥 <bdi>{clientState.groupName}</bdi>
+                  {clientState.groupColor ? (
+                    <span
+                      data-live-share-student-group-color={clientState.groupColor}
+                      aria-hidden="true"
+                      className="allo-live-share-color-dot inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: clientState.groupColor }}
+                    />
+                  ) : (
+                    <span aria-hidden="true">👥</span>
+                  )}
+                  <bdi>{clientState.groupName}</bdi>
                 </span>
               )}
               {clientState.groupWorkspace && !isReconnecting && (
@@ -7321,9 +8961,20 @@ function LiveShareStudentJoin(props) {
                 aria-pressed={clientState.handRaised}
                 disabled={isReconnecting}
                 onClick={() => clientRef.current && clientRef.current.setHandRaised(!clientState.handRaised)}
-                className={`min-h-7 rounded-lg border px-2.5 py-0.5 font-bold disabled:opacity-50 ${clientState.handRaised ? 'border-amber-500 bg-amber-400 text-amber-950' : 'allo-live-share-student-chip border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100'}`}
+                className={`min-h-10 rounded-lg border px-2.5 py-0.5 font-bold disabled:opacity-50 ${clientState.handRaised ? 'border-amber-500 bg-amber-400 text-amber-950' : 'allo-live-share-student-chip border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100'}`}
               >
                 {clientState.handRaised ? tx('live_share.hand_raised_btn', '✋ Hand raised') : tx('live_share.raise_hand_btn', '✋ Raise hand')}
+              </button>
+              <button
+                type="button"
+                data-live-share-need-time-btn
+                aria-pressed={Boolean(clientState.needsMoreTime)}
+                disabled={isReconnecting}
+                onClick={() => clientRef.current && clientRef.current.setNeedsMoreTime && clientRef.current.setNeedsMoreTime(!clientState.needsMoreTime)}
+                title={tx('live_share.need_more_time_aria', 'Privately let your teacher know you need more time')}
+                className={`min-h-10 rounded-lg border px-2.5 py-0.5 font-bold disabled:opacity-50 ${clientState.needsMoreTime ? 'border-amber-500 bg-amber-400 text-amber-950' : 'allo-live-share-student-chip border-emerald-300 bg-white text-emerald-900 hover:bg-emerald-100'}`}
+              >
+                {clientState.needsMoreTime ? tx('live_share.need_more_time_active', '⏳ Needing time') : tx('live_share.need_more_time_btn', '⏳ Need more time')}
               </button>
               <button
                 type="button"
@@ -7333,17 +8984,30 @@ function LiveShareStudentJoin(props) {
                 {tx('live_share.leave_btn', 'Leave')}
               </button>
               {!isReconnecting && (
-                <button
-                  type="button"
-                  data-live-share-student-bar-collapse
-                  aria-expanded="true"
-                  onClick={() => setBarCollapsed(true)}
-                  title={tx('live_share.collapse_student_bar', 'Collapse Live Share bar')}
-                  aria-label={tx('live_share.collapse_student_bar', 'Collapse Live Share bar')}
-                  className="allo-live-share-student-chip min-h-7 min-w-7 inline-flex items-center justify-center rounded-lg border border-emerald-300 bg-white px-1.5 font-black text-emerald-900 hover:bg-emerald-100"
-                >
-                  <span aria-hidden="true">▴</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    data-live-share-student-shortcuts-btn
+                    aria-expanded={studentShortcutsOpen}
+                    onClick={() => setStudentShortcutsOpen(v => !v)}
+                    title={tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}
+                    aria-label={tr('live_share.shortcuts_heading', 'Keyboard shortcuts')}
+                    className="allo-live-share-student-chip inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg border border-emerald-300 bg-white px-2 font-black text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  >
+                    ?
+                  </button>
+                  <button
+                    type="button"
+                    data-live-share-student-bar-collapse
+                    aria-expanded="true"
+                    onClick={() => setBarCollapsed(true)}
+                    title={tx('live_share.collapse_student_bar', 'Collapse Live Share bar')}
+                    aria-label={tx('live_share.collapse_student_bar', 'Collapse Live Share bar')}
+                    className="allo-live-share-student-chip min-h-10 min-w-10 inline-flex items-center justify-center rounded-lg border border-emerald-300 bg-white px-1.5 font-black text-emerald-900 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                  >
+                    <span aria-hidden="true">▴</span>
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -7568,7 +9232,12 @@ function LiveShareStudentJoin(props) {
               aria-label={tx('live_share.quick_checkin_aria', 'Teacher quick check-in')}
               className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs text-indigo-950"
             >
-              <strong className="font-black">{tx('live_share.quick_checkin_prefix', 'Quick check-in:')} {clientState.activePulse.question}</strong>
+              <strong className="font-black">
+                {tx('live_share.quick_checkin_prefix', 'Quick check-in:')}{' '}
+                {clientState.activePulse.questionKey
+                  ? tx(clientState.activePulse.questionKey, clientState.activePulse.question)
+                  : clientState.activePulse.question}
+              </strong>
               {clientState.activePulse.responseType === 'text' ? (
                 <div className="flex flex-1 min-w-[220px] max-w-md items-center gap-1.5">
                   <input dir="auto"
@@ -7609,18 +9278,23 @@ function LiveShareStudentJoin(props) {
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {clientState.activePulse.options.map((opt) => {
-                    const chosen = clientState.myPulseChoice === opt;
+                  {clientState.activePulse.options.map((opt, idx) => {
+                    const optKey = Array.isArray(clientState.activePulse.optionKeys) ? clientState.activePulse.optionKeys[idx] : '';
+                    const displayOpt = optKey ? tx(optKey, opt) : opt;
+                    const chosen = (typeof clientState.myPulseOptionIndex === 'number' && clientState.myPulseOptionIndex >= 0)
+                      ? clientState.myPulseOptionIndex === idx
+                      : clientState.myPulseChoice === opt;
                     return (
                       <button
-                        key={opt}
+                        key={idx}
                         type="button"
                         data-live-share-pulse-choice={opt}
+                        data-live-share-pulse-index={idx}
                         aria-pressed={chosen}
-                        onClick={() => clientRef.current && clientRef.current.sendPulseReply && clientRef.current.sendPulseReply(opt)}
-                        className={`min-h-9 rounded-xl border px-3 py-1 font-bold transition-colors ${chosen ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-student-chip border-indigo-300 bg-white text-indigo-950 hover:bg-indigo-100'}`}
+                        onClick={() => clientRef.current && clientRef.current.sendPulseReply && (clientState.activePulse.options.indexOf(opt) === idx ? clientRef.current.sendPulseReply(opt) : clientRef.current.sendPulseReply(opt, idx))}
+                        className={`min-h-10 rounded-xl border px-3 py-1 font-bold transition-colors ${chosen ? 'border-indigo-700 bg-indigo-700 text-white' : 'allo-live-share-student-chip border-indigo-300 bg-white text-indigo-950 hover:bg-indigo-100'}`}
                       >
-                        {chosen ? '✓ ' : ''}{opt}
+                        {chosen ? '✓ ' : ''}{displayOpt}
                       </button>
                     );
                   })}
@@ -7889,6 +9563,16 @@ const LiveShareView = {
   listLiveShareCodenameChoices,
   LIVE_SHARE_CODENAME_ADJECTIVES,
   LIVE_SHARE_CODENAME_ANIMALS,
+  LIVE_SHARE_GROUP_COLORS,
+  LIVE_SHARE_GROUP_COLOR_META,
+  LIVE_SHARE_GROUP_PRESETS_KEY,
+  normalizeLiveShareGroupColor,
+  getLiveShareGroupColorLabel,
+  isLiveShareNonPiiCodename,
+  readLiveShareGroupPresets,
+  saveLiveShareGroupPreset,
+  deleteLiveShareGroupPreset,
+  isLiveShareEditableTarget,
   getLiveShareRtcConfig,
   sanitizeLiveShareMatchmakerUrl,
   isDefaultMatchmakerDisabled,

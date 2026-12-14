@@ -5666,8 +5666,42 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
       const safeRoomColor = /^(?:#[0-9a-fA-F]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\))$/.test(String(room.color || "").trim()) ? String(room.color).trim() : "#6366f1";
       return `<section class="room"><h2 style="border-color:${_mpEsc(safeRoomColor)}">${_mpEsc(room.label)}</h2><ol>${rows}</ol></section>`;
     }).join("");
-    const sheetTitle = _mpEsc(palace.title || data?.main || title || "Memory Palace");
-    const html = `<!doctype html><html lang="${String(document.documentElement.lang || "en").replace(/[^\w-]/g, "")}"${document.documentElement.dir === "rtl" ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${sheetTitle}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:system-ui,-apple-system,sans-serif;color:#1e293b;background:#fff;max-width:760px;margin:0 auto;padding:32px 24px;line-height:1.5;}h1{font-size:24px;margin:0 0 4px;}.sub{color:#64748b;font-size:13px;margin:0 0 22px;}.room{page-break-inside:avoid;margin-bottom:20px;}.room h2{font-size:16px;border-inline-start:5px solid #6366f1;padding-inline-start:10px;margin:0 0 8px;}ol{list-style:none;padding:0;margin:0;}li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #eef2f7;page-break-inside:avoid;}.num{flex:0 0 28px;height:28px;border-radius:50%;background:#6366f1;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;}.fact{font-weight:700;}.mnem{font-size:13px;color:#4338ca;margin-top:2px;}.decor{font-size:12px;color:#475569;margin-top:2px;}.method{margin-top:24px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;color:#475569;}.no-print{text-align:center;margin-bottom:22px;}button{background:#4f46e5;color:#fff;border:none;padding:10px 20px;font-size:15px;font-weight:700;border-radius:6px;cursor:pointer;}@media print{.no-print{display:none;}}</style></head><body><div class="no-print"><button type="button" id="mp-print-btn">${_mpEsc(t("common.print") || "Print")}</button></div><h1>${sheetTitle}</h1><p class="sub">${_mpEsc(t("memory_palace.sheet_subtitle") || "Memory palace study sheet \u2014 walk the route in order and picture each image vividly.")}</p>` + roomsHtml + `<div class="method">${_mpEsc(t("memory_palace.caption") || "")}</div></body></html>`;
+    const escapeHtml = (v) => _mpEsc(v);
+    const sanitizeHtml = (rawHtml) => {
+      const s = String(rawHtml == null ? "" : rawHtml);
+      if (!s) return "";
+      if (typeof window !== "undefined" && typeof window.sanitizeHtml === "function") {
+        try {
+          return String(window.sanitizeHtml(s) || "");
+        } catch (_) {
+        }
+      }
+      if (typeof DOMParser !== "undefined") {
+        try {
+          const doc = new DOMParser().parseFromString("<!DOCTYPE html><body>" + s + "</body>", "text/html");
+          doc.body.querySelectorAll("script,style,iframe,frame,frameset,object,embed,form,link,meta,base,noscript,template,svg,math,foreignObject").forEach((node) => node.remove());
+          doc.body.querySelectorAll("*").forEach((el) => {
+            Array.from(el.attributes || []).forEach((attr) => {
+              const name = attr.name.toLowerCase();
+              const compact = String(attr.value || "").replace(/[\u0000-\u0020\u007f-\u00a0]+/g, "").toLowerCase();
+              if (name.startsWith("on") || name === "srcdoc" || name === "srcset" || name === "autofocus" || name === "formaction" || name === "action") el.removeAttribute(attr.name);
+              else if (/^(?:href|xlink:href|src|action|formaction|data|poster|background|cite|lowsrc|dynsrc)$/.test(name) && /^(?:javascript|vbscript|data):/.test(compact)) el.removeAttribute(attr.name);
+              else if (name === "style" && /(?:@import|expression\s*\(|javascript:|vbscript:|url\s*\()/i.test(String(attr.value || ""))) el.removeAttribute(attr.name);
+            });
+          });
+          return doc.body.innerHTML;
+        } catch (_) {
+        }
+      }
+      return escapeHtml(s);
+    };
+    const rawSheetTitle = palace.title || data?.main || title || "Memory Palace";
+    const rawSheetLang = String(document.documentElement.lang || "en").replace(/[^\w-]/g, "") || "en";
+    const isSheetRtl = document.documentElement.dir === "rtl";
+    const printBtnLabel = t("common.print") || "Print";
+    const sheetSubtitle = t("memory_palace.sheet_subtitle") || "Memory palace study sheet \u2014 walk the route in order and picture each image vividly.";
+    const sheetCaption = t("memory_palace.caption") || "";
+    const html = `<!doctype html><html lang="${escapeHtml(rawSheetLang)}"${isSheetRtl ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(rawSheetTitle)}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:system-ui,-apple-system,sans-serif;color:#1e293b;background:#fff;max-width:760px;margin:0 auto;padding:32px 24px;line-height:1.5;}h1{font-size:24px;margin:0 0 4px;}.sub{color:#64748b;font-size:13px;margin:0 0 22px;}.room{page-break-inside:avoid;margin-bottom:20px;}.room h2{font-size:16px;border-inline-start:5px solid #6366f1;padding-inline-start:10px;margin:0 0 8px;}ol{list-style:none;padding:0;margin:0;}li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #eef2f7;page-break-inside:avoid;}.num{flex:0 0 28px;height:28px;border-radius:50%;background:#6366f1;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;}.fact{font-weight:700;}.mnem{font-size:13px;color:#4338ca;margin-top:2px;}.decor{font-size:12px;color:#475569;margin-top:2px;}.method{margin-top:24px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;color:#475569;}.no-print{text-align:center;margin-bottom:22px;}button{background:#4f46e5;color:#fff;border:none;padding:10px 20px;font-size:15px;font-weight:700;border-radius:6px;cursor:pointer;}@media print{.no-print{display:none;}}</style></head><body><div class="no-print"><button type="button" id="mp-print-btn">${escapeHtml(printBtnLabel)}</button></div><h1>${escapeHtml(rawSheetTitle)}</h1><p class="sub">${escapeHtml(sheetSubtitle)}</p>` + sanitizeHtml(roomsHtml) + `<div class="method">${escapeHtml(sheetCaption)}</div></body></html>`;
     let win = null;
     try {
       win = window.open("", "_blank");
@@ -5681,7 +5715,9 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
       }
     }
     if (win) {
-      win.document.write(html);
+      win.document.write(
+        `<!doctype html><html lang="${escapeHtml(rawSheetLang)}"${isSheetRtl ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>${escapeHtml(rawSheetTitle)}</title><style>:root{color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:system-ui,-apple-system,sans-serif;color:#1e293b;background:#fff;max-width:760px;margin:0 auto;padding:32px 24px;line-height:1.5;}h1{font-size:24px;margin:0 0 4px;}.sub{color:#64748b;font-size:13px;margin:0 0 22px;}.room{page-break-inside:avoid;margin-bottom:20px;}.room h2{font-size:16px;border-inline-start:5px solid #6366f1;padding-inline-start:10px;margin:0 0 8px;}ol{list-style:none;padding:0;margin:0;}li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #eef2f7;page-break-inside:avoid;}.num{flex:0 0 28px;height:28px;border-radius:50%;background:#6366f1;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;}.fact{font-weight:700;}.mnem{font-size:13px;color:#4338ca;margin-top:2px;}.decor{font-size:12px;color:#475569;margin-top:2px;}.method{margin-top:24px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;color:#475569;}.no-print{text-align:center;margin-bottom:22px;}button{background:#4f46e5;color:#fff;border:none;padding:10px 20px;font-size:15px;font-weight:700;border-radius:6px;cursor:pointer;}@media print{.no-print{display:none;}}</style></head><body><div class="no-print"><button type="button" id="mp-print-btn">${escapeHtml(printBtnLabel)}</button></div><h1>${escapeHtml(rawSheetTitle)}</h1><p class="sub">${escapeHtml(sheetSubtitle)}</p>` + sanitizeHtml(roomsHtml) + `<div class="method">${escapeHtml(sheetCaption)}</div></body></html>`
+      );
       win.document.close();
       try {
         const pBtn = win.document.getElementById("mp-print-btn");

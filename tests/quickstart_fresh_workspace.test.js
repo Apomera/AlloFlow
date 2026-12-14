@@ -2,19 +2,16 @@
 // (wave 6, 2026-11-16) are found where they used to be.
 import { readFileSync } from './helpers/host_source.js';
 import { describe, expect, it, vi } from 'vitest';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
-const start = shell.indexOf('  const startFreshCanvasWorkspace = () => {');
-const end = shell.indexOf('\n  const refreshStorageManagerInventory', start);
-if (start < 0 || end < 0) throw new Error('Production fresh-workspace handler not found');
+const freshWorkspaceSource = sliceBetween(shell, '  const startFreshCanvasWorkspace = () => {', '\n  const refreshStorageManagerInventory', { file: 'AlloFlowANTI.txt' });
 // The moved handler words its messages through host_handlers_source.jsx's translator shim
 // (_alloW2T, top of that file): the real shim, cut from the module and put ahead of the handler.
 const handlersModule = readFileSync('host_handlers_source.jsx', 'utf8').replace(/\r\n/g, '\n');
-const shimVar = handlersModule.indexOf('var _alloW2PropT = null;');
-const shimFn = handlersModule.indexOf('function _alloW2T(key, fallback, params) {');
-const shimEnd = handlersModule.indexOf('\n}\n', shimFn);
-if (shimVar < 0 || shimFn < 0 || shimEnd < 0) throw new Error('host_handlers_source.jsx: _alloW2T shim not found');
-const handler = handlersModule.slice(shimVar, handlersModule.indexOf('\n', shimVar) + 1) + handlersModule.slice(shimFn, shimEnd + 3) + shell.slice(start, end);
+const handler = sliceBetween(handlersModule, 'var _alloW2PropT = null;', '\n', { file: 'host_handlers_source.jsx', includeEnd: true })
+  + sliceBetween(handlersModule, 'function _alloW2T(key, fallback, params) {', '\n}\n', { file: 'host_handlers_source.jsx', includeEnd: true })
+  + freshWorkspaceSource;
 
 function freshWorkspace(options = {}) {
   const state = {

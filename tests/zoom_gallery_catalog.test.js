@@ -21,6 +21,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = process.cwd();
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -37,11 +38,10 @@ const UI_STRINGS_COPIES = ['ui_strings.js', 'desktop/web-app/public/ui_strings.j
 
 // Evaluate a `var NAME = [...]` / `var NAME = {...}` literal out of source text.
 function extractLiteral(src, name) {
-  const start = src.indexOf('var ' + name + ' = ');
-  if (start < 0) throw new Error('no ' + name + ' in source');
-  const open = src.indexOf('=', start) + 1;
+  const start = indexOfOrThrow(src, 'var ' + name + ' = ', { label: 'literal ' + name });
+  const open = indexOfOrThrow(src, '=', { from: start, label: name + ' =' }) + 1;
   // Find the matching close by walking brackets outside strings.
-  let depth = 0, i = src.indexOf(src.slice(open).match(/[\[{]/)[0], open), inStr = null;
+  let depth = 0, i = indexOfOrThrow(src, src.slice(open).match(/[\[{]/)[0], { from: open, label: name + ' open bracket' }), inStr = null;
   const first = src[i];
   const closeCh = first === '[' ? ']' : '}';
   for (; i < src.length; i++) {
@@ -396,10 +396,7 @@ describe('zoomGallery registers even when it runs before stem_lab_module.js', ()
 // the bootprint and the clipboard held the public link.
 describe('Zoom Gallery shareable images', () => {
   function lift(name, until) {
-    const s = toolSrc.indexOf('function ' + name + '(');
-    const e = toolSrc.indexOf('function ' + until + '(', s);
-    if (s < 0 || e < 0) throw new Error('could not lift ' + name);
-    return toolSrc.slice(s, e);
+    return sliceBetween(toolSrc, 'function ' + name + '(', 'function ' + until + '(', { file: TOOL, label: name });
   }
   const helpers = lift('linkImageId', 'shareBase') + lift('shareBase', 'copyPlain');
   function evalWith(search, hostname) {
@@ -478,7 +475,7 @@ describe('Zoom Gallery scale bar', () => {
     expect(f.px).toBe(1568);
   });
   it('formats lengths a person can read and picks a round bar between 60 and 180 px', () => {
-    const lift = (a, b) => toolSrc.slice(toolSrc.indexOf('function ' + a + '('), toolSrc.indexOf('function ' + b + '('));
+    const lift = (a, b) => sliceBetween(toolSrc, 'function ' + a + '(', 'function ' + b + '(', { file: TOOL, label: a });
     const ctx = { Math }; vm.runInNewContext(lift('fmtLen', 'niceBarMetres') + lift('niceBarMetres', 'copyPlain') + '\nthis.fmtLen = fmtLen; this.nice = niceBarMetres;', ctx);
     expect(ctx.fmtLen(5e6)).toBe('5000 km');
     expect(ctx.fmtLen(3.016e7)).toBe('30,160 km');
@@ -497,7 +494,7 @@ describe('Zoom Gallery scale bar', () => {
     }
   });
   it('paints from the viewer mapping on animation frames, and hands the visible width to Scale Explorer', () => {
-    const fn = toolSrc.slice(toolSrc.indexOf('function updateScaleBar'), toolSrc.indexOf('function currentZoom'));
+    const fn = sliceBetween(toolSrc, 'function updateScaleBar', 'function currentZoom', { file: TOOL });
     expect(fn).toMatch(/imageToViewerElementCoordinates\(new window\.OpenSeadragon\.Point\(0, 0\)\)/);
     expect(fn).toMatch(/imageToViewerElementCoordinates\(new window\.OpenSeadragon\.Point\(it\.width, 0\)\)/);
     expect(fn).toMatch(/scaleTextRef\.current\.textContent =/); // painted, not bound
@@ -525,13 +522,13 @@ describe('Zoom Gallery measure tool', () => {
     expect(toolSrc).toMatch(/I\('measure_center'\)/); // a button for the keyboard-only student too
   });
   it('measures in image pixels times the image scale, and says "about" when the scale is', () => {
-    const fn = toolSrc.slice(toolSrc.indexOf('function measureDistance'), toolSrc.indexOf('function paintMeasure'));
+    const fn = sliceBetween(toolSrc, 'function measureDistance', 'function paintMeasure', { file: TOOL });
     expect(fn).toMatch(/Math\.hypot\(pts\[1\]\.x - pts\[0\]\.x, pts\[1\]\.y - pts\[0\]\.y\)/);
     expect(fn).toMatch(/px \* \(it\.scale\.metres \/ it\.scale\.px\)/);
     expect(fn).toMatch(/it\.scale\.approx \? W\('scale_about'\) \+ ' ' : ''/);
   });
   it('paints the overlay imperatively, clears it on a new image, and paints when the open state lands', () => {
-    const paint = toolSrc.slice(toolSrc.indexOf('function paintMeasure'), toolSrc.indexOf('function addMeasurePoint'));
+    const paint = sliceBetween(toolSrc, 'function paintMeasure', 'function addMeasurePoint', { file: TOOL });
     expect(paint).toMatch(/imageToViewerElementCoordinates/);
     expect(paint).not.toMatch(/setMeasurePts|setState/);
     expect(toolSrc).toMatch(/v\.addHandler\('animation', paintMeasure\);/);
@@ -565,7 +562,7 @@ describe('Zoom Gallery scale challenge', () => {
     for (const it of toolImages.filter((i) => !i.scale)) expect(it.scale).toBeUndefined();
   });
   it('locking in an estimate turns Measure on, and the click handler reads the lock through a ref', () => {
-    const lock = toolSrc.slice(toolSrc.indexOf('function chalLockIn'), toolSrc.indexOf('function renderChallenge'));
+    const lock = sliceBetween(toolSrc, 'function chalLockIn', 'function renderChallenge', { file: TOOL });
     expect(lock).toMatch(/setMeasureMode\(true\); setPinMode\(false\); focusViewer\(\);/);
     expect(lock).toMatch(/var metres = n \* chalUnitMetres\(ch\.unit\);/);
     expect(toolSrc).toMatch(/var chalLockedRef = React\.useRef\(null\); chalLockedRef\.current = chalLocked;/);
@@ -573,7 +570,7 @@ describe('Zoom Gallery scale challenge', () => {
     expect(toolSrc).toMatch(/id: 'zoom_scale'[\s\S]{0,200}scaleChallengeCount/);
   });
   it('never says "wrong": the verdict names the factor, the accepted value is always available, and a percent floor of 1', () => {
-    const r = toolSrc.slice(toolSrc.indexOf('function renderChallenge'), toolSrc.indexOf('function paintMeasure'));
+    const r = sliceBetween(toolSrc, 'function renderChallenge', 'function paintMeasure', { file: TOOL });
     expect(r).toMatch(/fE <= 1 \+ ch\.tol \? I\('chal_est_spot'\) : fE <= 3 \? I\('chal_est_close'/);
     expect(r).toMatch(/Math\.max\(1, Math\.round\(Math\.abs\(ratioM - 1\) \* 100\)\)/);
     expect(r).toMatch(/\(chalLocked != null && measuredM\) \|\| chalReveal\) lines\.push/);

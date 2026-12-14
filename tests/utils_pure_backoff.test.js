@@ -9,19 +9,21 @@
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
-const SRC = fs.readFileSync(path.resolve(__dirname, '../utils_pure_source.jsx'), 'utf8');
+const FILE = 'utils_pure_source.jsx';
+const SRC = fs.readFileSync(path.resolve(__dirname, '../' + FILE), 'utf8');
 
 function makeFetcher() {
   const anchor = 'const fetchWithExponentialBackoff = ';
-  const at = SRC.indexOf(anchor);
-  if (at < 0) throw new Error('fetchWithExponentialBackoff not found');
-  const policyAt = SRC.indexOf('const PROVIDER_RETRY_AFTER_MAX_MS = ');
-  if (policyAt < 0 || policyAt > at) throw new Error('provider retry policy not found');
-  const braceStart = SRC.indexOf('{', SRC.indexOf('=>', at));
+  const at = indexOfOrThrow(SRC, anchor, { file: FILE });
+  const policyAt = indexOfOrThrow(SRC, 'const PROVIDER_RETRY_AFTER_MAX_MS = ', { file: FILE });
+  if (policyAt > at) throw new Error('provider retry policy not found before fetchWithExponentialBackoff');
+  const arrowAt = indexOfOrThrow(SRC, '=>', { file: FILE, from: at });
+  const braceStart = indexOfOrThrow(SRC, '{', { file: FILE, from: arrowAt });
   let i = braceStart, d = 0, end = -1;
   for (; i < SRC.length; i++) { const c = SRC[i]; if (c === '{') d++; else if (c === '}') { d--; if (d === 0) { end = i; break; } } }
-  const head = SRC.slice(at + anchor.length, SRC.indexOf('=>', at));
+  const head = SRC.slice(at + anchor.length, arrowAt);
   // eslint-disable-next-line no-eval
   return new Function('fetch', 'warnLog', SRC.slice(policyAt, at)
     + '\nreturn (' + head + '=> ' + SRC.slice(braceStart, end + 1) + ');');
@@ -176,9 +178,7 @@ describe('fetchWithExponentialBackoff server-directed, abortable backoff', () =>
   });
 
   it('honors an HTTP-date Retry-After and caps an excessive server delay', () => {
-    const policyAt = SRC.indexOf('const PROVIDER_RETRY_AFTER_MAX_MS = ');
-    const classifyAt = SRC.indexOf('const classifyProviderError = ', policyAt);
-    const prefix = SRC.slice(policyAt, classifyAt);
+    const prefix = sliceBetween(SRC, 'const PROVIDER_RETRY_AFTER_MAX_MS = ', 'const classifyProviderError = ', { file: FILE });
     // eslint-disable-next-line no-new-func
     const parse = new Function(prefix + '\nreturn parseProviderRetryAfter;')();
     const now = Date.parse('2026-08-20T12:00:00.000Z');

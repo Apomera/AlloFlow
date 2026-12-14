@@ -3,6 +3,13 @@
 (function (w) {
   'use strict';
   const kit = w.AlloPacketClass, build = w.AlloPacketClassBuild;
+  const foldCodeSearch = (s) => {
+    let t = String(s == null ? '' : s).trim().toLowerCase();
+    if (t.normalize) {
+      t = t.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, '').normalize('NFC');
+    }
+    return t.replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A');
+  };
   const batch = 8;
   // Shared by weekly follow-ups and one-off lists. The builder needs the
   // answer pool, but the lesson limit must only count the teacher's targets.
@@ -70,10 +77,10 @@
       show('personal-lists', false);
     }
     function draw() {
-      const q = $('personal-find').value.toLowerCase().trim();
+      const q = foldCodeSearch($('personal-find').value);
       let total = 0, found = 0, missing = 0, using = 0;
       for (const c of cards.values()) {
-        const matches = c.visible && c.code.toLowerCase().includes(q);
+        const matches = c.visible && foldCodeSearch(c.code).includes(q);
         if (c.visible) total++;
         if (c.active) { using++; if (c.error) missing++; }
         if (matches) found++;
@@ -243,6 +250,14 @@
       return lists;
     }
     $('personal-find').oninput = () => { limit = batch; draw(); };
+    $('personal-find').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && !ev.repeat && !ev.isComposing && ev.keyCode !== 229 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && $('personal-find').value) {
+        ev.preventDefault();
+        $('personal-find').value = '';
+        limit = batch;
+        draw();
+      }
+    });
     $('personal-more').onclick = () => {
       const next = new Set(Array.from(cards.values()).filter(c => c.host.hidden));
       limit += batch;

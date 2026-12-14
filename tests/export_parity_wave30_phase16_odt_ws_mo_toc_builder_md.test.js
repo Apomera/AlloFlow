@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -22,17 +23,13 @@ function assertWellFormedXml(xml, label) {
 
 function loadViewHelpers() {
   const src = readRepo('view_pdf_audit_source.jsx');
-  const structuredStart = src.indexOf('function _htmlToStructuredText(html, markdown) {');
-  const docxStart = src.indexOf('function _htmlToDocxSpec(html) {');
-  const brfEnd = src.indexOf('\n// _buildDocxBlobFromSpec:', docxStart);
-  const speechStart = src.indexOf('const _ALLO_TEACHER_ONLY_SEL =');
-  const speechEnd = src.indexOf('function _audioReadyText(', speechStart);
-  if ([speechStart, speechEnd, structuredStart, docxStart, brfEnd].some((i) => i < 0)) {
-    throw new Error('Could not locate helper slices in view_pdf_audit_source.jsx');
-  }
+  const structuredStart = indexOfOrThrow(src, 'function _htmlToStructuredText(html, markdown) {', { file: 'view_pdf_audit_source.jsx' });
+  const docxStart = indexOfOrThrow(src, 'function _htmlToDocxSpec(html) {', { file: 'view_pdf_audit_source.jsx' });
+  const brfEnd = indexOfOrThrow(src, '\n// _buildDocxBlobFromSpec:', { from: docxStart, file: 'view_pdf_audit_source.jsx' });
+  const speechSlice = sliceBetween(src, 'const _ALLO_TEACHER_ONLY_SEL =', 'function _audioReadyText(', { file: 'view_pdf_audit_source.jsx' });
   // eslint-disable-next-line no-new-func
   return new Function(
-    src.slice(speechStart, speechEnd) + '\n' +
+    speechSlice + '\n' +
     src.slice(structuredStart, brfEnd) +
     '\nreturn { _htmlToOdtContentXml, _collectMoSegments, _buildMoNavXhtml, _buildMoOpf, _buildMoSmil, validateEpubStructure };'
   )();
@@ -40,11 +37,9 @@ function loadViewHelpers() {
 
 function loadBuilderMarkdown() {
   const src = readRepo('view_export_preview_source.jsx');
-  const start = src.indexOf('function _builderMarkdownFromRoot(root, options = {}) {');
-  const end = src.indexOf('\nfunction _handleBuilderToolbarKeyDown(', start);
-  if (start < 0 || end < 0) throw new Error('Could not locate _builderMarkdownFromRoot');
+  const builderMd = sliceBetween(src, 'function _builderMarkdownFromRoot(root, options = {}) {', '\nfunction _handleBuilderToolbarKeyDown(', { file: 'view_export_preview_source.jsx' });
   // eslint-disable-next-line no-new-func
-  return new Function(src.slice(start, end) + '\nreturn _builderMarkdownFromRoot;')();
+  return new Function(builderMd + '\nreturn _builderMarkdownFromRoot;')();
 }
 
 describe('Export Parity Wave 30 (Phase 16) — ODF 1.2 Code Whitespace, Read-Along EPUB Heading TOC + Nav Validator & Builder Markdown Parity', () => {

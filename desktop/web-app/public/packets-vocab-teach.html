@@ -18,6 +18,7 @@
 <script src="word_sounds_take_home_loader.js" defer></script>
 <script src="packet_vocab_builder.js" defer></script>
 <script src="packets_handoff.js" defer></script>
+<script src="packets_family_note.js" defer></script>
 <script src="packets_vocab_teach_studio.js" defer></script>
 </head>
 <body>
@@ -80,6 +81,11 @@
       <div class="field">
         <label for="vt-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
         <input type="text" id="vt-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+        <div class="actions" data-roster-picker="1" data-roster-target="vt-learner" data-roster-status="vt-setup-status">
+          <button type="button" class="btn btn-small" data-roster-load="1">Load code-name roster (.txt / .json)</button>
+          <input type="file" data-roster-file="1" accept=".txt,.json,text/plain,application/json" hidden aria-label="Code-name roster file">
+          <div class="actions" data-roster-chips="1" role="group" aria-label="Roster code-name chips (pick up to 6)" hidden></div>
+        </div>
       </div>
       <div class="field">
         <label for="vt-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
@@ -93,6 +99,7 @@
       <div class="actions">
         <button type="button" class="btn btn-primary" id="vt-start">Start live teaching</button>
         <button type="button" class="btn" id="vt-print-script">Download printable desk script (.html)</button>
+        <button type="button" class="btn" id="vt-open-offline-quiz">Offline / paper exit ticket</button>
         <button type="button" class="btn" id="vt-load-firmup">Open saved firm-up file (.json)</button>
         <input type="file" id="vt-firmup-file" accept=".json,application/json" hidden aria-label="Saved Vocabulary Teaching firm-up file">
       </div>
@@ -106,7 +113,12 @@
           <span id="vt-progress" class="vt-badge">1 of 5</span>
           <span id="vt-tag" class="vt-badge vt-badge-soft" hidden></span>
         </div>
-        <button type="button" class="btn" id="vt-board-toggle" aria-pressed="false">Board mode (B)</button>
+        <div class="vt-board-tools">
+          <button type="button" class="btn" id="vt-text-size" aria-pressed="false">Larger text (A+)</button>
+          <button type="button" class="btn" id="vt-board-toggle" aria-pressed="false">Board mode (B)</button>
+          <button type="button" class="btn" data-speak-prompt="1" data-speak-live="vt-live" data-speak-targets="vt-word,vt-prompt" aria-pressed="false">Read aloud (S)</button>
+          <div data-pace-timer="1" data-pace-live="vt-live" role="group" aria-label="Small-group pacing timer"></div>
+        </div>
       </div>
 
       <div class="vt-stage-card" role="region" aria-live="polite" aria-label="Active vocabulary card">
@@ -165,13 +177,18 @@
       <div id="vt-still-box" class="vt-firmup-box" hidden>
         <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
         <p id="vt-still-list"></p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="vt-reteach-missed">Re-teach missed words now</button>
+        </div>
       </div>
+      <div id="vt-group-breakdown" data-small-group-breakdown="1" hidden></div>
 
       <h3>Leave a mark in Results</h3>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="vt-save-csv">Save teaching record (.csv)</button>
         <button type="button" class="btn" id="vt-open-results">Open in Add up results</button>
         <button type="button" class="btn" id="vt-send-sheets">Send to Google Sheets</button>
+        <button type="button" class="btn" id="vt-copy-summary" data-copy-summary="1" data-summary-studio="Vocabulary Direct Instruction" data-summary-learners="vt-learner" data-summary-lead="vt-done-lead" data-summary-stats="vt-stats" data-summary-missed="vt-still-list" data-summary-status="vt-done-status">Copy session note (code names)</button>
         <button type="button" class="btn" id="vt-save-firmup">Save firm-up file (.json)</button>
       </div>
 
@@ -179,10 +196,14 @@
       <div class="actions">
         <button type="button" class="btn btn-primary" id="vt-build-practice">Download offline Practice file (.html)</button>
         <button type="button" class="btn" id="vt-practice-drive">Send Practice file to Google Drive</button>
+        <button type="button" class="btn" id="vt-done-open-form">Open in Google Form Builder</button>
+        <button type="button" class="btn" id="vt-done-offline-quiz">Offline / paper exit ticket</button>
+        <a class="btn" id="vt-done-lesson-block" href="packets-lesson-block.html#preset=literacy_upper_20">Run 20-min Lesson Block</a>
         <button type="button" class="btn" id="vt-copy-words">Copy taught words for Vocabulary Maker</button>
         <a class="btn" href="packets-vocab.html#practice-mode">Open Vocabulary Practice Maker</a>
         <a class="btn" href="packets-vocab.html#check-mode">Open Vocabulary Check Maker</a>
         <button type="button" class="btn" id="vt-done-script">Download printable desk script (.html)</button>
+        <button type="button" class="btn" id="vt-done-family-note">Download family practice note (.html)</button>
       </div>
       <p id="vt-done-status" class="hint" role="status" aria-live="polite"></p>
       <div class="actions">

@@ -24,14 +24,15 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
 const MODULE = read('word_sounds_module.js');
 
 /** The real dropPackedClip, executed rather than pattern-matched. */
 function loadDropPackedClip() {
-  const start = MODULE.indexOf('const dropPackedClip = (words, packKey) =>');
-  const end = MODULE.indexOf('// A word\'s packed audio is keyed by its TEXT');
+  const start = indexOfOrThrow(MODULE, 'const dropPackedClip = (words, packKey) =>');
+  const end = indexOfOrThrow(MODULE, '// A word\'s packed audio is keyed by its TEXT');
   expect(start, 'dropPackedClip not found').toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
   // eslint-disable-next-line no-new-func
@@ -50,8 +51,8 @@ const pack = () => ([
 
 function loadPackAudioUpdate(words, resolveReplacement) {
   const core = new Function(read('word_sounds_core.js') + '\nreturn createWordSoundsCore();')();
-  const start = MODULE.indexOf('const handlePackAudioUpdate = async (mode, keys) =>');
-  const end = MODULE.indexOf('const handleRegenerateWord = async', start);
+  const start = indexOfOrThrow(MODULE, 'const handlePackAudioUpdate = async (mode, keys) =>');
+  const end = indexOfOrThrow(MODULE, 'const handleRegenerateWord = async', { from: start });
   expect(start).toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
   const saved = { words, writes: 0 };
@@ -117,8 +118,8 @@ describe('dropping a packed clip drops the claim with it', () => {
 
 describe('review regeneration replaces saved audio atomically', () => {
   it('word and option regeneration route through the shared replacement operation', () => {
-    const word = MODULE.slice(MODULE.indexOf('const handleRegenerateWord = async'), MODULE.indexOf('const phonemeCheckStateRef'));
-    const option = MODULE.slice(MODULE.indexOf('const handleRegenerateOption = async'), MODULE.indexOf('const handleRegenerateAll'));
+    const word = sliceBetween(MODULE, 'const handleRegenerateWord = async', 'const phonemeCheckStateRef');
+    const option = sliceBetween(MODULE, 'const handleRegenerateOption = async', 'const handleRegenerateAll');
     expect(word).toContain("handlePackAudioUpdate('replace', [WS_CORE.packAudioKey(word.targetWord || word.word || word.term)])");
     expect(option).toContain("handlePackAudioUpdate('replace', [WS_CORE.packAudioKey(currentVal)])");
     expect(word + option).not.toContain('dropPackedClip');
@@ -162,13 +163,13 @@ describe('review regeneration replaces saved audio atomically', () => {
 describe('"Loading your words" is no longer a dead end', () => {
   it('startActivity arms a retry instead of giving up', () => {
     // The banner ASSIGNMENT, not the several comments that quote it.
-    const idx = MODULE.indexOf('message: "Loading your words');
+    const idx = indexOfOrThrow(MODULE, 'message: "Loading your words');
     expect(idx).toBeGreaterThan(0);
     expect(MODULE.slice(idx - 600, idx)).toMatch(/waitingForWordsRef\.current = true;/);
   });
 
   it('the retry effect clears the flag before retrying, so it cannot spin', () => {
-    const idx = MODULE.indexOf('if (!waitingForWordsRef.current) return;');
+    const idx = indexOfOrThrow(MODULE, 'if (!waitingForWordsRef.current) return;');
     expect(idx).toBeGreaterThan(0);
     const effect = MODULE.slice(idx, idx + 900);
     // Clearing first means a retry that also finds nothing simply re-arms.
@@ -181,7 +182,7 @@ describe('"Loading your words" is no longer a dead end', () => {
     // wordPool is glossary-derived, so a saved Word Sounds session has none and
     // preloadInitialBatch returns early. Returning without setting the flag
     // left the auto-start effect permanently disarmed.
-    const idx = MODULE.indexOf('Word pool empty, skipping preload');
+    const idx = indexOfOrThrow(MODULE, 'Word pool empty, skipping preload');
     expect(idx).toBeGreaterThan(0);
     const block = MODULE.slice(idx, idx + 700);
     expect(block).toMatch(/preloadedWords && preloadedWords\.length > 0/);

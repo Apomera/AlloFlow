@@ -7950,8 +7950,21 @@
     "find_action": "Find",
     "ai_search_note": "AI will search Google for a high-quality educational resource.",
     "article_url_label": "Article URL",
+    "article_or_video_url_label": "Article or YouTube URL",
     "fetch_action": "Fetch",
     "fetch_note": "Note: Works best with news articles and blog posts.",
+    "fetch_note_with_youtube": "Note: Works best with public articles, blog posts, and YouTube videos.",
+    "fetch_help_toggle": "What links work?",
+    "fetch_help_works_title": "Works best with",
+    "fetch_help_works_articles": "Public news articles, blog posts, Wikipedia, and open educational pages.",
+    "fetch_help_works_youtube": "Public YouTube videos (youtube.com, youtu.be, Shorts) — automatically extracts the spoken transcript.",
+    "fetch_help_blockers_title": "Common blockers & tips",
+    "fetch_help_blocker_auth": "Paywalls, logins, or private links (Google Docs, Classroom, Canvas LMS, or local/intranet URLs) cannot be fetched.",
+    "fetch_help_blocker_bot": "Bot checks (Cloudflare, CAPTCHA, 403 errors) or heavy JavaScript web apps may block automatic import.",
+    "fetch_help_blocker_redirect": "Google search redirect links (google.com/url) are blocked — open the page first and copy the final address bar URL.",
+    "fetch_help_blocker_pdf": "For PDFs or files on your device, use Upload or Open PDF project instead.",
+    "fetch_help_youtube_requires_gemini": "YouTube video transcripts require Gemini Canvas or a connected Gemini API key.",
+    "fetch_help_fallback": "Blocked link? Copy the text from the page and use Paste or type your own text.",
     "content_loaded": "Content Loaded!",
     "no_langs_selected": "No additional languages selected. Content will be in English by default.",
     "quick_add_language": "+ Quick Add Common Language",
@@ -10403,7 +10416,11 @@
     "script_tools_loading": "Teaching-script tools are still loading.",
     "script_tools_loading_retry": "Teaching-script tools are still loading. Retry the tools.",
     "script_tools_out_of_date": "Teaching-script tools are out of date. Reload the app, then try again.",
-    "topic_general": "General"
+    "topic_general": "General",
+    "study_guide_html_downloaded": "Study guide HTML downloaded.",
+    "summary_html_downloaded": "1-page lesson summary HTML downloaded.",
+    "download_summary_html_title": "Download the 1-page lesson summary as an offline-safe HTML file.",
+    "download_study_guide_html_title": "Download a clean offline-safe HTML study guide."
   },
   "memory": {
     "title": "Memory Match",
@@ -11268,7 +11285,15 @@
     "th_ra_group": "Read along",
     "th_reason_zip": "This is a .zip folder. Unzip it first and drop the CSV or JSON results files inside, or open the .zip on Add up results.",
     "th_sr_activity_runner": "Symbol runner",
-    "th_sr_group": "Symbol naming"
+    "th_sr_group": "Symbol naming",
+    "probe_results_saved_for": "Probe results saved for {student}",
+    "session_log_exported_count": "Session log exported ({count} sessions)",
+    "survey_responses_exported_count": "Survey responses exported ({count} responses)",
+    "link_undone_detail": "Link undone: {from} and {to} are separate again.",
+    "survey_saved": "{type} survey saved!",
+    "unknown_error": "unknown error",
+    "allosheet_loading": "AlloSheet is still loading. Try again in a moment.",
+    "allosheet_tables_received": "Reviewed Student Analytics tables were received for destination review in AlloSheet."
   },
   "simplified": {
     "follow_audio_help": "Open full-screen Audio Read-Along with highlighted sentences and practice recording.",
@@ -19123,7 +19148,9 @@
     "reliability_for_question_placeholder": "e.g., Reliable for showing the author's viewpoint, less reliable for exact numbers...",
     "from_lesson_glossary": "From Lesson Glossary",
     "excerpt_scope_cut_note": "AI reviewed the first {kept} of {total} characters of this excerpt. Check omitted text directly.",
-    "excerpt_scope_multi_cut_note": "One or more long excerpts were shortened for AI review. Check omitted text directly."
+    "excerpt_scope_multi_cut_note": "One or more long excerpts were shortened for AI review. Check omitted text directly.",
+    "need_teacher_links_hint": "Paste at least one article URL in Teacher Links first.",
+    "need_search_topic_hint": "Enter a focus topic in Web-Enhanced mode to find archive documents first."
   },
   "cg3d": {
     "outline_title": "Reading order",
@@ -19944,7 +19971,8 @@
       "answer_viewed": "answer viewed",
       "xp_earned": "+{xp} XP",
       "form_mismatch": "Your value is equivalent, but write it in the requested form (for example, simplified or exact form) and try again.",
-      "incorrect_no_ai": "Not quite right yet. Review your steps or open the worked solution steps to check your approach."
+      "incorrect_no_ai": "Not quite right yet. Review your steps or open the worked solution steps to check your approach.",
+      "try_first_step": "Try sharing your first step or estimate!"
     },
     "self_grade": "Self-Grade",
     "exit_self_grade": "Exit Self-Grade",
@@ -20299,7 +20327,9 @@
       "xhosa": "Xhosa",
       "yoruba": "Yoruba",
       "your_preview": "(your preview)",
-      "zulu": "Zulu"
+      "zulu": "Zulu",
+      "popup_blocked_downloaded_html": "Pop-ups were blocked — downloaded printable HTML instead.",
+      "popup_blocked_print": "Pop-ups were blocked. Allow pop-ups to print."
     }
   },
   "lesson_headers": {
@@ -20987,7 +21017,8 @@
       "saved_new_student_controlled_adventure_mode": "Saved new student-controlled Adventure Mode storybook to AlloHaven Portfolio. Open AlloHaven > Portfolio to view it.",
       "slides_export_failed": "Slides export failed:",
       "unknown_error": "unknown error",
-      "your_document_remains_open": ". Your document remains open."
+      "your_document_remains_open": ". Your document remains open.",
+      "slides_export_failed_toast": "Slides export failed: {reason}. Your document remains open."
     }
   },
   "export_status": {
@@ -21162,7 +21193,8 @@
       "typing_bonus": "Typing bonus",
       "portrait_retry_failed": "Portrait generation is unavailable right now. Try again later.",
       "transcript_already_saved": "This transcript is already saved.",
-      "story_bonus_pending": "Optional story bonus pending. Lesson answers remain available at every rapport level."
+      "story_bonus_pending": "Optional story bonus pending. Lesson answers remain available at every rapport level.",
+      "selected_reading_removed": "The selected reading is no longer in this lesson. Choose another under \"Make activities from\"."
     },
     "status_thinking": "{name} is thinking...",
     "custom_placeholder": "e.g. Focus on women in science, or figures from the 18th century...",
@@ -23153,7 +23185,8 @@
     "educator_access_prompt_title": "Shared classroom device?",
     "hide_private_labels": "Hide my private labels",
     "show_private_labels": "Show my private labels",
-    "panel_title": "Roster Panel"
+    "panel_title": "Roster Panel",
+    "bridge_f2f_no_speech_lang": "Speech recognition is not available for \"{lang}\". Type your message instead."
   },
   "adventure": {
     "title": "Adventure Mode",
@@ -206916,7 +206949,9 @@
       "your_board_stays_private_to_the": "Your board stays private to the teacher until an approved anonymous reveal.",
       "your_sketch": "· your sketch",
       "you_are_drawer": "You are a drawer",
-      "you_are_guesser": "You are a guesser"
+      "you_are_guesser": "You are a guesser",
+      "round_debrief_downloaded": "Round debrief HTML downloaded.",
+      "round_debrief_download_failed": "Could not download the round debrief."
     }
   },
   "visual_support": {
@@ -208218,7 +208253,9 @@
       "up": "up",
       "volume": "📦 Volume",
       "what_should_these_problems_cover_e": "What should these problems cover? (e.g. single-digit multiplication)",
-      "word_problems": "📝 Word Problems"
+      "word_problems": "📝 Word Problems",
+      "assessment_preparation_summary_toast": "{requested} requested, {prepared} prepared, {verified} answer calculations verified, {reviewRequired} need teacher review; {missing} missing.",
+      "assessment_plan_saved_toast": "Assessment plan saved to Resources ({count} blocks). Generated questions are saved separately."
     }
   },
   "fab": {
@@ -214626,7 +214663,14 @@
       "up_next_step": "{v1} up next, step {v2}: {v3}",
       "what_should_the_response_demonstrate": "What should the response demonstrate?",
       "what_should_the_sketch_show_clearly": "What should the sketch show clearly?",
-      "whole_class": "Whole class"
+      "whole_class": "Whole class",
+      "pace_filters_group": "Pace filters",
+      "ready_only": "Everyone except needing time",
+      "needs_more_time_only": "Only students needing more time",
+      "send_ready_only": "Send to ready students ({count})",
+      "send_needs_time": "Send to students needing time ({count})",
+      "groups_active_summary": "{count} groups active",
+      "saved_presets_count": "{count} saved presets"
     }
   },
   "live_signals": {
@@ -216518,7 +216562,9 @@
     "print_doc_title": "My Notebook",
     "close_aria": "Close notebook",
     "close_title": "Close (Esc)",
-    "open_entry_aria": "Open {kind}: {title}"
+    "open_entry_aria": "Open {kind}: {title}",
+    "study_pack_downloaded": "Study notebook HTML downloaded.",
+    "download_failed": "Could not download the notebook file. Try again."
   },
   "lesson_script": {
     "spoken_export_menu": "Export directions",
@@ -226826,7 +226872,8 @@
       "teacher_guide": "Teacher guide:",
       "this_draft_is_invalid": "This draft is invalid:",
       "this_pd_module_is_invalid": "This PD module is invalid:",
-      "use_load_project_to_open_it": "\". Use Load Project to open it in AlloFlow."
+      "use_load_project_to_open_it": "\". Use Load Project to open it in AlloFlow.",
+      "could_not_verify_error": "Could not verify: {error}"
     }
   },
   "identifier_redaction": {
@@ -227825,7 +227872,22 @@
     "sc_commandPalette": "Open quick actions",
     "sc_help": "Show this shortcuts list",
     "image_svg_blocked": "SVG images are not allowed here. Use PNG, JPG, GIF, or WebP.",
-    "image_too_large": "Image exceeds the 20 MB safety limit."
+    "image_too_large": "Image exceeds the 20 MB safety limit.",
+    "op_failed_toast": "AlloStudio: {error}",
+    "op_failed": "op failed",
+    "grouped_edit_failed_toast": "AlloStudio: {error}",
+    "grouped_edit_failed": "grouped edit failed",
+    "activity_ws_open_failed": "The Activity worksheet could not be opened.",
+    "activity_ws_opened": "Worksheet opened as editable Page Designer text objects.",
+    "not_linked_activity_ws": "This document is not linked to an Activity worksheet.",
+    "ws_save_back_failed": "The worksheet could not be saved back to Activities. Reopen it and try again.",
+    "ws_save_back_conflict": "The worksheet was not saved back to Activities. Reopen it if the source changed.",
+    "ws_saved_back": "Worksheet changes saved back to Activities.",
+    "file_exceeds_25mb": "file exceeds 25 MB limit",
+    "not_valid_json": "not valid JSON",
+    "read_failed": "read failed",
+    "unknown_error": "unknown error",
+    "print_fallback_downloaded": "Print dialog was blocked — downloaded a printable HTML copy instead. Open it and press Ctrl+P to print."
   },
   "walkthrough_copilot": {
     "close": "Close Walkthrough Copilot",
@@ -230228,7 +230290,8 @@
       "this_is_the_label_students_will": "This is the label students will see and hear.",
       "this_saves_a_static_image_tile": "This saves a static image tile. The original interactive Art Studio tool remains available in the STEAM Lab.",
       "untitled_board": "Untitled Board",
-      "untitled_schedule": "Untitled Schedule"
+      "untitled_schedule": "Untitled Schedule",
+      "saved_math_score_valuetext": "{score} of {total} ({percent}%)"
     }
   },
   "cold_path_surfaces": {
@@ -231481,7 +231544,13 @@
       "vocabulary_preview": "Vocabulary Preview",
       "walk_through_solving_one_problem": "Walk through solving one problem.",
       "warm_and_encouraging": "Warm and encouraging",
-      "writing": "Writing"
+      "writing": "Writing",
+      "exported_file_toast": "Exported {file}",
+      "caption_export_failed": "Could not export captions in this browser.",
+      "dropped_scenes_toast": "{count} proposed scene(s) used an unsupported layout and were dropped.",
+      "storyboard_ready_toast": "Storyboard ready: {count} scenes. Review before use.",
+      "storyboard_downloaded_toast": "Downloaded {name}.storyboard.json",
+      "storyboard_download_failed": "Could not download storyboard in this browser."
     }
   },
   "export_handlers": {
@@ -233291,7 +233360,10 @@
       "your_answer": "Your answer:",
       "your_answer_2": "Your answer",
       "your_practice_draft_unscored": "Your practice draft (unscored)",
-      "your_saved_practice_set": "your saved practice set"
+      "your_saved_practice_set": "your saved practice set",
+      "search_chapter_sections_aria": "Search chapter sections",
+      "search_sections_in_chapter_aria": "Search sections in this chapter",
+      "confirm_clearing_study_notes_aria": "Confirm clearing study notes"
     }
   },
   "classroom_supports": {
@@ -233972,6 +234044,162 @@
     "assign_named_student": "Assign group for {name}",
     "relay_url_placeholder": "wss://signal.yourdistrict.org/ws",
     "turn_config_placeholder": "{\"urls\":\"turns:turn.school.org:443\",\"username\":\"...\",\"credential\":\"...\"}",
-    "hand_raised_banner": "✋ {names}{suffix} raised a hand"
+    "hand_raised_banner": "✋ {names}{suffix} raised a hand",
+    "target_heading": "Who gets this push?",
+    "target_aria": "Choose who receives this push",
+    "target_whole_class": "Whole class ({count})",
+    "target_except_pace": "Everyone except needing time ({count})",
+    "target_only_pace": "Only needing time ({count})",
+    "target_only_hands": "Only raised hands ({count})",
+    "target_none_selected": "Select at least one student or group to push",
+    "push_cta_whole_class": "Push to whole class ({count})",
+    "push_cta_group": "Push to {group} ({count})",
+    "push_cta_subset": "Push to {count} of {total} students",
+    "push_cta_excl_pace": "Push to {count} of {total} students (excl. {excluded} needing time)",
+    "push_cta_stage_group": "Stage for {group} (0)",
+    "bring_target_here": "Bring {count} here",
+    "bring_target_title": "Switch only the targeted students to this already-sent page (instant, zero re-send)",
+    "target_group_toggle_aria": "Toggle {group} ({count}) in push recipients",
+    "bulk_assign_heading": "Assign selected ({count}):",
+    "bulk_assign_select_aria": "Choose group for selected students",
+    "bulk_assign_apply": "Assign",
+    "bulk_assign_clear": "Clear group",
+    "bulk_assigned_toast": "Assigned {count} student(s) to {group}.",
+    "bulk_cleared_toast": "Cleared group for {count} student(s).",
+    "new_group_from_selected": "Include {count} selected",
+    "new_group_from_selected_aria": "Assign the {count} selected students to this new group",
+    "need_more_time_btn": "⏳ Need more time",
+    "need_more_time_active": "⏳ Needing time",
+    "need_more_time_aria": "Privately let your teacher know you need more time",
+    "needs_more_time_badge": "⏳ Needs more time",
+    "clear_pace_aria": "Clear need more time signal for {name}",
+    "clear_all_pace": "Clear all pace signals ({count})",
+    "pace_dock_badge": "{count} need time",
+    "poll_pacing_preset": "⏱ Need more time?",
+    "poll_pacing_q": "Need more time on this step?",
+    "poll_pacing_ready": "✅ Ready to move on",
+    "poll_pacing_more_time": "⏳ Need more time",
+    "poll_pacing_hint": "🛟 Need a hint",
+    "poll_multilingual_hint": "Built-in check-ins display in each student's app language.",
+    "color_indigo": "Indigo",
+    "color_teal": "Teal",
+    "color_amber": "Amber",
+    "color_rose": "Rose",
+    "color_blue": "Ocean blue",
+    "color_violet": "Violet",
+    "group_color_picker_aria": "Choose group color",
+    "group_color_select_aria": "Select {color} group color",
+    "edit_group_color_aria": "Change color for {group}",
+    "group_color_updated": "Updated {group} color to {color}.",
+    "auto_balance_count_aria": "Number of groups for auto-balance",
+    "auto_balance_option": "{count} groups",
+    "auto_balance_btn": "Auto-balance",
+    "auto_balance_existing_btn": "Balance existing ({count})",
+    "auto_balance_existing_aria": "Evenly distribute connected students across {count} existing groups",
+    "auto_balance_done_toast": "Auto-balanced {count} students across {groups} groups.",
+    "auto_balance_empty_toast": "No connected students yet — {groups} groups are ready.",
+    "presets_heading": "Period Group Presets",
+    "presets_privacy_note": "Saved locally in this browser only — stores preset names, group labels/colors, and optional non-PII codenames (never student names or IDs).",
+    "preset_name_placeholder": "Preset name (e.g., Period 2 — Reading Tables)…",
+    "preset_name_aria": "Period group preset name",
+    "preset_include_codenames": "Include non-PII codename seats",
+    "preset_save_btn": "Save preset",
+    "preset_load_btn": "Load",
+    "preset_load_aria": "Load group preset {name}",
+    "preset_delete_aria": "Delete group preset {name}",
+    "preset_saved_toast": "Saved group preset \"{name}\" ({groups} groups) locally.",
+    "preset_loaded_toast": "Loaded preset \"{name}\" ({groups} groups, {matched} matched).",
+    "preset_deleted_toast": "Deleted group preset \"{name}\".",
+    "preset_need_groups_toast": "Add at least one group and enter a preset name before saving.",
+    "shortcuts_heading": "Keyboard shortcuts",
+    "shortcuts_input_guard_note": "Shortcuts pause automatically while typing in text fields, menus, or editors.",
+    "shortcut_push_desc": "Push active resource to current target",
+    "shortcut_focus_desc": "Bring current target to active resource",
+    "shortcut_screen_lock_desc": "Toggle follow-teacher screen lock",
+    "shortcut_minimize_desc": "Toggle minimized teacher dock",
+    "shortcut_help_desc": "Toggle keyboard shortcuts help",
+    "shortcut_student_hand_desc": "Toggle raise hand",
+    "shortcut_student_pace_desc": "Toggle private need more time status",
+    "shortcut_student_bar_desc": "Toggle student Live Share bar",
+    "shortcut_lock_on": "Follow-teacher screen lock turned on.",
+    "shortcut_lock_off": "Follow-teacher screen lock turned off.",
+    "shortcut_pace_on": "Private need more time status turned on.",
+    "shortcut_pace_off": "Private need more time status cleared.",
+    "shortcut_hand_lowered": "Hand lowered."
+  },
+  "directions_result": {
+    "download_offline_html_checklist_aria": "Download offline HTML checklist",
+    "goal_progress_valuetext": "{done} of {total} ({percent}%)"
+  },
+  "haven_ui": {
+    "dismiss_support_notice": "Dismiss support notice"
+  },
+  "command_context": {
+    "tell_your_teacher": "Something not working? Tell your teacher."
+  },
+  "lesson_handoff": {
+    "file_exceeds_50mb": "This lesson file exceeds the 50 MB safety limit."
+  },
+  "video_studio": {
+    "transcript_sent": "Transcript sent to AlloFlow Source and saved in history.",
+    "transcript_send_failed": "Transcript could not be added automatically.",
+    "cinematic_opened": "Cinematic Studio opened from Video Studio.",
+    "cinematic_unavailable": "Cinematic Studio is not available from this view.",
+    "evicted_one": "Storage is full at {max} videos, so the oldest one was removed to make room{names}. Download videos you want to keep.",
+    "evicted_many": "Storage is full at {max} videos, so the oldest {count} were removed to make room{names}. Download videos you want to keep.",
+    "popup_blocked": "The Studio window was blocked. Allow pop-ups for this page, then try again.",
+    "removed": "Video removed.",
+    "ref_copy_failed": "Could not copy pack reference to the clipboard. Try again or download the .allopack bundle instead.",
+    "student_packet_done": "Student/family packet saved with transcript, captions, and sharing notes.",
+    "access_packet_done": "Accessibility packet saved with transcript, captions, and metadata.",
+    "transcript_missing": "Add captions before sending a transcript to AlloFlow Source.",
+    "transcript_copied": "Transcript copied. Paste it into AlloFlow Source to generate supports.",
+    "hosted_link_invalid": "Hosted link must be a single https:// address (YouTube, Drive, or your LMS).",
+    "hosted_link_saved": "Hosted link saved — pack references and bundles now point viewers to it.",
+    "hosted_link_cleared": "Hosted link cleared.",
+    "bundle_failed": "Could not build the .allopack bundle. Try downloading the video and captions separately."
+  },
+  "teacher_ui": {
+    "socratic_exporter_loading": "Socratic Study Sheet exporter is still loading.",
+    "socratic_sheet_exported": "Socratic Study Sheet exported.",
+    "dbq_portfolio_exported": "DBQ Portfolio exported.",
+    "activity_portfolio_exported": "Activity Portfolio exported.",
+    "writing_scaffolds_exported": "Writing Scaffolds portfolio exported.",
+    "math_lab_exported": "Math Lab portfolio exported.",
+    "concept_sort_exported": "Concept Sort portfolio exported.",
+    "timeline_exported": "Timeline portfolio exported.",
+    "quiz_exported": "Quiz portfolio exported.",
+    "outline_exported": "Outline study sheet exported.",
+    "applied_challenge_exported": "Applied Challenge portfolio exported.",
+    "notebook_html_exported": "Notebook HTML exported.",
+    "memory_aid_html_exported": "Memory Aid HTML exported.",
+    "vocab_study_sheet_exported": "Vocabulary study sheet exported.",
+    "adapted_reading_html_exported": "Adapted Reading HTML exported.",
+    "directions_checklist_html_exported": "Directions checklist HTML exported.",
+    "inquiry_exporter_loading": "Inquiry Portfolio exporter is still loading.",
+    "persona_inquiry_exported": "Persona Inquiry Portfolio exported.",
+    "writing_summary_copied": "Teacher writing summary copied to clipboard.",
+    "copy_failed_export_html": "Could not copy automatically — export the HTML portfolio instead.",
+    "exported_triage_one": "Exported support triage sheet for {count} student.",
+    "exported_triage_many": "Exported support triage sheet for {count} students.",
+    "exported_master_portfolios_one": "Exported master conference portfolios for {count} student.",
+    "exported_master_portfolios_many": "Exported master conference portfolios for {count} students.",
+    "exported_full_portfolio_for": "Exported full learning portfolio for {name}.",
+    "adventure_portfolio_downloaded": "Adventure writing portfolio downloaded.",
+    "no_filtered_adventure_sessions": "No filtered students have Adventure sessions to export.",
+    "exported_adventure_portfolios_one": "Exported {count} Adventure writing portfolio.",
+    "exported_adventure_portfolios_many": "Exported {count} Adventure writing portfolios.",
+    "persona_exporter_loading": "Persona Inquiry Portfolio exporter is still loading.",
+    "no_filtered_persona_reflections": "No filtered students have Persona reflections or Role Swaps to export.",
+    "exported_persona_portfolios_one": "Exported {count} Persona inquiry portfolio.",
+    "exported_persona_portfolios_many": "Exported {count} Persona inquiry portfolios.",
+    "no_filtered_socratic_notes": "No filtered students have submitted Socratic check-ins or offline study notes to export.",
+    "exported_socratic_sheets_one": "Exported {count} Socratic study sheet.",
+    "exported_socratic_sheets_many": "Exported {count} Socratic study sheets.",
+    "no_filtered_dbq_submissions": "No filtered students have DBQ submissions to export.",
+    "exported_dbq_portfolios_one": "Exported {count} DBQ portfolio.",
+    "exported_dbq_portfolios_many": "Exported {count} DBQ portfolios.",
+    "exported_html_study_packs_one": "Exported HTML study packs for {count} student.",
+    "exported_html_study_packs_many": "Exported HTML study packs for {count} students."
   }
 }

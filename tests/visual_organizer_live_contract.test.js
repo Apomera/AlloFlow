@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readHostSource, readFileSync as readSourceFile } from './helpers/host_source.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const read = file => readSourceFile(path.join(process.cwd(), file), 'utf8');
 // Organizer live handlers moved to host_handlers_source.jsx (09-13); read them inlined at their shims.
@@ -68,10 +69,11 @@ describe('visual organizer live activity contract', () => {
   });
 
   it('keeps launch receipts monotonic and times out unresolved resource delivery', () => {
-    const effectAt = host.indexOf('if (!remote || !remote.type) {', host.indexOf('writeInteractiveOrganizerLaunchStatus'));
-    const alreadyOpenedAt = host.indexOf('if (remote.armedAt === lastSeenInteractiveArmRef.current && !isTargetedRetry) return;', effectAt);
-    const loadingAt = host.indexOf("writeInteractiveOrganizerLaunchStatus('loading');", effectAt);
-    const resourceCheckAt = host.indexOf("if (remote.resourceId && String(generatedContent?.id || '') !== String(remote.resourceId) && _stallWatchOff()) return;", effectAt);
+    const statusAt = indexOfOrThrow(host, 'writeInteractiveOrganizerLaunchStatus', { file: 'AlloFlowANTI.txt' });
+    const effectAt = indexOfOrThrow(host, 'if (!remote || !remote.type) {', { from: statusAt, file: 'AlloFlowANTI.txt' });
+    const alreadyOpenedAt = indexOfOrThrow(host, 'if (remote.armedAt === lastSeenInteractiveArmRef.current && !isTargetedRetry) return;', { from: effectAt, file: 'AlloFlowANTI.txt' });
+    const loadingAt = indexOfOrThrow(host, "writeInteractiveOrganizerLaunchStatus('loading');", { from: effectAt, file: 'AlloFlowANTI.txt' });
+    const resourceCheckAt = indexOfOrThrow(host, "if (remote.resourceId && String(generatedContent?.id || '') !== String(remote.resourceId) && _stallWatchOff()) return;", { from: effectAt, file: 'AlloFlowANTI.txt' });
     expect(alreadyOpenedAt).toBeGreaterThan(effectAt);
     expect(loadingAt).toBeGreaterThan(alreadyOpenedAt);
     expect(resourceCheckAt).toBeGreaterThan(loadingAt);
@@ -104,13 +106,7 @@ describe('visual organizer live activity contract', () => {
   });
 
   it('aggregates only current-activity receipts and treats stale or missing receipts as waiting', () => {
-    const extractConstFunction = (name, nextName) => {
-      const start = host.indexOf(`const ${name} =`);
-      const end = host.indexOf(`const ${nextName} =`, start);
-      expect(start).toBeGreaterThan(0);
-      expect(end).toBeGreaterThan(start);
-      return host.slice(start, end);
-    };
+    const extractConstFunction = (name, nextName) => sliceBetween(host, `const ${name} =`, `const ${nextName} =`, { file: 'AlloFlowANTI.txt', label: name });
     const normalizeSource = extractConstFunction('normalizeLiveOrganizerProgress', 'summarizeLiveOrganizerProgress');
     const summarizeSource = extractConstFunction('summarizeLiveOrganizerProgress', 'mergeLiveQuizEvidenceResponse');
     const summarize = new Function(
@@ -133,22 +129,18 @@ describe('visual organizer live activity contract', () => {
   });
 
   it('requires semantically playable organizer sections rather than only a global card count', () => {
-    const start = host.indexOf('const getLiveOrganizerReadiness =');
-    const end = host.indexOf('const normalizeLiveOrganizerProgress =', start);
-    expect(start).toBeGreaterThan(0);
-    expect(end).toBeGreaterThan(start);
+    const start = indexOfOrThrow(host, 'const getLiveOrganizerReadiness =', { file: 'AlloFlowANTI.txt' });
+    const readinessSrc = sliceBetween(host, 'const getLiveOrganizerReadiness =', 'const normalizeLiveOrganizerProgress =', { file: 'AlloFlowANTI.txt' });
     // The refusal messages go through the host's module-level t() shim (window.__alloT once the
     // app has rendered, else the string fallback or undefined), declared earlier in the file.
-    const shimStart = host.indexOf('function t(key, paramsOrFallback, maybeParams) {');
-    const shimEnd = host.indexOf('\nfunction _upgradeAIBackend() {', shimStart);
-    expect(shimStart).toBeGreaterThan(0);
-    expect(shimEnd).toBeGreaterThan(shimStart);
+    const shimStart = indexOfOrThrow(host, 'function t(key, paramsOrFallback, maybeParams) {', { file: 'AlloFlowANTI.txt' });
+    const shimSrc = sliceBetween(host, 'function t(key, paramsOrFallback, maybeParams) {', '\nfunction _upgradeAIBackend() {', { file: 'AlloFlowANTI.txt' });
     expect(shimStart).toBeLessThan(start);
     const readiness = new Function(
       'LIVE_ORGANIZER_TYPES',
       'LIVE_ORGANIZER_STRUCTURE_TYPES',
       '_liveOrganizerText',
-      `${host.slice(shimStart, shimEnd)}\n${host.slice(start, end)}\nreturn getLiveOrganizerReadiness;`,
+      `${shimSrc}\n${readinessSrc}\nreturn getLiveOrganizerReadiness;`,
     )(
       new Set(['tchart', 'cesort', 'frayer', 'conceptrecall3d']),
       {
@@ -186,12 +178,11 @@ describe('visual organizer live activity contract', () => {
     expect(liveDock).toContain('_alloW2T("live_dock.ui.retry_waiting_failed", "Retry waiting/failed ({v1})", { v1: retryableLiveOrganizerUids.length })');
     expect(host).toContain('if (remote.armedAt === lastSeenInteractiveArmRef.current && !isTargetedRetry) return;');
     expect(host).toContain('if (isTargetedRetry) lastSeenInteractiveRetryRef.current = retryToken;');
-    const normalizeStart = host.indexOf('const normalizeLiveOrganizerProgress =');
-    const retryEnd = host.indexOf('const mergeLiveQuizEvidenceResponse =', normalizeStart);
+    const retrySrc = sliceBetween(host, 'const normalizeLiveOrganizerProgress =', 'const mergeLiveQuizEvidenceResponse =', { file: 'AlloFlowANTI.txt' });
     const retryable = new Function(
       'LIVE_ORGANIZER_TYPES',
       'LIVE_ORGANIZER_GAME_TYPES',
-      `${host.slice(normalizeStart, retryEnd)}\nreturn getRetryableLiveOrganizerUids;`,
+      `${retrySrc}\nreturn getRetryableLiveOrganizerUids;`,
     )(new Set(['tchart']), { tchart: new Set(['tchartSort']) });
     const activityId = 'organizer:test:tchart:current';
     const receipt = status => ({ activityId, type: 'tchart', gameType: null, status, score: 0, correct: 0, total: 0, attempts: 0, at: 10 });

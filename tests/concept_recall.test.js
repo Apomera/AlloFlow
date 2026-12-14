@@ -14,6 +14,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 let MP, CG3D;
 beforeAll(() => {
@@ -153,14 +154,14 @@ describe('renderer label-covering seam', () => {
   it('disposes the outgoing label texture on every swap', () => {
     // A label restyle that leaks its CanvasTexture is a GPU leak this module has
     // already been bitten by once; covering swaps a label per node per run.
-    const swap = src.slice(src.indexOf('function _swapLabel'), src.indexOf('function coverNodes'));
+    const swap = sliceBetween(src, 'function _swapLabel', 'function coverNodes');
     expect(swap).toContain('old.material.map.dispose()');
     expect(swap).toContain('old.material.dispose()');
     expect(swap).toContain('group.remove(old)');
   });
 
   it('rebuilds the real label from the node rather than caching the covered one', () => {
-    const reveal = src.slice(src.indexOf('function revealNode'), src.indexOf('function uncoverAll'));
+    const reveal = sliceBetween(src, 'function revealNode', 'function uncoverAll');
     expect(reveal).toContain('_swapLabel(m, m.node.label)');
   });
 
@@ -183,7 +184,7 @@ describe('the view never shows an answer during a run', () => {
   });
 
   it('announces position without naming the concept', () => {
-    const announce = view.slice(view.indexOf('const _recallAnnounce'), view.indexOf('const _spotlight'));
+    const announce = sliceBetween(view, 'const _recallAnnounce', 'const _spotlight');
     expect(announce).toContain('{n}');
     expect(announce).toContain('{total}');
     expect(announce).not.toContain('.label');
@@ -207,13 +208,13 @@ describe('recall is playable without sight', () => {
   });
 
   it('uses a real heading for the panel, not a styled span', () => {
-    const panel = view.slice(view.indexOf("aria-label={t('concept_space.recall_panel_aria')"), view.indexOf('concept_space.recall_summary_detail'));
+    const panel = sliceBetween(view, "aria-label={t('concept_space.recall_panel_aria')", 'concept_space.recall_summary_detail');
     expect(panel).toContain('<h3');
   });
 
   it('puts the position AND the cue description in the heading for AT', () => {
     // The complete question must be readable without seeing the canvas.
-    const panel = view.slice(view.indexOf('ref={recallHeadingRef}'), view.indexOf('concept_space.recall_summary_detail'));
+    const panel = sliceBetween(view, 'ref={recallHeadingRef}', 'concept_space.recall_summary_detail');
     expect(panel).toContain('_recallAnnounce(recall.order, recallIdx)');
     expect(panel).toContain('recall_cue_described');
     expect(panel).toContain('recall_cue_undescribed');
@@ -247,7 +248,7 @@ describe('furnish panel accessibility', () => {
 
   it('names the progressbar', () => {
     // role="progressbar" without an accessible name is a 4.1.2 failure.
-    const pb = view.slice(view.indexOf('role="progressbar"'), view.indexOf('role="progressbar"') + 400);
+    const pb = view.slice(indexOfOrThrow(view, 'role="progressbar"'), indexOfOrThrow(view, 'role="progressbar"') + 400);
     expect(pb).toContain("aria-label={t('concept_space.furnish_progress_aria')");
   });
 
@@ -256,7 +257,7 @@ describe('furnish panel accessibility', () => {
     // announced — and the action wipes art that cost image credits.
     expect(view).toContain('id="cg3d-clear-armed"');
     expect(view).toContain('aria-describedby={clearArmed ?');
-    const armed = view.slice(view.indexOf('{clearArmed && !furnishing && ('), view.indexOf('{clearArmed && !furnishing && (') + 400);
+    const armed = view.slice(indexOfOrThrow(view, '{clearArmed && !furnishing && ('), indexOfOrThrow(view, '{clearArmed && !furnishing && (') + 400);
     expect(armed).toContain('role="status"');
   });
 

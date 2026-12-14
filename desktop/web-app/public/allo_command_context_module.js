@@ -515,6 +515,7 @@ function buildAlloCommandContext(deps) {
   } = deps;
   const __live = deps.__live;
   const _alloS2T = _alloCommandText(t);
+  const tr = _alloS2T;
   // Keep the recognizer's phrases intact, and localize the sentence and list around them.
   const spanish = /^(?:es\b|spanish|español|espanol)/i.test(String(currentUiLanguage || ''));
   const spokenExample = phrase => spanish && _alloSpanishCommandExamples[phrase] || phrase;
@@ -2215,7 +2216,7 @@ function buildAlloCommandContext(deps) {
         ['roster.' + user.uid + '.signalAt']: Date.now()
       })).catch(() => {
         try {
-          if (typeof addToast === 'function') addToast(_alloS2T("cmd_context.ui.could_not_send_signal_to_teacher", "Could not send signal to teacher. Please check your connection and try again."), 'error');
+          if (typeof addToast === 'function') addToast(tr("cmd_context.ui.could_not_send_signal_to_teacher", "Could not send signal to teacher. Please check your connection and try again."), 'error');
         } catch (_) {}
       });
       setShowStudentSignals(false);
@@ -2420,7 +2421,7 @@ function buildAlloCommandContext(deps) {
           return started !== false && !!(window.__alloVoiceLoop.isActive && window.__alloVoiceLoop.isActive());
         } catch (error) {
           setAlloVoiceActive(false);
-          addToast(error && error.message || _alloS2T('toasts.voice_start_failed', 'Voice control could not start.'), 'error');
+          addToast(error && error.message || tr('toasts.voice_start_failed', 'Voice control could not start.'), 'error');
           return false;
         }
       };
@@ -2706,7 +2707,7 @@ function buildAlloCommandContext(deps) {
         const reporter = window.AlloModules && window.AlloModules.ErrorReporter;
         if (reporter && typeof reporter.canReport === 'function' && !reporter.canReport()) {
           try {
-            addToast('Something not working? Tell your teacher.', 'info');
+            addToast(tr('command_context.tell_your_teacher', 'Something not working? Tell your teacher.'), 'info');
           } catch (_) {}
           return;
         }

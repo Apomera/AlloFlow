@@ -18,6 +18,7 @@ import {
   makeCtx,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROCKS_FILE = 'stem_lab/stem_tool_rocks.js';
 const PATHS = [
@@ -118,9 +119,9 @@ describe('crystal lab — honesty about what is drawn', () => {
 
   it('every mineral in the tool now has its real structure drawn', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const drawn = [...src.slice(src.indexOf('var RK_LATTICE = {'), src.indexOf('var RK_CELL_GEOMETRY'))
+    const drawn = [...sliceBetween(src, 'var RK_LATTICE = {', 'var RK_CELL_GEOMETRY')
       .matchAll(/^\s{4}(\w+):/gm)].map((m) => m[1]);
-    const minerals = [...src.slice(src.indexOf('const MINERALS = ['), src.indexOf('const QUIZ_BANK'))
+    const minerals = [...sliceBetween(src, 'const MINERALS = [', 'const QUIZ_BANK')
       .matchAll(/\{ id: '(\w+)'/g)].map((m) => m[1]);
     expect(minerals.length).toBe(23);
     minerals.forEach((id) => {
@@ -138,8 +139,8 @@ describe('crystal lab — honesty about what is drawn', () => {
     expect(src).toContain('rkCellAtoms');
     expect(src).toContain('exact: false');
 
-    const geo = src.slice(src.indexOf('var RK_CELL_GEOMETRY = {'), src.indexOf('function rkCellGeometryFor'));
-    const systems = [...new Set([...src.slice(src.indexOf('const MINERALS = ['), src.indexOf('const QUIZ_BANK'))
+    const geo = sliceBetween(src, 'var RK_CELL_GEOMETRY = {', 'function rkCellGeometryFor');
+    const systems = [...new Set([...sliceBetween(src, 'const MINERALS = [', 'const QUIZ_BANK')
       .matchAll(/crystal:\s*'([^']+)'/g)].map((m) => m[1]))];
     systems.forEach((sys) => {
       const hit = sys.toLowerCase().split(/[^a-z]+/).filter(Boolean)
@@ -195,7 +196,7 @@ describe('crystal lab — honesty about what is drawn', () => {
     // what the key exists to prevent, so it is now derived from the atoms
     // actually emitted and new structures label themselves.
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const latticeIds = [...src.slice(src.indexOf('var RK_LATTICE = {'), src.indexOf('var RK_CELL_GEOMETRY'))
+    const latticeIds = [...sliceBetween(src, 'var RK_LATTICE = {', 'var RK_CELL_GEOMETRY')
       .matchAll(/^\s{4}(\w+):/gm)].map((m) => m[1]);
     expect(latticeIds.length).toBeGreaterThanOrEqual(16);
 
@@ -288,7 +289,7 @@ describe('crystal lab — honesty about what is drawn', () => {
     // scale renders every system as the same cube. The claim is equal-vs-unequal
     // and right-angled-vs-inclined, so those are drawn legibly.
     const src = readFileSync(PATHS[0], 'utf8');
-    const block = src.slice(src.indexOf('var RK_CELL_GEOMETRY = {'), src.indexOf('function rkCellGeometryFor'));
+    const block = sliceBetween(src, 'var RK_CELL_GEOMETRY = {', 'function rkCellGeometryFor');
     const row = (name) => {
       const m = new RegExp("'" + name + "':\\s*\\{ ax: \\[([\\d.]+), ([\\d.]+), ([\\d.]+)\\],\\s*shear: ([\\d.]+)").exec(block);
       expect(m, name).toBeTruthy();
@@ -377,11 +378,11 @@ describe('crystal lab — interaction and labelling', () => {
 describe('crystal lab — structure data', () => {
   it('every species referenced by a structure has an atom definition', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const atomBlock = src.slice(src.indexOf('var RK_ATOM = {'), src.indexOf('var RK_LATTICE = {'));
+    const atomBlock = sliceBetween(src, 'var RK_ATOM = {', 'var RK_LATTICE = {');
     const known = new Set([...atomBlock.matchAll(/^\s{4}(\w+):\s*\{/gm)].map((m) => m[1]));
     expect(known.size).toBeGreaterThan(8);
 
-    const latticeBlock = src.slice(src.indexOf('var RK_LATTICE = {'), src.indexOf('var RK_CELL_GEOMETRY'));
+    const latticeBlock = sliceBetween(src, 'var RK_LATTICE = {', 'var RK_CELL_GEOMETRY');
     [...latticeBlock.matchAll(/a:\s*'(\w+)',\s*b:\s*'(\w+)'/g)].forEach((m) => {
       expect(known.has(m[1]), `species ${m[1]} has no RK_ATOM entry`).toBe(true);
       expect(known.has(m[2]), `species ${m[2]} has no RK_ATOM entry`).toBe(true);
@@ -390,9 +391,9 @@ describe('crystal lab — structure data', () => {
 
   it('covers each crystal system present in the mineral data', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const minerals = src.slice(src.indexOf('const MINERALS = ['), src.indexOf('const QUIZ_BANK'));
+    const minerals = sliceBetween(src, 'const MINERALS = [', 'const QUIZ_BANK');
     const systems = [...new Set([...minerals.matchAll(/crystal:\s*'([^']+)'/g)].map((m) => m[1]))];
-    const geoBlock = src.slice(src.indexOf('var RK_CELL_GEOMETRY = {'), src.indexOf('function rkCellGeometryFor'));
+    const geoBlock = sliceBetween(src, 'var RK_CELL_GEOMETRY = {', 'function rkCellGeometryFor');
     systems.forEach((sys) => {
       // The resolver lower-cases and substring-matches, so at least one keyword
       // from each system string must be present.
@@ -404,7 +405,7 @@ describe('crystal lab — structure data', () => {
 
   it('is deterministic — no random atom placement', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const scene = src.slice(src.indexOf('function rkLatticeAtoms'), src.indexOf('var RK_CRYSTAL_NULL'));
+    const scene = sliceBetween(src, 'function rkLatticeAtoms', 'var RK_CRYSTAL_NULL');
     expect(scene).not.toContain('Math.random');
   });
 });
@@ -432,7 +433,7 @@ describe('crystal lab structures', () => {
   /** Every mineral that has a real structure, with its species. */
   function specs() {
     const s = src();
-    const tbl = s.slice(s.indexOf('var RK_LATTICE = {'), s.indexOf('// Cell geometry per crystal system'));
+    const tbl = sliceBetween(s, 'var RK_LATTICE = {', '// Cell geometry per crystal system');
     return [...tbl.matchAll(/^\s{4}(\w+):\s*\{ kind: '(\w+)',\s*a: '(\w+)',\s*b: '(\w+)'(?:,\s*c: '(\w+)')?[^\n]*exact: (true|false)/gm)]
       .map((m) => ({ id: m[1], kind: m[2], a: m[3], b: m[4], c: m[5], exact: m[6] === 'true' }));
   }
@@ -440,7 +441,7 @@ describe('crystal lab structures', () => {
   /** The cutoff table, read out of rkBuildCrystalScene so it cannot drift. */
   function cutoffFor(kind) {
     const s = src();
-    const blk = s.slice(s.indexOf('bondLen = spec.kind ==='), s.indexOf('} else {', s.indexOf('bondLen = spec.kind ===')));
+    const blk = sliceBetween(s, 'bondLen = spec.kind ===', '} else {');
     const m = new RegExp("spec\\.kind === '" + kind + "' \\? ([\\d.]+)").exec(blk);
     return m ? parseFloat(m[1]) : 1.15;
   }
@@ -620,7 +621,7 @@ describe('crystal lab structures', () => {
     // the comment claims. On the old 2x2 grid the filter skipped one site of
     // four and delivered three quarters.
     const s = src();
-    const blk = s.slice(s.indexOf("} else if (kind === 'closepacked')"), s.indexOf('return out;', s.indexOf("kind === 'closepacked'")));
+    const blk = s.slice(indexOfOrThrow(s, "} else if (kind === 'closepacked')"), indexOfOrThrow(s, 'return out;', { from: indexOfOrThrow(s, "kind === 'closepacked'") }));
     let sites = 0, kept = 0;
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { sites++; if ((i + j) % 3 !== 2) kept++; }
     expect(blk).toContain('for (i = 0; i < 3; i++) for (j = 0; j < 3; j++)');

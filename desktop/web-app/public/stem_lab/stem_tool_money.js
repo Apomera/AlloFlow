@@ -241,7 +241,7 @@ window.StemLab = window.StemLab || {
       try { if (_moneyAC && _moneyAC.state === 'running' && typeof _moneyAC.suspend === 'function') _moneyAC.suspend(); } catch (_) {}
       return null;
     }
-    if (!_moneyAC) { try { _moneyAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) {} }
+    if (!_moneyAC) { try { _moneyAC = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[MoneyMath] audio context init failed:', (e && e.name) || 'Error'); } }
     if (_moneyAC && _moneyAC.state === "suspended") { try { _moneyAC.resume(); } catch (e) {} }
     return _moneyAC;
   }
@@ -529,7 +529,7 @@ window.StemLab = window.StemLab || {
             payload: _safeAssignPlain({ severity: 'high' }, l1Buf || {}, { toolId: 'moneyMath', source: src, layer: 'L1', context: norm.slice(0, 100), aiGenerated: false })
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[MoneyMath] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: scanForCrisis (SelHub / __alloShared / window) checking triggered || isCrisis
     try {
@@ -638,17 +638,17 @@ window.StemLab = window.StemLab || {
           return v;
         }
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[MoneyMath] crisis tier storage read failed:', (e && e.name) || 'Error'); }
     return '';
   }
   function _moneyWritePersistedCrisis(profileId, tier) {
     var k = _moneyCrisisStorageKey(profileId);
     if (tier === 'critical' || tier === 'high') {
       _moneyMemCrisisTier[k] = tier;
-      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (_) {}
+      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (e) { console.warn('[MoneyMath] crisis tier storage write failed:', (e && e.name) || 'Error'); }
     } else {
       delete _moneyMemCrisisTier[k];
-      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (_) {}
+      try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (e) { console.warn('[MoneyMath] crisis tier storage remove failed:', (e && e.name) || 'Error'); }
     }
   }
   function _moneyClearPersistedCrisis(profileId) {
@@ -671,13 +671,13 @@ window.StemLab = window.StemLab || {
         _moneyMemXpLocks[k] = true;
         return true;
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[MoneyMath] XP lock storage read failed:', (e && e.name) || 'Error'); }
     return false;
   }
   function _moneyMarkW42XpLock(profileId, labId, setLabToolData) {
     var k = _moneyW42XpKey(profileId, labId);
     _moneyMemXpLocks[k] = true;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (e) { console.warn('[MoneyMath] XP lock storage write failed:', (e && e.name) || 'Error'); }
     if (typeof setLabToolData === 'function') {
       setLabToolData(function (prev) {
         var cur = _safeAssignPlain(prev && prev.moneyMath);
@@ -1477,7 +1477,7 @@ window.StemLab = window.StemLab || {
               if (typeof onSafetyFlagRef.current === 'function') {
                 try {
                   onSafetyFlagRef.current(w42CrisisPayloadRef.current || { toolId: 'moneyMath', severity: 'critical', source: 'stem_money', aiGenerated: false });
-                } catch (_) {}
+                } catch (e) { console.warn('[MoneyMath] safety flag callback failed:', (e && e.name) || 'Error'); }
               }
             }, [w42CrisisSig, activeProfileId, allDraftsEmpty]);
 

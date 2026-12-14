@@ -21,6 +21,7 @@ import fs from 'node:fs';
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
 import { readFileSync as readSourceFile } from './helpers/host_source.js';
 import path from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const root = process.cwd();
 const read = (p) => readSourceFile(path.join(root, p), 'utf8');
@@ -33,9 +34,7 @@ const sidebar = read('view_sidebar_panels_source.jsx');
 const fluency = read('math_fluency_module.js');
 
 const commandBlock = (id) => {
-  const at = commands.indexOf(`{ id: '${id}'`);
-  expect(at, `command ${id} is registered`).toBeGreaterThan(-1);
-  return commands.slice(at, commands.indexOf('\n', at));
+  return sliceBetween(commands, `{ id: '${id}'`, '\n', { file: 'allo_commands_source.jsx', label: `command ${id}` });
 };
 
 describe('the commands exist', () => {
@@ -63,15 +62,16 @@ describe('the commands exist', () => {
   it('is grouped, or the palette lists it without a heading', () => {
     // tests/allo_commands.test.js enforces this for the whole registry; pinned
     // here too because it is the half of "add a command" that is easy to miss.
-    const groups = commands.slice(commands.indexOf('const CMD_GROUP = {'));
-    expect(groups.slice(0, groups.indexOf('\n};'))).toContain("open_math_fluency:'tools'");
-    expect(groups.slice(0, groups.indexOf('\n};'))).toContain("open_fluency_maze:'tools'");
+    const groups = sliceBetween(commands, 'const CMD_GROUP = {', '\n};', { file: 'allo_commands_source.jsx' });
+    expect(groups).toContain("open_math_fluency:'tools'");
+    expect(groups).toContain("open_fluency_maze:'tools'");
   });
 
   it('offers before acting, because both ids start with open_', () => {
     // L7's policy: commandChangesScreen() returns true for /^open_/, so these are
     // confirmed rather than executed on the spot. That is correct for a timed probe.
-    const re = anti.length && commands.slice(commands.indexOf('const SCREEN_CHANGING_COMMAND_RE'), commands.indexOf('const SCREEN_CHANGING_COMMAND_RE') + 200);
+    const reAt = indexOfOrThrow(commands, 'const SCREEN_CHANGING_COMMAND_RE', { file: 'allo_commands_source.jsx' });
+    const re = anti.length && commands.slice(reAt, reAt + 200);
     expect(re).toContain('^(?:open_');
     const pattern = /^(?:open_|go_|generate_)/;
     expect(pattern.test('open_math_fluency')).toBe(true);
@@ -98,8 +98,7 @@ describe('the commands actually reach the panel', () => {
   });
 
   it('sets the exact mathMode strings the sidebar tests for', () => {
-    const at = anti.indexOf('openMathFluency: () => {');
-    const probe = anti.slice(at, anti.indexOf('openHistory:', at));
+    const probe = sliceBetween(anti, 'openMathFluency: () => {', 'openHistory:', { file: 'AlloFlowANTI.txt' });
     expect(probe).toContain("setMathMode('Fluency Probes')");
     expect(probe).toContain("setMathMode('Fluency Maze')");
     // The other side of that contract. If either string drifts, the command opens
@@ -109,8 +108,7 @@ describe('the commands actually reach the panel', () => {
   });
 
   it('expands the Math accordion, or the panel stays collapsed and invisible', () => {
-    const at = anti.indexOf('openMathFluency: () => {');
-    const probe = anti.slice(at, anti.indexOf('openHistory:', at));
+    const probe = sliceBetween(anti, 'openMathFluency: () => {', 'openHistory:', { file: 'AlloFlowANTI.txt' });
     expect(probe).toContain("setExpandedTools(prev => prev.includes('math') ? prev : ['math', ...prev])");
     expect(probe).toContain("setActiveSidebarTab('create')");
     // The accordion really is driven by expandedTools, and the scroll target exists.

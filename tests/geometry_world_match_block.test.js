@@ -1,10 +1,11 @@
 import {afterEach,beforeAll,describe,expect,it,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
+import {sliceBetween} from './helpers/anchored_slice.js';
 
 const source=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8').replace(/\r\n/g,'\n');
-function section(startMarker,endMarker){const start=source.indexOf(startMarker),end=source.indexOf(endMarker,start);if(start<0||end<start)throw Error('Missing source section '+startMarker);return source.slice(start,end);}
-function engineFunction(name){const start=source.indexOf('        engine.'+name+' = function('),endMark='\n        };';if(start<0)throw Error('Missing engine function '+name);return source.slice(start,source.indexOf(endMark,start)+endMark.length);}
-function catalog(name){const start=source.indexOf('  var '+name+' ='),end=source.indexOf('\n  ];',start)+5;return new Function(source.slice(start,end)+'\nreturn '+name+';')();}
+function section(startMarker,endMarker){return sliceBetween(source,startMarker,endMarker,{file:'stem_lab/stem_tool_geometryworld.js',label:startMarker});}
+function engineFunction(name){return sliceBetween(source,'        engine.'+name+' = function(','\n        };',{file:'stem_lab/stem_tool_geometryworld.js',label:'engine.'+name,includeEnd:true});}
+function catalog(name){return new Function(sliceBetween(source,'  var '+name+' =','\n  ];',{file:'stem_lab/stem_tool_geometryworld.js',label:name,includeEnd:true})+'\nreturn '+name+';')();}
 const BLOCK_TYPES=catalog('BLOCK_TYPES'),BLOCK_SHAPES=catalog('BLOCK_SHAPES');
 let THREE,makeShape,builder;
 const cleanups=[];

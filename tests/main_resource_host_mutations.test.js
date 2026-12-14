@@ -1,14 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Evaluate the actual host callbacks with controlled state and deferred AI calls.
 // This catches integration regressions without duplicating their implementation.
 const source = readFileSync('AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
 function actual(name, end, scope) {
-  const start = source.indexOf('  const ' + name + ' =');
-  const finish = source.indexOf(end, start);
-  if (start < 0 || finish < 0) throw new Error('Missing host callback boundary: ' + name);
-  return new Function(...Object.keys(scope), source.slice(start, finish) + '\nreturn ' + name + ';')(...Object.values(scope));
+  const body = sliceBetween(source, '  const ' + name + ' =', end, { file: 'AlloFlowANTI.txt', label: name });
+  return new Function(...Object.keys(scope), body + '\nreturn ' + name + ';')(...Object.values(scope));
 }
 // Since wave 3 (c7514f5a5, 2026-09-13) ANTI keeps only a one-line shim for several of these
 // callbacks; their bodies run inside createHostHandlers(__d) in host_handlers_source.jsx and read
@@ -100,9 +99,8 @@ function extensionHost(h) {
     })
   };
 }
-const ownedStart = source.indexOf('function _alloBeginOwnedAsync(');
-const ownedEnd = source.indexOf('async function _loadTranslationGlossary(', ownedStart);
-const owned = new Function(source.slice(ownedStart, ownedEnd) + '\nreturn {_alloBeginOwnedAsync,_alloOwnedAsyncIsCurrent,_alloInvalidateOwnedAsync};')();
+const ownedSrc = sliceBetween(source, 'function _alloBeginOwnedAsync(', 'async function _loadTranslationGlossary(', { file: 'AlloFlowANTI.txt' });
+const owned = new Function(ownedSrc + '\nreturn {_alloBeginOwnedAsync,_alloOwnedAsyncIsCurrent,_alloInvalidateOwnedAsync};')();
 function sortResource() {
   return { id: 'sort-a', type: 'concept-sort', data: {
     categories: [{ id: 'category-a', label: 'Solids' }],
@@ -434,9 +432,9 @@ describe('main resource host: learner studio boundaries and Notebook wiring', ()
   const entries = () => kinds.map((type, index) => ({ id: 'studio-' + index, type, data: { notes: 'PRIVATE template notes' } }));
   const quiz = { id: 'quiz', type: 'quiz', data: [] };
   function notebookHistory(history, isTeacherMode = false, studio = null, studentResponses = {}) {
-    const begin = source.indexOf('history: history.map(item => {', source.indexOf('{showNotebook &&'));
-    const end = source.indexOf('onSelectEntry:', begin);
-    if (begin < 0 || end < 0) throw new Error('Notebook history mapping boundary missing');
+    const showAt = indexOfOrThrow(source, '{showNotebook &&', { file: 'AlloFlowANTI.txt' });
+    const begin = indexOfOrThrow(source, 'history: history.map(item => {', { file: 'AlloFlowANTI.txt', from: showAt });
+    const end = indexOfOrThrow(source, 'onSelectEntry:', { file: 'AlloFlowANTI.txt', from: begin });
     const expression = source.slice(begin + 'history: '.length, end).trim().replace(/,\s*$/, '');
     return new Function('history', 'window', 'isTeacherMode', 'studentResponses', 'return ' + expression)(history, { AlloModules: { StudioResponse: studio } }, isTeacherMode, studentResponses);
   }

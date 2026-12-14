@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 describe('Aquaculture Lab 3D farm accessibility contract', () => {
   it('keeps the canonical tool and desktop deployment mirror byte-identical', () => {
@@ -251,13 +252,9 @@ describe('Aquaculture Lab 3D farm accessibility contract', () => {
   });
   it('keeps every registered aquaculture topic mapped to exactly one renderer', () => {
     const source = readFileSync(resolve(process.cwd(), 'stem_lab/stem_tool_aquaculture.js'), 'utf8');
-    const registryStart = source.indexOf('var TAB_GROUPS = [');
-    const registryEnd = source.indexOf('function getTopicLocation', registryStart);
-    const registry = source.slice(registryStart, registryEnd);
+    const registry = sliceBetween(source, 'var TAB_GROUPS = [', 'function getTopicLocation', { file: 'stem_lab/stem_tool_aquaculture.js', label: 'TAB_GROUPS' });
     const topicIds = [...registry.matchAll(/\{ id: '([^']+)', label: '[^']+' \}/g)].map((match) => match[1]);
-    const routerStart = source.indexOf("tab === 'home' ? homeTab()");
-    const routerEnd = source.indexOf("h('div', null, 'Unknown tab')));", routerStart);
-    const router = source.slice(routerStart, routerEnd);
+    const router = sliceBetween(source, "tab === 'home' ? homeTab()", "h('div', null, 'Unknown tab')));", { file: 'stem_lab/stem_tool_aquaculture.js', label: 'topic router' });
     const routeIds = [...router.matchAll(/tab === '([^']+)'/g)].map((match) => match[1]);
     expect(topicIds).toHaveLength(142);
     expect(new Set(topicIds).size).toBe(topicIds.length);

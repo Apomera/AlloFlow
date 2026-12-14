@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it, beforeAll, afterEach, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 // PT_TEST_SOURCE: see platetectonics_boundary_model.test.js.
 const SRC = process.env.PT_TEST_SOURCE || 'stem_lab/stem_tool_platetectonics.js';
@@ -815,9 +816,9 @@ describe('research points: an award cannot be counted twice', () => {
   // Keep the updater's purity contract alongside the behavioral checks above.
   it('computes points and the earned list from live state, not the closure', () => {
     const source = read(SRC);
-    const start = source.indexOf('function checkChallenges()');
+    const start = indexOfOrThrow(source, 'function checkChallenges()');
     expect(start).toBeGreaterThan(-1);
-    const body = source.slice(start, source.indexOf('// Track tab views automatically.', start));
+    const body = source.slice(start, indexOfOrThrow(source, '// Track tab views automatically.', { from: start }));
 
     // Read-modify-write must start from `cur`, the state React hands the updater.
     // Type-guarded now (`|| []` admitted a truthy non-array, and .slice threw);
@@ -837,8 +838,8 @@ describe('research points: an award cannot be counted twice', () => {
     // React may invoke an updater more than once. A toast or a sound raised in
     // there would replay for a single win, so both must happen outside it.
     const source = read(SRC);
-    const start = source.indexOf('function checkChallenges()');
-    const body = source.slice(start, source.indexOf('// Track tab views automatically.', start));
+    const start = indexOfOrThrow(source, 'function checkChallenges()');
+    const body = source.slice(start, indexOfOrThrow(source, '// Track tab views automatically.', { from: start }));
     const updaterStart = body.indexOf('updFn(function(cur)');
     const updaterEnd = body.indexOf('// Notify only after', updaterStart);
     expect(updaterEnd).toBeGreaterThan(updaterStart);
@@ -1265,16 +1266,16 @@ describe('Plate Boundary Simulator: the quake log reads the slab dip off the dat
     // Keep the original coordinate/depth recording and bounded history checks.
     expect(text).toMatch(/patch\.qlog = liveLog\.concat\(\[\{ x: Math\.round\(distKm\), z: Math\.round\(depthKm\), m: Math\.round\(magnitude \* 10\) \/ 10 \}\]\)\.slice\(-200\);/);
     // Reset now also initializes rate provenance for the guided comparison.
-    const reset = text.slice(text.indexOf('function reset(clearSavedSample) {'), text.indexOf('var info = BOUNDARY[s.mode];'));
+    const reset = sliceBetween(text, 'function reset(clearSavedSample) {', 'var info = BOUNDARY[s.mode];');
     expect(reset).toMatch(/qlog: \[\], dipLocked: false, dipSample: null, dipRestored: false, qlogRestored: false,/);
     expect(reset).toMatch(/depthRunRate: sRef\.current\.rate, depthRunRateConstant: true \}\);/);
   });
 
   it('fits only the deep quakes, through the boundary, and asks for a guess first', () => {
     const text = read(SRC);
-    const i = text.indexOf('var deep = log.filter(function (q) { return q.z >= 70; });');
+    const i = indexOfOrThrow(text, 'var deep = log.filter(function (q) { return q.z >= 70; });');
     expect(i).toBeGreaterThan(-1);
-    const blk = text.slice(i, text.indexOf('// Educational cards', i));
+    const blk = text.slice(i, indexOfOrThrow(text, '// Educational cards', { from: i }));
     expect(blk).toMatch(/fitDip = Math\.atan\(sxz \/ sxx\) \* 180 \/ Math\.PI/);
     expect(blk).toMatch(/s\.dipLocked && fitDip != null/);
     expect(blk).toMatch(/var canLock = s\.mode === 'convergent' && deep\.length >= \d+;/);
@@ -1500,7 +1501,7 @@ describe("Maine's plate tectonic story", () => {
 
   it('translates the Maine site notes', () => {
     const text = read(SRC);
-    const blk = text.slice(text.indexOf('var MAINE_GEO = ['), text.indexOf('];', text.indexOf('var MAINE_GEO = [')));
+    const blk = sliceBetween(text, 'var MAINE_GEO = [', '];');
     expect(blk).not.toMatch(/notes: "/);
     expect((blk.match(/notes: __alloT\('stem\.platetectonics\.maine_note_\d+'/g) || []).length).toBe(30);
   });
@@ -1610,7 +1611,7 @@ describe('Fossils tab: evidence, not only a list', () => {
 
   it('translates every fossil note and era, and fixes the names that taught the wrong thing', () => {
     const text = read(SRC);
-    const blk = text.slice(text.indexOf('var FOSSIL_DB = ['), text.indexOf('];', text.indexOf('var FOSSIL_DB = [')));
+    const blk = sliceBetween(text, 'var FOSSIL_DB = [', '];');
     expect(blk).not.toMatch(/notes: "/);
     expect(blk).not.toMatch(/era: "/);
     expect((blk.match(/notes: __alloT\('stem\.platetectonics\.fossil_note_\d+'/g) || []).length).toBe(40);
@@ -1762,7 +1763,7 @@ describe('Quiz: grades 3-5 get their own bank', () => {
     expect(a).toBeGreaterThan(-1);
     const b = text.indexOf('\n          ]);', a);
     // eslint-disable-next-line no-new-func
-    return new Function('__alloT', 'return (' + text.slice(text.indexOf('[', a), b + 12) + ')')((k, fb) => fb);
+    return new Function('__alloT', 'return (' + text.slice(indexOfOrThrow(text, '[', { from: a }), b + 12) + ')')((k, fb) => fb);
   };
 
   it('shows a 4th grader the plainer bank and a 10th grader the main one', () => {

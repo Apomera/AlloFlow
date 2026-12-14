@@ -1,19 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const read = (path) => readFileSync(resolve(process.cwd(), path), 'utf8');
-const moduleSource = read('student_analytics_module.js');
+const FILE = 'student_analytics_module.js';
+const moduleSource = read(FILE);
 const banks = JSON.parse(read('psychometric_probes.json')).BENCHMARK_PROBE_BANKS;
 
 function loadFinalizer() {
-  const start = moduleSource.indexOf('const finalizeWordSoundsProbeForm =');
-  const end = moduleSource.indexOf('\n  try {', start);
-  expect(start).toBeGreaterThanOrEqual(0);
-  expect(end).toBeGreaterThan(start);
+  const fnSrc = sliceBetween(moduleSource, 'const finalizeWordSoundsProbeForm =', '\n  try {', { file: FILE });
 
   return new Function(`
-    ${moduleSource.slice(start, end)}
+    ${fnSrc}
     return finalizeWordSoundsProbeForm;
   `)();
 }
@@ -83,11 +82,7 @@ describe('Assessment Center fixed Word Sounds forms', () => {
   });
 
   it('passes the selected form and complete fixed configuration through the host callbacks', () => {
-    const start = moduleSource.indexOf('const launchBenchmarkProbe');
-    const end = moduleSource.indexOf('const launchScreeningSession', start);
-    expect(start).toBeGreaterThanOrEqual(0);
-    expect(end).toBeGreaterThan(start);
-    const launcher = moduleSource.slice(start, end);
+    const launcher = sliceBetween(moduleSource, 'const launchBenchmarkProbe', 'const launchScreeningSession', { file: FILE });
 
     expect(launcher).toContain('finalizeWordSoundsProbeForm(probeWords, grade, activity, form)');
     expect(launcher).toContain('setProbeForm(probeConfig.form)');
@@ -99,11 +94,7 @@ describe('Assessment Center fixed Word Sounds forms', () => {
   });
 
   it('uses the Word Sounds form callback for literacy without mutating math form state', () => {
-    const start = moduleSource.indexOf("t('probes.benchmark_battery')");
-    const end = moduleSource.indexOf("t('probes.math_fluency')", start);
-    expect(start).toBeGreaterThanOrEqual(0);
-    expect(end).toBeGreaterThan(start);
-    const literacy = moduleSource.slice(start, end);
+    const literacy = sliceBetween(moduleSource, "t('probes.benchmark_battery')", "t('probes.math_fluency')", { file: FILE });
 
     expect(literacy).toContain('value: wordSoundsProbeForm');
     expect(literacy).toContain('setProbeForm(e.target.value)');

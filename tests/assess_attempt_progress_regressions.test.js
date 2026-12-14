@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('view_quiz_source.jsx', 'utf8');
-const start = source.indexOf('function _quizQuestionAnswered(');
-const end = source.indexOf('function _quizAttemptStorageKey(', start);
-if (start < 0 || end < 0) throw new Error('Assess progress helpers not found');
-const { answered, progress, hasResponse } = new Function(source.slice(start, end) + '\nreturn { answered: _quizQuestionAnswered, progress: _quizBuildAttemptProgress, hasResponse: _quizQuestionHasResponse };')();
-const answerStart = source.indexOf('function _quizAttemptAnswer(');
-const answerEnd = source.indexOf('function AssessmentAttemptFeedback(', answerStart);
-if (answerStart < 0 || answerEnd < 0) throw new Error('Assess attempt response helpers not found');
-const { attemptAnswer, snapshot } = new Function('_quizQuestionAnswered', '_quizQuestionHasResponse', '_quizGradedCopy', source.slice(answerStart, answerEnd) + '\nreturn { attemptAnswer: _quizAttemptAnswer, snapshot: _quizResponseSnapshot };')(answered, hasResponse, (key, fallback) => fallback);
+const progressSource = sliceBetween(source, 'function _quizQuestionAnswered(', 'function _quizAttemptStorageKey(', { file: 'view_quiz_source.jsx', label: '_quizQuestionAnswered.._quizAttemptStorageKey' });
+const { answered, progress, hasResponse } = new Function(progressSource + '\nreturn { answered: _quizQuestionAnswered, progress: _quizBuildAttemptProgress, hasResponse: _quizQuestionHasResponse };')();
+const answerSource = sliceBetween(source, 'function _quizAttemptAnswer(', 'function AssessmentAttemptFeedback(', { file: 'view_quiz_source.jsx', label: '_quizAttemptAnswer..AssessmentAttemptFeedback' });
+const { attemptAnswer, snapshot } = new Function('_quizQuestionAnswered', '_quizQuestionHasResponse', '_quizGradedCopy', answerSource + '\nreturn { attemptAnswer: _quizAttemptAnswer, snapshot: _quizResponseSnapshot };')(answered, hasResponse, (key, fallback) => fallback);
 const gradingWindow = { AlloModules: {} };
 new Function('window', readFileSync('quiz_live_aggregators.js', 'utf8'))(gradingWindow);
 const aggregators = gradingWindow.AlloModules.QuizLiveAggregators;

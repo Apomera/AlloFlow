@@ -4,6 +4,7 @@ import { createHash, webcrypto } from 'node:crypto';
 import { File } from 'node:buffer';
 import JSZip from 'jszip';
 import { React, ReactDOMClient, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const apps = [];
@@ -17,7 +18,7 @@ beforeAll(() => {
   THREE = {};
   new Function('exports','module',readFileSync('vendor/three-r128/three.min.js','utf8'))(THREE,{exports:THREE});
   const core = readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
-  makeShape = new Function('window',core.slice(core.indexOf('  function createShapeGeometry('),core.indexOf('  // Format fractional volume for display'))+'\nreturn createShapeGeometry;')({THREE});
+  makeShape = new Function('window',sliceBetween(core,'  function createShapeGeometry(','  // Format fractional volume for display',{file:'stem_lab/stem_tool_geometryworld.js'})+'\nreturn createShapeGeometry;')({THREE});
 });
 beforeEach(() => {
   const lab = resetStemLab();lab.registerTool('geometryWorld',{render(){}});
@@ -234,10 +235,10 @@ describe('initial revision report focus across the actual STEM plugin-child tran
  let hostEffect,modalEffect,bridgeFactory,setterFactory,frames,nextFrame,revisionApps=[];
  beforeAll(()=>{
   const source=readFileSync('stem_lab/stem_lab_module.js','utf8').replace(/\r\n/g,'\n');
-  const focusStart=source.indexOf('      var _previousStemToolRef = React.useRef(null);'),focusEnd=source.indexOf('      React.useEffect(function () {\n        if (!stemLabTool) return;',focusStart);
-  const modalStart=source.indexOf('      var _stemOpenerRef = React.useRef(null);');
-  const bridgeStart=source.indexOf('            if (!window.__stemPluginComponents) window.__stemPluginComponents = {};'),bridgeEnd=source.indexOf('            // The deferred setState bridge',bridgeStart);
-  const setterStart=source.indexOf('          var _renderingFlag = { current: false };'),setterEnd=source.indexOf('          var _safeSetStemLabTab =',setterStart);
+  const focusStart=indexOfOrThrow(source,'      var _previousStemToolRef = React.useRef(null);',{file:'stem_lab/stem_lab_module.js'}),focusEnd=indexOfOrThrow(source,'      React.useEffect(function () {\n        if (!stemLabTool) return;',{from:focusStart,file:'stem_lab/stem_lab_module.js'});
+  const modalStart=indexOfOrThrow(source,'      var _stemOpenerRef = React.useRef(null);',{file:'stem_lab/stem_lab_module.js'});
+  const bridgeStart=indexOfOrThrow(source,'            if (!window.__stemPluginComponents) window.__stemPluginComponents = {};',{file:'stem_lab/stem_lab_module.js'}),bridgeEnd=indexOfOrThrow(source,'            // The deferred setState bridge',{from:bridgeStart,file:'stem_lab/stem_lab_module.js'});
+  const setterStart=indexOfOrThrow(source,'          var _renderingFlag = { current: false };',{file:'stem_lab/stem_lab_module.js'}),setterEnd=indexOfOrThrow(source,'          var _safeSetStemLabTab =',{from:setterStart,file:'stem_lab/stem_lab_module.js'});
   for(const index of [focusStart,focusEnd,modalStart,bridgeStart,bridgeEnd,setterStart,setterEnd])expect(index).toBeGreaterThan(0);
   hostEffect=new Function('React','_stemDialogRef','stemLabTool',source.slice(focusStart,focusEnd));
   modalEffect=new Function('React','_stemDialogRef',source.slice(modalStart,focusStart));

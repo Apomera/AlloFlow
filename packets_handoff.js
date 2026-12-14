@@ -168,18 +168,25 @@
     }
     return bytes && typeof bytes.byteLength === 'number' ? bytes : null;
   }
+  function isOfflineOnlyDoc(doc) {
+    var d = doc || (typeof document !== 'undefined' ? document : null);
+    var m = d && typeof d.querySelector === 'function' ? d.querySelector('meta[name="alloflow-offline-only"]') : null;
+    return !!(m && String(m.getAttribute('content') || '').trim() === '1');
+  }
   function sendToDrive(file) {
+    if (isOfflineOnlyDoc()) return Promise.reject(new Error('Send to Google Drive is disabled on this air-gapped offline site.'));
     var name = String((file && file.name) || 'packet.html').slice(0, 160);
     var bytes = normalizeTransferBytes(file && file.bytes);
     if (!bytes) return Promise.reject(new Error('There is no file to send to Google Drive.'));
     return api.redirect({ name: name, bytes: bytes }, 'packets-drive.html', '#deliver-file');
   }
   function mountSendToDriveButton(container, getFile, options) {
-    if (!container || typeof getFile !== 'function' || typeof document === 'undefined') return null;
+    if (!container || typeof getFile !== 'function') return null;
+    var doc = container.ownerDocument || (typeof document !== 'undefined' ? document : null);
+    if (!doc || isOfflineOnlyDoc(doc)) return null;
     var existing = container.querySelector('[data-send-to-drive]');
     if (existing) return existing;
     var opts = options && typeof options === 'object' ? options : {};
-    var doc = container.ownerDocument || document;
     var btn = doc.createElement('button');
     btn.type = 'button';
     btn.className = opts.className || 'btn btn-text btn-small';
@@ -232,7 +239,7 @@
     if (!container || typeof onCodes !== 'function') return null;
     var doc = container.ownerDocument || (typeof document !== 'undefined' ? document : null);
     var win = (doc && doc.defaultView) || root;
-    if (!doc || !win || !win.location) return null;
+    if (!doc || !win || !win.location || isOfflineOnlyDoc(doc)) return null;
     var proto = String(win.location.protocol || '');
     var host = String(win.location.hostname || '');
     var okOrigin = proto === 'https:' || (proto === 'http:' && /^(?:localhost|127\.0\.0\.1|\[::1\])$/i.test(host));
@@ -2109,6 +2116,14 @@
     action('Select all', actions, function () { markAll(true); });
     action('Clear selection', actions, function () { markAll(false); });
     action('Cancel', actions, function () { finish(); pick.focus(); });
+    picker.addEventListener('keydown', function (ev) {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape' && !picker.hidden) {
+        ev.preventDefault();
+        finish();
+        pick.focus();
+      }
+    });
     grid.addEventListener('change', countPicked);
     function begin() {
       if (!picker.hidden) { finish(); return; }
@@ -2612,11 +2627,15 @@
         upBtn.setAttribute('aria-label', 'Move ' + cfg.itemLabel.toLowerCase() + ' ' + (rIdx + 1) + ' up');
         upBtn.addEventListener('click', function () {
           if (rIdx <= 0) return;
-          var tmp = rows[rIdx - 1];
-          rows[rIdx - 1] = rows[rIdx];
+          var targetIdx = rIdx - 1;
+          var tmp = rows[targetIdx];
+          rows[targetIdx] = rows[rIdx];
           rows[rIdx] = tmp;
           commit();
           render();
+          var cardNow = listEl.querySelector('[data-pipe-row="' + targetIdx + '"]');
+          var nextFocus = cardNow && (cardNow.querySelector('.pipe-card-actions button:nth-child(1):not([disabled])') || cardNow.querySelector('.pipe-card-actions button:nth-child(2):not([disabled])'));
+          if (nextFocus && typeof nextFocus.focus === 'function') { try { nextFocus.focus(); } catch (_) {} }
         });
 
         var dnBtn = mk('button', 'btn btn-text btn-small', 'Down');
@@ -2625,11 +2644,15 @@
         dnBtn.setAttribute('aria-label', 'Move ' + cfg.itemLabel.toLowerCase() + ' ' + (rIdx + 1) + ' down');
         dnBtn.addEventListener('click', function () {
           if (rIdx >= rows.length - 1) return;
-          var tmp = rows[rIdx + 1];
-          rows[rIdx + 1] = rows[rIdx];
+          var targetIdx = rIdx + 1;
+          var tmp = rows[targetIdx];
+          rows[targetIdx] = rows[rIdx];
           rows[rIdx] = tmp;
           commit();
           render();
+          var cardNow = listEl.querySelector('[data-pipe-row="' + targetIdx + '"]');
+          var nextFocus = cardNow && (cardNow.querySelector('.pipe-card-actions button:nth-child(2):not([disabled])') || cardNow.querySelector('.pipe-card-actions button:nth-child(1):not([disabled])'));
+          if (nextFocus && typeof nextFocus.focus === 'function') { try { nextFocus.focus(); } catch (_) {} }
         });
 
         var rmBtn = mk('button', 'btn btn-text btn-small', 'Remove');
@@ -2641,6 +2664,10 @@
           rows.splice(rIdx, 1);
           commit();
           render();
+          var targetIdx = Math.min(rIdx, rows.length - 1);
+          var cardNow = targetIdx >= 0 ? listEl.querySelector('[data-pipe-row="' + targetIdx + '"]') : null;
+          var nextFocus = (cardNow && (cardNow.querySelector('.pipe-card-actions button:nth-child(3):not([disabled])') || cardNow.querySelector('input'))) || addBtn;
+          if (nextFocus && typeof nextFocus.focus === 'function') { try { nextFocus.focus(); } catch (_) {} }
         });
 
         actions.appendChild(upBtn);
@@ -4478,7 +4505,31 @@
     return p;
   }
 
-  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, sendToDrive: sendToDrive, mountSendToDriveButton: mountSendToDriveButton, mountClassroomRosterButton: mountClassroomRosterButton, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, formatFamilySummaryLines: formatFamilySummaryLines, FAMILY_SUMMARY_COPY: FAMILY_SUMMARY_COPY, BILINGUAL_PRINT_DIRECTIONS: BILINGUAL_PRINT_DIRECTIONS, BILINGUAL_PRINT_DIRECTIONS_CSS: BILINGUAL_PRINT_DIRECTIONS_CSS, renderBilingualDirectionsHtml: renderBilingualDirectionsHtml, buildBundleReadme: buildBundleReadme, buildManipulativeDiScriptHtml: buildManipulativeDiScriptHtml, buildQuickNamingMathDiScriptHtml: buildQuickNamingMathDiScriptHtml, buildStemMathDiScriptHtml: buildStemMathDiScriptHtml, buildLifeSkillsMathDiScriptHtml: buildLifeSkillsMathDiScriptHtml, buildAacPartnerScriptHtml: buildAacPartnerScriptHtml, buildSelCoachingScriptHtml: buildSelCoachingScriptHtml, buildCompileDiScriptHtml: buildCompileDiScriptHtml, buildPackDiScriptHtml: buildPackDiScriptHtml, getBilingualFamilyDiCues: getBilingualFamilyDiCues, buildBilingualFamilyDiCueBlock: buildBilingualFamilyDiCueBlock, getDiGuides: getDiGuides, ensurePrintCards: ensurePrintCards, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
+  function buildHashHref(page, pairsOrFirst, extraPairs) {
+    var base = String(page || '');
+    if (Array.isArray(pairsOrFirst)) {
+      var parts = [];
+      pairsOrFirst.forEach(function (pair) {
+        if (!Array.isArray(pair) || pair.length < 2) return;
+        var k = String(pair[0] || '').trim();
+        var v = pair[1] == null ? '' : String(pair[1]);
+        if (!k) return;
+        parts.push(k + '=' + encodeURIComponent(v));
+      });
+      return parts.length ? base + '#' + parts.join('&') : base;
+    }
+    var out = base + encodeURIComponent(pairsOrFirst == null ? '' : String(pairsOrFirst));
+    (Array.isArray(extraPairs) ? extraPairs : []).forEach(function (pair) {
+      if (!Array.isArray(pair) || pair.length < 2) return;
+      var k = String(pair[0] || '').trim();
+      var v = pair[1] == null ? '' : String(pair[1]);
+      if (!k) return;
+      out += '&' + k + '=' + encodeURIComponent(v);
+    });
+    return out;
+  }
+
+  var api = { put: put, take: take, clear: clear, redirect: redirect, buildHashHref: buildHashHref, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, sendToDrive: sendToDrive, mountSendToDriveButton: mountSendToDriveButton, mountClassroomRosterButton: mountClassroomRosterButton, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, formatFamilySummaryLines: formatFamilySummaryLines, FAMILY_SUMMARY_COPY: FAMILY_SUMMARY_COPY, BILINGUAL_PRINT_DIRECTIONS: BILINGUAL_PRINT_DIRECTIONS, BILINGUAL_PRINT_DIRECTIONS_CSS: BILINGUAL_PRINT_DIRECTIONS_CSS, renderBilingualDirectionsHtml: renderBilingualDirectionsHtml, buildBundleReadme: buildBundleReadme, buildManipulativeDiScriptHtml: buildManipulativeDiScriptHtml, buildQuickNamingMathDiScriptHtml: buildQuickNamingMathDiScriptHtml, buildStemMathDiScriptHtml: buildStemMathDiScriptHtml, buildLifeSkillsMathDiScriptHtml: buildLifeSkillsMathDiScriptHtml, buildAacPartnerScriptHtml: buildAacPartnerScriptHtml, buildSelCoachingScriptHtml: buildSelCoachingScriptHtml, buildCompileDiScriptHtml: buildCompileDiScriptHtml, buildPackDiScriptHtml: buildPackDiScriptHtml, getBilingualFamilyDiCues: getBilingualFamilyDiCues, buildBilingualFamilyDiCueBlock: buildBilingualFamilyDiCueBlock, getDiGuides: getDiGuides, ensurePrintCards: ensurePrintCards, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
     classList: classList, mountClassList: mountClassList, openReturnPractice: openReturnPractice,
     showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
     LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };

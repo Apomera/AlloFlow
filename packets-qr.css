@@ -717,3 +717,17 @@ html.theme-contrast .qr-cam-box.is-hit .qr-video {
     scroll-behavior: auto !important;
   }
 }
+
+/* 2026-12-13 (Wave 29): Responsive wrapping & print hiding for QR Scan Desk literacy DI buttons. */
+.qr-row-di:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+@media print {
+  .qr-row-di {
+    display: none !important;
+  }
+}

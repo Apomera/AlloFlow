@@ -540,6 +540,16 @@ function _bridgeCopy(t, key, fallback) {
     return fallback;
   }
 }
+function tr(tFn, key, fallback, params) {
+  var out = _bridgeCopy(tFn, key, "");
+  if (!out) out = _alloW2T(key, fallback, params);
+  if (params && typeof params === "object" && typeof out === "string") {
+    Object.keys(params).forEach(function(name) {
+      out = out.split("{" + name + "}").join(String(params[name]));
+    });
+  }
+  return out;
+}
 function _useBridgeDialogFocus(open, onClose) {
   const dialogRef = React.useRef(null);
   const returnFocusRef = React.useRef(null);
@@ -1192,7 +1202,7 @@ function BridgeSendModal(props) {
           onClick: () => {
             const src = generatedContent?.data;
             if (!src) {
-              addToast(_bridgeCopy(t, "bridge.no_generated_content", "No generated content available. Create content first in Text Adaptation."), "warning");
+              addToast(tr(t, "bridge.no_generated_content", "No generated content available. Create content first in Text Adaptation."), "warning");
               return;
             }
             let text = "";
@@ -1203,7 +1213,7 @@ function BridgeSendModal(props) {
             else text = JSON.stringify(src).substring(0, 500);
             if (text) {
               setBridgeText(String(text));
-              addToast(_bridgeCopy(t, "bridge.loaded_generated_content", "Loaded current generated content"), "info");
+              addToast(tr(t, "bridge.loaded_generated_content", "Loaded current generated content"), "info");
             }
           },
           style: { background: "rgba(99,102,241,0.1)", border: "1px solid rgba(99,102,241,0.25)", borderRadius: "10px", minHeight: "44px", padding: "8px 14px", color: _bt.secondaryAccent, fontSize: "12px", fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", transition: "all 0.2s" }
@@ -1222,27 +1232,27 @@ function BridgeSendModal(props) {
             const file = e.target.files?.[0];
             if (!file) return;
             if (!/^image\/(?:png|jpe?g|webp|gif)$/i.test(String(file.type || ""))) {
-              addToast(_bridgeCopy(t, "bridge.select_image_file", "Please select an image file."), "warning");
+              addToast(tr(t, "bridge.select_image_file", "Please select an image file."), "warning");
               e.target.value = "";
               return;
             }
             if (file.size > 10 * 1024 * 1024) {
-              addToast(_bridgeCopy(t, "bridge.image_too_large", "Image too large (max 10MB)."), "warning");
+              addToast(tr(t, "bridge.image_too_large", "Image too large (max 10MB)."), "warning");
               e.target.value = "";
               return;
             }
             const reader = new FileReader();
             reader.onerror = () => {
-              addToast(_bridgeCopy(t, "bridge.select_image_file", "Please select an image file."), "warning");
+              addToast(tr(t, "bridge.select_image_file", "Please select an image file."), "warning");
             };
             reader.onload = (ev) => {
               const safeDataUrl = _bridgeSafeImageUrl(ev?.target?.result);
               if (!safeDataUrl) {
-                addToast(_bridgeCopy(t, "bridge.select_image_file", "Please select an image file."), "warning");
+                addToast(tr(t, "bridge.select_image_file", "Please select an image file."), "warning");
                 return;
               }
               setBridgeAttached({ url: safeDataUrl, name: String(file.name || "") });
-              addToast(_bridgeCopy(t, "bridge.image_attached", "Image attached:") + " " + file.name, "success");
+              addToast(tr(t, "bridge.image_attached", "Image attached:") + " " + file.name, "success");
             };
             reader.readAsDataURL(file);
             e.target.value = "";
@@ -1268,7 +1278,7 @@ function BridgeSendModal(props) {
           id: "bridge-remove-image-btn",
           onClick: () => {
             setBridgeAttached(null);
-            addToast(_bridgeCopy(t, "bridge.image_removed", "Image removed"), "info");
+            addToast(tr(t, "bridge.image_removed", "Image removed"), "info");
           },
           "aria-label": _bridgeCopy(t, "common.remove_attached_image", "Remove attached image"),
           style: { display: bridgeAttached ? "flex" : "none", minWidth: "44px", minHeight: "44px", background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.25)", borderRadius: "10px", padding: "8px 10px", color: _bt.dangerText, fontSize: "12px", fontWeight: 700, cursor: "pointer", alignItems: "center", justifyContent: "center", gap: "4px", transition: "all 0.2s" }
@@ -1281,11 +1291,11 @@ function BridgeSendModal(props) {
           onClick: () => {
             const safeGenUrl = _bridgeSafeImageUrl(generatedContent?.data?.imageUrl);
             if (!safeGenUrl) {
-              addToast(_bridgeCopy(t, "bridge.select_image_file", "Please select an image file."), "warning");
+              addToast(tr(t, "bridge.select_image_file", "Please select an image file."), "warning");
               return;
             }
             setBridgeAttached({ url: safeGenUrl, generated: true });
-            addToast(_bridgeCopy(t, "bridge.generated_image_attached", "Generated image attached"), "success");
+            addToast(tr(t, "bridge.generated_image_attached", "Generated image attached"), "success");
           },
           style: { background: "rgba(20,184,166,0.1)", border: "1px solid rgba(20,184,166,0.25)", borderRadius: "10px", minHeight: "44px", padding: "8px 14px", color: _bt.textAccent, fontSize: "12px", fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", gap: "6px", transition: "all 0.2s" }
         },
@@ -1539,7 +1549,7 @@ function BridgeSendModal(props) {
             e.stopPropagation();
             setBridgeText(String(msg.originalPrompt || msg.english || ""));
             setBridgeHistoryOpen(false);
-            addToast(_bridgeCopy(t, "bridge.loaded_prompt_history", "Loaded prompt from history"), "info");
+            addToast(tr(t, "bridge.loaded_prompt_history", "Loaded prompt from history"), "info");
           },
           title: t("common.re_use_this_prompt"),
           style: { background: "rgba(20,184,166,0.15)", border: "1px solid rgba(20,184,166,0.25)", color: _bt.textAccent, padding: "6px 10px", borderRadius: "8px", fontSize: "11px", fontWeight: 700, cursor: "pointer", transition: "all 0.2s", whiteSpace: "nowrap" }
@@ -1564,7 +1574,7 @@ function BridgeSendModal(props) {
             setBridgeHistory([]);
             setBridgeClearArmed(false);
             setBridgeHistoryOpen(false);
-            addToast(_bridgeCopy(t, "bridge.history_cleared", "History cleared"), "info");
+            addToast(tr(t, "bridge.history_cleared", "History cleared"), "info");
           },
           style: { background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.3)", color: _bt.dangerText, fontSize: "11px", fontWeight: 700, cursor: "pointer", padding: "4px 10px", minHeight: "44px", borderRadius: "8px" }
         },
@@ -1586,7 +1596,7 @@ function BridgeSendModal(props) {
             const restored = bridgeClearedHistory;
             setBridgeHistory((prev) => [...Array.isArray(prev) ? prev : [], ...restored].slice(0, 20));
             setBridgeClearedHistory(null);
-            addToast(_alloW2T("bridge.send_panel.history_restored", "History restored"), "info");
+            addToast(tr(t, "bridge.send_panel.history_restored", "History restored"), "info");
           },
           style: { background: "rgba(20,184,166,0.15)", border: "1px solid rgba(20,184,166,0.25)", color: _bt.textAccent, fontSize: "12px", fontWeight: 700, cursor: "pointer", padding: "6px 12px", minHeight: "44px", borderRadius: "8px" }
         },
@@ -1625,7 +1635,7 @@ function BridgeSendModal(props) {
             onClick: async () => {
               const bridgeSendText = String(bridgeText || "");
               if (!bridgeSendText.trim()) {
-                addToast(_bridgeCopy(t, "bridge.enter_text_to_send", "Please enter some text to send"), "warning");
+                addToast(tr(t, "bridge.enter_text_to_send", "Please enter some text to send"), "warning");
                 return;
               }
               const sendCrisis = _bridgeScreenCrisis(bridgeSendText);
@@ -1637,7 +1647,7 @@ function BridgeSendModal(props) {
               const _door = _bridgeAiDoor(t);
               const _useLocalTranslate = selectedMode === "translate" && _door && _door.disabled && typeof window !== "undefined" && window.AlloTranslate && typeof window.AlloTranslate.translate === "function";
               if (_door && _door.disabled && !_useLocalTranslate) {
-                addToast(_door.title || _bridgeCopy(t, "bridge.ai_setup_needed", "Needs AI setup"), "warning");
+                addToast(_door.title || tr(t, "bridge.ai_setup_needed", "Needs AI setup"), "warning");
                 return;
               }
               const selectedTarget = bridgeTarget || "all";
@@ -1780,12 +1790,12 @@ ${fencedTermPrompt}`);
                 if (delivery.status === "failed") {
                   bridgePendingRef.current = { core: bridgeCore, message: generatedMessage, imageDropped: !!deliveryImage.dropped };
                   setBridgeDelivery(delivery);
-                  addToast(_alloW2T("bridge.send_panel.delivery_failed_toast", "Bridge message generated, but NOT sent to students."), "error");
+                  addToast(tr(t, "bridge.send_panel.delivery_failed_toast", "Bridge message generated, but NOT sent to students."), "error");
                 } else {
                   setBridgeMessage(generatedMessage);
                   setBridgeSendOpen(false);
                   setBridgeText("");
-                  addToast(generatedText + " " + (delivery.status === "sent" ? _alloW2T("bridge.send_panel.delivery_sent", "Sent to the live session.") : _alloW2T("bridge.send_panel.delivery_local", "No live session is running, so it is shown here only.")) + (delivery.imageDropped ? " " + _alloW2T("bridge.send_panel.image_dropped", "Your image was too large to send, so students get the message without it.") : ""), delivery.imageDropped ? "warning" : "success");
+                  addToast(generatedText + " " + (delivery.status === "sent" ? tr(t, "bridge.send_panel.delivery_sent", "Sent to the live session.") : tr(t, "bridge.send_panel.delivery_local", "No live session is running, so it is shown here only.")) + (delivery.imageDropped ? " " + tr(t, "bridge.send_panel.image_dropped", "Your image was too large to send, so students get the message without it.") : ""), delivery.imageDropped ? "warning" : "success");
                   if (sendAutoplay && !_bridgeIsGlobalMuted()) {
                     scheduleBridgeTimer(async () => {
                       if (_bridgeIsGlobalMuted()) return;
@@ -1804,7 +1814,7 @@ ${fencedTermPrompt}`);
               } catch (err) {
                 console.error("[BRIDGE] Send failed:", err && err.message ? err.message : "send-failed");
                 warnLog("Bridge send failed:", err && err.message ? err.message : "send-failed");
-                addToast(_bridgeCopy(t, "bridge.send_failed", "Bridge send failed:") + " " + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), "error");
+                addToast(tr(t, "bridge.send_failed", "Bridge send failed:") + " " + (err && err.message ? err.message : tr(t, "bridge.ui.unknown_error", "Unknown error")), "error");
               } finally {
                 setBridgeSending(false);
               }
@@ -1867,7 +1877,7 @@ ${fencedTermPrompt}`);
             return;
           }
           if (!fromLang || !toLang) {
-            addToast(t("roster.bridge_f2f_pick_lang") || "Type the custom language name first", "warning");
+            addToast(tr(t, "roster.bridge_f2f_pick_lang", "Type the custom language name first"), "warning");
             return;
           }
           const msgId = Date.now();
@@ -1913,22 +1923,22 @@ ${fencedTermPrompt}`);
             }
           } catch (err) {
             setBridgeChatMessages((prev) => (Array.isArray(prev) ? prev : []).map((m) => m.id === msgId ? { ...m, translated: "[" + (t("roster.bridge_f2f_translate_failed") || "Translation failed") + "]", translating: false } : m));
-            addToast((t("roster.bridge_f2f_translate_failed") || "Translation failed") + ": " + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), "error");
+            addToast(tr(t, "roster.bridge_f2f_translate_failed", "Translation failed") + ": " + (err && err.message ? err.message : tr(t, "bridge.ui.unknown_error", "Unknown error")), "error");
           }
           setBridgeF2FTranslating(false);
         };
         const _startListening = (side, langCode, inputId, langName) => {
           if (!langCode) {
             if (langName) {
-              addToast((t("roster.bridge_f2f_no_speech_lang") || 'Speech recognition is not available for "{lang}". Type your message instead.').replace("{lang}", () => langName), "info");
+              addToast(tr(t, "roster.bridge_f2f_no_speech_lang", 'Speech recognition is not available for "{lang}". Type your message instead.', { lang: langName }), "info");
             } else {
-              addToast(t("roster.bridge_f2f_pick_lang") || "Type the custom language name first", "warning");
+              addToast(tr(t, "roster.bridge_f2f_pick_lang", "Type the custom language name first"), "warning");
             }
             return;
           }
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SR) {
-            addToast(t("roster.bridge_f2f_no_speech") || "Speech recognition not supported", "error");
+            addToast(tr(t, "roster.bridge_f2f_no_speech", "Speech recognition not supported"), "error");
             return;
           }
           if (bridgeF2FListening === side) {
@@ -1965,7 +1975,7 @@ ${fencedTermPrompt}`);
           } catch (startErr) {
             _bridgeActiveRec = null;
             setBridgeF2FListening(null);
-            addToast(t("roster.bridge_f2f_no_speech") || "Speech recognition not supported", "error");
+            addToast(tr(t, "roster.bridge_f2f_no_speech", "Speech recognition not supported"), "error");
           }
         };
         const _askAI = async (question) => {
@@ -1976,11 +1986,11 @@ ${fencedTermPrompt}`);
           }
           const _askDoor = _bridgeAiDoor(t);
           if (_askDoor && _askDoor.disabled) {
-            addToast(_askDoor.title || _bridgeCopy(t, "bridge.ai_setup_needed", "Needs AI setup"), "warning");
+            addToast(_askDoor.title || tr(t, "bridge.ai_setup_needed", "Needs AI setup"), "warning");
             return;
           }
           if (!_personALang || !_personBLang) {
-            addToast(t("roster.bridge_f2f_pick_lang") || "Type the custom language name first", "warning");
+            addToast(tr(t, "roster.bridge_f2f_pick_lang", "Type the custom language name first"), "warning");
             return;
           }
           const msgId = Date.now();
@@ -2017,13 +2027,13 @@ ${fencedTermPrompt}`);
             }
           } catch (err) {
             setBridgeChatMessages((prev) => (Array.isArray(prev) ? prev : []).map((m) => m.id === msgId ? { ...m, answer: "[" + (t("roster.bridge_ai_unavailable") || "AI unavailable right now") + "]", translating: false } : m));
-            addToast((t("roster.bridge_ai_unavailable") || "AI unavailable right now") + ": " + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), "error");
+            addToast(tr(t, "roster.bridge_ai_unavailable", "AI unavailable right now") + ": " + (err && err.message ? err.message : tr(t, "bridge.ui.unknown_error", "Unknown error")), "error");
           }
           setBridgeF2FTranslating(false);
         };
         const _exportTranscript = async () => {
           if (!safeBridgeChatMessages.length) {
-            addToast(t("roster.bridge_no_convo") || "Nothing to export yet", "info");
+            addToast(tr(t, "roster.bridge_no_convo", "Nothing to export yet"), "info");
             return;
           }
           const text = "Bridge conversation (" + _personALang + " / " + _personBLang + ")\n\n" + _bridgeTranscript(safeBridgeChatMessages, _personALang, _personBLang);
@@ -2057,9 +2067,9 @@ ${fencedTermPrompt}`);
             downloaded = false;
           }
           if (copied || downloaded) {
-            addToast(copied ? t("roster.bridge_exported") || "Conversation copied to clipboard" : t("roster.bridge_downloaded") || "Conversation downloaded", "success");
+            addToast(copied ? tr(t, "roster.bridge_exported", "Conversation copied to clipboard") : tr(t, "roster.bridge_downloaded", "Conversation downloaded"), "success");
           } else {
-            addToast(t("roster.bridge_copy_failed") || "Could not copy or download conversation.", "error");
+            addToast(tr(t, "roster.bridge_copy_failed", "Could not copy or download conversation."), "error");
           }
         };
         const _stagePhrase = (ph) => {
@@ -2083,11 +2093,11 @@ ${fencedTermPrompt}`);
           }
           const _genDoor = _bridgeAiDoor(t);
           if (_genDoor && _genDoor.disabled) {
-            addToast(_genDoor.title || _bridgeCopy(t, "bridge.ai_setup_needed", "Needs AI setup"), "warning");
+            addToast(_genDoor.title || tr(t, "bridge.ai_setup_needed", "Needs AI setup"), "warning");
             return;
           }
           if (!_personALang) {
-            addToast(t("roster.bridge_f2f_pick_lang") || "Type the custom language name first", "warning");
+            addToast(tr(t, "roster.bridge_f2f_pick_lang", "Type the custom language name first"), "warning");
             return;
           }
           setBridgeGenLoading(true);
@@ -2103,9 +2113,9 @@ ${fencedTermPrompt}`);
             if (!Array.isArray(arr)) arr = [];
             arr = arr.map((s) => String(s).trim()).filter(Boolean).slice(0, 8);
             setBridgeGenPhrases(arr);
-            if (!arr.length) addToast(t("roster.bridge_gen_none") || "No phrases generated. Try rephrasing.", "info");
+            if (!arr.length) addToast(tr(t, "roster.bridge_gen_none", "No phrases generated. Try rephrasing."), "info");
           } catch (err) {
-            addToast((t("roster.bridge_gen_failed") || "Could not generate phrases") + ": " + (err && err.message ? err.message : _alloW2T("bridge.ui.unknown_error", "Unknown error")), "error");
+            addToast(tr(t, "roster.bridge_gen_failed", "Could not generate phrases") + ": " + (err && err.message ? err.message : tr(t, "bridge.ui.unknown_error", "Unknown error")), "error");
           }
           setBridgeGenLoading(false);
         };
@@ -2330,22 +2340,22 @@ ${fencedTermPrompt}`);
               type: "button",
               onClick: async () => {
                 if (typeof window !== "undefined" && window.__alloOfflineOnly === true) {
-                  addToast(t("roster.bridge_ondevice_failed") || "Offline-only mode is active; cannot download translation models.", "warning");
+                  addToast(tr(t, "roster.bridge_ondevice_failed", "Offline-only mode is active; cannot download translation models."), "warning");
                   return;
                 }
-                addToast(t("roster.bridge_ondevice_loading") || "Loading on-device translation\u2026", "info");
+                addToast(tr(t, "roster.bridge_ondevice_loading", "Loading on-device translation\u2026"), "info");
                 try {
                   if (!window.AlloTranslate && window.__alloLoadPlugin) {
                     await window.__alloLoadPlugin("translate_loader.js");
                   }
                   if (window.AlloTranslate && window.AlloTranslate.supports(_personALang, _personBLang)) {
                     const ok = await window.AlloTranslate.preload(_personALang, _personBLang);
-                    addToast(ok ? t("roster.bridge_ondevice_ready") || "On-device translation on \u2014 this language pair now stays on your device." : t("roster.bridge_ondevice_pair_na") || "No on-device model for this pair yet; using the secure service.", ok ? "success" : "info");
+                    addToast(ok ? tr(t, "roster.bridge_ondevice_ready", "On-device translation on \u2014 this language pair now stays on your device.") : tr(t, "roster.bridge_ondevice_pair_na", "No on-device model for this pair yet; using the secure service."), ok ? "success" : "info");
                   } else {
-                    addToast(t("roster.bridge_ondevice_pair_na") || "On-device translation isn't available for this language pair yet; using the secure service.", "info");
+                    addToast(tr(t, "roster.bridge_ondevice_pair_na", "On-device translation isn't available for this language pair yet; using the secure service."), "info");
                   }
                 } catch (_e) {
-                  addToast(t("roster.bridge_ondevice_failed") || "Could not load on-device translation; using the secure service.", "info");
+                  addToast(tr(t, "roster.bridge_ondevice_failed", "Could not load on-device translation; using the secure service."), "info");
                 }
               },
               title: t("roster.bridge_ondevice_hint") || "Download a small model so this language pair translates on your device, with nothing sent out",
@@ -3077,7 +3087,7 @@ function BridgeMessageModal(props) {
               const ok = await handleQuickAddGlossary(word, true);
               if (ok !== false) {
                 setBridgeTermsSaved((prev) => prev.includes(word) ? prev : [...prev, word]);
-                addToast(_bridgeCopy(t, "roster.bridge_term_saved", 'Saved "{word}" to glossary').replace("{word}", () => word), "success");
+                addToast(tr(t, "roster.bridge_term_saved", 'Saved "{term}" to glossary', { term: word }), "success");
               }
             } catch (err) {
               warnLog("Bridge term save failed:", err && err.message);
@@ -3102,7 +3112,7 @@ function BridgeMessageModal(props) {
             const ok = await handleQuickAddGlossary(word, true);
             if (ok !== false) {
               setBridgeTermsSaved((prev) => prev.includes(word) ? prev : [...prev, word]);
-              addToast(_bridgeCopy(t, "roster.bridge_term_saved", 'Saved "{word}" to glossary').replace("{word}", () => word), "success");
+              addToast(tr(t, "roster.bridge_term_saved", 'Saved "{term}" to glossary', { term: word }), "success");
             }
           } catch (err) {
             warnLog("Bridge term save failed:", err && err.message);
@@ -3117,7 +3127,7 @@ function BridgeMessageModal(props) {
           onClick: async () => {
             const unsaved = bridgeMessage.terms.filter((t2) => t2 != null && !safeBridgeTermsSaved.includes(String(typeof t2 === "object" ? t2.word ?? "" : t2)));
             if (unsaved.length === 0) return;
-            addToast(_bridgeCopy(t, "roster.bridge_saving_terms", "Saving {count} terms...").replace("{count}", String(unsaved.length)), "info");
+            addToast(tr(t, "roster.bridge_saving_terms", "Saving {count} terms...", { count: unsaved.length }), "info");
             let savedCount = 0;
             let failedCount = 0;
             for (const term of unsaved) {
@@ -3137,11 +3147,11 @@ function BridgeMessageModal(props) {
               }
             }
             if (savedCount > 0 && failedCount === 0) {
-              addToast(_bridgeCopy(t, "roster.bridge_all_terms_saved", "All terms saved to glossary!"), "success");
+              addToast(tr(t, "roster.bridge_all_terms_saved", "All terms saved to glossary!"), "success");
             } else if (savedCount > 0) {
-              addToast(_alloW2T("bridge.ui.saved_of_terms_to_glossary", "Saved {v1} of {v2} terms to glossary.", { v1: savedCount, v2: savedCount + failedCount }), "warning");
+              addToast(tr(t, "bridge.ui.saved_of_terms_to_glossary", "Saved {v1} of {v2} terms to glossary.", { v1: savedCount, v2: savedCount + failedCount }), "warning");
             } else {
-              addToast(_bridgeCopy(t, "glossary.actions.add_failed", "Could not save terms to glossary."), "error");
+              addToast(tr(t, "glossary.actions.add_failed", "Could not save terms to glossary."), "error");
             }
           },
           style: { background: "rgba(99,102,241,0.15)", border: "1px solid rgba(99,102,241,0.25)", color: _dt.textAccent, minHeight: "44px", padding: "10px 18px", borderRadius: "12px", fontSize: "13px", fontWeight: 700, cursor: "pointer", transition: "all 0.2s", flex: 1 }
@@ -3182,8 +3192,8 @@ function BridgeMessageModal(props) {
                 if (copyFeedbackTimerRef.current) clearTimeout(copyFeedbackTimerRef.current);
                 copyFeedbackTimerRef.current = setTimeout(() => setCopiedBridgeText(false), 2200);
               }
-              addToast(ok !== false ? _bridgeCopy(t, "roster.bridge_copied", "Copied to clipboard!") : _bridgeCopy(t, "roster.bridge_copy_failed", "Copy failed \u2014 select the text manually"), ok !== false ? "success" : "error");
-            }).catch(() => addToast(_bridgeCopy(t, "roster.bridge_copy_failed", "Copy failed \u2014 select the text manually"), "error"));
+              addToast(ok !== false ? tr(t, "roster.bridge_copied", "Copied to clipboard!") : tr(t, "roster.bridge_copy_failed", "Copy failed \u2014 select the text manually"), ok !== false ? "success" : "error");
+            }).catch(() => addToast(tr(t, "roster.bridge_copy_failed", "Copy failed \u2014 select the text manually"), "error"));
           },
           style: { background: copiedBridgeText ? "rgba(34,197,94,0.16)" : "rgba(99,102,241,0.15)", border: copiedBridgeText ? "1px solid rgba(34,197,94,0.4)" : "1px solid rgba(99,102,241,0.25)", color: copiedBridgeText ? _dt.successAccent : _dt.textAccent, minHeight: "44px", padding: "10px 18px", borderRadius: "12px", fontSize: "13px", fontWeight: 700, cursor: "pointer", transition: "all 0.2s", flex: 1 }
         },
@@ -3228,9 +3238,9 @@ function BridgeMessageModal(props) {
                     }
                   }, 1500);
                 }
-                addToast(_alloW2T("bridge.ui.popup_blocked_downloaded_html", "Pop-ups were blocked \u2014 downloaded printable HTML instead."), "info");
+                addToast(tr(t, "bridge.ui.popup_blocked_downloaded_html", "Pop-ups were blocked \u2014 downloaded printable HTML instead."), "info");
               } catch (_) {
-                addToast(_alloW2T("bridge.ui.popup_blocked_print", "Pop-ups were blocked. Allow pop-ups to print."), "error");
+                addToast(tr(t, "bridge.ui.popup_blocked_print", "Pop-ups were blocked. Allow pop-ups to print."), "error");
               }
             }
           },

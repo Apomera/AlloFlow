@@ -122,7 +122,30 @@ function verifyBuild(options) {
         errors.push('--offline-only build must not contain outbound helper: ' + p);
       }
     }
-    checks.push('Offline-only exclusion verified (no outbound helper pages)');
+    let stampedPages = 0;
+    let zeroExternalCspPages = 0;
+    for (const f of diskFiles) {
+      if (!/^index\.html$|^packets(?:-[a-z0-9-]+)?\.html$/i.test(f.rel)) continue;
+      const html = fs.readFileSync(f.full, 'utf8');
+      if (!html.includes('<meta name="alloflow-offline-only" content="1">')) {
+        errors.push('--offline-only page is missing alloflow-offline-only meta tag: ' + f.rel);
+      } else {
+        stampedPages++;
+      }
+      const cspMatch = /<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*\bcontent="([^"]*)"/i.exec(html);
+      if (!cspMatch) {
+        errors.push('--offline-only page is missing Content-Security-Policy meta tag: ' + f.rel);
+      } else {
+        const extHosts = cspMatch[1].match(/https?:\/\/[^\s;'"]+/gi) || [];
+        if (extHosts.length) {
+          errors.push('--offline-only page CSP still allows external origin(s): ' + f.rel + ' (' + extHosts.join(', ') + ')');
+        } else {
+          zeroExternalCspPages++;
+        }
+      }
+    }
+    checks.push('Offline-only exclusion & air-gap meta verified (' + stampedPages + ' page(s), zero outbound helpers)');
+    checks.push('Zero external CSP origins verified across ' + zeroExternalCspPages + ' built HTML page(s)');
   }
 
   // 5. District config alignment check (when provided)
@@ -184,6 +207,88 @@ function verifyBuild(options) {
   return { ok: errors.length === 0, errors, warnings, checks };
 }
 
+function verifyChecksumsFile(checksumsPath) {
+  const errors = [];
+  const warnings = [];
+  const checks = [];
+  const absPath = path.resolve(String(checksumsPath || ''));
+  if (!checksumsPath || !fs.existsSync(absPath) || !fs.statSync(absPath).isFile()) {
+    return { ok: false, errors: ['Checksums file not found: ' + absPath], warnings, checks, verifiedCount: 0, totalCount: 0 };
+  }
+  const baseDir = path.dirname(absPath);
+  const raw = fs.readFileSync(absPath, 'utf8').replace(/^\uFEFF/, '');
+  if (SECRET_CONTENT_RE.test(raw)) {
+    return { ok: false, errors: ['Detected secret key or credential material inside checksums file: ' + absPath], warnings, checks, verifiedCount: 0, totalCount: 0 };
+  }
+  const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) {
+    return { ok: false, errors: ['Checksums file is empty: ' + absPath], warnings, checks, verifiedCount: 0, totalCount: 0 };
+  }
+
+  let verifiedCount = 0;
+  const seen = new Set();
+  const schools = new Set();
+  let hasManifest = false;
+
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^([a-f0-9]{64}) [ *](.+)$/i.exec(lines[i]);
+    if (!m) {
+      errors.push('Malformed POSIX sha256sum entry at line ' + (i + 1));
+      continue;
+    }
+    const expectedHex = m[1].toLowerCase();
+    const relPosix = m[2].trim();
+    if (!relPosix || relPosix.startsWith('/') || /^[A-Za-z]:[\\/]/.test(relPosix) || /(?:^|[\\/])\.\.(?:[\\/]|$)/.test(relPosix)) {
+      errors.push('Unsafe or traversal path at line ' + (i + 1) + ': ' + relPosix);
+      continue;
+    }
+    if (seen.has(relPosix)) {
+      errors.push('Duplicate path in checksums file: ' + relPosix);
+      continue;
+    }
+    seen.add(relPosix);
+    if (SECRET_FILE_RE.test(relPosix) || /district-config\.json$/i.test(relPosix)) {
+      errors.push('Forbidden secret or config file listed in checksums: ' + relPosix);
+      continue;
+    }
+    const targetAbs = path.resolve(baseDir, relPosix);
+    const relBack = path.relative(baseDir, targetAbs);
+    if (!relBack || relBack.startsWith('..') || path.isAbsolute(relBack)) {
+      errors.push('Path escapes release root: ' + relPosix);
+      continue;
+    }
+    if (!fs.existsSync(targetAbs) || !fs.statSync(targetAbs).isFile()) {
+      errors.push('Listed file missing on disk: ' + relPosix);
+      continue;
+    }
+    const actualHex = sha256File(targetAbs);
+    if (actualHex !== expectedHex) {
+      errors.push('SHA-256 mismatch for ' + relPosix + ' (expected ' + expectedHex.slice(0, 12) + '..., got ' + actualHex.slice(0, 12) + '...)');
+      continue;
+    }
+    verifiedCount++;
+    const sm = /^schools\/([^/]+)\/site\//.exec(relPosix);
+    if (sm && sm[1]) schools.add(sm[1]);
+    if (/(?:^|\/)site\/packets-site-manifest\.json$/i.test(relPosix)) hasManifest = true;
+  }
+
+  if (!hasManifest) {
+    errors.push('Checksums file does not cover site/packets-site-manifest.json.');
+  }
+  checks.push('POSIX SHA-256 verified: ' + verifiedCount + ' / ' + lines.length + ' file(s)' + (schools.size ? (' across ' + schools.size + ' school(s)') : ''));
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    checks,
+    verifiedCount,
+    totalCount: lines.length,
+    schools: [...schools].sort(),
+    hasManifest
+  };
+}
+
 function parseArgv(argv) {
   const opts = { offlineOnly: false, help: false };
   const list = Array.isArray(argv) ? argv : [];
@@ -196,6 +301,7 @@ function parseArgv(argv) {
     const val = eq >= 0 ? a.slice(eq + 1) : (list[i + 1] && !String(list[i + 1]).startsWith('--') ? String(list[++i]) : '');
     if (key === '--site') opts.site = val;
     else if (key === '--district-config') opts.districtConfig = val;
+    else if (key === '--checksums') opts.checksums = val;
   }
   return opts;
 }
@@ -204,11 +310,30 @@ function runCli(argv, io) {
   const log = (io && io.log) || console.log;
   const errLog = (io && io.error) || console.error;
   const opts = parseArgv(argv);
-  if (opts.help || !opts.site) {
-    log('Usage: node dev-tools/verify_district_build.cjs --site=<built-folder> [--district-config=<file.json>] [--offline-only]');
+  if (opts.help || (!opts.site && !opts.checksums)) {
+    log('Usage: node dev-tools/verify_district_build.cjs (--site=<built-folder> [--district-config=<file.json>] [--offline-only] | --checksums=<SHA256SUMS.txt>)');
     return { ok: !!opts.help, help: true };
   }
+  if (opts.checksums && !opts.site) {
+    const sumRes = verifyChecksumsFile(opts.checksums);
+    if (sumRes.ok) {
+      log('PASS: POSIX SHA-256 checksums verified (' + path.resolve(opts.checksums) + ')');
+      for (const c of sumRes.checks) log('  [OK] ' + c);
+    } else {
+      errLog('FAIL: POSIX SHA-256 checksum verification failed (' + sumRes.errors.length + ' error(s))');
+      for (const e of sumRes.errors) errLog('  [FAIL] ' + e);
+      for (const c of sumRes.checks) log('  [OK] ' + c);
+    }
+    return sumRes;
+  }
   const res = verifyBuild(opts);
+  if (opts.checksums) {
+    const sumRes = verifyChecksumsFile(opts.checksums);
+    res.checks.push(...sumRes.checks);
+    res.warnings.push(...sumRes.warnings);
+    res.errors.push(...sumRes.errors);
+    res.ok = res.errors.length === 0;
+  }
   if (res.ok) {
     log('PASS: District Packets build verified (' + path.resolve(opts.site) + ')');
     for (const c of res.checks) log('  [OK] ' + c);
@@ -226,4 +351,4 @@ if (require.main === module) {
   if (!out.ok) process.exitCode = 1;
 }
 
-module.exports = { verifyBuild, parseArgv, runCli };
+module.exports = { verifyBuild, verifyChecksumsFile, parseArgv, runCli };

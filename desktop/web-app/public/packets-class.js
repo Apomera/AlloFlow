@@ -15,6 +15,13 @@
   let prepared, filePlan, fileFrom, lastReviewData;
   const links = new Map(), submissions = new Map(), latest = new Map(), closed = new Set();
   const many = (n, one, more) => n + ' ' + (n === 1 ? one : more || one + 's');
+  function foldCodeSearch(raw) {
+    let s = String(raw || '').trim().toLowerCase();
+    if (!s) return '';
+    try { s = s.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, '').normalize('NFC'); }
+    catch (_) { s = s.replace(/[\u064B-\u065F\u0670\u0640]/g, ''); }
+    return s.replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064a');
+  }
   function add(parent, tag, text, name) {
     const el = doc.createElement(tag);
     if (text !== undefined) el.textContent = text;
@@ -214,8 +221,8 @@
     let visible = 8, matches = [];
     show('find-box', group.students.length > 7);
     function filter() {
-      const match = $('find').value.trim().toLowerCase();
-      matches = rows.filter(r => r.code.toLowerCase().includes(match));
+      const match = foldCodeSearch($('find').value);
+      matches = rows.filter(r => foldCodeSearch(r.code).includes(match));
       const first = new Set(matches.slice(0,visible));
       for (const r of rows) {
         r.row.hidden = !first.has(r);
@@ -228,6 +235,14 @@
       show('find-clear', !!match);
     }
     $('find').oninput = () => { visible = 8; filter(); };
+    $('find').onkeydown = ev => {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape' && $('find').value) {
+        ev.preventDefault();
+        $('find').value = '';
+        $('find').oninput();
+      }
+    };
     $('find-clear').onclick = () => {
       $('find').value = '';
       $('find').oninput();
@@ -543,10 +558,10 @@
     show('version-missing', false);
     show('version-status', false);
     $('version-find').oninput = () => {
-      const text = $('version-find').value.trim().toLowerCase();
+      const text = foldCodeSearch($('version-find').value);
       let matches = 0;
       for (const { row, names, edit, codes, listType } of cards) {
-        const found = codes.filter(code => code.toLowerCase().includes(text));
+        const found = codes.filter(code => foldCodeSearch(code).includes(text));
         row.hidden = !found.length;
         names.textContent = found.join(', ');
         // A shared version can have several students. Only offer edits for the names in view.
@@ -559,6 +574,14 @@
       show('version-missing', !matches);
       show('version-status', matches < total);
       say('version-status', 'Showing ' + matches + ' of ' + total + '. Sharing still includes all ' + total + ' selected students.');
+    };
+    $('version-find').onkeydown = ev => {
+      if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.key === 'Escape' && $('version-find').value) {
+        ev.preventDefault();
+        $('version-find').value = '';
+        $('version-find').oninput();
+      }
     };
     $('approve').checked = false;
     requiresReview = definitions || skipped || incompleteAudio;
@@ -748,6 +771,36 @@
             blDrill.href = 'packets-make.html#rehearse=' + encodeURIComponent(singleLit.join(',')) + '&teach=words';
             blDrill.target = '_blank';
             blDrill.rel = 'noopener';
+            const litCodes = [];
+            byFocus.forEach((bkt, foc) => {
+              if (foc !== 'math_ccc' && foc !== 'math_rehearsal') {
+                bkt.codes.forEach(c => { if (litCodes.indexOf(c) < 0 && litCodes.length < 6) litCodes.push(c); });
+              }
+            });
+            const litTail = litCodes.length ? ('&learners=' + encodeURIComponent(litCodes.join(','))) : '';
+            const spDrill = add(missedBar, 'a', 'Teach spelling live', 'btn');
+            spDrill.setAttribute('data-class-missed-spelling-live', '1');
+            spDrill.href = 'packets-spelling-teach.html#words=' + encodeURIComponent(singleLit.join(',')) + litTail;
+            spDrill.target = '_blank';
+            spDrill.rel = 'noopener';
+            const vocDrill = add(missedBar, 'a', 'Teach vocab live', 'btn');
+            vocDrill.setAttribute('data-class-missed-vocab-live', '1');
+            vocDrill.href = 'packets-vocab-teach.html#words=' + encodeURIComponent(litWords.join(',')) + litTail;
+            vocDrill.target = '_blank';
+            vocDrill.rel = 'noopener';
+            if (singleLit.some(w => w.length >= 6)) {
+              const moDrill = add(missedBar, 'a', 'Peel morphemes live', 'btn');
+              moDrill.setAttribute('data-class-missed-morphology-live', '1');
+              moDrill.href = 'packets-morphology-teach.html#words=' + encodeURIComponent(singleLit.join(',')) + litTail;
+              moDrill.target = '_blank';
+              moDrill.rel = 'noopener';
+            }
+            const litOqLines = singleLit.slice(0, 12).map(w => 'Read, spell, and use "' + w + '" in a complete sentence.').join('\n');
+            const litOq = add(missedBar, 'a', 'Offline / paper exit ticket', 'btn');
+            litOq.setAttribute('data-class-missed-lit-offline-quiz', '1');
+            litOq.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent('Class Follow-Up Exit Ticket') + '&form-lines=' + encodeURIComponent(litOqLines);
+            litOq.target = '_blank';
+            litOq.rel = 'noopener';
           }
         }
         const missedMathFacts = unique.filter(u => /^\d{1,3}\s*[+\-\u2212\u00D7xX*\u00F7/]\s*\d{1,3}$/.test(String(u || '').trim())).slice(0, 12);
@@ -769,6 +822,29 @@
           checkMathDrill.href = 'packets-check.html#own=' + encodeURIComponent(missedMathFacts.join('\n'));
           checkMathDrill.target = '_blank';
           checkMathDrill.rel = 'noopener';
+          const mathOqLines = missedMathFacts.slice(0, 12).map(expr => {
+            const fm = /^(\d{1,3})\s*([+\-\u2212\u00D7xX*\u00F7/])\s*(\d{1,3})$/.exec(String(expr || '').trim());
+            if (!fm) return '';
+            const fa = Number(fm[1]), fop = fm[2], fb = Number(fm[3]);
+            let fans = NaN, fsym = fop;
+            if (fop === '+') { fans = fa + fb; fsym = '+'; }
+            else if (fop === '-' || fop === '\u2212') { fans = fa - fb; fsym = '\u2212'; }
+            else if (fop === '\u00D7' || fop === 'x' || fop === 'X' || fop === '*') { fans = fa * fb; fsym = '\u00D7'; }
+            else if (fb !== 0 && fa % fb === 0) { fans = fa / fb; fsym = '\u00F7'; }
+            if (!isFinite(fans) || fans < 0) return '';
+            const fDist = [];
+            [fans + 1, fans - 1, fans + 2, fans + 10, fans + 3].forEach(c => {
+              if (c >= 0 && c !== fans && fDist.indexOf(c) < 0 && fDist.length < 3) fDist.push(c);
+            });
+            return 'What is ' + fa + ' ' + fsym + ' ' + fb + '? | *' + fans + ' | ' + fDist.join(' | ');
+          }).filter(Boolean).join('\n');
+          if (mathOqLines) {
+            const mathOq = add(missedBar, 'a', 'Offline / paper exit ticket', 'btn');
+            mathOq.setAttribute('data-class-missed-math-offline-quiz', '1');
+            mathOq.href = 'packets-quiz-export.html#form-title=' + encodeURIComponent('Class Missed Math Facts Exit Ticket') + '&form-lines=' + encodeURIComponent(mathOqLines);
+            mathOq.target = '_blank';
+            mathOq.rel = 'noopener';
+          }
         }
       }
       if (byFocus.size) {
@@ -788,23 +864,41 @@
         });
         prac.id = 'class-script-practice-missed';
       }
+      const copyViaTextarea = text => {
+        try {
+          if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+          const prev = doc.activeElement;
+          const ta = doc.createElement('textarea');
+          ta.value = String(text);
+          ta.readOnly = true;
+          ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          let ok = false;
+          try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
+          doc.body.removeChild(ta);
+          if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+          return ok;
+        } catch (_) { return false; }
+      };
       const copyBtn = button(missedBar, 'Copy tally', () => {
         const summaryText = 'Class Teacher Script \u2014 Got it: ' + okCount + ', Ask again: ' + unique.length
           + (unique.length ? (' (' + unique.join(', ') + ')') : '') + '.';
-        if (window.navigator && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === 'function') {
-          window.navigator.clipboard.writeText(summaryText).then(
-            () => say('class-script-status', 'Copied live tally summary.'),
-            () => say('class-script-status', summaryText)
-          );
+        const onOk = () => say('class-script-status', 'Copied live tally summary.');
+        const onFail = () => say('class-script-status', summaryText);
+        const fb = () => { if (copyViaTextarea(summaryText)) onOk(); else onFail(); };
+        if (w.navigator && w.navigator.clipboard && typeof w.navigator.clipboard.writeText === 'function') {
+          w.navigator.clipboard.writeText(summaryText).then(onOk, fb);
         } else {
-          say('class-script-status', summaryText);
+          fb();
         }
       });
       copyBtn.setAttribute('data-class-copy-tally', '1');
       const csvBtn = button(missedBar, 'Download tally (.csv)', () => {
         const csvCell = v => {
           let s = String(v == null ? '' : v);
-          if (/^[ \t\r\n]*[=+\-@|]/.test(s)) s = "'" + s;
+          if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
           return '"' + s.replace(/"/g, '""') + '"';
         };
         const day = new Date().toISOString().slice(0, 10);
@@ -837,6 +931,50 @@
     updateMissed();
 
     add(body, 'h3', '1. Group routing overview');
+    if (model.groups && model.groups.length) {
+      const studioKeyForFocus = foc => {
+        const f = String(foc || '').toLowerCase();
+        if (f === 'math_ccc' || f === 'math_rehearsal') return 'math';
+        if (f === 'vocab_meaning' || f === 'vocab_cloze') return 'vocab';
+        if (f === 'syllable_blending' || f === 'syllable_counting') return 'morphology';
+        if (f === 'orthography' || f === 'mapping' || f === 'missing_letter' || f === 'decoding') return 'spelling';
+        if (f === 'read_along' || f === 'maze_reading') return 'fluency';
+        if (f === 'tiered_writing') return 'sentence';
+        if (/^(?:blending|segmentation|manipulation|isolation|rhyming|word_families|sound_sort)$/.test(f)) return 'chain';
+        return 'phonics';
+      };
+      const lbSteps = [];
+      const lbLearners = [];
+      const lbWords = [];
+      const lbMins = model.groups.length <= 2 ? 6 : 5;
+      model.groups.slice(0, 6).forEach(g => {
+        const sk = studioKeyForFocus(g.focus);
+        (g.codes || []).forEach(c => { if (c && lbLearners.indexOf(c) < 0 && lbLearners.length < 6) lbLearners.push(c); });
+        if (sk !== 'math') {
+          (g.items || []).forEach(it => {
+            const wTxt = String((it && it.primary) || '').trim();
+            if (/^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt) && lbWords.indexOf(wTxt) < 0 && lbWords.length < 16) lbWords.push(wTxt);
+          });
+        }
+        const sTitle = ('Group ' + g.index + ' - ' + String(g.focusName || 'Focus')).replace(/\|/g, '-').slice(0, 88);
+        const sNote = ('Students: ' + (g.codes || []).join(', ')).replace(/\|/g, '-').slice(0, 160);
+        lbSteps.push([lbMins, sTitle, sk, sNote].join(' | '));
+      });
+      if (lbSteps.length) {
+        const lbParts = [
+          'title=' + encodeURIComponent('Class Small-Group DI Block'),
+          'steps=' + encodeURIComponent(lbSteps.join('\n')),
+        ];
+        if (lbLearners.length) lbParts.push('learners=' + encodeURIComponent(lbLearners.join(',')));
+        if (lbWords.length) lbParts.push('words=' + encodeURIComponent(lbWords.join(',')));
+        const lbWrap = add(body, 'p', undefined, 'no-print');
+        const lbLaunch = add(lbWrap, 'a', 'Launch live Lesson Block', 'btn');
+        lbLaunch.setAttribute('data-class-lesson-block-launch', '1');
+        lbLaunch.href = 'packets-lesson-block.html#' + lbParts.join('&');
+        lbLaunch.target = '_blank';
+        lbLaunch.rel = 'noopener';
+      }
+    }
     const tbl = add(body, 'table', undefined, 'cs-table');
     const thead = add(tbl, 'thead');
     const htr = add(thead, 'tr');
@@ -866,6 +1004,39 @@
           + (g.codes.length ? ('&learner=' + encodeURIComponent(g.codes.slice(0, 6).join(', '))) : '');
         groupLiveBtn.target = '_blank';
         groupLiveBtn.rel = 'noopener';
+      } else if ((g.focus === 'vocab_meaning' || g.focus === 'vocab_cloze') && g.items.length) {
+        const groupVocBtn = add(sec, 'a', 'Teach vocab live', 'btn no-print');
+        groupVocBtn.setAttribute('data-class-vocab-teach-live', '1');
+        groupVocBtn.href = 'packets-vocab-teach.html#words='
+          + encodeURIComponent(g.items.slice(0, 12).map(it => it.primary).join(','))
+          + (g.codes.length ? ('&learners=' + encodeURIComponent(g.codes.slice(0, 6).join(','))) : '');
+        groupVocBtn.target = '_blank';
+        groupVocBtn.rel = 'noopener';
+      } else if ((g.focus === 'orthography' || g.focus === 'mapping' || g.focus === 'missing_letter' || g.focus === 'decoding') && g.items.length) {
+        const groupSpBtn = add(sec, 'a', 'Teach spelling live', 'btn no-print');
+        groupSpBtn.setAttribute('data-class-spelling-teach-live', '1');
+        groupSpBtn.href = 'packets-spelling-teach.html#words='
+          + encodeURIComponent(g.items.slice(0, 12).map(it => it.primary).join(','))
+          + (g.codes.length ? ('&learners=' + encodeURIComponent(g.codes.slice(0, 6).join(','))) : '');
+        groupSpBtn.target = '_blank';
+        groupSpBtn.rel = 'noopener';
+      } else if ((g.focus === 'syllable_blending' || g.focus === 'syllable_counting') && g.items.length) {
+        const groupMoBtn = add(sec, 'a', 'Peel morphemes live', 'btn no-print');
+        groupMoBtn.setAttribute('data-class-morphology-teach-live', '1');
+        groupMoBtn.href = 'packets-morphology-teach.html#words='
+          + encodeURIComponent(g.items.slice(0, 12).map(it => it.primary).join(','))
+          + (g.codes.length ? ('&learners=' + encodeURIComponent(g.codes.slice(0, 6).join(','))) : '');
+        groupMoBtn.target = '_blank';
+        groupMoBtn.rel = 'noopener';
+      }
+      if ((g.focus === 'vocab_meaning' || g.focus === 'vocab_cloze' || g.focus === 'decoding' || g.focus === 'orthography') && g.items.some(it => /^[A-Za-z]{6,}$/.test(String((it && it.primary) || '').trim()))) {
+        const groupMoExtra = add(sec, 'a', 'Peel morphemes live', 'btn no-print');
+        groupMoExtra.setAttribute('data-class-morphology-teach-live', '1');
+        groupMoExtra.href = 'packets-morphology-teach.html#words='
+          + encodeURIComponent(g.items.slice(0, 12).map(it => it.primary).filter(w => /^[A-Za-z][A-Za-z'-]{1,23}$/.test(String(w || '').trim())).join(','))
+          + (g.codes.length ? ('&learners=' + encodeURIComponent(g.codes.slice(0, 6).join(','))) : '');
+        groupMoExtra.target = '_blank';
+        groupMoExtra.rel = 'noopener';
       }
       const turns = add(sec, 'ul', undefined, 'cs-turns');
       [['My turn', g.model], ['Together', g.lead], ['Your turn', g.test]].forEach(([lbl, txt]) => {
@@ -923,7 +1094,7 @@
           };
           const rowIdx = rowControls.length;
           const onClassKey = ev => {
-            if (!ev) return;
+            if (!ev || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
             const k = ev.key;
             if (k === '+' || k === '=') {
               ev.preventDefault();
@@ -965,10 +1136,30 @@
     if ($('class-script-copy')) $('class-script-copy').onclick = () => {
       const plain = build.classTeacherScriptText(list, data);
       const done = () => say('class-script-status', 'Copied the Class Teacher Script.');
+      const fail = () => say('class-script-status', 'Copy unavailable in this browser; use Print or Download HTML.');
+      const viaTa = () => {
+        try {
+          if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+          const prev = doc.activeElement;
+          const ta = doc.createElement('textarea');
+          ta.value = String(plain);
+          ta.readOnly = true;
+          ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          let ok = false;
+          try { ok = !!doc.execCommand('copy'); } catch (_) { ok = false; }
+          doc.body.removeChild(ta);
+          if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+          return ok;
+        } catch (_) { return false; }
+      };
+      const fb = () => { if (viaTa()) done(); else fail(); };
       if (w.navigator && w.navigator.clipboard && typeof w.navigator.clipboard.writeText === 'function') {
-        w.navigator.clipboard.writeText(plain).then(done, () => say('class-script-status', 'Copy unavailable in this browser; use Print or Download HTML.'));
+        w.navigator.clipboard.writeText(plain).then(done, fb);
       } else {
-        say('class-script-status', 'Copy unavailable in this browser; use Print or Download HTML.');
+        fb();
       }
     };
     if ($('class-script-download')) $('class-script-download').onclick = () => {
@@ -1021,6 +1212,7 @@
         toggleBtn.type = 'button';
         toggleBtn.className = 'btn';
         toggleBtn.setAttribute('data-di-timer-toggle', '1');
+        toggleBtn.setAttribute('aria-pressed', 'false');
         toggleBtn.textContent = 'Start';
         const resetBtn = doc.createElement('button');
         resetBtn.type = 'button';
@@ -1075,10 +1267,14 @@
     const csPanel = $('class-script-panel');
     if (csPanel) {
       csPanel.onkeydown = ev => {
-        if (!ev || ev.defaultPrevented || csPanel.hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (!ev || ev.defaultPrevented || ev.repeat || ev.isComposing || ev.keyCode === 229 || csPanel.hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
         const tag = ev.target && ev.target.tagName ? String(ev.target.tagName).toUpperCase() : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
         const k = String(ev.key || '');
+        if (k === 't' || k === 'T') {
+          const tBtn = csPanel.querySelector('[data-di-timer-toggle="1"]');
+          if (tBtn && !tBtn.disabled && !tBtn.hidden) { ev.preventDefault(); tBtn.click(); return; }
+        }
         if ((k === 'f' || k === 'F') && missedBar) {
           const flt = missedBar.querySelector('[data-class-filter-missed="1"]');
           if (flt) { ev.preventDefault(); flt.click(); }
@@ -1680,6 +1876,26 @@
           return;
         }
       } catch (_) {}
+      let copied = false;
+      try {
+        if (doc && doc.body && typeof doc.execCommand === 'function') {
+          const prev = doc.activeElement;
+          const ta = doc.createElement('textarea');
+          ta.value = String(text);
+          ta.readOnly = true;
+          ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+          doc.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try { copied = !!doc.execCommand('copy'); } catch (_) { copied = false; }
+          doc.body.removeChild(ta);
+          if (prev && typeof prev.focus === 'function') { try { prev.focus(); } catch (_) {} }
+        }
+      } catch (_) { copied = false; }
+      if (copied) {
+        say('mb-wizard-status', okLabel);
+        return;
+      }
       save(fileName, text, mime);
       say('mb-wizard-status', 'Saved ' + fileName + ' because clipboard copy was unavailable.');
     }
@@ -1976,7 +2192,10 @@
     if (dialog.showModal) dialog.showModal();
     else {
       dialog.setAttribute('open','');
-      dialog.onkeydown = event => { if (event.key === 'Escape') close(); };
+      dialog.onkeydown = event => {
+        if (!event || event.repeat || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === 'Escape') { event.preventDefault(); close(); }
+      };
     }
     // Start before the optional recording checkbox and both actions. The
     // teacher can read the privacy note before making a download choice.

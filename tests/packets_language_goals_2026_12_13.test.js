@@ -50,7 +50,7 @@ describe('Co-taught Language Goals tracker (2026-12-13)', () => {
     expect(summary.byDomain.Writing).toEqual({ goals: 1, checks: 2, independent: 1 });
 
     const csv = lg.buildLanguageGoalsCsv(goals, checks);
-    expect(csv).toContain('student_code,domain,key_use,language_goal');
+    expect(csv).toContain('student_code,domain,key_use,content_objective,language_goal');
     expect(csv).toContain('BlueHeron7,Writing,Explain');
     expect(csv).toContain("'=CMD|calc");
   });
@@ -92,14 +92,17 @@ describe('Co-taught Language Goals tracker (2026-12-13)', () => {
     const goals = [];
     const checks = [];
     let exportedCsv = '';
+    let exportedHtml = '';
 
     const rerender = () => lg.renderPanel(host, {
       learners: [{ key: 'blueheron7', label: 'BlueHeron7' }, { key: 'redfox2', label: 'RedFox2' }],
+      activeLearner: 'blueheron7',
       goals,
       checks,
       today: '2026-12-13',
       onChange: rerender,
-      onExportCsv: (csv) => { exportedCsv = csv; }
+      onExportCsv: (csv) => { exportedCsv = csv; },
+      onExportHtml: (html) => { exportedHtml = html; }
     });
     rerender();
 
@@ -107,12 +110,13 @@ describe('Co-taught Language Goals tracker (2026-12-13)', () => {
     const tpl = host.querySelector('#lg-template');
     tpl.value = '0';
     tpl.dispatchEvent(new dom.window.Event('change'));
-    host.querySelector('#lg-student').value = 'blueheron7';
+    expect(host.querySelector('#lg-student').value).toBe('blueheron7');
     host.querySelector('#lg-add-btn').click();
 
     expect(goals).toHaveLength(1);
     expect(goals[0].domain).toBe('Writing');
     expect(goals[0].keyUse).toBe('Explain');
+    expect(goals[0].contentGoal).toContain('context clues');
 
     // Log a level-2 check-in
     host.querySelector('#lg-check-level').value = '2';
@@ -122,10 +126,26 @@ describe('Co-taught Language Goals tracker (2026-12-13)', () => {
     expect(checks).toHaveLength(1);
     expect(checks[0].level).toBe(2);
     expect(host.textContent).toContain('2 - Light scaffold');
+    expect(host.querySelector('#lg-domain-summary').textContent).toContain('Writing: 1 goal (1 check-in)');
+    expect(host.querySelector('#lg-filter-domain')).toBeTruthy();
+    expect(host.querySelector('#lg-filter-student').value).toBe('blueheron7');
+    expect(host.querySelector('.lg-history')).toBeTruthy();
 
-    // Export CSV
+    // Export CSV & zero-script printable HTML
     host.querySelector('#lg-export-csv').click();
     expect(exportedCsv).toContain('BlueHeron7,Writing,Explain');
     expect(exportedCsv).toContain('Sentence starter');
+
+    host.querySelector('#lg-export-html').click();
+    expect(exportedHtml).toContain("default-src 'none'; script-src 'none'");
+    expect(exportedHtml).not.toContain('<script');
+    expect(exportedHtml).toContain('BlueHeron7');
+    expect(exportedHtml).toContain('Content:');
+    expect(exportedHtml).toContain('Not a standardized ELP or WIDA score');
+
+    // Delete individual check-in from history without deleting the goal
+    host.querySelector('.lg-history button').click();
+    expect(checks).toHaveLength(0);
+    expect(goals).toHaveLength(1);
   });
 });

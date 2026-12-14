@@ -16,6 +16,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // The contract core is CommonJS; this test file is ESM.
 const require = createRequire(import.meta.url);
@@ -171,8 +172,7 @@ describe('Tool Forge submit gate', () => {
 
   it('re-validates the exact submitted bytes rather than trusting the debounced report', () => {
     // submitPlugin must not read `report` — it recomputes before building the payload.
-    const fn = source.slice(source.indexOf('var submitPlugin = useCallback('));
-    const body = fn.slice(0, fn.indexOf('// ── styling helpers'));
+    const body = sliceBetween(source, 'var submitPlugin = useCallback(', '// ── styling helpers', { file: 'stem_lab/stem_tool_forge.js' });
     expect(body).toContain('ForgeContract.validateSource(src, window.acorn.parse)');
     expect(body).toContain('smokeSrcRef.current !== src');
     expect(body).toContain('tier1: live');
@@ -197,8 +197,7 @@ describe('Tool Forge submit gate', () => {
 
 describe('Tool Forge generation guards', () => {
   const guardBody = () => {
-    const fn = source.slice(source.indexOf('var generate = useCallback('));
-    return fn.slice(0, fn.indexOf('var allAffirmed'));
+    return sliceBetween(source, 'var generate = useCallback(', 'var allAffirmed', { file: 'stem_lab/stem_tool_forge.js' });
   };
 
   it('refuses to auto-fix a draft too large to send whole', () => {
@@ -245,8 +244,9 @@ describe('Tool Forge accessibility and theming', () => {
   });
 
   it('announces validator and render-smoke changes', () => {
-    const validator = source.slice(source.indexOf("t('stem.forge.validator'") - 400);
-    expect(validator.slice(0, 400)).toContain("role: 'status'");
+    const valAt = indexOfOrThrow(source, "t('stem.forge.validator'", { file: 'stem_lab/stem_tool_forge.js' });
+    const validator = source.slice(Math.max(0, valAt - 400), valAt);
+    expect(validator).toContain("role: 'status'");
     expect(source).toContain("smoke ? h('div', { role: 'status', 'aria-live': 'polite'");
   });
 
@@ -345,11 +345,13 @@ describe('Forge contract core', () => {
     const core = fs.readFileSync(path.join(process.cwd(), 'dev-tools', 'forge_contract_core.js'), 'utf8');
     const BEGIN = '==FORGE_CONTRACT_CORE_BEGIN==';
     const END = '==FORGE_CONTRACT_CORE_END==';
-    const bi = source.indexOf(BEGIN);
-    const ei = source.indexOf(END);
+    const bi = indexOfOrThrow(source, BEGIN, { file: 'stem_lab/stem_tool_forge.js' });
+    const ei = indexOfOrThrow(source, END, { file: 'stem_lab/stem_tool_forge.js', from: bi });
     expect(bi).toBeGreaterThan(-1);
     expect(ei).toBeGreaterThan(bi);
-    const vendored = source.slice(source.indexOf('\n', bi) + 1, source.lastIndexOf('\n', ei) + 1);
+    const startLine = indexOfOrThrow(source, '\n', { file: 'stem_lab/stem_tool_forge.js', from: bi }) + 1;
+    const endLine = source.lastIndexOf('\n', ei) + 1;
+    const vendored = source.slice(startLine, endLine);
     expect(vendored.trim()).toBe(core.trim());
   });
 });

@@ -29892,7 +29892,7 @@
         }
       },
         h('span', null, havenCrisisNotice),
-        h('button', { type: 'button', onClick: function() { setHavenCrisisNotice(''); }, 'aria-label': 'Dismiss support notice', style: { background: 'transparent', border: '1px solid #dc2626', color: '#991b1b', borderRadius: '8px', padding: '4px 10px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', flexShrink: 0 } }, 'Dismiss')
+        h('button', { type: 'button', onClick: function() { setHavenCrisisNotice(''); }, 'aria-label': __alloT('haven_ui.dismiss_support_notice', 'Dismiss support notice'), style: { background: 'transparent', border: '1px solid #dc2626', color: '#991b1b', borderRadius: '8px', padding: '4px 10px', fontSize: '12px', fontWeight: 700, cursor: 'pointer', flexShrink: 0 } }, 'Dismiss')
       ) : null,
       renderRoom(),
       renderPomodoroOverlay(),

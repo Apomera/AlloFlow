@@ -2900,7 +2900,7 @@
             payload: _safeAssignPlain({ severity: 'high' }, l1Buf && typeof l1Buf === 'object' ? l1Buf : {}, { toolId: 'ratioLab', source: src, layer: 'L1', context: norm.slice(0, 100), aiGenerated: false })
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[RatioLab] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: scanForCrisis across SelHub / __alloShared / window checking triggered || isCrisis
     var l2Fns = [];
@@ -3007,19 +3007,19 @@
           return v;
         }
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[RatioLab] crisis tier storage read failed:', (e && e.name) || 'Error'); }
     return '';
   }
   function _ratioWritePersistedCrisis(profileId, tier) {
     if (tier !== 'critical' && tier !== 'high') return;
     var k = _ratioCrisisStorageKey(profileId);
     _ratioMemCrisisTier[k] = tier;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, tier); } catch (e) { console.warn('[RatioLab] crisis tier storage write failed:', (e && e.name) || 'Error'); }
   }
   function _ratioClearPersistedCrisis(profileId) {
     var k = _ratioCrisisStorageKey(profileId);
     delete _ratioMemCrisisTier[k];
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.removeItem(k); } catch (e) { console.warn('[RatioLab] crisis tier storage remove failed:', (e && e.name) || 'Error'); }
   }
   function _ratioXpLockKey(profileId, labId) {
     return 'alloflow_ratios_xplock_' + _ratioSafeProfileId(profileId) + '_' + String(labId || 'lab').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -3033,13 +3033,13 @@
         _ratioMemXpLocks[k] = true;
         return true;
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[RatioLab] XP lock storage read failed:', (e && e.name) || 'Error'); }
     return false;
   }
   function _ratioMarkXpLocked(profileId, labId) {
     var k = _ratioXpLockKey(profileId, labId);
     _ratioMemXpLocks[k] = true;
-    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (_) {}
+    try { if (typeof window !== 'undefined' && window.localStorage) window.localStorage.setItem(k, '1'); } catch (e) { console.warn('[RatioLab] XP lock storage write failed:', (e && e.name) || 'Error'); }
     return k;
   }
 
@@ -3332,7 +3332,7 @@
         if (typeof onSafetyFlagRef.current === 'function') {
           try {
             onSafetyFlagRef.current(payloadRef.current || { toolId: 'ratioLab', severity: 'critical', source: 'stem_ratios', aiGenerated: false });
-          } catch (_) {}
+          } catch (e) { console.warn('[RatioLab] safety flag callback failed:', (e && e.name) || 'Error'); }
         }
       }, [crisisSig, activeProfileId, liveSnapshot]);
 
@@ -3688,7 +3688,7 @@
             setTimeout(function() { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
             ok = true;
           }
-        } catch (_) {}
+        } catch (e) { console.warn('[RatioLab] summary export download failed:', (e && e.name) || 'Error'); }
         var msg = ok ? t('stem.ratios.summary_downloaded', 'Study summary downloaded.') : t('stem.ratios.summary_download_failed', 'Download unavailable in this browser.');
         notify(msg, ok ? 'success' : 'error');
         announce(msg);

@@ -1,37 +1,32 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
-const handlerStart = shell.indexOf('  const requestGenerationSourceChoice = ');
-const handlerEnd = shell.indexOf('  const _alloRunGenerate = ', handlerStart);
-if (handlerStart < 0 || handlerEnd < 0) throw new Error('Glossary source picker host handler not found');
+const handlerStart = indexOfOrThrow(shell, '  const requestGenerationSourceChoice = ', { file: 'AlloFlowANTI.txt' });
+const handlerEnd = indexOfOrThrow(shell, '  const _alloRunGenerate = ', { from: handlerStart, file: 'AlloFlowANTI.txt' });
 // The picker's title, prompts and refusals are worded as `t(key) || 'English'`. Use the component's
 // own translator, cut from the host and run with no language pack and no registered strings
 // (a key is then undefined, so the English text the assertions name is what the picker shows).
-const tStart = shell.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {');
-const tEnd = shell.indexOf('  return { t, isTranslating,', tStart);
-if (tStart < 0 || tEnd < 0) throw new Error('Host translator not found');
-const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + shell.slice(tStart, tEnd) + '\nreturn t;')(null, {}, {});
+const hostTSource = sliceBetween(shell, '  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {', '  return { t, isTranslating,', { file: 'AlloFlowANTI.txt' });
+const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + hostTSource + '\nreturn t;')(null, {}, {});
 const makeHandler = new Function('deps', `
   const { generationSourceChoiceContextRef, setPromptDialog, setSelectedReadingSourceId, addToast, t } = deps;
   ${shell.slice(handlerStart, handlerEnd)}
   return requestGenerationSourceChoice;
 `);
-const refreshStart = shell.indexOf('  generationSourceChoiceContextRef.current = ', handlerEnd);
-const refreshEnd = shell.indexOf('  const GUIDED_RETRY_TYPES = ', refreshStart);
-if (refreshStart < 0 || refreshEnd < 0) throw new Error('Glossary source picker live context effect not found');
+const refreshStart = indexOfOrThrow(shell, '  generationSourceChoiceContextRef.current = ', { from: handlerEnd, file: 'AlloFlowANTI.txt' });
+const refreshEnd = indexOfOrThrow(shell, '  const GUIDED_RETRY_TYPES = ', { from: refreshStart, file: 'AlloFlowANTI.txt' });
 const refreshContext = new Function('deps', `
   const { generationSourceChoiceContextRef, history, inputText, activeUnitId, activeView,
     isTeacherMode, isProcessing, handleGenerate, handleGenerateLessonPlan, _alloAdventureHandlersDeps,
     setPromptDialog, useEffect } = deps;
   ${shell.slice(refreshStart, refreshEnd)}
 `);
-const controllerStart = shell.indexOf('const _alloCreateDialogStateController = ');
-const controllerEnd = shell.indexOf('const ALLO_STORAGE_SCRIPT_TIMEOUT_MS', controllerStart);
-if (controllerStart < 0 || controllerEnd < 0) throw new Error('Dialog state controller not found');
+const controllerSource = sliceBetween(shell, 'const _alloCreateDialogStateController = ', 'const ALLO_STORAGE_SCRIPT_TIMEOUT_MS', { file: 'AlloFlowANTI.txt' });
 const createDialogController = new Function(`
-  ${shell.slice(controllerStart, controllerEnd)}
+  ${controllerSource}
   return _alloCreateDialogStateController;
 `)();
 

@@ -7227,6 +7227,15 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                   },
                   style: { minHeight: 44, padding: "8px 12px", background: "#fef3c7", color: "#92400e", border: "1px solid #f59e0b", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: "0.82rem" }
                 }, tr("Open Class Mailbox setup"))
+              ) : typeof window !== "undefined" && window.__alloMailboxSubmissions && window.__alloMailboxSubmissions.liteConnected ? /* @__PURE__ */ React.createElement(
+                "span",
+                { "data-si-mailbox-lite-note": "true", style: { fontSize: "0.8rem", color: "#312e81", display: "inline-flex", alignItems: "center", flexWrap: "wrap", gap: 8 } },
+                tr("Mailbox Lite is connected (encrypted live sessions only, zero Google Drive storage). Students download .json work files \u2014 import them above via + Add submissions, or switch to a Full Class Mailbox for automatic Drive pickup."),
+                /* @__PURE__ */ React.createElement("button", {
+                  type: "button",
+                  onClick: () => window.__alloMailboxSubmissions.openSetup(),
+                  style: { minHeight: 44, padding: "6px 12px", background: "white", color: "#3730a3", border: "1px solid #4f46e5", borderRadius: 8, fontWeight: 700, cursor: "pointer", fontSize: "0.8rem" }
+                }, tr("Manage Mailbox"))
               ) : /* @__PURE__ */ React.createElement(
                 "span",
                 { style: { fontSize: "0.8rem", color: "#334155", display: "inline-flex", alignItems: "center", flexWrap: "wrap", gap: 8 } },

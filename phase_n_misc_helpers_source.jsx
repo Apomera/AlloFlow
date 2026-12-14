@@ -1070,14 +1070,14 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
       if (typeof text !== 'string' || !text) return null;
       // Inline math needs non-space inside both dollars and no digit after the
       // closing one, so "Sam had $5 and spent $3" stays money, not math.
-      const parts = text.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\*\*.*?\*\*|\*.*?\*|\[.*?\]\(.*?\))/g);
+      const parts = text.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\*\*\*[^*\n]+?\*\*\*|\*\*.*?\*\*|\*[^*\n]+?\*|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
       return parts.filter(p => p != null).map((part, i) => {
           if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(part)) return <React.Fragment key={i}>{part.slice(1)}</React.Fragment>;
           if ((part.startsWith('$') && part.endsWith('$')) || (part.startsWith('$$') && part.endsWith('$$'))) {
                return <React.Fragment key={i}><MathSymbol text={part} /></React.Fragment>;
           }
           if (part.startsWith('[') && part.includes('](') && part.endsWith(')')) {
-              const match = part.match(/^\[(.*?)\]\((.*?)\)$/);
+              const match = part.match(/^\[([^\]\n]+)\]\(((?:[^\s()\n]|\([^()\s\n]*\))+)\)$/);
               if (match) {
                   const safeHref = _phaseNSafeLinkUrl(match[2]);
                   if (!safeHref) return <React.Fragment key={i}>{match[1]}</React.Fragment>;
@@ -1098,19 +1098,47 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
                   );
               }
           }
-          const isBold = part.startsWith('**') && part.endsWith('**');
-          const isItalic = part.startsWith('*') && part.endsWith('*');
+          const isBoldItalic = part.startsWith('***') && part.endsWith('***') && part.length > 6;
+          const isBold = !isBoldItalic && part.startsWith('**') && part.endsWith('**') && part.length > 4;
+          const isItalic = !isBoldItalic && !isBold && part.startsWith('*') && part.endsWith('*') && part.length > 2;
           let content = part;
-          if (isBold) content = part.slice(2, -2);
+          if (isBoldItalic) content = part.slice(3, -3);
+          else if (isBold) content = part.slice(2, -2);
           else if (isItalic) content = part.slice(1, -1);
-          const subParts = content.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[.*?\]\(.*?\))/g);
+          const renderLeafText = (leafStr, subKey) => {
+               const glossed = typeof highlightGlossaryTerms === 'function'
+                   ? highlightGlossaryTerms(leafStr, latestGlossary, isCloze, isDarkBg, instanceKey ? instanceKey + '.' + i + '.' + subKey : undefined)
+                   : leafStr;
+               let finalContent = glossed;
+               const _sylOn = typeof window !== 'undefined' && typeof window.__alloIsSyllablesOn === 'function' && window.__alloIsSyllablesOn();
+               const _assistLang = leveledTextLanguage || '';
+               // Cloze stays free of Bionic bolding (it would hint the blanks); syllables still apply.
+               const _bionicOn = !!focusMode && !isCloze;
+               const _assistText = (str) => (typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
+                   ? window.__alloBionicReact(str, { bionic: _bionicOn, syllables: _sylOn, lang: _assistLang })
+                   : (_bionicOn && typeof toFocusText === 'function' ? toFocusText(str) : str);
+               if (_bionicOn || _sylOn) {
+                   if (Array.isArray(glossed)) {
+                       finalContent = glossed.map((g, gIdx) => {
+                           if (typeof g === 'string') return <React.Fragment key={gIdx}>{_assistText(g)}</React.Fragment>;
+                           return <React.Fragment key={gIdx}>{g}</React.Fragment>;
+                       });
+                   } else if (typeof glossed === 'string') {
+                       finalContent = _assistText(glossed);
+                   }
+               }
+               return finalContent;
+          };
+          const subParts = content.split(isBold
+              ? /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)|\*[^*\n]+?\*)/g
+              : /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
           const renderedSubParts = subParts.filter(sp => sp != null).map((subPart, sIdx) => {
                if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(subPart)) return <React.Fragment key={sIdx}>{subPart.slice(1)}</React.Fragment>;
                if ((subPart.startsWith('$') && subPart.endsWith('$')) || (subPart.startsWith('$$') && subPart.endsWith('$$'))) {
                    return <React.Fragment key={sIdx}><MathSymbol text={subPart} /></React.Fragment>;
                }
                if (subPart.startsWith('[') && subPart.includes('](') && subPart.endsWith(')')) {
-                  const match = subPart.match(/^\[(.*?)\]\((.*?)\)$/);
+                  const match = subPart.match(/^\[([^\]\n]+)\]\(((?:[^\s()\n]|\([^()\s\n]*\))+)\)$/);
                   if (match) {
                       const safeHref = _phaseNSafeLinkUrl(match[2]);
                       if (!safeHref) return <React.Fragment key={sIdx}>{match[1]}</React.Fragment>;
@@ -1131,31 +1159,16 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
                       );
                   }
                }
+               if (isBold && subPart.startsWith('*') && subPart.endsWith('*') && subPart.length > 2) {
+                   return <em key={sIdx} className="italic">{renderLeafText(subPart.slice(1, -1), sIdx)}</em>;
+               }
                // Each blank's id carries where it is, so two blanks for the same term
                // are never one blank (solving one filled every copy).
-               const glossed = typeof highlightGlossaryTerms === 'function'
-                   ? highlightGlossaryTerms(subPart, latestGlossary, isCloze, isDarkBg, instanceKey ? instanceKey + '.' + i + '.' + sIdx : undefined)
-                   : subPart;
-               let finalContent = glossed;
-               const _sylOn = typeof window !== 'undefined' && typeof window.__alloIsSyllablesOn === 'function' && window.__alloIsSyllablesOn();
-               const _assistLang = leveledTextLanguage || '';
-               // Cloze stays free of Bionic bolding (it would hint the blanks); syllables still apply.
-               const _bionicOn = !!focusMode && !isCloze;
-               const _assistText = (str) => (typeof window !== 'undefined' && typeof window.__alloBionicReact === 'function')
-                   ? window.__alloBionicReact(str, { bionic: _bionicOn, syllables: _sylOn, lang: _assistLang })
-                   : (_bionicOn && typeof toFocusText === 'function' ? toFocusText(str) : str);
-               if (_bionicOn || _sylOn) {
-                   if (Array.isArray(glossed)) {
-                       finalContent = glossed.map((g, gIdx) => {
-                           if (typeof g === 'string') return <React.Fragment key={gIdx}>{_assistText(g)}</React.Fragment>;
-                           return <React.Fragment key={gIdx}>{g}</React.Fragment>;
-                       });
-                   } else if (typeof glossed === 'string') {
-                       finalContent = _assistText(glossed);
-                   }
-               }
-               return <React.Fragment key={sIdx}>{finalContent}</React.Fragment>;
+               return <React.Fragment key={sIdx}>{renderLeafText(subPart, sIdx)}</React.Fragment>;
           });
+          if (isBoldItalic) {
+              return <strong key={i} className={`font-bold ${isDarkBg ? 'text-white' : 'text-indigo-900'}`}><em className="italic">{renderedSubParts}</em></strong>;
+          }
           if (isBold) {
               return <strong key={i} className={`font-bold ${isDarkBg ? 'text-white' : 'text-indigo-900'}`}>{renderedSubParts}</strong>;
           }

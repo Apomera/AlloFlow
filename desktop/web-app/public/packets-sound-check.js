@@ -529,16 +529,25 @@
       u.lang = picked.lang || 'en-US';
       u.rate = slowAudio ? 0.72 : 0.9;
       if (slowAudio) { itemSlowAudio = true; slowAudioUsed = true; }
-      u.onstart = function () {
-        if (my === spk && heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
-      };
-      u.onend = function () {
+      var finishSpeech = function () {
         if (my !== spk) return;
         if (heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
         speechPlaying = false;
         if (!firstEndAt) { firstEndAt = Date.now(); itemStartedAt = firstEndAt; }
         if (!student) beginTimer(true);
       };
+      u.onstart = function () {
+        if (my !== spk) return;
+        if (heardTimer) { window.clearTimeout(heardTimer); heardTimer = null; }
+        var limitMs = Math.max(5000, Math.min(25000, Math.ceil((spoken.length * 95) / Math.max(0.5, u.rate)) + 3000));
+        heardTimer = window.setTimeout(function () {
+          heardTimer = null;
+          if (my !== spk) return;
+          try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+          finishSpeech();
+        }, limitMs);
+      };
+      u.onend = finishSpeech;
       u.onerror = function (ev) {
         // A prompt cut off by the next one (or by the end of the check) is not a failure.
         if (my !== spk || (ev && /^(interrupted|canceled)$/.test(String(ev.error || '')))) return;
@@ -676,7 +685,7 @@
     if ($('sc-done-title')) $('sc-done-title').textContent = hideTeacher ? 'All done!' : 'Check summary';
     if ($('sc-student-done-msg')) $('sc-student-done-msg').hidden = !hideTeacher;
     if ($('sc-teacher-summary')) $('sc-teacher-summary').open = !hideTeacher;
-    ['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice', 'sc-open-script', 'sc-open-teach', 'sc-word-cards', 'sc-copy-missed'].forEach(function (id) {
+    ['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice', 'sc-open-script', 'sc-open-teach', 'sc-word-cards', 'sc-copy-missed', 'sc-spelling-live', 'sc-chain-live'].forEach(function (id) {
       if ($(id)) $(id).hidden = hideTeacher;
     });
     $('sc-done-lead').textContent = codeName + ' · Form ' + sum.form + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick, under 2.5 seconds).';
@@ -741,6 +750,7 @@
       nextBox.appendChild(el('h3', '', 'All checked levels were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower sound skill was missed in this check. Continue with decoding, spelling, or reading practice.'));
       if (!hideTeacher) {
+        var scAdvLearnerHash = codeName ? ('#learners=' + encodeURIComponent(codeName)) : '';
         var scAdvWrap = el('p', 'actions');
         var scVocabLink = el('a', 'btn btn-small', 'Open Vocabulary Teacher script');
         scVocabLink.setAttribute('data-sc-vocab-script', '1');
@@ -752,6 +762,12 @@
         scMazeLink.setAttribute('data-sc-maze-script', '1');
         scMazeLink.href = 'packets-maze.html#practice-mode&script=1';
         scAdvWrap.appendChild(scMazeLink);
+        var scFluencyLive = el('a', 'btn btn-small', 'Teach fluency live');
+        scFluencyLive.setAttribute('data-sc-fluency-live', '1');
+        scFluencyLive.href = 'packets-fluency-teach.html' + scAdvLearnerHash;
+        scFluencyLive.target = '_blank';
+        scFluencyLive.rel = 'noopener';
+        scAdvWrap.appendChild(scFluencyLive);
         nextBox.appendChild(scAdvWrap);
       }
       var resetLink = $('sc-make-practice');
@@ -818,6 +834,43 @@
       scCopyMissed.hidden = hideTeacher || !scMissedWords.length;
     }
     syncBiUi();
+    // 2026-12-13 (Wave 31): Mount teacher-only live Teach-Studio bridges (Spelling & Word-Chaining)
+    if (scHostAnchor && scHostAnchor.parentNode) {
+      var scCodeTail = codeName ? ('&learners=' + encodeURIComponent(codeName)) : '';
+      var scMissedSlice = scMissedWords.slice(0, 12);
+      var scAfterNode = $('sc-copy-missed') || $('sc-word-cards') || scHostAnchor;
+      var scSpLive = $('sc-spelling-live');
+      if (!scSpLive) {
+        scSpLive = document.createElement('a');
+        scSpLive.id = 'sc-spelling-live';
+        scSpLive.className = 'btn btn-small';
+        scSpLive.target = '_blank';
+        scSpLive.rel = 'noopener';
+        scSpLive.setAttribute('data-sc-spelling-live', '1');
+        scSpLive.textContent = 'Teach spelling live';
+        scHostAnchor.parentNode.insertBefore(scSpLive, scAfterNode.nextSibling);
+      }
+      scSpLive.href = scMissedSlice.length
+        ? ('packets-spelling-teach.html#words=' + encodeURIComponent(scMissedSlice.join(',')) + scCodeTail)
+        : 'packets-spelling-teach.html';
+      scSpLive.hidden = hideTeacher || !scMissedSlice.length;
+
+      var scChLive = $('sc-chain-live');
+      if (!scChLive) {
+        scChLive = document.createElement('a');
+        scChLive.id = 'sc-chain-live';
+        scChLive.className = 'btn btn-small';
+        scChLive.target = '_blank';
+        scChLive.rel = 'noopener';
+        scChLive.setAttribute('data-sc-chain-live', '1');
+        scChLive.textContent = 'Word-chaining live';
+        scHostAnchor.parentNode.insertBefore(scChLive, scSpLive.nextSibling);
+      }
+      scChLive.href = scMissedSlice.length >= 2
+        ? ('packets-chain-teach.html#words=' + encodeURIComponent(scMissedSlice.join(',')) + scCodeTail)
+        : 'packets-chain-teach.html';
+      scChLive.hidden = hideTeacher || scMissedSlice.length < 2;
+    }
     renderSummaryQr();
     // 2026-11-29: mention the QR code only when one is on screen.
     if ($('sc-student-done-msg')) {
@@ -1357,16 +1410,32 @@
         ev.returnValue = '';
         return '';
       });
+      window.addEventListener('pagehide', function () {
+        stopTimer();
+        quiet();
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+      });
     }
     document.addEventListener('keydown', function (ev) {
       if (!engine || ($('sc-run') && $('sc-run').hidden)) return;
-      if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      var ltp = $('lt-panel');
+      if (ltp && !ltp.hidden) return;
+      if (ev.target && ev.target.closest && ev.target.closest('#lt-panel,[role="dialog"]')) return;
       var tg = ev.target && ev.target.tagName;
-      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+      if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
       if (ev.key === 'r' || ev.key === 'R') {
         ev.preventDefault();
         $('sc-speak').click();
         return;
+      }
+      if (ev.key === 'l' || ev.key === 'L') {
+        var slowBtn = $('sc-slow');
+        if (slowBtn && !slowBtn.hidden && !slowBtn.disabled) {
+          ev.preventDefault();
+          slowBtn.click();
+          return;
+        }
       }
       if (currentMode === 'adult') {
         if (ev.key === 't' || ev.key === 'T') { ev.preventDefault(); if ($('sc-timer-toggle')) $('sc-timer-toggle').click(); return; }

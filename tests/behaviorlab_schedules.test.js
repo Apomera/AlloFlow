@@ -25,14 +25,14 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const SOURCE = path.join(process.cwd(), 'stem_lab', 'stem_tool_behaviorlab.js');
 
 /** Slice a top-level `function name(...) { ... }` out of the source by brace matching. */
 function sliceFunction(src, name) {
-  const start = src.indexOf('function ' + name + '(');
-  if (start < 0) throw new Error('function ' + name + ' not found — did it get renamed?');
-  let i = src.indexOf('{', start);
+  const start = indexOfOrThrow(src, 'function ' + name + '(');
+  let i = indexOfOrThrow(src, '{', { from: start });
   let depth = 0;
   for (; i < src.length; i += 1) {
     if (src[i] === '{') depth += 1;
@@ -46,9 +46,8 @@ function sliceFunction(src, name) {
 
 /** Slice `var name = [ ... ];` by bracket matching. */
 function sliceArray(src, name) {
-  const start = src.indexOf('var ' + name + ' = [');
-  if (start < 0) throw new Error('array ' + name + ' not found');
-  let i = src.indexOf('[', start);
+  const start = indexOfOrThrow(src, 'var ' + name + ' = [');
+  let i = indexOfOrThrow(src, '[', { from: start });
   let depth = 0;
   for (; i < src.length; i += 1) {
     if (src[i] === '[') depth += 1;
@@ -342,8 +341,8 @@ describe('glossary covers what the levels teach', () => {
   it('defines every term any level names', () => {
     const src = fs.readFileSync(SOURCE, 'utf8');
 
-    const gi = src.indexOf('var ABA_GLOSSARY');
-    const gj = src.indexOf(ARRAY_END, gi);
+    const gi = indexOfOrThrow(src, 'var ABA_GLOSSARY');
+    const gj = indexOfOrThrow(src, ARRAY_END, { from: gi });
     const terms = [...src.slice(gi, gj).matchAll(/term:\s*'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
     expect(terms.length, 'the glossary did not parse').toBeGreaterThan(30);
 
@@ -353,8 +352,8 @@ describe('glossary covers what the levels teach', () => {
       for (const inner of inners(t)) known.add(inner);
     }
 
-    const li = src.indexOf('var LEVELS = [');
-    const lj = src.indexOf(ARRAY_END, li);
+    const li = indexOfOrThrow(src, 'var LEVELS = [');
+    const lj = indexOfOrThrow(src, ARRAY_END, { from: li });
     const levels = src.slice(li, lj);
 
     const missing = [];

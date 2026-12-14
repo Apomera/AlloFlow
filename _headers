@@ -309,3 +309,9 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /audio_bank*.json
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+# Unlisted accessibility review kits (public non-student sample previews — keep out of search indexes).
+/review_kits/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer
+  Cache-Control: no-cache

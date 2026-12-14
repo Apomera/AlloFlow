@@ -295,7 +295,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   _fireAttachMuteListener();
   function getAudioCtx() {
     if (_fireIsGlobalMuted()) return null;
-    if (!_audioCtx) { try { _audioCtx = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} }
+    if (!_audioCtx) { try { _audioCtx = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[FireEcology] audio context init failed:', (e && e.name) || 'Error'); } }
     if (_audioCtx && _audioCtx.state === 'suspended' && typeof _audioCtx.resume === 'function') { try { _feSafePromise(_audioCtx.resume()); } catch (_) {} }
     return _audioCtx;
   }
@@ -3684,14 +3684,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.locked === true) {
         return { locked: true, awarded: !!parsed.awarded };
       }
-    } catch (_) {}
+    } catch (e) { console.warn('[FireEcology] XP lock read failed:', (e && e.name) || 'Error'); }
     return null;
   }
   function _feWriteXpLock(profileId, benchId, awarded) {
     try {
       if (typeof window === 'undefined' || !window.localStorage) return;
       window.localStorage.setItem(_feXpLockKey(profileId, benchId), JSON.stringify({ locked: true, awarded: !!awarded }));
-    } catch (_) {}
+    } catch (e) { console.warn('[FireEcology] XP lock write failed:', (e && e.name) || 'Error'); }
   }
 
   function _feCrisisStorageKey(profileId) {
@@ -3718,7 +3718,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       };
       var next = prev.concat([entry]).slice(-20);
       window.localStorage.setItem(_feCrisisStorageKey(profileId), JSON.stringify(next));
-    } catch (_) {}
+    } catch (e) { console.warn('[FireEcology] persisted crisis record write failed:', (e && e.name) || 'Error'); }
   }
 
   function _feCheckAiAllowed(ctx) {
@@ -4465,7 +4465,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 profileId: activeProfileId
               });
             }
-          } catch (_) {}
+          } catch (e) { console.warn('[FireEcology] safety flag callback failed:', (e && e.name) || 'Error'); }
         }, [activeProfileId, activeCrisisKey]);
 
         React.useEffect(function () {

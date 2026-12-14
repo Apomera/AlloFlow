@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const WATER_CYCLE_PATHS = [
   'stem_lab/stem_tool_watercycle.js',
@@ -8,16 +9,10 @@ const WATER_CYCLE_PATHS = [
 ];
 
 function transferFixtures(source) {
-  const tracesStart = source.indexOf('var MATTER_ENERGY_TRACE =');
-  const tracesEnd = source.indexOf('var STAGE_HYDROLOGIC_TIME_TRACE =', tracesStart);
-  expect(tracesStart).toBeGreaterThanOrEqual(0);
-  expect(tracesEnd).toBeGreaterThan(tracesStart);
-  const traces = runInNewContext(source.slice(tracesStart, tracesEnd) + ';({ preview: MATTER_ENERGY_TRACE, journey: JOURNEY_MATTER_ENERGY_TRACE })');
-  const storyStart = source.indexOf('var WCLiveTransferStory =');
-  const storyEnd = source.indexOf('var WC_LIVE_TRANSFER_STYLE =', storyStart);
-  expect(storyStart).toBeGreaterThanOrEqual(0);
-  expect(storyEnd).toBeGreaterThan(storyStart);
-  const story = runInNewContext(source.slice(storyStart, storyEnd) + ';WCLiveTransferStory');
+  const tracesSrc = sliceBetween(source, 'var MATTER_ENERGY_TRACE =', 'var STAGE_HYDROLOGIC_TIME_TRACE =', { label: 'MATTER_ENERGY_TRACE' });
+  const traces = runInNewContext(tracesSrc + ';({ preview: MATTER_ENERGY_TRACE, journey: JOURNEY_MATTER_ENERGY_TRACE })');
+  const storySrc = sliceBetween(source, 'var WCLiveTransferStory =', 'var WC_LIVE_TRANSFER_STYLE =', { label: 'WCLiveTransferStory' });
+  const story = runInNewContext(storySrc + ';WCLiveTransferStory');
   return [
     ...Object.entries(traces.preview).map(([stage, matter]) => ({
       matter, story: story.describe(false, null, stage, stage, 'Preview cue'), kind: 'transfer',
@@ -30,11 +25,8 @@ function transferFixtures(source) {
 }
 
 function renderTransfer(source, fixture) {
-  const start = source.indexOf('function renderWcLiveWaterTransfer()');
-  const end = source.indexOf('function renderWcLiveHeatPath()', start);
-  expect(start).toBeGreaterThanOrEqual(0);
-  expect(end).toBeGreaterThan(start);
-  return runInNewContext(source.slice(start, end) + ';renderWcLiveWaterTransfer()', {
+  const fnSrc = sliceBetween(source, 'function renderWcLiveWaterTransfer()', 'function renderWcLiveHeatPath()', { label: 'renderWcLiveWaterTransfer' });
+  return runInNewContext(fnSrc + ';renderWcLiveWaterTransfer()', {
     React: { Fragment: 'fragment', createElement: (type, props, ...children) => ({ type, props: props || {}, children: children.flat().filter(child => child !== false && child != null) }) },
     currentMatterEnergy: fixture.matter, wcLiveTransfer: fixture.story, WC_LIVE_TRANSFER_STYLE: '',
     ltWaterSymbol: phase => ({ type: 'symbol', props: { 'aria-hidden': true }, children: [phase] }),
@@ -53,7 +45,7 @@ function textOf(tree) {
 function canvasLabel(source, prefix, values) {
   const line = source.split(/\r?\n/).find(item => item.includes('"aria-label": "' + prefix));
   expect(line, prefix).toBeTruthy();
-  const expression = line.slice(line.indexOf(':') + 1).trim().replace(/,$/, '');
+  const expression = line.slice(indexOfOrThrow(line, ':', { label: 'aria-label property separator' }) + 1).trim().replace(/,$/, '');
   return runInNewContext('(' + expression + ')', values);
 }
 

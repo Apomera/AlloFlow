@@ -73,12 +73,16 @@
         <p id="mt-mastered-list" class="small"></p>
         <p class="actions">
           <button type="button" class="btn" id="mt-start-maintenance">Run spaced maintenance review</button>
+          <button type="button" class="btn" id="mt-clear-mastered">Clear mastered bank</button>
         </p>
       </details>
 
       <div class="field">
         <label for="mt-family">Ready fact family</label>
         <select id="mt-family"></select>
+        <p class="actions">
+          <button type="button" class="btn btn-small" id="mt-append-family">Add family to current list (+)</button>
+        </p>
       </div>
       <div class="field">
         <label for="mt-family-count">How many facts to load from family</label>
@@ -97,6 +101,11 @@
       <div class="field">
         <label for="mt-learner">Code name(s) (1 student or up to 6 small-group code names, comma-separated — leave out real names)</label>
         <input type="text" id="mt-learner" maxlength="200" autocomplete="off" spellcheck="false" placeholder="SmallGroup (or BlueFox, RedPanda, GreenOwl)">
+        <p class="actions">
+          <button type="button" class="btn btn-small" id="mt-load-roster">Load code-name roster (.txt / .json)</button>
+          <input type="file" id="mt-roster-file" accept=".txt,.json,text/plain,application/json" hidden aria-label="Code-name roster file">
+        </p>
+        <div id="mt-roster-chips" class="actions" role="group" aria-label="Roster code-name chips (pick up to 6)" hidden></div>
       </div>
       <div class="field">
         <label for="mt-home-lang">Optional home-language prompt strip on screen (22 static languages, zero translation API)</label>
@@ -113,6 +122,14 @@
         </select>
       </div>
       <div class="field">
+        <label for="mt-pace-minutes">Session pacing timer</label>
+        <select id="mt-pace-minutes">
+          <option value="3">3 minutes (1-on-1 Tier 3 check-in)</option>
+          <option value="5" selected>5 minutes (small-group default)</option>
+          <option value="10">10 minutes (extended group block)</option>
+        </select>
+      </div>
+      <div class="field">
         <label class="ack"><input type="checkbox" id="mt-include-turnarounds"> <span>Also pair commutative turnarounds (for example, 6 + 7 and 7 + 6, or 7 &times; 8 and 8 &times; 7)</span></label>
       </div>
       <div class="field">
@@ -125,12 +142,24 @@
         <label class="ack"><input type="checkbox" id="mt-ask-only"> <span>Quick retrieval mode (start directly at Cover &amp; ask; show visual &amp; strategy only after a miss)</span></label>
       </div>
       <div class="field">
+        <label class="ack"><input type="checkbox" id="mt-auto-speak"> <span>Auto-read prompts aloud on each new turn (local device voice only; never leaks answers on Cover &amp; ask)</span></label>
+      </div>
+      <div class="field">
         <label class="ack"><input type="checkbox" id="mt-remember-firmup"> <span>Remember <strong>Not yet</strong> facts on this device for tomorrow’s 1-minute firm-up (optional)</span></label>
       </div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="mt-start">Start live teaching</button>
         <button type="button" class="btn" id="mt-print-script">Download printable desk script (.html)</button>
         <button type="button" class="btn" id="mt-family-card">Download family take-home card (.html)</button>
+        <button type="button" class="btn" id="mt-flashcards">Download strategy flashcards (.html)</button>
+        <button type="button" class="btn" id="mt-triangle-cards">Download fact-triangle cards (.html)</button>
+        <button type="button" class="btn" id="mt-strategy-poster">Download strategy poster (.html)</button>
+        <button type="button" class="btn" id="mt-recording-sheet">Download student recording sheet (.html)</button>
+        <button type="button" class="btn" id="mt-fluency-grid">Download partner fluency grid (.html)</button>
+        <a class="btn" id="mt-setup-offline-quiz" href="packets-quiz-export.html" target="_blank" rel="noopener">Build offline / paper quiz</a>
+        <a class="btn" id="mt-setup-lesson-block" href="packets-lesson-block.html" target="_blank" rel="noopener">Launch Math Lesson Block</a>
+        <button type="button" class="btn" id="mt-copy-share-link">Copy shareable set link</button>
+        <button type="button" class="btn" id="mt-save-firmup-bank">Save firm-up bank (.json)</button>
         <button type="button" class="btn" id="mt-load-firmup">Open saved firm-up file (.json)</button>
         <input type="file" id="mt-firmup-file" accept=".json,application/json" hidden aria-label="Saved Math Teaching firm-up file">
       </div>
@@ -148,10 +177,16 @@
         <div>
           <span id="mt-timer-readout" class="mt-badge" aria-live="off">5:00</span>
           <button type="button" class="btn" id="mt-timer-toggle" aria-pressed="false">Timer (T)</button>
+          <button type="button" class="btn" id="mt-timer-reset">Reset</button>
           <button type="button" class="btn" id="mt-visual-toggle" aria-pressed="true">Visual model: On (V)</button>
+          <button type="button" class="btn" id="mt-visual-style" aria-pressed="false">Model: Auto (M)</button>
+          <button type="button" class="btn" id="mt-cue-toggle" aria-pressed="true">Strategy cue: On (H)</button>
           <button type="button" class="btn" id="mt-board-toggle" aria-pressed="false">Board mode (B)</button>
+          <button type="button" class="btn" id="mt-text-size" aria-pressed="false">Larger text (A+)</button>
         </div>
       </div>
+
+      <progress id="mt-progress-bar" class="mt-wait-bar" value="0" max="100" aria-label="Teaching session progress"></progress>
 
       <div class="mt-stage-card" role="region" aria-live="polite" aria-label="Active math fact card">
         <p id="mt-step-label" class="mt-badge">Step 1 · Show (I do)</p>
@@ -190,7 +225,7 @@
           </div>
         </div>
 
-        <p class="mt-kbd-hint">Keys: <code>Space</code> next · <code>R</code> reveal · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>V</code> visual model · <code>S</code> read aloud · <code>T</code> 5m timer · <code>B</code> Board mode</p>
+        <p class="mt-kbd-hint">Keys: <code>Space</code> next · <code>R</code> reveal · <code>G</code> Got it · <code>N</code> Not yet · <code>Z</code> undo · <code>V</code> visual model · <code>M</code> model style · <code>H</code> strategy cue · <code>S</code> read aloud · <code>T</code> timer · <code>B</code> Board mode · <code>A</code> text size</p>
       </div>
 
       <div class="actions">
@@ -212,7 +247,19 @@
       <div id="mt-still-box" class="mt-firmup-box" hidden>
         <p><strong>Queued for tomorrow’s 1-minute firm-up (Not yet):</strong></p>
         <p id="mt-still-list"></p>
-        <p class="actions"><button type="button" class="btn btn-primary" id="mt-reteach-missed-now">Re-teach missed facts now</button></p>
+        <p id="mt-strategy-insight" class="small" data-mt-strategy-insight="1" hidden></p>
+        <p class="actions">
+          <button type="button" class="btn btn-primary" id="mt-reteach-missed-now">Re-teach missed facts now</button>
+          <button type="button" class="btn" id="mt-reteach-ir-mix" hidden>Incremental rehearsal mix (missed + known)</button>
+          <button type="button" class="btn" id="mt-done-missed-check">Quick check on missed only</button>
+          <button type="button" class="btn" id="mt-copy-missed">Copy missed facts</button>
+          <button type="button" class="btn" id="mt-done-copy-missed-link">Copy missed-facts link</button>
+          <button type="button" class="btn" id="mt-done-missed-flashcards">Missed flashcards (.html)</button>
+          <button type="button" class="btn" id="mt-done-missed-triangles">Missed triangle cards (.html)</button>
+          <button type="button" class="btn" id="mt-done-missed-family">Missed family card (.html)</button>
+          <a class="btn" id="mt-done-missed-offline-quiz" href="packets-quiz-export.html" target="_blank" rel="noopener" hidden>Missed offline / paper quiz</a>
+          <a class="btn" id="mt-companion-studio" href="packets-number-line-teach.html" target="_blank" rel="noopener" hidden>Model in companion studio</a>
+        </p>
       </div>
 
       <h3>Leave a mark in Results</h3>
@@ -229,12 +276,18 @@
       <p class="small">Follow right away with an independent check or offline practice file narrowed to the exact facts you just taught.</p>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="mt-quick-check">Quick check on what we just taught</button>
+        <a class="btn" id="mt-build-form" href="packets-drive.html" target="_blank" rel="noopener">Build Google Form quiz</a>
+        <a class="btn" id="mt-build-offline-quiz" href="packets-quiz-export.html" target="_blank" rel="noopener">Build offline / paper quiz</a>
         <button type="button" class="btn" id="mt-build-practice">Download offline Practice file (.html)</button>
         <button type="button" class="btn" id="mt-practice-drive">Send Practice file to Google Drive</button>
         <button type="button" class="btn" id="mt-done-script">Download printable desk script (.html)</button>
         <button type="button" class="btn" id="mt-done-family-card">Download family take-home card (.html)</button>
+        <button type="button" class="btn" id="mt-done-flashcards">Download strategy flashcards (.html)</button>
+        <button type="button" class="btn" id="mt-done-triangle-cards">Download fact-triangle cards (.html)</button>
+        <button type="button" class="btn" id="mt-done-fluency-grid">Download partner fluency grid (.html)</button>
         <a class="btn" id="mt-open-rehearse" href="packets-math-practice.html#script=1" target="_blank" rel="noopener" hidden>Rehearse missed facts in Math Fact Practice</a>
         <a class="btn" id="mt-open-manip" href="packets-manipulatives.html#script=1" target="_blank" rel="noopener">Model visually in Manipulatives</a>
+        <a class="btn" id="mt-launch-lesson-block" href="packets-lesson-block.html" target="_blank" rel="noopener">Launch follow-up Lesson Block</a>
       </div>
       <p id="mt-done-status" class="hint" role="status" aria-live="polite"></p>
       <div class="actions">
@@ -244,6 +297,11 @@
 
     <p class="actions mt-hide-board">
       <a class="btn" href="packets-fraction-teach.html">Teach Fractions Live</a>
+      <a class="btn" href="packets-place-value-teach.html">Teach Place Value Live</a>
+      <a class="btn" href="packets-number-line-teach.html">Teach Number Line Live</a>
+      <a class="btn" href="packets-area-model-teach.html">Teach Area Model Live</a>
+      <a class="btn" href="packets-time-teach.html">Teach Time Live</a>
+      <a class="btn" href="packets-balance-teach.html">Teach Equations Live</a>
       <a class="btn" href="packets-word-problem-teach.html">Teach Word Problems Live</a>
       <a class="btn" href="packets-math-practice.html">Math Fact Practice</a>
       <a class="btn" href="packets-math-studio.html">Math Intervention Studio</a>

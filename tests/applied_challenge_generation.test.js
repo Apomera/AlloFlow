@@ -1,22 +1,18 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
-const source = readFileSync('generate_dispatcher_source.jsx', 'utf8');
-const start = source.indexOf("} else if (type === 'applied-challenge') {");
-const end = source.indexOf("} else if (type === 'memory-aid') {", start);
-if (start < 0 || end < 0) throw Error('Applied challenge generation branch missing');
-const body = source.slice(start + "} else if (type === 'applied-challenge') {".length, end);
+import { sliceBetween } from './helpers/anchored_slice.js';
+const FILE = 'generate_dispatcher_source.jsx';
+const source = readFileSync(FILE, 'utf8');
+const branchAnchor = "} else if (type === 'applied-challenge') {";
+const body = sliceBetween(source, branchAnchor, "} else if (type === 'memory-aid') {", { file: FILE }).slice(branchAnchor.length);
 // The branch reads handleGenerate's own `_seed` local: run the real statement that derives it,
 // with the real normalizeGenerationSeed cut from the same source.
-const seedFnFrom = source.indexOf('function normalizeGenerationSeed(type, raw) {');
-const seedFnTo = source.indexOf('function isIndependentGenerationSeed(', seedFnFrom);
-const seedFrom = source.indexOf('let _seed;');
-const seedTo = source.indexOf("const _blankStart = _seed?.kind === 'blank';", seedFrom);
-if (seedFnFrom < 0 || seedFnTo < 0 || seedFrom < 0 || seedTo < 0) throw Error('The _seed derivation (normalizeGenerationSeed + let _seed) is missing');
+const seedFnSrc = sliceBetween(source, 'function normalizeGenerationSeed(type, raw) {', 'function isIndependentGenerationSeed(', { file: FILE });
+const seedSrc = sliceBetween(source, 'let _seed;', "const _blankStart = _seed?.kind === 'blank';", { file: FILE });
 // Module-level reviver the branch passes to JSON.parse (a missing name there is swallowed by the branch's own parse catch).
-const reviverFrom = source.indexOf('const _GD_SAFE_JSON_REVIVER = ');
-if (reviverFrom < 0) throw Error('_GD_SAFE_JSON_REVIVER definition missing');
-const seedPrelude = source.slice(reviverFrom, source.indexOf('\n', reviverFrom)) + '\n' + source.slice(seedFnFrom, seedFnTo) + "const type = 'applied-challenge';" + source.slice(seedFrom, seedTo);
+const reviverLine = sliceBetween(source, 'const _GD_SAFE_JSON_REVIVER = ', '\n', { file: FILE });
+const seedPrelude = reviverLine + '\n' + seedFnSrc + "const type = 'applied-challenge';" + seedSrc;
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 const execute = new AsyncFunction('deps', `const {setIsProcessing,setActiveView,switchView,generatedContent,_isolatedContext,configOverride,appliedChallengeSelectionMode,appliedChallengeFamily,appliedChallengeAgencyMode,appliedChallengeScope,appliedChallengeCustomInstructions,appliedChallengePlan,usesLocalTextBackend,localExcerpt,textToProcess,effectiveGrade,effectiveLanguage,sourceTopic,languageDirective,standardsDirective,interestsDirective,dokDirective,effCustomInstructions,callGemini,setGenerationTaskProgress,parseJsonLenient,cleanJson,warnLog}=deps;let content,metaInfo;${seedPrelude}${body};return {content,metaInfo};`);
 beforeAll(() => { window.React = window.React || {}; loadAlloModule('applied_challenge_module.js'); });

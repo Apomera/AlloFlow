@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const source = fs.readFileSync('AlloFlowANTI.txt', 'utf8');
 const activitySource = fs.readFileSync('view_brainstorm_source.jsx', 'utf8');
 const projectStudentActivityResource = new Function(
-  activitySource.slice(activitySource.indexOf('function projectStudentActivityResource('), activitySource.indexOf('function ActivityStructuredEditor('))
+  sliceBetween(activitySource, 'function projectStudentActivityResource(', 'function ActivityStructuredEditor(')
   + '\nreturn projectStudentActivityResource;'
 )();
-const ruleStart = source.indexOf('const TEACHER_ONLY_TYPES = [');
-const ruleEnd = source.indexOf('const _alloIsStudentSafeResource =', ruleStart);
+const ruleStart = indexOfOrThrow(source, 'const TEACHER_ONLY_TYPES = [');
+const ruleEnd = indexOfOrThrow(source, 'const _alloIsStudentSafeResource =', { from: ruleStart });
 const knownUnit = source.match(/  const _isKnownUnitId =[^\n]+/)[0];
-const libraryStart = source.indexOf('  const getFilteredHistory = () => {');
-const libraryEnd = source.indexOf('  const sanitizeString =', libraryStart);
+const libraryStart = indexOfOrThrow(source, '  const getFilteredHistory = () => {');
+const libraryEnd = indexOfOrThrow(source, '  const sanitizeString =', { from: libraryStart });
 if ([ruleStart, ruleEnd, libraryStart, libraryEnd].some(index => index < 0)) throw new Error('Missing host library/rule extraction boundaries');
 
 function library(history, options = {}) {
@@ -103,8 +104,8 @@ describe('actual host learner resource library audience rule', () => {
   it('keeps both desktop source mirrors on the same audience-rule change', () => {
     for (const filename of ['desktop/web-app/src/App.jsx', 'desktop/web-app/src/AlloFlowANTI.txt']) {
       const mirror = fs.readFileSync(filename, 'utf8');
-      const start = mirror.indexOf('  const getFilteredHistory = () => {');
-      const end = mirror.indexOf('  const sanitizeString =', start);
+      const start = indexOfOrThrow(mirror, '  const getFilteredHistory = () => {');
+      const end = indexOfOrThrow(mirror, '  const sanitizeString =', { from: start });
       expect(mirror.slice(start, end)).toBe(source.slice(libraryStart, libraryEnd));
     }
   });

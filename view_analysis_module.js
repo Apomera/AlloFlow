@@ -95,6 +95,12 @@ function _ensureAnalysisViewA11yCss() {
   document.head.appendChild(style);
 }
 _ensureAnalysisViewA11yCss();
+function _analysisCleanTextForSpeech(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const withoutRefs = s.replace(/\r?\n*^[ \t]*#{1,6}[ \t]+(?:Source[ \t]+Text[ \t]+References|Accuracy[ \t]+Check[ \t]+References|Verified[ \t]+Sources|Additional[ \t]+sources[ \t]+found|Your[ \t]+Document[ \t]+References|Research[ \t]+Review|References|Works[ \t]+Cited|Bibliography)[ \t]*:?[ \t]*[\s\S]*$/mi, '').replace(/\r?\n*^[ \t]*---+[ \t]*\r?\n+\*About this document:[\s\S]*$/mi, '');
+  return withoutRefs.replace(/[ \t]*\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '').replace(/\[([^\]\n]+)\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '$1').replace(/^[ \t]*#{1,6}[ \t]+/gm, '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*\n]+)\*/g, '$1').replace(/^[ \t]*---+[ \t]*$/gm, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
 function _analysisEscapeHtml(value) {
   return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
@@ -106,7 +112,8 @@ function analysisAuditReport(data, opts) {
   const rawVocab = d.vocabulary ?? d.tier2Words;
   const vocabulary = (Array.isArray(rawVocab) ? rawVocab : rawVocab ? [rawVocab] : []).map(toText).filter(Boolean);
   const passage = String(cfg.shownPassage || d.originalText || '').trim();
-  const wordCount = passage ? passage.split(/\s+/).filter(Boolean).length : 0;
+  const proseForWords = passage.replace(/\r?\n*^[ \t]*#{1,6}[ \t]+(?:Source[ \t]+Text[ \t]+References|Accuracy[ \t]+Check[ \t]+References|Verified[ \t]+Sources|Additional[ \t]+sources[ \t]+found|Your[ \t]+Document[ \t]+References|Research[ \t]+Review|References|Works[ \t]+Cited|Bibliography)[ \t]*:?[ \t]*[\s\S]*$/mi, '').replace(/\r?\n*^[ \t]*---+[ \t]*\r?\n+\*About this document:[\s\S]*$/mi, '').replace(/[ \t]*\[⁽[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '').replace(/\[([^\]\n]+)\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)/g, '$1').trim();
+  const wordCount = proseForWords ? proseForWords.split(/\s+/).filter(tok => /[\p{L}\p{N}]/u.test(tok)).length : 0;
   const rl = d.readingLevel && typeof d.readingLevel === 'object' ? d.readingLevel : null;
   const readingRange = rl ? toText(rl.range) : toText(d.readingLevel);
   const readingExplanation = rl ? toText(rl.explanation) : '';
@@ -166,7 +173,98 @@ function analysisBuildBriefHtml(opts) {
     }
   })();
   const teacherSections = includeTeacherNotes ? '<section class="card"><h2>Readability &amp; Complexity</h2>' + '<div class="stats">' + (audit.readingRange ? '<div class="stat"><div class="stat-val">' + esc(audit.readingRange) + '</div><div class="stat-lbl">Reading Level</div></div>' : '') + (audit.fkScore ? '<div class="stat"><div class="stat-val">' + esc(audit.fkScore) + '</div><div class="stat-lbl">Flesch-Kincaid</div></div>' : '') + (audit.dok ? '<div class="stat"><div class="stat-val">DOK ' + esc(audit.dok.level) + '</div><div class="stat-lbl">Depth of Knowledge</div></div>' : '') + '<div class="stat"><div class="stat-val">' + audit.wordCount + '</div><div class="stat-lbl">Words</div></div>' + '</div>' + (audit.readingExplanation ? '<p>' + esc(audit.readingExplanation) + '</p>' : '') + (audit.dok && audit.dok.reason ? '<p><strong>DOK Rationale:</strong> ' + esc(audit.dok.reason) + '</p>' : '') + '</section>' + (audit.concepts.length || audit.vocabulary.length ? '<section class="card"><h2>Concepts &amp; Key Vocabulary</h2>' + (audit.concepts.length ? '<p><strong>Core Concepts:</strong> ' + audit.concepts.map(c => '<span class="chip">' + esc(c) + '</span>').join(' ') + '</p>' : '') + (audit.vocabulary.length ? '<p><strong>Key Vocabulary:</strong> ' + audit.vocabulary.map(v => '<span class="chip chip-teal">' + esc(v) + '</span>').join(' ') + '</p>' : '') + '</section>' : '') + (audit.accuracyRating || audit.accuracyReason || audit.openGrammarCount > 0 ? '<section class="card"><h2>Verification &amp; Grammar Review</h2>' + (audit.accuracyRating ? '<p><strong>Accuracy Rating:</strong> ' + esc(audit.accuracyRating) + '</p>' : '') + (audit.accuracyReason ? '<p>' + esc(audit.accuracyReason) + '</p>' : '') + '<p><strong>Open Grammar Notices:</strong> ' + audit.openGrammarCount + '</p>' + (audit.openGrammar.length ? '<ul>' + audit.openGrammar.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul>' : '') + '</section>' : '') : '';
-  const passageHtml = audit.passage ? audit.passage.split(/\r?\n\r?\n+/).map(p => '<p>' + esc(p.trim()).replace(/\r?\n/g, '<br>') + '</p>').join('') : '<p class="muted">No passage text recorded.</p>';
+  const formatBriefInline = line => {
+    const tokens = [];
+    let out = String(line || '').replace(/\[([^\]\n]+)\]\(((?:[^\s()\n]|\([^()\s\n]*\))+)\)/g, (match, label, rawUrl) => {
+      try {
+        const parsed = new URL(rawUrl.trim());
+        if ((parsed.protocol === 'http:' || parsed.protocol === 'https:') && !parsed.username && !parsed.password) {
+          const idx = tokens.length;
+          tokens.push('<a href="' + esc(parsed.href) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a>');
+          return '\uE001LINK' + idx + '\uE002';
+        }
+      } catch (_) {}
+      return label;
+    });
+    out = esc(out).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
+    return out.replace(/\uE001LINK(\d+)\uE002/g, (_m, i) => tokens[Number(i)] || '');
+  };
+  const exportPassage = includeTeacherNotes ? audit.passage : String(audit.passage || '').replace(/\r?\n*^[ \t]*#{1,6}[ \t]+(?:Additional[ \t]+sources[ \t]+found|Research[ \t]+Review)[ \t]*:?[ \t]*[\s\S]*$/mi, '').replace(/\r?\n*^[ \t]*---+[ \t]*\r?\n+\*About this document:[\s\S]*$/mi, '').trim();
+  const passageHtml = (() => {
+    if (!exportPassage) return '<p class="muted">No passage text recorded.</p>';
+    const lines = exportPassage.split(/\r?\n/);
+    const out = [];
+    let listTag = '';
+    let paraLines = [];
+    const flushPara = () => {
+      if (paraLines.length) {
+        out.push('<p>' + paraLines.map(l => formatBriefInline(l)).join('<br>') + '</p>');
+        paraLines = [];
+      }
+    };
+    const closeList = () => {
+      if (listTag) {
+        out.push('</' + listTag + '>');
+        listTag = '';
+      }
+    };
+    lines.forEach(rawLine => {
+      const trimmed = rawLine.trim();
+      if (!trimmed) {
+        flushPara();
+        closeList();
+        return;
+      }
+      if (/^(?:---+|\*\*\*+)$/.test(trimmed)) {
+        flushPara();
+        closeList();
+        out.push('<hr>');
+        return;
+      }
+      const hMatch = trimmed.match(/^(#{1,4})[ \t]+(.+)$/);
+      if (hMatch) {
+        flushPara();
+        closeList();
+        const lvl = Math.min(4, Math.max(2, hMatch[1].length + 1));
+        out.push('<h' + lvl + '>' + formatBriefInline(hMatch[2]) + '</h' + lvl + '>');
+        return;
+      }
+      const ulMatch = trimmed.match(/^[-*•][ \t]+(.+)$/);
+      if (ulMatch) {
+        flushPara();
+        if (listTag !== 'ul') {
+          closeList();
+          out.push('<ul>');
+          listTag = 'ul';
+        }
+        out.push('<li>' + formatBriefInline(ulMatch[1]) + '</li>');
+        return;
+      }
+      const olMatch = trimmed.match(/^(\d+)\.[ \t]+(.+)$/);
+      if (olMatch) {
+        flushPara();
+        if (listTag !== 'ol') {
+          closeList();
+          out.push('<ol>');
+          listTag = 'ol';
+        }
+        out.push('<li value="' + Number(olMatch[1]) + '">' + formatBriefInline(olMatch[2]) + '</li>');
+        return;
+      }
+      const bqMatch = trimmed.match(/^>[ \t]+(.+)$/);
+      if (bqMatch) {
+        flushPara();
+        closeList();
+        out.push('<blockquote>' + formatBriefInline(bqMatch[1]) + '</blockquote>');
+        return;
+      }
+      closeList();
+      paraLines.push(trimmed);
+    });
+    flushPara();
+    closeList();
+    return out.join('') || '<p class="muted">No passage text recorded.</p>';
+  })();
   const readingTheme = String(cfg.readingTheme || 'default');
   const palettes = {
     warm: {
@@ -381,7 +479,7 @@ function analysisBuildBriefHtml(opts) {
   };
   const _anLang = _anLangMap[_anRawLang.toLowerCase()] || (/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_anRawLang) ? _anRawLang : 'en');
   const _anDir = typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl' || /^(?:ar|he|iw|fa|ur|ps|sd|yi|ckb|dv)(?:$|[-_])/i.test(_anLang) ? 'rtl' : 'ltr';
-  return '<!DOCTYPE html><html lang="' + esc(_anLang) + '" dir="' + _anDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px 18px;color:' + pal.fg + ';line-height:1.65;background:' + pal.bg + '}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:12px;padding:16px 18px;margin-bottom:16px;page-break-inside:avoid}.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.stat{flex:1;min-width:110px;background:' + pal.subBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:8px;padding:8px 10px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:' + pal.title + '}.stat-lbl{font-size:11px;color:' + pal.muted + ';text-transform:uppercase}.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:' + pal.chipBg + ';border:1px solid ' + pal.chipBorder + ';color:' + pal.chipFg + ';font-size:12px;font-weight:600;margin:2px 3px 2px 0}.chip-teal{background:' + pal.tealBg + ';border-color:' + pal.tealBorder + ';color:' + pal.tealFg + '}.passage{font-family:Georgia,serif;font-size:15px;line-height:1.75;color:' + pal.fg + '}.muted{color:' + pal.muted + ';font-style:italic}footer{margin-top:20px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:8px}header{border-bottom-color:#4f46e5}h1,.stat-val{color:#1e1b4b}.card{background:#fff;border:1px solid #cbd5e1}.card h2{color:#4338ca}.stat{background:#f8fafc;border-color:#e2e8f0}.chip{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}.chip-teal{background:#f0fdfa;border-color:#99f6e4;color:#115e59}.meta,.stat-lbl,.muted,footer{color:#475569}}</style>' + '</head><body>' + '<header><h1>' + esc(title) + '</h1>' + '<div class="meta"><span><strong>Mode:</strong> ' + (includeTeacherNotes ? 'Teacher Analysis Brief' : 'Student Reading Copy') + '</span>' + '<span><strong>Language:</strong> ' + esc(audit.language) + '</span>' + '<span><strong>Words:</strong> ' + audit.wordCount + '</span>' + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header><main>' + teacherSections + '<section class="card"><h2>Reading Passage</h2><div class="passage">' + passageHtml + '</div></section>' + '</main><footer>Generated by AlloFlow Text Analysis &bull; Offline-safe CSP HTML Export</footer>' + '</body></html>';
+  return '<!DOCTYPE html><html lang="' + esc(_anLang) + '" dir="' + _anDir + '"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'; object-src \'none\';"><meta name="referrer" content="no-referrer">' + '<title>' + esc(title) + '</title>' + '<style>:root{color-scheme:' + pal.scheme + ';-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{margin:14mm}body{font-family:system-ui,-apple-system,sans-serif;max-width:820px;margin:0 auto;padding:24px 18px;color:' + pal.fg + ';line-height:1.65;background:' + pal.bg + '}a{color:' + pal.accent + ';text-decoration:underline;text-underline-offset:2px}header{border-bottom:3px solid ' + pal.accent + ';padding-bottom:12px;margin-bottom:18px}h1{margin:0 0 6px;font-size:21px;color:' + pal.title + '}.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:' + pal.muted + '}.card{background:' + pal.cardBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:12px;padding:16px 18px;margin-bottom:16px;page-break-inside:avoid}.card h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:' + pal.heading + '}.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}.stat{flex:1;min-width:110px;background:' + pal.subBg + ';border:' + bw + ' solid ' + pal.border + ';border-radius:8px;padding:8px 10px;text-align:center}.stat-val{font-size:17px;font-weight:800;color:' + pal.title + '}.stat-lbl{font-size:11px;color:' + pal.muted + ';text-transform:uppercase}.chip{display:inline-block;padding:2px 8px;border-radius:999px;background:' + pal.chipBg + ';border:1px solid ' + pal.chipBorder + ';color:' + pal.chipFg + ';font-size:12px;font-weight:600;margin:2px 3px 2px 0}.chip-teal{background:' + pal.tealBg + ';border-color:' + pal.tealBorder + ';color:' + pal.tealFg + '}.passage{font-family:Georgia,serif;font-size:15px;line-height:1.75;color:' + pal.fg + '}.muted{color:' + pal.muted + ';font-style:italic}footer{margin-top:20px;font-size:11px;color:' + pal.muted + ';text-align:center}@media print{:root{color-scheme:light}body{background:#fff;color:#0f172a;padding:8px}a{color:#1d4ed8}header{border-bottom-color:#4f46e5}h1,.stat-val{color:#1e1b4b}.card{background:#fff;border:1px solid #cbd5e1}.card h2{color:#4338ca}.stat{background:#f8fafc;border-color:#e2e8f0}.chip{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}.chip-teal{background:#f0fdfa;border-color:#99f6e4;color:#115e59}.meta,.stat-lbl,.muted,footer{color:#475569}}</style>' + '</head><body>' + '<header><h1>' + esc(title) + '</h1>' + '<div class="meta"><span><strong>Mode:</strong> ' + (includeTeacherNotes ? 'Teacher Analysis Brief' : 'Student Reading Copy') + '</span>' + '<span><strong>Language:</strong> ' + esc(audit.language) + '</span>' + '<span><strong>Words:</strong> ' + audit.wordCount + '</span>' + (exportedDate ? '<span><strong>Exported:</strong> ' + esc(exportedDate) + '</span>' : '') + '</div></header><main>' + teacherSections + '<section class="card"><h2>Reading Passage</h2><div class="passage">' + passageHtml + '</div></section>' + '</main><footer>Generated by AlloFlow Text Analysis &bull; Offline-safe CSP HTML Export</footer>' + '</body></html>';
 }
 function AnalysisView(props) {
   React.useEffect(() => {
@@ -983,6 +1081,40 @@ function AnalysisView(props) {
     label,
     items: (Array.isArray(barrierSource[key]) ? barrierSource[key] : []).map(asText).filter(item => item.trim())
   })).filter(group => group.items.length) : [];
+  const parseFigurativeBarrierParts = raw => {
+    const text = String(raw || '').trim();
+    if (!text) return null;
+    const parenMatch = text.match(/^(.+?)\s*\(([^()]+)\)\.?$/);
+    if (parenMatch && parenMatch[1].trim() && parenMatch[2].trim()) {
+      return {
+        phrase: parenMatch[1].trim(),
+        meaning: parenMatch[2].trim()
+      };
+    }
+    const dashMatch = text.match(/^((?:["“][^"”]+["”]|['‘][^'’]+['’]))\s*(?:—|–|--|:)\s*(.+)$/);
+    if (dashMatch && dashMatch[1].trim() && dashMatch[2].trim()) {
+      return {
+        phrase: dashMatch[1].trim(),
+        meaning: dashMatch[2].trim().replace(/\.$/, '')
+      };
+    }
+    return null;
+  };
+  const renderBarrierItem = (groupKey, item) => {
+    if (groupKey === 'figurativeLanguage') {
+      const parts = parseFigurativeBarrierParts(item);
+      if (parts) {
+        return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
+          "data-idiom-phrase": true,
+          className: "font-medium text-slate-900"
+        }, formatInlineText(parts.phrase, false)), ' ', /*#__PURE__*/React.createElement("span", {
+          "data-idiom-meaning": true,
+          className: "text-slate-600"
+        }, "(", formatInlineText(parts.meaning, false), ")"));
+      }
+    }
+    return formatInlineText(item, false);
+  };
   const learnerBarriersCard = barrierGroups.length > 0 && /*#__PURE__*/React.createElement("section", {
     "data-analysis-learner-barriers": true,
     className: "bg-white p-5 rounded-xl border border-slate-400 shadow-sm mb-6 text-sm text-slate-700"
@@ -1001,7 +1133,7 @@ function AnalysisView(props) {
     className: "list-disc ps-5 space-y-1"
   }, group.items.map((item, index) => /*#__PURE__*/React.createElement("li", {
     key: index
-  }, formatInlineText(item, false))))))));
+  }, renderBarrierItem(group.key, item))))))));
   const isTranslatedDisplay = typeof analysisData.translatedText === 'string' && !!analysisData.translatedText.trim();
   const canChangeReportNotes = isTeacherMode && !isTranslatedReport;
   // Factual notes describe the source; on a translated display the fix would edit the wrong text.
@@ -1427,7 +1559,7 @@ function AnalysisView(props) {
       }
     };
   }, []);
-  const activePassageText = String(shownPassage && !isEditingAnalysis ? shownPassage : generatedContent?.data?.originalText || '').trim();
+  const activePassageText = _analysisCleanTextForSpeech(shownPassage && !isEditingAnalysis ? shownPassage : generatedContent?.data?.originalText || '');
   const canSpeakPassage = Boolean(activePassageText && typeof window !== 'undefined' && (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function' || window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'));
   const toggleSpeakPassage = () => {
     if (!activePassageText) return;
@@ -1855,14 +1987,26 @@ function AnalysisView(props) {
       key: i
     }, /*#__PURE__*/React.createElement("p", null, row.text), /*#__PURE__*/React.createElement("ul", {
       className: "mt-1 flex flex-wrap gap-x-3"
-    }, row.sources.map(source => /*#__PURE__*/React.createElement("li", {
-      key: source.url
-    }, /*#__PURE__*/React.createElement("a", {
-      href: source.url,
-      target: "_blank",
-      rel: "noopener noreferrer",
-      className: "font-semibold text-blue-800 underline"
-    }, source.title)))))))), unsourcedFactList.length > 0 && /*#__PURE__*/React.createElement("section", {
+    }, row.sources.map((source, sIdx) => {
+      const safeUrl = (() => {
+        try {
+          const u = new URL(String(source && source.url || '').trim());
+          return (u.protocol === 'http:' || u.protocol === 'https:') && !u.username && !u.password ? u.href : '';
+        } catch (_) {
+          return '';
+        }
+      })();
+      return /*#__PURE__*/React.createElement("li", {
+        key: source && source.url || sIdx
+      }, safeUrl ? /*#__PURE__*/React.createElement("a", {
+        href: safeUrl,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        className: "font-semibold text-blue-800 underline"
+      }, source.title) : /*#__PURE__*/React.createElement("span", {
+        className: "font-semibold text-slate-700"
+      }, source && source.title));
+    })))))), unsourcedFactList.length > 0 && /*#__PURE__*/React.createElement("section", {
       "data-analysis-facts": "unsourced",
       className: "rounded border border-amber-200 bg-amber-50 p-3"
     }, /*#__PURE__*/React.createElement("h5", {
@@ -2257,7 +2401,7 @@ ${safeOriginalText}
     type: "button",
     title: t('common.download_audio'),
     "data-help-key": "analysis_download_audio",
-    onClick: () => handleDownloadAudio && (shownPassage && !isEditingAnalysis ? handleDownloadAudio(shownPassage, 'passage-' + (shownPassageLanguage.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'translated'), 'dl-analysis-source', shownPassageLanguage) : handleDownloadAudio(analysisData.originalText, 'original-source-text', 'dl-analysis-source')),
+    onClick: () => handleDownloadAudio && (shownPassage && !isEditingAnalysis ? handleDownloadAudio(_analysisCleanTextForSpeech(shownPassage), 'passage-' + (shownPassageLanguage.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'translated'), 'dl-analysis-source', shownPassageLanguage) : handleDownloadAudio(_analysisCleanTextForSpeech(analysisData.originalText), 'original-source-text', 'dl-analysis-source')),
     disabled: downloadingContentId === 'dl-analysis-source' || !analysisData.originalText,
     className: "flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 border border-transparent hover:border-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed"
   }, downloadingContentId === 'dl-analysis-source' ? /*#__PURE__*/React.createElement(RefreshCw, {
@@ -2402,15 +2546,43 @@ ${safeOriginalText}
   })) : /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-slate-700 font-serif leading-relaxed max-w-none",
     style: passageFontStyle
-  }, passageLanguageBar, shownPassage ? /*#__PURE__*/React.createElement("div", {
-    "data-passage-shown": shownPassageLanguage,
-    lang: shownPassageLanguage && shownPassageLanguage !== 'English' && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(shownPassageLanguage) : undefined
-  }, renderFormattedText(shownPassage, false)) : (() => {
+  }, passageLanguageBar, shownPassage ? (() => {
+    const _shownParts = typeof splitReferencesFromBody === 'function' ? splitReferencesFromBody(shownPassage) || {
+      body: shownPassage,
+      references: ''
+    } : {
+      body: shownPassage,
+      references: ''
+    };
+    return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+      "data-passage-shown": shownPassageLanguage,
+      lang: shownPassageLanguage && shownPassageLanguage !== 'English' && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(shownPassageLanguage) : undefined
+    }, renderFormattedText(_shownParts.body, false)), _shownParts.references && SourceReferencesPanel && /*#__PURE__*/React.createElement(SourceReferencesPanel, {
+      referencesText: _shownParts.references
+    }));
+  })() : (() => {
     const _fullOrig = analysisData.originalText || '';
     const {
       body: _bodyNoRefs,
       references: _refs
-    } = splitReferencesFromBody(_fullOrig);
+    } = typeof splitReferencesFromBody === 'function' ? splitReferencesFromBody(_fullOrig) || {
+      body: _fullOrig,
+      references: ''
+    } : {
+      body: _fullOrig,
+      references: ''
+    };
+    const _rawEngParts = analysisData.rawEnglishText ? typeof splitReferencesFromBody === 'function' ? splitReferencesFromBody(analysisData.rawEnglishText) || {
+      body: analysisData.rawEnglishText,
+      references: ''
+    } : {
+      body: analysisData.rawEnglishText,
+      references: ''
+    } : {
+      body: '',
+      references: ''
+    };
+    const _effectiveRefs = _refs || _rawEngParts.references;
     return /*#__PURE__*/React.createElement(React.Fragment, null, renderFormattedText(_bodyNoRefs, false), analysisData.rawEnglishText && analysisData.translatedText && normalizedText(analysisData.rawEnglishText) !== normalizedText(_fullOrig) && /*#__PURE__*/React.createElement("div", {
       lang: "en",
       className: "mt-8 pt-8 border-t border-slate-200 text-slate-700"
@@ -2419,14 +2591,15 @@ ${safeOriginalText}
     }, /*#__PURE__*/React.createElement(FileText, {
       size: 14,
       "aria-hidden": "true"
-    }), " ", t('output.original_source_label')), renderFormattedText(analysisData.rawEnglishText, false)), _refs && /*#__PURE__*/React.createElement(SourceReferencesPanel, {
-      referencesText: _refs
+    }), " ", t('output.original_source_label')), renderFormattedText(_rawEngParts.body, false)), _effectiveRefs && SourceReferencesPanel && /*#__PURE__*/React.createElement(SourceReferencesPanel, {
+      referencesText: _effectiveRefs
     }));
   })())));
 }
 AnalysisView.helpers = Object.freeze({
   analysisAuditReport,
-  analysisBuildBriefHtml
+  analysisBuildBriefHtml,
+  cleanTextForSpeech: _analysisCleanTextForSpeech
 });
 
 // Bundled with Analysis and Lesson Plan so direction and labels work before TextPipelineHelpers loads.
@@ -2614,10 +2787,36 @@ const toSafeReferenceHref = value => {
   if (!raw) return '';
   try {
     const parsed = new URL(raw);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? raw : '';
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && !parsed.username && !parsed.password ? raw : '';
   } catch (_) {
     return '';
   }
+};
+const ADDITIONAL_SOURCES_HEADER_RE = /^[ \t]*#{1,6}[ \t]+Additional[ \t]+sources[ \t]+found[ \t]*$/im;
+const splitAdditionalNotes = value => {
+  const lines = String(value || '').split(/\r\n|\n|\r/).map(line => line.replace(/^[ \t]*[-*•][ \t]*$/, '').trim().replace(/^\*([^*\n]+)\*$/, '$1')).filter(line => line && !/^---+$/.test(line));
+  const intro = [];
+  const disclaimer = [];
+  lines.forEach(line => {
+    if (/^About this document:/i.test(line)) disclaimer.push(line);else intro.push(line);
+  });
+  return {
+    intro: intro.join('\n').replace(/\n{3,}/g, '\n\n').trim(),
+    disclaimer: disclaimer.join('\n').replace(/\n{3,}/g, '\n\n').trim()
+  };
+};
+const splitPrimaryNotes = value => {
+  const lines = String(value || '').split(/\r\n|\n|\r/).map(line => line.trim()).filter(line => line && !/^---+$/.test(line));
+  const intro = [];
+  const disclaimer = [];
+  lines.forEach(line => {
+    const plain = line.replace(/^\*([^*\n]+)\*$/, '$1').trim();
+    if (/^About this document:/i.test(plain)) disclaimer.push(plain);else intro.push(line);
+  });
+  return {
+    intro: intro.join('\n').replace(/\n{3,}/g, '\n\n').trim(),
+    disclaimer: disclaimer.join('\n').replace(/\n{3,}/g, '\n\n').trim()
+  };
 };
 window.AlloModules.renderSourceReferences = function renderSourceReferences({
   referencesText,
@@ -2626,15 +2825,43 @@ window.AlloModules.renderSourceReferences = function renderSourceReferences({
   headerPattern
 }) {
   if (!referencesText) return null;
-  const items = parseReferenceItems(referencesText);
-  const supplementaryText = getReferenceSupplementaryText(referencesText, items, headerPattern);
+  const renderSupplementaryLines = text => String(text || '').split(/\r\n|\n|\r/).map((line, idx, all) => {
+    const trimmed = line.trim();
+    const italicMatch = trimmed.match(/^\*([^*\n]+)\*$/);
+    const content = italicMatch ? /*#__PURE__*/React.createElement("em", {
+      className: "italic text-slate-600"
+    }, italicMatch[1]) : line;
+    return /*#__PURE__*/React.createElement(React.Fragment, {
+      key: idx
+    }, content, idx < all.length - 1 ? '\n' : null);
+  });
+  const fullText = String(referencesText);
+  const additionalMatch = ADDITIONAL_SOURCES_HEADER_RE.exec(fullText);
+  const primaryText = additionalMatch ? fullText.slice(0, additionalMatch.index).trim() : fullText;
+  const additionalText = additionalMatch ? fullText.slice(additionalMatch.index).trim() : '';
+  const items = primaryText ? parseReferenceItems(primaryText) : [];
+  const rawSupplementaryText = primaryText ? getReferenceSupplementaryText(primaryText, items, headerPattern) : '';
+  const primaryNoteParts = rawSupplementaryText ? splitPrimaryNotes(rawSupplementaryText) : {
+    intro: '',
+    disclaimer: ''
+  };
+  const supplementaryText = primaryNoteParts.intro;
+  const primaryDisclaimer = primaryNoteParts.disclaimer;
+  const additionalItems = additionalText ? parseReferenceItems(additionalText) : [];
+  const additionalNoteParts = additionalText ? splitAdditionalNotes(getReferenceSupplementaryText(additionalText, additionalItems, ADDITIONAL_SOURCES_HEADER_RE)) : {
+    intro: '',
+    disclaimer: ''
+  };
+  const additionalNotes = additionalNoteParts.intro;
+  const additionalDisclaimer = additionalNoteParts.disclaimer;
+  const showPrimarySection = items.length > 0 || Boolean(supplementaryText) || Boolean(primaryDisclaimer) || !additionalText;
   return /*#__PURE__*/React.createElement("div", {
     className: `mt-6 p-5 rounded-xl border border-indigo-200 bg-indigo-50/50 ${className}`
-  }, /*#__PURE__*/React.createElement("div", {
+  }, showPrimarySection && /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-black text-indigo-700 uppercase tracking-widest mb-3 pb-2 border-b border-indigo-200"
   }, t('output.source_references') || 'Source Text References'), supplementaryText && /*#__PURE__*/React.createElement("div", {
     className: `text-sm text-slate-700 leading-relaxed whitespace-pre-wrap ${items.length ? 'mb-4' : ''}`
-  }, supplementaryText), items.length > 0 && /*#__PURE__*/React.createElement("ol", {
+  }, renderSupplementaryLines(supplementaryText)), items.length > 0 && /*#__PURE__*/React.createElement("ol", {
     className: "list-decimal list-inside space-y-2 text-sm text-slate-700 leading-relaxed marker:text-indigo-500 marker:font-bold"
   }, items.map((item, i) => {
     const parsedNumber = Number(item.num);
@@ -2653,7 +2880,36 @@ window.AlloModules.renderSourceReferences = function renderSourceReferences({
     }, label) : /*#__PURE__*/React.createElement("span", {
       className: "text-slate-700 break-words"
     }, label));
-  })));
+  })), primaryDisclaimer && /*#__PURE__*/React.createElement("div", {
+    "data-source-references-disclaimer": "true",
+    className: "mt-3 pt-2.5 border-t border-indigo-200/70 text-xs italic text-slate-600 leading-relaxed whitespace-pre-wrap"
+  }, primaryDisclaimer), (additionalItems.length > 0 || additionalNotes || additionalDisclaimer) && /*#__PURE__*/React.createElement("div", {
+    "data-additional-sources-section": "true",
+    className: showPrimarySection ? 'mt-5 pt-4 border-t border-indigo-200/80' : ''
+  }, /*#__PURE__*/React.createElement("div", {
+    className: showPrimarySection ? 'text-xs font-bold text-slate-700 uppercase tracking-wider mb-2' : 'text-xs font-black text-indigo-700 uppercase tracking-widest mb-3 pb-2 border-b border-indigo-200'
+  }, t('output.additional_sources_found') || 'Additional sources found'), additionalNotes && /*#__PURE__*/React.createElement("div", {
+    className: "text-xs italic text-slate-600 leading-relaxed whitespace-pre-wrap mb-3"
+  }, additionalNotes), additionalItems.length > 0 && /*#__PURE__*/React.createElement("ul", {
+    className: "list-disc list-inside space-y-1.5 text-sm text-slate-700 leading-relaxed"
+  }, additionalItems.map((item, i) => {
+    const safeHref = toSafeReferenceHref(item.url);
+    const label = String(item.title || item.url || '');
+    return /*#__PURE__*/React.createElement("li", {
+      key: `additional:${item.index ?? 'legacy'}:${i}`,
+      className: "ps-1"
+    }, safeHref ? /*#__PURE__*/React.createElement("a", {
+      href: safeHref,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      className: "text-indigo-700 underline hover:text-indigo-900 break-words"
+    }, label) : /*#__PURE__*/React.createElement("span", {
+      className: "text-slate-700 break-words"
+    }, label));
+  })), additionalDisclaimer && /*#__PURE__*/React.createElement("div", {
+    "data-additional-sources-disclaimer": "true",
+    className: "mt-3 pt-2.5 border-t border-indigo-200/70 text-xs italic text-slate-600 leading-relaxed whitespace-pre-wrap"
+  }, additionalDisclaimer)));
 };
 
   window.AlloModules = window.AlloModules || {};

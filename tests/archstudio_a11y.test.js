@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { React, ReactDOMClient, loadTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const files = [
   path.resolve(process.cwd(), 'stem_lab/stem_tool_archstudio.js'),
@@ -13,11 +14,7 @@ describe('ArchStudio accessibility parity', () => {
   it('exposes the pressed state of every header pill as a real button', () => {
     for (const file of files) {
       const source = fs.readFileSync(file, 'utf8');
-      const pillStart = source.indexOf('var pillBtn = function');
-      const pillEnd = source.indexOf('var cameraBtn = function', pillStart);
-      const pillHelper = source.slice(pillStart, pillEnd);
-      expect(pillStart).toBeGreaterThanOrEqual(0);
-      expect(pillEnd).toBeGreaterThan(pillStart);
+      const pillHelper = sliceBetween(source, 'var pillBtn = function', 'var cameraBtn = function', { file, label: 'pillBtn' });
       expect(pillHelper).toMatch(/type:\s*'button'/);
       expect(pillHelper).toMatch(/'aria-pressed':\s*!*isActive/);
     }
@@ -116,16 +113,17 @@ describe('ArchStudio accessibility parity', () => {
     for (const file of files) {
       const source = fs.readFileSync(file, 'utf8');
 
-      const shapePalette = source.slice(source.indexOf('// Shape palette'), source.indexOf('// Rotation selector'));
+      const shapePalette = sliceBetween(source, '// Shape palette', '// Rotation selector', { file, label: 'shape palette' });
       expect(shapePalette).toContain("'aria-label': s.label + ' shape'");
       expect(shapePalette).toContain("'aria-pressed': activeShape === s.id");
 
-      const optionalColorStart = source.indexOf("className: 'arch-color-grid'");
-      const optionalColors = source.slice(optionalColorStart, source.indexOf('// ── Cross-Section Slicer', optionalColorStart));
+      // Stale '// ── Cross-Section Slicer' end anchor removed in an earlier sidebar refactor;
+      // tighten to the actual next sidebar section so this slice fails closed.
+      const optionalColors = sliceBetween(source, "className: 'arch-color-grid'", '// Mirror / Symmetry tools', { file, label: 'optional color grid' });
       expect(optionalColors).toMatch(/'aria-label':\s*'Use (?:custom color|colour) '\s*\+\s*c(?:\.toUpperCase\(\))?/);
       expect(optionalColors).toMatch(/'aria-pressed':\s*(?:activeColor|customColor)\s*===\s*c/);
 
-      const filters = source.slice(source.indexOf('function renderFilterPanel()'), source.indexOf('function replayText('));
+      const filters = sliceBetween(source, 'function renderFilterPanel()', 'function replayText(', { file, label: 'renderFilterPanel' });
       expect(filters).toContain("'aria-label': __alloAST('stem.archstudio.a11y_show_all_materials', 'Show all materials'");
       expect(filters).toContain("'aria-pressed': !filterMaterial");
       expect(filters).toContain("'aria-label': 'Filter by ' + m.label + ' material'");
@@ -140,13 +138,12 @@ describe('ArchStudio accessibility parity', () => {
   it('exposes the Active View dock as a named group with labeled removable settings', () => {
     for (const file of files) {
       const source = fs.readFileSync(file, 'utf8');
-      const chipStart = source.indexOf('var activeViewChips = []');
-      const dockStart = source.indexOf("activeViewChips.length > 0 && el('div'", chipStart);
-      const dockEnd = source.indexOf('// Analysis overlay', dockStart);
-      const chips = source.slice(chipStart, source.indexOf('var resetArchView', chipStart));
+      const chipStart = indexOfOrThrow(source, 'var activeViewChips = []', { file, label: 'activeViewChips' });
+      const dockStart = indexOfOrThrow(source, "activeViewChips.length > 0 && el('div'", { from: chipStart, file, label: 'active view dock' });
+      const dockEnd = indexOfOrThrow(source, '// Analysis overlay', { from: dockStart, file, label: 'analysis overlay' });
+      const chips = sliceBetween(source, 'var activeViewChips = []', 'var resetArchView', { file, label: 'activeViewChips..resetArchView' });
       const dock = source.slice(dockStart, dockEnd);
 
-      expect(chipStart).toBeGreaterThanOrEqual(0);
       expect(dockStart).toBeGreaterThan(chipStart);
       expect(dockEnd).toBeGreaterThan(dockStart);
       for (const [id, label] of [

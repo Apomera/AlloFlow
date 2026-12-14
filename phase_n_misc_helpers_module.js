@@ -1044,14 +1044,14 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
   } catch (_) {
   }
   if (typeof text !== "string" || !text) return null;
-  const parts = text.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\*\*.*?\*\*|\*.*?\*|\[.*?\]\(.*?\))/g);
+  const parts = text.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\*\*\*[^*\n]+?\*\*\*|\*\*.*?\*\*|\*[^*\n]+?\*|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
   return parts.filter((p) => p != null).map((part, i) => {
     if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(part)) return /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, part.slice(1));
     if (part.startsWith("$") && part.endsWith("$") || part.startsWith("$$") && part.endsWith("$$")) {
       return /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, /* @__PURE__ */ React.createElement(MathSymbol, { text: part }));
     }
     if (part.startsWith("[") && part.includes("](") && part.endsWith(")")) {
-      const match = part.match(/^\[(.*?)\]\((.*?)\)$/);
+      const match = part.match(/^\[([^\]\n]+)\]\(((?:[^\s()\n]|\([^()\s\n]*\))+)\)$/);
       if (match) {
         const safeHref = _phaseNSafeLinkUrl(match[2]);
         if (!safeHref) return /* @__PURE__ */ React.createElement(React.Fragment, { key: i }, match[1]);
@@ -1073,19 +1073,40 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
         );
       }
     }
-    const isBold = part.startsWith("**") && part.endsWith("**");
-    const isItalic = part.startsWith("*") && part.endsWith("*");
+    const isBoldItalic = part.startsWith("***") && part.endsWith("***") && part.length > 6;
+    const isBold = !isBoldItalic && part.startsWith("**") && part.endsWith("**") && part.length > 4;
+    const isItalic = !isBoldItalic && !isBold && part.startsWith("*") && part.endsWith("*") && part.length > 2;
     let content = part;
-    if (isBold) content = part.slice(2, -2);
+    if (isBoldItalic) content = part.slice(3, -3);
+    else if (isBold) content = part.slice(2, -2);
     else if (isItalic) content = part.slice(1, -1);
-    const subParts = content.split(/(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[.*?\]\(.*?\))/g);
+    const renderLeafText = (leafStr, subKey) => {
+      const glossed = typeof highlightGlossaryTerms === "function" ? highlightGlossaryTerms(leafStr, latestGlossary, isCloze, isDarkBg, instanceKey ? instanceKey + "." + i + "." + subKey : void 0) : leafStr;
+      let finalContent = glossed;
+      const _sylOn = typeof window !== "undefined" && typeof window.__alloIsSyllablesOn === "function" && window.__alloIsSyllablesOn();
+      const _assistLang = leveledTextLanguage || "";
+      const _bionicOn = !!focusMode && !isCloze;
+      const _assistText = (str) => typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(str, { bionic: _bionicOn, syllables: _sylOn, lang: _assistLang }) : _bionicOn && typeof toFocusText === "function" ? toFocusText(str) : str;
+      if (_bionicOn || _sylOn) {
+        if (Array.isArray(glossed)) {
+          finalContent = glossed.map((g, gIdx) => {
+            if (typeof g === "string") return /* @__PURE__ */ React.createElement(React.Fragment, { key: gIdx }, _assistText(g));
+            return /* @__PURE__ */ React.createElement(React.Fragment, { key: gIdx }, g);
+          });
+        } else if (typeof glossed === "string") {
+          finalContent = _assistText(glossed);
+        }
+      }
+      return finalContent;
+    };
+    const subParts = content.split(isBold ? /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\)|\*[^*\n]+?\*)/g : /(\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]|\$\$[\s\S]+?\$\$|\$(?=\S)[^$]*?\S\$(?!\d)|\[[^\]\n]+\]\((?:[^\s()\n]|\([^()\s\n]*\))+\))/g);
     const renderedSubParts = subParts.filter((sp) => sp != null).map((subPart, sIdx) => {
       if (/^\\[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]$/.test(subPart)) return /* @__PURE__ */ React.createElement(React.Fragment, { key: sIdx }, subPart.slice(1));
       if (subPart.startsWith("$") && subPart.endsWith("$") || subPart.startsWith("$$") && subPart.endsWith("$$")) {
         return /* @__PURE__ */ React.createElement(React.Fragment, { key: sIdx }, /* @__PURE__ */ React.createElement(MathSymbol, { text: subPart }));
       }
       if (subPart.startsWith("[") && subPart.includes("](") && subPart.endsWith(")")) {
-        const match = subPart.match(/^\[(.*?)\]\((.*?)\)$/);
+        const match = subPart.match(/^\[([^\]\n]+)\]\(((?:[^\s()\n]|\([^()\s\n]*\))+)\)$/);
         if (match) {
           const safeHref = _phaseNSafeLinkUrl(match[2]);
           if (!safeHref) return /* @__PURE__ */ React.createElement(React.Fragment, { key: sIdx }, match[1]);
@@ -1107,24 +1128,14 @@ const formatInteractiveText = (text, isCloze = false, isDarkBg = false, deps, in
           );
         }
       }
-      const glossed = typeof highlightGlossaryTerms === "function" ? highlightGlossaryTerms(subPart, latestGlossary, isCloze, isDarkBg, instanceKey ? instanceKey + "." + i + "." + sIdx : void 0) : subPart;
-      let finalContent = glossed;
-      const _sylOn = typeof window !== "undefined" && typeof window.__alloIsSyllablesOn === "function" && window.__alloIsSyllablesOn();
-      const _assistLang = leveledTextLanguage || "";
-      const _bionicOn = !!focusMode && !isCloze;
-      const _assistText = (str) => typeof window !== "undefined" && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(str, { bionic: _bionicOn, syllables: _sylOn, lang: _assistLang }) : _bionicOn && typeof toFocusText === "function" ? toFocusText(str) : str;
-      if (_bionicOn || _sylOn) {
-        if (Array.isArray(glossed)) {
-          finalContent = glossed.map((g, gIdx) => {
-            if (typeof g === "string") return /* @__PURE__ */ React.createElement(React.Fragment, { key: gIdx }, _assistText(g));
-            return /* @__PURE__ */ React.createElement(React.Fragment, { key: gIdx }, g);
-          });
-        } else if (typeof glossed === "string") {
-          finalContent = _assistText(glossed);
-        }
+      if (isBold && subPart.startsWith("*") && subPart.endsWith("*") && subPart.length > 2) {
+        return /* @__PURE__ */ React.createElement("em", { key: sIdx, className: "italic" }, renderLeafText(subPart.slice(1, -1), sIdx));
       }
-      return /* @__PURE__ */ React.createElement(React.Fragment, { key: sIdx }, finalContent);
+      return /* @__PURE__ */ React.createElement(React.Fragment, { key: sIdx }, renderLeafText(subPart, sIdx));
     });
+    if (isBoldItalic) {
+      return /* @__PURE__ */ React.createElement("strong", { key: i, className: `font-bold ${isDarkBg ? "text-white" : "text-indigo-900"}` }, /* @__PURE__ */ React.createElement("em", { className: "italic" }, renderedSubParts));
+    }
     if (isBold) {
       return /* @__PURE__ */ React.createElement("strong", { key: i, className: `font-bold ${isDarkBg ? "text-white" : "text-indigo-900"}` }, renderedSubParts);
     }

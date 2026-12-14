@@ -85,8 +85,23 @@ async function canvasTick(locator, key) {
       ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(Harness));
     });
 
+    const ribosomeFigure = page.locator('figure[data-dna-fig="ribosome"] svg');
+    await ribosomeFigure.waitFor({ state: 'visible' });
+    const ribosomeBox = await ribosomeFigure.boundingBox();
+    assert(ribosomeBox && ribosomeBox.width > 0 && ribosomeBox.height > 0,
+      'Ribosome SVG figure did not render with non-zero dimensions');
+    const ribosomeStatus = page.locator('[data-dna-ribo-status]');
+    await ribosomeStatus.waitFor({ state: 'visible' });
+
+    const ribosomeDetails = page.locator('details[data-dna-ribosome-animation]');
+    await ribosomeDetails.waitFor({ state: 'visible' });
+    const ribosomeSummary = ribosomeDetails.locator('> summary');
+    await ribosomeSummary.click();
+    const ribosomeExpanded = await ribosomeDetails.evaluate(function(el) { return el.open; });
+    assert.strictEqual(ribosomeExpanded, true, 'Ribosome animation details failed to expand');
+
     const translation = page.locator('canvas[aria-label="Ribosome Translation Simulator"]');
-    await translation.waitFor();
+    await translation.waitFor({ state: 'visible' });
     await page.waitForTimeout(100);
     assert.deepStrictEqual(pageErrors, [], 'Translation canvas threw: ' + pageErrors.join(' | '));
 

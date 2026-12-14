@@ -15,6 +15,7 @@ import {
   makeCtx,
   resetStemLab,
 } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROCKS_FILE = 'stem_lab/stem_tool_rocks.js';
 const PATHS = [
@@ -87,7 +88,7 @@ describe('the bench shows evidence, never the property name', () => {
     const markup = markupOf({ spId: 'pyrite' });
     expect(markup).toContain('data-wb-specimen="hand-specimen"');
     expect(markup).toContain('Unknown hand specimen: an irregular broken fragment.');
-    const bench = markup.slice(markup.indexOf('FIELD STATION'), markup.indexOf('UNKNOWN SPECIMEN'));
+    const bench = sliceBetween(markup, 'FIELD STATION', 'UNKNOWN SPECIMEN');
     expect(bench).not.toContain('rkvault-pyrite');
   });
 
@@ -251,8 +252,8 @@ describe('choice evidence icons', () => {
 describe('form: the seventh evidence type, one derivation', () => {
   it('drives the drawing, the 3D geometry, the bench description and the filter from rkFormClass', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const hand = src.slice(src.indexOf('function rkHandSpecimenSvg('), src.indexOf('function rkLensViewSvg('));
-    const geo = src.slice(src.indexOf('function rkSpecimenGeometry('), src.indexOf('function rkSpecimenMaterial('));
+    const hand = sliceBetween(src, 'function rkHandSpecimenSvg(', 'function rkLensViewSvg(');
+    const geo = sliceBetween(src, 'function rkSpecimenGeometry(', 'function rkSpecimenMaterial(');
     expect(hand).toContain('rkFormClass(mineral)');
     expect(hand).not.toMatch(/sys\.indexOf\('cubic'\)/);
     expect(geo).toContain('rkFormClass(m)');
@@ -358,10 +359,10 @@ describe('candidate portholes and canvas i18n', () => {
 
   it('routes every label painted on the landscape canvas through the translation wrapper', () => {
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const scene = src.slice(src.indexOf('function drawLandscape() {'), src.indexOf('let animId = null;'));
+    const scene = sliceBetween(src, 'function drawLandscape() {', 'let animId = null;');
     const bare = [...scene.matchAll(/(?:fillText|rkLsPill)\(\s*'([^']+)'/g)].map((m) => m[1]).filter((t) => !/^🪨 $/.test(t));
     expect(bare, 'canvas text without __alloT:\n  ' + bare.join('\n  ')).toEqual([]);
-    const tour = src.slice(src.indexOf('var RK_LS_TOUR = ['), src.indexOf('function rkLsTourPaths'));
+    const tour = sliceBetween(src, 'var RK_LS_TOUR = [', 'function rkLsTourPaths');
     expect(tour).not.toMatch(/cap: '/);
   });
 });
@@ -383,8 +384,8 @@ describe('the acid test stops being a one-mineral trick', () => {
     // check: every carbonate bubbles, nothing else does.
     const bubbles = (id) => {
       const m = markupOf({ spId: id, order: CARB, pending: { tool: 'acid' } });
-      const g = m.slice(m.indexOf('data-wb-bench-observation="acid"'));
-      return (g.slice(0, g.indexOf('</g>')).match(/fill="#e0f2fe"/g) || []).length;
+      const g = sliceBetween(m, 'data-wb-bench-observation="acid"', null);
+      return (g.slice(0, indexOfOrThrow(g, '</g>')).match(/fill="#e0f2fe"/g) || []).length;
     };
     const fizzers = CARB.filter((id) => bubbles(id) > 0).sort();
     expect(fizzers).toEqual(['azurite', 'calcite', 'malachite']);
@@ -464,7 +465,7 @@ describe('the impasse: when nothing fits', () => {
     // Every key offered must be one wbReexamine actually handles, or the
     // button is a dead end at the exact point the learner is stuck.
     const src = readFileSync(ROCKS_FILE, 'utf8');
-    const fn = src.slice(src.indexOf('var wbReexamine = function'), src.indexOf('var wbChoiceTile'));
+    const fn = sliceBetween(src, 'var wbReexamine = function', 'var wbChoiceTile');
     outs.forEach((k) => {
       const handled = fn.includes("=== '" + k + "'") || (k.startsWith('scratch_') && fn.includes("kind.indexOf('scratch_') === 0"));
       expect(handled, `wbReexamine does not handle ${k}`).toBe(true);

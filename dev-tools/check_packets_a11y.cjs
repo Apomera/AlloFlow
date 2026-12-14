@@ -1027,6 +1027,37 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
   }, true);
   site('research: main', '/packets-research.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
   site('vocab teach: setup', '/packets-vocab-teach.html', async (p) => { await p.waitForSelector('#vt-start', { timeout: 15000 }); }, true);
+  // 2026-12-13 (Pilot Readiness): Cover all 15 live-teaching, planning, and quiz-export pages (Light + Dark).
+  for (const [label, url, startSel, liveSel] of [
+    ['area model teach', '/packets-area-model-teach.html', '#am-start', '#am-live'],
+    ['balance teach', '/packets-balance-teach.html', '#bs-start', '#bs-live'],
+    ['chain teach', '/packets-chain-teach.html', '#wc-start', '#wc-live'],
+    ['fluency teach', '/packets-fluency-teach.html', '#ft-start', '#ft-live'],
+    ['fraction teach', '/packets-fraction-teach.html', '#fr-start', '#fr-live'],
+    ['lesson block', '/packets-lesson-block.html', '#lb-start', '#lb-live'],
+    ['morphology teach', '/packets-morphology-teach.html', '#mt-start', '#mt-live'],
+    ['number line teach', '/packets-number-line-teach.html', '#nl-start', '#nl-live'],
+    ['place value teach', '/packets-place-value-teach.html', '#pv-start', '#pv-live'],
+    ['sentence teach', '/packets-sentence-teach.html', '#se-start', '#se-live'],
+    ['spelling teach', '/packets-spelling-teach.html', '#st-start', '#st-live'],
+    ['time teach', '/packets-time-teach.html', '#tm-start', '#tm-live'],
+    ['word problem teach', '/packets-word-problem-teach.html', '#wp-start', '#wp-live'],
+  ]) {
+    site('pilot ' + label + ': setup', url, async (p) => { await p.waitForSelector(startSel, { timeout: 15000 }); }, true);
+    site('pilot ' + label + ': live', url, async (p) => {
+      await p.waitForSelector(startSel, { timeout: 15000 });
+      await p.click(startSel);
+      await p.waitForSelector(liveSel + ':not([hidden])', { timeout: 8000 });
+      await wait(p, 150);
+    }, true);
+  }
+  site('pilot quiz export: main', '/packets-quiz-export.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
+  site('pilot week planner: main', '/packets-week-planner.html', async (p) => { await p.waitForSelector('#main h1', { timeout: 15000 }); }, true);
+  site('pilot week planner: add group open', '/packets-week-planner.html', async (p) => {
+    await p.waitForSelector('#wk-setup details > summary', { timeout: 15000 });
+    await p.click('#wk-setup details > summary');
+    await p.waitForSelector('#wk-add-btn', { state: 'visible', timeout: 8000 });
+  }, true);
   return S;
 }
 

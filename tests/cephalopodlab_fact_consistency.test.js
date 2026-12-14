@@ -20,6 +20,7 @@
 // it everywhere and update the expectation in one place here.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const SOURCE = 'stem_lab/stem_tool_cephalopodlab.js';
 const DEPLOY = 'desktop/web-app/public/stem_lab/stem_tool_cephalopodlab.js';
@@ -90,7 +91,7 @@ describe('Cephalopod Lab species datasets do not contradict each other', () => {
   // SPECIES (field guide) and CONSERVATION_STATUS are keyed differently
   // (giantPac vs giantPacific, blueRing vs blueRinged ...), so they are matched
   // on the scientific name — the one field both datasets agree on.
-  const fgSeg = src.slice(src.indexOf('  var SPECIES = ['), src.indexOf('var HABITATS'));
+  const fgSeg = sliceBetween(src, '  var SPECIES = [', 'var HABITATS');
   const species = Array.from(fgSeg.matchAll(/\{ id: '([A-Za-z]+)', name: '([^']*)', scientific: '([^']*)'[\s\S]*?conservation: '([^']*)'/g))
     .map((m) => ({ id: m[1], name: m[2], sci: m[3], cons: m[4] }));
   const csStart = src.indexOf('var CONSERVATION_STATUS = {');
@@ -136,13 +137,13 @@ describe('Cephalopod Lab species datasets do not contradict each other', () => {
 });
 
 describe('Cephalopod Lab species join', () => {
-  const aliasSeg = src.slice(src.indexOf('var SPECIES_RECORD_ID = {'), src.indexOf('  var SPECIES = ['));
+  const aliasSeg = sliceBetween(src, 'var SPECIES_RECORD_ID = {', '  var SPECIES = [');
   const alias = Object.fromEntries(Array.from(aliasSeg.matchAll(/\n\s{4}([A-Za-z]+): '([A-Za-z]+)'/g)).map((m) => [m[1], m[2]]));
-  const fgSeg = src.slice(src.indexOf('  var SPECIES = ['), src.indexOf('var HABITATS'));
+  const fgSeg = sliceBetween(src, '  var SPECIES = [', 'var HABITATS');
   const fgIds = Array.from(fgSeg.matchAll(/\{ id: '([A-Za-z]+)', name: '/g)).map((m) => m[1]);
-  const ddSeg = src.slice(src.indexOf('var SPECIES_DEEP_DIVES = {'), src.indexOf('var CONSERVATION_STATUS'));
+  const ddSeg = sliceBetween(src, 'var SPECIES_DEEP_DIVES = {', 'var CONSERVATION_STATUS');
   const ddKeys = Array.from(ddSeg.matchAll(/\n {8}([A-Za-z]+): \{\n\s*species: /g)).map((m) => m[1]);
-  const csSeg = src.slice(src.indexOf('var CONSERVATION_STATUS = {'), src.indexOf('var CONSERVATION_STATUS = {') + 20000);
+  const csSeg = src.slice(indexOfOrThrow(src, 'var CONSERVATION_STATUS = {'), indexOfOrThrow(src, 'var CONSERVATION_STATUS = {') + 20000);
   const csKeys = Array.from(csSeg.matchAll(/\n {8}([A-Za-z]+): \{\n\s*species: /g)).map((m) => m[1]);
 
   it('maps only real field-guide species', () => {
@@ -312,7 +313,7 @@ describe('Cephalopod Lab shows labels, not data keys', () => {
 
   it('leaves no camelCase key reaching a table heading', () => {
     // every key used as a heading in COMPARATIVE_TABLES
-    const seg = src.slice(src.indexOf('COMPARATIVE_TABLES'), src.indexOf('COMPARATIVE_TABLES') + 14000);
+    const seg = src.slice(indexOfOrThrow(src, 'COMPARATIVE_TABLES'), indexOfOrThrow(src, 'COMPARATIVE_TABLES') + 14000);
     const keys = new Set(Array.from(seg.matchAll(/([a-z][a-zA-Z]*): '/g)).map((m) => m[1]));
     const camel = Array.from(keys).filter((k) => /[a-z][A-Z]/.test(k));
     // these exist in the data and must be rendered readably, not hidden
@@ -342,8 +343,8 @@ describe('Cephalopod Lab depth model behaves the way its lessons assume', () => 
   // Lift the zone table + conversions straight out of the tool source. If the
   // shape ever changes these throw, which is the point — a silent skip here
   // would let the model drift away from the prose that describes it.
-  const zonesSrc = src.slice(src.indexOf('var DEPTH_ZONES = {'), src.indexOf('function depthZoneFor(y)'));
-  const fnsSrc = src.slice(src.indexOf('function depthZoneFor(y)'), src.indexOf('function isDeepSpecies'));
+  const zonesSrc = sliceBetween(src, 'var DEPTH_ZONES = {', 'function depthZoneFor(y)');
+  const fnsSrc = sliceBetween(src, 'function depthZoneFor(y)', 'function isDeepSpecies');
   // __alloT is the i18n wrapper; inside the table it only wraps display names.
   const harness = 'var __alloT = function (k, fallback) { return fallback; };\n'
     + zonesSrc + fnsSrc
@@ -1040,7 +1041,7 @@ describe('Cephalopod Lab Intelligence Lab and sentience-law facts agree', () => 
   };
 
   it('does not claim more for Heidi than the evidence rung it files her on', () => {
-    const tier = /heidi: '([a-z]+)'/.exec(src.slice(src.indexOf('var CASE_TIER = {')))[1];
+    const tier = /heidi: '([a-z]+)'/.exec(sliceBetween(src, 'var CASE_TIER = {', null))[1];
     expect(tier).toBe('observation');
     const t = caseText('heidi');
     expect(t).toMatch(/Octopus cyanea/);

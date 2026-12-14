@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const require=createRequire(import.meta.url);
 const testDirectory=dirname(fileURLToPath(import.meta.url));
@@ -49,7 +50,7 @@ function bounded(live){
   values.slice(0,3).forEach(value=>{expect(value).toBeGreaterThanOrEqual(0);expect(value).toBeLessThanOrEqual(1.2);});
   values.slice(3).forEach(value=>{expect(value).toBeGreaterThanOrEqual(0);expect(value).toBeLessThanOrEqual(1);});
 }
-function section(from,to){const start=source.indexOf(from),end=source.indexOf(to,start);if(start<0||end<=start)throw new Error('Missing lighting frame section '+from);return source.slice(start,end);}
+function section(from,to){return sliceBetween(source,from,to,{file:'stem_lab/stem_tool_cephalopodlab.js'});}
 const actualGuard=source.match(/if \(!gameState\.gameOver && !gameState\.paused && dt>0\) \{/);
 if(!actualGuard)throw new Error('Active render guard missing');
 const dayFrame=section('            gameState.dayTime = ((','            // ─── Pressure strain');
@@ -199,9 +200,9 @@ describe('Cephalopod Hunter underwater lighting finish',()=>{
 
   // Plankton that flash when disturbed are most of the light in dark water.
   it('lights stimulated bioluminescence only in darkness, only in a swim wake, without touching world RNG',()=>{
-    const start=source.indexOf('        // ─── Stimulated bioluminescence ───');
+    const start=indexOfOrThrow(source, '        // ─── Stimulated bioluminescence ───');
     expect(start).toBeGreaterThan(0);
-    const fnAt=source.indexOf('function updateStimulatedBioluminescence(',start);
+    const fnAt=indexOfOrThrow(source, 'function updateStimulatedBioluminescence(', { from: start });
     const block=source.slice(start,fnAt)+braced(fnAt);
     const added=[];
     const make=new Function('THREE','quality','H','octopus','scene','Math',block+';return {sparks,update:updateStimulatedBioluminescence};');
@@ -237,9 +238,9 @@ describe('Cephalopod Hunter underwater lighting finish',()=>{
   });
 
   it('casts the bobtail counter-illumination as a floor pool only when it swims above the sand at night',()=>{
-    const start=source.indexOf("        // The bobtail's counter-illumination shines DOWN");
+    const start=indexOfOrThrow(source, "        // The bobtail's counter-illumination shines DOWN");
     expect(start).toBeGreaterThan(0);
-    const fnAt=source.indexOf('function syncCounterLightPool(',start);
+    const fnAt=indexOfOrThrow(source, 'function syncCounterLightPool(', { from: start });
     const block=source.slice(start,fnAt)+braced(fnAt);
     const ctx2d={createRadialGradient:()=>({addColorStop(){}}),fillRect(){},set fillStyle(v){}};
     const fakeDocument={createElement:()=>({width:0,height:0,getContext:()=>ctx2d})};
@@ -259,9 +260,9 @@ describe('Cephalopod Hunter underwater lighting finish',()=>{
   });
   // Jetting was HUD text only; the plume shows water driven out of the siphon.
   it('streams a jet plume only while jetting, opposite to travel, fading out, without touching world RNG',()=>{
-    const start=source.indexOf('        // ─── Jet plume ───');
+    const start=indexOfOrThrow(source, '        // ─── Jet plume ───');
     expect(start).toBeGreaterThan(0);
-    const fnAt=source.indexOf('function updateJetPlume(',start);
+    const fnAt=indexOfOrThrow(source, 'function updateJetPlume(', { from: start });
     const block=source.slice(start,fnAt)+braced(fnAt);
     const siphon=new THREE.Object3D(),octopus=new THREE.Object3D();octopus.add(siphon);siphon.position.set(0,-0.2,0.3);octopus.position.set(5,1,0);
     const added=[],make=new Function('THREE','H','octopus','scene','Math',block+';return {plume,update:updateJetPlume};');

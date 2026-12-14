@@ -17,16 +17,19 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
+const FILE = 'stem_lab/stem_tool_pets.js';
 const SRC = fs.readFileSync(
-  path.resolve(process.cwd(), 'stem_lab/stem_tool_pets.js'),
+  path.resolve(process.cwd(), FILE),
   'utf8'
 );
 
 /** Lift the `candidates` array (of {id, fit(o)}) out of renderPicker. */
 function extractCandidates() {
-  const start = SRC.indexOf('var candidates = [', SRC.indexOf('function renderPicker'));
-  const open = SRC.indexOf('[', start);
+  const pickerAt = indexOfOrThrow(SRC, 'function renderPicker', { file: FILE });
+  const start = indexOfOrThrow(SRC, 'var candidates = [', { file: FILE, from: pickerAt });
+  const open = indexOfOrThrow(SRC, '[', { file: FILE, from: start });
   let depth = 0, i = open;
   for (; i < SRC.length; i++) {
     if (SRC[i] === '[') depth++;
@@ -38,8 +41,8 @@ function extractCandidates() {
 
 /** Lift the age-band table. */
 function extractBands() {
-  const start = SRC.indexOf('var PICK_KID_BANDS = [');
-  const open = SRC.indexOf('[', start);
+  const start = indexOfOrThrow(SRC, 'var PICK_KID_BANDS = [', { file: FILE });
+  const open = indexOfOrThrow(SRC, '[', { file: FILE, from: start });
   let depth = 0, i = open;
   for (; i < SRC.length; i++) {
     if (SRC[i] === '[') depth++;
@@ -50,8 +53,8 @@ function extractBands() {
 }
 
 function extractNamedFunction(name) {
-  const start = SRC.indexOf('function ' + name + '(');
-  const open = SRC.indexOf('{', start);
+  const start = indexOfOrThrow(SRC, 'function ' + name + '(', { file: FILE, label: name });
+  const open = indexOfOrThrow(SRC, '{', { file: FILE, from: start, label: name + ' {' });
   let depth = 0, i = open;
   for (; i < SRC.length; i++) {
     if (SRC[i] === '{') depth++;

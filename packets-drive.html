@@ -14,6 +14,11 @@
 <script src="packets-page.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_verify_core.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_docx.js" defer></script>
+<script src="packets_qr_crypto.js" defer></script>
+<script src="packets_quiz_export.js" defer></script>
 <script src="packets_drive_deliver.js" defer></script>
 </head>
 <body>
@@ -108,12 +113,23 @@
       <ul id="drive-results-list" hidden aria-label="Delivered Google Drive files"></ul>
     </section>
 
-    <section class="strand" id="drive-form-section" aria-labelledby="drive-form-title" hidden>
-      <h2 id="drive-form-title">3. Create a Google Form from questions</h2>
-      <p class="sheet-intro">Enter one question per line (format: <code>Question | Choice A | Choice B | Choice C | *Correct Choice</code> — mark the right answer with a leading <code>*</code> for quiz auto-grading), or import questions directly from any saved offline Packets <code>.html</code> file. Requires the optional Forms scope in your mailbox's <code>appsscript.json</code>.</p>
+    <section class="strand" id="drive-form-section" aria-labelledby="drive-form-title">
+      <h2 id="drive-form-title">3. Create a Google Form, offline student quiz, or paper quiz</h2>
+      <p class="sheet-intro">Enter one question per line (format: <code>Question | Choice A | Choice B | Choice C | *Correct Choice</code> — mark the right answer with a leading <code>*</code> for quiz auto-grading), or import questions directly from any saved offline Packets <code>.html</code> file. Creating a Google Form requires connecting your mailbox above; the offline student quiz (<code>.html</code>) and paper quiz &amp; key work completely offline with zero mailbox required.</p>
       <div class="actions">
         <button type="button" class="btn" id="form-import-packet">Import questions from a saved Packet (.html)</button>
         <input type="file" id="form-packet-file" accept=".html,.htm,text/html" hidden aria-label="Saved Packets HTML file to extract questions from">
+        <button type="button" class="btn" id="form-import-bank">Import CSV / Aiken quiz (.csv, .txt)</button>
+        <input type="file" id="form-bank-file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden aria-label="CSV, TSV, or Aiken plain-text quiz bank file">
+        <button type="button" class="btn" id="form-save-json">Save draft (.json)</button>
+        <button type="button" class="btn" id="form-load-json">Open saved draft (.json)</button>
+        <input type="file" id="form-json-file" accept=".json,application/json" hidden aria-label="Saved Quiz Draft JSON file">
+      </div>
+      <div class="field">
+        <label for="form-template">Optional ready-to-edit K–8 starter exit ticket</label>
+        <select id="form-template">
+          <option value="">Choose a starter template (or type below)…</option>
+        </select>
       </div>
       <div class="field">
         <label for="form-title">Form title</label>
@@ -122,13 +138,63 @@
       <div class="field">
         <label for="form-items">Questions (one per line)</label>
         <textarea id="form-items" rows="5" spellcheck="true" placeholder="Which word rhymes with cat? | dog | *hat | sun | map"></textarea>
+        <p id="form-parse-hint" class="hint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="form-home-lang">Optional student home-language directions banner for offline/paper quiz (22 languages)</label>
+        <select id="form-home-lang">
+          <option value="">English only</option>
+        </select>
       </div>
       <div class="field">
         <label class="radio"><input type="checkbox" id="form-is-quiz" checked> <span>Make this a Google Form quiz (no student email collection)</span></label>
       </div>
+      <div class="field">
+        <label class="radio"><input type="checkbox" id="form-shuffle"> <span>Form B: shuffle answer choice order (keeps * answer key matched across Google Form, offline quiz, paper &amp; Word)</span></label>
+      </div>
+      <div class="field">
+        <label class="radio"><input type="checkbox" id="form-check-mode"> <span>Offline Check mode: single submission, hides right/wrong answer feedback on screen (still auto-grades into CSV &amp; Sealed QR)</span></label>
+      </div>
+      <div class="field">
+        <label class="radio"><input type="checkbox" id="form-read-aloud"> <span>Offline Read Aloud accommodation: adds local device-voice Read aloud buttons on every question (zero network)</span></label>
+      </div>
+      <details id="form-qr-fold">
+        <summary>Optional: Show encrypted Sealed QR code (<code>AFQR1:</code>) at end of offline quiz (scan on <code>packets-qr.html</code>)</summary>
+        <p class="sheet-intro">Enter a teacher QR password (8+ characters) or paste an <code>AFPK1</code>/<code>AFPK2</code> public key. Students display an encrypted QR code on screen when done; scan the room on <a href="packets-qr.html">Collect by sealed QR</a> with the same password.</p>
+        <div class="field">
+          <label for="form-qr-pass">Teacher QR password (optional, 8+ characters — never saved)</label>
+          <input type="password" id="form-qr-pass" maxlength="120" autocomplete="off" placeholder="Leave blank for CSV-only turn-in">
+        </div>
+        <div class="field">
+          <label for="form-qr-pub">Or paste an existing teacher QR public key (<code>AFPK1…</code> / <code>AFPK2…</code>)</label>
+          <input type="text" id="form-qr-pub" maxlength="240" autocomplete="off" spellcheck="false" placeholder="Optional — takes priority over password above">
+        </div>
+      </details>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="drive-send-form">Create Google Form in my Drive</button>
+        <button type="button" class="btn" id="form-download-offline-quiz">Download offline student quiz (.html)</button>
+        <button type="button" class="btn" id="form-download-paper">Download paper quiz &amp; key (.html)</button>
+        <button type="button" class="btn" id="form-download-docx">Download Word quiz &amp; key (.docx)</button>
+        <button type="button" class="btn" id="form-download-zip">Download Classroom Quiz Kit (.zip)</button>
       </div>
+      <details id="form-class-pack-fold">
+        <summary>Make one personalized file per student (Class Quiz Pack <code>.zip</code> — auto-alternating Form A / Form B)</summary>
+        <p class="sheet-intro">Pre-fills each student’s code name inside their own verified offline quiz and alternates Form A &amp; Form B across students. Works completely offline with zero mailbox required — or drop the <code>.zip</code> straight into <a href="packets-open.html">Open a practice file</a>.</p>
+        <div class="actions">
+          <button type="button" class="btn" id="form-import-roster">Import code names from Class / Classroom file (.json)</button>
+          <input type="file" id="form-roster-file" accept=".json,application/json" hidden aria-label="Class or Google Classroom codename roster JSON file">
+        </div>
+        <div class="field">
+          <label for="form-roster-codes">Student code names (up to 40, comma- or newline-separated — never type real names)</label>
+          <textarea id="form-roster-codes" rows="3" spellcheck="false" placeholder="BlueFox, RedPanda, GreenOwl, GoldFinch"></textarea>
+        </div>
+        <div class="field">
+          <label class="radio"><input type="checkbox" id="form-alternate-forms" checked> <span>Alternate Form A and Form B across students (includes Form A &amp; B paper backups + Teacher Assignment Map CSV)</span></label>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="form-download-class-zip">Download Personalized Class Quiz Pack (.zip)</button>
+        </div>
+      </details>
       <p id="drive-form-status" class="hint" role="status" aria-live="polite"></p>
       <p id="drive-form-link" hidden></p>
     </section>
@@ -151,6 +217,23 @@
           <button type="button" class="btn" id="dp-download-bundle">Download setup bundle (.txt)</button>
         </div>
         <p id="dp-status" class="hint" role="status" aria-live="polite"></p>
+      </details>
+
+      <details id="mailbox-lite-wizard">
+        <summary>Need zero Google OAuth scopes (<code>"oauthScopes": []</code>) for E2EE live sessions? Mode B0 · Mailbox Lite setup</summary>
+        <p class="sheet-intro"><strong>Mailbox Lite</strong> runs inside a school Apps Script project with <strong>zero OAuth scopes</strong> (no Google Drive, Forms, Gmail, or external request permissions). Live session traffic is end-to-end encrypted in the browser (the room key stays in the URL <code>#fragment</code>). Note: Mailbox Lite is for live classroom sessions only — use Full Class Mailbox or the <code>DOMAIN</code> School Portal above to save Packets to Drive or create Forms.</p>
+        <ol class="plain-list">
+          <li>Open <code>script.new</code> under your school Google Workspace account and create a private project named <strong>AlloFlow Mailbox Lite</strong>.</li>
+          <li>In <strong>Project Settings</strong>, turn on <strong>Show "appsscript.json" manifest file in editor</strong> and paste the zero-scope <code>appsscript.json</code> below.</li>
+          <li>Paste <code>Code.gs</code>, set <code>PRECONFIGURED_ADMIN_TOKEN</code> to a fresh random secret starting with <code>lite1_</code> (at least 24 chars), then deploy as a Web app (Execute as: <strong>Me</strong>).</li>
+        </ol>
+        <div class="actions">
+          <button type="button" class="btn" id="ml-copy-code">Copy Mailbox Lite Code.gs</button>
+          <button type="button" class="btn" id="ml-copy-manifest">Copy zero-scope appsscript.json</button>
+          <button type="button" class="btn" id="ml-copy-domain-manifest">Copy DOMAIN zero-scope manifest</button>
+          <button type="button" class="btn" id="ml-download-bundle">Download Mailbox Lite bundle (.txt)</button>
+        </div>
+        <p id="ml-status" class="hint" role="status" aria-live="polite"></p>
       </details>
     </section>
 

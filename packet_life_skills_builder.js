@@ -1454,7 +1454,8 @@
             click: toggleRow,
             focus: function () { rowEls.forEach(function (r) { r.setAttribute('tabindex', r === tr ? '0' : '-1'); }); },
             keydown: function (e) {
-              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleRow(); return; }
+              if (e.isComposing || e.keyCode === 229) return;
+              if (e.key === 'Enter' || e.key === ' ') { if (e.repeat) return; e.preventDefault(); toggleRow(); return; }
               if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
               e.preventDefault();
               var to = rowEls[ri + (e.key === 'ArrowDown' ? 1 : -1)];

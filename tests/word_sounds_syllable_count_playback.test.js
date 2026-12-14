@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const modules = resolve('desktop/web-app/node_modules');
@@ -11,22 +12,19 @@ const act = React.act || require(resolve(modules, 'react-dom/test-utils')).act;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const source = readFileSync('word_sounds_module.js', 'utf8').replace(/\r\n/g, '\n');
-const start = source.indexOf('      const latestAudioRequestRef = React.useRef(null);');
-const end = source.indexOf('      // Manual isolation playback replaces an old stimulus', start);
-if (start < 0 || end < 0) throw new Error('Production handleAudio boundary missing');
-const callbackSource = source.slice(start, end);
-const manualSource = source.slice(source.indexOf('      const beginIsolationPlayback ='), source.indexOf('      const playIsolationInstruction ='));
-const blendSource = source.slice(source.indexOf('      const playBlending ='), source.indexOf('      const PhonologyView ='));
-const segmentationSource = source.slice(source.indexOf('      const playSegmentationSequence ='), source.indexOf('      // BEGIN WORD SOUNDS SPELLING REPLAY'));
+const callbackSource = sliceBetween(source, '      const latestAudioRequestRef = React.useRef(null);', '      // Manual isolation playback replaces an old stimulus', { file: 'word_sounds_module.js' });
+const manualSource = sliceBetween(source, '      const beginIsolationPlayback =', '      const playIsolationInstruction =', { file: 'word_sounds_module.js' });
+const blendSource = sliceBetween(source, '      const playBlending =', '      const PhonologyView =', { file: 'word_sounds_module.js' });
+const segmentationSource = sliceBetween(source, '      const playSegmentationSequence =', '      // BEGIN WORD SOUNDS SPELLING REPLAY', { file: 'word_sounds_module.js' });
 const createCore = new Function(readFileSync('word_sounds_core.js', 'utf8') + '\nreturn createWordSoundsCore;')();
 const core = createCore();
-const helpersSource = source.slice(source.indexOf('    const syllableCountWordKey ='), source.indexOf('    // SyllableCountingView'));
+const helpersSource = sliceBetween(source, '    const syllableCountWordKey =', '    // SyllableCountingView', { file: 'word_sounds_module.js' });
 const helpers = new Function('WS_CORE', 'window', helpersSource + '\nreturn { syllableCountWordKey, syllableCountContextKey, syllableCountDeliveryReady };')(core, {});
 // 2026-11-18: handleAudio calls wsAllowsWordShardAudio (word audio shards, 2026-11-15): the real one, from the module.
-const shardRuleSource = source.slice(source.indexOf('    const wsAllowsWordShardAudio = '), source.indexOf('    const wsWordAudioBankWithShards = '));
+const shardRuleSource = sliceBetween(source, '    const wsAllowsWordShardAudio = ', '    const wsWordAudioBankWithShards = ', { file: 'word_sounds_module.js' });
 if (!/^    const wsAllowsWordShardAudio = /.test(shardRuleSource)) throw new Error('wsAllowsWordShardAudio boundary missing');
 const wsAllowsWordShardAudio = new Function(shardRuleSource + ';return wsAllowsWordShardAudio;')();
-const deviceVoiceSource = source.slice(source.indexOf('  function wsStudentDeviceVoiceOnly() {'), source.indexOf('  function wsAnnounce(message) {'));
+const deviceVoiceSource = sliceBetween(source, '  function wsStudentDeviceVoiceOnly() {', '  function wsAnnounce(message) {', { file: 'word_sounds_module.js' });
 const deviceVoice = win => new Function('window', 'SpeechSynthesisUtterance', deviceVoiceSource + '\nreturn { wsStudentDeviceVoiceOnly, wsSpeakDeviceVoice };')(win, function (text) { this.text = text; });
 const asset = value => {
   const bytes = Buffer.alloc(68); bytes.write('RIFF'); bytes.write('WAVE', 8); bytes[60] = value;
@@ -496,8 +494,8 @@ describe('syllable-count playback uses the reviewed pronunciation', () => {
   });
 
   it.each([false, true])('renders the actual student prompt for a review with saved audio: %s', async hasClip => {
-    const viewSource = source.slice(source.indexOf('    const syllableCountWordKey ='), source.indexOf('    // BEGIN WORD SOUNDS TILE ANSWER LIFECYCLE'));
-    const textHelper = source.slice(source.indexOf('    const wordSoundsCountResultText ='), source.indexOf('    const wordSoundsCountResultLine ='));
+    const viewSource = sliceBetween(source, '    const syllableCountWordKey =', '    // BEGIN WORD SOUNDS TILE ANSWER LIFECYCLE', { file: 'word_sounds_module.js' });
+    const textHelper = sliceBetween(source, '    const wordSoundsCountResultText =', '    const wordSoundsCountResultLine =', { file: 'word_sounds_module.js' });
     const View = new Function('React', 'WS_CORE', 'window', textHelper + viewSource + '\nreturn SyllableCountingView;')(React, core, {});
     const audioContext = core.createSyllableCountAudioContext({ asset: hasClip ? asset(1) : undefined, language: 'en-US', voice: 'af_heart' });
     const data = core.createReviewedSyllableCount({ targetWord: 'family', language: 'en-US', count: 3, revision: 1, reviewed: true, audioContext });

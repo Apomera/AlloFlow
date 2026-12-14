@@ -21,6 +21,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const TOOL = 'stem_lab/stem_tool_lawnavigator.js';
@@ -35,7 +36,7 @@ describe('a failed document fetch is recorded per document', () => {
     expect(src).toMatch(/var _docErr = \{\}/);
     // The shared setLoadErr is for the manifest; ensureDoc must not use it,
     // because that message has nowhere to render once a manifest exists.
-    const ensure = src.slice(src.indexOf('function ensureDoc'), src.indexOf('function setLN'));
+    const ensure = sliceBetween(src, 'function ensureDoc', 'function setLN', { file: TOOL });
     expect(ensure).toContain('_docErr[slug]');
     expect(ensure, 'ensureDoc should not write the manifest-scoped error').not.toContain('setLoadErr');
   });
@@ -43,19 +44,20 @@ describe('a failed document fetch is recorded per document', () => {
   it('stops re-requesting a document that already failed', () => {
     // ensureDoc is called from render. Without this, a dead corpus entry
     // re-fetches on every single render for as long as the view is open.
-    const ensure = src.slice(src.indexOf('function ensureDoc'), src.indexOf('function setLN'));
+    const ensure = sliceBetween(src, 'function ensureDoc', 'function setLN', { file: TOOL });
     expect(ensure).toMatch(/if \(_docErr\[slug\] && !retry\) return;/);
   });
 
   it('clears the error when the reader explicitly retries', () => {
-    const ensure = src.slice(src.indexOf('function ensureDoc'), src.indexOf('function setLN'));
+    const ensure = sliceBetween(src, 'function ensureDoc', 'function setLN', { file: TOOL });
     expect(ensure).toMatch(/delete _docErr\[slug\]/);
     expect(src).toMatch(/ensureDoc\(slug, true\)/);
   });
 });
 
 describe('the failure screen offers a way forward', () => {
-  const helper = src.slice(src.indexOf('function docLoadFailure'), src.indexOf('function docLoadFailure') + 2200);
+  const helperAt = indexOfOrThrow(src, 'function docLoadFailure', { file: TOOL });
+  const helper = src.slice(helperAt, helperAt + 2200);
 
   it('is announced, not just drawn', () => {
     // A reader using a screen reader is the one most likely to be left waiting
@@ -112,9 +114,9 @@ describe('the failure renderer only reads bindings that exist', () => {
   // ReferenceError at runtime, precisely when a fetch fails. node --check
   // cannot see it, so it is pinned here.
   it('does not reference the federal forEach parameter outside its callback', () => {
-    const compare = src.slice(src.indexOf('var panels = []'), src.indexOf('var panels = []') + 3000);
-    const callbackEnd = compare.indexOf('panels.length ?');
-    const afterCallback = compare.slice(callbackEnd);
+    const compareAt = indexOfOrThrow(src, 'var panels = []', { file: TOOL });
+    const compare = src.slice(compareAt, compareAt + 3000);
+    const afterCallback = sliceBetween(compare, 'panels.length ?', null, { file: TOOL });
     expect(afterCallback, 'fm is out of scope here').not.toMatch(/\bfm\./);
   });
 

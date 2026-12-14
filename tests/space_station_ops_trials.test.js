@@ -1,21 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_spacestation.js', 'utf8');
-const numberStart = source.indexOf('  function issFlightNumber(');
-const numberEnd = source.indexOf('  // Circular 420 km orbit', numberStart);
-const helpersStart = source.indexOf('  var ISS_OPS_INPUTS =');
-const helpersEnd = source.indexOf('  // User-started clocks', helpersStart);
-if ([numberStart, numberEnd, helpersStart, helpersEnd].some(index => index < 0)) throw new Error('Station investigation helpers not found');
+const numberSource = sliceBetween(source, '  function issFlightNumber(', '  // Circular 420 km orbit', { file: 'stem_lab/stem_tool_spacestation.js', label: 'issFlightNumber' });
+const helpersSource = sliceBetween(source, '  var ISS_OPS_INPUTS =', '  // User-started clocks', { file: 'stem_lab/stem_tool_spacestation.js', label: 'ISS_OPS_INPUTS' });
 const { inputs, resultFields, setup, trial, trials, append, csv } = new Function(
-  source.slice(numberStart, numberEnd) + source.slice(helpersStart, helpersEnd) +
+  numberSource + helpersSource +
   '\nreturn { inputs: ISS_OPS_INPUTS, resultFields: ISS_OPS_RESULTS, setup: issOpsSetup, trial: issOpsTrial, trials: issOpsTrials, append: issOpsAppendTrial, csv: issOpsTrialCsv };'
 )();
 
 const measurements = () => ({ batteryMin: 20, batteryEnd: 21.866860358216876, co2Peak: 2855.619689999139,
   cabinMin: 21.7, cabinMax: 22.38, cmgPeak: 38.16842105263158, recovery: 98, waterResupply: .532 });
 const sample = (id = 1, changes = {}, notes = {}) => trial({ ...setup(), ...changes }, measurements(), notes, id);
-const models = new Function(source.slice(source.indexOf('  var ISS_GM ='), source.indexOf('  // Saved investigations')) +
+const models = new Function(sliceBetween(source, '  var ISS_GM =', '  // Saved investigations', { file: 'stem_lab/stem_tool_spacestation.js', label: 'ISS_GM..Saved investigations' }) +
   '\nreturn { power: issPowerState, air: issAirConfig, thermal: issThermalConfig, attitude: issAttitudeConfig };')();
 
 function parseCsv(text) {

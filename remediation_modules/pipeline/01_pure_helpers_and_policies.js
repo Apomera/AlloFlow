@@ -1829,9 +1829,63 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
         item = _resolveStructure(item.get(nm('Next')));
       }
     };
+    var _isPdfNull = function (o) {
+      if (!o) return false;
+      if (NS.PDFNull && o === NS.PDFNull) return true;
+      return !!(o.constructor && o.constructor.name === 'PDFNull');
+    };
+    // Google Slides / Google Docs exports reserve an indirect object (typically 2 0 R)
+    // for catalog /Outlines and mark it free (f) in xref when a document has no bookmarks.
+    // Per ISO 32000-1 §7.3.10, an indirect reference to an undefined object is equivalent
+    // to null. Excuse an absent catalog /Outlines target ONLY when the PDF is unencrypted
+    // and every indirect object parsed cleanly (no PDFInvalidObject fallback from a corrupt
+    // object or failed /ObjStm, no unexpanded /ObjStm, and no object sharing the object
+    // number under another generation).
+    var _isBenignAbsentOutlinesRef = function (ref) {
+      if (!_isPdfRef(ref)) return false;
+      if (typeof ref.objectNumber !== 'number' || !Number.isSafeInteger(ref.objectNumber) || ref.objectNumber < 1) return false;
+      if (pdfDoc.isEncrypted || (ctx && ctx.trailerInfo && ctx.trailerInfo.Encrypt)) return false;
+      if (typeof NS.PDFInvalidObject !== 'function') return false;
+      if (!ctx || typeof ctx.enumerateIndirectObjects !== 'function') return false;
+      if (ctx.indirectObjects && typeof ctx.indirectObjects.size === 'number' && ctx.indirectObjects.size > MAX_REACHABLE_OBJECTS) return false;
+      try {
+        var entries = ctx.enumerateIndirectObjects();
+        if (!Array.isArray(entries) || entries.length > MAX_REACHABLE_OBJECTS) return false;
+        for (var ei = 0; ei < entries.length; ei++) {
+          var pair = entries[ei];
+          var entryRef = pair && pair[0];
+          var entryObj = pair && pair[1];
+          if (entryRef && entryRef.objectNumber === ref.objectNumber) return false;
+          if (!entryObj) continue;
+          if (entryObj instanceof NS.PDFInvalidObject
+            || (entryObj.constructor && entryObj.constructor.name === 'PDFInvalidObject')) {
+            return false;
+          }
+          var entryDict = entryObj.dict && typeof entryObj.dict.get === 'function' ? entryObj.dict : null;
+          if (entryDict && String(entryDict.get(nm('Type')) || '') === '/ObjStm') return false;
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    };
     var rawOutlines = catalog.get(nm('Outlines'));
-    if (rawOutlines) {
-      var outlines = _resolveStructure(rawOutlines);
+    if (rawOutlines && !_isPdfNull(rawOutlines)) {
+      var outlines = null;
+      if (_isPdfRef(rawOutlines)) {
+        var outlinesLookupThrew = false;
+        try { outlines = ctx.lookup(rawOutlines); } catch (_) { outlinesLookupThrew = true; outlines = null; }
+        if (outlinesLookupThrew) {
+          _structureFail();
+        } else if (outlines === undefined || outlines === null) {
+          if (!_isBenignAbsentOutlinesRef(rawOutlines)) _structureFail();
+          outlines = null;
+        } else if (_isPdfNull(outlines)) {
+          outlines = null;
+        }
+      } else {
+        outlines = rawOutlines;
+      }
       if (outlines && typeof outlines.get === 'function' && typeof outlines.keys === 'function') {
         if (_claimWalkObject(outlineState, outlines, 0, _structureFail)
           && _dictKeysWithin(outlines, OUTLINE_ROOT_KEYS, _structureFail)) {
@@ -2220,6 +2274,25 @@ var _alloFactReview = (function () {
         var aria = norm(tbl.getAttribute('aria-label') || '');
         if (aria) extras.push('table-label:' + aria);
       }
+      var svgs = root.querySelectorAll('svg');
+      for (var si = 0; si < svgs.length; si++) {
+        var svg = svgs[si];
+        if (svg.parentNode && svg.parentNode.closest && svg.parentNode.closest('svg')) continue;
+        if (_hasExcludedAncestor(svg, root, excludeFooter)) continue;
+        if (svg.hasAttribute('hidden') || svg.getAttribute('aria-hidden') === 'true') continue;
+        var svgTitleEl = svg.querySelector('title');
+        var svgAlt = norm(svg.getAttribute('aria-label') || (svgTitleEl ? svgTitleEl.textContent : '') || '');
+        if (svgAlt) extras.push('svg-alt:' + svgAlt);
+      }
+      var maths = root.querySelectorAll('math');
+      for (var mi = 0; mi < maths.length; mi++) {
+        var mEl = maths[mi];
+        if (mEl.parentNode && mEl.parentNode.closest && mEl.parentNode.closest('math')) continue;
+        if (_hasExcludedAncestor(mEl, root, excludeFooter)) continue;
+        if (mEl.hasAttribute('hidden') || mEl.getAttribute('aria-hidden') === 'true') continue;
+        var mathAlt = norm(mEl.getAttribute('aria-label') || mEl.getAttribute('alttext') || '');
+        if (mathAlt) extras.push('math-alt:' + mathAlt);
+      }
     }
     return extras.length ? (prose + '\n---MEDIA---\n' + extras.join('\n')) : prose;
   };
@@ -2297,35 +2370,49 @@ var _alloFactReview = (function () {
           for (var c = 0; c < cells.length; c++) rowVals.push(norm(extractVisibleProse(cells[c])));
           if (rowVals.length >= 2) grid.push({ tr: rows[r], cells: rowVals });
         }
+        var TOTAL_ROW_RE = /^(?:(?:grand|sub|state|district|school|overall|net|combined)\s+)?total\b|^sum\b/i;
+        var _totalLabelCol = function (rowCells) {
+          if (!rowCells || rowCells.length < 2) return -1;
+          if (TOTAL_ROW_RE.test(rowCells[0] || '')) return 0;
+          if (rowCells.length >= 3 && (!rowCells[0] || /^(?:[\u2014\u2013\-*#]+|\d+)$/.test(rowCells[0])) && TOTAL_ROW_RE.test(rowCells[1] || '')) return 1;
+          return -1;
+        };
         for (var ri = 2; ri < grid.length; ri++) {
-          var labelCell = grid[ri].cells[0] || '';
-          if (!/^(?:grand\s+|sub)?total\b|^sum\b/i.test(labelCell)) continue;
+          var labelCol = _totalLabelCol(grid[ri].cells);
+          if (labelCol < 0) continue;
           var colCount = grid[ri].cells.length;
-          for (var ci = 1; ci < colCount; ci++) {
+          for (var ci = labelCol + 1; ci < colCount; ci++) {
             var printed = _parseCellNumber(grid[ri].cells[ci]);
             if (!printed) continue;
-            var addends = [], allPct = printed.isPct;
+            var addends = [], allPct = printed.isPct, allExactDecimals = /\.\d{2}\b/.test(printed.raw);
             for (var prev = ri - 1; prev >= 0; prev--) {
               if (grid[prev].cells.length !== colCount) break;
-              if (/^(?:grand\s+|sub)?total\b|^sum\b/i.test(grid[prev].cells[0] || '')) break;
+              if (_totalLabelCol(grid[prev].cells) >= 0) break;
               var parsed = _parseCellNumber(grid[prev].cells[ci]);
               if (!parsed) { if (addends.length === 0) continue; break; }
               if (parsed.isPct !== printed.isPct) { allPct = false; break; }
+              if (!/\.\d{2}\b/.test(parsed.raw)) allExactDecimals = false;
               addends.push(parsed.value);
             }
             if (addends.length < 2) continue;
             var sum = 0;
             for (var k = 0; k < addends.length; k++) sum += addends[k];
-            if (Math.abs(sum - printed.value) > Math.max(0.02, Math.abs(sum) * 0.005)) {
+            var tol = allPct
+              ? Math.max(0.5, addends.length * 0.15)
+              : (allExactDecimals ? Math.max(0.02, addends.length * 0.01) : Math.max(0.5, addends.length * 0.5));
+            if (Math.abs(sum - printed.value) > tol) {
               var rowText = norm(extractVisibleProse(grid[ri].tr));
               var quote = grid[ri].cells[ci].length >= 8 ? grid[ri].cells[ci] : rowText;
               if (quote.length >= 8 && quote.length <= 400) {
                 var suffix = allPct ? '%' : '';
+                var formulaStr = addends.length <= 12
+                  ? (addends.slice().reverse().map(_formatNum).join(' + ') + ' = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')')
+                  : ('Sum of ' + addends.length + ' rows = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')');
                 rawFlags.push({
                   quote: quote,
                   basis: 'arithmetic-check',
                   reason: 'The ' + addends.length + ' values above this total add up to ' + _formatNum(sum) + suffix + ', not ' + printed.raw + '.',
-                  evidence: { formula: addends.slice().reverse().map(_formatNum).join(' + ') + ' = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')' },
+                  evidence: { formula: formulaStr },
                 });
               }
             }
@@ -2335,9 +2422,13 @@ var _alloFactReview = (function () {
     }
     var blocks = extractNumberedBlocks(root, 400);
     var dateRe = /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,\s*(\d{4}))?\b/gi;
+    var WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var WEEKDAY_INDEX = { sunday: 0, sun: 0, monday: 1, mon: 1, tuesday: 2, tue: 2, tues: 2, wednesday: 3, wed: 3, thursday: 4, thu: 4, thur: 4, thurs: 4, friday: 5, fri: 5, saturday: 6, sat: 6 };
+    var MONTH_INDEX = { january: 0, jan: 0, february: 1, feb: 1, march: 2, mar: 2, april: 3, apr: 3, may: 4, june: 5, jun: 5, july: 6, jul: 6, august: 7, aug: 7, september: 8, sep: 8, sept: 8, october: 9, oct: 9, november: 10, nov: 10, december: 11, dec: 11 };
+    var weekdayDateRe = /\b(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sun|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat)\.?,?\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,\s+(1[6-9]\d{2}|2[0-9]\d{2})\b/gi;
     var rangeRe = /\b(?:from\s+)?(1[0-9]{3}|20[0-9]{2})\s*(?:to|through|[\u2013\u2014\-])\s*(1[0-9]{3}|20[0-9]{2})\b/gi;
     for (var bi = 0; bi < blocks.length; bi++) {
-      var bText = blocks[bi].text, dm, rm;
+      var bText = blocks[bi].text, dm, wd, rm;
       dateRe.lastIndex = 0;
       while ((dm = dateRe.exec(bText)) !== null) {
         var monKey = dm[1].toLowerCase(), dayNum = Number(dm[2]), yearNum = dm[3] ? Number(dm[3]) : null;
@@ -2352,6 +2443,23 @@ var _alloFactReview = (function () {
           });
         }
       }
+      weekdayDateRe.lastIndex = 0;
+      while ((wd = weekdayDateRe.exec(bText)) !== null) {
+        var wKey = wd[1].toLowerCase(), wmKey = wd[2].toLowerCase(), wDay = Number(wd[3]), wYear = Number(wd[4]);
+        var wMax = MONTH_DAYS[wmKey];
+        if (wmKey === 'february' || wmKey === 'feb') wMax = _isLeapYear(wYear) ? 29 : 28;
+        if (wDay >= 1 && wDay <= wMax && Object.prototype.hasOwnProperty.call(WEEKDAY_INDEX, wKey) && Object.prototype.hasOwnProperty.call(MONTH_INDEX, wmKey)) {
+          var actualDayIdx = new Date(Date.UTC(wYear, MONTH_INDEX[wmKey], wDay)).getUTCDay();
+          if (actualDayIdx !== WEEKDAY_INDEX[wKey]) {
+            var wdSnippet = clip(bText, 240);
+            if (wdSnippet.length >= 8) rawFlags.push({
+              quote: wdSnippet, basis: 'arithmetic-check',
+              reason: '"' + wd[0] + '" lists ' + wd[1] + ', but ' + wd[2] + ' ' + wDay + ', ' + wYear + ' is a ' + WEEKDAY_NAMES[actualDayIdx] + '.',
+              evidence: { formula: 'Calendar weekday check: ' + wd[2] + ' ' + wDay + ', ' + wYear + ' = ' + WEEKDAY_NAMES[actualDayIdx] + ' (written: ' + wd[1] + ')' },
+            });
+          }
+        }
+      }
       rangeRe.lastIndex = 0;
       while ((rm = rangeRe.exec(bText)) !== null) {
         var y1 = Number(rm[1]), y2 = Number(rm[2]);
@@ -2364,6 +2472,79 @@ var _alloFactReview = (function () {
             reason: 'Year range "' + rm[0] + '" starts later (' + y1 + ') than it ends (' + y2 + ').',
             evidence: { formula: 'Year range check: ' + y1 + ' > ' + y2 },
           });
+        }
+      }
+    }
+    var fullBlocksText = blocks.map(function (b) { return b.text; }).join('\n');
+    var has711Elsewhere = /\b(?:relay|replay|tty|tdd|trs)\b[^.\n]{0,24}\b711\b/i.test(fullBlocksText);
+    var relayRe = /\b(?:(?:tty|tdd|trs)\s*[:\-]?\s*)?(?:[A-Za-z]+\s+)?relay\s*(?:service\s*)?(?:#|number\s*)?(\d{3})\b/gi;
+    for (var rbi = 0; rbi < blocks.length; rbi++) {
+      var rbText = blocks[rbi].text, rlm;
+      relayRe.lastIndex = 0;
+      while ((rlm = relayRe.exec(rbText)) !== null) {
+        var rCode = rlm[1];
+        if (rCode === '711') continue;
+        var near711 = has711Elsewhere
+          || /\b(?:tty|tdd|trs|telecommunications|hearing|accommodations?|disabilit)/i.test(rbText)
+          || /^(?:771|717|117|712|701|710|721)$/.test(rCode);
+        if (!near711) continue;
+        var rlSnippet = clip(rbText, 240);
+        if (rlSnippet.length >= 8) rawFlags.push({
+          quote: rlSnippet, basis: 'arithmetic-check',
+          reason: 'Telecommunications Relay / TTY number is listed as "' + rCode + '" ("' + rlm[0] + '"), but the U.S./Canada Telecommunications Relay Service code is 711' + (has711Elsewhere ? ' (which this document also lists elsewhere).' : '.'),
+          evidence: { formula: 'Relay service code check: ' + rlm[0] + ' (expected 711)' },
+        });
+      }
+    }
+    if (root.querySelectorAll) {
+      var anchors = root.querySelectorAll('a[href]');
+      var emailInTextRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+      var phoneInTextRe = /(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\d{3}[-.\s]\d{4}\b/;
+      var normPhoneDigits = function (s) {
+        var d = String(s || '').replace(/\D+/g, '');
+        if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+        return d;
+      };
+      for (var ai = 0; ai < anchors.length; ai++) {
+        var anc = anchors[ai];
+        if (_isExcludedElement(anc, excludeFooter) || _hasExcludedAncestor(anc, root, excludeFooter)) continue;
+        var rawHref = String(anc.getAttribute('href') || '').trim();
+        var visLink = norm(extractVisibleProse(anc));
+        if (!rawHref || !visLink) continue;
+        var blkParent = anc.closest ? anc.closest(BLOCK_SELECTOR) : null;
+        var blkText = norm(extractVisibleProse(blkParent || anc));
+        var linkQuote = clip(visLink.length >= 8 ? visLink : blkText, 240);
+        if (linkQuote.length < 8) continue;
+        if (/^mailto:/i.test(rawHref)) {
+          var visEmailM = emailInTextRe.exec(visLink);
+          if (visEmailM) {
+            var visEmail = visEmailM[0].toLowerCase();
+            var rawMailTarget = rawHref.slice(7).split('?')[0];
+            try { rawMailTarget = decodeURIComponent(rawMailTarget); } catch (_) {}
+            var targetEmails = rawMailTarget.split(/[;,]/).map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+            if (targetEmails.length && targetEmails.indexOf(visEmail) === -1) {
+              rawFlags.push({
+                quote: linkQuote, basis: 'arithmetic-check',
+                reason: 'Visible link text shows "' + visEmailM[0] + '", but the clickable link opens "mailto:' + targetEmails[0] + '".',
+                evidence: { formula: 'Link target mismatch: text=' + visEmail + ' vs href=mailto:' + targetEmails[0] },
+              });
+            }
+          }
+        } else if (/^tel:/i.test(rawHref)) {
+          var visPhoneM = phoneInTextRe.exec(visLink);
+          if (visPhoneM) {
+            var visDigits = normPhoneDigits(visPhoneM[0]);
+            var hrefPhoneRaw = rawHref.slice(4).split(/[;,#?]/)[0];
+            try { hrefPhoneRaw = decodeURIComponent(hrefPhoneRaw); } catch (_) {}
+            var hrefDigits = normPhoneDigits(hrefPhoneRaw);
+            if (visDigits.length >= 7 && hrefDigits.length >= 7 && visDigits !== hrefDigits) {
+              rawFlags.push({
+                quote: linkQuote, basis: 'arithmetic-check',
+                reason: 'Visible link text shows "' + visPhoneM[0] + '", but the clickable link dials "' + hrefPhoneRaw.trim() + '".',
+                evidence: { formula: 'Link target mismatch: text=' + visDigits + ' vs href=tel:' + hrefDigits },
+              });
+            }
+          }
         }
       }
     }
@@ -3977,8 +4158,17 @@ var _alloContrastFixPair = function (fgHex, bgHex, target, preserve) {
 // substitution + drops). The measurement and table checks separately compare local associations.
 var _extractNumericTokens = function (text) {
   // A leading decimal in a cell (".25") is a fraction, never the integer 25.
-  var m = String(text || '').replace(/(^|[^\p{L}\p{Nd}_.])\.(?=\d)/gu, function (_, before) { return before + '0.'; })
-    .match(/\d[\d,]*(?:\.\d+)?/g) || [];
+  // Exception (RTL BiDi extraction, e.g. Arabic "للعام الدراسي 2025–2026." extracted visually as ".2026–2025"):
+  // a period immediately before a year range (".2026-2025") or before a number followed by RTL text/end-of-line
+  // in an RTL document is a sentence-ending period, never a leading decimal fraction "0.2026".
+  var rawStr = String(text || '');
+  var hasRtl = /[\u0590-\u08FF]/.test(rawStr);
+  var m = rawStr.replace(/(^|[^\p{L}\p{Nd}_.])\.(?=\d)/gu, function (full, before, offset, str) {
+    var after = str.slice(offset + full.length);
+    if (/^\d{4}\s*[\u2010-\u2015-]\s*\d{2,4}(?!\d)/.test(after)) return full;
+    if (hasRtl && /^\d+(?:\s*[\u2010-\u2015-]\s*\d+)?(?:\s+[\u0590-\u08FF]|\s*$)/.test(after)) return full;
+    return before + '0.';
+  }).match(/\d[\d,]*(?:\.\d+)?/g) || [];
   var counts = new Map();
   var _add = function (norm) {
     // Canonicalize numerically-equal decimal forms so equivalent re-formats don't false-flag as a drop:
@@ -4693,8 +4883,9 @@ var _alloApplyReminderTriage = function (ea, triage) {
 var _alloLatexToSpeakable = function (raw) {
   if (raw == null || raw === '') return '';
   let s = String(raw);
-  // Strip math-mode delimiters
+  // Strip math-mode delimiters & sizing prefixes (\left, \right, \big, \Big, \bigg, \Bigg)
   s = s.replace(/^\$\$/, '').replace(/\$\$$/, '').replace(/^\$/, '').replace(/\$$/, '');
+  s = s.replace(/\\(?:left|right|big|Big|bigg|Bigg)(?=\s|[()\[\]|\\{}])/g, '');
   // Structural commands first (inner-to-outer pass handles nested braces like \frac{x^{2}+1}{\sqrt{y}})
   const _ordRoot = (idx) => {
     const t = String(idx || '').trim();
@@ -4709,7 +4900,12 @@ var _alloLatexToSpeakable = function (raw) {
   };
   for (let _pass = 0; _pass < 8; _pass++) {
     const _before = s;
-    s = s.replace(/\\(text|textit|textrm|mathrm|operatorname|textbf|mathbf|mathit|mathbb)\{([^{}]+)\}/g, '$2');
+    s = s.replace(/\\(text|textit|textrm|mathrm|operatorname|textbf|mathbf|mathit|mathbb|mathcal|mathsf|boldsymbol)\{([^{}]+)\}/g, '$2');
+    s = s.replace(/\\hat\{([^{}]+)\}/g, '$1 hat');
+    s = s.replace(/\\vec\{([^{}]+)\}/g, 'vector $1');
+    s = s.replace(/\\tilde\{([^{}]+)\}/g, '$1 tilde');
+    s = s.replace(/\\bar\{([^{}]+)\}/g, '$1 bar');
+    s = s.replace(/\\dot\{([^{}]+)\}/g, '$1 dot');
     s = s.replace(/\\overline\{([^{}]+)\}/g, 'the negation of $1');
     s = s.replace(/\\underline\{([^{}]+)\}/g, '$1');
     s = s.replace(/\\sqrt\s*\[([^\]]+)\]\s*\{([^{}]+)\}/g, (_, idx, body) => _ordRoot(idx) + body);
@@ -4740,9 +4936,11 @@ var _alloLatexToSpeakable = function (raw) {
       'propto': 'proportional to',
       'times': 'times', 'div': 'divided by', 'cdot': 'times',
       'pm': 'plus or minus', 'mp': 'minus or plus',
-      'rightarrow': 'goes to', 'to': 'goes to',
+      'rightarrow': 'goes to', 'to': 'goes to', 'xrightarrow': 'goes to',
       'Rightarrow': 'implies', 'Leftrightarrow': 'if and only if',
       'mapsto': 'maps to',
+      'hbar': 'h bar', 'dagger': 'dagger', 'langle': 'left angle', 'rangle': 'right angle', 'ell': 'l',
+      'varepsilon': 'epsilon', 'varphi': 'phi', 'vartheta': 'theta', 'varrho': 'rho',
       'in': 'in', 'notin': 'not in', 'subset': 'a subset of', 'supset': 'a superset of',
       'subseteq': 'a subset of or equal to', 'cup': 'union', 'cap': 'intersection',
       'forall': 'for all', 'exists': 'there exists', 'nexists': 'there does not exist',
@@ -5394,7 +5592,7 @@ var _alloFolioNumbers = function (pages) {
     if (!Number.isInteger(num) || num < 1) return;
     var w = String((pg && pg.text) || '').trim().split(/\s+/).filter(Boolean)
       .map(function (t) { return t.replace(/^[|(\-\u2013\u2014]+|[|)\-\u2013\u2014.]+$/g, ''); });
-    rows.push({ num: num, edge: w.slice(0, 3).concat(w.length > 3 ? w.slice(-3) : []), ends: w.length ? [w[w.length - 1], w[0]] : [] });
+    rows.push({ num: num, edge: w.slice(0, 3).concat(w.length > 3 ? w.slice(-3) : []), ends: w.length ? [w[w.length - 1], w[0]] : [], words: w });
   });
   // (2026-12-09) The printed number may run a constant step from the physical page: an unnumbered cover prints "10" on
   // page 11 (Rowe handbook: 10-14 read as changed numbers, PDF withheld). The step needs the page's very last word, or
@@ -5406,11 +5604,25 @@ var _alloFolioNumbers = function (pages) {
     var found = _alloPageNumberStep(pairs, rows.length);
     if (found) { step = found; stepEnd = end; }
   });
-  var out = [];
-  rows.forEach(function (r) {
-    if (stepEnd !== -1 && r.ends[stepEnd] === String(r.num + step)) out.push(String(r.num + step));
-    else if (r.edge.indexOf(String(r.num)) !== -1) out.push(String(r.num));
+  var out = [], matchedIdx = new Set();
+  rows.forEach(function (r, idx) {
+    if (stepEnd !== -1 && r.ends[stepEnd] === String(r.num + step)) { out.push(String(r.num + step)); matchedIdx.add(idx); }
+    else if (r.edge.indexOf(String(r.num)) !== -1) { out.push(String(r.num)); matchedIdx.add(idx); }
   });
+  // Parity with assessSourceCoverage Rule (2) for slide decks (e.g. RSU #57 25-slide budget deck):
+  // when at least 60% of pages (3+) carry their sequential page/slide number at a page edge, a remaining
+  // page whose slide number sits mid-text (after a chart caption or footnote) credits one standalone copy.
+  var minPages = Math.max(3, Math.ceil(rows.length * 0.6));
+  if (rows.length >= 3 && matchedIdx.size >= minPages) {
+    rows.forEach(function (r, idx) {
+      if (matchedIdx.has(idx)) return;
+      var expected = String(r.num + step);
+      if (Number(expected) >= 1 && r.words.indexOf(expected) !== -1) {
+        out.push(expected);
+        matchedIdx.add(idx);
+      }
+    });
+  }
   return out.join(' ');
 };
 // The one step from physical page to printed number that 3+ pages and 60% of them share; 0 when there is none, or when
@@ -5500,7 +5712,14 @@ var _alloReadingNotation = function (s) {
     .replace(/(\p{Nd})\s*([:/])\s*(?=\p{Nd})/gu, '$1$2')
     .replace(/[\u2010-\u2015\u2212]/g, '-')
     .replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠')
-    .replace(/(^|[^\p{L}\p{Nd}_.,\u066b\u066c])([.,\u066b])(?=\p{Nd})/gu, function (_, before, point) { return before + '0' + point; })
+    .replace(/(^|[^\p{L}\p{Nd}_.,\u066b\u066c])([.,\u066b])(?=\p{Nd})/gu, function (full, before, point, offset, str) {
+      if (point === '.') {
+        var after = str.slice(offset + full.length);
+        if (/^\p{Nd}{4}\s*-\s*\p{Nd}{2,4}(?!\p{Nd})/u.test(after)) return full;
+        if (/[\u0590-\u08FF]/.test(str) && /^\p{Nd}+(?:\s*-\s*\p{Nd}+)?(?:\s+[\u0590-\u08FF]|\s*$)/u.test(after)) return full;
+      }
+      return before + '0' + point;
+    })
     .replace(/(\p{Sc})\s*([+±-])\s*(?=\p{Nd})/gu, '$2$1')
     .replace(/(\p{Sc})\s+(?=\p{Nd})/gu, '$1')
     // Join unary sign + space + number (e.g. "- 5 °C", "Balance -$ 5") WITHOUT turning
@@ -5520,6 +5739,7 @@ var _alloWordingFlat = function (s) {
       return '_' + m.replace(/\u208a/g, '+').replace(/\u208b/g, '-');
     });
   return _alloReadingNotation(pre)
+    .replace(/\u06CC/g, '\u064A').replace(/\u06A9/g, '\u0643')
     .replace(/(\p{Nd})\s+(?=\p{Nd}+\/\p{Nd})/gu, '$1+')
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/_{2,}/g, '')
     .replace(/[^\p{L}\p{N}\p{M}\p{Sc}%\u066a±≤≥≠<>×÷=]/gu, function (c, i, t) {
@@ -5698,14 +5918,21 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
         return mathOperands.has(lhs.normalize('NFKC').toLowerCase()) ? (lhs + ' -') : full;
       });
     }
-    var signs = new Map(), labels = new Map(), previousEnd = 0;
+    var signs = new Map(), labels = new Map(), rightLabels = new Map(), previousEnd = 0, prevValue = null;
     // Capture ISO dates (YYYY-MM-DD), scientific notation (1.5e-5, 1.5×10^-5), bare °,
     // and expanded STEM/US units alongside signed numbers/prices/percentages.
     var re = /\b\d{4}-\d{2}-\d{2}\b|[<>≤≥≠]?[+±-]?\p{Sc}?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*(?:(?:e[+-]?\d+|×\s*10\^?[+-]?\d+))?(?:\s*(?:°\s*[cfk]|°|[%\u066a]|\p{Sc}(?!\s*[+±\p{Nd}-])|(?:kg|mg|µg|ug|km|cm|mm|µm|um|nm|ml|ms|µs|us|ns|mph|kph|lbs?|oz|ft|yd|mi|in|hz|khz|mhz|ghz|mol|mmol|kv|mv|ma|kw|mw|kj|mj|kpa|mpa|pa|atm|ph|min|hrs?|sec|Ω|g|m|l)\b)|(?:[vawjns])\b)?/gu;
     var match;
     while ((match = re.exec(s))) {
       var start = match.index, raw = match[0], before = s[start - 1] || '';
+      // Tracked/letter-spaced headings (e.g. "T o p 1 0 M o s t") put a single spaced letter after a digit;
+      // do not glue that tracked letter onto the preceding digit as a bare unit (e.g. "0 m" = 0 meters).
+      if (/\s+[mgl]$/i.test(raw) && /^\s+\p{L}\s+\p{L}(?:\s|$)/u.test(s.slice(re.lastIndex))) {
+        raw = raw.replace(/\s+[mgl]$/i, '');
+        re.lastIndex = start + raw.length;
+      }
       var left = s.slice(Math.max(previousEnd, start - 96), start);
+      var gapFromPrev = s.slice(previousEnd, start);
       previousEnd = re.lastIndex;
       // Keep ranges, telephone numbers, dates, IDs and list labels out of the
       // signed reading inventory. The PDF wording comparison still checks them.
@@ -5713,8 +5940,8 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       // A recognized unit distinguishes this from a bare identifier like K-5.
       var joinedReading = /\p{L}/u.test(before) && /[\p{L}\p{Sc}%\u066a]/u.test(raw);
       var subtraction = raw[0] === '-' && mathOperands.size && mathOperands.has(operand(s, start));
-      if (!joinedReading && !subtraction && !/^[<>≤≥≠]/.test(raw) && (/[\p{L}\p{Nd}_/]/u.test(before) || before === ':' && /\p{Nd}:$/u.test(s.slice(Math.max(0, start - 3), start)))) continue;
-      if (/^\p{Nd}+$/u.test(raw) && /^[.)]\s/.test(s.slice(re.lastIndex, re.lastIndex + 2)) && !left.trim()) continue;
+      if (!joinedReading && !subtraction && !/^[<>≤≥≠]/.test(raw) && (/[\p{L}\p{Nd}_/]/u.test(before) || before === ':' && /\p{Nd}:$/u.test(s.slice(Math.max(0, start - 3), start)))) { prevValue = null; continue; }
+      if (/^\p{Nd}+$/u.test(raw) && /^[.)]\s/.test(s.slice(re.lastIndex, re.lastIndex + 2)) && !left.trim()) { prevValue = null; continue; }
       var value = raw.replace(/\s/g, '').replace(/\u066b/g, '.').replace(/\u066c/g, '')
         .replace(/^([<>≤≥≠]?[+±-]?\p{Sc}?\d{1,3}(?:,\d{3})+)(?=\.|[^\d,]|$)/u, function (x) { return x.replace(/,/g, ''); })
         .replace(/(\.\d*?)0+(?![\p{Nd}.,])/u, '$1').replace(/\.(?!\p{Nd})/u, '').replace(/lbs$/, 'lb');
@@ -5723,6 +5950,8 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       var signed = signs.get(magnitude);
       if (!signed) { signed = new Map(); signs.set(magnitude, signed); }
       signed.set(value, (signed.get(value) || 0) + 1);
+      var prevValForRight = prevValue;
+      prevValue = value;
       var words = left.match(/[\p{L}\p{M}]+/gu);
       if (!words || /(?:^|\s)(?:p|page|pages|fig|figure|table|item|section|chapter)\.?\s*$/i.test(left)) continue;
       // A unique local label can expose a swap even if every number is present.
@@ -5730,8 +5959,13 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       var shortLabel = key.length === 1 && /[:=]\s*$/.test(left);
       if (!shortLabel && (key.length < 2 || /^(?:and|or|then|to|at|of|in|on|the|a|an)$/i.test(key))) continue;
       labels.set(key, labels.has(key) ? null : value);
+      // Record value-before-label infographic pairs (e.g. "48.13% White\n30.48% Black" or "6244 Students $171.8M")
+      // when prevValue is a count/percentage immediately followed by a label without intervening sentence punctuation or trailing ':'/'='.
+      if (prevValForRight && !/[:=]\s*$/.test(gapFromPrev) && !/^\s*[.!?;|]/.test(gapFromPrev) && /^(?:\d+(?:\.\d+)?[%\u066a]?)$/.test(prevValForRight)) {
+        rightLabels.set(key, rightLabels.has(key) ? null : prevValForRight);
+      }
     }
-    return { signs: signs, labels: labels };
+    return { signs: signs, labels: labels, rightLabels: rightLabels };
   };
   var a = scan(source), b = scan(output), changes = new Set();
   var forValue = function (inv, key) {
@@ -5789,9 +6023,20 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       }
     });
   });
+  var _srcRn = _alloReadingNotation(source), _outRn = _alloReadingNotation(output);
   a.labels.forEach(function (value, label) {
     var next = b.labels.get(label);
-    if (value && next && value !== next && reversedBounds.get(value) !== next) noteChange(value, next);
+    if (value && next && value !== next && reversedBounds.get(value) !== next) {
+      // RTL BiDi PDF text layers extract hyphenated ranges in visual right-to-left order
+      // (e.g. Arabic "للعام الدراسي 2025-2026" -> ".2026-2025"), swapping which endpoint follows the label.
+      if (/[\u0590-\u08FF]/.test(label) && _srcRn.indexOf(value + '-' + next) !== -1 && _outRn.indexOf(next + '-' + value) !== -1) return;
+      // Value-before-label infographic lists (e.g. "48.13% White\n30.48% Black") reformatted into
+      // label-before-value accessible tables ("White | 48.13%") or kept as value-before-label cards
+      // ("6244 Students" followed by another stat) preserve the exact pairing.
+      if (a.rightLabels.get(label) === next || b.rightLabels.get(label) === value) return;
+      if (a.rightLabels.get(label) && a.rightLabels.get(label) === b.rightLabels.get(label)) return;
+      noteChange(value, next);
+    }
   });
   return Array.from(changes);
 };
@@ -12428,3 +12673,665 @@ var _alloRecordFontFallbackNote = function(notesArr, entry, win) {
 // Blob URLs are released with the page; no document data is retained here.
 var _docPipelinePdfWorkerAsset = null;
 var _docPipelinePdfWorkerPending = null;
+
+// ── Round 13 Track A: Stratified Vision QA Selector + Long-Doc HTML Stitcher ──
+var _alloSelectStratifiedVisualQaPages = function (totalPages, opts) {
+  var total = Math.max(0, Math.floor(Number(totalPages) || 0));
+  if (total <= 0) {
+    return { pageNumbers: [], totalPdfPages: 0, samplingStrategy: 'full', maxPagesBudget: 0, batchCount: 0 };
+  }
+  var o = opts || {};
+  var rawMax = o.maxPages;
+  var budget;
+  if (rawMax === 'auto' || rawMax === undefined || rawMax === null) {
+    budget = total <= 12 ? total : (total <= 24 ? 12 : (total <= 60 ? 16 : 24));
+  } else {
+    budget = Math.max(1, Math.min(36, Math.floor(Number(rawMax) || 12)));
+  }
+  var pagesPerBatch = Math.max(1, Math.min(12, Math.floor(Number(o.pagesPerBatch) || 8)));
+  if (total <= budget) {
+    var all = [];
+    for (var p = 1; p <= total; p += 1) all.push(p);
+    return {
+      pageNumbers: all,
+      totalPdfPages: total,
+      samplingStrategy: 'full',
+      maxPagesBudget: budget,
+      batchCount: Math.ceil(all.length / pagesPerBatch),
+    };
+  }
+  var chosen = new Set();
+  var openCount = budget >= 6 ? 3 : (budget >= 3 ? 2 : 1);
+  for (var op = 1; op <= Math.min(openCount, total) && chosen.size < budget; op += 1) chosen.add(op);
+  var closeCount = budget >= 6 ? 2 : (budget >= 2 ? 1 : 0);
+  for (var cp = Math.max(openCount + 1, total - closeCount + 1); cp <= total && chosen.size < budget; cp += 1) {
+    chosen.add(cp);
+  }
+  var lo = openCount + 1;
+  var hi = total - closeCount;
+  var interiorRemaining = budget - chosen.size;
+  var rawPriority = Array.isArray(o.priorityPages) ? o.priorityPages : [];
+  var validPriority = Array.from(new Set(
+    rawPriority
+      .map(function (n) { return Math.floor(Number(n)); })
+      .filter(function (n) { return Number.isSafeInteger(n) && n >= lo && n <= hi && !chosen.has(n); })
+  )).sort(function (a, b) { return a - b; });
+  var priorityCap = Math.min(validPriority.length, Math.floor(interiorRemaining / 2));
+  if (priorityCap > 0) {
+    for (var pi = 0; pi < priorityCap; pi += 1) {
+      var pidx = priorityCap === 1
+        ? Math.floor(validPriority.length / 2)
+        : Math.round((pi * (validPriority.length - 1)) / (priorityCap - 1));
+      chosen.add(validPriority[pidx]);
+    }
+  }
+  var strataNeeded = budget - chosen.size;
+  if (strataNeeded > 0 && hi >= lo) {
+    var span = hi - lo + 1;
+    for (var k = 0; k < strataNeeded; k += 1) {
+      var target = Math.min(hi, Math.max(lo, Math.round(lo + ((k + 0.5) * span) / strataNeeded - 0.5)));
+      if (chosen.has(target)) {
+        var found = -1;
+        for (var d = 1; d <= span; d += 1) {
+          if (target + d <= hi && !chosen.has(target + d)) { found = target + d; break; }
+          if (target - d >= lo && !chosen.has(target - d)) { found = target - d; break; }
+        }
+        if (found !== -1) target = found;
+      }
+      chosen.add(target);
+    }
+  }
+  var pageNumbers = Array.from(chosen).sort(function (a, b) { return a - b; }).slice(0, budget);
+  var batchCount = Math.ceil(pageNumbers.length / pagesPerBatch);
+  return {
+    pageNumbers: pageNumbers,
+    totalPdfPages: total,
+    samplingStrategy: batchCount > 1 ? 'stratified-multibatch' : 'stratified',
+    maxPagesBudget: budget,
+    batchCount: batchCount,
+  };
+};
+
+var _alloFormatVisualQaPageRanges = function (pageNumbers) {
+  var nums = Array.from(new Set(
+    (Array.isArray(pageNumbers) ? pageNumbers : [])
+      .map(function (n) { return Math.floor(Number(n)); })
+      .filter(function (n) { return Number.isSafeInteger(n) && n >= 1; })
+  )).sort(function (a, b) { return a - b; });
+  if (!nums.length) return '';
+  var runs = [];
+  var start = nums[0], prev = nums[0];
+  for (var i = 1; i < nums.length; i += 1) {
+    if (nums[i] === prev + 1) { prev = nums[i]; continue; }
+    runs.push(start === prev ? String(start) : (start + '\u2013' + prev));
+    start = prev = nums[i];
+  }
+  runs.push(start === prev ? String(start) : (start + '\u2013' + prev));
+  return runs.join(', ');
+};
+
+var _alloStitchRemediatedHtmlSections = function (parts, opts, DOMParserCtor) {
+  var Parser = DOMParserCtor || (typeof DOMParser !== 'undefined' ? DOMParser : null);
+  if (!Parser) throw new Error('stitch_dom_parser_unavailable');
+  if (!Array.isArray(parts) || parts.length < 2 || parts.length > 64) {
+    throw new Error('stitch_requires_2_to_64_parts');
+  }
+  var o = opts || {};
+  var wideMinCols = Math.max(6, Math.min(20, Math.floor(Number(o.wideTableMinCols) || 8)));
+  var includeToc = o.includeToc !== false;
+  var tocMinHeadings = Math.max(1, Math.floor(Number(o.tocMinHeadings) || 4));
+  var ACTIVE_TAG_RE = /<(?:script|iframe|object|embed|base)\b/i;
+  var ACTIVE_URL_RE = /^(?:javascript:|vbscript:|data:\s*(?:text\/html|image\/svg\+xml))/i;
+  var IDREF_SINGLE = ['for'];
+  var IDREF_LIST = ['headers', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-owns'];
+  var RTL_CODES = new Set(['ar', 'arc', 'he', 'iw', 'fa', 'prs', 'ur', 'ps', 'ku', 'ckb', 'sd', 'ug', 'yi', 'dv', 'syr', 'nqo']);
+
+  var normalizeText = function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); };
+  var countWords = function (node) {
+    var n = 0;
+    var w = node.ownerDocument.createTreeWalker(node, 4);
+    while (w.nextNode()) {
+      var m = String(w.currentNode.nodeValue || '').match(/\S+/g);
+      if (m) n += m.length;
+    }
+    return n;
+  };
+  var slugify = function (text, fallback) {
+    var base = normalizeText(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+    return base || fallback;
+  };
+  var computeTableCols = function (tableEl) {
+    var maxCols = 0;
+    var rows = Array.from(tableEl.querySelectorAll('tr'));
+    for (var r = 0; r < rows.length; r += 1) {
+      var cols = 0;
+      var cells = rows[r].children;
+      for (var c = 0; c < cells.length; c += 1) {
+        var tn = String(cells[c].tagName || '').toUpperCase();
+        if (tn !== 'TH' && tn !== 'TD') continue;
+        var span = Math.max(1, Math.min(40, parseInt(cells[c].getAttribute('colspan') || '1', 10) || 1));
+        cols += span;
+      }
+      if (cols > maxCols) maxCols = cols;
+    }
+    return maxCols;
+  };
+
+  var parsedParts = parts.map(function (entry, idx) {
+    var rawHtml = typeof entry === 'string' ? entry : (entry && typeof entry.html === 'string' ? entry.html : '');
+    if (!rawHtml.trim()) throw new Error('stitch_part_empty: part ' + (idx + 1));
+    if (ACTIVE_TAG_RE.test(rawHtml)) throw new Error('stitch_active_html_blocked: part ' + (idx + 1));
+    var doc = new Parser().parseFromString(rawHtml, 'text/html');
+    if (!doc || !doc.body) throw new Error('stitch_part_unreadable: part ' + (idx + 1));
+    var allEls = Array.from(doc.querySelectorAll('*'));
+    for (var ei = 0; ei < allEls.length; ei += 1) {
+      var attrs = Array.from(allEls[ei].attributes || []);
+      for (var ai = 0; ai < attrs.length; ai += 1) {
+        var an = attrs[ai].name.toLowerCase();
+        if (/^on[a-z]+$/.test(an)) throw new Error('stitch_active_handler_blocked: part ' + (idx + 1));
+        if (an === 'href' || an === 'src' || an === 'action' || an === 'formaction' || an === 'xlink:href') {
+          var v = String(attrs[ai].value || '').replace(/[\u0000-\u0020]+/g, '');
+          if (ACTIVE_URL_RE.test(v)) throw new Error('stitch_active_url_blocked: part ' + (idx + 1));
+        }
+      }
+    }
+    return {
+      index: idx,
+      doc: doc,
+      pageRange: (entry && typeof entry === 'object' && typeof entry.pageRange === 'string') ? entry.pageRange.trim() : '',
+      label: (entry && typeof entry === 'object' && typeof entry.label === 'string') ? entry.label.trim() : '',
+    };
+  });
+
+  var firstDoc = parsedParts[0].doc;
+  var rawLang = String(o.lang || firstDoc.documentElement.getAttribute('lang') || 'en').trim();
+  var lang = /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(rawLang) ? rawLang : 'en';
+  var dir = o.dir === 'rtl' || o.dir === 'ltr'
+    ? o.dir
+    : (String(firstDoc.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl' || RTL_CODES.has(lang.toLowerCase().split(/[-_]/)[0]) ? 'rtl' : 'ltr');
+
+  var cleanSliceTitle = function (t) {
+    return normalizeText(t).replace(/\s*[\(\[—–-]\s*(?:pages?\s*\d+(?:\s*[-–]\s*\d+)?|part\s*\d+(?:\s*of\s*\d+)?)\s*[\)\]]?\s*$/i, '').trim();
+  };
+  var firstH1 = firstDoc.body.querySelector('h1');
+  var docTitle = normalizeText(o.title) || cleanSliceTitle(firstDoc.title) || (firstH1 ? cleanSliceTitle(firstH1.textContent) : '') || 'Accessible Document';
+
+  var outDoc = new Parser().parseFromString(
+    '<!DOCTYPE html><html lang="' + lang + '"' + (dir === 'rtl' ? ' dir="rtl"' : '') + '>'
+    + '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    + '<title></title></head><body></body></html>',
+    'text/html'
+  );
+  outDoc.title = docTitle;
+
+  var seenCss = new Set();
+  for (var pi2 = 0; pi2 < parsedParts.length; pi2 += 1) {
+    var styles = Array.from(parsedParts[pi2].doc.querySelectorAll('style'));
+    for (var si = 0; si < styles.length; si += 1) {
+      var st = styles[si];
+      var css = String(st.textContent || '').trim();
+      if (!css || /@import\b/i.test(css) || /url\(\s*["']?(?!data:|#)/i.test(css)) continue;
+      if (st.hasAttribute('data-allo-wide-table-print') || st.hasAttribute('data-allo-stitched-print')) continue;
+      css = css.replace(/@page\s*\{[^}]*landscape[^}]*\}/gi, '');
+      var key = css.replace(/\s+/g, ' ').trim();
+      if (!key || seenCss.has(key)) continue;
+      seenCss.add(key);
+      var styleEl = outDoc.createElement('style');
+      styleEl.textContent = css;
+      outDoc.head.appendChild(styleEl);
+    }
+  }
+
+  var skip = outDoc.createElement('a');
+  skip.setAttribute('href', '#main-content');
+  skip.setAttribute('class', 'skip-link');
+  skip.textContent = 'Skip to main content';
+  outDoc.body.appendChild(skip);
+
+  var firstTopHeader = Array.from(firstDoc.body.children).find(function (el) { return String(el.tagName).toUpperCase() === 'HEADER'; });
+  var lastDoc = parsedParts[parsedParts.length - 1].doc;
+  var lastTopFooter = Array.from(lastDoc.body.children).reverse().find(function (el) { return String(el.tagName).toUpperCase() === 'FOOTER'; });
+
+  var usedIds = new Set(['main-content', 'toc-heading', 'allo-toc']);
+  var idsRemapped = 0;
+  var duplicateHeadingsRemoved = 0;
+  var wordsBefore = 0;
+  var removedChromeWords = 0;
+
+  var remapFragmentIds = function (container, partNum) {
+    var idMap = new Map();
+    var withIds = Array.from(container.querySelectorAll('[id]'));
+    for (var i = 0; i < withIds.length; i += 1) {
+      var el = withIds[i];
+      var oldId = el.getAttribute('id');
+      if (!oldId) continue;
+      var nextId = oldId;
+      if (usedIds.has(nextId)) {
+        nextId = oldId + '-p' + partNum;
+        var suffix = 2;
+        while (usedIds.has(nextId)) { nextId = oldId + '-p' + partNum + '-' + (suffix++); }
+        el.setAttribute('id', nextId);
+        idMap.set(oldId, nextId);
+        idsRemapped += 1;
+      }
+      usedIds.add(nextId);
+    }
+    if (!idMap.size) return;
+    var nodes = Array.from(container.querySelectorAll('*'));
+    for (var ni = 0; ni < nodes.length; ni += 1) {
+      var node = nodes[ni];
+      var href = node.getAttribute('href');
+      if (href && href.charAt(0) === '#' && idMap.has(href.slice(1))) {
+        node.setAttribute('href', '#' + idMap.get(href.slice(1)));
+      }
+      for (var s1 = 0; s1 < IDREF_SINGLE.length; s1 += 1) {
+        var v1 = node.getAttribute(IDREF_SINGLE[s1]);
+        if (v1 && idMap.has(v1)) node.setAttribute(IDREF_SINGLE[s1], idMap.get(v1));
+      }
+      for (var s2 = 0; s2 < IDREF_LIST.length; s2 += 1) {
+        var v2 = node.getAttribute(IDREF_LIST[s2]);
+        if (!v2) continue;
+        var toks = v2.trim().split(/\s+/);
+        var changed = false;
+        var mapped = toks.map(function (t) {
+          if (idMap.has(t)) { changed = true; return idMap.get(t); }
+          return t;
+        });
+        if (changed) node.setAttribute(IDREF_LIST[s2], mapped.join(' '));
+      }
+    }
+  };
+
+  if (firstTopHeader) {
+    var hdrClone = outDoc.importNode(firstTopHeader, true);
+    remapFragmentIds(hdrClone, 1);
+    outDoc.body.appendChild(hdrClone);
+  }
+
+  var main = outDoc.createElement('main');
+  main.setAttribute('id', 'main-content');
+  main.setAttribute('tabindex', '-1');
+  outDoc.body.appendChild(main);
+
+  var primaryH1Norm = firstH1 ? normalizeText(firstH1.textContent).toLowerCase() : docTitle.toLowerCase();
+  var havePrimaryH1 = false;
+
+  for (var pIdx = 0; pIdx < parsedParts.length; pIdx += 1) {
+    var part = parsedParts[pIdx];
+    var srcRoot = part.doc.body.querySelector('main') || part.doc.body;
+    var section = outDoc.createElement('section');
+    section.setAttribute('class', 'allo-stitched-section');
+    section.setAttribute('data-allo-section-index', String(part.index + 1));
+    if (part.pageRange) section.setAttribute('data-allo-page-range', part.pageRange);
+
+    var children = Array.from(srcRoot.childNodes);
+    for (var ci = 0; ci < children.length; ci += 1) {
+      var child = children[ci];
+      if (child.nodeType === 1) {
+        var tn = String(child.tagName || '').toUpperCase();
+        if (tn === 'A' && /\bskip-link\b/i.test(child.getAttribute('class') || '')) continue;
+        if (srcRoot === part.doc.body && (tn === 'HEADER' || tn === 'FOOTER')) continue;
+        if (tn === 'NAV' && (/\ballo-toc\b/i.test(child.getAttribute('class') || '') || /table of contents/i.test(child.getAttribute('aria-label') || ''))) {
+          removedChromeWords += countWords(child);
+          continue;
+        }
+      }
+      section.appendChild(outDoc.importNode(child, true));
+    }
+
+    wordsBefore += countWords(section);
+    remapFragmentIds(section, part.index + 1);
+
+    var partHeadings = Array.from(section.querySelectorAll('h1,h2,h3,h4,h5,h6'));
+    var hasPartH1 = partHeadings.some(function (h) { return String(h.tagName).toUpperCase() === 'H1'; });
+    if (part.index === 0) {
+      for (var hi0 = 0; hi0 < partHeadings.length; hi0 += 1) {
+        var h0 = partHeadings[hi0];
+        if (String(h0.tagName).toUpperCase() === 'H1') {
+          if (!havePrimaryH1) {
+            havePrimaryH1 = true;
+            primaryH1Norm = normalizeText(h0.textContent).toLowerCase();
+          } else {
+            var h2 = outDoc.createElement('h2');
+            Array.from(h0.attributes).forEach(function (a) { h2.setAttribute(a.name, a.value); });
+            while (h0.firstChild) h2.appendChild(h0.firstChild);
+            h0.replaceWith(h2);
+          }
+        }
+      }
+    } else if (hasPartH1) {
+      var shiftAllByOne = false;
+      for (var hin = 0; hin < partHeadings.length; hin += 1) {
+        var hn = partHeadings[hin];
+        if (String(hn.tagName).toUpperCase() === 'H1') {
+          var norm = cleanSliceTitle(hn.textContent).toLowerCase();
+          if (norm && (norm === primaryH1Norm || norm === docTitle.toLowerCase())) {
+            removedChromeWords += countWords(hn);
+            hn.remove();
+            duplicateHeadingsRemoved += 1;
+          } else {
+            shiftAllByOne = true;
+          }
+        }
+      }
+      if (shiftAllByOne) {
+        Array.from(section.querySelectorAll('h1,h2,h3,h4,h5,h6')).forEach(function (h) {
+          var lvl = parseInt(String(h.tagName).slice(1), 10);
+          var nextLvl = Math.min(6, lvl + 1);
+          if (nextLvl !== lvl) {
+            var nh = outDoc.createElement('h' + nextLvl);
+            Array.from(h.attributes).forEach(function (a) { nh.setAttribute(a.name, a.value); });
+            while (h.firstChild) nh.appendChild(h.firstChild);
+            h.replaceWith(nh);
+          }
+        });
+      }
+    }
+    main.appendChild(section);
+  }
+
+  if (!havePrimaryH1 && !outDoc.body.querySelector('h1')) {
+    var h1 = outDoc.createElement('h1');
+    h1.setAttribute('id', 'doc-title');
+    h1.textContent = docTitle;
+    main.insertBefore(h1, main.firstChild);
+  }
+
+  var allHeadings = Array.from(main.querySelectorAll('h1,h2,h3,h4,h5,h6'));
+  var prevLevel = 1;
+  var tocItems = [];
+  for (var ahi = 0; ahi < allHeadings.length; ahi += 1) {
+    var ah = allHeadings[ahi];
+    var alvl = parseInt(String(ah.tagName).slice(1), 10);
+    if (ahi > 0 && alvl > prevLevel + 1) {
+      alvl = prevLevel + 1;
+      var anh = outDoc.createElement('h' + alvl);
+      Array.from(ah.attributes).forEach(function (a) { anh.setAttribute(a.name, a.value); });
+      while (ah.firstChild) anh.appendChild(ah.firstChild);
+      ah.replaceWith(anh);
+      ah = anh;
+    }
+    prevLevel = alvl;
+    var hid = ah.getAttribute('id');
+    if (!hid) {
+      var hbase = 'sec-' + (ahi + 1) + '-' + slugify(ah.textContent, 'heading');
+      hid = hbase;
+      var hk = 2;
+      while (usedIds.has(hid)) { hid = hbase + '-' + (hk++); }
+      ah.setAttribute('id', hid);
+      usedIds.add(hid);
+    }
+    if (alvl === 2 || alvl === 3) {
+      tocItems.push({ level: alvl, id: hid, text: normalizeText(ah.textContent) });
+    }
+  }
+
+  var tocInserted = 0;
+  if (includeToc && tocItems.length >= tocMinHeadings) {
+    var nav = outDoc.createElement('nav');
+    nav.setAttribute('id', 'allo-toc');
+    nav.setAttribute('class', 'allo-toc');
+    nav.setAttribute('aria-label', 'Table of contents');
+    var tocH2 = outDoc.createElement('h2');
+    tocH2.setAttribute('id', 'toc-heading');
+    tocH2.textContent = 'Table of Contents';
+    nav.appendChild(tocH2);
+    var ol = outDoc.createElement('ol');
+    var currentH2Li = null;
+    var currentSubOl = null;
+    for (var ti = 0; ti < Math.min(tocItems.length, 250); ti += 1) {
+      var titem = tocItems[ti];
+      var li = outDoc.createElement('li');
+      var a = outDoc.createElement('a');
+      a.setAttribute('href', '#' + titem.id);
+      a.textContent = titem.text;
+      li.appendChild(a);
+      if (titem.level === 2 || !currentH2Li) {
+        ol.appendChild(li);
+        currentH2Li = li;
+        currentSubOl = null;
+      } else {
+        if (!currentSubOl) {
+          currentSubOl = outDoc.createElement('ol');
+          currentH2Li.appendChild(currentSubOl);
+        }
+        currentSubOl.appendChild(li);
+      }
+      tocInserted += 1;
+    }
+    nav.appendChild(ol);
+    var firstH1InMain = main.querySelector('h1');
+    if (firstH1InMain && firstH1InMain.parentNode === main) {
+      main.insertBefore(nav, firstH1InMain.nextSibling);
+    } else {
+      main.insertBefore(nav, main.firstChild);
+    }
+  }
+
+  var tables = Array.from(main.querySelectorAll('table'));
+  var wideTablesTagged = 0;
+  var maxTableCols = 0;
+  for (var tbi = 0; tbi < tables.length; tbi += 1) {
+    var tbl = tables[tbi];
+    var firstTr = tbl.querySelector('tr');
+    if (firstTr && firstTr.parentElement && String(firstTr.parentElement.tagName).toUpperCase() !== 'THEAD') {
+      var rowCells = Array.from(firstTr.children).filter(function (c) { return /^(?:TH|TD)$/i.test(c.tagName); });
+      if (rowCells.length > 0 && rowCells.every(function (c) { return String(c.tagName).toUpperCase() === 'TH'; })) {
+        var thead = outDoc.createElement('thead');
+        var anchor = tbl.firstElementChild;
+        while (anchor && /^(?:CAPTION|COLGROUP)$/i.test(anchor.tagName)) anchor = anchor.nextElementSibling;
+        if (anchor) tbl.insertBefore(thead, anchor); else tbl.appendChild(thead);
+        thead.appendChild(firstTr);
+      }
+    }
+    var tcols = computeTableCols(tbl);
+    if (tcols > maxTableCols) maxTableCols = tcols;
+    if (tcols >= wideMinCols) {
+      tbl.classList.add('allo-wide-table');
+      tbl.setAttribute('data-allo-cols', String(tcols));
+      if (!tbl.parentElement || !tbl.parentElement.classList.contains('allo-wide-table-wrap')) {
+        var wrap = outDoc.createElement('div');
+        wrap.setAttribute('class', 'allo-wide-table-wrap');
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+      }
+      wideTablesTagged += 1;
+    }
+  }
+
+  var printStyle = outDoc.createElement('style');
+  printStyle.setAttribute('data-allo-stitched-print', '1');
+  if (wideTablesTagged > 0) printStyle.setAttribute('data-allo-wide-table-print', '1');
+  var wideFontPt = maxTableCols >= 12 ? '6.5pt' : (maxTableCols >= 9 ? '7.5pt' : '8.5pt');
+  printStyle.textContent = [
+    '@page { size: letter portrait; margin: 0.6in; }',
+    '@page wide { size: letter landscape; margin: 0.45in; }',
+    '.skip-link { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }',
+    '.skip-link:focus { position: fixed; top: 8px; inset-inline-start: 8px; width: auto; height: auto; margin: 0; padding: 8px 14px; overflow: visible; clip: auto; background: #0f172a; color: #ffffff; z-index: 9999; border-radius: 4px; }',
+    '@media screen { .allo-wide-table-wrap { overflow-x: auto; max-width: 100%; } }',
+    '@media print {',
+    '  .skip-link { display: none !important; }',
+    '  body { max-width: none !important; padding: 0 !important; }',
+    '  main, section, .allo-wide-table-wrap { overflow: visible !important; max-width: none !important; }',
+    '  .allo-toc { break-after: page; page-break-after: always; }',
+    '  h1, h2, h3, h4, h5, h6 { break-after: avoid; page-break-after: avoid; }',
+    '  table { width: 100%; border-collapse: collapse; }',
+    '  thead { display: table-header-group; }',
+    '  tfoot { display: table-row-group; }',
+    '  tr, figure { break-inside: avoid; page-break-inside: avoid; }',
+    '  .allo-wide-table-wrap, table.allo-wide-table { page: wide; }',
+    '  .allo-wide-table-wrap table, table.allo-wide-table { table-layout: fixed !important; font-size: ' + wideFontPt + ' !important; width: 100% !important; }',
+    '  .allo-wide-table-wrap th, .allo-wide-table-wrap td, table.allo-wide-table th, table.allo-wide-table td { padding: 2px 3px !important; overflow-wrap: anywhere !important; word-break: break-word !important; }',
+    '}',
+  ].join('\n');
+  outDoc.head.appendChild(printStyle);
+
+  if (lastTopFooter && lastTopFooter !== firstTopHeader) {
+    var ftrClone = outDoc.importNode(lastTopFooter, true);
+    remapFragmentIds(ftrClone, parsedParts.length);
+    outDoc.body.appendChild(ftrClone);
+  }
+
+  var tocEl = outDoc.getElementById('allo-toc');
+  var tocWords = tocEl ? countWords(tocEl) : 0;
+  var wordsAfter = countWords(main) - tocWords;
+  if (wordsAfter + removedChromeWords < Math.floor(wordsBefore * 0.99)) {
+    throw new Error('stitch_word_loss_guard: wordsBefore=' + wordsBefore + ', wordsAfter=' + wordsAfter);
+  }
+
+  return {
+    ok: true,
+    html: '<!DOCTYPE html>\n' + outDoc.documentElement.outerHTML + '\n',
+    stats: {
+      partsStitched: parsedParts.length,
+      headingsCount: allHeadings.length,
+      tocEntries: tocInserted,
+      idsRemapped: idsRemapped,
+      duplicateHeadingsRemoved: duplicateHeadingsRemoved,
+      tablesTotal: tables.length,
+      wideTablesTagged: wideTablesTagged,
+      maxTableCols: maxTableCols,
+      wordsBefore: wordsBefore,
+      wordsAfter: wordsAfter,
+    },
+  };
+};
+
+// ── Round 13 Track B: Vector/Font Math Page Detector + RFC-4180 CSV/TSV Parser ──
+var _ALLO_DEDICATED_MATH_FONT_RE = /(?:^|[^a-z])(?:cmmi|cmsy|cmex|cmbsy|msam|msbm|eufm|eusm|euex|eurm|eubm|cambriamath|latinmodernmath|lmmath|stix(?:two)?math|stixsize|stixintegrals|stixvariants|stixgeneral|mtextra|mtmi|mtsy|euclidmath|euclidsymbol|euclidextra|txmi|txsy|txex|pxmi|pxsy|newtxmi|newtxsy|newpxmi|rtxmi|zplm|asanamath|xitsmath|minionmath|libertinusmath|firamath|texgyre[a-z]*math|mathematica[1-7]|mathtype)(?=$|[\d_-]|[^a-z])/i;
+var _ALLO_SYMBOL_MATH_FONT_RE = /(?:^|[^a-z])(?:symbol|symbolmt|standardsyml|advps[a-z0-9]*sym)(?=$|[\d_-]|[^a-z])/i;
+var _ALLO_MATH_UNICODE_RE = /[\u2200-\u22FF\u2190-\u21FF\u2A00-\u2AFF\u27C0-\u27EF\u2980-\u29FF\u0391-\u03C9\u00B1\u00D7\u00F7\u2032\u2033\u2070-\u209F\u{1D400}-\u{1D7FF}]/gu;
+var _ALLO_EQ_CLUSTER_RE = /(?:[\u222B\u2211\u220F\u221A\u2202\u2207\u2248\u2260\u2264\u2265\u00B1\u2192\u2194]|(?:^|\s)[A-Za-z\u03B1-\u03C9\u0391-\u03A9]\s*\([^)]{1,20}\)\s*=|=\s*[^=\n]{2,50}\(\d{1,3}\)(?:\s|$))/g;
+
+var _alloDetectMathDensePages = function (pageRecords) {
+  var records = Array.isArray(pageRecords) ? pageRecords : [];
+  var mathDensePages = [];
+  var vectorFigurePages = [];
+  var allMathFonts = new Set();
+  var pageDetails = [];
+  for (var i = 0; i < records.length; i += 1) {
+    var rec = records[i] || {};
+    var pageNum = Number.isSafeInteger(Number(rec.pageNum)) && Number(rec.pageNum) >= 1 ? Number(rec.pageNum) : (i + 1);
+    var text = String(rec.text || '');
+    var rawFonts = Array.isArray(rec.fonts) ? rec.fonts : [];
+    var dedicated = [];
+    var symFonts = [];
+    var dedSet = new Set();
+    var symSet = new Set();
+    for (var fi = 0; fi < rawFonts.length; fi += 1) {
+      var clean = String(rawFonts[fi] || '').replace(/^\/+/, '').replace(/^[A-Z]{6}\+/, '').trim();
+      if (!clean) continue;
+      if (_ALLO_DEDICATED_MATH_FONT_RE.test(clean)) {
+        if (!dedSet.has(clean)) { dedSet.add(clean); dedicated.push(clean); allMathFonts.add(clean); }
+      } else if (_ALLO_SYMBOL_MATH_FONT_RE.test(clean)) {
+        if (!symSet.has(clean)) { symSet.add(clean); symFonts.push(clean); }
+      }
+    }
+    var uniMatches = text.match(_ALLO_MATH_UNICODE_RE);
+    var mathUnicodeCount = uniMatches ? uniMatches.length : 0;
+    var eqMatches = text.match(_ALLO_EQ_CLUSTER_RE);
+    var equationClusterCount = eqMatches ? eqMatches.length : 0;
+    var pathOps = Math.max(0, Number(rec.pathOps) || 0);
+    var imgOps = Math.max(0, Number(rec.imgOps) || 0);
+    var isMathDense = (dedicated.length >= 1 && (mathUnicodeCount >= 3 || equationClusterCount >= 1 || dedicated.length >= 2))
+      || (symFonts.length >= 1 && (mathUnicodeCount >= 6 || equationClusterCount >= 2))
+      || (mathUnicodeCount >= 10 || (mathUnicodeCount >= 5 && equationClusterCount >= 2));
+    if (isMathDense) {
+      mathDensePages.push(pageNum);
+      symFonts.forEach(function (sf) { allMathFonts.add(sf); });
+    }
+    if (pathOps >= 200 && imgOps === 0) vectorFigurePages.push(pageNum);
+    if (pageDetails.length < 100) {
+      pageDetails.push({
+        pageNum: pageNum,
+        dedicatedMathFonts: dedicated,
+        symbolFonts: symFonts,
+        mathUnicodeCount: mathUnicodeCount,
+        equationClusterCount: equationClusterCount,
+        pathOps: pathOps,
+        imgOps: imgOps,
+        isMathDense: isMathDense,
+      });
+    }
+  }
+  return {
+    hasVectorMath: mathDensePages.length > 0,
+    mathDensePages: mathDensePages,
+    mathFonts: Array.from(allMathFonts).sort(),
+    vectorFigurePages: vectorFigurePages,
+    pageDetails: pageDetails,
+  };
+};
+
+var _alloParseDelimitedTable = function (rawText, opts) {
+  var o = opts || {};
+  var maxBytes = Math.min(512 * 1024, Math.max(1024, Number(o.maxBytes) || (256 * 1024)));
+  var maxCols = Math.min(64, Math.max(2, Number(o.maxCols) || 32));
+  var maxRows = Math.min(2000, Math.max(2, Number(o.maxRows) || 500));
+  var src = String(rawText == null ? '' : rawText).replace(/^\uFEFF/, '');
+  if (!src.trim()) return { ok: false, error: 'csv_empty' };
+  if (src.length > maxBytes) return { ok: false, error: 'csv_exceeds_size_limit' };
+  var firstLine = src.split(/\r?\n/, 1)[0] || '';
+  var tabCount = (firstLine.match(/\t/g) || []).length;
+  var commaCount = (firstLine.match(/,/g) || []).length;
+  var delimiter = o.delimiter === '\t' || o.delimiter === ',' ? o.delimiter : (tabCount > commaCount ? '\t' : ',');
+  var rows = [];
+  var row = [];
+  var field = '';
+  var inQuotes = false;
+  for (var i = 0; i < src.length; i += 1) {
+    var ch = src.charAt(i);
+    var next = src.charAt(i + 1);
+    if (inQuotes) {
+      if (ch === '"') {
+        if (next === '"') { field += '"'; i += 1; }
+        else { inQuotes = false; }
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+    if (ch === '"' && field === '') { inQuotes = true; continue; }
+    if (ch === delimiter) { row.push(field.trim()); field = ''; continue; }
+    if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && next === '\n') i += 1;
+      row.push(field.trim());
+      field = '';
+      if (row.some(function (c) { return c !== ''; })) rows.push(row);
+      row = [];
+      continue;
+    }
+    field += ch;
+  }
+  if (inQuotes) return { ok: false, error: 'csv_unterminated_quote' };
+  if (field !== '' || row.length > 0) {
+    row.push(field.trim());
+    if (row.some(function (c) { return c !== ''; })) rows.push(row);
+  }
+  if (rows.length < 2) return { ok: false, error: 'csv_requires_header_and_data' };
+  var headers = rows[0];
+  if (headers.length < 2 || headers.length > maxCols) return { ok: false, error: 'csv_column_count_out_of_bounds' };
+  var dataRows = rows.slice(1);
+  var totalDataRows = dataRows.length;
+  var truncated = false;
+  if (dataRows.length > maxRows) {
+    if (o.allowTruncate === true) { dataRows = dataRows.slice(0, maxRows); truncated = true; }
+    else return { ok: false, error: 'csv_row_count_exceeds_limit' };
+  }
+  var normalizedRows = [];
+  for (var ri = 0; ri < dataRows.length; ri += 1) {
+    var dr = dataRows[ri];
+    if (dr.length > headers.length) return { ok: false, error: 'csv_inconsistent_columns' };
+    var padded = dr.slice();
+    while (padded.length < headers.length) padded.push('');
+    normalizedRows.push(padded);
+  }
+  return {
+    ok: true,
+    delimiter: delimiter,
+    columns: headers,
+    rows: normalizedRows,
+    totalDataRows: totalDataRows,
+    truncated: truncated,
+  };
+};

@@ -1,16 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const root = process.cwd();
-const sourcePath = path.join(root, 'stem_lab/stem_tool_typingpractice.js');
+const FILE = 'stem_lab/stem_tool_typingpractice.js';
+const sourcePath = path.join(root, FILE);
 const mirrorPath = path.join(root, 'desktop/web-app/public/stem_lab/stem_tool_typingpractice.js');
 const source = fs.readFileSync(sourcePath, 'utf8');
 
 function extractFunction(name) {
-  const start = source.indexOf('function ' + name + '(');
-  if (start < 0) throw new Error('Function not found: ' + name);
-  const brace = source.indexOf('{', start);
+  const start = indexOfOrThrow(source, 'function ' + name + '(', { file: FILE, label: name });
+  const brace = indexOfOrThrow(source, '{', { file: FILE, from: start, label: name + ' {' });
   let depth = 0;
   let quote = null;
   let escaped = false;
@@ -33,11 +34,7 @@ function extractFunction(name) {
 }
 
 function between(startMarker, endMarker) {
-  const start = source.indexOf(startMarker);
-  if (start < 0) throw new Error('Start marker not found: ' + startMarker);
-  const end = source.indexOf(endMarker, start + startMarker.length);
-  if (end < 0) throw new Error('End marker not found: ' + endMarker);
-  return source.slice(start, end);
+  return sliceBetween(source, startMarker, endMarker, { file: FILE });
 }
 
 const classifyInputType = Function(
@@ -108,7 +105,7 @@ describe('Typing Practice mobile measurement and runtime integrity', () => {
 
   it('focuses the drill capture synchronously from Resume and does not reopen it after blur', () => {
     const pauseToggle = between('var togglePause = function() {', '// ── Auto-pause on window or page interruption');
-    const resumeBranch = pauseToggle.slice(pauseToggle.indexOf('if (paused) {'), pauseToggle.indexOf('} else {'));
+    const resumeBranch = sliceBetween(pauseToggle, 'if (paused) {', '} else {', { file: FILE });
     const focusAt = resumeBranch.indexOf('captureRef.current.focus()');
     const unpauseAt = resumeBranch.indexOf('setPaused(false)');
 
@@ -118,7 +115,7 @@ describe('Typing Practice mobile measurement and runtime integrity', () => {
     expect(resumeBranch).not.toContain('setTimeout');
 
     const capture = between("id: 'tp-typing-capture'", "h('p', { id: 'tp-input-method-help'");
-    const blur = capture.slice(capture.indexOf('onBlur:'), capture.indexOf('style:', capture.indexOf('onBlur:')));
+    const blur = sliceBetween(capture, 'onBlur:', 'style:', { file: FILE });
     expect(blur).not.toContain('setTimeout');
     expect(blur).not.toContain('captureRef.current.focus');
   });
@@ -128,7 +125,7 @@ describe('Typing Practice mobile measurement and runtime integrity', () => {
     expect(source).toContain('captureNeedsTap');
     expect(source).toMatch(/h\('button',[\s\S]{0,1000}'Show keyboard'/);
 
-    const showKeyboardAt = source.indexOf("'Show keyboard'");
+    const showKeyboardAt = indexOfOrThrow(source, "'Show keyboard'", { file: FILE });
     expect(showKeyboardAt).toBeGreaterThanOrEqual(0);
     const cta = source.slice(Math.max(0, showKeyboardAt - 1000), showKeyboardAt + 100);
     expect(cta).toContain("type: 'button'");
@@ -136,7 +133,7 @@ describe('Typing Practice mobile measurement and runtime integrity', () => {
   });
 
   it('scopes visualViewport work to active play and removes every listener and CSS variable', () => {
-    const viewportAt = source.indexOf('window.visualViewport');
+    const viewportAt = indexOfOrThrow(source, 'window.visualViewport', { file: FILE });
     expect(viewportAt).toBeGreaterThanOrEqual(0);
     const viewportEffect = source.slice(Math.max(0, viewportAt - 900), viewportAt + 2600);
 

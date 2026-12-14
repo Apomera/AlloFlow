@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
 import { presentCopies } from './helpers/build_mirrors.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -140,25 +141,25 @@ beforeAll(() => {
 
   const epSrc = readFileSync(resolve(ROOT, 'view_export_preview_source.jsx'), 'utf8');
   preflight = new Function(
-    epSrc.slice(epSrc.indexOf('function _builderH5PCompatibility'), epSrc.indexOf('function _builderEditorPageCss')) +
+    sliceBetween(epSrc, 'function _builderH5PCompatibility', 'function _builderEditorPageCss', { file: 'view_export_preview_source.jsx' }) +
     '\nreturn _builderH5PCompatibility;'
   )();
   builderHelpers = new Function(
-    epSrc.slice(epSrc.indexOf('const _BUILDER_STYLE_GALLERY'), epSrc.indexOf('function ExportPreviewView')) +
+    sliceBetween(epSrc, 'const _BUILDER_STYLE_GALLERY', 'function ExportPreviewView', { file: 'view_export_preview_source.jsx' }) +
     '\nreturn { clean: _builderCleanMarkdownRoot, markdown: _builderMarkdownFromRoot, polish: _builderPolishPlainTextClone, removeTeacher: _removeStudentPackageTeacherSections };'
   )();
   driveDelivery = new Function(
-    epSrc.slice(epSrc.indexOf('// __ALLO_DRIVE_DELIVERY_BEGIN__'), epSrc.indexOf('// __ALLO_DRIVE_DELIVERY_END__')) +
+    sliceBetween(epSrc, '// __ALLO_DRIVE_DELIVERY_BEGIN__', '// __ALLO_DRIVE_DELIVERY_END__', { file: 'view_export_preview_source.jsx' }) +
     '\nreturn { quizToFormItems: _alloQuizToFormItems, formQuizzesFromHistory: _alloFormQuizzesFromHistory };'
   )();
 
   const wsSrc = readFileSync(resolve(ROOT, 'word_sounds_module.js'), 'utf8');
-  const wsSlice = wsSrc.slice(wsSrc.indexOf('// BEGIN WORD SOUNDS RESULTS CSV'), wsSrc.indexOf('// END WORD SOUNDS RESULTS CSV'));
+  const wsSlice = sliceBetween(wsSrc, '// BEGIN WORD SOUNDS RESULTS CSV', '// END WORD SOUNDS RESULTS CSV', { file: 'word_sounds_module.js' });
   ({ wsResultsCsv, wsResultsCsvCell } = new Function(wsSlice + '\nreturn { wsResultsCsv, wsResultsCsvCell };')());
 
   const acSrc = readFileSync(resolve(ROOT, 'student_analytics_module.js'), 'utf8');
-  const csvFn = acSrc.slice(acSrc.indexOf('  function _acCsvCell(value) {'), acSrc.indexOf('  function _acDownloadCsv(rows, filename) {'));
-  const unguardFn = acSrc.slice(acSrc.indexOf('  function _acThUnguard(cell) {'), acSrc.indexOf('  function _acThYes(value) {'));
+  const csvFn = sliceBetween(acSrc, '  function _acCsvCell(value) {', '  function _acDownloadCsv(rows, filename) {', { file: 'student_analytics_module.js' });
+  const unguardFn = sliceBetween(acSrc, '  function _acThUnguard(cell) {', '  function _acThYes(value) {', { file: 'student_analytics_module.js' });
   acCsvHelpers = new Function(csvFn + '\n' + unguardFn + '\nreturn { cell: _acCsvCell, unguard: _acThUnguard };')();
 });
 

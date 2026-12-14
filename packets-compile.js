@@ -447,6 +447,7 @@
     if ($('f-form')) $('f-form').value = state.form || 'Form A';
     if ($('f-time-min')) $('f-time-min').value = state.timeMin || '';
     if ($('f-check-read-aloud')) $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
+    if ($('compile-preteach-links') && state.mode === 'probe') $('compile-preteach-links').hidden = true;
   }
 
   function syncPrintOptionControls() {
@@ -628,6 +629,7 @@
       if (docxBtn) docxBtn.hidden = true;
       if (wsBtn) wsBtn.hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
+      if ($('compile-preteach-links')) $('compile-preteach-links').hidden = true;
       return;
     }
 
@@ -844,7 +846,95 @@
     if (wsBtn) wsBtn.hidden = false;
     if ($('view-di-script')) $('view-di-script').hidden = isCheckModePaper;
     if ($('download-di-script')) $('download-di-script').hidden = isCheckModePaper;
+    syncCompilePreteachLinks(res, insp, isCheckModePaper);
     if (bundleBtn) bundleBtn.hidden = !((window.AlloPacketZip || zipLib) && typeof (window.AlloPacketZip || zipLib).create === 'function');
+  }
+
+  function syncCompilePreteachLinks(res, insp, isCheck) {
+    var anchor = $('download-di-script') || $('view-di-script');
+    if (!anchor || !anchor.parentNode) return;
+    var bar = $('compile-preteach-links');
+    var terms = [];
+    var seen = Object.create(null);
+    var pushTerm = function (raw) {
+      var clean = String(raw || '').trim().replace(/\s+/g, ' ');
+      if (!clean || clean.split(' ').length > 3 || !/^[A-Za-z][A-Za-z' -]{1,30}$/.test(clean)) return;
+      var low = clean.toLowerCase();
+      if (seen[low] || terms.length >= 16) return;
+      seen[low] = true;
+      terms.push(clean);
+    };
+    if (!isCheck && res && insp && Array.isArray(insp.items)) {
+      var kind = String(res.kind || '').trim().toLowerCase();
+      insp.items.forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
+        if (Array.isArray(it.wordBank)) it.wordBank.forEach(pushTerm);
+        if (kind === 'concept_sort' && Array.isArray(it.cards)) {
+          it.cards.forEach(function (cd) { pushTerm(cd && cd.text); });
+        }
+        if (kind === 'cloze' && Array.isArray(it.blanks)) {
+          it.blanks.forEach(function (bl) { pushTerm(bl && bl.answer); });
+        }
+        if (kind === 'vocabulary' || kind === 'flashcards' || kind === 'matching' || kind === 'word_wall') {
+          pushTerm(it.word || it.term || it.left);
+        }
+      });
+      var compGloss = typeof parseGlossaryText === 'function' ? parseGlossaryText(state && state.glossaryText) : null;
+      if (compGloss && typeof compGloss === 'object') Object.keys(compGloss).forEach(pushTerm);
+    }
+    var kindNorm = String((res && res.kind) || '').trim().toLowerCase();
+    var hasWriting = kindNorm === 'writing' || kindNorm === 'tiered_writing';
+    if (isCheck || (!terms.length && !hasWriting)) {
+      if (bar) bar.hidden = true;
+      return;
+    }
+    if (!bar) {
+      bar = el('span', 'compile-preteach-links no-print');
+      bar.id = 'compile-preteach-links';
+      bar.setAttribute('data-compile-preteach', '1');
+      if (anchor.nextSibling) anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      else anchor.parentNode.appendChild(bar);
+    }
+    bar.hidden = false;
+    bar.textContent = '';
+    var mkLink = function (label, href, attr) {
+      var a = el('a', 'btn btn-small', label);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute(attr, '1');
+      return a;
+    };
+    if (terms.length) {
+      bar.appendChild(mkLink('Word-Card DI drill', 'packets-present-export.html#words=' + encodeURIComponent(terms.join(',')) + '&script=1', 'data-compile-preteach-cards'));
+      bar.appendChild(mkLink('Vocab Teacher script', 'packets-vocab.html#rehearse=' + encodeURIComponent(terms.join(',')) + '&script=1', 'data-compile-preteach-vocab'));
+      var singleTerms = terms.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt); }).slice(0, 12);
+      if (singleTerms.length) {
+        bar.appendChild(mkLink('Teach vocab live', 'packets-vocab-teach.html#words=' + encodeURIComponent(singleTerms.join(',')), 'data-compile-preteach-vocab-live'));
+        bar.appendChild(mkLink('Teach & blend terms', 'packets-make.html#rehearse=' + encodeURIComponent(singleTerms.join(',')) + '&teach=words', 'data-compile-preteach-blend'));
+        if (singleTerms.some(function (wTxt) { return wTxt.length >= 6; })) {
+          bar.appendChild(mkLink('Peel morphemes live', 'packets-morphology-teach.html#words=' + encodeURIComponent(singleTerms.join(',')), 'data-compile-preteach-morphology'));
+        }
+      }
+    }
+    if (hasWriting) {
+      bar.appendChild(mkLink('Teach sentences live', 'packets-sentence-teach.html', 'data-compile-preteach-sentence'));
+    }
+    var cpLbTitle = String((state && state.title) || 'Compiled Activity Lesson Block').replace(/\|/g, '-').slice(0, 90);
+    var cpSingle = terms.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt); }).slice(0, 12);
+    var cpLbSteps = hasWriting
+      ? ['5 | Pre-Teach Unit Terms | vocab | Model key vocabulary aloud', '8 | Guided Sentence Building | sentence | Practice written response structures']
+      : ['6 | Explicit Pre-Teach Terms | vocab | Define and test with non-examples', '6 | Connected Reading & Check | fluency | Read and summarize key concepts'];
+    var cpLbHref = 'packets-lesson-block.html#title=' + encodeURIComponent(cpLbTitle) + '&steps=' + encodeURIComponent(cpLbSteps.join('\n'))
+      + (cpSingle.length ? ('&words=' + encodeURIComponent(cpSingle.join(','))) : '');
+    bar.appendChild(mkLink('Launch Lesson Block', cpLbHref, 'data-compile-preteach-lesson-block'));
+    if (terms.length) {
+      var cpOqLines = terms.slice(0, 10).map(function (tTxt) {
+        return 'Explain "' + String(tTxt || '').replace(/\|/g, '-') + '" in your own words or give one example.';
+      }).join('\n');
+      var cpOqHref = 'packets-quiz-export.html#form-title=' + encodeURIComponent(cpLbTitle + ' Exit Ticket') + '&form-lines=' + encodeURIComponent(cpOqLines);
+      bar.appendChild(mkLink('Offline / paper exit ticket', cpOqHref, 'data-compile-preteach-offline-quiz'));
+    }
   }
 
   function buildPrintableCompileHtml(res, insp, overrides) {

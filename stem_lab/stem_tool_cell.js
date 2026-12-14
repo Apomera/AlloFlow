@@ -105,7 +105,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     try {
       if (!!(window._alloGlobalMute || window.__alloGlobalMuted === true || window.__alloSoundMuted === true)) return true;
     } catch (_) {}
-    try { if (window.localStorage && window.localStorage.getItem('allo_global_muted') === '1') return true; } catch (_) {}
+    try { if (window.localStorage && window.localStorage.getItem('allo_global_muted') === '1') return true; } catch (e) { console.warn('[CellLab] mute preference read failed:', (e && e.name) || 'Error'); }
     return false;
   }
   function _cellSafetyObjHit(item) {
@@ -134,7 +134,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     var fireFlag = function(payload) {
       if (fired || typeof onFlag !== 'function') return;
       fired = true;
-      try { onFlag(payload); } catch (_) {}
+      try { onFlag(payload); } catch (e) { console.warn('[CellLab] safety flag callback failed:', (e && e.name) || 'Error'); }
     };
     // Layer 1: SelHub.safeRehearseCheck / window.safeRehearseCheck
     var l1Fn = null;
@@ -159,7 +159,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
             message: (typeof r1.message === 'string' && r1.message.trim()) ? r1.message.trim() : 'Take a breath and check in with a trusted adult, teacher, or counselor if you need support.'
           };
         }
-      } catch (_) {}
+      } catch (e) { console.warn('[CellLab] L1 safety check failed:', (e && e.name) || 'Error'); }
     }
     // Layer 2: SelHub.scanForCrisis
     try {
@@ -13094,7 +13094,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
       var _cellACRef = React.useRef(null);
       function getCellAC() {
         if (typeof window === 'undefined' || _cellIsGlobalMuted()) return null;
-        if (!_cellACRef.current) { try { _cellACRef.current = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch(e) {} }
+        if (!_cellACRef.current) { try { _cellACRef.current = (window.StemLab && window.StemLab.audioContext ? window.StemLab.audioContext() : new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { console.warn('[CellLab] audio context init failed:', (e && e.name) || 'Error'); } }
         if (_cellACRef.current && _cellACRef.current.state === 'suspended') { try { _cellACRef.current.resume(); } catch(e) {} }
         return _cellACRef.current;
       }
@@ -35891,7 +35891,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                 var text = JSON.stringify(payload, null, 2);
                 upd('interiorProgressTransfer', text);
                 upd('interiorProgressNotice', 'Progress JSON prepared. Copy it to move this study record to another session or device.');
-                try { if (navigator.clipboard && navigator.clipboard.writeText) (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text).catch(function () {}); } catch (e) {}
+                try { if (navigator.clipboard && navigator.clipboard.writeText) (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text).catch(function () {}); } catch (e) { console.warn('[CellLab] progress export clipboard write failed:', (e && e.name) || 'Error'); }
               }
               function importCellProgress() {
                 var text = String(d.interiorProgressTransfer || '').trim(), parsed;

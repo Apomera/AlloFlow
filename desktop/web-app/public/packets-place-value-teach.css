@@ -202,6 +202,9 @@
   opacity: 0.82;
   margin-top: 0.9rem;
 }
+.pv-board-tools { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+body.pv-text-lg .pv-equation { font-size: clamp(2.4rem, 7vw, 3.8rem); }
+body.pv-text-lg .pv-prompt, body.pv-text-lg .pv-answer { font-size: 1.35rem; }
 body.pv-board-mode header.top,
 body.pv-board-mode footer.foot,
 body.pv-board-mode .pv-hide-board {

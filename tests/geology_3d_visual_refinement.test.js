@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const sourcePath = path.join(root, 'stem_lab', 'stem_tool_geologyexplorer.js');
@@ -510,12 +511,12 @@ describe('Geology Explorer 3D visual refinement', () => {
     expect(pulseBody).not.toMatch(/new THREE|\.clone\(|\.forEach\(|\.map\(|\.filter\(|\.reduce\(|\bSCENE\b|\bROCKS\b|palette|currentVoxel|voxelByKey|sample3d|coreRigRecoveryTone3d|trajectoryScan|plannedStop|coreRigState3d\.path/);
 
     const liftAt = updateBody.indexOf('updateCoreRigLift3d');
-    const pulseAt = updateBody.indexOf('updateCoreRigPulseRings3d');
+    const pulseAt = indexOfOrThrow(updateBody, 'updateCoreRigPulseRings3d');
     const nonRunningAt = updateBody.indexOf('if (!coreRigState3d.running)');
     expect(liftAt).toBeGreaterThan(-1);
     expect(liftAt).toBeLessThan(pulseAt);
     expect(pulseAt).toBeLessThan(nonRunningAt);
-    const pulseCall = updateBody.slice(pulseAt, updateBody.indexOf(');', pulseAt) + 2);
+    const pulseCall = updateBody.slice(pulseAt, indexOfOrThrow(updateBody, ');', { from: pulseAt }) + 2);
     expect(pulseCall).not.toContain('trajectoryPulseRate3d');
     expect(pulseCall).toContain('coreRigRecoveryTone3d != null ? coreRigRecoveryTone3d : activeTone3d');
     expect(updateBody).toContain('coreRigCyanMat3d.color.setHex(activeTone3d)');
@@ -659,12 +660,12 @@ describe('Geology Explorer 3D visual refinement', () => {
     expect(source).toContain('coreRigIntervalFeedback(sample3d.name, intervalIntegrity3d');
     expect(source).toContain('lastIntervalResult: coreRigState3d.lastIntervalResult ? Object.assign({}, coreRigState3d.lastIntervalResult) : null');
 
-    const snapshotBody = source.slice(source.indexOf('function coreRigSnapshot3d()'), source.indexOf('function updateCoreRigHudDom3d()'));
+    const snapshotBody = sliceBetween(source, 'function coreRigSnapshot3d()', 'function updateCoreRigHudDom3d()');
     expect(snapshotBody).toContain('scanning: coreRigIntervalScanning(');
     expect(snapshotBody).toContain('formationCue: coreRigState3d.running && coreRigState3d.currentVoxel');
     expect(snapshotBody).not.toContain('scanUntil: coreRigState3d.scanUntil');
 
-    const updateBody = source.slice(source.indexOf('function updateCoreRig3d(dt3d)'), source.indexOf('function cancelCoreRig3d()'));
+    const updateBody = sliceBetween(source, 'function updateCoreRig3d(dt3d)', 'function cancelCoreRig3d()');
     const scanGuard = updateBody.indexOf('if (scanning3d) {');
     const advancement = updateBody.indexOf('coreRigState3d.currentElapsed +=');
     expect(scanGuard).toBeGreaterThan(-1);
@@ -688,20 +689,20 @@ describe('Geology Explorer 3D visual refinement', () => {
       expect(source).toContain(helper + ': ' + helper);
     });
 
-    const plannerBody = source.slice(source.indexOf('function planCoreRigPath3d()'), source.indexOf('function coreRigError3d('));
+    const plannerBody = sliceBetween(source, 'function planCoreRigPath3d()', 'function coreRigError3d(');
     expect(plannerBody).toContain('scanEntries3d.push({ key: voxel3d && voxel3d.key, type: material3d && material3d.type })');
     expect(plannerBody).toContain('coreRigState3d.trajectoryScan = coreRigTrajectoryScan(');
     expect(plannerBody).not.toMatch(/fieldExpedition|rigTarget|objectiveEcho|targetPresent/);
     expect(source).not.toContain('Existing bore detected · choose another trajectory');
 
-    const scanBody = source.slice(source.indexOf('function coreRigTrajectoryScan('), source.indexOf('function coreRigTrajectorySnapshot('));
+    const scanBody = sliceBetween(source, 'function coreRigTrajectoryScan(', 'function coreRigTrajectorySnapshot(');
     expect(scanBody).toContain("var counts = { preserve: 0, cruise: 0, torque: 0 }");
     expect(scanBody).not.toMatch(/loadBands|orderedDepths|targetPresent|objectiveEcho/);
-    const resultBody = source.slice(source.indexOf('function coreRigTrajectoryResult('), source.indexOf('function coreRigTrajectoryScan('));
+    const resultBody = sliceBetween(source, 'function coreRigTrajectoryResult(', 'function coreRigTrajectoryScan(');
     expect(resultBody).toContain('loadCounts: counts');
     expect(resultBody).not.toMatch(/\bkey:\s|\btype:\s|\bname:\s|\bcolor:\s|\bx:\s|\by:\s|\bz:\s/);
 
-    const snapshotBody = source.slice(source.indexOf('function coreRigSnapshot3d()'), source.indexOf('function updateCoreRigHudDom3d()'));
+    const snapshotBody = sliceBetween(source, 'function coreRigSnapshot3d()', 'function updateCoreRigHudDom3d()');
     expect(snapshotBody).toContain('coreRigTrajectorySnapshot(coreRigState3d.trajectoryScan)');
     expect(snapshotBody).toContain('boreBrief: trajectoryScan3d ? coreRigBoreBrief(');
     expect(snapshotBody).not.toContain('plannedStop:');

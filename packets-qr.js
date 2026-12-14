@@ -426,6 +426,12 @@
     });
 
     if (usePubOnlyBtn) {
+      if (pubOnlyInput) {
+        pubOnlyInput.addEventListener('keydown', function (ev) {
+          if (!ev || ev.key !== 'Enter' || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+          if (!usePubOnlyBtn.disabled) { ev.preventDefault(); usePubOnlyBtn.click(); }
+        });
+      }
       usePubOnlyBtn.addEventListener('click', function () {
         var parsed = Q.parsePublicKey(pubOnlyInput ? pubOnlyInput.value : '');
         if (!parsed) {
@@ -514,6 +520,8 @@
         sealedWithUnsavedKey = false;
         publicKeyCopied = false;
         dropArmed = '';
+        var fold = $('qr-keyfile-fold');
+        if (fold) fold.open = true;
         renderKey();
         if (HANDOFF && typeof HANDOFF.saveAutoQrKey === 'function') {
           HANDOFF.saveAutoQrKey(activeKey, Q).then(function () {
@@ -2322,6 +2330,16 @@
       });
     });
 
+    doc.addEventListener('keydown', function (ev) {
+      if (!ev || ev.key !== 'Escape' || ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.target && typeof ev.target.closest === 'function' && ev.target.closest('[role="dialog"]')) return;
+      if (camStream || camStarting) {
+        ev.preventDefault();
+        stopCamera();
+        setStatus(collectStatus, 'Camera stopped.', '');
+        if (camToggleBtn && typeof camToggleBtn.focus === 'function') { try { camToggleBtn.focus(); } catch (_) {} }
+      }
+    });
     root.addEventListener('pagehide', stopCamera);
     doc.addEventListener('visibilitychange', function () { if (doc.hidden) stopCamera(); });
     root.addEventListener('beforeunload', function (e) {

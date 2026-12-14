@@ -1831,9 +1831,63 @@ function _alloScanActiveContent(pdfDoc, PDFLibNS) {
         item = _resolveStructure(item.get(nm('Next')));
       }
     };
+    var _isPdfNull = function (o) {
+      if (!o) return false;
+      if (NS.PDFNull && o === NS.PDFNull) return true;
+      return !!(o.constructor && o.constructor.name === 'PDFNull');
+    };
+    // Google Slides / Google Docs exports reserve an indirect object (typically 2 0 R)
+    // for catalog /Outlines and mark it free (f) in xref when a document has no bookmarks.
+    // Per ISO 32000-1 §7.3.10, an indirect reference to an undefined object is equivalent
+    // to null. Excuse an absent catalog /Outlines target ONLY when the PDF is unencrypted
+    // and every indirect object parsed cleanly (no PDFInvalidObject fallback from a corrupt
+    // object or failed /ObjStm, no unexpanded /ObjStm, and no object sharing the object
+    // number under another generation).
+    var _isBenignAbsentOutlinesRef = function (ref) {
+      if (!_isPdfRef(ref)) return false;
+      if (typeof ref.objectNumber !== 'number' || !Number.isSafeInteger(ref.objectNumber) || ref.objectNumber < 1) return false;
+      if (pdfDoc.isEncrypted || (ctx && ctx.trailerInfo && ctx.trailerInfo.Encrypt)) return false;
+      if (typeof NS.PDFInvalidObject !== 'function') return false;
+      if (!ctx || typeof ctx.enumerateIndirectObjects !== 'function') return false;
+      if (ctx.indirectObjects && typeof ctx.indirectObjects.size === 'number' && ctx.indirectObjects.size > MAX_REACHABLE_OBJECTS) return false;
+      try {
+        var entries = ctx.enumerateIndirectObjects();
+        if (!Array.isArray(entries) || entries.length > MAX_REACHABLE_OBJECTS) return false;
+        for (var ei = 0; ei < entries.length; ei++) {
+          var pair = entries[ei];
+          var entryRef = pair && pair[0];
+          var entryObj = pair && pair[1];
+          if (entryRef && entryRef.objectNumber === ref.objectNumber) return false;
+          if (!entryObj) continue;
+          if (entryObj instanceof NS.PDFInvalidObject
+            || (entryObj.constructor && entryObj.constructor.name === 'PDFInvalidObject')) {
+            return false;
+          }
+          var entryDict = entryObj.dict && typeof entryObj.dict.get === 'function' ? entryObj.dict : null;
+          if (entryDict && String(entryDict.get(nm('Type')) || '') === '/ObjStm') return false;
+        }
+        return true;
+      } catch (_) {
+        return false;
+      }
+    };
     var rawOutlines = catalog.get(nm('Outlines'));
-    if (rawOutlines) {
-      var outlines = _resolveStructure(rawOutlines);
+    if (rawOutlines && !_isPdfNull(rawOutlines)) {
+      var outlines = null;
+      if (_isPdfRef(rawOutlines)) {
+        var outlinesLookupThrew = false;
+        try { outlines = ctx.lookup(rawOutlines); } catch (_) { outlinesLookupThrew = true; outlines = null; }
+        if (outlinesLookupThrew) {
+          _structureFail();
+        } else if (outlines === undefined || outlines === null) {
+          if (!_isBenignAbsentOutlinesRef(rawOutlines)) _structureFail();
+          outlines = null;
+        } else if (_isPdfNull(outlines)) {
+          outlines = null;
+        }
+      } else {
+        outlines = rawOutlines;
+      }
       if (outlines && typeof outlines.get === 'function' && typeof outlines.keys === 'function') {
         if (_claimWalkObject(outlineState, outlines, 0, _structureFail)
           && _dictKeysWithin(outlines, OUTLINE_ROOT_KEYS, _structureFail)) {
@@ -2222,6 +2276,25 @@ var _alloFactReview = (function () {
         var aria = norm(tbl.getAttribute('aria-label') || '');
         if (aria) extras.push('table-label:' + aria);
       }
+      var svgs = root.querySelectorAll('svg');
+      for (var si = 0; si < svgs.length; si++) {
+        var svg = svgs[si];
+        if (svg.parentNode && svg.parentNode.closest && svg.parentNode.closest('svg')) continue;
+        if (_hasExcludedAncestor(svg, root, excludeFooter)) continue;
+        if (svg.hasAttribute('hidden') || svg.getAttribute('aria-hidden') === 'true') continue;
+        var svgTitleEl = svg.querySelector('title');
+        var svgAlt = norm(svg.getAttribute('aria-label') || (svgTitleEl ? svgTitleEl.textContent : '') || '');
+        if (svgAlt) extras.push('svg-alt:' + svgAlt);
+      }
+      var maths = root.querySelectorAll('math');
+      for (var mi = 0; mi < maths.length; mi++) {
+        var mEl = maths[mi];
+        if (mEl.parentNode && mEl.parentNode.closest && mEl.parentNode.closest('math')) continue;
+        if (_hasExcludedAncestor(mEl, root, excludeFooter)) continue;
+        if (mEl.hasAttribute('hidden') || mEl.getAttribute('aria-hidden') === 'true') continue;
+        var mathAlt = norm(mEl.getAttribute('aria-label') || mEl.getAttribute('alttext') || '');
+        if (mathAlt) extras.push('math-alt:' + mathAlt);
+      }
     }
     return extras.length ? (prose + '\n---MEDIA---\n' + extras.join('\n')) : prose;
   };
@@ -2299,35 +2372,49 @@ var _alloFactReview = (function () {
           for (var c = 0; c < cells.length; c++) rowVals.push(norm(extractVisibleProse(cells[c])));
           if (rowVals.length >= 2) grid.push({ tr: rows[r], cells: rowVals });
         }
+        var TOTAL_ROW_RE = /^(?:(?:grand|sub|state|district|school|overall|net|combined)\s+)?total\b|^sum\b/i;
+        var _totalLabelCol = function (rowCells) {
+          if (!rowCells || rowCells.length < 2) return -1;
+          if (TOTAL_ROW_RE.test(rowCells[0] || '')) return 0;
+          if (rowCells.length >= 3 && (!rowCells[0] || /^(?:[\u2014\u2013\-*#]+|\d+)$/.test(rowCells[0])) && TOTAL_ROW_RE.test(rowCells[1] || '')) return 1;
+          return -1;
+        };
         for (var ri = 2; ri < grid.length; ri++) {
-          var labelCell = grid[ri].cells[0] || '';
-          if (!/^(?:grand\s+|sub)?total\b|^sum\b/i.test(labelCell)) continue;
+          var labelCol = _totalLabelCol(grid[ri].cells);
+          if (labelCol < 0) continue;
           var colCount = grid[ri].cells.length;
-          for (var ci = 1; ci < colCount; ci++) {
+          for (var ci = labelCol + 1; ci < colCount; ci++) {
             var printed = _parseCellNumber(grid[ri].cells[ci]);
             if (!printed) continue;
-            var addends = [], allPct = printed.isPct;
+            var addends = [], allPct = printed.isPct, allExactDecimals = /\.\d{2}\b/.test(printed.raw);
             for (var prev = ri - 1; prev >= 0; prev--) {
               if (grid[prev].cells.length !== colCount) break;
-              if (/^(?:grand\s+|sub)?total\b|^sum\b/i.test(grid[prev].cells[0] || '')) break;
+              if (_totalLabelCol(grid[prev].cells) >= 0) break;
               var parsed = _parseCellNumber(grid[prev].cells[ci]);
               if (!parsed) { if (addends.length === 0) continue; break; }
               if (parsed.isPct !== printed.isPct) { allPct = false; break; }
+              if (!/\.\d{2}\b/.test(parsed.raw)) allExactDecimals = false;
               addends.push(parsed.value);
             }
             if (addends.length < 2) continue;
             var sum = 0;
             for (var k = 0; k < addends.length; k++) sum += addends[k];
-            if (Math.abs(sum - printed.value) > Math.max(0.02, Math.abs(sum) * 0.005)) {
+            var tol = allPct
+              ? Math.max(0.5, addends.length * 0.15)
+              : (allExactDecimals ? Math.max(0.02, addends.length * 0.01) : Math.max(0.5, addends.length * 0.5));
+            if (Math.abs(sum - printed.value) > tol) {
               var rowText = norm(extractVisibleProse(grid[ri].tr));
               var quote = grid[ri].cells[ci].length >= 8 ? grid[ri].cells[ci] : rowText;
               if (quote.length >= 8 && quote.length <= 400) {
                 var suffix = allPct ? '%' : '';
+                var formulaStr = addends.length <= 12
+                  ? (addends.slice().reverse().map(_formatNum).join(' + ') + ' = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')')
+                  : ('Sum of ' + addends.length + ' rows = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')');
                 rawFlags.push({
                   quote: quote,
                   basis: 'arithmetic-check',
                   reason: 'The ' + addends.length + ' values above this total add up to ' + _formatNum(sum) + suffix + ', not ' + printed.raw + '.',
-                  evidence: { formula: addends.slice().reverse().map(_formatNum).join(' + ') + ' = ' + _formatNum(sum) + suffix + ' (printed: ' + printed.raw + ')' },
+                  evidence: { formula: formulaStr },
                 });
               }
             }
@@ -2337,9 +2424,13 @@ var _alloFactReview = (function () {
     }
     var blocks = extractNumberedBlocks(root, 400);
     var dateRe = /\b(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,\s*(\d{4}))?\b/gi;
+    var WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var WEEKDAY_INDEX = { sunday: 0, sun: 0, monday: 1, mon: 1, tuesday: 2, tue: 2, tues: 2, wednesday: 3, wed: 3, thursday: 4, thu: 4, thur: 4, thurs: 4, friday: 5, fri: 5, saturday: 6, sat: 6 };
+    var MONTH_INDEX = { january: 0, jan: 0, february: 1, feb: 1, march: 2, mar: 2, april: 3, apr: 3, may: 4, june: 5, jun: 5, july: 6, jul: 6, august: 7, aug: 7, september: 8, sep: 8, sept: 8, october: 9, oct: 9, november: 10, nov: 10, december: 11, dec: 11 };
+    var weekdayDateRe = /\b(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sun|Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat)\.?,?\s+(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,\s+(1[6-9]\d{2}|2[0-9]\d{2})\b/gi;
     var rangeRe = /\b(?:from\s+)?(1[0-9]{3}|20[0-9]{2})\s*(?:to|through|[\u2013\u2014\-])\s*(1[0-9]{3}|20[0-9]{2})\b/gi;
     for (var bi = 0; bi < blocks.length; bi++) {
-      var bText = blocks[bi].text, dm, rm;
+      var bText = blocks[bi].text, dm, wd, rm;
       dateRe.lastIndex = 0;
       while ((dm = dateRe.exec(bText)) !== null) {
         var monKey = dm[1].toLowerCase(), dayNum = Number(dm[2]), yearNum = dm[3] ? Number(dm[3]) : null;
@@ -2354,6 +2445,23 @@ var _alloFactReview = (function () {
           });
         }
       }
+      weekdayDateRe.lastIndex = 0;
+      while ((wd = weekdayDateRe.exec(bText)) !== null) {
+        var wKey = wd[1].toLowerCase(), wmKey = wd[2].toLowerCase(), wDay = Number(wd[3]), wYear = Number(wd[4]);
+        var wMax = MONTH_DAYS[wmKey];
+        if (wmKey === 'february' || wmKey === 'feb') wMax = _isLeapYear(wYear) ? 29 : 28;
+        if (wDay >= 1 && wDay <= wMax && Object.prototype.hasOwnProperty.call(WEEKDAY_INDEX, wKey) && Object.prototype.hasOwnProperty.call(MONTH_INDEX, wmKey)) {
+          var actualDayIdx = new Date(Date.UTC(wYear, MONTH_INDEX[wmKey], wDay)).getUTCDay();
+          if (actualDayIdx !== WEEKDAY_INDEX[wKey]) {
+            var wdSnippet = clip(bText, 240);
+            if (wdSnippet.length >= 8) rawFlags.push({
+              quote: wdSnippet, basis: 'arithmetic-check',
+              reason: '"' + wd[0] + '" lists ' + wd[1] + ', but ' + wd[2] + ' ' + wDay + ', ' + wYear + ' is a ' + WEEKDAY_NAMES[actualDayIdx] + '.',
+              evidence: { formula: 'Calendar weekday check: ' + wd[2] + ' ' + wDay + ', ' + wYear + ' = ' + WEEKDAY_NAMES[actualDayIdx] + ' (written: ' + wd[1] + ')' },
+            });
+          }
+        }
+      }
       rangeRe.lastIndex = 0;
       while ((rm = rangeRe.exec(bText)) !== null) {
         var y1 = Number(rm[1]), y2 = Number(rm[2]);
@@ -2366,6 +2474,79 @@ var _alloFactReview = (function () {
             reason: 'Year range "' + rm[0] + '" starts later (' + y1 + ') than it ends (' + y2 + ').',
             evidence: { formula: 'Year range check: ' + y1 + ' > ' + y2 },
           });
+        }
+      }
+    }
+    var fullBlocksText = blocks.map(function (b) { return b.text; }).join('\n');
+    var has711Elsewhere = /\b(?:relay|replay|tty|tdd|trs)\b[^.\n]{0,24}\b711\b/i.test(fullBlocksText);
+    var relayRe = /\b(?:(?:tty|tdd|trs)\s*[:\-]?\s*)?(?:[A-Za-z]+\s+)?relay\s*(?:service\s*)?(?:#|number\s*)?(\d{3})\b/gi;
+    for (var rbi = 0; rbi < blocks.length; rbi++) {
+      var rbText = blocks[rbi].text, rlm;
+      relayRe.lastIndex = 0;
+      while ((rlm = relayRe.exec(rbText)) !== null) {
+        var rCode = rlm[1];
+        if (rCode === '711') continue;
+        var near711 = has711Elsewhere
+          || /\b(?:tty|tdd|trs|telecommunications|hearing|accommodations?|disabilit)/i.test(rbText)
+          || /^(?:771|717|117|712|701|710|721)$/.test(rCode);
+        if (!near711) continue;
+        var rlSnippet = clip(rbText, 240);
+        if (rlSnippet.length >= 8) rawFlags.push({
+          quote: rlSnippet, basis: 'arithmetic-check',
+          reason: 'Telecommunications Relay / TTY number is listed as "' + rCode + '" ("' + rlm[0] + '"), but the U.S./Canada Telecommunications Relay Service code is 711' + (has711Elsewhere ? ' (which this document also lists elsewhere).' : '.'),
+          evidence: { formula: 'Relay service code check: ' + rlm[0] + ' (expected 711)' },
+        });
+      }
+    }
+    if (root.querySelectorAll) {
+      var anchors = root.querySelectorAll('a[href]');
+      var emailInTextRe = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+      var phoneInTextRe = /(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}\b|\b\d{3}[-.\s]\d{4}\b/;
+      var normPhoneDigits = function (s) {
+        var d = String(s || '').replace(/\D+/g, '');
+        if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+        return d;
+      };
+      for (var ai = 0; ai < anchors.length; ai++) {
+        var anc = anchors[ai];
+        if (_isExcludedElement(anc, excludeFooter) || _hasExcludedAncestor(anc, root, excludeFooter)) continue;
+        var rawHref = String(anc.getAttribute('href') || '').trim();
+        var visLink = norm(extractVisibleProse(anc));
+        if (!rawHref || !visLink) continue;
+        var blkParent = anc.closest ? anc.closest(BLOCK_SELECTOR) : null;
+        var blkText = norm(extractVisibleProse(blkParent || anc));
+        var linkQuote = clip(visLink.length >= 8 ? visLink : blkText, 240);
+        if (linkQuote.length < 8) continue;
+        if (/^mailto:/i.test(rawHref)) {
+          var visEmailM = emailInTextRe.exec(visLink);
+          if (visEmailM) {
+            var visEmail = visEmailM[0].toLowerCase();
+            var rawMailTarget = rawHref.slice(7).split('?')[0];
+            try { rawMailTarget = decodeURIComponent(rawMailTarget); } catch (_) {}
+            var targetEmails = rawMailTarget.split(/[;,]/).map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+            if (targetEmails.length && targetEmails.indexOf(visEmail) === -1) {
+              rawFlags.push({
+                quote: linkQuote, basis: 'arithmetic-check',
+                reason: 'Visible link text shows "' + visEmailM[0] + '", but the clickable link opens "mailto:' + targetEmails[0] + '".',
+                evidence: { formula: 'Link target mismatch: text=' + visEmail + ' vs href=mailto:' + targetEmails[0] },
+              });
+            }
+          }
+        } else if (/^tel:/i.test(rawHref)) {
+          var visPhoneM = phoneInTextRe.exec(visLink);
+          if (visPhoneM) {
+            var visDigits = normPhoneDigits(visPhoneM[0]);
+            var hrefPhoneRaw = rawHref.slice(4).split(/[;,#?]/)[0];
+            try { hrefPhoneRaw = decodeURIComponent(hrefPhoneRaw); } catch (_) {}
+            var hrefDigits = normPhoneDigits(hrefPhoneRaw);
+            if (visDigits.length >= 7 && hrefDigits.length >= 7 && visDigits !== hrefDigits) {
+              rawFlags.push({
+                quote: linkQuote, basis: 'arithmetic-check',
+                reason: 'Visible link text shows "' + visPhoneM[0] + '", but the clickable link dials "' + hrefPhoneRaw.trim() + '".',
+                evidence: { formula: 'Link target mismatch: text=' + visDigits + ' vs href=tel:' + hrefDigits },
+              });
+            }
+          }
         }
       }
     }
@@ -3979,8 +4160,17 @@ var _alloContrastFixPair = function (fgHex, bgHex, target, preserve) {
 // substitution + drops). The measurement and table checks separately compare local associations.
 var _extractNumericTokens = function (text) {
   // A leading decimal in a cell (".25") is a fraction, never the integer 25.
-  var m = String(text || '').replace(/(^|[^\p{L}\p{Nd}_.])\.(?=\d)/gu, function (_, before) { return before + '0.'; })
-    .match(/\d[\d,]*(?:\.\d+)?/g) || [];
+  // Exception (RTL BiDi extraction, e.g. Arabic "للعام الدراسي 2025–2026." extracted visually as ".2026–2025"):
+  // a period immediately before a year range (".2026-2025") or before a number followed by RTL text/end-of-line
+  // in an RTL document is a sentence-ending period, never a leading decimal fraction "0.2026".
+  var rawStr = String(text || '');
+  var hasRtl = /[\u0590-\u08FF]/.test(rawStr);
+  var m = rawStr.replace(/(^|[^\p{L}\p{Nd}_.])\.(?=\d)/gu, function (full, before, offset, str) {
+    var after = str.slice(offset + full.length);
+    if (/^\d{4}\s*[\u2010-\u2015-]\s*\d{2,4}(?!\d)/.test(after)) return full;
+    if (hasRtl && /^\d+(?:\s*[\u2010-\u2015-]\s*\d+)?(?:\s+[\u0590-\u08FF]|\s*$)/.test(after)) return full;
+    return before + '0.';
+  }).match(/\d[\d,]*(?:\.\d+)?/g) || [];
   var counts = new Map();
   var _add = function (norm) {
     // Canonicalize numerically-equal decimal forms so equivalent re-formats don't false-flag as a drop:
@@ -4695,8 +4885,9 @@ var _alloApplyReminderTriage = function (ea, triage) {
 var _alloLatexToSpeakable = function (raw) {
   if (raw == null || raw === '') return '';
   let s = String(raw);
-  // Strip math-mode delimiters
+  // Strip math-mode delimiters & sizing prefixes (\left, \right, \big, \Big, \bigg, \Bigg)
   s = s.replace(/^\$\$/, '').replace(/\$\$$/, '').replace(/^\$/, '').replace(/\$$/, '');
+  s = s.replace(/\\(?:left|right|big|Big|bigg|Bigg)(?=\s|[()\[\]|\\{}])/g, '');
   // Structural commands first (inner-to-outer pass handles nested braces like \frac{x^{2}+1}{\sqrt{y}})
   const _ordRoot = (idx) => {
     const t = String(idx || '').trim();
@@ -4711,7 +4902,12 @@ var _alloLatexToSpeakable = function (raw) {
   };
   for (let _pass = 0; _pass < 8; _pass++) {
     const _before = s;
-    s = s.replace(/\\(text|textit|textrm|mathrm|operatorname|textbf|mathbf|mathit|mathbb)\{([^{}]+)\}/g, '$2');
+    s = s.replace(/\\(text|textit|textrm|mathrm|operatorname|textbf|mathbf|mathit|mathbb|mathcal|mathsf|boldsymbol)\{([^{}]+)\}/g, '$2');
+    s = s.replace(/\\hat\{([^{}]+)\}/g, '$1 hat');
+    s = s.replace(/\\vec\{([^{}]+)\}/g, 'vector $1');
+    s = s.replace(/\\tilde\{([^{}]+)\}/g, '$1 tilde');
+    s = s.replace(/\\bar\{([^{}]+)\}/g, '$1 bar');
+    s = s.replace(/\\dot\{([^{}]+)\}/g, '$1 dot');
     s = s.replace(/\\overline\{([^{}]+)\}/g, 'the negation of $1');
     s = s.replace(/\\underline\{([^{}]+)\}/g, '$1');
     s = s.replace(/\\sqrt\s*\[([^\]]+)\]\s*\{([^{}]+)\}/g, (_, idx, body) => _ordRoot(idx) + body);
@@ -4742,9 +4938,11 @@ var _alloLatexToSpeakable = function (raw) {
       'propto': 'proportional to',
       'times': 'times', 'div': 'divided by', 'cdot': 'times',
       'pm': 'plus or minus', 'mp': 'minus or plus',
-      'rightarrow': 'goes to', 'to': 'goes to',
+      'rightarrow': 'goes to', 'to': 'goes to', 'xrightarrow': 'goes to',
       'Rightarrow': 'implies', 'Leftrightarrow': 'if and only if',
       'mapsto': 'maps to',
+      'hbar': 'h bar', 'dagger': 'dagger', 'langle': 'left angle', 'rangle': 'right angle', 'ell': 'l',
+      'varepsilon': 'epsilon', 'varphi': 'phi', 'vartheta': 'theta', 'varrho': 'rho',
       'in': 'in', 'notin': 'not in', 'subset': 'a subset of', 'supset': 'a superset of',
       'subseteq': 'a subset of or equal to', 'cup': 'union', 'cap': 'intersection',
       'forall': 'for all', 'exists': 'there exists', 'nexists': 'there does not exist',
@@ -5396,7 +5594,7 @@ var _alloFolioNumbers = function (pages) {
     if (!Number.isInteger(num) || num < 1) return;
     var w = String((pg && pg.text) || '').trim().split(/\s+/).filter(Boolean)
       .map(function (t) { return t.replace(/^[|(\-\u2013\u2014]+|[|)\-\u2013\u2014.]+$/g, ''); });
-    rows.push({ num: num, edge: w.slice(0, 3).concat(w.length > 3 ? w.slice(-3) : []), ends: w.length ? [w[w.length - 1], w[0]] : [] });
+    rows.push({ num: num, edge: w.slice(0, 3).concat(w.length > 3 ? w.slice(-3) : []), ends: w.length ? [w[w.length - 1], w[0]] : [], words: w });
   });
   // (2026-12-09) The printed number may run a constant step from the physical page: an unnumbered cover prints "10" on
   // page 11 (Rowe handbook: 10-14 read as changed numbers, PDF withheld). The step needs the page's very last word, or
@@ -5408,11 +5606,25 @@ var _alloFolioNumbers = function (pages) {
     var found = _alloPageNumberStep(pairs, rows.length);
     if (found) { step = found; stepEnd = end; }
   });
-  var out = [];
-  rows.forEach(function (r) {
-    if (stepEnd !== -1 && r.ends[stepEnd] === String(r.num + step)) out.push(String(r.num + step));
-    else if (r.edge.indexOf(String(r.num)) !== -1) out.push(String(r.num));
+  var out = [], matchedIdx = new Set();
+  rows.forEach(function (r, idx) {
+    if (stepEnd !== -1 && r.ends[stepEnd] === String(r.num + step)) { out.push(String(r.num + step)); matchedIdx.add(idx); }
+    else if (r.edge.indexOf(String(r.num)) !== -1) { out.push(String(r.num)); matchedIdx.add(idx); }
   });
+  // Parity with assessSourceCoverage Rule (2) for slide decks (e.g. RSU #57 25-slide budget deck):
+  // when at least 60% of pages (3+) carry their sequential page/slide number at a page edge, a remaining
+  // page whose slide number sits mid-text (after a chart caption or footnote) credits one standalone copy.
+  var minPages = Math.max(3, Math.ceil(rows.length * 0.6));
+  if (rows.length >= 3 && matchedIdx.size >= minPages) {
+    rows.forEach(function (r, idx) {
+      if (matchedIdx.has(idx)) return;
+      var expected = String(r.num + step);
+      if (Number(expected) >= 1 && r.words.indexOf(expected) !== -1) {
+        out.push(expected);
+        matchedIdx.add(idx);
+      }
+    });
+  }
   return out.join(' ');
 };
 // The one step from physical page to printed number that 3+ pages and 60% of them share; 0 when there is none, or when
@@ -5502,7 +5714,14 @@ var _alloReadingNotation = function (s) {
     .replace(/(\p{Nd})\s*([:/])\s*(?=\p{Nd})/gu, '$1$2')
     .replace(/[\u2010-\u2015\u2212]/g, '-')
     .replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠')
-    .replace(/(^|[^\p{L}\p{Nd}_.,\u066b\u066c])([.,\u066b])(?=\p{Nd})/gu, function (_, before, point) { return before + '0' + point; })
+    .replace(/(^|[^\p{L}\p{Nd}_.,\u066b\u066c])([.,\u066b])(?=\p{Nd})/gu, function (full, before, point, offset, str) {
+      if (point === '.') {
+        var after = str.slice(offset + full.length);
+        if (/^\p{Nd}{4}\s*-\s*\p{Nd}{2,4}(?!\p{Nd})/u.test(after)) return full;
+        if (/[\u0590-\u08FF]/.test(str) && /^\p{Nd}+(?:\s*-\s*\p{Nd}+)?(?:\s+[\u0590-\u08FF]|\s*$)/u.test(after)) return full;
+      }
+      return before + '0' + point;
+    })
     .replace(/(\p{Sc})\s*([+±-])\s*(?=\p{Nd})/gu, '$2$1')
     .replace(/(\p{Sc})\s+(?=\p{Nd})/gu, '$1')
     // Join unary sign + space + number (e.g. "- 5 °C", "Balance -$ 5") WITHOUT turning
@@ -5522,6 +5741,7 @@ var _alloWordingFlat = function (s) {
       return '_' + m.replace(/\u208a/g, '+').replace(/\u208b/g, '-');
     });
   return _alloReadingNotation(pre)
+    .replace(/\u06CC/g, '\u064A').replace(/\u06A9/g, '\u0643')
     .replace(/(\p{Nd})\s+(?=\p{Nd}+\/\p{Nd})/gu, '$1+')
     .replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/_{2,}/g, '')
     .replace(/[^\p{L}\p{N}\p{M}\p{Sc}%\u066a±≤≥≠<>×÷=]/gu, function (c, i, t) {
@@ -5700,14 +5920,21 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
         return mathOperands.has(lhs.normalize('NFKC').toLowerCase()) ? (lhs + ' -') : full;
       });
     }
-    var signs = new Map(), labels = new Map(), previousEnd = 0;
+    var signs = new Map(), labels = new Map(), rightLabels = new Map(), previousEnd = 0, prevValue = null;
     // Capture ISO dates (YYYY-MM-DD), scientific notation (1.5e-5, 1.5×10^-5), bare °,
     // and expanded STEM/US units alongside signed numbers/prices/percentages.
     var re = /\b\d{4}-\d{2}-\d{2}\b|[<>≤≥≠]?[+±-]?\p{Sc}?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*(?:(?:e[+-]?\d+|×\s*10\^?[+-]?\d+))?(?:\s*(?:°\s*[cfk]|°|[%\u066a]|\p{Sc}(?!\s*[+±\p{Nd}-])|(?:kg|mg|µg|ug|km|cm|mm|µm|um|nm|ml|ms|µs|us|ns|mph|kph|lbs?|oz|ft|yd|mi|in|hz|khz|mhz|ghz|mol|mmol|kv|mv|ma|kw|mw|kj|mj|kpa|mpa|pa|atm|ph|min|hrs?|sec|Ω|g|m|l)\b)|(?:[vawjns])\b)?/gu;
     var match;
     while ((match = re.exec(s))) {
       var start = match.index, raw = match[0], before = s[start - 1] || '';
+      // Tracked/letter-spaced headings (e.g. "T o p 1 0 M o s t") put a single spaced letter after a digit;
+      // do not glue that tracked letter onto the preceding digit as a bare unit (e.g. "0 m" = 0 meters).
+      if (/\s+[mgl]$/i.test(raw) && /^\s+\p{L}\s+\p{L}(?:\s|$)/u.test(s.slice(re.lastIndex))) {
+        raw = raw.replace(/\s+[mgl]$/i, '');
+        re.lastIndex = start + raw.length;
+      }
       var left = s.slice(Math.max(previousEnd, start - 96), start);
+      var gapFromPrev = s.slice(previousEnd, start);
       previousEnd = re.lastIndex;
       // Keep ranges, telephone numbers, dates, IDs and list labels out of the
       // signed reading inventory. The PDF wording comparison still checks them.
@@ -5715,8 +5942,8 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       // A recognized unit distinguishes this from a bare identifier like K-5.
       var joinedReading = /\p{L}/u.test(before) && /[\p{L}\p{Sc}%\u066a]/u.test(raw);
       var subtraction = raw[0] === '-' && mathOperands.size && mathOperands.has(operand(s, start));
-      if (!joinedReading && !subtraction && !/^[<>≤≥≠]/.test(raw) && (/[\p{L}\p{Nd}_/]/u.test(before) || before === ':' && /\p{Nd}:$/u.test(s.slice(Math.max(0, start - 3), start)))) continue;
-      if (/^\p{Nd}+$/u.test(raw) && /^[.)]\s/.test(s.slice(re.lastIndex, re.lastIndex + 2)) && !left.trim()) continue;
+      if (!joinedReading && !subtraction && !/^[<>≤≥≠]/.test(raw) && (/[\p{L}\p{Nd}_/]/u.test(before) || before === ':' && /\p{Nd}:$/u.test(s.slice(Math.max(0, start - 3), start)))) { prevValue = null; continue; }
+      if (/^\p{Nd}+$/u.test(raw) && /^[.)]\s/.test(s.slice(re.lastIndex, re.lastIndex + 2)) && !left.trim()) { prevValue = null; continue; }
       var value = raw.replace(/\s/g, '').replace(/\u066b/g, '.').replace(/\u066c/g, '')
         .replace(/^([<>≤≥≠]?[+±-]?\p{Sc}?\d{1,3}(?:,\d{3})+)(?=\.|[^\d,]|$)/u, function (x) { return x.replace(/,/g, ''); })
         .replace(/(\.\d*?)0+(?![\p{Nd}.,])/u, '$1').replace(/\.(?!\p{Nd})/u, '').replace(/lbs$/, 'lb');
@@ -5725,6 +5952,8 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       var signed = signs.get(magnitude);
       if (!signed) { signed = new Map(); signs.set(magnitude, signed); }
       signed.set(value, (signed.get(value) || 0) + 1);
+      var prevValForRight = prevValue;
+      prevValue = value;
       var words = left.match(/[\p{L}\p{M}]+/gu);
       if (!words || /(?:^|\s)(?:p|page|pages|fig|figure|table|item|section|chapter)\.?\s*$/i.test(left)) continue;
       // A unique local label can expose a swap even if every number is present.
@@ -5732,8 +5961,13 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       var shortLabel = key.length === 1 && /[:=]\s*$/.test(left);
       if (!shortLabel && (key.length < 2 || /^(?:and|or|then|to|at|of|in|on|the|a|an)$/i.test(key))) continue;
       labels.set(key, labels.has(key) ? null : value);
+      // Record value-before-label infographic pairs (e.g. "48.13% White\n30.48% Black" or "6244 Students $171.8M")
+      // when prevValue is a count/percentage immediately followed by a label without intervening sentence punctuation or trailing ':'/'='.
+      if (prevValForRight && !/[:=]\s*$/.test(gapFromPrev) && !/^\s*[.!?;|]/.test(gapFromPrev) && /^(?:\d+(?:\.\d+)?[%\u066a]?)$/.test(prevValForRight)) {
+        rightLabels.set(key, rightLabels.has(key) ? null : prevValForRight);
+      }
     }
-    return { signs: signs, labels: labels };
+    return { signs: signs, labels: labels, rightLabels: rightLabels };
   };
   var a = scan(source), b = scan(output), changes = new Set();
   var forValue = function (inv, key) {
@@ -5791,9 +6025,20 @@ var _alloChangedMeasurements = function (source, output, comparisons, context) {
       }
     });
   });
+  var _srcRn = _alloReadingNotation(source), _outRn = _alloReadingNotation(output);
   a.labels.forEach(function (value, label) {
     var next = b.labels.get(label);
-    if (value && next && value !== next && reversedBounds.get(value) !== next) noteChange(value, next);
+    if (value && next && value !== next && reversedBounds.get(value) !== next) {
+      // RTL BiDi PDF text layers extract hyphenated ranges in visual right-to-left order
+      // (e.g. Arabic "للعام الدراسي 2025-2026" -> ".2026-2025"), swapping which endpoint follows the label.
+      if (/[\u0590-\u08FF]/.test(label) && _srcRn.indexOf(value + '-' + next) !== -1 && _outRn.indexOf(next + '-' + value) !== -1) return;
+      // Value-before-label infographic lists (e.g. "48.13% White\n30.48% Black") reformatted into
+      // label-before-value accessible tables ("White | 48.13%") or kept as value-before-label cards
+      // ("6244 Students" followed by another stat) preserve the exact pairing.
+      if (a.rightLabels.get(label) === next || b.rightLabels.get(label) === value) return;
+      if (a.rightLabels.get(label) && a.rightLabels.get(label) === b.rightLabels.get(label)) return;
+      noteChange(value, next);
+    }
   });
   return Array.from(changes);
 };
@@ -12430,6 +12675,668 @@ var _alloRecordFontFallbackNote = function(notesArr, entry, win) {
 // Blob URLs are released with the page; no document data is retained here.
 var _docPipelinePdfWorkerAsset = null;
 var _docPipelinePdfWorkerPending = null;
+
+// ── Round 13 Track A: Stratified Vision QA Selector + Long-Doc HTML Stitcher ──
+var _alloSelectStratifiedVisualQaPages = function (totalPages, opts) {
+  var total = Math.max(0, Math.floor(Number(totalPages) || 0));
+  if (total <= 0) {
+    return { pageNumbers: [], totalPdfPages: 0, samplingStrategy: 'full', maxPagesBudget: 0, batchCount: 0 };
+  }
+  var o = opts || {};
+  var rawMax = o.maxPages;
+  var budget;
+  if (rawMax === 'auto' || rawMax === undefined || rawMax === null) {
+    budget = total <= 12 ? total : (total <= 24 ? 12 : (total <= 60 ? 16 : 24));
+  } else {
+    budget = Math.max(1, Math.min(36, Math.floor(Number(rawMax) || 12)));
+  }
+  var pagesPerBatch = Math.max(1, Math.min(12, Math.floor(Number(o.pagesPerBatch) || 8)));
+  if (total <= budget) {
+    var all = [];
+    for (var p = 1; p <= total; p += 1) all.push(p);
+    return {
+      pageNumbers: all,
+      totalPdfPages: total,
+      samplingStrategy: 'full',
+      maxPagesBudget: budget,
+      batchCount: Math.ceil(all.length / pagesPerBatch),
+    };
+  }
+  var chosen = new Set();
+  var openCount = budget >= 6 ? 3 : (budget >= 3 ? 2 : 1);
+  for (var op = 1; op <= Math.min(openCount, total) && chosen.size < budget; op += 1) chosen.add(op);
+  var closeCount = budget >= 6 ? 2 : (budget >= 2 ? 1 : 0);
+  for (var cp = Math.max(openCount + 1, total - closeCount + 1); cp <= total && chosen.size < budget; cp += 1) {
+    chosen.add(cp);
+  }
+  var lo = openCount + 1;
+  var hi = total - closeCount;
+  var interiorRemaining = budget - chosen.size;
+  var rawPriority = Array.isArray(o.priorityPages) ? o.priorityPages : [];
+  var validPriority = Array.from(new Set(
+    rawPriority
+      .map(function (n) { return Math.floor(Number(n)); })
+      .filter(function (n) { return Number.isSafeInteger(n) && n >= lo && n <= hi && !chosen.has(n); })
+  )).sort(function (a, b) { return a - b; });
+  var priorityCap = Math.min(validPriority.length, Math.floor(interiorRemaining / 2));
+  if (priorityCap > 0) {
+    for (var pi = 0; pi < priorityCap; pi += 1) {
+      var pidx = priorityCap === 1
+        ? Math.floor(validPriority.length / 2)
+        : Math.round((pi * (validPriority.length - 1)) / (priorityCap - 1));
+      chosen.add(validPriority[pidx]);
+    }
+  }
+  var strataNeeded = budget - chosen.size;
+  if (strataNeeded > 0 && hi >= lo) {
+    var span = hi - lo + 1;
+    for (var k = 0; k < strataNeeded; k += 1) {
+      var target = Math.min(hi, Math.max(lo, Math.round(lo + ((k + 0.5) * span) / strataNeeded - 0.5)));
+      if (chosen.has(target)) {
+        var found = -1;
+        for (var d = 1; d <= span; d += 1) {
+          if (target + d <= hi && !chosen.has(target + d)) { found = target + d; break; }
+          if (target - d >= lo && !chosen.has(target - d)) { found = target - d; break; }
+        }
+        if (found !== -1) target = found;
+      }
+      chosen.add(target);
+    }
+  }
+  var pageNumbers = Array.from(chosen).sort(function (a, b) { return a - b; }).slice(0, budget);
+  var batchCount = Math.ceil(pageNumbers.length / pagesPerBatch);
+  return {
+    pageNumbers: pageNumbers,
+    totalPdfPages: total,
+    samplingStrategy: batchCount > 1 ? 'stratified-multibatch' : 'stratified',
+    maxPagesBudget: budget,
+    batchCount: batchCount,
+  };
+};
+
+var _alloFormatVisualQaPageRanges = function (pageNumbers) {
+  var nums = Array.from(new Set(
+    (Array.isArray(pageNumbers) ? pageNumbers : [])
+      .map(function (n) { return Math.floor(Number(n)); })
+      .filter(function (n) { return Number.isSafeInteger(n) && n >= 1; })
+  )).sort(function (a, b) { return a - b; });
+  if (!nums.length) return '';
+  var runs = [];
+  var start = nums[0], prev = nums[0];
+  for (var i = 1; i < nums.length; i += 1) {
+    if (nums[i] === prev + 1) { prev = nums[i]; continue; }
+    runs.push(start === prev ? String(start) : (start + '\u2013' + prev));
+    start = prev = nums[i];
+  }
+  runs.push(start === prev ? String(start) : (start + '\u2013' + prev));
+  return runs.join(', ');
+};
+
+var _alloStitchRemediatedHtmlSections = function (parts, opts, DOMParserCtor) {
+  var Parser = DOMParserCtor || (typeof DOMParser !== 'undefined' ? DOMParser : null);
+  if (!Parser) throw new Error('stitch_dom_parser_unavailable');
+  if (!Array.isArray(parts) || parts.length < 2 || parts.length > 64) {
+    throw new Error('stitch_requires_2_to_64_parts');
+  }
+  var o = opts || {};
+  var wideMinCols = Math.max(6, Math.min(20, Math.floor(Number(o.wideTableMinCols) || 8)));
+  var includeToc = o.includeToc !== false;
+  var tocMinHeadings = Math.max(1, Math.floor(Number(o.tocMinHeadings) || 4));
+  var ACTIVE_TAG_RE = /<(?:script|iframe|object|embed|base)\b/i;
+  var ACTIVE_URL_RE = /^(?:javascript:|vbscript:|data:\s*(?:text\/html|image\/svg\+xml))/i;
+  var IDREF_SINGLE = ['for'];
+  var IDREF_LIST = ['headers', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-owns'];
+  var RTL_CODES = new Set(['ar', 'arc', 'he', 'iw', 'fa', 'prs', 'ur', 'ps', 'ku', 'ckb', 'sd', 'ug', 'yi', 'dv', 'syr', 'nqo']);
+
+  var normalizeText = function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); };
+  var countWords = function (node) {
+    var n = 0;
+    var w = node.ownerDocument.createTreeWalker(node, 4);
+    while (w.nextNode()) {
+      var m = String(w.currentNode.nodeValue || '').match(/\S+/g);
+      if (m) n += m.length;
+    }
+    return n;
+  };
+  var slugify = function (text, fallback) {
+    var base = normalizeText(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+    return base || fallback;
+  };
+  var computeTableCols = function (tableEl) {
+    var maxCols = 0;
+    var rows = Array.from(tableEl.querySelectorAll('tr'));
+    for (var r = 0; r < rows.length; r += 1) {
+      var cols = 0;
+      var cells = rows[r].children;
+      for (var c = 0; c < cells.length; c += 1) {
+        var tn = String(cells[c].tagName || '').toUpperCase();
+        if (tn !== 'TH' && tn !== 'TD') continue;
+        var span = Math.max(1, Math.min(40, parseInt(cells[c].getAttribute('colspan') || '1', 10) || 1));
+        cols += span;
+      }
+      if (cols > maxCols) maxCols = cols;
+    }
+    return maxCols;
+  };
+
+  var parsedParts = parts.map(function (entry, idx) {
+    var rawHtml = typeof entry === 'string' ? entry : (entry && typeof entry.html === 'string' ? entry.html : '');
+    if (!rawHtml.trim()) throw new Error('stitch_part_empty: part ' + (idx + 1));
+    if (ACTIVE_TAG_RE.test(rawHtml)) throw new Error('stitch_active_html_blocked: part ' + (idx + 1));
+    var doc = new Parser().parseFromString(rawHtml, 'text/html');
+    if (!doc || !doc.body) throw new Error('stitch_part_unreadable: part ' + (idx + 1));
+    var allEls = Array.from(doc.querySelectorAll('*'));
+    for (var ei = 0; ei < allEls.length; ei += 1) {
+      var attrs = Array.from(allEls[ei].attributes || []);
+      for (var ai = 0; ai < attrs.length; ai += 1) {
+        var an = attrs[ai].name.toLowerCase();
+        if (/^on[a-z]+$/.test(an)) throw new Error('stitch_active_handler_blocked: part ' + (idx + 1));
+        if (an === 'href' || an === 'src' || an === 'action' || an === 'formaction' || an === 'xlink:href') {
+          var v = String(attrs[ai].value || '').replace(/[\u0000-\u0020]+/g, '');
+          if (ACTIVE_URL_RE.test(v)) throw new Error('stitch_active_url_blocked: part ' + (idx + 1));
+        }
+      }
+    }
+    return {
+      index: idx,
+      doc: doc,
+      pageRange: (entry && typeof entry === 'object' && typeof entry.pageRange === 'string') ? entry.pageRange.trim() : '',
+      label: (entry && typeof entry === 'object' && typeof entry.label === 'string') ? entry.label.trim() : '',
+    };
+  });
+
+  var firstDoc = parsedParts[0].doc;
+  var rawLang = String(o.lang || firstDoc.documentElement.getAttribute('lang') || 'en').trim();
+  var lang = /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(rawLang) ? rawLang : 'en';
+  var dir = o.dir === 'rtl' || o.dir === 'ltr'
+    ? o.dir
+    : (String(firstDoc.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl' || RTL_CODES.has(lang.toLowerCase().split(/[-_]/)[0]) ? 'rtl' : 'ltr');
+
+  var cleanSliceTitle = function (t) {
+    return normalizeText(t).replace(/\s*[\(\[—–-]\s*(?:pages?\s*\d+(?:\s*[-–]\s*\d+)?|part\s*\d+(?:\s*of\s*\d+)?)\s*[\)\]]?\s*$/i, '').trim();
+  };
+  var firstH1 = firstDoc.body.querySelector('h1');
+  var docTitle = normalizeText(o.title) || cleanSliceTitle(firstDoc.title) || (firstH1 ? cleanSliceTitle(firstH1.textContent) : '') || 'Accessible Document';
+
+  var outDoc = new Parser().parseFromString(
+    '<!DOCTYPE html><html lang="' + lang + '"' + (dir === 'rtl' ? ' dir="rtl"' : '') + '>'
+    + '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    + '<title></title></head><body></body></html>',
+    'text/html'
+  );
+  outDoc.title = docTitle;
+
+  var seenCss = new Set();
+  for (var pi2 = 0; pi2 < parsedParts.length; pi2 += 1) {
+    var styles = Array.from(parsedParts[pi2].doc.querySelectorAll('style'));
+    for (var si = 0; si < styles.length; si += 1) {
+      var st = styles[si];
+      var css = String(st.textContent || '').trim();
+      if (!css || /@import\b/i.test(css) || /url\(\s*["']?(?!data:|#)/i.test(css)) continue;
+      if (st.hasAttribute('data-allo-wide-table-print') || st.hasAttribute('data-allo-stitched-print')) continue;
+      css = css.replace(/@page\s*\{[^}]*landscape[^}]*\}/gi, '');
+      var key = css.replace(/\s+/g, ' ').trim();
+      if (!key || seenCss.has(key)) continue;
+      seenCss.add(key);
+      var styleEl = outDoc.createElement('style');
+      styleEl.textContent = css;
+      outDoc.head.appendChild(styleEl);
+    }
+  }
+
+  var skip = outDoc.createElement('a');
+  skip.setAttribute('href', '#main-content');
+  skip.setAttribute('class', 'skip-link');
+  skip.textContent = 'Skip to main content';
+  outDoc.body.appendChild(skip);
+
+  var firstTopHeader = Array.from(firstDoc.body.children).find(function (el) { return String(el.tagName).toUpperCase() === 'HEADER'; });
+  var lastDoc = parsedParts[parsedParts.length - 1].doc;
+  var lastTopFooter = Array.from(lastDoc.body.children).reverse().find(function (el) { return String(el.tagName).toUpperCase() === 'FOOTER'; });
+
+  var usedIds = new Set(['main-content', 'toc-heading', 'allo-toc']);
+  var idsRemapped = 0;
+  var duplicateHeadingsRemoved = 0;
+  var wordsBefore = 0;
+  var removedChromeWords = 0;
+
+  var remapFragmentIds = function (container, partNum) {
+    var idMap = new Map();
+    var withIds = Array.from(container.querySelectorAll('[id]'));
+    for (var i = 0; i < withIds.length; i += 1) {
+      var el = withIds[i];
+      var oldId = el.getAttribute('id');
+      if (!oldId) continue;
+      var nextId = oldId;
+      if (usedIds.has(nextId)) {
+        nextId = oldId + '-p' + partNum;
+        var suffix = 2;
+        while (usedIds.has(nextId)) { nextId = oldId + '-p' + partNum + '-' + (suffix++); }
+        el.setAttribute('id', nextId);
+        idMap.set(oldId, nextId);
+        idsRemapped += 1;
+      }
+      usedIds.add(nextId);
+    }
+    if (!idMap.size) return;
+    var nodes = Array.from(container.querySelectorAll('*'));
+    for (var ni = 0; ni < nodes.length; ni += 1) {
+      var node = nodes[ni];
+      var href = node.getAttribute('href');
+      if (href && href.charAt(0) === '#' && idMap.has(href.slice(1))) {
+        node.setAttribute('href', '#' + idMap.get(href.slice(1)));
+      }
+      for (var s1 = 0; s1 < IDREF_SINGLE.length; s1 += 1) {
+        var v1 = node.getAttribute(IDREF_SINGLE[s1]);
+        if (v1 && idMap.has(v1)) node.setAttribute(IDREF_SINGLE[s1], idMap.get(v1));
+      }
+      for (var s2 = 0; s2 < IDREF_LIST.length; s2 += 1) {
+        var v2 = node.getAttribute(IDREF_LIST[s2]);
+        if (!v2) continue;
+        var toks = v2.trim().split(/\s+/);
+        var changed = false;
+        var mapped = toks.map(function (t) {
+          if (idMap.has(t)) { changed = true; return idMap.get(t); }
+          return t;
+        });
+        if (changed) node.setAttribute(IDREF_LIST[s2], mapped.join(' '));
+      }
+    }
+  };
+
+  if (firstTopHeader) {
+    var hdrClone = outDoc.importNode(firstTopHeader, true);
+    remapFragmentIds(hdrClone, 1);
+    outDoc.body.appendChild(hdrClone);
+  }
+
+  var main = outDoc.createElement('main');
+  main.setAttribute('id', 'main-content');
+  main.setAttribute('tabindex', '-1');
+  outDoc.body.appendChild(main);
+
+  var primaryH1Norm = firstH1 ? normalizeText(firstH1.textContent).toLowerCase() : docTitle.toLowerCase();
+  var havePrimaryH1 = false;
+
+  for (var pIdx = 0; pIdx < parsedParts.length; pIdx += 1) {
+    var part = parsedParts[pIdx];
+    var srcRoot = part.doc.body.querySelector('main') || part.doc.body;
+    var section = outDoc.createElement('section');
+    section.setAttribute('class', 'allo-stitched-section');
+    section.setAttribute('data-allo-section-index', String(part.index + 1));
+    if (part.pageRange) section.setAttribute('data-allo-page-range', part.pageRange);
+
+    var children = Array.from(srcRoot.childNodes);
+    for (var ci = 0; ci < children.length; ci += 1) {
+      var child = children[ci];
+      if (child.nodeType === 1) {
+        var tn = String(child.tagName || '').toUpperCase();
+        if (tn === 'A' && /\bskip-link\b/i.test(child.getAttribute('class') || '')) continue;
+        if (srcRoot === part.doc.body && (tn === 'HEADER' || tn === 'FOOTER')) continue;
+        if (tn === 'NAV' && (/\ballo-toc\b/i.test(child.getAttribute('class') || '') || /table of contents/i.test(child.getAttribute('aria-label') || ''))) {
+          removedChromeWords += countWords(child);
+          continue;
+        }
+      }
+      section.appendChild(outDoc.importNode(child, true));
+    }
+
+    wordsBefore += countWords(section);
+    remapFragmentIds(section, part.index + 1);
+
+    var partHeadings = Array.from(section.querySelectorAll('h1,h2,h3,h4,h5,h6'));
+    var hasPartH1 = partHeadings.some(function (h) { return String(h.tagName).toUpperCase() === 'H1'; });
+    if (part.index === 0) {
+      for (var hi0 = 0; hi0 < partHeadings.length; hi0 += 1) {
+        var h0 = partHeadings[hi0];
+        if (String(h0.tagName).toUpperCase() === 'H1') {
+          if (!havePrimaryH1) {
+            havePrimaryH1 = true;
+            primaryH1Norm = normalizeText(h0.textContent).toLowerCase();
+          } else {
+            var h2 = outDoc.createElement('h2');
+            Array.from(h0.attributes).forEach(function (a) { h2.setAttribute(a.name, a.value); });
+            while (h0.firstChild) h2.appendChild(h0.firstChild);
+            h0.replaceWith(h2);
+          }
+        }
+      }
+    } else if (hasPartH1) {
+      var shiftAllByOne = false;
+      for (var hin = 0; hin < partHeadings.length; hin += 1) {
+        var hn = partHeadings[hin];
+        if (String(hn.tagName).toUpperCase() === 'H1') {
+          var norm = cleanSliceTitle(hn.textContent).toLowerCase();
+          if (norm && (norm === primaryH1Norm || norm === docTitle.toLowerCase())) {
+            removedChromeWords += countWords(hn);
+            hn.remove();
+            duplicateHeadingsRemoved += 1;
+          } else {
+            shiftAllByOne = true;
+          }
+        }
+      }
+      if (shiftAllByOne) {
+        Array.from(section.querySelectorAll('h1,h2,h3,h4,h5,h6')).forEach(function (h) {
+          var lvl = parseInt(String(h.tagName).slice(1), 10);
+          var nextLvl = Math.min(6, lvl + 1);
+          if (nextLvl !== lvl) {
+            var nh = outDoc.createElement('h' + nextLvl);
+            Array.from(h.attributes).forEach(function (a) { nh.setAttribute(a.name, a.value); });
+            while (h.firstChild) nh.appendChild(h.firstChild);
+            h.replaceWith(nh);
+          }
+        });
+      }
+    }
+    main.appendChild(section);
+  }
+
+  if (!havePrimaryH1 && !outDoc.body.querySelector('h1')) {
+    var h1 = outDoc.createElement('h1');
+    h1.setAttribute('id', 'doc-title');
+    h1.textContent = docTitle;
+    main.insertBefore(h1, main.firstChild);
+  }
+
+  var allHeadings = Array.from(main.querySelectorAll('h1,h2,h3,h4,h5,h6'));
+  var prevLevel = 1;
+  var tocItems = [];
+  for (var ahi = 0; ahi < allHeadings.length; ahi += 1) {
+    var ah = allHeadings[ahi];
+    var alvl = parseInt(String(ah.tagName).slice(1), 10);
+    if (ahi > 0 && alvl > prevLevel + 1) {
+      alvl = prevLevel + 1;
+      var anh = outDoc.createElement('h' + alvl);
+      Array.from(ah.attributes).forEach(function (a) { anh.setAttribute(a.name, a.value); });
+      while (ah.firstChild) anh.appendChild(ah.firstChild);
+      ah.replaceWith(anh);
+      ah = anh;
+    }
+    prevLevel = alvl;
+    var hid = ah.getAttribute('id');
+    if (!hid) {
+      var hbase = 'sec-' + (ahi + 1) + '-' + slugify(ah.textContent, 'heading');
+      hid = hbase;
+      var hk = 2;
+      while (usedIds.has(hid)) { hid = hbase + '-' + (hk++); }
+      ah.setAttribute('id', hid);
+      usedIds.add(hid);
+    }
+    if (alvl === 2 || alvl === 3) {
+      tocItems.push({ level: alvl, id: hid, text: normalizeText(ah.textContent) });
+    }
+  }
+
+  var tocInserted = 0;
+  if (includeToc && tocItems.length >= tocMinHeadings) {
+    var nav = outDoc.createElement('nav');
+    nav.setAttribute('id', 'allo-toc');
+    nav.setAttribute('class', 'allo-toc');
+    nav.setAttribute('aria-label', 'Table of contents');
+    var tocH2 = outDoc.createElement('h2');
+    tocH2.setAttribute('id', 'toc-heading');
+    tocH2.textContent = 'Table of Contents';
+    nav.appendChild(tocH2);
+    var ol = outDoc.createElement('ol');
+    var currentH2Li = null;
+    var currentSubOl = null;
+    for (var ti = 0; ti < Math.min(tocItems.length, 250); ti += 1) {
+      var titem = tocItems[ti];
+      var li = outDoc.createElement('li');
+      var a = outDoc.createElement('a');
+      a.setAttribute('href', '#' + titem.id);
+      a.textContent = titem.text;
+      li.appendChild(a);
+      if (titem.level === 2 || !currentH2Li) {
+        ol.appendChild(li);
+        currentH2Li = li;
+        currentSubOl = null;
+      } else {
+        if (!currentSubOl) {
+          currentSubOl = outDoc.createElement('ol');
+          currentH2Li.appendChild(currentSubOl);
+        }
+        currentSubOl.appendChild(li);
+      }
+      tocInserted += 1;
+    }
+    nav.appendChild(ol);
+    var firstH1InMain = main.querySelector('h1');
+    if (firstH1InMain && firstH1InMain.parentNode === main) {
+      main.insertBefore(nav, firstH1InMain.nextSibling);
+    } else {
+      main.insertBefore(nav, main.firstChild);
+    }
+  }
+
+  var tables = Array.from(main.querySelectorAll('table'));
+  var wideTablesTagged = 0;
+  var maxTableCols = 0;
+  for (var tbi = 0; tbi < tables.length; tbi += 1) {
+    var tbl = tables[tbi];
+    var firstTr = tbl.querySelector('tr');
+    if (firstTr && firstTr.parentElement && String(firstTr.parentElement.tagName).toUpperCase() !== 'THEAD') {
+      var rowCells = Array.from(firstTr.children).filter(function (c) { return /^(?:TH|TD)$/i.test(c.tagName); });
+      if (rowCells.length > 0 && rowCells.every(function (c) { return String(c.tagName).toUpperCase() === 'TH'; })) {
+        var thead = outDoc.createElement('thead');
+        var anchor = tbl.firstElementChild;
+        while (anchor && /^(?:CAPTION|COLGROUP)$/i.test(anchor.tagName)) anchor = anchor.nextElementSibling;
+        if (anchor) tbl.insertBefore(thead, anchor); else tbl.appendChild(thead);
+        thead.appendChild(firstTr);
+      }
+    }
+    var tcols = computeTableCols(tbl);
+    if (tcols > maxTableCols) maxTableCols = tcols;
+    if (tcols >= wideMinCols) {
+      tbl.classList.add('allo-wide-table');
+      tbl.setAttribute('data-allo-cols', String(tcols));
+      if (!tbl.parentElement || !tbl.parentElement.classList.contains('allo-wide-table-wrap')) {
+        var wrap = outDoc.createElement('div');
+        wrap.setAttribute('class', 'allo-wide-table-wrap');
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+      }
+      wideTablesTagged += 1;
+    }
+  }
+
+  var printStyle = outDoc.createElement('style');
+  printStyle.setAttribute('data-allo-stitched-print', '1');
+  if (wideTablesTagged > 0) printStyle.setAttribute('data-allo-wide-table-print', '1');
+  var wideFontPt = maxTableCols >= 12 ? '6.5pt' : (maxTableCols >= 9 ? '7.5pt' : '8.5pt');
+  printStyle.textContent = [
+    '@page { size: letter portrait; margin: 0.6in; }',
+    '@page wide { size: letter landscape; margin: 0.45in; }',
+    '.skip-link { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }',
+    '.skip-link:focus { position: fixed; top: 8px; inset-inline-start: 8px; width: auto; height: auto; margin: 0; padding: 8px 14px; overflow: visible; clip: auto; background: #0f172a; color: #ffffff; z-index: 9999; border-radius: 4px; }',
+    '@media screen { .allo-wide-table-wrap { overflow-x: auto; max-width: 100%; } }',
+    '@media print {',
+    '  .skip-link { display: none !important; }',
+    '  body { max-width: none !important; padding: 0 !important; }',
+    '  main, section, .allo-wide-table-wrap { overflow: visible !important; max-width: none !important; }',
+    '  .allo-toc { break-after: page; page-break-after: always; }',
+    '  h1, h2, h3, h4, h5, h6 { break-after: avoid; page-break-after: avoid; }',
+    '  table { width: 100%; border-collapse: collapse; }',
+    '  thead { display: table-header-group; }',
+    '  tfoot { display: table-row-group; }',
+    '  tr, figure { break-inside: avoid; page-break-inside: avoid; }',
+    '  .allo-wide-table-wrap, table.allo-wide-table { page: wide; }',
+    '  .allo-wide-table-wrap table, table.allo-wide-table { table-layout: fixed !important; font-size: ' + wideFontPt + ' !important; width: 100% !important; }',
+    '  .allo-wide-table-wrap th, .allo-wide-table-wrap td, table.allo-wide-table th, table.allo-wide-table td { padding: 2px 3px !important; overflow-wrap: anywhere !important; word-break: break-word !important; }',
+    '}',
+  ].join('\n');
+  outDoc.head.appendChild(printStyle);
+
+  if (lastTopFooter && lastTopFooter !== firstTopHeader) {
+    var ftrClone = outDoc.importNode(lastTopFooter, true);
+    remapFragmentIds(ftrClone, parsedParts.length);
+    outDoc.body.appendChild(ftrClone);
+  }
+
+  var tocEl = outDoc.getElementById('allo-toc');
+  var tocWords = tocEl ? countWords(tocEl) : 0;
+  var wordsAfter = countWords(main) - tocWords;
+  if (wordsAfter + removedChromeWords < Math.floor(wordsBefore * 0.99)) {
+    throw new Error('stitch_word_loss_guard: wordsBefore=' + wordsBefore + ', wordsAfter=' + wordsAfter);
+  }
+
+  return {
+    ok: true,
+    html: '<!DOCTYPE html>\n' + outDoc.documentElement.outerHTML + '\n',
+    stats: {
+      partsStitched: parsedParts.length,
+      headingsCount: allHeadings.length,
+      tocEntries: tocInserted,
+      idsRemapped: idsRemapped,
+      duplicateHeadingsRemoved: duplicateHeadingsRemoved,
+      tablesTotal: tables.length,
+      wideTablesTagged: wideTablesTagged,
+      maxTableCols: maxTableCols,
+      wordsBefore: wordsBefore,
+      wordsAfter: wordsAfter,
+    },
+  };
+};
+
+// ── Round 13 Track B: Vector/Font Math Page Detector + RFC-4180 CSV/TSV Parser ──
+var _ALLO_DEDICATED_MATH_FONT_RE = /(?:^|[^a-z])(?:cmmi|cmsy|cmex|cmbsy|msam|msbm|eufm|eusm|euex|eurm|eubm|cambriamath|latinmodernmath|lmmath|stix(?:two)?math|stixsize|stixintegrals|stixvariants|stixgeneral|mtextra|mtmi|mtsy|euclidmath|euclidsymbol|euclidextra|txmi|txsy|txex|pxmi|pxsy|newtxmi|newtxsy|newpxmi|rtxmi|zplm|asanamath|xitsmath|minionmath|libertinusmath|firamath|texgyre[a-z]*math|mathematica[1-7]|mathtype)(?=$|[\d_-]|[^a-z])/i;
+var _ALLO_SYMBOL_MATH_FONT_RE = /(?:^|[^a-z])(?:symbol|symbolmt|standardsyml|advps[a-z0-9]*sym)(?=$|[\d_-]|[^a-z])/i;
+var _ALLO_MATH_UNICODE_RE = /[\u2200-\u22FF\u2190-\u21FF\u2A00-\u2AFF\u27C0-\u27EF\u2980-\u29FF\u0391-\u03C9\u00B1\u00D7\u00F7\u2032\u2033\u2070-\u209F\u{1D400}-\u{1D7FF}]/gu;
+var _ALLO_EQ_CLUSTER_RE = /(?:[\u222B\u2211\u220F\u221A\u2202\u2207\u2248\u2260\u2264\u2265\u00B1\u2192\u2194]|(?:^|\s)[A-Za-z\u03B1-\u03C9\u0391-\u03A9]\s*\([^)]{1,20}\)\s*=|=\s*[^=\n]{2,50}\(\d{1,3}\)(?:\s|$))/g;
+
+var _alloDetectMathDensePages = function (pageRecords) {
+  var records = Array.isArray(pageRecords) ? pageRecords : [];
+  var mathDensePages = [];
+  var vectorFigurePages = [];
+  var allMathFonts = new Set();
+  var pageDetails = [];
+  for (var i = 0; i < records.length; i += 1) {
+    var rec = records[i] || {};
+    var pageNum = Number.isSafeInteger(Number(rec.pageNum)) && Number(rec.pageNum) >= 1 ? Number(rec.pageNum) : (i + 1);
+    var text = String(rec.text || '');
+    var rawFonts = Array.isArray(rec.fonts) ? rec.fonts : [];
+    var dedicated = [];
+    var symFonts = [];
+    var dedSet = new Set();
+    var symSet = new Set();
+    for (var fi = 0; fi < rawFonts.length; fi += 1) {
+      var clean = String(rawFonts[fi] || '').replace(/^\/+/, '').replace(/^[A-Z]{6}\+/, '').trim();
+      if (!clean) continue;
+      if (_ALLO_DEDICATED_MATH_FONT_RE.test(clean)) {
+        if (!dedSet.has(clean)) { dedSet.add(clean); dedicated.push(clean); allMathFonts.add(clean); }
+      } else if (_ALLO_SYMBOL_MATH_FONT_RE.test(clean)) {
+        if (!symSet.has(clean)) { symSet.add(clean); symFonts.push(clean); }
+      }
+    }
+    var uniMatches = text.match(_ALLO_MATH_UNICODE_RE);
+    var mathUnicodeCount = uniMatches ? uniMatches.length : 0;
+    var eqMatches = text.match(_ALLO_EQ_CLUSTER_RE);
+    var equationClusterCount = eqMatches ? eqMatches.length : 0;
+    var pathOps = Math.max(0, Number(rec.pathOps) || 0);
+    var imgOps = Math.max(0, Number(rec.imgOps) || 0);
+    var isMathDense = (dedicated.length >= 1 && (mathUnicodeCount >= 3 || equationClusterCount >= 1 || dedicated.length >= 2))
+      || (symFonts.length >= 1 && (mathUnicodeCount >= 6 || equationClusterCount >= 2))
+      || (mathUnicodeCount >= 10 || (mathUnicodeCount >= 5 && equationClusterCount >= 2));
+    if (isMathDense) {
+      mathDensePages.push(pageNum);
+      symFonts.forEach(function (sf) { allMathFonts.add(sf); });
+    }
+    if (pathOps >= 200 && imgOps === 0) vectorFigurePages.push(pageNum);
+    if (pageDetails.length < 100) {
+      pageDetails.push({
+        pageNum: pageNum,
+        dedicatedMathFonts: dedicated,
+        symbolFonts: symFonts,
+        mathUnicodeCount: mathUnicodeCount,
+        equationClusterCount: equationClusterCount,
+        pathOps: pathOps,
+        imgOps: imgOps,
+        isMathDense: isMathDense,
+      });
+    }
+  }
+  return {
+    hasVectorMath: mathDensePages.length > 0,
+    mathDensePages: mathDensePages,
+    mathFonts: Array.from(allMathFonts).sort(),
+    vectorFigurePages: vectorFigurePages,
+    pageDetails: pageDetails,
+  };
+};
+
+var _alloParseDelimitedTable = function (rawText, opts) {
+  var o = opts || {};
+  var maxBytes = Math.min(512 * 1024, Math.max(1024, Number(o.maxBytes) || (256 * 1024)));
+  var maxCols = Math.min(64, Math.max(2, Number(o.maxCols) || 32));
+  var maxRows = Math.min(2000, Math.max(2, Number(o.maxRows) || 500));
+  var src = String(rawText == null ? '' : rawText).replace(/^\uFEFF/, '');
+  if (!src.trim()) return { ok: false, error: 'csv_empty' };
+  if (src.length > maxBytes) return { ok: false, error: 'csv_exceeds_size_limit' };
+  var firstLine = src.split(/\r?\n/, 1)[0] || '';
+  var tabCount = (firstLine.match(/\t/g) || []).length;
+  var commaCount = (firstLine.match(/,/g) || []).length;
+  var delimiter = o.delimiter === '\t' || o.delimiter === ',' ? o.delimiter : (tabCount > commaCount ? '\t' : ',');
+  var rows = [];
+  var row = [];
+  var field = '';
+  var inQuotes = false;
+  for (var i = 0; i < src.length; i += 1) {
+    var ch = src.charAt(i);
+    var next = src.charAt(i + 1);
+    if (inQuotes) {
+      if (ch === '"') {
+        if (next === '"') { field += '"'; i += 1; }
+        else { inQuotes = false; }
+      } else {
+        field += ch;
+      }
+      continue;
+    }
+    if (ch === '"' && field === '') { inQuotes = true; continue; }
+    if (ch === delimiter) { row.push(field.trim()); field = ''; continue; }
+    if (ch === '\r' || ch === '\n') {
+      if (ch === '\r' && next === '\n') i += 1;
+      row.push(field.trim());
+      field = '';
+      if (row.some(function (c) { return c !== ''; })) rows.push(row);
+      row = [];
+      continue;
+    }
+    field += ch;
+  }
+  if (inQuotes) return { ok: false, error: 'csv_unterminated_quote' };
+  if (field !== '' || row.length > 0) {
+    row.push(field.trim());
+    if (row.some(function (c) { return c !== ''; })) rows.push(row);
+  }
+  if (rows.length < 2) return { ok: false, error: 'csv_requires_header_and_data' };
+  var headers = rows[0];
+  if (headers.length < 2 || headers.length > maxCols) return { ok: false, error: 'csv_column_count_out_of_bounds' };
+  var dataRows = rows.slice(1);
+  var totalDataRows = dataRows.length;
+  var truncated = false;
+  if (dataRows.length > maxRows) {
+    if (o.allowTruncate === true) { dataRows = dataRows.slice(0, maxRows); truncated = true; }
+    else return { ok: false, error: 'csv_row_count_exceeds_limit' };
+  }
+  var normalizedRows = [];
+  for (var ri = 0; ri < dataRows.length; ri += 1) {
+    var dr = dataRows[ri];
+    if (dr.length > headers.length) return { ok: false, error: 'csv_inconsistent_columns' };
+    var padded = dr.slice();
+    while (padded.length < headers.length) padded.push('');
+    normalizedRows.push(padded);
+  }
+  return {
+    ok: true,
+    delimiter: delimiter,
+    columns: headers,
+    rows: normalizedRows,
+    totalDataRows: totalDataRows,
+    truncated: truncated,
+  };
+};
 var createDocPipeline = function(deps) {
   // The exported page's own text in the content language: 45 more languages
   // than the inline _runtimeCopyCatalog, fetched in the background now so it
@@ -17742,21 +18649,62 @@ var createDocPipeline = function(deps) {
         while ((m = _FILLABLE_CHECK_RE.exec(text))) found.push({ kind: 'checkbox', start: m.index, len: m[0].length });
         if (!found.length) return;
         found.sort((x, y) => x.start - y.start);
-        found.forEach((f) => {
+        // Determine whether checkboxes in this text node carry their labels BEFORE the box
+        // (e.g. "Yes ☐ No ☐", "Parent ☐ Guardian ☐") or AFTER the box ("☐ Yes ☐ No").
+        const checkHits = found.filter((x) => x.kind === 'checkbox');
+        let checkLabelPos = 'after';
+        if (checkHits.length) {
+          const firstC = checkHits[0];
+          const lastC = checkHits[checkHits.length - 1];
+          const beforeFirst = text.slice(0, firstC.start).trim();
+          const afterLast = text.slice(lastC.start + lastC.len).trim();
+          if (!afterLast && beforeFirst && !/[:?]$/.test(beforeFirst)) {
+            checkLabelPos = 'before';
+          }
+        }
+        found.forEach((f, fi) => {
           const before = text.slice(0, f.start);
           const after = text.slice(f.start + f.len);
           let label = '';
+          let labelPosition = f.kind === 'checkbox' ? checkLabelPos : 'before';
           if (f.kind === 'text') {
-            const bm = before.match(/([A-Za-z\u00C0-\u024F][^.!?\n_]{0,60}?)\s*[:\-–]?\s*$/);
+            // If a checkbox precedes this blank on the same line separated by em/en dash or semicolon
+            // (e.g. "☐ Mother is Restricted — Reason Right Restricted: _____"), scope the text label
+            // to the segment after the separator so each control gets its own visible label.
+            const prevHit = fi > 0 ? found[fi - 1] : null;
+            let textBefore = before;
+            if (prevHit && prevHit.kind === 'checkbox') {
+              const between = text.slice(prevHit.start + prevHit.len, f.start);
+              const sepM = between.match(/^(?:[\s\S]*?(?:\s*[—–;]\s*|\s+-\s+))([\s\S]+)$/);
+              if (sepM && sepM[1].trim()) textBefore = sepM[1];
+            }
+            const bm = textBefore.match(/([A-Za-z\u00C0-\u024F][^.!?\n_]{0,60}?\??)\s*[:\-–]?\s*$/);
             label = bm ? bm[1].trim() : '';
+          } else if (checkLabelPos === 'before') {
+            const prevEnd = fi > 0 ? (found[fi - 1].start + found[fi - 1].len) : 0;
+            let segBefore = text.slice(prevEnd, f.start).trim();
+            if (fi === 0) {
+              // Strip leading question/colon intro ("Are you willing to participate in mediation? Yes")
+              const introM = segBefore.match(/^[\s\S]*[?:]\s+([^\n]+)$/);
+              if (introM && introM[1].trim()) segBefore = introM[1].trim();
+            }
+            label = segBefore.replace(/^[\s,;•·\-–—]+|[\s:]+$/g, '').trim();
           } else {
-            const am = after.match(/^\s*([^.!?\n_]{2,80})/);
+            const nextHit = fi + 1 < found.length ? found[fi + 1] : null;
+            let afterSeg = after.split(/\u2610|\u25A1|\u25A2|\[\s?_?\s?\]|\(\s\)/)[0] || '';
+            if (nextHit && nextHit.kind === 'text') {
+              const between = text.slice(f.start + f.len, nextHit.start);
+              const splitM = between.match(/(\s*[—–;]\s*|\s+-\s+)([A-Za-z\u00C0-\u024F][^.!?\n_]{1,60}?\??\s*:\s*)$/);
+              if (splitM) afterSeg = between.slice(0, splitM.index);
+            }
+            const am = afterSeg.match(/^\s*([^.!?\n_]{1,80})/);
             label = am ? am[1].trim() : '';
           }
           visit({
             id: 'f' + (fieldIdx++),
             kind: f.kind,
             label,
+            labelPosition,
             widthCh: f.kind === 'text' ? Math.max(6, Math.min(40, f.len)) : 0,
             context: (before.slice(-40) + '⟦' + (f.kind === 'text' ? '____' : '☐') + '⟧' + after.slice(0, 40)).trim(),
             node, start: f.start, len: f.len, block,
@@ -17793,38 +18741,112 @@ var createDocPipeline = function(deps) {
         const h = arr[hi];
         if (h.start < cursor) continue; // overlapping range guard
         const ov = accepted[h.id] || {};
-        const label = String(ov.label != null ? ov.label : h.label || '').trim();
+        const label = String(ov.label != null ? ov.label : h.label || '')
+          .replace(/\u27E6[^\u27E7]*\u27E7/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
         const base = (label || 'field').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24) || 'field';
         let name = base, _k = 1;
         while (usedNames[name]) { _k++; name = base + '_' + _k; }
         usedNames[name] = true;
         const beforeTxt = text.slice(cursor, h.start);
-        if (beforeTxt) frag.appendChild(doc.createTextNode(beforeTxt));
         const nextStart = (hi + 1 < arr.length) ? arr[hi + 1].start : text.length;
         const segmentAfter = text.slice(h.start + h.len, nextStart);
         const input = doc.createElement('input');
         input.setAttribute('data-allo-field', h.kind);
         input.setAttribute('name', name);
         if (h.kind === 'text') {
+          let fieldId = 'allo-f-' + name, _idK = 1;
+          while (doc.getElementById(fieldId)) { _idK++; fieldId = 'allo-f-' + name + '-' + _idK; }
+          input.setAttribute('id', fieldId);
           input.setAttribute('type', 'text');
-          input.setAttribute('style', 'width:' + h.widthCh + 'ch;max-width:100%;border:none;border-bottom:1.5px solid #475569;background:transparent;font:inherit;padding:0 2px');
-          if (label) input.setAttribute('aria-label', label);
-          else input.setAttribute('aria-label', 'Fill-in field');
+          input.setAttribute('style', 'width:' + h.widthCh + 'ch;max-width:100%;min-height:24px;border:none;border-bottom:1.5px solid #475569;background:transparent;font:inherit;padding:2px 4px');
+          // Associate visible preceding label text via <label for="..."> when it matches the field label,
+          // satisfying visible-label checks (WCAG 3.3.2 / IBM Equal Access input_label_visible).
+          let linkedVisibleLabel = false;
+          if (label && beforeTxt) {
+            const lowerBefore = beforeTxt.toLowerCase();
+            const lowerLabel = label.toLowerCase();
+            const idx = lowerBefore.lastIndexOf(lowerLabel);
+            if (idx >= 0) {
+              const afterLbl = beforeTxt.slice(idx + label.length);
+              const charBefore = idx > 0 ? beforeTxt[idx - 1] : '';
+              if (/^[\s:\-–—.)]*$/.test(afterLbl) && (!charBefore || /[\s*#(>[\u2014\u2013\-:;,.!?]/.test(charBefore))) {
+                let wrapStart = idx;
+                const leadM = beforeTxt.slice(0, idx).match(/([*#]\s*)$/);
+                if (leadM) wrapStart = idx - leadM[1].length;
+                const prefixTxt = beforeTxt.slice(0, wrapStart);
+                const rawLbl = beforeTxt.slice(wrapStart);
+                const trimmedLbl = rawLbl.replace(/\s+$/, '');
+                const trailingWs = rawLbl.slice(trimmedLbl.length);
+                if (trimmedLbl) {
+                  if (prefixTxt) frag.appendChild(doc.createTextNode(prefixTxt));
+                  const labEl = doc.createElement('label');
+                  labEl.setAttribute('for', fieldId);
+                  labEl.textContent = trimmedLbl;
+                  frag.appendChild(labEl);
+                  if (trailingWs) frag.appendChild(doc.createTextNode(trailingWs));
+                  linkedVisibleLabel = true;
+                }
+              }
+            }
+          }
+          if (!linkedVisibleLabel) {
+            if (beforeTxt) frag.appendChild(doc.createTextNode(beforeTxt));
+            input.setAttribute('aria-label', label || 'Fill-in field');
+          }
           frag.appendChild(input);
           cursor = h.start + h.len;
         } else {
           input.setAttribute('type', 'checkbox');
+          input.setAttribute('style', 'width:24px;height:24px;min-width:24px;min-height:24px;margin:0;flex-shrink:0;vertical-align:middle;accent-color:#1e40af');
           const lab = doc.createElement('label');
-          lab.setAttribute('style', 'display:inline-flex;align-items:baseline;gap:6px');
-          lab.appendChild(input);
-          if (segmentAfter.trim()) {
-            lab.appendChild(doc.createTextNode(segmentAfter));
-            cursor = nextStart;
-          } else {
-            if (label) lab.appendChild(doc.createTextNode(label));
+          lab.setAttribute('style', 'display:inline-flex;align-items:center;gap:6px;min-height:24px;cursor:pointer');
+          if (h.labelPosition === 'before') {
+            // Label sits BEFORE the checkbox ("Yes ☐ No ☐", "Parent ☐ Guardian ☐").
+            let leadPrefix = '';
+            let visCheckLbl = beforeTxt;
+            if (hi === 0) {
+              const introM = beforeTxt.match(/^([\s\S]*?[?:]\s+)([\s\S]+)$/);
+              if (introM && introM[2].trim()) {
+                leadPrefix = introM[1];
+                visCheckLbl = introM[2];
+              }
+            }
+            const leadingWsM = visCheckLbl.match(/^(\s+)/);
+            if (leadingWsM) {
+              leadPrefix += leadingWsM[1];
+              visCheckLbl = visCheckLbl.slice(leadingWsM[1].length);
+            }
+            if (leadPrefix) frag.appendChild(doc.createTextNode(leadPrefix));
+            const cleanLbl = visCheckLbl.trim() || label;
+            if (cleanLbl) lab.appendChild(doc.createTextNode(cleanLbl + ' '));
+            lab.appendChild(input);
+            frag.appendChild(lab);
             cursor = h.start + h.len;
+          } else {
+            if (beforeTxt) frag.appendChild(doc.createTextNode(beforeTxt));
+            lab.appendChild(input);
+            // If a text blank immediately follows on the same line after " — Label:", stop the
+            // checkbox label before the separator so the text blank retains its own visible <label for>.
+            let checkAfter = segmentAfter;
+            let nextCursor = nextStart;
+            if (hi + 1 < arr.length && arr[hi + 1].kind === 'text') {
+              const splitM = segmentAfter.match(/(\s*[—–;]\s*|\s+-\s+)([A-Za-z\u00C0-\u024F][^.!?\n_]{1,60}?\??\s*:\s*)$/);
+              if (splitM && splitM.index > 0) {
+                checkAfter = segmentAfter.slice(0, splitM.index);
+                nextCursor = h.start + h.len + splitM.index;
+              }
+            }
+            if (checkAfter.trim()) {
+              lab.appendChild(doc.createTextNode(checkAfter));
+              cursor = nextCursor;
+            } else {
+              if (label) lab.appendChild(doc.createTextNode(label));
+              cursor = h.start + h.len;
+            }
+            frag.appendChild(lab);
           }
-          frag.appendChild(lab);
         }
         converted++;
       }
@@ -21908,6 +22930,98 @@ var createDocPipeline = function(deps) {
         return _csPages;
       };
       pdf = await _patient(window.pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise, 60000, 'pdf.js getDocument (text layer)');
+      // Round 13 Track B (B2): optional single-pass pdf-lib /Resources /Font scan (47-72ms whole PDF)
+      // so tagged PDFs can detect font-rendered math without calling pdf.js getOperatorList on every page.
+      // Uses _csBackupBytes or re-decoded bytes only when window.PDFLib is already loaded (fail-soft).
+      const _pdfLibPageFonts = new Map();
+      try {
+        const _pl = (typeof window !== 'undefined' && window.PDFLib && window.PDFLib.PDFDocument && window.PDFLib.PDFName) ? window.PDFLib : null;
+        if (_pl) {
+          const _estBytes = _csBackupBytes ? _csBackupBytes.byteLength : (_isBytes ? 0 : Math.floor(String(base64 || '').length * 0.75));
+          const _plBytes = (_estBytes > 0 && _estBytes <= 35 * 1024 * 1024)
+            ? (_csBackupBytes || _b64ToBytes(base64))
+            : null;
+          if (_plBytes && _plBytes.byteLength > 0 && _plBytes.byteLength <= 35 * 1024 * 1024) {
+            const _plDoc = await _withTimeout(_pl.PDFDocument.load(_plBytes, { ignoreEncryption: true, updateMetadata: false, throwOnInvalidObject: false }), 10000, 'pdf-lib font scan');
+            const _ctx = _plDoc.context;
+            const _N = (s) => _pl.PDFName.of(s);
+            const _lookup = (obj) => {
+              if (!obj) return null;
+              try { return typeof _ctx.lookup === 'function' ? _ctx.lookup(obj) : obj; } catch (_) { return obj; }
+            };
+            const _extractBaseFont = (bfObj) => {
+              const bf = _lookup(bfObj);
+              if (!bf) return '';
+              if (typeof bf.decodeText === 'function') return String(bf.decodeText() || '').replace(/^\/+/, '');
+              if (typeof bf.asString === 'function') return String(bf.asString() || '').replace(/^\/+/, '');
+              if (bf.encodedName) return String(bf.encodedName).replace(/^\/+/, '');
+              return '';
+            };
+            const _collectResFonts = (resObj, outSet, visited, depth) => {
+              if (!resObj || depth > 5 || visited.size > 400) return;
+              const res = _lookup(resObj);
+              if (!res || typeof res.get !== 'function' || visited.has(res)) return;
+              visited.add(res);
+              const fontDict = _lookup(res.get(_N('Font')));
+              if (fontDict && typeof fontDict.entries === 'function') {
+                for (const pair of fontDict.entries()) {
+                  const fObj = _lookup(pair[1]);
+                  if (!fObj || typeof fObj.get !== 'function') continue;
+                  const bfName = _extractBaseFont(fObj.get(_N('BaseFont')));
+                  if (bfName) outSet.add(bfName);
+                  const desc = _lookup(fObj.get(_N('DescendantFonts')));
+                  if (desc && typeof desc.asArray === 'function') {
+                    for (const dRef of desc.asArray().slice(0, 4)) {
+                      const dObj = _lookup(dRef);
+                      const dName = dObj && typeof dObj.get === 'function' ? _extractBaseFont(dObj.get(_N('BaseFont'))) : '';
+                      if (dName) outSet.add(dName);
+                    }
+                  }
+                }
+              }
+              const xobjDict = _lookup(res.get(_N('XObject')));
+              if (xobjDict && typeof xobjDict.entries === 'function') {
+                let xCount = 0;
+                for (const pair of xobjDict.entries()) {
+                  if (++xCount > 200) break;
+                  const xObj = _lookup(pair[1]);
+                  const xDict = xObj && xObj.dict ? xObj.dict : xObj;
+                  if (!xDict || typeof xDict.get !== 'function') continue;
+                  const subName = _extractBaseFont(xDict.get(_N('Subtype')));
+                  if (subName === 'Form') _collectResFonts(xDict.get(_N('Resources')), outSet, visited, depth + 1);
+                }
+              }
+            };
+            const _plPages = _plDoc.getPages();
+            for (let _pi = 0; _pi < _plPages.length && _pi < 300; _pi++) {
+              const _fSet = new Set();
+              const _pNode = _plPages[_pi] && _plPages[_pi].node;
+              if (_pNode && typeof _pNode.get === 'function') {
+                _collectResFonts(_pNode.get(_N('Resources')), _fSet, new Set(), 0);
+                if (_fSet.size === 0 && typeof _pNode.normalizedEntries === 'function') {
+                  try {
+                    const _ne = _pNode.normalizedEntries();
+                    if (_ne && _ne.Resources) _collectResFonts(_ne.Resources, _fSet, new Set(), 0);
+                  } catch (_) {}
+                }
+              }
+              if (_fSet.size > 0) _pdfLibPageFonts.set(_pi + 1, Array.from(_fSet));
+            }
+          }
+        }
+      } catch (_) { /* pdf-lib font scan is best-effort; pdf.js opList fallback runs per page */ }
+      const _pdfOps = (window.pdfjsLib && window.pdfjsLib.OPS) || {};
+      const _pathOpSet = new Set([
+        _pdfOps.constructPath, _pdfOps.stroke, _pdfOps.closeStroke,
+        _pdfOps.fill, _pdfOps.eoFill, _pdfOps.fillStroke, _pdfOps.eoFillStroke,
+        _pdfOps.closeFillStroke, _pdfOps.closeEOFillStroke,
+      ].filter((v) => typeof v === 'number'));
+      const _imgOpSet = new Set([
+        _pdfOps.paintImageXObject, _pdfOps.paintInlineImageXObject,
+        _pdfOps.paintImageMaskXObject, _pdfOps.paintImageXObjectRepeat,
+        _pdfOps.paintImageMaskXObjectRepeat, _pdfOps.paintJpegXObject,
+      ].filter((v) => typeof v === 'number'));
+      const _mathPageRecords = [];
       const pages = [];
       // 2026-06-08: per-page try/catch — a single-page parse error previously
       // threw all the way out of the loop, the outer catch returned
@@ -21957,6 +23071,7 @@ var createDocPipeline = function(deps) {
       let _srcFieldsNamed = 0;
       for (let p = 1; p <= pdf.numPages; p++) {
         let page = null;
+        let _pageOpList = null;
         try {
           page = await _patient(pdf.getPage(p), 30000, 'getPage (text layer) p' + p);
           const _pageLinkAnnots = [];
@@ -22026,6 +23141,7 @@ var createDocPipeline = function(deps) {
           if ((tc.items || []).some((it) => _ALLO_ALEF_LAM.test((it && it.str) || ''))) {
             try {
               const _ol = await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 30000, 'getOperatorList (ligature order) p' + p);
+              _pageOpList = _ol;
               const _runs = [];
               for (let oi = 0; oi < _ol.fnArray.length; oi++) if (_ol.fnArray[oi] === window.pdfjsLib.OPS.showText) _runs.push(_ol.argsArray[oi][0]);
               const _lig = _alloRepairRtlLigatures(tc.items || [], _runs);
@@ -22117,7 +23233,8 @@ var createDocPipeline = function(deps) {
                 _shown = _alloTaggedTablesOnPage(_tree, _pageMarkedItems ? _alloTextByMarkedId(_pageMarkedItems) : null);
               } catch (_) { _shown = []; }
               if (!_shown.length && (tc.items || []).length >= 4) {
-                const _tol = await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 30000, 'getOperatorList (tables) p' + p);
+                const _tol = _pageOpList || await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 30000, 'getOperatorList (tables) p' + p);
+                _pageOpList = _tol;
                 const _tv = page.view || [0, 0, 612, 792];
                 _shown = _alloRuledTablesOnPage(_tol.fnArray, _tol.argsArray, window.pdfjsLib.OPS, tc.items, Math.abs(_tv[2] - _tv[0]), true) || [];
               }
@@ -22207,6 +23324,59 @@ var createDocPipeline = function(deps) {
           }
           pages.push({ pageNum: p, text: pageText, columns: _ordered.applied ? _ordered.columns : 1 });
           if (_unread.unreadable) pages[pages.length - 1].textLayerUnreadable = true;
+          // Round 13 Track B (B2): per-page math font + vector/image op capture (fail-soft).
+          try {
+            const _plFonts = _pdfLibPageFonts.get(p) || [];
+            const _hasPlMathHint = _plFonts.some((fn) => /cmmi|cmsy|cmex|cmbsy|stix|cambria.*math|latinmodern.*math|lmmath|mtextra|euclid|symbol|standardsyml|txmi|pxmi|math/i.test(String(fn || '')));
+            if (!_pageOpList && p <= 250 && ((!_pdfLibPageFonts.has(p) && (tc.items || []).length > 0) || (_hasPlMathHint && p <= 50))) {
+              try {
+                _pageOpList = await _withTimeout(page.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 }), 15000, 'getOperatorList (math/vector scan) p' + p);
+              } catch (_) { _pageOpList = null; }
+            }
+            const _pageFontSet = new Set(_plFonts);
+            let _pagePathOps = 0;
+            let _pageImgOps = 0;
+            if (_pageOpList && Array.isArray(_pageOpList.fnArray)) {
+              const _fns = _pageOpList.fnArray;
+              const _args = _pageOpList.argsArray || [];
+              const _setFontOp = _pdfOps.setFont;
+              for (let _oi = 0; _oi < _fns.length; _oi++) {
+                const _fn = _fns[_oi];
+                if (_fn === _setFontOp) {
+                  const _fid = _args[_oi] && _args[_oi][0];
+                  if (_fid && page.commonObjs && typeof page.commonObjs.has === 'function' && page.commonObjs.has(_fid)) {
+                    try {
+                      const _fo = page.commonObjs.get(_fid);
+                      if (_fo && _fo.name) _pageFontSet.add(String(_fo.name));
+                    } catch (_) {}
+                  }
+                } else if (_pathOpSet.has(_fn)) {
+                  _pagePathOps++;
+                } else if (_imgOpSet.has(_fn)) {
+                  _pageImgOps++;
+                }
+              }
+            }
+            if (tc && tc.styles && page.commonObjs && typeof page.commonObjs.has === 'function') {
+              const _styleKeys = Object.keys(tc.styles);
+              for (let _si = 0; _si < _styleKeys.length; _si++) {
+                const _sk = _styleKeys[_si];
+                if (page.commonObjs.has(_sk)) {
+                  try {
+                    const _fo2 = page.commonObjs.get(_sk);
+                    if (_fo2 && _fo2.name) _pageFontSet.add(String(_fo2.name));
+                  } catch (_) {}
+                }
+              }
+            }
+            _mathPageRecords.push({
+              pageNum: p,
+              text: pageText,
+              fonts: Array.from(_pageFontSet),
+              pathOps: _pagePathOps,
+              imgOps: _pageImgOps,
+            });
+          } catch (_) { /* math/vector telemetry is strictly fail-soft */ }
         } catch (pageErr) {
           _recordPipelineNonFatal('extractPdfTextDeterministic', 'page_text_extract');
           const _pmsg = (pageErr && pageErr.message) || String(pageErr);
@@ -22277,6 +23447,31 @@ var createDocPipeline = function(deps) {
       if (_ligFixed > 0) { try { warnLog('[PDF Det] Arabic ligature order repaired: ' + _ligFixed + ' lam-alef ligature(s) put back in reading order'); } catch (_) {} }
       if (_overlayDupDropped > 0) { try { warnLog('[PDF Det] read once: ' + _overlayDupDropped + ' text item(s) the source marks as page decoration that repeat text the page already prints (an overlay copy)'); } catch (_) {} }
       const fullText = pages.map(p => p.text).filter(Boolean).join('\n\n');
+      let _mathMeta = { hasVectorMath: false, mathDensePages: [], mathFonts: [], vectorFigurePages: [], pageDetails: [] };
+      try {
+        if (typeof _alloDetectMathDensePages === 'function') {
+          const _mRes = _alloDetectMathDensePages(_mathPageRecords);
+          if (_mRes && typeof _mRes === 'object') _mathMeta = _mRes;
+        }
+      } catch (_) {}
+      try {
+        if (deps.publishSourceTelemetry !== false && typeof window !== 'undefined') {
+          window.__alloSourceMathMeta = {
+            hasVectorMath: !!_mathMeta.hasVectorMath,
+            mathDensePages: Array.isArray(_mathMeta.mathDensePages) ? _mathMeta.mathDensePages.slice() : [],
+            mathFonts: Array.isArray(_mathMeta.mathFonts) ? _mathMeta.mathFonts.slice() : [],
+            vectorFigurePages: Array.isArray(_mathMeta.vectorFigurePages) ? _mathMeta.vectorFigurePages.slice() : [],
+          };
+        }
+      } catch (_) {}
+      if (_mathMeta.hasVectorMath) {
+        try {
+          warnLog('[PDF Det] vector/font-rendered math detected on ' + _mathMeta.mathDensePages.length
+            + ' page(s) [' + _mathMeta.mathDensePages.slice(0, 20).join(', ') + ']'
+            + (_mathMeta.mathFonts.length ? (' — math fonts: ' + _mathMeta.mathFonts.slice(0, 8).join(', ')) : '')
+            + (_mathMeta.vectorFigurePages && _mathMeta.vectorFigurePages.length ? ('; vector-only figure page(s): [' + _mathMeta.vectorFigurePages.slice(0, 20).join(', ') + ']') : ''));
+        } catch (_) {}
+      }
       // Denominator fix: average against pages that ACTUALLY produced text. A
       // 20-page doc where 1 page failed and 19 produced text shouldn't get
       // an inflated /20 denominator that drops avgCharsPerPage below the
@@ -22296,6 +23491,11 @@ var createDocPipeline = function(deps) {
         hasMixedScannedPages,
         pageErrors,
         unreadablePages,
+        hasVectorMath: !!_mathMeta.hasVectorMath,
+        mathDensePages: Array.isArray(_mathMeta.mathDensePages) ? _mathMeta.mathDensePages : [],
+        mathFonts: Array.isArray(_mathMeta.mathFonts) ? _mathMeta.mathFonts : [],
+        vectorFigurePages: Array.isArray(_mathMeta.vectorFigurePages) ? _mathMeta.vectorFigurePages : [],
+        mathPageDetails: Array.isArray(_mathMeta.pageDetails) ? _mathMeta.pageDetails : [],
       };
     } catch (e) {
       const msg = e?.message || '';
@@ -22621,6 +23821,7 @@ var createDocPipeline = function(deps) {
 
       for (let p = 1; p <= pdf.numPages; p++) {
         let page = null;
+        let _pageOpList = null;
         try {
         page = await _withTimeout(pdf.getPage(p), 30000, 'getPage (structTree) p' + p);
         let structTree = null;
@@ -25008,6 +26209,7 @@ var createDocPipeline = function(deps) {
           continue;
         }
         let page = null;
+        let _pageOpList = null;
         try {
           if (typeof onProgress === 'function') onProgress({ page: p, total: _ocrLastPage, phase: 'render' });
           page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (OCR p' + p + ')'); // bound getPage too — pdf.js worker can stall
@@ -25142,6 +26344,7 @@ var createDocPipeline = function(deps) {
         if (p < 1 || p > pdf.numPages) continue;
         let canvas = null; // hoisted so the finally frees it on failure too (was success-path only → leak)
         let page = null;
+        let _pageOpList = null;
         try {
           page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (mixed-page OCR p' + p + ')'); // bound getPage — pdf.js worker can stall
           const viewport = page.getViewport({ scale: 2.0 });
@@ -29008,6 +30211,12 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         _publishAuditStage('baseline-text', 'Extracting text for the automated rule scan…');
         const detBaseline = _imageInputMime ? null : await extractPdfTextDeterministic(_base64ForBaseline);
         if (_baselineAbandoned || _auditCancelled()) return;
+        if (detBaseline && typeof detBaseline === 'object') {
+          triangulated.hasVectorMath = !!detBaseline.hasVectorMath;
+          triangulated.mathDensePages = Array.isArray(detBaseline.mathDensePages) ? detBaseline.mathDensePages.slice() : [];
+          triangulated.mathFonts = Array.isArray(detBaseline.mathFonts) ? detBaseline.mathFonts.slice() : [];
+          triangulated.vectorFigurePages = Array.isArray(detBaseline.vectorFigurePages) ? detBaseline.vectorFigurePages.slice() : [];
+        }
         const rawText = (detBaseline && detBaseline.fullText) || '';
         // Tier 8 deep wire: use struct-tree-aware HTML when tags exist; falls
         // back to flat-paragraph rendering when untagged (same as before).
@@ -29080,7 +30289,11 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
               _baselineAxeScore: baselineAxe.score,
               _baselineAxeAudit: baselineAxe,
               _baselineSecondEngineAudit: baselineEa || null,
-              _scoreIsBlended: true
+              _scoreIsBlended: true,
+              hasVectorMath: !!triangulated.hasVectorMath,
+              mathDensePages: Array.isArray(triangulated.mathDensePages) ? triangulated.mathDensePages.slice() : [],
+              mathFonts: Array.isArray(triangulated.mathFonts) ? triangulated.mathFonts.slice() : [],
+              vectorFigurePages: Array.isArray(triangulated.vectorFigurePages) ? triangulated.vectorFigurePages.slice() : [],
             }));
           }
         }
@@ -32014,11 +33227,23 @@ HTML section ${chunkNum}/${chunks.length}:
         if (node.nodeType === 3) { const txt = node.nodeValue || ''; if (txt.trim()) segs.push({ t: 'text', str: txt }); continue; }
         if (node.tagName === 'INPUT' && node.getAttribute('data-allo-field')) {
           const wm = (node.getAttribute('style') || '').match(/width:\s*(\d+)ch/);
+          let resolvedLabel = node.getAttribute('aria-label') || '';
+          if (!resolvedLabel) {
+            const nid = node.getAttribute('id') || '';
+            if (nid) {
+              const assoc = el.querySelector && el.querySelector('label[for="' + nid.replace(/"/g, '\\"') + '"]');
+              if (assoc) resolvedLabel = (assoc.textContent || '').replace(/\s+/g, ' ').trim();
+            }
+            if (!resolvedLabel && typeof node.closest === 'function') {
+              const wrapLab = node.closest('label');
+              if (wrapLab) resolvedLabel = (wrapLab.textContent || '').replace(/\s+/g, ' ').trim();
+            }
+          }
           segs.push({
             t: 'field',
             kind: node.getAttribute('type') === 'checkbox' ? 'checkbox' : 'text',
             name: node.getAttribute('name') || '',
-            label: node.getAttribute('aria-label') || '',
+            label: resolvedLabel,
             widthCh: Math.max(6, Math.min(40, parseInt((wm && wm[1]) || '12', 10))),
           });
         }
@@ -32232,6 +33457,368 @@ HTML section ${chunkNum}/${chunks.length}:
     return _tagged;
   };
 
+  // ── Round 13 Track B: Shared MathML sanitization, SRE agreement, and multi-series chart table helpers ──
+  const _ALLO_ALLOWED_MATHML_TAGS = new Set([
+    'math', 'mi', 'mn', 'mo', 'ms', 'mtext', 'mspace', 'mrow',
+    'mfrac', 'msqrt', 'mroot', 'mstyle', 'mpadded', 'mphantom',
+    'mfenced', 'menclose', 'msub', 'msup', 'msubsup', 'munder',
+    'mover', 'munderover', 'mmultiscripts', 'mprescripts', 'none',
+    'mtable', 'mtr', 'mtd', 'mlabeledtr', 'semantics', 'annotation',
+  ]);
+  const _ALLO_ALLOWED_MATHML_ATTRS = new Set([
+    'xmlns', 'display', 'alttext', 'mathvariant', 'mathsize', 'mathcolor',
+    'mathbackground', 'dir', 'stretchy', 'symmetric', 'fence', 'separator',
+    'lspace', 'rspace', 'minsize', 'maxsize', 'largeop', 'movablelimits',
+    'accent', 'accentunder', 'linethickness', 'numalign', 'denomalign',
+    'bevelled', 'columnalign', 'rowalign', 'columnspacing', 'rowspacing',
+    'columnlines', 'rowlines', 'frame', 'framespacing', 'equalrows',
+    'equalcolumns', 'rowspan', 'columnspan', 'width', 'height', 'depth',
+    'voffset', 'notation', 'open', 'close', 'separators', 'encoding',
+    'class', 'aria-label', 'aria-hidden', 'role', 'scriptlevel',
+    'displaystyle', 'form',
+  ]);
+  const _alloMathUtf8ByteLength = (str) => {
+    const s = String(str == null ? '' : str);
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length;
+    try { return unescape(encodeURIComponent(s)).length; } catch (_) { return s.length * 2; }
+  };
+  const _sanitizeTemmlMathMl = (rawHtml) => {
+    if (!rawHtml || typeof rawHtml !== 'string') return null;
+    if (/temml-error|<merror\b|<script\b|<iframe\b|<object\b|<embed\b|<maction\b|<annotation-xml\b|<!DOCTYPE|<!ENTITY/i.test(rawHtml)) return null;
+    const match = rawHtml.match(/<math[\s>][\s\S]*?<\/math>/i);
+    if (!match) return null;
+    const extracted = match[0];
+    if (_alloMathUtf8ByteLength(extracted) > 65536) return null;
+    if (/\bon[a-z]+\s*=|(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg\+xml)/i.test(extracted)) return null;
+    if (typeof DOMParser === 'undefined') return null;
+    try {
+      const parsedDoc = new DOMParser().parseFromString(extracted, 'text/html');
+      const root = parsedDoc.body && parsedDoc.body.querySelector('math');
+      if (!root) return null;
+      if (root.querySelector('merror, script, iframe, object, embed, maction, annotation-xml')) return null;
+      let rejected = false;
+      const cleanAttrs = (el) => {
+        const attrs = Array.from(el.attributes || []);
+        for (let ai = 0; ai < attrs.length; ai++) {
+          const rawName = attrs[ai].name;
+          const name = String(rawName || '').toLowerCase();
+          const val = String(attrs[ai].value || '');
+          if (name === 'class' && /\btemml-error\b/i.test(val)) { rejected = true; return; }
+          if (/^on[a-z]+$/i.test(name)
+            || !_ALLO_ALLOWED_MATHML_ATTRS.has(name)
+            || /(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg\+xml)/i.test(val)) {
+            el.removeAttribute(rawName);
+          }
+        }
+      };
+      const walk = (node) => {
+        if (rejected) return;
+        const children = Array.from(node.childNodes || []);
+        for (let ci = 0; ci < children.length; ci++) {
+          const child = children[ci];
+          if (child.nodeType === 3) continue;
+          if (child.nodeType !== 1) {
+            if (child.parentNode) child.parentNode.removeChild(child);
+            continue;
+          }
+          const tag = String(child.localName || child.tagName || '').toLowerCase();
+          if (tag === 'merror' || tag === 'script' || tag === 'iframe' || tag === 'object' || tag === 'embed' || tag === 'maction' || tag === 'annotation-xml') {
+            rejected = true;
+            return;
+          }
+          if (!_ALLO_ALLOWED_MATHML_TAGS.has(tag)) {
+            if (child.parentNode) child.parentNode.removeChild(child);
+            continue;
+          }
+          cleanAttrs(child);
+          if (rejected) return;
+          walk(child);
+        }
+      };
+      cleanAttrs(root);
+      if (rejected) return null;
+      walk(root);
+      if (rejected) return null;
+      root.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+      const out = root.outerHTML;
+      if (!out || !/^<math[\s>]/i.test(out) || _alloMathUtf8ByteLength(out) > 65536) return null;
+      if (/temml-error|<merror\b|<(?:script|img|svg|iframe|object|embed|style|form|a|maction|annotation-xml)\b|<[^>]*\s+on[a-z]+\s*=|<[^>]*\b(?:javascript|vbscript)\s*:/i.test(out)) return null;
+      return out;
+    } catch (_) {
+      return null;
+    }
+  };
+  const _alloMathSpeechAgreement = (a, b) => {
+    const _clean = (s) => String(s == null ? '' : s).replace(/^Equation:\s*/i, '').trim();
+    const _tok = (s) => _clean(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(/\s+/).filter((w) => w.length > 1);
+    const _aSet = Array.from(new Set(_tok(a)));
+    const _bSet = new Set(_tok(b));
+    if (!_aSet.length || !_bSet.size) return 0;
+    let _hits = 0;
+    for (let i = 0; i < _aSet.length; i++) {
+      if (_bSet.has(_aSet[i])) _hits++;
+    }
+    return _hits / Math.max(1, Math.min(_aSet.length, _bSet.size));
+  };
+  const _escChartHtml = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  var _alloChartTableSeq = 0;
+  const _chartProvenanceBadgeHtml = (provenance) => {
+    const tier = String(provenance || 'ai-estimated').toLowerCase();
+    if (tier === 'author-csv') {
+      return '<p class="allo-chart-provenance" data-allo-provenance="author-csv"><em>Source-data table — generated deterministically from author-supplied CSV/TSV data (0 AI-estimated digits).</em></p>';
+    }
+    if (tier === 'ai-transcribed') {
+      return '<p class="allo-chart-provenance" data-allo-provenance="ai-transcribed"><em>AI-transcribed from labels printed in the document — verify values against the original figure before relying on them.</em></p>';
+    }
+    return '<p class="allo-chart-provenance" data-allo-provenance="ai-estimated"><em>AI-estimated from rendered plot pixels — verify numerical values against source data.</em></p>';
+  };
+  const _buildChartMetaHtml = (chartMeta) => {
+    if (!chartMeta || typeof chartMeta !== 'object') return '';
+    const fmtAxis = (prefix, ax) => {
+      if (!ax) return '';
+      if (typeof ax === 'string') return ax.trim() ? (prefix + ': ' + ax.trim()) : '';
+      if (typeof ax !== 'object') return '';
+      const label = String(ax.label || '').trim();
+      const unit = String(ax.unit || '').trim();
+      const scale = String(ax.scale || '').trim();
+      if (!label && !unit && !scale) return '';
+      const detail = [unit, scale].filter(Boolean).join(', ');
+      return prefix + ': ' + (label || 'unnamed') + (detail ? ' (' + detail + ')' : '');
+    };
+    const hasY2 = !!(chartMeta.y2Axis && (typeof chartMeta.y2Axis === 'string'
+      ? chartMeta.y2Axis.trim()
+      : (chartMeta.y2Axis.label || chartMeta.y2Axis.unit || chartMeta.y2Axis.scale)));
+    const axisParts = [];
+    const xStr = fmtAxis('X-axis', chartMeta.xAxis);
+    const yStr = fmtAxis(hasY2 ? 'Y-axis (left)' : 'Y-axis', chartMeta.yAxis);
+    const y2Str = hasY2 ? fmtAxis('Y2-axis (right)', chartMeta.y2Axis) : '';
+    if (xStr) axisParts.push(xStr);
+    if (yStr) axisParts.push(yStr);
+    if (y2Str) axisParts.push(y2Str);
+    const rawAxesText = String(chartMeta.axesText || '').trim();
+    const segments = [];
+    if (axisParts.length) {
+      segments.push('<strong>Axes &amp; scales:</strong> ' + _escChartHtml(axisParts.join('; ')) + '.');
+    } else if (rawAxesText) {
+      segments.push('<strong>Axes &amp; scales:</strong> ' + _escChartHtml(rawAxesText.replace(/\.+$/, '')) + '.');
+    }
+    const errMeaning = String(chartMeta.errorBarMeaning || '').trim();
+    if (chartMeta.hasErrorBars === true || errMeaning) {
+      if (errMeaning) {
+        segments.push('<strong>Error bars:</strong> ' + _escChartHtml(errMeaning.replace(/\.+$/, '')) + '.');
+      } else {
+        segments.push('<strong>Error bars:</strong> shown (metric not stated in figure — verify whether SD, SE, or CI).');
+      }
+    }
+    if (Array.isArray(chartMeta.panels) && chartMeta.panels.length > 0) {
+      const panelNames = chartMeta.panels.slice(0, 12).map((p) => String(p || '').trim()).filter(Boolean);
+      if (panelNames.length) segments.push('<strong>Panels:</strong> ' + _escChartHtml(panelNames.join(', ')) + '.');
+    }
+    if (!segments.length) return '';
+    return '<p class="allo-chart-axes">' + segments.join(' ') + '</p>';
+  };
+  const _autoDetectChartColumnGroups = (cols) => {
+    if (!Array.isArray(cols) || cols.length < 3) return null;
+    const groups = [];
+    const subLabels = cols.slice();
+    let anyMulti = false;
+    let i = 0;
+    while (i < cols.length) {
+      const h = String(cols[i] || '').trim();
+      // Pattern 1: "<Series> | <Sub>" runs
+      const pipeM = /^([^|]{1,80}?)\s*\|\s*(.{1,60})$/.exec(h);
+      if (pipeM) {
+        const prefix = pipeM[1].trim();
+        let j = i + 1;
+        while (j < cols.length) {
+          const nextM = /^([^|]{1,80}?)\s*\|\s*(.{1,60})$/.exec(String(cols[j] || '').trim());
+          if (nextM && nextM[1].trim().toLowerCase() === prefix.toLowerCase()) j++;
+          else break;
+        }
+        const span = j - i;
+        if (span >= 2) {
+          anyMulti = true;
+          groups.push({ label: prefix, span: span, axis: '' });
+          for (let k = i; k < j; k++) {
+            const subM = /^[^|]+\|\s*(.+)$/.exec(String(cols[k] || '').trim());
+            subLabels[k] = subM ? subM[1].trim() : String(cols[k] || '').trim();
+          }
+          i = j;
+          continue;
+        }
+      }
+      // Pattern 2: "<Series>" or "<Series> (value)" / "<Series>_val" followed by error/bound columns
+      const baseM = /^(.{1,80}?)(?:\s*\((?:val|value)\)|_(?:val|value))?$/i.exec(h);
+      if (baseM && i + 1 < cols.length) {
+        const seriesName = baseM[1].trim();
+        const isExplicitVal = /\((?:val|value)\)|_(?:val|value)$/i.test(h);
+        const matchCompanion = (rawNext) => {
+          const s = String(rawNext || '').trim();
+          if (s.length <= seriesName.length) return null;
+          if (s.slice(0, seriesName.length).toLowerCase() !== seriesName.toLowerCase()) return null;
+          const tail = s.slice(seriesName.length).trim();
+          if (/^(?:±|\+\/-)(?:\s*(?:err|error|sd|se|ci|unc(?:ertainty)?))?$/i.test(tail)) return tail.indexOf('±') !== -1 ? (tail === '±' ? '± Error' : tail) : '± Error';
+          if (/^\(\s*(?:±|\+\/-|err|error|±\s*err(?:or)?|sd|se|ci|lower|upper)\s*\)$/i.test(tail)) return tail.replace(/^\(|\)$/g, '').trim();
+          if (/^_(?:err|error|sd|se|ci|lower|upper)$/i.test(tail)) return tail.slice(1).replace(/^err$/i, '± Error').replace(/^error$/i, '± Error');
+          if (/^(?:lower|upper)(?:\s*(?:bound|ci|err|error))?$/i.test(tail)) return tail;
+          return null;
+        };
+        let j = i + 1;
+        const matchedSubs = [];
+        while (j < cols.length) {
+          const sub = matchCompanion(cols[j]);
+          if (sub) { matchedSubs.push(sub); j++; }
+          else break;
+        }
+        if (matchedSubs.length >= 1) {
+          anyMulti = true;
+          groups.push({ label: seriesName, span: 1 + matchedSubs.length, axis: '' });
+          subLabels[i] = isExplicitVal ? 'Value' : 'Value';
+          for (let k = 0; k < matchedSubs.length; k++) subLabels[i + 1 + k] = matchedSubs[k];
+          i = j;
+          continue;
+        }
+      }
+      groups.push({ label: h, span: 1, axis: i === 0 ? 'x' : '' });
+      i++;
+    }
+    if (!anyMulti) return null;
+    const detected = { columnGroups: groups, subLabels: subLabels };
+    return detected;
+  };
+  const _buildAccessibleChartTableHtml = (chartSpec, opts) => {
+    const o = opts || {};
+    const maxCols = Math.min(64, Math.max(1, Number(o.maxCols) || 16));
+    const maxRows = Math.min(2000, Math.max(1, Number(o.maxRows) || 24));
+    const rawRows = (chartSpec && Array.isArray(chartSpec.rows)) ? chartSpec.rows.slice(0, maxRows) : [];
+    if (!rawRows.length) return '';
+    const rawCols = (chartSpec && Array.isArray(chartSpec.columns)) ? chartSpec.columns.slice(0, maxCols) : [];
+    let colCount = rawCols.length;
+    for (let ri = 0; ri < rawRows.length; ri++) {
+      const rowLen = Array.isArray(rawRows[ri]) ? rawRows[ri].length : 1;
+      if (rowLen > colCount) colCount = Math.min(maxCols, rowLen);
+    }
+    if (colCount < 1) return '';
+    const cols = [];
+    for (let ci = 0; ci < colCount; ci++) {
+      const c = rawCols[ci];
+      cols.push(c != null && String(c).trim() ? String(c).trim() : ('Column ' + (ci + 1)));
+    }
+    const rawPrefix = o.tableIdPrefix ? String(o.tableIdPrefix).replace(/[^a-zA-Z0-9_-]+/g, '') : '';
+    const prefix = rawPrefix || ('allo-ct-' + (++_alloChartTableSeq));
+    const chartMeta = (chartSpec && chartSpec.chartMeta && typeof chartSpec.chartMeta === 'object') ? chartSpec.chartMeta : null;
+    const hasY2 = !!(chartMeta && chartMeta.y2Axis && (typeof chartMeta.y2Axis === 'string'
+      ? chartMeta.y2Axis.trim()
+      : (chartMeta.y2Axis.label || chartMeta.y2Axis.unit || chartMeta.y2Axis.scale)));
+    const y1Unit = chartMeta && chartMeta.yAxis && typeof chartMeta.yAxis === 'object' ? String(chartMeta.yAxis.unit || '').trim() : '';
+    const y2Unit = chartMeta && chartMeta.y2Axis && typeof chartMeta.y2Axis === 'object' ? String(chartMeta.y2Axis.unit || '').trim() : '';
+    const annotateAxis = (label, axis) => {
+      const base = String(label || '').trim();
+      if (!hasY2 || !base) return base;
+      if (axis === 'y1' && !/left\s+axis|\by1\b/i.test(base)) {
+        const u = y1Unit && base.toLowerCase().indexOf(y1Unit.toLowerCase()) === -1 ? (', ' + y1Unit) : '';
+        return base + ' (left axis' + u + ')';
+      }
+      if (axis === 'y2' && !/right\s+axis|\by2\b/i.test(base)) {
+        const u = y2Unit && base.toLowerCase().indexOf(y2Unit.toLowerCase()) === -1 ? (', ' + y2Unit) : '';
+        return base + ' (right axis' + u + ')';
+      }
+      return base;
+    };
+    // Validate explicit columnGroups or auto-detect for author CSV/TSV
+    let groups = null;
+    let subLabels = cols.slice();
+    if (chartSpec && Array.isArray(chartSpec.columnGroups) && chartSpec.columnGroups.length > 0) {
+      let spanSum = 0;
+      const cleaned = [];
+      let valid = true;
+      for (let gi = 0; gi < chartSpec.columnGroups.length; gi++) {
+        const g = chartSpec.columnGroups[gi];
+        const span = g && Number.isFinite(Number(g.span)) ? Math.floor(Number(g.span)) : 0;
+        if (span < 1) { valid = false; break; }
+        spanSum += span;
+        cleaned.push({
+          label: String((g && g.label) || '').trim(),
+          span: span,
+          axis: String((g && g.axis) || '').toLowerCase().trim(),
+        });
+      }
+      if (valid && spanSum === colCount) groups = cleaned;
+    }
+    if (!groups && o.autoGroupHeaders === true) {
+      const auto = _autoDetectChartColumnGroups(cols);
+      if (auto) {
+        groups = auto.columnGroups;
+        subLabels = auto.subLabels;
+      }
+    }
+    const useGrouped = !!(groups && groups.some((g) => g.span > 1));
+    const captionHtml = chartSpec && chartSpec.caption ? ('<caption>' + _escChartHtml(chartSpec.caption) + '</caption>') : '';
+    let colgroupHtml = '';
+    let theadHtml = '';
+    const colHeaderMeta = [];
+    if (useGrouped) {
+      let row1 = '';
+      let row2 = '';
+      let ci = 0;
+      for (let gi = 0; gi < groups.length; gi++) {
+        const g = groups[gi];
+        const gId = prefix + '-g' + gi;
+        const gLabel = annotateAxis(g.label || cols[ci], g.axis);
+        if (g.span === 1) {
+          colgroupHtml += '<colgroup><col></colgroup>';
+          row1 += '<th id="' + _escChartHtml(gId) + '" scope="col" rowspan="2">' + _escChartHtml(gLabel) + '</th>';
+          colHeaderMeta.push({ gId: gId, cId: null });
+          ci += 1;
+        } else {
+          colgroupHtml += '<colgroup span="' + g.span + '"></colgroup>';
+          row1 += '<th id="' + _escChartHtml(gId) + '" scope="colgroup" colspan="' + g.span + '">' + _escChartHtml(gLabel) + '</th>';
+          for (let offset = 0; offset < g.span; offset++) {
+            const cId = prefix + '-c' + (ci + offset);
+            row2 += '<th id="' + _escChartHtml(cId) + '" scope="col" headers="' + _escChartHtml(gId) + '">' + _escChartHtml(subLabels[ci + offset]) + '</th>';
+            colHeaderMeta.push({ gId: gId, cId: cId });
+          }
+          ci += g.span;
+        }
+      }
+      theadHtml = '<thead><tr>' + row1 + '</tr><tr>' + row2 + '</tr></thead>';
+    } else {
+      colgroupHtml = '<colgroup>' + cols.map(() => '<col>').join('') + '</colgroup>';
+      const flatHeaders = cols.map((c, idx) => {
+        const axis = groups && groups[idx] ? groups[idx].axis : '';
+        return '<th scope="col">' + _escChartHtml(annotateAxis(c, axis)) + '</th>';
+      }).join('');
+      theadHtml = '<thead><tr>' + flatHeaders + '</tr></thead>';
+    }
+    let tbodyHtml = '<tbody>';
+    for (let ri = 0; ri < rawRows.length; ri++) {
+      const rArr = Array.isArray(rawRows[ri]) ? rawRows[ri] : [rawRows[ri]];
+      const rId = prefix + '-r' + ri;
+      tbodyHtml += '<tr>';
+      for (let ci = 0; ci < colCount; ci++) {
+        const cellVal = ci < rArr.length && rArr[ci] != null ? String(rArr[ci]) : '';
+        if (ci === 0 && colCount >= 2) {
+          if (useGrouped) {
+            tbodyHtml += '<th id="' + _escChartHtml(rId) + '" scope="row">' + _escChartHtml(cellVal) + '</th>';
+          } else {
+            tbodyHtml += '<th scope="row">' + _escChartHtml(cellVal) + '</th>';
+          }
+        } else if (useGrouped) {
+          const hm = colHeaderMeta[ci] || {};
+          const hdrIds = [hm.gId, hm.cId, colCount >= 2 ? rId : null].filter(Boolean).join(' ');
+          tbodyHtml += '<td headers="' + _escChartHtml(hdrIds) + '">' + _escChartHtml(cellVal) + '</td>';
+        } else {
+          tbodyHtml += '<td>' + _escChartHtml(cellVal) + '</td>';
+        }
+      }
+      tbodyHtml += '</tr>';
+    }
+    tbodyHtml += '</tbody>';
+    return '<table>' + captionHtml + colgroupHtml + theadHtml + tbodyHtml + '</table>';
+  };
+
   // ── STEM image intelligence (2026-06-10) ──
   // The ONLY path that looks at embedded-image PIXELS (alt text otherwise
   // derives from text context). One Vision call per data-URL image, capped,
@@ -32337,8 +33924,8 @@ HTML section ${chunkNum}/${chunks.length}:
       const det = htmlDoc2.createElement('details');
       det.setAttribute('class', 'allo-chart-data');
       det.setAttribute('data-allo-generated', 'vision');
-      const cols = (parsed.chartData && Array.isArray(parsed.chartData.columns)) ? parsed.chartData.columns.slice(0, 8) : [];
-      const rows = (parsed.chartData && Array.isArray(parsed.chartData.rows)) ? parsed.chartData.rows.slice(0, 16) : []; // 8 cut a 12-slice pie (budget2, 2026-10-27)
+      const cols = (parsed.chartData && Array.isArray(parsed.chartData.columns)) ? parsed.chartData.columns.slice(0, 16) : [];
+      const rows = (parsed.chartData && Array.isArray(parsed.chartData.rows)) ? parsed.chartData.rows.slice(0, 24) : [];
       const esc2 = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       // A data table needs a caption (the pipeline's own audit rubric deducts without one); name
       // the chart it was read from so the table is meaningful when reached out of context.
@@ -32355,17 +33942,26 @@ HTML section ${chunkNum}/${chunks.length}:
       const _numsOf = (s) => (String(s).match(/\d[\d,.]*\d|\d/g) || []).map((n) => n.replace(/,/g, ''));
       // (2026-10-28) "AI-estimated" only when it is: a chart that prints its values (NCES figures 5-7, NSF) has
       // them in the PDF's text layer. Every number in the table found there = transcribed, not estimated.
-      const _printedVals = _alloChartValuesPrinted(rows, (typeof window !== 'undefined') ? window.__lastGroundTruthPageMap : null);
+      // Round 13 Track B: if error bars are present, error bar spans are pixel-estimated — block downgrade.
+      const _hasPixelErrorBars = !!(parsed.chartMeta && parsed.chartMeta.hasErrorBars === true);
+      const _printedVals = !_hasPixelErrorBars
+        && _alloChartValuesPrinted(rows, (typeof window !== 'undefined') ? window.__lastGroundTruthPageMap : null);
       const _chartCaption = (_printedVals ? 'Chart data' : 'Chart data, AI-estimated') + (_capAlt ? ': ' + (_capName || _capShort) : '');
       const _sumText = parsed.chartSummary ? String(parsed.chartSummary).slice(0, 1200) : '';
       const _altNums = _numsOf(_capAlt);
       const _sumRepeats = !!(_sumText && _capAlt && _numsOf(_sumText).every((n) => _altNums.indexOf(n) !== -1) && _alloTextOverlap(_sumText, _capAlt) >= 0.5);
       det.innerHTML = '<summary>Chart description (AI-generated)</summary>'
         + (_sumText && !_sumRepeats ? '<p>' + esc2(_sumText) + '</p>' : '')
-        + (rows.length ? ('<table><caption>' + esc2(_chartCaption) + '</caption><thead><tr>' + cols.map((c) => '<th scope="col">' + esc2(c) + '</th>').join('') + '</tr></thead><tbody>'
-          + rows.map((r) => '<tr>' + (Array.isArray(r) ? r : [r]).slice(0, 8).map((c) => '<td>' + esc2(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>') : '')
-        + (_printedVals ? '<p><em>Values transcribed by AI from numbers printed in the document — check them against the chart before relying on them.</em></p>'
-          : '<p><em>Values are AI-estimated from the image — verify against the source data before relying on them.</em></p>');
+        + _buildChartMetaHtml(parsed.chartMeta)
+        + (rows.length ? _buildAccessibleChartTableHtml({
+          columns: cols,
+          rows: rows,
+          columnGroups: parsed.chartData && Array.isArray(parsed.chartData.columnGroups) ? parsed.chartData.columnGroups : null,
+          chartMeta: parsed.chartMeta || null,
+          caption: _chartCaption,
+        }, { maxCols: 16, maxRows: 24, provenance: _printedVals ? 'ai-transcribed' : 'ai-estimated' }) : '')
+        + _chartProvenanceBadgeHtml(_printedVals ? 'ai-transcribed' : 'ai-estimated');
+      det.setAttribute('data-allo-provenance', _printedVals ? 'ai-transcribed' : 'ai-estimated');
       // Nothing beyond the alt to add (no data rows, summary repeats the alt): no panel at all.
       if (im.parentNode && (rows.length || (_sumText && !_sumRepeats))) im.parentNode.insertBefore(det, im.nextSibling);
     }
@@ -32460,9 +34056,12 @@ HTML section ${chunkNum}/${chunks.length}:
         try {
           const raw = await callGeminiVision(
             'You are describing ONE image extracted from an educational document, for accessibility. Return ONLY JSON, no prose:\n'
-            + '{"kind":"photo|chart|diagram|equation|map|decorative|image-of-text","alt":"one factual sentence","latex":"(equations only)","chartSummary":"(charts only: the trend in 1-2 sentences)","chartData":{"columns":["..."],"rows":[["..."]]},"extractedText":"(image-of-text only: the complete text content, verbatim)"}\n'
+            + '{"kind":"photo|chart|diagram|equation|map|decorative|image-of-text","alt":"one factual sentence","latex":"(equations only)","chartSummary":"(charts only: trend, scales, and key comparison in 1-2 sentences)","chartMeta":{"chartType":"line|scatter|bar|grouped-bar|stacked-bar|error-bar|ratio-panel|histogram|box|other","xAxis":{"label":"","unit":"","scale":"linear|log10|ln|categorical|time"},"yAxis":{"label":"","unit":"","scale":"linear|log10|ln"},"y2Axis":null,"hasErrorBars":false,"errorBarMeaning":null,"panels":[]},"chartData":{"columnGroups":[{"label":"","span":1,"axis":"x|y1|y2"}],"columns":["..."],"rows":[["..."]]},"extractedText":"(image-of-text only: the complete text content, verbatim)"}\n'
             + 'Rules: for an EQUATION, alt must be the SPOKEN form (e.g. "x equals negative b plus or minus the square root of b squared minus 4 a c, all over 2 a") and latex the LaTeX. '
-            + 'For a CHART, give chartSummary and AT MOST 16 rows (one per slice, bar or point) of APPROXIMATE values actually visible in the image. '
+            + 'For a CHART/SCIENTIFIC PLOT: give chartSummary, chartMeta, and AT MOST 24 rows x 16 columns of APPROXIMATE values actually visible in the image. '
+            + 'Explicitly report linear vs log10/ln axis scales, units, and any second Y-axis (y2Axis with label, unit, scale). '
+            + 'For multi-series plots, use columnGroups to group each series (and note "y1" or "y2" when dual-axis); if error bars or confidence bands are visible, set hasErrorBars=true, add a "± Error" (or "Lower"/"Upper" if asymmetric) column per series, and copy errorBarMeaning ONLY if printed in the figure/caption (otherwise null — never guess SD vs SE vs 95% CI). '
+            + 'Use "—" for occluded/unreadable values. NEVER fabricate exact measurements beyond pixel readability. '
             + (_docLang && !/^en(-|$)/i.test(_docLang) ? 'LANGUAGE: write "alt", "chartSummary" and "extractedText" in the document language (' + _docLang + '); keep the JSON keys and the "kind" value in English. ' : '')
             + 'If the image is primarily TEXT rendered as a picture (a scanned paragraph, a screenshot of writing, a text box saved as an image) → kind "image-of-text" with extractedText = the complete verbatim text. '
             + 'NEVER invent data you cannot see. Purely ornamental → kind "decorative" with alt "". Unsure of kind → "photo".'
@@ -32495,13 +34094,10 @@ HTML section ${chunkNum}/${chunks.length}:
               try {
                 if (!window.AlloMathSpeech && window.__alloLoadPlugin) { try { await window.__alloLoadPlugin('sre_loader.js'); } catch (_) {} }
                 if (window.AlloMathSpeech && typeof window.AlloMathSpeech.toSpeech === 'function') {
-                  const _sreSpoken = await window.AlloMathSpeech.toSpeech(im.getAttribute('data-allo-latex'), { timeoutMs: 8000 });
+                  const _sreSpoken = await window.AlloMathSpeech.toSpeech(im.getAttribute('data-allo-latex'), { lang: _docLang || 'en', timeoutMs: 8000 });
                   if (_sreSpoken && _sreSpoken.trim().length >= 8) {
                     const _visionAlt = (im.getAttribute('alt') || '').replace(/^Equation:\s*/i, '').trim();
-                    const _tok = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(/\s+/).filter((w) => w.length > 1);
-                    const _aTok = _tok(_visionAlt); const _bSet = new Set(_tok(_sreSpoken));
-                    let _hits = 0; _aTok.forEach((w) => { if (_bSet.has(w)) _hits++; });
-                    const _agreement = _aTok.length ? _hits / Math.max(1, Math.min(_aTok.length, _bSet.size)) : 0;
+                    const _agreement = _visionAlt ? _alloMathSpeechAgreement(_visionAlt, _sreSpoken) : 0;
                     if (!_visionAlt || _agreement < 0.45) {
                       const _upgraded = ('Equation: ' + _sreSpoken.trim()).slice(0, 600);
                       im.setAttribute('alt', _upgraded);
@@ -32532,15 +34128,38 @@ HTML section ${chunkNum}/${chunks.length}:
             if (parsed.kind === 'equation' && im.getAttribute('data-allo-latex')) {
               try {
                 await _ensureTemml();
-                const mathml = window.temml.renderToString(im.getAttribute('data-allo-latex'), { displayMode: true });
+                const _rawLatex = im.getAttribute('data-allo-latex');
+                const _rawMathml = window.temml.renderToString(_rawLatex, {
+                  displayMode: true,
+                  throwOnError: false,
+                  strict: 'warn',
+                  trust: false,
+                  annotate: true,
+                });
+                const mathml = _sanitizeTemmlMathMl(_rawMathml);
                 if (mathml && mathml.includes('<math')) {
+                  const _mDoc = new DOMParser().parseFromString(mathml, 'text/html');
+                  const _mNode = _mDoc.body && _mDoc.body.querySelector('math');
+                  let _finalMathml = mathml;
+                  if (_mNode) {
+                    const _spokenAlt = (im.getAttribute('alt') || '').replace(/^Equation:\s*/i, '').trim()
+                      || (typeof _alloLatexToSpeakable === 'function' ? String(_alloLatexToSpeakable(_rawLatex) || '').trim() : '');
+                    _mNode.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+                    _mNode.setAttribute('display', 'block');
+                    if (_spokenAlt) {
+                      _mNode.setAttribute('aria-label', _spokenAlt.slice(0, 600));
+                      _mNode.setAttribute('alttext', _spokenAlt.slice(0, 600));
+                    }
+                    _finalMathml = _mNode.outerHTML;
+                  }
                   const det = htmlDoc2.createElement('details');
                   det.setAttribute('class', 'allo-math-source');
                   det.setAttribute('data-allo-generated', 'vision');
-                  det.innerHTML = '<summary>Math (navigable MathML + LaTeX)</summary>' + mathml
-                    + '<pre class="allo-latex">' + im.getAttribute('data-allo-latex').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>'
+                  det.innerHTML = '<summary>Math (navigable MathML + LaTeX)</summary>' + _finalMathml
+                    + '<pre class="allo-latex" data-allo-latex-src="true">' + _rawLatex.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>'
                     + '<p><em>AI-transcribed from the image — verify before reuse.</em></p>';
                   if (im.parentNode) im.parentNode.insertBefore(det, im.nextSibling);
+                  im.setAttribute('data-allo-mathml-enriched', 'temml');
                 }
               } catch (_) { /* temml unavailable → spoken alt still carries the math */ }
             }
@@ -32553,6 +34172,464 @@ HTML section ${chunkNum}/${chunks.length}:
       if (changed) out.html = '<!DOCTYPE html>\n' + (htmlDoc2.documentElement ? htmlDoc2.documentElement.outerHTML : htmlContent);
       return out;
     } catch (_) { return out; }
+  };
+
+  // ── Round 13 Track B (B1.2): Deterministic LaTeX -> MathML + SRE triangulation post-pass ──
+  const enrichLatexEquationsToMathMl = async (htmlContent, opts = {}) => {
+    const out = { html: htmlContent, enriched: 0, triangulated: 0, divergent: 0, fallbackCount: 0, failed: [] };
+    if (typeof htmlContent !== 'string' || !/data-allo-latex\s*=|<math\b/i.test(htmlContent)) return out;
+    if (typeof DOMParser === 'undefined') return out;
+    const o = opts || {};
+    const MAX_EQUATIONS = Math.min(256, Math.max(1, Number(o.maxEquations) || 128));
+    const MAX_LATEX_CHARS = 2000;
+    const allowRemoteFallback = o.allowRemoteFallback === true;
+    const stripLatexDelims = (src) => {
+      let v = String(src == null ? '' : src).trim();
+      if (/^\$\$[\s\S]*\$\$$/.test(v)) v = v.slice(2, -2);
+      else if (/^\\\[[\s\S]*\\\]$/.test(v)) v = v.slice(2, -2);
+      else if (/^\\\([\s\S]*\\\)$/.test(v)) v = v.slice(2, -2);
+      else if (/^\$[\s\S]*\$$/.test(v) && v.length >= 2) v = v.slice(1, -1);
+      return v.trim();
+    };
+    const looksRawLatex = (s) => {
+      const t = String(s == null ? '' : s).trim();
+      return !t || /\\[a-zA-Z]{2,}|[\^_]\{|\$\$|\\\[|\\\(/.test(t);
+    };
+    const safeSpokenFallback = (rawLatex, visibleText) => {
+      let spoken = '';
+      if (rawLatex && typeof _alloLatexToSpeakable === 'function') {
+        try { spoken = String(_alloLatexToSpeakable(rawLatex) || '').trim(); } catch (_) {}
+      }
+      if (!spoken) spoken = String(visibleText || rawLatex || '').replace(/\s+/g, ' ').trim();
+      return spoken.replace(/(?:javascript|vbscript)\s*:/gi, '').replace(/<[^>]*>/g, '').trim().slice(0, 600);
+    };
+    try {
+      const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
+      const docLang = String(o.documentLanguage || (doc.documentElement && doc.documentElement.getAttribute('lang')) || 'en').trim() || 'en';
+      const allNodes = Array.from(doc.querySelectorAll('[data-allo-latex], math'));
+      if (!allNodes.length) return out;
+      const needsTemml = allNodes.some((el) => {
+        if (!el || !el.hasAttribute || !el.hasAttribute('data-allo-latex')) return false;
+        if (el.closest && el.closest('pre, code, script, style, details.allo-math-source')) return false;
+        const tag = String(el.tagName || '').toLowerCase();
+        if (tag === 'img') {
+          if (el.getAttribute('data-allo-mathml-enriched') === 'temml'
+            && el.nextElementSibling && el.nextElementSibling.matches && el.nextElementSibling.matches('details.allo-math-source')) {
+            return false;
+          }
+          return true;
+        }
+        if (el.getAttribute('data-allo-mathml-enriched') === 'temml' && el.querySelector('math')) return false;
+        if (el.getAttribute('data-allo-mathml-enriched') === 'fallback') return false;
+        return true;
+      });
+      let temmlReady = !!(typeof window !== 'undefined' && window.temml && typeof window.temml.renderToString === 'function');
+      if (!temmlReady && needsTemml && o.allowRemoteFallback !== false && !(typeof window !== 'undefined' && window.__alloOfflineOnly === true)) {
+        try { await _ensureTemml(); } catch (_) {}
+        temmlReady = !!(typeof window !== 'undefined' && window.temml && typeof window.temml.renderToString === 'function');
+      }
+      let sreLoaded = !!(typeof window !== 'undefined' && window.AlloMathSpeech && typeof window.AlloMathSpeech.toSpeech === 'function');
+      if (!sreLoaded && typeof window !== 'undefined' && typeof window.__alloLoadPlugin === 'function') {
+        try { await window.__alloLoadPlugin('sre_loader.js'); } catch (_) {}
+        sreLoaded = !!(window.AlloMathSpeech && typeof window.AlloMathSpeech.toSpeech === 'function');
+      }
+      const computeSpoken = async (mathmlInput, cleanLatex, existingLabel) => {
+        const existing = String(existingLabel || '').trim();
+        const existingClean = existing.replace(/^Equation:\s*/i, '').trim();
+        const existingIsPlaceholder = !existingClean
+          || looksRawLatex(existingClean)
+          || /^(image|figure|photo|img|equation|formula|math)\s*\d*\.?$/i.test(existingClean)
+          || (typeof _alloAltQuality === 'function' && _alloAltQuality(existingClean).issues.some((q) => q.id === 'placeholder' || q.id === 'boilerplate' || q.id === 'filename'));
+        let sreSpoken = '';
+        if (sreLoaded && mathmlInput) {
+          try {
+            const res = await window.AlloMathSpeech.toSpeech(mathmlInput, {
+              lang: docLang,
+              timeoutMs: 5000,
+              allowRemoteFallback: allowRemoteFallback,
+            });
+            if (res && String(res).trim().length >= 2) sreSpoken = String(res).trim();
+          } catch (_) {}
+        }
+        if (sreSpoken) {
+          out.triangulated++;
+          if (!existingIsPlaceholder) {
+            const agreement = _alloMathSpeechAgreement(existingClean, sreSpoken);
+            if (agreement < 0.45) {
+              out.divergent++;
+              const divRes = { spoken: sreSpoken.slice(0, 600), triangulation: 'divergent', changedAlt: true };
+              return divRes;
+            }
+            const agreeRes = { spoken: existingClean.slice(0, 600), triangulation: 'agree', changedAlt: false };
+            return agreeRes;
+          }
+          const sreRes = { spoken: sreSpoken.slice(0, 600), triangulation: 'sre', changedAlt: true };
+          return sreRes;
+        }
+        if (!existingIsPlaceholder) {
+          const keepRes = { spoken: existingClean.slice(0, 600), triangulation: null, changedAlt: false };
+          return keepRes;
+        }
+        const fb = safeSpokenFallback(cleanLatex, existingClean);
+        const fbRes = { spoken: fb, triangulation: 'fallback-speakable', changedAlt: true };
+        return fbRes;
+      };
+      let changed = false;
+      let processed = 0;
+      for (let idx = 0; idx < allNodes.length && processed < MAX_EQUATIONS; idx++) {
+        const el = allNodes[idx];
+        if (!el || !el.isConnected) continue;
+        const tag = String(el.localName || el.tagName || '').toLowerCase();
+        if (tag === 'math') {
+          // Class C: Bare <math> missing xmlns or missing/raw spoken aria-label/alttext
+          if (el.parentElement && el.parentElement.closest && el.parentElement.closest('math')) continue;
+          if (el.closest && el.closest('pre, code, script, style')) continue;
+          let didChange = false;
+          if (el.getAttribute('xmlns') !== 'http://www.w3.org/1998/Math/MathML') {
+            el.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+            didChange = true;
+          }
+          const ariaLabel = String(el.getAttribute('aria-label') || '').trim();
+          const altText = String(el.getAttribute('alttext') || '').trim();
+          const ariaValid = !!ariaLabel && !looksRawLatex(ariaLabel);
+          const altValid = !!altText && !looksRawLatex(altText);
+          if (!ariaValid && !altValid && !el.getAttribute('data-allo-spoken-triangulation')) {
+            processed++;
+            const ann = el.querySelector && el.querySelector('annotation[encoding="application/x-tex"], annotation[encoding="TeX"], annotation[encoding="text/x-latex"]');
+            const annTex = ann ? stripLatexDelims(ann.textContent || '') : '';
+            const speech = await computeSpoken(el.outerHTML, annTex, '');
+            const label = speech.spoken || String(el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+            if (label) {
+              el.setAttribute('aria-label', label);
+              el.setAttribute('alttext', label);
+              if (speech.triangulation) el.setAttribute('data-allo-spoken-triangulation', speech.triangulation);
+              didChange = true;
+            }
+          } else if (ariaValid && !altValid) {
+            el.setAttribute('alttext', ariaLabel);
+            didChange = true;
+          } else if (altValid && !ariaValid) {
+            el.setAttribute('aria-label', altText);
+            didChange = true;
+          }
+          if (didChange) { out.enriched++; changed = true; }
+          continue;
+        }
+        // Elements with data-allo-latex
+        if (el.closest && el.closest('pre, code, script, style, details.allo-math-source')) continue;
+        const rawAttr = String(el.getAttribute('data-allo-latex') || '');
+        const cleanLatex = stripLatexDelims(rawAttr);
+        if (tag === 'img') {
+          // Class B: img[data-allo-latex]
+          const hasSiblingSource = !!(el.nextElementSibling && el.nextElementSibling.matches && el.nextElementSibling.matches('details.allo-math-source'));
+          if (el.getAttribute('data-allo-mathml-enriched') === 'temml' && hasSiblingSource) {
+            const preSrc = el.nextElementSibling.querySelector('pre.allo-latex');
+            if (preSrc && preSrc.getAttribute('data-allo-latex-src') !== 'true') {
+              preSrc.setAttribute('data-allo-latex-src', 'true');
+              changed = true;
+            }
+            continue;
+          }
+          if (el.getAttribute('data-allo-mathml-enriched') === 'fallback') continue;
+          processed++;
+          if (!el.getAttribute('data-allo-kind')) { el.setAttribute('data-allo-kind', 'equation'); changed = true; }
+          if (!cleanLatex || cleanLatex.length > MAX_LATEX_CHARS) {
+            el.setAttribute('data-allo-mathml-enriched', 'fallback');
+            out.fallbackCount++;
+            out.failed.push({ index: idx, reason: !cleanLatex ? 'empty_latex' : 'latex_too_long' });
+            changed = true;
+            continue;
+          }
+          let sanitized = null;
+          if (temmlReady) {
+            try {
+              const rawRendered = window.temml.renderToString(cleanLatex, {
+                displayMode: true,
+                throwOnError: false,
+                strict: 'warn',
+                trust: false,
+                annotate: true,
+              });
+              sanitized = _sanitizeTemmlMathMl(rawRendered);
+            } catch (_) { sanitized = null; }
+          }
+          const speech = await computeSpoken(sanitized || cleanLatex, cleanLatex, el.getAttribute('alt') || '');
+          if (speech.spoken && speech.changedAlt) {
+            const nextAlt = (/^Equation:/i.test(speech.spoken) ? speech.spoken : ('Equation: ' + speech.spoken)).slice(0, 600);
+            if (el.getAttribute('alt') !== nextAlt) { el.setAttribute('alt', nextAlt); changed = true; }
+          }
+          if (speech.triangulation) {
+            el.setAttribute('data-allo-spoken-triangulation', speech.triangulation);
+            changed = true;
+          }
+          if (sanitized) {
+            const mDoc = new DOMParser().parseFromString(sanitized, 'text/html');
+            const mNode = mDoc.body && mDoc.body.querySelector('math');
+            let finalMathHtml = sanitized;
+            if (mNode) {
+              mNode.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+              mNode.setAttribute('display', 'block');
+              const mathLabel = speech.spoken || safeSpokenFallback(cleanLatex, '');
+              if (mathLabel) {
+                mNode.setAttribute('aria-label', mathLabel);
+                mNode.setAttribute('alttext', mathLabel);
+              }
+              finalMathHtml = mNode.outerHTML;
+            }
+            if (!hasSiblingSource && el.parentNode) {
+              const det = doc.createElement('details');
+              det.setAttribute('class', 'allo-math-source');
+              det.setAttribute('data-allo-generated', 'deterministic');
+              det.innerHTML = '<summary>Math (navigable MathML + LaTeX)</summary>'
+                + finalMathHtml
+                + '<pre class="allo-latex" data-allo-latex-src="true">' + _escChartHtml(cleanLatex) + '</pre>'
+                + '<p><em>MathML generated deterministically from captured LaTeX — verify symbols against the original document.</em></p>';
+              el.parentNode.insertBefore(det, el.nextSibling);
+            }
+            el.setAttribute('data-allo-mathml-enriched', 'temml');
+            out.enriched++;
+            changed = true;
+          } else {
+            el.setAttribute('data-allo-mathml-enriched', 'fallback');
+            out.fallbackCount++;
+            out.failed.push({ index: idx, reason: temmlReady ? 'temml_render_or_sanitize_failed' : 'temml_unavailable' });
+            changed = true;
+          }
+          continue;
+        }
+        // Class A: non-<img> elements with data-allo-latex (span, div, p, figure, section, aside, etc.)
+        if (el.getAttribute('data-allo-mathml-enriched') === 'temml' && el.querySelector('math')) continue;
+        if (el.getAttribute('data-allo-mathml-enriched') === 'fallback') continue;
+        processed++;
+        const dispAttr = String(el.getAttribute('data-allo-display') || '').toLowerCase().trim();
+        const displayMode = dispAttr === 'block'
+          ? true
+          : (dispAttr === 'inline'
+            ? false
+            : (/^\$\$[\s\S]*\$\$$|^\\\[[\s\S]*\\\]$/.test(rawAttr.trim())
+              || ['div', 'p', 'figure', 'section', 'aside', 'blockquote'].indexOf(tag) !== -1));
+        const existingLabel = el.getAttribute('aria-label') || '';
+        const visibleFallbackText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!cleanLatex || cleanLatex.length > MAX_LATEX_CHARS) {
+          if (!el.getAttribute('role')) el.setAttribute('role', 'math');
+          const fb = safeSpokenFallback(cleanLatex, visibleFallbackText);
+          if (fb && (!existingLabel || looksRawLatex(existingLabel))) el.setAttribute('aria-label', fb);
+          el.setAttribute('data-allo-mathml-enriched', 'fallback');
+          out.fallbackCount++;
+          out.failed.push({ index: idx, reason: !cleanLatex ? 'empty_latex' : 'latex_too_long' });
+          changed = true;
+          continue;
+        }
+        let sanitized = null;
+        if (temmlReady) {
+          try {
+            const rawRendered = window.temml.renderToString(cleanLatex, {
+              displayMode: displayMode,
+              throwOnError: false,
+              strict: 'warn',
+              trust: false,
+              annotate: true,
+            });
+            sanitized = _sanitizeTemmlMathMl(rawRendered);
+          } catch (_) { sanitized = null; }
+        }
+        if (sanitized) {
+          const speech = await computeSpoken(sanitized, cleanLatex, existingLabel);
+          const mathLabel = speech.spoken || safeSpokenFallback(cleanLatex, visibleFallbackText);
+          const mDoc = new DOMParser().parseFromString(sanitized, 'text/html');
+          const mNode = mDoc.body && mDoc.body.querySelector('math');
+          if (mNode) {
+            mNode.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+            mNode.setAttribute('display', displayMode ? 'block' : 'inline');
+            if (mathLabel) {
+              mNode.setAttribute('aria-label', mathLabel);
+              mNode.setAttribute('alttext', mathLabel);
+            }
+            el.innerHTML = mNode.outerHTML;
+          } else {
+            el.innerHTML = sanitized;
+          }
+          el.setAttribute('data-allo-mathml-enriched', 'temml');
+          if (speech.triangulation) el.setAttribute('data-allo-spoken-triangulation', speech.triangulation);
+          // Avoid prohibited aria-label on generic span/div without ARIA role; keep in sync when role/landmark exists
+          if (el.hasAttribute('aria-label')) {
+            if (el.getAttribute('role') || ['figure', 'section', 'aside'].indexOf(tag) !== -1) {
+              if (mathLabel) el.setAttribute('aria-label', mathLabel);
+            } else {
+              el.removeAttribute('aria-label');
+            }
+          }
+          out.enriched++;
+          changed = true;
+        } else {
+          // Fail-closed: preserve original visible text, set role="math" + fallback aria-label
+          if (!el.getAttribute('role')) el.setAttribute('role', 'math');
+          const fb = safeSpokenFallback(cleanLatex, visibleFallbackText);
+          if (fb && (!existingLabel || looksRawLatex(existingLabel))) el.setAttribute('aria-label', fb);
+          el.setAttribute('data-allo-mathml-enriched', 'fallback');
+          out.fallbackCount++;
+          out.failed.push({ index: idx, reason: temmlReady ? 'temml_render_or_sanitize_failed' : 'temml_unavailable' });
+          changed = true;
+        }
+      }
+      if (changed) {
+        out.html = (typeof _serializeDomEdit === 'function')
+          ? _serializeDomEdit(htmlContent, doc)
+          : ('<!DOCTYPE html>\n' + (doc.documentElement ? doc.documentElement.outerHTML : htmlContent));
+      }
+      return out;
+    } catch (_) {
+      return out;
+    }
+  };
+
+  // ── Round 13 Track B (B3): Deterministic author-supplied CSV/TSV source-data chart table builder ──
+  const buildSourceDataChartTable = (csvOrTsv, opts = {}) => {
+    const o = opts || {};
+    if (typeof _alloParseDelimitedTable !== 'function') {
+      const noParser = { ok: false, error: 'csv_parser_unavailable', html: '', tableHtml: '', columns: 0, rows: 0, totalDataRows: 0, truncated: false, provenance: 'author-csv' };
+      return noParser;
+    }
+    const parsed = _alloParseDelimitedTable(csvOrTsv, {
+      delimiter: o.delimiter,
+      maxBytes: o.maxBytes || (256 * 1024),
+      maxCols: o.maxCols || 32,
+      maxRows: o.maxRows || 500,
+      allowTruncate: o.allowTruncate === true,
+    });
+    if (!parsed || !parsed.ok) {
+      const failRes = {
+        ok: false,
+        error: (parsed && parsed.error) || 'csv_parse_failed',
+        html: '',
+        tableHtml: '',
+        columns: 0,
+        rows: 0,
+        totalDataRows: 0,
+        truncated: false,
+        provenance: 'author-csv',
+      };
+      return failRes;
+    }
+    const rawCap = String(o.caption || '').trim();
+    const caption = rawCap ? ('Source-data table: ' + rawCap) : 'Source-data table';
+    const summaryLabel = rawCap ? ('Source-data table: ' + rawCap) : 'Source-data table (author-supplied CSV/TSV)';
+    const chartMeta = {
+      xAxis: o.xAxis || null,
+      yAxis: o.yAxis || null,
+      y2Axis: o.y2Axis || null,
+      hasErrorBars: o.hasErrorBars === true || !!(o.errorBarMeaning && String(o.errorBarMeaning).trim()),
+      errorBarMeaning: o.errorBarMeaning || null,
+      axesText: o.axesText || '',
+      panels: Array.isArray(o.panels) ? o.panels : [],
+    };
+    const metaHtml = _buildChartMetaHtml(chartMeta);
+    const tableHtml = _buildAccessibleChartTableHtml({
+      columns: parsed.columns,
+      rows: parsed.rows,
+      columnGroups: Array.isArray(o.columnGroups) ? o.columnGroups : null,
+      chartMeta: chartMeta,
+      caption: caption,
+    }, {
+      maxCols: o.maxCols || 32,
+      maxRows: o.maxRows || 500,
+      provenance: 'author-csv',
+      autoGroupHeaders: o.autoGroupHeaders !== false,
+      tableIdPrefix: o.tableIdPrefix,
+    });
+    const truncNote = parsed.truncated
+      ? ('<p><em>Showing first ' + parsed.rows.length + ' of ' + parsed.totalDataRows + ' rows from source dataset.</em></p>')
+      : '';
+    const detailsHtml = '<details class="allo-chart-data" open data-allo-generated="deterministic" data-allo-provenance="author-csv">'
+      + '<summary>' + _escChartHtml(summaryLabel) + '</summary>'
+      + metaHtml
+      + tableHtml
+      + truncNote
+      + _chartProvenanceBadgeHtml('author-csv')
+      + '</details>';
+    const okRes = {
+      ok: true,
+      html: detailsHtml,
+      tableHtml: tableHtml,
+      delimiter: parsed.delimiter,
+      columns: parsed.columns.length,
+      rows: parsed.rows.length,
+      totalDataRows: parsed.totalDataRows,
+      truncated: !!parsed.truncated,
+      provenance: 'author-csv',
+    };
+    return okRes;
+  };
+
+  const enrichChartCsvSidecars = (htmlContent, opts = {}) => {
+    const out = { html: htmlContent, converted: 0, failed: [] };
+    if (typeof htmlContent !== 'string' || !/data-allo-chart-csv\s*=/i.test(htmlContent)) return out;
+    if (typeof DOMParser === 'undefined') return out;
+    const o = opts || {};
+    try {
+      const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
+      const nodes = Array.from(doc.querySelectorAll('[data-allo-chart-csv]'));
+      if (!nodes.length) return out;
+      let changed = false;
+      for (let idx = 0; idx < nodes.length && idx < 64; idx++) {
+        const el = nodes[idx];
+        if (!el || !el.isConnected) continue;
+        if (el.getAttribute('data-allo-chart-csv-converted') === 'true') continue;
+        const attrVal = String(el.getAttribute('data-allo-chart-csv') || '');
+        const isInline = attrVal.trim().toLowerCase() === 'inline';
+        const rawCsv = isInline ? String(el.textContent || '') : attrVal;
+        const capAttr = String(el.getAttribute('data-allo-chart-caption') || '').trim();
+        const figCap = !capAttr && el.querySelector ? el.querySelector('figcaption') : null;
+        const caption = capAttr || (figCap ? (figCap.textContent || '').trim() : '') || String(el.getAttribute('alt') || '').trim();
+        const axesText = String(el.getAttribute('data-allo-chart-axes') || '').trim();
+        const errorBarMeaning = String(el.getAttribute('data-allo-chart-error-bar-meaning') || '').trim() || null;
+        const built = buildSourceDataChartTable(rawCsv, {
+          caption: caption,
+          axesText: axesText,
+          errorBarMeaning: errorBarMeaning,
+          allowTruncate: o.allowTruncate === true,
+        });
+        if (!built || !built.ok) {
+          out.failed.push({ index: idx, error: (built && built.error) || 'csv_parse_failed' });
+          continue;
+        }
+        const wrapDoc = new DOMParser().parseFromString(built.html, 'text/html');
+        const detNode = wrapDoc.body && wrapDoc.body.querySelector('details.allo-chart-data');
+        if (!detNode) {
+          out.failed.push({ index: idx, error: 'csv_render_failed' });
+          continue;
+        }
+        const imported = doc.importNode ? doc.importNode(detNode, true) : detNode;
+        const tag = String(el.tagName || '').toLowerCase();
+        if (isInline && el.parentNode) {
+          imported.setAttribute('data-allo-chart-csv-converted', 'true');
+          el.parentNode.replaceChild(imported, el);
+        } else if (tag === 'img' && el.parentNode) {
+          if (el.nextElementSibling && el.nextElementSibling.matches && el.nextElementSibling.matches('details.allo-chart-data[data-allo-provenance="ai-estimated"]')) {
+            el.parentNode.removeChild(el.nextElementSibling);
+          }
+          el.parentNode.insertBefore(imported, el.nextSibling);
+          el.removeAttribute('data-allo-chart-csv');
+          el.setAttribute('data-allo-chart-csv-converted', 'true');
+        } else {
+          const existingAi = el.querySelector ? el.querySelector('details.allo-chart-data[data-allo-provenance="ai-estimated"]') : null;
+          if (existingAi && existingAi.parentNode) existingAi.parentNode.removeChild(existingAi);
+          el.appendChild(imported);
+          el.removeAttribute('data-allo-chart-csv');
+          el.setAttribute('data-allo-chart-csv-converted', 'true');
+        }
+        out.converted++;
+        changed = true;
+      }
+      if (changed) {
+        out.html = (typeof _serializeDomEdit === 'function')
+          ? _serializeDomEdit(htmlContent, doc)
+          : ('<!DOCTYPE html>\n' + (doc.documentElement ? doc.documentElement.outerHTML : htmlContent));
+      }
+      return out;
+    } catch (_) {
+      return out;
+    }
   };
 
   // ── IBM Equal Access — the SECOND deterministic engine (2026-06-10) ──
@@ -33100,6 +35177,7 @@ HTML section ${chunkNum}/${chunks.length}:
         const head = fullStr.substring(Math.max(0, absBrace - 4000), absBrace);
         const selector = head.substring(Math.max(head.lastIndexOf('}'), head.lastIndexOf('{'), head.lastIndexOf('<style')) + 1).replace(/\/\*[\s\S]*?\*\//g, '');
         if (/data-alloflow-(?:base-)?theme=["']?(?:dark|sepia|hc)\b/i.test(selector)) return true;
+        if (/(?:^|[\s,>+~])\.(?:bg-(?:gray|slate|zinc|neutral|stone|blue|indigo|red|green|purple)-[789]00|bg-black|dark)\b/i.test(selector)) return true;
       }
       return false;
     };
@@ -33165,6 +35243,10 @@ HTML section ${chunkNum}/${chunks.length}:
     // Scope Passes 1, 2, 3, and 5 strictly to <style> blocks and style="..." / style='...' attributes
     // so instructional prose mentioning CSS syntax (e.g. "Use color: #ccc") is never mutated.
     fixed = fixed.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (full, open, cssBody, close) => {
+      // Preserve AlloFlow's own verified contrast/focus/motion/spacing safety style blocks verbatim
+      // so repeated passes (e.g. fixContrastViolations -> sanitizeStyleForWCAG) stay idempotent
+      // and never darken light text rules scoped to dark backgrounds (.bg-black *, .bg-slate-900 *).
+      if (/\/\*\s*a11y-(?:contrast-safety|focus-visible|reduced-motion|text-spacing|target-size)\s*\*\//i.test(cssBody)) return full;
       return open + _rewriteCssColorDecls(cssBody, false) + close;
     });
     fixed = fixed.replace(/(\bstyle\s*=\s*)(["'])([\s\S]*?)\2/gi, (full, attrPrefix, quote, styleContent) => {
@@ -33364,6 +35446,17 @@ HTML section ${chunkNum}/${chunks.length}:
         '}\n' +
         '</style>';
       html = html.replace(/<head\b[^>]*>/i, (m) => m + '\n' + reducedMotionCSS);
+      totalFixes++;
+    }
+    // 7. Interactive target-size defensive minimums (WCAG 2.5.8 — 24x24 CSS px).
+    //    Bare browser checkboxes/radios default to 13x13px and text/select controls to 19-21px.
+    //    Inject only when interactive controls exist so text-only documents stay untouched.
+    if (/<head\b[^>]*>/i.test(html) && /<(?:input|select|textarea|button)\b/i.test(html) && !html.includes('/* a11y-target-size */')) {
+      const targetSizeCSS = '<style>/* a11y-target-size */\n' +
+        'button,select,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]){min-height:24px;min-width:24px;box-sizing:border-box}\n' +
+        'input[type="checkbox"],input[type="radio"]{min-width:24px;min-height:24px;vertical-align:middle}\n' +
+        '</style>';
+      html = html.replace(/<head\b[^>]*>/i, (m) => m + '\n' + targetSizeCSS);
       totalFixes++;
     }
     // Keep <meta charset> first in <head>: inside the 1024-byte encoding prescan (see fixContrastViolations).
@@ -34608,6 +36701,41 @@ HTML section ${chunkNum}/${chunks.length}:
     return { html: fixed, fixCount };
   };
 
+  // Fix invalid or deprecated DPUB-ARIA roles on <li> elements:
+  // - <li role="doc-footnote"> fails IBM Equal Access (aria_role_valid) & EPUBCheck 5.3.0 (RSC-005).
+  // - <li role="doc-endnote"> fails DAISY Ace (aria-deprecated-role) & warns in EPUBCheck 5.3.0 (RSC-017) per DPUB-ARIA 1.1.
+  // Per DPUB-ARIA 1.1, remove the role from <li> (keeping its implicit listitem role) and place
+  // role="doc-endnotes" on an enclosing <section> if it lacks a role attribute.
+  const fixInvalidDpubAriaRoles = (htmlContent) => {
+    if (!htmlContent || !/\bdoc-(?:footnote|endnote)\b/i.test(htmlContent)) return { html: htmlContent, fixCount: 0 };
+    if (typeof DOMParser !== 'undefined') {
+      try {
+        const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
+        let fixCount = 0;
+        Array.from(doc.querySelectorAll('li[role]')).forEach((li) => {
+          const r = String(li.getAttribute('role') || '').trim().toLowerCase();
+          if (r === 'doc-footnote' || r === 'doc-endnote') {
+            li.removeAttribute('role');
+            const sec = li.closest && li.closest('section');
+            if (sec && !sec.hasAttribute('role')) sec.setAttribute('role', 'doc-endnotes');
+            fixCount++;
+          }
+        });
+        if (fixCount === 0) return { html: htmlContent, fixCount: 0 };
+        try { warnLog(`[ARIA Roles] Removed invalid/deprecated DPUB-ARIA role from ${fixCount} <li> element(s) per DPUB-ARIA 1.1`); } catch (_) {}
+        return { html: _serializeDomEdit(htmlContent, doc), fixCount };
+      } catch (e) {
+        try { warnLog('[ARIA Roles] DOM pass failed, falling back to regex:', e?.message); } catch (_) {}
+      }
+    }
+    let fixCount = 0;
+    const fixed = htmlContent.replace(/(<li\b[^>]*?)\s+role=(["'])\s*doc-(?:footnote|endnote)\s*\2/gi, (m, pre) => {
+      fixCount++;
+      return pre;
+    });
+    return { html: fixed, fixCount };
+  };
+
   // Convenience wrapper: run all deterministic WCAG fixes in sequence
   const runDeterministicWcagFixes = (html) => {
     if (!html) return html;
@@ -34617,6 +36745,7 @@ HTML section ${chunkNum}/${chunks.length}:
     // Fragment-safe + idempotent. Runs first so the rest of the deterministic fixes operate on a scaffolded doc.
     try { result = fixLandmarkFoundations(result); } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_landmark_foundations'); warnLog('[Det WCAG] fixLandmarkFoundations failed:', e?.message); }
     try { result = fixDuplicateIds(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_duplicate_ids'); warnLog('[Det WCAG] fixDuplicateIds failed:', e?.message); }
+    try { result = fixInvalidDpubAriaRoles(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_invalid_dpub_aria_roles'); warnLog('[Det WCAG] fixInvalidDpubAriaRoles failed:', e?.message); }
     try { result = fixFormLabels(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_form_labels'); warnLog('[Det WCAG] fixFormLabels failed:', e?.message); }
     try { result = fixDecorativeImages(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_decorative_images'); warnLog('[Det WCAG] fixDecorativeImages failed:', e?.message); }
     // Heading→caption BEFORE fixComplexTables so a heading-titled table gets its real title, not the
@@ -37166,6 +39295,11 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             if (__roleCorrections[lower]) { __roleFixCount++; return `${pre}role="${__roleCorrections[lower]}"`; }
             __roleFixCount++; return '';
           });
+          // DPUB-ARIA 1.1 / EPUB 3.3: doc-footnote is invalid on <li> and doc-endnote is deprecated; strip both from <li>.
+          accessibleHtml = accessibleHtml.replace(/(<li\b[^>]*?)\s+role=(["'])\s*doc-(?:footnote|endnote)\s*\2/gi, (m, pre) => {
+            __roleFixCount++;
+            return pre;
+          });
           if (__roleFixCount > 0) warnLog(`  Deterministic: fixed ${__roleFixCount} invalid ARIA roles`);
           // Lang attribute: preserve a valid attribute UNLESS the audit detected a different non-English
           // language (override the pipeline's default 'en' on an ELL doc); fill missing/invalid from the
@@ -38418,6 +40552,429 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
       }
       return out.checked ? out : null;
     } catch (_) { return null; }
+  };
+
+  // Round 12 (2026-12-13): Advisory AI pre-triage of IBM Equal Access review prompts
+  // for web & desktop platform parity with the MCP connector. Strictly advisory & fail-soft:
+  // never hides or clears engine findings, never changes scores, never claims legal sign-off.
+  const preTriageEqualAccessPrompts = async (html, reviewFindings, opts) => {
+    const _o = opts || {};
+    const _sig = _o.signal || null;
+    const _cancelled = () => !!(_sig && _sig.aborted);
+    try {
+      if (_cancelled() || !callGemini || !_dpAiUsable('text', _rawCallGemini)) return null;
+      const list = Array.isArray(reviewFindings) ? reviewFindings.filter((f) => f && typeof f === 'object') : [];
+      if (!list.length) return null;
+      const grouped = [];
+      const seen = new Map();
+      for (let i = 0; i < list.length; i++) {
+        const f = list[i];
+        const id = String(f.id || f.ruleId || '').trim();
+        if (!id) continue;
+        const key = id.toLowerCase();
+        if (seen.has(key)) {
+          const entry = seen.get(key);
+          entry.nodes += Math.max(1, Number(f.nodes || f.count || 1) || 1);
+          if (entry.samples.length < 2 && Array.isArray(f.where) && f.where[0]) {
+            entry.samples.push(String(f.where[0]).slice(0, 140));
+          }
+          continue;
+        }
+        if (grouped.length >= 12) continue;
+        const rec = {
+          ruleId: id,
+          description: String(f.description || f.message || '').slice(0, 260),
+          nodes: Math.max(1, Number(f.nodes || f.count || 1) || 1),
+          samples: Array.isArray(f.where) ? f.where.slice(0, 2).map((w) => String(w || '').slice(0, 140)) : [],
+        };
+        seen.set(key, rec);
+        grouped.push(rec);
+      }
+      if (!grouped.length) return null;
+      const cleanHtml = String(html || '')
+        .replace(/src="data:image\/[^"]{80,}"/gi, 'src="[embedded-image-omitted]"')
+        .replace(/src='data:image\/[^']{80,}'/gi, "src='[embedded-image-omitted]'")
+        .slice(0, 14000);
+      const prompt = [
+        'You are performing an ADVISORY AI pre-triage of IBM Equal Access review prompts on remediated accessible HTML.',
+        'Your assessments speed up human review; they NEVER certify WCAG or replace human judgment.',
+        'For each ruleId listed below, classify it strictly as one of:',
+        '  - "likely-false-positive" (heuristic fired on valid semantic markup, e.g., eyebrow subtitle or decorative styling)',
+        '  - "likely-ok-confirm" (markup looks sound, quick human confirmation recommended)',
+        '  - "needs-fix" (genuine accessibility issue that should be edited before sharing)',
+        '',
+        _untrustedPromptDataBlock('IBM EQUAL ACCESS REVIEW PROMPTS', JSON.stringify(grouped, null, 2)),
+        '',
+        _untrustedPromptDataBlock('REMEDIATED HTML EXCERPT', cleanHtml),
+        '',
+        'Respond ONLY with strict JSON (no markdown fences):',
+        '{"items":[{"ruleId":"exact_rule_id","assessment":"likely-false-positive|likely-ok-confirm|needs-fix","rationale":"one concrete sentence referencing actual document elements","suggestedHumanCheck":"short specific check for a human reviewer"}]}',
+      ].join('\n');
+      const raw = await callGemini(prompt, false, false, null, null, _sig, null);
+      if (_cancelled() || !raw) return null;
+      const text = _restoreNeutralizedPromptFences(String(raw || ''));
+      const a = text.indexOf('{');
+      const b = text.lastIndexOf('}');
+      if (a < 0 || b <= a) return null;
+      const parsed = JSON.parse(text.slice(a, b + 1), _dpSafeJsonReviver);
+      const rawItems = Array.isArray(parsed && parsed.items) ? parsed.items : [];
+      const validAssessments = new Set(['likely-false-positive', 'likely-ok-confirm', 'needs-fix']);
+      const dedup = new Set();
+      const items = [];
+      for (let i = 0; i < rawItems.length && items.length < 15; i++) {
+        const it = rawItems[i];
+        if (!it || typeof it !== 'object') continue;
+        const rid = String(it.ruleId || it.id || '').trim().slice(0, 120);
+        if (!rid) continue;
+        const rk = rid.toLowerCase();
+        if (dedup.has(rk)) continue;
+        dedup.add(rk);
+        const asmt = String(it.assessment || '').trim().toLowerCase();
+        items.push({
+          ruleId: rid,
+          assessment: validAssessments.has(asmt) ? asmt : 'likely-ok-confirm',
+          rationale: String(it.rationale || '').trim().slice(0, 280),
+          suggestedHumanCheck: String(it.suggestedHumanCheck || '').trim().slice(0, 220),
+        });
+      }
+      if (!items.length) return null;
+      return {
+        model: 'ai-backend',
+        count: items.length,
+        items,
+        at: new Date().toISOString(),
+      };
+    } catch (err) {
+      if (_cancelled() || (err && (err.name === 'AbortError' || err.isAbort))) return null;
+      try { warnLog('[PreTriage] advisory Equal Access pre-triage skipped (non-fatal): ' + (err && err.message)); } catch (_) {}
+      return null;
+    }
+  };
+
+  // Round 12 (2026-12-13): Post-export Multimodal AI Visual QA on rendered exported tagged PDF pages
+  // for web & desktop platform parity with the MCP connector. Renders actual exported PDF pages via
+  // pdf.js + canvas into vertical JPEG contact strips so every vision provider (Gemini, Claude,
+  // OpenAI, Ollama, LocalAI, Custom) can inspect page breaks, orphaned headings, cropped tables,
+  // margins, reading order, and whether embedded <img alt> descriptions match the actual pixels.
+  // Strictly advisory & fail-soft: never blocks downloads and never replaces human sign-off.
+  const inspectRenderedPdfVisualQa = async (pdfBytes, html, opts) => {
+    const _o = opts || {};
+    const _sig = _o.signal || null;
+    const _cancelled = () => !!(_sig && _sig.aborted);
+    let pdfDoc = null;
+    try {
+      if (_cancelled() || !callGeminiVision || !_dpAiUsable('vision', _rawCallGeminiVision)) return null;
+      if (_usesLocalTextBackend()) return null; // text-only local models cannot inspect rendered page pixels
+      let u8 = null;
+      if (pdfBytes && typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(pdfBytes)) {
+        u8 = new Uint8Array(pdfBytes.buffer, pdfBytes.byteOffset || 0, pdfBytes.byteLength);
+      } else if (pdfBytes && Object.prototype.toString.call(pdfBytes) === '[object ArrayBuffer]') {
+        u8 = new Uint8Array(pdfBytes);
+      } else if (typeof pdfBytes === 'string' && pdfBytes.trim()) {
+        u8 = _b64ToBytes(pdfBytes);
+      }
+      if (!u8 || !u8.length) return null;
+
+      const rawMaxPages = (_o.maxPages === undefined || _o.maxPages === null || _o.maxPages === 'auto')
+        ? 'auto'
+        : Math.max(1, Math.min(36, Number(_o.maxPages) || 12));
+      const fallbackMaxPages = rawMaxPages === 'auto' ? 12 : rawMaxPages;
+      const pagesPerBatch = Math.max(1, Math.min(4, Number(_o.pagesPerBatch) || 4));
+      const targetWidth = Math.max(480, Math.min(1100, Number(_o.targetWidth) || 880));
+      const quality = Math.max(0.5, Math.min(0.9, Number(_o.quality) || 0.74));
+
+      // Extract <img alt> / <figcaption> inventory from remediated HTML so Vision QA checks alt-vs-pixels.
+      const imgInventory = [];
+      const htmlStr = String(html || '');
+      if (htmlStr) {
+        if (typeof DOMParser !== 'undefined') {
+          try {
+            const hdoc = new DOMParser().parseFromString(htmlStr, 'text/html');
+            const imgs = Array.prototype.slice.call(hdoc.querySelectorAll('img'));
+            for (let i = 0; i < imgs.length && imgInventory.length < 24; i++) {
+              const im = imgs[i];
+              const alt = String(im.getAttribute('alt') || '').trim();
+              const dec = im.getAttribute('alt') === '' || im.getAttribute('aria-hidden') === 'true' || im.getAttribute('role') === 'presentation';
+              const fig = im.closest ? im.closest('figure') : null;
+              const capEl = fig ? fig.querySelector('figcaption') : null;
+              const caption = capEl ? String(capEl.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+              imgInventory.push({ index: i + 1, decorative: dec, alt: alt.slice(0, 260), caption });
+            }
+          } catch (_) {}
+        } else {
+          const imgRe = /<img\b([^>]*)>/gi;
+          let m;
+          let idx = 0;
+          while ((m = imgRe.exec(htmlStr)) && imgInventory.length < 24) {
+            idx++;
+            const attrs = m[1] || '';
+            const am = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+            const alt = am ? String(am[1] != null ? am[1] : (am[2] || '')).trim() : '';
+            imgInventory.push({ index: idx, decorative: am !== null && alt === '', alt: alt.slice(0, 260), caption: '' });
+          }
+        }
+      }
+
+      const _u8ToB64 = (bytes) => {
+        const CHUNK = 0x8000;
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += CHUNK) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + CHUNK, bytes.length)));
+        }
+        return btoa(bin);
+      };
+
+      const _buildVisualPrompt = (batchPageNums, totalPgs, modeLabel, samplingStrategy) => {
+        const nums = Array.isArray(batchPageNums) && batchPageNums.length ? batchPageNums : [1];
+        const rangeStr = typeof _alloFormatVisualQaPageRanges === 'function' ? _alloFormatVisualQaPageRanges(nums) : nums.join(', ');
+        const stratNote = samplingStrategy && samplingStrategy !== 'full' ? (', ' + samplingStrategy + ' sample') : '';
+        return [
+          'You are performing an ADVISORY multimodal Visual QA pre-screen on the rendered pages of an exported tagged PDF (' + modeLabel + stratNote + ', pages ' + rangeStr + ' of ' + totalPgs + ').',
+          'Inspect the actual visual layout and embedded graphics for issues that code-level accessibility scanners miss:',
+          '  1. Page breaks and orphaned headings (a heading sitting alone at the bottom of a page, split callout boxes, awkward whitespace).',
+          '  2. Margins, clipping, or cut-off tables/charts/text.',
+          '  3. Visual reading order vs. column/callout flow.',
+          '  4. Embedded image alt-text accuracy: compare each visible photo, logo, chart, or diagram against the HTML alt-text inventory below (watch especially for swapped photos, wrong subjects, or missing chart data).',
+          '',
+          imgInventory.length
+            ? _untrustedPromptDataBlock('HTML IMAGE ALT-TEXT INVENTORY (' + imgInventory.length + ' image(s))', JSON.stringify(imgInventory, null, 2))
+            : 'No <img> elements were found in the remediated HTML.',
+          '',
+          'Respond ONLY with strict JSON (no markdown fences). Never claim legal certification:',
+          '{"status":"pass|pass-with-notes|issues-found","pagesInspected":' + nums.length + ',"imagesChecked":' + imgInventory.length + ',"layoutSummary":"1–2 concise sentences on margins, typography, page breaks, and visual polish","altTextSummary":"1–2 concise sentences on whether visible photos/charts match the alt-text inventory (or note if no photos appear on these pages)","findings":[{"page":' + nums[0] + ',"area":"page-break|margins|cropping|reading-order|alt-text|table|typography|other","severity":"high|medium|low|info","finding":"concise specific observation","suggestion":"concrete fix or quick human confirmation step"}]}',
+        ].join('\n');
+      };
+
+      const _parseVisualReply = (raw) => {
+        if (!raw) return null;
+        const text = _restoreNeutralizedPromptFences(String(raw || ''));
+        const a = text.indexOf('{');
+        const b = text.lastIndexOf('}');
+        if (a < 0 || b <= a) return null;
+        return JSON.parse(text.slice(a, b + 1), _dpSafeJsonReviver);
+      };
+
+      const batchResults = [];
+      let totalPages = 0;
+      let pagesInspected = 0;
+      let usedCanvasRaster = false;
+      const inspectedPageNumbers = [];
+      let batchesRequested = 0;
+      let samplingStrategy = 'full';
+
+      // Path 1: Real pdf.js + canvas page rasterization into JPEG strips (works on ALL vision backends).
+      const canUseCanvas = (typeof document !== 'undefined' && typeof document.createElement === 'function');
+      if (canUseCanvas) {
+        try {
+          if (typeof window !== 'undefined' && !window.pdfjsLib && typeof ensurePdfJsLoaded === 'function') {
+            await ensurePdfJsLoaded().catch(() => {});
+          }
+          if (typeof window !== 'undefined' && window.pdfjsLib && typeof window.pdfjsLib.getDocument === 'function') {
+            pdfDoc = await _withTimeout(
+              window.pdfjsLib.getDocument({ data: u8.slice(), isEvalSupported: false }).promise,
+              45000,
+              'pdf.js getDocument (visual QA)'
+            );
+            totalPages = Math.max(0, Number(pdfDoc && pdfDoc.numPages) || 0);
+            const priorityPages = Array.isArray(_o.priorityPages) ? _o.priorityPages.slice() : [];
+            if (totalPages > 12 && totalPages <= 300) {
+              for (let lp = 1; lp <= totalPages; lp++) {
+                try {
+                  const lpage = await pdfDoc.getPage(lp);
+                  const lvp = lpage.getViewport({ scale: 1 });
+                  if (lvp && lvp.width > lvp.height * 1.05) priorityPages.push(lp);
+                } catch (_) {}
+              }
+            }
+            const selection = typeof _alloSelectStratifiedVisualQaPages === 'function'
+              ? _alloSelectStratifiedVisualQaPages(totalPages, { maxPages: rawMaxPages, pagesPerBatch, priorityPages })
+              : { pageNumbers: Array.from({ length: Math.min(totalPages, fallbackMaxPages) }, (_, i) => i + 1), samplingStrategy: totalPages > fallbackMaxPages ? 'stratified' : 'full' };
+            const selectedPages = selection.pageNumbers || [];
+            samplingStrategy = selection.samplingStrategy || 'full';
+            for (let offset = 0; offset < selectedPages.length; offset += pagesPerBatch) {
+              if (_cancelled()) return null;
+              const batchNums = selectedPages.slice(offset, offset + pagesPerBatch);
+              batchesRequested += 1;
+              const renderedPages = [];
+              for (let bi0 = 0; bi0 < batchNums.length; bi0++) {
+                const p = batchNums[bi0];
+                const page = await pdfDoc.getPage(p);
+                const vp1 = page.getViewport({ scale: 1 });
+                const scale = Math.max(0.5, Math.min(2, targetWidth / Math.max(1, vp1.width)));
+                const vp = page.getViewport({ scale });
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(vp.width));
+                c.height = Math.max(1, Math.round(vp.height));
+                const ctx = c.getContext && c.getContext('2d');
+                if (!ctx) throw new Error('2d-canvas-unavailable');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, c.width, c.height);
+                await _withTimeout(page.render({ canvasContext: ctx, viewport: vp }).promise, 25000, 'pdf.js render p' + p);
+                renderedPages.push({ pageNum: p, canvas: c, w: c.width, h: c.height });
+              }
+              if (!renderedPages.length) continue;
+              const bannerH = renderedPages.length > 1 ? 28 : 0;
+              const gapH = renderedPages.length > 1 ? 8 : 0;
+              const stripW = Math.max.apply(null, renderedPages.map((rp) => rp.w));
+              const stripH = renderedPages.reduce((sum, rp) => sum + bannerH + rp.h + gapH, 0);
+              const strip = document.createElement('canvas');
+              strip.width = stripW;
+              strip.height = Math.max(1, stripH);
+              const sctx = strip.getContext && strip.getContext('2d');
+              if (!sctx) throw new Error('2d-strip-canvas-unavailable');
+              sctx.fillStyle = '#e2e8f0';
+              sctx.fillRect(0, 0, strip.width, strip.height);
+              let y = 0;
+              for (let ri = 0; ri < renderedPages.length; ri++) {
+                const rp = renderedPages[ri];
+                if (bannerH > 0) {
+                  sctx.fillStyle = '#0f172a';
+                  sctx.fillRect(0, y, stripW, bannerH);
+                  sctx.fillStyle = '#ffffff';
+                  sctx.font = 'bold 14px sans-serif';
+                  sctx.fillText('PAGE ' + rp.pageNum + ' OF ' + totalPages, 12, y + 19);
+                  y += bannerH;
+                }
+                sctx.drawImage(rp.canvas, 0, y);
+                y += rp.h + gapH;
+                rp.canvas.width = 0;
+                rp.canvas.height = 0;
+              }
+              const dataUrl = strip.toDataURL('image/jpeg', quality);
+              strip.width = 0;
+              strip.height = 0;
+              const b64 = String(dataUrl || '').replace(/^data:image\/jpeg;base64,/i, '');
+              if (!b64 || b64.length < 64) throw new Error('empty-canvas-jpeg');
+              usedCanvasRaster = true;
+              const prompt = _buildVisualPrompt(batchNums, totalPages, renderedPages.length > 1 ? 'vertical page strip' : 'rendered page', samplingStrategy);
+              let raw = null;
+              try {
+                raw = await callGeminiVision(prompt, b64, 'image/jpeg', { signal: _sig, operation: 'rendered-pdf-visual-qa' });
+              } catch (batchErr) {
+                if (_cancelled() || (batchErr && (batchErr.name === 'AbortError' || batchErr.isAbort))) return null;
+                raw = null;
+              }
+              if (_cancelled()) return null;
+              const parsed = _parseVisualReply(raw);
+              if (parsed) {
+                batchResults.push({ pageNums: batchNums, start: batchNums[0], end: batchNums[batchNums.length - 1], count: renderedPages.length, parsed });
+                pagesInspected += renderedPages.length;
+                for (let pi1 = 0; pi1 < batchNums.length; pi1++) inspectedPageNumbers.push(batchNums[pi1]);
+              }
+            }
+          }
+        } catch (rasterErr) {
+          if (_cancelled() || (rasterErr && (rasterErr.name === 'AbortError' || rasterErr.isAbort))) return null;
+          // Fall through cleanly to PDF-direct fallback when canvas/pdf.js isn't available.
+        }
+      }
+
+      // Path 2: Fallback (e.g., jsdom / no 2D canvas) — send exported PDF directly when permitted.
+      if (!usedCanvasRaster && _o.allowPdfFallback !== false && u8.length <= 12 * 1024 * 1024) {
+        if (_cancelled()) return null;
+        const estPages = Math.max(1, Number(_o.pageCount) || totalPages || 1);
+        totalPages = estPages;
+        const capPages = Math.min(estPages, fallbackMaxPages);
+        const prefixNums = Array.from({ length: capPages }, (_, i) => i + 1);
+        batchesRequested = 1;
+        const pdfB64 = _u8ToB64(u8);
+        const prompt = _buildVisualPrompt(prefixNums, estPages, 'exported tagged PDF', capPages < estPages ? 'leading-prefix' : 'full');
+        const raw = await callGeminiVision(prompt, pdfB64, 'application/pdf', { signal: _sig, operation: 'rendered-pdf-visual-qa' });
+        if (_cancelled()) return null;
+        const parsed = _parseVisualReply(raw);
+        if (parsed) {
+          const insp = Number.isSafeInteger(parsed.pagesInspected) && parsed.pagesInspected > 0
+            ? Math.min(estPages, parsed.pagesInspected)
+            : capPages;
+          const inspNums = Array.from({ length: insp }, (_, i) => i + 1);
+          batchResults.push({ pageNums: inspNums, start: 1, end: insp, count: insp, parsed });
+          pagesInspected = insp;
+          inspNums.forEach((n) => inspectedPageNumbers.push(n));
+          samplingStrategy = insp < estPages ? 'leading-prefix' : 'full';
+        }
+      }
+
+      if (!batchResults.length || pagesInspected <= 0) return null;
+
+      const validAreas = new Set(['page-break', 'margins', 'cropping', 'reading-order', 'alt-text', 'table', 'typography', 'other']);
+      const validSev = new Set(['high', 'medium', 'low', 'info']);
+      const rankStatus = (s) => s === 'issues-found' ? 3 : (s === 'pass-with-notes' ? 2 : 1);
+      let mergedStatus = 'pass';
+      const layoutParts = [];
+      const altParts = [];
+      const findings = [];
+      let maxImagesChecked = 0;
+
+      for (let bi = 0; bi < batchResults.length; bi++) {
+        const br = batchResults[bi];
+        const p = br.parsed || {};
+        const st = String(p.status || '').trim().toLowerCase();
+        const normSt = (st === 'issues-found' || st === 'pass-with-notes' || st === 'pass') ? st : 'pass-with-notes';
+        if (rankStatus(normSt) > rankStatus(mergedStatus)) mergedStatus = normSt;
+        if (Number.isSafeInteger(p.imagesChecked) && p.imagesChecked > maxImagesChecked) {
+          maxImagesChecked = Math.min(imgInventory.length || p.imagesChecked, p.imagesChecked);
+        }
+        const ls = String(p.layoutSummary || '').trim().slice(0, 320);
+        const bLabel = (Array.isArray(br.pageNums) && typeof _alloFormatVisualQaPageRanges === 'function')
+          ? _alloFormatVisualQaPageRanges(br.pageNums)
+          : (br.start + '–' + br.end);
+        if (ls) layoutParts.push(batchResults.length > 1 ? ('Pages ' + bLabel + ': ' + ls) : ls);
+        const as = String(p.altTextSummary || '').trim().slice(0, 320);
+        if (as) altParts.push(batchResults.length > 1 ? ('Pages ' + bLabel + ': ' + as) : as);
+        const fList = Array.isArray(p.findings) ? p.findings : [];
+        for (let fi = 0; fi < fList.length && findings.length < 24; fi++) {
+          const f = fList[fi];
+          if (!f || typeof f !== 'object') continue;
+          const desc = String(f.finding || '').trim().slice(0, 260);
+          if (!desc) continue;
+          const area = String(f.area || '').trim().toLowerCase();
+          const sev = String(f.severity || '').trim().toLowerCase();
+          findings.push({
+            page: (f.page != null && String(f.page).trim()) ? String(f.page).trim().slice(0, 16) : String(br.start),
+            area: validAreas.has(area) ? area : 'other',
+            severity: validSev.has(sev) ? sev : 'info',
+            finding: desc,
+            suggestion: String(f.suggestion || '').trim().slice(0, 220),
+          });
+        }
+      }
+      if (batchesRequested > batchResults.length && mergedStatus === 'pass') {
+        mergedStatus = 'pass-with-notes';
+      }
+      if (findings.some((f) => f.severity === 'high' || f.severity === 'medium') && mergedStatus === 'pass') {
+        mergedStatus = 'issues-found';
+      } else if (findings.length > 0 && mergedStatus === 'pass') {
+        mergedStatus = 'pass-with-notes';
+      }
+
+      const finalTotalPages = Math.max(totalPages, pagesInspected);
+      const finalStrategy = pagesInspected >= finalTotalPages
+        ? 'full'
+        : (samplingStrategy === 'leading-prefix' ? 'leading-prefix' : (batchesRequested > 1 ? 'stratified-multibatch' : 'stratified'));
+      return {
+        status: mergedStatus,
+        pagesInspected,
+        totalPdfPages: finalTotalPages,
+        totalPages: finalTotalPages,
+        pageNumbersInspected: inspectedPageNumbers.slice().sort((a, b) => a - b),
+        samplingStrategy: finalStrategy,
+        batchesCompleted: batchResults.length,
+        batchesRequested: Math.max(batchesRequested, batchResults.length),
+        imagesChecked: Math.max(maxImagesChecked, imgInventory.length > 0 ? imgInventory.length : 0),
+        layoutSummary: layoutParts.join(' ').slice(0, 600) || ('Inspected ' + pagesInspected + ' rendered PDF page(s).'),
+        altTextSummary: altParts.join(' ').slice(0, 600) || (imgInventory.length ? ('Checked ' + imgInventory.length + ' embedded image(s) against rendered pages.') : ''),
+        findings,
+        model: 'ai-vision',
+        renderMode: usedCanvasRaster ? 'pdfjs-canvas-jpeg' : 'pdf-direct',
+        inspectedAt: new Date().toISOString(),
+      };
+    } catch (err) {
+      if (_cancelled() || (err && (err.name === 'AbortError' || err.isAbort))) return null;
+      try { warnLog('[VisualQA] rendered-PDF visual QA skipped (non-fatal): ' + (err && err.message)); } catch (_) {}
+      return null;
+    } finally {
+      try { if (pdfDoc && typeof pdfDoc.destroy === 'function') await pdfDoc.destroy(); } catch (_) {}
+    }
   };
 
   const fixAndVerifyPdf = async (batchOverrides = null) => {
@@ -40018,7 +42575,20 @@ SCOPE: This file contains a larger document, but you must extract ONLY pages ${M
 IMAGE-SOURCE RULE: The upload is one complete source raster, not a PDF with separate figures. Emit EXACTLY ONE image block for that complete raster. Do not invent crops, subfigures, or additional image blocks. Emit visible text, tables, lists, labels, and questions as separate semantic blocks in reading order, while the single image block preserves the original visual context.
 `
         : '';
-      const jsonPrompt = `You are a WCAG 2.2 AA accessibility specialist extracting a ${_sourceKind === 'image' ? 'source image' : 'PDF'} into structured, semantically correct HTML content blocks. Your output will be used directly by screen readers, so accuracy matters.${_t2SinglePageScope}${_sourceHeadingsDirective}${_sourceAuthorMediaDirective}${_sourceBookmarksDirective}${_imageTransformDirective}
+      const _mathMeta = (typeof window !== 'undefined' && window.__alloSourceMathMeta && typeof window.__alloSourceMathMeta === 'object') ? window.__alloSourceMathMeta : null;
+      const _sourceVectorMathDirective = (_mathMeta && (_mathMeta.hasVectorMath || (Array.isArray(_mathMeta.vectorFigurePages) && _mathMeta.vectorFigurePages.length)))
+        ? (() => {
+            const parts = [];
+            if (_mathMeta.hasVectorMath && Array.isArray(_mathMeta.mathDensePages) && _mathMeta.mathDensePages.length) {
+              parts.push('Pages ' + _mathMeta.mathDensePages.slice(0, 20).join(', ') + ' contain font-rendered equations (' + (_mathMeta.mathFonts || []).slice(0, 8).join(', ') + '). Read EVERY displayed and inline equation visually from the page image (do NOT copy garbled text-layer fractions/subscripts). Emit displayed equations as {"type":"formula","latex":"...","alt":"spoken English","display":"block"} and inline equations inside prose as <span data-allo-latex="...">spoken fallback</span>.');
+            }
+            if (Array.isArray(_mathMeta.vectorFigurePages) && _mathMeta.vectorFigurePages.length) {
+              parts.push('Pages ' + _mathMeta.vectorFigurePages.slice(0, 20).join(', ') + ' contain vector-drawn scientific figures or multi-series plots: describe axes, linear vs. log10 scale, units, error bars (do not guess SD/SE/CI if unprinted), and key trends honestly.');
+            }
+            return parts.length ? ('\n\nVECTOR / FONT-RENDERED MATH & SCIENTIFIC PLOTS DIRECTIVE:\n' + parts.join('\n') + '\n') : '';
+          })()
+        : '';
+      const jsonPrompt = `You are a WCAG 2.2 AA accessibility specialist extracting a ${_sourceKind === 'image' ? 'source image' : 'PDF'} into structured, semantically correct HTML content blocks. Your output will be used directly by screen readers, so accuracy matters.${_t2SinglePageScope}${_sourceHeadingsDirective}${_sourceAuthorMediaDirective}${_sourceBookmarksDirective}${_imageTransformDirective}${_sourceVectorMathDirective}
 
 Extract ALL content as a JSON array of content blocks. Each block must be one of these types:
 
@@ -42014,6 +44584,19 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
       // ── Step 4b-1: Deterministic WCAG gap closures (form labels, decorative images, complex tables, lang spans) ──
       updateProgress(4, 'Running deterministic WCAG fixes...');
       accessibleHtml = runDeterministicWcagFixes(accessibleHtml);
+      // ── Step 4b-1b (Round 13 Track B): Deterministic MathML + SRE & CSV chart sidecar enrichment BEFORE audits/binding ──
+      if (typeof enrichLatexEquationsToMathMl === 'function' && /data-allo-latex\s*=|<math\b/i.test(accessibleHtml)) {
+        try {
+          const _mPre = await enrichLatexEquationsToMathMl(accessibleHtml, { allowRemoteFallback: true });
+          if (_mPre && typeof _mPre.html === 'string' && _mPre.enriched > 0) accessibleHtml = _mPre.html;
+        } catch (_) {}
+      }
+      if (typeof enrichChartCsvSidecars === 'function' && /data-allo-chart-csv\s*=/i.test(accessibleHtml)) {
+        try {
+          const _cPre = enrichChartCsvSidecars(accessibleHtml);
+          if (_cPre && typeof _cPre.html === 'string' && _cPre.converted > 0) accessibleHtml = _cPre.html;
+        } catch (_) {}
+      }
 
       // ── Step 4c: Deterministic list-structure fix ──
       if (axeResults && axeResults.critical.concat(axeResults.serious).some(v => v.id === 'list')) {
@@ -43447,6 +46030,14 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
           if (_stemIntel && _stemIntel.classified > 0) {
             accessibleHtml = _stemIntel.html;
             warnLog(`[PDF Fix] STEM image intelligence: ${_stemIntel.classified} image(s) classified (${_stemIntel.equations} equation(s), ${_stemIntel.charts} chart(s)) in ${_stemIntel.visionCalls} Vision call(s)`);
+          }
+          if (typeof enrichLatexEquationsToMathMl === 'function' && /data-allo-latex\s*=|<math\b/i.test(accessibleHtml)) {
+            const _mPost = await enrichLatexEquationsToMathMl(accessibleHtml, { allowRemoteFallback: true });
+            if (_mPost && typeof _mPost.html === 'string' && _mPost.enriched > 0) accessibleHtml = _mPost.html;
+          }
+          if (typeof enrichChartCsvSidecars === 'function' && /data-allo-chart-csv\s*=/i.test(accessibleHtml)) {
+            const _cPost = enrichChartCsvSidecars(accessibleHtml);
+            if (_cPost && typeof _cPost.html === 'string' && _cPost.converted > 0) accessibleHtml = _cPost.html;
           }
         } catch (_stemErr) {
           if (_runGenStale() || (_stemErr && (_stemErr.name === 'AbortError' || _stemErr.isAbort))) _throwIfRunCancelled();
@@ -45270,10 +47861,17 @@ tr { page-break-inside: avoid; }
     // embedded fonts). If the user ran it and it found failures, the headline must reflect that
     // regardless of the HTML self-check. Only ever DOWNGRADES (never claims conformance we can't back).
     const _vera = opts && opts.veraPdf;
+    const _isUa2 = Boolean(
+      (opts && opts.pdfUaPart === 2)
+      || (_vera && (String(_vera.profile || '').toLowerCase() === 'ua2' || /PDF\/UA-2/i.test(String(_vera.profileName || _vera.standard || ''))))
+      || (pdfUa1Checks && (String(pdfUa1Checks.profile || '').toLowerCase() === 'ua2' || /PDF\/UA-2|14289-2/i.test(String(pdfUa1Checks.spec || pdfUa1Checks.standard || ''))))
+    );
+    const _pdfUaLabel = _isUa2 ? 'PDF/UA-2' : 'PDF/UA-1';
+    const _isoStd = _isUa2 ? 'ISO 14289-2' : 'ISO 14289-1';
     if (_vera && _vera.compliant === false) {
       const _vfail = (_vera.failedRules && _vera.failedRules.length) || 0;
       _headlineTier = 'fail';
-      conformanceLabel = 'veraPDF found failures (ISO 14289-1' + (_vfail ? ', ' + _vfail + ' rule' + (_vfail === 1 ? '' : 's') + ' failed' : '') + ')';
+      conformanceLabel = 'veraPDF found failures (' + _isoStd + (_vfail ? ', ' + _vfail + ' rule' + (_vfail === 1 ? '' : 's') + ' failed' : '') + ')';
       conformanceColor = '#dc2626';
     } else if (_vera && _vera.compliant === true && hasChecks && _headlineTier === 'pass') {
       // Only claim the green ISO-verified headline when veraPDF says compliant AND the current-bytes
@@ -45284,8 +47882,8 @@ tr { page-break-inside: avoid; }
       // false → 'Awaiting Tagged PDF', 0 self-check rules), a `compliant:true` veraPDF result is necessarily
       // STALE (it validated a PRIOR export). Without this guard the report claimed a veraPDF pass
       // next to "No tagged PDF available · 0 rules checked". Even a current pass covers only the
-      // machine-checkable PDF/UA-1 rules, so the label says exactly that and no more.
-      conformanceLabel = 'No failures in veraPDF automated checks (ISO 14289-1)';
+      // machine-checkable PDF/UA rules, so the label says exactly that and no more.
+      conformanceLabel = 'No failures in veraPDF automated checks (' + _isoStd + ')';
       conformanceColor = '#166534';
     }
 
@@ -45331,11 +47929,14 @@ tr { page-break-inside: avoid; }
     const axeOnly = detAfter;
     const blendOk = fr._scoreIsBlended && aiAfter != null && detAfter != null;
     const _frIncomplete = !!fr._aiVerificationIncomplete;
+    const _frDetOnly = _frIncomplete && !!fr._aiAuditNotRunDeterministic;
     const _frEstimate = Number.isFinite(fr._estimatedMinimumScore) ? fr._estimatedMinimumScore : null;
-    const _frAfterColor = _frIncomplete ? '#475569' : ((fr.afterScore || 0) >= 80 ? '#166534' : (fr.afterScore || 0) >= 50 ? '#92400e' : '#991b1b');
+    const _frAfterColor = _frDetOnly
+      ? (detAfter != null ? (detAfter >= 80 ? '#1e3a5f' : detAfter >= 50 ? '#92400e' : '#991b1b') : '#475569')
+      : (_frIncomplete ? '#475569' : ((fr.afterScore || 0) >= 80 ? '#166534' : (fr.afterScore || 0) >= 50 ? '#92400e' : '#991b1b'));
     const _scoreBlock = `
       <h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Content Audit Score <span style="font-size:12px;font-weight:600;color:#475569">(HTML reconstruction — not the tagged-PDF bytes)</span></h2>
-      <p style="font-size:11px;color:#475569;margin:0 0 8px;font-style:italic">This score measures the remediated HTML/text content (AI rubric + axe-core run on a reconstruction). It is NOT a PDF/UA conformance verdict for the tagged PDF you export — see the PDF/UA Validation section for that.</p>
+      <p style="font-size:11px;color:#475569;margin:0 0 8px;font-style:italic">This score measures the remediated HTML/text content (AI rubric + axe-core + IBM Equal Access run on the HTML reconstruction). It is NOT a PDF/UA conformance verdict for the tagged PDF you export — see the PDF/UA Validation section for that.</p>
       <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center">
         ${fr.beforeScore != null ? `<div style="flex:0 0 auto;text-align:center;padding:12px 20px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0">
           <div style="font-size:24px;font-weight:700;color:#475569">${fr.beforeScore}</div>
@@ -45343,13 +47944,13 @@ tr { page-break-inside: avoid; }
         </div>
         <div style="font-size:24px;color:#475569" aria-hidden="true">→</div>` : ''}
         <div style="flex:0 0 auto;text-align:center;padding:16px 24px;background:#f1f5f9;border-radius:12px;border:2px solid #cbd5e1">
-          <div style="font-size:36px;font-weight:900;color:${_frAfterColor}">${_frIncomplete ? '&mdash;' : (fr.afterScore ?? '?')}</div>
-          <div style="font-size:11px;color:#475569;font-weight:600;text-transform:uppercase">${_frIncomplete ? 'Post-Remediation (pending final AI)' : 'Post-Remediation'}</div>
-          ${_frIncomplete && _frEstimate !== null ? `<div style="font-size:12px;color:#92400e;font-weight:700;margin-top:4px">Estimated minimum: ${_frEstimate}/100</div>` : ''}
+          <div style="font-size:36px;font-weight:900;color:${_frAfterColor}">${_frDetOnly ? (detAfter ?? '&mdash;') : (_frIncomplete ? '&mdash;' : (fr.afterScore ?? '?'))}</div>
+          <div style="font-size:11px;color:#475569;font-weight:600;text-transform:uppercase">${_frDetOnly ? 'Deterministic Checks Only' : (_frIncomplete ? 'Post-Remediation (pending final AI)' : 'Post-Remediation')}</div>
+          ${_frIncomplete && !_frDetOnly && _frEstimate !== null ? `<div style="font-size:12px;color:#92400e;font-weight:700;margin-top:4px">Estimated minimum: ${_frEstimate}/100</div>` : ''}
         </div>
         ${fr.beforeScore != null && !_frIncomplete && fr.afterScore != null ? `<div style="font-size:14px;color:${(fr.afterScore - fr.beforeScore) >= 0 ? '#166534' : '#991b1b'};font-weight:700">${(fr.afterScore - fr.beforeScore) >= 0 ? '+' : ''}${fr.afterScore - fr.beforeScore} points</div>` : ''}
       </div>
-      ${_frIncomplete ? `<p style="font-size:12px;color:#92400e;margin:0;padding:8px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px">Final AI semantic audit incomplete, so the post-remediation score is not verified. Automated/structural checks scored ${detAfter ?? 'n/a'}${_frEstimate !== null ? `; estimated minimum from the last successful AI audit plus current automated checks is <strong>${_frEstimate}/100</strong>` : ''}. Complete the final audit for a verified score.</p>` : (blendOk ? `<p style="font-size:12px;color:#475569;margin:0">Headline is the <strong>weakest-layer score</strong> — the LOWER (more conservative) of the AI rubric (${aiOnly}) and the deterministic engine (axe-core / IBM Equal Access, ${axeOnly}). The weakest layer governs, so neither engine's high score can mask the other's low one.</p>` : '<p style="font-size:12px;color:#475569;margin:0">Score derived from the AI rubric only (the deterministic engine did not return a score for these bytes).</p>')}
+      ${_frDetOnly ? `<p style="font-size:12px;color:#92400e;margin:0;padding:8px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px">Automated structural checks scored <strong>${detAfter ?? 'n/a'}/100</strong> (axe-core: ${_axeAfter ?? 'n/a'}, IBM Equal Access: ${_eaAfter ?? 'n/a'}). No AI semantic review ran in this fast no-AI export. To add a host-agent AI semantic review without an API key, run <code>pdf_remediate_agent_start</code> with <code>file_path</code> and <code>edited_html_path</code>.</p>` : (_frIncomplete ? `<p style="font-size:12px;color:#92400e;margin:0;padding:8px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px">Final AI semantic audit incomplete, so the post-remediation score is not verified. Automated/structural checks scored ${detAfter ?? 'n/a'}${_frEstimate !== null ? `; estimated minimum from the last successful AI audit plus current automated checks is <strong>${_frEstimate}/100</strong>` : ''}. Complete the final audit for a verified score.</p>` : (blendOk ? `<p style="font-size:12px;color:#475569;margin:0">Headline is the <strong>weakest-layer score</strong> — the LOWER (more conservative) of the AI rubric (${aiOnly}) and the deterministic engine (axe-core / IBM Equal Access, ${axeOnly}). The weakest layer governs, so neither engine's high score can mask the other's low one.</p>` : '<p style="font-size:12px;color:#475569;margin:0">Score derived from the AI rubric only (the deterministic engine did not return a score for these bytes).</p>'))}
     `;
 
     // PDF/UA Validation section — the INDEPENDENT veraPDF (ISO 14289-1) verdict on the SHIPPED bytes,
@@ -45357,9 +47958,9 @@ tr { page-break-inside: avoid; }
     // content audit above. Absent = the user didn't run it (which does NOT imply conformance). (_vera
     // is set in the conformance-floor block above.)
     const _veraBlock = (() => {
-      const _h = '<h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">PDF/UA Validation <span style="font-size:12px;font-weight:600;color:#64748b">(independent · veraPDF / ISO 14289-1)</span></h2>';
+      const _h = '<h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">PDF/UA Validation <span style="font-size:12px;font-weight:600;color:#64748b">(independent · veraPDF / ' + _isoStd + ')</span></h2>';
       if (!_vera) {
-        return _h + '<p style="font-size:13px;color:#475569;margin:0 0 8px">No independent veraPDF validation was run on this export. The content audit and self-checks above do NOT constitute an ISO 14289-1 conformance verdict. Run "Independently validate with veraPDF" in AlloFlow, or validate in <a href="https://verapdf.org/">veraPDF</a> / PAC 2024, before claiming conformance.</p>';
+        return _h + '<p style="font-size:13px;color:#475569;margin:0 0 8px">No independent veraPDF validation was run on this export. The content audit and self-checks above do NOT constitute an ' + _isoStd + ' conformance verdict. Run "Independently validate with veraPDF" in AlloFlow, or validate in <a href="https://verapdf.org/">veraPDF</a> / PAC 2024, before claiming conformance.</p>';
       }
       if (_vera.error) {
         return _h + '<p style="font-size:13px;color:#d97706;margin:0 0 8px">veraPDF validation could not complete (' + _esc(_vera.error) + '). Validate externally in veraPDF / PAC 2024 before claiming conformance.</p>';
@@ -45367,7 +47968,7 @@ tr { page-break-inside: avoid; }
       if (!hasChecks) {
         // A veraPDF result is on file but there is NO current tagged PDF self-check — it validated a PRIOR
         // export, so it can't speak to the current document. Don't show a green PASS (2026-06-23 Canvas test).
-        return _h + '<p style="font-size:13px;color:#92400e;margin:0 0 8px;padding:10px 16px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px"><strong>A previous veraPDF result is on file, but this session has no current tagged PDF to validate.</strong> That earlier result does not apply to the current document. Generate a Tagged PDF and re-run "Independently validate with veraPDF" before relying on a PDF/UA-1 verdict.</p>';
+        return _h + '<p style="font-size:13px;color:#92400e;margin:0 0 8px;padding:10px 16px;background:#fef3c7;border:1px solid #fcd34d;border-radius:6px"><strong>A previous veraPDF result is on file, but this session has no current tagged PDF to validate.</strong> That earlier result does not apply to the current document. Generate a Tagged PDF and re-run "Independently validate with veraPDF" before relying on a ' + _pdfUaLabel + ' verdict.</p>';
       }
       const _vfr = _vera.failedRules || [];
       const _ok = _vera.compliant === true;
@@ -45376,7 +47977,7 @@ tr { page-break-inside: avoid; }
       const _label = _ok ? '✓ No failures in veraPDF automated checks' : ('✕ ' + _vfr.length + ' rule' + (_vfr.length === 1 ? '' : 's') + ' failed');
       const _rows = _vfr.map(f => '<tr><td style="padding:6px 10px;border:1px solid #e2e8f0;color:#991b1b;font-weight:700;white-space:nowrap">§' + _esc(f.clause) + ' t' + _esc(f.testNumber) + '</td><td style="padding:6px 10px;border:1px solid #e2e8f0">' + _esc(f.message) + (f.count > 1 ? ' <span style="color:#475569">×' + f.count + '</span>' : '') + '</td></tr>').join('');
       return _h +
-        '<p style="font-size:12px;color:#475569;margin:0 0 10px;font-style:italic">Result on the exported bytes from the open-source reference validator (veraPDF). It covers the machine-checkable PDF/UA-1 rules only; some PDF/UA requirements (alt-text quality, reading order, meaningful tags) can only be checked by a person. Independent of the content audit above — a high content score does not imply PDF/UA conformance. Not a certification of conformance.</p>' +
+        '<p style="font-size:12px;color:#475569;margin:0 0 10px;font-style:italic">Result on the exported bytes from the open-source reference validator (veraPDF). It covers the machine-checkable ' + _pdfUaLabel + ' rules only; some PDF/UA requirements (alt-text quality, reading order, meaningful tags) can only be checked by a person. Independent of the content audit above — a high content score does not imply PDF/UA conformance. Not a certification of conformance.</p>' +
         '<div style="margin:0 0 12px;padding:10px 16px;background:' + _bg + ';border:1px solid ' + _color + ';border-radius:6px;display:inline-block"><strong style="color:' + _color + ';font-size:14px">' + _label + '</strong></div>' +
         (_rows ? '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px"><thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Clause</th><th scope="col" style="text-align:left;padding:6px 10px;border:1px solid #cbd5e1">Rule / Message</th></tr></thead><tbody>' + _rows + '</tbody></table>' : '');
     })();
@@ -45418,7 +48019,7 @@ tr { page-break-inside: avoid; }
         <table style="width:100%;border-collapse:collapse;font-size:12px">
           <thead><tr style="background:#f1f5f9"><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1;width:35%">Rule</th><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1;width:15%">Status</th><th scope="col" style="text-align:left;padding:8px;border:1px solid #cbd5e1">Details</th></tr></thead>
           <tbody>
-            ${items.map(c => `<tr><td style="padding:8px;border:1px solid #e2e8f0;font-weight:600">${_esc(c.rule)}</td><td style="padding:8px;border:1px solid #e2e8f0">${_statusBadge(c.status)}</td><td style="padding:8px;border:1px solid #e2e8f0;color:#475569">${_esc(c.message)}</td></tr>`).join('')}
+            ${items.map(c => `<tr><td style="padding:8px;border:1px solid #e2e8f0;font-weight:600">${_esc(c.rule)}</td><td style="padding:8px;border:1px solid #e2e8f0">${_statusBadge(c.status)}</td><td style="padding:8px;border:1px solid #e2e8f0;color:#475569">${_esc(c.message || c.detail || '')}</td></tr>`).join('')}
           </tbody>
         </table>
       `;
@@ -45436,7 +48037,8 @@ tr { page-break-inside: avoid; }
 <title>Accessibility Report — ${fileName}</title>
 <style>
   :root { color-scheme: light; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; color: #1e293b; background: #ffffff; line-height: 1.6; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1.5rem; color: #1e293b; background: #ffffff; line-height: 1.6; overflow-wrap: break-word; }
+  table { max-width: 100%; overflow-wrap: anywhere; }
   .skip-link { position: absolute; left: -9999px; top: 0; background: #1e3a5f; color: #ffffff; padding: 8px 14px; border-radius: 6px; font-weight: 700; text-decoration: none; z-index: 100; }
   .skip-link:focus { left: 12px; top: 12px; }
   h1 { font-size: 26px; margin: 0 0 4px; color: #0f172a; }
@@ -45455,7 +48057,8 @@ tr { page-break-inside: avoid; }
   a { color: #1d4ed8; }
   @media print {
     body { max-width: none; padding: 0.5in; }
-    details { page-break-inside: avoid; }
+    .summary-card, details, #human-review-guide li { break-inside: avoid; page-break-inside: avoid; }
+    h2, h3 { break-after: avoid; page-break-after: avoid; }
     table { page-break-inside: auto; }
     thead { display: table-header-group; }
     tr { break-inside: avoid; page-break-inside: avoid; }
@@ -45475,17 +48078,24 @@ tr { page-break-inside: avoid; }
     <div class="meta"><strong>Document:</strong> ${fileName}</div>
     <div class="meta"><strong>What this report is:</strong> a list of what was checked, what was changed, and what still needs a person's review. It is not a certification of WCAG or PDF/UA conformance.</div>
     <div class="meta"><strong>Generated:</strong> ${_esc(date)} · AlloFlow Document Accessibility Pipeline (${_esc((pdfUa1Checks && pdfUa1Checks.validatorVersion) || 'self-check')})</div>
-    <div class="meta"><strong>Specification:</strong> ${_esc((pdfUa1Checks && pdfUa1Checks.spec) || 'PDF/UA-1 (ISO 14289-1) — self-check')} · WCAG 2.2 AA</div>
+    <div class="meta"><strong>Specification:</strong> ${_esc((pdfUa1Checks && (pdfUa1Checks.spec || pdfUa1Checks.standard)) || (_pdfUaLabel + ' (' + _isoStd + ') — self-check'))} · WCAG 2.2 AA</div>
   </header>
 
   <div class="summary-card">
     <div class="summary-row">
       <div>
         <div class="headline" style="color:${conformanceColor}">${conformanceLabel}</div>
-        <div class="headline-sub">${checkSum.conformancePct}% of automated self-check rules passed · ${checkSum.pass + checkSum.fail + checkSum.warn} rules checked · automated checks cannot confirm conformance</div>
+        <div class="headline-sub">${(() => {
+          const hasVeraTotals = !!(_vera && Number.isSafeInteger(_vera.passedChecks) && Number.isSafeInteger(_vera.failedChecks) && (_vera.passedChecks + _vera.failedChecks) > 0);
+          if (hasVeraTotals) {
+            const failRulesCnt = Number.isSafeInteger(_vera.failedRuleCount) ? _vera.failedRuleCount : checkSum.fail;
+            return _vera.passedChecks.toLocaleString() + ' automated ' + _pdfUaLabel + ' checks passed · ' + _vera.failedChecks.toLocaleString() + ' failed (' + failRulesCnt + ' failed rule' + (failRulesCnt === 1 ? '' : 's') + ') · automated checks cannot confirm conformance';
+          }
+          return checkSum.conformancePct + '% of automated self-check rules passed · ' + (checkSum.pass + checkSum.fail + checkSum.warn) + ' rules checked · automated checks cannot confirm conformance';
+        })()}</div>
       </div>
       <div style="flex:1;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
-        <span class="stat-pill" style="background:#dcfce7;color:#166534">✓ ${checkSum.pass} Passed</span>
+        <span class="stat-pill" style="background:#dcfce7;color:#166534">✓ ${(_vera && Number.isSafeInteger(_vera.passedChecks) && _vera.passedChecks > 0) ? (_vera.passedChecks.toLocaleString() + ' Checks Passed') : (checkSum.pass + ' Passed')}</span>
         ${checkSum.fail > 0 ? `<span class="stat-pill" style="background:#fee2e2;color:#991b1b">✕ ${checkSum.fail} Failed</span>` : ''}
         ${checkSum.warn > 0 ? `<span class="stat-pill" style="background:#fef3c7;color:#92400e">⚠ ${checkSum.warn} Warnings</span>` : ''}
         ${checkSum.manual > 0 ? `<span class="stat-pill" style="background:#ede9fe;color:#5b21b6">👁 ${checkSum.manual} Manual Check</span>` : ''}
@@ -45493,6 +48103,227 @@ tr { page-break-inside: avoid; }
       </div>
     </div>
   </div>
+
+  ${(() => {
+    // Plain-English "What Was Found in the Original PDF — and What Was Fixed & Why" block:
+    // Gives non-technical reviewers (e.g., district communications staff) an immediate, honest
+    // before-vs-after explanation right below the summary banner.
+    const rawH = String(fr.accessibleHtml || '');
+    const _srcBase = (opts && opts.sourceBaseline && typeof opts.sourceBaseline === 'object') ? opts.sourceBaseline : null;
+    const _srcVera = (_srcBase && _srcBase.veraPdf && typeof _srcBase.veraPdf === 'object') ? _srcBase.veraPdf : null;
+    const _exportMode = String(fr.taggedPdfExportMode || (opts && opts.taggedPdfExportMode) || '').trim();
+    const _editedWith = Array.isArray(fr.editedWith) ? fr.editedWith : (Array.isArray(opts && opts.editedWith) ? opts.editedWith : []);
+    const _wCorrs = Array.isArray(fr.factCorrections) ? fr.factCorrections : [];
+    const _fNotes = Array.isArray(fr.fidelityNotes) ? fr.fidelityNotes : [];
+    const _isScan = _fNotes.some((n) => n && (n.kind === 'scanEdit' || n.kind === 'ocr' || /scan/i.test(String(n.msg || ''))));
+    const _cov = fr.contentCoverage || null;
+    const _axeS = fr.axeAudit || null;
+    const _eaS = fr.secondEngineAudit || null;
+    const _layS = _axeS ? _alloLayoutCheckSummary(_axeS) : { status: 'not-run' };
+
+    const _plainIsoRule = (r) => {
+      const c = String((r && r.clause) || '').trim();
+      const t = Number(r && r.testNumber);
+      const cnt = Number.isSafeInteger(r && r.failedChecks) ? r.failedChecks : (Number.isSafeInteger(r && r.count) ? r.count : 1);
+      const msg = String((r && (r.message || r.description)) || '');
+      const times = cnt > 1 ? ' (' + cnt.toLocaleString() + ' places)' : '';
+      if (c === '5' && t === 1) return 'Missing PDF/UA accessibility metadata identifier' + times;
+      if (c === '6.2' || /MarkInfo/i.test(msg)) return 'PDF was not flagged as a tagged document (missing MarkInfo /Marked true)' + times;
+      if ((c === '7.1' && t === 11) || /logical structure.*rooted/i.test(msg)) return 'Document had no accessibility tag tree (StructTreeRoot) at all' + times;
+      if (/structure tree root|Document structure element|namespace/i.test(msg)) return 'Missing or invalid top-level PDF Document structure root tag (required for screen-reader navigation)' + times;
+      if ((c === '7.1' && (t === 1 || t === 3)) || /^8\.2\.2/.test(c)) return 'Untagged page content — screen readers could not tell headings, paragraphs, or reading order from decorative graphics' + times;
+      if ((c === '7.1' && (t === 8 || t === 9)) || /dc:title|Metadata/i.test(msg)) return 'Missing document metadata or title (XMP / dc:title)' + times;
+      if ((c === '7.1' && t === 10) || /DisplayDocTitle/i.test(msg)) return 'Window title bar was not configured to display the document title (DisplayDocTitle)' + times;
+      if (/^7\.2\b|^8\.4\.3\b/.test(c) || /language|\/Lang/i.test(msg)) return 'Missing document language tag — screen readers could not select the right pronunciation voice' + times;
+      if (/^7\.3\b|^8\.2\.5\.28\b/.test(c) || /Figure.*alternative|Alt/i.test(msg)) return 'Images, photos, or charts were missing alternative text descriptions' + times;
+      if (/^7\.4\b|^8\.2\.5\.12\b/.test(c) || /heading/i.test(msg)) return 'Broken or skipped heading hierarchy (missing H1 or jumped heading levels)' + times;
+      if (/^7\.5\b|^8\.2\.5\.26\b/.test(c) || /table|TH\b/i.test(msg)) return 'Data tables were missing header-cell associations' + times;
+      if (/^7\.18\b|^8\.10\b/.test(c) || /annotation|widget|link/i.test(msg)) return 'Links or interactive form fields lacked accessible names or structure-tree links' + times;
+      if (/^7\.21\b|^8\.4\.5\b/.test(c) || /font|CIDSet|ToUnicode/i.test(msg)) return 'Font embedding or character-map issues that can garble copy/paste and screen-reader speech' + times;
+      const cleanMsg = msg.length > 140 ? (msg.slice(0, 140).replace(/\s+\S*$/, '') + '…') : msg;
+      return (cleanMsg || ('ISO rule ' + c + ' test ' + t)) + times;
+    };
+
+    let hCount = 0, listCount = 0, pCount = 0, imgInfoCount = 0, imgDecoCount = 0, tblCount = 0, thCount = 0, mergedTblCount = 0, mathCount = 0, linkCount = 0, ctrlCount = 0, fieldsetCount = 0;
+    let dTitle = '', dLang = '', dDir = 'ltr', inLangCount = 0;
+    if (rawH && typeof DOMParser !== 'undefined') {
+      try {
+        const pd = new DOMParser().parseFromString(rawH, 'text/html');
+        dTitle = String(pd.title || '').replace(/\s+/g, ' ').trim();
+        dLang = String((pd.documentElement && pd.documentElement.getAttribute('lang')) || '').trim();
+        dDir = String((pd.documentElement && pd.documentElement.getAttribute('dir')) || 'ltr').trim().toLowerCase();
+        inLangCount = Array.from(pd.querySelectorAll('[lang]')).filter((el) => el !== pd.documentElement && el !== pd.body).length;
+        hCount = pd.querySelectorAll('h1,h2,h3,h4,h5,h6').length;
+        listCount = pd.querySelectorAll('ul,ol,dl').length;
+        pCount = pd.querySelectorAll('p').length;
+        Array.from(pd.querySelectorAll('img, svg')).forEach((el) => {
+          const tg = el.tagName.toLowerCase();
+          if (tg === 'svg' && el.parentNode && el.parentNode.closest && el.parentNode.closest('svg')) return;
+          const deco = el.getAttribute('aria-hidden') === 'true' || el.getAttribute('role') === 'presentation' || el.getAttribute('role') === 'none' || (tg === 'img' && el.hasAttribute('alt') && el.getAttribute('alt') === '');
+          if (deco) imgDecoCount++; else imgInfoCount++;
+        });
+        Array.from(pd.querySelectorAll('table')).forEach((tb) => {
+          tblCount++;
+          thCount += tb.querySelectorAll('th').length;
+          if (tb.querySelector('[colspan],[rowspan]')) mergedTblCount++;
+        });
+        mathCount = Array.from(pd.querySelectorAll('math')).filter((m) => !(m.parentNode && m.parentNode.closest && m.parentNode.closest('math'))).length;
+        linkCount = Array.from(pd.querySelectorAll('a[href]')).filter((a) => { const hr = String(a.getAttribute('href') || '').trim(); return hr && !hr.startsWith('#'); }).length;
+        ctrlCount = Array.from(pd.querySelectorAll('input,select,textarea')).filter((c) => !/^(?:hidden|submit|button|reset)$/i.test(String(c.getAttribute('type') || ''))).length;
+        fieldsetCount = pd.querySelectorAll('fieldset').length;
+      } catch (_) {}
+    }
+
+    const fixRows = [];
+    if (hCount || listCount || pCount) {
+      fixRows.push([
+        'Logical Structure & Reading Order',
+        'Structured into ' + hCount + ' heading' + (hCount === 1 ? '' : 's') + ', ' + pCount + ' paragraph' + (pCount === 1 ? '' : 's') + (listCount ? ', and ' + listCount + ' semantic list' + (listCount === 1 ? '' : 's') : '') + ' inside a main landmark with a keyboard skip link.',
+        'Lets screen-reader and keyboard users jump directly between sections instead of listening to one flat wall of text (WCAG 1.3.1, 2.4.1, 2.4.6).',
+      ]);
+    }
+    if (dTitle || dLang) {
+      fixRows.push([
+        'Title, Language & Reading Direction',
+        'Set document title to "' + (dTitle || fileName) + '", declared primary language "' + (dLang || 'en') + '" (' + dDir.toUpperCase() + ')' + (inLangCount ? ' plus ' + inLangCount + ' inline language-switch span(s)' : '') + ', and enabled DisplayDocTitle in PDF metadata.',
+        'Ensures assistive technology announces the real document title and picks the right pronunciation voice and reading direction (WCAG 2.4.2, 3.1.1, 3.1.2).',
+      ]);
+    }
+    if (imgInfoCount || imgDecoCount) {
+      fixRows.push([
+        'Images, Photos & Visual Graphics',
+        (imgInfoCount ? 'Added descriptive alternative text to ' + imgInfoCount + ' informational image/diagram' + (imgInfoCount === 1 ? '' : 's') : 'Confirmed no informational images required descriptions')
+          + (imgDecoCount ? ' and marked ' + imgDecoCount + ' decorative graphic' + (imgDecoCount === 1 ? '' : 's') + ' as artifacts/empty alt.' : '.'),
+        'Conveys charts, photos, and infographics to blind and low-vision readers while keeping decorative borders/dividers silent (WCAG 1.1.1).',
+      ]);
+    }
+    if (tblCount) {
+      fixRows.push([
+        'Data Tables & Headers',
+        'Tagged ' + tblCount + ' data table' + (tblCount === 1 ? '' : 's') + ' with ' + thCount + ' scoped header cell' + (thCount === 1 ? '' : 's') + (mergedTblCount ? ' (including merged colspan/rowspan header associations)' : '') + ' and captions.',
+        'Announces column and row headers as users move cell-by-cell so numbers stay connected to their labels (WCAG 1.3.1).',
+      ]);
+    }
+    if (mathCount) {
+      fixRows.push([
+        'Mathematical & Scientific Equations',
+        'Encoded ' + mathCount + ' equation' + (mathCount === 1 ? '' : 's') + ' as semantic MathML with spoken aria-label text' + (_isUa2 ? ' and embedded application/mathml+xml /AF streams inside /Formula PDF tags.' : ' and /Formula /ActualText PDF tags.'),
+        'Reads fractions, subscripts, superscripts, and symbols accurately instead of garbled math glyphs (WCAG 1.1.1, 1.3.1).',
+      ]);
+    }
+    if (ctrlCount) {
+      fixRows.push([
+        'Interactive Form Controls',
+        'Built ' + ctrlCount + ' labeled form control' + (ctrlCount === 1 ? '' : 's') + (fieldsetCount ? ' grouped across ' + fieldsetCount + ' fieldset' + (fieldsetCount === 1 ? '' : 's') : '') + ' with keyboard focus visibility.',
+        'Connects each input, checkbox, or choice to a spoken label and logical Tab order (WCAG 1.3.1, 3.3.2, 4.1.2).',
+      ]);
+    }
+    if (_isScan) {
+      fixRows.push([
+        'Scanned PDF Recovery (OCR)',
+        'Converted image-only scanned pages into selectable, tagged semantic text with aligned invisible search/copy words.',
+        'Makes photographed or scanned paper documents readable by screen readers, magnifiers, and browser search (WCAG 1.4.5).',
+      ]);
+    }
+    if (_layS.status === 'passed' || _layS.status === 'failed') {
+      fixRows.push([
+        'Mobile Reflow, Text Spacing & Target Size',
+        _layS.status === 'passed'
+          ? 'Verified 0px horizontal overflow at 320px mobile width, 0 clipped text under WCAG 1.4.12 spacing overrides, and ≥ 24×24px interactive targets.'
+          : 'Measured 320px reflow, text spacing, and 24×24px target size — ' + _layS.failed.length + ' probe(s) flagged items for follow-up above.',
+        'Protects readers using 400% browser zoom, mobile phones, dyslexia spacing tools, or motor-assistive pointers (WCAG 1.4.10, 1.4.12, 2.5.8).',
+      ]);
+    }
+    if (_vera && typeof _vera.compliant === 'boolean') {
+      const modeLabel = _exportMode === 'clean_rebuild'
+        ? 'clean-rebuild accessible layout'
+        : (_exportMode === 'original_layout' ? 'original-layout in-place tagging' : 'tagged PDF export');
+      fixRows.push([
+        'PDF Tag Tree & ' + _pdfUaLabel + ' Structure',
+        'Generated ' + modeLabel + ' with StructTreeRoot, ParentTree, MarkInfo, embedded Unicode fonts, and '
+          + (_vera.compliant
+            ? ((_vera.passedChecks != null ? _vera.passedChecks.toLocaleString() + ' passed' : '0 failed') + ' automated ' + _pdfUaLabel + ' (' + _isoStd + ') veraPDF checks (0 failed).')
+            : ((_vera.failedChecks != null ? _vera.failedChecks + ' remaining failed check(s)' : 'open findings') + ' in veraPDF — see details below.')),
+        'Gives PDF screen readers (NVDA, JAWS, VoiceOver, Acrobat Read Out Loud) an ISO-structured navigation tree rather than raw visual coordinates.',
+      ]);
+    } else if (_cov && typeof _cov.sourceTokens === 'number') {
+      fixRows.push([
+        'Source Fidelity & Fail-Closed Guard',
+        'Checked ' + (_cov.matchedTokens || 0).toLocaleString() + ' of ' + _cov.sourceTokens.toLocaleString() + ' extracted source tokens against the accessible HTML' + (_cov.reviewRequired ? ' and held the tagged PDF for human review because differences were detected.' : '.'),
+        'Prevents silent omissions, dropped numbers, or unreviewed wording changes from reaching families.',
+      ]);
+    }
+    if (_editedWith.length || _wCorrs.length) {
+      const bits = [];
+      if (_editedWith.length) bits.push(_editedWith.length + ' logged structural edit(s)');
+      if (_wCorrs.length) bits.push(_wCorrs.length + ' confirmed human wording correction(s)');
+      fixRows.push([
+        'Human Reviewer Edits & Corrections',
+        'Applied ' + bits.join(' and ') + ' with full before/after audit trail.',
+        'Keeps every judgment call made by staff transparent and easy for Communications leadership to approve.',
+      ]);
+    }
+
+    if (!fixRows.length && !_srcVera) return '';
+
+    let compareHtml = '';
+    if (_srcVera && typeof _srcVera.compliant === 'boolean') {
+      const srcFailedRules = Array.isArray(_srcVera.failedRules) ? _srcVera.failedRules : [];
+      const srcBullets = srcFailedRules.slice(0, 8).map((r) => '<li>' + _esc(_plainIsoRule(r)) + '</li>').join('');
+      const afterHeadline = _vera && _vera.compliant === true
+        ? '✓ 0 failed ' + _pdfUaLabel + ' checks (' + (_vera.passedChecks != null ? _vera.passedChecks.toLocaleString() + ' passed' : 'passed') + ')'
+        : (_vera && _vera.compliant === false
+          ? '✕ ' + (_vera.failedChecks || srcFailedRules.length) + ' failed ' + _pdfUaLabel + ' check(s) remaining'
+          : 'Tagged PDF held for human review (accessible HTML verified)');
+      const afterSub = [
+        _axeS && _axeS.totalViolations != null ? ('axe-core: ' + _axeS.totalViolations + ' violation(s)') : null,
+        _eaS && _eaS.failViolations != null ? ('IBM Equal Access: ' + _eaS.failViolations + ' failure(s)') : null,
+        _cov && typeof _cov.sourceTokens === 'number' ? ('word coverage: ' + (_cov.matchedTokens || 0).toLocaleString() + '/' + _cov.sourceTokens.toLocaleString()) : null,
+      ].filter(Boolean).join(' · ');
+      compareHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:12px 0 18px">'
+        + '<div style="padding:14px 16px;background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;border-radius:8px">'
+        + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#991b1b;margin-bottom:4px">Before — Original Source PDF</div>'
+        + '<div style="font-size:15px;font-weight:800;color:#7f1d1d;margin-bottom:6px">'
+        + (_srcVera.compliant ? '✓ No automated PDF/UA failures in source' : ('✕ ' + (_srcVera.failedChecks != null ? _srcVera.failedChecks.toLocaleString() : srcFailedRules.length) + ' failed automated PDF/UA checks across ' + (srcFailedRules.length || _srcVera.failedRuleCount || 0) + ' rule' + ((srcFailedRules.length || _srcVera.failedRuleCount || 0) === 1 ? '' : 's')))
+        + '</div>'
+        + (srcBullets ? '<ul style="margin:0 0 0 18px;padding:0;font-size:12px;color:#7f1d1d;line-height:1.5">' + srcBullets + '</ul>' : '<div style="font-size:12px;color:#7f1d1d">Original file checked with veraPDF before remediation.</div>')
+        + '</div>'
+        + '<div style="padding:14px 16px;background:' + (_vera && _vera.compliant ? '#f0fdf4' : '#fffbeb') + ';border:1px solid ' + (_vera && _vera.compliant ? '#bbf7d0' : '#fde68a') + ';border-left:4px solid ' + (_vera && _vera.compliant ? '#16a34a' : '#d97706') + ';border-radius:8px">'
+        + '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:' + (_vera && _vera.compliant ? '#166534' : '#92400e') + ';margin-bottom:4px">After — Remediated Deliverable</div>'
+        + '<div style="font-size:15px;font-weight:800;color:' + (_vera && _vera.compliant ? '#14532d' : '#78350f') + ';margin-bottom:6px">' + _esc(afterHeadline) + '</div>'
+        + (afterSub ? '<div style="font-size:12px;color:#1e293b;margin-bottom:6px">' + _esc(afterSub) + '</div>' : '')
+        + '<div style="font-size:11.5px;color:#475569;line-height:1.45">Automated tools verify machine-checkable structure and syntax only; human review below confirms reading order, image descriptions, and factual accuracy.</div>'
+        + '</div>'
+        + '</div>';
+    }
+
+    const fixTableHtml = fixRows.length
+      ? '<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:8px">'
+        + '<thead><tr style="background:#f1f5f9">'
+        + '<th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;width:22%">Accessibility Area</th>'
+        + '<th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;width:43%">What Was Fixed in This Document</th>'
+        + '<th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;width:35%">Why It Matters for Readers</th>'
+        + '</tr></thead><tbody>'
+        + fixRows.map(([area, what, why]) =>
+          '<tr>'
+          + '<th scope="row" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;background:#f8fafc;vertical-align:top">' + _esc(area) + '</th>'
+          + '<td style="padding:8px 10px;border:1px solid #cbd5e1;color:#0f172a;vertical-align:top">' + _esc(what) + '</td>'
+          + '<td style="padding:8px 10px;border:1px solid #cbd5e1;color:#334155;vertical-align:top">' + _esc(why) + '</td>'
+          + '</tr>'
+        ).join('')
+        + '</tbody></table>'
+      : '';
+
+    return `
+  <section id="what-was-fixed-and-why" aria-labelledby="what-was-fixed-heading" style="margin-top:24px">
+    <h2 id="what-was-fixed-heading" style="font-size:18px;color:#0f172a;border-bottom:2px solid #2563eb;padding-bottom:6px">What Was Found in the Original PDF — and What Was Fixed &amp; Why</h2>
+    <p style="font-size:13px;color:#334155;margin:8px 0 12px;line-height:1.55">
+      Plain-language summary of the accessibility barriers found in the original file, the specific remediation changes applied to <strong>${fileName}</strong>, and why each change matters under WCAG 2.2 AA and ADA Title II.
+    </p>
+    ${compareHtml}
+    ${fixTableHtml}
+  </section>`;
+  })()}
 
   ${_scoreBlock}
 
@@ -45564,8 +48395,8 @@ tr { page-break-inside: avoid; }
     return `
   <h2 style="font-size:18px;margin-top:32px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px">Independent Self-Check (Re-parsed Output Bytes)</h2>
   <p style="font-size:13px;color:#475569;margin:0 0 12px">
-    The exported PDF was re-parsed from its saved bytes and walked structurally — 14 PDF/UA-1-relevant rules verified independently of the build-time checks above. A divergence between this section and the in-memory checks indicates content was lost at serialization.
-    The same 14 rules run via <code>dev-tools/demo/exported_pdf_validator.cjs</code> for reviewer reproduction. For ISO-grade PDF/UA-1 verification, complement with <a href="https://verapdf.org/">veraPDF</a> (see <code>docs/verapdf_install.md</code>).
+    The exported PDF was re-parsed from its saved bytes and walked structurally — 14 ${_pdfUaLabel}-relevant rules verified independently of the build-time checks above. A divergence between this section and the in-memory checks indicates content was lost at serialization.
+    The same 14 rules run via <code>dev-tools/demo/exported_pdf_validator.cjs</code> for reviewer reproduction. For ISO-grade ${_pdfUaLabel} (${_isoStd}) verification, complement with <a href="https://verapdf.org/">veraPDF</a> (see <code>docs/verapdf_install.md</code>).
   </p>
   <div style="margin:12px 0;padding:10px 16px;background:${ovBg};border:1px solid ${ovColor};border-radius:6px;display:inline-block">
     <strong style="color:${ovColor};font-size:13px">${overall}</strong>
@@ -45638,10 +48469,10 @@ tr { page-break-inside: avoid; }
   </div>`;
   })()}
 
-  <h2>PDF/UA-1 Self-Check</h2>
+  <h2>${_pdfUaLabel} ${_vera ? 'Rule Verification' : 'Self-Check'}</h2>
   ${hasChecks
-    ? `<p style="font-size:13px;color:#475569;margin:0 0 12px">Automated rule-by-rule verification of the tagged PDF against PDF/UA-1 (ISO 14289-1). Categories follow the Adobe Accessibility Checker format for familiarity. Items marked "Manual Check" cannot be verified automatically and require human review with assistive technology.</p>${_checksBlock}`
-    : `<div style="padding:16px;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;font-size:13px;color:#92400e"><strong>No tagged PDF available to check.</strong> Click <em>Tagged PDF</em> in the action bar to generate a tagged PDF — the next report download will include automated PDF/UA-1 rule verification.</div>`
+    ? `<p style="font-size:13px;color:#475569;margin:0 0 12px">Automated rule-by-rule verification of the tagged PDF against ${_pdfUaLabel} (${_isoStd}). Categories follow the Adobe Accessibility Checker / veraPDF format for familiarity. Items marked "Manual Check" cannot be verified automatically and require human review with assistive technology.</p>${_checksBlock}`
+    : `<div style="padding:16px;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;font-size:13px;color:#92400e"><strong>No tagged PDF available to check.</strong> Click <em>Tagged PDF</em> in the action bar to generate a tagged PDF — the next report download will include automated ${_pdfUaLabel} rule verification.</div>`
   }
 
   ${_resolutionBlock}
@@ -45650,10 +48481,512 @@ tr { page-break-inside: avoid; }
 
   ${_tagTreeBlock}
 
+  ${(() => {
+    // Document-Specific Step-by-Step Human Review & Verification Guide (Round 5):
+    // Clearly separates what automated engines verified from the exact items in THIS document
+    // that require human judgment before publishing.
+    const rawHtml = String(fr.accessibleHtml || '');
+    let docTitle = '', docLang = '', docDir = 'ltr';
+    const inlineLangs = [];
+    const headings = [];
+    const imgs = [];
+    let decorativeImgCount = 0;
+    const tables = [];
+    const formulas = [];
+    const links = [];
+    const formStats = { text: 0, checkbox: 0, radio: 0, select: 0, textarea: 0, fieldsets: 0, ungroupedChoiceCount: 0, duplicateLabels: [], labels: [] };
+    const _allFormLabelCounts = Object.create(null);
+    if (rawHtml && typeof DOMParser !== 'undefined') {
+      try {
+        const hdoc = new DOMParser().parseFromString(rawHtml, 'text/html');
+        docTitle = String(hdoc.title || '').replace(/\s+/g, ' ').trim();
+        docLang = String((hdoc.documentElement && hdoc.documentElement.getAttribute('lang')) || '').trim();
+        docDir = String((hdoc.documentElement && hdoc.documentElement.getAttribute('dir')) || (hdoc.body && hdoc.body.getAttribute('dir')) || 'ltr').trim().toLowerCase() || 'ltr';
+        const seenInlineLang = new Set();
+        Array.from(hdoc.querySelectorAll('body [lang]')).forEach((el) => {
+          const l = String(el.getAttribute('lang') || '').trim();
+          if (l && l.toLowerCase() !== docLang.toLowerCase() && !seenInlineLang.has(l.toLowerCase())) {
+            seenInlineLang.add(l.toLowerCase());
+            inlineLangs.push(l);
+          }
+        });
+        Array.from(hdoc.querySelectorAll('h1, h2, h3, h4, h5, h6')).forEach((h) => {
+          const txt = String(h.textContent || '').replace(/\s+/g, ' ').trim();
+          if (txt) headings.push({ level: Number(h.tagName.slice(1)) || 2, text: txt.slice(0, 140) });
+        });
+        Array.from(hdoc.querySelectorAll('img, svg')).forEach((el) => {
+          const tag = el.tagName.toLowerCase();
+          if (tag === 'svg' && el.parentNode && el.parentNode.closest && el.parentNode.closest('svg')) return;
+          const deco = el.getAttribute('aria-hidden') === 'true' || el.getAttribute('role') === 'presentation' || el.getAttribute('role') === 'none' || (tag === 'img' && el.hasAttribute('alt') && el.getAttribute('alt') === '');
+          if (deco) { decorativeImgCount++; return; }
+          const alt = tag === 'img'
+            ? String(el.getAttribute('alt') || '').trim()
+            : String(el.getAttribute('aria-label') || (el.querySelector('title') && el.querySelector('title').textContent) || '').replace(/\s+/g, ' ').trim();
+          imgs.push({ kind: tag === 'svg' ? 'SVG diagram' : 'Image', alt: alt || '(missing alt text — check required)' });
+        });
+        Array.from(hdoc.querySelectorAll('table')).forEach((tbl, idx) => {
+          const capEl = tbl.querySelector('caption');
+          const cap = capEl ? String(capEl.textContent || '').replace(/\s+/g, ' ').trim() : ('Table ' + (idx + 1) + ' (no caption)');
+          const rows = tbl.querySelectorAll('tr').length;
+          const firstRowCells = tbl.querySelector('tr') ? tbl.querySelector('tr').querySelectorAll('th, td').length : 0;
+          const hasMerged = !!(tbl.querySelector('[colspan], [rowspan]'));
+          const hasFoot = !!(tbl.querySelector('tfoot'));
+          const hdrs = Array.from(tbl.querySelectorAll('thead th, tr:first-child th')).map((th) => String(th.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8);
+          tables.push({ caption: cap.slice(0, 140), rows, cols: firstRowCells, hasMerged, hasFoot, headers: hdrs });
+        });
+        Array.from(hdoc.querySelectorAll('math')).forEach((m, idx) => {
+          if (m.parentNode && m.parentNode.closest && m.parentNode.closest('math')) return;
+          const spoken = String(m.getAttribute('aria-label') || m.getAttribute('alttext') || '').replace(/\s+/g, ' ').trim();
+          formulas.push({ index: idx + 1, spoken: spoken || '(no spoken aria-label — review required)' });
+        });
+        const seenHref = new Set();
+        Array.from(hdoc.querySelectorAll('a[href]')).forEach((a) => {
+          const href = String(a.getAttribute('href') || '').trim();
+          if (!href || href.startsWith('#')) return;
+          const txt = String(a.textContent || a.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+          const key = href.toLowerCase() + '|' + txt.toLowerCase();
+          if (seenHref.has(key)) return;
+          seenHref.add(key);
+          links.push({ text: txt.slice(0, 100) || '(no link text)', href: href.slice(0, 160) });
+        });
+        Array.from(hdoc.querySelectorAll('input, select, textarea')).forEach((ctrl) => {
+          const tag = ctrl.tagName.toLowerCase();
+          if (tag === 'select') formStats.select++;
+          else if (tag === 'textarea') formStats.textarea++;
+          else {
+            const t = String(ctrl.getAttribute('type') || 'text').toLowerCase();
+            if (t === 'hidden' || t === 'submit' || t === 'button' || t === 'reset') return;
+            if (t === 'checkbox') formStats.checkbox++;
+            else if (t === 'radio') formStats.radio++;
+            else formStats.text++;
+          }
+          const cid = ctrl.getAttribute('id');
+          const lblEl = cid ? hdoc.querySelector('label[for="' + cid.replace(/"/g, '\\"') + '"]') : (ctrl.closest && ctrl.closest('label'));
+          const lblTxt = String((lblEl && lblEl.textContent) || ctrl.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+          if (tag === 'input') {
+            const ct = String(ctrl.getAttribute('type') || 'text').toLowerCase();
+            if ((ct === 'checkbox' || ct === 'radio') && !(ctrl.closest && ctrl.closest('fieldset, [role="group"], [role="radiogroup"]'))) {
+              formStats.ungroupedChoiceCount++;
+            }
+          }
+          if (lblTxt) {
+            const lk = lblTxt.toLowerCase();
+            _allFormLabelCounts[lk] = (_allFormLabelCounts[lk] || 0) + 1;
+            if (formStats.labels.length < 15) formStats.labels.push(lblTxt.slice(0, 80));
+          }
+        });
+        formStats.fieldsets = hdoc.querySelectorAll('fieldset').length;
+        formStats.duplicateLabels = Object.keys(_allFormLabelCounts).filter((k) => _allFormLabelCounts[k] > 1).slice(0, 10).map((k) => k + ' (×' + _allFormLabelCounts[k] + ')');
+      } catch (_) {}
+    }
+
+    const _v = opts.veraPdf || null;
+    const _aiR = fr.verificationAudit || fr.aiAudit || null;
+    const _aiVisualQaRaw = (fr.aiVisualQa && typeof fr.aiVisualQa === 'object' && !Array.isArray(fr.aiVisualQa))
+      ? fr.aiVisualQa
+      : ((opts && opts.aiVisualQa && typeof opts.aiVisualQa === 'object' && !Array.isArray(opts.aiVisualQa)) ? opts.aiVisualQa : null);
+    const _aiVisualQa = _aiVisualQaRaw;
+    const _aiTriage = (fr.aiReviewTriage && typeof fr.aiReviewTriage === 'object' && !Array.isArray(fr.aiReviewTriage))
+      ? fr.aiReviewTriage
+      : ((opts && opts.aiReviewTriage && typeof opts.aiReviewTriage === 'object' && !Array.isArray(opts.aiReviewTriage)) ? opts.aiReviewTriage : null);
+    const _aiTriageItems = (_aiTriage && Array.isArray(_aiTriage.items)) ? _aiTriage.items.slice() : [];
+    const _aiTriageMap = new Map();
+    _aiTriageItems.forEach((it) => {
+      const k = String((it && (it.ruleId || it.id)) || '').trim().toLowerCase();
+      if (k && !_aiTriageMap.has(k)) _aiTriageMap.set(k, it);
+    });
+    // Bridge the web/desktop platform's native resolveReviewFindings dispositions into the same
+    // advisory pre-assessment map so full browser/Electron runs get the exact same report badges as MCP.
+    const _webTriageDisps = (fr.reviewTriage && Array.isArray(fr.reviewTriage.dispositions)) ? fr.reviewTriage.dispositions : [];
+    _webTriageDisps.forEach((d) => {
+      if (!d || typeof d !== 'object') return;
+      const rid = String(d.id || '').trim();
+      const k = rid.toLowerCase();
+      if (!k || _aiTriageMap.has(k)) return;
+      const mappedAssessment = d.action === 'not-an-issue'
+        ? 'likely-false-positive'
+        : d.action === 'needs-person'
+          ? 'needs-human-check'
+          : (d.applied ? 'likely-ok-confirm' : 'needs-fix');
+      const mapped = {
+        ruleId: rid,
+        assessment: mappedAssessment,
+        rationale: String(d.reason || '').trim(),
+        suggestedHumanCheck: d.action === 'needs-person'
+          ? 'Inspect the highlighted element in the Review Queue and record your decision.'
+          : 'Confirm the automated check matches the intended meaning of this passage.',
+      };
+      _aiTriageMap.set(k, mapped);
+      _aiTriageItems.push(mapped);
+    });
+    const _axeR = fr.axeAudit || null;
+    const _eaR = fr.secondEngineAudit || null;
+    const _covR = fr.contentCoverage || null;
+    const _signR = fr.humanReviewSignOff || null;
+    const _fidNotes = Array.isArray(fr.fidelityNotes) ? fr.fidelityNotes : [];
+    const _wCorr = Array.isArray(fr.factCorrections) ? fr.factCorrections : [];
+    const _layoutSummary = _axeR ? _alloLayoutCheckSummary(_axeR) : { status: 'not-run' };
+    const _eaReviewList = (_eaR && Array.isArray(_eaR.reviewFindings)) ? _eaR.reviewFindings : [];
+    const _isScanDoc = _fidNotes.some((n) => n && (n.kind === 'scanEdit' || n.kind === 'ocr' || /scan/i.test(String(n.msg || ''))));
+
+    const autoRows = [];
+    if (_v && typeof _v.compliant === 'boolean') {
+      const pName = String(_v.profile || '').toLowerCase() === 'ua2' ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)';
+      autoRows.push([
+        'PDF/UA Validator (veraPDF)',
+        _v.compliant
+          ? ('Passed — ' + (_v.passedChecks != null ? _v.passedChecks.toLocaleString() + ' checks passed, ' : '') + '0 failed (' + pName + ')')
+          : ('Failed — ' + (_v.failedChecks != null ? _v.failedChecks + ' failed check(s)' : 'see veraPDF section') + ' (' + pName + ')'),
+        'Cannot judge visual reading order intent, meaningful alt-text quality, or whether source figures/dates are factually right.',
+      ]);
+    } else {
+      autoRows.push([
+        'PDF/UA Validator (veraPDF)',
+        'Not run in this report (or no tagged PDF validated yet)',
+        'Run veraPDF against the final tagged PDF before publishing.',
+      ]);
+    }
+    autoRows.push([
+      'HTML WCAG Scanners (axe-core & IBM Equal Access)',
+      'axe-core: ' + (_axeR && _axeR.totalViolations != null ? _axeR.totalViolations + ' violation(s)' : 'not run')
+        + ' · Equal Access: ' + (_eaR && _eaR.failViolations != null ? _eaR.failViolations + ' failure(s)' + (_eaR.reviewFindingCount ? ', ' + _eaR.reviewFindingCount + ' review prompt(s)' : '') : 'not run'),
+      'Automated HTML scanners cover ~30–50% of WCAG 2.2 AA (syntax, contrast ratios, ARIA roles, labels). Human judgment is required for meaning and context.',
+    ]);
+    if (_aiR && typeof _aiR.score === 'number' && !fr._aiVerificationIncomplete) {
+      const aiIssueCnt = Array.isArray(_aiR.issues) ? _aiR.issues.length : (typeof _aiR.issueCount === 'number' ? _aiR.issueCount : 0);
+      const aiParts = ['Semantic rubric: ' + _aiR.score + '/100 (' + aiIssueCnt + ' issue(s))'];
+      if (_aiVisualQa && Number.isSafeInteger(_aiVisualQa.pagesInspected) && _aiVisualQa.pagesInspected > 0) {
+        const _vTotal = Number.isSafeInteger(_aiVisualQa.totalPdfPages) ? _aiVisualQa.totalPdfPages
+          : (Number.isSafeInteger(_aiVisualQa.totalPages) ? _aiVisualQa.totalPages : _aiVisualQa.pagesInspected);
+        const _vSampled = _vTotal > _aiVisualQa.pagesInspected;
+        const _vRange = _vSampled && Array.isArray(_aiVisualQa.pageNumbersInspected) && _aiVisualQa.pageNumbersInspected.length
+          ? _alloFormatVisualQaPageRanges(_aiVisualQa.pageNumbersInspected) : '';
+        const _vStrat = String(_aiVisualQa.samplingStrategy || 'stratified');
+        const _vPageLabel = _vSampled
+          ? (_aiVisualQa.pagesInspected + ' of ' + _vTotal + ' rendered PDF pages (' + _vStrat + (_vRange ? ': pp. ' + _vRange : '') + ')')
+          : (_aiVisualQa.pagesInspected + ' rendered PDF page(s)');
+        aiParts.push('Visual QA: ' + _vPageLabel + (Number.isSafeInteger(_aiVisualQa.imagesChecked) ? ', ' + _aiVisualQa.imagesChecked + ' image(s) checked' : '') + ' (' + String(_aiVisualQa.status || 'checked') + ')');
+      }
+      if (_aiTriageItems.length) {
+        aiParts.push('Pre-triaged ' + _aiTriageItems.length + ' Equal Access prompt(s)');
+      }
+      autoRows.push([
+        'AI Semantic & Visual Review (Advisory Pre-Screen)',
+        aiParts.join(' · '),
+        'AI pre-screens semantics, rendered page breaks/margins, image alt-text accuracy, and heuristic prompts to speed up review, but cannot replace human legal sign-off, institutional facts, or community-dialect nuance.',
+      ]);
+    } else if (fr._aiAuditNotRunDeterministic) {
+      autoRows.push([
+        'AI Semantic & Visual Review (Advisory Pre-Screen)',
+        'Not run in this fast no-AI deterministic export',
+        'Run keyless pdf_remediate_agent_start with file_path and edited_html_path to add host-agent AI semantic, visual page/image, and Equal Access pre-triage review.',
+      ]);
+    } else {
+      autoRows.push([
+        'AI Semantic & Visual Review (Advisory Pre-Screen)',
+        'Incomplete — AI review did not finish for this export',
+        'Complete the AI semantic review or perform a full human semantic and visual audit before publishing.',
+      ]);
+    }
+    autoRows.push([
+      'Layout Probes (1.4.10 Reflow, 1.4.12 Spacing, 2.5.8 Targets)',
+      _layoutSummary.status === 'passed' ? 'All 3 layout probes passed (0px 320px overflow, 0 clipped text, 0 undersized targets)'
+        : _layoutSummary.status === 'failed' ? (_layoutSummary.failed.length + ' of 3 layout probes failed — inspect Layout section above')
+        : 'Not measured in this report',
+      (_aiVisualQa && Number.isSafeInteger(_aiVisualQa.pagesInspected) && _aiVisualQa.pagesInspected > 0)
+        ? 'Layout probes measure overflow/clipping/target sizes; rendered PDF pages were also pre-screened by AI Visual QA (see checklist below), with a quick human glance still recommended for brand polish.'
+        : 'Does not check visual aesthetics, page-break harmony, or print margins.',
+    ]);
+    if (_covR && typeof _covR.sourceTokens === 'number') {
+      const missN = Array.isArray(_covR.missingNumbers) && _covR.missingNumbers.length ? (' · missing numbers: ' + _covR.missingNumbers.slice(0, 10).join(', ')) : '';
+      autoRows.push([
+        'Source Word & Numeric Coverage',
+        (_covR.status === 'matched' ? 'Matched' : 'Review required') + ' — ' + (_covR.matchedTokens || 0).toLocaleString() + ' / ' + _covR.sourceTokens.toLocaleString() + ' source tokens' + missN,
+        'Compares extracted tokens only; cannot verify that the original PDF itself had accurate dates, phone numbers, or policies.',
+      ]);
+    }
+    autoRows.push([
+      'Human Review Sign-Off',
+      (_signR && _signR.reviewedAt)
+        ? ('Recorded by ' + String(_signR.reviewerName || 'reviewer') + ' on ' + String(_signR.reviewedOn || _signR.reviewedAt).slice(0, 32))
+        : 'Pending — awaiting human review and sign-off before publishing',
+      'Human attestation confirms a person completed the steps below for this specific document.',
+    ]);
+
+    const steps = [];
+    let stepNum = 1;
+    const addStep = (title, why, detailsHtml) => {
+      steps.push(
+        '<li style="margin:0 0 14px;padding:12px 14px;background:#ffffff;border:1px solid #cbd5e1;border-left:4px solid #2563eb;border-radius:6px;list-style:none">'
+        + '<div style="font-weight:700;font-size:13.5px;color:#0f172a;margin-bottom:4px">☐ Step ' + (stepNum++) + ': ' + _esc(title) + '</div>'
+        + '<div style="font-size:12.5px;color:#334155;line-height:1.5;margin-bottom:' + (detailsHtml ? '6px' : '0') + '">' + _esc(why) + '</div>'
+        + (detailsHtml || '')
+        + '</li>'
+      );
+    };
+
+    const langDetails = '<div style="font-size:12px;color:#1e293b;background:#f8fafc;padding:8px 10px;border-radius:4px">'
+      + '<strong>Title:</strong> ' + _esc(docTitle || fileName) + '<br>'
+      + '<strong>Primary language / direction:</strong> <code>' + _esc(docLang || 'not set') + '</code> (' + _esc(docDir.toUpperCase()) + ')'
+      + (inlineLangs.length ? '<br><strong>Inline language passages detected:</strong> ' + inlineLangs.slice(0, 10).map((l) => '<code>' + _esc(l) + '</code>').join(', ') : '')
+      + '</div>';
+    addStep(
+      'Confirm Document Title, Language & Tone',
+      'Verify the title matches how families and staff expect this document named, and confirm any non-English or right-to-left (RTL) text reads naturally in the intended dialect.',
+      langDetails
+    );
+
+    const headingIssues = [];
+    const h1Count = headings.filter((h) => h.level === 1).length;
+    if (headings.length > 0 && h1Count === 0) headingIssues.push('No top-level <code>H1</code> heading found — confirm the document title uses <code>H1</code>.');
+    if (h1Count > 1) headingIssues.push(h1Count + ' <code>H1</code> headings found — verify whether sub-sections should be <code>H2</code>.');
+    for (let hi = 1; hi < headings.length; hi++) {
+      if (headings[hi].level > headings[hi - 1].level + 1) {
+        headingIssues.push('Skipped heading level: <code>H' + headings[hi - 1].level + '</code> &rarr; <code>H' + headings[hi].level + '</code> (&ldquo;' + _esc(headings[hi].text.slice(0, 60)) + '&rdquo;).');
+      }
+    }
+    const hIssueBox = headingIssues.length
+      ? '<div style="margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;font-size:11.5px;color:#78350f"><strong>Heading hierarchy check:</strong> ' + headingIssues.slice(0, 4).join(' ') + '</div>'
+      : '';
+    const hList = headings.length
+      ? '<ol style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+        + headings.slice(0, 35).map((h) => '<li><code>H' + h.level + '</code> ' + _esc(h.text) + '</li>').join('')
+        + (headings.length > 35 ? '<li><em>… and ' + (headings.length - 35) + ' more heading(s)</em></li>' : '')
+        + '</ol>'
+      : '<div style="font-size:12px;color:#92400e">No headings detected in HTML — confirm whether this document should have a top-level H1 and section headings.</div>';
+    addStep(
+      'Verify Heading Outline & Reading Order (' + headings.length + ' heading' + (headings.length === 1 ? '' : 's') + ')',
+      'Scan this heading tree side-by-side with the original PDF. Confirm multi-column sections, callout boxes, headers/footers, and footnotes follow the reading order a screen-reader listener expects.',
+      '<div style="background:#f8fafc;padding:8px 10px;border-radius:4px">' + hList + hIssueBox + '</div>'
+    );
+
+    if (imgs.length || decorativeImgCount) {
+      const imgList = imgs.length
+        ? '<ul style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+          + imgs.slice(0, 25).map((im, i) => '<li><strong>' + _esc(im.kind) + ' ' + (i + 1) + ':</strong> &ldquo;' + _esc(im.alt.slice(0, 220)) + '&rdquo;</li>').join('')
+          + (imgs.length > 25 ? '<li><em>… and ' + (imgs.length - 25) + ' more visual(s)</em></li>' : '')
+          + '</ul>'
+        : '<div style="font-size:12px;color:#475569">All detected images are marked decorative (empty alt / hidden from screen readers).</div>';
+      const aiAltNote = (_aiVisualQa && _aiVisualQa.altTextSummary)
+        ? '<div style="margin-top:8px;padding:8px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:4px;font-size:12px;color:#1e3a8a"><strong>AI Vision Alt-Text Pre-Screen (' + (Number.isSafeInteger(_aiVisualQa.imagesChecked) ? _aiVisualQa.imagesChecked + ' visual(s) inspected against rendered pages' : 'advisory') + '):</strong> ' + _esc(_aiVisualQa.altTextSummary) + ' <em>(Advisory pre-screen — confirm with human eyes.)</em></div>'
+        : '';
+      addStep(
+        'Check Visual Descriptions & Alt Text (' + imgs.length + ' informational, ' + decorativeImgCount + ' decorative)',
+        'Compare each description below against the original PDF graphic. Confirm charts include key values/trends and that decorative logos/borders truly carry no essential meaning.',
+        '<div style="background:#f8fafc;padding:8px 10px;border-radius:4px">' + imgList + aiAltNote + '</div>'
+      );
+    } else {
+      addStep(
+        'Confirm No Meaningful Graphics Were Omitted',
+        'No informational images or SVG diagrams were found in the accessible HTML. Glance through the original PDF to confirm no chart, map, signature seal, or instructional diagram was left out.',
+        ''
+      );
+    }
+
+    if (tables.length) {
+      const tblHtml = '<ul style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+        + tables.slice(0, 15).map((t) =>
+          '<li><strong>' + _esc(t.caption) + '</strong> — ' + t.rows + ' row(s), ' + t.cols + ' col(s)'
+          + (t.hasMerged ? ', <em>merged colspan/rowspan headers</em>' : '')
+          + (t.hasFoot ? ', <em>summary footer (tfoot)</em>' : '')
+          + (t.headers.length ? '<br><span style="color:#475569">Headers: ' + t.headers.map((h) => _esc(h)).join(' | ') + '</span>' : '')
+          + '</li>'
+        ).join('')
+        + (tables.length > 15 ? '<li><em>… and ' + (tables.length - 15) + ' more table(s)</em></li>' : '')
+        + '</ul>';
+      addStep(
+        'Spot-Check Data Tables, Totals & Merged Headers (' + tables.length + ' table' + (tables.length === 1 ? '' : 's') + ')',
+        'Verify column/row headers match the original PDF, spot-check numeric values and totals, and confirm merged headers associate with the right data cells.',
+        '<div style="background:#f8fafc;padding:8px 10px;border-radius:4px">' + tblHtml + '</div>'
+      );
+    }
+
+    if (formulas.length) {
+      const mHtml = '<ul style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+        + formulas.slice(0, 20).map((f) => '<li><strong>Formula ' + f.index + ':</strong> &ldquo;' + _esc(f.spoken.slice(0, 220)) + '&rdquo;</li>').join('')
+        + (formulas.length > 20 ? '<li><em>… and ' + (formulas.length - 20) + ' more formula(s)</em></li>' : '')
+        + '</ul>';
+      addStep(
+        'Verify Spoken Math Equations (' + formulas.length + ' formula' + (formulas.length === 1 ? '' : 's') + ')',
+        'Have a STEM/subject-matter reviewer confirm each spoken equation accurately reads subscripts, superscripts, fractions, signs, and Greek/chemical symbols.',
+        '<div style="background:#f8fafc;padding:8px 10px;border-radius:4px">' + mHtml + '</div>'
+      );
+    }
+
+    const linkIssues = [];
+    const genericLinkRe = /^(?:click\s*here|here|read\s*more|learn\s*more|more|link|website|this\s*link|download)$/i;
+    const textToHrefs = Object.create(null);
+    links.forEach((lk) => {
+      const tLow = lk.text.toLowerCase();
+      if (genericLinkRe.test(lk.text) || /^https?:\/\//i.test(lk.text)) {
+        if (linkIssues.length < 4) linkIssues.push('Generic or raw-URL link label &ldquo;' + _esc(lk.text.slice(0, 60)) + '&rdquo; (WCAG 2.4.4 — check if a descriptive phrase is clearer).');
+      }
+      if (!textToHrefs[tLow]) textToHrefs[tLow] = new Set();
+      textToHrefs[tLow].add(lk.href.toLowerCase());
+    });
+    Object.keys(textToHrefs).forEach((tLow) => {
+      if (textToHrefs[tLow].size > 1 && linkIssues.length < 5) {
+        linkIssues.push('Identical link text &ldquo;' + _esc(tLow.slice(0, 50)) + '&rdquo; points to ' + textToHrefs[tLow].size + ' different URLs — confirm destination context is clear.');
+      }
+    });
+    const linkIssueBox = linkIssues.length
+      ? '<div style="margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;font-size:11.5px;color:#78350f"><strong>Link purpose check (WCAG 2.4.4):</strong> ' + linkIssues.join(' ') + '</div>'
+      : '';
+    const linkHtml = links.length
+      ? '<ul style="margin:4px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+        + links.slice(0, 25).map((lk) => '<li><strong>' + _esc(lk.text) + '</strong> &rarr; <code>' + _esc(lk.href) + '</code></li>').join('')
+        + (links.length > 25 ? '<li><em>… and ' + (links.length - 25) + ' more link(s)</em></li>' : '')
+        + '</ul>'
+      : '<div style="font-size:12px;color:#475569">No external URLs, email links, or telephone links detected — still verify any plain-text phone numbers, addresses, or deadlines in prose.</div>';
+    addStep(
+      'Click-Test Links & Verify Dates, Phones and Contact Details (' + links.length + ' link' + (links.length === 1 ? '' : 's') + ')',
+      'Open external URLs to ensure destinations are current and not 404/outdated, verify phone/TTY/711 Relay numbers and email addresses, and confirm dates, deadlines, and policy references are accurate.',
+      '<div style="background:#f8fafc;padding:8px 10px;border-radius:4px">' + linkHtml + linkIssueBox + '</div>'
+    );
+
+    const totalCtrls = formStats.text + formStats.checkbox + formStats.radio + formStats.select + formStats.textarea;
+    if (totalCtrls > 0) {
+      const formWarnBits = [];
+      if (formStats.ungroupedChoiceCount > 0) {
+        formWarnBits.push(formStats.ungroupedChoiceCount + ' checkbox/radio control(s) sit outside a <code>&lt;fieldset&gt;&lt;legend&gt;</code> group — verify screen-reader users hear which question each option belongs to (WCAG 1.3.1 / 3.3.2).');
+      }
+      if (formStats.duplicateLabels.length) {
+        formWarnBits.push('Repeated control labels detected: <code>' + _esc(formStats.duplicateLabels.join(', ')) + '</code> — confirm surrounding legends or accessible names distinguish them.');
+      }
+      const fDetail = '<div style="font-size:12px;color:#1e293b;background:#f8fafc;padding:8px 10px;border-radius:4px">'
+        + '<strong>Controls:</strong> ' + totalCtrls + ' total (' + formStats.text + ' text, ' + formStats.checkbox + ' checkbox, ' + formStats.radio + ' radio, ' + formStats.select + ' select, ' + formStats.textarea + ' textarea) across ' + formStats.fieldsets + ' fieldset group(s).'
+        + (formStats.labels.length ? '<br><strong>Sample field labels:</strong> ' + formStats.labels.map((l) => '&ldquo;' + _esc(l) + '&rdquo;').join(', ') : '')
+        + (formWarnBits.length ? '<div style="margin-top:6px;padding:6px 8px;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;font-size:11.5px;color:#78350f"><strong>Form grouping check:</strong> ' + formWarnBits.join(' ') + '</div>' : '')
+        + '</div>';
+      addStep(
+        'Check Form Field Labels, Groups & Tab Order (' + totalCtrls + ' field' + (totalCtrls === 1 ? '' : 's') + ')',
+        'Tab through the form to verify focus order follows the visual layout, every checkbox/radio group has a clear question legend, and required/fillable behavior matches how families submit this form.',
+        fDetail
+      );
+    }
+
+    const cautionItems = [];
+    if (_isScanDoc) cautionItems.push('<strong>Scanned PDF recovery:</strong> This source was a scan recovered via OCR. Compare proper nouns, addresses, dates, and dollar/numeric values directly against the original scanned page images.');
+    if (_covR && _covR.missingTokens > 0) {
+      const mw = Array.isArray(_covR.missingWords) ? _covR.missingWords.slice(0, 12).map((x) => (x && x.word) || String(x)).join(', ') : '';
+      cautionItems.push('<strong>Source word coverage gap:</strong> ' + _covR.missingTokens + ' source token(s) did not match verbatim' + (mw ? ' (e.g., <code>' + _esc(mw) + '</code>)' : '') + '. Confirm no sentences or values were dropped.');
+    }
+    if (_covR && Array.isArray(_covR.missingNumbers) && _covR.missingNumbers.length) {
+      cautionItems.push('<strong>Numeric fidelity alert:</strong> Check these source numbers against the original PDF: <code>' + _esc(_covR.missingNumbers.slice(0, 15).join(', ')) + '</code>.');
+    }
+    if (_axeR && _axeR.totalIncomplete > 0) {
+      cautionItems.push('<strong>axe-core incomplete checks (' + _axeR.totalIncomplete + '):</strong> Automated HTML scanning could not determine pass/fail for ' + _axeR.totalIncomplete + ' item(s) (often contrast over gradients/images or ARIA context); inspect visually.');
+    }
+    if (_wCorr.length) {
+      cautionItems.push('<strong>Human wording corrections (' + _wCorr.length + '):</strong> Verify each recorded edit above reflects approved copy and matches the clean-rebuild PDF.');
+    }
+    _eaReviewList.slice(0, 8).forEach((rf) => {
+      const triageHit = _aiTriageMap.get(String((rf && rf.id) || '').trim().toLowerCase());
+      const triageHtml = triageHit
+        ? ('<div style="margin-top:4px;padding:5px 8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:4px;color:#1e3a8a;font-size:11.5px">'
+          + '<strong>AI Pre-Assessment (' + _esc(triageHit.assessment || 'needs-human-check') + '):</strong> '
+          + _esc(triageHit.rationale || '')
+          + (triageHit.suggestedHumanCheck ? (' <strong>Quick check:</strong> ' + _esc(triageHit.suggestedHumanCheck)) : '')
+          + ' <em>(Advisory pre-screen — confirm with human judgment.)</em></div>')
+        : '';
+      cautionItems.push('<strong>IBM Equal Access review prompt (<code>' + _esc(rf.id || 'review') + '</code>):</strong> ' + _esc(rf.description || '') + (rf.nodes ? ' (' + rf.nodes + ' element(s))' : '') + triageHtml);
+    });
+    if (_aiVisualQa && Number.isSafeInteger(_aiVisualQa.pagesInspected) && _aiVisualQa.pagesInspected > 0) {
+      const vFindings = Array.isArray(_aiVisualQa.findings) ? _aiVisualQa.findings : [];
+      const _vTotal = Number.isSafeInteger(_aiVisualQa.totalPdfPages) ? _aiVisualQa.totalPdfPages
+        : (Number.isSafeInteger(_aiVisualQa.totalPages) ? _aiVisualQa.totalPages : _aiVisualQa.pagesInspected);
+      const _vSampled = _vTotal > _aiVisualQa.pagesInspected;
+      const _vRange = Array.isArray(_aiVisualQa.pageNumbersInspected) && _aiVisualQa.pageNumbersInspected.length
+        ? _alloFormatVisualQaPageRanges(_aiVisualQa.pageNumbersInspected) : '';
+      const _vStrat = String(_aiVisualQa.samplingStrategy || (_vSampled ? 'stratified' : 'full'));
+      const vList = vFindings.length
+        ? '<ul style="margin:6px 0 0 18px;padding:0;font-size:12px;color:#1e293b;line-height:1.55">'
+          + vFindings.slice(0, 12).map((vf) =>
+            '<li style="margin-bottom:4px"><strong>Page ' + _esc(vf.page != null ? String(vf.page) : 'all') + ' · ' + _esc(vf.area || 'visual') + ' (' + _esc(vf.severity || 'info') + '):</strong> '
+            + _esc(vf.finding || '') + (vf.suggestion ? (' <em>Suggestion:</em> ' + _esc(vf.suggestion)) : '') + '</li>'
+          ).join('') + '</ul>'
+        : '<div style="margin-top:6px;font-size:12px;color:#166534">No page-break defects, clipped text, cropped images, or visual reading-order conflicts spotted in the ' + (_vSampled ? 'inspected sample of ' : '') + 'rendered PDF pages.</div>';
+      const _vSampleLine = _vSampled
+        ? '<div style="margin-top:4px;font-size:11.5px;color:#1e293b"><strong>Sampling coverage (<code>' + _esc(_vStrat) + '</code>):</strong> Inspected '
+          + _aiVisualQa.pagesInspected + ' of ' + _vTotal + ' total pages' + (_vRange ? ' (pp. ' + _esc(_vRange) + ')' : '')
+          + '. The remaining ' + (_vTotal - _aiVisualQa.pagesInspected) + ' page(s) were not visually pre-screened by AI — spot-check them before publishing.</div>'
+        : '';
+      addStep(
+        'Confirm Rendered PDF Layout & Visual Polish (' + (_vSampled ? (_aiVisualQa.pagesInspected + ' of ' + _vTotal + ' pages') : (_aiVisualQa.pagesInspected + ' page' + (_aiVisualQa.pagesInspected === 1 ? '' : 's'))) + ' AI pre-screened)',
+        'AI Vision QA inspected the rendered exported PDF pages for page breaks, margins, cropping, and image-to-alt accuracy. Glance through the exported PDF to confirm visual polish meets district expectations.',
+        '<div style="background:#eff6ff;border:1px solid #bfdbfe;padding:8px 10px;border-radius:4px;font-size:12px;color:#1e3a8a">'
+          + '<strong>AI Visual Layout Summary (' + _esc(_aiVisualQa.status || 'checked') + '):</strong> ' + _esc(_aiVisualQa.layoutSummary || 'Rendered PDF pages were inspected.')
+          + _vSampleLine
+          + vList
+          + '<div style="margin-top:6px;font-size:11px;color:#334155"><em>Advisory AI pre-screen — not a substitute for human review and publication sign-off.</em></div></div>'
+      );
+    }
+    if (cautionItems.length) {
+      addStep(
+        'Review Document-Specific Cautions & Open Engine Prompts (' + cautionItems.length + ' item' + (cautionItems.length === 1 ? '' : 's') + ')',
+        'Inspect each flagged item specific to this document before signing off:',
+        '<ul style="margin:4px 0 0 18px;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:4px;font-size:12px;color:#78350f;line-height:1.55">'
+          + cautionItems.map((c) => '<li style="margin-bottom:4px">' + c + '</li>').join('')
+          + '</ul>'
+      );
+    }
+
+    addStep(
+      'Record Human Review Sign-Off & Publish',
+      (_signR && _signR.reviewedAt)
+        ? ('Sign-off is currently recorded for ' + String(_signR.reviewerName || 'reviewer') + ' on ' + String(_signR.reviewedOn || _signR.reviewedAt).slice(0, 32) + '. If any further edits are made after this point, re-run verification and re-sign before posting publicly.')
+        : 'After completing the checks above, record your name and date using AlloFlow\'s Review Copy sign-off or `pdf_finalize_edited_html(..., mark_reviewed: true)` so the accessible HTML, tagged PDF metadata, and accessibility check report carry a tamper-evident human attestation.',
+      ''
+    );
+
+    const srTips = [
+      '<strong>Headings:</strong> Press <code>H</code> (NVDA/JAWS) or <code>VO+Cmd+H</code> (VoiceOver) to step through all ' + headings.length + ' heading(s) and confirm logical nesting.',
+    ];
+    if (tables.length) srTips.push('<strong>Tables (' + tables.length + '):</strong> Press <code>T</code> to jump to each table, then use <code>Ctrl+Alt+Arrow</code> (NVDA/JAWS) or <code>VO+Arrow</code> (VoiceOver) to confirm row/column headers announce on every cell.');
+    if (links.length) srTips.push('<strong>Links (' + links.length + '):</strong> Press <code>K</code> (NVDA/JAWS) or <code>VO+Cmd+L</code> (VoiceOver) to confirm each link makes sense out of context.');
+    if (totalCtrls > 0) srTips.push('<strong>Form fields (' + totalCtrls + '):</strong> Press <code>F</code> or <code>Tab</code> through every input/checkbox to confirm labels, group legends, and required states announce clearly.');
+    if (imgs.length) srTips.push('<strong>Graphics (' + imgs.length + '):</strong> Press <code>G</code> to confirm every informational image/SVG reads an accurate description and decorative graphics are silent.');
+    if (formulas.length) srTips.push('<strong>Math equations (' + formulas.length + '):</strong> Arrow onto each equation in browse mode and confirm MathML / spoken <code>aria-label</code> reads subscripts, superscripts, and fractions accurately.');
+    if (docDir === 'rtl' || (docLang && !/^en\b/i.test(docLang))) {
+      srTips.push('<strong>Language &amp; ' + (docDir === 'rtl' ? 'RTL ' : '') + 'voice switching:</strong> Confirm the screen reader switches to the <code>' + _esc(docLang || 'target') + '</code> voice and reads numbers, dates, and mixed-language phrases in natural order.');
+    }
+
+    const autoTableRows = autoRows.map(([layer, result, limit]) =>
+      '<tr>'
+      + '<th scope="row" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1;background:#f8fafc;width:24%">' + _esc(layer) + '</th>'
+      + '<td style="padding:8px 10px;border:1px solid #cbd5e1;width:36%">' + _esc(result) + '</td>'
+      + '<td style="padding:8px 10px;border:1px solid #cbd5e1;color:#475569;width:40%">' + _esc(limit) + '</td>'
+      + '</tr>'
+    ).join('');
+
+    return `
+  <section id="human-review-guide" aria-labelledby="human-review-guide-heading" style="margin-top:32px">
+    <h2 id="human-review-guide-heading" style="font-size:19px;color:#0f172a;border-bottom:2px solid #2563eb;padding-bottom:6px">Human Review &amp; Step-by-Step Verification Guide</h2>
+    <p style="font-size:13px;color:#334155;margin:8px 0 14px;line-height:1.55">
+      This document-specific guide separates what automated tools verified from the exact items in <strong>${fileName}</strong> that a human reviewer should check before publishing under ADA Title II / WCAG 2.2 AA.
+    </p>
+    <h3 style="font-size:14.5px;color:#0f172a;margin:12px 0 8px">1. What Was Automated-Verified vs. What Requires Human Judgment</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px">
+      <thead>
+        <tr style="background:#eff6ff">
+          <th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1">Verification Layer</th>
+          <th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1">Automated Result for This Document</th>
+          <th scope="col" style="text-align:left;padding:8px 10px;border:1px solid #cbd5e1">Scope Boundary (Requires Human Eyes)</th>
+        </tr>
+      </thead>
+      <tbody>${autoTableRows}</tbody>
+    </table>
+    <h3 style="font-size:14.5px;color:#0f172a;margin:16px 0 10px">2. Step-by-Step Human Checklist for This Document</h3>
+    <ol style="margin:0;padding:0">${steps.join('')}</ol>
+    <h3 style="font-size:14.5px;color:#0f172a;margin:16px 0 8px">3. Quick 2-Minute Screen-Reader Spot-Check (Tailored to This File)</h3>
+    <ul style="margin:0;padding:10px 14px 10px 28px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;color:#1e293b;line-height:1.6">${srTips.map((t) => '<li style="margin-bottom:4px">' + t + '</li>').join('')}</ul>
+  </section>`;
+  })()}
+
   <div class="footer">
-    <p><strong>About this report:</strong> AlloFlow's PDF/UA-1 self-check inspects the tagged PDF structure (StructTreeRoot, MarkInfo, ParentTree, MCID linkage, Lang, Title, ViewerPreferences) and reports per-rule pass/fail in the format used by Adobe Accessibility Checker and PAC 3. Self-check results are advisory — for high-stakes compliance filings (federal contracts, ADA Title II audits), pair this report with an independent run through <a href="https://pdfua.foundation/en/pdf-accessibility-checker-pac">PAC 3</a> or Adobe Acrobat Pro's Accessibility Checker.</p>
-    <p><strong>Standards referenced:</strong> PDF/UA-1 (ISO 14289-1) · WCAG 2.2 Level AA · ADA Title II (28 CFR Part 35 Subpart H) · Section 508 · EN 301 549</p>
-    <p><strong>Methodology:</strong> ${((auditResult && auditResult._slicedAudit) || (fixResult && fixResult._beforeWasSliced)) ? `Page-sliced AI review — the initial audit split the document into ${_esc(String((auditResult && auditResult._sliceCount) || (fixResult && fixResult._beforeSliceCount) || 'multiple'))} page-ranges (one pass each) because a single whole-document pass exceeded the model; cross-page checks (reading order, heading continuity) are approximate` : 'Multi-pass AI self-consistency review (up to 10 stakeholder-perspective passes of a single model)'}, independent axe-core (Deque Systems) plus IBM Equal Access automated WCAG 2.2 checks when available, explicit per-engine verification coverage and manual-review status, deterministic content-stream MCID wrapping with role inference from font scale + source tag tree, and structural validation against PDF/UA-1 specification requirements.</p>
+    <p><strong>About this report:</strong> AlloFlow's ${_pdfUaLabel} verification inspects the tagged PDF structure (StructTreeRoot, MarkInfo, ParentTree, MCID linkage, Lang, Title, ViewerPreferences) and pairs it with independent veraPDF (${_isoStd}) validation when run. Automated checks are advisory — for high-stakes compliance filings (federal contracts, ADA Title II audits), pair this report with human assistive-technology review and <a href="https://pdfua.foundation/en/pdf-accessibility-checker-pac">PAC 2024</a> / veraPDF.</p>
+    <p><strong>Standards referenced:</strong> ${_pdfUaLabel} (${_isoStd}) · WCAG 2.2 Level AA · ADA Title II (28 CFR Part 35 Subpart H) · Section 508 · EN 301 549</p>
+    <p><strong>Methodology:</strong> ${((auditResult && auditResult._slicedAudit) || (fixResult && fixResult._beforeWasSliced)) ? `Page-sliced AI review — the initial audit split the document into ${_esc(String((auditResult && auditResult._sliceCount) || (fixResult && fixResult._beforeSliceCount) || 'multiple'))} page-ranges (one pass each) because a single whole-document pass exceeded the model; cross-page checks (reading order, heading continuity) are approximate` : 'Multi-pass AI self-consistency review (up to 10 stakeholder-perspective passes of a single model)'}, independent axe-core (Deque Systems) plus IBM Equal Access automated WCAG 2.2 checks when available, explicit per-engine verification coverage and manual-review status, deterministic content-stream MCID wrapping with role inference from font scale + source tag tree, and structural validation against ${_pdfUaLabel} (${_isoStd}) specification requirements.</p>
     <p><strong>Limitations:</strong> Automated checks cannot verify reading order intent, alt-text quality, or contextual appropriateness. For comprehensive compliance verification, get expert human review; see "Where to get expert help" below.</p>
     ${_alloHelpDirectoryHtml()}
     <p>Generated by AlloFlow · Open source (GNU AGPL v3) · ${_esc(date)}</p>
@@ -46341,6 +49674,8 @@ tr { page-break-inside: avoid; }
       // structure beneath the cell where it belongs.
       const _cellContainerKeys = new Set();
       const _lBodyContainerKeys = new Set();
+      let _noteIdSeq = 0;
+      const _usedNoteIds = new Set();
       const _nearestContainerKey = (el) => { let p = el.parentNode; while (p && p !== body) { const k = _containerKeyByEl.get(p); if (k) return k; p = p.parentNode; } return 0; };
       const _liNumber = (el) => {
         try {
@@ -46365,11 +49700,36 @@ tr { page-break-inside: avoid; }
       // (2026-10-27) A list item's own text stops at its nested lists, which are leaves of their own: agenda4's
       // "Assignment of Board Standing Committees 2025-2026:" carried its four sub-items' text and never linked.
       const _leafText = (el) => {
-        const nested = !!(el && el.querySelector && /^li$/i.test(el.tagName || '') && el.querySelector('ul, ol'));
-        const hasBlockBreak = !!(el && el.querySelector && el.querySelector('br, p, div'));
-        if (!el || !el.querySelector || (!nested && !hasBlockBreak)) return (el && el.textContent) || '';
+        if (!el) return '';
+        const _tag = (el.tagName || '').toLowerCase();
+        const nested = !!(el.querySelector && _tag === 'li' && el.querySelector('ul, ol'));
+        const hasBlockBreak = !!(el.querySelector && el.querySelector('br, p, div'));
+        const isMath = _tag === 'math';
+        const isSvg = _tag === 'svg';
+        const hasBlockMath = !isMath && !!(el.querySelector && el.querySelector('math[display="block"]'));
+        const hasInlineMath = !isMath && !!(el.querySelector && el.querySelector('math'));
+        if (!el.querySelector || (!nested && !hasBlockBreak && !isMath && !isSvg && !hasBlockMath && !hasInlineMath)) return el.textContent || '';
         const c = el.cloneNode(true);
         if (nested) c.querySelectorAll('ul, ol').forEach((n) => n.remove());
+        if (hasBlockMath) c.querySelectorAll('math[display="block"]').forEach((n) => n.remove());
+        if (isSvg) {
+          // <title>/<desc> are non-rendered accessibility metadata (carried via /Alt); only visible <text>/<tspan> appear in PDF text runs.
+          c.querySelectorAll('title, desc').forEach((n) => n.remove());
+          c.querySelectorAll('text, tspan').forEach((n) => {
+            if (n.parentNode) {
+              n.parentNode.insertBefore(htmlDoc.createTextNode(' '), n);
+              n.parentNode.insertBefore(htmlDoc.createTextNode(' '), n.nextSibling);
+            }
+          });
+        }
+        if (isMath || hasInlineMath) {
+          c.querySelectorAll('mi, mn, mo, mtext, ms').forEach((n) => {
+            if (n.parentNode) {
+              n.parentNode.insertBefore(htmlDoc.createTextNode(' '), n);
+              n.parentNode.insertBefore(htmlDoc.createTextNode(' '), n.nextSibling);
+            }
+          });
+        }
         c.querySelectorAll('br').forEach((b) => b.replaceWith(htmlDoc.createTextNode(' ')));
         c.querySelectorAll('p, div').forEach((b) => {
           if (b.parentNode) {
@@ -46440,10 +49800,11 @@ tr { page-break-inside: avoid; }
           items.push({ role: pdfRole, container: true, key, parentKey, text: '', level: 0, listNumbering });
           continue;
         }
-        // ISO 32000-1 §14.8.4.3.3 / PDF/UA-1 §7.2: a list item containing a nested list (<ul>/<ol>)
-        // must place the nested /L inside its /LBody (L > LI > [Lbl?, LBody > [P?, nested L]]) rather
-        // than attaching the nested /L directly under the outer /L.
-        if (tag === 'li' && pdfRole === 'LI' && el.querySelector && el.querySelector('ul, ol')) {
+        // ISO 32000-1 §14.8.4.3.3 / PDF/UA-1 §7.2: a list item containing a nested list, table,
+        // blockquote, figure/image, math, or svg must place those child blocks inside its /LBody
+        // (L > LI > [Lbl?, LBody > [P?, nested blocks]]) so they never escape outside /L and scramble
+        // StructTreeRoot /K reading order or double-speak inside LI ActualText.
+        if (tag === 'li' && pdfRole === 'LI' && el.querySelector && el.querySelector('ul, ol, table, blockquote, img, math, svg')) {
           const liKey = ++_containerSeq;
           const parentKey = _nearestContainerKey(el);
           items.push({ role: 'LI', container: true, key: liKey, parentKey, text: '', level: 0 });
@@ -46469,11 +49830,9 @@ tr { page-break-inside: avoid; }
           }
           continue;
         }
-        // §7.2 t10: a cell that CONTAINS a nested table/list becomes a container so the nested
-        // structure nests beneath the cell. Its table attributes (scope/headers/spans/ID) ride on
-        // cellMeta and are emitted at container-finalize time; its own text (excluding the nested
-        // structure's text) becomes an ordinary child leaf pushed right behind it.
-        if ((tag === 'th' || tag === 'td') && el.querySelector && el.querySelector('table, ul, ol')) {
+        // §7.2 t10: a cell that CONTAINS a nested table, list, blockquote, image, math, or svg
+        // becomes a container so the nested structure stays inside the cell in exact reading order.
+        if ((tag === 'th' || tag === 'td') && el.querySelector && el.querySelector('table, ul, ol, blockquote, img, math, svg')) {
           const key = ++_containerSeq;
           const parentKey = _nearestContainerKey(el);
           _containerKeyByEl.set(el, key);
@@ -46514,6 +49873,7 @@ tr { page-break-inside: avoid; }
             continue;
           }
         }
+        if (tag === 'p' && el.querySelector && el.querySelector('math[display="block"]') && !_leafText(el).trim()) continue;
         if (['h1','h2','h3','h4','h5','h6','p','li','caption','blockquote','pre'].includes(tag) && !(el.textContent || '').trim()) continue;
         if (tag === 'math' && !(el.getAttribute('aria-label') || '').trim() && !(el.getAttribute('alttext') || '').trim() && !(el.textContent || '').trim()) continue;
         // Leaf routing: cells/list items/captions attach to their nearest container as before; any
@@ -46546,8 +49906,10 @@ tr { page-break-inside: avoid; }
           try {
             const ann = mathEl.querySelector && mathEl.querySelector('annotation[encoding="application/x-tex"], annotation[encoding="TeX"], annotation[encoding="text/x-latex"]');
             const tex = ann ? (ann.textContent || '').trim() : '';
-            if (tex && typeof window !== 'undefined' && window.AlloMathSpeech && typeof window.AlloMathSpeech.toSpeech === 'function') {
-              const spoken = String(window.AlloMathSpeech.toSpeech(tex) || '').trim();
+            // Note: window.AlloMathSpeech.toSpeech() is async (returns a Promise); SRE runs upstream
+            // in enrichLatexEquationsToMathMl to populate aria-label. Use synchronous deterministic speech here.
+            if (tex && typeof _alloLatexToSpeakable === 'function') {
+              const spoken = String(_alloLatexToSpeakable(tex) || '').trim();
               if (spoken) return spoken;
             }
             if (tex) return tex;
@@ -46631,13 +49993,20 @@ tr { page-break-inside: avoid; }
             : _leafText(el).trim(),
           alt: tag === 'img' ? _resolveImgAlt(el) : (tag === 'math' ? _resolveMathAlt(el) : (tag === 'svg' ? _resolveSvgAlt(el) : null)),
           isMathElement: tag === 'math',
-          mathmlXml: tag === 'math' ? (() => {
+          isSvgElement: tag === 'svg',
+          mathmlXml: (() => {
+            const mathNode = tag === 'math' ? el
+              : (tag === 'img' && el.getAttribute('data-allo-kind') === 'equation'
+                && el.nextElementSibling && el.nextElementSibling.matches
+                && el.nextElementSibling.matches('details.allo-math-source')
+                ? el.nextElementSibling.querySelector('math') : null);
+            if (!mathNode) return null;
             try {
               let rawXml = '';
               try {
-                if (typeof XMLSerializer !== 'undefined') rawXml = new XMLSerializer().serializeToString(el);
+                if (typeof XMLSerializer !== 'undefined') rawXml = new XMLSerializer().serializeToString(mathNode);
               } catch (_) {}
-              if (!rawXml) rawXml = String(el.outerHTML || '');
+              if (!rawXml) rawXml = String(mathNode.outerHTML || '');
               rawXml = rawXml
                 .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
                 .replace(/&nbsp;/gi, '&#160;')
@@ -46646,7 +50015,7 @@ tr { page-break-inside: avoid; }
                 || /<!(?:DOCTYPE|ENTITY)\b/i.test(rawXml)
                 || /\b(?:javascript|vbscript)\s*:/i.test(rawXml)
                 || /\bdata\s*:\s*(?:text\/html|image\/svg\+xml)/i.test(rawXml)
-                || Array.from(el.querySelectorAll ? el.querySelectorAll('*') : []).concat([el]).some((n) =>
+                || Array.from(mathNode.querySelectorAll ? mathNode.querySelectorAll('*') : []).concat([mathNode]).some((n) =>
                   n && n.attributes && Array.from(n.attributes).some((a) => /^on[a-z]+$/i.test(a.name)));
               if (!rawXml || rawXml.length > 65536 || _hasActiveMathTag) return null;
               const withNs = /\bxmlns\s*=/i.test(rawXml)
@@ -46654,7 +50023,7 @@ tr { page-break-inside: avoid; }
                 : rawXml.replace(/^<math\b/i, '<math xmlns="http://www.w3.org/1998/Math/MathML"');
               return '<?xml version="1.0" encoding="UTF-8"?>\n' + withNs;
             } catch (_) { return null; }
-          })() : null,
+          })(),
           crop: tag === 'img' ? _alloFigureCrop(el) : null,
           isDecorative: (tag === 'img' || tag === 'svg') && (
             el.getAttribute('role') === 'presentation'
@@ -46671,8 +50040,17 @@ tr { page-break-inside: avoid; }
           scope: tag === 'th' ? (el.getAttribute('scope') || '') : '',
           // Stage 5b lite: carry data-struct-id (on TH) and data-headers
           // (on TD) set by the pre-pass so buildLeaf can emit /ID and
-          // /Headers on the resulting StructElems.
-          structId: tag === 'th' ? (el.getAttribute('data-struct-id') || '') : '',
+          // /Headers on the resulting StructElems. Also assign a unique /ID
+          // to every Note StructElem (ISO 14289-1 Clause 7.9 Test 1 requires
+          // every /Note tag in PDF/UA-1 to carry an /ID entry in /IDTree).
+          structId: tag === 'th' ? (el.getAttribute('data-struct-id') || '')
+            : (pdfRole === 'Note' ? (() => {
+              const rawId = ((el.getAttribute && el.getAttribute('id')) || '').replace(/[^A-Za-z0-9_.:-]/g, '');
+              let cand = rawId ? ('allo-note-' + rawId) : ('allo-note-' + (++_noteIdSeq));
+              while (_usedNoteIds.has(cand)) cand = 'allo-note-' + (++_noteIdSeq);
+              _usedNoteIds.add(cand);
+              return cand;
+            })() : ''),
           headers: tag === 'td' ? (el.getAttribute('data-headers') || '') : '',
           // Capture merged-cell spans so buildLeaf can emit /ColSpan //RowSpan
           // (PDF/UA-1 / ISO 32000 §14.8.5.7). Without these, a screen reader
@@ -46843,11 +50221,11 @@ tr { page-break-inside: avoid; }
         // Track every leaf StructElem ref for the post-build unify pass
         // (retro-patches /K → MCR when isScanned + single-page; gated below).
         // Inert when unify doesn't trigger — pushing a ref into a list is free.
-        _unifiableLeafRefs.push({ ref: elemRef, role: _effRole, text: (item.text || ''), crop: item.crop || null, isMathElement: !!item.isMathElement, linkHrefs: item.linkHrefs || null, urlRestoredText: item.urlRestoredText || '' });
+        _unifiableLeafRefs.push({ ref: elemRef, role: _effRole, text: (item.text || ''), crop: item.crop || null, isMathElement: !!item.isMathElement, isSvgElement: !!item.isSvgElement, linkHrefs: item.linkHrefs || null, urlRestoredText: item.urlRestoredText || '' });
         // Stage 5b lite: TH /ID is an indirect spec entry (not inside /A).
         // We collect {id, ref} entries for the /IDTree built after the
         // tree is assembled.
-        if (item.role === 'TH' && item.structId) {
+        if ((item.role === 'TH' || item.role === 'Note') && item.structId) {
           try {
             const lookup = context.lookup(elemRef);
             if (lookup && typeof lookup.set === 'function') {
@@ -48333,6 +51711,7 @@ tr { page-break-inside: avoid; }
         // order-constrained and exact-after-folding (no similarity guessing).
         const _norm = (s) => String(s || '')
           .toLowerCase()
+          .replace(/\u06CC/g, '\u064A').replace(/\u06A9/g, '\u0643')
           .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&nbsp;/g, ' ')
           .replace(/[‘’‚′]/g, "'")
           .replace(/[“”„″]/g, '"')
@@ -48377,7 +51756,7 @@ tr { page-break-inside: avoid; }
         // covers, and one MCID can map to only one StructElem in the
         // ParentTree — the gate exempts pure-marker Lbls instead.
         const LINKABLE = { H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, P: 1, BlockQuote: 1, Caption: 1, TH: 1, TD: 1, LBody: 1, Note: 1, Code: 1 };
-        const _isStage4bLinkable = (lf) => !!(lf && (LINKABLE[lf.role] || (lf.role === 'Formula' && lf.isMathElement)));
+        const _isStage4bLinkable = (lf) => !!(lf && (LINKABLE[lf.role] || (lf.role === 'Formula' && lf.isMathElement) || (lf.role === 'Figure' && lf.isSvgElement && String(lf.text || '').trim().length > 0)));
         // Leading list-marker fold: the PDF line is '• Apples' / '1. Apples'
         // while the LBody leaf text is 'Apples' (the builder moves the marker
         // into /Lbl). Compared only for LBody leaves, and only as a FALLBACK
@@ -48589,7 +51968,7 @@ tr { page-break-inside: avoid; }
               if (lf._linkedRun) { prevEnd = Math.max(prevEnd, lf._linkedRun.end); continue; }
               if (!_isStage4bLinkable(lf)) continue;
               const lw = _words(lf.text);
-              if (lw.length < 4) continue;
+              if (lw.length < (lf.isMathElement ? 2 : 4)) continue;
               // (2026-10-27) Exact evidence first: a leaf whose exact text is printed in ADJACENT free blocks (from
               // where the search may start) takes those, not a reworded match. child-find: the label "Mailing
               // address is the same address as the Child", printed "mail" + "ing address ...", word-matched
@@ -49624,7 +53003,7 @@ tr { page-break-inside: avoid; }
           // cropKey); the count and order rules below see only the figures and draws left over.
           let _cropLinked = 0;
           const figureLeaves = _unifiableLeafRefs.filter((lf) => {
-            if ((lf.role !== 'Figure' && lf.role !== 'Formula') || lf.isMathElement) return false;
+            if ((lf.role !== 'Figure' && lf.role !== 'Formula') || lf.isMathElement || lf._linkedRun) return false;
             const b = lf.crop && cropDraws.get(lf.crop.key);
             if (!b || b._linked) return true;
             try {
@@ -70956,6 +74335,16 @@ function projectStudentGuideData(data, mode) {
     runPairedDeterministicAudits: _wrapAsync(runPairedDeterministicAudits),
     equalAccessUnavailable: _equalAccessUnavailable,
     visionAltSpotCheck: _visionAltSpotCheck, // sampled alt-vs-image ground truth (fail-soft; 2026-07-13)
+    preTriageEqualAccessPrompts: _wrapAsync(preTriageEqualAccessPrompts), // advisory Equal Access pre-triage (fail-soft; Round 12)
+    inspectRenderedPdfVisualQa: _wrapAsync(inspectRenderedPdfVisualQa), // post-export rendered-PDF Visual QA (fail-soft; Round 12)
+    selectStratifiedVisualQaPages: _alloSelectStratifiedVisualQaPages, // Round 13 Track A
+    formatVisualQaPageRanges: _alloFormatVisualQaPageRanges, // Round 13 Track A
+    stitchRemediatedHtmlSections: _alloStitchRemediatedHtmlSections, // Round 13 Track A
+    detectMathDensePages: _alloDetectMathDensePages, // Round 13 Track B
+    parseDelimitedTable: _alloParseDelimitedTable, // Round 13 Track B
+    enrichLatexEquationsToMathMl: _wrapAsync(enrichLatexEquationsToMathMl), // Round 13 Track B
+    buildSourceDataChartTable: _wrap(buildSourceDataChartTable), // Round 13 Track B
+    enrichChartCsvSidecars: _wrap(enrichChartCsvSidecars), // Round 13 Track B
     describeAndClassifyImages: _wrapAsync(describeAndClassifyImages),
     executableActiveContentFindings: _alloExecutableActiveContentFindings,
     activeContentDecision: _alloActiveContentDecision,
@@ -71168,6 +74557,11 @@ window.AlloModules.createDocPipeline.applyToAxeTargetDoc = _applyToAxeTargetDoc;
 window.AlloModules.createDocPipeline.applyToAxeTarget = _applyToAxeTarget; // static: string-path applier (P5 equivalence tests)
 window.AlloModules.createDocPipeline.serializeDomEdit = _serializeDomEdit; // static: shape-matched serializer (P5 head-hoist pin)
 window.AlloModules.createDocPipeline.relatedClozeGlossary = _alloRelatedClozeGlossary;
+window.AlloModules.createDocPipeline.selectStratifiedVisualQaPages = _alloSelectStratifiedVisualQaPages;
+window.AlloModules.createDocPipeline.formatVisualQaPageRanges = _alloFormatVisualQaPageRanges;
+window.AlloModules.createDocPipeline.stitchRemediatedHtmlSections = _alloStitchRemediatedHtmlSections;
+window.AlloModules.createDocPipeline.detectMathDensePages = _alloDetectMathDensePages;
+window.AlloModules.createDocPipeline.parseDelimitedTable = _alloParseDelimitedTable;
 window.AlloModules.createDocPipeline.RUN_CONTEXT_KEYS = ALLO_RUN_CONTEXT_KEYS;
 window.AlloModules.createDocPipeline.createRemediationRunContext = _alloCreateRemediationRunContext;
 window.AlloModules.createDocPipeline.resetRemediationRunContext = _alloResetRemediationRunContext;

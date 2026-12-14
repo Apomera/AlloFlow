@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('stem_lab/stem_tool_spacestation.js', 'utf8');
-const pose = new Function(source.slice(source.indexOf('  var ISS_GM ='), source.indexOf('  function issTransferPlan(')) + '\nreturn issMapCameraPose;')();
-const pan = new Function(source.slice(source.indexOf('  var ISS_GM ='), source.indexOf('  function issTransferPlan(')) + '\nreturn issMapCameraPan;')();
-const selectionBrackets = new Function(source.slice(source.indexOf('  function issMapSelectionBrackets('), source.indexOf('  function issMapLabelLayout(')) + '\nreturn issMapSelectionBrackets;')();
-const labelLayout = new Function(source.slice(source.indexOf('  function issMapLabelLayout('), source.indexOf('  function issMapPlaybackRate(')) + '\nreturn issMapLabelLayout;')();
-const axisProjection = new Function(source.slice(source.indexOf('  function issMapAxisProjection('), source.indexOf('  function issMapLabelLayout(')) + '\nreturn issMapAxisProjection;')();
+const pose = new Function(sliceBetween(source, '  var ISS_GM =', '  function issTransferPlan(', { file: 'stem_lab/stem_tool_spacestation.js' }) + '\nreturn issMapCameraPose;')();
+const pan = new Function(sliceBetween(source, '  var ISS_GM =', '  function issTransferPlan(', { file: 'stem_lab/stem_tool_spacestation.js' }) + '\nreturn issMapCameraPan;')();
+const selectionBrackets = new Function(sliceBetween(source, '  function issMapSelectionBrackets(', '  function issMapLabelLayout(', { file: 'stem_lab/stem_tool_spacestation.js' }) + '\nreturn issMapSelectionBrackets;')();
+const labelLayout = new Function(sliceBetween(source, '  function issMapLabelLayout(', '  function issMapPlaybackRate(', { file: 'stem_lab/stem_tool_spacestation.js' }) + '\nreturn issMapLabelLayout;')();
+const axisProjection = new Function(sliceBetween(source, '  function issMapAxisProjection(', '  function issMapLabelLayout(', { file: 'stem_lab/stem_tool_spacestation.js' }) + '\nreturn issMapAxisProjection;')();
 const defaultPosition = [8.2, 4.8, 10.4], defaultTarget = [0, 0, 1];
 
 function offset(position, target) { return position.map((value, axis) => value - target[axis]); }

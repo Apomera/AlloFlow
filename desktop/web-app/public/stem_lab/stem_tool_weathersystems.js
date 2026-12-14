@@ -4086,7 +4086,7 @@ var GEOGRAPHY_PROFILES = {
         (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(text).then(function () { finish(true); }).catch(function () { legacyClipboardCopy(text, finish); });
         return;
       }
-    } catch (error) {}
+    } catch (error) { console.warn('[WeatherSystems] clipboard copy failed:', (error && error.name) || 'Error'); }
     legacyClipboardCopy(text, finish);
   }
 
@@ -6206,6 +6206,8 @@ var GEOGRAPHY_PROFILES = {
       var dark = !!ctx.isDark || contrast;
       var band = gradeBand(ctx.gradeLevel);
       var canvasRef = React.useRef(null);
+      var liveDrawFramesRef = React.useRef(0);
+      var weatherTestHookRef = React.useRef(null);
       var weatherSystemsRootRef = React.useRef(null);
       var classroomThermometerUndoRef = React.useRef(null);
       var classroomThermometerFocusRef = React.useRef(null);
@@ -6430,7 +6432,7 @@ var GEOGRAPHY_PROFILES = {
             return Object.assign({}, restored, resetLiveWeatherTimelineSnapshot(restored), { liveTimelineControlStatus: 'Workspace restored. Timeline paused and comparison cleared.', immersiveLocalSaveStatus: 'Restored this immersive workspace from local device storage.' });
           });
           if (announce) announce(__alloT('stem.weathersystems.sr_immersive_workspace_restored_from_this_device', 'Immersive workspace restored from this device.'));
-        } catch (error) {}
+        } catch (error) { console.warn('[WeatherSystems] workspace restore failed:', (error && error.name) || 'Error'); }
       }, []);
 
       React.useEffect(function () {
@@ -6438,7 +6440,7 @@ var GEOGRAPHY_PROFILES = {
         var timer = window.setTimeout(function () {
           try {
             if (window.localStorage) window.localStorage.setItem(IMMERSIVE_LOCAL_WORKSPACE_KEY, JSON.stringify(immersiveLocalWorkspacePayload(d)));
-          } catch (error) {}
+          } catch (error) { console.warn('[WeatherSystems] workspace autosave failed:', (error && error.name) || 'Error'); }
         }, 420);
         return function () { window.clearTimeout(timer); };
       }, [d]);
@@ -6486,7 +6488,7 @@ var GEOGRAPHY_PROFILES = {
       function setImmersiveLocalPersistenceEnabled(enabled) {
         var next = enabled !== false;
         if (!next) {
-          try { if (window.localStorage) window.localStorage.removeItem(IMMERSIVE_LOCAL_WORKSPACE_KEY); } catch (error) {}
+          try { if (window.localStorage) window.localStorage.removeItem(IMMERSIVE_LOCAL_WORKSPACE_KEY); } catch (error) { console.warn('[WeatherSystems] workspace persistence clear failed:', (error && error.name) || 'Error'); }
           update({ immersiveLocalPersistenceEnabled: false, immersiveLocalSaveStatus: 'Local autosave is off and the saved device copy was cleared.' });
           if (announce) announce(__alloT('stem.weathersystems.sr_local_autosave_turned_off_and_saved_device_copy_c', 'Local autosave turned off and saved device copy cleared.'));
           return;
@@ -6496,7 +6498,7 @@ var GEOGRAPHY_PROFILES = {
       }
 
       function clearImmersiveLocalWorkspace() {
-        try { if (window.localStorage) window.localStorage.removeItem(IMMERSIVE_LOCAL_WORKSPACE_KEY); } catch (error) {}
+        try { if (window.localStorage) window.localStorage.removeItem(IMMERSIVE_LOCAL_WORKSPACE_KEY); } catch (error) { console.warn('[WeatherSystems] saved workspace remove failed:', (error && error.name) || 'Error'); }
         update({ immersiveLocalPersistenceEnabled: false, immersiveLocalSaveStatus: 'Saved device copy cleared. Local autosave is now off.' });
         if (announce) announce(__alloT('stem.weathersystems.sr_saved_device_copy_cleared_and_local_autosave_turn', 'Saved device copy cleared and local autosave turned off.'));
       }
@@ -8147,11 +8149,82 @@ function openImmersiveTourStep(stepId) {
             return;
           }
           drawWeatherScene(canvasRef.current, state, scenario, selectedStation, state.motion && !reduce ? Date.now() - started : 0, dark, contrast);
+          liveDrawFramesRef.current += 1;
           if (state.motion && !reduce) frame = window.requestAnimationFrame(draw);
         }
         draw();
         return function () { if (frame) window.cancelAnimationFrame(frame); };
       }, [state.scenario, state.temp, state.humidity, state.pressure, state.windSpeed, state.windDir, state.frontSpeed, state.instability, state.terrain, state.simHour, state.radar, state.fronts, state.windLayer, state.motion, selectedStation, dark, contrast]);
+
+      weatherTestHookRef.current = {
+        state: state,
+        scenario: scenario,
+        current: current,
+        observation: observation,
+        selectedStation: selectedStation,
+        applyScenario: applyScenario,
+        setValue: setValue,
+        update: update
+      };
+
+      React.useEffect(function () {
+        if (typeof window === 'undefined' || !window.__testHooks) return undefined;
+        window.__testHooks.weatherSystems = {
+          getState: function () {
+            var cur = weatherTestHookRef.current;
+            var cv = canvasRef.current;
+            var pixelSum = 0;
+            if (cv && cv.width > 0 && cv.height > 0) {
+              try {
+                var c2d = cv.getContext('2d');
+                if (c2d) {
+                  var stepX = Math.max(1, Math.floor(cv.width / 12));
+                  var stepY = Math.max(1, Math.floor(cv.height / 12));
+                  var img = c2d.getImageData(0, 0, cv.width, cv.height).data;
+                  for (var py = 0; py < cv.height; py += stepY) {
+                    for (var px = 0; px < cv.width; px += stepX) {
+                      var off = (py * cv.width + px) * 4;
+                      pixelSum += img[off] + img[off + 1] + img[off + 2];
+                    }
+                  }
+                }
+              } catch (e) { pixelSum = -1; }
+            }
+            var rootText = weatherSystemsRootRef.current ? String(weatherSystemsRootRef.current.textContent || '').replace(/\s+/g, ' ').slice(0, 500) : '';
+            var selEl = typeof document !== 'undefined' ? document.getElementById('weather-scenario') : null;
+            return {
+              scenario: cur.state.scenario,
+              frontType: cur.scenario.frontType,
+              temp: cur.state.temp,
+              humidity: cur.state.humidity,
+              pressure: cur.state.pressure,
+              windSpeed: cur.state.windSpeed,
+              frontSpeed: cur.state.frontSpeed,
+              simHour: cur.state.simHour,
+              motion: cur.state.motion,
+              fronts: cur.state.fronts,
+              radar: cur.state.radar,
+              current: cur.current,
+              observation: cur.observation,
+              drawFrames: liveDrawFramesRef.current,
+              canvasW: cv ? cv.width : 0,
+              canvasH: cv ? cv.height : 0,
+              canvasPixelSum: pixelSum,
+              domScenarioValue: selEl ? selEl.value : '',
+              domReadoutSnippet: rootText
+            };
+          },
+          applyWeatherControl: function (scenarioId, patch) {
+            var cur = weatherTestHookRef.current;
+            if (!cur) return;
+            if (scenarioId) cur.applyScenario(scenarioId);
+            if (patch && typeof patch === 'object') cur.update(patch);
+          }
+        };
+        return function () {
+          if (window.__testHooks && window.__testHooks.weatherSystems) delete window.__testHooks.weatherSystems;
+        };
+      }, []);
 
       React.useEffect(function () {
         if (!d.liveWeatherTimelinePlaying) { liveTimelinePlaybackRef.current = null; return undefined; }

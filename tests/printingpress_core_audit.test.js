@@ -5,6 +5,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const require = createRequire(import.meta.url);
 const MODULES_DIR = ['desktop/web-app/node_modules', 'node_modules']
@@ -69,8 +70,7 @@ const setRange = (input, v) => act(() => { Object.getOwnPropertyDescriptor(windo
 describe('Set Type', () => {
   it('gives every challenge exactly one slot per character, so each can be solved', () => {
     const s = src();
-    const start = s.indexOf('var CHALLENGES = [');
-    const block = s.slice(start, s.indexOf('\n        ];', start));
+    const block = sliceBetween(s, 'var CHALLENGES = [', '\n        ];', { file: 'stem_lab/stem_tool_printingpress.js' });
     const rows = [...block.matchAll(/phrase: ('(?:[^'\\]|\\.)*'), slotCount: (\d+)/g)];
     expect(rows.length).toBeGreaterThanOrEqual(5);
     rows.forEach((m) => expect(Function('return ' + m[1])().length, m[1]).toBe(Number(m[2])));
@@ -133,8 +133,8 @@ describe('Facts and keys fixed in the audits', () => {
   });
   it('lists the timeline in date order', () => {
     const s = src();
-    const start = s.indexOf('var PRINT_EVENTS = [');
-    const years = [...s.slice(start, s.indexOf('\n        ];', start)).matchAll(/\{ year: (\d+),/g)].map((m) => Number(m[1]));
+    const eventsBlock = sliceBetween(s, 'var PRINT_EVENTS = [', '\n        ];', { file: 'stem_lab/stem_tool_printingpress.js' });
+    const years = [...eventsBlock.matchAll(/\{ year: (\d+),/g)].map((m) => Number(m[1]));
     expect(years).toEqual([...years].sort((a, b) => a - b));
   });
 });

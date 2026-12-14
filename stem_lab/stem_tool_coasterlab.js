@@ -493,7 +493,7 @@
     function setOpen(open, remember){
       panel.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
-      if (remember) { try { if (store) store.setItem(CLAB_SETTINGS_KEY, open ? 'open' : 'shut'); } catch (_e) {} }
+      if (remember) { try { if (store) store.setItem(CLAB_SETTINGS_KEY, open ? 'open' : 'shut'); } catch (err) { console.warn('[CoasterLab] settings drawer write failed:', err && err.name || 'Error'); } }
     }
     toggle.addEventListener('click', function () { setOpen(panel.hidden, true); });
     panel.addEventListener('keydown', function (e) {
@@ -504,7 +504,7 @@
       toggle.focus();
     });
     var saved = null;
-    try { saved = store ? store.getItem(CLAB_SETTINGS_KEY) : null; } catch (_e) {}
+    try { saved = store ? store.getItem(CLAB_SETTINGS_KEY) : null; } catch (err) { saved = null; console.warn('[CoasterLab] settings drawer read failed:', err && err.name || 'Error'); }
     setOpen(saved === 'open', false);
     return { toggle: toggle, panel: panel, setOpen: setOpen };
   }
@@ -1174,7 +1174,7 @@ function loadDesign(){
         backedUp = true;
       }
       localStorage.removeItem(STORE_KEY);
-    }catch(_e){}
+    }catch(err){ backedUp = false; console.warn('[CoasterLab] design recovery backup failed:', err && err.name || 'Error'); }
     designRecovery = { raw: backedUp ? raw : null, reason: String(e && e.message || e) };
     return null;
   }
@@ -1193,7 +1193,7 @@ function snapshot(){
 }
 function saveDesign(record = true){
   if(record) snapshot();
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify({ coasterlab: DESIGN_SCHEMA, ...design })); }catch(_e){}
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify({ coasterlab: DESIGN_SCHEMA, ...design })); }catch(err){ console.warn('[CoasterLab] design save failed:', err && err.name || 'Error'); }
 }
 
 
@@ -1427,7 +1427,7 @@ const GUIDED_RUBRIC_KEY = 'coaster_lab_rubric_v1';
 const GUIDED_REVIEW_KEY = 'coaster_lab_review_v1';
 const GUIDED_HISTORY_LIMIT = 12;
 let hadSavedDesign = false;
-try{ hadSavedDesign = !!localStorage.getItem(STORE_KEY); }catch(_e){}
+try{ hadSavedDesign = !!localStorage.getItem(STORE_KEY); }catch(err){ hadSavedDesign = false; console.warn('[CoasterLab] saved design check failed:', err && err.name || 'Error'); }
 let guidedState = (() => {
   try{
     const saved = localStorage.getItem(GUIDED_STATE_KEY);
@@ -1441,7 +1441,7 @@ try{
     guidedRecord = { attempts: Math.max(0, Number(rawRecord.attempts) || 0), revisions: Math.max(0, Number(rawRecord.revisions) || 0), prediction: rawRecord.prediction && typeof rawRecord.prediction === 'object' ? rawRecord.prediction : null, history: Array.isArray(rawRecord.history) ? rawRecord.history.filter(item => item && typeof item === 'object').slice(-GUIDED_HISTORY_LIMIT) : [],
     comparisonDrafts: rawRecord.comparisonDrafts, conditions: rawRecord.conditions && typeof rawRecord.conditions === 'object' ? rawRecord.conditions : null, studentReflection: typeof rawRecord.studentReflection === 'string' ? rawRecord.studentReflection.slice(0, 2400) : '', teacherNotes: typeof rawRecord.teacherNotes === 'string' ? rawRecord.teacherNotes.slice(0, 2400) : '' };
   }
-}catch(_e){}
+}catch(err){ console.warn('[CoasterLab] guided record load failed:', err && err.name || 'Error'); }
 let design = loadDesign() || normalizeDesign(defaultDesign());
 if(!hadSavedDesign && guidedState === 'new'){
   design = normalizeDesign(simpleDesign());
@@ -1464,7 +1464,7 @@ let guidedRubricWeights = (() => {
   try{ return normalizeGuidedRubricWeights(JSON.parse(localStorage.getItem(GUIDED_RUBRIC_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); }catch(_e){ return { ...GUIDED_RUBRIC_DEFAULTS }; }
 })();
 function persistGuidedRubricWeights(){
-  try{ localStorage.setItem(GUIDED_RUBRIC_KEY, JSON.stringify(guidedRubricWeights)); }catch(_e){}
+  try{ localStorage.setItem(GUIDED_RUBRIC_KEY, JSON.stringify(guidedRubricWeights)); }catch(err){ console.warn('[CoasterLab] rubric weights save failed:', err && err.name || 'Error'); }
 }
 function normalizeGuidedReview(raw){
   const source = raw && typeof raw === 'object' ? raw : {};
@@ -1502,7 +1502,7 @@ let guidedReview = (() => {
   try{ return normalizeGuidedReview(JSON.parse(localStorage.getItem(GUIDED_REVIEW_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); }catch(_e){ return { locked: false, finalizedAt: '', reviewer: '', snapshot: null }; }
 })();
 function persistGuidedReview(){
-  try{ localStorage.setItem(GUIDED_REVIEW_KEY, JSON.stringify(guidedReview)); }catch(_e){}
+  try{ localStorage.setItem(GUIDED_REVIEW_KEY, JSON.stringify(guidedReview)); }catch(err){ console.warn('[CoasterLab] guided review save failed:', err && err.name || 'Error'); }
 }
 function guidedReviewStatusText(){
   if(!guidedReview.locked) return 'Draft review · weights and feedback can still be edited.';
@@ -4084,7 +4084,7 @@ let level = (() => {
   try{
     const saved = localStorage.getItem('coaster_lab_level');
     if(saved) return saved;
-  }catch(_e){}
+  }catch(err){ console.warn('[CoasterLab] level preference read failed:', err && err.name || 'Error'); }
   /* first open inside AlloFlow: middle-schoolers start in Explore */
   return (__clabBridge && __clabBridge.suggestLevel) || 'engineer';
 })();
@@ -4469,11 +4469,11 @@ function loadCalcTries(){
         if(raw.afterData && raw.afterData[id] === true) out.afterData[id] = true;
       }
     }
-  }catch(_e){}
+  }catch(err){ console.warn('[CoasterLab] calc tries load failed:', err && err.name || 'Error'); }
   return out;
 }
 let calcTries = loadCalcTries();
-function saveCalcTries(){ try{ localStorage.setItem(CALC_TRIES_KEY, JSON.stringify(calcTries)); }catch(_e){} }
+function saveCalcTries(){ try{ localStorage.setItem(CALC_TRIES_KEY, JSON.stringify(calcTries)); }catch(err){ console.warn('[CoasterLab] calc tries save failed:', err && err.name || 'Error'); } }
 /* Is this a new answer for problem id, and how many seconds must it wait? */
 function calcCheckGate(state, id, x, now){
   if(state.last[id] === String(x)) return { fresh: false, wait: 0 };
@@ -4581,8 +4581,8 @@ function gradeCertRun(tele){
     // the student's LOCAL date — toISOString is UTC, which reads tomorrow on US evenings
     const now = new Date();
     const localDay = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    try{ localStorage.setItem('coaster_lab_certified', localDay); }catch(_e){}
-    try{ localStorage.setItem('coaster_lab_certified_checks', JSON.stringify(tries)); }catch(_e){}
+    try{ localStorage.setItem('coaster_lab_certified', localDay); }catch(err){ console.warn('[CoasterLab] certification date save failed:', err && err.name || 'Error'); }
+    try{ localStorage.setItem('coaster_lab_certified_checks', JSON.stringify(tries)); }catch(err){ console.warn('[CoasterLab] certification checks save failed:', err && err.name || 'Error'); }
     calcTries = freshCalcTries();
   }
   saveCalcTries();
@@ -5816,7 +5816,7 @@ function guidedEvidenceStoryContext(tele){
   try{
     const savedPoints = JSON.parse(matching && matching.designKey || tele && tele.designKey || '[]', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if(Array.isArray(savedPoints) && savedPoints.length) storyPoints = savedPoints;
-  }catch(_e){}
+  }catch(err){ storyPoints = design.points; console.warn('[CoasterLab] story design points parse failed:', err && err.name || 'Error'); }
   const current = tele && tele.experimentSignature && tele.experimentSignature === guidedCurrentExperimentSignature();
   const hillS = goal === 'hill20' && tele && tele.markSs && Number.isFinite(Number(tele.markSs.A)) ? Number(tele.markSs.A) : null;
   const focus = current ? guidedEvidenceFocusPoint(tele, goal) : guidedEvidenceTarget(tele && tele.trace, goal, hillS);
@@ -5967,7 +5967,7 @@ function guidedAdaptiveRecommendation(history){
   }
   activeChallenge = recommendation.challenge;
   if(challengeSelect) challengeSelect.value = activeChallenge;
-  try{ localStorage.setItem('coaster_lab_challenge', activeChallenge); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_challenge', activeChallenge); }catch(err){ console.warn('[CoasterLab] challenge preference save failed:', err && err.name || 'Error'); }
   updateDesignChallenge();
   updateAdaptiveChallenge();
   banner('Adaptive challenge selected: ' + recommendation.title + '.', 'pass', 3400);
@@ -6319,7 +6319,7 @@ function renderExperimentComparisonBoard(){
     if(!value){ if(status) status.textContent = 'Write a conclusion first.'; return; }
     const done = message => { if(status) status.textContent = message; };
     if(navigator.clipboard && navigator.clipboard.writeText){
-      try{ await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(value); done('Conclusion copied.'); return; }catch(_e){}
+      try{ await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(value); done('Conclusion copied.'); return; }catch(err){ console.warn('[CoasterLab] conclusion clipboard copy failed:', err && err.name || 'Error'); }
     }
     const pasted = await clabPrompt('Copy your conclusion:', value, { title: 'Copy experiment conclusion', confirmText: 'Done', cancelText: 'Cancel', multiline: true }, 'Conclusion copy is unavailable.');
     if(pasted !== null) done('Conclusion ready to paste.');
@@ -6530,7 +6530,7 @@ function bindClassroomRubric(){
     if(!target || !target.matches('[data-clab-copy-rubric]')) return;
     const value = guidedRubricSummaryText(guidedRubricSummary());
     if(navigator.clipboard && navigator.clipboard.writeText){
-      try{ await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(value); if(status) status.textContent = 'Student summary copied.'; return; }catch(_e){}
+      try{ await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(value); if(status) status.textContent = 'Student summary copied.'; return; }catch(err){ console.warn('[CoasterLab] rubric summary clipboard copy failed:', err && err.name || 'Error'); }
     }
     const pasted = await clabPrompt('Copy student progress summary:', value, { title: 'Copy student summary', confirmText: 'Done', cancelText: 'Cancel', multiline: true }, 'Summary copy is unavailable.');
     if(pasted !== null && status) status.textContent = 'Summary ready to paste.';
@@ -6690,7 +6690,7 @@ const MISSIONS = [
 ];
 const MISSION_KEY = 'coaster_lab_missions_v1';
 let missionsDone = {};
-try{ missionsDone = JSON.parse(localStorage.getItem(MISSION_KEY) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; }catch(_e){}
+try{ missionsDone = JSON.parse(localStorage.getItem(MISSION_KEY) || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; }catch(err){ missionsDone = {}; console.warn('[CoasterLab] missions progress load failed:', err && err.name || 'Error'); }
 /* @clab-mission-origin-start
    A ready-made layout is a starting point, not an answer. Loading the Classic
    Looper and pressing Run used to stamp "Loop the loop" and "Ejector seat"; the
@@ -6700,10 +6700,10 @@ try{ missionsDone = JSON.parse(localStorage.getItem(MISSION_KEY) || '{}', functi
 const DESIGN_ORIGIN_KEY = 'coaster_lab_design_origin';
 const ORIGIN_FREE_MISSIONS = ['first'];
 let designOrigin = '';
-try{ designOrigin = localStorage.getItem(DESIGN_ORIGIN_KEY) || ''; }catch(_e){}
+try{ designOrigin = localStorage.getItem(DESIGN_ORIGIN_KEY) || ''; }catch(err){ designOrigin = ''; console.warn('[CoasterLab] design origin read failed:', err && err.name || 'Error'); }
 function markDesignOrigin(){
   designOrigin = JSON.stringify(design.points);
-  try{ localStorage.setItem(DESIGN_ORIGIN_KEY, designOrigin); }catch(_e){}
+  try{ localStorage.setItem(DESIGN_ORIGIN_KEY, designOrigin); }catch(err){ console.warn('[CoasterLab] design origin save failed:', err && err.name || 'Error'); }
 }
 function designIsUnchangedLayout(){
   return !!designOrigin && JSON.stringify(design.points) === designOrigin;
@@ -6735,7 +6735,7 @@ function missionEvent(ev, ctx){
     banner('This run would earn ' + held.map(m => m.name).join(' · ') + ' — change the starting layout to make it yours, then run again.', '', 4600);
   }
   if(fresh.length){
-    try{ localStorage.setItem(MISSION_KEY, JSON.stringify(missionsDone)); }catch(_e){}
+    try{ localStorage.setItem(MISSION_KEY, JSON.stringify(missionsDone)); }catch(err){ console.warn('[CoasterLab] missions progress save failed:', err && err.name || 'Error'); }
     renderMissions();
     banner('🏆 Mission complete: ' + fresh.map(m => m.name).join(' · '), 'pass', 4200);
     jingle(true);
@@ -7581,7 +7581,7 @@ const previewFirstInput = __clabGet('clab-previewFirst');
 const piecePreviewPanel = __clabGet('clab-piecePreview');
 const addPreviewButton = __clabGet('clab-btnAddPreview');
 let previewBeforeAdd = (() => {
-  try{ const saved = localStorage.getItem('coaster_lab_preview_first'); if(saved === 'on' || saved === 'off') return saved === 'on'; }catch(_e){}
+  try{ const saved = localStorage.getItem('coaster_lab_preview_first'); if(saved === 'on' || saved === 'off') return saved === 'on'; }catch(err){ console.warn('[CoasterLab] preview preference read failed:', err && err.name || 'Error'); }
   return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 })();
 previewFirstInput.checked = previewBeforeAdd;
@@ -7621,7 +7621,7 @@ const guidedCompareEl = __clabGet('clab-guidedCompare');
 const guidedExportEl = __clabGet('clab-guidedExport');
 const guidedClearEl = __clabGet('clab-guidedClear');
 function persistGuidedState(){
-  try{ localStorage.setItem(GUIDED_STATE_KEY, guidedState); }catch(_e){}
+  try{ localStorage.setItem(GUIDED_STATE_KEY, guidedState); }catch(err){ console.warn('[CoasterLab] guided state save failed:', err && err.name || 'Error'); }
 }
 function persistGuidedRecord(){
   guidedRecord.comparisonDrafts = normalizeGuidedComparisonDrafts(guidedRecord.comparisonDrafts, guidedRecord.history);
@@ -7764,7 +7764,7 @@ async function copyGuidedNotebook(){
   const value = guidedNotebookText();
   const done = () => banner('Experiment log copied - ready to hand in or paste into a lab report.', 'pass', 3000);
   if(navigator.clipboard && navigator.clipboard.writeText){
-    try{ await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(value); done(); return; }catch(_e){}
+    try{ await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(value); done(); return; }catch(err){ console.warn('[CoasterLab] notebook clipboard copy failed:', err && err.name || 'Error'); }
   }
   const pasted = await clabPrompt('Copy your experiment log:', value, { title: 'Copy experiment notebook', confirmText: 'Done', cancelText: 'Cancel', multiline: true }, 'Notebook export is unavailable.');
   if(pasted !== null) done();
@@ -7904,7 +7904,7 @@ function beginGuidedAction(){
     activeChallenge = guidedRecord.history && guidedRecord.history.length ? activeChallenge : 'hill20';
     if(challengeSelect){
       challengeSelect.value = activeChallenge;
-      try{ localStorage.setItem('coaster_lab_challenge', activeChallenge); }catch(_e){}
+      try{ localStorage.setItem('coaster_lab_challenge', activeChallenge); }catch(err){ console.warn('[CoasterLab] challenge preference save failed:', err && err.name || 'Error'); }
     }
     guidedRecord.conditions = guidedConditionSnapshot();
     persistGuidedRecord();
@@ -7987,7 +7987,7 @@ challengeSelect.addEventListener('change', () => {
     return;
   }
   activeChallenge = challengeSelect.value;
-  try{ localStorage.setItem('coaster_lab_challenge', activeChallenge); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_challenge', activeChallenge); }catch(err){ console.warn('[CoasterLab] challenge preference save failed:', err && err.name || 'Error'); }
   updateDesignChallenge();
 });
 function inspectAdaptiveEvidence(){
@@ -8382,7 +8382,7 @@ function insertTrackElement(kind){
 previewFirstInput.addEventListener('change', () => {
   previewBeforeAdd = previewFirstInput.checked;
   hideElementPreview(); syncElementPalette();
-  try{ localStorage.setItem('coaster_lab_preview_first', previewBeforeAdd ? 'on' : 'off'); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_preview_first', previewBeforeAdd ? 'on' : 'off'); }catch(err){ console.warn('[CoasterLab] preview preference save failed:', err && err.name || 'Error'); }
 });
 addPreviewButton.addEventListener('click', () => {
   const pending = pinnedElementPreview;
@@ -8612,7 +8612,7 @@ __clabGet('clab-btnRun').addEventListener('click', () => {
   if(sel.value !== String(rideSeat)) sel.value = '0';   // train got shorter than a saved choice
   sel.addEventListener('change', () => {
     rideSeat = Math.max(0, Math.min(TRAIN_CARS - 1, parseInt(sel.value, 10) || 0));
-    try{ localStorage.setItem('coaster_lab_seat', String(rideSeat)); }catch(_e){}
+    try{ localStorage.setItem('coaster_lab_seat', String(rideSeat)); }catch(err){ console.warn('[CoasterLab] seat preference save failed:', err && err.name || 'Error'); }
     if(camMode !== 'onboard' && !sim.running){
       banner('Riding in the ' + seatLabel(rideSeat, TRAIN_CARS).toLowerCase() +
         '. Press C for the onboard view, then run it.', '', 3000);
@@ -8916,7 +8916,7 @@ function importLabPacket(str){
     fricButton.setAttribute('aria-pressed', String(friction));
   }
   if(challengeSelect) challengeSelect.value = activeChallenge;
-  try{ localStorage.setItem('coaster_lab_challenge', activeChallenge); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_challenge', activeChallenge); }catch(err){ console.warn('[CoasterLab] challenge preference save failed:', err && err.name || 'Error'); }
   saveDesign();
   persistGuidedRecord();
   persistGuidedState();
@@ -8948,7 +8948,7 @@ function showDesignRecovery(){
   btn.addEventListener('click', async () => {
     const done = () => banner('Recovered save copied. Keep it somewhere safe before editing.', 'pass', 3200);
     if(navigator.clipboard && navigator.clipboard.writeText){
-      try { await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(designRecovery.raw); done(); return; } catch(_e) {}
+      try { await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(designRecovery.raw); done(); return; } catch(err) { console.warn('[CoasterLab] recovery clipboard copy failed:', err && err.name || 'Error'); }
     }
     const value = await clabPrompt('Copy the recovered save:', designRecovery.raw, { title: 'Copy recovered save', confirmText: 'Done', cancelText: 'Cancel', multiline: true }, 'Recovered-save copy is unavailable.');
     if(value !== null) done();
@@ -8959,7 +8959,7 @@ __clabGet('clab-btnExport').addEventListener('click', async () => {
   const s = exportDesign();
   const done = () => banner('Design copied — paste it anywhere to share.', 'pass', 2800);
   if(navigator.clipboard && navigator.clipboard.writeText){
-    try { await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(s); done(); return; } catch(_e) {}
+    try { await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(s); done(); return; } catch(err) { console.warn('[CoasterLab] export clipboard copy failed:', err && err.name || 'Error'); }
   }
   const value = await clabPrompt('Copy your design:', s, { title: 'Copy coaster design', confirmText: 'Done', cancelText: 'Cancel', multiline: true }, 'Design copy is unavailable.');
   if(value !== null) done();
@@ -8977,7 +8977,7 @@ __clabGet('clab-btnPacketExport').addEventListener('click', async () => {
   const s = exportLabPacket();
   const done = () => banner('Lab packet copied — it includes your design and notebook.', 'pass', 3200);
   if(navigator.clipboard && navigator.clipboard.writeText){
-    try { await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(s); done(); return; } catch(_e) {}
+    try { await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(s); done(); return; } catch(err) { console.warn('[CoasterLab] export clipboard copy failed:', err && err.name || 'Error'); }
   }
   const value = await clabPrompt('Copy your Coaster Lab packet:', s, { title: 'Copy lab packet', confirmText: 'Done', cancelText: 'Cancel', multiline: true }, 'Lab-packet copy is unavailable.');
   if(value !== null) done();
@@ -9033,7 +9033,7 @@ function applyTrackViz(mode, announce = true){
     rebuildTrackMeshes();
     if(xrayMode) colorizeSpine();
   }
-  try{ localStorage.setItem('coaster_lab_track_viz', mode); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_track_viz', mode); }catch(err){ console.warn('[CoasterLab] track viz preference save failed:', err && err.name || 'Error'); }
   if(announce) banner(xrayMode ? HEAT_CONFIG[mode].label + ' overlay on.' : 'Track analysis overlay off.', '', 2400);
 }
 function applyVisualTheme(name, announce = true){
@@ -9143,7 +9143,7 @@ function applyVisualTheme(name, announce = true){
   selectionSuggestedBankLineMat.color.setHex(cfg.bankSuggest);
   atmosphereGroup.visible = !fxLite;
   if(themeSelect) themeSelect.value = name;
-  try{ localStorage.setItem('coaster_lab_theme', name); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_theme', name); }catch(err){ console.warn('[CoasterLab] theme preference save failed:', err && err.name || 'Error'); }
   if(track){ rebuildMiniMap(); renderSectionLabels(); }
   if(announce) banner('Environment: ' + themeSelect.options[themeSelect.selectedIndex].textContent + '.', 'pass', 2200);
 }
@@ -9158,7 +9158,7 @@ boldTrackButton.setAttribute('aria-pressed', String(boldTrack));
 boldTrackButton.addEventListener('click', () => {
   boldTrack = !boldTrack;
   boldTrackButton.setAttribute('aria-pressed', String(boldTrack));
-  try{ localStorage.setItem('coaster_lab_bold_track', boldTrack ? 'on' : 'off'); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_bold_track', boldTrack ? 'on' : 'off'); }catch(err){ console.warn('[CoasterLab] bold track preference save failed:', err && err.name || 'Error'); }
   banner(boldTrack ? 'Bold track on for orbit views. Ride physics are unchanged.' : 'Natural rail appearance restored.', '', 2600);
 });
 __clabGet('clab-btnFitCoaster').addEventListener('click', () => fitCoasterView('overview'));
@@ -9231,7 +9231,7 @@ themeSelect.value = visualTheme;
 themeSelect.addEventListener('change', () => applyVisualTheme(themeSelect.value));
 vectorButton.addEventListener('click', () => {
   vectorsOn = !vectorsOn;
-  try{ localStorage.setItem('coaster_lab_vectors', vectorsOn ? 'on' : 'off'); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_vectors', vectorsOn ? 'on' : 'off'); }catch(err){ console.warn('[CoasterLab] vectors preference save failed:', err && err.name || 'Error'); }
   syncVectorUi();
   banner(vectorsOn ? 'Live vectors on: velocity, seat force, and gravity.' : 'Live physics vectors hidden.', '', 2400);
 });
@@ -9239,7 +9239,7 @@ trackVizSelect.value = heatmapMode;
 trackVizSelect.addEventListener('change', () => applyTrackViz(trackVizSelect.value));
 comfortButton.addEventListener('click', () => {
   motionComfort = !motionComfort;
-  try{ localStorage.setItem('coaster_lab_motion', motionComfort ? 'steady' : 'standard'); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_motion', motionComfort ? 'steady' : 'standard'); }catch(err){ console.warn('[CoasterLab] motion preference save failed:', err && err.name || 'Error'); }
   syncMotionUi();
   banner(motionComfort ? 'Steady motion on: camera shake, pulses, and decorative motion reduced.' : 'Standard motion restored.', 'pass', 3000);
 });
@@ -9268,7 +9268,7 @@ function applyFx(){
 }
 __clabGet('clab-btnFx').addEventListener('click', () => {
   fxLite = !fxLite;
-  try{ localStorage.setItem('coaster_lab_fx', fxLite ? 'lite' : 'full'); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_fx', fxLite ? 'lite' : 'full'); }catch(err){ console.warn('[CoasterLab] fx preference save failed:', err && err.name || 'Error'); }
   applyFx();
 });
 
@@ -9459,7 +9459,7 @@ if(randomBtn) randomBtn.addEventListener('click', async () => {
 
 function setLevel(l){
   level = l;
-  try{ localStorage.setItem('coaster_lab_level', l); }catch(_e){}
+  try{ localStorage.setItem('coaster_lab_level', l); }catch(err){ console.warn('[CoasterLab] level preference save failed:', err && err.name || 'Error'); }
   __clabGet('clab-btnExplore').classList.toggle('on', l === 'explore');
   __clabGet('clab-btnEngineer').classList.toggle('on', l === 'engineer');
   renderProblems();
@@ -9489,7 +9489,7 @@ function initRideControls(){
     tSel.value = rideTopic;
     tSel.addEventListener('change', () => {
       rideTopic = tSel.value;
-      try{ localStorage.setItem('coaster_lab_ride_topic', rideTopic); }catch(_e){}
+      try{ localStorage.setItem('coaster_lab_ride_topic', rideTopic); }catch(err){ console.warn('[CoasterLab] ride topic preference save failed:', err && err.name || 'Error'); }
       syncAiInput();
       if(rideTopic === 'ai'){
         if(aiInput){ try{ aiInput.focus(); }catch(_e){} }
@@ -9507,7 +9507,7 @@ function initRideControls(){
       const v = aiInput.value.trim().slice(0, 60);
       if(v === rideAiSubject) return;
       rideAiSubject = v;
-      try{ localStorage.setItem('coaster_lab_ride_ai_subject', rideAiSubject); }catch(_e){}
+      try{ localStorage.setItem('coaster_lab_ride_ai_subject', rideAiSubject); }catch(err){ console.warn('[CoasterLab] ride AI subject preference save failed:', err && err.name || 'Error'); }
       resetAiQuestionBuffer(); // topic changed — invalidate in-flight and buffered questions
       if(rideAiSubject && aiAvailable()){
         const requestedSubject = rideAiSubject;
@@ -9526,7 +9526,7 @@ function initRideControls(){
     timerSel.value = rideTimerMode;
     timerSel.addEventListener('change', () => {
       rideTimerMode = (timerSel.value === 'relaxed' || timerSel.value === 'off') ? timerSel.value : 'on';
-      try{ localStorage.setItem('coaster_lab_ride_timer', rideTimerMode); }catch(_e){}
+      try{ localStorage.setItem('coaster_lab_ride_timer', rideTimerMode); }catch(err){ console.warn('[CoasterLab] ride timer preference save failed:', err && err.name || 'Error'); }
       banner(rideTimerMode === 'off' ? 'Ride & Solve: no time limit' : (rideTimerMode === 'relaxed' ? 'Ride & Solve: 3× more time per question' : 'Ride & Solve: question timer on'), '', 2400);
     });
   }
@@ -9534,7 +9534,7 @@ function initRideControls(){
     gSel.value = rideGradeSel;
     gSel.addEventListener('change', () => {
       rideGradeSel = gSel.value;
-      try{ localStorage.setItem('coaster_lab_ride_grade', rideGradeSel); }catch(_e){}
+      try{ localStorage.setItem('coaster_lab_ride_grade', rideGradeSel); }catch(err){ console.warn('[CoasterLab] ride grade preference save failed:', err && err.name || 'Error'); }
       // Grade also nudges the physics difficulty so "Grades K–2 / 3–5" reads as
       // Explore and "6–8 / 9–12" as Engineer. The manual toggle still overrides.
       const band = rideBand();
@@ -9602,7 +9602,7 @@ function applyTrainColor(hex){
 for(const b of rootEl.querySelectorAll('#clab-trainColors .swatch')){
   b.addEventListener('click', () => {
     applyTrainColor(b.dataset.c);
-    try{ localStorage.setItem(TRAIN_KEY, b.dataset.c); }catch(_e){}
+    try{ localStorage.setItem(TRAIN_KEY, b.dataset.c); }catch(err){ console.warn('[CoasterLab] train color preference save failed:', err && err.name || 'Error'); }
   });
 }
 applyTrainColor((() => {
@@ -9744,7 +9744,10 @@ function capturePhoto(tele, key){
     const url = cv.toDataURL('image/jpeg', 0.82);
     tele.photos.push({ key, url, where, kmh: Math.round(Math.abs(sim.v) * 3.6), gV: shot ? shot.gV : null });
     if(key === 'B' || !tele.photo) tele.photo = url;   // the valley stays the headline shot
-  }catch(_e){ /* photo is a bonus — never let it break a run */ }
+  }catch(err){
+    try{ if(renderer) renderer.setRenderTarget(null); }catch(_rtErr){ console.warn('[CoasterLab] render target reset failed:', _rtErr && _rtErr.name || 'Error'); }
+    console.warn('[CoasterLab] ride photo capture failed:', err && err.name || 'Error');
+  }
 }
 
 /* ================= Ride & Solve: onboard fluency mode =================
@@ -10699,9 +10702,9 @@ function cleanupRide(showEnd){
   if(showEnd){
     const avgT = ride.times.length ? ride.times.reduce((p, c) => p + c, 0) / ride.times.length : 0;
     let best = 0;
-    try{ best = +localStorage.getItem('coaster_lab_ride_best') || 0; }catch(_e){}
+    try{ best = +localStorage.getItem('coaster_lab_ride_best') || 0; }catch(err){ best = 0; console.warn('[CoasterLab] ride best score read failed:', err && err.name || 'Error'); }
     const record = ride.score > best;
-    if(record){ try{ localStorage.setItem('coaster_lab_ride_best', String(ride.score)); }catch(_e){} }
+    if(record){ try{ localStorage.setItem('coaster_lab_ride_best', String(ride.score)); }catch(err){ console.warn('[CoasterLab] ride best score save failed:', err && err.name || 'Error'); } }
     const accuracy = ride.total ? Math.round(ride.correct / ride.total * 100) : 0;
     const checkpoints = ride.results.map((ok, i) => `<i class="${ok ? 'ok' : 'no'}" title="Checkpoint ${i + 1}: ${ok ? 'correct' : 'incorrect'}">${ok ? '✓' : '×'}</i>`).join('');
     rq.endBody.innerHTML = `
@@ -10875,7 +10878,7 @@ __clabGet('clab-btnSummary').addEventListener('click', async () => {
   const s = lines.join('\n');
   const done = () => banner('Summary copied — paste it anywhere.', 'pass', 2600);
   if(navigator.clipboard && navigator.clipboard.writeText){
-    try { await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(s); done(); return; } catch(_e) {}
+    try { await (window.StemLab && window.StemLab.writeClipboard || function (value) { return navigator.clipboard.writeText(value); })(s); done(); return; } catch(err) { console.warn('[CoasterLab] export clipboard copy failed:', err && err.name || 'Error'); }
   }
   const value = await clabPrompt('Copy your summary:', s, { title: 'Copy ride summary', confirmText: 'Done', cancelText: 'Cancel', multiline: true }, 'Summary copy is unavailable.');
   if(value !== null) done();
@@ -12177,7 +12180,7 @@ return { destroy: __clabDestroy };
               note.remove();
               el.innerHTML = CLAB_HTML;
               var clabSession = null;
-              try { clabSession = window.sessionStorage; } catch (_ssErr) {}
+              try { clabSession = window.sessionStorage; } catch (_ssErr) { clabSession = null; }
               clabBuildSettings(el, clabSession);
               var eng = bootCoasterLab(el, THREE, bridge);
               el._clabCleanup = eng && eng.destroy;

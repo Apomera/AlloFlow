@@ -285,7 +285,8 @@ describe('chart values printed in the document are transcribed, not estimated', 
   });
   it('the caption and the note follow it', () => {
     expect(PIPE.includes("const _chartCaption = (_printedVals ? 'Chart data' : 'Chart data, AI-estimated') + (_capAlt ? ': ' + (_capName || _capShort) : '');")).toBe(true);
-    expect(PIPE.includes("+ (_printedVals ? '<p><em>Values transcribed by AI from numbers printed in the document")).toBe(true);
+    expect(PIPE.includes("_chartProvenanceBadgeHtml(_printedVals ? 'ai-transcribed' : 'ai-estimated')")).toBe(true);
+    expect(PIPE.includes('AI-transcribed from labels printed in the document')).toBe(true);
   });
 });
 

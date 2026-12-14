@@ -2526,6 +2526,11 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             if (__roleCorrections[lower]) { __roleFixCount++; return `${pre}role="${__roleCorrections[lower]}"`; }
             __roleFixCount++; return '';
           });
+          // DPUB-ARIA 1.1 / EPUB 3.3: doc-footnote is invalid on <li> and doc-endnote is deprecated; strip both from <li>.
+          accessibleHtml = accessibleHtml.replace(/(<li\b[^>]*?)\s+role=(["'])\s*doc-(?:footnote|endnote)\s*\2/gi, (m, pre) => {
+            __roleFixCount++;
+            return pre;
+          });
           if (__roleFixCount > 0) warnLog(`  Deterministic: fixed ${__roleFixCount} invalid ARIA roles`);
           // Lang attribute: preserve a valid attribute UNLESS the audit detected a different non-English
           // language (override the pipeline's default 'en' on an ELL doc); fill missing/invalid from the
@@ -3778,6 +3783,429 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
       }
       return out.checked ? out : null;
     } catch (_) { return null; }
+  };
+
+  // Round 12 (2026-12-13): Advisory AI pre-triage of IBM Equal Access review prompts
+  // for web & desktop platform parity with the MCP connector. Strictly advisory & fail-soft:
+  // never hides or clears engine findings, never changes scores, never claims legal sign-off.
+  const preTriageEqualAccessPrompts = async (html, reviewFindings, opts) => {
+    const _o = opts || {};
+    const _sig = _o.signal || null;
+    const _cancelled = () => !!(_sig && _sig.aborted);
+    try {
+      if (_cancelled() || !callGemini || !_dpAiUsable('text', _rawCallGemini)) return null;
+      const list = Array.isArray(reviewFindings) ? reviewFindings.filter((f) => f && typeof f === 'object') : [];
+      if (!list.length) return null;
+      const grouped = [];
+      const seen = new Map();
+      for (let i = 0; i < list.length; i++) {
+        const f = list[i];
+        const id = String(f.id || f.ruleId || '').trim();
+        if (!id) continue;
+        const key = id.toLowerCase();
+        if (seen.has(key)) {
+          const entry = seen.get(key);
+          entry.nodes += Math.max(1, Number(f.nodes || f.count || 1) || 1);
+          if (entry.samples.length < 2 && Array.isArray(f.where) && f.where[0]) {
+            entry.samples.push(String(f.where[0]).slice(0, 140));
+          }
+          continue;
+        }
+        if (grouped.length >= 12) continue;
+        const rec = {
+          ruleId: id,
+          description: String(f.description || f.message || '').slice(0, 260),
+          nodes: Math.max(1, Number(f.nodes || f.count || 1) || 1),
+          samples: Array.isArray(f.where) ? f.where.slice(0, 2).map((w) => String(w || '').slice(0, 140)) : [],
+        };
+        seen.set(key, rec);
+        grouped.push(rec);
+      }
+      if (!grouped.length) return null;
+      const cleanHtml = String(html || '')
+        .replace(/src="data:image\/[^"]{80,}"/gi, 'src="[embedded-image-omitted]"')
+        .replace(/src='data:image\/[^']{80,}'/gi, "src='[embedded-image-omitted]'")
+        .slice(0, 14000);
+      const prompt = [
+        'You are performing an ADVISORY AI pre-triage of IBM Equal Access review prompts on remediated accessible HTML.',
+        'Your assessments speed up human review; they NEVER certify WCAG or replace human judgment.',
+        'For each ruleId listed below, classify it strictly as one of:',
+        '  - "likely-false-positive" (heuristic fired on valid semantic markup, e.g., eyebrow subtitle or decorative styling)',
+        '  - "likely-ok-confirm" (markup looks sound, quick human confirmation recommended)',
+        '  - "needs-fix" (genuine accessibility issue that should be edited before sharing)',
+        '',
+        _untrustedPromptDataBlock('IBM EQUAL ACCESS REVIEW PROMPTS', JSON.stringify(grouped, null, 2)),
+        '',
+        _untrustedPromptDataBlock('REMEDIATED HTML EXCERPT', cleanHtml),
+        '',
+        'Respond ONLY with strict JSON (no markdown fences):',
+        '{"items":[{"ruleId":"exact_rule_id","assessment":"likely-false-positive|likely-ok-confirm|needs-fix","rationale":"one concrete sentence referencing actual document elements","suggestedHumanCheck":"short specific check for a human reviewer"}]}',
+      ].join('\n');
+      const raw = await callGemini(prompt, false, false, null, null, _sig, null);
+      if (_cancelled() || !raw) return null;
+      const text = _restoreNeutralizedPromptFences(String(raw || ''));
+      const a = text.indexOf('{');
+      const b = text.lastIndexOf('}');
+      if (a < 0 || b <= a) return null;
+      const parsed = JSON.parse(text.slice(a, b + 1), _dpSafeJsonReviver);
+      const rawItems = Array.isArray(parsed && parsed.items) ? parsed.items : [];
+      const validAssessments = new Set(['likely-false-positive', 'likely-ok-confirm', 'needs-fix']);
+      const dedup = new Set();
+      const items = [];
+      for (let i = 0; i < rawItems.length && items.length < 15; i++) {
+        const it = rawItems[i];
+        if (!it || typeof it !== 'object') continue;
+        const rid = String(it.ruleId || it.id || '').trim().slice(0, 120);
+        if (!rid) continue;
+        const rk = rid.toLowerCase();
+        if (dedup.has(rk)) continue;
+        dedup.add(rk);
+        const asmt = String(it.assessment || '').trim().toLowerCase();
+        items.push({
+          ruleId: rid,
+          assessment: validAssessments.has(asmt) ? asmt : 'likely-ok-confirm',
+          rationale: String(it.rationale || '').trim().slice(0, 280),
+          suggestedHumanCheck: String(it.suggestedHumanCheck || '').trim().slice(0, 220),
+        });
+      }
+      if (!items.length) return null;
+      return {
+        model: 'ai-backend',
+        count: items.length,
+        items,
+        at: new Date().toISOString(),
+      };
+    } catch (err) {
+      if (_cancelled() || (err && (err.name === 'AbortError' || err.isAbort))) return null;
+      try { warnLog('[PreTriage] advisory Equal Access pre-triage skipped (non-fatal): ' + (err && err.message)); } catch (_) {}
+      return null;
+    }
+  };
+
+  // Round 12 (2026-12-13): Post-export Multimodal AI Visual QA on rendered exported tagged PDF pages
+  // for web & desktop platform parity with the MCP connector. Renders actual exported PDF pages via
+  // pdf.js + canvas into vertical JPEG contact strips so every vision provider (Gemini, Claude,
+  // OpenAI, Ollama, LocalAI, Custom) can inspect page breaks, orphaned headings, cropped tables,
+  // margins, reading order, and whether embedded <img alt> descriptions match the actual pixels.
+  // Strictly advisory & fail-soft: never blocks downloads and never replaces human sign-off.
+  const inspectRenderedPdfVisualQa = async (pdfBytes, html, opts) => {
+    const _o = opts || {};
+    const _sig = _o.signal || null;
+    const _cancelled = () => !!(_sig && _sig.aborted);
+    let pdfDoc = null;
+    try {
+      if (_cancelled() || !callGeminiVision || !_dpAiUsable('vision', _rawCallGeminiVision)) return null;
+      if (_usesLocalTextBackend()) return null; // text-only local models cannot inspect rendered page pixels
+      let u8 = null;
+      if (pdfBytes && typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(pdfBytes)) {
+        u8 = new Uint8Array(pdfBytes.buffer, pdfBytes.byteOffset || 0, pdfBytes.byteLength);
+      } else if (pdfBytes && Object.prototype.toString.call(pdfBytes) === '[object ArrayBuffer]') {
+        u8 = new Uint8Array(pdfBytes);
+      } else if (typeof pdfBytes === 'string' && pdfBytes.trim()) {
+        u8 = _b64ToBytes(pdfBytes);
+      }
+      if (!u8 || !u8.length) return null;
+
+      const rawMaxPages = (_o.maxPages === undefined || _o.maxPages === null || _o.maxPages === 'auto')
+        ? 'auto'
+        : Math.max(1, Math.min(36, Number(_o.maxPages) || 12));
+      const fallbackMaxPages = rawMaxPages === 'auto' ? 12 : rawMaxPages;
+      const pagesPerBatch = Math.max(1, Math.min(4, Number(_o.pagesPerBatch) || 4));
+      const targetWidth = Math.max(480, Math.min(1100, Number(_o.targetWidth) || 880));
+      const quality = Math.max(0.5, Math.min(0.9, Number(_o.quality) || 0.74));
+
+      // Extract <img alt> / <figcaption> inventory from remediated HTML so Vision QA checks alt-vs-pixels.
+      const imgInventory = [];
+      const htmlStr = String(html || '');
+      if (htmlStr) {
+        if (typeof DOMParser !== 'undefined') {
+          try {
+            const hdoc = new DOMParser().parseFromString(htmlStr, 'text/html');
+            const imgs = Array.prototype.slice.call(hdoc.querySelectorAll('img'));
+            for (let i = 0; i < imgs.length && imgInventory.length < 24; i++) {
+              const im = imgs[i];
+              const alt = String(im.getAttribute('alt') || '').trim();
+              const dec = im.getAttribute('alt') === '' || im.getAttribute('aria-hidden') === 'true' || im.getAttribute('role') === 'presentation';
+              const fig = im.closest ? im.closest('figure') : null;
+              const capEl = fig ? fig.querySelector('figcaption') : null;
+              const caption = capEl ? String(capEl.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+              imgInventory.push({ index: i + 1, decorative: dec, alt: alt.slice(0, 260), caption });
+            }
+          } catch (_) {}
+        } else {
+          const imgRe = /<img\b([^>]*)>/gi;
+          let m;
+          let idx = 0;
+          while ((m = imgRe.exec(htmlStr)) && imgInventory.length < 24) {
+            idx++;
+            const attrs = m[1] || '';
+            const am = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+            const alt = am ? String(am[1] != null ? am[1] : (am[2] || '')).trim() : '';
+            imgInventory.push({ index: idx, decorative: am !== null && alt === '', alt: alt.slice(0, 260), caption: '' });
+          }
+        }
+      }
+
+      const _u8ToB64 = (bytes) => {
+        const CHUNK = 0x8000;
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += CHUNK) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + CHUNK, bytes.length)));
+        }
+        return btoa(bin);
+      };
+
+      const _buildVisualPrompt = (batchPageNums, totalPgs, modeLabel, samplingStrategy) => {
+        const nums = Array.isArray(batchPageNums) && batchPageNums.length ? batchPageNums : [1];
+        const rangeStr = typeof _alloFormatVisualQaPageRanges === 'function' ? _alloFormatVisualQaPageRanges(nums) : nums.join(', ');
+        const stratNote = samplingStrategy && samplingStrategy !== 'full' ? (', ' + samplingStrategy + ' sample') : '';
+        return [
+          'You are performing an ADVISORY multimodal Visual QA pre-screen on the rendered pages of an exported tagged PDF (' + modeLabel + stratNote + ', pages ' + rangeStr + ' of ' + totalPgs + ').',
+          'Inspect the actual visual layout and embedded graphics for issues that code-level accessibility scanners miss:',
+          '  1. Page breaks and orphaned headings (a heading sitting alone at the bottom of a page, split callout boxes, awkward whitespace).',
+          '  2. Margins, clipping, or cut-off tables/charts/text.',
+          '  3. Visual reading order vs. column/callout flow.',
+          '  4. Embedded image alt-text accuracy: compare each visible photo, logo, chart, or diagram against the HTML alt-text inventory below (watch especially for swapped photos, wrong subjects, or missing chart data).',
+          '',
+          imgInventory.length
+            ? _untrustedPromptDataBlock('HTML IMAGE ALT-TEXT INVENTORY (' + imgInventory.length + ' image(s))', JSON.stringify(imgInventory, null, 2))
+            : 'No <img> elements were found in the remediated HTML.',
+          '',
+          'Respond ONLY with strict JSON (no markdown fences). Never claim legal certification:',
+          '{"status":"pass|pass-with-notes|issues-found","pagesInspected":' + nums.length + ',"imagesChecked":' + imgInventory.length + ',"layoutSummary":"1–2 concise sentences on margins, typography, page breaks, and visual polish","altTextSummary":"1–2 concise sentences on whether visible photos/charts match the alt-text inventory (or note if no photos appear on these pages)","findings":[{"page":' + nums[0] + ',"area":"page-break|margins|cropping|reading-order|alt-text|table|typography|other","severity":"high|medium|low|info","finding":"concise specific observation","suggestion":"concrete fix or quick human confirmation step"}]}',
+        ].join('\n');
+      };
+
+      const _parseVisualReply = (raw) => {
+        if (!raw) return null;
+        const text = _restoreNeutralizedPromptFences(String(raw || ''));
+        const a = text.indexOf('{');
+        const b = text.lastIndexOf('}');
+        if (a < 0 || b <= a) return null;
+        return JSON.parse(text.slice(a, b + 1), _dpSafeJsonReviver);
+      };
+
+      const batchResults = [];
+      let totalPages = 0;
+      let pagesInspected = 0;
+      let usedCanvasRaster = false;
+      const inspectedPageNumbers = [];
+      let batchesRequested = 0;
+      let samplingStrategy = 'full';
+
+      // Path 1: Real pdf.js + canvas page rasterization into JPEG strips (works on ALL vision backends).
+      const canUseCanvas = (typeof document !== 'undefined' && typeof document.createElement === 'function');
+      if (canUseCanvas) {
+        try {
+          if (typeof window !== 'undefined' && !window.pdfjsLib && typeof ensurePdfJsLoaded === 'function') {
+            await ensurePdfJsLoaded().catch(() => {});
+          }
+          if (typeof window !== 'undefined' && window.pdfjsLib && typeof window.pdfjsLib.getDocument === 'function') {
+            pdfDoc = await _withTimeout(
+              window.pdfjsLib.getDocument({ data: u8.slice(), isEvalSupported: false }).promise,
+              45000,
+              'pdf.js getDocument (visual QA)'
+            );
+            totalPages = Math.max(0, Number(pdfDoc && pdfDoc.numPages) || 0);
+            const priorityPages = Array.isArray(_o.priorityPages) ? _o.priorityPages.slice() : [];
+            if (totalPages > 12 && totalPages <= 300) {
+              for (let lp = 1; lp <= totalPages; lp++) {
+                try {
+                  const lpage = await pdfDoc.getPage(lp);
+                  const lvp = lpage.getViewport({ scale: 1 });
+                  if (lvp && lvp.width > lvp.height * 1.05) priorityPages.push(lp);
+                } catch (_) {}
+              }
+            }
+            const selection = typeof _alloSelectStratifiedVisualQaPages === 'function'
+              ? _alloSelectStratifiedVisualQaPages(totalPages, { maxPages: rawMaxPages, pagesPerBatch, priorityPages })
+              : { pageNumbers: Array.from({ length: Math.min(totalPages, fallbackMaxPages) }, (_, i) => i + 1), samplingStrategy: totalPages > fallbackMaxPages ? 'stratified' : 'full' };
+            const selectedPages = selection.pageNumbers || [];
+            samplingStrategy = selection.samplingStrategy || 'full';
+            for (let offset = 0; offset < selectedPages.length; offset += pagesPerBatch) {
+              if (_cancelled()) return null;
+              const batchNums = selectedPages.slice(offset, offset + pagesPerBatch);
+              batchesRequested += 1;
+              const renderedPages = [];
+              for (let bi0 = 0; bi0 < batchNums.length; bi0++) {
+                const p = batchNums[bi0];
+                const page = await pdfDoc.getPage(p);
+                const vp1 = page.getViewport({ scale: 1 });
+                const scale = Math.max(0.5, Math.min(2, targetWidth / Math.max(1, vp1.width)));
+                const vp = page.getViewport({ scale });
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(vp.width));
+                c.height = Math.max(1, Math.round(vp.height));
+                const ctx = c.getContext && c.getContext('2d');
+                if (!ctx) throw new Error('2d-canvas-unavailable');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, c.width, c.height);
+                await _withTimeout(page.render({ canvasContext: ctx, viewport: vp }).promise, 25000, 'pdf.js render p' + p);
+                renderedPages.push({ pageNum: p, canvas: c, w: c.width, h: c.height });
+              }
+              if (!renderedPages.length) continue;
+              const bannerH = renderedPages.length > 1 ? 28 : 0;
+              const gapH = renderedPages.length > 1 ? 8 : 0;
+              const stripW = Math.max.apply(null, renderedPages.map((rp) => rp.w));
+              const stripH = renderedPages.reduce((sum, rp) => sum + bannerH + rp.h + gapH, 0);
+              const strip = document.createElement('canvas');
+              strip.width = stripW;
+              strip.height = Math.max(1, stripH);
+              const sctx = strip.getContext && strip.getContext('2d');
+              if (!sctx) throw new Error('2d-strip-canvas-unavailable');
+              sctx.fillStyle = '#e2e8f0';
+              sctx.fillRect(0, 0, strip.width, strip.height);
+              let y = 0;
+              for (let ri = 0; ri < renderedPages.length; ri++) {
+                const rp = renderedPages[ri];
+                if (bannerH > 0) {
+                  sctx.fillStyle = '#0f172a';
+                  sctx.fillRect(0, y, stripW, bannerH);
+                  sctx.fillStyle = '#ffffff';
+                  sctx.font = 'bold 14px sans-serif';
+                  sctx.fillText('PAGE ' + rp.pageNum + ' OF ' + totalPages, 12, y + 19);
+                  y += bannerH;
+                }
+                sctx.drawImage(rp.canvas, 0, y);
+                y += rp.h + gapH;
+                rp.canvas.width = 0;
+                rp.canvas.height = 0;
+              }
+              const dataUrl = strip.toDataURL('image/jpeg', quality);
+              strip.width = 0;
+              strip.height = 0;
+              const b64 = String(dataUrl || '').replace(/^data:image\/jpeg;base64,/i, '');
+              if (!b64 || b64.length < 64) throw new Error('empty-canvas-jpeg');
+              usedCanvasRaster = true;
+              const prompt = _buildVisualPrompt(batchNums, totalPages, renderedPages.length > 1 ? 'vertical page strip' : 'rendered page', samplingStrategy);
+              let raw = null;
+              try {
+                raw = await callGeminiVision(prompt, b64, 'image/jpeg', { signal: _sig, operation: 'rendered-pdf-visual-qa' });
+              } catch (batchErr) {
+                if (_cancelled() || (batchErr && (batchErr.name === 'AbortError' || batchErr.isAbort))) return null;
+                raw = null;
+              }
+              if (_cancelled()) return null;
+              const parsed = _parseVisualReply(raw);
+              if (parsed) {
+                batchResults.push({ pageNums: batchNums, start: batchNums[0], end: batchNums[batchNums.length - 1], count: renderedPages.length, parsed });
+                pagesInspected += renderedPages.length;
+                for (let pi1 = 0; pi1 < batchNums.length; pi1++) inspectedPageNumbers.push(batchNums[pi1]);
+              }
+            }
+          }
+        } catch (rasterErr) {
+          if (_cancelled() || (rasterErr && (rasterErr.name === 'AbortError' || rasterErr.isAbort))) return null;
+          // Fall through cleanly to PDF-direct fallback when canvas/pdf.js isn't available.
+        }
+      }
+
+      // Path 2: Fallback (e.g., jsdom / no 2D canvas) — send exported PDF directly when permitted.
+      if (!usedCanvasRaster && _o.allowPdfFallback !== false && u8.length <= 12 * 1024 * 1024) {
+        if (_cancelled()) return null;
+        const estPages = Math.max(1, Number(_o.pageCount) || totalPages || 1);
+        totalPages = estPages;
+        const capPages = Math.min(estPages, fallbackMaxPages);
+        const prefixNums = Array.from({ length: capPages }, (_, i) => i + 1);
+        batchesRequested = 1;
+        const pdfB64 = _u8ToB64(u8);
+        const prompt = _buildVisualPrompt(prefixNums, estPages, 'exported tagged PDF', capPages < estPages ? 'leading-prefix' : 'full');
+        const raw = await callGeminiVision(prompt, pdfB64, 'application/pdf', { signal: _sig, operation: 'rendered-pdf-visual-qa' });
+        if (_cancelled()) return null;
+        const parsed = _parseVisualReply(raw);
+        if (parsed) {
+          const insp = Number.isSafeInteger(parsed.pagesInspected) && parsed.pagesInspected > 0
+            ? Math.min(estPages, parsed.pagesInspected)
+            : capPages;
+          const inspNums = Array.from({ length: insp }, (_, i) => i + 1);
+          batchResults.push({ pageNums: inspNums, start: 1, end: insp, count: insp, parsed });
+          pagesInspected = insp;
+          inspNums.forEach((n) => inspectedPageNumbers.push(n));
+          samplingStrategy = insp < estPages ? 'leading-prefix' : 'full';
+        }
+      }
+
+      if (!batchResults.length || pagesInspected <= 0) return null;
+
+      const validAreas = new Set(['page-break', 'margins', 'cropping', 'reading-order', 'alt-text', 'table', 'typography', 'other']);
+      const validSev = new Set(['high', 'medium', 'low', 'info']);
+      const rankStatus = (s) => s === 'issues-found' ? 3 : (s === 'pass-with-notes' ? 2 : 1);
+      let mergedStatus = 'pass';
+      const layoutParts = [];
+      const altParts = [];
+      const findings = [];
+      let maxImagesChecked = 0;
+
+      for (let bi = 0; bi < batchResults.length; bi++) {
+        const br = batchResults[bi];
+        const p = br.parsed || {};
+        const st = String(p.status || '').trim().toLowerCase();
+        const normSt = (st === 'issues-found' || st === 'pass-with-notes' || st === 'pass') ? st : 'pass-with-notes';
+        if (rankStatus(normSt) > rankStatus(mergedStatus)) mergedStatus = normSt;
+        if (Number.isSafeInteger(p.imagesChecked) && p.imagesChecked > maxImagesChecked) {
+          maxImagesChecked = Math.min(imgInventory.length || p.imagesChecked, p.imagesChecked);
+        }
+        const ls = String(p.layoutSummary || '').trim().slice(0, 320);
+        const bLabel = (Array.isArray(br.pageNums) && typeof _alloFormatVisualQaPageRanges === 'function')
+          ? _alloFormatVisualQaPageRanges(br.pageNums)
+          : (br.start + '–' + br.end);
+        if (ls) layoutParts.push(batchResults.length > 1 ? ('Pages ' + bLabel + ': ' + ls) : ls);
+        const as = String(p.altTextSummary || '').trim().slice(0, 320);
+        if (as) altParts.push(batchResults.length > 1 ? ('Pages ' + bLabel + ': ' + as) : as);
+        const fList = Array.isArray(p.findings) ? p.findings : [];
+        for (let fi = 0; fi < fList.length && findings.length < 24; fi++) {
+          const f = fList[fi];
+          if (!f || typeof f !== 'object') continue;
+          const desc = String(f.finding || '').trim().slice(0, 260);
+          if (!desc) continue;
+          const area = String(f.area || '').trim().toLowerCase();
+          const sev = String(f.severity || '').trim().toLowerCase();
+          findings.push({
+            page: (f.page != null && String(f.page).trim()) ? String(f.page).trim().slice(0, 16) : String(br.start),
+            area: validAreas.has(area) ? area : 'other',
+            severity: validSev.has(sev) ? sev : 'info',
+            finding: desc,
+            suggestion: String(f.suggestion || '').trim().slice(0, 220),
+          });
+        }
+      }
+      if (batchesRequested > batchResults.length && mergedStatus === 'pass') {
+        mergedStatus = 'pass-with-notes';
+      }
+      if (findings.some((f) => f.severity === 'high' || f.severity === 'medium') && mergedStatus === 'pass') {
+        mergedStatus = 'issues-found';
+      } else if (findings.length > 0 && mergedStatus === 'pass') {
+        mergedStatus = 'pass-with-notes';
+      }
+
+      const finalTotalPages = Math.max(totalPages, pagesInspected);
+      const finalStrategy = pagesInspected >= finalTotalPages
+        ? 'full'
+        : (samplingStrategy === 'leading-prefix' ? 'leading-prefix' : (batchesRequested > 1 ? 'stratified-multibatch' : 'stratified'));
+      return {
+        status: mergedStatus,
+        pagesInspected,
+        totalPdfPages: finalTotalPages,
+        totalPages: finalTotalPages,
+        pageNumbersInspected: inspectedPageNumbers.slice().sort((a, b) => a - b),
+        samplingStrategy: finalStrategy,
+        batchesCompleted: batchResults.length,
+        batchesRequested: Math.max(batchesRequested, batchResults.length),
+        imagesChecked: Math.max(maxImagesChecked, imgInventory.length > 0 ? imgInventory.length : 0),
+        layoutSummary: layoutParts.join(' ').slice(0, 600) || ('Inspected ' + pagesInspected + ' rendered PDF page(s).'),
+        altTextSummary: altParts.join(' ').slice(0, 600) || (imgInventory.length ? ('Checked ' + imgInventory.length + ' embedded image(s) against rendered pages.') : ''),
+        findings,
+        model: 'ai-vision',
+        renderMode: usedCanvasRaster ? 'pdfjs-canvas-jpeg' : 'pdf-direct',
+        inspectedAt: new Date().toISOString(),
+      };
+    } catch (err) {
+      if (_cancelled() || (err && (err.name === 'AbortError' || err.isAbort))) return null;
+      try { warnLog('[VisualQA] rendered-PDF visual QA skipped (non-fatal): ' + (err && err.message)); } catch (_) {}
+      return null;
+    } finally {
+      try { if (pdfDoc && typeof pdfDoc.destroy === 'function') await pdfDoc.destroy(); } catch (_) {}
+    }
   };
 
   const fixAndVerifyPdf = async (batchOverrides = null) => {
@@ -5378,7 +5806,20 @@ SCOPE: This file contains a larger document, but you must extract ONLY pages ${M
 IMAGE-SOURCE RULE: The upload is one complete source raster, not a PDF with separate figures. Emit EXACTLY ONE image block for that complete raster. Do not invent crops, subfigures, or additional image blocks. Emit visible text, tables, lists, labels, and questions as separate semantic blocks in reading order, while the single image block preserves the original visual context.
 `
         : '';
-      const jsonPrompt = `You are a WCAG 2.2 AA accessibility specialist extracting a ${_sourceKind === 'image' ? 'source image' : 'PDF'} into structured, semantically correct HTML content blocks. Your output will be used directly by screen readers, so accuracy matters.${_t2SinglePageScope}${_sourceHeadingsDirective}${_sourceAuthorMediaDirective}${_sourceBookmarksDirective}${_imageTransformDirective}
+      const _mathMeta = (typeof window !== 'undefined' && window.__alloSourceMathMeta && typeof window.__alloSourceMathMeta === 'object') ? window.__alloSourceMathMeta : null;
+      const _sourceVectorMathDirective = (_mathMeta && (_mathMeta.hasVectorMath || (Array.isArray(_mathMeta.vectorFigurePages) && _mathMeta.vectorFigurePages.length)))
+        ? (() => {
+            const parts = [];
+            if (_mathMeta.hasVectorMath && Array.isArray(_mathMeta.mathDensePages) && _mathMeta.mathDensePages.length) {
+              parts.push('Pages ' + _mathMeta.mathDensePages.slice(0, 20).join(', ') + ' contain font-rendered equations (' + (_mathMeta.mathFonts || []).slice(0, 8).join(', ') + '). Read EVERY displayed and inline equation visually from the page image (do NOT copy garbled text-layer fractions/subscripts). Emit displayed equations as {"type":"formula","latex":"...","alt":"spoken English","display":"block"} and inline equations inside prose as <span data-allo-latex="...">spoken fallback</span>.');
+            }
+            if (Array.isArray(_mathMeta.vectorFigurePages) && _mathMeta.vectorFigurePages.length) {
+              parts.push('Pages ' + _mathMeta.vectorFigurePages.slice(0, 20).join(', ') + ' contain vector-drawn scientific figures or multi-series plots: describe axes, linear vs. log10 scale, units, error bars (do not guess SD/SE/CI if unprinted), and key trends honestly.');
+            }
+            return parts.length ? ('\n\nVECTOR / FONT-RENDERED MATH & SCIENTIFIC PLOTS DIRECTIVE:\n' + parts.join('\n') + '\n') : '';
+          })()
+        : '';
+      const jsonPrompt = `You are a WCAG 2.2 AA accessibility specialist extracting a ${_sourceKind === 'image' ? 'source image' : 'PDF'} into structured, semantically correct HTML content blocks. Your output will be used directly by screen readers, so accuracy matters.${_t2SinglePageScope}${_sourceHeadingsDirective}${_sourceAuthorMediaDirective}${_sourceBookmarksDirective}${_imageTransformDirective}${_sourceVectorMathDirective}
 
 Extract ALL content as a JSON array of content blocks. Each block must be one of these types:
 
@@ -7374,6 +7815,19 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
       // ── Step 4b-1: Deterministic WCAG gap closures (form labels, decorative images, complex tables, lang spans) ──
       updateProgress(4, 'Running deterministic WCAG fixes...');
       accessibleHtml = runDeterministicWcagFixes(accessibleHtml);
+      // ── Step 4b-1b (Round 13 Track B): Deterministic MathML + SRE & CSV chart sidecar enrichment BEFORE audits/binding ──
+      if (typeof enrichLatexEquationsToMathMl === 'function' && /data-allo-latex\s*=|<math\b/i.test(accessibleHtml)) {
+        try {
+          const _mPre = await enrichLatexEquationsToMathMl(accessibleHtml, { allowRemoteFallback: true });
+          if (_mPre && typeof _mPre.html === 'string' && _mPre.enriched > 0) accessibleHtml = _mPre.html;
+        } catch (_) {}
+      }
+      if (typeof enrichChartCsvSidecars === 'function' && /data-allo-chart-csv\s*=/i.test(accessibleHtml)) {
+        try {
+          const _cPre = enrichChartCsvSidecars(accessibleHtml);
+          if (_cPre && typeof _cPre.html === 'string' && _cPre.converted > 0) accessibleHtml = _cPre.html;
+        } catch (_) {}
+      }
 
       // ── Step 4c: Deterministic list-structure fix ──
       if (axeResults && axeResults.critical.concat(axeResults.serious).some(v => v.id === 'list')) {
@@ -8807,6 +9261,14 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
           if (_stemIntel && _stemIntel.classified > 0) {
             accessibleHtml = _stemIntel.html;
             warnLog(`[PDF Fix] STEM image intelligence: ${_stemIntel.classified} image(s) classified (${_stemIntel.equations} equation(s), ${_stemIntel.charts} chart(s)) in ${_stemIntel.visionCalls} Vision call(s)`);
+          }
+          if (typeof enrichLatexEquationsToMathMl === 'function' && /data-allo-latex\s*=|<math\b/i.test(accessibleHtml)) {
+            const _mPost = await enrichLatexEquationsToMathMl(accessibleHtml, { allowRemoteFallback: true });
+            if (_mPost && typeof _mPost.html === 'string' && _mPost.enriched > 0) accessibleHtml = _mPost.html;
+          }
+          if (typeof enrichChartCsvSidecars === 'function' && /data-allo-chart-csv\s*=/i.test(accessibleHtml)) {
+            const _cPost = enrichChartCsvSidecars(accessibleHtml);
+            if (_cPost && typeof _cPost.html === 'string' && _cPost.converted > 0) accessibleHtml = _cPost.html;
           }
         } catch (_stemErr) {
           if (_runGenStale() || (_stemErr && (_stemErr.name === 'AbortError' || _stemErr.isAbort))) _throwIfRunCancelled();

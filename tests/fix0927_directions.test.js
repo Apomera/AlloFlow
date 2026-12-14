@@ -9,6 +9,7 @@ import { readFileSync } from './helpers/host_source.js';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const ROOT = process.env.DIRECTIONS_FIX_ROOT || process.cwd();
 const read = file => readFileSync(resolve(ROOT, file), 'utf8');
@@ -29,9 +30,9 @@ const makeT = strings => (key, params) => {
   return value;
 };
 const t = makeT(STRINGS);
-const helperSlice = host.slice(host.indexOf('function _alloNormalizeDirectionsData('), host.indexOf('let globalAudioCtx'));
+const helperSlice = sliceBetween(host, 'function _alloNormalizeDirectionsData(', 'let globalAudioCtx');
 const { normalize, evaluate } = new Function(helperSlice + ';return { normalize: _alloNormalizeDirectionsData, evaluate: _alloEvaluateObjectives };')();
-const adapterSlice = host.slice(host.indexOf('function _alloBuildDirectionsResultAdapter('), host.indexOf('let globalMuteEnabled'));
+const adapterSlice = sliceBetween(host, 'function _alloBuildDirectionsResultAdapter(', 'let globalMuteEnabled');
 const adapter = new Function('_alloStudentSafeResources', 'sanitizeHtml', helperSlice + adapterSlice + ';return _alloBuildDirectionsResultAdapter;')(items => items.filter(item => item && item.type !== 'lesson-plan'), text => text);
 const ctx = { window: { React, AlloModules: {}, sanitizeHtml: text => text } };
 vm.runInNewContext(read('view_directions_result_module.js'), ctx);
@@ -110,7 +111,7 @@ describe('directions i18n: the view has its own keys', () => {
       expect(makeT(PUBLIC_STRINGS)(key), key).toBe(t(key));
       expect(t(key), key).not.toMatch(/[–—]/);
     }
-    const registry = host.slice(host.indexOf('const _ALLO_STATION_STYLES = {'), host.indexOf('const _ALLO_STATION_FALLBACK'));
+    const registry = sliceBetween(host, 'const _ALLO_STATION_STYLES = {', 'const _ALLO_STATION_FALLBACK');
     const stations = [...registry.matchAll(/^ +'([\w-]+)': +\{[^\n]*label: '([^']+)'/gm)];
     expect(stations.length).toBeGreaterThan(25);
     for (const [, type, label] of stations) expect(t('directions.station_' + type.replace(/-/g, '_')), type).toBe(label);
@@ -118,8 +119,8 @@ describe('directions i18n: the view has its own keys', () => {
   it('the HTML export heads the goal list "Your goals"', () => {
     const doc = read('doc_pipeline_source.jsx');
     const shared = readFileSync(resolve('directions_markdown_source.js'), 'utf8').trim();
-    const start = doc.indexOf('const generateResourceHTML =');
-    const generate = new Function('exportConfig', 'isRtlLang', 'leveledTextLanguage', 'getDefaultTitle', 't', shared + 'const _hostLabelT = (key, params) => t(key, params); const _exportLabelT = () => _hostLabelT;' + doc.slice(start, doc.indexOf('\n  };', start) + 6) + ';return generateResourceHTML;')({}, () => false, 'English', () => 'Assignment Directions', t);
+    const start = indexOfOrThrow(doc, 'const generateResourceHTML =');
+    const generate = new Function('exportConfig', 'isRtlLang', 'leveledTextLanguage', 'getDefaultTitle', 't', shared + 'const _hostLabelT = (key, params) => t(key, params); const _exportLabelT = () => _hostLabelT;' + doc.slice(start, indexOfOrThrow(doc, '\n  };', { from: start }) + 6) + ';return generateResourceHTML;')({}, () => false, 'English', () => 'Assignment Directions', t);
     const html = generate(directions({ body: 'Read.', objectives: [{ id: 'g', kind: 'manual', label: 'Read it' }] }), false);
     expect(html).toContain('<h3>Your goals</h3>');
   });
@@ -137,7 +138,7 @@ describe('directions whose resources are not in the pack', () => {
     expect(text).toContain('Your goals · 1/1');
   });
   it('packaging just the directions brings the resources its goals and choice cards use', () => {
-    const source = host.slice(host.indexOf('  const resolveAssignmentResources = useCallback('), host.indexOf('  // Shared packet builder'));
+    const source = sliceBetween(host, '  const resolveAssignmentResources = useCallback(', '  // Shared packet builder');
     const resolver = new Function('useCallback', 'history', 'generatedContent', '_alloStudentSafeResources', 'window', '_alloNormalizeDirectionsData', source + '\nreturn resolveAssignmentResources;')(
       fn => fn, pack(), null, items => items.filter(item => item && item.type !== 'lesson-plan'), { AlloModules: {} }, normalize);
     const ids = resolver(['dir-1']).map(item => item.id);
@@ -148,7 +149,7 @@ describe('directions whose resources are not in the pack', () => {
   });
   it('deleting a resource that directions use shows a notice and still deletes it', () => {
     const handlers = read('host_handlers_source.jsx');
-    const start = handlers.indexOf('const handleDeleteHistoryItem = (e, id, itemRef = null) => {');
+    const start = indexOfOrThrow(handlers, 'const handleDeleteHistoryItem = (e, id, itemRef = null) => {');
     const toasts = [];
     const d = { history: pack(), generatedContent: null, t, addToast: (message, kind, options) => toasts.push([message, kind, options]), _alloNormalizeDirectionsData: normalize,
       _alloSafeArtifactPublicIdValue: value => value == null ? '' : String(value), getArtifactInstanceId: () => '',
@@ -156,7 +157,7 @@ describe('directions whose resources are not in the pack', () => {
       getMathResourceStateKey: item => item ? item.id : '', sameArtifactInstance: (a, b) => a === b, getArtifactPublicId: item => item && item.id,
       clearMathResourceState: () => {}, getMathStoredProblemKeys: () => [], setHistory: update => { d.history = update(d.history); },
       removeArtifactInstanceFromList: list => list, _alloArtifactListLength: list => list.length };
-    const remove = new Function('__d', handlers.slice(start, handlers.indexOf('const handleGenerateExtensionGuide', start)) + ';return handleDeleteHistoryItem;')(d);
+    const remove = new Function('__d', handlers.slice(start, indexOfOrThrow(handlers, 'const handleGenerateExtensionGuide', { from: start })) + ';return handleDeleteHistoryItem;')(d);
     const before = d.history.map(item => item.id);
     remove(null, 'res-b');
     expect(d.history.map(item => item.id)).not.toContain('res-b');
@@ -175,7 +176,7 @@ describe('directions whose resources are not in the pack', () => {
 });
 
 describe("the student's choice is kept and reported", () => {
-  const reportSource = host.slice(host.indexOf('  // Phase 2 return path (student side)'), host.indexOf('  const mbChunkStoreRef = useRef(null);'));
+  const reportSource = sliceBetween(host, '  // Phase 2 return path (student side)', '  const mbChunkStoreRef = useRef(null);');
   async function report(item, prog) {
     const sent = []; let pending; let progress = { [item.id]: prog };
     new Function('useEffect', 'mbStudent', 'isTeacherMode', 'history', 'homeworkShelf', 'directionsProgress', '_alloNormalizeDirectionsData', '_alloEvaluateObjectives',
@@ -195,7 +196,7 @@ describe("the student's choice is kept and reported", () => {
   });
   it('the teacher side keeps the reported choice', () => {
     const live = read('mailbox_live_module.js');
-    const source = live.slice(live.indexOf('const applyHwEvidence = (v) => {'), live.indexOf('const answerRtcOffer = async'));
+    const source = sliceBetween(live, 'const applyHwEvidence = (v) => {', 'const answerRtcOffer = async');
     let state = {};
     new Function('setMbHwEvidence', 'cancelled', source + ';return applyHwEvidence;')(update => { state = update(state); }, false)(
       { kind: 'hw-evidence', uid: 'u1', directionsId: 'dir-1', doneCount: 0, total: 0, objectives: [], choice: { resourceId: 'res-b', label: 'Quiz' } });

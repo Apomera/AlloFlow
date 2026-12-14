@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import axe from 'axe-core';
 import { React, ReactDOMClient, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const { act } = React;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -1889,8 +1890,7 @@ describe('beehive simulations — Queen RTS and Drone Flight UX', () => {
     // button activation key, and the climb key — used to do nothing at all on a focused control.
     // Anchor on the button itself: 'data-flight-control' first appears in a CSS string near the top
     // of the file, so indexOf on the attribute name landed in the stylesheet.
-    const pad = SRC.slice(SRC.indexOf("h('button', { key: control.label"));
-    const decl = pad.slice(0, pad.indexOf("}, h('span'"));
+    const decl = sliceBetween(SRC, "h('button', { key: control.label", "}, h('span'", { file: 'stem_lab/stem_tool_beehive.js', label: 'drone flight pad button' });
     expect(decl).toMatch(/onKeyDown[\s\S]{0,120}e\.key === ' '/);
     expect(decl).toMatch(/onKeyUp[\s\S]{0,120}e\.key === ' '/);
     // Releasing on blur too, or tabbing away mid-press leaves the drone steering itself.
@@ -1912,8 +1912,7 @@ describe('beehive simulations — Queen RTS and Drone Flight UX', () => {
   });
 
   it('scopes the Colony Network pause key to its Bee playfield and active panel state', () => {
-    const qk = SRC.slice(SRC.indexOf('function onQueenKey'));
-    const body = qk.slice(0, qk.indexOf('document.addEventListener'));
+    const body = sliceBetween(SRC, 'function onQueenKey', 'document.addEventListener', { file: 'stem_lab/stem_tool_beehive.js', label: 'onQueenKey handler' });
     expect(body).toMatch(/toLowerCase\(\)/);
     expect(body).toMatch(/TEXTAREA|isContentEditable/);
     expect(body).toContain('_beeActiveFocusPanelRef.current');
@@ -1933,8 +1932,7 @@ describe('Queen RTS structure placement is reachable without a pointer', () => {
   it('offers labelled placement cells as real buttons', () => {
     expect(SRC).toMatch(/QUEEN_PLACE_CELLS/);
     expect(SRC).toMatch(/'data-queen-place-cell'/);
-    const grid = SRC.slice(SRC.indexOf('function renderQueenPlacementGrid'));
-    const body = grid.slice(0, grid.indexOf('function cancelQueenBuild'));
+    const body = sliceBetween(SRC, 'function renderQueenPlacementGrid', 'function cancelQueenBuild', { file: 'stem_lab/stem_tool_beehive.js', label: 'renderQueenPlacementGrid' });
     // Real buttons, not clickable divs — that is what makes them keyboard-operable.
     expect(body).toMatch(/h\('button', \{/);
     expect(body).toMatch(/'aria-label': taken/);
@@ -1944,8 +1942,7 @@ describe('Queen RTS structure placement is reachable without a pointer', () => {
   it('covers the whole legal build zone that buildQueenStructure clamps to', () => {
     // buildQueenStructure clamps x to 0.08-0.48 and y to 0.14-0.86. Cells outside that would be
     // silently snapped, so a player could pick "front top" and watch it land somewhere else.
-    const decl = SRC.slice(SRC.indexOf('var QUEEN_PLACE_CELLS'));
-    const arr = decl.slice(0, decl.indexOf('];'));
+    const arr = sliceBetween(SRC, 'var QUEEN_PLACE_CELLS', '];', { file: 'stem_lab/stem_tool_beehive.js', label: 'QUEEN_PLACE_CELLS' });
     const xs = [...arr.matchAll(/x: ([\d.]+)/g)].map((m) => Number(m[1]));
     const ys = [...arr.matchAll(/y: ([\d.]+)/g)].map((m) => Number(m[1]));
     expect(xs.length).toBe(9);
@@ -1958,8 +1955,7 @@ describe('Queen RTS structure placement is reachable without a pointer', () => {
   it('lets Escape leave placement mode', () => {
     // Without a cancel, selecting a structure was a commitment: the only way out of build mode was
     // to spend the resources.
-    const qk = SRC.slice(SRC.indexOf('function onQueenKey'));
-    const body = qk.slice(0, qk.indexOf('document.addEventListener'));
+    const body = sliceBetween(SRC, 'function onQueenKey', 'document.addEventListener', { file: 'stem_lab/stem_tool_beehive.js', label: 'onQueenKey handler' });
     expect(body).toMatch(/event\.key === 'Escape'/);
     expect(body).toMatch(/cancelQueenBuild\(\)/);
     expect(SRC).toMatch(/function cancelQueenBuild/);

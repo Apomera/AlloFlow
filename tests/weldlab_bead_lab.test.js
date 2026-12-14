@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import { loadTool, renderTool, resetStemLab, React, ReactDOMClient } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 const SRC = process.env.WELDLAB_SRC || 'stem_lab/stem_tool_weldlab.js';
 const requireFromRepo = createRequire(resolve(process.cwd(), 'desktop/web-app/package.json'));
@@ -56,15 +57,13 @@ const KEYS = ['burnthrough', 'lackOfFusion', 'undercut', 'overlap', 'spatter', '
 
 // The value printed on a stat card, read from the rendered page.
 function statValue(html, label) {
-  const at = html.indexOf('>' + label + '<');
-  if (at < 0) throw new Error('no stat card ' + label);
+  const at = indexOfOrThrow(html, '>' + label + '<', { label: 'stat card ' + label });
   const m = /<div class="text-2xl font-black[^"]*">([^<]+)</.exec(html.slice(at));
   return m[1];
 }
 // The percentage printed on a scorecard row.
 function rowValue(html, id) {
-  const at = html.indexOf('data-arc-row="' + id + '"');
-  if (at < 0) throw new Error('no scorecard row ' + id);
+  const at = indexOfOrThrow(html, 'data-arc-row="' + id + '"', { label: 'scorecard row ' + id });
   const m = /<span class="font-bold text-slate-700">(\d+)%<\/span>/.exec(html.slice(at));
   return Number(m[1]);
 }
@@ -362,7 +361,7 @@ describe('Missions are graded by the model', () => {
 
   it('keeps no typed answer key in the mission table', () => {
     const src = readFileSync(resolve(process.cwd(), SRC), 'utf8');
-    const block = src.slice(src.indexOf('var ARC_MISSIONS = ['), src.indexOf('function arcApplyChange('));
+    const block = sliceBetween(src, 'var ARC_MISSIONS = [', 'function arcApplyChange(', { file: SRC });
     expect(block.length).toBeGreaterThan(500);
     expect(block).not.toMatch(/\b(answer|correct)\s*:/);
   });
@@ -414,8 +413,11 @@ describe('Bead Lab renders every new state', () => {
   it('describes the macro-etch in numbers', () => {
     const html = bead({ bl_thickness: 0.125, bl_V: 24, bl_A: 220, bl_TS: 8 });
     const r = arc().beadReport(24, 220, 8, 'mig', 'steel', 0.125);
-    const svg = html.slice(html.indexOf('data-arc-xs'));
-    const label = /aria-label="([^"]+)"/.exec(html.slice(html.lastIndexOf('<svg', html.indexOf('data-arc-xs'))))[1];
+    const xsAt = indexOfOrThrow(html, 'data-arc-xs', { label: 'macro-etch svg' });
+    const svg = html.slice(xsAt);
+    const svgStart = html.lastIndexOf('<svg', xsAt);
+    if (svgStart === -1) throw new Error('Opening <svg not found before data-arc-xs');
+    const label = /aria-label="([^"]+)"/.exec(html.slice(svgStart))[1];
     expect(label).toContain('Penetration ' + r.penetration.toFixed(3) + ' inches');
     expect(label).toContain(Math.round(r.penRatio * 100) + ' percent of the thickness');
     expect(label).toContain('Root burned through');
@@ -473,7 +475,7 @@ describe('Bead Lab renders every new state', () => {
     const done = bead({ arc_mission: 3, arc_missions: { coldRopey: { pred: 2, locked: true, predOk: true, done: true, tries: 1 } } });
     expect(done.includes('1 of 6 passed')).toBe(true);
     expect(done.includes('Prediction locked in')).toBe(true);
-    const radios = done.slice(done.indexOf('Which ONE change'), done.indexOf('Check my weld'));
+    const radios = sliceBetween(done, 'Which ONE change', 'Check my weld', { label: 'mission radiogroup' });
     expect((radios.match(/role="radio"[^>]*disabled=""/g) || []).length).toBe(3);
   });
 });
@@ -572,7 +574,7 @@ describe('Bead Lab interactions (client mount)', () => {
 describe('Bead Lab keeps the file-wide rules', () => {
   const body = () => {
     const src = readFileSync(resolve(process.cwd(), SRC), 'utf8');
-    return src.slice(src.indexOf('      function WeldBeadLab() {'), src.indexOf('      function WeldBeadLab3D(props) {'));
+    return sliceBetween(src, '      function WeldBeadLab() {', '      function WeldBeadLab3D(props) {', { file: SRC });
   };
   it('paints the canvases with literal colours only', () => {
     expect(body()).not.toMatch(/var\(--/);

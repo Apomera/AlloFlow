@@ -758,12 +758,19 @@
         }
       }
       if (search) {
+        const foldCodeSearch = (s) => {
+          let t = String(s == null ? '' : s).trim().toLowerCase();
+          if (t.normalize) {
+            t = t.normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670\u0640]/g, '').normalize('NFC');
+          }
+          return t.replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627').replace(/\u0649/g, '\u064A');
+        };
         search.type = 'search'; search.spellcheck = false; search.autocomplete = 'off';
         const empty = add(list, 'p', 'No matching code name.', 'small');
         empty.hidden = true;
         search.oninput = () => {
-          const query = search.value.trim().toLowerCase();
-          for (const el of list.querySelectorAll('.progress-card')) el.hidden = !el.dataset.code.toLowerCase().includes(query);
+          const query = foldCodeSearch(search.value);
+          for (const el of list.querySelectorAll('.progress-card')) el.hidden = !foldCodeSearch(el.dataset.code).includes(query);
           empty.hidden = !!list.querySelector('.progress-card:not([hidden])');
           if (others) {
             const count = others.querySelectorAll('.progress-card:not([hidden])').length;
@@ -772,6 +779,13 @@
             others.open = !!query;
           }
         };
+        search.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape' && !ev.repeat && !ev.isComposing && ev.keyCode !== 229 && !ev.ctrlKey && !ev.metaKey && !ev.altKey && search.value) {
+            ev.preventDefault();
+            search.value = '';
+            search.oninput();
+          }
+        });
       }
       if (queue.size > 4) navigate = guidedReview(list,search,others,queue,place);
       if (prior && !list.classList.contains('one-student')) {

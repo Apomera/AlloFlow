@@ -147,8 +147,44 @@ function buildWalkthroughReadinessSummary(steps, presenterCuesByResourceId = {},
   parts.push(isTeacher ? "Say teach live, share assignment, save lesson file, or print or export when ready." : "Say save lesson file, print or export, or exit preview when ready.");
   return parts.join(" ");
 }
-function buildLiveLessonAudiences(groups, roster, labels = {}) {
+function _collectLiveLessonPaceUidSet(labels = {}, options = {}) {
+  const out = /* @__PURE__ */ new Set();
+  const addList = (list) => {
+    if (!list) return;
+    if (list instanceof Set) {
+      list.forEach((uid) => {
+        if (uid) out.add(String(uid));
+      });
+    } else if (Array.isArray(list)) {
+      list.forEach((uid) => {
+        if (uid) out.add(String(uid));
+      });
+    }
+  };
+  if (labels && typeof labels === "object") {
+    addList(labels.excludeUids);
+    addList(labels.needsMoreTimeUids);
+  }
+  if (options && typeof options === "object") {
+    addList(options.excludeUids);
+    addList(options.needsMoreTimeUids);
+  }
+  return out;
+}
+function _isLiveLessonEntryNeedingMoreTime(uid, entry, explicitUidSet) {
+  if (!entry || typeof entry !== "object") return false;
+  if (explicitUidSet && explicitUidSet.has(uid)) return true;
+  if (entry.needsMoreTime === true) return true;
+  if (entry.paceSignal === "needs-more-time" || entry.paceSignal === "needs_more_time") return true;
+  return false;
+}
+function buildLiveLessonAudiences(groups, roster, labels = {}, options = {}) {
   const safeRoster = roster && typeof roster === "object" ? roster : {};
+  const validEntries = Object.entries(safeRoster).filter(([, entry]) => entry && typeof entry === "object");
+  const explicitPaceSet = _collectLiveLessonPaceUidSet(labels, options);
+  const needsTimeUids = validEntries.filter(([uid, entry]) => _isLiveLessonEntryNeedingMoreTime(uid, entry, explicitPaceSet)).map(([uid]) => uid);
+  const needsTimeSet = new Set(needsTimeUids);
+  const readyUids = validEntries.filter(([uid]) => !needsTimeSet.has(uid)).map(([uid]) => uid);
   const audiences = [{
     key: "class",
     kind: "class",
@@ -156,29 +192,62 @@ function buildLiveLessonAudiences(groups, roster, labels = {}) {
     label: labels.classLabel || _alloW2T("live_lesson.ui.whole_class", "Whole class"),
     memberCount: Object.keys(safeRoster).length
   }];
-  const groupRows = Object.entries(groups && typeof groups === "object" ? groups : {}).filter(([, group]) => group && typeof group === "object").map(([id, group], index) => ({
-    key: `group:${id}`,
-    kind: "group",
-    id,
-    label: String(group.name || `${labels.groupLabel || "Group"} ${index + 1}`),
-    memberCount: Object.values(safeRoster).filter((entry) => entry && entry.groupId === id).length
-  })).sort((a, b) => a.label.localeCompare(b.label));
-  const studentRows = Object.entries(safeRoster).filter(([, entry]) => entry && typeof entry === "object").map(([id, entry], index) => ({
+  const paceRows = needsTimeUids.length > 0 ? [
+    {
+      key: "ready-only",
+      kind: "ready-only",
+      id: null,
+      label: labels.readyOnlyLabel || _alloW2T("live_lesson.ui.ready_only", "Everyone except needing time"),
+      memberCount: readyUids.length,
+      uids: readyUids,
+      excludedCount: needsTimeUids.length
+    },
+    {
+      key: "needs-time",
+      kind: "needs-time",
+      id: null,
+      label: labels.needsTimeLabel || _alloW2T("live_lesson.ui.needs_more_time_only", "Only students needing more time"),
+      memberCount: needsTimeUids.length,
+      uids: needsTimeUids
+    }
+  ] : [];
+  const groupRows = Object.entries(groups && typeof groups === "object" ? groups : {}).filter(([, group]) => group && typeof group === "object").map(([id, group], index) => {
+    const rawColor = typeof group.color === "string" ? group.color.trim() : "";
+    return {
+      key: `group:${id}`,
+      kind: "group",
+      id,
+      label: String(group.name || `${labels.groupLabel || "Group"} ${index + 1}`),
+      color: /^#[0-9a-f]{3,8}$/i.test(rawColor) ? rawColor : "",
+      memberCount: Object.values(safeRoster).filter((entry) => entry && entry.groupId === id).length
+    };
+  }).sort((a, b) => a.label.localeCompare(b.label));
+  const studentRows = validEntries.map(([id, entry], index) => ({
     key: `student:${id}`,
     kind: "student",
     id,
     label: String(entry.name || `${labels.studentLabel || "Student"} ${index + 1}`),
     memberCount: 1
   })).sort((a, b) => a.label.localeCompare(b.label));
-  return audiences.concat(groupRows, studentRows);
+  return audiences.concat(paceRows, groupRows, studentRows);
 }
 function resolveLiveLessonAudience(audiences, audienceKey) {
   if (!Array.isArray(audiences) || audiences.length === 0) return null;
   return audiences.find((audience) => audience.key === audienceKey) || audiences.find((audience) => audience.kind === "class") || audiences[0];
 }
-function summarizeLiveLessonDelivery(resourceId, audience, roster) {
+function summarizeLiveLessonDelivery(resourceId, audience, roster, options = {}) {
+  const explicitPaceSet = _collectLiveLessonPaceUidSet({}, options);
+  const audienceUidSet = audience && Array.isArray(audience.uids) ? new Set(audience.uids) : null;
   const entries = Object.entries(roster && typeof roster === "object" ? roster : {}).filter(([, entry]) => entry && typeof entry === "object").filter(([uid, entry]) => {
     if (!audience || audience.kind === "class") return true;
+    if (audience.kind === "ready-only") {
+      if (audienceUidSet) return audienceUidSet.has(uid);
+      return !_isLiveLessonEntryNeedingMoreTime(uid, entry, explicitPaceSet);
+    }
+    if (audience.kind === "needs-time") {
+      if (audienceUidSet) return audienceUidSet.has(uid);
+      return _isLiveLessonEntryNeedingMoreTime(uid, entry, explicitPaceSet);
+    }
     if (audience.kind === "group") return entry.groupId === audience.id;
     return audience.kind === "student" && uid === audience.id;
   });
@@ -1131,12 +1200,26 @@ function liveActivityPhaseLabel(phase) {
     closed: "Completed"
   }[phase] || "Activity";
 }
+function _resolveLiveLessonGroupPresetCount(explicitCount) {
+  if (typeof explicitCount === "number" && Number.isFinite(explicitCount) && explicitCount >= 0) {
+    return Math.floor(explicitCount);
+  }
+  try {
+    const reader = typeof window !== "undefined" && window.AlloModules && window.AlloModules.LiveShareView && window.AlloModules.LiveShareView.readLiveShareGroupPresets;
+    if (typeof reader === "function") {
+      const list = reader();
+      return Array.isArray(list) ? list.length : 0;
+    }
+  } catch (_) {
+  }
+  return 0;
+}
 function _ensureLiveLessonRunA11yCss() {
   if (typeof document === "undefined" || !document.head || typeof document.getElementById !== "function" || typeof document.createElement !== "function") return;
   if (document.getElementById("allo-live-lesson-run-a11y-css")) return;
   const style = document.createElement("style");
   style.id = "allo-live-lesson-run-a11y-css";
-  style.textContent = '[data-live-lesson-run] button,[data-live-lesson-run] a,[data-live-lesson-run] summary,[data-live-lesson-run] [role="button"],[data-live-lesson-run] input,[data-live-lesson-run] select,[data-live-lesson-run] textarea,[data-live-lesson-run] label,[data-lesson-walkthrough-bar="true"] button,[data-lesson-walkthrough-bar="true"] input,[data-lesson-walkthrough-bar="true"] select,[data-lesson-walkthrough-bar="true"] textarea{touch-action:manipulation}[data-live-lesson-run] :focus-visible,[data-lesson-walkthrough-bar="true"] :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}@media (forced-colors: active){[data-live-lesson-run],[data-lesson-walkthrough-bar="true"]{border:2px solid CanvasText !important}[data-live-lesson-run] :focus-visible,[data-lesson-walkthrough-bar="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-live-lesson-run] button[aria-pressed="true"],[data-lesson-walkthrough-bar="true"] button[aria-pressed="true"]{border:2px solid Highlight !important}}@media (prefers-reduced-motion: reduce){[data-live-lesson-run],[data-live-lesson-run] *,[data-lesson-walkthrough-bar="true"],[data-lesson-walkthrough-bar="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run]{background:var(--allo-rt-bg,#fdf6ec) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *){background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *):not(button[aria-pressed="true"] *){color:var(--allo-rt-fg,#432714) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(input,select,textarea,button:not([aria-pressed="true"])){background:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] button[aria-pressed="true"]{background:var(--allo-rt-accent,#7c2d12) !important;color:#ffffff !important;border-color:var(--allo-rt-accent,#7c2d12) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] button[aria-pressed="true"] *{color:#ffffff !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] [role="progressbar"]{background:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] [role="progressbar"] > span{background:var(--allo-rt-accent,#7c2d12) !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"]{background-color:#1e1b4b !important;color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(span,p):not(.bg-amber-300):not(.bg-amber-400):not(.bg-white){color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button:not(.bg-amber-300):not(.bg-amber-400):not(.bg-white){background-color:#312e81 !important;color:#ffffff !important;border-color:#818cf8 !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button.bg-emerald-700{background-color:#047857 !important;color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(.bg-amber-300,.bg-amber-400){background-color:#fcd34d !important;color:#1e1b4b !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button.bg-white,html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-walkthrough-bar="true"] button.bg-white{background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(input,select,textarea){background:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run]{background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *){background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *){color:#f1f5f9 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(input,select,textarea){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button{background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button[aria-pressed="true"]{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] [role="progressbar"]{background-color:#334155 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] [role="progressbar"] > span{background-color:#60a5fa !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"]{background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"] :is(input,select,textarea){background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #93c5fd !important;outline-offset:2px !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(section,article,details,div[style*="border"],div[style*="background"],input,select,textarea,button):not([role="progressbar"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"] *):not(button[aria-pressed="true"] *):not([data-walkthrough-next="true"] *){color:#ffffff !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]){background:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]) *{color:#000000 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) [data-live-lesson-run] [role="progressbar"]{background:#000000 !important;border:1px solid #fbbf24 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) [data-live-lesson-run] [role="progressbar"] > span{background:#ffff00 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}@media (prefers-contrast: more){:root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}}';
+  style.textContent = '[data-live-lesson-run] button,[data-live-lesson-run] a,[data-live-lesson-run] summary,[data-live-lesson-run] [role="button"],[data-live-lesson-run] input,[data-live-lesson-run] select,[data-live-lesson-run] textarea,[data-live-lesson-run] label,[data-lesson-walkthrough-bar="true"] button,[data-lesson-walkthrough-bar="true"] input,[data-lesson-walkthrough-bar="true"] select,[data-lesson-walkthrough-bar="true"] textarea{touch-action:manipulation}[data-live-lesson-run] :focus-visible,[data-lesson-walkthrough-bar="true"] :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}@media (forced-colors: active){[data-live-lesson-run],[data-lesson-walkthrough-bar="true"]{border:2px solid CanvasText !important}[data-live-lesson-run] :focus-visible,[data-lesson-walkthrough-bar="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-live-lesson-run] button[aria-pressed="true"],[data-lesson-walkthrough-bar="true"] button[aria-pressed="true"]{border:2px solid Highlight !important}}@media (prefers-reduced-motion: reduce){[data-live-lesson-run],[data-live-lesson-run] *,[data-lesson-walkthrough-bar="true"],[data-lesson-walkthrough-bar="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run]{background:var(--allo-rt-bg,#fdf6ec) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *):not([data-group-color-dot="true"]){background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *):not(button[aria-pressed="true"] *){color:var(--allo-rt-fg,#432714) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] :is(input,select,textarea,button:not([aria-pressed="true"])){background:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] button[aria-pressed="true"]{background:var(--allo-rt-accent,#7c2d12) !important;color:#ffffff !important;border-color:var(--allo-rt-accent,#7c2d12) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] button[aria-pressed="true"] *{color:#ffffff !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] [role="progressbar"]{background:var(--allo-rt-border,#d4b895) !important}:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-live-lesson-run] [role="progressbar"] > span{background:var(--allo-rt-accent,#7c2d12) !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"]{background-color:#1e1b4b !important;color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(span,p):not(.bg-amber-300):not(.bg-amber-400):not(.bg-white){color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button:not(.bg-amber-300):not(.bg-amber-400):not(.bg-white){background-color:#312e81 !important;color:#ffffff !important;border-color:#818cf8 !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button.bg-emerald-700{background-color:#047857 !important;color:#ffffff !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(.bg-amber-300,.bg-amber-400){background-color:#fcd34d !important;color:#1e1b4b !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] button.bg-white,html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-lesson-walkthrough-bar="true"] button.bg-white{background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important}html:is([data-theme="warm"],[data-reading-theme="warm"],[data-theme="sepia"],[data-reading-theme="sepia"],[data-theme="dim"],[data-reading-theme="dim"]) [data-lesson-walkthrough-bar="true"] :is(input,select,textarea){background:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#9a7449) !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run]{background-color:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(section,aside,article,details,header,footer,li,[style*="border"],[style*="background"]):not([role="progressbar"]):not([role="progressbar"] *):not([data-group-color-dot="true"]){background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#475569 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(div,strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"]):not([role="progressbar"] *){color:#f1f5f9 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] :is(input,select,textarea){background-color:#0f172a !important;color:#f8fafc !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button{background-color:#1e293b !important;color:#f1f5f9 !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] button[aria-pressed="true"]{background-color:#4338ca !important;color:#ffffff !important;border-color:#818cf8 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] [role="progressbar"]{background-color:#334155 !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-live-lesson-run] [role="progressbar"] > span{background-color:#60a5fa !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"]{background-color:#0f172a !important;border-color:#475569 !important;color:#f8fafc !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) [data-lesson-walkthrough-bar="true"] :is(input,select,textarea){background-color:#1e293b !important;color:#f8fafc !important;border-color:#64748b !important}html:is(.dark,.theme-dark,[data-theme="dark"],[data-reading-theme="dark"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #93c5fd !important;outline-offset:2px !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(section,article,details,div[style*="border"],div[style*="background"],input,select,textarea,button):not([role="progressbar"]):not([data-group-color-dot="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(strong,p,span,label,small,li,summary,dt,dd,h1,h2,h3,h4):not([role="progressbar"] *):not(button[aria-pressed="true"] *):not([data-walkthrough-next="true"] *){color:#ffffff !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]){background:#ffff00 !important;color:#000000 !important;border:2px solid #ffffff !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :is(button[aria-pressed="true"],[data-walkthrough-next="true"]) *{color:#000000 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) [data-live-lesson-run] [role="progressbar"]{background:#000000 !important;border:1px solid #fbbf24 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) [data-live-lesson-run] [role="progressbar"] > span{background:#ffff00 !important}:is(.theme-contrast,[data-theme="contrast"],[data-reading-theme="highContrast"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]) :focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}@media (prefers-contrast: more){:root:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) :is([data-live-lesson-run],[data-lesson-walkthrough-bar="true"]){background:#000000 !important;color:#ffffff !important;border:2px solid #fbbf24 !important;box-shadow:none !important}}';
   document.head.appendChild(style);
 }
 function LiveLessonRunPanel(props) {
@@ -1157,6 +1240,7 @@ function LiveLessonRunPanel(props) {
     activeUnitLabel = "",
     groups = {},
     roster = {},
+    savedGroupPresetCount: propSavedGroupPresetCount = null,
     getTitle = (item) => item && (item.title || item.type) || "Resource",
     getIcon = () => null,
     onOpenResource,
@@ -1218,7 +1302,9 @@ function LiveLessonRunPanel(props) {
     () => buildLiveLessonAudiences(groups, roster, {
       classLabel: t("live_lesson.whole_class") || "Whole class",
       groupLabel: t("common.group") || "Group",
-      studentLabel: t("live_dock.student") || "Student"
+      studentLabel: t("live_dock.student") || "Student",
+      readyOnlyLabel: _alloW2T("live_lesson.ui.ready_only", "Everyone except needing time"),
+      needsTimeLabel: _alloW2T("live_lesson.ui.needs_more_time_only", "Only students needing more time")
     }),
     [groups, roster, t]
   );
@@ -1229,6 +1315,8 @@ function LiveLessonRunPanel(props) {
   const previousIndex = adjacentLiveLessonIndex(steps.length, focusIndex, "previous");
   const nextIndex = adjacentLiveLessonIndex(steps.length, focusIndex, "next");
   const selectedAudience = resolveLiveLessonAudience(audiences, audienceKey);
+  const groupAudiences = audiences.filter((audience) => audience.kind === "group");
+  const savedGroupPresetCount = _resolveLiveLessonGroupPresetCount(propSavedGroupPresetCount);
   const effectiveAudienceKey = selectedAudience ? selectedAudience.key : "class";
   const delivery = summarizeLiveLessonDelivery(
     focusItem && focusItem.id,
@@ -1579,6 +1667,16 @@ function LiveLessonRunPanel(props) {
   };
   const deliverFocused = () => {
     if (!focusItem || !selectedAudience) return;
+    if (selectedAudience.kind === "ready-only" || selectedAudience.kind === "needs-time") {
+      const targetUids = (Array.isArray(selectedAudience.uids) ? selectedAudience.uids : []).filter((uid) => Object.prototype.hasOwnProperty.call(roster, uid));
+      if (targetUids.length === 0) return;
+      if (typeof onSendToStudents === "function") {
+        onSendToStudents(targetUids, focusItem);
+      } else if (typeof onSendToStudent === "function") {
+        targetUids.forEach((uid) => onSendToStudent(uid, focusItem));
+      }
+      return;
+    }
     if (selectedAudience.kind === "group") {
       if (typeof onSendToGroup === "function") onSendToGroup(selectedAudience.id, focusItem);
       return;
@@ -1589,8 +1687,8 @@ function LiveLessonRunPanel(props) {
     }
     if (typeof onOpenResource === "function") onOpenResource(focusItem);
   };
-  const actionAvailable = !!focusItem && !!selectedAudience && (selectedAudience.kind === "class" && typeof onOpenResource === "function" || selectedAudience.kind === "group" && typeof onSendToGroup === "function" || selectedAudience.kind === "student" && typeof onSendToStudent === "function");
-  const actionLabel = selectedAudience && selectedAudience.kind === "group" ? t("live_lesson.send_group") || "Send to group" : selectedAudience && selectedAudience.kind === "student" ? t("live_lesson.send_student") || "Send to student" : teacherPaced ? t("live_lesson.present_class") || "Present to class" : t("live_lesson.open_teacher") || "Open on teacher screen";
+  const actionAvailable = !!focusItem && !!selectedAudience && (selectedAudience.kind === "class" && typeof onOpenResource === "function" || (selectedAudience.kind === "ready-only" || selectedAudience.kind === "needs-time") && selectedAudience.memberCount > 0 && (typeof onSendToStudents === "function" || typeof onSendToStudent === "function") || selectedAudience.kind === "group" && typeof onSendToGroup === "function" || selectedAudience.kind === "student" && typeof onSendToStudent === "function");
+  const actionLabel = selectedAudience && selectedAudience.kind === "ready-only" ? _alloW2T("live_lesson.ui.send_ready_only", "Send to ready students ({count})", { count: selectedAudience.memberCount }) : selectedAudience && selectedAudience.kind === "needs-time" ? _alloW2T("live_lesson.ui.send_needs_time", "Send to students needing time ({count})", { count: selectedAudience.memberCount }) : selectedAudience && selectedAudience.kind === "group" ? t("live_lesson.send_group") || "Send to group" : selectedAudience && selectedAudience.kind === "student" ? t("live_lesson.send_student") || "Send to student" : teacherPaced ? t("live_lesson.present_class") || "Present to class" : t("live_lesson.open_teacher") || "Open on teacher screen";
   const buttonBase = {
     minHeight: 44,
     minWidth: 44,
@@ -2052,6 +2150,7 @@ function LiveLessonRunPanel(props) {
         /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": t("live_lesson.group_patterns") || "Group patterns", style: { display: "flex", flexDirection: "column", gap: 4 } }, attentionCohorts.map((cohort) => {
           const group = groups[cohort.groupId] || {};
           const groupName = String(group.name || (t("common.group") || "Group"));
+          const groupColor = typeof group.color === "string" && /^#[0-9a-f]{3,8}$/i.test(group.color.trim()) ? group.color.trim() : "";
           const cohortSelected = cohort.uids.every((uid) => validAttentionSelectedUids.includes(uid));
           const reason = liveAttentionReasonLabel(cohort.topReasonCodes[0]);
           return /* @__PURE__ */ React.createElement(
@@ -2079,7 +2178,23 @@ function LiveLessonRunPanel(props) {
                 cursor: "pointer"
               }
             },
-            /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("span", { style: { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.62rem", fontWeight: 900 } }, groupName), /* @__PURE__ */ React.createElement("span", { style: { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.56rem" } }, reason)),
+            /* @__PURE__ */ React.createElement("span", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("span", { style: { display: "flex", alignItems: "center", gap: 5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.62rem", fontWeight: 900 } }, groupColor && /* @__PURE__ */ React.createElement(
+              "span",
+              {
+                "data-group-color-dot": "true",
+                "data-live-lesson-cohort-color": groupColor,
+                "aria-hidden": "true",
+                style: {
+                  display: "inline-block",
+                  width: 9,
+                  height: 9,
+                  flexShrink: 0,
+                  borderRadius: 999,
+                  backgroundColor: groupColor,
+                  border: "1.5px solid rgba(15, 23, 42, 0.35)"
+                }
+              }
+            ), /* @__PURE__ */ React.createElement("span", { style: { overflow: "hidden", textOverflow: "ellipsis" } }, /* @__PURE__ */ React.createElement("bdi", null, groupName))), /* @__PURE__ */ React.createElement("span", { style: { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "0.56rem" } }, reason)),
             /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.58rem", fontWeight: 900, whiteSpace: "nowrap" } }, cohortSelected ? t("common.selected") || "Selected" : _alloW2T("live_lesson.ui.select", "Select") + " " + cohort.count, " \xB7 ", cohort.count, "/", cohort.memberCount)
           );
         }))
@@ -2609,9 +2724,78 @@ function LiveLessonRunPanel(props) {
           }
         },
         audiences.filter((audience) => audience.kind === "class").map((audience) => /* @__PURE__ */ React.createElement("option", { key: audience.key, value: audience.key }, audience.label, " (", audience.memberCount, ")")),
+        audiences.some((audience) => audience.kind === "ready-only" || audience.kind === "needs-time") && /* @__PURE__ */ React.createElement("optgroup", { label: _alloW2T("live_lesson.ui.pace_filters_group", "Pace filters") }, audiences.filter((audience) => audience.kind === "ready-only" || audience.kind === "needs-time").map((audience) => /* @__PURE__ */ React.createElement("option", { key: audience.key, value: audience.key }, audience.label, " (", audience.memberCount, ")"))),
         audiences.some((audience) => audience.kind === "group") && /* @__PURE__ */ React.createElement("optgroup", { label: t("live_lesson.groups") || "Groups" }, audiences.filter((audience) => audience.kind === "group").map((audience) => /* @__PURE__ */ React.createElement("option", { key: audience.key, value: audience.key }, audience.label, " (", audience.memberCount, ")"))),
         audiences.some((audience) => audience.kind === "student") && /* @__PURE__ */ React.createElement("optgroup", { label: t("live_lesson.individual_students") || "Individual students" }, audiences.filter((audience) => audience.kind === "student").map((audience) => /* @__PURE__ */ React.createElement("option", { key: audience.key, value: audience.key }, audience.label)))
       )),
+      selectedAudience && selectedAudience.kind === "group" && selectedAudience.color && /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          "data-live-lesson-audience-group-color": selectedAudience.color,
+          style: {
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 5,
+            marginTop: 5,
+            padding: "0.18rem 0.48rem",
+            borderRadius: 999,
+            border: "1px solid #93c5fd",
+            background: "white",
+            color: "#1e3a8a",
+            fontSize: "0.6rem",
+            fontWeight: 800
+          }
+        },
+        /* @__PURE__ */ React.createElement(
+          "span",
+          {
+            "data-group-color-dot": "true",
+            "aria-hidden": "true",
+            style: {
+              display: "inline-block",
+              width: 9,
+              height: 9,
+              flexShrink: 0,
+              borderRadius: 999,
+              backgroundColor: selectedAudience.color,
+              border: "1.5px solid rgba(15, 23, 42, 0.35)"
+            }
+          }
+        ),
+        /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("bdi", null, selectedAudience.label), " (", selectedAudience.memberCount, ")")
+      ),
+      (groupAudiences.length > 0 || savedGroupPresetCount > 0) && /* @__PURE__ */ React.createElement(
+        "div",
+        {
+          "data-live-lesson-group-summary": "",
+          style: {
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 6,
+            marginTop: 5,
+            color: "#1e3a8a",
+            fontSize: "0.58rem",
+            fontWeight: 700
+          }
+        },
+        groupAudiences.length > 0 && /* @__PURE__ */ React.createElement("span", { style: { display: "inline-flex", alignItems: "center", gap: 4 } }, /* @__PURE__ */ React.createElement("span", { style: { display: "inline-flex", alignItems: "center", gap: 3 }, "aria-hidden": "true" }, groupAudiences.slice(0, 6).filter((g) => g.color).map((g) => /* @__PURE__ */ React.createElement(
+          "span",
+          {
+            key: g.key,
+            "data-group-color-dot": "true",
+            style: {
+              display: "inline-block",
+              width: 8,
+              height: 8,
+              borderRadius: 999,
+              backgroundColor: g.color,
+              border: "1px solid rgba(15, 23, 42, 0.35)"
+            }
+          }
+        ))), /* @__PURE__ */ React.createElement("span", null, _alloW2T("live_lesson.ui.groups_active_summary", "{count} groups active", { count: groupAudiences.length }))),
+        savedGroupPresetCount > 0 && /* @__PURE__ */ React.createElement("span", { "data-live-lesson-saved-presets-count": savedGroupPresetCount }, groupAudiences.length > 0 ? "\xB7 " : "", _alloW2T("live_lesson.ui.saved_presets_count", "{count} saved presets", { count: savedGroupPresetCount }))
+      ),
       /* @__PURE__ */ React.createElement(
         "button",
         {

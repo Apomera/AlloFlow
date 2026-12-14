@@ -174,6 +174,9 @@
   opacity: 0.82;
   margin-top: 0.9rem;
 }
+.wp-board-tools { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+body.wp-text-lg .wp-story-box { font-size: clamp(1.45rem, 3.6vw, 2.15rem); line-height: 1.5; }
+body.wp-text-lg .wp-prompt { font-size: 1.35rem; }
 body.wp-board-mode header.top,
 body.wp-board-mode footer.foot,
 body.wp-board-mode .wp-hide-board {

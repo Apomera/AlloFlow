@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Four hub-level defects, each pinned by running the SHIPPED code rather than
 // a restatement of it:
@@ -33,7 +34,7 @@ function extractBalanced(src, openAt, openChar, closeChar) {
 function extractFunction(src, name) {
   const declaration = new RegExp('function ' + name + '\\s*\\(').exec(src);
   expect(declaration, 'hub no longer declares ' + name).not.toBeNull();
-  const openAt = src.indexOf('{', declaration.index);
+  const openAt = indexOfOrThrow(src, '{', { file: HUB, from: declaration.index, label: name + ' {' });
   return src.slice(declaration.index, openAt) + extractBalanced(src, openAt, '{', '}');
 }
 
@@ -99,10 +100,10 @@ describe('station saves report failure', () => {
 
   it('only closes the builder after a successful write', () => {
     const src = source();
-    const at = src.indexOf('Save STEM station');
+    const at = indexOfOrThrow(src, 'Save STEM station', { file: HUB });
     const handler = src.slice(at, at + 2200);
-    const guard = handler.indexOf('if (!_persistStations(');
-    const close = handler.indexOf('_setShowStationBuilder(false)');
+    const guard = indexOfOrThrow(handler, 'if (!_persistStations(', { file: HUB });
+    const close = indexOfOrThrow(handler, '_setShowStationBuilder(false)', { file: HUB });
     expect(guard).toBeGreaterThanOrEqual(0);
     expect(close).toBeGreaterThan(guard);
     expect(handler.slice(guard, close)).toContain('return');
@@ -122,7 +123,7 @@ describe('XP panel contrast in every theme', () => {
   // to those colors re-runs the real WCAG maths instead of passing silently.
   function panelBackgrounds() {
     const src = source();
-    const at = src.indexOf('React.createElement("div", { className: "p-4 max-w-4xl mx-auto"');
+    const at = indexOfOrThrow(src, 'React.createElement("div", { className: "p-4 max-w-4xl mx-auto"', { file: HUB, label: 'XP panel container' });
     expect(at, 'XP panel container moved').toBeGreaterThanOrEqual(0);
     const region = src.slice(at, at + 700);
     const hexes = region.match(/#[0-9a-fA-F]{6}/g) || [];
@@ -131,7 +132,7 @@ describe('XP panel contrast in every theme', () => {
 
   it('no longer hardcodes only the cream gradient', () => {
     const region = source();
-    const at = region.indexOf('React.createElement("div", { className: "p-4 max-w-4xl mx-auto"');
+    const at = indexOfOrThrow(region, 'React.createElement("div", { className: "p-4 max-w-4xl mx-auto"', { file: HUB, label: 'XP panel container' });
     const slice = region.slice(at, at + 700);
     expect(slice).toContain('isContrast');
     expect(slice).toContain('isDark');
@@ -156,7 +157,7 @@ describe('XP panel contrast in every theme', () => {
     // The exact defect: #fcd34d on #fef3c7 was 1.29:1.
     expect(ratio('#fcd34d', '#fef3c7')).toBeLessThan(4.5);
     const src = source();
-    const at = src.indexOf('React.createElement("div", { className: "p-4 max-w-4xl mx-auto"');
+    const at = indexOfOrThrow(src, 'React.createElement("div", { className: "p-4 max-w-4xl mx-auto"', { file: HUB, label: 'XP panel container' });
     const slice = src.slice(at, at + 700);
     // Cream may still appear, but only on the light branch.
     if (slice.includes('#fef3c7')) {
@@ -173,9 +174,7 @@ describe('Escape closes the innermost layer', () => {
   const escapeBlock = () => {
     const src = source();
     // 4486e116ec added the modifier-key guard.
-    const at = src.indexOf("if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {");
-    expect(at).toBeGreaterThanOrEqual(0);
-    return src.slice(at, src.indexOf("if (e.key === 'Tab')", at));
+    return sliceBetween(src, "if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) {", "if (e.key === 'Tab')", { file: HUB, label: 'Escape handler' });
   };
 
   it('checks every overlay before closing the lab', () => {
@@ -210,8 +209,7 @@ describe('Escape closes the innermost layer', () => {
 
   it('treats the default time estimate as NOT dirty on its own', () => {
     const src = source();
-    const at = src.indexOf('_stationBuilderDirtyRef.current = !!(');
-    const expr = src.slice(at, src.indexOf(');', at) + 2);
+    const expr = sliceBetween(src, '_stationBuilderDirtyRef.current = !!(', ');', { file: HUB, includeEnd: true });
     // _stationTimeEst defaults to '20'; counting it would make every freshly
     // opened builder prompt on Escape.
     expect(expr).not.toContain('_stationTimeEst');
@@ -232,9 +230,7 @@ describe('XP feedback reports what was actually credited', () => {
     const fn = extractFunction(src, 'awardStemXP');
     expect(fn).toContain('_creditedRef');
     // The announcement must not use the pre-computed snapshot value.
-    const feedbackAt = fn.indexOf('addToast(');
-    expect(feedbackAt).toBeGreaterThanOrEqual(0);
-    const feedback = fn.slice(feedbackAt);
+    const feedback = sliceBetween(fn, 'addToast(', null, { file: HUB, label: 'awardStemXP feedback' });
     expect(feedback).not.toContain('_awardedPts');
   });
 
@@ -258,8 +254,8 @@ describe('XP feedback reports what was actually credited', () => {
   // as credited against what it actually stored.
   function runUpdaterTwice(startEarned, points) {
     const fn = extractFunction(source(), 'awardStemXP');
-    const body = fn.slice(fn.indexOf('setLabToolData('));
-    const inner = body.slice(body.indexOf('function (prev)'));
+    const body = sliceBetween(fn, 'setLabToolData(', null, { file: HUB });
+    const inner = sliceBetween(body, 'function (prev)', null, { file: HUB });
     const expr = extractFunctionExpression(inner);
 
     let state = { _stemXP: { act: { earned: startEarned, log: [] }, _total: startEarned } };
@@ -303,6 +299,6 @@ describe('XP feedback reports what was actually credited', () => {
 
 // Pull the leading `function (prev) { ... }` expression out of a slice.
 function extractFunctionExpression(slice) {
-  const openAt = slice.indexOf('{');
+  const openAt = indexOfOrThrow(slice, '{', { file: HUB, label: 'function expression {' });
   return slice.slice(0, openAt) + extractBalanced(slice, openAt, '{', '}');
 }

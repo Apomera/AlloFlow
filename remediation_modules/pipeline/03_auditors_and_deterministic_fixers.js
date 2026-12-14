@@ -1478,11 +1478,23 @@ HTML section ${chunkNum}/${chunks.length}:
         if (node.nodeType === 3) { const txt = node.nodeValue || ''; if (txt.trim()) segs.push({ t: 'text', str: txt }); continue; }
         if (node.tagName === 'INPUT' && node.getAttribute('data-allo-field')) {
           const wm = (node.getAttribute('style') || '').match(/width:\s*(\d+)ch/);
+          let resolvedLabel = node.getAttribute('aria-label') || '';
+          if (!resolvedLabel) {
+            const nid = node.getAttribute('id') || '';
+            if (nid) {
+              const assoc = el.querySelector && el.querySelector('label[for="' + nid.replace(/"/g, '\\"') + '"]');
+              if (assoc) resolvedLabel = (assoc.textContent || '').replace(/\s+/g, ' ').trim();
+            }
+            if (!resolvedLabel && typeof node.closest === 'function') {
+              const wrapLab = node.closest('label');
+              if (wrapLab) resolvedLabel = (wrapLab.textContent || '').replace(/\s+/g, ' ').trim();
+            }
+          }
           segs.push({
             t: 'field',
             kind: node.getAttribute('type') === 'checkbox' ? 'checkbox' : 'text',
             name: node.getAttribute('name') || '',
-            label: node.getAttribute('aria-label') || '',
+            label: resolvedLabel,
             widthCh: Math.max(6, Math.min(40, parseInt((wm && wm[1]) || '12', 10))),
           });
         }
@@ -1696,6 +1708,368 @@ HTML section ${chunkNum}/${chunks.length}:
     return _tagged;
   };
 
+  // ── Round 13 Track B: Shared MathML sanitization, SRE agreement, and multi-series chart table helpers ──
+  const _ALLO_ALLOWED_MATHML_TAGS = new Set([
+    'math', 'mi', 'mn', 'mo', 'ms', 'mtext', 'mspace', 'mrow',
+    'mfrac', 'msqrt', 'mroot', 'mstyle', 'mpadded', 'mphantom',
+    'mfenced', 'menclose', 'msub', 'msup', 'msubsup', 'munder',
+    'mover', 'munderover', 'mmultiscripts', 'mprescripts', 'none',
+    'mtable', 'mtr', 'mtd', 'mlabeledtr', 'semantics', 'annotation',
+  ]);
+  const _ALLO_ALLOWED_MATHML_ATTRS = new Set([
+    'xmlns', 'display', 'alttext', 'mathvariant', 'mathsize', 'mathcolor',
+    'mathbackground', 'dir', 'stretchy', 'symmetric', 'fence', 'separator',
+    'lspace', 'rspace', 'minsize', 'maxsize', 'largeop', 'movablelimits',
+    'accent', 'accentunder', 'linethickness', 'numalign', 'denomalign',
+    'bevelled', 'columnalign', 'rowalign', 'columnspacing', 'rowspacing',
+    'columnlines', 'rowlines', 'frame', 'framespacing', 'equalrows',
+    'equalcolumns', 'rowspan', 'columnspan', 'width', 'height', 'depth',
+    'voffset', 'notation', 'open', 'close', 'separators', 'encoding',
+    'class', 'aria-label', 'aria-hidden', 'role', 'scriptlevel',
+    'displaystyle', 'form',
+  ]);
+  const _alloMathUtf8ByteLength = (str) => {
+    const s = String(str == null ? '' : str);
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length;
+    try { return unescape(encodeURIComponent(s)).length; } catch (_) { return s.length * 2; }
+  };
+  const _sanitizeTemmlMathMl = (rawHtml) => {
+    if (!rawHtml || typeof rawHtml !== 'string') return null;
+    if (/temml-error|<merror\b|<script\b|<iframe\b|<object\b|<embed\b|<maction\b|<annotation-xml\b|<!DOCTYPE|<!ENTITY/i.test(rawHtml)) return null;
+    const match = rawHtml.match(/<math[\s>][\s\S]*?<\/math>/i);
+    if (!match) return null;
+    const extracted = match[0];
+    if (_alloMathUtf8ByteLength(extracted) > 65536) return null;
+    if (/\bon[a-z]+\s*=|(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg\+xml)/i.test(extracted)) return null;
+    if (typeof DOMParser === 'undefined') return null;
+    try {
+      const parsedDoc = new DOMParser().parseFromString(extracted, 'text/html');
+      const root = parsedDoc.body && parsedDoc.body.querySelector('math');
+      if (!root) return null;
+      if (root.querySelector('merror, script, iframe, object, embed, maction, annotation-xml')) return null;
+      let rejected = false;
+      const cleanAttrs = (el) => {
+        const attrs = Array.from(el.attributes || []);
+        for (let ai = 0; ai < attrs.length; ai++) {
+          const rawName = attrs[ai].name;
+          const name = String(rawName || '').toLowerCase();
+          const val = String(attrs[ai].value || '');
+          if (name === 'class' && /\btemml-error\b/i.test(val)) { rejected = true; return; }
+          if (/^on[a-z]+$/i.test(name)
+            || !_ALLO_ALLOWED_MATHML_ATTRS.has(name)
+            || /(?:javascript|vbscript)\s*:|data\s*:\s*(?:text\/html|image\/svg\+xml)/i.test(val)) {
+            el.removeAttribute(rawName);
+          }
+        }
+      };
+      const walk = (node) => {
+        if (rejected) return;
+        const children = Array.from(node.childNodes || []);
+        for (let ci = 0; ci < children.length; ci++) {
+          const child = children[ci];
+          if (child.nodeType === 3) continue;
+          if (child.nodeType !== 1) {
+            if (child.parentNode) child.parentNode.removeChild(child);
+            continue;
+          }
+          const tag = String(child.localName || child.tagName || '').toLowerCase();
+          if (tag === 'merror' || tag === 'script' || tag === 'iframe' || tag === 'object' || tag === 'embed' || tag === 'maction' || tag === 'annotation-xml') {
+            rejected = true;
+            return;
+          }
+          if (!_ALLO_ALLOWED_MATHML_TAGS.has(tag)) {
+            if (child.parentNode) child.parentNode.removeChild(child);
+            continue;
+          }
+          cleanAttrs(child);
+          if (rejected) return;
+          walk(child);
+        }
+      };
+      cleanAttrs(root);
+      if (rejected) return null;
+      walk(root);
+      if (rejected) return null;
+      root.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+      const out = root.outerHTML;
+      if (!out || !/^<math[\s>]/i.test(out) || _alloMathUtf8ByteLength(out) > 65536) return null;
+      if (/temml-error|<merror\b|<(?:script|img|svg|iframe|object|embed|style|form|a|maction|annotation-xml)\b|<[^>]*\s+on[a-z]+\s*=|<[^>]*\b(?:javascript|vbscript)\s*:/i.test(out)) return null;
+      return out;
+    } catch (_) {
+      return null;
+    }
+  };
+  const _alloMathSpeechAgreement = (a, b) => {
+    const _clean = (s) => String(s == null ? '' : s).replace(/^Equation:\s*/i, '').trim();
+    const _tok = (s) => _clean(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(/\s+/).filter((w) => w.length > 1);
+    const _aSet = Array.from(new Set(_tok(a)));
+    const _bSet = new Set(_tok(b));
+    if (!_aSet.length || !_bSet.size) return 0;
+    let _hits = 0;
+    for (let i = 0; i < _aSet.length; i++) {
+      if (_bSet.has(_aSet[i])) _hits++;
+    }
+    return _hits / Math.max(1, Math.min(_aSet.length, _bSet.size));
+  };
+  const _escChartHtml = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  var _alloChartTableSeq = 0;
+  const _chartProvenanceBadgeHtml = (provenance) => {
+    const tier = String(provenance || 'ai-estimated').toLowerCase();
+    if (tier === 'author-csv') {
+      return '<p class="allo-chart-provenance" data-allo-provenance="author-csv"><em>Source-data table — generated deterministically from author-supplied CSV/TSV data (0 AI-estimated digits).</em></p>';
+    }
+    if (tier === 'ai-transcribed') {
+      return '<p class="allo-chart-provenance" data-allo-provenance="ai-transcribed"><em>AI-transcribed from labels printed in the document — verify values against the original figure before relying on them.</em></p>';
+    }
+    return '<p class="allo-chart-provenance" data-allo-provenance="ai-estimated"><em>AI-estimated from rendered plot pixels — verify numerical values against source data.</em></p>';
+  };
+  const _buildChartMetaHtml = (chartMeta) => {
+    if (!chartMeta || typeof chartMeta !== 'object') return '';
+    const fmtAxis = (prefix, ax) => {
+      if (!ax) return '';
+      if (typeof ax === 'string') return ax.trim() ? (prefix + ': ' + ax.trim()) : '';
+      if (typeof ax !== 'object') return '';
+      const label = String(ax.label || '').trim();
+      const unit = String(ax.unit || '').trim();
+      const scale = String(ax.scale || '').trim();
+      if (!label && !unit && !scale) return '';
+      const detail = [unit, scale].filter(Boolean).join(', ');
+      return prefix + ': ' + (label || 'unnamed') + (detail ? ' (' + detail + ')' : '');
+    };
+    const hasY2 = !!(chartMeta.y2Axis && (typeof chartMeta.y2Axis === 'string'
+      ? chartMeta.y2Axis.trim()
+      : (chartMeta.y2Axis.label || chartMeta.y2Axis.unit || chartMeta.y2Axis.scale)));
+    const axisParts = [];
+    const xStr = fmtAxis('X-axis', chartMeta.xAxis);
+    const yStr = fmtAxis(hasY2 ? 'Y-axis (left)' : 'Y-axis', chartMeta.yAxis);
+    const y2Str = hasY2 ? fmtAxis('Y2-axis (right)', chartMeta.y2Axis) : '';
+    if (xStr) axisParts.push(xStr);
+    if (yStr) axisParts.push(yStr);
+    if (y2Str) axisParts.push(y2Str);
+    const rawAxesText = String(chartMeta.axesText || '').trim();
+    const segments = [];
+    if (axisParts.length) {
+      segments.push('<strong>Axes &amp; scales:</strong> ' + _escChartHtml(axisParts.join('; ')) + '.');
+    } else if (rawAxesText) {
+      segments.push('<strong>Axes &amp; scales:</strong> ' + _escChartHtml(rawAxesText.replace(/\.+$/, '')) + '.');
+    }
+    const errMeaning = String(chartMeta.errorBarMeaning || '').trim();
+    if (chartMeta.hasErrorBars === true || errMeaning) {
+      if (errMeaning) {
+        segments.push('<strong>Error bars:</strong> ' + _escChartHtml(errMeaning.replace(/\.+$/, '')) + '.');
+      } else {
+        segments.push('<strong>Error bars:</strong> shown (metric not stated in figure — verify whether SD, SE, or CI).');
+      }
+    }
+    if (Array.isArray(chartMeta.panels) && chartMeta.panels.length > 0) {
+      const panelNames = chartMeta.panels.slice(0, 12).map((p) => String(p || '').trim()).filter(Boolean);
+      if (panelNames.length) segments.push('<strong>Panels:</strong> ' + _escChartHtml(panelNames.join(', ')) + '.');
+    }
+    if (!segments.length) return '';
+    return '<p class="allo-chart-axes">' + segments.join(' ') + '</p>';
+  };
+  const _autoDetectChartColumnGroups = (cols) => {
+    if (!Array.isArray(cols) || cols.length < 3) return null;
+    const groups = [];
+    const subLabels = cols.slice();
+    let anyMulti = false;
+    let i = 0;
+    while (i < cols.length) {
+      const h = String(cols[i] || '').trim();
+      // Pattern 1: "<Series> | <Sub>" runs
+      const pipeM = /^([^|]{1,80}?)\s*\|\s*(.{1,60})$/.exec(h);
+      if (pipeM) {
+        const prefix = pipeM[1].trim();
+        let j = i + 1;
+        while (j < cols.length) {
+          const nextM = /^([^|]{1,80}?)\s*\|\s*(.{1,60})$/.exec(String(cols[j] || '').trim());
+          if (nextM && nextM[1].trim().toLowerCase() === prefix.toLowerCase()) j++;
+          else break;
+        }
+        const span = j - i;
+        if (span >= 2) {
+          anyMulti = true;
+          groups.push({ label: prefix, span: span, axis: '' });
+          for (let k = i; k < j; k++) {
+            const subM = /^[^|]+\|\s*(.+)$/.exec(String(cols[k] || '').trim());
+            subLabels[k] = subM ? subM[1].trim() : String(cols[k] || '').trim();
+          }
+          i = j;
+          continue;
+        }
+      }
+      // Pattern 2: "<Series>" or "<Series> (value)" / "<Series>_val" followed by error/bound columns
+      const baseM = /^(.{1,80}?)(?:\s*\((?:val|value)\)|_(?:val|value))?$/i.exec(h);
+      if (baseM && i + 1 < cols.length) {
+        const seriesName = baseM[1].trim();
+        const isExplicitVal = /\((?:val|value)\)|_(?:val|value)$/i.test(h);
+        const matchCompanion = (rawNext) => {
+          const s = String(rawNext || '').trim();
+          if (s.length <= seriesName.length) return null;
+          if (s.slice(0, seriesName.length).toLowerCase() !== seriesName.toLowerCase()) return null;
+          const tail = s.slice(seriesName.length).trim();
+          if (/^(?:±|\+\/-)(?:\s*(?:err|error|sd|se|ci|unc(?:ertainty)?))?$/i.test(tail)) return tail.indexOf('±') !== -1 ? (tail === '±' ? '± Error' : tail) : '± Error';
+          if (/^\(\s*(?:±|\+\/-|err|error|±\s*err(?:or)?|sd|se|ci|lower|upper)\s*\)$/i.test(tail)) return tail.replace(/^\(|\)$/g, '').trim();
+          if (/^_(?:err|error|sd|se|ci|lower|upper)$/i.test(tail)) return tail.slice(1).replace(/^err$/i, '± Error').replace(/^error$/i, '± Error');
+          if (/^(?:lower|upper)(?:\s*(?:bound|ci|err|error))?$/i.test(tail)) return tail;
+          return null;
+        };
+        let j = i + 1;
+        const matchedSubs = [];
+        while (j < cols.length) {
+          const sub = matchCompanion(cols[j]);
+          if (sub) { matchedSubs.push(sub); j++; }
+          else break;
+        }
+        if (matchedSubs.length >= 1) {
+          anyMulti = true;
+          groups.push({ label: seriesName, span: 1 + matchedSubs.length, axis: '' });
+          subLabels[i] = isExplicitVal ? 'Value' : 'Value';
+          for (let k = 0; k < matchedSubs.length; k++) subLabels[i + 1 + k] = matchedSubs[k];
+          i = j;
+          continue;
+        }
+      }
+      groups.push({ label: h, span: 1, axis: i === 0 ? 'x' : '' });
+      i++;
+    }
+    if (!anyMulti) return null;
+    const detected = { columnGroups: groups, subLabels: subLabels };
+    return detected;
+  };
+  const _buildAccessibleChartTableHtml = (chartSpec, opts) => {
+    const o = opts || {};
+    const maxCols = Math.min(64, Math.max(1, Number(o.maxCols) || 16));
+    const maxRows = Math.min(2000, Math.max(1, Number(o.maxRows) || 24));
+    const rawRows = (chartSpec && Array.isArray(chartSpec.rows)) ? chartSpec.rows.slice(0, maxRows) : [];
+    if (!rawRows.length) return '';
+    const rawCols = (chartSpec && Array.isArray(chartSpec.columns)) ? chartSpec.columns.slice(0, maxCols) : [];
+    let colCount = rawCols.length;
+    for (let ri = 0; ri < rawRows.length; ri++) {
+      const rowLen = Array.isArray(rawRows[ri]) ? rawRows[ri].length : 1;
+      if (rowLen > colCount) colCount = Math.min(maxCols, rowLen);
+    }
+    if (colCount < 1) return '';
+    const cols = [];
+    for (let ci = 0; ci < colCount; ci++) {
+      const c = rawCols[ci];
+      cols.push(c != null && String(c).trim() ? String(c).trim() : ('Column ' + (ci + 1)));
+    }
+    const rawPrefix = o.tableIdPrefix ? String(o.tableIdPrefix).replace(/[^a-zA-Z0-9_-]+/g, '') : '';
+    const prefix = rawPrefix || ('allo-ct-' + (++_alloChartTableSeq));
+    const chartMeta = (chartSpec && chartSpec.chartMeta && typeof chartSpec.chartMeta === 'object') ? chartSpec.chartMeta : null;
+    const hasY2 = !!(chartMeta && chartMeta.y2Axis && (typeof chartMeta.y2Axis === 'string'
+      ? chartMeta.y2Axis.trim()
+      : (chartMeta.y2Axis.label || chartMeta.y2Axis.unit || chartMeta.y2Axis.scale)));
+    const y1Unit = chartMeta && chartMeta.yAxis && typeof chartMeta.yAxis === 'object' ? String(chartMeta.yAxis.unit || '').trim() : '';
+    const y2Unit = chartMeta && chartMeta.y2Axis && typeof chartMeta.y2Axis === 'object' ? String(chartMeta.y2Axis.unit || '').trim() : '';
+    const annotateAxis = (label, axis) => {
+      const base = String(label || '').trim();
+      if (!hasY2 || !base) return base;
+      if (axis === 'y1' && !/left\s+axis|\by1\b/i.test(base)) {
+        const u = y1Unit && base.toLowerCase().indexOf(y1Unit.toLowerCase()) === -1 ? (', ' + y1Unit) : '';
+        return base + ' (left axis' + u + ')';
+      }
+      if (axis === 'y2' && !/right\s+axis|\by2\b/i.test(base)) {
+        const u = y2Unit && base.toLowerCase().indexOf(y2Unit.toLowerCase()) === -1 ? (', ' + y2Unit) : '';
+        return base + ' (right axis' + u + ')';
+      }
+      return base;
+    };
+    // Validate explicit columnGroups or auto-detect for author CSV/TSV
+    let groups = null;
+    let subLabels = cols.slice();
+    if (chartSpec && Array.isArray(chartSpec.columnGroups) && chartSpec.columnGroups.length > 0) {
+      let spanSum = 0;
+      const cleaned = [];
+      let valid = true;
+      for (let gi = 0; gi < chartSpec.columnGroups.length; gi++) {
+        const g = chartSpec.columnGroups[gi];
+        const span = g && Number.isFinite(Number(g.span)) ? Math.floor(Number(g.span)) : 0;
+        if (span < 1) { valid = false; break; }
+        spanSum += span;
+        cleaned.push({
+          label: String((g && g.label) || '').trim(),
+          span: span,
+          axis: String((g && g.axis) || '').toLowerCase().trim(),
+        });
+      }
+      if (valid && spanSum === colCount) groups = cleaned;
+    }
+    if (!groups && o.autoGroupHeaders === true) {
+      const auto = _autoDetectChartColumnGroups(cols);
+      if (auto) {
+        groups = auto.columnGroups;
+        subLabels = auto.subLabels;
+      }
+    }
+    const useGrouped = !!(groups && groups.some((g) => g.span > 1));
+    const captionHtml = chartSpec && chartSpec.caption ? ('<caption>' + _escChartHtml(chartSpec.caption) + '</caption>') : '';
+    let colgroupHtml = '';
+    let theadHtml = '';
+    const colHeaderMeta = [];
+    if (useGrouped) {
+      let row1 = '';
+      let row2 = '';
+      let ci = 0;
+      for (let gi = 0; gi < groups.length; gi++) {
+        const g = groups[gi];
+        const gId = prefix + '-g' + gi;
+        const gLabel = annotateAxis(g.label || cols[ci], g.axis);
+        if (g.span === 1) {
+          colgroupHtml += '<colgroup><col></colgroup>';
+          row1 += '<th id="' + _escChartHtml(gId) + '" scope="col" rowspan="2">' + _escChartHtml(gLabel) + '</th>';
+          colHeaderMeta.push({ gId: gId, cId: null });
+          ci += 1;
+        } else {
+          colgroupHtml += '<colgroup span="' + g.span + '"></colgroup>';
+          row1 += '<th id="' + _escChartHtml(gId) + '" scope="colgroup" colspan="' + g.span + '">' + _escChartHtml(gLabel) + '</th>';
+          for (let offset = 0; offset < g.span; offset++) {
+            const cId = prefix + '-c' + (ci + offset);
+            row2 += '<th id="' + _escChartHtml(cId) + '" scope="col" headers="' + _escChartHtml(gId) + '">' + _escChartHtml(subLabels[ci + offset]) + '</th>';
+            colHeaderMeta.push({ gId: gId, cId: cId });
+          }
+          ci += g.span;
+        }
+      }
+      theadHtml = '<thead><tr>' + row1 + '</tr><tr>' + row2 + '</tr></thead>';
+    } else {
+      colgroupHtml = '<colgroup>' + cols.map(() => '<col>').join('') + '</colgroup>';
+      const flatHeaders = cols.map((c, idx) => {
+        const axis = groups && groups[idx] ? groups[idx].axis : '';
+        return '<th scope="col">' + _escChartHtml(annotateAxis(c, axis)) + '</th>';
+      }).join('');
+      theadHtml = '<thead><tr>' + flatHeaders + '</tr></thead>';
+    }
+    let tbodyHtml = '<tbody>';
+    for (let ri = 0; ri < rawRows.length; ri++) {
+      const rArr = Array.isArray(rawRows[ri]) ? rawRows[ri] : [rawRows[ri]];
+      const rId = prefix + '-r' + ri;
+      tbodyHtml += '<tr>';
+      for (let ci = 0; ci < colCount; ci++) {
+        const cellVal = ci < rArr.length && rArr[ci] != null ? String(rArr[ci]) : '';
+        if (ci === 0 && colCount >= 2) {
+          if (useGrouped) {
+            tbodyHtml += '<th id="' + _escChartHtml(rId) + '" scope="row">' + _escChartHtml(cellVal) + '</th>';
+          } else {
+            tbodyHtml += '<th scope="row">' + _escChartHtml(cellVal) + '</th>';
+          }
+        } else if (useGrouped) {
+          const hm = colHeaderMeta[ci] || {};
+          const hdrIds = [hm.gId, hm.cId, colCount >= 2 ? rId : null].filter(Boolean).join(' ');
+          tbodyHtml += '<td headers="' + _escChartHtml(hdrIds) + '">' + _escChartHtml(cellVal) + '</td>';
+        } else {
+          tbodyHtml += '<td>' + _escChartHtml(cellVal) + '</td>';
+        }
+      }
+      tbodyHtml += '</tr>';
+    }
+    tbodyHtml += '</tbody>';
+    return '<table>' + captionHtml + colgroupHtml + theadHtml + tbodyHtml + '</table>';
+  };
+
   // ── STEM image intelligence (2026-06-10) ──
   // The ONLY path that looks at embedded-image PIXELS (alt text otherwise
   // derives from text context). One Vision call per data-URL image, capped,
@@ -1801,8 +2175,8 @@ HTML section ${chunkNum}/${chunks.length}:
       const det = htmlDoc2.createElement('details');
       det.setAttribute('class', 'allo-chart-data');
       det.setAttribute('data-allo-generated', 'vision');
-      const cols = (parsed.chartData && Array.isArray(parsed.chartData.columns)) ? parsed.chartData.columns.slice(0, 8) : [];
-      const rows = (parsed.chartData && Array.isArray(parsed.chartData.rows)) ? parsed.chartData.rows.slice(0, 16) : []; // 8 cut a 12-slice pie (budget2, 2026-10-27)
+      const cols = (parsed.chartData && Array.isArray(parsed.chartData.columns)) ? parsed.chartData.columns.slice(0, 16) : [];
+      const rows = (parsed.chartData && Array.isArray(parsed.chartData.rows)) ? parsed.chartData.rows.slice(0, 24) : [];
       const esc2 = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       // A data table needs a caption (the pipeline's own audit rubric deducts without one); name
       // the chart it was read from so the table is meaningful when reached out of context.
@@ -1819,17 +2193,26 @@ HTML section ${chunkNum}/${chunks.length}:
       const _numsOf = (s) => (String(s).match(/\d[\d,.]*\d|\d/g) || []).map((n) => n.replace(/,/g, ''));
       // (2026-10-28) "AI-estimated" only when it is: a chart that prints its values (NCES figures 5-7, NSF) has
       // them in the PDF's text layer. Every number in the table found there = transcribed, not estimated.
-      const _printedVals = _alloChartValuesPrinted(rows, (typeof window !== 'undefined') ? window.__lastGroundTruthPageMap : null);
+      // Round 13 Track B: if error bars are present, error bar spans are pixel-estimated — block downgrade.
+      const _hasPixelErrorBars = !!(parsed.chartMeta && parsed.chartMeta.hasErrorBars === true);
+      const _printedVals = !_hasPixelErrorBars
+        && _alloChartValuesPrinted(rows, (typeof window !== 'undefined') ? window.__lastGroundTruthPageMap : null);
       const _chartCaption = (_printedVals ? 'Chart data' : 'Chart data, AI-estimated') + (_capAlt ? ': ' + (_capName || _capShort) : '');
       const _sumText = parsed.chartSummary ? String(parsed.chartSummary).slice(0, 1200) : '';
       const _altNums = _numsOf(_capAlt);
       const _sumRepeats = !!(_sumText && _capAlt && _numsOf(_sumText).every((n) => _altNums.indexOf(n) !== -1) && _alloTextOverlap(_sumText, _capAlt) >= 0.5);
       det.innerHTML = '<summary>Chart description (AI-generated)</summary>'
         + (_sumText && !_sumRepeats ? '<p>' + esc2(_sumText) + '</p>' : '')
-        + (rows.length ? ('<table><caption>' + esc2(_chartCaption) + '</caption><thead><tr>' + cols.map((c) => '<th scope="col">' + esc2(c) + '</th>').join('') + '</tr></thead><tbody>'
-          + rows.map((r) => '<tr>' + (Array.isArray(r) ? r : [r]).slice(0, 8).map((c) => '<td>' + esc2(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>') : '')
-        + (_printedVals ? '<p><em>Values transcribed by AI from numbers printed in the document — check them against the chart before relying on them.</em></p>'
-          : '<p><em>Values are AI-estimated from the image — verify against the source data before relying on them.</em></p>');
+        + _buildChartMetaHtml(parsed.chartMeta)
+        + (rows.length ? _buildAccessibleChartTableHtml({
+          columns: cols,
+          rows: rows,
+          columnGroups: parsed.chartData && Array.isArray(parsed.chartData.columnGroups) ? parsed.chartData.columnGroups : null,
+          chartMeta: parsed.chartMeta || null,
+          caption: _chartCaption,
+        }, { maxCols: 16, maxRows: 24, provenance: _printedVals ? 'ai-transcribed' : 'ai-estimated' }) : '')
+        + _chartProvenanceBadgeHtml(_printedVals ? 'ai-transcribed' : 'ai-estimated');
+      det.setAttribute('data-allo-provenance', _printedVals ? 'ai-transcribed' : 'ai-estimated');
       // Nothing beyond the alt to add (no data rows, summary repeats the alt): no panel at all.
       if (im.parentNode && (rows.length || (_sumText && !_sumRepeats))) im.parentNode.insertBefore(det, im.nextSibling);
     }
@@ -1924,9 +2307,12 @@ HTML section ${chunkNum}/${chunks.length}:
         try {
           const raw = await callGeminiVision(
             'You are describing ONE image extracted from an educational document, for accessibility. Return ONLY JSON, no prose:\n'
-            + '{"kind":"photo|chart|diagram|equation|map|decorative|image-of-text","alt":"one factual sentence","latex":"(equations only)","chartSummary":"(charts only: the trend in 1-2 sentences)","chartData":{"columns":["..."],"rows":[["..."]]},"extractedText":"(image-of-text only: the complete text content, verbatim)"}\n'
+            + '{"kind":"photo|chart|diagram|equation|map|decorative|image-of-text","alt":"one factual sentence","latex":"(equations only)","chartSummary":"(charts only: trend, scales, and key comparison in 1-2 sentences)","chartMeta":{"chartType":"line|scatter|bar|grouped-bar|stacked-bar|error-bar|ratio-panel|histogram|box|other","xAxis":{"label":"","unit":"","scale":"linear|log10|ln|categorical|time"},"yAxis":{"label":"","unit":"","scale":"linear|log10|ln"},"y2Axis":null,"hasErrorBars":false,"errorBarMeaning":null,"panels":[]},"chartData":{"columnGroups":[{"label":"","span":1,"axis":"x|y1|y2"}],"columns":["..."],"rows":[["..."]]},"extractedText":"(image-of-text only: the complete text content, verbatim)"}\n'
             + 'Rules: for an EQUATION, alt must be the SPOKEN form (e.g. "x equals negative b plus or minus the square root of b squared minus 4 a c, all over 2 a") and latex the LaTeX. '
-            + 'For a CHART, give chartSummary and AT MOST 16 rows (one per slice, bar or point) of APPROXIMATE values actually visible in the image. '
+            + 'For a CHART/SCIENTIFIC PLOT: give chartSummary, chartMeta, and AT MOST 24 rows x 16 columns of APPROXIMATE values actually visible in the image. '
+            + 'Explicitly report linear vs log10/ln axis scales, units, and any second Y-axis (y2Axis with label, unit, scale). '
+            + 'For multi-series plots, use columnGroups to group each series (and note "y1" or "y2" when dual-axis); if error bars or confidence bands are visible, set hasErrorBars=true, add a "± Error" (or "Lower"/"Upper" if asymmetric) column per series, and copy errorBarMeaning ONLY if printed in the figure/caption (otherwise null — never guess SD vs SE vs 95% CI). '
+            + 'Use "—" for occluded/unreadable values. NEVER fabricate exact measurements beyond pixel readability. '
             + (_docLang && !/^en(-|$)/i.test(_docLang) ? 'LANGUAGE: write "alt", "chartSummary" and "extractedText" in the document language (' + _docLang + '); keep the JSON keys and the "kind" value in English. ' : '')
             + 'If the image is primarily TEXT rendered as a picture (a scanned paragraph, a screenshot of writing, a text box saved as an image) → kind "image-of-text" with extractedText = the complete verbatim text. '
             + 'NEVER invent data you cannot see. Purely ornamental → kind "decorative" with alt "". Unsure of kind → "photo".'
@@ -1959,13 +2345,10 @@ HTML section ${chunkNum}/${chunks.length}:
               try {
                 if (!window.AlloMathSpeech && window.__alloLoadPlugin) { try { await window.__alloLoadPlugin('sre_loader.js'); } catch (_) {} }
                 if (window.AlloMathSpeech && typeof window.AlloMathSpeech.toSpeech === 'function') {
-                  const _sreSpoken = await window.AlloMathSpeech.toSpeech(im.getAttribute('data-allo-latex'), { timeoutMs: 8000 });
+                  const _sreSpoken = await window.AlloMathSpeech.toSpeech(im.getAttribute('data-allo-latex'), { lang: _docLang || 'en', timeoutMs: 8000 });
                   if (_sreSpoken && _sreSpoken.trim().length >= 8) {
                     const _visionAlt = (im.getAttribute('alt') || '').replace(/^Equation:\s*/i, '').trim();
-                    const _tok = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(/\s+/).filter((w) => w.length > 1);
-                    const _aTok = _tok(_visionAlt); const _bSet = new Set(_tok(_sreSpoken));
-                    let _hits = 0; _aTok.forEach((w) => { if (_bSet.has(w)) _hits++; });
-                    const _agreement = _aTok.length ? _hits / Math.max(1, Math.min(_aTok.length, _bSet.size)) : 0;
+                    const _agreement = _visionAlt ? _alloMathSpeechAgreement(_visionAlt, _sreSpoken) : 0;
                     if (!_visionAlt || _agreement < 0.45) {
                       const _upgraded = ('Equation: ' + _sreSpoken.trim()).slice(0, 600);
                       im.setAttribute('alt', _upgraded);
@@ -1996,15 +2379,38 @@ HTML section ${chunkNum}/${chunks.length}:
             if (parsed.kind === 'equation' && im.getAttribute('data-allo-latex')) {
               try {
                 await _ensureTemml();
-                const mathml = window.temml.renderToString(im.getAttribute('data-allo-latex'), { displayMode: true });
+                const _rawLatex = im.getAttribute('data-allo-latex');
+                const _rawMathml = window.temml.renderToString(_rawLatex, {
+                  displayMode: true,
+                  throwOnError: false,
+                  strict: 'warn',
+                  trust: false,
+                  annotate: true,
+                });
+                const mathml = _sanitizeTemmlMathMl(_rawMathml);
                 if (mathml && mathml.includes('<math')) {
+                  const _mDoc = new DOMParser().parseFromString(mathml, 'text/html');
+                  const _mNode = _mDoc.body && _mDoc.body.querySelector('math');
+                  let _finalMathml = mathml;
+                  if (_mNode) {
+                    const _spokenAlt = (im.getAttribute('alt') || '').replace(/^Equation:\s*/i, '').trim()
+                      || (typeof _alloLatexToSpeakable === 'function' ? String(_alloLatexToSpeakable(_rawLatex) || '').trim() : '');
+                    _mNode.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+                    _mNode.setAttribute('display', 'block');
+                    if (_spokenAlt) {
+                      _mNode.setAttribute('aria-label', _spokenAlt.slice(0, 600));
+                      _mNode.setAttribute('alttext', _spokenAlt.slice(0, 600));
+                    }
+                    _finalMathml = _mNode.outerHTML;
+                  }
                   const det = htmlDoc2.createElement('details');
                   det.setAttribute('class', 'allo-math-source');
                   det.setAttribute('data-allo-generated', 'vision');
-                  det.innerHTML = '<summary>Math (navigable MathML + LaTeX)</summary>' + mathml
-                    + '<pre class="allo-latex">' + im.getAttribute('data-allo-latex').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>'
+                  det.innerHTML = '<summary>Math (navigable MathML + LaTeX)</summary>' + _finalMathml
+                    + '<pre class="allo-latex" data-allo-latex-src="true">' + _rawLatex.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>'
                     + '<p><em>AI-transcribed from the image — verify before reuse.</em></p>';
                   if (im.parentNode) im.parentNode.insertBefore(det, im.nextSibling);
+                  im.setAttribute('data-allo-mathml-enriched', 'temml');
                 }
               } catch (_) { /* temml unavailable → spoken alt still carries the math */ }
             }
@@ -2017,6 +2423,464 @@ HTML section ${chunkNum}/${chunks.length}:
       if (changed) out.html = '<!DOCTYPE html>\n' + (htmlDoc2.documentElement ? htmlDoc2.documentElement.outerHTML : htmlContent);
       return out;
     } catch (_) { return out; }
+  };
+
+  // ── Round 13 Track B (B1.2): Deterministic LaTeX -> MathML + SRE triangulation post-pass ──
+  const enrichLatexEquationsToMathMl = async (htmlContent, opts = {}) => {
+    const out = { html: htmlContent, enriched: 0, triangulated: 0, divergent: 0, fallbackCount: 0, failed: [] };
+    if (typeof htmlContent !== 'string' || !/data-allo-latex\s*=|<math\b/i.test(htmlContent)) return out;
+    if (typeof DOMParser === 'undefined') return out;
+    const o = opts || {};
+    const MAX_EQUATIONS = Math.min(256, Math.max(1, Number(o.maxEquations) || 128));
+    const MAX_LATEX_CHARS = 2000;
+    const allowRemoteFallback = o.allowRemoteFallback === true;
+    const stripLatexDelims = (src) => {
+      let v = String(src == null ? '' : src).trim();
+      if (/^\$\$[\s\S]*\$\$$/.test(v)) v = v.slice(2, -2);
+      else if (/^\\\[[\s\S]*\\\]$/.test(v)) v = v.slice(2, -2);
+      else if (/^\\\([\s\S]*\\\)$/.test(v)) v = v.slice(2, -2);
+      else if (/^\$[\s\S]*\$$/.test(v) && v.length >= 2) v = v.slice(1, -1);
+      return v.trim();
+    };
+    const looksRawLatex = (s) => {
+      const t = String(s == null ? '' : s).trim();
+      return !t || /\\[a-zA-Z]{2,}|[\^_]\{|\$\$|\\\[|\\\(/.test(t);
+    };
+    const safeSpokenFallback = (rawLatex, visibleText) => {
+      let spoken = '';
+      if (rawLatex && typeof _alloLatexToSpeakable === 'function') {
+        try { spoken = String(_alloLatexToSpeakable(rawLatex) || '').trim(); } catch (_) {}
+      }
+      if (!spoken) spoken = String(visibleText || rawLatex || '').replace(/\s+/g, ' ').trim();
+      return spoken.replace(/(?:javascript|vbscript)\s*:/gi, '').replace(/<[^>]*>/g, '').trim().slice(0, 600);
+    };
+    try {
+      const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
+      const docLang = String(o.documentLanguage || (doc.documentElement && doc.documentElement.getAttribute('lang')) || 'en').trim() || 'en';
+      const allNodes = Array.from(doc.querySelectorAll('[data-allo-latex], math'));
+      if (!allNodes.length) return out;
+      const needsTemml = allNodes.some((el) => {
+        if (!el || !el.hasAttribute || !el.hasAttribute('data-allo-latex')) return false;
+        if (el.closest && el.closest('pre, code, script, style, details.allo-math-source')) return false;
+        const tag = String(el.tagName || '').toLowerCase();
+        if (tag === 'img') {
+          if (el.getAttribute('data-allo-mathml-enriched') === 'temml'
+            && el.nextElementSibling && el.nextElementSibling.matches && el.nextElementSibling.matches('details.allo-math-source')) {
+            return false;
+          }
+          return true;
+        }
+        if (el.getAttribute('data-allo-mathml-enriched') === 'temml' && el.querySelector('math')) return false;
+        if (el.getAttribute('data-allo-mathml-enriched') === 'fallback') return false;
+        return true;
+      });
+      let temmlReady = !!(typeof window !== 'undefined' && window.temml && typeof window.temml.renderToString === 'function');
+      if (!temmlReady && needsTemml && o.allowRemoteFallback !== false && !(typeof window !== 'undefined' && window.__alloOfflineOnly === true)) {
+        try { await _ensureTemml(); } catch (_) {}
+        temmlReady = !!(typeof window !== 'undefined' && window.temml && typeof window.temml.renderToString === 'function');
+      }
+      let sreLoaded = !!(typeof window !== 'undefined' && window.AlloMathSpeech && typeof window.AlloMathSpeech.toSpeech === 'function');
+      if (!sreLoaded && typeof window !== 'undefined' && typeof window.__alloLoadPlugin === 'function') {
+        try { await window.__alloLoadPlugin('sre_loader.js'); } catch (_) {}
+        sreLoaded = !!(window.AlloMathSpeech && typeof window.AlloMathSpeech.toSpeech === 'function');
+      }
+      const computeSpoken = async (mathmlInput, cleanLatex, existingLabel) => {
+        const existing = String(existingLabel || '').trim();
+        const existingClean = existing.replace(/^Equation:\s*/i, '').trim();
+        const existingIsPlaceholder = !existingClean
+          || looksRawLatex(existingClean)
+          || /^(image|figure|photo|img|equation|formula|math)\s*\d*\.?$/i.test(existingClean)
+          || (typeof _alloAltQuality === 'function' && _alloAltQuality(existingClean).issues.some((q) => q.id === 'placeholder' || q.id === 'boilerplate' || q.id === 'filename'));
+        let sreSpoken = '';
+        if (sreLoaded && mathmlInput) {
+          try {
+            const res = await window.AlloMathSpeech.toSpeech(mathmlInput, {
+              lang: docLang,
+              timeoutMs: 5000,
+              allowRemoteFallback: allowRemoteFallback,
+            });
+            if (res && String(res).trim().length >= 2) sreSpoken = String(res).trim();
+          } catch (_) {}
+        }
+        if (sreSpoken) {
+          out.triangulated++;
+          if (!existingIsPlaceholder) {
+            const agreement = _alloMathSpeechAgreement(existingClean, sreSpoken);
+            if (agreement < 0.45) {
+              out.divergent++;
+              const divRes = { spoken: sreSpoken.slice(0, 600), triangulation: 'divergent', changedAlt: true };
+              return divRes;
+            }
+            const agreeRes = { spoken: existingClean.slice(0, 600), triangulation: 'agree', changedAlt: false };
+            return agreeRes;
+          }
+          const sreRes = { spoken: sreSpoken.slice(0, 600), triangulation: 'sre', changedAlt: true };
+          return sreRes;
+        }
+        if (!existingIsPlaceholder) {
+          const keepRes = { spoken: existingClean.slice(0, 600), triangulation: null, changedAlt: false };
+          return keepRes;
+        }
+        const fb = safeSpokenFallback(cleanLatex, existingClean);
+        const fbRes = { spoken: fb, triangulation: 'fallback-speakable', changedAlt: true };
+        return fbRes;
+      };
+      let changed = false;
+      let processed = 0;
+      for (let idx = 0; idx < allNodes.length && processed < MAX_EQUATIONS; idx++) {
+        const el = allNodes[idx];
+        if (!el || !el.isConnected) continue;
+        const tag = String(el.localName || el.tagName || '').toLowerCase();
+        if (tag === 'math') {
+          // Class C: Bare <math> missing xmlns or missing/raw spoken aria-label/alttext
+          if (el.parentElement && el.parentElement.closest && el.parentElement.closest('math')) continue;
+          if (el.closest && el.closest('pre, code, script, style')) continue;
+          let didChange = false;
+          if (el.getAttribute('xmlns') !== 'http://www.w3.org/1998/Math/MathML') {
+            el.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+            didChange = true;
+          }
+          const ariaLabel = String(el.getAttribute('aria-label') || '').trim();
+          const altText = String(el.getAttribute('alttext') || '').trim();
+          const ariaValid = !!ariaLabel && !looksRawLatex(ariaLabel);
+          const altValid = !!altText && !looksRawLatex(altText);
+          if (!ariaValid && !altValid && !el.getAttribute('data-allo-spoken-triangulation')) {
+            processed++;
+            const ann = el.querySelector && el.querySelector('annotation[encoding="application/x-tex"], annotation[encoding="TeX"], annotation[encoding="text/x-latex"]');
+            const annTex = ann ? stripLatexDelims(ann.textContent || '') : '';
+            const speech = await computeSpoken(el.outerHTML, annTex, '');
+            const label = speech.spoken || String(el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+            if (label) {
+              el.setAttribute('aria-label', label);
+              el.setAttribute('alttext', label);
+              if (speech.triangulation) el.setAttribute('data-allo-spoken-triangulation', speech.triangulation);
+              didChange = true;
+            }
+          } else if (ariaValid && !altValid) {
+            el.setAttribute('alttext', ariaLabel);
+            didChange = true;
+          } else if (altValid && !ariaValid) {
+            el.setAttribute('aria-label', altText);
+            didChange = true;
+          }
+          if (didChange) { out.enriched++; changed = true; }
+          continue;
+        }
+        // Elements with data-allo-latex
+        if (el.closest && el.closest('pre, code, script, style, details.allo-math-source')) continue;
+        const rawAttr = String(el.getAttribute('data-allo-latex') || '');
+        const cleanLatex = stripLatexDelims(rawAttr);
+        if (tag === 'img') {
+          // Class B: img[data-allo-latex]
+          const hasSiblingSource = !!(el.nextElementSibling && el.nextElementSibling.matches && el.nextElementSibling.matches('details.allo-math-source'));
+          if (el.getAttribute('data-allo-mathml-enriched') === 'temml' && hasSiblingSource) {
+            const preSrc = el.nextElementSibling.querySelector('pre.allo-latex');
+            if (preSrc && preSrc.getAttribute('data-allo-latex-src') !== 'true') {
+              preSrc.setAttribute('data-allo-latex-src', 'true');
+              changed = true;
+            }
+            continue;
+          }
+          if (el.getAttribute('data-allo-mathml-enriched') === 'fallback') continue;
+          processed++;
+          if (!el.getAttribute('data-allo-kind')) { el.setAttribute('data-allo-kind', 'equation'); changed = true; }
+          if (!cleanLatex || cleanLatex.length > MAX_LATEX_CHARS) {
+            el.setAttribute('data-allo-mathml-enriched', 'fallback');
+            out.fallbackCount++;
+            out.failed.push({ index: idx, reason: !cleanLatex ? 'empty_latex' : 'latex_too_long' });
+            changed = true;
+            continue;
+          }
+          let sanitized = null;
+          if (temmlReady) {
+            try {
+              const rawRendered = window.temml.renderToString(cleanLatex, {
+                displayMode: true,
+                throwOnError: false,
+                strict: 'warn',
+                trust: false,
+                annotate: true,
+              });
+              sanitized = _sanitizeTemmlMathMl(rawRendered);
+            } catch (_) { sanitized = null; }
+          }
+          const speech = await computeSpoken(sanitized || cleanLatex, cleanLatex, el.getAttribute('alt') || '');
+          if (speech.spoken && speech.changedAlt) {
+            const nextAlt = (/^Equation:/i.test(speech.spoken) ? speech.spoken : ('Equation: ' + speech.spoken)).slice(0, 600);
+            if (el.getAttribute('alt') !== nextAlt) { el.setAttribute('alt', nextAlt); changed = true; }
+          }
+          if (speech.triangulation) {
+            el.setAttribute('data-allo-spoken-triangulation', speech.triangulation);
+            changed = true;
+          }
+          if (sanitized) {
+            const mDoc = new DOMParser().parseFromString(sanitized, 'text/html');
+            const mNode = mDoc.body && mDoc.body.querySelector('math');
+            let finalMathHtml = sanitized;
+            if (mNode) {
+              mNode.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+              mNode.setAttribute('display', 'block');
+              const mathLabel = speech.spoken || safeSpokenFallback(cleanLatex, '');
+              if (mathLabel) {
+                mNode.setAttribute('aria-label', mathLabel);
+                mNode.setAttribute('alttext', mathLabel);
+              }
+              finalMathHtml = mNode.outerHTML;
+            }
+            if (!hasSiblingSource && el.parentNode) {
+              const det = doc.createElement('details');
+              det.setAttribute('class', 'allo-math-source');
+              det.setAttribute('data-allo-generated', 'deterministic');
+              det.innerHTML = '<summary>Math (navigable MathML + LaTeX)</summary>'
+                + finalMathHtml
+                + '<pre class="allo-latex" data-allo-latex-src="true">' + _escChartHtml(cleanLatex) + '</pre>'
+                + '<p><em>MathML generated deterministically from captured LaTeX — verify symbols against the original document.</em></p>';
+              el.parentNode.insertBefore(det, el.nextSibling);
+            }
+            el.setAttribute('data-allo-mathml-enriched', 'temml');
+            out.enriched++;
+            changed = true;
+          } else {
+            el.setAttribute('data-allo-mathml-enriched', 'fallback');
+            out.fallbackCount++;
+            out.failed.push({ index: idx, reason: temmlReady ? 'temml_render_or_sanitize_failed' : 'temml_unavailable' });
+            changed = true;
+          }
+          continue;
+        }
+        // Class A: non-<img> elements with data-allo-latex (span, div, p, figure, section, aside, etc.)
+        if (el.getAttribute('data-allo-mathml-enriched') === 'temml' && el.querySelector('math')) continue;
+        if (el.getAttribute('data-allo-mathml-enriched') === 'fallback') continue;
+        processed++;
+        const dispAttr = String(el.getAttribute('data-allo-display') || '').toLowerCase().trim();
+        const displayMode = dispAttr === 'block'
+          ? true
+          : (dispAttr === 'inline'
+            ? false
+            : (/^\$\$[\s\S]*\$\$$|^\\\[[\s\S]*\\\]$/.test(rawAttr.trim())
+              || ['div', 'p', 'figure', 'section', 'aside', 'blockquote'].indexOf(tag) !== -1));
+        const existingLabel = el.getAttribute('aria-label') || '';
+        const visibleFallbackText = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!cleanLatex || cleanLatex.length > MAX_LATEX_CHARS) {
+          if (!el.getAttribute('role')) el.setAttribute('role', 'math');
+          const fb = safeSpokenFallback(cleanLatex, visibleFallbackText);
+          if (fb && (!existingLabel || looksRawLatex(existingLabel))) el.setAttribute('aria-label', fb);
+          el.setAttribute('data-allo-mathml-enriched', 'fallback');
+          out.fallbackCount++;
+          out.failed.push({ index: idx, reason: !cleanLatex ? 'empty_latex' : 'latex_too_long' });
+          changed = true;
+          continue;
+        }
+        let sanitized = null;
+        if (temmlReady) {
+          try {
+            const rawRendered = window.temml.renderToString(cleanLatex, {
+              displayMode: displayMode,
+              throwOnError: false,
+              strict: 'warn',
+              trust: false,
+              annotate: true,
+            });
+            sanitized = _sanitizeTemmlMathMl(rawRendered);
+          } catch (_) { sanitized = null; }
+        }
+        if (sanitized) {
+          const speech = await computeSpoken(sanitized, cleanLatex, existingLabel);
+          const mathLabel = speech.spoken || safeSpokenFallback(cleanLatex, visibleFallbackText);
+          const mDoc = new DOMParser().parseFromString(sanitized, 'text/html');
+          const mNode = mDoc.body && mDoc.body.querySelector('math');
+          if (mNode) {
+            mNode.setAttribute('xmlns', 'http://www.w3.org/1998/Math/MathML');
+            mNode.setAttribute('display', displayMode ? 'block' : 'inline');
+            if (mathLabel) {
+              mNode.setAttribute('aria-label', mathLabel);
+              mNode.setAttribute('alttext', mathLabel);
+            }
+            el.innerHTML = mNode.outerHTML;
+          } else {
+            el.innerHTML = sanitized;
+          }
+          el.setAttribute('data-allo-mathml-enriched', 'temml');
+          if (speech.triangulation) el.setAttribute('data-allo-spoken-triangulation', speech.triangulation);
+          // Avoid prohibited aria-label on generic span/div without ARIA role; keep in sync when role/landmark exists
+          if (el.hasAttribute('aria-label')) {
+            if (el.getAttribute('role') || ['figure', 'section', 'aside'].indexOf(tag) !== -1) {
+              if (mathLabel) el.setAttribute('aria-label', mathLabel);
+            } else {
+              el.removeAttribute('aria-label');
+            }
+          }
+          out.enriched++;
+          changed = true;
+        } else {
+          // Fail-closed: preserve original visible text, set role="math" + fallback aria-label
+          if (!el.getAttribute('role')) el.setAttribute('role', 'math');
+          const fb = safeSpokenFallback(cleanLatex, visibleFallbackText);
+          if (fb && (!existingLabel || looksRawLatex(existingLabel))) el.setAttribute('aria-label', fb);
+          el.setAttribute('data-allo-mathml-enriched', 'fallback');
+          out.fallbackCount++;
+          out.failed.push({ index: idx, reason: temmlReady ? 'temml_render_or_sanitize_failed' : 'temml_unavailable' });
+          changed = true;
+        }
+      }
+      if (changed) {
+        out.html = (typeof _serializeDomEdit === 'function')
+          ? _serializeDomEdit(htmlContent, doc)
+          : ('<!DOCTYPE html>\n' + (doc.documentElement ? doc.documentElement.outerHTML : htmlContent));
+      }
+      return out;
+    } catch (_) {
+      return out;
+    }
+  };
+
+  // ── Round 13 Track B (B3): Deterministic author-supplied CSV/TSV source-data chart table builder ──
+  const buildSourceDataChartTable = (csvOrTsv, opts = {}) => {
+    const o = opts || {};
+    if (typeof _alloParseDelimitedTable !== 'function') {
+      const noParser = { ok: false, error: 'csv_parser_unavailable', html: '', tableHtml: '', columns: 0, rows: 0, totalDataRows: 0, truncated: false, provenance: 'author-csv' };
+      return noParser;
+    }
+    const parsed = _alloParseDelimitedTable(csvOrTsv, {
+      delimiter: o.delimiter,
+      maxBytes: o.maxBytes || (256 * 1024),
+      maxCols: o.maxCols || 32,
+      maxRows: o.maxRows || 500,
+      allowTruncate: o.allowTruncate === true,
+    });
+    if (!parsed || !parsed.ok) {
+      const failRes = {
+        ok: false,
+        error: (parsed && parsed.error) || 'csv_parse_failed',
+        html: '',
+        tableHtml: '',
+        columns: 0,
+        rows: 0,
+        totalDataRows: 0,
+        truncated: false,
+        provenance: 'author-csv',
+      };
+      return failRes;
+    }
+    const rawCap = String(o.caption || '').trim();
+    const caption = rawCap ? ('Source-data table: ' + rawCap) : 'Source-data table';
+    const summaryLabel = rawCap ? ('Source-data table: ' + rawCap) : 'Source-data table (author-supplied CSV/TSV)';
+    const chartMeta = {
+      xAxis: o.xAxis || null,
+      yAxis: o.yAxis || null,
+      y2Axis: o.y2Axis || null,
+      hasErrorBars: o.hasErrorBars === true || !!(o.errorBarMeaning && String(o.errorBarMeaning).trim()),
+      errorBarMeaning: o.errorBarMeaning || null,
+      axesText: o.axesText || '',
+      panels: Array.isArray(o.panels) ? o.panels : [],
+    };
+    const metaHtml = _buildChartMetaHtml(chartMeta);
+    const tableHtml = _buildAccessibleChartTableHtml({
+      columns: parsed.columns,
+      rows: parsed.rows,
+      columnGroups: Array.isArray(o.columnGroups) ? o.columnGroups : null,
+      chartMeta: chartMeta,
+      caption: caption,
+    }, {
+      maxCols: o.maxCols || 32,
+      maxRows: o.maxRows || 500,
+      provenance: 'author-csv',
+      autoGroupHeaders: o.autoGroupHeaders !== false,
+      tableIdPrefix: o.tableIdPrefix,
+    });
+    const truncNote = parsed.truncated
+      ? ('<p><em>Showing first ' + parsed.rows.length + ' of ' + parsed.totalDataRows + ' rows from source dataset.</em></p>')
+      : '';
+    const detailsHtml = '<details class="allo-chart-data" open data-allo-generated="deterministic" data-allo-provenance="author-csv">'
+      + '<summary>' + _escChartHtml(summaryLabel) + '</summary>'
+      + metaHtml
+      + tableHtml
+      + truncNote
+      + _chartProvenanceBadgeHtml('author-csv')
+      + '</details>';
+    const okRes = {
+      ok: true,
+      html: detailsHtml,
+      tableHtml: tableHtml,
+      delimiter: parsed.delimiter,
+      columns: parsed.columns.length,
+      rows: parsed.rows.length,
+      totalDataRows: parsed.totalDataRows,
+      truncated: !!parsed.truncated,
+      provenance: 'author-csv',
+    };
+    return okRes;
+  };
+
+  const enrichChartCsvSidecars = (htmlContent, opts = {}) => {
+    const out = { html: htmlContent, converted: 0, failed: [] };
+    if (typeof htmlContent !== 'string' || !/data-allo-chart-csv\s*=/i.test(htmlContent)) return out;
+    if (typeof DOMParser === 'undefined') return out;
+    const o = opts || {};
+    try {
+      const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
+      const nodes = Array.from(doc.querySelectorAll('[data-allo-chart-csv]'));
+      if (!nodes.length) return out;
+      let changed = false;
+      for (let idx = 0; idx < nodes.length && idx < 64; idx++) {
+        const el = nodes[idx];
+        if (!el || !el.isConnected) continue;
+        if (el.getAttribute('data-allo-chart-csv-converted') === 'true') continue;
+        const attrVal = String(el.getAttribute('data-allo-chart-csv') || '');
+        const isInline = attrVal.trim().toLowerCase() === 'inline';
+        const rawCsv = isInline ? String(el.textContent || '') : attrVal;
+        const capAttr = String(el.getAttribute('data-allo-chart-caption') || '').trim();
+        const figCap = !capAttr && el.querySelector ? el.querySelector('figcaption') : null;
+        const caption = capAttr || (figCap ? (figCap.textContent || '').trim() : '') || String(el.getAttribute('alt') || '').trim();
+        const axesText = String(el.getAttribute('data-allo-chart-axes') || '').trim();
+        const errorBarMeaning = String(el.getAttribute('data-allo-chart-error-bar-meaning') || '').trim() || null;
+        const built = buildSourceDataChartTable(rawCsv, {
+          caption: caption,
+          axesText: axesText,
+          errorBarMeaning: errorBarMeaning,
+          allowTruncate: o.allowTruncate === true,
+        });
+        if (!built || !built.ok) {
+          out.failed.push({ index: idx, error: (built && built.error) || 'csv_parse_failed' });
+          continue;
+        }
+        const wrapDoc = new DOMParser().parseFromString(built.html, 'text/html');
+        const detNode = wrapDoc.body && wrapDoc.body.querySelector('details.allo-chart-data');
+        if (!detNode) {
+          out.failed.push({ index: idx, error: 'csv_render_failed' });
+          continue;
+        }
+        const imported = doc.importNode ? doc.importNode(detNode, true) : detNode;
+        const tag = String(el.tagName || '').toLowerCase();
+        if (isInline && el.parentNode) {
+          imported.setAttribute('data-allo-chart-csv-converted', 'true');
+          el.parentNode.replaceChild(imported, el);
+        } else if (tag === 'img' && el.parentNode) {
+          if (el.nextElementSibling && el.nextElementSibling.matches && el.nextElementSibling.matches('details.allo-chart-data[data-allo-provenance="ai-estimated"]')) {
+            el.parentNode.removeChild(el.nextElementSibling);
+          }
+          el.parentNode.insertBefore(imported, el.nextSibling);
+          el.removeAttribute('data-allo-chart-csv');
+          el.setAttribute('data-allo-chart-csv-converted', 'true');
+        } else {
+          const existingAi = el.querySelector ? el.querySelector('details.allo-chart-data[data-allo-provenance="ai-estimated"]') : null;
+          if (existingAi && existingAi.parentNode) existingAi.parentNode.removeChild(existingAi);
+          el.appendChild(imported);
+          el.removeAttribute('data-allo-chart-csv');
+          el.setAttribute('data-allo-chart-csv-converted', 'true');
+        }
+        out.converted++;
+        changed = true;
+      }
+      if (changed) {
+        out.html = (typeof _serializeDomEdit === 'function')
+          ? _serializeDomEdit(htmlContent, doc)
+          : ('<!DOCTYPE html>\n' + (doc.documentElement ? doc.documentElement.outerHTML : htmlContent));
+      }
+      return out;
+    } catch (_) {
+      return out;
+    }
   };
 
   // ── IBM Equal Access — the SECOND deterministic engine (2026-06-10) ──
@@ -2564,6 +3428,7 @@ HTML section ${chunkNum}/${chunks.length}:
         const head = fullStr.substring(Math.max(0, absBrace - 4000), absBrace);
         const selector = head.substring(Math.max(head.lastIndexOf('}'), head.lastIndexOf('{'), head.lastIndexOf('<style')) + 1).replace(/\/\*[\s\S]*?\*\//g, '');
         if (/data-alloflow-(?:base-)?theme=["']?(?:dark|sepia|hc)\b/i.test(selector)) return true;
+        if (/(?:^|[\s,>+~])\.(?:bg-(?:gray|slate|zinc|neutral|stone|blue|indigo|red|green|purple)-[789]00|bg-black|dark)\b/i.test(selector)) return true;
       }
       return false;
     };
@@ -2629,6 +3494,10 @@ HTML section ${chunkNum}/${chunks.length}:
     // Scope Passes 1, 2, 3, and 5 strictly to <style> blocks and style="..." / style='...' attributes
     // so instructional prose mentioning CSS syntax (e.g. "Use color: #ccc") is never mutated.
     fixed = fixed.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style>)/gi, (full, open, cssBody, close) => {
+      // Preserve AlloFlow's own verified contrast/focus/motion/spacing safety style blocks verbatim
+      // so repeated passes (e.g. fixContrastViolations -> sanitizeStyleForWCAG) stay idempotent
+      // and never darken light text rules scoped to dark backgrounds (.bg-black *, .bg-slate-900 *).
+      if (/\/\*\s*a11y-(?:contrast-safety|focus-visible|reduced-motion|text-spacing|target-size)\s*\*\//i.test(cssBody)) return full;
       return open + _rewriteCssColorDecls(cssBody, false) + close;
     });
     fixed = fixed.replace(/(\bstyle\s*=\s*)(["'])([\s\S]*?)\2/gi, (full, attrPrefix, quote, styleContent) => {
@@ -2828,6 +3697,17 @@ HTML section ${chunkNum}/${chunks.length}:
         '}\n' +
         '</style>';
       html = html.replace(/<head\b[^>]*>/i, (m) => m + '\n' + reducedMotionCSS);
+      totalFixes++;
+    }
+    // 7. Interactive target-size defensive minimums (WCAG 2.5.8 — 24x24 CSS px).
+    //    Bare browser checkboxes/radios default to 13x13px and text/select controls to 19-21px.
+    //    Inject only when interactive controls exist so text-only documents stay untouched.
+    if (/<head\b[^>]*>/i.test(html) && /<(?:input|select|textarea|button)\b/i.test(html) && !html.includes('/* a11y-target-size */')) {
+      const targetSizeCSS = '<style>/* a11y-target-size */\n' +
+        'button,select,input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]){min-height:24px;min-width:24px;box-sizing:border-box}\n' +
+        'input[type="checkbox"],input[type="radio"]{min-width:24px;min-height:24px;vertical-align:middle}\n' +
+        '</style>';
+      html = html.replace(/<head\b[^>]*>/i, (m) => m + '\n' + targetSizeCSS);
       totalFixes++;
     }
     // Keep <meta charset> first in <head>: inside the 1024-byte encoding prescan (see fixContrastViolations).
@@ -4072,6 +4952,41 @@ HTML section ${chunkNum}/${chunks.length}:
     return { html: fixed, fixCount };
   };
 
+  // Fix invalid or deprecated DPUB-ARIA roles on <li> elements:
+  // - <li role="doc-footnote"> fails IBM Equal Access (aria_role_valid) & EPUBCheck 5.3.0 (RSC-005).
+  // - <li role="doc-endnote"> fails DAISY Ace (aria-deprecated-role) & warns in EPUBCheck 5.3.0 (RSC-017) per DPUB-ARIA 1.1.
+  // Per DPUB-ARIA 1.1, remove the role from <li> (keeping its implicit listitem role) and place
+  // role="doc-endnotes" on an enclosing <section> if it lacks a role attribute.
+  const fixInvalidDpubAriaRoles = (htmlContent) => {
+    if (!htmlContent || !/\bdoc-(?:footnote|endnote)\b/i.test(htmlContent)) return { html: htmlContent, fixCount: 0 };
+    if (typeof DOMParser !== 'undefined') {
+      try {
+        const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
+        let fixCount = 0;
+        Array.from(doc.querySelectorAll('li[role]')).forEach((li) => {
+          const r = String(li.getAttribute('role') || '').trim().toLowerCase();
+          if (r === 'doc-footnote' || r === 'doc-endnote') {
+            li.removeAttribute('role');
+            const sec = li.closest && li.closest('section');
+            if (sec && !sec.hasAttribute('role')) sec.setAttribute('role', 'doc-endnotes');
+            fixCount++;
+          }
+        });
+        if (fixCount === 0) return { html: htmlContent, fixCount: 0 };
+        try { warnLog(`[ARIA Roles] Removed invalid/deprecated DPUB-ARIA role from ${fixCount} <li> element(s) per DPUB-ARIA 1.1`); } catch (_) {}
+        return { html: _serializeDomEdit(htmlContent, doc), fixCount };
+      } catch (e) {
+        try { warnLog('[ARIA Roles] DOM pass failed, falling back to regex:', e?.message); } catch (_) {}
+      }
+    }
+    let fixCount = 0;
+    const fixed = htmlContent.replace(/(<li\b[^>]*?)\s+role=(["'])\s*doc-(?:footnote|endnote)\s*\2/gi, (m, pre) => {
+      fixCount++;
+      return pre;
+    });
+    return { html: fixed, fixCount };
+  };
+
   // Convenience wrapper: run all deterministic WCAG fixes in sequence
   const runDeterministicWcagFixes = (html) => {
     if (!html) return html;
@@ -4081,6 +4996,7 @@ HTML section ${chunkNum}/${chunks.length}:
     // Fragment-safe + idempotent. Runs first so the rest of the deterministic fixes operate on a scaffolded doc.
     try { result = fixLandmarkFoundations(result); } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_landmark_foundations'); warnLog('[Det WCAG] fixLandmarkFoundations failed:', e?.message); }
     try { result = fixDuplicateIds(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_duplicate_ids'); warnLog('[Det WCAG] fixDuplicateIds failed:', e?.message); }
+    try { result = fixInvalidDpubAriaRoles(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_invalid_dpub_aria_roles'); warnLog('[Det WCAG] fixInvalidDpubAriaRoles failed:', e?.message); }
     try { result = fixFormLabels(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_form_labels'); warnLog('[Det WCAG] fixFormLabels failed:', e?.message); }
     try { result = fixDecorativeImages(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_decorative_images'); warnLog('[Det WCAG] fixDecorativeImages failed:', e?.message); }
     // Heading→caption BEFORE fixComplexTables so a heading-titled table gets its real title, not the

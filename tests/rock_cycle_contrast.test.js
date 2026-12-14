@@ -9,6 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { React, ReactDOMServer, loadTool, makeCtx, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const PATHS = [
   'stem_lab/stem_tool_rocks.js',
@@ -48,7 +49,7 @@ function contrast(a, b) {
 }
 
 function rockCycleBody(src) {
-  return src.slice(src.indexOf("registerTool('rockCycle'"));
+  return sliceBetween(src, "registerTool('rockCycle'", null, { file: 'stem_lab/stem_tool_rocks.js' });
 }
 function classNamesIn(body) {
   return [...body.matchAll(/className:\s*"([^"]*)"/g)].map((m) => m[1])
@@ -64,7 +65,7 @@ describe('rock cycle colour contrast', () => {
   // the pairs are listed here and each one must still be in the source.
   it('every text colour in Rock\'s journey clears WCAG AA 4.5:1 on the ground it sits on', () => {
     const src = readFileSync(PATHS[0], 'utf8');
-    const body = src.slice(src.indexOf("// ══ Rock's journey: one real rock"), src.indexOf("window.StemLab.registerTool('rockCycle'"));
+    const body = sliceBetween(src, "// ══ Rock's journey: one real rock", "window.StemLab.registerTool('rockCycle'", { file: PATHS[0] });
     expect(body.length).toBeGreaterThan(1000);
     const PAIRS = [
       ['#1c1917', '#fffdf8'], ['#292524', '#fffdf8'], ['#44403c', '#f5efe3'], ['#57534e', '#ffffff'], ['#ffffff', '#7c2d12'], ['#ffffff', '#9a3412'],
@@ -95,7 +96,7 @@ describe('rock cycle colour contrast', () => {
       // RC_FAMILIES now lives at module scope, ABOVE registerTool('rockCycle'),
       // so slicing from the registration no longer contains it. The RC_ prefix
       // is unique to this tool, which is all that slice was scoping for.
-      const rocksTable = src.slice(src.indexOf('var RC_FAMILIES = ['), src.indexOf('var RC_PROCESSES = ['));
+      const rocksTable = sliceBetween(src, 'var RC_FAMILIES = [', 'var RC_PROCESSES = [', { file: p });
       const inks = [...rocksTable.matchAll(/ink:\s*'(#[0-9a-fA-F]{6})'/g)].map((m) => m[1]);
       expect(inks, 'every rockCycle family needs a text-safe ink').toHaveLength(3);
       inks.forEach((hex) => {
@@ -136,8 +137,8 @@ describe('rock cycle colour contrast', () => {
     // cream when the streak lesson depends on it looking brassy.
     PATHS.forEach((p) => {
       const src = readFileSync(p, 'utf8');
-      const minerals = src.slice(src.indexOf('const MINERALS = ['), src.indexOf('const QUIZ_BANK'));
-      const pyrite = minerals.slice(minerals.indexOf("{ id: 'pyrite'"));
+      const minerals = sliceBetween(src, 'const MINERALS = [', 'const QUIZ_BANK', { file: p });
+      const pyrite = sliceBetween(minerals, "{ id: 'pyrite'", null, { file: p });
       const hex = /color:\s*'(#[0-9a-fA-F]{6})'/.exec(pyrite);
       expect(hex, 'pyrite needs a colour').toBeTruthy();
       // Brass is a mid-tone; the old #fef3c7 was near-white.
@@ -193,7 +194,7 @@ describe('rock cycle colour contrast', () => {
   it('every mode banner accent clears AA — it doubles as the title colour', () => {
     PATHS.forEach((p) => {
       const src = readFileSync(p, 'utf8');
-      const block = src.slice(src.indexOf('var MODE_META = {'), src.indexOf('var meta = MODE_META[mode]'));
+      const block = sliceBetween(src, 'var MODE_META = {', 'var meta = MODE_META[mode]', { file: p });
       const accents = [...block.matchAll(/accent:\s*'(#[0-9a-fA-F]{6})'/g)].map((m) => m[1]);
       expect(accents.length).toBe(11); // Includes comparison, field cases, density, and notebook modes.
       accents.forEach((hex) => {
@@ -230,7 +231,7 @@ describe('rock cycle colour contrast', () => {
     const SURFACES_ROCKS = SURFACES.concat(['emerald-50', 'blue-50', 'green-50', 'red-50']);
     PATHS.forEach((p) => {
       const src = readFileSync(p, 'utf8');
-      const body = src.slice(src.indexOf("registerTool('rocks'"), src.indexOf("registerTool('rockCycle'"));
+      const body = sliceBetween(src, "registerTool('rocks'", "registerTool('rockCycle'", { file: p });
       const used = new Set();
       classNamesIn(body).forEach((cn) => {
         [...cn.matchAll(/(?:^|\s)text-((?:slate|orange|amber|emerald|sky|red|blue|green|violet)-\d{2,3})/g)]

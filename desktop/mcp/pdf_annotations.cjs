@@ -99,22 +99,49 @@ function matchToOutline(text, items) {
   const toks = keyWords(text);
   if (!toks.length || !Array.isArray(items)) return null;
   const phrase = ' ' + toks.join(' ') + ' ';
-  let best = null;
-  for (const it of items) {
-    if (!it || !it.id) continue;
+  const scoreItem = (it) => {
     const body = keyWords([it.full || it.text, it.alt, it.caption, it.firstRow].filter((x) => typeof x === 'string').join(' '));
-    if (!body.length) continue;
+    if (!body.length) return null;
     const joined = ' ' + body.join(' ') + ' ';
-    let score;
-    if (joined.includes(phrase)) score = 2 + 1 / (1 + body.length); // contains the whole phrase: the smallest such element wins
-    else {
-      const have = new Set(body);
-      const share = toks.filter((t) => have.has(t)).length / toks.length;
-      if (share < 0.6) continue;
-      score = share + 1e-4 / (1 + body.length); // prefer the smallest element on equal token share
+    if (joined.includes(phrase)) return 2 + 1 / (1 + body.length); // contains the whole phrase: the smallest such element wins
+    const have = new Set(body);
+    // Heal PDF kerning/ligature word splits ("Estimad as" -> "estimadas", "poss í vel" -> "possível")
+    // when adjacent pieces combine into an actual word in the target element.
+    const healed = [];
+    let matched = 0;
+    for (let i = 0; i < toks.length;) {
+      if (i + 2 < toks.length && (!have.has(toks[i]) || !have.has(toks[i + 1]) || !have.has(toks[i + 2]))) {
+        const tri = toks[i] + toks[i + 1] + toks[i + 2];
+        if (have.has(tri)) { healed.push(tri); matched += 3; i += 3; continue; }
+      }
+      if (i + 1 < toks.length && (!have.has(toks[i]) || !have.has(toks[i + 1]))) {
+        const bi = toks[i] + toks[i + 1];
+        if (have.has(bi)) { healed.push(bi); matched += 2; i += 2; continue; }
+      }
+      if (have.has(toks[i])) matched += 1;
+      healed.push(toks[i]);
+      i += 1;
     }
-    if (!best || score > best.score) best = { score, it };
-  }
+    if (healed.length !== toks.length && joined.includes(' ' + healed.join(' ') + ' ')) {
+      return 2 + 1 / (1 + body.length);
+    }
+    const share = matched / toks.length;
+    if (share < 0.6) return null;
+    return share + 1e-4 / (1 + body.length); // prefer the smallest element on equal token share
+  };
+  // Score real content elements before container landmarks (<main>, <nav>, etc.) so a landmark
+  // carrying the whole document's text cannot outscore the actual paragraph/heading/list item.
+  const pickBest = (candidates) => {
+    let best = null;
+    for (const it of candidates) {
+      if (!it || !it.id) continue;
+      const score = scoreItem(it);
+      if (score !== null && (!best || score > best.score)) best = { score, it };
+    }
+    return best;
+  };
+  const best = pickBest(items.filter((it) => it && it.kind !== 'landmark'))
+    || pickBest(items.filter((it) => it && it.kind === 'landmark'));
   if (!best) return null;
   const it = best.it;
   return {

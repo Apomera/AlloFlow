@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 // The Siege Field: the same siege as the Target Wall, staged as a place. These
 // pin the contract the view rests on rather than its pixels (the pixels are
@@ -371,7 +372,7 @@ describe('Siege Field wave 4: sound, crew, record, quest', () => {
 
   it('every synthesised voice is wrapped so a missing AudioContext is silent, not fatal', () => {
     const src = source();
-    const mod = src.slice(src.indexOf('var SCENE_AUDIO = (function () {'), src.indexOf('var SCENE_HUD = {};'));
+    const mod = sliceBetween(src, 'var SCENE_AUDIO = (function () {', 'var SCENE_HUD = {};');
     expect((mod.match(/try \{/g) || []).length).toBeGreaterThanOrEqual(4);
     expect(mod).toContain("catch (e) { ctx = null; }");
   });
@@ -435,15 +436,15 @@ describe('Siege Field wave 5: dressing that follows the hour', () => {
 
   it('does not dress a high-contrast field with clouds, moat or windows', () => {
     const src = source();
-    const start = src.indexOf('function buildFieldScene(');
-    const body = src.slice(start, src.indexOf('var SCENE_GL = '));
+    const start = indexOfOrThrow(src, 'function buildFieldScene(');
+    const body = src.slice(start, indexOfOrThrow(src, 'var SCENE_GL = '));
     // Each dressing block sits under a !contrast guard.
     expect(body).toContain("if (!contrast && typeof THREE.Sprite === 'function') {");
     expect(body).toContain("var grassTex = contrast ? null : makeCanvasTexture(");
     // The moat now shares its !contrast guard with the wall footing added in
     // wave 20, so pin the guard and the block rather than their adjacency.
     expect(body).toContain('if (!contrast) {\n        // ── The foot of the wall.');
-    const guard = body.indexOf('if (!contrast) {\n        // ── The foot of the wall.');
+    const guard = indexOfOrThrow(body, 'if (!contrast) {\n        // ── The foot of the wall.');
     const moat = body.indexOf('// The moat: a strip of water in front of the wall');
     expect(guard).toBeGreaterThan(0);
     expect(moat).toBeGreaterThan(guard);
@@ -516,7 +517,7 @@ describe('Siege Field wave 7: the coach, the map, the sock, the cracks', () => {
     // If inputsFor renames a key, the coach would patch a dead field and
     // silently coach nothing. Pin the four keys against inputsFor.
     const src = source();
-    const inputs = src.slice(src.indexOf('function inputsFor(kind) {'), src.indexOf('var machineId = d.machine'));
+    const inputs = sliceBetween(src, 'function inputsFor(kind) {', 'var machineId = d.machine');
     for (const key of ['releaseAngle', 'projMass', 'cwMass', 'bundleTurns']) {
       expect(inputs.includes(key + ':') || inputs.includes('base.' + key + ' = '), key).toBe(true);
     }
@@ -728,7 +729,7 @@ describe('Siege Field wave 11: far ridges, grass and wildflowers', () => {
 
   it('scatters both from the deterministic hash, never Math.random', () => {
     const src = source();
-    const scatter = src.slice(src.indexOf('// ── Tufts and wildflowers'), src.indexOf('// ── The castle ──'));
+    const scatter = sliceBetween(src, '// ── Tufts and wildflowers', '// ── The castle ──');
     expect(scatter).not.toContain('Math.random');
     expect(scatter).toContain('hash01(');
   });
@@ -768,8 +769,8 @@ describe('Siege Field wave 12: an inner ward and people on the rampart', () => {
 
   it('builds neither the ward nor the rampart in high contrast or for an imported wall', () => {
     const src = source();
-    const ward = src.indexOf('// ── The inner ward.');
-    const rampart = src.indexOf('// ── The rampart, and the people on it.');
+    const ward = indexOfOrThrow(src, '// ── The inner ward.');
+    const rampart = indexOfOrThrow(src, '// ── The rampart, and the people on it.');
     expect(ward).toBeGreaterThan(0);
     expect(rampart).toBeGreaterThan(ward);
     expect(src.slice(ward, ward + 700)).toContain("if (!contrast && m.wallPreset !== 'imported') {");
@@ -816,7 +817,7 @@ describe('Siege Field wave 13: the camp, and a crew that watches its own shot', 
 
   it('builds none of the camp in high contrast', () => {
     const src = source();
-    const camp = src.indexOf('// ── The camp. The castle got a ward');
+    const camp = indexOfOrThrow(src, '// ── The camp. The castle got a ward');
     const guard = src.lastIndexOf('if (!contrast) {', camp);
     const closes = src.slice(guard, camp);
     // No other contrast branch opens between the guard and the camp.
@@ -932,7 +933,7 @@ describe('Siege Field wave 16: the HUD holds together on a narrow bay', () => {
 
   it('lets every HUD box shrink rather than push the bay wider', () => {
     const src = source();
-    const hud = src.slice(src.indexOf("key: 'left',"), src.indexOf("key: 'stats',"));
+    const hud = sliceBetween(src, "key: 'left',", "key: 'stats',");
     expect(hud).toContain("maxWidth: '100%'");
     expect(hud).toContain('width: 260, maxWidth: \'100%\'');
   });
@@ -991,7 +992,7 @@ describe('Siege Field wave 17: every ghost arc says what changed', () => {
 describe('Siege Field wave 18: the Test Range gets the same instruments', () => {
   it('beads the fired arc by the second and rings its apex', () => {
     const src = source();
-    const range = src.slice(src.indexOf('function buildRangeScene'), src.indexOf('// The build bay used to float'));
+    const range = sliceBetween(src, 'function buildRangeScene', '// The build bay used to float');
     expect(range).toContain('secondMarks(path, 12).forEach(function (mk) {');
     expect(range).toContain('var apRing = new THREE.Mesh(');
     expect(range).toContain("apLabel.draw((m.apexWord || 'apex ') + Math.round(Number(m.apex) || apPt.y) + (m.metresWord || ' m'));");
@@ -999,7 +1000,7 @@ describe('Siege Field wave 18: the Test Range gets the same instruments', () => 
 
   it('shows none of it before the shot is revealed, so the prediction stands', () => {
     const src = source();
-    const range = src.slice(src.indexOf('function buildRangeScene'), src.indexOf('// The build bay used to float'));
+    const range = sliceBetween(src, 'function buildRangeScene', '// The build bay used to float');
     const gate = range.indexOf('if (showPath) {\n      var instR');
     expect(gate).toBeGreaterThan(0);
     // showPath is itself valid && revealed, which is the existing contract.
@@ -1008,7 +1009,7 @@ describe('Siege Field wave 18: the Test Range gets the same instruments', () => 
 
   it('drops the ground shadows the Siege Field uses, which have no ground here', () => {
     const src = source();
-    const range = src.slice(src.indexOf('function buildRangeScene'), src.indexOf('// The build bay used to float'));
+    const range = sliceBetween(src, 'function buildRangeScene', '// The build bay used to float');
     expect(range).not.toContain('beadShade');
     expect(range).toContain('// No bead shadows here: the Siege Field has real ground for a shadow to');
   });
@@ -1083,7 +1084,7 @@ describe('Siege Field wave 20: the wall is built, not stacked', () => {
 
   it('builds the footing and buttresses from plain boxes, never a scaled rotation', () => {
     const src = source();
-    const foot = src.slice(src.indexOf('// ── The foot of the wall.'), src.indexOf('// The moat: a strip of water in front of the wall'));
+    const foot = sliceBetween(src, '// ── The foot of the wall.', '// The moat: a strip of water in front of the wall');
     expect(foot).toContain('new THREE.BoxGeometry(1.05, buttressH, 1.15)');
     // A 4-gon rotated 45 degrees and THEN scaled is sheared, which is what the
     // first attempt at this looked like: a ramp growing out of the wall.
@@ -1108,8 +1109,8 @@ describe('Siege Field wave 20: the wall is built, not stacked', () => {
 
   it('dresses none of it in high contrast, where only the model is drawn', () => {
     const src = source();
-    const body = src.slice(src.indexOf('function buildFieldScene('), src.indexOf('var SCENE_GL = '));
-    const guard = body.indexOf('if (!contrast) {\n        // ── The foot of the wall.');
+    const body = sliceBetween(src, 'function buildFieldScene(', 'var SCENE_GL = ');
+    const guard = indexOfOrThrow(body, 'if (!contrast) {\n        // ── The foot of the wall.');
     expect(guard).toBeGreaterThan(0);
   });
 });
@@ -1364,7 +1365,7 @@ describe('Siege Field wave 27: the field holds for every machine and every wall'
 
   it('keeps both winch hands on the side the engine camera does not look through', () => {
     const src = source();
-    const crew = src.slice(src.indexOf('var crewSpread ='), src.indexOf('var tent ='));
+    const crew = sliceBetween(src, 'var crewSpread =', 'var tent =');
     // Two figures at +x; only the third, which stands downrange, is at -x.
     expect((crew.match(/S\.model, -?\d/g) || []).length).toBe(3);
     expect(crew).toContain('S.model, 2.9 * crewSpread');
@@ -1494,8 +1495,8 @@ describe('Siege Field wave 29: destruction with collision', () => {
 
   it('keeps the Target Wall scene builder out of the physics, as the architecture rule says', () => {
     const src = source();
-    const sceneStart = src.indexOf('function buildWallScene(');
-    const sceneEnd = src.indexOf('var SIEGE_GL =');
+    const sceneStart = indexOfOrThrow(src, 'function buildWallScene(');
+    const sceneEnd = indexOfOrThrow(src, 'var SIEGE_GL =');
     const scene = src.slice(sceneStart, sceneEnd);
     expect(scene).not.toContain('debrisSettle');
     expect(scene).not.toContain('debrisStart');
@@ -1578,7 +1579,7 @@ describe('Siege Field wave 31: a cinematic finish', () => {
 
   it('keeps the grade and the dip out of the HUD tree and off the pointer', () => {
     const html = renderTool('machineLab', state());
-    const grade = html.indexOf('data-machinelab-grade');
+    const grade = indexOfOrThrow(html, 'data-machinelab-grade');
     const hud = html.indexOf('Downrange');
     expect(grade).toBeGreaterThan(0);
     expect(grade).toBeLessThan(hud);
@@ -1598,7 +1599,7 @@ describe('Siege Field wave 32: one heap, no clipping', () => {
 
   it('draws the settled heap in the Target Wall bay, on build and on every tick', () => {
     const src = source();
-    const wall = src.slice(src.indexOf('function buildSiegeScene('), src.indexOf('var SIEGE_GL ='));
+    const wall = sliceBetween(src, 'function buildSiegeScene(', 'var SIEGE_GL =');
     expect(wall).toContain("var restB = (data.rubbleRest || m.rubbleRest || {})[b.col + '_' + b.row];");
     expect(wall).toContain("var restT = data.rubbleRest ? data.rubbleRest[b.col + '_' + b.row] : null;");
     expect(wall).toContain('x = restB[0]; y = restB[1]; z = restB[2]; sc = restB[6];');
@@ -1607,7 +1608,7 @@ describe('Siege Field wave 32: one heap, no clipping', () => {
 
   it('still falls back to the hashed heap there for a wall with no record', () => {
     const src = source();
-    const wall = src.slice(src.indexOf('function buildSiegeScene('), src.indexOf('var SIEGE_GL ='));
+    const wall = sliceBetween(src, 'function buildSiegeScene(', 'var SIEGE_GL =');
     expect((wall.match(/hash01\(b\.col, b\.row, 1\)/g) || []).length).toBe(2);
   });
 
@@ -1618,7 +1619,7 @@ describe('Siege Field wave 32: one heap, no clipping', () => {
 
   it('keeps the Target Wall scene builder out of the physics still', () => {
     const src = source();
-    const wall = src.slice(src.indexOf('function buildSiegeScene('), src.indexOf('var SIEGE_GL ='));
+    const wall = sliceBetween(src, 'function buildSiegeScene(', 'var SIEGE_GL =');
     for (const forbidden of ['applyDamage', 'debrisSettle', 'debrisStart', 'debrisStep']) expect(wall).not.toContain(forbidden);
   });
 });
@@ -1659,7 +1660,7 @@ describe('Siege Field wave 33: the wood moves with the wind', () => {
     expect(src).toContain('band.mesh.setMatrixAt(ci5, wd.matrix);');
     expect(src).toContain('band.mesh.instanceMatrix.needsUpdate = true;');
     // Nothing here touches geometry or materials, so no rebuild is implied.
-    const sway = src.slice(src.indexOf('// The wood. A crown leans downwind'), src.indexOf('if (S.sock) {'));
+    const sway = sliceBetween(src, '// The wood. A crown leans downwind', 'if (S.sock) {');
     expect(sway).not.toContain('new THREE.');
   });
 });

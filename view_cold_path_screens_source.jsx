@@ -257,6 +257,17 @@ function SavedMathAssessmentView(props) { if (props && typeof props.t === 'funct
                     const data = saved.data && typeof saved.data === 'object' ? saved.data : {};
                     const text = value => typeof value === 'string' || typeof value === 'number' ? String(value) : '';
                     const label = (key, fallback) => { const value = typeof t === 'function' ? t(key) : ''; return typeof value === 'string' && value.trim() && value !== key ? value : fallback; };
+                    const tr = (key, fallback, params) => {
+                      let value = '';
+                      if (typeof t === 'function') {
+                        try { value = params !== undefined ? t(key, params) : t(key); } catch (_) { value = ''; }
+                      }
+                      let out = typeof value === 'string' && value.trim() && value !== key ? value : fallback;
+                      if (params && typeof params === 'object' && typeof out === 'string') {
+                        Object.keys(params).forEach((name) => { out = out.split('{' + name + '}').join(String(params[name])); });
+                      }
+                      return out;
+                    };
                     const safeFormatInline = (val, arg) => (typeof formatInlineText === 'function' ? formatInlineText(val, arg) : val);
                     const results = Array.isArray(data.results) ? data.results.filter(row => row && typeof row === 'object') : null;
                     const blocks = Array.isArray(data.blocks) ? data.blocks.filter(block => block && typeof block === 'object') : [];
@@ -279,7 +290,7 @@ function SavedMathAssessmentView(props) { if (props && typeof props.t === 'funct
                                             aria-valuemin={0}
                                             aria-valuemax={data.total}
                                             aria-valuenow={Math.max(0, Math.min(data.total, data.score))}
-                                            aria-valuetext={`${data.score} of ${data.total} (${scorePct}%)`}
+                                            aria-valuetext={tr('cold_path.ui.saved_math_score_valuetext', '{score} of {total} ({percent}%)', { score: data.score, total: data.total, percent: scorePct })}
                                             className="w-full max-w-md h-2.5 rounded-full bg-slate-200 overflow-hidden border border-slate-300"
                                         >
                                             <div className="h-full rounded-full bg-indigo-600" style={{ width: `${Math.max(0, Math.min(100, scorePct))}%` }} />
@@ -332,6 +343,13 @@ function SavedMathAssessmentView(props) { if (props && typeof props.t === 'funct
 function AdventureCastLobbyView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { CastLobby, adventureArtStyle, adventureCustomArtStyle, adventureState, callGeminiImageEdit, callImagen, generateAdventureImage, setAdventureState, t, universalImageStyle, warnLog } = props;
   const safeAdventureState = adventureState && typeof adventureState === 'object' ? adventureState : {};
+  const tr = (key, fallback) => {
+    try {
+      const value = typeof t === 'function' ? t(key) : '';
+      if (typeof value === 'string' && value.trim() && value !== key) return value;
+    } catch (_) {}
+    return fallback;
+  };
   return (
 <CastLobby
                         characters={Array.isArray(safeAdventureState.characters) ? safeAdventureState.characters : []}
@@ -367,7 +385,7 @@ function AdventureCastLobbyView(props) { if (props && typeof props.t === 'functi
                             const targetChar = safeAdventureState.characters?.[idx];
                             if (!targetChar) return;
                             if (!_coldPathAiUsable('images', callImagen)) {
-                                if (typeof props.addToast === 'function') props.addToast(t('errors.ai_unavailable') || 'AI image generation is currently unavailable.', 'warning');
+                                if (typeof props.addToast === 'function') props.addToast(tr('errors.ai_unavailable', 'AI image generation is currently unavailable.'), 'warning');
                                 return;
                             }
                             const targetId = targetChar.id;
@@ -421,7 +439,7 @@ function AdventureCastLobbyView(props) { if (props && typeof props.t === 'functi
                                 });
                             } catch (e) {
                                 warnLog("Portrait gen failed:", e);
-                                if (typeof props.addToast === 'function') props.addToast(t('adventure.portrait_failed') || 'Could not generate portrait.', 'error');
+                                if (typeof props.addToast === 'function') props.addToast(tr('adventure.portrait_failed', 'Could not generate portrait.'), 'error');
                                 setAdventureState(prev => {
                                     const chars = Array.isArray(prev.characters) ? [...prev.characters] : [];
                                     const pos = resolveIdx(chars);
@@ -436,7 +454,7 @@ function AdventureCastLobbyView(props) { if (props && typeof props.t === 'functi
                             const cleanEdit = _cleanColdPromptText(editText, 240);
                             if (!targetChar || !targetChar.portrait || !cleanEdit) return;
                             if (!_coldPathAiUsable('imageEdit', callGeminiImageEdit)) {
-                                if (typeof props.addToast === 'function') props.addToast(t('errors.ai_unavailable') || 'AI image editing is currently unavailable.', 'warning');
+                                if (typeof props.addToast === 'function') props.addToast(tr('errors.ai_unavailable', 'AI image editing is currently unavailable.'), 'warning');
                                 return;
                             }
                             const targetId = targetChar.id;
@@ -473,7 +491,7 @@ function AdventureCastLobbyView(props) { if (props && typeof props.t === 'functi
                                 });
                             } catch (e) {
                                 warnLog("Portrait refine failed:", e);
-                                if (typeof props.addToast === 'function') props.addToast(t('adventure.portrait_refine_failed') || 'Could not refine portrait.', 'error');
+                                if (typeof props.addToast === 'function') props.addToast(tr('adventure.portrait_refine_failed', 'Could not refine portrait.'), 'error');
                                 setAdventureState(prev => {
                                     const chars = Array.isArray(prev.characters) ? [...prev.characters] : [];
                                     const pos = resolveIdx(chars);

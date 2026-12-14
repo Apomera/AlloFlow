@@ -2,17 +2,15 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { parse } from '@babel/parser';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('view_export_preview_source.jsx', 'utf8');
 const component = parse(source, { sourceType: 'script', plugins: ['jsx'] }).program.body.find(node => node.type === 'FunctionDeclaration' && node.id.name === 'ExportPreviewView');
 // The Builder's callbacks word their messages through the component's own builderText(key, english, params):
 // a one-line closure over `t` that calls the file-level _builderSafeT. Lift both real definitions so a callback
 // evaluated on its own still has them (builderText reads `t` from the bindings).
-const safeTStart = source.indexOf('function _builderSafeT(tFn, key, english, params) {');
-const safeTEnd = source.indexOf('\nfunction ExportPreviewView(props) {', safeTStart);
-const builderTextStart = source.indexOf('const builderText = (key, english, params) => _builderSafeT(t, key, english, params);');
-if (safeTStart < 0 || safeTEnd < 0 || builderTextStart < 0) throw new Error('view_export_preview_source.jsx: _builderSafeT / builderText definitions not found');
-const builderTextScope = source.slice(safeTStart, safeTEnd) + '\n' + source.slice(builderTextStart, source.indexOf('\n', builderTextStart)) + '\n';
+const builderTextScope = sliceBetween(source, 'function _builderSafeT(tFn, key, english, params) {', '\nfunction ExportPreviewView(props) {', { file: 'view_export_preview_source.jsx' })
+  + '\n' + sliceBetween(source, 'const builderText = (key, english, params) => _builderSafeT(t, key, english, params);', '\n', { file: 'view_export_preview_source.jsx' }) + '\n';
 function callback(name, bindings) {
   const declaration = component.body.body.flatMap(node => node.declarations || []).find(node => node.id.name === name);
   const fn = declaration.init.arguments[0];
@@ -20,8 +18,7 @@ function callback(name, bindings) {
 }
 
 // runPackageExport calls this file-level helper; lift the real one so the IMS path runs as shipped.
-const helperStart = source.indexOf('function _removeStudentPackageTeacherSections(root) {');
-const removeTeacherSections = new Function(source.slice(helperStart, source.indexOf('\nfunction ', helperStart + 10)) + '\nreturn _removeStudentPackageTeacherSections;')();
+const removeTeacherSections = new Function(sliceBetween(source, 'function _removeStudentPackageTeacherSections(root) {', '\nfunction ', { file: 'view_export_preview_source.jsx' }) + '\nreturn _removeStudentPackageTeacherSections;')();
 
 beforeAll(() => loadAlloModule('export_handlers_module.js'));
 afterEach(() => { vi.restoreAllMocks(); window.localStorage.clear(); });
@@ -129,9 +126,10 @@ describe('Builder preview initialization', () => {
     const ast = parse(source, { sourceType: 'script', plugins: ['jsx'] });
     const refreshNode = ast.program.body.find(node => node.type === 'FunctionDeclaration' && node.id.name === 'updateExportPreview');
     // Starts at _builderGlobalT (defined just above _BUILDER_STYLE_GALLERY): the file-level helpers word their labels through it.
-    const helpersStart = source.indexOf('function _builderGlobalT(key, english, params) {');
-    if (helpersStart < 0 || helpersStart > source.indexOf('const _BUILDER_STYLE_GALLERY')) throw new Error('view_export_preview_source.jsx: _builderGlobalT was not found above _BUILDER_STYLE_GALLERY');
-    const helpers = source.slice(helpersStart, source.indexOf('function ExportPreviewView'));
+    const helpersStart = indexOfOrThrow(source, 'function _builderGlobalT(key, english, params) {', { file: 'view_export_preview_source.jsx' });
+    const styleGalleryStart = indexOfOrThrow(source, 'const _BUILDER_STYLE_GALLERY', { file: 'view_export_preview_source.jsx' });
+    if (helpersStart > styleGalleryStart) throw new Error('view_export_preview_source.jsx: _builderGlobalT was not found above _BUILDER_STYLE_GALLERY');
+    const helpers = sliceBetween(source, 'function _builderGlobalT(key, english, params) {', 'function ExportPreviewView', { file: 'view_export_preview_source.jsx' });
     const refresh = new Function(helpers + '\n' + source.slice(refreshNode.start, refreshNode.end) + '\nreturn updateExportPreview;')();
     const iframe = document.createElement('iframe');
     document.body.appendChild(iframe);

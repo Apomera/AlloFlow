@@ -385,6 +385,7 @@ function ClassMailboxSetupView(props) {
     return <>{before}<a href="https://script.new" dir="ltr" target="_blank" rel="noopener noreferrer" className="font-mono font-bold text-indigo-700 underline underline-offset-2">script.new</a>{after}</>;
   };
   const ownerManifest = "{\n  \"timeZone\": \"America/New_York\",\n  \"dependencies\": {},\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"runtimeVersion\": \"V8\",\n  \"webapp\": {\n    \"access\": \"ANYONE_ANONYMOUS\",\n    \"executeAs\": \"USER_DEPLOYING\"\n  },\n  \"oauthScopes\": [\n    \"https://www.googleapis.com/auth/userinfo.email\",\n    \"https://www.googleapis.com/auth/drive.file\",\n    \"https://www.googleapis.com/auth/script.external_request\"\n  ]\n}";
+  const liteManifest = "{\n  \"timeZone\": \"America/New_York\",\n  \"dependencies\": {},\n  \"exceptionLogging\": \"STACKDRIVER\",\n  \"runtimeVersion\": \"V8\",\n  \"webapp\": {\n    \"access\": \"ANYONE_ANONYMOUS\",\n    \"executeAs\": \"USER_DEPLOYING\"\n  },\n  \"oauthScopes\": []\n}";
   const closeSetup = typeof closeMailboxSetup === 'function' ? closeMailboxSetup : () => setMbPanelOpen(false);
   const connectionButtonRef = React.useRef(null);
   const closeButtonRef = React.useRef(null);
@@ -547,13 +548,21 @@ function ClassMailboxSetupView(props) {
             </div>
             {!mbConfig && (
               <div>
-                {lite ? <ol className="list-decimal ml-5 space-y-3 mb-4 text-sm text-slate-800">
+                {lite ? <>
+                <ol className="list-decimal ml-5 space-y-3 mb-3 text-sm text-slate-800">
                   <li>{tx('mailbox.lite_account', 'Use a district-approved school account.')} <button type="button" data-help-key="class_mailbox_copy_script" className={mbFocusBtn + ' font-bold underline text-indigo-700 min-h-11'} onClick={copyLite}>{tx('mailbox.lite_copy_script', 'Copy private Lite script')}</button>
                     <br/>{tx('mailbox.lite_copy_warning', 'The copy contains your key. Keep it private and leave this tab open.')}</li>
                   <li><a className="font-bold text-indigo-700 underline" href="https://script.new" target="_blank" rel="noopener noreferrer">{tx('mailbox.lite_project', 'Open a new Apps Script project')}</a>. {tx('mailbox.lite_save', 'Replace the starter code, review it, name it Mailbox Lite and save. Keep your full mailbox separate.')}</li>
                   <li>{tx('mailbox.lite_deploy', 'Choose Deploy → New deployment → Web app. Execute as Me. Choose Anyone only if approved by IT. If unavailable, stop and contact IT. Lite needs no Drive, email or external request permissions. Stop if Google requests them or warns that the app is unverified.')}</li>
-                  <li>{tx('mailbox.lite_connect', 'Paste the web app URL ending in /exec below and connect. Your admin token is filled in when you copy the script.')}</li>
-                </ol> : <>
+                  <li>{tx('mailbox.lite_connect', 'Paste the web app URL ending in /exec below and connect. Your admin token is filled in when you copy the script.')} {tx('mailbox.lite_workspace_url_note', 'Both standard (/macros/s/…/exec) and Google Workspace (/a/macros/your-domain/s/…/exec) URLs work.')}</li>
+                </ol>
+                <details className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700" data-mailbox-lite-manifest="true">
+                  <summary className="cursor-pointer font-bold text-slate-800">{tx('mailbox.lite_it_manifest_summary', 'Optional for school IT: pin zero OAuth scopes (appsscript.json)')}</summary>
+                  <ul className="mt-2 list-disc ml-4 space-y-1.5 leading-relaxed">
+                    <li>{tx('mailbox.lite_it_manifest_steps', 'In Project Settings, enable Show appsscript.json manifest file. Replace that file with this zero-scope manifest ("oauthScopes": []) and save:')} <button type="button" onClick={() => copyWithFeedback(liteManifest, 'liteManifest', tx('mailbox.lite_manifest_copied', 'Zero-scope Lite manifest copied to clipboard.'))} className={`font-bold text-indigo-700 underline underline-offset-2 ${mbFocusBtn}`}>{tx('mailbox.copy_lite_manifest', 'copy zero-scope manifest')}</button></li>
+                    <li>{tx('mailbox.lite_it_scope_guarantee', 'Mailbox Lite uses only Apps Script CacheService, PropertiesService, LockService, ContentService and Utilities — never DriveApp, Session, GmailApp, FormApp or UrlFetchApp.')}</li>
+                  </ul>
+                </details></> : <>
 <p className="text-xs text-slate-700 mb-2 font-bold">{t('mailbox.one_time_setup_about_3_5') || 'One-time setup (about 3–5 minutes):'}</p>
                 <ol className="text-xs text-slate-600 list-decimal ml-4 space-y-1.5 mb-3">
                   <li>{t('mailbox.sign_into_the') || 'Sign into the'} <b>{t('mailbox.school_managed_google_account') || 'school-managed Google account'}</b> {t('mailbox.that_should_own_the_mailbox_and') || 'that should own the mailbox and confirm this use is allowed by your school or district.'}</li>
@@ -596,6 +605,29 @@ function ClassMailboxSetupView(props) {
             {/* The connect self-test reports VERSION. Redeploying the current
                 script requires owner setup and preserves existing classroom
                 credentials at the same deployment URL. */}
+            {lite && mbConfig && !mbLive && Number(mbConfig.v) > 0 && Number(mbConfig.v) < currentMailboxVersion && (
+              <div className="mb-3 bg-amber-50 border-2 border-amber-200 rounded-xl p-3" data-mailbox-lite-update-notice={mbConfig.v}>
+                <p className="text-xs font-bold text-amber-800 mb-2">{tx('mailbox.lite_update_banner', 'Your Mailbox Lite script is v{current}. Update to v{latest} for the latest security and protocol improvements (your existing Lite admin token and URL stay the same):', { current: mbConfig.v, latest: currentMailboxVersion })}</p>
+                <ol className="list-decimal list-inside text-xs text-amber-900 space-y-1">
+                  <li><button type="button" onClick={copyLite} className={`font-bold underline underline-offset-2 ${mbFocusBtn}`}>{tx('mailbox.lite_copy_update', 'Copy encrypted Lite update')}</button> {tx('mailbox.lite_update_paste', 'and replace Code.gs in your existing Mailbox Lite project.')}</li>
+                  <li>{t('mailbox.deploy_manage_deployments_pencil_icon_version') || 'Deploy → Manage deployments → pencil icon → Version:'} <b>{t('mailbox.new_version') || 'New version'}</b> {t('mailbox.deploy') || '→ Deploy.'}</li>
+                  <li>{tx('mailbox.reconnect_after_update', 'After updating, press “{action}” here again.', { action: connectAction })}</li>
+                </ol>
+                <button
+                  type="button"
+                  disabled={mbBusy}
+                  onClick={() => {
+                    if (typeof setMbUrlInput === 'function' && mbConfig && mbConfig.url && !String(mbUrlInput || '').trim()) {
+                      setMbUrlInput(mbConfig.url);
+                    }
+                    connectMailbox();
+                  }}
+                  className={`mt-2.5 min-h-11 w-full flex items-center justify-center gap-2 text-xs font-bold text-white bg-amber-700 hover:bg-amber-800 rounded-lg p-2 transition-all disabled:opacity-60 ${mbFocusBtn}`}
+                >
+                  {connectLabel}
+                </button>
+              </div>
+            )}
             {!lite && mbConfig && Number(mbConfig.v) > 0 && Number(mbConfig.v) < currentMailboxVersion && (
               <div className="mb-3 bg-amber-50 border-2 border-amber-200 rounded-xl p-3" data-mailbox-update-notice={mbConfig.v}>
                 <p className="text-xs font-bold text-amber-800 mb-2">{t('mailbox.your_mailbox_script_is_v') || 'Your mailbox script is v'}{mbConfig.v}. {Number(mbConfig.v) < 28
@@ -641,6 +673,7 @@ function ClassMailboxSetupView(props) {
               <div>
                 <div className="mb-2 text-xs text-slate-600">
                   <p className="break-all">{t('mailbox.connected_mailbox') || 'Connected mailbox:'} <bdi dir="ltr" className="font-mono">{mbConfig.url}</bdi></p>
+                  {lite && <p className="mt-1 inline-block rounded bg-indigo-100 px-2 py-0.5 font-bold text-indigo-900" data-mailbox-lite-badge="true">{tx('mailbox.lite_connected_badge', 'Mailbox Lite · End-to-end encrypted live sessions · Zero Drive scopes')}</p>}
                   <p className="mt-1 font-semibold text-emerald-700">{t('mailbox.script_v') || 'Script v'}{mbConfig.v || '?'} · {mbConfig.latencyMs || '?'}{t('mailbox.ms_round_trip_security_check_ready') || 'ms round trip · security check ready'}</p>
                 </div>
                 {mbConfig.admin && (
@@ -657,7 +690,9 @@ function ClassMailboxSetupView(props) {
                         <Copy size={15} aria-hidden="true" />
                       </button>
                     </div>
-                    <p className="text-xs text-slate-600 mt-1">{t('mailbox.students_never_receive_this_token_the') || 'Students never receive this token. The QR contains only a one-session join secret.'}</p>
+                    <p className="text-xs text-slate-600 mt-1">{lite
+                      ? tx('mailbox.lite_admin_token_note', 'Students never receive this token. The Lite QR fragment carries the end-to-end encryption class key (never sent to Google). Because Lite has no Drive backup, keep your admin token saved privately or reset admin in Project Settings → Script properties.')
+                      : (t('mailbox.students_never_receive_this_token_the') || 'Students never receive this token. The QR contains only a one-session join secret.')}</p>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {confirmRotateToken ? (
                         <>

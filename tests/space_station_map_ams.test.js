@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { parseExpressionAt } from 'acorn';
+import { indexOfOrThrow } from './helpers/anchored_slice.js';
 
 // Product functions always come from the shipped source. Historical truss
 // digests below are fixed evidence, not a fallback implementation.
@@ -164,21 +165,18 @@ describe('AMS uniform-field teaching track', () => {
   });
 });
 
-const modules = runInNewContext(expression(source.indexOf('[', source.indexOf('  var MODULES ='))), { ISS_TRUSS_Y: .9 });
-const assemblyStart = source.lastIndexOf('          var station =', source.indexOf('MODULES.forEach(function (m)'));
-const assemblyEnd = source.indexOf('          // Shared cell and insulation atlases', assemblyStart);
+const modules = runInNewContext(expression(indexOfOrThrow(source, '[', { from: indexOfOrThrow(source, '  var MODULES =', { file: 'stem_lab/stem_tool_spacestation.js' }), file: 'stem_lab/stem_tool_spacestation.js' })), { ISS_TRUSS_Y: .9 });
+const assemblyStart = source.lastIndexOf('          var station =', indexOfOrThrow(source, 'MODULES.forEach(function (m)', { file: 'stem_lab/stem_tool_spacestation.js' }));
+const assemblyEnd = indexOfOrThrow(source, '          // Shared cell and insulation atlases', { from: assemblyStart, file: 'stem_lab/stem_tool_spacestation.js' });
 if (assemblyStart < 0 || assemblyEnd < assemblyStart) throw new Error('Station module assembly block missing');
 const assembly = source.slice(assemblyStart, assemblyEnd);
-const fitStart = source.indexOf('cv._issFitCamera = function');
-const fitFunction = expression(source.indexOf('function', fitStart));
+const fitStart = indexOfOrThrow(source, 'cv._issFitCamera = function', { file: 'stem_lab/stem_tool_spacestation.js' });
+const fitFunction = expression(indexOfOrThrow(source, 'function', { from: fitStart, file: 'stem_lab/stem_tool_spacestation.js' }));
 const cameraFit = new Function(namedFunction('issFlightNumber') + '\n' + namedFunction('issMapCameraFit') + '\nreturn issMapCameraFit;')();
-const updateStart = source.indexOf('            var lampOn =', assemblyEnd);
-const updateEnd = source.indexOf('            if (curSel)', updateStart);
-const cleanupStart = source.indexOf('var geometries = new Set()', assemblyEnd);
-const cleanupEnd = source.indexOf('renderer.dispose();', cleanupStart) + 'renderer.dispose();'.length;
-if (updateStart < 0 || updateEnd < updateStart || cleanupStart < 0 || cleanupEnd < cleanupStart) {
-  throw new Error('Station detail update or resource cleanup block missing');
-}
+const updateStart = indexOfOrThrow(source, '            var lampOn =', { from: assemblyEnd, file: 'stem_lab/stem_tool_spacestation.js' });
+const updateEnd = indexOfOrThrow(source, '            if (curSel)', { from: updateStart, file: 'stem_lab/stem_tool_spacestation.js' });
+const cleanupStart = indexOfOrThrow(source, 'var geometries = new Set()', { from: assemblyEnd, file: 'stem_lab/stem_tool_spacestation.js' });
+const cleanupEnd = indexOfOrThrow(source, 'renderer.dispose();', { from: cleanupStart, file: 'stem_lab/stem_tool_spacestation.js' }) + 'renderer.dispose();'.length;
 function stationFixture() {
   const context = {
     THREE, MODULES: modules, ISS_TRUSS_Y: .9, scene: new THREE.Scene(),

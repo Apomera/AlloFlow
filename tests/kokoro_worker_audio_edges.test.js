@@ -15,6 +15,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const read = (p) => readFileSync(resolve(process.cwd(), p), 'utf8');
 const LOADER = read('kokoro_tts_loader.js');
@@ -22,8 +23,7 @@ const LOADER = read('kokoro_tts_loader.js');
 /** Pull the worker body out of the template literal it is defined in. */
 function workerBody(src) {
   const marker = 'const WORKER_SOURCE = `';
-  const start = src.indexOf(marker);
-  if (start < 0) throw new Error('WORKER_SOURCE not found — did the loader change shape?');
+  const start = indexOfOrThrow(src, marker, { file: 'kokoro_tts_loader.js' });
   const open = start + marker.length - 1;
   let i = open + 1;
   while (i < src.length) {
@@ -122,7 +122,7 @@ describe('the tail probe measures what it claims to', () => {
   const HTML = read('dev-tools/kokoro_tail_probe.html');
   // From the constants, so TAIL_MS is the probe's real value and not a copy
   // that can drift away from it.
-  const slice = HTML.slice(HTML.indexOf('const SR_FALLBACK'), HTML.indexOf('function drawTail'));
+  const slice = sliceBetween(HTML, 'const SR_FALLBACK', 'function drawTail', { file: 'dev-tools/kokoro_tail_probe.html' });
   // eslint-disable-next-line no-new-func
   const { measure } = new Function(`${slice}\nreturn { measure };`)();
 
@@ -173,10 +173,7 @@ describe('the tail probe measures what it claims to', () => {
 describe('the worker sentence splitter', () => {
   const cooked = () => {
     const body = workerBody(LOADER);
-    const start = body.indexOf('function splitSentences');
-    const end = body.indexOf('\n        }', start);
-    if (start < 0 || end < 0) throw new Error('splitSentences not found in the worker body');
-    const raw = body.slice(start, end + 10);
+    const raw = sliceBetween(body, 'function splitSentences', '\n        }', { file: 'kokoro_tts_loader.js', includeEnd: true });
     // eslint-disable-next-line no-new-func
     const source = new Function('return `' + raw + '`;')();
     // eslint-disable-next-line no-new-func

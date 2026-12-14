@@ -2,16 +2,16 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
+import { sliceBetween, indexOfOrThrow } from './helpers/anchored_slice.js';
 const require=createRequire(import.meta.url),THREE=require('../vendor/three-r128/three.min.js');
 const source=readFileSync('stem_lab/stem_tool_geometryworld.js','utf8');
 const fixtureSource=readFileSync('tests/geometry_world_placement_transaction.test.js','utf8');
 let makeShape,helpers,api,fixtures;
 beforeAll(()=>{
   window.THREE=THREE;
-  makeShape=new Function(source.slice(source.indexOf('  function createShapeGeometry('),source.indexOf('  // Format fractional volume for display'))+';return createShapeGeometry;')();
-  const start=fixtureSource.indexOf('function engineFunction('),end=fixtureSource.indexOf("describe('placement rejects",start);
-  if(start<0||end<0)throw new Error('Actual transaction fixture not found');
-  helpers=new Function('THREE','source','makeShape','vi',fixtureSource.slice(start,end)+';return {fixture,seed,hitFace};')(THREE,source,makeShape,vi);
+  makeShape=new Function(sliceBetween(source,'  function createShapeGeometry(','  // Format fractional volume for display',{file:'stem_lab/stem_tool_geometryworld.js',label:'createShapeGeometry'})+';return createShapeGeometry;')();
+  const fixtureBody=sliceBetween(fixtureSource,'function engineFunction(',"describe('placement rejects",{file:'tests/geometry_world_placement_transaction.test.js',label:'placement transaction fixture'});
+  helpers=new Function('THREE','source','makeShape','vi',fixtureBody+';return {fixture,seed,hitFace};')(THREE,source,makeShape,vi);
   window.StemLab={_registry:{geometryWorld:{aliases:[],render(){return null;}}}};
   if(!document.getElementById('allo-geometryworld-builder-css')){const style=document.createElement('style');style.id='allo-geometryworld-builder-css';document.head.appendChild(style);}
   new Function(readFileSync('stem_lab/stem_tool_geometryworld_builder.js','utf8'))();api=window.StemLab.geometryWorldBuilderPure;
@@ -111,8 +111,8 @@ describe('shape-accurate hover using actual core placement and preview handlers'
   it('the real teardown disposes owned overlays once and releases its source cache',()=>{
     const f=fixture(),e=f.engine;e.updateGhostPreview();const fill=e._hoverGlowMesh,edge=e._highlightMesh,fillDisposed=vi.fn(),edgeDisposed=vi.fn(),targetDisposed=vi.fn();
     fill.geometry.addEventListener('dispose',fillDisposed);edge.geometry.addEventListener('dispose',edgeDisposed);f.target.geometry.addEventListener('dispose',targetDisposed);
-    const start=source.indexOf('          if (engine._highlightMesh) { engine.scene.remove',source.indexOf('// Dispose ghost mesh + highlight mesh'));
-    const end=source.indexOf('          // Dispose dimension lines',start);if(start<0||end<0)throw new Error('Preview cleanup source not found');new Function('engine',source.slice(start,end))(e);
+    const disposeAnchor=indexOfOrThrow(source,'// Dispose ghost mesh + highlight mesh',{file:'stem_lab/stem_tool_geometryworld.js',label:'preview cleanup comment'});
+    const cleanupSource=sliceBetween(source.slice(disposeAnchor),'          if (engine._highlightMesh) { engine.scene.remove','          // Dispose dimension lines',{file:'stem_lab/stem_tool_geometryworld.js',label:'preview cleanup'});new Function('engine',cleanupSource)(e);
     expect(fill.parent).toBeNull();expect(edge.parent).toBeNull();expect(fillDisposed).toHaveBeenCalledOnce();expect(edgeDisposed).toHaveBeenCalledOnce();expect(targetDisposed).not.toHaveBeenCalled();expect(e._hoverGeometryState).toBeNull();
   });
 });

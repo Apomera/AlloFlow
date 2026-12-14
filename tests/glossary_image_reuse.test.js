@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const source = readFileSync('generate_dispatcher_source.jsx', 'utf8');
-const factoryCode = source.slice(source.indexOf('function createGlossaryImageReuseCache('), source.indexOf('const glossaryImageReuseCache ='));
+const factoryCode = sliceBetween(source, 'function createGlossaryImageReuseCache(', 'const glossaryImageReuseCache =');
 const createCache = new Function(factoryCode + '; return createGlossaryImageReuseCache;')();
 const context = { sourceText: 'Plants capture sunlight to make food.', style: 'Watercolor', autoRemoveWords: true, imageProvider: 'test', imageModel: 'v1' };
 const leaf = { term: 'Leaf', def: 'A plant part that captures light.' };
@@ -86,22 +87,17 @@ describe('glossary illustration reuse', () => {
   });
 });
 
-const branch = source.slice(source.indexOf("      if (type === 'glossary') {"), source.indexOf(" else if (type === 'simplified') {", source.indexOf("      if (type === 'glossary') {")));
+const branch = sliceBetween(source, "      if (type === 'glossary') {", " else if (type === 'simplified') {");
 // Module-level reviver the branch passes to JSON.parse (a missing name there is swallowed by the branch's own parse catch).
-const reviverFrom = source.indexOf('const _GD_SAFE_JSON_REVIVER = ');
-if (reviverFrom < 0) throw new Error('generate_dispatcher_source.jsx: _GD_SAFE_JSON_REVIVER definition was not found');
-const reviverLine = source.slice(reviverFrom, source.indexOf('\n', reviverFrom));
+const reviverFrom = indexOfOrThrow(source, 'const _GD_SAFE_JSON_REVIVER = ', { file: 'generate_dispatcher_source.jsx' });
+const reviverLine = source.slice(reviverFrom, indexOfOrThrow(source, '\n', { from: reviverFrom, file: 'generate_dispatcher_source.jsx' }));
 const runBranch = new Function('deps', 'glossaryImageReuseCache', 'return (async () => { ' + reviverLine + '\nwith (deps) { let content, metaInfo, glossaryLanguagePlan; ' + branch + '; return content; } })();');
 // The branch now shares the module-level glossary normalizer with the local path.
-const normalizerStart = source.indexOf('const _unwrapGeneratedList =');
-const normalizeGlossaryTerms = normalizerStart < 0 ? undefined
-  : new Function(source.slice(normalizerStart, source.indexOf('const normalizeFaqItems =', normalizerStart)) + '; return normalizeGlossaryTerms;')();
-const languageHelpers = new Function(source.slice(source.indexOf('const _generationLanguageName ='), source.indexOf('// A resource with nothing to use;')) + '; return { resolveGlossaryLanguagePlan, stampNativeGlossaryTerms, buildNativeGlossaryPrompt, GLOSSARY_IN_TEXT_RULES, _generationLanguageName, _isEnglishLanguageName };')();
+const normalizeGlossaryTerms = new Function(sliceBetween(source, 'const _unwrapGeneratedList =', 'const normalizeFaqItems =', { file: 'generate_dispatcher_source.jsx' }) + '; return normalizeGlossaryTerms;')();
+const languageHelpers = new Function(sliceBetween(source, 'const _generationLanguageName =', '// A resource with nothing to use;') + '; return { resolveGlossaryLanguagePlan, stampNativeGlossaryTerms, buildNativeGlossaryPrompt, GLOSSARY_IN_TEXT_RULES, _generationLanguageName, _isEnglishLanguageName };')();
 // The branch's last step (quote language) reads handleGenerate's source-resolution locals. Resolve the typed source
 // with the real module-level resolveGenerationSource and derive the locals the way handleGenerate does.
-const resolverStart = source.indexOf('function _realUnitId(value) {'), resolverEnd = source.indexOf('function _aiDocumentNoticeStart(text) {', resolverStart);
-if (resolverStart < 0 || resolverEnd < 0) throw new Error('generate_dispatcher_source.jsx: resolveGenerationSource definition was not found');
-const resolveGenerationSource = new Function(source.slice(resolverStart, resolverEnd) + '; return resolveGenerationSource;')();
+const resolveGenerationSource = new Function(sliceBetween(source, 'function _realUnitId(value) {', 'function _aiDocumentNoticeStart(text) {', { file: 'generate_dispatcher_source.jsx' }) + '; return resolveGenerationSource;')();
 function sourceLocals(text) {
   const _selectedSource = resolveGenerationSource({ type: 'glossary', textOverride: text, inputText: '', history: [], config: {} });
   return { _selectedSource, _sourceSnapshot: _selectedSource.sourceSnapshot || null,

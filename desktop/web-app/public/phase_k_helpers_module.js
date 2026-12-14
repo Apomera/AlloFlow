@@ -523,7 +523,7 @@ const _pkExplainDeviceProvider = (runtime, voice, addToast, t) => {
   runtime.deviceProviderNoticeVoice = voice;
   if (typeof addToast === "function") addToast(typeof t === "function" && t("header.kokoro_browser_provider") || "The speech provider is set to Device voice. Read-aloud will use the device voice. Choose Auto or Local in speech provider settings to hear Kokoro.", "info");
 };
-const sanitizeTtsText = (text) => String(text || "").replace(/\[([^\]]+)\]\([^\)]+\)/g, "$1").replace(/\[?\u207D[\u2070\u00B9\u00B2\u00B3\u2074-\u2079]+\u207E\]?/g, "").replace(/\[Source\s+\d+\]/gi, "").replace(/\[\d+\]/g, "").replace(/^#{1,6}\s+/gm, "").replace(/\*\*/g, "").replace(/\*/g, "").replace(/__|_/g, "").replace(/~~/g, "").replace(/`/g, "").replace(/^>\s?/gm, "").replace(/^[-*+]\s/gm, "").replace(/^\d+\.\s/gm, "").replace(/\s+/g, " ").trim();
+const sanitizeTtsText = (text) => String(text || "").replace(/[ \t]*\[([^\]]+)\]\((?:[^()\n]|\([^()\n]*\))+\)/g, (m, label) => /^\u207D[\u2070\u00B9\u00B2\u00B3\u2074-\u2079]+\u207E$/.test(label) ? "" : m.startsWith(" ") || m.startsWith("	") ? " " + label : label).replace(/[ \t]*\[?\u207D[\u2070\u00B9\u00B2\u00B3\u2074-\u2079]+\u207E\]?/g, "").replace(/[ \t]*\[[ \t]*(?:(?:Sources?[ \t]*[:#]?|evidence-)[ \t]*\d{1,3}(?:[ \t]*(?:,|;|and|&|[-–—])[ \t]*(?:(?:Sources?[ \t]*[:#]?|evidence-)[ \t]*)?#?\d{1,3})*|Your[ \t]+document[ \t]+\d+|(?:the[ \t]+)?Research[ \t]+Brief)[ \t]*\]|[ \t]*\([ \t]*(?:(?:Sources?[ \t]*[:#]?|evidence-)[ \t]*\d{1,3}(?:[ \t]*(?:,|;|and|&|[-–—])[ \t]*(?:(?:Sources?[ \t]*[:#]?|evidence-)[ \t]*)?#?\d{1,3})*|(?:the[ \t]+)?Research[ \t]+Brief)[ \t]*\)/gi, "").replace(/[ \t]*\[\d{1,3}(?:[ \t]*(?:,|;|and|[-–—])[ \t]*\d{1,3})*\]/gi, "").replace(/^#{1,6}\s+/gm, "").replace(/\*\*/g, "").replace(/\*/g, "").replace(/__|_/g, "").replace(/~~/g, "").replace(/`/g, "").replace(/^>\s?/gm, "").replace(/^[-*+]\s/gm, "").replace(/^\d+\.\s/gm, "").replace(/\s+/g, " ").trim();
 const createReadAloudDescriptors = (units, options = {}) => {
   const counts = options.occurrenceByText instanceof Map ? options.occurrenceByText : /* @__PURE__ */ new Map();
   const scope = String(options.scope || "body");
@@ -2801,7 +2801,7 @@ const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) =
     }
   };
   const linkLabel = (value) => value.replace(/\\([\\\[\]])/g, (match) => match.slice(1)).replace(/&(?:lt|gt|amp);/g, (entity) => ({ "&lt;": "<", "&gt;": ">", "&amp;": "&" })[entity]);
-  const parts = text.split(/(\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$\$[\s\S]+?\$\$|\$[^\$]+?\$|\[(?:\\.|[^\]\\])*\]\((?:\\.|[^)\\])*\)|https?:\/\/[^\s"']+(?<![.,;)])|`[^`]*`|\*\*.*?\*\*|\*.*?\*|==.*?==)/g);
+  const parts = text.split(/(\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$\$[\s\S]+?\$\$|\$[^\$]+?\$|\[(?:\\.|[^\]\\])*\]\((?:\\.|[^()\\]|\([^()\\]*\))*\)|https?:\/\/[^\s"']+(?<![.,;)])|`[^`]*`|\*\*.*?\*\*|\*.*?\*|==.*?==)/g);
   return parts.map((part, pIdx) => {
     if (part.startsWith("$") && part.endsWith("$") || part.startsWith("\\(") && part.endsWith("\\)") || part.startsWith("\\[") && part.endsWith("\\]")) {
       return /* @__PURE__ */ React.createElement(React.Fragment, { key: pIdx }, /* @__PURE__ */ React.createElement(MathSymbol, { text: part }));
@@ -5168,7 +5168,9 @@ function _verificationUrl(uri) {
   if (typeof uri !== "string" || !/^https?:\/\//i.test(uri) || /[\s<>]/.test(uri)) return "";
   try {
     const url = new URL(uri);
-    return url.username || url.password ? "" : url.href;
+    if (url.username || url.password) return "";
+    url.pathname = url.pathname.replace(/%28/gi, "(").replace(/%29/gi, ")");
+    return url.href;
   } catch (_) {
     return "";
   }
@@ -5190,11 +5192,20 @@ function _globalVerificationMarkers(raw, metadata, textParts, globalSources, sou
   while (raw.includes(tag)) tag += "\uE000";
   const grounding = window.AlloModules?.TextPipelineHelpers?.processGrounding;
   const marked = grounded && grounding ? grounding(raw, metadata, "Links Only", false, false, textParts, (index) => localToGlobal.has(index) ? tag + localToGlobal.get(index) + tag : "") : raw;
-  const cleaned = marked.replace(/(`+)([^`]*?)\1|(!?)\[([^\]\n]+)\](?:\(([^)\n]*)\))?/g, (match, code, literal, image, label, destination, offset) => {
+  const cleaned = marked.replace(/(`+)([^`]*?)\1|(!?)\[([^\]\n]+)\](?:\(((?:[^()\n]|\([^()\n]*\))*)\))?|\([ \t]*(Sources?[ \t]*[:#]?[ \t]*\d+(?:[ \t]*(?:,|;|and|&)[ \t]*(?:Sources?[ \t]*[:#]?[ \t]*)?\d+)*)[ \t]*\)/gi, (match, code, literal, image, label, destination, parenSources, offset) => {
     if (code) return match;
+    if (parenSources !== void 0) {
+      if (grounded || !chunks.length) return "";
+      const ids2 = /* @__PURE__ */ new Set();
+      for (const token of parenSources.match(/\d+/g) || []) {
+        const index = Number(token) - 1, id = localToGlobal.get(index);
+        if (id) ids2.add(id);
+      }
+      return [...ids2].map((id) => "[" + id + "]").join(" ");
+    }
     const digits = label.replace(/[⁽⁾]/g, "").replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (digit) => "\u2070\xB9\xB2\xB3\u2074\u2075\u2076\u2077\u2078\u2079".indexOf(digit));
-    const numbered = /^(?:Source\s+)?\d+(?:\s*,\s*(?:Source\s+)?\d+)*$/i.test(digits);
-    if (!numbered && !/^\s*(?:Source\s+)?\d/i.test(digits)) {
+    const numbered = /^(?:Sources?\s*[:#]?\s*)?\d+(?:\s*(?:,|;|and|&)\s*(?:Sources?\s*[:#]?\s*)?\d+)*$/i.test(digits);
+    if (!numbered && !/^\s*(?:Sources?\s*[:#]?\s*)?\d/i.test(digits)) {
       if (destination === void 0) return match;
       const id = !grounded && !image && sourceUrlToIndexMap.get(_verificationUrl(destination));
       return id && [...localToGlobal.values()].includes(id) ? label + " [" + id + "]" : label;
@@ -5242,9 +5253,9 @@ Text:
               "${chunks[i]}",
               Task:
               1. Identify specific factual claims (dates, names, statistics).
-              2. Cross-reference them with reliable sources via Google Search.
+              2. Cross-reference them with reliable web sources (using Google Search or the numbered UNTRUSTED WEB EVIDENCE JSON if provided at the start of this prompt).
               3. ONLY if you find actual errors, myths, or outdated information, include a "**Discrepancies**" section listing each specific error with the correction.
-              4. List key "**Verified Facts**" - the confirmed accurate facts from the text.
+              4. List key "**Verified Facts**" - the confirmed accurate facts from the text. When UNTRUSTED WEB EVIDENCE JSON with sourceId entries is provided, place [Source N] inline right after each supported fact or correction.
               IMPORTANT RULES:
               - Do NOT include a Discrepancies section if no genuine errors were found.
               - Do NOT write "No discrepancies found" or similar - simply omit the section entirely.
@@ -5721,8 +5732,9 @@ const collectKaraokeResourceParts = (resource, options = {}) => {
     return parts;
   }
   if (type === "analysis") {
-    const passage = typeof options.passageText === "string" ? options.passageText : typeof d.originalText === "string" ? d.originalText : typeof d.sourceText === "string" ? d.sourceText : "";
-    String(passage || "").split(/\n{2,}/).map((s) => s.trim()).filter(Boolean).forEach((para, pi) => {
+    const rawPassage = typeof options.passageText === "string" ? options.passageText : typeof d.originalText === "string" ? d.originalText : typeof d.sourceText === "string" ? d.sourceText : "";
+    const passage = String(rawPassage || "").replace(/\r?\n*^[ \t]*#{1,6}[ \t]+(?:Source[ \t]+Text[ \t]+References|Accuracy[ \t]+Check[ \t]+References|Verified[ \t]+Sources|Additional[ \t]+sources[ \t]+found|Your[ \t]+Document[ \t]+References|Research[ \t]+Review|References|Works[ \t]+Cited|Bibliography)[ \t]*:?[ \t]*[\s\S]*$/mi, "").replace(/\r?\n*^[ \t]*---+[ \t]*\r?\n+\*About this document:[\s\S]*$/mi, "");
+    passage.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean).forEach((para, pi) => {
       push("analysis/para/" + pi, para, "para:" + pi, "Paragraph " + (pi + 1));
     });
     return parts;

@@ -1,24 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
-const readEvaluationSource = () => fs.readFileSync(path.join(process.cwd(), 'educator_evaluation_source.jsx'), 'utf8').replace(/\r\n/g, '\n');
+const FILE = 'educator_evaluation_source.jsx';
+const readEvaluationSource = () => fs.readFileSync(path.join(process.cwd(), FILE), 'utf8').replace(/\r\n/g, '\n');
 const readAppsScriptBuilder = () => fs.readFileSync(path.join(process.cwd(), '_build_educator_evaluation_apps_script.js'), 'utf8');
 
 const evaluateSourceFunction = (source, name) => {
-  const start = source.indexOf(`function ${name}(`);
-  expect(start, `${name} should exist in educator_evaluation_source.jsx`).toBeGreaterThanOrEqual(0);
-  const end = source.indexOf('\n\nfunction ', start + 1);
-  const declaration = source.slice(start, end < 0 ? source.length : end);
+  const declaration = sliceBetween(source, `function ${name}(`, '\n\nfunction ', { file: FILE, label: name });
   return Function(`"use strict"; ${declaration}; return ${name};`)();
 };
 
 const readAsyncHandler = (source, name) => {
-  const start = source.indexOf(`  const ${name} = async `);
-  expect(start, `${name} should exist in educator_evaluation_source.jsx`).toBeGreaterThanOrEqual(0);
-  const end = source.indexOf('\n  const ', start + 1);
-  expect(end, `${name} should be followed by another component handler or value`).toBeGreaterThan(start);
-  return source.slice(start, end);
+  return sliceBetween(source, `  const ${name} = async `, '\n  const ', { file: FILE, label: name });
 };
 
 describe('educator evaluation operations UX hardening', () => {
@@ -124,7 +119,7 @@ describe('educator evaluation operations UX hardening', () => {
       expect(handler, `${name} must clear an incomplete review`).toContain('review: null');
     });
 
-    const scheduleFailure = readAsyncHandler(source, 'confirmSchedule').slice(readAsyncHandler(source, 'confirmSchedule').indexOf('catch (error)'));
+    const scheduleFailure = sliceBetween(readAsyncHandler(source, 'confirmSchedule'), 'catch (error)', null, { file: FILE, label: 'confirmSchedule catch' });
     expect(scheduleFailure).toContain("status: 'unconfirmed'");
     expect(scheduleFailure).toContain('review: null');
     expect(scheduleFailure).toContain('setScheduleAck(false)');
@@ -135,7 +130,7 @@ describe('educator evaluation operations UX hardening', () => {
       ['createRehearsal', 'restore_rehearsal', 'setRehearsalAck(false)', 'setRehearsalAck(true)', "aeRecoverableArtifactOutcomeMessage('Restore rehearsal candidate', error)"],
     ].forEach(([name, kind, clearedAcknowledgement, retainedAcknowledgement, message]) => {
       const handler = readAsyncHandler(source, name);
-      const failurePath = handler.slice(handler.indexOf('catch (error)'));
+      const failurePath = sliceBetween(handler, 'catch (error)', null, { file: FILE, label: `${name} catch` });
       expect(handler, `${name} should keep exact recovery available after a confirmed artifact returns with audit recovery pending`).toContain('const recoveryPending = aeOperationRecoveryPending(response)');
       expect(handler, `${name} should retain the reviewed token until the artifact journal is fully complete`).toContain("status: recoveryPending ? 'unconfirmed' : 'completed'");
       expect(handler, `${name} should capture whether this is an exact-recovery attempt before changing state`).toContain("const startedFromUnconfirmed = ");

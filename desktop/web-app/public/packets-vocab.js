@@ -802,6 +802,8 @@
     };
     addBtn.addEventListener('click', commit);
     inp.addEventListener('keydown', function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return;
+      if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (ev.key === 'Enter') {
         ev.preventDefault();
         commit();
@@ -1840,7 +1842,9 @@
     cropTab.addEventListener('click', function () { selectTab('crop'); });
 
     var onKeyDown = function (ev) {
+      if (ev.isComposing || ev.keyCode === 229) return;
       if (ev.key === 'Escape') {
+        if (ev.repeat) return;
         ev.preventDefault();
         closeModal(true);
         return;
@@ -2216,6 +2220,7 @@
       var hasVocabScript = !!(window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabDiScript === 'function');
       $('print-vocab-di-script').hidden = state.mode === 'check' || !built || !hasVocabScript;
     }
+    syncVocabPreteachLinks();
     if ($('f-check-read-aloud')) {
       $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
       if ($('f-check-read-aloud').parentNode) $('f-check-read-aloud').parentNode.classList.toggle('is-on', !!state.allowReadAloudInCheck);
@@ -2259,6 +2264,7 @@
     show('week-prior-fold', false);
     show('send-to-playlist', false);
     show('print-vocab-di-script', false);
+    if ($('vocab-preteach-links')) $('vocab-preteach-links').hidden = true;
     show('worksheet-audio', false);
     show('after-save', false);
     show('build-problem', false);
@@ -2759,10 +2765,98 @@
     show('week-prior-fold', canWeek);
     show('send-to-playlist', !!(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.sendToPlaylist === 'function'));
     show('print-vocab-di-script', !!(state.mode !== 'check' && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabDiScript === 'function'));
+    syncVocabPreteachLinks();
     show('worksheet-audio', !!(clips.length && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabAudio === 'function'));
     setText('making-said', 'The file is ready: ' + count(total, 'question') + ', ' + fileSize(built.bytes) + '.');
     drawBatch();
     openPendingVocabScript();
+  }
+  function syncVocabPreteachLinks() {
+    var anchor = $('print-vocab-di-script');
+    if (!anchor || !anchor.parentNode) return;
+    var bar = $('vocab-preteach-links');
+    var isPractice = !!(state && state.mode !== 'check' && built);
+    var words = [];
+    var quizEntries = [];
+    var seen = Object.create(null);
+    if (isPractice) {
+      var ws = typeof getVocabScriptState === 'function' ? getVocabScriptState() : null;
+      var entries = ws && Array.isArray(ws.entries) ? ws.entries : [];
+      entries.forEach(function (it) {
+        var clean = String((it && it.word) || '').trim().replace(/\s+/g, ' ');
+        var low = clean.toLowerCase();
+        if (!clean || !/^[A-Za-z][A-Za-z' -]{1,30}$/.test(clean) || seen[low] || words.length >= 16) return;
+        seen[low] = true;
+        words.push(clean);
+        var defTxt = String((it && (it.meaning || it.definition || it.def)) || '').replace(/\|/g, '-').replace(/\s+/g, ' ').trim().slice(0, 140);
+        if (defTxt) quizEntries.push({ word: clean, def: defTxt });
+      });
+    }
+    if (!isPractice || !words.length) {
+      if (bar) bar.hidden = true;
+      return;
+    }
+    if (!bar) {
+      bar = el('span', 'vocab-preteach-links no-print');
+      bar.id = 'vocab-preteach-links';
+      bar.setAttribute('data-vocab-preteach', '1');
+      if (anchor.nextSibling) anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+      else anchor.parentNode.appendChild(bar);
+    }
+    bar.hidden = false;
+    bar.textContent = '';
+    var mkLink = function (label, href, attr) {
+      var a = el('a', 'btn btn-small', label);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute(attr, '1');
+      return a;
+    };
+    bar.appendChild(mkLink('Teach vocab live on screen', 'packets-vocab-teach.html#words=' + encodeURIComponent(words.join(',')), 'data-vocab-preteach-live'));
+    bar.appendChild(mkLink('Word-Card DI drill', 'packets-present-export.html#words=' + encodeURIComponent(words.join(',')) + '&script=1', 'data-vocab-preteach-cards'));
+    var singleWords = words.filter(function (wTxt) { return /^[A-Za-z][A-Za-z'-]{1,23}$/.test(wTxt); }).slice(0, 12);
+    var rawL1 = (state && Array.isArray(state.homeLanguages) && state.homeLanguages.length === 1) ? String(state.homeLanguages[0] || '').trim().toLowerCase() : '';
+    var l1Part = rawL1 && rawL1 !== 'en' && /^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(rawL1) ? ('&l1=' + encodeURIComponent(rawL1)) : '';
+    if (singleWords.length) {
+      bar.appendChild(mkLink('Teach & blend words', 'packets-make.html#rehearse=' + encodeURIComponent(singleWords.join(',')) + l1Part + '&teach=words', 'data-vocab-preteach-blend'));
+      if (singleWords.some(function (wTxt) { return wTxt.length >= 6; })) {
+        bar.appendChild(mkLink('Peel morphemes live', 'packets-morphology-teach.html#words=' + encodeURIComponent(singleWords.join(',')), 'data-vocab-preteach-morphology'));
+      }
+    }
+    if (singleWords.length >= 2) {
+      bar.appendChild(mkLink('Quick Naming DI script', 'packets-symbol-runner.html#rehearse=' + encodeURIComponent(singleWords.join(',')) + '&script=1', 'data-vocab-preteach-qn'));
+    }
+    var vLbTitle = String((state && state.title) || 'Vocabulary DI Lesson Block').replace(/\|/g, '-').slice(0, 90);
+    var vLbSteps = [
+      '6 | Explicit Vocabulary Teaching | vocab | Say & see -> partner talk -> 3s meaning check',
+      '5 | Morpheme & Word-Part Peel | morphology | Connect prefixes, roots, and suffixes',
+      '4 | Sentence Application | sentence | Use target words in complete oral & written sentences'
+    ];
+    var vLbHref = 'packets-lesson-block.html#title=' + encodeURIComponent(vLbTitle) + '&steps=' + encodeURIComponent(vLbSteps.join('\n'))
+      + (singleWords.length ? ('&words=' + encodeURIComponent(singleWords.join(','))) : '');
+    bar.appendChild(mkLink('Launch Vocab Lesson Block', vLbHref, 'data-vocab-preteach-lesson-block'));
+    if (quizEntries.length >= 2) {
+      var fallbackDefs = [
+        'a tool used only to measure temperature',
+        'moving backwards without stopping',
+        'an object made completely out of glass'
+      ];
+      var qLines = quizEntries.slice(0, 12).map(function (entry, idx) {
+        var dists = [];
+        for (var j = 1; j < quizEntries.length && dists.length < 3; j++) {
+          var cand = quizEntries[(idx + j) % quizEntries.length].def;
+          if (cand && cand.toLowerCase() !== entry.def.toLowerCase() && dists.indexOf(cand) < 0) dists.push(cand);
+        }
+        for (var fk = 0; fk < fallbackDefs.length && dists.length < 3; fk++) {
+          if (dists.indexOf(fallbackDefs[fk]) < 0) dists.push(fallbackDefs[fk]);
+        }
+        return 'What does "' + entry.word + '" mean? | *' + entry.def + ' | ' + dists.join(' | ');
+      }).join('\n');
+      var oqTitle = String((state && state.title) || 'Vocabulary Quick Check').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 100);
+      var oqHref = 'packets-quiz-export.html#form-title=' + encodeURIComponent(oqTitle) + '&form-lines=' + encodeURIComponent(qLines);
+      bar.appendChild(mkLink('Offline / paper quiz', oqHref, 'data-vocab-preteach-offline-quiz'));
+    }
   }
   function download(url, name) {
     var link = doc.createElement('a');

@@ -3,22 +3,19 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 // (wave 6, 2026-11-16) are found where they used to be.
 import { readFileSync } from './helpers/host_source.js';
 import { loadAlloModule } from './setup.js';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 
 const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
-const start = shell.indexOf('  const handleGenerateLessonPlan = async ');
-const end = shell.indexOf('  const _extensionGuideRequests = ', start);
-if (start < 0 || end < 0) throw new Error('Lesson-plan launcher not found');
+const start = indexOfOrThrow(shell, '  const handleGenerateLessonPlan = async ', { file: 'AlloFlowANTI.txt' });
+const end = indexOfOrThrow(shell, '  const _extensionGuideRequests = ', { from: start, file: 'AlloFlowANTI.txt' });
 // Based on's effective choice comes from the host rule (Automatic = the source in use outside a unit).
-const ruleStart = shell.indexOf('  const _alloReadingSourceChoice = () =>');
-if (ruleStart < 0) throw new Error('Based on rule not found');
-const ruleSource = shell.slice(ruleStart, shell.indexOf('\n', ruleStart) + 1);
+const ruleStart = indexOfOrThrow(shell, '  const _alloReadingSourceChoice = () =>', { file: 'AlloFlowANTI.txt' });
+const ruleSource = shell.slice(ruleStart, indexOfOrThrow(shell, '\n', { from: ruleStart, file: 'AlloFlowANTI.txt' }) + 1);
 // The launcher words its "choose a reading" notices as `t(key) || 'English'`. Use the component's
 // own translator, cut from the host and run with no language pack and no registered strings
 // (a key is then undefined, so the English text is what addToast receives).
-const tStart = shell.indexOf('  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {');
-const tEnd = shell.indexOf('  return { t, isTranslating,', tStart);
-if (tStart < 0 || tEnd < 0) throw new Error('Host translator not found');
-const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + shell.slice(tStart, tEnd) + '\nreturn t;')(null, {}, {});
+const hostTSource = sliceBetween(shell, '  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {', '  return { t, isTranslating,', { file: 'AlloFlowANTI.txt' });
+const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; ' + hostTSource + '\nreturn t;')(null, {}, {});
 const createLauncher = new Function('deps', `
   const { _alloAwaitModules, history, inputText, activeUnitId, selectedReadingSourceId,
     requestGenerationSourceChoice, generationSourceChoiceContextRef, addToast, t,
@@ -120,8 +117,8 @@ describe('sidebar lesson-plan source selection', () => {
 });
 
 describe('source choice module loading lifecycle', () => {
-  const start = shell.indexOf('  const handleGenerate = (...args) => ');
-  const end = shell.indexOf('  generationSourceChoiceContextRef.current = ', start);
+  const start = indexOfOrThrow(shell, '  const handleGenerate = (...args) => ');
+  const end = indexOfOrThrow(shell, '  generationSourceChoiceContextRef.current = ', { from: start });
   const createGenerate = new Function('generationSourceChoiceContextRef', '_alloAwaitModules', '_alloRunGenerate',
     shell.slice(start, end) + '; return handleGenerate;');
 

@@ -1,6 +1,7 @@
 import { beforeAll, afterEach, describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { sliceBetween } from './helpers/anchored_slice.js';
 const require = createRequire(import.meta.url);
 const React = require('../desktop/web-app/node_modules/react');
 const { createRoot } = require('../desktop/web-app/node_modules/react-dom/client');
@@ -124,9 +125,8 @@ describe('Assess answer and attempt continuity', () => {
 
   it('rejects a receipt with a different assessment signature', () => {
     const source = readFileSync('view_quiz_source.jsx', 'utf8');
-    const start = source.indexOf('var _QUIZ_DRAFT_STORAGE_PREFIX');
-    const end = source.indexOf('function _quizUseDraftField', start);
-    const helpers = new Function('_quizIsAnswerKeyDisputed', source.slice(start, end) + ';return {_quizDraftNamespace,_quizFinalizeAttempt,_quizReadAttemptReceipt};')(isAnswerKeyDisputed);
+    const draftSource = sliceBetween(source, 'var _QUIZ_DRAFT_STORAGE_PREFIX', 'function _quizUseDraftField', { file: 'view_quiz_source.jsx', label: 'quiz draft helpers' });
+    const helpers = new Function('_quizIsAnswerKeyDisputed', draftSource + ';return {_quizDraftNamespace,_quizFinalizeAttempt,_quizReadAttemptReceipt};')(isAnswerKeyDisputed);
     const namespace = helpers._quizDraftNamespace({ questions: questions() }, '', 'receipt-test');
     helpers._quizFinalizeAttempt(namespace, { signature: 'original-signature' });
     expect(helpers._quizReadAttemptReceipt(namespace, 'revised-signature')).toBeNull();
@@ -136,9 +136,8 @@ describe('Assess answer and attempt continuity', () => {
   it('keeps legacy work available without assigning its ambiguous answers to this resource', async () => {
     const p = props();
     const source = readFileSync('view_quiz_source.jsx', 'utf8');
-    const start = source.indexOf('var _QUIZ_DRAFT_STORAGE_PREFIX');
-    const end = source.indexOf('function _quizUseDraftField', start);
-    const legacyKey = new Function('_quizIsAnswerKeyDisputed', source.slice(start, end) + ';return _quizLegacyDraftNamespace;')(isAnswerKeyDisputed)(p.generatedContent.data, '');
+    const draftSource = sliceBetween(source, 'var _QUIZ_DRAFT_STORAGE_PREFIX', 'function _quizUseDraftField', { file: 'view_quiz_source.jsx', label: 'quiz draft helpers' });
+    const legacyKey = new Function('_quizIsAnswerKeyDisputed', draftSource + ';return _quizLegacyDraftNamespace;')(isAnswerKeyDisputed)(p.generatedContent.data, '');
     localStorage.setItem(legacyKey, JSON.stringify({ version: 1, updatedAt: Date.now(), items: { 'q-0': { response: 'Older saved answer' } } }));
     await render(p);
     expect(host.querySelector('textarea').value).toBe('');

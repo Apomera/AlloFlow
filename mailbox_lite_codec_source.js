@@ -178,13 +178,18 @@
         if (doc === 's' && control(name)) return value;
         if (doc === 's' && name === 'democracy.activeOptions' && Array.isArray(value)) {
             // Reuse the exact sealed option for a vote so the server can still
-            // enforce membership without learning the option text.
-            return Promise.all(value.map(async item => {
-                const result = await box('poll-option', item, read);
-                if (options.size >= 512) options.clear();
-                options.set(read ? result : item, read ? item : result);
-                return result;
-            }));
+            // enforce membership without learning the option text. Evict oldest
+            // entries FIFO instead of clearing mid-batch, so current poll options
+            // are never dropped if the cache hits its 512-entry bound.
+            const pairs = await Promise.all(value.map(async item => [item, await box('poll-option', item, read)]));
+            for (const [item, result] of pairs) {
+                const key = read ? result : item;
+                const val = read ? item : result;
+                if (options.has(key)) options.delete(key);
+                options.set(key, val);
+                while (options.size > 512) options.delete(options.keys().next().value);
+            }
+            return pairs.map(([, result]) => result);
         }
         if (doc === 's' && /^democracy\.votes\.[^.]+$/.test(name)) {
             if (read) return box('poll-option', value, true);

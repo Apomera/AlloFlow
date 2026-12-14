@@ -10,6 +10,7 @@
 //      so translating them would break a campaign saved in another language.
 import { describe, expect, it, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { indexOfOrThrow, sliceBetween } from './helpers/anchored_slice.js';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 
@@ -38,18 +39,19 @@ function grabBalanced(text, startIndex, open, close) {
 
 // The real _wcTBox: the translator box wcWatershedCopy / wcQuizBank / wcVocabCopy read `t` through.
 function tBoxSource() {
-  const at = src.indexOf('function _wcTBox(');
-  if (at < 0) throw new Error('missing function _wcTBox');
-  return src.slice(at, src.indexOf('{', at)) + grabBalanced(src, at, '{', '}') + '\n';
+  const at = indexOfOrThrow(src, 'function _wcTBox(', { file: PATHS[0] });
+  const braceAt = indexOfOrThrow(src, '{', { from: at, file: PATHS[0] });
+  return src.slice(at, braceAt) + grabBalanced(src, at, '{', '}') + '\n';
 }
 
 beforeAll(() => {
   src = readFileSync(resolve(process.cwd(), PATHS[0]), 'utf8');
 
   const grabFn = (name) => {
-    const at = src.indexOf('function ' + name + '(');
+    const at = indexOfOrThrow(src, 'function ' + name + '(', { file: PATHS[0] });
     expect(at, 'missing function ' + name).toBeGreaterThan(-1);
-    return src.slice(at, at + grabBalanced(src, at, '{', '}').length + (src.indexOf('{', at) - at));
+    const braceAt = indexOfOrThrow(src, '{', { from: at, file: PATHS[0] });
+    return src.slice(at, at + grabBalanced(src, at, '{', '}').length + (braceAt - at));
   };
   const arrayAt = src.search(/var\s+MAINE_WATERSHED_COMPONENTS\s*=\s*\[/);
 
@@ -213,13 +215,14 @@ describe('Glossary definitions are translatable', () => {
   let vocab;
 
   beforeAll(() => {
-    const at = src.indexOf('function wcVocabCopy(');
+    const at = indexOfOrThrow(src, 'function wcVocabCopy(', { file: PATHS[0] });
     expect(at, 'missing wcVocabCopy').toBeGreaterThan(-1);
+    const braceAt = indexOfOrThrow(src, '{', { from: at, file: PATHS[0] });
     const body = grabBalanced(src, at, '{', '}');
     const sandbox = { Object };
     vm.createContext(sandbox);
     // Real header (its parameter is what the body hands to _wcTBox) plus the real _wcTBox.
-    vm.runInContext(tBoxSource() + src.slice(at, src.indexOf('{', at)) + body + '; this.__copy = wcVocabCopy;', sandbox);
+    vm.runInContext(tBoxSource() + src.slice(at, braceAt) + body + '; this.__copy = wcVocabCopy;', sandbox);
     vocab = sandbox.__copy;
   });
 
@@ -257,7 +260,7 @@ describe('Steward campaign prose is translatable', () => {
   const count = (text, re) => (text.match(re) || []).length;
 
   it('keys the technique, feedback, cascade and difficulty copy', () => {
-    const body = src.slice(src.indexOf('function wcStewardCopy('), src.indexOf('function applyStewardCopy('));
+    const body = sliceBetween(src, 'function wcStewardCopy(', 'function applyStewardCopy(', { file: PATHS[0] });
     // 28 technique/feedback/cascade/difficulty strings + 20 event strings.
     expect(count(body, /t\('stem\.watercycle\.sw_/g), 'keyed steward strings').toBe(48);
     // A computed key never reaches a language pack.
@@ -292,7 +295,7 @@ describe('Steward campaign prose is translatable', () => {
     const events = constantBlock(src, 'STEWARD_EVENTS', '[', ']');
     expect(count(events, /name:/g), 'event names moved into wcStewardCopy').toBe(0);
     expect(count(events, /desc:/g), 'event descriptions moved into wcStewardCopy').toBe(0);
-    const body = src.slice(src.indexOf('function wcStewardCopy('), src.indexOf('function applyStewardCopy('));
+    const body = sliceBetween(src, 'function wcStewardCopy(', 'function applyStewardCopy(', { file: PATHS[0] });
     expect(count(body, /t\('stem\.watercycle\.sw_ev_/g), 'event strings keyed').toBe(20);
   });
 
@@ -304,7 +307,7 @@ describe('Steward campaign prose is translatable', () => {
 
   it('keeps the {v} placeholder inside the translatable string', () => {
     // Reorderable by a translator; splitting it into concatenation would not be.
-    const body = src.slice(src.indexOf('function wcStewardCopy('), src.indexOf('function applyStewardCopy('));
+    const body = sliceBetween(src, 'function wcStewardCopy(', 'function applyStewardCopy(', { file: PATHS[0] });
     expect(count(body, /\{v\}/g), 'near-miss hints keep their placeholder').toBe(4);
   });
 

@@ -84,10 +84,14 @@
     }
   }
 
+  function cleanCodeName(raw) {
+    var t = String(raw == null ? '' : raw);
+    try { t = (t.normalize ? t.normalize('NFC') : t).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { t = t.replace(/[^\w .-]+/g, ''); }
+    return t.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+  }
+
   function parseLearnerCodes(raw) {
-    var parts = String(raw || '').split(/[\r\n,;]+/).map(function (s) {
-      return s.replace(/[^\w .-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
-    }).filter(Boolean);
+    var parts = String(raw || '').split(/[\r\n,;]+/).map(cleanCodeName).filter(Boolean);
     var out = [];
     for (var i = 0; i < parts.length && out.length < 6; i++) {
       if (out.indexOf(parts[i]) < 0) out.push(parts[i]);
@@ -537,6 +541,20 @@
     }).join('\n');
   }
 
+  function buildDriveFormHandoffHref(title, linesText) {
+    var t = encodeURIComponent(cleanStr(title || 'Place Value Quick Check', 120));
+    var l = encodeURIComponent(String(linesText || '').trim());
+    if (!l || l.length > 12000) return '';
+    return 'packets-drive.html#form-title=' + t + '&form-lines=' + l;
+  }
+
+  function buildOfflineQuizHandoffHref(title, linesText) {
+    var t = encodeURIComponent(cleanStr(title || 'Place Value Exit Ticket', 120));
+    var l = encodeURIComponent(String(linesText || '').trim());
+    if (!l || l.length > 12000) return '';
+    return 'packets-quiz-export.html#form-title=' + t + '&form-lines=' + l;
+  }
+
   function normalizeFirmUpStore(raw) {
     var base = { kind: FIRMUP_KIND, version: 1, moveOnDays: 2, items: {} };
     if (!raw || typeof raw !== 'object') return base;
@@ -570,6 +588,29 @@
       if (p) out.push(p);
     });
     return out;
+  }
+
+  function mergeFirmUpStores(currentStore, incomingStore) {
+    var base = normalizeFirmUpStore(currentStore);
+    var inc = normalizeFirmUpStore(incomingStore);
+    if (incomingStore && typeof incomingStore === 'object' && incomingStore.moveOnDays) base.moveOnDays = inc.moveOnDays;
+    Object.keys(inc.items).forEach(function (k) {
+      var inItem = inc.items[k];
+      if (!base.items[k]) {
+        base.items[k] = inItem;
+      } else {
+        var mergedDays = Array.from(new Set((base.items[k].cleanDays || []).concat(inItem.cleanDays || []))).sort().slice(-5);
+        base.items[k] = Object.assign({}, base.items[k], {
+          cleanDays: mergedDays,
+          active: mergedDays.length >= base.moveOnDays ? false : (base.items[k].active || inItem.active)
+        });
+      }
+    });
+    return base;
+  }
+
+  function exportFirmUpStoreJson(store) {
+    return JSON.stringify(normalizeFirmUpStore(store), null, 2) + '\n';
   }
 
   function applyOutcomesToFirmUp(store, outcomes, opts) {
@@ -776,7 +817,7 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (/^[ \t\r\n]*[=+\-@|]|^[\t\r]/.test(s)) s = "'" + s;
     if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -826,7 +867,7 @@
       });
     });
 
-    return lines.join('\r\n') + '\r\n';
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
   }
 
   function buildPlaceValueWorksheetHtml(problems, opts) {
@@ -885,23 +926,67 @@
     return true;
   }
 
+  function copyTextViaTextarea(doc, text) {
+    if (!doc || !doc.body || typeof doc.execCommand !== 'function') return false;
+    var ta = doc.createElement('textarea');
+    ta.value = String(text == null ? '' : text);
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    ta.style.opacity = '0';
+    var prev = doc.activeElement;
+    doc.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      if (typeof ta.setSelectionRange === 'function') ta.setSelectionRange(0, ta.value.length);
+      ok = !!doc.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    } finally {
+      if (ta.parentNode) ta.parentNode.removeChild(ta);
+      if (prev && typeof prev.focus === 'function') {
+        try { prev.focus(); } catch (_) {}
+      }
+    }
+    return ok;
+  }
+
+  function copyTextOffline(doc, win, text, onOk, onFail) {
+    var payload = String(text == null ? '' : text);
+    var fallback = function () {
+      if (copyTextViaTextarea(doc, payload)) {
+        if (typeof onOk === 'function') onOk();
+      } else if (typeof onFail === 'function') {
+        onFail();
+      }
+    };
+    if (win && win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+      try {
+        var p = win.navigator.clipboard.writeText(payload);
+        if (p && typeof p.then === 'function') {
+          p.then(function () { if (typeof onOk === 'function') onOk(); }, fallback);
+          return;
+        }
+      } catch (_) {}
+    }
+    fallback();
+  }
+
   function copyOrDownloadFormLines(doc, win, linesText, count, statusEl) {
     if (!linesText) {
       if (statusEl) statusEl.textContent = 'Enter at least one problem first.';
       return;
     }
     var doneMsg = 'Copied ' + count + ' auto-graded Google Form questions — paste into Google Drive & Forms Delivery (packets-drive.html) to build a quiz.';
-    if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
-      win.navigator.clipboard.writeText(linesText).then(function () {
-        if (statusEl) statusEl.textContent = doneMsg;
-      }, function () {
-        downloadBlob(doc, win, 'Packets-place-value-form-quiz-' + todayIso() + '.txt', linesText + '\n', 'text/plain;charset=utf-8');
-        if (statusEl) statusEl.textContent = 'Downloaded Google Form quiz lines (.txt) — paste into packets-drive.html.';
-      });
-    } else {
+    copyTextOffline(doc, win, linesText, function () {
+      if (statusEl) statusEl.textContent = doneMsg;
+    }, function () {
       downloadBlob(doc, win, 'Packets-place-value-form-quiz-' + todayIso() + '.txt', linesText + '\n', 'text/plain;charset=utf-8');
       if (statusEl) statusEl.textContent = 'Downloaded Google Form quiz lines (.txt) — paste into packets-drive.html.';
-    }
+    });
   }
 
   function mount(doc, win) {
@@ -1025,9 +1110,9 @@
           $('pv-setup-status').textContent = 'That file is not a Place Value Studio firm-up (.json) file.';
           return;
         }
-        firmUpStore = normalizeFirmUpStore(parsed);
+        firmUpStore = mergeFirmUpStores(firmUpStore, parsed);
         renderFirmUpBanner();
-        $('pv-setup-status').textContent = 'Loaded ' + activeFirmUpEntries(firmUpStore).length + ' waiting firm-up problem(s).';
+        $('pv-setup-status').textContent = 'Merged saved firm-up file (' + activeFirmUpEntries(firmUpStore).length + ' waiting firm-up problem(s)).';
       }, function () { $('pv-setup-status').textContent = 'Could not read that firm-up file.'; });
     });
 
@@ -1042,13 +1127,17 @@
 
     function startWaitTimer() {
       stopWaitTimer();
+      var waitMs = (win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.getStudioWaitMs === 'function')
+        ? win.AlloPacketFamilyNote.getStudioWaitMs(doc, 5000) : 5000;
+      if (waitMs <= 0) { $('pv-wait-wrap').hidden = true; return; }
       var start = Date.now();
       $('pv-wait-wrap').hidden = false;
+      $('pv-wait-bar').max = waitMs;
       $('pv-wait-bar').value = 0;
       waitTimer = setInterval(function () {
-        var elapsed = Math.min(5000, Date.now() - start);
+        var elapsed = Math.min(waitMs, Date.now() - start);
         $('pv-wait-bar').value = elapsed;
-        if (elapsed >= 5000) { clearInterval(waitTimer); waitTimer = null; }
+        if (elapsed >= waitMs) { clearInterval(waitTimer); waitTimer = null; }
       }, 100);
     }
 
@@ -1089,11 +1178,13 @@
         ? win.AlloPacketStationBilingual.getLanguagePack(code) : null;
       if (!pack) { bar.hidden = true; return; }
       bar.hidden = false;
-      bar.setAttribute('dir', pack.rtl ? 'rtl' : 'ltr');
+      bar.setAttribute('dir', (pack.dir === 'rtl' || !!pack.rtl) ? 'rtl' : 'ltr');
+      var s = pack.strings || {};
       var line = ph === 'expand'
-        ? (pack.mathReadPrompt || pack.startLine || pack.listenPrompt || 'Look at each place value carefully.')
-        : (ph === 'model' ? (pack.weDoPrompt || pack.sayTogether || pack.tryAgain || 'Count tens and ones together.')
-          : (pack.checkPrompt || pack.yourTurn || 'Write your answer and explain your trade.'));
+        ? (s.intro || s.directions_heading || pack.startLine || 'Look at each place value carefully.')
+        : (ph === 'model' ? (s.show_worked_example || s.show_how || s.intro || 'Count tens and ones together.')
+          : (ph === 'fix' ? (s.try_again || s.missed || s.intro || 'Try again together.')
+            : (s.intro_check || s.check || s.intro || 'Write your answer and explain your trade.')));
       bar.textContent = (pack.nativeName ? pack.nativeName + ': ' : '') + line;
     }
 
@@ -1213,6 +1304,16 @@
       } else {
         $('pv-still-box').hidden = true;
       }
+      if ($('pv-done-lesson-block')) {
+        $('pv-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners));
+      }
+      if ($('pv-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
+        win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('pv-group-breakdown'), lastSummary, {
+          studioPage: 'packets-place-value-teach.html',
+          labelOf: function (e) { return e ? (e.expr || e.raw || '') : ''; },
+          offlineQuizHrefOf: function (entries, code) { return buildOfflineQuizHandoffHref(code + ' — Place-Value Exit Ticket', buildPlaceValueFormLines(entries)); }
+        });
+      }
       $('pv-done-status').textContent = '';
     }
 
@@ -1244,6 +1345,44 @@
     }
     $('pv-print-sheet').addEventListener('click', function () { downloadSheet(null, $('pv-setup-status')); });
     $('pv-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('pv-done-status')); });
+    if ($('pv-done-family-note')) {
+      $('pv-done-family-note').addEventListener('click', function () {
+        if (!win.AlloPacketFamilyNote) return;
+        var entries = (lastSummary && lastSummary.taughtEntries && lastSummary.taughtEntries.length)
+          ? lastSummary.taughtEntries : parsePlaceValueLines($('pv-problems').value);
+        var name = 'Packets-place-value-family-note-' + todayIso() + '.html';
+        win.AlloPacketFamilyNote.downloadFamilyNote(doc, win, name, {
+          title: activeTitle,
+          studioLabel: 'Place Value & Regrouping',
+          items: entries.map(function (p) { return { primary: p.equation, secondary: p.regroupTag }; }),
+          homeTip: 'Ask your child to teach YOU how they decided whether to trade 10 ones for 1 ten (or 1 ten for 10 ones)!',
+          homeLang: langSel ? String(langSel.value || '') : '',
+          stationBilingual: win.AlloPacketStationBilingual
+        });
+        $('pv-done-status').textContent = 'Downloaded ' + name + ' (2-per-page cut-apart family practice slip).';
+      });
+    }
+
+    function openDriveForm(list, statusEl) {
+      var entries = list && list.length ? list : parsePlaceValueLines($('pv-problems').value);
+      var href = buildDriveFormHandoffHref(activeTitle + ' Quick Check', buildPlaceValueFormLines(entries));
+      if (!href) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      win.location.href = href;
+    }
+    if ($('pv-open-form-drive')) $('pv-open-form-drive').addEventListener('click', function () { openDriveForm(null, $('pv-setup-status')); });
+    if ($('pv-done-open-form')) $('pv-done-open-form').addEventListener('click', function () { openDriveForm(lastSummary && lastSummary.taughtEntries, $('pv-done-status')); });
+    function openOfflineQuiz(list, statusEl, suffix) {
+      var entries = list && list.length ? list : parsePlaceValueLines($('pv-problems').value);
+      var href = buildOfflineQuizHandoffHref(activeTitle + (suffix || ' Exit Ticket'), buildPlaceValueFormLines(entries));
+      if (!href) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      win.location.href = href;
+    }
+    if ($('pv-open-offline-quiz')) $('pv-open-offline-quiz').addEventListener('click', function () { openOfflineQuiz(null, $('pv-setup-status'), ' Exit Ticket'); });
+    if ($('pv-done-offline-quiz')) $('pv-done-offline-quiz').addEventListener('click', function () {
+      var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+        ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
+      openOfflineQuiz(missed || (lastSummary && lastSummary.taughtEntries), $('pv-done-status'), missed ? ' Firm-Up Exit Ticket' : ' Exit Ticket');
+    });
 
     $('pv-copy-form-lines').addEventListener('click', function () {
       var list = parsePlaceValueLines($('pv-problems').value);
@@ -1278,15 +1417,43 @@
     $('pv-teach-again').addEventListener('click', function () {
       $('pv-done').hidden = true; $('pv-setup').hidden = false;
     });
+    if ($('pv-reteach-missed')) {
+      $('pv-reteach-missed').addEventListener('click', function () {
+        var missedEntries = lastSummary && Array.isArray(lastSummary.needFirmUp)
+          ? lastSummary.needFirmUp.map(function (o) { return o && o.entry; }).filter(Boolean)
+          : [];
+        if (!missedEntries.length) return;
+        session = createPlaceValueSession(missedEntries, {
+          firmUpEntries: [],
+          learners: (lastSummary && Array.isArray(lastSummary.learners) && lastSummary.learners.length)
+            ? lastSummary.learners.slice()
+            : parseLearnerCodes($('pv-learner').value)
+        });
+        resetGroupMarks();
+        $('pv-done').hidden = true;
+        $('pv-setup').hidden = true;
+        $('pv-live').hidden = false;
+        renderLive();
+      });
+    }
     $('pv-board-toggle').addEventListener('click', function () {
       var on = doc.body.classList.toggle('pv-board-mode');
       $('pv-board-toggle').setAttribute('aria-pressed', String(on));
     });
+    if ($('pv-text-size')) {
+      $('pv-text-size').addEventListener('click', function () {
+        var on = doc.body.classList.toggle('pv-text-lg');
+        $('pv-text-size').setAttribute('aria-pressed', String(on));
+        $('pv-text-size').textContent = on ? 'Normal text (A)' : 'Larger text (A+)';
+      });
+    }
 
     doc.addEventListener('keydown', function (ev) {
       if ($('pv-live').hidden || !session) return;
-      var tag = ev.target && ev.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (ev.repeat || ev.isComposing || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var tgt = ev.target;
+      var tag = tgt && tgt.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (tgt && tgt.isContentEditable)) return;
       var k = String(ev.key || '').toLowerCase();
       var ph = session.phase();
       if (k === 'escape' && doc.body.classList.contains('pv-board-mode')) { ev.preventDefault(); $('pv-board-toggle').click(); return; }
@@ -1294,6 +1461,7 @@
       if (k === 'z' && session.canUndo()) { ev.preventDefault(); if (session.undo()) { resetGroupMarks(); renderLive(); } return; }
       if (k === 'v' && (ph === 'model' || ph === 'check')) { ev.preventDefault(); session.toggleTrade(); renderLive(); return; }
       if (k === ' ' || k === 'enter') {
+        if (tgt && typeof tgt.closest === 'function' && tgt.closest('button,a[href],summary,[role="button"],[role="tab"],[role="link"]')) return;
         if (ph === 'expand' || ph === 'model' || ph === 'fix') { ev.preventDefault(); session.advancePhase(); resetGroupMarks(); renderLive(); }
       } else if (k === 'r' && ph === 'check' && !session.revealed()) {
         ev.preventDefault(); session.reveal(); renderLive();
@@ -1340,6 +1508,11 @@
     });
   }
 
+  function buildLessonBlockHandoffHref(learners) {
+    var list = (Array.isArray(learners) ? learners : []).filter(function (c) { return c && c !== 'SmallGroup'; }).slice(0, 6);
+    return 'packets-lesson-block.html#preset=place_value_regroup_20' + (list.length ? ('&learners=' + encodeURIComponent(list.join(','))) : '');
+  }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
@@ -1350,7 +1523,12 @@
     parsePlaceValueLines: parsePlaceValueLines,
     buildPlaceValueChartSvg: buildPlaceValueChartSvg,
     buildPlaceValueFormLines: buildPlaceValueFormLines,
+    buildDriveFormHandoffHref: buildDriveFormHandoffHref,
+    buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
+    buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
     normalizeFirmUpStore: normalizeFirmUpStore,
+    mergeFirmUpStores: mergeFirmUpStores,
+    exportFirmUpStoreJson: exportFirmUpStoreJson,
     activeFirmUpEntries: activeFirmUpEntries,
     applyOutcomesToFirmUp: applyOutcomesToFirmUp,
     createPlaceValueSession: createPlaceValueSession,
