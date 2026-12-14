@@ -304,11 +304,20 @@
               render(ev.data.payload);
             }
           };
+          // Announce readiness so an already-live Teaching Workspace can auto-sync this window.
+          try { bc.postMessage({ type: 'alloflow:public-stage-ready', channel: channelName }); } catch (_) {}
           window.addEventListener('beforeunload', function () {
             try { bc.close(); } catch (_) {}
           });
         } catch (_) {}
       }
+
+      try {
+        if (window.opener && typeof window.opener.postMessage === 'function') {
+          var openerOrigin = (window.location && window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+          window.opener.postMessage({ type: 'alloflow:public-stage-ready', channel: channelName }, openerOrigin);
+        }
+      } catch (_) {}
 
       window.addEventListener('message', function (ev) {
         if (window.location.origin && window.location.origin !== 'null' && ev.origin !== window.location.origin) return;

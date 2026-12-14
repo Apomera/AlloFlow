@@ -174,6 +174,13 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     act(() => setInputValue(host.querySelector(`[data-tw-redact-input="${sugId}"]`), 'Land that builds up where a river slows down.'));
     act(() => host.querySelector(`[data-tw-reveal-btn="${sugId}"]`).click());
     act(() => host.querySelector(`[data-tw-use-draft-btn="${sugId}"]`).click());
+    // Add a second paper suggestion and combine it into the draft via + Append to draft
+    act(() => setInputValue(host.querySelector('[data-tw-paper-input]'), 'and drops sand and mud.'));
+    act(() => host.querySelector('[data-tw-add-paper]').click());
+    const sugEls = host.querySelectorAll('[data-tw-suggestion]');
+    const sug2Id = sugEls[1].getAttribute('data-tw-suggestion');
+    act(() => host.querySelector(`[data-tw-append-draft-btn="${sug2Id}"]`).click());
+    expect(host.querySelector('[data-tw-working-draft]').value).toBe('Land that builds up where a river slows down. and drops sand and mud.');
     act(() => setInputValue(host.querySelector('[data-tw-working-draft]'), 'Land formed when a river slows down and drops sand and mud.'));
     act(() => setInputValue(host.querySelector('[data-tw-working-example="true"]'), 'The Nile Delta spreads into the Mediterranean Sea.'));
     act(() => host.querySelector('[data-tw-publish-draft]').click());
@@ -186,12 +193,12 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     expect(previewText).toContain('Example: The Nile Delta spreads into the Mediterranean Sea.');
     expect(publishedPayloads[publishedPayloads.length - 1].kind).toBe('stage');
 
-    // Curation filter pills & 1-tap Hide all revealed
+    // Curation filter pills & 1-tap Hide all revealed (1 revealed + 1 private = 2 total)
     expect(host.querySelector('[data-tw-curation-filter="revealed"]').textContent).toContain('(1)');
     act(() => host.querySelector('[data-tw-curation-filter="private"]').click());
-    expect(host.querySelectorAll('[data-tw-suggestion]').length).toBe(0);
-    act(() => host.querySelector('[data-tw-curation-filter="all"]').click());
     expect(host.querySelectorAll('[data-tw-suggestion]').length).toBe(1);
+    act(() => host.querySelector('[data-tw-curation-filter="all"]').click());
+    expect(host.querySelectorAll('[data-tw-suggestion]').length).toBe(2);
     act(() => host.querySelector('[data-tw-hide-all-revealed="true"]').click());
     expect(host.querySelector('[data-tw-curation-filter="revealed"]').textContent).toContain('(0)');
 
@@ -673,5 +680,9 @@ describe('TeachingWorkspaceView — 3-Mode Workspace & Build-a-Definition-Togeth
     act(() => { tplSel.value = 'observe-predict-explain'; tplSel.dispatchEvent(new Event('change', { bubbles: true })); });
     expect(updates[updates.length - 1].title).toContain('Observe');
     expect(updates[updates.length - 1].steps).toHaveLength(3);
+
+    // 4. Scoped Dark/High-Contrast theme CSS is injected & Full lesson packet prints all steps
+    expect(document.getElementById('alloflow-teaching-workspace-theme-css')).toBeTruthy();
+    expect(host.querySelector('[data-tw-print-full-packet="true"]')).toBeTruthy();
   });
 });

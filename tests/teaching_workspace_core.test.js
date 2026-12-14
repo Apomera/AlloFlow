@@ -272,11 +272,18 @@ describe('TeachingWorkspaceCore — Collaborative Teaching Workspace Slice 1', (
     expect(v2.data.terms.find(t => t.term === 'Delta').definition).toBe('Land formed where a river slows down.');
     expect(v2.data.terms.find(t => t.term === 'Sediment').definition).toBe('Tiny bits of rock and sand carried by water.');
 
-    // 3. Model-free classroom routine templates
+    // 3. Model-free classroom routine templates & full-lesson printable student packet
     const templates = Core.getClassroomRoutineTemplates();
     expect(templates.length).toBeGreaterThanOrEqual(3);
     const built = templates[0].build('River Routine');
     expect(built.steps).toHaveLength(3);
     expect(built.steps[0].supports.bilingualDirections[0].lang).toBe('es');
+    const packetHtml = Core.renderFullSequenceWorksheetHtml({ sequence: built, supportLang: 'es' });
+    expect(packetHtml).toContain('Student Lesson Packet');
+    expect(packetHtml).toContain('1. Observe &amp; Notice');
+    expect(packetHtml).toContain('2. Suggest a Definition');
+    expect(packetHtml).toContain('3. Compare &amp; Save Class Version');
+    expect(packetHtml).toContain('Observa con atención');
+    expect(packetHtml).not.toContain('Give 30 seconds of quiet observation');
   });
 });

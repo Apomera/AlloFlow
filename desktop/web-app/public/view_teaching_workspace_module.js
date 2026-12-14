@@ -16,7 +16,26 @@
     return null;
   }
 
+  function _ensureTeachingWorkspaceThemeCss() {
+    if (typeof document === 'undefined' || document.getElementById('alloflow-teaching-workspace-theme-css')) return;
+    try {
+      var st = document.createElement('style');
+      st.id = 'alloflow-teaching-workspace-theme-css';
+      st.textContent =
+        '.theme-dark [data-teaching-workspace="true"]{background:#0f172a!important;color:#f1f5f9!important;border-color:#334155!important}' +
+        '.theme-dark [data-teaching-workspace="true"] header,.theme-dark [data-teaching-workspace="true"] section,.theme-dark [data-teaching-workspace="true"] aside{background:#1e293b!important;color:#f1f5f9!important;border-color:#334155!important}' +
+        '.theme-dark [data-teaching-workspace="true"] :where(input,textarea,select){background:#0f172a!important;color:#f8fafc!important;border-color:#475569!important}' +
+        '.theme-dark [data-teaching-workspace="true"] button{border-color:#475569!important}' +
+        '.theme-dark [data-teaching-workspace="true"] :where(button,input,textarea,select,summary):focus-visible{outline:3px solid #a5b4fc!important;outline-offset:2px!important}' +
+        '.theme-contrast [data-teaching-workspace="true"],.theme-contrast [data-teaching-workspace="true"] header,.theme-contrast [data-teaching-workspace="true"] section,.theme-contrast [data-teaching-workspace="true"] aside{background:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
+        '.theme-contrast [data-teaching-workspace="true"] :where(button,input,textarea,select){background:#000000!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
+        '.theme-contrast [data-teaching-workspace="true"] :where(button,input,textarea,select,summary):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}';
+      (document.head || document.documentElement).appendChild(st);
+    } catch (_) {}
+  }
+
   function TeachingWorkspaceView(props) {
+    _ensureTeachingWorkspaceThemeCss();
     var React = props.React || (root && root.React) || (typeof require === 'function' ? require('react') : null);
     var Core = props.core || getCore();
     if (!React || !Core) return null;
@@ -511,6 +530,44 @@
       return Core.renderPublicStageHtml(publicPayload);
     }, [publicPayload]);
 
+    // Auto-sync when a projector window opens or refreshes while projectorStatus === 'live'.
+    var projectorStatusRef = React.useRef(projectorStatus);
+    projectorStatusRef.current = projectorStatus;
+    var publicPayloadRef = React.useRef(publicPayload);
+    publicPayloadRef.current = publicPayload;
+    React.useEffect(function () {
+      var chName = (channelRef.current && channelRef.current.channelName) || ('alloflow-stage-' + seq.id);
+      function respondIfLive(sourceWin) {
+        if (projectorStatusRef.current !== 'live') return;
+        if (channelRef.current) channelRef.current.publish(publicPayloadRef.current);
+        var target = sourceWin || projectorWinRef.current;
+        if (target && !target.closed && typeof target.postMessage === 'function') {
+          try {
+            var origin = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin !== 'null') ? window.location.origin : '*';
+            target.postMessage({ type: 'alloflow:public-stage', payload: publicPayloadRef.current }, origin);
+          } catch (_) {}
+        }
+      }
+      var readyBc = null;
+      try {
+        if (typeof BroadcastChannel === 'function') {
+          readyBc = new BroadcastChannel(chName);
+          readyBc.onmessage = function (ev) {
+            if (ev && ev.data && ev.data.type === 'alloflow:public-stage-ready') respondIfLive(null);
+          };
+        }
+      } catch (_) { readyBc = null; }
+      function onWinMsg(ev) {
+        if (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin !== 'null' && ev.origin !== window.location.origin) return;
+        if (ev && ev.data && ev.data.type === 'alloflow:public-stage-ready') respondIfLive(ev.source);
+      }
+      if (typeof window !== 'undefined') window.addEventListener('message', onWinMsg);
+      return function () {
+        if (readyBc) { try { readyBc.close(); } catch (_) {} }
+        if (typeof window !== 'undefined') window.removeEventListener('message', onWinMsg);
+      };
+    }, [seq.id]);
+
     function publishToProjector() {
       if (channelRef.current) {
         channelRef.current.publish(publicPayload);
@@ -587,6 +644,27 @@
       });
       if (typeof props.onPrintWorksheet === 'function') {
         props.onPrintWorksheet(html, activeStep);
+        return;
+      }
+      if (typeof window !== 'undefined' && typeof window.open === 'function') {
+        var win = window.open('', '_blank', 'width=860,height=920');
+        if (win && win.document) {
+          win.document.open();
+          win.document.write(html);
+          win.document.close();
+          if (typeof win.print === 'function') win.print();
+        }
+      }
+    }
+
+    function handlePrintFullPacket() {
+      if (typeof Core.renderFullSequenceWorksheetHtml !== 'function') return;
+      var html = Core.renderFullSequenceWorksheetHtml({
+        sequence: seq,
+        supportLang: supportLang,
+      });
+      if (typeof props.onPrintFullPacket === 'function') {
+        props.onPrintFullPacket(html, seq);
         return;
       }
       if (typeof window !== 'undefined' && typeof window.open === 'function') {
@@ -1576,6 +1654,12 @@
               onClick: handlePrintWorksheet,
               style: btnBase,
             }, '🖨️ Print paper activity'),
+            typeof Core.renderFullSequenceWorksheetHtml === 'function' ? h('button', {
+              type: 'button',
+              'data-tw-print-full-packet': 'true',
+              onClick: handlePrintFullPacket,
+              style: btnBase,
+            }, '🖨️ Full lesson packet') : null,
             typeof Core.renderTeacherCueSheetHtml === 'function' ? h('button', {
               type: 'button',
               'data-tw-print-cue-sheet': 'true',
@@ -1831,7 +1915,20 @@
                     setCuration(function (prev) { return Core.curateSuggestion(prev, sug.id, 'use-as-starting-point', editVal); });
                   },
                   style: Object.assign({}, btnBase, { background: '#eef2ff', borderColor: '#818cf8', color: '#3730a3' }),
-                }, 'Use as starting point')
+                }, 'Use as starting point'),
+                String(curation.workingDraft || '').trim() ? h('button', {
+                  type: 'button',
+                  'data-tw-append-draft-btn': sug.id,
+                  onClick: function () {
+                    var piece = String(editVal || '').trim();
+                    if (!piece) return;
+                    setCuration(function (prev) {
+                      var cur = String(prev.workingDraft || '').trim();
+                      return Core.updateWorkingDraft(prev, cur ? (cur + ' ' + piece) : piece);
+                    });
+                  },
+                  style: Object.assign({}, btnBase, { background: '#ffffff', borderColor: '#818cf8', color: '#3730a3' }),
+                }, '+ Append to draft') : null
               )
             );
           })

@@ -775,6 +775,42 @@
     );
   }
 
+  function renderFullSequenceWorksheetHtml(options) {
+    var o = options && typeof options === 'object' ? options : {};
+    var seq = normalizeTeachingSequence(o.sequence || {});
+    var sectionsHtml = seq.steps.map(function (step, idx) {
+      var support = resolveSupportDirection(step, o.supportLang);
+      var prompt = (step.paper && step.paper.prompt) || step.publicPrompt || ('Write your ideas for ' + step.title + '.');
+      var lineCount = (step.paper && step.paper.responseLines) || 5;
+      var linesHtml = '';
+      for (var i = 0; i < lineCount; i++) {
+        linesHtml += '<div style="height:2rem;border-bottom:1px solid #94a3b8;"></div>';
+      }
+      return (
+        '<section data-full-packet-step="' + escapeHtml(step.stepId) + '" style="margin-bottom:1.5rem;padding:1rem 1.15rem;border:1px solid #cbd5e1;border-radius:0.6rem;page-break-inside:avoid;">' +
+          '<h2 style="font-size:1.15rem;margin:0 0 0.45rem;color:#0f172a;">' + (idx + 1) + '. ' + escapeHtml(step.title) + '</h2>' +
+          (step.activity && step.activity.targetTerm ? '<p style="font-size:1rem;font-weight:800;margin:0 0 0.45rem;">Key term: ' + escapeHtml(step.activity.targetTerm) + '</p>' : '') +
+          '<p style="font-size:1rem;line-height:1.5;margin:0 0 0.55rem;">' + escapeHtml(prompt) + '</p>' +
+          (support ? '<p style="font-size:0.95rem;line-height:1.45;margin:0 0 0.7rem;padding:0.5rem 0.75rem;background:#f1f5f9;border-left:4px solid #4f46e5;"><strong>' + escapeHtml(support.label) + ':</strong> ' + escapeHtml(support.text) + '</p>' : '') +
+          (step.paper && step.paper.includeDiagramSpace ? '<div style="height:8.5rem;border:1.5px dashed #94a3b8;border-radius:0.5rem;margin:0 0 0.9rem;padding:0.45rem;font-size:0.82rem;color:#64748b;">Sketch or observation notes</div>' : '') +
+          '<div data-contribution-lines="true">' + linesHtml + '</div>' +
+        '</section>'
+      );
+    }).join('');
+    return (
+      '<!DOCTYPE html><html lang="' + escapeHtml(seq.lessonLanguage || 'en') + '"><head><meta charset="utf-8" />' +
+      '<title>' + escapeHtml(seq.title + ' — Student Lesson Packet') + '</title></head>' +
+      '<body style="font-family:system-ui,-apple-system,sans-serif;max-width:46rem;margin:1.75rem auto;padding:0 1.25rem;color:#0f172a;">' +
+        '<header style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0f172a;padding-bottom:0.5rem;margin-bottom:1.25rem;">' +
+          '<div><div style="font-size:0.8rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#475569;">Student Lesson Packet</div>' +
+          '<h1 style="font-size:1.4rem;margin:0.2rem 0 0;">' + escapeHtml(seq.title) + '</h1></div>' +
+          '<div style="font-size:0.9rem;">Name / Codename: _______________________</div>' +
+        '</header>' +
+        sectionsHtml +
+      '</body></html>'
+    );
+  }
+
   // ── 8. Printable Private Teacher Cue Sheet (clipboard reference) ───────────
 
   function renderTeacherCueSheetHtml(options) {
@@ -1005,6 +1041,7 @@
     toPublishedStageState: toPublishedStageState,
     buildClassGlossaryVersion: buildClassGlossaryVersion,
     renderContributionWorksheetHtml: renderContributionWorksheetHtml,
+    renderFullSequenceWorksheetHtml: renderFullSequenceWorksheetHtml,
     renderTeacherCueSheetHtml: renderTeacherCueSheetHtml,
     renderClassGlossaryHandoutHtml: renderClassGlossaryHandoutHtml,
     extractStudentSafeMedia: extractStudentSafeMedia,
